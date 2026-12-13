@@ -15,11 +15,21 @@ fn sheet(title: &str, detail: &str, w: i32, h: i32) -> String {
     )
 }
 pub fn pcb(d: &Design) -> String {
+    project(d, None)
+}
+pub fn layer(d: &Design, l: Layer) -> String {
+    project(d, Some(l))
+}
+fn project(d: &Design, only: Option<Layer>) -> String {
     let b = &d.board;
     let scale = 840. / b.size.0 as f64;
     let ph = (scale * b.size.1 as f64).round() as i32;
     let mut s = sheet(
-        &format!("{}   /   PCB", b.name),
+        &format!(
+            "{}   /   PCB   /   {}",
+            b.name,
+            only.map_or_else(|| "ALL".into(), |l| format!("L{l}"))
+        ),
         &format!(
             "{} x {} mm   /   top view   /   gold: top   pink: bottom   /   candidate",
             mm(b.size.0),
@@ -37,7 +47,9 @@ pub fn pcb(d: &Design) -> String {
         b.size.1
     )
     .unwrap();
-    if let Some((net, l)) = &b.pour {
+    if let Some((net, l)) = &b.pour
+        && only.is_none_or(|q| q == *l)
+    {
         let color = if *l == 2 { "#754553" } else { "#bc9751" };
         writeln!(s,r#"<g stroke="{color}" stroke-width="{}" stroke-linecap="round" opacity="0.45"><title>{net} pour on layer {l}</title>"#,b.rules.width).unwrap();
         for (a, z) in &d.fill {
@@ -45,11 +57,51 @@ pub fn pcb(d: &Design) -> String {
         }
         s.push_str("</g>\n");
     }
-    for (layer, col) in [(2, "#fd8cb0"), (1, "#f2bc64")] {
+    for q in &d.regions {
+        if only.is_some_and(|l| q.spec.layer != l) {
+            continue;
+        }
+        let color = if b.stack.copper[q.spec.layer - 1].ground {
+            "#4da29c"
+        } else {
+            "#d98455"
+        };
+        writeln!(
+            s,
+            r#"<g fill="{color}" opacity="{}"><title>{} L{}</title>"#,
+            if only.is_some() { 0.8 } else { 0.14 },
+            q.spec.net,
+            q.spec.layer
+        )
+        .unwrap();
+        for a in &q.rects {
+            writeln!(
+                s,
+                r#"<rect x="{}" y="{}" width="{}" height="{}"/>"#,
+                a.lo.0,
+                a.lo.1,
+                a.hi.0 - a.lo.0,
+                a.hi.1 - a.lo.1
+            )
+            .unwrap();
+        }
+        s.push_str("</g>");
+    }
+    for layer in (1..=b.stack.count()).rev() {
+        if only.is_some_and(|l| layer != l) {
+            continue;
+        }
+        let col = if layer == 1 {
+            "#f2bc64"
+        } else if layer == b.stack.count() {
+            "#fd8cb0"
+        } else {
+            ["#a2dbff", "#7ae1b0", "#cbacff"][layer % 3]
+        };
         for (n, r) in &d.routes {
             for &(a, c, l) in &r.lines {
                 if l == layer {
-                    writeln!(s,r#"<path d="M{} {} L{} {}" stroke="{col}" stroke-linecap="round" stroke-width="{}"><title>{n}</title></path>"#,a.0,a.1,c.0,c.1,b.width(n)).unwrap();
+                    writeln!(s,r#"<path d="M{} {} L{} {}" stroke="{col}" stroke-linecap="round" stroke-width="{}"><title>{n}</title></path>"#,a.0,a.1,c.0,c.1,b.width_on(n,l)).unwrap();
                 }
             }
         }
@@ -60,6 +112,9 @@ pub fn pcb(d: &Design) -> String {
         }
     }
     for p in &b.pads {
+        if only.is_some_and(|l| !overlaps(l, p.layers())) {
+            continue;
+        }
         let Pt(x, y) = p.at;
         writeln!(
             s,
@@ -91,6 +146,9 @@ pub fn pcb(d: &Design) -> String {
         s.push_str("</g>\n");
     }
     for p in &b.parts {
+        if only.is_some_and(|l| l != 1) {
+            break;
+        }
         let Pt(x, y) = p.center;
         if p.pattern.is_some() {
             let (_, body) = crate::footprint::geometry(p);

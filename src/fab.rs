@@ -16,16 +16,16 @@ pub const AUX: [&str; 4] = ["source.board", "bom.csv", "placement.csv", "routes.
 pub type Files = BTreeMap<String, String>;
 
 struct Film {
-    function: &'static str,
+    function: String,
     negative: bool,
     apertures: Vec<String>,
     body: String,
 }
 
 impl Film {
-    fn new(function: &'static str, negative: bool) -> Self {
+    fn new(function: impl Into<String>, negative: bool) -> Self {
         Self {
-            function,
+            function: function.into(),
             negative,
             apertures: vec![],
             body: String::new(),
@@ -79,16 +79,33 @@ impl Film {
     }
 }
 
-fn film(d: &Design, k: usize) -> String {
+pub fn copper_name(l: Layer, count: usize) -> String {
+    if l == 1 {
+        CAM[0].into()
+    } else if l == count {
+        CAM[1].into()
+    } else {
+        format!("In{}_Cu.gbr", l - 1)
+    }
+}
+fn film(d: &Design, k: usize, mask: Layer) -> String {
     let b = &d.board;
-    let func = [
-        "Copper,L1,Top",
-        "Copper,L2,Bot",
-        "Soldermask,Top",
-        "Soldermask,Bot",
-        "Paste,Top",
-        "Profile,NP",
-    ][k];
+    let func = match k {
+        0 | 1 => format!(
+            "Copper,L{mask},{}",
+            if mask == 1 {
+                "Top"
+            } else if mask == b.stack.count() {
+                "Bot"
+            } else {
+                "Inr"
+            }
+        ),
+        2 => "Soldermask,Top".into(),
+        3 => "Soldermask,Bot".into(),
+        4 => "Paste,Top".into(),
+        _ => "Profile,NP".into(),
+    };
     let mut f = Film::new(func, k == 2 || k == 3);
     if k == 5 {
         let Pt(w, h) = b.size;
@@ -96,9 +113,8 @@ fn film(d: &Design, k: usize) -> String {
             f.line(pair[0], pair[1], 100)
         }
     } else {
-        let mask = 1 << (k % 2);
         for p in &b.pads {
-            if p.layers() & mask == 0 || k == 4 && p.round {
+            if !overlaps(p.layers(), mask) || k == 4 && p.round {
                 continue;
             }
             for (at, size) in p.openings(k) {
@@ -109,11 +125,23 @@ fn film(d: &Design, k: usize) -> String {
             for (net, route) in &d.routes {
                 for &(a, z, l) in &route.lines {
                     if l == mask {
-                        f.line(a, z, b.width(net))
+                        f.line(a, z, b.width_on(net, l))
                     }
                 }
                 for &at in &route.vias {
                     f.flash(at, true, Pt(b.rules.via, b.rules.via))
+                }
+            }
+            for (i, region) in d
+                .regions
+                .iter()
+                .enumerate()
+                .filter(|(_, q)| q.spec.layer == mask)
+            {
+                writeln!(f.body, "G04 AI-EDA zone {i}*").unwrap();
+                for s in &region.rects {
+                    let Pt(x, y) = s.lo.plus(s.hi);
+                    f.flash(Pt(x / 2, y / 2), false, s.hi.minus(s.lo));
                 }
             }
             if b.pour.as_ref().is_some_and(|(_, layer)| *layer == mask) {
@@ -127,6 +155,43 @@ fn film(d: &Design, k: usize) -> String {
     f.finish()
 }
 
+// Top legend: the courtyard and pin-one marker are clipped away
+// from exposed lands. Internal coordinates always use the top view.
+pub fn legend(b: &Board) -> Vec<(Pt, Pt, i32)> {
+    let mut lines = vec![];
+    for part in &b.parts {
+        let (_, s) = crate::footprint::geometry(part);
+        let (a, z) = (s.lo, s.hi);
+        let corners = [a, Pt(z.0, a.1), z, Pt(a.0, z.1), a];
+        let clear =
+            |s: Shape| s.inside(b.size, 200) && !b.pads.iter().any(|p| p.shape().too_close(s, 200));
+        for pair in corners.windows(2) {
+            if clear(Shape::stroke(pair[0], pair[1], 120)) {
+                lines.push((pair[0], pair[1], 120))
+            }
+        }
+        let pin = b.pad(&format!("{}.1", part.id)).unwrap();
+        for offset in [Pt(-1, 0), Pt(0, 1), Pt(1, 0), Pt(0, -1)] {
+            let start = pin.at.plus(Pt(
+                offset.0 * (pin.size.0 / 2 + 400),
+                offset.1 * (pin.size.1 / 2 + 400),
+            ));
+            let end = start.plus(Pt(offset.0 * 200, offset.1 * 200));
+            if clear(Shape::stroke(start, end, 220)) {
+                lines.push((start, end, 220));
+                break;
+            }
+        }
+    }
+    lines
+}
+fn silk(b: &Board) -> String {
+    let mut f = Film::new("Legend,Top", false);
+    for (a, z, w) in legend(b) {
+        f.line(a, z, w)
+    }
+    f.finish()
+}
 fn drill(d: &Design) -> String {
     let mut hits = BTreeMap::<i32, Vec<Pt>>::new();
     for p in &d.board.pads {
@@ -193,15 +258,32 @@ fn assembly(b: &Board) -> (String, String) {
 fn routes(d: &Design) -> String {
     let mut all = BTreeMap::new();
     for (n, r) in &d.routes {
-        let lines: Vec<_> = r
-            .lines
+        let mut ordered = r.lines.clone();
+        ordered.sort_by_key(|v| v.2);
+        let lines: Vec<_> = ordered
             .iter()
             .map(|(a, b, l)| [a.0, a.1, b.0, b.1, *l as i32])
             .collect();
         let vias: Vec<_> = r.vias.iter().map(|at| [at.0, at.1]).collect();
-        all.insert(n, json!({"segments":lines,"vias":vias,"width_um":d.board.width(n),"gap_um":d.board.gap(n)}));
+        all.insert(n, json!({"segments":lines,"widths_um":ordered.iter().map(|v|d.board.width_on(n,v.2)).collect::<Vec<_>>(),"vias":vias,"width_um":d.board.width(n),"gap_um":d.board.gap(n)}));
     }
-    let mut out = json!({"unit":"um","layers":{"1":"top","2":"bottom"},"routes":all});
+    let count = d.board.stack.count();
+    let layers = (1..=count)
+        .map(|l| {
+            (
+                l.to_string(),
+                if l == 1 {
+                    "top"
+                } else if l == count {
+                    "bottom"
+                } else {
+                    "inner"
+                },
+            )
+        })
+        .collect::<BTreeMap<_, _>>();
+    let zones=d.regions.iter().map(|q|json!({"net":q.spec.net,"layer":q.spec.layer,"neck_um":q.spec.neck,"rects":q.rects.iter().map(|s|[s.lo.0,s.lo.1,s.hi.0,s.hi.1]).collect::<Vec<_>>()})).collect::<Vec<_>>();
+    let mut out = json!({"unit":"um","layers":layers,"routes":all,"zones":zones});
     if let Some((net, layer)) = &d.board.pour {
         out["pour"] = json!({"net":net,"layer":layer,"width_um":d.board.rules.width,
             "strokes":d.fill.iter().map(|(a,z)|[a.0,a.1,z.0,z.1]).collect::<Vec<_>>()});
@@ -209,6 +291,27 @@ fn routes(d: &Design) -> String {
     out.to_string()
 }
 
+fn drc_report(b: &Board) -> String {
+    json!({"status":"pass","scope":"physical_copper","layers":b.stack.count(),"nets":b.nets.len(),"violations":[]}).to_string()
+}
+pub(crate) fn compare_physical(d: &Design, files: &Files) -> Res<()> {
+    if files["routes.json"] != routes(d)
+        || serde_json::from_str::<Value>(&files["quality.json"]).ok()
+            != Some(crate::quality::report(d))
+        || files["drc.json"] != drc_report(&d.board)
+    {
+        return Err("E_REPORT physical reports differ from recovered copper".into());
+    }
+    let (bom, pos) = assembly(&d.board);
+    if files["bom.csv"] != bom || files["placement.csv"] != pos {
+        return Err("E_DIGEST BOM or placement differs from the source design".into());
+    }
+    Ok(())
+}
+fn cam_report(b: &Board) -> Value {
+    let count = b.stack.count();
+    json!({"status":"pass","scope":"gerber_xnc_subset","layers":(1..=count).map(|l|copper_name(l,count)).collect::<Vec<_>>(),"checks":["annulus_all_layers","connectivity","layer_order","zones","mask","paste","legend","outline"],"electrical_simulation":false,"factory_dfm":false,"physical_tests":false})
+}
 fn models(b: &Board) -> Value {
     let entries = b
         .electrical
@@ -241,18 +344,40 @@ pub fn export(d: &Design, source: &str, dir: &Path, views: bool) -> Res<Value> {
         source
     };
     let mut files = Files::new();
+    let count = d.board.stack.count();
     for (i, name) in CAM.iter().enumerate() {
-        files.insert(name.to_string(), if i == 6 { drill(d) } else { film(d, i) });
+        files.insert(
+            name.to_string(),
+            if i == 6 {
+                drill(d)
+            } else {
+                film(d, i, if i % 2 == 0 { 1 } else { count })
+            },
+        );
     }
+    for l in 2..count {
+        files.insert(copper_name(l, count), film(d, 0, l));
+    }
+    files.insert("F_Silk.gbr".into(), silk(&d.board));
+    files.insert(
+        "stackup.json".into(),
+        serde_json::to_string_pretty(&d.board.stack.report()).unwrap(),
+    );
+    files.insert("quality.json".into(), crate::quality::report(d).to_string());
+    files.insert("drc.json".into(), drc_report(&d.board));
     let (bom, pos) = assembly(&d.board);
     for (k, s) in AUX.into_iter().zip([source.into(), bom, pos, routes(d)]) {
         files.insert(k.into(), s);
     }
     if views {
         files.insert("board.svg".into(), view::pcb(d));
+        for l in 1..=count {
+            files.insert(format!("L{l}.svg"), view::layer(d, l));
+        }
         files.insert("schematic.svg".into(), view::schematic(&d.board));
     }
     let lengths = readback::verify(&d.board, &files)?;
+    files.insert("cam-check.json".into(), cam_report(&d.board).to_string());
     if d.board.electrical.active() {
         if lengths != crate::erc::measure_design(d)? {
             return Err("E_BYPASS_ROUTE readback mismatch".into());
@@ -262,9 +387,11 @@ pub fn export(d: &Design, source: &str, dir: &Path, views: bool) -> Res<Value> {
             "erc.json".into(),
             serde_json::to_string_pretty(&report).unwrap(),
         );
+    } else {
+        files.insert("erc.json".into(), json!({"status":"unmodeled"}).to_string());
     }
     let hashes: BTreeMap<_, _> = files.iter().map(|(k, v)| (k, hash(v))).collect();
-    let mut manifest = json!({"format":1,"engine":env!("CARGO_PKG_VERSION"),"board":d.board.name,
+    let mut manifest = json!({"format":2,"engine":env!("CARGO_PKG_VERSION"),"board":d.board.name,
         "status":"candidate","checks":["terminal_connectivity","copper_gap","copper_edge","plated_holes","rectangular_profile","mask_and_paste"],
         "unchecked":["electrical_function","bom_and_footprints","thermal","signal_integrity","factory_dfm","physical_tests"],
         "views":views,"sha256":hashes});
@@ -312,7 +439,7 @@ pub fn verify_dir(dir: &Path) -> Res<Value> {
     };
     let m: Value =
         serde_json::from_str(&load("manifest.json")?).map_err(|e| format!("E_MANIFEST {e}"))?;
-    if m["format"] != 1 || !m["views"].is_boolean() {
+    if (m["format"] != 1 && m["format"] != 2) || !m["views"].is_boolean() {
         return Err("E_MANIFEST format".into());
     }
     let mut files = Files::new();
@@ -323,7 +450,40 @@ pub fn verify_dir(dir: &Path) -> Res<Value> {
     ) {
         files.insert(k.into(), load(k)?);
     }
-    let b = crate::lang::parse(&files["source.board"])?;
+    let b = if m["format"] == 1 {
+        crate::lang::archived(&files["source.board"])?
+    } else {
+        crate::lang::parse(&files["source.board"])?
+    };
+    let count = b.stack.count();
+    if m["format"] == 2 {
+        for l in 2..count {
+            let file = copper_name(l, count);
+            files.insert(file.clone(), load(&file)?);
+        }
+        for file in [
+            "stackup.json",
+            "F_Silk.gbr",
+            "drc.json",
+            "quality.json",
+            "cam-check.json",
+        ] {
+            files.insert(file.into(), load(file)?);
+        }
+        if m["views"] == true {
+            for l in 1..=count {
+                let file = format!("L{l}.svg");
+                files.insert(file.clone(), load(&file)?);
+            }
+        }
+        if serde_json::from_str::<Value>(&files["stackup.json"]).ok() != Some(b.stack.report())
+            || serde_json::from_str::<Value>(&files["cam-check.json"]).ok() != Some(cam_report(&b))
+        {
+            return Err("E_STACK layer order or parameters differ".into());
+        }
+    } else if count != 2 || !b.stack.zones.is_empty() || m["engine"] == env!("CARGO_PKG_VERSION") {
+        return Err("E_MANIFEST incompatible legacy format".into());
+    }
     if (m["engine"] == env!("CARGO_PKG_VERSION") || m.get("models").is_some())
         && m["models"] != models(&b)
     {
@@ -340,6 +500,12 @@ pub fn verify_dir(dir: &Path) -> Res<Value> {
         files.insert("erc.json".into(), report);
     } else if m.get("erc").is_some() {
         return Err("E_ERC_REPORT no electrical model".into());
+    } else if m["format"] == 2 {
+        let report = load("erc.json")?;
+        if serde_json::from_str::<Value>(&report).ok() != Some(json!({"status":"unmodeled"})) {
+            return Err("E_ERC_REPORT unmodeled".into());
+        }
+        files.insert("erc.json".into(), report);
     }
     for (k, v) in &files {
         if m["sha256"][k] != hash(v) {

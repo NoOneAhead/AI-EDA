@@ -1,0 +1,179 @@
+# 5 V bench input, 3.3 V logic, external interfaces are not supply inputs.
+board stm32_core = rect(64mm,56mm) | layers(4)
+layer L1 signal ref=L2
+layer L2 ground net=GND
+layer L3 power net=V33
+layer L4 signal ref=L3
+dielectric L1 thickness=0.18mm er=4.2
+dielectric L2 thickness=1.10mm er=4.2
+dielectric L3 thickness=0.18mm er=4.2
+rules grid=0.125mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm angles=45 strategy=balanced
+# Variant 5 meets the SPI match preference. Compare the shorter variant 4.
+variant = 5
+class rail power width=0.25mm gap=0.2mm = VIN,V33,GND
+class clock signal width=0.2mm gap=0.2mm = OSC_IN,OSC_OUT
+hard top OSC_IN,OSC_OUT
+hard length OSC_IN max=16mm
+hard length OSC_OUT max=16mm
+soft=3 match SCK,SDO,SDI max=8mm
+# Clearance for four case supports.
+keepout place 0mm,0mm,5mm,5mm
+keepout place 0mm,51mm,5mm,56mm
+keepout place 59mm,0mm,64mm,5mm
+keepout place 59mm,51mm,64mm,56mm
+keepout route 0mm,0mm,5mm,5mm
+keepout route 0mm,51mm,5mm,56mm
+keepout route 59mm,0mm,64mm,5mm
+keepout route 59mm,51mm,64mm,56mm
+
+# Samtec TSW-D, top view, odd pins in upper row before rotation.
+U1 = device("STM32F103C8T6") | auto(19mm,14mm,45mm,42mm)
+U2 = device("TLV75533PDBVR") | auto(8mm,36mm,20mm,48mm)
+C1 = device("C2012X7R2A104K125AA") | auto()
+C2 = device("C2012X7R2A104K125AA") | auto()
+C3 = device("C2012X7R2A104K125AA") | auto()
+C4 = device("C2012X7R2A104K125AA") | auto()
+C5 = device("C2012X7R2A104K125AA") | auto()
+C6 = device("C2012X7R1C105K125AA") | auto()
+C7 = device("C2012X5R1A106K085AB") | auto()
+C8 = device("C2012X7R1C225K085AB") | auto()
+C9 = device("C2012X7R1C225K085AB") | auto()
+# Keep header bypass capacitors distinct from the dedicated local ones.
+bypass C1.1 = U1.VDD_1
+bypass C2.1 = U1.VDD_2
+bypass C3.1 = U1.VDD_3
+bypass C4.1 = U1.VDDA
+bypass C5.1 = U1.VBAT
+bypass C6.1 = U1.VDDA
+bypass C7.1 = U1.VDD_1
+bypass C8.1 = U2.IN
+bypass C9.1 = U2.OUT
+Y1 = device("ABM7-8.000MHZ-18") | auto()
+require distance(U1.PD0,Y1.1) <= 10mm
+require distance(U1.PD1,Y1.2) <= 10mm
+C10 = device("C0805C270K5GACTU") | auto()
+C11 = device("C0805C270K5GACTU") | auto()
+require distance(Y1.1,C10.1) <= 5mm
+require distance(Y1.2,C11.1) <= 5mm
+# Input, UART, I2C, SPI, SWD, two GPIO banks.
+J1 = device("TSW-102-07-G-D") | auto(0mm,34mm,8mm,50mm)
+J2 = device("TSW-102-07-G-D") | auto(56mm,23mm,64mm,36mm)
+J3 = device("TSW-102-07-G-D") | auto(26mm,48mm,38mm,56mm)
+J4 = device("TSW-103-07-G-D") | auto(24mm,0mm,39mm,9mm)
+J5 = device("TSW-103-07-G-D") | auto(42mm,46mm,59mm,56mm)
+J6 = device("TSW-106-07-G-D") | auto(5mm,0mm,24mm,9mm)
+J7 = device("TSW-106-07-G-D") | auto(39mm,0mm,59mm,9mm)
+# Reset, boot straps, button and bias, I2C pull-ups.
+S1 = device("B3U-1000P") | auto(4mm,12mm,15mm,24mm)
+S2 = device("B3U-1000P") | auto(4mm,23mm,15mm,34mm)
+R1 = device("CRCW080510K0FKEA") | auto()
+C12 = device("C2012X7R2A104K125AA") | auto()
+require distance(U1.NRST,C12.1) <= 9mm
+R2 = device("CRCW080510K0FKEA") | auto()
+R3 = device("CRCW080510K0FKEA") | auto()
+R4 = device("CRCW080510K0FKEA") | auto()
+C13 = device("C2012X7R2A104K125AA") | auto()
+R5 = device("CRCW08054K70FKEA") | auto()
+R6 = device("CRCW08054K70FKEA") | auto()
+# Power and active-low user indicators, series damping at outputs.
+D1 = device("APT2012SRCPRV") | auto(8mm,47mm,23mm,55mm)
+D2 = device("APT2012SRCPRV") | auto(8mm,47mm,23mm,55mm)
+R7 = device("CRCW08051K00FKEA") | auto()
+R8 = device("CRCW08051K00FKEA") | auto()
+R9 = device("CRCW080533R0FKEA") | auto()
+R10 = device("CRCW080533R0FKEA") | auto()
+R11 = device("CRCW080533R0FKEA") | auto()
+R12 = device("CRCW080533R0FKEA") | auto()
+require distance(U1.PA5,R9.1) <= 12mm
+require distance(U1.PA7,R10.1) <= 12mm
+require distance(U1.PA4,R11.1) <= 12mm
+require distance(U1.PA9,R12.1) <= 12mm
+C14 = device("C2012X7R2A104K125AA") | auto()
+C15 = device("C2012X7R2A104K125AA") | auto()
+require distance(J6.1,C14.1) <= 5mm
+require distance(J7.1,C15.1) <= 5mm
+
+pin J1.1 = source(5V)
+pin J1.2 = ground
+pin U1.PA0 = input
+pin U1.PB2 = input
+pin U1.PB0 = output
+pin U1.PA4 = output
+pin U1.PA5 = output
+pin U1.PA6 = input
+pin U1.PA7 = output
+pin U1.PA9 = output
+pin U1.PA10 = input
+pin U1.PA13 = io
+pin U1.PA14 = input
+pin U1.PB3 = output
+pin U1.PB6 = open_drain
+pin U1.PB7 = open_drain
+pin J2.3 = output
+pin J4.5 = output
+pin J5.4 = output
+pin U1.PA1 = io
+pin U1.PA2 = io
+pin U1.PA3 = io
+pin U1.PB1 = io
+pin U1.PB4 = io
+pin U1.PB5 = io
+pin U1.PB8 = io
+pin U1.PB9 = io
+pin U1.PB10 = io
+pin U1.PB11 = io
+pin U1.PB12 = io
+pin U1.PB13 = io
+pin U1.PB14 = io
+pin U1.PB15 = io
+pin U1.PA8 = io
+pin U1.PA11 = io
+pin U1.PA12 = io
+pin U1.PA15 = io
+
+net VIN = [J1.1,J1.3,U2.IN,U2.EN,C8.1]
+net GND = [J1.2,J1.4,U2.GND,C8.2,C9.2,U1.VSS_1,U1.VSS_2,U1.VSS_3,U1.VSSA,C1.2,C2.2,C3.2,C4.2,C5.2,C6.2,C7.2,C10.2,C11.2,C12.2,C13.2,C14.2,C15.2,J2.2,J3.2,J4.2,J5.2,J6.2,J7.2,S1.B,S2.B,R2.2,R3.2,D1.K]
+net V33 = [U2.OUT,C9.1,U1.VDD_1,U1.VDD_2,U1.VDD_3,U1.VDDA,U1.VBAT,C1.1,C2.1,C3.1,C4.1,C5.1,C6.1,C7.1,C14.1,C15.1,J2.1,J3.1,J4.1,J5.1,J6.1,J7.1,R1.1,R4.1,R5.1,R6.1,R7.1,R8.1]
+net OSC_IN = [U1.PD0,Y1.1,C10.1]
+net OSC_OUT = [U1.PD1,Y1.2,C11.1]
+net NRST = [U1.NRST,C12.1,R1.2,S1.A,J5.5]
+net BOOT0 = [U1.BOOT0,R2.1,J6.11]
+net BOOT1 = [U1.PB2,R3.1,J6.12]
+net BUTTON = [U1.PA0,R4.2,C13.1,S2.A]
+net TX = [U1.PA9,R12.1]
+net TXD = [R12.2,J2.4]
+net RXD = [U1.PA10,J2.3]
+net SCL = [U1.PB6,R5.2,J3.3]
+net SDA = [U1.PB7,R6.2,J3.4]
+net CLK_SRC = [U1.PA5,R9.1]
+net SCK = [R9.2,J4.3]
+net MOSI_SRC = [U1.PA7,R10.1]
+net SDO = [R10.2,J4.4]
+net SDI = [U1.PA6,J4.5]
+net CS_SRC = [U1.PA4,R11.1]
+net CS = [R11.2,J4.6]
+net SWDIO = [U1.PA13,J5.3]
+net SWCLK = [U1.PA14,J5.4]
+net SWO = [U1.PB3,J5.6]
+net PWR_LED = [R7.2,D1.A]
+net USER_LED = [R8.2,D2.A]
+net LED_K = [D2.K,U1.PB0]
+net A1 = [U1.PA1,J6.3]
+net A2 = [U1.PA2,J6.4]
+net A3 = [U1.PA3,J6.5]
+net B1 = [U1.PB1,J6.6]
+net B4 = [U1.PB4,J6.7]
+net B5 = [U1.PB5,J6.8]
+net B8 = [U1.PB8,J6.9]
+net B9 = [U1.PB9,J6.10]
+net B10 = [U1.PB10,J7.3]
+net B11 = [U1.PB11,J7.4]
+net B12 = [U1.PB12,J7.5]
+net B13 = [U1.PB13,J7.6]
+net B14 = [U1.PB14,J7.7]
+net B15 = [U1.PB15,J7.8]
+net A8 = [U1.PA8,J7.9]
+net A11 = [U1.PA11,J7.10]
+net A12 = [U1.PA12,J7.11]
+net A15 = [U1.PA15,J7.12]
+nc = [U1.PC13,U1.PC14,U1.PC15,U2.NC]

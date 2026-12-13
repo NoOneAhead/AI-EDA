@@ -13,6 +13,7 @@ pub enum Role {
     Source(u32),
     PowerIn,
     GroundIn,
+    CapOut,
     Input,
     Output,
     OpenDrain,
@@ -29,6 +30,7 @@ impl Role {
             Source(_) => "source",
             PowerIn => "power_in",
             GroundIn => "ground_in",
+            CapOut => "cap_out",
             Input => "input",
             Output => "output",
             OpenDrain => "open_drain",
@@ -238,7 +240,7 @@ pub fn analyze(
         if p.net.starts_with('~') {
             if matches!(
                 r,
-                Input | PowerIn | GroundIn | OpenDrain | Source(_) | Ground
+                Input | PowerIn | GroundIn | CapOut | OpenDrain | Source(_) | Ground
             ) {
                 e.issue("E_ERC_NC", "NC", &[&p.id], "required terminal marked NC")
             }
@@ -283,6 +285,12 @@ pub fn analyze(
             _ => {}
         }
     }
+    let cap_outputs = e
+        .roles
+        .iter()
+        .filter(|(_, role)| **role == CapOut)
+        .map(|(id, _)| b.pad(id).unwrap().net.clone())
+        .collect::<BTreeSet<_>>();
     let mut bias = BTreeSet::new();
     let mut caps = vec![];
     for p in &b.parts {
@@ -306,7 +314,7 @@ pub fn analyze(
                     bias.insert(other.net.clone());
                 }
             } else if p.kind == "C0805"
-                && supplies.contains_key(&rail.net)
+                && (supplies.contains_key(&rail.net) || cap_outputs.contains(&rail.net))
                 && returns.contains(&other.net)
             {
                 caps.push((rail, other, &p.value));
@@ -330,6 +338,15 @@ pub fn analyze(
             .filter(|id| matches!(e.roles.get(**id), Some(Source(_))))
             .count();
         let input = role(Input);
+        if role(CapOut) && (pins.len() != 2 || !caps.iter().any(|(p, _, _)| &p.net == net)) {
+            e.issue(
+                "E_ERC_CAP_OUT",
+                net,
+                &pins,
+                "regulator capacitor output needs exactly one capacitor to ground",
+            )
+        }
+
         if sources > 1 || (source || power_in) && (ground || gnd_in) {
             e.issue(
                 "E_ERC_POWER",
@@ -445,7 +462,9 @@ pub fn analyze(
             }
         }
         for (vdd, gnd, c) in requirements {
-            if supplies.contains_key(&vdd.net) && returns.contains(&gnd.net) {
+            if (supplies.contains_key(&vdd.net) || cap_outputs.contains(&vdd.net))
+                && returns.contains(&gnd.net)
+            {
                 let scope = id.rsplit_once('_').map(|p| p.0);
                 let chosen = caps
                     .iter()

@@ -86,11 +86,49 @@ fn parse_rules(s: &str) -> Res<Rules> {
             "edge" => r.edge = dimension(v)?,
             "via" => r.via = dimension(v)?,
             "drill" => r.drill = dimension(v)?,
+            "nodes" => {
+                r.nodes = Some(
+                    v.parse()
+                        .ok()
+                        .filter(|n| (1..=500_000_000).contains(n))
+                        .ok_or("E_RULE nodes 1..500000000")?,
+                )
+            }
+            "time_ms" => {
+                r.time_ms = Some(
+                    v.parse()
+                        .ok()
+                        .filter(|n| (1..=3600000).contains(n))
+                        .ok_or("E_RULE time_ms 1..3600000")?,
+                )
+            }
+            "via_cost" => {
+                r.via_cost = v
+                    .parse()
+                    .ok()
+                    .filter(|n| (1..=1000000).contains(n))
+                    .ok_or("E_RULE via_cost")?
+            }
+            "heuristic" => {
+                r.heuristic = v
+                    .parse()
+                    .ok()
+                    .filter(|n| (100..=500).contains(n))
+                    .ok_or("E_RULE heuristic percent 100..500")?
+            }
             "strategy" => {
                 r.optimize = match v {
                     "balanced" => true,
+                    "quick" => {
+                        r.mode = 0;
+                        true
+                    }
+                    "deep" => {
+                        r.mode = 2;
+                        true
+                    }
                     "classic" => false,
-                    _ => return Err("E_RULE strategy=classic|balanced".into()),
+                    _ => return Err("E_RULE strategy=classic|quick|balanced|deep".into()),
                 }
             }
             "angles" => {
@@ -206,6 +244,17 @@ pub(crate) fn compile(text: &str, logic_only: bool) -> Res<Board> {
     timed(text, logic_only, &mut serde_json::Value::Null)
 }
 pub fn timed(text: &str, logic_only: bool, timing: &mut serde_json::Value) -> Res<Board> {
+    compile_version(text, logic_only, timing, false)
+}
+pub fn archived(text: &str) -> Res<Board> {
+    compile_version(text, false, &mut serde_json::Value::Null, true)
+}
+fn compile_version(
+    text: &str,
+    logic_only: bool,
+    timing: &mut serde_json::Value,
+    archived: bool,
+) -> Res<Board> {
     let start = std::time::Instant::now();
     use crate::{catalog, erc, modules};
     if text.len() > 131072 {
@@ -215,7 +264,9 @@ pub fn timed(text: &str, logic_only: bool, timing: &mut serde_json::Value) -> Re
     let mut explicit = vec![];
     let mut assigned = vec![];
     let mut locks = BTreeMap::new();
+    let mut seen_stack = BTreeSet::new();
     let mut b = Board {
+        stack: Default::default(),
         electrical: Default::default(),
         poses: Default::default(),
         constraints: Default::default(),
@@ -241,7 +292,15 @@ pub fn timed(text: &str, logic_only: bool, timing: &mut serde_json::Value) -> Re
             continue;
         }
         let mut parse_line = || -> Res<()> {
-            if b.constraints.parse_line(s)? {
+            if b.name.is_empty()
+                && matches!(
+                    s.split_whitespace().next(),
+                    Some("layer" | "via" | "dielectric" | "path" | "zone" | "stitch")
+                )
+            {
+                return Err("E_STACK declare board before stack options".into());
+            }
+            if b.stack.parse(s, &mut seen_stack)? || b.constraints.parse_line(s)? {
                 return Ok(());
             }
             if let Some(s) = s.strip_prefix("pose ") {
@@ -264,9 +323,11 @@ pub fn timed(text: &str, logic_only: bool, timing: &mut serde_json::Value) -> Re
                 b.name = ident(id)?;
                 let (rect, layers) = pair(rhs, '|')?;
                 b.size = coords(call(rect, "rect")?)?;
-                if call(layers, "layers")? != "2" {
-                    return Err("E_LAYERS two layers supported".into());
-                }
+                b.stack = crate::stack::Stack::new(
+                    call(layers, "layers")?
+                        .parse()
+                        .map_err(|_| "E_LAYERS count")?,
+                )?;
             } else if let Some(s) = s.strip_prefix("bypass ") {
                 let (c, v) = pair(s, '=')?;
                 assigned.push((c.to_owned(), v.to_owned()));
@@ -293,7 +354,7 @@ pub fn timed(text: &str, logic_only: bool, timing: &mut serde_json::Value) -> Re
                     ident(k)?,
                     match v {
                         "top" => 1,
-                        "bottom" => 2,
+                        "bottom" => b.stack.count().max(2),
                         _ => return Err("E_POUR use top or bottom".into()),
                     },
                 ));
@@ -367,11 +428,26 @@ pub fn timed(text: &str, logic_only: bool, timing: &mut serde_json::Value) -> Re
     if b.name.is_empty() || b.size.0 < 4000 || b.size.1 < 4000 || parts.is_empty() {
         return Err("E_BOARD expected board >=4mm and parts".into());
     }
-    if parts.len() > 96 || (b.size.0 / grid + 1) * (b.size.1 / grid + 1) > 400000 {
-        return Err("E_LIMIT 96 parts or 400000 grid cells per layer".into());
+    if b.rules.via_cost == 0 {
+        b.rules.via_cost = if b.rules.optimize && b.stack.count() == 2 {
+            32000
+        } else {
+            20000
+        }
     }
-    if wiring.iter().map(|(_, pins, _)| pins.len()).sum::<usize>() > 256 {
-        return Err("E_LIMIT 256 terminals".into());
+    if b.rules.heuristic == 0 && b.rules.optimize && b.stack.count() == 2 && b.rules.mode == 1 {
+        b.rules.heuristic = 200
+    }
+    b.stack.finish(&b.rules, b.size)?;
+    let cells = (b.size.0 / grid + 1) as usize * (b.size.1 / grid + 1) as usize;
+    if parts.len() > 512
+        || cells * b.stack.signals.len() > 12_000_000
+        || b.stack.count() * wiring.iter().map(|(_, pins, _)| pins.len()).sum::<usize>() > 500_000
+    {
+        return Err("E_LIMIT 512 parts or active grid memory budget".into());
+    }
+    if wiring.iter().map(|(_, pins, _)| pins.len()).sum::<usize>() > 2048 {
+        return Err("E_LIMIT 2048 terminals".into());
     }
     let owned: Vec<Vec<String>>;
     if !b.electrical.devices.is_empty() {
@@ -399,8 +475,8 @@ pub fn timed(text: &str, logic_only: bool, timing: &mut serde_json::Value) -> Re
         for (p, _) in &parts {
             b.parts.push(p.clone());
             b.pads.extend(footprint::geometry(p).0);
-            if b.pads.len() > 256 {
-                return Err("E_LIMIT 256 pads".into());
+            if b.pads.len() > 2048 {
+                return Err("E_LIMIT 2048 pads".into());
             }
         }
         bind(&mut b, &wiring)?;
@@ -415,7 +491,7 @@ pub fn timed(text: &str, logic_only: bool, timing: &mut serde_json::Value) -> Re
     }
     timing["erc_ns"] = serde_json::json!(start.elapsed().as_nanos());
     let start = std::time::Instant::now();
-    place::solve(&mut b, parts, &wiring, locks)?;
+    place::solve(&mut b, parts, &wiring, locks, archived)?;
     for (a, z, d) in &b.checks {
         let d2 = b.pad(a)?.at.d2(b.pad(z)?.at);
         if d2 > i64::from(*d).pow(2) {
@@ -427,6 +503,27 @@ pub fn timed(text: &str, logic_only: bool, timing: &mut serde_json::Value) -> Re
     }
     bind(&mut b, &wiring)?;
     b.constraints.validate(&b)?;
+    for net in b
+        .stack
+        .paths
+        .keys()
+        .chain(b.stack.zones.iter().map(|z| &z.net))
+        .chain(b.stack.stitches.iter().map(|v| &v.0))
+    {
+        if !b.nets.contains_key(net) {
+            return Err(format!("E_STACK unknown net {net}"));
+        }
+    }
+    for (name, policy) in &b.stack.paths {
+        if !b.stack.signals.iter().any(|&l| b.allowed(name, l))
+            || (policy.max_vias == Some(0)
+                && !b.allowed(name, 1)
+                && b.nets[name].iter().any(|&i| b.pads[i].drill == 0))
+        {
+            return Err(format!("E_PATH no accessible layer net={name}"));
+        }
+    }
+    crate::zones::validate(&b)?;
     timing["placement_ns"] = serde_json::json!(start.elapsed().as_nanos());
     Ok(b)
 }

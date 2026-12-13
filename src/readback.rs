@@ -84,19 +84,29 @@ fn drill(data: &str) -> Res<Vec<(Pt, i32)>> {
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
 enum Mark {
     BeginPour,
+    Zone(usize),
     Flash(Pt, bool, Pt),
     Line(Pt, Pt, i32),
 }
-fn read(data: &str, type_id: usize) -> Res<Vec<Mark>> {
+fn read(data: &str, type_id: usize, l: Layer, count: usize) -> Res<Vec<Mark>> {
     let mut lines = data.lines();
-    let function = [
-        "Copper,L1,Top",
-        "Copper,L2,Bot",
-        "Soldermask,Top",
-        "Soldermask,Bot",
-        "Paste,Top",
-        "Profile,NP",
-    ][type_id];
+    let function = match type_id {
+        0 | 1 => format!(
+            "Copper,L{l},{}",
+            if l == 1 {
+                "Top"
+            } else if l == count {
+                "Bot"
+            } else {
+                "Inr"
+            }
+        ),
+        2 => "Soldermask,Top".into(),
+        3 => "Soldermask,Bot".into(),
+        4 => "Paste,Top".into(),
+        5 => "Profile,NP".into(),
+        _ => "Legend,Top".into(),
+    };
     let polarity = if matches!(type_id, 2 | 3) {
         "Negative"
     } else {
@@ -154,6 +164,13 @@ fn read(data: &str, type_id: usize) -> Res<Vec<Mark>> {
         let line = line
             .strip_suffix('*')
             .ok_or("E_GERBER missing terminator")?;
+        if let Some(i) = line.strip_prefix("G04 AI-EDA zone ")
+            && type_id < 2
+            && pos.is_none()
+        {
+            marks.push(Mark::Zone(number(i)? as usize));
+            continue;
+        }
         if line == "G04 AI-EDA pour" && type_id < 2 && pos.is_none() {
             marks.push(Mark::BeginPour);
             continue;
@@ -213,8 +230,26 @@ pub fn verify(b: &Board, files: &Files) -> Res<Vec<i32>> {
     for &(at, _) in &extras {
         check::via(b, at)?;
     }
-    for (k, file) in CAM[..6].iter().enumerate() {
-        let marks = read(&files[*file], k)?;
+    let count = b.stack.count();
+    if let Some(silk) = files.get("F_Silk.gbr") {
+        let expected = crate::fab::legend(b)
+            .into_iter()
+            .map(|(a, z, w)| Mark::Line(a, z, w))
+            .collect::<Vec<_>>();
+        if read(silk, 6, 1, count)? != expected {
+            return Err("E_FILM legend".into());
+        }
+    }
+    let mut zone_art = vec![vec![]; b.stack.zones.len()];
+    let mut marked = vec![false; b.stack.zones.len()];
+    let mut checked_fill = vec![];
+    let list = CAM[..6]
+        .iter()
+        .enumerate()
+        .map(|(k, s)| (k, if k % 2 == 0 { 1 } else { count }, s.to_string()))
+        .chain((2..count).map(|l| (0, l, crate::fab::copper_name(l, count))));
+    for (k, l, file) in list {
+        let marks = read(&files[&file], k, l, count)?;
         if k == 5 {
             let Pt(w, h) = b.size;
             let outline: Vec<_> = [Pt(0, 0), Pt(w, 0), Pt(w, h), Pt(0, h), Pt(0, 0)]
@@ -226,11 +261,11 @@ pub fn verify(b: &Board, files: &Files) -> Res<Vec<i32>> {
             }
             continue;
         }
-        let l = if k % 2 == 0 { 1 } else { 2 };
+        let mut zone = None;
         let mut expected: Vec<_> = b
             .pads
             .iter()
-            .filter(|p| p.layers() & l != 0 && !(k == 4 && p.round))
+            .filter(|p| overlaps(p.layers(), l) && !(k == 4 && p.round))
             .flat_map(|p| {
                 p.openings(k)
                     .into_iter()
@@ -249,6 +284,14 @@ pub fn verify(b: &Board, files: &Files) -> Res<Vec<i32>> {
         let mut pouring = false;
         for mark in marks {
             let shape = match mark {
+                Mark::Zone(i) => {
+                    if pouring || b.stack.zones.get(i).is_none_or(|z| z.layer != l) || marked[i] {
+                        return Err("E_ZONE unexpected region".into());
+                    }
+                    marked[i] = true;
+                    zone = Some(i);
+                    continue;
+                }
                 Mark::BeginPour => {
                     if pouring || b.pour.as_ref().is_none_or(|(_, layer)| *layer != l) {
                         return Err("E_POUR unexpected pour".into());
@@ -257,6 +300,15 @@ pub fn verify(b: &Board, files: &Files) -> Res<Vec<i32>> {
                     continue;
                 }
                 Mark::Flash(at, round, size) => {
+                    if let Some(i) = zone {
+                        if round {
+                            return Err("E_ZONE expected rectangle".into());
+                        }
+                        let shape = Shape::rect(at, size);
+                        zone_art[i].push((art.copper.len(), shape));
+                        art.push(shape, l, count);
+                        continue;
+                    }
                     if pouring {
                         return Err("E_POUR unexpected aperture".into());
                     }
@@ -281,7 +333,14 @@ pub fn verify(b: &Board, files: &Files) -> Res<Vec<i32>> {
                     }
                 }
                 Mark::Line(a, z, d) => {
-                    if d != b.rules.width && (pouring || !b.nets.keys().any(|n| b.width(n) == d)) {
+                    if zone.is_some() {
+                        return Err("E_ZONE unexpected stroke".into());
+                    }
+                    if if pouring {
+                        d != b.rules.width
+                    } else {
+                        !b.nets.keys().any(|n| b.width_on(n, l) == d)
+                    } {
                         return Err("E_WIDTH changed track width".into());
                     }
                     let Pt(dx, dy) = a.minus(z);
@@ -292,6 +351,7 @@ pub fn verify(b: &Board, files: &Files) -> Res<Vec<i32>> {
                         if dy != 0 || dx >= 0 {
                             return Err("E_POUR invalid line".into());
                         }
+                        checked_fill.push((a, z));
                         art.poured.push(art.copper.len());
                     }
                     if !pouring && l == 1 && !b.electrical.links.is_empty() {
@@ -307,7 +367,7 @@ pub fn verify(b: &Board, files: &Files) -> Res<Vec<i32>> {
                     s
                 }
             };
-            art.push(shape, l);
+            art.push(shape, l, b.stack.count());
         }
         if !expected.is_empty() {
             return Err(format!("E_PAD missing flashes in {file}"));
@@ -328,8 +388,8 @@ pub fn verify(b: &Board, files: &Files) -> Res<Vec<i32>> {
     }
     for (i, x, y, l, w) in tracks {
         let n = &labels[i];
-        if b.width(n) != w {
-            return Err(format!("E_WIDTH {n} expected {} got {w}", b.width(n)));
+        if b.width_on(n, l) != w {
+            return Err(format!("E_WIDTH {n} expected {} got {w}", b.width_on(n, l)));
         }
         routes
             .get_mut(n)
@@ -337,6 +397,38 @@ pub fn verify(b: &Board, files: &Files) -> Res<Vec<i32>> {
             .lines
             .push((x, y, l));
     }
-    b.constraints.evaluate(&routes)?;
-    crate::erc::measure(b, top.into_iter())
+    let regions = crate::zones::build(b, &routes, None, &mut Work::default())?;
+    for (i, q) in regions.iter().enumerate() {
+        if !marked[i]
+            || !q
+                .rects
+                .iter()
+                .copied()
+                .eq(zone_art[i].iter().map(|(_, s)| *s))
+            || zone_art[i].iter().any(|(id, _)| labels[*id] != q.spec.net)
+        {
+            return Err(format!("E_ZONE region {i} differs from clipped copper"));
+        }
+    }
+    if files.contains_key("stackup.json")
+        && b.pour.is_some()
+        && crate::fill::build(b, &routes, None, &mut Work::default())?.0 != checked_fill
+    {
+        return Err("E_POUR regenerated copper differs".into());
+    }
+    check::physical(b, &routes, &regions)?;
+    let lengths = crate::erc::measure(b, top.into_iter())?;
+    if files.contains_key("stackup.json") {
+        let actual = Design {
+            board: b.clone(),
+            routes,
+            regions,
+            fill: checked_fill,
+            work: Work::default(),
+            reused: 0,
+            scan: Default::default(),
+        };
+        crate::fab::compare_physical(&actual, files)?;
+    }
+    Ok(lengths)
 }

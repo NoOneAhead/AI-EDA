@@ -38,6 +38,8 @@ impl Snapshot {
             report["erc"] = json!(b.electrical.status());
             report["bypass_pairs"] = json!(b.electrical.links.len())
         }
+        report["layers"] = json!(b.stack.count());
+        report["zones"] = json!(d.regions.len());
         report["cost"] = self.cost();
         report["constraints"] = json!({"hard":"pass","soft_penalty_um":b.constraints.evaluate(&d.routes).expect("checked").0});
         report

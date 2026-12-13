@@ -17,7 +17,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = tomllib.loads((ROOT / 'Cargo.toml').read_text(encoding='utf-8'))['package']['version']
 OUTPUT = Path('output') / ('v' + VERSION)
-CASES = ['analog', 'crossing', 'filter', 'filter4', 'mcu', 'quad', 'stm32', 'stm32-v0', 'stm32-v4']
+CASES = ['analog', 'crossing', 'filter', 'filter4', 'mcu', 'quad', 'stm32', 'stm32-4', 'f405', 'coupon6', 'coupon8', 'f405-clock']
 BIN = Path('dist/aieda.exe')
 
 
@@ -30,8 +30,12 @@ def package(dest):
     patterns = ['README.md', 'CHANGELOG.md', 'docs/*.md', 'library/*.json', 'library/*.sha256',
                 'examples/*.board', 'examples/edit_session.py', 'experiments/bench_040.py',
                 'experiments/check_exports.py', 'experiments/verify_stm32.py',
-                'experiments/validate_incremental.py', f'{OUTPUT.as_posix()}/*.json',
-                f'{OUTPUT.as_posix()}/*.board', f'{OUTPUT.as_posix()}/*.png']
+                'experiments/validate_incremental.py', 'experiments/bench_050.py',
+                'experiments/verify_050.py', 'experiments/validate_050.py',
+                'experiments/compare_050.py', 'experiments/search_lab_050.py',
+                'experiments/review_050.py',
+                f'{OUTPUT.as_posix()}/*.json', f'{OUTPUT.as_posix()}/*.png',
+                f'{OUTPUT.as_posix()}/experiments/*.json*']
     patterns.extend(f'{OUTPUT.as_posix()}/{case}/*' for case in CASES)
     for pattern in patterns:
         paths = list(ROOT.glob(pattern))
@@ -75,6 +79,10 @@ def smoke(archive, work):
         assert json.loads(run(exe, 'catalog', mpn))['mpn'] == mpn
     run(sys.executable, '-I', '-S', bundle / 'examples/edit_session.py')
     print(f'Validated {len(names)} models and the stdio MCP session')
+    assert json.loads(run(exe, 'stack', bundle / 'examples/f405.board'))['via']['last'] == 6
+    net = json.loads(run(exe, 'space', bundle / 'examples/coupon8.board',
+                         '{"op":"net","net":"V"}'))
+    assert net['layers'] == [1, 6] and net['vias'] == 2
     total = 0
     for case in CASES:
         src, _, variant = case.partition('-v')
@@ -82,7 +90,8 @@ def smoke(archive, work):
         actual = work / case
         extra = ['--variant', variant] if variant else []
         assert json.loads(run(exe, 'verify', expected))['status'] == 'pass'
-        run(exe, 'export', bundle / 'examples' / (src + '.board'), *extra, '--out', actual, '--views')
+        source = expected / 'source.board' if case == 'f405-clock' else bundle / 'examples' / (src + '.board')
+        run(exe, 'export', source, *extra, '--out', actual, '--views')
         assert json.loads(run(exe, 'verify', actual))['status'] == 'pass'
         assert sorted(p.name for p in expected.iterdir()) == sorted(p.name for p in actual.iterdir())
         for p in actual.iterdir():

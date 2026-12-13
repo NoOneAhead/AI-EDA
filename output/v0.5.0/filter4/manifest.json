@@ -1,0 +1,48 @@
+{
+  "board": "filter4",
+  "checks": [
+    "terminal_connectivity",
+    "copper_gap",
+    "copper_edge",
+    "plated_holes",
+    "rectangular_profile",
+    "mask_and_paste",
+    "net_rules"
+  ],
+  "engine": "0.5.0",
+  "format": 2,
+  "models": {},
+  "sha256": {
+    "B_Cu.gbr": "9eb6aba7db3f2ffa7d044d2f92ddfd360ff8da5b1f545f0a0f75db7076a2672f",
+    "B_Mask.gbr": "74337a7e2ac2d20cc84be3e9af8f7de1a53b1b7a9f9b0576984548a6df8083d3",
+    "Edge_Cuts.gbr": "c2f5c0c85783f0ca870eb98cbcdd51b0b3a8121bfb85e961a7a79dcf35f4e583",
+    "F_Cu.gbr": "902bff4c04648351028f023c4116948c5ec54643f1a565792b8546367d80988e",
+    "F_Mask.gbr": "cf40bc5a6c5d3317ab528939d569a47150e184d0e6cda17600273d9f37e11181",
+    "F_Paste.gbr": "d6bb3fb80ea0ac3e7f2c18fe88d99ba255dc73f53e499667283b9ce4e812c0cc",
+    "F_Silk.gbr": "58461942404f78da2a28ba8145807d6f2df4b0554fad77809b2572ab26dce9bc",
+    "L1.svg": "3230e628d4f752a0d871ae00f5ec226526858849d9f69c83436c56363dbc9d34",
+    "L2.svg": "f63fc8340e9516dede65fdcad7975493483afaebc2205e73a77e01ac262d9f50",
+    "PTH.drl": "f53467b493117e8caa61fcba898479af9ac6bc94e027d0df555feddcdd9fcf88",
+    "board.svg": "246d5a76dff01329e6d932b2e9375ecb53ba140df0422fc16625857329091059",
+    "bom.csv": "99537621f12389797ee9121476a3359d3e982d3f62ffee4dfd40259d66651cc3",
+    "cam-check.json": "fe4dc2b64065916daab354ff85e5e26124f59f79024c25d1f2bf6ac6bcdd6688",
+    "drc.json": "2ff321e2d95b14003156950db0fb9dfd4c98c35d0ee4e5d05edbb159d209750b",
+    "erc.json": "1a3e81dd189b0ac9a805b6ac23ccc65d286d68334d8533cbd8cde0b14c2a599e",
+    "placement.csv": "020ea8e6fd405287326e21982692a749bb78193e91051f3c30aae5cf686a46f5",
+    "quality.json": "9897288db2f61167a7d8abfb25d649bcab6261fcae94d4fbef619a33b60d4b4d",
+    "routes.json": "45d009d5a6a89f4cee221d84550c9daeb8cae24c65fc63928a095949b14d9c61",
+    "schematic.svg": "7333c136e7f95a9e9d71b88ce2c995f0ce222b6072abd0f1def0f313599721cc",
+    "source.board": "79eb19d0a45a95b8a30994d3db83c94428b3ab4b95941501e080b1d2f34672b1",
+    "stackup.json": "dd7aed448b9944944637f3caac3ebb68aa0e536b5579778b47bedd0c199ff0cc"
+  },
+  "status": "candidate",
+  "unchecked": [
+    "electrical_function",
+    "bom_and_footprints",
+    "thermal",
+    "signal_integrity",
+    "factory_dfm",
+    "physical_tests"
+  ],
+  "views": true
+}

@@ -1,0 +1,17 @@
+G04 AI-EDA experimental output - review required*
+%TF.FileFunction,Soldermask,Bot*%
+%TF.FilePolarity,Negative*%
+%FSLAX46Y46*%
+%MOMM*%
+%LPD*%
+%ADD10C,1.500*%
+G01*
+D10*
+X4000000Y6000000D03*
+D10*
+X4000000Y4000000D03*
+D10*
+X16000000Y16000000D03*
+D10*
+X16000000Y14000000D03*
+M02*

@@ -1,0 +1,7 @@
+Ref,Footprint,Value,Qty,MPN
+J1,HDR6,,1,
+J2,HDR6,,1,
+R1,R0805,1k,1,
+R2,R0805,1k,1,
+C1,C0805,100nF,1,
+C2,C0805,100nF,1,

@@ -161,14 +161,22 @@ pub fn search(code: &str, count: u64, penalty: u64) -> Res<(Value, Batch)> {
         .iter()
         .map(|(d, same)| {
             let (score, vias, length, id) = metric(d, penalty);
-            let mut entry = json!({"penalty_um":d.board.constraints.evaluate(&d.routes).expect("validated").0,"variant":id,"score_um":score,"vias":vias,"length_um":length});
+            let mut entry = crate::space::metrics(d);
+            entry["score_um"] = json!(score);
+            entry["variant"] = json!(id);
+            debug_assert_eq!(entry["vias"], vias);
+            debug_assert_eq!(entry["length_um"], length);
             if !same.is_empty() {
                 entry["equivalent"] = json!(same)
             }
             entry
         })
         .collect::<Vec<_>>();
-    let report = json!({"status":if distinct.is_empty() {"no_candidate"} else {"ranked"},
+    let pareto = crate::space::front(&candidates)
+        .into_iter()
+        .map(|i| &candidates[i]["variant"])
+        .collect::<Vec<_>>();
+    let report = json!({"pareto":pareto,"status":if distinct.is_empty() {"no_candidate"} else {"ranked"},
         "best":distinct.first().map(|(d,_)|d.board.variant),
         "tried":count,"route_solves":solves,"via_cost_um":penalty,"candidates":candidates,"failures":failures,"release":false});
     Ok((

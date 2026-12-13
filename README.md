@@ -1,12 +1,16 @@
-# AI-EDA 0.4.0
+# AI-EDA 0.5.0
 
-供 AI 本地调用的实验性双层 PCB 设计引擎。外部模型提交一份 `.board` 文本，Rust 程序求解位置、走线与过孔，检查连接关系并返回 JSON。查看原理图、PCB 或导出制造样本时才生成文件。运行无需 KiCad、图形桌面、网络、模型密钥或 Rust 开发环境。
+AI-EDA 是供 AI 通过 CLI 或常驻 MCP 调用的原生 Rust PCB 设计引擎。输入一份 `.board`，得到经过连接和几何检查的布局布线候选。只在请求时生成原理图、PCB、分层审查图或制造文件。运行不需要 EDA 后端、图形桌面、网络或模型密钥。
 
-**当前输出均为工程候选。** 新增 STM32F103C8T6 双层验证工程，41 个器件、45 网、165 个物理端子。从 8 个通用布局布线策略中得到 3 个通过硬约束的结果。主样本选 5 号以满足 SPI 长度偏好，0 号综合分更优。尚未完成电路仿真、板厂复核和实物测试，请勿直接投产。
+**本版本验证了 2、4、6、8 层铜和普通镀通孔。** 原双层 F103 保持输入不变，八个候选中七个通过硬约束，主样本 63 个过孔、1398.172 mm。四层同电路采用 GND 和 V33 平面。六层 F405 有 87 个器件、124 网、362 个物理端子。所有样板仍是工程候选，缺少电气仿真、板厂确认及实物验证。F405 的通用接口、参考面风险和 USB 使用条件见[审查报告](docs/boards-050.md)。
 
-[工程报告与原厂依据](docs/stm32.md) · [PCB](output/v0.4.0/stm32/board.svg) · [原理图](output/v0.4.0/stm32/schematic.svg) · [协议及建库](docs/protocol-040.md) · [架构](docs/architecture-040.md) · [性能与复测](docs/performance-040.md) · [版本记录](CHANGELOG.md)
+[多层 DSL 和 MCP](docs/protocol-050.md) · [物理内核](docs/architecture-050.md) · [工程、原厂依据与设计规范](docs/boards-050.md) · [实测与复测](docs/performance-050.md) · [算法实验](docs/algorithms-050.md) · [更新记录](CHANGELOG.md)
 
-建议先用 `erc` 查连接关系，再用 `explore` 比较布局布线候选，最后导出并回读制造样本。迭代时用 MCP 常驻会话和 `edits` 批量调整，传 `delta=true` 只返回改动、约束结论和成本。STM32 五组局部移动的实测中位耗时为 9.223～29.037 ms，整网保留率 91.11%～95.56%。具体耗时随设计和主机变化。
+[时钟参考加严方案](output/v0.5.0/f405-clock/board.svg) · [六层基准板](output/v0.5.0/f405/board.svg) · [原理图](output/v0.5.0/f405/schematic.svg) · [地平面](output/v0.5.0/f405/L2.svg) · [制造清单](output/v0.5.0/f405/manifest.json) · [独立回读](output/v0.5.0/external.json)
+
+![F405 六层板审查图](output/v0.5.0/f405.png)
+
+建议先用 `erc` 查连接，`stack` 查层序，`explore` 比较候选。MCP 会话内传 `edits` 与 `delta=true`，仅获取改动、约束和工作量。空间问题用 `inspect` 的 `topic=space`，可在一次请求中比较候选、识别拥塞或尝试降低过孔数。
 
 ## 第一次运行
 
@@ -16,7 +20,10 @@
 .\dist\aieda.exe --version
 .\dist\aieda.exe catalog list
 .\dist\aieda.exe catalog STM32F103C8T6 pin.PA6
-.\dist\aieda.exe verify .\output\v0.4.0\stm32
+.\dist\aieda.exe verify .\output\v0.5.0\stm32
+.\dist\aieda.exe stack .\examples\stm32-4.board
+.\dist\aieda.exe quality .\examples\f405.board
+.\dist\aieda.exe space .\examples\coupon8.board '{"op":"net","net":"V"}'
 .\dist\aieda.exe erc .\examples\mcu.board
 .\dist\aieda.exe inspect .\examples\mcu.board M_U.PA1
 .\dist\aieda.exe explore .\examples\mcu.board
@@ -90,8 +97,8 @@ use K = Pull(VCC, SCL)
 | `explore examples/analog.board` | 0 | 103.159 mm | 1 |
 | `explore examples/analog.board 8 0` | 4 | 102.971 mm | 2 |
 
-- 编号 0 至 3 依次采用第一个具有多个可行朝向的自动布局器件的第 1 至第 4 优朝向，不足 4 种时循环。编号 4 至 7 复用相应布局并反转初始布线顺序。并行工作线程最多 4 个，排序和编号与线程完成顺序无关。
-- `best` 指向排名第一的编号。`candidates` 折叠物理结果相同的方案，`equivalent` 列出别名。`route_solves` 是实际布线任务数，单个任务可能重试。`failures` 按编号记录受阻原因。搜索本身成功但没有可行解时，`status=no_candidate` 且 `best=null`，此时不要导出。
+- classic 模式的编号 0 至 3 依次采用第一个具有多个可行朝向的自动布局器件的第 1 至第 4 优朝向，不足 4 种时循环。编号 4 至 7 复用相应布局并反转初始布线顺序。优化模式改用区域和未来连接引导的不同位置起点。并行工作线程最多 4 个，排序和编号与线程完成顺序无关。
+- `best` 指向排名第一的编号。`candidates` 折叠物理结果相同的方案，`equivalent` 列出别名。`route_solves` 是实际布线任务数，单个任务可能重试。`failures` 按编号记录受阻原因。搜索本身成功但没有可行解时，`status=no_candidate` 且 `best=null`，此时不要导出。 另有 `pareto` 列出多目标互不支配的候选编号。
 - `eval`、`inspect` 和 `export` 都接受 `--variant N`，导出源码含所选的 `variant = N`。在相同版本、相同输入下重算。命令行的 `explore` 不会修改源文件。
 
 ## AI 如何连续改板
@@ -165,8 +172,8 @@ require distance(TP1.1, R1.2) <= 6mm
 - 名称以 ASCII 字母开始，后面可用字母、数字、下划线。每个引脚必须且只能出现一次，每个网络至少两个引脚。闲置脚显式放入 `nc`。
 - `at` 固定位置，`rotate(90)` 逆时针旋转，支持 0、90、180、270 度。`near(J2.1, max=3mm)` 在半径内寻找最近的合法位置，比较本器件一脚与目标脚中心。经典模式按固定件、自动布局件、邻近件三个阶段放置，同阶段按源码顺序处理，半径最大 10 mm。`require distance` 检查中心直线距离。
 - `R0805`、`C0805` 需填值，参考点在中心，未旋转时一、二脚分别偏移 −1、+1 mm，焊盘为 1.2 × 1.4 mm。`TP` 是直径 1.2 mm 的顶层测试点。`HDR2/3/4/5/6/8` 分别表示对应脚数的单排连接器，一脚在参考点，其余脚默认向下排列，间距 2 mm，焊盘直径 1.4 mm，孔径 0.8 mm。
-- 仅支持每边 4 至 200 mm 的双层矩形板，每层最多 40 万个网格点，最多 96 个对象、256 个焊盘。网格可用 0.1、0.125、0.2、0.25、0.5 mm。器件参考点须落在网格上。IC 的物理焊盘中心保留原始偏移，检查引脚时 `at_um` 为实际中心，`entry_um` 为焊盘内部的网格接入点。找不到接入点时返回 `E_GRID`，请减小 `grid`。
-- 布线采用双层网格 A*，默认 `angles=90` 保持正交，`angles=45` 增加四个斜向移动方向。弯折、换层有额外代价，受阻时有限次调整顺序。设置 `strategy=balanced` 开启多轮冲突协商、局部拆线与试探优化。`E_ROUTE` 表示当前搜索失败。`vias=off` 禁止新增过孔，保留通孔连接器。
+- 支持每边 4 至 200 mm 的偶数铜层矩形板。最多 512 个器件、2048 个接线端子，信号层总计最多 1200 万个网格点。网格可用 0.1、0.125、0.2、0.25、0.5 mm。器件参考点须落在网格上。IC 的物理焊盘中心保留原始偏移，检查引脚时 `at_um` 为实际中心，`entry_um` 为焊盘内部的网格接入点。找不到接入点时返回 `E_GRID`，请减小 `grid`。
+- 布线采用多层网格 A*，默认 `angles=90` 保持正交，`angles=45` 增加四个斜向移动方向。弯折、换层有额外代价，受阻时有限次调整顺序。设置 `strategy=balanced` 开启多轮冲突协商、局部拆线与试探优化。`E_ROUTE` 表示当前搜索失败。`vias=off` 禁止新增过孔，保留通孔连接器。
 
 ### 参数化封装、区域和覆铜
 
@@ -182,13 +189,13 @@ pour GND = bottom
 - 封装先声明再引用。参数依次为外圈脚数、同侧脚距、两排焊盘中心线间距、焊盘径向长度和切向宽度。使用偶数微米尺寸。双列 `dual` 支持 4 至 64 个偶数脚，四边 `quad` 支持 8 至 128 个脚且脚数为 4 的倍数，`sot` 支持 3、5 或 6 脚。零度时一脚位于左上角，沿左边向下逆时针编号。三脚右侧单脚居中，五脚右侧两脚与左侧外端对齐。
 - `quad` 可用第六个参数给出中心方形焊盘的边长。该焊盘有独立脚号，必须加入网络或 `nc`。内置示例为 `SOIC8`、`SOIC14`、`SOIC16`、`SOT23`、`SOT23_5`、`SOT23_6`、`QFP32`、`QFN16`。其中 `QFN16` 的中心焊盘为 17 脚。这些旧定义按焊盘整面开钢网。新 `qfn` 生成器对裸露焊盘开四个窗口。`soic`、`tssop`、`lqfp`、`chip`、`header` 和编号规则详见[参数说明](docs/protocol-040.md)。
 - `auto()` 使用全板，`auto(xmin,ymin,xmax,ymax)` 要求整个器件占位框在区域内。默认试四个朝向，添加 `rotate` 可锁定角度。引擎由粗到细搜索，按各引脚到同网已放引脚的最近距离平方和排序，同时检查间距和已知距离约束。它不保证全局最优。把某个器件从 `auto` 改为 `at` 会改变放置顺序，其他自动布局器件可能连带移动。
-- 每板可用一条 `pour NET = top` 或 `pour NET = bottom`。布线结束后从整板裁去异网和板边禁区，以半线宽为行距生成相互重叠的圆头铜线，丢弃未连到目标网络的孤岛。指定层须有该网络的铜，不能凭空建立跨层连接。增量求解可复用未变化的扫描行。最多 100 万个采样格，全板检查上限为 2 万个铜图元、512 个钻孔。当前不支持局部多边形、热焊盘、多区域覆铜或电路仿真。差分对检查覆盖线长差、过孔数量与最大同层中心距，详见[约束范围](docs/architecture-040.md)。
+- 新设计可用 `layer` 声明专用平面，或在任意铜层设置带优先级、热焊盘和净距的多边形 `zone`。每次局部更新都重新判断整板铜的连通性。旧式 `pour NET = top` 或 `bottom` 仍保留单层扫描线，不能与同层 zone 叠用。参见[叠层与覆铜](docs/protocol-050.md)。
 
 ## 导出和回读
 
-`export` 写入两层铜、两层阻焊、顶层钢网、板框共六个 Gerber 文件和 `PTH.drl` 钻孔文件。附带源码、`routes.json`、`bom.csv`、`placement.csv` 和校验清单 `manifest.json`。BOM 排除测试点，使用外部模型时附带 MPN。坐标表包括顶层贴片件和参数生成的通孔排针。旧版 HDR 和测试点仍排除在坐标表外。走线段按 `[x1,y1,x2,y2,layer]` 排列，单位 µm，层号 1 为顶层，2 为底层。`routes.json` 的可选 `pour` 字段记录覆铜网络、层、线宽及每行端点。`--views` 另加两张 SVG。有引脚语义时额外生成 `erc.json`，由 `verify` 从源码和实际铜层重新构造核对，并校验摘要。`physical_checked` 仅指程序内的几何检查，未做样板测试。
+端子和铜层由同一设计导出。每个物理铜层一个 Gerber，另有双面阻焊、顶层钢网、顶层丝印、板框和 `PTH.drl`。附带层叠、质量、ERC、DRC、CAM 回读报告、源码、`routes.json`、`bom.csv`、`placement.csv` 和校验清单 `manifest.json`。BOM 排除测试点，使用外部模型时附带 MPN。坐标表包含顶面贴片件和参数化通孔排针，排除旧版 HDR 和测试点。走线段为 [x1,y1,x2,y2,layer]，单位 µm，L1 为顶层，LN 为底层，每段线宽见 widths_um。
 
-`verify` 在本程序支持的格式子集内，从铜和孔重建连接，检查断路、短路、浮铜、间距、板边、孔环、板框及阻焊和钢网开口，并核对文件 SHA-256。`scope=cam_subset` 限定通过范围。摘要用于发现意外改动，不提供签名认证。参考 [Gerber 格式](https://www.ucamco.com/files/downloads/file_en/554/gerber-layer-format-specification-revision-2026-05_en.pdf)、[XNC 格式](https://www.ucamco.com/files/downloads/file_en/452/xnc-format-specification-revision-2021-11_en.pdf) 和 [MCP 工具协议](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)。
+`verify` 在本程序支持的格式子集内，从铜和孔重建连接，检查断路、短路、浮铜、间距、板边、孔环、板框、层序、区域、丝印及阻焊和钢网开口，并核对文件 SHA-256。`scope=cam_subset` 限定通过范围。摘要用于发现意外改动，不提供签名认证。参考 [Gerber 格式](https://www.ucamco.com/files/downloads/file_en/554/gerber-layer-format-specification-revision-2026-05_en.pdf)、[XNC 格式](https://www.ucamco.com/files/downloads/file_en/452/xnc-format-specification-revision-2021-11_en.pdf) 和 [MCP 工具协议](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)。
 
 ## 源码构建与复测
 
@@ -204,9 +211,9 @@ python -I -S .\experiments\bench_erc.py .\target\release\aieda.exe
 python -I -S .\experiments\bench_explore.py .\target\release\aieda.exe
 ```
 
-`library/` 定义器件，`src/catalog.rs` 校验并按需加载，`modules.rs` 展开模块，`erc.rs` 处理引脚角色、拓扑和去耦路径。`lang.rs` 和 `model.rs` 定义输入与几何，`footprint.rs` 生成焊盘，`place.rs` 求解位置。`route.rs` 求解走线，`fill.rs` 生成覆铜，`check.rs` 提取物理连通关系。`explore.rs` 负责候选去重、并行计算和排名。`constraints.rs` 管理网络和空间约束，`engine.rs`、`edit.rs` 和 `mcp.rs` 管理语义修改、查询与版本。`fab.rs`、`readback.rs` 和 `view.rs` 负责导出、回读和可选视图。`tests/cli.rs` 从进程外测试，包含故意损坏铜、孔和其他文件的反例。
+`library/` 定义器件，`src/catalog.rs` 校验并按需加载，`modules.rs` 展开模块，`erc.rs` 处理引脚角色、拓扑和去耦路径。`lang.rs` 和 `model.rs` 定义输入与几何，`footprint.rs` 生成焊盘，`place.rs` 求解位置。`route.rs` 求解走线，`fill.rs` 生成覆铜，`check.rs` 提取物理连通关系。`explore.rs` 负责候选去重、并行计算和排名。`constraints.rs` 管理网络和空间约束，`engine.rs`、`edit.rs` 和 `mcp.rs` 管理语义修改、查询与版本。`fab.rs`、`readback.rs` 和 `view.rs` 负责导出、回读和可选视图。stack、zones、quality、cleanup 和 space 模块处理叠层、区域、参考投影、路径清理和空间查询。`tests/cli.rs` 从进程外测试，包含故意损坏铜、孔和其他文件的反例。
 
-[output/v0.4.0](output/v0.4.0/) 保存九组可复验导出、全部候选及分阶段和配对测量。详见[本版性能报告及离线验证命令](docs/performance-040.md)。Windows x64 构建后可用 `python -I -S experiments/package_windows.py` 生成便携包并在独立目录完成解压测试。
+[output/v0.5.0](output/v0.5.0/) 保存十二组可复验导出、全部候选及分阶段和配对测量。详见[本版性能报告及离线验证命令](docs/performance-050.md)。Windows x64 构建后可用 `python -I -S experiments/package_windows.py` 生成便携包并在独立目录完成解压测试。
 
 ### 历史基准
 

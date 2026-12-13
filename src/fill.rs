@@ -22,12 +22,12 @@ pub fn build(
     };
     let mut anchors = vec![];
     let mut blocks = vec![];
-    let mut push = |name: &str, s: Shape, mask: u8| {
-        if layer & mask != 0 {
+    let mut push = |name: &str, s: Shape, mask: Layer| {
+        if overlaps(*layer, mask) {
             if name == net {
                 anchors.push(s)
             } else {
-                blocks.push((s, b.gap(name).max(b.gap(net))))
+                blocks.push((s, b.gap_on(name, *layer).max(b.gap_on(net, *layer))))
             }
         }
     };
@@ -35,7 +35,7 @@ pub fn build(
         push(&pad.net, pad.shape(), pad.layers())
     }
     for (name, route) in routes {
-        for (s, l) in route.copper(&b.rules, b.width(name)) {
+        for (s, l) in route.copper(b, name) {
             push(name, s, l)
         }
     }

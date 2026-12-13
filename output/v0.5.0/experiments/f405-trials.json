@@ -1,0 +1,46 @@
+{
+  "scope": "development variants, diagnostic traces only",
+  "VC2_priority_before": [
+    "0 0 5 VC2: E_ROUTE no path to C14.1 on this grid with existing tracks (459687)"
+  ],
+  "V33_priority_before": [
+    "0 0 8 V33: E_ROUTE no path to C5.1 on this grid with existing tracks (464735)"
+  ],
+  "variant0_before_tuning": {
+    "trace": [
+      "0 0: 53 nodes=343790 {\"BOOT1\", \"BUTTON\", \"GND\", \"PA1\", \"PA8\", \"PB10\", \"PB11_SRC\", \"PB12_SRC\", \"PB13_SRC\", \"PB14_SRC\", \"PB15\", \"PB4_SRC\", \"PC1\", \"PC10_SRC\", \"PC12_SRC\", \"PC13\", \"PC14\", \"PC3_SRC\", \"PC6\", \"PC6_SRC\", \"PC7\", \"PC8\", \"PC9\", \"PD0\", \"PD1\", \"PD10\", \"PD11\", \"PD12\", \"PD4\", \"PD5\", \"PD6_SRC\", \"PD7_SRC\", \"PD8\", \"PD9\", \"PE0\", \"PE1\", \"PE10\", \"PE10_SRC\", \"PE11\", \"PE12\", \"PE13\", \"PE14\", \"PE15\", \"PE7_SRC\", \"PE9_SRC\", \"RXD\", \"SCL\", \"SWCLK\", \"SWDIO\", \"SWO\", \"TXD_SRC\", \"V33\", \"VBUS\"}",
+      "0 1: 33 nodes=618877 {\"BOOT1\", \"BUTTON\", \"GND\", \"PA1\", \"PA8\", \"PB10\", \"PB11_SRC\", \"PB13_SRC\", \"PB14_SRC\", \"PB8\", \"PB9\", \"PC12_SRC\", \"PC13\", \"PC14\", \"PC15\", \"PC2_SRC\", \"PC8\", \"PC9\", \"PD10\", \"PD11\", \"PD6_SRC\", \"PD7_SRC\", \"PD8\", \"PD9\", \"PE1\", \"PE10_SRC\", \"PE12\", \"PE13\", \"PE14\", \"PE15\", \"PE7_SRC\", \"SWO\", \"V33\"}",
+      "0 2: 19 nodes=753586 {\"BOOT0\", \"BOOT1\", \"PB10\", \"PB11_SRC\", \"PB13\", \"PB14_SRC\", \"PB8\", \"PD10\", \"PD7_SRC\", \"PD8\", \"PE1\", \"PE10_SRC\", \"PE12\", \"PE13\", \"PE14\", \"PE15\", \"PE6\", \"SWO\", \"V33\"}",
+      "0 3: 10 nodes=881766 {\"PB10\", \"PB13_SRC\", \"PB14_SRC\", \"PB4_SRC\", \"PE10_SRC\", \"PE11\", \"PE12\", \"PE13\", \"PE15\", \"SWO\"}",
+      "0 4: 10 nodes=903765 {\"BOOT1\", \"PB10\", \"PB11_SRC\", \"PB13_SRC\", \"PB14_SRC\", \"PD8\", \"PE10_SRC\", \"PE11\", \"PE15\", \"PE9_SRC\"}",
+      "0 5: 10 nodes=912699 {\"PB10\", \"PB11_SRC\", \"PB13_SRC\", \"PB14_SRC\", \"PE10_SRC\", \"PE11\", \"PE12\", \"PE13\", \"PE14\", \"PE15\"}",
+      "0 6: 3 nodes=928329 {\"PE10_SRC\", \"PE13\", \"PE15\"}",
+      "0 7: 2 nodes=931887 {\"PD12\", \"PE15\"}",
+      "0 8: 0 nodes=935035 {}"
+    ],
+    "observed_skew_um": 726,
+    "limit_um": 500,
+    "outcome": "E_CONSTRAINT"
+  },
+  "variant0_after": [
+    "0 0 38 PD14_SRC: E_ROUTE no path to R30.1 on this grid with existing tracks (1988664)"
+  ],
+  "variant1_after": [
+    "1 0: 47 nodes=351092 {\"BOOT0\", \"BOOT1\", \"BUTTON\", \"GND\", \"PA1\", \"PA15_SRC\", \"PA8\", \"PB11_SRC\", \"PB12_SRC\", \"PB13_SRC\", \"PB14_SRC\", \"PB15\", \"PB8\", \"PC10_SRC\", \"PC13\", \"PC14\", \"PC1_SRC\", \"PC3_SRC\", \"PC6_SRC\", \"PC7\", \"PC8\", \"PC9\", \"PD1\", \"PD11\", \"PD12\", \"PD15_SRC\", \"PD2\", \"PD3\", \"PD4\", \"PD5\", \"PD6_SRC\", \"PD8\", \"PE0\", \"PE1\", \"PE10_SRC\", \"PE11\", \"PE12\", \"PE14\", \"PE15\", \"PE7_SRC\", \"RXD\", \"SDA\", \"SWCLK\", \"SWDIO\", \"TXD_SRC\", \"V33\", \"VBUS\"}",
+    "1 1: 41 nodes=638103 {\"BOOT0\", \"BUTTON\", \"GND\", \"PA1\", \"PA15_SRC\", \"PA8\", \"PB13_SRC\", \"PB14_SRC\", \"PB15\", \"PB4_SRC\", \"PB9\", \"PC10_SRC\", \"PC12_SRC\", \"PC3_SRC\", \"PC7\", \"PC8\", \"PC9\", \"PD1\", \"PD10\", \"PD11\", \"PD12\", \"PD15_SRC\", \"PD4\", \"PD5\", \"PD6_SRC\", \"PD8\", \"PD9\", \"PE0\", \"PE1\", \"PE10_SRC\", \"PE11\", \"PE12\", \"PE14\", \"PE15\", \"RXD\", \"SDA\", \"SWCLK\", \"SWDIO\", \"SWO\", \"TXD_SRC\", \"V33\"}",
+    "1 2: 27 nodes=766152 {\"BOOT0\", \"BUTTON\", \"GND\", \"PA1\", \"PA15_SRC\", \"PB12_SRC\", \"PB13_SRC\", \"PB14_SRC\", \"PB4_SRC\", \"PB8\", \"PC6\", \"PD0\", \"PD15_SRC\", \"PD3\", \"PD4\", \"PD6_SRC\", \"PD7_SRC\", \"PE0\", \"PE1\", \"PE10_SRC\", \"PE11\", \"PE12\", \"PE13\", \"PE15\", \"PE9_SRC\", \"SWCLK\", \"V33\"}",
+    "1 3: 10 nodes=874441 {\"GND\", \"PB13_SRC\", \"PB14_SRC\", \"PB9\", \"PE0\", \"PE10_SRC\", \"PE11\", \"PE12\", \"PE13\", \"V33\"}",
+    "1 4: 8 nodes=907538 {\"PB13_SRC\", \"PB14_SRC\", \"PE0\", \"PE1\", \"PE10_SRC\", \"PE5_SRC\", \"PE9_SRC\", \"V33\"}",
+    "1 5: 4 nodes=918985 {\"PB13_SRC\", \"PB14_SRC\", \"PE10_SRC\", \"PE13\"}",
+    "1 6: 2 nodes=931050 {\"PB13_SRC\", \"PB14_SRC\"}",
+    "1 7: 4 nodes=931514 {\"PB12_SRC\", \"PB13_SRC\", \"PB14_SRC\", \"PE9_SRC\"}",
+    "1 8: 3 nodes=932815 {\"PB13_SRC\", \"PB14_SRC\", \"PD8\"}",
+    "1 9: 3 nodes=933845 {\"PB14_SRC\", \"PD8\", \"PD9\"}",
+    "1 10: 2 nodes=934986 {\"PB13_SRC\", \"PB14_SRC\"}",
+    "1 11: 2 nodes=935449 {\"PB13_SRC\", \"PB14_SRC\"}",
+    "1 12: 3 nodes=935856 {\"PB12_SRC\", \"PB13_SRC\", \"PE9_SRC\"}",
+    "1 13: 0 nodes=936610 {}",
+    "diff DM Route { lines: [(Pt(68500, 45000), Pt(67000, 46500), 1), (Pt(67000, 46500), Pt(58375, 46500), 1)], vias: [] }",
+    "diff DP Route { lines: [(Pt(68500, 47500), Pt(68000, 47000), 1), (Pt(68000, 47000), Pt(58375, 47000), 1)], vias: [] }"
+  ]
+}

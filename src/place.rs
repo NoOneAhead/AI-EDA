@@ -15,6 +15,8 @@ struct Layout<'a> {
     bodies: Vec<(Shape, String)>,
     budget: usize,
     diversify: bool,
+    hints: std::collections::BTreeMap<String, Pt>,
+    guided: bool,
 }
 pub(crate) fn validate(pads: &[Pad], r: &Rules) -> Res<()> {
     for (i, pad) in pads.iter().enumerate() {
@@ -77,6 +79,15 @@ impl Layout<'_> {
         }
         let g = self.board.rules.grid;
         let mut options = vec![];
+        let active = self.guided && self.diversify && free;
+        let v = self.board.variant % 4;
+        let guide = if active {
+            let Pt(w, h) = hi.minus(lo);
+            let shift = [Pt(0, 0), Pt(w / 16, 0), Pt(0, h / 16), Pt(-w / 16, -h / 16)][v as usize];
+            Some(Pt((lo.0 + hi.0) / 2, (lo.1 + hi.1) / 2).plus(shift))
+        } else {
+            None
+        };
         let mut failure = String::new();
         for rot in if free {
             vec![0, 90, 180, 270]
@@ -90,6 +101,7 @@ impl Layout<'_> {
                 continue;
             }
             let mut links = Vec::new();
+            let mut future = vec![];
             for (name, pins, _) in wiring {
                 if name.is_none() {
                     continue;
@@ -102,6 +114,23 @@ impl Layout<'_> {
                         .iter()
                         .filter_map(|s| self.board.pad(s).ok().map(|other| other.at))
                         .collect();
+                    if active
+                        && pins.len() <= 4
+                        && !self
+                            .board
+                            .constraints
+                            .class(name.as_ref().unwrap())
+                            .is_some_and(|c| c.power)
+                    {
+                        for id in pins {
+                            if let Some((owner, _)) = id.split_once('.')
+                                && owner != p.id
+                                && let Some(&target) = self.hints.get(owner)
+                            {
+                                future.push((pin.at, target))
+                            }
+                        }
+                    }
                     if !targets.is_empty() {
                         links.push((pin.at, targets))
                     }
@@ -166,7 +195,19 @@ impl Layout<'_> {
                         } else {
                             0
                         };
-                        let key = (score + preferred, at.d2(center), at);
+                        let orient = if let Some(g) = guide {
+                            // Facing endpoints with known placement windows scores rotations
+                            // before their counterparts are placed. Translation stays near the
+                            // regional anchor. No knowledge of component families or names.
+                            let reference = future
+                                .iter()
+                                .map(|(pin, t)| g.plus(*pin).d2(*t))
+                                .sum::<i64>();
+                            reference + at.d2(g)
+                        } else {
+                            0
+                        };
+                        let key = (score + preferred + orient, at.d2(center), at);
                         if best.is_some_and(|prev| prev <= key) {
                             continue;
                         }
@@ -199,7 +240,11 @@ impl Layout<'_> {
         options.sort_unstable();
         let rank = if self.diversify && options.len() > 1 {
             self.diversify = false;
-            self.board.variant as usize % 4 % options.len()
+            if self.guided {
+                0
+            } else {
+                self.board.variant as usize % 4 % options.len()
+            }
         } else {
             0
         };
@@ -268,8 +313,8 @@ impl Layout<'_> {
         for pin in &mut pads {
             pin.at = pin.at.plus(at)
         }
-        if self.board.pads.len() + pads.len() > 256 {
-            return Err("E_LIMIT 256 pads".into());
+        if self.board.pads.len() + pads.len() > 2048 {
+            return Err("E_LIMIT 2048 pads".into());
         }
         p.center = at;
         self.bodies.push((body.shifted(at), p.id.clone()));
@@ -283,6 +328,7 @@ pub fn solve(
     mut parts: Vec<(Part, Placement)>,
     wiring: &[Wire<'_>],
     mut locks: std::collections::BTreeMap<String, (Pt, i32)>,
+    archived: bool,
 ) -> Res<()> {
     parts.sort_by_key(|(p, pose)| match pose {
         Placement::Fixed(_) => 0,
@@ -315,7 +361,19 @@ pub fn solve(
         Placement::Auto(..) => 1,
         Placement::Near(..) => 2,
     });
+    let hints = parts
+        .iter()
+        .filter_map(|(p, s)| match *s {
+            Placement::Auto(Some((a, z)), _) => {
+                Some((p.id.clone(), Pt((a.0 + z.0) / 2, (a.1 + z.1) / 2)))
+            }
+            Placement::Fixed(x) => Some((p.id.clone(), x)),
+            _ => None,
+        })
+        .collect();
     let mut layout = Layout {
+        hints,
+        guided: b.rules.optimize && !archived,
         board: b,
         bodies: vec![],
         budget: 2_000_000,

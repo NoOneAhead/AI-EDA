@@ -11,7 +11,7 @@ struct Tiles {
     bins: Vec<Vec<usize>>,
 }
 impl Tiles {
-    fn build(b: &Board, width: i32, shapes: &[(Shape, u8, i32)]) -> Option<Self> {
+    fn build(b: &Board, width: i32, shapes: &[(Shape, Layer, i32)]) -> Option<Self> {
         if shapes.len() < 36 {
             return None;
         }
@@ -19,8 +19,9 @@ impl Tiles {
         let cols = (b.size.0 / TILE + 1) as usize;
         let mut bins = vec![Vec::new(); cols * (b.size.1 / TILE + 1) as usize];
         let mut room = 200_000;
+        let layer_gap = b.stack.copper.iter().map(|c| c.gap).max().unwrap_or(0);
         for (idx, (s, _, gap)) in shapes.iter().enumerate() {
-            let pad = s.radius + *gap + r.grid + width.max(r.via) / 2;
+            let pad = s.radius + layer_gap.max(*gap) + r.grid + width.max(r.via) / 2;
             let x0 = (s.lo.0 - pad).max(0) / TILE;
             let x1 = (s.hi.0 + pad).min(b.size.0) / TILE;
             let y0 = (s.lo.1 - pad).max(0) / TILE;
@@ -47,6 +48,7 @@ struct Search {
     parent: Vec<usize>,
     touched: Vec<usize>,
     history: Vec<u32>,
+    deadline: Option<std::time::Instant>,
 }
 impl Search {
     fn reset(&mut self, len: usize) {
@@ -59,7 +61,12 @@ impl Search {
     }
 }
 struct Grid<'a> {
-    width: i32,
+    guide: Option<(Route, i32)>,
+    widths: Vec<i32>,
+    enabled: Vec<bool>,
+    layers: Vec<Layer>,
+    switches: Vec<Vec<usize>>,
+    plane: Option<Layer>,
     gap: i32,
     top_only: bool,
     fixed: usize,
@@ -69,37 +76,70 @@ struct Grid<'a> {
     board: &'a Board,
     cols: usize,
     rows: usize,
-    occupied: Vec<(Shape, u8, i32)>,
+    occupied: Vec<(Shape, Layer, i32)>,
     tiles: Option<Tiles>,
     forbidden_vias: Vec<Shape>,
 }
 impl<'a> Grid<'a> {
     fn new(b: &'a Board, done: &BTreeMap<String, Route>, name: &str) -> Self {
         let r = &b.rules;
-        let width = b.width(name);
+        let layers = b.stack.signals.clone();
+        let widths = layers
+            .iter()
+            .map(|&l| b.width_on(name, l))
+            .collect::<Vec<_>>();
+        let width = *widths.iter().max().unwrap();
+        let switches = (0..layers.len())
+            .map(|i| {
+                (0..layers.len())
+                    .filter(|&j| {
+                        j != i
+                            && b.allowed(name, layers[j])
+                            && b.stack
+                                .paths
+                                .get(name)
+                                .is_none_or(|p| p.max_vias != Some(0))
+                    })
+                    .collect()
+            })
+            .collect();
         let gap = b.gap(name);
         let mut occupied = vec![];
         for (place, s) in &b.constraints.keep {
             if !place {
-                occupied.push((*s, 3, gap))
+                occupied.push((*s, ALL, gap))
             }
         }
         let mut forbidden_vias = vec![];
         for p in &b.pads {
-            if p.net != name {
+            if b.stack
+                .paths
+                .get(name)
+                .is_some_and(|p| p.reference.is_some())
+                && p.drill != 0
+                && p.net != name
+            {
+                occupied.push((p.shape(), p.layers(), gap.max(b.gap(&p.net)) + 200));
+            } else if p.net != name {
                 occupied.push((p.shape(), p.layers(), gap.max(b.gap(&p.net))))
             } else {
                 forbidden_vias.push(p.shape());
             }
         }
         for (other, route) in done {
+            if b.stack
+                .paths
+                .get(other)
+                .is_some_and(|p| p.reference.is_some())
+            {
+                for (mut s, _) in route.copper(b, other) {
+                    s.radius += 200;
+                    forbidden_vias.push(s);
+                }
+            }
             if b.constraints.top.contains(other) {
                 let clearance = gap.max(b.gap(other));
-                occupied.extend(
-                    route
-                        .copper(r, b.width(other))
-                        .map(|(s, l)| (s, l, clearance)),
-                );
+                occupied.extend(route.copper(b, other).map(|(s, l)| (s, l, clearance)));
             }
         }
         let fixed = occupied.len();
@@ -108,15 +148,19 @@ impl<'a> Grid<'a> {
                 continue;
             }
             let clearance = gap.max(b.gap(other));
-            occupied.extend(
-                route
-                    .copper(r, b.width(other))
-                    .map(|(s, l)| (s, l, clearance)),
-            );
+            occupied.extend(route.copper(b, other).map(|(s, l)| (s, l, clearance)));
         }
         Self {
             board: b,
-            width,
+            guide: b
+                .constraints
+                .partner(name)
+                .and_then(|(m, d)| done.get(m).map(|r| (r.clone(), d))),
+            enabled: layers.iter().map(|&l| b.allowed(name, l)).collect(),
+            layers,
+            widths,
+            switches,
+            plane: b.through_plane(name),
             gap,
             top_only: b.constraints.top.contains(name),
             fixed,
@@ -131,15 +175,25 @@ impl<'a> Grid<'a> {
         }
     }
     #[cfg(test)]
-    fn valid(&self, s: Shape, l: u8) -> bool {
+    fn valid(&self, s: Shape, l: Layer) -> bool {
         self.penalty(s, l) == Some(0)
     }
-    fn penalty(&self, s: Shape, l: u8) -> Option<u64> {
+    fn penalty(&self, s: Shape, l: Layer) -> Option<u64> {
         let b = self.board;
         if !s.inside(b.size, b.rules.edge) {
             return None;
         }
-        let hit = |&(other, mask, gap): &(Shape, u8, i32)| l & mask != 0 && s.too_close(other, gap);
+        let hit = |&(other, mask, gap): &(Shape, Layer, i32)| {
+            overlaps(l, mask)
+                && s.too_close(
+                    other,
+                    gap.max(if l == ALL && mask == ALL {
+                        b.stack.copper.iter().map(|c| c.gap).max().unwrap_or(0)
+                    } else {
+                        b.stack.copper[l.max(mask) - 1].gap
+                    }),
+                )
+        };
         let delta = s.hi.minus(s.lo);
         if let Some(tiles) = &self.tiles
             && delta.0.max(delta.1) <= b.rules.grid
@@ -156,7 +210,9 @@ impl<'a> Grid<'a> {
     fn via(&self, p: Pt) -> bool {
         let r = &self.board.rules;
         let v = Shape::circle(p, r.via);
-        r.vias && self.valid(v, 3) && !self.forbidden_vias.iter().any(|x| x.too_close(v, self.gap))
+        r.vias
+            && self.valid(v, ALL)
+            && !self.forbidden_vias.iter().any(|x| x.too_close(v, self.gap))
     }
     fn key(&self, p: Pt, layer: usize) -> usize {
         (layer * self.rows + (p.1 / self.board.rules.grid) as usize) * self.cols
@@ -175,7 +231,9 @@ impl<'a> Grid<'a> {
     fn seed(&self, p: &Pad, tree: &mut BTreeSet<usize>) {
         tree.insert(self.key(p.entry(self.board.rules.grid), 0));
         if p.drill != 0 && !self.top_only {
-            tree.insert(self.key(p.entry(self.board.rules.grid), 1));
+            for z in 1..self.layers.len() {
+                tree.insert(self.key(p.entry(self.board.rules.grid), z));
+            }
         }
     }
 
@@ -189,33 +247,51 @@ impl<'a> Grid<'a> {
         search: &mut Search,
     ) -> Res<Vec<usize>> {
         let r = &self.board.rules;
-        search.reset(2 * self.rows * self.cols);
+        search.reset(self.layers.len() * self.rows * self.cols);
         let Search {
             g,
             parent,
             touched,
             history,
+            deadline,
         } = search;
         let mut q = BinaryHeap::new();
         let target = pin.entry(r.grid);
-        let h = |p: Pt| {
+        let weight = if r.heuristic != 0 {
+            r.heuristic
+        } else if r.optimize {
+            match r.mode {
+                0 => 235,
+                2 => 140,
+                _ => 180,
+            }
+        } else {
+            100
+        };
+        let h = |p: Pt, z: usize| {
             let Pt(x, y) = target.minus(p);
             let diagonal = if r.diagonal { x.abs().min(y.abs()) } else { 0 };
             let estimate = ((1000 * p.taxicab(target) - 586 * diagonal) / r.grid) as u64;
-            if r.optimize {
-                estimate * 6 / 5
-            } else {
-                estimate
-            }
+            estimate * u64::from(weight) / 100
+                + if r.optimize && z != 0 && pin.drill == 0 {
+                    u64::from(r.via_cost)
+                } else {
+                    0
+                }
         };
         for &k in tree {
             touched.push(k);
             g[k] = 0;
-            q.push(Reverse((h(self.point(k).0), 0u64, k)))
+            q.push(Reverse((h(self.point(k).0, self.point(k).1), 0u64, k)))
         }
         while let Some(Reverse((_, cost, k))) = q.pop() {
             if g[k] != cost {
                 continue;
+            }
+            if (*budget).is_multiple_of(512)
+                && deadline.is_some_and(|t| std::time::Instant::now() >= t)
+            {
+                return Err("E_TIMEOUT routing time budget exhausted".into());
             }
             if *budget == 0 {
                 return Err("E_BUDGET search budget exhausted".into());
@@ -244,13 +320,38 @@ impl<'a> Grid<'a> {
                 Pt(-d, d),
                 Pt(-d, -d),
             ];
-            for &delta in &moves[..if r.diagonal { 9 } else { 5 }] {
+            let moves = &moves[..if r.diagonal { 9 } else { 5 }];
+            let layer = self.layers[z];
+            let c = &self.board.stack.copper[layer - 1];
+            let can_route = self.enabled[z];
+            for index in 0..moves.len() + self.switches[z].len().saturating_sub(1) {
+                let delta = if index >= moves.len() {
+                    Pt(0, 0)
+                } else {
+                    moves[index]
+                };
+                if !can_route && delta != Pt(0, 0) {
+                    continue;
+                }
                 let at = p.plus(delta);
                 if at.0 < 0 || at.1 < 0 || at.0 > self.board.size.0 || at.1 > self.board.size.1 {
                     continue;
                 }
                 let via = at == p;
-                let next = self.key(at, if via { 1 - z } else { z });
+                let nz = if via {
+                    let option = if index == 4 {
+                        0
+                    } else {
+                        index + 1 - moves.len()
+                    };
+                    let Some(&t) = self.switches[z].get(option) else {
+                        continue;
+                    };
+                    t
+                } else {
+                    z
+                };
+                let next = self.key(at, nz);
                 // Bias paths away from needless stair-steps. Retain one best
                 // predecessor per cell, so bend minimization is heuristic.
                 let turning = parent[k] != usize::MAX && {
@@ -258,7 +359,14 @@ impl<'a> Grid<'a> {
                     z == layer && p.minus(from) != delta
                 };
                 let step = if via {
-                    20_000
+                    u64::from(r.via_cost)
+                        + u64::from(c.cost)
+                        + u64::from(self.board.stack.copper[self.layers[nz] - 1].cost)
+                        + if self.layers[nz].abs_diff(layer) > 1 {
+                            self.board.stack.distance(layer, self.layers[nz]) as u64 / 2
+                        } else {
+                            0
+                        }
                 } else {
                     let base = if delta.0 != 0 && delta.1 != 0 {
                         1414
@@ -266,10 +374,30 @@ impl<'a> Grid<'a> {
                         1000
                     };
                     base + if turning { 2000 } else { 0 }
+                        + if c.direction == 1 && delta.1 != 0 || c.direction == -1 && delta.0 != 0 {
+                            450
+                        } else {
+                            0
+                        }
                 };
                 let candidate = cost + step;
                 if g[next] <= candidate {
                     continue;
+                }
+                if let Some((paired, max)) = &self.guide {
+                    if via {
+                        if !paired
+                            .vias
+                            .iter()
+                            .any(|&p| p.d2(at) <= i64::from(*max).pow(2))
+                        {
+                            continue;
+                        }
+                    } else if !paired.lines.iter().any(|&(x, y, l)| {
+                        l == layer && Shape::stroke(x, y, 0).touches(Shape::circle(at, 2 * max))
+                    }) {
+                        continue;
+                    }
                 }
                 let penalty = if via {
                     let v = Shape::circle(at, r.via);
@@ -280,9 +408,9 @@ impl<'a> Grid<'a> {
                     {
                         continue;
                     }
-                    self.penalty(v, 3).map(|cost| cost * 5)
+                    self.penalty(v, ALL).map(|cost| cost * 5)
                 } else {
-                    self.penalty(Shape::stroke(p, at, self.width), 1 << z)
+                    self.penalty(Shape::stroke(p, at, self.widths[z]), layer)
                 };
                 let Some(extra) = penalty else { continue };
                 let candidate = if self.protect && top_only {
@@ -298,8 +426,11 @@ impl<'a> Grid<'a> {
                 }
                 g[next] = candidate;
                 parent[next] = k;
-                q.push(Reverse((candidate + h(at), candidate, next)))
+                q.push(Reverse((candidate + h(at, nz), candidate, next)))
             }
+        }
+        if self.guide.is_some() {
+            return Err(format!("E_CONSTRAINT differential corridor at {}", pin.id));
         }
         Err(format!(
             "E_ROUTE no path to {} on this grid with existing tracks",
@@ -327,8 +458,108 @@ impl<'a> Grid<'a> {
                     continue;
                 }
             }
-            route.lines.push((a, b, 1 << l));
+            route.lines.push((a, b, self.layers[l]));
         }
+    }
+
+    // A displaced pad can block a few bends in the same neighbourhood
+    // as its net's old attachment. Cut only a simple surface chain. Never
+    // delete an old junction, via, terminal or another layer to make it fit.
+    fn bridge(
+        &mut self,
+        r: &mut Route,
+        seed: &Pad,
+        search: &mut Search,
+        budget: &mut usize,
+    ) -> Option<()> {
+        let width = self.widths[0];
+        let grid = self.board.rules.grid;
+        let mut ends = BTreeMap::<Pt, usize>::new();
+        let mut cut = Vec::new();
+        for (i, &(a, z, l)) in r.lines.iter().enumerate() {
+            if self.penalty(Shape::stroke(a, z, self.board.width_on(&seed.net, l)), l) == Some(0) {
+                continue;
+            }
+            if l != 1 || !self.enabled[0] || cut.len() >= 12 {
+                return None;
+            }
+            for p in [a, z] {
+                *ends.entry(p).or_default() += 1;
+            }
+            cut.push(i);
+        }
+        if cut.is_empty() {
+            return Some(());
+        }
+        let mut anchors = vec![];
+        for (&p, &degree) in &ends {
+            if degree == 1 {
+                if self.penalty(Shape::circle(p, width), 1) != Some(0) {
+                    return None;
+                }
+                anchors.push(p);
+            } else if degree != 2
+                || r.vias.contains(&p)
+                || self
+                    .board
+                    .pads
+                    .iter()
+                    .any(|pin| pin.net == seed.net && pin.entry(grid) == p)
+            {
+                return None;
+            }
+        }
+        let &[a, z] = anchors.as_slice() else {
+            return None;
+        };
+        // Check that all removed edges form one path and have no side tap.
+        let mut p = a;
+        let mut seen = BTreeSet::new();
+        while p != z {
+            let &i = cut
+                .iter()
+                .find(|&&i| !seen.contains(&i) && (r.lines[i].0 == p || r.lines[i].1 == p))?;
+            seen.insert(i);
+            let (x, y, _) = r.lines[i];
+            let internal =
+                |t: Pt| t != a && t != z && Shape::stroke(x, y, 0).touches(Shape::circle(t, 0));
+            if r.lines
+                .iter()
+                .enumerate()
+                .any(|(j, &(u, v, l))| l == 1 && !cut.contains(&j) && (internal(u) || internal(v)))
+                || r.vias.iter().copied().any(internal)
+                || self
+                    .board
+                    .pads
+                    .iter()
+                    .any(|pin| pin.net == seed.net && internal(pin.entry(grid)))
+            {
+                return None;
+            }
+            p = if p == x { y } else { x };
+        }
+        if seen.len() != cut.len() {
+            return None;
+        }
+        let mut goal = seed.clone();
+        goal.at = z;
+        let path = self
+            .path(
+                &BTreeSet::from([self.key(a, 0)]),
+                &goal,
+                budget,
+                true,
+                search,
+            )
+            .ok()?;
+        if (path.len() - 1) as i32 * grid > a.taxicab(z) + 3000 {
+            return None;
+        }
+        for i in cut.into_iter().rev() {
+            r.lines.remove(i);
+        }
+        self.append(r, &path);
+        Some(())
     }
 
     // Reconnect shifted surface terminals on a multi-drop tree. The original
@@ -345,6 +576,8 @@ impl<'a> Grid<'a> {
         let before = &prev.board;
         let ids = &b.nets[n];
         if ids.len() < 3
+            || b.stack != before.stack
+            || b.through_plane(n).is_some()
             || b.size != before.size
             || b.rules != before.rules
             || b.variant != before.variant
@@ -375,14 +608,14 @@ impl<'a> Grid<'a> {
             return None;
         }
         let mut r = prev.routes.get(n)?.clone();
-        if r.copper(&b.rules, b.width(n))
-            .any(|(s, l)| self.penalty(s, l) != Some(0))
-            || r.vias.iter().any(|&v| {
-                self.forbidden_vias
+        self.bridge(&mut r, moved[0].1, search, budget)?;
+        if r.vias.iter().any(|&v| {
+            self.penalty(Shape::circle(v, b.rules.via), ALL) != Some(0)
+                || self
+                    .forbidden_vias
                     .iter()
                     .any(|s| s.too_close(Shape::circle(v, b.rules.via), self.gap))
-            })
-        {
+        }) {
             return None;
         }
         for (old, pin) in moved {
@@ -417,8 +650,164 @@ impl<'a> Grid<'a> {
         }
         Some(r)
     }
+    // Join a supply pin and its dedicated bypass before looking for an
+    // entry to the plane. The plane itself is resolved later from copper.
+    fn taps(&mut self, pins: &[usize], budget: &mut usize, search: &mut Search) -> Res<Route> {
+        let b = self.board;
+        let r = &b.rules;
+        let net = &b.pads[pins[0]].net;
+        let mut out = Route::default();
+        let mut supplied = BTreeSet::new();
+        for link in b.electrical.links.iter().filter(|link| link.rail == *net) {
+            let src = b.pad(&link.supply)?;
+            let dst = b.pad(&link.capacitor)?;
+            let tree = BTreeSet::from([self.key(src.entry(r.grid), 0)]);
+            self.protect = self.strict_caps.contains(&link.capacitor);
+            let path = self.path(&tree, dst, budget, true, search)?;
+            self.append(&mut out, &path);
+            supplied.insert(&link.supply);
+        }
+        self.protect = false;
+        let mut access = pins
+            .iter()
+            .filter_map(|&i| {
+                let p = &b.pads[i];
+                (p.drill > 0).then(|| p.entry(r.grid))
+            })
+            .collect::<BTreeSet<_>>();
+        for &id in pins {
+            let p = &b.pads[id];
+            if p.drill != 0 || supplied.contains(&p.id) {
+                continue;
+            }
+            if !self.enabled[0] {
+                return Err(format!("E_PATH need surface access net={net}"));
+            }
+            let origin = self.key(p.entry(r.grid), 0);
+            search.reset(self.layers.len() * self.cols * self.rows);
+            let mut q = BinaryHeap::from([Reverse((0u64, origin))]);
+            search.g[origin] = 0;
+            search.touched.push(origin);
+            let mut best = None;
+            let d = r.grid;
+            while let Some(Reverse((cost, k))) = q.pop() {
+                if search.g[k] != cost {
+                    continue;
+                }
+                if best.is_some_and(|(v, _, _)| cost >= v) {
+                    break;
+                }
+                if *budget == 0 {
+                    return Err("E_BUDGET plane access".into());
+                }
+                *budget -= 1;
+                if (*budget).is_multiple_of(512)
+                    && search
+                        .deadline
+                        .is_some_and(|t| std::time::Instant::now() >= t)
+                {
+                    return Err("E_TIMEOUT plane access".into());
+                }
+                let at = self.point(k).0;
+                if access.contains(&at) {
+                    best = Some((cost, k, false));
+                    break;
+                }
+                let via = Shape::circle(at, r.via);
+                if r.vias
+                    && !self.top_only
+                    && b.stack
+                        .paths
+                        .get(net)
+                        .is_none_or(|p| p.max_vias.is_none_or(|v| v > out.vias.len()))
+                    && !self
+                        .forbidden_vias
+                        .iter()
+                        .any(|s| s.too_close(via, self.gap))
+                    && let Some(penalty) = self.penalty(via, ALL)
+                {
+                    let value = cost
+                        + penalty * 5
+                        + search.history.get(k).copied().unwrap_or(0) as u64
+                        + 4500;
+                    if best.is_none_or(|(v, _, _)| v > value) {
+                        best = Some((value, k, true))
+                    }
+                }
+                for &delta in &[
+                    Pt(d, 0),
+                    Pt(0, d),
+                    Pt(-d, 0),
+                    Pt(0, -d),
+                    Pt(d, d),
+                    Pt(-d, d),
+                    Pt(d, -d),
+                    Pt(-d, -d),
+                ][..if r.diagonal { 8 } else { 4 }]
+                {
+                    let next = at.plus(delta);
+                    if !Shape::circle(next, self.widths[0]).inside(b.size, r.edge) {
+                        continue;
+                    }
+                    let j = self.key(next, 0);
+                    let parent = search.parent[k];
+                    let step = if delta.0 != 0 && delta.1 != 0 {
+                        1414
+                    } else {
+                        1000
+                    };
+                    let alt = cost
+                        + step
+                        + if parent != usize::MAX && at.minus(self.point(parent).0) != delta {
+                            1200
+                        } else {
+                            0
+                        };
+                    if alt >= search.g[j] {
+                        continue;
+                    }
+                    let Some(extra) = self.penalty(Shape::stroke(at, next, self.widths[0]), 1)
+                    else {
+                        continue;
+                    };
+                    let alt = alt + extra + search.history.get(j).copied().unwrap_or(0) as u64;
+                    if alt < search.g[j] {
+                        if search.g[j] == u64::MAX {
+                            search.touched.push(j)
+                        }
+                        search.g[j] = alt;
+                        search.parent[j] = k;
+                        q.push(Reverse((alt, j)));
+                    }
+                }
+            }
+            let (_, mut k, via) = best.ok_or_else(|| {
+                format!(
+                    "E_PLANE_ACCESS terminal={} net={net} check pads and via exclusions",
+                    p.id
+                )
+            })?;
+            let at = self.point(k).0;
+            let mut path = vec![k];
+            while k != origin {
+                k = search.parent[k];
+                path.push(k)
+            }
+            path.reverse();
+            self.append(&mut out, &path);
+            if via {
+                access.insert(at);
+                out.vias.push(at);
+                self.forbidden_vias.push(Shape::circle(at, r.via));
+            }
+        }
+        Ok(out)
+    }
     fn route(&mut self, pins: &[usize], budget: &mut usize, search: &mut Search) -> Res<Route> {
         let mut tree = BTreeSet::new();
+        if self.plane.is_some() {
+            return self.taps(pins, budget, search);
+        }
         let pads = &self.board.pads;
         let mut prioritized = vec![];
         for link in &self.board.electrical.links {
@@ -502,12 +891,14 @@ fn retain(b: &Board, prev: &Design) -> BTreeMap<String, Route> {
     let old = &prev.board;
     if (
         b.size,
+        &b.stack,
         &b.rules,
         b.variant,
         &b.constraints,
         &b.electrical.links,
     ) != (
         old.size,
+        &old.stack,
         &old.rules,
         old.variant,
         &old.constraints,
@@ -531,11 +922,16 @@ fn retain(b: &Board, prev: &Design) -> BTreeMap<String, Route> {
             invalid.insert(n.clone());
             continue;
         }
-        let gap = b.gap(n);
-        if prev.routes[n].copper(&b.rules, b.width(n)).any(|(s, l)| {
-            obstacles
-                .iter()
-                .any(|p| l & p.layers() != 0 && s.too_close(p.shape(), gap.max(b.gap(&p.net))))
+
+        if prev.routes[n].copper(b, n).any(|(s, l)| {
+            obstacles.iter().any(|p| {
+                overlaps(l, p.layers())
+                    && s.too_close(
+                        p.shape(),
+                        b.gap_on(n, l.max(p.layers()))
+                            .max(b.gap_on(&p.net, l.max(p.layers()))),
+                    )
+            })
         }) {
             invalid.insert(n.clone());
         }
@@ -557,6 +953,71 @@ fn retain(b: &Board, prev: &Design) -> BTreeMap<String, Route> {
         .map(|n| (n.clone(), prev.routes[n].clone()))
         .collect()
 }
+// Sample reachable cells nearest the failed terminal. The returned objects
+// are near the actual search frontier, not necessarily a minimum cut.
+fn frontier(
+    b: &Board,
+    done: &BTreeMap<String, Route>,
+    net: &str,
+    msg: &str,
+    search: &Search,
+) -> String {
+    let Some(target) = b.pads.iter().find(|p| {
+        p.net == net
+            && msg
+                .split_whitespace()
+                .any(|w| w == p.id || w.strip_prefix("terminal=") == Some(&p.id))
+    }) else {
+        return String::new();
+    };
+    let grid = Grid::new(b, done, net);
+    let mut near = BinaryHeap::new();
+    for &id in &search.touched {
+        let (p, z) = grid.point(id);
+        near.push((p.d2(target.at), p, z));
+        if near.len() > 96 {
+            near.pop();
+        }
+    }
+    let mut hits = BTreeMap::<&str, usize>::new();
+    for (_, p, z) in near {
+        let layer = grid.layers[z];
+        let local = Shape::circle(p, grid.widths[z] + 2 * b.rules.grid);
+        let mut add = |id, name: &str, s, l| {
+            if overlaps(l, layer)
+                && local.too_close(s, b.gap_on(net, layer).max(b.gap_on(name, layer)))
+            {
+                *hits.entry(id).or_default() += 1;
+            }
+        };
+        for pin in &b.pads {
+            if pin.net != net {
+                add(pin.id.as_str(), &pin.net, pin.shape(), pin.layers())
+            }
+        }
+        for (n, r) in done {
+            for (s, l) in r.copper(b, n) {
+                add(n, n, s, l)
+            }
+        }
+        if b.constraints.blocked(local, false) {
+            *hits.entry("keepout").or_default() += 1;
+        }
+        if !local.inside(b.size, b.rules.edge) {
+            *hits.entry("edge").or_default() += 1;
+        }
+    }
+    let mut rank = hits.into_iter().collect::<Vec<_>>();
+    rank.sort_by_key(|p| Reverse(p.1));
+    let objects = rank
+        .iter()
+        .take(8)
+        .map(|v| v.0)
+        .collect::<Vec<_>>()
+        .join(",");
+    format!(" terminal={} frontier={objects}", target.id)
+}
+
 fn rip_near(b: &Board, done: &mut BTreeMap<String, Route>, failed: &str, halo: i32) -> usize {
     let pads = &b.nets[failed];
     let mut lo = b.size;
@@ -572,8 +1033,7 @@ fn rip_near(b: &Board, done: &mut BTreeMap<String, Route>, failed: &str, halo: i
     );
     let count = done.len();
     done.retain(|n, r| {
-        !r.copper(&b.rules, b.width(n))
-            .any(|(s, _)| s.touches(region))
+        !r.copper(b, n).any(|(s, _)| s.touches(region))
             && !b.constraints.related(failed).any(|t| t == n)
     });
     count - done.len()
@@ -586,7 +1046,7 @@ fn conflicts(b: &Board, done: &BTreeMap<String, Route>, search: &mut Search) -> 
     let cols = b.size.0 / g + 1;
     let rows = b.size.1 / g + 1;
     let mut affected = BTreeSet::new();
-    let mut charge = |s: Shape, other: Shape, mask: u8, gap: i32| {
+    let mut charge = |s: Shape, other: Shape, mask: Layer, gap: i32| {
         let (x, y) = s.ends();
         let delta = y.minus(x);
         let count = delta.0.abs().max(delta.1.abs()) / g;
@@ -594,8 +1054,8 @@ fn conflicts(b: &Board, done: &BTreeMap<String, Route>, search: &mut Search) -> 
         let mut p = x;
         for _ in 0..=count {
             if Shape::circle(p, 2 * s.radius).too_close(other, gap + g) {
-                for l in 0..2 {
-                    if mask & (1 << l) != 0 {
+                for (l, &physical) in b.stack.signals.iter().enumerate() {
+                    if overlaps(mask, physical) {
                         affected.insert((p.0 / g, p.1 / g, l));
                     }
                 }
@@ -605,14 +1065,14 @@ fn conflicts(b: &Board, done: &BTreeMap<String, Route>, search: &mut Search) -> 
     };
     for (a, r) in done {
         for (z, t) in done.range(..a.clone()) {
-            let gap = b.gap(a).max(b.gap(z));
-            for (x, l) in r.copper(&b.rules, b.width(a)) {
-                for (y, m) in t.copper(&b.rules, b.width(z)) {
-                    if l & m != 0 && x.too_close(y, gap) {
+            for (x, l) in r.copper(b, a) {
+                for (y, m) in t.copper(b, z) {
+                    let gap = b.gap_on(a, l.max(m)).max(b.gap_on(z, l.max(m)));
+                    if overlaps(l, m) && x.too_close(y, gap) {
                         dirty.insert(a.clone());
                         dirty.insert(z.clone());
-                        charge(x, y, l & m, gap);
-                        charge(y, x, l & m, gap)
+                        charge(x, y, l.max(m), gap);
+                        charge(y, x, l.max(m), gap)
                     }
                 }
             }
@@ -622,7 +1082,7 @@ fn conflicts(b: &Board, done: &BTreeMap<String, Route>, search: &mut Search) -> 
         for dx in -1..=1 {
             for dy in -1..=1 {
                 if (0..cols).contains(&(x + dx)) && (0..rows).contains(&(y + dy)) {
-                    let idx = ((l * rows + y + dy) * cols + x + dx) as usize;
+                    let idx = ((l as i32 * rows + y + dy) * cols + x + dx) as usize;
                     search.history[idx] += if dx == 0 && dy == 0 { 1300 } else { 180 };
                 }
             }
@@ -650,7 +1110,7 @@ fn polish(
         if left == 0 {
             break;
         }
-        if b.electrical.links.iter().any(|l| l.rail == n) {
+        if b.through_plane(&n).is_some() || b.electrical.links.iter().any(|l| l.rail == n) {
             continue;
         }
         let prior = b.constraints.evaluate(done);
@@ -700,20 +1160,33 @@ pub fn timed(b: Board, prev: Option<&Design>, timing: &mut serde_json::Value) ->
     }
     order.sort_by_key(|n| !b.electrical.links.iter().any(|link| &link.rail == n));
     order.sort_by_key(|n| !b.constraints.top.contains(n));
+    order.sort_by_key(|n| Reverse(b.stack.paths.get(n).map_or(0, |p| p.priority)));
     let mut reusable = done.keys().cloned().collect::<BTreeSet<_>>();
     let mut search = Search::default();
     let mut work = Work {
         mode: if prev.is_some() { "reparse" } else { "full" },
         ..Default::default()
     };
-    let limit = if b.rules.optimize {
-        30_000_000
+    search.deadline = b
+        .rules
+        .time_ms
+        .map(|ms| start + std::time::Duration::from_millis(ms));
+    let limit = b.rules.nodes.unwrap_or(if b.rules.optimize {
+        match b.rules.mode {
+            0 => 4_000_000,
+            2 => 90_000_000,
+            _ => 30_000_000,
+        }
     } else {
         2_000_000
-    };
+    });
     let mut budget = limit;
     let local = if !done.is_empty() { 3 } else { 0 };
-    let rounds = if b.rules.optimize { 72 } else { 3 };
+    let rounds = if b.rules.optimize {
+        [16, 72, 160][b.rules.mode as usize]
+    } else {
+        3
+    };
     let mut todo = BTreeSet::new();
     let mut strict_caps = BTreeSet::new();
     for attempt in 0..local + rounds {
@@ -725,7 +1198,8 @@ pub fn timed(b: Board, prev: Option<&Design>, timing: &mut serde_json::Value) ->
             todo = order.iter().cloned().collect();
             search.history = vec![
                 0;
-                2 * (b.size.0 / b.rules.grid + 1) as usize
+                b.stack.signals.len()
+                    * (b.size.0 / b.rules.grid + 1) as usize
                     * (b.size.1 / b.rules.grid + 1) as usize
             ];
         }
@@ -745,7 +1219,7 @@ pub fn timed(b: Board, prev: Option<&Design>, timing: &mut serde_json::Value) ->
             let mut grid = Grid::new(&b, &done, name);
             if negotiate {
                 grid.strict_caps.clone_from(&strict_caps);
-                grid.pressure = (2500 + (attempt - local) as u64 * 1300).min(30000)
+                grid.pressure = (6500 + (attempt - local) as u64 * 1000).min(27000)
             }
             work.rerouted.push(name.clone());
             if attempt == 0
@@ -778,10 +1252,11 @@ pub fn timed(b: Board, prev: Option<&Design>, timing: &mut serde_json::Value) ->
             }
             if negotiate || attempt == local + rounds - 1 || budget == 0 {
                 return Err(format!(
-                    "{msg} net={failed} attempts={} nodes={} ripped={}",
+                    "{msg} net={failed} attempts={} nodes={} ripped={}{}",
                     work.attempts,
                     limit - budget,
-                    work.ripped
+                    work.ripped,
+                    frontier(&b, &done, &failed, &msg, &search)
                 ));
             }
             if attempt < local {
@@ -827,7 +1302,8 @@ pub fn timed(b: Board, prev: Option<&Design>, timing: &mut serde_json::Value) ->
             if !todo.is_empty() {
                 if attempt == local + rounds - 1 {
                     return Err(format!(
-                        "E_CONGESTION unresolved={todo:?} attempts={} nodes={} ripped={}",
+                        "E_CONGESTION unresolved={} attempts={} nodes={} ripped={}",
+                        todo.iter().cloned().collect::<Vec<_>>().join(","),
                         work.attempts,
                         limit - budget,
                         work.ripped
@@ -837,8 +1313,20 @@ pub fn timed(b: Board, prev: Option<&Design>, timing: &mut serde_json::Value) ->
                 continue;
             }
         }
-        if negotiate {
+        if negotiate && b.rules.mode != 0 {
             polish(&b, &mut done, &mut work, &mut search, &mut budget)
+        }
+        for n in &work.spliced {
+            if let Some(r) = done.get_mut(n) {
+                work.trimmed += crate::cleanup::prune(&b, n, r)
+            }
+        }
+        if b.rules.optimize {
+            let start = work.rerouted.len();
+            crate::cleanup::compensate(&b, &mut done, &mut work);
+            for n in &work.rerouted[start..] {
+                reusable.remove(n);
+            }
         }
         if attempt < local
             && (b.constraints.evaluate(&done).is_err()
@@ -897,7 +1385,113 @@ pub fn timed(b: Board, prev: Option<&Design>, timing: &mut serde_json::Value) ->
         } else {
             crate::fill::build(&b, &done, prev, &mut work)?
         };
+        work.plane_taps = done
+            .iter()
+            .filter(|(n, _)| b.through_plane(n).is_some())
+            .map(|(_, r)| r.vias.len())
+            .sum();
+        if std::env::var_os("AIEDA_TRACE").is_some() {
+            for (ns, _, pair, _) in b.constraints.groups() {
+                if pair.is_some() {
+                    for n in ns {
+                        eprintln!("diff {n} {:?}", done[n]);
+                    }
+                }
+            }
+        }
+        let mut regions = crate::zones::build(&b, &done, prev, &mut work)?;
+        if !b.stack.stitches.is_empty() {
+            for (net, pitch) in &b.stack.stitches {
+                if !b.rules.vias || b.constraints.top.contains(net) {
+                    return Err(format!("E_STITCH via disabled net={net}"));
+                }
+                let mut added = 0;
+                let radius = b.rules.via;
+                let step = (*pitch + b.rules.grid - 1) / b.rules.grid * b.rules.grid;
+                let mut points = BTreeSet::new();
+                let mut returns = vec![];
+                for x in (step..b.size.0).step_by(step as usize) {
+                    for y in (step..b.size.1).step_by(step as usize) {
+                        points.insert(Pt(x, y));
+                    }
+                }
+                // A requested return via takes priority over periodic fencing.
+                for (n, p) in &b.stack.paths {
+                    if let (Some(l), Some(max)) = (p.reference, p.return_um)
+                        && b.stack.copper[l - 1].plane.as_ref() == Some(net)
+                    {
+                        let gap = b.gap_on(net, ALL).max(b.gap_on(n, ALL));
+                        let jump =
+                            ((radius + gap + b.rules.grid - 1) / b.rules.grid) * b.rules.grid;
+                        for &at in &done[n].vias {
+                            if jump <= max {
+                                for d in [Pt(jump, 0), Pt(-jump, 0), Pt(0, jump), Pt(0, -jump)] {
+                                    returns.push((at.plus(d), Some((at, max))));
+                                }
+                            }
+                        }
+                    }
+                }
+                for (at, demand) in returns
+                    .into_iter()
+                    .chain(points.into_iter().map(|v| (v, None)))
+                {
+                    if let Some((center, max)) = demand
+                        && done[net]
+                            .vias
+                            .iter()
+                            .any(|&p| p.d2(center) <= i64::from(max).pow(2))
+                    {
+                        continue;
+                    }
+                    if done[net].vias.contains(&at) {
+                        continue;
+                    }
+                    let shape = Shape::circle(at, radius);
+                    if !shape.inside(b.size, b.rules.edge)
+                        || b.constraints.blocked(shape, false)
+                        || crate::check::via(&b, at).is_err()
+                    {
+                        continue;
+                    }
+                    let mut touched = BTreeSet::new();
+                    for q in &regions {
+                        if q.spec.net == *net && q.rects.iter().any(|s| s.touches(shape)) {
+                            touched.insert(q.spec.layer);
+                        }
+                    }
+                    for &(a, z, l) in &done[net].lines {
+                        if shape.touches(Shape::stroke(a, z, b.width_on(net, l))) {
+                            touched.insert(l);
+                        }
+                    }
+                    if touched.len() < 2
+                        || done.iter().any(|(n, r)| {
+                            r.copper(&b, n).any(|(s, l)| {
+                                let gap = b.gap_on(n, l).max(b.gap_on(net, l));
+                                (n != net || l == ALL) && shape.too_close(s, gap)
+                            })
+                        })
+                    {
+                        continue;
+                    }
+                    if done[net].vias.len() >= 2048 {
+                        return Err("E_STITCH via limit".into());
+                    }
+                    done.get_mut(net).unwrap().vias.push(at);
+                    added += 1;
+                }
+                if added > 0 {
+                    reusable.remove(net);
+                }
+                if done[net].vias.is_empty() {
+                    return Err(format!("E_STITCH no legal two-layer attachment net={net}"));
+                }
+            }
+            regions = crate::zones::build(&b, &done, None, &mut Work::default())?;
+        }
         let design = Design {
+            regions,
             work,
             scan,
             fill,
@@ -907,6 +1501,15 @@ pub fn timed(b: Board, prev: Option<&Design>, timing: &mut serde_json::Value) ->
         };
         timing["fill_ns"] = serde_json::json!(start.elapsed().as_nanos());
         let start = std::time::Instant::now();
+        if search
+            .deadline
+            .is_some_and(|t| std::time::Instant::now() >= t)
+        {
+            return Err(format!(
+                "E_TIMEOUT routing time budget exhausted nodes={}",
+                design.work.expanded
+            ));
+        }
         crate::check::design(&design)?;
         crate::erc::measure_design(&design)?;
         timing["drc_ns"] = serde_json::json!(start.elapsed().as_nanos());
@@ -953,5 +1556,47 @@ mod tests {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod chain_repair {
+    use super::*;
+    #[test]
+    fn reconnect_surviving_anchors_but_never_remove_a_branch() {
+        let b = crate::lang::parse(
+            r#"board chain = rect(24mm,20mm) | layers(4)
+A = part("TP") | at(2mm,10mm)
+B = part("TP") | at(20mm,10mm)
+C = part("TP") | at(10mm,10mm)
+D = part("TP") | at(10mm,3mm)
+net X = [A.1,B.1]
+net Y = [C.1,D.1]"#,
+        )
+        .unwrap();
+        let seed = b.pad("A.1").unwrap();
+        let mut grid = Grid::new(&b, &BTreeMap::new(), "X");
+        let a = Pt(2000, 10000);
+        let z = Pt(20000, 10000);
+        let center = Pt(10000, 10000);
+        let mut r = Route {
+            lines: vec![(a, center, 1), (center, z, 1)],
+            vias: vec![],
+        };
+        let mut blocked = r.clone();
+        blocked.lines.push((center, Pt(10000, 15000), 1));
+        let mut search = Search::default();
+        let mut budget = 10000;
+        assert!(
+            grid.bridge(&mut blocked, seed, &mut search, &mut budget)
+                .is_none()
+        );
+        assert_eq!(blocked.lines.len(), 3);
+        grid.bridge(&mut r, seed, &mut search, &mut budget).unwrap();
+        assert_eq!(r.lines.first().unwrap().0, a);
+        assert_eq!(r.lines.last().unwrap().1, z);
+        assert!(r.lines.len() >= 3 && r.vias.is_empty());
+        assert!(r.copper(&b, "X").all(|(s, l)| grid.valid(s, l)));
+        assert!(budget > 0);
     }
 }

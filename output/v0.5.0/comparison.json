@@ -1,0 +1,1612 @@
+{
+  "stm32": [
+    {
+      "label": "quick",
+      "ok": false,
+      "ms": 950.8797,
+      "peak_bytes": 17047552,
+      "response": {
+        "code": "E_CONGESTION",
+        "conflicts": [
+          "B4",
+          "BOOT1",
+          "CLK_SRC",
+          "V33"
+        ],
+        "cost": {
+          "attempts": 16,
+          "nodes": 1452652,
+          "ripped": 202
+        },
+        "error": "E_CONGESTION unresolved=B4,BOOT1,CLK_SRC,V33 attempts=16 nodes=1452652 ripped=202",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "B4,BOOT1,CLK_SRC,V33",
+        "rev": 0,
+        "status": "error",
+        "us": 950566
+      }
+    },
+    {
+      "label": "balanced",
+      "ok": true,
+      "ms": 673.8772,
+      "peak_bytes": 16125952,
+      "response": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 12,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 17,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 1142460,
+          "plane_taps": 0,
+          "reused": 0,
+          "ripped": 155,
+          "same_segments": 0,
+          "searches": 243,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 293,
+        "erc": "pass",
+        "layers": 2,
+        "length_um": 1398172,
+        "nets": 45,
+        "parts": 41,
+        "pour": {
+          "layer": 2,
+          "net": "GND",
+          "strokes": 3131
+        },
+        "release": false,
+        "reused_nets": 0,
+        "rev": 1,
+        "status": "candidate",
+        "us": 673622,
+        "variant": 5,
+        "vias": 63,
+        "zones": 0
+      }
+    },
+    {
+      "label": "deep",
+      "ok": true,
+      "ms": 1730.8365,
+      "peak_bytes": 17731584,
+      "response": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 8397
+        },
+        "cost": {
+          "attempts": 21,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 21,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 3407352,
+          "plane_taps": 0,
+          "reused": 0,
+          "ripped": 130,
+          "same_segments": 0,
+          "searches": 218,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 245,
+        "erc": "pass",
+        "layers": 2,
+        "length_um": 1382128,
+        "nets": 45,
+        "parts": 41,
+        "pour": {
+          "layer": 2,
+          "net": "GND",
+          "strokes": 2789
+        },
+        "release": false,
+        "reused_nets": 0,
+        "rev": 1,
+        "status": "candidate",
+        "us": 1730373,
+        "variant": 5,
+        "vias": 73,
+        "zones": 0
+      }
+    },
+    {
+      "label": "balanced heuristic=100",
+      "ok": true,
+      "ms": 3943.9226,
+      "peak_bytes": 16846848,
+      "response": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 41,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 22,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 7028938,
+          "plane_taps": 0,
+          "reused": 0,
+          "ripped": 274,
+          "same_segments": 0,
+          "searches": 362,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 232,
+        "erc": "pass",
+        "layers": 2,
+        "length_um": 1387570,
+        "nets": 45,
+        "parts": 41,
+        "pour": {
+          "layer": 2,
+          "net": "GND",
+          "strokes": 2804
+        },
+        "release": false,
+        "reused_nets": 0,
+        "rev": 1,
+        "status": "candidate",
+        "us": 3943650,
+        "variant": 5,
+        "vias": 67,
+        "zones": 0
+      }
+    },
+    {
+      "label": "balanced heuristic=180 via_cost=20000",
+      "ok": true,
+      "ms": 3074.8789,
+      "peak_bytes": 18558976,
+      "response": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 62,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 24,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 5569839,
+          "plane_taps": 0,
+          "reused": 0,
+          "ripped": 285,
+          "same_segments": 0,
+          "searches": 375,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 292,
+        "erc": "pass",
+        "layers": 2,
+        "length_um": 1419800,
+        "nets": 45,
+        "parts": 41,
+        "pour": {
+          "layer": 2,
+          "net": "GND",
+          "strokes": 2833
+        },
+        "release": false,
+        "reused_nets": 0,
+        "rev": 1,
+        "status": "candidate",
+        "us": 3074519,
+        "variant": 5,
+        "vias": 81,
+        "zones": 0
+      }
+    },
+    {
+      "label": "balanced nodes=50000",
+      "ok": false,
+      "ms": 41.0457,
+      "peak_bytes": 15503360,
+      "response": {
+        "code": "E_BUDGET",
+        "cost": {
+          "attempts": 1,
+          "nodes": 50000,
+          "ripped": 0
+        },
+        "error": "E_BUDGET search budget exhausted net=B8 attempts=1 nodes=50000 ripped=0",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "B8",
+        "rev": 0,
+        "status": "error",
+        "us": 40729
+      }
+    },
+    {
+      "label": "balanced time_ms=5",
+      "ok": false,
+      "ms": 20.1821,
+      "peak_bytes": 14295040,
+      "response": {
+        "code": "E_TIMEOUT",
+        "cost": {
+          "attempts": 1,
+          "nodes": 4480,
+          "ripped": 0
+        },
+        "error": "E_TIMEOUT routing time budget exhausted net=A15 attempts=1 nodes=4480 ripped=0",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "A15",
+        "rev": 0,
+        "status": "error",
+        "us": 19870
+      }
+    },
+    {
+      "label": "serial_0",
+      "ok": true,
+      "ms": 2542.9312,
+      "peak_bytes": 17403904,
+      "response": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 42,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 18,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 4577362,
+          "plane_taps": 0,
+          "reused": 0,
+          "ripped": 225,
+          "same_segments": 0,
+          "searches": 314,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 316,
+        "erc": "pass",
+        "layers": 2,
+        "length_um": 1471232,
+        "nets": 45,
+        "parts": 41,
+        "pour": {
+          "layer": 2,
+          "net": "GND",
+          "strokes": 2886
+        },
+        "release": false,
+        "reused_nets": 0,
+        "rev": 1,
+        "status": "candidate",
+        "us": 2542566,
+        "variant": 0,
+        "vias": 72,
+        "zones": 0
+      }
+    },
+    {
+      "label": "serial_1",
+      "ok": true,
+      "ms": 1799.9179,
+      "peak_bytes": 19480576,
+      "response": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 23163
+        },
+        "cost": {
+          "attempts": 22,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 17,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 3825337,
+          "plane_taps": 0,
+          "reused": 0,
+          "ripped": 206,
+          "same_segments": 0,
+          "searches": 294,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 290,
+        "erc": "pass",
+        "layers": 2,
+        "length_um": 1400183,
+        "nets": 45,
+        "parts": 41,
+        "pour": {
+          "layer": 2,
+          "net": "GND",
+          "strokes": 2846
+        },
+        "release": false,
+        "reused_nets": 0,
+        "rev": 1,
+        "status": "candidate",
+        "us": 1799426,
+        "variant": 1,
+        "vias": 63,
+        "zones": 0
+      }
+    },
+    {
+      "label": "serial_2",
+      "ok": true,
+      "ms": 1997.1651,
+      "peak_bytes": 17108992,
+      "response": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 24,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 19,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 3735719,
+          "plane_taps": 0,
+          "reused": 0,
+          "ripped": 221,
+          "same_segments": 0,
+          "searches": 310,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 303,
+        "erc": "pass",
+        "layers": 2,
+        "length_um": 1469313,
+        "nets": 45,
+        "parts": 41,
+        "pour": {
+          "layer": 2,
+          "net": "GND",
+          "strokes": 3044
+        },
+        "release": false,
+        "reused_nets": 0,
+        "rev": 1,
+        "status": "candidate",
+        "us": 1996815,
+        "variant": 2,
+        "vias": 66,
+        "zones": 0
+      }
+    },
+    {
+      "label": "serial_3",
+      "ok": false,
+      "ms": 1602.9068,
+      "peak_bytes": 16670720,
+      "response": {
+        "code": "E_CONGESTION",
+        "conflicts": [
+          "BUTTON",
+          "CS_SRC"
+        ],
+        "cost": {
+          "attempts": 72,
+          "nodes": 2114859,
+          "ripped": 351
+        },
+        "error": "E_CONGESTION unresolved=BUTTON,CS_SRC attempts=72 nodes=2114859 ripped=351",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "BUTTON,CS_SRC",
+        "rev": 0,
+        "status": "error",
+        "us": 1602614
+      }
+    },
+    {
+      "label": "serial_4",
+      "ok": true,
+      "ms": 1527.948,
+      "peak_bytes": 17354752,
+      "response": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 18,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 19,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 2700420,
+          "plane_taps": 0,
+          "reused": 0,
+          "ripped": 228,
+          "same_segments": 0,
+          "searches": 317,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 318,
+        "erc": "pass",
+        "layers": 2,
+        "length_um": 1432525,
+        "nets": 45,
+        "parts": 41,
+        "pour": {
+          "layer": 2,
+          "net": "GND",
+          "strokes": 2995
+        },
+        "release": false,
+        "reused_nets": 0,
+        "rev": 1,
+        "status": "candidate",
+        "us": 1527634,
+        "variant": 4,
+        "vias": 80,
+        "zones": 0
+      }
+    },
+    {
+      "label": "serial_5",
+      "ok": true,
+      "ms": 735.6237,
+      "peak_bytes": 16134144,
+      "response": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 12,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 17,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 1142460,
+          "plane_taps": 0,
+          "reused": 0,
+          "ripped": 155,
+          "same_segments": 0,
+          "searches": 243,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 293,
+        "erc": "pass",
+        "layers": 2,
+        "length_um": 1398172,
+        "nets": 45,
+        "parts": 41,
+        "pour": {
+          "layer": 2,
+          "net": "GND",
+          "strokes": 3131
+        },
+        "release": false,
+        "reused_nets": 0,
+        "rev": 1,
+        "status": "candidate",
+        "us": 735143,
+        "variant": 5,
+        "vias": 63,
+        "zones": 0
+      }
+    },
+    {
+      "label": "serial_6",
+      "ok": true,
+      "ms": 1061.3155,
+      "peak_bytes": 17330176,
+      "response": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 29,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 30,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 1719411,
+          "plane_taps": 0,
+          "reused": 0,
+          "ripped": 208,
+          "same_segments": 0,
+          "searches": 298,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 321,
+        "erc": "pass",
+        "layers": 2,
+        "length_um": 1470230,
+        "nets": 45,
+        "parts": 41,
+        "pour": {
+          "layer": 2,
+          "net": "GND",
+          "strokes": 2967
+        },
+        "release": false,
+        "reused_nets": 0,
+        "rev": 1,
+        "status": "candidate",
+        "us": 1060975,
+        "variant": 6,
+        "vias": 73,
+        "zones": 0
+      }
+    },
+    {
+      "label": "serial_7",
+      "ok": true,
+      "ms": 2920.7922,
+      "peak_bytes": 19791872,
+      "response": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 31,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 23,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 5817481,
+          "plane_taps": 0,
+          "reused": 0,
+          "ripped": 294,
+          "same_segments": 0,
+          "searches": 383,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 301,
+        "erc": "pass",
+        "layers": 2,
+        "length_um": 1404741,
+        "nets": 45,
+        "parts": 41,
+        "pour": {
+          "layer": 2,
+          "net": "GND",
+          "strokes": 3347
+        },
+        "release": false,
+        "reused_nets": 0,
+        "rev": 1,
+        "status": "candidate",
+        "us": 2920372,
+        "variant": 7,
+        "vias": 73,
+        "zones": 0
+      }
+    },
+    {
+      "label": "parallel",
+      "ok": true,
+      "ms": 4814.722,
+      "peak_bytes": 52277248,
+      "response": {
+        "batch": 1,
+        "best": 5,
+        "candidates": [
+          {
+            "changed_nets": 45,
+            "critical_um": 24257,
+            "diff_um": 0,
+            "interruptions": 0,
+            "length_um": 1398172,
+            "max_tile_nets": 12,
+            "nodes": 1142460,
+            "penalty_um": 0,
+            "ripped": 155,
+            "score_um": 1650172,
+            "variant": 5,
+            "vias": 63
+          },
+          {
+            "changed_nets": 45,
+            "critical_um": 24257,
+            "diff_um": 0,
+            "interruptions": 0,
+            "length_um": 1400183,
+            "max_tile_nets": 12,
+            "nodes": 3825337,
+            "penalty_um": 23163,
+            "ripped": 206,
+            "score_um": 1675346,
+            "variant": 1,
+            "vias": 63
+          },
+          {
+            "changed_nets": 45,
+            "critical_um": 24239,
+            "diff_um": 0,
+            "interruptions": 0,
+            "length_um": 1404741,
+            "max_tile_nets": 13,
+            "nodes": 5817481,
+            "penalty_um": 0,
+            "ripped": 294,
+            "score_um": 1696741,
+            "variant": 7,
+            "vias": 73
+          },
+          {
+            "changed_nets": 45,
+            "critical_um": 24511,
+            "diff_um": 0,
+            "interruptions": 0,
+            "length_um": 1469313,
+            "max_tile_nets": 15,
+            "nodes": 3735719,
+            "penalty_um": 0,
+            "ripped": 221,
+            "score_um": 1733313,
+            "variant": 2,
+            "vias": 66
+          },
+          {
+            "changed_nets": 45,
+            "critical_um": 23636,
+            "diff_um": 0,
+            "interruptions": 0,
+            "length_um": 1432525,
+            "max_tile_nets": 11,
+            "nodes": 2700420,
+            "penalty_um": 0,
+            "ripped": 228,
+            "score_um": 1752525,
+            "variant": 4,
+            "vias": 80
+          },
+          {
+            "changed_nets": 45,
+            "critical_um": 23636,
+            "diff_um": 0,
+            "interruptions": 0,
+            "length_um": 1471232,
+            "max_tile_nets": 11,
+            "nodes": 4577362,
+            "penalty_um": 0,
+            "ripped": 225,
+            "score_um": 1759232,
+            "variant": 0,
+            "vias": 72
+          },
+          {
+            "changed_nets": 45,
+            "critical_um": 24511,
+            "diff_um": 0,
+            "interruptions": 0,
+            "length_um": 1470230,
+            "max_tile_nets": 13,
+            "nodes": 1719411,
+            "penalty_um": 0,
+            "ripped": 208,
+            "score_um": 1762230,
+            "variant": 6,
+            "vias": 73
+          }
+        ],
+        "failures": [
+          {
+            "code": "E_CONGESTION",
+            "conflicts": [
+              "BUTTON",
+              "CS_SRC"
+            ],
+            "cost": {
+              "attempts": 72,
+              "nodes": 2114859,
+              "ripped": 351
+            },
+            "error": "E_CONGESTION unresolved=BUTTON,CS_SRC attempts=72 nodes=2114859 ripped=351",
+            "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+            "location": "BUTTON,CS_SRC",
+            "status": "error",
+            "variant": 3
+          }
+        ],
+        "pareto": [
+          5,
+          7,
+          4,
+          0
+        ],
+        "release": false,
+        "rev": 0,
+        "route_solves": 8,
+        "status": "ranked",
+        "tried": 8,
+        "us": 4814248,
+        "via_cost_um": 4000
+      }
+    }
+  ],
+  "stm32-4": [
+    {
+      "label": "quick",
+      "ok": false,
+      "ms": 367.8542,
+      "peak_bytes": 17154048,
+      "response": {
+        "code": "E_CONGESTION",
+        "conflicts": [
+          "A2",
+          "B1",
+          "B4",
+          "B5",
+          "B9",
+          "BUTTON",
+          "CLK_SRC",
+          "MOSI_SRC",
+          "SDI"
+        ],
+        "cost": {
+          "attempts": 16,
+          "nodes": 556059,
+          "ripped": 176
+        },
+        "error": "E_CONGESTION unresolved=A2,B1,B4,B5,B9,BUTTON,CLK_SRC,MOSI_SRC,SDI attempts=16 nodes=556059 ripped=176",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "A2,B1,B4,B5,B9,BUTTON,CLK_SRC,MOSI_SRC,SDI",
+        "rev": 0,
+        "status": "error",
+        "us": 367635
+      }
+    },
+    {
+      "label": "balanced",
+      "ok": true,
+      "ms": 412.2442,
+      "peak_bytes": 15601664,
+      "response": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 29,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 15,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 668568,
+          "plane_taps": 41,
+          "reused": 0,
+          "ripped": 182,
+          "same_segments": 0,
+          "searches": 269,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 179,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 1036931,
+        "nets": 45,
+        "parts": 41,
+        "release": false,
+        "reused_nets": 0,
+        "rev": 1,
+        "status": "candidate",
+        "us": 412006,
+        "variant": 5,
+        "vias": 82,
+        "zones": 2
+      }
+    },
+    {
+      "label": "deep",
+      "ok": true,
+      "ms": 580.0022,
+      "peak_bytes": 17002496,
+      "response": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 9,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 16,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 1302477,
+          "plane_taps": 41,
+          "reused": 0,
+          "ripped": 96,
+          "same_segments": 0,
+          "searches": 183,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 172,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 1038389,
+        "nets": 45,
+        "parts": 41,
+        "release": false,
+        "reused_nets": 0,
+        "rev": 1,
+        "status": "candidate",
+        "us": 579752,
+        "variant": 5,
+        "vias": 81,
+        "zones": 2
+      }
+    },
+    {
+      "label": "balanced heuristic=100",
+      "ok": true,
+      "ms": 660.6666,
+      "peak_bytes": 15941632,
+      "response": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 19,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 18,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 1428861,
+          "plane_taps": 41,
+          "reused": 0,
+          "ripped": 139,
+          "same_segments": 0,
+          "searches": 228,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 132,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 1043034,
+        "nets": 45,
+        "parts": 41,
+        "release": false,
+        "reused_nets": 0,
+        "rev": 1,
+        "status": "candidate",
+        "us": 659781,
+        "variant": 5,
+        "vias": 78,
+        "zones": 2
+      }
+    },
+    {
+      "label": "balanced heuristic=180 via_cost=20000",
+      "ok": true,
+      "ms": 395.9381,
+      "peak_bytes": 15626240,
+      "response": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 29,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 15,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 668568,
+          "plane_taps": 41,
+          "reused": 0,
+          "ripped": 182,
+          "same_segments": 0,
+          "searches": 269,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 179,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 1036931,
+        "nets": 45,
+        "parts": 41,
+        "release": false,
+        "reused_nets": 0,
+        "rev": 1,
+        "status": "candidate",
+        "us": 395637,
+        "variant": 5,
+        "vias": 82,
+        "zones": 2
+      }
+    },
+    {
+      "label": "balanced nodes=50000",
+      "ok": false,
+      "ms": 38.0938,
+      "peak_bytes": 14741504,
+      "response": {
+        "code": "E_BUDGET",
+        "cost": {
+          "attempts": 1,
+          "nodes": 50000,
+          "ripped": 0
+        },
+        "error": "E_BUDGET search budget exhausted net=A3 attempts=1 nodes=50000 ripped=0",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "A3",
+        "rev": 0,
+        "status": "error",
+        "us": 37805
+      }
+    },
+    {
+      "label": "balanced time_ms=5",
+      "ok": false,
+      "ms": 20.7929,
+      "peak_bytes": 13697024,
+      "response": {
+        "code": "E_TIMEOUT",
+        "cost": {
+          "attempts": 1,
+          "nodes": 7552,
+          "ripped": 0
+        },
+        "error": "E_TIMEOUT routing time budget exhausted net=A15 attempts=1 nodes=7552 ripped=0",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "A15",
+        "rev": 0,
+        "status": "error",
+        "us": 20572
+      }
+    },
+    {
+      "label": "four_signal_layers_no_planes",
+      "ok": true,
+      "ms": 666.7468,
+      "peak_bytes": 26599424,
+      "response": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 19,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 17,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 821364,
+          "plane_taps": 0,
+          "reused": 0,
+          "ripped": 138,
+          "same_segments": 0,
+          "searches": 226,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 250,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 1381914,
+        "nets": 45,
+        "parts": 41,
+        "release": false,
+        "reused_nets": 0,
+        "rev": 1,
+        "status": "candidate",
+        "us": 666419,
+        "variant": 5,
+        "vias": 60,
+        "zones": 0
+      }
+    },
+    {
+      "label": "serial_0",
+      "ok": true,
+      "ms": 157.4302,
+      "peak_bytes": 15130624,
+      "response": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 10,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 8,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 225051,
+          "plane_taps": 41,
+          "reused": 0,
+          "ripped": 40,
+          "same_segments": 0,
+          "searches": 128,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 167,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 1043378,
+        "nets": 45,
+        "parts": 41,
+        "release": false,
+        "reused_nets": 0,
+        "rev": 1,
+        "status": "candidate",
+        "us": 157034,
+        "variant": 0,
+        "vias": 76,
+        "zones": 2
+      }
+    },
+    {
+      "label": "serial_1",
+      "ok": true,
+      "ms": 156.3829,
+      "peak_bytes": 15130624,
+      "response": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 9,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 9,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 216912,
+          "plane_taps": 41,
+          "reused": 0,
+          "ripped": 53,
+          "same_segments": 0,
+          "searches": 141,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 169,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 1046785,
+        "nets": 45,
+        "parts": 41,
+        "release": false,
+        "reused_nets": 0,
+        "rev": 1,
+        "status": "candidate",
+        "us": 156074,
+        "variant": 1,
+        "vias": 75,
+        "zones": 2
+      }
+    },
+    {
+      "label": "serial_2",
+      "ok": true,
+      "ms": 194.2126,
+      "peak_bytes": 15110144,
+      "response": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 14,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 5,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 271934,
+          "plane_taps": 41,
+          "reused": 0,
+          "ripped": 53,
+          "same_segments": 0,
+          "searches": 141,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 168,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 1075856,
+        "nets": 45,
+        "parts": 41,
+        "release": false,
+        "reused_nets": 0,
+        "rev": 1,
+        "status": "candidate",
+        "us": 193817,
+        "variant": 2,
+        "vias": 73,
+        "zones": 2
+      }
+    },
+    {
+      "label": "serial_3",
+      "ok": true,
+      "ms": 444.7117,
+      "peak_bytes": 18042880,
+      "response": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 41,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 6,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 710396,
+          "plane_taps": 41,
+          "reused": 0,
+          "ripped": 148,
+          "same_segments": 0,
+          "searches": 236,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 170,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 1038020,
+        "nets": 45,
+        "parts": 41,
+        "release": false,
+        "reused_nets": 0,
+        "rev": 1,
+        "status": "candidate",
+        "us": 444247,
+        "variant": 3,
+        "vias": 75,
+        "zones": 2
+      }
+    },
+    {
+      "label": "serial_4",
+      "ok": false,
+      "ms": 1092.0428,
+      "peak_bytes": 15486976,
+      "response": {
+        "code": "E_CONGESTION",
+        "conflicts": [
+          "A3",
+          "CS_SRC"
+        ],
+        "cost": {
+          "attempts": 72,
+          "nodes": 1662693,
+          "ripped": 283
+        },
+        "error": "E_CONGESTION unresolved=A3,CS_SRC attempts=72 nodes=1662693 ripped=283",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "A3,CS_SRC",
+        "rev": 0,
+        "status": "error",
+        "us": 1091678
+      }
+    },
+    {
+      "label": "serial_5",
+      "ok": true,
+      "ms": 404.2123,
+      "peak_bytes": 15601664,
+      "response": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 29,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 15,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 668568,
+          "plane_taps": 41,
+          "reused": 0,
+          "ripped": 182,
+          "same_segments": 0,
+          "searches": 269,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 179,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 1036931,
+        "nets": 45,
+        "parts": 41,
+        "release": false,
+        "reused_nets": 0,
+        "rev": 1,
+        "status": "candidate",
+        "us": 403822,
+        "variant": 5,
+        "vias": 82,
+        "zones": 2
+      }
+    },
+    {
+      "label": "serial_6",
+      "ok": true,
+      "ms": 710.132,
+      "peak_bytes": 16953344,
+      "response": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 38067
+        },
+        "cost": {
+          "attempts": 41,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 21,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 1173541,
+          "plane_taps": 41,
+          "reused": 0,
+          "ripped": 189,
+          "same_segments": 0,
+          "searches": 276,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 201,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 1108951,
+        "nets": 45,
+        "parts": 41,
+        "release": false,
+        "reused_nets": 0,
+        "rev": 1,
+        "status": "candidate",
+        "us": 709862,
+        "variant": 6,
+        "vias": 90,
+        "zones": 2
+      }
+    },
+    {
+      "label": "serial_7",
+      "ok": true,
+      "ms": 506.2704,
+      "peak_bytes": 17321984,
+      "response": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 11,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 19,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 978304,
+          "plane_taps": 41,
+          "reused": 0,
+          "ripped": 130,
+          "same_segments": 0,
+          "searches": 218,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 204,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 1074508,
+        "nets": 45,
+        "parts": 41,
+        "release": false,
+        "reused_nets": 0,
+        "rev": 1,
+        "status": "candidate",
+        "us": 505945,
+        "variant": 7,
+        "vias": 92,
+        "zones": 2
+      }
+    },
+    {
+      "label": "parallel",
+      "ok": true,
+      "ms": 1268.6272,
+      "peak_bytes": 50130944,
+      "response": {
+        "batch": 1,
+        "best": 3,
+        "candidates": [
+          {
+            "changed_nets": 45,
+            "critical_um": 24239,
+            "diff_um": 0,
+            "interruptions": 55,
+            "length_um": 1038020,
+            "max_tile_nets": 14,
+            "nodes": 710396,
+            "penalty_um": 0,
+            "ripped": 148,
+            "score_um": 1338020,
+            "variant": 3,
+            "vias": 75
+          },
+          {
+            "changed_nets": 45,
+            "critical_um": 24257,
+            "diff_um": 0,
+            "interruptions": 48,
+            "length_um": 1046785,
+            "max_tile_nets": 11,
+            "nodes": 216912,
+            "penalty_um": 0,
+            "ripped": 53,
+            "score_um": 1346785,
+            "variant": 1,
+            "vias": 75
+          },
+          {
+            "changed_nets": 45,
+            "critical_um": 23636,
+            "diff_um": 0,
+            "interruptions": 51,
+            "length_um": 1043378,
+            "max_tile_nets": 12,
+            "nodes": 225051,
+            "penalty_um": 0,
+            "ripped": 40,
+            "score_um": 1347378,
+            "variant": 0,
+            "vias": 76
+          },
+          {
+            "changed_nets": 45,
+            "critical_um": 24257,
+            "diff_um": 0,
+            "interruptions": 47,
+            "length_um": 1036931,
+            "max_tile_nets": 11,
+            "nodes": 668568,
+            "penalty_um": 0,
+            "ripped": 182,
+            "score_um": 1364931,
+            "variant": 5,
+            "vias": 82
+          },
+          {
+            "changed_nets": 45,
+            "critical_um": 24511,
+            "diff_um": 0,
+            "interruptions": 46,
+            "length_um": 1075856,
+            "max_tile_nets": 14,
+            "nodes": 271934,
+            "penalty_um": 0,
+            "ripped": 53,
+            "score_um": 1367856,
+            "variant": 2,
+            "vias": 73
+          },
+          {
+            "changed_nets": 45,
+            "critical_um": 24239,
+            "diff_um": 0,
+            "interruptions": 67,
+            "length_um": 1074508,
+            "max_tile_nets": 13,
+            "nodes": 978304,
+            "penalty_um": 0,
+            "ripped": 130,
+            "score_um": 1442508,
+            "variant": 7,
+            "vias": 92
+          },
+          {
+            "changed_nets": 45,
+            "critical_um": 24511,
+            "diff_um": 0,
+            "interruptions": 64,
+            "length_um": 1108951,
+            "max_tile_nets": 15,
+            "nodes": 1173541,
+            "penalty_um": 38067,
+            "ripped": 189,
+            "score_um": 1507018,
+            "variant": 6,
+            "vias": 90
+          }
+        ],
+        "failures": [
+          {
+            "code": "E_CONGESTION",
+            "conflicts": [
+              "A3",
+              "CS_SRC"
+            ],
+            "cost": {
+              "attempts": 72,
+              "nodes": 1662693,
+              "ripped": 283
+            },
+            "error": "E_CONGESTION unresolved=A3,CS_SRC attempts=72 nodes=1662693 ripped=283",
+            "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+            "location": "A3,CS_SRC",
+            "status": "error",
+            "variant": 4
+          }
+        ],
+        "pareto": [
+          3,
+          1,
+          0,
+          5,
+          2
+        ],
+        "release": false,
+        "rev": 0,
+        "route_solves": 8,
+        "status": "ranked",
+        "tried": 8,
+        "us": 1268254,
+        "via_cost_um": 4000
+      }
+    }
+  ]
+}

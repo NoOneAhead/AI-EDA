@@ -1,0 +1,684 @@
+{
+  "format": 1,
+  "mpn": "STM32F405VGT6",
+  "manufacturer": "STMicroelectronics",
+  "revision": "1.0.0",
+  "package": "LQFP100_14",
+  "geometry": "lqfp(100,0.50mm,15.50mm,1.20mm,0.30mm)",
+  "pins": [
+    {
+      "name": "PE2",
+      "number": 1,
+      "role": "gpio"
+    },
+    {
+      "name": "PE3",
+      "number": 2,
+      "role": "gpio"
+    },
+    {
+      "name": "PE4",
+      "number": 3,
+      "role": "gpio"
+    },
+    {
+      "name": "PE5",
+      "number": 4,
+      "role": "gpio"
+    },
+    {
+      "name": "PE6",
+      "number": 5,
+      "role": "gpio"
+    },
+    {
+      "name": "VBAT",
+      "number": 6,
+      "role": "power_in"
+    },
+    {
+      "name": "PC13",
+      "number": 7,
+      "role": "gpio"
+    },
+    {
+      "name": "PC14",
+      "number": 8,
+      "role": "gpio"
+    },
+    {
+      "name": "PC15",
+      "number": 9,
+      "role": "gpio"
+    },
+    {
+      "name": "VSS_1",
+      "number": 10,
+      "role": "ground_in"
+    },
+    {
+      "name": "VDD_1",
+      "number": 11,
+      "role": "power_in"
+    },
+    {
+      "name": "PH0",
+      "number": 12,
+      "role": "io"
+    },
+    {
+      "name": "PH1",
+      "number": 13,
+      "role": "io"
+    },
+    {
+      "name": "NRST",
+      "number": 14,
+      "role": "io"
+    },
+    {
+      "name": "PC0",
+      "number": 15,
+      "role": "gpio"
+    },
+    {
+      "name": "PC1",
+      "number": 16,
+      "role": "gpio"
+    },
+    {
+      "name": "PC2",
+      "number": 17,
+      "role": "gpio"
+    },
+    {
+      "name": "PC3",
+      "number": 18,
+      "role": "gpio"
+    },
+    {
+      "name": "VDD_2",
+      "number": 19,
+      "role": "power_in"
+    },
+    {
+      "name": "VSSA",
+      "number": 20,
+      "role": "ground_in"
+    },
+    {
+      "name": "VREFP",
+      "number": 21,
+      "role": "power_in"
+    },
+    {
+      "name": "VDDA",
+      "number": 22,
+      "role": "power_in"
+    },
+    {
+      "name": "PA0",
+      "number": 23,
+      "role": "gpio"
+    },
+    {
+      "name": "PA1",
+      "number": 24,
+      "role": "gpio"
+    },
+    {
+      "name": "PA2",
+      "number": 25,
+      "role": "gpio"
+    },
+    {
+      "name": "PA3",
+      "number": 26,
+      "role": "gpio"
+    },
+    {
+      "name": "VSS_2",
+      "number": 27,
+      "role": "ground_in"
+    },
+    {
+      "name": "VDD_3",
+      "number": 28,
+      "role": "power_in"
+    },
+    {
+      "name": "PA4",
+      "number": 29,
+      "role": "gpio"
+    },
+    {
+      "name": "PA5",
+      "number": 30,
+      "role": "gpio"
+    },
+    {
+      "name": "PA6",
+      "number": 31,
+      "role": "gpio"
+    },
+    {
+      "name": "PA7",
+      "number": 32,
+      "role": "gpio"
+    },
+    {
+      "name": "PC4",
+      "number": 33,
+      "role": "gpio"
+    },
+    {
+      "name": "PC5",
+      "number": 34,
+      "role": "gpio"
+    },
+    {
+      "name": "PB0",
+      "number": 35,
+      "role": "gpio"
+    },
+    {
+      "name": "PB1",
+      "number": 36,
+      "role": "gpio"
+    },
+    {
+      "name": "PB2",
+      "number": 37,
+      "role": "gpio"
+    },
+    {
+      "name": "PE7",
+      "number": 38,
+      "role": "gpio"
+    },
+    {
+      "name": "PE8",
+      "number": 39,
+      "role": "gpio"
+    },
+    {
+      "name": "PE9",
+      "number": 40,
+      "role": "gpio"
+    },
+    {
+      "name": "PE10",
+      "number": 41,
+      "role": "gpio"
+    },
+    {
+      "name": "PE11",
+      "number": 42,
+      "role": "gpio"
+    },
+    {
+      "name": "PE12",
+      "number": 43,
+      "role": "gpio"
+    },
+    {
+      "name": "PE13",
+      "number": 44,
+      "role": "gpio"
+    },
+    {
+      "name": "PE14",
+      "number": 45,
+      "role": "gpio"
+    },
+    {
+      "name": "PE15",
+      "number": 46,
+      "role": "gpio"
+    },
+    {
+      "name": "PB10",
+      "number": 47,
+      "role": "gpio"
+    },
+    {
+      "name": "PB11",
+      "number": 48,
+      "role": "gpio"
+    },
+    {
+      "name": "VCAP_1",
+      "number": 49,
+      "role": "cap_out"
+    },
+    {
+      "name": "VDD_4",
+      "number": 50,
+      "role": "power_in"
+    },
+    {
+      "name": "PB12",
+      "number": 51,
+      "role": "gpio"
+    },
+    {
+      "name": "PB13",
+      "number": 52,
+      "role": "gpio"
+    },
+    {
+      "name": "PB14",
+      "number": 53,
+      "role": "gpio"
+    },
+    {
+      "name": "PB15",
+      "number": 54,
+      "role": "gpio"
+    },
+    {
+      "name": "PD8",
+      "number": 55,
+      "role": "gpio"
+    },
+    {
+      "name": "PD9",
+      "number": 56,
+      "role": "gpio"
+    },
+    {
+      "name": "PD10",
+      "number": 57,
+      "role": "gpio"
+    },
+    {
+      "name": "PD11",
+      "number": 58,
+      "role": "gpio"
+    },
+    {
+      "name": "PD12",
+      "number": 59,
+      "role": "gpio"
+    },
+    {
+      "name": "PD13",
+      "number": 60,
+      "role": "gpio"
+    },
+    {
+      "name": "PD14",
+      "number": 61,
+      "role": "gpio"
+    },
+    {
+      "name": "PD15",
+      "number": 62,
+      "role": "gpio"
+    },
+    {
+      "name": "PC6",
+      "number": 63,
+      "role": "gpio"
+    },
+    {
+      "name": "PC7",
+      "number": 64,
+      "role": "gpio"
+    },
+    {
+      "name": "PC8",
+      "number": 65,
+      "role": "gpio"
+    },
+    {
+      "name": "PC9",
+      "number": 66,
+      "role": "gpio"
+    },
+    {
+      "name": "PA8",
+      "number": 67,
+      "role": "gpio"
+    },
+    {
+      "name": "PA9",
+      "number": 68,
+      "role": "gpio"
+    },
+    {
+      "name": "PA10",
+      "number": 69,
+      "role": "gpio"
+    },
+    {
+      "name": "PA11",
+      "number": 70,
+      "role": "gpio"
+    },
+    {
+      "name": "PA12",
+      "number": 71,
+      "role": "gpio"
+    },
+    {
+      "name": "PA13",
+      "number": 72,
+      "role": "gpio"
+    },
+    {
+      "name": "VCAP_2",
+      "number": 73,
+      "role": "cap_out"
+    },
+    {
+      "name": "VSS_3",
+      "number": 74,
+      "role": "ground_in"
+    },
+    {
+      "name": "VDD_5",
+      "number": 75,
+      "role": "power_in"
+    },
+    {
+      "name": "PA14",
+      "number": 76,
+      "role": "gpio"
+    },
+    {
+      "name": "PA15",
+      "number": 77,
+      "role": "gpio"
+    },
+    {
+      "name": "PC10",
+      "number": 78,
+      "role": "gpio"
+    },
+    {
+      "name": "PC11",
+      "number": 79,
+      "role": "gpio"
+    },
+    {
+      "name": "PC12",
+      "number": 80,
+      "role": "gpio"
+    },
+    {
+      "name": "PD0",
+      "number": 81,
+      "role": "gpio"
+    },
+    {
+      "name": "PD1",
+      "number": 82,
+      "role": "gpio"
+    },
+    {
+      "name": "PD2",
+      "number": 83,
+      "role": "gpio"
+    },
+    {
+      "name": "PD3",
+      "number": 84,
+      "role": "gpio"
+    },
+    {
+      "name": "PD4",
+      "number": 85,
+      "role": "gpio"
+    },
+    {
+      "name": "PD5",
+      "number": 86,
+      "role": "gpio"
+    },
+    {
+      "name": "PD6",
+      "number": 87,
+      "role": "gpio"
+    },
+    {
+      "name": "PD7",
+      "number": 88,
+      "role": "gpio"
+    },
+    {
+      "name": "PB3",
+      "number": 89,
+      "role": "gpio"
+    },
+    {
+      "name": "PB4",
+      "number": 90,
+      "role": "gpio"
+    },
+    {
+      "name": "PB5",
+      "number": 91,
+      "role": "gpio"
+    },
+    {
+      "name": "PB6",
+      "number": 92,
+      "role": "gpio"
+    },
+    {
+      "name": "PB7",
+      "number": 93,
+      "role": "gpio"
+    },
+    {
+      "name": "BOOT0",
+      "number": 94,
+      "role": "input"
+    },
+    {
+      "name": "PB8",
+      "number": 95,
+      "role": "gpio"
+    },
+    {
+      "name": "PB9",
+      "number": 96,
+      "role": "gpio"
+    },
+    {
+      "name": "PE0",
+      "number": 97,
+      "role": "gpio"
+    },
+    {
+      "name": "PE1",
+      "number": 98,
+      "role": "gpio"
+    },
+    {
+      "name": "VSS_4",
+      "number": 99,
+      "role": "ground_in"
+    },
+    {
+      "name": "VDD_6",
+      "number": 100,
+      "role": "power_in"
+    }
+  ],
+  "supply_mv": [
+    3000,
+    3600
+  ],
+  "parameters": {
+    "core_max_mhz": 168,
+    "flash_kib": 1024,
+    "profile": "USB FS, internal regulator, shared VDD/VDDA/VREF+, no battery"
+  },
+  "functions": {
+    "PH0": "OSC_IN",
+    "PH1": "OSC_OUT",
+    "PA11": "OTG_FS_DM",
+    "PA12": "OTG_FS_DP",
+    "PA13": "SWDIO",
+    "PA14": "SWCLK",
+    "PB3": "SWO",
+    "PA9": "USART1_TX",
+    "PA10": "USART1_RX",
+    "PB6": "I2C1_SCL",
+    "PB7": "I2C1_SDA",
+    "PA4": "SPI1_NSS",
+    "PA5": "SPI1_SCK",
+    "PA6": "SPI1_MISO",
+    "PA7": "SPI1_MOSI",
+    "PB2": "BOOT1"
+  },
+  "recommended": [
+    "Bus powered USB FS device only. No independent VBUS source. Configure VBUS detection and clock in firmware.",
+    "Each VDD and VBAT 100nF, package 10uF, VDDA 100nF and 1uF, VREF+ tied to VDDA. One low-ESR 2.2uF per VCAP. Bounds are project constraints."
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VDD_1",
+        "return": "VSS_1",
+        "value": "100nF",
+        "center_um": 3500,
+        "trace_um": 5000
+      },
+      {
+        "pin": "VDD_2",
+        "return": "VSS_1",
+        "value": "100nF",
+        "center_um": 3500,
+        "trace_um": 5000
+      },
+      {
+        "pin": "VDD_3",
+        "return": "VSS_1",
+        "value": "100nF",
+        "center_um": 3500,
+        "trace_um": 5000
+      },
+      {
+        "pin": "VDD_4",
+        "return": "VSS_1",
+        "value": "100nF",
+        "center_um": 3500,
+        "trace_um": 5000
+      },
+      {
+        "pin": "VDD_5",
+        "return": "VSS_1",
+        "value": "100nF",
+        "center_um": 3500,
+        "trace_um": 5000
+      },
+      {
+        "pin": "VDD_6",
+        "return": "VSS_1",
+        "value": "100nF",
+        "center_um": 3500,
+        "trace_um": 5000
+      },
+      {
+        "pin": "VBAT",
+        "return": "VSS_1",
+        "value": "100nF",
+        "center_um": 3500,
+        "trace_um": 5000
+      },
+      {
+        "pin": "VDDA",
+        "return": "VSSA",
+        "value": "100nF",
+        "center_um": 3500,
+        "trace_um": 5000
+      },
+      {
+        "pin": "VCAP_1",
+        "return": "VSS_1",
+        "value": "2.2uF",
+        "center_um": 4000,
+        "trace_um": 5500
+      },
+      {
+        "pin": "VCAP_2",
+        "return": "VSS_1",
+        "value": "2.2uF",
+        "center_um": 4000,
+        "trace_um": 5500
+      },
+      {
+        "pin": "VDDA",
+        "return": "VSSA",
+        "value": "1uF",
+        "center_um": 6000,
+        "trace_um": 7500
+      },
+      {
+        "pin": "VDD_6",
+        "return": "VSS_1",
+        "value": "10uF",
+        "center_um": 6500,
+        "trace_um": 8500
+      }
+    ],
+    "tie": [
+      [
+        "VDD_2",
+        "VDD_1"
+      ],
+      [
+        "VDD_3",
+        "VDD_1"
+      ],
+      [
+        "VDD_4",
+        "VDD_1"
+      ],
+      [
+        "VDD_5",
+        "VDD_1"
+      ],
+      [
+        "VDD_6",
+        "VDD_1"
+      ],
+      [
+        "VDDA",
+        "VDD_1"
+      ],
+      [
+        "VREFP",
+        "VDD_1"
+      ],
+      [
+        "VBAT",
+        "VDD_1"
+      ],
+      [
+        "VSS_2",
+        "VSS_1"
+      ],
+      [
+        "VSS_3",
+        "VSS_1"
+      ],
+      [
+        "VSS_4",
+        "VSS_1"
+      ],
+      [
+        "VSSA",
+        "VSS_1"
+      ]
+    ]
+  },
+  "sources": [
+    "https://www.st.com/resource/en/datasheet/stm32f405vg.pdf DS8626 Rev 12 Fig.13 pp.44,49-65, Fig.78 p.174",
+    "https://www.st.com/resource/en/application_note/an4488-getting-started-with-stm32f4xxxx-mcu-hardware-development-stmicroelectronics.pdf AN4488 Rev 7 2.2",
+    "https://www.st.com/resource/en/application_note/an4879-usb-hardware-and-pcb-guidelines-using-stm32-mcus-stmicroelectronics.pdf AN4879 sections 2.6 and 3.1"
+  ]
+}

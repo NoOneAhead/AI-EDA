@@ -124,6 +124,7 @@ pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
         let role = match field(p, "role")? {
             "gpio" => Role::Gpio,
             "nc" => Role::Nc,
+            "cap_out" => Role::CapOut,
             s => Role::parse(s)?,
         };
         pins.push((name, role));
@@ -164,12 +165,11 @@ pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
                 "bypass" => {
                     let power = field(c, "pin")?.to_string();
                     let ground = field(c, "return")?.to_string();
-                    if !pins
+                    if !pins.iter().any(|(n, r)| {
+                        *n == power && matches!(r, Role::PowerIn | Role::Source(_) | Role::CapOut)
+                    }) || !pins
                         .iter()
-                        .any(|(n, r)| *n == power && matches!(r, Role::PowerIn | Role::Source(_)))
-                        || !pins
-                            .iter()
-                            .any(|(n, r)| *n == ground && *r == Role::GroundIn)
+                        .any(|(n, r)| *n == ground && *r == Role::GroundIn)
                     {
                         return Err("E_DEVICE invalid bypass pins".into());
                     }

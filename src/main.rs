@@ -2,6 +2,7 @@
 mod acceptance;
 mod catalog;
 mod check;
+mod cleanup;
 mod constraints;
 mod edit;
 mod engine;
@@ -15,9 +16,13 @@ mod mcp;
 mod model;
 mod modules;
 mod place;
+mod quality;
 mod readback;
 mod route;
+mod space;
+mod stack;
 mod view;
+mod zones;
 
 use engine::Snapshot;
 use model::Res;
@@ -29,7 +34,7 @@ use std::{
     process::ExitCode,
 };
 
-const USAGE: &str = "aieda spec [analog|mcu] | catalog [list|seal MPN|MPN [FIELD]] | footprint SPEC [ROT] | erc FILE | place FILE | eval FILE | profile FILE | analyze FILE | edit FILE JSON | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to place, eval, inspect or export to replay a candidate.";
+const USAGE: &str = "aieda spec [analog|mcu] | catalog [list|seal MPN|MPN [FIELD]] | footprint SPEC [ROT] | erc FILE | place FILE | eval FILE | profile FILE | stack FILE | quality FILE | space FILE JSON | repair FILE | analyze FILE | edit FILE JSON | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to place, eval, inspect or export to replay a candidate.";
 fn cli(args: &[String]) -> Res<Value> {
     let read = |file: &str| -> Res<String> {
         let mut text = String::new();
@@ -130,6 +135,13 @@ fn cli(args: &[String]) -> Res<Value> {
             v["delta"] = new.diff(&old);
             Ok(v)
         }
+        [cmd, file, q] if cmd == "space" => space::query(
+            &load(file)?,
+            &serde_json::from_str(q).map_err(|e| format!("E_QUERY {e}"))?,
+        ),
+        [cmd, file] if cmd == "repair" => space::repair(&read(file)?, &json!({})),
+        [cmd, file] if cmd == "stack" => Ok(lang::parse(&read(file)?)?.stack.report()),
+        [cmd, file] if cmd == "quality" => Ok(crate::quality::report(&load(file)?.d)),
         [cmd, file] if cmd == "analyze" => {
             let s = load(file)?;
             Ok(

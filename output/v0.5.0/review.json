@@ -1,0 +1,2550 @@
+{
+  "HSE": {
+    "batch": 1,
+    "best": 1,
+    "candidates": [
+      {
+        "changed_nets": 124,
+        "critical_um": 134605,
+        "diff_um": 414,
+        "interruptions": 193,
+        "length_um": 3714686,
+        "max_tile_nets": 15,
+        "nodes": 1081897,
+        "penalty_um": 0,
+        "ripped": 156,
+        "score_um": 4502686,
+        "variant": 1,
+        "vias": 197
+      }
+    ],
+    "failures": [
+      {
+        "code": "E_ROUTE",
+        "cost": {
+          "attempts": 1,
+          "nodes": 1988670,
+          "ripped": 0
+        },
+        "error": "E_ROUTE no path to R30.1 on this grid with existing tracks net=PD14_SRC attempts=1 nodes=1988670 ripped=0 terminal=R30.1 frontier=",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "R30.1",
+        "near_frontier": [],
+        "status": "error",
+        "variant": 0
+      },
+      {
+        "code": "E_CONSTRAINT",
+        "cost": {
+          "attempts": 1,
+          "nodes": 11905,
+          "ripped": 0
+        },
+        "error": "E_CONSTRAINT differential corridor at U1.70 net=DM attempts=1 nodes=11905 ripped=0 terminal=U1.70 frontier=DP,U1.69,U1.67,U1.68,U1.66",
+        "hint": "Check paired nets, spacing and path lengths",
+        "location": "U1.70",
+        "near_frontier": [
+          "DP",
+          "U1.69",
+          "U1.67",
+          "U1.68",
+          "U1.66"
+        ],
+        "status": "error",
+        "variant": 2
+      },
+      {
+        "code": "E_CONSTRAINT",
+        "cost": {
+          "attempts": 1,
+          "nodes": 18071,
+          "ripped": 0
+        },
+        "error": "E_CONSTRAINT differential corridor at U1.71 net=DP attempts=1 nodes=18071 ripped=0 terminal=U1.71 frontier=C14.1,U1.75,VC2,V33,DM,U1.74",
+        "hint": "Check paired nets, spacing and path lengths",
+        "location": "U1.71",
+        "near_frontier": [
+          "C14.1",
+          "U1.75",
+          "VC2",
+          "V33",
+          "DM",
+          "U1.74"
+        ],
+        "status": "error",
+        "variant": 3
+      },
+      {
+        "code": "E_ROUTE",
+        "cost": {
+          "attempts": 1,
+          "nodes": 2224417,
+          "ripped": 0
+        },
+        "error": "E_ROUTE no path to R30.1 on this grid with existing tracks net=PD14_SRC attempts=1 nodes=2224417 ripped=0 terminal=R30.1 frontier=RXD,TXD",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "R30.1",
+        "near_frontier": [
+          "RXD",
+          "TXD"
+        ],
+        "status": "error",
+        "variant": 4
+      },
+      {
+        "code": "E_ROUTE",
+        "cost": {
+          "attempts": 2,
+          "nodes": 1068390,
+          "ripped": 69
+        },
+        "error": "E_ROUTE no path to C5.1 on this grid with existing tracks net=V33 attempts=2 nodes=1068390 ripped=69 terminal=C5.1 frontier=PC15,PC13,PC0_SRC,PC14,PC2_SRC,HSE_IN,HSE_OUT,U1.9",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "C5.1",
+        "near_frontier": [
+          "PC15",
+          "PC13",
+          "PC0_SRC",
+          "PC14",
+          "PC2_SRC",
+          "HSE_IN",
+          "HSE_OUT",
+          "U1.9"
+        ],
+        "status": "error",
+        "variant": 5
+      },
+      {
+        "code": "E_ROUTE",
+        "cost": {
+          "attempts": 1,
+          "nodes": 2162609,
+          "ripped": 0
+        },
+        "error": "E_ROUTE no path to R30.1 on this grid with existing tracks net=PD14_SRC attempts=1 nodes=2162609 ripped=0 terminal=R30.1 frontier=",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "R30.1",
+        "near_frontier": [],
+        "status": "error",
+        "variant": 6
+      },
+      {
+        "code": "E_CONSTRAINT",
+        "cost": {
+          "attempts": 1,
+          "nodes": 10706,
+          "ripped": 0
+        },
+        "error": "E_CONSTRAINT differential corridor at U1.70 net=DM attempts=1 nodes=10706 ripped=0 terminal=U1.70 frontier=DP,U1.67,U1.68,U1.69,U1.66",
+        "hint": "Check paired nets, spacing and path lengths",
+        "location": "U1.70",
+        "near_frontier": [
+          "DP",
+          "U1.67",
+          "U1.68",
+          "U1.69",
+          "U1.66"
+        ],
+        "status": "error",
+        "variant": 7
+      }
+    ],
+    "pareto": [
+      1
+    ],
+    "release": false,
+    "rev": 0,
+    "route_solves": 8,
+    "status": "ranked",
+    "tried": 8,
+    "us": 5985430,
+    "via_cost_um": 4000
+  },
+  "HSE_SCK": {
+    "batch": 2,
+    "best": 1,
+    "candidates": [
+      {
+        "changed_nets": 124,
+        "critical_um": 134605,
+        "diff_um": 414,
+        "interruptions": 188,
+        "length_um": 3714687,
+        "max_tile_nets": 15,
+        "nodes": 1082689,
+        "penalty_um": 0,
+        "ripped": 156,
+        "score_um": 4502687,
+        "variant": 1,
+        "vias": 197
+      }
+    ],
+    "failures": [
+      {
+        "code": "E_ROUTE",
+        "cost": {
+          "attempts": 1,
+          "nodes": 1989198,
+          "ripped": 0
+        },
+        "error": "E_ROUTE no path to R30.1 on this grid with existing tracks net=PD14_SRC attempts=1 nodes=1989198 ripped=0 terminal=R30.1 frontier=",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "R30.1",
+        "near_frontier": [],
+        "status": "error",
+        "variant": 0
+      },
+      {
+        "code": "E_CONSTRAINT",
+        "cost": {
+          "attempts": 1,
+          "nodes": 11905,
+          "ripped": 0
+        },
+        "error": "E_CONSTRAINT differential corridor at U1.70 net=DM attempts=1 nodes=11905 ripped=0 terminal=U1.70 frontier=DP,U1.69,U1.67,U1.68,U1.66",
+        "hint": "Check paired nets, spacing and path lengths",
+        "location": "U1.70",
+        "near_frontier": [
+          "DP",
+          "U1.69",
+          "U1.67",
+          "U1.68",
+          "U1.66"
+        ],
+        "status": "error",
+        "variant": 2
+      },
+      {
+        "code": "E_CONSTRAINT",
+        "cost": {
+          "attempts": 1,
+          "nodes": 18071,
+          "ripped": 0
+        },
+        "error": "E_CONSTRAINT differential corridor at U1.71 net=DP attempts=1 nodes=18071 ripped=0 terminal=U1.71 frontier=C14.1,U1.75,VC2,V33,DM,U1.74",
+        "hint": "Check paired nets, spacing and path lengths",
+        "location": "U1.71",
+        "near_frontier": [
+          "C14.1",
+          "U1.75",
+          "VC2",
+          "V33",
+          "DM",
+          "U1.74"
+        ],
+        "status": "error",
+        "variant": 3
+      },
+      {
+        "code": "E_ROUTE",
+        "cost": {
+          "attempts": 1,
+          "nodes": 2224656,
+          "ripped": 0
+        },
+        "error": "E_ROUTE no path to R30.1 on this grid with existing tracks net=PD14_SRC attempts=1 nodes=2224656 ripped=0 terminal=R30.1 frontier=RXD,TXD",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "R30.1",
+        "near_frontier": [
+          "RXD",
+          "TXD"
+        ],
+        "status": "error",
+        "variant": 4
+      },
+      {
+        "code": "E_ROUTE",
+        "cost": {
+          "attempts": 2,
+          "nodes": 1068390,
+          "ripped": 69
+        },
+        "error": "E_ROUTE no path to C5.1 on this grid with existing tracks net=V33 attempts=2 nodes=1068390 ripped=69 terminal=C5.1 frontier=PC15,PC13,PC0_SRC,PC14,PC2_SRC,HSE_IN,HSE_OUT,U1.9",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "C5.1",
+        "near_frontier": [
+          "PC15",
+          "PC13",
+          "PC0_SRC",
+          "PC14",
+          "PC2_SRC",
+          "HSE_IN",
+          "HSE_OUT",
+          "U1.9"
+        ],
+        "status": "error",
+        "variant": 5
+      },
+      {
+        "code": "E_ROUTE",
+        "cost": {
+          "attempts": 1,
+          "nodes": 2162637,
+          "ripped": 0
+        },
+        "error": "E_ROUTE no path to R30.1 on this grid with existing tracks net=PD14_SRC attempts=1 nodes=2162637 ripped=0 terminal=R30.1 frontier=",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "R30.1",
+        "near_frontier": [],
+        "status": "error",
+        "variant": 6
+      },
+      {
+        "code": "E_CONSTRAINT",
+        "cost": {
+          "attempts": 1,
+          "nodes": 10706,
+          "ripped": 0
+        },
+        "error": "E_CONSTRAINT differential corridor at U1.70 net=DM attempts=1 nodes=10706 ripped=0 terminal=U1.70 frontier=DP,U1.67,U1.68,U1.69,U1.66",
+        "hint": "Check paired nets, spacing and path lengths",
+        "location": "U1.70",
+        "near_frontier": [
+          "DP",
+          "U1.67",
+          "U1.68",
+          "U1.69",
+          "U1.66"
+        ],
+        "status": "error",
+        "variant": 7
+      }
+    ],
+    "pareto": [
+      1
+    ],
+    "release": false,
+    "rev": 0,
+    "route_solves": 8,
+    "status": "ranked",
+    "tried": 8,
+    "us": 11671887,
+    "via_cost_um": 4000
+  },
+  "HSE_both_sides_SCK": {
+    "batch": 3,
+    "best": 1,
+    "candidates": [
+      {
+        "changed_nets": 124,
+        "critical_um": 142257,
+        "diff_um": 414,
+        "interruptions": 186,
+        "length_um": 3714791,
+        "max_tile_nets": 15,
+        "nodes": 1084636,
+        "penalty_um": 0,
+        "ripped": 157,
+        "score_um": 4502791,
+        "variant": 1,
+        "vias": 197
+      }
+    ],
+    "failures": [
+      {
+        "code": "E_ROUTE",
+        "cost": {
+          "attempts": 1,
+          "nodes": 1989305,
+          "ripped": 0
+        },
+        "error": "E_ROUTE no path to R30.1 on this grid with existing tracks net=PD14_SRC attempts=1 nodes=1989305 ripped=0 terminal=R30.1 frontier=",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "R30.1",
+        "near_frontier": [],
+        "status": "error",
+        "variant": 0
+      },
+      {
+        "code": "E_CONSTRAINT",
+        "cost": {
+          "attempts": 1,
+          "nodes": 11905,
+          "ripped": 0
+        },
+        "error": "E_CONSTRAINT differential corridor at U1.70 net=DM attempts=1 nodes=11905 ripped=0 terminal=U1.70 frontier=DP,U1.69,U1.67,U1.68,U1.66",
+        "hint": "Check paired nets, spacing and path lengths",
+        "location": "U1.70",
+        "near_frontier": [
+          "DP",
+          "U1.69",
+          "U1.67",
+          "U1.68",
+          "U1.66"
+        ],
+        "status": "error",
+        "variant": 2
+      },
+      {
+        "code": "E_CONSTRAINT",
+        "cost": {
+          "attempts": 1,
+          "nodes": 18071,
+          "ripped": 0
+        },
+        "error": "E_CONSTRAINT differential corridor at U1.71 net=DP attempts=1 nodes=18071 ripped=0 terminal=U1.71 frontier=C14.1,U1.75,VC2,V33,DM,U1.74",
+        "hint": "Check paired nets, spacing and path lengths",
+        "location": "U1.71",
+        "near_frontier": [
+          "C14.1",
+          "U1.75",
+          "VC2",
+          "V33",
+          "DM",
+          "U1.74"
+        ],
+        "status": "error",
+        "variant": 3
+      },
+      {
+        "code": "E_ROUTE",
+        "cost": {
+          "attempts": 1,
+          "nodes": 2217773,
+          "ripped": 0
+        },
+        "error": "E_ROUTE no path to R30.1 on this grid with existing tracks net=PD14_SRC attempts=1 nodes=2217773 ripped=0 terminal=R30.1 frontier=RXD,TXD",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "R30.1",
+        "near_frontier": [
+          "RXD",
+          "TXD"
+        ],
+        "status": "error",
+        "variant": 4
+      },
+      {
+        "code": "E_ROUTE",
+        "cost": {
+          "attempts": 2,
+          "nodes": 1036872,
+          "ripped": 68
+        },
+        "error": "E_ROUTE no path to C5.1 on this grid with existing tracks net=V33 attempts=2 nodes=1036872 ripped=68 terminal=C5.1 frontier=PC15,PC13,PC0_SRC,PC14,PC2_SRC,HSE_IN,HSE_OUT,U1.9",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "C5.1",
+        "near_frontier": [
+          "PC15",
+          "PC13",
+          "PC0_SRC",
+          "PC14",
+          "PC2_SRC",
+          "HSE_IN",
+          "HSE_OUT",
+          "U1.9"
+        ],
+        "status": "error",
+        "variant": 5
+      },
+      {
+        "code": "E_ROUTE",
+        "cost": {
+          "attempts": 1,
+          "nodes": 2156935,
+          "ripped": 0
+        },
+        "error": "E_ROUTE no path to R30.1 on this grid with existing tracks net=PD14_SRC attempts=1 nodes=2156935 ripped=0 terminal=R30.1 frontier=",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "R30.1",
+        "near_frontier": [],
+        "status": "error",
+        "variant": 6
+      },
+      {
+        "code": "E_CONSTRAINT",
+        "cost": {
+          "attempts": 1,
+          "nodes": 10706,
+          "ripped": 0
+        },
+        "error": "E_CONSTRAINT differential corridor at U1.70 net=DM attempts=1 nodes=10706 ripped=0 terminal=U1.70 frontier=DP,U1.67,U1.68,U1.69,U1.66",
+        "hint": "Check paired nets, spacing and path lengths",
+        "location": "U1.70",
+        "near_frontier": [
+          "DP",
+          "U1.67",
+          "U1.68",
+          "U1.69",
+          "U1.66"
+        ],
+        "status": "error",
+        "variant": 7
+      }
+    ],
+    "pareto": [
+      1
+    ],
+    "release": false,
+    "rev": 0,
+    "route_solves": 8,
+    "status": "ranked",
+    "tried": 8,
+    "us": 10718756,
+    "via_cost_um": 4000
+  },
+  "repair": {
+    "candidates": [],
+    "commit": false,
+    "failures": [
+      {
+        "edits": [
+          {
+            "at_um": [
+              65000,
+              47500
+            ],
+            "id": "R30"
+          }
+        ],
+        "error": {
+          "code": "E_ROUTE",
+          "cost": {
+            "attempts": 1,
+            "nodes": 1989973,
+            "ripped": 0
+          },
+          "error": "E_ROUTE no path to R30.1 on this grid with existing tracks net=PD14_SRC attempts=1 nodes=1989973 ripped=0 terminal=R30.1 frontier=",
+          "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+          "location": "R30.1",
+          "near_frontier": [],
+          "status": "error"
+        }
+      },
+      {
+        "edits": [
+          {
+            "at_um": [
+              64000,
+              47500
+            ],
+            "id": "R30"
+          }
+        ],
+        "error": {
+          "code": "E_OVERLAP",
+          "error": "E_OVERLAP R30 at Pt(64000, 47500) ",
+          "hint": "Inspect courtyard, allowed region and grid before moving",
+          "location": null,
+          "status": "error"
+        }
+      },
+      {
+        "edits": [
+          {
+            "at_um": [
+              64500,
+              48000
+            ],
+            "id": "R30"
+          }
+        ],
+        "error": {
+          "code": "E_CONSTRAINT",
+          "cost": {
+            "attempts": 1,
+            "nodes": 17293,
+            "ripped": 0
+          },
+          "error": "E_CONSTRAINT differential corridor at U1.70 net=DM attempts=1 nodes=17293 ripped=0 terminal=U1.70 frontier=DP,U1.67,U1.68,U1.66,U1.69",
+          "hint": "Check paired nets, spacing and path lengths",
+          "location": "U1.70",
+          "near_frontier": [
+            "DP",
+            "U1.67",
+            "U1.68",
+            "U1.66",
+            "U1.69"
+          ],
+          "status": "error"
+        }
+      },
+      {
+        "edits": [
+          {
+            "at_um": [
+              64500,
+              47000
+            ],
+            "id": "R30"
+          }
+        ],
+        "error": {
+          "code": "E_OVERLAP",
+          "error": "E_OVERLAP R30 at Pt(64500, 47000) ",
+          "hint": "Inspect courtyard, allowed region and grid before moving",
+          "location": null,
+          "status": "error"
+        }
+      },
+      {
+        "edits": [
+          {
+            "id": "R30",
+            "rot": 180
+          }
+        ],
+        "error": {
+          "code": "E_OVERLAP",
+          "error": "E_OVERLAP R30 at Pt(64500, 47500) ",
+          "hint": "Inspect courtyard, allowed region and grid before moving",
+          "location": null,
+          "status": "error"
+        }
+      },
+      {
+        "edits": [
+          {
+            "at_um": [
+              64500,
+              43250
+            ],
+            "id": "R30"
+          },
+          {
+            "at_um": [
+              64500,
+              47500
+            ],
+            "id": "R29"
+          }
+        ],
+        "error": {
+          "code": "E_ROUTE",
+          "cost": {
+            "attempts": 1,
+            "nodes": 2009860,
+            "ripped": 0
+          },
+          "error": "E_ROUTE no path to R29.1 on this grid with existing tracks net=PD13_SRC attempts=1 nodes=2009860 ripped=0 terminal=R29.1 frontier=",
+          "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+          "location": "R29.1",
+          "near_frontier": [],
+          "status": "error"
+        }
+      }
+    ],
+    "initial": {
+      "code": "E_ROUTE",
+      "cost": {
+        "attempts": 1,
+        "nodes": 1988664,
+        "ripped": 0
+      },
+      "error": "E_ROUTE no path to R30.1 on this grid with existing tracks net=PD14_SRC attempts=1 nodes=1988664 ripped=0 terminal=R30.1 frontier=",
+      "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+      "location": "R30.1",
+      "near_frontier": [],
+      "status": "error"
+    },
+    "nets": [
+      "PD14_SRC"
+    ],
+    "rev": 0,
+    "status": "no_candidate",
+    "us": 11011944
+  },
+  "compare": {
+    "data": {
+      "alternative": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 29,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 15,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 668568,
+          "plane_taps": 41,
+          "reused": 0,
+          "ripped": 182,
+          "same_segments": 0,
+          "searches": 269,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 179,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 1036931,
+        "nets": 45,
+        "parts": 41,
+        "release": false,
+        "reused_nets": 0,
+        "status": "candidate",
+        "variant": 5,
+        "vias": 82,
+        "zones": 2
+      },
+      "alternative_us": 902221,
+      "current": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 12,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 17,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 1142460,
+          "plane_taps": 0,
+          "reused": 0,
+          "ripped": 155,
+          "same_segments": 0,
+          "searches": 243,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 293,
+        "erc": "pass",
+        "layers": 2,
+        "length_um": 1398172,
+        "nets": 45,
+        "parts": 41,
+        "pour": {
+          "layer": 2,
+          "net": "GND",
+          "strokes": 3131
+        },
+        "release": false,
+        "reused_nets": 0,
+        "status": "candidate",
+        "variant": 5,
+        "vias": 63,
+        "zones": 0
+      },
+      "rev": 1,
+      "status": "ok",
+      "us": 902285
+    },
+    "transfer": {
+      "ms": 902.9678,
+      "in_bytes": 6514,
+      "out_bytes": 1461,
+      "ok": true,
+      "server_us": 902285
+    }
+  },
+  "optimize": {
+    "data": {
+      "better": null,
+      "candidates": [
+        {
+          "changed_nets": 2,
+          "critical_um": 24257,
+          "diff_um": 0,
+          "edits": [
+            {
+              "at_um": [
+                33750,
+                36125
+              ],
+              "id": "R2"
+            }
+          ],
+          "interruptions": 0,
+          "length_um": 1399422,
+          "max_tile_nets": 12,
+          "nodes": 27,
+          "penalty_um": 0,
+          "ripped": 0,
+          "us": 19181,
+          "vias": 63
+        }
+      ],
+      "commit": false,
+      "current": {
+        "changed_nets": 0,
+        "critical_um": 24257,
+        "diff_um": 0,
+        "interruptions": 0,
+        "length_um": 1398172,
+        "max_tile_nets": 12,
+        "nodes": 0,
+        "penalty_um": 0,
+        "ripped": 155,
+        "us": 0,
+        "vias": 63
+      },
+      "failures": [
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                34000,
+                20375
+              ],
+              "id": "C7"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                33000,
+                20375
+              ],
+              "id": "C7"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                33500,
+                20875
+              ],
+              "id": "C7"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                33500,
+                19875
+              ],
+              "id": "C7"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "id": "C7",
+              "rot": 0
+            }
+          ]
+        },
+        {
+          "code": "E_DISTANCE",
+          "edits": [
+            {
+              "at_um": [
+                30875,
+                35625
+              ],
+              "id": "C7"
+            },
+            {
+              "at_um": [
+                33500,
+                20375
+              ],
+              "id": "C3"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                30500,
+                21125
+              ],
+              "id": "R4"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                29500,
+                21125
+              ],
+              "id": "R4"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                30000,
+                21625
+              ],
+              "id": "R4"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                30000,
+                20625
+              ],
+              "id": "R4"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "id": "R4",
+              "rot": 270
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                33750,
+                35625
+              ],
+              "id": "R4"
+            },
+            {
+              "at_um": [
+                30000,
+                21125
+              ],
+              "id": "R2"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                34250,
+                35625
+              ],
+              "id": "R2"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                33250,
+                35625
+              ],
+              "id": "R2"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                33750,
+                35125
+              ],
+              "id": "R2"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "id": "R2",
+              "rot": 180
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                41250,
+                27875
+              ],
+              "id": "R2"
+            },
+            {
+              "at_um": [
+                33750,
+                35625
+              ],
+              "id": "R12"
+            }
+          ]
+        }
+      ],
+      "hotspots": [
+        {
+          "layer": 1,
+          "nets": [
+            "A11",
+            "A12",
+            "A15",
+            "A8",
+            "B12",
+            "B13",
+            "B14",
+            "B15",
+            "RXD",
+            "SWDIO",
+            "TX",
+            "V33"
+          ],
+          "parts": [
+            "U1",
+            "C2",
+            "R12"
+          ],
+          "xy": [
+            7,
+            5
+          ]
+        },
+        {
+          "layer": 1,
+          "nets": [
+            "A3",
+            "B1",
+            "B10",
+            "BOOT1",
+            "BUTTON",
+            "CLK_SRC",
+            "CS_SRC",
+            "LED_K",
+            "MOSI_SRC",
+            "SDI",
+            "V33"
+          ],
+          "parts": [
+            "U1",
+            "C7",
+            "R4"
+          ],
+          "xy": [
+            6,
+            4
+          ]
+        },
+        {
+          "layer": 1,
+          "nets": [
+            "B4",
+            "B5",
+            "B8",
+            "B9",
+            "BOOT0",
+            "GND",
+            "SCL",
+            "SDA",
+            "V33"
+          ],
+          "parts": [
+            "U1",
+            "C3",
+            "R2"
+          ],
+          "xy": [
+            6,
+            6
+          ]
+        }
+      ],
+      "objective": "vias",
+      "pareto": [
+        [
+          {
+            "at_um": [
+              33750,
+              36125
+            ],
+            "id": "R2"
+          }
+        ]
+      ],
+      "rev": 1,
+      "status": "ok",
+      "us": 8178035
+    },
+    "transfer": {
+      "ms": 8178.246,
+      "in_bytes": 218,
+      "out_bytes": 2652,
+      "ok": true,
+      "server_us": 8178035
+    }
+  },
+  "hotspots": {
+    "data": {
+      "better": null,
+      "candidates": [],
+      "commit": false,
+      "current": {
+        "changed_nets": 0,
+        "critical_um": 24257,
+        "diff_um": 0,
+        "interruptions": 0,
+        "length_um": 1398172,
+        "max_tile_nets": 12,
+        "nodes": 0,
+        "penalty_um": 0,
+        "ripped": 155,
+        "us": 0,
+        "vias": 63
+      },
+      "failures": [
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                34000,
+                20375
+              ],
+              "id": "C7"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                33000,
+                20375
+              ],
+              "id": "C7"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                33500,
+                20875
+              ],
+              "id": "C7"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                33500,
+                19875
+              ],
+              "id": "C7"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "id": "C7",
+              "rot": 0
+            }
+          ]
+        },
+        {
+          "code": "E_DISTANCE",
+          "edits": [
+            {
+              "at_um": [
+                30875,
+                35625
+              ],
+              "id": "C7"
+            },
+            {
+              "at_um": [
+                33500,
+                20375
+              ],
+              "id": "C3"
+            }
+          ]
+        }
+      ],
+      "hotspots": [
+        {
+          "layer": 1,
+          "nets": [
+            "A11",
+            "A12",
+            "A15",
+            "A8",
+            "B12",
+            "B13",
+            "B14",
+            "B15",
+            "RXD",
+            "SWDIO",
+            "TX",
+            "V33"
+          ],
+          "parts": [
+            "U1",
+            "C2",
+            "R12"
+          ],
+          "xy": [
+            7,
+            5
+          ]
+        },
+        {
+          "layer": 1,
+          "nets": [
+            "A3",
+            "B1",
+            "B10",
+            "BOOT1",
+            "BUTTON",
+            "CLK_SRC",
+            "CS_SRC",
+            "LED_K",
+            "MOSI_SRC",
+            "SDI",
+            "V33"
+          ],
+          "parts": [
+            "U1",
+            "C7",
+            "R4"
+          ],
+          "xy": [
+            6,
+            4
+          ]
+        },
+        {
+          "layer": 1,
+          "nets": [
+            "B4",
+            "B5",
+            "B8",
+            "B9",
+            "BOOT0",
+            "GND",
+            "SCL",
+            "SDA",
+            "V33"
+          ],
+          "parts": [
+            "U1",
+            "C3",
+            "R2"
+          ],
+          "xy": [
+            6,
+            6
+          ]
+        }
+      ],
+      "objective": "changed_nets",
+      "pareto": [],
+      "rev": 1,
+      "status": "ok",
+      "us": 3215142
+    },
+    "transfer": {
+      "ms": 3215.3227,
+      "in_bytes": 179,
+      "out_bytes": 1449,
+      "ok": true,
+      "server_us": 3215142
+    }
+  },
+  "net": {
+    "data": {
+      "layers": [
+        1,
+        2
+      ],
+      "length_um": 224748,
+      "net": "GND",
+      "plated_layers": [
+        1,
+        2
+      ],
+      "return": null,
+      "rev": 1,
+      "status": "ok",
+      "us": 45,
+      "vias": 12
+    },
+    "transfer": {
+      "ms": 0.1335,
+      "in_bytes": 139,
+      "out_bytes": 236,
+      "ok": true,
+      "server_us": 45
+    }
+  },
+  "near": {
+    "data": {
+      "nets": [
+        "A1",
+        "A11",
+        "A12",
+        "A15",
+        "A2",
+        "A3",
+        "A8",
+        "B1",
+        "B10",
+        "B11",
+        "B12",
+        "B13",
+        "B14",
+        "B15",
+        "B4",
+        "B5",
+        "B8",
+        "B9",
+        "BOOT0",
+        "BOOT1",
+        "BUTTON",
+        "CLK_SRC",
+        "CS_SRC",
+        "GND",
+        "LED_K",
+        "MOSI_SRC",
+        "NRST",
+        "OSC_IN",
+        "OSC_OUT",
+        "RXD",
+        "SCL",
+        "SDA",
+        "SDI",
+        "SWCLK",
+        "SWDIO",
+        "SWO",
+        "TX",
+        "V33",
+        "~U1.2",
+        "~U1.3",
+        "~U1.4"
+      ],
+      "parts": [],
+      "rev": 1,
+      "status": "ok",
+      "us": 308
+    },
+    "transfer": {
+      "ms": 0.4046,
+      "in_bytes": 156,
+      "out_bytes": 512,
+      "ok": true,
+      "server_us": 308
+    }
+  },
+  "region": {
+    "data": {
+      "free": 1234,
+      "free_ratio": 0.5752913752913753,
+      "layer": 1,
+      "longest_horizontal_um": [
+        12750,
+        22125,
+        18000,
+        22125
+      ],
+      "net": "TX",
+      "obstacles": [
+        "GND",
+        "NRST"
+      ],
+      "pitch_um": 125,
+      "rev": 1,
+      "samples": 2145,
+      "scope": "sampled legal trace centers, exact horizontal edges, fixed copper",
+      "status": "ok",
+      "us": 377
+    },
+    "transfer": {
+      "ms": 0.4524,
+      "in_bytes": 176,
+      "out_bytes": 405,
+      "ok": true,
+      "server_us": 377
+    }
+  },
+  "distance": {
+    "data": {
+      "layer": 2,
+      "minimum_floor_um": 200,
+      "net": "GND",
+      "other": "V33",
+      "rev": 1,
+      "status": "ok",
+      "us": 53947
+    },
+    "transfer": {
+      "ms": 54.063,
+      "in_bytes": 158,
+      "out_bytes": 204,
+      "ok": true,
+      "server_us": 53947
+    }
+  },
+  "via": {
+    "data": {
+      "blockers": [
+        "B4"
+      ],
+      "clear": false,
+      "rev": 1,
+      "scope": "existing copper, requires connection and recheck after repour",
+      "status": "ok",
+      "us": 113
+    },
+    "transfer": {
+      "ms": 0.2178,
+      "in_bytes": 161,
+      "out_bytes": 245,
+      "ok": true,
+      "server_us": 113
+    }
+  },
+  "apply": {
+    "optimization": {
+      "better": null,
+      "candidates": [
+        {
+          "changed_nets": 2,
+          "critical_um": 24257,
+          "diff_um": 0,
+          "edits": [
+            {
+              "at_um": [
+                33750,
+                36125
+              ],
+              "id": "R2"
+            }
+          ],
+          "interruptions": 0,
+          "length_um": 1399422,
+          "max_tile_nets": 12,
+          "nodes": 27,
+          "penalty_um": 0,
+          "ripped": 0,
+          "us": 22210,
+          "vias": 63
+        }
+      ],
+      "commit": false,
+      "current": {
+        "changed_nets": 0,
+        "critical_um": 24257,
+        "diff_um": 0,
+        "interruptions": 0,
+        "length_um": 1398172,
+        "max_tile_nets": 12,
+        "nodes": 0,
+        "penalty_um": 0,
+        "ripped": 155,
+        "us": 0,
+        "vias": 63
+      },
+      "failures": [
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                34000,
+                20375
+              ],
+              "id": "C7"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                33000,
+                20375
+              ],
+              "id": "C7"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                33500,
+                20875
+              ],
+              "id": "C7"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                33500,
+                19875
+              ],
+              "id": "C7"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "id": "C7",
+              "rot": 0
+            }
+          ]
+        },
+        {
+          "code": "E_DISTANCE",
+          "edits": [
+            {
+              "at_um": [
+                30875,
+                35625
+              ],
+              "id": "C7"
+            },
+            {
+              "at_um": [
+                33500,
+                20375
+              ],
+              "id": "C3"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                30500,
+                21125
+              ],
+              "id": "R4"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                29500,
+                21125
+              ],
+              "id": "R4"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                30000,
+                21625
+              ],
+              "id": "R4"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                30000,
+                20625
+              ],
+              "id": "R4"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "id": "R4",
+              "rot": 270
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                33750,
+                35625
+              ],
+              "id": "R4"
+            },
+            {
+              "at_um": [
+                30000,
+                21125
+              ],
+              "id": "R2"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                34250,
+                35625
+              ],
+              "id": "R2"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                33250,
+                35625
+              ],
+              "id": "R2"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                33750,
+                35125
+              ],
+              "id": "R2"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "id": "R2",
+              "rot": 180
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                41250,
+                27875
+              ],
+              "id": "R2"
+            },
+            {
+              "at_um": [
+                33750,
+                35625
+              ],
+              "id": "R12"
+            }
+          ]
+        }
+      ],
+      "hotspots": [
+        {
+          "layer": 1,
+          "nets": [
+            "A11",
+            "A12",
+            "A15",
+            "A8",
+            "B12",
+            "B13",
+            "B14",
+            "B15",
+            "RXD",
+            "SWDIO",
+            "TX",
+            "V33"
+          ],
+          "parts": [
+            "U1",
+            "C2",
+            "R12"
+          ],
+          "xy": [
+            7,
+            5
+          ]
+        },
+        {
+          "layer": 1,
+          "nets": [
+            "A3",
+            "B1",
+            "B10",
+            "BOOT1",
+            "BUTTON",
+            "CLK_SRC",
+            "CS_SRC",
+            "LED_K",
+            "MOSI_SRC",
+            "SDI",
+            "V33"
+          ],
+          "parts": [
+            "U1",
+            "C7",
+            "R4"
+          ],
+          "xy": [
+            6,
+            4
+          ]
+        },
+        {
+          "layer": 1,
+          "nets": [
+            "B4",
+            "B5",
+            "B8",
+            "B9",
+            "BOOT0",
+            "GND",
+            "SCL",
+            "SDA",
+            "V33"
+          ],
+          "parts": [
+            "U1",
+            "C3",
+            "R2"
+          ],
+          "xy": [
+            6,
+            6
+          ]
+        }
+      ],
+      "objective": "vias",
+      "pareto": [
+        [
+          {
+            "at_um": [
+              33750,
+              36125
+            ],
+            "id": "R2"
+          }
+        ]
+      ]
+    },
+    "rev": 1,
+    "status": "unchanged",
+    "us": 8185978
+  },
+  "verified_source_restored": true,
+  "four_layer_optimization": {
+    "constraints": {
+      "hard": "pass",
+      "soft_penalty_um": 0
+    },
+    "cost": {
+      "attempts": 1,
+      "cached_rows": 516,
+      "cached_zones": 0,
+      "fill_reused": false,
+      "improved": 0,
+      "mode": "local",
+      "moved": 1,
+      "nodes": 11207,
+      "plane_taps": 41,
+      "reused": 43,
+      "ripped": 0,
+      "same_segments": 377,
+      "searches": 2,
+      "spliced": [],
+      "total": 45,
+      "trimmed": 0
+    },
+    "delta": {
+      "electrical": false,
+      "fill": true,
+      "length_um": -1204,
+      "nets": [
+        "GND",
+        "V33"
+      ],
+      "parts": [
+        "C2"
+      ],
+      "removed_nets": [],
+      "removed_parts": [],
+      "rules": false,
+      "vias": 0
+    },
+    "erc": "pass",
+    "optimization": {
+      "better": [
+        {
+          "at_um": [
+            41250,
+            31250
+          ],
+          "id": "C2"
+        }
+      ],
+      "candidates": [
+        {
+          "changed_nets": 2,
+          "critical_um": 24257,
+          "diff_um": 0,
+          "edits": [
+            {
+              "at_um": [
+                41250,
+                31250
+              ],
+              "id": "C2"
+            }
+          ],
+          "interruptions": 48,
+          "length_um": 1035727,
+          "max_tile_nets": 11,
+          "nodes": 11207,
+          "penalty_um": 0,
+          "ripped": 0,
+          "us": 15633,
+          "vias": 82
+        },
+        {
+          "changed_nets": 2,
+          "critical_um": 24257,
+          "diff_um": 0,
+          "edits": [
+            {
+              "at_um": [
+                36375,
+                19875
+              ],
+              "id": "C1"
+            }
+          ],
+          "interruptions": 48,
+          "length_um": 1036020,
+          "max_tile_nets": 11,
+          "nodes": 11148,
+          "penalty_um": 0,
+          "ripped": 0,
+          "us": 15370,
+          "vias": 82
+        },
+        {
+          "changed_nets": 3,
+          "critical_um": 24257,
+          "diff_um": 0,
+          "edits": [
+            {
+              "at_um": [
+                30875,
+                36125
+              ],
+              "id": "C3"
+            }
+          ],
+          "interruptions": 49,
+          "length_um": 1036167,
+          "max_tile_nets": 11,
+          "nodes": 18468,
+          "penalty_um": 0,
+          "ripped": 0,
+          "us": 27302,
+          "vias": 82
+        }
+      ],
+      "commit": false,
+      "current": {
+        "changed_nets": 0,
+        "critical_um": 24257,
+        "diff_um": 0,
+        "interruptions": 47,
+        "length_um": 1036931,
+        "max_tile_nets": 11,
+        "nodes": 0,
+        "penalty_um": 0,
+        "ripped": 182,
+        "us": 0,
+        "vias": 82
+      },
+      "failures": [
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                34000,
+                20375
+              ],
+              "id": "C7"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                33000,
+                20375
+              ],
+              "id": "C7"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                33500,
+                20875
+              ],
+              "id": "C7"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                33500,
+                19875
+              ],
+              "id": "C7"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "id": "C7",
+              "rot": 0
+            }
+          ]
+        },
+        {
+          "code": "E_DISTANCE",
+          "edits": [
+            {
+              "at_um": [
+                30875,
+                35625
+              ],
+              "id": "C7"
+            },
+            {
+              "at_um": [
+                33500,
+                20375
+              ],
+              "id": "C3"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                30500,
+                21125
+              ],
+              "id": "R4"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                29500,
+                21125
+              ],
+              "id": "R4"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                30000,
+                21625
+              ],
+              "id": "R4"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                30000,
+                20625
+              ],
+              "id": "R4"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "id": "R4",
+              "rot": 270
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                33750,
+                35625
+              ],
+              "id": "R4"
+            },
+            {
+              "at_um": [
+                30000,
+                21125
+              ],
+              "id": "R2"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                34250,
+                35625
+              ],
+              "id": "R2"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                33250,
+                35625
+              ],
+              "id": "R2"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                33750,
+                35125
+              ],
+              "id": "R2"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "id": "R2",
+              "rot": 180
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                41250,
+                27875
+              ],
+              "id": "R2"
+            },
+            {
+              "at_um": [
+                33750,
+                35625
+              ],
+              "id": "R12"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                31375,
+                35625
+              ],
+              "id": "C3"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                30875,
+                35125
+              ],
+              "id": "C3"
+            }
+          ]
+        },
+        {
+          "code": "E_DISTANCE",
+          "edits": [
+            {
+              "id": "C3",
+              "rot": 180
+            }
+          ]
+        },
+        {
+          "code": "E_DISTANCE",
+          "edits": [
+            {
+              "at_um": [
+                36375,
+                20375
+              ],
+              "id": "C3"
+            },
+            {
+              "at_um": [
+                30875,
+                35625
+              ],
+              "id": "C1"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                40750,
+                27875
+              ],
+              "id": "R12"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                41250,
+                28375
+              ],
+              "id": "R12"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "id": "R12",
+              "rot": 90
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                30625,
+                17625
+              ],
+              "id": "R12"
+            },
+            {
+              "at_um": [
+                41250,
+                27875
+              ],
+              "id": "R9"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                34125,
+                28000
+              ],
+              "id": "U1"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                33125,
+                28000
+              ],
+              "id": "U1"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                33625,
+                28500
+              ],
+              "id": "U1"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                33625,
+                27500
+              ],
+              "id": "U1"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "id": "U1",
+              "rot": 90
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                35875,
+                20375
+              ],
+              "id": "C1"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                36375,
+                20875
+              ],
+              "id": "C1"
+            }
+          ]
+        },
+        {
+          "code": "E_DISTANCE",
+          "edits": [
+            {
+              "id": "C1",
+              "rot": 0
+            }
+          ]
+        },
+        {
+          "code": "E_DISTANCE",
+          "edits": [
+            {
+              "at_um": [
+                41250,
+                30750
+              ],
+              "id": "C1"
+            },
+            {
+              "at_um": [
+                36375,
+                20375
+              ],
+              "id": "C2"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                40750,
+                30750
+              ],
+              "id": "C2"
+            }
+          ]
+        },
+        {
+          "code": "E_UNREQUESTED_MOVE",
+          "edits": [
+            {
+              "at_um": [
+                41250,
+                30250
+              ],
+              "id": "C2"
+            }
+          ]
+        },
+        {
+          "code": "E_DISTANCE",
+          "edits": [
+            {
+              "id": "C2",
+              "rot": 90
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                26625,
+                33875
+              ],
+              "id": "C2"
+            },
+            {
+              "at_um": [
+                41250,
+                30750
+              ],
+              "id": "C12"
+            }
+          ]
+        },
+        {
+          "code": "E_OVERLAP",
+          "edits": [
+            {
+              "at_um": [
+                31125,
+                17625
+              ],
+              "id": "R9"
+            }
+          ]
+        }
+      ],
+      "hotspots": [
+        {
+          "layer": 1,
+          "nets": [
+            "A3",
+            "B1",
+            "B10",
+            "B9",
+            "BOOT1",
+            "CLK_SRC",
+            "CS_SRC",
+            "LED_K",
+            "MOSI_SRC",
+            "SDI",
+            "V33"
+          ],
+          "parts": [
+            "U1",
+            "C7",
+            "R4"
+          ],
+          "xy": [
+            6,
+            4
+          ]
+        },
+        {
+          "layer": 1,
+          "nets": [
+            "A11",
+            "A12",
+            "A15",
+            "A8",
+            "B12",
+            "B13",
+            "B14",
+            "B15",
+            "RXD",
+            "SWDIO",
+            "TX"
+          ],
+          "parts": [
+            "U1",
+            "C2",
+            "R12"
+          ],
+          "xy": [
+            7,
+            5
+          ]
+        },
+        {
+          "layer": 1,
+          "nets": [
+            "B4",
+            "B5",
+            "B8",
+            "B9",
+            "BOOT0",
+            "GND",
+            "NRST",
+            "SCL",
+            "SDA",
+            "V33"
+          ],
+          "parts": [
+            "U1",
+            "C3",
+            "R2"
+          ],
+          "xy": [
+            6,
+            6
+          ]
+        }
+      ],
+      "objective": "vias",
+      "pareto": [
+        [
+          {
+            "at_um": [
+              41250,
+              31250
+            ],
+            "id": "C2"
+          }
+        ],
+        [
+          {
+            "at_um": [
+              36375,
+              19875
+            ],
+            "id": "C1"
+          }
+        ],
+        [
+          {
+            "at_um": [
+              33750,
+              36125
+            ],
+            "id": "R2"
+          }
+        ],
+        [
+          {
+            "at_um": [
+              41750,
+              27875
+            ],
+            "id": "R12"
+          }
+        ],
+        [
+          {
+            "at_um": [
+              30375,
+              35625
+            ],
+            "id": "C3"
+          }
+        ]
+      ]
+    },
+    "rev": 3,
+    "status": "candidate",
+    "us": 13191658
+  }
+}

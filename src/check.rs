@@ -4,20 +4,21 @@ use std::collections::BTreeMap;
 
 #[derive(Default, Debug)]
 pub struct Artwork {
-    pub copper: Vec<(Shape, u8)>,
+    pub copper: Vec<(Shape, Layer)>,
     pub holes: Vec<(Pt, i32)>,
     pub poured: Vec<usize>,
 }
 impl Artwork {
-    pub fn push(&mut self, shape: Shape, mask: u8) {
-        for layer in [1, 2] {
-            if layer & mask != 0 {
-                self.copper.push((shape, layer))
+    pub fn push(&mut self, shape: Shape, l: Layer, count: usize) {
+        if l == ALL {
+            for k in 1..=count {
+                self.copper.push((shape, k))
             }
+        } else {
+            self.copper.push((shape, l))
         }
     }
 }
-
 struct Groups(Vec<usize>);
 impl Groups {
     fn root(&mut self, mut i: usize) -> usize {
@@ -36,7 +37,7 @@ impl Groups {
 
 pub fn verify(b: &Board, a: &Artwork) -> Res<Vec<String>> {
     let cu = &a.copper;
-    if cu.len() > 20000 || a.holes.len() > 512 {
+    if cu.len() > 200_000 || a.holes.len() > 4096 {
         return Err("E_LIMIT too many copper primitives or holes".into());
     }
     let mut groups = Groups((0..cu.len()).collect());
@@ -49,7 +50,8 @@ pub fn verify(b: &Board, a: &Artwork) -> Res<Vec<String>> {
         .map(|n| b.gap(n))
         .max()
         .unwrap_or_default()
-        .max(b.rules.gap);
+        .max(b.rules.gap)
+        .max(b.stack.copper.iter().map(|c| c.gap).max().unwrap_or(0));
     let mut active: Vec<usize> = vec![];
     let mut pairs = vec![];
     for &i in &ids {
@@ -86,13 +88,11 @@ pub fn verify(b: &Board, a: &Artwork) -> Res<Vec<String>> {
                 *l == layer && s.lo == at && s.hi == at && s.radius >= diam / 2 + 100
             })
         };
-        match (annulus(1), annulus(2)) {
-            (Some(f), Some(back)) => groups.join(f, back),
-            _ => {
-                return Err(format!(
-                    "E_ANNULUS hole at {at:?} missing copper on both layers"
-                ));
-            }
+        let front = annulus(1).ok_or_else(|| format!("E_ANNULUS hole at {at:?} missing L1"))?;
+        for k in 2..=b.stack.count() {
+            let ring =
+                annulus(k).ok_or_else(|| format!("E_ANNULUS hole at {at:?} missing L{k}"))?;
+            groups.join(front, ring)
         }
     }
     let mut nets = BTreeMap::new();
@@ -136,7 +136,9 @@ pub fn verify(b: &Board, a: &Artwork) -> Res<Vec<String>> {
     for (i, j) in pairs {
         let (x, l) = cu[i];
         let y = cu[j].0;
-        if labels[i] != labels[j] && x.too_close(y, b.gap(&labels[i]).max(b.gap(&labels[j]))) {
+        if labels[i] != labels[j]
+            && x.too_close(y, b.gap_on(&labels[i], l).max(b.gap_on(&labels[j], l)))
+        {
             return Err(format!(
                 "E_GAP layer={l} {} {} between {:?} and {:?}",
                 labels[i], labels[j], x.lo, y.lo
@@ -160,10 +162,47 @@ pub fn via(b: &Board, at: Pt) -> Res<()> {
     }
     Ok(())
 }
+pub fn physical(
+    b: &Board,
+    routes: &BTreeMap<String, Route>,
+    regions: &[crate::zones::Region],
+) -> Res<()> {
+    b.constraints.evaluate(routes)?;
+    crate::quality::references(b, routes, regions)?;
+    for (n, r) in routes {
+        if r.lines.iter().any(|v| !b.allowed(n, v.2)) {
+            return Err(format!("E_PATH disallowed layer net={n}"));
+        }
+        if let Some(p) = b.stack.paths.get(n)
+            && p.max_vias.is_some_and(|v| r.vias.len() > v)
+        {
+            return Err(format!("E_VIA_LIMIT net={n}"));
+        }
+        for &at in &r.vias {
+            let land = Shape::circle(at, b.rules.via);
+            let mut connected = std::collections::BTreeSet::new();
+            for &(a, z, l) in &r.lines {
+                if land.touches(Shape::stroke(a, z, b.width_on(n, l))) {
+                    connected.insert(l);
+                }
+            }
+            for q in regions {
+                if q.spec.net == *n && q.rects.iter().any(|s| s.touches(land)) {
+                    connected.insert(q.spec.layer);
+                }
+            }
+            if connected.len() < 2 {
+                return Err(format!("E_VIA_OPEN net={n} at={at:?}"));
+            }
+        }
+    }
+    Ok(())
+}
 pub fn design(d: &Design) -> Res<()> {
     let mut a = Artwork::default();
+    let count = d.board.stack.count();
     for p in &d.board.pads {
-        a.push(p.shape(), p.layers());
+        a.push(p.shape(), p.layers(), count);
         if p.drill > 0 {
             a.holes.push((p.at, p.drill))
         }
@@ -177,11 +216,11 @@ pub fn design(d: &Design) -> Res<()> {
             via(&d.board, at)?
         }
         let begin = a.copper.len();
-        for (s, l) in route.copper(&d.board.rules, d.board.width(net)) {
+        for (s, l) in route.copper(&d.board, net) {
             if d.board.constraints.blocked(s, false) {
                 return Err(format!("E_KEEP_ROUTE {net}"));
             }
-            a.push(s, l)
+            a.push(s, l, count)
         }
         expected.push((begin..a.copper.len(), net));
         for &p in &route.vias {
@@ -191,8 +230,15 @@ pub fn design(d: &Design) -> Res<()> {
     if let Some((_, layer)) = d.board.pour {
         for &(p, q) in &d.fill {
             a.poured.push(a.copper.len());
-            a.push(Shape::stroke(p, q, d.board.rules.width), layer);
+            a.push(Shape::stroke(p, q, d.board.rules.width), layer, count);
         }
+    }
+    for region in &d.regions {
+        let begin = a.copper.len();
+        for &s in &region.rects {
+            a.push(s, region.spec.layer, count)
+        }
+        expected.push((begin..a.copper.len(), &region.spec.net));
     }
     let labels = verify(&d.board, &a)?;
     for (range, net) in expected {
@@ -203,6 +249,6 @@ pub fn design(d: &Design) -> Res<()> {
     if d.routes.len() != d.board.nets.len() {
         return Err("E_ROUTE missing net".into());
     }
-    d.board.constraints.evaluate(&d.routes)?;
+    physical(&d.board, &d.routes, &d.regions)?;
     Ok(())
 }

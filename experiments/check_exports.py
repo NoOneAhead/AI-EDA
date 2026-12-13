@@ -14,9 +14,11 @@ def check_example(base, w, h, holes, paste):
     drill = ExcellonFile.open(base / "PTH.drl")
     counts = {n: len(g.objects) for n, g in films.items()}
     counts["PTH"] = len(drill.objects)
-    assert set(films) == {
-        "F_Cu", "B_Cu", "F_Paste", "F_Mask", "B_Mask", "Edge_Cuts"
-    }, base
+    required = {"F_Cu", "B_Cu", "F_Paste", "F_Mask", "B_Mask", "Edge_Cuts"}
+    if json.loads((base / "manifest.json").read_bytes())["format"] == 2:
+        required.add("F_Silk")
+        assert all(o.polarity_dark and hasattr(o, "x1") for o in films["F_Silk"].objects)
+    assert set(films) == required, base
     assert counts["PTH"] == holes and counts["F_Paste"] == paste, counts
     outline = films["Edge_Cuts"].objects
     corners = {(0, 0), (w, 0), (w, h), (0, h)}

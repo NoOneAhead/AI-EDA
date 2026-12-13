@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 320" width="920" height="320">
+    <rect width="100%" height="100%" fill="#f7f9f7"/>
+    <style>text{font-family:Consolas,monospace;fill:#19333c}.id{font-weight:bold}.net{fill:#006c69}.sub{fill:#476671}</style>
+    <text x="28" y="35" font-size="20" class="id">crossing   /   SCHEMATIC</text>
+    <text x="28" y="59" font-size="13" class="sub">Equal net labels are connected. NC = intentionally open. Pin numbers follow the footprint.</text>
+    <path d="M28 75 H892" stroke="#c5d5d2"/>
+<g transform="translate(28 98)" font-size="14">
+        <text x="4" y="15" class="id">A1   </text>
+        <text x="412" y="15" class="sub" text-anchor="end">TP</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<path d="M130 55H197"/>
+<circle cx="204" cy="55" r="7"/><text x="120" y="60" text-anchor="end" class="net" stroke="none">H</text><text x="143" y="47" stroke="none" font-size="11">1</text>
+</g><path d="M0 89H416" stroke="#d6e2df"/></g>
+<g transform="translate(473 98)" font-size="14">
+        <text x="4" y="15" class="id">A2   </text>
+        <text x="412" y="15" class="sub" text-anchor="end">TP</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<path d="M130 55H197"/>
+<circle cx="204" cy="55" r="7"/><text x="120" y="60" text-anchor="end" class="net" stroke="none">H</text><text x="143" y="47" stroke="none" font-size="11">1</text>
+</g><path d="M0 89H416" stroke="#d6e2df"/></g>
+<g transform="translate(28 204)" font-size="14">
+        <text x="4" y="15" class="id">B1   </text>
+        <text x="412" y="15" class="sub" text-anchor="end">TP</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<path d="M130 55H197"/>
+<circle cx="204" cy="55" r="7"/><text x="120" y="60" text-anchor="end" class="net" stroke="none">V</text><text x="143" y="47" stroke="none" font-size="11">1</text>
+</g><path d="M0 89H416" stroke="#d6e2df"/></g>
+<g transform="translate(473 204)" font-size="14">
+        <text x="4" y="15" class="id">B2   </text>
+        <text x="412" y="15" class="sub" text-anchor="end">TP</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<path d="M130 55H197"/>
+<circle cx="204" cy="55" r="7"/><text x="120" y="60" text-anchor="end" class="net" stroke="none">V</text><text x="143" y="47" stroke="none" font-size="11">1</text>
+</g><path d="M0 89H416" stroke="#d6e2df"/></g>
+</svg>

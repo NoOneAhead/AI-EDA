@@ -11,7 +11,7 @@ use crate::{
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
-fn override_source(source: &str, poses: &BTreeMap<String, (Pt, i32)>) -> Res<String> {
+pub(crate) fn override_source(source: &str, poses: &BTreeMap<String, (Pt, i32)>) -> Res<String> {
     let mut out = String::new();
     for line in source.lines() {
         if let Some((id, _)) = line
@@ -252,12 +252,12 @@ impl Snapshot {
         let vias = |d: &Design| d.routes.values().map(|r| r.vias.len() as i32).sum::<i32>();
         json!({"parts":parts,"nets":nets,"removed_parts":prior.parts.iter().filter(|p|!b.poses.contains_key(&p.id)).map(|p|&p.id).collect::<Vec<_>>(),
           "removed_nets":prior.nets.keys().filter(|n|!b.nets.contains_key(*n)).collect::<Vec<_>>(),
-          "fill":self.d.fill!=old.d.fill,"rules":b.rules!=prior.rules||b.constraints!=prior.constraints||b.checks!=prior.checks,
+          "fill":self.d.fill!=old.d.fill||self.d.regions!=old.d.regions,"rules":b.stack!=prior.stack||b.rules!=prior.rules||b.constraints!=prior.constraints||b.checks!=prior.checks,
           "electrical":b.electrical!=prior.electrical,"length_um":measure(&self.d)-measure(&old.d),"vias":vias(&self.d)-vias(&old.d)})
     }
     pub fn cost(&self) -> Value {
         let w = &self.d.work;
-        json!({"mode":w.mode,"improved":w.improved,"moved":w.moved,"reused":self.d.reused,"total":self.d.routes.len(),"searches":w.rerouted.len(),"nodes":w.expanded,"attempts":w.attempts,"ripped":w.ripped,"fill_reused":w.fill_reused,"cached_rows":w.cached_rows,"spliced":w.spliced,"same_segments":w.same_segments})
+        json!({"mode":w.mode,"cached_zones":w.cached_zones,"plane_taps":w.plane_taps,"trimmed":w.trimmed,"improved":w.improved,"moved":w.moved,"reused":self.d.reused,"total":self.d.routes.len(),"searches":w.rerouted.len(),"nodes":w.expanded,"attempts":w.attempts,"ripped":w.ripped,"fill_reused":w.fill_reused,"cached_rows":w.cached_rows,"spliced":w.spliced,"same_segments":w.same_segments})
     }
 }
 pub fn error(msg: &str) -> Value {
@@ -267,7 +267,9 @@ pub fn error(msg: &str) -> Value {
         .unwrap_or("E_ARGUMENT");
     let hint = match code {
         "E_STALE" => "Inspect current revision and rebase",
-        "E_ROUTE" | "E_BUDGET" | "E_CONGESTION" => {
+        "E_PLANE_ACCESS" => "Check clearances and through-via access to plane",
+        "E_REFERENCE" => "Inspect projected reference coverage and return stitching",
+        "E_ROUTE" | "E_BUDGET" | "E_TIMEOUT" | "E_CONGESTION" => {
             "Inspect net endpoints and congestion, move obstacles or try another variant"
         }
         "E_GRID" | "E_EDGE" | "E_AREA" | "E_OVERLAP" | "E_KEEP_PLACE" => {
@@ -287,12 +289,23 @@ pub fn error(msg: &str) -> Value {
         .map(|p| p.0);
     let field = |k: &str| msg.split_whitespace().find_map(|s| s.strip_prefix(k));
     let count = |key: &str| field(key).and_then(|v| v.parse::<usize>().ok());
-    let target = field("net=").or_else(|| field("nets=")).or_else(|| {
-        msg.split_whitespace()
-            .find(|s| s.contains('.') && s.as_bytes().first().is_some_and(u8::is_ascii_alphabetic))
-    });
+    let target = field("terminal=")
+        .or_else(|| field("unresolved="))
+        .or_else(|| field("net="))
+        .or_else(|| field("nets="))
+        .or_else(|| {
+            msg.split_whitespace().find(|s| {
+                s.contains('.') && s.as_bytes().first().is_some_and(u8::is_ascii_alphabetic)
+            })
+        });
     let mut result = json!({"status":"error","error":msg,"code":code,"location":location.or(target),"hint":hint});
-    if count("attempts=").is_some() {
+    if let Some(v) = field("frontier=") {
+        result["near_frontier"] = json!(v.split(',').filter(|s| !s.is_empty()).collect::<Vec<_>>());
+    }
+    if let Some(v) = field("unresolved=") {
+        result["conflicts"] = json!(v.split(',').collect::<Vec<_>>());
+    }
+    if count("attempts=").is_some() || count("nodes=").is_some() {
         result["cost"] =
             json!({"attempts":count("attempts="),"nodes":count("nodes="),"ripped":count("ripped=")})
     }

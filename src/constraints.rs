@@ -160,6 +160,27 @@ impl Set {
             .filter(move |r| r.names.iter().any(|s| s == n))
             .flat_map(|r| &r.names)
     }
+    pub fn groups(&self) -> impl Iterator<Item = (&[String], i32, Option<i32>, u32)> {
+        self.limits
+            .iter()
+            .filter(|r| r.names.len() > 1)
+            .map(|r| (r.names.as_slice(), r.max, r.pair, r.weight))
+    }
+    pub fn partner(&self, net: &str) -> Option<(&str, i32)> {
+        self.groups().find_map(|(ns, _, pair, weight)| {
+            let d = pair?;
+            if weight != 0 {
+                return None;
+            }
+            if ns[0] == net {
+                Some((ns[1].as_str(), d))
+            } else if ns[1] == net {
+                Some((ns[0].as_str(), d))
+            } else {
+                None
+            }
+        })
+    }
     pub fn evaluate(&self, routes: &BTreeMap<String, Route>) -> Res<(u64, Vec<Value>)> {
         for name in &self.top {
             let route = &routes[name];
@@ -190,7 +211,7 @@ impl Set {
             if let Some(d) = r.pair {
                 kind = "diff";
                 let (a, z) = (&routes[&r.names[0]], &routes[&r.names[1]]);
-                if a.vias.len() != z.vias.len() || !covered(a, z, d) || !covered(z, a, d) {
+                if !via_pairs(a, z, d) || !covered(a, z, d) || !covered(z, a, d) {
                     excess = excess.max(d)
                 }
             }
@@ -212,7 +233,33 @@ impl Set {
 // The distance-to-segment sublevel set is convex. If both ends are in the
 // same capsule, the entire interval is covered. Otherwise bisect, conservatively
 // rejecting a sub-micrometre handoff that cannot be proved by the endpoint test.
-fn covered(a: &Route, b: &Route, d: i32) -> bool {
+fn via_pairs(a: &Route, b: &Route, d: i32) -> bool {
+    if a.vias.len() != b.vias.len() {
+        return false;
+    }
+    let mut free = b.vias.clone();
+    for &x in &a.vias {
+        let Some((i, &y)) = free.iter().enumerate().min_by_key(|(_, y)| x.d2(**y)) else {
+            return false;
+        };
+        if x.d2(y) > i64::from(d).pow(2) {
+            return false;
+        }
+        let sides = |r: &Route, p: Pt| {
+            r.lines
+                .iter()
+                .filter(|(s, t, _)| p == *s || p == *t)
+                .map(|v| v.2)
+                .collect::<std::collections::BTreeSet<_>>()
+        };
+        if sides(a, x) != sides(b, y) {
+            return false;
+        }
+        free.swap_remove(i);
+    }
+    true
+}
+pub fn covered(a: &Route, b: &Route, d: i32) -> bool {
     fn interval(x: Pt, y: Pt, targets: &[Shape], d: i32) -> bool {
         let close = |s: Shape, p| s.touches(Shape::circle(p, 2 * d));
         if targets.iter().any(|&s| close(s, x) && close(s, y)) {

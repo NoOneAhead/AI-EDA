@@ -1,4 +1,5 @@
 //! Coordinates are integer micrometres, Cartesian with origin at lower left.
+pub use crate::stack::{ALL, Layer, overlaps};
 use std::collections::BTreeMap;
 
 pub type Res<T> = Result<T, String>;
@@ -46,6 +47,11 @@ pub struct Rules {
     pub vias: bool,
     pub diagonal: bool,
     pub optimize: bool,
+    pub nodes: Option<usize>,
+    pub time_ms: Option<u64>,
+    pub mode: u8,
+    pub via_cost: u32,
+    pub heuristic: u32,
 }
 impl Default for Rules {
     fn default() -> Self {
@@ -59,6 +65,11 @@ impl Default for Rules {
             vias: true,
             diagonal: false,
             optimize: false,
+            nodes: None,
+            time_ms: None,
+            mode: 1,
+            via_cost: 0,
+            heuristic: 0,
         }
     }
 }
@@ -101,8 +112,8 @@ impl Pad {
         let extra = if matches!(film, 2 | 3) { 100 } else { 0 };
         vec![(self.at, self.size.plus(Pt(extra, extra)))]
     }
-    pub fn layers(&self) -> u8 {
-        if self.drill > 0 { 3 } else { 1 }
+    pub fn layers(&self) -> Layer {
+        if self.drill > 0 { ALL } else { 1 }
     }
     pub fn shape(&self) -> Shape {
         if self.round {
@@ -114,6 +125,7 @@ impl Pad {
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Board {
+    pub stack: crate::stack::Stack,
     pub poses: BTreeMap<String, crate::place::Placement>,
     pub constraints: crate::constraints::Set,
     pub electrical: crate::erc::Electrical,
@@ -125,7 +137,7 @@ pub struct Board {
     pub nets: BTreeMap<String, Vec<usize>>,
     pub checks: Vec<(String, String, i32)>,
     pub variant: u8,
-    pub pour: Option<(String, u8)>,
+    pub pour: Option<(String, Layer)>,
 }
 impl Board {
     pub fn width(&self, n: &str) -> i32 {
@@ -145,7 +157,7 @@ impl Board {
 }
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Route {
-    pub lines: Vec<(Pt, Pt, u8)>, // one layer bit (1=top, 2=bottom)
+    pub lines: Vec<(Pt, Pt, Layer)>,
     pub vias: Vec<Pt>,
 }
 impl Route {
@@ -161,17 +173,28 @@ impl Route {
             })
             .sum()
     }
-    pub fn copper(&self, rules: &Rules, width: i32) -> impl Iterator<Item = (Shape, u8)> + '_ {
-        let via = rules.via;
+    pub fn copper<'a>(
+        &'a self,
+        b: &'a Board,
+        net: &'a str,
+    ) -> impl Iterator<Item = (Shape, Layer)> + 'a {
+        let via = b.rules.via;
         self.lines
             .iter()
-            .map(move |&(a, b, l)| (Shape::stroke(a, b, width), l))
-            .chain(self.vias.iter().map(move |&at| (Shape::circle(at, via), 3)))
+            .map(move |&(a, z, l)| (Shape::stroke(a, z, b.width_on(net, l)), l))
+            .chain(
+                self.vias
+                    .iter()
+                    .map(move |&at| (Shape::circle(at, via), ALL)),
+            )
     }
 }
 #[derive(Clone, Debug, Default)]
 pub struct Work {
     pub improved: usize,
+    pub cached_zones: usize,
+    pub plane_taps: usize,
+    pub trimmed: usize,
     pub rerouted: Vec<String>,
     pub attempts: usize,
     pub expanded: usize,
@@ -191,6 +214,7 @@ pub struct Design {
     pub reused: usize,
     pub fill: Vec<(Pt, Pt)>,
     pub scan: crate::fill::Scan,
+    pub regions: Vec<crate::zones::Region>,
 }
 
 // An axis-aligned box or a 45-degree segment swept by a disk. Use twice
@@ -200,7 +224,7 @@ pub struct Shape {
     pub lo: Pt,
     pub hi: Pt,
     pub radius: i32,
-    diagonal: i32,
+    pub(crate) diagonal: i32,
 }
 impl Shape {
     pub fn circle(a: Pt, d: i32) -> Self {

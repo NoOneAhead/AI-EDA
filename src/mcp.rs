@@ -38,10 +38,10 @@ fn schema() -> Value {
             json!({"base":base,"code":string,"patch":{"type":"object","additionalProperties":string}}),&[]),
         tool("explore","Rank 1..8 independent variants of the current revision or supplied code, no state change. Pick with eval batch + variant until the next edit or exploration. Lower via_cost_um favors short paths.",
             json!({"base":base,"code":string,"count":{"type":"integer","minimum":1,"maximum":8},"via_cost_um":{"type":"integer","minimum":0,"maximum":1000000}}),&[]),
-        tool("eval","Use edits [{id,at_um:[x,y],rot,value}] with base for local changes. Optional preview, delta for compact output or branch for a named candidate. Compile a .board code string or patch (assignment name -> new RHS). Use batch + variant without code or patch to select a stored candidate, or variant to rebuild. After first eval pass current base revision. Invalid edits are atomic. Inspect topic=example for syntax.",
-            json!({"edits":edits,"preview":{"type":"boolean"},"delta":{"type":"boolean"},"branch":string,"batch":{"type":"integer","minimum":1},"variant":{"type":"integer","minimum":0,"maximum":7},"code":string,"patch":{"type":"object","additionalProperties":string},"base":base}),&[]),
-        tool("inspect","Read current part/net by target, a board index, or topic=example/analog/mcu/catalog/expanded/source/work/constraints/congestion/footprint. Catalog takes mpn + optional field (pin.NAME); footprint takes geometry + rotation.",
-             json!({"target":string,"geometry":string,"rotation":{"enum":[0,90,180,270]},"mpn":string,"field":string,"topic":{"enum":["example","analog","mcu","catalog","expanded","source","work","congestion","constraints","footprint"]}}),&[]),
+        tool("eval","Use edits [{id,at_um:[x,y],rot,value}] with base for local changes. Optional preview, delta for compact output or branch for a named candidate. Compile a .board code string or patch (assignment name -> new RHS). Use batch + variant without code or patch to select a stored candidate, or variant to rebuild. After first eval pass current base revision. Invalid edits are atomic. Use optimize {objective,limit,trials,freeze} to apply only a verified improvement. Inspect topic=example for syntax.",
+            json!({"optimize":{"type":"object"},"edits":edits,"preview":{"type":"boolean"},"delta":{"type":"boolean"},"branch":string,"batch":{"type":"integer","minimum":1},"variant":{"type":"integer","minimum":0,"maximum":7},"code":string,"patch":{"type":"object","additionalProperties":string},"base":base}),&[]),
+        tool("inspect","Read current part/net by target, a board index, or topic=example/analog/mcu/catalog/expanded/source/work/constraints/congestion/footprint/stack/quality/space. Space takes query {op: net|via|region|near|distance|impact|compare|hotspots|optimize|repair,...} in micrometres. Catalog takes mpn + optional field (pin.NAME); footprint takes geometry + rotation.",
+             json!({"query":{"type":"object"},"target":string,"geometry":string,"rotation":{"enum":[0,90,180,270]},"mpn":string,"field":string,"topic":{"enum":["example","analog","mcu","catalog","expanded","source","work","congestion","constraints","footprint","stack","quality","space"]}}),&[]),
         tool("tx","checkpoint, undo, rollback, compare, checkout or drop a snapshot at base. Tag required except undo.",
             json!({"action":{"enum":["checkpoint","rollback","undo","compare","drop","checkout"]},"tag":string,"base":base}),&["action","base"]),
         tool("export","Write candidate CAM files in a new child directory of the server working directory. Optional SVG.",
@@ -63,11 +63,14 @@ impl Session {
     fn run(&mut self, tool: &str, args: &Value) -> Res<Value> {
         let allowed: &[&str] = match tool {
             "eval" => &[
-                "code", "patch", "base", "variant", "batch", "edits", "preview", "delta", "branch",
+                "code", "patch", "base", "variant", "batch", "optimize", "edits", "preview",
+                "delta", "branch",
             ],
             "erc" => &["base", "code", "patch"],
             "explore" => &["code", "count", "via_cost_um", "base"],
-            "inspect" => &["target", "topic", "mpn", "field", "geometry", "rotation"],
+            "inspect" => &[
+                "query", "target", "topic", "mpn", "field", "geometry", "rotation",
+            ],
             "tx" => &["action", "base", "tag"],
             "export" => &["dir", "views", "base"],
             _ => return Err("E_TOOL unknown tool".into()),
@@ -142,6 +145,29 @@ impl Session {
                         || self.saved.len() >= 16)
                 {
                     return Err("E_TAG invalid branch name/slots or preview".into());
+                }
+                if let Some(o) = args.get("optimize") {
+                    if !o.is_object()
+                        || ["variant", "code", "patch", "edits", "batch"]
+                            .iter()
+                            .any(|&k| args.get(k).is_some())
+                    {
+                        return Err("E_ARGUMENT optimize requires only its own query".into());
+                    }
+                    let mut query = o.clone();
+                    query["op"] = json!("optimize");
+                    let result = crate::space::query(self.snapshot()?, &query)?;
+                    if result["better"].is_null() {
+                        return Ok(
+                            json!({"status":"unchanged","rev":self.rev,"optimization":result}),
+                        );
+                    }
+                    let mut next = args.clone();
+                    next.as_object_mut().unwrap().remove("optimize");
+                    next["edits"] = result["better"].clone();
+                    let mut applied = self.run("eval", &next)?;
+                    applied["optimization"] = result;
+                    return Ok(applied);
                 }
                 let pick = args.get("variant").is_some();
                 let by_batch = args.get("batch").is_some();
@@ -289,6 +315,12 @@ impl Session {
                             text(args, "geometry")?,
                             &number("rotation", 0)?.to_string(),
                         )?,
+                        "stack" => self.snapshot()?.d.board.stack.report(),
+                        "quality" => crate::quality::report(&self.snapshot()?.d),
+                        "space" if args["query"]["op"] == "repair" => {
+                            crate::space::repair(text(&args["query"], "code")?, &args["query"])?
+                        }
+                        "space" => crate::space::query(self.snapshot()?, &args["query"])?,
                         "work" => {
                             let s = self.snapshot()?;
                             json!({"cost":s.cost(),"attempted_nets":s.d.work.rerouted})
@@ -452,5 +484,63 @@ pub fn serve() {
         {
             break;
         }
+    }
+}
+
+#[cfg(test)]
+mod physical_queries {
+    use super::*;
+    #[test]
+    fn verified_auto_adjustment_is_atomic_and_protects_headers() {
+        let mut s = Session::default();
+        let code = r#"board tune = rect(32mm,20mm) | layers(4)
+A = part("HDR2") | at(2mm,10mm)
+R = part("R0805","1k") | auto()
+Z = part("HDR2") | at(27mm,10mm)
+net X = [A.1,R.1]
+net Y = [R.2,Z.1]
+net GND = [A.2,Z.2]
+layer L2 ground net=GND
+pose R = 14mm,14mm,0"#;
+        s.run("eval", &json!({"code":code})).unwrap();
+        let before = s.snapshot().unwrap().d.routes.clone();
+        assert_eq!(
+            s.run("inspect", &json!({"topic":"stack"})).unwrap()["layers"]
+                .as_array()
+                .unwrap()
+                .len(),
+            4
+        );
+        let frozen = s
+            .run("eval", &json!({"base":1,"optimize":{"freeze":["R"]}}))
+            .unwrap();
+        assert_eq!(frozen["status"], "unchanged");
+        let trial = s
+            .run(
+                "inspect",
+                &json!({"topic":"space","query":{"op":"optimize","objective":"length_um"}}),
+            )
+            .unwrap();
+        assert!(!trial["better"].is_null(), "{trial}");
+        assert_eq!(s.rev, 1);
+        s.run("tx", &json!({"base":1,"action":"checkpoint","tag":"orig"}))
+            .unwrap();
+        let selected = s
+            .run(
+                "eval",
+                &json!({"base":1,"optimize":{"objective":"length_um"}}),
+            )
+            .unwrap();
+        assert_eq!(selected["rev"], 2);
+        assert!(selected["length_um"].as_i64() < trial["current"]["length_um"].as_i64());
+        assert_eq!(
+            s.run("inspect", &json!({"target":"A"})).unwrap()["center_um"],
+            json!([2000, 10000])
+        );
+        assert!(s.run("eval", &json!({"base":1,"optimize":{}})).is_err());
+        s.run("tx", &json!({"base":2,"action":"rollback","tag":"orig"}))
+            .unwrap();
+        assert_eq!(before, s.snapshot().unwrap().d.routes);
+        assert_eq!(code, s.snapshot().unwrap().code);
     }
 }

@@ -1,0 +1,22 @@
+# Synthetic eight-pin signal path. Geometry fixture only, no real part mapping.
+board analog = rect(30mm, 20mm) | layers(2)
+rules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm angles=45
+footprint Device8 = dual(8, 1.27mm, 5.4mm, 1.6mm, 0.6mm)
+
+J1 = part("HDR4") | at(2mm, 13mm)
+J2 = part("HDR4") | at(28mm, 13mm)
+U1 = part("Device8", "Demo8") | auto(7mm, 4mm, 23mm, 16mm)
+R1 = part("R0805", "1k") | auto(3.4mm, 10mm, 10mm, 17mm)
+R2 = part("R0805", "1k") | auto(20mm, 4mm, 26.6mm, 11mm)
+C1 = part("C0805", "100nF") | rotate(90) | near(U1.8, max=4mm)
+
+net INPUT = [J1.1, R1.1]
+net A = [R1.2, U1.1]
+net B = [U1.5, R2.1]
+net OUTPUT = [R2.2, J2.4]
+net SENSE = [J1.2, U1.2]
+net REF = [J2.2, U1.7]
+net VCC = [J1.3, U1.8, C1.1, J2.1]
+net GND = [J1.4, U1.4, C1.2, J2.3]
+nc = [U1.3, U1.6]
+pour GND = bottom
