@@ -179,7 +179,9 @@ pub fn historical(root: &Path, deep: bool, archived: bool) -> Res<(Value, Value)
     let key = read(&root.join("job.json"))?;
     let input = get(root, &key["input"])?;
     require(
-        (archived && key["version"] == "0.12.0" && key["schema"] == 1)
+        (archived
+            && matches!(key["version"].as_str(), Some("0.12.0" | "0.13.0"))
+            && key["schema"] == 1)
             || key["version"] == env!("CARGO_PKG_VERSION"),
         "stale engine",
     )?;

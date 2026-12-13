@@ -1,6 +1,8 @@
 * text=auto eol=lf
 *.png binary
 *.pdf binary
+*.glb binary
+*.stl binary
 
 # Export manifests hash the original bytes, including CRLF in assembly CSVs.
 output/v*/** -text !eol whitespace=cr-at-eol

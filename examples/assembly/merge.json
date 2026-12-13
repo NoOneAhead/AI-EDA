@@ -1,0 +1,69 @@
+{
+  "a": {
+    "patch": [
+      {
+        "path": "/objects/jack/at",
+        "set": [
+          3000,
+          0,
+          1500
+        ]
+      }
+    ]
+  },
+  "allow": [
+    "/objects/jack/at",
+    "/objects/rib/at"
+  ],
+  "b": {
+    "patch": [
+      {
+        "path": "/objects/rib/at",
+        "set": [
+          4300,
+          0,
+          1500
+        ]
+      }
+    ]
+  },
+  "base": {
+    "clearance": 150,
+    "objects": {
+      "jack": {
+        "at": [
+          0,
+          0,
+          1500
+        ],
+        "role": "connector",
+        "shape": {
+          "kind": "box",
+          "size": [
+            2000,
+            2000,
+            3000
+          ]
+        }
+      },
+      "rib": {
+        "at": [
+          7000,
+          0,
+          1500
+        ],
+        "role": "rib",
+        "shape": {
+          "kind": "box",
+          "size": [
+            1500,
+            2000,
+            3000
+          ]
+        }
+      }
+    }
+  },
+  "op": "merge",
+  "revision": "6003b03c9b58069dbbb19342985f4c8d02d01aee00293af82ee385de709047d9"
+}

@@ -1,8 +1,26 @@
-# AI-EDA 0.13.0
+# AI-EDA 0.14.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.13.0) · [变更记录](CHANGELOG.md) · [总体架构](docs/architecture-013.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.14.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+
+## 从 PCB 生成装配体并复验干涉
+
+在解压根目录用 PowerShell 7 运行。源码构建后将 `dist` 改为 `target\release`。导出的目录必须是新目录。
+
+~~~powershell
+$eda = ".\dist\aieda.exe"
+& $eda assembly examples/assembly/check.json
+& $eda assembly '{"op":"motion","design":"examples/assembly/edge.json","id":"insert/J1"}'
+& $eda assembly examples/assembly/export.json
+& $eda assembly examples/assembly/repair.json
+~~~
+
+首个命令检查工业调理板、外壳、紧固件与夹具，返回 157 个实例、21 条运动、0 项确定违规和 2 项尺寸未知。后两个未知项是 J1 和 J2 的极限尺寸，整板维持 `unknown`。打开 [edge-100 三维审查](output/v0.14.0/edge/index.html) 或生成目录的 `index.html`，可离线剖切并按网络定位。还附有 [sense](output/v0.14.0/sense/index.html)、[adc-4](output/v0.14.0/adc/index.html) 和 [STM32F103](output/v0.14.0/mcu/index.html)。
+
+[隔离修复](examples/assembly/repair.json)冻结连接器，在三个加强筋位置中选择合格候选。[机电搜索](examples/assembly/poses.json)通过原有工程任务重新布局布线和制造复验，保留不合格候选。未定或失败的候选不会写回原工程。本次没有打样或实物装配。
+
+[三维使用与 MCP](docs/protocol-014.md) · [研发与工程证据](docs/boards-014.md) · [独立验证](docs/verification-014.md) · [性能](docs/performance-014.md) · [能力边界](docs/limits-014.md) · [新增依赖许可](docs/notices-014.md)
 
 ## 审查两版设计，验证一次变更
 

@@ -149,3 +149,22 @@ pub(crate) fn api(q: &Value) -> Res<Value> {
     }
     diff::select(review, q)
 }
+
+pub(crate) fn stage3(out: &Path) -> Res<PathBuf> {
+    archive::stage(out)
+}
+pub(crate) fn finish3(tmp: &Path, dest: &Path, name: &str, v: &Value) -> Res<()> {
+    archive::finish(tmp, dest, name, v)
+}
+
+pub(crate) fn assembly_patch(base: &Value, patch: &Value) -> Res<Value> {
+    merge::patch(base, patch)
+}
+pub(crate) fn assembly_authorize(base: &Value, candidate: &Value, q: &Value) -> Res<Vec<Value>> {
+    let edits = merge::edits(base, candidate)?;
+    merge::authorize(&edits, q)?;
+    Ok(edits)
+}
+pub(crate) fn assembly_merge(base: &Value, a: &Value, b: &Value) -> Res<Value> {
+    merge::assembly_merge(base, a, b)
+}

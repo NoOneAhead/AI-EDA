@@ -1,0 +1,535 @@
+{
+  "schema": 1,
+  "unit": "um",
+  "order": [
+    "min",
+    "typ_or_reference",
+    "max"
+  ],
+  "scope": "Package dimensions. Unknown limits are null. Seating and solder process require separate evidence.",
+  "models": {
+    "C2012X7R1C225K085AB": {
+      "package": "C0805",
+      "family": "chip",
+      "dimensions": [
+        [
+          1800,
+          2000,
+          2200
+        ],
+        [
+          1050,
+          1250,
+          1450
+        ],
+        [
+          700,
+          850,
+          1000
+        ]
+      ],
+      "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C225K085AB",
+      "revision": "web dimensions, no revision displayed",
+      "page": null
+    },
+    "C2012X7R1C105K125AA": {
+      "package": "C0805",
+      "family": "chip",
+      "dimensions": [
+        [
+          1800,
+          2000,
+          2200
+        ],
+        [
+          1050,
+          1250,
+          1450
+        ],
+        [
+          1050,
+          1250,
+          1450
+        ]
+      ],
+      "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C105K125AA",
+      "revision": "web dimensions, no revision displayed",
+      "page": null
+    },
+    "C2012X7R2A104K125AA": {
+      "package": "C0805",
+      "family": "chip",
+      "dimensions": [
+        [
+          1800,
+          2000,
+          2200
+        ],
+        [
+          1050,
+          1250,
+          1450
+        ],
+        [
+          1050,
+          1250,
+          1450
+        ]
+      ],
+      "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+      "revision": "web dimensions, no revision displayed",
+      "page": null
+    },
+    "C0805C103J5GACTU": {
+      "package": "C0805",
+      "family": "chip",
+      "dimensions": [
+        [
+          1800,
+          2000,
+          2200
+        ],
+        [
+          1050,
+          1250,
+          1450
+        ],
+        [
+          680,
+          780,
+          880
+        ]
+      ],
+      "source": "https://search.kemet.com/download/specsheet/C0805C103J5GACTU",
+      "revision": "KEMET generated specification",
+      "page": 1,
+      "document_sha256": "73d7a2a54703085bc5aceb7d65c289df08af10d5c216ca5f71658eee6625a4e6"
+    },
+    "C0805C103F5GACTU": {
+      "package": "C0805",
+      "family": "chip",
+      "dimensions": [
+        [
+          1800,
+          2000,
+          2200
+        ],
+        [
+          1050,
+          1250,
+          1450
+        ],
+        [
+          680,
+          780,
+          880
+        ]
+      ],
+      "source": "https://search.kemet.com/download/specsheet/C0805C103F5GACTU",
+      "revision": "KEMET generated specification",
+      "page": 1,
+      "document_sha256": "6068dd3dd16f244738d8fb6ba27122b5c7a146177131193cadb622ffc46cd54e"
+    },
+    "C0805C103G5GACTU": {
+      "package": "C0805",
+      "family": "chip",
+      "dimensions": [
+        [
+          1800,
+          2000,
+          2200
+        ],
+        [
+          1050,
+          1250,
+          1450
+        ],
+        [
+          680,
+          780,
+          880
+        ]
+      ],
+      "source": "https://search.kemet.com/download/specsheet/C0805C103G5GACTU",
+      "revision": "KEMET generated specification",
+      "page": 1,
+      "document_sha256": "08c5209143c2490c8f3a3479118acb8e0400d70c63801d919fed9537f5c9d213"
+    },
+    "ERA6AEB104V": {
+      "package": "R0805",
+      "family": "chip",
+      "dimensions": [
+        [
+          1800,
+          2000,
+          2200
+        ],
+        [
+          1150,
+          1250,
+          1350
+        ],
+        [
+          400,
+          500,
+          600
+        ]
+      ],
+      "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+      "revision": "2024-04-25 ERA6A",
+      "page": 3,
+      "document_sha256": "40b3d576fa7f171f5047a66bec68026032885554ac2b8fbea01bf080fd940212"
+    },
+    "ERA6AEB473V": {
+      "package": "R0805",
+      "family": "chip",
+      "dimensions": [
+        [
+          1800,
+          2000,
+          2200
+        ],
+        [
+          1150,
+          1250,
+          1350
+        ],
+        [
+          400,
+          500,
+          600
+        ]
+      ],
+      "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+      "revision": "2024-04-25 ERA6A",
+      "page": 3,
+      "document_sha256": "40b3d576fa7f171f5047a66bec68026032885554ac2b8fbea01bf080fd940212"
+    },
+    "ERA6AEB103V": {
+      "package": "R0805",
+      "family": "chip",
+      "dimensions": [
+        [
+          1800,
+          2000,
+          2200
+        ],
+        [
+          1150,
+          1250,
+          1350
+        ],
+        [
+          400,
+          500,
+          600
+        ]
+      ],
+      "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+      "revision": "2024-04-25 ERA6A",
+      "page": 3,
+      "document_sha256": "40b3d576fa7f171f5047a66bec68026032885554ac2b8fbea01bf080fd940212"
+    },
+    "TLV75533PDBVR": {
+      "package": "DBV0005A",
+      "family": "gullwing",
+      "dimensions": [
+        [
+          1450,
+          null,
+          1750
+        ],
+        [
+          2750,
+          null,
+          3050
+        ],
+        [
+          900,
+          null,
+          1450
+        ]
+      ],
+      "source": "https://www.ti.com/lit/ds/symlink/tlv755p.pdf",
+      "revision": "4214839/K 08-2024",
+      "page": 44,
+      "seating_gap": [
+        0,
+        null,
+        150
+      ],
+      "span": [
+        2600,
+        null,
+        3000
+      ],
+      "height_basis": "seating plane to top",
+      "lead_width": [
+        300,
+        null,
+        500
+      ],
+      "document_sha256": "45404def9a9117803716726ee36e84a4d53d93bc1e430b5c26859c97bc323438"
+    },
+    "REF3433IDBVR": {
+      "package": "DBV0006A",
+      "family": "gullwing",
+      "dimensions": [
+        [
+          1450,
+          null,
+          1750
+        ],
+        [
+          2750,
+          null,
+          3050
+        ],
+        [
+          900,
+          null,
+          1450
+        ]
+      ],
+      "source": "https://www.ti.com/lit/ds/symlink/ref34.pdf",
+      "revision": "4214840/G 08-2024",
+      "page": 26,
+      "seating_gap": [
+        0,
+        null,
+        150
+      ],
+      "span": [
+        2600,
+        null,
+        3000
+      ],
+      "height_basis": "seating plane to top",
+      "lead_width": [
+        250,
+        null,
+        500
+      ],
+      "document_sha256": "394646f923ae3c20a4bf58fd10c66394ac964fe2a4add3dca95d5bed03e24c3d"
+    },
+    "TLV9002IDR": {
+      "package": "D0008A",
+      "family": "gullwing",
+      "dimensions": [
+        [
+          3810,
+          null,
+          3980
+        ],
+        [
+          4810,
+          null,
+          5000
+        ],
+        [
+          null,
+          null,
+          1750
+        ]
+      ],
+      "source": "https://www.ti.com/lit/ds/symlink/tlv9002.pdf",
+      "revision": "4214825/C 02-2019",
+      "page": 87,
+      "seating_gap": [
+        110,
+        null,
+        250
+      ],
+      "span": [
+        5800,
+        null,
+        6190
+      ],
+      "height_basis": "seating plane to top",
+      "lead_width": [
+        310,
+        null,
+        510
+      ],
+      "document_sha256": "75802f2461994638da4f24ab654c40a3de8f1b3709a603bbc58115829f5ee8f9"
+    },
+    "TSW-102-07-G-D": {
+      "package": "TSW2x2",
+      "family": "header",
+      "dimensions": [
+        [
+          4700,
+          5080,
+          5460
+        ],
+        [
+          null,
+          5080,
+          null
+        ],
+        [
+          null,
+          2540,
+          null
+        ]
+      ],
+      "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+      "revision": "DS straight double row -07",
+      "page": [
+        2,
+        5,
+        6
+      ],
+      "post": [
+        5640,
+        5840,
+        6040
+      ],
+      "pin": [
+        null,
+        640,
+        null
+      ],
+      "oal": [
+        null,
+        10920,
+        null
+      ],
+      "pitch": 2540,
+      "scope": "REF dimensions, terminal sway and solder not bounded",
+      "document_sha256": "047ecedcc921fb0aed7127f08b9ba0fc1200d92d33fb7ded1b311d0ed8f42063"
+    },
+    "TSW-103-07-G-D": {
+      "package": "TSW2x3",
+      "family": "header",
+      "dimensions": [
+        [
+          7240,
+          7620,
+          8000
+        ],
+        [
+          null,
+          5080,
+          null
+        ],
+        [
+          null,
+          2540,
+          null
+        ]
+      ],
+      "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+      "revision": "DS straight double row -07",
+      "page": [
+        2,
+        5,
+        6
+      ],
+      "post": [
+        5640,
+        5840,
+        6040
+      ],
+      "pin": [
+        null,
+        640,
+        null
+      ],
+      "oal": [
+        null,
+        10920,
+        null
+      ],
+      "pitch": 2540,
+      "scope": "REF dimensions, terminal sway and solder not bounded",
+      "document_sha256": "047ecedcc921fb0aed7127f08b9ba0fc1200d92d33fb7ded1b311d0ed8f42063"
+    },
+    "TSW-106-07-G-D": {
+      "package": "TSW2x6",
+      "family": "header",
+      "dimensions": [
+        [
+          14860,
+          15240,
+          15620
+        ],
+        [
+          null,
+          5080,
+          null
+        ],
+        [
+          null,
+          2540,
+          null
+        ]
+      ],
+      "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+      "revision": "DS straight double row -07",
+      "page": [
+        2,
+        5,
+        6
+      ],
+      "post": [
+        5640,
+        5840,
+        6040
+      ],
+      "pin": [
+        null,
+        640,
+        null
+      ],
+      "oal": [
+        null,
+        10920,
+        null
+      ],
+      "pitch": 2540,
+      "scope": "REF dimensions, terminal sway and solder not bounded",
+      "document_sha256": "047ecedcc921fb0aed7127f08b9ba0fc1200d92d33fb7ded1b311d0ed8f42063"
+    },
+    "STM32F103C8T6": {
+      "package": "LQFP48_7",
+      "family": "quad",
+      "dimensions": [
+        [
+          null,
+          7000,
+          null
+        ],
+        [
+          null,
+          7000,
+          null
+        ],
+        [
+          null,
+          null,
+          1600
+        ]
+      ],
+      "source": "https://www.st.com/resource/en/datasheet/stm32f103r8.pdf",
+      "revision": "DS5319 Rev 20 Table 62",
+      "page": 99,
+      "seating_gap": [
+        50,
+        null,
+        150
+      ],
+      "span": [
+        null,
+        9000,
+        null
+      ],
+      "lead_width": [
+        170,
+        220,
+        270
+      ],
+      "height_basis": "seating plane to top"
+    }
+  }
+}

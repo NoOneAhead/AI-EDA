@@ -1,0 +1,8420 @@
+{
+  "adc": {
+    "case": null,
+    "counts": {
+      "fail": 0,
+      "issues": 8,
+      "motions": 0,
+      "unknown": 8
+    },
+    "coverage": [
+      {
+        "basis": "max",
+        "body_um": [
+          5460.0,
+          5080.0,
+          2540.0
+        ],
+        "bounded_max": false,
+        "dimensions": [
+          [
+            4700,
+            5080,
+            5460
+          ],
+          [
+            null,
+            5080,
+            null
+          ],
+          [
+            null,
+            2540,
+            null
+          ]
+        ],
+        "frame": {
+          "at": [
+            12625.0,
+            10125.0,
+            0.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "2f9cd1523b0c5cb1a464656e",
+        "mpn": "TSW-102-07-G-D",
+        "package": "TSW2x2",
+        "page": [
+          2,
+          5,
+          6
+        ],
+        "pin1_um": [
+          13895.0,
+          8855.0,
+          0.0
+        ],
+        "quality": "unknown",
+        "ref": "J1",
+        "revision": "DS straight double row -07",
+        "solder_um": 80,
+        "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+        "tail_below_pcb_um": 940.0,
+        "tip_above_surface_um": 8580.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          1750.0,
+          3050.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1450,
+            null,
+            1750
+          ],
+          [
+            2750,
+            null,
+            3050
+          ],
+          [
+            900,
+            null,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            14375.0,
+            15250.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "1da3fa035af9ee9c008c91e1",
+        "mpn": "TLV75533PDBVR",
+        "package": "DBV0005A",
+        "page": 44,
+        "pin1_um": [
+          13075.0,
+          16200.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "U1",
+        "revision": "4214839/K 08-2024",
+        "solder_um": 80,
+        "source": "https://www.ti.com/lit/ds/symlink/tlv755p.pdf",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1000.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            700,
+            850,
+            1000
+          ]
+        ],
+        "frame": {
+          "at": [
+            13125.0,
+            19250.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "c41ff5b2376cb1c5a899fbb9",
+        "mpn": "C2012X7R1C225K085AB",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          13125.0,
+          18250.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C1",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C225K085AB",
+        "tip_above_surface_um": 1080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1000.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            700,
+            850,
+            1000
+          ]
+        ],
+        "frame": {
+          "at": [
+            16000.0,
+            19250.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "81798af488a03f374950d4f8",
+        "mpn": "C2012X7R1C225K085AB",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          16000.0,
+          18250.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C2",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C225K085AB",
+        "tip_above_surface_um": 1080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1350.0,
+          600.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1150,
+            1250,
+            1350
+          ],
+          [
+            400,
+            500,
+            600
+          ]
+        ],
+        "frame": {
+          "at": [
+            56500.0,
+            15875.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "4fefb874ec2bdc8a6015314f",
+        "mpn": "ERA6AEB104V",
+        "package": "R0805",
+        "page": 3,
+        "pin1_um": [
+          55525.0,
+          15875.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "R1",
+        "revision": "2024-04-25 ERA6A",
+        "solder_um": 80,
+        "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+        "tip_above_surface_um": 680.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1350.0,
+          600.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1150,
+            1250,
+            1350
+          ],
+          [
+            400,
+            500,
+            600
+          ]
+        ],
+        "frame": {
+          "at": [
+            74250.0,
+            16375.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "f49b6349bf41d86e74ab0003",
+        "mpn": "ERA6AEB104V",
+        "package": "R0805",
+        "page": 3,
+        "pin1_um": [
+          74250.0,
+          15400.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "R2",
+        "revision": "2024-04-25 ERA6A",
+        "solder_um": 80,
+        "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+        "tip_above_surface_um": 680.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          1750.0,
+          3050.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1450,
+            null,
+            1750
+          ],
+          [
+            2750,
+            null,
+            3050
+          ],
+          [
+            900,
+            null,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            40375.0,
+            15125.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "db8c647b6f9a8f5f85761950",
+        "mpn": "REF3433IDBVR",
+        "package": "DBV0006A",
+        "page": 26,
+        "pin1_um": [
+          39075.0,
+          16075.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "V1",
+        "revision": "4214840/G 08-2024",
+        "solder_um": 80,
+        "source": "https://www.ti.com/lit/ds/symlink/ref34.pdf",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            40625.0,
+            11750.0,
+            0.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "b4fe81e30f123ce6703b7f8e",
+        "mpn": "C2012X7R2A104K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          41625.0,
+          11750.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C3",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            40625.0,
+            18500.0,
+            0.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "23ee6feea305dcfed5827113",
+        "mpn": "C2012X7R1C105K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          41625.0,
+          18500.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C4",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C105K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            77125.0,
+            16375.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "cb1f5748ea9e051d45e688a8",
+        "mpn": "C2012X7R1C105K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          77125.0,
+          15375.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C5",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C105K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1350.0,
+          600.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1150,
+            1250,
+            1350
+          ],
+          [
+            400,
+            500,
+            600
+          ]
+        ],
+        "frame": {
+          "at": [
+            36375.0,
+            11875.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "ff0e1bd3a370b1f04e44b75e",
+        "mpn": "ERA6AEB473V",
+        "package": "R0805",
+        "page": 3,
+        "pin1_um": [
+          35400.0,
+          11875.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "R3",
+        "revision": "2024-04-25 ERA6A",
+        "solder_um": 80,
+        "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+        "tip_above_surface_um": 680.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1350.0,
+          600.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1150,
+            1250,
+            1350
+          ],
+          [
+            400,
+            500,
+            600
+          ]
+        ],
+        "frame": {
+          "at": [
+            63250.0,
+            15125.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "b343c899852efcb891600a5e",
+        "mpn": "ERA6AEB104V",
+        "package": "R0805",
+        "page": 3,
+        "pin1_um": [
+          63250.0,
+          14150.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "R4",
+        "revision": "2024-04-25 ERA6A",
+        "solder_um": 80,
+        "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+        "tip_above_surface_um": 680.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          880.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            680,
+            780,
+            880
+          ]
+        ],
+        "frame": {
+          "at": [
+            60500.0,
+            14250.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "bd0851f410ed04fe9202e654",
+        "mpn": "C0805C103F5GACTU",
+        "package": "C0805",
+        "page": 1,
+        "pin1_um": [
+          60500.0,
+          13250.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C6",
+        "revision": "KEMET generated specification",
+        "solder_um": 80,
+        "source": "https://search.kemet.com/download/specsheet/C0805C103F5GACTU",
+        "tip_above_surface_um": 960.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          3980.0,
+          5000.0,
+          1750.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            3810,
+            null,
+            3980
+          ],
+          [
+            4810,
+            null,
+            5000
+          ],
+          [
+            null,
+            null,
+            1750
+          ]
+        ],
+        "frame": {
+          "at": [
+            68750.0,
+            15125.0,
+            0.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "2f1036803743488ecbea2662",
+        "mpn": "TLV9002IDR",
+        "package": "D0008A",
+        "page": 87,
+        "pin1_um": [
+          71450.0,
+          13220.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "U2",
+        "revision": "4214825/C 02-2019",
+        "solder_um": 80,
+        "source": "https://www.ti.com/lit/ds/symlink/tlv9002.pdf",
+        "tip_above_surface_um": 1830.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            67375.0,
+            10875.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "7a46c4820dd391ddf2baffce",
+        "mpn": "C2012X7R2A104K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          66375.0,
+          10875.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C7",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          5460.0,
+          5080.0,
+          2540.0
+        ],
+        "bounded_max": false,
+        "dimensions": [
+          [
+            4700,
+            5080,
+            5460
+          ],
+          [
+            null,
+            5080,
+            null
+          ],
+          [
+            null,
+            2540,
+            null
+          ]
+        ],
+        "frame": {
+          "at": [
+            68750.0,
+            21250.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "b6f1c191171d3fbb85bb3f40",
+        "mpn": "TSW-102-07-G-D",
+        "package": "TSW2x2",
+        "page": [
+          2,
+          5,
+          6
+        ],
+        "pin1_um": [
+          67480.0,
+          19980.0,
+          0.0
+        ],
+        "quality": "unknown",
+        "ref": "J2",
+        "revision": "DS straight double row -07",
+        "solder_um": 80,
+        "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+        "tail_below_pcb_um": 940.0,
+        "tip_above_surface_um": 8580.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          5460.0,
+          5080.0,
+          2540.0
+        ],
+        "bounded_max": false,
+        "dimensions": [
+          [
+            4700,
+            5080,
+            5460
+          ],
+          [
+            null,
+            5080,
+            null
+          ],
+          [
+            null,
+            2540,
+            null
+          ]
+        ],
+        "frame": {
+          "at": [
+            14500.0,
+            24625.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "01e3ae93177d7bbb8a85480a",
+        "mpn": "TSW-102-07-G-D",
+        "package": "TSW2x2",
+        "page": [
+          2,
+          5,
+          6
+        ],
+        "pin1_um": [
+          13230.0,
+          25895.0,
+          0.0
+        ],
+        "quality": "unknown",
+        "ref": "CH2_J1",
+        "revision": "DS straight double row -07",
+        "solder_um": 80,
+        "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+        "tail_below_pcb_um": 940.0,
+        "tip_above_surface_um": 8580.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1350.0,
+          600.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1150,
+            1250,
+            1350
+          ],
+          [
+            400,
+            500,
+            600
+          ]
+        ],
+        "frame": {
+          "at": [
+            27500.0,
+            32750.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "f3d84a3fdab5f11e7fa0182c",
+        "mpn": "ERA6AEB104V",
+        "package": "R0805",
+        "page": 3,
+        "pin1_um": [
+          27500.0,
+          31775.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH2_R1",
+        "revision": "2024-04-25 ERA6A",
+        "solder_um": 80,
+        "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+        "tip_above_surface_um": 680.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1350.0,
+          600.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1150,
+            1250,
+            1350
+          ],
+          [
+            400,
+            500,
+            600
+          ]
+        ],
+        "frame": {
+          "at": [
+            12750.0,
+            49750.0,
+            0.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "63c842edeb149b3b057e47a9",
+        "mpn": "ERA6AEB104V",
+        "package": "R0805",
+        "page": 3,
+        "pin1_um": [
+          13725.0,
+          49750.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH2_R2",
+        "revision": "2024-04-25 ERA6A",
+        "solder_um": 80,
+        "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+        "tip_above_surface_um": 680.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            12750.0,
+            52625.0,
+            0.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "a21f5bc469a2ea6c997a7e41",
+        "mpn": "C2012X7R1C105K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          13750.0,
+          52625.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH2_C5",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C105K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1350.0,
+          600.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1150,
+            1250,
+            1350
+          ],
+          [
+            400,
+            500,
+            600
+          ]
+        ],
+        "frame": {
+          "at": [
+            14625.0,
+            33750.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "89c0afd30cd5f6b3d9dee492",
+        "mpn": "ERA6AEB473V",
+        "package": "R0805",
+        "page": 3,
+        "pin1_um": [
+          14625.0,
+          32775.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH2_R3",
+        "revision": "2024-04-25 ERA6A",
+        "solder_um": 80,
+        "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+        "tip_above_surface_um": 680.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1350.0,
+          600.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1150,
+            1250,
+            1350
+          ],
+          [
+            400,
+            500,
+            600
+          ]
+        ],
+        "frame": {
+          "at": [
+            14000.0,
+            38750.0,
+            0.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "7d95f878681d10ad574f49a2",
+        "mpn": "ERA6AEB104V",
+        "package": "R0805",
+        "page": 3,
+        "pin1_um": [
+          14975.0,
+          38750.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH2_R4",
+        "revision": "2024-04-25 ERA6A",
+        "solder_um": 80,
+        "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+        "tip_above_surface_um": 680.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          880.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            680,
+            780,
+            880
+          ]
+        ],
+        "frame": {
+          "at": [
+            17500.0,
+            36750.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "660a714fd87d5d88d0b5b022",
+        "mpn": "C0805C103F5GACTU",
+        "package": "C0805",
+        "page": 1,
+        "pin1_um": [
+          17500.0,
+          37750.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH2_C6",
+        "revision": "KEMET generated specification",
+        "solder_um": 80,
+        "source": "https://search.kemet.com/download/specsheet/C0805C103F5GACTU",
+        "tip_above_surface_um": 960.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          3980.0,
+          5000.0,
+          1750.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            3810,
+            null,
+            3980
+          ],
+          [
+            4810,
+            null,
+            5000
+          ],
+          [
+            null,
+            null,
+            1750
+          ]
+        ],
+        "frame": {
+          "at": [
+            14000.0,
+            44250.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "22794487b975a2062771ea8c",
+        "mpn": "TLV9002IDR",
+        "package": "D0008A",
+        "page": 87,
+        "pin1_um": [
+          15905.0,
+          46950.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH2_U2",
+        "revision": "4214825/C 02-2019",
+        "solder_um": 80,
+        "source": "https://www.ti.com/lit/ds/symlink/tlv9002.pdf",
+        "tip_above_surface_um": 1830.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            18250.0,
+            42875.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "6de9556ab633c64610406640",
+        "mpn": "C2012X7R2A104K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          18250.0,
+          41875.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH2_C7",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          5460.0,
+          5080.0,
+          2540.0
+        ],
+        "bounded_max": false,
+        "dimensions": [
+          [
+            4700,
+            5080,
+            5460
+          ],
+          [
+            null,
+            5080,
+            null
+          ],
+          [
+            null,
+            2540,
+            null
+          ]
+        ],
+        "frame": {
+          "at": [
+            62500.0,
+            40625.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "9854f0f21a3445bc8d8dccde",
+        "mpn": "TSW-102-07-G-D",
+        "package": "TSW2x2",
+        "page": [
+          2,
+          5,
+          6
+        ],
+        "pin1_um": [
+          61230.0,
+          39355.0,
+          0.0
+        ],
+        "quality": "unknown",
+        "ref": "CH2_J2",
+        "revision": "DS straight double row -07",
+        "solder_um": 80,
+        "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+        "tail_below_pcb_um": 940.0,
+        "tip_above_surface_um": 8580.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          5460.0,
+          5080.0,
+          2540.0
+        ],
+        "bounded_max": false,
+        "dimensions": [
+          [
+            4700,
+            5080,
+            5460
+          ],
+          [
+            null,
+            5080,
+            null
+          ],
+          [
+            null,
+            2540,
+            null
+          ]
+        ],
+        "frame": {
+          "at": [
+            7375.0,
+            51125.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "47d140b621b4e909bacb7e2c",
+        "mpn": "TSW-102-07-G-D",
+        "package": "TSW2x2",
+        "page": [
+          2,
+          5,
+          6
+        ],
+        "pin1_um": [
+          6105.0,
+          49855.0,
+          0.0
+        ],
+        "quality": "unknown",
+        "ref": "CH3_J1",
+        "revision": "DS straight double row -07",
+        "solder_um": 80,
+        "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+        "tail_below_pcb_um": 940.0,
+        "tip_above_surface_um": 8580.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1350.0,
+          600.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1150,
+            1250,
+            1350
+          ],
+          [
+            400,
+            500,
+            600
+          ]
+        ],
+        "frame": {
+          "at": [
+            34875.0,
+            36750.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "e7b129732d8daa454f8eb5d1",
+        "mpn": "ERA6AEB104V",
+        "package": "R0805",
+        "page": 3,
+        "pin1_um": [
+          33900.0,
+          36750.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH3_R1",
+        "revision": "2024-04-25 ERA6A",
+        "solder_um": 80,
+        "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+        "tip_above_surface_um": 680.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1350.0,
+          600.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1150,
+            1250,
+            1350
+          ],
+          [
+            400,
+            500,
+            600
+          ]
+        ],
+        "frame": {
+          "at": [
+            45875.0,
+            41750.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "399dbc832a6991ea206eda45",
+        "mpn": "ERA6AEB104V",
+        "package": "R0805",
+        "page": 3,
+        "pin1_um": [
+          45875.0,
+          40775.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH3_R2",
+        "revision": "2024-04-25 ERA6A",
+        "solder_um": 80,
+        "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+        "tip_above_surface_um": 680.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            48750.0,
+            41750.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "64795a32ecbb7b67a33aae34",
+        "mpn": "C2012X7R1C105K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          48750.0,
+          40750.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH3_C5",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C105K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1350.0,
+          600.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1150,
+            1250,
+            1350
+          ],
+          [
+            400,
+            500,
+            600
+          ]
+        ],
+        "frame": {
+          "at": [
+            24125.0,
+            49750.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "4d084e2fc663d02af2b48ee2",
+        "mpn": "ERA6AEB473V",
+        "package": "R0805",
+        "page": 3,
+        "pin1_um": [
+          23150.0,
+          49750.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH3_R3",
+        "revision": "2024-04-25 ERA6A",
+        "solder_um": 80,
+        "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+        "tip_above_surface_um": 680.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1350.0,
+          600.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1150,
+            1250,
+            1350
+          ],
+          [
+            400,
+            500,
+            600
+          ]
+        ],
+        "frame": {
+          "at": [
+            41625.0,
+            50750.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "acaa2005ae9a0f326f7a485f",
+        "mpn": "ERA6AEB104V",
+        "package": "R0805",
+        "page": 3,
+        "pin1_um": [
+          41625.0,
+          49775.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH3_R4",
+        "revision": "2024-04-25 ERA6A",
+        "solder_um": 80,
+        "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+        "tip_above_surface_um": 680.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          880.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            680,
+            780,
+            880
+          ]
+        ],
+        "frame": {
+          "at": [
+            44375.0,
+            50750.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "84aaf0e8651327ecab9a3ed0",
+        "mpn": "C0805C103F5GACTU",
+        "package": "C0805",
+        "page": 1,
+        "pin1_um": [
+          44375.0,
+          49750.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH3_C6",
+        "revision": "KEMET generated specification",
+        "solder_um": 80,
+        "source": "https://search.kemet.com/download/specsheet/C0805C103F5GACTU",
+        "tip_above_surface_um": 960.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          3980.0,
+          5000.0,
+          1750.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            3810,
+            null,
+            3980
+          ],
+          [
+            4810,
+            null,
+            5000
+          ],
+          [
+            null,
+            null,
+            1750
+          ]
+        ],
+        "frame": {
+          "at": [
+            41625.0,
+            44500.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "9c2e0397139089a5402517b7",
+        "mpn": "TLV9002IDR",
+        "package": "D0008A",
+        "page": 87,
+        "pin1_um": [
+          39720.0,
+          41800.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH3_U2",
+        "revision": "4214825/C 02-2019",
+        "solder_um": 80,
+        "source": "https://www.ti.com/lit/ds/symlink/tlv9002.pdf",
+        "tip_above_surface_um": 1830.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            37375.0,
+            45875.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "625e290078eebf781cdf31fd",
+        "mpn": "C2012X7R2A104K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          37375.0,
+          46875.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH3_C7",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          5460.0,
+          5080.0,
+          2540.0
+        ],
+        "bounded_max": false,
+        "dimensions": [
+          [
+            4700,
+            5080,
+            5460
+          ],
+          [
+            null,
+            5080,
+            null
+          ],
+          [
+            null,
+            2540,
+            null
+          ]
+        ],
+        "frame": {
+          "at": [
+            62500.0,
+            51375.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "51a998dc711e10958076488c",
+        "mpn": "TSW-102-07-G-D",
+        "package": "TSW2x2",
+        "page": [
+          2,
+          5,
+          6
+        ],
+        "pin1_um": [
+          61230.0,
+          50105.0,
+          0.0
+        ],
+        "quality": "unknown",
+        "ref": "CH3_J2",
+        "revision": "DS straight double row -07",
+        "solder_um": 80,
+        "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+        "tail_below_pcb_um": 940.0,
+        "tip_above_surface_um": 8580.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          5460.0,
+          5080.0,
+          2540.0
+        ],
+        "bounded_max": false,
+        "dimensions": [
+          [
+            4700,
+            5080,
+            5460
+          ],
+          [
+            null,
+            5080,
+            null
+          ],
+          [
+            null,
+            2540,
+            null
+          ]
+        ],
+        "frame": {
+          "at": [
+            8500.0,
+            17750.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "bf984a8c957dc3edb15db7ca",
+        "mpn": "TSW-102-07-G-D",
+        "package": "TSW2x2",
+        "page": [
+          2,
+          5,
+          6
+        ],
+        "pin1_um": [
+          7230.0,
+          16480.0,
+          0.0
+        ],
+        "quality": "unknown",
+        "ref": "CH4_J1",
+        "revision": "DS straight double row -07",
+        "solder_um": 80,
+        "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+        "tail_below_pcb_um": 940.0,
+        "tip_above_surface_um": 8580.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1350.0,
+          600.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1150,
+            1250,
+            1350
+          ],
+          [
+            400,
+            500,
+            600
+          ]
+        ],
+        "frame": {
+          "at": [
+            62875.0,
+            28875.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "5a90d0616a27d670c24adb4d",
+        "mpn": "ERA6AEB104V",
+        "package": "R0805",
+        "page": 3,
+        "pin1_um": [
+          62875.0,
+          27900.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH4_R1",
+        "revision": "2024-04-25 ERA6A",
+        "solder_um": 80,
+        "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+        "tip_above_surface_um": 680.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1350.0,
+          600.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1150,
+            1250,
+            1350
+          ],
+          [
+            400,
+            500,
+            600
+          ]
+        ],
+        "frame": {
+          "at": [
+            73875.0,
+            41875.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "30daa32b39b90f50378de857",
+        "mpn": "ERA6AEB104V",
+        "package": "R0805",
+        "page": 3,
+        "pin1_um": [
+          73875.0,
+          40900.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH4_R2",
+        "revision": "2024-04-25 ERA6A",
+        "solder_um": 80,
+        "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+        "tip_above_surface_um": 680.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            76750.0,
+            41875.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "3baf726936ca01ca77172b23",
+        "mpn": "C2012X7R1C105K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          76750.0,
+          40875.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH4_C5",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C105K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1350.0,
+          600.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1150,
+            1250,
+            1350
+          ],
+          [
+            400,
+            500,
+            600
+          ]
+        ],
+        "frame": {
+          "at": [
+            38750.0,
+            33125.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "0fcacd70802c90e976086127",
+        "mpn": "ERA6AEB473V",
+        "package": "R0805",
+        "page": 3,
+        "pin1_um": [
+          37775.0,
+          33125.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH4_R3",
+        "revision": "2024-04-25 ERA6A",
+        "solder_um": 80,
+        "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+        "tip_above_surface_um": 680.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1350.0,
+          600.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1150,
+            1250,
+            1350
+          ],
+          [
+            400,
+            500,
+            600
+          ]
+        ],
+        "frame": {
+          "at": [
+            69625.0,
+            50125.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "5a1e55977e42f2964c3baa27",
+        "mpn": "ERA6AEB104V",
+        "package": "R0805",
+        "page": 3,
+        "pin1_um": [
+          68650.0,
+          50125.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH4_R4",
+        "revision": "2024-04-25 ERA6A",
+        "solder_um": 80,
+        "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+        "tip_above_surface_um": 680.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          880.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            680,
+            780,
+            880
+          ]
+        ],
+        "frame": {
+          "at": [
+            69625.0,
+            52875.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "5c2f44c95152819c97f7c3a2",
+        "mpn": "C0805C103F5GACTU",
+        "package": "C0805",
+        "page": 1,
+        "pin1_um": [
+          68625.0,
+          52875.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH4_C6",
+        "revision": "KEMET generated specification",
+        "solder_um": 80,
+        "source": "https://search.kemet.com/download/specsheet/C0805C103F5GACTU",
+        "tip_above_surface_um": 960.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          3980.0,
+          5000.0,
+          1750.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            3810,
+            null,
+            3980
+          ],
+          [
+            4810,
+            null,
+            5000
+          ],
+          [
+            null,
+            null,
+            1750
+          ]
+        ],
+        "frame": {
+          "at": [
+            69625.0,
+            44625.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "1ddcfce8744e72a07ab79c34",
+        "mpn": "TLV9002IDR",
+        "package": "D0008A",
+        "page": 87,
+        "pin1_um": [
+          67720.0,
+          41925.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH4_U2",
+        "revision": "4214825/C 02-2019",
+        "solder_um": 80,
+        "source": "https://www.ti.com/lit/ds/symlink/tlv9002.pdf",
+        "tip_above_surface_um": 1830.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            65375.0,
+            46000.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "26f666ff8461058054eaf284",
+        "mpn": "C2012X7R2A104K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          65375.0,
+          47000.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "CH4_C7",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          5460.0,
+          5080.0,
+          2540.0
+        ],
+        "bounded_max": false,
+        "dimensions": [
+          [
+            4700,
+            5080,
+            5460
+          ],
+          [
+            null,
+            5080,
+            null
+          ],
+          [
+            null,
+            2540,
+            null
+          ]
+        ],
+        "frame": {
+          "at": [
+            75750.0,
+            47250.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "e6a6ae6f6faf34e7ac4f728a",
+        "mpn": "TSW-102-07-G-D",
+        "package": "TSW2x2",
+        "page": [
+          2,
+          5,
+          6
+        ],
+        "pin1_um": [
+          74480.0,
+          48520.0,
+          0.0
+        ],
+        "quality": "unknown",
+        "ref": "CH4_J2",
+        "revision": "DS straight double row -07",
+        "solder_um": 80,
+        "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+        "tail_below_pcb_um": 940.0,
+        "tip_above_surface_um": 8580.0
+      }
+    ],
+    "electrical": {
+      "bottom": [],
+      "cam": "exact_replay",
+      "pads": 151
+    },
+    "exchange": {
+      "closed_individual_meshes": true,
+      "error": {
+        "bounds": 0.001341104507446289,
+        "frame": 0.0,
+        "origin": 1.4551915228366852e-11,
+        "stl_glb": 0.0069141387939453125
+      },
+      "meshes": 21,
+      "objects": 337,
+      "reader": "trimesh 5.0.0",
+      "triangles": 22596
+    },
+    "fit": null,
+    "incremental": {
+      "base": "f3a366acd8b211ae8f73ec22a4b1888be2f11e14b39fdbb4ac1e622c6e25e1e1",
+      "cold_match": true,
+      "cold_pairs": 186,
+      "reused": 337,
+      "rollback": true,
+      "tested_pairs": 1
+    },
+    "probes": [
+      {
+        "at": [
+          17250,
+          32750
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "CH2_IN",
+        "pin": "TPM7.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          20125,
+          37750
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "CH2_OUT",
+        "pin": "TPM8.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          23125,
+          47125
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "CH3_IN",
+        "pin": "TPM9.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          39000,
+          49875
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "CH3_OUT",
+        "pin": "TPM10.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          35375,
+          33125
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "CH4_IN",
+        "pin": "TPM11.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          68625,
+          55500
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "CH4_OUT",
+        "pin": "TPM12.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          34625,
+          44875
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "GND",
+        "pin": "TPM2.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          8125,
+          8875
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "IN",
+        "pin": "TPM5.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          60500,
+          10875
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "OUT",
+        "pin": "TPM6.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          21000,
+          41875
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "VCC",
+        "pin": "TPM3.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          44125,
+          14125
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "VIN",
+        "pin": "TPM1.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          33875,
+          39375
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "VREF",
+        "pin": "TPM4.1",
+        "role": "probe"
+      }
+    ],
+    "revision": "0f7b9404a560c42dd0560471cdd6ce945844e730a7bee1559a745c79059463f0",
+    "status": "unknown",
+    "summary": {
+      "dnp": [],
+      "mechanical_holes": 0,
+      "missing_or_partial": 8,
+      "pads": 151,
+      "placed": 46,
+      "probe_targets": 12,
+      "size_um": [
+        84000.0,
+        60000.0,
+        1600.0
+      ]
+    }
+  },
+  "copper_only": {
+    "copper": {
+      "abs_error_bound_mm2": 0.19622036506628027,
+      "added_mm2": 0.6827714106176657,
+      "after_mm2": 1477.5918895648574,
+      "before_mm2": 1492.7181729929061,
+      "exact_min_neck": "unknown",
+      "min_horizontal_chord_um": [
+        36.318039594669244,
+        36.318039594669244
+      ],
+      "removed_mm2": 15.809054838672552,
+      "retained_mm2": 1476.9091181542396,
+      "sampled_bounds_um": [
+        525.0012500078126,
+        525.0,
+        45474.998749992184,
+        35425.0
+      ],
+      "sampled_components": [
+        9,
+        9
+      ],
+      "spans": [],
+      "strip_count": 153408,
+      "truncated": false,
+      "xor_mm2": 16.49182624929022
+    },
+    "rigid": {
+      "base": "3a4d7e57a6b2df503cd56594108595b577fa02453d5353a4c732b4b979d14af4",
+      "candidate": "50dc7172064a3a238d38b62be6d2a4614c207ee1a623b04b3d7fd24d74b09af0",
+      "changes": {
+        "items": [],
+        "offset": 0,
+        "total": 0
+      },
+      "constraints_changed": false,
+      "motion_changed": false,
+      "new_issues": [],
+      "rechecked_pairs": 0,
+      "relations_changed": false,
+      "resolved": [],
+      "reused": 157,
+      "scope": "rigid checks only; electrical and copper results not inherited",
+      "source_changed": true
+    }
+  },
+  "edge": {
+    "case": {
+      "inner": [
+        49200.0,
+        39200.0,
+        14200.0
+      ],
+      "openings": [
+        {
+          "at": [
+            10500.0,
+            17250.0,
+            0.0
+          ],
+          "ref": "J1",
+          "size": [
+            7060.0,
+            6680.0,
+            0.0
+          ]
+        },
+        {
+          "at": [
+            35500.0,
+            17250.0,
+            0.0
+          ],
+          "ref": "J2",
+          "size": [
+            7060.0,
+            6680.0,
+            0.0
+          ]
+        }
+      ],
+      "size": [
+        52200.0,
+        42200.0,
+        17200.0
+      ],
+      "volume_mm3": 37888.848
+    },
+    "counts": {
+      "fail": 0,
+      "issues": 2,
+      "motions": 21,
+      "unknown": 2
+    },
+    "coverage": [
+      {
+        "basis": "max",
+        "body_um": [
+          5460.0,
+          5080.0,
+          2540.0
+        ],
+        "bounded_max": false,
+        "dimensions": [
+          [
+            4700,
+            5080,
+            5460
+          ],
+          [
+            null,
+            5080,
+            null
+          ],
+          [
+            null,
+            2540,
+            null
+          ]
+        ],
+        "frame": {
+          "at": [
+            10500.0,
+            17250.0,
+            0.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "2f9cd1523b0c5cb1a464656e",
+        "mpn": "TSW-102-07-G-D",
+        "package": "TSW2x2",
+        "page": [
+          2,
+          5,
+          6
+        ],
+        "pin1_um": [
+          11770.0,
+          15980.0,
+          0.0
+        ],
+        "quality": "unknown",
+        "ref": "J1",
+        "revision": "DS straight double row -07",
+        "solder_um": 80,
+        "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+        "tail_below_pcb_um": 940.0,
+        "tip_above_surface_um": 8580.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          1750.0,
+          3050.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1450,
+            null,
+            1750
+          ],
+          [
+            2750,
+            null,
+            3050
+          ],
+          [
+            900,
+            null,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            25875.0,
+            18000.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "1da3fa035af9ee9c008c91e1",
+        "mpn": "TLV75533PDBVR",
+        "package": "DBV0005A",
+        "page": 44,
+        "pin1_um": [
+          24575.0,
+          18950.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "U1",
+        "revision": "4214839/K 08-2024",
+        "solder_um": 80,
+        "source": "https://www.ti.com/lit/ds/symlink/tlv755p.pdf",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1000.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            700,
+            850,
+            1000
+          ]
+        ],
+        "frame": {
+          "at": [
+            24750.0,
+            22000.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "c41ff5b2376cb1c5a899fbb9",
+        "mpn": "C2012X7R1C225K085AB",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          24750.0,
+          21000.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C1",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C225K085AB",
+        "tip_above_surface_um": 1080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1000.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            700,
+            850,
+            1000
+          ]
+        ],
+        "frame": {
+          "at": [
+            27625.0,
+            22000.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "81798af488a03f374950d4f8",
+        "mpn": "C2012X7R1C225K085AB",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          27625.0,
+          21000.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C2",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C225K085AB",
+        "tip_above_surface_um": 1080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1350.0,
+          600.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1150,
+            1250,
+            1350
+          ],
+          [
+            400,
+            500,
+            600
+          ]
+        ],
+        "frame": {
+          "at": [
+            18125.0,
+            14625.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "4fefb874ec2bdc8a6015314f",
+        "mpn": "ERA6AEB104V",
+        "package": "R0805",
+        "page": 3,
+        "pin1_um": [
+          18125.0,
+          15600.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "R1",
+        "revision": "2024-04-25 ERA6A",
+        "solder_um": 80,
+        "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+        "tip_above_surface_um": 680.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1350.0,
+          600.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1150,
+            1250,
+            1350
+          ],
+          [
+            400,
+            500,
+            600
+          ]
+        ],
+        "frame": {
+          "at": [
+            18000.0,
+            11125.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "f49b6349bf41d86e74ab0003",
+        "mpn": "ERA6AEB104V",
+        "package": "R0805",
+        "page": 3,
+        "pin1_um": [
+          17025.0,
+          11125.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "R2",
+        "revision": "2024-04-25 ERA6A",
+        "solder_um": 80,
+        "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+        "tip_above_surface_um": 680.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          1750.0,
+          3050.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1450,
+            null,
+            1750
+          ],
+          [
+            2750,
+            null,
+            3050
+          ],
+          [
+            900,
+            null,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            21375.0,
+            18625.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "db8c647b6f9a8f5f85761950",
+        "mpn": "REF3433IDBVR",
+        "package": "DBV0006A",
+        "page": 26,
+        "pin1_um": [
+          20425.0,
+          17325.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "V1",
+        "revision": "4214840/G 08-2024",
+        "solder_um": 80,
+        "source": "https://www.ti.com/lit/ds/symlink/ref34.pdf",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            21875.0,
+            23250.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "b4fe81e30f123ce6703b7f8e",
+        "mpn": "C2012X7R2A104K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          21875.0,
+          22250.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C3",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            18000.0,
+            18875.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "23ee6feea305dcfed5827113",
+        "mpn": "C2012X7R1C105K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          18000.0,
+          19875.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C4",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C105K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            18000.0,
+            8250.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "cb1f5748ea9e051d45e688a8",
+        "mpn": "C2012X7R1C105K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          17000.0,
+          8250.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C5",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C105K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1350.0,
+          600.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1150,
+            1250,
+            1350
+          ],
+          [
+            400,
+            500,
+            600
+          ]
+        ],
+        "frame": {
+          "at": [
+            13750.0,
+            12625.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "ff0e1bd3a370b1f04e44b75e",
+        "mpn": "ERA6AEB473V",
+        "package": "R0805",
+        "page": 3,
+        "pin1_um": [
+          12775.0,
+          12625.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "R3",
+        "revision": "2024-04-25 ERA6A",
+        "solder_um": 80,
+        "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+        "tip_above_surface_um": 680.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1350.0,
+          600.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1150,
+            1250,
+            1350
+          ],
+          [
+            400,
+            500,
+            600
+          ]
+        ],
+        "frame": {
+          "at": [
+            29750.0,
+            11875.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "b343c899852efcb891600a5e",
+        "mpn": "ERA6AEB104V",
+        "package": "R0805",
+        "page": 3,
+        "pin1_um": [
+          29750.0,
+          12850.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "R4",
+        "revision": "2024-04-25 ERA6A",
+        "solder_um": 80,
+        "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+        "tip_above_surface_um": 680.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          880.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            680,
+            780,
+            880
+          ]
+        ],
+        "frame": {
+          "at": [
+            32500.0,
+            11875.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "bd0851f410ed04fe9202e654",
+        "mpn": "C0805C103J5GACTU",
+        "package": "C0805",
+        "page": 1,
+        "pin1_um": [
+          32500.0,
+          12875.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C6",
+        "revision": "KEMET generated specification",
+        "solder_um": 80,
+        "source": "https://search.kemet.com/download/specsheet/C0805C103J5GACTU",
+        "tip_above_surface_um": 960.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          3980.0,
+          5000.0,
+          1750.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            3810,
+            null,
+            3980
+          ],
+          [
+            4810,
+            null,
+            5000
+          ],
+          [
+            null,
+            null,
+            1750
+          ]
+        ],
+        "frame": {
+          "at": [
+            24250.0,
+            13125.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "2f1036803743488ecbea2662",
+        "mpn": "TLV9002IDR",
+        "package": "D0008A",
+        "page": 87,
+        "pin1_um": [
+          21550.0,
+          15030.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "U2",
+        "revision": "4214825/C 02-2019",
+        "solder_um": 80,
+        "source": "https://www.ti.com/lit/ds/symlink/tlv9002.pdf",
+        "tip_above_surface_um": 1830.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            29875.0,
+            16125.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "7a46c4820dd391ddf2baffce",
+        "mpn": "C2012X7R2A104K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          29875.0,
+          15125.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C7",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          5460.0,
+          5080.0,
+          2540.0
+        ],
+        "bounded_max": false,
+        "dimensions": [
+          [
+            4700,
+            5080,
+            5460
+          ],
+          [
+            null,
+            5080,
+            null
+          ],
+          [
+            null,
+            2540,
+            null
+          ]
+        ],
+        "frame": {
+          "at": [
+            35500.0,
+            17250.0,
+            0.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "b6f1c191171d3fbb85bb3f40",
+        "mpn": "TSW-102-07-G-D",
+        "package": "TSW2x2",
+        "page": [
+          2,
+          5,
+          6
+        ],
+        "pin1_um": [
+          36770.0,
+          15980.0,
+          0.0
+        ],
+        "quality": "unknown",
+        "ref": "J2",
+        "revision": "DS straight double row -07",
+        "solder_um": 80,
+        "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+        "tail_below_pcb_um": 940.0,
+        "tip_above_surface_um": 8580.0
+      }
+    ],
+    "electrical": {
+      "bottom": [],
+      "cam": "exact_replay",
+      "pads": 56
+    },
+    "exchange": {
+      "closed_individual_meshes": true,
+      "error": {
+        "bounds": 0.0015497207641601562,
+        "frame": 0.0,
+        "origin": 7.275957614183426e-12,
+        "stl_glb": 0.003248453140258789
+      },
+      "meshes": 32,
+      "objects": 157,
+      "reader": "trimesh 5.0.0",
+      "triangles": 15348
+    },
+    "fit": [
+      {
+        "axis_allowance_um": 50.0,
+        "hole": "H1",
+        "offset_um": 0.0,
+        "post": [
+          4000.0,
+          4000.0,
+          0.0
+        ],
+        "radial_um": 300.0
+      },
+      {
+        "axis_allowance_um": 50.0,
+        "hole": "H2",
+        "offset_um": 0.0,
+        "post": [
+          42000.0,
+          4000.0,
+          0.0
+        ],
+        "radial_um": 300.0
+      },
+      {
+        "axis_allowance_um": 50.0,
+        "hole": "H3",
+        "offset_um": 0.0,
+        "post": [
+          4000.0,
+          32000.0,
+          0.0
+        ],
+        "radial_um": 300.0
+      },
+      {
+        "axis_allowance_um": 50.0,
+        "hole": "H4",
+        "offset_um": 0.0,
+        "post": [
+          42000.0,
+          32000.0,
+          0.0
+        ],
+        "radial_um": 300.0
+      }
+    ],
+    "probes": [
+      {
+        "at": [
+          27625,
+          25375
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "GND",
+        "pin": "TPM2.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          12750,
+          10000
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "IN",
+        "pin": "TPM5.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          35125,
+          12750
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "OUT",
+        "pin": "TPM7.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          27000,
+          9000
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "REF",
+        "pin": "TPM6.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          30375,
+          21000
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "VCC",
+        "pin": "TPM3.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          19125,
+          22375
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "VIN",
+        "pin": "TPM1.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          16625,
+          22250
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "VREF",
+        "pin": "TPM4.1",
+        "role": "probe"
+      }
+    ],
+    "revision": "50dc7172064a3a238d38b62be6d2a4614c207ee1a623b04b3d7fd24d74b09af0",
+    "status": "unknown",
+    "summary": {
+      "dnp": [],
+      "mechanical_holes": 4,
+      "missing_or_partial": 2,
+      "pads": 56,
+      "placed": 16,
+      "probe_targets": 7,
+      "size_um": [
+        46000.0,
+        36000.0,
+        1600.0
+      ]
+    }
+  },
+  "mcu": {
+    "case": {
+      "inner": [
+        67000.0,
+        59000.0,
+        15600.0
+      ],
+      "openings": [
+        {
+          "at": [
+            5250.0,
+            36750.0,
+            0.0
+          ],
+          "ref": "J1",
+          "size": [
+            7260.0,
+            6880.0,
+            0.0
+          ]
+        },
+        {
+          "at": [
+            58750.0,
+            30375.0,
+            0.0
+          ],
+          "ref": "J2",
+          "size": [
+            6880.0,
+            7260.0,
+            0.0
+          ]
+        },
+        {
+          "at": [
+            28750.0,
+            50750.0,
+            0.0
+          ],
+          "ref": "J3",
+          "size": [
+            7260.0,
+            6880.0,
+            0.0
+          ]
+        },
+        {
+          "at": [
+            34000.0,
+            6250.0,
+            0.0
+          ],
+          "ref": "J4",
+          "size": [
+            9800.0,
+            6880.0,
+            0.0
+          ]
+        },
+        {
+          "at": [
+            44750.0,
+            50125.0,
+            0.0
+          ],
+          "ref": "J5",
+          "size": [
+            6880.0,
+            9800.0,
+            0.0
+          ]
+        },
+        {
+          "at": [
+            16125.0,
+            6250.0,
+            0.0
+          ],
+          "ref": "J6",
+          "size": [
+            17420.0,
+            6880.0,
+            0.0
+          ]
+        },
+        {
+          "at": [
+            46875.0,
+            6250.0,
+            0.0
+          ],
+          "ref": "J7",
+          "size": [
+            17420.0,
+            6880.0,
+            0.0
+          ]
+        }
+      ],
+      "size": [
+        70600.0,
+        62600.0,
+        19200.0
+      ],
+      "volume_mm3": 84855.552
+    },
+    "counts": {
+      "fail": 0,
+      "issues": 28,
+      "motions": 15,
+      "unknown": 28
+    },
+    "coverage": [
+      {
+        "basis": "max",
+        "body_um": [
+          7000.0,
+          7000.0,
+          1600.0
+        ],
+        "bounded_max": false,
+        "dimensions": [
+          [
+            null,
+            7000,
+            null
+          ],
+          [
+            null,
+            7000,
+            null
+          ],
+          [
+            null,
+            null,
+            1600
+          ]
+        ],
+        "frame": {
+          "at": [
+            33625.0,
+            28000.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "1da3fa035af9ee9c008c91e1",
+        "mpn": "STM32F103C8T6",
+        "package": "LQFP48_7",
+        "page": 99,
+        "pin1_um": [
+          29375.0,
+          30750.0,
+          0.0
+        ],
+        "quality": "unknown",
+        "ref": "U1",
+        "revision": "DS5319 Rev 20 Table 62",
+        "solder_um": 80,
+        "source": "https://www.st.com/resource/en/datasheet/stm32f103r8.pdf",
+        "tip_above_surface_um": 1680.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          1750.0,
+          3050.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1450,
+            null,
+            1750
+          ],
+          [
+            2750,
+            null,
+            3050
+          ],
+          [
+            900,
+            null,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            18500.0,
+            38125.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "2f1036803743488ecbea2662",
+        "mpn": "TLV75533PDBVR",
+        "package": "DBV0005A",
+        "page": 44,
+        "pin1_um": [
+          19450.0,
+          39425.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "U2",
+        "revision": "4214839/K 08-2024",
+        "solder_um": 80,
+        "source": "https://www.ti.com/lit/ds/symlink/tlv755p.pdf",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            36375.0,
+            20375.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "c41ff5b2376cb1c5a899fbb9",
+        "mpn": "C2012X7R2A104K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          36375.0,
+          21375.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C1",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            41250.0,
+            30750.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "81798af488a03f374950d4f8",
+        "mpn": "C2012X7R2A104K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          40250.0,
+          30750.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C2",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            30875.0,
+            35625.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "b4fe81e30f123ce6703b7f8e",
+        "mpn": "C2012X7R2A104K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          30875.0,
+          34625.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C3",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            26000.0,
+            26750.0,
+            0.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "23ee6feea305dcfed5827113",
+        "mpn": "C2012X7R2A104K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          27000.0,
+          26750.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C4",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            26000.0,
+            30375.0,
+            0.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "cb1f5748ea9e051d45e688a8",
+        "mpn": "C2012X7R2A104K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          27000.0,
+          30375.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C5",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            26000.0,
+            23875.0,
+            0.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "bd0851f410ed04fe9202e654",
+        "mpn": "C2012X7R1C105K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          27000.0,
+          23875.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C6",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C105K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          3300.0,
+          1860.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            33500.0,
+            20375.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "7a46c4820dd391ddf2baffce",
+        "mpn": "C2012X5R1A106K085AB",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          33500.0,
+          21375.0,
+          0.0
+        ],
+        "quality": "estimate",
+        "ref": "C7",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1000.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            700,
+            850,
+            1000
+          ]
+        ],
+        "frame": {
+          "at": [
+            22500.0,
+            39375.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "e18c901cb08dd0e128ee3e2c",
+        "mpn": "C2012X7R1C225K085AB",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          21500.0,
+          39375.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C8",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C225K085AB",
+        "tip_above_surface_um": 1080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1000.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            700,
+            850,
+            1000
+          ]
+        ],
+        "frame": {
+          "at": [
+            22500.0,
+            36500.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "040598dc6218441347e83c22",
+        "mpn": "C2012X7R1C225K085AB",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          21500.0,
+          36500.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C9",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C225K085AB",
+        "tip_above_surface_um": 1080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          6600.0,
+          4100.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            21375.0,
+            28500.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "b84587c14f7d6edc3e18c38f",
+        "mpn": "ABM7-8.000MHZ-18",
+        "package": "ABM7",
+        "page": null,
+        "pin1_um": [
+          21375.0,
+          30650.0,
+          0.0
+        ],
+        "quality": "estimate",
+        "ref": "Y1",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          3300.0,
+          1860.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            18750.0,
+            33750.0,
+            0.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "da2e007fb02ce50311547e03",
+        "mpn": "C0805C270K5GACTU",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          19750.0,
+          33750.0,
+          0.0
+        ],
+        "quality": "estimate",
+        "ref": "C10",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          3300.0,
+          1860.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            21750.0,
+            22625.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "f182ee91b3c61ff2ce8da59c",
+        "mpn": "C0805C270K5GACTU",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          21750.0,
+          23625.0,
+          0.0
+        ],
+        "quality": "estimate",
+        "ref": "C11",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          5460.0,
+          5080.0,
+          2540.0
+        ],
+        "bounded_max": false,
+        "dimensions": [
+          [
+            4700,
+            5080,
+            5460
+          ],
+          [
+            null,
+            5080,
+            null
+          ],
+          [
+            null,
+            2540,
+            null
+          ]
+        ],
+        "frame": {
+          "at": [
+            5250.0,
+            36750.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "2f9cd1523b0c5cb1a464656e",
+        "mpn": "TSW-102-07-G-D",
+        "package": "TSW2x2",
+        "page": [
+          2,
+          5,
+          6
+        ],
+        "pin1_um": [
+          3980.0,
+          38020.0,
+          0.0
+        ],
+        "quality": "unknown",
+        "ref": "J1",
+        "revision": "DS straight double row -07",
+        "solder_um": 80,
+        "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+        "tail_below_pcb_um": 940.0,
+        "tip_above_surface_um": 8580.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          5460.0,
+          5080.0,
+          2540.0
+        ],
+        "bounded_max": false,
+        "dimensions": [
+          [
+            4700,
+            5080,
+            5460
+          ],
+          [
+            null,
+            5080,
+            null
+          ],
+          [
+            null,
+            2540,
+            null
+          ]
+        ],
+        "frame": {
+          "at": [
+            58750.0,
+            30375.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "b6f1c191171d3fbb85bb3f40",
+        "mpn": "TSW-102-07-G-D",
+        "package": "TSW2x2",
+        "page": [
+          2,
+          5,
+          6
+        ],
+        "pin1_um": [
+          57480.0,
+          29105.0,
+          0.0
+        ],
+        "quality": "unknown",
+        "ref": "J2",
+        "revision": "DS straight double row -07",
+        "solder_um": 80,
+        "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+        "tail_below_pcb_um": 940.0,
+        "tip_above_surface_um": 8580.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          5460.0,
+          5080.0,
+          2540.0
+        ],
+        "bounded_max": false,
+        "dimensions": [
+          [
+            4700,
+            5080,
+            5460
+          ],
+          [
+            null,
+            5080,
+            null
+          ],
+          [
+            null,
+            2540,
+            null
+          ]
+        ],
+        "frame": {
+          "at": [
+            28750.0,
+            50750.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "68650e7fb4bd132b1c9daf4c",
+        "mpn": "TSW-102-07-G-D",
+        "package": "TSW2x2",
+        "page": [
+          2,
+          5,
+          6
+        ],
+        "pin1_um": [
+          27480.0,
+          52020.0,
+          0.0
+        ],
+        "quality": "unknown",
+        "ref": "J3",
+        "revision": "DS straight double row -07",
+        "solder_um": 80,
+        "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+        "tail_below_pcb_um": 940.0,
+        "tip_above_surface_um": 8580.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          8000.0,
+          5080.0,
+          2540.0
+        ],
+        "bounded_max": false,
+        "dimensions": [
+          [
+            7240,
+            7620,
+            8000
+          ],
+          [
+            null,
+            5080,
+            null
+          ],
+          [
+            null,
+            2540,
+            null
+          ]
+        ],
+        "frame": {
+          "at": [
+            34000.0,
+            6250.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "b852d3fcab127aea035b4b41",
+        "mpn": "TSW-103-07-G-D",
+        "package": "TSW2x3",
+        "page": [
+          2,
+          5,
+          6
+        ],
+        "pin1_um": [
+          31460.0,
+          7520.0,
+          0.0
+        ],
+        "quality": "unknown",
+        "ref": "J4",
+        "revision": "DS straight double row -07",
+        "solder_um": 80,
+        "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+        "tail_below_pcb_um": 940.0,
+        "tip_above_surface_um": 8580.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          8000.0,
+          5080.0,
+          2540.0
+        ],
+        "bounded_max": false,
+        "dimensions": [
+          [
+            7240,
+            7620,
+            8000
+          ],
+          [
+            null,
+            5080,
+            null
+          ],
+          [
+            null,
+            2540,
+            null
+          ]
+        ],
+        "frame": {
+          "at": [
+            44750.0,
+            50125.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "83811839cf4c2abe6bd6bedb",
+        "mpn": "TSW-103-07-G-D",
+        "package": "TSW2x3",
+        "page": [
+          2,
+          5,
+          6
+        ],
+        "pin1_um": [
+          46020.0,
+          52665.0,
+          0.0
+        ],
+        "quality": "unknown",
+        "ref": "J5",
+        "revision": "DS straight double row -07",
+        "solder_um": 80,
+        "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+        "tail_below_pcb_um": 940.0,
+        "tip_above_surface_um": 8580.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          15620.0,
+          5080.0,
+          2540.0
+        ],
+        "bounded_max": false,
+        "dimensions": [
+          [
+            14860,
+            15240,
+            15620
+          ],
+          [
+            null,
+            5080,
+            null
+          ],
+          [
+            null,
+            2540,
+            null
+          ]
+        ],
+        "frame": {
+          "at": [
+            16125.0,
+            6250.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "4b074bde16ff6eb218d90919",
+        "mpn": "TSW-106-07-G-D",
+        "package": "TSW2x6",
+        "page": [
+          2,
+          5,
+          6
+        ],
+        "pin1_um": [
+          9775.0,
+          7520.0,
+          0.0
+        ],
+        "quality": "unknown",
+        "ref": "J6",
+        "revision": "DS straight double row -07",
+        "solder_um": 80,
+        "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+        "tail_below_pcb_um": 940.0,
+        "tip_above_surface_um": 8580.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          15620.0,
+          5080.0,
+          2540.0
+        ],
+        "bounded_max": false,
+        "dimensions": [
+          [
+            14860,
+            15240,
+            15620
+          ],
+          [
+            null,
+            5080,
+            null
+          ],
+          [
+            null,
+            2540,
+            null
+          ]
+        ],
+        "frame": {
+          "at": [
+            46875.0,
+            6250.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "0273aad2948dcf13a3e4ccf9",
+        "mpn": "TSW-106-07-G-D",
+        "package": "TSW2x6",
+        "page": [
+          2,
+          5,
+          6
+        ],
+        "pin1_um": [
+          40525.0,
+          7520.0,
+          0.0
+        ],
+        "quality": "unknown",
+        "ref": "J7",
+        "revision": "DS straight double row -07",
+        "solder_um": 80,
+        "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+        "tail_below_pcb_um": 940.0,
+        "tip_above_surface_um": 8580.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          4600.0,
+          2900.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            13500.0,
+            21625.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "0e02bb68665eab92069fa271",
+        "mpn": "B3U-1000P",
+        "package": "B3U1000",
+        "page": null,
+        "pin1_um": [
+          13500.0,
+          23325.0,
+          0.0
+        ],
+        "quality": "estimate",
+        "ref": "S1",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          4600.0,
+          2900.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            12625.0,
+            26375.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "f9c49bff32cf7227db372f35",
+        "mpn": "B3U-1000P",
+        "package": "B3U1000",
+        "page": null,
+        "pin1_um": [
+          14325.0,
+          26375.0,
+          0.0
+        ],
+        "quality": "estimate",
+        "ref": "S2",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          3300.0,
+          1850.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            49375.0,
+            50125.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "4fefb874ec2bdc8a6015314f",
+        "mpn": "CRCW080510K0FKEA",
+        "package": "R0805",
+        "page": null,
+        "pin1_um": [
+          49375.0,
+          51100.0,
+          0.0
+        ],
+        "quality": "estimate",
+        "ref": "R1",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            26625.0,
+            33875.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "362575329bd9b381950c2284",
+        "mpn": "C2012X7R2A104K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          26625.0,
+          32875.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C12",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          3300.0,
+          1850.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            33750.0,
+            35625.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "f49b6349bf41d86e74ab0003",
+        "mpn": "CRCW080510K0FKEA",
+        "package": "R0805",
+        "page": null,
+        "pin1_um": [
+          33750.0,
+          34650.0,
+          0.0
+        ],
+        "quality": "estimate",
+        "ref": "R2",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          3300.0,
+          1850.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            27000.0,
+            5000.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "ff0e1bd3a370b1f04e44b75e",
+        "mpn": "CRCW080510K0FKEA",
+        "package": "R0805",
+        "page": null,
+        "pin1_um": [
+          26025.0,
+          5000.0,
+          0.0
+        ],
+        "quality": "estimate",
+        "ref": "R3",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          3300.0,
+          1850.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            30000.0,
+            21125.0,
+            0.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "b343c899852efcb891600a5e",
+        "mpn": "CRCW080510K0FKEA",
+        "package": "R0805",
+        "page": null,
+        "pin1_um": [
+          30975.0,
+          21125.0,
+          0.0
+        ],
+        "quality": "estimate",
+        "ref": "R4",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            25750.0,
+            21000.0,
+            0.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "9177b31b42c600ec728549d3",
+        "mpn": "C2012X7R2A104K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          26750.0,
+          21000.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C13",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          3300.0,
+          1850.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            37250.0,
+            34875.0,
+            0.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "89637b3121a503b21bb21743",
+        "mpn": "CRCW08054K70FKEA",
+        "package": "R0805",
+        "page": null,
+        "pin1_um": [
+          38225.0,
+          34875.0,
+          0.0
+        ],
+        "quality": "estimate",
+        "ref": "R5",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          3300.0,
+          1850.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            28750.0,
+            46125.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "b6b72a4fd4758992ae61907d",
+        "mpn": "CRCW08054K70FKEA",
+        "package": "R0805",
+        "page": null,
+        "pin1_um": [
+          27775.0,
+          46125.0,
+          0.0
+        ],
+        "quality": "estimate",
+        "ref": "R6",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          4000.0,
+          1650.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            21000.0,
+            49500.0,
+            0.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "895f7f77512ea26699e6b968",
+        "mpn": "APT2012SRCPRV",
+        "package": "APT2012",
+        "page": null,
+        "pin1_um": [
+          22175.0,
+          49500.0,
+          0.0
+        ],
+        "quality": "estimate",
+        "ref": "D1",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          4000.0,
+          1650.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            17250.0,
+            49000.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "45be4b954caaf3b3fdd80da2",
+        "mpn": "APT2012SRCPRV",
+        "package": "APT2012",
+        "page": null,
+        "pin1_um": [
+          17250.0,
+          47825.0,
+          0.0
+        ],
+        "quality": "estimate",
+        "ref": "D2",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          3300.0,
+          1850.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            23500.0,
+            46750.0,
+            0.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "9b9f69e434ac8aae297b638f",
+        "mpn": "CRCW08051K00FKEA",
+        "package": "R0805",
+        "page": null,
+        "pin1_um": [
+          24475.0,
+          46750.0,
+          0.0
+        ],
+        "quality": "estimate",
+        "ref": "R7",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          3300.0,
+          1850.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            22375.0,
+            52250.0,
+            0.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "b1667aa08fcb7dfa0ec7ded6",
+        "mpn": "CRCW08051K00FKEA",
+        "package": "R0805",
+        "page": null,
+        "pin1_um": [
+          23350.0,
+          52250.0,
+          0.0
+        ],
+        "quality": "estimate",
+        "ref": "R8",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          3300.0,
+          1850.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            30625.0,
+            17625.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "8e58c5dddf1d5f61d1781a7f",
+        "mpn": "CRCW080533R0FKEA",
+        "package": "R0805",
+        "page": null,
+        "pin1_um": [
+          30625.0,
+          18600.0,
+          0.0
+        ],
+        "quality": "estimate",
+        "ref": "R9",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          3300.0,
+          1850.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            33375.0,
+            16125.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "86fb1c1952d4a60b6d7f3222",
+        "mpn": "CRCW080533R0FKEA",
+        "package": "R0805",
+        "page": null,
+        "pin1_um": [
+          33375.0,
+          17100.0,
+          0.0
+        ],
+        "quality": "estimate",
+        "ref": "R10",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          3300.0,
+          1850.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            27875.0,
+            17500.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "a4ba09436e4a39da94af9471",
+        "mpn": "CRCW080533R0FKEA",
+        "package": "R0805",
+        "page": null,
+        "pin1_um": [
+          27875.0,
+          18475.0,
+          0.0
+        ],
+        "quality": "estimate",
+        "ref": "R11",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          3300.0,
+          1850.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            41250.0,
+            27875.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "60368fde83a18e801c03b1bb",
+        "mpn": "CRCW080533R0FKEA",
+        "package": "R0805",
+        "page": null,
+        "pin1_um": [
+          40275.0,
+          27875.0,
+          0.0
+        ],
+        "quality": "estimate",
+        "ref": "R12",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            5750.0,
+            7250.0,
+            0.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "7aaebdcdc40d242e0558025a",
+        "mpn": "C2012X7R2A104K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          6750.0,
+          7250.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C14",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            39750.0,
+            10875.0,
+            0.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "2e485f29be008704af1e4611",
+        "mpn": "C2012X7R2A104K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          40750.0,
+          10875.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C15",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+        "tip_above_surface_um": 1530.0
+      }
+    ],
+    "electrical": {
+      "bottom": [],
+      "cam": "exact_replay",
+      "pads": 171
+    },
+    "exchange": {
+      "closed_individual_meshes": true,
+      "error": {
+        "bounds": 0.003039836883544922,
+        "frame": 0.0,
+        "origin": 7.275957614183426e-12,
+        "stl_glb": 0.003546476364135742
+      },
+      "meshes": 43,
+      "objects": 391,
+      "reader": "trimesh 5.0.0",
+      "triangles": 29624
+    },
+    "fit": [],
+    "original": {
+      "code": "E_3D",
+      "error": "E_3D crossing profile or overlapping holes",
+      "hint": "Check the referenced declaration, identifiers and units",
+      "location": null,
+      "status": "error"
+    },
+    "probes": [
+      {
+        "at": [
+          25875,
+          39375
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "GND",
+        "pin": "TPM2.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          52000,
+          49125
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "NRST",
+        "pin": "TPM4.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          33250,
+          52000
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "SCL",
+        "pin": "TPM6.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          32125,
+          46125
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "SDA",
+        "pin": "TPM5.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          43125,
+          10875
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "V33",
+        "pin": "TPM3.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          19500,
+          41875
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "VIN",
+        "pin": "TPM1.1",
+        "role": "probe"
+      }
+    ],
+    "revision": "54870c73b9fa52792f6d8f1d62d187f9f11515a01a50580a1c8abaf80633e0d1",
+    "status": "unknown",
+    "summary": {
+      "dnp": [],
+      "mechanical_holes": 0,
+      "missing_or_partial": 28,
+      "pads": 171,
+      "placed": 41,
+      "probe_targets": 6,
+      "size_um": [
+        64000.0,
+        56000.0,
+        1600.0
+      ]
+    }
+  },
+  "pcb_eco": {
+    "accepted": false,
+    "cam": "exact_replay",
+    "cold_match": true,
+    "electrical": "verified_candidate",
+    "mechanical": "unknown",
+    "metrics": {
+      "cost_delta": 0.0,
+      "edits": 17,
+      "fail": 0,
+      "issues": 2,
+      "motions": 21,
+      "unknown": 2,
+      "volume_mm3": 37888.848
+    },
+    "scope": {
+      "external_approval": false,
+      "scope": "declared job hard checks, nominal CAM replay",
+      "unknown": [
+        "registration",
+        "topology",
+        "height",
+        "machine"
+      ]
+    }
+  },
+  "poses": {
+    "initial": {
+      "fail": 0,
+      "issues": 4,
+      "motions": 22,
+      "unknown": 4
+    },
+    "review_first": 4,
+    "selected": null,
+    "trials": [
+      {
+        "cold_match": true,
+        "electrical": "verified_candidate",
+        "failure": null,
+        "issues": {
+          "fail": 0,
+          "issues": 4,
+          "motions": 22,
+          "unknown": 4
+        },
+        "metrics": {
+          "accessible": 7,
+          "assembly_um": 600,
+          "cash": 3.0129,
+          "conversion_usd": 20.165,
+          "coverage_ppm": 1000000,
+          "dfa": 0,
+          "dfm": 0,
+          "drop": 2.21606935670081e-06,
+          "edge_um": 25,
+          "gain": -2.1271404570701216,
+          "length_um": 181323,
+          "total_usd": 23.1779,
+          "vias": 12
+        },
+        "pose": "18.125mm,14.625mm,90",
+        "resolved": [],
+        "status": "unknown"
+      },
+      {
+        "cold_match": null,
+        "electrical": "rejected",
+        "failure": "E_OVERLAP R1 at Pt(18250, 14625) ",
+        "metrics": {},
+        "pose": "18.250mm,14.625mm,90",
+        "status": "rejected"
+      },
+      {
+        "cold_match": null,
+        "electrical": "rejected",
+        "failure": "E_OVERLAP R1 at Pt(18250, 14625) ",
+        "metrics": {},
+        "pose": "18.250mm,14.625mm,270",
+        "status": "rejected"
+      },
+      {
+        "cold_match": true,
+        "electrical": "verified_candidate",
+        "failure": null,
+        "issues": {
+          "fail": 0,
+          "issues": 2,
+          "motions": 22,
+          "unknown": 2
+        },
+        "metrics": {
+          "accessible": 7,
+          "assembly_um": 600,
+          "cash": 3.0129,
+          "conversion_usd": 20.165,
+          "coverage_ppm": 1000000,
+          "dfa": 0,
+          "dfm": 0,
+          "drop": 4.146370384010099e-06,
+          "edge_um": 25,
+          "gain": -2.1271404570701216,
+          "length_um": 184838,
+          "total_usd": 23.1779,
+          "vias": 8
+        },
+        "pose": "17.875mm,14.625mm,90",
+        "resolved": [
+          "envelope_overlap",
+          "blocked_path"
+        ],
+        "status": "unknown"
+      },
+      {
+        "cold_match": true,
+        "electrical": "verified_candidate",
+        "failure": null,
+        "issues": {
+          "fail": 0,
+          "issues": 2,
+          "motions": 22,
+          "unknown": 2
+        },
+        "metrics": {
+          "accessible": 7,
+          "assembly_um": 600,
+          "cash": 3.0129,
+          "conversion_usd": 20.165,
+          "coverage_ppm": 1000000,
+          "dfa": 0,
+          "dfm": 0,
+          "drop": 2.1601000717141794e-06,
+          "edge_um": 25,
+          "gain": -2.1271404570701216,
+          "length_um": 182422,
+          "total_usd": 23.1779,
+          "vias": 8
+        },
+        "pose": "17.875mm,14.625mm,270",
+        "resolved": [
+          "envelope_overlap",
+          "blocked_path"
+        ],
+        "status": "unknown"
+      }
+    ]
+  },
+  "sense": {
+    "case": null,
+    "counts": {
+      "fail": 0,
+      "issues": 4,
+      "motions": 4,
+      "unknown": 4
+    },
+    "coverage": [
+      {
+        "basis": "max",
+        "body_um": [
+          5460.0,
+          5080.0,
+          2540.0
+        ],
+        "bounded_max": false,
+        "dimensions": [
+          [
+            4700,
+            5080,
+            5460
+          ],
+          [
+            null,
+            5080,
+            null
+          ],
+          [
+            null,
+            2540,
+            null
+          ]
+        ],
+        "frame": {
+          "at": [
+            5000.0,
+            16000.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "2f9cd1523b0c5cb1a464656e",
+        "mpn": "TSW-102-07-G-D",
+        "package": "TSW2x2",
+        "page": [
+          2,
+          5,
+          6
+        ],
+        "pin1_um": [
+          6270.0,
+          17270.0,
+          0.0
+        ],
+        "quality": "unknown",
+        "ref": "J1",
+        "revision": "DS straight double row -07",
+        "solder_um": 80,
+        "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+        "tail_below_pcb_um": 940.0,
+        "tip_above_surface_um": 8580.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          5460.0,
+          5080.0,
+          2540.0
+        ],
+        "bounded_max": false,
+        "dimensions": [
+          [
+            4700,
+            5080,
+            5460
+          ],
+          [
+            null,
+            5080,
+            null
+          ],
+          [
+            null,
+            2540,
+            null
+          ]
+        ],
+        "frame": {
+          "at": [
+            38750.0,
+            16875.0,
+            0.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "b6f1c191171d3fbb85bb3f40",
+        "mpn": "TSW-102-07-G-D",
+        "package": "TSW2x2",
+        "page": [
+          2,
+          5,
+          6
+        ],
+        "pin1_um": [
+          40020.0,
+          15605.0,
+          0.0
+        ],
+        "quality": "unknown",
+        "ref": "J2",
+        "revision": "DS straight double row -07",
+        "solder_um": 80,
+        "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+        "tail_below_pcb_um": 940.0,
+        "tip_above_surface_um": 8580.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          4000.0,
+          1650.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            12875.0,
+            22000.0,
+            -1600.0
+          ],
+          "axes": [
+            [
+              -0.0,
+              -1.0,
+              -0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              -0.0,
+              -0.0,
+              -1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "895f7f77512ea26699e6b968",
+        "mpn": "APT2012SRCPRV",
+        "package": "APT2012",
+        "page": null,
+        "pin1_um": [
+          12875.0,
+          23175.0,
+          -1600.0
+        ],
+        "quality": "estimate",
+        "ref": "D1",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          3300.0,
+          1850.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            11000.0,
+            17375.0,
+            -1600.0
+          ],
+          "axes": [
+            [
+              -0.0,
+              1.0,
+              -0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              -0.0,
+              -0.0,
+              -1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "4fefb874ec2bdc8a6015314f",
+        "mpn": "CRCW08051K00FKEA",
+        "package": "R0805",
+        "page": null,
+        "pin1_um": [
+          11000.0,
+          16400.0,
+          -1600.0
+        ],
+        "quality": "estimate",
+        "ref": "R1",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1350.0,
+          600.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1150,
+            1250,
+            1350
+          ],
+          [
+            400,
+            500,
+            600
+          ]
+        ],
+        "frame": {
+          "at": [
+            21875.0,
+            15125.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "f49b6349bf41d86e74ab0003",
+        "mpn": "ERA6AEB103V",
+        "package": "R0805",
+        "page": 3,
+        "pin1_um": [
+          20900.0,
+          15125.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "R2",
+        "revision": "2024-04-25 ERA6A",
+        "solder_um": 80,
+        "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+        "tip_above_surface_um": 680.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            32000.0,
+            16875.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "c41ff5b2376cb1c5a899fbb9",
+        "mpn": "C2012X7R2A104K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          32000.0,
+          15875.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C1",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+        "tip_above_surface_um": 1530.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            32250.0,
+            16750.0,
+            -1600.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              -0.0,
+              -0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -0.0,
+              -0.0,
+              -1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "81798af488a03f374950d4f8",
+        "mpn": "C2012X7R2A104K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          33250.0,
+          16750.0,
+          -1600.0
+        ],
+        "quality": "conditional",
+        "ref": "C2",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+        "tip_above_surface_um": 1530.0
+      }
+    ],
+    "electrical": {
+      "bottom": [
+        "D1",
+        "R1",
+        "C2",
+        "TP2"
+      ],
+      "cam": "exact_replay",
+      "pads": 22
+    },
+    "exchange": {
+      "closed_individual_meshes": true,
+      "error": {
+        "bounds": 0.0018477439880371094,
+        "frame": 0.0,
+        "origin": 3.637978807091713e-12,
+        "stl_glb": 0.0034570693969726562
+      },
+      "meshes": 17,
+      "objects": 52,
+      "reader": "trimesh 5.0.0",
+      "triangles": 7292
+    },
+    "fit": null,
+    "probes": [
+      {
+        "at": [
+          32000,
+          21875
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "GND",
+        "pin": "TP4.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          9875,
+          14125
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "IN",
+        "pin": "TP1.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          32000,
+          14000
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 4,
+        "net": "OUT",
+        "pin": "TP2.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          11000,
+          21875
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "VIN",
+        "pin": "TP3.1",
+        "role": "probe"
+      }
+    ],
+    "revision": "767954fb35d9fb6f30b9bf90982d1d91029d7c52a1e793f1b3c30e6490b76ee9",
+    "status": "unknown",
+    "summary": {
+      "dnp": [],
+      "mechanical_holes": 4,
+      "missing_or_partial": 4,
+      "pads": 22,
+      "placed": 7,
+      "probe_targets": 4,
+      "size_um": [
+        46000.0,
+        34000.0,
+        1600.0
+      ]
+    }
+  },
+  "sense-dnp": {
+    "case": null,
+    "counts": {
+      "fail": 0,
+      "issues": 4,
+      "motions": 4,
+      "unknown": 4
+    },
+    "coverage": [
+      {
+        "basis": "max",
+        "body_um": [
+          5460.0,
+          5080.0,
+          2540.0
+        ],
+        "bounded_max": false,
+        "dimensions": [
+          [
+            4700,
+            5080,
+            5460
+          ],
+          [
+            null,
+            5080,
+            null
+          ],
+          [
+            null,
+            2540,
+            null
+          ]
+        ],
+        "frame": {
+          "at": [
+            5000.0,
+            16000.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "2f9cd1523b0c5cb1a464656e",
+        "mpn": "TSW-102-07-G-D",
+        "package": "TSW2x2",
+        "page": [
+          2,
+          5,
+          6
+        ],
+        "pin1_um": [
+          6270.0,
+          17270.0,
+          0.0
+        ],
+        "quality": "unknown",
+        "ref": "J1",
+        "revision": "DS straight double row -07",
+        "solder_um": 80,
+        "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+        "tail_below_pcb_um": 940.0,
+        "tip_above_surface_um": 8580.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          5460.0,
+          5080.0,
+          2540.0
+        ],
+        "bounded_max": false,
+        "dimensions": [
+          [
+            4700,
+            5080,
+            5460
+          ],
+          [
+            null,
+            5080,
+            null
+          ],
+          [
+            null,
+            2540,
+            null
+          ]
+        ],
+        "frame": {
+          "at": [
+            38750.0,
+            16875.0,
+            0.0
+          ],
+          "axes": [
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "b6f1c191171d3fbb85bb3f40",
+        "mpn": "TSW-102-07-G-D",
+        "package": "TSW2x2",
+        "page": [
+          2,
+          5,
+          6
+        ],
+        "pin1_um": [
+          40020.0,
+          15605.0,
+          0.0
+        ],
+        "quality": "unknown",
+        "ref": "J2",
+        "revision": "DS straight double row -07",
+        "solder_um": 80,
+        "source": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+        "tail_below_pcb_um": 940.0,
+        "tip_above_surface_um": 8580.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          4000.0,
+          1650.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            12875.0,
+            22000.0,
+            -1600.0
+          ],
+          "axes": [
+            [
+              -0.0,
+              -1.0,
+              -0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              -0.0,
+              -0.0,
+              -1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "895f7f77512ea26699e6b968",
+        "mpn": "APT2012SRCPRV",
+        "package": "APT2012",
+        "page": null,
+        "pin1_um": [
+          12875.0,
+          23175.0,
+          -1600.0
+        ],
+        "quality": "estimate",
+        "ref": "D1",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          3300.0,
+          1850.0,
+          2000.0
+        ],
+        "bounded_max": false,
+        "dimensions": null,
+        "frame": {
+          "at": [
+            11000.0,
+            17375.0,
+            -1600.0
+          ],
+          "axes": [
+            [
+              -0.0,
+              1.0,
+              -0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              -0.0,
+              -0.0,
+              -1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "4fefb874ec2bdc8a6015314f",
+        "mpn": "CRCW08051K00FKEA",
+        "package": "R0805",
+        "page": null,
+        "pin1_um": [
+          11000.0,
+          16400.0,
+          -1600.0
+        ],
+        "quality": "estimate",
+        "ref": "R1",
+        "revision": null,
+        "solder_um": 80,
+        "source": "footprint courtyard and estimated height",
+        "tip_above_surface_um": 2080.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1350.0,
+          600.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1150,
+            1250,
+            1350
+          ],
+          [
+            400,
+            500,
+            600
+          ]
+        ],
+        "frame": {
+          "at": [
+            21875.0,
+            15125.0,
+            0.0
+          ],
+          "axes": [
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "f49b6349bf41d86e74ab0003",
+        "mpn": "ERA6AEB103V",
+        "package": "R0805",
+        "page": 3,
+        "pin1_um": [
+          20900.0,
+          15125.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "R2",
+        "revision": "2024-04-25 ERA6A",
+        "solder_um": 80,
+        "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDM0000/AOA0000C308.pdf",
+        "tip_above_surface_um": 680.0
+      },
+      {
+        "basis": "max",
+        "body_um": [
+          2200.0,
+          1450.0,
+          1450.0
+        ],
+        "bounded_max": true,
+        "dimensions": [
+          [
+            1800,
+            2000,
+            2200
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ],
+          [
+            1050,
+            1250,
+            1450
+          ]
+        ],
+        "frame": {
+          "at": [
+            32000.0,
+            16875.0,
+            0.0
+          ],
+          "axes": [
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "handedness": 1.0
+        },
+        "id": "c41ff5b2376cb1c5a899fbb9",
+        "mpn": "C2012X7R2A104K125AA",
+        "package": "C0805",
+        "page": null,
+        "pin1_um": [
+          32000.0,
+          15875.0,
+          0.0
+        ],
+        "quality": "conditional",
+        "ref": "C1",
+        "revision": "web dimensions, no revision displayed",
+        "solder_um": 80,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+        "tip_above_surface_um": 1530.0
+      }
+    ],
+    "electrical": {
+      "bottom": [
+        "D1",
+        "R1",
+        "TP2"
+      ],
+      "cam": "exact_replay",
+      "pads": 22
+    },
+    "exchange": {
+      "closed_individual_meshes": true,
+      "error": {
+        "bounds": 0.0018477439880371094,
+        "frame": 0.0,
+        "origin": 3.637978807091713e-12,
+        "stl_glb": 0.0034570693969726562
+      },
+      "meshes": 17,
+      "objects": 49,
+      "reader": "trimesh 5.0.0",
+      "triangles": 7256
+    },
+    "fit": null,
+    "probes": [
+      {
+        "at": [
+          9875,
+          14125
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "IN",
+        "pin": "TP1.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          32000,
+          14000
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 4,
+        "net": "OUT",
+        "pin": "TP2.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          32000,
+          21875
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "GND",
+        "pin": "TP4.1",
+        "role": "probe"
+      },
+      {
+        "at": [
+          11000,
+          21875
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "VIN",
+        "pin": "TP3.1",
+        "role": "probe"
+      }
+    ],
+    "revision": "2eeee138e7eeab56aaae94afaee4e9a234ade966c5ad08873f333607125a2d94",
+    "status": "unknown",
+    "summary": {
+      "dnp": [
+        "C2"
+      ],
+      "mechanical_holes": 4,
+      "missing_or_partial": 4,
+      "pads": 22,
+      "placed": 6,
+      "probe_targets": 4,
+      "size_um": [
+        46000.0,
+        34000.0,
+        1600.0
+      ]
+    }
+  }
+}

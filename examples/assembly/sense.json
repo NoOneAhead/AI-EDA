@@ -1,0 +1,16 @@
+{
+  "board": "output/v0.11.0/sense",
+  "clearance": 100,
+  "dimensions": "max",
+  "placement_tolerance": 50,
+  "probe": {
+    "diameter": 600,
+    "gap": 100,
+    "length": 6400,
+    "travel": 6500
+  },
+  "seating": {
+    "default": 80
+  },
+  "unit": "um"
+}

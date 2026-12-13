@@ -1,0 +1,153 @@
+{
+  "commit": true,
+  "interfaces": {
+    "base": {
+      "a": "pin/J1.1",
+      "b": "case/base",
+      "distance_um": 2060.0,
+      "remaining_um": 2010.0,
+      "tolerance_um": 50.0,
+      "witness": [
+        [
+          11770.0,
+          15980.0,
+          -2540.0
+        ],
+        [
+          11770.0,
+          15980.0,
+          -4600.0
+        ]
+      ]
+    },
+    "fastener": {
+      "a": "part/C6",
+      "b": "washer/H2",
+      "distance_um": 8736.096900780607,
+      "remaining_um": 8686.096900780607,
+      "tolerance_um": 50.0,
+      "witness": [
+        [
+          33225.0,
+          10775.0,
+          300.0
+        ],
+        [
+          40135.619650315595,
+          5430.589358170494,
+          300.0
+        ]
+      ]
+    },
+    "fixture": {
+      "a": "probe/TPM6.1",
+      "b": "part/U2",
+      "distance_um": 1493.9411919019167,
+      "remaining_um": 1443.9411919019167,
+      "tolerance_um": 50.0,
+      "witness": [
+        [
+          26872.905007493682,
+          9271.747792778175,
+          1472.1787709496373
+        ],
+        [
+          26240.0,
+          10625.0,
+          1472.178770949741
+        ]
+      ]
+    },
+    "lid": {
+      "a": "pin/J1.1",
+      "b": "case/lid",
+      "distance_um": 2025.5616505058542,
+      "remaining_um": 1975.5616505058542,
+      "tolerance_um": 50.0,
+      "witness": [
+        [
+          11664.441558441558,
+          15660.0,
+          8580.0
+        ],
+        [
+          11664.441558441558,
+          13910.0,
+          9600.0
+        ]
+      ]
+    },
+    "package": {
+      "a": "part/U1",
+      "b": "part/U2",
+      "distance_um": 850.0,
+      "remaining_um": 750.0,
+      "tolerance_um": 100.0,
+      "witness": [
+        [
+          25620.0,
+          16475.0,
+          805.0
+        ],
+        [
+          25620.0,
+          15625.0,
+          805.0
+        ]
+      ]
+    },
+    "plug": {
+      "a": "plug/J1",
+      "b": "case/lid",
+      "distance_um": 399.99999999999636,
+      "remaining_um": 399.99999999999636,
+      "tolerance_um": 0.0,
+      "witness": [
+        [
+          10500.0,
+          20190.000000000004,
+          10311.42857142857
+        ],
+        [
+          10500.0,
+          20590.0,
+          10311.42857142857
+        ]
+      ]
+    },
+    "wall": {
+      "a": "part/C5",
+      "b": "case/front",
+      "distance_um": 9125.0,
+      "remaining_um": 9075.0,
+      "tolerance_um": 50.0,
+      "witness": [
+        [
+          18000.0,
+          7525.0,
+          805.0
+        ],
+        [
+          18000.0,
+          -1600.0,
+          805.0
+        ]
+      ]
+    }
+  },
+  "raw_board": {
+    "dnp": [],
+    "mechanical_holes": 0,
+    "missing_or_partial": 6,
+    "pads": 22,
+    "placed": 6,
+    "probe_targets": 2,
+    "size_um": [
+      40000.0,
+      26000.0,
+      1600.0
+    ]
+  },
+  "rollback": true,
+  "tampering": "blocked"
+}

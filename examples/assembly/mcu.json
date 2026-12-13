@@ -1,0 +1,24 @@
+{
+  "board": "output/v0.12.0/cam/probe-stm32",
+  "case": {
+    "bottom": 3000,
+    "combine_openings": true,
+    "plug": {
+      "engagement": 3000,
+      "height": 9000,
+      "opening_gap": 500,
+      "overhang": 400,
+      "travel": 18000
+    },
+    "side": 1500,
+    "top": 11000,
+    "wall": 1800
+  },
+  "clearance": 100,
+  "dimensions": "max",
+  "placement_tolerance": 50,
+  "seating": {
+    "default": 80
+  },
+  "unit": "um"
+}

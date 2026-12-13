@@ -1,0 +1,77 @@
+{
+  "model": {
+    "body": {
+      "kind": "box",
+      "size": [
+        4000,
+        4000,
+        900
+      ]
+    },
+    "dimensions": [
+      [
+        4000,
+        4000,
+        4000
+      ],
+      [
+        4000,
+        4000,
+        4000
+      ],
+      [
+        900,
+        900,
+        900
+      ]
+    ],
+    "family": "bga",
+    "features": {
+      "ball": {
+        "at": [
+          -1500,
+          -1500,
+          200
+        ],
+        "grid": [
+          4,
+          4
+        ],
+        "pins": [
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "B1",
+          "B2",
+          "B3",
+          "B4",
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "D1",
+          "D2",
+          "D3",
+          "D4"
+        ],
+        "pitch": [
+          1000,
+          1000
+        ],
+        "role": "pin",
+        "seat": true,
+        "shape": {
+          "kind": "sphere",
+          "radius": 200
+        }
+      }
+    },
+    "id": "U1",
+    "level": "L2",
+    "source": "synthetic BGA fixture, not a vendor part",
+    "standoff": 400,
+    "unit": "um"
+  },
+  "op": "package"
+}

@@ -1,0 +1,75 @@
+{
+  "allow": [
+    "/objects/rib/at"
+  ],
+  "base": {
+    "clearance": 150,
+    "frozen": [
+      "jack"
+    ],
+    "objects": {
+      "jack": {
+        "at": [
+          3000,
+          0,
+          1500
+        ],
+        "role": "connector",
+        "shape": {
+          "kind": "box",
+          "size": [
+            2000,
+            2000,
+            3000
+          ]
+        }
+      },
+      "rib": {
+        "at": [
+          4300,
+          0,
+          1500
+        ],
+        "role": "rib",
+        "shape": {
+          "kind": "box",
+          "size": [
+            1500,
+            2000,
+            3000
+          ]
+        }
+      }
+    }
+  },
+  "op": "repair",
+  "out": "build/assembly/fix",
+  "revision": "ed5b735fae009fd6b9c9132a85c75afa6eb2e39ef921475793a3d84ba7040c58",
+  "variables": [
+    {
+      "cost": [
+        0,
+        1,
+        2
+      ],
+      "path": "/objects/rib/at",
+      "values": [
+        [
+          4800,
+          0,
+          1500
+        ],
+        [
+          4900,
+          0,
+          1500
+        ],
+        [
+          5100,
+          0,
+          1500
+        ]
+      ]
+    }
+  ]
+}

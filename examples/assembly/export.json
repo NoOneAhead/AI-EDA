@@ -1,0 +1,19 @@
+{
+  "design": "examples/assembly/edge.json",
+  "measure": [
+    [
+      "part/U1",
+      "part/U2"
+    ],
+    [
+      "pin/J1.1",
+      "case/base"
+    ],
+    [
+      "plug/J1",
+      "case/lid"
+    ]
+  ],
+  "op": "export",
+  "out": "build/edge-3d"
+}

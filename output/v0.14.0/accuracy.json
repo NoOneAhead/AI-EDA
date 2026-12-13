@@ -1,0 +1,678 @@
+{
+  "directed": [
+    {
+      "analytic_um": 0,
+      "error_um": 0.0,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 0.0,
+      "status": "computed",
+      "test": "box-0"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 0.0,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 0.0,
+      "status": "computed",
+      "test": "sphere-0"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 0.0,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 0.0,
+      "status": "computed",
+      "test": "cylinder-0"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 0.0,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 0.0,
+      "status": "computed",
+      "test": "box-1"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 0.0,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 0.0,
+      "status": "computed",
+      "test": "sphere-1"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 5.025277069470313e-17,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 5.025277069470313e-17,
+      "status": "computed",
+      "test": "cylinder-1"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 0.0,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 0.0,
+      "status": "computed",
+      "test": "box-2"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 0.0,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 0.0,
+      "status": "computed",
+      "test": "sphere-2"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 1.1102230246251565e-16,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 1.1102230246251565e-16,
+      "status": "computed",
+      "test": "cylinder-2"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 0.0,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 0.0,
+      "status": "computed",
+      "test": "box-3"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 0.0,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 0.0,
+      "status": "computed",
+      "test": "sphere-3"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 0.0,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 0.0,
+      "status": "computed",
+      "test": "cylinder-3"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 0.0,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 0.0,
+      "status": "computed",
+      "test": "box-4"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 0.0,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 0.0,
+      "status": "computed",
+      "test": "sphere-4"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 0.0,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 0.0,
+      "status": "computed",
+      "test": "cylinder-4"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 0.0,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 0.0,
+      "status": "computed",
+      "test": "box-5"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 0.0,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 0.0,
+      "status": "computed",
+      "test": "sphere-5"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 1.1102230246251565e-16,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 1.1102230246251565e-16,
+      "status": "computed",
+      "test": "cylinder-5"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 0.0,
+      "status": "computed",
+      "test": "box-6"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 0.0,
+      "status": "computed",
+      "test": "sphere-6"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 0.0,
+      "status": "computed",
+      "test": "cylinder-6"
+    },
+    {
+      "analytic_um": 0.00010000000000021103,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 0.00010000000000021103,
+      "status": "computed",
+      "test": "box-7"
+    },
+    {
+      "analytic_um": 0.00010000000000021103,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 0.00010000000000021103,
+      "status": "computed",
+      "test": "sphere-7"
+    },
+    {
+      "analytic_um": 0.00010000000000021103,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 0.00010000000000021103,
+      "status": "computed",
+      "test": "cylinder-7"
+    },
+    {
+      "analytic_um": 0.009999999999999787,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 0.009999999999999787,
+      "status": "computed",
+      "test": "box-8"
+    },
+    {
+      "analytic_um": 0.009999999999999787,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 0.009999999999999787,
+      "status": "computed",
+      "test": "sphere-8"
+    },
+    {
+      "analytic_um": 0.009999999999999787,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 0.009999999999999787,
+      "status": "computed",
+      "test": "cylinder-8"
+    },
+    {
+      "analytic_um": 0.10000000000000009,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 0.10000000000000009,
+      "status": "computed",
+      "test": "box-9"
+    },
+    {
+      "analytic_um": 0.10000000000000009,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 0.10000000000000009,
+      "status": "computed",
+      "test": "sphere-9"
+    },
+    {
+      "analytic_um": 0.10000000000000009,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 0.10000000000000009,
+      "status": "computed",
+      "test": "cylinder-9"
+    },
+    {
+      "analytic_um": 1,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 1.0,
+      "status": "computed",
+      "test": "box-10"
+    },
+    {
+      "analytic_um": 1,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 1.0,
+      "status": "computed",
+      "test": "sphere-10"
+    },
+    {
+      "analytic_um": 1,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 1.0,
+      "status": "computed",
+      "test": "cylinder-10"
+    },
+    {
+      "analytic_um": 3,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 3.0,
+      "status": "computed",
+      "test": "box-11"
+    },
+    {
+      "analytic_um": 3,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 3.0,
+      "status": "computed",
+      "test": "sphere-11"
+    },
+    {
+      "analytic_um": 3,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 3.0,
+      "status": "computed",
+      "test": "cylinder-11"
+    },
+    {
+      "analytic_um": 9998,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 9998.0,
+      "status": "computed",
+      "test": "box-12"
+    },
+    {
+      "analytic_um": 9998,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 9998.0,
+      "status": "computed",
+      "test": "sphere-12"
+    },
+    {
+      "analytic_um": 9998,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 9998.0,
+      "status": "computed",
+      "test": "cylinder-12"
+    },
+    {
+      "analytic_um": 1.0,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 1.0,
+      "status": "computed",
+      "test": "diag-0"
+    },
+    {
+      "analytic_um": 5.0,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 5.0,
+      "status": "computed",
+      "test": "diag-1"
+    },
+    {
+      "analytic_um": 7.810249675906654,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 7.810249675906654,
+      "status": "computed",
+      "test": "diag-2"
+    },
+    {
+      "analytic_um": 1.7320508075688772,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 1.7320508075688772,
+      "status": "computed",
+      "test": "diag-3"
+    },
+    {
+      "analytic_um": 0.0,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 0.0,
+      "status": "computed",
+      "test": "diag-4"
+    },
+    {
+      "analytic_um": 2.0,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 2.0,
+      "status": "computed",
+      "test": "diag-5"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 0.0,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 0.0,
+      "status": "computed",
+      "test": "foil-0"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 0.0,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 0.0,
+      "status": "computed",
+      "test": "foil-1"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 0.0,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 0.0,
+      "status": "computed",
+      "test": "foil-2"
+    },
+    {
+      "analytic_um": 0.0,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 0.0,
+      "status": "computed",
+      "test": "foil-3"
+    },
+    {
+      "analytic_um": 0.001,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 0.001,
+      "status": "computed",
+      "test": "foil-4"
+    },
+    {
+      "analytic_um": 0.999,
+      "error_um": 1.1102230246251565e-16,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 0.9990000000000001,
+      "status": "computed",
+      "test": "foil-5"
+    },
+    {
+      "analytic_um": 100.999,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 100.999,
+      "status": "computed",
+      "test": "foil-6"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 1.6653345369377348e-16,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 1.6653345369377348e-16,
+      "status": "computed",
+      "test": "rot-0"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 1.1102230246251565e-16,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 1.1102230246251565e-16,
+      "status": "computed",
+      "test": "rot-1"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 1.1857187100668868e-16,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 1.1857187100668868e-16,
+      "status": "computed",
+      "test": "rot-2"
+    },
+    {
+      "analytic_um": 0.5857864376269049,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 0.5857864376269049,
+      "status": "computed",
+      "test": "rot-3"
+    },
+    {
+      "analytic_um": 2.585786437626905,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 2.585786437626905,
+      "status": "computed",
+      "test": "rot-4"
+    },
+    {
+      "analytic_um": 6.585786437626905,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 6.585786437626905,
+      "status": "computed",
+      "test": "rot-5"
+    },
+    {
+      "analytic_um": 47.58578643762691,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 47.58578643762691,
+      "status": "computed",
+      "test": "rot-6"
+    },
+    {
+      "analytic_um": 497.5857864376269,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 497.5857864376269,
+      "status": "computed",
+      "test": "rot-7"
+    },
+    {
+      "analytic_um": 4,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 4.0,
+      "status": "computed",
+      "test": "slot-0"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 3.552713678800501e-15,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 3.552713678800501e-15,
+      "status": "computed",
+      "test": "slot-1"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 7.32410687763558e-15,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 7.32410687763558e-15,
+      "status": "computed",
+      "test": "slot-2"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 1.0049205034227015e-14,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 1.0049205034227015e-14,
+      "status": "computed",
+      "test": "slot-3"
+    },
+    {
+      "analytic_um": 9,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 9.0,
+      "status": "computed",
+      "test": "slot-4"
+    },
+    {
+      "analytic_um": 19,
+      "error_um": 7.105427357601002e-15,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 18.999999999999993,
+      "status": "computed",
+      "test": "slot-5"
+    },
+    {
+      "analytic_um": 0,
+      "error_um": 1.4211288389453755e-14,
+      "expected": true,
+      "intersects": true,
+      "measured_um": 1.4211288389453755e-14,
+      "status": "computed",
+      "test": "slot-6"
+    },
+    {
+      "analytic_um": 1,
+      "error_um": 0.0,
+      "expected": false,
+      "intersects": false,
+      "measured_um": 1.0,
+      "status": "computed",
+      "test": "slot-7"
+    },
+    {
+      "actual_um": 3000000.0,
+      "expected_um": 3000000.0,
+      "test": "m"
+    },
+    {
+      "actual_um": 3000.0,
+      "expected_um": 3000,
+      "test": "mm"
+    },
+    {
+      "actual_um": 76.19999999999999,
+      "expected_um": 76.19999999999999,
+      "test": "mil"
+    },
+    {
+      "actual_um": 76200.0,
+      "expected_um": 76200,
+      "test": "inch"
+    },
+    {
+      "actual_um": 3.0,
+      "expected_um": 3,
+      "test": "um"
+    },
+    {
+      "expected_inside": true,
+      "test": "tetra-0"
+    },
+    {
+      "expected_inside": false,
+      "test": "tetra-1"
+    },
+    {
+      "expected_inside": true,
+      "test": "tetra-2"
+    },
+    {
+      "expected_inside": true,
+      "test": "tetra-3"
+    },
+    {
+      "expected_inside": false,
+      "test": "tetra-4"
+    }
+  ],
+  "disagreements": [],
+  "summary": {
+    "directed": 78,
+    "distance_um": 1.4211288389453755e-14,
+    "false_negative": 0,
+    "false_positive": 0,
+    "invalid_mesh": 4,
+    "matrix_um": 1.9591115441051456e-11,
+    "motion": 128,
+    "random_obb": 512,
+    "random_overlap": 162,
+    "roundtrip_um": 1.8903492392224987e-11,
+    "seed": 1400,
+    "sweep_um": 4.901395584511192e-05,
+    "transforms": 128,
+    "unknown": 0
+  }
+}

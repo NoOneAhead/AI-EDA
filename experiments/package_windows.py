@@ -104,6 +104,12 @@ def package(dest):
     for group in ('edge-25-edge-50','edge-25-edge-100','edge-50-edge-100'):
         for name in ('index.html','pcb.svg','changes.svg','impact.svg','review.json','review.sha256'):
             patterns.append(f'output/v0.13.0/reports/{group}/{name}')
+    patterns.extend(['experiments/*_014.py','examples/assembly/*.json','library/mechanical/packages.a3lib'])
+    for name in ('accuracy','boards','faults','performance','margins'):
+        patterns.append(f'output/v0.14.0/{name}.json')
+    for name in ('edge','sense','adc','mcu'):
+        for file in ('assembly.json','assembly.stl','assembly.glb','index.html','manifest.json','report.json','review.sha256'):
+            patterns.append(f'output/v0.14.0/{name}/{file}')
     for pattern in patterns:
         paths = list(ROOT.glob(pattern))
         if not paths:
@@ -286,6 +292,34 @@ def smoke(archive, work):
     block=json.loads(answer.splitlines()[-1])['result']
     assert not block['isError'] and json.loads(block['content'][0]['text'])['semantic']=='equivalent'
     print('Portable review, ECO, merge, conflict, joint resolution, offline report and MCP passed')
+    def spatial(*args,success=True):
+        reply=subprocess.run([exe,'assembly',*args],capture_output=True,cwd=bundle,env=env,timeout=180)
+        assert reply.returncode==int(not success),reply.stdout[:500]
+        return json.loads(reply.stdout)
+    report=spatial('examples/assembly/check.json')
+    assert report['status']=='unknown' and report['counts']==dict(issues=2,unknown=2,fail=0,motions=21)
+    assert spatial('examples/assembly/merge.json',success=False)['first']['depth_lower_um']==450
+    assert spatial('examples/assembly/repair.json')['accepted']
+    assert spatial('examples/assembly/pcb-eco.json')['status']==['unknown']
+    for sample in ('edge','sense','adc','mcu'):
+        path=bundle/'output/v0.14.0'/sample
+        new=work/('export-'+sample)
+        cmd=dict(op='export',design='examples/assembly/'+sample+'.json',out=str(new))
+        if sample=='edge':
+            cmd['measure']=json.loads((bundle/'examples/assembly/export.json').read_bytes())['measure']
+        fresh=spatial(json.dumps(cmd))
+        assert fresh['status']=='unknown'
+        assert (new/'manifest.json').read_bytes()==(path/'manifest.json').read_bytes()
+        for name,digest in json.loads((path/'manifest.json').read_bytes())['sha256'].items():
+            assert hashlib.sha256((path/name).read_bytes()).hexdigest()==digest
+            assert (new/name).read_bytes()==(path/name).read_bytes()
+    call['params']['arguments']=dict(topic='assembly',query=dict(op='open',design='examples/assembly/edge.json'))
+    get=dict(call,id=3,params=dict(name='inspect',arguments=dict(topic='assembly',query=dict(op='probe',net='GND'))))
+    raw=('\n'.join(map(json.dumps,[hello,ready,call,get]))+'\n').encode()
+    answer=subprocess.check_output([exe,'mcp'],input=raw,env=env,cwd=bundle,timeout=30)
+    block=json.loads(answer.splitlines()[-1])['result']
+    assert not block['isError'] and json.loads(block['content'][0]['text'])['items'][0]['status']=='pass'
+    print('Portable 3D, repair, blocked merge, conditional PCB ECO, four bit-exact exchanges and MCP passed')
 
 
 def main():

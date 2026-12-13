@@ -1,0 +1,970 @@
+{
+  "blocked_jack": {
+    "after": "unknown",
+    "attempts": [
+      {
+        "patch": [
+          {
+            "path": "/case/openings/J1",
+            "set": [
+              10500,
+              17250
+            ]
+          }
+        ],
+        "status": "unknown"
+      }
+    ],
+    "before": "fail",
+    "cold_match": true,
+    "conditional": true,
+    "fault": {
+      "a": "plug/J1",
+      "actual_um": 1.8189894035458565e-12,
+      "at_fraction": 0.0,
+      "at_um": [
+        11096.010162109847,
+        18514.480289927305,
+        10311.428571428572
+      ],
+      "b": "case/lid",
+      "cause": "blocked_path",
+      "checked": 1,
+      "distance_um": 18000.0,
+      "geometry": {
+        "closest_um": [
+          [
+            11096.010162109847,
+            18514.480289927305,
+            10311.428571428572
+          ],
+          [
+            11096.010162109847,
+            18514.480289927305,
+            10311.42857142857
+          ]
+        ],
+        "contact": false,
+        "depth_lower_um": 0.0,
+        "distance_um": 1.8189894035458565e-12,
+        "intersects": true,
+        "numeric_gap_um": 1.8189894035458565e-12
+      },
+      "margin_um": 1.8189894035458565e-12,
+      "motion": "extract/J1",
+      "object": "plug/J1",
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "remaining_um": 18000.0,
+      "required_um": 0.0,
+      "rule": "A3.TRAVEL",
+      "safe_prefix_um": 0.0,
+      "scope": "declared shapes and tolerances",
+      "severity": "error",
+      "shortfall_um": 0.0,
+      "source": [
+        "declared plug envelope",
+        "declared case parameters"
+      ],
+      "status": "fail",
+      "suggestion": "move obstacle, resize opening or change sequence",
+      "tolerance_um": 0.0,
+      "travel_um": 0.0
+    },
+    "retained": [
+      "part/J1",
+      "part/J2"
+    ],
+    "winner": [
+      {
+        "after": [
+          10500,
+          17250
+        ],
+        "before": false,
+        "from": "A",
+        "path": "/case/openings/J1"
+      }
+    ]
+  },
+  "bottom_axis": {
+    "after": "pass",
+    "attempts": [
+      {
+        "patch": [
+          {
+            "path": "/objects/bottom/rotation",
+            "set": 0
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "patch": [
+          {
+            "path": "/objects/bottom/rotation",
+            "set": 90
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "patch": [
+          {
+            "path": "/objects/bottom/rotation",
+            "set": 180
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "patch": [
+          {
+            "path": "/objects/bottom/rotation",
+            "set": 270
+          }
+        ],
+        "status": "pass"
+      }
+    ],
+    "before": "fail",
+    "cold_match": true,
+    "conditional": false,
+    "fault": {
+      "a": "bottom",
+      "actual_um": 0.0,
+      "at_um": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "b": null,
+      "cause": "axis",
+      "constraint": "pin1",
+      "margin_um": -2.0,
+      "required_um": 2.0,
+      "rule": "A3.LIMIT",
+      "severity": "error",
+      "shortfall_um": 2.0,
+      "source": [
+        null,
+        null
+      ],
+      "status": "fail",
+      "suggestion": "restore the declared assembly frame",
+      "tolerance_um": 0.0
+    },
+    "retained": [],
+    "winner": [
+      {
+        "after": 270,
+        "before": 90,
+        "from": "A",
+        "path": "/objects/bottom/rotation"
+      }
+    ]
+  },
+  "joint": {
+    "after": "pass",
+    "attempts": [
+      {
+        "patch": [
+          {
+            "path": "/objects/rib/at",
+            "set": [
+              4850,
+              0,
+              1500
+            ]
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "patch": [
+          {
+            "path": "/objects/rib/at",
+            "set": [
+              4900,
+              0,
+              1500
+            ]
+          }
+        ],
+        "status": "pass"
+      }
+    ],
+    "before": "fail",
+    "branches": [
+      {
+        "first": null,
+        "revision": "8d73d76f2a66fa1916daf4131922c1d210dbe2dfdf2b8067622c161aad983bc0",
+        "status": "pass"
+      },
+      {
+        "first": null,
+        "revision": "0327a25bd920a866088dabfe1628dd9098b4b33aa22c0952e0f58e202e927a40",
+        "status": "pass"
+      }
+    ],
+    "cold_match": true,
+    "conditional": false,
+    "fault": {
+      "a": "jack",
+      "actual_um": 0.0,
+      "at_um": [
+        3775.0,
+        0.0,
+        1500.0
+      ],
+      "b": "rib",
+      "cause": "penetration",
+      "depth_lower_um": 450.0,
+      "geometry": {
+        "closest_um": [
+          [
+            3775.0,
+            0.0,
+            1500.0
+          ],
+          [
+            3775.0,
+            0.0,
+            1500.0
+          ]
+        ],
+        "contact": false,
+        "depth_lower_um": 450.0,
+        "distance_um": 0.0,
+        "intersects": true,
+        "numeric_gap_um": 0.0
+      },
+      "margin_um": -600.0,
+      "required_um": 150.0,
+      "rule": "A3.SPACE",
+      "severity": "error",
+      "shortfall_is_lower_bound": true,
+      "shortfall_um": 600.0,
+      "source": [
+        null,
+        null
+      ],
+      "status": "fail",
+      "suggestion": "increase local clearance or revise permitted pose",
+      "tolerance_um": 0.0
+    },
+    "retained": [],
+    "winner": [
+      {
+        "after": [
+          4900,
+          0,
+          1500
+        ],
+        "before": [
+          4300,
+          0,
+          1500
+        ],
+        "from": "A",
+        "path": "/objects/rib/at"
+      }
+    ]
+  },
+  "lid": {
+    "after": "unknown",
+    "attempts": [
+      {
+        "patch": [
+          {
+            "path": "/case/top",
+            "set": 1400
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "patch": [
+          {
+            "path": "/case/top",
+            "set": 9600
+          }
+        ],
+        "status": "unknown"
+      },
+      {
+        "patch": [
+          {
+            "path": "/case/top",
+            "set": 8730.0
+          }
+        ],
+        "status": "unknown"
+      }
+    ],
+    "before": "fail",
+    "cold_match": true,
+    "conditional": true,
+    "fault": {
+      "a": "case/lid",
+      "actual_um": 5.841335486668472e-12,
+      "at_um": [
+        4020.5254300611455,
+        4609.889366553891,
+        1638.7096774193549
+      ],
+      "b": "head/H1",
+      "cause": "penetration",
+      "depth_lower_um": 0.0,
+      "geometry": {
+        "closest_um": [
+          [
+            4020.5254300611437,
+            4609.889366553888,
+            1638.7096774193546
+          ],
+          [
+            4020.5254300611473,
+            4609.889366553893,
+            1638.709677419355
+          ]
+        ],
+        "contact": false,
+        "depth_lower_um": 0.0,
+        "distance_um": 5.841335486668472e-12,
+        "intersects": true,
+        "numeric_gap_um": 5.841335486668472e-12
+      },
+      "margin_um": -100.0,
+      "required_um": 100.0,
+      "rule": "A3.SPACE",
+      "severity": "error",
+      "shortfall_is_lower_bound": true,
+      "shortfall_um": 100.0,
+      "source": [
+        "declared case parameters",
+        "declared case parameters"
+      ],
+      "status": "fail",
+      "suggestion": "increase local clearance or revise permitted pose",
+      "tolerance_um": 0.0
+    },
+    "retained": [
+      "part/J1",
+      "part/J2"
+    ],
+    "winner": [
+      {
+        "after": 8730.0,
+        "before": 1300,
+        "from": "A",
+        "path": "/case/top"
+      }
+    ]
+  },
+  "mid_path": {
+    "after": "pass",
+    "attempts": [
+      {
+        "patch": [
+          {
+            "path": "/objects/guard/at",
+            "set": [
+              54,
+              25,
+              0
+            ]
+          }
+        ],
+        "status": "pass"
+      }
+    ],
+    "before": "fail",
+    "cold_match": true,
+    "conditional": false,
+    "fault": {
+      "a": "tool",
+      "actual_um": 0.0,
+      "at_fraction": 0.5149507522583008,
+      "at_um": [
+        53.99503761291504,
+        0.0,
+        0.0
+      ],
+      "b": "guard",
+      "cause": "blocked_path",
+      "checked": 1,
+      "distance_um": 100.0,
+      "geometry": {
+        "closest_um": [
+          [
+            53.99503761291504,
+            0.0,
+            0.0
+          ],
+          [
+            53.99503761291504,
+            0.0,
+            0.0
+          ]
+        ],
+        "contact": false,
+        "depth_lower_um": 7.522583008068295e-05,
+        "distance_um": 0.0,
+        "intersects": true,
+        "numeric_gap_um": 0.0
+      },
+      "margin_um": 0.0,
+      "motion": "insert",
+      "object": "tool",
+      "offset": [
+        51.49507522583008,
+        0.0,
+        0.0
+      ],
+      "remaining_um": 48.50492477416992,
+      "required_um": 0.0,
+      "rule": "A3.TRAVEL",
+      "safe_prefix_um": 51.49497985839844,
+      "scope": "declared shapes and tolerances",
+      "severity": "error",
+      "shortfall_um": 0.0,
+      "source": [
+        null,
+        null
+      ],
+      "status": "fail",
+      "suggestion": "move obstacle, resize opening or change sequence",
+      "tolerance_um": 0.0,
+      "travel_um": 51.49507522583008
+    },
+    "retained": [],
+    "winner": [
+      {
+        "after": [
+          54,
+          25,
+          0
+        ],
+        "before": [
+          54,
+          0,
+          0
+        ],
+        "from": "A",
+        "path": "/objects/guard/at"
+      }
+    ]
+  },
+  "missing": {
+    "action": "request dimensional evidence",
+    "after": "unknown",
+    "before": "unknown",
+    "fault": {
+      "a": "chip",
+      "actual_um": 0.0,
+      "at_um": [
+        5.0,
+        0.0,
+        0.0
+      ],
+      "b": null,
+      "cause": "missing_dimension",
+      "margin_um": 0.0,
+      "required_um": 0.0,
+      "rule": "A3.DATA",
+      "severity": "review",
+      "shortfall_um": 0.0,
+      "source": [
+        null,
+        null
+      ],
+      "status": "unknown",
+      "suggestion": "bind measured limits and seating height",
+      "tolerance_um": 0.0
+    }
+  },
+  "order": {
+    "after": "pass",
+    "attempts": [
+      {
+        "patch": [
+          {
+            "path": "/sequence",
+            "set": [
+              "board",
+              "lid"
+            ]
+          }
+        ],
+        "status": "pass"
+      }
+    ],
+    "before": "fail",
+    "cold_match": true,
+    "conditional": false,
+    "fault": {
+      "cause": "order",
+      "checked": 0,
+      "distance_um": 10.0,
+      "motion": "lid",
+      "object": "b",
+      "requires": "board",
+      "rule": "A3.ORDER",
+      "safe_prefix_um": 10.0,
+      "scope": "declared shapes and tolerances",
+      "status": "fail"
+    },
+    "retained": [],
+    "winner": [
+      {
+        "after": [
+          "board",
+          "lid"
+        ],
+        "before": [
+          "lid",
+          "board"
+        ],
+        "from": "A",
+        "path": "/sequence"
+      }
+    ]
+  },
+  "post": {
+    "after": "unknown",
+    "attempts": [
+      {
+        "patch": [
+          {
+            "path": "/case/posts/H1",
+            "set": [
+              4000,
+              4000
+            ]
+          }
+        ],
+        "status": "unknown"
+      }
+    ],
+    "before": "fail",
+    "cold_match": true,
+    "conditional": true,
+    "fault": {
+      "a": "post/H1",
+      "actual_um": -300.0,
+      "at_um": [
+        4350.0,
+        4000.0,
+        -3100.0
+      ],
+      "b": null,
+      "cause": "post_offset_or_diameter",
+      "margin_um": -300.0,
+      "required_um": 0.0,
+      "rule": "A3.FIT",
+      "severity": "error",
+      "shortfall_um": 300.0,
+      "source": [
+        "declared case parameters",
+        null
+      ],
+      "status": "fail",
+      "suggestion": "increase local clearance or revise permitted pose",
+      "tolerance_um": 0.0
+    },
+    "retained": [
+      "part/J1",
+      "part/J2"
+    ],
+    "winner": [
+      {
+        "after": [
+          4000,
+          4000
+        ],
+        "before": [
+          4350,
+          4000
+        ],
+        "from": "A",
+        "path": "/case/posts/H1"
+      }
+    ]
+  },
+  "probe": {
+    "after": "unknown",
+    "attempts": [
+      {
+        "patch": [
+          {
+            "path": "/objects/fixture/at",
+            "set": [
+              3300,
+              11000,
+              1750
+            ]
+          }
+        ],
+        "status": "unknown"
+      }
+    ],
+    "before": "fail",
+    "cold_match": true,
+    "conditional": true,
+    "fault": {
+      "a": "pcb",
+      "actual_um": 0.0,
+      "at_fraction": 0.6861313879489899,
+      "at_um": [
+        27817.86505043565,
+        25619.59263934841,
+        2699.9999919107986
+      ],
+      "b": "fixture",
+      "cause": "blocked_path",
+      "checked": 5,
+      "distance_um": 13700.0,
+      "geometry": {
+        "closest_um": [
+          [
+            27817.86505043565,
+            25619.59263934841,
+            2699.9999919107986
+          ],
+          [
+            27817.86505043565,
+            25619.59263934841,
+            2699.9999919107986
+          ]
+        ],
+        "contact": true,
+        "depth_lower_um": 0.0,
+        "distance_um": 0.0,
+        "intersects": false,
+        "numeric_gap_um": 0.0
+      },
+      "margin_um": 0.0,
+      "motion": "place_board",
+      "object": "pcb",
+      "offset": [
+        0.0,
+        0.0,
+        4299.999985098839
+      ],
+      "remaining_um": 4299.999985098839,
+      "required_um": 0.0,
+      "rule": "A3.TRAVEL",
+      "safe_prefix_um": 9399.999963864684,
+      "scope": "declared shapes and tolerances",
+      "severity": "error",
+      "shortfall_um": 0.0,
+      "source": [
+        "board + nominal stack",
+        null
+      ],
+      "status": "fail",
+      "suggestion": "move obstacle, resize opening or change sequence",
+      "tolerance_um": 0.0,
+      "travel_um": 9400.000014901161
+    },
+    "retained": [
+      "part/J1",
+      "part/J2",
+      "pcb"
+    ],
+    "winner": [
+      {
+        "after": [
+          3300,
+          11000,
+          1750
+        ],
+        "before": [
+          27625,
+          25375,
+          1750
+        ],
+        "from": "A",
+        "path": "/objects/fixture/at"
+      }
+    ]
+  },
+  "screw_head": {
+    "after": "unknown",
+    "attempts": [
+      {
+        "patch": [
+          {
+            "path": "/objects/aux/at",
+            "set": [
+              4000,
+              11500,
+              1400
+            ]
+          }
+        ],
+        "status": "unknown"
+      }
+    ],
+    "before": "fail",
+    "cold_match": true,
+    "conditional": true,
+    "fault": {
+      "a": "head/H1",
+      "actual_um": 4.547473508864641e-13,
+      "at_um": [
+        4020.236609769335,
+        3937.5267956495527,
+        1323.076923076923
+      ],
+      "b": "aux",
+      "cause": "penetration",
+      "depth_lower_um": 0.0,
+      "geometry": {
+        "closest_um": [
+          [
+            4020.2366097693352,
+            3937.5267956495527,
+            1323.076923076923
+          ],
+          [
+            4020.236609769335,
+            3937.5267956495527,
+            1323.076923076923
+          ]
+        ],
+        "contact": false,
+        "depth_lower_um": 0.0,
+        "distance_um": 4.547473508864641e-13,
+        "intersects": true,
+        "numeric_gap_um": 4.547473508864641e-13
+      },
+      "margin_um": -100.0,
+      "required_um": 100.0,
+      "rule": "A3.SPACE",
+      "severity": "error",
+      "shortfall_is_lower_bound": true,
+      "shortfall_um": 100.0,
+      "source": [
+        "declared case parameters",
+        null
+      ],
+      "status": "fail",
+      "suggestion": "increase local clearance or revise permitted pose",
+      "tolerance_um": 0.0
+    },
+    "retained": [
+      "part/J1",
+      "part/J2",
+      "pcb"
+    ],
+    "winner": [
+      {
+        "after": [
+          4000,
+          11500,
+          1400
+        ],
+        "before": [
+          4000,
+          4000,
+          1400
+        ],
+        "from": "A",
+        "path": "/objects/aux/at"
+      }
+    ]
+  },
+  "tail": {
+    "after": "unknown",
+    "attempts": [
+      {
+        "patch": [
+          {
+            "path": "/case/bottom",
+            "set": 3000
+          }
+        ],
+        "status": "unknown"
+      },
+      {
+        "patch": [
+          {
+            "path": "/case/bottom",
+            "set": 1090.0
+          }
+        ],
+        "status": "unknown"
+      }
+    ],
+    "before": "unknown",
+    "cold_match": true,
+    "conditional": true,
+    "fault": {
+      "a": "pin/J1.1",
+      "actual_um": 0.0,
+      "at_um": [
+        11770.0,
+        15980.0,
+        -2420.0
+      ],
+      "b": "case/base",
+      "cause": "envelope_overlap",
+      "depth_lower_um": 240.0,
+      "geometry": {
+        "closest_um": [
+          [
+            11770.0,
+            15980.0,
+            -2420.0
+          ],
+          [
+            11770.0,
+            15980.0,
+            -2420.0
+          ]
+        ],
+        "contact": false,
+        "depth_lower_um": 240.0,
+        "distance_um": 0.0,
+        "intersects": true,
+        "numeric_gap_um": 0.0
+      },
+      "margin_um": -390.0,
+      "required_um": 100.0,
+      "rule": "A3.SPACE",
+      "severity": "review",
+      "shortfall_is_lower_bound": true,
+      "shortfall_um": 340.0,
+      "source": [
+        "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+        "declared case parameters"
+      ],
+      "status": "unknown",
+      "suggestion": "increase local clearance or revise permitted pose",
+      "tolerance_um": 50.0
+    },
+    "retained": [
+      "part/J1",
+      "part/J2"
+    ],
+    "winner": [
+      {
+        "after": 1090.0,
+        "before": 700,
+        "from": "A",
+        "path": "/case/bottom"
+      }
+    ]
+  },
+  "tolerance": {
+    "after": "pass",
+    "attempts": [
+      {
+        "patch": [
+          {
+            "path": "/objects/b/at",
+            "set": [
+              3,
+              0,
+              0
+            ]
+          }
+        ],
+        "status": "unknown"
+      },
+      {
+        "patch": [
+          {
+            "path": "/objects/b/at",
+            "set": [
+              4,
+              0,
+              0
+            ]
+          }
+        ],
+        "status": "pass"
+      }
+    ],
+    "before": "unknown",
+    "cold_match": true,
+    "conditional": false,
+    "fault": {
+      "a": "a",
+      "actual_um": 1.0,
+      "at_um": [
+        1.5,
+        0.0,
+        0.0
+      ],
+      "b": "b",
+      "cause": "possible_interference",
+      "depth_lower_um": 0.0,
+      "geometry": {
+        "closest_um": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            2.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "contact": false,
+        "depth_lower_um": 0.0,
+        "distance_um": 1.0,
+        "intersects": false,
+        "numeric_gap_um": 0.0
+      },
+      "margin_um": -0.19999999999999996,
+      "required_um": 0.0,
+      "rule": "A3.SPACE",
+      "severity": "review",
+      "shortfall_um": 0.0,
+      "source": [
+        null,
+        null
+      ],
+      "status": "unknown",
+      "suggestion": "increase margin or bound tolerance",
+      "tolerance_um": 1.2
+    },
+    "retained": [],
+    "winner": [
+      {
+        "after": [
+          4,
+          0,
+          0
+        ],
+        "before": [
+          3,
+          0,
+          0
+        ],
+        "from": "A",
+        "path": "/objects/b/at"
+      }
+    ]
+  },
+  "unit": {
+    "action": "restore original synthetic source units and regenerate",
+    "after": "pass",
+    "before": "error",
+    "fault": {
+      "code": "E_3D",
+      "error": "E_3D model unit",
+      "hint": "Check the referenced declaration, identifiers and units",
+      "location": null,
+      "status": "error"
+    }
+  }
+}

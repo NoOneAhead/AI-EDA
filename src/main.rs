@@ -1,5 +1,6 @@
 #[cfg(test)]
 mod acceptance;
+mod assembly;
 mod catalog;
 mod check;
 mod cleanup;
@@ -41,12 +42,12 @@ use std::{
     process::ExitCode,
 };
 
-const USAGE: &str = "aieda review JSON | design_job DIR JSON | manufacture FILE JSON [--out DIR] | manufacturing_verify DIR | supply JSON_OR_FILE_OR_STDIN | component JSON | design FILE.intent [JSON] | generate FILE.intent [JSON] --out NEW_DIR | designcheck DIR | field JSON | physics FILE JSON | sim FILE [JSON] | simout FILE JSON NEW_DIR | simcheck DIR | synthesize JSON | spec [analog|mcu] | catalog [list|seal MPN|MPN [FIELD]] | footprint SPEC [ROT] | erc FILE | place FILE | eval FILE | profile FILE | stack FILE | quality FILE | space FILE JSON | repair FILE | analyze FILE | edit FILE JSON | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to place, eval, inspect, physics or export to replay a candidate.";
+const USAGE: &str = "aieda assembly JSON | review JSON | design_job DIR JSON | manufacture FILE JSON [--out DIR] | manufacturing_verify DIR | supply JSON_OR_FILE_OR_STDIN | component JSON | design FILE.intent [JSON] | generate FILE.intent [JSON] --out NEW_DIR | designcheck DIR | field JSON | physics FILE JSON | sim FILE [JSON] | simout FILE JSON NEW_DIR | simcheck DIR | synthesize JSON | spec [analog|mcu] | catalog [list|seal MPN|MPN [FIELD]] | footprint SPEC [ROT] | erc FILE | place FILE | eval FILE | profile FILE | stack FILE | quality FILE | space FILE JSON | repair FILE | analyze FILE | edit FILE JSON | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to place, eval, inspect, physics or export to replay a candidate.";
 fn cli(args: &[String]) -> Res<Value> {
     let read = |file: &str| -> Res<String> {
         let limit = if args
             .first()
-            .is_some_and(|v| v == "design_job" || v == "review")
+            .is_some_and(|v| matches!(v.as_str(), "design_job" | "review" | "assembly"))
         {
             4 * 1024 * 1024
         } else {
@@ -113,6 +114,15 @@ fn cli(args: &[String]) -> Res<Value> {
         )
     };
     match args {
+        [cmd, arg] if cmd == "assembly" => {
+            let raw = if arg.trim_start().starts_with('{') {
+                arg.clone()
+            } else {
+                read(arg)?
+            };
+            assembly::Session::default()
+                .run(&serde_json::from_str(&raw).map_err(|e| format!("E_3D {e}"))?)
+        }
         [cmd, arg] if cmd == "review" => {
             let raw = if arg.trim_start().starts_with('{') {
                 arg.clone()

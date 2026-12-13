@@ -1,0 +1,89 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-EDA · 装配审查</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;color:#203046;background:#f1f5f9}
+header,nav,main,.row{display:flex;align-items:center;gap:10px}header{height:64px;padding:0 22px;color:white;background:#11293a}
+b{font-size:18px;letter-spacing:1px}small{color:#678096}header small{color:#9ab2c5}header i{width:13px;height:20px;background:#60dfc6;transform:skew(-15deg);border-right:5px solid #2a978f}
+#status{margin-left:auto;font-weight:bold;color:#ffcf7e}main{height:calc(100vh - 64px);align-items:stretch;gap:0}article{flex:1;position:relative;min-width:0}aside{width:304px;overflow:auto;padding:20px;background:white;border-left:1px solid #d8e1eb}
+nav{position:absolute;top:16px;left:16px;flex-wrap:wrap;gap:5px}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #d2deea;border-radius:6px;padding:5px 9px;min-width:0;accent-color:#12796d}button{cursor:pointer}button:hover,button.on{background:#146c63;color:white}input[type=range],select,#key{width:100%}
+canvas{width:100%;height:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}h3{font-size:14px;margin:16px 0 7px}h3:first-child{margin-top:0}.group{border-bottom:1px solid #e6ecf2;padding-bottom:14px;margin-bottom:14px}label{display:flex;gap:6px;margin:5px 0;align-items:center}
+#probe,#detail,#findings{font-size:13px;overflow-wrap:anywhere;margin-top:8px}#findings button{text-align:left;font-size:12px;margin:3px 0;width:100%}#cutv{width:100px}
+footer{position:absolute;left:20px;bottom:14px;color:#4b6276;pointer-events:none;font-size:12px}#scale{border-bottom:2px solid #43637c;width:100px;margin-bottom:6px;text-align:center}
+@media(max-width:720px){main{display:block}article{height:58vh}aside{width:auto}header small{display:none}}
+</style>
+<header><i></i><b>AI-EDA</b>　装配审查 <small id="rev"></small><span id="status"></span></header>
+<main><article><canvas id="cv"></canvas><nav><button id="iso" class="on">等轴测</button><button id="top">俯视</button><button id="front">正视</button><button id="side">侧视</button><button id="reset">复位</button></nav>
+<footer><div id="scale"></div>拖动旋转　滚轮缩放　单击选取对象</footer></article>
+<aside><div class="group"><h3>装配体</h3><div id="metrics"></div><small>尺寸单位 mm · 仅限几何审查</small></div>
+<div class="group"><h3>对象与网络</h3><input id="key" placeholder="搜索位号、对象 ID 或网络"><select id="parts" aria-label="对象"></select><div id="detail"></div><div class="row"><button id="hide">隐藏所选</button><button id="all">全部恢复</button></div>
+<label><input type="checkbox" id="case">显示外壳与上盖</label><label><input type="checkbox" id="tools">显示夹具与插头</label><label><input type="checkbox" id="risks" checked>高亮干涉和待核实项</label>
+<h3>爆炸间距</h3><input id="explode" type="range" min="0" max="100" value="0"></div>
+<div class="group"><h3>任意剖切面</h3><label><input type="checkbox" id="cut">启用　法向量<input id="cutv" value="1,0,0"></label><input id="offset" type="range" min="-100" max="100" value="0"><small id="plane"></small></div>
+<div id="measures"></div><h3>间距与干涉</h3><div id="findings"></div><div id="probe"></div></aside></main>
+<script>
+"use strict";
+const D=__SCENE__,R=D.report,N=D.instances,$=id=>document.getElementById(id),C=$("cv"),ctx=C.getContext("2d");
+const dims=a=>a.map(v=>+(v*.001).toFixed(4)).join(" × "),out=(id,str)=>$(id).textContent=str;
+out("rev",R.revision.slice(0,12));out("status",R.status.toUpperCase()+" · "+R.counts.fail+" 违规  "+R.counts.unknown+" 待核实");
+out("metrics",N.length+" 个对象 · "+R.counts.motions+" 条路径\n"+(R.pcb?"PCB "+dims(R.pcb.size_um):dims(R.size)));$("metrics").style.whiteSpace="pre-line";
+const issues=R.issues,alertIds=new Set(issues.flatMap(x=>[x.a,x.b,x.object])),hidden=new Set();
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),norm=a=>Math.hypot(...a),unit=a=>a.map(v=>v/(norm(a)||1)),cross=(a,b)=>a.map((v,i)=>a[(i+1)%3]*b[(i+2)%3]-a[(i+2)%3]*b[(i+1)%3]);
+let yaw=.73,el=.58,zoom=1,W,H,ids,pending=false;
+const bounds=N.filter(x=>!x.tools).flatMap(x=>x.bounds),center=[0,1,2].map(i=>bounds.length?(Math.min(...bounds.map(b=>b[i]))+Math.max(...bounds.map(b=>b[i])))/2:0);
+const radius=Math.max(1,...(bounds.length?bounds:N.flatMap(x=>x.bounds)).map(v=>norm(sub(v,center))));
+function lookup(n){return [n.id,n.owner,n.net].join(" ").toLowerCase().includes($("key").value.trim().toLowerCase())}
+function list(){$("parts").replaceChildren(new Option("选择对象…",""));for(const n of N)if(lookup(n))$("parts").add(new Option(n.id,n.id));detail()}
+function detail(){let n=N.find(n=>n.id===$("parts").value);out("detail",n?[n.id,n.net,n.quality,dims(n.size)+" mm"].filter(Boolean).join(" · "):"");schedule()}
+function choose(id){$("key").value="";list();$("parts").value=id;detail()}
+$("key").oninput=list;$("parts").onchange=detail;
+$("hide").onclick=()=>{hidden.add($("parts").value);schedule()};$("all").onclick=()=>{hidden.clear();choose("")};
+for(const issue of issues){let b=document.createElement("button");b.textContent=[issue.rule,issue.a||issue.object,issue.b,issue.cause,issue.geometry?"间距 "+(issue.geometry.distance_um/1000).toFixed(4)+" mm":null].filter(Boolean).join(" · ");b.onclick=()=>{choose(issue.a||issue.object);$("case").checked=true;$("tools").checked=true;schedule()};$("findings").append(b)}
+if(!issues.length)out("findings","所建模型无违规");out("probe",Object.entries(R.motions).map(([k,v])=>k+" · "+v.status).join("\n"));$("probe").style.whiteSpace="pre-line";
+let dimension=null;
+for(const pair of R.measures||[]){
+ let b=document.createElement("button");
+ b.textContent=pair.a+" ↔ "+pair.b+" · "+(pair.distance_um*.001).toFixed(3)+" mm";
+ b.onclick=()=>{dimension=dimension===pair?null:pair;$("explode").value=0;$("case").checked=true;choose(pair.a);schedule()};
+ $("measures").append(b)
+}
+function schedule(){if(!pending){pending=true;requestAnimationFrame(draw)}}
+function draw(){
+pending=false;W=C.width=Math.max(1,Math.floor(C.clientWidth));H=C.height=Math.max(1,Math.floor(C.clientHeight));
+const image=ctx.createImageData(W,H),pix=image.data,depth=new Float32Array(W*H).fill(-Infinity);ids=new Int32Array(W*H).fill(-1);
+const sc=Math.min(W,H)*.42*zoom/radius,u=[Math.cos(yaw),Math.sin(yaw),0],v=[-u[1]*Math.sin(el),u[0]*Math.sin(el),Math.cos(el)],w=cross(u,v),normal=unit($("cutv").value.split(",").map(Number)),cut=$("cut").checked&&normal.length===3&&norm(normal)>.99,off=+$("offset").value*radius/100;
+out("plane",cut?" n · p = "+((off+dot(center,normal))/1000).toFixed(3)+" mm":"未剖切");out("scale",(0.1/sc).toFixed(2)+" mm");
+function project(p){return [W/2+dot(u,p)*sc,H/2-dot(v,p)*sc,dot(w,p),dot(normal,p)-off]}
+function tri(a,b,c,color,index){
+const ax=a[0],ay=a[1],bx=b[0],by=b[1],cx=c[0],cy=c[1],d=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(d)<1e-9)return;
+const l=Math.max(0,Math.ceil(Math.min(ax,bx,cx))),r=Math.min(W-1,Math.floor(Math.max(ax,bx,cx))),t=Math.max(0,Math.ceil(Math.min(ay,by,cy))),h=Math.min(H-1,Math.floor(Math.max(ay,by,cy)));
+const vector=p=>[p[0]/sc,p[1]/sc,p[2]],nn=unit(cross(vector(sub(b,a)),vector(sub(c,a)))),shade=.62+.42*Math.abs(dot(nn,[-.31,-.45,.84]));
+for(let y=t;y<=h;y++)for(let x=l;x<=r;x++){let i=y*W+x,f=((by-cy)*(x-cx)+(cx-bx)*(y-cy))/d,g=((cy-ay)*(x-cx)+(ax-cx)*(y-cy))/d,k=1-f-g;
+if(f< -1e-8||g< -1e-8||k< -1e-8||cut&&f*a[3]+g*b[3]+k*c[3]>0)continue;
+let z=f*a[2]+g*b[2]+k*c[2];if(z<depth[i]-(N[index].role==="pad"?.02:0))continue;depth[i]=z;ids[i]=index;for(let j=0;j<3;j++)pix[i*4+j]=color[j]*shade;pix[i*4+3]=255}}
+N.forEach((n,index)=>{
+if(hidden.has(n.id)||n.tools&&!$("tools").checked||n.id.startsWith("case/")&&!$("case").checked)return;
+let [pts,faces,color]=D.meshes[n.mesh],f=n.frame,emphasis=$("parts").value===n.id||$("key").value&&lookup(n);
+if($("risks").checked&&alertIds.has(n.id))color=[231,83,50];if(emphasis)color=[255,174,0];
+let lift=+($("explode").value)*radius*.003*(({lid:3,base:-2,head:2,washer:1.6,plug:3,component:1,pin:1,post:-1})[n.role]||0)*(n.role==="component"||n.role==="pin"?Math.sign(f.axes[2][2])||1:1);
+let vv=pts.map(p=>project(f.at.map((x,i)=>x-center[i]+(i===2?lift:0)+p[0]*f.axes[0][i]+p[1]*f.axes[1][i]+p[2]*f.axes[2][i])));
+for(let [a,b,c] of faces)tri(vv[a],vv[b],vv[c],color,index)});
+ctx.putImageData(image,0,0);
+if(dimension&&!+$("explode").value){
+ const [a,b]=dimension.closest_um.map(p=>project(sub(p,center)));
+ ctx.strokeStyle=ctx.fillStyle="#d24c2c";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+ for(let p of [a,b]){ctx.beginPath();ctx.arc(p[0],p[1],4,0,7);ctx.fill()}
+ ctx.font="bold 15px Segoe UI";ctx.lineWidth=4;ctx.strokeStyle="white";
+ const label=(dimension.distance_um*.001).toFixed(3)+" mm",x=(a[0]+b[0])*.5+10,y=(a[1]+b[1])*.5;
+ ctx.strokeText(label,x,y);ctx.fillText(label,x,y)
+}
+ctx.lineWidth=2;ctx.font="bold 12px Segoe UI";["X","Y","Z"].forEach((l,i)=>{let x=W-68,y=H-70;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+u[i]*32,y-v[i]*32);ctx.strokeStyle=ctx.fillStyle=["#d95543","#138e76","#3678c5"][i];ctx.stroke();ctx.fillText(l,x+u[i]*42,y-v[i]*42)});
+if($("risks").checked&&!+$("explode").value)for(let issue of issues)if(issue.geometry&&issue.at_um){const [x,y]=project(sub(issue.at_um,center));ctx.strokeStyle="#c63a26";ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.stroke();ctx.fillStyle="#822";ctx.fillText((issue.actual_um*.001).toFixed(3)+" mm",x+12,y)}
+}
+for(let [id,a,b] of [["iso",.73,.58],["top",0,Math.PI/2],["front",0,0],["side",Math.PI/2,0]])$(id).onclick=()=>{yaw=a;el=b;for(let x of document.querySelectorAll("nav button"))x.classList.toggle("on",x.id===id);schedule()};
+$("reset").onclick=()=>{dimension=null;zoom=1;$("explode").value=0;$("cut").checked=false;$("all").click();$("iso").click()};
+let drag=null;C.onpointerdown=e=>{drag=[e.clientX,e.clientY,yaw,el];C.setPointerCapture(e.pointerId)};
+C.onpointermove=e=>{if(drag){yaw=drag[2]-(e.clientX-drag[0])*.01;el=drag[3]+(e.clientY-drag[1])*.01;schedule()}};
+C.onpointerup=e=>{if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<3)choose(N[ids[Math.floor(e.offsetY)*W+Math.floor(e.offsetX)]]?.id||"");drag=null};
+C.onwheel=e=>{e.preventDefault();zoom=Math.min(30,Math.max(.15,zoom*Math.exp(-e.deltaY*.001)));schedule()};
+document.querySelector("aside").addEventListener("input",schedule);window.onresize=schedule;list();
+</script></html>

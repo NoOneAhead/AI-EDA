@@ -911,3 +911,14 @@ pub(super) fn api(q: &Value) -> Res<Value> {
         json!({"base":key,"status":result["status"],"accepted":result["accepted"],"changes":m.changes.len(),"conflicts":list(&result["conflicts"]).len(),"first":list(&result["conflicts"]).first(),"candidate_digest":digest(&merged),"state":result["solver"]["candidate"],"out":result["out"],"error":result["error"],"record":result["record"]["digest"]}),
     )
 }
+
+pub(super) fn assembly_merge(base: &Value, left: &Value, right: &Value) -> Res<Value> {
+    let mut m = Merge {
+        joint: false,
+        conflicts: vec![],
+        changes: vec![],
+        choices: &Value::Null,
+    };
+    let result = m.resolve("", base, left, right)?;
+    Ok(json!({"design":result,"conflicts":m.conflicts,"changes":m.changes}))
+}
