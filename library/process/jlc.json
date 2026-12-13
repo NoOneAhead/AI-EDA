@@ -1,0 +1,140 @@
+{
+  "id": "jlc",
+  "version": "2026.12.13.1",
+  "unit": "um",
+  "status": "public_subset",
+  "source": {
+    "pcb": "https://jlcpcb.com/capabilities/pcb-capabilities",
+    "smt": "https://jlcpcb.com/capabilities/pcb-assembly-capabilities",
+    "vcut": "https://jlcpcb.com/blog/v-cut-panelization-standards"
+  },
+  "observed": "2026-12-13",
+  "revision": "live page, revision not stated",
+  "scope": "FR4, 2 layer, outer 1 oz, green, no special via, economic SMT panel",
+  "limits": {
+    "width": 100,
+    "inner_width": null,
+    "gap": 100,
+    "smd_gap": 150,
+    "edge": 200,
+    "drill": 150,
+    "finished": null,
+    "via_ring": 50,
+    "pth_ring": 180,
+    "npth": 500,
+    "hole_hole": null,
+    "pth_pitch": 450,
+    "via_pitch": 200,
+    "inner_via": 200,
+    "inner_pth": 300,
+    "hole_cu": 200,
+    "pth_cu": 280,
+    "hole_edge": null,
+    "aspect_x100": null,
+    "slot": 1000,
+    "plated_slot": 500,
+    "router_radius": null,
+    "mask_bridge": 100,
+    "mask_expand": 0,
+    "silk_width": 150,
+    "silk_height": 1000,
+    "silk_pad": 150,
+    "assembly_gap": null,
+    "stencil": null,
+    "area_ratio_ppm": null,
+    "paste_gap": null,
+    "paste_min": null,
+    "probe": null,
+    "probe_pitch": null,
+    "probe_edge": null,
+    "probe_body": null,
+    "rail": 5000,
+    "fid": 1000,
+    "tooling": 2000,
+    "fid_edge": 3850,
+    "route_gap": 2000,
+    "vcut_edge": 400,
+    "vcut_min": 70000
+  },
+  "options": {
+    "min_size": [
+      3000,
+      3000
+    ],
+    "max_size": [
+      670000,
+      600000
+    ],
+    "layers": [
+      2,
+      4,
+      6,
+      8
+    ],
+    "thickness": [
+      400,
+      600,
+      800,
+      1000,
+      1200,
+      1600,
+      2000
+    ],
+    "copper": [
+      35,
+      70
+    ],
+    "finish": [
+      "HASL",
+      "ENIG",
+      "OSP"
+    ],
+    "panel_max": [
+      250000,
+      250000
+    ],
+    "impedance": null,
+    "methods": [
+      "route",
+      "vcut"
+    ],
+    "copper70": [
+      160,
+      160
+    ]
+  },
+  "panel_usd": null,
+  "multilayer": {
+    "width": 90,
+    "gap": 90,
+    "pth_ring": 150,
+    "plated_slot": 350,
+    "copper70": [
+      150,
+      150
+    ],
+    "max_size_4": [
+      663000,
+      593000
+    ],
+    "max_size_6plus": [
+      656000,
+      586000
+    ],
+    "inner_oz": [
+      0.5,
+      1,
+      2
+    ]
+  },
+  "notes": {
+    "annular": "absolute PTH minimum 1oz, 2oz 254um",
+    "via_ring": "radial via from stated 100um diameter difference, 75um preferred",
+    "drill": "exclude all exceptions",
+    "mask_expand": "1:1 allowed",
+    "mask_bridge": "green 1 oz pad spacing, confirm resulting web",
+    "smt": "economic 10-250 mm panel, 0.8-1.6mm, single face",
+    "tolerance": "PTH -80/+130, position +/-75, CNC regular +/-200, score +/-400",
+    "vcut": "straight through, at least 70x70, no 0.4mm"
+  }
+}

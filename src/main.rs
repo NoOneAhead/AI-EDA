@@ -16,6 +16,7 @@ mod footprint;
 mod knowledge;
 mod lang;
 mod mcp;
+mod mfg;
 mod model;
 mod modules;
 mod physics;
@@ -39,7 +40,7 @@ use std::{
     process::ExitCode,
 };
 
-const USAGE: &str = "aieda supply JSON_OR_FILE_OR_STDIN | component JSON | design FILE.intent [JSON] | generate FILE.intent [JSON] --out NEW_DIR | designcheck DIR | field JSON | physics FILE JSON | sim FILE [JSON] | simout FILE JSON NEW_DIR | simcheck DIR | synthesize JSON | spec [analog|mcu] | catalog [list|seal MPN|MPN [FIELD]] | footprint SPEC [ROT] | erc FILE | place FILE | eval FILE | profile FILE | stack FILE | quality FILE | space FILE JSON | repair FILE | analyze FILE | edit FILE JSON | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to place, eval, inspect, physics or export to replay a candidate.";
+const USAGE: &str = "aieda manufacture FILE JSON [--out DIR] | manufacturing_verify DIR | supply JSON_OR_FILE_OR_STDIN | component JSON | design FILE.intent [JSON] | generate FILE.intent [JSON] --out NEW_DIR | designcheck DIR | field JSON | physics FILE JSON | sim FILE [JSON] | simout FILE JSON NEW_DIR | simcheck DIR | synthesize JSON | spec [analog|mcu] | catalog [list|seal MPN|MPN [FIELD]] | footprint SPEC [ROT] | erc FILE | place FILE | eval FILE | profile FILE | stack FILE | quality FILE | space FILE JSON | repair FILE | analyze FILE | edit FILE JSON | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to place, eval, inspect, physics or export to replay a candidate.";
 fn cli(args: &[String]) -> Res<Value> {
     let read = |file: &str| -> Res<String> {
         let mut text = String::new();
@@ -88,7 +89,26 @@ fn cli(args: &[String]) -> Res<Value> {
         };
         Snapshot::build(code, None)
     };
+    let make = |file: &str, query: &str, out: Option<&str>| -> Res<Value> {
+        let raw = if query.trim_start().starts_with('{') {
+            query.to_owned()
+        } else {
+            read(query)?
+        };
+        let q = serde_json::from_str(&raw).map_err(|e| format!("E_QUERY {e}"))?;
+        mfg::request(
+            &std::rc::Rc::new(load(file)?),
+            &q,
+            out.map(Path::new),
+            &mut mfg::Cache::default(),
+        )
+    };
     match args {
+        [cmd, file, q] if cmd == "manufacture" => make(file, q, None),
+        [cmd, file, q, arg, dir] if cmd == "manufacture" && arg == "--out" => {
+            make(file, q, Some(dir))
+        }
+        [cmd, dir] if cmd == "manufacturing_verify" => mfg::verify(Path::new(dir)),
         [cmd, arg] if cmd == "supply" => {
             let mut raw = String::new();
             if arg.trim_start().starts_with('{') {

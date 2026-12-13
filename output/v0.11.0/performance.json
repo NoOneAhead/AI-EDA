@@ -1,0 +1,7088 @@
+{
+  "cases": {
+    "f405": {
+      "eval_ms": 1066.025,
+      "full": {
+        "bytes": {
+          "p50": 1140,
+          "p95": 1140,
+          "worst": 1140
+        },
+        "checks": 196181,
+        "copper_reuse": 0,
+        "errors": 0,
+        "n": 21,
+        "primitives": 8513,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 38662,
+            "in_bytes": 170,
+            "ms": 38.829,
+            "ok": true,
+            "out_bytes": 1139,
+            "reuse": false,
+            "server_us": 38722
+          },
+          {
+            "copper": false,
+            "elapsed_us": 39892,
+            "in_bytes": 170,
+            "ms": 40.0435,
+            "ok": true,
+            "out_bytes": 1139,
+            "reuse": false,
+            "server_us": 39940
+          },
+          {
+            "copper": false,
+            "elapsed_us": 35970,
+            "in_bytes": 170,
+            "ms": 36.2136,
+            "ok": true,
+            "out_bytes": 1139,
+            "reuse": false,
+            "server_us": 36014
+          },
+          {
+            "copper": false,
+            "elapsed_us": 34416,
+            "in_bytes": 171,
+            "ms": 34.6402,
+            "ok": true,
+            "out_bytes": 1140,
+            "reuse": false,
+            "server_us": 34500
+          },
+          {
+            "copper": false,
+            "elapsed_us": 37996,
+            "in_bytes": 171,
+            "ms": 38.1537,
+            "ok": true,
+            "out_bytes": 1140,
+            "reuse": false,
+            "server_us": 38040
+          },
+          {
+            "copper": false,
+            "elapsed_us": 35326,
+            "in_bytes": 171,
+            "ms": 35.5165,
+            "ok": true,
+            "out_bytes": 1140,
+            "reuse": false,
+            "server_us": 35384
+          },
+          {
+            "copper": false,
+            "elapsed_us": 35044,
+            "in_bytes": 171,
+            "ms": 35.2644,
+            "ok": true,
+            "out_bytes": 1140,
+            "reuse": false,
+            "server_us": 35174
+          },
+          {
+            "copper": false,
+            "elapsed_us": 33291,
+            "in_bytes": 171,
+            "ms": 33.4803,
+            "ok": true,
+            "out_bytes": 1140,
+            "reuse": false,
+            "server_us": 33337
+          },
+          {
+            "copper": false,
+            "elapsed_us": 34010,
+            "in_bytes": 171,
+            "ms": 34.141,
+            "ok": true,
+            "out_bytes": 1140,
+            "reuse": false,
+            "server_us": 34056
+          },
+          {
+            "copper": false,
+            "elapsed_us": 41235,
+            "in_bytes": 171,
+            "ms": 41.3574,
+            "ok": true,
+            "out_bytes": 1140,
+            "reuse": false,
+            "server_us": 41286
+          },
+          {
+            "copper": false,
+            "elapsed_us": 33104,
+            "in_bytes": 171,
+            "ms": 33.3372,
+            "ok": true,
+            "out_bytes": 1140,
+            "reuse": false,
+            "server_us": 33152
+          },
+          {
+            "copper": false,
+            "elapsed_us": 34524,
+            "in_bytes": 171,
+            "ms": 34.7499,
+            "ok": true,
+            "out_bytes": 1140,
+            "reuse": false,
+            "server_us": 34573
+          },
+          {
+            "copper": false,
+            "elapsed_us": 33709,
+            "in_bytes": 171,
+            "ms": 33.8591,
+            "ok": true,
+            "out_bytes": 1140,
+            "reuse": false,
+            "server_us": 33754
+          },
+          {
+            "copper": false,
+            "elapsed_us": 36452,
+            "in_bytes": 171,
+            "ms": 36.5955,
+            "ok": true,
+            "out_bytes": 1140,
+            "reuse": false,
+            "server_us": 36499
+          },
+          {
+            "copper": false,
+            "elapsed_us": 35888,
+            "in_bytes": 171,
+            "ms": 36.032,
+            "ok": true,
+            "out_bytes": 1140,
+            "reuse": false,
+            "server_us": 35935
+          },
+          {
+            "copper": false,
+            "elapsed_us": 38154,
+            "in_bytes": 171,
+            "ms": 38.275,
+            "ok": true,
+            "out_bytes": 1140,
+            "reuse": false,
+            "server_us": 38200
+          },
+          {
+            "copper": false,
+            "elapsed_us": 38516,
+            "in_bytes": 171,
+            "ms": 38.6944,
+            "ok": true,
+            "out_bytes": 1140,
+            "reuse": false,
+            "server_us": 38572
+          },
+          {
+            "copper": false,
+            "elapsed_us": 36415,
+            "in_bytes": 171,
+            "ms": 36.6027,
+            "ok": true,
+            "out_bytes": 1140,
+            "reuse": false,
+            "server_us": 36485
+          },
+          {
+            "copper": false,
+            "elapsed_us": 33237,
+            "in_bytes": 171,
+            "ms": 33.3607,
+            "ok": true,
+            "out_bytes": 1140,
+            "reuse": false,
+            "server_us": 33285
+          },
+          {
+            "copper": false,
+            "elapsed_us": 33651,
+            "in_bytes": 171,
+            "ms": 33.9286,
+            "ok": true,
+            "out_bytes": 1140,
+            "reuse": false,
+            "server_us": 33699
+          },
+          {
+            "copper": false,
+            "elapsed_us": 33136,
+            "in_bytes": 171,
+            "ms": 33.2515,
+            "ok": true,
+            "out_bytes": 1140,
+            "reuse": false,
+            "server_us": 33179
+          }
+        ],
+        "reused": 0,
+        "server_us": {
+          "p50": 35326,
+          "p95": 39892,
+          "worst": 41235
+        },
+        "wire_ms": {
+          "p50": 35.5165,
+          "p95": 40.0435,
+          "worst": 41.3574
+        }
+      },
+      "local": {
+        "bytes": {
+          "p50": 1137,
+          "p95": 1137,
+          "worst": 1139
+        },
+        "checks": 196180,
+        "copper_reuse": 20,
+        "errors": 0,
+        "n": 21,
+        "primitives": 8513,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 39560,
+            "in_bytes": 164,
+            "ms": 39.7204,
+            "ok": true,
+            "out_bytes": 1139,
+            "reuse": false,
+            "server_us": 39609
+          },
+          {
+            "copper": true,
+            "elapsed_us": 6863,
+            "in_bytes": 164,
+            "ms": 7.0267,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 6930
+          },
+          {
+            "copper": true,
+            "elapsed_us": 5325,
+            "in_bytes": 164,
+            "ms": 5.4813,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 5375
+          },
+          {
+            "copper": true,
+            "elapsed_us": 6211,
+            "in_bytes": 164,
+            "ms": 6.4453,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 6266
+          },
+          {
+            "copper": true,
+            "elapsed_us": 6401,
+            "in_bytes": 164,
+            "ms": 6.6413,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 6539
+          },
+          {
+            "copper": true,
+            "elapsed_us": 5496,
+            "in_bytes": 164,
+            "ms": 5.6191,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 5541
+          },
+          {
+            "copper": true,
+            "elapsed_us": 5897,
+            "in_bytes": 165,
+            "ms": 6.0556,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 5941
+          },
+          {
+            "copper": true,
+            "elapsed_us": 5619,
+            "in_bytes": 165,
+            "ms": 5.7631,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 5665
+          },
+          {
+            "copper": true,
+            "elapsed_us": 6070,
+            "in_bytes": 165,
+            "ms": 6.39,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 6126
+          },
+          {
+            "copper": true,
+            "elapsed_us": 5407,
+            "in_bytes": 165,
+            "ms": 5.5353,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 5454
+          },
+          {
+            "copper": true,
+            "elapsed_us": 5222,
+            "in_bytes": 165,
+            "ms": 5.4417,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 5273
+          },
+          {
+            "copper": true,
+            "elapsed_us": 5379,
+            "in_bytes": 165,
+            "ms": 5.5631,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 5424
+          },
+          {
+            "copper": true,
+            "elapsed_us": 6219,
+            "in_bytes": 165,
+            "ms": 6.4293,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 6266
+          },
+          {
+            "copper": true,
+            "elapsed_us": 5518,
+            "in_bytes": 165,
+            "ms": 5.7059,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 5569
+          },
+          {
+            "copper": true,
+            "elapsed_us": 5631,
+            "in_bytes": 165,
+            "ms": 5.7626,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 5681
+          },
+          {
+            "copper": true,
+            "elapsed_us": 5702,
+            "in_bytes": 165,
+            "ms": 5.8241,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 5749
+          },
+          {
+            "copper": true,
+            "elapsed_us": 6082,
+            "in_bytes": 165,
+            "ms": 6.2619,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 6127
+          },
+          {
+            "copper": true,
+            "elapsed_us": 6384,
+            "in_bytes": 165,
+            "ms": 6.5561,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 6455
+          },
+          {
+            "copper": true,
+            "elapsed_us": 5456,
+            "in_bytes": 165,
+            "ms": 5.7241,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 5528
+          },
+          {
+            "copper": true,
+            "elapsed_us": 6313,
+            "in_bytes": 165,
+            "ms": 6.4561,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 6360
+          },
+          {
+            "copper": true,
+            "elapsed_us": 5024,
+            "in_bytes": 165,
+            "ms": 5.2273,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 5072
+          }
+        ],
+        "reused": 0,
+        "server_us": {
+          "p50": 5702,
+          "p95": 6863,
+          "worst": 39560
+        },
+        "wire_ms": {
+          "p50": 5.8241,
+          "p95": 7.0267,
+          "worst": 39.7204
+        }
+      },
+      "mask": {
+        "bytes": {
+          "p50": 1141,
+          "p95": 1141,
+          "worst": 1144
+        },
+        "checks": 196085,
+        "copper_reuse": 20,
+        "errors": 0,
+        "n": 21,
+        "primitives": 8513,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 34518,
+            "in_bytes": 149,
+            "ms": 34.6683,
+            "ok": true,
+            "out_bytes": 1144,
+            "reuse": false,
+            "server_us": 34568
+          },
+          {
+            "copper": true,
+            "elapsed_us": 4850,
+            "in_bytes": 149,
+            "ms": 4.9883,
+            "ok": true,
+            "out_bytes": 1138,
+            "reuse": false,
+            "server_us": 4893
+          },
+          {
+            "copper": true,
+            "elapsed_us": 6123,
+            "in_bytes": 149,
+            "ms": 6.2611,
+            "ok": true,
+            "out_bytes": 1141,
+            "reuse": false,
+            "server_us": 6168
+          },
+          {
+            "copper": true,
+            "elapsed_us": 5026,
+            "in_bytes": 149,
+            "ms": 5.1828,
+            "ok": true,
+            "out_bytes": 1138,
+            "reuse": false,
+            "server_us": 5070
+          },
+          {
+            "copper": true,
+            "elapsed_us": 4645,
+            "in_bytes": 149,
+            "ms": 4.8576,
+            "ok": true,
+            "out_bytes": 1141,
+            "reuse": false,
+            "server_us": 4727
+          },
+          {
+            "copper": true,
+            "elapsed_us": 4724,
+            "in_bytes": 149,
+            "ms": 4.8412,
+            "ok": true,
+            "out_bytes": 1138,
+            "reuse": false,
+            "server_us": 4767
+          },
+          {
+            "copper": true,
+            "elapsed_us": 5006,
+            "in_bytes": 149,
+            "ms": 5.1145,
+            "ok": true,
+            "out_bytes": 1141,
+            "reuse": false,
+            "server_us": 5050
+          },
+          {
+            "copper": true,
+            "elapsed_us": 5448,
+            "in_bytes": 149,
+            "ms": 5.5979,
+            "ok": true,
+            "out_bytes": 1138,
+            "reuse": false,
+            "server_us": 5493
+          },
+          {
+            "copper": true,
+            "elapsed_us": 4960,
+            "in_bytes": 149,
+            "ms": 5.1414,
+            "ok": true,
+            "out_bytes": 1141,
+            "reuse": false,
+            "server_us": 5025
+          },
+          {
+            "copper": true,
+            "elapsed_us": 4744,
+            "in_bytes": 149,
+            "ms": 4.8802,
+            "ok": true,
+            "out_bytes": 1138,
+            "reuse": false,
+            "server_us": 4787
+          },
+          {
+            "copper": true,
+            "elapsed_us": 6043,
+            "in_bytes": 149,
+            "ms": 6.2216,
+            "ok": true,
+            "out_bytes": 1141,
+            "reuse": false,
+            "server_us": 6105
+          },
+          {
+            "copper": true,
+            "elapsed_us": 5376,
+            "in_bytes": 149,
+            "ms": 5.5538,
+            "ok": true,
+            "out_bytes": 1138,
+            "reuse": false,
+            "server_us": 5420
+          },
+          {
+            "copper": true,
+            "elapsed_us": 5132,
+            "in_bytes": 149,
+            "ms": 5.3,
+            "ok": true,
+            "out_bytes": 1141,
+            "reuse": false,
+            "server_us": 5181
+          },
+          {
+            "copper": true,
+            "elapsed_us": 5292,
+            "in_bytes": 149,
+            "ms": 5.4349,
+            "ok": true,
+            "out_bytes": 1138,
+            "reuse": false,
+            "server_us": 5340
+          },
+          {
+            "copper": true,
+            "elapsed_us": 4770,
+            "in_bytes": 149,
+            "ms": 4.9294,
+            "ok": true,
+            "out_bytes": 1141,
+            "reuse": false,
+            "server_us": 4814
+          },
+          {
+            "copper": true,
+            "elapsed_us": 4587,
+            "in_bytes": 149,
+            "ms": 4.7074,
+            "ok": true,
+            "out_bytes": 1138,
+            "reuse": false,
+            "server_us": 4631
+          },
+          {
+            "copper": true,
+            "elapsed_us": 4730,
+            "in_bytes": 149,
+            "ms": 4.9056,
+            "ok": true,
+            "out_bytes": 1141,
+            "reuse": false,
+            "server_us": 4785
+          },
+          {
+            "copper": true,
+            "elapsed_us": 4706,
+            "in_bytes": 149,
+            "ms": 4.8288,
+            "ok": true,
+            "out_bytes": 1138,
+            "reuse": false,
+            "server_us": 4758
+          },
+          {
+            "copper": true,
+            "elapsed_us": 5020,
+            "in_bytes": 149,
+            "ms": 5.1356,
+            "ok": true,
+            "out_bytes": 1141,
+            "reuse": false,
+            "server_us": 5066
+          },
+          {
+            "copper": true,
+            "elapsed_us": 8943,
+            "in_bytes": 149,
+            "ms": 9.1682,
+            "ok": true,
+            "out_bytes": 1138,
+            "reuse": false,
+            "server_us": 9049
+          },
+          {
+            "copper": true,
+            "elapsed_us": 7382,
+            "in_bytes": 149,
+            "ms": 7.5463,
+            "ok": true,
+            "out_bytes": 1141,
+            "reuse": false,
+            "server_us": 7430
+          }
+        ],
+        "reused": 0,
+        "server_us": {
+          "p50": 5020,
+          "p95": 8943,
+          "worst": 34518
+        },
+        "wire_ms": {
+          "p50": 5.1414,
+          "p95": 9.1682,
+          "worst": 34.6683
+        }
+      },
+      "pad": "U1.1",
+      "panel": {
+        "bytes": {
+          "p50": 1356,
+          "p95": 1358,
+          "worst": 1362
+        },
+        "checks": 196186,
+        "copper_reuse": 20,
+        "errors": 0,
+        "n": 21,
+        "primitives": 8513,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 42956,
+            "in_bytes": 220,
+            "ms": 43.0977,
+            "ok": true,
+            "out_bytes": 1362,
+            "reuse": false,
+            "server_us": 43009
+          },
+          {
+            "copper": true,
+            "elapsed_us": 911,
+            "in_bytes": 220,
+            "ms": 1.0594,
+            "ok": true,
+            "out_bytes": 1356,
+            "reuse": true,
+            "server_us": 955
+          },
+          {
+            "copper": true,
+            "elapsed_us": 802,
+            "in_bytes": 220,
+            "ms": 0.9205,
+            "ok": true,
+            "out_bytes": 1356,
+            "reuse": true,
+            "server_us": 845
+          },
+          {
+            "copper": true,
+            "elapsed_us": 807,
+            "in_bytes": 220,
+            "ms": 1.0257,
+            "ok": true,
+            "out_bytes": 1356,
+            "reuse": true,
+            "server_us": 895
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1326,
+            "in_bytes": 220,
+            "ms": 1.4937,
+            "ok": true,
+            "out_bytes": 1358,
+            "reuse": true,
+            "server_us": 1386
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1045,
+            "in_bytes": 220,
+            "ms": 1.1807,
+            "ok": true,
+            "out_bytes": 1358,
+            "reuse": true,
+            "server_us": 1091
+          },
+          {
+            "copper": true,
+            "elapsed_us": 806,
+            "in_bytes": 220,
+            "ms": 0.921,
+            "ok": true,
+            "out_bytes": 1356,
+            "reuse": true,
+            "server_us": 849
+          },
+          {
+            "copper": true,
+            "elapsed_us": 772,
+            "in_bytes": 220,
+            "ms": 0.8604,
+            "ok": true,
+            "out_bytes": 1356,
+            "reuse": true,
+            "server_us": 816
+          },
+          {
+            "copper": true,
+            "elapsed_us": 764,
+            "in_bytes": 220,
+            "ms": 0.8748,
+            "ok": true,
+            "out_bytes": 1356,
+            "reuse": true,
+            "server_us": 808
+          },
+          {
+            "copper": true,
+            "elapsed_us": 763,
+            "in_bytes": 220,
+            "ms": 0.9741,
+            "ok": true,
+            "out_bytes": 1356,
+            "reuse": true,
+            "server_us": 806
+          },
+          {
+            "copper": true,
+            "elapsed_us": 867,
+            "in_bytes": 220,
+            "ms": 0.9945,
+            "ok": true,
+            "out_bytes": 1356,
+            "reuse": true,
+            "server_us": 911
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1068,
+            "in_bytes": 220,
+            "ms": 1.221,
+            "ok": true,
+            "out_bytes": 1358,
+            "reuse": true,
+            "server_us": 1113
+          },
+          {
+            "copper": true,
+            "elapsed_us": 858,
+            "in_bytes": 220,
+            "ms": 0.9857,
+            "ok": true,
+            "out_bytes": 1356,
+            "reuse": true,
+            "server_us": 903
+          },
+          {
+            "copper": true,
+            "elapsed_us": 794,
+            "in_bytes": 220,
+            "ms": 0.8999,
+            "ok": true,
+            "out_bytes": 1356,
+            "reuse": true,
+            "server_us": 837
+          },
+          {
+            "copper": true,
+            "elapsed_us": 817,
+            "in_bytes": 220,
+            "ms": 0.9327,
+            "ok": true,
+            "out_bytes": 1356,
+            "reuse": true,
+            "server_us": 860
+          },
+          {
+            "copper": true,
+            "elapsed_us": 805,
+            "in_bytes": 220,
+            "ms": 0.8916,
+            "ok": true,
+            "out_bytes": 1356,
+            "reuse": true,
+            "server_us": 848
+          },
+          {
+            "copper": true,
+            "elapsed_us": 808,
+            "in_bytes": 220,
+            "ms": 0.9354,
+            "ok": true,
+            "out_bytes": 1356,
+            "reuse": true,
+            "server_us": 855
+          },
+          {
+            "copper": true,
+            "elapsed_us": 880,
+            "in_bytes": 220,
+            "ms": 1.0766,
+            "ok": true,
+            "out_bytes": 1356,
+            "reuse": true,
+            "server_us": 972
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1293,
+            "in_bytes": 220,
+            "ms": 1.4457,
+            "ok": true,
+            "out_bytes": 1358,
+            "reuse": true,
+            "server_us": 1363
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1168,
+            "in_bytes": 220,
+            "ms": 1.311,
+            "ok": true,
+            "out_bytes": 1358,
+            "reuse": true,
+            "server_us": 1236
+          },
+          {
+            "copper": true,
+            "elapsed_us": 830,
+            "in_bytes": 220,
+            "ms": 0.9327,
+            "ok": true,
+            "out_bytes": 1356,
+            "reuse": true,
+            "server_us": 874
+          }
+        ],
+        "reused": 20,
+        "server_us": {
+          "p50": 830,
+          "p95": 1326,
+          "worst": 42956
+        },
+        "wire_ms": {
+          "p50": 0.9857,
+          "p95": 1.4937,
+          "worst": 43.0977
+        }
+      },
+      "peak_bytes": 53440512,
+      "point": {
+        "bytes": {
+          "p50": 1262,
+          "p95": 1262,
+          "worst": 1268
+        },
+        "checks": 196181,
+        "copper_reuse": 20,
+        "errors": 0,
+        "n": 21,
+        "primitives": 8513,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 33021,
+            "in_bytes": 179,
+            "ms": 33.2051,
+            "ok": true,
+            "out_bytes": 1268,
+            "reuse": false,
+            "server_us": 33067
+          },
+          {
+            "copper": true,
+            "elapsed_us": 826,
+            "in_bytes": 176,
+            "ms": 1.0407,
+            "ok": true,
+            "out_bytes": 1262,
+            "reuse": true,
+            "server_us": 871
+          },
+          {
+            "copper": true,
+            "elapsed_us": 606,
+            "in_bytes": 179,
+            "ms": 0.7517,
+            "ok": true,
+            "out_bytes": 1262,
+            "reuse": true,
+            "server_us": 650
+          },
+          {
+            "copper": true,
+            "elapsed_us": 702,
+            "in_bytes": 176,
+            "ms": 0.873,
+            "ok": true,
+            "out_bytes": 1262,
+            "reuse": true,
+            "server_us": 750
+          },
+          {
+            "copper": true,
+            "elapsed_us": 603,
+            "in_bytes": 179,
+            "ms": 0.7843,
+            "ok": true,
+            "out_bytes": 1262,
+            "reuse": true,
+            "server_us": 647
+          },
+          {
+            "copper": true,
+            "elapsed_us": 748,
+            "in_bytes": 176,
+            "ms": 0.8537,
+            "ok": true,
+            "out_bytes": 1262,
+            "reuse": true,
+            "server_us": 792
+          },
+          {
+            "copper": true,
+            "elapsed_us": 601,
+            "in_bytes": 179,
+            "ms": 0.7555,
+            "ok": true,
+            "out_bytes": 1262,
+            "reuse": true,
+            "server_us": 645
+          },
+          {
+            "copper": true,
+            "elapsed_us": 735,
+            "in_bytes": 176,
+            "ms": 0.914,
+            "ok": true,
+            "out_bytes": 1262,
+            "reuse": true,
+            "server_us": 780
+          },
+          {
+            "copper": true,
+            "elapsed_us": 594,
+            "in_bytes": 179,
+            "ms": 0.7257,
+            "ok": true,
+            "out_bytes": 1262,
+            "reuse": true,
+            "server_us": 638
+          },
+          {
+            "copper": true,
+            "elapsed_us": 709,
+            "in_bytes": 176,
+            "ms": 0.8713,
+            "ok": true,
+            "out_bytes": 1262,
+            "reuse": true,
+            "server_us": 752
+          },
+          {
+            "copper": true,
+            "elapsed_us": 591,
+            "in_bytes": 179,
+            "ms": 0.74,
+            "ok": true,
+            "out_bytes": 1262,
+            "reuse": true,
+            "server_us": 635
+          },
+          {
+            "copper": true,
+            "elapsed_us": 696,
+            "in_bytes": 176,
+            "ms": 0.845,
+            "ok": true,
+            "out_bytes": 1262,
+            "reuse": true,
+            "server_us": 739
+          },
+          {
+            "copper": true,
+            "elapsed_us": 614,
+            "in_bytes": 179,
+            "ms": 0.7656,
+            "ok": true,
+            "out_bytes": 1262,
+            "reuse": true,
+            "server_us": 659
+          },
+          {
+            "copper": true,
+            "elapsed_us": 714,
+            "in_bytes": 176,
+            "ms": 0.8405,
+            "ok": true,
+            "out_bytes": 1262,
+            "reuse": true,
+            "server_us": 757
+          },
+          {
+            "copper": true,
+            "elapsed_us": 594,
+            "in_bytes": 179,
+            "ms": 0.7294,
+            "ok": true,
+            "out_bytes": 1262,
+            "reuse": true,
+            "server_us": 638
+          },
+          {
+            "copper": true,
+            "elapsed_us": 703,
+            "in_bytes": 176,
+            "ms": 0.8625,
+            "ok": true,
+            "out_bytes": 1262,
+            "reuse": true,
+            "server_us": 747
+          },
+          {
+            "copper": true,
+            "elapsed_us": 591,
+            "in_bytes": 179,
+            "ms": 0.7433,
+            "ok": true,
+            "out_bytes": 1262,
+            "reuse": true,
+            "server_us": 636
+          },
+          {
+            "copper": true,
+            "elapsed_us": 695,
+            "in_bytes": 176,
+            "ms": 0.8341,
+            "ok": true,
+            "out_bytes": 1262,
+            "reuse": true,
+            "server_us": 741
+          },
+          {
+            "copper": true,
+            "elapsed_us": 593,
+            "in_bytes": 179,
+            "ms": 0.7024,
+            "ok": true,
+            "out_bytes": 1262,
+            "reuse": true,
+            "server_us": 637
+          },
+          {
+            "copper": true,
+            "elapsed_us": 716,
+            "in_bytes": 176,
+            "ms": 0.8107,
+            "ok": true,
+            "out_bytes": 1262,
+            "reuse": true,
+            "server_us": 760
+          },
+          {
+            "copper": true,
+            "elapsed_us": 716,
+            "in_bytes": 179,
+            "ms": 0.8197,
+            "ok": true,
+            "out_bytes": 1262,
+            "reuse": true,
+            "server_us": 761
+          }
+        ],
+        "reused": 20,
+        "server_us": {
+          "p50": 696,
+          "p95": 826,
+          "worst": 33021
+        },
+        "wire_ms": {
+          "p50": 0.8197,
+          "p95": 1.0407,
+          "worst": 33.2051
+        }
+      }
+    },
+    "industrial": {
+      "eval_ms": 63.4759,
+      "full": {
+        "bytes": {
+          "p50": 1133,
+          "p95": 1133,
+          "worst": 1133
+        },
+        "checks": 11556,
+        "copper_reuse": 0,
+        "errors": 0,
+        "n": 21,
+        "primitives": 1534,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 4518,
+            "in_bytes": 170,
+            "ms": 4.6149,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 4534
+          },
+          {
+            "copper": false,
+            "elapsed_us": 3866,
+            "in_bytes": 170,
+            "ms": 4.0175,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 3880
+          },
+          {
+            "copper": false,
+            "elapsed_us": 3985,
+            "in_bytes": 170,
+            "ms": 4.1178,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 4002
+          },
+          {
+            "copper": false,
+            "elapsed_us": 4928,
+            "in_bytes": 171,
+            "ms": 5.0192,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 4947
+          },
+          {
+            "copper": false,
+            "elapsed_us": 4633,
+            "in_bytes": 171,
+            "ms": 4.7313,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 4649
+          },
+          {
+            "copper": false,
+            "elapsed_us": 4328,
+            "in_bytes": 171,
+            "ms": 4.4404,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 4342
+          },
+          {
+            "copper": false,
+            "elapsed_us": 3769,
+            "in_bytes": 171,
+            "ms": 3.8802,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 3783
+          },
+          {
+            "copper": false,
+            "elapsed_us": 3715,
+            "in_bytes": 171,
+            "ms": 3.8333,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 3729
+          },
+          {
+            "copper": false,
+            "elapsed_us": 3725,
+            "in_bytes": 171,
+            "ms": 3.9144,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 3745
+          },
+          {
+            "copper": false,
+            "elapsed_us": 3827,
+            "in_bytes": 171,
+            "ms": 3.9334,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 3842
+          },
+          {
+            "copper": false,
+            "elapsed_us": 3914,
+            "in_bytes": 171,
+            "ms": 4.0298,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 3929
+          },
+          {
+            "copper": false,
+            "elapsed_us": 4262,
+            "in_bytes": 171,
+            "ms": 4.3921,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 4277
+          },
+          {
+            "copper": false,
+            "elapsed_us": 4020,
+            "in_bytes": 171,
+            "ms": 4.1276,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 4033
+          },
+          {
+            "copper": false,
+            "elapsed_us": 3826,
+            "in_bytes": 171,
+            "ms": 3.9366,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 3839
+          },
+          {
+            "copper": false,
+            "elapsed_us": 3869,
+            "in_bytes": 171,
+            "ms": 3.9727,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 3883
+          },
+          {
+            "copper": false,
+            "elapsed_us": 3999,
+            "in_bytes": 171,
+            "ms": 4.1216,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 4014
+          },
+          {
+            "copper": false,
+            "elapsed_us": 3992,
+            "in_bytes": 171,
+            "ms": 4.1028,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 4007
+          },
+          {
+            "copper": false,
+            "elapsed_us": 3729,
+            "in_bytes": 171,
+            "ms": 3.8422,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 3749
+          },
+          {
+            "copper": false,
+            "elapsed_us": 3981,
+            "in_bytes": 171,
+            "ms": 4.1414,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 3995
+          },
+          {
+            "copper": false,
+            "elapsed_us": 4003,
+            "in_bytes": 171,
+            "ms": 4.1406,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 4018
+          },
+          {
+            "copper": false,
+            "elapsed_us": 3949,
+            "in_bytes": 171,
+            "ms": 4.0745,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 3969
+          }
+        ],
+        "reused": 0,
+        "server_us": {
+          "p50": 3981,
+          "p95": 4633,
+          "worst": 4928
+        },
+        "wire_ms": {
+          "p50": 4.1028,
+          "p95": 4.7313,
+          "worst": 5.0192
+        }
+      },
+      "local": {
+        "bytes": {
+          "p50": 1130,
+          "p95": 1132,
+          "worst": 1132
+        },
+        "checks": 11556,
+        "copper_reuse": 20,
+        "errors": 0,
+        "n": 21,
+        "primitives": 1534,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 4181,
+            "in_bytes": 164,
+            "ms": 4.3156,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 4197
+          },
+          {
+            "copper": true,
+            "elapsed_us": 947,
+            "in_bytes": 164,
+            "ms": 1.0551,
+            "ok": true,
+            "out_bytes": 1129,
+            "reuse": false,
+            "server_us": 960
+          },
+          {
+            "copper": true,
+            "elapsed_us": 885,
+            "in_bytes": 164,
+            "ms": 0.9897,
+            "ok": true,
+            "out_bytes": 1129,
+            "reuse": false,
+            "server_us": 897
+          },
+          {
+            "copper": true,
+            "elapsed_us": 964,
+            "in_bytes": 164,
+            "ms": 1.043,
+            "ok": true,
+            "out_bytes": 1129,
+            "reuse": false,
+            "server_us": 977
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1010,
+            "in_bytes": 164,
+            "ms": 1.1167,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 1027
+          },
+          {
+            "copper": true,
+            "elapsed_us": 917,
+            "in_bytes": 164,
+            "ms": 1.0565,
+            "ok": true,
+            "out_bytes": 1129,
+            "reuse": false,
+            "server_us": 929
+          },
+          {
+            "copper": true,
+            "elapsed_us": 853,
+            "in_bytes": 165,
+            "ms": 0.9512,
+            "ok": true,
+            "out_bytes": 1130,
+            "reuse": false,
+            "server_us": 866
+          },
+          {
+            "copper": true,
+            "elapsed_us": 840,
+            "in_bytes": 165,
+            "ms": 0.9198,
+            "ok": true,
+            "out_bytes": 1130,
+            "reuse": false,
+            "server_us": 853
+          },
+          {
+            "copper": true,
+            "elapsed_us": 801,
+            "in_bytes": 165,
+            "ms": 0.8879,
+            "ok": true,
+            "out_bytes": 1130,
+            "reuse": false,
+            "server_us": 813
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1263,
+            "in_bytes": 165,
+            "ms": 1.3632,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 1279
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1017,
+            "in_bytes": 165,
+            "ms": 1.0954,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 1031
+          },
+          {
+            "copper": true,
+            "elapsed_us": 887,
+            "in_bytes": 165,
+            "ms": 0.979,
+            "ok": true,
+            "out_bytes": 1130,
+            "reuse": false,
+            "server_us": 899
+          },
+          {
+            "copper": true,
+            "elapsed_us": 815,
+            "in_bytes": 165,
+            "ms": 0.9005,
+            "ok": true,
+            "out_bytes": 1130,
+            "reuse": false,
+            "server_us": 827
+          },
+          {
+            "copper": true,
+            "elapsed_us": 795,
+            "in_bytes": 165,
+            "ms": 0.8793,
+            "ok": true,
+            "out_bytes": 1130,
+            "reuse": false,
+            "server_us": 806
+          },
+          {
+            "copper": true,
+            "elapsed_us": 821,
+            "in_bytes": 165,
+            "ms": 0.8824,
+            "ok": true,
+            "out_bytes": 1130,
+            "reuse": false,
+            "server_us": 833
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1112,
+            "in_bytes": 165,
+            "ms": 1.1925,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 1130
+          },
+          {
+            "copper": true,
+            "elapsed_us": 941,
+            "in_bytes": 165,
+            "ms": 1.0542,
+            "ok": true,
+            "out_bytes": 1130,
+            "reuse": false,
+            "server_us": 954
+          },
+          {
+            "copper": true,
+            "elapsed_us": 863,
+            "in_bytes": 165,
+            "ms": 0.9405,
+            "ok": true,
+            "out_bytes": 1130,
+            "reuse": false,
+            "server_us": 877
+          },
+          {
+            "copper": true,
+            "elapsed_us": 862,
+            "in_bytes": 165,
+            "ms": 0.9577,
+            "ok": true,
+            "out_bytes": 1130,
+            "reuse": false,
+            "server_us": 874
+          },
+          {
+            "copper": true,
+            "elapsed_us": 848,
+            "in_bytes": 165,
+            "ms": 0.9658,
+            "ok": true,
+            "out_bytes": 1130,
+            "reuse": false,
+            "server_us": 860
+          },
+          {
+            "copper": true,
+            "elapsed_us": 848,
+            "in_bytes": 165,
+            "ms": 0.9412,
+            "ok": true,
+            "out_bytes": 1130,
+            "reuse": false,
+            "server_us": 860
+          }
+        ],
+        "reused": 0,
+        "server_us": {
+          "p50": 885,
+          "p95": 1263,
+          "worst": 4181
+        },
+        "wire_ms": {
+          "p50": 0.979,
+          "p95": 1.3632,
+          "worst": 4.3156
+        }
+      },
+      "mask": {
+        "bytes": {
+          "p50": 1131,
+          "p95": 1133,
+          "worst": 1134
+        },
+        "checks": 11556,
+        "copper_reuse": 20,
+        "errors": 0,
+        "n": 21,
+        "primitives": 1534,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 3731,
+            "in_bytes": 149,
+            "ms": 3.8578,
+            "ok": true,
+            "out_bytes": 1134,
+            "reuse": false,
+            "server_us": 3745
+          },
+          {
+            "copper": true,
+            "elapsed_us": 947,
+            "in_bytes": 149,
+            "ms": 1.0501,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 960
+          },
+          {
+            "copper": true,
+            "elapsed_us": 943,
+            "in_bytes": 149,
+            "ms": 1.0184,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 955
+          },
+          {
+            "copper": true,
+            "elapsed_us": 849,
+            "in_bytes": 149,
+            "ms": 0.9039,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 861
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1069,
+            "in_bytes": 149,
+            "ms": 1.156,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 1085
+          },
+          {
+            "copper": true,
+            "elapsed_us": 801,
+            "in_bytes": 149,
+            "ms": 0.8963,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 815
+          },
+          {
+            "copper": true,
+            "elapsed_us": 785,
+            "in_bytes": 149,
+            "ms": 0.8374,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 799
+          },
+          {
+            "copper": true,
+            "elapsed_us": 786,
+            "in_bytes": 149,
+            "ms": 0.8393,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 797
+          },
+          {
+            "copper": true,
+            "elapsed_us": 875,
+            "in_bytes": 149,
+            "ms": 0.9557,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 888
+          },
+          {
+            "copper": true,
+            "elapsed_us": 872,
+            "in_bytes": 149,
+            "ms": 0.9811,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 888
+          },
+          {
+            "copper": true,
+            "elapsed_us": 844,
+            "in_bytes": 149,
+            "ms": 0.9393,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 856
+          },
+          {
+            "copper": true,
+            "elapsed_us": 800,
+            "in_bytes": 149,
+            "ms": 0.8519,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 812
+          },
+          {
+            "copper": true,
+            "elapsed_us": 816,
+            "in_bytes": 149,
+            "ms": 0.8906,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 828
+          },
+          {
+            "copper": true,
+            "elapsed_us": 802,
+            "in_bytes": 149,
+            "ms": 0.8741,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 814
+          },
+          {
+            "copper": true,
+            "elapsed_us": 806,
+            "in_bytes": 149,
+            "ms": 0.8654,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 817
+          },
+          {
+            "copper": true,
+            "elapsed_us": 869,
+            "in_bytes": 149,
+            "ms": 0.9375,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 881
+          },
+          {
+            "copper": true,
+            "elapsed_us": 849,
+            "in_bytes": 149,
+            "ms": 0.9415,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 860
+          },
+          {
+            "copper": true,
+            "elapsed_us": 939,
+            "in_bytes": 149,
+            "ms": 1.0275,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 951
+          },
+          {
+            "copper": true,
+            "elapsed_us": 879,
+            "in_bytes": 149,
+            "ms": 0.9944,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 894
+          },
+          {
+            "copper": true,
+            "elapsed_us": 856,
+            "in_bytes": 149,
+            "ms": 0.9727,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 868
+          },
+          {
+            "copper": true,
+            "elapsed_us": 827,
+            "in_bytes": 149,
+            "ms": 0.8911,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 840
+          }
+        ],
+        "reused": 0,
+        "server_us": {
+          "p50": 849,
+          "p95": 1069,
+          "worst": 3731
+        },
+        "wire_ms": {
+          "p50": 0.9393,
+          "p95": 1.156,
+          "worst": 3.8578
+        }
+      },
+      "pad": "U1.1",
+      "panel": {
+        "bytes": {
+          "p50": 1353,
+          "p95": 1354,
+          "worst": 1357
+        },
+        "checks": 11561,
+        "copper_reuse": 20,
+        "errors": 0,
+        "n": 21,
+        "primitives": 1534,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 3836,
+            "in_bytes": 220,
+            "ms": 3.9712,
+            "ok": true,
+            "out_bytes": 1357,
+            "reuse": false,
+            "server_us": 3856
+          },
+          {
+            "copper": true,
+            "elapsed_us": 347,
+            "in_bytes": 220,
+            "ms": 0.4399,
+            "ok": true,
+            "out_bytes": 1353,
+            "reuse": true,
+            "server_us": 363
+          },
+          {
+            "copper": true,
+            "elapsed_us": 266,
+            "in_bytes": 220,
+            "ms": 0.3541,
+            "ok": true,
+            "out_bytes": 1353,
+            "reuse": true,
+            "server_us": 282
+          },
+          {
+            "copper": true,
+            "elapsed_us": 264,
+            "in_bytes": 220,
+            "ms": 0.3425,
+            "ok": true,
+            "out_bytes": 1353,
+            "reuse": true,
+            "server_us": 278
+          },
+          {
+            "copper": true,
+            "elapsed_us": 220,
+            "in_bytes": 220,
+            "ms": 0.297,
+            "ok": true,
+            "out_bytes": 1353,
+            "reuse": true,
+            "server_us": 234
+          },
+          {
+            "copper": true,
+            "elapsed_us": 224,
+            "in_bytes": 220,
+            "ms": 0.2933,
+            "ok": true,
+            "out_bytes": 1353,
+            "reuse": true,
+            "server_us": 238
+          },
+          {
+            "copper": true,
+            "elapsed_us": 209,
+            "in_bytes": 220,
+            "ms": 0.2835,
+            "ok": true,
+            "out_bytes": 1353,
+            "reuse": true,
+            "server_us": 223
+          },
+          {
+            "copper": true,
+            "elapsed_us": 213,
+            "in_bytes": 220,
+            "ms": 0.2784,
+            "ok": true,
+            "out_bytes": 1353,
+            "reuse": true,
+            "server_us": 227
+          },
+          {
+            "copper": true,
+            "elapsed_us": 202,
+            "in_bytes": 220,
+            "ms": 0.2682,
+            "ok": true,
+            "out_bytes": 1353,
+            "reuse": true,
+            "server_us": 215
+          },
+          {
+            "copper": true,
+            "elapsed_us": 199,
+            "in_bytes": 220,
+            "ms": 0.2726,
+            "ok": true,
+            "out_bytes": 1354,
+            "reuse": true,
+            "server_us": 213
+          },
+          {
+            "copper": true,
+            "elapsed_us": 216,
+            "in_bytes": 220,
+            "ms": 0.2727,
+            "ok": true,
+            "out_bytes": 1354,
+            "reuse": true,
+            "server_us": 230
+          },
+          {
+            "copper": true,
+            "elapsed_us": 238,
+            "in_bytes": 220,
+            "ms": 0.2865,
+            "ok": true,
+            "out_bytes": 1353,
+            "reuse": true,
+            "server_us": 251
+          },
+          {
+            "copper": true,
+            "elapsed_us": 202,
+            "in_bytes": 220,
+            "ms": 0.2465,
+            "ok": true,
+            "out_bytes": 1353,
+            "reuse": true,
+            "server_us": 215
+          },
+          {
+            "copper": true,
+            "elapsed_us": 196,
+            "in_bytes": 220,
+            "ms": 0.2613,
+            "ok": true,
+            "out_bytes": 1353,
+            "reuse": true,
+            "server_us": 210
+          },
+          {
+            "copper": true,
+            "elapsed_us": 281,
+            "in_bytes": 220,
+            "ms": 0.3629,
+            "ok": true,
+            "out_bytes": 1353,
+            "reuse": true,
+            "server_us": 297
+          },
+          {
+            "copper": true,
+            "elapsed_us": 282,
+            "in_bytes": 220,
+            "ms": 0.3672,
+            "ok": true,
+            "out_bytes": 1353,
+            "reuse": true,
+            "server_us": 299
+          },
+          {
+            "copper": true,
+            "elapsed_us": 422,
+            "in_bytes": 220,
+            "ms": 0.4916,
+            "ok": true,
+            "out_bytes": 1353,
+            "reuse": true,
+            "server_us": 438
+          },
+          {
+            "copper": true,
+            "elapsed_us": 280,
+            "in_bytes": 220,
+            "ms": 0.3486,
+            "ok": true,
+            "out_bytes": 1353,
+            "reuse": true,
+            "server_us": 297
+          },
+          {
+            "copper": true,
+            "elapsed_us": 274,
+            "in_bytes": 220,
+            "ms": 0.3823,
+            "ok": true,
+            "out_bytes": 1353,
+            "reuse": true,
+            "server_us": 290
+          },
+          {
+            "copper": true,
+            "elapsed_us": 272,
+            "in_bytes": 220,
+            "ms": 0.3554,
+            "ok": true,
+            "out_bytes": 1353,
+            "reuse": true,
+            "server_us": 287
+          },
+          {
+            "copper": true,
+            "elapsed_us": 302,
+            "in_bytes": 220,
+            "ms": 0.3889,
+            "ok": true,
+            "out_bytes": 1353,
+            "reuse": true,
+            "server_us": 320
+          }
+        ],
+        "reused": 20,
+        "server_us": {
+          "p50": 264,
+          "p95": 422,
+          "worst": 3836
+        },
+        "wire_ms": {
+          "p50": 0.3425,
+          "p95": 0.4916,
+          "worst": 3.9712
+        }
+      },
+      "peak_bytes": 10072064,
+      "point": {
+        "bytes": {
+          "p50": 1205,
+          "p95": 1205,
+          "worst": 1209
+        },
+        "checks": 11556,
+        "copper_reuse": 20,
+        "errors": 0,
+        "n": 21,
+        "primitives": 1534,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 3948,
+            "in_bytes": 179,
+            "ms": 4.1689,
+            "ok": true,
+            "out_bytes": 1209,
+            "reuse": false,
+            "server_us": 3964
+          },
+          {
+            "copper": true,
+            "elapsed_us": 428,
+            "in_bytes": 176,
+            "ms": 0.5521,
+            "ok": true,
+            "out_bytes": 1161,
+            "reuse": true,
+            "server_us": 442
+          },
+          {
+            "copper": true,
+            "elapsed_us": 221,
+            "in_bytes": 179,
+            "ms": 0.352,
+            "ok": true,
+            "out_bytes": 1205,
+            "reuse": true,
+            "server_us": 234
+          },
+          {
+            "copper": true,
+            "elapsed_us": 241,
+            "in_bytes": 176,
+            "ms": 0.3413,
+            "ok": true,
+            "out_bytes": 1161,
+            "reuse": true,
+            "server_us": 254
+          },
+          {
+            "copper": true,
+            "elapsed_us": 191,
+            "in_bytes": 179,
+            "ms": 0.309,
+            "ok": true,
+            "out_bytes": 1205,
+            "reuse": true,
+            "server_us": 202
+          },
+          {
+            "copper": true,
+            "elapsed_us": 271,
+            "in_bytes": 176,
+            "ms": 0.345,
+            "ok": true,
+            "out_bytes": 1161,
+            "reuse": true,
+            "server_us": 283
+          },
+          {
+            "copper": true,
+            "elapsed_us": 157,
+            "in_bytes": 179,
+            "ms": 0.2272,
+            "ok": true,
+            "out_bytes": 1205,
+            "reuse": true,
+            "server_us": 168
+          },
+          {
+            "copper": true,
+            "elapsed_us": 211,
+            "in_bytes": 176,
+            "ms": 0.2964,
+            "ok": true,
+            "out_bytes": 1161,
+            "reuse": true,
+            "server_us": 223
+          },
+          {
+            "copper": true,
+            "elapsed_us": 167,
+            "in_bytes": 179,
+            "ms": 0.2376,
+            "ok": true,
+            "out_bytes": 1205,
+            "reuse": true,
+            "server_us": 178
+          },
+          {
+            "copper": true,
+            "elapsed_us": 195,
+            "in_bytes": 176,
+            "ms": 0.2777,
+            "ok": true,
+            "out_bytes": 1161,
+            "reuse": true,
+            "server_us": 206
+          },
+          {
+            "copper": true,
+            "elapsed_us": 157,
+            "in_bytes": 179,
+            "ms": 0.2434,
+            "ok": true,
+            "out_bytes": 1205,
+            "reuse": true,
+            "server_us": 167
+          },
+          {
+            "copper": true,
+            "elapsed_us": 216,
+            "in_bytes": 176,
+            "ms": 0.3345,
+            "ok": true,
+            "out_bytes": 1161,
+            "reuse": true,
+            "server_us": 228
+          },
+          {
+            "copper": true,
+            "elapsed_us": 163,
+            "in_bytes": 179,
+            "ms": 0.2454,
+            "ok": true,
+            "out_bytes": 1205,
+            "reuse": true,
+            "server_us": 172
+          },
+          {
+            "copper": true,
+            "elapsed_us": 199,
+            "in_bytes": 176,
+            "ms": 0.276,
+            "ok": true,
+            "out_bytes": 1161,
+            "reuse": true,
+            "server_us": 210
+          },
+          {
+            "copper": true,
+            "elapsed_us": 258,
+            "in_bytes": 179,
+            "ms": 0.381,
+            "ok": true,
+            "out_bytes": 1205,
+            "reuse": true,
+            "server_us": 269
+          },
+          {
+            "copper": true,
+            "elapsed_us": 326,
+            "in_bytes": 176,
+            "ms": 0.4204,
+            "ok": true,
+            "out_bytes": 1161,
+            "reuse": true,
+            "server_us": 340
+          },
+          {
+            "copper": true,
+            "elapsed_us": 191,
+            "in_bytes": 179,
+            "ms": 0.2497,
+            "ok": true,
+            "out_bytes": 1205,
+            "reuse": true,
+            "server_us": 201
+          },
+          {
+            "copper": true,
+            "elapsed_us": 285,
+            "in_bytes": 176,
+            "ms": 0.3692,
+            "ok": true,
+            "out_bytes": 1161,
+            "reuse": true,
+            "server_us": 302
+          },
+          {
+            "copper": true,
+            "elapsed_us": 172,
+            "in_bytes": 179,
+            "ms": 0.2497,
+            "ok": true,
+            "out_bytes": 1205,
+            "reuse": true,
+            "server_us": 182
+          },
+          {
+            "copper": true,
+            "elapsed_us": 234,
+            "in_bytes": 176,
+            "ms": 0.2959,
+            "ok": true,
+            "out_bytes": 1161,
+            "reuse": true,
+            "server_us": 246
+          },
+          {
+            "copper": true,
+            "elapsed_us": 188,
+            "in_bytes": 179,
+            "ms": 0.2668,
+            "ok": true,
+            "out_bytes": 1205,
+            "reuse": true,
+            "server_us": 199
+          }
+        ],
+        "reused": 20,
+        "server_us": {
+          "p50": 211,
+          "p95": 428,
+          "worst": 3948
+        },
+        "wire_ms": {
+          "p50": 0.2964,
+          "p95": 0.5521,
+          "worst": 4.1689
+        }
+      }
+    },
+    "mcu": {
+      "eval_ms": 6.5282,
+      "full": {
+        "bytes": {
+          "p50": 1180,
+          "p95": 1180,
+          "worst": 1180
+        },
+        "checks": 5967,
+        "copper_reuse": 0,
+        "errors": 2,
+        "n": 21,
+        "primitives": 596,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 1940,
+            "in_bytes": 170,
+            "ms": 2.0024,
+            "ok": true,
+            "out_bytes": 1179,
+            "reuse": false,
+            "server_us": 1950
+          },
+          {
+            "copper": false,
+            "elapsed_us": 1992,
+            "in_bytes": 170,
+            "ms": 2.0906,
+            "ok": true,
+            "out_bytes": 1179,
+            "reuse": false,
+            "server_us": 2002
+          },
+          {
+            "copper": false,
+            "elapsed_us": 1887,
+            "in_bytes": 170,
+            "ms": 1.985,
+            "ok": true,
+            "out_bytes": 1179,
+            "reuse": false,
+            "server_us": 1897
+          },
+          {
+            "copper": false,
+            "elapsed_us": 1937,
+            "in_bytes": 171,
+            "ms": 2.0154,
+            "ok": true,
+            "out_bytes": 1180,
+            "reuse": false,
+            "server_us": 1946
+          },
+          {
+            "copper": false,
+            "elapsed_us": 1979,
+            "in_bytes": 171,
+            "ms": 2.1218,
+            "ok": true,
+            "out_bytes": 1180,
+            "reuse": false,
+            "server_us": 1991
+          },
+          {
+            "copper": false,
+            "elapsed_us": 1896,
+            "in_bytes": 171,
+            "ms": 1.9602,
+            "ok": true,
+            "out_bytes": 1180,
+            "reuse": false,
+            "server_us": 1905
+          },
+          {
+            "copper": false,
+            "elapsed_us": 1888,
+            "in_bytes": 171,
+            "ms": 1.9728,
+            "ok": true,
+            "out_bytes": 1180,
+            "reuse": false,
+            "server_us": 1897
+          },
+          {
+            "copper": false,
+            "elapsed_us": 1842,
+            "in_bytes": 171,
+            "ms": 1.9324,
+            "ok": true,
+            "out_bytes": 1180,
+            "reuse": false,
+            "server_us": 1850
+          },
+          {
+            "copper": false,
+            "elapsed_us": 1887,
+            "in_bytes": 171,
+            "ms": 1.9499,
+            "ok": true,
+            "out_bytes": 1180,
+            "reuse": false,
+            "server_us": 1896
+          },
+          {
+            "copper": false,
+            "elapsed_us": 1867,
+            "in_bytes": 171,
+            "ms": 1.9575,
+            "ok": true,
+            "out_bytes": 1180,
+            "reuse": false,
+            "server_us": 1876
+          },
+          {
+            "copper": false,
+            "elapsed_us": 1914,
+            "in_bytes": 171,
+            "ms": 1.9776,
+            "ok": true,
+            "out_bytes": 1180,
+            "reuse": false,
+            "server_us": 1922
+          },
+          {
+            "copper": false,
+            "elapsed_us": 2258,
+            "in_bytes": 171,
+            "ms": 2.3767,
+            "ok": true,
+            "out_bytes": 1180,
+            "reuse": false,
+            "server_us": 2270
+          },
+          {
+            "copper": false,
+            "elapsed_us": 1937,
+            "in_bytes": 171,
+            "ms": 2.0234,
+            "ok": true,
+            "out_bytes": 1180,
+            "reuse": false,
+            "server_us": 1947
+          },
+          {
+            "copper": false,
+            "elapsed_us": 1948,
+            "in_bytes": 171,
+            "ms": 2.0528,
+            "ok": true,
+            "out_bytes": 1180,
+            "reuse": false,
+            "server_us": 1958
+          },
+          {
+            "copper": false,
+            "elapsed_us": 2018,
+            "in_bytes": 171,
+            "ms": 2.1133,
+            "ok": true,
+            "out_bytes": 1180,
+            "reuse": false,
+            "server_us": 2027
+          },
+          {
+            "copper": false,
+            "elapsed_us": 1869,
+            "in_bytes": 171,
+            "ms": 1.9563,
+            "ok": true,
+            "out_bytes": 1180,
+            "reuse": false,
+            "server_us": 1878
+          },
+          {
+            "copper": false,
+            "elapsed_us": 1971,
+            "in_bytes": 171,
+            "ms": 2.0665,
+            "ok": true,
+            "out_bytes": 1180,
+            "reuse": false,
+            "server_us": 1981
+          },
+          {
+            "copper": false,
+            "elapsed_us": 1933,
+            "in_bytes": 171,
+            "ms": 2.0193,
+            "ok": true,
+            "out_bytes": 1180,
+            "reuse": false,
+            "server_us": 1943
+          },
+          {
+            "copper": false,
+            "elapsed_us": 1942,
+            "in_bytes": 171,
+            "ms": 2.072,
+            "ok": true,
+            "out_bytes": 1180,
+            "reuse": false,
+            "server_us": 1951
+          },
+          {
+            "copper": false,
+            "elapsed_us": 1954,
+            "in_bytes": 171,
+            "ms": 2.1122,
+            "ok": true,
+            "out_bytes": 1180,
+            "reuse": false,
+            "server_us": 1963
+          },
+          {
+            "copper": false,
+            "elapsed_us": 1899,
+            "in_bytes": 171,
+            "ms": 1.9768,
+            "ok": true,
+            "out_bytes": 1180,
+            "reuse": false,
+            "server_us": 1908
+          }
+        ],
+        "reused": 0,
+        "server_us": {
+          "p50": 1937,
+          "p95": 2018,
+          "worst": 2258
+        },
+        "wire_ms": {
+          "p50": 2.0154,
+          "p95": 2.1218,
+          "worst": 2.3767
+        }
+      },
+      "local": {
+        "bytes": {
+          "p50": 1177,
+          "p95": 1177,
+          "worst": 1179
+        },
+        "checks": 5967,
+        "copper_reuse": 20,
+        "errors": 2,
+        "n": 21,
+        "primitives": 596,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 2222,
+            "in_bytes": 165,
+            "ms": 2.3307,
+            "ok": true,
+            "out_bytes": 1179,
+            "reuse": false,
+            "server_us": 2232
+          },
+          {
+            "copper": true,
+            "elapsed_us": 498,
+            "in_bytes": 165,
+            "ms": 0.6438,
+            "ok": true,
+            "out_bytes": 1176,
+            "reuse": false,
+            "server_us": 507
+          },
+          {
+            "copper": true,
+            "elapsed_us": 419,
+            "in_bytes": 165,
+            "ms": 0.4693,
+            "ok": true,
+            "out_bytes": 1176,
+            "reuse": false,
+            "server_us": 428
+          },
+          {
+            "copper": true,
+            "elapsed_us": 473,
+            "in_bytes": 165,
+            "ms": 0.5582,
+            "ok": true,
+            "out_bytes": 1176,
+            "reuse": false,
+            "server_us": 482
+          },
+          {
+            "copper": true,
+            "elapsed_us": 432,
+            "in_bytes": 165,
+            "ms": 0.5159,
+            "ok": true,
+            "out_bytes": 1176,
+            "reuse": false,
+            "server_us": 440
+          },
+          {
+            "copper": true,
+            "elapsed_us": 441,
+            "in_bytes": 165,
+            "ms": 0.5044,
+            "ok": true,
+            "out_bytes": 1176,
+            "reuse": false,
+            "server_us": 449
+          },
+          {
+            "copper": true,
+            "elapsed_us": 428,
+            "in_bytes": 166,
+            "ms": 0.4898,
+            "ok": true,
+            "out_bytes": 1177,
+            "reuse": false,
+            "server_us": 437
+          },
+          {
+            "copper": true,
+            "elapsed_us": 432,
+            "in_bytes": 166,
+            "ms": 0.4881,
+            "ok": true,
+            "out_bytes": 1177,
+            "reuse": false,
+            "server_us": 440
+          },
+          {
+            "copper": true,
+            "elapsed_us": 411,
+            "in_bytes": 166,
+            "ms": 0.4978,
+            "ok": true,
+            "out_bytes": 1177,
+            "reuse": false,
+            "server_us": 419
+          },
+          {
+            "copper": true,
+            "elapsed_us": 439,
+            "in_bytes": 166,
+            "ms": 0.4993,
+            "ok": true,
+            "out_bytes": 1177,
+            "reuse": false,
+            "server_us": 447
+          },
+          {
+            "copper": true,
+            "elapsed_us": 478,
+            "in_bytes": 166,
+            "ms": 0.5479,
+            "ok": true,
+            "out_bytes": 1177,
+            "reuse": false,
+            "server_us": 486
+          },
+          {
+            "copper": true,
+            "elapsed_us": 416,
+            "in_bytes": 166,
+            "ms": 0.465,
+            "ok": true,
+            "out_bytes": 1177,
+            "reuse": false,
+            "server_us": 424
+          },
+          {
+            "copper": true,
+            "elapsed_us": 410,
+            "in_bytes": 166,
+            "ms": 0.4648,
+            "ok": true,
+            "out_bytes": 1177,
+            "reuse": false,
+            "server_us": 418
+          },
+          {
+            "copper": true,
+            "elapsed_us": 440,
+            "in_bytes": 166,
+            "ms": 0.5215,
+            "ok": true,
+            "out_bytes": 1177,
+            "reuse": false,
+            "server_us": 448
+          },
+          {
+            "copper": true,
+            "elapsed_us": 434,
+            "in_bytes": 166,
+            "ms": 0.5139,
+            "ok": true,
+            "out_bytes": 1177,
+            "reuse": false,
+            "server_us": 442
+          },
+          {
+            "copper": true,
+            "elapsed_us": 436,
+            "in_bytes": 166,
+            "ms": 0.4988,
+            "ok": true,
+            "out_bytes": 1177,
+            "reuse": false,
+            "server_us": 444
+          },
+          {
+            "copper": true,
+            "elapsed_us": 402,
+            "in_bytes": 166,
+            "ms": 0.4808,
+            "ok": true,
+            "out_bytes": 1177,
+            "reuse": false,
+            "server_us": 410
+          },
+          {
+            "copper": true,
+            "elapsed_us": 430,
+            "in_bytes": 166,
+            "ms": 0.4829,
+            "ok": true,
+            "out_bytes": 1177,
+            "reuse": false,
+            "server_us": 438
+          },
+          {
+            "copper": true,
+            "elapsed_us": 407,
+            "in_bytes": 166,
+            "ms": 0.4869,
+            "ok": true,
+            "out_bytes": 1177,
+            "reuse": false,
+            "server_us": 414
+          },
+          {
+            "copper": true,
+            "elapsed_us": 423,
+            "in_bytes": 166,
+            "ms": 0.4687,
+            "ok": true,
+            "out_bytes": 1177,
+            "reuse": false,
+            "server_us": 431
+          },
+          {
+            "copper": true,
+            "elapsed_us": 439,
+            "in_bytes": 166,
+            "ms": 0.4969,
+            "ok": true,
+            "out_bytes": 1177,
+            "reuse": false,
+            "server_us": 447
+          }
+        ],
+        "reused": 0,
+        "server_us": {
+          "p50": 432,
+          "p95": 498,
+          "worst": 2222
+        },
+        "wire_ms": {
+          "p50": 0.4978,
+          "p95": 0.6438,
+          "worst": 2.3307
+        }
+      },
+      "mask": {
+        "bytes": {
+          "p50": 1178,
+          "p95": 1178,
+          "worst": 1181
+        },
+        "checks": 5967,
+        "copper_reuse": 20,
+        "errors": 2,
+        "n": 21,
+        "primitives": 596,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 1981,
+            "in_bytes": 149,
+            "ms": 2.0819,
+            "ok": true,
+            "out_bytes": 1181,
+            "reuse": false,
+            "server_us": 1990
+          },
+          {
+            "copper": true,
+            "elapsed_us": 489,
+            "in_bytes": 149,
+            "ms": 0.5605,
+            "ok": true,
+            "out_bytes": 1178,
+            "reuse": false,
+            "server_us": 501
+          },
+          {
+            "copper": true,
+            "elapsed_us": 479,
+            "in_bytes": 149,
+            "ms": 0.5705,
+            "ok": true,
+            "out_bytes": 1178,
+            "reuse": false,
+            "server_us": 487
+          },
+          {
+            "copper": true,
+            "elapsed_us": 427,
+            "in_bytes": 149,
+            "ms": 0.4748,
+            "ok": true,
+            "out_bytes": 1178,
+            "reuse": false,
+            "server_us": 435
+          },
+          {
+            "copper": true,
+            "elapsed_us": 453,
+            "in_bytes": 149,
+            "ms": 0.5135,
+            "ok": true,
+            "out_bytes": 1178,
+            "reuse": false,
+            "server_us": 462
+          },
+          {
+            "copper": true,
+            "elapsed_us": 578,
+            "in_bytes": 149,
+            "ms": 0.67,
+            "ok": true,
+            "out_bytes": 1178,
+            "reuse": false,
+            "server_us": 587
+          },
+          {
+            "copper": true,
+            "elapsed_us": 467,
+            "in_bytes": 149,
+            "ms": 0.5137,
+            "ok": true,
+            "out_bytes": 1178,
+            "reuse": false,
+            "server_us": 475
+          },
+          {
+            "copper": true,
+            "elapsed_us": 446,
+            "in_bytes": 149,
+            "ms": 0.5236,
+            "ok": true,
+            "out_bytes": 1178,
+            "reuse": false,
+            "server_us": 454
+          },
+          {
+            "copper": true,
+            "elapsed_us": 449,
+            "in_bytes": 149,
+            "ms": 0.5014,
+            "ok": true,
+            "out_bytes": 1178,
+            "reuse": false,
+            "server_us": 457
+          },
+          {
+            "copper": true,
+            "elapsed_us": 442,
+            "in_bytes": 149,
+            "ms": 0.5103,
+            "ok": true,
+            "out_bytes": 1178,
+            "reuse": false,
+            "server_us": 451
+          },
+          {
+            "copper": true,
+            "elapsed_us": 451,
+            "in_bytes": 149,
+            "ms": 0.5339,
+            "ok": true,
+            "out_bytes": 1178,
+            "reuse": false,
+            "server_us": 459
+          },
+          {
+            "copper": true,
+            "elapsed_us": 446,
+            "in_bytes": 149,
+            "ms": 0.4941,
+            "ok": true,
+            "out_bytes": 1178,
+            "reuse": false,
+            "server_us": 455
+          },
+          {
+            "copper": true,
+            "elapsed_us": 429,
+            "in_bytes": 149,
+            "ms": 0.4772,
+            "ok": true,
+            "out_bytes": 1178,
+            "reuse": false,
+            "server_us": 436
+          },
+          {
+            "copper": true,
+            "elapsed_us": 396,
+            "in_bytes": 149,
+            "ms": 0.4708,
+            "ok": true,
+            "out_bytes": 1178,
+            "reuse": false,
+            "server_us": 404
+          },
+          {
+            "copper": true,
+            "elapsed_us": 429,
+            "in_bytes": 149,
+            "ms": 0.5037,
+            "ok": true,
+            "out_bytes": 1178,
+            "reuse": false,
+            "server_us": 438
+          },
+          {
+            "copper": true,
+            "elapsed_us": 438,
+            "in_bytes": 149,
+            "ms": 0.4976,
+            "ok": true,
+            "out_bytes": 1178,
+            "reuse": false,
+            "server_us": 447
+          },
+          {
+            "copper": true,
+            "elapsed_us": 444,
+            "in_bytes": 149,
+            "ms": 0.5202,
+            "ok": true,
+            "out_bytes": 1178,
+            "reuse": false,
+            "server_us": 452
+          },
+          {
+            "copper": true,
+            "elapsed_us": 456,
+            "in_bytes": 149,
+            "ms": 0.5143,
+            "ok": true,
+            "out_bytes": 1178,
+            "reuse": false,
+            "server_us": 464
+          },
+          {
+            "copper": true,
+            "elapsed_us": 420,
+            "in_bytes": 149,
+            "ms": 0.5035,
+            "ok": true,
+            "out_bytes": 1178,
+            "reuse": false,
+            "server_us": 429
+          },
+          {
+            "copper": true,
+            "elapsed_us": 422,
+            "in_bytes": 149,
+            "ms": 0.4766,
+            "ok": true,
+            "out_bytes": 1178,
+            "reuse": false,
+            "server_us": 430
+          },
+          {
+            "copper": true,
+            "elapsed_us": 402,
+            "in_bytes": 149,
+            "ms": 0.463,
+            "ok": true,
+            "out_bytes": 1178,
+            "reuse": false,
+            "server_us": 410
+          }
+        ],
+        "reused": 0,
+        "server_us": {
+          "p50": 446,
+          "p95": 578,
+          "worst": 1981
+        },
+        "wire_ms": {
+          "p50": 0.5103,
+          "p95": 0.67,
+          "worst": 2.0819
+        }
+      },
+      "pad": "M_U.1",
+      "panel": {
+        "bytes": {
+          "p50": 1393,
+          "p95": 1394,
+          "worst": 1397
+        },
+        "checks": 5972,
+        "copper_reuse": 20,
+        "errors": 2,
+        "n": 21,
+        "primitives": 596,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 1944,
+            "in_bytes": 220,
+            "ms": 2.0813,
+            "ok": true,
+            "out_bytes": 1397,
+            "reuse": false,
+            "server_us": 1956
+          },
+          {
+            "copper": true,
+            "elapsed_us": 226,
+            "in_bytes": 220,
+            "ms": 0.3506,
+            "ok": true,
+            "out_bytes": 1393,
+            "reuse": true,
+            "server_us": 238
+          },
+          {
+            "copper": true,
+            "elapsed_us": 206,
+            "in_bytes": 220,
+            "ms": 0.2751,
+            "ok": true,
+            "out_bytes": 1393,
+            "reuse": true,
+            "server_us": 219
+          },
+          {
+            "copper": true,
+            "elapsed_us": 244,
+            "in_bytes": 220,
+            "ms": 0.3313,
+            "ok": true,
+            "out_bytes": 1393,
+            "reuse": true,
+            "server_us": 261
+          },
+          {
+            "copper": true,
+            "elapsed_us": 189,
+            "in_bytes": 220,
+            "ms": 0.2674,
+            "ok": true,
+            "out_bytes": 1393,
+            "reuse": true,
+            "server_us": 201
+          },
+          {
+            "copper": true,
+            "elapsed_us": 157,
+            "in_bytes": 220,
+            "ms": 0.2102,
+            "ok": true,
+            "out_bytes": 1393,
+            "reuse": true,
+            "server_us": 169
+          },
+          {
+            "copper": true,
+            "elapsed_us": 161,
+            "in_bytes": 220,
+            "ms": 0.3158,
+            "ok": true,
+            "out_bytes": 1393,
+            "reuse": true,
+            "server_us": 172
+          },
+          {
+            "copper": true,
+            "elapsed_us": 154,
+            "in_bytes": 220,
+            "ms": 0.2134,
+            "ok": true,
+            "out_bytes": 1393,
+            "reuse": true,
+            "server_us": 169
+          },
+          {
+            "copper": true,
+            "elapsed_us": 156,
+            "in_bytes": 220,
+            "ms": 0.2178,
+            "ok": true,
+            "out_bytes": 1393,
+            "reuse": true,
+            "server_us": 166
+          },
+          {
+            "copper": true,
+            "elapsed_us": 220,
+            "in_bytes": 220,
+            "ms": 0.2939,
+            "ok": true,
+            "out_bytes": 1394,
+            "reuse": true,
+            "server_us": 232
+          },
+          {
+            "copper": true,
+            "elapsed_us": 200,
+            "in_bytes": 220,
+            "ms": 0.2688,
+            "ok": true,
+            "out_bytes": 1394,
+            "reuse": true,
+            "server_us": 212
+          },
+          {
+            "copper": true,
+            "elapsed_us": 171,
+            "in_bytes": 220,
+            "ms": 0.2334,
+            "ok": true,
+            "out_bytes": 1393,
+            "reuse": true,
+            "server_us": 182
+          },
+          {
+            "copper": true,
+            "elapsed_us": 196,
+            "in_bytes": 220,
+            "ms": 0.26,
+            "ok": true,
+            "out_bytes": 1393,
+            "reuse": true,
+            "server_us": 208
+          },
+          {
+            "copper": true,
+            "elapsed_us": 162,
+            "in_bytes": 220,
+            "ms": 0.2197,
+            "ok": true,
+            "out_bytes": 1393,
+            "reuse": true,
+            "server_us": 174
+          },
+          {
+            "copper": true,
+            "elapsed_us": 147,
+            "in_bytes": 220,
+            "ms": 0.2229,
+            "ok": true,
+            "out_bytes": 1393,
+            "reuse": true,
+            "server_us": 158
+          },
+          {
+            "copper": true,
+            "elapsed_us": 141,
+            "in_bytes": 220,
+            "ms": 0.1856,
+            "ok": true,
+            "out_bytes": 1393,
+            "reuse": true,
+            "server_us": 151
+          },
+          {
+            "copper": true,
+            "elapsed_us": 135,
+            "in_bytes": 220,
+            "ms": 0.1813,
+            "ok": true,
+            "out_bytes": 1393,
+            "reuse": true,
+            "server_us": 146
+          },
+          {
+            "copper": true,
+            "elapsed_us": 134,
+            "in_bytes": 220,
+            "ms": 0.1799,
+            "ok": true,
+            "out_bytes": 1393,
+            "reuse": true,
+            "server_us": 145
+          },
+          {
+            "copper": true,
+            "elapsed_us": 139,
+            "in_bytes": 220,
+            "ms": 0.1833,
+            "ok": true,
+            "out_bytes": 1393,
+            "reuse": true,
+            "server_us": 150
+          },
+          {
+            "copper": true,
+            "elapsed_us": 134,
+            "in_bytes": 220,
+            "ms": 0.176,
+            "ok": true,
+            "out_bytes": 1393,
+            "reuse": true,
+            "server_us": 145
+          },
+          {
+            "copper": true,
+            "elapsed_us": 127,
+            "in_bytes": 220,
+            "ms": 0.17,
+            "ok": true,
+            "out_bytes": 1393,
+            "reuse": true,
+            "server_us": 137
+          }
+        ],
+        "reused": 20,
+        "server_us": {
+          "p50": 161,
+          "p95": 244,
+          "worst": 1944
+        },
+        "wire_ms": {
+          "p50": 0.2229,
+          "p95": 0.3506,
+          "worst": 2.0813
+        }
+      },
+      "peak_bytes": 6320128,
+      "point": {
+        "bytes": {
+          "p50": 1248,
+          "p95": 1249,
+          "worst": 1253
+        },
+        "checks": 5967,
+        "copper_reuse": 20,
+        "errors": 2,
+        "n": 21,
+        "primitives": 596,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 1965,
+            "in_bytes": 179,
+            "ms": 2.067,
+            "ok": true,
+            "out_bytes": 1253,
+            "reuse": false,
+            "server_us": 1975
+          },
+          {
+            "copper": true,
+            "elapsed_us": 225,
+            "in_bytes": 176,
+            "ms": 0.3439,
+            "ok": true,
+            "out_bytes": 1249,
+            "reuse": true,
+            "server_us": 236
+          },
+          {
+            "copper": true,
+            "elapsed_us": 129,
+            "in_bytes": 179,
+            "ms": 0.1737,
+            "ok": true,
+            "out_bytes": 1249,
+            "reuse": true,
+            "server_us": 137
+          },
+          {
+            "copper": true,
+            "elapsed_us": 117,
+            "in_bytes": 176,
+            "ms": 0.1599,
+            "ok": true,
+            "out_bytes": 1249,
+            "reuse": true,
+            "server_us": 125
+          },
+          {
+            "copper": true,
+            "elapsed_us": 104,
+            "in_bytes": 179,
+            "ms": 0.1428,
+            "ok": true,
+            "out_bytes": 1249,
+            "reuse": true,
+            "server_us": 112
+          },
+          {
+            "copper": true,
+            "elapsed_us": 169,
+            "in_bytes": 176,
+            "ms": 0.231,
+            "ok": true,
+            "out_bytes": 1249,
+            "reuse": true,
+            "server_us": 179
+          },
+          {
+            "copper": true,
+            "elapsed_us": 125,
+            "in_bytes": 179,
+            "ms": 0.1793,
+            "ok": true,
+            "out_bytes": 1249,
+            "reuse": true,
+            "server_us": 133
+          },
+          {
+            "copper": true,
+            "elapsed_us": 112,
+            "in_bytes": 176,
+            "ms": 0.1554,
+            "ok": true,
+            "out_bytes": 1249,
+            "reuse": true,
+            "server_us": 119
+          },
+          {
+            "copper": true,
+            "elapsed_us": 98,
+            "in_bytes": 179,
+            "ms": 0.1364,
+            "ok": true,
+            "out_bytes": 1248,
+            "reuse": true,
+            "server_us": 106
+          },
+          {
+            "copper": true,
+            "elapsed_us": 97,
+            "in_bytes": 176,
+            "ms": 0.137,
+            "ok": true,
+            "out_bytes": 1248,
+            "reuse": true,
+            "server_us": 104
+          },
+          {
+            "copper": true,
+            "elapsed_us": 92,
+            "in_bytes": 179,
+            "ms": 0.1278,
+            "ok": true,
+            "out_bytes": 1247,
+            "reuse": true,
+            "server_us": 98
+          },
+          {
+            "copper": true,
+            "elapsed_us": 91,
+            "in_bytes": 176,
+            "ms": 0.1248,
+            "ok": true,
+            "out_bytes": 1247,
+            "reuse": true,
+            "server_us": 98
+          },
+          {
+            "copper": true,
+            "elapsed_us": 90,
+            "in_bytes": 179,
+            "ms": 0.1252,
+            "ok": true,
+            "out_bytes": 1247,
+            "reuse": true,
+            "server_us": 97
+          },
+          {
+            "copper": true,
+            "elapsed_us": 96,
+            "in_bytes": 176,
+            "ms": 0.133,
+            "ok": true,
+            "out_bytes": 1248,
+            "reuse": true,
+            "server_us": 103
+          },
+          {
+            "copper": true,
+            "elapsed_us": 90,
+            "in_bytes": 179,
+            "ms": 0.1239,
+            "ok": true,
+            "out_bytes": 1247,
+            "reuse": true,
+            "server_us": 97
+          },
+          {
+            "copper": true,
+            "elapsed_us": 90,
+            "in_bytes": 176,
+            "ms": 0.1225,
+            "ok": true,
+            "out_bytes": 1247,
+            "reuse": true,
+            "server_us": 96
+          },
+          {
+            "copper": true,
+            "elapsed_us": 86,
+            "in_bytes": 179,
+            "ms": 0.1198,
+            "ok": true,
+            "out_bytes": 1247,
+            "reuse": true,
+            "server_us": 92
+          },
+          {
+            "copper": true,
+            "elapsed_us": 88,
+            "in_bytes": 176,
+            "ms": 0.1213,
+            "ok": true,
+            "out_bytes": 1247,
+            "reuse": true,
+            "server_us": 94
+          },
+          {
+            "copper": true,
+            "elapsed_us": 97,
+            "in_bytes": 179,
+            "ms": 0.1346,
+            "ok": true,
+            "out_bytes": 1248,
+            "reuse": true,
+            "server_us": 104
+          },
+          {
+            "copper": true,
+            "elapsed_us": 165,
+            "in_bytes": 176,
+            "ms": 0.2332,
+            "ok": true,
+            "out_bytes": 1249,
+            "reuse": true,
+            "server_us": 173
+          },
+          {
+            "copper": true,
+            "elapsed_us": 124,
+            "in_bytes": 179,
+            "ms": 0.1664,
+            "ok": true,
+            "out_bytes": 1249,
+            "reuse": true,
+            "server_us": 132
+          }
+        ],
+        "reused": 20,
+        "server_us": {
+          "p50": 98,
+          "p95": 225,
+          "worst": 1965
+        },
+        "wire_ms": {
+          "p50": 0.137,
+          "p95": 0.3439,
+          "worst": 2.067
+        }
+      }
+    },
+    "sense": {
+      "eval_ms": 23.3416,
+      "full": {
+        "bytes": {
+          "p50": 1123,
+          "p95": 1123,
+          "worst": 1123
+        },
+        "checks": 3345,
+        "copper_reuse": 0,
+        "errors": 0,
+        "n": 21,
+        "primitives": 754,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 3069,
+            "in_bytes": 170,
+            "ms": 3.2004,
+            "ok": true,
+            "out_bytes": 1122,
+            "reuse": false,
+            "server_us": 3083
+          },
+          {
+            "copper": false,
+            "elapsed_us": 3065,
+            "in_bytes": 170,
+            "ms": 3.2226,
+            "ok": true,
+            "out_bytes": 1122,
+            "reuse": false,
+            "server_us": 3080
+          },
+          {
+            "copper": false,
+            "elapsed_us": 3003,
+            "in_bytes": 170,
+            "ms": 3.1766,
+            "ok": true,
+            "out_bytes": 1122,
+            "reuse": false,
+            "server_us": 3019
+          },
+          {
+            "copper": false,
+            "elapsed_us": 2995,
+            "in_bytes": 171,
+            "ms": 3.123,
+            "ok": true,
+            "out_bytes": 1123,
+            "reuse": false,
+            "server_us": 3009
+          },
+          {
+            "copper": false,
+            "elapsed_us": 3284,
+            "in_bytes": 171,
+            "ms": 3.4294,
+            "ok": true,
+            "out_bytes": 1123,
+            "reuse": false,
+            "server_us": 3307
+          },
+          {
+            "copper": false,
+            "elapsed_us": 3989,
+            "in_bytes": 171,
+            "ms": 4.1705,
+            "ok": true,
+            "out_bytes": 1123,
+            "reuse": false,
+            "server_us": 4010
+          },
+          {
+            "copper": false,
+            "elapsed_us": 3134,
+            "in_bytes": 171,
+            "ms": 3.2842,
+            "ok": true,
+            "out_bytes": 1123,
+            "reuse": false,
+            "server_us": 3149
+          },
+          {
+            "copper": false,
+            "elapsed_us": 3092,
+            "in_bytes": 171,
+            "ms": 3.2019,
+            "ok": true,
+            "out_bytes": 1123,
+            "reuse": false,
+            "server_us": 3105
+          },
+          {
+            "copper": false,
+            "elapsed_us": 3060,
+            "in_bytes": 171,
+            "ms": 3.1958,
+            "ok": true,
+            "out_bytes": 1123,
+            "reuse": false,
+            "server_us": 3075
+          },
+          {
+            "copper": false,
+            "elapsed_us": 2935,
+            "in_bytes": 171,
+            "ms": 3.0633,
+            "ok": true,
+            "out_bytes": 1123,
+            "reuse": false,
+            "server_us": 2947
+          },
+          {
+            "copper": false,
+            "elapsed_us": 2960,
+            "in_bytes": 171,
+            "ms": 3.0629,
+            "ok": true,
+            "out_bytes": 1123,
+            "reuse": false,
+            "server_us": 2978
+          },
+          {
+            "copper": false,
+            "elapsed_us": 2996,
+            "in_bytes": 171,
+            "ms": 3.1576,
+            "ok": true,
+            "out_bytes": 1123,
+            "reuse": false,
+            "server_us": 3010
+          },
+          {
+            "copper": false,
+            "elapsed_us": 2944,
+            "in_bytes": 171,
+            "ms": 3.0445,
+            "ok": true,
+            "out_bytes": 1123,
+            "reuse": false,
+            "server_us": 2956
+          },
+          {
+            "copper": false,
+            "elapsed_us": 2982,
+            "in_bytes": 171,
+            "ms": 3.0696,
+            "ok": true,
+            "out_bytes": 1123,
+            "reuse": false,
+            "server_us": 2999
+          },
+          {
+            "copper": false,
+            "elapsed_us": 2972,
+            "in_bytes": 171,
+            "ms": 3.1201,
+            "ok": true,
+            "out_bytes": 1123,
+            "reuse": false,
+            "server_us": 2984
+          },
+          {
+            "copper": false,
+            "elapsed_us": 2988,
+            "in_bytes": 171,
+            "ms": 3.1084,
+            "ok": true,
+            "out_bytes": 1123,
+            "reuse": false,
+            "server_us": 3000
+          },
+          {
+            "copper": false,
+            "elapsed_us": 3842,
+            "in_bytes": 171,
+            "ms": 3.9637,
+            "ok": true,
+            "out_bytes": 1123,
+            "reuse": false,
+            "server_us": 3863
+          },
+          {
+            "copper": false,
+            "elapsed_us": 2940,
+            "in_bytes": 171,
+            "ms": 3.0651,
+            "ok": true,
+            "out_bytes": 1123,
+            "reuse": false,
+            "server_us": 2953
+          },
+          {
+            "copper": false,
+            "elapsed_us": 2937,
+            "in_bytes": 171,
+            "ms": 3.0582,
+            "ok": true,
+            "out_bytes": 1123,
+            "reuse": false,
+            "server_us": 2953
+          },
+          {
+            "copper": false,
+            "elapsed_us": 2967,
+            "in_bytes": 171,
+            "ms": 3.0729,
+            "ok": true,
+            "out_bytes": 1123,
+            "reuse": false,
+            "server_us": 2979
+          },
+          {
+            "copper": false,
+            "elapsed_us": 2966,
+            "in_bytes": 171,
+            "ms": 3.0836,
+            "ok": true,
+            "out_bytes": 1123,
+            "reuse": false,
+            "server_us": 2978
+          }
+        ],
+        "reused": 0,
+        "server_us": {
+          "p50": 2995,
+          "p95": 3842,
+          "worst": 3989
+        },
+        "wire_ms": {
+          "p50": 3.123,
+          "p95": 3.9637,
+          "worst": 4.1705
+        }
+      },
+      "local": {
+        "bytes": {
+          "p50": 1120,
+          "p95": 1122,
+          "worst": 1122
+        },
+        "checks": 3345,
+        "copper_reuse": 20,
+        "errors": 0,
+        "n": 21,
+        "primitives": 754,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 2940,
+            "in_bytes": 164,
+            "ms": 3.0369,
+            "ok": true,
+            "out_bytes": 1122,
+            "reuse": false,
+            "server_us": 2953
+          },
+          {
+            "copper": true,
+            "elapsed_us": 645,
+            "in_bytes": 164,
+            "ms": 0.7584,
+            "ok": true,
+            "out_bytes": 1119,
+            "reuse": false,
+            "server_us": 658
+          },
+          {
+            "copper": true,
+            "elapsed_us": 569,
+            "in_bytes": 164,
+            "ms": 0.6544,
+            "ok": true,
+            "out_bytes": 1119,
+            "reuse": false,
+            "server_us": 579
+          },
+          {
+            "copper": true,
+            "elapsed_us": 566,
+            "in_bytes": 164,
+            "ms": 0.6393,
+            "ok": true,
+            "out_bytes": 1119,
+            "reuse": false,
+            "server_us": 576
+          },
+          {
+            "copper": true,
+            "elapsed_us": 554,
+            "in_bytes": 164,
+            "ms": 0.6246,
+            "ok": true,
+            "out_bytes": 1119,
+            "reuse": false,
+            "server_us": 564
+          },
+          {
+            "copper": true,
+            "elapsed_us": 717,
+            "in_bytes": 164,
+            "ms": 0.8005,
+            "ok": true,
+            "out_bytes": 1119,
+            "reuse": false,
+            "server_us": 730
+          },
+          {
+            "copper": true,
+            "elapsed_us": 899,
+            "in_bytes": 165,
+            "ms": 1.0852,
+            "ok": true,
+            "out_bytes": 1120,
+            "reuse": false,
+            "server_us": 939
+          },
+          {
+            "copper": true,
+            "elapsed_us": 962,
+            "in_bytes": 165,
+            "ms": 1.0603,
+            "ok": true,
+            "out_bytes": 1120,
+            "reuse": false,
+            "server_us": 974
+          },
+          {
+            "copper": true,
+            "elapsed_us": 628,
+            "in_bytes": 165,
+            "ms": 0.7231,
+            "ok": true,
+            "out_bytes": 1120,
+            "reuse": false,
+            "server_us": 639
+          },
+          {
+            "copper": true,
+            "elapsed_us": 598,
+            "in_bytes": 165,
+            "ms": 0.6829,
+            "ok": true,
+            "out_bytes": 1120,
+            "reuse": false,
+            "server_us": 609
+          },
+          {
+            "copper": true,
+            "elapsed_us": 571,
+            "in_bytes": 165,
+            "ms": 0.6535,
+            "ok": true,
+            "out_bytes": 1120,
+            "reuse": false,
+            "server_us": 581
+          },
+          {
+            "copper": true,
+            "elapsed_us": 613,
+            "in_bytes": 165,
+            "ms": 0.6849,
+            "ok": true,
+            "out_bytes": 1120,
+            "reuse": false,
+            "server_us": 624
+          },
+          {
+            "copper": true,
+            "elapsed_us": 572,
+            "in_bytes": 165,
+            "ms": 0.64,
+            "ok": true,
+            "out_bytes": 1120,
+            "reuse": false,
+            "server_us": 583
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1246,
+            "in_bytes": 165,
+            "ms": 1.4246,
+            "ok": true,
+            "out_bytes": 1122,
+            "reuse": false,
+            "server_us": 1274
+          },
+          {
+            "copper": true,
+            "elapsed_us": 750,
+            "in_bytes": 165,
+            "ms": 0.9012,
+            "ok": true,
+            "out_bytes": 1120,
+            "reuse": false,
+            "server_us": 762
+          },
+          {
+            "copper": true,
+            "elapsed_us": 629,
+            "in_bytes": 165,
+            "ms": 0.706,
+            "ok": true,
+            "out_bytes": 1120,
+            "reuse": false,
+            "server_us": 640
+          },
+          {
+            "copper": true,
+            "elapsed_us": 573,
+            "in_bytes": 165,
+            "ms": 0.6359,
+            "ok": true,
+            "out_bytes": 1120,
+            "reuse": false,
+            "server_us": 583
+          },
+          {
+            "copper": true,
+            "elapsed_us": 594,
+            "in_bytes": 165,
+            "ms": 0.6529,
+            "ok": true,
+            "out_bytes": 1120,
+            "reuse": false,
+            "server_us": 604
+          },
+          {
+            "copper": true,
+            "elapsed_us": 581,
+            "in_bytes": 165,
+            "ms": 0.7166,
+            "ok": true,
+            "out_bytes": 1120,
+            "reuse": false,
+            "server_us": 591
+          },
+          {
+            "copper": true,
+            "elapsed_us": 573,
+            "in_bytes": 165,
+            "ms": 0.6598,
+            "ok": true,
+            "out_bytes": 1120,
+            "reuse": false,
+            "server_us": 583
+          },
+          {
+            "copper": true,
+            "elapsed_us": 647,
+            "in_bytes": 165,
+            "ms": 0.714,
+            "ok": true,
+            "out_bytes": 1120,
+            "reuse": false,
+            "server_us": 659
+          }
+        ],
+        "reused": 0,
+        "server_us": {
+          "p50": 613,
+          "p95": 1246,
+          "worst": 2940
+        },
+        "wire_ms": {
+          "p50": 0.706,
+          "p95": 1.4246,
+          "worst": 3.0369
+        }
+      },
+      "mask": {
+        "bytes": {
+          "p50": 1121,
+          "p95": 1121,
+          "worst": 1124
+        },
+        "checks": 3345,
+        "copper_reuse": 20,
+        "errors": 0,
+        "n": 21,
+        "primitives": 754,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 3239,
+            "in_bytes": 149,
+            "ms": 3.4024,
+            "ok": true,
+            "out_bytes": 1124,
+            "reuse": false,
+            "server_us": 3257
+          },
+          {
+            "copper": true,
+            "elapsed_us": 726,
+            "in_bytes": 149,
+            "ms": 0.8578,
+            "ok": true,
+            "out_bytes": 1121,
+            "reuse": false,
+            "server_us": 738
+          },
+          {
+            "copper": true,
+            "elapsed_us": 648,
+            "in_bytes": 149,
+            "ms": 0.7461,
+            "ok": true,
+            "out_bytes": 1121,
+            "reuse": false,
+            "server_us": 659
+          },
+          {
+            "copper": true,
+            "elapsed_us": 632,
+            "in_bytes": 149,
+            "ms": 0.7576,
+            "ok": true,
+            "out_bytes": 1121,
+            "reuse": false,
+            "server_us": 643
+          },
+          {
+            "copper": true,
+            "elapsed_us": 620,
+            "in_bytes": 149,
+            "ms": 0.7055,
+            "ok": true,
+            "out_bytes": 1121,
+            "reuse": false,
+            "server_us": 630
+          },
+          {
+            "copper": true,
+            "elapsed_us": 728,
+            "in_bytes": 149,
+            "ms": 0.836,
+            "ok": true,
+            "out_bytes": 1121,
+            "reuse": false,
+            "server_us": 739
+          },
+          {
+            "copper": true,
+            "elapsed_us": 593,
+            "in_bytes": 149,
+            "ms": 0.6936,
+            "ok": true,
+            "out_bytes": 1121,
+            "reuse": false,
+            "server_us": 604
+          },
+          {
+            "copper": true,
+            "elapsed_us": 657,
+            "in_bytes": 149,
+            "ms": 0.7863,
+            "ok": true,
+            "out_bytes": 1121,
+            "reuse": false,
+            "server_us": 668
+          },
+          {
+            "copper": true,
+            "elapsed_us": 622,
+            "in_bytes": 149,
+            "ms": 0.7339,
+            "ok": true,
+            "out_bytes": 1121,
+            "reuse": false,
+            "server_us": 634
+          },
+          {
+            "copper": true,
+            "elapsed_us": 578,
+            "in_bytes": 149,
+            "ms": 0.6617,
+            "ok": true,
+            "out_bytes": 1121,
+            "reuse": false,
+            "server_us": 588
+          },
+          {
+            "copper": true,
+            "elapsed_us": 571,
+            "in_bytes": 149,
+            "ms": 0.6654,
+            "ok": true,
+            "out_bytes": 1121,
+            "reuse": false,
+            "server_us": 582
+          },
+          {
+            "copper": true,
+            "elapsed_us": 600,
+            "in_bytes": 149,
+            "ms": 0.7003,
+            "ok": true,
+            "out_bytes": 1121,
+            "reuse": false,
+            "server_us": 611
+          },
+          {
+            "copper": true,
+            "elapsed_us": 568,
+            "in_bytes": 149,
+            "ms": 0.6302,
+            "ok": true,
+            "out_bytes": 1121,
+            "reuse": false,
+            "server_us": 579
+          },
+          {
+            "copper": true,
+            "elapsed_us": 587,
+            "in_bytes": 149,
+            "ms": 0.6751,
+            "ok": true,
+            "out_bytes": 1121,
+            "reuse": false,
+            "server_us": 598
+          },
+          {
+            "copper": true,
+            "elapsed_us": 578,
+            "in_bytes": 149,
+            "ms": 0.6551,
+            "ok": true,
+            "out_bytes": 1121,
+            "reuse": false,
+            "server_us": 588
+          },
+          {
+            "copper": true,
+            "elapsed_us": 572,
+            "in_bytes": 149,
+            "ms": 0.6547,
+            "ok": true,
+            "out_bytes": 1121,
+            "reuse": false,
+            "server_us": 583
+          },
+          {
+            "copper": true,
+            "elapsed_us": 567,
+            "in_bytes": 149,
+            "ms": 0.7104,
+            "ok": true,
+            "out_bytes": 1121,
+            "reuse": false,
+            "server_us": 577
+          },
+          {
+            "copper": true,
+            "elapsed_us": 624,
+            "in_bytes": 149,
+            "ms": 0.7156,
+            "ok": true,
+            "out_bytes": 1121,
+            "reuse": false,
+            "server_us": 635
+          },
+          {
+            "copper": true,
+            "elapsed_us": 599,
+            "in_bytes": 149,
+            "ms": 0.7046,
+            "ok": true,
+            "out_bytes": 1121,
+            "reuse": false,
+            "server_us": 609
+          },
+          {
+            "copper": true,
+            "elapsed_us": 559,
+            "in_bytes": 149,
+            "ms": 0.6302,
+            "ok": true,
+            "out_bytes": 1121,
+            "reuse": false,
+            "server_us": 569
+          },
+          {
+            "copper": true,
+            "elapsed_us": 561,
+            "in_bytes": 149,
+            "ms": 0.6298,
+            "ok": true,
+            "out_bytes": 1121,
+            "reuse": false,
+            "server_us": 571
+          }
+        ],
+        "reused": 0,
+        "server_us": {
+          "p50": 599,
+          "p95": 728,
+          "worst": 3239
+        },
+        "wire_ms": {
+          "p50": 0.7046,
+          "p95": 0.8578,
+          "worst": 3.4024
+        }
+      },
+      "pad": "D1.1",
+      "panel": {
+        "bytes": {
+          "p50": 1354,
+          "p95": 1355,
+          "worst": 1358
+        },
+        "checks": 3350,
+        "copper_reuse": 20,
+        "errors": 0,
+        "n": 21,
+        "primitives": 754,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 3037,
+            "in_bytes": 220,
+            "ms": 3.1859,
+            "ok": true,
+            "out_bytes": 1358,
+            "reuse": false,
+            "server_us": 3054
+          },
+          {
+            "copper": true,
+            "elapsed_us": 260,
+            "in_bytes": 220,
+            "ms": 0.3362,
+            "ok": true,
+            "out_bytes": 1354,
+            "reuse": true,
+            "server_us": 274
+          },
+          {
+            "copper": true,
+            "elapsed_us": 196,
+            "in_bytes": 220,
+            "ms": 0.277,
+            "ok": true,
+            "out_bytes": 1354,
+            "reuse": true,
+            "server_us": 224
+          },
+          {
+            "copper": true,
+            "elapsed_us": 390,
+            "in_bytes": 220,
+            "ms": 0.4985,
+            "ok": true,
+            "out_bytes": 1354,
+            "reuse": true,
+            "server_us": 426
+          },
+          {
+            "copper": true,
+            "elapsed_us": 274,
+            "in_bytes": 220,
+            "ms": 0.3574,
+            "ok": true,
+            "out_bytes": 1354,
+            "reuse": true,
+            "server_us": 289
+          },
+          {
+            "copper": true,
+            "elapsed_us": 256,
+            "in_bytes": 220,
+            "ms": 0.3519,
+            "ok": true,
+            "out_bytes": 1354,
+            "reuse": true,
+            "server_us": 271
+          },
+          {
+            "copper": true,
+            "elapsed_us": 239,
+            "in_bytes": 220,
+            "ms": 0.3246,
+            "ok": true,
+            "out_bytes": 1354,
+            "reuse": true,
+            "server_us": 252
+          },
+          {
+            "copper": true,
+            "elapsed_us": 210,
+            "in_bytes": 220,
+            "ms": 0.2907,
+            "ok": true,
+            "out_bytes": 1354,
+            "reuse": true,
+            "server_us": 223
+          },
+          {
+            "copper": true,
+            "elapsed_us": 208,
+            "in_bytes": 220,
+            "ms": 0.2917,
+            "ok": true,
+            "out_bytes": 1354,
+            "reuse": true,
+            "server_us": 222
+          },
+          {
+            "copper": true,
+            "elapsed_us": 203,
+            "in_bytes": 220,
+            "ms": 0.2886,
+            "ok": true,
+            "out_bytes": 1355,
+            "reuse": true,
+            "server_us": 217
+          },
+          {
+            "copper": true,
+            "elapsed_us": 197,
+            "in_bytes": 220,
+            "ms": 0.2801,
+            "ok": true,
+            "out_bytes": 1355,
+            "reuse": true,
+            "server_us": 211
+          },
+          {
+            "copper": true,
+            "elapsed_us": 189,
+            "in_bytes": 220,
+            "ms": 0.2591,
+            "ok": true,
+            "out_bytes": 1354,
+            "reuse": true,
+            "server_us": 202
+          },
+          {
+            "copper": true,
+            "elapsed_us": 180,
+            "in_bytes": 220,
+            "ms": 0.2476,
+            "ok": true,
+            "out_bytes": 1354,
+            "reuse": true,
+            "server_us": 193
+          },
+          {
+            "copper": true,
+            "elapsed_us": 180,
+            "in_bytes": 220,
+            "ms": 0.2478,
+            "ok": true,
+            "out_bytes": 1354,
+            "reuse": true,
+            "server_us": 194
+          },
+          {
+            "copper": true,
+            "elapsed_us": 184,
+            "in_bytes": 220,
+            "ms": 0.256,
+            "ok": true,
+            "out_bytes": 1354,
+            "reuse": true,
+            "server_us": 197
+          },
+          {
+            "copper": true,
+            "elapsed_us": 175,
+            "in_bytes": 220,
+            "ms": 0.2436,
+            "ok": true,
+            "out_bytes": 1354,
+            "reuse": true,
+            "server_us": 188
+          },
+          {
+            "copper": true,
+            "elapsed_us": 168,
+            "in_bytes": 220,
+            "ms": 0.2359,
+            "ok": true,
+            "out_bytes": 1354,
+            "reuse": true,
+            "server_us": 181
+          },
+          {
+            "copper": true,
+            "elapsed_us": 161,
+            "in_bytes": 220,
+            "ms": 0.2286,
+            "ok": true,
+            "out_bytes": 1354,
+            "reuse": true,
+            "server_us": 174
+          },
+          {
+            "copper": true,
+            "elapsed_us": 175,
+            "in_bytes": 220,
+            "ms": 0.2433,
+            "ok": true,
+            "out_bytes": 1354,
+            "reuse": true,
+            "server_us": 188
+          },
+          {
+            "copper": true,
+            "elapsed_us": 247,
+            "in_bytes": 220,
+            "ms": 0.3307,
+            "ok": true,
+            "out_bytes": 1354,
+            "reuse": true,
+            "server_us": 263
+          },
+          {
+            "copper": true,
+            "elapsed_us": 295,
+            "in_bytes": 220,
+            "ms": 0.4002,
+            "ok": true,
+            "out_bytes": 1354,
+            "reuse": true,
+            "server_us": 310
+          }
+        ],
+        "reused": 20,
+        "server_us": {
+          "p50": 203,
+          "p95": 390,
+          "worst": 3037
+        },
+        "wire_ms": {
+          "p50": 0.2886,
+          "p95": 0.4985,
+          "worst": 3.1859
+        }
+      },
+      "peak_bytes": 9584640,
+      "point": {
+        "bytes": {
+          "p50": 1165,
+          "p95": 1165,
+          "worst": 1169
+        },
+        "checks": 3345,
+        "copper_reuse": 20,
+        "errors": 0,
+        "n": 21,
+        "primitives": 754,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 3009,
+            "in_bytes": 179,
+            "ms": 3.1545,
+            "ok": true,
+            "out_bytes": 1169,
+            "reuse": false,
+            "server_us": 3022
+          },
+          {
+            "copper": true,
+            "elapsed_us": 243,
+            "in_bytes": 176,
+            "ms": 0.3381,
+            "ok": true,
+            "out_bytes": 1150,
+            "reuse": true,
+            "server_us": 255
+          },
+          {
+            "copper": true,
+            "elapsed_us": 207,
+            "in_bytes": 179,
+            "ms": 0.2731,
+            "ok": true,
+            "out_bytes": 1165,
+            "reuse": true,
+            "server_us": 217
+          },
+          {
+            "copper": true,
+            "elapsed_us": 201,
+            "in_bytes": 176,
+            "ms": 0.2816,
+            "ok": true,
+            "out_bytes": 1150,
+            "reuse": true,
+            "server_us": 212
+          },
+          {
+            "copper": true,
+            "elapsed_us": 155,
+            "in_bytes": 179,
+            "ms": 0.2233,
+            "ok": true,
+            "out_bytes": 1165,
+            "reuse": true,
+            "server_us": 165
+          },
+          {
+            "copper": true,
+            "elapsed_us": 183,
+            "in_bytes": 176,
+            "ms": 0.2557,
+            "ok": true,
+            "out_bytes": 1150,
+            "reuse": true,
+            "server_us": 194
+          },
+          {
+            "copper": true,
+            "elapsed_us": 165,
+            "in_bytes": 179,
+            "ms": 0.2491,
+            "ok": true,
+            "out_bytes": 1165,
+            "reuse": true,
+            "server_us": 175
+          },
+          {
+            "copper": true,
+            "elapsed_us": 145,
+            "in_bytes": 176,
+            "ms": 0.2141,
+            "ok": true,
+            "out_bytes": 1150,
+            "reuse": true,
+            "server_us": 154
+          },
+          {
+            "copper": true,
+            "elapsed_us": 219,
+            "in_bytes": 179,
+            "ms": 0.2991,
+            "ok": true,
+            "out_bytes": 1165,
+            "reuse": true,
+            "server_us": 230
+          },
+          {
+            "copper": true,
+            "elapsed_us": 185,
+            "in_bytes": 176,
+            "ms": 0.2632,
+            "ok": true,
+            "out_bytes": 1150,
+            "reuse": true,
+            "server_us": 196
+          },
+          {
+            "copper": true,
+            "elapsed_us": 143,
+            "in_bytes": 179,
+            "ms": 0.2101,
+            "ok": true,
+            "out_bytes": 1165,
+            "reuse": true,
+            "server_us": 153
+          },
+          {
+            "copper": true,
+            "elapsed_us": 147,
+            "in_bytes": 176,
+            "ms": 0.2062,
+            "ok": true,
+            "out_bytes": 1150,
+            "reuse": true,
+            "server_us": 157
+          },
+          {
+            "copper": true,
+            "elapsed_us": 182,
+            "in_bytes": 179,
+            "ms": 0.2775,
+            "ok": true,
+            "out_bytes": 1165,
+            "reuse": true,
+            "server_us": 193
+          },
+          {
+            "copper": true,
+            "elapsed_us": 195,
+            "in_bytes": 176,
+            "ms": 0.273,
+            "ok": true,
+            "out_bytes": 1150,
+            "reuse": true,
+            "server_us": 206
+          },
+          {
+            "copper": true,
+            "elapsed_us": 186,
+            "in_bytes": 179,
+            "ms": 0.2649,
+            "ok": true,
+            "out_bytes": 1165,
+            "reuse": true,
+            "server_us": 196
+          },
+          {
+            "copper": true,
+            "elapsed_us": 156,
+            "in_bytes": 176,
+            "ms": 0.2192,
+            "ok": true,
+            "out_bytes": 1150,
+            "reuse": true,
+            "server_us": 166
+          },
+          {
+            "copper": true,
+            "elapsed_us": 133,
+            "in_bytes": 179,
+            "ms": 0.1923,
+            "ok": true,
+            "out_bytes": 1165,
+            "reuse": true,
+            "server_us": 142
+          },
+          {
+            "copper": true,
+            "elapsed_us": 138,
+            "in_bytes": 176,
+            "ms": 0.1919,
+            "ok": true,
+            "out_bytes": 1150,
+            "reuse": true,
+            "server_us": 147
+          },
+          {
+            "copper": true,
+            "elapsed_us": 152,
+            "in_bytes": 179,
+            "ms": 0.221,
+            "ok": true,
+            "out_bytes": 1165,
+            "reuse": true,
+            "server_us": 162
+          },
+          {
+            "copper": true,
+            "elapsed_us": 183,
+            "in_bytes": 176,
+            "ms": 0.2879,
+            "ok": true,
+            "out_bytes": 1150,
+            "reuse": true,
+            "server_us": 194
+          },
+          {
+            "copper": true,
+            "elapsed_us": 184,
+            "in_bytes": 179,
+            "ms": 0.253,
+            "ok": true,
+            "out_bytes": 1165,
+            "reuse": true,
+            "server_us": 194
+          }
+        ],
+        "reused": 20,
+        "server_us": {
+          "p50": 183,
+          "p95": 243,
+          "worst": 3009
+        },
+        "wire_ms": {
+          "p50": 0.2557,
+          "p95": 0.3381,
+          "worst": 3.1545
+        }
+      }
+    },
+    "stm32": {
+      "eval_ms": 744.4857,
+      "full": {
+        "bytes": {
+          "p50": 1136,
+          "p95": 1136,
+          "worst": 1136
+        },
+        "checks": 124021,
+        "copper_reuse": 0,
+        "errors": 0,
+        "n": 21,
+        "primitives": 5038,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 32613,
+            "in_bytes": 170,
+            "ms": 32.7596,
+            "ok": true,
+            "out_bytes": 1135,
+            "reuse": false,
+            "server_us": 32640
+          },
+          {
+            "copper": false,
+            "elapsed_us": 32627,
+            "in_bytes": 170,
+            "ms": 32.8075,
+            "ok": true,
+            "out_bytes": 1135,
+            "reuse": false,
+            "server_us": 32662
+          },
+          {
+            "copper": false,
+            "elapsed_us": 48734,
+            "in_bytes": 170,
+            "ms": 49.0362,
+            "ok": true,
+            "out_bytes": 1135,
+            "reuse": false,
+            "server_us": 48838
+          },
+          {
+            "copper": false,
+            "elapsed_us": 31731,
+            "in_bytes": 171,
+            "ms": 31.8841,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 31757
+          },
+          {
+            "copper": false,
+            "elapsed_us": 36922,
+            "in_bytes": 171,
+            "ms": 37.1197,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 36950
+          },
+          {
+            "copper": false,
+            "elapsed_us": 32725,
+            "in_bytes": 171,
+            "ms": 32.9062,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 32752
+          },
+          {
+            "copper": false,
+            "elapsed_us": 40592,
+            "in_bytes": 171,
+            "ms": 40.7432,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 40627
+          },
+          {
+            "copper": false,
+            "elapsed_us": 29322,
+            "in_bytes": 171,
+            "ms": 29.5012,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 29346
+          },
+          {
+            "copper": false,
+            "elapsed_us": 29792,
+            "in_bytes": 171,
+            "ms": 30.0488,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 29836
+          },
+          {
+            "copper": false,
+            "elapsed_us": 40200,
+            "in_bytes": 171,
+            "ms": 40.3895,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 40240
+          },
+          {
+            "copper": false,
+            "elapsed_us": 32646,
+            "in_bytes": 171,
+            "ms": 32.798,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 32669
+          },
+          {
+            "copper": false,
+            "elapsed_us": 40729,
+            "in_bytes": 171,
+            "ms": 40.9564,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 40757
+          },
+          {
+            "copper": false,
+            "elapsed_us": 38545,
+            "in_bytes": 171,
+            "ms": 38.7526,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 38571
+          },
+          {
+            "copper": false,
+            "elapsed_us": 31281,
+            "in_bytes": 171,
+            "ms": 31.4255,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 31308
+          },
+          {
+            "copper": false,
+            "elapsed_us": 32089,
+            "in_bytes": 171,
+            "ms": 32.2391,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 32113
+          },
+          {
+            "copper": false,
+            "elapsed_us": 31180,
+            "in_bytes": 171,
+            "ms": 31.32,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 31207
+          },
+          {
+            "copper": false,
+            "elapsed_us": 34436,
+            "in_bytes": 171,
+            "ms": 34.593,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 34461
+          },
+          {
+            "copper": false,
+            "elapsed_us": 31236,
+            "in_bytes": 171,
+            "ms": 31.3999,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 31262
+          },
+          {
+            "copper": false,
+            "elapsed_us": 30257,
+            "in_bytes": 171,
+            "ms": 30.3987,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 30284
+          },
+          {
+            "copper": false,
+            "elapsed_us": 28652,
+            "in_bytes": 171,
+            "ms": 28.7811,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 28676
+          },
+          {
+            "copper": false,
+            "elapsed_us": 29328,
+            "in_bytes": 171,
+            "ms": 29.5002,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 29352
+          }
+        ],
+        "reused": 0,
+        "server_us": {
+          "p50": 32613,
+          "p95": 40729,
+          "worst": 48734
+        },
+        "wire_ms": {
+          "p50": 32.7596,
+          "p95": 40.9564,
+          "worst": 49.0362
+        }
+      },
+      "local": {
+        "bytes": {
+          "p50": 1133,
+          "p95": 1133,
+          "worst": 1135
+        },
+        "checks": 124020,
+        "copper_reuse": 20,
+        "errors": 0,
+        "n": 21,
+        "primitives": 5038,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 28310,
+            "in_bytes": 164,
+            "ms": 28.4291,
+            "ok": true,
+            "out_bytes": 1135,
+            "reuse": false,
+            "server_us": 28333
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3435,
+            "in_bytes": 164,
+            "ms": 3.605,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 3459
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3247,
+            "in_bytes": 164,
+            "ms": 3.3623,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 3268
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3015,
+            "in_bytes": 164,
+            "ms": 3.1379,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 3038
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3105,
+            "in_bytes": 164,
+            "ms": 3.2239,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 3126
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3129,
+            "in_bytes": 164,
+            "ms": 3.2573,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 3155
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3791,
+            "in_bytes": 165,
+            "ms": 3.88,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 3813
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3059,
+            "in_bytes": 165,
+            "ms": 3.1776,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 3081
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3931,
+            "in_bytes": 165,
+            "ms": 4.0399,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 3955
+          },
+          {
+            "copper": true,
+            "elapsed_us": 4654,
+            "in_bytes": 165,
+            "ms": 4.7572,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 4678
+          },
+          {
+            "copper": true,
+            "elapsed_us": 2925,
+            "in_bytes": 165,
+            "ms": 3.0121,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 2946
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3254,
+            "in_bytes": 165,
+            "ms": 3.3568,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 3277
+          },
+          {
+            "copper": true,
+            "elapsed_us": 2970,
+            "in_bytes": 165,
+            "ms": 3.083,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 2991
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3266,
+            "in_bytes": 165,
+            "ms": 3.3559,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 3288
+          },
+          {
+            "copper": true,
+            "elapsed_us": 2993,
+            "in_bytes": 165,
+            "ms": 3.0788,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 3014
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3625,
+            "in_bytes": 165,
+            "ms": 3.7201,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 3647
+          },
+          {
+            "copper": true,
+            "elapsed_us": 2980,
+            "in_bytes": 165,
+            "ms": 3.0662,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 3001
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3828,
+            "in_bytes": 165,
+            "ms": 3.9789,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 3859
+          },
+          {
+            "copper": true,
+            "elapsed_us": 2947,
+            "in_bytes": 165,
+            "ms": 3.0405,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 2968
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3349,
+            "in_bytes": 165,
+            "ms": 3.4442,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 3372
+          },
+          {
+            "copper": true,
+            "elapsed_us": 2953,
+            "in_bytes": 165,
+            "ms": 3.0497,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 2975
+          }
+        ],
+        "reused": 0,
+        "server_us": {
+          "p50": 3247,
+          "p95": 4654,
+          "worst": 28310
+        },
+        "wire_ms": {
+          "p50": 3.3559,
+          "p95": 4.7572,
+          "worst": 28.4291
+        }
+      },
+      "mask": {
+        "bytes": {
+          "p50": 1137,
+          "p95": 1137,
+          "worst": 1140
+        },
+        "checks": 123977,
+        "copper_reuse": 20,
+        "errors": 0,
+        "n": 21,
+        "primitives": 5038,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 29835,
+            "in_bytes": 149,
+            "ms": 29.955,
+            "ok": true,
+            "out_bytes": 1140,
+            "reuse": false,
+            "server_us": 29858
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3474,
+            "in_bytes": 149,
+            "ms": 3.6243,
+            "ok": true,
+            "out_bytes": 1134,
+            "reuse": false,
+            "server_us": 3496
+          },
+          {
+            "copper": true,
+            "elapsed_us": 2940,
+            "in_bytes": 149,
+            "ms": 3.0617,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 2961
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3170,
+            "in_bytes": 149,
+            "ms": 3.2517,
+            "ok": true,
+            "out_bytes": 1134,
+            "reuse": false,
+            "server_us": 3191
+          },
+          {
+            "copper": true,
+            "elapsed_us": 2971,
+            "in_bytes": 149,
+            "ms": 3.0576,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 2991
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3697,
+            "in_bytes": 149,
+            "ms": 3.8341,
+            "ok": true,
+            "out_bytes": 1134,
+            "reuse": false,
+            "server_us": 3735
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3076,
+            "in_bytes": 149,
+            "ms": 3.1742,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 3098
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3244,
+            "in_bytes": 149,
+            "ms": 3.3556,
+            "ok": true,
+            "out_bytes": 1134,
+            "reuse": false,
+            "server_us": 3265
+          },
+          {
+            "copper": true,
+            "elapsed_us": 2972,
+            "in_bytes": 149,
+            "ms": 3.0541,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 2993
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3465,
+            "in_bytes": 149,
+            "ms": 3.584,
+            "ok": true,
+            "out_bytes": 1134,
+            "reuse": false,
+            "server_us": 3488
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3026,
+            "in_bytes": 149,
+            "ms": 3.1226,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 3047
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3669,
+            "in_bytes": 149,
+            "ms": 3.7534,
+            "ok": true,
+            "out_bytes": 1134,
+            "reuse": false,
+            "server_us": 3690
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3221,
+            "in_bytes": 149,
+            "ms": 3.3374,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 3242
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3292,
+            "in_bytes": 149,
+            "ms": 3.3824,
+            "ok": true,
+            "out_bytes": 1134,
+            "reuse": false,
+            "server_us": 3313
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3090,
+            "in_bytes": 149,
+            "ms": 3.1683,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 3110
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3240,
+            "in_bytes": 149,
+            "ms": 3.3589,
+            "ok": true,
+            "out_bytes": 1134,
+            "reuse": false,
+            "server_us": 3262
+          },
+          {
+            "copper": true,
+            "elapsed_us": 2970,
+            "in_bytes": 149,
+            "ms": 3.0406,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 2990
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3254,
+            "in_bytes": 149,
+            "ms": 3.3405,
+            "ok": true,
+            "out_bytes": 1134,
+            "reuse": false,
+            "server_us": 3275
+          },
+          {
+            "copper": true,
+            "elapsed_us": 2939,
+            "in_bytes": 149,
+            "ms": 3.0198,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 2959
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3058,
+            "in_bytes": 149,
+            "ms": 3.1434,
+            "ok": true,
+            "out_bytes": 1134,
+            "reuse": false,
+            "server_us": 3079
+          },
+          {
+            "copper": true,
+            "elapsed_us": 3023,
+            "in_bytes": 149,
+            "ms": 3.0985,
+            "ok": true,
+            "out_bytes": 1137,
+            "reuse": false,
+            "server_us": 3043
+          }
+        ],
+        "reused": 0,
+        "server_us": {
+          "p50": 3170,
+          "p95": 3697,
+          "worst": 29835
+        },
+        "wire_ms": {
+          "p50": 3.2517,
+          "p95": 3.8341,
+          "worst": 29.955
+        }
+      },
+      "pad": "U1.1",
+      "panel": {
+        "bytes": {
+          "p50": 1352,
+          "p95": 1352,
+          "worst": 1358
+        },
+        "checks": 124026,
+        "copper_reuse": 20,
+        "errors": 0,
+        "n": 21,
+        "primitives": 5038,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 29417,
+            "in_bytes": 220,
+            "ms": 29.6058,
+            "ok": true,
+            "out_bytes": 1358,
+            "reuse": false,
+            "server_us": 29445
+          },
+          {
+            "copper": true,
+            "elapsed_us": 572,
+            "in_bytes": 220,
+            "ms": 0.7276,
+            "ok": true,
+            "out_bytes": 1352,
+            "reuse": true,
+            "server_us": 598
+          },
+          {
+            "copper": true,
+            "elapsed_us": 577,
+            "in_bytes": 220,
+            "ms": 0.7297,
+            "ok": true,
+            "out_bytes": 1352,
+            "reuse": true,
+            "server_us": 606
+          },
+          {
+            "copper": true,
+            "elapsed_us": 524,
+            "in_bytes": 220,
+            "ms": 0.6364,
+            "ok": true,
+            "out_bytes": 1352,
+            "reuse": true,
+            "server_us": 547
+          },
+          {
+            "copper": true,
+            "elapsed_us": 615,
+            "in_bytes": 220,
+            "ms": 0.7622,
+            "ok": true,
+            "out_bytes": 1352,
+            "reuse": true,
+            "server_us": 640
+          },
+          {
+            "copper": true,
+            "elapsed_us": 543,
+            "in_bytes": 220,
+            "ms": 0.6912,
+            "ok": true,
+            "out_bytes": 1352,
+            "reuse": true,
+            "server_us": 567
+          },
+          {
+            "copper": true,
+            "elapsed_us": 452,
+            "in_bytes": 220,
+            "ms": 0.575,
+            "ok": true,
+            "out_bytes": 1352,
+            "reuse": true,
+            "server_us": 475
+          },
+          {
+            "copper": true,
+            "elapsed_us": 421,
+            "in_bytes": 220,
+            "ms": 0.5782,
+            "ok": true,
+            "out_bytes": 1352,
+            "reuse": true,
+            "server_us": 443
+          },
+          {
+            "copper": true,
+            "elapsed_us": 431,
+            "in_bytes": 220,
+            "ms": 0.5486,
+            "ok": true,
+            "out_bytes": 1352,
+            "reuse": true,
+            "server_us": 453
+          },
+          {
+            "copper": true,
+            "elapsed_us": 457,
+            "in_bytes": 220,
+            "ms": 0.6018,
+            "ok": true,
+            "out_bytes": 1352,
+            "reuse": true,
+            "server_us": 479
+          },
+          {
+            "copper": true,
+            "elapsed_us": 440,
+            "in_bytes": 220,
+            "ms": 0.5404,
+            "ok": true,
+            "out_bytes": 1352,
+            "reuse": true,
+            "server_us": 462
+          },
+          {
+            "copper": true,
+            "elapsed_us": 388,
+            "in_bytes": 220,
+            "ms": 0.4981,
+            "ok": true,
+            "out_bytes": 1352,
+            "reuse": true,
+            "server_us": 410
+          },
+          {
+            "copper": true,
+            "elapsed_us": 391,
+            "in_bytes": 220,
+            "ms": 0.4976,
+            "ok": true,
+            "out_bytes": 1352,
+            "reuse": true,
+            "server_us": 414
+          },
+          {
+            "copper": true,
+            "elapsed_us": 508,
+            "in_bytes": 220,
+            "ms": 0.664,
+            "ok": true,
+            "out_bytes": 1352,
+            "reuse": true,
+            "server_us": 532
+          },
+          {
+            "copper": true,
+            "elapsed_us": 498,
+            "in_bytes": 220,
+            "ms": 0.6155,
+            "ok": true,
+            "out_bytes": 1352,
+            "reuse": true,
+            "server_us": 524
+          },
+          {
+            "copper": true,
+            "elapsed_us": 464,
+            "in_bytes": 220,
+            "ms": 0.5793,
+            "ok": true,
+            "out_bytes": 1352,
+            "reuse": true,
+            "server_us": 487
+          },
+          {
+            "copper": true,
+            "elapsed_us": 491,
+            "in_bytes": 220,
+            "ms": 0.6273,
+            "ok": true,
+            "out_bytes": 1352,
+            "reuse": true,
+            "server_us": 516
+          },
+          {
+            "copper": true,
+            "elapsed_us": 498,
+            "in_bytes": 220,
+            "ms": 0.619,
+            "ok": true,
+            "out_bytes": 1352,
+            "reuse": true,
+            "server_us": 521
+          },
+          {
+            "copper": true,
+            "elapsed_us": 484,
+            "in_bytes": 220,
+            "ms": 0.6306,
+            "ok": true,
+            "out_bytes": 1352,
+            "reuse": true,
+            "server_us": 508
+          },
+          {
+            "copper": true,
+            "elapsed_us": 475,
+            "in_bytes": 220,
+            "ms": 0.6122,
+            "ok": true,
+            "out_bytes": 1352,
+            "reuse": true,
+            "server_us": 497
+          },
+          {
+            "copper": true,
+            "elapsed_us": 418,
+            "in_bytes": 220,
+            "ms": 0.5212,
+            "ok": true,
+            "out_bytes": 1352,
+            "reuse": true,
+            "server_us": 441
+          }
+        ],
+        "reused": 20,
+        "server_us": {
+          "p50": 484,
+          "p95": 615,
+          "worst": 29417
+        },
+        "wire_ms": {
+          "p50": 0.6155,
+          "p95": 0.7622,
+          "worst": 29.6058
+        }
+      },
+      "peak_bytes": 16621568,
+      "point": {
+        "bytes": {
+          "p50": 1237,
+          "p95": 1237,
+          "worst": 1243
+        },
+        "checks": 124021,
+        "copper_reuse": 20,
+        "errors": 0,
+        "n": 21,
+        "primitives": 5038,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 31250,
+            "in_bytes": 179,
+            "ms": 31.4044,
+            "ok": true,
+            "out_bytes": 1243,
+            "reuse": false,
+            "server_us": 31277
+          },
+          {
+            "copper": true,
+            "elapsed_us": 474,
+            "in_bytes": 176,
+            "ms": 0.5841,
+            "ok": true,
+            "out_bytes": 1237,
+            "reuse": true,
+            "server_us": 495
+          },
+          {
+            "copper": true,
+            "elapsed_us": 303,
+            "in_bytes": 179,
+            "ms": 0.3963,
+            "ok": true,
+            "out_bytes": 1237,
+            "reuse": true,
+            "server_us": 322
+          },
+          {
+            "copper": true,
+            "elapsed_us": 371,
+            "in_bytes": 176,
+            "ms": 0.4966,
+            "ok": true,
+            "out_bytes": 1237,
+            "reuse": true,
+            "server_us": 391
+          },
+          {
+            "copper": true,
+            "elapsed_us": 277,
+            "in_bytes": 179,
+            "ms": 0.3653,
+            "ok": true,
+            "out_bytes": 1237,
+            "reuse": true,
+            "server_us": 296
+          },
+          {
+            "copper": true,
+            "elapsed_us": 349,
+            "in_bytes": 176,
+            "ms": 0.4636,
+            "ok": true,
+            "out_bytes": 1237,
+            "reuse": true,
+            "server_us": 368
+          },
+          {
+            "copper": true,
+            "elapsed_us": 556,
+            "in_bytes": 179,
+            "ms": 0.6583,
+            "ok": true,
+            "out_bytes": 1237,
+            "reuse": true,
+            "server_us": 578
+          },
+          {
+            "copper": true,
+            "elapsed_us": 481,
+            "in_bytes": 176,
+            "ms": 0.5817,
+            "ok": true,
+            "out_bytes": 1237,
+            "reuse": true,
+            "server_us": 505
+          },
+          {
+            "copper": true,
+            "elapsed_us": 537,
+            "in_bytes": 179,
+            "ms": 0.6369,
+            "ok": true,
+            "out_bytes": 1237,
+            "reuse": true,
+            "server_us": 571
+          },
+          {
+            "copper": true,
+            "elapsed_us": 452,
+            "in_bytes": 176,
+            "ms": 0.5393,
+            "ok": true,
+            "out_bytes": 1237,
+            "reuse": true,
+            "server_us": 472
+          },
+          {
+            "copper": true,
+            "elapsed_us": 342,
+            "in_bytes": 179,
+            "ms": 0.4173,
+            "ok": true,
+            "out_bytes": 1237,
+            "reuse": true,
+            "server_us": 362
+          },
+          {
+            "copper": true,
+            "elapsed_us": 369,
+            "in_bytes": 176,
+            "ms": 0.4457,
+            "ok": true,
+            "out_bytes": 1237,
+            "reuse": true,
+            "server_us": 390
+          },
+          {
+            "copper": true,
+            "elapsed_us": 288,
+            "in_bytes": 179,
+            "ms": 0.3616,
+            "ok": true,
+            "out_bytes": 1237,
+            "reuse": true,
+            "server_us": 313
+          },
+          {
+            "copper": true,
+            "elapsed_us": 311,
+            "in_bytes": 176,
+            "ms": 0.3759,
+            "ok": true,
+            "out_bytes": 1237,
+            "reuse": true,
+            "server_us": 330
+          },
+          {
+            "copper": true,
+            "elapsed_us": 323,
+            "in_bytes": 179,
+            "ms": 0.4068,
+            "ok": true,
+            "out_bytes": 1237,
+            "reuse": true,
+            "server_us": 343
+          },
+          {
+            "copper": true,
+            "elapsed_us": 303,
+            "in_bytes": 176,
+            "ms": 0.3701,
+            "ok": true,
+            "out_bytes": 1237,
+            "reuse": true,
+            "server_us": 322
+          },
+          {
+            "copper": true,
+            "elapsed_us": 325,
+            "in_bytes": 179,
+            "ms": 0.4062,
+            "ok": true,
+            "out_bytes": 1237,
+            "reuse": true,
+            "server_us": 345
+          },
+          {
+            "copper": true,
+            "elapsed_us": 313,
+            "in_bytes": 176,
+            "ms": 0.3774,
+            "ok": true,
+            "out_bytes": 1237,
+            "reuse": true,
+            "server_us": 333
+          },
+          {
+            "copper": true,
+            "elapsed_us": 679,
+            "in_bytes": 179,
+            "ms": 0.8372,
+            "ok": true,
+            "out_bytes": 1237,
+            "reuse": true,
+            "server_us": 724
+          },
+          {
+            "copper": true,
+            "elapsed_us": 591,
+            "in_bytes": 176,
+            "ms": 0.6978,
+            "ok": true,
+            "out_bytes": 1237,
+            "reuse": true,
+            "server_us": 615
+          },
+          {
+            "copper": true,
+            "elapsed_us": 439,
+            "in_bytes": 179,
+            "ms": 0.5292,
+            "ok": true,
+            "out_bytes": 1237,
+            "reuse": true,
+            "server_us": 461
+          }
+        ],
+        "reused": 20,
+        "server_us": {
+          "p50": 369,
+          "p95": 679,
+          "worst": 31250
+        },
+        "wire_ms": {
+          "p50": 0.4636,
+          "p95": 0.8372,
+          "worst": 31.4044
+        }
+      }
+    },
+    "stm32-4": {
+      "eval_ms": 407.5075,
+      "full": {
+        "bytes": {
+          "p50": 1135,
+          "p95": 1135,
+          "worst": 1135
+        },
+        "checks": 66888,
+        "copper_reuse": 0,
+        "errors": 0,
+        "n": 21,
+        "primitives": 3332,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 10899,
+            "in_bytes": 170,
+            "ms": 11.0488,
+            "ok": true,
+            "out_bytes": 1134,
+            "reuse": false,
+            "server_us": 10921
+          },
+          {
+            "copper": false,
+            "elapsed_us": 11540,
+            "in_bytes": 170,
+            "ms": 11.6962,
+            "ok": true,
+            "out_bytes": 1134,
+            "reuse": false,
+            "server_us": 11563
+          },
+          {
+            "copper": false,
+            "elapsed_us": 11363,
+            "in_bytes": 170,
+            "ms": 11.4537,
+            "ok": true,
+            "out_bytes": 1134,
+            "reuse": false,
+            "server_us": 11385
+          },
+          {
+            "copper": false,
+            "elapsed_us": 11232,
+            "in_bytes": 171,
+            "ms": 11.3219,
+            "ok": true,
+            "out_bytes": 1135,
+            "reuse": false,
+            "server_us": 11254
+          },
+          {
+            "copper": false,
+            "elapsed_us": 11122,
+            "in_bytes": 171,
+            "ms": 11.2562,
+            "ok": true,
+            "out_bytes": 1135,
+            "reuse": false,
+            "server_us": 11145
+          },
+          {
+            "copper": false,
+            "elapsed_us": 10882,
+            "in_bytes": 171,
+            "ms": 10.976,
+            "ok": true,
+            "out_bytes": 1135,
+            "reuse": false,
+            "server_us": 10905
+          },
+          {
+            "copper": false,
+            "elapsed_us": 11032,
+            "in_bytes": 171,
+            "ms": 11.1398,
+            "ok": true,
+            "out_bytes": 1135,
+            "reuse": false,
+            "server_us": 11060
+          },
+          {
+            "copper": false,
+            "elapsed_us": 11829,
+            "in_bytes": 171,
+            "ms": 11.9292,
+            "ok": true,
+            "out_bytes": 1135,
+            "reuse": false,
+            "server_us": 11851
+          },
+          {
+            "copper": false,
+            "elapsed_us": 11162,
+            "in_bytes": 171,
+            "ms": 11.2988,
+            "ok": true,
+            "out_bytes": 1135,
+            "reuse": false,
+            "server_us": 11184
+          },
+          {
+            "copper": false,
+            "elapsed_us": 10996,
+            "in_bytes": 171,
+            "ms": 11.1331,
+            "ok": true,
+            "out_bytes": 1135,
+            "reuse": false,
+            "server_us": 11018
+          },
+          {
+            "copper": false,
+            "elapsed_us": 10623,
+            "in_bytes": 171,
+            "ms": 10.7276,
+            "ok": true,
+            "out_bytes": 1135,
+            "reuse": false,
+            "server_us": 10644
+          },
+          {
+            "copper": false,
+            "elapsed_us": 10872,
+            "in_bytes": 171,
+            "ms": 11.0022,
+            "ok": true,
+            "out_bytes": 1135,
+            "reuse": false,
+            "server_us": 10894
+          },
+          {
+            "copper": false,
+            "elapsed_us": 10815,
+            "in_bytes": 171,
+            "ms": 11.0076,
+            "ok": true,
+            "out_bytes": 1135,
+            "reuse": false,
+            "server_us": 10836
+          },
+          {
+            "copper": false,
+            "elapsed_us": 11596,
+            "in_bytes": 171,
+            "ms": 11.6906,
+            "ok": true,
+            "out_bytes": 1135,
+            "reuse": false,
+            "server_us": 11618
+          },
+          {
+            "copper": false,
+            "elapsed_us": 11786,
+            "in_bytes": 171,
+            "ms": 11.9233,
+            "ok": true,
+            "out_bytes": 1135,
+            "reuse": false,
+            "server_us": 11809
+          },
+          {
+            "copper": false,
+            "elapsed_us": 11280,
+            "in_bytes": 171,
+            "ms": 11.4668,
+            "ok": true,
+            "out_bytes": 1135,
+            "reuse": false,
+            "server_us": 11303
+          },
+          {
+            "copper": false,
+            "elapsed_us": 11403,
+            "in_bytes": 171,
+            "ms": 11.533,
+            "ok": true,
+            "out_bytes": 1135,
+            "reuse": false,
+            "server_us": 11427
+          },
+          {
+            "copper": false,
+            "elapsed_us": 11830,
+            "in_bytes": 171,
+            "ms": 11.9699,
+            "ok": true,
+            "out_bytes": 1135,
+            "reuse": false,
+            "server_us": 11857
+          },
+          {
+            "copper": false,
+            "elapsed_us": 11524,
+            "in_bytes": 171,
+            "ms": 11.6516,
+            "ok": true,
+            "out_bytes": 1135,
+            "reuse": false,
+            "server_us": 11546
+          },
+          {
+            "copper": false,
+            "elapsed_us": 11014,
+            "in_bytes": 171,
+            "ms": 11.1615,
+            "ok": true,
+            "out_bytes": 1135,
+            "reuse": false,
+            "server_us": 11037
+          },
+          {
+            "copper": false,
+            "elapsed_us": 11305,
+            "in_bytes": 171,
+            "ms": 11.4293,
+            "ok": true,
+            "out_bytes": 1135,
+            "reuse": false,
+            "server_us": 11328
+          }
+        ],
+        "reused": 0,
+        "server_us": {
+          "p50": 11232,
+          "p95": 11829,
+          "worst": 11830
+        },
+        "wire_ms": {
+          "p50": 11.3219,
+          "p95": 11.9292,
+          "worst": 11.9699
+        }
+      },
+      "local": {
+        "bytes": {
+          "p50": 1132,
+          "p95": 1132,
+          "worst": 1134
+        },
+        "checks": 66887,
+        "copper_reuse": 20,
+        "errors": 0,
+        "n": 21,
+        "primitives": 3332,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 10839,
+            "in_bytes": 164,
+            "ms": 10.9884,
+            "ok": true,
+            "out_bytes": 1134,
+            "reuse": false,
+            "server_us": 10863
+          },
+          {
+            "copper": true,
+            "elapsed_us": 2030,
+            "in_bytes": 164,
+            "ms": 2.1454,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 2052
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1621,
+            "in_bytes": 164,
+            "ms": 1.7373,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 1641
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1575,
+            "in_bytes": 164,
+            "ms": 1.6914,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 1595
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1936,
+            "in_bytes": 164,
+            "ms": 2.1078,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 1959
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1813,
+            "in_bytes": 164,
+            "ms": 1.9794,
+            "ok": true,
+            "out_bytes": 1131,
+            "reuse": false,
+            "server_us": 1836
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1741,
+            "in_bytes": 165,
+            "ms": 1.8771,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 1763
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1615,
+            "in_bytes": 165,
+            "ms": 1.7048,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 1637
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1726,
+            "in_bytes": 165,
+            "ms": 1.8375,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 1748
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1660,
+            "in_bytes": 165,
+            "ms": 1.7521,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 1681
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1605,
+            "in_bytes": 165,
+            "ms": 1.6935,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 1625
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1646,
+            "in_bytes": 165,
+            "ms": 1.7697,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 1676
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1840,
+            "in_bytes": 165,
+            "ms": 1.9768,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 1864
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1769,
+            "in_bytes": 165,
+            "ms": 1.8874,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 1790
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1699,
+            "in_bytes": 165,
+            "ms": 1.7838,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 1720
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1757,
+            "in_bytes": 165,
+            "ms": 1.8777,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 1781
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1634,
+            "in_bytes": 165,
+            "ms": 1.7407,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 1655
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1597,
+            "in_bytes": 165,
+            "ms": 1.709,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 1617
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1727,
+            "in_bytes": 165,
+            "ms": 1.8423,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 1759
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1795,
+            "in_bytes": 165,
+            "ms": 1.916,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 1818
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1773,
+            "in_bytes": 165,
+            "ms": 1.8962,
+            "ok": true,
+            "out_bytes": 1132,
+            "reuse": false,
+            "server_us": 1798
+          }
+        ],
+        "reused": 0,
+        "server_us": {
+          "p50": 1727,
+          "p95": 2030,
+          "worst": 10839
+        },
+        "wire_ms": {
+          "p50": 1.8423,
+          "p95": 2.1454,
+          "worst": 10.9884
+        }
+      },
+      "mask": {
+        "bytes": {
+          "p50": 1136,
+          "p95": 1136,
+          "worst": 1139
+        },
+        "checks": 66844,
+        "copper_reuse": 20,
+        "errors": 0,
+        "n": 21,
+        "primitives": 3332,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 11518,
+            "in_bytes": 149,
+            "ms": 11.6302,
+            "ok": true,
+            "out_bytes": 1139,
+            "reuse": false,
+            "server_us": 11540
+          },
+          {
+            "copper": true,
+            "elapsed_us": 2056,
+            "in_bytes": 149,
+            "ms": 2.2314,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 2079
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1847,
+            "in_bytes": 149,
+            "ms": 1.9343,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 1869
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1783,
+            "in_bytes": 149,
+            "ms": 1.9344,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 1804
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1730,
+            "in_bytes": 149,
+            "ms": 1.8102,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 1752
+          },
+          {
+            "copper": true,
+            "elapsed_us": 2136,
+            "in_bytes": 149,
+            "ms": 2.2212,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 2157
+          },
+          {
+            "copper": true,
+            "elapsed_us": 2003,
+            "in_bytes": 149,
+            "ms": 2.1034,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 2024
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1693,
+            "in_bytes": 149,
+            "ms": 1.7632,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 1714
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1998,
+            "in_bytes": 149,
+            "ms": 2.178,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 2034
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1683,
+            "in_bytes": 149,
+            "ms": 1.8141,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 1704
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1681,
+            "in_bytes": 149,
+            "ms": 1.8146,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 1701
+          },
+          {
+            "copper": true,
+            "elapsed_us": 2231,
+            "in_bytes": 149,
+            "ms": 2.358,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 2260
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1728,
+            "in_bytes": 149,
+            "ms": 1.825,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 1758
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1900,
+            "in_bytes": 149,
+            "ms": 2.0029,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 1920
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1834,
+            "in_bytes": 149,
+            "ms": 1.9937,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 1855
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1964,
+            "in_bytes": 149,
+            "ms": 2.0455,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 1985
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1711,
+            "in_bytes": 149,
+            "ms": 1.806,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 1742
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1762,
+            "in_bytes": 149,
+            "ms": 1.8904,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 1784
+          },
+          {
+            "copper": true,
+            "elapsed_us": 2205,
+            "in_bytes": 149,
+            "ms": 2.3383,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 2235
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1700,
+            "in_bytes": 149,
+            "ms": 1.8475,
+            "ok": true,
+            "out_bytes": 1133,
+            "reuse": false,
+            "server_us": 1730
+          },
+          {
+            "copper": true,
+            "elapsed_us": 1936,
+            "in_bytes": 149,
+            "ms": 2.0238,
+            "ok": true,
+            "out_bytes": 1136,
+            "reuse": false,
+            "server_us": 1957
+          }
+        ],
+        "reused": 0,
+        "server_us": {
+          "p50": 1847,
+          "p95": 2231,
+          "worst": 11518
+        },
+        "wire_ms": {
+          "p50": 1.9937,
+          "p95": 2.358,
+          "worst": 11.6302
+        }
+      },
+      "pad": "U1.1",
+      "panel": {
+        "bytes": {
+          "p50": 1351,
+          "p95": 1351,
+          "worst": 1357
+        },
+        "checks": 66893,
+        "copper_reuse": 20,
+        "errors": 0,
+        "n": 21,
+        "primitives": 3332,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 11166,
+            "in_bytes": 220,
+            "ms": 11.3463,
+            "ok": true,
+            "out_bytes": 1357,
+            "reuse": false,
+            "server_us": 11194
+          },
+          {
+            "copper": true,
+            "elapsed_us": 534,
+            "in_bytes": 220,
+            "ms": 0.6614,
+            "ok": true,
+            "out_bytes": 1351,
+            "reuse": true,
+            "server_us": 559
+          },
+          {
+            "copper": true,
+            "elapsed_us": 423,
+            "in_bytes": 220,
+            "ms": 0.5557,
+            "ok": true,
+            "out_bytes": 1351,
+            "reuse": true,
+            "server_us": 445
+          },
+          {
+            "copper": true,
+            "elapsed_us": 388,
+            "in_bytes": 220,
+            "ms": 0.4956,
+            "ok": true,
+            "out_bytes": 1351,
+            "reuse": true,
+            "server_us": 420
+          },
+          {
+            "copper": true,
+            "elapsed_us": 371,
+            "in_bytes": 220,
+            "ms": 0.4632,
+            "ok": true,
+            "out_bytes": 1351,
+            "reuse": true,
+            "server_us": 392
+          },
+          {
+            "copper": true,
+            "elapsed_us": 336,
+            "in_bytes": 220,
+            "ms": 0.4254,
+            "ok": true,
+            "out_bytes": 1351,
+            "reuse": true,
+            "server_us": 358
+          },
+          {
+            "copper": true,
+            "elapsed_us": 325,
+            "in_bytes": 220,
+            "ms": 0.4409,
+            "ok": true,
+            "out_bytes": 1351,
+            "reuse": true,
+            "server_us": 345
+          },
+          {
+            "copper": true,
+            "elapsed_us": 345,
+            "in_bytes": 220,
+            "ms": 0.4055,
+            "ok": true,
+            "out_bytes": 1351,
+            "reuse": true,
+            "server_us": 366
+          },
+          {
+            "copper": true,
+            "elapsed_us": 328,
+            "in_bytes": 220,
+            "ms": 0.4221,
+            "ok": true,
+            "out_bytes": 1351,
+            "reuse": true,
+            "server_us": 352
+          },
+          {
+            "copper": true,
+            "elapsed_us": 322,
+            "in_bytes": 220,
+            "ms": 0.4477,
+            "ok": true,
+            "out_bytes": 1351,
+            "reuse": true,
+            "server_us": 343
+          },
+          {
+            "copper": true,
+            "elapsed_us": 335,
+            "in_bytes": 220,
+            "ms": 0.4338,
+            "ok": true,
+            "out_bytes": 1351,
+            "reuse": true,
+            "server_us": 356
+          },
+          {
+            "copper": true,
+            "elapsed_us": 357,
+            "in_bytes": 220,
+            "ms": 0.4624,
+            "ok": true,
+            "out_bytes": 1351,
+            "reuse": true,
+            "server_us": 378
+          },
+          {
+            "copper": true,
+            "elapsed_us": 516,
+            "in_bytes": 220,
+            "ms": 0.6436,
+            "ok": true,
+            "out_bytes": 1351,
+            "reuse": true,
+            "server_us": 540
+          },
+          {
+            "copper": true,
+            "elapsed_us": 423,
+            "in_bytes": 220,
+            "ms": 0.5169,
+            "ok": true,
+            "out_bytes": 1351,
+            "reuse": true,
+            "server_us": 447
+          },
+          {
+            "copper": true,
+            "elapsed_us": 409,
+            "in_bytes": 220,
+            "ms": 0.5208,
+            "ok": true,
+            "out_bytes": 1351,
+            "reuse": true,
+            "server_us": 431
+          },
+          {
+            "copper": true,
+            "elapsed_us": 377,
+            "in_bytes": 220,
+            "ms": 0.462,
+            "ok": true,
+            "out_bytes": 1351,
+            "reuse": true,
+            "server_us": 398
+          },
+          {
+            "copper": true,
+            "elapsed_us": 332,
+            "in_bytes": 220,
+            "ms": 0.4179,
+            "ok": true,
+            "out_bytes": 1351,
+            "reuse": true,
+            "server_us": 354
+          },
+          {
+            "copper": true,
+            "elapsed_us": 312,
+            "in_bytes": 220,
+            "ms": 0.4068,
+            "ok": true,
+            "out_bytes": 1351,
+            "reuse": true,
+            "server_us": 333
+          },
+          {
+            "copper": true,
+            "elapsed_us": 323,
+            "in_bytes": 220,
+            "ms": 0.4143,
+            "ok": true,
+            "out_bytes": 1351,
+            "reuse": true,
+            "server_us": 344
+          },
+          {
+            "copper": true,
+            "elapsed_us": 319,
+            "in_bytes": 220,
+            "ms": 0.4101,
+            "ok": true,
+            "out_bytes": 1351,
+            "reuse": true,
+            "server_us": 340
+          },
+          {
+            "copper": true,
+            "elapsed_us": 303,
+            "in_bytes": 220,
+            "ms": 0.3632,
+            "ok": true,
+            "out_bytes": 1351,
+            "reuse": true,
+            "server_us": 324
+          }
+        ],
+        "reused": 20,
+        "server_us": {
+          "p50": 345,
+          "p95": 534,
+          "worst": 11166
+        },
+        "wire_ms": {
+          "p50": 0.4477,
+          "p95": 0.6614,
+          "worst": 11.3463
+        }
+      },
+      "peak_bytes": 16457728,
+      "point": {
+        "bytes": {
+          "p50": 1236,
+          "p95": 1236,
+          "worst": 1242
+        },
+        "checks": 66888,
+        "copper_reuse": 20,
+        "errors": 0,
+        "n": 21,
+        "primitives": 3332,
+        "raw": [
+          {
+            "copper": false,
+            "elapsed_us": 10797,
+            "in_bytes": 179,
+            "ms": 10.9516,
+            "ok": true,
+            "out_bytes": 1242,
+            "reuse": false,
+            "server_us": 10821
+          },
+          {
+            "copper": true,
+            "elapsed_us": 399,
+            "in_bytes": 176,
+            "ms": 0.5262,
+            "ok": true,
+            "out_bytes": 1236,
+            "reuse": true,
+            "server_us": 419
+          },
+          {
+            "copper": true,
+            "elapsed_us": 289,
+            "in_bytes": 179,
+            "ms": 0.3758,
+            "ok": true,
+            "out_bytes": 1236,
+            "reuse": true,
+            "server_us": 308
+          },
+          {
+            "copper": true,
+            "elapsed_us": 291,
+            "in_bytes": 176,
+            "ms": 0.3821,
+            "ok": true,
+            "out_bytes": 1236,
+            "reuse": true,
+            "server_us": 310
+          },
+          {
+            "copper": true,
+            "elapsed_us": 237,
+            "in_bytes": 179,
+            "ms": 0.3005,
+            "ok": true,
+            "out_bytes": 1236,
+            "reuse": true,
+            "server_us": 255
+          },
+          {
+            "copper": true,
+            "elapsed_us": 340,
+            "in_bytes": 176,
+            "ms": 0.4277,
+            "ok": true,
+            "out_bytes": 1236,
+            "reuse": true,
+            "server_us": 360
+          },
+          {
+            "copper": true,
+            "elapsed_us": 271,
+            "in_bytes": 179,
+            "ms": 0.3893,
+            "ok": true,
+            "out_bytes": 1236,
+            "reuse": true,
+            "server_us": 291
+          },
+          {
+            "copper": true,
+            "elapsed_us": 280,
+            "in_bytes": 176,
+            "ms": 0.3568,
+            "ok": true,
+            "out_bytes": 1236,
+            "reuse": true,
+            "server_us": 298
+          },
+          {
+            "copper": true,
+            "elapsed_us": 297,
+            "in_bytes": 179,
+            "ms": 0.4244,
+            "ok": true,
+            "out_bytes": 1236,
+            "reuse": true,
+            "server_us": 316
+          },
+          {
+            "copper": true,
+            "elapsed_us": 287,
+            "in_bytes": 176,
+            "ms": 0.4205,
+            "ok": true,
+            "out_bytes": 1236,
+            "reuse": true,
+            "server_us": 306
+          },
+          {
+            "copper": true,
+            "elapsed_us": 243,
+            "in_bytes": 179,
+            "ms": 0.3167,
+            "ok": true,
+            "out_bytes": 1236,
+            "reuse": true,
+            "server_us": 262
+          },
+          {
+            "copper": true,
+            "elapsed_us": 292,
+            "in_bytes": 176,
+            "ms": 0.3819,
+            "ok": true,
+            "out_bytes": 1236,
+            "reuse": true,
+            "server_us": 310
+          },
+          {
+            "copper": true,
+            "elapsed_us": 229,
+            "in_bytes": 179,
+            "ms": 0.2833,
+            "ok": true,
+            "out_bytes": 1236,
+            "reuse": true,
+            "server_us": 247
+          },
+          {
+            "copper": true,
+            "elapsed_us": 260,
+            "in_bytes": 176,
+            "ms": 0.3469,
+            "ok": true,
+            "out_bytes": 1236,
+            "reuse": true,
+            "server_us": 278
+          },
+          {
+            "copper": true,
+            "elapsed_us": 246,
+            "in_bytes": 179,
+            "ms": 0.3223,
+            "ok": true,
+            "out_bytes": 1236,
+            "reuse": true,
+            "server_us": 264
+          },
+          {
+            "copper": true,
+            "elapsed_us": 283,
+            "in_bytes": 176,
+            "ms": 0.3798,
+            "ok": true,
+            "out_bytes": 1236,
+            "reuse": true,
+            "server_us": 303
+          },
+          {
+            "copper": true,
+            "elapsed_us": 241,
+            "in_bytes": 179,
+            "ms": 0.3175,
+            "ok": true,
+            "out_bytes": 1236,
+            "reuse": true,
+            "server_us": 260
+          },
+          {
+            "copper": true,
+            "elapsed_us": 335,
+            "in_bytes": 176,
+            "ms": 0.457,
+            "ok": true,
+            "out_bytes": 1236,
+            "reuse": true,
+            "server_us": 354
+          },
+          {
+            "copper": true,
+            "elapsed_us": 267,
+            "in_bytes": 179,
+            "ms": 0.3407,
+            "ok": true,
+            "out_bytes": 1236,
+            "reuse": true,
+            "server_us": 286
+          },
+          {
+            "copper": true,
+            "elapsed_us": 283,
+            "in_bytes": 176,
+            "ms": 0.3719,
+            "ok": true,
+            "out_bytes": 1236,
+            "reuse": true,
+            "server_us": 301
+          },
+          {
+            "copper": true,
+            "elapsed_us": 240,
+            "in_bytes": 179,
+            "ms": 0.2941,
+            "ok": true,
+            "out_bytes": 1236,
+            "reuse": true,
+            "server_us": 258
+          }
+        ],
+        "reused": 20,
+        "server_us": {
+          "p50": 283,
+          "p95": 399,
+          "worst": 10797
+        },
+        "wire_ms": {
+          "p50": 0.3758,
+          "p95": 0.5262,
+          "worst": 10.9516
+        }
+      }
+    }
+  },
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "environment": "Windows-11-10.0.26300-SP0",
+  "exe_bytes": 4326912,
+  "v010_bytes": 3910144
+}

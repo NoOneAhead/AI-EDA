@@ -203,7 +203,11 @@ fn clip(
         } else {
             let mut start = None;
             for x in 0..=nx {
-                if x < nx && !blocked[(y * nx + x) as usize] && covers(cell(x, y), &z.points) {
+                if x < nx
+                    && !blocked[(y * nx + x) as usize]
+                    && covers(cell(x, y), &z.points)
+                    && b.mech.clear(cell(x, y), b.rules.edge, false)
+                {
                     start.get_or_insert(x);
                 } else if let Some(left) = start.take() {
                     runs.push((left, x))

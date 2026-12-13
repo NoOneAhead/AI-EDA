@@ -1,0 +1,24 @@
+# 1.65 V four-wire bench fixture. J1.1/2 drive, J1.3/4 high-impedance sense.
+board distribution = rect(42mm,30mm) | layers(4)
+rules grid=0.125mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm angles=45 strategy=balanced
+layer L1 signal copper=0.035mm ref=L2
+layer L2 ground net=GND copper=0.035mm
+layer L3 power net=BUS copper=0.035mm
+layer L4 signal copper=0.035mm ref=L3
+dielectric L1 thickness=0.18mm er=4.2
+dielectric L2 thickness=1.10mm er=4.2
+dielectric L3 thickness=0.18mm er=4.2
+class rail power width=0.25mm gap=0.2mm = BUS
+J1 = device("TSW-102-07-G-D") | auto(0mm,10mm,10mm,20mm)
+J2 = device("TSW-102-07-G-D") | auto(32mm,10mm,42mm,20mm)
+R1 = device("CRCW080533R0FKEA") | auto(10mm,18mm,18mm,27mm)
+R2 = device("CRCW080533R0FKEA") | auto(10mm,3mm,18mm,12mm)
+R3 = device("CRCW080533R0FKEA") | auto(18mm,18mm,26mm,27mm)
+R4 = device("CRCW080533R0FKEA") | auto(18mm,3mm,26mm,12mm)
+R5 = device("CRCW080533R0FKEA") | auto(26mm,18mm,34mm,27mm)
+R6 = device("CRCW080533R0FKEA") | auto(26mm,3mm,34mm,12mm)
+C1 = device("C2012X7R1C225K125AB") | auto(7mm,13mm,15mm,17mm)
+pin J1.1 = source(1.65V)
+pin J1.2 = ground
+net BUS = [J1.1,J1.3,J2.1,J2.3,R1.1,R2.1,R3.1,R4.1,R5.1,R6.1,C1.1]
+net GND = [J1.2,J1.4,J2.2,J2.4,R1.2,R2.2,R3.2,R4.2,R5.2,R6.2,C1.2]

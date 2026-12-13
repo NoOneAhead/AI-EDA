@@ -40,28 +40,45 @@ impl Layout<'_> {
     fn fits(&self, pads: &[Pad], body: Shape, at: Pt) -> Result<(), &'static str> {
         let b = &self.board;
         let courtyard = body.shifted(at);
+        let layer = pads[0].layers();
+        if !b.mech.clear(courtyard, b.mech.margin, true)
+            || b.mech.exclusions.iter().any(|(s, k)| {
+                (layer == ALL || if layer == 1 { *k == 1 } else { *k == 2 })
+                    && courtyard.touches(*s)
+            })
+        {
+            return Err("E_MECHANICAL");
+        }
         if !courtyard.inside(b.size, 0) {
             return Err("E_EDGE");
         }
         if b.constraints.blocked(courtyard, true) {
             return Err("E_KEEP_PLACE");
         }
-        if self
-            .bodies
-            .iter()
-            .any(|(s, _)| courtyard.touches(*s) || b.rules.optimize && courtyard.too_close(*s, 900))
-        {
+        if self.bodies.iter().zip(&b.parts).any(|((s, _), p)| {
+            let other =
+                if p.kind.starts_with("HDR") || p.pattern.as_ref().is_some_and(|v| v.drilled()) {
+                    ALL
+                } else {
+                    p.face
+                };
+            overlaps(layer, other)
+                && (courtyard.touches(*s)
+                    || courtyard.too_close(
+                        *s,
+                        b.mech.margin.max(if b.rules.optimize { 900 } else { 0 }),
+                    ))
+        }) {
             return Err("E_OVERLAP");
         }
         for p in pads {
             let shape = p.shape().shifted(at);
-            if !shape.inside(b.size, b.rules.edge) {
+            if !shape.inside(b.size, b.rules.edge) || !b.mech.clear(shape, b.rules.edge, false) {
                 return Err("E_EDGE");
             }
-            if b.pads
-                .iter()
-                .any(|other| shape.too_close(other.shape(), b.rules.gap))
-            {
+            if b.pads.iter().any(|other| {
+                overlaps(layer, other.layers()) && shape.too_close(other.shape(), b.rules.gap)
+            }) {
                 return Err("E_GAP");
             }
         }
@@ -335,7 +352,19 @@ impl Layout<'_> {
                 self.board.checks.push((format!("{}.1", p.id), pin, d));
                 at
             }
-            Placement::Auto(area, free) => self.auto(&mut p, area, free, wiring)?,
+            Placement::Auto(area, free) => {
+                let first = self.auto(&mut p, area, free, wiring);
+                if first.is_err()
+                    && !p.kind.starts_with("HDR")
+                    && !p.pattern.as_ref().is_some_and(|x| x.drilled())
+                    && self.board.mech.spec["faces"][&p.id] == "auto"
+                {
+                    p.face = self.board.stack.count();
+                    self.auto(&mut p, area, free, wiring)?
+                } else {
+                    first?
+                }
+            }
         };
         let (mut pads, body) = geometry(&p);
         validate(&pads, &self.board.rules)?;

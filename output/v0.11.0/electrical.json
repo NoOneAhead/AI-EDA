@@ -1,0 +1,788 @@
+{
+  "baseline_sha256": "f7f2c48a76e994816640fcee60db4762ac38fa190e7c6d2b11aa331e4661ed76",
+  "corners": [
+    {
+      "failed": [],
+      "mask": 0,
+      "values": {
+        "bias": 1.6498968059277739,
+        "cutoff": 167.70278553540206,
+        "gain": -2.1271400042240827
+      }
+    },
+    {
+      "failed": [],
+      "mask": 1,
+      "values": {
+        "bias": 1.6447371281148766,
+        "cutoff": 167.70278553540206,
+        "gain": -2.1271400042240827
+      }
+    },
+    {
+      "failed": [],
+      "mask": 2,
+      "values": {
+        "bias": 1.6550564837406705,
+        "cutoff": 167.70278553540206,
+        "gain": -2.1271400042240827
+      }
+    },
+    {
+      "failed": [],
+      "mask": 3,
+      "values": {
+        "bias": 1.6498968059277739,
+        "cutoff": 167.70278553540206,
+        "gain": -2.1271400042240827
+      }
+    },
+    {
+      "failed": [],
+      "mask": 4,
+      "values": {
+        "bias": 1.6498969461438788,
+        "cutoff": 167.70277840949802,
+        "gain": -2.122890967616311
+      }
+    },
+    {
+      "failed": [],
+      "mask": 5,
+      "values": {
+        "bias": 1.6447442791011682,
+        "cutoff": 167.70277840949802,
+        "gain": -2.122890967616311
+      }
+    },
+    {
+      "failed": [],
+      "mask": 6,
+      "values": {
+        "bias": 1.655049613186589,
+        "cutoff": 167.70277840949802,
+        "gain": -2.122890967616311
+      }
+    },
+    {
+      "failed": [],
+      "mask": 7,
+      "values": {
+        "bias": 1.6498969461438788,
+        "cutoff": 167.70277840949802,
+        "gain": -2.122890967616311
+      }
+    },
+    {
+      "failed": [],
+      "mask": 8,
+      "values": {
+        "bias": 1.6498966654011054,
+        "cutoff": 167.3677221622505,
+        "gain": -2.131398452004653
+      }
+    },
+    {
+      "failed": [],
+      "mask": 9,
+      "values": {
+        "bias": 1.6447299612898971,
+        "cutoff": 167.3677221622505,
+        "gain": -2.131398452004653
+      }
+    },
+    {
+      "failed": [],
+      "mask": 10,
+      "values": {
+        "bias": 1.6550633695123136,
+        "cutoff": 167.3677221622505,
+        "gain": -2.131398452004653
+      }
+    },
+    {
+      "failed": [],
+      "mask": 11,
+      "values": {
+        "bias": 1.6498966654011054,
+        "cutoff": 167.3677221622505,
+        "gain": -2.131398452004653
+      }
+    },
+    {
+      "failed": [],
+      "mask": 12,
+      "values": {
+        "bias": 1.6498968058979098,
+        "cutoff": 167.36771503634648,
+        "gain": -2.127140909179342
+      }
+    },
+    {
+      "failed": [],
+      "mask": 13,
+      "values": {
+        "bias": 1.6447371265918662,
+        "cutoff": 167.36771503634648,
+        "gain": -2.127140909179342
+      }
+    },
+    {
+      "failed": [],
+      "mask": 14,
+      "values": {
+        "bias": 1.655056485203953,
+        "cutoff": 167.36771503634648,
+        "gain": -2.127140909179342
+      }
+    },
+    {
+      "failed": [],
+      "mask": 15,
+      "values": {
+        "bias": 1.6498968058979098,
+        "cutoff": 167.36771503634648,
+        "gain": -2.127140909179342
+      }
+    },
+    {
+      "failed": [],
+      "mask": 16,
+      "values": {
+        "bias": 1.6498968059277739,
+        "cutoff": 151.73109167488752,
+        "gain": -2.1271400042240827
+      }
+    },
+    {
+      "failed": [],
+      "mask": 17,
+      "values": {
+        "bias": 1.6447371281148766,
+        "cutoff": 151.73109167488752,
+        "gain": -2.1271400042240827
+      }
+    },
+    {
+      "failed": [],
+      "mask": 18,
+      "values": {
+        "bias": 1.6550564837406705,
+        "cutoff": 151.73109167488752,
+        "gain": -2.1271400042240827
+      }
+    },
+    {
+      "failed": [],
+      "mask": 19,
+      "values": {
+        "bias": 1.6498968059277739,
+        "cutoff": 151.73109167488752,
+        "gain": -2.1271400042240827
+      }
+    },
+    {
+      "failed": [],
+      "mask": 20,
+      "values": {
+        "bias": 1.6498969461438788,
+        "cutoff": 151.73108522764102,
+        "gain": -2.122890967616311
+      }
+    },
+    {
+      "failed": [],
+      "mask": 21,
+      "values": {
+        "bias": 1.6447442791011682,
+        "cutoff": 151.73108522764102,
+        "gain": -2.122890967616311
+      }
+    },
+    {
+      "failed": [],
+      "mask": 22,
+      "values": {
+        "bias": 1.655049613186589,
+        "cutoff": 151.73108522764102,
+        "gain": -2.122890967616311
+      }
+    },
+    {
+      "failed": [],
+      "mask": 23,
+      "values": {
+        "bias": 1.6498969461438788,
+        "cutoff": 151.73108522764102,
+        "gain": -2.122890967616311
+      }
+    },
+    {
+      "failed": [],
+      "mask": 24,
+      "values": {
+        "bias": 1.6498966654011054,
+        "cutoff": 151.42793909917896,
+        "gain": -2.131398452004653
+      }
+    },
+    {
+      "failed": [],
+      "mask": 25,
+      "values": {
+        "bias": 1.6447299612898971,
+        "cutoff": 151.42793909917896,
+        "gain": -2.131398452004653
+      }
+    },
+    {
+      "failed": [],
+      "mask": 26,
+      "values": {
+        "bias": 1.6550633695123136,
+        "cutoff": 151.42793909917896,
+        "gain": -2.131398452004653
+      }
+    },
+    {
+      "failed": [],
+      "mask": 27,
+      "values": {
+        "bias": 1.6498966654011054,
+        "cutoff": 151.42793909917896,
+        "gain": -2.131398452004653
+      }
+    },
+    {
+      "failed": [],
+      "mask": 28,
+      "values": {
+        "bias": 1.6498968058979098,
+        "cutoff": 151.42793265193248,
+        "gain": -2.127140909179342
+      }
+    },
+    {
+      "failed": [],
+      "mask": 29,
+      "values": {
+        "bias": 1.6447371265918662,
+        "cutoff": 151.42793265193248,
+        "gain": -2.127140909179342
+      }
+    },
+    {
+      "failed": [],
+      "mask": 30,
+      "values": {
+        "bias": 1.655056485203953,
+        "cutoff": 151.42793265193248,
+        "gain": -2.127140909179342
+      }
+    },
+    {
+      "failed": [],
+      "mask": 31,
+      "values": {
+        "bias": 1.6498968058979098,
+        "cutoff": 151.42793265193248,
+        "gain": -2.127140909179342
+      }
+    }
+  ],
+  "extended": {
+    "causes": {
+      "bias": 0,
+      "cutoff": 0,
+      "gain": 0
+    },
+    "fail_map_b64_zlib": "eJztwTEBAAAAwqD1T20MH6AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAvgYB4AAB",
+    "failed": 0,
+    "rail_crossings": 0,
+    "samples": 2097152,
+    "worst": {
+      "bias": {
+        "input": [
+          9,
+          9,
+          0.99,
+          -0.0016,
+          -0.0016,
+          70,
+          0.98,
+          0.5
+        ],
+        "margin": 0.018767070395400154,
+        "reference": [
+          -1,
+          -1,
+          -1,
+          -1,
+          1
+        ],
+        "value": 1.6187670703954002
+      },
+      "cutoff": {
+        "input": [
+          0,
+          0,
+          0.99,
+          -0.0016,
+          -0.0016,
+          70,
+          0.98,
+          0.5
+        ],
+        "margin": 3.428913339205593,
+        "reference": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "value": 171.5710866607944
+      },
+      "gain": {
+        "input": [
+          8,
+          8,
+          0.99,
+          -0.0016,
+          -0.0016,
+          70,
+          0.98,
+          2
+        ],
+        "margin": 0.04380111605561332,
+        "reference": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "value": -2.136198883944387
+      }
+    }
+  },
+  "industrial": {
+    "ac_points": 241,
+    "bias": 1.6498962999194475,
+    "coupled": {
+      "balance_w": 3.433329432257444e-16,
+      "cold_delta": {
+        "a": 5.282297147095132e-14,
+        "k": 2.4073486259990062e-12
+      },
+      "feedback": {
+        "coupled": true,
+        "damping": 0.75,
+        "last_delta_a": 3.7654776943263444e-10,
+        "last_delta_k": 0.00751305725337148,
+        "rounds": 3
+      },
+      "metrics": {
+        "effective_k_w": 102.96264451661536,
+        "loop_ohm": null,
+        "loss_w": 2.7735530760542556e-10,
+        "max_c": 25.120208916037843,
+        "max_drop_v": 2.2011435258388144e-06,
+        "max_forward_v": 1.1175038127442687e-06,
+        "max_ground_v": 1.0836397130945459e-06,
+        "min_load_v": 3.299997798856474,
+        "peak_a_mm2": 0.020950559384607763,
+        "peak_via_a": 0.00013649999999741015,
+        "rise_k": 0.12020891603784231,
+        "thermal_w": 0.001167500277427741,
+        "weighted_via_h": 2.3289052852299504e-09
+      },
+      "numeric": {
+        "initial_inf": 2.474999999990179e-05,
+        "iterations": 51,
+        "nodes": 1488,
+        "nonzero": 8524,
+        "residual_inf": 9.083714310527836e-15
+      },
+      "request": {
+        "ambient_c": 25.0,
+        "h_w_m2k": 10.0,
+        "op": "coupled",
+        "plating_um": 20,
+        "rails": [
+          {
+            "loads": [
+              {
+                "amps": 0.00012,
+                "pin": "U2.VDD",
+                "return": "U2.VSS"
+              }
+            ],
+            "return": "U1.GND",
+            "source": "U1.OUT",
+            "volts": 3.3
+          },
+          {
+            "loads": [
+              {
+                "amps": 1.6499999999999998e-05,
+                "pin": "R1.1",
+                "return": "R2.2"
+              }
+            ],
+            "return": "V1.GND_F",
+            "source": "V1.OUT_F",
+            "volts": 3.3
+          }
+        ],
+        "temp_c": 25.0,
+        "watts": {
+          "R1": 2.7225e-05,
+          "R2": 2.7225e-05,
+          "R3": 2.315867618376489e-14,
+          "R4": 4.927377911565357e-14,
+          "U1": 0.000329,
+          "U2": 0.000396,
+          "V1": 0.00038804999999999997
+        }
+      },
+      "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+      "status": "computed"
+    },
+    "cutoff": 159.15726746433063,
+    "gain": -2.127139804714783,
+    "geometry": {
+      "length_um": 182048,
+      "nets": 9,
+      "parts": 23,
+      "vias": 8
+    },
+    "nominal_with_copper": true,
+    "output_parasitics": {
+      "OUT": {
+        "branches": 1,
+        "delay_s": 6.785639400000001e-11,
+        "extra_s": 9.822440983154136e-13,
+        "r_dc_ohm": 0.03066819291119021,
+        "sum_c_f": 5.270578421347087e-13,
+        "sum_l_h": 8.99096402026342e-09,
+        "z_max_ohm": 130.6092663748303,
+        "z_min_ohm": 130.6092663748303
+      }
+    },
+    "power": {
+      "balance_w": null,
+      "cold_delta": null,
+      "feedback": null,
+      "metrics": {
+        "loop_ohm": null,
+        "loss_w": 2.7729458233015095e-10,
+        "max_drop_v": 2.2006563458774223e-06,
+        "max_forward_v": 1.1172353482970004e-06,
+        "max_ground_v": 1.083420997580422e-06,
+        "min_load_v": 3.299997799343654,
+        "peak_a_mm2": 0.02095055938506446,
+        "peak_via_a": 0.00013650000000062744,
+        "weighted_via_h": 2.3289065961083714e-09
+      },
+      "numeric": {
+        "balance_w": 5.971210046867169e-23,
+        "iterations": 555,
+        "nodes": 12030,
+        "nonzero": 58666,
+        "reference_kcl_a": 6.5065682876286335e-15,
+        "residual_a": 1.2958313320658298e-14
+      },
+      "request": {
+        "op": "power",
+        "plating_um": 20,
+        "rails": [
+          {
+            "loads": [
+              {
+                "amps": 0.00012,
+                "pin": "U2.VDD",
+                "return": "U2.VSS"
+              }
+            ],
+            "return": "U1.GND",
+            "source": "U1.OUT",
+            "volts": 3.3
+          },
+          {
+            "loads": [
+              {
+                "amps": 1.6499999999999998e-05,
+                "pin": "R1.1",
+                "return": "R2.2"
+              }
+            ],
+            "return": "V1.GND_F",
+            "source": "V1.OUT_F",
+            "volts": 3.3
+          }
+        ],
+        "temp_c": 25.0
+      },
+      "scope": "2.5D finite volumes, centre ports, bore collars, fixed loads, face-average density, refine for geometry error",
+      "status": "computed"
+    }
+  },
+  "length_delta_um": 17120,
+  "nominal_reference": {
+    "causes": {
+      "bias": 0,
+      "cutoff": 0,
+      "gain": 0
+    },
+    "fail_map_b64_zlib": "eJztwQEBAAAAgJD+r+4ICgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGoADwAB",
+    "failed": 0,
+    "rail_crossings": 0,
+    "samples": 65536,
+    "worst": {
+      "bias": {
+        "input": [
+          9,
+          9,
+          0.99,
+          -0.0016,
+          -0.0016,
+          70,
+          0.98,
+          0.5
+        ],
+        "margin": 0.026587633344735462,
+        "reference": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "value": 1.6265876333447356
+      },
+      "cutoff": {
+        "input": [
+          0,
+          0,
+          0.99,
+          -0.0016,
+          -0.0016,
+          70,
+          0.98,
+          0.5
+        ],
+        "margin": 3.428913339205593,
+        "reference": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "value": 171.5710866607944
+      },
+      "gain": {
+        "input": [
+          8,
+          8,
+          0.99,
+          -0.0016,
+          -0.0016,
+          70,
+          0.98,
+          2
+        ],
+        "margin": 0.04380111605561332,
+        "reference": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "value": -2.136198883944387
+      }
+    }
+  },
+  "original": {
+    "ac_points": 241,
+    "bias": 1.6498963332919578,
+    "coupled": {
+      "balance_w": 9.64939933512099e-17,
+      "cold_delta": {
+        "a": 5.484382331178534e-14,
+        "k": 2.1358401158799722e-12
+      },
+      "feedback": {
+        "coupled": true,
+        "damping": 0.75,
+        "last_delta_a": 3.892702909484764e-10,
+        "last_delta_k": 0.00798467212902551,
+        "rounds": 3
+      },
+      "metrics": {
+        "effective_k_w": 109.42588725293254,
+        "loop_ohm": null,
+        "loss_w": 2.803453052437957e-10,
+        "max_c": 25.12775475405276,
+        "max_drop_v": 2.2248684775148507e-06,
+        "max_forward_v": 1.1174968920245807e-06,
+        "max_ground_v": 1.1073715854902702e-06,
+        "min_load_v": 3.2999977751315224,
+        "peak_a_mm2": 0.020950559384579525,
+        "peak_via_a": 0.00013650000000277204,
+        "rise_k": 0.1277547540527586,
+        "thermal_w": 0.0011675002804177386,
+        "weighted_via_h": 2.325517794647021e-09
+      },
+      "numeric": {
+        "initial_inf": 2.4750000000036638e-05,
+        "iterations": 52,
+        "nodes": 1488,
+        "nonzero": 8708,
+        "residual_inf": 4.192799112865157e-15
+      },
+      "request": {
+        "ambient_c": 25.0,
+        "h_w_m2k": 10.0,
+        "op": "coupled",
+        "plating_um": 20,
+        "rails": [
+          {
+            "loads": [
+              {
+                "amps": 0.00012,
+                "pin": "U2.VDD",
+                "return": "U2.VSS"
+              }
+            ],
+            "return": "U1.GND",
+            "source": "U1.OUT",
+            "volts": 3.3
+          },
+          {
+            "loads": [
+              {
+                "amps": 1.6499999999999998e-05,
+                "pin": "R1.1",
+                "return": "R2.2"
+              }
+            ],
+            "return": "V1.GND_F",
+            "source": "V1.OUT_F",
+            "volts": 3.3
+          }
+        ],
+        "temp_c": 25.0,
+        "watts": {
+          "R1": 2.7225e-05,
+          "R2": 2.7225e-05,
+          "R3": 2.315867618376489e-14,
+          "R4": 4.927377911565357e-14,
+          "U1": 0.000329,
+          "U2": 0.000396,
+          "V1": 0.00038804999999999997
+        }
+      },
+      "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+      "status": "computed"
+    },
+    "cutoff": 159.15726746433063,
+    "gain": -2.127139847740515,
+    "geometry": {
+      "length_um": 164928,
+      "nets": 9,
+      "parts": 16,
+      "vias": 9
+    },
+    "nominal_with_copper": true,
+    "output_parasitics": {
+      "OUT": {
+        "branches": 0,
+        "delay_s": 6.3380962e-11,
+        "extra_s": 3.2581285813554612e-18,
+        "r_dc_ohm": 0.02864548880684749,
+        "sum_c_f": 4.85271581544866e-13,
+        "sum_l_h": 8.278141374492781e-09,
+        "z_max_ohm": 130.6092663748303,
+        "z_min_ohm": 130.6092663748303
+      }
+    },
+    "power": {
+      "balance_w": null,
+      "cold_delta": null,
+      "feedback": null,
+      "metrics": {
+        "loop_ohm": null,
+        "loss_w": 2.802848961247497e-10,
+        "max_drop_v": 2.224384055342766e-06,
+        "max_forward_v": 1.117235348296979e-06,
+        "max_ground_v": 1.107148707045787e-06,
+        "min_load_v": 3.2999977756159447,
+        "peak_a_mm2": 0.020950559383957654,
+        "peak_via_a": 0.0001364999999993039,
+        "weighted_via_h": 2.3255185728818374e-09
+      },
+      "numeric": {
+        "balance_w": 2.3678045034330417e-23,
+        "iterations": 509,
+        "nodes": 10639,
+        "nonzero": 51881,
+        "reference_kcl_a": 1.5422166039884277e-15,
+        "residual_a": 9.761107714418446e-15
+      },
+      "request": {
+        "op": "power",
+        "plating_um": 20,
+        "rails": [
+          {
+            "loads": [
+              {
+                "amps": 0.00012,
+                "pin": "U2.VDD",
+                "return": "U2.VSS"
+              }
+            ],
+            "return": "U1.GND",
+            "source": "U1.OUT",
+            "volts": 3.3
+          },
+          {
+            "loads": [
+              {
+                "amps": 1.6499999999999998e-05,
+                "pin": "R1.1",
+                "return": "R2.2"
+              }
+            ],
+            "return": "V1.GND_F",
+            "source": "V1.OUT_F",
+            "volts": 3.3
+          }
+        ],
+        "temp_c": 25.0
+      },
+      "scope": "2.5D finite volumes, centre ports, bore collars, fixed loads, face-average density, refine for geometry error",
+      "status": "computed"
+    }
+  },
+  "requirements": {
+    "bias": [
+      "1.6V",
+      "1.7V"
+    ],
+    "cutoff": [
+      "140Hz",
+      "175Hz"
+    ],
+    "gain": [
+      -2.18,
+      -2.05
+    ],
+    "load": "100kOhm"
+  },
+  "scope": "same verified topology; new PCB parasitics evaluated separately at nominal load",
+  "source_sha256": "81b9f919984368fc822e4d77e6bb339d50b99b72a88597b9abeee5a211146847",
+  "unchanged_mapped_terminals": 49
+}

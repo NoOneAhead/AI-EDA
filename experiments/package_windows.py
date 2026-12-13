@@ -19,7 +19,8 @@ VERSION = tomllib.loads((ROOT / 'Cargo.toml').read_text(encoding='utf-8'))['pack
 OUTPUT = Path('output/v0.7.0')
 OLD = Path('output/v0.8.0')
 NEW = Path('output/v0.9.0')
-LATEST = Path('output') / ('v' + VERSION)
+LATEST = Path('output/v0.10.0')
+CURRENT = Path('output') / ('v' + VERSION)
 CASES = ['analog', 'crossing', 'filter', 'filter4', 'mcu', 'quad', 'stm32', 'stm32-4', 'f405', 'coupon6', 'coupon8', 'f405-clock', 'conditioner','distribution','distribution-best','stm32-pullups','f405-sync']
 BIN = Path('dist/aieda.exe')
 
@@ -69,6 +70,12 @@ def package(dest):
                 if path.suffix not in ('.board','.csv','.drl','.gbr','.intent','.json','.svg'):
                     raise ValueError(path)
                 patterns.append(path.relative_to(ROOT).as_posix())
+    patterns.extend(['library/process/*.json','experiments/*_011.py'])
+    for group in ('industrial','sense','sense-variant','sense-panel','batch-10','batch-100','batch-1000',
+                  'B2opt-vcut','B2opt-2x2','distribution-2x2','distribution-vcut','repair','test-plan'):
+        patterns.append(f'{CURRENT.as_posix()}/{group}/*')
+    for name in ('history','samples','electrical','panels','faults','performance','repair-evidence','review','cross'):
+        patterns.append(f'{CURRENT.as_posix()}/{name}.json')
     for pattern in patterns:
         paths = list(ROOT.glob(pattern))
         if not paths:
@@ -209,6 +216,15 @@ def smoke(archive, work):
         assert json.loads(run(exe,'designcheck',path.parent))['status']=='verified'
     print('Portable offline supply, original and replacement evidence replayed',len(paths))
     print('Portable offline intent compilation and replay complete')
+    for folder in sorted((bundle/CURRENT).iterdir()):
+        if folder.is_dir():
+            assert json.loads(run(exe,'manufacturing_verify',folder))['status']=='exact_replay'
+    target=work/'panel'
+    q=dict(profile='economy',panel=dict(method='route',cols=2,rows=2,rotation=90))
+    score=json.loads(run(exe,'manufacture',bundle/'examples/industrial.board',json.dumps(q),'--out',target))
+    assert score['dft']['accessible']==7 and score['panel']['count']==4
+    assert json.loads(run(exe,'manufacturing_verify',target))['status']=='exact_replay'
+    print('Portable offline manufacturing snapshots and fresh panel replayed')
 
 
 def main():

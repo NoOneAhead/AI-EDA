@@ -1,0 +1,182 @@
+{
+  "cam_verified": "independent nominal subset in history, panels, samples, repair-evidence and review",
+  "environment": "software only",
+  "factory_review_required": true,
+  "hardware_verified": false,
+  "physical_model_checked": [
+    "original",
+    "industrial",
+    "repair"
+  ],
+  "prototype_required": true,
+  "testplan": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 61200000,
+        "conversion_per_produced": 61200000,
+        "engineering": 25000000,
+        "fixture": 3500000,
+        "pcb": 14000000,
+        "placement": 550000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [],
+      "panel_count": 1,
+      "panel_usd": 14,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 16,
+      "board": "81b9f919984368fc822e4d77e6bb339d50b99b72a88597b9abeee5a211146847",
+      "cam_verified": true,
+      "contact_edges": 1959,
+      "drills": 20,
+      "layers": 2,
+      "placements": 16,
+      "primitives": 1534,
+      "probes": 7,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 10
+    },
+    "dfa": {
+      "issues": {
+        "height": 1,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": 750,
+        "body_edge": 7320,
+        "washer": 7596
+      }
+    },
+    "dfm": {
+      "issues": {
+        "registration": 1,
+        "topology": 1
+      },
+      "margins": {
+        "area_ratio_ppm": 957647,
+        "aspect_x100": 466,
+        "drill": 2400,
+        "edge": 100,
+        "finished": 100,
+        "gap": 50,
+        "hole_cu": 150,
+        "hole_edge": 2400,
+        "mask_expand": 20,
+        "max_size": 254000,
+        "min_size": 33000,
+        "npth": 2100,
+        "opening_edge": 7600,
+        "paste_min": 450,
+        "paste_overhang": 0,
+        "pth_cu": 312,
+        "pth_pitch": 370,
+        "pth_ring": 210,
+        "via_pitch": 1358,
+        "via_ring": 0,
+        "width": 50
+      }
+    },
+    "missing": [],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        46000,
+        36000
+      ],
+      "unit_um2": 1634762833.661733,
+      "utilization": 0.9871756241918677
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 40,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 61200000,
+      "dfa": {
+        "checks": 223,
+        "counts": {
+          "unknown": 2
+        },
+        "worst_um": [
+          "assembly_gap",
+          750
+        ]
+      },
+      "dfm": {
+        "checks": 11334,
+        "counts": {
+          "unknown": 2
+        },
+        "worst_um": [
+          "paste_overhang",
+          0
+        ]
+      },
+      "dft": {
+        "accessible": 7,
+        "coverage_ppm": 1000000,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 9,
+        "new_pad_bbox_um2": 10080000,
+        "point_count": 7,
+        "required": 7,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": null,
+        "at_um": null,
+        "auto": false,
+        "impact": "etch, mask, holes",
+        "layer": null,
+        "margin": null,
+        "net": null,
+        "object": null,
+        "repair": "obtain registration and supplier drill compensation; dimensions nominal",
+        "required": null,
+        "rule": "registration",
+        "severity": "unknown",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 40,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          46000,
+          36000
+        ]
+      },
+      "primitives": 1534,
+      "profile": "economy",
+      "repairable": 0,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "review_required",
+      "version": "2026.12.13.1"
+    }
+  }
+}

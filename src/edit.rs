@@ -55,14 +55,34 @@ fn validate_moved(b: &Board, changed: &BTreeSet<String>) -> Res<()> {
         if !changed.contains(*id) {
             continue;
         }
-        if !body.inside(b.size, 0) {
+        let side = |id: &str| {
+            let p = b.parts.iter().find(|x| x.id == id).unwrap();
+            if p.kind.starts_with("HDR") || p.pattern.as_ref().is_some_and(|x| x.drilled()) {
+                ALL
+            } else {
+                p.face
+            }
+        };
+        if !body.inside(b.size, 0)
+            || !b.mech.clear(*body, b.mech.margin, true)
+            || b.mech.exclusions.iter().any(|(s, k)| {
+                (side(id) == ALL || if side(id) == 1 { *k == 1 } else { *k == 2 })
+                    && s.touches(*body)
+            })
+        {
             return Err(format!("E_EDGE {id}"));
         }
         if b.constraints.blocked(*body, true) {
             return Err(format!("E_KEEP_PLACE {id}"));
         }
         if let Some((n, _)) = bodies.iter().find(|(n, c)| {
-            n != id && (c.touches(*body) || b.rules.optimize && c.too_close(*body, 900))
+            n != id
+                && overlaps(side(n), side(id))
+                && (c.touches(*body)
+                    || c.too_close(
+                        *body,
+                        b.mech.margin.max(if b.rules.optimize { 900 } else { 0 }),
+                    ))
         }) {
             return Err(format!("E_OVERLAP {id} {n}"));
         }
@@ -71,7 +91,8 @@ fn validate_moved(b: &Board, changed: &BTreeSet<String>) -> Res<()> {
         if !changed.contains(p.id.split_once('.').unwrap().0) {
             continue;
         }
-        if !p.shape().inside(b.size, b.rules.edge) {
+        if !p.shape().inside(b.size, b.rules.edge) || !b.mech.clear(p.shape(), b.rules.edge, false)
+        {
             return Err(format!("E_EDGE {}", p.id));
         }
         for other in &b.pads {
@@ -80,7 +101,10 @@ fn validate_moved(b: &Board, changed: &BTreeSet<String>) -> Res<()> {
             } else {
                 b.gap(&p.net).max(b.gap(&other.net))
             };
-            if p.id != other.id && p.shape().too_close(other.shape(), gap) {
+            if p.id != other.id
+                && overlaps(p.layers(), other.layers())
+                && p.shape().too_close(other.shape(), gap)
+            {
                 return Err(format!("E_GAP {} {}", p.id, other.id));
             }
         }

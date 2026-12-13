@@ -56,7 +56,7 @@ pub fn verify(b: &Board, a: &Artwork) -> Res<Vec<String>> {
     let mut pairs = vec![];
     for &i in &ids {
         let (x, l) = cu[i];
-        if !x.inside(b.size, b.rules.edge) {
+        if !x.inside(b.size, b.rules.edge) || !b.mech.clear(x, b.rules.edge, false) {
             return Err(format!("E_EDGE layer={l} near {:?}", x.lo));
         }
         active.retain(|&j| {
@@ -98,7 +98,7 @@ pub fn verify(b: &Board, a: &Artwork) -> Res<Vec<String>> {
     let mut nets = BTreeMap::new();
     let mut roots = BTreeMap::new();
     for p in &b.pads {
-        let Some(idx) = cu.iter().position(|&(s, l)| l == 1 && s == p.shape()) else {
+        let Some(idx) = cu.iter().position(|&(s, l)| l == p.face && s == p.shape()) else {
             return Err(format!("E_PAD missing {}", p.id));
         };
         if p.drill != 0 && !a.holes.contains(&(p.at, p.drill)) {

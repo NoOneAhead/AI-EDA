@@ -53,6 +53,12 @@ impl Stack {
             return Err(invalid("raster finer than thermal grid"));
         }
         let area = t.dx * t.dy * 1e-12;
+        let active: Vec<_> = (0..n)
+            .map(|i| {
+                let [x, y, _] = t.loc(i);
+                b.mech.material(Pt(x as i32, y as i32))
+            })
+            .collect();
         for l in 1..=layers {
             let mut buf = vec![0u8; rx * ry];
             let mut metal = vec![0.; n];
@@ -72,7 +78,7 @@ impl Stack {
                     (i % rx) as i32 * pixel + pixel / 2,
                     (i / rx) as i32 * pixel + pixel / 2,
                 );
-                if pt.0 >= b.size.0 || pt.1 >= b.size.1 {
+                if pt.0 >= b.size.0 || pt.1 >= b.size.1 || !b.mech.material(pt) {
                     continue;
                 }
                 let j = t.id(pt, 1);
@@ -99,10 +105,14 @@ impl Stack {
             for i in 0..n {
                 let j = i + (l - 1) * n;
                 let g = |k: usize| 2. / (1. / sheet[i] + 1. / sheet[k]);
-                if i % nx > 0 {
+                if !active[i] {
+                    t.sys.fix(j, 0.)?;
+                    continue;
+                }
+                if i % nx > 0 && active[i - 1] {
                     t.sys.edge(j - 1, j, g(i - 1) * t.dy / t.dx)
                 }
-                if i >= nx {
+                if i >= nx && active[i - nx] {
                     t.sys.edge(j - nx, j, g(i - nx) * t.dx / t.dy)
                 }
                 if l == 1 || l == layers {
@@ -130,7 +140,7 @@ impl Stack {
         if q.get("fixed").is_some() {
             for boundary in list(q, "fixed", 256)? {
                 let pad = ir::port(b, string(boundary, "pin")?)?;
-                let idx = t.id(pad.at, count(boundary, "layer", 1, layers)?);
+                let idx = t.id(pad.at, count(boundary, "layer", pad.face, layers)?);
                 t.sys.fix(idx, num(boundary, "c")? - t.amb)?
             }
         }
@@ -141,7 +151,10 @@ impl Stack {
                     .iter()
                     .find(|a| a.id == *part)
                     .ok_or_else(|| invalid(part))?;
-                let idx = t.id(part.center, 1);
+                let idx = t.id(part.center, part.face);
+                if !active[idx % n] {
+                    return Err(invalid("heat source in cutout, refine grid"));
+                }
                 t.sys.rhs[idx] += positive(w.as_f64().unwrap_or(0.), "dissipation W")?;
             }
         }
@@ -205,7 +218,7 @@ impl Stack {
         }
         let mut parts = json!({});
         for p in &b.parts {
-            let t = s.x[self.id(p.center, 1)] + self.amb;
+            let t = s.x[self.id(p.center, p.face)] + self.amb;
             if q["detail"] == true || q["watts"].get(&p.id).is_some() {
                 parts[&p.id] = json!({"board_c":t})
             }

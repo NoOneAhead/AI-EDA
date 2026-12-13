@@ -220,6 +220,7 @@ fn part(id: &str, s: &str, library: &BTreeMap<String, Pattern>) -> Res<(Part, Pl
         *free = rot.is_none()
     }
     let p = Part {
+        face: 1,
         pattern,
         id: ident(id)?,
         kind,
@@ -279,6 +280,7 @@ fn compile_version(
     let mut locks = BTreeMap::new();
     let mut seen_stack = BTreeSet::new();
     let mut b = Board {
+        mech: Default::default(),
         stack: Default::default(),
         electrical: Default::default(),
         poses: Default::default(),
@@ -316,7 +318,14 @@ fn compile_version(
             if b.stack.parse(s, &mut seen_stack)? || b.constraints.parse_line(s)? {
                 return Ok(());
             }
-            if let Some(s) = s.strip_prefix("pose ") {
+            if let Some(j) = s.strip_prefix("manufacture ") {
+                if b.size.0 == 0 || !b.mech.spec.is_null() {
+                    return Err("E_MANUFACTURING declare once after board".into());
+                }
+                let v: serde_json::Value =
+                    serde_json::from_str(j).map_err(|e| format!("E_MANUFACTURING {e}"))?;
+                b.mech = crate::mfg::mechanical::Domain::parse(&v, b.size)?;
+            } else if let Some(s) = s.strip_prefix("pose ") {
                 let (key, rhs) = pair(s, '=')?;
                 let (xy, r) = rhs.rsplit_once(',').ok_or("E_POSE x,y,rotation")?;
                 let rot = r
@@ -441,6 +450,33 @@ fn compile_version(
     if b.name.is_empty() || b.size.0 < 4000 || b.size.1 < 4000 || parts.is_empty() {
         return Err("E_BOARD expected board >=4mm and parts".into());
     }
+    let test = &b.mech.spec["test"];
+    let new_pads = crate::mfg::testpads(test)?;
+    for (n, id, pin) in &new_pads {
+        if !ids.insert(id) {
+            return Err(format!("E_PROBE duplicate {id}"));
+        }
+        let net = wiring
+            .iter_mut()
+            .find(|(k, _, _)| k.as_ref() == Some(n))
+            .ok_or(format!("E_PROBE unknown net {n}"))?;
+        net.1.push(pin);
+        let p = Part {
+            id: id.clone(),
+            kind: "TP".into(),
+            center: Pt(0, 0),
+            value: String::new(),
+            pattern: None,
+            rot: 0,
+            face: if test["face"] == "bottom" {
+                b.stack.count()
+            } else {
+                1
+            },
+        };
+        parts.push((p, Placement::Auto(None, false)));
+    }
+    crate::mfg::configure(&mut b, &mut parts)?;
     if b.rules.via_cost == 0 {
         b.rules.via_cost = if b.rules.optimize && b.stack.count() == 2 {
             32000
@@ -530,8 +566,9 @@ fn compile_version(
     for (name, policy) in &b.stack.paths {
         if !b.stack.signals.iter().any(|&l| b.allowed(name, l))
             || (policy.max_vias == Some(0)
-                && !b.allowed(name, 1)
-                && b.nets[name].iter().any(|&i| b.pads[i].drill == 0))
+                && b.nets[name]
+                    .iter()
+                    .any(|&i| b.pads[i].drill == 0 && !b.allowed(name, b.pads[i].face)))
         {
             return Err(format!("E_PATH no accessible layer net={name}"));
         }

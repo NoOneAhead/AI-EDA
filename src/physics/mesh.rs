@@ -243,8 +243,11 @@ impl Store {
                 continue;
             }
             let mut contacts = holes.clone();
-            if l == 1 {
+            if l == 1 || l == b.stack.count() {
                 for &i in &b.nets[n] {
+                    if b.pads[i].face != l {
+                        continue;
+                    }
                     contacts.entry(b.pads[i].at).or_default();
                 }
             }
@@ -285,8 +288,11 @@ impl Store {
                 b: f.b + base,
                 ..*f
             }));
-            if l == 1 {
+            if l == 1 || l == b.stack.count() {
                 for &i in &b.nets[n] {
+                    if b.pads[i].face != l {
+                        continue;
+                    }
                     let p = &b.pads[i];
                     m.ports.insert(p.id.clone(), base + r.pins[&p.at]);
                 }

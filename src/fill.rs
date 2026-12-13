@@ -130,7 +130,7 @@ pub fn build(
             .iter()
             .filter(|(s, g)| entire.too_close(*s, *g))
             .collect();
-        if nearby.is_empty() {
+        if nearby.is_empty() && b.mech.clear(entire, r.edge, false) {
             add(low, xmax)?;
             continue;
         }
@@ -139,7 +139,9 @@ pub fn build(
         while x < xmax {
             let next = (x + pitch).min(xmax);
             let stroke = Shape::stroke(Pt(x, y), Pt(next, y), r.width);
-            if nearby.iter().any(|(s, g)| stroke.too_close(*s, *g)) {
+            if !b.mech.clear(stroke, r.edge, false)
+                || nearby.iter().any(|(s, g)| stroke.too_close(*s, *g))
+            {
                 add(start, x)?;
                 start = next;
             }

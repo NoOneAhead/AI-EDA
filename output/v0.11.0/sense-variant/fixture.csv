@@ -1,0 +1,5 @@
+unit,pin,net,side,x_um,y_um,contact,diameter_um,role
+,TP1.1,IN,F,9875,14125,pad,600,probe
+,TP2.1,OUT,B,32000,14000,pad,600,probe
+,TP4.1,GND,F,32000,21875,pad,600,probe
+,TP3.1,VIN,F,11000,21875,pad,600,probe

@@ -1,0 +1,103 @@
+{
+  "id": "fine",
+  "version": "2026.12.13.1",
+  "unit": "um",
+  "status": "engineering_assumption",
+  "source": {
+    "local": "AI-EDA engineering scenarios / 0.11"
+  },
+  "observed": "2026-12-13",
+  "revision": "1",
+  "scope": "custom scenario, 2-8 layers, dimensions and rates assumed",
+  "limits": {
+    "width": 100,
+    "inner_width": 100,
+    "gap": 100,
+    "smd_gap": 100,
+    "edge": 200,
+    "drill": 150,
+    "finished": 150,
+    "via_ring": 100,
+    "pth_ring": 180,
+    "npth": 500,
+    "hole_hole": 200,
+    "pth_pitch": 450,
+    "via_pitch": 200,
+    "inner_via": 200,
+    "inner_pth": 300,
+    "hole_cu": 200,
+    "pth_cu": 280,
+    "hole_edge": 300,
+    "aspect_x100": 1000,
+    "slot": 1000,
+    "plated_slot": 500,
+    "router_radius": 500,
+    "mask_bridge": 80,
+    "mask_expand": 20,
+    "silk_width": 150,
+    "silk_height": 1000,
+    "silk_pad": 150,
+    "assembly_gap": 100,
+    "stencil": 120,
+    "area_ratio_ppm": 660000,
+    "paste_gap": 100,
+    "paste_min": 150,
+    "probe": 600,
+    "probe_pitch": 1270,
+    "probe_edge": 1000,
+    "probe_body": 250,
+    "rail": 5000,
+    "fid": 1000,
+    "tooling": 2000,
+    "fid_edge": 3850,
+    "route_gap": 2000,
+    "vcut_edge": 400,
+    "vcut_min": 70000
+  },
+  "options": {
+    "min_size": [
+      3000,
+      3000
+    ],
+    "max_size": [
+      300000,
+      300000
+    ],
+    "layers": [
+      2,
+      4,
+      6,
+      8
+    ],
+    "thickness": [
+      800,
+      1000,
+      1200,
+      1600,
+      2000
+    ],
+    "copper": [
+      18,
+      35,
+      70
+    ],
+    "finish": [
+      "HASL",
+      "ENIG"
+    ],
+    "panel_max": [
+      250000,
+      250000
+    ],
+    "impedance": null,
+    "methods": [
+      "route",
+      "vcut"
+    ],
+    "copper70": [
+      160,
+      160
+    ]
+  },
+  "panel_usd": "30"
+}

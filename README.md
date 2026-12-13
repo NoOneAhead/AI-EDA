@@ -1,8 +1,28 @@
-# AI-EDA 0.10.0
+# AI-EDA 0.11.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.10.0) · [变更记录](CHANGELOG.md) · [总体架构](docs/architecture-010.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-010.md)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.11.0) · [变更记录](CHANGELOG.md) · [总体架构](docs/architecture-011.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-011.md)
+
+## 从板源生成可审查的制造候选
+
+v0.11 增加独立工艺库、异形板与孔槽、背面放置、制造与装配检查、探针规划、工艺层修复、旋转拼板和逐单元回读。Rust 核心和 Windows x64 便携程序保持离线。新设计可继续使用已有需求综合、元件库、电气、物理和采购接口。
+
+在解压目录使用 PowerShell 7。输出目录必须尚未存在。
+
+```powershell
+$exe = '.\dist\aieda.exe'
+& $exe manufacture examples/industrial.board '{"profile":"economy","finish":"ENIG"}'
+& $exe manufacture examples/sense.board '{"op":"testpoint","detail":true}'
+& $exe manufacture examples/industrial.board '{"op":"panelize","quantity":100,"panel":{"method":"route","rows":2,"cols":2,"rotation":90}}' --out build/panel
+& $exe manufacturing_verify build/panel
+```
+
+[工艺与 DFM](docs/rules-011.md) · [装配、钢网与测试](docs/assembly-011.md) · [拼板、修复和成本](docs/protocol-011.md) · [独立验证](docs/verification-011.md) · [性能实测](docs/performance-011.md) · [工程结果和限制](docs/boards-011.md)
+
+[工业调理板](output/v0.11.0/industrial/F_Assembly.svg) · [双面异形板背面](output/v0.11.0/sense/B_Assembly.svg) · [工艺修复对照](output/v0.11.0/repair-evidence.json) · [独立 CAM 比较](output/v0.11.0/cross.json)
+
+**放行边界**　所有输出为待审候选。公开工艺配置只覆盖可核对的子集，示例费率为假设。异形板最终铣切留桥未通过。工厂审核、打样、夹具校准和实物测试尚未执行。旧版矩形板 export 与 verify 路径继续保留。
 
 ## 从需求到可供料的 PCB 候选
 

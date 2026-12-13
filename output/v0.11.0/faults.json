@@ -1,0 +1,844 @@
+{
+  "angle": "rejected_after_reseal",
+  "assembly": {
+    "count": 34,
+    "example": {
+      "actual": 1000,
+      "at_um": [
+        21375,
+        18625
+      ],
+      "auto": false,
+      "impact": "U1",
+      "layer": "F_Assembly",
+      "margin": -2000,
+      "net": "",
+      "object": "V1",
+      "repair": "increase clearance or select a qualified process",
+      "required": 3000,
+      "rule": "assembly_gap",
+      "severity": "error",
+      "source": "profile.json#/source + rules-011"
+    }
+  },
+  "bridge": {
+    "count": 28,
+    "example": {
+      "actual": 0,
+      "at_um": [
+        21550,
+        12490
+      ],
+      "auto": true,
+      "impact": "U2.4",
+      "layer": "F_Mask.gbr",
+      "margin": -100,
+      "net": "MID",
+      "object": "U2.3",
+      "repair": "rebalance mask web and registration",
+      "required": 100,
+      "rule": "mask_bridge",
+      "severity": "error",
+      "source": "profile.json#/source + rules-011"
+    }
+  },
+  "copper_trial": {
+    "after": {
+      "cost_conversion_micro_usd": 66200000,
+      "dfa": {
+        "checks": 223,
+        "counts": {
+          "unknown": 2
+        },
+        "worst_um": [
+          "assembly_gap",
+          600
+        ]
+      },
+      "dfm": {
+        "checks": 11487,
+        "counts": {
+          "unknown": 3
+        },
+        "worst_um": [
+          "edge",
+          0
+        ]
+      },
+      "dft": {
+        "accessible": 7,
+        "coverage_ppm": 1000000,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 9,
+        "new_pad_bbox_um2": 10080000,
+        "point_count": 7,
+        "required": 7,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": null,
+        "at_um": null,
+        "auto": false,
+        "impact": "board",
+        "layer": null,
+        "margin": null,
+        "net": null,
+        "object": null,
+        "repair": "specify surface finish",
+        "required": null,
+        "rule": "finish",
+        "severity": "unknown",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          46000,
+          36000
+        ]
+      },
+      "primitives": 1550,
+      "profile": "conservative",
+      "repairable": 0,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "review_required",
+      "version": "2026.12.13.1"
+    },
+    "cam": {
+      "barrels": 16,
+      "board": "3f2e786b27af85fef53076f958dc905800803c6b2e495d6c42782f8347c779b6",
+      "cam_verified": true,
+      "contact_edges": 2019,
+      "drills": 20,
+      "layers": 2,
+      "placements": 16,
+      "primitives": 1550,
+      "probes": 7,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 10
+    },
+    "changed_nets": [
+      "GND",
+      "REF",
+      "VIN",
+      "VREF"
+    ],
+    "drill_um": 300,
+    "physical": [],
+    "required": "independent CAM, unmodeled electrical and speed limits, manufacturing approval",
+    "result": "proposed_only",
+    "via_um": 660
+  },
+  "covered_mechanical": "rejected_after_reseal",
+  "cross_unit": "rejected_after_reseal",
+  "dnp_paste": "rejected_after_reseal",
+  "edge": {
+    "count": 499,
+    "example": {
+      "actual": 400,
+      "at_um": [
+        500,
+        500
+      ],
+      "auto": false,
+      "impact": "",
+      "layer": "B_Cu.gbr",
+      "margin": -100,
+      "net": "GND",
+      "object": "fill/0",
+      "repair": "move inside contour",
+      "required": 500,
+      "rule": "edge",
+      "severity": "error",
+      "source": "profile.json#/source + rules-011"
+    }
+  },
+  "expired": {
+    "count": 1,
+    "example": {
+      "actual": null,
+      "at_um": null,
+      "auto": false,
+      "impact": "profile",
+      "layer": null,
+      "margin": null,
+      "net": null,
+      "object": null,
+      "repair": "refresh supplier revision",
+      "required": null,
+      "rule": "stale",
+      "severity": "error",
+      "source": "profile.json#/source + rules-011"
+    }
+  },
+  "exposure": {
+    "count": 297,
+    "example": {
+      "actual": -75,
+      "at_um": [
+        18975,
+        11125
+      ],
+      "auto": false,
+      "impact": "via/GND/3",
+      "layer": "F_Mask.gbr",
+      "margin": -75,
+      "net": "GND",
+      "object": "R2.2",
+      "repair": "increase clearance or select a qualified process",
+      "required": 0,
+      "rule": "mask_exposure",
+      "severity": "error",
+      "source": "profile.json#/source + rules-011"
+    }
+  },
+  "forbidden_flip": "E_MANUFACTURING",
+  "mask_repair": {
+    "actions": [
+      "set default mask expansion to profile minimum"
+    ],
+    "after": {
+      "cost_conversion_micro_usd": 61200000,
+      "dfa": {
+        "checks": 223,
+        "counts": {
+          "unknown": 2
+        },
+        "worst_um": [
+          "assembly_gap",
+          750
+        ]
+      },
+      "dfm": {
+        "checks": 11333,
+        "counts": {
+          "unknown": 3
+        },
+        "worst_um": [
+          "mask_expand",
+          0
+        ]
+      },
+      "dft": {
+        "accessible": 7,
+        "coverage_ppm": 1000000,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 9,
+        "new_pad_bbox_um2": 10080000,
+        "point_count": 7,
+        "required": 7,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": null,
+        "at_um": null,
+        "auto": false,
+        "impact": "board",
+        "layer": null,
+        "margin": null,
+        "net": null,
+        "object": null,
+        "repair": "specify surface finish",
+        "required": null,
+        "rule": "finish",
+        "severity": "unknown",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          46000,
+          36000
+        ]
+      },
+      "primitives": 1534,
+      "profile": "economy",
+      "repairable": 0,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "review_required",
+      "version": "2026.12.13.1"
+    },
+    "before": {
+      "cost_conversion_micro_usd": 61200000,
+      "dfa": {
+        "checks": 223,
+        "counts": {
+          "unknown": 2,
+          "warning": 6
+        },
+        "worst_um": [
+          "assembly_gap",
+          750
+        ]
+      },
+      "dfm": {
+        "checks": 11638,
+        "counts": {
+          "error": 290,
+          "unknown": 3
+        },
+        "worst_um": [
+          "mask_bridge",
+          -360
+        ]
+      },
+      "dft": {
+        "accessible": 7,
+        "coverage_ppm": 1000000,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 9,
+        "new_pad_bbox_um2": 10080000,
+        "point_count": 7,
+        "required": 7,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": 0,
+        "at_um": [
+          18975,
+          11125
+        ],
+        "auto": true,
+        "impact": "R2.1",
+        "layer": "F_Mask.gbr",
+        "margin": -100,
+        "net": "GND",
+        "object": "R2.2",
+        "repair": "rebalance mask web and registration",
+        "required": 100,
+        "rule": "mask_bridge",
+        "severity": "error",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          46000,
+          36000
+        ]
+      },
+      "primitives": 1519,
+      "profile": "economy",
+      "repairable": 33,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "blocked",
+      "version": "2026.12.13.1"
+    },
+    "remaining": "check registration, stencil release, fixture and supplier acceptance",
+    "result": "candidate",
+    "settings_after": {
+      "assembly": {
+        "J1": {
+          "direction": "vertical",
+          "rotation": 180
+        },
+        "J2": {
+          "direction": "vertical",
+          "rotation": 180
+        }
+      },
+      "fiducials": [
+        [
+          9500,
+          4000
+        ],
+        [
+          36500,
+          4000
+        ],
+        [
+          9500,
+          32000
+        ]
+      ],
+      "holes": [
+        {
+          "at": [
+            4000,
+            4000
+          ],
+          "diameter": 2600,
+          "guard": 6000,
+          "id": "H1",
+          "type": "NPTH"
+        },
+        {
+          "at": [
+            42000,
+            4000
+          ],
+          "diameter": 2600,
+          "guard": 6000,
+          "id": "H2",
+          "type": "NPTH"
+        },
+        {
+          "at": [
+            4000,
+            32000
+          ],
+          "diameter": 2600,
+          "guard": 6000,
+          "id": "H3",
+          "type": "NPTH"
+        },
+        {
+          "at": [
+            42000,
+            32000
+          ],
+          "diameter": 2600,
+          "guard": 6000,
+          "id": "H4",
+          "type": "NPTH"
+        }
+      ],
+      "marks": [
+        {
+          "at": [
+            4600,
+            23800
+          ],
+          "text": "5V IN"
+        },
+        {
+          "at": [
+            34500,
+            23800
+          ],
+          "text": "OUT"
+        },
+        {
+          "at": [
+            18000,
+            31000
+          ],
+          "text": "B2 R11"
+        }
+      ],
+      "mask_um": 30,
+      "no_flip": [
+        "J1",
+        "J2"
+      ],
+      "profile": "economy",
+      "propagate": true,
+      "test": {
+        "add": [
+          "VIN",
+          "GND",
+          "VCC",
+          "VREF",
+          "IN",
+          "REF",
+          "OUT"
+        ],
+        "face": "top",
+        "mode": "bed",
+        "nets": [
+          "VIN",
+          "GND",
+          "VCC",
+          "VREF",
+          "IN",
+          "REF",
+          "OUT"
+        ]
+      }
+    },
+    "settings_before": {
+      "assembly": {
+        "J1": {
+          "direction": "vertical",
+          "rotation": 180
+        },
+        "J2": {
+          "direction": "vertical",
+          "rotation": 180
+        }
+      },
+      "fiducials": [
+        [
+          9500,
+          4000
+        ],
+        [
+          36500,
+          4000
+        ],
+        [
+          9500,
+          32000
+        ]
+      ],
+      "holes": [
+        {
+          "at": [
+            4000,
+            4000
+          ],
+          "diameter": 2600,
+          "guard": 6000,
+          "id": "H1",
+          "type": "NPTH"
+        },
+        {
+          "at": [
+            42000,
+            4000
+          ],
+          "diameter": 2600,
+          "guard": 6000,
+          "id": "H2",
+          "type": "NPTH"
+        },
+        {
+          "at": [
+            4000,
+            32000
+          ],
+          "diameter": 2600,
+          "guard": 6000,
+          "id": "H3",
+          "type": "NPTH"
+        },
+        {
+          "at": [
+            42000,
+            32000
+          ],
+          "diameter": 2600,
+          "guard": 6000,
+          "id": "H4",
+          "type": "NPTH"
+        }
+      ],
+      "marks": [
+        {
+          "at": [
+            4600,
+            23800
+          ],
+          "text": "5V IN"
+        },
+        {
+          "at": [
+            34500,
+            23800
+          ],
+          "text": "OUT"
+        },
+        {
+          "at": [
+            18000,
+            31000
+          ],
+          "text": "B2 R11"
+        }
+      ],
+      "mask_um": 500,
+      "no_flip": [
+        "J1",
+        "J2"
+      ],
+      "profile": "economy",
+      "propagate": true,
+      "test": {
+        "add": [
+          "VIN",
+          "GND",
+          "VCC",
+          "VREF",
+          "IN",
+          "REF",
+          "OUT"
+        ],
+        "face": "top",
+        "mode": "bed",
+        "nets": [
+          "VIN",
+          "GND",
+          "VCC",
+          "VREF",
+          "IN",
+          "REF",
+          "OUT"
+        ]
+      }
+    },
+    "unchanged": "source, copper, netlist, poses and stack; no modeled electrical delta"
+  },
+  "mirror": "rejected_after_reseal",
+  "missing_polarity": "rejected_after_reseal",
+  "narrow_slot": "slot",
+  "npth": "rejected_after_reseal",
+  "open": "E_MANUFACTURING",
+  "orientation": {
+    "count": 3,
+    "example": {
+      "actual": 180,
+      "at_um": [
+        10500,
+        17250
+      ],
+      "auto": false,
+      "impact": "direction",
+      "layer": "F_Assembly",
+      "margin": 90,
+      "net": "",
+      "object": "J1",
+      "repair": "restore connector angle",
+      "required": 90,
+      "rule": "insertion",
+      "severity": "error",
+      "source": "profile.json#/source + rules-011"
+    }
+  },
+  "outside_cutout": "E_MANUFACTURING",
+  "pin": "rejected_after_reseal",
+  "pitch": [
+    "MID",
+    "S0_n",
+    "IN",
+    "OUT",
+    "REF",
+    "VCC",
+    "VIN",
+    "VREF"
+  ],
+  "probe": "rejected_after_reseal",
+  "probe_size": [
+    "GND",
+    "IN",
+    "MID",
+    "OUT",
+    "REF",
+    "S0_n",
+    "VCC",
+    "VIN",
+    "VREF"
+  ],
+  "pth": "rejected_after_reseal",
+  "random_um": [
+    [
+      4009,
+      1104,
+      "clear"
+    ],
+    [
+      3654,
+      3110,
+      "clear"
+    ],
+    [
+      4788,
+      1166,
+      "clear"
+    ],
+    [
+      5219,
+      1540,
+      "guard_rejected"
+    ],
+    [
+      3915,
+      1772,
+      "clear"
+    ],
+    [
+      3311,
+      3502,
+      "clear"
+    ],
+    [
+      5628,
+      3298,
+      "guard_rejected"
+    ],
+    [
+      4754,
+      3856,
+      "clear"
+    ],
+    [
+      5099,
+      1170,
+      "guard_rejected"
+    ],
+    [
+      4064,
+      3386,
+      "clear"
+    ],
+    [
+      3248,
+      3258,
+      "clear"
+    ],
+    [
+      4728,
+      2504,
+      "clear"
+    ],
+    [
+      5056,
+      2206,
+      "guard_rejected"
+    ],
+    [
+      3633,
+      3014,
+      "clear"
+    ],
+    [
+      3749,
+      2026,
+      "clear"
+    ],
+    [
+      5041,
+      1518,
+      "guard_rejected"
+    ],
+    [
+      4312,
+      3314,
+      "clear"
+    ],
+    [
+      5206,
+      3168,
+      "guard_rejected"
+    ],
+    [
+      4797,
+      3438,
+      "clear"
+    ],
+    [
+      5430,
+      1826,
+      "guard_rejected"
+    ]
+  ],
+  "repeat": "E_MANUFACTURING",
+  "resealed": 13,
+  "self_intersection": "E_MANUFACTURING",
+  "short_production": "rejected_after_reseal",
+  "silk_on_pad": {
+    "count": 1,
+    "example": {
+      "actual": [
+        25875,
+        18000
+      ],
+      "at_um": null,
+      "auto": true,
+      "impact": "TEXT",
+      "layer": null,
+      "margin": null,
+      "net": null,
+      "object": null,
+      "repair": "move custom mark or change text",
+      "required": null,
+      "rule": "legend_missing",
+      "severity": "error",
+      "source": "profile.json#/source + rules-011"
+    }
+  },
+  "slot": "rejected_after_reseal",
+  "stencil": {
+    "count": 1,
+    "example": {
+      "actual": -500,
+      "at_um": [
+        18625,
+        15600
+      ],
+      "auto": true,
+      "impact": "",
+      "layer": "F_Paste.gbr",
+      "margin": -500,
+      "net": "VREF",
+      "object": "R1.1",
+      "repair": "resize stencil or split windows",
+      "required": 0,
+      "rule": "paste_overhang",
+      "severity": "error",
+      "source": "profile.json#/source + rules-011"
+    }
+  },
+  "threshold": [
+    [
+      149,
+      0
+    ],
+    [
+      150,
+      0
+    ],
+    [
+      151,
+      16
+    ]
+  ],
+  "tight_drills": "hole_hole",
+  "tool": {
+    "count": 22,
+    "example": {
+      "actual": 0,
+      "at_um": [
+        10500,
+        17250
+      ],
+      "auto": false,
+      "impact": "U1",
+      "layer": "F_Assembly",
+      "margin": -1,
+      "net": "",
+      "object": "J1",
+      "repair": "increase clearance or select a qualified process",
+      "required": 1,
+      "rule": "tool_access",
+      "severity": "error",
+      "source": "profile.json#/source + rules-011"
+    }
+  },
+  "unit_delta": "rejected_after_reseal",
+  "unknown": {
+    "count": 1,
+    "example": {
+      "actual": null,
+      "at_um": null,
+      "auto": false,
+      "impact": "profile",
+      "layer": null,
+      "margin": null,
+      "net": null,
+      "object": null,
+      "repair": "obtain applicable process limit",
+      "required": null,
+      "rule": "pth_ring",
+      "severity": "unknown",
+      "source": "profile.json#/source + rules-011"
+    }
+  },
+  "unplated_blind": "E_UNSUPPORTED",
+  "zero_area": "E_MANUFACTURING"
+}

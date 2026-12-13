@@ -18,7 +18,7 @@ pub struct Pattern {
     span: i32,
     size: Pt,
     exposed: i32,
-    body: Pt,
+    pub(crate) body: Pt,
     drill: i32,
     reverse: bool,
     split: bool,
@@ -238,7 +238,13 @@ pub fn geometry(p: &Part) -> (Vec<Pad>, Shape) {
     let mut pads = vec![];
     let mut add = |offset: Pt, size: Pt, round: bool, drill: i32| {
         let wh = size.rotate(p.rot);
+        let offset = if p.face > 1 {
+            Pt(-offset.0, offset.1)
+        } else {
+            offset
+        };
         pads.push(Pad {
+            face: p.face,
             id: format!("{}.{}", p.id, pads.len() + 1),
             at: p.center.plus(offset.rotate(p.rot)),
             size: Pt(wh.0.abs(), wh.1.abs()),
@@ -305,6 +311,7 @@ pub fn preview(spec: &str, angle: &str) -> Res<serde_json::Value> {
         .filter(|r| matches!(r, 0 | 90 | 180 | 270))
         .ok_or("E_ROTATION expected quarter turn")?;
     let p = Part {
+        face: 1,
         id: "P".into(),
         value: String::new(),
         kind: "custom".into(),

@@ -1,0 +1,9 @@
+unit,pin,net,side,x_um,y_um,contact,diameter_um,role
+U1,J1.1,BUS,B,13730,26270,crown,1300,probe
+U1,J1.2,GND,B,13730,23730,crown,1300,probe
+U2,J1.1,BUS,B,57730,26270,crown,1300,probe
+U2,J1.2,GND,B,57730,23730,crown,1300,probe
+U3,J1.1,BUS,B,13730,58270,crown,1300,probe
+U3,J1.2,GND,B,13730,55730,crown,1300,probe
+U4,J1.1,BUS,B,57730,58270,crown,1300,probe
+U4,J1.2,GND,B,57730,55730,crown,1300,probe

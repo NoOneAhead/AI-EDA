@@ -180,7 +180,7 @@ impl<'a> Grid<'a> {
     }
     fn penalty(&self, s: Shape, l: Layer) -> Option<u64> {
         let b = self.board;
-        if !s.inside(b.size, b.rules.edge) {
+        if !s.inside(b.size, b.rules.edge) || !b.mech.clear(s, b.rules.edge, false) {
             return None;
         }
         let hit = |&(other, mask, gap): &(Shape, Layer, i32)| {
@@ -229,7 +229,14 @@ impl<'a> Grid<'a> {
         )
     }
     fn seed(&self, p: &Pad, tree: &mut BTreeSet<usize>) {
-        tree.insert(self.key(p.entry(self.board.rules.grid), 0));
+        tree.insert(self.key(
+            p.entry(self.board.rules.grid),
+            if p.face == 1 {
+                0
+            } else {
+                self.layers.len() - 1
+            },
+        ));
         if p.drill != 0 && !self.top_only {
             for z in 1..self.layers.len() {
                 tree.insert(self.key(p.entry(self.board.rules.grid), z));
@@ -273,7 +280,7 @@ impl<'a> Grid<'a> {
             let diagonal = if r.diagonal { x.abs().min(y.abs()) } else { 0 };
             let estimate = ((1000 * p.taxicab(target) - 586 * diagonal) / r.grid) as u64;
             estimate * u64::from(weight) / 100
-                + if r.optimize && z != 0 && pin.drill == 0 {
+                + if r.optimize && self.layers[z] != pin.face && pin.drill == 0 {
                     u64::from(r.via_cost)
                 } else {
                     0
@@ -298,7 +305,7 @@ impl<'a> Grid<'a> {
             }
             *budget -= 1;
             let (p, z) = self.point(k);
-            if p == target && (z == 0 || pin.drill > 0) {
+            if p == target && (self.layers[z] == pin.face || pin.drill > 0) {
                 let mut path = vec![k];
                 let mut j = k;
                 while parent[j] != usize::MAX {
@@ -661,7 +668,8 @@ impl<'a> Grid<'a> {
         for link in b.electrical.links.iter().filter(|link| link.rail == *net) {
             let src = b.pad(&link.supply)?;
             let dst = b.pad(&link.capacitor)?;
-            let tree = BTreeSet::from([self.key(src.entry(r.grid), 0)]);
+            let mut tree = BTreeSet::new();
+            self.seed(src, &mut tree);
             self.protect = self.strict_caps.contains(&link.capacitor);
             let path = self.path(&tree, dst, budget, true, search)?;
             self.append(&mut out, &path);
@@ -680,10 +688,15 @@ impl<'a> Grid<'a> {
             if p.drill != 0 || supplied.contains(&p.id) {
                 continue;
             }
-            if !self.enabled[0] {
+            let face = if p.face == 1 {
+                0
+            } else {
+                self.layers.len() - 1
+            };
+            if !self.enabled[face] {
                 return Err(format!("E_PATH need surface access net={net}"));
             }
-            let origin = self.key(p.entry(r.grid), 0);
+            let origin = self.key(p.entry(r.grid), face);
             search.reset(self.layers.len() * self.cols * self.rows);
             let mut q = BinaryHeap::from([Reverse((0u64, origin))]);
             search.g[origin] = 0;
@@ -746,10 +759,10 @@ impl<'a> Grid<'a> {
                 ][..if r.diagonal { 8 } else { 4 }]
                 {
                     let next = at.plus(delta);
-                    if !Shape::circle(next, self.widths[0]).inside(b.size, r.edge) {
+                    if !Shape::circle(next, self.widths[face]).inside(b.size, r.edge) {
                         continue;
                     }
-                    let j = self.key(next, 0);
+                    let j = self.key(next, face);
                     let parent = search.parent[k];
                     let step = if delta.0 != 0 && delta.1 != 0 {
                         1414
@@ -766,7 +779,8 @@ impl<'a> Grid<'a> {
                     if alt >= search.g[j] {
                         continue;
                     }
-                    let Some(extra) = self.penalty(Shape::stroke(at, next, self.widths[0]), 1)
+                    let Some(extra) =
+                        self.penalty(Shape::stroke(at, next, self.widths[face]), p.face)
                     else {
                         continue;
                     };
@@ -1136,6 +1150,7 @@ pub fn solve(b: Board, prev: Option<&Design>) -> Res<Design> {
 }
 pub fn timed(b: Board, prev: Option<&Design>, timing: &mut serde_json::Value) -> Res<Design> {
     let start = std::time::Instant::now();
+    let prev = prev.filter(|d| d.board.mech == b.mech);
     let mut done = prev.map(|p| retain(&b, p)).unwrap_or_default();
     let mut order: Vec<_> = b.nets.keys().cloned().collect();
     order.sort_by_key(|n| b.nets[n].len());
@@ -1543,7 +1558,8 @@ pub fn timed(b: Board, prev: Option<&Design>, timing: &mut serde_json::Value) ->
                         continue;
                     }
                     let shape = Shape::circle(at, radius);
-                    if !shape.inside(b.size, b.rules.edge)
+                    if !b.mech.clear(shape, b.rules.edge, false)
+                        || !shape.inside(b.size, b.rules.edge)
                         || b.constraints.blocked(shape, false)
                         || crate::check::via(&b, at).is_err()
                     {

@@ -1,0 +1,12 @@
+ref,mpn,value,package,dnp,mount
+J1,"TSW-102-07-G-D","TSW-102-07-G-D","TSW2x2",false,THT
+J2,"TSW-102-07-G-D","TSW-102-07-G-D","TSW2x2",false,THT
+D1,"APT2012SRCPRV","APT2012SRCPRV","APT2012",false,SMT
+R1,"CRCW08051K00FKEA","1k","R0805",false,SMT
+R2,"ERA6AEB103V","10000","R0805",false,SMT
+C1,"C2012X7R2A104K125AA","100nF","C0805",false,SMT
+C2,"C2012X7R2A104K125AA","100nF","C0805",true,SMT
+TP1,"","","TP",false,probe
+TP2,"","","TP",false,probe
+TP3,"","","TP",false,probe
+TP4,"","","TP",false,probe

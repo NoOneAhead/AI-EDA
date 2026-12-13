@@ -75,6 +75,7 @@ impl Default for Rules {
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Part {
+    pub face: Layer,
     pub id: String,
     pub kind: String,
     pub value: String,
@@ -84,6 +85,7 @@ pub struct Part {
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Pad {
+    pub face: Layer,
     pub id: String,
     pub at: Pt,
     pub size: Pt,
@@ -113,7 +115,7 @@ impl Pad {
         vec![(self.at, self.size.plus(Pt(extra, extra)))]
     }
     pub fn layers(&self) -> Layer {
-        if self.drill > 0 { ALL } else { 1 }
+        if self.drill > 0 { ALL } else { self.face }
     }
     pub fn shape(&self) -> Shape {
         if self.round {
@@ -125,6 +127,7 @@ impl Pad {
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Board {
+    pub mech: crate::mfg::mechanical::Domain,
     pub stack: crate::stack::Stack,
     pub poses: BTreeMap<String, crate::place::Placement>,
     pub constraints: crate::constraints::Set,
@@ -317,6 +320,14 @@ impl Shape {
             d.min(other.point_dist(Pt(a.0, b.1)))
                 .min(other.point_dist(Pt(b.0, a.1)))
         }
+    }
+    pub fn clearance(self, b: Self) -> f64 {
+        let k = if self.within(b, 0) {
+            0
+        } else {
+            self.vertex_dist(b).min(b.vertex_dist(self))
+        };
+        (k as f64 * 0.5).sqrt() - (self.radius + b.radius) as f64
     }
     fn within(self, b: Self, threshold: i64) -> bool {
         let dx = (self.lo.0 - b.hi.0).max(b.lo.0 - self.hi.0).max(0) as i64;

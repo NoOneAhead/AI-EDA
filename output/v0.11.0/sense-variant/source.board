@@ -1,0 +1,29 @@
+# Low-voltage RC monitor and status LED. All dimensions in the manufacture object are um.
+board sense = rect(46mm,34mm) | layers(4)
+manufacture {"profile":"economy","propagate":true,"outline":[[2000,0],[44000,0],{"center":[44000,2000],"to":[46000,2000]},[46000,23000],[39000,23000],{"center":[39000,25000],"to":[37000,25000],"cw":true},[37000,34000],[2000,34000],{"center":[2000,32000],"to":[0,32000]},[0,2000],{"center":[2000,2000],"to":[2000,0]}],"cutouts":[[[22000,24000],[26000,24000],[26000,27000],[22000,27000],[22000,24000]]],"holes":[{"id":"H1","at":[4000,4000],"type":"NPTH","diameter":2600,"guard":6000},{"id":"H2","at":[33000,30000],"type":"NPTH","diameter":2600,"guard":6000},{"id":"S1","at":[23000,4000],"end":[28000,4000],"type":"NPTH","diameter":1500},{"id":"S2","at":[15500,4000],"end":[18500,4000],"type":"PTH","diameter":1000,"land":1800}],"fiducials":[[9000,4000],[41000,4000],[9000,30000]],"faces":{"D1":"bottom","R1":"bottom","C2":"bottom","TP2":"bottom"},"no_flip":["J1","J2"],"test":{"nets":["VIN","GND","IN","OUT"],"mode":"flying","face":"both"},"assembly":{"J1":{"direction":"vertical"},"J2":{"direction":"vertical"}}}
+rules grid=0.125mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm angles=45 strategy=balanced
+layer L1 signal copper=0.035mm ref=L2
+layer L2 ground net=GND copper=0.035mm
+layer L3 power net=VIN copper=0.035mm
+layer L4 signal copper=0.035mm ref=L3
+dielectric L1 thickness=0.18mm er=4.2
+dielectric L2 thickness=1.10mm er=4.2
+dielectric L3 thickness=0.18mm er=4.2
+J1 = device("TSW-102-07-G-D") | auto(0mm,9mm,10mm,23mm)
+J2 = device("TSW-102-07-G-D") | rotate(180) | auto(36mm,10mm,46mm,21mm)
+D1 = device("APT2012SRCPRV") | rotate(90) | auto(12mm,20mm,21mm,30mm)
+R1 = device("CRCW08051K00FKEA") | rotate(270) | auto(10mm,10mm,21mm,20mm)
+R2 = device("ERA6AEB103V") | auto(11mm,10mm,25mm,20mm)
+C1 = device("C2012X7R2A104K125AA") | auto(23mm,10mm,33mm,21mm)
+C2 = device("C2012X7R2A104K125AA") | auto(24mm,10mm,34mm,20mm)
+TP1 = part("TP") | auto(9mm,7mm,18mm,15mm)
+TP2 = part("TP") | auto(26mm,8mm,36mm,16mm)
+TP3 = part("TP") | auto(10mm,21mm,21mm,29mm)
+TP4 = part("TP") | auto(26mm,21mm,36mm,30mm)
+pin J1.1 = source(3.3V)
+pin J1.2 = ground
+net VIN = [J1.1,J2.1,R1.1,C2.1,TP3.1]
+net GND = [J1.2,J1.4,J2.2,J2.4,D1.K,C1.2,C2.2,TP4.1]
+net LED = [R1.2,D1.A]
+net IN = [J1.3,R2.1,TP1.1]
+net OUT = [R2.2,C1.1,J2.3,TP2.1]

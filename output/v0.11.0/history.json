@@ -1,0 +1,5836 @@
+{
+  "B1-conservative": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 62625000,
+        "conversion_per_produced": 62625000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 19000000,
+        "placement": 475000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [],
+      "panel_count": 1,
+      "panel_usd": 19,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 14,
+      "board": "2e2889a16a6fd94e190ed581b4d526a7801ca19568bdd0aa98d34780c8c7b056",
+      "cam_verified": true,
+      "contact_edges": 1405,
+      "drills": 14,
+      "layers": 2,
+      "placements": 13,
+      "primitives": 929,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 9
+    },
+    "dfa": {
+      "issues": {
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 2,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": 600,
+        "body_edge": 5070
+      }
+    },
+    "dfm": {
+      "issues": {
+        "edge": 446,
+        "finish": 1,
+        "registration": 1,
+        "topology": 1,
+        "via_ring": 12
+      },
+      "margins": {
+        "area_ratio_ppm": 957647,
+        "aspect_x100": 466,
+        "edge": -100,
+        "finished": 0,
+        "gap": 0,
+        "hole_cu": 150,
+        "hole_edge": 8420,
+        "mask_expand": 0,
+        "max_size": 254000,
+        "min_size": 33000,
+        "opening_edge": 5350,
+        "paste_min": 450,
+        "paste_overhang": 0,
+        "pth_cu": 312,
+        "pth_pitch": 1070,
+        "pth_ring": 210,
+        "via_pitch": 338,
+        "via_ring": -30,
+        "width": 0
+      }
+    },
+    "missing": [
+      "GND",
+      "IN",
+      "MID",
+      "OUT",
+      "REF",
+      "S0_n",
+      "VCC",
+      "VIN"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        46000,
+        36000
+      ],
+      "unit_um2": 1656000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "result": "none_in_safe_scope"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 40,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 62625000,
+      "dfa": {
+        "checks": 104,
+        "counts": {
+          "unknown": 4,
+          "warning": 1
+        },
+        "worst_um": [
+          "assembly_gap",
+          600
+        ]
+      },
+      "dfm": {
+        "checks": 8531,
+        "counts": {
+          "error": 458,
+          "unknown": 3
+        },
+        "worst_um": [
+          "edge",
+          -100
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 8,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 8,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": 150,
+        "at_um": [
+          23375,
+          22625
+        ],
+        "auto": false,
+        "impact": "radial",
+        "layer": "F_Cu.gbr",
+        "margin": -30,
+        "net": "GND",
+        "object": "via/GND/0",
+        "repair": "increase land or review drill",
+        "required": 180,
+        "rule": "via_ring",
+        "severity": "error",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 40,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          46000,
+          36000
+        ]
+      },
+      "primitives": 929,
+      "profile": "conservative",
+      "repairable": 0,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "blocked",
+      "version": "2026.12.13.1"
+    }
+  },
+  "B1-economy": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 57625000,
+        "conversion_per_produced": 57625000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 14000000,
+        "placement": 475000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [],
+      "panel_count": 1,
+      "panel_usd": 14,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 14,
+      "board": "2e2889a16a6fd94e190ed581b4d526a7801ca19568bdd0aa98d34780c8c7b056",
+      "cam_verified": true,
+      "contact_edges": 1405,
+      "drills": 14,
+      "layers": 2,
+      "placements": 13,
+      "primitives": 929,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 9
+    },
+    "dfa": {
+      "issues": {
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 2,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": 750,
+        "body_edge": 5070
+      }
+    },
+    "dfm": {
+      "issues": {
+        "finish": 1,
+        "registration": 1,
+        "topology": 1
+      },
+      "margins": {
+        "area_ratio_ppm": 957647,
+        "aspect_x100": 466,
+        "edge": 100,
+        "finished": 100,
+        "gap": 50,
+        "hole_cu": 150,
+        "hole_edge": 8420,
+        "mask_expand": 20,
+        "max_size": 254000,
+        "min_size": 33000,
+        "opening_edge": 5350,
+        "paste_min": 450,
+        "paste_overhang": 0,
+        "pth_cu": 312,
+        "pth_pitch": 1070,
+        "pth_ring": 210,
+        "via_pitch": 338,
+        "via_ring": 0,
+        "width": 50
+      }
+    },
+    "missing": [
+      "GND",
+      "IN",
+      "MID",
+      "OUT",
+      "REF",
+      "S0_n",
+      "VCC",
+      "VIN"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        46000,
+        36000
+      ],
+      "unit_um2": 1656000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "result": "none_in_safe_scope"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 40,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 57625000,
+      "dfa": {
+        "checks": 104,
+        "counts": {
+          "unknown": 4,
+          "warning": 1
+        },
+        "worst_um": [
+          "assembly_gap",
+          750
+        ]
+      },
+      "dfm": {
+        "checks": 8531,
+        "counts": {
+          "unknown": 3
+        },
+        "worst_um": [
+          "paste_overhang",
+          0
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 8,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 8,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": null,
+        "at_um": null,
+        "auto": false,
+        "impact": "board",
+        "layer": null,
+        "margin": null,
+        "net": null,
+        "object": null,
+        "repair": "specify surface finish",
+        "required": null,
+        "rule": "finish",
+        "severity": "unknown",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 40,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          46000,
+          36000
+        ]
+      },
+      "primitives": 929,
+      "profile": "economy",
+      "repairable": 0,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "review_required",
+      "version": "2026.12.13.1"
+    }
+  },
+  "B1-fine": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 73625000,
+        "conversion_per_produced": 73625000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 30000000,
+        "placement": 475000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [],
+      "panel_count": 1,
+      "panel_usd": 30,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 14,
+      "board": "2e2889a16a6fd94e190ed581b4d526a7801ca19568bdd0aa98d34780c8c7b056",
+      "cam_verified": true,
+      "contact_edges": 1405,
+      "drills": 14,
+      "layers": 2,
+      "placements": 13,
+      "primitives": 929,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 9
+    },
+    "dfa": {
+      "issues": {
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 2,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": 800,
+        "body_edge": 5070
+      }
+    },
+    "dfm": {
+      "issues": {
+        "finish": 1,
+        "registration": 1,
+        "topology": 1
+      },
+      "margins": {
+        "area_ratio_ppm": 957647,
+        "aspect_x100": 466,
+        "edge": 200,
+        "finished": 150,
+        "gap": 100,
+        "hole_cu": 150,
+        "hole_edge": 8420,
+        "mask_expand": 30,
+        "max_size": 254000,
+        "min_size": 33000,
+        "opening_edge": 5350,
+        "paste_min": 450,
+        "paste_overhang": 0,
+        "pth_cu": 312,
+        "pth_pitch": 1070,
+        "pth_ring": 210,
+        "via_pitch": 338,
+        "via_ring": 50,
+        "width": 100
+      }
+    },
+    "missing": [
+      "GND",
+      "IN",
+      "MID",
+      "OUT",
+      "REF",
+      "S0_n",
+      "VCC",
+      "VIN"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        46000,
+        36000
+      ],
+      "unit_um2": 1656000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "result": "none_in_safe_scope"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 40,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 73625000,
+      "dfa": {
+        "checks": 104,
+        "counts": {
+          "unknown": 4,
+          "warning": 1
+        },
+        "worst_um": [
+          "assembly_gap",
+          800
+        ]
+      },
+      "dfm": {
+        "checks": 8531,
+        "counts": {
+          "unknown": 3
+        },
+        "worst_um": [
+          "paste_overhang",
+          0
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 8,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 8,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": null,
+        "at_um": null,
+        "auto": false,
+        "impact": "board",
+        "layer": null,
+        "margin": null,
+        "net": null,
+        "object": null,
+        "repair": "specify surface finish",
+        "required": null,
+        "rule": "finish",
+        "severity": "unknown",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 40,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          46000,
+          36000
+        ]
+      },
+      "primitives": 929,
+      "profile": "fine",
+      "repairable": 0,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "review_required",
+      "version": "2026.12.13.1"
+    }
+  },
+  "B2-conservative": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 62625000,
+        "conversion_per_produced": 62625000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 19000000,
+        "placement": 475000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [],
+      "panel_count": 1,
+      "panel_usd": 19,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 14,
+      "board": "729c84478c35af48682d9b38df443b2df012c953f91dfe968ad9eadd38d0a61f",
+      "cam_verified": true,
+      "contact_edges": 1405,
+      "drills": 14,
+      "layers": 2,
+      "placements": 13,
+      "primitives": 929,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 9
+    },
+    "dfa": {
+      "issues": {
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 2,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": 600,
+        "body_edge": 5070
+      }
+    },
+    "dfm": {
+      "issues": {
+        "edge": 446,
+        "finish": 1,
+        "registration": 1,
+        "topology": 1,
+        "via_ring": 12
+      },
+      "margins": {
+        "area_ratio_ppm": 957647,
+        "aspect_x100": 466,
+        "edge": -100,
+        "finished": 0,
+        "gap": 0,
+        "hole_cu": 150,
+        "hole_edge": 8420,
+        "mask_expand": 0,
+        "max_size": 254000,
+        "min_size": 33000,
+        "opening_edge": 5350,
+        "paste_min": 450,
+        "paste_overhang": 0,
+        "pth_cu": 312,
+        "pth_pitch": 1070,
+        "pth_ring": 210,
+        "via_pitch": 338,
+        "via_ring": -30,
+        "width": 0
+      }
+    },
+    "missing": [
+      "GND",
+      "IN",
+      "MID",
+      "OUT",
+      "REF",
+      "S0_n",
+      "VCC",
+      "VIN"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        46000,
+        36000
+      ],
+      "unit_um2": 1656000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "result": "none_in_safe_scope"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 40,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 62625000,
+      "dfa": {
+        "checks": 104,
+        "counts": {
+          "unknown": 4,
+          "warning": 1
+        },
+        "worst_um": [
+          "assembly_gap",
+          600
+        ]
+      },
+      "dfm": {
+        "checks": 8531,
+        "counts": {
+          "error": 458,
+          "unknown": 3
+        },
+        "worst_um": [
+          "edge",
+          -100
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 8,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 8,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": 150,
+        "at_um": [
+          23375,
+          22625
+        ],
+        "auto": false,
+        "impact": "radial",
+        "layer": "F_Cu.gbr",
+        "margin": -30,
+        "net": "GND",
+        "object": "via/GND/0",
+        "repair": "increase land or review drill",
+        "required": 180,
+        "rule": "via_ring",
+        "severity": "error",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 40,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          46000,
+          36000
+        ]
+      },
+      "primitives": 929,
+      "profile": "conservative",
+      "repairable": 0,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "blocked",
+      "version": "2026.12.13.1"
+    }
+  },
+  "B2-economy": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 57625000,
+        "conversion_per_produced": 57625000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 14000000,
+        "placement": 475000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [],
+      "panel_count": 1,
+      "panel_usd": 14,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 14,
+      "board": "729c84478c35af48682d9b38df443b2df012c953f91dfe968ad9eadd38d0a61f",
+      "cam_verified": true,
+      "contact_edges": 1405,
+      "drills": 14,
+      "layers": 2,
+      "placements": 13,
+      "primitives": 929,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 9
+    },
+    "dfa": {
+      "issues": {
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 2,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": 750,
+        "body_edge": 5070
+      }
+    },
+    "dfm": {
+      "issues": {
+        "finish": 1,
+        "registration": 1,
+        "topology": 1
+      },
+      "margins": {
+        "area_ratio_ppm": 957647,
+        "aspect_x100": 466,
+        "edge": 100,
+        "finished": 100,
+        "gap": 50,
+        "hole_cu": 150,
+        "hole_edge": 8420,
+        "mask_expand": 20,
+        "max_size": 254000,
+        "min_size": 33000,
+        "opening_edge": 5350,
+        "paste_min": 450,
+        "paste_overhang": 0,
+        "pth_cu": 312,
+        "pth_pitch": 1070,
+        "pth_ring": 210,
+        "via_pitch": 338,
+        "via_ring": 0,
+        "width": 50
+      }
+    },
+    "missing": [
+      "GND",
+      "IN",
+      "MID",
+      "OUT",
+      "REF",
+      "S0_n",
+      "VCC",
+      "VIN"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        46000,
+        36000
+      ],
+      "unit_um2": 1656000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "result": "none_in_safe_scope"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 40,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 57625000,
+      "dfa": {
+        "checks": 104,
+        "counts": {
+          "unknown": 4,
+          "warning": 1
+        },
+        "worst_um": [
+          "assembly_gap",
+          750
+        ]
+      },
+      "dfm": {
+        "checks": 8531,
+        "counts": {
+          "unknown": 3
+        },
+        "worst_um": [
+          "paste_overhang",
+          0
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 8,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 8,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": null,
+        "at_um": null,
+        "auto": false,
+        "impact": "board",
+        "layer": null,
+        "margin": null,
+        "net": null,
+        "object": null,
+        "repair": "specify surface finish",
+        "required": null,
+        "rule": "finish",
+        "severity": "unknown",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 40,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          46000,
+          36000
+        ]
+      },
+      "primitives": 929,
+      "profile": "economy",
+      "repairable": 0,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "review_required",
+      "version": "2026.12.13.1"
+    }
+  },
+  "B2-fine": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 73625000,
+        "conversion_per_produced": 73625000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 30000000,
+        "placement": 475000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [],
+      "panel_count": 1,
+      "panel_usd": 30,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 14,
+      "board": "729c84478c35af48682d9b38df443b2df012c953f91dfe968ad9eadd38d0a61f",
+      "cam_verified": true,
+      "contact_edges": 1405,
+      "drills": 14,
+      "layers": 2,
+      "placements": 13,
+      "primitives": 929,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 9
+    },
+    "dfa": {
+      "issues": {
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 2,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": 800,
+        "body_edge": 5070
+      }
+    },
+    "dfm": {
+      "issues": {
+        "finish": 1,
+        "registration": 1,
+        "topology": 1
+      },
+      "margins": {
+        "area_ratio_ppm": 957647,
+        "aspect_x100": 466,
+        "edge": 200,
+        "finished": 150,
+        "gap": 100,
+        "hole_cu": 150,
+        "hole_edge": 8420,
+        "mask_expand": 30,
+        "max_size": 254000,
+        "min_size": 33000,
+        "opening_edge": 5350,
+        "paste_min": 450,
+        "paste_overhang": 0,
+        "pth_cu": 312,
+        "pth_pitch": 1070,
+        "pth_ring": 210,
+        "via_pitch": 338,
+        "via_ring": 50,
+        "width": 100
+      }
+    },
+    "missing": [
+      "GND",
+      "IN",
+      "MID",
+      "OUT",
+      "REF",
+      "S0_n",
+      "VCC",
+      "VIN"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        46000,
+        36000
+      ],
+      "unit_um2": 1656000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "result": "none_in_safe_scope"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 40,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 73625000,
+      "dfa": {
+        "checks": 104,
+        "counts": {
+          "unknown": 4,
+          "warning": 1
+        },
+        "worst_um": [
+          "assembly_gap",
+          800
+        ]
+      },
+      "dfm": {
+        "checks": 8531,
+        "counts": {
+          "unknown": 3
+        },
+        "worst_um": [
+          "paste_overhang",
+          0
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 8,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 8,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": null,
+        "at_um": null,
+        "auto": false,
+        "impact": "board",
+        "layer": null,
+        "margin": null,
+        "net": null,
+        "object": null,
+        "repair": "specify surface finish",
+        "required": null,
+        "rule": "finish",
+        "severity": "unknown",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 40,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          46000,
+          36000
+        ]
+      },
+      "primitives": 929,
+      "profile": "fine",
+      "repairable": 0,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "review_required",
+      "version": "2026.12.13.1"
+    }
+  },
+  "B2opt-conservative": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 62700000,
+        "conversion_per_produced": 62700000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 19000000,
+        "placement": 550000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [],
+      "panel_count": 1,
+      "panel_usd": 19,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 17,
+      "board": "f7f2c48a76e994816640fcee60db4762ac38fa190e7c6d2b11aa331e4661ed76",
+      "cam_verified": true,
+      "contact_edges": 1489,
+      "drills": 17,
+      "layers": 2,
+      "placements": 16,
+      "primitives": 1032,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 10
+    },
+    "dfa": {
+      "issues": {
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 2,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": 600,
+        "body_edge": 7320
+      }
+    },
+    "dfm": {
+      "issues": {
+        "edge": 437,
+        "finish": 1,
+        "registration": 1,
+        "topology": 1,
+        "via_ring": 18
+      },
+      "margins": {
+        "area_ratio_ppm": 957647,
+        "aspect_x100": 466,
+        "edge": -100,
+        "finished": 0,
+        "gap": 0,
+        "hole_cu": 150,
+        "hole_edge": 8420,
+        "mask_expand": 0,
+        "max_size": 254000,
+        "min_size": 33000,
+        "opening_edge": 7600,
+        "paste_min": 450,
+        "paste_overhang": 0,
+        "pth_cu": 312,
+        "pth_pitch": 1070,
+        "pth_ring": 210,
+        "via_pitch": 846,
+        "via_ring": -30,
+        "width": 0
+      }
+    },
+    "missing": [
+      "GND",
+      "IN",
+      "MID",
+      "OUT",
+      "REF",
+      "S0_n",
+      "VCC",
+      "VIN",
+      "VREF"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        46000,
+        36000
+      ],
+      "unit_um2": 1656000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "result": "none_in_safe_scope"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 40,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 62700000,
+      "dfa": {
+        "checks": 152,
+        "counts": {
+          "unknown": 4,
+          "warning": 1
+        },
+        "worst_um": [
+          "assembly_gap",
+          600
+        ]
+      },
+      "dfm": {
+        "checks": 9645,
+        "counts": {
+          "error": 455,
+          "unknown": 3
+        },
+        "worst_um": [
+          "edge",
+          -100
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 9,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 9,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": 150,
+        "at_um": [
+          23500,
+          19500
+        ],
+        "auto": false,
+        "impact": "radial",
+        "layer": "F_Cu.gbr",
+        "margin": -30,
+        "net": "GND",
+        "object": "via/GND/0",
+        "repair": "increase land or review drill",
+        "required": 180,
+        "rule": "via_ring",
+        "severity": "error",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 40,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          46000,
+          36000
+        ]
+      },
+      "primitives": 1032,
+      "profile": "conservative",
+      "repairable": 0,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "blocked",
+      "version": "2026.12.13.1"
+    }
+  },
+  "B2opt-economy": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 57700000,
+        "conversion_per_produced": 57700000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 14000000,
+        "placement": 550000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [],
+      "panel_count": 1,
+      "panel_usd": 14,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 17,
+      "board": "f7f2c48a76e994816640fcee60db4762ac38fa190e7c6d2b11aa331e4661ed76",
+      "cam_verified": true,
+      "contact_edges": 1489,
+      "drills": 17,
+      "layers": 2,
+      "placements": 16,
+      "primitives": 1032,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 10
+    },
+    "dfa": {
+      "issues": {
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 2,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": 750,
+        "body_edge": 7320
+      }
+    },
+    "dfm": {
+      "issues": {
+        "finish": 1,
+        "registration": 1,
+        "topology": 1
+      },
+      "margins": {
+        "area_ratio_ppm": 957647,
+        "aspect_x100": 466,
+        "edge": 100,
+        "finished": 100,
+        "gap": 50,
+        "hole_cu": 150,
+        "hole_edge": 8420,
+        "mask_expand": 20,
+        "max_size": 254000,
+        "min_size": 33000,
+        "opening_edge": 7600,
+        "paste_min": 450,
+        "paste_overhang": 0,
+        "pth_cu": 312,
+        "pth_pitch": 1070,
+        "pth_ring": 210,
+        "via_pitch": 846,
+        "via_ring": 0,
+        "width": 50
+      }
+    },
+    "missing": [
+      "GND",
+      "IN",
+      "MID",
+      "OUT",
+      "REF",
+      "S0_n",
+      "VCC",
+      "VIN",
+      "VREF"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        46000,
+        36000
+      ],
+      "unit_um2": 1656000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "result": "none_in_safe_scope"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 40,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 57700000,
+      "dfa": {
+        "checks": 152,
+        "counts": {
+          "unknown": 4,
+          "warning": 1
+        },
+        "worst_um": [
+          "assembly_gap",
+          750
+        ]
+      },
+      "dfm": {
+        "checks": 9645,
+        "counts": {
+          "unknown": 3
+        },
+        "worst_um": [
+          "paste_overhang",
+          0
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 9,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 9,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": null,
+        "at_um": null,
+        "auto": false,
+        "impact": "board",
+        "layer": null,
+        "margin": null,
+        "net": null,
+        "object": null,
+        "repair": "specify surface finish",
+        "required": null,
+        "rule": "finish",
+        "severity": "unknown",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 40,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          46000,
+          36000
+        ]
+      },
+      "primitives": 1032,
+      "profile": "economy",
+      "repairable": 0,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "review_required",
+      "version": "2026.12.13.1"
+    }
+  },
+  "B2opt-fine": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 73700000,
+        "conversion_per_produced": 73700000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 30000000,
+        "placement": 550000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [],
+      "panel_count": 1,
+      "panel_usd": 30,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 17,
+      "board": "f7f2c48a76e994816640fcee60db4762ac38fa190e7c6d2b11aa331e4661ed76",
+      "cam_verified": true,
+      "contact_edges": 1489,
+      "drills": 17,
+      "layers": 2,
+      "placements": 16,
+      "primitives": 1032,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 10
+    },
+    "dfa": {
+      "issues": {
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 2,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": 800,
+        "body_edge": 7320
+      }
+    },
+    "dfm": {
+      "issues": {
+        "finish": 1,
+        "registration": 1,
+        "topology": 1
+      },
+      "margins": {
+        "area_ratio_ppm": 957647,
+        "aspect_x100": 466,
+        "edge": 200,
+        "finished": 150,
+        "gap": 100,
+        "hole_cu": 150,
+        "hole_edge": 8420,
+        "mask_expand": 30,
+        "max_size": 254000,
+        "min_size": 33000,
+        "opening_edge": 7600,
+        "paste_min": 450,
+        "paste_overhang": 0,
+        "pth_cu": 312,
+        "pth_pitch": 1070,
+        "pth_ring": 210,
+        "via_pitch": 846,
+        "via_ring": 50,
+        "width": 100
+      }
+    },
+    "missing": [
+      "GND",
+      "IN",
+      "MID",
+      "OUT",
+      "REF",
+      "S0_n",
+      "VCC",
+      "VIN",
+      "VREF"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        46000,
+        36000
+      ],
+      "unit_um2": 1656000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "result": "none_in_safe_scope"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 40,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 73700000,
+      "dfa": {
+        "checks": 152,
+        "counts": {
+          "unknown": 4,
+          "warning": 1
+        },
+        "worst_um": [
+          "assembly_gap",
+          800
+        ]
+      },
+      "dfm": {
+        "checks": 9645,
+        "counts": {
+          "unknown": 3
+        },
+        "worst_um": [
+          "paste_overhang",
+          0
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 9,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 9,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": null,
+        "at_um": null,
+        "auto": false,
+        "impact": "board",
+        "layer": null,
+        "margin": null,
+        "net": null,
+        "object": null,
+        "repair": "specify surface finish",
+        "required": null,
+        "rule": "finish",
+        "severity": "unknown",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 40,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          46000,
+          36000
+        ]
+      },
+      "primitives": 1032,
+      "profile": "fine",
+      "repairable": 0,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "review_required",
+      "version": "2026.12.13.1"
+    }
+  },
+  "distribution-conservative": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 62525000,
+        "conversion_per_produced": 62525000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 19000000,
+        "placement": 375000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [],
+      "panel_count": 1,
+      "panel_usd": 19,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 22,
+      "board": "946f43ab781ef1027a5f602f5371826eea4373984148f88c02b05cd83708e1ba",
+      "cam_verified": true,
+      "contact_edges": 252,
+      "drills": 22,
+      "layers": 4,
+      "placements": 9,
+      "primitives": 457,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 2
+    },
+    "dfa": {
+      "issues": {
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 2,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": 660,
+        "body_edge": 2260
+      }
+    },
+    "dfm": {
+      "issues": {
+        "edge": 92,
+        "finish": 1,
+        "registration": 1,
+        "topology": 1,
+        "via_ring": 56
+      },
+      "margins": {
+        "area_ratio_ppm": 1482857,
+        "aspect_x100": 466,
+        "edge": -100,
+        "finished": 0,
+        "gap": 0,
+        "hole_cu": 150,
+        "hole_edge": 2920,
+        "inner_pth": 293,
+        "inner_via": 153,
+        "mask_expand": 0,
+        "max_size": 258000,
+        "min_size": 27000,
+        "opening_edge": 2780,
+        "paste_min": 750,
+        "paste_overhang": 0,
+        "pth_cu": 850,
+        "pth_pitch": 1070,
+        "pth_ring": 210,
+        "via_pitch": 1500,
+        "via_ring": -30,
+        "width": 0
+      }
+    },
+    "missing": [
+      "BUS",
+      "GND"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        42000,
+        30000
+      ],
+      "unit_um2": 1260000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "result": "none_in_safe_scope"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 42,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 62525000,
+      "dfa": {
+        "checks": 54,
+        "counts": {
+          "unknown": 4,
+          "warning": 1
+        },
+        "worst_um": [
+          "assembly_gap",
+          660
+        ]
+      },
+      "dfm": {
+        "checks": 2507,
+        "counts": {
+          "error": 148,
+          "unknown": 3
+        },
+        "worst_um": [
+          "edge",
+          -100
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 2,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 2,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": 150,
+        "at_um": [
+          11000,
+          19750
+        ],
+        "auto": false,
+        "impact": "radial",
+        "layer": "F_Cu.gbr",
+        "margin": -30,
+        "net": "BUS",
+        "object": "via/BUS/0",
+        "repair": "increase land or review drill",
+        "required": 180,
+        "rule": "via_ring",
+        "severity": "error",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 42,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          42000,
+          30000
+        ]
+      },
+      "primitives": 457,
+      "profile": "conservative",
+      "repairable": 0,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "blocked",
+      "version": "2026.12.13.1"
+    }
+  },
+  "distribution-economy": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 57525000,
+        "conversion_per_produced": 57525000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 14000000,
+        "placement": 375000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [],
+      "panel_count": 1,
+      "panel_usd": 14,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 22,
+      "board": "946f43ab781ef1027a5f602f5371826eea4373984148f88c02b05cd83708e1ba",
+      "cam_verified": true,
+      "contact_edges": 252,
+      "drills": 22,
+      "layers": 4,
+      "placements": 9,
+      "primitives": 457,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 2
+    },
+    "dfa": {
+      "issues": {
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 2,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": 810,
+        "body_edge": 2260
+      }
+    },
+    "dfm": {
+      "issues": {
+        "finish": 1,
+        "registration": 1,
+        "topology": 1
+      },
+      "margins": {
+        "area_ratio_ppm": 1482857,
+        "aspect_x100": 466,
+        "edge": 100,
+        "finished": 100,
+        "gap": 50,
+        "hole_cu": 150,
+        "hole_edge": 2920,
+        "inner_pth": 293,
+        "inner_via": 153,
+        "mask_expand": 20,
+        "max_size": 258000,
+        "min_size": 27000,
+        "opening_edge": 2780,
+        "paste_min": 750,
+        "paste_overhang": 0,
+        "pth_cu": 850,
+        "pth_pitch": 1070,
+        "pth_ring": 210,
+        "via_pitch": 1500,
+        "via_ring": 0,
+        "width": 50
+      }
+    },
+    "missing": [
+      "BUS",
+      "GND"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        42000,
+        30000
+      ],
+      "unit_um2": 1260000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "result": "none_in_safe_scope"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 42,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 57525000,
+      "dfa": {
+        "checks": 54,
+        "counts": {
+          "unknown": 4,
+          "warning": 1
+        },
+        "worst_um": [
+          "assembly_gap",
+          810
+        ]
+      },
+      "dfm": {
+        "checks": 2507,
+        "counts": {
+          "unknown": 3
+        },
+        "worst_um": [
+          "paste_overhang",
+          0
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 2,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 2,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": null,
+        "at_um": null,
+        "auto": false,
+        "impact": "board",
+        "layer": null,
+        "margin": null,
+        "net": null,
+        "object": null,
+        "repair": "specify surface finish",
+        "required": null,
+        "rule": "finish",
+        "severity": "unknown",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 42,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          42000,
+          30000
+        ]
+      },
+      "primitives": 457,
+      "profile": "economy",
+      "repairable": 0,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "review_required",
+      "version": "2026.12.13.1"
+    }
+  },
+  "distribution-fine": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 73525000,
+        "conversion_per_produced": 73525000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 30000000,
+        "placement": 375000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [],
+      "panel_count": 1,
+      "panel_usd": 30,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 22,
+      "board": "946f43ab781ef1027a5f602f5371826eea4373984148f88c02b05cd83708e1ba",
+      "cam_verified": true,
+      "contact_edges": 252,
+      "drills": 22,
+      "layers": 4,
+      "placements": 9,
+      "primitives": 457,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 2
+    },
+    "dfa": {
+      "issues": {
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 2,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": 860,
+        "body_edge": 2260
+      }
+    },
+    "dfm": {
+      "issues": {
+        "finish": 1,
+        "registration": 1,
+        "topology": 1
+      },
+      "margins": {
+        "area_ratio_ppm": 1482857,
+        "aspect_x100": 466,
+        "edge": 200,
+        "finished": 150,
+        "gap": 100,
+        "hole_cu": 150,
+        "hole_edge": 2920,
+        "inner_pth": 293,
+        "inner_via": 153,
+        "mask_expand": 30,
+        "max_size": 258000,
+        "min_size": 27000,
+        "opening_edge": 2780,
+        "paste_min": 750,
+        "paste_overhang": 0,
+        "pth_cu": 850,
+        "pth_pitch": 1070,
+        "pth_ring": 210,
+        "via_pitch": 1500,
+        "via_ring": 50,
+        "width": 100
+      }
+    },
+    "missing": [
+      "BUS",
+      "GND"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        42000,
+        30000
+      ],
+      "unit_um2": 1260000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "result": "none_in_safe_scope"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 42,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 73525000,
+      "dfa": {
+        "checks": 54,
+        "counts": {
+          "unknown": 4,
+          "warning": 1
+        },
+        "worst_um": [
+          "assembly_gap",
+          860
+        ]
+      },
+      "dfm": {
+        "checks": 2507,
+        "counts": {
+          "unknown": 3
+        },
+        "worst_um": [
+          "paste_overhang",
+          0
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 2,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 2,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": null,
+        "at_um": null,
+        "auto": false,
+        "impact": "board",
+        "layer": null,
+        "margin": null,
+        "net": null,
+        "object": null,
+        "repair": "specify surface finish",
+        "required": null,
+        "rule": "finish",
+        "severity": "unknown",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 42,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          42000,
+          30000
+        ]
+      },
+      "primitives": 457,
+      "profile": "fine",
+      "repairable": 0,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "review_required",
+      "version": "2026.12.13.1"
+    }
+  },
+  "f405-conservative": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 65225000,
+        "conversion_per_produced": 65225000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 19000000,
+        "placement": 3075000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [],
+      "panel_count": 1,
+      "panel_usd": 19,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 305,
+      "board": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+      "cam_verified": true,
+      "contact_edges": 5308,
+      "drills": 305,
+      "layers": 6,
+      "placements": 87,
+      "primitives": 8513,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 126
+    },
+    "dfa": {
+      "issues": {
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 12,
+        "legend_missing": 3,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": 600,
+        "body_edge": 1865
+      }
+    },
+    "dfm": {
+      "issues": {
+        "edge": 753,
+        "finish": 1,
+        "mask_bridge": 96,
+        "registration": 1,
+        "topology": 1,
+        "via_ring": 1182
+      },
+      "margins": {
+        "area_ratio_ppm": 340000,
+        "aspect_x100": 466,
+        "edge": -100,
+        "finished": 0,
+        "gap": 0,
+        "hole_cu": 150,
+        "hole_edge": 2525,
+        "inner_pth": 290,
+        "inner_via": 150,
+        "inner_width": 0,
+        "mask_bridge": -50,
+        "mask_expand": 0,
+        "max_size": 202000,
+        "min_size": 83000,
+        "opening_edge": 2385,
+        "paste_min": 150,
+        "paste_overhang": 0,
+        "pth_cu": 311,
+        "pth_pitch": 314,
+        "pth_ring": 210,
+        "via_pitch": 300,
+        "via_ring": -30,
+        "width": 0
+      }
+    },
+    "missing": [
+      "BOOT0",
+      "BOOT1",
+      "BUTTON",
+      "CS",
+      "CS_SRC",
+      "D1_A",
+      "D2_A",
+      "DM",
+      "DP",
+      "GND",
+      "HSE_IN",
+      "HSE_OUT",
+      "LED_K",
+      "NRST",
+      "PA1",
+      "PA15",
+      "PA15_SRC",
+      "PA2",
+      "PA3",
+      "PA8",
+      "PB1",
+      "PB10",
+      "PB11",
+      "PB11_SRC",
+      "PB12",
+      "PB12_SRC",
+      "PB13",
+      "PB13_SRC",
+      "PB14",
+      "PB14_SRC",
+      "PB15",
+      "PB4",
+      "PB4_SRC",
+      "PB5",
+      "PB5_SRC",
+      "PB8",
+      "PB9",
+      "PC0",
+      "PC0_SRC",
+      "PC1",
+      "PC10",
+      "PC10_SRC",
+      "PC11",
+      "PC11_SRC",
+      "PC12",
+      "PC12_SRC",
+      "PC13",
+      "PC14",
+      "PC15",
+      "PC1_SRC",
+      "PC2",
+      "PC2_SRC",
+      "PC3",
+      "PC3_SRC",
+      "PC4",
+      "PC5",
+      "PC6",
+      "PC6_SRC",
+      "PC7",
+      "PC8",
+      "PC9",
+      "PD0",
+      "PD1",
+      "PD10",
+      "PD11",
+      "PD12",
+      "PD13",
+      "PD13_SRC",
+      "PD14",
+      "PD14_SRC",
+      "PD15",
+      "PD15_SRC",
+      "PD2",
+      "PD3",
+      "PD4",
+      "PD5",
+      "PD6",
+      "PD6_SRC",
+      "PD7",
+      "PD7_SRC",
+      "PD8",
+      "PD9",
+      "PE0",
+      "PE1",
+      "PE10",
+      "PE10_SRC",
+      "PE11",
+      "PE12",
+      "PE13",
+      "PE14",
+      "PE15",
+      "PE2",
+      "PE2_SRC",
+      "PE3",
+      "PE3_SRC",
+      "PE4",
+      "PE4_SRC",
+      "PE5",
+      "PE5_SRC",
+      "PE6",
+      "PE7",
+      "PE7_SRC",
+      "PE8",
+      "PE8_SRC",
+      "PE9",
+      "PE9_SRC",
+      "RXD",
+      "SCK",
+      "SCK_SRC",
+      "SCL",
+      "SDA",
+      "SDI",
+      "SDO",
+      "SDO_SRC",
+      "SWCLK",
+      "SWDIO",
+      "SWO",
+      "TXD",
+      "TXD_SRC",
+      "V33",
+      "VBUS",
+      "VC1",
+      "VC2",
+      "VEXT"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        98000,
+        86000
+      ],
+      "unit_um2": 8428000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "actions": [
+        "set default mask expansion to profile minimum"
+      ],
+      "after": {
+        "cost_conversion_micro_usd": 65225000,
+        "dfa": {
+          "checks": 3915,
+          "counts": {
+            "unknown": 14,
+            "warning": 4
+          },
+          "worst_um": [
+            "assembly_gap",
+            600
+          ]
+        },
+        "dfm": {
+          "checks": 192266,
+          "counts": {
+            "error": 2031,
+            "unknown": 3
+          },
+          "worst_um": [
+            "edge",
+            -100
+          ]
+        },
+        "dft": {
+          "accessible": 0,
+          "coverage_ppm": 0,
+          "electrical_coverage": null,
+          "functional": null,
+          "network_count": 124,
+          "new_pad_bbox_um2": 0,
+          "point_count": 0,
+          "required": 124,
+          "structural": null
+        },
+        "factory_review_required": true,
+        "first": {
+          "actual": 150,
+          "at_um": [
+            51000,
+            49625
+          ],
+          "auto": false,
+          "impact": "radial",
+          "layer": "F_Cu.gbr",
+          "margin": -30,
+          "net": "BOOT0",
+          "object": "via/BOOT0/0",
+          "repair": "increase land or review drill",
+          "required": 180,
+          "rule": "via_ring",
+          "severity": "error",
+          "source": "profile.json#/source + rules-011"
+        },
+        "hardware_verified": false,
+        "package": {
+          "cam_verified": false,
+          "files": 44,
+          "status": "candidate"
+        },
+        "panel": {
+          "count": 1,
+          "production": 1,
+          "size": [
+            98000,
+            86000
+          ]
+        },
+        "primitives": 8513,
+        "profile": "conservative",
+        "repair": {
+          "actions": [
+            "set default mask expansion to profile minimum"
+          ],
+          "reason": "no verified reduction without new violations or lost coverage",
+          "result": "rejected"
+        },
+        "repairable": 99,
+        "reuse_base": false,
+        "reuse_copper": false,
+        "status": "blocked",
+        "version": "2026.12.13.1"
+      },
+      "decoded": {
+        "barrels": 305,
+        "board": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+        "cam_verified": true,
+        "contact_edges": 5308,
+        "drills": 305,
+        "layers": 6,
+        "placements": 87,
+        "primitives": 8513,
+        "probes": 0,
+        "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+        "unit_count": 1,
+        "verified_nets": 126
+      },
+      "result": "rejected"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 44,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 65225000,
+      "dfa": {
+        "checks": 3915,
+        "counts": {
+          "unknown": 14,
+          "warning": 4
+        },
+        "worst_um": [
+          "assembly_gap",
+          600
+        ]
+      },
+      "dfm": {
+        "checks": 192266,
+        "counts": {
+          "error": 2031,
+          "unknown": 3
+        },
+        "worst_um": [
+          "edge",
+          -100
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 124,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 124,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": 150,
+        "at_um": [
+          51000,
+          49625
+        ],
+        "auto": false,
+        "impact": "radial",
+        "layer": "F_Cu.gbr",
+        "margin": -30,
+        "net": "BOOT0",
+        "object": "via/BOOT0/0",
+        "repair": "increase land or review drill",
+        "required": 180,
+        "rule": "via_ring",
+        "severity": "error",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 44,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          98000,
+          86000
+        ]
+      },
+      "primitives": 8513,
+      "profile": "conservative",
+      "repairable": 99,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "blocked",
+      "version": "2026.12.13.1"
+    }
+  },
+  "f405-economy": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 60225000,
+        "conversion_per_produced": 60225000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 14000000,
+        "placement": 3075000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [],
+      "panel_count": 1,
+      "panel_usd": 14,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 305,
+      "board": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+      "cam_verified": true,
+      "contact_edges": 5308,
+      "drills": 305,
+      "layers": 6,
+      "placements": 87,
+      "primitives": 8513,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 126
+    },
+    "dfa": {
+      "issues": {
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 12,
+        "legend_missing": 3,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": 750,
+        "body_edge": 1865
+      }
+    },
+    "dfm": {
+      "issues": {
+        "finish": 1,
+        "registration": 1,
+        "topology": 1
+      },
+      "margins": {
+        "area_ratio_ppm": 340000,
+        "aspect_x100": 466,
+        "edge": 100,
+        "finished": 100,
+        "gap": 50,
+        "hole_cu": 150,
+        "hole_edge": 2525,
+        "inner_pth": 290,
+        "inner_via": 150,
+        "inner_width": 50,
+        "mask_bridge": 0,
+        "mask_expand": 20,
+        "max_size": 202000,
+        "min_size": 83000,
+        "opening_edge": 2385,
+        "paste_min": 150,
+        "paste_overhang": 0,
+        "pth_cu": 311,
+        "pth_pitch": 314,
+        "pth_ring": 210,
+        "via_pitch": 300,
+        "via_ring": 0,
+        "width": 50
+      }
+    },
+    "missing": [
+      "BOOT0",
+      "BOOT1",
+      "BUTTON",
+      "CS",
+      "CS_SRC",
+      "D1_A",
+      "D2_A",
+      "DM",
+      "DP",
+      "GND",
+      "HSE_IN",
+      "HSE_OUT",
+      "LED_K",
+      "NRST",
+      "PA1",
+      "PA15",
+      "PA15_SRC",
+      "PA2",
+      "PA3",
+      "PA8",
+      "PB1",
+      "PB10",
+      "PB11",
+      "PB11_SRC",
+      "PB12",
+      "PB12_SRC",
+      "PB13",
+      "PB13_SRC",
+      "PB14",
+      "PB14_SRC",
+      "PB15",
+      "PB4",
+      "PB4_SRC",
+      "PB5",
+      "PB5_SRC",
+      "PB8",
+      "PB9",
+      "PC0",
+      "PC0_SRC",
+      "PC1",
+      "PC10",
+      "PC10_SRC",
+      "PC11",
+      "PC11_SRC",
+      "PC12",
+      "PC12_SRC",
+      "PC13",
+      "PC14",
+      "PC15",
+      "PC1_SRC",
+      "PC2",
+      "PC2_SRC",
+      "PC3",
+      "PC3_SRC",
+      "PC4",
+      "PC5",
+      "PC6",
+      "PC6_SRC",
+      "PC7",
+      "PC8",
+      "PC9",
+      "PD0",
+      "PD1",
+      "PD10",
+      "PD11",
+      "PD12",
+      "PD13",
+      "PD13_SRC",
+      "PD14",
+      "PD14_SRC",
+      "PD15",
+      "PD15_SRC",
+      "PD2",
+      "PD3",
+      "PD4",
+      "PD5",
+      "PD6",
+      "PD6_SRC",
+      "PD7",
+      "PD7_SRC",
+      "PD8",
+      "PD9",
+      "PE0",
+      "PE1",
+      "PE10",
+      "PE10_SRC",
+      "PE11",
+      "PE12",
+      "PE13",
+      "PE14",
+      "PE15",
+      "PE2",
+      "PE2_SRC",
+      "PE3",
+      "PE3_SRC",
+      "PE4",
+      "PE4_SRC",
+      "PE5",
+      "PE5_SRC",
+      "PE6",
+      "PE7",
+      "PE7_SRC",
+      "PE8",
+      "PE8_SRC",
+      "PE9",
+      "PE9_SRC",
+      "RXD",
+      "SCK",
+      "SCK_SRC",
+      "SCL",
+      "SDA",
+      "SDI",
+      "SDO",
+      "SDO_SRC",
+      "SWCLK",
+      "SWDIO",
+      "SWO",
+      "TXD",
+      "TXD_SRC",
+      "V33",
+      "VBUS",
+      "VC1",
+      "VC2",
+      "VEXT"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        98000,
+        86000
+      ],
+      "unit_um2": 8428000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "actions": [],
+      "after": {
+        "cost_conversion_micro_usd": 60225000,
+        "dfa": {
+          "checks": 3915,
+          "counts": {
+            "unknown": 14,
+            "warning": 4
+          },
+          "worst_um": [
+            "assembly_gap",
+            750
+          ]
+        },
+        "dfm": {
+          "checks": 192266,
+          "counts": {
+            "unknown": 3
+          },
+          "worst_um": [
+            "mask_bridge",
+            0
+          ]
+        },
+        "dft": {
+          "accessible": 0,
+          "coverage_ppm": 0,
+          "electrical_coverage": null,
+          "functional": null,
+          "network_count": 124,
+          "new_pad_bbox_um2": 0,
+          "point_count": 0,
+          "required": 124,
+          "structural": null
+        },
+        "factory_review_required": true,
+        "first": {
+          "actual": null,
+          "at_um": null,
+          "auto": false,
+          "impact": "board",
+          "layer": null,
+          "margin": null,
+          "net": null,
+          "object": null,
+          "repair": "specify surface finish",
+          "required": null,
+          "rule": "finish",
+          "severity": "unknown",
+          "source": "profile.json#/source + rules-011"
+        },
+        "hardware_verified": false,
+        "package": {
+          "cam_verified": false,
+          "files": 44,
+          "status": "candidate"
+        },
+        "panel": {
+          "count": 1,
+          "production": 1,
+          "size": [
+            98000,
+            86000
+          ]
+        },
+        "primitives": 8513,
+        "profile": "economy",
+        "repair": {
+          "actions": [],
+          "reason": "no verified reduction without new violations or lost coverage",
+          "result": "rejected"
+        },
+        "repairable": 3,
+        "reuse_base": false,
+        "reuse_copper": false,
+        "status": "review_required",
+        "version": "2026.12.13.1"
+      },
+      "decoded": {
+        "barrels": 305,
+        "board": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+        "cam_verified": true,
+        "contact_edges": 5308,
+        "drills": 305,
+        "layers": 6,
+        "placements": 87,
+        "primitives": 8513,
+        "probes": 0,
+        "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+        "unit_count": 1,
+        "verified_nets": 126
+      },
+      "result": "rejected"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 44,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 60225000,
+      "dfa": {
+        "checks": 3915,
+        "counts": {
+          "unknown": 14,
+          "warning": 4
+        },
+        "worst_um": [
+          "assembly_gap",
+          750
+        ]
+      },
+      "dfm": {
+        "checks": 192266,
+        "counts": {
+          "unknown": 3
+        },
+        "worst_um": [
+          "mask_bridge",
+          0
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 124,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 124,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": null,
+        "at_um": null,
+        "auto": false,
+        "impact": "board",
+        "layer": null,
+        "margin": null,
+        "net": null,
+        "object": null,
+        "repair": "specify surface finish",
+        "required": null,
+        "rule": "finish",
+        "severity": "unknown",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 44,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          98000,
+          86000
+        ]
+      },
+      "primitives": 8513,
+      "profile": "economy",
+      "repairable": 3,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "review_required",
+      "version": "2026.12.13.1"
+    }
+  },
+  "f405-fine": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 76225000,
+        "conversion_per_produced": 76225000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 30000000,
+        "placement": 3075000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [],
+      "panel_count": 1,
+      "panel_usd": 30,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 305,
+      "board": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+      "cam_verified": true,
+      "contact_edges": 5308,
+      "drills": 305,
+      "layers": 6,
+      "placements": 87,
+      "primitives": 8513,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 126
+    },
+    "dfa": {
+      "issues": {
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 12,
+        "legend_missing": 3,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": 800,
+        "body_edge": 1865
+      }
+    },
+    "dfm": {
+      "issues": {
+        "finish": 1,
+        "registration": 1,
+        "topology": 1
+      },
+      "margins": {
+        "area_ratio_ppm": 340000,
+        "aspect_x100": 466,
+        "edge": 200,
+        "finished": 150,
+        "gap": 100,
+        "hole_cu": 150,
+        "hole_edge": 2525,
+        "inner_pth": 290,
+        "inner_via": 150,
+        "inner_width": 100,
+        "mask_bridge": 20,
+        "mask_expand": 30,
+        "max_size": 202000,
+        "min_size": 83000,
+        "opening_edge": 2385,
+        "paste_min": 150,
+        "paste_overhang": 0,
+        "pth_cu": 311,
+        "pth_pitch": 314,
+        "pth_ring": 210,
+        "via_pitch": 300,
+        "via_ring": 50,
+        "width": 100
+      }
+    },
+    "missing": [
+      "BOOT0",
+      "BOOT1",
+      "BUTTON",
+      "CS",
+      "CS_SRC",
+      "D1_A",
+      "D2_A",
+      "DM",
+      "DP",
+      "GND",
+      "HSE_IN",
+      "HSE_OUT",
+      "LED_K",
+      "NRST",
+      "PA1",
+      "PA15",
+      "PA15_SRC",
+      "PA2",
+      "PA3",
+      "PA8",
+      "PB1",
+      "PB10",
+      "PB11",
+      "PB11_SRC",
+      "PB12",
+      "PB12_SRC",
+      "PB13",
+      "PB13_SRC",
+      "PB14",
+      "PB14_SRC",
+      "PB15",
+      "PB4",
+      "PB4_SRC",
+      "PB5",
+      "PB5_SRC",
+      "PB8",
+      "PB9",
+      "PC0",
+      "PC0_SRC",
+      "PC1",
+      "PC10",
+      "PC10_SRC",
+      "PC11",
+      "PC11_SRC",
+      "PC12",
+      "PC12_SRC",
+      "PC13",
+      "PC14",
+      "PC15",
+      "PC1_SRC",
+      "PC2",
+      "PC2_SRC",
+      "PC3",
+      "PC3_SRC",
+      "PC4",
+      "PC5",
+      "PC6",
+      "PC6_SRC",
+      "PC7",
+      "PC8",
+      "PC9",
+      "PD0",
+      "PD1",
+      "PD10",
+      "PD11",
+      "PD12",
+      "PD13",
+      "PD13_SRC",
+      "PD14",
+      "PD14_SRC",
+      "PD15",
+      "PD15_SRC",
+      "PD2",
+      "PD3",
+      "PD4",
+      "PD5",
+      "PD6",
+      "PD6_SRC",
+      "PD7",
+      "PD7_SRC",
+      "PD8",
+      "PD9",
+      "PE0",
+      "PE1",
+      "PE10",
+      "PE10_SRC",
+      "PE11",
+      "PE12",
+      "PE13",
+      "PE14",
+      "PE15",
+      "PE2",
+      "PE2_SRC",
+      "PE3",
+      "PE3_SRC",
+      "PE4",
+      "PE4_SRC",
+      "PE5",
+      "PE5_SRC",
+      "PE6",
+      "PE7",
+      "PE7_SRC",
+      "PE8",
+      "PE8_SRC",
+      "PE9",
+      "PE9_SRC",
+      "RXD",
+      "SCK",
+      "SCK_SRC",
+      "SCL",
+      "SDA",
+      "SDI",
+      "SDO",
+      "SDO_SRC",
+      "SWCLK",
+      "SWDIO",
+      "SWO",
+      "TXD",
+      "TXD_SRC",
+      "V33",
+      "VBUS",
+      "VC1",
+      "VC2",
+      "VEXT"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        98000,
+        86000
+      ],
+      "unit_um2": 8428000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "actions": [],
+      "after": {
+        "cost_conversion_micro_usd": 76225000,
+        "dfa": {
+          "checks": 3915,
+          "counts": {
+            "unknown": 14,
+            "warning": 4
+          },
+          "worst_um": [
+            "assembly_gap",
+            800
+          ]
+        },
+        "dfm": {
+          "checks": 192266,
+          "counts": {
+            "unknown": 3
+          },
+          "worst_um": [
+            "paste_overhang",
+            0
+          ]
+        },
+        "dft": {
+          "accessible": 0,
+          "coverage_ppm": 0,
+          "electrical_coverage": null,
+          "functional": null,
+          "network_count": 124,
+          "new_pad_bbox_um2": 0,
+          "point_count": 0,
+          "required": 124,
+          "structural": null
+        },
+        "factory_review_required": true,
+        "first": {
+          "actual": null,
+          "at_um": null,
+          "auto": false,
+          "impact": "board",
+          "layer": null,
+          "margin": null,
+          "net": null,
+          "object": null,
+          "repair": "specify surface finish",
+          "required": null,
+          "rule": "finish",
+          "severity": "unknown",
+          "source": "profile.json#/source + rules-011"
+        },
+        "hardware_verified": false,
+        "package": {
+          "cam_verified": false,
+          "files": 44,
+          "status": "candidate"
+        },
+        "panel": {
+          "count": 1,
+          "production": 1,
+          "size": [
+            98000,
+            86000
+          ]
+        },
+        "primitives": 8513,
+        "profile": "fine",
+        "repair": {
+          "actions": [],
+          "reason": "no verified reduction without new violations or lost coverage",
+          "result": "rejected"
+        },
+        "repairable": 3,
+        "reuse_base": false,
+        "reuse_copper": false,
+        "status": "review_required",
+        "version": "2026.12.13.1"
+      },
+      "decoded": {
+        "barrels": 305,
+        "board": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+        "cam_verified": true,
+        "contact_edges": 5308,
+        "drills": 305,
+        "layers": 6,
+        "placements": 87,
+        "primitives": 8513,
+        "probes": 0,
+        "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+        "unit_count": 1,
+        "verified_nets": 126
+      },
+      "result": "rejected"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 44,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 76225000,
+      "dfa": {
+        "checks": 3915,
+        "counts": {
+          "unknown": 14,
+          "warning": 4
+        },
+        "worst_um": [
+          "assembly_gap",
+          800
+        ]
+      },
+      "dfm": {
+        "checks": 192266,
+        "counts": {
+          "unknown": 3
+        },
+        "worst_um": [
+          "paste_overhang",
+          0
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 124,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 124,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": null,
+        "at_um": null,
+        "auto": false,
+        "impact": "board",
+        "layer": null,
+        "margin": null,
+        "net": null,
+        "object": null,
+        "repair": "specify surface finish",
+        "required": null,
+        "rule": "finish",
+        "severity": "unknown",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 44,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          98000,
+          86000
+        ]
+      },
+      "primitives": 8513,
+      "profile": "fine",
+      "repairable": 3,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "review_required",
+      "version": "2026.12.13.1"
+    }
+  },
+  "mcu-conservative": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 62550000,
+        "conversion_per_produced": 62550000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 19000000,
+        "placement": 400000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [
+        "J1",
+        "J2",
+        "J3",
+        "D_R",
+        "K_R",
+        "M_C"
+      ],
+      "panel_count": 1,
+      "panel_usd": 19,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 14,
+      "board": "bcb27c1418a789a3f5d8302c1a51e10dd92aa774ef512b427a41acb5e686f364",
+      "cam_verified": true,
+      "contact_edges": 1129,
+      "drills": 14,
+      "layers": 2,
+      "placements": 7,
+      "primitives": 596,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 8
+    },
+    "dfa": {
+      "issues": {
+        "assembly_gap": 3,
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 3,
+        "legend_missing": 4,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": -205,
+        "body_edge": 1300
+      }
+    },
+    "dfm": {
+      "issues": {
+        "edge": 344,
+        "finish": 1,
+        "registration": 1,
+        "topology": 1,
+        "via_ring": 6
+      },
+      "margins": {
+        "area_ratio_ppm": 1142325,
+        "aspect_x100": 466,
+        "edge": -100,
+        "finished": 0,
+        "gap": 0,
+        "hole_cu": 150,
+        "hole_edge": 1700,
+        "mask_expand": 0,
+        "max_size": 270000,
+        "min_size": 19000,
+        "opening_edge": 1650,
+        "paste_min": 450,
+        "paste_overhang": 0,
+        "pth_cu": 220,
+        "pth_pitch": 750,
+        "pth_ring": 120,
+        "via_ring": -30,
+        "width": 0
+      }
+    },
+    "missing": [
+      "GND",
+      "RXD",
+      "SCL",
+      "SDA",
+      "TXD",
+      "UPDI",
+      "VCC"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        30000,
+        22000
+      ],
+      "unit_um2": 660000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "actions": [],
+      "after": {
+        "cost_conversion_micro_usd": 62550000,
+        "dfa": {
+          "checks": 35,
+          "counts": {
+            "error": 3,
+            "unknown": 5,
+            "warning": 5
+          },
+          "worst_um": [
+            "assembly_gap",
+            -205
+          ]
+        },
+        "dfm": {
+          "checks": 5932,
+          "counts": {
+            "error": 350,
+            "unknown": 3
+          },
+          "worst_um": [
+            "edge",
+            -100
+          ]
+        },
+        "dft": {
+          "accessible": 0,
+          "coverage_ppm": 0,
+          "electrical_coverage": null,
+          "functional": null,
+          "network_count": 7,
+          "new_pad_bbox_um2": 0,
+          "point_count": 0,
+          "required": 7,
+          "structural": null
+        },
+        "factory_review_required": true,
+        "first": {
+          "actual": 150,
+          "at_um": [
+            16800,
+            10600
+          ],
+          "auto": false,
+          "impact": "radial",
+          "layer": "F_Cu.gbr",
+          "margin": -30,
+          "net": "GND",
+          "object": "via/GND/0",
+          "repair": "increase land or review drill",
+          "required": 180,
+          "rule": "via_ring",
+          "severity": "error",
+          "source": "profile.json#/source + rules-011"
+        },
+        "hardware_verified": false,
+        "package": {
+          "cam_verified": false,
+          "files": 40,
+          "status": "candidate"
+        },
+        "panel": {
+          "count": 1,
+          "production": 1,
+          "size": [
+            30000,
+            22000
+          ]
+        },
+        "primitives": 596,
+        "profile": "conservative",
+        "repair": {
+          "actions": [],
+          "reason": "no verified reduction without new violations or lost coverage",
+          "result": "rejected"
+        },
+        "repairable": 4,
+        "reuse_base": false,
+        "reuse_copper": false,
+        "status": "blocked",
+        "version": "2026.12.13.1"
+      },
+      "decoded": {
+        "barrels": 14,
+        "board": "bcb27c1418a789a3f5d8302c1a51e10dd92aa774ef512b427a41acb5e686f364",
+        "cam_verified": true,
+        "contact_edges": 1129,
+        "drills": 14,
+        "layers": 2,
+        "placements": 7,
+        "primitives": 596,
+        "probes": 0,
+        "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+        "unit_count": 1,
+        "verified_nets": 8
+      },
+      "result": "rejected"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 40,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 62550000,
+      "dfa": {
+        "checks": 35,
+        "counts": {
+          "error": 3,
+          "unknown": 5,
+          "warning": 5
+        },
+        "worst_um": [
+          "assembly_gap",
+          -205
+        ]
+      },
+      "dfm": {
+        "checks": 5932,
+        "counts": {
+          "error": 350,
+          "unknown": 3
+        },
+        "worst_um": [
+          "edge",
+          -100
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 7,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 7,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": 150,
+        "at_um": [
+          16800,
+          10600
+        ],
+        "auto": false,
+        "impact": "radial",
+        "layer": "F_Cu.gbr",
+        "margin": -30,
+        "net": "GND",
+        "object": "via/GND/0",
+        "repair": "increase land or review drill",
+        "required": 180,
+        "rule": "via_ring",
+        "severity": "error",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 40,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          30000,
+          22000
+        ]
+      },
+      "primitives": 596,
+      "profile": "conservative",
+      "repairable": 4,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "blocked",
+      "version": "2026.12.13.1"
+    }
+  },
+  "mcu-economy": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 57550000,
+        "conversion_per_produced": 57550000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 14000000,
+        "placement": 400000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [
+        "J1",
+        "J2",
+        "J3",
+        "D_R",
+        "K_R",
+        "M_C"
+      ],
+      "panel_count": 1,
+      "panel_usd": 14,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 14,
+      "board": "bcb27c1418a789a3f5d8302c1a51e10dd92aa774ef512b427a41acb5e686f364",
+      "cam_verified": true,
+      "contact_edges": 1129,
+      "drills": 14,
+      "layers": 2,
+      "placements": 7,
+      "primitives": 596,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 8
+    },
+    "dfa": {
+      "issues": {
+        "assembly_gap": 2,
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 3,
+        "legend_missing": 4,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": -55,
+        "body_edge": 1300
+      }
+    },
+    "dfm": {
+      "issues": {
+        "finish": 1,
+        "registration": 1,
+        "topology": 1
+      },
+      "margins": {
+        "area_ratio_ppm": 1142325,
+        "aspect_x100": 466,
+        "edge": 100,
+        "finished": 100,
+        "gap": 50,
+        "hole_cu": 150,
+        "hole_edge": 1700,
+        "mask_expand": 20,
+        "max_size": 270000,
+        "min_size": 19000,
+        "opening_edge": 1650,
+        "paste_min": 450,
+        "paste_overhang": 0,
+        "pth_cu": 220,
+        "pth_pitch": 750,
+        "pth_ring": 120,
+        "via_ring": 0,
+        "width": 50
+      }
+    },
+    "missing": [
+      "GND",
+      "RXD",
+      "SCL",
+      "SDA",
+      "TXD",
+      "UPDI",
+      "VCC"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        30000,
+        22000
+      ],
+      "unit_um2": 660000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "actions": [],
+      "after": {
+        "cost_conversion_micro_usd": 57550000,
+        "dfa": {
+          "checks": 35,
+          "counts": {
+            "error": 2,
+            "unknown": 5,
+            "warning": 5
+          },
+          "worst_um": [
+            "assembly_gap",
+            -55
+          ]
+        },
+        "dfm": {
+          "checks": 5932,
+          "counts": {
+            "unknown": 3
+          },
+          "worst_um": [
+            "paste_overhang",
+            0
+          ]
+        },
+        "dft": {
+          "accessible": 0,
+          "coverage_ppm": 0,
+          "electrical_coverage": null,
+          "functional": null,
+          "network_count": 7,
+          "new_pad_bbox_um2": 0,
+          "point_count": 0,
+          "required": 7,
+          "structural": null
+        },
+        "factory_review_required": true,
+        "first": {
+          "actual": 95,
+          "at_um": [
+            14800,
+            6200
+          ],
+          "auto": false,
+          "impact": "M_U",
+          "layer": "F_Assembly",
+          "margin": -55,
+          "net": "",
+          "object": "K_R",
+          "repair": "increase clearance or select a qualified process",
+          "required": 150,
+          "rule": "assembly_gap",
+          "severity": "error",
+          "source": "profile.json#/source + rules-011"
+        },
+        "hardware_verified": false,
+        "package": {
+          "cam_verified": false,
+          "files": 40,
+          "status": "candidate"
+        },
+        "panel": {
+          "count": 1,
+          "production": 1,
+          "size": [
+            30000,
+            22000
+          ]
+        },
+        "primitives": 596,
+        "profile": "economy",
+        "repair": {
+          "actions": [],
+          "reason": "no verified reduction without new violations or lost coverage",
+          "result": "rejected"
+        },
+        "repairable": 4,
+        "reuse_base": false,
+        "reuse_copper": false,
+        "status": "blocked",
+        "version": "2026.12.13.1"
+      },
+      "decoded": {
+        "barrels": 14,
+        "board": "bcb27c1418a789a3f5d8302c1a51e10dd92aa774ef512b427a41acb5e686f364",
+        "cam_verified": true,
+        "contact_edges": 1129,
+        "drills": 14,
+        "layers": 2,
+        "placements": 7,
+        "primitives": 596,
+        "probes": 0,
+        "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+        "unit_count": 1,
+        "verified_nets": 8
+      },
+      "result": "rejected"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 40,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 57550000,
+      "dfa": {
+        "checks": 35,
+        "counts": {
+          "error": 2,
+          "unknown": 5,
+          "warning": 5
+        },
+        "worst_um": [
+          "assembly_gap",
+          -55
+        ]
+      },
+      "dfm": {
+        "checks": 5932,
+        "counts": {
+          "unknown": 3
+        },
+        "worst_um": [
+          "paste_overhang",
+          0
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 7,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 7,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": 95,
+        "at_um": [
+          14800,
+          6200
+        ],
+        "auto": false,
+        "impact": "M_U",
+        "layer": "F_Assembly",
+        "margin": -55,
+        "net": "",
+        "object": "K_R",
+        "repair": "increase clearance or select a qualified process",
+        "required": 150,
+        "rule": "assembly_gap",
+        "severity": "error",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 40,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          30000,
+          22000
+        ]
+      },
+      "primitives": 596,
+      "profile": "economy",
+      "repairable": 4,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "blocked",
+      "version": "2026.12.13.1"
+    }
+  },
+  "mcu-fine": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 73550000,
+        "conversion_per_produced": 73550000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 30000000,
+        "placement": 400000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [
+        "J1",
+        "J2",
+        "J3",
+        "D_R",
+        "K_R",
+        "M_C"
+      ],
+      "panel_count": 1,
+      "panel_usd": 30,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 14,
+      "board": "bcb27c1418a789a3f5d8302c1a51e10dd92aa774ef512b427a41acb5e686f364",
+      "cam_verified": true,
+      "contact_edges": 1129,
+      "drills": 14,
+      "layers": 2,
+      "placements": 7,
+      "primitives": 596,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 8
+    },
+    "dfa": {
+      "issues": {
+        "assembly_gap": 2,
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 3,
+        "legend_missing": 4,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": -5,
+        "body_edge": 1300
+      }
+    },
+    "dfm": {
+      "issues": {
+        "finish": 1,
+        "registration": 1,
+        "topology": 1
+      },
+      "margins": {
+        "area_ratio_ppm": 1142325,
+        "aspect_x100": 466,
+        "edge": 200,
+        "finished": 150,
+        "gap": 100,
+        "hole_cu": 150,
+        "hole_edge": 1700,
+        "mask_expand": 30,
+        "max_size": 270000,
+        "min_size": 19000,
+        "opening_edge": 1650,
+        "paste_min": 450,
+        "paste_overhang": 0,
+        "pth_cu": 220,
+        "pth_pitch": 750,
+        "pth_ring": 120,
+        "via_ring": 50,
+        "width": 100
+      }
+    },
+    "missing": [
+      "GND",
+      "RXD",
+      "SCL",
+      "SDA",
+      "TXD",
+      "UPDI",
+      "VCC"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        30000,
+        22000
+      ],
+      "unit_um2": 660000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "actions": [],
+      "after": {
+        "cost_conversion_micro_usd": 73550000,
+        "dfa": {
+          "checks": 35,
+          "counts": {
+            "error": 2,
+            "unknown": 5,
+            "warning": 5
+          },
+          "worst_um": [
+            "assembly_gap",
+            -5
+          ]
+        },
+        "dfm": {
+          "checks": 5932,
+          "counts": {
+            "unknown": 3
+          },
+          "worst_um": [
+            "paste_overhang",
+            0
+          ]
+        },
+        "dft": {
+          "accessible": 0,
+          "coverage_ppm": 0,
+          "electrical_coverage": null,
+          "functional": null,
+          "network_count": 7,
+          "new_pad_bbox_um2": 0,
+          "point_count": 0,
+          "required": 7,
+          "structural": null
+        },
+        "factory_review_required": true,
+        "first": {
+          "actual": 95,
+          "at_um": [
+            14800,
+            6200
+          ],
+          "auto": false,
+          "impact": "M_U",
+          "layer": "F_Assembly",
+          "margin": -5,
+          "net": "",
+          "object": "K_R",
+          "repair": "increase clearance or select a qualified process",
+          "required": 100,
+          "rule": "assembly_gap",
+          "severity": "error",
+          "source": "profile.json#/source + rules-011"
+        },
+        "hardware_verified": false,
+        "package": {
+          "cam_verified": false,
+          "files": 40,
+          "status": "candidate"
+        },
+        "panel": {
+          "count": 1,
+          "production": 1,
+          "size": [
+            30000,
+            22000
+          ]
+        },
+        "primitives": 596,
+        "profile": "fine",
+        "repair": {
+          "actions": [],
+          "reason": "no verified reduction without new violations or lost coverage",
+          "result": "rejected"
+        },
+        "repairable": 4,
+        "reuse_base": false,
+        "reuse_copper": false,
+        "status": "blocked",
+        "version": "2026.12.13.1"
+      },
+      "decoded": {
+        "barrels": 14,
+        "board": "bcb27c1418a789a3f5d8302c1a51e10dd92aa774ef512b427a41acb5e686f364",
+        "cam_verified": true,
+        "contact_edges": 1129,
+        "drills": 14,
+        "layers": 2,
+        "placements": 7,
+        "primitives": 596,
+        "probes": 0,
+        "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+        "unit_count": 1,
+        "verified_nets": 8
+      },
+      "result": "rejected"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 40,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 73550000,
+      "dfa": {
+        "checks": 35,
+        "counts": {
+          "error": 2,
+          "unknown": 5,
+          "warning": 5
+        },
+        "worst_um": [
+          "assembly_gap",
+          -5
+        ]
+      },
+      "dfm": {
+        "checks": 5932,
+        "counts": {
+          "unknown": 3
+        },
+        "worst_um": [
+          "paste_overhang",
+          0
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 7,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 7,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": 95,
+        "at_um": [
+          14800,
+          6200
+        ],
+        "auto": false,
+        "impact": "M_U",
+        "layer": "F_Assembly",
+        "margin": -5,
+        "net": "",
+        "object": "K_R",
+        "repair": "increase clearance or select a qualified process",
+        "required": 100,
+        "rule": "assembly_gap",
+        "severity": "error",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 40,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          30000,
+          22000
+        ]
+      },
+      "primitives": 596,
+      "profile": "fine",
+      "repairable": 4,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "blocked",
+      "version": "2026.12.13.1"
+    }
+  },
+  "stm32-4-conservative": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 63700000,
+        "conversion_per_produced": 63700000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 19000000,
+        "placement": 1550000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [],
+      "panel_count": 1,
+      "panel_usd": 19,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 130,
+      "board": "95e428325944d81eabdaa63ca6b42786ecfe6d3b0ab8191ef50d94de7de5e540",
+      "cam_verified": true,
+      "contact_edges": 2263,
+      "drills": 130,
+      "layers": 4,
+      "placements": 41,
+      "primitives": 3332,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 49
+    },
+    "dfa": {
+      "issues": {
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 7,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": 600,
+        "body_edge": 1865
+      }
+    },
+    "dfm": {
+      "issues": {
+        "edge": 434,
+        "finish": 1,
+        "mask_bridge": 44,
+        "registration": 1,
+        "topology": 1,
+        "via_ring": 328
+      },
+      "margins": {
+        "area_ratio_ppm": 340000,
+        "aspect_x100": 466,
+        "edge": -100,
+        "finished": 0,
+        "gap": 0,
+        "hole_cu": 150,
+        "hole_edge": 2525,
+        "inner_pth": 290,
+        "inner_via": 150,
+        "mask_bridge": -50,
+        "mask_expand": 0,
+        "max_size": 236000,
+        "min_size": 53000,
+        "opening_edge": 2385,
+        "paste_min": 150,
+        "paste_overhang": 0,
+        "pth_cu": 319,
+        "pth_pitch": 620,
+        "pth_ring": 210,
+        "via_pitch": 300,
+        "via_ring": -30,
+        "width": 0
+      }
+    },
+    "missing": [
+      "A1",
+      "A11",
+      "A12",
+      "A15",
+      "A2",
+      "A3",
+      "A8",
+      "B1",
+      "B10",
+      "B11",
+      "B12",
+      "B13",
+      "B14",
+      "B15",
+      "B4",
+      "B5",
+      "B8",
+      "B9",
+      "BOOT0",
+      "BOOT1",
+      "BUTTON",
+      "CLK_SRC",
+      "CS",
+      "CS_SRC",
+      "GND",
+      "LED_K",
+      "MOSI_SRC",
+      "NRST",
+      "OSC_IN",
+      "OSC_OUT",
+      "PWR_LED",
+      "RXD",
+      "SCK",
+      "SCL",
+      "SDA",
+      "SDI",
+      "SDO",
+      "SWCLK",
+      "SWDIO",
+      "SWO",
+      "TX",
+      "TXD",
+      "USER_LED",
+      "V33",
+      "VIN"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        64000,
+        56000
+      ],
+      "unit_um2": 3584000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "actions": [
+        "set default mask expansion to profile minimum"
+      ],
+      "after": {
+        "cost_conversion_micro_usd": 63700000,
+        "dfa": {
+          "checks": 902,
+          "counts": {
+            "unknown": 9,
+            "warning": 1
+          },
+          "worst_um": [
+            "assembly_gap",
+            600
+          ]
+        },
+        "dfm": {
+          "checks": 65986,
+          "counts": {
+            "error": 806,
+            "unknown": 3
+          },
+          "worst_um": [
+            "edge",
+            -100
+          ]
+        },
+        "dft": {
+          "accessible": 0,
+          "coverage_ppm": 0,
+          "electrical_coverage": null,
+          "functional": null,
+          "network_count": 45,
+          "new_pad_bbox_um2": 0,
+          "point_count": 0,
+          "required": 45,
+          "structural": null
+        },
+        "factory_review_required": true,
+        "first": {
+          "actual": 150,
+          "at_um": [
+            27500,
+            25000
+          ],
+          "auto": false,
+          "impact": "radial",
+          "layer": "F_Cu.gbr",
+          "margin": -30,
+          "net": "A1",
+          "object": "via/A1/0",
+          "repair": "increase land or review drill",
+          "required": 180,
+          "rule": "via_ring",
+          "severity": "error",
+          "source": "profile.json#/source + rules-011"
+        },
+        "hardware_verified": false,
+        "package": {
+          "cam_verified": false,
+          "files": 42,
+          "status": "candidate"
+        },
+        "panel": {
+          "count": 1,
+          "production": 1,
+          "size": [
+            64000,
+            56000
+          ]
+        },
+        "primitives": 3332,
+        "profile": "conservative",
+        "repair": {
+          "actions": [
+            "set default mask expansion to profile minimum"
+          ],
+          "reason": "no verified reduction without new violations or lost coverage",
+          "result": "rejected"
+        },
+        "repairable": 44,
+        "reuse_base": false,
+        "reuse_copper": false,
+        "status": "blocked",
+        "version": "2026.12.13.1"
+      },
+      "decoded": {
+        "barrels": 130,
+        "board": "95e428325944d81eabdaa63ca6b42786ecfe6d3b0ab8191ef50d94de7de5e540",
+        "cam_verified": true,
+        "contact_edges": 2263,
+        "drills": 130,
+        "layers": 4,
+        "placements": 41,
+        "primitives": 3332,
+        "probes": 0,
+        "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+        "unit_count": 1,
+        "verified_nets": 49
+      },
+      "result": "rejected"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 42,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 63700000,
+      "dfa": {
+        "checks": 902,
+        "counts": {
+          "unknown": 9,
+          "warning": 1
+        },
+        "worst_um": [
+          "assembly_gap",
+          600
+        ]
+      },
+      "dfm": {
+        "checks": 65986,
+        "counts": {
+          "error": 806,
+          "unknown": 3
+        },
+        "worst_um": [
+          "edge",
+          -100
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 45,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 45,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": 150,
+        "at_um": [
+          27500,
+          25000
+        ],
+        "auto": false,
+        "impact": "radial",
+        "layer": "F_Cu.gbr",
+        "margin": -30,
+        "net": "A1",
+        "object": "via/A1/0",
+        "repair": "increase land or review drill",
+        "required": 180,
+        "rule": "via_ring",
+        "severity": "error",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 42,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          64000,
+          56000
+        ]
+      },
+      "primitives": 3332,
+      "profile": "conservative",
+      "repairable": 44,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "blocked",
+      "version": "2026.12.13.1"
+    }
+  },
+  "stm32-4-economy": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 58700000,
+        "conversion_per_produced": 58700000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 14000000,
+        "placement": 1550000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [],
+      "panel_count": 1,
+      "panel_usd": 14,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 130,
+      "board": "95e428325944d81eabdaa63ca6b42786ecfe6d3b0ab8191ef50d94de7de5e540",
+      "cam_verified": true,
+      "contact_edges": 2263,
+      "drills": 130,
+      "layers": 4,
+      "placements": 41,
+      "primitives": 3332,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 49
+    },
+    "dfa": {
+      "issues": {
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 7,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": 750,
+        "body_edge": 1865
+      }
+    },
+    "dfm": {
+      "issues": {
+        "finish": 1,
+        "registration": 1,
+        "topology": 1
+      },
+      "margins": {
+        "area_ratio_ppm": 340000,
+        "aspect_x100": 466,
+        "edge": 100,
+        "finished": 100,
+        "gap": 50,
+        "hole_cu": 150,
+        "hole_edge": 2525,
+        "inner_pth": 290,
+        "inner_via": 150,
+        "mask_bridge": 0,
+        "mask_expand": 20,
+        "max_size": 236000,
+        "min_size": 53000,
+        "opening_edge": 2385,
+        "paste_min": 150,
+        "paste_overhang": 0,
+        "pth_cu": 319,
+        "pth_pitch": 620,
+        "pth_ring": 210,
+        "via_pitch": 300,
+        "via_ring": 0,
+        "width": 50
+      }
+    },
+    "missing": [
+      "A1",
+      "A11",
+      "A12",
+      "A15",
+      "A2",
+      "A3",
+      "A8",
+      "B1",
+      "B10",
+      "B11",
+      "B12",
+      "B13",
+      "B14",
+      "B15",
+      "B4",
+      "B5",
+      "B8",
+      "B9",
+      "BOOT0",
+      "BOOT1",
+      "BUTTON",
+      "CLK_SRC",
+      "CS",
+      "CS_SRC",
+      "GND",
+      "LED_K",
+      "MOSI_SRC",
+      "NRST",
+      "OSC_IN",
+      "OSC_OUT",
+      "PWR_LED",
+      "RXD",
+      "SCK",
+      "SCL",
+      "SDA",
+      "SDI",
+      "SDO",
+      "SWCLK",
+      "SWDIO",
+      "SWO",
+      "TX",
+      "TXD",
+      "USER_LED",
+      "V33",
+      "VIN"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        64000,
+        56000
+      ],
+      "unit_um2": 3584000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "result": "none_in_safe_scope"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 42,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 58700000,
+      "dfa": {
+        "checks": 902,
+        "counts": {
+          "unknown": 9,
+          "warning": 1
+        },
+        "worst_um": [
+          "assembly_gap",
+          750
+        ]
+      },
+      "dfm": {
+        "checks": 65986,
+        "counts": {
+          "unknown": 3
+        },
+        "worst_um": [
+          "mask_bridge",
+          0
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 45,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 45,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": null,
+        "at_um": null,
+        "auto": false,
+        "impact": "board",
+        "layer": null,
+        "margin": null,
+        "net": null,
+        "object": null,
+        "repair": "specify surface finish",
+        "required": null,
+        "rule": "finish",
+        "severity": "unknown",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 42,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          64000,
+          56000
+        ]
+      },
+      "primitives": 3332,
+      "profile": "economy",
+      "repairable": 0,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "review_required",
+      "version": "2026.12.13.1"
+    }
+  },
+  "stm32-4-fine": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 74700000,
+        "conversion_per_produced": 74700000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 30000000,
+        "placement": 1550000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [],
+      "panel_count": 1,
+      "panel_usd": 30,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 130,
+      "board": "95e428325944d81eabdaa63ca6b42786ecfe6d3b0ab8191ef50d94de7de5e540",
+      "cam_verified": true,
+      "contact_edges": 2263,
+      "drills": 130,
+      "layers": 4,
+      "placements": 41,
+      "primitives": 3332,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 49
+    },
+    "dfa": {
+      "issues": {
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 7,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": 800,
+        "body_edge": 1865
+      }
+    },
+    "dfm": {
+      "issues": {
+        "finish": 1,
+        "registration": 1,
+        "topology": 1
+      },
+      "margins": {
+        "area_ratio_ppm": 340000,
+        "aspect_x100": 466,
+        "edge": 200,
+        "finished": 150,
+        "gap": 100,
+        "hole_cu": 150,
+        "hole_edge": 2525,
+        "inner_pth": 290,
+        "inner_via": 150,
+        "mask_bridge": 20,
+        "mask_expand": 30,
+        "max_size": 236000,
+        "min_size": 53000,
+        "opening_edge": 2385,
+        "paste_min": 150,
+        "paste_overhang": 0,
+        "pth_cu": 319,
+        "pth_pitch": 620,
+        "pth_ring": 210,
+        "via_pitch": 300,
+        "via_ring": 50,
+        "width": 100
+      }
+    },
+    "missing": [
+      "A1",
+      "A11",
+      "A12",
+      "A15",
+      "A2",
+      "A3",
+      "A8",
+      "B1",
+      "B10",
+      "B11",
+      "B12",
+      "B13",
+      "B14",
+      "B15",
+      "B4",
+      "B5",
+      "B8",
+      "B9",
+      "BOOT0",
+      "BOOT1",
+      "BUTTON",
+      "CLK_SRC",
+      "CS",
+      "CS_SRC",
+      "GND",
+      "LED_K",
+      "MOSI_SRC",
+      "NRST",
+      "OSC_IN",
+      "OSC_OUT",
+      "PWR_LED",
+      "RXD",
+      "SCK",
+      "SCL",
+      "SDA",
+      "SDI",
+      "SDO",
+      "SWCLK",
+      "SWDIO",
+      "SWO",
+      "TX",
+      "TXD",
+      "USER_LED",
+      "V33",
+      "VIN"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        64000,
+        56000
+      ],
+      "unit_um2": 3584000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "result": "none_in_safe_scope"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 42,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 74700000,
+      "dfa": {
+        "checks": 902,
+        "counts": {
+          "unknown": 9,
+          "warning": 1
+        },
+        "worst_um": [
+          "assembly_gap",
+          800
+        ]
+      },
+      "dfm": {
+        "checks": 65986,
+        "counts": {
+          "unknown": 3
+        },
+        "worst_um": [
+          "paste_overhang",
+          0
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 45,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 45,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": null,
+        "at_um": null,
+        "auto": false,
+        "impact": "board",
+        "layer": null,
+        "margin": null,
+        "net": null,
+        "object": null,
+        "repair": "specify surface finish",
+        "required": null,
+        "rule": "finish",
+        "severity": "unknown",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 42,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          64000,
+          56000
+        ]
+      },
+      "primitives": 3332,
+      "profile": "fine",
+      "repairable": 0,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "review_required",
+      "version": "2026.12.13.1"
+    }
+  },
+  "stm32-conservative": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 63700000,
+        "conversion_per_produced": 63700000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 19000000,
+        "placement": 1550000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [],
+      "panel_count": 1,
+      "panel_usd": 19,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 111,
+      "board": "869538e7654dd6a4a815d86068616a59d300bb660690e57920e56b2435d7ef14",
+      "cam_verified": true,
+      "contact_edges": 8083,
+      "drills": 111,
+      "layers": 2,
+      "placements": 41,
+      "primitives": 5038,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 49
+    },
+    "dfa": {
+      "issues": {
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 7,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": 600,
+        "body_edge": 1865
+      }
+    },
+    "dfm": {
+      "issues": {
+        "edge": 912,
+        "finish": 1,
+        "mask_bridge": 44,
+        "registration": 1,
+        "topology": 1,
+        "via_ring": 126
+      },
+      "margins": {
+        "area_ratio_ppm": 340000,
+        "aspect_x100": 466,
+        "edge": -100,
+        "finished": 0,
+        "gap": 0,
+        "hole_cu": 150,
+        "hole_edge": 2525,
+        "mask_bridge": -50,
+        "mask_expand": 0,
+        "max_size": 236000,
+        "min_size": 53000,
+        "opening_edge": 2385,
+        "paste_min": 150,
+        "paste_overhang": 0,
+        "pth_cu": 310,
+        "pth_pitch": 296,
+        "pth_ring": 210,
+        "via_pitch": 300,
+        "via_ring": -30,
+        "width": 0
+      }
+    },
+    "missing": [
+      "A1",
+      "A11",
+      "A12",
+      "A15",
+      "A2",
+      "A3",
+      "A8",
+      "B1",
+      "B10",
+      "B11",
+      "B12",
+      "B13",
+      "B14",
+      "B15",
+      "B4",
+      "B5",
+      "B8",
+      "B9",
+      "BOOT0",
+      "BOOT1",
+      "BUTTON",
+      "CLK_SRC",
+      "CS",
+      "CS_SRC",
+      "GND",
+      "LED_K",
+      "MOSI_SRC",
+      "NRST",
+      "OSC_IN",
+      "OSC_OUT",
+      "PWR_LED",
+      "RXD",
+      "SCK",
+      "SCL",
+      "SDA",
+      "SDI",
+      "SDO",
+      "SWCLK",
+      "SWDIO",
+      "SWO",
+      "TX",
+      "TXD",
+      "USER_LED",
+      "V33",
+      "VIN"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        64000,
+        56000
+      ],
+      "unit_um2": 3584000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "actions": [
+        "set default mask expansion to profile minimum"
+      ],
+      "after": {
+        "cost_conversion_micro_usd": 63700000,
+        "dfa": {
+          "checks": 902,
+          "counts": {
+            "unknown": 9,
+            "warning": 1
+          },
+          "worst_um": [
+            "assembly_gap",
+            600
+          ]
+        },
+        "dfm": {
+          "checks": 123119,
+          "counts": {
+            "error": 1082,
+            "unknown": 3
+          },
+          "worst_um": [
+            "edge",
+            -100
+          ]
+        },
+        "dft": {
+          "accessible": 0,
+          "coverage_ppm": 0,
+          "electrical_coverage": null,
+          "functional": null,
+          "network_count": 45,
+          "new_pad_bbox_um2": 0,
+          "point_count": 0,
+          "required": 45,
+          "structural": null
+        },
+        "factory_review_required": true,
+        "first": {
+          "actual": 150,
+          "at_um": [
+            26875,
+            25000
+          ],
+          "auto": false,
+          "impact": "radial",
+          "layer": "F_Cu.gbr",
+          "margin": -30,
+          "net": "A1",
+          "object": "via/A1/0",
+          "repair": "increase land or review drill",
+          "required": 180,
+          "rule": "via_ring",
+          "severity": "error",
+          "source": "profile.json#/source + rules-011"
+        },
+        "hardware_verified": false,
+        "package": {
+          "cam_verified": false,
+          "files": 40,
+          "status": "candidate"
+        },
+        "panel": {
+          "count": 1,
+          "production": 1,
+          "size": [
+            64000,
+            56000
+          ]
+        },
+        "primitives": 5038,
+        "profile": "conservative",
+        "repair": {
+          "actions": [
+            "set default mask expansion to profile minimum"
+          ],
+          "reason": "no verified reduction without new violations or lost coverage",
+          "result": "rejected"
+        },
+        "repairable": 44,
+        "reuse_base": false,
+        "reuse_copper": false,
+        "status": "blocked",
+        "version": "2026.12.13.1"
+      },
+      "decoded": {
+        "barrels": 111,
+        "board": "869538e7654dd6a4a815d86068616a59d300bb660690e57920e56b2435d7ef14",
+        "cam_verified": true,
+        "contact_edges": 8083,
+        "drills": 111,
+        "layers": 2,
+        "placements": 41,
+        "primitives": 5038,
+        "probes": 0,
+        "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+        "unit_count": 1,
+        "verified_nets": 49
+      },
+      "result": "rejected"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 40,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 63700000,
+      "dfa": {
+        "checks": 902,
+        "counts": {
+          "unknown": 9,
+          "warning": 1
+        },
+        "worst_um": [
+          "assembly_gap",
+          600
+        ]
+      },
+      "dfm": {
+        "checks": 123119,
+        "counts": {
+          "error": 1082,
+          "unknown": 3
+        },
+        "worst_um": [
+          "edge",
+          -100
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 45,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 45,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": 150,
+        "at_um": [
+          26875,
+          25000
+        ],
+        "auto": false,
+        "impact": "radial",
+        "layer": "F_Cu.gbr",
+        "margin": -30,
+        "net": "A1",
+        "object": "via/A1/0",
+        "repair": "increase land or review drill",
+        "required": 180,
+        "rule": "via_ring",
+        "severity": "error",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 40,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          64000,
+          56000
+        ]
+      },
+      "primitives": 5038,
+      "profile": "conservative",
+      "repairable": 44,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "blocked",
+      "version": "2026.12.13.1"
+    }
+  },
+  "stm32-economy": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 58700000,
+        "conversion_per_produced": 58700000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 14000000,
+        "placement": 1550000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [],
+      "panel_count": 1,
+      "panel_usd": 14,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 111,
+      "board": "869538e7654dd6a4a815d86068616a59d300bb660690e57920e56b2435d7ef14",
+      "cam_verified": true,
+      "contact_edges": 8083,
+      "drills": 111,
+      "layers": 2,
+      "placements": 41,
+      "primitives": 5038,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 49
+    },
+    "dfa": {
+      "issues": {
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 7,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": 750,
+        "body_edge": 1865
+      }
+    },
+    "dfm": {
+      "issues": {
+        "finish": 1,
+        "registration": 1,
+        "topology": 1
+      },
+      "margins": {
+        "area_ratio_ppm": 340000,
+        "aspect_x100": 466,
+        "edge": 100,
+        "finished": 100,
+        "gap": 50,
+        "hole_cu": 150,
+        "hole_edge": 2525,
+        "mask_bridge": 0,
+        "mask_expand": 20,
+        "max_size": 236000,
+        "min_size": 53000,
+        "opening_edge": 2385,
+        "paste_min": 150,
+        "paste_overhang": 0,
+        "pth_cu": 310,
+        "pth_pitch": 296,
+        "pth_ring": 210,
+        "via_pitch": 300,
+        "via_ring": 0,
+        "width": 50
+      }
+    },
+    "missing": [
+      "A1",
+      "A11",
+      "A12",
+      "A15",
+      "A2",
+      "A3",
+      "A8",
+      "B1",
+      "B10",
+      "B11",
+      "B12",
+      "B13",
+      "B14",
+      "B15",
+      "B4",
+      "B5",
+      "B8",
+      "B9",
+      "BOOT0",
+      "BOOT1",
+      "BUTTON",
+      "CLK_SRC",
+      "CS",
+      "CS_SRC",
+      "GND",
+      "LED_K",
+      "MOSI_SRC",
+      "NRST",
+      "OSC_IN",
+      "OSC_OUT",
+      "PWR_LED",
+      "RXD",
+      "SCK",
+      "SCL",
+      "SDA",
+      "SDI",
+      "SDO",
+      "SWCLK",
+      "SWDIO",
+      "SWO",
+      "TX",
+      "TXD",
+      "USER_LED",
+      "V33",
+      "VIN"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        64000,
+        56000
+      ],
+      "unit_um2": 3584000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "result": "none_in_safe_scope"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 40,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 58700000,
+      "dfa": {
+        "checks": 902,
+        "counts": {
+          "unknown": 9,
+          "warning": 1
+        },
+        "worst_um": [
+          "assembly_gap",
+          750
+        ]
+      },
+      "dfm": {
+        "checks": 123119,
+        "counts": {
+          "unknown": 3
+        },
+        "worst_um": [
+          "mask_bridge",
+          0
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 45,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 45,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": null,
+        "at_um": null,
+        "auto": false,
+        "impact": "board",
+        "layer": null,
+        "margin": null,
+        "net": null,
+        "object": null,
+        "repair": "specify surface finish",
+        "required": null,
+        "rule": "finish",
+        "severity": "unknown",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 40,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          64000,
+          56000
+        ]
+      },
+      "primitives": 5038,
+      "profile": "economy",
+      "repairable": 0,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "review_required",
+      "version": "2026.12.13.1"
+    }
+  },
+  "stm32-fine": {
+    "cost": {
+      "exclusions": [
+        "tax/freight/duty not included in conversion",
+        "finish, tooling, drilling surcharges, scrap and yield unknown",
+        "purchase reported separately"
+      ],
+      "micro_usd": {
+        "conversion": 74700000,
+        "conversion_per_produced": 74700000,
+        "engineering": 25000000,
+        "fixture": 0,
+        "pcb": 30000000,
+        "placement": 1550000,
+        "stencil": 18000000,
+        "test": 150000
+      },
+      "no_mpn": [],
+      "panel_count": 1,
+      "panel_usd": 30,
+      "production": 1,
+      "status": "scenario_only",
+      "supply": null
+    },
+    "decoded": {
+      "barrels": 111,
+      "board": "869538e7654dd6a4a815d86068616a59d300bb660690e57920e56b2435d7ef14",
+      "cam_verified": true,
+      "contact_edges": 8083,
+      "drills": 111,
+      "layers": 2,
+      "placements": 41,
+      "primitives": 5038,
+      "probes": 0,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval",
+      "unit_count": 1,
+      "verified_nets": 49
+    },
+    "dfa": {
+      "issues": {
+        "fiducial": 1,
+        "height": 1,
+        "insertion": 7,
+        "machine": 1
+      },
+      "margins": {
+        "assembly_gap": 800,
+        "body_edge": 1865
+      }
+    },
+    "dfm": {
+      "issues": {
+        "finish": 1,
+        "registration": 1,
+        "topology": 1
+      },
+      "margins": {
+        "area_ratio_ppm": 340000,
+        "aspect_x100": 466,
+        "edge": 200,
+        "finished": 150,
+        "gap": 100,
+        "hole_cu": 150,
+        "hole_edge": 2525,
+        "mask_bridge": 20,
+        "mask_expand": 30,
+        "max_size": 236000,
+        "min_size": 53000,
+        "opening_edge": 2385,
+        "paste_min": 150,
+        "paste_overhang": 0,
+        "pth_cu": 310,
+        "pth_pitch": 296,
+        "pth_ring": 210,
+        "via_pitch": 300,
+        "via_ring": 50,
+        "width": 100
+      }
+    },
+    "missing": [
+      "A1",
+      "A11",
+      "A12",
+      "A15",
+      "A2",
+      "A3",
+      "A8",
+      "B1",
+      "B10",
+      "B11",
+      "B12",
+      "B13",
+      "B14",
+      "B15",
+      "B4",
+      "B5",
+      "B8",
+      "B9",
+      "BOOT0",
+      "BOOT1",
+      "BUTTON",
+      "CLK_SRC",
+      "CS",
+      "CS_SRC",
+      "GND",
+      "LED_K",
+      "MOSI_SRC",
+      "NRST",
+      "OSC_IN",
+      "OSC_OUT",
+      "PWR_LED",
+      "RXD",
+      "SCK",
+      "SCL",
+      "SDA",
+      "SDI",
+      "SDO",
+      "SWCLK",
+      "SWDIO",
+      "SWO",
+      "TX",
+      "TXD",
+      "USER_LED",
+      "V33",
+      "VIN"
+    ],
+    "panel": {
+      "count": 1,
+      "excess": 0,
+      "method": "single",
+      "panels": 1,
+      "production": 1,
+      "size": [
+        64000,
+        56000
+      ],
+      "unit_um2": 3584000000.0,
+      "utilization": 1.0
+    },
+    "repair": {
+      "result": "none_in_safe_scope"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 40,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "summary": {
+      "cost_conversion_micro_usd": 74700000,
+      "dfa": {
+        "checks": 902,
+        "counts": {
+          "unknown": 9,
+          "warning": 1
+        },
+        "worst_um": [
+          "assembly_gap",
+          800
+        ]
+      },
+      "dfm": {
+        "checks": 123119,
+        "counts": {
+          "unknown": 3
+        },
+        "worst_um": [
+          "paste_overhang",
+          0
+        ]
+      },
+      "dft": {
+        "accessible": 0,
+        "coverage_ppm": 0,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 45,
+        "new_pad_bbox_um2": 0,
+        "point_count": 0,
+        "required": 45,
+        "structural": null
+      },
+      "factory_review_required": true,
+      "first": {
+        "actual": null,
+        "at_um": null,
+        "auto": false,
+        "impact": "board",
+        "layer": null,
+        "margin": null,
+        "net": null,
+        "object": null,
+        "repair": "specify surface finish",
+        "required": null,
+        "rule": "finish",
+        "severity": "unknown",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 40,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          64000,
+          56000
+        ]
+      },
+      "primitives": 5038,
+      "profile": "fine",
+      "repairable": 0,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "review_required",
+      "version": "2026.12.13.1"
+    }
+  }
+}

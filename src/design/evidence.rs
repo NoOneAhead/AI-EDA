@@ -89,7 +89,7 @@ pub fn verify(dir: &Path) -> Res<Value> {
             .map_err(|e| format!("E_DIGEST {e}"))
     };
     let seal = parse("seal.json")?;
-    let legacy = matches!(seal["version"].as_str(), Some("0.8.0" | "0.9.0"));
+    let legacy = matches!(seal["version"].as_str(), Some("0.8.0" | "0.9.0" | "0.10.0"));
     if seal["files"] != tree(dir)? || (!legacy && seal["version"] != env!("CARGO_PKG_VERSION")) {
         return Err("E_DIGEST evidence changed or wrong engine".into());
     }

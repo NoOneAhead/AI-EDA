@@ -15,7 +15,7 @@ pub const CAM: [&str; 7] = [
 pub const AUX: [&str; 4] = ["source.board", "bom.csv", "placement.csv", "routes.json"];
 pub type Files = BTreeMap<String, String>;
 
-struct Film {
+pub(crate) struct Film {
     function: String,
     negative: bool,
     apertures: Vec<String>,
@@ -23,7 +23,7 @@ struct Film {
 }
 
 impl Film {
-    fn new(function: impl Into<String>, negative: bool) -> Self {
+    pub(crate) fn new(function: impl Into<String>, negative: bool) -> Self {
         Self {
             function: function.into(),
             negative,
@@ -45,7 +45,7 @@ impl Film {
     fn xy(&mut self, p: Pt, d: u8) {
         writeln!(self.body, "X{}Y{}D{d:02}*", p.0 * 1000, p.1 * 1000).unwrap();
     }
-    fn flash(&mut self, at: Pt, round: bool, size: Pt) {
+    pub(crate) fn flash(&mut self, at: Pt, round: bool, size: Pt) {
         let ap = if round {
             format!("C,{}", mm(size.0))
         } else {
@@ -54,12 +54,12 @@ impl Film {
         self.tool(ap);
         self.xy(at, 3);
     }
-    fn line(&mut self, a: Pt, b: Pt, w: i32) {
+    pub(crate) fn line(&mut self, a: Pt, b: Pt, w: i32) {
         self.tool(format!("C,{}", mm(w)));
         self.xy(a, 2);
         self.xy(b, 1)
     }
-    fn finish(self) -> String {
+    pub(crate) fn finish(self) -> String {
         let mut s = format!(
             "G04 AI-EDA experimental output - review required*\n%TF.FileFunction,{}*%\n%TF.FilePolarity,{}*%\n%FSLAX46Y46*%\n%MOMM*%\n%LPD*%\n",
             self.function,
@@ -219,7 +219,7 @@ fn drill(d: &Design) -> String {
     s
 }
 
-fn assembly(b: &Board) -> (String, String) {
+pub(crate) fn assembly(b: &Board) -> (String, String) {
     let mut bom = String::from("Ref,Footprint,Value,Qty,MPN\r\n");
     let mut pos = String::from("Ref,X_mm,Y_mm,Angle_ccw,Side,Mount\r\n");
     for p in &b.parts {
@@ -312,7 +312,7 @@ fn cam_report(b: &Board) -> Value {
     let count = b.stack.count();
     json!({"status":"pass","scope":"gerber_xnc_subset","layers":(1..=count).map(|l|copper_name(l,count)).collect::<Vec<_>>(),"checks":["annulus_all_layers","connectivity","layer_order","zones","mask","paste","legend","outline"],"electrical_simulation":false,"factory_dfm":false,"physical_tests":false})
 }
-fn models(b: &Board) -> Value {
+pub(crate) fn models(b: &Board) -> Value {
     let entries = b
         .electrical
         .models
@@ -333,6 +333,11 @@ pub fn hash(s: &str) -> String {
 // All outputs are built and checked before writing. Refuse to overlay any
 // existing directory and write the manifest last so interrupted jobs fail closed.
 pub(crate) fn render(d: &Design, source: &str, views: bool) -> Res<Files> {
+    if !d.board.mech.spec.is_null() {
+        return Err(
+            "E_MANUFACTURING use manufacture FILE JSON --out DIR for process-aware CAM".into(),
+        );
+    }
     let replay;
     let source = if d.work.mode == "local" || d.work.mode == "logic" {
         replay = crate::edit::replay(source, &d.board)?;
