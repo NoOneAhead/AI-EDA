@@ -1,0 +1,11 @@
+/.tools/
+/target/
+/build/
+/dist/
+*.pdb
+__pycache__/
+.env
+.env.*
+!.env.example
+/.cargo/credentials
+/.cargo/credentials.toml

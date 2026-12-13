@@ -1,0 +1,20 @@
+{
+  "python": "3.13.3",
+  "batches_per_variant": 60,
+  "batch_size": 4,
+  "direct_calls": 6,
+  "shared_calls": 4,
+  "results_identical": true,
+  "timing": {
+    "direct": {
+      "p50_ms": 4.687,
+      "p95_ms": 5.482
+    },
+    "shared": {
+      "p50_ms": 3.055,
+      "p95_ms": 3.515
+    }
+  },
+  "full_bytes": 772,
+  "summary_bytes": 442
+}

@@ -1,0 +1,32 @@
+{
+  "parser": "Gerbonara 1.6.3",
+  "counts": {
+    "filter": {
+      "B_Cu": 12,
+      "B_Mask": 12,
+      "Edge_Cuts": 4,
+      "F_Cu": 38,
+      "F_Mask": 22,
+      "F_Paste": 8,
+      "PTH": 12
+    },
+    "filter4": {
+      "B_Cu": 12,
+      "B_Mask": 12,
+      "Edge_Cuts": 4,
+      "F_Cu": 64,
+      "F_Mask": 32,
+      "F_Paste": 16,
+      "PTH": 12
+    },
+    "crossing": {
+      "B_Cu": 3,
+      "B_Mask": 0,
+      "Edge_Cuts": 4,
+      "F_Cu": 9,
+      "F_Mask": 4,
+      "F_Paste": 0,
+      "PTH": 2
+    }
+  }
+}

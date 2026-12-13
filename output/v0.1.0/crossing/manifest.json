@@ -1,0 +1,38 @@
+{
+  "board": "crossing",
+  "checks": [
+    "terminal_connectivity",
+    "copper_gap",
+    "copper_edge",
+    "plated_holes",
+    "rectangular_profile",
+    "mask_and_paste"
+  ],
+  "engine": "0.1.0",
+  "format": 1,
+  "sha256": {
+    "B_Cu.gbr": "ab014447a4a6e3817210e915d0bdbdcf0745a2bca2f5ea0997251d65fe8ed8fd",
+    "B_Mask.gbr": "ba234eae4f4296dd2e8e127eebb7310b7ba39617494621c581daef2e8482e09b",
+    "Edge_Cuts.gbr": "aa40be2b31eb29929e17c08718895f1e755072a257ba9876ddb9307482445f60",
+    "F_Cu.gbr": "d582da7bdef0b1f55de1f728ad3bee27ba074310cadeea07445c2801ad4027f0",
+    "F_Mask.gbr": "32d996c1bc6662aee25869d55c0b0eb19b465c0b22dcb823a13d3230ee55ea2c",
+    "F_Paste.gbr": "00b207bc883ccac5d179a558c25caf9d7e92547c9d31b99872c606cf8dbdda7d",
+    "PTH.drl": "90c5caaa3c1145022e2ac27d658a1d8e905f52ed59e28502707618f8ffb1c1ef",
+    "board.svg": "432dd66c5942ebd74446b4febe4f436bb4f0f27efbcc68a6dca64d1b115f4711",
+    "bom.csv": "238e27036c317aa128a3a598070ffb148737208f864cb14c40e50d3ccd86be40",
+    "placement.csv": "13506a81eb76b2929ac3de5836b9e4bf4ca2b39c31d1c36030b2ea1e5d193978",
+    "routes.json": "d3e64a7d968cdac1d208096c8446899962de528ec90a2c00a6f27781eaac095c",
+    "schematic.svg": "b90797136c4ede1984daaa2468d6883cebeeba9510e9cf6a69bbdcb9801855e9",
+    "source.board": "de288e1670f851c2aaf60022bd90277f1c0bbbf640b8b9c4c747cae2264f7b95"
+  },
+  "status": "candidate",
+  "unchecked": [
+    "electrical_function",
+    "bom_and_footprints",
+    "thermal",
+    "signal_integrity",
+    "factory_dfm",
+    "physical_tests"
+  ],
+  "views": true
+}
