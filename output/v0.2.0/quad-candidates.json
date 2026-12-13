@@ -1,0 +1,48 @@
+{
+  "best": 4,
+  "candidates": [
+    {
+      "length_um": 419082,
+      "score_um": 475082,
+      "variant": 4,
+      "vias": 14
+    },
+    {
+      "length_um": 646940,
+      "score_um": 762940,
+      "variant": 5,
+      "vias": 29
+    }
+  ],
+  "failures": [
+    {
+      "error": "E_ROUTE no path to U1.7 on this grid with existing tracks net=A4",
+      "variant": 0
+    },
+    {
+      "error": "E_ROUTE no path to U1.15 on this grid with existing tracks net=B4",
+      "variant": 1
+    },
+    {
+      "error": "E_ROUTE no path to U1.12 on this grid with existing tracks net=VCC",
+      "variant": 2
+    },
+    {
+      "error": "E_ROUTE no path to U1.31 on this grid with existing tracks net=E4",
+      "variant": 3
+    },
+    {
+      "error": "E_ROUTE no path to U1.7 on this grid with existing tracks net=A4",
+      "variant": 6
+    },
+    {
+      "error": "E_ROUTE no path to U1.23 on this grid with existing tracks net=D4",
+      "variant": 7
+    }
+  ],
+  "release": false,
+  "route_solves": 8,
+  "status": "ranked",
+  "tried": 8,
+  "via_cost_um": 4000
+}

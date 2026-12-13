@@ -1,6 +1,11 @@
-use crate::model::*;
+use crate::{
+    footprint::{self, Pattern},
+    model::*,
+    place::{self, Placement},
+};
 use std::collections::{BTreeMap, BTreeSet};
 
+pub const ANALOG: &str = include_str!("../examples/analog.board");
 pub const SPEC: &str = include_str!("../examples/filter.board");
 
 fn ident(s: &str) -> Res<String> {
@@ -13,7 +18,7 @@ fn ident(s: &str) -> Res<String> {
     }
     Ok(s.into())
 }
-fn dimension(s: &str) -> Res<i32> {
+pub(crate) fn dimension(s: &str) -> Res<i32> {
     let err = || format!("E_UNIT expected 0..200mm with at most 3 decimal places: {s:?}");
     let number = s.trim().strip_suffix("mm").ok_or_else(err)?;
     let (a, b) = number.split_once('.').unwrap_or((number, ""));
@@ -80,6 +85,13 @@ fn parse_rules(s: &str) -> Res<Rules> {
             "edge" => r.edge = dimension(v)?,
             "via" => r.via = dimension(v)?,
             "drill" => r.drill = dimension(v)?,
+            "angles" => {
+                r.diagonal = match v {
+                    "45" => true,
+                    "90" => false,
+                    _ => return Err("E_RULE angles=45|90".into()),
+                }
+            }
             "vias" => {
                 r.vias = match v {
                     "on" => true,
@@ -105,22 +117,16 @@ fn parse_rules(s: &str) -> Res<Rules> {
     }
     Ok(r)
 }
-#[derive(Debug)]
-enum Placement {
-    Fixed(Pt),
-    Near(String, i32),
-}
-fn part(id: &str, s: &str) -> Res<(Part, Placement)> {
+fn part(id: &str, s: &str, library: &BTreeMap<String, Pattern>) -> Res<(Part, Placement)> {
     let mut ops = s.split('|').map(str::trim);
     let mut values = call(ops.next().unwrap_or_default(), "part")?.split(',');
     let kind = quoted(values.next().unwrap_or_default())?;
     let value = values.next().map(quoted).transpose()?.unwrap_or_default();
-    if values.next().is_some()
-        || !matches!(
-            kind.as_str(),
-            "R0805" | "C0805" | "TP" | "HDR2" | "HDR3" | "HDR4" | "HDR5" | "HDR6" | "HDR8"
-        )
-    {
+    let pattern = library
+        .get(&kind)
+        .cloned()
+        .or_else(|| footprint::builtin(&kind));
+    if values.next().is_some() || (pattern.is_none() && !footprint::legacy(&kind)) {
         return Err(format!(
             "E_LIBRARY unsupported footprint or arguments on {id}"
         ));
@@ -141,6 +147,18 @@ fn part(id: &str, s: &str) -> Res<(Part, Placement)> {
             });
         } else if op.starts_with("at(") && pose.is_none() {
             pose = Some(Placement::Fixed(coords(call(op, "at")?)?));
+        } else if op.starts_with("auto(") && pose.is_none() {
+            let args = call(op, "auto")?;
+            let area = if args.is_empty() {
+                None
+            } else {
+                let dims = args.split(',').map(dimension).collect::<Res<Vec<_>>>()?;
+                if dims.len() != 4 {
+                    return Err("E_AREA auto(xmin,ymin,xmax,ymax)".into());
+                }
+                Some((Pt(dims[0], dims[1]), Pt(dims[2], dims[3])))
+            };
+            pose = Some(Placement::Auto(area, true));
         } else if op.starts_with("near(") && pose.is_none() {
             let (pin, m) = pair(call(op, "near")?, ',')?;
             let d = dimension(m.strip_prefix("max=").ok_or("E_SYNTAX near(pin,max=...)")?)?;
@@ -152,7 +170,11 @@ fn part(id: &str, s: &str) -> Res<(Part, Placement)> {
             return Err(format!("E_PLACEMENT unknown or repeated operation {op}"));
         }
     }
+    if let Some(Placement::Auto(_, free)) = &mut pose {
+        *free = rot.is_none()
+    }
     let p = Part {
+        pattern,
         id: ident(id)?,
         kind,
         value,
@@ -161,119 +183,8 @@ fn part(id: &str, s: &str) -> Res<(Part, Placement)> {
     };
     Ok((
         p,
-        pose.ok_or_else(|| format!("E_PLACEMENT {id} needs at or near"))?,
+        pose.ok_or_else(|| format!("E_PLACEMENT {id} needs at, auto or near"))?,
     ))
-}
-
-fn footprint(p: &Part) -> (Vec<Pad>, Shape) {
-    let mut pads = vec![];
-    let mut add = |offset: Pt, size: Pt, round: bool, drill: i32| {
-        let wh = size.rotate(p.rot);
-        pads.push(Pad {
-            id: format!("{}.{}", p.id, pads.len() + 1),
-            at: p.center.plus(offset.rotate(p.rot)),
-            size: Pt(wh.0.abs(), wh.1.abs()),
-            round,
-            drill,
-            net: String::new(),
-        });
-    };
-    let (offset, size) = match p.kind.as_str() {
-        "R0805" | "C0805" => {
-            for x in [-1000, 1000] {
-                add(Pt(x, 0), Pt(1200, 1400), false, 0)
-            }
-            (Pt(0, 0), Pt(3600, 1800))
-        }
-        "TP" => {
-            add(Pt(0, 0), Pt(1200, 1200), true, 0);
-            (Pt(0, 0), Pt(1600, 1600))
-        }
-        _ => {
-            let count = i32::from(p.kind.as_bytes()[3] - b'0');
-            for j in 0..count {
-                add(Pt(0, -2000 * j), Pt(1400, 1400), true, 800)
-            }
-            (Pt(0, 1000 * (1 - count)), Pt(2200, 2000 * count + 200))
-        }
-    };
-    let size = size.rotate(p.rot);
-    (
-        pads,
-        Shape::rect(
-            p.center.plus(offset.rotate(p.rot)),
-            Pt(size.0.abs(), size.1.abs()),
-        ),
-    )
-}
-
-fn place(
-    b: &mut Board,
-    p: &mut Part,
-    pose: &Placement,
-    bodies: &mut Vec<(Shape, String)>,
-) -> Res<()> {
-    let grid = b.rules.grid;
-    let mut candidates = Vec::new();
-    match pose {
-        Placement::Fixed(at) => candidates.push((0, *at)),
-        Placement::Near(pin, d) => {
-            let refpos = b.pad(pin)?.at;
-            let offset = footprint(p).0[0].at;
-            for i in -d / grid..=d / grid {
-                for j in -d / grid..=d / grid {
-                    let delta = Pt(i * grid, j * grid);
-                    let d2 = delta.d2(Pt(0, 0));
-                    if d2 <= i64::from(*d).pow(2) {
-                        candidates.push((d2, refpos.plus(delta).minus(offset)))
-                    }
-                }
-            }
-            candidates.sort_unstable();
-        }
-    }
-    let mut reason = String::new();
-    for (_, at) in candidates {
-        p.center = at;
-        let (pads, body) = footprint(p);
-        if !body.inside(b.size, 0) || pads.iter().any(|t| !t.shape().inside(b.size, b.rules.edge)) {
-            reason = format!("E_EDGE {} outside board or edge clearance", p.id);
-            continue;
-        }
-        if pads
-            .iter()
-            .any(|t| t.at.0 % grid != 0 || t.at.1 % grid != 0)
-        {
-            return Err(format!("E_GRID {} pads must align to {}mm", p.id, mm(grid)));
-        }
-        if let Some((_, other)) = bodies.iter().find(|(s, _)| body.touches(*s)) {
-            reason = format!("E_OVERLAP {} courtyard intersects {}", p.id, other);
-            continue;
-        }
-        if let Some(other) = b.pads.iter().find(|old| {
-            pads.iter()
-                .any(|new| old.shape().too_close(new.shape(), b.rules.gap))
-        }) {
-            reason = format!("E_GAP {} too close to {}", p.id, other.id);
-            continue;
-        }
-        bodies.push((body, p.id.clone()));
-        b.pads.extend(pads);
-        if let Placement::Near(pin, max) = pose {
-            b.checks.push((format!("{}.1", p.id), pin.clone(), *max))
-        }
-        b.parts.push(p.clone());
-        return Ok(());
-    }
-    Err(if let Placement::Near(pin, max) = pose {
-        format!(
-            "E_NEAR no local placement for {}.1 near {pin} within {}mm, last conflict: {reason}",
-            p.id,
-            mm(*max)
-        )
-    } else {
-        reason
-    })
 }
 
 pub fn parse(text: &str) -> Res<Board> {
@@ -288,11 +199,15 @@ pub fn parse(text: &str) -> Res<Board> {
         pads: vec![],
         nets: BTreeMap::new(),
         checks: vec![],
+        variant: 0,
+        pour: None,
     };
     let mut parts = vec![];
     let mut ids = BTreeSet::new();
     let mut wiring = vec![];
     let mut has_rules = false;
+    let mut has_variant = false;
+    let mut library = BTreeMap::new();
     for (idx, line) in text.trim_start_matches('\u{feff}').lines().enumerate() {
         let s = line.split('#').next().unwrap_or_default().trim();
         if s.is_empty() {
@@ -310,6 +225,29 @@ pub fn parse(text: &str) -> Res<Board> {
                 if call(layers, "layers")? != "2" {
                     return Err("E_LAYERS two layers supported".into());
                 }
+            } else if let Some(s) = s.strip_prefix("footprint ") {
+                let (k, v) = pair(s, '=')?;
+                let name = ident(k)?;
+                if k.starts_with("HDR")
+                    || footprint::legacy(k)
+                    || footprint::builtin(k).is_some()
+                    || library.insert(name, Pattern::parse(v)?).is_some()
+                {
+                    return Err(format!("E_LIBRARY duplicate or reserved footprint {k}"));
+                }
+            } else if let Some(s) = s.strip_prefix("pour ") {
+                let (k, v) = pair(s, '=')?;
+                if b.pour.is_some() {
+                    return Err("E_POUR one pour supported".into());
+                }
+                b.pour = Some((
+                    ident(k)?,
+                    match v {
+                        "top" => 1,
+                        "bottom" => 2,
+                        _ => return Err("E_POUR use top or bottom".into()),
+                    },
+                ));
             } else if let Some(s) = s.strip_prefix("rules ") {
                 if has_rules {
                     return Err("E_RULE duplicate rules".into());
@@ -324,7 +262,17 @@ pub fn parse(text: &str) -> Res<Board> {
                 b.checks.push((p.into(), q.into(), dimension(max)?));
             } else {
                 let (lhs, rhs) = pair(s, '=')?;
-                if lhs.starts_with("net ") || lhs == "nc" {
+                if lhs == "variant" {
+                    if has_variant {
+                        return Err("E_VARIANT duplicate variant".into());
+                    }
+                    b.variant = rhs
+                        .parse::<u8>()
+                        .ok()
+                        .filter(|n| *n < 8)
+                        .ok_or("E_VARIANT expected 0..7")?;
+                    has_variant = true;
+                } else if lhs.starts_with("net ") || lhs == "nc" {
                     let net = if lhs == "nc" {
                         None
                     } else {
@@ -345,7 +293,7 @@ pub fn parse(text: &str) -> Res<Board> {
                     if !ids.insert(lhs) {
                         return Err(format!("E_NAME repeated part {lhs}"));
                     }
-                    parts.push(part(lhs, rhs)?);
+                    parts.push(part(lhs, rhs, &library)?);
                 }
             }
             Ok(())
@@ -359,14 +307,10 @@ pub fn parse(text: &str) -> Res<Board> {
     if parts.len() > 96 || (b.size.0 / grid + 1) * (b.size.1 / grid + 1) > 400000 {
         return Err("E_LIMIT 96 parts or 400000 grid cells per layer".into());
     }
-    let mut bodies = vec![];
-    parts.sort_by_key(|(_, pose)| matches!(pose, Placement::Near(..)));
-    for (mut p, pose) in parts {
-        place(&mut b, &mut p, &pose, &mut bodies)?
+    if wiring.iter().map(|(_, pins, _)| pins.len()).sum::<usize>() > 256 {
+        return Err("E_LIMIT 256 terminals".into());
     }
-    if b.pads.len() > 256 {
-        return Err("E_LIMIT 256 pads".into());
-    }
+    place::solve(&mut b, parts, &wiring)?;
     for (a, z, d) in &b.checks {
         let d2 = b.pad(a)?.at.d2(b.pad(z)?.at);
         if d2 > i64::from(*d).pow(2) {
@@ -406,6 +350,11 @@ pub fn parse(text: &str) -> Res<Board> {
     }
     if b.nets.is_empty() {
         return Err("E_NET no connections".into());
+    }
+    if let Some((ref name, _)) = b.pour
+        && !b.nets.contains_key(name)
+    {
+        return Err(format!("E_POUR unknown net {name}"));
     }
     Ok(b)
 }

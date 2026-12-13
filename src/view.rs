@@ -37,6 +37,14 @@ pub fn pcb(d: &Design) -> String {
         b.size.1
     )
     .unwrap();
+    if let Some((net, l)) = &b.pour {
+        let color = if *l == 2 { "#754553" } else { "#bc9751" };
+        writeln!(s,r#"<g stroke="{color}" stroke-width="{}" stroke-linecap="round" opacity="0.45"><title>{net} pour on layer {l}</title>"#,b.rules.width).unwrap();
+        for (a, z) in &d.fill {
+            writeln!(s, r#"<path d="M{} {}H{}"/>"#, a.0, a.1, z.0).unwrap();
+        }
+        s.push_str("</g>\n");
+    }
     for (layer, col) in [(2, "#fd8cb0"), (1, "#f2bc64")] {
         for (n, r) in &d.routes {
             for &(a, c, l) in &r.lines {
@@ -84,10 +92,20 @@ pub fn pcb(d: &Design) -> String {
     }
     for p in &b.parts {
         let Pt(x, y) = p.center;
-        let (dx, dy) = if p.kind.starts_with("HDR") {
+        if p.pattern.is_some() {
+            let (_, body) = crate::footprint::geometry(p);
+            let pin = b.pad(&format!("{}.1", p.id)).unwrap();
+            writeln!(s,r##"<rect x="{}" y="{}" width="{}" height="{}" fill="none" stroke="#9cf9ec" stroke-width="36" stroke-dasharray="145 90"/><circle cx="{}" cy="{}" r="90" fill="#313036"><title>Pin 1</title></circle>"##,
+                body.lo.0,body.lo.1,body.hi.0-body.lo.0,body.hi.1-body.lo.1,pin.at.0,pin.at.1).unwrap();
+        }
+        let (dx, dy) = if p.pattern.is_some() {
+            (0, -200)
+        } else if p.kind.starts_with("HDR") {
             (if x > b.size.0 / 2 { -1550 } else { 0 }, 1100)
         } else if p.rot % 180 != 0 {
-            (-1700, -200)
+            (if x < b.size.0 / 2 { -1700 } else { 1700 }, -200)
+        } else if p.kind == "C0805" && y < b.size.1 / 2 {
+            (0, -1350)
         } else {
             (0, 1010)
         };
@@ -114,7 +132,14 @@ pub fn schematic(b: &Board) -> String {
             .filter(|t| t.id.split_once('.').unwrap().0 == p.id)
             .collect();
         let header = p.kind.starts_with("HDR");
-        let height = if header { pins.len() * 27 + 55 } else { 106 };
+        let rows = pins.len().div_ceil(2);
+        let height = if p.pattern.is_some() {
+            rows * 27 + 67
+        } else if header {
+            pins.len() * 27 + 55
+        } else {
+            106
+        };
         bottom[col] += height;
         writeln!(
             body,
@@ -125,7 +150,31 @@ pub fn schematic(b: &Board) -> String {
             p.id, p.value, p.kind
         )
         .unwrap();
-        if header {
+        if p.pattern.is_some() {
+            writeln!(
+                body,
+                r#"<rect x="164" y="32" width="88" height="{}"/>"#,
+                rows * 27
+            )
+            .unwrap();
+            for (index, pin) in pins.iter().enumerate() {
+                let left = index < rows;
+                let row = if left { index } else { pins.len() - index - 1 };
+                let yy = row * 27 + 46;
+                let name = if pin.net.starts_with('~') {
+                    "NC"
+                } else {
+                    &pin.net
+                };
+                let (edge, leg, cx, tx, anchor) = if left {
+                    (164, 132, 181, 124, "end")
+                } else {
+                    (252, 284, 235, 292, "start")
+                };
+                let font = (190 / name.len().max(1)).min(14);
+                writeln!(body,r#"<path d="M{edge} {yy}H{leg}"/><text stroke="none" x="{cx}" y="{}" text-anchor="middle">{}</text><text stroke="none" class="net" x="{tx}" y="{}" font-size="{font}" text-anchor="{anchor}">{name}</text>"#,yy+5,index+1,yy+5).unwrap();
+            }
+        } else if header {
             writeln!(
                 body,
                 r#"<rect x="118" y="29" width="52" height="{}"/>"#,

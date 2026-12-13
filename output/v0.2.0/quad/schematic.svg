@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 1149" width="920" height="1149">
+    <rect width="100%" height="100%" fill="#f7f9f7"/>
+    <style>text{font-family:Consolas,monospace;fill:#19333c}.id{font-weight:bold}.net{fill:#006c69}.sub{fill:#476671}</style>
+    <text x="28" y="35" font-size="20" class="id">quad   /   SCHEMATIC</text>
+    <text x="28" y="59" font-size="13" class="sub">Equal net labels are connected. NC = intentionally open. Pin numbers follow the footprint.</text>
+    <path d="M28 75 H892" stroke="#c5d5d2"/>
+<g transform="translate(28 98)" font-size="14">
+        <text x="4" y="15" class="id">J1   </text>
+        <text x="412" y="15" class="sub" text-anchor="end">HDR8</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<rect x="118" y="29" width="52" height="216"/>
+<path d="M170 43h42"/><text stroke="none" x="144" y="48" text-anchor="middle">1</text><text stroke="none" class="net" x="222" y="48">A0</text>
+<path d="M170 70h42"/><text stroke="none" x="144" y="75" text-anchor="middle">2</text><text stroke="none" class="net" x="222" y="75">A1</text>
+<path d="M170 97h42"/><text stroke="none" x="144" y="102" text-anchor="middle">3</text><text stroke="none" class="net" x="222" y="102">A2</text>
+<path d="M170 124h42"/><text stroke="none" x="144" y="129" text-anchor="middle">4</text><text stroke="none" class="net" x="222" y="129">VCC</text>
+<path d="M170 151h42"/><text stroke="none" x="144" y="156" text-anchor="middle">5</text><text stroke="none" class="net" x="222" y="156">GND</text>
+<path d="M170 178h42"/><text stroke="none" x="144" y="183" text-anchor="middle">6</text><text stroke="none" class="net" x="222" y="183">A3</text>
+<path d="M170 205h42"/><text stroke="none" x="144" y="210" text-anchor="middle">7</text><text stroke="none" class="net" x="222" y="210">A4</text>
+<path d="M170 232h42"/><text stroke="none" x="144" y="237" text-anchor="middle">8</text><text stroke="none" class="net" x="222" y="237">A5</text>
+</g><path d="M0 254H416" stroke="#d6e2df"/></g>
+<g transform="translate(473 98)" font-size="14">
+        <text x="4" y="15" class="id">J2   </text>
+        <text x="412" y="15" class="sub" text-anchor="end">HDR8</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<rect x="118" y="29" width="52" height="216"/>
+<path d="M170 43h42"/><text stroke="none" x="144" y="48" text-anchor="middle">1</text><text stroke="none" class="net" x="222" y="48">B0</text>
+<path d="M170 70h42"/><text stroke="none" x="144" y="75" text-anchor="middle">2</text><text stroke="none" class="net" x="222" y="75">B1</text>
+<path d="M170 97h42"/><text stroke="none" x="144" y="102" text-anchor="middle">3</text><text stroke="none" class="net" x="222" y="102">B2</text>
+<path d="M170 124h42"/><text stroke="none" x="144" y="129" text-anchor="middle">4</text><text stroke="none" class="net" x="222" y="129">VCC</text>
+<path d="M170 151h42"/><text stroke="none" x="144" y="156" text-anchor="middle">5</text><text stroke="none" class="net" x="222" y="156">GND</text>
+<path d="M170 178h42"/><text stroke="none" x="144" y="183" text-anchor="middle">6</text><text stroke="none" class="net" x="222" y="183">B3</text>
+<path d="M170 205h42"/><text stroke="none" x="144" y="210" text-anchor="middle">7</text><text stroke="none" class="net" x="222" y="210">B4</text>
+<path d="M170 232h42"/><text stroke="none" x="144" y="237" text-anchor="middle">8</text><text stroke="none" class="net" x="222" y="237">B5</text>
+</g><path d="M0 254H416" stroke="#d6e2df"/></g>
+<g transform="translate(28 369)" font-size="14">
+        <text x="4" y="15" class="id">J3   </text>
+        <text x="412" y="15" class="sub" text-anchor="end">HDR8</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<rect x="118" y="29" width="52" height="216"/>
+<path d="M170 43h42"/><text stroke="none" x="144" y="48" text-anchor="middle">1</text><text stroke="none" class="net" x="222" y="48">D0</text>
+<path d="M170 70h42"/><text stroke="none" x="144" y="75" text-anchor="middle">2</text><text stroke="none" class="net" x="222" y="75">D1</text>
+<path d="M170 97h42"/><text stroke="none" x="144" y="102" text-anchor="middle">3</text><text stroke="none" class="net" x="222" y="102">D2</text>
+<path d="M170 124h42"/><text stroke="none" x="144" y="129" text-anchor="middle">4</text><text stroke="none" class="net" x="222" y="129">VCC</text>
+<path d="M170 151h42"/><text stroke="none" x="144" y="156" text-anchor="middle">5</text><text stroke="none" class="net" x="222" y="156">GND</text>
+<path d="M170 178h42"/><text stroke="none" x="144" y="183" text-anchor="middle">6</text><text stroke="none" class="net" x="222" y="183">D3</text>
+<path d="M170 205h42"/><text stroke="none" x="144" y="210" text-anchor="middle">7</text><text stroke="none" class="net" x="222" y="210">D4</text>
+<path d="M170 232h42"/><text stroke="none" x="144" y="237" text-anchor="middle">8</text><text stroke="none" class="net" x="222" y="237">D5</text>
+</g><path d="M0 254H416" stroke="#d6e2df"/></g>
+<g transform="translate(473 369)" font-size="14">
+        <text x="4" y="15" class="id">J4   </text>
+        <text x="412" y="15" class="sub" text-anchor="end">HDR8</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<rect x="118" y="29" width="52" height="216"/>
+<path d="M170 43h42"/><text stroke="none" x="144" y="48" text-anchor="middle">1</text><text stroke="none" class="net" x="222" y="48">E0</text>
+<path d="M170 70h42"/><text stroke="none" x="144" y="75" text-anchor="middle">2</text><text stroke="none" class="net" x="222" y="75">E1</text>
+<path d="M170 97h42"/><text stroke="none" x="144" y="102" text-anchor="middle">3</text><text stroke="none" class="net" x="222" y="102">E2</text>
+<path d="M170 124h42"/><text stroke="none" x="144" y="129" text-anchor="middle">4</text><text stroke="none" class="net" x="222" y="129">VCC</text>
+<path d="M170 151h42"/><text stroke="none" x="144" y="156" text-anchor="middle">5</text><text stroke="none" class="net" x="222" y="156">GND</text>
+<path d="M170 178h42"/><text stroke="none" x="144" y="183" text-anchor="middle">6</text><text stroke="none" class="net" x="222" y="183">E3</text>
+<path d="M170 205h42"/><text stroke="none" x="144" y="210" text-anchor="middle">7</text><text stroke="none" class="net" x="222" y="210">E4</text>
+<path d="M170 232h42"/><text stroke="none" x="144" y="237" text-anchor="middle">8</text><text stroke="none" class="net" x="222" y="237">E5</text>
+</g><path d="M0 254H416" stroke="#d6e2df"/></g>
+<g transform="translate(28 640)" font-size="14">
+        <text x="4" y="15" class="id">U1   Demo32</text>
+        <text x="412" y="15" class="sub" text-anchor="end">QFP32</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<rect x="164" y="32" width="88" height="432"/>
+<path d="M164 46H132"/><text stroke="none" x="181" y="51" text-anchor="middle">1</text><text stroke="none" class="net" x="124" y="51" font-size="14" text-anchor="end">A0</text>
+<path d="M164 73H132"/><text stroke="none" x="181" y="78" text-anchor="middle">2</text><text stroke="none" class="net" x="124" y="78" font-size="14" text-anchor="end">A1</text>
+<path d="M164 100H132"/><text stroke="none" x="181" y="105" text-anchor="middle">3</text><text stroke="none" class="net" x="124" y="105" font-size="14" text-anchor="end">A2</text>
+<path d="M164 127H132"/><text stroke="none" x="181" y="132" text-anchor="middle">4</text><text stroke="none" class="net" x="124" y="132" font-size="14" text-anchor="end">VCC</text>
+<path d="M164 154H132"/><text stroke="none" x="181" y="159" text-anchor="middle">5</text><text stroke="none" class="net" x="124" y="159" font-size="14" text-anchor="end">GND</text>
+<path d="M164 181H132"/><text stroke="none" x="181" y="186" text-anchor="middle">6</text><text stroke="none" class="net" x="124" y="186" font-size="14" text-anchor="end">A3</text>
+<path d="M164 208H132"/><text stroke="none" x="181" y="213" text-anchor="middle">7</text><text stroke="none" class="net" x="124" y="213" font-size="14" text-anchor="end">A4</text>
+<path d="M164 235H132"/><text stroke="none" x="181" y="240" text-anchor="middle">8</text><text stroke="none" class="net" x="124" y="240" font-size="14" text-anchor="end">A5</text>
+<path d="M164 262H132"/><text stroke="none" x="181" y="267" text-anchor="middle">9</text><text stroke="none" class="net" x="124" y="267" font-size="14" text-anchor="end">B0</text>
+<path d="M164 289H132"/><text stroke="none" x="181" y="294" text-anchor="middle">10</text><text stroke="none" class="net" x="124" y="294" font-size="14" text-anchor="end">B1</text>
+<path d="M164 316H132"/><text stroke="none" x="181" y="321" text-anchor="middle">11</text><text stroke="none" class="net" x="124" y="321" font-size="14" text-anchor="end">B2</text>
+<path d="M164 343H132"/><text stroke="none" x="181" y="348" text-anchor="middle">12</text><text stroke="none" class="net" x="124" y="348" font-size="14" text-anchor="end">VCC</text>
+<path d="M164 370H132"/><text stroke="none" x="181" y="375" text-anchor="middle">13</text><text stroke="none" class="net" x="124" y="375" font-size="14" text-anchor="end">GND</text>
+<path d="M164 397H132"/><text stroke="none" x="181" y="402" text-anchor="middle">14</text><text stroke="none" class="net" x="124" y="402" font-size="14" text-anchor="end">B3</text>
+<path d="M164 424H132"/><text stroke="none" x="181" y="429" text-anchor="middle">15</text><text stroke="none" class="net" x="124" y="429" font-size="14" text-anchor="end">B4</text>
+<path d="M164 451H132"/><text stroke="none" x="181" y="456" text-anchor="middle">16</text><text stroke="none" class="net" x="124" y="456" font-size="14" text-anchor="end">B5</text>
+<path d="M252 451H284"/><text stroke="none" x="235" y="456" text-anchor="middle">17</text><text stroke="none" class="net" x="292" y="456" font-size="14" text-anchor="start">D0</text>
+<path d="M252 424H284"/><text stroke="none" x="235" y="429" text-anchor="middle">18</text><text stroke="none" class="net" x="292" y="429" font-size="14" text-anchor="start">D1</text>
+<path d="M252 397H284"/><text stroke="none" x="235" y="402" text-anchor="middle">19</text><text stroke="none" class="net" x="292" y="402" font-size="14" text-anchor="start">D2</text>
+<path d="M252 370H284"/><text stroke="none" x="235" y="375" text-anchor="middle">20</text><text stroke="none" class="net" x="292" y="375" font-size="14" text-anchor="start">VCC</text>
+<path d="M252 343H284"/><text stroke="none" x="235" y="348" text-anchor="middle">21</text><text stroke="none" class="net" x="292" y="348" font-size="14" text-anchor="start">GND</text>
+<path d="M252 316H284"/><text stroke="none" x="235" y="321" text-anchor="middle">22</text><text stroke="none" class="net" x="292" y="321" font-size="14" text-anchor="start">D3</text>
+<path d="M252 289H284"/><text stroke="none" x="235" y="294" text-anchor="middle">23</text><text stroke="none" class="net" x="292" y="294" font-size="14" text-anchor="start">D4</text>
+<path d="M252 262H284"/><text stroke="none" x="235" y="267" text-anchor="middle">24</text><text stroke="none" class="net" x="292" y="267" font-size="14" text-anchor="start">D5</text>
+<path d="M252 235H284"/><text stroke="none" x="235" y="240" text-anchor="middle">25</text><text stroke="none" class="net" x="292" y="240" font-size="14" text-anchor="start">E0</text>
+<path d="M252 208H284"/><text stroke="none" x="235" y="213" text-anchor="middle">26</text><text stroke="none" class="net" x="292" y="213" font-size="14" text-anchor="start">E1</text>
+<path d="M252 181H284"/><text stroke="none" x="235" y="186" text-anchor="middle">27</text><text stroke="none" class="net" x="292" y="186" font-size="14" text-anchor="start">E2</text>
+<path d="M252 154H284"/><text stroke="none" x="235" y="159" text-anchor="middle">28</text><text stroke="none" class="net" x="292" y="159" font-size="14" text-anchor="start">VCC</text>
+<path d="M252 127H284"/><text stroke="none" x="235" y="132" text-anchor="middle">29</text><text stroke="none" class="net" x="292" y="132" font-size="14" text-anchor="start">GND</text>
+<path d="M252 100H284"/><text stroke="none" x="235" y="105" text-anchor="middle">30</text><text stroke="none" class="net" x="292" y="105" font-size="14" text-anchor="start">E3</text>
+<path d="M252 73H284"/><text stroke="none" x="235" y="78" text-anchor="middle">31</text><text stroke="none" class="net" x="292" y="78" font-size="14" text-anchor="start">E4</text>
+<path d="M252 46H284"/><text stroke="none" x="235" y="51" text-anchor="middle">32</text><text stroke="none" class="net" x="292" y="51" font-size="14" text-anchor="start">E5</text>
+</g><path d="M0 482H416" stroke="#d6e2df"/></g>
+<g transform="translate(473 640)" font-size="14">
+        <text x="4" y="15" class="id">C1   100nF</text>
+        <text x="412" y="15" class="sub" text-anchor="end">C0805</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<path d="M130 55H203M203 39V71M213 39V71M213 55H286"/>
+<text x="120" y="60" text-anchor="end" class="net" stroke="none">VCC</text><text x="143" y="47" stroke="none" font-size="11">1</text>
+<text x="296" y="60" text-anchor="start" class="net" stroke="none">GND</text><text x="265" y="47" stroke="none" font-size="11">2</text>
+</g><path d="M0 89H416" stroke="#d6e2df"/></g>
+<g transform="translate(473 746)" font-size="14">
+        <text x="4" y="15" class="id">C2   100nF</text>
+        <text x="412" y="15" class="sub" text-anchor="end">C0805</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<path d="M130 55H203M203 39V71M213 39V71M213 55H286"/>
+<text x="120" y="60" text-anchor="end" class="net" stroke="none">VCC</text><text x="143" y="47" stroke="none" font-size="11">1</text>
+<text x="296" y="60" text-anchor="start" class="net" stroke="none">GND</text><text x="265" y="47" stroke="none" font-size="11">2</text>
+</g><path d="M0 89H416" stroke="#d6e2df"/></g>
+<g transform="translate(473 852)" font-size="14">
+        <text x="4" y="15" class="id">C3   100nF</text>
+        <text x="412" y="15" class="sub" text-anchor="end">C0805</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<path d="M130 55H203M203 39V71M213 39V71M213 55H286"/>
+<text x="120" y="60" text-anchor="end" class="net" stroke="none">VCC</text><text x="143" y="47" stroke="none" font-size="11">1</text>
+<text x="296" y="60" text-anchor="start" class="net" stroke="none">GND</text><text x="265" y="47" stroke="none" font-size="11">2</text>
+</g><path d="M0 89H416" stroke="#d6e2df"/></g>
+<g transform="translate(473 958)" font-size="14">
+        <text x="4" y="15" class="id">C4   100nF</text>
+        <text x="412" y="15" class="sub" text-anchor="end">C0805</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<path d="M130 55H203M203 39V71M213 39V71M213 55H286"/>
+<text x="120" y="60" text-anchor="end" class="net" stroke="none">VCC</text><text x="143" y="47" stroke="none" font-size="11">1</text>
+<text x="296" y="60" text-anchor="start" class="net" stroke="none">GND</text><text x="265" y="47" stroke="none" font-size="11">2</text>
+</g><path d="M0 89H416" stroke="#d6e2df"/></g>
+</svg>

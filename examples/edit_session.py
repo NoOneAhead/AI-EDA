@@ -53,7 +53,15 @@ def demo():
             call("export", base=moved["rev"], dir="filter_run1", views=True)
             check = subprocess.check_output([ENGINE, "verify", "filter_run1"], cwd=workdir)
             print("verify", check.decode().strip())
-            call("tx", action="rollback", tag="original", base=moved["rev"])
+            # A second design can be ranked without overwriting the first.
+            other = (ROOT / "examples/analog.board").read_text(encoding="utf-8")
+            ranked = call("explore", base=moved["rev"], code=other, via_cost_um=0)
+            chosen = call("eval", base=ranked["rev"], batch=ranked["batch"],
+                          variant=ranked["best"])
+            if not chosen.get("from_explore") or chosen["length_um"] != ranked["candidates"][0]["length_um"]:
+                raise RuntimeError("Candidate selection failed")
+            call("export", base=chosen["rev"], dir="analog_run1", views=True)
+            call("tx", action="rollback", tag="original", base=chosen["rev"])
             if call("inspect", target="R1")["pins"][0]["at_um"] != [11000, 18000]:
                 raise RuntimeError("Restore failed")
         finally:

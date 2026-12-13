@@ -9,6 +9,8 @@ use std::{
 
 const FILTER: &str = include_str!("../examples/filter.board");
 const FOUR: &str = include_str!("../examples/filter4.board");
+const ANALOG: &str = include_str!("../examples/analog.board");
+const QUAD: &str = include_str!("../examples/quad.board");
 const CROSS: &str = include_str!("../examples/crossing.board");
 const EXE: &str = env!("CARGO_BIN_EXE_aieda");
 
@@ -212,13 +214,12 @@ fn session_is_atomic_and_reuses_routes() {
             rpc("initialize", json!({"protocolVersion":"2025-06-18"}))["protocolVersion"],
             "2025-06-18"
         );
-        assert_eq!(
-            rpc("tools/list", json!({}))["tools"]
-                .as_array()
-                .unwrap()
-                .len(),
-            4
-        );
+        let tools = rpc("tools/list", json!({}));
+        let names = tools["tools"].as_array().unwrap();
+        assert_eq!(names.len(), 5);
+        for name in ["eval", "explore", "inspect", "tx", "export"] {
+            assert!(names.iter().any(|t| t["name"] == name));
+        }
         let mut call = |name: &str, args: Value, ok: bool| -> Value {
             let result = rpc("tools/call", json!({"name":name,"arguments":args}));
             assert_eq!(result["isError"], !ok, "{result}");
@@ -267,7 +268,235 @@ fn session_is_atomic_and_reuses_routes() {
             call("inspect", json!({"topic":"source"}), true)["code"],
             FILTER
         );
+        let trial = call(
+            "explore",
+            json!({"base":5,"code":ANALOG,"count":5,"via_cost_um":0}),
+            true,
+        );
+        assert_eq!(trial["rev"], 5);
+        assert_eq!(trial["best"], 4);
+        assert_eq!(call("inspect", json!({}), true)["board"], "filter");
+        assert_eq!(
+            call("explore", json!({"base":3,"count":2}), false)["rev"],
+            5
+        );
+        let chosen = call(
+            "eval",
+            json!({"base":5,"batch":trial["batch"],"variant":trial["best"]}),
+            true,
+        );
+        assert_eq!(chosen["from_explore"], true);
+        assert_eq!(
+            call(
+                "eval",
+                json!({"base":6,"batch":trial["batch"],"variant":4}),
+                false
+            )["rev"],
+            6
+        );
+        assert_eq!(chosen["length_um"], trial["candidates"][0]["length_um"]);
+        let same = call("explore", json!({"base":6,"count":1}), true);
+        assert_eq!(same["rev"], 6);
+        assert_eq!(
+            call(
+                "eval",
+                json!({"base":6,"batch":same["batch"],"variant":4}),
+                false
+            )["rev"],
+            6
+        );
+        let replay = call("eval", json!({"base":6,"variant":0}), true);
+        assert_eq!(replay["length_um"], same["candidates"][0]["length_um"]);
+        assert_eq!(replay["reused_nets"], 0);
+        assert_eq!(replay["from_explore"], true);
+        let failed = call("eval", json!({"base":7,"variant":8}), false);
+        assert_eq!(failed["rev"], 7);
+        let constrained = call(
+            "eval",
+            json!({"base":7,"patch":{"R1":"part(\"R0805\", \"1k\") | auto(3.4mm,10mm,9.2mm,17mm)"}}),
+            true,
+        );
+        assert_eq!(constrained["changed_routes"], json!(["A", "INPUT"]));
+        assert_eq!(constrained["reused_nets"], 6);
+        assert_eq!(constrained["parts_delta"], json!(["R1"]));
+        let moved = call(
+            "eval",
+            json!({"base":8,"patch":{"R1":"part(\"R0805\", \"1k\") | at(7mm, 13mm)"}}),
+            true,
+        );
+        assert_eq!(moved["reused_nets"], 0);
+        assert_eq!(moved["changed_count"], 8);
+        assert!(
+            moved["parts_delta"]
+                .as_array()
+                .unwrap()
+                .contains(&json!("U1"))
+        );
+        assert!(moved["pour"]["strokes"].as_u64().unwrap() > 0);
     }
     drop(stdin);
     assert!(proc.wait().unwrap().success());
+}
+
+#[test]
+fn diagonal_length_direction_and_readback() {
+    let code = "board diag = rect(14mm,14mm) | layers(2)
+rules angles=45
+A = part(\"TP\") | at(2mm,2mm)
+B = part(\"TP\") | at(12mm,12mm)
+net N = [A.1,B.1]";
+    let out = run(&["eval", "-"], code, true);
+    assert_eq!(out["length_um"], 14142);
+    assert_eq!(out["diagonals"], 1);
+    assert_eq!(
+        run(&["eval", "-"], &code.replace("45", "90"), true)["length_um"],
+        20000
+    );
+    rejects(&code.replace("45", "60"), "E_RULE");
+    let files = Bundle::make(code, false);
+    files.tamper(
+        "F_Cu.gbr",
+        "X12000000Y12000000D01",
+        "X12000000Y11999000D01",
+        "E_ANGLE",
+    );
+    files.tamper("source.board", "angles=45", "angles=90", "E_ANGLE");
+}
+
+#[test]
+fn exact_footprint_centers_and_routed_entries() {
+    let info = run(&["inspect", "-", "U1"], ANALOG, true);
+    let pins = info["pins"].as_array().unwrap();
+    assert_eq!(pins.len(), 8);
+    assert_eq!(
+        pins[0]["at_um"][1].as_i64().unwrap() - pins[1]["at_um"][1].as_i64().unwrap(),
+        1270
+    );
+    for pin in pins {
+        for i in 0..2 {
+            let x = pin["entry_um"][i].as_i64().unwrap();
+            assert_eq!(x % 200, 0);
+            assert!(
+                (x - pin["at_um"][i].as_i64().unwrap()).abs() * 2
+                    <= pin["size_um"][i].as_i64().unwrap()
+            );
+        }
+    }
+    let c = run(&["inspect", "-", "C1"], ANALOG, true);
+    assert!(c["limits"][0]["actual_um"].as_f64().unwrap() <= 4000.);
+    rejects(&ANALOG.replace("dual(8", "dual(9"), "E_PATTERN");
+    rejects(&ANALOG.replace("1.27mm", "0.7mm"), "E_GAP");
+    rejects(&ANALOG.replace("1.27mm", "1.271mm"), "E_PATTERN");
+    rejects(
+        &ANALOG.replace("auto(7mm, 4mm, 23mm, 16mm)", "auto(7mm,4mm,8mm,5mm)"),
+        "E_AUTO",
+    );
+    rejects(&ANALOG.replace("23mm, 16mm", "31mm,16mm"), "E_AREA");
+    rejects(
+        &ANALOG.replace("angles=45", "angles=45 grid=0.2mm"),
+        "E_RULE",
+    );
+    rejects(
+        &format!("{ANALOG}\nrequire distance(U1.1,J1.1) <= 1mm"),
+        "E_AUTO",
+    );
+}
+
+#[test]
+fn families_rotate_and_exposed_pad_is_electrical() {
+    for (kind, count) in [
+        ("SOIC8", 8),
+        ("SOT23", 3),
+        ("SOT23_5", 5),
+        ("SOT23_6", 6),
+        ("QFP32", 32),
+        ("QFN16", 17),
+    ] {
+        let nc = (2..=count)
+            .map(|i| format!("U1.{i}"))
+            .collect::<Vec<_>>()
+            .join(",");
+        let code = format!(
+            "board ic = rect(24mm,24mm) | layers(2)
+rules angles=45
+U1 = part(\"{kind}\") | at(12mm,12mm) | rotate(90)
+TP1 = part(\"TP\") | at(3mm,3mm)
+net A = [U1.1,TP1.1]
+nc = [{nc}]"
+        );
+        let info = run(&["inspect", "-", "U1"], &code, true);
+        assert_eq!(info["pins"].as_array().unwrap().len(), count);
+        assert_eq!(info["angle"], 90);
+        if kind == "QFN16" {
+            assert_eq!(info["pins"][16]["at_um"], json!([12000, 12000]));
+            rejects(&code.replace(",U1.17", ""), "E_UNASSIGNED");
+        }
+        if kind == "SOIC8" {
+            assert_eq!(info["pins"][0]["at_um"], json!([10095, 9300]));
+            assert_eq!(info["pins"][0]["size_um"], json!([600, 1600]));
+        }
+        let files = Bundle::make(&code, true);
+        assert!(
+            files
+                .file("placement.csv")
+                .contains("U1,12.000,12.000,90,Top")
+        );
+        assert_eq!(files.file("F_Paste.gbr").matches("D03*").count(), count);
+    }
+}
+
+#[test]
+fn pour_drops_islands_and_rejects_wrong_layer() {
+    let code = "board islands = rect(20mm,10mm) | layers(2)
+P = part(\"TP\") | at(3mm,3mm)
+Q = part(\"TP\") | at(3mm,7mm)
+A = part(\"TP\") | at(10mm,1mm)
+B = part(\"TP\") | at(10mm,9mm)
+net GND = [P.1,Q.1]
+net WALL = [A.1,B.1]
+pour GND = top";
+    let files = Bundle::make(code, false);
+    let routes: Value = serde_json::from_str(&files.file("routes.json")).unwrap();
+    let spans = routes["pour"]["strokes"].as_array().unwrap();
+    assert!(spans.len() > 50);
+    assert!(spans.iter().all(|v| v[2].as_i64().unwrap() <= 9600));
+    files.tamper("F_Cu.gbr", "G04 AI-EDA pour*\n", "", "E_POUR");
+    files.tamper("source.board", "pour GND", "pour WALL", "E_POUR");
+    rejects(&code.replace("top", "bottom"), "E_POUR");
+    rejects(&code.replace("pour GND", "pour UNKNOWN"), "E_POUR");
+    rejects(&format!("{code}\npour GND = bottom"), "E_POUR");
+}
+
+#[test]
+fn variants_rank_replay_and_deduplicate() {
+    let r = run(&["explore", "-", "8"], ANALOG, true);
+    assert_eq!(r["tried"], 8);
+    assert_eq!(r["best"], 0);
+    assert_eq!(r, run(&["explore", "-", "8"], ANALOG, true));
+    let wire = run(&["explore", "-", "8", "0"], ANALOG, true);
+    assert_eq!(wire["best"], 4);
+    let chosen = run(&["eval", "-", "--variant", "4"], ANALOG, true);
+    assert_eq!(chosen["length_um"], wire["candidates"][0]["length_um"]);
+    assert_eq!(chosen["vias"], wire["candidates"][0]["vias"]);
+    let same = run(&["explore", "-"], FOUR, true);
+    assert_eq!(same["route_solves"], 2);
+    assert_eq!(same["candidates"][0]["equivalent"], json!([1, 2, 3]));
+    assert_eq!(
+        run(&["explore", "-"], "invalid", true)["status"],
+        "no_candidate"
+    );
+    run(&["explore", "-", "9"], ANALOG, false);
+    run(&["eval", "-", "--variant", "8"], ANALOG, false);
+    rejects(&format!("{ANALOG}\nvariant = 1\nvariant = 2"), "E_VARIANT");
+}
+
+#[test]
+fn quad_exports_a_replayable_layout() {
+    let b = Bundle::make(QUAD, true);
+    assert_eq!(b.file("F_Paste.gbr").matches("D03*").count(), 40);
+    assert!(b.file("B_Cu.gbr").contains("G04 AI-EDA pour*"));
+    assert!(b.file("schematic.svg").contains(">32</text>"));
+    assert_eq!(run(&["inspect", "-"], QUAD, true)["pads"], 72);
+    let failed = run(&["eval", "-", "--variant", "0"], QUAD, false);
+    assert!(failed["error"].as_str().unwrap().contains("E_ROUTE"));
 }

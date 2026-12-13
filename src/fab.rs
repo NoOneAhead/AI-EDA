@@ -115,6 +115,12 @@ fn film(d: &Design, k: usize) -> String {
                     f.flash(at, true, Pt(b.rules.via, b.rules.via))
                 }
             }
+            if b.pour.as_ref().is_some_and(|(_, layer)| *layer == mask) {
+                f.body.push_str("G04 AI-EDA pour*\n");
+                for &(a, z) in &d.fill {
+                    f.line(a, z, b.rules.width);
+                }
+            }
         }
     }
     f.finish()
@@ -181,7 +187,12 @@ fn routes(d: &Design) -> String {
         let vias: Vec<_> = r.vias.iter().map(|at| [at.0, at.1]).collect();
         all.insert(n, json!({"segments":lines,"vias":vias}));
     }
-    json!({"unit":"um","layers":{"1":"top","2":"bottom"},"routes":all}).to_string()
+    let mut out = json!({"unit":"um","layers":{"1":"top","2":"bottom"},"routes":all});
+    if let Some((net, layer)) = &d.board.pour {
+        out["pour"] = json!({"net":net,"layer":layer,"width_um":d.board.rules.width,
+            "strokes":d.fill.iter().map(|(a,z)|[a.0,a.1,z.0,z.1]).collect::<Vec<_>>()});
+    }
+    out.to_string()
 }
 
 pub fn hash(s: &str) -> String {

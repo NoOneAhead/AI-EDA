@@ -1,0 +1,43 @@
+# Four-sided breakout fixture with a synthetic 32-pin device.
+# Selected by explore. Override with --variant 0 to reproduce a blocked A4.
+variant = 4
+board quad = rect(32mm, 32mm) | layers(2)
+rules grid=0.2mm width=0.2mm gap=0.2mm angles=45
+
+J1 = part("HDR8") | at(2.4mm, 23mm)
+J2 = part("HDR8") | at(9mm, 2.4mm) | rotate(90)
+J3 = part("HDR8") | at(29.6mm, 9mm) | rotate(180)
+J4 = part("HDR8") | at(23mm, 29.6mm) | rotate(270)
+U1 = part("QFP32", "Demo32") | auto(9mm, 9mm, 23mm, 23mm)
+C1 = part("C0805", "100nF") | rotate(270) | near(U1.4, max=4mm)
+C2 = part("C0805", "100nF") | near(U1.12, max=4mm)
+C3 = part("C0805", "100nF") | rotate(90) | near(U1.20, max=4mm)
+C4 = part("C0805", "100nF") | rotate(180) | near(U1.28, max=4mm)
+
+net A0 = [J1.1, U1.1]
+net A1 = [J1.2, U1.2]
+net A2 = [J1.3, U1.3]
+net A3 = [J1.6, U1.6]
+net A4 = [J1.7, U1.7]
+net A5 = [J1.8, U1.8]
+net B0 = [J2.1, U1.9]
+net B1 = [J2.2, U1.10]
+net B2 = [J2.3, U1.11]
+net B3 = [J2.6, U1.14]
+net B4 = [J2.7, U1.15]
+net B5 = [J2.8, U1.16]
+net D0 = [J3.1, U1.17]
+net D1 = [J3.2, U1.18]
+net D2 = [J3.3, U1.19]
+net D3 = [J3.6, U1.22]
+net D4 = [J3.7, U1.23]
+net D5 = [J3.8, U1.24]
+net E0 = [J4.1, U1.25]
+net E1 = [J4.2, U1.26]
+net E2 = [J4.3, U1.27]
+net E3 = [J4.6, U1.30]
+net E4 = [J4.7, U1.31]
+net E5 = [J4.8, U1.32]
+net VCC = [J1.4, C1.1, U1.4, J2.4, C2.1, U1.12, J3.4, C3.1, U1.20, J4.4, C4.1, U1.28]
+net GND = [J1.5, C1.2, U1.5, J2.5, C2.2, U1.13, J3.5, C3.2, U1.21, J4.5, C4.2, U1.29]
+pour GND = bottom

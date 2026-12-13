@@ -83,6 +83,7 @@ fn drill(data: &str) -> Res<Vec<(Pt, i32)>> {
 
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
 enum Mark {
+    BeginPour,
     Flash(Pt, bool, Pt),
     Line(Pt, Pt, i32),
 }
@@ -153,6 +154,10 @@ fn read(data: &str, type_id: usize) -> Res<Vec<Mark>> {
         let line = line
             .strip_suffix('*')
             .ok_or("E_GERBER missing terminator")?;
+        if line == "G04 AI-EDA pour" && type_id < 2 && pos.is_none() {
+            marks.push(Mark::BeginPour);
+            continue;
+        }
         if line == "M02" {
             end = true;
             continue;
@@ -169,7 +174,7 @@ fn read(data: &str, type_id: usize) -> Res<Vec<Mark>> {
             "02" => pos = Some(at),
             "01" if round => {
                 let from: Pt = pos.take().ok_or("E_GERBER missing move")?;
-                if from == at || from.0 != at.0 && from.1 != at.1 {
+                if from == at {
                     return Err("E_GERBER unsupported line".into());
                 }
                 marks.push(Mark::Line(from, at, size.0))
@@ -234,9 +239,20 @@ pub fn verify(b: &Board, files: &Files) -> Res<()> {
         for &(p, _) in &extras {
             expected.push(Mark::Flash(p, true, Pt(b.rules.via, b.rules.via)))
         }
+        let mut pouring = false;
         for mark in marks {
             let shape = match mark {
+                Mark::BeginPour => {
+                    if pouring || b.pour.as_ref().is_none_or(|(_, layer)| *layer != l) {
+                        return Err("E_POUR unexpected pour".into());
+                    }
+                    pouring = true;
+                    continue;
+                }
                 Mark::Flash(at, round, size) => {
+                    if pouring {
+                        return Err("E_POUR unexpected aperture".into());
+                    }
                     let Some(i) = expected.iter().position(|v| *v == mark) else {
                         return Err(format!(
                             "E_FLASH unexpected pad or missing drill near {at:?}"
@@ -252,6 +268,16 @@ pub fn verify(b: &Board, files: &Files) -> Res<()> {
                 Mark::Line(a, z, d) => {
                     if d != b.rules.width {
                         return Err("E_WIDTH changed track width".into());
+                    }
+                    let Pt(dx, dy) = a.minus(z);
+                    if dx != 0 && dy != 0 && (!b.rules.diagonal || dx.abs() != dy.abs()) {
+                        return Err("E_ANGLE illegal track direction".into());
+                    }
+                    if pouring {
+                        if dy != 0 || dx >= 0 {
+                            return Err("E_POUR invalid line".into());
+                        }
+                        art.poured.push(art.copper.len());
                     }
                     Shape::stroke(a, z, d)
                 }

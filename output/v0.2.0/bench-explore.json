@@ -1,0 +1,85 @@
+{
+  "filter4": {
+    "best": {
+      "equivalent": [
+        1,
+        2,
+        3
+      ],
+      "length_um": 190800,
+      "score_um": 190800,
+      "variant": 0,
+      "vias": 0
+    },
+    "route_solves": 2,
+    "failed": 0,
+    "explore_8": {
+      "n": 12,
+      "p50_ms": 12.1518,
+      "p95_ms": 15.3062
+    },
+    "select_cached": {
+      "n": 12,
+      "p50_ms": 0.1425,
+      "p95_ms": 0.3972
+    },
+    "rebuild": {
+      "n": 12,
+      "p50_ms": 4.2523,
+      "p95_ms": 7.9509
+    },
+    "last_result_bytes": 301
+  },
+  "analog": {
+    "best": {
+      "length_um": 103159,
+      "score_um": 107159,
+      "variant": 0,
+      "vias": 1
+    },
+    "route_solves": 8,
+    "failed": 0,
+    "explore_8": {
+      "n": 12,
+      "p50_ms": 31.2898,
+      "p95_ms": 35.7771
+    },
+    "select_cached": {
+      "n": 12,
+      "p50_ms": 0.1086,
+      "p95_ms": 0.2269
+    },
+    "rebuild": {
+      "n": 12,
+      "p50_ms": 6.4779,
+      "p95_ms": 7.2839
+    },
+    "last_result_bytes": 619
+  },
+  "quad": {
+    "best": {
+      "length_um": 419082,
+      "score_um": 475082,
+      "variant": 4,
+      "vias": 14
+    },
+    "route_solves": 8,
+    "failed": 6,
+    "explore_8": {
+      "n": 12,
+      "p50_ms": 357.3629,
+      "p95_ms": 386.726
+    },
+    "select_cached": {
+      "n": 12,
+      "p50_ms": 0.2084,
+      "p95_ms": 0.5394
+    },
+    "rebuild": {
+      "n": 12,
+      "p50_ms": 25.9284,
+      "p95_ms": 34.2859
+    },
+    "last_result_bytes": 799
+  }
+}

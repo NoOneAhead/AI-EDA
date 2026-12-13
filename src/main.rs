@@ -1,9 +1,13 @@
 mod check;
 mod engine;
+mod explore;
 mod fab;
+mod fill;
+mod footprint;
 mod lang;
 mod mcp;
 mod model;
+mod place;
 mod readback;
 mod route;
 mod view;
@@ -18,22 +22,63 @@ use std::{
     process::ExitCode,
 };
 
-const USAGE: &str = "aieda spec | eval FILE | inspect FILE [part|net] | export FILE --out NEW_DIR [--views] | verify DIR | mcp";
+const USAGE: &str = "aieda spec [analog] | eval FILE | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to eval, inspect or export to replay a candidate.";
 fn cli(args: &[String]) -> Res<Value> {
-    let load = |file: &str| -> Res<Snapshot> {
-        let code = if file == "-" {
-            let mut text = String::new();
-            io::stdin()
-                .take(131073)
-                .read_to_string(&mut text)
-                .map_err(|e| e.to_string())?;
-            text
+    let read = |file: &str| -> Res<String> {
+        let mut text = String::new();
+        let input: Box<dyn Read> = if file == "-" {
+            Box::new(io::stdin())
         } else {
-            fs::read_to_string(file).map_err(|e| format!("E_IO {file} {e}"))?
+            Box::new(fs::File::open(file).map_err(|e| format!("E_IO {file} {e}"))?)
+        };
+        input
+            .take(131073)
+            .read_to_string(&mut text)
+            .map_err(|e| format!("E_IO {file} {e}"))?;
+        if text.len() > 131072 {
+            return Err("E_LIMIT source exceeds 128 KiB".into());
+        }
+        Ok(text)
+    };
+    let mut params = args.to_vec();
+    let mut id = None;
+    if params
+        .first()
+        .is_some_and(|s| matches!(s.as_str(), "eval" | "inspect" | "export"))
+        && let Some(i) = params
+            .iter()
+            .enumerate()
+            .skip(2)
+            .find_map(|(i, s)| (s == "--variant").then_some(i))
+    {
+        id = Some(
+            params
+                .get(i + 1)
+                .and_then(|s| s.parse::<u64>().ok())
+                .ok_or("E_VARIANT expected 0..7")?,
+        );
+        params.drain(i..i + 2);
+    }
+    let args = params.as_slice();
+    let load = |file: &str| -> Res<Snapshot> {
+        let code = read(file)?;
+        let code = if let Some(n) = id {
+            explore::select(&code, n)?
+        } else {
+            code
         };
         Snapshot::build(code, None)
     };
     match args {
+        [cmd, file, rest @ ..] if cmd == "explore" && rest.len() <= 2 => {
+            let number = |i: usize, default: u64| {
+                rest.get(i).map_or(Ok(default), |s| {
+                    s.parse::<u64>()
+                        .map_err(|_| "E_ARGUMENT expected unsigned integer")
+                })
+            };
+            explore::search(&read(file)?, number(0, 8)?, number(1, 4000)?).map(|(report, _)| report)
+        }
         [cmd, file] if cmd == "eval" => Ok(load(file)?.summary()),
         [cmd, file, rest @ ..] if cmd == "inspect" && rest.len() < 2 => {
             load(file)?.inspect(rest.first().map(String::as_str))
@@ -55,7 +100,10 @@ fn main() -> ExitCode {
     match args.first().map(String::as_str) {
         None | Some("-h" | "--help" | "help") => println!("{USAGE}"),
         Some("--version" | "-V") => println!("aieda {}", env!("CARGO_PKG_VERSION")),
-        Some("spec") => print!("{}", lang::SPEC),
+        Some("spec") if args.len() == 1 => print!("{}", lang::SPEC),
+        Some("spec") if args.get(1).is_some_and(|s| s == "analog") && args.len() == 2 => {
+            print!("{}", lang::ANALOG)
+        }
         Some("mcp") if args.len() == 1 => mcp::serve(),
 
         _ => match cli(&args) {

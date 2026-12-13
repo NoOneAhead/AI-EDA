@@ -15,10 +15,26 @@ impl Snapshot {
     pub fn summary(&self) -> Value {
         let d = &self.d;
         let b = &d.board;
-        json!({"status":"candidate","board":b.name,"parts":b.parts.len(),"nets":b.nets.len(),
+        let mut report = json!({"status":"candidate","board":b.name,"parts":b.parts.len(),"nets":b.nets.len(),
             "vias":d.routes.values().map(|v|v.vias.len()).sum::<usize>(),
             "length_um":d.routes.values().map(Route::length).sum::<i32>(),
-            "reused_nets":d.reused,"checks":"connectivity+geometry","release":false})
+            "reused_nets":d.reused,"checks":"connectivity+geometry","release":false});
+        if b.variant != 0 || b.rules.diagonal || b.pour.is_some() {
+            report["variant"] = json!(b.variant)
+        }
+        if b.rules.diagonal {
+            report["diagonals"] = json!(
+                d.routes
+                    .values()
+                    .flat_map(|v| &v.lines)
+                    .filter(|(a, b, _)| a.0 != b.0 && a.1 != b.1)
+                    .count()
+            )
+        }
+        if let Some((net, l)) = &b.pour {
+            report["pour"] = json!({"net":net,"layer":l,"strokes":d.fill.len()})
+        }
+        report
     }
     pub fn inspect(&self, target: Option<&str>) -> Res<Value> {
         let b = &self.d.board;
@@ -28,7 +44,15 @@ impl Snapshot {
                     .pads
                     .iter()
                     .filter(|t| t.id.split_once('.').unwrap().0 == p.id)
-                    .map(|t| json!({"id":t.id,"at_um":[t.at.0,t.at.1],"net":t.net}))
+                    .map(|t| {
+                        let mut v = json!({"id":t.id,"at_um":[t.at.0,t.at.1],"net":t.net});
+                        if p.pattern.is_some() {
+                            let Pt(x, y) = t.entry(b.rules.grid);
+                            v["entry_um"] = json!([x, y]);
+                            v["size_um"] = json!([t.size.0, t.size.1]);
+                        }
+                        v
+                    })
                     .collect();
                 let limits: Vec<_> = b
                     .checks
@@ -40,7 +64,7 @@ impl Snapshot {
                     })
                     .collect();
                 return Ok(
-                    json!({"id":p.id,"footprint":p.kind,"value":p.value,"angle":p.rot,"pins":pins,"limits":limits}),
+                    json!({"id":p.id,"footprint":p.kind,"value":p.value,"angle":p.rot,"center_um":[p.center.0,p.center.1],"pins":pins,"limits":limits}),
                 );
             }
             if let Some(pins) = b.nets.get(id) {
@@ -55,7 +79,7 @@ impl Snapshot {
             return Err(format!("E_TARGET unknown reference or net {id}"));
         }
         Ok(
-            json!({"board":b.name,"size_um":[b.size.0,b.size.1],"parts":b.parts.iter().map(|p|&p.id).collect::<Vec<_>>(),
+            json!({"board":b.name,"variant":b.variant,"angles":if b.rules.diagonal {45}else{90},"size_um":[b.size.0,b.size.1],"parts":b.parts.iter().map(|p|&p.id).collect::<Vec<_>>(),
             "nets":b.nets.keys().collect::<Vec<_>>(),"pads":b.pads.len(),"checks":b.checks.len()}),
         )
     }

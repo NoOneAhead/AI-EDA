@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 pub struct Artwork {
     pub copper: Vec<(Shape, u8)>,
     pub holes: Vec<(Pt, i32)>,
+    pub poured: Vec<usize>,
 }
 impl Artwork {
     pub fn push(&mut self, shape: Shape, mask: u8) {
@@ -91,6 +92,16 @@ pub fn verify(b: &Board, a: &Artwork) -> Res<()> {
             return Err(format!("E_OPEN {} at {}", p.net, p.id));
         }
     }
+    if let Some((net, layer)) = &b.pour {
+        if a.poured.is_empty() {
+            return Err("E_POUR missing copper pour".into());
+        }
+        for &idx in &a.poured {
+            if cu[idx].1 != *layer || roots.get(&groups.root(idx)) != Some(&net) {
+                return Err(format!("E_POUR disconnected or wrong net {net}"));
+            }
+        }
+    }
     for (i, &(x, l)) in cu.iter().enumerate() {
         let root = groups.root(i);
         if !roots.contains_key(&root) {
@@ -119,6 +130,12 @@ pub fn design(d: &Design) -> Res<()> {
         }
         for &p in &route.vias {
             a.holes.push((p, d.board.rules.drill))
+        }
+    }
+    if let Some((_, layer)) = d.board.pour {
+        for &(p, q) in &d.fill {
+            a.poured.push(a.copper.len());
+            a.push(Shape::stroke(p, q, d.board.rules.width), layer);
         }
     }
     verify(&d.board, &a)

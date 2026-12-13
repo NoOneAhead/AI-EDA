@@ -1,0 +1,272 @@
+//! Deterministic, bounded placement. A part's reference moves on the grid.
+//! Actual SMT pads retain their exact offsets from the reference.
+use crate::{footprint::geometry, model::*};
+
+pub type Wire<'a> = (Option<String>, Vec<&'a str>, usize);
+#[derive(Debug)]
+pub enum Placement {
+    Fixed(Pt),
+    Near(String, i32),
+    Auto(Option<(Pt, Pt)>, bool),
+}
+
+struct Layout<'a> {
+    board: &'a mut Board,
+    bodies: Vec<(Shape, String)>,
+    budget: usize,
+    diversify: bool,
+}
+fn validate(pads: &[Pad], r: &Rules) -> Res<()> {
+    for (i, pad) in pads.iter().enumerate() {
+        if !pad.shape().touches(Shape::circle(pad.entry(r.grid), 0)) {
+            return Err(format!(
+                "E_GRID {} has no grid point inside pad, use finer grid",
+                pad.id
+            ));
+        }
+        if let Some(other) = pads[..i]
+            .iter()
+            .find(|o| o.shape().too_close(pad.shape(), r.gap))
+        {
+            return Err(format!("E_GAP {} and {} in footprint", pad.id, other.id));
+        }
+    }
+    Ok(())
+}
+impl Layout<'_> {
+    fn fits(&self, pads: &[Pad], body: Shape, at: Pt) -> Result<(), &'static str> {
+        let b = &self.board;
+        let courtyard = body.shifted(at);
+        if !courtyard.inside(b.size, 0) {
+            return Err("E_EDGE");
+        }
+        if self.bodies.iter().any(|(s, _)| courtyard.touches(*s)) {
+            return Err("E_OVERLAP");
+        }
+        for p in pads {
+            let shape = p.shape().shifted(at);
+            if !shape.inside(b.size, b.rules.edge) {
+                return Err("E_EDGE");
+            }
+            if b.pads
+                .iter()
+                .any(|other| shape.too_close(other.shape(), b.rules.gap))
+            {
+                return Err("E_GAP");
+            }
+        }
+        Ok(())
+    }
+    fn auto(
+        &mut self,
+        p: &mut Part,
+        area: Option<(Pt, Pt)>,
+        free: bool,
+        wiring: &[Wire<'_>],
+    ) -> Res<Pt> {
+        let (lo, hi) = area.unwrap_or((Pt(0, 0), self.board.size));
+        if lo.0 >= hi.0 || lo.1 >= hi.1 || hi.0 > self.board.size.0 || hi.1 > self.board.size.1 {
+            return Err(format!("E_AREA invalid bounds for {}", p.id));
+        }
+        let g = self.board.rules.grid;
+        let mut options = vec![];
+        let mut failure = String::new();
+        for rot in if free {
+            vec![0, 90, 180, 270]
+        } else {
+            vec![p.rot]
+        } {
+            p.rot = rot;
+            let (pads, body) = geometry(p);
+            if let Err(e) = validate(&pads, &self.board.rules) {
+                failure = e;
+                continue;
+            }
+            let mut links = Vec::new();
+            for (name, pins, _) in wiring {
+                if name.is_none() {
+                    continue;
+                }
+                for pin in &pads {
+                    if !pins.contains(&pin.id.as_str()) {
+                        continue;
+                    }
+                    let targets: Vec<_> = pins
+                        .iter()
+                        .filter_map(|s| self.board.pad(s).ok().map(|other| other.at))
+                        .collect();
+                    if !targets.is_empty() {
+                        links.push((pin.at, targets))
+                    }
+                }
+            }
+            let mut limits = vec![];
+            for (a, b, d) in &self.board.checks {
+                for (pin, target) in [(a, b), (b, a)] {
+                    if let Some(local) = pads.iter().find(|p| p.id == *pin)
+                        && let Ok(other) = self.board.pad(target)
+                    {
+                        limits.push((local.at, other.at, i64::from(*d).pow(2)));
+                    }
+                }
+            }
+            let ceil = |n: i32| (n + g - 1) / g;
+            let x0 = ceil(lo.0 - body.lo.0);
+            let y0 = ceil(lo.1 - body.lo.1);
+            let x1 = (hi.0 - body.hi.0).div_euclid(g);
+            let y1 = (hi.1 - body.hi.1).div_euclid(g);
+            if x1 < x0 || y1 < y0 {
+                continue;
+            }
+            let center = Pt((lo.0 + hi.0) / 2, (lo.1 + hi.1) / 2);
+            // First search the whole region on a coarse lattice, then refine
+            // around the best point. If blocked, refine the whole lattice.
+            let mut step = ((x1 - x0).max(y1 - y0) / 24).max(1);
+            let mut best: Option<(i64, i64, Pt)> = None;
+            let (mut xa, mut xb, mut ya, mut yb) = (x0, x1, y0, y1);
+            loop {
+                for x in (xa..=xb).step_by(step as usize) {
+                    for y in (ya..=yb).step_by(step as usize) {
+                        if self.budget == 0 {
+                            return Err("E_BUDGET auto placement search exhausted".into());
+                        }
+                        self.budget -= 1;
+                        let at = Pt(x * g, y * g);
+                        if limits.iter().any(|&(a, b, d)| at.plus(a).d2(b) > d) {
+                            continue;
+                        }
+                        let score = links
+                            .iter()
+                            .map(|(o, targets)| {
+                                targets.iter().map(|t| at.plus(*o).d2(*t)).min().unwrap()
+                            })
+                            .sum::<i64>();
+                        let key = (score, at.d2(center), at);
+                        if best.is_some_and(|prev| prev <= key) {
+                            continue;
+                        }
+                        if self.fits(&pads, body, at).is_ok() {
+                            best = Some(key)
+                        }
+                    }
+                }
+                if step == 1 {
+                    break;
+                }
+                if let Some((_, _, at)) = best {
+                    xa = x0.max(at.0 / g - step);
+                    xb = x1.min(at.0 / g + step);
+                    ya = y0.max(at.1 / g - step);
+                    yb = y1.min(at.1 / g + step);
+                }
+                step = (step / 2).max(1);
+            }
+            if let Some((cost, tie, at)) = best {
+                options.push((cost, tie, rot, at))
+            }
+        }
+        if options.is_empty() {
+            return Err(format!(
+                "E_AUTO {} no legal placement in area with current constraints {failure}",
+                p.id
+            ));
+        }
+        options.sort_unstable();
+        let rank = if self.diversify && options.len() > 1 {
+            self.diversify = false;
+            self.board.variant as usize % 4 % options.len()
+        } else {
+            0
+        };
+        let (_, _, rot, at) = options[rank];
+        p.rot = rot;
+        Ok(at)
+    }
+
+    fn place(&mut self, mut p: Part, pose: Placement, wiring: &[Wire<'_>]) -> Res<()> {
+        let grid = self.board.rules.grid;
+        let at = match pose {
+            Placement::Fixed(at) => {
+                if at != at.snap(grid) {
+                    return Err(format!(
+                        "E_GRID {} reference must align to {}mm",
+                        p.id,
+                        mm(grid)
+                    ));
+                }
+                at
+            }
+            Placement::Near(pin, d) => {
+                let refpos = self.board.pad(&pin)?.at;
+                let (pads, body) = geometry(&p);
+                validate(&pads, &self.board.rules)?;
+                let target = refpos.minus(pads[0].at);
+                let origin = target.snap(grid);
+                let radius = d / grid + 1;
+                let mut choices = vec![];
+                for i in -radius..=radius {
+                    for j in -radius..=radius {
+                        let at = origin.plus(Pt(i * grid, j * grid));
+                        let d2 = at.d2(target);
+                        if d2 <= i64::from(d).pow(2) {
+                            choices.push((d2, at))
+                        }
+                    }
+                }
+                choices.sort_unstable();
+                let at = choices
+                    .into_iter()
+                    .find(|&(_, at)| self.fits(&pads, body, at).is_ok())
+                    .ok_or_else(|| {
+                        format!(
+                            "E_NEAR no legal position for {}.1 near {pin} within {}mm",
+                            p.id,
+                            mm(d)
+                        )
+                    })?
+                    .1;
+                self.board.checks.push((format!("{}.1", p.id), pin, d));
+                at
+            }
+            Placement::Auto(area, free) => self.auto(&mut p, area, free, wiring)?,
+        };
+        let (mut pads, body) = geometry(&p);
+        validate(&pads, &self.board.rules)?;
+        self.fits(&pads, body, at).map_err(|code| {
+            let other = self
+                .bodies
+                .iter()
+                .find(|(s, _)| s.touches(body.shifted(at)))
+                .map_or("", |(_, id)| id.as_str());
+            format!("{code} {} at {at:?} {other}", p.id)
+        })?;
+        for pin in &mut pads {
+            pin.at = pin.at.plus(at)
+        }
+        if self.board.pads.len() + pads.len() > 256 {
+            return Err("E_LIMIT 256 pads".into());
+        }
+        p.center = at;
+        self.bodies.push((body.shifted(at), p.id.clone()));
+        self.board.pads.extend(pads);
+        self.board.parts.push(p);
+        Ok(())
+    }
+}
+pub fn solve(b: &mut Board, mut parts: Vec<(Part, Placement)>, wiring: &[Wire<'_>]) -> Res<()> {
+    parts.sort_by_key(|(_, pose)| match pose {
+        Placement::Fixed(_) => 0,
+        Placement::Auto(..) => 1,
+        Placement::Near(..) => 2,
+    });
+    let mut layout = Layout {
+        board: b,
+        bodies: vec![],
+        budget: 2_000_000,
+        diversify: true,
+    };
+    for (p, pose) in parts {
+        layout.place(p, pose, wiring)?
+    }
+    Ok(())
+}

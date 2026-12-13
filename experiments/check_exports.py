@@ -1,4 +1,5 @@
-"""Optional second-parser smoke test for the three example CAM bundles."""
+"""Optional second-parser smoke test for the example CAM bundles."""
+from collections import Counter
 from importlib.metadata import version
 import json
 from pathlib import Path
@@ -24,6 +25,26 @@ def check_example(base, w, h, holes, paste):
     for side in ("F_Cu", "B_Cu"):
         centers = {(p.x, p.y) for p in films[side].objects if hasattr(p, "x")}
         assert all((o.x, o.y) in centers for o in drill.objects), (base, side)
+    # Check physical plotter strokes with a separate parser, including
+    # diagonal tracks and fill. These five fixtures have 0.2 mm trace width.
+    geom = json.loads((base / "routes.json").read_text(encoding="utf-8"))
+    expected = Counter(tuple(seg) for route in geom["routes"].values() for seg in route["segments"])
+    if "pour" in geom:
+        area = geom["pour"]
+        assert area["width_um"] == 200
+        expected.update((*s, area["layer"]) for s in area["strokes"])
+    actual = Counter()
+    for layer, name in enumerate(("F_Cu", "B_Cu"), start=1):
+        for line in films[name].objects:
+            if not hasattr(line, "x1"):
+                continue
+            assert line.polarity_dark and abs(line.aperture.diameter - 0.2) < 1e-9
+            coords = [round(x * 1000) for x in (line.x1, line.y1, line.x2, line.y2)]
+            dx, dy = abs(coords[0] - coords[2]), abs(coords[1] - coords[3])
+            assert dx == 0 or dy == 0 or dx == dy
+            actual[(*coords, layer)] += 1
+    assert actual == expected, (base, len(actual), len(expected))
+    counts["checked_strokes"] = sum(actual.values())
     return counts
 
 
@@ -31,11 +52,13 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("This check needs assertions. Run without -O.")
     root = Path(__file__).resolve().parents[1]
-    source = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "output/v0.1.0"
+    source = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "output/v0.2.0"
     cases = {
         "filter": (40, 26, 12, 8),
         "filter4": (40, 26, 12, 16),
         "crossing": (20, 20, 2, 0),
     }
+    if source.name != "v0.1.0":
+        cases.update(analog=(30, 20, 9, 14), quad=(32, 32, 46, 40))
     counts = {name: check_example(source / name, *spec) for name, spec in cases.items()}
     print(json.dumps(dict(parser="Gerbonara " + version("gerbonara"), counts=counts), indent=2))

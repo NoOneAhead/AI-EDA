@@ -1,6 +1,6 @@
 //! Local MCP over newline-delimited JSON-RPC. Build a complete candidate
 //! before swapping in a new revision. The model only sees summaries by default.
-use crate::{engine::Snapshot, fab, lang, model::Res};
+use crate::{engine::Snapshot, explore, fab, lang, model::Res};
 use serde_json::{Value, json};
 use std::{
     collections::BTreeMap,
@@ -12,6 +12,8 @@ use std::{
 #[derive(Default)]
 pub struct Session {
     rev: u64,
+    batch: Option<explore::Batch>,
+    serial: u64,
     current: Option<Rc<Snapshot>>,
     previous: Option<Rc<Snapshot>>,
     saved: BTreeMap<String, Rc<Snapshot>>,
@@ -31,10 +33,12 @@ fn schema() -> Value {
         })
     };
     json!({"tools":[
-        tool("eval","Compile a .board code string or patch (assignment name -> new RHS). After first eval pass current base revision. Invalid edits are atomic. Inspect topic=example for syntax.",
-            json!({"code":string,"patch":{"type":"object","additionalProperties":string},"base":base}),&[]),
-        tool("inspect","Read current part/net by target, a board index, or topic=example/source.",
-             json!({"target":string,"topic":{"enum":["example","source"]}}),&[]),
+        tool("explore","Rank 1..8 independent variants of the current revision or supplied code, no state change. Pick with eval batch + variant until the next edit or exploration. Lower via_cost_um favors short paths.",
+            json!({"base":base,"code":string,"count":{"type":"integer","minimum":1,"maximum":8},"via_cost_um":{"type":"integer","minimum":0,"maximum":1000000}}),&[]),
+        tool("eval","Compile a .board code string or patch (assignment name -> new RHS). Use batch + variant without code or patch to select a stored candidate, or variant to rebuild. After first eval pass current base revision. Invalid edits are atomic. Inspect topic=example for syntax.",
+            json!({"batch":{"type":"integer","minimum":1},"variant":{"type":"integer","minimum":0,"maximum":7},"code":string,"patch":{"type":"object","additionalProperties":string},"base":base}),&[]),
+        tool("inspect","Read current part/net by target, a board index, or topic=example/analog/source. Analog shows auto, 45-degree routes and pours.",
+             json!({"target":string,"topic":{"enum":["example","analog","source"]}}),&[]),
         tool("tx","Save/checkpoint, undo or restore/rollback at base revision. Provide tag except for undo.",
             json!({"action":{"enum":["checkpoint","rollback","undo"]},"tag":string,"base":base}),&["action","base"]),
         tool("export","Write candidate CAM files in a new child directory of the server working directory. Optional SVG.",
@@ -55,7 +59,8 @@ impl Session {
     }
     fn run(&mut self, tool: &str, args: &Value) -> Res<Value> {
         let allowed: &[&str] = match tool {
-            "eval" => &["code", "patch", "base"],
+            "eval" => &["code", "patch", "base", "variant", "batch"],
+            "explore" => &["code", "count", "via_cost_um", "base"],
             "inspect" => &["target", "topic"],
             "tx" => &["action", "base", "tag"],
             "export" => &["dir", "views", "base"],
@@ -68,23 +73,89 @@ impl Session {
         } else if !args.is_null() {
             return Err("E_ARGUMENT expected object".into());
         }
+        let number = |key: &str, default: u64| {
+            args.get(key).map_or(Ok(default), |v| {
+                v.as_u64()
+                    .ok_or_else(|| format!("E_ARGUMENT expected {key} unsigned integer"))
+            })
+        };
+        let start_rev = self.rev;
         let mut result = match tool {
+            "explore" => {
+                if args.get("base").is_some() {
+                    self.guard(args)?
+                }
+                let code = if args.get("code").is_some() {
+                    text(args, "code")?
+                } else {
+                    &self.snapshot()?.code
+                };
+                let (mut report, batch) =
+                    explore::search(code, number("count", 8)?, number("via_cost_um", 4000)?)?;
+                self.serial += 1;
+                self.batch = Some(batch);
+                report["batch"] = json!(self.serial);
+                report
+            }
             "eval" => {
                 if self.current.is_some() || args.get("base").is_some() {
                     self.guard(args)?
                 }
+                let pick = args.get("variant").is_some();
+                let by_batch = args.get("batch").is_some();
+                if by_batch && (!pick || args.get("code").is_some() || args.get("patch").is_some())
+                {
+                    return Err("E_ARGUMENT batch requires variant without code or patch".into());
+                }
                 let code = match (args.get("code"), args.get("patch")) {
+                    (None, None) if by_batch => {
+                        let serial = number("batch", 0)?;
+                        self.batch
+                            .as_ref()
+                            .filter(|_| self.serial == serial)
+                            .ok_or("E_BATCH expired or unknown batch")?
+                            .source
+                            .clone()
+                    }
+                    (None, None) if pick => self.snapshot()?.code.clone(),
                     (Some(v), None) => v.as_str().ok_or("E_ARGUMENT code string")?.to_string(),
                     (None, Some(p)) => self.snapshot()?.patch(p)?,
                     _ => return Err("E_ARGUMENT provide code or patch".into()),
                 };
-                if let Some(old) = self.current.as_ref()
+                let variant = number("variant", 0)?;
+                let cached = if pick {
+                    self.batch
+                        .as_ref()
+                        .filter(|b| b.source == code)
+                        .and_then(|b| b.get(variant))
+                } else {
+                    None
+                };
+                if by_batch && cached.is_none() {
+                    return Err("E_BATCH variant unavailable".into());
+                }
+                let code = if pick {
+                    explore::select(&code, variant)?
+                } else {
+                    code
+                };
+                if !pick
+                    && let Some(old) = self.current.as_ref()
                     && old.code == code
                 {
                     return Ok(json!({"rev":self.rev,"status":"unchanged"}));
                 }
-                let next = Snapshot::build(code, self.current.as_deref())?;
+                let hit = cached.is_some();
+                let next = match cached {
+                    Some(d) => Snapshot { code, d },
+                    None => {
+                        Snapshot::build(code, if pick { None } else { self.current.as_deref() })?
+                    }
+                };
                 let mut report = next.summary();
+                if hit {
+                    report["from_explore"] = json!(true)
+                }
                 if let Some(prev) = self.current.as_ref() {
                     let edited: Vec<_> = next
                         .d
@@ -140,9 +211,10 @@ impl Session {
                         return Err("E_ARGUMENT topic or target".into());
                     }
                     match text(args, "topic")? {
+                        "analog" => json!({"code":lang::ANALOG}),
                         "example" => json!({"code":lang::SPEC}),
                         "source" => json!({"code":self.snapshot()?.code}),
-                        _ => return Err("E_TOPIC example or source".into()),
+                        _ => return Err("E_TOPIC example, analog or source".into()),
                     }
                 } else {
                     self.snapshot()?.inspect(if args.get("target").is_some() {
@@ -205,6 +277,9 @@ impl Session {
             }
             _ => unreachable!(),
         };
+        if self.rev != start_rev {
+            self.batch = None
+        }
         result["rev"] = json!(self.rev);
         Ok(result)
     }

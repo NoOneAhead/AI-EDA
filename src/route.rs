@@ -2,11 +2,51 @@ use crate::model::*;
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, BinaryHeap};
 
+// Broad phase for A* steps. Index the bounds inflated by the largest query
+// radius, one lattice step and clearance, then run the exact predicate locally.
+// Long retained traces use the full scan. Limit memory on pathological shapes.
+const TILE: i32 = 2000;
+struct Tiles {
+    cols: usize,
+    bins: Vec<Vec<usize>>,
+}
+impl Tiles {
+    fn build(b: &Board, shapes: &[(Shape, u8)]) -> Option<Self> {
+        if shapes.len() < 36 {
+            return None;
+        }
+        let r = &b.rules;
+        let cols = (b.size.0 / TILE + 1) as usize;
+        let mut bins = vec![Vec::new(); cols * (b.size.1 / TILE + 1) as usize];
+        let mut room = 200_000;
+        for (idx, (s, _)) in shapes.iter().enumerate() {
+            let pad = s.radius + r.gap + r.grid + r.width.max(r.via) / 2;
+            let x0 = (s.lo.0 - pad).max(0) / TILE;
+            let x1 = (s.hi.0 + pad).min(b.size.0) / TILE;
+            let y0 = (s.lo.1 - pad).max(0) / TILE;
+            let y1 = (s.hi.1 + pad).min(b.size.1) / TILE;
+            room -= (x1 - x0 + 1) * (y1 - y0 + 1);
+            if room < 0 {
+                return None;
+            }
+            for y in y0..=y1 {
+                for x in x0..=x1 {
+                    bins[y as usize * cols + x as usize].push(idx)
+                }
+            }
+        }
+        Some(Self { cols, bins })
+    }
+    fn at(&self, p: Pt) -> &[usize] {
+        &self.bins[(p.1 / TILE) as usize * self.cols + (p.0 / TILE) as usize]
+    }
+}
 struct Grid<'a> {
     board: &'a Board,
     cols: usize,
     rows: usize,
     occupied: Vec<(Shape, u8)>,
+    tiles: Option<Tiles>,
     forbidden_vias: Vec<Shape>,
 }
 impl<'a> Grid<'a> {
@@ -17,28 +57,36 @@ impl<'a> Grid<'a> {
         for p in &b.pads {
             if p.net != name {
                 occupied.push((p.shape(), p.layers()))
+            } else {
+                forbidden_vias.push(p.shape());
             }
-            forbidden_vias.push(p.shape());
         }
         for route in done.values() {
             occupied.extend(route.copper(r));
-            forbidden_vias.extend(route.vias.iter().map(|&p| Shape::circle(p, r.via)));
         }
         Self {
             board: b,
             cols: (b.size.0 / r.grid) as usize + 1,
             rows: (b.size.1 / r.grid) as usize + 1,
+            tiles: Tiles::build(b, &occupied),
             occupied,
             forbidden_vias,
         }
     }
     fn valid(&self, s: Shape, l: u8) -> bool {
         let b = self.board;
-        s.inside(b.size, b.rules.edge)
-            && !self
-                .occupied
-                .iter()
-                .any(|(other, mask)| l & mask != 0 && s.too_close(*other, b.rules.gap))
+        if !s.inside(b.size, b.rules.edge) {
+            return false;
+        }
+        let hit = |&(other, mask): &(Shape, u8)| l & mask != 0 && s.too_close(other, b.rules.gap);
+        let delta = s.hi.minus(s.lo);
+        if let Some(tiles) = &self.tiles
+            && delta.0.max(delta.1) <= b.rules.grid
+        {
+            !tiles.at(s.lo).iter().any(|&i| hit(&self.occupied[i]))
+        } else {
+            !self.occupied.iter().any(hit)
+        }
     }
     fn via(&self, p: Pt) -> bool {
         let r = &self.board.rules;
@@ -60,22 +108,27 @@ impl<'a> Grid<'a> {
         )
     }
     fn seed(&self, p: &Pad, tree: &mut BTreeSet<usize>) {
-        tree.insert(self.key(p.at, 0));
+        tree.insert(self.key(p.entry(self.board.rules.grid), 0));
         if p.drill != 0 {
-            tree.insert(self.key(p.at, 1));
+            tree.insert(self.key(p.entry(self.board.rules.grid), 1));
         }
     }
 
     // Multi-source A*: branch from any existing point on this net's tree.
     fn path(&self, tree: &BTreeSet<usize>, pin: &Pad, budget: &mut usize) -> Res<Vec<usize>> {
         let r = &self.board.rules;
-        let mut g = vec![u32::MAX; 2 * self.rows * self.cols];
+        let mut g = vec![u64::MAX; 2 * self.rows * self.cols];
         let mut parent = vec![usize::MAX; g.len()];
         let mut q = BinaryHeap::new();
-        let h = |p: Pt| (pin.at.taxicab(p) / r.grid) as u32;
+        let target = pin.entry(r.grid);
+        let h = |p: Pt| {
+            let Pt(x, y) = target.minus(p);
+            let diagonal = if r.diagonal { x.abs().min(y.abs()) } else { 0 };
+            ((1000 * p.taxicab(target) - 586 * diagonal) / r.grid) as u64
+        };
         for &k in tree {
             g[k] = 0;
-            q.push(Reverse((h(self.point(k).0), 0u32, k)))
+            q.push(Reverse((h(self.point(k).0), 0u64, k)))
         }
         while let Some(Reverse((_, cost, k))) = q.pop() {
             if g[k] != cost {
@@ -86,7 +139,7 @@ impl<'a> Grid<'a> {
             }
             *budget -= 1;
             let (p, z) = self.point(k);
-            if p == pin.at && (z == 0 || pin.drill > 0) {
+            if p == target && (z == 0 || pin.drill > 0) {
                 let mut path = vec![k];
                 let mut j = k;
                 while parent[j] != usize::MAX {
@@ -97,7 +150,18 @@ impl<'a> Grid<'a> {
                 return Ok(path);
             }
             let d = r.grid;
-            for delta in [Pt(d, 0), Pt(0, d), Pt(-d, 0), Pt(0, -d), Pt(0, 0)] {
+            let moves = [
+                Pt(d, 0),
+                Pt(0, d),
+                Pt(-d, 0),
+                Pt(0, -d),
+                Pt(0, 0),
+                Pt(d, d),
+                Pt(d, -d),
+                Pt(-d, d),
+                Pt(-d, -d),
+            ];
+            for &delta in &moves[..if r.diagonal { 9 } else { 5 }] {
                 let at = p.plus(delta);
                 if at.0 < 0 || at.1 < 0 || at.0 > self.board.size.0 || at.1 > self.board.size.1 {
                     continue;
@@ -108,14 +172,17 @@ impl<'a> Grid<'a> {
                 // predecessor per cell, so bend minimization is heuristic.
                 let turning = parent[k] != usize::MAX && {
                     let (from, layer) = self.point(parent[k]);
-                    z == layer && from.0 != at.0 && from.1 != at.1
+                    z == layer && p.minus(from) != delta
                 };
                 let step = if via {
-                    20
-                } else if turning {
-                    3
+                    20_000
                 } else {
-                    1
+                    let base = if delta.0 != 0 && delta.1 != 0 {
+                        1414
+                    } else {
+                        1000
+                    };
+                    base + if turning { 2000 } else { 0 }
                 };
                 let candidate = cost + step;
                 if g[next] <= candidate {
@@ -159,7 +226,9 @@ impl<'a> Grid<'a> {
                 }
                 if route.lines.len() > tail {
                     let (start, end, _) = route.lines.last_mut().unwrap();
-                    if start.0 == a.0 && a.0 == b.0 || start.1 == a.1 && a.1 == b.1 {
+                    let Pt(dx, dy) = a.minus(*start);
+                    let Pt(sx, sy) = b.minus(a);
+                    if dx.signum() == sx.signum() && dy.signum() == sy.signum() {
                         *end = b;
                         continue;
                     }
@@ -175,7 +244,7 @@ impl<'a> Grid<'a> {
 
 fn retain(b: &Board, prev: &Design) -> BTreeMap<String, Route> {
     let mut out = BTreeMap::new();
-    if b.size != prev.board.size || b.rules != prev.board.rules {
+    if b.size != prev.board.size || b.rules != prev.board.rules || b.variant != prev.board.variant {
         return out;
     }
     for (name, new) in &b.nets {
@@ -205,6 +274,9 @@ pub fn solve(b: Board, prev: Option<&Design>) -> Res<Design> {
     let mut done = prev.map(|v| retain(&b, v)).unwrap_or_default();
     let mut order: Vec<_> = b.nets.keys().cloned().collect();
     order.sort_by_key(|n| b.nets[n].len());
+    if b.variant >= 4 {
+        order.reverse();
+    }
     let mut budget = 2_000_000;
     // Retry from a clean board with the blocked net first. Failure of this
     // bounded heuristic is not a proof of infeasibility.
@@ -236,7 +308,9 @@ pub fn solve(b: Board, prev: Option<&Design>) -> Res<Design> {
             }
             order.sort_by_key(|n| n != &failed);
         } else {
+            let fill = crate::fill::build(&b, &done)?;
             let design = Design {
+                fill,
                 board: b,
                 routes: done,
                 reused,
@@ -246,4 +320,46 @@ pub fn solve(b: Board, prev: Option<&Design>) -> Res<Design> {
         }
     }
     unreachable!()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn tile_prefilter_agrees_with_full_scan() {
+        let b = crate::lang::parse(include_str!("../examples/quad.board")).unwrap();
+        let mut done = BTreeMap::new();
+        done.insert(
+            "extra".into(),
+            Route {
+                lines: vec![
+                    (Pt(1000, 1000), Pt(31000, 31000), 1),
+                    (Pt(1000, 31000), Pt(31000, 1000), 2),
+                ],
+                vias: vec![Pt(25000, 26000)],
+            },
+        );
+        let grid = Grid::new(&b, &done, "GND");
+        assert!(grid.tiles.is_some());
+        let mut plain = Grid::new(&b, &done, "GND");
+        plain.tiles = None;
+        for x in 0..=160 {
+            for y in 0..=160 {
+                let p = Pt(x * 200, y * 200);
+                assert_eq!(grid.via(p), plain.via(p), "{p:?}");
+                for d in [
+                    Pt(200, 0),
+                    Pt(200, 200),
+                    Pt(-200, 200),
+                    Pt(0, -200),
+                    Pt(-1000, 1000),
+                ] {
+                    let s = Shape::stroke(p, p.plus(d), b.rules.width);
+                    for layer in [1, 2] {
+                        assert_eq!(grid.valid(s, layer), plain.valid(s, layer), "{p:?} {d:?}");
+                    }
+                }
+            }
+        }
+    }
 }
