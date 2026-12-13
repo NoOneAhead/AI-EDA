@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "ldo",
+  "revision": "1.0.0",
+  "function": "regulate",
+  "ports": {
+    "g": "rail",
+    "v": "rail",
+    "vin": "rail"
+  },
+  "graph": [
+    [
+      "REG",
+      "reg",
+      "vin",
+      "v",
+      "g"
+    ]
+  ],
+  "roles": [
+    "REG"
+  ],
+  "free": {},
+  "relation": "Vin>Vout+dropout",
+  "scope": "selected device ratings and mux table",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "REG"
+  ],
+  "tests": [
+    "erc",
+    "dc"
+  ],
+  "source": "library device data sheets, KCL",
+  "layout": "minimize return loop, follow part constraints"
+}

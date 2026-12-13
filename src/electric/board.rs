@@ -101,7 +101,11 @@ pub fn bind(b: &Board, code: &str, q: &Value) -> Res<Value> {
                 let mut d = v.clone();
                 for key in ["p", "n", "cp", "cn"] {
                     if let Some(label) = d[key].as_str() {
-                        d[key] = json!(pin(label)?)
+                        d[key] = if let Some(local) = label.strip_prefix('@') {
+                            json!(format!("@{id}/{}", crate::lang::ident(local)?))
+                        } else {
+                            json!(pin(label)?)
+                        }
                     }
                 }
                 d["id"] = json!(

@@ -1,8 +1,30 @@
-# AI-EDA 0.7.0
+# AI-EDA 0.8.0
 
-AI-EDA 是供 AI 调用的原生 Rust 电路与 PCB 引擎。它将同一份板级设计用于几何求解、电路仿真、制造输出和物理分析。可通过 CLI 或常驻 MCP 提取寄生参数、核算电源与地的实际压降、求阻抗和稳态温度、比较候选。运行时不依赖现成 EDA、外部仿真器、GPU 或图形桌面。
+AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.7.0) · [变更记录](CHANGELOG.md) · [架构](docs/architecture-070.md) · [物理 IR 与材料](docs/ir-070.md) · [模型与边界](docs/physics-070.md) · [CLI / MCP](docs/protocol-070.md)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.8.0) · [变更记录](CHANGELOG.md) · [架构](docs/architecture-080.md) · [需求与功能图](docs/intent-080.md) · [设计协议](docs/protocol-080.md) · [验收报告](docs/boards-080.md) · [性能](docs/performance-080.md) · [限制](docs/limits-080.md)
+
+## 从要求生成电路
+
+在便携包根目录使用 PowerShell。源码构建后将 `dist` 替换为 `target\release`。导出请选择新目录。
+
+```powershell
+$exe = '.\dist\aieda.exe'
+& $exe design examples/intent/filter18.intent
+& $exe design examples/intent/filter40.intent
+& $exe generate examples/intent/filter40.intent --out build/my-filter
+& $exe designcheck build/my-filter
+& $exe design examples/intent/sensor.intent '{"op":"explain","target":"R3"}'
+& $exe designcheck output/v0.8.0/stm32
+```
+
+只将 5 kHz 最低衰减从 18 dB 收紧到 40 dB，综合结果从单级 RC 变为双级，实际模型衰减从 23.59 dB 变为 46.05 dB。两组 100 Hz 衰减均低于 1 dB。[两级原理图](output/v0.8.0/filter40/2f34c197d884c9aa8c82/schematic.svg) · [板源](output/v0.8.0/filter40/2f34c197d884c9aa8c82/source.board) · [物料表](output/v0.8.0/filter40/2f34c197d884c9aa8c82/bom.csv) · [布局布线](output/v0.8.0/filter40/2f34c197d884c9aa8c82/board.svg)
+
+[拓扑格式与搜索](docs/topologies-080.md) · [选型与求解](docs/selection-080.md) · [MCU 分配](docs/mux-080.md) · [需求样本](examples/intent/) · [工程证据](output/v0.8.0/)
+
+只在已声明模型内评价。两组调理板均有超出要求的容差角点，MCU 内部与固件仍为 unknown。独立 CAM 和数值检查不能替代实物验证。投板前请先阅读[已知限制](docs/limits-080.md)。
+
+[原有物理架构](docs/architecture-070.md) · [物理 IR 与材料](docs/ir-070.md) · [模型与边界](docs/physics-070.md) · [物理接口](docs/protocol-070.md)
 
 ## 从物理约束到制造文件
 
@@ -40,7 +62,9 @@ $q = $case.conditions.thermal | ConvertTo-Json -Depth 20 -Compress
 .\dist\aieda.exe sim .\examples\divider.circuit
 .\dist\aieda.exe sim .\examples\rc.circuit
 .\dist\aieda.exe sim .\examples\conditioner.board '{"op":"dc","select":["v:ADC","v:REF"]}'
-.\dist\aieda.exe simcheck .\output\v0.7.0\conditioning-ac
+$q = Get-Content -Raw .\output\v0.7.0\conditioning-ac\request.json
+.\dist\aieda.exe simout .\examples\conditioner.board $q fresh-ac
+.\dist\aieda.exe simcheck fresh-ac
 .\dist\aieda.exe verify .\output\v0.7.0\stm32
 .\dist\aieda.exe stack .\examples\stm32-4.board
 .\dist\aieda.exe quality .\examples\f405.board
@@ -240,7 +264,7 @@ python -I -S .\experiments\bench_explore.py .\target\release\aieda.exe
 
 `library/` 定义器件，`src/catalog.rs` 校验并按需加载，`modules.rs` 展开模块，`erc.rs` 处理引脚角色、拓扑和去耦路径。`lang.rs` 和 `model.rs` 定义输入与几何，`footprint.rs` 生成焊盘，`place.rs` 求解位置。`route.rs` 求解走线，`fill.rs` 生成覆铜，`check.rs` 提取物理连通关系。`explore.rs` 负责候选去重、并行计算和排名。`constraints.rs` 管理网络和空间约束，`engine.rs`、`edit.rs` 和 `mcp.rs` 管理语义修改、查询与版本。`fab.rs`、`readback.rs` 和 `view.rs` 负责导出、回读和可选视图。stack、zones、quality、cleanup 和 space 模块处理叠层、区域、参考投影、路径清理和空间查询。`tests/cli.rs` 从进程外测试，包含故意损坏铜、孔和其他文件的反例。
 
-[output/v0.7.0](output/v0.7.0/) 保存十七组可复验制造导出、电气分析、成功和失败候选、独立验证及性能数据。详见[本版性能报告及离线验证命令](docs/performance-070.md)。Windows x64 构建后可用 `python -I -S experiments/package_windows.py` 生成便携包并在独立目录完成解压测试。
+[output/v0.7.0](output/v0.7.0/) 保存十七组可复验制造导出、电气分析、成功和失败候选、独立验证及性能数据。历史物理数据见[0.7 报告](docs/performance-070.md)，新一轮实测和复跑步骤见[0.8 报告](docs/performance-080.md)。Windows x64 构建后可用 `python -I -S experiments/package_windows.py` 生成便携包并在独立目录完成解压测试。
 
 ### 历史基准
 

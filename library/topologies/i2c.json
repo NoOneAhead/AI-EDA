@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "id": "i2c",
+  "revision": "1.0.0",
+  "function": "pull",
+  "ports": {
+    "i": "signal",
+    "j": "signal",
+    "v": "rail"
+  },
+  "graph": [
+    [
+      "R",
+      "sda",
+      "v",
+      "i"
+    ],
+    [
+      "R",
+      "scl",
+      "v",
+      "j"
+    ]
+  ],
+  "roles": [
+    "R"
+  ],
+  "free": {
+    "sda": "R",
+    "scl": "R"
+  },
+  "relation": "t30-70=0.8473RC",
+  "scope": "selected device ratings and mux table",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "R"
+  ],
+  "tests": [
+    "erc",
+    "dc"
+  ],
+  "source": "library device data sheets, KCL",
+  "layout": "minimize return loop, follow part constraints"
+}

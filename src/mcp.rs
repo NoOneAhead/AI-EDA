@@ -11,6 +11,7 @@ use std::{
 
 #[derive(Default)]
 pub struct Session {
+    designs: crate::design::Engine,
     lab: crate::electric::Lab,
     fields: crate::physics::Cache,
     rev: u64,
@@ -41,9 +42,9 @@ fn schema() -> Value {
         tool("explore","Rank 1..8 independent variants of the current revision or supplied code, no state change. Pick with eval batch + variant until the next edit or exploration. Lower via_cost_um favors short paths.",
             json!({"base":base,"code":string,"count":{"type":"integer","minimum":1,"maximum":8},"via_cost_um":{"type":"integer","minimum":0,"maximum":1000000}}),&[]),
         tool("eval","Use edits [{id,at_um:[x,y],rot,value}] with base for local changes. Optional preview, delta for compact output or branch for a named candidate. Compile a .board code string or patch (assignment name -> new RHS). Use batch + variant without code or patch to select a stored candidate, or variant to rebuild. After first eval pass current base revision. Invalid edits are atomic. Use optimize {objective,limit,trials,freeze} to apply only a verified improvement. Inspect topic=example for syntax.",
-            json!({"electrical":{"type":"object"},"optimize":{"type":"object"},"edits":edits,"preview":{"type":"boolean"},"delta":{"type":"boolean"},"branch":string,"batch":{"type":"integer","minimum":1},"variant":{"type":"integer","minimum":0,"maximum":7},"code":string,"patch":{"type":"object","additionalProperties":string},"base":base}),&[]),
-        tool("inspect","Read current part/net by target, a board index, or topic=example/analog/mcu/catalog/expanded/source/work/constraints/congestion/footprint/stack/quality/space/physics. Physics query op is ir, materials, power, reduce, impedance, extract, pdn, signal, pair, coupling, thermal, coupled, return_path, annotate, physical_check, physical_optimize or batch. Electrical takes query {op, circuit, set, checks, commit, base, compare}, or {board:true,op} on current PCB. Electrical lab revision is lab_rev. Space takes query {op: net|via|region|near|distance|impact|compare|hotspots|optimize|repair,...} in micrometres. Catalog takes mpn + optional field (pin.NAME); footprint takes geometry + rotation.",
-             json!({"query":{"type":"object"},"target":string,"geometry":string,"rotation":{"enum":[0,90,180,270]},"mpn":string,"field":string,"topic":{"enum":["example","analog","mcu","catalog","expanded","source","work","congestion","constraints","footprint","stack","quality","space","electrical","physics"]}}),&[]),
+            json!({"design":{"type":"string"},"electrical":{"type":"object"},"optimize":{"type":"object"},"edits":edits,"preview":{"type":"boolean"},"delta":{"type":"boolean"},"branch":string,"batch":{"type":"integer","minimum":1},"variant":{"type":"integer","minimum":0,"maximum":7},"code":string,"patch":{"type":"object","additionalProperties":string},"base":base}),&[]),
+        tool("inspect","Read current part/net by target, a board index, or topic=example/analog/mcu/catalog/expanded/source/work/constraints/congestion/footprint/stack/quality/space/physics/design. Design query {intent,level,budget,op} for synthesis, refine with change, rank, explain or generate_board. Commit via eval design ID and base. Physics query op is ir, materials, power, reduce, impedance, extract, pdn, signal, pair, coupling, thermal, coupled, return_path, annotate, physical_check, physical_optimize or batch. Electrical takes query {op, circuit, set, checks, commit, base, compare}, or {board:true,op} on current PCB. Electrical lab revision is lab_rev. Space takes query {op: net|via|region|near|distance|impact|compare|hotspots|optimize|repair,...} in micrometres. Catalog takes mpn + optional field (pin.NAME); footprint takes geometry + rotation.",
+             json!({"query":{"type":"object"},"target":string,"geometry":string,"rotation":{"enum":[0,90,180,270]},"mpn":string,"field":string,"topic":{"enum":["example","analog","mcu","catalog","expanded","source","work","congestion","constraints","footprint","stack","quality","space","electrical","physics","design"]}}),&[]),
         tool("tx","checkpoint, undo, rollback, compare, checkout or drop a snapshot at base. Tag required except undo.",
             json!({"action":{"enum":["checkpoint","rollback","undo","compare","drop","checkout"]},"tag":string,"base":base}),&["action","base"]),
         tool("export","Write candidate CAM files in a new child directory of the server working directory. Optional SVG.",
@@ -76,6 +77,7 @@ impl Session {
                 "delta",
                 "branch",
                 "electrical",
+                "design",
             ],
             "erc" => &["base", "code", "patch"],
             "explore" => &["code", "count", "via_cost_um", "base"],
@@ -137,6 +139,22 @@ impl Session {
                 if self.current.is_some() || args.get("base").is_some() {
                     self.guard(args)?
                 }
+                let mut resolved;
+                let design = args.get("design");
+                let args = if let Some(id) = design {
+                    self.guard(args)?;
+                    if ["patch", "edits", "code", "variant", "optimize", "batch"]
+                        .iter()
+                        .any(|k| args.get(*k).is_some())
+                    {
+                        return Err("E_ARGUMENT design is an isolated revision".into());
+                    }
+                    resolved = args.clone();
+                    resolved["code"] = json!(self.designs.pick(id, self.current.as_deref())?);
+                    &resolved
+                } else {
+                    args
+                };
                 let flag = |name: &str| {
                     args.get(name).map_or(Ok(false), |v| {
                         v.as_bool().ok_or("E_ARGUMENT boolean expected")
@@ -250,9 +268,14 @@ impl Session {
                         Snapshot { code, d }
                     }
                     None if semantic.is_some() => self.snapshot()?.edit(semantic.unwrap())?,
-                    None => {
-                        Snapshot::build(code, if pick { None } else { self.current.as_deref() })?
-                    }
+                    None => Snapshot::build(
+                        code,
+                        if pick || design.is_some() {
+                            None
+                        } else {
+                            self.current.as_deref()
+                        },
+                    )?,
                 };
                 let mut report = next.summary();
                 if compact {
@@ -340,6 +363,10 @@ impl Session {
                             text(args, "geometry")?,
                             &number("rotation", 0)?.to_string(),
                         )?,
+                        "design" => self
+                            .designs
+                            .request(&args["query"], self.current.as_deref())
+                            .unwrap_or_else(|e| crate::design::failure(&e)),
                         "physics" => self
                             .fields
                             .request(self.current.as_deref(), &args["query"])
@@ -583,5 +610,50 @@ pose R = 14mm,14mm,0"#;
             .unwrap();
         assert_eq!(before, s.snapshot().unwrap().d.routes);
         assert_eq!(code, s.snapshot().unwrap().code);
+    }
+}
+
+#[cfg(test)]
+mod synthesis_queries {
+    use super::*;
+    #[test]
+    fn conditional_design_commit_and_freeze() {
+        let mut s = Session::default();
+        let x: Value =
+            serde_json::from_str(include_str!("../examples/intent/filter18.intent")).unwrap();
+        let a = s
+            .run(
+                "inspect",
+                &json!({"topic":"design","query":{"intent":x,"budget":{"candidates":1}}}),
+            )
+            .unwrap();
+        assert_eq!(a["rev"], 0);
+        let id = a["best"].clone();
+        assert!(s.run("eval", &json!({"design":id,"base":1})).is_err());
+        s.run("eval", &json!({"design":id,"base":0})).unwrap();
+        assert_eq!(s.rev, 1);
+        let src = s.snapshot().unwrap().code.clone();
+        let bad=s.run("inspect",&json!({"topic":"design","query":{"op":"refine","change":{"stop":["5kHz","40dB"]},"freeze":{"parts":["R1"]},"budget":{"pcb":2}}})).unwrap();
+        assert_eq!(bad["retained"], 0);
+        assert_eq!(src, s.snapshot().unwrap().code);
+        assert_eq!(s.rev, 1);
+        let c=s.run("inspect",&json!({"topic":"design","query":{"op":"refine","change":{"stop":["5kHz","40dB"]},"budget":{"candidates":1}}})).unwrap();
+        assert_ne!(c["best"], id);
+        assert!(s.run("eval", &json!({"design":id,"base":1})).is_err());
+        let r = s
+            .run(
+                "eval",
+                &json!({"design":c["best"],"base":1,"branch":"stricter"}),
+            )
+            .unwrap();
+        assert_eq!(r["rev"], 1);
+        s.run(
+            "tx",
+            &json!({"action":"checkout","tag":"stricter","base":1}),
+        )
+        .unwrap();
+        assert_ne!(src, s.snapshot().unwrap().code);
+        s.run("tx", &json!({"action":"undo","base":2})).unwrap();
+        assert_eq!(src, s.snapshot().unwrap().code);
     }
 }

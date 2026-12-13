@@ -107,7 +107,7 @@ def terminals(root, high, coupon, analog=False, distribution=False):
     assert not roles
 
 
-def check(root, key=None):
+def check(root, key=None, *, supplied=None):
     key = key or root.name
     if key == 'f405-clock':
         key = 'f405'
@@ -117,9 +117,9 @@ def check(root, key=None):
     if key == "f405-sync":
         key="f405"
     analog = key == "conditioner"
-    n = 4 if distribution else {"conditioner": 2, "stm32": 2, "stm32-4": 4, "f405": 6, "coupon6": 6, "coupon8": 8}[key]
+    n = supplied["layers"] if supplied else 4 if distribution else {"conditioner": 2, "stm32": 2, "stm32-4": 4, "f405": 6, "coupon6": 6, "coupon8": 8}[key]
     high, coupon = key == "f405", key.startswith("coupon")
-    size = (42, 30) if distribution else (46, 36) if analog else (20, 20) if coupon else (98, 86) if high else (64, 56)
+    size = supplied["size"] if supplied else (42, 30) if distribution else (46, 36) if analog else (20, 20) if coupon else (98, 86) if high else (64, 56)
     stack = json.loads((root / "stackup.json").read_bytes())
     assert [c["id"] for c in stack["layers"]] == list(range(1, n+1))
     assert stack["via"]["first"] == 1 and stack["via"]["last"] == n and stack["via"]["kind"] == "through"
@@ -134,7 +134,8 @@ def check(root, key=None):
     expected = {k: Counter() for k in films}
     expected_holes, tracks = Counter(), Counter()
     labels = {}
-    for x, y, w, h, hole, circle, net in terminals(root, high, coupon, analog, distribution):
+    pads_to_check = supplied["pads"] if supplied else terminals(root, high, coupon, analog, distribution)
+    for x, y, w, h, hole, circle, net in pads_to_check:
         assert (x, y) not in labels
         labels[x, y] = net
         for layer in filenames if hole else filenames[:1]:
@@ -145,12 +146,14 @@ def check(root, key=None):
             expected_holes[x, y, hole] += 1
         elif not circle:
             expected["F_Paste"][x, y, w, h, False] += 1
-    assert len(labels) == (22 if distribution else 56 if analog else 8 if coupon else 362 if high else 165)
+    assert len(labels) == (len(pads_to_check) if supplied else 22 if distribution else 56 if analog else 8 if coupon else 362 if high else 165)
     vias = 0
     art = json.loads((root / "routes.json").read_bytes())
     for net, route in art["routes"].items():
         for item, width in zip(route["segments"], route["widths_um"], strict=True):
             min_width = 250 if net in ("VIN", "V33", "GND", "VEXT", "VBUS", "VC1", "VC2") and not coupon else 200
+            if supplied and net in supplied["rail_nets"]:
+                min_width = supplied["power_width_um"]
             if distribution:
                 min_width = 200 if net=="GND" else 250
                 if net=="BUS" and key=="distribution-best":

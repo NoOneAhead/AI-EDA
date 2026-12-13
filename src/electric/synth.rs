@@ -1,11 +1,16 @@
 //! Bounded discrete inverse design. Every returned candidate has a forward evaluation.
 use super::*;
 use std::f64::consts::TAU;
-fn resistors(q: &Value) -> Res<Vec<f64>> {
-    if let Some(a) = q.get("resistors") {
-        return list(a, "Ohm");
-    }
-    let series = match q["series"].as_str().unwrap_or("E12") {
+pub(crate) fn preferred(name: &str) -> Res<Vec<f64>> {
+    let r: &[u16] = match name {
+        "E6" => &[10, 15, 22, 33, 47, 68],
+        "E48" | "E96" => {
+            // IEC 60063, geometric progression rounded to three significant digits.
+            let n = if name == "E48" { 48 } else { 96 };
+            return Ok((0..n)
+                .map(|i| (100. * 10f64.powf(i as f64 / n as f64)).round() / 10.)
+                .collect());
+        }
         "E12" => &[10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82][..],
         "E24" => &[
             10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75,
@@ -13,12 +18,19 @@ fn resistors(q: &Value) -> Res<Vec<f64>> {
         ][..],
         _ => return Err("E_UNSUPPORTED series".into()),
     };
+    Ok(r.iter().map(|x| *x as f64).collect())
+}
+fn resistors(q: &Value) -> Res<Vec<f64>> {
+    if let Some(a) = q.get("resistors") {
+        return list(a, "Ohm");
+    }
+    let series = preferred(q["series"].as_str().unwrap_or("E12"))?;
     let lo = val(q, "min_r", "Ohm", 100.)?;
     let hi = val(q, "max_r", "Ohm", 1e6)?;
     let mut rs = vec![];
     for decade in -4..=10 {
-        for r in series {
-            let x = f64::from(*r) * 10_f64.powi(decade);
+        for r in &series {
+            let x = *r * 10_f64.powi(decade);
             if (lo..=hi).contains(&x) {
                 rs.push(x)
             }

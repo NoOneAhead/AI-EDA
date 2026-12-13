@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "id": "adjustable",
+  "revision": "1.0.0",
+  "function": "regulate",
+  "ports": {
+    "g": "rail",
+    "v": "rail",
+    "vin": "rail"
+  },
+  "graph": [
+    [
+      "ADJ",
+      "reg",
+      "vin",
+      "v",
+      "_f",
+      "g"
+    ],
+    [
+      "R",
+      "top",
+      "v",
+      "_f"
+    ],
+    [
+      "R",
+      "bottom",
+      "_f",
+      "g"
+    ]
+  ],
+  "roles": [
+    "ADJ",
+    "R"
+  ],
+  "free": {
+    "top": "R",
+    "bottom": "R"
+  },
+  "relation": "Vo=Vref(1+Rt/Rb), neglect bias",
+  "scope": "selected device ratings and mux table",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "ADJ",
+    "R"
+  ],
+  "tests": [
+    "erc",
+    "dc"
+  ],
+  "source": "library device data sheets, KCL",
+  "layout": "minimize return loop, follow part constraints"
+}

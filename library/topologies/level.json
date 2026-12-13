@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "id": "level",
+  "revision": "1.0.0",
+  "function": "logic",
+  "ports": {
+    "g": "rail",
+    "i": "signal",
+    "o": "out"
+  },
+  "graph": [
+    [
+      "R",
+      "high",
+      "i",
+      "o"
+    ],
+    [
+      "R",
+      "low",
+      "o",
+      "g"
+    ]
+  ],
+  "roles": [
+    "R"
+  ],
+  "free": {
+    "high": "R",
+    "low": "R"
+  },
+  "relation": "Voh Rl/(Rh+Rl)>Vih",
+  "scope": "selected device ratings and mux table",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "R"
+  ],
+  "tests": [
+    "erc",
+    "dc"
+  ],
+  "source": "library device data sheets, KCL",
+  "layout": "minimize return loop, follow part constraints"
+}

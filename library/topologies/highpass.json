@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "id": "highpass",
+  "revision": "1.0.0",
+  "function": "highpass",
+  "ports": {
+    "g": "rail",
+    "i": "signal",
+    "o": "out"
+  },
+  "graph": [
+    [
+      "C",
+      "c",
+      "i",
+      "o"
+    ],
+    [
+      "R",
+      "r",
+      "o",
+      "g"
+    ]
+  ],
+  "roles": [
+    "C",
+    "R"
+  ],
+  "free": {
+    "c": "C",
+    "r": "R"
+  },
+  "relation": "pole=1/(2pi RC) unloaded",
+  "scope": "linear passive, verify actual load",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "C",
+    "R"
+  ],
+  "tests": [
+    "dc",
+    "ac"
+  ],
+  "source": "KCL and linear RC laws",
+  "layout": "short high impedance nodes"
+}

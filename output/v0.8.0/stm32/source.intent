@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "function": "mcu",
+  "mcu": "STM32F103C8T6",
+  "supply": "5V",
+  "rail": "3.3V",
+  "interfaces": {
+    "uart": 1,
+    "spi": 1,
+    "i2c": 1,
+    "debug": "SWD",
+    "clock": "8MHz",
+    "led": 1,
+    "boot": "flash"
+  },
+  "board": {
+    "size": [
+      "58mm",
+      "48mm"
+    ],
+    "layers": 2,
+    "locations": {
+      "supply": [
+        "5mm",
+        "6mm"
+      ],
+      "debug": [
+        "52mm",
+        "6mm"
+      ],
+      "uart1": [
+        "52mm",
+        "24mm"
+      ],
+      "i2c1": [
+        "29mm",
+        "5mm"
+      ],
+      "spi1": [
+        "28mm",
+        "43mm"
+      ]
+    }
+  },
+  "objectives": [
+    "parts",
+    "length",
+    "vias"
+  ]
+}

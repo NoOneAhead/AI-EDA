@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "id": "indicator",
+  "revision": "1.0.0",
+  "function": "indicate",
+  "ports": {
+    "g": "rail",
+    "v": "rail"
+  },
+  "graph": [
+    [
+      "R",
+      "r",
+      "v",
+      "_a"
+    ],
+    [
+      "D",
+      "led",
+      "_a",
+      "g"
+    ]
+  ],
+  "roles": [
+    "D",
+    "R"
+  ],
+  "free": {
+    "r": "R"
+  },
+  "relation": "I=(V-Vf)/R",
+  "scope": "selected device ratings and mux table",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "D",
+    "R"
+  ],
+  "tests": [
+    "erc",
+    "dc"
+  ],
+  "source": "library device data sheets, KCL",
+  "layout": "minimize return loop, follow part constraints"
+}

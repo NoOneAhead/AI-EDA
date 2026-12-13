@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "id": "core",
+  "revision": "1.0.0",
+  "function": "mcu",
+  "ports": {
+    "g": "rail",
+    "v": "rail"
+  },
+  "graph": [
+    [
+      "MCU",
+      "u",
+      "v",
+      "g"
+    ],
+    [
+      "C",
+      "c",
+      "v",
+      "g"
+    ]
+  ],
+  "roles": [
+    "C",
+    "MCU"
+  ],
+  "free": {
+    "c": "C"
+  },
+  "relation": "repeat bypass per supply pin",
+  "scope": "selected device ratings and mux table",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "C",
+    "MCU"
+  ],
+  "tests": [
+    "erc",
+    "dc"
+  ],
+  "source": "library device data sheets, KCL",
+  "layout": "minimize return loop, follow part constraints"
+}

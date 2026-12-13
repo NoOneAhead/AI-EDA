@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "id": "divider",
+  "revision": "1.0.0",
+  "function": "attenuate",
+  "ports": {
+    "g": "rail",
+    "i": "signal",
+    "o": "out"
+  },
+  "graph": [
+    [
+      "R",
+      "top",
+      "i",
+      "o"
+    ],
+    [
+      "R",
+      "bottom",
+      "o",
+      "g"
+    ]
+  ],
+  "roles": [
+    "R"
+  ],
+  "free": {
+    "top": "R",
+    "bottom": "R"
+  },
+  "relation": "H=Rb/(Rt+Rb) at open load",
+  "scope": "linear passive, verify actual load",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "R"
+  ],
+  "tests": [
+    "dc",
+    "ac"
+  ],
+  "source": "KCL and linear RC laws",
+  "layout": "short high impedance nodes"
+}

@@ -1,0 +1,89 @@
+{
+  "format": 1,
+  "id": "grammar",
+  "revision": "1.0.0",
+  "rules": {
+    "lowpass": [
+      [
+        "rc"
+      ],
+      [
+        "rc",
+        "rc"
+      ],
+      [
+        "ladder"
+      ],
+      [
+        "rc",
+        "follow"
+      ],
+      [
+        "rc",
+        "follow",
+        "rc"
+      ],
+      [
+        "sk"
+      ],
+      [
+        "rc",
+        "rc",
+        "follow"
+      ]
+    ],
+    "divider": [
+      [
+        "divider"
+      ]
+    ],
+    "conditioner": [
+      [
+        "active_lp"
+      ],
+      [
+        "inv",
+        "rc"
+      ],
+      [
+        "rc",
+        "inv"
+      ],
+      [
+        "mfb"
+      ],
+      [
+        "inv",
+        "active_lp"
+      ],
+      [
+        "active_lp",
+        "follow"
+      ]
+    ],
+    "amplifier": [
+      [
+        "inv"
+      ],
+      [
+        "noninv"
+      ],
+      [
+        "inv",
+        "inv"
+      ],
+      [
+        "noninv",
+        "noninv"
+      ],
+      [
+        "inv",
+        "follow"
+      ],
+      [
+        "follow",
+        "inv"
+      ]
+    ]
+  }
+}

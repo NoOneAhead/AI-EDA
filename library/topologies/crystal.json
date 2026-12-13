@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "id": "crystal",
+  "revision": "1.0.0",
+  "function": "clock",
+  "ports": {
+    "g": "rail",
+    "i": "signal",
+    "o": "out"
+  },
+  "graph": [
+    [
+      "XTAL",
+      "y",
+      "i",
+      "o"
+    ],
+    [
+      "C",
+      "c1",
+      "i",
+      "g"
+    ],
+    [
+      "C",
+      "c2",
+      "o",
+      "g"
+    ]
+  ],
+  "roles": [
+    "C",
+    "XTAL"
+  ],
+  "free": {
+    "c1": "C",
+    "c2": "C"
+  },
+  "relation": "CL=C1C2/(C1+C2)+Cstray",
+  "scope": "selected device ratings and mux table",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "C",
+    "XTAL"
+  ],
+  "tests": [
+    "erc",
+    "dc"
+  ],
+  "source": "library device data sheets, KCL",
+  "layout": "minimize return loop, follow part constraints"
+}

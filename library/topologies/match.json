@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "match",
+  "revision": "1.0.0",
+  "function": "match",
+  "ports": {
+    "g": "rail",
+    "o": "out"
+  },
+  "graph": [
+    [
+      "R",
+      "term",
+      "o",
+      "g"
+    ]
+  ],
+  "roles": [
+    "R"
+  ],
+  "free": {
+    "term": "R"
+  },
+  "relation": "Rt=Z0, DC path required",
+  "scope": "linear passive, verify actual load",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "R"
+  ],
+  "tests": [
+    "dc",
+    "ac"
+  ],
+  "source": "KCL and linear RC laws",
+  "layout": "short high impedance nodes"
+}

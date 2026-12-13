@@ -1,0 +1,954 @@
+{
+  "version": "aieda 0.8.0",
+  "binary": "f8f6ad2d0f9a36834c9b382dba25870637b3d50300652aaaa07cdeadb1e2a469",
+  "topologies": {
+    "grammar": {
+      "format": 1,
+      "id": "grammar",
+      "revision": "1.0.0",
+      "rules": {
+        "amplifier": [
+          [
+            "inv"
+          ],
+          [
+            "noninv"
+          ],
+          [
+            "inv",
+            "inv"
+          ],
+          [
+            "noninv",
+            "noninv"
+          ],
+          [
+            "inv",
+            "follow"
+          ],
+          [
+            "follow",
+            "inv"
+          ]
+        ],
+        "conditioner": [
+          [
+            "active_lp"
+          ],
+          [
+            "inv",
+            "rc"
+          ],
+          [
+            "rc",
+            "inv"
+          ],
+          [
+            "mfb"
+          ],
+          [
+            "inv",
+            "active_lp"
+          ],
+          [
+            "active_lp",
+            "follow"
+          ]
+        ],
+        "divider": [
+          [
+            "divider"
+          ]
+        ],
+        "lowpass": [
+          [
+            "rc"
+          ],
+          [
+            "rc",
+            "rc"
+          ],
+          [
+            "ladder"
+          ],
+          [
+            "rc",
+            "follow"
+          ],
+          [
+            "rc",
+            "follow",
+            "rc"
+          ],
+          [
+            "sk"
+          ],
+          [
+            "rc",
+            "rc",
+            "follow"
+          ]
+        ]
+      },
+      "sha256": "90218270ab86ec21b576c32238ff17052d57cef632464f31a42efcb270ad6cbb"
+    },
+    "status": "checked",
+    "topologies": [
+      "active_hp",
+      "active_lp",
+      "adjustable",
+      "boot",
+      "buffered_ref",
+      "bypass",
+      "clamp",
+      "core",
+      "crystal",
+      "debug",
+      "delay",
+      "difference",
+      "distribute",
+      "divider",
+      "follow",
+      "highpass",
+      "i2c",
+      "indicator",
+      "inv",
+      "isolate",
+      "ladder",
+      "ldo",
+      "led",
+      "level",
+      "limit",
+      "match",
+      "mfb",
+      "noninv",
+      "offset",
+      "pull_down",
+      "pull_up",
+      "rc",
+      "reference",
+      "reset",
+      "sk",
+      "sum",
+      "supply_filter"
+    ]
+  },
+  "cases": {
+    "filter18": {
+      "summary": {
+        "alternatives": [
+          [
+            "b3eb2858a7ecf3c40a1e",
+            "rc",
+            4
+          ]
+        ],
+        "best": "32de8e480c59c8b125fb",
+        "calls": [
+          40,
+          2,
+          4
+        ],
+        "combinations": 10100,
+        "elapsed_us": 120990,
+        "feasible": 2,
+        "hard_slack": {},
+        "level": "E",
+        "metrics": {
+          "accuracy": 0.00477707007266015,
+          "area": 704.0,
+          "bias_v": 1.6421178343949048,
+          "bom": 3,
+          "corner_misses": 0,
+          "current": -0.0,
+          "cutoff_hz": 333.0622728951034,
+          "gain": 0.9952229299273398,
+          "input_r": 1004699.8016654664,
+          "layers": 2,
+          "length": 0.07460599999999999,
+          "loaded_bias_v": 1.6421177392730688,
+          "loaded_fc_hz": 333.0589822657358,
+          "loaded_gain": 0.9952228722777418,
+          "loaded_pass_db": 0.4162289401449758,
+          "loaded_stop_db": 23.587147805322818,
+          "margin": 0.3103923295936567,
+          "output_r": 4777.070063672748,
+          "parts": 4,
+          "pass_db": 0.4162213501893128,
+          "pass_margin_db": 0.5837786498106872,
+          "path_ohm": 0.0582734869627543,
+          "power": 2.7094944267503517e-06,
+          "preference": 4,
+          "proxy": 7,
+          "rise": 3.4066659421329476e-06,
+          "stop_db": 23.58706193268582,
+          "stop_margin_db": 5.58706193268582,
+          "swing_v": [
+            1.451531704726468,
+            1.8328063960039684
+          ],
+          "vias": 1
+        },
+        "models": [],
+        "retained": 2,
+        "reused": 0,
+        "rule": "rc",
+        "scope": "model only; no hardware or certification",
+        "status": "feasible",
+        "topologies": 6
+      },
+      "replay": {
+        "candidates": 2,
+        "search_status": "feasible",
+        "sha256": "8f6e9f12d8e7b55dd583e067c1e7d537fcd2c2585d5cd5cc7bce4a9173a154c3",
+        "status": "verified"
+      },
+      "seconds": 0.15747089999786112,
+      "cost": {
+        "first_us": 75772,
+        "graph_us": 20,
+        "parameter_us": 20569,
+        "parse_us": 41,
+        "queued": 18,
+        "topology_us": 839,
+        "truncated": false,
+        "untried": 16
+      },
+      "budget": {}
+    },
+    "filter40": {
+      "summary": {
+        "alternatives": [
+          [
+            "bd1d9a819d4a544aac12",
+            "rc+rc",
+            6
+          ]
+        ],
+        "best": "2f34c197d884c9aa8c82",
+        "calls": [
+          112,
+          2,
+          4
+        ],
+        "combinations": 10100,
+        "elapsed_us": 129761,
+        "feasible": 2,
+        "hard_slack": {},
+        "level": "E",
+        "metrics": {
+          "accuracy": 0.005103817443474767,
+          "area": 704.0,
+          "bias_v": 1.6415787012625234,
+          "bom": 5,
+          "corner_misses": 0,
+          "current": -0.0,
+          "cutoff_hz": 213.62778145607035,
+          "gain": 0.9948961825565252,
+          "input_r": 1005005.8069748366,
+          "layers": 2,
+          "length": 0.079665,
+          "loaded_bias_v": 1.641578615921402,
+          "loaded_fc_hz": 213.62673848394192,
+          "loaded_gain": 0.9948961308351896,
+          "loaded_pass_db": 0.8236585907072485,
+          "loaded_stop_db": 46.0496368504472,
+          "margin": 0.15123899688714654,
+          "output_r": 5103.817416619666,
+          "parts": 6,
+          "pass_db": 0.823650659528212,
+          "pass_margin_db": 0.17634934047178796,
+          "path_ohm": 0.05226847304226631,
+          "power": 2.708604857082924e-06,
+          "preference": 6,
+          "proxy": 11,
+          "rise": 3.0428438089914406e-06,
+          "stop_db": 46.04955987548586,
+          "stop_margin_db": 6.049559875485862,
+          "swing_v": [
+            1.459728481926032,
+            1.824005892953965
+          ],
+          "vias": 2
+        },
+        "models": [],
+        "retained": 2,
+        "reused": 0,
+        "rule": "rc+rc",
+        "scope": "model only; no hardware or certification",
+        "status": "feasible",
+        "topologies": 6
+      },
+      "replay": {
+        "candidates": 2,
+        "search_status": "feasible",
+        "sha256": "ec9c0e3e46ba1f693220a95bbbbafc75cdbbb70133b07c57d642f88aa673ec26",
+        "status": "verified"
+      },
+      "seconds": 0.1758041000139201,
+      "cost": {
+        "first_us": 75474,
+        "graph_us": 23,
+        "parameter_us": 9725,
+        "parse_us": 56,
+        "queued": 12,
+        "topology_us": 728,
+        "truncated": false,
+        "untried": 10
+      },
+      "budget": {}
+    },
+    "sensor": {
+      "summary": {
+        "alternatives": [
+          [
+            "6a7b62518a00bbdbfaef",
+            "active_lp",
+            13
+          ]
+        ],
+        "best": "e0dd365dd271ba402e52",
+        "calls": [
+          264,
+          2,
+          4
+        ],
+        "combinations": 86000,
+        "elapsed_us": 651770,
+        "feasible": 2,
+        "hard_slack": {},
+        "level": "E",
+        "metrics": {
+          "accuracy": 0.00992069369656845,
+          "area": 1656.0000000000002,
+          "bias_v": 1.6499343283679668,
+          "bom": 8,
+          "corner_misses": 20,
+          "current": 0.00031,
+          "cutoff_hz": 159.15542401856962,
+          "drop": 9.09676380837255e-06,
+          "gain": -0.9900793063034315,
+          "input_r": 1000.0099998999997,
+          "layers": 2,
+          "length": 0.147754,
+          "loaded_bias_v": 1.6499342735656932,
+          "loaded_fc_hz": 159.1554240185702,
+          "loaded_gain": -0.9900792734181244,
+          "margin": 0.048482271372120245,
+          "output_r": 0.0,
+          "parts": 13,
+          "path_ohm": 0.033214821952504706,
+          "power": 0.0015500539095486862,
+          "preference": 13,
+          "proxy": 21,
+          "rise": 0.13427419855667402,
+          "swing_v": [
+            1.2026853088693634,
+            2.094082479709513
+          ],
+          "vias": 6
+        },
+        "models": [
+          "TLV75533PDBVR",
+          "TLV9002IDR"
+        ],
+        "retained": 2,
+        "reused": 0,
+        "rule": "active_lp",
+        "scope": "model only; no hardware or certification",
+        "status": "feasible",
+        "topologies": 6,
+        "warning": "nominal only: tolerance masks exceeded"
+      },
+      "replay": {
+        "candidates": 2,
+        "search_status": "feasible",
+        "sha256": "6de4b0c7d260434364c0e854b1c2e59460e687c2d086786262cd439e3d4b266e",
+        "status": "verified"
+      },
+      "seconds": 0.7692313000006834,
+      "cost": {
+        "first_us": 365925,
+        "graph_us": 28,
+        "parameter_us": 38868,
+        "parse_us": 46,
+        "queued": 10,
+        "topology_us": 1236,
+        "truncated": false,
+        "untried": 8
+      },
+      "budget": {}
+    },
+    "sensor_gain": {
+      "summary": {
+        "alternatives": [
+          [
+            "8d0c091637555aa02079",
+            "inv+rc",
+            14
+          ]
+        ],
+        "best": "d17b167b2ee23dd65d3a",
+        "calls": [
+          392,
+          2,
+          4
+        ],
+        "combinations": 86000,
+        "elapsed_us": 639794,
+        "feasible": 2,
+        "hard_slack": {},
+        "level": "E",
+        "metrics": {
+          "accuracy": 0.008075943765160076,
+          "area": 1656.0000000000002,
+          "bias_v": 1.6498969400397543,
+          "bom": 8,
+          "corner_misses": 24,
+          "current": 0.00031,
+          "cutoff_hz": 159.15726087469235,
+          "drop": 9.096763808375501e-06,
+          "gain": -2.1230759437651603,
+          "input_r": 4700.099999000007,
+          "layers": 2,
+          "length": 0.147754,
+          "loaded_bias_v": 1.649896392029607,
+          "loaded_fc_hz": 159.15726087469335,
+          "loaded_gain": -2.123075238589499,
+          "margin": 0.04847637095937887,
+          "output_r": 0.0,
+          "parts": 13,
+          "path_ohm": 0.033214821952504706,
+          "power": 0.0015500115600907138,
+          "preference": 13,
+          "proxy": 21,
+          "rise": 0.13427419850049885,
+          "swing_v": [
+            0.9785550518922039,
+            2.3165845382791934
+          ],
+          "vias": 6
+        },
+        "models": [
+          "TLV75533PDBVR",
+          "TLV9002IDR"
+        ],
+        "retained": 2,
+        "reused": 0,
+        "rule": "active_lp",
+        "scope": "model only; no hardware or certification",
+        "status": "feasible",
+        "topologies": 6,
+        "warning": "nominal only: tolerance masks exceeded"
+      },
+      "replay": {
+        "candidates": 2,
+        "search_status": "feasible",
+        "sha256": "b663618f40fde641362313dfb29c34beb0ae69decbf6f5ce52cce74e86f215d7",
+        "status": "verified"
+      },
+      "seconds": 0.7962761999951908,
+      "cost": {
+        "first_us": 330150,
+        "graph_us": 30,
+        "parameter_us": 32714,
+        "parse_us": 74,
+        "queued": 8,
+        "topology_us": 897,
+        "truncated": false,
+        "untried": 6
+      },
+      "budget": {}
+    },
+    "stm32": {
+      "summary": {
+        "alternatives": [
+          [
+            "ab694d2eebe331e2fa6f",
+            "STM32F103C8T6",
+            28
+          ],
+          [
+            "6be5f4fa147aead7e4fd",
+            "STM32F103C8T6",
+            28
+          ]
+        ],
+        "best": "98ae8bbe5fc07506770b",
+        "calls": [
+          6,
+          18,
+          3
+        ],
+        "combinations": 28,
+        "elapsed_us": 7732856,
+        "feasible": 0,
+        "hard_slack": {},
+        "level": "E",
+        "metrics": {
+          "area": 2784.0,
+          "bom": 15,
+          "drop": 0.001149328005438711,
+          "layers": 2,
+          "length": 0.5901299999999999,
+          "margin": 0.0,
+          "parts": 28,
+          "preference": 28,
+          "proxy": 43,
+          "rise": 9.005897184510166,
+          "vias": 25
+        },
+        "missing": "internal behavior, firmware, pin configuration and actual load",
+        "models": [
+          "TLV75533PDBVR",
+          "STM32F103C8T6"
+        ],
+        "retained": 3,
+        "reused": 0,
+        "rule": "STM32F103C8T6",
+        "scope": "model only; no hardware or certification",
+        "status": "unknown",
+        "topologies": 8
+      },
+      "replay": {
+        "candidates": 3,
+        "search_status": "unknown",
+        "sha256": "dd9ce96404589f7002ee85802e8582c7a759ad858930a1790498b9edd31ffe16",
+        "status": "verified"
+      },
+      "seconds": 8.581974399989122,
+      "cost": {
+        "first_us": 2260399,
+        "graph_us": 27,
+        "parameter_us": 13807,
+        "parse_us": 63,
+        "queued": 8,
+        "topology_us": 0,
+        "truncated": false,
+        "untried": 2
+      },
+      "budget": {
+        "budget": {
+          "candidates": 3,
+          "variants": 5,
+          "beam": 8,
+          "pcb": 32
+        }
+      }
+    },
+    "tiny": {
+      "summary": {
+        "alternatives": [],
+        "best": "51be6867797688b038ec",
+        "calls": [
+          1,
+          1,
+          1
+        ],
+        "combinations": 4,
+        "elapsed_us": 412772,
+        "feasible": 0,
+        "hard_slack": {},
+        "level": "E",
+        "metrics": {
+          "area": 1008.0000000000002,
+          "bom": 6,
+          "drop": 0.0008984254284768775,
+          "layers": 2,
+          "length": 0.23579799999999998,
+          "margin": 0.0,
+          "parts": 10,
+          "preference": 10,
+          "proxy": 16,
+          "rise": 17.79522670072083,
+          "vias": 7
+        },
+        "missing": "internal behavior, firmware, pin configuration and actual load",
+        "models": [
+          "ATtiny412-SSN"
+        ],
+        "retained": 1,
+        "reused": 0,
+        "rule": "ATtiny412-SSN",
+        "scope": "model only; no hardware or certification",
+        "status": "unknown",
+        "topologies": 1
+      },
+      "replay": {
+        "candidates": 1,
+        "search_status": "unknown",
+        "sha256": "d80d836cca9d3d3e3e65e962fe077b368b8a616d8512bfde3558f791f5540bfb",
+        "status": "verified"
+      },
+      "seconds": 0.45495820000360254,
+      "cost": {
+        "first_us": 412768,
+        "graph_us": 25,
+        "parameter_us": 521,
+        "parse_us": 50,
+        "queued": 1,
+        "topology_us": 0,
+        "truncated": false,
+        "untried": 0
+      },
+      "budget": {}
+    }
+  },
+  "controls": {
+    "mcu": {
+      "geometry": {
+        "board": "tiny_io",
+        "bypass_pairs": 1,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 1,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 0,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 12762,
+          "plane_taps": 0,
+          "reused": 0,
+          "ripped": 0,
+          "same_segments": 0,
+          "searches": 7,
+          "spliced": [],
+          "total": 7,
+          "trimmed": 0
+        },
+        "diagonals": 15,
+        "erc": "pass",
+        "layers": 2,
+        "length_um": 121586,
+        "nets": 7,
+        "parts": 7,
+        "pour": {
+          "layer": 2,
+          "net": "GND",
+          "strokes": 415
+        },
+        "release": false,
+        "reused_nets": 0,
+        "status": "candidate",
+        "variant": 4,
+        "vias": 3,
+        "zones": 0
+      },
+      "pcb_seconds": 0.012854699991294183,
+      "sha256": "bcb27c1418a789a3f5d8302c1a51e10dd92aa774ef512b427a41acb5e686f364"
+    },
+    "stm32": {
+      "geometry": {
+        "board": "stm32_core",
+        "bypass_pairs": 9,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 12,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 17,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 1142460,
+          "plane_taps": 0,
+          "reused": 0,
+          "ripped": 155,
+          "same_segments": 0,
+          "searches": 243,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 293,
+        "erc": "pass",
+        "layers": 2,
+        "length_um": 1398172,
+        "nets": 45,
+        "parts": 41,
+        "pour": {
+          "layer": 2,
+          "net": "GND",
+          "strokes": 3131
+        },
+        "release": false,
+        "reused_nets": 0,
+        "status": "candidate",
+        "variant": 5,
+        "vias": 63,
+        "zones": 0
+      },
+      "pcb_seconds": 0.6550405000016326,
+      "sha256": "869538e7654dd6a4a815d86068616a59d300bb660690e57920e56b2435d7ef14"
+    },
+    "conditioner": {
+      "geometry": {
+        "board": "conditioner",
+        "bypass_pairs": 3,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 3,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 3,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 77103,
+          "plane_taps": 0,
+          "reused": 0,
+          "ripped": 12,
+          "same_segments": 0,
+          "searches": 30,
+          "spliced": [],
+          "total": 10,
+          "trimmed": 0
+        },
+        "diagonals": 65,
+        "erc": "pass",
+        "layers": 2,
+        "length_um": 239934,
+        "nets": 10,
+        "parts": 19,
+        "pour": {
+          "layer": 2,
+          "net": "GND",
+          "strokes": 641
+        },
+        "release": false,
+        "reused_nets": 0,
+        "status": "candidate",
+        "variant": 0,
+        "vias": 7,
+        "zones": 0
+      },
+      "pcb_seconds": 0.04150330000265967,
+      "sha256": "2409c8e88c9d2936e6588b94f096d75bfba2a504af191f6e27994d297cce140e",
+      "mpns": [
+        "BAT54SLT1G",
+        "C2012X7R1C105K125AA",
+        "C2012X7R1C225K125AB",
+        "C2012X7R2A104K125AA",
+        "CRCW080510K0FKEA",
+        "CRCW08051K00FKEA",
+        "TLV75533PDBVR",
+        "TLV9002IDR",
+        "TSW-102-07-G-D",
+        "TSW-103-07-G-D"
+      ],
+      "dc": {
+        "drop_v:ADCload": 1.6482887128048909,
+        "drop_v:C1": 5.0,
+        "drop_v:C2": 3.3,
+        "drop_v:C3": 3.3,
+        "drop_v:C4": 1.65,
+        "drop_v:C5": 1.649997000072271,
+        "drop_v:C6": 2.9999277287418025e-05,
+        "drop_v:C7": 1.6482887128048909,
+        "drop_v:D1/hi": -1.6500029999277288,
+        "drop_v:D1/lo": -1.649997000072271,
+        "drop_v:R1": 1.65,
+        "drop_v:R2": 1.65,
+        "drop_v:R3": 2.9999277288972337e-06,
+        "drop_v:R4": 2.9999277287862114e-05,
+        "drop_v:R5": 2.9999277287418025e-05,
+        "drop_v:R6": 0.0016482887128048684,
+        "drop_v:U1": 3.3,
+        "drop_v:U2/A": 1.6499835001649983,
+        "drop_v:U2/B": 1.6499370015176957,
+        "drop_v:U2/IQ": 3.3,
+        "drop_v:VinSig": 1.65,
+        "drop_v:supply/VIN": 5.0,
+        "headroom_v:U1": 1.4620000000000002,
+        "i:ADCload": 1.6482887128048908e-06,
+        "i:C1": 0.0,
+        "i:C2": 0.0,
+        "i:C3": 0.0,
+        "i:C4": 0.0,
+        "i:C5": 0.0,
+        "i:C6": 0.0,
+        "i:C7": 0.0,
+        "i:D1/hi": -1.4678208122852017e-08,
+        "i:D1/lo": -1.4678208122852017e-08,
+        "i:R1": 0.000165,
+        "i:R2": 0.000165,
+        "i:R3": 2.999927728897234e-09,
+        "i:R4": 2.9999277287862117e-09,
+        "i:R5": 2.9999277287418025e-09,
+        "i:R6": 1.6482887128048684e-06,
+        "i:U1": -0.00028501467820812285,
+        "i:U2/A": 0.0,
+        "i:U2/B": -1.645288785076136e-06,
+        "i:U2/IQ": 0.00012,
+        "i:VinSig": -2.9999277290006666e-09,
+        "i:supply/VIN": -0.00031001467820812286,
+        "input_w": 0.0015500783409213672,
+        "supply_a:U1": 0.00028501467820812285,
+        "supply_a:VinSig": 2.9999277290006666e-09,
+        "supply_a:supply/VIN": 0.00031001467820812286,
+        "v:ADC": 1.6482887128048909,
+        "v:CLAMP": 1.649997000072271,
+        "v:FILTER": 1.6499370015176957,
+        "v:GND": 0.0,
+        "v:INV": 1.6499670007949832,
+        "v:MID": 1.65,
+        "v:REF": 1.6499835001649983,
+        "v:SENSOR": 1.65,
+        "v:V33": 3.3,
+        "v:VIN": 5.0,
+        "w:ADCload": 2.716855680760004e-06,
+        "w:C1": 0.0,
+        "w:C2": 0.0,
+        "w:C3": 0.0,
+        "w:C4": 0.0,
+        "w:C5": 0.0,
+        "w:C6": 0.0,
+        "w:C7": 0.0,
+        "w:D1/hi": 2.4219087436269383e-08,
+        "w:D1/lo": 2.421899936914227e-08,
+        "w:R1": 0.00027225,
+        "w:R2": 0.00027225,
+        "w:R3": 8.999566378606515e-15,
+        "w:R4": 8.999566377940398e-14,
+        "w:R5": 8.99956637767395e-14,
+        "w:R6": 2.71685568075993e-09,
+        "w:U1": 0.0006095249529538089,
+        "w:U2/A": 0.0,
+        "w:U2/B": -2.7146228446792125e-06,
+        "w:U2/IQ": 0.000396,
+        "w:VinSig": -4.949880752851099e-09,
+        "w:supply/VIN": -0.0015500733910406143
+      },
+      "low_gain": -0.9081653886179973,
+      "ac": {
+        "at_peak": {
+          "zin_ohm": null,
+          "zout_ohm": null
+        },
+        "bandwidth_hz": null,
+        "high_3db_hz": 156.32463071972805,
+        "low_3db_hz": null,
+        "peak": 0.9081653886434172,
+        "peak_db": -0.8367010728720803,
+        "peak_hz": 0.001,
+        "phase_deg": 179.99957131193423,
+        "reference": "V/V",
+        "resonance_candidate_hz": null,
+        "samples": 241
+      },
+      "sine": {
+        "cross_down_s": 0.0003034603745343091,
+        "cross_up_s": 0.006071048612885514,
+        "end_v": 1.8894017188366934,
+        "fall_s": 0.0029920883845607153,
+        "initial_v": 1.6482887128048909,
+        "max_abs_a": 0.00031001467820820775,
+        "min_v": 1.2580768921702534,
+        "overshoot_v": null,
+        "peak_v": 2.0313891783370552,
+        "rise_s": 0.0029745691573178894,
+        "samples": 1201,
+        "settle_s": null,
+        "tail_mean_v": 1.9758303789493128,
+        "tail_ripple_v": 0.1744640935433277,
+        "tau_cross_s": null,
+        "undershoot_v": null
+      },
+      "parasitic": {
+        "check_count": 32,
+        "checks": [],
+        "compute_us": 5925,
+        "extracted": {
+          "ADC": {
+            "branches": 1,
+            "delay_s": 4.0004622e-11,
+            "extra_s": 1.410887302981493e-11,
+            "r_dc_ohm": 0.018080382286348697,
+            "sum_c_f": 4.143158945133095e-13,
+            "sum_l_h": 7.067723886822153e-09,
+            "z_max_ohm": 130.6092663748303,
+            "z_min_ohm": 130.6092663748303
+          }
+        },
+        "level": 2,
+        "metrics": {
+          "i:ADCload": 1.6482886831333531e-06
+        },
+        "model_error_bound": null,
+        "numeric": {
+          "iterations": 3,
+          "kcl_a": 4.2747949006560065e-13,
+          "kvl_v": 0.0,
+          "lu_hits": 0,
+          "nodes": 45,
+          "nonzero": 176,
+          "order": 68,
+          "scaled_residual": 3.870715007406603e-16,
+          "solves": 1
+        },
+        "op": "annotate",
+        "scope": "explicit pin bindings only, other terminals remain ideal at origin. Optional single dominant pole, no slew, saturation or temperature-dependent die model.",
+        "status": "pass",
+        "trace": {
+          "conditions": "fed77daecdef8717c4e1f2d70821ccb138b285b072075f84490fdc4f4cc55d40",
+          "copper": "e82274e5b14022d0a2c1a998a1b1c2121acae793f36f1cd4f9f9e11ae9b903b1",
+          "design": "2409c8e88c9d2936e6588b94f096d75bfba2a504af191f6e27994d297cce140e",
+          "engine": "0.8.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      }
+    },
+    "sensor_strict": {
+      "calls": [
+        0,
+        0,
+        0
+      ],
+      "combinations": 86000,
+      "elapsed_us": 41676,
+      "feasible": 0,
+      "level": "E",
+      "next": "review failing metric; change binding or add a stage",
+      "reason": "E_TARGET no screened parameters, dominant failure signed_gain",
+      "retained": 0,
+      "reused": 0,
+      "scope": "model only; no hardware or certification",
+      "status": "unknown",
+      "topologies": 6
+    },
+    "sensor_gain_strict": {
+      "calls": [
+        0,
+        0,
+        0
+      ],
+      "combinations": 86000,
+      "elapsed_us": 39379,
+      "feasible": 0,
+      "level": "E",
+      "next": "review failing metric; change binding or add a stage",
+      "reason": "E_TARGET no screened parameters, dominant failure signed_gain",
+      "retained": 0,
+      "reused": 0,
+      "scope": "model only; no hardware or certification",
+      "status": "unknown",
+      "topologies": 6
+    }
+  },
+  "unchanged": true,
+  "holdout_sha256": "fe71b3472fdbb597a1055d566c6b17a4bfecc222c4e7497ed3632f01eb0510bf"
+}

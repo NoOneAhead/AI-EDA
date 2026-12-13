@@ -1,0 +1,526 @@
+[
+  {
+    "test": "new_range_load",
+    "expect": "feasible",
+    "query": {},
+    "intent": {
+      "version": 1,
+      "function": "lowpass",
+      "supply": "3V",
+      "input": {
+        "bias": "1.4V",
+        "peak": "80mV",
+        "resistance": "75Ohm"
+      },
+      "output": {
+        "load": "470kOhm"
+      },
+      "board": {
+        "size": [
+          "31mm",
+          "26mm"
+        ],
+        "layers": 2
+      },
+      "stop": [
+        "8kHz",
+        "21dB"
+      ],
+      "pass": [
+        "70Hz",
+        "1.2dB"
+      ]
+    }
+  },
+  {
+    "test": "new_mask_no_amp",
+    "expect": "feasible",
+    "query": {},
+    "intent": {
+      "version": 1,
+      "function": "lowpass",
+      "supply": "3V",
+      "input": {
+        "bias": "1.4V",
+        "peak": "80mV",
+        "resistance": "75Ohm"
+      },
+      "output": {
+        "load": "220kOhm"
+      },
+      "board": {
+        "size": [
+          "31mm",
+          "26mm"
+        ],
+        "layers": 2
+      },
+      "stop": [
+        "8kHz",
+        "37dB"
+      ],
+      "pass": [
+        "70Hz",
+        "1.2dB"
+      ],
+      "parts": {
+        "forbid": [
+          "amp"
+        ]
+      }
+    }
+  },
+  {
+    "test": "power_limit",
+    "expect": "unknown",
+    "query": {},
+    "intent": {
+      "version": 1,
+      "function": "lowpass",
+      "supply": "3V",
+      "input": {
+        "bias": "1.4V",
+        "peak": "80mV",
+        "resistance": "75Ohm"
+      },
+      "output": {
+        "load": "470kOhm"
+      },
+      "board": {
+        "size": [
+          "31mm",
+          "26mm"
+        ],
+        "layers": 2
+      },
+      "stop": [
+        "8kHz",
+        "21dB"
+      ],
+      "pass": [
+        "70Hz",
+        "1.2dB"
+      ],
+      "hard": {
+        "power": "0.1nW"
+      }
+    }
+  },
+  {
+    "test": "component_cap",
+    "expect": "infeasible",
+    "query": {},
+    "intent": {
+      "version": 1,
+      "function": "lowpass",
+      "supply": "3V",
+      "input": {
+        "bias": "1.4V",
+        "peak": "80mV",
+        "resistance": "75Ohm"
+      },
+      "output": {
+        "load": "470kOhm"
+      },
+      "board": {
+        "size": [
+          "31mm",
+          "26mm"
+        ],
+        "layers": 2
+      },
+      "stop": [
+        "8kHz",
+        "21dB"
+      ],
+      "pass": [
+        "70Hz",
+        "1.2dB"
+      ],
+      "hard": {
+        "parts": 3
+      }
+    }
+  },
+  {
+    "test": "impossible_mask",
+    "expect": "infeasible",
+    "query": {},
+    "intent": {
+      "version": 1,
+      "function": "lowpass",
+      "supply": "3V",
+      "input": {
+        "bias": "1.4V",
+        "peak": "80mV",
+        "resistance": "75Ohm"
+      },
+      "output": {
+        "load": "470kOhm"
+      },
+      "board": {
+        "size": [
+          "31mm",
+          "26mm"
+        ],
+        "layers": 2
+      },
+      "stop": [
+        "70Hz",
+        "70dB"
+      ],
+      "pass": [
+        "70Hz",
+        "1.2dB"
+      ]
+    }
+  },
+  {
+    "test": "empty_catalog",
+    "expect": "unknown",
+    "query": {},
+    "intent": {
+      "version": 1,
+      "function": "lowpass",
+      "supply": "3V",
+      "input": {
+        "bias": "1.4V",
+        "peak": "80mV",
+        "resistance": "75Ohm"
+      },
+      "output": {
+        "load": "470kOhm"
+      },
+      "board": {
+        "size": [
+          "31mm",
+          "26mm"
+        ],
+        "layers": 2
+      },
+      "stop": [
+        "8kHz",
+        "21dB"
+      ],
+      "pass": [
+        "70Hz",
+        "1.2dB"
+      ],
+      "parts": {
+        "allow": [
+          "CRCW08051K00FKEA"
+        ]
+      }
+    }
+  },
+  {
+    "test": "missing_role",
+    "expect": "unknown",
+    "query": {},
+    "intent": {
+      "version": 1,
+      "function": "lowpass",
+      "supply": "3V",
+      "input": {
+        "bias": "1.4V",
+        "peak": "80mV",
+        "resistance": "75Ohm"
+      },
+      "output": {
+        "load": "470kOhm"
+      },
+      "board": {
+        "size": [
+          "31mm",
+          "26mm"
+        ],
+        "layers": 2
+      },
+      "stop": [
+        "8kHz",
+        "21dB"
+      ],
+      "pass": [
+        "70Hz",
+        "1.2dB"
+      ],
+      "parts": {
+        "forbid": [
+          "C"
+        ]
+      }
+    }
+  },
+  {
+    "test": "supply_conflict",
+    "expect": "infeasible",
+    "query": {},
+    "intent": {
+      "version": 1,
+      "function": "lowpass",
+      "supply": "3V",
+      "input": {
+        "bias": "1.4V",
+        "peak": "80mV",
+        "resistance": "75Ohm"
+      },
+      "output": {
+        "load": "470kOhm"
+      },
+      "board": {
+        "size": [
+          "31mm",
+          "26mm"
+        ],
+        "layers": 2
+      },
+      "stop": [
+        "8kHz",
+        "21dB"
+      ],
+      "pass": [
+        "70Hz",
+        "1.2dB"
+      ],
+      "rail": "3.6V"
+    }
+  },
+  {
+    "test": "no_binding",
+    "expect": "unknown",
+    "query": {},
+    "intent": {
+      "version": 1,
+      "function": "lowpass",
+      "supply": "3V",
+      "input": {
+        "bias": "1.4V",
+        "peak": "80mV",
+        "resistance": "75Ohm"
+      },
+      "output": {
+        "load": "470kOhm"
+      },
+      "board": {
+        "size": [
+          "31mm",
+          "26mm"
+        ],
+        "layers": 2
+      },
+      "stop": [
+        "8kHz",
+        "190dB"
+      ],
+      "pass": [
+        "70Hz",
+        "1.2dB"
+      ]
+    }
+  },
+  {
+    "test": "space",
+    "expect": "unknown",
+    "query": {
+      "budget": {
+        "variants": 1,
+        "pcb": 40
+      }
+    },
+    "intent": {
+      "version": 1,
+      "function": "lowpass",
+      "supply": "3V",
+      "input": {
+        "bias": "1.4V",
+        "peak": "80mV",
+        "resistance": "75Ohm"
+      },
+      "output": {
+        "load": "470kOhm"
+      },
+      "board": {
+        "size": [
+          "5mm",
+          "5mm"
+        ],
+        "layers": 2
+      },
+      "stop": [
+        "8kHz",
+        "21dB"
+      ],
+      "pass": [
+        "70Hz",
+        "1.2dB"
+      ]
+    }
+  },
+  {
+    "test": "work_limit",
+    "expect": "budget",
+    "query": {
+      "budget": {
+        "parameters": 2
+      }
+    },
+    "intent": {
+      "version": 1,
+      "function": "lowpass",
+      "supply": "3V",
+      "input": {
+        "bias": "1.4V",
+        "peak": "80mV",
+        "resistance": "75Ohm"
+      },
+      "output": {
+        "load": "470kOhm"
+      },
+      "board": {
+        "size": [
+          "31mm",
+          "26mm"
+        ],
+        "layers": 2
+      },
+      "stop": [
+        "8kHz",
+        "21dB"
+      ],
+      "pass": [
+        "70Hz",
+        "1.2dB"
+      ]
+    }
+  },
+  {
+    "test": "numeric_limit",
+    "expect": "budget",
+    "query": {
+      "budget": {
+        "simulations": 1
+      }
+    },
+    "intent": {
+      "version": 1,
+      "function": "lowpass",
+      "supply": "3V",
+      "input": {
+        "bias": "1.4V",
+        "peak": "80mV",
+        "resistance": "75Ohm"
+      },
+      "output": {
+        "load": "470kOhm"
+      },
+      "board": {
+        "size": [
+          "31mm",
+          "26mm"
+        ],
+        "layers": 2
+      },
+      "stop": [
+        "8kHz",
+        "21dB"
+      ],
+      "pass": [
+        "70Hz",
+        "1.2dB"
+      ]
+    }
+  },
+  {
+    "test": "model_unknown",
+    "expect": "unknown",
+    "query": {},
+    "intent": {
+      "version": 1,
+      "function": "lowpass",
+      "supply": "3V",
+      "input": {
+        "bias": "1.4V",
+        "peak": "80mV",
+        "resistance": "75Ohm"
+      },
+      "output": {
+        "load": "470kOhm"
+      },
+      "board": {
+        "size": [
+          "31mm",
+          "26mm"
+        ],
+        "layers": 2
+      },
+      "stop": [
+        "8kHz",
+        "21dB"
+      ],
+      "pass": [
+        "70Hz",
+        "1.2dB"
+      ],
+      "hard": {
+        "noise": "10nV"
+      }
+    }
+  },
+  {
+    "test": "misdimensioned",
+    "expect": "invalid",
+    "query": {},
+    "intent": {
+      "version": 1,
+      "function": "lowpass",
+      "supply": "3000mW",
+      "input": {
+        "bias": "1.4V",
+        "peak": "80mV",
+        "resistance": "75Ohm"
+      },
+      "output": {
+        "load": "470kOhm"
+      },
+      "board": {
+        "size": [
+          "31mm",
+          "26mm"
+        ],
+        "layers": 2
+      },
+      "stop": [
+        "8kHz",
+        "21dB"
+      ],
+      "pass": [
+        "70Hz",
+        "1.2dB"
+      ]
+    }
+  },
+  {
+    "test": "reserved_instance",
+    "expect": "unknown",
+    "query": {},
+    "intent": {
+      "version": 1,
+      "function": "mcu",
+      "supply": "3.3V",
+      "board": {
+        "size": [
+          "31mm",
+          "26mm"
+        ],
+        "layers": 2
+      },
+      "mcu": "ATtiny412-SSN",
+      "interfaces": {
+        "debug": "UPDI",
+        "clock": "internal",
+        "uart": 2,
+        "spi": 1
+      }
+    }
+  }
+]

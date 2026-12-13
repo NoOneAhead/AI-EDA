@@ -1,0 +1,539 @@
+{
+  "format": 1,
+  "id": "STM32F103C8T6",
+  "revision": "1.0.0",
+  "source": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf Table 5",
+  "debug": "SWD",
+  "clock": [
+    "PD0",
+    "PD1"
+  ],
+  "groups": {
+    "uart": [
+      {
+        "unit": "USART1",
+        "config": "default",
+        "pins": [
+          "PA9",
+          "PA10"
+        ]
+      },
+      {
+        "unit": "USART2",
+        "config": "default",
+        "pins": [
+          "PA2",
+          "PA3"
+        ]
+      },
+      {
+        "unit": "USART1",
+        "config": "AFIO USART1_REMAP=1",
+        "pins": [
+          "PB6",
+          "PB7"
+        ]
+      }
+    ],
+    "spi": [
+      {
+        "unit": "SPI1",
+        "config": "default",
+        "pins": [
+          "PA5",
+          "PA7",
+          "PA6",
+          "PA4"
+        ]
+      },
+      {
+        "unit": "SPI2",
+        "config": "default",
+        "pins": [
+          "PB13",
+          "PB15",
+          "PB14",
+          "PB12"
+        ]
+      }
+    ],
+    "i2c": [
+      {
+        "unit": "I2C1",
+        "config": "default",
+        "pins": [
+          "PB6",
+          "PB7"
+        ]
+      },
+      {
+        "unit": "I2C1",
+        "config": "AFIO I2C1_REMAP=1",
+        "pins": [
+          "PB8",
+          "PB9"
+        ]
+      },
+      {
+        "unit": "I2C2",
+        "config": "default",
+        "pins": [
+          "PB10",
+          "PB11"
+        ]
+      }
+    ],
+    "debug": [
+      {
+        "unit": "SWD",
+        "config": "preserve reset defaults",
+        "pins": [
+          "PA13",
+          "PA14"
+        ]
+      }
+    ],
+    "gpio": [
+      {
+        "unit": "PA0",
+        "config": "digital IO",
+        "pins": [
+          "PA0"
+        ]
+      },
+      {
+        "unit": "PA1",
+        "config": "digital IO",
+        "pins": [
+          "PA1"
+        ]
+      },
+      {
+        "unit": "PA2",
+        "config": "digital IO",
+        "pins": [
+          "PA2"
+        ]
+      },
+      {
+        "unit": "PA3",
+        "config": "digital IO",
+        "pins": [
+          "PA3"
+        ]
+      },
+      {
+        "unit": "PA4",
+        "config": "digital IO",
+        "pins": [
+          "PA4"
+        ]
+      },
+      {
+        "unit": "PA5",
+        "config": "digital IO",
+        "pins": [
+          "PA5"
+        ]
+      },
+      {
+        "unit": "PA6",
+        "config": "digital IO",
+        "pins": [
+          "PA6"
+        ]
+      },
+      {
+        "unit": "PA7",
+        "config": "digital IO",
+        "pins": [
+          "PA7"
+        ]
+      },
+      {
+        "unit": "PA8",
+        "config": "digital IO",
+        "pins": [
+          "PA8"
+        ]
+      },
+      {
+        "unit": "PA9",
+        "config": "digital IO",
+        "pins": [
+          "PA9"
+        ]
+      },
+      {
+        "unit": "PA10",
+        "config": "digital IO",
+        "pins": [
+          "PA10"
+        ]
+      },
+      {
+        "unit": "PA11",
+        "config": "digital IO",
+        "pins": [
+          "PA11"
+        ]
+      },
+      {
+        "unit": "PA12",
+        "config": "digital IO",
+        "pins": [
+          "PA12"
+        ]
+      },
+      {
+        "unit": "PB0",
+        "config": "digital IO",
+        "pins": [
+          "PB0"
+        ]
+      },
+      {
+        "unit": "PB1",
+        "config": "digital IO",
+        "pins": [
+          "PB1"
+        ]
+      },
+      {
+        "unit": "PB5",
+        "config": "digital IO",
+        "pins": [
+          "PB5"
+        ]
+      },
+      {
+        "unit": "PB6",
+        "config": "digital IO",
+        "pins": [
+          "PB6"
+        ]
+      },
+      {
+        "unit": "PB7",
+        "config": "digital IO",
+        "pins": [
+          "PB7"
+        ]
+      },
+      {
+        "unit": "PB8",
+        "config": "digital IO",
+        "pins": [
+          "PB8"
+        ]
+      },
+      {
+        "unit": "PB9",
+        "config": "digital IO",
+        "pins": [
+          "PB9"
+        ]
+      },
+      {
+        "unit": "PB10",
+        "config": "digital IO",
+        "pins": [
+          "PB10"
+        ]
+      },
+      {
+        "unit": "PB11",
+        "config": "digital IO",
+        "pins": [
+          "PB11"
+        ]
+      },
+      {
+        "unit": "PB12",
+        "config": "digital IO",
+        "pins": [
+          "PB12"
+        ]
+      },
+      {
+        "unit": "PB13",
+        "config": "digital IO",
+        "pins": [
+          "PB13"
+        ]
+      },
+      {
+        "unit": "PB14",
+        "config": "digital IO",
+        "pins": [
+          "PB14"
+        ]
+      },
+      {
+        "unit": "PB15",
+        "config": "digital IO",
+        "pins": [
+          "PB15"
+        ]
+      }
+    ],
+    "irq": [
+      {
+        "unit": "EXTI0",
+        "config": "enable interrupt input",
+        "pins": [
+          "PA0"
+        ]
+      },
+      {
+        "unit": "EXTI1",
+        "config": "enable interrupt input",
+        "pins": [
+          "PA1"
+        ]
+      },
+      {
+        "unit": "EXTI2",
+        "config": "enable interrupt input",
+        "pins": [
+          "PA2"
+        ]
+      },
+      {
+        "unit": "EXTI3",
+        "config": "enable interrupt input",
+        "pins": [
+          "PA3"
+        ]
+      },
+      {
+        "unit": "EXTI4",
+        "config": "enable interrupt input",
+        "pins": [
+          "PA4"
+        ]
+      },
+      {
+        "unit": "EXTI5",
+        "config": "enable interrupt input",
+        "pins": [
+          "PA5"
+        ]
+      },
+      {
+        "unit": "EXTI6",
+        "config": "enable interrupt input",
+        "pins": [
+          "PA6"
+        ]
+      },
+      {
+        "unit": "EXTI7",
+        "config": "enable interrupt input",
+        "pins": [
+          "PA7"
+        ]
+      },
+      {
+        "unit": "EXTI8",
+        "config": "enable interrupt input",
+        "pins": [
+          "PA8"
+        ]
+      },
+      {
+        "unit": "EXTI9",
+        "config": "enable interrupt input",
+        "pins": [
+          "PA9"
+        ]
+      },
+      {
+        "unit": "EXTI10",
+        "config": "enable interrupt input",
+        "pins": [
+          "PA10"
+        ]
+      },
+      {
+        "unit": "EXTI11",
+        "config": "enable interrupt input",
+        "pins": [
+          "PA11"
+        ]
+      },
+      {
+        "unit": "EXTI12",
+        "config": "enable interrupt input",
+        "pins": [
+          "PA12"
+        ]
+      },
+      {
+        "unit": "EXTI0",
+        "config": "enable interrupt input",
+        "pins": [
+          "PB0"
+        ]
+      },
+      {
+        "unit": "EXTI1",
+        "config": "enable interrupt input",
+        "pins": [
+          "PB1"
+        ]
+      },
+      {
+        "unit": "EXTI5",
+        "config": "enable interrupt input",
+        "pins": [
+          "PB5"
+        ]
+      },
+      {
+        "unit": "EXTI6",
+        "config": "enable interrupt input",
+        "pins": [
+          "PB6"
+        ]
+      },
+      {
+        "unit": "EXTI7",
+        "config": "enable interrupt input",
+        "pins": [
+          "PB7"
+        ]
+      },
+      {
+        "unit": "EXTI8",
+        "config": "enable interrupt input",
+        "pins": [
+          "PB8"
+        ]
+      },
+      {
+        "unit": "EXTI9",
+        "config": "enable interrupt input",
+        "pins": [
+          "PB9"
+        ]
+      },
+      {
+        "unit": "EXTI10",
+        "config": "enable interrupt input",
+        "pins": [
+          "PB10"
+        ]
+      },
+      {
+        "unit": "EXTI11",
+        "config": "enable interrupt input",
+        "pins": [
+          "PB11"
+        ]
+      },
+      {
+        "unit": "EXTI12",
+        "config": "enable interrupt input",
+        "pins": [
+          "PB12"
+        ]
+      },
+      {
+        "unit": "EXTI13",
+        "config": "enable interrupt input",
+        "pins": [
+          "PB13"
+        ]
+      },
+      {
+        "unit": "EXTI14",
+        "config": "enable interrupt input",
+        "pins": [
+          "PB14"
+        ]
+      },
+      {
+        "unit": "EXTI15",
+        "config": "enable interrupt input",
+        "pins": [
+          "PB15"
+        ]
+      }
+    ],
+    "adc": [
+      {
+        "unit": "AIN0",
+        "config": "analog input",
+        "pins": [
+          "PA0"
+        ]
+      },
+      {
+        "unit": "AIN1",
+        "config": "analog input",
+        "pins": [
+          "PA1"
+        ]
+      },
+      {
+        "unit": "AIN2",
+        "config": "analog input",
+        "pins": [
+          "PA2"
+        ]
+      },
+      {
+        "unit": "AIN3",
+        "config": "analog input",
+        "pins": [
+          "PA3"
+        ]
+      },
+      {
+        "unit": "AIN4",
+        "config": "analog input",
+        "pins": [
+          "PA4"
+        ]
+      },
+      {
+        "unit": "AIN5",
+        "config": "analog input",
+        "pins": [
+          "PA5"
+        ]
+      },
+      {
+        "unit": "AIN6",
+        "config": "analog input",
+        "pins": [
+          "PA6"
+        ]
+      },
+      {
+        "unit": "AIN7",
+        "config": "analog input",
+        "pins": [
+          "PA7"
+        ]
+      }
+    ],
+    "pwm": [
+      {
+        "unit": "TIM2.CH1",
+        "config": "default",
+        "pins": [
+          "PA0"
+        ]
+      },
+      {
+        "unit": "TIM2.CH2",
+        "config": "default",
+        "pins": [
+          "PA1"
+        ]
+      }
+    ]
+  }
+}

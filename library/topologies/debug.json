@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "debug",
+  "revision": "1.0.0",
+  "function": "program",
+  "ports": {
+    "g": "rail",
+    "i": "signal",
+    "o": "out",
+    "v": "rail"
+  },
+  "graph": [
+    [
+      "HEADER",
+      "j",
+      "v",
+      "g",
+      "i",
+      "o"
+    ]
+  ],
+  "roles": [
+    "HEADER"
+  ],
+  "free": {},
+  "relation": "target powered, Vref sense",
+  "scope": "selected device ratings and mux table",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "HEADER"
+  ],
+  "tests": [
+    "erc",
+    "dc"
+  ],
+  "source": "library device data sheets, KCL",
+  "layout": "minimize return loop, follow part constraints"
+}

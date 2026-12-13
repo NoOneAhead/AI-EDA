@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "boot",
+  "revision": "1.0.0",
+  "function": "strap",
+  "ports": {
+    "g": "rail",
+    "o": "out"
+  },
+  "graph": [
+    [
+      "R",
+      "r",
+      "o",
+      "g"
+    ]
+  ],
+  "roles": [
+    "R"
+  ],
+  "free": {
+    "r": "R"
+  },
+  "relation": "V=Ileak R",
+  "scope": "selected device ratings and mux table",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "R"
+  ],
+  "tests": [
+    "erc",
+    "dc"
+  ],
+  "source": "library device data sheets, KCL",
+  "layout": "minimize return loop, follow part constraints"
+}

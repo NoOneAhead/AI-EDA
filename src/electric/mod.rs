@@ -1,12 +1,12 @@
 //! Electrical analysis is opt-in. No simulation state is stored in the physical board.
-mod board;
-mod ir;
+pub(crate) mod board;
+pub(crate) mod ir;
 mod lab;
-mod matrix;
+pub(crate) mod matrix;
 pub(crate) mod pcb;
 mod solve;
 mod study;
-mod synth;
+pub(crate) mod synth;
 mod waves;
 pub use lab::Lab;
 #[cfg(test)]

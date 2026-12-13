@@ -167,6 +167,9 @@ impl Pattern {
             split,
         })
     }
+    pub(crate) fn body_area(&self) -> i64 {
+        i64::from(self.body.0) * i64::from(self.body.1)
+    }
     pub fn count(&self) -> usize {
         self.count as usize + usize::from(self.exposed > 0)
     }

@@ -1,0 +1,317 @@
+{
+  "board": "generated",
+  "bypass": [
+    {
+      "center_um": 2348,
+      "layer": 1,
+      "max_center_um": 3000,
+      "max_trace_um": 4000,
+      "net": "VIN",
+      "pins": [
+        "U1.1",
+        "C1.1"
+      ],
+      "trace_um": 2530
+    },
+    {
+      "center_um": 2701,
+      "layer": 1,
+      "max_center_um": 3000,
+      "max_trace_um": 4000,
+      "net": "VCC",
+      "pins": [
+        "U1.5",
+        "C2.1"
+      ],
+      "trace_um": 2802
+    },
+    {
+      "center_um": 2367,
+      "layer": 1,
+      "max_center_um": 3500,
+      "max_trace_um": 4500,
+      "net": "VCC",
+      "pins": [
+        "U2.8",
+        "C5.1"
+      ],
+      "trace_um": 2530
+    }
+  ],
+  "devices": {
+    "C1": "C2012X7R1C225K085AB",
+    "C2": "C2012X7R1C225K085AB",
+    "C3": "C2012X7R1C105K125AA",
+    "C4": "C2012X7R1C105K125AA",
+    "C5": "C2012X7R2A104K125AA",
+    "J1": "TSW-102-07-G-D",
+    "J2": "TSW-102-07-G-D",
+    "R1": "CRCW080510K0FKEA",
+    "R2": "CRCW080510K0FKEA",
+    "R3": "CRCW08051K80FKEA",
+    "R4": "CRCW08053K90FKEA",
+    "R5": "CRCW08051K00FKEA",
+    "U1": "TLV75533PDBVR",
+    "U2": "TLV9002IDR"
+  },
+  "issues": [],
+  "physical_checked": true,
+  "pins": [
+    {
+      "name": "A",
+      "net": "VIN",
+      "pin": "C1.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C1.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "VCC",
+      "pin": "C2.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C2.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "MID",
+      "pin": "C3.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C3.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "OUT",
+      "pin": "C4.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C4.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "VCC",
+      "pin": "C5.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C5.2",
+      "role": "passive"
+    },
+    {
+      "mv": 5000,
+      "name": "P1",
+      "net": "VIN",
+      "pin": "J1.1",
+      "role": "source"
+    },
+    {
+      "name": "P2",
+      "net": "GND",
+      "pin": "J1.2",
+      "role": "ground"
+    },
+    {
+      "name": "P3",
+      "net": "IN",
+      "pin": "J1.3",
+      "role": "output"
+    },
+    {
+      "name": "P4",
+      "net": "GND",
+      "pin": "J1.4",
+      "role": "passive"
+    },
+    {
+      "name": "P1",
+      "net": "OUT",
+      "pin": "J2.1",
+      "role": "passive"
+    },
+    {
+      "name": "P2",
+      "net": "GND",
+      "pin": "J2.2",
+      "role": "passive"
+    },
+    {
+      "name": "P3",
+      "net": "REF",
+      "pin": "J2.3",
+      "role": "passive"
+    },
+    {
+      "name": "P4",
+      "net": "GND",
+      "pin": "J2.4",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "VCC",
+      "pin": "R1.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "MID",
+      "pin": "R1.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "MID",
+      "pin": "R2.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "R2.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "IN",
+      "pin": "R3.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "S0_n",
+      "pin": "R3.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "N1",
+      "pin": "R4.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "S0_n",
+      "pin": "R4.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "N1",
+      "pin": "R5.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "OUT",
+      "pin": "R5.2",
+      "role": "passive"
+    },
+    {
+      "name": "IN",
+      "net": "VIN",
+      "pin": "U1.1",
+      "role": "power_in"
+    },
+    {
+      "name": "GND",
+      "net": "GND",
+      "pin": "U1.2",
+      "role": "ground_in"
+    },
+    {
+      "name": "EN",
+      "net": "VIN",
+      "pin": "U1.3",
+      "role": "input"
+    },
+    {
+      "name": "NC",
+      "net": null,
+      "pin": "U1.4",
+      "role": "nc"
+    },
+    {
+      "mv": 3300,
+      "name": "OUT",
+      "net": "VCC",
+      "pin": "U1.5",
+      "role": "source"
+    },
+    {
+      "name": "OUTA",
+      "net": "REF",
+      "pin": "U2.1",
+      "role": "output"
+    },
+    {
+      "name": "INA_N",
+      "net": "REF",
+      "pin": "U2.2",
+      "role": "input"
+    },
+    {
+      "name": "INA_P",
+      "net": "MID",
+      "pin": "U2.3",
+      "role": "input"
+    },
+    {
+      "name": "VSS",
+      "net": "GND",
+      "pin": "U2.4",
+      "role": "ground_in"
+    },
+    {
+      "name": "INB_P",
+      "net": "REF",
+      "pin": "U2.5",
+      "role": "input"
+    },
+    {
+      "name": "INB_N",
+      "net": "S0_n",
+      "pin": "U2.6",
+      "role": "input"
+    },
+    {
+      "name": "OUTB",
+      "net": "N1",
+      "pin": "U2.7",
+      "role": "output"
+    },
+    {
+      "name": "VDD",
+      "net": "VCC",
+      "pin": "U2.8",
+      "role": "power_in"
+    }
+  ],
+  "pullups": {
+    "MID": [
+      "R1"
+    ]
+  },
+  "release": false,
+  "scope": "declared_roles_and_topology",
+  "status": "pass"
+}

@@ -1,0 +1,63 @@
+{
+  "format": 1,
+  "id": "active_lp",
+  "revision": "1.0.0",
+  "function": "conditioner",
+  "ports": {
+    "i": "signal",
+    "o": "out",
+    "ref": "reference"
+  },
+  "graph": [
+    [
+      "R",
+      "r",
+      "i",
+      "_n"
+    ],
+    [
+      "R",
+      "f",
+      "o",
+      "_n"
+    ],
+    [
+      "C",
+      "c",
+      "o",
+      "_n"
+    ],
+    [
+      "A",
+      "a",
+      "ref",
+      "_n",
+      "o"
+    ]
+  ],
+  "roles": [
+    "A",
+    "C",
+    "R"
+  ],
+  "free": {
+    "r": "R",
+    "f": "R",
+    "c": "C"
+  },
+  "relation": "H=-Rf/R/(1+sRfC)",
+  "scope": "negative feedback, linear, check swing and GBW",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "A",
+    "C",
+    "R"
+  ],
+  "tests": [
+    "dc",
+    "ac",
+    "tran"
+  ],
+  "source": "https://www.ti.com/lit/ds/symlink/tlv9002.pdf and KCL",
+  "layout": "bypass supply, short feedback loop"
+}

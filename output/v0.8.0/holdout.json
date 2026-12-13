@@ -1,0 +1,429 @@
+[
+  {
+    "test": "new_range_load",
+    "expected": "feasible",
+    "actual": {
+      "alternatives": [
+        [
+          "b576ff172db1e93ecfc3",
+          "rc",
+          4
+        ]
+      ],
+      "best": "89e52db8162254c64ba7",
+      "calls": [
+        40,
+        2,
+        4
+      ],
+      "combinations": 2550,
+      "elapsed_us": 73773,
+      "feasible": 2,
+      "hard_slack": {},
+      "level": "E",
+      "metrics": {
+        "accuracy": 0.0008609602676522554,
+        "area": 806.0000000000001,
+        "bias_v": 1.398794655669051,
+        "bom": 3,
+        "corner_misses": 0,
+        "current": -0.0,
+        "cutoff_hz": 178.7282608494781,
+        "gain": 0.9991390397323477,
+        "input_r": 470320.0727561968,
+        "layers": 2,
+        "length": 0.07950399999999999,
+        "loaded_bias_v": 1.3987945111348612,
+        "loaded_fc_hz": 178.72818362464938,
+        "loaded_gain": 0.9991389364936403,
+        "loaded_pass_db": 0.626933558623963,
+        "loaded_stop_db": 33.02512416545819,
+        "margin": 0.43962117749598745,
+        "output_r": 404.651311097931,
+        "parts": 4,
+        "pass_db": 0.6269321647003957,
+        "pass_margin_db": 0.5730678352996043,
+        "path_ohm": 0.04860548274815133,
+        "power": 4.1666223785911245e-06,
+        "preference": 4,
+        "proxy": 7,
+        "rise": 6.216646602123639e-07,
+        "stop_db": 33.025119535386935,
+        "stop_margin_db": 12.025119535386935,
+        "swing_v": [
+          1.3243844418399817,
+          1.4733858838549305
+        ],
+        "vias": 0
+      },
+      "models": [],
+      "retained": 2,
+      "reused": 0,
+      "rule": "rc",
+      "scope": "model only; no hardware or certification",
+      "status": "feasible",
+      "topologies": 6
+    },
+    "matched": true
+  },
+  {
+    "test": "new_mask_no_amp",
+    "expected": "feasible",
+    "actual": {
+      "alternatives": [
+        [
+          "3a704824e600635cf352",
+          "rc+rc",
+          6
+        ]
+      ],
+      "best": "712d55ecd9d8a72b7e31",
+      "calls": [
+        112,
+        2,
+        4
+      ],
+      "combinations": 2550,
+      "elapsed_us": 110546,
+      "feasible": 2,
+      "hard_slack": {},
+      "level": "E",
+      "metrics": {
+        "accuracy": 0.0033297846289324085,
+        "area": 806.0000000000001,
+        "bias_v": 1.3953383015833463,
+        "bom": 3,
+        "corner_misses": 0,
+        "current": -0.0,
+        "cutoff_hz": 155.7992489247152,
+        "gain": 0.9966702153710676,
+        "input_r": 220659.1558348861,
+        "layers": 2,
+        "length": 0.09608599999999999,
+        "loaded_bias_v": 1.3953379030413176,
+        "loaded_fc_hz": 155.7991354556143,
+        "loaded_gain": 0.9966699306997813,
+        "loaded_pass_db": 0.8176128853042282,
+        "loaded_stop_db": 50.66848729432075,
+        "margin": 0.3186588746001588,
+        "output_r": 732.5526083168999,
+        "parts": 6,
+        "pass_db": 0.8176093504798083,
+        "pass_margin_db": 0.38239064952019164,
+        "path_ohm": 0.06306749204163241,
+        "power": 8.879425555533906e-06,
+        "preference": 6,
+        "proxy": 9,
+        "rise": 4.237329459525798e-06,
+        "stop_db": 50.6684755906862,
+        "stop_margin_db": 13.6684755906862,
+        "swing_v": [
+          1.3225318034810694,
+          1.4684799555477683
+        ],
+        "vias": 1
+      },
+      "models": [],
+      "retained": 2,
+      "reused": 0,
+      "rule": "rc+rc",
+      "scope": "model only; no hardware or certification",
+      "status": "feasible",
+      "topologies": 6
+    },
+    "matched": true
+  },
+  {
+    "test": "power_limit",
+    "expected": "unknown",
+    "actual": {
+      "calls": [
+        30,
+        0,
+        0
+      ],
+      "combinations": 2550,
+      "elapsed_us": 28466,
+      "feasible": 0,
+      "level": "E",
+      "next": "review failing metric; change binding or add a stage",
+      "reason": "E_TARGET power actual=0.0000041666223785911245 bound=0.00000000010000000000000002",
+      "retained": 0,
+      "reused": 0,
+      "scope": "model only; no hardware or certification",
+      "status": "unknown",
+      "topologies": 6
+    },
+    "matched": true
+  },
+  {
+    "test": "component_cap",
+    "expected": "infeasible",
+    "actual": {
+      "calls": [
+        0,
+        0,
+        0
+      ],
+      "combinations": 0,
+      "elapsed_us": 12041,
+      "feasible": 0,
+      "level": "E",
+      "next": "review failing metric; change binding or add a stage",
+      "reason": "E_TARGET parts lower bound 4",
+      "retained": 0,
+      "reused": 0,
+      "scope": "model only; no hardware or certification",
+      "status": "infeasible",
+      "topologies": 6
+    },
+    "matched": true
+  },
+  {
+    "test": "impossible_mask",
+    "expected": "infeasible",
+    "actual": {
+      "next": "resolve conflicting bounds; keep other requirements",
+      "reason": "E_CONFLICT overlapping pass/stop masks",
+      "status": "infeasible"
+    },
+    "matched": true
+  },
+  {
+    "test": "empty_catalog",
+    "expected": "unknown",
+    "actual": {
+      "calls": [
+        0,
+        0,
+        0
+      ],
+      "combinations": 0,
+      "elapsed_us": 10937,
+      "feasible": 0,
+      "level": "E",
+      "next": "supply missing model, boundary or allowed role",
+      "reason": "E_MISSING C range/model",
+      "retained": 0,
+      "reused": 0,
+      "scope": "model only; no hardware or certification",
+      "status": "unknown",
+      "topologies": 6
+    },
+    "matched": true
+  },
+  {
+    "test": "missing_role",
+    "expected": "unknown",
+    "actual": {
+      "calls": [
+        0,
+        0,
+        0
+      ],
+      "combinations": 0,
+      "elapsed_us": 10789,
+      "feasible": 0,
+      "level": "E",
+      "next": "supply missing model, boundary or allowed role",
+      "reason": "E_MISSING C range/model",
+      "retained": 0,
+      "reused": 0,
+      "scope": "model only; no hardware or certification",
+      "status": "unknown",
+      "topologies": 6
+    },
+    "matched": true
+  },
+  {
+    "test": "supply_conflict",
+    "expected": "infeasible",
+    "actual": {
+      "next": "resolve conflicting bounds; keep other requirements",
+      "reason": "E_CONFLICT only linear step-down, require supply >= rail > 0",
+      "status": "infeasible"
+    },
+    "matched": true
+  },
+  {
+    "test": "no_binding",
+    "expected": "unknown",
+    "actual": {
+      "calls": [
+        0,
+        0,
+        0
+      ],
+      "combinations": 2550,
+      "elapsed_us": 14001,
+      "feasible": 0,
+      "level": "E",
+      "next": "supply missing model, boundary or allowed role",
+      "reason": "E_MISSING amp range/model",
+      "retained": 0,
+      "reused": 0,
+      "scope": "model only; no hardware or certification",
+      "status": "unknown",
+      "topologies": 6
+    },
+    "matched": true
+  },
+  {
+    "test": "space",
+    "expected": "unknown",
+    "actual": {
+      "calls": [
+        210,
+        6,
+        0
+      ],
+      "combinations": 2550,
+      "elapsed_us": 42863,
+      "feasible": 0,
+      "level": "E",
+      "next": "inspect failed stage and try another legal binding or placement",
+      "reason": "E_AUTO J1 no legal placement in area with current constraints ",
+      "retained": 0,
+      "reused": 0,
+      "scope": "model only; no hardware or certification",
+      "status": "unknown",
+      "topologies": 6
+    },
+    "matched": true
+  },
+  {
+    "test": "work_limit",
+    "expected": "budget",
+    "actual": {
+      "alternatives": [
+        [
+          "04d936bafa20ba1778ef",
+          "rc",
+          4
+        ]
+      ],
+      "best": "b576ff172db1e93ecfc3",
+      "calls": [
+        40,
+        2,
+        4
+      ],
+      "combinations": 2,
+      "elapsed_us": 73241,
+      "feasible": 2,
+      "hard_slack": {},
+      "incomplete": "search budget exhausted, retained rows individually scoped",
+      "level": "E",
+      "metrics": {
+        "accuracy": 0.014416775902529766,
+        "area": 806.0000000000001,
+        "bias_v": 1.3798165137614682,
+        "bom": 3,
+        "corner_misses": 0,
+        "current": -0.0,
+        "cutoff_hz": 234.81256807530997,
+        "gain": 0.9855832240974702,
+        "input_r": 476799.9792110224,
+        "layers": 2,
+        "length": 0.07950399999999999,
+        "loaded_bias_v": 1.3798163729336008,
+        "loaded_fc_hz": 234.8103445846989,
+        "loaded_gain": 0.9855831235061357,
+        "loaded_pass_db": 0.49568371714349324,
+        "loaded_stop_db": 30.774676314560153,
+        "margin": 0.43365661861074706,
+        "output_r": 6775.884665731516,
+        "parts": 4,
+        "pass_db": 0.49567612914345444,
+        "pass_margin_db": 0.7043238708565456,
+        "path_ohm": 0.04860548274815133,
+        "power": 4.1100917431165755e-06,
+        "preference": 4,
+        "proxy": 7,
+        "rise": 1.2464816816843382e-05,
+        "stop_db": 30.774593343890395,
+        "stop_margin_db": 9.774593343890395,
+        "swing_v": [
+          1.3042796634505802,
+          1.4553919116753418
+        ],
+        "vias": 0
+      },
+      "models": [],
+      "retained": 2,
+      "reused": 0,
+      "rule": "rc",
+      "scope": "model only; no hardware or certification",
+      "status": "budget",
+      "topologies": 6
+    },
+    "matched": true
+  },
+  {
+    "test": "numeric_limit",
+    "expected": "budget",
+    "actual": {
+      "calls": [
+        1,
+        0,
+        0
+      ],
+      "combinations": 2550,
+      "elapsed_us": 16348,
+      "feasible": 0,
+      "incomplete": "search budget exhausted, retained rows individually scoped",
+      "level": "E",
+      "next": "resume with a larger named budget",
+      "reason": "E_BUDGET simulations",
+      "retained": 0,
+      "reused": 0,
+      "scope": "model only; no hardware or certification",
+      "status": "budget",
+      "topologies": 6
+    },
+    "matched": true
+  },
+  {
+    "test": "model_unknown",
+    "expected": "unknown",
+    "actual": {
+      "next": "supply missing model, boundary or allowed role",
+      "reason": "E_MISSING noise full model or price",
+      "status": "unknown"
+    },
+    "matched": true
+  },
+  {
+    "test": "misdimensioned",
+    "expected": "invalid",
+    "actual": {
+      "next": "supply SI number or dimensioned string",
+      "reason": "E_UNIT 3000mW needs V supply",
+      "status": "invalid"
+    },
+    "matched": true
+  },
+  {
+    "test": "reserved_instance",
+    "expected": "unknown",
+    "actual": {
+      "calls": [
+        0,
+        0,
+        0
+      ],
+      "combinations": 3,
+      "elapsed_us": 11232,
+      "feasible": 0,
+      "level": "E",
+      "next": "review reserved pins or request another peripheral instance",
+      "reason": "E_PIN no disjoint peripheral groups for ATtiny412-SSN with {\"clock\":\"internal\",\"debug\":\"UPDI\",\"spi\":1,\"uart\":2}",
+      "retained": 0,
+      "reused": 0,
+      "scope": "model only; no hardware or certification",
+      "status": "unknown",
+      "topologies": 0
+    },
+    "matched": true
+  }
+]

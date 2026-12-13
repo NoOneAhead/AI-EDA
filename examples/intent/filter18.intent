@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "function": "lowpass",
+  "supply": "3.3V",
+  "input": {
+    "bias": "1.65V",
+    "peak": "200mV",
+    "resistance": "100Ohm"
+  },
+  "output": {
+    "load": "1MOhm"
+  },
+  "pass": [
+    "100Hz",
+    "1dB"
+  ],
+  "stop": [
+    "5kHz",
+    "18dB"
+  ],
+  "objectives": [
+    "parts",
+    "margin",
+    "bom"
+  ],
+  "board": {
+    "size": [
+      "32mm",
+      "22mm"
+    ],
+    "layers": 2
+  }
+}

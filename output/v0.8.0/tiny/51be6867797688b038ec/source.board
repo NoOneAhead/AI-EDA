@@ -1,0 +1,33 @@
+# intent v1, ATtiny412-SSN, dimensions in mm
+board generated = rect(36.000mm,28.000mm) | layers(2)
+rules grid=0.125mm width=0.200mm gap=0.200mm edge=0.400mm via=0.600mm drill=0.300mm angles=45 strategy=balanced
+class rail power width=0.250mm gap=0.200mm = VCC,GND
+J1 = device("TSW-102-07-G-D") | at(4.000mm,5.000mm)
+U1 = device("ATtiny412-SSN") | auto()
+C1 = device("C2012X7R2A104K125AA") | auto()
+R1 = device("CRCW08051K80FKEA") | auto()
+D1 = device("APT2012SRCPRV") | auto()
+J2 = device("TSW-102-07-G-D") | at(32.000mm,5.000mm)
+R2 = device("CRCW08054K70FKEA") | auto()
+R3 = device("CRCW08054K70FKEA") | auto()
+J3 = device("TSW-102-07-G-D") | at(32.000mm,23.000mm)
+J4 = device("TSW-102-07-G-D") | at(4.000mm,23.000mm)
+pin J1.1 = source(3.3V)
+pin J1.2 = ground
+bypass C1.1 = U1.VDD
+pin U1.PA2 = open_drain
+pin U1.PA1 = open_drain
+pin U1.PA6 = output
+pin U1.PA7 = input
+pin J4.4 = output
+net DEBUG_UPDI = [U1.PA0,J2.3]
+net GND = [J1.2,J1.4,U1.GND,C1.2,D1.K,J2.2,J3.2,J4.2]
+net I2C1_SCL = [U1.PA2,R2.2,J3.3]
+net I2C1_SDA = [U1.PA1,R3.2,J3.4]
+net LIGHT = [R1.2,D1.A]
+net UART1_RX = [U1.PA7,J4.4]
+net UART1_TX = [U1.PA6,J4.3]
+net VCC = [J1.1,J1.3,U1.VDD,C1.1,R1.1,J2.1,R2.1,R3.1,J3.1,J4.1]
+nc = [U1.7,J2.4]
+pour GND = bottom
+#@ {"extra":[],"mode":"interface review, internal MCU behavior excluded"}

@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "mpn": "MLZ2012N100LT000",
+  "revision": "1.0.0",
+  "sources": [
+    "https://product.tdk.com/en/search/inductor/inductor/smd/info?part_no=MLZ2012N100LT000",
+    "https://product.tdk.com/system/files/dam/doc/product/inductor/inductor/smd/catalog/inductor_commercial_decoupling_mlz2012_en.pdf p.11 land 0.8 / 1.0 gap / 0.8 x 1.2 mm"
+  ],
+  "level": 1,
+  "validation": "Manufacturer nominal, no bench data",
+  "scope": "Small signal 10 uH at 2 MHz and 300 mohm typical series R. No saturation, core loss or self resonance. The 110 mA 50% reduction point is not a linear working rating.",
+  "branches": [
+    {
+      "suffix": "coil",
+      "type": "L",
+      "p": "A",
+      "n": "@series",
+      "value": 1e-05
+    },
+    {
+      "suffix": "dcr",
+      "type": "R",
+      "p": "@series",
+      "n": "B",
+      "value": 0.3
+    }
+  ]
+}

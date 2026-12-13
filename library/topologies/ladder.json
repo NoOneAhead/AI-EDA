@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "id": "ladder",
+  "revision": "1.0.0",
+  "function": "lowpass",
+  "ports": {
+    "g": "rail",
+    "i": "signal",
+    "o": "out"
+  },
+  "graph": [
+    [
+      "R",
+      "r1",
+      "i",
+      "_x"
+    ],
+    [
+      "C",
+      "c1",
+      "_x",
+      "g"
+    ],
+    [
+      "R",
+      "r2",
+      "_x",
+      "o"
+    ],
+    [
+      "C",
+      "c2",
+      "o",
+      "g"
+    ]
+  ],
+  "roles": [
+    "C",
+    "R"
+  ],
+  "free": {
+    "r1": "R",
+    "c1": "C",
+    "r2": "R",
+    "c2": "C"
+  },
+  "relation": "D=1+s(R1C1+R1C2+R2C2)+s^2 R1R2C1C2 unloaded",
+  "scope": "linear passive, verify actual load",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "C",
+    "R"
+  ],
+  "tests": [
+    "dc",
+    "ac"
+  ],
+  "source": "KCL and linear RC laws",
+  "layout": "short high impedance nodes"
+}

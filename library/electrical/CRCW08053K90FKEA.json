@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "mpn": "CRCW08053K90FKEA",
+  "revision": "1.0.0",
+  "level": 2,
+  "validation": "datasheet review, no bench correlation",
+  "scope": "Nominal R. P70, no high-temperature derating curve.",
+  "sources": [
+    "https://www.vishay.com/docs/20035/dcrcwe3.pdf pp.2-3 CRCW0805 e3 E24 1% 100ppm/K FKEA ordering, recommended land pattern"
+  ],
+  "parameters": {
+    "nominal": "3.9k",
+    "tolerance": 0.01,
+    "rated_w": 0.25,
+    "rated_v": 150
+  }
+}

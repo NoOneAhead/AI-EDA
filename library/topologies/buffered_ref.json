@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "id": "buffered_ref",
+  "revision": "1.0.0",
+  "function": "reference",
+  "ports": {
+    "g": "rail",
+    "o": "out",
+    "v": "rail"
+  },
+  "graph": [
+    [
+      "R",
+      "top",
+      "v",
+      "_p"
+    ],
+    [
+      "R",
+      "bottom",
+      "_p",
+      "g"
+    ],
+    [
+      "A",
+      "a",
+      "_p",
+      "o",
+      "o"
+    ]
+  ],
+  "roles": [
+    "A",
+    "R"
+  ],
+  "free": {
+    "top": "R",
+    "bottom": "R"
+  },
+  "relation": "Vo=V Rb/(Rt+Rb)",
+  "scope": "negative feedback, linear, check swing and GBW",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "A",
+    "R"
+  ],
+  "tests": [
+    "dc",
+    "ac",
+    "tran"
+  ],
+  "source": "https://www.ti.com/lit/ds/symlink/tlv9002.pdf and KCL",
+  "layout": "bypass supply, short feedback loop"
+}

@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "id": "reset",
+  "revision": "1.0.0",
+  "function": "reset",
+  "ports": {
+    "g": "rail",
+    "o": "out",
+    "v": "rail"
+  },
+  "graph": [
+    [
+      "R",
+      "r",
+      "v",
+      "o"
+    ],
+    [
+      "C",
+      "c",
+      "o",
+      "g"
+    ],
+    [
+      "SW",
+      "sw",
+      "o",
+      "g"
+    ]
+  ],
+  "roles": [
+    "C",
+    "R",
+    "SW"
+  ],
+  "free": {
+    "r": "R",
+    "c": "C"
+  },
+  "relation": "t63=RC",
+  "scope": "selected device ratings and mux table",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "C",
+    "R",
+    "SW"
+  ],
+  "tests": [
+    "erc",
+    "dc"
+  ],
+  "source": "library device data sheets, KCL",
+  "layout": "minimize return loop, follow part constraints"
+}

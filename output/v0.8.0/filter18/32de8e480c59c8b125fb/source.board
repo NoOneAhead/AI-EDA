@@ -1,0 +1,17 @@
+# intent v1, rc, dimensions in mm
+board generated = rect(32.000mm,22.000mm) | layers(2)
+rules grid=0.125mm width=0.200mm gap=0.200mm edge=0.400mm via=0.600mm drill=0.300mm angles=45 strategy=balanced
+class rail power width=0.250mm gap=0.200mm = VCC,GND
+J1 = device("TSW-102-07-G-D") | auto(0.000mm,0mm,9.280mm,22.000mm)
+R1 = device("CRCW08054K70FKEA") | auto()
+C1 = device("C2012X7R2A104K125AA") | auto()
+J2 = device("TSW-102-07-G-D") | auto(22.720mm,0mm,32.000mm,22.000mm)
+pin J1.1 = source(3.3V)
+pin J1.2 = ground
+pin J1.3 = output
+net GND = [J1.2,J1.4,C1.2,J2.2,J2.4]
+net IN = [J1.3,R1.1]
+net OUT = [R1.2,C1.1,J2.1]
+net VCC = [J1.1,J2.3]
+pour GND = bottom
+#@ {"extra":[["SourceR","R","STIM","IN",100.0],["Stimulus","V","STIM","GND",1.65,{"ac":1,"wave":{"amplitude":0.2,"frequency":100.0,"type":"sine"}}],["Load","R","OUT","GND",1000000.0]],"mode":"low frequency linear nominal, external resistive load"}

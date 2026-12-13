@@ -1,0 +1,326 @@
+{
+  "results": {
+    "feedback/34417da1ffb300996d7e": {
+      "artwork": {
+        "layers": 2,
+        "terminals": 39,
+        "nets": 8,
+        "holes": 14,
+        "vias": 6,
+        "copper_objects": 667,
+        "copper_strokes": 608,
+        "silk": 31,
+        "connectivity": "pass",
+        "geometry": "pass",
+        "mask_paste": "pass",
+        "outline": "pass",
+        "silk_vs_mask": "pass"
+      },
+      "numeric": {
+        "bias_v": 1.6499343283649068,
+        "gain": -0.9900793063034313,
+        "cutoff_hz": 159.15651888021972,
+        "complex_max_abs": 2.2887833992611187e-16,
+        "ac_points": 241,
+        "corners": 32
+      }
+    },
+    "filter18/32de8e480c59c8b125fb": {
+      "artwork": {
+        "layers": 2,
+        "terminals": 12,
+        "nets": 4,
+        "holes": 9,
+        "vias": 1,
+        "copper_objects": 342,
+        "copper_strokes": 320,
+        "silk": 14,
+        "connectivity": "pass",
+        "geometry": "pass",
+        "mask_paste": "pass",
+        "outline": "pass",
+        "silk_vs_mask": "pass"
+      },
+      "numeric": {
+        "bias_v": 1.6421178343949046,
+        "gain": 0.9952229299273398,
+        "cutoff_hz": 333.1643475450373,
+        "complex_max_abs": 2.237726045655905e-16,
+        "ac_points": 241,
+        "corners": 4
+      }
+    },
+    "filter18/b3eb2858a7ecf3c40a1e": {
+      "artwork": {
+        "layers": 2,
+        "terminals": 12,
+        "nets": 4,
+        "holes": 9,
+        "vias": 1,
+        "copper_objects": 342,
+        "copper_strokes": 320,
+        "silk": 14,
+        "connectivity": "pass",
+        "geometry": "pass",
+        "mask_paste": "pass",
+        "outline": "pass",
+        "silk_vs_mask": "pass"
+      },
+      "numeric": {
+        "bias_v": 1.64929080495387,
+        "gain": 0.999570184813237,
+        "cutoff_hz": 370.2869295808081,
+        "complex_max_abs": 2.2247786310271853e-16,
+        "ac_points": 241,
+        "corners": 4
+      }
+    },
+    "filter40/2f34c197d884c9aa8c82": {
+      "artwork": {
+        "layers": 2,
+        "terminals": 16,
+        "nets": 5,
+        "holes": 10,
+        "vias": 2,
+        "copper_objects": 358,
+        "copper_strokes": 330,
+        "silk": 18,
+        "connectivity": "pass",
+        "geometry": "pass",
+        "mask_paste": "pass",
+        "outline": "pass",
+        "silk_vs_mask": "pass"
+      },
+      "numeric": {
+        "bias_v": 1.6415787012625234,
+        "gain": 0.9948961825565251,
+        "cutoff_hz": 213.69022622347583,
+        "complex_max_abs": 5.561946577567963e-16,
+        "ac_points": 241,
+        "corners": 16
+      }
+    },
+    "filter40/bd1d9a819d4a544aac12": {
+      "artwork": {
+        "layers": 2,
+        "terminals": 16,
+        "nets": 5,
+        "holes": 10,
+        "vias": 2,
+        "copper_objects": 358,
+        "copper_strokes": 330,
+        "silk": 18,
+        "connectivity": "pass",
+        "geometry": "pass",
+        "mask_paste": "pass",
+        "outline": "pass",
+        "silk_vs_mask": "pass"
+      },
+      "numeric": {
+        "bias_v": 1.642886302310993,
+        "gain": 0.9956886680446956,
+        "cutoff_hz": 232.89971271164583,
+        "complex_max_abs": 5.556425174043347e-16,
+        "ac_points": 241,
+        "corners": 16
+      }
+    },
+    "sensor/e0dd365dd271ba402e52": {
+      "artwork": {
+        "layers": 2,
+        "terminals": 39,
+        "nets": 8,
+        "holes": 14,
+        "vias": 6,
+        "copper_objects": 673,
+        "copper_strokes": 614,
+        "silk": 31,
+        "connectivity": "pass",
+        "geometry": "pass",
+        "mask_paste": "pass",
+        "outline": "pass",
+        "silk_vs_mask": "pass"
+      },
+      "numeric": {
+        "bias_v": 1.6499343283649068,
+        "gain": -0.9900793063034313,
+        "cutoff_hz": 159.15651888021972,
+        "complex_max_abs": 2.2887833992611187e-16,
+        "ac_points": 241,
+        "corners": 32
+      }
+    },
+    "sensor/6a7b62518a00bbdbfaef": {
+      "artwork": {
+        "layers": 2,
+        "terminals": 39,
+        "nets": 8,
+        "holes": 14,
+        "vias": 6,
+        "copper_objects": 673,
+        "copper_strokes": 614,
+        "silk": 31,
+        "connectivity": "pass",
+        "geometry": "pass",
+        "mask_paste": "pass",
+        "outline": "pass",
+        "silk_vs_mask": "pass"
+      },
+      "numeric": {
+        "bias_v": 1.649934034619946,
+        "gain": -0.9989810293208049,
+        "cutoff_hz": 159.15653304803368,
+        "complex_max_abs": 2.482534153247273e-16,
+        "ac_points": 241,
+        "corners": 32
+      }
+    },
+    "sensor_gain/d17b167b2ee23dd65d3a": {
+      "artwork": {
+        "layers": 2,
+        "terminals": 39,
+        "nets": 8,
+        "holes": 14,
+        "vias": 6,
+        "copper_objects": 673,
+        "copper_strokes": 614,
+        "silk": 31,
+        "connectivity": "pass",
+        "geometry": "pass",
+        "mask_paste": "pass",
+        "outline": "pass",
+        "silk_vs_mask": "pass"
+      },
+      "numeric": {
+        "bias_v": 1.649896940041799,
+        "gain": -2.1230759437651603,
+        "cutoff_hz": 159.15832215651162,
+        "complex_max_abs": 8.899114524108741e-16,
+        "ac_points": 241,
+        "corners": 32
+      }
+    },
+    "sensor_gain/8d0c091637555aa02079": {
+      "artwork": {
+        "layers": 2,
+        "terminals": 41,
+        "nets": 9,
+        "holes": 14,
+        "vias": 6,
+        "copper_objects": 707,
+        "copper_strokes": 646,
+        "silk": 32,
+        "connectivity": "pass",
+        "geometry": "pass",
+        "mask_paste": "pass",
+        "outline": "pass",
+        "silk_vs_mask": "pass"
+      },
+      "numeric": {
+        "bias_v": 1.633560295890876,
+        "gain": -2.1332952084574694,
+        "cutoff_hz": 160.74649253525635,
+        "complex_max_abs": 1.336885555457667e-15,
+        "ac_points": 241,
+        "corners": 64
+      }
+    },
+    "stm32/98ae8bbe5fc07506770b": {
+      "artwork": {
+        "layers": 2,
+        "terminals": 119,
+        "nets": 19,
+        "holes": 49,
+        "vias": 25,
+        "copper_objects": 2067,
+        "copper_strokes": 1874,
+        "silk": 78,
+        "connectivity": "pass",
+        "geometry": "pass",
+        "mask_paste": "pass",
+        "outline": "pass",
+        "silk_vs_mask": "pass"
+      },
+      "units": [
+        "I2C2",
+        "SPI1",
+        "SWD",
+        "USART1"
+      ]
+    },
+    "stm32/ab694d2eebe331e2fa6f": {
+      "artwork": {
+        "layers": 2,
+        "terminals": 119,
+        "nets": 19,
+        "holes": 52,
+        "vias": 28,
+        "copper_objects": 2075,
+        "copper_strokes": 1876,
+        "silk": 78,
+        "connectivity": "pass",
+        "geometry": "pass",
+        "mask_paste": "pass",
+        "outline": "pass",
+        "silk_vs_mask": "pass"
+      },
+      "units": [
+        "I2C2",
+        "SPI1",
+        "SWD",
+        "USART2"
+      ]
+    },
+    "stm32/6be5f4fa147aead7e4fd": {
+      "artwork": {
+        "layers": 2,
+        "terminals": 119,
+        "nets": 19,
+        "holes": 52,
+        "vias": 28,
+        "copper_objects": 2148,
+        "copper_strokes": 1949,
+        "silk": 78,
+        "connectivity": "pass",
+        "geometry": "pass",
+        "mask_paste": "pass",
+        "outline": "pass",
+        "silk_vs_mask": "pass"
+      },
+      "units": [
+        "I2C2",
+        "SPI1",
+        "SWD",
+        "USART1"
+      ]
+    },
+    "tiny/51be6867797688b038ec": {
+      "artwork": {
+        "layers": 2,
+        "terminals": 34,
+        "nets": 8,
+        "holes": 23,
+        "vias": 7,
+        "copper_objects": 696,
+        "copper_strokes": 632,
+        "silk": 30,
+        "connectivity": "pass",
+        "geometry": "pass",
+        "mask_paste": "pass",
+        "outline": "pass",
+        "silk_vs_mask": "pass"
+      },
+      "units": [
+        "TWI0",
+        "UPDI",
+        "USART0"
+      ]
+    }
+  },
+  "versions": {
+    "scipy": "1.17.1",
+    "numpy": "2.4.4",
+    "gerbonara": "1.6.3",
+    "shapely": "2.1.2"
+  }
+}

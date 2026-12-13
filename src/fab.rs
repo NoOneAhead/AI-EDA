@@ -332,10 +332,7 @@ pub fn hash(s: &str) -> String {
 
 // All outputs are built and checked before writing. Refuse to overlay any
 // existing directory and write the manifest last so interrupted jobs fail closed.
-pub fn export(d: &Design, source: &str, dir: &Path, views: bool) -> Res<Value> {
-    if dir.exists() {
-        return Err("E_EXISTS choose a new output directory".into());
-    }
+pub(crate) fn render(d: &Design, source: &str, views: bool) -> Res<Files> {
     let replay;
     let source = if d.work.mode == "local" || d.work.mode == "logic" {
         replay = crate::edit::replay(source, &d.board)?;
@@ -413,6 +410,13 @@ pub fn export(d: &Design, source: &str, dir: &Path, views: bool) -> Res<Value> {
         "manifest.json".into(),
         serde_json::to_string_pretty(&manifest).unwrap(),
     );
+    Ok(files)
+}
+pub fn export(d: &Design, source: &str, dir: &Path, views: bool) -> Res<Value> {
+    if dir.exists() {
+        return Err("E_EXISTS choose a new output directory".into());
+    }
+    let files = render(d, source, views)?;
     if let Some(p) = dir.parent() {
         fs::create_dir_all(p).map_err(ioerr)?
     }

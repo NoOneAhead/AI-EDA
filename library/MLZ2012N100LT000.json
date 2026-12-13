@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "mpn": "MLZ2012N100LT000",
+  "revision": "1.0.0",
+  "sources": [
+    "https://product.tdk.com/en/search/inductor/inductor/smd/info?part_no=MLZ2012N100LT000",
+    "https://product.tdk.com/system/files/dam/doc/product/inductor/inductor/smd/catalog/inductor_commercial_decoupling_mlz2012_en.pdf p.11 land 0.8 / 1.0 gap / 0.8 x 1.2 mm"
+  ],
+  "manufacturer": "TDK",
+  "package": "MLZ2012",
+  "geometry": "chip(1.8mm,0.8mm,1.2mm,2.2mm,1.46mm)",
+  "pins": [
+    {
+      "number": 1,
+      "name": "A",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "B",
+      "role": "passive"
+    }
+  ],
+  "parameters": {
+    "type": "L",
+    "inductance_h": 1e-05,
+    "tolerance": 0.2,
+    "test_hz": 2000000.0,
+    "dcr_typ_ohm": 0.3,
+    "dcr_max_ohm": 0.39,
+    "half_l_a": 0.11
+  },
+  "recommended": [
+    "Check bias-dependent L, loss, self-resonance and temperature rise under actual conditions."
+  ],
+  "constraints": {}
+}

@@ -298,6 +298,7 @@ pub fn analyze(
         .map(|p| p.net.as_str())
         .collect();
     let mut bias = BTreeSet::new();
+    let mut resistive = BTreeMap::<&str, Vec<&str>>::new();
     let mut caps = vec![];
     for p in &b.parts {
         if !matches!(p.kind.as_str(), "R0805" | "C0805") {
@@ -310,6 +311,7 @@ pub fn analyze(
                 continue;
             }
             if p.kind == "R0805" && positive_r(&p.value) {
+                resistive.entry(&rail.net).or_default().push(&other.net);
                 if supplies.contains_key(&rail.net) {
                     e.pulls
                         .entry(other.net.clone())
@@ -324,6 +326,18 @@ pub fn analyze(
                 && returns.contains(&other.net)
             {
                 caps.push((rail, other, &p.value));
+            }
+        }
+    }
+    // Only a grounded, supplied or actively driven resistor component can bias an input.
+    // Pull-ups for open drains still require a direct resistor to the correct supply.
+    let mut todo: Vec<_> = bias.iter().cloned().collect();
+    while let Some(net) = todo.pop() {
+        if let Some(edges) = resistive.get(net.as_str()) {
+            for &next in edges {
+                if bias.insert(next.to_owned()) {
+                    todo.push(next.to_owned())
+                }
             }
         }
     }

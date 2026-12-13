@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "pull_down",
+  "revision": "1.0.0",
+  "function": "bias",
+  "ports": {
+    "g": "rail",
+    "o": "out"
+  },
+  "graph": [
+    [
+      "R",
+      "rp",
+      "o",
+      "g"
+    ]
+  ],
+  "roles": [
+    "R"
+  ],
+  "free": {
+    "rp": "R"
+  },
+  "relation": "I_high=Voh/Rp",
+  "scope": "linear passive, verify actual load",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "R"
+  ],
+  "tests": [
+    "dc",
+    "ac"
+  ],
+  "source": "KCL and linear RC laws",
+  "layout": "short high impedance nodes"
+}

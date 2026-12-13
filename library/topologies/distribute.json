@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "id": "distribute",
+  "revision": "1.0.0",
+  "function": "distribute",
+  "ports": {
+    "j": "signal",
+    "o": "out",
+    "vin": "rail"
+  },
+  "graph": [
+    [
+      "R",
+      "r1",
+      "vin",
+      "o"
+    ],
+    [
+      "R",
+      "r2",
+      "vin",
+      "j"
+    ]
+  ],
+  "roles": [
+    "R"
+  ],
+  "free": {
+    "r1": "R",
+    "r2": "R"
+  },
+  "relation": "drop=I R per branch",
+  "scope": "selected device ratings and mux table",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "R"
+  ],
+  "tests": [
+    "erc",
+    "dc"
+  ],
+  "source": "library device data sheets, KCL",
+  "layout": "minimize return loop, follow part constraints"
+}

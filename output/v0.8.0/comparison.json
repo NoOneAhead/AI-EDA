@@ -1,0 +1,1138 @@
+{
+  "stages": {
+    "rows": [
+      {
+        "mpn": [
+          "CRCW08054K70FKEA",
+          "C2012X7R2A104K125AA"
+        ],
+        "magnitudes": [
+          0.9532107521003661,
+          0.06616783172877326
+        ],
+        "in_mask": true,
+        "sim_us": 8124.2,
+        "pcb_us": 12011.6,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08054K70FKEA",
+          "C2012X7R1C105K125AA"
+        ],
+        "magnitudes": [
+          0.314573519551555,
+          0.0066313087507546865
+        ],
+        "in_mask": false,
+        "sim_us": 5916.9,
+        "pcb_us": 11263.1,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08054K70FKEA",
+          "C2012X7R1C225K085AB"
+        ],
+        "magnitudes": [
+          0.14901586141331538,
+          0.0030142843389903023
+        ],
+        "in_mask": false,
+        "sim_us": 6135.1,
+        "pcb_us": 11458.0,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08054K70FKEA",
+          "C2012X5R1A106K085AB"
+        ],
+        "magnitudes": [
+          0.03313889307743339,
+          0.0006631454489999702
+        ],
+        "in_mask": false,
+        "sim_us": 6620.9,
+        "pcb_us": 11101.0,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08054K70FKEA",
+          "C0805C270K5GACTU"
+        ],
+        "magnitudes": [
+          0.9952229266681645,
+          0.9952147596829205
+        ],
+        "in_mask": false,
+        "sim_us": 5983.1,
+        "pcb_us": 11714.4,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08053K90FKEA",
+          "C2012X7R2A104K125AA"
+        ],
+        "magnitudes": [
+          0.9662032070872129,
+          0.07932469620159731
+        ],
+        "in_mask": true,
+        "sim_us": 6882.5,
+        "pcb_us": 11013.6,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08053K90FKEA",
+          "C2012X7R1C105K125AA"
+        ],
+        "magnitudes": [
+          0.36949549356725964,
+          0.007957493181888547
+        ],
+        "in_mask": false,
+        "sim_us": 6225.5,
+        "pcb_us": 10874.2,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08053K90FKEA",
+          "C2012X7R1C225K085AB"
+        ],
+        "magnitudes": [
+          0.1779480493731051,
+          0.00361713394495547
+        ],
+        "in_mask": false,
+        "sim_us": 5866.7,
+        "pcb_us": 11913.1,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08053K90FKEA",
+          "C2012X5R1A106K085AB"
+        ],
+        "magnitudes": [
+          0.039757025612905755,
+          0.0007957744614747332
+        ],
+        "in_mask": false,
+        "sim_us": 6167.5,
+        "pcb_us": 11202.0,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08053K90FKEA",
+          "C0805C270K5GACTU"
+        ],
+        "magnitudes": [
+          0.9960159339800077,
+          0.9960102488729369
+        ],
+        "in_mask": false,
+        "sim_us": 6130.4,
+        "pcb_us": 11419.9,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08053K30FKEA",
+          "C2012X7R2A104K125AA"
+        ],
+        "magnitudes": [
+          0.9747641548114048,
+          0.09321019094180018
+        ],
+        "in_mask": true,
+        "sim_us": 5587.8,
+        "pcb_us": 10539.7,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08053K30FKEA",
+          "C2012X7R1C105K125AA"
+        ],
+        "magnitudes": [
+          0.4236939495877294,
+          0.009361642425556437
+        ],
+        "in_mask": false,
+        "sim_us": 5714.9,
+        "pcb_us": 12405.1,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08053K30FKEA",
+          "C2012X7R1C225K085AB"
+        ],
+        "magnitudes": [
+          0.2080844666271933,
+          0.004255440968415122
+        ],
+        "in_mask": false,
+        "sim_us": 5448.5,
+        "pcb_us": 10392.4,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08053K30FKEA",
+          "C2012X5R1A106K085AB"
+        ],
+        "magnitudes": [
+          0.04675872793598509,
+          0.0009362051345218833
+        ],
+        "in_mask": false,
+        "sim_us": 5858.7,
+        "pcb_us": 11420.8,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08053K30FKEA",
+          "C0805C270K5GACTU"
+        ],
+        "magnitudes": [
+          0.9966115191825631,
+          0.9966074043101146
+        ],
+        "in_mask": false,
+        "sim_us": 5393.7,
+        "pcb_us": 10915.6,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08056K80FKEA",
+          "C2012X7R2A104K125AA"
+        ],
+        "magnitudes": [
+          0.9121853920350812,
+          0.046082180456175785
+        ],
+        "in_mask": true,
+        "sim_us": 5594.6,
+        "pcb_us": 10901.4,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08056K80FKEA",
+          "C2012X7R1C105K125AA"
+        ],
+        "magnitudes": [
+          0.2246792675175595,
+          0.004613136989595517
+        ],
+        "in_mask": false,
+        "sim_us": 5427.8,
+        "pcb_us": 10919.1,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08056K80FKEA",
+          "C2012X7R1C225K085AB"
+        ],
+        "magnitudes": [
+          0.10426575673040596,
+          0.0020968983971729875
+        ],
+        "in_mask": false,
+        "sim_us": 5831.9,
+        "pcb_us": 10603.8,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08056K80FKEA",
+          "C2012X5R1A106K085AB"
+        ],
+        "magnitudes": [
+          0.023059715359926278,
+          0.0004613186258611935
+        ],
+        "in_mask": false,
+        "sim_us": 5685.9,
+        "pcb_us": 11237.3,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08056K80FKEA",
+          "C0805C270K5GACTU"
+        ],
+        "magnitudes": [
+          0.9931472770310369,
+          0.9931305063123176
+        ],
+        "in_mask": false,
+        "sim_us": 6222.2,
+        "pcb_us": 11116.8,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08052K20FKEA",
+          "C2012X7R2A104K125AA"
+        ],
+        "magnitudes": [
+          0.9874938917251254,
+          0.13708304146599742
+        ],
+        "in_mask": false,
+        "sim_us": 6036.2,
+        "pcb_us": 10920.9,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08052K20FKEA",
+          "C2012X7R1C105K125AA"
+        ],
+        "magnitudes": [
+          0.5686029211522162,
+          0.013838228988053924
+        ],
+        "in_mask": false,
+        "sim_us": 5787.2,
+        "pcb_us": 10206.7,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08052K20FKEA",
+          "C2012X7R1C225K085AB"
+        ],
+        "magnitudes": [
+          0.2999812325946094,
+          0.006290584172432418
+        ],
+        "in_mask": false,
+        "sim_us": 5988.5,
+        "pcb_us": 11242.0,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08052K20FKEA",
+          "C2012X5R1A106K085AB"
+        ],
+        "magnitudes": [
+          0.06903196529143762,
+          0.001383954695415045
+        ],
+        "in_mask": false,
+        "sim_us": 5516.6,
+        "pcb_us": 10674.7,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08052K20FKEA",
+          "C0805C270K5GACTU"
+        ],
+        "magnitudes": [
+          0.9977052771049234,
+          0.9977033878751905
+        ],
+        "in_mask": false,
+        "sim_us": 5703.8,
+        "pcb_us": 10919.8,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW080510K0FKEA",
+          "C2012X7R2A104K125AA"
+        ],
+        "magnitudes": [
+          0.8382900132179997,
+          0.031499873174660395
+        ],
+        "in_mask": false,
+        "sim_us": 5433.9,
+        "pcb_us": 10643.5,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW080510K0FKEA",
+          "C2012X7R1C105K125AA"
+        ],
+        "magnitudes": [
+          0.1556201396107876,
+          0.003151567062376138
+        ],
+        "in_mask": false,
+        "sim_us": 6821.6,
+        "pcb_us": 10430.3,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW080510K0FKEA",
+          "C2012X7R1C225K085AB"
+        ],
+        "magnitudes": [
+          0.0714401519422486,
+          0.001432536241860155
+        ],
+        "in_mask": false,
+        "sim_us": 5393.5,
+        "pcb_us": 10499.6,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW080510K0FKEA",
+          "C2012X5R1A106K085AB"
+        ],
+        "magnitudes": [
+          0.01575591937834348,
+          0.0003151582871830013
+        ],
+        "in_mask": false,
+        "sim_us": 5618.7,
+        "pcb_us": 10299.1,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW080510K0FKEA",
+          "C0805C270K5GACTU"
+        ],
+        "magnitudes": [
+          0.9900009757578123,
+          0.9899653839768234
+        ],
+        "in_mask": false,
+        "sim_us": 5506.5,
+        "pcb_us": 10738.8,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08051K80FKEA",
+          "C2012X7R2A104K125AA"
+        ],
+        "magnitudes": [
+          0.9910927778127605,
+          0.16522026313386523
+        ],
+        "in_mask": false,
+        "sim_us": 5401.5,
+        "pcb_us": 10957.1,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08051K80FKEA",
+          "C2012X7R1C105K125AA"
+        ],
+        "magnitudes": [
+          0.6416357057141674,
+          0.016750792422884183
+        ],
+        "in_mask": false,
+        "sim_us": 5573.1,
+        "pcb_us": 10292.2,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08051K80FKEA",
+          "C2012X7R1C225K085AB"
+        ],
+        "magnitudes": [
+          0.3557473202831577,
+          0.007614847421139503
+        ],
+        "in_mask": false,
+        "sim_us": 5990.8,
+        "pcb_us": 10514.9,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08051K80FKEA",
+          "C2012X5R1A106K085AB"
+        ],
+        "magnitudes": [
+          0.0834723112589926,
+          0.0016753128304659137
+        ],
+        "in_mask": false,
+        "sim_us": 5208.3,
+        "pcb_us": 10447.1,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08051K80FKEA",
+          "C0805C270K5GACTU"
+        ],
+        "magnitudes": [
+          0.9981036026374823,
+          0.9981023118440279
+        ],
+        "in_mask": false,
+        "sim_us": 5445.1,
+        "pcb_us": 10915.0,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08051K00FKEA",
+          "C2012X7R2A104K125AA"
+        ],
+        "magnitudes": [
+          0.9965291053918512,
+          0.27794486798521423
+        ],
+        "in_mask": false,
+        "sim_us": 6138.7,
+        "pcb_us": 11708.8,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08051K00FKEA",
+          "C2012X7R1C105K125AA"
+        ],
+        "magnitudes": [
+          0.8220254678381679,
+          0.02892512782097235
+        ],
+        "in_mask": false,
+        "sim_us": 5898.8,
+        "pcb_us": 11233.5,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08051K00FKEA",
+          "C2012X7R1C225K085AB"
+        ],
+        "magnitudes": [
+          0.5493000565951295,
+          0.01315216090376001
+        ],
+        "in_mask": false,
+        "sim_us": 5638.5,
+        "pcb_us": 10918.8,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08051K00FKEA",
+          "C2012X5R1A106K085AB"
+        ],
+        "magnitudes": [
+          0.14319200974644675,
+          0.002893714095914478
+        ],
+        "in_mask": false,
+        "sim_us": 6022.8,
+        "pcb_us": 10572.2,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW08051K00FKEA",
+          "C0805C270K5GACTU"
+        ],
+        "magnitudes": [
+          0.9989012084969183,
+          0.9989007748100935
+        ],
+        "in_mask": false,
+        "sim_us": 5408.3,
+        "pcb_us": 10972.4,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW0805330RFKEA",
+          "C2012X7R2A104K125AA"
+        ],
+        "magnitudes": [
+          0.9992058765299707,
+          0.5948851514236135
+        ],
+        "in_mask": false,
+        "sim_us": 5359.5,
+        "pcb_us": 11661.7,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW0805330RFKEA",
+          "C2012X7R1C105K125AA"
+        ],
+        "magnitudes": [
+          0.964999349664836,
+          0.07382338968327891
+        ],
+        "in_mask": true,
+        "sim_us": 6065.4,
+        "pcb_us": 11223.8,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW0805330RFKEA",
+          "C2012X7R1C225K085AB"
+        ],
+        "magnitudes": [
+          0.8593403256796895,
+          0.03362893141969517
+        ],
+        "in_mask": false,
+        "sim_us": 6687.4,
+        "pcb_us": 10944.8,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW0805330RFKEA",
+          "C2012X5R1A106K085AB"
+        ],
+        "magnitudes": [
+          0.3470962937716754,
+          0.007402352504550845
+        ],
+        "in_mask": false,
+        "sim_us": 6152.1,
+        "pcb_us": 10863.5,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW0805330RFKEA",
+          "C0805C270K5GACTU"
+        ],
+        "magnitudes": [
+          0.9995701847939544,
+          0.999570118389032
+        ],
+        "in_mask": false,
+        "sim_us": 5743.3,
+        "pcb_us": 10347.4,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW080533R0FKEA",
+          "C2012X7R2A104K125AA"
+        ],
+        "magnitudes": [
+          0.9998321167556904,
+          0.9225903146147286
+        ],
+        "in_mask": false,
+        "sim_us": 6435.2,
+        "pcb_us": 11872.3,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW080533R0FKEA",
+          "C2012X7R1C105K125AA"
+        ],
+        "magnitudes": [
+          0.9963949116359988,
+          0.23275580001310403
+        ],
+        "in_mask": false,
+        "sim_us": 5787.2,
+        "pcb_us": 11415.5,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW080533R0FKEA",
+          "C2012X7R1C225K085AB"
+        ],
+        "magnitudes": [
+          0.983390487249385,
+          0.10814846964797348
+        ],
+        "in_mask": true,
+        "sim_us": 6457.6,
+        "pcb_us": 11198.8,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW080533R0FKEA",
+          "C2012X5R1A106K085AB"
+        ],
+        "magnitudes": [
+          0.767281050364208,
+          0.023926220933363967
+        ],
+        "in_mask": false,
+        "sim_us": 5965.9,
+        "pcb_us": 12020.0,
+        "pcb_status": "candidate",
+        "failure": null
+      },
+      {
+        "mpn": [
+          "CRCW080533R0FKEA",
+          "C0805C270K5GACTU"
+        ],
+        "magnitudes": [
+          0.9998670176841027,
+          0.9998670113256195
+        ],
+        "in_mask": false,
+        "sim_us": 6348.5,
+        "pcb_us": 18187.9,
+        "pcb_status": "candidate",
+        "failure": null
+      }
+    ],
+    "full_pcb": 50,
+    "filtered_pcb": 6,
+    "full_ms": 855.6193000000001,
+    "subset_ms": 363.2422,
+    "method": "all AC and PCB measured separately; subset sum reuses measured times, not a second run"
+  },
+  "feedback": {
+    "summary": {
+      "alternatives": [],
+      "best": "34417da1ffb300996d7e",
+      "calls": [
+        134,
+        3,
+        6
+      ],
+      "combinations": 86000,
+      "elapsed_us": 794849,
+      "feasible": 1,
+      "hard_slack": {
+        "drop": 8.033361570108244e-07
+      },
+      "level": "E",
+      "metrics": {
+        "accuracy": 0.00992069369656845,
+        "area": 1656.0000000000002,
+        "bias_v": 1.6499343283679668,
+        "bom": 8,
+        "corner_misses": 20,
+        "current": 0.00031,
+        "cutoff_hz": 159.15542401856962,
+        "drop": 7.196663842989175e-06,
+        "gain": -0.9900793063034315,
+        "input_r": 1000.0099998999997,
+        "layers": 2,
+        "length": 0.149445,
+        "loaded_bias_v": 1.6499342735656932,
+        "loaded_fc_hz": 159.1554240185702,
+        "loaded_gain": -0.9900792734181244,
+        "margin": 0.048482271372120245,
+        "output_r": 0.0,
+        "parts": 13,
+        "path_ohm": 0.033214821952504706,
+        "power": 0.0015500539095486862,
+        "preference": 13,
+        "proxy": 21,
+        "rise": 0.14659166533512655,
+        "swing_v": [
+          1.2026853088693634,
+          2.094082479709513
+        ],
+        "vias": 6
+      },
+      "models": [
+        "TLV75533PDBVR",
+        "TLV9002IDR"
+      ],
+      "retained": 1,
+      "reused": 0,
+      "rule": "active_lp",
+      "scope": "model only; no hardware or certification",
+      "status": "feasible",
+      "topologies": 6,
+      "warning": "nominal only: tolerance masks exceeded"
+    },
+    "intent": {
+      "board": {
+        "layers": 2,
+        "size": [
+          "46mm",
+          "36mm"
+        ]
+      },
+      "function": "conditioner",
+      "hard": {
+        "drop": "8uV"
+      },
+      "input": {
+        "bias": "1.65V",
+        "peak": "0.5V",
+        "resistance": "10Ohm"
+      },
+      "objectives": [
+        "parts",
+        "margin",
+        "bom"
+      ],
+      "output": {
+        "bias": [
+          "1.6V",
+          "1.7V"
+        ],
+        "cutoff": [
+          "140Hz",
+          "175Hz"
+        ],
+        "gain": [
+          -1.02,
+          -0.98
+        ],
+        "load": "1MOhm"
+      },
+      "rail": "3.3V",
+      "supply": "5V",
+      "temp": "25C",
+      "version": 1
+    },
+    "query": {
+      "budget": {
+        "candidates": 1,
+        "pcb": 12,
+        "simulations": 1500,
+        "variants": 6
+      },
+      "detail": true,
+      "intent": {
+        "board": {
+          "layers": 2,
+          "size": [
+            "46mm",
+            "36mm"
+          ]
+        },
+        "function": "conditioner",
+        "hard": {
+          "drop": "8uV"
+        },
+        "input": {
+          "bias": "1.65V",
+          "peak": "0.5V",
+          "resistance": "10Ohm"
+        },
+        "objectives": [
+          "parts",
+          "margin",
+          "bom"
+        ],
+        "output": {
+          "bias": [
+            "1.6V",
+            "1.7V"
+          ],
+          "cutoff": [
+            "140Hz",
+            "175Hz"
+          ],
+          "gain": [
+            -1.02,
+            -0.98
+          ],
+          "load": "1MOhm"
+        },
+        "rail": "3.3V",
+        "supply": "5V",
+        "temp": "25C",
+        "version": 1
+      }
+    },
+    "attempts": [
+      {
+        "electric_us": 19765,
+        "id": "34417da1ffb300996d7e",
+        "index": 0,
+        "rule": "active_lp",
+        "source": "92791cd4e74a592e34c111f0f31e3c436b7344281a9cba0c897ba0bc7ce51853",
+        "stage": "E",
+        "trials": [
+          {
+            "field_us": 216541,
+            "next": "review failing metric; change binding or add a stage",
+            "pcb_us": 33227,
+            "reason": "E_TARGET drop actual=0.00000909676380837255 bound=0.000008",
+            "source": "92791cd4e74a592e34c111f0f31e3c436b7344281a9cba0c897ba0bc7ce51853",
+            "variant": 0,
+            "widened_rail": false
+          },
+          {
+            "field_us": 204595,
+            "next": "review failing metric; change binding or add a stage",
+            "pcb_us": 22654,
+            "reason": "E_TARGET drop actual=0.000008360978494588492 bound=0.000008",
+            "source": "e31ebf5053c24c067d0dd8fa0236886d34e1fb8e9434d661997bd54c37125a1d",
+            "variant": 1,
+            "widened_rail": true
+          },
+          {
+            "field_us": 219284,
+            "pcb_us": 28992,
+            "source": "40a7f4b84672d19c0eb8bbf6e837ad4a776445d9f085aeaf6b2d015977c8fb4a",
+            "variant": 2,
+            "widened_rail": true
+          }
+        ]
+      }
+    ]
+  },
+  "paired": {
+    "raw": {
+      "v070": [
+        {
+          "ic0_ms": 831.827,
+          "mcu_ms": 5.8684,
+          "metrics": {
+            "power_w": 0.0007881142857131666,
+            "resistance_ohm": 0.0007881142857131666,
+            "voltage_v": 0.0007881142857131666
+          }
+        },
+        {
+          "ic0_ms": 770.37,
+          "mcu_ms": 5.8819,
+          "metrics": {
+            "power_w": 0.0007881142857131666,
+            "resistance_ohm": 0.0007881142857131666,
+            "voltage_v": 0.0007881142857131666
+          }
+        },
+        {
+          "ic0_ms": 879.516,
+          "mcu_ms": 5.8614,
+          "metrics": {
+            "power_w": 0.0007881142857131666,
+            "resistance_ohm": 0.0007881142857131666,
+            "voltage_v": 0.0007881142857131666
+          }
+        },
+        {
+          "ic0_ms": 830.81,
+          "mcu_ms": 6.2765,
+          "metrics": {
+            "power_w": 0.0007881142857131666,
+            "resistance_ohm": 0.0007881142857131666,
+            "voltage_v": 0.0007881142857131666
+          }
+        },
+        {
+          "ic0_ms": 969.112,
+          "mcu_ms": 5.8437,
+          "metrics": {
+            "power_w": 0.0007881142857131666,
+            "resistance_ohm": 0.0007881142857131666,
+            "voltage_v": 0.0007881142857131666
+          }
+        },
+        {
+          "ic0_ms": 956.898,
+          "mcu_ms": 5.7451,
+          "metrics": {
+            "power_w": 0.0007881142857131666,
+            "resistance_ohm": 0.0007881142857131666,
+            "voltage_v": 0.0007881142857131666
+          }
+        },
+        {
+          "ic0_ms": 957.148,
+          "mcu_ms": 5.824,
+          "metrics": {
+            "power_w": 0.0007881142857131666,
+            "resistance_ohm": 0.0007881142857131666,
+            "voltage_v": 0.0007881142857131666
+          }
+        },
+        {
+          "ic0_ms": 763.354,
+          "mcu_ms": 5.6054,
+          "metrics": {
+            "power_w": 0.0007881142857131666,
+            "resistance_ohm": 0.0007881142857131666,
+            "voltage_v": 0.0007881142857131666
+          }
+        }
+      ],
+      "v080": [
+        {
+          "ic0_ms": 775.633,
+          "mcu_ms": 5.657,
+          "metrics": {
+            "power_w": 0.0007881142857131666,
+            "resistance_ohm": 0.0007881142857131666,
+            "voltage_v": 0.0007881142857131666
+          }
+        },
+        {
+          "ic0_ms": 769.676,
+          "mcu_ms": 6.9111,
+          "metrics": {
+            "power_w": 0.0007881142857131666,
+            "resistance_ohm": 0.0007881142857131666,
+            "voltage_v": 0.0007881142857131666
+          }
+        },
+        {
+          "ic0_ms": 764.533,
+          "mcu_ms": 6.0056,
+          "metrics": {
+            "power_w": 0.0007881142857131666,
+            "resistance_ohm": 0.0007881142857131666,
+            "voltage_v": 0.0007881142857131666
+          }
+        },
+        {
+          "ic0_ms": 782.069,
+          "mcu_ms": 5.6103,
+          "metrics": {
+            "power_w": 0.0007881142857131666,
+            "resistance_ohm": 0.0007881142857131666,
+            "voltage_v": 0.0007881142857131666
+          }
+        },
+        {
+          "ic0_ms": 1097.974,
+          "mcu_ms": 5.9294,
+          "metrics": {
+            "power_w": 0.0007881142857131666,
+            "resistance_ohm": 0.0007881142857131666,
+            "voltage_v": 0.0007881142857131666
+          }
+        },
+        {
+          "ic0_ms": 959.929,
+          "mcu_ms": 6.1361,
+          "metrics": {
+            "power_w": 0.0007881142857131666,
+            "resistance_ohm": 0.0007881142857131666,
+            "voltage_v": 0.0007881142857131666
+          }
+        },
+        {
+          "ic0_ms": 769.309,
+          "mcu_ms": 5.9701,
+          "metrics": {
+            "power_w": 0.0007881142857131666,
+            "resistance_ohm": 0.0007881142857131666,
+            "voltage_v": 0.0007881142857131666
+          }
+        },
+        {
+          "ic0_ms": 771.913,
+          "mcu_ms": 5.8442,
+          "metrics": {
+            "power_w": 0.0007881142857131666,
+            "resistance_ohm": 0.0007881142857131666,
+            "voltage_v": 0.0007881142857131666
+          }
+        }
+      ]
+    },
+    "request": {
+      "op": "sheet",
+      "algorithm": "ic0",
+      "width_mm": 40.0,
+      "height_mm": 25.0,
+      "nx": 400,
+      "ny": 250,
+      "thickness_um": 35,
+      "amps": 1.0
+    },
+    "stats": {
+      "v070": {
+        "ic0_ms": {
+          "p50": 855.6714999999999,
+          "p95": 969.112,
+          "worst": 969.112
+        },
+        "mcu_ms": {
+          "p50": 5.85255,
+          "p95": 6.2765,
+          "worst": 6.2765
+        }
+      },
+      "v080": {
+        "ic0_ms": {
+          "p50": 773.773,
+          "p95": 1097.974,
+          "worst": 1097.974
+        },
+        "mcu_ms": {
+          "p50": 5.94975,
+          "p95": 6.9111,
+          "worst": 6.9111
+        }
+      }
+    }
+  }
+}

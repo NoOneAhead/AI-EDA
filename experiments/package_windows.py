@@ -16,7 +16,8 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = tomllib.loads((ROOT / 'Cargo.toml').read_text(encoding='utf-8'))['package']['version']
-OUTPUT = Path('output') / ('v' + VERSION)
+OUTPUT = Path('output/v0.7.0')
+NEW = Path('output') / ('v' + VERSION)
 CASES = ['analog', 'crossing', 'filter', 'filter4', 'mcu', 'quad', 'stm32', 'stm32-4', 'f405', 'coupon6', 'coupon8', 'f405-clock', 'conditioner','distribution','distribution-best','stm32-pullups','f405-sync']
 BIN = Path('dist/aieda.exe')
 
@@ -39,6 +40,11 @@ def package(dest):
                 f'{OUTPUT.as_posix()}/*.json', f'{OUTPUT.as_posix()}/views/*.svg', f'{OUTPUT.as_posix()}/conditioning-*/*',
                 f'{OUTPUT.as_posix()}/experiments/*.json*']
     patterns.extend(f'{OUTPUT.as_posix()}/{case}/*' for case in CASES)
+    patterns.extend(['examples/intent/*.intent','examples/intent/*.json','experiments/*_080.py'])
+    for group in ('topologies','mux','roles'):
+        patterns.extend([f'library/{group}/*.json',f'library/{group}/*.sha256'])
+    patterns.extend([f'{NEW.as_posix()}/*.json',f'{NEW.as_posix()}/*/*.intent',
+                     f'{NEW.as_posix()}/*/*.json',f'{NEW.as_posix()}/*/*/*'])
     for pattern in patterns:
         paths = list(ROOT.glob(pattern))
         if not paths:
@@ -98,7 +104,11 @@ def smoke(archive, work):
     assert json.loads(run(exe, 'synthesize', goal))['status']=='pass'
     for kind in ('ac','tran'):
         path=bundle/OUTPUT/('conditioning-'+kind)
-        assert json.loads(run(exe, 'simcheck', path))['analysis_status']=='pass'
+        new_case=work/f'sim-{kind}'
+        run(exe,'simout',path/'source.txt',(path/'request.json').read_text(),new_case)
+        assert json.loads(run(exe, 'simcheck', new_case))['analysis_status']=='pass'
+        for file in ['wave.csv','wave.svg']:
+            assert (new_case/file).read_bytes()==(path/file).read_bytes()
     print('Verified standalone numerical examples and replay of both sampled signals')
     fixture=json.loads((bundle/OUTPUT/'fixture.json').read_bytes())
     source=bundle/'examples/distribution.board'
@@ -132,10 +142,21 @@ def smoke(archive, work):
         assert json.loads(run(exe, 'verify', actual))['status'] == 'pass'
         assert sorted(p.name for p in expected.iterdir()) == sorted(p.name for p in actual.iterdir())
         for p in actual.iterdir():
-            assert p.read_bytes() == (expected / p.name).read_bytes(), (case, p.name)
+            before=(expected/p.name).read_bytes()
+            if p.name=='manifest.json':
+                before=before.replace(b'"engine": "0.7.0"',b'"engine": "'+VERSION.encode()+b'"')
+            assert p.read_bytes() == before, (case, p.name)
             total += 1
         print(case, 'identical')
-    print(f'{total} export files reproduced byte for byte')
+    print(f'{total} legacy export files matched after updating manifest engine version')
+    new_cases=sorted((bundle/NEW).glob('*/search.json'))
+    assert len(new_cases)>=6
+    for path in new_cases:
+        result=json.loads(run(exe,'designcheck',path.parent))
+        assert result['status']=='verified' and result['candidates']>0
+        print(path.parent.name, 'design replay', result['search_status'],result['candidates'])
+    assert json.loads(run(exe,'design',bundle/'examples/intent/filter18.intent'))['status']=='feasible'
+    print('Portable offline intent compilation and replay complete')
 
 
 def main():

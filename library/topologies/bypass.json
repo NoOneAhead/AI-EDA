@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "bypass",
+  "revision": "1.0.0",
+  "function": "decouple",
+  "ports": {
+    "g": "rail",
+    "v": "rail"
+  },
+  "graph": [
+    [
+      "C",
+      "dec",
+      "v",
+      "g"
+    ]
+  ],
+  "roles": [
+    "C"
+  ],
+  "free": {
+    "dec": "C"
+  },
+  "relation": "check effective C",
+  "scope": "selected device ratings and mux table",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "C"
+  ],
+  "tests": [
+    "erc",
+    "dc"
+  ],
+  "source": "library device data sheets, KCL",
+  "layout": "minimize return loop, follow part constraints"
+}

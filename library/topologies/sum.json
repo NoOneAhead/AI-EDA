@@ -1,0 +1,62 @@
+{
+  "format": 1,
+  "id": "sum",
+  "revision": "1.0.0",
+  "function": "sum",
+  "ports": {
+    "i": "signal",
+    "j": "signal",
+    "o": "out",
+    "ref": "reference"
+  },
+  "graph": [
+    [
+      "A",
+      "a",
+      "ref",
+      "_n",
+      "o"
+    ],
+    [
+      "R",
+      "x",
+      "i",
+      "_n"
+    ],
+    [
+      "R",
+      "y",
+      "j",
+      "_n"
+    ],
+    [
+      "R",
+      "f",
+      "o",
+      "_n"
+    ]
+  ],
+  "roles": [
+    "A",
+    "R"
+  ],
+  "free": {
+    "x": "R",
+    "y": "R",
+    "f": "R"
+  },
+  "relation": "AC=-Rf(Vi/Rx+Vj/Ry)",
+  "scope": "negative feedback, linear, check swing and GBW",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "A",
+    "R"
+  ],
+  "tests": [
+    "dc",
+    "ac",
+    "tran"
+  ],
+  "source": "https://www.ti.com/lit/ds/symlink/tlv9002.pdf and KCL",
+  "layout": "bypass supply, short feedback loop"
+}

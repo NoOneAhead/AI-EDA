@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "id": "supply_filter",
+  "revision": "1.0.0",
+  "function": "filter",
+  "ports": {
+    "g": "rail",
+    "v": "rail",
+    "vin": "rail"
+  },
+  "graph": [
+    [
+      "L",
+      "l",
+      "vin",
+      "v"
+    ],
+    [
+      "C",
+      "c",
+      "v",
+      "g"
+    ]
+  ],
+  "roles": [
+    "C",
+    "L"
+  ],
+  "free": {
+    "l": "L",
+    "c": "C"
+  },
+  "relation": "w0=1/sqrt(LC)",
+  "scope": "selected device ratings and mux table",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "C",
+    "L"
+  ],
+  "tests": [
+    "erc",
+    "dc"
+  ],
+  "source": "library device data sheets, KCL",
+  "layout": "minimize return loop, follow part constraints"
+}

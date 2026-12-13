@@ -1,0 +1,70 @@
+{
+  "board": "generated",
+  "checks": [
+    "terminal_connectivity",
+    "copper_gap",
+    "copper_edge",
+    "plated_holes",
+    "rectangular_profile",
+    "mask_and_paste",
+    "net_rules"
+  ],
+  "engine": "0.8.0",
+  "erc": "pass",
+  "format": 2,
+  "models": {
+    "C2012X7R1C105K125AA": {
+      "revision": "1.0.0",
+      "sha256": "433e841f17fadec17b18d9691b85f0fc9da0c4f427ff8ea02980c085b359c4f5"
+    },
+    "C2012X7R2A104K125AA": {
+      "revision": "1.0.0",
+      "sha256": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166"
+    },
+    "CRCW0805330RFKEA": {
+      "revision": "1.0.0",
+      "sha256": "8b855499c5154ffaf3d49a7923144112945616cbfe48deb61916c0fa55695db1"
+    },
+    "CRCW08054K70FKEA": {
+      "revision": "1.0.0",
+      "sha256": "8137ede15ed12029a5b4dcffaae5566f8a875afd72690fa484679449ba80c7a1"
+    },
+    "TSW-102-07-G-D": {
+      "revision": "1.0.0",
+      "sha256": "5138deb2ef4ddfca37e1526c4c701113dcae2e6c59755d6cf514823726203aee"
+    }
+  },
+  "sha256": {
+    "B_Cu.gbr": "f3ac4ce50f846fcf446bcba6ccd48b05b6035b1b5c95d6d2a85c59db6231aef8",
+    "B_Mask.gbr": "e3ab9e5acd907dfe04d7da330b362276a4fb7a5047415e5221e241920c24f4a4",
+    "Edge_Cuts.gbr": "0ec56976ee3b310dc7a9c2d2a0b48d6d3b12536a4021ce8f71412ecc1ba01f55",
+    "F_Cu.gbr": "bcd790120a693bc712feaf7ac6f48060a0753078c39c77fbbf1b42d6172d4d74",
+    "F_Mask.gbr": "17b97fdcce2cdfb7d485858587cc69fb073f39a2aa679421ee506a7164430549",
+    "F_Paste.gbr": "b41f78221418f29cece16196916df963c3a3fd40cbc7225a87087c4ca26587ca",
+    "F_Silk.gbr": "426f37118b96955b47a86bffb39903e2221e4d47993d0030d737cc1fe9099fca",
+    "L1.svg": "acf758d91facf8327e7741f0374929759f3f429c1f375974775d69b71f4a5a76",
+    "L2.svg": "eea7a3b510553b0ed12c959dce42beca9fc21d21f79db5d7286306f8ee591bcc",
+    "PTH.drl": "e49faeece22bbd7b357597c281055a2c4b69c945430c9a40314216774a6ebc3b",
+    "board.svg": "806f1571d30575b37d6cc1f4d30d40861533a7af103086699ea0d9317162d284",
+    "bom.csv": "abf12d8e9ed1ad29f3f91101ec30c8aaa26a4a56469643ab2d4b0278582e5bc3",
+    "cam-check.json": "fe4dc2b64065916daab354ff85e5e26124f59f79024c25d1f2bf6ac6bcdd6688",
+    "drc.json": "04fc261282603bd9fb5afcb398b0f389635c6df8c91730e7b804f84cea2d6abf",
+    "erc.json": "4bdb06e9a0dc704877ab219a31a9a0c032254d1c51c029a12395b4f1d05acc9e",
+    "placement.csv": "23c9a845524f0dbb624adfad82e5f4a9a119ac39ed3d10935f8be6f564585387",
+    "quality.json": "facee524b462536846992f28eaaa523f4630dbe1616217b7f26b86284ec9608c",
+    "routes.json": "299030b6dba55789837e1651cc58f5244e030f89dba445f31f99e5095de2dd7f",
+    "schematic.svg": "b819f276d5fd89e7c075ee70456af5fb3ac68803ecefa2e0527d4b4627401ebe",
+    "source.board": "3ff128c5e7b6b4e0c8dc7cd197770209d6e05ce2918dd612c789c8cc0b93afd1",
+    "stackup.json": "dd7aed448b9944944637f3caac3ebb68aa0e536b5579778b47bedd0c199ff0cc"
+  },
+  "status": "candidate",
+  "unchecked": [
+    "electrical_function",
+    "bom_and_footprints",
+    "thermal",
+    "signal_integrity",
+    "factory_dfm",
+    "physical_tests"
+  ],
+  "views": true
+}

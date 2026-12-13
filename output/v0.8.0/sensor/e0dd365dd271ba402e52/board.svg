@@ -1,0 +1,782 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 799" width="920" height="799">
+    <rect width="100%" height="100%" fill="#f7f9f7"/>
+    <style>text{font-family:Consolas,monospace;fill:#19333c}.id{font-weight:bold}.net{fill:#006c69}.sub{fill:#476671}</style>
+    <text x="28" y="35" font-size="20" class="id">generated   /   PCB   /   ALL</text>
+    <text x="28" y="59" font-size="13" class="sub">46.000 x 36.000 mm   /   top view   /   gold: top   pink: bottom   /   candidate</text>
+    <path d="M28 75 H892" stroke="#c5d5d2"/>
+<g transform="translate(40 757) scale(0.018260869565217393 -0.018260869565217393)">
+    <rect width="46000" height="36000" fill="#093d40" stroke="#042927" stroke-width="70"/>
+<g stroke="#754553" stroke-width="200" stroke-linecap="round" opacity="0.45"><title>GND pour on layer 2</title>
+<path d="M500 500H45500"/>
+<path d="M500 600H45500"/>
+<path d="M500 700H45500"/>
+<path d="M500 800H45500"/>
+<path d="M500 900H45500"/>
+<path d="M500 1000H45500"/>
+<path d="M500 1100H45500"/>
+<path d="M500 1200H45500"/>
+<path d="M500 1300H45500"/>
+<path d="M500 1400H45500"/>
+<path d="M500 1500H45500"/>
+<path d="M500 1600H45500"/>
+<path d="M500 1700H45500"/>
+<path d="M500 1800H45500"/>
+<path d="M500 1900H45500"/>
+<path d="M500 2000H45500"/>
+<path d="M500 2100H45500"/>
+<path d="M500 2200H45500"/>
+<path d="M500 2300H45500"/>
+<path d="M500 2400H45500"/>
+<path d="M500 2500H45500"/>
+<path d="M500 2600H45500"/>
+<path d="M500 2700H45500"/>
+<path d="M500 2800H45500"/>
+<path d="M500 2900H45500"/>
+<path d="M500 3000H45500"/>
+<path d="M500 3100H45500"/>
+<path d="M500 3200H45500"/>
+<path d="M500 3300H45500"/>
+<path d="M500 3400H45500"/>
+<path d="M500 3500H45500"/>
+<path d="M500 3600H45500"/>
+<path d="M500 3700H45500"/>
+<path d="M500 3800H45500"/>
+<path d="M500 3900H45500"/>
+<path d="M500 4000H45500"/>
+<path d="M500 4100H45500"/>
+<path d="M500 4200H45500"/>
+<path d="M500 4300H45500"/>
+<path d="M500 4400H45500"/>
+<path d="M500 4500H45500"/>
+<path d="M500 4600H45500"/>
+<path d="M500 4700H45500"/>
+<path d="M500 4800H45500"/>
+<path d="M500 4900H45500"/>
+<path d="M500 5000H45500"/>
+<path d="M500 5100H45500"/>
+<path d="M500 5200H45500"/>
+<path d="M500 5300H45500"/>
+<path d="M500 5400H45500"/>
+<path d="M500 5500H45500"/>
+<path d="M500 5600H45500"/>
+<path d="M500 5700H45500"/>
+<path d="M500 5800H45500"/>
+<path d="M500 5900H45500"/>
+<path d="M500 6000H45500"/>
+<path d="M500 6100H45500"/>
+<path d="M500 6200H45500"/>
+<path d="M500 6300H45500"/>
+<path d="M500 6400H45500"/>
+<path d="M500 6500H45500"/>
+<path d="M500 6600H45500"/>
+<path d="M500 6700H45500"/>
+<path d="M500 6800H45500"/>
+<path d="M500 6900H45500"/>
+<path d="M500 7000H45500"/>
+<path d="M500 7100H45500"/>
+<path d="M500 7200H45500"/>
+<path d="M500 7300H45500"/>
+<path d="M500 7400H45500"/>
+<path d="M500 7500H45500"/>
+<path d="M500 7600H45500"/>
+<path d="M500 7700H45500"/>
+<path d="M500 7800H45500"/>
+<path d="M500 7900H45500"/>
+<path d="M500 8000H45500"/>
+<path d="M500 8100H45500"/>
+<path d="M500 8200H45500"/>
+<path d="M500 8300H45500"/>
+<path d="M500 8400H45500"/>
+<path d="M500 8500H45500"/>
+<path d="M500 8600H45500"/>
+<path d="M500 8700H45500"/>
+<path d="M500 8800H45500"/>
+<path d="M500 8900H45500"/>
+<path d="M500 9000H45500"/>
+<path d="M500 9100H45500"/>
+<path d="M500 9200H45500"/>
+<path d="M500 9300H45500"/>
+<path d="M500 9400H45500"/>
+<path d="M500 9500H45500"/>
+<path d="M500 9600H45500"/>
+<path d="M500 9700H45500"/>
+<path d="M500 9800H45500"/>
+<path d="M500 9900H45500"/>
+<path d="M500 10000H45500"/>
+<path d="M500 10100H45500"/>
+<path d="M500 10200H45500"/>
+<path d="M500 10300H45500"/>
+<path d="M500 10400H45500"/>
+<path d="M500 10500H45500"/>
+<path d="M500 10600H45500"/>
+<path d="M500 10700H45500"/>
+<path d="M500 10800H45500"/>
+<path d="M500 10900H45500"/>
+<path d="M500 11000H45500"/>
+<path d="M500 11100H45500"/>
+<path d="M500 11200H45500"/>
+<path d="M500 11300H45500"/>
+<path d="M500 11400H45500"/>
+<path d="M500 11500H45500"/>
+<path d="M500 11600H45500"/>
+<path d="M500 11700H45500"/>
+<path d="M500 11800H45500"/>
+<path d="M500 11900H45500"/>
+<path d="M500 12000H45500"/>
+<path d="M500 12100H45500"/>
+<path d="M500 12200H45500"/>
+<path d="M500 12300H45500"/>
+<path d="M500 12400H45500"/>
+<path d="M500 12500H45500"/>
+<path d="M500 12600H45500"/>
+<path d="M500 12700H45500"/>
+<path d="M500 12800H45500"/>
+<path d="M500 12900H45500"/>
+<path d="M500 13000H45500"/>
+<path d="M500 13100H45500"/>
+<path d="M500 13200H45500"/>
+<path d="M500 13300H45500"/>
+<path d="M500 13400H45500"/>
+<path d="M500 13500H45500"/>
+<path d="M500 13600H45500"/>
+<path d="M500 13700H45500"/>
+<path d="M500 13800H45500"/>
+<path d="M500 13900H45500"/>
+<path d="M500 14000H45500"/>
+<path d="M500 14100H45500"/>
+<path d="M500 14200H45500"/>
+<path d="M500 14300H45500"/>
+<path d="M500 14400H45500"/>
+<path d="M500 14500H45500"/>
+<path d="M500 14600H45500"/>
+<path d="M500 14700H45500"/>
+<path d="M500 14800H45500"/>
+<path d="M500 14900H45500"/>
+<path d="M500 15000H45500"/>
+<path d="M500 15100H45500"/>
+<path d="M500 15200H36400"/>
+<path d="M37100 15200H45500"/>
+<path d="M500 15300H36100"/>
+<path d="M37400 15300H45500"/>
+<path d="M500 15400H36000"/>
+<path d="M37500 15400H45500"/>
+<path d="M500 15500H35900"/>
+<path d="M37700 15500H45500"/>
+<path d="M500 15600H35800"/>
+<path d="M37800 15600H45500"/>
+<path d="M500 15700H35700"/>
+<path d="M37800 15700H45500"/>
+<path d="M500 15800H9000"/>
+<path d="M9500 15800H11500"/>
+<path d="M12000 15800H35700"/>
+<path d="M37900 15800H45500"/>
+<path d="M500 15900H8700"/>
+<path d="M9800 15900H11200"/>
+<path d="M12300 15900H35600"/>
+<path d="M37900 15900H45500"/>
+<path d="M500 16000H8500"/>
+<path d="M10000 16000H11000"/>
+<path d="M12500 16000H35600"/>
+<path d="M38000 16000H45500"/>
+<path d="M500 16100H8400"/>
+<path d="M10100 16100H10900"/>
+<path d="M12600 16100H35500"/>
+<path d="M38000 16100H45500"/>
+<path d="M500 16200H8300"/>
+<path d="M10200 16200H10800"/>
+<path d="M12700 16200H35500"/>
+<path d="M38000 16200H45500"/>
+<path d="M500 16300H8200"/>
+<path d="M10300 16300H10700"/>
+<path d="M12800 16300H35500"/>
+<path d="M38000 16300H45500"/>
+<path d="M500 16400H8100"/>
+<path d="M10300 16400H10700"/>
+<path d="M12900 16400H35500"/>
+<path d="M38000 16400H45500"/>
+<path d="M500 16500H8100"/>
+<path d="M10400 16500H10600"/>
+<path d="M12900 16500H35500"/>
+<path d="M38000 16500H45500"/>
+<path d="M500 16600H8000"/>
+<path d="M10400 16600H10600"/>
+<path d="M13000 16600H35500"/>
+<path d="M38000 16600H45500"/>
+<path d="M500 16700H8000"/>
+<path d="M10400 16700H10600"/>
+<path d="M13000 16700H35600"/>
+<path d="M38000 16700H45500"/>
+<path d="M500 16800H8000"/>
+<path d="M13000 16800H19900"/>
+<path d="M20300 16800H35600"/>
+<path d="M37900 16800H45500"/>
+<path d="M500 16900H8000"/>
+<path d="M13000 16900H19700"/>
+<path d="M20500 16900H35700"/>
+<path d="M37900 16900H45500"/>
+<path d="M500 17000H8000"/>
+<path d="M13000 17000H19600"/>
+<path d="M20600 17000H35700"/>
+<path d="M37800 17000H45500"/>
+<path d="M500 17100H8000"/>
+<path d="M13000 17100H19500"/>
+<path d="M20700 17100H35800"/>
+<path d="M37800 17100H45500"/>
+<path d="M500 17200H8000"/>
+<path d="M13000 17200H19500"/>
+<path d="M20700 17200H35900"/>
+<path d="M37700 17200H45500"/>
+<path d="M500 17300H8000"/>
+<path d="M10400 17300H10600"/>
+<path d="M13000 17300H19500"/>
+<path d="M20800 17300H36000"/>
+<path d="M37600 17300H45500"/>
+<path d="M500 17400H8100"/>
+<path d="M10400 17400H10600"/>
+<path d="M12900 17400H19500"/>
+<path d="M20800 17400H36100"/>
+<path d="M37400 17400H45500"/>
+<path d="M500 17500H8100"/>
+<path d="M10400 17500H10600"/>
+<path d="M12900 17500H19500"/>
+<path d="M20900 17500H36400"/>
+<path d="M37200 17500H45500"/>
+<path d="M500 17600H8200"/>
+<path d="M10300 17600H10700"/>
+<path d="M12800 17600H19500"/>
+<path d="M21000 17600H45500"/>
+<path d="M500 17700H8200"/>
+<path d="M10200 17700H10800"/>
+<path d="M12800 17700H19600"/>
+<path d="M21100 17700H36600"/>
+<path d="M36900 17700H45500"/>
+<path d="M500 17800H8300"/>
+<path d="M10200 17800H10800"/>
+<path d="M12700 17800H19700"/>
+<path d="M21200 17800H36200"/>
+<path d="M37300 17800H45500"/>
+<path d="M500 17900H8400"/>
+<path d="M10100 17900H10900"/>
+<path d="M12600 17900H19800"/>
+<path d="M21300 17900H36000"/>
+<path d="M37500 17900H45500"/>
+<path d="M500 18000H8500"/>
+<path d="M9900 18000H11100"/>
+<path d="M12500 18000H20100"/>
+<path d="M21400 18000H35900"/>
+<path d="M37600 18000H45500"/>
+<path d="M500 18100H8700"/>
+<path d="M9700 18100H11300"/>
+<path d="M12300 18100H20200"/>
+<path d="M21500 18100H35800"/>
+<path d="M37700 18100H45500"/>
+<path d="M500 18200H20300"/>
+<path d="M21600 18200H35700"/>
+<path d="M37800 18200H45500"/>
+<path d="M500 18300H20400"/>
+<path d="M21700 18300H35700"/>
+<path d="M37900 18300H45500"/>
+<path d="M500 18400H20500"/>
+<path d="M21800 18400H35600"/>
+<path d="M37900 18400H45500"/>
+<path d="M500 18500H20600"/>
+<path d="M21900 18500H35600"/>
+<path d="M38000 18500H45500"/>
+<path d="M500 18600H20700"/>
+<path d="M22000 18600H35600"/>
+<path d="M38000 18600H45500"/>
+<path d="M500 18700H20800"/>
+<path d="M22100 18700H35500"/>
+<path d="M38000 18700H45500"/>
+<path d="M500 18800H20900"/>
+<path d="M22200 18800H35500"/>
+<path d="M38000 18800H45500"/>
+<path d="M500 18900H21000"/>
+<path d="M22300 18900H35500"/>
+<path d="M38000 18900H45500"/>
+<path d="M500 19000H21100"/>
+<path d="M22400 19000H35500"/>
+<path d="M38000 19000H45500"/>
+<path d="M500 19100H21200"/>
+<path d="M22500 19100H35500"/>
+<path d="M38000 19100H45500"/>
+<path d="M500 19200H21300"/>
+<path d="M22600 19200H35600"/>
+<path d="M38000 19200H45500"/>
+<path d="M500 19300H21400"/>
+<path d="M22700 19300H35600"/>
+<path d="M37900 19300H45500"/>
+<path d="M500 19400H21500"/>
+<path d="M22800 19400H35600"/>
+<path d="M37900 19400H45500"/>
+<path d="M500 19500H21600"/>
+<path d="M22900 19500H35700"/>
+<path d="M37900 19500H45500"/>
+<path d="M500 19600H21700"/>
+<path d="M23000 19600H35700"/>
+<path d="M37800 19600H45500"/>
+<path d="M500 19700H21800"/>
+<path d="M23100 19700H35800"/>
+<path d="M37700 19700H45500"/>
+<path d="M500 19800H21900"/>
+<path d="M23200 19800H35900"/>
+<path d="M37600 19800H45500"/>
+<path d="M500 19900H22000"/>
+<path d="M23300 19900H36100"/>
+<path d="M37500 19900H45500"/>
+<path d="M500 20000H22100"/>
+<path d="M23400 20000H36300"/>
+<path d="M37300 20000H45500"/>
+<path d="M500 20100H22200"/>
+<path d="M23500 20100H45500"/>
+<path d="M500 20200H22300"/>
+<path d="M23600 20200H45500"/>
+<path d="M500 20300H22400"/>
+<path d="M23700 20300H45500"/>
+<path d="M500 20400H22500"/>
+<path d="M23800 20400H45500"/>
+<path d="M500 20500H22600"/>
+<path d="M23900 20500H45500"/>
+<path d="M500 20600H22700"/>
+<path d="M24000 20600H45500"/>
+<path d="M500 20700H22800"/>
+<path d="M24100 20700H45500"/>
+<path d="M500 20800H22900"/>
+<path d="M24200 20800H45500"/>
+<path d="M500 20900H23000"/>
+<path d="M24300 20900H45500"/>
+<path d="M500 21000H23100"/>
+<path d="M24400 21000H45500"/>
+<path d="M500 21100H23200"/>
+<path d="M24500 21100H26500"/>
+<path d="M27200 21100H45500"/>
+<path d="M500 21200H23300"/>
+<path d="M24600 21200H26400"/>
+<path d="M27300 21200H45500"/>
+<path d="M500 21300H23400"/>
+<path d="M27400 21300H45500"/>
+<path d="M500 21400H23300"/>
+<path d="M27500 21400H45500"/>
+<path d="M500 21500H23200"/>
+<path d="M27500 21500H45500"/>
+<path d="M500 21600H23200"/>
+<path d="M27500 21600H45500"/>
+<path d="M500 21700H23100"/>
+<path d="M27500 21700H45500"/>
+<path d="M500 21800H23100"/>
+<path d="M27500 21800H45500"/>
+<path d="M500 21900H23100"/>
+<path d="M27500 21900H45500"/>
+<path d="M500 22000H23100"/>
+<path d="M27400 22000H45500"/>
+<path d="M500 22100H23100"/>
+<path d="M24600 22100H26500"/>
+<path d="M27300 22100H45500"/>
+<path d="M500 22200H23200"/>
+<path d="M24700 22200H26700"/>
+<path d="M27100 22200H45500"/>
+<path d="M500 22300H23300"/>
+<path d="M24800 22300H45500"/>
+<path d="M500 22400H23400"/>
+<path d="M24900 22400H45500"/>
+<path d="M500 22500H23700"/>
+<path d="M25000 22500H45500"/>
+<path d="M500 22600H23800"/>
+<path d="M25100 22600H45500"/>
+<path d="M500 22700H23900"/>
+<path d="M25200 22700H45500"/>
+<path d="M500 22800H24000"/>
+<path d="M25200 22800H45500"/>
+<path d="M500 22900H24100"/>
+<path d="M25200 22900H45500"/>
+<path d="M500 23000H24200"/>
+<path d="M25200 23000H45500"/>
+<path d="M500 23100H24300"/>
+<path d="M25200 23100H45500"/>
+<path d="M500 23200H24300"/>
+<path d="M25200 23200H45500"/>
+<path d="M500 23300H24300"/>
+<path d="M25200 23300H45500"/>
+<path d="M500 23400H24300"/>
+<path d="M25200 23400H45500"/>
+<path d="M500 23500H24300"/>
+<path d="M25200 23500H45500"/>
+<path d="M500 23600H24200"/>
+<path d="M25200 23600H45500"/>
+<path d="M500 23700H24000"/>
+<path d="M25200 23700H45500"/>
+<path d="M500 23800H23900"/>
+<path d="M25200 23800H45500"/>
+<path d="M500 23900H23900"/>
+<path d="M25200 23900H45500"/>
+<path d="M500 24000H23900"/>
+<path d="M25200 24000H45500"/>
+<path d="M500 24100H23900"/>
+<path d="M25200 24100H45500"/>
+<path d="M500 24200H23900"/>
+<path d="M25100 24200H45500"/>
+<path d="M500 24300H23900"/>
+<path d="M25100 24300H45500"/>
+<path d="M500 24400H23900"/>
+<path d="M25100 24400H45500"/>
+<path d="M500 24500H24000"/>
+<path d="M25000 24500H45500"/>
+<path d="M500 24600H24100"/>
+<path d="M24900 24600H45500"/>
+<path d="M500 24700H24300"/>
+<path d="M24700 24700H45500"/>
+<path d="M500 24800H45500"/>
+<path d="M500 24900H45500"/>
+<path d="M500 25000H45500"/>
+<path d="M500 25100H45500"/>
+<path d="M500 25200H45500"/>
+<path d="M500 25300H45500"/>
+<path d="M500 25400H45500"/>
+<path d="M500 25500H45500"/>
+<path d="M500 25600H45500"/>
+<path d="M500 25700H45500"/>
+<path d="M500 25800H45500"/>
+<path d="M500 25900H45500"/>
+<path d="M500 26000H45500"/>
+<path d="M500 26100H45500"/>
+<path d="M500 26200H45500"/>
+<path d="M500 26300H45500"/>
+<path d="M500 26400H45500"/>
+<path d="M500 26500H45500"/>
+<path d="M500 26600H45500"/>
+<path d="M500 26700H45500"/>
+<path d="M500 26800H45500"/>
+<path d="M500 26900H45500"/>
+<path d="M500 27000H45500"/>
+<path d="M500 27100H45500"/>
+<path d="M500 27200H45500"/>
+<path d="M500 27300H45500"/>
+<path d="M500 27400H45500"/>
+<path d="M500 27500H45500"/>
+<path d="M500 27600H45500"/>
+<path d="M500 27700H45500"/>
+<path d="M500 27800H45500"/>
+<path d="M500 27900H45500"/>
+<path d="M500 28000H45500"/>
+<path d="M500 28100H45500"/>
+<path d="M500 28200H45500"/>
+<path d="M500 28300H45500"/>
+<path d="M500 28400H45500"/>
+<path d="M500 28500H45500"/>
+<path d="M500 28600H45500"/>
+<path d="M500 28700H45500"/>
+<path d="M500 28800H45500"/>
+<path d="M500 28900H45500"/>
+<path d="M500 29000H45500"/>
+<path d="M500 29100H45500"/>
+<path d="M500 29200H45500"/>
+<path d="M500 29300H45500"/>
+<path d="M500 29400H45500"/>
+<path d="M500 29500H45500"/>
+<path d="M500 29600H45500"/>
+<path d="M500 29700H45500"/>
+<path d="M500 29800H45500"/>
+<path d="M500 29900H45500"/>
+<path d="M500 30000H45500"/>
+<path d="M500 30100H45500"/>
+<path d="M500 30200H45500"/>
+<path d="M500 30300H45500"/>
+<path d="M500 30400H45500"/>
+<path d="M500 30500H45500"/>
+<path d="M500 30600H45500"/>
+<path d="M500 30700H45500"/>
+<path d="M500 30800H45500"/>
+<path d="M500 30900H45500"/>
+<path d="M500 31000H45500"/>
+<path d="M500 31100H45500"/>
+<path d="M500 31200H45500"/>
+<path d="M500 31300H45500"/>
+<path d="M500 31400H45500"/>
+<path d="M500 31500H45500"/>
+<path d="M500 31600H45500"/>
+<path d="M500 31700H45500"/>
+<path d="M500 31800H45500"/>
+<path d="M500 31900H45500"/>
+<path d="M500 32000H45500"/>
+<path d="M500 32100H45500"/>
+<path d="M500 32200H45500"/>
+<path d="M500 32300H45500"/>
+<path d="M500 32400H45500"/>
+<path d="M500 32500H45500"/>
+<path d="M500 32600H45500"/>
+<path d="M500 32700H45500"/>
+<path d="M500 32800H45500"/>
+<path d="M500 32900H45500"/>
+<path d="M500 33000H45500"/>
+<path d="M500 33100H45500"/>
+<path d="M500 33200H45500"/>
+<path d="M500 33300H45500"/>
+<path d="M500 33400H45500"/>
+<path d="M500 33500H45500"/>
+<path d="M500 33600H45500"/>
+<path d="M500 33700H45500"/>
+<path d="M500 33800H45500"/>
+<path d="M500 33900H45500"/>
+<path d="M500 34000H45500"/>
+<path d="M500 34100H45500"/>
+<path d="M500 34200H45500"/>
+<path d="M500 34300H45500"/>
+<path d="M500 34400H45500"/>
+<path d="M500 34500H45500"/>
+<path d="M500 34600H45500"/>
+<path d="M500 34700H45500"/>
+<path d="M500 34800H45500"/>
+<path d="M500 34900H45500"/>
+<path d="M500 35000H45500"/>
+<path d="M500 35100H45500"/>
+<path d="M500 35200H45500"/>
+<path d="M500 35300H45500"/>
+<path d="M500 35400H45500"/>
+<path d="M500 35500H45500"/>
+</g>
+<path d="M23375 22625 L23375 25875" stroke="#fd8cb0" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M23375 25875 L22375 26875" stroke="#fd8cb0" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M34250 16375 L34250 18875" stroke="#fd8cb0" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M20125 17375 L24375 21625" stroke="#fd8cb0" stroke-linecap="round" stroke-width="200"><title>S0_n</title></path>
+<path d="M24375 21625 L26875 21625" stroke="#fd8cb0" stroke-linecap="round" stroke-width="200"><title>S0_n</title></path>
+<path d="M23750 21875 L24750 22875" stroke="#fd8cb0" stroke-linecap="round" stroke-width="250"><title>VCC</title></path>
+<path d="M24750 22875 L24750 23875" stroke="#fd8cb0" stroke-linecap="round" stroke-width="250"><title>VCC</title></path>
+<path d="M24750 23875 L24500 24125" stroke="#fd8cb0" stroke-linecap="round" stroke-width="250"><title>VCC</title></path>
+<path d="M11750 19500 L9250 19500" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M11750 19500 L12625 18625" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M12625 18625 L17375 18625" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M17375 18625 L17375 21000" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M17375 21000 L17500 21125" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M17500 21125 L20125 21125" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M20125 21125 L20250 21000" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M20250 21000 L21625 19625" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M21625 19625 L22375 19625" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M22375 19625 L22625 19375" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M22625 19375 L22625 18500" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M22625 18500 L22125 18000" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M22125 18000 L21750 18000" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M22625 18500 L23375 17750" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M23375 17750 L26125 17750" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M26125 17750 L27000 16875" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M21000 20250 L23375 22625" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M22375 26875 L22625 27125" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M22625 27125 L23375 27125" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M22625 27125 L22250 27500" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M22250 27500 L22250 30000" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M27000 16875 L27500 16375" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M27500 16375 L34250 16375" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M9250 17000 L10500 15750" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>IN</title></path>
+<path d="M10500 15750 L16500 15750" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>IN</title></path>
+<path d="M19125 27125 L20250 28250" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>MID</title></path>
+<path d="M20250 28250 L20250 30000" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>MID</title></path>
+<path d="M19125 27125 L17500 25500" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>MID</title></path>
+<path d="M17500 25500 L17500 23125" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>MID</title></path>
+<path d="M17500 23125 L18375 22250" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>MID</title></path>
+<path d="M18375 22250 L20250 22250" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>MID</title></path>
+<path d="M28500 23875 L28125 23500" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>OUT</title></path>
+<path d="M28125 23500 L25750 23500" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>OUT</title></path>
+<path d="M28500 23875 L31375 23875" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>OUT</title></path>
+<path d="M31375 23875 L36375 18875" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>OUT</title></path>
+<path d="M36375 18875 L36750 18875" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>OUT</title></path>
+<path d="M20250 23500 L20250 24750" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>REF</title></path>
+<path d="M20250 23500 L20875 22875" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>REF</title></path>
+<path d="M20875 22875 L22750 22875" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>REF</title></path>
+<path d="M22750 22875 L23125 23250" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>REF</title></path>
+<path d="M23125 23250 L23625 23250" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>REF</title></path>
+<path d="M23625 23250 L24625 22250" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>REF</title></path>
+<path d="M24625 22250 L24625 21750" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>REF</title></path>
+<path d="M24625 21750 L25375 21000" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>REF</title></path>
+<path d="M25375 21000 L25750 21000" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>REF</title></path>
+<path d="M25750 21000 L27125 19625" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>REF</title></path>
+<path d="M27125 19625 L32625 19625" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>REF</title></path>
+<path d="M32625 19625 L33000 19250" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>REF</title></path>
+<path d="M33000 19250 L33000 18375" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>REF</title></path>
+<path d="M33000 18375 L33750 17625" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>REF</title></path>
+<path d="M33750 17625 L35500 17625" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>REF</title></path>
+<path d="M35500 17625 L36750 16375" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>REF</title></path>
+<path d="M18500 15750 L20125 17375" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>S0_n</title></path>
+<path d="M26875 21625 L26250 22250" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>S0_n</title></path>
+<path d="M26250 22250 L25750 22250" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>S0_n</title></path>
+<path d="M26875 21625 L27125 21875" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>S0_n</title></path>
+<path d="M27125 21875 L28500 21875" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>S0_n</title></path>
+<path d="M28500 21875 L31375 21875" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>S0_n</title></path>
+<path d="M24250 19000 L26875 19000" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VCC</title></path>
+<path d="M26875 19000 L27000 18875" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VCC</title></path>
+<path d="M24250 19000 L24250 21375" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VCC</title></path>
+<path d="M24250 21375 L23750 21875" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VCC</title></path>
+<path d="M24500 24125 L25125 24750" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VCC</title></path>
+<path d="M25125 24750 L25750 24750" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VCC</title></path>
+<path d="M25750 24750 L25375 25125" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VCC</title></path>
+<path d="M25375 25125 L25375 27125" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VCC</title></path>
+<path d="M25375 26625 L24625 26625" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VCC</title></path>
+<path d="M24625 26625 L23750 25750" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VCC</title></path>
+<path d="M23750 25750 L23375 26125" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VCC</title></path>
+<path d="M23375 26125 L22125 26125" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VCC</title></path>
+<path d="M22125 26125 L21125 27125" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VCC</title></path>
+<path d="M21750 19000 L21375 18625" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VIN</title></path>
+<path d="M21375 18625 L19375 18625" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VIN</title></path>
+<path d="M20875 18625 L20875 18500" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VIN</title></path>
+<path d="M20875 18500 L20750 18375" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VIN</title></path>
+<path d="M20750 18375 L20750 17625" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VIN</title></path>
+<path d="M20750 17625 L21375 17000" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VIN</title></path>
+<path d="M21375 17000 L21750 17000" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VIN</title></path>
+<path d="M19375 18625 L17750 17000" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VIN</title></path>
+<path d="M17750 17000 L11750 17000" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VIN</title></path>
+<circle cx="23375" cy="22625" r="300" fill="#efc071"/><circle cx="23375" cy="22625" r="150" fill="#051d29"/>
+<circle cx="22375" cy="26875" r="300" fill="#efc071"/><circle cx="22375" cy="26875" r="150" fill="#051d29"/>
+<circle cx="20125" cy="17375" r="300" fill="#efc071"/><circle cx="20125" cy="17375" r="150" fill="#051d29"/>
+<circle cx="26875" cy="21625" r="300" fill="#efc071"/><circle cx="26875" cy="21625" r="150" fill="#051d29"/>
+<circle cx="23750" cy="21875" r="300" fill="#efc071"/><circle cx="23750" cy="21875" r="150" fill="#051d29"/>
+<circle cx="24500" cy="24125" r="300" fill="#efc071"/><circle cx="24500" cy="24125" r="150" fill="#051d29"/>
+<g fill="#ffda91"><title>U1.1 VIN</title>
+<rect x="21150" y="18650" width="1100" height="600"/>
+</g>
+<g fill="#ffda91"><title>U1.2 GND</title>
+<rect x="21150" y="17700" width="1100" height="600"/>
+</g>
+<g fill="#ffda91"><title>U1.3 VIN</title>
+<rect x="21150" y="16750" width="1100" height="600"/>
+</g>
+<g fill="#ffda91"><title>U1.4 ~U1.4</title>
+<rect x="23750" y="16750" width="1100" height="600"/>
+</g>
+<g fill="#ffda91"><title>U1.5 VCC</title>
+<rect x="23750" y="18650" width="1100" height="600"/>
+</g>
+<g fill="#ffda91"><title>U2.1 REF</title>
+<rect x="19525" y="24480" width="1550" height="600"/>
+</g>
+<g fill="#ffda91"><title>U2.2 REF</title>
+<rect x="19525" y="23210" width="1550" height="600"/>
+</g>
+<g fill="#ffda91"><title>U2.3 MID</title>
+<rect x="19525" y="21940" width="1550" height="600"/>
+</g>
+<g fill="#ffda91"><title>U2.4 GND</title>
+<rect x="19525" y="20670" width="1550" height="600"/>
+</g>
+<g fill="#ffda91"><title>U2.5 REF</title>
+<rect x="24925" y="20670" width="1550" height="600"/>
+</g>
+<g fill="#ffda91"><title>U2.6 S0_n</title>
+<rect x="24925" y="21940" width="1550" height="600"/>
+</g>
+<g fill="#ffda91"><title>U2.7 OUT</title>
+<rect x="24925" y="23210" width="1550" height="600"/>
+</g>
+<g fill="#ffda91"><title>U2.8 VCC</title>
+<rect x="24925" y="24480" width="1550" height="600"/>
+</g>
+<g fill="#ffda91"><title>C1.1 VIN</title>
+<rect x="18925" y="18025" width="900" height="1200"/>
+</g>
+<g fill="#ffda91"><title>C1.2 GND</title>
+<rect x="16925" y="18025" width="900" height="1200"/>
+</g>
+<g fill="#ffda91"><title>C2.1 VCC</title>
+<rect x="26400" y="18425" width="1200" height="900"/>
+</g>
+<g fill="#ffda91"><title>C2.2 GND</title>
+<rect x="26400" y="16425" width="1200" height="900"/>
+</g>
+<g fill="#ffda91"><title>C5.1 VCC</title>
+<rect x="24925" y="26525" width="900" height="1200"/>
+</g>
+<g fill="#ffda91"><title>C5.2 GND</title>
+<rect x="22925" y="26525" width="900" height="1200"/>
+</g>
+<g fill="#ffda91"><title>J1.1 VIN</title>
+<circle cx="11770" cy="16980" r="900"/>
+<circle cx="11770" cy="16980" r="510" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J1.2 GND</title>
+<circle cx="11770" cy="19520" r="900"/>
+<circle cx="11770" cy="19520" r="510" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J1.3 IN</title>
+<circle cx="9230" cy="16980" r="900"/>
+<circle cx="9230" cy="16980" r="510" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J1.4 GND</title>
+<circle cx="9230" cy="19520" r="900"/>
+<circle cx="9230" cy="19520" r="510" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>R1.1 VCC</title>
+<rect x="20625" y="26400" width="950" height="1450"/>
+</g>
+<g fill="#ffda91"><title>R1.2 MID</title>
+<rect x="18675" y="26400" width="950" height="1450"/>
+</g>
+<g fill="#ffda91"><title>R2.1 MID</title>
+<rect x="16775" y="22625" width="1450" height="950"/>
+</g>
+<g fill="#ffda91"><title>R2.2 GND</title>
+<rect x="16775" y="20675" width="1450" height="950"/>
+</g>
+<g fill="#ffda91"><title>C3.1 MID</title>
+<rect x="19800" y="29400" width="900" height="1200"/>
+</g>
+<g fill="#ffda91"><title>C3.2 GND</title>
+<rect x="21800" y="29400" width="900" height="1200"/>
+</g>
+<g fill="#ffda91"><title>R3.1 IN</title>
+<rect x="16050" y="15025" width="950" height="1450"/>
+</g>
+<g fill="#ffda91"><title>R3.2 S0_n</title>
+<rect x="18000" y="15025" width="950" height="1450"/>
+</g>
+<g fill="#ffda91"><title>R4.1 OUT</title>
+<rect x="27775" y="23375" width="1450" height="950"/>
+</g>
+<g fill="#ffda91"><title>R4.2 S0_n</title>
+<rect x="27775" y="21425" width="1450" height="950"/>
+</g>
+<g fill="#ffda91"><title>C4.1 OUT</title>
+<rect x="30775" y="23425" width="1200" height="900"/>
+</g>
+<g fill="#ffda91"><title>C4.2 S0_n</title>
+<rect x="30775" y="21425" width="1200" height="900"/>
+</g>
+<g fill="#ffda91"><title>J2.1 OUT</title>
+<circle cx="36770" cy="18895" r="900"/>
+<circle cx="36770" cy="18895" r="510" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J2.2 GND</title>
+<circle cx="34230" cy="18895" r="900"/>
+<circle cx="34230" cy="18895" r="510" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J2.3 REF</title>
+<circle cx="36770" cy="16355" r="900"/>
+<circle cx="36770" cy="16355" r="510" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J2.4 GND</title>
+<circle cx="34230" cy="16355" r="900"/>
+<circle cx="34230" cy="16355" r="510" fill="#072630"/>
+</g>
+<rect x="20950" y="16550" width="4100" height="2900" fill="none" stroke="#9cf9ec" stroke-width="36" stroke-dasharray="145 90"/><circle cx="21700" cy="18950" r="90" fill="#313036"><title>Pin 1</title></circle>
+<text transform="translate(23000 17800) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">U1</text>
+<rect x="19325" y="20470" width="7350" height="4810" fill="none" stroke="#9cf9ec" stroke-width="36" stroke-dasharray="145 90"/><circle cx="20300" cy="24780" r="90" fill="#313036"><title>Pin 1</title></circle>
+<text transform="translate(23000 22675) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">U2</text>
+<rect x="16725" y="17695" width="3300" height="1860" fill="none" stroke="#9cf9ec" stroke-width="36" stroke-dasharray="145 90"/><circle cx="19375" cy="18625" r="90" fill="#313036"><title>Pin 1</title></circle>
+<text transform="translate(18375 18425) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">C1</text>
+<rect x="26070" y="16225" width="1860" height="3300" fill="none" stroke="#9cf9ec" stroke-width="36" stroke-dasharray="145 90"/><circle cx="27000" cy="18875" r="90" fill="#313036"><title>Pin 1</title></circle>
+<text transform="translate(27000 17675) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">C2</text>
+<rect x="22725" y="26195" width="3300" height="1860" fill="none" stroke="#9cf9ec" stroke-width="36" stroke-dasharray="145 90"/><circle cx="25375" cy="27125" r="90" fill="#313036"><title>Pin 1</title></circle>
+<text transform="translate(24375 26925) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">C5</text>
+<rect x="7760" y="15510" width="5480" height="5480" fill="none" stroke="#9cf9ec" stroke-width="36" stroke-dasharray="145 90"/><circle cx="11770" cy="16980" r="90" fill="#313036"><title>Pin 1</title></circle>
+<text transform="translate(10500 18050) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">J1</text>
+<rect x="18475" y="26200" width="3300" height="1850" fill="none" stroke="#9cf9ec" stroke-width="36" stroke-dasharray="145 90"/><circle cx="21100" cy="27125" r="90" fill="#313036"><title>Pin 1</title></circle>
+<text transform="translate(20125 26925) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">R1</text>
+<rect x="16575" y="20475" width="1850" height="3300" fill="none" stroke="#9cf9ec" stroke-width="36" stroke-dasharray="145 90"/><circle cx="17500" cy="23100" r="90" fill="#313036"><title>Pin 1</title></circle>
+<text transform="translate(17500 21925) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">R2</text>
+<rect x="19600" y="29070" width="3300" height="1860" fill="none" stroke="#9cf9ec" stroke-width="36" stroke-dasharray="145 90"/><circle cx="20250" cy="30000" r="90" fill="#313036"><title>Pin 1</title></circle>
+<text transform="translate(21250 29800) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">C3</text>
+<rect x="15850" y="14825" width="3300" height="1850" fill="none" stroke="#9cf9ec" stroke-width="36" stroke-dasharray="145 90"/><circle cx="16525" cy="15750" r="90" fill="#313036"><title>Pin 1</title></circle>
+<text transform="translate(17500 15550) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">R3</text>
+<rect x="27575" y="21225" width="1850" height="3300" fill="none" stroke="#9cf9ec" stroke-width="36" stroke-dasharray="145 90"/><circle cx="28500" cy="23850" r="90" fill="#313036"><title>Pin 1</title></circle>
+<text transform="translate(28500 22675) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">R4</text>
+<rect x="30445" y="21225" width="1860" height="3300" fill="none" stroke="#9cf9ec" stroke-width="36" stroke-dasharray="145 90"/><circle cx="31375" cy="23875" r="90" fill="#313036"><title>Pin 1</title></circle>
+<text transform="translate(31375 22675) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">C4</text>
+<rect x="32760" y="14885" width="5480" height="5480" fill="none" stroke="#9cf9ec" stroke-width="36" stroke-dasharray="145 90"/><circle cx="36770" cy="18895" r="90" fill="#313036"><title>Pin 1</title></circle>
+<text transform="translate(35500 17425) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">J2</text>
+</g></svg>

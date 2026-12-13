@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "isolate",
+  "revision": "1.0.0",
+  "function": "interface",
+  "ports": {
+    "i": "signal",
+    "o": "out"
+  },
+  "graph": [
+    [
+      "R",
+      "iso",
+      "i",
+      "o"
+    ]
+  ],
+  "roles": [
+    "R"
+  ],
+  "free": {
+    "iso": "R"
+  },
+  "relation": "Vdrop=I Rs",
+  "scope": "linear passive, verify actual load",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "R"
+  ],
+  "tests": [
+    "dc",
+    "ac"
+  ],
+  "source": "KCL and linear RC laws",
+  "layout": "short high impedance nodes"
+}

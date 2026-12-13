@@ -1,0 +1,196 @@
+{
+  "format": 1,
+  "id": "ATtiny412-SSN",
+  "revision": "1.0.0",
+  "source": "https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny212-412-DataSheet-DS40001911B.pdf section 5.1 SOIC-8",
+  "debug": "UPDI",
+  "clock": [],
+  "groups": {
+    "uart": [
+      {
+        "unit": "USART0",
+        "config": "default",
+        "pins": [
+          "PA6",
+          "PA7"
+        ]
+      },
+      {
+        "unit": "USART0",
+        "config": "PORTMUX USART0 alternate",
+        "pins": [
+          "PA1",
+          "PA2"
+        ]
+      }
+    ],
+    "i2c": [
+      {
+        "unit": "TWI0",
+        "config": "default",
+        "pins": [
+          "PA2",
+          "PA1"
+        ]
+      }
+    ],
+    "spi": [
+      {
+        "unit": "SPI0",
+        "config": "default, hardware SS",
+        "pins": [
+          "PA3",
+          "PA1",
+          "PA2",
+          "PA0"
+        ]
+      },
+      {
+        "unit": "SPI0",
+        "config": "PORTMUX SPI0 alternate, hardware SS",
+        "pins": [
+          "PA3",
+          "PA6",
+          "PA7",
+          "PA0"
+        ]
+      }
+    ],
+    "debug": [
+      {
+        "unit": "UPDI",
+        "config": "preserve reset defaults",
+        "pins": [
+          "PA0"
+        ]
+      }
+    ],
+    "gpio": [
+      {
+        "unit": "PA3",
+        "config": "digital IO",
+        "pins": [
+          "PA3"
+        ]
+      },
+      {
+        "unit": "PA1",
+        "config": "digital IO",
+        "pins": [
+          "PA1"
+        ]
+      },
+      {
+        "unit": "PA2",
+        "config": "digital IO",
+        "pins": [
+          "PA2"
+        ]
+      },
+      {
+        "unit": "PA6",
+        "config": "digital IO",
+        "pins": [
+          "PA6"
+        ]
+      },
+      {
+        "unit": "PA7",
+        "config": "digital IO",
+        "pins": [
+          "PA7"
+        ]
+      }
+    ],
+    "irq": [
+      {
+        "unit": "PORTPA3",
+        "config": "enable interrupt input",
+        "pins": [
+          "PA3"
+        ]
+      },
+      {
+        "unit": "PORTPA1",
+        "config": "enable interrupt input",
+        "pins": [
+          "PA1"
+        ]
+      },
+      {
+        "unit": "PORTPA2",
+        "config": "enable interrupt input",
+        "pins": [
+          "PA2"
+        ]
+      },
+      {
+        "unit": "PORTPA6",
+        "config": "enable interrupt input",
+        "pins": [
+          "PA6"
+        ]
+      },
+      {
+        "unit": "PORTPA7",
+        "config": "enable interrupt input",
+        "pins": [
+          "PA7"
+        ]
+      }
+    ],
+    "adc": [
+      {
+        "unit": "AIN1",
+        "config": "analog input",
+        "pins": [
+          "PA1"
+        ]
+      },
+      {
+        "unit": "AIN2",
+        "config": "analog input",
+        "pins": [
+          "PA2"
+        ]
+      },
+      {
+        "unit": "AIN3",
+        "config": "analog input",
+        "pins": [
+          "PA3"
+        ]
+      },
+      {
+        "unit": "AIN6",
+        "config": "analog input",
+        "pins": [
+          "PA6"
+        ]
+      },
+      {
+        "unit": "AIN7",
+        "config": "analog input",
+        "pins": [
+          "PA7"
+        ]
+      }
+    ],
+    "pwm": [
+      {
+        "unit": "TCA0.WO1",
+        "config": "default",
+        "pins": [
+          "PA1"
+        ]
+      },
+      {
+        "unit": "TCA0.WO2",
+        "config": "default",
+        "pins": [
+          "PA2"
+        ]
+      }
+    ]
+  }
+}

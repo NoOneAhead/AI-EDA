@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 720" width="920" height="720">
+    <rect width="100%" height="100%" fill="#f7f9f7"/>
+    <style>text{font-family:Consolas,monospace;fill:#19333c}.id{font-weight:bold}.net{fill:#006c69}.sub{fill:#476671}</style>
+    <text x="28" y="35" font-size="20" class="id">generated   /   PCB   /   L1</text>
+    <text x="28" y="59" font-size="13" class="sub">32.000 x 22.000 mm   /   top view   /   gold: top   pink: bottom   /   candidate</text>
+    <path d="M28 75 H892" stroke="#c5d5d2"/>
+<g transform="translate(40 678) scale(0.02625 -0.02625)">
+    <rect width="32000" height="22000" fill="#093d40" stroke="#042927" stroke-width="70"/>
+<path d="M3375 9750 L5875 9750" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M8125 12000 L8625 12500" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M8625 12500 L9250 12500" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M9250 12500 L11375 14625" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M11375 14625 L12125 14625" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M12125 14625 L13500 14625" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M13500 14625 L15375 12750" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M15375 12750 L21000 12750" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M21000 12750 L21125 12625" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M24250 15750 L26750 15750" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>GND</title></path>
+<path d="M5875 12250 L5875 15375" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>IN</title></path>
+<path d="M5875 17375 L6500 16750" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>N1</title></path>
+<path d="M6500 16750 L9250 16750" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>N1</title></path>
+<path d="M9250 16750 L9250 14500" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>N1</title></path>
+<path d="M9250 18750 L11375 16625" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>OUT</title></path>
+<path d="M11375 16625 L12125 16625" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>OUT</title></path>
+<path d="M12125 16625 L15500 13250" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>OUT</title></path>
+<path d="M15500 13250 L22500 13250" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>OUT</title></path>
+<path d="M22500 13250 L23750 14500" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>OUT</title></path>
+<path d="M23750 14500 L25500 14500" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>OUT</title></path>
+<path d="M25500 14500 L26750 13250" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>OUT</title></path>
+<path d="M3375 12250 L4125 12250" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VCC</title></path>
+<path d="M4125 12250 L5375 11000" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VCC</title></path>
+<path d="M5375 11000 L6875 11000" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VCC</title></path>
+<path d="M6875 11000 L7250 11375" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VCC</title></path>
+<path d="M7250 11375 L21750 11375" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VCC</title></path>
+<path d="M21750 11375 L23625 13250" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VCC</title></path>
+<path d="M23625 13250 L24250 13250" stroke="#f2bc64" stroke-linecap="round" stroke-width="250"><title>VCC</title></path>
+<circle cx="8125" cy="12000" r="300" fill="#efc071"/><circle cx="8125" cy="12000" r="150" fill="#051d29"/>
+<circle cx="21125" cy="12625" r="300" fill="#efc071"/><circle cx="21125" cy="12625" r="150" fill="#051d29"/>
+<g fill="#ffda91"><title>J1.1 VCC</title>
+<circle cx="3355" cy="12270" r="900"/>
+<circle cx="3355" cy="12270" r="510" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J1.2 GND</title>
+<circle cx="3355" cy="9730" r="900"/>
+<circle cx="3355" cy="9730" r="510" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J1.3 IN</title>
+<circle cx="5895" cy="12270" r="900"/>
+<circle cx="5895" cy="12270" r="510" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J1.4 GND</title>
+<circle cx="5895" cy="9730" r="900"/>
+<circle cx="5895" cy="9730" r="510" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>R1.1 IN</title>
+<rect x="5150" y="14925" width="1450" height="950"/>
+</g>
+<g fill="#ffda91"><title>R1.2 N1</title>
+<rect x="5150" y="16875" width="1450" height="950"/>
+</g>
+<g fill="#ffda91"><title>C1.1 N1</title>
+<rect x="8650" y="14050" width="1200" height="900"/>
+</g>
+<g fill="#ffda91"><title>C1.2 GND</title>
+<rect x="8650" y="12050" width="1200" height="900"/>
+</g>
+<g fill="#ffda91"><title>R2.1 N1</title>
+<rect x="8525" y="16300" width="1450" height="950"/>
+</g>
+<g fill="#ffda91"><title>R2.2 OUT</title>
+<rect x="8525" y="18250" width="1450" height="950"/>
+</g>
+<g fill="#ffda91"><title>C2.1 OUT</title>
+<rect x="11525" y="16175" width="1200" height="900"/>
+</g>
+<g fill="#ffda91"><title>C2.2 GND</title>
+<rect x="11525" y="14175" width="1200" height="900"/>
+</g>
+<g fill="#ffda91"><title>J2.1 OUT</title>
+<circle cx="26770" cy="13230" r="900"/>
+<circle cx="26770" cy="13230" r="510" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J2.2 GND</title>
+<circle cx="26770" cy="15770" r="900"/>
+<circle cx="26770" cy="15770" r="510" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J2.3 VCC</title>
+<circle cx="24230" cy="13230" r="900"/>
+<circle cx="24230" cy="13230" r="510" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J2.4 GND</title>
+<circle cx="24230" cy="15770" r="900"/>
+<circle cx="24230" cy="15770" r="510" fill="#072630"/>
+</g>
+<rect x="1885" y="8260" width="5480" height="5480" fill="none" stroke="#9cf9ec" stroke-width="36" stroke-dasharray="145 90"/><circle cx="3355" cy="12270" r="90" fill="#313036"><title>Pin 1</title></circle>
+<text transform="translate(4625 10800) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">J1</text>
+<rect x="4950" y="14725" width="1850" height="3300" fill="none" stroke="#9cf9ec" stroke-width="36" stroke-dasharray="145 90"/><circle cx="5875" cy="15400" r="90" fill="#313036"><title>Pin 1</title></circle>
+<text transform="translate(5875 16175) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">R1</text>
+<rect x="8320" y="11850" width="1860" height="3300" fill="none" stroke="#9cf9ec" stroke-width="36" stroke-dasharray="145 90"/><circle cx="9250" cy="14500" r="90" fill="#313036"><title>Pin 1</title></circle>
+<text transform="translate(9250 13300) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">C1</text>
+<rect x="8325" y="16100" width="1850" height="3300" fill="none" stroke="#9cf9ec" stroke-width="36" stroke-dasharray="145 90"/><circle cx="9250" cy="16775" r="90" fill="#313036"><title>Pin 1</title></circle>
+<text transform="translate(9250 17550) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">R2</text>
+<rect x="11195" y="13975" width="1860" height="3300" fill="none" stroke="#9cf9ec" stroke-width="36" stroke-dasharray="145 90"/><circle cx="12125" cy="16625" r="90" fill="#313036"><title>Pin 1</title></circle>
+<text transform="translate(12125 15425) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">C2</text>
+<rect x="22760" y="11760" width="5480" height="5480" fill="none" stroke="#9cf9ec" stroke-width="36" stroke-dasharray="145 90"/><circle cx="26770" cy="13230" r="90" fill="#313036"><title>Pin 1</title></circle>
+<text transform="translate(25500 14300) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">J2</text>
+</g></svg>

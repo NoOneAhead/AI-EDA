@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "id": "reference",
+  "revision": "1.0.0",
+  "function": "reference",
+  "ports": {
+    "g": "rail",
+    "o": "out",
+    "v": "rail"
+  },
+  "graph": [
+    [
+      "R",
+      "top",
+      "v",
+      "o"
+    ],
+    [
+      "R",
+      "bottom",
+      "o",
+      "g"
+    ],
+    [
+      "C",
+      "cb",
+      "o",
+      "g"
+    ]
+  ],
+  "roles": [
+    "C",
+    "R"
+  ],
+  "free": {
+    "top": "R",
+    "bottom": "R",
+    "cb": "C"
+  },
+  "relation": "Vo=V Rb/(Rt+Rb) no load",
+  "scope": "linear passive, verify actual load",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "C",
+    "R"
+  ],
+  "tests": [
+    "dc",
+    "ac"
+  ],
+  "source": "KCL and linear RC laws",
+  "layout": "short high impedance nodes"
+}

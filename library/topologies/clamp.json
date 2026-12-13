@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "id": "clamp",
+  "revision": "1.0.0",
+  "function": "protect",
+  "ports": {
+    "g": "rail",
+    "i": "signal",
+    "o": "out",
+    "v": "rail"
+  },
+  "graph": [
+    [
+      "R",
+      "r",
+      "i",
+      "o"
+    ],
+    [
+      "PAIR",
+      "d",
+      "g",
+      "v",
+      "o"
+    ]
+  ],
+  "roles": [
+    "PAIR",
+    "R"
+  ],
+  "free": {
+    "r": "R"
+  },
+  "relation": "verify injection and rail sinking",
+  "scope": "selected device ratings and mux table",
+  "failure": "unbound role, incompatible port, rating or test violation",
+  "models": [
+    "PAIR",
+    "R"
+  ],
+  "tests": [
+    "erc",
+    "dc"
+  ],
+  "source": "library device data sheets, KCL",
+  "layout": "minimize return loop, follow part constraints"
+}

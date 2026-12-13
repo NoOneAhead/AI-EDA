@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "id": "TLV9002IDR",
+  "revision": "1.0.0",
+  "source": "https://www.ti.com/product/TLV9002 (product details, TLV900x Rev R D package)",
+  "scope": "Nominal screening, typical parameters are not guaranteed minima.",
+  "parameters": {
+    "channels": 2,
+    "gbw_typ_hz": 1000000.0,
+    "slew_typ_v_s": 2000000.0,
+    "vos_max_v_25c": 0.0015,
+    "iq_typ_a": 6e-05,
+    "rrio": true
+  }
+}

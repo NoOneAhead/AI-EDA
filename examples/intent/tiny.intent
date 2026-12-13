@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "function": "mcu",
+  "mcu": "ATtiny412-SSN",
+  "supply": "3.3V",
+  "rail": "3.3V",
+  "interfaces": {
+    "uart": 1,
+    "i2c": 1,
+    "debug": "UPDI",
+    "clock": "internal",
+    "led": 1
+  },
+  "board": {
+    "size": [
+      "36mm",
+      "28mm"
+    ],
+    "layers": 2,
+    "locations": {
+      "supply": [
+        "4mm",
+        "5mm"
+      ],
+      "debug": [
+        "32mm",
+        "5mm"
+      ],
+      "uart1": [
+        "4mm",
+        "23mm"
+      ],
+      "i2c1": [
+        "32mm",
+        "23mm"
+      ]
+    }
+  },
+  "objectives": [
+    "parts",
+    "length",
+    "vias"
+  ]
+}
