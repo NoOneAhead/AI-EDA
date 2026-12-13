@@ -217,12 +217,31 @@ pub fn export(d: &Design, source: &str, dir: &Path, views: bool) -> Res<Value> {
         files.insert("board.svg".into(), view::pcb(d));
         files.insert("schematic.svg".into(), view::schematic(&d.board));
     }
-    readback::verify(&d.board, &files)?;
+    let lengths = readback::verify(&d.board, &files)?;
+    if d.board.electrical.active() {
+        if lengths != crate::erc::measure_design(d)? {
+            return Err("E_BYPASS_ROUTE readback mismatch".into());
+        }
+        let report = d.board.electrical.report(&d.board, Some(&lengths));
+        files.insert(
+            "erc.json".into(),
+            serde_json::to_string_pretty(&report).unwrap(),
+        );
+    }
     let hashes: BTreeMap<_, _> = files.iter().map(|(k, v)| (k, hash(v))).collect();
-    let manifest = json!({"format":1,"engine":env!("CARGO_PKG_VERSION"),"board":d.board.name,
+    let mut manifest = json!({"format":1,"engine":env!("CARGO_PKG_VERSION"),"board":d.board.name,
         "status":"candidate","checks":["terminal_connectivity","copper_gap","copper_edge","plated_holes","rectangular_profile","mask_and_paste"],
         "unchecked":["electrical_function","bom_and_footprints","thermal","signal_integrity","factory_dfm","physical_tests"],
         "views":views,"sha256":hashes});
+    if d.board.electrical.active() {
+        manifest["erc"] = json!(d.board.electrical.status());
+        if !lengths.is_empty() {
+            manifest["checks"]
+                .as_array_mut()
+                .unwrap()
+                .push(json!("bypass_top_path"));
+        }
+    }
     files.insert(
         "manifest.json".into(),
         serde_json::to_string_pretty(&manifest).unwrap(),
@@ -265,7 +284,18 @@ pub fn verify_dir(dir: &Path) -> Res<Value> {
         files.insert(k.into(), load(k)?);
     }
     let b = crate::lang::parse(&files["source.board"])?;
-    readback::verify(&b, &files)?;
+    let lengths = readback::verify(&b, &files)?;
+    if b.electrical.active() {
+        let report = load("erc.json")?;
+        let actual: Value =
+            serde_json::from_str(&report).map_err(|_| "E_ERC_REPORT invalid JSON")?;
+        if m["erc"] != b.electrical.status() || actual != b.electrical.report(&b, Some(&lengths)) {
+            return Err("E_ERC_REPORT evidence mismatch".into());
+        }
+        files.insert("erc.json".into(), report);
+    } else if m.get("erc").is_some() {
+        return Err("E_ERC_REPORT no electrical model".into());
+    }
     for (k, v) in &files {
         if m["sha256"][k] != hash(v) {
             return Err(format!("E_DIGEST {k} changed"));
@@ -275,6 +305,6 @@ pub fn verify_dir(dir: &Path) -> Res<Value> {
         return Err("E_MANIFEST mismatch".into());
     }
     Ok(
-        json!({"status":"pass","scope":"cam_subset","board":b.name,"nets":b.nets.len(),"pads":b.pads.len(),"release":false}),
+        json!({"status":"pass","scope":"cam_subset","erc":b.electrical.status(),"board":b.name,"nets":b.nets.len(),"pads":b.pads.len(),"release":false}),
     )
 }

@@ -188,7 +188,8 @@ fn read(data: &str, type_id: usize) -> Res<Vec<Mark>> {
     Ok(marks)
 }
 
-pub fn verify(b: &Board, files: &Files) -> Res<()> {
+pub fn verify(b: &Board, files: &Files) -> Res<Vec<i32>> {
+    let mut top = vec![];
     let mut art = Artwork {
         holes: drill(&files[CAM[6]])?,
         ..Default::default()
@@ -279,6 +280,9 @@ pub fn verify(b: &Board, files: &Files) -> Res<()> {
                         }
                         art.poured.push(art.copper.len());
                     }
+                    if !pouring && l == 1 && !b.electrical.links.is_empty() {
+                        top.push((a, z));
+                    }
                     Shape::stroke(a, z, d)
                 }
             };
@@ -288,5 +292,6 @@ pub fn verify(b: &Board, files: &Files) -> Res<()> {
             return Err(format!("E_PAD missing flashes in {file}"));
         }
     }
-    check::verify(b, &art)
+    check::verify(b, &art)?;
+    crate::erc::measure(b, top.into_iter())
 }

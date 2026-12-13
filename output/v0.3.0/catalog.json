@@ -1,0 +1,65 @@
+{
+  "functions": {
+    "PA0": "UPDI",
+    "PA1": "SDA",
+    "PA2": "SCL",
+    "PA6": "TXD",
+    "PA7": "RXD"
+  },
+  "geometry": "dual(8,1.27mm,5.40mm,1.55mm,0.60mm)",
+  "manufacturer": "Microchip",
+  "mpn": "ATtiny412-SSN",
+  "package": "SOIC8_SN",
+  "pins": [
+    {
+      "name": "VDD",
+      "number": 1,
+      "role": "power_in"
+    },
+    {
+      "name": "PA6",
+      "number": 2,
+      "role": "gpio"
+    },
+    {
+      "name": "PA7",
+      "number": 3,
+      "role": "gpio"
+    },
+    {
+      "name": "PA1",
+      "number": 4,
+      "role": "gpio"
+    },
+    {
+      "name": "PA2",
+      "number": 5,
+      "role": "gpio"
+    },
+    {
+      "name": "PA0",
+      "number": 6,
+      "role": "io"
+    },
+    {
+      "name": "PA3",
+      "number": 7,
+      "role": "gpio"
+    },
+    {
+      "name": "GND",
+      "number": 8,
+      "role": "ground_in"
+    }
+  ],
+  "scope": "pinout, nominal supply window, land pattern. Firmware mux, timing, loads and silicon not verified.",
+  "sources": [
+    "DS40002287A, section 5, SOIC 8-pin",
+    "C04-2057-SN Rev K",
+    "ATtiny412 ordering information"
+  ],
+  "supply_mv": [
+    1800,
+    5500
+  ]
+}

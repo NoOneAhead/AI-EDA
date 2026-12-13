@@ -1,0 +1,51 @@
+# 3.3 V ATtiny412 I/O carrier. The header roles describe the external board.
+board tiny_io = rect(30mm, 22mm) | layers(2)
+# Default ranking picks 4. Re-run explore to compare all eight strategies.
+variant = 4
+rules grid=0.2mm width=0.2mm gap=0.2mm angles=45
+
+module Core(V, G, TX, RX, SDA, SCL, PROG)
+U = device("ATtiny412-SSN") | auto(9mm, 7mm, 21mm, 17mm)
+C = part("C0805", "100nF") | auto()
+pin U.PA6 = output
+pin U.PA7 = input
+pin U.PA1 = open_drain
+pin U.PA2 = open_drain
+net V = [U.VDD, C.1]
+net G = [U.GND, C.2]
+net TX = [U.PA6]
+net RX = [U.PA7]
+net SDA = [U.PA1]
+net SCL = [U.PA2]
+net PROG = [U.PA0]
+nc = [U.PA3]
+end
+
+module Pull(V, SIG)
+R = part("R0805", "4.7k") | auto(5mm, 4.6mm, 25mm, 9mm)
+net V = [R.1]
+net SIG = [R.2]
+end
+
+# Power + UART. J1.3 is driven by the external UART host.
+J1 = part("HDR4") | at(3mm, 15mm)
+pin J1.1 = source(3.3V)
+pin J1.2 = input
+pin J1.3 = output
+pin J1.4 = ground
+# UPDI header: GND, data, voltage reference. I2C header: VCC, SDA, SCL, GND.
+J2 = part("HDR3") | at(27mm, 15mm)
+J3 = part("HDR4") | at(12mm, 2.4mm) | rotate(90)
+pin J2.2 = io
+net VCC = [J1.1, J2.3, J3.1]
+net GND = [J1.4, J2.1, J3.4]
+net TXD = [J1.2]
+net RXD = [J1.3]
+net UPDI = [J2.2]
+net SDA = [J3.2]
+net SCL = [J3.3]
+
+use M = Core(VCC, GND, TXD, RXD, SDA, SCL, UPDI)
+use D = Pull(VCC, SDA)
+use K = Pull(VCC, SCL)
+pour GND = bottom

@@ -1,0 +1,59 @@
+{
+  "best": 4,
+  "candidates": [
+    {
+      "length_um": 121586,
+      "score_um": 133586,
+      "variant": 4,
+      "vias": 3
+    },
+    {
+      "length_um": 121145,
+      "score_um": 137145,
+      "variant": 0,
+      "vias": 4
+    },
+    {
+      "length_um": 141888,
+      "score_um": 165888,
+      "variant": 6,
+      "vias": 6
+    },
+    {
+      "length_um": 143957,
+      "score_um": 167957,
+      "variant": 5,
+      "vias": 6
+    },
+    {
+      "length_um": 153716,
+      "score_um": 173716,
+      "variant": 2,
+      "vias": 5
+    },
+    {
+      "length_um": 153879,
+      "score_um": 173879,
+      "variant": 1,
+      "vias": 5
+    },
+    {
+      "length_um": 166667,
+      "score_um": 190667,
+      "variant": 7,
+      "vias": 6
+    },
+    {
+      "length_um": 171848,
+      "score_um": 195848,
+      "variant": 3,
+      "vias": 6
+    }
+  ],
+  "failures": [],
+  "release": false,
+  "route_solves": 8,
+  "status": "ranked",
+  "tried": 8,
+  "via_cost_um": 4000
+}

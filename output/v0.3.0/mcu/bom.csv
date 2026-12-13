@@ -1,0 +1,8 @@
+Ref,Footprint,Value,Qty
+J1,HDR4,,1
+J2,HDR3,,1
+J3,HDR4,,1
+M_U,SOIC8_SN,ATtiny412-SSN,1
+D_R,R0805,4.7k,1
+K_R,R0805,4.7k,1
+M_C,C0805,100nF,1

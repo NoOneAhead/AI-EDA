@@ -1,0 +1,557 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 758" width="920" height="758">
+    <rect width="100%" height="100%" fill="#f7f9f7"/>
+    <style>text{font-family:Consolas,monospace;fill:#19333c}.id{font-weight:bold}.net{fill:#006c69}.sub{fill:#476671}</style>
+    <text x="28" y="35" font-size="20" class="id">tiny_io   /   PCB</text>
+    <text x="28" y="59" font-size="13" class="sub">30.000 x 22.000 mm   /   top view   /   gold: top   pink: bottom   /   candidate</text>
+    <path d="M28 75 H892" stroke="#c5d5d2"/>
+<g transform="translate(40 716) scale(0.028 -0.028)">
+    <rect width="30000" height="22000" fill="#093d40" stroke="#042927" stroke-width="70"/>
+<g stroke="#754553" stroke-width="200" stroke-linecap="round" opacity="0.45"><title>GND pour on layer 2</title>
+<path d="M500 500H29500"/>
+<path d="M500 600H29500"/>
+<path d="M500 700H29500"/>
+<path d="M500 800H29500"/>
+<path d="M500 900H29500"/>
+<path d="M500 1000H29500"/>
+<path d="M500 1100H29500"/>
+<path d="M500 1200H29500"/>
+<path d="M500 1300H29500"/>
+<path d="M500 1400H29500"/>
+<path d="M500 1500H11500"/>
+<path d="M12500 1500H13500"/>
+<path d="M14500 1500H15500"/>
+<path d="M16500 1500H29500"/>
+<path d="M500 1600H11400"/>
+<path d="M12600 1600H13400"/>
+<path d="M14600 1600H15400"/>
+<path d="M16600 1600H29500"/>
+<path d="M500 1700H11200"/>
+<path d="M12800 1700H13200"/>
+<path d="M14800 1700H15200"/>
+<path d="M16800 1700H29500"/>
+<path d="M500 1800H11200"/>
+<path d="M12800 1800H13200"/>
+<path d="M14800 1800H15200"/>
+<path d="M16800 1800H29500"/>
+<path d="M500 1900H11100"/>
+<path d="M12900 1900H13100"/>
+<path d="M14900 1900H15100"/>
+<path d="M16900 1900H29500"/>
+<path d="M500 2000H11000"/>
+<path d="M17000 2000H29500"/>
+<path d="M500 2100H11000"/>
+<path d="M17000 2100H29500"/>
+<path d="M500 2200H11000"/>
+<path d="M17000 2200H29500"/>
+<path d="M500 2300H11000"/>
+<path d="M17000 2300H29500"/>
+<path d="M500 2400H11000"/>
+<path d="M17000 2400H29500"/>
+<path d="M500 2500H11000"/>
+<path d="M17000 2500H29500"/>
+<path d="M500 2600H11000"/>
+<path d="M17000 2600H29500"/>
+<path d="M500 2700H11000"/>
+<path d="M17000 2700H29500"/>
+<path d="M500 2800H11000"/>
+<path d="M17000 2800H29500"/>
+<path d="M500 2900H11100"/>
+<path d="M12900 2900H13100"/>
+<path d="M14900 2900H15100"/>
+<path d="M16900 2900H29500"/>
+<path d="M500 3000H11200"/>
+<path d="M12800 3000H13200"/>
+<path d="M14800 3000H15200"/>
+<path d="M16800 3000H29500"/>
+<path d="M500 3100H11200"/>
+<path d="M12800 3100H13200"/>
+<path d="M14800 3100H15200"/>
+<path d="M16800 3100H29500"/>
+<path d="M500 3200H11400"/>
+<path d="M12600 3200H13400"/>
+<path d="M14600 3200H15400"/>
+<path d="M16600 3200H29500"/>
+<path d="M500 3300H11500"/>
+<path d="M12500 3300H13500"/>
+<path d="M14500 3300H15500"/>
+<path d="M16500 3300H29500"/>
+<path d="M500 3400H13600"/>
+<path d="M14400 3400H29500"/>
+<path d="M500 3500H13600"/>
+<path d="M14400 3500H29500"/>
+<path d="M500 3600H13600"/>
+<path d="M14400 3600H29500"/>
+<path d="M500 3700H13500"/>
+<path d="M14400 3700H29500"/>
+<path d="M500 3800H13400"/>
+<path d="M14400 3800H29500"/>
+<path d="M500 3900H13300"/>
+<path d="M14400 3900H29500"/>
+<path d="M500 4000H13200"/>
+<path d="M14400 4000H29500"/>
+<path d="M500 4100H13100"/>
+<path d="M14300 4100H29500"/>
+<path d="M500 4200H13000"/>
+<path d="M14200 4200H29500"/>
+<path d="M500 4300H12900"/>
+<path d="M14100 4300H29500"/>
+<path d="M500 4400H12800"/>
+<path d="M14000 4400H29500"/>
+<path d="M500 4500H12700"/>
+<path d="M13900 4500H29500"/>
+<path d="M500 4600H12600"/>
+<path d="M13800 4600H29500"/>
+<path d="M500 4700H12500"/>
+<path d="M13700 4700H29500"/>
+<path d="M500 4800H12400"/>
+<path d="M13600 4800H29500"/>
+<path d="M500 4900H12300"/>
+<path d="M13500 4900H29500"/>
+<path d="M500 5000H12200"/>
+<path d="M13400 5000H29500"/>
+<path d="M500 5100H12100"/>
+<path d="M13300 5100H29500"/>
+<path d="M500 5200H12000"/>
+<path d="M13200 5200H29500"/>
+<path d="M500 5300H11900"/>
+<path d="M13100 5300H29500"/>
+<path d="M500 5400H11800"/>
+<path d="M13000 5400H29500"/>
+<path d="M500 5500H11700"/>
+<path d="M12900 5500H29500"/>
+<path d="M500 5600H11600"/>
+<path d="M12800 5600H29500"/>
+<path d="M500 5700H11500"/>
+<path d="M12700 5700H29500"/>
+<path d="M500 5800H11400"/>
+<path d="M12600 5800H29500"/>
+<path d="M500 5900H11300"/>
+<path d="M12500 5900H29500"/>
+<path d="M500 6000H11200"/>
+<path d="M12400 6000H29500"/>
+<path d="M500 6100H11100"/>
+<path d="M12300 6100H29500"/>
+<path d="M500 6200H11000"/>
+<path d="M12200 6200H29500"/>
+<path d="M500 6300H10600"/>
+<path d="M12100 6300H29500"/>
+<path d="M500 6400H10500"/>
+<path d="M12000 6400H29500"/>
+<path d="M500 6500H10400"/>
+<path d="M11900 6500H29500"/>
+<path d="M500 6600H10400"/>
+<path d="M11800 6600H29500"/>
+<path d="M500 6700H10400"/>
+<path d="M11700 6700H29500"/>
+<path d="M500 6800H10400"/>
+<path d="M11600 6800H29500"/>
+<path d="M500 6900H10400"/>
+<path d="M11600 6900H29500"/>
+<path d="M500 7000H10400"/>
+<path d="M11600 7000H29500"/>
+<path d="M500 7100H10400"/>
+<path d="M11600 7100H29500"/>
+<path d="M500 7200H10500"/>
+<path d="M11500 7200H29500"/>
+<path d="M500 7300H10600"/>
+<path d="M11400 7300H29500"/>
+<path d="M500 7400H29500"/>
+<path d="M500 7500H29500"/>
+<path d="M500 7600H29500"/>
+<path d="M500 7700H29500"/>
+<path d="M500 7800H29500"/>
+<path d="M500 7900H29500"/>
+<path d="M500 8000H29500"/>
+<path d="M500 8100H29500"/>
+<path d="M500 8200H29500"/>
+<path d="M500 8300H29500"/>
+<path d="M500 8400H29500"/>
+<path d="M500 8500H22600"/>
+<path d="M23400 8500H29500"/>
+<path d="M500 8600H22500"/>
+<path d="M23500 8600H29500"/>
+<path d="M500 8700H22400"/>
+<path d="M23600 8700H29500"/>
+<path d="M500 8800H22400"/>
+<path d="M23600 8800H29500"/>
+<path d="M500 8900H22400"/>
+<path d="M23600 8900H29500"/>
+<path d="M500 9000H22400"/>
+<path d="M23600 9000H29500"/>
+<path d="M500 9100H22400"/>
+<path d="M23700 9100H29500"/>
+<path d="M500 9200H22400"/>
+<path d="M23800 9200H29500"/>
+<path d="M500 9300H22400"/>
+<path d="M23900 9300H29500"/>
+<path d="M500 9400H22500"/>
+<path d="M24000 9400H29500"/>
+<path d="M500 9500H22600"/>
+<path d="M24100 9500H29500"/>
+<path d="M500 9600H23000"/>
+<path d="M24200 9600H29500"/>
+<path d="M500 9700H23100"/>
+<path d="M24300 9700H29500"/>
+<path d="M500 9800H23200"/>
+<path d="M24400 9800H29500"/>
+<path d="M500 9900H23300"/>
+<path d="M24500 9900H29500"/>
+<path d="M500 10000H23400"/>
+<path d="M24600 10000H29500"/>
+<path d="M500 10100H2500"/>
+<path d="M3500 10100H23500"/>
+<path d="M24700 10100H26500"/>
+<path d="M27500 10100H29500"/>
+<path d="M500 10200H2400"/>
+<path d="M3600 10200H23600"/>
+<path d="M24800 10200H26400"/>
+<path d="M27600 10200H29500"/>
+<path d="M500 10300H2200"/>
+<path d="M3800 10300H23700"/>
+<path d="M24900 10300H26200"/>
+<path d="M27800 10300H29500"/>
+<path d="M500 10400H2200"/>
+<path d="M3800 10400H23800"/>
+<path d="M25000 10400H26200"/>
+<path d="M27800 10400H29500"/>
+<path d="M500 10500H2100"/>
+<path d="M3900 10500H23900"/>
+<path d="M25100 10500H26100"/>
+<path d="M27900 10500H29500"/>
+<path d="M500 10600H2000"/>
+<path d="M4000 10600H24000"/>
+<path d="M25200 10600H26000"/>
+<path d="M28000 10600H29500"/>
+<path d="M500 10700H2000"/>
+<path d="M4000 10700H24100"/>
+<path d="M25300 10700H26000"/>
+<path d="M28000 10700H29500"/>
+<path d="M500 10800H2000"/>
+<path d="M4000 10800H24200"/>
+<path d="M25400 10800H26000"/>
+<path d="M28000 10800H29500"/>
+<path d="M500 10900H2000"/>
+<path d="M4000 10900H24300"/>
+<path d="M25500 10900H26000"/>
+<path d="M28000 10900H29500"/>
+<path d="M500 11000H2000"/>
+<path d="M4000 11000H24400"/>
+<path d="M25600 11000H26000"/>
+<path d="M28000 11000H29500"/>
+<path d="M500 11100H2000"/>
+<path d="M4000 11100H24500"/>
+<path d="M25700 11100H26000"/>
+<path d="M28000 11100H29500"/>
+<path d="M500 11200H2000"/>
+<path d="M4000 11200H24600"/>
+<path d="M25800 11200H26000"/>
+<path d="M28000 11200H29500"/>
+<path d="M500 11300H2000"/>
+<path d="M4000 11300H24700"/>
+<path d="M25900 11300H26000"/>
+<path d="M28000 11300H29500"/>
+<path d="M500 11400H2000"/>
+<path d="M4000 11400H24800"/>
+<path d="M28000 11400H29500"/>
+<path d="M500 11500H2100"/>
+<path d="M3900 11500H24900"/>
+<path d="M27900 11500H29500"/>
+<path d="M500 11600H2200"/>
+<path d="M3800 11600H25000"/>
+<path d="M27800 11600H29500"/>
+<path d="M500 11700H2200"/>
+<path d="M3800 11700H25100"/>
+<path d="M27800 11700H29500"/>
+<path d="M500 11800H2400"/>
+<path d="M3600 11800H25200"/>
+<path d="M27600 11800H29500"/>
+<path d="M500 11900H2500"/>
+<path d="M3500 11900H25300"/>
+<path d="M27500 11900H29500"/>
+<path d="M500 12000H25400"/>
+<path d="M26600 12000H29500"/>
+<path d="M500 12100H2500"/>
+<path d="M3500 12100H25500"/>
+<path d="M27500 12100H29500"/>
+<path d="M500 12200H2400"/>
+<path d="M3600 12200H25600"/>
+<path d="M27600 12200H29500"/>
+<path d="M500 12300H2200"/>
+<path d="M3800 12300H25700"/>
+<path d="M27800 12300H29500"/>
+<path d="M500 12400H2200"/>
+<path d="M3800 12400H25800"/>
+<path d="M27800 12400H29500"/>
+<path d="M500 12500H2100"/>
+<path d="M3900 12500H25900"/>
+<path d="M27900 12500H29500"/>
+<path d="M500 12600H2000"/>
+<path d="M4000 12600H26000"/>
+<path d="M28000 12600H29500"/>
+<path d="M500 12700H2000"/>
+<path d="M4000 12700H26000"/>
+<path d="M28000 12700H29500"/>
+<path d="M500 12800H2000"/>
+<path d="M4000 12800H26000"/>
+<path d="M28000 12800H29500"/>
+<path d="M500 12900H2000"/>
+<path d="M4000 12900H26000"/>
+<path d="M28000 12900H29500"/>
+<path d="M500 13000H2000"/>
+<path d="M4000 13000H26000"/>
+<path d="M28000 13000H29500"/>
+<path d="M500 13100H2000"/>
+<path d="M4000 13100H26000"/>
+<path d="M28000 13100H29500"/>
+<path d="M500 13200H2000"/>
+<path d="M4000 13200H26000"/>
+<path d="M28000 13200H29500"/>
+<path d="M500 13300H2000"/>
+<path d="M4000 13300H26000"/>
+<path d="M28000 13300H29500"/>
+<path d="M500 13400H2000"/>
+<path d="M4000 13400H26000"/>
+<path d="M28000 13400H29500"/>
+<path d="M500 13500H2100"/>
+<path d="M3900 13500H26100"/>
+<path d="M27900 13500H29500"/>
+<path d="M500 13600H2200"/>
+<path d="M3800 13600H26200"/>
+<path d="M27800 13600H29500"/>
+<path d="M500 13700H2200"/>
+<path d="M3800 13700H26200"/>
+<path d="M27800 13700H29500"/>
+<path d="M500 13800H2400"/>
+<path d="M3600 13800H26400"/>
+<path d="M27600 13800H29500"/>
+<path d="M500 13900H2500"/>
+<path d="M3500 13900H26500"/>
+<path d="M27500 13900H29500"/>
+<path d="M500 14000H29500"/>
+<path d="M500 14100H2500"/>
+<path d="M3500 14100H29500"/>
+<path d="M500 14200H2400"/>
+<path d="M3600 14200H29500"/>
+<path d="M500 14300H2200"/>
+<path d="M3800 14300H29500"/>
+<path d="M500 14400H2200"/>
+<path d="M3800 14400H29500"/>
+<path d="M500 14500H2100"/>
+<path d="M3900 14500H29500"/>
+<path d="M500 14600H2000"/>
+<path d="M4000 14600H29500"/>
+<path d="M500 14700H2000"/>
+<path d="M4000 14700H29500"/>
+<path d="M500 14800H2000"/>
+<path d="M4000 14800H29500"/>
+<path d="M500 14900H2000"/>
+<path d="M4000 14900H29500"/>
+<path d="M500 15000H2000"/>
+<path d="M4000 15000H29500"/>
+<path d="M500 15100H2000"/>
+<path d="M4000 15100H29500"/>
+<path d="M500 15200H2000"/>
+<path d="M4000 15200H29500"/>
+<path d="M500 15300H2000"/>
+<path d="M4000 15300H29500"/>
+<path d="M500 15400H2000"/>
+<path d="M4000 15400H29500"/>
+<path d="M500 15500H2100"/>
+<path d="M3900 15500H29500"/>
+<path d="M500 15600H2200"/>
+<path d="M3800 15600H29500"/>
+<path d="M500 15700H2200"/>
+<path d="M3800 15700H29500"/>
+<path d="M500 15800H2400"/>
+<path d="M3600 15800H29500"/>
+<path d="M500 15900H2500"/>
+<path d="M3500 15900H29500"/>
+<path d="M500 16000H29500"/>
+<path d="M500 16100H29500"/>
+<path d="M500 16200H29500"/>
+<path d="M500 16300H29500"/>
+<path d="M500 16400H29500"/>
+<path d="M500 16500H29500"/>
+<path d="M500 16600H29500"/>
+<path d="M500 16700H29500"/>
+<path d="M500 16800H29500"/>
+<path d="M500 16900H29500"/>
+<path d="M500 17000H29500"/>
+<path d="M500 17100H29500"/>
+<path d="M500 17200H29500"/>
+<path d="M500 17300H29500"/>
+<path d="M500 17400H29500"/>
+<path d="M500 17500H29500"/>
+<path d="M500 17600H29500"/>
+<path d="M500 17700H29500"/>
+<path d="M500 17800H29500"/>
+<path d="M500 17900H29500"/>
+<path d="M500 18000H29500"/>
+<path d="M500 18100H29500"/>
+<path d="M500 18200H29500"/>
+<path d="M500 18300H29500"/>
+<path d="M500 18400H29500"/>
+<path d="M500 18500H29500"/>
+<path d="M500 18600H29500"/>
+<path d="M500 18700H29500"/>
+<path d="M500 18800H29500"/>
+<path d="M500 18900H29500"/>
+<path d="M500 19000H29500"/>
+<path d="M500 19100H29500"/>
+<path d="M500 19200H29500"/>
+<path d="M500 19300H29500"/>
+<path d="M500 19400H29500"/>
+<path d="M500 19500H29500"/>
+<path d="M500 19600H29500"/>
+<path d="M500 19700H29500"/>
+<path d="M500 19800H29500"/>
+<path d="M500 19900H29500"/>
+<path d="M500 20000H29500"/>
+<path d="M500 20100H29500"/>
+<path d="M500 20200H29500"/>
+<path d="M500 20300H29500"/>
+<path d="M500 20400H29500"/>
+<path d="M500 20500H29500"/>
+<path d="M500 20600H29500"/>
+<path d="M500 20700H29500"/>
+<path d="M500 20800H29500"/>
+<path d="M500 20900H29500"/>
+<path d="M500 21000H29500"/>
+<path d="M500 21100H29500"/>
+<path d="M500 21200H29500"/>
+<path d="M500 21300H29500"/>
+<path d="M500 21400H29500"/>
+<path d="M500 21500H29500"/>
+</g>
+<path d="M3000 9000 L21000 9000" stroke="#fd8cb0" stroke-linecap="round" stroke-width="200"><title>GND</title></path>
+<path d="M21000 9000 L27000 15000" stroke="#fd8cb0" stroke-linecap="round" stroke-width="200"><title>GND</title></path>
+<path d="M18000 9000 L18000 2400" stroke="#fd8cb0" stroke-linecap="round" stroke-width="200"><title>GND</title></path>
+<path d="M16800 9000 L16800 10600" stroke="#fd8cb0" stroke-linecap="round" stroke-width="200"><title>GND</title></path>
+<path d="M14000 2400 L14000 3800" stroke="#fd8cb0" stroke-linecap="round" stroke-width="200"><title>SDA</title></path>
+<path d="M14000 3800 L11000 6800" stroke="#fd8cb0" stroke-linecap="round" stroke-width="200"><title>SDA</title></path>
+<path d="M27000 13000 L23000 9000" stroke="#fd8cb0" stroke-linecap="round" stroke-width="200"><title>UPDI</title></path>
+<path d="M16800 10600 L15800 11600" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>GND</title></path>
+<path d="M15800 11600 L15600 11600" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>GND</title></path>
+<path d="M15600 11600 L15200 11600" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>GND</title></path>
+<path d="M15200 11600 L13800 13000" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>GND</title></path>
+<path d="M3000 11000 L5800 11000" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>RXD</title></path>
+<path d="M5800 11000 L7800 9000" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>RXD</title></path>
+<path d="M7800 9000 L10200 9000" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>RXD</title></path>
+<path d="M16000 2400 L16000 7200" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>SCL</title></path>
+<path d="M16000 7200 L15600 7600" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>SCL</title></path>
+<path d="M16000 6200 L15800 6200" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>SCL</title></path>
+<path d="M11000 6800 L10200 7600" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>SDA</title></path>
+<path d="M11000 6800 L10000 5800" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>SDA</title></path>
+<path d="M10000 5800 L10000 5600" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>SDA</title></path>
+<path d="M3000 13000 L4400 13000" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>TXD</title></path>
+<path d="M4400 13000 L7200 10200" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>TXD</title></path>
+<path d="M7200 10200 L10200 10200" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>TXD</title></path>
+<path d="M23000 9000 L15600 9000" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>UPDI</title></path>
+<path d="M10200 11600 L11600 13000" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>VCC</title></path>
+<path d="M11600 13000 L11800 13000" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>VCC</title></path>
+<path d="M10200 11600 L6400 11600" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>VCC</title></path>
+<path d="M6400 11600 L3000 15000" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>VCC</title></path>
+<path d="M11800 13000 L12800 14000" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>VCC</title></path>
+<path d="M12800 14000 L24000 14000" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>VCC</title></path>
+<path d="M24000 14000 L27000 11000" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>VCC</title></path>
+<path d="M10400 11800 L12000 10200" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>VCC</title></path>
+<path d="M12000 10200 L12000 2400" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>VCC</title></path>
+<path d="M12000 6200 L13800 6200" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>VCC</title></path>
+<circle cx="16800" cy="10600" r="300" fill="#efc071"/><circle cx="16800" cy="10600" r="150" fill="#051d29"/>
+<circle cx="11000" cy="6800" r="300" fill="#efc071"/><circle cx="11000" cy="6800" r="150" fill="#051d29"/>
+<circle cx="23000" cy="9000" r="300" fill="#efc071"/><circle cx="23000" cy="9000" r="150" fill="#051d29"/>
+<g fill="#ffda91"><title>J1.1 VCC</title>
+<circle cx="3000" cy="15000" r="700"/>
+<circle cx="3000" cy="15000" r="400" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J1.2 TXD</title>
+<circle cx="3000" cy="13000" r="700"/>
+<circle cx="3000" cy="13000" r="400" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J1.3 RXD</title>
+<circle cx="3000" cy="11000" r="700"/>
+<circle cx="3000" cy="11000" r="400" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J1.4 GND</title>
+<circle cx="3000" cy="9000" r="700"/>
+<circle cx="3000" cy="9000" r="400" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J2.1 GND</title>
+<circle cx="27000" cy="15000" r="700"/>
+<circle cx="27000" cy="15000" r="400" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J2.2 UPDI</title>
+<circle cx="27000" cy="13000" r="700"/>
+<circle cx="27000" cy="13000" r="400" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J2.3 VCC</title>
+<circle cx="27000" cy="11000" r="700"/>
+<circle cx="27000" cy="11000" r="400" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J3.1 VCC</title>
+<circle cx="12000" cy="2400" r="700"/>
+<circle cx="12000" cy="2400" r="400" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J3.2 SDA</title>
+<circle cx="14000" cy="2400" r="700"/>
+<circle cx="14000" cy="2400" r="400" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J3.3 SCL</title>
+<circle cx="16000" cy="2400" r="700"/>
+<circle cx="16000" cy="2400" r="400" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J3.4 GND</title>
+<circle cx="18000" cy="2400" r="700"/>
+<circle cx="18000" cy="2400" r="400" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>M_U.1 VCC</title>
+<rect x="9325" y="11205" width="1550" height="600"/>
+</g>
+<g fill="#ffda91"><title>M_U.2 TXD</title>
+<rect x="9325" y="9935" width="1550" height="600"/>
+</g>
+<g fill="#ffda91"><title>M_U.3 RXD</title>
+<rect x="9325" y="8665" width="1550" height="600"/>
+</g>
+<g fill="#ffda91"><title>M_U.4 SDA</title>
+<rect x="9325" y="7395" width="1550" height="600"/>
+</g>
+<g fill="#ffda91"><title>M_U.5 SCL</title>
+<rect x="14725" y="7395" width="1550" height="600"/>
+</g>
+<g fill="#ffda91"><title>M_U.6 UPDI</title>
+<rect x="14725" y="8665" width="1550" height="600"/>
+</g>
+<g fill="#ffda91"><title>M_U.7 ~M_U.7</title>
+<rect x="14725" y="9935" width="1550" height="600"/>
+</g>
+<g fill="#ffda91"><title>M_U.8 GND</title>
+<rect x="14725" y="11205" width="1550" height="600"/>
+</g>
+<g fill="#ffda91"><title>D_R.1 VCC</title>
+<rect x="11400" y="4900" width="1200" height="1400"/>
+</g>
+<g fill="#ffda91"><title>D_R.2 SDA</title>
+<rect x="9400" y="4900" width="1200" height="1400"/>
+</g>
+<g fill="#ffda91"><title>K_R.1 VCC</title>
+<rect x="13200" y="5500" width="1200" height="1400"/>
+</g>
+<g fill="#ffda91"><title>K_R.2 SCL</title>
+<rect x="15200" y="5500" width="1200" height="1400"/>
+</g>
+<g fill="#ffda91"><title>M_C.1 VCC</title>
+<rect x="11200" y="12300" width="1200" height="1400"/>
+</g>
+<g fill="#ffda91"><title>M_C.2 GND</title>
+<rect x="13200" y="12300" width="1200" height="1400"/>
+</g>
+<text transform="translate(3000 16100) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">J1</text>
+<text transform="translate(25450 16100) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">J2</text>
+<text transform="translate(12000 3500) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">J3</text>
+<rect x="9125" y="7195" width="7350" height="4810" fill="none" stroke="#9cf9ec" stroke-width="36" stroke-dasharray="145 90"/><circle cx="10100" cy="11505" r="90" fill="#313036"><title>Pin 1</title></circle>
+<text transform="translate(12800 9400) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">M_U</text>
+<text transform="translate(11000 4250) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">D_R</text>
+<text transform="translate(14800 4850) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">K_R</text>
+<text transform="translate(12800 14010) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">M_C</text>
+</g></svg>

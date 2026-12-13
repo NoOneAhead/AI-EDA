@@ -1,34 +1,72 @@
-# AI-EDA 0.2.0
+# AI-EDA 0.3.0
 
 供 AI 本地调用的实验性双层 PCB 设计引擎。外部模型提交一份 `.board` 文本，Rust 程序求解位置、走线与过孔，检查连接关系并返回 JSON。查看原理图、PCB 或导出制造样本时才生成文件。运行无需 KiCad、图形桌面、网络、模型密钥或 Rust 开发环境。
 
-**验收范围限定在示例和已实现的几何规则。** 输出标记为 `candidate`。封装是演示尺寸，尚未核对实际料号、电气功能、热设计、信号完整性和板厂工艺，也没有实物验证。请勿直接投产。
+**当前输出均为工程候选。** v0.3.0 收录了 ATtiny412-SSN 的引脚、供电范围和推荐焊盘尺寸。其余封装仍为演示尺寸。未做电路仿真、板厂复核和实物测试，请勿直接投产。
 
-新版本支持参数化 IC 封装、按区域自动布局、45° 走线和单层整板覆铜。用 `explore` 在一次调用中比较最多 8 个候选，再用 `eval` 选中已验证的布局和走线。
+建议先用 `erc` 查连接关系，再用 `explore` 比较布局布线候选，最后导出并回读制造样本。新版本可用器件引脚名和可复用模块描述电路，并从供电关系推导去耦布局和路径约束。
 
 ## 第一次运行
 
 从 [GitHub Releases](https://github.com/NoOneAhead/AI-EDA/releases) 下载 Windows x64 便携包，解压后在包的根目录打开 PowerShell。如果使用 Git 克隆源码，请先按文末说明构建，再将下列命令的 `dist` 换成 `target\release`。
 
 ```powershell
-.\dist\aieda.exe eval .\examples\filter4.board
-.\dist\aieda.exe inspect .\examples\filter4.board C1
-.\dist\aieda.exe inspect .\examples\filter4.board OUT1
-.\dist\aieda.exe export .\examples\filter4.board --out .\build\run1 --views
+.\dist\aieda.exe catalog
+.\dist\aieda.exe erc .\examples\mcu.board
+.\dist\aieda.exe inspect .\examples\mcu.board M_U.PA1
+.\dist\aieda.exe explore .\examples\mcu.board
+.\dist\aieda.exe export .\examples\mcu.board --out .\build\run1 --views
 .\dist\aieda.exe verify .\build\run1
 ```
 
-四路示例应得到 14 个对象、9 个网络、190800 µm 走线和 0 个过孔。打开 `build\run1\board.svg` 查看布线，打开 `schematic.svg` 查看按网络标签连接的原理图。重复导出需选用新目录，已存在时返回 `E_EXISTS`。
+示例默认采用 4 号方案。查看 `build\run1\erc.json` 核对引脚、上拉和去耦路径，打开 `board.svg`、`schematic.svg` 查看布线与带引脚名的原理图。重复导出需选用新目录，已存在时返回 `E_EXISTS`。
 
 | 输入 | 验证重点 |
 |---|---|
+| [mcu.board](examples/mcu.board) | ATtiny412-SSN、串口、I²C 和 UPDI，参见[引脚及原厂资料核对记录](docs/attiny412.md) |
 | [analog.board](examples/analog.board) | 自定义 8 脚双列封装、区域放置、非网格焊盘和底层 GND 覆铜 |
 | [quad.board](examples/quad.board) | QFP32、72 个焊盘和 26 个网络，保留已选方案 4，方案 0 可复现 A4 阻塞 |
 | [filter.board](examples/filter.board) | 两路 RC、显式空脚、邻近放置、多端地网 |
 | [filter4.board](examples/filter4.board) | 四路 RC、移动 R1 时复用其他走线 |
 | [crossing.board](examples/crossing.board) | 顶层交叉的两组端点，换层用两个过孔。将 `vias=on` 改为 `vias=off` 可复现求解失败 |
 
-`spec` 打印完整的两路示例，`spec analog` 输出 8 脚设计。`eval`、`inspect` 和 `export` 都可用 `-` 从标准输入读取。求值和检查失败时退出码非零，标准输出含 `status` 和 `error`。CLI 每次从头求解，反复改板优先用 MCP 常驻会话。
+`spec` 打印完整的两路示例，`spec analog` 输出合成八脚示例，`spec mcu` 输出带器件语义的控制板。`erc`、`eval`、`inspect` 和 `export` 都可用 `-` 从标准输入读取。求值和检查失败时退出码非零，标准输出含 `status` 和 `error`。CLI 每次从头求解，反复改板优先用 MCP 常驻会话。
+
+## 电路模块与电气检查
+
+`device("ATtiny412-SSN")` 选中内置器件模型，其信号脚可以使用名称或物理脚号。`part` 仍用于普通封装，不会根据任意料值字符串猜测芯片功能。固定的 VDD、GND 和本模型保留的 PA0 编程口不能覆盖。通用 GPIO 用 `pin` 声明设计所需的端口模式，固件需与声明一致。
+
+下面的模块在实例化时把各端子合入板级网络。完整工程见 [mcu.board](examples/mcu.board)。
+
+```text
+module Pull(V, SIG)
+R = part("R0805", "4.7k") | auto(5mm, 4.6mm, 25mm, 9mm)
+net V = [R.1]
+net SIG = [R.2]
+end
+
+use D = Pull(VCC, SDA)
+use K = Pull(VCC, SCL)
+```
+
+每次 `use` 会生成带实例前缀的元件和内部网络，例如 `D_R`、`K_R`。形参是网络名，按位置绑定，每个端口必须有对应的 `net`。端口合并后，每个网络至少两个引脚。模块可以包含器件、`net`、`pin`、`nc`、`require distance`，当前支持单层模块，至多 32 个端口和 96 次实例化。封装、板框、工艺规则和覆铜在顶层定义。
+
+| 声明或结果 | 含义 |
+|---|---|
+| `pin J1.1 = source(3.3V)`、`pin J1.4 = ground` | 外部正电源和地参考。供电值保留至毫伏 |
+| `power_in`、`ground_in` | 要求相应网络有供电或地参考 |
+| `input`、`output` | 输入需要驱动或电阻偏置。推挽输出不得与另一输出、开漏或电源轨直连 |
+| `open_drain` | 允许多个开漏脚共享网络，要求通过正阻值 R0805 上拉到已声明电源 |
+| `io`、`passive` | 双向或无源端子，不视为确定的驱动源 |
+| `pass`、`partial`、`unmodeled`、`fail` | 分别表示已实现规则通过、仍有角色警告、未声明电气模型、存在阻断错误 |
+
+`erc FILE` 在放置与布线前检查网络，返回 `issues`、引脚、电源、上拉和推导的去耦要求。`fail` 返回非零退出码。结构或语法错误另以 `status=error` 返回。`eval`、`explore` 和 `export` 不会放行有阻断错误的候选。`partial` 和 `unmodeled` 仍可做几何实验，不能据此判断电路功能。旧版工程继续可用。
+
+- `E_ERC_POWER`、`E_ERC_UNPOWERED`、`E_ERC_VOLTAGE` 提示电源冲突、缺失和标称电压越界。
+- `E_ERC_DRIVER`、`E_ERC_FLOAT`、`E_ERC_NC` 提示驱动冲突、输入悬空或必需端子被留空。
+- `E_ERC_PULLUP`、`E_ERC_LEVEL`、`E_ERC_BYPASS` 提示缺少有效上拉、上拉电压不匹配或缺少独立去耦电容。
+- 建模 MCU 的 100 nF 去耦电容由连接关系识别。显式写出电容和连接，用 `auto()` 让求解器放置。器件模型使用项目策略限制中心距离和顶层直接路径，见[测量方法与限制](docs/attiny412.md)。缺件时引擎报告错误，不会默默添加器件。
+- 规则范围限于声明的角色和本地网络拓扑。电阻值支持正数和 `R`、`k`、`K`、`M` 后缀，暂不解释 `4k7`。去耦值支持 `100nF`、`0.1uF` 或 `100000pF`。器件型号、时序、负载及外围电路仍需工程复核。
 
 ## 比较候选并重现布局
 
@@ -52,7 +90,7 @@
 
 ## AI 如何连续改板
 
-有 Python 3 的环境可直接运行 `python .\examples\edit_session.py`。该脚本用标准库模拟客户端，依次移动 R1、回读四路板、比较另一块八脚板的候选、选用缓存结果并恢复初始设计。演示结束自动清理临时输出。
+有 Python 3 的环境可直接运行 `python .\examples\edit_session.py`。该脚本用标准库模拟客户端，依次移动 R1、回读四路板、比较另一块八脚板的候选、选用缓存结果、预检 MCU 供电错误并恢复初始设计。演示结束自动清理临时输出。
 
 以 `aieda.exe mcp` 启动 stdio 服务，每行一条 JSON-RPC 消息。进程内保留一份设计，退出时释放。下方是支持 `mcpServers` 的客户端配置示例，按实际解压位置调整路径。导出目录相对于服务工作目录，启动时选用可写目录。
 
@@ -82,6 +120,19 @@
 - `patch` 用赋值左侧名称定位对象，替换等号右侧整行。每次最多 128 项。新增或删除对象、调整规则时发送完整 `code`。通过 `inspect` 的 `{"topic":"source"}` 读取当前文本，空参数取得索引。
 - `tx` 支持最多 16 个命名快照和单步 `undo`。导出只接受新的一级目录名，可用 ASCII 字母、数字、下划线和短横线。
 - 修改时重新解析和放置，在板框、规则、端点及当前障碍允许时复用走线，随后复查全板。增量会话可保留历史路径，单独重算源码可能得到不同的合法路径。留存选定结果时请保存整个导出目录。
+
+### 用 MCP 预检改动
+
+`inspect` 的 `topic` 可选 `mcu`、`catalog`、`expanded`，分别读取控制板示例、器件模型和当前模块展开结果。用 `target` 查询 `M_U.PA1` 等单个引脚。模块内的补丁键由模板名和局部赋值左侧组成，例如 `Pull.R` 同时影响两个上拉实例。只改变单个实例的端口绑定时更新 `use D`。
+
+| 调用 | 参数 | 效果 |
+|---|---|---|
+| `erc` | `{"code":"<mcu.board 全文>"}` | 只检查逻辑，无需创建会话版本 |
+| `eval` | `{"code":"<mcu.board 全文>"}` | 首次求解后取得版本 1 |
+| `erc` | `{"base":1,"patch":{"pin J1.1":"source(6V)"}}` | 在文本副本上得到 `E_ERC_VOLTAGE`，原设计仍为版本 1 |
+| `erc` | `{}` | 读取当前设计的完整检查和从走线几何计算的路径长度 |
+
+`erc` 预检不改变版本、快照或候选缓存。阻断错误使 MCP 返回 `isError=true`，结构化诊断仍放在 `content[0].text`。手工编辑与 MCP 选中方案都使用同一套检查。
 
 ### 在 MCP 中选用方案
 
@@ -129,7 +180,7 @@ pour GND = bottom
 
 ## 导出和回读
 
-`export` 写入两层铜、两层阻焊、顶层钢网、板框共六个 Gerber 文件和 `PTH.drl` 钻孔文件。附带源码、`routes.json`、`bom.csv`、`placement.csv` 和校验清单 `manifest.json`。BOM 排除测试点，坐标表只列顶层贴片件。走线段按 `[x1,y1,x2,y2,layer]` 排列，单位 µm，层号 1 为顶层，2 为底层。`routes.json` 的可选 `pour` 字段记录覆铜网络、层、线宽及每行端点。`--views` 另加两张 SVG。
+`export` 写入两层铜、两层阻焊、顶层钢网、板框共六个 Gerber 文件和 `PTH.drl` 钻孔文件。附带源码、`routes.json`、`bom.csv`、`placement.csv` 和校验清单 `manifest.json`。BOM 排除测试点，坐标表只列顶层贴片件。走线段按 `[x1,y1,x2,y2,layer]` 排列，单位 µm，层号 1 为顶层，2 为底层。`routes.json` 的可选 `pour` 字段记录覆铜网络、层、线宽及每行端点。`--views` 另加两张 SVG。有引脚语义时额外生成 `erc.json`，由 `verify` 从源码和实际铜层重新构造核对，并校验摘要。`physical_checked` 仅指程序内的几何检查，未做样板测试。
 
 `verify` 在本程序支持的格式子集内，从铜和孔重建连接，检查断路、短路、浮铜、间距、板边、孔环、板框及阻焊和钢网开口，并核对文件 SHA-256。`scope=cam_subset` 限定通过范围。摘要用于发现意外改动，不提供签名认证。参考 [Gerber 格式](https://www.ucamco.com/files/downloads/file_en/554/gerber-layer-format-specification-revision-2026-05_en.pdf)、[XNC 格式](https://www.ucamco.com/files/downloads/file_en/452/xnc-format-specification-revision-2021-11_en.pdf) 和 [MCP 工具协议](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)。
 
@@ -143,11 +194,12 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --release --locked
 cargo build --release --locked
 python -I -S .\experiments\bench_engine.py .\target\release\aieda.exe
+python -I -S .\experiments\bench_erc.py .\target\release\aieda.exe
 python -I -S .\experiments\bench_explore.py .\target\release\aieda.exe
 ```
 
-`src/lang.rs` 和 `model.rs` 定义输入与几何，`footprint.rs` 生成焊盘，`place.rs` 求解位置。`route.rs` 求解走线，`fill.rs` 生成覆铜，`check.rs` 提取物理连通关系。`explore.rs` 负责候选去重、并行计算和排名。`engine.rs` 和 `mcp.rs` 管理查询与版本。`fab.rs`、`readback.rs` 和 `view.rs` 负责导出、回读和可选视图。`tests/cli.rs` 从进程外测试，包含故意损坏铜、孔和其他文件的反例。
+`src/catalog.rs` 定义器件事实，`modules.rs` 展开模块，`erc.rs` 处理引脚角色、拓扑和去耦路径。`lang.rs` 和 `model.rs` 定义输入与几何，`footprint.rs` 生成焊盘，`place.rs` 求解位置。`route.rs` 求解走线，`fill.rs` 生成覆铜，`check.rs` 提取物理连通关系。`explore.rs` 负责候选去重、并行计算和排名。`engine.rs` 和 `mcp.rs` 管理查询与版本。`fab.rs`、`readback.rs` 和 `view.rs` 负责导出、回读和可选视图。`tests/cli.rs` 从进程外测试，包含故意损坏铜、孔和其他文件的反例。
 
-源码目录中的 `output/v0.2.0` 保存五组输出和本机基准，上一版样本保留在 `output/v0.1.0`。`bench_engine.py` 测量 30 次 CLI 进程求值、预热后各 100 次会话改板与查询。`bench_explore.py` 每种板型预热 2 轮、测 12 轮，分别测量 8 个候选的整批比较、从缓存选用、在同一 MCP 进程重新求解的往返用时。计时不含模型推理和渲染。QFP32 示例在本机的三项中位数为 357.36、0.21、25.93 ms，完整结果见 `bench-explore.json`。
+源码目录中的 `output/v0.3.0` 保存六组输出及本机基准。旧版样本在各自版本目录中。`bench_erc.py` 在同一 MCP 进程中预热 10 轮、测量 100 轮。控制板逻辑预检中位耗时为 0.233 ms，指定 4 号方案完整重算为 7.428 ms。均不含模型推理、导出与渲染。两项工作范围不同。另有 `bench_engine.py` 测量四路板 CLI、改板与查询，`bench_explore.py` 测量候选比较、选择与重算。
 
-运行 `uv run --with gerbonara==1.6.3 python experiments/check_exports.py` 可用另一套解析器复核五组示例文件的板框角点、孔数、钢网图元数、双面孔位和铜线端点、层号、线宽。程序运行时不加载该库。
+运行 `uv run --with gerbonara==1.6.3 python experiments/check_exports.py` 可用另一套解析器复核六组示例文件的板框角点、孔数、钢网图元数、双面孔位和铜线端点、层号、线宽。还会独立复核控制板芯片焊盘、钢网、阻焊和引脚分配。程序运行时不加载该库。

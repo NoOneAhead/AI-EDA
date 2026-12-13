@@ -33,12 +33,14 @@ fn schema() -> Value {
         })
     };
     json!({"tools":[
+        tool("erc","Check electrical roles, supplies, pull-ups and bypass requirements without placement or routing. Supply code, a patch at base, or inspect the current board. No state change.",
+            json!({"base":base,"code":string,"patch":{"type":"object","additionalProperties":string}}),&[]),
         tool("explore","Rank 1..8 independent variants of the current revision or supplied code, no state change. Pick with eval batch + variant until the next edit or exploration. Lower via_cost_um favors short paths.",
             json!({"base":base,"code":string,"count":{"type":"integer","minimum":1,"maximum":8},"via_cost_um":{"type":"integer","minimum":0,"maximum":1000000}}),&[]),
         tool("eval","Compile a .board code string or patch (assignment name -> new RHS). Use batch + variant without code or patch to select a stored candidate, or variant to rebuild. After first eval pass current base revision. Invalid edits are atomic. Inspect topic=example for syntax.",
             json!({"batch":{"type":"integer","minimum":1},"variant":{"type":"integer","minimum":0,"maximum":7},"code":string,"patch":{"type":"object","additionalProperties":string},"base":base}),&[]),
-        tool("inspect","Read current part/net by target, a board index, or topic=example/analog/source. Analog shows auto, 45-degree routes and pours.",
-             json!({"target":string,"topic":{"enum":["example","analog","source"]}}),&[]),
+        tool("inspect","Read current part/net by target, a board index, or topic=example/analog/mcu/catalog/expanded/source. Analog shows auto, 45-degree routes and pours.",
+             json!({"target":string,"topic":{"enum":["example","analog","mcu","catalog","expanded","source"]}}),&[]),
         tool("tx","Save/checkpoint, undo or restore/rollback at base revision. Provide tag except for undo.",
             json!({"action":{"enum":["checkpoint","rollback","undo"]},"tag":string,"base":base}),&["action","base"]),
         tool("export","Write candidate CAM files in a new child directory of the server working directory. Optional SVG.",
@@ -60,6 +62,7 @@ impl Session {
     fn run(&mut self, tool: &str, args: &Value) -> Res<Value> {
         let allowed: &[&str] = match tool {
             "eval" => &["code", "patch", "base", "variant", "batch"],
+            "erc" => &["base", "code", "patch"],
             "explore" => &["code", "count", "via_cost_um", "base"],
             "inspect" => &["target", "topic"],
             "tx" => &["action", "base", "tag"],
@@ -81,6 +84,22 @@ impl Session {
         };
         let start_rev = self.rev;
         let mut result = match tool {
+            "erc" => {
+                if args.get("base").is_some() || args.get("patch").is_some() {
+                    self.guard(args)?
+                }
+                match (args.get("code"), args.get("patch")) {
+                    (Some(_), None) => lang::erc(text(args, "code")?)?,
+                    (None, Some(changes)) => lang::erc(&self.snapshot()?.patch(changes)?)?,
+                    (None, None) => {
+                        let d = &self.snapshot()?.d;
+                        d.board
+                            .electrical
+                            .report(&d.board, Some(&crate::erc::measure_design(d)?))
+                    }
+                    _ => return Err("E_ARGUMENT erc accepts code or patch".into()),
+                }
+            }
             "explore" => {
                 if args.get("base").is_some() {
                     self.guard(args)?
@@ -211,10 +230,19 @@ impl Session {
                         return Err("E_ARGUMENT topic or target".into());
                     }
                     match text(args, "topic")? {
+                        "mcu" => json!({"code":lang::MCU}),
+                        "catalog" => crate::catalog::describe(),
+                        "expanded" => {
+                            json!({"code":crate::modules::expand(self.snapshot()?.code.trim_start_matches('\u{feff}'))?})
+                        }
                         "analog" => json!({"code":lang::ANALOG}),
                         "example" => json!({"code":lang::SPEC}),
                         "source" => json!({"code":self.snapshot()?.code}),
-                        _ => return Err("E_TOPIC example, analog or source".into()),
+                        _ => {
+                            return Err(
+                                "E_TOPIC example, analog, mcu, catalog, expanded or source".into(),
+                            );
+                        }
                     }
                 } else {
                     self.snapshot()?.inspect(if args.get("target").is_some() {
@@ -306,7 +334,8 @@ impl Session {
                     return Some(err(-32602, "Missing tool name"));
                 };
                 let result = self.run(name, &params["arguments"]);
-                let is_err = result.is_err();
+                let is_err =
+                    result.is_err() || result.as_ref().is_ok_and(|v| v["status"] == "fail");
                 let content =
                     result.unwrap_or_else(|e| json!({"status":"error","rev":self.rev,"error":e}));
                 json!({"content":[{"type":"text","text":content.to_string()}],"isError":is_err})

@@ -34,11 +34,23 @@ impl Snapshot {
         if let Some((net, l)) = &b.pour {
             report["pour"] = json!({"net":net,"layer":l,"strokes":d.fill.len()})
         }
+        if b.electrical.active() {
+            report["erc"] = json!(b.electrical.status());
+            report["bypass_pairs"] = json!(b.electrical.links.len())
+        }
         report
     }
     pub fn inspect(&self, target: Option<&str>) -> Res<Value> {
         let b = &self.d.board;
         if let Some(id) = target {
+            if id.contains('.') {
+                let key = b.electrical.resolve(id);
+                let pin = b.pad(&key)?;
+                let Pt(x, y) = pin.entry(b.rules.grid);
+                return Ok(json!({"pin":pin.id,"name":b.electrical.labels.get(&key),
+                    "role":b.electrical.roles.get(&key).map(|r|r.name()),"net":pin.net,
+                    "at_um":[pin.at.0,pin.at.1],"entry_um":[x,y],"size_um":[pin.size.0,pin.size.1]}));
+            }
             if let Some(p) = b.parts.iter().find(|p| p.id == id) {
                 let pins: Vec<_> = b
                     .pads
@@ -46,6 +58,12 @@ impl Snapshot {
                     .filter(|t| t.id.split_once('.').unwrap().0 == p.id)
                     .map(|t| {
                         let mut v = json!({"id":t.id,"at_um":[t.at.0,t.at.1],"net":t.net});
+                        if let Some(role) = b.electrical.roles.get(&t.id) {
+                            v["role"] = json!(role.name())
+                        }
+                        if let Some(label) = b.electrical.labels.get(&t.id) {
+                            v["name"] = json!(label)
+                        }
                         if p.pattern.is_some() {
                             let Pt(x, y) = t.entry(b.rules.grid);
                             v["entry_um"] = json!([x, y]);
@@ -94,23 +112,40 @@ impl Snapshot {
         }
         let mut out = String::new();
         let mut replaced = Vec::new();
+        let mut scope = String::new();
         for line in self.code.lines() {
+            let statement = line
+                .trim()
+                .trim_start_matches('\u{feff}')
+                .split('#')
+                .next()
+                .unwrap()
+                .trim();
+            if let Some(def) = statement
+                .strip_prefix("module ")
+                .and_then(|s| s.split_once('('))
+            {
+                scope = format!("{}.", def.0.trim());
+            } else if statement == "end" {
+                scope.clear();
+            }
             let lhs = line
+                .trim_start_matches('\u{feff}')
                 .split('#')
                 .next()
                 .and_then(|s| s.split_once('='))
                 .map(|(k, _)| k.trim());
             if let Some(k) = lhs
-                && let Some(v) = changes.get(k)
+                && let Some((key, v)) = changes.get_key_value(&format!("{scope}{k}"))
             {
                 let rhs = v
                     .as_str()
                     .filter(|s| !s.contains(['\r', '\n', '#']))
                     .ok_or("E_PATCH expected single right-hand side")?;
-                if replaced.contains(&k) || k.starts_with("require ") || k.starts_with("rules ") {
+                if replaced.contains(&key) || k.starts_with("require ") || k.starts_with("rules ") {
                     return Err("E_PATCH ambiguous or unsupported key".into());
                 }
-                replaced.push(k);
+                replaced.push(key);
                 out.push_str(&format!("{k} = {rhs}"));
             } else {
                 out.push_str(line)

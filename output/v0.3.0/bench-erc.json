@@ -1,0 +1,15 @@
+{
+  "fixture": "mcu.board",
+  "warmup": 10,
+  "mcp_erc": {
+    "n": 100,
+    "p50_ms": 0.2334,
+    "p95_ms": 0.3601
+  },
+  "mcp_eval_variant4": {
+    "n": 100,
+    "p50_ms": 7.4275,
+    "p95_ms": 9.7705
+  },
+  "erc_bytes": 1003
+}

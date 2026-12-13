@@ -61,7 +61,18 @@ def demo():
             if not chosen.get("from_explore") or chosen["length_um"] != ranked["candidates"][0]["length_um"]:
                 raise RuntimeError("Candidate selection failed")
             call("export", base=chosen["rev"], dir="analog_run1", views=True)
-            call("tx", action="rollback", tag="original", base=chosen["rev"])
+            # ERC can reject a hypothetical patch without committing it.
+            controller = (ROOT / "examples/mcu.board").read_text(encoding="utf-8")
+            model = call("eval", base=chosen["rev"], code=controller)
+            preview = rpc("tools/call", dict(name="erc", arguments={
+                "base": model["rev"], "patch": {"pin J1.1": "source(6V)"}
+            }))
+            fault = json.loads(preview["content"][0]["text"])
+            if not preview["isError"] or fault["issues"][0]["code"] != "E_ERC_VOLTAGE":
+                raise RuntimeError("Unexpected electrical check result")
+            print("rejected", fault["issues"][0]["code"], "rev", fault["rev"])
+            call("export", base=model["rev"], dir="mcu_run1", views=True)
+            call("tx", action="rollback", tag="original", base=model["rev"])
             if call("inspect", target="R1")["pins"][0]["at_um"] != [11000, 18000]:
                 raise RuntimeError("Restore failed")
         finally:

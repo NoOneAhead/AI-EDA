@@ -104,7 +104,9 @@ pub fn pcb(d: &Design) -> String {
             (if x > b.size.0 / 2 { -1550 } else { 0 }, 1100)
         } else if p.rot % 180 != 0 {
             (if x < b.size.0 / 2 { -1700 } else { 1700 }, -200)
-        } else if p.kind == "C0805" && y < b.size.1 / 2 {
+        } else if (p.kind == "C0805" || (p.kind == "R0805" && b.electrical.active()))
+            && y < b.size.1 / 2
+        {
             (0, -1350)
         } else {
             (0, 1010)
@@ -151,9 +153,11 @@ pub fn schematic(b: &Board) -> String {
         )
         .unwrap();
         if p.pattern.is_some() {
+            let named = b.electrical.devices.contains_key(&p.id);
+            let (x0, w) = if named { (144, 128) } else { (164, 88) };
             writeln!(
                 body,
-                r#"<rect x="164" y="32" width="88" height="{}"/>"#,
+                r#"<rect x="{x0}" y="32" width="{w}" height="{}"/>"#,
                 rows * 27
             )
             .unwrap();
@@ -166,13 +170,23 @@ pub fn schematic(b: &Board) -> String {
                 } else {
                     &pin.net
                 };
-                let (edge, leg, cx, tx, anchor) = if left {
+                let (edge, leg, cx, tx, anchor) = if named && left {
+                    (144, 112, 172, 104, "end")
+                } else if named {
+                    (272, 304, 244, 312, "start")
+                } else if left {
                     (164, 132, 181, 124, "end")
                 } else {
                     (252, 284, 235, 292, "start")
                 };
-                let font = (190 / name.len().max(1)).min(14);
-                writeln!(body,r#"<path d="M{edge} {yy}H{leg}"/><text stroke="none" x="{cx}" y="{}" text-anchor="middle">{}</text><text stroke="none" class="net" x="{tx}" y="{}" font-size="{font}" text-anchor="{anchor}">{name}</text>"#,yy+5,index+1,yy+5).unwrap();
+                let num = index + 1;
+                let label = match b.electrical.labels.get(&pin.id) {
+                    Some(n) if left => format!("{num} {n}"),
+                    Some(n) => format!("{n} {num}"),
+                    None => num.to_string(),
+                };
+                let font = (154 / name.len().max(1)).min(14);
+                writeln!(body,r#"<path d="M{edge} {yy}H{leg}"/><text stroke="none" x="{cx}" y="{}" text-anchor="middle">{}</text><text stroke="none" class="net" x="{tx}" y="{}" font-size="{font}" text-anchor="{anchor}">{name}</text>"#,yy+5,label,yy+5).unwrap();
             }
         } else if header {
             writeln!(

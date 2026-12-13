@@ -115,7 +115,13 @@ impl<'a> Grid<'a> {
     }
 
     // Multi-source A*: branch from any existing point on this net's tree.
-    fn path(&self, tree: &BTreeSet<usize>, pin: &Pad, budget: &mut usize) -> Res<Vec<usize>> {
+    fn path(
+        &self,
+        tree: &BTreeSet<usize>,
+        pin: &Pad,
+        budget: &mut usize,
+        top_only: bool,
+    ) -> Res<Vec<usize>> {
         let r = &self.board.rules;
         let mut g = vec![u64::MAX; 2 * self.rows * self.cols];
         let mut parent = vec![usize::MAX; g.len()];
@@ -189,7 +195,7 @@ impl<'a> Grid<'a> {
                     continue;
                 }
                 if via {
-                    if !self.via(at) {
+                    if top_only || !self.via(at) {
                         continue;
                     }
                 } else if !self.valid(Shape::stroke(p, at, r.width), 1 << z) {
@@ -208,11 +214,48 @@ impl<'a> Grid<'a> {
     fn route(&mut self, pins: &[usize], budget: &mut usize) -> Res<Route> {
         let mut tree = BTreeSet::new();
         let pads = &self.board.pads;
+        let mut prioritized = vec![];
+        for link in &self.board.electrical.links {
+            if pads[pins[0]].net == link.rail {
+                for name in [&link.supply, &link.capacitor] {
+                    prioritized.push(
+                        *pins
+                            .iter()
+                            .find(|&&i| &pads[i].id == name)
+                            .ok_or("E_BYPASS_ROUTE missing supply terminal")?,
+                    )
+                }
+            }
+        }
+        if !prioritized.is_empty() {
+            for i in pins {
+                if !prioritized.contains(i) {
+                    prioritized.push(*i)
+                }
+            }
+        }
+        let pins = if prioritized.is_empty() {
+            pins
+        } else {
+            &prioritized
+        };
         self.seed(&pads[pins[0]], &mut tree);
         let mut route = Route::default();
         for &idx in &pins[1..] {
             let p = &pads[idx];
-            let path = self.path(&tree, p, budget)?;
+            let path = if let Some(link) = self
+                .board
+                .electrical
+                .links
+                .iter()
+                .find(|link| link.capacitor == p.id)
+            {
+                let mut from = BTreeSet::new();
+                self.seed(self.board.pad(&link.supply)?, &mut from);
+                self.path(&from, p, budget, true)?
+            } else {
+                self.path(&tree, p, budget, false)?
+            };
             let mut tail = route.lines.len();
             for w in path.windows(2) {
                 let (a, l) = self.point(w[0]);
@@ -244,7 +287,11 @@ impl<'a> Grid<'a> {
 
 fn retain(b: &Board, prev: &Design) -> BTreeMap<String, Route> {
     let mut out = BTreeMap::new();
-    if b.size != prev.board.size || b.rules != prev.board.rules || b.variant != prev.board.variant {
+    if b.electrical.links != prev.board.electrical.links
+        || b.size != prev.board.size
+        || b.rules != prev.board.rules
+        || b.variant != prev.board.variant
+    {
         return out;
     }
     for (name, new) in &b.nets {
@@ -276,6 +323,9 @@ pub fn solve(b: Board, prev: Option<&Design>) -> Res<Design> {
     order.sort_by_key(|n| b.nets[n].len());
     if b.variant >= 4 {
         order.reverse();
+    }
+    if !b.electrical.links.is_empty() {
+        order.sort_by_key(|n| !b.electrical.links.iter().any(|link| &link.rail == n));
     }
     let mut budget = 2_000_000;
     // Retry from a clean board with the blocked net first. Failure of this
@@ -316,6 +366,7 @@ pub fn solve(b: Board, prev: Option<&Design>) -> Res<Design> {
                 reused,
             };
             crate::check::design(&design)?;
+            crate::erc::measure_design(&design)?;
             return Ok(design);
         }
     }

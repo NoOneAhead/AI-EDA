@@ -1,5 +1,7 @@
+mod catalog;
 mod check;
 mod engine;
+mod erc;
 mod explore;
 mod fab;
 mod fill;
@@ -7,6 +9,7 @@ mod footprint;
 mod lang;
 mod mcp;
 mod model;
+mod modules;
 mod place;
 mod readback;
 mod route;
@@ -22,7 +25,7 @@ use std::{
     process::ExitCode,
 };
 
-const USAGE: &str = "aieda spec [analog] | eval FILE | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to eval, inspect or export to replay a candidate.";
+const USAGE: &str = "aieda spec [analog|mcu] | catalog | erc FILE | eval FILE | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to eval, inspect or export to replay a candidate.";
 fn cli(args: &[String]) -> Res<Value> {
     let read = |file: &str| -> Res<String> {
         let mut text = String::new();
@@ -79,6 +82,8 @@ fn cli(args: &[String]) -> Res<Value> {
             };
             explore::search(&read(file)?, number(0, 8)?, number(1, 4000)?).map(|(report, _)| report)
         }
+        [cmd] if cmd == "catalog" => Ok(catalog::describe()),
+        [cmd, file] if cmd == "erc" => lang::erc(&read(file)?),
         [cmd, file] if cmd == "eval" => Ok(load(file)?.summary()),
         [cmd, file, rest @ ..] if cmd == "inspect" && rest.len() < 2 => {
             load(file)?.inspect(rest.first().map(String::as_str))
@@ -104,10 +109,18 @@ fn main() -> ExitCode {
         Some("spec") if args.get(1).is_some_and(|s| s == "analog") && args.len() == 2 => {
             print!("{}", lang::ANALOG)
         }
+        Some("spec") if args.get(1).is_some_and(|s| s == "mcu") && args.len() == 2 => {
+            print!("{}", lang::MCU)
+        }
         Some("mcp") if args.len() == 1 => mcp::serve(),
 
         _ => match cli(&args) {
-            Ok(v) => println!("{v}"),
+            Ok(v) => {
+                println!("{v}");
+                if v["status"] == "fail" {
+                    return ExitCode::FAILURE;
+                }
+            }
             Err(e) => {
                 println!("{}", json!({"status":"error","error":e}));
                 return ExitCode::FAILURE;

@@ -1,0 +1,21 @@
+{
+  "executable_bytes": 995840,
+  "fixture": "filter4.board",
+  "cli_process_eval": {
+    "n": 30,
+    "p50_ms": 8.1226,
+    "p95_ms": 10.0452
+  },
+  "mcp_patch": {
+    "n": 100,
+    "p50_ms": 1.2224,
+    "p95_ms": 1.8841
+  },
+  "mcp_inspect": {
+    "n": 100,
+    "p50_ms": 0.0414,
+    "p95_ms": 0.1042
+  },
+  "min_reused_of_9": 7,
+  "last_patch_payload_bytes": 234
+}

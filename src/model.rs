@@ -96,6 +96,7 @@ impl Pad {
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Board {
+    pub electrical: crate::erc::Electrical,
     pub name: String,
     pub size: Pt,
     pub rules: Rules,

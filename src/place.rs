@@ -254,8 +254,16 @@ impl Layout<'_> {
     }
 }
 pub fn solve(b: &mut Board, mut parts: Vec<(Part, Placement)>, wiring: &[Wire<'_>]) -> Res<()> {
-    parts.sort_by_key(|(_, pose)| match pose {
+    parts.sort_by_key(|(p, pose)| match pose {
         Placement::Fixed(_) => 0,
+        Placement::Auto(..)
+            if b.electrical
+                .links
+                .iter()
+                .any(|link| link.capacitor.split_once('.').unwrap().0 == p.id) =>
+        {
+            3
+        }
         Placement::Auto(..) => 1,
         Placement::Near(..) => 2,
     });

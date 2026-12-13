@@ -6,9 +6,10 @@ use crate::{
 use std::collections::{BTreeMap, BTreeSet};
 
 pub const ANALOG: &str = include_str!("../examples/analog.board");
+pub const MCU: &str = include_str!("../examples/mcu.board");
 pub const SPEC: &str = include_str!("../examples/filter.board");
 
-fn ident(s: &str) -> Res<String> {
+pub(crate) fn ident(s: &str) -> Res<String> {
     if s.is_empty()
         || s.len() > 32
         || !s.as_bytes()[0].is_ascii_alphabetic()
@@ -188,10 +189,21 @@ fn part(id: &str, s: &str, library: &BTreeMap<String, Pattern>) -> Res<(Part, Pl
 }
 
 pub fn parse(text: &str) -> Res<Board> {
+    compile(text, false)
+}
+pub fn erc(text: &str) -> Res<serde_json::Value> {
+    let b = compile(text, true)?;
+    Ok(b.electrical.report(&b, None))
+}
+fn compile(text: &str, logic_only: bool) -> Res<Board> {
+    use crate::{catalog, erc, modules};
     if text.len() > 131072 {
         return Err("E_LIMIT source exceeds 128 KiB".into());
     }
+    let text = modules::expand(text.trim_start_matches('\u{feff}'))?;
+    let mut explicit = vec![];
     let mut b = Board {
+        electrical: Default::default(),
         name: String::new(),
         size: Pt(0, 0),
         rules: Rules::default(),
@@ -225,10 +237,14 @@ pub fn parse(text: &str) -> Res<Board> {
                 if call(layers, "layers")? != "2" {
                     return Err("E_LAYERS two layers supported".into());
                 }
+            } else if let Some(s) = s.strip_prefix("pin ") {
+                let (id, rule) = pair(s, '=')?;
+                explicit.push((id.to_string(), erc::Role::parse(rule)?));
             } else if let Some(s) = s.strip_prefix("footprint ") {
                 let (k, v) = pair(s, '=')?;
                 let name = ident(k)?;
-                if k.starts_with("HDR")
+                if k == catalog::TINY.package
+                    || k.starts_with("HDR")
                     || footprint::legacy(k)
                     || footprint::builtin(k).is_some()
                     || library.insert(name, Pattern::parse(v)?).is_some()
@@ -293,7 +309,17 @@ pub fn parse(text: &str) -> Res<Board> {
                     if !ids.insert(lhs) {
                         return Err(format!("E_NAME repeated part {lhs}"));
                     }
-                    parts.push(part(lhs, rhs, &library)?);
+                    if rhs.starts_with("device(") {
+                        let (mpn, ops) = pair(rhs, '|')?;
+                        let d = catalog::lookup(&quoted(call(mpn, "device")?)?)?;
+                        let model =
+                            BTreeMap::from([(d.package.to_owned(), Pattern::parse(d.geometry)?)]);
+                        let proto = format!("part(\"{}\", \"{}\") | {ops}", d.package, d.mpn);
+                        parts.push(part(lhs, &proto, &model)?);
+                        b.electrical.register(lhs, d);
+                    } else {
+                        parts.push(part(lhs, rhs, &library)?);
+                    }
                 }
             }
             Ok(())
@@ -310,6 +336,44 @@ pub fn parse(text: &str) -> Res<Board> {
     if wiring.iter().map(|(_, pins, _)| pins.len()).sum::<usize>() > 256 {
         return Err("E_LIMIT 256 terminals".into());
     }
+    let owned: Vec<Vec<String>>;
+    if !b.electrical.devices.is_empty() {
+        let resolve = |name: &str| b.electrical.resolve(name);
+        owned = wiring
+            .iter()
+            .map(|(_, pins, _)| pins.iter().map(|s| resolve(s)).collect())
+            .collect();
+        for ((_, pins, _), resolved) in wiring.iter_mut().zip(&owned) {
+            *pins = resolved.iter().map(String::as_str).collect()
+        }
+        for (a, z, _) in &mut b.checks {
+            *a = resolve(a);
+            *z = resolve(z);
+        }
+        for (_, pose) in &mut parts {
+            if let Placement::Near(pin, _) = pose {
+                *pin = resolve(pin)
+            }
+        }
+    }
+    if logic_only || b.electrical.active() || !explicit.is_empty() {
+        for (p, _) in &parts {
+            b.parts.push(p.clone());
+            b.pads.extend(footprint::geometry(p).0);
+            if b.pads.len() > 256 {
+                return Err("E_LIMIT 256 pads".into());
+            }
+        }
+        bind(&mut b, &wiring)?;
+        erc::analyze(&mut b, explicit)?;
+        if logic_only {
+            return Ok(b);
+        }
+        b.electrical.enforce()?;
+        b.parts.clear();
+        b.pads.clear();
+        b.nets.clear();
+    }
     place::solve(&mut b, parts, &wiring)?;
     for (a, z, d) in &b.checks {
         let d2 = b.pad(a)?.at.d2(b.pad(z)?.at);
@@ -320,9 +384,14 @@ pub fn parse(text: &str) -> Res<Board> {
             ));
         }
     }
-    for (net, pins, line) in wiring {
+    bind(&mut b, &wiring)?;
+    Ok(b)
+}
+
+fn bind(b: &mut Board, wiring: &[place::Wire<'_>]) -> Res<()> {
+    for (net, pins, line) in wiring.iter().cloned() {
         if let Some(name) = &net
-            && ids.contains(name.as_str())
+            && b.parts.iter().any(|p| &p.id == name)
         {
             return Err(format!("line {line}: E_NAME net and part share {name}"));
         }
@@ -356,5 +425,6 @@ pub fn parse(text: &str) -> Res<Board> {
     {
         return Err(format!("E_POUR unknown net {name}"));
     }
-    Ok(b)
+
+    Ok(())
 }
