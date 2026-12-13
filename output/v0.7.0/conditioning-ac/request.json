@@ -1,0 +1,1 @@
+{"out":"ADC","in":"SENSOR","start":1,"stop":10000,"points":1001,"current":"VinSig","checks":[{"metric":"high_3db_hz","min":140,"max":175}],"op":"ac"}

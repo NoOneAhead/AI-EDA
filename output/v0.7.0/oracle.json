@@ -1,0 +1,1701 @@
+{
+  "scipy": "1.17.1",
+  "mpmath": "1.3.0",
+  "binary_sha256": "9b0a17d8381d1a88559aaab587df84634da3d8be20044130cf2a921acc6ce8d2",
+  "bars1": {
+    "fractions": [
+      1.0
+    ],
+    "level": 1,
+    "metrics": {
+      "resistance_ohm": 0.04925714285714286
+    },
+    "model_error_bound": null,
+    "op": "bars",
+    "scope": "parallel uniform conductors, no pad or crowding",
+    "status": "computed",
+    "temp_c": 20.0,
+    "input": {
+      "op": "bars",
+      "branches": [
+        {
+          "length_um": 20000,
+          "width_um": 200,
+          "thickness_um": 35
+        }
+      ]
+    },
+    "comparison": {
+      "measure": "resistance_ohm",
+      "reference": "0.049257142857142857142857142857142857142857142857142857142857142857",
+      "relative_error": 6.710280694080123e-17,
+      "limit": 0.001
+    }
+  },
+  "bars2": {
+    "fractions": [
+      0.3333333333333333,
+      0.6666666666666666
+    ],
+    "level": 1,
+    "metrics": {
+      "resistance_ohm": 0.01641904761904762
+    },
+    "model_error_bound": null,
+    "op": "bars",
+    "scope": "parallel uniform conductors, no pad or crowding",
+    "status": "computed",
+    "temp_c": 20.0,
+    "input": {
+      "op": "bars",
+      "branches": [
+        {
+          "length_um": 20000,
+          "width_um": 200,
+          "thickness_um": 35
+        },
+        {
+          "length_um": 20000,
+          "width_um": 400,
+          "thickness_um": 35
+        }
+      ]
+    },
+    "comparison": {
+      "measure": "resistance_ohm",
+      "reference": "0.016419047619047619047619047619047619047619047619047619047619047619",
+      "relative_error": 1.3753821489809617e-16,
+      "limit": 0.001
+    }
+  },
+  "barrel1": {
+    "fractions": [
+      1.0
+    ],
+    "level": 1,
+    "metrics": {
+      "resistance_ohm": 0.0012861708838613794
+    },
+    "model_error_bound": null,
+    "op": "barrel",
+    "scope": "parallel uniform conductors, no pad or crowding",
+    "status": "computed",
+    "temp_c": 20.0,
+    "input": {
+      "op": "barrel",
+      "branches": [
+        {
+          "length_um": 1500,
+          "drill_um": 300,
+          "plating_um": 20
+        }
+      ]
+    },
+    "comparison": {
+      "measure": "resistance_ohm",
+      "reference": "0.0012861708838613791821822919127541316881909770121400636764420867242",
+      "relative_error": 1.5124453666211836e-16,
+      "limit": 0.001
+    }
+  },
+  "barrel2": {
+    "fractions": [
+      0.5,
+      0.5
+    ],
+    "level": 1,
+    "metrics": {
+      "resistance_ohm": 0.0006430854419306897
+    },
+    "model_error_bound": null,
+    "op": "barrel",
+    "scope": "parallel uniform conductors, no pad or crowding",
+    "status": "computed",
+    "temp_c": 20.0,
+    "input": {
+      "op": "barrel",
+      "branches": [
+        {
+          "length_um": 1500,
+          "drill_um": 300,
+          "plating_um": 20
+        },
+        {
+          "length_um": 1500,
+          "drill_um": 300,
+          "plating_um": 20
+        }
+      ]
+    },
+    "comparison": {
+      "measure": "resistance_ohm",
+      "reference": "0.00064308544193068959109114595637706584409548850607003183822104336209",
+      "relative_error": 1.5124453666211836e-16,
+      "limit": 0.001
+    }
+  },
+  "sheet": [
+    {
+      "algorithm": "ic0",
+      "balance_error": 1.459909970691342e-11,
+      "level": 3,
+      "metrics": {
+        "power_w": 0.0005541428571428529,
+        "resistance_ohm": 0.0009851428571428496,
+        "voltage_v": 0.0007388571428571371
+      },
+      "model_error_bound": null,
+      "numeric": {
+        "initial_inf": 0.0375,
+        "iterations": 50,
+        "nodes": 800,
+        "nonzero": 3880,
+        "residual_inf": 3.207144217839763e-11
+      },
+      "op": "sheet",
+      "pitch_mm": [
+        1.0,
+        1.0
+      ],
+      "quadratic_error": 4.7704895589362195e-18,
+      "scope": "cell centred FVM, insulated edges except specified ports, no fringe or contact loss",
+      "status": "computed",
+      "input": {
+        "op": "sheet",
+        "width_mm": 40,
+        "height_mm": 20,
+        "thickness_um": 35,
+        "amps": 0.75,
+        "nx": 40,
+        "ny": 20,
+        "algorithm": "ic0"
+      },
+      "comparison": {
+        "measure": "resistance_ohm",
+        "reference": "0.00098514285714285714285714285714285714285714285714285714285714285714",
+        "relative_error": 7.671987642366981e-15,
+        "limit": 0.01
+      }
+    },
+    {
+      "algorithm": "multigrid",
+      "balance_error": 5.721927376356462e-10,
+      "level": 3,
+      "metrics": {
+        "power_w": 0.0005541428569547075,
+        "resistance_ohm": 0.0009851428568083689,
+        "voltage_v": 0.0007388571426062766
+      },
+      "model_error_bound": null,
+      "numeric": {
+        "initial_inf": 0.0375,
+        "iterations": 8,
+        "nodes": 800,
+        "nonzero": 3880,
+        "residual_inf": 2.248474011669374e-11
+      },
+      "op": "sheet",
+      "pitch_mm": [
+        1.0,
+        1.0
+      ],
+      "quadratic_error": 1.8815038502900672e-13,
+      "scope": "cell centred FVM, insulated edges except specified ports, no fringe or contact loss",
+      "status": "computed",
+      "input": {
+        "op": "sheet",
+        "width_mm": 40,
+        "height_mm": 20,
+        "thickness_um": 35,
+        "amps": 0.75,
+        "nx": 40,
+        "ny": 20,
+        "algorithm": "multigrid"
+      },
+      "comparison": {
+        "measure": "resistance_ohm",
+        "reference": "0.00098514285714285714285714285714285714285714285714285714285714285714",
+        "relative_error": 3.3953275161978804e-10,
+        "limit": 0.01
+      }
+    },
+    {
+      "algorithm": "ic0",
+      "balance_error": 3.35936833906203e-11,
+      "level": 3,
+      "metrics": {
+        "power_w": 0.0005541428571428416,
+        "resistance_ohm": 0.0009851428571428296,
+        "voltage_v": 0.0007388571428571222
+      },
+      "model_error_bound": null,
+      "numeric": {
+        "initial_inf": 0.01875,
+        "iterations": 94,
+        "nodes": 3200,
+        "nonzero": 15760,
+        "residual_inf": 5.531006505225949e-11
+      },
+      "op": "sheet",
+      "pitch_mm": [
+        0.5,
+        0.5
+      ],
+      "quadratic_error": 1.6263032587282567e-17,
+      "scope": "cell centred FVM, insulated edges except specified ports, no fringe or contact loss",
+      "status": "computed",
+      "input": {
+        "op": "sheet",
+        "width_mm": 40,
+        "height_mm": 20,
+        "thickness_um": 35,
+        "amps": 0.75,
+        "nx": 80,
+        "ny": 40,
+        "algorithm": "ic0"
+      },
+      "comparison": {
+        "measure": "resistance_ohm",
+        "reference": "0.00098514285714285714285714285714285714285714285714285714285714285714",
+        "relative_error": 2.792216743008928e-14,
+        "limit": 0.01
+      }
+    },
+    {
+      "algorithm": "multigrid",
+      "balance_error": 6.005254071794752e-10,
+      "level": 3,
+      "metrics": {
+        "power_w": 0.0005541428569464987,
+        "resistance_ohm": 0.0009851428567937753,
+        "voltage_v": 0.0007388571425953315
+      },
+      "model_error_bound": null,
+      "numeric": {
+        "initial_inf": 0.01875,
+        "iterations": 8,
+        "nodes": 3200,
+        "nonzero": 15760,
+        "residual_inf": 9.71040473796431e-12
+      },
+      "op": "sheet",
+      "pitch_mm": [
+        0.5,
+        0.5
+      ],
+      "quadratic_error": 1.9635931335776347e-13,
+      "scope": "cell centred FVM, insulated edges except specified ports, no fringe or contact loss",
+      "status": "computed",
+      "input": {
+        "op": "sheet",
+        "width_mm": 40,
+        "height_mm": 20,
+        "thickness_um": 35,
+        "amps": 0.75,
+        "nx": 80,
+        "ny": 40,
+        "algorithm": "multigrid"
+      },
+      "comparison": {
+        "measure": "resistance_ohm",
+        "reference": "0.00098514285714285714285714285714285714285714285714285714285714285714",
+        "relative_error": 3.5434641846645646e-10,
+        "limit": 0.01
+      }
+    },
+    {
+      "algorithm": "ic0",
+      "balance_error": 7.366762755367517e-11,
+      "level": 3,
+      "metrics": {
+        "power_w": 0.0005541428571425918,
+        "resistance_ohm": 0.0009851428571423855,
+        "voltage_v": 0.0007388571428567891
+      },
+      "model_error_bound": null,
+      "numeric": {
+        "initial_inf": 0.009375,
+        "iterations": 185,
+        "nodes": 12800,
+        "nonzero": 63520,
+        "residual_inf": 5.545423610311439e-11
+      },
+      "op": "sheet",
+      "pitch_mm": [
+        0.25,
+        0.25
+      ],
+      "quadratic_error": 2.6768951638667104e-16,
+      "scope": "cell centred FVM, insulated edges except specified ports, no fringe or contact loss",
+      "status": "computed",
+      "input": {
+        "op": "sheet",
+        "width_mm": 40,
+        "height_mm": 20,
+        "thickness_um": 35,
+        "amps": 0.75,
+        "nx": 160,
+        "ny": 80,
+        "algorithm": "ic0"
+      },
+      "comparison": {
+        "measure": "resistance_ohm",
+        "reference": "0.00098514285714285714285714285714285714285714285714285714285714285714",
+        "relative_error": 4.78708778356777e-13,
+        "limit": 0.01
+      }
+    },
+    {
+      "algorithm": "multigrid",
+      "balance_error": 8.196094136714294e-09,
+      "level": 3,
+      "metrics": {
+        "power_w": 0.00055414285417244,
+        "resistance_ohm": 0.0009851428518621156,
+        "voltage_v": 0.0007388571388965867
+      },
+      "model_error_bound": null,
+      "numeric": {
+        "initial_inf": 0.009375,
+        "iterations": 7,
+        "nodes": 12800,
+        "nonzero": 63520,
+        "residual_inf": 5.196856575760865e-11
+      },
+      "op": "sheet",
+      "pitch_mm": [
+        0.25,
+        0.25
+      ],
+      "quadratic_error": 2.9704179654171936e-12,
+      "scope": "cell centred FVM, insulated edges except specified ports, no fringe or contact loss",
+      "status": "computed",
+      "input": {
+        "op": "sheet",
+        "width_mm": 40,
+        "height_mm": 20,
+        "thickness_um": 35,
+        "amps": 0.75,
+        "nx": 160,
+        "ny": 80,
+        "algorithm": "multigrid"
+      },
+      "comparison": {
+        "measure": "resistance_ohm",
+        "reference": "0.00098514285714285714285714285714285714285714285714285714285714285714",
+        "relative_error": 5.3603814778141935e-09,
+        "limit": 0.01
+      }
+    }
+  ],
+  "contacts": {
+    "algorithm": "ic0",
+    "balance_error": 1.8461454587281878e-11,
+    "level": 3,
+    "metrics": {
+      "power_w": 0.0008224790450265687,
+      "resistance_ohm": 0.0014621849689361221,
+      "voltage_v": 0.0010966387267020916
+    },
+    "model_error_bound": null,
+    "numeric": {
+      "initial_inf": 0.75,
+      "iterations": 107,
+      "nodes": 3200,
+      "nonzero": 15752,
+      "residual_inf": 4.575153797481413e-11
+    },
+    "op": "sheet",
+    "pitch_mm": [
+      0.5,
+      0.5
+    ],
+    "quadratic_error": 2.5587171270657905e-17,
+    "scope": "cell centred FVM, insulated edges except specified ports, no fringe or contact loss",
+    "status": "computed",
+    "input": {
+      "op": "sheet",
+      "width_mm": 40,
+      "height_mm": 20,
+      "thickness_um": 35,
+      "amps": 0.75,
+      "nx": 80,
+      "ny": 40,
+      "slots": [],
+      "source": [
+        4,
+        19
+      ],
+      "sink": [
+        75,
+        19
+      ],
+      "field": true
+    },
+    "max_field_delta_v": 6.045917889593855e-14,
+    "scipy_residual_a": 3.1952218648712005e-13,
+    "reverse_ohm": 0.0014621849689361165,
+    "comparison": {
+      "measure": "resistance_ohm",
+      "reference": "0.0014621849689358138",
+      "relative_error": 2.1088104747738868e-13,
+      "limit": 1e-06
+    }
+  },
+  "slot": {
+    "algorithm": "ic0",
+    "balance_error": 1.47191148158754e-10,
+    "level": 3,
+    "metrics": {
+      "power_w": 0.0012712530845356215,
+      "resistance_ohm": 0.0022600054836188826,
+      "voltage_v": 0.001695004112714162
+    },
+    "model_error_bound": null,
+    "numeric": {
+      "initial_inf": 0.75,
+      "iterations": 111,
+      "nodes": 3138,
+      "nonzero": 15380,
+      "residual_inf": 6.327917009829598e-11
+    },
+    "op": "sheet",
+    "pitch_mm": [
+      0.5,
+      0.5
+    ],
+    "quadratic_error": 7.936359902593892e-17,
+    "scope": "cell centred FVM, insulated edges except specified ports, no fringe or contact loss",
+    "status": "computed",
+    "input": {
+      "op": "sheet",
+      "width_mm": 40,
+      "height_mm": 20,
+      "thickness_um": 35,
+      "amps": 0.75,
+      "nx": 80,
+      "ny": 40,
+      "slots": [
+        [
+          39,
+          0,
+          41,
+          31
+        ]
+      ],
+      "source": [
+        4,
+        19
+      ],
+      "sink": [
+        75,
+        19
+      ],
+      "field": true
+    },
+    "max_field_delta_v": 4.828190798555898e-14,
+    "scipy_residual_a": 4.3143266736933583e-13,
+    "reverse_ohm": 0.0022600054836188965,
+    "comparison": {
+      "measure": "resistance_ohm",
+      "reference": "0.0022600054836181354",
+      "relative_error": 3.3063288681969703e-13,
+      "limit": 1e-06
+    }
+  },
+  "neck": {
+    "algorithm": "ic0",
+    "balance_error": 4.883182747050796e-11,
+    "level": 3,
+    "metrics": {
+      "power_w": 0.0030380782505295555,
+      "resistance_ohm": 0.005401028000941432,
+      "voltage_v": 0.004050771000706074
+    },
+    "model_error_bound": null,
+    "numeric": {
+      "initial_inf": 0.75,
+      "iterations": 92,
+      "nodes": 2120,
+      "nonzero": 10280,
+      "residual_inf": 6.371938393590071e-11
+    },
+    "op": "sheet",
+    "pitch_mm": [
+      0.5,
+      0.5
+    ],
+    "quadratic_error": 4.809520837145698e-16,
+    "scope": "cell centred FVM, insulated edges except specified ports, no fringe or contact loss",
+    "status": "computed",
+    "input": {
+      "op": "sheet",
+      "width_mm": 40,
+      "height_mm": 20,
+      "thickness_um": 35,
+      "amps": 0.75,
+      "nx": 80,
+      "ny": 40,
+      "slots": [
+        [
+          25,
+          0,
+          55,
+          18
+        ],
+        [
+          25,
+          22,
+          55,
+          40
+        ]
+      ],
+      "source": [
+        4,
+        19
+      ],
+      "sink": [
+        75,
+        19
+      ],
+      "field": true
+    },
+    "max_field_delta_v": 5.674781933424911e-13,
+    "scipy_residual_a": 6.462608226343036e-13,
+    "reverse_ohm": 0.005401028000941375,
+    "comparison": {
+      "measure": "resistance_ohm",
+      "reference": "0.005401028000938283",
+      "relative_error": 5.831094506617576e-13,
+      "limit": 1e-06
+    }
+  },
+  "network": {
+    "level": 2,
+    "metrics": {
+      "peak_c": 40.0
+    },
+    "model_error_bound": null,
+    "numeric": {
+      "initial_inf": 1.25,
+      "iterations": 1,
+      "nodes": 3,
+      "nonzero": 5,
+      "residual_inf": 0.0
+    },
+    "op": "network",
+    "scope": "lumped K/W",
+    "status": "computed",
+    "temperatures_c": [
+      40.0,
+      35.0,
+      25.0
+    ],
+    "input": {
+      "op": "network",
+      "nodes": 3,
+      "fixed_c": [
+        [
+          2,
+          25
+        ]
+      ],
+      "thermal_links": [
+        [
+          0,
+          1,
+          10
+        ],
+        [
+          1,
+          2,
+          20
+        ]
+      ],
+      "sources_w": [
+        [
+          0,
+          0.5
+        ]
+      ]
+    },
+    "comparison": {
+      "measure": "peak_c",
+      "reference": "40",
+      "relative_error": 0.0,
+      "limit": 0.03
+    }
+  },
+  "convection": {
+    "algorithm": "ic0",
+    "balance_error": 1.3322676295501878e-15,
+    "level": 3,
+    "metrics": {
+      "mean_k": 5.000000000000167,
+      "rise_k": 5.00000003588936
+    },
+    "model_error_bound": null,
+    "numeric": {
+      "initial_inf": 2.2222222222222223e-05,
+      "iterations": 51,
+      "nodes": 1800,
+      "nonzero": 8820,
+      "residual_inf": 3.5440855899429753e-12
+    },
+    "op": "plate",
+    "pitch_mm": [
+      0.6666666666666666,
+      0.6666666666666666
+    ],
+    "quadratic_error": 6.5503158452884236e-15,
+    "scope": "cell centred FVM, insulated edges except specified ports, no fringe or contact loss",
+    "status": "computed",
+    "input": {
+      "op": "plate",
+      "width_mm": 40,
+      "height_mm": 20,
+      "thickness_um": 1000,
+      "k": 0.4,
+      "watts": 0.04,
+      "h": 10,
+      "nx": 60,
+      "ny": 30
+    },
+    "comparison": {
+      "measure": "rise_k",
+      "reference": "5",
+      "relative_error": 7.177871985675211e-09,
+      "limit": 0.03
+    }
+  },
+  "plate": [
+    {
+      "algorithm": "ic0",
+      "balance_error": 9.949679968812575e-14,
+      "level": 3,
+      "metrics": {
+        "mean_k": 66.7499999999996,
+        "rise_k": 100.00000000090188
+      },
+      "model_error_bound": null,
+      "numeric": {
+        "initial_inf": 0.0002,
+        "iterations": 26,
+        "nodes": 200,
+        "nonzero": 940,
+        "residual_inf": 1.2490046170932078e-12
+      },
+      "op": "plate",
+      "pitch_mm": [
+        2.0,
+        2.0
+      ],
+      "quadratic_error": 1.4210854715202004e-14,
+      "scope": "cell centred FVM, insulated edges except specified ports, no fringe or contact loss",
+      "status": "computed",
+      "input": {
+        "op": "plate",
+        "width_mm": 40,
+        "height_mm": 20,
+        "thickness_um": 1000,
+        "k": 0.4,
+        "watts": 0.04,
+        "nx": 20,
+        "ny": 10,
+        "fixed_right": true
+      },
+      "comparison": {
+        "measure": "rise_k",
+        "reference": "100.0",
+        "relative_error": 9.0187768364558e-12,
+        "limit": 0.03
+      }
+    },
+    {
+      "algorithm": "ic0",
+      "balance_error": 1.872044186335131e-12,
+      "level": 3,
+      "metrics": {
+        "mean_k": 66.68749999999898,
+        "rise_k": 100.00000000380142
+      },
+      "model_error_bound": null,
+      "numeric": {
+        "initial_inf": 5e-05,
+        "iterations": 47,
+        "nodes": 800,
+        "nonzero": 3880,
+        "residual_inf": 2.0334509000241588e-12
+      },
+      "op": "plate",
+      "pitch_mm": [
+        1.0,
+        1.0
+      ],
+      "quadratic_error": 3.9968028886505635e-14,
+      "scope": "cell centred FVM, insulated edges except specified ports, no fringe or contact loss",
+      "status": "computed",
+      "input": {
+        "op": "plate",
+        "width_mm": 40,
+        "height_mm": 20,
+        "thickness_um": 1000,
+        "k": 0.4,
+        "watts": 0.04,
+        "nx": 40,
+        "ny": 20,
+        "fixed_right": true
+      },
+      "comparison": {
+        "measure": "rise_k",
+        "reference": "100.0",
+        "relative_error": 3.8014178471712515e-11,
+        "limit": 0.03
+      }
+    },
+    {
+      "algorithm": "multigrid",
+      "balance_error": 4.0243314930465957e-10,
+      "level": 3,
+      "metrics": {
+        "mean_k": 66.67187452063263,
+        "rise_k": 99.99999935274109
+      },
+      "model_error_bound": null,
+      "numeric": {
+        "initial_inf": 1.25e-05,
+        "iterations": 7,
+        "nodes": 3200,
+        "nonzero": 15760,
+        "residual_inf": 1.8181829021524099e-12
+      },
+      "op": "plate",
+      "pitch_mm": [
+        0.5,
+        0.5
+      ],
+      "quadratic_error": 1.917468850365367e-08,
+      "scope": "cell centred FVM, insulated edges except specified ports, no fringe or contact loss",
+      "status": "computed",
+      "input": {
+        "op": "plate",
+        "width_mm": 40,
+        "height_mm": 20,
+        "thickness_um": 1000,
+        "k": 0.4,
+        "watts": 0.04,
+        "nx": 80,
+        "ny": 40,
+        "fixed_right": true
+      },
+      "comparison": {
+        "measure": "rise_k",
+        "reference": "100.0",
+        "relative_error": 6.472589149097984e-09,
+        "limit": 0.03
+      }
+    },
+    {
+      "algorithm": "multigrid",
+      "balance_error": 4.407795725636099e-10,
+      "level": 3,
+      "metrics": {
+        "mean_k": 66.66796826854724,
+        "rise_k": 99.99999935334304
+      },
+      "model_error_bound": null,
+      "numeric": {
+        "initial_inf": 3.125e-06,
+        "iterations": 7,
+        "nodes": 12800,
+        "nonzero": 63520,
+        "residual_inf": 5.115719356810211e-13
+      },
+      "op": "plate",
+      "pitch_mm": [
+        0.25,
+        0.25
+      ],
+      "quadratic_error": 1.9258106664921115e-08,
+      "scope": "cell centred FVM, insulated edges except specified ports, no fringe or contact loss",
+      "status": "computed",
+      "input": {
+        "op": "plate",
+        "width_mm": 40,
+        "height_mm": 20,
+        "thickness_um": 1000,
+        "k": 0.4,
+        "watts": 0.04,
+        "nx": 160,
+        "ny": 80,
+        "fixed_right": true
+      },
+      "comparison": {
+        "measure": "rise_k",
+        "reference": "100.0",
+        "relative_error": 6.4665695731491724e-09,
+        "limit": 0.03
+      }
+    }
+  ],
+  "microstrip": {
+    "rust": [
+      {
+        "hit": false,
+        "level": 3,
+        "mesh_um": 50.0,
+        "metrics": {
+          "c_f_m": 1.2843080253032537e-10,
+          "delay_s_m": 5.9064523006341956e-09,
+          "effective_er": 3.1354133844564167,
+          "l_h_m": 2.7163404800362887e-07,
+          "velocity_m_s": 169306370.23727876,
+          "z_ohm": 45.98937470035314
+        },
+        "model_error_bound": null,
+        "numeric": [
+          {
+            "initial_inf": 2.9270509831248446,
+            "iterations": 40,
+            "nodes": 600,
+            "nonzero": 2700,
+            "residual_inf": 7.398418544468655e-10
+          },
+          {
+            "initial_inf": 12.293614129124347,
+            "iterations": 41,
+            "nodes": 600,
+            "nonzero": 2700,
+            "residual_inf": 3.603556959124246e-10
+          }
+        ],
+        "op": "impedance",
+        "scope": "quasi-TEM, uniform section, perfect references, no dispersion, mask or roughness",
+        "status": "computed",
+        "input": {
+          "op": "impedance",
+          "width_um": 400,
+          "height_um": 200,
+          "copper_um": 40,
+          "er": 4.2,
+          "mesh_um": 50
+        }
+      },
+      {
+        "hit": false,
+        "level": 3,
+        "mesh_um": 16.0,
+        "metrics": {
+          "c_f_m": 1.255386302035087e-10,
+          "delay_s_m": 5.892212394467858e-09,
+          "effective_er": 3.1203132298990863,
+          "l_h_m": 2.7655365400466434e-07,
+          "velocity_m_s": 169715538.58766028,
+          "z_ohm": 46.93545233778706
+        },
+        "model_error_bound": null,
+        "numeric": [
+          {
+            "initial_inf": 5.585122305476711,
+            "iterations": 67,
+            "nodes": 1763,
+            "nonzero": 8265,
+            "residual_inf": 5.658896962135174e-10
+          },
+          {
+            "initial_inf": 23.457513683002187,
+            "iterations": 67,
+            "nodes": 1763,
+            "nonzero": 8265,
+            "residual_inf": 9.38420452456512e-10
+          }
+        ],
+        "op": "impedance",
+        "scope": "quasi-TEM, uniform section, perfect references, no dispersion, mask or roughness",
+        "status": "computed",
+        "input": {
+          "op": "impedance",
+          "width_um": 400,
+          "height_um": 200,
+          "copper_um": 40,
+          "er": 4.2,
+          "mesh_um": 16
+        }
+      },
+      {
+        "hit": false,
+        "level": 3,
+        "mesh_um": 5.0,
+        "metrics": {
+          "c_f_m": 1.2443754508342622e-10,
+          "delay_s_m": 5.885687806070721e-09,
+          "effective_er": 3.113406660257268,
+          "l_h_m": 2.783831915625234e-07,
+          "velocity_m_s": 169903677.0126615,
+          "z_ohm": 47.29832786499284
+        },
+        "model_error_bound": null,
+        "numeric": [
+          {
+            "initial_inf": 9.462243770237997,
+            "iterations": 116,
+            "nodes": 5254,
+            "nonzero": 25154,
+            "residual_inf": 7.247999873893907e-10
+          },
+          {
+            "initial_inf": 39.74142383499958,
+            "iterations": 115,
+            "nodes": 5254,
+            "nonzero": 25154,
+            "residual_inf": 5.781876158406085e-10
+          }
+        ],
+        "op": "impedance",
+        "scope": "quasi-TEM, uniform section, perfect references, no dispersion, mask or roughness",
+        "status": "computed",
+        "input": {
+          "op": "impedance",
+          "width_um": 400,
+          "height_um": 200,
+          "copper_um": 40,
+          "er": 4.2,
+          "mesh_um": 5
+        }
+      },
+      {
+        "hit": false,
+        "level": 3,
+        "mesh_um": 1.25,
+        "metrics": {
+          "c_f_m": 1.2395955424458727e-10,
+          "delay_s_m": 5.8820969680449836e-09,
+          "effective_er": 3.1096088615859165,
+          "l_h_m": 2.7911575636369126e-07,
+          "velocity_m_s": 170007397.94542477,
+          "z_ohm": 47.45174346496029
+        },
+        "model_error_bound": null,
+        "numeric": [
+          {
+            "initial_inf": 19.08113668772768,
+            "iterations": 225,
+            "nodes": 20440,
+            "nonzero": 99148,
+            "residual_inf": 9.145729347459497e-10
+          },
+          {
+            "initial_inf": 80.14077408845625,
+            "iterations": 225,
+            "nodes": 20440,
+            "nonzero": 99148,
+            "residual_inf": 8.112971735391161e-10
+          }
+        ],
+        "op": "impedance",
+        "scope": "quasi-TEM, uniform section, perfect references, no dispersion, mask or roughness",
+        "status": "computed",
+        "input": {
+          "op": "impedance",
+          "width_um": 400,
+          "height_um": 200,
+          "copper_um": 40,
+          "er": 4.2,
+          "mesh_um": 1.25
+        },
+        "comparison": {
+          "measure": "z_ohm",
+          "reference": "47.39600829052041",
+          "relative_error": 0.0011759465923425012,
+          "limit": 0.03
+        }
+      }
+    ],
+    "reference": [
+      {
+        "step_um": 20,
+        "c_f_m": 1.2583405647992198e-10,
+        "vacuum_f_m": 4.018015748321496e-11,
+        "ohm": 46.91096655296315
+      },
+      {
+        "step_um": 10,
+        "c_f_m": 1.2470477730086454e-10,
+        "vacuum_f_m": 3.9967291644141924e-11,
+        "ohm": 47.248213461005385
+      },
+      {
+        "step_um": 5,
+        "c_f_m": 1.2419391583180448e-10,
+        "vacuum_f_m": 3.988179896698292e-11,
+        "ohm": 47.39600829052041
+      }
+    ],
+    "analytical": {
+      "hit": false,
+      "level": 1,
+      "metrics": {
+        "c_f_m": 1.2390956326753115e-10,
+        "delay_s_m": 5.85972533771856e-09,
+        "effective_er": 3.0860000272939576,
+        "l_h_m": 2.7710840170879923e-07,
+        "velocity_m_s": 170656462.9511018,
+        "z_ohm": 47.29033968965673
+      },
+      "model": "Hammerstad-Jensen microstrip or thin centred stripline",
+      "model_error_bound": null,
+      "op": "impedance",
+      "scope": "quasi-TEM, uniform section, perfect references, no dispersion, mask or roughness",
+      "status": "computed",
+      "input": {
+        "op": "impedance",
+        "width_um": 400,
+        "height_um": 200,
+        "copper_um": 40,
+        "er": 4.2,
+        "level": 1
+      }
+    },
+    "same_geometry": {
+      "hit": false,
+      "level": 3,
+      "mesh_um": 1.25,
+      "metrics": {
+        "c_f_m": 1.2395955424458727e-10,
+        "delay_s_m": 5.8820969680449836e-09,
+        "effective_er": 3.1096088615859165,
+        "l_h_m": 2.7911575636369126e-07,
+        "velocity_m_s": 170007397.94542477,
+        "z_ohm": 47.45174346496029
+      },
+      "model_error_bound": null,
+      "numeric": [
+        {
+          "initial_inf": 19.08113668772768,
+          "iterations": 225,
+          "nodes": 20440,
+          "nonzero": 99148,
+          "residual_inf": 9.145729347459497e-10
+        },
+        {
+          "initial_inf": 80.14077408845625,
+          "iterations": 225,
+          "nodes": 20440,
+          "nonzero": 99148,
+          "residual_inf": 8.112971735391161e-10
+        }
+      ],
+      "op": "impedance",
+      "scope": "quasi-TEM, uniform section, perfect references, no dispersion, mask or roughness",
+      "status": "computed",
+      "input": {
+        "op": "impedance",
+        "width_um": 400,
+        "height_um": 200,
+        "copper_um": 40,
+        "er": 4.2,
+        "mesh_um": 1.25
+      },
+      "comparison": {
+        "measure": "z_ohm",
+        "reference": "47.29033968965673",
+        "relative_error": 0.003413039034246071,
+        "limit": 0.03
+      }
+    }
+  },
+  "stripline": {
+    "rust": [
+      {
+        "hit": false,
+        "level": 3,
+        "mesh_um": 50.0,
+        "metrics": {
+          "c_f_m": 2.405796821766611e-10,
+          "delay_s_m": 6.836029721574654e-09,
+          "effective_er": 4.2000000000000055,
+          "l_h_m": 1.9424459260835077e-07,
+          "velocity_m_s": 146283740.81580994,
+          "z_ohm": 28.414825639992575
+        },
+        "model_error_bound": null,
+        "numeric": [
+          {
+            "initial_inf": 2.9270509831248446,
+            "iterations": 16,
+            "nodes": 336,
+            "nonzero": 1308,
+            "residual_inf": 1.764128843007029e-10
+          },
+          {
+            "initial_inf": 12.293614129124347,
+            "iterations": 16,
+            "nodes": 336,
+            "nonzero": 1308,
+            "residual_inf": 7.409337310360087e-10
+          }
+        ],
+        "op": "impedance",
+        "scope": "quasi-TEM, uniform section, perfect references, no dispersion, mask or roughness",
+        "status": "computed",
+        "input": {
+          "op": "impedance",
+          "width_um": 400,
+          "height_um": 200,
+          "copper_um": 40,
+          "er": 4.2,
+          "upper_um": 200,
+          "mesh_um": 50
+        }
+      },
+      {
+        "hit": false,
+        "level": 3,
+        "mesh_um": 16.0,
+        "metrics": {
+          "c_f_m": 2.360265457944766e-10,
+          "delay_s_m": 6.836029721574648e-09,
+          "effective_er": 4.199999999999999,
+          "l_h_m": 1.9799172248592704e-07,
+          "velocity_m_s": 146283740.81581005,
+          "z_ohm": 28.962969815807142
+        },
+        "model_error_bound": null,
+        "numeric": [
+          {
+            "initial_inf": 5.585122305476711,
+            "iterations": 22,
+            "nodes": 943,
+            "nonzero": 4043,
+            "residual_inf": 9.113646920466678e-10
+          },
+          {
+            "initial_inf": 23.457513683002187,
+            "iterations": 26,
+            "nodes": 943,
+            "nonzero": 4043,
+            "residual_inf": 9.697785213758081e-10
+          }
+        ],
+        "op": "impedance",
+        "scope": "quasi-TEM, uniform section, perfect references, no dispersion, mask or roughness",
+        "status": "computed",
+        "input": {
+          "op": "impedance",
+          "width_um": 400,
+          "height_um": 200,
+          "copper_um": 40,
+          "er": 4.2,
+          "upper_um": 200,
+          "mesh_um": 16
+        }
+      },
+      {
+        "hit": false,
+        "level": 3,
+        "mesh_um": 5.0,
+        "metrics": {
+          "c_f_m": 2.3434822145649777e-10,
+          "delay_s_m": 6.836029721574648e-09,
+          "effective_er": 4.199999999999999,
+          "l_h_m": 1.9940967362078625e-07,
+          "velocity_m_s": 146283740.81581005,
+          "z_ohm": 29.17039301210837
+        },
+        "model_error_bound": null,
+        "numeric": [
+          {
+            "initial_inf": 9.462243770237997,
+            "iterations": 36,
+            "nodes": 2698,
+            "nonzero": 12164,
+            "residual_inf": 6.252298540010415e-10
+          },
+          {
+            "initial_inf": 39.74142383499958,
+            "iterations": 39,
+            "nodes": 2698,
+            "nonzero": 12164,
+            "residual_inf": 6.794380058572358e-10
+          }
+        ],
+        "op": "impedance",
+        "scope": "quasi-TEM, uniform section, perfect references, no dispersion, mask or roughness",
+        "status": "computed",
+        "input": {
+          "op": "impedance",
+          "width_um": 400,
+          "height_um": 200,
+          "copper_um": 40,
+          "er": 4.2,
+          "upper_um": 200,
+          "mesh_um": 5
+        }
+      },
+      {
+        "hit": false,
+        "level": 3,
+        "mesh_um": 1.25,
+        "metrics": {
+          "c_f_m": 2.3366199637967625e-10,
+          "delay_s_m": 6.836029721574606e-09,
+          "effective_er": 4.199999999999949,
+          "l_h_m": 1.9999530551950744e-07,
+          "velocity_m_s": 146283740.81581095,
+          "z_ohm": 29.25606143699455
+        },
+        "model_error_bound": null,
+        "numeric": [
+          {
+            "initial_inf": 19.08113668772768,
+            "iterations": 69,
+            "nodes": 10500,
+            "nonzero": 49032,
+            "residual_inf": 7.650593648184101e-10
+          },
+          {
+            "initial_inf": 80.14077408845625,
+            "iterations": 74,
+            "nodes": 10500,
+            "nonzero": 49032,
+            "residual_inf": 6.472484631592224e-10
+          }
+        ],
+        "op": "impedance",
+        "scope": "quasi-TEM, uniform section, perfect references, no dispersion, mask or roughness",
+        "status": "computed",
+        "input": {
+          "op": "impedance",
+          "width_um": 400,
+          "height_um": 200,
+          "copper_um": 40,
+          "er": 4.2,
+          "upper_um": 200,
+          "mesh_um": 1.25
+        },
+        "comparison": {
+          "measure": "z_ohm",
+          "reference": "29.236000553684544",
+          "relative_error": 0.0006861705749789133,
+          "limit": 0.03
+        }
+      }
+    ],
+    "reference": [
+      {
+        "step_um": 20,
+        "c_f_m": 2.359983811546927e-10,
+        "vacuum_f_m": 5.6190090751117396e-11,
+        "ohm": 28.966426329398203
+      },
+      {
+        "step_um": 10,
+        "c_f_m": 2.3444407526641303e-10,
+        "vacuum_f_m": 5.5820017920574846e-11,
+        "ohm": 29.158466528985365
+      },
+      {
+        "step_um": 5,
+        "c_f_m": 2.3382232836608287e-10,
+        "vacuum_f_m": 5.567198294430612e-11,
+        "ohm": 29.236000553684544
+      }
+    ],
+    "analytical": {
+      "hit": false,
+      "level": 1,
+      "metrics": {
+        "c_f_m": 2.14241287024245e-10,
+        "delay_s_m": 6.836029721574649e-09,
+        "effective_er": 4.2,
+        "l_h_m": 2.181246341605647e-07,
+        "velocity_m_s": 146283740.81581002,
+        "z_ohm": 31.90808744908743
+      },
+      "model": "Hammerstad-Jensen microstrip or thin centred stripline",
+      "model_error_bound": null,
+      "op": "impedance",
+      "scope": "quasi-TEM, uniform section, perfect references, no dispersion, mask or roughness",
+      "status": "computed",
+      "input": {
+        "op": "impedance",
+        "width_um": 400,
+        "height_um": 200,
+        "copper_um": 0,
+        "er": 4.2,
+        "upper_um": 200,
+        "level": 1
+      }
+    },
+    "same_geometry": {
+      "hit": false,
+      "level": 3,
+      "mesh_um": 1.25,
+      "metrics": {
+        "c_f_m": 2.148640683185353e-10,
+        "delay_s_m": 6.836029721574662e-09,
+        "effective_er": 4.200000000000015,
+        "l_h_m": 2.1749240214968444e-07,
+        "velocity_m_s": 146283740.81580976,
+        "z_ohm": 31.815602185472304
+      },
+      "model_error_bound": null,
+      "numeric": [
+        {
+          "initial_inf": 19.08113668772768,
+          "iterations": 64,
+          "nodes": 8540,
+          "nonzero": 40996,
+          "residual_inf": 8.057069459310381e-10
+        },
+        {
+          "initial_inf": 80.14077408845625,
+          "iterations": 68,
+          "nodes": 8540,
+          "nonzero": 40996,
+          "residual_inf": 8.580360449927937e-10
+        }
+      ],
+      "op": "impedance",
+      "scope": "quasi-TEM, uniform section, perfect references, no dispersion, mask or roughness",
+      "status": "computed",
+      "input": {
+        "op": "impedance",
+        "width_um": 400,
+        "height_um": 200,
+        "copper_um": 0,
+        "er": 4.2,
+        "upper_um": 200,
+        "mesh_um": 1.25
+      },
+      "comparison": {
+        "measure": "z_ohm",
+        "reference": "31.90808744908743",
+        "relative_error": 0.0028984897249856763,
+        "limit": 0.03
+      }
+    }
+  },
+  "pair": {
+    "rust": [
+      {
+        "even": {
+          "c_f_m": 1.169835637328718e-10,
+          "delay_s_m": 6.153401219739303e-09,
+          "effective_er": 3.403077757025202,
+          "l_h_m": 3.236723635599883e-07,
+          "velocity_m_s": 162511749.8907972,
+          "z_ohm": 52.600562193424
+        },
+        "hit": false,
+        "level": 3,
+        "mesh_um": 50.0,
+        "metrics": {
+          "cm_f_m": 1.3224790666148406e-11,
+          "common_ohm": 26.300281096712,
+          "delay_s_m": 5.5115605376315824e-09,
+          "diff_ohm": 76.85197915903487,
+          "even_ohm": 52.600562193424,
+          "mutual_h_m": 5.59425978870388e-08,
+          "odd_ohm": 38.425989579517434
+        },
+        "model_error_bound": null,
+        "numeric": [
+          {
+            "initial_inf": 4.429769722422211,
+            "iterations": 44,
+            "nodes": 750,
+            "nonzero": 3370,
+            "residual_inf": 9.62081990463215e-10
+          },
+          {
+            "initial_inf": 18.605032834173286,
+            "iterations": 44,
+            "nodes": 750,
+            "nonzero": 3370,
+            "residual_inf": 8.202837575854716e-10
+          },
+          {
+            "initial_inf": 4.429769722422211,
+            "iterations": 37,
+            "nodes": 750,
+            "nonzero": 3276,
+            "residual_inf": 7.223861300809098e-10
+          },
+          {
+            "initial_inf": 18.605032834173286,
+            "iterations": 38,
+            "nodes": 750,
+            "nonzero": 3276,
+            "residual_inf": 5.789144996715123e-10
+          }
+        ],
+        "odd": {
+          "c_f_m": 1.434331450651686e-10,
+          "delay_s_m": 5.5115605376315824e-09,
+          "effective_er": 2.730175529556964,
+          "l_h_m": 2.117871677859107e-07,
+          "velocity_m_s": 181436816.88194215,
+          "z_ohm": 38.425989579517434
+        },
+        "op": "impedance",
+        "scope": "quasi-TEM, uniform section, perfect references, no dispersion, mask or roughness",
+        "status": "computed",
+        "input": {
+          "op": "impedance",
+          "width_um": 400,
+          "height_um": 200,
+          "copper_um": 40,
+          "er": 4.2,
+          "gap_um": 200,
+          "mesh_um": 50
+        }
+      },
+      {
+        "even": {
+          "c_f_m": 1.1515091427804514e-10,
+          "delay_s_m": 6.1406601073266086e-09,
+          "effective_er": 3.3889996543437295,
+          "l_h_m": 3.2746337091742783e-07,
+          "velocity_m_s": 162848941.72971234,
+          "z_ohm": 53.327063409147385
+        },
+        "hit": false,
+        "level": 3,
+        "mesh_um": 16.0,
+        "metrics": {
+          "cm_f_m": 1.2407187881810564e-11,
+          "common_ohm": 26.663531704573693,
+          "delay_s_m": 5.506699247236221e-09,
+          "diff_ohm": 78.68664074638693,
+          "even_ohm": 53.327063409147385,
+          "mutual_h_m": 5.540576911729495e-08,
+          "odd_ohm": 39.343320373193464
+        },
+        "model_error_bound": null,
+        "numeric": [
+          {
+            "initial_inf": 8.583329220250528,
+            "iterations": 74,
+            "nodes": 2150,
+            "nonzero": 10070,
+            "residual_inf": 7.685819272684746e-10
+          },
+          {
+            "initial_inf": 36.049982725052224,
+            "iterations": 73,
+            "nodes": 2150,
+            "nonzero": 10070,
+            "residual_inf": 6.921115069946637e-10
+          },
+          {
+            "initial_inf": 8.583329220250528,
+            "iterations": 63,
+            "nodes": 2150,
+            "nonzero": 9904,
+            "residual_inf": 6.793716977870901e-10
+          },
+          {
+            "initial_inf": 36.049982725052224,
+            "iterations": 64,
+            "nodes": 2150,
+            "nonzero": 9904,
+            "residual_inf": 8.278999569233392e-10
+          }
+        ],
+        "odd": {
+          "c_f_m": 1.3996529004166627e-10,
+          "delay_s_m": 5.506699247236221e-09,
+          "effective_er": 2.725361530746255,
+          "l_h_m": 2.1665183268283794e-07,
+          "velocity_m_s": 181596988.52300566,
+          "z_ohm": 39.343320373193464
+        },
+        "op": "impedance",
+        "scope": "quasi-TEM, uniform section, perfect references, no dispersion, mask or roughness",
+        "status": "computed",
+        "input": {
+          "op": "impedance",
+          "width_um": 400,
+          "height_um": 200,
+          "copper_um": 40,
+          "er": 4.2,
+          "gap_um": 200,
+          "mesh_um": 16
+        }
+      },
+      {
+        "even": {
+          "c_f_m": 1.1439099780040861e-10,
+          "delay_s_m": 6.134248792387618e-09,
+          "effective_er": 3.3819266032639845,
+          "l_h_m": 3.2895078258312514e-07,
+          "velocity_m_s": 163019146.08370042,
+          "z_ohm": 53.62527568026605
+        },
+        "hit": false,
+        "level": 3,
+        "mesh_um": 5.0,
+        "metrics": {
+          "cm_f_m": 1.2070174839464077e-11,
+          "common_ohm": 26.812637840133025,
+          "delay_s_m": 5.502872037628543e-09,
+          "diff_ohm": 79.44587471004492,
+          "even_ohm": 53.62527568026605,
+          "mutual_h_m": 5.518027067985087e-08,
+          "odd_ohm": 39.72293735502246
+        },
+        "model_error_bound": null,
+        "numeric": [
+          {
+            "initial_inf": 13.602672362049804,
+            "iterations": 128,
+            "nodes": 6512,
+            "nonzero": 31122,
+            "residual_inf": 8.022002090379843e-10
+          },
+          {
+            "initial_inf": 57.13122392060918,
+            "iterations": 129,
+            "nodes": 6512,
+            "nonzero": 31122,
+            "residual_inf": 9.811767717477892e-10
+          },
+          {
+            "initial_inf": 13.602672362049804,
+            "iterations": 108,
+            "nodes": 6512,
+            "nonzero": 30832,
+            "residual_inf": 7.539388384436574e-10
+          },
+          {
+            "initial_inf": 57.13122392060918,
+            "iterations": 109,
+            "nodes": 6512,
+            "nonzero": 30832,
+            "residual_inf": 6.42954128977078e-10
+          }
+        ],
+        "odd": {
+          "c_f_m": 1.3853134747933676e-10,
+          "delay_s_m": 5.502872037628543e-09,
+          "effective_er": 2.7215745415874806,
+          "l_h_m": 2.185902412234234e-07,
+          "velocity_m_s": 181723287.97798994,
+          "z_ohm": 39.72293735502246
+        },
+        "op": "impedance",
+        "scope": "quasi-TEM, uniform section, perfect references, no dispersion, mask or roughness",
+        "status": "computed",
+        "input": {
+          "op": "impedance",
+          "width_um": 400,
+          "height_um": 200,
+          "copper_um": 40,
+          "er": 4.2,
+          "gap_um": 200,
+          "mesh_um": 5
+        }
+      },
+      {
+        "even": {
+          "c_f_m": 1.140585873885792e-10,
+          "delay_s_m": 6.130865463346395e-09,
+          "effective_er": 3.378197046335498,
+          "l_h_m": 3.2954565009295634e-07,
+          "velocity_m_s": 163109108.49023467,
+          "z_ohm": 53.75189719349693
+        },
+        "hit": false,
+        "level": 3,
+        "mesh_um": 1.25,
+        "metrics": {
+          "cm_f_m": 1.1926382678193742e-11,
+          "common_ohm": 26.875948596748465,
+          "delay_s_m": 5.500273949520982e-09,
+          "diff_ohm": 79.76535419375364,
+          "even_ohm": 53.75189719349693,
+          "mutual_h_m": 5.509000010992382e-08,
+          "odd_ohm": 39.88267709687682
+        },
+        "model_error_bound": null,
+        "numeric": [
+          {
+            "initial_inf": 27.283193224758786,
+            "iterations": 239,
+            "nodes": 25258,
+            "nonzero": 122266,
+            "residual_inf": 8.218250062137604e-10
+          },
+          {
+            "initial_inf": 114.58941154398691,
+            "iterations": 245,
+            "nodes": 25258,
+            "nonzero": 122266,
+            "residual_inf": 9.636333397899932e-10
+          },
+          {
+            "initial_inf": 27.283193224758786,
+            "iterations": 207,
+            "nodes": 25258,
+            "nonzero": 121688,
+            "residual_inf": 9.351269272817042e-10
+          },
+          {
+            "initial_inf": 114.58941154398691,
+            "iterations": 208,
+            "nodes": 25258,
+            "nonzero": 121688,
+            "residual_inf": 7.581735933515077e-10
+          }
+        ],
+        "odd": {
+          "c_f_m": 1.379113527449667e-10,
+          "delay_s_m": 5.500273949520982e-09,
+          "effective_er": 2.7190052573296466,
+          "l_h_m": 2.193656498731087e-07,
+          "velocity_m_s": 181809126.08672696,
+          "z_ohm": 39.88267709687682
+        },
+        "op": "impedance",
+        "scope": "quasi-TEM, uniform section, perfect references, no dispersion, mask or roughness",
+        "status": "computed",
+        "input": {
+          "op": "impedance",
+          "width_um": 400,
+          "height_um": 200,
+          "copper_um": 40,
+          "er": 4.2,
+          "gap_um": 200,
+          "mesh_um": 1.25
+        },
+        "comparison": {
+          "measure": "diff_ohm",
+          "reference": "79.62582462299126",
+          "relative_error": 0.0017523155511797292,
+          "limit": 0.03
+        }
+      }
+    ],
+    "reference": [
+      {
+        "step_um": 20,
+        "c_f_m": 1.4066099394810266e-10,
+        "vacuum_f_m": 5.138559592635386e-11,
+        "ohm": 78.46965677862816
+      },
+      {
+        "step_um": 10,
+        "c_f_m": 1.3900306550004615e-10,
+        "vacuum_f_m": 5.0944557884598755e-11,
+        "ohm": 79.27718211772931
+      },
+      {
+        "step_um": 5,
+        "c_f_m": 1.3826411885696553e-10,
+        "vacuum_f_m": 5.0769303940401076e-11,
+        "ohm": 79.62582462299126
+      }
+    ]
+  }
+}

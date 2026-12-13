@@ -3,7 +3,7 @@ mod board;
 mod ir;
 mod lab;
 mod matrix;
-mod pcb;
+pub(crate) mod pcb;
 mod solve;
 mod study;
 mod synth;
@@ -224,7 +224,7 @@ fn trace(root: &Value, q: &Value, temp: f64) -> Value {
 fn trace_input(serialized: &str, q: &Value, temp: f64) -> Value {
     json!({"engine":env!("CARGO_PKG_VERSION"),"model":"eir1","input":hash(serialized),"query":hash(&q.to_string()),"temp_c":temp,"units":"SI","scope":"declared equivalent circuit only"})
 }
-fn run(root: &Value, q: &Value) -> Res<Value> {
+pub(crate) fn run(root: &Value, q: &Value) -> Res<Value> {
     let c = Circuit::build(root)?;
     let mut result = analyze(&c, q, &mut Solver::default(), None)?.0;
     result["trace"] = trace(root, q, c.temp);
@@ -336,4 +336,8 @@ pub fn inverse(query: &str) -> Res<Value> {
     let mut r = synth::synth(&q)?;
     r["trace"] = json!({"input":hash(query),"engine":env!("CARGO_PKG_VERSION")});
     Ok(r)
+}
+
+pub(crate) fn capacitance(s: &str) -> Res<f64> {
+    positive(num(&json!(s), "F")?)
 }

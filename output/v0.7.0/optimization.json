@@ -1,0 +1,2030 @@
+{
+  "affected": [
+    "BUS",
+    "GND"
+  ],
+  "baseline": {
+    "copper_um": 140,
+    "effective_k_w": 47.939757717912485,
+    "loop_ohm": null,
+    "loss_w": 0.00021467781650335078,
+    "max_c": 48.74047167287728,
+    "max_drop_v": 0.0007576164440609577,
+    "max_forward_v": 0.000445771254570759,
+    "max_ground_v": 0.00031257977878090874,
+    "min_load_v": 1.6492423835559389,
+    "peak_a_mm2": 7.2653865423079145,
+    "peak_via_a": 0.30000000007417804,
+    "rise_k": 23.740471672877273,
+    "thermal_w": 0.49521467781650363,
+    "trace_um": 14000,
+    "via_count": 14,
+    "weighted_via_h": 2.995255646159194e-10
+  },
+  "best": 1,
+  "change": {
+    "replace": [
+      {
+        "new": "layer L1 signal copper=0.070mm ref=L2",
+        "old": "layer L1 signal copper=0.035mm ref=L2"
+      },
+      {
+        "new": "layer L2 ground net=GND copper=0.070mm",
+        "old": "layer L2 ground net=GND copper=0.035mm"
+      },
+      {
+        "new": "layer L3 power net=BUS copper=0.070mm",
+        "old": "layer L3 power net=BUS copper=0.035mm"
+      },
+      {
+        "new": "layer L4 signal copper=0.070mm ref=L3",
+        "old": "layer L4 signal copper=0.035mm ref=L3"
+      }
+    ]
+  },
+  "committed": false,
+  "compute_us": 6910326,
+  "delta": {
+    "copper_um": 140.0,
+    "effective_k_w": -2.1169204792971144,
+    "loss_w": -7.174059593945996e-05,
+    "max_c": -1.05161745076947,
+    "max_drop_v": -0.00026010946958382204,
+    "max_forward_v": -0.0001231802063896633,
+    "max_ground_v": -0.0001372953477642832,
+    "min_load_v": 0.00026010946958399117,
+    "peak_a_mm2": -2.674378568022319,
+    "peak_via_a": -4.275213516535814e-11,
+    "rise_k": -1.0516174507694664,
+    "thermal_w": -7.17405959406725e-05,
+    "trace_um": 0.0,
+    "via_count": 0.0,
+    "weighted_via_h": 2.310037404239479e-11
+  },
+  "evaluated": 12,
+  "level": 3,
+  "metrics": {
+    "copper_um": 280,
+    "effective_k_w": 45.82283723861537,
+    "loop_ohm": null,
+    "loss_w": 0.00014293722056389082,
+    "max_c": 47.68885422210781,
+    "max_drop_v": 0.0004975069744771357,
+    "max_forward_v": 0.00032259104818109567,
+    "max_ground_v": 0.00017528443101662555,
+    "min_load_v": 1.6495024930255229,
+    "peak_a_mm2": 4.591007974285596,
+    "peak_via_a": 0.3000000000314259,
+    "rise_k": 22.688854222107807,
+    "thermal_w": 0.49514293722056296,
+    "trace_um": 14000,
+    "via_count": 14,
+    "weighted_via_h": 3.226259386583142e-10
+  },
+  "model_error_bound": null,
+  "objectives": [
+    "max_drop_v",
+    "rise_k",
+    "via_count",
+    "copper_um"
+  ],
+  "op": "physical_optimize",
+  "pareto": [
+    1,
+    2,
+    5,
+    6,
+    7
+  ],
+  "request": {
+    "analysis": {
+      "ambient_c": 25,
+      "h_w_m2k": 10,
+      "limits": {
+        "max_drop_v": {
+          "max": 0.00072
+        },
+        "rise_k": {
+          "max": 30
+        }
+      },
+      "op": "coupled",
+      "plating_um": 20,
+      "rails": [
+        {
+          "loads": [
+            {
+              "amps": 0.05,
+              "pin": "R1.1",
+              "return": "R1.2"
+            },
+            {
+              "amps": 0.05,
+              "pin": "R2.1",
+              "return": "R2.2"
+            },
+            {
+              "amps": 0.05,
+              "pin": "R3.1",
+              "return": "R3.2"
+            },
+            {
+              "amps": 0.05,
+              "pin": "R4.1",
+              "return": "R4.2"
+            },
+            {
+              "amps": 0.05,
+              "pin": "R5.1",
+              "return": "R5.2"
+            },
+            {
+              "amps": 0.05,
+              "pin": "R6.1",
+              "return": "R6.2"
+            }
+          ],
+          "return": "J1.2",
+          "source": "J1.1",
+          "volts": 1.65
+        }
+      ],
+      "temp_c": 25,
+      "watts": {
+        "R1": 0.0825,
+        "R2": 0.0825,
+        "R3": 0.0825,
+        "R4": 0.0825,
+        "R5": 0.0825,
+        "R6": 0.0825
+      }
+    },
+    "candidates": [
+      {
+        "replace": [
+          {
+            "new": "layer L1 signal copper=0.070mm ref=L2",
+            "old": "layer L1 signal copper=0.035mm ref=L2"
+          },
+          {
+            "new": "layer L2 ground net=GND copper=0.070mm",
+            "old": "layer L2 ground net=GND copper=0.035mm"
+          },
+          {
+            "new": "layer L3 power net=BUS copper=0.070mm",
+            "old": "layer L3 power net=BUS copper=0.035mm"
+          },
+          {
+            "new": "layer L4 signal copper=0.070mm ref=L3",
+            "old": "layer L4 signal copper=0.035mm ref=L3"
+          }
+        ]
+      },
+      {
+        "replace": [
+          {
+            "new": "layer L2 ground net=GND copper=0.070mm",
+            "old": "layer L2 ground net=GND copper=0.035mm"
+          },
+          {
+            "new": "layer L3 power net=BUS copper=0.070mm",
+            "old": "layer L3 power net=BUS copper=0.035mm"
+          }
+        ]
+      },
+      {
+        "patch": {
+          "R6": "device(\"CRCW080533R0FKEA\") | auto(16mm,4mm,23mm,10mm)"
+        }
+      },
+      {
+        "insert": [
+          "keepout pour L3 13mm,13mm,26mm,17mm"
+        ]
+      },
+      {
+        "insert": [
+          "zone GND L4",
+          "stitch GND 9mm"
+        ]
+      },
+      {
+        "insert": [
+          "zone GND L4",
+          "stitch GND 6mm"
+        ]
+      },
+      {
+        "insert": [
+          "zone GND L4"
+        ]
+      },
+      {
+        "patch": {
+          "J1": "device(\"TSW-102-07-G-D\") | auto(1mm,2mm,9mm,8mm)"
+        }
+      }
+    ],
+    "class": "rail",
+    "detail": true,
+    "electrical": {
+      "op": "dc",
+      "select": [
+        "v:BUS"
+      ]
+    },
+    "freeze": [
+      "J1",
+      "J2"
+    ],
+    "objectives": [
+      "max_drop_v",
+      "rise_k",
+      "via_count",
+      "copper_um"
+    ],
+    "op": "physical_optimize",
+    "source": true,
+    "widths_um": [
+      300,
+      400,
+      500
+    ]
+  },
+  "scope": "lexicographic objectives, feasible sampled candidates only",
+  "source": "# 1.65 V four-wire bench fixture. J1.1/2 drive, J1.3/4 high-impedance sense.\nboard distribution = rect(42mm,30mm) | layers(4)\nrules grid=0.125mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm angles=45 strategy=balanced\nlayer L1 signal copper=0.070mm ref=L2\nlayer L2 ground net=GND copper=0.070mm\nlayer L3 power net=BUS copper=0.070mm\nlayer L4 signal copper=0.070mm ref=L3\ndielectric L1 thickness=0.18mm er=4.2\ndielectric L2 thickness=1.10mm er=4.2\ndielectric L3 thickness=0.18mm er=4.2\nclass rail power width=0.25mm gap=0.2mm = BUS\nJ1 = device(\"TSW-102-07-G-D\") | auto(0mm,10mm,10mm,20mm)\nJ2 = device(\"TSW-102-07-G-D\") | auto(32mm,10mm,42mm,20mm)\nR1 = device(\"CRCW080533R0FKEA\") | auto(10mm,18mm,18mm,27mm)\nR2 = device(\"CRCW080533R0FKEA\") | auto(10mm,3mm,18mm,12mm)\nR3 = device(\"CRCW080533R0FKEA\") | auto(18mm,18mm,26mm,27mm)\nR4 = device(\"CRCW080533R0FKEA\") | auto(18mm,3mm,26mm,12mm)\nR5 = device(\"CRCW080533R0FKEA\") | auto(26mm,18mm,34mm,27mm)\nR6 = device(\"CRCW080533R0FKEA\") | auto(26mm,3mm,34mm,12mm)\nC1 = device(\"C2012X7R1C225K125AB\") | auto(7mm,13mm,15mm,17mm)\npin J1.1 = source(1.65V)\npin J1.2 = ground\nnet BUS = [J1.1,J1.3,J2.1,J2.3,R1.1,R2.1,R3.1,R4.1,R5.1,R6.1,C1.1]\nnet GND = [J1.2,J1.4,J2.2,J2.4,R1.2,R2.2,R3.2,R4.2,R5.2,R6.2,C1.2]\n",
+  "status": "candidate",
+  "trace": {
+    "conditions": "f5305e6b161f80c76ed987751a0169a64ffec34f62b335e8e6d8ca122ab2e879",
+    "copper": "f152ee8329635cfc5982b2504d3d8d0ca4c5f4242f01889194a6d117fe9980dc",
+    "design": "946f43ab781ef1027a5f602f5371826eea4373984148f88c02b05cd83708e1ba",
+    "engine": "0.7.0",
+    "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+  },
+  "trials": [
+    {
+      "constraints": {
+        "max_drop_v": {
+          "margin": -3.761644406095768e-05,
+          "status": "fail",
+          "target": {
+            "max": 0.00072
+          }
+        },
+        "rise_k": {
+          "margin": 6.259528327122727,
+          "status": "pass",
+          "target": {
+            "max": 30
+          }
+        }
+      },
+      "drc": "pass",
+      "electrical": {
+        "check_count": 15,
+        "checks": [],
+        "metrics": {
+          "v:BUS": 1.65
+        },
+        "numeric": {
+          "iterations": 1,
+          "kcl_a": 0.0,
+          "kvl_v": 0.0,
+          "lu_hits": 0,
+          "nodes": 1,
+          "nonzero": 3,
+          "order": 2,
+          "scaled_residual": 0.0,
+          "solves": 1
+        },
+        "op": "dc",
+        "status": "pass",
+        "topology": "pass",
+        "trace": {
+          "design": "946f43ab781ef1027a5f602f5371826eea4373984148f88c02b05cd83708e1ba",
+          "engine": "0.7.0",
+          "input": "856c174e0d5c381752303380d80ddce0c7af55248a8be55d1787f5d31bfb1dc1",
+          "model": "eir1",
+          "query": "5845191f16659e402613b278277a8ba342e5db12d794480952cea1262624cb3d",
+          "scope": "declared equivalent circuit only",
+          "temp_c": 25.0,
+          "units": "SI"
+        }
+      },
+      "erc": "pass",
+      "evidence": {
+        "conditions": "072ac53a550746a8e25a03b6059e26eba62e4e30eaa99cccaa92cdd085fb98e3",
+        "copper": "f152ee8329635cfc5982b2504d3d8d0ca4c5f4242f01889194a6d117fe9980dc",
+        "design": "946f43ab781ef1027a5f602f5371826eea4373984148f88c02b05cd83708e1ba",
+        "engine": "0.7.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "id": 0,
+      "level": 3,
+      "metrics": {
+        "copper_um": 140,
+        "effective_k_w": 47.939757717912485,
+        "loop_ohm": null,
+        "loss_w": 0.00021467781650335078,
+        "max_c": 48.74047167287728,
+        "max_drop_v": 0.0007576164440609577,
+        "max_forward_v": 0.000445771254570759,
+        "max_ground_v": 0.00031257977878090874,
+        "min_load_v": 1.6492423835559389,
+        "peak_a_mm2": 7.2653865423079145,
+        "peak_via_a": 0.30000000007417804,
+        "rise_k": 23.740471672877273,
+        "thermal_w": 0.49521467781650363,
+        "trace_um": 14000,
+        "via_count": 14,
+        "weighted_via_h": 2.995255646159194e-10
+      },
+      "physical": {
+        "action": "inspect port drops and limiting copper faces, refine pitch, test more copper",
+        "balance_w": 5.340172748447003e-14,
+        "checks": {
+          "max_drop_v": {
+            "margin": -3.761644406095768e-05,
+            "status": "fail",
+            "target": {
+              "max": 0.00072
+            }
+          },
+          "rise_k": {
+            "margin": 6.259528327122727,
+            "status": "pass",
+            "target": {
+              "max": 30
+            }
+          }
+        },
+        "cold_delta": {
+          "a": 1.8774631849183265e-10,
+          "k": 5.027374072597013e-10
+        },
+        "compute_us": 506863,
+        "constraints": "fail",
+        "convected_w": 0.49521467781645023,
+        "feedback": {
+          "coupled": true,
+          "damping": 0.75,
+          "last_delta_a": 2.0275966029423276e-08,
+          "last_delta_k": 0.005798739619482518,
+          "rounds": 7
+        },
+        "flux_peak_w": [
+          [
+            20250,
+            11250,
+            1
+          ],
+          [
+            20250,
+            11250,
+            2
+          ],
+          0.05566637868200328
+        ],
+        "hotspot": [
+          18750,
+          20250,
+          1
+        ],
+        "level": 3,
+        "metrics": null,
+        "model_error_bound": null,
+        "numeric": {
+          "initial_inf": 2.014413652974556e-05,
+          "iterations": 47,
+          "nodes": 2240,
+          "nonzero": 14176,
+          "residual_inf": 3.1343935693456393e-12
+        },
+        "op": "coupled",
+        "power_w": {
+          "copper": 0.00021467781650335286,
+          "devices": 0.49500000000000005
+        },
+        "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+        "sink_w": 0.0,
+        "status": "fail",
+        "trace": {
+          "conditions": "072ac53a550746a8e25a03b6059e26eba62e4e30eaa99cccaa92cdd085fb98e3",
+          "copper": "f152ee8329635cfc5982b2504d3d8d0ca4c5f4242f01889194a6d117fe9980dc",
+          "design": "946f43ab781ef1027a5f602f5371826eea4373984148f88c02b05cd83708e1ba",
+          "engine": "0.7.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+      "status": "fail"
+    },
+    {
+      "affected": [
+        "BUS",
+        "GND"
+      ],
+      "constraints": {
+        "max_drop_v": {
+          "margin": 0.00022249302552286435,
+          "status": "pass",
+          "target": {
+            "max": 0.00072
+          }
+        },
+        "rise_k": {
+          "margin": 7.311145777892193,
+          "status": "pass",
+          "target": {
+            "max": 30
+          }
+        }
+      },
+      "drc": "pass",
+      "electrical": {
+        "check_count": 15,
+        "checks": [],
+        "metrics": {
+          "v:BUS": 1.65
+        },
+        "numeric": {
+          "iterations": 1,
+          "kcl_a": 0.0,
+          "kvl_v": 0.0,
+          "lu_hits": 0,
+          "nodes": 1,
+          "nonzero": 3,
+          "order": 2,
+          "scaled_residual": 0.0,
+          "solves": 1
+        },
+        "op": "dc",
+        "status": "pass",
+        "topology": "pass",
+        "trace": {
+          "design": "ed8ec8a7cf80c3e940e09aac324ee1bab0bef3fc8ca4d25b24e834a4cd89bf73",
+          "engine": "0.7.0",
+          "input": "856c174e0d5c381752303380d80ddce0c7af55248a8be55d1787f5d31bfb1dc1",
+          "model": "eir1",
+          "query": "5845191f16659e402613b278277a8ba342e5db12d794480952cea1262624cb3d",
+          "scope": "declared equivalent circuit only",
+          "temp_c": 25.0,
+          "units": "SI"
+        }
+      },
+      "erc": "pass",
+      "evidence": {
+        "conditions": "072ac53a550746a8e25a03b6059e26eba62e4e30eaa99cccaa92cdd085fb98e3",
+        "copper": "f152ee8329635cfc5982b2504d3d8d0ca4c5f4242f01889194a6d117fe9980dc",
+        "design": "ed8ec8a7cf80c3e940e09aac324ee1bab0bef3fc8ca4d25b24e834a4cd89bf73",
+        "engine": "0.7.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "id": 1,
+      "level": 3,
+      "metrics": {
+        "copper_um": 280,
+        "effective_k_w": 45.82283723861537,
+        "loop_ohm": null,
+        "loss_w": 0.00014293722056389082,
+        "max_c": 47.68885422210781,
+        "max_drop_v": 0.0004975069744771357,
+        "max_forward_v": 0.00032259104818109567,
+        "max_ground_v": 0.00017528443101662555,
+        "min_load_v": 1.6495024930255229,
+        "peak_a_mm2": 4.591007974285596,
+        "peak_via_a": 0.3000000000314259,
+        "rise_k": 22.688854222107807,
+        "thermal_w": 0.49514293722056296,
+        "trace_um": 14000,
+        "via_count": 14,
+        "weighted_via_h": 3.226259386583142e-10
+      },
+      "physical": {
+        "balance_w": 4.929390229335695e-14,
+        "checks": {
+          "max_drop_v": {
+            "margin": 0.00022249302552286435,
+            "status": "pass",
+            "target": {
+              "max": 0.00072
+            }
+          },
+          "rise_k": {
+            "margin": 7.311145777892193,
+            "status": "pass",
+            "target": {
+              "max": 30
+            }
+          }
+        },
+        "cold_delta": {
+          "a": 1.5468150834571543e-10,
+          "k": 4.1244874182666535e-10
+        },
+        "compute_us": 565640,
+        "constraints": "pass",
+        "convected_w": 0.49514293722051367,
+        "feedback": {
+          "coupled": true,
+          "damping": 0.75,
+          "last_delta_a": 1.397135948773276e-08,
+          "last_delta_k": 0.005541026414697114,
+          "rounds": 7
+        },
+        "flux_peak_w": [
+          [
+            20250,
+            11250,
+            1
+          ],
+          [
+            20250,
+            11250,
+            2
+          ],
+          0.04968246907324703
+        ],
+        "hotspot": [
+          18750,
+          20250,
+          1
+        ],
+        "level": 3,
+        "metrics": null,
+        "model_error_bound": null,
+        "numeric": {
+          "initial_inf": 2.014292967807141e-05,
+          "iterations": 45,
+          "nodes": 2240,
+          "nonzero": 14176,
+          "residual_inf": 4.8805959274034194e-12
+        },
+        "op": "coupled",
+        "power_w": {
+          "copper": 0.00014293722056388946,
+          "devices": 0.49500000000000005
+        },
+        "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+        "sink_w": 0.0,
+        "status": "computed",
+        "trace": {
+          "conditions": "072ac53a550746a8e25a03b6059e26eba62e4e30eaa99cccaa92cdd085fb98e3",
+          "copper": "f152ee8329635cfc5982b2504d3d8d0ca4c5f4242f01889194a6d117fe9980dc",
+          "design": "ed8ec8a7cf80c3e940e09aac324ee1bab0bef3fc8ca4d25b24e834a4cd89bf73",
+          "engine": "0.7.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+      "status": "computed"
+    },
+    {
+      "affected": [
+        "BUS",
+        "GND"
+      ],
+      "constraints": {
+        "max_drop_v": {
+          "margin": 0.00014868709113948398,
+          "status": "pass",
+          "target": {
+            "max": 0.00072
+          }
+        },
+        "rise_k": {
+          "margin": 7.102660729885127,
+          "status": "pass",
+          "target": {
+            "max": 30
+          }
+        }
+      },
+      "drc": "pass",
+      "electrical": {
+        "check_count": 15,
+        "checks": [],
+        "metrics": {
+          "v:BUS": 1.65
+        },
+        "numeric": {
+          "iterations": 1,
+          "kcl_a": 0.0,
+          "kvl_v": 0.0,
+          "lu_hits": 0,
+          "nodes": 1,
+          "nonzero": 3,
+          "order": 2,
+          "scaled_residual": 0.0,
+          "solves": 1
+        },
+        "op": "dc",
+        "status": "pass",
+        "topology": "pass",
+        "trace": {
+          "design": "434b54c2f43008336e60cc51d70cf5432ff11820bb376686a46b592185911f06",
+          "engine": "0.7.0",
+          "input": "856c174e0d5c381752303380d80ddce0c7af55248a8be55d1787f5d31bfb1dc1",
+          "model": "eir1",
+          "query": "5845191f16659e402613b278277a8ba342e5db12d794480952cea1262624cb3d",
+          "scope": "declared equivalent circuit only",
+          "temp_c": 25.0,
+          "units": "SI"
+        }
+      },
+      "erc": "pass",
+      "evidence": {
+        "conditions": "072ac53a550746a8e25a03b6059e26eba62e4e30eaa99cccaa92cdd085fb98e3",
+        "copper": "f152ee8329635cfc5982b2504d3d8d0ca4c5f4242f01889194a6d117fe9980dc",
+        "design": "434b54c2f43008336e60cc51d70cf5432ff11820bb376686a46b592185911f06",
+        "engine": "0.7.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "id": 2,
+      "level": 3,
+      "metrics": {
+        "copper_um": 210,
+        "effective_k_w": 46.24167765797663,
+        "loop_ohm": null,
+        "loss_w": 0.00016670739053859947,
+        "max_c": 47.89733927011487,
+        "max_drop_v": 0.0005713129088605161,
+        "max_forward_v": 0.00036530057745229956,
+        "max_ground_v": 0.00021535373354258537,
+        "min_load_v": 1.6494286870911394,
+        "peak_a_mm2": 7.265695870120709,
+        "peak_via_a": 0.2999999999881917,
+        "rise_k": 22.897339270114873,
+        "thermal_w": 0.4951667073905376,
+        "trace_um": 14000,
+        "via_count": 14,
+        "weighted_via_h": 3.178362451340963e-10
+      },
+      "physical": {
+        "balance_w": 2.042810365310288e-14,
+        "checks": {
+          "max_drop_v": {
+            "margin": 0.00014868709113948398,
+            "status": "pass",
+            "target": {
+              "max": 0.00072
+            }
+          },
+          "rise_k": {
+            "margin": 7.102660729885127,
+            "status": "pass",
+            "target": {
+              "max": 30
+            }
+          }
+        },
+        "cold_delta": {
+          "a": 2.474069421759903e-10,
+          "k": 1.9940316065003572e-10
+        },
+        "compute_us": 508658,
+        "constraints": "pass",
+        "convected_w": 0.49516670739051716,
+        "feedback": {
+          "coupled": true,
+          "damping": 0.75,
+          "last_delta_a": 1.792965239472144e-08,
+          "last_delta_k": 0.005592273365078171,
+          "rounds": 7
+        },
+        "flux_peak_w": [
+          [
+            20250,
+            11250,
+            1
+          ],
+          [
+            20250,
+            11250,
+            2
+          ],
+          0.05696686925019731
+        ],
+        "hotspot": [
+          18750,
+          20250,
+          1
+        ],
+        "level": 3,
+        "metrics": null,
+        "model_error_bound": null,
+        "numeric": {
+          "initial_inf": 2.0144092291771165e-05,
+          "iterations": 47,
+          "nodes": 2240,
+          "nonzero": 14176,
+          "residual_inf": 3.0730717449911626e-12
+        },
+        "op": "coupled",
+        "power_w": {
+          "copper": 0.00016670739053860123,
+          "devices": 0.49500000000000005
+        },
+        "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+        "sink_w": 0.0,
+        "status": "computed",
+        "trace": {
+          "conditions": "072ac53a550746a8e25a03b6059e26eba62e4e30eaa99cccaa92cdd085fb98e3",
+          "copper": "f152ee8329635cfc5982b2504d3d8d0ca4c5f4242f01889194a6d117fe9980dc",
+          "design": "434b54c2f43008336e60cc51d70cf5432ff11820bb376686a46b592185911f06",
+          "engine": "0.7.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+      "status": "computed"
+    },
+    {
+      "affected": [
+        "BUS",
+        "GND"
+      ],
+      "constraints": {
+        "max_drop_v": {
+          "margin": -2.0097021792472186e-05,
+          "status": "fail",
+          "target": {
+            "max": 0.00072
+          }
+        },
+        "rise_k": {
+          "margin": 5.587321623780184,
+          "status": "pass",
+          "target": {
+            "max": 30
+          }
+        }
+      },
+      "drc": "pass",
+      "electrical": {
+        "check_count": 15,
+        "checks": [],
+        "metrics": {
+          "v:BUS": 1.65
+        },
+        "numeric": {
+          "iterations": 1,
+          "kcl_a": 0.0,
+          "kvl_v": 0.0,
+          "lu_hits": 0,
+          "nodes": 1,
+          "nonzero": 3,
+          "order": 2,
+          "scaled_residual": 0.0,
+          "solves": 1
+        },
+        "op": "dc",
+        "status": "pass",
+        "topology": "pass",
+        "trace": {
+          "design": "f0cea75a68f27e1c0dc67636782151a89e7940c51ea7e55731343dfb600a450a",
+          "engine": "0.7.0",
+          "input": "856c174e0d5c381752303380d80ddce0c7af55248a8be55d1787f5d31bfb1dc1",
+          "model": "eir1",
+          "query": "5845191f16659e402613b278277a8ba342e5db12d794480952cea1262624cb3d",
+          "scope": "declared equivalent circuit only",
+          "temp_c": 25.0,
+          "units": "SI"
+        }
+      },
+      "erc": "pass",
+      "evidence": {
+        "conditions": "072ac53a550746a8e25a03b6059e26eba62e4e30eaa99cccaa92cdd085fb98e3",
+        "copper": "606ff2746aaca47b4a761d87bdf70abbd56b8b92a0aaa2722fa01aa2614c7826",
+        "design": "f0cea75a68f27e1c0dc67636782151a89e7940c51ea7e55731343dfb600a450a",
+        "engine": "0.7.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "id": 3,
+      "level": 3,
+      "metrics": {
+        "copper_um": 140,
+        "effective_k_w": 49.29752233056024,
+        "loop_ohm": null,
+        "loss_w": 0.00021106177553315998,
+        "max_c": 49.412678376219816,
+        "max_drop_v": 0.0007400970217924722,
+        "max_forward_v": 0.0004485890664550258,
+        "max_ground_v": 0.0003036664332104556,
+        "min_load_v": 1.6492599029782073,
+        "peak_a_mm2": 7.26528565721094,
+        "peak_via_a": 0.2999999999918923,
+        "rise_k": 24.412678376219816,
+        "thermal_w": 0.4952110617755336,
+        "trace_um": 14000,
+        "via_count": 14,
+        "weighted_via_h": 2.9952556461162143e-10
+      },
+      "physical": {
+        "action": "inspect port drops and limiting copper faces, refine pitch, test more copper",
+        "balance_w": 9.159339953157541e-15,
+        "checks": {
+          "max_drop_v": {
+            "margin": -2.0097021792472186e-05,
+            "status": "fail",
+            "target": {
+              "max": 0.00072
+            }
+          },
+          "rise_k": {
+            "margin": 5.587321623780184,
+            "status": "pass",
+            "target": {
+              "max": 30
+            }
+          }
+        },
+        "cold_delta": {
+          "a": 2.075363875665361e-10,
+          "k": 4.744755699448433e-10
+        },
+        "compute_us": 521785,
+        "constraints": "fail",
+        "convected_w": 0.49521106177552443,
+        "feedback": {
+          "coupled": true,
+          "damping": 0.75,
+          "last_delta_a": 2.09738100481055e-08,
+          "last_delta_k": 0.005962855284828095,
+          "rounds": 7
+        },
+        "flux_peak_w": [
+          [
+            20250,
+            11250,
+            1
+          ],
+          [
+            20250,
+            11250,
+            2
+          ],
+          0.05659474400336213
+        ],
+        "hotspot": [
+          20250,
+          11250,
+          1
+        ],
+        "level": 3,
+        "metrics": null,
+        "model_error_bound": null,
+        "numeric": {
+          "initial_inf": 2.0144185149395533e-05,
+          "iterations": 47,
+          "nodes": 2240,
+          "nonzero": 14176,
+          "residual_inf": 3.2060010028700514e-12
+        },
+        "op": "coupled",
+        "power_w": {
+          "copper": 0.00021106177553316218,
+          "devices": 0.49500000000000005
+        },
+        "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+        "sink_w": 0.0,
+        "status": "fail",
+        "trace": {
+          "conditions": "072ac53a550746a8e25a03b6059e26eba62e4e30eaa99cccaa92cdd085fb98e3",
+          "copper": "606ff2746aaca47b4a761d87bdf70abbd56b8b92a0aaa2722fa01aa2614c7826",
+          "design": "f0cea75a68f27e1c0dc67636782151a89e7940c51ea7e55731343dfb600a450a",
+          "engine": "0.7.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+      "status": "fail"
+    },
+    {
+      "affected": [
+        "BUS",
+        "GND"
+      ],
+      "constraints": {
+        "max_drop_v": {
+          "margin": -4.9090118978894885e-05,
+          "status": "fail",
+          "target": {
+            "max": 0.00072
+          }
+        },
+        "rise_k": {
+          "margin": 6.238692232468875,
+          "status": "pass",
+          "target": {
+            "max": 30
+          }
+        }
+      },
+      "drc": "pass",
+      "electrical": {
+        "check_count": 15,
+        "checks": [],
+        "metrics": {
+          "v:BUS": 1.65
+        },
+        "numeric": {
+          "iterations": 1,
+          "kcl_a": 0.0,
+          "kvl_v": 0.0,
+          "lu_hits": 0,
+          "nodes": 1,
+          "nonzero": 3,
+          "order": 2,
+          "scaled_residual": 0.0,
+          "solves": 1
+        },
+        "op": "dc",
+        "status": "pass",
+        "topology": "pass",
+        "trace": {
+          "design": "365217e05e9b36b7e1e7a56ed2683e87845472fcdbd5fdab95ec451aad772b99",
+          "engine": "0.7.0",
+          "input": "856c174e0d5c381752303380d80ddce0c7af55248a8be55d1787f5d31bfb1dc1",
+          "model": "eir1",
+          "query": "5845191f16659e402613b278277a8ba342e5db12d794480952cea1262624cb3d",
+          "scope": "declared equivalent circuit only",
+          "temp_c": 25.0,
+          "units": "SI"
+        }
+      },
+      "erc": "pass",
+      "evidence": {
+        "conditions": "072ac53a550746a8e25a03b6059e26eba62e4e30eaa99cccaa92cdd085fb98e3",
+        "copper": "a68d76c76ab4285dbdd018d9e5d8a8a1981744516f24533e34ec0b021c641969",
+        "design": "365217e05e9b36b7e1e7a56ed2683e87845472fcdbd5fdab95ec451aad772b99",
+        "engine": "0.7.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "id": 4,
+      "level": 3,
+      "metrics": {
+        "copper_um": 140,
+        "effective_k_w": 47.981629021869246,
+        "loop_ohm": null,
+        "loss_w": 0.00021677883635608724,
+        "max_c": 48.76130776753112,
+        "max_drop_v": 0.0007690901189788949,
+        "max_forward_v": 0.00045832480462562933,
+        "max_ground_v": 0.0003125790802836647,
+        "min_load_v": 1.649230909881021,
+        "peak_a_mm2": 7.26538569394649,
+        "peak_via_a": 0.3000000000493315,
+        "rise_k": 23.761307767531125,
+        "thermal_w": 0.49521677883635645,
+        "trace_um": 14000,
+        "via_count": 14,
+        "weighted_via_h": 2.9952556461326803e-10
+      },
+      "physical": {
+        "action": "inspect port drops and limiting copper faces, refine pitch, test more copper",
+        "balance_w": 1.0369483049998962e-13,
+        "checks": {
+          "max_drop_v": {
+            "margin": -4.9090118978894885e-05,
+            "status": "fail",
+            "target": {
+              "max": 0.00072
+            }
+          },
+          "rise_k": {
+            "margin": 6.238692232468875,
+            "status": "pass",
+            "target": {
+              "max": 30
+            }
+          }
+        },
+        "cold_delta": {
+          "a": 2.995114577865949e-10,
+          "k": 4.39666081319956e-10
+        },
+        "compute_us": 543981,
+        "constraints": "fail",
+        "convected_w": 0.49521677883625276,
+        "feedback": {
+          "coupled": true,
+          "damping": 0.75,
+          "last_delta_a": 2.0301866106645083e-08,
+          "last_delta_k": 0.005803854000468789,
+          "rounds": 7
+        },
+        "flux_peak_w": [
+          [
+            20250,
+            11250,
+            1
+          ],
+          [
+            20250,
+            11250,
+            2
+          ],
+          0.05563978393914207
+        ],
+        "hotspot": [
+          18750,
+          20250,
+          1
+        ],
+        "level": 3,
+        "metrics": null,
+        "model_error_bound": null,
+        "numeric": {
+          "initial_inf": 2.014413795347475e-05,
+          "iterations": 48,
+          "nodes": 2240,
+          "nonzero": 14176,
+          "residual_inf": 1.7178809102232767e-12
+        },
+        "op": "coupled",
+        "power_w": {
+          "copper": 0.00021677883635608814,
+          "devices": 0.49500000000000005
+        },
+        "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+        "sink_w": 0.0,
+        "status": "fail",
+        "trace": {
+          "conditions": "072ac53a550746a8e25a03b6059e26eba62e4e30eaa99cccaa92cdd085fb98e3",
+          "copper": "a68d76c76ab4285dbdd018d9e5d8a8a1981744516f24533e34ec0b021c641969",
+          "design": "365217e05e9b36b7e1e7a56ed2683e87845472fcdbd5fdab95ec451aad772b99",
+          "engine": "0.7.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+      "status": "fail"
+    },
+    {
+      "affected": [
+        "BUS",
+        "GND"
+      ],
+      "constraints": {
+        "max_drop_v": {
+          "margin": 3.315503061777859e-05,
+          "status": "pass",
+          "target": {
+            "max": 0.00072
+          }
+        },
+        "rise_k": {
+          "margin": 6.423494965513612,
+          "status": "pass",
+          "target": {
+            "max": 30
+          }
+        }
+      },
+      "drc": "pass",
+      "electrical": {
+        "check_count": 15,
+        "checks": [],
+        "metrics": {
+          "v:BUS": 1.65
+        },
+        "numeric": {
+          "iterations": 1,
+          "kcl_a": 0.0,
+          "kvl_v": 0.0,
+          "lu_hits": 0,
+          "nodes": 1,
+          "nonzero": 3,
+          "order": 2,
+          "scaled_residual": 0.0,
+          "solves": 1
+        },
+        "op": "dc",
+        "status": "pass",
+        "topology": "pass",
+        "trace": {
+          "design": "395ba85b067cdb72a29e5888f72952f1cda0fdfef6bbb7a57f10e6f2a7e0da8e",
+          "engine": "0.7.0",
+          "input": "856c174e0d5c381752303380d80ddce0c7af55248a8be55d1787f5d31bfb1dc1",
+          "model": "eir1",
+          "query": "5845191f16659e402613b278277a8ba342e5db12d794480952cea1262624cb3d",
+          "scope": "declared equivalent circuit only",
+          "temp_c": 25.0,
+          "units": "SI"
+        }
+      },
+      "erc": "pass",
+      "evidence": {
+        "conditions": "072ac53a550746a8e25a03b6059e26eba62e4e30eaa99cccaa92cdd085fb98e3",
+        "copper": "0537d4dbffc9066a5dc9681882eb622727650aff8dccc7eb26c805ae3d80eac4",
+        "design": "395ba85b067cdb72a29e5888f72952f1cda0fdfef6bbb7a57f10e6f2a7e0da8e",
+        "engine": "0.7.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "id": 5,
+      "level": 3,
+      "metrics": {
+        "copper_um": 140,
+        "effective_k_w": 47.610311122810124,
+        "loop_ohm": null,
+        "loss_w": 0.00019745782948487364,
+        "max_c": 48.57650503448639,
+        "max_drop_v": 0.0006868449693822215,
+        "max_forward_v": 0.0004486440213757589,
+        "max_ground_v": 0.00023880322777444747,
+        "min_load_v": 1.6493131550306177,
+        "peak_a_mm2": 7.265441241582956,
+        "peak_via_a": 0.3000000000153312,
+        "rise_k": 23.576505034486388,
+        "thermal_w": 0.49519745782948416,
+        "trace_um": 14000,
+        "via_count": 25,
+        "weighted_via_h": 3.2487582642299253e-10
+      },
+      "physical": {
+        "balance_w": 1.1957101975212936e-13,
+        "checks": {
+          "max_drop_v": {
+            "margin": 3.315503061777859e-05,
+            "status": "pass",
+            "target": {
+              "max": 0.00072
+            }
+          },
+          "rise_k": {
+            "margin": 6.423494965513612,
+            "status": "pass",
+            "target": {
+              "max": 30
+            }
+          }
+        },
+        "cold_delta": {
+          "a": 1.4939924297685536e-10,
+          "k": 4.685745125243557e-10
+        },
+        "compute_us": 827979,
+        "constraints": "pass",
+        "convected_w": 0.4951974578293646,
+        "feedback": {
+          "coupled": true,
+          "damping": 0.75,
+          "last_delta_a": 2.0394525786920914e-08,
+          "last_delta_k": 0.005758480847248393,
+          "rounds": 7
+        },
+        "flux_peak_w": [
+          [
+            20250,
+            11250,
+            1
+          ],
+          [
+            20250,
+            11250,
+            2
+          ],
+          0.055193533160879084
+        ],
+        "hotspot": [
+          18750,
+          20250,
+          1
+        ],
+        "level": 3,
+        "metrics": null,
+        "model_error_bound": null,
+        "numeric": {
+          "initial_inf": 2.0144126390758688e-05,
+          "iterations": 44,
+          "nodes": 2240,
+          "nonzero": 14176,
+          "residual_inf": 3.987441941303432e-12
+        },
+        "op": "coupled",
+        "power_w": {
+          "copper": 0.00019745782948487627,
+          "devices": 0.49500000000000005
+        },
+        "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+        "sink_w": 0.0,
+        "status": "computed",
+        "trace": {
+          "conditions": "072ac53a550746a8e25a03b6059e26eba62e4e30eaa99cccaa92cdd085fb98e3",
+          "copper": "0537d4dbffc9066a5dc9681882eb622727650aff8dccc7eb26c805ae3d80eac4",
+          "design": "395ba85b067cdb72a29e5888f72952f1cda0fdfef6bbb7a57f10e6f2a7e0da8e",
+          "engine": "0.7.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+      "status": "computed"
+    },
+    {
+      "affected": [
+        "BUS",
+        "GND"
+      ],
+      "constraints": {
+        "max_drop_v": {
+          "margin": 3.124328928019954e-05,
+          "status": "pass",
+          "target": {
+            "max": 0.00072
+          }
+        },
+        "rise_k": {
+          "margin": 6.442870949201765,
+          "status": "pass",
+          "target": {
+            "max": 30
+          }
+        }
+      },
+      "drc": "pass",
+      "electrical": {
+        "check_count": 15,
+        "checks": [],
+        "metrics": {
+          "v:BUS": 1.65
+        },
+        "numeric": {
+          "iterations": 1,
+          "kcl_a": 0.0,
+          "kvl_v": 0.0,
+          "lu_hits": 0,
+          "nodes": 1,
+          "nonzero": 3,
+          "order": 2,
+          "scaled_residual": 0.0,
+          "solves": 1
+        },
+        "op": "dc",
+        "status": "pass",
+        "topology": "pass",
+        "trace": {
+          "design": "1ecdbb310dce731f1c37f2e7a3b6f28216da49344afbbc5203b9a756f3ca1f10",
+          "engine": "0.7.0",
+          "input": "856c174e0d5c381752303380d80ddce0c7af55248a8be55d1787f5d31bfb1dc1",
+          "model": "eir1",
+          "query": "5845191f16659e402613b278277a8ba342e5db12d794480952cea1262624cb3d",
+          "scope": "declared equivalent circuit only",
+          "temp_c": 25.0,
+          "units": "SI"
+        }
+      },
+      "erc": "pass",
+      "evidence": {
+        "conditions": "072ac53a550746a8e25a03b6059e26eba62e4e30eaa99cccaa92cdd085fb98e3",
+        "copper": "0a9ab5be40bcde420460bff78d8eb62962a203236c01d09e41c9158b239f474c",
+        "design": "1ecdbb310dce731f1c37f2e7a3b6f28216da49344afbbc5203b9a756f3ca1f10",
+        "engine": "0.7.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "id": 6,
+      "level": 3,
+      "metrics": {
+        "copper_um": 140,
+        "effective_k_w": 47.57113478083202,
+        "loop_ohm": null,
+        "loss_w": 0.000197963204574136,
+        "max_c": 48.55712905079824,
+        "max_drop_v": 0.0006887567107198005,
+        "max_forward_v": 0.00045192432673914266,
+        "max_ground_v": 0.00023773552461828283,
+        "min_load_v": 1.64931124328928,
+        "peak_a_mm2": 7.265332647708871,
+        "peak_via_a": 0.3000000000943242,
+        "rise_k": 23.557129050798235,
+        "thermal_w": 0.49519796320457293,
+        "trace_um": 14000,
+        "via_count": 34,
+        "weighted_via_h": 3.238047685340087e-10
+      },
+      "physical": {
+        "balance_w": 1.315059172668498e-13,
+        "checks": {
+          "max_drop_v": {
+            "margin": 3.124328928019954e-05,
+            "status": "pass",
+            "target": {
+              "max": 0.00072
+            }
+          },
+          "rise_k": {
+            "margin": 6.442870949201765,
+            "status": "pass",
+            "target": {
+              "max": 30
+            }
+          }
+        },
+        "cold_delta": {
+          "a": 1.4329967905978558e-10,
+          "k": 3.305764550987078e-10
+        },
+        "compute_us": 959473,
+        "constraints": "pass",
+        "convected_w": 0.4951979632044414,
+        "feedback": {
+          "coupled": true,
+          "damping": 0.75,
+          "last_delta_a": 2.0544358108817717e-08,
+          "last_delta_k": 0.005753755977426778,
+          "rounds": 7
+        },
+        "flux_peak_w": [
+          [
+            20250,
+            11250,
+            1
+          ],
+          [
+            20250,
+            11250,
+            2
+          ],
+          0.05562099734488605
+        ],
+        "hotspot": [
+          18750,
+          20250,
+          1
+        ],
+        "level": 3,
+        "metrics": null,
+        "model_error_bound": null,
+        "numeric": {
+          "initial_inf": 2.01441252183146e-05,
+          "iterations": 44,
+          "nodes": 2240,
+          "nonzero": 14176,
+          "residual_inf": 3.7735939590125e-12
+        },
+        "op": "coupled",
+        "power_w": {
+          "copper": 0.00019796320457413425,
+          "devices": 0.49500000000000005
+        },
+        "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+        "sink_w": 0.0,
+        "status": "computed",
+        "trace": {
+          "conditions": "072ac53a550746a8e25a03b6059e26eba62e4e30eaa99cccaa92cdd085fb98e3",
+          "copper": "0a9ab5be40bcde420460bff78d8eb62962a203236c01d09e41c9158b239f474c",
+          "design": "1ecdbb310dce731f1c37f2e7a3b6f28216da49344afbbc5203b9a756f3ca1f10",
+          "engine": "0.7.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+      "status": "computed"
+    },
+    {
+      "affected": [
+        "BUS",
+        "GND"
+      ],
+      "constraints": {
+        "max_drop_v": {
+          "margin": 3.436777403085405e-05,
+          "status": "pass",
+          "target": {
+            "max": 0.00072
+          }
+        },
+        "rise_k": {
+          "margin": 6.411918319074118,
+          "status": "pass",
+          "target": {
+            "max": 30
+          }
+        }
+      },
+      "drc": "pass",
+      "electrical": {
+        "check_count": 15,
+        "checks": [],
+        "metrics": {
+          "v:BUS": 1.65
+        },
+        "numeric": {
+          "iterations": 1,
+          "kcl_a": 0.0,
+          "kvl_v": 0.0,
+          "lu_hits": 0,
+          "nodes": 1,
+          "nonzero": 3,
+          "order": 2,
+          "scaled_residual": 0.0,
+          "solves": 1
+        },
+        "op": "dc",
+        "status": "pass",
+        "topology": "pass",
+        "trace": {
+          "design": "b48744cb610eb45d887bcdc0a321aa8079fef6f0779a5e31588c918fc20b1505",
+          "engine": "0.7.0",
+          "input": "856c174e0d5c381752303380d80ddce0c7af55248a8be55d1787f5d31bfb1dc1",
+          "model": "eir1",
+          "query": "5845191f16659e402613b278277a8ba342e5db12d794480952cea1262624cb3d",
+          "scope": "declared equivalent circuit only",
+          "temp_c": 25.0,
+          "units": "SI"
+        }
+      },
+      "erc": "pass",
+      "evidence": {
+        "conditions": "072ac53a550746a8e25a03b6059e26eba62e4e30eaa99cccaa92cdd085fb98e3",
+        "copper": "dd0eb68521801ecbee7b74446ee26a10b451ecda6776b9acd139b38d4bd6a40c",
+        "design": "b48744cb610eb45d887bcdc0a321aa8079fef6f0779a5e31588c918fc20b1505",
+        "engine": "0.7.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "id": 7,
+      "level": 3,
+      "metrics": {
+        "copper_um": 140,
+        "effective_k_w": 47.63372848918471,
+        "loop_ohm": null,
+        "loss_w": 0.00019704690514807697,
+        "max_c": 48.58808168092588,
+        "max_drop_v": 0.000685632225969146,
+        "max_forward_v": 0.0004457232193191098,
+        "max_ground_v": 0.00024064715150802843,
+        "min_load_v": 1.6493143677740307,
+        "peak_a_mm2": 7.265394982317502,
+        "peak_via_a": 0.299999999977402,
+        "rise_k": 23.58808168092588,
+        "thermal_w": 0.4951970469051479,
+        "trace_um": 14000,
+        "via_count": 14,
+        "weighted_via_h": 3.2565230405944466e-10
+      },
+      "physical": {
+        "balance_w": 1.0408340855860843e-13,
+        "checks": {
+          "max_drop_v": {
+            "margin": 3.436777403085405e-05,
+            "status": "pass",
+            "target": {
+              "max": 0.00072
+            }
+          },
+          "rise_k": {
+            "margin": 6.411918319074118,
+            "status": "pass",
+            "target": {
+              "max": 30
+            }
+          }
+        },
+        "cold_delta": {
+          "a": 1.2619449294113933e-10,
+          "k": 4.5354653366302955e-10
+        },
+        "compute_us": 741726,
+        "constraints": "pass",
+        "convected_w": 0.4951970469050438,
+        "feedback": {
+          "coupled": true,
+          "damping": 0.75,
+          "last_delta_a": 2.2508746422289505e-08,
+          "last_delta_k": 0.005761304101397968,
+          "rounds": 7
+        },
+        "flux_peak_w": [
+          [
+            20250,
+            11250,
+            1
+          ],
+          [
+            20250,
+            11250,
+            2
+          ],
+          0.055784834543247355
+        ],
+        "hotspot": [
+          18750,
+          20250,
+          1
+        ],
+        "level": 3,
+        "metrics": null,
+        "model_error_bound": null,
+        "numeric": {
+          "initial_inf": 2.0144127680331303e-05,
+          "iterations": 44,
+          "nodes": 2240,
+          "nonzero": 14176,
+          "residual_inf": 4.191205759188077e-12
+        },
+        "op": "coupled",
+        "power_w": {
+          "copper": 0.00019704690514807464,
+          "devices": 0.49500000000000005
+        },
+        "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+        "sink_w": 0.0,
+        "status": "computed",
+        "trace": {
+          "conditions": "072ac53a550746a8e25a03b6059e26eba62e4e30eaa99cccaa92cdd085fb98e3",
+          "copper": "dd0eb68521801ecbee7b74446ee26a10b451ecda6776b9acd139b38d4bd6a40c",
+          "design": "b48744cb610eb45d887bcdc0a321aa8079fef6f0779a5e31588c918fc20b1505",
+          "engine": "0.7.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+      "status": "computed"
+    },
+    {
+      "error": "E_FROZEN J1",
+      "id": 8,
+      "status": "rejected"
+    },
+    {
+      "affected": [
+        "BUS"
+      ],
+      "constraints": {
+        "max_drop_v": {
+          "margin": -3.761632447205391e-05,
+          "status": "fail",
+          "target": {
+            "max": 0.00072
+          }
+        },
+        "rise_k": {
+          "margin": 6.26373845243824,
+          "status": "pass",
+          "target": {
+            "max": 30
+          }
+        }
+      },
+      "drc": "pass",
+      "electrical": {
+        "check_count": 15,
+        "checks": [],
+        "metrics": {
+          "v:BUS": 1.65
+        },
+        "numeric": {
+          "iterations": 1,
+          "kcl_a": 0.0,
+          "kvl_v": 0.0,
+          "lu_hits": 0,
+          "nodes": 1,
+          "nonzero": 3,
+          "order": 2,
+          "scaled_residual": 0.0,
+          "solves": 1
+        },
+        "op": "dc",
+        "status": "pass",
+        "topology": "pass",
+        "trace": {
+          "design": "149f825b1f9bc011c503c2c7a372b44661ca60f713a930209f7c0892eb86653d",
+          "engine": "0.7.0",
+          "input": "856c174e0d5c381752303380d80ddce0c7af55248a8be55d1787f5d31bfb1dc1",
+          "model": "eir1",
+          "query": "5845191f16659e402613b278277a8ba342e5db12d794480952cea1262624cb3d",
+          "scope": "declared equivalent circuit only",
+          "temp_c": 25.0,
+          "units": "SI"
+        }
+      },
+      "erc": "pass",
+      "evidence": {
+        "conditions": "072ac53a550746a8e25a03b6059e26eba62e4e30eaa99cccaa92cdd085fb98e3",
+        "copper": "da9a0e062ce35c0268056cd4788420d07cd6601f281a07ea42f7d7927dc8ae43",
+        "design": "149f825b1f9bc011c503c2c7a372b44661ca60f713a930209f7c0892eb86653d",
+        "engine": "0.7.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "id": 9,
+      "level": 3,
+      "metrics": {
+        "copper_um": 140,
+        "effective_k_w": 47.93178904721592,
+        "loop_ohm": null,
+        "loss_w": 0.00020917160383855576,
+        "max_c": 48.73626154756176,
+        "max_drop_v": 0.000757616324472054,
+        "max_forward_v": 0.000445771171621824,
+        "max_ground_v": 0.0003125796583604286,
+        "min_load_v": 1.649242383675528,
+        "peak_a_mm2": 7.2653865211808295,
+        "peak_via_a": 0.30000000007409794,
+        "rise_k": 23.73626154756176,
+        "thermal_w": 0.495209171603839,
+        "trace_um": 14000,
+        "via_count": 14,
+        "weighted_via_h": 2.995255646975951e-10
+      },
+      "physical": {
+        "action": "inspect port drops and limiting copper faces, refine pitch, test more copper",
+        "balance_w": 5.3790305543088834e-14,
+        "checks": {
+          "max_drop_v": {
+            "margin": -3.761632447205391e-05,
+            "status": "fail",
+            "target": {
+              "max": 0.00072
+            }
+          },
+          "rise_k": {
+            "margin": 6.26373845243824,
+            "status": "pass",
+            "target": {
+              "max": 30
+            }
+          }
+        },
+        "cold_delta": {
+          "a": 1.877103472658348e-10,
+          "k": 5.012665837966779e-10
+        },
+        "compute_us": 548739,
+        "constraints": "fail",
+        "convected_w": 0.4952091716037852,
+        "feedback": {
+          "coupled": true,
+          "damping": 0.75,
+          "last_delta_a": 2.027566339130038e-08,
+          "last_delta_k": 0.005797615347127305,
+          "rounds": 7
+        },
+        "flux_peak_w": [
+          [
+            20250,
+            11250,
+            1
+          ],
+          [
+            20250,
+            11250,
+            2
+          ],
+          0.05557743831677944
+        ],
+        "hotspot": [
+          18750,
+          20250,
+          1
+        ],
+        "level": 3,
+        "metrics": null,
+        "model_error_bound": null,
+        "numeric": {
+          "initial_inf": 2.0144129310138703e-05,
+          "iterations": 47,
+          "nodes": 2240,
+          "nonzero": 14176,
+          "residual_inf": 3.1528745543171754e-12
+        },
+        "op": "coupled",
+        "power_w": {
+          "copper": 0.00020917160383855183,
+          "devices": 0.49500000000000005
+        },
+        "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+        "sink_w": 0.0,
+        "status": "fail",
+        "trace": {
+          "conditions": "072ac53a550746a8e25a03b6059e26eba62e4e30eaa99cccaa92cdd085fb98e3",
+          "copper": "da9a0e062ce35c0268056cd4788420d07cd6601f281a07ea42f7d7927dc8ae43",
+          "design": "149f825b1f9bc011c503c2c7a372b44661ca60f713a930209f7c0892eb86653d",
+          "engine": "0.7.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+      "status": "fail"
+    },
+    {
+      "affected": [
+        "BUS"
+      ],
+      "constraints": {
+        "max_drop_v": {
+          "margin": -2.679757652977808e-05,
+          "status": "fail",
+          "target": {
+            "max": 0.00072
+          }
+        },
+        "rise_k": {
+          "margin": 6.263764210461037,
+          "status": "pass",
+          "target": {
+            "max": 30
+          }
+        }
+      },
+      "drc": "pass",
+      "electrical": {
+        "check_count": 15,
+        "checks": [],
+        "metrics": {
+          "v:BUS": 1.65
+        },
+        "numeric": {
+          "iterations": 1,
+          "kcl_a": 0.0,
+          "kvl_v": 0.0,
+          "lu_hits": 0,
+          "nodes": 1,
+          "nonzero": 3,
+          "order": 2,
+          "scaled_residual": 0.0,
+          "solves": 1
+        },
+        "op": "dc",
+        "status": "pass",
+        "topology": "pass",
+        "trace": {
+          "design": "22824d5fb2579f7f279d53319482cf2b3b50c9ca016780c62dddcec43da7c0d3",
+          "engine": "0.7.0",
+          "input": "856c174e0d5c381752303380d80ddce0c7af55248a8be55d1787f5d31bfb1dc1",
+          "model": "eir1",
+          "query": "5845191f16659e402613b278277a8ba342e5db12d794480952cea1262624cb3d",
+          "scope": "declared equivalent circuit only",
+          "temp_c": 25.0,
+          "units": "SI"
+        }
+      },
+      "erc": "pass",
+      "evidence": {
+        "conditions": "072ac53a550746a8e25a03b6059e26eba62e4e30eaa99cccaa92cdd085fb98e3",
+        "copper": "9076448d8add96daf911e7265738c6e1060dae025d60015bf82ba84fc5e8b17f",
+        "design": "22824d5fb2579f7f279d53319482cf2b3b50c9ca016780c62dddcec43da7c0d3",
+        "engine": "0.7.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "id": 10,
+      "level": 3,
+      "metrics": {
+        "copper_um": 140,
+        "effective_k_w": 47.9318417568672,
+        "loop_ohm": null,
+        "loss_w": 0.00020808964404745296,
+        "max_c": 48.736235789538966,
+        "max_drop_v": 0.0007467975765297781,
+        "max_forward_v": 0.0004349511032029976,
+        "max_ground_v": 0.00031257952539297257,
+        "min_load_v": 1.64925320242347,
+        "peak_a_mm2": 7.2653855517799455,
+        "peak_via_a": 0.30000000007438377,
+        "rise_k": 23.736235789538963,
+        "thermal_w": 0.4952080896440469,
+        "trace_um": 14000,
+        "via_count": 14,
+        "weighted_via_h": 2.995255646956339e-10
+      },
+      "physical": {
+        "action": "inspect port drops and limiting copper faces, refine pitch, test more copper",
+        "balance_w": 5.35682609381638e-14,
+        "checks": {
+          "max_drop_v": {
+            "margin": -2.679757652977808e-05,
+            "status": "fail",
+            "target": {
+              "max": 0.00072
+            }
+          },
+          "rise_k": {
+            "margin": 6.263764210461037,
+            "status": "pass",
+            "target": {
+              "max": 30
+            }
+          }
+        },
+        "cold_delta": {
+          "a": 1.8798518297558076e-10,
+          "k": 5.007407821722154e-10
+        },
+        "compute_us": 564008,
+        "constraints": "fail",
+        "convected_w": 0.4952080896439933,
+        "feedback": {
+          "coupled": true,
+          "damping": 0.75,
+          "last_delta_a": 2.02909231812598e-08,
+          "last_delta_k": 0.005797596094968327,
+          "rounds": 7
+        },
+        "flux_peak_w": [
+          [
+            20250,
+            11250,
+            1
+          ],
+          [
+            20250,
+            11250,
+            2
+          ],
+          0.05557743654713832
+        ],
+        "hotspot": [
+          18750,
+          20250,
+          1
+        ],
+        "level": 3,
+        "metrics": null,
+        "model_error_bound": null,
+        "numeric": {
+          "initial_inf": 2.0144129291264912e-05,
+          "iterations": 47,
+          "nodes": 2240,
+          "nonzero": 14176,
+          "residual_inf": 3.1461378641184368e-12
+        },
+        "op": "coupled",
+        "power_w": {
+          "copper": 0.0002080896440474513,
+          "devices": 0.49500000000000005
+        },
+        "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+        "sink_w": 0.0,
+        "status": "fail",
+        "trace": {
+          "conditions": "072ac53a550746a8e25a03b6059e26eba62e4e30eaa99cccaa92cdd085fb98e3",
+          "copper": "9076448d8add96daf911e7265738c6e1060dae025d60015bf82ba84fc5e8b17f",
+          "design": "22824d5fb2579f7f279d53319482cf2b3b50c9ca016780c62dddcec43da7c0d3",
+          "engine": "0.7.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+      "status": "fail"
+    },
+    {
+      "affected": [
+        "BUS"
+      ],
+      "constraints": {
+        "max_drop_v": {
+          "margin": -1.7174155854913294e-05,
+          "status": "fail",
+          "target": {
+            "max": 0.00072
+          }
+        },
+        "rise_k": {
+          "margin": 6.2692693343780945,
+          "status": "pass",
+          "target": {
+            "max": 30
+          }
+        }
+      },
+      "drc": "pass",
+      "electrical": {
+        "check_count": 15,
+        "checks": [],
+        "metrics": {
+          "v:BUS": 1.65
+        },
+        "numeric": {
+          "iterations": 1,
+          "kcl_a": 0.0,
+          "kvl_v": 0.0,
+          "lu_hits": 0,
+          "nodes": 1,
+          "nonzero": 3,
+          "order": 2,
+          "scaled_residual": 0.0,
+          "solves": 1
+        },
+        "op": "dc",
+        "status": "pass",
+        "topology": "pass",
+        "trace": {
+          "design": "1af2414fcefba1a12ca7898070c6201c11edeea27a2543772193b7c23ed68626",
+          "engine": "0.7.0",
+          "input": "856c174e0d5c381752303380d80ddce0c7af55248a8be55d1787f5d31bfb1dc1",
+          "model": "eir1",
+          "query": "5845191f16659e402613b278277a8ba342e5db12d794480952cea1262624cb3d",
+          "scope": "declared equivalent circuit only",
+          "temp_c": 25.0,
+          "units": "SI"
+        }
+      },
+      "erc": "pass",
+      "evidence": {
+        "conditions": "072ac53a550746a8e25a03b6059e26eba62e4e30eaa99cccaa92cdd085fb98e3",
+        "copper": "0f5d04975d27d9ac00bde828f8eba8306b4791a9a610962cd7679ba88d5f28a7",
+        "design": "1af2414fcefba1a12ca7898070c6201c11edeea27a2543772193b7c23ed68626",
+        "engine": "0.7.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "id": 11,
+      "level": 3,
+      "metrics": {
+        "copper_um": 140,
+        "effective_k_w": 47.9210783588715,
+        "loop_ohm": null,
+        "loss_w": 0.00020443776133659297,
+        "max_c": 48.730730665621905,
+        "max_drop_v": 0.0007371741558549133,
+        "max_forward_v": 0.00042533040452413416,
+        "max_ground_v": 0.00031257823663684574,
+        "min_load_v": 1.649262825844145,
+        "peak_a_mm2": 7.265390643878822,
+        "peak_via_a": 0.3000000000509056,
+        "rise_k": 23.730730665621905,
+        "thermal_w": 0.49520443776133644,
+        "trace_um": 14000,
+        "via_count": 14,
+        "weighted_via_h": 2.995255646600542e-10
+      },
+      "physical": {
+        "action": "inspect port drops and limiting copper faces, refine pitch, test more copper",
+        "balance_w": 5.234701561107613e-14,
+        "checks": {
+          "max_drop_v": {
+            "margin": -1.7174155854913294e-05,
+            "status": "fail",
+            "target": {
+              "max": 0.00072
+            }
+          },
+          "rise_k": {
+            "margin": 6.2692693343780945,
+            "status": "pass",
+            "target": {
+              "max": 30
+            }
+          }
+        },
+        "cold_delta": {
+          "a": 1.643684632846032e-10,
+          "k": 4.993339075554104e-10
+        },
+        "compute_us": 566232,
+        "constraints": "fail",
+        "convected_w": 0.4952044377612841,
+        "feedback": {
+          "coupled": true,
+          "damping": 0.75,
+          "last_delta_a": 2.0246807567320113e-08,
+          "last_delta_k": 0.005796192638968023,
+          "rounds": 7
+        },
+        "flux_peak_w": [
+          [
+            20250,
+            11250,
+            1
+          ],
+          [
+            20250,
+            11250,
+            2
+          ],
+          0.05541584063570146
+        ],
+        "hotspot": [
+          18750,
+          20250,
+          1
+        ],
+        "level": 3,
+        "metrics": null,
+        "model_error_bound": null,
+        "numeric": {
+          "initial_inf": 2.0144128672648642e-05,
+          "iterations": 47,
+          "nodes": 2240,
+          "nonzero": 14176,
+          "residual_inf": 3.1774284809174547e-12
+        },
+        "op": "coupled",
+        "power_w": {
+          "copper": 0.00020443776133659237,
+          "devices": 0.49500000000000005
+        },
+        "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+        "sink_w": 0.0,
+        "status": "fail",
+        "trace": {
+          "conditions": "072ac53a550746a8e25a03b6059e26eba62e4e30eaa99cccaa92cdd085fb98e3",
+          "copper": "0f5d04975d27d9ac00bde828f8eba8306b4791a9a610962cd7679ba88d5f28a7",
+          "design": "1af2414fcefba1a12ca7898070c6201c11edeea27a2543772193b7c23ed68626",
+          "engine": "0.7.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+      "status": "fail"
+    }
+  ]
+}

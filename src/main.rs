@@ -16,6 +16,7 @@ mod lang;
 mod mcp;
 mod model;
 mod modules;
+mod physics;
 mod place;
 mod quality;
 mod readback;
@@ -35,7 +36,7 @@ use std::{
     process::ExitCode,
 };
 
-const USAGE: &str = "aieda sim FILE [JSON] | simout FILE JSON NEW_DIR | simcheck DIR | synthesize JSON | spec [analog|mcu] | catalog [list|seal MPN|MPN [FIELD]] | footprint SPEC [ROT] | erc FILE | place FILE | eval FILE | profile FILE | stack FILE | quality FILE | space FILE JSON | repair FILE | analyze FILE | edit FILE JSON | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to place, eval, inspect or export to replay a candidate.";
+const USAGE: &str = "aieda field JSON | physics FILE JSON | sim FILE [JSON] | simout FILE JSON NEW_DIR | simcheck DIR | synthesize JSON | spec [analog|mcu] | catalog [list|seal MPN|MPN [FIELD]] | footprint SPEC [ROT] | erc FILE | place FILE | eval FILE | profile FILE | stack FILE | quality FILE | space FILE JSON | repair FILE | analyze FILE | edit FILE JSON | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to place, eval, inspect, physics or export to replay a candidate.";
 fn cli(args: &[String]) -> Res<Value> {
     let read = |file: &str| -> Res<String> {
         let mut text = String::new();
@@ -55,14 +56,16 @@ fn cli(args: &[String]) -> Res<Value> {
     };
     let mut params = args.to_vec();
     let mut id = None;
-    if params
-        .first()
-        .is_some_and(|s| matches!(s.as_str(), "eval" | "inspect" | "export" | "place"))
-        && let Some(i) = params
-            .iter()
-            .enumerate()
-            .skip(2)
-            .find_map(|(i, s)| (s == "--variant").then_some(i))
+    if params.first().is_some_and(|s| {
+        matches!(
+            s.as_str(),
+            "eval" | "inspect" | "export" | "place" | "physics"
+        )
+    }) && let Some(i) = params
+        .iter()
+        .enumerate()
+        .skip(2)
+        .find_map(|(i, s)| (s == "--variant").then_some(i))
     {
         id = Some(
             params
@@ -83,6 +86,8 @@ fn cli(args: &[String]) -> Res<Value> {
         Snapshot::build(code, None)
     };
     match args {
+        [cmd, arg] if cmd == "field" => physics::cli(None, arg),
+        [cmd, file, arg] if cmd == "physics" => physics::cli(Some(&load(file)?), arg),
         [cmd, dir] if cmd == "simcheck" => electric::verify(Path::new(dir)),
         [cmd, file, query, dir] if cmd == "simout" => {
             electric::export(&read(file)?, query, Path::new(dir))
@@ -198,7 +203,10 @@ fn main() -> ExitCode {
         _ => match cli(&args) {
             Ok(v) => {
                 println!("{v}");
-                if v["status"] == "fail" {
+                if v["status"] == "fail"
+                    || matches!(args.first().map(String::as_str), Some("physics" | "field"))
+                        && (v.get("error").is_some() || v["status"] == "unconverged")
+                {
                     return ExitCode::FAILURE;
                 }
             }

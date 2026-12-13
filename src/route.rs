@@ -1,4 +1,5 @@
 use crate::model::*;
+mod pair;
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, BinaryHeap};
 
@@ -174,7 +175,6 @@ impl<'a> Grid<'a> {
             forbidden_vias,
         }
     }
-    #[cfg(test)]
     fn valid(&self, s: Shape, l: Layer) -> bool {
         self.penalty(s, l) == Some(0)
     }
@@ -1194,6 +1194,8 @@ pub fn timed(b: Board, prev: Option<&Design>, timing: &mut serde_json::Value) ->
     let mut todo = BTreeSet::new();
     let mut strict_caps = BTreeSet::new();
     let mut reopened = BTreeSet::new();
+    let mut regrouped = false;
+    let mut epoch = local;
     for attempt in 0..local + rounds {
         let negotiate = b.rules.optimize && attempt >= local;
         if negotiate && attempt == local {
@@ -1210,7 +1212,16 @@ pub fn timed(b: Board, prev: Option<&Design>, timing: &mut serde_json::Value) ->
         }
         work.attempts += 1;
         let mut failure = None;
+        let mut paired = BTreeSet::new();
         for name in &order {
+            if b.stack.paths.get(name).is_some_and(|p| p.sync) {
+                if !paired.contains(name) {
+                    let mate = pair::run(&b, &mut done, name, &mut budget, &search)?;
+                    work.rerouted.extend([name.clone(), mate.clone()]);
+                    paired.insert(mate);
+                }
+                continue;
+            }
             if negotiate {
                 if !todo.contains(name) {
                     continue;
@@ -1224,7 +1235,7 @@ pub fn timed(b: Board, prev: Option<&Design>, timing: &mut serde_json::Value) ->
             let mut grid = Grid::new(&b, &done, name);
             if negotiate {
                 grid.strict_caps.clone_from(&strict_caps);
-                grid.pressure = (6500 + (attempt - local) as u64 * 1000).min(27000)
+                grid.pressure = (6500 + (attempt - epoch) as u64 * 1000).min(27000)
             }
             work.rerouted.push(name.clone());
             if attempt == 0
@@ -1289,6 +1300,47 @@ pub fn timed(b: Board, prev: Option<&Design>, timing: &mut serde_json::Value) ->
                     done.len(),
                     limit - budget
                 )
+            }
+            if negotiate
+                && !regrouped
+                && budget > 0
+                && attempt + 1 < local + rounds
+                && msg.starts_with("E_ROUTE")
+                && reopened.contains(&failed)
+            {
+                // After repeated surface lockout keep verified pair corridors and
+                // backtrack flexible spokes in short-access order. No new budget.
+                regrouped = true;
+                epoch = attempt + 1;
+                reopened.clear();
+                let count = done.len();
+                done.retain(|n, _| b.constraints.partner(n).is_some());
+                work.ripped += count - done.len();
+                todo = order
+                    .iter()
+                    .filter(|n| !done.contains_key(*n))
+                    .cloned()
+                    .collect();
+                search.history.fill(0);
+                order.sort_by_key(|n| {
+                    let ids = &b.nets[n];
+                    let span = ids
+                        .iter()
+                        .map(|&i| b.pads[i].at.taxicab(b.pads[ids[0]].at))
+                        .max()
+                        .unwrap();
+                    (
+                        Reverse(b.stack.paths.get(n).map_or(0, |p| p.priority)),
+                        !b.constraints.top.contains(n),
+                        !b.electrical.links.iter().any(|link| &link.rail == n),
+                        !b.constraints.related(n).any(|_| true),
+                        b.constraints.class(n).is_some_and(|c| c.power),
+                        span / (b.rules.grid * 8),
+                        ids.len(),
+                        n.clone(),
+                    )
+                });
+                continue;
             }
             if negotiate || attempt == local + rounds - 1 || budget == 0 {
                 return Err(format!(

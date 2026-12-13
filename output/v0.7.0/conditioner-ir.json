@@ -1,0 +1,1457 @@
+{
+  "assumptions": {
+    "extra": [
+      [
+        "VinSig",
+        "V",
+        "SENSOR",
+        "GND",
+        1.65,
+        {
+          "ac": 1,
+          "wave": {
+            "amplitude": 0.5,
+            "frequency": 100,
+            "type": "sine"
+          }
+        }
+      ],
+      [
+        "ADCload",
+        "in",
+        "ADC",
+        "GND",
+        "1MOhm"
+      ]
+    ],
+    "mode": "powered, low-frequency, ADC high-Z approximation"
+  },
+  "design": "2409c8e88c9d2936e6588b94f096d75bfba2a504af191f6e27994d297cce140e",
+  "devices": {
+    "C1": "C2012X7R1C225K125AB",
+    "C2": "C2012X7R1C225K125AB",
+    "C3": "C2012X7R2A104K125AA",
+    "C4": "C2012X7R1C105K125AA",
+    "C5": "C2012X7R2A104K125AA",
+    "C6": "C2012X7R2A104K125AA",
+    "C7": "C2012X7R2A104K125AA",
+    "D1": "BAT54SLT1G",
+    "J1": "TSW-102-07-G-D",
+    "J2": "TSW-102-07-G-D",
+    "J3": "TSW-103-07-G-D",
+    "R1": "CRCW080510K0FKEA",
+    "R2": "CRCW080510K0FKEA",
+    "R3": "CRCW08051K00FKEA",
+    "R4": "CRCW080510K0FKEA",
+    "R5": "CRCW080510K0FKEA",
+    "R6": "CRCW08051K00FKEA",
+    "U1": "TLV75533PDBVR",
+    "U2": "TLV9002IDR"
+  },
+  "domains": {
+    "V33": {
+      "input": "VIN",
+      "pin": "U1.5",
+      "regulator": "U1",
+      "v": 3.3
+    },
+    "VIN": {
+      "pin": "J1.1",
+      "v": 5.0
+    }
+  },
+  "erc": {
+    "board": "conditioner",
+    "bypass": [
+      {
+        "layer": 1,
+        "max_center_um": 3000,
+        "max_trace_um": 4000,
+        "net": "VIN",
+        "pins": [
+          "U1.1",
+          "C1.1"
+        ]
+      },
+      {
+        "layer": 1,
+        "max_center_um": 3000,
+        "max_trace_um": 4000,
+        "net": "V33",
+        "pins": [
+          "U1.5",
+          "C2.1"
+        ]
+      },
+      {
+        "layer": 1,
+        "max_center_um": 3500,
+        "max_trace_um": 4500,
+        "net": "V33",
+        "pins": [
+          "U2.8",
+          "C3.1"
+        ]
+      }
+    ],
+    "devices": {
+      "C1": "C2012X7R1C225K125AB",
+      "C2": "C2012X7R1C225K125AB",
+      "C3": "C2012X7R2A104K125AA",
+      "C4": "C2012X7R1C105K125AA",
+      "C5": "C2012X7R2A104K125AA",
+      "C6": "C2012X7R2A104K125AA",
+      "C7": "C2012X7R2A104K125AA",
+      "D1": "BAT54SLT1G",
+      "J1": "TSW-102-07-G-D",
+      "J2": "TSW-102-07-G-D",
+      "J3": "TSW-103-07-G-D",
+      "R1": "CRCW080510K0FKEA",
+      "R2": "CRCW080510K0FKEA",
+      "R3": "CRCW08051K00FKEA",
+      "R4": "CRCW080510K0FKEA",
+      "R5": "CRCW080510K0FKEA",
+      "R6": "CRCW08051K00FKEA",
+      "U1": "TLV75533PDBVR",
+      "U2": "TLV9002IDR"
+    },
+    "issues": [],
+    "physical_checked": false,
+    "pins": [
+      {
+        "name": "A",
+        "net": "VIN",
+        "pin": "C1.1",
+        "role": "passive"
+      },
+      {
+        "name": "B",
+        "net": "GND",
+        "pin": "C1.2",
+        "role": "passive"
+      },
+      {
+        "name": "A",
+        "net": "V33",
+        "pin": "C2.1",
+        "role": "passive"
+      },
+      {
+        "name": "B",
+        "net": "GND",
+        "pin": "C2.2",
+        "role": "passive"
+      },
+      {
+        "name": "A",
+        "net": "V33",
+        "pin": "C3.1",
+        "role": "passive"
+      },
+      {
+        "name": "B",
+        "net": "GND",
+        "pin": "C3.2",
+        "role": "passive"
+      },
+      {
+        "name": "A",
+        "net": "MID",
+        "pin": "C4.1",
+        "role": "passive"
+      },
+      {
+        "name": "B",
+        "net": "GND",
+        "pin": "C4.2",
+        "role": "passive"
+      },
+      {
+        "name": "A",
+        "net": "CLAMP",
+        "pin": "C5.1",
+        "role": "passive"
+      },
+      {
+        "name": "B",
+        "net": "GND",
+        "pin": "C5.2",
+        "role": "passive"
+      },
+      {
+        "name": "A",
+        "net": "INV",
+        "pin": "C6.1",
+        "role": "passive"
+      },
+      {
+        "name": "B",
+        "net": "FILTER",
+        "pin": "C6.2",
+        "role": "passive"
+      },
+      {
+        "name": "A",
+        "net": "ADC",
+        "pin": "C7.1",
+        "role": "passive"
+      },
+      {
+        "name": "B",
+        "net": "GND",
+        "pin": "C7.2",
+        "role": "passive"
+      },
+      {
+        "name": "A",
+        "net": "GND",
+        "pin": "D1.1",
+        "role": "passive"
+      },
+      {
+        "name": "K",
+        "net": "V33",
+        "pin": "D1.2",
+        "role": "passive"
+      },
+      {
+        "name": "MID",
+        "net": "CLAMP",
+        "pin": "D1.3",
+        "role": "passive"
+      },
+      {
+        "mv": 5000,
+        "name": "P1",
+        "net": "VIN",
+        "pin": "J1.1",
+        "role": "source"
+      },
+      {
+        "name": "P2",
+        "net": "GND",
+        "pin": "J1.2",
+        "role": "ground"
+      },
+      {
+        "name": "P3",
+        "net": "VIN",
+        "pin": "J1.3",
+        "role": "passive"
+      },
+      {
+        "name": "P4",
+        "net": "GND",
+        "pin": "J1.4",
+        "role": "passive"
+      },
+      {
+        "name": "P1",
+        "net": "SENSOR",
+        "pin": "J2.1",
+        "role": "output"
+      },
+      {
+        "name": "P2",
+        "net": "GND",
+        "pin": "J2.2",
+        "role": "passive"
+      },
+      {
+        "name": "P3",
+        "net": null,
+        "pin": "J2.3",
+        "role": "passive"
+      },
+      {
+        "name": "P4",
+        "net": "GND",
+        "pin": "J2.4",
+        "role": "passive"
+      },
+      {
+        "name": "P1",
+        "net": "ADC",
+        "pin": "J3.1",
+        "role": "input"
+      },
+      {
+        "name": "P2",
+        "net": "GND",
+        "pin": "J3.2",
+        "role": "passive"
+      },
+      {
+        "name": "P3",
+        "net": "REF",
+        "pin": "J3.3",
+        "role": "input"
+      },
+      {
+        "name": "P4",
+        "net": "GND",
+        "pin": "J3.4",
+        "role": "passive"
+      },
+      {
+        "name": "P5",
+        "net": "V33",
+        "pin": "J3.5",
+        "role": "passive"
+      },
+      {
+        "name": "P6",
+        "net": "GND",
+        "pin": "J3.6",
+        "role": "passive"
+      },
+      {
+        "name": "A",
+        "net": "V33",
+        "pin": "R1.1",
+        "role": "passive"
+      },
+      {
+        "name": "B",
+        "net": "MID",
+        "pin": "R1.2",
+        "role": "passive"
+      },
+      {
+        "name": "A",
+        "net": "MID",
+        "pin": "R2.1",
+        "role": "passive"
+      },
+      {
+        "name": "B",
+        "net": "GND",
+        "pin": "R2.2",
+        "role": "passive"
+      },
+      {
+        "name": "A",
+        "net": "SENSOR",
+        "pin": "R3.1",
+        "role": "passive"
+      },
+      {
+        "name": "B",
+        "net": "CLAMP",
+        "pin": "R3.2",
+        "role": "passive"
+      },
+      {
+        "name": "A",
+        "net": "CLAMP",
+        "pin": "R4.1",
+        "role": "passive"
+      },
+      {
+        "name": "B",
+        "net": "INV",
+        "pin": "R4.2",
+        "role": "passive"
+      },
+      {
+        "name": "A",
+        "net": "INV",
+        "pin": "R5.1",
+        "role": "passive"
+      },
+      {
+        "name": "B",
+        "net": "FILTER",
+        "pin": "R5.2",
+        "role": "passive"
+      },
+      {
+        "name": "A",
+        "net": "FILTER",
+        "pin": "R6.1",
+        "role": "passive"
+      },
+      {
+        "name": "B",
+        "net": "ADC",
+        "pin": "R6.2",
+        "role": "passive"
+      },
+      {
+        "name": "IN",
+        "net": "VIN",
+        "pin": "U1.1",
+        "role": "power_in"
+      },
+      {
+        "name": "GND",
+        "net": "GND",
+        "pin": "U1.2",
+        "role": "ground_in"
+      },
+      {
+        "name": "EN",
+        "net": "VIN",
+        "pin": "U1.3",
+        "role": "input"
+      },
+      {
+        "name": "NC",
+        "net": null,
+        "pin": "U1.4",
+        "role": "nc"
+      },
+      {
+        "mv": 3300,
+        "name": "OUT",
+        "net": "V33",
+        "pin": "U1.5",
+        "role": "source"
+      },
+      {
+        "name": "OUTA",
+        "net": "REF",
+        "pin": "U2.1",
+        "role": "output"
+      },
+      {
+        "name": "INA_N",
+        "net": "REF",
+        "pin": "U2.2",
+        "role": "input"
+      },
+      {
+        "name": "INA_P",
+        "net": "MID",
+        "pin": "U2.3",
+        "role": "input"
+      },
+      {
+        "name": "VSS",
+        "net": "GND",
+        "pin": "U2.4",
+        "role": "ground_in"
+      },
+      {
+        "name": "INB_P",
+        "net": "REF",
+        "pin": "U2.5",
+        "role": "input"
+      },
+      {
+        "name": "INB_N",
+        "net": "INV",
+        "pin": "U2.6",
+        "role": "input"
+      },
+      {
+        "name": "OUTB",
+        "net": "FILTER",
+        "pin": "U2.7",
+        "role": "output"
+      },
+      {
+        "name": "VDD",
+        "net": "V33",
+        "pin": "U2.8",
+        "role": "power_in"
+      }
+    ],
+    "pullups": {
+      "MID": [
+        "R1"
+      ]
+    },
+    "release": false,
+    "scope": "declared_roles_and_topology",
+    "status": "pass"
+  },
+  "features": [
+    [
+      "regulator_output",
+      "V33",
+      "U1.5"
+    ],
+    [
+      "supply_input",
+      "VIN",
+      "J1.1"
+    ],
+    [
+      "decoupling",
+      "VIN",
+      "C1",
+      2.2e-06
+    ],
+    [
+      "decoupling",
+      "V33",
+      "C2",
+      2.2e-06
+    ],
+    [
+      "decoupling",
+      "V33",
+      "C3",
+      1.0000000000000001e-07
+    ],
+    [
+      "pull_up",
+      "MID",
+      "R1",
+      10000.0,
+      "V33"
+    ],
+    [
+      "rc",
+      "MID",
+      "R1",
+      0.01,
+      "V33",
+      "C4"
+    ],
+    [
+      "divider",
+      "MID",
+      "R1",
+      0.5,
+      "V33",
+      "R2"
+    ],
+    [
+      "pull_down",
+      "MID",
+      "R2",
+      10000.0,
+      "GND"
+    ],
+    [
+      "rc",
+      "MID",
+      "R2",
+      0.01,
+      "GND",
+      "C4"
+    ],
+    [
+      "rc",
+      "CLAMP",
+      "R3",
+      0.0001,
+      "SENSOR",
+      "C5"
+    ],
+    [
+      "rc",
+      "CLAMP",
+      "R4",
+      0.001,
+      "INV",
+      "C5"
+    ],
+    [
+      "rc",
+      "ADC",
+      "R6",
+      0.0001,
+      "FILTER",
+      "C7"
+    ]
+  ],
+  "ground": "GND",
+  "leds": [],
+  "loads": [
+    [
+      "U1",
+      "VIN",
+      [
+        4000,
+        5500
+      ],
+      "IN"
+    ],
+    [
+      "U2",
+      "V33",
+      [
+        1800,
+        5500
+      ],
+      "VDD"
+    ]
+  ],
+  "missing": [],
+  "models": {
+    "BAT54SLT1G": {
+      "device": "bfc0eea410cceeac84f189e4e9274014f048c4e5a0d9db77362eb3b90adee957",
+      "electrical": {
+        "branches": [
+          {
+            "n": "MID",
+            "n_factor": 1.0142099316456,
+            "p": "A",
+            "suffix": "lo",
+            "type": "D",
+            "value": 1.4678208122852017e-08
+          },
+          {
+            "n": "K",
+            "n_factor": 1.0142099316456,
+            "p": "MID",
+            "suffix": "hi",
+            "type": "D",
+            "value": 1.4678208122852017e-08
+          }
+        ],
+        "format": 1,
+        "level": 3,
+        "mpn": "BAT54SLT1G",
+        "parameters": {
+          "at_a": [
+            0.001,
+            0.01
+          ],
+          "leakage_max_a_at_25v": 2e-06,
+          "vf_v": [
+            0.29,
+            0.35
+          ]
+        },
+        "revision": "1.0.0",
+        "scope": "Shockley fit valid locally around 1..10 mA at 25 C only. Reverse leakage, breakdown, temperature, capacitance and surge behavior unverified.",
+        "sha256": "a94e14fe84fdb8b3c1435e574b782a83d1270599ed73dcbe2920a27b1418b630",
+        "sources": [
+          "https://www.onsemi.com/pdf/datasheet/bat54slt1-d.pdf pp 1-2, case 318 issue AV style 11"
+        ],
+        "validation": "datasheet review, no bench correlation"
+      },
+      "supply_mv": null
+    },
+    "C2012X7R1C105K125AA": {
+      "device": "433e841f17fadec17b18d9691b85f0fc9da0c4f427ff8ea02980c085b359c4f5",
+      "electrical": {
+        "format": 1,
+        "level": 2,
+        "mpn": "C2012X7R1C105K125AA",
+        "parameters": {
+          "missing": [
+            "esr",
+            "esl",
+            "bias_factor",
+            "leakage"
+          ],
+          "nominal": "1uF",
+          "rated_v": 16,
+          "tolerance": 0.1
+        },
+        "revision": "1.0.0",
+        "scope": "Nominal capacitance. ESR, ESL, bias loss, aging and leakage require measured conditions.",
+        "sha256": "ff127123cd2d3536f9cfb61f97cf711e59496bb382d331ee552848211827cbf8",
+        "sources": [
+          "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C105K125AA",
+          "https://product.tdk.com/system/files/dam/tvcl/partslist_mlcc_en.pdf",
+          "https://product.tdk.com/en/system/files/dam/doc/product/capacitor/ceramic/mlcc/specification/mlccspec_commercial_general_midvoltage_en.pdf C2012 reflow profile"
+        ],
+        "validation": "datasheet review, no bench correlation"
+      },
+      "supply_mv": null
+    },
+    "C2012X7R1C225K125AB": {
+      "device": "115b8c33dd219ce0a6fb516df3e495484889e1829bc6854192e8acb37bee363b",
+      "electrical": {
+        "format": 1,
+        "level": 2,
+        "mpn": "C2012X7R1C225K125AB",
+        "parameters": {
+          "missing": [
+            "esr",
+            "esl",
+            "bias_factor",
+            "leakage"
+          ],
+          "nominal": "2.2uF",
+          "rated_v": 16,
+          "tolerance": 0.1
+        },
+        "revision": "1.0.0",
+        "scope": "Nominal capacitance. ESR, ESL, bias loss, aging and leakage require measured conditions.",
+        "sha256": "5cd6c868bf586d370c92baa20ec5a9fdbc61ff86a6a88eb528053f9fc355a563",
+        "sources": [
+          "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C225K125AB",
+          "https://product.tdk.com/system/files/dam/tvcl/partslist_mlcc_en.pdf",
+          "https://product.tdk.com/en/system/files/dam/doc/product/capacitor/ceramic/mlcc/specification/mlccspec_commercial_general_midvoltage_en.pdf C2012 reflow profile"
+        ],
+        "validation": "datasheet review, no bench correlation"
+      },
+      "supply_mv": null
+    },
+    "C2012X7R2A104K125AA": {
+      "device": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+      "electrical": {
+        "format": 1,
+        "level": 2,
+        "mpn": "C2012X7R2A104K125AA",
+        "parameters": {
+          "missing": [
+            "esr",
+            "esl",
+            "bias_factor",
+            "leakage"
+          ],
+          "nominal": "100nF",
+          "rated_v": 100,
+          "tolerance": 0.1
+        },
+        "revision": "1.0.0",
+        "scope": "Nominal capacitance. ESR, ESL, bias loss, aging and leakage require measured conditions.",
+        "sha256": "fa9a419b9d8d99b3fb76d5c43ec5ee0bfd529802ca769a55540c9dccdff4c1e7",
+        "sources": [
+          "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+          "https://product.tdk.com/system/files/dam/tvcl/partslist_mlcc_en.pdf",
+          "https://product.tdk.com/en/system/files/dam/doc/product/capacitor/ceramic/mlcc/specification/mlccspec_commercial_general_midvoltage_en.pdf C2012 reflow profile"
+        ],
+        "validation": "datasheet review, no bench correlation"
+      },
+      "supply_mv": null
+    },
+    "CRCW080510K0FKEA": {
+      "device": "9738aeb46aea45603a95737652121eeba4c5a0b1ef9331e618ae2b29a3eaea40",
+      "electrical": {
+        "format": 1,
+        "level": 2,
+        "mpn": "CRCW080510K0FKEA",
+        "parameters": {
+          "nominal": "10k",
+          "rated_v": 150,
+          "rated_w": 0.25,
+          "tolerance": 0.01
+        },
+        "revision": "1.0.0",
+        "scope": "Nominal R. P70, no high-temperature derating curve.",
+        "sha256": "1b92c30a68446baf509e6c4c0219c2142836c1b1dce0b8471864fc06236bfdc0",
+        "sources": [
+          "https://www.vishay.com/docs/20035/dcrcwe3.pdf pp.3 and 11 CRCW0805 e3"
+        ],
+        "validation": "datasheet review, no bench correlation"
+      },
+      "supply_mv": null
+    },
+    "CRCW08051K00FKEA": {
+      "device": "cadc314ec545e1706dec047d2359ef7c48c3ecf2caea6a3b43f7daa36f4d1ca4",
+      "electrical": {
+        "format": 1,
+        "level": 2,
+        "mpn": "CRCW08051K00FKEA",
+        "parameters": {
+          "nominal": "1k",
+          "rated_v": 150,
+          "rated_w": 0.25,
+          "tolerance": 0.01
+        },
+        "revision": "1.0.0",
+        "scope": "Nominal R. P70, no high-temperature derating curve.",
+        "sha256": "42a25aa6a9e4556af4d5274fddbda630cd11b1f66bde6508d10a5c7783dc348e",
+        "sources": [
+          "https://www.vishay.com/docs/20035/dcrcwe3.pdf pp.3 and 11 CRCW0805 e3"
+        ],
+        "validation": "datasheet review, no bench correlation"
+      },
+      "supply_mv": null
+    },
+    "TLV75533PDBVR": {
+      "device": "ff0ce47fca8ab37c609fd89529892d42c464975b240ed219a7588bcc689b504c",
+      "electrical": {
+        "branches": [
+          {
+            "cp": "IN",
+            "dropout": 0.238,
+            "iq": 2.5e-05,
+            "n": "GND",
+            "p": "OUT",
+            "rated_a": 0.5,
+            "type": "ldo",
+            "value": 3.3
+          }
+        ],
+        "conditions": {
+          "effective_cap_f_min": 4.7e-07,
+          "enable": "EN=IN"
+        },
+        "format": 1,
+        "level": 2,
+        "mpn": "TLV75533PDBVR",
+        "parameters": {
+          "iq_a": {
+            "at": "0 mA 25 C",
+            "max": 3.1e-05,
+            "min": 1.4e-05,
+            "nominal": 2.5e-05
+          },
+          "rated_a": 0.5,
+          "temperature_c": [
+            -40,
+            125
+          ],
+          "tolerance": 0.015,
+          "vout_v": 3.3
+        },
+        "revision": "1.0.0",
+        "scope": "EN=VIN. Regulated DC only, no transient startup, stability, thermal or reverse model. 25 uA typical at zero load, 238 mV max dropout at 500 mA across -40..125 C used as screening bound.",
+        "sha256": "29eb3e0be77c65167cd4efadbc78df88080e0bfa162f3690649ab80dae36c708",
+        "sources": [
+          "https://www.ti.com/lit/ds/symlink/tlv755p.pdf Table 4-1, 5.3, 7.1.1, DBV0005A board layout"
+        ],
+        "validation": "datasheet review, no bench correlation"
+      },
+      "supply_mv": [
+        4000,
+        5500
+      ]
+    },
+    "TLV9002IDR": {
+      "device": "5391aed67baa9d46e04b7f329f7f058d379f6574adbfe4029bc44f811eeb88f1",
+      "electrical": {
+        "branches": [
+          {
+            "cn": "INA_N",
+            "cp": "INA_P",
+            "max_v": 3.3,
+            "min_v": 0.0,
+            "n": "VSS",
+            "p": "OUTA",
+            "suffix": "A",
+            "type": "amp",
+            "value": 100000
+          },
+          {
+            "cn": "INB_N",
+            "cp": "INB_P",
+            "max_v": 3.3,
+            "min_v": 0.0,
+            "n": "VSS",
+            "p": "OUTB",
+            "suffix": "B",
+            "type": "amp",
+            "value": 100000
+          },
+          {
+            "n": "VSS",
+            "p": "VDD",
+            "suffix": "IQ",
+            "type": "load",
+            "value": 0.00012
+          }
+        ],
+        "format": 1,
+        "level": 2,
+        "mpn": "TLV9002IDR",
+        "parameters": {
+          "iq_per_ch_a": 6e-05,
+          "supply_v": [
+            1.8,
+            5.5
+          ],
+          "temperature_c": [
+            -40,
+            125
+          ]
+        },
+        "revision": "1.0.0",
+        "scope": "3.3 V screening. 100 dB assumed from 1.8 V, 10k load row. Rail bounds only. No output current transfer to supply, offset, noise, GBW, swing or slew model.",
+        "sha256": "2c6796e7fec5c3f7baf947a6f4831f635a13018172f7b9ee242fc160381b79ba",
+        "sources": [
+          "https://www.ti.com/lit/ds/symlink/tlv9002.pdf Rev R dual D pinout, Table 7, D0008A land pattern"
+        ],
+        "validation": "datasheet review, no bench correlation"
+      },
+      "supply_mv": [
+        1800,
+        5500
+      ]
+    },
+    "TSW-102-07-G-D": {
+      "device": "5138deb2ef4ddfca37e1526c4c701113dcae2e6c59755d6cf514823726203aee",
+      "electrical": null,
+      "supply_mv": null
+    },
+    "TSW-103-07-G-D": {
+      "device": "7ef858ea86beb79ff9fe9dd36f509dcb24853bf50fa76ea2d76c9b1a54baf5b0",
+      "electrical": null,
+      "supply_mv": null
+    }
+  },
+  "parts": [
+    {
+      "cp": "VIN",
+      "dropout": 0.238,
+      "id": "U1",
+      "iq": 2.5e-05,
+      "max_v": 5.5,
+      "min_v": 1.8,
+      "mpn": "TLV75533PDBVR",
+      "n": "GND",
+      "p": "V33",
+      "rated_a": 0.5,
+      "type": "ldo",
+      "value": 3.3
+    },
+    {
+      "cn": "REF",
+      "cp": "MID",
+      "id": "U2/A",
+      "max_v": 3.3,
+      "min_v": 0.0,
+      "mpn": "TLV9002IDR",
+      "n": "GND",
+      "p": "REF",
+      "suffix": "A",
+      "type": "amp",
+      "value": 100000
+    },
+    {
+      "cn": "INV",
+      "cp": "REF",
+      "id": "U2/B",
+      "max_v": 3.3,
+      "min_v": 0.0,
+      "mpn": "TLV9002IDR",
+      "n": "GND",
+      "p": "FILTER",
+      "suffix": "B",
+      "type": "amp",
+      "value": 100000
+    },
+    {
+      "id": "U2/IQ",
+      "mpn": "TLV9002IDR",
+      "n": "GND",
+      "p": "V33",
+      "suffix": "IQ",
+      "type": "load",
+      "value": 0.00012
+    },
+    {
+      "id": "D1/lo",
+      "mpn": "BAT54SLT1G",
+      "n": "CLAMP",
+      "n_factor": 1.0142099316456,
+      "p": "GND",
+      "suffix": "lo",
+      "type": "D",
+      "value": 1.4678208122852017e-08
+    },
+    {
+      "id": "D1/hi",
+      "mpn": "BAT54SLT1G",
+      "n": "V33",
+      "n_factor": 1.0142099316456,
+      "p": "CLAMP",
+      "suffix": "hi",
+      "type": "D",
+      "value": 1.4678208122852017e-08
+    },
+    {
+      "id": "C1",
+      "missing": [
+        "esr",
+        "esl",
+        "bias_factor",
+        "leakage"
+      ],
+      "mpn": "C2012X7R1C225K125AB",
+      "n": "GND",
+      "nominal": "2.2uF",
+      "p": "VIN",
+      "rated_v": 16,
+      "tolerance": 0.1,
+      "type": "C",
+      "value": "2.2uF"
+    },
+    {
+      "id": "C2",
+      "missing": [
+        "esr",
+        "esl",
+        "bias_factor",
+        "leakage"
+      ],
+      "mpn": "C2012X7R1C225K125AB",
+      "n": "GND",
+      "nominal": "2.2uF",
+      "p": "V33",
+      "rated_v": 16,
+      "tolerance": 0.1,
+      "type": "C",
+      "value": "2.2uF"
+    },
+    {
+      "id": "C3",
+      "missing": [
+        "esr",
+        "esl",
+        "bias_factor",
+        "leakage"
+      ],
+      "mpn": "C2012X7R2A104K125AA",
+      "n": "GND",
+      "nominal": "100nF",
+      "p": "V33",
+      "rated_v": 100,
+      "tolerance": 0.1,
+      "type": "C",
+      "value": "100nF"
+    },
+    {
+      "id": "C4",
+      "missing": [
+        "esr",
+        "esl",
+        "bias_factor",
+        "leakage"
+      ],
+      "mpn": "C2012X7R1C105K125AA",
+      "n": "GND",
+      "nominal": "1uF",
+      "p": "MID",
+      "rated_v": 16,
+      "tolerance": 0.1,
+      "type": "C",
+      "value": "1uF"
+    },
+    {
+      "id": "C5",
+      "missing": [
+        "esr",
+        "esl",
+        "bias_factor",
+        "leakage"
+      ],
+      "mpn": "C2012X7R2A104K125AA",
+      "n": "GND",
+      "nominal": "100nF",
+      "p": "CLAMP",
+      "rated_v": 100,
+      "tolerance": 0.1,
+      "type": "C",
+      "value": "100nF"
+    },
+    {
+      "id": "C6",
+      "missing": [
+        "esr",
+        "esl",
+        "bias_factor",
+        "leakage"
+      ],
+      "mpn": "C2012X7R2A104K125AA",
+      "n": "FILTER",
+      "nominal": "100nF",
+      "p": "INV",
+      "rated_v": 100,
+      "tolerance": 0.1,
+      "type": "C",
+      "value": "100nF"
+    },
+    {
+      "id": "C7",
+      "missing": [
+        "esr",
+        "esl",
+        "bias_factor",
+        "leakage"
+      ],
+      "mpn": "C2012X7R2A104K125AA",
+      "n": "GND",
+      "nominal": "100nF",
+      "p": "ADC",
+      "rated_v": 100,
+      "tolerance": 0.1,
+      "type": "C",
+      "value": "100nF"
+    },
+    {
+      "id": "R1",
+      "mpn": "CRCW080510K0FKEA",
+      "n": "MID",
+      "nominal": "10k",
+      "p": "V33",
+      "rated_v": 150,
+      "rated_w": 0.25,
+      "tolerance": 0.01,
+      "type": "R",
+      "value": "10k"
+    },
+    {
+      "id": "R2",
+      "mpn": "CRCW080510K0FKEA",
+      "n": "GND",
+      "nominal": "10k",
+      "p": "MID",
+      "rated_v": 150,
+      "rated_w": 0.25,
+      "tolerance": 0.01,
+      "type": "R",
+      "value": "10k"
+    },
+    {
+      "id": "R3",
+      "mpn": "CRCW08051K00FKEA",
+      "n": "CLAMP",
+      "nominal": "1k",
+      "p": "SENSOR",
+      "rated_v": 150,
+      "rated_w": 0.25,
+      "tolerance": 0.01,
+      "type": "R",
+      "value": "1k"
+    },
+    {
+      "id": "R4",
+      "mpn": "CRCW080510K0FKEA",
+      "n": "INV",
+      "nominal": "10k",
+      "p": "CLAMP",
+      "rated_v": 150,
+      "rated_w": 0.25,
+      "tolerance": 0.01,
+      "type": "R",
+      "value": "10k"
+    },
+    {
+      "id": "R5",
+      "mpn": "CRCW080510K0FKEA",
+      "n": "FILTER",
+      "nominal": "10k",
+      "p": "INV",
+      "rated_v": 150,
+      "rated_w": 0.25,
+      "tolerance": 0.01,
+      "type": "R",
+      "value": "10k"
+    },
+    {
+      "id": "R6",
+      "mpn": "CRCW08051K00FKEA",
+      "n": "ADC",
+      "nominal": "1k",
+      "p": "FILTER",
+      "rated_v": 150,
+      "rated_w": 0.25,
+      "tolerance": 0.01,
+      "type": "R",
+      "value": "1k"
+    },
+    {
+      "id": "supply/VIN",
+      "max_v": 5.5,
+      "min_v": 4.0,
+      "n": "GND",
+      "p": "VIN",
+      "supply": true,
+      "type": "V",
+      "value": 5.0
+    },
+    {
+      "ac": 1,
+      "id": "VinSig",
+      "n": "GND",
+      "p": "SENSOR",
+      "type": "V",
+      "value": 1.65,
+      "wave": {
+        "amplitude": 0.5,
+        "frequency": 100,
+        "type": "sine"
+      }
+    },
+    {
+      "id": "ADCload",
+      "n": "GND",
+      "p": "ADC",
+      "type": "in",
+      "value": "1MOhm"
+    }
+  ],
+  "pins": {
+    "C1.1": [
+      "VIN",
+      "passive",
+      "A"
+    ],
+    "C1.2": [
+      "GND",
+      "passive",
+      "B"
+    ],
+    "C2.1": [
+      "V33",
+      "passive",
+      "A"
+    ],
+    "C2.2": [
+      "GND",
+      "passive",
+      "B"
+    ],
+    "C3.1": [
+      "V33",
+      "passive",
+      "A"
+    ],
+    "C3.2": [
+      "GND",
+      "passive",
+      "B"
+    ],
+    "C4.1": [
+      "MID",
+      "passive",
+      "A"
+    ],
+    "C4.2": [
+      "GND",
+      "passive",
+      "B"
+    ],
+    "C5.1": [
+      "CLAMP",
+      "passive",
+      "A"
+    ],
+    "C5.2": [
+      "GND",
+      "passive",
+      "B"
+    ],
+    "C6.1": [
+      "INV",
+      "passive",
+      "A"
+    ],
+    "C6.2": [
+      "FILTER",
+      "passive",
+      "B"
+    ],
+    "C7.1": [
+      "ADC",
+      "passive",
+      "A"
+    ],
+    "C7.2": [
+      "GND",
+      "passive",
+      "B"
+    ],
+    "D1.1": [
+      "GND",
+      "passive",
+      "A"
+    ],
+    "D1.2": [
+      "V33",
+      "passive",
+      "K"
+    ],
+    "D1.3": [
+      "CLAMP",
+      "passive",
+      "MID"
+    ],
+    "J1.1": [
+      "VIN",
+      "source",
+      "P1"
+    ],
+    "J1.2": [
+      "GND",
+      "ground",
+      "P2"
+    ],
+    "J1.3": [
+      "VIN",
+      "passive",
+      "P3"
+    ],
+    "J1.4": [
+      "GND",
+      "passive",
+      "P4"
+    ],
+    "J2.1": [
+      "SENSOR",
+      "output",
+      "P1"
+    ],
+    "J2.2": [
+      "GND",
+      "passive",
+      "P2"
+    ],
+    "J2.3": [
+      "~J2.3",
+      "passive",
+      "P3"
+    ],
+    "J2.4": [
+      "GND",
+      "passive",
+      "P4"
+    ],
+    "J3.1": [
+      "ADC",
+      "input",
+      "P1"
+    ],
+    "J3.2": [
+      "GND",
+      "passive",
+      "P2"
+    ],
+    "J3.3": [
+      "REF",
+      "input",
+      "P3"
+    ],
+    "J3.4": [
+      "GND",
+      "passive",
+      "P4"
+    ],
+    "J3.5": [
+      "V33",
+      "passive",
+      "P5"
+    ],
+    "J3.6": [
+      "GND",
+      "passive",
+      "P6"
+    ],
+    "R1.1": [
+      "V33",
+      "passive",
+      "A"
+    ],
+    "R1.2": [
+      "MID",
+      "passive",
+      "B"
+    ],
+    "R2.1": [
+      "MID",
+      "passive",
+      "A"
+    ],
+    "R2.2": [
+      "GND",
+      "passive",
+      "B"
+    ],
+    "R3.1": [
+      "SENSOR",
+      "passive",
+      "A"
+    ],
+    "R3.2": [
+      "CLAMP",
+      "passive",
+      "B"
+    ],
+    "R4.1": [
+      "CLAMP",
+      "passive",
+      "A"
+    ],
+    "R4.2": [
+      "INV",
+      "passive",
+      "B"
+    ],
+    "R5.1": [
+      "INV",
+      "passive",
+      "A"
+    ],
+    "R5.2": [
+      "FILTER",
+      "passive",
+      "B"
+    ],
+    "R6.1": [
+      "FILTER",
+      "passive",
+      "A"
+    ],
+    "R6.2": [
+      "ADC",
+      "passive",
+      "B"
+    ],
+    "U1.1": [
+      "VIN",
+      "power_in",
+      "IN"
+    ],
+    "U1.2": [
+      "GND",
+      "ground_in",
+      "GND"
+    ],
+    "U1.3": [
+      "VIN",
+      "input",
+      "EN"
+    ],
+    "U1.4": [
+      "~U1.4",
+      "nc",
+      "NC"
+    ],
+    "U1.5": [
+      "V33",
+      "source",
+      "OUT"
+    ],
+    "U2.1": [
+      "REF",
+      "output",
+      "OUTA"
+    ],
+    "U2.2": [
+      "REF",
+      "input",
+      "INA_N"
+    ],
+    "U2.3": [
+      "MID",
+      "input",
+      "INA_P"
+    ],
+    "U2.4": [
+      "GND",
+      "ground_in",
+      "VSS"
+    ],
+    "U2.5": [
+      "REF",
+      "input",
+      "INB_P"
+    ],
+    "U2.6": [
+      "INV",
+      "input",
+      "INB_N"
+    ],
+    "U2.7": [
+      "FILTER",
+      "output",
+      "OUTB"
+    ],
+    "U2.8": [
+      "V33",
+      "power_in",
+      "VDD"
+    ]
+  }
+}

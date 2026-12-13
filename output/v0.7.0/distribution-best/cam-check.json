@@ -1,0 +1,1 @@
+{"checks":["annulus_all_layers","connectivity","layer_order","zones","mask","paste","legend","outline"],"electrical_simulation":false,"factory_dfm":false,"layers":["F_Cu.gbr","In1_Cu.gbr","In2_Cu.gbr","B_Cu.gbr"],"physical_tests":false,"scope":"gerber_xnc_subset","status":"pass"}

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 982" width="920" height="982">
+    <rect width="100%" height="100%" fill="#f7f9f7"/>
+    <style>text{font-family:Consolas,monospace;fill:#19333c}.id{font-weight:bold}.net{fill:#006c69}.sub{fill:#476671}</style>
+    <text x="28" y="35" font-size="20" class="id">coupon6   /   PCB   /   L2</text>
+    <text x="28" y="59" font-size="13" class="sub">20.000 x 20.000 mm   /   top view   /   gold: top   pink: bottom   /   candidate</text>
+    <path d="M28 75 H892" stroke="#c5d5d2"/>
+<g transform="translate(40 940) scale(0.042 -0.042)">
+    <rect width="20000" height="20000" fill="#093d40" stroke="#042927" stroke-width="70"/>
+<g fill="#4da29c" opacity="0.8"><title>GND L2</title>
+<rect x="400" y="400" width="19200" height="1200"/>
+<rect x="400" y="1600" width="9200" height="200"/>
+<rect x="10400" y="1600" width="9200" height="200"/>
+<rect x="400" y="1800" width="9000" height="800"/>
+<rect x="10600" y="1800" width="9000" height="800"/>
+<rect x="400" y="2600" width="9200" height="200"/>
+<rect x="10400" y="2600" width="9200" height="200"/>
+<rect x="400" y="2800" width="19200" height="200"/>
+<rect x="400" y="3000" width="3000" height="200"/>
+<rect x="4600" y="3000" width="15000" height="200"/>
+<rect x="400" y="3200" width="2800" height="200"/>
+<rect x="4800" y="3200" width="14800" height="200"/>
+<rect x="400" y="3400" width="2600" height="1200"/>
+<rect x="5000" y="3400" width="14600" height="1200"/>
+<rect x="400" y="4600" width="2800" height="200"/>
+<rect x="4800" y="4600" width="14800" height="200"/>
+<rect x="400" y="4800" width="3000" height="200"/>
+<rect x="4600" y="4800" width="15000" height="200"/>
+<rect x="400" y="5000" width="19200" height="5000"/>
+<rect x="400" y="10000" width="9200" height="200"/>
+<rect x="10400" y="10000" width="9200" height="200"/>
+<rect x="400" y="10200" width="9000" height="800"/>
+<rect x="10600" y="10200" width="9000" height="800"/>
+<rect x="400" y="11000" width="9200" height="200"/>
+<rect x="10400" y="11000" width="9200" height="200"/>
+<rect x="400" y="11200" width="19200" height="1800"/>
+<rect x="400" y="13000" width="15000" height="200"/>
+<rect x="16600" y="13000" width="3000" height="200"/>
+<rect x="400" y="13200" width="14800" height="200"/>
+<rect x="16800" y="13200" width="2800" height="200"/>
+<rect x="400" y="13400" width="14600" height="1200"/>
+<rect x="17000" y="13400" width="2600" height="1200"/>
+<rect x="400" y="14600" width="14800" height="200"/>
+<rect x="16800" y="14600" width="2800" height="200"/>
+<rect x="400" y="14800" width="15000" height="200"/>
+<rect x="16600" y="14800" width="3000" height="200"/>
+<rect x="400" y="15000" width="19200" height="4600"/>
+</g><circle cx="6000" cy="6000" r="300" fill="#efc071"/><circle cx="6000" cy="6000" r="150" fill="#051d29"/>
+<circle cx="6000" cy="12000" r="300" fill="#efc071"/><circle cx="6000" cy="12000" r="150" fill="#051d29"/>
+<circle cx="6000" cy="18000" r="300" fill="#efc071"/><circle cx="6000" cy="18000" r="150" fill="#051d29"/>
+<circle cx="12000" cy="6000" r="300" fill="#efc071"/><circle cx="12000" cy="6000" r="150" fill="#051d29"/>
+<circle cx="12000" cy="12000" r="300" fill="#efc071"/><circle cx="12000" cy="12000" r="150" fill="#051d29"/>
+<circle cx="12000" cy="18000" r="300" fill="#efc071"/><circle cx="12000" cy="18000" r="150" fill="#051d29"/>
+<circle cx="18000" cy="6000" r="300" fill="#efc071"/><circle cx="18000" cy="6000" r="150" fill="#051d29"/>
+<circle cx="18000" cy="12000" r="300" fill="#efc071"/><circle cx="18000" cy="12000" r="150" fill="#051d29"/>
+<circle cx="18000" cy="18000" r="300" fill="#efc071"/><circle cx="18000" cy="18000" r="150" fill="#051d29"/>
+<circle cx="10000" cy="10600" r="300" fill="#efc071"/><circle cx="10000" cy="10600" r="150" fill="#051d29"/>
+<circle cx="10000" cy="2200" r="300" fill="#efc071"/><circle cx="10000" cy="2200" r="150" fill="#051d29"/>
+<g fill="#ffda91"><title>G1.1 GND</title>
+<circle cx="4000" cy="6000" r="700"/>
+<circle cx="4000" cy="6000" r="400" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>G1.2 PWR</title>
+<circle cx="4000" cy="4000" r="700"/>
+<circle cx="4000" cy="4000" r="400" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>G2.1 GND</title>
+<circle cx="16000" cy="16000" r="700"/>
+<circle cx="16000" cy="16000" r="400" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>G2.2 PWR</title>
+<circle cx="16000" cy="14000" r="700"/>
+<circle cx="16000" cy="14000" r="400" fill="#072630"/>
+</g>
+</g></svg>

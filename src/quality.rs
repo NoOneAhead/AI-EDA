@@ -2,7 +2,7 @@
 use crate::{model::*, zones::Region};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
-fn continuous(a: Pt, z: Pt, rects: &[Shape], launch: &[Shape]) -> bool {
+pub(crate) fn continuous(a: Pt, z: Pt, rects: &[Shape], launch: &[Shape]) -> bool {
     let mut spans = vec![];
     let len = (z.0 - a.0).abs().max((z.1 - a.1).abs());
     for s in rects.iter().chain(launch) {
@@ -38,6 +38,14 @@ fn continuous(a: Pt, z: Pt, rects: &[Shape], launch: &[Shape]) -> bool {
     end == len
 }
 pub fn references(b: &Board, rt: &BTreeMap<String, Route>, regions: &[Region]) -> Res<Value> {
+    walk(b, rt, regions, |_, _, _, _, _| {})
+}
+pub(crate) fn walk(
+    b: &Board,
+    rt: &BTreeMap<String, Route>,
+    regions: &[Region],
+    mut interrupt: impl FnMut(&str, Pt, Pt, usize, usize),
+) -> Res<Value> {
     let mut planes: BTreeMap<usize, Vec<Shape>> = BTreeMap::new();
     for q in regions {
         if b.stack.copper[q.spec.layer - 1].plane.as_ref() == Some(&q.spec.net) {
@@ -83,6 +91,7 @@ pub fn references(b: &Board, rt: &BTreeMap<String, Route>, regions: &[Region]) -
                 .get(&reference)
                 .is_some_and(|rects| continuous(a, z, rects, &launch))
             {
+                interrupt(n, a, z, l, reference);
                 cut += 1;
                 if required.is_some() {
                     return Err(format!(

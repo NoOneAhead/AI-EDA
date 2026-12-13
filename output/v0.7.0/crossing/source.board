@@ -1,0 +1,9 @@
+# Two top-side pad pairs with alternating endpoints. The second path must change layer.
+board crossing = rect(20mm, 20mm) | layers(2)
+rules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on
+A1 = part("TP") | at(1mm, 10mm)
+A2 = part("TP") | at(19mm, 10mm)
+B1 = part("TP") | at(10mm, 19mm)
+B2 = part("TP") | at(10mm, 1mm)
+net H = [A1.1, A2.1]
+net V = [B1.1, B2.1]

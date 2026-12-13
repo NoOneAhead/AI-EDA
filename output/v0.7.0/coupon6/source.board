@@ -1,0 +1,25 @@
+# Two top-side pad pairs with alternating endpoints. The second path must change layer.
+board coupon6 = rect(20mm, 20mm) | layers(6)
+rules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on
+A1 = part("TP") | at(1mm, 10mm)
+A2 = part("TP") | at(19mm, 10mm)
+B1 = part("TP") | at(10mm, 19mm)
+B2 = part("TP") | at(10mm, 1mm)
+net H = [A1.1, A2.1]
+net V = [B1.1, B2.1]
+
+layer L1 signal ref=L2
+layer L2 ground net=GND
+layer L4 signal dir=y width=0.24mm gap=0.25mm cost=200 ref=L5
+layer L5 ground net=GND
+layer L6 signal ref=L5
+hard top H
+path V layers=L1,L4 max_vias=2
+G1 = part("HDR2") | at(4mm,6mm)
+G2 = part("HDR2") | at(16mm,16mm)
+net GND = [G1.1,G2.1]
+net PWR = [G1.2,G2.2]
+layer L3 power net=PWR
+zone PWR L3 connect=thermal neck=0.2mm priority=2
+keepout pour L3 1mm,11mm,6mm,13mm
+stitch GND 6mm

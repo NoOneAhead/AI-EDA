@@ -73,7 +73,7 @@ def pads(ref, high, analog=False):
         yield from lands("U2" if ref == "U3" else "J6" if ref[0] == "J" and int(ref[1:]) > 6 else ref)
 
 
-def terminals(root, high, coupon, analog=False):
+def terminals(root, high, coupon, analog=False, distribution=False):
     if coupon:
         for i, (x, y, net) in enumerate([(1, 10, "H"), (19, 10, "H"), (10, 19, "V"), (10, 1, "V"),
                                          (4, 6, "GND"), (4, 4, "PWR"), (16, 16, "GND"), (16, 14, "PWR")]):
@@ -85,10 +85,13 @@ def terminals(root, high, coupon, analog=False):
     with (root / "bom.csv").open(encoding="utf-8", newline="") as f:
         bom = list(csv.DictReader(f))
     expected = analog_netlist() if analog else f405() if high else oracle()
+    if distribution:
+        expected = dict(J1="BUS GND BUS GND", J2="BUS GND BUS GND", C1="BUS GND",
+                        **{f"R{i}":"BUS GND" for i in range(1,7)})
     assert len(placed) == len(bom) == len(expected) and all(p["MPN"] for p in bom)
     assert set(expected) == {p["Ref"] for p in placed} == {p["Ref"] for p in bom}
     erc = json.loads((root / "erc.json").read_bytes())
-    assert erc["status"] == "pass" and len(erc["bypass"]) == (3 if analog else 16 if high else 9)
+    assert erc["status"] == "pass" and len(erc["bypass"]) == (0 if distribution else 3 if analog else 16 if high else 9)
     roles = {p["pin"]: p["net"] for p in erc["pins"]}
     for p in placed:
         ref, angle = p["Ref"], int(p["Angle_ccw"])
@@ -108,10 +111,15 @@ def check(root, key=None):
     key = key or root.name
     if key == 'f405-clock':
         key = 'f405'
+    distribution = key in ("distribution","distribution-best")
+    if key == "stm32-pullups":
+        key="stm32"
+    if key == "f405-sync":
+        key="f405"
     analog = key == "conditioner"
-    n = {"conditioner": 2, "stm32": 2, "stm32-4": 4, "f405": 6, "coupon6": 6, "coupon8": 8}[key]
+    n = 4 if distribution else {"conditioner": 2, "stm32": 2, "stm32-4": 4, "f405": 6, "coupon6": 6, "coupon8": 8}[key]
     high, coupon = key == "f405", key.startswith("coupon")
-    size = (46, 36) if analog else (20, 20) if coupon else (98, 86) if high else (64, 56)
+    size = (42, 30) if distribution else (46, 36) if analog else (20, 20) if coupon else (98, 86) if high else (64, 56)
     stack = json.loads((root / "stackup.json").read_bytes())
     assert [c["id"] for c in stack["layers"]] == list(range(1, n+1))
     assert stack["via"]["first"] == 1 and stack["via"]["last"] == n and stack["via"]["kind"] == "through"
@@ -126,7 +134,7 @@ def check(root, key=None):
     expected = {k: Counter() for k in films}
     expected_holes, tracks = Counter(), Counter()
     labels = {}
-    for x, y, w, h, hole, circle, net in terminals(root, high, coupon, analog):
+    for x, y, w, h, hole, circle, net in terminals(root, high, coupon, analog, distribution):
         assert (x, y) not in labels
         labels[x, y] = net
         for layer in filenames if hole else filenames[:1]:
@@ -137,12 +145,19 @@ def check(root, key=None):
             expected_holes[x, y, hole] += 1
         elif not circle:
             expected["F_Paste"][x, y, w, h, False] += 1
-    assert len(labels) == (56 if analog else 8 if coupon else 362 if high else 165)
+    assert len(labels) == (22 if distribution else 56 if analog else 8 if coupon else 362 if high else 165)
     vias = 0
     art = json.loads((root / "routes.json").read_bytes())
     for net, route in art["routes"].items():
         for item, width in zip(route["segments"], route["widths_um"], strict=True):
             min_width = 250 if net in ("VIN", "V33", "GND", "VEXT", "VBUS", "VC1", "VC2") and not coupon else 200
+            if distribution:
+                min_width = 200 if net=="GND" else 250
+                if net=="BUS" and key=="distribution-best":
+                    import re
+                    stmt=re.search(r"class rail power width=([0-9.]+)mm", (root/"source.board").read_text(encoding="utf8"))
+                    min_width=um(float(stmt.group(1)))
+                    assert min_width>=250
             assert width == max(min_width, 240 if coupon and item[-1] == n-2 else 0), (net, width)
             tracks[(*item, width)] += 1
         for x, y in route["vias"]:

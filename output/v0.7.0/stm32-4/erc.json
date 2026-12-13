@@ -1,0 +1,1175 @@
+{
+  "board": "stm32_core",
+  "bypass": [
+    {
+      "center_um": 2375,
+      "layer": 1,
+      "max_center_um": 3000,
+      "max_trace_um": 4000,
+      "net": "V33",
+      "pins": [
+        "U1.24",
+        "C1.1"
+      ],
+      "trace_um": 2789
+    },
+    {
+      "center_um": 2375,
+      "layer": 1,
+      "max_center_um": 3000,
+      "max_trace_um": 4000,
+      "net": "V33",
+      "pins": [
+        "U1.36",
+        "C2.1"
+      ],
+      "trace_um": 2375
+    },
+    {
+      "center_um": 2375,
+      "layer": 1,
+      "max_center_um": 3000,
+      "max_trace_um": 4000,
+      "net": "V33",
+      "pins": [
+        "U1.48",
+        "C3.1"
+      ],
+      "trace_um": 2375
+    },
+    {
+      "center_um": 2375,
+      "layer": 1,
+      "max_center_um": 3000,
+      "max_trace_um": 4000,
+      "net": "V33",
+      "pins": [
+        "U1.9",
+        "C4.1"
+      ],
+      "trace_um": 2375
+    },
+    {
+      "center_um": 2404,
+      "layer": 1,
+      "max_center_um": 3000,
+      "max_trace_um": 4000,
+      "net": "V33",
+      "pins": [
+        "U1.1",
+        "C5.1"
+      ],
+      "trace_um": 2530
+    },
+    {
+      "center_um": 3729,
+      "layer": 1,
+      "max_center_um": 5500,
+      "max_trace_um": 7000,
+      "net": "V33",
+      "pins": [
+        "U1.9",
+        "C6.1"
+      ],
+      "trace_um": 4622
+    },
+    {
+      "center_um": 3729,
+      "layer": 1,
+      "max_center_um": 6500,
+      "max_trace_um": 8500,
+      "net": "V33",
+      "pins": [
+        "U1.24",
+        "C7.1"
+      ],
+      "trace_um": 6170
+    },
+    {
+      "center_um": 2051,
+      "layer": 1,
+      "max_center_um": 3000,
+      "max_trace_um": 4000,
+      "net": "VIN",
+      "pins": [
+        "U2.1",
+        "C8.1"
+      ],
+      "trace_um": 2000
+    },
+    {
+      "center_um": 2076,
+      "layer": 1,
+      "max_center_um": 3000,
+      "max_trace_um": 4000,
+      "net": "V33",
+      "pins": [
+        "U2.5",
+        "C9.1"
+      ],
+      "trace_um": 2155
+    }
+  ],
+  "devices": {
+    "C1": "C2012X7R2A104K125AA",
+    "C10": "C0805C270K5GACTU",
+    "C11": "C0805C270K5GACTU",
+    "C12": "C2012X7R2A104K125AA",
+    "C13": "C2012X7R2A104K125AA",
+    "C14": "C2012X7R2A104K125AA",
+    "C15": "C2012X7R2A104K125AA",
+    "C2": "C2012X7R2A104K125AA",
+    "C3": "C2012X7R2A104K125AA",
+    "C4": "C2012X7R2A104K125AA",
+    "C5": "C2012X7R2A104K125AA",
+    "C6": "C2012X7R1C105K125AA",
+    "C7": "C2012X5R1A106K085AB",
+    "C8": "C2012X7R1C225K085AB",
+    "C9": "C2012X7R1C225K085AB",
+    "D1": "APT2012SRCPRV",
+    "D2": "APT2012SRCPRV",
+    "J1": "TSW-102-07-G-D",
+    "J2": "TSW-102-07-G-D",
+    "J3": "TSW-102-07-G-D",
+    "J4": "TSW-103-07-G-D",
+    "J5": "TSW-103-07-G-D",
+    "J6": "TSW-106-07-G-D",
+    "J7": "TSW-106-07-G-D",
+    "R1": "CRCW080510K0FKEA",
+    "R10": "CRCW080533R0FKEA",
+    "R11": "CRCW080533R0FKEA",
+    "R12": "CRCW080533R0FKEA",
+    "R2": "CRCW080510K0FKEA",
+    "R3": "CRCW080510K0FKEA",
+    "R4": "CRCW080510K0FKEA",
+    "R5": "CRCW08054K70FKEA",
+    "R6": "CRCW08054K70FKEA",
+    "R7": "CRCW08051K00FKEA",
+    "R8": "CRCW08051K00FKEA",
+    "R9": "CRCW080533R0FKEA",
+    "S1": "B3U-1000P",
+    "S2": "B3U-1000P",
+    "U1": "STM32F103C8T6",
+    "U2": "TLV75533PDBVR",
+    "Y1": "ABM7-8.000MHZ-18"
+  },
+  "issues": [],
+  "physical_checked": true,
+  "pins": [
+    {
+      "name": "A",
+      "net": "V33",
+      "pin": "C1.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C1.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "OSC_IN",
+      "pin": "C10.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C10.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "OSC_OUT",
+      "pin": "C11.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C11.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "NRST",
+      "pin": "C12.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C12.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "BUTTON",
+      "pin": "C13.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C13.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "V33",
+      "pin": "C14.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C14.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "V33",
+      "pin": "C15.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C15.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "V33",
+      "pin": "C2.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C2.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "V33",
+      "pin": "C3.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C3.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "V33",
+      "pin": "C4.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C4.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "V33",
+      "pin": "C5.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C5.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "V33",
+      "pin": "C6.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C6.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "V33",
+      "pin": "C7.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C7.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "VIN",
+      "pin": "C8.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C8.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "V33",
+      "pin": "C9.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C9.2",
+      "role": "passive"
+    },
+    {
+      "name": "K",
+      "net": "GND",
+      "pin": "D1.1",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "PWR_LED",
+      "pin": "D1.2",
+      "role": "passive"
+    },
+    {
+      "name": "K",
+      "net": "LED_K",
+      "pin": "D2.1",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "USER_LED",
+      "pin": "D2.2",
+      "role": "passive"
+    },
+    {
+      "mv": 5000,
+      "name": "P1",
+      "net": "VIN",
+      "pin": "J1.1",
+      "role": "source"
+    },
+    {
+      "name": "P2",
+      "net": "GND",
+      "pin": "J1.2",
+      "role": "ground"
+    },
+    {
+      "name": "P3",
+      "net": "VIN",
+      "pin": "J1.3",
+      "role": "passive"
+    },
+    {
+      "name": "P4",
+      "net": "GND",
+      "pin": "J1.4",
+      "role": "passive"
+    },
+    {
+      "name": "P1",
+      "net": "V33",
+      "pin": "J2.1",
+      "role": "passive"
+    },
+    {
+      "name": "P2",
+      "net": "GND",
+      "pin": "J2.2",
+      "role": "passive"
+    },
+    {
+      "name": "P3",
+      "net": "RXD",
+      "pin": "J2.3",
+      "role": "output"
+    },
+    {
+      "name": "P4",
+      "net": "TXD",
+      "pin": "J2.4",
+      "role": "passive"
+    },
+    {
+      "name": "P1",
+      "net": "V33",
+      "pin": "J3.1",
+      "role": "passive"
+    },
+    {
+      "name": "P2",
+      "net": "GND",
+      "pin": "J3.2",
+      "role": "passive"
+    },
+    {
+      "name": "P3",
+      "net": "SCL",
+      "pin": "J3.3",
+      "role": "passive"
+    },
+    {
+      "name": "P4",
+      "net": "SDA",
+      "pin": "J3.4",
+      "role": "passive"
+    },
+    {
+      "name": "P1",
+      "net": "V33",
+      "pin": "J4.1",
+      "role": "passive"
+    },
+    {
+      "name": "P2",
+      "net": "GND",
+      "pin": "J4.2",
+      "role": "passive"
+    },
+    {
+      "name": "P3",
+      "net": "SCK",
+      "pin": "J4.3",
+      "role": "passive"
+    },
+    {
+      "name": "P4",
+      "net": "SDO",
+      "pin": "J4.4",
+      "role": "passive"
+    },
+    {
+      "name": "P5",
+      "net": "SDI",
+      "pin": "J4.5",
+      "role": "output"
+    },
+    {
+      "name": "P6",
+      "net": "CS",
+      "pin": "J4.6",
+      "role": "passive"
+    },
+    {
+      "name": "P1",
+      "net": "V33",
+      "pin": "J5.1",
+      "role": "passive"
+    },
+    {
+      "name": "P2",
+      "net": "GND",
+      "pin": "J5.2",
+      "role": "passive"
+    },
+    {
+      "name": "P3",
+      "net": "SWDIO",
+      "pin": "J5.3",
+      "role": "passive"
+    },
+    {
+      "name": "P4",
+      "net": "SWCLK",
+      "pin": "J5.4",
+      "role": "output"
+    },
+    {
+      "name": "P5",
+      "net": "NRST",
+      "pin": "J5.5",
+      "role": "passive"
+    },
+    {
+      "name": "P6",
+      "net": "SWO",
+      "pin": "J5.6",
+      "role": "passive"
+    },
+    {
+      "name": "P1",
+      "net": "V33",
+      "pin": "J6.1",
+      "role": "passive"
+    },
+    {
+      "name": "P10",
+      "net": "B9",
+      "pin": "J6.10",
+      "role": "passive"
+    },
+    {
+      "name": "P11",
+      "net": "BOOT0",
+      "pin": "J6.11",
+      "role": "passive"
+    },
+    {
+      "name": "P12",
+      "net": "BOOT1",
+      "pin": "J6.12",
+      "role": "passive"
+    },
+    {
+      "name": "P2",
+      "net": "GND",
+      "pin": "J6.2",
+      "role": "passive"
+    },
+    {
+      "name": "P3",
+      "net": "A1",
+      "pin": "J6.3",
+      "role": "passive"
+    },
+    {
+      "name": "P4",
+      "net": "A2",
+      "pin": "J6.4",
+      "role": "passive"
+    },
+    {
+      "name": "P5",
+      "net": "A3",
+      "pin": "J6.5",
+      "role": "passive"
+    },
+    {
+      "name": "P6",
+      "net": "B1",
+      "pin": "J6.6",
+      "role": "passive"
+    },
+    {
+      "name": "P7",
+      "net": "B4",
+      "pin": "J6.7",
+      "role": "passive"
+    },
+    {
+      "name": "P8",
+      "net": "B5",
+      "pin": "J6.8",
+      "role": "passive"
+    },
+    {
+      "name": "P9",
+      "net": "B8",
+      "pin": "J6.9",
+      "role": "passive"
+    },
+    {
+      "name": "P1",
+      "net": "V33",
+      "pin": "J7.1",
+      "role": "passive"
+    },
+    {
+      "name": "P10",
+      "net": "A11",
+      "pin": "J7.10",
+      "role": "passive"
+    },
+    {
+      "name": "P11",
+      "net": "A12",
+      "pin": "J7.11",
+      "role": "passive"
+    },
+    {
+      "name": "P12",
+      "net": "A15",
+      "pin": "J7.12",
+      "role": "passive"
+    },
+    {
+      "name": "P2",
+      "net": "GND",
+      "pin": "J7.2",
+      "role": "passive"
+    },
+    {
+      "name": "P3",
+      "net": "B10",
+      "pin": "J7.3",
+      "role": "passive"
+    },
+    {
+      "name": "P4",
+      "net": "B11",
+      "pin": "J7.4",
+      "role": "passive"
+    },
+    {
+      "name": "P5",
+      "net": "B12",
+      "pin": "J7.5",
+      "role": "passive"
+    },
+    {
+      "name": "P6",
+      "net": "B13",
+      "pin": "J7.6",
+      "role": "passive"
+    },
+    {
+      "name": "P7",
+      "net": "B14",
+      "pin": "J7.7",
+      "role": "passive"
+    },
+    {
+      "name": "P8",
+      "net": "B15",
+      "pin": "J7.8",
+      "role": "passive"
+    },
+    {
+      "name": "P9",
+      "net": "A8",
+      "pin": "J7.9",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "V33",
+      "pin": "R1.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "NRST",
+      "pin": "R1.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "MOSI_SRC",
+      "pin": "R10.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "SDO",
+      "pin": "R10.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "CS_SRC",
+      "pin": "R11.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "CS",
+      "pin": "R11.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "TX",
+      "pin": "R12.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "TXD",
+      "pin": "R12.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "BOOT0",
+      "pin": "R2.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "R2.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "BOOT1",
+      "pin": "R3.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "R3.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "V33",
+      "pin": "R4.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "BUTTON",
+      "pin": "R4.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "V33",
+      "pin": "R5.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "SCL",
+      "pin": "R5.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "V33",
+      "pin": "R6.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "SDA",
+      "pin": "R6.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "V33",
+      "pin": "R7.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "PWR_LED",
+      "pin": "R7.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "V33",
+      "pin": "R8.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "USER_LED",
+      "pin": "R8.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "CLK_SRC",
+      "pin": "R9.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "SCK",
+      "pin": "R9.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "NRST",
+      "pin": "S1.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "S1.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "BUTTON",
+      "pin": "S2.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "S2.2",
+      "role": "passive"
+    },
+    {
+      "name": "VBAT",
+      "net": "V33",
+      "pin": "U1.1",
+      "role": "power_in"
+    },
+    {
+      "name": "PA0",
+      "net": "BUTTON",
+      "pin": "U1.10",
+      "role": "input"
+    },
+    {
+      "name": "PA1",
+      "net": "A1",
+      "pin": "U1.11",
+      "role": "io"
+    },
+    {
+      "name": "PA2",
+      "net": "A2",
+      "pin": "U1.12",
+      "role": "io"
+    },
+    {
+      "name": "PA3",
+      "net": "A3",
+      "pin": "U1.13",
+      "role": "io"
+    },
+    {
+      "name": "PA4",
+      "net": "CS_SRC",
+      "pin": "U1.14",
+      "role": "output"
+    },
+    {
+      "name": "PA5",
+      "net": "CLK_SRC",
+      "pin": "U1.15",
+      "role": "output"
+    },
+    {
+      "name": "PA6",
+      "net": "SDI",
+      "pin": "U1.16",
+      "role": "input"
+    },
+    {
+      "name": "PA7",
+      "net": "MOSI_SRC",
+      "pin": "U1.17",
+      "role": "output"
+    },
+    {
+      "name": "PB0",
+      "net": "LED_K",
+      "pin": "U1.18",
+      "role": "output"
+    },
+    {
+      "name": "PB1",
+      "net": "B1",
+      "pin": "U1.19",
+      "role": "io"
+    },
+    {
+      "name": "PC13",
+      "net": null,
+      "pin": "U1.2",
+      "role": "gpio"
+    },
+    {
+      "name": "PB2",
+      "net": "BOOT1",
+      "pin": "U1.20",
+      "role": "input"
+    },
+    {
+      "name": "PB10",
+      "net": "B10",
+      "pin": "U1.21",
+      "role": "io"
+    },
+    {
+      "name": "PB11",
+      "net": "B11",
+      "pin": "U1.22",
+      "role": "io"
+    },
+    {
+      "name": "VSS_1",
+      "net": "GND",
+      "pin": "U1.23",
+      "role": "ground_in"
+    },
+    {
+      "name": "VDD_1",
+      "net": "V33",
+      "pin": "U1.24",
+      "role": "power_in"
+    },
+    {
+      "name": "PB12",
+      "net": "B12",
+      "pin": "U1.25",
+      "role": "io"
+    },
+    {
+      "name": "PB13",
+      "net": "B13",
+      "pin": "U1.26",
+      "role": "io"
+    },
+    {
+      "name": "PB14",
+      "net": "B14",
+      "pin": "U1.27",
+      "role": "io"
+    },
+    {
+      "name": "PB15",
+      "net": "B15",
+      "pin": "U1.28",
+      "role": "io"
+    },
+    {
+      "name": "PA8",
+      "net": "A8",
+      "pin": "U1.29",
+      "role": "io"
+    },
+    {
+      "name": "PC14",
+      "net": null,
+      "pin": "U1.3",
+      "role": "gpio"
+    },
+    {
+      "name": "PA9",
+      "net": "TX",
+      "pin": "U1.30",
+      "role": "output"
+    },
+    {
+      "name": "PA10",
+      "net": "RXD",
+      "pin": "U1.31",
+      "role": "input"
+    },
+    {
+      "name": "PA11",
+      "net": "A11",
+      "pin": "U1.32",
+      "role": "io"
+    },
+    {
+      "name": "PA12",
+      "net": "A12",
+      "pin": "U1.33",
+      "role": "io"
+    },
+    {
+      "name": "PA13",
+      "net": "SWDIO",
+      "pin": "U1.34",
+      "role": "io"
+    },
+    {
+      "name": "VSS_2",
+      "net": "GND",
+      "pin": "U1.35",
+      "role": "ground_in"
+    },
+    {
+      "name": "VDD_2",
+      "net": "V33",
+      "pin": "U1.36",
+      "role": "power_in"
+    },
+    {
+      "name": "PA14",
+      "net": "SWCLK",
+      "pin": "U1.37",
+      "role": "input"
+    },
+    {
+      "name": "PA15",
+      "net": "A15",
+      "pin": "U1.38",
+      "role": "io"
+    },
+    {
+      "name": "PB3",
+      "net": "SWO",
+      "pin": "U1.39",
+      "role": "output"
+    },
+    {
+      "name": "PC15",
+      "net": null,
+      "pin": "U1.4",
+      "role": "gpio"
+    },
+    {
+      "name": "PB4",
+      "net": "B4",
+      "pin": "U1.40",
+      "role": "io"
+    },
+    {
+      "name": "PB5",
+      "net": "B5",
+      "pin": "U1.41",
+      "role": "io"
+    },
+    {
+      "name": "PB6",
+      "net": "SCL",
+      "pin": "U1.42",
+      "role": "open_drain"
+    },
+    {
+      "name": "PB7",
+      "net": "SDA",
+      "pin": "U1.43",
+      "role": "open_drain"
+    },
+    {
+      "name": "BOOT0",
+      "net": "BOOT0",
+      "pin": "U1.44",
+      "role": "input"
+    },
+    {
+      "name": "PB8",
+      "net": "B8",
+      "pin": "U1.45",
+      "role": "io"
+    },
+    {
+      "name": "PB9",
+      "net": "B9",
+      "pin": "U1.46",
+      "role": "io"
+    },
+    {
+      "name": "VSS_3",
+      "net": "GND",
+      "pin": "U1.47",
+      "role": "ground_in"
+    },
+    {
+      "name": "VDD_3",
+      "net": "V33",
+      "pin": "U1.48",
+      "role": "power_in"
+    },
+    {
+      "name": "PD0",
+      "net": "OSC_IN",
+      "pin": "U1.5",
+      "role": "io"
+    },
+    {
+      "name": "PD1",
+      "net": "OSC_OUT",
+      "pin": "U1.6",
+      "role": "io"
+    },
+    {
+      "name": "NRST",
+      "net": "NRST",
+      "pin": "U1.7",
+      "role": "io"
+    },
+    {
+      "name": "VSSA",
+      "net": "GND",
+      "pin": "U1.8",
+      "role": "ground_in"
+    },
+    {
+      "name": "VDDA",
+      "net": "V33",
+      "pin": "U1.9",
+      "role": "power_in"
+    },
+    {
+      "name": "IN",
+      "net": "VIN",
+      "pin": "U2.1",
+      "role": "power_in"
+    },
+    {
+      "name": "GND",
+      "net": "GND",
+      "pin": "U2.2",
+      "role": "ground_in"
+    },
+    {
+      "name": "EN",
+      "net": "VIN",
+      "pin": "U2.3",
+      "role": "input"
+    },
+    {
+      "name": "NC",
+      "net": null,
+      "pin": "U2.4",
+      "role": "nc"
+    },
+    {
+      "mv": 3300,
+      "name": "OUT",
+      "net": "V33",
+      "pin": "U2.5",
+      "role": "source"
+    },
+    {
+      "name": "X1",
+      "net": "OSC_IN",
+      "pin": "Y1.1",
+      "role": "passive"
+    },
+    {
+      "name": "X2",
+      "net": "OSC_OUT",
+      "pin": "Y1.2",
+      "role": "passive"
+    }
+  ],
+  "pullups": {
+    "BUTTON": [
+      "R4"
+    ],
+    "NRST": [
+      "R1"
+    ],
+    "PWR_LED": [
+      "R7"
+    ],
+    "SCL": [
+      "R5"
+    ],
+    "SDA": [
+      "R6"
+    ],
+    "USER_LED": [
+      "R8"
+    ]
+  },
+  "release": false,
+  "scope": "declared_roles_and_topology",
+  "status": "pass"
+}

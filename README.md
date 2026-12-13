@@ -1,18 +1,33 @@
-# AI-EDA 0.6.0
+# AI-EDA 0.7.0
 
-AI-EDA 是为 AI 调用而设计的原生 Rust 电路分析与 PCB 设计引擎。输入一份 `.board` 或 `.circuit`，按需执行工作点计算、瞬态与频率扫描、器件反解、条件提交、布局布线和制造回读。通过 CLI 或常驻 MCP 返回紧凑 JSON，图纸和波形在请求时生成。运行时不依赖外部 EDA、仿真器、Python、图形桌面或网络。
+AI-EDA 是供 AI 调用的原生 Rust 电路与 PCB 引擎。它将同一份板级设计用于几何求解、电路仿真、制造输出和物理分析。可通过 CLI 或常驻 MCP 提取寄生参数、核算电源与地的实际压降、求阻抗和稳态温度、比较候选。运行时不依赖现成 EDA、外部仿真器、GPU 或图形桌面。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.6.0) · [变更记录](CHANGELOG.md) · [电气 IR 和器件格式](docs/ir-060.md) · [CLI 与 MCP](docs/protocol-060.md) · [物理 DSL](docs/protocol-050.md) · [架构](docs/architecture-060.md) · [数值方法](docs/solver-060.md)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.7.0) · [变更记录](CHANGELOG.md) · [架构](docs/architecture-070.md) · [物理 IR 与材料](docs/ir-070.md) · [模型与边界](docs/physics-070.md) · [CLI / MCP](docs/protocol-070.md)
 
-**从设计目标到可核对的结果**　[低压信号调理板](examples/conditioner.board) 使用真实料号和独立电气模型。整体 −3 dB 截止约 156.37 Hz，额定输入工况下的中点输出约 1.648 V。示例含 [原理图](output/v0.6.0/conditioner/schematic.svg)、[PCB](output/v0.6.0/conditioner/board.svg)、[频响](output/v0.6.0/conditioning-ac/wave.svg)、[瞬态](output/v0.6.0/conditioning-tran/wave.svg)、[BOM](output/v0.6.0/conditioner/bom.csv)、[坐标](output/v0.6.0/conditioner/placement.csv) 和 [制造清单](output/v0.6.0/conditioner/manifest.json)。
+## 从物理约束到制造文件
 
-![调理板自动布线与顶层装配](output/v0.6.0/conditioner.png)
+[低压配电板](examples/distribution.board) 有六路 33 Ω 负载和两个供电域端子组。以 1.65 V 输入、六路各 50 mA、环境 25 °C、双面对流系数 10 W/(m²·K) 为固定工况，电热迭代计算得到最差回路压降 0.758 mV。12 个方案中有 5 个满足压降和温升目标。按压降优先，选择四层铜厚均由 35 µm 改至 70 µm 的隔离候选，预测压降 0.498 mV、温升 22.69 K。铜用量增加，工艺待板厂复核。[全部候选](output/v0.7.0/optimization.json) · [复算结果](output/v0.7.0/fixture.json) · [候选源文件](output/v0.7.0/distribution-best/source.board) · [制造清单](output/v0.7.0/distribution-best/manifest.json)
 
-在相同输入、硬约束和搜索预算下，六层 F405 从 1/8 提高到 4/8，双层和四层 F103 均为 7/8。四块 MCU 工程按指定负载审查，尚有未建模行为。原有 4.7 kΩ 上拉在 100 pF 情景下不满足 300 ns 目标。所有样板均未送厂或完成实物验证。
+![原始配电板顶层板温](output/v0.7.0/views/temperature.svg)
 
-[数值精度与独立仿真](docs/accuracy-060.md) · [工程依据和验证结果](docs/boards-060.md) · [性能与复测](docs/performance-060.md) · [八候选对照](docs/routing-060.md) · [已知限制](docs/limits-060.md)
+[电位](output/v0.7.0/views/potential.svg) · [电流密度](output/v0.7.0/views/density.svg) · [供电压降](output/v0.7.0/views/drop.svg) · [阻抗](output/v0.7.0/views/impedance.svg) · [回流](output/v0.7.0/views/returns.svg) · [PDN](output/v0.7.0/views/pdn.svg) · [差分波形](output/v0.7.0/views/signal.svg)
 
-[数值验证与实施计划](docs/plan-060.md) 记录了基线、分阶段验收条件和开发工具边界。新增三种器件和 14 份电气扩展档，目录见 [library/electrical](library/electrical/)。
+```powershell
+$exe = '.\dist\aieda.exe'
+& $exe field '{"op":"impedance","width_um":400,"height_um":200,"copper_um":40,"er":4.2}'
+& $exe physics examples/f405.board '{"op":"return_path"}'
+$case = Get-Content -Raw output/v0.7.0/fixture.json | ConvertFrom-Json
+$q = $case.conditions.thermal | ConvertTo-Json -Depth 20 -Compress
+& $exe physics examples/distribution.board $q
+& $exe physics output/v0.7.0/distribution-best/source.board $q
+& $exe verify output/v0.7.0/distribution-best
+```
+
+六层 F405 在原始八策略下由 4/8 提升到 8/8，全部为互异设计并经独立 CAM 回读。原板 193 段参考中断仍完整保留。F103 双层、四层均为 7/8。[五组工程](docs/boards-070.md) · [独立数值对照与网格收敛](docs/accuracy-070.md) · [性能与复测](docs/performance-070.md) · [已知限制](docs/limits-070.md)
+
+软件测试、独立计算和工程审查各有边界。所有样板均未打样、实测或完成 Level 4 定标。稳压器环路、USB 合规、热可靠性及具体制程仍需独立确认。未收敛的瞬态结果保留在证据目录。
+
+[旧版电气 IR](docs/ir-060.md) · [电气协议](docs/protocol-060.md) · [板级 DSL](docs/protocol-050.md) · [仿真方法](docs/solver-060.md) · [调理板](examples/conditioner.board) · [频响](output/v0.7.0/conditioning-ac/wave.svg) · [瞬态](output/v0.7.0/conditioning-tran/wave.svg)
 
 ## 第一次运行
 
@@ -25,8 +40,8 @@ AI-EDA 是为 AI 调用而设计的原生 Rust 电路分析与 PCB 设计引擎�
 .\dist\aieda.exe sim .\examples\divider.circuit
 .\dist\aieda.exe sim .\examples\rc.circuit
 .\dist\aieda.exe sim .\examples\conditioner.board '{"op":"dc","select":["v:ADC","v:REF"]}'
-.\dist\aieda.exe simcheck .\output\v0.6.0\conditioning-ac
-.\dist\aieda.exe verify .\output\v0.6.0\stm32
+.\dist\aieda.exe simcheck .\output\v0.7.0\conditioning-ac
+.\dist\aieda.exe verify .\output\v0.7.0\stm32
 .\dist\aieda.exe stack .\examples\stm32-4.board
 .\dist\aieda.exe quality .\examples\f405.board
 .\dist\aieda.exe space .\examples\coupon8.board '{"op":"net","net":"V"}'
@@ -225,7 +240,7 @@ python -I -S .\experiments\bench_explore.py .\target\release\aieda.exe
 
 `library/` 定义器件，`src/catalog.rs` 校验并按需加载，`modules.rs` 展开模块，`erc.rs` 处理引脚角色、拓扑和去耦路径。`lang.rs` 和 `model.rs` 定义输入与几何，`footprint.rs` 生成焊盘，`place.rs` 求解位置。`route.rs` 求解走线，`fill.rs` 生成覆铜，`check.rs` 提取物理连通关系。`explore.rs` 负责候选去重、并行计算和排名。`constraints.rs` 管理网络和空间约束，`engine.rs`、`edit.rs` 和 `mcp.rs` 管理语义修改、查询与版本。`fab.rs`、`readback.rs` 和 `view.rs` 负责导出、回读和可选视图。stack、zones、quality、cleanup 和 space 模块处理叠层、区域、参考投影、路径清理和空间查询。`tests/cli.rs` 从进程外测试，包含故意损坏铜、孔和其他文件的反例。
 
-[output/v0.6.0](output/v0.6.0/) 保存十三组可复验制造导出、电气分析、成功和失败候选、独立验证及性能数据。详见[本版性能报告及离线验证命令](docs/performance-060.md)。Windows x64 构建后可用 `python -I -S experiments/package_windows.py` 生成便携包并在独立目录完成解压测试。
+[output/v0.7.0](output/v0.7.0/) 保存十七组可复验制造导出、电气分析、成功和失败候选、独立验证及性能数据。详见[本版性能报告及离线验证命令](docs/performance-070.md)。Windows x64 构建后可用 `python -I -S experiments/package_windows.py` 生成便携包并在独立目录完成解压测试。
 
 ### 历史基准
 

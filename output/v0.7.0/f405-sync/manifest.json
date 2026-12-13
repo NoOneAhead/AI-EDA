@@ -1,0 +1,127 @@
+{
+  "board": "f405_io",
+  "checks": [
+    "terminal_connectivity",
+    "copper_gap",
+    "copper_edge",
+    "plated_holes",
+    "rectangular_profile",
+    "mask_and_paste",
+    "net_rules",
+    "bypass_top_path"
+  ],
+  "engine": "0.7.0",
+  "erc": "pass",
+  "format": 2,
+  "models": {
+    "ABM7-8.000MHZ-18": {
+      "revision": "1.0.0",
+      "sha256": "86ac05e13b9e042731a5ba7bdac3ccb1a512323821f314cd4fac7fc32822f3a5"
+    },
+    "APT2012SRCPRV": {
+      "revision": "1.0.0",
+      "sha256": "2ecd4f61761345a1ef2802bf1a6b2e1290d684ce9185ecab27edd5d3ff78a4bb"
+    },
+    "B3U-1000P": {
+      "revision": "1.0.0",
+      "sha256": "4871f5c594525b8201b5704540dc60be45bd766e7f8710b8d5db5459306731c0"
+    },
+    "C0805C270K5GACTU": {
+      "revision": "1.0.0",
+      "sha256": "8bca41c1bc2e34e5bbf8f3cf36164248cc43d317049738b4becac8d876c52d63"
+    },
+    "C2012X5R1A106K085AB": {
+      "revision": "1.0.0",
+      "sha256": "e9624736595b6778b678b570bc188bd26c5b5134b666737ab8acdb555d78f55a"
+    },
+    "C2012X7R1C105K125AA": {
+      "revision": "1.0.0",
+      "sha256": "433e841f17fadec17b18d9691b85f0fc9da0c4f427ff8ea02980c085b359c4f5"
+    },
+    "C2012X7R1C225K085AB": {
+      "revision": "1.0.0",
+      "sha256": "55e93ab77b11c5007bbd0b947f82a9f1a5edce2ae97983e8e34573743464c5df"
+    },
+    "C2012X7R2A104K125AA": {
+      "revision": "1.0.0",
+      "sha256": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166"
+    },
+    "CRCW080510K0FKEA": {
+      "revision": "1.0.0",
+      "sha256": "9738aeb46aea45603a95737652121eeba4c5a0b1ef9331e618ae2b29a3eaea40"
+    },
+    "CRCW08051K00FKEA": {
+      "revision": "1.0.0",
+      "sha256": "cadc314ec545e1706dec047d2359ef7c48c3ecf2caea6a3b43f7daa36f4d1ca4"
+    },
+    "CRCW080533R0FKEA": {
+      "revision": "1.0.0",
+      "sha256": "48fc1bffdfc3e0cd07380fa0903e5f1970f078746838c6ddee948c73b79cd4b4"
+    },
+    "CRCW08054K70FKEA": {
+      "revision": "1.0.0",
+      "sha256": "8137ede15ed12029a5b4dcffaae5566f8a875afd72690fa484679449ba80c7a1"
+    },
+    "STM32F405VGT6": {
+      "revision": "1.0.0",
+      "sha256": "cb5ac4c3beb05818220456a6598ebb65e48801a52acb4fd4ad72d37cd451beb4"
+    },
+    "TLV75533PDBVR": {
+      "revision": "1.0.0",
+      "sha256": "ff0ce47fca8ab37c609fd89529892d42c464975b240ed219a7588bcc689b504c"
+    },
+    "TSW-102-07-G-D": {
+      "revision": "1.0.0",
+      "sha256": "5138deb2ef4ddfca37e1526c4c701113dcae2e6c59755d6cf514823726203aee"
+    },
+    "TSW-103-07-G-D": {
+      "revision": "1.0.0",
+      "sha256": "7ef858ea86beb79ff9fe9dd36f509dcb24853bf50fa76ea2d76c9b1a54baf5b0"
+    },
+    "TSW-106-07-G-D": {
+      "revision": "1.0.0",
+      "sha256": "6b830e7c8190aa34b196e1f777f0e2dbeea4fc9e1ed13353b98cc882bc8d56e0"
+    }
+  },
+  "sha256": {
+    "B_Cu.gbr": "ed40af64063b02d70a8e225a12cca8a502ac129e518eb23713fda740e92f78be",
+    "B_Mask.gbr": "a1c165e447c96099b29ed357dad87471a5d119d736a7a6f45f9aae2d7c799cca",
+    "Edge_Cuts.gbr": "3956ee35166b6ed25ab980ba2dd8e7c17798b0c3c70910731bb3508529e30184",
+    "F_Cu.gbr": "b374c880725196abe4000477a38b79ab4da244665ec59e7354d1a227c28b1d2a",
+    "F_Mask.gbr": "8a68aea9740b47d206a4aad9209f1237a61d40049e15848820cddf8ff09c8f8d",
+    "F_Paste.gbr": "6b8a339ec346e1e1cdac9f9c50dcc37486f171b42038cc1d4fc820e73e403778",
+    "F_Silk.gbr": "3cf39d4eab7d7ba95f65268c3614ceff3cb821dbfe47ad1fed28e6492a7127cd",
+    "In1_Cu.gbr": "d26ff0799bc2cc8cf7572fc19b409ff62c8e50938f44f4a16e54380def9ba07c",
+    "In2_Cu.gbr": "1e258de62d34a91bfa2922491091b988363bbf6f99b7bba26b7417a33c83eb13",
+    "In3_Cu.gbr": "55bdf90e575c5b9378dd8b078e4986bedd09fac3b3348fcae8c28eed5ee2003c",
+    "In4_Cu.gbr": "6512a8f1914c67f0fbf40a41fb825c860be56ebcb1cb43761ae6273fd6562c4d",
+    "L1.svg": "1142bda23507d9f29357f004702861fb9f476b41c774cdeb4376773d0302aa11",
+    "L2.svg": "6f4575722888ae4e30a8ccda611ad725345bd23f3987d8eac911c3e2e150b75f",
+    "L3.svg": "8312743c39fa133088ab31a97d5ee58cceff6218c401783c9b160a3e2c136295",
+    "L4.svg": "157b13884182fad9e6b147f4545e5cf7ed620028ef5ef4ac0afe6ede42853ee3",
+    "L5.svg": "39390bb29884442e4cd49472f5c4ce90c0b93b7c3d5f7ebe5aef17043da13abd",
+    "L6.svg": "a79a2fc0bec66e2c9c1bec72a08d211c2ba347dbca7ea35674a55a9d01231a88",
+    "PTH.drl": "a4745fdd5b71a32610591e99bff942f34ef6386a673d5dec49714abb66fa5bff",
+    "board.svg": "4b0a391a0d72061e9611b8e5d20a8a29f29ac445da71d6bed4c1eb0a9f5d56ec",
+    "bom.csv": "ed6af4edec99787ed0fd9f17c4bb06a9810391cea92b2fc5da8198b84e38e9ff",
+    "cam-check.json": "2363758aafaa2398ea0ac0cbf9974e9ac784e0cf3abf503de3ba1c6557e10d36",
+    "drc.json": "44b8c3396ac444401bd55a655f2793590d829149fa69da433b315b051bd61694",
+    "erc.json": "f15f0fb581e24c079e79323111a0b8b1bb6598c15e9b25341867eca060acd3e5",
+    "placement.csv": "f938fb5ee8cc550ad1a7215483aa3aee7281b7b3d11e5c69c55f3959b8db6efa",
+    "quality.json": "c631cc34e47dfef747b1a820d6fca3a6e1940bdee406fe644c37dff83d7081ba",
+    "routes.json": "80a44e810a346e832050294689ac03f6e2a94cc671010aff05c0be73bcb360eb",
+    "schematic.svg": "d6db9ec58cb43ef7da5bcd6148a523e97e2f8ced28397cf3371c3862a2a3b042",
+    "source.board": "576ecdec556aca47a5762102a8ad059d6d398b4af4204a3f397a9e0ebbfb549e",
+    "stackup.json": "3de33f714854654a0b92ed2b57ec7177acd9eb89cebf24c5427d54724303751b"
+  },
+  "status": "candidate",
+  "unchecked": [
+    "electrical_function",
+    "bom_and_footprints",
+    "thermal",
+    "signal_integrity",
+    "factory_dfm",
+    "physical_tests"
+  ],
+  "views": true
+}

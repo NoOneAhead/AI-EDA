@@ -50,6 +50,7 @@ pub struct Policy {
     pub priority: u32,
     pub reference: Option<Layer>,
     pub return_um: Option<i32>,
+    pub sync: bool,
 }
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Zone {
@@ -240,6 +241,7 @@ impl Stack {
                         "priority" => p.priority = positive(x)?,
                         "max_vias" => p.max_vias = Some(x.parse().map_err(|_| "E_PATH max_vias")?),
                         "ref" => p.reference = Some(layer(x)?),
+                        "escape" if x == "sync" => p.sync = true,
                         "return" => p.return_um = Some(dimension(x)?),
                         _ => return Err(format!("E_PATH unknown {k}")),
                     }

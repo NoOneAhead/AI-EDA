@@ -1,0 +1,119 @@
+{
+  "analog": {
+    "board": "analog",
+    "erc": "unmodeled",
+    "nets": 8,
+    "pads": 22,
+    "release": false,
+    "scope": "cam_subset",
+    "status": "pass"
+  },
+  "crossing": {
+    "board": "crossing",
+    "erc": "unmodeled",
+    "nets": 2,
+    "pads": 4,
+    "release": false,
+    "scope": "cam_subset",
+    "status": "pass"
+  },
+  "filter": {
+    "board": "filter",
+    "erc": "unmodeled",
+    "nets": 5,
+    "pads": 22,
+    "release": false,
+    "scope": "cam_subset",
+    "status": "pass"
+  },
+  "filter4": {
+    "board": "filter4",
+    "erc": "unmodeled",
+    "nets": 9,
+    "pads": 32,
+    "release": false,
+    "scope": "cam_subset",
+    "status": "pass"
+  },
+  "mcu": {
+    "board": "tiny_io",
+    "erc": "pass",
+    "nets": 7,
+    "pads": 25,
+    "release": false,
+    "scope": "cam_subset",
+    "status": "pass"
+  },
+  "quad": {
+    "board": "quad",
+    "erc": "unmodeled",
+    "nets": 26,
+    "pads": 72,
+    "release": false,
+    "scope": "cam_subset",
+    "status": "pass"
+  },
+  "stm32": {
+    "board": "stm32_core",
+    "erc": "pass",
+    "nets": 45,
+    "pads": 165,
+    "release": false,
+    "scope": "cam_subset",
+    "status": "pass"
+  },
+  "stm32-4": {
+    "board": "stm32_core",
+    "erc": "pass",
+    "nets": 45,
+    "pads": 165,
+    "release": false,
+    "scope": "cam_subset",
+    "status": "pass"
+  },
+  "f405": {
+    "board": "f405_io",
+    "erc": "pass",
+    "nets": 124,
+    "pads": 362,
+    "release": false,
+    "scope": "cam_subset",
+    "status": "pass"
+  },
+  "coupon6": {
+    "board": "coupon6",
+    "erc": "unmodeled",
+    "nets": 4,
+    "pads": 8,
+    "release": false,
+    "scope": "cam_subset",
+    "status": "pass"
+  },
+  "coupon8": {
+    "board": "coupon8",
+    "erc": "unmodeled",
+    "nets": 4,
+    "pads": 8,
+    "release": false,
+    "scope": "cam_subset",
+    "status": "pass"
+  },
+  "f405-clock": {
+    "board": "f405_io",
+    "erc": "pass",
+    "nets": 124,
+    "pads": 362,
+    "release": false,
+    "scope": "cam_subset",
+    "status": "pass"
+  },
+  "conditioner": {
+    "board": "conditioner",
+    "erc": "pass",
+    "nets": 10,
+    "pads": 56,
+    "release": false,
+    "scope": "cam_subset",
+    "status": "pass"
+  }
+}

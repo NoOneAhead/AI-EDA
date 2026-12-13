@@ -255,7 +255,7 @@ fn assembly(b: &Board) -> (String, String) {
     (bom, pos)
 }
 
-fn routes(d: &Design) -> String {
+pub(crate) fn routes(d: &Design) -> String {
     let mut all = BTreeMap::new();
     for (n, r) in &d.routes {
         let mut ordered = r.lines.clone();

@@ -12,6 +12,7 @@ use std::{
 #[derive(Default)]
 pub struct Session {
     lab: crate::electric::Lab,
+    fields: crate::physics::Cache,
     rev: u64,
     batch: Option<explore::Batch>,
     serial: u64,
@@ -41,8 +42,8 @@ fn schema() -> Value {
             json!({"base":base,"code":string,"count":{"type":"integer","minimum":1,"maximum":8},"via_cost_um":{"type":"integer","minimum":0,"maximum":1000000}}),&[]),
         tool("eval","Use edits [{id,at_um:[x,y],rot,value}] with base for local changes. Optional preview, delta for compact output or branch for a named candidate. Compile a .board code string or patch (assignment name -> new RHS). Use batch + variant without code or patch to select a stored candidate, or variant to rebuild. After first eval pass current base revision. Invalid edits are atomic. Use optimize {objective,limit,trials,freeze} to apply only a verified improvement. Inspect topic=example for syntax.",
             json!({"electrical":{"type":"object"},"optimize":{"type":"object"},"edits":edits,"preview":{"type":"boolean"},"delta":{"type":"boolean"},"branch":string,"batch":{"type":"integer","minimum":1},"variant":{"type":"integer","minimum":0,"maximum":7},"code":string,"patch":{"type":"object","additionalProperties":string},"base":base}),&[]),
-        tool("inspect","Read current part/net by target, a board index, or topic=example/analog/mcu/catalog/expanded/source/work/constraints/congestion/footprint/stack/quality/space. Electrical takes query {op, circuit, set, checks, commit, base, compare}, or {board:true,op} on current PCB. Electrical lab revision is lab_rev. Space takes query {op: net|via|region|near|distance|impact|compare|hotspots|optimize|repair,...} in micrometres. Catalog takes mpn + optional field (pin.NAME); footprint takes geometry + rotation.",
-             json!({"query":{"type":"object"},"target":string,"geometry":string,"rotation":{"enum":[0,90,180,270]},"mpn":string,"field":string,"topic":{"enum":["example","analog","mcu","catalog","expanded","source","work","congestion","constraints","footprint","stack","quality","space","electrical"]}}),&[]),
+        tool("inspect","Read current part/net by target, a board index, or topic=example/analog/mcu/catalog/expanded/source/work/constraints/congestion/footprint/stack/quality/space/physics. Physics query op is ir, materials, power, reduce, impedance, extract, pdn, signal, pair, coupling, thermal, coupled, return_path, annotate, physical_check, physical_optimize or batch. Electrical takes query {op, circuit, set, checks, commit, base, compare}, or {board:true,op} on current PCB. Electrical lab revision is lab_rev. Space takes query {op: net|via|region|near|distance|impact|compare|hotspots|optimize|repair,...} in micrometres. Catalog takes mpn + optional field (pin.NAME); footprint takes geometry + rotation.",
+             json!({"query":{"type":"object"},"target":string,"geometry":string,"rotation":{"enum":[0,90,180,270]},"mpn":string,"field":string,"topic":{"enum":["example","analog","mcu","catalog","expanded","source","work","congestion","constraints","footprint","stack","quality","space","electrical","physics"]}}),&[]),
         tool("tx","checkpoint, undo, rollback, compare, checkout or drop a snapshot at base. Tag required except undo.",
             json!({"action":{"enum":["checkpoint","rollback","undo","compare","drop","checkout"]},"tag":string,"base":base}),&["action","base"]),
         tool("export","Write candidate CAM files in a new child directory of the server working directory. Optional SVG.",
@@ -339,6 +340,10 @@ impl Session {
                             text(args, "geometry")?,
                             &number("rotation", 0)?.to_string(),
                         )?,
+                        "physics" => self
+                            .fields
+                            .request(self.current.as_deref(), &args["query"])
+                            .unwrap_or_else(|e| crate::electric::error(&e)),
                         "electrical" => {
                             let q = &args["query"];
                             let r = if q["op"] == "pcb" {

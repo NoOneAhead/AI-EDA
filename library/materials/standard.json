@@ -1,0 +1,89 @@
+{
+  "format": 1,
+  "revision": "2026.12.13-1",
+  "units": {
+    "rho": "ohm*m",
+    "sigma": "S/m",
+    "k": "W/(m*K)",
+    "density": "kg/m^3",
+    "cp": "J/(kg*K)",
+    "alpha": "1/K",
+    "temp_c": "degC",
+    "frequency_hz": "Hz"
+  },
+  "scope": "Screening assumptions, no vendor or fabrication guarantee",
+  "materials": {
+    "copper": {
+      "source": "https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular31e2.pdf and https://alloys.copper.org/alloy/C11000",
+      "assumption": true,
+      "rho": 1.724e-08,
+      "alpha": 0.00393,
+      "er": null,
+      "tan_delta": null,
+      "mu_r": 1,
+      "k": 391,
+      "cp": 385,
+      "density": 8910
+    },
+    "fr4": {
+      "source": "https://www.isola-group.com/wp-content/uploads/data-sheets/370hr.pdf , thermal k proxy only. Dielectric comes from board stack.",
+      "assumption": true,
+      "rho": null,
+      "alpha": null,
+      "er": 4.2,
+      "tan_delta": 0.02,
+      "mu_r": 1,
+      "k": 0.4,
+      "cp": 1100,
+      "density": 1850
+    },
+    "air": {
+      "source": "engineering assumption at room temperature",
+      "assumption": true,
+      "rho": null,
+      "alpha": null,
+      "er": 1,
+      "tan_delta": 0,
+      "mu_r": 1,
+      "k": 0.026,
+      "cp": 1005,
+      "density": 1.2
+    },
+    "solder": {
+      "source": "engineering assumption, generic lead-free joint",
+      "assumption": true,
+      "rho": 1.3e-07,
+      "alpha": null,
+      "er": null,
+      "tan_delta": null,
+      "mu_r": 1,
+      "k": 50,
+      "cp": 230,
+      "density": 7400
+    },
+    "mask": {
+      "source": "engineering assumption, unfilled polymer",
+      "assumption": true,
+      "rho": null,
+      "alpha": null,
+      "er": 3.5,
+      "tan_delta": 0.025,
+      "mu_r": 1,
+      "k": 0.2,
+      "cp": 1100,
+      "density": 1200
+    },
+    "package": {
+      "source": "engineering assumption, equivalent epoxy body, no die or lead frame",
+      "assumption": true,
+      "rho": null,
+      "alpha": null,
+      "er": 4,
+      "tan_delta": 0.02,
+      "mu_r": 1,
+      "k": 0.7,
+      "cp": 900,
+      "density": 1900
+    }
+  }
+}

@@ -1,0 +1,2373 @@
+{
+  "watched": {
+    "op": "coupling",
+    "net": "PC11",
+    "other": "PC12",
+    "swing_v": 3.3,
+    "rise_s": 1e-09
+  },
+  "analysis": {
+    "op": "batch",
+    "cases": [
+      {
+        "op": "power",
+        "plating_um": 20,
+        "temp_c": 25,
+        "rails": [
+          {
+            "source": "U2.OUT",
+            "return": "U2.GND",
+            "volts": 3.3,
+            "loads": [
+              {
+                "pin": "U1.VDD_1",
+                "return": "U1.VSS_1",
+                "amps": 0.011428571428571429
+              },
+              {
+                "pin": "U1.VDD_2",
+                "return": "U1.VSS_2",
+                "amps": 0.011428571428571429
+              },
+              {
+                "pin": "U1.VDD_3",
+                "return": "U1.VSS_3",
+                "amps": 0.011428571428571429
+              },
+              {
+                "pin": "U1.VDD_4",
+                "return": "U1.VSS_4",
+                "amps": 0.011428571428571429
+              },
+              {
+                "pin": "U1.VDD_5",
+                "return": "U1.VSS_1",
+                "amps": 0.011428571428571429
+              },
+              {
+                "pin": "U1.VDD_6",
+                "return": "U1.VSS_2",
+                "amps": 0.011428571428571429
+              },
+              {
+                "pin": "U1.VDDA",
+                "return": "U1.VSSA",
+                "amps": 0.011428571428571429
+              }
+            ]
+          },
+          {
+            "source": "U3.OUT",
+            "return": "U3.GND",
+            "volts": 3.3,
+            "loads": [
+              {
+                "pin": "J8.1",
+                "return": "J8.2",
+                "amps": 0.02
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "op": "return_path"
+      },
+      {
+        "op": "coupling",
+        "swing_v": 3.3,
+        "rise_s": 1e-09,
+        "screen": 32
+      },
+      {
+        "op": "extract",
+        "net": "SCK",
+        "plating_um": 20
+      }
+    ]
+  },
+  "variants": {
+    "1": {
+      "geometry": {
+        "changed_nets": 124,
+        "critical_um": 134605,
+        "diff_um": 414,
+        "interruptions": 193,
+        "length_um": 3714583,
+        "max_tile_nets": 15,
+        "nodes": 1081913,
+        "penalty_um": 0,
+        "ripped": 156,
+        "score_um": 4502583,
+        "variant": 1,
+        "vias": 197
+      },
+      "report": {
+        "cases": [
+          {
+            "compute_us": 2171348,
+            "level": 3,
+            "metrics": {
+              "loop_ohm": null,
+              "loss_w": 0.00015484363146459735,
+              "max_drop_v": 0.004449092007219785,
+              "max_forward_v": 0.004366675097531623,
+              "max_ground_v": 0.0003401172587136882,
+              "min_load_v": 3.29555090799278,
+              "peak_a_mm2": 10.634005852309157,
+              "peak_via_a": 0.07999999999811325,
+              "weighted_via_h": 3.318420798785885e-10
+            },
+            "model_error_bound": null,
+            "numeric": {
+              "balance_w": 3.879329583261759e-15,
+              "iterations": 1939,
+              "nodes": 130783,
+              "nonzero": 638471,
+              "reference_kcl_a": 9.205233797437984e-12,
+              "residual_a": 8.67841256666246e-12
+            },
+            "op": "power",
+            "peak_at": [
+              "GND",
+              1,
+              [
+                73850,
+                50050
+              ]
+            ],
+            "pitch_um": 100,
+            "plating_um": 20,
+            "reuse": {
+              "factors": 0,
+              "initials": 0,
+              "layers": 0,
+              "rebuilt": 18
+            },
+            "scope": "2.5D finite volumes, centre ports, bore collars, fixed loads, face-average density, refine for geometry error",
+            "status": "computed",
+            "temp_c": 25.0,
+            "trace": {
+              "conditions": "40e7042fae014d06f73bcdf339c871531da2561601b9c20e16aad5d71e57c255",
+              "copper": "c1df6282d81ea93a0e14d76d984fe67ced692ffbf6dbf83fba663039a364e5d1",
+              "design": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            },
+            "worst_pin": "J8.1"
+          },
+          {
+            "classification": {
+              "check_reroute": 15,
+              "check_stitch": 5,
+              "nearby": 161,
+              "unresolved": 12
+            },
+            "compute_us": 12509,
+            "cuts": [
+              {
+                "a": [
+                  59625,
+                  52125
+                ],
+                "action": "check_reroute",
+                "b": [
+                  58625,
+                  53125
+                ],
+                "excess_um": 4917.2,
+                "layer": 1,
+                "loop_proxy_h": 2.3490410670630917e-08,
+                "near_via_um": null,
+                "net": "PD15_SRC",
+                "path_um": 6331.2,
+                "ref": 2
+              },
+              {
+                "a": [
+                  76750,
+                  74875
+                ],
+                "action": "check_reroute",
+                "b": [
+                  76750,
+                  77875
+                ],
+                "excess_um": 4876.4,
+                "layer": 3,
+                "loop_proxy_h": 5.1331110685534344e-08,
+                "near_via_um": null,
+                "net": "PC10",
+                "path_um": 7876.4,
+                "ref": 2
+              },
+              {
+                "a": [
+                  53250,
+                  53250
+                ],
+                "action": "check_reroute",
+                "b": [
+                  54000,
+                  54000
+                ],
+                "excess_um": 4565.6,
+                "layer": 1,
+                "loop_proxy_h": 1.6446219772180825e-08,
+                "near_via_um": null,
+                "net": "PD4",
+                "path_um": 5696.8,
+                "ref": 2
+              }
+            ],
+            "electrical_risk": "unknown",
+            "level": 1,
+            "metrics": {
+              "all_interruptions": 193,
+              "loop_proxy_h": 2.1934992606445633e-07,
+              "max_extra_um": 4917.2,
+              "ref_changes": 69,
+              "selected": 193,
+              "sum_proxy_mm2": 400.6663918571015
+            },
+            "model_error_bound": null,
+            "op": "return_path",
+            "scope": "all geometric cuts, nearest available contacts within 6 pixels, 8-way copper paths <=5 mm excess. Extra distance area and wide-plate L are screening proxies only. No current distribution or waveform.",
+            "status": "computed",
+            "trace": {
+              "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+              "copper": "c1df6282d81ea93a0e14d76d984fe67ced692ffbf6dbf83fba663039a364e5d1",
+              "design": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          },
+          {
+            "compute_us": 68526,
+            "eligible_pairs": 741,
+            "level": 1,
+            "metrics": {
+              "crosstalk_v": 0.09940364427671426
+            },
+            "model_error_bound": null,
+            "no_reference": 0,
+            "op": "coupling",
+            "risks": [
+              {
+                "c_mut_f": 5.429660419307318e-13,
+                "far_v": 1.3648480107124955e-15,
+                "gap_um": 241.9417382415922,
+                "layer": 3,
+                "m_h": 1.742675274101559e-09,
+                "near_v": 0.09940364427671426,
+                "nets": [
+                  "PC11",
+                  "PC12"
+                ],
+                "peak_v": 0.09940364427671426,
+                "run_um": 21743.533521486333
+              },
+              {
+                "c_mut_f": 4.782006854984516e-13,
+                "far_v": 2.5590900200859294e-16,
+                "gap_um": 300.0,
+                "layer": 4,
+                "m_h": 1.469049307201705e-09,
+                "near_v": 0.08620889437359722,
+                "nets": [
+                  "PD10",
+                  "PD9"
+                ],
+                "peak_v": 0.08620889437359722,
+                "run_um": 22625.0
+              },
+              {
+                "c_mut_f": 4.491698718523966e-13,
+                "far_v": 2.9856050234335843e-16,
+                "gap_um": 300.0,
+                "layer": 3,
+                "m_h": 1.473513835413364e-09,
+                "near_v": 0.08375948380596158,
+                "nets": [
+                  "PA1",
+                  "PC4"
+                ],
+                "peak_v": 0.08375948380596158,
+                "run_um": 22750.0
+              }
+            ],
+            "scope": "weak coupling step estimate for matched lines using static modes, mean width, one longest normalized overlap per pair, not a global bound",
+            "status": "computed",
+            "trace": {
+              "conditions": "a237ebe743b06fca9e7f9394370f90830a298601a2b902067883e0992412f6bb",
+              "copper": "c1df6282d81ea93a0e14d76d984fe67ced692ffbf6dbf83fba663039a364e5d1",
+              "design": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          },
+          {
+            "compute_us": 5486,
+            "elements": 52,
+            "frequency_hz": 0.0,
+            "level": 2,
+            "metrics": {
+              "branches": 0,
+              "delay_s": 1.4707238500000002e-10,
+              "extra_s": 1.3613345610606767e-18,
+              "r_dc_ohm": 0.06292882087298507,
+              "sum_c_f": 2.5559308254267255e-12,
+              "sum_l_h": 8.462782566271679e-09,
+              "z_max_ohm": 57.541614545370216,
+              "z_min_ohm": 57.541614545370216
+            },
+            "model_error_bound": null,
+            "nodes": [
+              "n33875_8500_1",
+              "n42750_30375_1"
+            ],
+            "op": "extract",
+            "ports": [
+              "J4.3",
+              "R2.2"
+            ],
+            "scope": "segmented RLGC pi, ideal plane reference, centreline contacts, barrel partial L without delay, fixed loss frequency, modal gap if specified, no protocol compliance",
+            "status": "computed",
+            "trace": {
+              "conditions": "8ac7f9f630132328c4f44f9f1fc0712ee35e0eeb8965d754c614ce35e423beb4",
+              "copper": "c1df6282d81ea93a0e14d76d984fe67ced692ffbf6dbf83fba663039a364e5d1",
+              "design": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          }
+        ],
+        "compute_us": 2257927,
+        "op": "batch",
+        "status": "computed"
+      },
+      "watched": {
+        "compute_us": 5995,
+        "eligible_pairs": 1,
+        "level": 1,
+        "metrics": {
+          "crosstalk_v": 0.09940364427671426
+        },
+        "model_error_bound": null,
+        "no_reference": 0,
+        "op": "coupling",
+        "risks": [
+          {
+            "c_mut_f": 5.429660419307318e-13,
+            "far_v": 1.3648480107124955e-15,
+            "gap_um": 241.9417382415922,
+            "layer": 3,
+            "m_h": 1.742675274101559e-09,
+            "near_v": 0.09940364427671426,
+            "nets": [
+              "PC11",
+              "PC12"
+            ],
+            "peak_v": 0.09940364427671426,
+            "run_um": 21743.533521486333
+          }
+        ],
+        "scope": "weak coupling step estimate for matched lines using static modes, mean width, one longest normalized overlap per pair, not a global bound",
+        "status": "computed",
+        "trace": {
+          "conditions": "6d53aa7b0929874bc974bfd8ce3d255f52acaf3b956c0f64e948826dc019ba36",
+          "copper": "c1df6282d81ea93a0e14d76d984fe67ced692ffbf6dbf83fba663039a364e5d1",
+          "design": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+          "engine": "0.7.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      "cam": "c1df6282d81ea93a0e14d76d984fe67ced692ffbf6dbf83fba663039a364e5d1"
+    },
+    "7": {
+      "geometry": {
+        "changed_nets": 124,
+        "critical_um": 133133,
+        "diff_um": 328,
+        "interruptions": 194,
+        "length_um": 3769668,
+        "max_tile_nets": 15,
+        "nodes": 2824510,
+        "penalty_um": 0,
+        "ripped": 393,
+        "score_um": 4509668,
+        "variant": 7,
+        "vias": 185
+      },
+      "report": {
+        "cases": [
+          {
+            "compute_us": 1920662,
+            "level": 3,
+            "metrics": {
+              "loop_ohm": null,
+              "loss_w": 0.00015381562091773798,
+              "max_drop_v": 0.0044317809851287275,
+              "max_forward_v": 0.00435029434120318,
+              "max_ground_v": 0.0003456312898798249,
+              "min_load_v": 3.295568219014871,
+              "peak_a_mm2": 10.634005852247551,
+              "peak_via_a": 0.08000000000619022,
+              "weighted_via_h": 3.3185914461239345e-10
+            },
+            "model_error_bound": null,
+            "numeric": {
+              "balance_w": 4.511121294223375e-15,
+              "iterations": 1957,
+              "nodes": 129743,
+              "nonzero": 633729,
+              "reference_kcl_a": 1.4842412021653928e-11,
+              "residual_a": 9.051875162689017e-12
+            },
+            "op": "power",
+            "peak_at": [
+              "GND",
+              1,
+              [
+                73850,
+                50050
+              ]
+            ],
+            "pitch_um": 100,
+            "plating_um": 20,
+            "reuse": {
+              "factors": 0,
+              "initials": 0,
+              "layers": 0,
+              "rebuilt": 18
+            },
+            "scope": "2.5D finite volumes, centre ports, bore collars, fixed loads, face-average density, refine for geometry error",
+            "status": "computed",
+            "temp_c": 25.0,
+            "trace": {
+              "conditions": "40e7042fae014d06f73bcdf339c871531da2561601b9c20e16aad5d71e57c255",
+              "copper": "2436e9d764755c51092bb4971dba2663f405f323c6fbb8a96c9b6ac4963fb691",
+              "design": "7db2fb69476d2d9cc84bb41a5c1192d681ba0093e357a75547a5cffb986c7fc4",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            },
+            "worst_pin": "J8.1"
+          },
+          {
+            "classification": {
+              "check_reroute": 17,
+              "check_stitch": 3,
+              "nearby": 164,
+              "unresolved": 10
+            },
+            "compute_us": 12938,
+            "cuts": [
+              {
+                "a": [
+                  60500,
+                  37500
+                ],
+                "action": "check_reroute",
+                "b": [
+                  60625,
+                  37375
+                ],
+                "excess_um": 4048.4,
+                "layer": 6,
+                "loop_proxy_h": 2.4538042467448657e-09,
+                "near_via_um": null,
+                "net": "BOOT1",
+                "path_um": 4531.2,
+                "ref": 5
+              },
+              {
+                "a": [
+                  23375,
+                  10625
+                ],
+                "action": "check_reroute",
+                "b": [
+                  21250,
+                  8500
+                ],
+                "excess_um": 3814.0,
+                "layer": 3,
+                "loop_proxy_h": 4.138989745188334e-08,
+                "near_via_um": null,
+                "net": "PE13",
+                "path_um": 6710.8,
+                "ref": 2
+              },
+              {
+                "a": [
+                  26875,
+                  10250
+                ],
+                "action": "check_reroute",
+                "b": [
+                  17875,
+                  10250
+                ],
+                "excess_um": 3014.0,
+                "layer": 6,
+                "loop_proxy_h": 9.568034585773074e-08,
+                "near_via_um": null,
+                "net": "PE9",
+                "path_um": 12262.4,
+                "ref": 5
+              }
+            ],
+            "electrical_risk": "unknown",
+            "level": 1,
+            "metrics": {
+              "all_interruptions": 194,
+              "loop_proxy_h": 2.3911352836855707e-07,
+              "max_extra_um": 4048.4,
+              "ref_changes": 61,
+              "selected": 194,
+              "sum_proxy_mm2": 471.1501157158072
+            },
+            "model_error_bound": null,
+            "op": "return_path",
+            "scope": "all geometric cuts, nearest available contacts within 6 pixels, 8-way copper paths <=5 mm excess. Extra distance area and wide-plate L are screening proxies only. No current distribution or waveform.",
+            "status": "computed",
+            "trace": {
+              "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+              "copper": "2436e9d764755c51092bb4971dba2663f405f323c6fbb8a96c9b6ac4963fb691",
+              "design": "7db2fb69476d2d9cc84bb41a5c1192d681ba0093e357a75547a5cffb986c7fc4",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          },
+          {
+            "compute_us": 68672,
+            "eligible_pairs": 732,
+            "level": 1,
+            "metrics": {
+              "crosstalk_v": 0.09112295490978238
+            },
+            "model_error_bound": null,
+            "no_reference": 0,
+            "op": "coupling",
+            "risks": [
+              {
+                "c_mut_f": 4.886573331141459e-13,
+                "far_v": 3.4121200267812387e-16,
+                "gap_um": 300.0,
+                "layer": 3,
+                "m_h": 1.6030535132519014e-09,
+                "near_v": 0.09112295490978238,
+                "nets": [
+                  "PB11",
+                  "PB14"
+                ],
+                "peak_v": 0.09112295490978238,
+                "run_um": 24750.0
+              },
+              {
+                "c_mut_f": 3.5977018225491574e-13,
+                "far_v": 8.743557568626925e-16,
+                "gap_um": 241.9417382415922,
+                "layer": 3,
+                "m_h": 1.154699470238025e-09,
+                "near_v": 0.06586501632969279,
+                "nets": [
+                  "PA15",
+                  "PC12"
+                ],
+                "peak_v": 0.06586501632969279,
+                "run_um": 14407.300666675905
+              },
+              {
+                "c_mut_f": 3.57563003222677e-13,
+                "far_v": 8.743557568626925e-16,
+                "gap_um": 241.9417382415922,
+                "layer": 3,
+                "m_h": 1.1476154244083438e-09,
+                "near_v": 0.06546093647490939,
+                "nets": [
+                  "PB5",
+                  "PD6"
+                ],
+                "peak_v": 0.06546093647490939,
+                "run_um": 14318.912319027586
+              }
+            ],
+            "scope": "weak coupling step estimate for matched lines using static modes, mean width, one longest normalized overlap per pair, not a global bound",
+            "status": "computed",
+            "trace": {
+              "conditions": "a237ebe743b06fca9e7f9394370f90830a298601a2b902067883e0992412f6bb",
+              "copper": "2436e9d764755c51092bb4971dba2663f405f323c6fbb8a96c9b6ac4963fb691",
+              "design": "7db2fb69476d2d9cc84bb41a5c1192d681ba0093e357a75547a5cffb986c7fc4",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          },
+          {
+            "compute_us": 6116,
+            "elements": 52,
+            "frequency_hz": 0.0,
+            "level": 2,
+            "metrics": {
+              "branches": 0,
+              "delay_s": 1.6030023100000002e-10,
+              "extra_s": 1.344452270047564e-18,
+              "r_dc_ohm": 0.06858870558011108,
+              "sum_c_f": 2.7858139471922417e-12,
+              "sum_l_h": 9.223934181097761e-09,
+              "z_max_ohm": 57.541614545370216,
+              "z_min_ohm": 57.541614545370216
+            },
+            "model_error_bound": null,
+            "nodes": [
+              "n33875_8500_1",
+              "n44375_32000_1"
+            ],
+            "op": "extract",
+            "ports": [
+              "J4.3",
+              "R2.2"
+            ],
+            "scope": "segmented RLGC pi, ideal plane reference, centreline contacts, barrel partial L without delay, fixed loss frequency, modal gap if specified, no protocol compliance",
+            "status": "computed",
+            "trace": {
+              "conditions": "8ac7f9f630132328c4f44f9f1fc0712ee35e0eeb8965d754c614ce35e423beb4",
+              "copper": "2436e9d764755c51092bb4971dba2663f405f323c6fbb8a96c9b6ac4963fb691",
+              "design": "7db2fb69476d2d9cc84bb41a5c1192d681ba0093e357a75547a5cffb986c7fc4",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          }
+        ],
+        "compute_us": 2008439,
+        "op": "batch",
+        "status": "computed"
+      },
+      "watched": {
+        "compute_us": 6024,
+        "eligible_pairs": 1,
+        "level": 1,
+        "metrics": {
+          "crosstalk_v": 3.941009378973952e-07
+        },
+        "model_error_bound": null,
+        "no_reference": 0,
+        "op": "coupling",
+        "risks": [
+          {
+            "c_mut_f": 2.0510796455228493e-18,
+            "far_v": 1.0662875083691371e-17,
+            "gap_um": 3925.0,
+            "layer": 3,
+            "m_h": 6.953517184910222e-15,
+            "near_v": 3.941009378973952e-07,
+            "nets": [
+              "PC11",
+              "PC12"
+            ],
+            "peak_v": 3.941009378973952e-07,
+            "run_um": 2625.0
+          }
+        ],
+        "scope": "weak coupling step estimate for matched lines using static modes, mean width, one longest normalized overlap per pair, not a global bound",
+        "status": "computed",
+        "trace": {
+          "conditions": "6d53aa7b0929874bc974bfd8ce3d255f52acaf3b956c0f64e948826dc019ba36",
+          "copper": "2436e9d764755c51092bb4971dba2663f405f323c6fbb8a96c9b6ac4963fb691",
+          "design": "7db2fb69476d2d9cc84bb41a5c1192d681ba0093e357a75547a5cffb986c7fc4",
+          "engine": "0.7.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      "cam": "2436e9d764755c51092bb4971dba2663f405f323c6fbb8a96c9b6ac4963fb691"
+    },
+    "5": {
+      "geometry": {
+        "changed_nets": 124,
+        "critical_um": 134605,
+        "diff_um": 414,
+        "interruptions": 201,
+        "length_um": 3719522,
+        "max_tile_nets": 15,
+        "nodes": 2756266,
+        "penalty_um": 0,
+        "ripped": 393,
+        "score_um": 4515522,
+        "variant": 5,
+        "vias": 199
+      },
+      "report": {
+        "cases": [
+          {
+            "compute_us": 1757827,
+            "level": 3,
+            "metrics": {
+              "loop_ohm": null,
+              "loss_w": 0.00015488767906121824,
+              "max_drop_v": 0.004449228347942859,
+              "max_forward_v": 0.004366675097531623,
+              "max_ground_v": 0.0003403058136843181,
+              "min_load_v": 3.295550771652057,
+              "peak_a_mm2": 10.63400585192339,
+              "peak_via_a": 0.08000000000564851,
+              "weighted_via_h": 3.3184298474842054e-10
+            },
+            "model_error_bound": null,
+            "numeric": {
+              "balance_w": 3.903209136110752e-15,
+              "iterations": 1932,
+              "nodes": 131390,
+              "nonzero": 641500,
+              "reference_kcl_a": 5.3873329408649084e-12,
+              "residual_a": 7.594481087839361e-12
+            },
+            "op": "power",
+            "peak_at": [
+              "GND",
+              1,
+              [
+                73850,
+                50050
+              ]
+            ],
+            "pitch_um": 100,
+            "plating_um": 20,
+            "reuse": {
+              "factors": 0,
+              "initials": 0,
+              "layers": 0,
+              "rebuilt": 18
+            },
+            "scope": "2.5D finite volumes, centre ports, bore collars, fixed loads, face-average density, refine for geometry error",
+            "status": "computed",
+            "temp_c": 25.0,
+            "trace": {
+              "conditions": "40e7042fae014d06f73bcdf339c871531da2561601b9c20e16aad5d71e57c255",
+              "copper": "9d3aaab8171c89e2c60ee60fedeb831909e6cb3be0aeb60966d82fb8e774fb33",
+              "design": "f620aeab79583882cddb3e8d43478bc4d2f302834944a8b65df636a117e5323f",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            },
+            "worst_pin": "J8.1"
+          },
+          {
+            "classification": {
+              "check_reroute": 10,
+              "check_stitch": 8,
+              "nearby": 173,
+              "unresolved": 10
+            },
+            "compute_us": 13598,
+            "cuts": [
+              {
+                "a": [
+                  23625,
+                  10375
+                ],
+                "action": "check_stitch",
+                "b": [
+                  22750,
+                  9500
+                ],
+                "excess_um": 3765.6,
+                "layer": 3,
+                "loop_proxy_h": 1.6854742858344488e-08,
+                "near_via_um": 8874.690135435716,
+                "net": "PE9",
+                "path_um": 5331.2,
+                "ref": 2
+              },
+              {
+                "a": [
+                  10250,
+                  61750
+                ],
+                "action": "check_stitch",
+                "b": [
+                  9375,
+                  61750
+                ],
+                "excess_um": 3600.0,
+                "layer": 3,
+                "loop_proxy_h": 1.1462886194785758e-08,
+                "near_via_um": 5369.182898728633,
+                "net": "PC13",
+                "path_um": 4365.6,
+                "ref": 2
+              },
+              {
+                "a": [
+                  49125,
+                  49625
+                ],
+                "action": "check_stitch",
+                "b": [
+                  41875,
+                  56875
+                ],
+                "excess_um": 3544.0,
+                "layer": 3,
+                "loop_proxy_h": 1.3251564795498053e-07,
+                "near_via_um": 4589.389937671454,
+                "net": "PB5_SRC",
+                "path_um": 15090.4,
+                "ref": 2
+              }
+            ],
+            "electrical_risk": "unknown",
+            "level": 1,
+            "metrics": {
+              "all_interruptions": 201,
+              "loop_proxy_h": 2.1934992606445633e-07,
+              "max_extra_um": 3765.6,
+              "ref_changes": 65,
+              "selected": 201,
+              "sum_proxy_mm2": 389.80096329985787
+            },
+            "model_error_bound": null,
+            "op": "return_path",
+            "scope": "all geometric cuts, nearest available contacts within 6 pixels, 8-way copper paths <=5 mm excess. Extra distance area and wide-plate L are screening proxies only. No current distribution or waveform.",
+            "status": "computed",
+            "trace": {
+              "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+              "copper": "9d3aaab8171c89e2c60ee60fedeb831909e6cb3be0aeb60966d82fb8e774fb33",
+              "design": "f620aeab79583882cddb3e8d43478bc4d2f302834944a8b65df636a117e5323f",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          },
+          {
+            "compute_us": 89275,
+            "eligible_pairs": 747,
+            "level": 1,
+            "metrics": {
+              "crosstalk_v": 0.10021180398628105
+            },
+            "model_error_bound": null,
+            "no_reference": 0,
+            "op": "coupling",
+            "risks": [
+              {
+                "c_mut_f": 5.473803999952091e-13,
+                "far_v": 1.32219651037773e-15,
+                "gap_um": 241.9417382415922,
+                "layer": 3,
+                "m_h": 1.7568433657609213e-09,
+                "near_v": 0.10021180398628105,
+                "nets": [
+                  "PC10",
+                  "PC11"
+                ],
+                "peak_v": 0.10021180398628105,
+                "run_um": 21920.31021678297
+              },
+              {
+                "c_mut_f": 4.782006854984516e-13,
+                "far_v": 2.5590900200859294e-16,
+                "gap_um": 300.0,
+                "layer": 4,
+                "m_h": 1.469049307201705e-09,
+                "near_v": 0.08620889437359722,
+                "nets": [
+                  "PD10",
+                  "PD9"
+                ],
+                "peak_v": 0.08620889437359722,
+                "run_um": 22625.0
+              },
+              {
+                "c_mut_f": 4.3189410755038133e-13,
+                "far_v": 2.9856050234335843e-16,
+                "gap_um": 300.0,
+                "layer": 3,
+                "m_h": 1.4168402263590039e-09,
+                "near_v": 0.08053796519803999,
+                "nets": [
+                  "PB13",
+                  "PB14"
+                ],
+                "peak_v": 0.08053796519803999,
+                "run_um": 21875.0
+              }
+            ],
+            "scope": "weak coupling step estimate for matched lines using static modes, mean width, one longest normalized overlap per pair, not a global bound",
+            "status": "computed",
+            "trace": {
+              "conditions": "a237ebe743b06fca9e7f9394370f90830a298601a2b902067883e0992412f6bb",
+              "copper": "9d3aaab8171c89e2c60ee60fedeb831909e6cb3be0aeb60966d82fb8e774fb33",
+              "design": "f620aeab79583882cddb3e8d43478bc4d2f302834944a8b65df636a117e5323f",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          },
+          {
+            "compute_us": 6349,
+            "elements": 52,
+            "frequency_hz": 0.0,
+            "level": 2,
+            "metrics": {
+              "branches": 0,
+              "delay_s": 1.4707238500000002e-10,
+              "extra_s": 1.3613345610606767e-18,
+              "r_dc_ohm": 0.06292882087298507,
+              "sum_c_f": 2.5559308254267255e-12,
+              "sum_l_h": 8.462782566271679e-09,
+              "z_max_ohm": 57.541614545370216,
+              "z_min_ohm": 57.541614545370216
+            },
+            "model_error_bound": null,
+            "nodes": [
+              "n33875_8500_1",
+              "n42750_30375_1"
+            ],
+            "op": "extract",
+            "ports": [
+              "J4.3",
+              "R2.2"
+            ],
+            "scope": "segmented RLGC pi, ideal plane reference, centreline contacts, barrel partial L without delay, fixed loss frequency, modal gap if specified, no protocol compliance",
+            "status": "computed",
+            "trace": {
+              "conditions": "8ac7f9f630132328c4f44f9f1fc0712ee35e0eeb8965d754c614ce35e423beb4",
+              "copper": "9d3aaab8171c89e2c60ee60fedeb831909e6cb3be0aeb60966d82fb8e774fb33",
+              "design": "f620aeab79583882cddb3e8d43478bc4d2f302834944a8b65df636a117e5323f",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          }
+        ],
+        "compute_us": 1867108,
+        "op": "batch",
+        "status": "computed"
+      },
+      "watched": {
+        "error": "E_UNSUPPORTED",
+        "message": "E_UNSUPPORTED no eligible parallel runs with declared reference",
+        "status": "unsupported"
+      },
+      "cam": "9d3aaab8171c89e2c60ee60fedeb831909e6cb3be0aeb60966d82fb8e774fb33"
+    },
+    "3": {
+      "geometry": {
+        "changed_nets": 124,
+        "critical_um": 133133,
+        "diff_um": 328,
+        "interruptions": 192,
+        "length_um": 3773616,
+        "max_tile_nets": 15,
+        "nodes": 958063,
+        "penalty_um": 0,
+        "ripped": 136,
+        "score_um": 4525616,
+        "variant": 3,
+        "vias": 188
+      },
+      "report": {
+        "cases": [
+          {
+            "compute_us": 1811032,
+            "level": 3,
+            "metrics": {
+              "loop_ohm": null,
+              "loss_w": 0.00015384786450916703,
+              "max_drop_v": 0.004431572156039179,
+              "max_forward_v": 0.00435029434120318,
+              "max_ground_v": 0.0003472741416368653,
+              "min_load_v": 3.2955684278439605,
+              "peak_a_mm2": 10.634005852265059,
+              "peak_via_a": 0.08000000000372613,
+              "weighted_via_h": 3.318716068856769e-10
+            },
+            "model_error_bound": null,
+            "numeric": {
+              "balance_w": 4.4765894550297114e-15,
+              "iterations": 1962,
+              "nodes": 130273,
+              "nonzero": 636351,
+              "reference_kcl_a": 1.194917081948077e-11,
+              "residual_a": 9.785405125084523e-12
+            },
+            "op": "power",
+            "peak_at": [
+              "GND",
+              1,
+              [
+                73850,
+                50050
+              ]
+            ],
+            "pitch_um": 100,
+            "plating_um": 20,
+            "reuse": {
+              "factors": 0,
+              "initials": 0,
+              "layers": 0,
+              "rebuilt": 18
+            },
+            "scope": "2.5D finite volumes, centre ports, bore collars, fixed loads, face-average density, refine for geometry error",
+            "status": "computed",
+            "temp_c": 25.0,
+            "trace": {
+              "conditions": "40e7042fae014d06f73bcdf339c871531da2561601b9c20e16aad5d71e57c255",
+              "copper": "5a2fb3749ba34f789202f744a5e27f537f1046e1ebb0a22f4ffc740ce7ca6951",
+              "design": "4a55579fc7600bb597a853dc8a6740804dbf01926b353b94aa7f187ef507cd08",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            },
+            "worst_pin": "J8.1"
+          },
+          {
+            "classification": {
+              "check_reroute": 18,
+              "check_stitch": 4,
+              "nearby": 161,
+              "unresolved": 9
+            },
+            "compute_us": 12295,
+            "cuts": [
+              {
+                "a": [
+                  60500,
+                  37500
+                ],
+                "action": "check_reroute",
+                "b": [
+                  60625,
+                  37375
+                ],
+                "excess_um": 4048.4,
+                "layer": 6,
+                "loop_proxy_h": 2.4538042467448657e-09,
+                "near_via_um": null,
+                "net": "BOOT1",
+                "path_um": 4531.2,
+                "ref": 5
+              },
+              {
+                "a": [
+                  20125,
+                  37000
+                ],
+                "action": "check_reroute",
+                "b": [
+                  8500,
+                  25375
+                ],
+                "excess_um": 2537.6,
+                "layer": 3,
+                "loop_proxy_h": 1.6050292259146842e-07,
+                "near_via_um": null,
+                "net": "PC1",
+                "path_um": 18843.2,
+                "ref": 2
+              },
+              {
+                "a": [
+                  57750,
+                  49625
+                ],
+                "action": "check_reroute",
+                "b": [
+                  62125,
+                  45250
+                ],
+                "excess_um": 2303.2,
+                "layer": 6,
+                "loop_proxy_h": 5.196062668249663e-08,
+                "near_via_um": null,
+                "net": "BOOT0",
+                "path_um": 8524.8,
+                "ref": 5
+              }
+            ],
+            "electrical_risk": "unknown",
+            "level": 1,
+            "metrics": {
+              "all_interruptions": 192,
+              "loop_proxy_h": 2.2700912895390826e-07,
+              "max_extra_um": 4048.4,
+              "ref_changes": 62,
+              "selected": 192,
+              "sum_proxy_mm2": 474.4729112836386
+            },
+            "model_error_bound": null,
+            "op": "return_path",
+            "scope": "all geometric cuts, nearest available contacts within 6 pixels, 8-way copper paths <=5 mm excess. Extra distance area and wide-plate L are screening proxies only. No current distribution or waveform.",
+            "status": "computed",
+            "trace": {
+              "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+              "copper": "5a2fb3749ba34f789202f744a5e27f537f1046e1ebb0a22f4ffc740ce7ca6951",
+              "design": "4a55579fc7600bb597a853dc8a6740804dbf01926b353b94aa7f187ef507cd08",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          },
+          {
+            "compute_us": 60651,
+            "eligible_pairs": 732,
+            "level": 1,
+            "metrics": {
+              "crosstalk_v": 0.10404915272223138
+            },
+            "model_error_bound": null,
+            "no_reference": 0,
+            "op": "coupling",
+            "risks": [
+              {
+                "c_mut_f": 5.896826056729216e-13,
+                "far_v": 2.1325750167382745e-16,
+                "gap_um": 241.9417382415922,
+                "layer": 4,
+                "m_h": 1.763995448493143e-09,
+                "near_v": 0.10404915272223138,
+                "nets": [
+                  "PE14",
+                  "PE15"
+                ],
+                "peak_v": 0.10404915272223138,
+                "run_um": 21920.31021678297
+              },
+              {
+                "c_mut_f": 5.099045983491778e-13,
+                "far_v": 2.5590900200859294e-16,
+                "gap_um": 300.0,
+                "layer": 4,
+                "m_h": 1.5664448413808236e-09,
+                "near_v": 0.09192440118289648,
+                "nets": [
+                  "PA1",
+                  "PA3"
+                ],
+                "peak_v": 0.09192440118289648,
+                "run_um": 24125.0
+              },
+              {
+                "c_mut_f": 3.5977018225491574e-13,
+                "far_v": 8.743557568626925e-16,
+                "gap_um": 241.9417382415922,
+                "layer": 3,
+                "m_h": 1.154699470238025e-09,
+                "near_v": 0.06586501632969279,
+                "nets": [
+                  "PA15",
+                  "PC12"
+                ],
+                "peak_v": 0.06586501632969279,
+                "run_um": 14407.300666675905
+              }
+            ],
+            "scope": "weak coupling step estimate for matched lines using static modes, mean width, one longest normalized overlap per pair, not a global bound",
+            "status": "computed",
+            "trace": {
+              "conditions": "a237ebe743b06fca9e7f9394370f90830a298601a2b902067883e0992412f6bb",
+              "copper": "5a2fb3749ba34f789202f744a5e27f537f1046e1ebb0a22f4ffc740ce7ca6951",
+              "design": "4a55579fc7600bb597a853dc8a6740804dbf01926b353b94aa7f187ef507cd08",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          },
+          {
+            "compute_us": 4880,
+            "elements": 52,
+            "frequency_hz": 0.0,
+            "level": 2,
+            "metrics": {
+              "branches": 0,
+              "delay_s": 1.6030023100000002e-10,
+              "extra_s": 1.344452270047564e-18,
+              "r_dc_ohm": 0.06858870558011108,
+              "sum_c_f": 2.7858139471922417e-12,
+              "sum_l_h": 9.223934181097761e-09,
+              "z_max_ohm": 57.541614545370216,
+              "z_min_ohm": 57.541614545370216
+            },
+            "model_error_bound": null,
+            "nodes": [
+              "n33875_8500_1",
+              "n44375_32000_1"
+            ],
+            "op": "extract",
+            "ports": [
+              "J4.3",
+              "R2.2"
+            ],
+            "scope": "segmented RLGC pi, ideal plane reference, centreline contacts, barrel partial L without delay, fixed loss frequency, modal gap if specified, no protocol compliance",
+            "status": "computed",
+            "trace": {
+              "conditions": "8ac7f9f630132328c4f44f9f1fc0712ee35e0eeb8965d754c614ce35e423beb4",
+              "copper": "5a2fb3749ba34f789202f744a5e27f537f1046e1ebb0a22f4ffc740ce7ca6951",
+              "design": "4a55579fc7600bb597a853dc8a6740804dbf01926b353b94aa7f187ef507cd08",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          }
+        ],
+        "compute_us": 1888911,
+        "op": "batch",
+        "status": "computed"
+      },
+      "watched": {
+        "compute_us": 7086,
+        "eligible_pairs": 1,
+        "level": 1,
+        "metrics": {
+          "crosstalk_v": 3.941009378973952e-07
+        },
+        "model_error_bound": null,
+        "no_reference": 0,
+        "op": "coupling",
+        "risks": [
+          {
+            "c_mut_f": 2.0510796455228493e-18,
+            "far_v": 1.0662875083691371e-17,
+            "gap_um": 3925.0,
+            "layer": 3,
+            "m_h": 6.953517184910222e-15,
+            "near_v": 3.941009378973952e-07,
+            "nets": [
+              "PC11",
+              "PC12"
+            ],
+            "peak_v": 3.941009378973952e-07,
+            "run_um": 2625.0
+          }
+        ],
+        "scope": "weak coupling step estimate for matched lines using static modes, mean width, one longest normalized overlap per pair, not a global bound",
+        "status": "computed",
+        "trace": {
+          "conditions": "6d53aa7b0929874bc974bfd8ce3d255f52acaf3b956c0f64e948826dc019ba36",
+          "copper": "5a2fb3749ba34f789202f744a5e27f537f1046e1ebb0a22f4ffc740ce7ca6951",
+          "design": "4a55579fc7600bb597a853dc8a6740804dbf01926b353b94aa7f187ef507cd08",
+          "engine": "0.7.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      "cam": "5a2fb3749ba34f789202f744a5e27f537f1046e1ebb0a22f4ffc740ce7ca6951"
+    },
+    "4": {
+      "geometry": {
+        "changed_nets": 124,
+        "critical_um": 129943,
+        "diff_um": 414,
+        "interruptions": 189,
+        "length_um": 3755593,
+        "max_tile_nets": 14,
+        "nodes": 3354337,
+        "penalty_um": 0,
+        "ripped": 484,
+        "score_um": 4531593,
+        "variant": 4,
+        "vias": 194
+      },
+      "report": {
+        "cases": [
+          {
+            "compute_us": 2106125,
+            "level": 3,
+            "metrics": {
+              "loop_ohm": null,
+              "loss_w": 0.00015490062529919843,
+              "max_drop_v": 0.004454923562859925,
+              "max_forward_v": 0.004373556798784355,
+              "max_ground_v": 0.00032335667808039534,
+              "min_load_v": 3.29554507643714,
+              "peak_a_mm2": 10.634005851714445,
+              "peak_via_a": 0.08000000000693025,
+              "weighted_via_h": 3.3151269733836446e-10
+            },
+            "model_error_bound": null,
+            "numeric": {
+              "balance_w": 4.049820374885105e-15,
+              "iterations": 1956,
+              "nodes": 130382,
+              "nonzero": 636940,
+              "reference_kcl_a": 2.5280645632452803e-12,
+              "residual_a": 9.490942833026096e-12
+            },
+            "op": "power",
+            "peak_at": [
+              "GND",
+              1,
+              [
+                73850,
+                50050
+              ]
+            ],
+            "pitch_um": 100,
+            "plating_um": 20,
+            "reuse": {
+              "factors": 0,
+              "initials": 0,
+              "layers": 0,
+              "rebuilt": 18
+            },
+            "scope": "2.5D finite volumes, centre ports, bore collars, fixed loads, face-average density, refine for geometry error",
+            "status": "computed",
+            "temp_c": 25.0,
+            "trace": {
+              "conditions": "40e7042fae014d06f73bcdf339c871531da2561601b9c20e16aad5d71e57c255",
+              "copper": "7331273e6cc7f1d5feca1e4fb2cafd910fc72e2dd85dc94b28826ccca134bce8",
+              "design": "fd5a19aa45f3dc22cdf49da0baca9901a2ef4bff136d444e71811d654933337e",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            },
+            "worst_pin": "J8.1"
+          },
+          {
+            "classification": {
+              "check_reroute": 19,
+              "check_stitch": 4,
+              "nearby": 158,
+              "unresolved": 8
+            },
+            "compute_us": 13744,
+            "cuts": [
+              {
+                "a": [
+                  33375,
+                  25375
+                ],
+                "action": "check_reroute",
+                "b": [
+                  8500,
+                  25375
+                ],
+                "excess_um": 3531.2,
+                "layer": 1,
+                "loop_proxy_h": 3.048675338470895e-07,
+                "near_via_um": null,
+                "net": "PC1",
+                "path_um": 29228.0,
+                "ref": 2
+              },
+              {
+                "a": [
+                  54250,
+                  52875
+                ],
+                "action": "check_reroute",
+                "b": [
+                  55000,
+                  53625
+                ],
+                "excess_um": 3317.2,
+                "layer": 1,
+                "loop_proxy_h": 1.2286348477183144e-08,
+                "near_via_um": null,
+                "net": "PD3",
+                "path_um": 4365.6,
+                "ref": 2
+              },
+              {
+                "a": [
+                  52750,
+                  32500
+                ],
+                "action": "check_reroute",
+                "b": [
+                  54500,
+                  30750
+                ],
+                "excess_um": 3151.6,
+                "layer": 1,
+                "loop_proxy_h": 2.738059897128238e-08,
+                "near_via_um": null,
+                "net": "PE8_SRC",
+                "path_um": 5614.0,
+                "ref": 2
+              }
+            ],
+            "electrical_risk": "unknown",
+            "level": 1,
+            "metrics": {
+              "all_interruptions": 189,
+              "loop_proxy_h": 3.048675338470895e-07,
+              "max_extra_um": 3531.2,
+              "ref_changes": 63,
+              "selected": 189,
+              "sum_proxy_mm2": 576.2731842945319
+            },
+            "model_error_bound": null,
+            "op": "return_path",
+            "scope": "all geometric cuts, nearest available contacts within 6 pixels, 8-way copper paths <=5 mm excess. Extra distance area and wide-plate L are screening proxies only. No current distribution or waveform.",
+            "status": "computed",
+            "trace": {
+              "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+              "copper": "7331273e6cc7f1d5feca1e4fb2cafd910fc72e2dd85dc94b28826ccca134bce8",
+              "design": "fd5a19aa45f3dc22cdf49da0baca9901a2ef4bff136d444e71811d654933337e",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          },
+          {
+            "compute_us": 59565,
+            "eligible_pairs": 734,
+            "level": 1,
+            "metrics": {
+              "crosstalk_v": 0.15557074409160565
+            },
+            "model_error_bound": null,
+            "no_reference": 0,
+            "op": "coupling",
+            "risks": [
+              {
+                "c_mut_f": 8.497639274119175e-13,
+                "far_v": 2.089923516403509e-15,
+                "gap_um": 241.9417382415922,
+                "layer": 3,
+                "m_h": 2.7273576444272367e-09,
+                "near_v": 0.15557074409160565,
+                "nets": [
+                  "PE11",
+                  "PE12"
+                ],
+                "peak_v": 0.15557074409160565,
+                "run_um": 34029.513844602596
+              },
+              {
+                "c_mut_f": 5.40758862898493e-13,
+                "far_v": 1.32219651037773e-15,
+                "gap_um": 241.9417382415922,
+                "layer": 3,
+                "m_h": 1.7355912282718781e-09,
+                "near_v": 0.09899956442193089,
+                "nets": [
+                  "PA15",
+                  "PD3"
+                ],
+                "peak_v": 0.09899956442193089,
+                "run_um": 21655.145173838016
+              },
+              {
+                "c_mut_f": 5.158049627315983e-13,
+                "far_v": 3.4121200267812387e-16,
+                "gap_um": 300.0,
+                "layer": 3,
+                "m_h": 1.692112041765896e-09,
+                "near_v": 0.09618534129365917,
+                "nets": [
+                  "PA2",
+                  "PC4"
+                ],
+                "peak_v": 0.09618534129365917,
+                "run_um": 26125.0
+              }
+            ],
+            "scope": "weak coupling step estimate for matched lines using static modes, mean width, one longest normalized overlap per pair, not a global bound",
+            "status": "computed",
+            "trace": {
+              "conditions": "a237ebe743b06fca9e7f9394370f90830a298601a2b902067883e0992412f6bb",
+              "copper": "7331273e6cc7f1d5feca1e4fb2cafd910fc72e2dd85dc94b28826ccca134bce8",
+              "design": "fd5a19aa45f3dc22cdf49da0baca9901a2ef4bff136d444e71811d654933337e",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          },
+          {
+            "compute_us": 6249,
+            "elements": 52,
+            "frequency_hz": 0.0,
+            "level": 2,
+            "metrics": {
+              "branches": 0,
+              "delay_s": 1.50946732e-10,
+              "extra_s": 7.492985076526513e-19,
+              "r_dc_ohm": 0.06458656272296824,
+              "sum_c_f": 2.6232620329115127e-12,
+              "sum_l_h": 8.685718712743146e-09,
+              "z_max_ohm": 57.541614545370216,
+              "z_min_ohm": 57.541614545370216
+            },
+            "model_error_bound": null,
+            "nodes": [
+              "n33875_8500_1",
+              "n44375_30375_1"
+            ],
+            "op": "extract",
+            "ports": [
+              "J4.3",
+              "R2.2"
+            ],
+            "scope": "segmented RLGC pi, ideal plane reference, centreline contacts, barrel partial L without delay, fixed loss frequency, modal gap if specified, no protocol compliance",
+            "status": "computed",
+            "trace": {
+              "conditions": "8ac7f9f630132328c4f44f9f1fc0712ee35e0eeb8965d754c614ce35e423beb4",
+              "copper": "7331273e6cc7f1d5feca1e4fb2cafd910fc72e2dd85dc94b28826ccca134bce8",
+              "design": "fd5a19aa45f3dc22cdf49da0baca9901a2ef4bff136d444e71811d654933337e",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          }
+        ],
+        "compute_us": 2185740,
+        "op": "batch",
+        "status": "computed"
+      },
+      "watched": {
+        "error": "E_UNSUPPORTED",
+        "message": "E_UNSUPPORTED no eligible parallel runs with declared reference",
+        "status": "unsupported"
+      },
+      "cam": "7331273e6cc7f1d5feca1e4fb2cafd910fc72e2dd85dc94b28826ccca134bce8"
+    },
+    "0": {
+      "geometry": {
+        "changed_nets": 124,
+        "critical_um": 129943,
+        "diff_um": 414,
+        "interruptions": 183,
+        "length_um": 3775819,
+        "max_tile_nets": 13,
+        "nodes": 1329546,
+        "penalty_um": 0,
+        "ripped": 194,
+        "score_um": 4559819,
+        "variant": 0,
+        "vias": 196
+      },
+      "report": {
+        "cases": [
+          {
+            "compute_us": 1867128,
+            "level": 3,
+            "metrics": {
+              "loop_ohm": null,
+              "loss_w": 0.00015501858783179803,
+              "max_drop_v": 0.004455436188066192,
+              "max_forward_v": 0.004373556798784355,
+              "max_ground_v": 0.00032383909532794636,
+              "min_load_v": 3.2955445638119336,
+              "peak_a_mm2": 10.63400585149735,
+              "peak_via_a": 0.08000000000015905,
+              "weighted_via_h": 3.315173432116622e-10
+            },
+            "model_error_bound": null,
+            "numeric": {
+              "balance_w": 4.033286291754701e-15,
+              "iterations": 1952,
+              "nodes": 130636,
+              "nonzero": 638296,
+              "reference_kcl_a": 2.7315753825529754e-12,
+              "residual_a": 8.622610474792326e-12
+            },
+            "op": "power",
+            "peak_at": [
+              "GND",
+              1,
+              [
+                73850,
+                50050
+              ]
+            ],
+            "pitch_um": 100,
+            "plating_um": 20,
+            "reuse": {
+              "factors": 0,
+              "initials": 0,
+              "layers": 0,
+              "rebuilt": 18
+            },
+            "scope": "2.5D finite volumes, centre ports, bore collars, fixed loads, face-average density, refine for geometry error",
+            "status": "computed",
+            "temp_c": 25.0,
+            "trace": {
+              "conditions": "40e7042fae014d06f73bcdf339c871531da2561601b9c20e16aad5d71e57c255",
+              "copper": "b99316c0896caa2c14629b2e7360cefe608200d4738fa41abd89ef9b75cea2da",
+              "design": "b99bde473d1429f84117d9c254721781142c1ece087885246b5cb4e684311067",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            },
+            "worst_pin": "J8.1"
+          },
+          {
+            "classification": {
+              "check_reroute": 14,
+              "nearby": 160,
+              "unresolved": 9
+            },
+            "compute_us": 13012,
+            "cuts": [
+              {
+                "a": [
+                  76750,
+                  76500
+                ],
+                "action": "check_reroute",
+                "b": [
+                  76750,
+                  78625
+                ],
+                "excess_um": 4779.6,
+                "layer": 4,
+                "loop_proxy_h": 3.5713311126743406e-08,
+                "near_via_um": null,
+                "net": "PD3",
+                "path_um": 6979.6,
+                "ref": 5
+              },
+              {
+                "a": [
+                  33375,
+                  25375
+                ],
+                "action": "check_reroute",
+                "b": [
+                  8500,
+                  25375
+                ],
+                "excess_um": 3531.2,
+                "layer": 1,
+                "loop_proxy_h": 3.048675338470895e-07,
+                "near_via_um": null,
+                "net": "PC1",
+                "path_um": 29228.0,
+                "ref": 2
+              },
+              {
+                "a": [
+                  36500,
+                  10250
+                ],
+                "action": "check_reroute",
+                "b": [
+                  17875,
+                  10250
+                ],
+                "excess_um": 3014.0,
+                "layer": 6,
+                "loop_proxy_h": 1.980051601778039e-07,
+                "near_via_um": null,
+                "net": "PE9",
+                "path_um": 21862.4,
+                "ref": 5
+              }
+            ],
+            "electrical_risk": "unknown",
+            "level": 1,
+            "metrics": {
+              "all_interruptions": 183,
+              "loop_proxy_h": 3.048675338470895e-07,
+              "max_extra_um": 4779.6,
+              "ref_changes": 61,
+              "selected": 183,
+              "sum_proxy_mm2": 484.8504537462797
+            },
+            "model_error_bound": null,
+            "op": "return_path",
+            "scope": "all geometric cuts, nearest available contacts within 6 pixels, 8-way copper paths <=5 mm excess. Extra distance area and wide-plate L are screening proxies only. No current distribution or waveform.",
+            "status": "computed",
+            "trace": {
+              "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+              "copper": "b99316c0896caa2c14629b2e7360cefe608200d4738fa41abd89ef9b75cea2da",
+              "design": "b99bde473d1429f84117d9c254721781142c1ece087885246b5cb4e684311067",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          },
+          {
+            "compute_us": 48867,
+            "eligible_pairs": 714,
+            "level": 1,
+            "metrics": {
+              "crosstalk_v": 0.1418089258875573
+            },
+            "model_error_bound": null,
+            "no_reference": 0,
+            "op": "coupling",
+            "risks": [
+              {
+                "c_mut_f": 8.036803254735786e-13,
+                "far_v": 2.9856050234335843e-16,
+                "gap_um": 241.9417382415922,
+                "layer": 4,
+                "m_h": 2.404155087059203e-09,
+                "near_v": 0.1418089258875573,
+                "nets": [
+                  "PE14",
+                  "PE15"
+                ],
+                "peak_v": 0.1418089258875573,
+                "run_um": 29875.26150513163
+              },
+              {
+                "c_mut_f": 5.158049627315983e-13,
+                "far_v": 3.4121200267812387e-16,
+                "gap_um": 300.0,
+                "layer": 3,
+                "m_h": 1.692112041765896e-09,
+                "near_v": 0.09618534129365917,
+                "nets": [
+                  "PA2",
+                  "PC4"
+                ],
+                "peak_v": 0.09618534129365917,
+                "run_um": 26125.0
+              },
+              {
+                "c_mut_f": 4.763175014698492e-13,
+                "far_v": 2.9856050234335843e-16,
+                "gap_um": 300.0,
+                "layer": 3,
+                "m_h": 1.5625723639273585e-09,
+                "near_v": 0.08882187018983839,
+                "nets": [
+                  "PD12",
+                  "PD8"
+                ],
+                "peak_v": 0.08882187018983839,
+                "run_um": 24125.0
+              }
+            ],
+            "scope": "weak coupling step estimate for matched lines using static modes, mean width, one longest normalized overlap per pair, not a global bound",
+            "status": "computed",
+            "trace": {
+              "conditions": "a237ebe743b06fca9e7f9394370f90830a298601a2b902067883e0992412f6bb",
+              "copper": "b99316c0896caa2c14629b2e7360cefe608200d4738fa41abd89ef9b75cea2da",
+              "design": "b99bde473d1429f84117d9c254721781142c1ece087885246b5cb4e684311067",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          },
+          {
+            "compute_us": 5325,
+            "elements": 52,
+            "frequency_hz": 0.0,
+            "level": 2,
+            "metrics": {
+              "branches": 0,
+              "delay_s": 1.50946732e-10,
+              "extra_s": 7.492985076526513e-19,
+              "r_dc_ohm": 0.06458656272296824,
+              "sum_c_f": 2.6232620329115127e-12,
+              "sum_l_h": 8.685718712743146e-09,
+              "z_max_ohm": 57.541614545370216,
+              "z_min_ohm": 57.541614545370216
+            },
+            "model_error_bound": null,
+            "nodes": [
+              "n33875_8500_1",
+              "n44375_30375_1"
+            ],
+            "op": "extract",
+            "ports": [
+              "J4.3",
+              "R2.2"
+            ],
+            "scope": "segmented RLGC pi, ideal plane reference, centreline contacts, barrel partial L without delay, fixed loss frequency, modal gap if specified, no protocol compliance",
+            "status": "computed",
+            "trace": {
+              "conditions": "8ac7f9f630132328c4f44f9f1fc0712ee35e0eeb8965d754c614ce35e423beb4",
+              "copper": "b99316c0896caa2c14629b2e7360cefe608200d4738fa41abd89ef9b75cea2da",
+              "design": "b99bde473d1429f84117d9c254721781142c1ece087885246b5cb4e684311067",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          }
+        ],
+        "compute_us": 1934380,
+        "op": "batch",
+        "status": "computed"
+      },
+      "watched": {
+        "error": "E_UNSUPPORTED",
+        "message": "E_UNSUPPORTED no eligible parallel runs with declared reference",
+        "status": "unsupported"
+      },
+      "cam": "b99316c0896caa2c14629b2e7360cefe608200d4738fa41abd89ef9b75cea2da"
+    },
+    "2": {
+      "geometry": {
+        "changed_nets": 124,
+        "critical_um": 134691,
+        "diff_um": 328,
+        "interruptions": 189,
+        "length_um": 3789020,
+        "max_tile_nets": 12,
+        "nodes": 998654,
+        "penalty_um": 0,
+        "ripped": 204,
+        "score_um": 4645020,
+        "variant": 2,
+        "vias": 214
+      },
+      "report": {
+        "cases": [
+          {
+            "compute_us": 1708699,
+            "level": 3,
+            "metrics": {
+              "loop_ohm": null,
+              "loss_w": 0.00015414358544105575,
+              "max_drop_v": 0.004461280075248055,
+              "max_forward_v": 0.004366675097531623,
+              "max_ground_v": 0.0002837748180552921,
+              "min_load_v": 3.295538719924752,
+              "peak_a_mm2": 10.634005851583453,
+              "peak_via_a": 0.08000000000737964,
+              "weighted_via_h": 3.3177161025612507e-10
+            },
+            "model_error_bound": null,
+            "numeric": {
+              "balance_w": 3.857482909486176e-15,
+              "iterations": 1957,
+              "nodes": 133415,
+              "nonzero": 652189,
+              "reference_kcl_a": 7.442980259897425e-12,
+              "residual_a": 9.327338998147565e-12
+            },
+            "op": "power",
+            "peak_at": [
+              "GND",
+              1,
+              [
+                73850,
+                50050
+              ]
+            ],
+            "pitch_um": 100,
+            "plating_um": 20,
+            "reuse": {
+              "factors": 0,
+              "initials": 0,
+              "layers": 0,
+              "rebuilt": 18
+            },
+            "scope": "2.5D finite volumes, centre ports, bore collars, fixed loads, face-average density, refine for geometry error",
+            "status": "computed",
+            "temp_c": 25.0,
+            "trace": {
+              "conditions": "40e7042fae014d06f73bcdf339c871531da2561601b9c20e16aad5d71e57c255",
+              "copper": "553f59c552821a6e50519f9dea4ebbad0e7c4ad5078c97f55262714862cb123f",
+              "design": "0271510fbb773262bb13dcaf7a07833afa5591806757c293558da043f4f2b512",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            },
+            "worst_pin": "J8.1"
+          },
+          {
+            "classification": {
+              "check_reroute": 3,
+              "check_stitch": 4,
+              "nearby": 168,
+              "unresolved": 14
+            },
+            "compute_us": 9382,
+            "cuts": [
+              {
+                "a": [
+                  46125,
+                  53625
+                ],
+                "action": "check_stitch",
+                "b": [
+                  31375,
+                  68375
+                ],
+                "excess_um": 1454.8,
+                "layer": 3,
+                "loop_proxy_h": 1.3269025325445012e-07,
+                "near_via_um": 3250.0,
+                "net": "PB9",
+                "path_um": 22947.6,
+                "ref": 2
+              },
+              {
+                "a": [
+                  37000,
+                  9750
+                ],
+                "action": "check_reroute",
+                "b": [
+                  14625,
+                  9750
+                ],
+                "excess_um": 1276.4,
+                "layer": 6,
+                "loop_proxy_h": 1.1573061849147153e-07,
+                "near_via_um": null,
+                "net": "PE7",
+                "path_um": 23476.4,
+                "ref": 5
+              },
+              {
+                "a": [
+                  24000,
+                  9750
+                ],
+                "action": "check_reroute",
+                "b": [
+                  17125,
+                  9750
+                ],
+                "excess_um": 1276.4,
+                "layer": 1,
+                "loop_proxy_h": 3.5559687245982866e-08,
+                "near_via_um": null,
+                "net": "PE9",
+                "path_um": 8076.4,
+                "ref": 2
+              }
+            ],
+            "electrical_risk": "unknown",
+            "level": 1,
+            "metrics": {
+              "all_interruptions": 189,
+              "loop_proxy_h": 1.3269025325445012e-07,
+              "max_extra_um": 1454.8,
+              "ref_changes": 64,
+              "selected": 189,
+              "sum_proxy_mm2": 319.4803630946085
+            },
+            "model_error_bound": null,
+            "op": "return_path",
+            "scope": "all geometric cuts, nearest available contacts within 6 pixels, 8-way copper paths <=5 mm excess. Extra distance area and wide-plate L are screening proxies only. No current distribution or waveform.",
+            "status": "computed",
+            "trace": {
+              "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+              "copper": "553f59c552821a6e50519f9dea4ebbad0e7c4ad5078c97f55262714862cb123f",
+              "design": "0271510fbb773262bb13dcaf7a07833afa5591806757c293558da043f4f2b512",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          },
+          {
+            "compute_us": 53344,
+            "eligible_pairs": 741,
+            "level": 1,
+            "metrics": {
+              "crosstalk_v": 0.14829730670550462
+            },
+            "model_error_bound": null,
+            "no_reference": 0,
+            "op": "coupling",
+            "risks": [
+              {
+                "c_mut_f": 8.1003470483162e-13,
+                "far_v": 1.9619690153992125e-15,
+                "gap_um": 241.9417382415922,
+                "layer": 3,
+                "m_h": 2.5998448194929763e-09,
+                "near_v": 0.14829730670550462,
+                "nets": [
+                  "PB10",
+                  "PE11"
+                ],
+                "peak_v": 0.14829730670550462,
+                "run_um": 32438.523586932864
+              },
+              {
+                "c_mut_f": 3.443199290292445e-13,
+                "far_v": 8.530300066953098e-16,
+                "gap_um": 241.9417382415922,
+                "layer": 3,
+                "m_h": 1.105111149430257e-09,
+                "near_v": 0.06303645734620905,
+                "nets": [
+                  "PE14",
+                  "PE15"
+                ],
+                "peak_v": 0.06303645734620905,
+                "run_um": 13788.582233137677
+              },
+              {
+                "c_mut_f": 3.140812085010526e-13,
+                "far_v": 8.530300066953097e-17,
+                "gap_um": 425.0,
+                "layer": 3,
+                "m_h": 1.0528198152584313e-09,
+                "near_v": 0.05967154717659657,
+                "nets": [
+                  "PA2",
+                  "PB1"
+                ],
+                "peak_v": 0.05967154717659657,
+                "run_um": 25000.0
+              }
+            ],
+            "scope": "weak coupling step estimate for matched lines using static modes, mean width, one longest normalized overlap per pair, not a global bound",
+            "status": "computed",
+            "trace": {
+              "conditions": "a237ebe743b06fca9e7f9394370f90830a298601a2b902067883e0992412f6bb",
+              "copper": "553f59c552821a6e50519f9dea4ebbad0e7c4ad5078c97f55262714862cb123f",
+              "design": "0271510fbb773262bb13dcaf7a07833afa5591806757c293558da043f4f2b512",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          },
+          {
+            "compute_us": 7898,
+            "elements": 52,
+            "frequency_hz": 0.0,
+            "level": 2,
+            "metrics": {
+              "branches": 0,
+              "delay_s": 1.5642588500000002e-10,
+              "extra_s": 9.564883293406726e-19,
+              "r_dc_ohm": 0.06693096373012793,
+              "sum_c_f": 2.718482739707455e-12,
+              "sum_l_h": 9.000998034626292e-09,
+              "z_max_ohm": 57.541614545370216,
+              "z_min_ohm": 57.541614545370216
+            },
+            "model_error_bound": null,
+            "nodes": [
+              "n33875_8500_1",
+              "n42750_32000_1"
+            ],
+            "op": "extract",
+            "ports": [
+              "J4.3",
+              "R2.2"
+            ],
+            "scope": "segmented RLGC pi, ideal plane reference, centreline contacts, barrel partial L without delay, fixed loss frequency, modal gap if specified, no protocol compliance",
+            "status": "computed",
+            "trace": {
+              "conditions": "8ac7f9f630132328c4f44f9f1fc0712ee35e0eeb8965d754c614ce35e423beb4",
+              "copper": "553f59c552821a6e50519f9dea4ebbad0e7c4ad5078c97f55262714862cb123f",
+              "design": "0271510fbb773262bb13dcaf7a07833afa5591806757c293558da043f4f2b512",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          }
+        ],
+        "compute_us": 1779384,
+        "op": "batch",
+        "status": "computed"
+      },
+      "watched": {
+        "compute_us": 7563,
+        "eligible_pairs": 1,
+        "level": 1,
+        "metrics": {
+          "crosstalk_v": 2.9465451134754584e-07
+        },
+        "model_error_bound": null,
+        "no_reference": 0,
+        "op": "coupling",
+        "risks": [
+          {
+            "c_mut_f": 1.5336044110956649e-18,
+            "far_v": 2.1325750167382742e-17,
+            "gap_um": 4300.0,
+            "layer": 3,
+            "m_h": 5.1985827434568165e-15,
+            "near_v": 2.9465451134754584e-07,
+            "nets": [
+              "PC11",
+              "PC12"
+            ],
+            "peak_v": 2.9465451134754584e-07,
+            "run_um": 5375.0
+          }
+        ],
+        "scope": "weak coupling step estimate for matched lines using static modes, mean width, one longest normalized overlap per pair, not a global bound",
+        "status": "computed",
+        "trace": {
+          "conditions": "6d53aa7b0929874bc974bfd8ce3d255f52acaf3b956c0f64e948826dc019ba36",
+          "copper": "553f59c552821a6e50519f9dea4ebbad0e7c4ad5078c97f55262714862cb123f",
+          "design": "0271510fbb773262bb13dcaf7a07833afa5591806757c293558da043f4f2b512",
+          "engine": "0.7.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      "cam": "553f59c552821a6e50519f9dea4ebbad0e7c4ad5078c97f55262714862cb123f"
+    },
+    "6": {
+      "geometry": {
+        "changed_nets": 124,
+        "critical_um": 134691,
+        "diff_um": 328,
+        "interruptions": 198,
+        "length_um": 3779588,
+        "max_tile_nets": 12,
+        "nodes": 3057324,
+        "penalty_um": 0,
+        "ripped": 465,
+        "score_um": 4663588,
+        "variant": 6,
+        "vias": 221
+      },
+      "report": {
+        "cases": [
+          {
+            "compute_us": 1828432,
+            "level": 3,
+            "metrics": {
+              "loop_ohm": null,
+              "loss_w": 0.0001541396672863146,
+              "max_drop_v": 0.00446130487542047,
+              "max_forward_v": 0.004366675097531623,
+              "max_ground_v": 0.00028362043890351276,
+              "min_load_v": 3.2955386951245793,
+              "peak_a_mm2": 10.634005851876918,
+              "peak_via_a": 0.0800000000080408,
+              "weighted_via_h": 3.317720943260234e-10
+            },
+            "model_error_bound": null,
+            "numeric": {
+              "balance_w": 3.779854033936214e-15,
+              "iterations": 1959,
+              "nodes": 133618,
+              "nonzero": 653072,
+              "reference_kcl_a": 5.2233703473625326e-12,
+              "residual_a": 7.889250100865736e-12
+            },
+            "op": "power",
+            "peak_at": [
+              "GND",
+              1,
+              [
+                73850,
+                50050
+              ]
+            ],
+            "pitch_um": 100,
+            "plating_um": 20,
+            "reuse": {
+              "factors": 0,
+              "initials": 0,
+              "layers": 0,
+              "rebuilt": 18
+            },
+            "scope": "2.5D finite volumes, centre ports, bore collars, fixed loads, face-average density, refine for geometry error",
+            "status": "computed",
+            "temp_c": 25.0,
+            "trace": {
+              "conditions": "40e7042fae014d06f73bcdf339c871531da2561601b9c20e16aad5d71e57c255",
+              "copper": "5390453294cc447b4ebd9f14c18d959bad01adfb86ceb13f79472f90bdd030a3",
+              "design": "eb72ec06dafdc23a68227b1046c5ffd92d68236c8e69b9a42c96d86a92e47449",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            },
+            "worst_pin": "J8.1"
+          },
+          {
+            "classification": {
+              "check_reroute": 6,
+              "check_stitch": 6,
+              "nearby": 169,
+              "unresolved": 17
+            },
+            "compute_us": 11280,
+            "cuts": [
+              {
+                "a": [
+                  65625,
+                  35875
+                ],
+                "action": "check_reroute",
+                "b": [
+                  65625,
+                  10250
+                ],
+                "excess_um": 1979.6,
+                "layer": 3,
+                "loop_proxy_h": 2.0525124363330877e-07,
+                "near_via_um": null,
+                "net": "PB11",
+                "path_um": 27579.6,
+                "ref": 2
+              },
+              {
+                "a": [
+                  57250,
+                  46625
+                ],
+                "action": "check_stitch",
+                "b": [
+                  64750,
+                  46625
+                ],
+                "excess_um": 1531.2,
+                "layer": 3,
+                "loop_proxy_h": 4.950835862792154e-08,
+                "near_via_um": 4266.512041469003,
+                "net": "PA8",
+                "path_um": 9614.0,
+                "ref": 2
+              },
+              {
+                "a": [
+                  48625,
+                  65000
+                ],
+                "action": "check_reroute",
+                "b": [
+                  48625,
+                  62000
+                ],
+                "excess_um": 1462.4,
+                "layer": 1,
+                "loop_proxy_h": 1.726996313531381e-08,
+                "near_via_um": null,
+                "net": "SCL",
+                "path_um": 4462.4,
+                "ref": 2
+              }
+            ],
+            "electrical_risk": "unknown",
+            "level": 1,
+            "metrics": {
+              "all_interruptions": 198,
+              "loop_proxy_h": 2.0525124363330877e-07,
+              "max_extra_um": 1979.6,
+              "ref_changes": 66,
+              "selected": 198,
+              "sum_proxy_mm2": 379.9653546274081
+            },
+            "model_error_bound": null,
+            "op": "return_path",
+            "scope": "all geometric cuts, nearest available contacts within 6 pixels, 8-way copper paths <=5 mm excess. Extra distance area and wide-plate L are screening proxies only. No current distribution or waveform.",
+            "status": "computed",
+            "trace": {
+              "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+              "copper": "5390453294cc447b4ebd9f14c18d959bad01adfb86ceb13f79472f90bdd030a3",
+              "design": "eb72ec06dafdc23a68227b1046c5ffd92d68236c8e69b9a42c96d86a92e47449",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          },
+          {
+            "compute_us": 45129,
+            "eligible_pairs": 735,
+            "level": 1,
+            "metrics": {
+              "crosstalk_v": 0.14829730670550462
+            },
+            "model_error_bound": null,
+            "no_reference": 0,
+            "op": "coupling",
+            "risks": [
+              {
+                "c_mut_f": 8.1003470483162e-13,
+                "far_v": 1.9619690153992125e-15,
+                "gap_um": 241.9417382415922,
+                "layer": 3,
+                "m_h": 2.5998448194929763e-09,
+                "near_v": 0.14829730670550462,
+                "nets": [
+                  "PB10",
+                  "PE11"
+                ],
+                "peak_v": 0.14829730670550462,
+                "run_um": 32438.523586932864
+              },
+              {
+                "c_mut_f": 5.577603903222068e-13,
+                "far_v": 3.838635030128894e-16,
+                "gap_um": 300.0,
+                "layer": 3,
+                "m_h": 1.8297479494693421e-09,
+                "near_v": 0.10400902934146877,
+                "nets": [
+                  "PD11",
+                  "PD12"
+                ],
+                "peak_v": 0.10400902934146877,
+                "run_um": 28250.0
+              },
+              {
+                "c_mut_f": 4.98529198429583e-13,
+                "far_v": 3.4121200267812387e-16,
+                "gap_um": 300.0,
+                "layer": 3,
+                "m_h": 1.635438432711536e-09,
+                "near_v": 0.09296382268573758,
+                "nets": [
+                  "PB11",
+                  "PB12"
+                ],
+                "peak_v": 0.09296382268573758,
+                "run_um": 25250.0
+              }
+            ],
+            "scope": "weak coupling step estimate for matched lines using static modes, mean width, one longest normalized overlap per pair, not a global bound",
+            "status": "computed",
+            "trace": {
+              "conditions": "a237ebe743b06fca9e7f9394370f90830a298601a2b902067883e0992412f6bb",
+              "copper": "5390453294cc447b4ebd9f14c18d959bad01adfb86ceb13f79472f90bdd030a3",
+              "design": "eb72ec06dafdc23a68227b1046c5ffd92d68236c8e69b9a42c96d86a92e47449",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          },
+          {
+            "compute_us": 5774,
+            "elements": 52,
+            "frequency_hz": 0.0,
+            "level": 2,
+            "metrics": {
+              "branches": 0,
+              "delay_s": 1.5642588500000002e-10,
+              "extra_s": 9.564883293406726e-19,
+              "r_dc_ohm": 0.06693096373012793,
+              "sum_c_f": 2.718482739707455e-12,
+              "sum_l_h": 9.000998034626292e-09,
+              "z_max_ohm": 57.541614545370216,
+              "z_min_ohm": 57.541614545370216
+            },
+            "model_error_bound": null,
+            "nodes": [
+              "n33875_8500_1",
+              "n42750_32000_1"
+            ],
+            "op": "extract",
+            "ports": [
+              "J4.3",
+              "R2.2"
+            ],
+            "scope": "segmented RLGC pi, ideal plane reference, centreline contacts, barrel partial L without delay, fixed loss frequency, modal gap if specified, no protocol compliance",
+            "status": "computed",
+            "trace": {
+              "conditions": "8ac7f9f630132328c4f44f9f1fc0712ee35e0eeb8965d754c614ce35e423beb4",
+              "copper": "5390453294cc447b4ebd9f14c18d959bad01adfb86ceb13f79472f90bdd030a3",
+              "design": "eb72ec06dafdc23a68227b1046c5ffd92d68236c8e69b9a42c96d86a92e47449",
+              "engine": "0.7.0",
+              "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+            }
+          }
+        ],
+        "compute_us": 1890661,
+        "op": "batch",
+        "status": "computed"
+      },
+      "watched": {
+        "compute_us": 6048,
+        "eligible_pairs": 1,
+        "level": 1,
+        "metrics": {
+          "crosstalk_v": 0.000952441235245979
+        },
+        "model_error_bound": null,
+        "no_reference": 0,
+        "op": "coupling",
+        "risks": [
+          {
+            "c_mut_f": 4.953346871143448e-15,
+            "far_v": 5.118180040171859e-16,
+            "gap_um": 1567.7669529663688,
+            "layer": 3,
+            "m_h": 1.681729732176963e-11,
+            "near_v": 0.000952441235245979,
+            "nets": [
+              "PC11",
+              "PC12"
+            ],
+            "peak_v": 0.000952441235245979,
+            "run_um": 10960.155108391486
+          }
+        ],
+        "scope": "weak coupling step estimate for matched lines using static modes, mean width, one longest normalized overlap per pair, not a global bound",
+        "status": "computed",
+        "trace": {
+          "conditions": "6d53aa7b0929874bc974bfd8ce3d255f52acaf3b956c0f64e948826dc019ba36",
+          "copper": "5390453294cc447b4ebd9f14c18d959bad01adfb86ceb13f79472f90bdd030a3",
+          "design": "eb72ec06dafdc23a68227b1046c5ffd92d68236c8e69b9a42c96d86a92e47449",
+          "engine": "0.7.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      "cam": "5390453294cc447b4ebd9f14c18d959bad01adfb86ceb13f79472f90bdd030a3"
+    }
+  }
+}

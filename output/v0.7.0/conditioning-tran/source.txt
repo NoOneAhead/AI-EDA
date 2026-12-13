@@ -1,0 +1,45 @@
+# 5 V bench input, 3.3 V ADC interface, 1.65 V biased sensor
+board conditioner = rect(46mm,36mm) | layers(2)
+rules grid=0.125mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm angles=45 strategy=balanced
+class rail power width=0.25mm gap=0.2mm = VIN,V33,GND
+J1 = device("TSW-102-07-G-D") | auto(0mm,22mm,9mm,36mm)
+J2 = device("TSW-102-07-G-D") | auto(0mm,0mm,9mm,14mm)
+J3 = device("TSW-103-07-G-D") | auto(36mm,7mm,46mm,28mm)
+U1 = device("TLV75533PDBVR") | auto(10mm,22mm,24mm,34mm)
+U2 = device("TLV9002IDR") | auto(16mm,8mm,34mm,26mm)
+D1 = device("BAT54SLT1G") | auto(7mm,2mm,18mm,15mm)
+C1 = device("C2012X7R1C225K125AB") | auto()
+C2 = device("C2012X7R1C225K125AB") | auto()
+C3 = device("C2012X7R2A104K125AA") | auto()
+C4 = device("C2012X7R1C105K125AA") | auto()
+C5 = device("C2012X7R2A104K125AA") | auto()
+C6 = device("C2012X7R2A104K125AA") | auto()
+C7 = device("C2012X7R2A104K125AA") | auto()
+R1 = device("CRCW080510K0FKEA") | auto()
+R2 = device("CRCW080510K0FKEA") | auto()
+R3 = device("CRCW08051K00FKEA") | auto()
+R4 = device("CRCW080510K0FKEA") | auto()
+R5 = device("CRCW080510K0FKEA") | auto()
+R6 = device("CRCW08051K00FKEA") | auto()
+
+pin J1.1 = source(5V)
+pin J1.2 = ground
+pin J2.1 = output
+pin J3.1 = input
+pin J3.3 = input
+bypass C1.1 = U1.IN
+bypass C2.1 = U1.OUT
+bypass C3.1 = U2.VDD
+net VIN = [J1.1,J1.3,U1.IN,U1.EN,C1.1]
+net GND = [J1.2,J1.4,J2.2,J2.4,J3.2,J3.4,J3.6,U1.GND,U2.VSS,D1.A,C1.2,C2.2,C3.2,C4.2,C5.2,C7.2,R2.2]
+net V33 = [U1.OUT,U2.VDD,C2.1,C3.1,D1.K,R1.1,J3.5]
+net MID = [R1.2,R2.1,C4.1,U2.INA_P]
+net REF = [U2.OUTA,U2.INA_N,U2.INB_P,J3.3]
+net SENSOR = [J2.1,R3.1]
+net CLAMP = [R3.2,D1.MID,C5.1,R4.1]
+net INV = [R4.2,R5.1,C6.1,U2.INB_N]
+net FILTER = [U2.OUTB,R5.2,C6.2,R6.1]
+net ADC = [R6.2,C7.1,J3.1]
+nc = [U1.NC,J2.3]
+pour GND = bottom
+#@ {"mode":"powered, low-frequency, ADC high-Z approximation","extra":[["VinSig","V","SENSOR","GND",1.65,{"ac":1,"wave":{"type":"sine","frequency":100,"amplitude":0.5}}],["ADCload","in","ADC","GND","1MOhm"]]}

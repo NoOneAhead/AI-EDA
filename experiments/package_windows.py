@@ -17,7 +17,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = tomllib.loads((ROOT / 'Cargo.toml').read_text(encoding='utf-8'))['package']['version']
 OUTPUT = Path('output') / ('v' + VERSION)
-CASES = ['analog', 'crossing', 'filter', 'filter4', 'mcu', 'quad', 'stm32', 'stm32-4', 'f405', 'coupon6', 'coupon8', 'f405-clock', 'conditioner']
+CASES = ['analog', 'crossing', 'filter', 'filter4', 'mcu', 'quad', 'stm32', 'stm32-4', 'f405', 'coupon6', 'coupon8', 'f405-clock', 'conditioner','distribution','distribution-best','stm32-pullups','f405-sync']
 BIN = Path('dist/aieda.exe')
 
 
@@ -28,6 +28,7 @@ def package(dest):
         raise ValueError('Expected x86-64 PE executable')
     entries = {BIN.as_posix(): binary}
     patterns = ['README.md', 'CHANGELOG.md', 'docs/*.md', 'library/*.json', 'library/*.sha256',
+                'library/materials/*.json','library/materials/*.sha256','experiments/*_070.py',
                 'library/electrical/*.json', 'library/electrical/*.sha256',
                 'examples/*.board', 'examples/*.circuit', 'examples/edit_session.py', 'experiments/*_060.py', 'experiments/bench_040.py',
                 'experiments/check_exports.py', 'experiments/verify_stm32.py',
@@ -35,7 +36,7 @@ def package(dest):
                 'experiments/verify_050.py', 'experiments/validate_050.py',
                 'experiments/compare_050.py', 'experiments/search_lab_050.py',
                 'experiments/review_050.py',
-                f'{OUTPUT.as_posix()}/*.json', f'{OUTPUT.as_posix()}/*.png', f'{OUTPUT.as_posix()}/conditioning-*/*',
+                f'{OUTPUT.as_posix()}/*.json', f'{OUTPUT.as_posix()}/views/*.svg', f'{OUTPUT.as_posix()}/conditioning-*/*',
                 f'{OUTPUT.as_posix()}/experiments/*.json*']
     patterns.extend(f'{OUTPUT.as_posix()}/{case}/*' for case in CASES)
     for pattern in patterns:
@@ -99,6 +100,26 @@ def smoke(archive, work):
         path=bundle/OUTPUT/('conditioning-'+kind)
         assert json.loads(run(exe, 'simcheck', path))['analysis_status']=='pass'
     print('Verified standalone numerical examples and replay of both sampled signals')
+    fixture=json.loads((bundle/OUTPUT/'fixture.json').read_bytes())
+    source=bundle/'examples/distribution.board'
+    def physics(q):
+        return json.loads(run(exe,'physics',source,json.dumps(q)))
+    for op in ('power','thermal','ac'):
+        r=physics(fixture['conditions'][op])
+        label={'power':'dc','thermal':'control','ac':'pdn'}[op]
+        assert r['status']=='computed' and r['metrics']==fixture[label]['metrics']
+    q=json.loads((bundle/OUTPUT/'optimization.json').read_bytes())
+    best=physics(q['request'])
+    assert best['source']==q['source'] and best['pareto']==q['pareto']
+    assert best['metrics']==q['metrics'] and not best['committed']
+    for record in ('microstrip','stripline','pair'):
+        a=json.loads((bundle/OUTPUT/'oracle.json').read_bytes())[record]['rust'][-1]
+        check=json.loads(run(exe,'field',json.dumps(a['input'])))
+        assert check['metrics']==a['metrics']
+    run(sys.executable,'-I','-S',bundle/'experiments/views_070.py',exe,bundle/OUTPUT,work/'views')
+    for p in (bundle/OUTPUT/'views').glob('*.svg'):
+        assert p.read_bytes()==(work/'views'/p.name).read_bytes(),p
+    print('Verified standalone PI, PDN, electrothermal feedback, optimizer, sections and review SVGs')
     total = 0
     for case in CASES:
         src, _, variant = case.partition('-v')
@@ -106,7 +127,7 @@ def smoke(archive, work):
         actual = work / case
         extra = ['--variant', variant] if variant else []
         assert json.loads(run(exe, 'verify', expected))['status'] == 'pass'
-        source = expected / 'source.board' if case == 'f405-clock' else bundle / 'examples' / (src + '.board')
+        source = expected / 'source.board' if case in ('f405-clock','f405-sync','distribution-best','stm32-pullups') else bundle / 'examples' / (src + '.board')
         run(exe, 'export', source, *extra, '--out', actual, '--views')
         assert json.loads(run(exe, 'verify', actual))['status'] == 'pass'
         assert sorted(p.name for p in expected.iterdir()) == sorted(p.name for p in actual.iterdir())

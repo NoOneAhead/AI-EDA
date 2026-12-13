@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 742" width="920" height="742">
+    <rect width="100%" height="100%" fill="#f7f9f7"/>
+    <style>text{font-family:Consolas,monospace;fill:#19333c}.id{font-weight:bold}.net{fill:#006c69}.sub{fill:#476671}</style>
+    <text x="28" y="35" font-size="20" class="id">distribution   /   PCB   /   L2</text>
+    <text x="28" y="59" font-size="13" class="sub">42.000 x 30.000 mm   /   top view   /   gold: top   pink: bottom   /   candidate</text>
+    <path d="M28 75 H892" stroke="#c5d5d2"/>
+<g transform="translate(40 700) scale(0.02 -0.02)">
+    <rect width="42000" height="30000" fill="#093d40" stroke="#042927" stroke-width="70"/>
+<g fill="#4da29c" opacity="0.8"><title>GND L2</title>
+<rect x="400" y="400" width="41200" height="9200"/>
+<rect x="400" y="9600" width="10200" height="200"/>
+<rect x="11400" y="9600" width="30200" height="200"/>
+<rect x="400" y="9800" width="10000" height="800"/>
+<rect x="11600" y="9800" width="18200" height="200"/>
+<rect x="30600" y="9800" width="11000" height="200"/>
+<rect x="11600" y="10000" width="18000" height="400"/>
+<rect x="30800" y="10000" width="10800" height="800"/>
+<rect x="11600" y="10400" width="5800" height="200"/>
+<rect x="18200" y="10400" width="11400" height="200"/>
+<rect x="400" y="10600" width="10200" height="200"/>
+<rect x="11400" y="10600" width="5800" height="200"/>
+<rect x="18400" y="10600" width="11400" height="400"/>
+<rect x="400" y="10800" width="16800" height="600"/>
+<rect x="30600" y="10800" width="11000" height="200"/>
+<rect x="18400" y="11000" width="23200" height="400"/>
+<rect x="400" y="11400" width="17000" height="200"/>
+<rect x="18200" y="11400" width="23400" height="200"/>
+<rect x="400" y="11600" width="41200" height="800"/>
+<rect x="400" y="12400" width="10200" height="200"/>
+<rect x="11400" y="12400" width="30200" height="200"/>
+<rect x="400" y="12600" width="10000" height="800"/>
+<rect x="11600" y="12600" width="30000" height="800"/>
+<rect x="400" y="13400" width="10200" height="200"/>
+<rect x="11400" y="13400" width="30200" height="200"/>
+<rect x="400" y="13600" width="41200" height="1400"/>
+<rect x="400" y="15000" width="3000" height="200"/>
+<rect x="4000" y="15000" width="2000" height="200"/>
+<rect x="6600" y="15000" width="26600" height="200"/>
+<rect x="33800" y="15000" width="1800" height="200"/>
+<rect x="36400" y="15000" width="5200" height="200"/>
+<rect x="400" y="15200" width="2600" height="200"/>
+<rect x="4600" y="15200" width="800" height="200"/>
+<rect x="7000" y="15200" width="25800" height="200"/>
+<rect x="34200" y="15200" width="1000" height="200"/>
+<rect x="36800" y="15200" width="4800" height="200"/>
+<rect x="400" y="15400" width="2400" height="200"/>
+<rect x="4800" y="15400" width="400" height="600"/>
+<rect x="7200" y="15400" width="25400" height="200"/>
+<rect x="34400" y="15400" width="600" height="200"/>
+<rect x="37000" y="15400" width="4600" height="200"/>
+<rect x="400" y="15600" width="2200" height="1400"/>
+<rect x="7400" y="15600" width="25000" height="400"/>
+<rect x="34600" y="15600" width="400" height="200"/>
+<rect x="37200" y="15600" width="4400" height="1200"/>
+<rect x="34600" y="15800" width="200" height="1000"/>
+<rect x="7400" y="16000" width="24800" height="600"/>
+<rect x="4800" y="16600" width="400" height="400"/>
+<rect x="7400" y="16600" width="25000" height="400"/>
+<rect x="34600" y="16800" width="400" height="200"/>
+<rect x="37000" y="16800" width="4600" height="400"/>
+<rect x="400" y="17000" width="2400" height="200"/>
+<rect x="4600" y="17000" width="800" height="200"/>
+<rect x="7200" y="17000" width="25400" height="200"/>
+<rect x="34400" y="17000" width="600" height="200"/>
+<rect x="400" y="17200" width="2600" height="200"/>
+<rect x="4400" y="17200" width="1200" height="200"/>
+<rect x="7000" y="17200" width="25800" height="200"/>
+<rect x="34200" y="17200" width="1200" height="200"/>
+<rect x="36800" y="17200" width="4800" height="200"/>
+<rect x="400" y="17400" width="41200" height="1600"/>
+<rect x="400" y="19000" width="29400" height="200"/>
+<rect x="30600" y="19000" width="11000" height="200"/>
+<rect x="400" y="19200" width="10200" height="200"/>
+<rect x="11400" y="19200" width="7200" height="200"/>
+<rect x="19400" y="19200" width="10400" height="200"/>
+<rect x="30800" y="19200" width="10800" height="800"/>
+<rect x="400" y="19400" width="10000" height="800"/>
+<rect x="11600" y="19400" width="6800" height="800"/>
+<rect x="19600" y="19400" width="10000" height="600"/>
+<rect x="19600" y="20000" width="10200" height="200"/>
+<rect x="30600" y="20000" width="11000" height="200"/>
+<rect x="400" y="20200" width="10200" height="200"/>
+<rect x="11400" y="20200" width="7200" height="200"/>
+<rect x="19400" y="20200" width="22200" height="200"/>
+<rect x="400" y="20400" width="41200" height="9200"/>
+</g><circle cx="11000" cy="19750" r="300" fill="#efc071"/><circle cx="11000" cy="19750" r="150" fill="#051d29"/>
+<circle cx="11000" cy="10250" r="300" fill="#efc071"/><circle cx="11000" cy="10250" r="150" fill="#051d29"/>
+<circle cx="19000" cy="19750" r="300" fill="#efc071"/><circle cx="19000" cy="19750" r="150" fill="#051d29"/>
+<circle cx="17750" cy="11000" r="300" fill="#efc071"/><circle cx="17750" cy="11000" r="150" fill="#051d29"/>
+<circle cx="30250" cy="19625" r="300" fill="#efc071"/><circle cx="30250" cy="19625" r="150" fill="#051d29"/>
+<circle cx="30250" cy="10375" r="300" fill="#efc071"/><circle cx="30250" cy="10375" r="150" fill="#051d29"/>
+<circle cx="11000" cy="13000" r="300" fill="#efc071"/><circle cx="11000" cy="13000" r="150" fill="#051d29"/>
+<circle cx="11000" cy="17750" r="300" fill="#efc071"/><circle cx="11000" cy="17750" r="150" fill="#051d29"/>
+<circle cx="11000" cy="8250" r="300" fill="#efc071"/><circle cx="11000" cy="8250" r="150" fill="#051d29"/>
+<circle cx="19000" cy="17750" r="300" fill="#efc071"/><circle cx="19000" cy="17750" r="150" fill="#051d29"/>
+<circle cx="19750" cy="11000" r="300" fill="#efc071"/><circle cx="19750" cy="11000" r="150" fill="#051d29"/>
+<circle cx="32250" cy="19625" r="300" fill="#efc071"/><circle cx="32250" cy="19625" r="150" fill="#051d29"/>
+<circle cx="32250" cy="10375" r="300" fill="#efc071"/><circle cx="32250" cy="10375" r="150" fill="#051d29"/>
+<circle cx="11000" cy="15000" r="300" fill="#efc071"/><circle cx="11000" cy="15000" r="150" fill="#051d29"/>
+<g fill="#ffda91"><title>J1.1 BUS</title>
+<circle cx="3730" cy="16270" r="900"/>
+<circle cx="3730" cy="16270" r="510" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J1.2 GND</title>
+<circle cx="3730" cy="13730" r="900"/>
+<circle cx="3730" cy="13730" r="510" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J1.3 BUS</title>
+<circle cx="6270" cy="16270" r="900"/>
+<circle cx="6270" cy="16270" r="510" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J1.4 GND</title>
+<circle cx="6270" cy="13730" r="900"/>
+<circle cx="6270" cy="13730" r="510" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J2.1 BUS</title>
+<circle cx="33480" cy="16270" r="900"/>
+<circle cx="33480" cy="16270" r="510" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J2.2 GND</title>
+<circle cx="33480" cy="13730" r="900"/>
+<circle cx="33480" cy="13730" r="510" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J2.3 BUS</title>
+<circle cx="36020" cy="16270" r="900"/>
+<circle cx="36020" cy="16270" r="510" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>J2.4 GND</title>
+<circle cx="36020" cy="13730" r="900"/>
+<circle cx="36020" cy="13730" r="510" fill="#072630"/>
+</g>
+</g></svg>

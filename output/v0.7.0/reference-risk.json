@@ -1,0 +1,3094 @@
+{
+  "f405": {
+    "cuts_by_category": {
+      "continuous": 0,
+      "multiple_references": 111,
+      "priority": 3,
+      "single_reference": 77,
+      "supply": 2
+    },
+    "interrupted": 193,
+    "nets": {
+      "BOOT0": {
+        "affected_ppm": 333333,
+        "category": "multiple_references",
+        "interrupted": 6,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 18
+      },
+      "BOOT1": {
+        "affected_ppm": 307692,
+        "category": "multiple_references",
+        "interrupted": 4,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 13
+      },
+      "BUTTON": {
+        "affected_ppm": 333333,
+        "category": "multiple_references",
+        "interrupted": 4,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 12
+      },
+      "CS": {
+        "affected_ppm": 333333,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 3
+      },
+      "CS_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "D1_A": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 2
+      },
+      "D2_A": {
+        "affected_ppm": 666666,
+        "category": "single_reference",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 3
+      },
+      "DM": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": true,
+        "segments": 2
+      },
+      "DP": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": true,
+        "segments": 2
+      },
+      "GND": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 45
+      },
+      "HSE_IN": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "HSE_OUT": {
+        "affected_ppm": 125000,
+        "category": "priority",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "LED_K": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 12
+      },
+      "NRST": {
+        "affected_ppm": 173913,
+        "category": "multiple_references",
+        "interrupted": 4,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 23
+      },
+      "PA1": {
+        "affected_ppm": 400000,
+        "category": "single_reference",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 5
+      },
+      "PA15": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 2
+      },
+      "PA15_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "PA2": {
+        "affected_ppm": 416666,
+        "category": "single_reference",
+        "interrupted": 5,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 12
+      },
+      "PA3": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "PA8": {
+        "affected_ppm": 461538,
+        "category": "single_reference",
+        "interrupted": 6,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 13
+      },
+      "PB1": {
+        "affected_ppm": 333333,
+        "category": "single_reference",
+        "interrupted": 4,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 12
+      },
+      "PB10": {
+        "affected_ppm": 444444,
+        "category": "multiple_references",
+        "interrupted": 4,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PB11": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PB11_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "PB12": {
+        "affected_ppm": 500000,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 2
+      },
+      "PB12_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "PB13": {
+        "affected_ppm": 125000,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "PB13_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 5
+      },
+      "PB14": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "PB14_SRC": {
+        "affected_ppm": 500000,
+        "category": "single_reference",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "PB15": {
+        "affected_ppm": 375000,
+        "category": "single_reference",
+        "interrupted": 3,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "PB4": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 2
+      },
+      "PB4_SRC": {
+        "affected_ppm": 200000,
+        "category": "single_reference",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 10
+      },
+      "PB5": {
+        "affected_ppm": 285714,
+        "category": "single_reference",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PB5_SRC": {
+        "affected_ppm": 333333,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 3
+      },
+      "PB8": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PB9": {
+        "affected_ppm": 222222,
+        "category": "single_reference",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PC0": {
+        "affected_ppm": 200000,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 5
+      },
+      "PC0_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 3
+      },
+      "PC1": {
+        "affected_ppm": 400000,
+        "category": "single_reference",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 5
+      },
+      "PC10": {
+        "affected_ppm": 333333,
+        "category": "multiple_references",
+        "interrupted": 3,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PC10_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PC11": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PC11_SRC": {
+        "affected_ppm": 250000,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "PC12": {
+        "affected_ppm": 428571,
+        "category": "single_reference",
+        "interrupted": 3,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PC12_SRC": {
+        "affected_ppm": 166666,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "PC13": {
+        "affected_ppm": 300000,
+        "category": "multiple_references",
+        "interrupted": 3,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 10
+      },
+      "PC14": {
+        "affected_ppm": 76923,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 13
+      },
+      "PC15": {
+        "affected_ppm": 400000,
+        "category": "multiple_references",
+        "interrupted": 4,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 10
+      },
+      "PC1_SRC": {
+        "affected_ppm": 200000,
+        "category": "single_reference",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 10
+      },
+      "PC2": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "PC2_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "PC3": {
+        "affected_ppm": 200000,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 5
+      },
+      "PC3_SRC": {
+        "affected_ppm": 333333,
+        "category": "multiple_references",
+        "interrupted": 3,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PC4": {
+        "affected_ppm": 76923,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 13
+      },
+      "PC5": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PC6": {
+        "affected_ppm": 294117,
+        "category": "multiple_references",
+        "interrupted": 5,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 17
+      },
+      "PC6_SRC": {
+        "affected_ppm": 250000,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "PC7": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PC8": {
+        "affected_ppm": 400000,
+        "category": "single_reference",
+        "interrupted": 4,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 10
+      },
+      "PC9": {
+        "affected_ppm": 125000,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "PD0": {
+        "affected_ppm": 444444,
+        "category": "multiple_references",
+        "interrupted": 4,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PD1": {
+        "affected_ppm": 333333,
+        "category": "multiple_references",
+        "interrupted": 3,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PD10": {
+        "affected_ppm": 222222,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PD11": {
+        "affected_ppm": 166666,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "PD12": {
+        "affected_ppm": 200000,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 5
+      },
+      "PD13": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PD13_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "PD14": {
+        "affected_ppm": 444444,
+        "category": "single_reference",
+        "interrupted": 4,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PD14_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "PD15": {
+        "affected_ppm": 83333,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 12
+      },
+      "PD15_SRC": {
+        "affected_ppm": 250000,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "PD2": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "PD3": {
+        "affected_ppm": 454545,
+        "category": "multiple_references",
+        "interrupted": 5,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 11
+      },
+      "PD4": {
+        "affected_ppm": 333333,
+        "category": "multiple_references",
+        "interrupted": 3,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PD5": {
+        "affected_ppm": 166666,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "PD6": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 3
+      },
+      "PD6_SRC": {
+        "affected_ppm": 166666,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "PD7": {
+        "affected_ppm": 333333,
+        "category": "single_reference",
+        "interrupted": 3,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PD7_SRC": {
+        "affected_ppm": 166666,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "PD8": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "PD9": {
+        "affected_ppm": 181818,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 11
+      },
+      "PE0": {
+        "affected_ppm": 250000,
+        "category": "single_reference",
+        "interrupted": 3,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 12
+      },
+      "PE1": {
+        "affected_ppm": 300000,
+        "category": "single_reference",
+        "interrupted": 3,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 10
+      },
+      "PE10": {
+        "affected_ppm": 272727,
+        "category": "multiple_references",
+        "interrupted": 3,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 11
+      },
+      "PE10_SRC": {
+        "affected_ppm": 222222,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PE11": {
+        "affected_ppm": 111111,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PE12": {
+        "affected_ppm": 461538,
+        "category": "multiple_references",
+        "interrupted": 6,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 13
+      },
+      "PE13": {
+        "affected_ppm": 200000,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 10
+      },
+      "PE14": {
+        "affected_ppm": 500000,
+        "category": "multiple_references",
+        "interrupted": 8,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 16
+      },
+      "PE15": {
+        "affected_ppm": 142857,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PE2": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PE2_SRC": {
+        "affected_ppm": 500000,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 2
+      },
+      "PE3": {
+        "affected_ppm": 142857,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PE3_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 5
+      },
+      "PE4": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "PE4_SRC": {
+        "affected_ppm": 200000,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 5
+      },
+      "PE5": {
+        "affected_ppm": 111111,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PE5_SRC": {
+        "affected_ppm": 250000,
+        "category": "single_reference",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "PE6": {
+        "affected_ppm": 571428,
+        "category": "multiple_references",
+        "interrupted": 4,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PE7": {
+        "affected_ppm": 250000,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "PE7_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 5
+      },
+      "PE8": {
+        "affected_ppm": 272727,
+        "category": "multiple_references",
+        "interrupted": 3,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 11
+      },
+      "PE8_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 5
+      },
+      "PE9": {
+        "affected_ppm": 230769,
+        "category": "multiple_references",
+        "interrupted": 3,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 13
+      },
+      "PE9_SRC": {
+        "affected_ppm": 250000,
+        "category": "single_reference",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "RXD": {
+        "affected_ppm": 76923,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 13
+      },
+      "SCK": {
+        "affected_ppm": 500000,
+        "category": "priority",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 2
+      },
+      "SCK_SRC": {
+        "affected_ppm": 400000,
+        "category": "single_reference",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 5
+      },
+      "SCL": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 11
+      },
+      "SDA": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 10
+      },
+      "SDI": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 2
+      },
+      "SDO": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "SDO_SRC": {
+        "affected_ppm": 500000,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 2
+      },
+      "SWCLK": {
+        "affected_ppm": 250000,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "SWDIO": {
+        "affected_ppm": 250000,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "SWO": {
+        "affected_ppm": 111111,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "TXD": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 11
+      },
+      "TXD_SRC": {
+        "affected_ppm": 250000,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "V33": {
+        "affected_ppm": 15873,
+        "category": "priority",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 63
+      },
+      "VBUS": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 17
+      },
+      "VC1": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 2
+      },
+      "VC2": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 1
+      },
+      "VEXT": {
+        "affected_ppm": 111111,
+        "category": "supply",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 18
+      }
+    },
+    "scope": "trace centerlines excluding own drilled launches (land + clearance + one zone cell)",
+    "simulation": false
+  },
+  "f405-clock": {
+    "cuts_by_category": {
+      "continuous": 0,
+      "multiple_references": 110,
+      "priority": 1,
+      "single_reference": 73,
+      "supply": 2
+    },
+    "interrupted": 186,
+    "nets": {
+      "BOOT0": {
+        "affected_ppm": 333333,
+        "category": "multiple_references",
+        "interrupted": 6,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 18
+      },
+      "BOOT1": {
+        "affected_ppm": 307692,
+        "category": "multiple_references",
+        "interrupted": 4,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 13
+      },
+      "BUTTON": {
+        "affected_ppm": 416666,
+        "category": "multiple_references",
+        "interrupted": 5,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 12
+      },
+      "CS": {
+        "affected_ppm": 333333,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 3
+      },
+      "CS_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "D1_A": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 2
+      },
+      "D2_A": {
+        "affected_ppm": 666666,
+        "category": "single_reference",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 3
+      },
+      "DM": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": true,
+        "segments": 2
+      },
+      "DP": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": true,
+        "segments": 2
+      },
+      "GND": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 45
+      },
+      "HSE_IN": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": true,
+        "segments": 6
+      },
+      "HSE_OUT": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": true,
+        "segments": 8
+      },
+      "LED_K": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 12
+      },
+      "NRST": {
+        "affected_ppm": 173913,
+        "category": "multiple_references",
+        "interrupted": 4,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 23
+      },
+      "PA1": {
+        "affected_ppm": 400000,
+        "category": "single_reference",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 5
+      },
+      "PA15": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 2
+      },
+      "PA15_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "PA2": {
+        "affected_ppm": 416666,
+        "category": "single_reference",
+        "interrupted": 5,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 12
+      },
+      "PA3": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "PA8": {
+        "affected_ppm": 461538,
+        "category": "single_reference",
+        "interrupted": 6,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 13
+      },
+      "PB1": {
+        "affected_ppm": 166666,
+        "category": "single_reference",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 12
+      },
+      "PB10": {
+        "affected_ppm": 333333,
+        "category": "multiple_references",
+        "interrupted": 3,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PB11": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PB11_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "PB12": {
+        "affected_ppm": 500000,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 2
+      },
+      "PB12_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "PB13": {
+        "affected_ppm": 125000,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "PB13_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 5
+      },
+      "PB14": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "PB14_SRC": {
+        "affected_ppm": 500000,
+        "category": "single_reference",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "PB15": {
+        "affected_ppm": 375000,
+        "category": "single_reference",
+        "interrupted": 3,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "PB4": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 2
+      },
+      "PB4_SRC": {
+        "affected_ppm": 200000,
+        "category": "single_reference",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 10
+      },
+      "PB5": {
+        "affected_ppm": 285714,
+        "category": "single_reference",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PB5_SRC": {
+        "affected_ppm": 333333,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 3
+      },
+      "PB8": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PB9": {
+        "affected_ppm": 222222,
+        "category": "single_reference",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PC0": {
+        "affected_ppm": 200000,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 5
+      },
+      "PC0_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 5
+      },
+      "PC1": {
+        "affected_ppm": 400000,
+        "category": "single_reference",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 5
+      },
+      "PC10": {
+        "affected_ppm": 333333,
+        "category": "multiple_references",
+        "interrupted": 3,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PC10_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PC11": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PC11_SRC": {
+        "affected_ppm": 250000,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "PC12": {
+        "affected_ppm": 428571,
+        "category": "single_reference",
+        "interrupted": 3,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PC12_SRC": {
+        "affected_ppm": 166666,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "PC13": {
+        "affected_ppm": 300000,
+        "category": "multiple_references",
+        "interrupted": 3,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 10
+      },
+      "PC14": {
+        "affected_ppm": 76923,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 13
+      },
+      "PC15": {
+        "affected_ppm": 400000,
+        "category": "multiple_references",
+        "interrupted": 4,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 10
+      },
+      "PC1_SRC": {
+        "affected_ppm": 200000,
+        "category": "single_reference",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 10
+      },
+      "PC2": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "PC2_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "PC3": {
+        "affected_ppm": 200000,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 5
+      },
+      "PC3_SRC": {
+        "affected_ppm": 333333,
+        "category": "multiple_references",
+        "interrupted": 3,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PC4": {
+        "affected_ppm": 90909,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 11
+      },
+      "PC5": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PC6": {
+        "affected_ppm": 294117,
+        "category": "multiple_references",
+        "interrupted": 5,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 17
+      },
+      "PC6_SRC": {
+        "affected_ppm": 250000,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "PC7": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PC8": {
+        "affected_ppm": 400000,
+        "category": "single_reference",
+        "interrupted": 4,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 10
+      },
+      "PC9": {
+        "affected_ppm": 125000,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "PD0": {
+        "affected_ppm": 444444,
+        "category": "multiple_references",
+        "interrupted": 4,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PD1": {
+        "affected_ppm": 333333,
+        "category": "multiple_references",
+        "interrupted": 3,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PD10": {
+        "affected_ppm": 222222,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PD11": {
+        "affected_ppm": 166666,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "PD12": {
+        "affected_ppm": 200000,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 5
+      },
+      "PD13": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PD13_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "PD14": {
+        "affected_ppm": 444444,
+        "category": "single_reference",
+        "interrupted": 4,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PD14_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "PD15": {
+        "affected_ppm": 83333,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 12
+      },
+      "PD15_SRC": {
+        "affected_ppm": 250000,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "PD2": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "PD3": {
+        "affected_ppm": 454545,
+        "category": "multiple_references",
+        "interrupted": 5,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 11
+      },
+      "PD4": {
+        "affected_ppm": 333333,
+        "category": "multiple_references",
+        "interrupted": 3,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PD5": {
+        "affected_ppm": 166666,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "PD6": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 3
+      },
+      "PD6_SRC": {
+        "affected_ppm": 166666,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "PD7": {
+        "affected_ppm": 333333,
+        "category": "single_reference",
+        "interrupted": 3,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PD7_SRC": {
+        "affected_ppm": 166666,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "PD8": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "PD9": {
+        "affected_ppm": 181818,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 11
+      },
+      "PE0": {
+        "affected_ppm": 250000,
+        "category": "single_reference",
+        "interrupted": 3,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 12
+      },
+      "PE1": {
+        "affected_ppm": 300000,
+        "category": "single_reference",
+        "interrupted": 3,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 10
+      },
+      "PE10": {
+        "affected_ppm": 272727,
+        "category": "multiple_references",
+        "interrupted": 3,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 11
+      },
+      "PE10_SRC": {
+        "affected_ppm": 222222,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PE11": {
+        "affected_ppm": 111111,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PE12": {
+        "affected_ppm": 461538,
+        "category": "multiple_references",
+        "interrupted": 6,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 13
+      },
+      "PE13": {
+        "affected_ppm": 200000,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 10
+      },
+      "PE14": {
+        "affected_ppm": 437500,
+        "category": "multiple_references",
+        "interrupted": 7,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 16
+      },
+      "PE15": {
+        "affected_ppm": 142857,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PE2": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PE2_SRC": {
+        "affected_ppm": 500000,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 2
+      },
+      "PE3": {
+        "affected_ppm": 142857,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PE3_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 5
+      },
+      "PE4": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "PE4_SRC": {
+        "affected_ppm": 200000,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 5
+      },
+      "PE5": {
+        "affected_ppm": 111111,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "PE5_SRC": {
+        "affected_ppm": 250000,
+        "category": "single_reference",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "PE6": {
+        "affected_ppm": 571428,
+        "category": "multiple_references",
+        "interrupted": 4,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "PE7": {
+        "affected_ppm": 250000,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "PE7_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 5
+      },
+      "PE8": {
+        "affected_ppm": 272727,
+        "category": "multiple_references",
+        "interrupted": 3,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 11
+      },
+      "PE8_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 5
+      },
+      "PE9": {
+        "affected_ppm": 230769,
+        "category": "multiple_references",
+        "interrupted": 3,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 13
+      },
+      "PE9_SRC": {
+        "affected_ppm": 250000,
+        "category": "single_reference",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "RXD": {
+        "affected_ppm": 76923,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 13
+      },
+      "SCK": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": true,
+        "segments": 2
+      },
+      "SCK_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": true,
+        "segments": 5
+      },
+      "SCL": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 11
+      },
+      "SDA": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 10
+      },
+      "SDI": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 2
+      },
+      "SDO": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "SDO_SRC": {
+        "affected_ppm": 500000,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 2
+      },
+      "SWCLK": {
+        "affected_ppm": 250000,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "SWDIO": {
+        "affected_ppm": 250000,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "SWO": {
+        "affected_ppm": 111111,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "TXD": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 11
+      },
+      "TXD_SRC": {
+        "affected_ppm": 250000,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          5
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "V33": {
+        "affected_ppm": 15873,
+        "category": "priority",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 63
+      },
+      "VBUS": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 17
+      },
+      "VC1": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 2
+      },
+      "VC2": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 1
+      },
+      "VEXT": {
+        "affected_ppm": 111111,
+        "category": "supply",
+        "interrupted": 2,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 18
+      }
+    },
+    "scope": "trace centerlines excluding own drilled launches (land + clearance + one zone cell)",
+    "simulation": false
+  },
+  "stm32-4": {
+    "cuts_by_category": {
+      "continuous": 0,
+      "multiple_references": 32,
+      "single_reference": 14,
+      "supply": 1
+    },
+    "interrupted": 47,
+    "nets": {
+      "A1": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "A11": {
+        "affected_ppm": 200000,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 10
+      },
+      "A12": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 3
+      },
+      "A15": {
+        "affected_ppm": 166666,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 12
+      },
+      "A2": {
+        "affected_ppm": 300000,
+        "category": "multiple_references",
+        "interrupted": 3,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 10
+      },
+      "A3": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "A8": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 3
+      },
+      "B1": {
+        "affected_ppm": 133333,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 15
+      },
+      "B10": {
+        "affected_ppm": 111111,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "B11": {
+        "affected_ppm": 83333,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 12
+      },
+      "B12": {
+        "affected_ppm": 166666,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "B13": {
+        "affected_ppm": 111111,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "B14": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "B15": {
+        "affected_ppm": 166666,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "B4": {
+        "affected_ppm": 200000,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 5
+      },
+      "B5": {
+        "affected_ppm": 266666,
+        "category": "multiple_references",
+        "interrupted": 4,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 15
+      },
+      "B8": {
+        "affected_ppm": 166666,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "B9": {
+        "affected_ppm": 166666,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 12
+      },
+      "BOOT0": {
+        "affected_ppm": 111111,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "BOOT1": {
+        "affected_ppm": 375000,
+        "category": "multiple_references",
+        "interrupted": 3,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "BUTTON": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 15
+      },
+      "CLK_SRC": {
+        "affected_ppm": 500000,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 2
+      },
+      "CS": {
+        "affected_ppm": 142857,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "CS_SRC": {
+        "affected_ppm": 142857,
+        "category": "single_reference",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "GND": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 28
+      },
+      "LED_K": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "MOSI_SRC": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 8
+      },
+      "NRST": {
+        "affected_ppm": 142857,
+        "category": "single_reference",
+        "interrupted": 3,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 21
+      },
+      "OSC_IN": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "OSC_OUT": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "PWR_LED": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 2
+      },
+      "RXD": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 4
+      },
+      "SCK": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 3
+      },
+      "SCL": {
+        "affected_ppm": 222222,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "SDA": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "SDI": {
+        "affected_ppm": 500000,
+        "category": "single_reference",
+        "interrupted": 3,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "SDO": {
+        "affected_ppm": 166666,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "SWCLK": {
+        "affected_ppm": 200000,
+        "category": "multiple_references",
+        "interrupted": 2,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 10
+      },
+      "SWDIO": {
+        "affected_ppm": 111111,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 9
+      },
+      "SWO": {
+        "affected_ppm": 166666,
+        "category": "multiple_references",
+        "interrupted": 1,
+        "references": [
+          2,
+          3
+        ],
+        "required": false,
+        "segments": 6
+      },
+      "TX": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 2
+      },
+      "TXD": {
+        "affected_ppm": 571428,
+        "category": "single_reference",
+        "interrupted": 4,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 7
+      },
+      "USER_LED": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 3
+      },
+      "V33": {
+        "affected_ppm": 24390,
+        "category": "supply",
+        "interrupted": 1,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 41
+      },
+      "VIN": {
+        "affected_ppm": 0,
+        "category": "continuous",
+        "interrupted": 0,
+        "references": [
+          2
+        ],
+        "required": false,
+        "segments": 10
+      }
+    },
+    "scope": "trace centerlines excluding own drilled launches (land + clearance + one zone cell)",
+    "simulation": false
+  }
+}

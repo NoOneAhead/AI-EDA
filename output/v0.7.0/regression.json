@@ -1,0 +1,1077 @@
+{
+  "manufacturing": {
+    "v0.1.0/crossing": "pass",
+    "v0.1.0/filter": "pass",
+    "v0.1.0/filter4": "pass",
+    "v0.2.0/analog": "pass",
+    "v0.2.0/crossing": "pass",
+    "v0.2.0/filter": "pass",
+    "v0.2.0/filter4": "pass",
+    "v0.2.0/quad": "pass",
+    "v0.3.0/analog": "pass",
+    "v0.3.0/crossing": "pass",
+    "v0.3.0/filter": "pass",
+    "v0.3.0/filter4": "pass",
+    "v0.3.0/mcu": "pass",
+    "v0.3.0/quad": "pass",
+    "v0.4.0/analog": "pass",
+    "v0.4.0/crossing": "pass",
+    "v0.4.0/filter": "pass",
+    "v0.4.0/filter4": "pass",
+    "v0.4.0/mcu": "pass",
+    "v0.4.0/quad": "pass",
+    "v0.4.0/stm32": "pass",
+    "v0.4.0/stm32-v0": "pass",
+    "v0.4.0/stm32-v4": "pass",
+    "v0.5.0/analog": "pass",
+    "v0.5.0/coupon6": "pass",
+    "v0.5.0/coupon8": "pass",
+    "v0.5.0/crossing": "pass",
+    "v0.5.0/f405": "pass",
+    "v0.5.0/f405-clock": "pass",
+    "v0.5.0/filter": "pass",
+    "v0.5.0/filter4": "pass",
+    "v0.5.0/mcu": "pass",
+    "v0.5.0/quad": "pass",
+    "v0.5.0/stm32": "pass",
+    "v0.5.0/stm32-4": "pass",
+    "v0.6.0/analog": "pass",
+    "v0.6.0/conditioner": "pass",
+    "v0.6.0/coupon6": "pass",
+    "v0.6.0/coupon8": "pass",
+    "v0.6.0/crossing": "pass",
+    "v0.6.0/f405": "pass",
+    "v0.6.0/f405-clock": "pass",
+    "v0.6.0/filter": "pass",
+    "v0.6.0/filter4": "pass",
+    "v0.6.0/mcu": "pass",
+    "v0.6.0/quad": "pass",
+    "v0.6.0/stm32": "pass",
+    "v0.6.0/stm32-4": "pass",
+    "v0.7.0/analog": "pass",
+    "v0.7.0/conditioner": "pass",
+    "v0.7.0/coupon6": "pass",
+    "v0.7.0/coupon8": "pass",
+    "v0.7.0/crossing": "pass",
+    "v0.7.0/distribution": "pass",
+    "v0.7.0/distribution-best": "pass",
+    "v0.7.0/f405": "pass",
+    "v0.7.0/f405-clock": "pass",
+    "v0.7.0/f405-sync": "pass",
+    "v0.7.0/filter": "pass",
+    "v0.7.0/filter4": "pass",
+    "v0.7.0/mcu": "pass",
+    "v0.7.0/quad": "pass",
+    "v0.7.0/stm32": "pass",
+    "v0.7.0/stm32-4": "pass",
+    "v0.7.0/stm32-pullups": "pass"
+  },
+  "ac": {
+    "engines": [
+      "0.6.0",
+      "0.7.0"
+    ],
+    "exact_wave": true,
+    "only_result_difference": "trace.engine",
+    "sha256": "ed27b19173569a525281ea88b758364355c78e3da792bbdca39c0a8c7b880b9d"
+  },
+  "tran": {
+    "engines": [
+      "0.6.0",
+      "0.7.0"
+    ],
+    "exact_wave": true,
+    "only_result_difference": "trace.engine",
+    "sha256": "5389beba91fab143db42da19025314b856c2d0079372cf12681798aa99c0b266"
+  },
+  "ac_network": {
+    "samples": 241,
+    "max_relative_error": 1.2212453270876722e-15,
+    "scope": "direct complex impedance of exported compact model"
+  },
+  "finite_edge": [
+    {
+      "step": {
+        "high_a": 0.05,
+        "low_a": 0.01,
+        "probe": "C1",
+        "method": "be",
+        "step_s": 2e-11,
+        "stop_s": 4e-08,
+        "wave": {
+          "type": "pwl",
+          "points": [
+            [
+              0,
+              0.01
+            ],
+            [
+              5e-09,
+              0.01
+            ],
+            [
+              2.5e-08,
+              0.05
+            ],
+            [
+              4e-08,
+              0.05
+            ]
+          ]
+        }
+      },
+      "metrics": {
+        "copper_r_ohm": 0.006396079919918252,
+        "droop_v": 0.005279383390319747,
+        "loop_h": 2.694029770098979e-09,
+        "min_load_v": 1.644456655810481,
+        "overlap_mm2": 1147.76,
+        "overshoot_v": 0.0018150084069972205,
+        "peak_cap_a": 0.024380518414545804,
+        "plane_f": 3.880220630625562e-11,
+        "settle_s": null,
+        "via_h": 6.940297700989785e-10
+      },
+      "resolution": {
+        "delta_v": 0.0001694535503027339,
+        "half_step_droop_v": 0.005448836940622481,
+        "ideal_step": false,
+        "step_s": 2e-11,
+        "within_2pct_plus_1uv": false
+      },
+      "status": "unconverged",
+      "relative_to_expm": 0.12018817602304788
+    },
+    {
+      "step": {
+        "high_a": 0.05,
+        "low_a": 0.01,
+        "probe": "C1",
+        "method": "be",
+        "step_s": 1e-11,
+        "stop_s": 4e-08,
+        "wave": {
+          "type": "pwl",
+          "points": [
+            [
+              0,
+              0.01
+            ],
+            [
+              5e-09,
+              0.01
+            ],
+            [
+              2.5e-08,
+              0.05
+            ],
+            [
+              4e-08,
+              0.05
+            ]
+          ]
+        }
+      },
+      "metrics": {
+        "copper_r_ohm": 0.006396079919918252,
+        "droop_v": 0.005448836940622481,
+        "loop_h": 2.694029770098979e-09,
+        "min_load_v": 1.6442872022601782,
+        "overlap_mm2": 1147.76,
+        "overshoot_v": 0.0022199249946577293,
+        "peak_cap_a": 0.02441594103584066,
+        "plane_f": 3.880220630625562e-11,
+        "settle_s": null,
+        "via_h": 6.940297700989785e-10
+      },
+      "resolution": {
+        "delta_v": 8.901546518447212e-05,
+        "half_step_droop_v": 0.005537852405806953,
+        "ideal_step": false,
+        "step_s": 1e-11,
+        "within_2pct_plus_1uv": true
+      },
+      "status": "computed",
+      "relative_to_expm": 0.09194865899070193
+    },
+    {
+      "step": {
+        "high_a": 0.05,
+        "low_a": 0.01,
+        "probe": "C1",
+        "method": "be",
+        "step_s": 5e-12,
+        "stop_s": 4e-08,
+        "wave": {
+          "type": "pwl",
+          "points": [
+            [
+              0,
+              0.01
+            ],
+            [
+              5e-09,
+              0.01
+            ],
+            [
+              2.5e-08,
+              0.05
+            ],
+            [
+              4e-08,
+              0.05
+            ]
+          ]
+        }
+      },
+      "metrics": {
+        "copper_r_ohm": 0.006396079919918252,
+        "droop_v": 0.005537852405806953,
+        "loop_h": 2.694029770098979e-09,
+        "min_load_v": 1.6441981867949937,
+        "overlap_mm2": 1147.76,
+        "overshoot_v": 0.0027663460244062854,
+        "peak_cap_a": 0.024470008676871657,
+        "plane_f": 3.880220630625562e-11,
+        "settle_s": null,
+        "via_h": 6.940297700989785e-10
+      },
+      "resolution": {
+        "delta_v": 4.595570082055467e-05,
+        "half_step_droop_v": 0.005583808106627508,
+        "ideal_step": false,
+        "step_s": 5e-12,
+        "within_2pct_plus_1uv": true
+      },
+      "status": "computed",
+      "relative_to_expm": 0.07711418818304883
+    },
+    {
+      "step": {
+        "high_a": 0.05,
+        "low_a": 0.01,
+        "probe": "C1",
+        "method": "be",
+        "step_s": 2.5e-12,
+        "stop_s": 4e-08,
+        "wave": {
+          "type": "pwl",
+          "points": [
+            [
+              0,
+              0.01
+            ],
+            [
+              5e-09,
+              0.01
+            ],
+            [
+              2.5e-08,
+              0.05
+            ],
+            [
+              4e-08,
+              0.05
+            ]
+          ]
+        }
+      },
+      "metrics": {
+        "copper_r_ohm": 0.006396079919918252,
+        "droop_v": 0.005583808106627508,
+        "loop_h": 2.694029770098979e-09,
+        "min_load_v": 1.6441522310941732,
+        "overlap_mm2": 1147.76,
+        "overshoot_v": 0.0032970832599468203,
+        "peak_cap_a": 0.024523585103452206,
+        "plane_f": 3.880220630625562e-11,
+        "settle_s": null,
+        "via_h": 6.940297700989785e-10
+      },
+      "resolution": {
+        "delta_v": 2.326690382936647e-05,
+        "half_step_droop_v": 0.0056070750104568745,
+        "ideal_step": false,
+        "step_s": 2.5e-12,
+        "within_2pct_plus_1uv": true
+      },
+      "status": "computed",
+      "relative_to_expm": 0.06945564816581729
+    },
+    {
+      "step": {
+        "high_a": 0.05,
+        "low_a": 0.01,
+        "probe": "C1",
+        "method": "be",
+        "step_s": 1.25e-12,
+        "stop_s": 4e-08,
+        "wave": {
+          "type": "pwl",
+          "points": [
+            [
+              0,
+              0.01
+            ],
+            [
+              5e-09,
+              0.01
+            ],
+            [
+              2.5e-08,
+              0.05
+            ],
+            [
+              4e-08,
+              0.05
+            ]
+          ]
+        }
+      },
+      "metrics": {
+        "copper_r_ohm": 0.006396079919918252,
+        "droop_v": 0.0056070750104568745,
+        "loop_h": 2.694029770098979e-09,
+        "min_load_v": 1.6441289641903438,
+        "overlap_mm2": 1147.76,
+        "overshoot_v": 0.003678643444809948,
+        "peak_cap_a": 0.02456216048449278,
+        "plane_f": 3.880220630625562e-11,
+        "settle_s": null,
+        "via_h": 6.940297700989785e-10
+      },
+      "resolution": {
+        "delta_v": 0.00012285782049770155,
+        "half_step_droop_v": 0.005729932830954576,
+        "ideal_step": false,
+        "step_s": 1.25e-12,
+        "within_2pct_plus_1uv": false
+      },
+      "status": "unconverged",
+      "relative_to_expm": 0.06557820726354335
+    },
+    {
+      "step": {
+        "high_a": 0.05,
+        "low_a": 0.01,
+        "probe": "C1",
+        "method": "trap",
+        "step_s": 2e-11,
+        "stop_s": 4e-08,
+        "wave": {
+          "type": "pwl",
+          "points": [
+            [
+              0,
+              0.01
+            ],
+            [
+              5e-09,
+              0.01
+            ],
+            [
+              2.5e-08,
+              0.05
+            ],
+            [
+              4e-08,
+              0.05
+            ]
+          ]
+        }
+      },
+      "metrics": {
+        "copper_r_ohm": 0.006396079919918252,
+        "droop_v": 0.005992007717059211,
+        "loop_h": 2.694029770098979e-09,
+        "min_load_v": 1.6437440314837415,
+        "overlap_mm2": 1147.76,
+        "overshoot_v": 0.004195490965019255,
+        "peak_cap_a": 0.024614046153146774,
+        "plane_f": 3.880220630625562e-11,
+        "settle_s": null,
+        "via_h": 6.940297700989785e-10
+      },
+      "resolution": {
+        "delta_v": 6.394213953431205e-06,
+        "half_step_droop_v": 0.005998401931012642,
+        "ideal_step": false,
+        "step_s": 2e-11,
+        "within_2pct_plus_1uv": true
+      },
+      "status": "computed",
+      "relative_to_expm": 0.001428983449798804
+    },
+    {
+      "step": {
+        "high_a": 0.05,
+        "low_a": 0.01,
+        "probe": "C1",
+        "method": "trap",
+        "step_s": 1e-11,
+        "stop_s": 4e-08,
+        "wave": {
+          "type": "pwl",
+          "points": [
+            [
+              0,
+              0.01
+            ],
+            [
+              5e-09,
+              0.01
+            ],
+            [
+              2.5e-08,
+              0.05
+            ],
+            [
+              4e-08,
+              0.05
+            ]
+          ]
+        }
+      },
+      "metrics": {
+        "copper_r_ohm": 0.006396079919918252,
+        "droop_v": 0.005998401931012642,
+        "loop_h": 2.694029770098979e-09,
+        "min_load_v": 1.643737637269788,
+        "overlap_mm2": 1147.76,
+        "overshoot_v": 0.004176429391669734,
+        "peak_cap_a": 0.024612367036752403,
+        "plane_f": 3.880220630625562e-11,
+        "settle_s": null,
+        "via_h": 6.940297700989785e-10
+      },
+      "resolution": {
+        "delta_v": 1.6288176785117514e-06,
+        "half_step_droop_v": 0.006000030748691154,
+        "ideal_step": false,
+        "step_s": 1e-11,
+        "within_2pct_plus_1uv": true
+      },
+      "status": "computed",
+      "relative_to_expm": 0.000363384567250824
+    },
+    {
+      "step": {
+        "high_a": 0.05,
+        "low_a": 0.01,
+        "probe": "C1",
+        "method": "trap",
+        "step_s": 5e-12,
+        "stop_s": 4e-08,
+        "wave": {
+          "type": "pwl",
+          "points": [
+            [
+              0,
+              0.01
+            ],
+            [
+              5e-09,
+              0.01
+            ],
+            [
+              2.5e-08,
+              0.05
+            ],
+            [
+              4e-08,
+              0.05
+            ]
+          ]
+        }
+      },
+      "metrics": {
+        "copper_r_ohm": 0.006396079919918252,
+        "droop_v": 0.006000030748691154,
+        "loop_h": 2.694029770098979e-09,
+        "min_load_v": 1.6437360084521095,
+        "overlap_mm2": 1147.76,
+        "overshoot_v": 0.004171037513113651,
+        "peak_cap_a": 0.024611849570646882,
+        "plane_f": 3.880220630625562e-11,
+        "settle_s": null,
+        "via_h": 6.940297700989785e-10
+      },
+      "resolution": {
+        "delta_v": 4.162284592545973e-07,
+        "half_step_droop_v": 0.006000446977150409,
+        "ideal_step": false,
+        "step_s": 5e-12,
+        "within_2pct_plus_1uv": true
+      },
+      "status": "computed",
+      "relative_to_expm": 9.194130452339078e-05
+    },
+    {
+      "step": {
+        "high_a": 0.05,
+        "low_a": 0.01,
+        "probe": "C1",
+        "method": "trap",
+        "step_s": 2.5e-12,
+        "stop_s": 4e-08,
+        "wave": {
+          "type": "pwl",
+          "points": [
+            [
+              0,
+              0.01
+            ],
+            [
+              5e-09,
+              0.01
+            ],
+            [
+              2.5e-08,
+              0.05
+            ],
+            [
+              4e-08,
+              0.05
+            ]
+          ]
+        }
+      },
+      "metrics": {
+        "copper_r_ohm": 0.006396079919918252,
+        "droop_v": 0.006000446977150409,
+        "loop_h": 2.694029770098979e-09,
+        "min_load_v": 1.6437355922236503,
+        "overlap_mm2": 1147.76,
+        "overshoot_v": 0.004169756464941221,
+        "peak_cap_a": 0.024611744098365307,
+        "plane_f": 3.880220630625562e-11,
+        "settle_s": null,
+        "via_h": 6.940297700989785e-10
+      },
+      "resolution": {
+        "delta_v": 1.0175966980163764e-07,
+        "half_step_droop_v": 0.00600054873682021,
+        "ideal_step": false,
+        "step_s": 2.5e-12,
+        "within_2pct_plus_1uv": true
+      },
+      "status": "computed",
+      "relative_to_expm": 2.2576628224357798e-05
+    },
+    {
+      "step": {
+        "high_a": 0.05,
+        "low_a": 0.01,
+        "probe": "C1",
+        "method": "trap",
+        "step_s": 1.25e-12,
+        "stop_s": 4e-08,
+        "wave": {
+          "type": "pwl",
+          "points": [
+            [
+              0,
+              0.01
+            ],
+            [
+              5e-09,
+              0.01
+            ],
+            [
+              2.5e-08,
+              0.05
+            ],
+            [
+              4e-08,
+              0.05
+            ]
+          ]
+        }
+      },
+      "metrics": {
+        "copper_r_ohm": 0.006396079919918252,
+        "droop_v": 0.00600054873682021,
+        "loop_h": 2.694029770098979e-09,
+        "min_load_v": 1.6437354904639805,
+        "overlap_mm2": 1147.76,
+        "overshoot_v": 0.004169416725089636,
+        "peak_cap_a": 0.024611711502075195,
+        "plane_f": 3.880220630625562e-11,
+        "settle_s": null,
+        "via_h": 6.940297700989785e-10
+      },
+      "resolution": {
+        "delta_v": 2.5296338801439333e-08,
+        "half_step_droop_v": 0.006000574033159012,
+        "ideal_step": false,
+        "step_s": 1.25e-12,
+        "within_2pct_plus_1uv": true
+      },
+      "status": "computed",
+      "relative_to_expm": 5.618329484535778e-06
+    }
+  ],
+  "expm": [
+    {
+      "dt_s": 2.5e-12,
+      "droop_v": 0.006000582452757808
+    },
+    {
+      "dt_s": 6.25e-13,
+      "droop_v": 0.006000582450069514
+    }
+  ],
+  "cache": {
+    "cold": {
+      "metrics": {
+        "loop_ohm": null,
+        "loss_w": 0.00019903705004774627,
+        "max_drop_v": 0.0007029199236918909,
+        "max_forward_v": 0.0004140567547544041,
+        "max_ground_v": 0.000289557909930052,
+        "min_load_v": 1.649297080076308,
+        "peak_a_mm2": 7.267893696012708,
+        "peak_via_a": 0.29999999995613896,
+        "weighted_via_h": 2.9952556455557436e-10
+      },
+      "trace": {
+        "conditions": "357801215c9079548ad0fb0122dc0550bbf59fa0042a8b1584e3bed3f14675b3",
+        "copper": "f152ee8329635cfc5982b2504d3d8d0ca4c5f4242f01889194a6d117fe9980dc",
+        "design": "946f43ab781ef1027a5f602f5371826eea4373984148f88c02b05cd83708e1ba",
+        "engine": "0.7.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "reuse": {
+        "factors": 0,
+        "initials": 0,
+        "layers": 0,
+        "rebuilt": 8
+      },
+      "cold_error_v_or_w": 0.0,
+      "cold_error_a": null,
+      "numeric": {
+        "balance_w": 5.692061405548898e-18,
+        "iterations": 534,
+        "nodes": 18875,
+        "nonzero": 93155,
+        "reference_kcl_a": 1.0558925955805876e-10,
+        "residual_a": 2.939413861917156e-11
+      },
+      "rev": 1
+    },
+    "drive": {
+      "metrics": {
+        "loop_ohm": null,
+        "loss_w": 0.00021183033681181377,
+        "max_drop_v": 0.0007147952865311717,
+        "max_forward_v": 0.0004212437981277275,
+        "max_ground_v": 0.0002941560348726802,
+        "min_load_v": 1.6492852047134687,
+        "peak_a_mm2": 8.647493432035873,
+        "peak_via_a": 0.3100000001187421,
+        "weighted_via_h": 2.999360788994026e-10
+      },
+      "trace": {
+        "conditions": "1633cf461a8591d449ef003a38e963e1b3c76ea1326553b4ecb33eacc81b751f",
+        "copper": "f152ee8329635cfc5982b2504d3d8d0ca4c5f4242f01889194a6d117fe9980dc",
+        "design": "946f43ab781ef1027a5f602f5371826eea4373984148f88c02b05cd83708e1ba",
+        "engine": "0.7.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "reuse": {
+        "factors": 2,
+        "initials": 2,
+        "layers": 8,
+        "rebuilt": 0
+      },
+      "cold_error_v_or_w": 2.3665433761949073e-13,
+      "cold_error_a": 2.717726044210167e-10,
+      "numeric": {
+        "balance_w": 7.218184383539494e-15,
+        "iterations": 484,
+        "nodes": 18875,
+        "nonzero": 93155,
+        "reference_kcl_a": 1.1874212724194422e-10,
+        "residual_a": 2.6737944700407204e-11
+      },
+      "rev": 1
+    },
+    "ambient": {
+      "metrics": {
+        "loop_ohm": null,
+        "loss_w": 0.00022972270129256535,
+        "max_drop_v": 0.0008112894739701216,
+        "max_forward_v": 0.0004778921117824275,
+        "max_ground_v": 0.0003341992116063734,
+        "min_load_v": 1.6491887105260299,
+        "peak_a_mm2": 7.267893693794979,
+        "peak_via_a": 0.3000000000855816,
+        "weighted_via_h": 2.9952556471972607e-10
+      },
+      "trace": {
+        "conditions": "06268a0ab6fa70fb821e0bb672f95abc50d63d22aad49a5d31c3db49f7293a66",
+        "copper": "f152ee8329635cfc5982b2504d3d8d0ca4c5f4242f01889194a6d117fe9980dc",
+        "design": "946f43ab781ef1027a5f602f5371826eea4373984148f88c02b05cd83708e1ba",
+        "engine": "0.7.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "reuse": {
+        "factors": 0,
+        "initials": 2,
+        "layers": 8,
+        "rebuilt": 0
+      },
+      "cold_error_v_or_w": 1.739176294299205e-13,
+      "cold_error_a": 2.124280196191819e-10,
+      "numeric": {
+        "balance_w": 1.1896706493194631e-14,
+        "iterations": 508,
+        "nodes": 18875,
+        "nonzero": 93155,
+        "reference_kcl_a": 8.558159736438142e-11,
+        "residual_a": 2.7250518908124996e-11
+      },
+      "rev": 1
+    },
+    "material": {
+      "metrics": {
+        "loop_ohm": null,
+        "loss_w": 0.00020898890255015198,
+        "max_drop_v": 0.000738065919977228,
+        "max_forward_v": 0.00043475959248638206,
+        "max_ground_v": 0.00030403580533634684,
+        "min_load_v": 1.6492619340800228,
+        "peak_a_mm2": 7.2678936870533,
+        "peak_via_a": 0.3000000000193499,
+        "weighted_via_h": 2.995255646489289e-10
+      },
+      "trace": {
+        "conditions": "ed8ab25ac19632b3ab51679b938342536b1fcf716ed8160359eb3945e74cd6b1",
+        "copper": "f152ee8329635cfc5982b2504d3d8d0ca4c5f4242f01889194a6d117fe9980dc",
+        "design": "946f43ab781ef1027a5f602f5371826eea4373984148f88c02b05cd83708e1ba",
+        "engine": "0.7.0",
+        "materials": "b5ce1186d69dc9fb7f4a8793f3dc3aba2be34f8f257128a43f80e7867d18448d"
+      },
+      "reuse": {
+        "factors": 0,
+        "initials": 2,
+        "layers": 8,
+        "rebuilt": 0
+      },
+      "cold_error_v_or_w": 9.014447174826579e-14,
+      "cold_error_a": 1.9236997799797434e-10,
+      "numeric": {
+        "balance_w": 3.63207727782644e-18,
+        "iterations": 510,
+        "nodes": 18875,
+        "nonzero": 93155,
+        "reference_kcl_a": 1.934991056273816e-11,
+        "residual_a": 2.175731631977058e-11
+      },
+      "rev": 1
+    },
+    "hotspot": {
+      "metrics": {
+        "loop_ohm": null,
+        "loss_w": 0.00019901882996650413,
+        "max_drop_v": 0.0007028301447305557,
+        "max_forward_v": 0.0004140093133143249,
+        "max_ground_v": 0.0002895093496637693,
+        "min_load_v": 1.6492971698552694,
+        "peak_a_mm2": 7.267893693941663,
+        "peak_via_a": 0.299999999971601,
+        "weighted_via_h": 2.995255645833221e-10
+      },
+      "trace": {
+        "conditions": "13c7d67d2716ff9f0d054b6f462feeb1029cafe81b0cd9692802593e44a45c4d",
+        "copper": "f152ee8329635cfc5982b2504d3d8d0ca4c5f4242f01889194a6d117fe9980dc",
+        "design": "946f43ab781ef1027a5f602f5371826eea4373984148f88c02b05cd83708e1ba",
+        "engine": "0.7.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "reuse": {
+        "factors": 0,
+        "initials": 0,
+        "layers": 0,
+        "rebuilt": 8
+      },
+      "cold_error_v_or_w": 0.0,
+      "cold_error_a": null,
+      "numeric": {
+        "balance_w": 3.7947076036992655e-19,
+        "iterations": 534,
+        "nodes": 19559,
+        "nonzero": 96723,
+        "reference_kcl_a": 1.6474027697555016e-10,
+        "residual_a": 2.8162787023505807e-11
+      },
+      "rev": 1
+    },
+    "device": {
+      "metrics": {
+        "loop_ohm": null,
+        "loss_w": 0.00019903705004774627,
+        "max_drop_v": 0.0007029199236918909,
+        "max_forward_v": 0.0004140567547544041,
+        "max_ground_v": 0.000289557909930052,
+        "min_load_v": 1.649297080076308,
+        "peak_a_mm2": 7.267893696012708,
+        "peak_via_a": 0.29999999995613896,
+        "weighted_via_h": 2.9952556455557436e-10
+      },
+      "trace": {
+        "conditions": "357801215c9079548ad0fb0122dc0550bbf59fa0042a8b1584e3bed3f14675b3",
+        "copper": "f152ee8329635cfc5982b2504d3d8d0ca4c5f4242f01889194a6d117fe9980dc",
+        "design": "8a7f86a51272d437c9377e612dad7e35d7cdac9534435118cd79f69d7e3b2b1e",
+        "engine": "0.7.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "reuse": {
+        "factors": 0,
+        "initials": 0,
+        "layers": 8,
+        "rebuilt": 0
+      },
+      "cold_error_v_or_w": 0.0,
+      "cold_error_a": 0.0,
+      "numeric": {
+        "balance_w": 5.692061405548898e-18,
+        "iterations": 534,
+        "nodes": 18875,
+        "nonzero": 93155,
+        "reference_kcl_a": 1.0558925955805876e-10,
+        "residual_a": 2.939413861917156e-11
+      },
+      "rev": 2
+    },
+    "move": {
+      "metrics": {
+        "loop_ohm": null,
+        "loss_w": 0.0001953970402637301,
+        "max_drop_v": 0.0006864404468985087,
+        "max_forward_v": 0.0004154549603829941,
+        "max_ground_v": 0.0002812111744297833,
+        "min_load_v": 1.6493135595531014,
+        "peak_a_mm2": 7.2678936901748745,
+        "peak_via_a": 0.2999999999505809,
+        "weighted_via_h": 2.9952556454153333e-10
+      },
+      "trace": {
+        "conditions": "357801215c9079548ad0fb0122dc0550bbf59fa0042a8b1584e3bed3f14675b3",
+        "copper": "606ff2746aaca47b4a761d87bdf70abbd56b8b92a0aaa2722fa01aa2614c7826",
+        "design": "f0cea75a68f27e1c0dc67636782151a89e7940c51ea7e55731343dfb600a450a",
+        "engine": "0.7.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "reuse": {
+        "factors": 0,
+        "initials": 0,
+        "layers": 0,
+        "rebuilt": 8
+      },
+      "cold_error_v_or_w": 0.0,
+      "cold_error_a": null,
+      "numeric": {
+        "balance_w": 6.5052130349130266e-18,
+        "iterations": 537,
+        "nodes": 18883,
+        "nonzero": 93177,
+        "reference_kcl_a": 1.398834381660663e-10,
+        "residual_a": 2.993852386997162e-11
+      },
+      "rev": 3
+    },
+    "trace": {
+      "metrics": {
+        "loop_ohm": null,
+        "loss_w": 0.00018961107149245658,
+        "max_drop_v": 0.0006840015035972179,
+        "max_forward_v": 0.0003951383344698664,
+        "max_ground_v": 0.000289557909930052,
+        "min_load_v": 1.6493159984964028,
+        "peak_a_mm2": 7.267893696012708,
+        "peak_via_a": 0.2999999999609071,
+        "weighted_via_h": 2.995255645719441e-10
+      },
+      "trace": {
+        "conditions": "357801215c9079548ad0fb0122dc0550bbf59fa0042a8b1584e3bed3f14675b3",
+        "copper": "0f5d04975d27d9ac00bde828f8eba8306b4791a9a610962cd7679ba88d5f28a7",
+        "design": "cc347d480081d260d5b8c51f34c3a181bc6ea3926a977fa5f4b89ae094181445",
+        "engine": "0.7.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "reuse": {
+        "factors": 0,
+        "initials": 0,
+        "layers": 7,
+        "rebuilt": 1
+      },
+      "cold_error_v_or_w": 0.0,
+      "cold_error_a": 0.0,
+      "numeric": {
+        "balance_w": 4.4181238528784306e-18,
+        "iterations": 530,
+        "nodes": 18850,
+        "nonzero": 93120,
+        "reference_kcl_a": 1.0558925955805876e-10,
+        "residual_a": 2.991769252812675e-11
+      },
+      "rev": 4
+    },
+    "zone": {
+      "metrics": {
+        "loop_ohm": null,
+        "loss_w": 0.00018270383091081383,
+        "max_drop_v": 0.0006361903326519324,
+        "max_forward_v": 0.0004140567547544041,
+        "max_ground_v": 0.00022282831889009356,
+        "min_load_v": 1.649363809667348,
+        "peak_a_mm2": 7.267893693031606,
+        "peak_via_a": 0.29999999997418114,
+        "weighted_via_h": 3.2563050689767833e-10
+      },
+      "trace": {
+        "conditions": "357801215c9079548ad0fb0122dc0550bbf59fa0042a8b1584e3bed3f14675b3",
+        "copper": "dd0eb68521801ecbee7b74446ee26a10b451ecda6776b9acd139b38d4bd6a40c",
+        "design": "b48744cb610eb45d887bcdc0a321aa8079fef6f0779a5e31588c918fc20b1505",
+        "engine": "0.7.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "reuse": {
+        "factors": 0,
+        "initials": 0,
+        "layers": 7,
+        "rebuilt": 1
+      },
+      "cold_error_v_or_w": 0.0,
+      "cold_error_a": 0.0,
+      "numeric": {
+        "balance_w": 5.8817967857338616e-18,
+        "iterations": 574,
+        "nodes": 25268,
+        "nonzero": 125466,
+        "reference_kcl_a": 6.705858091038408e-11,
+        "residual_a": 2.8501017409858498e-11
+      },
+      "rev": 5
+    },
+    "vias": {
+      "metrics": {
+        "loop_ohm": null,
+        "loss_w": 0.00018356328349459223,
+        "max_drop_v": 0.0006391462906264443,
+        "max_forward_v": 0.0004198293760881222,
+        "max_ground_v": 0.00022015161877618898,
+        "min_load_v": 1.6493608537093736,
+        "peak_a_mm2": 7.267893693789382,
+        "peak_via_a": 0.2999999999910557,
+        "weighted_via_h": 3.2378554655301695e-10
+      },
+      "trace": {
+        "conditions": "357801215c9079548ad0fb0122dc0550bbf59fa0042a8b1584e3bed3f14675b3",
+        "copper": "0a9ab5be40bcde420460bff78d8eb62962a203236c01d09e41c9158b239f474c",
+        "design": "5f729270deb2f6327a681e29ad1b88249ab0a48b88d193628aa08463b1425747",
+        "engine": "0.7.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "reuse": {
+        "factors": 0,
+        "initials": 0,
+        "layers": 3,
+        "rebuilt": 5
+      },
+      "cold_error_v_or_w": 0.0,
+      "cold_error_a": 0.0,
+      "numeric": {
+        "balance_w": 2.5505856107721492e-17,
+        "iterations": 567,
+        "nodes": 29337,
+        "nonzero": 146269,
+        "reference_kcl_a": 6.819850240091796e-11,
+        "residual_a": 2.8671535748687354e-11
+      },
+      "rev": 6
+    },
+    "stack": {
+      "metrics": {
+        "loop_ohm": null,
+        "loss_w": 0.000193438192365748,
+        "max_drop_v": 0.0006842570648011909,
+        "max_forward_v": 0.00039539389564327007,
+        "max_ground_v": 0.00028955790988801716,
+        "min_load_v": 1.6493157429351988,
+        "peak_a_mm2": 7.267893691249131,
+        "peak_via_a": 0.30000000002398824,
+        "weighted_via_h": 2.4193529989904384e-10
+      },
+      "trace": {
+        "conditions": "357801215c9079548ad0fb0122dc0550bbf59fa0042a8b1584e3bed3f14675b3",
+        "copper": "f152ee8329635cfc5982b2504d3d8d0ca4c5f4242f01889194a6d117fe9980dc",
+        "design": "14e10f826e16cd124c76ece0b7d69fdb9b62e7d5a0b1dde44976b63bc409cb6c",
+        "engine": "0.7.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "reuse": {
+        "factors": 0,
+        "initials": 0,
+        "layers": 8,
+        "rebuilt": 0
+      },
+      "cold_error_v_or_w": 0.0,
+      "cold_error_a": 0.0,
+      "numeric": {
+        "balance_w": 5.664956351236761e-18,
+        "iterations": 526,
+        "nodes": 18875,
+        "nonzero": 93155,
+        "reference_kcl_a": 1.1249562392734447e-10,
+        "residual_a": 2.918463821305339e-11
+      },
+      "rev": 7
+    },
+    "back": {
+      "metrics": {
+        "loop_ohm": null,
+        "loss_w": 0.0001990370500151716,
+        "max_drop_v": 0.0007029199238080515,
+        "max_forward_v": 0.00041405675480942904,
+        "max_ground_v": 0.00028955790989021457,
+        "min_load_v": 1.649297080076192,
+        "peak_a_mm2": 7.267893690216292,
+        "peak_via_a": 0.30000000008392663,
+        "weighted_via_h": 2.9952556465892654e-10
+      },
+      "trace": {
+        "conditions": "357801215c9079548ad0fb0122dc0550bbf59fa0042a8b1584e3bed3f14675b3",
+        "copper": "f152ee8329635cfc5982b2504d3d8d0ca4c5f4242f01889194a6d117fe9980dc",
+        "design": "946f43ab781ef1027a5f602f5371826eea4373984148f88c02b05cd83708e1ba",
+        "engine": "0.7.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "reuse": {
+        "factors": 0,
+        "initials": 2,
+        "layers": 8,
+        "rebuilt": 0
+      },
+      "cold_error_v_or_w": 1.161606618185762e-13,
+      "cold_error_a": 2.423962390973131e-10,
+      "numeric": {
+        "balance_w": 1.629349866832941e-14,
+        "iterations": 271,
+        "nodes": 18875,
+        "nonzero": 93155,
+        "reference_kcl_a": 1.252657422234904e-10,
+        "residual_a": 2.7705864544366686e-11
+      },
+      "rev": 8
+    },
+    "failure": {
+      "error": "E_CONVERGE",
+      "message": "E_CONVERGE field iterations=1 residual=6.973867187059722e-3",
+      "rev": 8,
+      "status": "unconverged",
+      "us": 7498
+    }
+  }
+}
