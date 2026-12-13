@@ -1,0 +1,1 @@
+{"cost_class":"full","invalidated":"placement routing probes manufacturing fields","inverse":"restore parent snapshot","kind":"move","parameters":{"at_um":[15000,6000],"from":[14800,6200,0],"id":"K_R","other":"M_U","rot":0},"rank":12,"risk":"bypass, route or courtyard conflict","verification":"all applicable gates","why":"assembly_gap"}

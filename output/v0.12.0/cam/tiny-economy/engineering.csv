@@ -1,0 +1,8 @@
+ref,mpn,value,package,dnp,mount
+J1,"","","HDR4",false,THT
+J2,"","","HDR3",false,THT
+J3,"","","HDR4",false,THT
+M_U,"ATtiny412-SSN","ATtiny412-SSN","SOIC8_SN",false,SMT
+D_R,"","4.7k","R0805",false,SMT
+K_R,"","4.7k","R0805",false,SMT
+M_C,"","100nF","C0805",false,SMT

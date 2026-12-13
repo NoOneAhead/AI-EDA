@@ -292,6 +292,9 @@ impl<'a> Grid<'a> {
             q.push(Reverse((h(self.point(k).0, self.point(k).1), 0u64, k)))
         }
         while let Some(Reverse((_, cost, k))) = q.pop() {
+            if (*budget & 1023) == 0 {
+                crate::job::checkpoint()?
+            }
             if g[k] != cost {
                 continue;
             }
@@ -1149,6 +1152,7 @@ pub fn solve(b: Board, prev: Option<&Design>) -> Res<Design> {
     timed(b, prev, &mut serde_json::Value::Null)
 }
 pub fn timed(b: Board, prev: Option<&Design>, timing: &mut serde_json::Value) -> Res<Design> {
+    crate::job::spend("pcb")?;
     let start = std::time::Instant::now();
     let prev = prev.filter(|d| d.board.mech == b.mech);
     let mut done = prev.map(|p| retain(&b, p)).unwrap_or_default();

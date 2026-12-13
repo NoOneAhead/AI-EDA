@@ -1,0 +1,1 @@
+{"options":{"budget":{"candidates":1}},"process":{"finish":"ENIG","quantity":10},"seed":{"board":{"layers":2,"size":["58mm","48mm"]},"function":"mcu","interfaces":{"boot":"flash","clock":"8MHz","debug":"SWD","i2c":1,"led":1,"spi":1,"uart":1},"mcu":"STM32F103C8T6","objectives":["parts","length","vias"],"rail":"3.3V","supply":"5V","version":1}}

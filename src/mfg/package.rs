@@ -444,7 +444,19 @@ pub fn verify(dir: &Path) -> Res<Value> {
             "repair evidence mismatch",
         )?
     }
-    let expected = render(&s, &r, &repair)?;
+    let mut expected = render(&s, &r, &repair)?;
+    // Recreate the original version stamps and the affected file digest only.
+    let supplied: Value =
+        serde_json::from_str(&read("manifest.json")?).map_err(|_| "E_MANIFEST")?;
+    if supplied["engine"] == "0.11.0" {
+        let mut job: Value = serde_json::from_str(&expected["job.gbrjob"]).unwrap();
+        let mut manifest: Value = serde_json::from_str(&expected["manifest.json"]).unwrap();
+        job["Header"]["GenerationSoftware"]["Version"] = json!("0.11.0");
+        expected.insert("job.gbrjob".into(), job.to_string());
+        manifest["engine"] = json!("0.11.0");
+        manifest["sha256"]["job.gbrjob"] = json!(fab::hash(&job.to_string()));
+        expected.insert("manifest.json".into(), manifest.to_string());
+    }
     ensure(
         fs::read_dir(dir).map_err(|_| "E_IO")?.count() == expected.len(),
         "unexpected file set",

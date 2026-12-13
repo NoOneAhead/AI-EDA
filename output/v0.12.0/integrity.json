@@ -1,0 +1,119 @@
+{
+  "challenges": {
+    "interrupted_at": 2,
+    "matched_cold": true,
+    "resealed_route_digest": "E_JOB cold evidence mismatch graph",
+    "resumed": "1ce6672f3d4f0d033b3493aa1b25a99194d081b951088c3872cc048c87e0dd74",
+    "same_size_same_timestamp_change": "stale"
+  },
+  "results": {
+    "adc-1": {
+      "candidate": true,
+      "job": "2176eefb80105fbf31eabe421a280ead6e2f1ed0ade495a2311b71f5953d656a",
+      "revision": 6,
+      "states": 4
+    },
+    "adc-2": {
+      "candidate": true,
+      "job": "8f14eaab0fc2f415ae83ee3878ef46740abe758c141f5b8b9d35aeb8451ea8d1",
+      "revision": 7,
+      "states": 5
+    },
+    "adc-4": {
+      "candidate": true,
+      "job": "4c939719a51d79efa7f89fa4e5e5683bcb44065c6a0833b937ef82fa374915cb",
+      "revision": 7,
+      "states": 5
+    },
+    "controller": {
+      "candidate": true,
+      "job": "a12e8e4084114cc0c13ab0bc5d009132f1b83ba8eff16fe5e2428aa4c2a2cd99",
+      "revision": 7,
+      "states": 5
+    },
+    "edge-100": {
+      "candidate": true,
+      "job": "a679cb5d94c0161e952cb8fb106c26dc8514a8f3ef8c4e2c8d4bd61105f27f91",
+      "revision": 4,
+      "states": 2
+    },
+    "edge-25": {
+      "candidate": true,
+      "job": "0d26ee64dd21c16696b844768733ab2839b1a7d88bf454737b80f5a98ce78c2e",
+      "revision": 4,
+      "states": 2
+    },
+    "edge-50": {
+      "candidate": true,
+      "job": "49b3812dbb7ef5faf9db00fc2f7ca42d771f5ebf2df7fdbff02f1f65a4d03541",
+      "revision": 4,
+      "states": 2
+    },
+    "panel-search": {
+      "candidate": true,
+      "job": "bd69fde59ba2cc08256de5f97fa70891157422d9422e525868e88d8e134c65ae",
+      "revision": 6,
+      "states": 4
+    },
+    "probe-f405": {
+      "candidate": true,
+      "job": "ad62391685fea3640c5725ae7c93b9563e4fa9814dbbc20a847ca98a9fdfefc6",
+      "revision": 4,
+      "states": 2
+    },
+    "probe-mcu": {
+      "candidate": true,
+      "job": "433945354edcb5c344527a4af2eff02b57dc202051b4b8ba9294a10c9b1faf11",
+      "revision": 6,
+      "states": 4
+    },
+    "probe-stm32": {
+      "candidate": true,
+      "job": "2d01e42f75dd38aabc85bf00b9761de747593bd1dcebca8a420b4eff149cc179",
+      "revision": 4,
+      "states": 2
+    },
+    "probe-stm32-4": {
+      "candidate": true,
+      "job": "2aadc69616e02f23bbc25604eb1d65a8f577fa1db83ac29e5c66d1755026b672",
+      "revision": 4,
+      "states": 2
+    },
+    "stock-amplifier": {
+      "candidate": false,
+      "job": "6ecbd4cc9d39709080460707649956ae640ddb93763a827d003f13f3464b8528",
+      "revision": 10,
+      "states": 8
+    },
+    "stock-capacitor": {
+      "candidate": true,
+      "job": "3f5528ad6b72c3219fc03fb38c515bf7b18b2ccd698935cdd526efbf6b12e937",
+      "revision": 8,
+      "states": 6
+    },
+    "stock-regulator": {
+      "candidate": false,
+      "job": "765721de9e323cc02e933330811b2ba3d75d9fbc1523e73166a2a1b3cc63e92b",
+      "revision": 10,
+      "states": 8
+    },
+    "stock-resistor": {
+      "candidate": false,
+      "job": "6508f1224faa0265a6a45d0588f0b0416247c360766dc691afc4e36db836cf93",
+      "revision": 16,
+      "states": 14
+    },
+    "tiny-economy": {
+      "candidate": true,
+      "job": "273125356ac5e86cf6cb5c2606b8bf6782be55f6af5cf995e88c3dd9b424f12b",
+      "revision": 5,
+      "states": 3
+    },
+    "tiny-fine": {
+      "candidate": true,
+      "job": "25bf14a4b95b855351c6aa3505b23fc5c07bc99e9e60b5c5f5c602b79ed47154",
+      "revision": 5,
+      "states": 3
+    }
+  }
+}

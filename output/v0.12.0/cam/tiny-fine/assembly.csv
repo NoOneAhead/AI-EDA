@@ -1,0 +1,8 @@
+unit,ref,side,x_um,y_um,rotation_deg,package,mpn,mount
+,J1,F,3000,15000,0,"HDR4","",THT
+,J2,F,27000,15000,0,"HDR3","",THT
+,J3,F,12000,2400,90,"HDR4","",THT
+,M_U,F,12800,9600,0,"SOIC8_SN","ATtiny412-SSN",SMT
+,D_R,F,11000,5600,180,"R0805","",SMT
+,K_R,F,14800,5800,0,"R0805","",SMT
+,M_C,F,12800,13400,0,"C0805","",SMT

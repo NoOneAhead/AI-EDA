@@ -1,0 +1,5 @@
+unit,pin,net,side,x_um,y_um,contact,diameter_um,role
+,TPM1.1,GND,F,19125,32250,pad,600,probe
+,TPM4.1,NRST,F,28500,13500,pad,600,probe
+,TPM2.1,VCC,F,52625,30125,pad,600,probe
+,TPM3.1,VIN,F,11000,23375,pad,600,probe

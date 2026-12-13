@@ -1,0 +1,1 @@
+{"cost_class":"full","invalidated":"topology terminals routing manufacturing electrical SI","inverse":"restore parent snapshot","kind":"probe","parameters":{"nets":["VIN"],"preserve":"all prior placements","protected":[]},"rank":13,"risk":"extra branch, capacitance or inaccessible contact","verification":"all applicable gates","why":"coverage_ppm"}

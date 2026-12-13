@@ -116,6 +116,7 @@ fn parse_rules(s: &str) -> Res<Rules> {
                     .filter(|n| (100..=500).contains(n))
                     .ok_or("E_RULE heuristic percent 100..500")?
             }
+            "cluster" if v == "bypass" => r.clustered = true,
             "strategy" => {
                 r.optimize = match v {
                     "balanced" => true,

@@ -20,7 +20,8 @@ OUTPUT = Path('output/v0.7.0')
 OLD = Path('output/v0.8.0')
 NEW = Path('output/v0.9.0')
 LATEST = Path('output/v0.10.0')
-CURRENT = Path('output') / ('v' + VERSION)
+CURRENT = Path('output/v0.11.0')
+JOBS = Path('output') / ('v' + VERSION)
 CASES = ['analog', 'crossing', 'filter', 'filter4', 'mcu', 'quad', 'stm32', 'stm32-4', 'f405', 'coupon6', 'coupon8', 'f405-clock', 'conditioner','distribution','distribution-best','stm32-pullups','f405-sync']
 BIN = Path('dist/aieda.exe')
 
@@ -76,6 +77,27 @@ def package(dest):
         patterns.append(f'{CURRENT.as_posix()}/{group}/*')
     for name in ('history','samples','electrical','panels','faults','performance','repair-evidence','review','cross'):
         patterns.append(f'{CURRENT.as_posix()}/{name}.json')
+    patterns.extend(['experiments/*_012.py','library/job/heights.json','examples/jobs/*.json'])
+    for name in ('engineering','faults','performance','integrity'):
+        patterns.append(f'{JOBS.as_posix()}/{name}.json')
+    report = json.loads((ROOT/JOBS/'engineering.json').read_bytes())['cases']
+    for name,record in report.items():
+        if not name.isascii() or not name.replace('-','').isalnum():
+            raise ValueError(name)
+        folder = JOBS/'jobs'/name
+        patterns.append((folder/'job.json').as_posix())
+        patterns.append((folder/'revisions/*.json').as_posix())
+        for path in (ROOT/folder/'objects').iterdir():
+            if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest()!=path.name:
+                raise ValueError(path)
+            patterns.append(path.relative_to(ROOT).as_posix())
+        if record['summary'].get('candidate'):
+            folder=JOBS/'cam'/name
+            manifest=json.loads((ROOT/folder/'manifest.json').read_bytes())
+            for file in [*manifest['sha256'],'manifest.json']:
+                if Path(file).name!=file or Path(file).suffix not in ('.gbr','.drl','.csv','.json','.txt','.svg','.board','.gbrjob'):
+                    raise ValueError(file)
+                patterns.append((folder/file).as_posix())
     for pattern in patterns:
         paths = list(ROOT.glob(pattern))
         if not paths:
@@ -225,6 +247,19 @@ def smoke(archive, work):
     assert score['dft']['accessible']==7 and score['panel']['count']==4
     assert json.loads(run(exe,'manufacturing_verify',target))['status']=='exact_replay'
     print('Portable offline manufacturing snapshots and fresh panel replayed')
+    jobs=json.loads((bundle/JOBS/'engineering.json').read_bytes())['cases']
+    for name,entry in jobs.items():
+        d=bundle/JOBS/'jobs'/name
+        state=json.loads(run(exe,'design_job',d,'{"op":"inspect"}'))
+        assert state['job']==entry['summary']['job'] and state.get('status')!='stale'
+        if entry['summary'].get('candidate'):
+            assert json.loads(run(exe,'design_job',d,'{"op":"verify"}'))['match']
+            assert json.loads(run(exe,'manufacturing_verify',bundle/JOBS/'cam'/name))['status']=='exact_replay'
+    trial=work/'autonomous'
+    summary=json.loads(run(exe,'design_job',trial,bundle/'examples/jobs/adc-1.json'))
+    assert summary['candidate']==jobs['adc-1']['summary']['candidate']
+    assert json.loads(run(exe,'design_job',trial,'{"op":"verify"}'))['match']
+    print('Portable design jobs replayed',len(jobs),'fresh autonomous ADC reproduced')
 
 
 def main():

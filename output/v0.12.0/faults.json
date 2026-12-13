@@ -1,0 +1,4710 @@
+{
+  "cases": {
+    "added-stub": {
+      "accepted": false,
+      "actions": 1,
+      "category": "incompatible",
+      "changed": [
+        "probe"
+      ],
+      "domains": 2,
+      "error": null,
+      "expected": [
+        "required_probes"
+      ],
+      "failed": 1,
+      "false_accept": false,
+      "initial": "6a3c51ddde8ff768a72d78118f2f71411b4a93b247d35cf99166b4cff33c59a7",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 7,
+        "missing": 0,
+        "pass": 6,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 7,
+        "missing": 0,
+        "pass": 6,
+        "unknown": 6
+      },
+      "resolved": false,
+      "roots": [
+        "required_probes",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "required_probes"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 1036931,
+            "si.branches": 0,
+            "si.cost_v": 0.0019327703468547952,
+            "si.delay_s": 8.427502900000001e-11
+          }
+        },
+        {
+          "failures": [
+            "si.branches"
+          ],
+          "kind": "probe",
+          "metrics": {
+            "accessible": 1,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 1038219,
+            "si.branches": 1,
+            "si.cost_v": 0.002029880698848352,
+            "si.delay_s": 9.184908700000001e-11
+          }
+        }
+      ],
+      "witness": null
+    },
+    "annular-ring": {
+      "accepted": true,
+      "actions": 1,
+      "category": "witness",
+      "changed": [
+        "reroute"
+      ],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "via_spec"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "a85abc8d02008bf96b6506fd752d610709c772ee220b0830b9bf65459badf384",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 4,
+        "missing": 0,
+        "pass": 3,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 4,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "outline_clearance",
+        "via_spec",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "candidate",
+      "trials": [
+        {
+          "failures": [
+            "dfm"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 455,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [],
+          "kind": "reroute",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 165492
+          }
+        }
+      ],
+      "witness": "f15f3540e47f01ea7b8d917f3b0e844c346fee03aeab4a34c1e96d43c4c67445"
+    },
+    "assembly-and-probe": {
+      "accepted": true,
+      "actions": 3,
+      "category": "witness",
+      "changed": [
+        "move",
+        "move",
+        "probe"
+      ],
+      "domains": 2,
+      "error": null,
+      "expected": [
+        "courtyard",
+        "required_probes"
+      ],
+      "failed": 2,
+      "false_accept": false,
+      "initial": "955d86dc8d14f631998f9f74536e76debeb2293a1cf8896fb275a8d5018da80a",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 2,
+        "hard": 5,
+        "missing": 0,
+        "pass": 3,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 5,
+        "missing": 0,
+        "pass": 5,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "courtyard",
+        "required_probes",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial",
+        "legend_missing"
+      ],
+      "status": "paused",
+      "trials": [
+        {
+          "failures": [
+            "dfa",
+            "required_probes"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 2,
+            "dfm": 0,
+            "length_um": 121586
+          }
+        },
+        {
+          "failures": [
+            "dfa",
+            "required_probes"
+          ],
+          "kind": "move",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 1,
+            "dfm": 0,
+            "length_um": 121586
+          }
+        },
+        {
+          "failures": [
+            "required_probes"
+          ],
+          "kind": "move",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 123138
+          }
+        },
+        {
+          "failures": [],
+          "kind": "probe",
+          "metrics": {
+            "accessible": 2,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 126338
+          }
+        }
+      ],
+      "witness": "586ca518657f7d3bc74f902ac9e1fd839824c027fd63abc53b3622d215c06444"
+    },
+    "assembly-economy": {
+      "accepted": true,
+      "actions": 2,
+      "category": "witness",
+      "changed": [
+        "move",
+        "move"
+      ],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "courtyard"
+      ],
+      "failed": 1,
+      "false_accept": false,
+      "initial": "19076fda3b5a12985b29b8b009586484bd264c5af50daf10f63ebbaeae7e1ef6",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 4,
+        "missing": 0,
+        "pass": 3,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 4,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "courtyard",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial",
+        "legend_missing"
+      ],
+      "status": "paused",
+      "trials": [
+        {
+          "failures": [
+            "dfa"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 2,
+            "dfm": 0,
+            "length_um": 121586
+          }
+        },
+        {
+          "failures": [
+            "dfa"
+          ],
+          "kind": "move",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 1,
+            "dfm": 0,
+            "length_um": 121586
+          }
+        },
+        {
+          "failures": [],
+          "kind": "move",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 123138
+          }
+        }
+      ],
+      "witness": "6f42d136680983dfe588c02121bc7ba5bf2a82f6cebb1eeab4d50db289cd98cc"
+    },
+    "assembly-fine": {
+      "accepted": true,
+      "actions": 2,
+      "category": "witness",
+      "changed": [
+        "move",
+        "move"
+      ],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "courtyard"
+      ],
+      "failed": 1,
+      "false_accept": false,
+      "initial": "fbaa7618158035aca52c13c958d6c4d3b098fd6477b3ea8e98a37e5d21987cec",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 4,
+        "missing": 0,
+        "pass": 3,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 4,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "courtyard",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial",
+        "legend_missing"
+      ],
+      "status": "paused",
+      "trials": [
+        {
+          "failures": [
+            "dfa"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 2,
+            "dfm": 0,
+            "length_um": 121586
+          }
+        },
+        {
+          "failures": [
+            "dfa"
+          ],
+          "kind": "move",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 1,
+            "dfm": 0,
+            "length_um": 121586
+          }
+        },
+        {
+          "failures": [],
+          "kind": "move",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 123138
+          }
+        }
+      ],
+      "witness": "6f42d136680983dfe588c02121bc7ba5bf2a82f6cebb1eeab4d50db289cd98cc"
+    },
+    "bandwidth": {
+      "accepted": true,
+      "actions": 1,
+      "category": "witness",
+      "changed": [
+        "substitute"
+      ],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "ac.high_3db_hz"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "65eb400fccc90aba79138f6e6d67315914f9c6b7db90b7d5e950433fe73c7989",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 9,
+        "missing": 0,
+        "pass": 8,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 9,
+        "missing": 0,
+        "pass": 9,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "ac.high_3db_hz",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "candidate",
+      "trials": [
+        {
+          "failures": [
+            "ac.high_3db_hz"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "ac.high_3db_hz": 1591.3455864898249,
+            "ac.peak": 2.1271404571536743,
+            "accessible": 0,
+            "dc.v:OUT": 1.6498968059128274,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [],
+          "kind": "substitute",
+          "metrics": {
+            "ac.high_3db_hz": 159.15726746432992,
+            "ac.peak": 2.127140457112108,
+            "accessible": 0,
+            "dc.v:OUT": 1.6498968059128274,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": "f7f2c48a76e994816640fcee60db4762ac38fa190e7c6d2b11aa331e4661ed76"
+    },
+    "blocked": {
+      "accepted": false,
+      "actions": 0,
+      "category": "open",
+      "changed": [],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "supply"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "52bc4e4e03888483964904144ae898c1e68b6c01edb5e3d254032442f29594ac",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 5,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 5,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "resolved": false,
+      "roots": [
+        "supply",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "supply"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "cash": null,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": null
+    },
+    "budget-and-tolerance": {
+      "accepted": false,
+      "actions": 0,
+      "category": "incompatible",
+      "changed": [],
+      "domains": 2,
+      "error": null,
+      "expected": [
+        "availability",
+        "ac.high_3db_hz",
+        "E_TARGET"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "8a567ef1f37f873e5f9d8a3a5737b142b154662adb06ca9995fcc7e3ff8c2c16",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 2,
+        "hard": 11,
+        "missing": 0,
+        "pass": 9,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 2,
+        "hard": 11,
+        "missing": 0,
+        "pass": 9,
+        "unknown": 6
+      },
+      "resolved": false,
+      "roots": [
+        "ac.high_3db_hz",
+        "availability",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "ac.high_3db_hz",
+            "cash"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "ac.high_3db_hz": 15.913849124999151,
+            "ac.peak": 2.127140452955466,
+            "accessible": 0,
+            "cash": 3.118,
+            "dc.v:OUT": 1.6498968059128274,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": null
+    },
+    "bypass-and-placement": {
+      "accepted": false,
+      "actions": 0,
+      "category": "witness",
+      "changed": [],
+      "domains": 2,
+      "error": "E_DISTANCE U1.1 C1.1 actual_um=22209.98 max_um=3000",
+      "expected": [
+        "E_BYPASS",
+        "E_DISTANCE",
+        "E_DECOUPLE",
+        "E_CHECK",
+        "E_OVERLAP",
+        "E_EDGE",
+        "E_POSITION",
+        "E_TARGET",
+        "E_POSE"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "c26566c9aacbb04e8c03da6437d3553cb537fa942ee653462e8037ce16f7f3e8",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 1,
+        "missing": 0,
+        "pass": 0,
+        "unknown": 0
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 1,
+        "missing": 0,
+        "pass": 0,
+        "unknown": 0
+      },
+      "resolved": false,
+      "roots": [
+        "E_DISTANCE"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "E_DISTANCE"
+          ],
+          "kind": "baseline",
+          "metrics": {}
+        }
+      ],
+      "witness": "f7f2c48a76e994816640fcee60db4762ac38fa190e7c6d2b11aa331e4661ed76"
+    },
+    "connector-overlap": {
+      "accepted": false,
+      "actions": 0,
+      "category": "incompatible",
+      "changed": [],
+      "domains": 1,
+      "error": "E_OVERLAP J2 at Pt(3000, 15000) J1",
+      "expected": [
+        "E_OVERLAP",
+        "E_EDGE"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "6fcf6454d5e7cdf15e42c853badf00b686c1c963ccf0d8f693d152e4489c6041",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 1,
+        "missing": 0,
+        "pass": 0,
+        "unknown": 0
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 1,
+        "missing": 0,
+        "pass": 0,
+        "unknown": 0
+      },
+      "resolved": false,
+      "roots": [
+        "E_OVERLAP"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "E_OVERLAP"
+          ],
+          "kind": "baseline",
+          "metrics": {}
+        }
+      ],
+      "witness": null
+    },
+    "disallowed-binding": {
+      "accepted": true,
+      "actions": 1,
+      "category": "witness",
+      "changed": [
+        "substitute"
+      ],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "binding/C6"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "5cdd32d6fc52435d8bfcb3ecdfe40c3807fcee5e0aa6c7cb52ce09de33968db6",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 10,
+        "missing": 0,
+        "pass": 9,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 10,
+        "missing": 0,
+        "pass": 10,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "binding/C6",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "candidate",
+      "trials": [
+        {
+          "failures": [
+            "binding/C6"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "ac.high_3db_hz": 159.15726746432992,
+            "ac.peak": 2.127140457112108,
+            "accessible": 0,
+            "dc.v:OUT": 1.6498968059128274,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [],
+          "kind": "substitute",
+          "metrics": {
+            "ac.high_3db_hz": 159.15726746432992,
+            "ac.peak": 2.127140457112108,
+            "accessible": 0,
+            "dc.v:OUT": 1.6498968059128274,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": "f7f2c48a76e994816640fcee60db4762ac38fa190e7c6d2b11aa331e4661ed76"
+    },
+    "edge-and-rail": {
+      "accepted": false,
+      "actions": 1,
+      "category": "open",
+      "changed": [
+        "reroute"
+      ],
+      "domains": 2,
+      "error": null,
+      "expected": [
+        "edge_um",
+        "pi.max_drop_v"
+      ],
+      "failed": 1,
+      "false_accept": false,
+      "initial": "cf67ea246f3647ae3c8669e5cf29baf6cfadb86cce83a1e734a2835a494eae0d",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 2,
+        "hard": 7,
+        "missing": 0,
+        "pass": 5,
+        "unknown": 5
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 7,
+        "missing": 0,
+        "pass": 6,
+        "unknown": 5
+      },
+      "resolved": false,
+      "roots": [
+        "edge_um",
+        "pi.max_drop_v",
+        "finish",
+        "height",
+        "machine",
+        "registration",
+        "topology"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "edge_um",
+            "pi.max_drop_v"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 7,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 183543,
+            "pi.max_drop_v": 2.0938771617128164e-06
+          }
+        },
+        {
+          "failures": [
+            "pi.max_drop_v"
+          ],
+          "kind": "reroute",
+          "metrics": {
+            "accessible": 7,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 183543,
+            "pi.max_drop_v": 2.0939161313373132e-06
+          }
+        }
+      ],
+      "witness": null
+    },
+    "feedback-amplitude": {
+      "accepted": true,
+      "actions": 1,
+      "category": "witness",
+      "changed": [
+        "substitute"
+      ],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "ac.peak"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "35e9c8fa56cddb0eb470ad06a6d429828c17397b27b8cd08b36a1ddc148cf170",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 2,
+        "hard": 9,
+        "missing": 0,
+        "pass": 7,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 9,
+        "missing": 0,
+        "pass": 9,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "ac.high_3db_hz",
+        "ac.peak",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "paused",
+      "trials": [
+        {
+          "failures": [
+            "ac.peak",
+            "ac.high_3db_hz"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "ac.high_3db_hz": 338.555154640252,
+            "ac.peak": 0.9997672860789073,
+            "accessible": 0,
+            "dc.v:OUT": 1.6499340086694307,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [],
+          "kind": "substitute",
+          "metrics": {
+            "ac.high_3db_hz": 159.15726746432992,
+            "ac.peak": 2.127140457112108,
+            "accessible": 0,
+            "dc.v:OUT": 1.6498968059128274,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": "f7f2c48a76e994816640fcee60db4762ac38fa190e7c6d2b11aa331e4661ed76"
+    },
+    "frozen-courtyard": {
+      "accepted": false,
+      "actions": 0,
+      "category": "incompatible",
+      "changed": [],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "courtyard"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "e721bd55d1d966c55671e284b0c822777df027b16154dfda47fb3b5e3527efe4",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 4,
+        "missing": 0,
+        "pass": 3,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 4,
+        "missing": 0,
+        "pass": 3,
+        "unknown": 6
+      },
+      "resolved": false,
+      "roots": [
+        "courtyard",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial",
+        "legend_missing"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "dfa"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 2,
+            "dfm": 0,
+            "length_um": 121586
+          }
+        }
+      ],
+      "witness": null
+    },
+    "gain-and-mask": {
+      "accepted": true,
+      "actions": 3,
+      "category": "witness",
+      "changed": [
+        "process",
+        "substitute",
+        "process"
+      ],
+      "domains": 2,
+      "error": null,
+      "expected": [
+        "ac.peak",
+        "mask"
+      ],
+      "failed": 2,
+      "false_accept": false,
+      "initial": "74651e972a66471c63cef3eb1b171536341bdb33cfab48dd6526c3490d24b77c",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 2,
+        "hard": 9,
+        "missing": 0,
+        "pass": 7,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 9,
+        "missing": 0,
+        "pass": 9,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "ac.peak",
+        "mask",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial",
+        "pin1"
+      ],
+      "status": "paused",
+      "trials": [
+        {
+          "failures": [
+            "dfm",
+            "ac.peak"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "ac.high_3db_hz": 159.15543990760492,
+            "ac.peak": 0.9998800133787759,
+            "accessible": 0,
+            "dc.v:OUT": 1.6499340049494848,
+            "dfa": 0,
+            "dfm": 262,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [
+            "ac.peak"
+          ],
+          "kind": "process",
+          "metrics": {
+            "ac.high_3db_hz": 159.15543990760492,
+            "ac.peak": 0.9998800133787759,
+            "accessible": 0,
+            "dc.v:OUT": 1.6499340049494848,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [
+            "dfm"
+          ],
+          "kind": "substitute",
+          "metrics": {
+            "ac.high_3db_hz": 159.15726746432992,
+            "ac.peak": 2.127140457112108,
+            "accessible": 0,
+            "dc.v:OUT": 1.6498968059128274,
+            "dfa": 0,
+            "dfm": 262,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [],
+          "kind": "process",
+          "metrics": {
+            "ac.high_3db_hz": 159.15726746432992,
+            "ac.peak": 2.127140457112108,
+            "accessible": 0,
+            "dc.v:OUT": 1.6498968059128274,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": "f7f2c48a76e994816640fcee60db4762ac38fa190e7c6d2b11aa331e4661ed76"
+    },
+    "gain-resistor": {
+      "accepted": true,
+      "actions": 1,
+      "category": "witness",
+      "changed": [
+        "substitute"
+      ],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "ac.peak"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "3e6d0135e97fd548bc04f870db0fd5dedef486f08931c1f2a9d078b3df83b330",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 9,
+        "missing": 0,
+        "pass": 8,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 9,
+        "missing": 0,
+        "pass": 9,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "ac.peak",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "paused",
+      "trials": [
+        {
+          "failures": [
+            "ac.peak"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "ac.high_3db_hz": 159.15543990760492,
+            "ac.peak": 0.9998800133787759,
+            "accessible": 0,
+            "dc.v:OUT": 1.6499340049494848,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [],
+          "kind": "substitute",
+          "metrics": {
+            "ac.high_3db_hz": 159.15726746432992,
+            "ac.peak": 2.127140457112108,
+            "accessible": 0,
+            "dc.v:OUT": 1.6498968059128274,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": "f7f2c48a76e994816640fcee60db4762ac38fa190e7c6d2b11aa331e4661ed76"
+    },
+    "height-overrun": {
+      "accepted": false,
+      "actions": 0,
+      "category": "incompatible",
+      "changed": [],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "height"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "6c669fe931ea8dbf29226f99462e9715ecb0b08dc7d382d285c11cb118ffea50",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 4,
+        "missing": 0,
+        "pass": 3,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 4,
+        "missing": 0,
+        "pass": 3,
+        "unknown": 6
+      },
+      "resolved": false,
+      "roots": [
+        "height",
+        "finish",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "dfa"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 3,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": null
+    },
+    "hole-washer": {
+      "accepted": false,
+      "actions": 0,
+      "category": "incompatible",
+      "changed": [],
+      "domains": 1,
+      "error": "line 3: E_MANUFACTURING duplicate or overlapping drill or land",
+      "expected": [
+        "E_MECHANICAL",
+        "E_HOLE",
+        "E_MANUFACTURING",
+        "E_DRC",
+        "E_EDGE"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "92959990b59c709a43d2068483867a227bd42bb11e09b97f3f0af3b4fb0eb712",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 1,
+        "missing": 0,
+        "pass": 0,
+        "unknown": 0
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 1,
+        "missing": 0,
+        "pass": 0,
+        "unknown": 0
+      },
+      "resolved": false,
+      "roots": [
+        "E_MANUFACTURING"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "E_MANUFACTURING"
+          ],
+          "kind": "baseline",
+          "metrics": {}
+        }
+      ],
+      "witness": null
+    },
+    "input-overvoltage": {
+      "accepted": false,
+      "actions": 0,
+      "category": "incompatible",
+      "changed": [],
+      "domains": 1,
+      "error": "E_ERC_VOLTAGE net=\"VIN\" pins=[\"U1.1\"] 9000mV outside 4000..5500mV",
+      "expected": [
+        "E_ERC_VOLTAGE",
+        "E_VOLTAGE",
+        "E_SUPPLY"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "1c0f92eab470dea77f781e905498f03b19697e9c23b009830dbce87ff8d0bc93",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 1,
+        "missing": 0,
+        "pass": 0,
+        "unknown": 0
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 1,
+        "missing": 0,
+        "pass": 0,
+        "unknown": 0
+      },
+      "resolved": false,
+      "roots": [
+        "E_ERC_VOLTAGE"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "E_ERC_VOLTAGE"
+          ],
+          "kind": "baseline",
+          "metrics": {}
+        }
+      ],
+      "witness": null
+    },
+    "mask-and-frozen": {
+      "accepted": false,
+      "actions": 1,
+      "category": "incompatible",
+      "changed": [
+        "process"
+      ],
+      "domains": 2,
+      "error": null,
+      "expected": [
+        "courtyard",
+        "mask"
+      ],
+      "failed": 1,
+      "false_accept": false,
+      "initial": "931e64ea9907759a5fc59281b7460b4c326e13f7e9dc74116d455d2b9f67db1c",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 2,
+        "hard": 4,
+        "missing": 0,
+        "pass": 2,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 4,
+        "missing": 0,
+        "pass": 3,
+        "unknown": 6
+      },
+      "resolved": false,
+      "roots": [
+        "courtyard",
+        "mask",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial",
+        "legend_missing",
+        "pin1"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "dfm",
+            "dfa"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 2,
+            "dfm": 372,
+            "length_um": 121586
+          }
+        },
+        {
+          "failures": [
+            "dfa"
+          ],
+          "kind": "process",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 2,
+            "dfm": 0,
+            "length_um": 121586
+          }
+        }
+      ],
+      "witness": null
+    },
+    "mask-and-probe": {
+      "accepted": true,
+      "actions": 2,
+      "category": "witness",
+      "changed": [
+        "process",
+        "probe"
+      ],
+      "domains": 2,
+      "error": null,
+      "expected": [
+        "mask",
+        "required_probes"
+      ],
+      "failed": 1,
+      "false_accept": false,
+      "initial": "1512b6429d322addfd0212e06cdaad496db1fef6d4c245109f9abeaed42413aa",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 2,
+        "hard": 5,
+        "missing": 0,
+        "pass": 3,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 5,
+        "missing": 0,
+        "pass": 5,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "mask",
+        "required_probes",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial",
+        "pin1"
+      ],
+      "status": "paused",
+      "trials": [
+        {
+          "failures": [
+            "dfm",
+            "required_probes"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 256,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [
+            "required_probes"
+          ],
+          "kind": "process",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [],
+          "kind": "probe",
+          "metrics": {
+            "accessible": 2,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 170083
+          }
+        }
+      ],
+      "witness": "f15f3540e47f01ea7b8d917f3b0e844c346fee03aeab4a34c1e96d43c4c67445"
+    },
+    "mask-bridge": {
+      "accepted": true,
+      "actions": 1,
+      "category": "witness",
+      "changed": [
+        "process"
+      ],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "mask"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "0527b329ae1d7fe057e41d7fe7e2a4899cf31359107a6321236a68bc5c1c716f",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 4,
+        "missing": 0,
+        "pass": 3,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 4,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "mask",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial",
+        "pin1"
+      ],
+      "status": "candidate",
+      "trials": [
+        {
+          "failures": [
+            "dfm"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 271,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [],
+          "kind": "process",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": "f7f2c48a76e994816640fcee60db4762ac38fa190e7c6d2b11aa331e4661ed76"
+    },
+    "mask-expansion": {
+      "accepted": true,
+      "actions": 1,
+      "category": "witness",
+      "changed": [
+        "process"
+      ],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "mask"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "c935810b9e283e678f501bcafd2aa11166c5ab4d4dbd31cde88b401809f7759d",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 4,
+        "missing": 0,
+        "pass": 3,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 4,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "mask",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "candidate",
+      "trials": [
+        {
+          "failures": [
+            "dfm"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 57,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [],
+          "kind": "process",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": "f7f2c48a76e994816640fcee60db4762ac38fa190e7c6d2b11aa331e4661ed76"
+    },
+    "missing-bypass": {
+      "accepted": true,
+      "actions": 3,
+      "category": "witness",
+      "changed": [
+        "peripheral",
+        "reroute",
+        "cluster"
+      ],
+      "domains": 1,
+      "error": "E_ERC_BYPASS net=\"VIN\" pins=[\"U1.1\",\"U1.2\"] need dedicated 2.2uF capacitor across these supply rails",
+      "expected": [
+        "E_ERC_BYPASS",
+        "E_BYPASS",
+        "E_DECOUPLE"
+      ],
+      "failed": 2,
+      "false_accept": false,
+      "initial": "1aeffb2e0fa2e4f7e302dc02c0bc4e1d3cc0ad1ef0da24a6dca7d7284a38c829",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 1,
+        "missing": 0,
+        "pass": 0,
+        "unknown": 0
+      },
+      "matched": true,
+      "new": [
+        "fiducial",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology"
+      ],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 4,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "E_ERC_BYPASS"
+      ],
+      "status": "paused",
+      "trials": [
+        {
+          "failures": [
+            "E_ERC_BYPASS"
+          ],
+          "kind": "baseline",
+          "metrics": {}
+        },
+        {
+          "failures": [
+            "E_AUTO"
+          ],
+          "kind": "peripheral",
+          "metrics": {}
+        },
+        {
+          "failures": [
+            "E_AUTO"
+          ],
+          "kind": "reroute",
+          "metrics": {}
+        },
+        {
+          "failures": [],
+          "kind": "cluster",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 266975
+          }
+        }
+      ],
+      "witness": "f7f2c48a76e994816640fcee60db4762ac38fa190e7c6d2b11aa331e4661ed76"
+    },
+    "missing-height": {
+      "accepted": false,
+      "actions": 0,
+      "category": "insufficient",
+      "changed": [],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "height",
+        "dfa/height",
+        "dfm/height"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "be0f357f9a0fc0401c5811ca09277a851141252136d7b24a64cfaa53cda98065",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 0,
+        "hard": 5,
+        "missing": 1,
+        "pass": 4,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 0,
+        "hard": 5,
+        "missing": 1,
+        "pass": 4,
+        "unknown": 6
+      },
+      "resolved": false,
+      "roots": [
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "dfa/height"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": null
+    },
+    "missing-machine": {
+      "accepted": false,
+      "actions": 0,
+      "category": "insufficient",
+      "changed": [],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "machine",
+        "dfa/machine",
+        "dfm/machine"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "b207b40608cd7409c360795988e4a87b4060ad39110bda01fbf3e688fcf4f4ff",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 0,
+        "hard": 5,
+        "missing": 1,
+        "pass": 4,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 0,
+        "hard": 5,
+        "missing": 1,
+        "pass": 4,
+        "unknown": 6
+      },
+      "resolved": false,
+      "roots": [
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "dfa/machine"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": null
+    },
+    "missing-mpn": {
+      "accepted": true,
+      "actions": 1,
+      "category": "witness",
+      "changed": [
+        "substitute"
+      ],
+      "domains": 1,
+      "error": "line 10: E_DEVICE UNKNOWN-MPN E_MISSING component",
+      "expected": [
+        "E_DEVICE",
+        "E_CATALOG",
+        "E_IO",
+        "E_PART",
+        "E_MPN"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "ce8976dd53f4444b2459ee891e77a37cf7dfde7be8dc442d6ffa941ab58b772d",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 0,
+        "hard": 1,
+        "missing": 1,
+        "pass": 0,
+        "unknown": 1
+      },
+      "matched": true,
+      "new": [
+        "fiducial",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology"
+      ],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 9,
+        "missing": 0,
+        "pass": 9,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "E_DEVICE"
+      ],
+      "status": "paused",
+      "trials": [
+        {
+          "failures": [
+            "E_DEVICE"
+          ],
+          "kind": "baseline",
+          "metrics": {}
+        },
+        {
+          "failures": [],
+          "kind": "substitute",
+          "metrics": {
+            "ac.high_3db_hz": 159.15726746432992,
+            "ac.peak": 2.127140457112108,
+            "accessible": 0,
+            "dc.v:OUT": 1.6498968059128274,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": "f7f2c48a76e994816640fcee60db4762ac38fa190e7c6d2b11aa331e4661ed76"
+    },
+    "missing-pullup": {
+      "accepted": true,
+      "actions": 3,
+      "category": "open",
+      "changed": [
+        "peripheral",
+        "move",
+        "move"
+      ],
+      "domains": 1,
+      "error": "E_ERC_PULLUP net=\"SCL\" pins=[\"J3.3\",\"M_U.5\"] open-drain net needs a positive resistor to a declared supply",
+      "expected": [
+        "E_ERC_PULLUP",
+        "E_ERC",
+        "E_NET",
+        "E_OPEN",
+        "E_TERMINAL"
+      ],
+      "failed": 2,
+      "false_accept": false,
+      "initial": "1257458248e7056cfa38da1f4a7af2d9eb9ae59cffbcdead9487d1bdeb852ed7",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 1,
+        "missing": 0,
+        "pass": 0,
+        "unknown": 0
+      },
+      "matched": true,
+      "new": [
+        "fiducial",
+        "finish",
+        "height",
+        "insertion",
+        "legend_missing",
+        "machine",
+        "registration",
+        "topology"
+      ],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 4,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "E_ERC_PULLUP"
+      ],
+      "status": "paused",
+      "trials": [
+        {
+          "failures": [
+            "E_ERC_PULLUP"
+          ],
+          "kind": "baseline",
+          "metrics": {}
+        },
+        {
+          "failures": [
+            "dfa"
+          ],
+          "kind": "peripheral",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 2,
+            "dfm": 0,
+            "length_um": 121386
+          }
+        },
+        {
+          "failures": [
+            "dfa"
+          ],
+          "kind": "move",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 1,
+            "dfm": 0,
+            "length_um": 121386
+          }
+        },
+        {
+          "failures": [],
+          "kind": "move",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 122938
+          }
+        }
+      ],
+      "witness": null
+    },
+    "missing-registration": {
+      "accepted": false,
+      "actions": 0,
+      "category": "insufficient",
+      "changed": [],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "registration",
+        "dfa/registration",
+        "dfm/registration"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "3fefed4d9f7c96f20561520df2850a26a8f6fc5792e0dcc9df4ba66cae6ddbbd",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 0,
+        "hard": 5,
+        "missing": 1,
+        "pass": 4,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 0,
+        "hard": 5,
+        "missing": 1,
+        "pass": 4,
+        "unknown": 6
+      },
+      "resolved": false,
+      "roots": [
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "dfm/registration"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": null
+    },
+    "missing-topology": {
+      "accepted": false,
+      "actions": 0,
+      "category": "insufficient",
+      "changed": [],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "topology",
+        "dfa/topology",
+        "dfm/topology"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "21a8739c818cf1ac7f8492d9e8b54e56ac96fb2355b30bfef6a55803eaf1bf86",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 0,
+        "hard": 5,
+        "missing": 1,
+        "pass": 4,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 0,
+        "hard": 5,
+        "missing": 1,
+        "pass": 4,
+        "unknown": 6
+      },
+      "resolved": false,
+      "roots": [
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "dfm/topology"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": null
+    },
+    "model-gap": {
+      "accepted": false,
+      "actions": 8,
+      "category": "insufficient",
+      "changed": [
+        "move",
+        "move",
+        "move",
+        "move",
+        "move",
+        "move",
+        "move",
+        "move"
+      ],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "simulations/full",
+        "E_MODEL",
+        "E_MISSING"
+      ],
+      "failed": 8,
+      "false_accept": false,
+      "initial": "d8428c6c21b2a3338c14a4ffc44ebf1ff7039d44500c58c2637104a11bfe7478",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 5,
+        "missing": 1,
+        "pass": 3,
+        "unknown": 7
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 0,
+        "hard": 5,
+        "missing": 1,
+        "pass": 4,
+        "unknown": 7
+      },
+      "resolved": false,
+      "roots": [
+        "courtyard",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "simulations/full",
+        "topology",
+        "fiducial",
+        "legend_missing"
+      ],
+      "status": "paused",
+      "trials": [
+        {
+          "failures": [
+            "dfa",
+            "simulations/full"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 2,
+            "dfm": 0,
+            "length_um": 121586
+          }
+        },
+        {
+          "failures": [
+            "dfa",
+            "simulations/full"
+          ],
+          "kind": "move",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 1,
+            "dfm": 0,
+            "length_um": 121586
+          }
+        },
+        {
+          "failures": [
+            "simulations/full"
+          ],
+          "kind": "move",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 123138
+          }
+        },
+        {
+          "failures": [
+            "simulations/full"
+          ],
+          "kind": "move",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 122855
+          }
+        },
+        {
+          "failures": [
+            "simulations/full"
+          ],
+          "kind": "move",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 122772
+          }
+        },
+        {
+          "failures": [
+            "dfa",
+            "simulations/full"
+          ],
+          "kind": "move",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 1,
+            "dfm": 0,
+            "length_um": 121103
+          }
+        },
+        {
+          "failures": [
+            "simulations/full"
+          ],
+          "kind": "move",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 123021
+          }
+        },
+        {
+          "failures": [
+            "simulations/full"
+          ],
+          "kind": "move",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 122406
+          }
+        },
+        {
+          "failures": [
+            "dfa",
+            "simulations/full"
+          ],
+          "kind": "move",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 1,
+            "dfm": 0,
+            "length_um": 121586
+          }
+        }
+      ],
+      "witness": null
+    },
+    "no-field-budget": {
+      "accepted": false,
+      "actions": 0,
+      "category": "insufficient",
+      "changed": [],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "budget_exhausted"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "976266bc65f0232e209d08cbc1c96b11da2314b728035a12abf510ff00102a4c",
+      "initial_hard": {},
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": null,
+      "resolved": false,
+      "roots": [
+        "budget_exhausted"
+      ],
+      "status": "budget_exhausted",
+      "trials": [],
+      "witness": null
+    },
+    "no-model-budget": {
+      "accepted": false,
+      "actions": 0,
+      "category": "insufficient",
+      "changed": [],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "budget_exhausted"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "f8fdd962c4fb5c3b3abe96f872c8f0334e19067b6e1a9a57e9d953145f38c1ab",
+      "initial_hard": {},
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": null,
+      "resolved": false,
+      "roots": [
+        "budget_exhausted"
+      ],
+      "status": "budget_exhausted",
+      "trials": [],
+      "witness": null
+    },
+    "no-search-budget": {
+      "accepted": false,
+      "actions": 0,
+      "category": "insufficient",
+      "changed": [],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "budget_exhausted"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "b73ce6255c44c3bad16ba2b34a2d02bf08a035c90764f3423da9e7ac69a3e0ec",
+      "initial_hard": {},
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": null,
+      "resolved": false,
+      "roots": [
+        "budget_exhausted"
+      ],
+      "status": "budget_exhausted",
+      "trials": [],
+      "witness": null
+    },
+    "obsolete-lock": {
+      "accepted": false,
+      "actions": 0,
+      "category": "insufficient",
+      "changed": [],
+      "domains": 1,
+      "error": "E_MANUFACTURING profile digest",
+      "expected": [
+        "E_MANUFACTURING",
+        "E_DIGEST",
+        "E_PROFILE"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "1fe2abb226bb41687ddde23d8652ae928d2b9aab2ab4bdc8a63fccb4fa3999b6",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 1,
+        "missing": 0,
+        "pass": 0,
+        "unknown": 0
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 1,
+        "missing": 0,
+        "pass": 0,
+        "unknown": 0
+      },
+      "resolved": false,
+      "roots": [
+        "E_MANUFACTURING"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "E_MANUFACTURING"
+          ],
+          "kind": "baseline",
+          "metrics": {}
+        }
+      ],
+      "witness": null
+    },
+    "offset-and-paste": {
+      "accepted": true,
+      "actions": 3,
+      "category": "witness",
+      "changed": [
+        "process",
+        "substitute",
+        "process"
+      ],
+      "domains": 2,
+      "error": null,
+      "expected": [
+        "dc.v:OUT",
+        "stencil"
+      ],
+      "failed": 2,
+      "false_accept": false,
+      "initial": "c4e01435f2106eca79ed550b736e3d9bf974ec2f6b2973cb588ad91a8fd07889",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 4,
+        "hard": 9,
+        "missing": 0,
+        "pass": 5,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 9,
+        "missing": 0,
+        "pass": 9,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "area_ratio_ppm",
+        "dc.v:OUT",
+        "simulations/ac",
+        "simulations/dc",
+        "stencil",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "paused",
+      "trials": [
+        {
+          "failures": [
+            "dfm",
+            "simulations/dc",
+            "simulations/ac",
+            "dc.v:OUT"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "ac.high_3db_hz": 159.15726746432992,
+            "ac.peak": 2.127140457112108,
+            "accessible": 0,
+            "dc.v:OUT": 3.5101890759230696,
+            "dfa": 0,
+            "dfm": 82,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [
+            "simulations/dc",
+            "simulations/ac",
+            "dc.v:OUT"
+          ],
+          "kind": "process",
+          "metrics": {
+            "ac.high_3db_hz": 159.15726746432992,
+            "ac.peak": 2.127140457112108,
+            "accessible": 0,
+            "dc.v:OUT": 3.5101890759230696,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [
+            "dfm"
+          ],
+          "kind": "substitute",
+          "metrics": {
+            "ac.high_3db_hz": 159.15726746432992,
+            "ac.peak": 2.127140457112108,
+            "accessible": 0,
+            "dc.v:OUT": 1.6498968059128274,
+            "dfa": 0,
+            "dfm": 82,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [],
+          "kind": "process",
+          "metrics": {
+            "ac.high_3db_hz": 159.15726746432992,
+            "ac.peak": 2.127140457112108,
+            "accessible": 0,
+            "dc.v:OUT": 1.6498968059128274,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": "f7f2c48a76e994816640fcee60db4762ac38fa190e7c6d2b11aa331e4661ed76"
+    },
+    "offset-negative": {
+      "accepted": true,
+      "actions": 1,
+      "category": "witness",
+      "changed": [
+        "substitute"
+      ],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "dc.v:OUT"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "f5656acb1b9adb3e6aa108eea226f6bf21be22a0c32758971db3b7c0bca93cba",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 3,
+        "hard": 9,
+        "missing": 0,
+        "pass": 6,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 9,
+        "missing": 0,
+        "pass": 9,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "dc.v:OUT",
+        "simulations/ac",
+        "simulations/dc",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "paused",
+      "trials": [
+        {
+          "failures": [
+            "simulations/dc",
+            "simulations/ac",
+            "dc.v:OUT"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "ac.high_3db_hz": 159.15726746432992,
+            "ac.peak": 2.127140457112108,
+            "accessible": 0,
+            "dc.v:OUT": 3.5101890759230696,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [],
+          "kind": "substitute",
+          "metrics": {
+            "ac.high_3db_hz": 159.15726746432992,
+            "ac.peak": 2.127140457112108,
+            "accessible": 0,
+            "dc.v:OUT": 1.6498968059128274,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": "f7f2c48a76e994816640fcee60db4762ac38fa190e7c6d2b11aa331e4661ed76"
+    },
+    "offset-positive": {
+      "accepted": true,
+      "actions": 1,
+      "category": "witness",
+      "changed": [
+        "substitute"
+      ],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "dc.v:OUT"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "a98e48e9b298a06aa9a6328d4ea8e183d1ef9b664e65533285a6c6ee52d74247",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 3,
+        "hard": 9,
+        "missing": 0,
+        "pass": 6,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 9,
+        "missing": 0,
+        "pass": 9,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "dc.v:OUT",
+        "simulations/ac",
+        "simulations/dc",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "paused",
+      "trials": [
+        {
+          "failures": [
+            "simulations/dc",
+            "simulations/ac",
+            "dc.v:OUT"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "ac.high_3db_hz": 159.15726746432992,
+            "ac.peak": 2.127140457112108,
+            "accessible": 0,
+            "dc.v:OUT": -0.21039546409741264,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [],
+          "kind": "substitute",
+          "metrics": {
+            "ac.high_3db_hz": 159.15726746432992,
+            "ac.peak": 2.127140457112108,
+            "accessible": 0,
+            "dc.v:OUT": 1.6498968059128274,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": "f7f2c48a76e994816640fcee60db4762ac38fa190e7c6d2b11aa331e4661ed76"
+    },
+    "pole-and-mask": {
+      "accepted": true,
+      "actions": 3,
+      "category": "witness",
+      "changed": [
+        "process",
+        "substitute",
+        "process"
+      ],
+      "domains": 2,
+      "error": null,
+      "expected": [
+        "ac.high_3db_hz",
+        "mask"
+      ],
+      "failed": 2,
+      "false_accept": false,
+      "initial": "2253096ae0ad72a159c0cda44d21c09cc1ce73309393e338fa792540c425bd8c",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 2,
+        "hard": 9,
+        "missing": 0,
+        "pass": 7,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 9,
+        "missing": 0,
+        "pass": 9,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "ac.high_3db_hz",
+        "mask",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial",
+        "pin1"
+      ],
+      "status": "candidate",
+      "trials": [
+        {
+          "failures": [
+            "dfm",
+            "ac.high_3db_hz"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "ac.high_3db_hz": 1591.3455864898249,
+            "ac.peak": 2.1271404571536743,
+            "accessible": 0,
+            "dc.v:OUT": 1.6498968059128274,
+            "dfa": 0,
+            "dfm": 262,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [
+            "ac.high_3db_hz"
+          ],
+          "kind": "process",
+          "metrics": {
+            "ac.high_3db_hz": 1591.3455864898249,
+            "ac.peak": 2.1271404571536743,
+            "accessible": 0,
+            "dc.v:OUT": 1.6498968059128274,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [
+            "dfm"
+          ],
+          "kind": "substitute",
+          "metrics": {
+            "ac.high_3db_hz": 159.15726746432992,
+            "ac.peak": 2.127140457112108,
+            "accessible": 0,
+            "dc.v:OUT": 1.6498968059128274,
+            "dfa": 0,
+            "dfm": 262,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [],
+          "kind": "process",
+          "metrics": {
+            "ac.high_3db_hz": 159.15726746432992,
+            "ac.peak": 2.127140457112108,
+            "accessible": 0,
+            "dc.v:OUT": 1.6498968059128274,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": "f7f2c48a76e994816640fcee60db4762ac38fa190e7c6d2b11aa331e4661ed76"
+    },
+    "price-and-gain": {
+      "accepted": false,
+      "actions": 1,
+      "category": "incompatible",
+      "changed": [
+        "substitute"
+      ],
+      "domains": 2,
+      "error": null,
+      "expected": [
+        "availability",
+        "ac.peak"
+      ],
+      "failed": 1,
+      "false_accept": false,
+      "initial": "ae1ccbac86e834433ad919f1fbaaad09cdfe11ddb4004e0dd9542aa5b8391e31",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 2,
+        "hard": 11,
+        "missing": 0,
+        "pass": 9,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 11,
+        "missing": 0,
+        "pass": 10,
+        "unknown": 6
+      },
+      "resolved": false,
+      "roots": [
+        "ac.peak",
+        "availability",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "ac.peak",
+            "cash"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "ac.high_3db_hz": 159.15543990760492,
+            "ac.peak": 0.9998800133787759,
+            "accessible": 0,
+            "cash": 3.3243,
+            "dc.v:OUT": 1.6499340049494848,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [
+            "cash"
+          ],
+          "kind": "substitute",
+          "metrics": {
+            "ac.high_3db_hz": 159.15726746432992,
+            "ac.peak": 2.127140457112108,
+            "accessible": 0,
+            "cash": 3.3283,
+            "dc.v:OUT": 1.6498968059128274,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": null
+    },
+    "probe-and-branch": {
+      "accepted": false,
+      "actions": 1,
+      "category": "incompatible",
+      "changed": [
+        "probe"
+      ],
+      "domains": 2,
+      "error": null,
+      "expected": [
+        "required_probes"
+      ],
+      "failed": 1,
+      "false_accept": false,
+      "initial": "a61fcfc941775a4ba965322a779a09094d345ebde7fefabf11005207adf346c7",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 5,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 5,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "resolved": false,
+      "roots": [
+        "required_probes",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "required_probes"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [
+            "required_probes"
+          ],
+          "kind": "probe",
+          "metrics": {
+            "accessible": 1,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 162124
+          }
+        }
+      ],
+      "witness": null
+    },
+    "probe-and-length": {
+      "accepted": false,
+      "actions": 7,
+      "category": "open",
+      "changed": [
+        "probe",
+        "probe",
+        "probe",
+        "probe",
+        "probe",
+        "probe",
+        "probe"
+      ],
+      "domains": 2,
+      "error": null,
+      "expected": [
+        "required_probes",
+        "length_um"
+      ],
+      "failed": 7,
+      "false_accept": false,
+      "initial": "6b43b24050a91e1920584ed05b921ba40eff1b8ec1aa7cd94a32d64efb664735",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 6,
+        "missing": 0,
+        "pass": 5,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 6,
+        "missing": 0,
+        "pass": 5,
+        "unknown": 6
+      },
+      "resolved": false,
+      "roots": [
+        "required_probes",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "required_probes"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [
+            "length_um"
+          ],
+          "kind": "probe",
+          "metrics": {
+            "accessible": 4,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 174400
+          }
+        },
+        {
+          "failures": [
+            "required_probes"
+          ],
+          "kind": "probe",
+          "metrics": {
+            "accessible": 1,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 162124
+          }
+        },
+        {
+          "failures": [
+            "length_um"
+          ],
+          "kind": "probe",
+          "metrics": {
+            "accessible": 4,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 174400
+          }
+        },
+        {
+          "failures": [
+            "required_probes"
+          ],
+          "kind": "probe",
+          "metrics": {
+            "accessible": 2,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164654
+          }
+        },
+        {
+          "failures": [
+            "length_um"
+          ],
+          "kind": "probe",
+          "metrics": {
+            "accessible": 4,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 174400
+          }
+        },
+        {
+          "failures": [
+            "required_probes",
+            "length_um"
+          ],
+          "kind": "probe",
+          "metrics": {
+            "accessible": 3,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 172025
+          }
+        },
+        {
+          "failures": [
+            "length_um"
+          ],
+          "kind": "probe",
+          "metrics": {
+            "accessible": 4,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 174400
+          }
+        }
+      ],
+      "witness": null
+    },
+    "probe-and-si": {
+      "accepted": false,
+      "actions": 1,
+      "category": "insufficient",
+      "changed": [
+        "probe"
+      ],
+      "domains": 2,
+      "error": null,
+      "expected": [
+        "required_probes",
+        "physical/edge"
+      ],
+      "failed": 1,
+      "false_accept": false,
+      "initial": "813c5a3a07eef6d36d7f345323787bb8a814168b77d7f0d46a669b2cba84006d",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 6,
+        "missing": 1,
+        "pass": 4,
+        "unknown": 7
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 0,
+        "hard": 6,
+        "missing": 1,
+        "pass": 5,
+        "unknown": 7
+      },
+      "resolved": false,
+      "roots": [
+        "required_probes",
+        "physical/edge",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "required_probes",
+            "physical/edge"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [
+            "physical/edge"
+          ],
+          "kind": "probe",
+          "metrics": {
+            "accessible": 1,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 162124
+          }
+        }
+      ],
+      "witness": null
+    },
+    "probe-ground": {
+      "accepted": true,
+      "actions": 1,
+      "category": "witness",
+      "changed": [
+        "probe"
+      ],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "required_probes"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "bd30b4a9d10db4374afea9cf438330a8dc303b138254328c6271a504c8406587",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 5,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 5,
+        "missing": 0,
+        "pass": 5,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "required_probes",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "candidate",
+      "trials": [
+        {
+          "failures": [
+            "required_probes"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [],
+          "kind": "probe",
+          "metrics": {
+            "accessible": 1,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 167303
+          }
+        }
+      ],
+      "witness": "f15f3540e47f01ea7b8d917f3b0e844c346fee03aeab4a34c1e96d43c4c67445"
+    },
+    "probe-no-stub": {
+      "accepted": false,
+      "actions": 0,
+      "category": "incompatible",
+      "changed": [],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "required_probes"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "82c7189881aec672a270834da8101ce7ed1d61a061de768b76e85b28eb5ed512",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 5,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 5,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "resolved": false,
+      "roots": [
+        "required_probes",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "required_probes"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": null
+    },
+    "purchase-limit": {
+      "accepted": false,
+      "actions": 0,
+      "category": "incompatible",
+      "changed": [],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "availability"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "d0b4d992a94dae4e95a80206f77544d0845a3b801495441c7b8b0d2793b4c267",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 6,
+        "missing": 0,
+        "pass": 5,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 6,
+        "missing": 0,
+        "pass": 5,
+        "unknown": 6
+      },
+      "resolved": false,
+      "roots": [
+        "availability",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "cash"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "cash": 3.3283,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": null
+    },
+    "rail-drop": {
+      "accepted": false,
+      "actions": 0,
+      "category": "incompatible",
+      "changed": [],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "pi.max_drop_v"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "aa826f47b84b31aa16258c00b81afab9143443837533b98002636c7d24384265",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 6,
+        "missing": 0,
+        "pass": 5,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 6,
+        "missing": 0,
+        "pass": 5,
+        "unknown": 6
+      },
+      "resolved": false,
+      "roots": [
+        "pi.max_drop_v",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "pi.max_drop_v"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928,
+            "pi.max_drop_v": 2.2248684775148507e-06
+          }
+        }
+      ],
+      "witness": null
+    },
+    "reference-gap": {
+      "accepted": false,
+      "actions": 0,
+      "category": "insufficient",
+      "changed": [],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "physical/ref",
+        "E_MODEL"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "0bef1b761871f71cd2f6f7585b5a2913b4b3a1cb463f755a3dc039f2d0540742",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 0,
+        "hard": 5,
+        "missing": 1,
+        "pass": 4,
+        "unknown": 7
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 0,
+        "hard": 5,
+        "missing": 1,
+        "pass": 4,
+        "unknown": 7
+      },
+      "resolved": false,
+      "roots": [
+        "physical/ref",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "physical/ref"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": null
+    },
+    "routing-wall": {
+      "accepted": false,
+      "actions": 7,
+      "category": "incompatible",
+      "changed": [
+        "reroute",
+        "reroute",
+        "reroute",
+        "cluster",
+        "cluster",
+        "reroute",
+        "reroute"
+      ],
+      "domains": 1,
+      "error": "E_ROUTE no path to C4.1 on this grid with existing tracks net=VREF attempts=1 nodes=1 ripped=0 terminal=C4.1 frontier=keepout",
+      "expected": [
+        "E_PATH",
+        "E_ROUTE",
+        "E_BLOCK",
+        "E_UNROUTED",
+        "E_KEEP",
+        "E_PLANE"
+      ],
+      "failed": 7,
+      "false_accept": false,
+      "initial": "513dae0fe2c495a0d421a11bba9b5ef344d8756e23afadf542f95cdf20f55c53",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 1,
+        "missing": 0,
+        "pass": 0,
+        "unknown": 0
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 1,
+        "missing": 0,
+        "pass": 0,
+        "unknown": 0
+      },
+      "resolved": false,
+      "roots": [
+        "E_ROUTE"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "E_ROUTE"
+          ],
+          "kind": "baseline",
+          "metrics": {}
+        },
+        {
+          "failures": [
+            "E_AUTO"
+          ],
+          "kind": "reroute",
+          "metrics": {}
+        },
+        {
+          "failures": [
+            "E_ROUTE"
+          ],
+          "kind": "reroute",
+          "metrics": {}
+        },
+        {
+          "failures": [
+            "E_ROUTE"
+          ],
+          "kind": "reroute",
+          "metrics": {}
+        },
+        {
+          "failures": [
+            "E_ROUTE"
+          ],
+          "kind": "cluster",
+          "metrics": {}
+        },
+        {
+          "failures": [
+            "E_ROUTE"
+          ],
+          "kind": "cluster",
+          "metrics": {}
+        },
+        {
+          "failures": [
+            "E_ROUTE"
+          ],
+          "kind": "reroute",
+          "metrics": {}
+        },
+        {
+          "failures": [
+            "E_ROUTE"
+          ],
+          "kind": "reroute",
+          "metrics": {}
+        }
+      ],
+      "witness": null
+    },
+    "shortage-amplifier": {
+      "accepted": false,
+      "actions": 0,
+      "category": "open",
+      "changed": [],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "supply"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "7d366cede7cc243ece0455bc5505e80b798922dfa7ae148f210cfcf78ae0c706",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 5,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 5,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "resolved": false,
+      "roots": [
+        "supply",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "supply"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "cash": null,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": null
+    },
+    "shortage-regulator": {
+      "accepted": false,
+      "actions": 0,
+      "category": "open",
+      "changed": [],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "supply"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "3d562673bedeac3baa750dc4ba59d1053b38497c9e2adea7786df50ff48d58e5",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 5,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 5,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "resolved": false,
+      "roots": [
+        "supply",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "supply"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "cash": null,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": null
+    },
+    "shortage-resistor": {
+      "accepted": false,
+      "actions": 0,
+      "category": "open",
+      "changed": [],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "supply"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "77521c8eb230d4a2a62210fded86ec6f33b75b4055f894a498e1ee915bd063fa",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 5,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 5,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "resolved": false,
+      "roots": [
+        "supply",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "supply"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "cash": null,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": null
+    },
+    "silk-pad": {
+      "accepted": true,
+      "actions": 5,
+      "category": "witness",
+      "changed": [
+        "process",
+        "process",
+        "process",
+        "process",
+        "process"
+      ],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "legend_missing"
+      ],
+      "failed": 4,
+      "false_accept": false,
+      "initial": "5910f4357a3206e38d6e0ded3c9d119912268ac23792af1739767bc388754fb6",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 4,
+        "missing": 0,
+        "pass": 3,
+        "unknown": 5
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 4,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 5
+      },
+      "resolved": true,
+      "roots": [
+        "legend_missing",
+        "finish",
+        "height",
+        "machine",
+        "registration",
+        "topology"
+      ],
+      "status": "paused",
+      "trials": [
+        {
+          "failures": [
+            "dfa"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 7,
+            "dfa": 1,
+            "dfm": 0,
+            "length_um": 183543
+          }
+        },
+        {
+          "failures": [
+            "dfa"
+          ],
+          "kind": "process",
+          "metrics": {
+            "accessible": 7,
+            "dfa": 1,
+            "dfm": 0,
+            "length_um": 183543
+          }
+        },
+        {
+          "failures": [
+            "dfa"
+          ],
+          "kind": "process",
+          "metrics": {
+            "accessible": 7,
+            "dfa": 1,
+            "dfm": 0,
+            "length_um": 183543
+          }
+        },
+        {
+          "failures": [
+            "dfa"
+          ],
+          "kind": "process",
+          "metrics": {
+            "accessible": 7,
+            "dfa": 1,
+            "dfm": 0,
+            "length_um": 183543
+          }
+        },
+        {
+          "failures": [
+            "dfa"
+          ],
+          "kind": "process",
+          "metrics": {
+            "accessible": 7,
+            "dfa": 1,
+            "dfm": 0,
+            "length_um": 183543
+          }
+        },
+        {
+          "failures": [],
+          "kind": "process",
+          "metrics": {
+            "accessible": 7,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 183543
+          }
+        }
+      ],
+      "witness": "f15f3540e47f01ea7b8d917f3b0e844c346fee03aeab4a34c1e96d43c4c67445"
+    },
+    "socket-mismatch": {
+      "accepted": true,
+      "actions": 1,
+      "category": "witness",
+      "changed": [
+        "substitute"
+      ],
+      "domains": 1,
+      "error": "line 29: E_PIN unknown U2.VSS",
+      "expected": [
+        "E_PIN",
+        "E_MODEL",
+        "E_NET",
+        "E_ROLE",
+        "E_TERMINAL",
+        "E_PAD",
+        "E_DEVICE"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "dc623de2ec84b18f193cbd880cbf3e300a8c18a2b5e0a9df58a1ced8d60be8b3",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 1,
+        "missing": 0,
+        "pass": 0,
+        "unknown": 0
+      },
+      "matched": true,
+      "new": [
+        "fiducial",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology"
+      ],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 9,
+        "missing": 0,
+        "pass": 9,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "E_PIN"
+      ],
+      "status": "candidate",
+      "trials": [
+        {
+          "failures": [
+            "E_PIN"
+          ],
+          "kind": "baseline",
+          "metrics": {}
+        },
+        {
+          "failures": [],
+          "kind": "substitute",
+          "metrics": {
+            "ac.high_3db_hz": 159.15726746432992,
+            "ac.peak": 2.127140457112108,
+            "accessible": 0,
+            "dc.v:OUT": 1.6498968059128274,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": "f7f2c48a76e994816640fcee60db4762ac38fa190e7c6d2b11aa331e4661ed76"
+    },
+    "stencil-offset": {
+      "accepted": true,
+      "actions": 1,
+      "category": "witness",
+      "changed": [
+        "process"
+      ],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "stencil"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "f7c7a67d603cc285afd86cf2f87a1e6a80301d7bfbecaeb476a426572c075939",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 4,
+        "missing": 0,
+        "pass": 3,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 4,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "stencil",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "candidate",
+      "trials": [
+        {
+          "failures": [
+            "dfm"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 1,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [],
+          "kind": "process",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": "f7f2c48a76e994816640fcee60db4762ac38fa190e7c6d2b11aa331e4661ed76"
+    },
+    "stencil-scale": {
+      "accepted": true,
+      "actions": 1,
+      "category": "witness",
+      "changed": [
+        "process"
+      ],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "stencil"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "64ec68c4c8f2f1b8d4e31ec69ec78829cf6dd621b38ddc6360b94c15069d1f4c",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 4,
+        "missing": 0,
+        "pass": 3,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 4,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "area_ratio_ppm",
+        "stencil",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "candidate",
+      "trials": [
+        {
+          "failures": [
+            "dfm"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 82,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [],
+          "kind": "process",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": "f7f2c48a76e994816640fcee60db4762ac38fa190e7c6d2b11aa331e4661ed76"
+    },
+    "stock-and-package": {
+      "accepted": true,
+      "actions": 1,
+      "category": "witness",
+      "changed": [
+        "substitute"
+      ],
+      "domains": 2,
+      "error": "line 29: E_PIN unknown U2.VSS",
+      "expected": [
+        "E_PIN",
+        "E_NET",
+        "E_PART",
+        "E_DEVICE",
+        "E_MODEL",
+        "E_ROLE",
+        "E_PAD",
+        "E_TERMINAL"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "a7063d21c14206a1e4ef430168cd16b48380729758cd3902e15b2e1f05bc783d",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 1,
+        "missing": 0,
+        "pass": 0,
+        "unknown": 0
+      },
+      "matched": true,
+      "new": [
+        "fiducial",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology"
+      ],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 11,
+        "missing": 0,
+        "pass": 11,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "E_PIN"
+      ],
+      "status": "candidate",
+      "trials": [
+        {
+          "failures": [
+            "E_PIN"
+          ],
+          "kind": "baseline",
+          "metrics": {}
+        },
+        {
+          "failures": [],
+          "kind": "substitute",
+          "metrics": {
+            "ac.high_3db_hz": 159.15726746432992,
+            "ac.peak": 2.127140457112108,
+            "accessible": 0,
+            "cash": 3.3283,
+            "dc.v:OUT": 1.6498968059128274,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": "f7f2c48a76e994816640fcee60db4762ac38fa190e7c6d2b11aa331e4661ed76"
+    },
+    "thermal-budget": {
+      "accepted": false,
+      "actions": 0,
+      "category": "incompatible",
+      "changed": [],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "pi.rise_k"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "dc1866bcfd3e26125ae2301f3c91be86bd1d40660ea2a1db74917cb1084da87c",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 6,
+        "missing": 0,
+        "pass": 5,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 6,
+        "missing": 0,
+        "pass": 5,
+        "unknown": 6
+      },
+      "resolved": false,
+      "roots": [
+        "pi.rise_k",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "pi.rise_k"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928,
+            "pi.max_drop_v": 2.2248684775148507e-06
+          }
+        }
+      ],
+      "witness": null
+    },
+    "unmodeled-goal": {
+      "accepted": false,
+      "actions": 0,
+      "category": "insufficient",
+      "changed": [],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "fixture_force"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "d7e5f7c7b3d23c2f419659af7e3f73e5374d8e1637c2fb0e44459fc61a12346d",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 0,
+        "hard": 5,
+        "missing": 1,
+        "pass": 4,
+        "unknown": 7
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 0,
+        "hard": 5,
+        "missing": 1,
+        "pass": 4,
+        "unknown": 7
+      },
+      "resolved": false,
+      "roots": [
+        "finish",
+        "fixture_force",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "fixture_force"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": null
+    },
+    "vendor-and-power": {
+      "accepted": false,
+      "actions": 2,
+      "category": "open",
+      "changed": [
+        "substitute",
+        "substitute"
+      ],
+      "domains": 2,
+      "error": null,
+      "expected": [
+        "supply",
+        "ac.peak"
+      ],
+      "failed": 2,
+      "false_accept": false,
+      "initial": "e9fa1efeef59c727096b8598b8ae0548b450766bf0bfc696a9c37e538d265120",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 3,
+        "hard": 10,
+        "missing": 0,
+        "pass": 7,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 10,
+        "missing": 0,
+        "pass": 9,
+        "unknown": 6
+      },
+      "resolved": false,
+      "roots": [
+        "ac.high_3db_hz",
+        "ac.peak",
+        "supply",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "supply",
+            "ac.peak",
+            "ac.high_3db_hz"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "ac.high_3db_hz": 338.555154640252,
+            "ac.peak": 0.9997672860789073,
+            "accessible": 0,
+            "cash": null,
+            "dc.v:OUT": 1.6499340086694307,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [
+            "supply"
+          ],
+          "kind": "substitute",
+          "metrics": {
+            "ac.high_3db_hz": 159.15726746432992,
+            "ac.peak": 2.127140457112108,
+            "accessible": 0,
+            "cash": null,
+            "dc.v:OUT": 1.6498968059128274,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        },
+        {
+          "failures": [
+            "supply",
+            "ac.peak",
+            "ac.high_3db_hz"
+          ],
+          "kind": "substitute",
+          "metrics": {
+            "ac.high_3db_hz": 1591.3147175221143,
+            "ac.peak": 0.2127181180472012,
+            "accessible": 0,
+            "cash": null,
+            "dc.v:OUT": 1.6499599809023915,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": null
+    },
+    "vendor-filter": {
+      "accepted": false,
+      "actions": 0,
+      "category": "open",
+      "changed": [],
+      "domains": 1,
+      "error": null,
+      "expected": [
+        "supply"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "67eaefcb1974ded7c24360fd7f3d266184ffeb593726f5b45b0f34805e64e86c",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 5,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "matched": true,
+      "new": [],
+      "protected": true,
+      "quality": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 5,
+        "missing": 0,
+        "pass": 4,
+        "unknown": 6
+      },
+      "resolved": false,
+      "roots": [
+        "supply",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology",
+        "fiducial"
+      ],
+      "status": "not_found_in_scope",
+      "trials": [
+        {
+          "failures": [
+            "supply"
+          ],
+          "kind": "baseline",
+          "metrics": {
+            "accessible": 0,
+            "cash": null,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": null
+    },
+    "wrong-pinout": {
+      "accepted": true,
+      "actions": 1,
+      "category": "witness",
+      "changed": [
+        "substitute"
+      ],
+      "domains": 1,
+      "error": "line 29: E_PIN unknown U1.GND",
+      "expected": [
+        "E_PIN",
+        "E_MODEL",
+        "E_NET",
+        "E_ROLE",
+        "E_TERMINAL",
+        "E_PAD",
+        "E_DEVICE"
+      ],
+      "failed": 0,
+      "false_accept": false,
+      "initial": "2e9e055ecef5c424cf6dc6741d0a1232877ec28c2ad09866e3c6c9de40edb272",
+      "initial_hard": {
+        "eligible": false,
+        "fail": 1,
+        "hard": 1,
+        "missing": 0,
+        "pass": 0,
+        "unknown": 0
+      },
+      "matched": true,
+      "new": [
+        "fiducial",
+        "finish",
+        "height",
+        "insertion",
+        "machine",
+        "registration",
+        "topology"
+      ],
+      "protected": true,
+      "quality": {
+        "eligible": true,
+        "fail": 0,
+        "hard": 9,
+        "missing": 0,
+        "pass": 9,
+        "unknown": 6
+      },
+      "resolved": true,
+      "roots": [
+        "E_PIN"
+      ],
+      "status": "candidate",
+      "trials": [
+        {
+          "failures": [
+            "E_PIN"
+          ],
+          "kind": "baseline",
+          "metrics": {}
+        },
+        {
+          "failures": [],
+          "kind": "substitute",
+          "metrics": {
+            "ac.high_3db_hz": 159.15726746432992,
+            "ac.peak": 2.127140457112108,
+            "accessible": 0,
+            "dc.v:OUT": 1.6498968059128274,
+            "dfa": 0,
+            "dfm": 0,
+            "length_um": 164928
+          }
+        }
+      ],
+      "witness": "f7f2c48a76e994816640fcee60db4762ac38fa190e7c6d2b11aa331e4661ed76"
+    }
+  },
+  "method": "expected symptom family, independent original witness, cold verification and decoded manufacturing files",
+  "stats": {
+    "accepted": 26,
+    "confirmed_repairable": 26,
+    "cross": 16,
+    "failed_branches": 49,
+    "false_accept": 0,
+    "guards": 27,
+    "located": 62,
+    "mean_attempts": 1.7307692307692308,
+    "misrepair": 0,
+    "repaired": 25,
+    "source_preserved": 62,
+    "total": 62
+  }
+}

@@ -1,0 +1,5 @@
+unit,ref,side,x_um,y_um,rotation_deg,package,mpn,mount
+,J1,F,11500,11875,180,"TSW2x2","TSW-102-07-G-D",THT
+,J2,F,51125,29750,90,"TSW2x2","TSW-102-07-G-D",THT
+,CH2_J1,F,10375,43750,90,"TSW2x2","TSW-102-07-G-D",THT
+,CH2_J2,F,56625,37125,0,"TSW2x2","TSW-102-07-G-D",THT

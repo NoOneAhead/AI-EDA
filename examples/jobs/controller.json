@@ -1,0 +1,103 @@
+{
+  "first": true,
+  "input": {
+    "intent": {
+      "board": {
+        "layers": 2,
+        "size": [
+          "58mm",
+          "48mm"
+        ]
+      },
+      "function": "mcu",
+      "interfaces": {
+        "boot": "flash",
+        "clock": "8MHz",
+        "debug": "SWD",
+        "i2c": 1,
+        "led": 1,
+        "spi": 1,
+        "uart": 1
+      },
+      "mcu": "STM32F103C8T6",
+      "objectives": [
+        "parts",
+        "length",
+        "vias"
+      ],
+      "rail": "3.3V",
+      "supply": "5V",
+      "version": 1
+    },
+    "manufacturing": {
+      "finish": "ENIG",
+      "quantity": 10
+    },
+    "mechanical": {
+      "holes": [
+        {
+          "at": [
+            4000,
+            4000
+          ],
+          "diameter": 2600,
+          "guard": 6000,
+          "id": "H1",
+          "type": "NPTH"
+        },
+        {
+          "at": [
+            54000,
+            4000
+          ],
+          "diameter": 2600,
+          "guard": 6000,
+          "id": "H2",
+          "type": "NPTH"
+        },
+        {
+          "at": [
+            4000,
+            44000
+          ],
+          "diameter": 2600,
+          "guard": 6000,
+          "id": "H3",
+          "type": "NPTH"
+        },
+        {
+          "at": [
+            54000,
+            44000
+          ],
+          "diameter": 2600,
+          "guard": 6000,
+          "id": "H4",
+          "type": "NPTH"
+        }
+      ]
+    },
+    "protect": [
+      "OSCIN",
+      "OSCOUT",
+      "SPI1_SCK",
+      "DEBUG_SWCLK"
+    ],
+    "requirements": {
+      "required_probes": [
+        "GND",
+        "VCC",
+        "VIN",
+        "NRST"
+      ]
+    },
+    "synthesis": {
+      "budget": {
+        "candidates": 1
+      }
+    }
+  },
+  "op": "create",
+  "run": true,
+  "steps": 24
+}

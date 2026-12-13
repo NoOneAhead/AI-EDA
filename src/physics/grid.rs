@@ -254,6 +254,7 @@ impl Grid {
         let mut initial = 0.;
         let mut err = f64::INFINITY;
         for iter in 0..=limit {
+            crate::job::checkpoint()?;
             if err <= tol || iter == 0 || iter == limit {
                 // Check the original link fluxes, independent of triangular factors.
                 for i in 0..n {

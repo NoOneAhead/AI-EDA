@@ -1,0 +1,91 @@
+# intent v1, active_lp, dimensions in mm
+board generated = rect(68.000mm,50.000mm) | layers(4)
+manufacture {"test":{"add":["VIN","GND","VCC","VREF","IN","OUT","CH2_IN","CH2_OUT"]}}
+layer L1 signal ref=L2
+layer L2 ground net=GND
+layer L3 power net=VCC
+layer L4 signal ref=L3
+dielectric L1 thickness=0.18mm er=4.2
+dielectric L2 thickness=1.10mm er=4.2
+dielectric L3 thickness=0.18mm er=4.2
+rules cluster=bypass grid=0.125mm width=0.200mm gap=0.200mm edge=0.400mm via=0.600mm drill=0.300mm angles=45 strategy=balanced
+class rail power width=0.250mm gap=0.200mm = VIN,VCC,GND
+J1 = device("TSW-102-07-G-D") | auto(0.000mm,0mm,19.720mm,50.000mm)
+U1 = device("TLV75533PDBVR") | auto()
+C1 = device("C2012X7R1C225K085AB") | auto()
+C2 = device("C2012X7R1C225K085AB") | auto()
+R1 = device("ERA6AEB104V") | auto()
+R2 = device("ERA6AEB104V") | auto()
+V1 = device("REF3433IDBVR") | auto()
+C3 = device("C2012X7R2A104K125AA") | auto()
+C4 = device("C2012X7R1C105K125AA") | auto()
+C5 = device("C2012X7R1C105K125AA") | auto()
+R3 = device("ERA6AEB473V") | auto()
+R4 = device("ERA6AEB104V") | auto()
+C6 = device("C0805C103F5GACTU") | auto()
+U2 = device("TLV9002IDR") | auto()
+C7 = device("C2012X7R2A104K125AA") | auto()
+J2 = device("TSW-102-07-G-D") | auto(48.280mm,0mm,68.000mm,50.000mm)
+pin J1.1 = source(5V)
+pin J1.2 = ground
+bypass C1.1 = U1.IN
+bypass C2.1 = U1.OUT
+bypass C3.1 = V1.IN
+bypass C4.1 = V1.OUT_F
+bypass C7.1 = U2.VDD
+pin J1.3 = output
+CH2_J1 = device("TSW-102-07-G-D") | auto(0.000mm,0mm,19.720mm,50.000mm)
+CH2_R1 = device("ERA6AEB104V") | auto()
+CH2_R2 = device("ERA6AEB104V") | auto()
+CH2_C5 = device("C2012X7R1C105K125AA") | auto()
+CH2_R3 = device("ERA6AEB473V") | auto()
+CH2_R4 = device("ERA6AEB104V") | auto()
+CH2_C6 = device("C0805C103F5GACTU") | auto()
+CH2_U2 = device("TLV9002IDR") | auto()
+CH2_C7 = device("C2012X7R2A104K125AA") | auto()
+CH2_J2 = device("TSW-102-07-G-D") | auto(48.280mm,0mm,68.000mm,50.000mm)
+bypass CH2_C7.1 = CH2_U2.VDD
+pin CH2_J1.3 = output
+net CH2_IN = [CH2_J1.3,CH2_R3.1]
+net CH2_MID = [CH2_R1.2,CH2_R2.1,CH2_C5.1,CH2_U2.INA_P]
+net CH2_OUT = [CH2_R4.1,CH2_C6.1,CH2_U2.OUTB,CH2_J2.1]
+net CH2_REF = [CH2_U2.INA_N,CH2_U2.OUTA,CH2_U2.INB_P,CH2_J2.3]
+net CH2_S0_n = [CH2_R3.2,CH2_R4.2,CH2_C6.2,CH2_U2.INB_N]
+net GND = [J1.2,J1.4,U1.GND,C1.2,C2.2,R2.2,V1.GND_F,V1.GND_S,C3.2,C4.2,C5.2,U2.VSS,C7.2,J2.2,J2.4,CH2_J1.2,CH2_J1.4,CH2_R2.2,CH2_C5.2,CH2_U2.VSS,CH2_C7.2,CH2_J2.2,CH2_J2.4]
+net IN = [J1.3,R3.1]
+net MID = [R1.2,R2.1,C5.1,U2.INA_P]
+net OUT = [R4.1,C6.1,U2.OUTB,J2.1]
+net REF = [U2.INA_N,U2.OUTA,U2.INB_P,J2.3]
+net S0_n = [R3.2,R4.2,C6.2,U2.INB_N]
+net VCC = [U1.OUT,C2.1,U2.VDD,C7.1,CH2_U2.VDD,CH2_C7.1]
+net VIN = [J1.1,U1.IN,U1.EN,C1.1,V1.IN,V1.EN,C3.1]
+net VREF = [R1.1,V1.OUT_F,V1.OUT_S,C4.1,CH2_R1.1]
+nc = [U1.4,CH2_J1.1]
+#@ {"extra":[["SourceR","R","STIM","IN",10.0],["Stimulus","V","STIM","GND",1.65,{"ac":1,"wave":{"amplitude":0.35,"frequency":78.26237921249263,"type":"sine"}}],["Load","R","OUT","GND",100000.0],["CH2_SourceR","R","CH2_STIM","CH2_IN",10.0],["CH2_Stimulus","V","CH2_STIM","GND",1.65,{"ac":1,"wave":{"amplitude":0.35,"frequency":78.26237921249263,"type":"sine"}}],["CH2_Load","R","CH2_OUT","GND",100000.0]],"mode":"low frequency linear nominal, external resistive load"}
+variant = 0
+pose C1 = 16.000mm,16.750mm,90
+pose C2 = 18.875mm,16.750mm,90
+pose C3 = 49.250mm,9.250mm,180
+pose C4 = 49.250mm,16.000mm,180
+pose C5 = 15.750mm,45.250mm,180
+pose C6 = 17.000mm,28.625mm,180
+pose C7 = 21.250mm,35.500mm,90
+pose CH2_C5 = 40.750mm,34.625mm,90
+pose CH2_C6 = 50.500mm,45.375mm,0
+pose CH2_C7 = 46.250mm,38.500mm,270
+pose CH2_J1 = 10.375mm,43.750mm,90
+pose CH2_J2 = 56.625mm,37.125mm,0
+pose CH2_R1 = 42.625mm,31.125mm,0
+pose CH2_R2 = 43.625mm,34.625mm,90
+pose CH2_R3 = 30.125mm,42.375mm,0
+pose CH2_R4 = 50.500mm,42.625mm,0
+pose CH2_U2 = 50.500mm,37.125mm,90
+pose J1 = 11.500mm,11.875mm,180
+pose J2 = 51.125mm,29.750mm,90
+pose R1 = 33.250mm,27.750mm,180
+pose R2 = 15.750mm,42.375mm,180
+pose R3 = 13.250mm,22.375mm,90
+pose R4 = 17.000mm,31.375mm,180
+pose U1 = 17.250mm,12.750mm,0
+pose U2 = 17.000mm,36.875mm,270
+pose V1 = 49.000mm,12.625mm,0

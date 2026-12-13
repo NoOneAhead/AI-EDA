@@ -225,6 +225,7 @@ fn trace_input(serialized: &str, q: &Value, temp: f64) -> Value {
     json!({"engine":env!("CARGO_PKG_VERSION"),"model":"eir1","input":hash(serialized),"query":hash(&q.to_string()),"temp_c":temp,"units":"SI","scope":"declared equivalent circuit only"})
 }
 pub(crate) fn run(root: &Value, q: &Value) -> Res<Value> {
+    crate::job::spend("simulations")?;
     let c = Circuit::build(root)?;
     let mut result = analyze(&c, q, &mut Solver::default(), None)?.0;
     result["trace"] = trace(root, q, c.temp);

@@ -1,8 +1,32 @@
-# AI-EDA 0.11.0
+# AI-EDA 0.12.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.11.0) · [变更记录](CHANGELOG.md) · [总体架构](docs/architecture-011.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-011.md)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.12.0) · [变更记录](CHANGELOG.md) · [总体架构](docs/architecture-012.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-012.md)
+
+## 从需求生成并复验设计
+
+v0.12 的设计任务会根据实际失败选择下一步。引擎可以在去耦放置失败后重新分组布局，在探针缺失时新增测试铜并重新布线，或在器件缺货时重新选型并核对原来的压力条件。每一步保存父状态、动作、原始测量和验证证据。遇到未知项时可按状态 ID 查询，失败不会覆盖原工程。
+
+在解压目录用 PowerShell 7 运行以下示例，输出目录应当尚不存在。
+
+```powershell
+.\dist\aieda.exe design_job build/adc examples/jobs/adc-1.json
+.\dist\aieda.exe design_job build/adc '{"op":"diagnose"}'
+.\dist\aieda.exe design_job build/adc '{"op":"verify"}'
+.\dist\aieda.exe design_job build/adc '{"op":"export","out":"build/adc-review"}'
+.\dist\aieda.exe manufacturing_verify build/adc-review
+```
+
+也可直接复验随包的四通道实例。
+
+```powershell
+.\dist\aieda.exe design_job output/v0.12.0/jobs/adc-4 '{"op":"verify"}'
+```
+
+本次 18 个工程任务中有 15 个取得模型范围内合格的候选。62 个故障场景中，有独立可行样本的 26 项修复了 25 项，27 个不应接受的样本误接受 0 项。缺货运放、稳压器交期和精密电阻替代仍未解决。仅进行软件验证，制造输出仍需工程与工厂审查。
+
+[任务规范与示例](docs/protocol-012.md) · [工程验收](docs/boards-012.md) · [故障与重放](docs/verification-012.md) · [性能](docs/performance-012.md) · [已知限制](docs/limits-012.md)
 
 ## 从板源生成可审查的制造候选
 

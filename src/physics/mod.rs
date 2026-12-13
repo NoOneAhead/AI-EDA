@@ -132,6 +132,7 @@ fn check(q: &Value, r: &mut Value) -> Res<()> {
 }
 impl Cache {
     pub fn request(&mut self, s: Option<&Snapshot>, q: &Value) -> V {
+        crate::job::spend("physics")?;
         let start = std::time::Instant::now();
         let op = string(q, "op")?;
         if op == "batch" {

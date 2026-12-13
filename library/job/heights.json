@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "unit": "um",
+  "scope": "Manufacturer package outline maxima. Add solder, standoff and assembly tolerance separately.",
+  "parts": {
+    "TLV9002IDR": {"height": 1750, "drawing": "D0008A", "source": "https://www.ti.com/lit/ds/symlink/tlv9002.pdf"},
+    "TLV75533PDBVR": {"height": 1450, "drawing": "DBV0005A", "source": "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"},
+    "REF3433IDBVR": {"height": 1450, "drawing": "DBV0006A", "source": "https://www.ti.com/lit/ds/symlink/ref34.pdf"}
+  }
+}

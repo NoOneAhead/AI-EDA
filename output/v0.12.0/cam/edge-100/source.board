@@ -1,0 +1,65 @@
+# intent v1, active_lp, dimensions in mm
+board generated = rect(46.000mm,36.000mm) | layers(2)
+manufacture {"assembly":{"J1":{"direction":"vertical","rotation":180},"J2":{"direction":"vertical","rotation":180}},"fiducials":[[9500,4000],[36500,4000],[9500,32000]],"holes":[{"at":[4000,4000],"diameter":2600,"guard":6000,"id":"H1","type":"NPTH"},{"at":[42000,4000],"diameter":2600,"guard":6000,"id":"H2","type":"NPTH"},{"at":[4000,32000],"diameter":2600,"guard":6000,"id":"H3","type":"NPTH"},{"at":[42000,32000],"diameter":2600,"guard":6000,"id":"H4","type":"NPTH"}],"marks":[{"at":[4600,23800],"text":"5V IN"},{"at":[34500,23800],"text":"OUT"},{"at":[18000,31000],"text":"B2 R11"}],"no_flip":["J1","J2"],"profile":{"id":"conservative","limits":{"area_ratio_ppm":660000,"aspect_x100":1000,"assembly_gap":300,"drill":300,"edge":500,"fid":1000,"fid_edge":3850,"finished":300,"gap":200,"hole_cu":200,"hole_edge":300,"hole_hole":200,"inner_pth":300,"inner_via":200,"inner_width":200,"mask_bridge":150,"mask_expand":50,"npth":500,"paste_gap":100,"paste_min":150,"plated_slot":500,"probe":600,"probe_body":250,"probe_edge":1000,"probe_pitch":1270,"pth_cu":280,"pth_pitch":450,"pth_ring":180,"rail":5000,"route_gap":2000,"router_radius":500,"silk_height":1000,"silk_pad":150,"silk_width":150,"slot":1000,"smd_gap":200,"stencil":120,"tooling":2000,"vcut_edge":400,"vcut_min":70000,"via_pitch":200,"via_ring":180,"width":200},"observed":"2026-12-13","options":{"copper":[18,35,70],"copper70":[200,200],"finish":["HASL","ENIG"],"impedance":null,"layers":[2,4,6,8],"max_size":[300000,300000],"methods":["route","vcut"],"min_size":[3000,3000],"panel_max":[250000,250000],"thickness":[800,1000,1200,1600,2000]},"panel_usd":"19","revision":"1","scope":"custom scenario, 2-8 layers, dimensions and rates assumed","source":{"local":"AI-EDA engineering scenarios / 0.11"},"status":"engineering_assumption","unit":"um","version":"2026.12.13.1"},"profile_sha256":"8dc9db150ed24f20b953260fa3e127256bdd762b81c4bb22710a22e94a32c259","propagate":true,"test":{"add":["VIN","GND","VCC","VREF","IN","REF","OUT"],"face":"top","mode":"bed","nets":["VIN","GND","VCC","VREF","IN","REF","OUT"]}}
+rules edge=0.600mm via=0.660mm drill=0.300mm width=0.200mm gap=0.200mm grid=0.125mm angles=45 strategy=balanced
+class rail power width=0.250mm gap=0.200mm = VIN,VCC,GND
+J1 = device("TSW-102-07-G-D") | auto(0.000mm,0mm,13.340mm,36.000mm)
+U1 = device("TLV75533PDBVR") | auto()
+C1 = device("C2012X7R1C225K085AB") | auto()
+C2 = device("C2012X7R1C225K085AB") | auto()
+R1 = device("ERA6AEB104V") | auto()
+R2 = device("ERA6AEB104V") | auto()
+V1 = device("REF3433IDBVR") | auto()
+C3 = device("C2012X7R2A104K125AA") | auto()
+C4 = device("C2012X7R1C105K125AA") | auto()
+C5 = device("C2012X7R1C105K125AA") | auto()
+R3 = device("ERA6AEB473V") | auto()
+R4 = device("ERA6AEB104V") | auto()
+C6 = device("C0805C103J5GACTU") | auto()
+U2 = device("TLV9002IDR") | auto()
+C7 = device("C2012X7R2A104K125AA") | auto()
+J2 = device("TSW-102-07-G-D") | auto(32.660mm,0mm,46.000mm,36.000mm)
+pin J1.1 = source(5V)
+pin J1.2 = ground
+bypass C1.1 = U1.IN
+bypass C2.1 = U1.OUT
+bypass C3.1 = V1.IN
+bypass C4.1 = V1.OUT_F
+bypass C7.1 = U2.VDD
+pin J1.3 = output
+net GND = [J1.2,J1.4,U1.GND,C1.2,C2.2,R2.2,V1.GND_F,V1.GND_S,C3.2,C4.2,C5.2,U2.VSS,C7.2,J2.2,J2.4]
+net IN = [J1.3,R3.1]
+net MID = [R1.2,R2.1,C5.1,U2.INA_P]
+net OUT = [R4.1,C6.1,U2.OUTB,J2.1]
+net REF = [U2.INA_N,U2.OUTA,U2.INB_P,J2.3]
+net S0_n = [R3.2,R4.2,C6.2,U2.INB_N]
+net VCC = [U1.OUT,C2.1,U2.VDD,C7.1]
+net VIN = [J1.1,U1.IN,U1.EN,C1.1,V1.IN,V1.EN,C3.1]
+net VREF = [R1.1,V1.OUT_F,V1.OUT_S,C4.1]
+nc = [U1.4]
+pour GND = bottom
+#@ {"extra":[["SourceR","R","STIM","IN",10.0],["Stimulus","V","STIM","GND",1.65,{"ac":1,"wave":{"amplitude":0.35,"frequency":78.26237921249263,"type":"sine"}}],["Load","R","OUT","GND",100000.0]],"mode":"low frequency linear nominal, external resistive load"}
+variant = 1
+pose C1 = 24.750mm,22.000mm,90
+pose C2 = 27.625mm,22.000mm,90
+pose C3 = 21.875mm,23.250mm,90
+pose C4 = 18.000mm,18.875mm,270
+pose C5 = 18.000mm,8.250mm,0
+pose C6 = 32.500mm,11.875mm,270
+pose C7 = 29.875mm,16.125mm,90
+pose J1 = 10.500mm,17.250mm,180
+pose J2 = 35.500mm,17.250mm,180
+pose R1 = 18.125mm,14.625mm,270
+pose R2 = 18.000mm,11.125mm,0
+pose R3 = 13.750mm,12.625mm,0
+pose R4 = 29.750mm,11.875mm,270
+pose TPM1 = 19.125mm,22.375mm,0
+pose TPM2 = 27.625mm,25.375mm,0
+pose TPM3 = 30.375mm,21.000mm,0
+pose TPM4 = 16.625mm,22.250mm,0
+pose TPM5 = 12.750mm,10.000mm,0
+pose TPM6 = 27.000mm,9.000mm,0
+pose TPM7 = 35.125mm,12.750mm,0
+pose U1 = 25.875mm,18.000mm,0
+pose U2 = 24.250mm,13.125mm,0
+pose V1 = 21.375mm,18.625mm,90

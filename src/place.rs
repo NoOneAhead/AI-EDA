@@ -15,6 +15,7 @@ struct Layout<'a> {
     bodies: Vec<(Shape, String)>,
     budget: usize,
     diversify: bool,
+    targets: std::collections::BTreeMap<String, Pt>,
     hints: std::collections::BTreeMap<String, Pt>,
     guided: bool,
     pair_guide: bool,
@@ -230,6 +231,9 @@ impl Layout<'_> {
                             return Err("E_BUDGET auto placement search exhausted".into());
                         }
                         self.budget -= 1;
+                        if self.budget & 1023 == 0 {
+                            crate::job::checkpoint()?
+                        }
                         let at = Pt(x * g, y * g);
                         if limits.iter().any(|&(a, b, d)| at.plus(a).d2(b) > d) {
                             continue;
@@ -261,7 +265,8 @@ impl Layout<'_> {
                         } else {
                             0
                         };
-                        let key = (score + preferred + orient, at.d2(center), at);
+                        let spread = self.targets.get(&p.id).map_or(0, |z| at.d2(*z) * 64);
+                        let key = (score + preferred + orient + spread, at.d2(center), at);
                         if best.is_some_and(|prev| prev <= key) {
                             continue;
                         }
@@ -433,6 +438,51 @@ pub fn solve(
         Placement::Auto(..) => 1,
         Placement::Near(..) => 2,
     });
+    // Place an anchor with its bypass capacitors before reserving space for the
+    // next group. Soft targets are derived from the legal regions, never board names.
+    let mut targets = std::collections::BTreeMap::new();
+    if b.rules.clustered {
+        let mut order = std::collections::BTreeMap::new();
+        let mut ids = vec![];
+        for link in &b.electrical.links {
+            if let (Some((a, _)), Some((c, _))) =
+                (link.supply.split_once('.'), link.capacitor.split_once('.'))
+            {
+                if !order.contains_key(a) {
+                    order.insert(a, ids.len() * 2 + 1);
+                    ids.push(a)
+                }
+                order.insert(c, order[a] + 1);
+            }
+        }
+        let cols = ((ids.len() as f64 * b.size.0 as f64 / b.size.1 as f64)
+            .sqrt()
+            .round() as usize)
+            .clamp(1, ids.len().max(1));
+        let rows = ids.len().div_ceil(cols).max(1);
+        let anchor_count = ids.len();
+        for (i, id) in ids.into_iter().enumerate() {
+            let i = if b.variant.is_multiple_of(2) {
+                i
+            } else {
+                (i + 1) % anchor_count
+            };
+            targets.insert(
+                id.to_owned(),
+                Pt(
+                    b.size.0 * (2 * (i % cols) as i32 + 1) / (2 * cols as i32),
+                    b.size.1 * (2 * (i / cols) as i32 + 1) / (2 * rows as i32),
+                ),
+            );
+        }
+        parts.sort_by_key(|(p, pose)| {
+            if matches!(pose, Placement::Fixed(_)) || locks.contains_key(&p.id) {
+                0
+            } else {
+                *order.get(p.id.as_str()).unwrap_or(&usize::MAX)
+            }
+        });
+    }
     let hints = parts
         .iter()
         .filter_map(|(p, s)| match *s {
@@ -445,6 +495,7 @@ pub fn solve(
         .collect();
     let mut layout = Layout {
         hints,
+        targets,
         guided: b.rules.optimize && profile != Profile::Classic,
         pair_guide: profile == Profile::Coupled,
         board: b,

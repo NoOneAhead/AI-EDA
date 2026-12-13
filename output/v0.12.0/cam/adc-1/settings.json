@@ -1,0 +1,1 @@
+{"assembly":{"U1":{"height":1450},"U2":{"height":1750},"V1":{"height":1450}},"finish":"ENIG","profile":"economy","quantity":100,"supply":{"as_of":1797168660,"policy":{"allow_estimates":true},"snapshot":"market"},"test":{"add":["VIN","GND","VCC","VREF","IN","OUT"]}}

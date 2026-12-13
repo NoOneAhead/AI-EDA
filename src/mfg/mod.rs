@@ -67,7 +67,7 @@ fn array<'a>(v: &'a Value, k: &str) -> Res<&'a [Value]> {
             .ok_or(format!("E_LIST {k}")),
     }
 }
-fn profile(q: &Value) -> Res<Value> {
+pub(crate) fn profile(q: &Value) -> Res<Value> {
     let v = if q["profile"].is_object() {
         q["profile"].clone()
     } else {
@@ -573,3 +573,10 @@ pub fn request(s: &Rc<Snapshot>, q: &Value, out: Option<&Path>, cache: &mut Cach
     Ok(result)
 }
 pub use package::verify;
+
+pub(crate) fn job(s: &Rc<Snapshot>, request: &Value, cache: &mut Cache) -> Res<Value> {
+    let r = evaluate(s, settings(&s.d.board, request)?, cache)?;
+    Ok(
+        json!({"summary":r.short(),"dfm":r.dfm.full(&r.profile),"dfa":r.base.dfa.full(&r.profile),"plan":r.test,"cost":r.cost,"panel":r.layout.info,"profile":r.profile}),
+    )
+}

@@ -1,0 +1,1 @@
+{"cost_class":"full","invalidated":"functional graph BOM electrical PCB manufacturing fields","inverse":"restore parent snapshot","kind":"rebind","parameters":{"exclude":"ERA6AEB473V"},"rank":18,"risk":"topology, tolerances and model scope change","verification":"all applicable gates","why":"supply or performance"}

@@ -285,6 +285,7 @@ impl Solver {
             vec![Z::default(); size]
         };
         for _ in 0..limit {
+            crate::job::checkpoint()?;
             stamp(c, m, mode, &x)?;
             let (z, hit) = match self.factor.solve(m, &c.labels) {
                 Ok(y) => y,

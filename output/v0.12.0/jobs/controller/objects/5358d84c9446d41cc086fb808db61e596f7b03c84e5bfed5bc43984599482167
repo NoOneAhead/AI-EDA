@@ -1,0 +1,1 @@
+{"cost_class":"full","invalidated":"geometry routing DRC manufacturing fields","inverse":"restore parent snapshot","kind":"reroute","parameters":{"variant":2},"rank":20,"risk":"clearance or routing regression","verification":"all applicable gates","why":"E_AUTO C2 no legal placement in area with current constraints "}

@@ -1,0 +1,2530 @@
+{
+  "current": {
+    "bytes": 4845568,
+    "fixed": {
+      "in_bytes": {
+        "p50": 1828,
+        "p95": 1828,
+        "worst": 1828
+      },
+      "ms": {
+        "p50": 4.764600000000001,
+        "p95": 12.973700000000001,
+        "worst": 12.973700000000001
+      },
+      "n": 7,
+      "out_bytes": {
+        "p50": 2621,
+        "p95": 3245,
+        "worst": 3245
+      },
+      "raw": [
+        {
+          "dfa": 2,
+          "in_bytes": 1816,
+          "ms": 12.973700000000001,
+          "out_bytes": 3245,
+          "server_us": 12749,
+          "steps": 3
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1825,
+          "ms": 4.5576,
+          "out_bytes": 2618,
+          "server_us": 4348,
+          "steps": 3
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1826,
+          "ms": 4.8439,
+          "out_bytes": 2619,
+          "server_us": 4664,
+          "steps": 3
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1828,
+          "ms": 4.786899999999999,
+          "out_bytes": 2621,
+          "server_us": 4639,
+          "steps": 3
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1828,
+          "ms": 4.764600000000001,
+          "out_bytes": 2621,
+          "server_us": 4611,
+          "steps": 3
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1828,
+          "ms": 4.665,
+          "out_bytes": 2621,
+          "server_us": 4508,
+          "steps": 3
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1828,
+          "ms": 4.6975,
+          "out_bytes": 2621,
+          "server_us": 4509,
+          "steps": 3
+        }
+      ],
+      "server_us": {
+        "p50": 4611,
+        "p95": 12749,
+        "worst": 12749
+      }
+    },
+    "inspect": {
+      "in_bytes": {
+        "p50": 1656,
+        "p95": 1656,
+        "worst": 1656
+      },
+      "ms": {
+        "p50": 0.2897,
+        "p95": 8.5282,
+        "worst": 8.5282
+      },
+      "n": 7,
+      "out_bytes": {
+        "p50": 1312,
+        "p95": 1937,
+        "worst": 1937
+      },
+      "raw": [
+        {
+          "dfa": 2,
+          "in_bytes": 1645,
+          "ms": 8.5282,
+          "out_bytes": 1937,
+          "server_us": 8371,
+          "steps": 2
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1654,
+          "ms": 0.3334,
+          "out_bytes": 1310,
+          "server_us": 213,
+          "steps": 2
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1654,
+          "ms": 0.4146,
+          "out_bytes": 1310,
+          "server_us": 299,
+          "steps": 2
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1656,
+          "ms": 0.2631,
+          "out_bytes": 1312,
+          "server_us": 178,
+          "steps": 2
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1656,
+          "ms": 0.2762,
+          "out_bytes": 1312,
+          "server_us": 189,
+          "steps": 2
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1656,
+          "ms": 0.25970000000000004,
+          "out_bytes": 1312,
+          "server_us": 168,
+          "steps": 2
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1656,
+          "ms": 0.2897,
+          "out_bytes": 1312,
+          "server_us": 192,
+          "steps": 2
+        }
+      ],
+      "server_us": {
+        "p50": 192,
+        "p95": 8371,
+        "worst": 8371
+      }
+    },
+    "peak_bytes": 6438912,
+    "version": "aieda 0.12.0"
+  },
+  "interaction": {
+    "diagnose": {
+      "in_bytes": {
+        "p50": 174,
+        "p95": 174,
+        "worst": 174
+      },
+      "ms": {
+        "p50": 4.7763,
+        "p95": 5.9125,
+        "worst": 6.0279
+      },
+      "n": 31,
+      "out_bytes": {
+        "p50": 1646,
+        "p95": 1646,
+        "worst": 1646
+      },
+      "raw": [
+        {
+          "in_bytes": 174,
+          "ms": 4.7763,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4701
+        },
+        {
+          "in_bytes": 174,
+          "ms": 4.2295,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4137
+        },
+        {
+          "in_bytes": 174,
+          "ms": 4.5214,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4415
+        },
+        {
+          "in_bytes": 174,
+          "ms": 5.3212,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 5151
+        },
+        {
+          "in_bytes": 174,
+          "ms": 4.4324,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4359
+        },
+        {
+          "in_bytes": 174,
+          "ms": 4.8622,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4747
+        },
+        {
+          "in_bytes": 174,
+          "ms": 4.499,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4382
+        },
+        {
+          "in_bytes": 174,
+          "ms": 5.1972,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 5055
+        },
+        {
+          "in_bytes": 174,
+          "ms": 5.9125,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 5796
+        },
+        {
+          "in_bytes": 174,
+          "ms": 5.6193,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 5495
+        },
+        {
+          "in_bytes": 174,
+          "ms": 4.7708,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4687
+        },
+        {
+          "in_bytes": 174,
+          "ms": 4.3149,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4239
+        },
+        {
+          "in_bytes": 174,
+          "ms": 4.7923,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4710
+        },
+        {
+          "in_bytes": 174,
+          "ms": 4.7858,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4687
+        },
+        {
+          "in_bytes": 174,
+          "ms": 4.8539,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4728
+        },
+        {
+          "in_bytes": 174,
+          "ms": 4.2777,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4201
+        },
+        {
+          "in_bytes": 174,
+          "ms": 4.5862,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4516
+        },
+        {
+          "in_bytes": 174,
+          "ms": 4.7208,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4623
+        },
+        {
+          "in_bytes": 174,
+          "ms": 4.4887,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4381
+        },
+        {
+          "in_bytes": 174,
+          "ms": 4.3156,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4235
+        },
+        {
+          "in_bytes": 174,
+          "ms": 5.0346,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4951
+        },
+        {
+          "in_bytes": 174,
+          "ms": 4.5551,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4461
+        },
+        {
+          "in_bytes": 174,
+          "ms": 4.1923,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4119
+        },
+        {
+          "in_bytes": 174,
+          "ms": 5.5188,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 5383
+        },
+        {
+          "in_bytes": 174,
+          "ms": 6.0279,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 5878
+        },
+        {
+          "in_bytes": 174,
+          "ms": 5.6858,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 5536
+        },
+        {
+          "in_bytes": 174,
+          "ms": 4.278,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4194
+        },
+        {
+          "in_bytes": 174,
+          "ms": 4.4655,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4353
+        },
+        {
+          "in_bytes": 174,
+          "ms": 4.9218,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4814
+        },
+        {
+          "in_bytes": 174,
+          "ms": 4.7837,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4685
+        },
+        {
+          "in_bytes": 174,
+          "ms": 4.8277,
+          "ok": true,
+          "out_bytes": 1646,
+          "server_us": 4755
+        }
+      ],
+      "server_us": {
+        "p50": 4687,
+        "p95": 5796,
+        "worst": 5878
+      }
+    },
+    "inspect": {
+      "in_bytes": {
+        "p50": 173,
+        "p95": 173,
+        "worst": 173
+      },
+      "ms": {
+        "p50": 3.7144,
+        "p95": 4.6308,
+        "worst": 4.7477
+      },
+      "n": 31,
+      "out_bytes": {
+        "p50": 1896,
+        "p95": 1896,
+        "worst": 1896
+      },
+      "raw": [
+        {
+          "in_bytes": 172,
+          "ms": 3.8373,
+          "ok": true,
+          "out_bytes": 1895,
+          "server_us": 3723
+        },
+        {
+          "in_bytes": 172,
+          "ms": 4.6024,
+          "ok": true,
+          "out_bytes": 1895,
+          "server_us": 4526
+        },
+        {
+          "in_bytes": 172,
+          "ms": 3.5418,
+          "ok": true,
+          "out_bytes": 1895,
+          "server_us": 3429
+        },
+        {
+          "in_bytes": 172,
+          "ms": 3.4944,
+          "ok": true,
+          "out_bytes": 1895,
+          "server_us": 3428
+        },
+        {
+          "in_bytes": 172,
+          "ms": 3.995,
+          "ok": true,
+          "out_bytes": 1895,
+          "server_us": 3918
+        },
+        {
+          "in_bytes": 172,
+          "ms": 3.8784,
+          "ok": true,
+          "out_bytes": 1895,
+          "server_us": 3780
+        },
+        {
+          "in_bytes": 172,
+          "ms": 4.0091,
+          "ok": true,
+          "out_bytes": 1895,
+          "server_us": 3936
+        },
+        {
+          "in_bytes": 172,
+          "ms": 4.6308,
+          "ok": true,
+          "out_bytes": 1895,
+          "server_us": 4549
+        },
+        {
+          "in_bytes": 173,
+          "ms": 3.7419,
+          "ok": true,
+          "out_bytes": 1896,
+          "server_us": 3648
+        },
+        {
+          "in_bytes": 173,
+          "ms": 3.7431,
+          "ok": true,
+          "out_bytes": 1896,
+          "server_us": 3654
+        },
+        {
+          "in_bytes": 173,
+          "ms": 3.6651,
+          "ok": true,
+          "out_bytes": 1896,
+          "server_us": 3595
+        },
+        {
+          "in_bytes": 173,
+          "ms": 3.6638,
+          "ok": true,
+          "out_bytes": 1896,
+          "server_us": 3592
+        },
+        {
+          "in_bytes": 173,
+          "ms": 3.3205,
+          "ok": true,
+          "out_bytes": 1896,
+          "server_us": 3256
+        },
+        {
+          "in_bytes": 173,
+          "ms": 3.6291,
+          "ok": true,
+          "out_bytes": 1896,
+          "server_us": 3556
+        },
+        {
+          "in_bytes": 173,
+          "ms": 3.8008,
+          "ok": true,
+          "out_bytes": 1896,
+          "server_us": 3725
+        },
+        {
+          "in_bytes": 173,
+          "ms": 3.7144,
+          "ok": true,
+          "out_bytes": 1896,
+          "server_us": 3576
+        },
+        {
+          "in_bytes": 173,
+          "ms": 3.1069,
+          "ok": true,
+          "out_bytes": 1896,
+          "server_us": 3040
+        },
+        {
+          "in_bytes": 173,
+          "ms": 3.7671,
+          "ok": true,
+          "out_bytes": 1896,
+          "server_us": 3688
+        },
+        {
+          "in_bytes": 173,
+          "ms": 3.5327,
+          "ok": true,
+          "out_bytes": 1896,
+          "server_us": 3455
+        },
+        {
+          "in_bytes": 173,
+          "ms": 4.7477,
+          "ok": true,
+          "out_bytes": 1896,
+          "server_us": 4653
+        },
+        {
+          "in_bytes": 173,
+          "ms": 3.6029,
+          "ok": true,
+          "out_bytes": 1896,
+          "server_us": 3536
+        },
+        {
+          "in_bytes": 173,
+          "ms": 3.7506,
+          "ok": true,
+          "out_bytes": 1896,
+          "server_us": 3656
+        },
+        {
+          "in_bytes": 173,
+          "ms": 3.8461,
+          "ok": true,
+          "out_bytes": 1896,
+          "server_us": 3741
+        },
+        {
+          "in_bytes": 173,
+          "ms": 3.5013,
+          "ok": true,
+          "out_bytes": 1896,
+          "server_us": 3426
+        },
+        {
+          "in_bytes": 173,
+          "ms": 3.9352,
+          "ok": true,
+          "out_bytes": 1896,
+          "server_us": 3771
+        },
+        {
+          "in_bytes": 173,
+          "ms": 3.4091,
+          "ok": true,
+          "out_bytes": 1896,
+          "server_us": 3321
+        },
+        {
+          "in_bytes": 173,
+          "ms": 3.6348,
+          "ok": true,
+          "out_bytes": 1896,
+          "server_us": 3535
+        },
+        {
+          "in_bytes": 173,
+          "ms": 3.5512,
+          "ok": true,
+          "out_bytes": 1896,
+          "server_us": 3448
+        },
+        {
+          "in_bytes": 173,
+          "ms": 4.0895,
+          "ok": true,
+          "out_bytes": 1896,
+          "server_us": 3979
+        },
+        {
+          "in_bytes": 173,
+          "ms": 3.4715,
+          "ok": true,
+          "out_bytes": 1896,
+          "server_us": 3357
+        },
+        {
+          "in_bytes": 173,
+          "ms": 3.5221,
+          "ok": true,
+          "out_bytes": 1896,
+          "server_us": 3454
+        }
+      ],
+      "server_us": {
+        "p50": 3595,
+        "p95": 4549,
+        "worst": 4653
+      }
+    },
+    "peak_bytes": 8683520,
+    "preflight": {
+      "in_bytes": {
+        "p50": 238,
+        "p95": 238,
+        "worst": 238
+      },
+      "ms": {
+        "p50": 9.5798,
+        "p95": 10.8226,
+        "worst": 12.213
+      },
+      "n": 31,
+      "out_bytes": {
+        "p50": 835,
+        "p95": 836,
+        "worst": 836
+      },
+      "raw": [
+        {
+          "in_bytes": 238,
+          "ms": 9.864,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 9795
+        },
+        {
+          "in_bytes": 238,
+          "ms": 9.5667,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 9475
+        },
+        {
+          "in_bytes": 238,
+          "ms": 9.7604,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 9650
+        },
+        {
+          "in_bytes": 238,
+          "ms": 8.9346,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 8826
+        },
+        {
+          "in_bytes": 238,
+          "ms": 9.8729,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 9761
+        },
+        {
+          "in_bytes": 238,
+          "ms": 10.0439,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 9954
+        },
+        {
+          "in_bytes": 238,
+          "ms": 9.5515,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 9454
+        },
+        {
+          "in_bytes": 238,
+          "ms": 9.8206,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 9719
+        },
+        {
+          "in_bytes": 238,
+          "ms": 9.5347,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 9440
+        },
+        {
+          "in_bytes": 238,
+          "ms": 9.5689,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 9443
+        },
+        {
+          "in_bytes": 238,
+          "ms": 9.6582,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 9540
+        },
+        {
+          "in_bytes": 238,
+          "ms": 10.1618,
+          "ok": true,
+          "out_bytes": 836,
+          "server_us": 10047
+        },
+        {
+          "in_bytes": 238,
+          "ms": 10.3231,
+          "ok": true,
+          "out_bytes": 836,
+          "server_us": 10226
+        },
+        {
+          "in_bytes": 238,
+          "ms": 9.5798,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 9468
+        },
+        {
+          "in_bytes": 238,
+          "ms": 9.4193,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 9324
+        },
+        {
+          "in_bytes": 238,
+          "ms": 12.213,
+          "ok": true,
+          "out_bytes": 836,
+          "server_us": 12014
+        },
+        {
+          "in_bytes": 238,
+          "ms": 9.7258,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 9604
+        },
+        {
+          "in_bytes": 238,
+          "ms": 10.1489,
+          "ok": true,
+          "out_bytes": 836,
+          "server_us": 10054
+        },
+        {
+          "in_bytes": 238,
+          "ms": 10.0933,
+          "ok": true,
+          "out_bytes": 836,
+          "server_us": 10004
+        },
+        {
+          "in_bytes": 238,
+          "ms": 10.2859,
+          "ok": true,
+          "out_bytes": 836,
+          "server_us": 10163
+        },
+        {
+          "in_bytes": 238,
+          "ms": 10.8226,
+          "ok": true,
+          "out_bytes": 836,
+          "server_us": 10720
+        },
+        {
+          "in_bytes": 238,
+          "ms": 8.6954,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 8610
+        },
+        {
+          "in_bytes": 238,
+          "ms": 8.3877,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 8304
+        },
+        {
+          "in_bytes": 238,
+          "ms": 9.0922,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 8962
+        },
+        {
+          "in_bytes": 238,
+          "ms": 8.5589,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 8447
+        },
+        {
+          "in_bytes": 238,
+          "ms": 8.7298,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 8627
+        },
+        {
+          "in_bytes": 238,
+          "ms": 8.4956,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 8410
+        },
+        {
+          "in_bytes": 238,
+          "ms": 9.9042,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 9805
+        },
+        {
+          "in_bytes": 238,
+          "ms": 9.0741,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 8971
+        },
+        {
+          "in_bytes": 238,
+          "ms": 8.8593,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 8766
+        },
+        {
+          "in_bytes": 238,
+          "ms": 8.4114,
+          "ok": true,
+          "out_bytes": 835,
+          "server_us": 8296
+        }
+      ],
+      "server_us": {
+        "p50": 9475,
+        "p95": 10720,
+        "worst": 12014
+      }
+    }
+  },
+  "jobs": {
+    "adc": {
+      "in_bytes": {
+        "p50": 1182,
+        "p95": 1182,
+        "worst": 1182
+      },
+      "ms": {
+        "p50": 1563.8895,
+        "p95": 1715.2664,
+        "worst": 1715.2664
+      },
+      "n": 5,
+      "out_bytes": {
+        "p50": 1910,
+        "p95": 1910,
+        "worst": 1910
+      },
+      "raw": [
+        {
+          "baseline_issues": 1,
+          "cheap_rejected": 2,
+          "cold_verify_ms": 444.4421,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 1499,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 11,
+            "missing": 0,
+            "pass": 11,
+            "unknown": 6
+          },
+          "in_bytes": 1182,
+          "index": 0,
+          "invalid": 3,
+          "job_totals": {
+            "actions": 4,
+            "branches": 9,
+            "duplicates": 6,
+            "ms": 1499,
+            "pcb": 2,
+            "physics": 4,
+            "simulations": 401,
+            "work": 9230
+          },
+          "ms": 1545.927,
+          "ok": true,
+          "out_bytes": 1910,
+          "peak_bytes": 22179840,
+          "reused": 0,
+          "server_us": 1545716,
+          "setup_ms": null,
+          "status": "paused",
+          "steps": 4,
+          "through_verify_ms": 1990.3691,
+          "trial_cpu_s": 1.46875,
+          "usage": {
+            "pcb": 2,
+            "physics": 4,
+            "simulations": 401,
+            "work": 9230
+          }
+        },
+        {
+          "baseline_issues": 1,
+          "cheap_rejected": 2,
+          "cold_verify_ms": 439.7224,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 1545,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 11,
+            "missing": 0,
+            "pass": 11,
+            "unknown": 6
+          },
+          "in_bytes": 1182,
+          "index": 1,
+          "invalid": 3,
+          "job_totals": {
+            "actions": 4,
+            "branches": 9,
+            "duplicates": 6,
+            "ms": 1545,
+            "pcb": 2,
+            "physics": 4,
+            "simulations": 401,
+            "work": 9230
+          },
+          "ms": 1591.2569,
+          "ok": true,
+          "out_bytes": 1910,
+          "peak_bytes": 22339584,
+          "reused": 0,
+          "server_us": 1591008,
+          "setup_ms": null,
+          "status": "paused",
+          "steps": 4,
+          "through_verify_ms": 2030.9793,
+          "trial_cpu_s": 1.515625,
+          "usage": {
+            "pcb": 2,
+            "physics": 4,
+            "simulations": 401,
+            "work": 9230
+          }
+        },
+        {
+          "baseline_issues": 1,
+          "cheap_rejected": 2,
+          "cold_verify_ms": 453.5399,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 1519,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 11,
+            "missing": 0,
+            "pass": 11,
+            "unknown": 6
+          },
+          "in_bytes": 1182,
+          "index": 2,
+          "invalid": 3,
+          "job_totals": {
+            "actions": 4,
+            "branches": 9,
+            "duplicates": 6,
+            "ms": 1519,
+            "pcb": 2,
+            "physics": 4,
+            "simulations": 401,
+            "work": 9230
+          },
+          "ms": 1563.8895,
+          "ok": true,
+          "out_bytes": 1910,
+          "peak_bytes": 22429696,
+          "reused": 0,
+          "server_us": 1563644,
+          "setup_ms": null,
+          "status": "paused",
+          "steps": 4,
+          "through_verify_ms": 2017.4294,
+          "trial_cpu_s": 1.4375,
+          "usage": {
+            "pcb": 2,
+            "physics": 4,
+            "simulations": 401,
+            "work": 9230
+          }
+        },
+        {
+          "baseline_issues": 1,
+          "cheap_rejected": 2,
+          "cold_verify_ms": 444.5151,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 1665,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 11,
+            "missing": 0,
+            "pass": 11,
+            "unknown": 6
+          },
+          "in_bytes": 1182,
+          "index": 3,
+          "invalid": 3,
+          "job_totals": {
+            "actions": 4,
+            "branches": 9,
+            "duplicates": 6,
+            "ms": 1665,
+            "pcb": 2,
+            "physics": 4,
+            "simulations": 401,
+            "work": 9230
+          },
+          "ms": 1715.2664,
+          "ok": true,
+          "out_bytes": 1910,
+          "peak_bytes": 22446080,
+          "reused": 0,
+          "server_us": 1715051,
+          "setup_ms": null,
+          "status": "paused",
+          "steps": 4,
+          "through_verify_ms": 2159.7815,
+          "trial_cpu_s": 1.515625,
+          "usage": {
+            "pcb": 2,
+            "physics": 4,
+            "simulations": 401,
+            "work": 9230
+          }
+        },
+        {
+          "baseline_issues": 1,
+          "cheap_rejected": 2,
+          "cold_verify_ms": 456.5662,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 1503,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 11,
+            "missing": 0,
+            "pass": 11,
+            "unknown": 6
+          },
+          "in_bytes": 1182,
+          "index": 4,
+          "invalid": 3,
+          "job_totals": {
+            "actions": 4,
+            "branches": 9,
+            "duplicates": 6,
+            "ms": 1503,
+            "pcb": 2,
+            "physics": 4,
+            "simulations": 401,
+            "work": 9230
+          },
+          "ms": 1547.5108,
+          "ok": true,
+          "out_bytes": 1910,
+          "peak_bytes": 22261760,
+          "reused": 0,
+          "server_us": 1547330,
+          "setup_ms": null,
+          "status": "paused",
+          "steps": 4,
+          "through_verify_ms": 2004.077,
+          "trial_cpu_s": 1.390625,
+          "usage": {
+            "pcb": 2,
+            "physics": 4,
+            "simulations": 401,
+            "work": 9230
+          }
+        }
+      ],
+      "server_us": {
+        "p50": 1563644,
+        "p95": 1715051,
+        "worst": 1715051
+      }
+    },
+    "best_first": {
+      "in_bytes": {
+        "p50": 1771,
+        "p95": 1771,
+        "worst": 1771
+      },
+      "ms": {
+        "p50": 171.2103,
+        "p95": 195.2002,
+        "worst": 195.2002
+      },
+      "n": 5,
+      "out_bytes": {
+        "p50": 1394,
+        "p95": 1394,
+        "worst": 1394
+      },
+      "raw": [
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 0,
+          "cold_verify_ms": 27.0683,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 133,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 1771,
+          "index": 0,
+          "invalid": 2,
+          "job_totals": {
+            "actions": 3,
+            "branches": 16,
+            "ms": 133,
+            "pcb": 3,
+            "work": 70
+          },
+          "ms": 166.411,
+          "ok": true,
+          "out_bytes": 1394,
+          "peak_bytes": 8167424,
+          "reused": 0,
+          "server_us": 166296,
+          "setup_ms": null,
+          "status": "paused",
+          "steps": 3,
+          "through_verify_ms": 193.4793,
+          "trial_cpu_s": 0.03125,
+          "usage": {
+            "pcb": 3,
+            "physics": 0,
+            "simulations": 0,
+            "work": 70
+          }
+        },
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 0,
+          "cold_verify_ms": 25.219,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 141,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 1771,
+          "index": 1,
+          "invalid": 2,
+          "job_totals": {
+            "actions": 3,
+            "branches": 16,
+            "ms": 141,
+            "pcb": 3,
+            "work": 70
+          },
+          "ms": 174.6295,
+          "ok": true,
+          "out_bytes": 1394,
+          "peak_bytes": 8126464,
+          "reused": 0,
+          "server_us": 174498,
+          "setup_ms": null,
+          "status": "paused",
+          "steps": 3,
+          "through_verify_ms": 199.8485,
+          "trial_cpu_s": 0.078125,
+          "usage": {
+            "pcb": 3,
+            "physics": 0,
+            "simulations": 0,
+            "work": 70
+          }
+        },
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 0,
+          "cold_verify_ms": 24.1125,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 137,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 1771,
+          "index": 2,
+          "invalid": 2,
+          "job_totals": {
+            "actions": 3,
+            "branches": 16,
+            "ms": 137,
+            "pcb": 3,
+            "work": 70
+          },
+          "ms": 171.2103,
+          "ok": true,
+          "out_bytes": 1394,
+          "peak_bytes": 8159232,
+          "reused": 0,
+          "server_us": 171106,
+          "setup_ms": null,
+          "status": "paused",
+          "steps": 3,
+          "through_verify_ms": 195.3228,
+          "trial_cpu_s": 0.03125,
+          "usage": {
+            "pcb": 3,
+            "physics": 0,
+            "simulations": 0,
+            "work": 70
+          }
+        },
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 0,
+          "cold_verify_ms": 28.3983,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 156,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 1771,
+          "index": 3,
+          "invalid": 2,
+          "job_totals": {
+            "actions": 3,
+            "branches": 16,
+            "ms": 156,
+            "pcb": 3,
+            "work": 70
+          },
+          "ms": 195.2002,
+          "ok": true,
+          "out_bytes": 1394,
+          "peak_bytes": 8155136,
+          "reused": 0,
+          "server_us": 194987,
+          "setup_ms": null,
+          "status": "paused",
+          "steps": 3,
+          "through_verify_ms": 223.5985,
+          "trial_cpu_s": 0.046875,
+          "usage": {
+            "pcb": 3,
+            "physics": 0,
+            "simulations": 0,
+            "work": 70
+          }
+        },
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 0,
+          "cold_verify_ms": 24.0319,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 133,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 1771,
+          "index": 4,
+          "invalid": 2,
+          "job_totals": {
+            "actions": 3,
+            "branches": 16,
+            "ms": 133,
+            "pcb": 3,
+            "work": 70
+          },
+          "ms": 166.7636,
+          "ok": true,
+          "out_bytes": 1394,
+          "peak_bytes": 8134656,
+          "reused": 0,
+          "server_us": 166671,
+          "setup_ms": null,
+          "status": "paused",
+          "steps": 3,
+          "through_verify_ms": 190.7955,
+          "trial_cpu_s": 0.03125,
+          "usage": {
+            "pcb": 3,
+            "physics": 0,
+            "simulations": 0,
+            "work": 70
+          }
+        }
+      ],
+      "server_us": {
+        "p50": 171106,
+        "p95": 194987,
+        "worst": 194987
+      }
+    },
+    "disabled": {
+      "in_bytes": {
+        "p50": 302,
+        "p95": 302,
+        "worst": 302
+      },
+      "ms": {
+        "p50": 110.7879,
+        "p95": 132.7288,
+        "worst": 132.7288
+      },
+      "n": 5,
+      "out_bytes": {
+        "p50": 1395,
+        "p95": 1395,
+        "worst": 1395
+      },
+      "raw": [
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 0,
+          "cold_verify_ms": 44.3898,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 252,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 302,
+          "index": 0,
+          "invalid": 3,
+          "job_totals": {
+            "actions": 8,
+            "branches": 48,
+            "ms": 252,
+            "pcb": 9,
+            "work": 198
+          },
+          "ms": 132.7288,
+          "ok": true,
+          "out_bytes": 1395,
+          "peak_bytes": 9015296,
+          "reused": 0,
+          "server_us": 132532,
+          "setup_ms": 223.5919,
+          "status": "paused",
+          "steps": 4,
+          "through_verify_ms": 177.11860000000001,
+          "trial_cpu_s": 0.078125,
+          "usage": {
+            "pcb": 5,
+            "physics": 0,
+            "simulations": 0,
+            "work": 109
+          }
+        },
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 0,
+          "cold_verify_ms": 33.4861,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 262,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 302,
+          "index": 1,
+          "invalid": 3,
+          "job_totals": {
+            "actions": 8,
+            "branches": 48,
+            "ms": 262,
+            "pcb": 9,
+            "work": 198
+          },
+          "ms": 110.7879,
+          "ok": true,
+          "out_bytes": 1395,
+          "peak_bytes": 8884224,
+          "reused": 0,
+          "server_us": 110514,
+          "setup_ms": 255.8634,
+          "status": "paused",
+          "steps": 4,
+          "through_verify_ms": 144.274,
+          "trial_cpu_s": 0.171875,
+          "usage": {
+            "pcb": 5,
+            "physics": 0,
+            "simulations": 0,
+            "work": 109
+          }
+        },
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 0,
+          "cold_verify_ms": 41.1502,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 244,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 302,
+          "index": 2,
+          "invalid": 3,
+          "job_totals": {
+            "actions": 8,
+            "branches": 48,
+            "ms": 244,
+            "pcb": 9,
+            "work": 198
+          },
+          "ms": 101.9993,
+          "ok": true,
+          "out_bytes": 1395,
+          "peak_bytes": 9199616,
+          "reused": 0,
+          "server_us": 101792,
+          "setup_ms": 243.4863,
+          "status": "paused",
+          "steps": 4,
+          "through_verify_ms": 143.1495,
+          "trial_cpu_s": 0.078125,
+          "usage": {
+            "pcb": 5,
+            "physics": 0,
+            "simulations": 0,
+            "work": 109
+          }
+        },
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 0,
+          "cold_verify_ms": 36.4575,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 269,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 302,
+          "index": 3,
+          "invalid": 3,
+          "job_totals": {
+            "actions": 8,
+            "branches": 48,
+            "ms": 269,
+            "pcb": 9,
+            "work": 198
+          },
+          "ms": 114.7705,
+          "ok": true,
+          "out_bytes": 1395,
+          "peak_bytes": 9101312,
+          "reused": 0,
+          "server_us": 114618,
+          "setup_ms": 262.7823,
+          "status": "paused",
+          "steps": 4,
+          "through_verify_ms": 151.228,
+          "trial_cpu_s": 0.078125,
+          "usage": {
+            "pcb": 5,
+            "physics": 0,
+            "simulations": 0,
+            "work": 109
+          }
+        },
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 0,
+          "cold_verify_ms": 35.3028,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 251,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 302,
+          "index": 4,
+          "invalid": 3,
+          "job_totals": {
+            "actions": 8,
+            "branches": 48,
+            "ms": 251,
+            "pcb": 9,
+            "work": 198
+          },
+          "ms": 99.9703,
+          "ok": true,
+          "out_bytes": 1394,
+          "peak_bytes": 8982528,
+          "reused": 0,
+          "server_us": 99731,
+          "setup_ms": 241.4017,
+          "status": "paused",
+          "steps": 4,
+          "through_verify_ms": 135.2731,
+          "trial_cpu_s": 0.171875,
+          "usage": {
+            "pcb": 5,
+            "physics": 0,
+            "simulations": 0,
+            "work": 109
+          }
+        }
+      ],
+      "server_us": {
+        "p50": 110514,
+        "p95": 132532,
+        "worst": 132532
+      }
+    },
+    "fifo": {
+      "in_bytes": {
+        "p50": 1765,
+        "p95": 1765,
+        "worst": 1765
+      },
+      "ms": {
+        "p50": 337.8473,
+        "p95": 380.3779,
+        "worst": 380.3779
+      },
+      "n": 5,
+      "out_bytes": {
+        "p50": 1412,
+        "p95": 1412,
+        "worst": 1412
+      },
+      "raw": [
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 2,
+          "cold_verify_ms": 33.7419,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 261,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 1765,
+          "index": 0,
+          "invalid": 8,
+          "job_totals": {
+            "actions": 9,
+            "branches": 42,
+            "duplicates": 4,
+            "ms": 261,
+            "pcb": 7,
+            "work": 157
+          },
+          "ms": 315.5052,
+          "ok": true,
+          "out_bytes": 1412,
+          "peak_bytes": 8765440,
+          "reused": 0,
+          "server_us": 315409,
+          "setup_ms": null,
+          "status": "paused",
+          "steps": 9,
+          "through_verify_ms": 349.2471,
+          "trial_cpu_s": 0.171875,
+          "usage": {
+            "pcb": 7,
+            "physics": 0,
+            "simulations": 0,
+            "work": 157
+          }
+        },
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 2,
+          "cold_verify_ms": 32.1019,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 275,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 1765,
+          "index": 1,
+          "invalid": 8,
+          "job_totals": {
+            "actions": 9,
+            "branches": 42,
+            "duplicates": 4,
+            "ms": 275,
+            "pcb": 7,
+            "work": 157
+          },
+          "ms": 337.8473,
+          "ok": true,
+          "out_bytes": 1412,
+          "peak_bytes": 8663040,
+          "reused": 0,
+          "server_us": 337694,
+          "setup_ms": null,
+          "status": "paused",
+          "steps": 9,
+          "through_verify_ms": 369.9492,
+          "trial_cpu_s": 0.109375,
+          "usage": {
+            "pcb": 7,
+            "physics": 0,
+            "simulations": 0,
+            "work": 157
+          }
+        },
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 2,
+          "cold_verify_ms": 36.4205,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 322,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 1765,
+          "index": 2,
+          "invalid": 8,
+          "job_totals": {
+            "actions": 9,
+            "branches": 42,
+            "duplicates": 4,
+            "ms": 322,
+            "pcb": 7,
+            "work": 157
+          },
+          "ms": 380.3779,
+          "ok": true,
+          "out_bytes": 1412,
+          "peak_bytes": 8798208,
+          "reused": 0,
+          "server_us": 380236,
+          "setup_ms": null,
+          "status": "paused",
+          "steps": 9,
+          "through_verify_ms": 416.7984,
+          "trial_cpu_s": 0.140625,
+          "usage": {
+            "pcb": 7,
+            "physics": 0,
+            "simulations": 0,
+            "work": 157
+          }
+        },
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 2,
+          "cold_verify_ms": 35.1641,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 307,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 1765,
+          "index": 3,
+          "invalid": 8,
+          "job_totals": {
+            "actions": 9,
+            "branches": 42,
+            "duplicates": 4,
+            "ms": 307,
+            "pcb": 7,
+            "work": 157
+          },
+          "ms": 369.0537,
+          "ok": true,
+          "out_bytes": 1412,
+          "peak_bytes": 8720384,
+          "reused": 0,
+          "server_us": 368876,
+          "setup_ms": null,
+          "status": "paused",
+          "steps": 9,
+          "through_verify_ms": 404.2178,
+          "trial_cpu_s": 0.15625,
+          "usage": {
+            "pcb": 7,
+            "physics": 0,
+            "simulations": 0,
+            "work": 157
+          }
+        },
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 2,
+          "cold_verify_ms": 32.7621,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 274,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 1765,
+          "index": 4,
+          "invalid": 8,
+          "job_totals": {
+            "actions": 9,
+            "branches": 42,
+            "duplicates": 4,
+            "ms": 274,
+            "pcb": 7,
+            "work": 157
+          },
+          "ms": 331.2604,
+          "ok": true,
+          "out_bytes": 1412,
+          "peak_bytes": 8495104,
+          "reused": 0,
+          "server_us": 331149,
+          "setup_ms": null,
+          "status": "paused",
+          "steps": 9,
+          "through_verify_ms": 364.0225,
+          "trial_cpu_s": 0.1875,
+          "usage": {
+            "pcb": 7,
+            "physics": 0,
+            "simulations": 0,
+            "work": 157
+          }
+        }
+      ],
+      "server_us": {
+        "p50": 337694,
+        "p95": 380236,
+        "worst": 380236
+      }
+    },
+    "learned": {
+      "in_bytes": {
+        "p50": 302,
+        "p95": 302,
+        "worst": 302
+      },
+      "ms": {
+        "p50": 77.2194,
+        "p95": 100.9343,
+        "worst": 100.9343
+      },
+      "n": 5,
+      "out_bytes": {
+        "p50": 1394,
+        "p95": 1395,
+        "worst": 1395
+      },
+      "raw": [
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 0,
+          "cold_verify_ms": 28.0323,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 175,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 302,
+          "index": 0,
+          "invalid": 2,
+          "job_totals": {
+            "actions": 6,
+            "branches": 32,
+            "ms": 175,
+            "pcb": 7,
+            "work": 160
+          },
+          "ms": 68.9505,
+          "ok": true,
+          "out_bytes": 1394,
+          "peak_bytes": 8769536,
+          "reused": 0,
+          "server_us": 68873,
+          "setup_ms": 173.1478,
+          "status": "paused",
+          "steps": 3,
+          "through_verify_ms": 96.9828,
+          "trial_cpu_s": 0.078125,
+          "usage": {
+            "pcb": 4,
+            "physics": 0,
+            "simulations": 0,
+            "work": 90
+          }
+        },
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 0,
+          "cold_verify_ms": 30.7058,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 196,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 302,
+          "index": 1,
+          "invalid": 2,
+          "job_totals": {
+            "actions": 6,
+            "branches": 32,
+            "ms": 196,
+            "pcb": 7,
+            "work": 160
+          },
+          "ms": 88.0706,
+          "ok": true,
+          "out_bytes": 1394,
+          "peak_bytes": 8884224,
+          "reused": 0,
+          "server_us": 87917,
+          "setup_ms": 200.103,
+          "status": "paused",
+          "steps": 3,
+          "through_verify_ms": 118.7764,
+          "trial_cpu_s": 0.125,
+          "usage": {
+            "pcb": 4,
+            "physics": 0,
+            "simulations": 0,
+            "work": 90
+          }
+        },
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 0,
+          "cold_verify_ms": 28.2189,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 175,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 302,
+          "index": 2,
+          "invalid": 2,
+          "job_totals": {
+            "actions": 6,
+            "branches": 32,
+            "ms": 175,
+            "pcb": 7,
+            "work": 160
+          },
+          "ms": 68.5133,
+          "ok": true,
+          "out_bytes": 1394,
+          "peak_bytes": 8945664,
+          "reused": 0,
+          "server_us": 68398,
+          "setup_ms": 170.9349,
+          "status": "paused",
+          "steps": 3,
+          "through_verify_ms": 96.7322,
+          "trial_cpu_s": 0.125,
+          "usage": {
+            "pcb": 4,
+            "physics": 0,
+            "simulations": 0,
+            "work": 90
+          }
+        },
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 0,
+          "cold_verify_ms": 41.4305,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 217,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 302,
+          "index": 3,
+          "invalid": 2,
+          "job_totals": {
+            "actions": 6,
+            "branches": 32,
+            "ms": 217,
+            "pcb": 7,
+            "work": 160
+          },
+          "ms": 100.9343,
+          "ok": true,
+          "out_bytes": 1395,
+          "peak_bytes": 8634368,
+          "reused": 0,
+          "server_us": 100811,
+          "setup_ms": 205.7977,
+          "status": "paused",
+          "steps": 3,
+          "through_verify_ms": 142.3648,
+          "trial_cpu_s": 0.078125,
+          "usage": {
+            "pcb": 4,
+            "physics": 0,
+            "simulations": 0,
+            "work": 90
+          }
+        },
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 0,
+          "cold_verify_ms": 31.7796,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 178,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 302,
+          "index": 4,
+          "invalid": 2,
+          "job_totals": {
+            "actions": 6,
+            "branches": 32,
+            "ms": 178,
+            "pcb": 7,
+            "work": 160
+          },
+          "ms": 77.2194,
+          "ok": true,
+          "out_bytes": 1394,
+          "peak_bytes": 8732672,
+          "reused": 0,
+          "server_us": 77098,
+          "setup_ms": 175.0047,
+          "status": "paused",
+          "steps": 3,
+          "through_verify_ms": 108.999,
+          "trial_cpu_s": 0.046875,
+          "usage": {
+            "pcb": 4,
+            "physics": 0,
+            "simulations": 0,
+            "work": 90
+          }
+        }
+      ],
+      "server_us": {
+        "p50": 77098,
+        "p95": 100811,
+        "worst": 100811
+      }
+    },
+    "process": {
+      "in_bytes": {
+        "p50": 2261,
+        "p95": 2261,
+        "worst": 2261
+      },
+      "ms": {
+        "p50": 119.3767,
+        "p95": 136.3566,
+        "worst": 136.3566
+      },
+      "n": 5,
+      "out_bytes": {
+        "p50": 1415,
+        "p95": 1415,
+        "worst": 1415
+      },
+      "raw": [
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 0,
+          "cold_verify_ms": 46.497,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 79,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 2261,
+          "index": 0,
+          "invalid": 1,
+          "job_totals": {
+            "actions": 2,
+            "branches": 2,
+            "ms": 79,
+            "pcb": 1,
+            "work": 181
+          },
+          "ms": 111.3184,
+          "ok": true,
+          "out_bytes": 1415,
+          "peak_bytes": 11317248,
+          "reused": 1,
+          "server_us": 111151,
+          "setup_ms": null,
+          "status": "candidate",
+          "steps": 2,
+          "through_verify_ms": 157.8154,
+          "trial_cpu_s": 0.0625,
+          "usage": {
+            "pcb": 1,
+            "physics": 0,
+            "simulations": 0,
+            "work": 181
+          }
+        },
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 0,
+          "cold_verify_ms": 48.9053,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 77,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 2261,
+          "index": 1,
+          "invalid": 1,
+          "job_totals": {
+            "actions": 2,
+            "branches": 2,
+            "ms": 77,
+            "pcb": 1,
+            "work": 181
+          },
+          "ms": 113.8895,
+          "ok": true,
+          "out_bytes": 1415,
+          "peak_bytes": 11407360,
+          "reused": 1,
+          "server_us": 113756,
+          "setup_ms": null,
+          "status": "candidate",
+          "steps": 2,
+          "through_verify_ms": 162.7948,
+          "trial_cpu_s": 0.0625,
+          "usage": {
+            "pcb": 1,
+            "physics": 0,
+            "simulations": 0,
+            "work": 181
+          }
+        },
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 0,
+          "cold_verify_ms": 52.8491,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 85,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 2261,
+          "index": 2,
+          "invalid": 1,
+          "job_totals": {
+            "actions": 2,
+            "branches": 2,
+            "ms": 85,
+            "pcb": 1,
+            "work": 181
+          },
+          "ms": 119.3767,
+          "ok": true,
+          "out_bytes": 1415,
+          "peak_bytes": 11005952,
+          "reused": 1,
+          "server_us": 119223,
+          "setup_ms": null,
+          "status": "candidate",
+          "steps": 2,
+          "through_verify_ms": 172.2258,
+          "trial_cpu_s": 0.171875,
+          "usage": {
+            "pcb": 1,
+            "physics": 0,
+            "simulations": 0,
+            "work": 181
+          }
+        },
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 0,
+          "cold_verify_ms": 48.1956,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 95,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 2261,
+          "index": 3,
+          "invalid": 1,
+          "job_totals": {
+            "actions": 2,
+            "branches": 2,
+            "ms": 95,
+            "pcb": 1,
+            "work": 181
+          },
+          "ms": 136.3566,
+          "ok": true,
+          "out_bytes": 1415,
+          "peak_bytes": 11280384,
+          "reused": 1,
+          "server_us": 136132,
+          "setup_ms": null,
+          "status": "candidate",
+          "steps": 2,
+          "through_verify_ms": 184.55219999999997,
+          "trial_cpu_s": 0.125,
+          "usage": {
+            "pcb": 1,
+            "physics": 0,
+            "simulations": 0,
+            "work": 181
+          }
+        },
+        {
+          "baseline_issues": 9,
+          "cheap_rejected": 0,
+          "cold_verify_ms": 63.5855,
+          "eligible": true,
+          "external_followup": 0,
+          "first_action_ms": 91,
+          "hard": {
+            "eligible": true,
+            "fail": 0,
+            "hard": 4,
+            "missing": 0,
+            "pass": 4,
+            "unknown": 6
+          },
+          "in_bytes": 2261,
+          "index": 4,
+          "invalid": 1,
+          "job_totals": {
+            "actions": 2,
+            "branches": 2,
+            "ms": 91,
+            "pcb": 1,
+            "work": 181
+          },
+          "ms": 129.6021,
+          "ok": true,
+          "out_bytes": 1415,
+          "peak_bytes": 11395072,
+          "reused": 1,
+          "server_us": 129479,
+          "setup_ms": null,
+          "status": "candidate",
+          "steps": 2,
+          "through_verify_ms": 193.1876,
+          "trial_cpu_s": 0.078125,
+          "usage": {
+            "pcb": 1,
+            "physics": 0,
+            "simulations": 0,
+            "work": 181
+          }
+        }
+      ],
+      "server_us": {
+        "p50": 119223,
+        "p95": 136132,
+        "worst": 136132
+      }
+    }
+  },
+  "logical_threads": 16,
+  "machine": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "previous": {
+    "bytes": 4326912,
+    "fixed": {
+      "in_bytes": {
+        "p50": 1828,
+        "p95": 1828,
+        "worst": 1828
+      },
+      "ms": {
+        "p50": 4.4351,
+        "p95": 12.6579,
+        "worst": 12.6579
+      },
+      "n": 7,
+      "out_bytes": {
+        "p50": 2621,
+        "p95": 3245,
+        "worst": 3245
+      },
+      "raw": [
+        {
+          "dfa": 2,
+          "in_bytes": 1816,
+          "ms": 12.6579,
+          "out_bytes": 3245,
+          "server_us": 12430,
+          "steps": 3
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1825,
+          "ms": 4.4351,
+          "out_bytes": 2618,
+          "server_us": 4287,
+          "steps": 3
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1826,
+          "ms": 4.4284,
+          "out_bytes": 2619,
+          "server_us": 4274,
+          "steps": 3
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1828,
+          "ms": 5.2508,
+          "out_bytes": 2621,
+          "server_us": 5035,
+          "steps": 3
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1828,
+          "ms": 4.4691,
+          "out_bytes": 2621,
+          "server_us": 4280,
+          "steps": 3
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1828,
+          "ms": 4.2758,
+          "out_bytes": 2621,
+          "server_us": 4093,
+          "steps": 3
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1828,
+          "ms": 4.411300000000001,
+          "out_bytes": 2621,
+          "server_us": 4252,
+          "steps": 3
+        }
+      ],
+      "server_us": {
+        "p50": 4280,
+        "p95": 12430,
+        "worst": 12430
+      }
+    },
+    "inspect": {
+      "in_bytes": {
+        "p50": 1656,
+        "p95": 1656,
+        "worst": 1656
+      },
+      "ms": {
+        "p50": 0.3026,
+        "p95": 8.5687,
+        "worst": 8.5687
+      },
+      "n": 7,
+      "out_bytes": {
+        "p50": 1312,
+        "p95": 1937,
+        "worst": 1937
+      },
+      "raw": [
+        {
+          "dfa": 2,
+          "in_bytes": 1645,
+          "ms": 8.5687,
+          "out_bytes": 1937,
+          "server_us": 8422,
+          "steps": 2
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1654,
+          "ms": 0.2678,
+          "out_bytes": 1310,
+          "server_us": 180,
+          "steps": 2
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1654,
+          "ms": 0.3786,
+          "out_bytes": 1310,
+          "server_us": 291,
+          "steps": 2
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1656,
+          "ms": 0.3026,
+          "out_bytes": 1312,
+          "server_us": 179,
+          "steps": 2
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1656,
+          "ms": 0.2703,
+          "out_bytes": 1312,
+          "server_us": 183,
+          "steps": 2
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1656,
+          "ms": 0.3207,
+          "out_bytes": 1312,
+          "server_us": 195,
+          "steps": 2
+        },
+        {
+          "dfa": 2,
+          "in_bytes": 1656,
+          "ms": 0.2845,
+          "out_bytes": 1312,
+          "server_us": 197,
+          "steps": 2
+        }
+      ],
+      "server_us": {
+        "p50": 195,
+        "p95": 8422,
+        "worst": 8422
+      }
+    },
+    "peak_bytes": 6373376,
+    "version": "aieda 0.11.0"
+  }
+}

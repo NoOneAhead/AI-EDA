@@ -1,0 +1,4 @@
+unit,ref,side,x_um,y_um,rotation_deg,package,mpn,mount
+,J1,F,3000,15000,0,"HDR4","",THT
+,J2,F,27000,15000,0,"HDR3","",THT
+,J3,F,12000,2400,90,"HDR4","",THT

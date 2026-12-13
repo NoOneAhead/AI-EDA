@@ -1,0 +1,7 @@
+unit,pin,net,side,x_um,y_um,contact,diameter_um,role
+,TPM1.1,GND,F,80875,33250,pad,600,probe
+,TPM4.1,NRST,F,66375,76750,pad,600,probe
+,TPM6.1,SCL,F,52625,76375,pad,600,probe
+,TPM5.1,SDA,F,47000,72500,pad,600,probe
+,TPM2.1,V33,F,30750,62750,pad,600,probe
+,TPM3.1,VEXT,F,85250,24750,pad,600,probe

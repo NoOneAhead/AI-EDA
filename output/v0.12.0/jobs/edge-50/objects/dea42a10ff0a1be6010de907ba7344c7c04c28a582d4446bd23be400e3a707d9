@@ -1,0 +1,1 @@
+{"cost_class":"full","invalidated":"geometry routing DRC manufacturing fields","inverse":"restore parent snapshot","kind":"reroute","parameters":{"after":[["edge",550],["via",660],["drill",300],["width",200],["gap",200]],"before":[500,660,300,200,200]},"rank":5,"risk":"clearance or routing regression","verification":"all applicable gates","why":"copper limits"}

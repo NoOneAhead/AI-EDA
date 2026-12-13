@@ -1,11 +1,14 @@
 //! Intent compiler. Staged, bounded search over isolated candidates.
 mod board;
+pub(crate) mod bridge;
+pub(crate) use session::frozen;
 mod session;
 #[cfg(test)]
 mod tests;
 pub use session::{Engine, cli};
 mod check;
 mod evidence;
+mod stress;
 pub use evidence::{save, verify};
 mod intent;
 mod library;
