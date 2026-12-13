@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "function": "conditioner",
+  "supply": "5V",
+  "rail": "3.3V",
+  "input": {
+    "bias": "1.65V",
+    "peak": "0.35V",
+    "resistance": "10Ohm"
+  },
+  "output": {
+    "load": "100kOhm",
+    "bias": [
+      "1.6V",
+      "1.7V"
+    ],
+    "gain": [
+      -2.18,
+      -2.05
+    ],
+    "cutoff": [
+      "140Hz",
+      "175Hz"
+    ]
+  },
+  "board": {
+    "size": [
+      "46mm",
+      "36mm"
+    ],
+    "layers": 2
+  },
+  "temp": "25C",
+  "objectives": [
+    "parts",
+    "margin",
+    "bom"
+  ]
+}

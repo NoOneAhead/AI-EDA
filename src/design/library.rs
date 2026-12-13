@@ -299,6 +299,11 @@ impl Stock {
             }
             names.extend(ids);
         }
+        if let Some(id) = x["reference"].as_str()
+            && !names.iter().any(|s| s == id)
+        {
+            names.push(id.into())
+        }
         for id in names {
             let dev = catalog::load(&id, false)?;
             let mut m = electric::board::model(&id)?.unwrap_or(Value::Null);
@@ -318,6 +323,7 @@ impl Stock {
                 "C0805" => "C",
                 _ if dev.raw["parameters"]["type"] == "connector" => "connector",
                 _ if dev.pins.iter().any(|(_, r)| *r == crate::erc::Role::Gpio) => "mcu",
+                _ if dev.raw["parameters"]["type"] == "reference" => "reference",
                 _ if m["branches"][0]["type"] == "ldo" => "ldo",
                 _ if m["branches"][0]["type"] == "amp" => "amp",
                 _ if !m["led"].is_null() => "led",

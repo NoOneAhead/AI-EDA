@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "mpn": "REF3433IDBVR",
+  "revision": "1.0.0",
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/ref34.pdf SBAS804G pp4,6-7,19,24,27 Fig5-1 DBV0006A",
+    "https://www.ti.com/product/REF34/part-details/REF3433IDBVR"
+  ],
+  "document_sha256": "394646f923ae3c20a4bf58fd10c66394ac964fe2a4add3dca95d5bed03e24c3d",
+  "level": 2,
+  "scope": "Series reference operating point only, EN=IN, local force/sense. 0.5V dropout at 10mA. No dynamic or startup model.",
+  "validation": "Source review, numerical circuit only, no bench correlation",
+  "parameters": {
+    "vout_v": 3.3,
+    "rated_a": 0.01,
+    "tolerance": 0.0005,
+    "box_ppm_c": 6,
+    "range_c": [
+      -40,
+      125
+    ],
+    "line_ppm_v": 15,
+    "load_ppm_ma": 30,
+    "iq_a": {
+      "nominal": 7.2e-05,
+      "max": 9.5e-05
+    },
+    "temperature_c": [
+      -40,
+      125
+    ]
+  },
+  "branches": [
+    {
+      "type": "ldo",
+      "p": "OUT_F",
+      "n": "GND_F",
+      "cp": "IN",
+      "value": 3.3,
+      "iq": 7.2e-05,
+      "dropout": 0.5,
+      "rated_a": 0.01
+    }
+  ]
+}

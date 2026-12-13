@@ -18,7 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = tomllib.loads((ROOT / 'Cargo.toml').read_text(encoding='utf-8'))['package']['version']
 OUTPUT = Path('output/v0.7.0')
 OLD = Path('output/v0.8.0')
-NEW = Path('output') / ('v' + VERSION)
+NEW = Path('output/v0.9.0')
+LATEST = Path('output') / ('v' + VERSION)
 CASES = ['analog', 'crossing', 'filter', 'filter4', 'mcu', 'quad', 'stm32', 'stm32-4', 'f405', 'coupon6', 'coupon8', 'f405-clock', 'conditioner','distribution','distribution-best','stm32-pullups','f405-sync']
 BIN = Path('dist/aieda.exe')
 
@@ -54,6 +55,20 @@ def package(dest):
                      'library/knowledge/electrical/*.json','library/knowledge/electrical/*.sha256',
                      'library/knowledge/fixtures/*.circuit','library/knowledge/records/*.json',
                      'library/knowledge/views/*.svg','library/knowledge/curves/*.json'])
+    patterns.extend(['library/options/devices/*.json','library/options/devices/*.sha256',
+                     'library/options/electrical/*.json','library/options/electrical/*.sha256',
+                     'library/supply/market.json','library/supply/LICENSE.txt',
+                     'experiments/*_010.py','supply/*.py','supply/estimate.json'])
+    # Only release benchmarks, never the user's local ERP, quote DB or credentials.
+    patterns.extend(f'{LATEST.as_posix()}/{name}.json' for name in
+                    ('catalog','procurement','joint-lab','oracle','performance','pre-index',
+                     'reference','screened','faults'))
+    for group in ['reference','optimization','faults']:
+        for path in sorted((ROOT/LATEST/group).rglob('*')):
+            if path.is_file():
+                if path.suffix not in ('.board','.csv','.drl','.gbr','.intent','.json','.svg'):
+                    raise ValueError(path)
+                patterns.append(path.relative_to(ROOT).as_posix())
     for pattern in patterns:
         paths = list(ROOT.glob(pattern))
         if not paths:
@@ -178,6 +193,21 @@ def smoke(archive, work):
     assert json.loads(run(sys.executable,'-S',bundle/'knowledge','decode',
                       '{"mpn":"ERA6AEB104V"}'))['order']=='rule_only'
     print('Offline catalog gates, generated fixtures and revised corner sweeps passed')
+    current=bundle/LATEST
+    supply=json.loads((current/'procurement.json').read_bytes())
+    req=dict(snapshot='market',expected=supply['snapshot'],as_of=supply['as_of'],
+             policy=supply['policy'],op='price_lookup',mpn='TLV9002IDR')
+    assert json.loads(run(exe,'supply',json.dumps(req)))['count']>0
+    del req['mpn'],req['op']
+    req.update(projects=[dict(name='B2',quantity=100,
+        folder=str(next((bundle/NEW/'sensor_gain').glob('*/bom.csv')).parent))])
+    r=json.loads(run(sys.executable,'-S','-X','utf8',bundle/'supply','procurement',json.dumps(req)))
+    assert r['cost']==supply['production']['B2-100']['cost']
+    paths=sorted(current.rglob('search.json'))
+    assert len(paths)>1
+    for path in paths:
+        assert json.loads(run(exe,'designcheck',path.parent))['status']=='verified'
+    print('Portable offline supply, original and replacement evidence replayed',len(paths))
     print('Portable offline intent compilation and replay complete')
 
 

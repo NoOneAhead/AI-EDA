@@ -10,7 +10,14 @@ pub fn model(mpn: &str) -> Res<Option<Value>> {
         if catalog::root()?.join(format!("{mpn}.json")).is_file() {
             return Ok(None);
         }
-        p = crate::knowledge::projection(mpn, "electrical")?;
+        let opt = catalog::root()?
+            .join("options/electrical")
+            .join(format!("{mpn}.json"));
+        p = if opt.is_file() {
+            opt
+        } else {
+            crate::knowledge::projection(mpn, "electrical")?
+        };
     }
     let src = std::fs::read_to_string(&p).map_err(|e| e.to_string())?;
     let digest = hash(&src);

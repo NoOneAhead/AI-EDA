@@ -1,10 +1,26 @@
-# AI-EDA 0.9.0
+# AI-EDA 0.10.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.9.0) · [变更记录](CHANGELOG.md) · [总体架构](docs/architecture-090.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-090.md)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.10.0) · [变更记录](CHANGELOG.md) · [总体架构](docs/architecture-010.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-010.md)
 
-## 从器件资料到可复验的设计
+## 从需求到可供料的 PCB 候选
+
+v0.10.0 将采购条件接入综合。相同的板可以按批量、企业库存、交期和预算重新计价。换料会生成隔离候选，重做适用电气、布局布线和制造检查。程序只生成计划，不连接支付、订单或仓库写入接口。
+
+便携包解压后在根目录运行以下 PowerShell 7 命令。第一条检查公开历史快照的库存证据，第二条重放包括成本、独立基准和新反馈电容的 B2 设计。批量导入和生产成本工具另需 Python 3.11+。
+
+```powershell
+$exe = '.\dist\aieda.exe'
+& $exe supply '{"op":"stock_check","snapshot":"market","mpn":"TLV9002IDR","as_of":1797168660}'
+& $exe designcheck output/v0.10.0/optimization/3
+```
+
+**工程结论**　B2 原需求负载为 100 kΩ。独立基准候选在 2,097,152 个模型组合中未越界。100 块物料历史估价 301.29 美元，原方案 332.99 美元。万板批次仍缺接插件。供应数据来自不同时间和地区，未计完整税费与物流，须重新询价。未打样或实测。
+
+[工程证据](docs/boards-010.md) · [B2 模型](docs/reference-010.md) · [原理图](output/v0.10.0/optimization/3/b69ce85f239b363ff4a6/schematic.svg) · [PCB](output/v0.10.0/optimization/3/b69ce85f239b363ff4a6/board.svg) · [数据覆盖](docs/coverage-010.md) · [Supply 与 BOM IR](docs/ir-010.md) · [成本公式](docs/cost-010.md) · [测试](docs/accuracy-010.md) · [性能](docs/performance-010.md) · [限制](docs/limits-010.md)
+
+## v0.9 历史基准与器件资料
 
 v0.9.0 增加 47 个有来源的完整料号，覆盖 7 类。41 个新增料号可运行限定范围的电气夹具，13 个新增阻容可参与综合、布局和制造候选导出。查询已有模型和生成 PCB 直接运行 Rust 程序。重建资料库时才使用独立的 Python 工具及可选 PDF 解析组件。
 
@@ -186,7 +202,7 @@ use K = Pull(VCC, SCL)
 {
   "mcpServers": {
     "aieda": {
-      "command": "E:/Project/AI-EDA/dist/aieda.exe",
+      "command": "C:/AI-EDA/dist/aieda.exe",
       "args": ["mcp"]
     }
   }

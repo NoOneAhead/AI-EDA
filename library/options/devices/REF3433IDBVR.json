@@ -1,0 +1,88 @@
+{
+  "format": 1,
+  "mpn": "REF3433IDBVR",
+  "revision": "1.0.0",
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/ref34.pdf SBAS804G pp4,6-7,19,24,27 Fig5-1 DBV0006A",
+    "https://www.ti.com/product/REF34/part-details/REF3433IDBVR"
+  ],
+  "document_sha256": "394646f923ae3c20a4bf58fd10c66394ac964fe2a4add3dca95d5bed03e24c3d",
+  "manufacturer": "Texas Instruments",
+  "package": "DBV0006A",
+  "geometry": "sot(6,0.95mm,2.60mm,1.10mm,0.60mm)",
+  "supply_mv": [
+    3800,
+    5500
+  ],
+  "parameters": {
+    "type": "reference",
+    "vout_mv": 3300
+  },
+  "pins": [
+    {
+      "number": 1,
+      "name": "GND_F",
+      "role": "ground_in"
+    },
+    {
+      "number": 2,
+      "name": "GND_S",
+      "role": "ground_in"
+    },
+    {
+      "number": 3,
+      "name": "EN",
+      "role": "input"
+    },
+    {
+      "number": 4,
+      "name": "IN",
+      "role": "power_in"
+    },
+    {
+      "number": 5,
+      "name": "OUT_S",
+      "role": "input"
+    },
+    {
+      "number": 6,
+      "name": "OUT_F",
+      "role": "source(3.3V)"
+    }
+  ],
+  "constraints": {
+    "tie": [
+      [
+        "EN",
+        "IN"
+      ],
+      [
+        "OUT_F",
+        "OUT_S"
+      ],
+      [
+        "GND_F",
+        "GND_S"
+      ]
+    ],
+    "bypass": [
+      {
+        "pin": "IN",
+        "return": "GND_F",
+        "value": "100nF",
+        "center_um": 3000,
+        "trace_um": 4000
+      },
+      {
+        "pin": "OUT_F",
+        "return": "GND_F",
+        "value": "1uF",
+        "center_um": 3000,
+        "trace_um": 4000
+      }
+    ]
+  },
+  "recommended": [
+    "Use REF34xx, NOT the T variant. Local sense only. Verify effective output ceramic 0.1..10uF and settling. Project Vin restricted to 3.8..5.5V."
+  ]
+}

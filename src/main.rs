@@ -25,6 +25,7 @@ mod readback;
 mod route;
 mod space;
 mod stack;
+mod supply;
 mod view;
 mod zones;
 
@@ -38,7 +39,7 @@ use std::{
     process::ExitCode,
 };
 
-const USAGE: &str = "aieda component JSON | design FILE.intent [JSON] | generate FILE.intent [JSON] --out NEW_DIR | designcheck DIR | field JSON | physics FILE JSON | sim FILE [JSON] | simout FILE JSON NEW_DIR | simcheck DIR | synthesize JSON | spec [analog|mcu] | catalog [list|seal MPN|MPN [FIELD]] | footprint SPEC [ROT] | erc FILE | place FILE | eval FILE | profile FILE | stack FILE | quality FILE | space FILE JSON | repair FILE | analyze FILE | edit FILE JSON | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to place, eval, inspect, physics or export to replay a candidate.";
+const USAGE: &str = "aieda supply JSON_OR_FILE_OR_STDIN | component JSON | design FILE.intent [JSON] | generate FILE.intent [JSON] --out NEW_DIR | designcheck DIR | field JSON | physics FILE JSON | sim FILE [JSON] | simout FILE JSON NEW_DIR | simcheck DIR | synthesize JSON | spec [analog|mcu] | catalog [list|seal MPN|MPN [FIELD]] | footprint SPEC [ROT] | erc FILE | place FILE | eval FILE | profile FILE | stack FILE | quality FILE | space FILE JSON | repair FILE | analyze FILE | edit FILE JSON | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to place, eval, inspect, physics or export to replay a candidate.";
 fn cli(args: &[String]) -> Res<Value> {
     let read = |file: &str| -> Res<String> {
         let mut text = String::new();
@@ -88,16 +89,37 @@ fn cli(args: &[String]) -> Res<Value> {
         Snapshot::build(code, None)
     };
     match args {
+        [cmd, arg] if cmd == "supply" => {
+            let mut raw = String::new();
+            if arg.trim_start().starts_with('{') {
+                raw = arg.clone()
+            } else {
+                let r: Box<dyn Read> = if arg == "-" {
+                    Box::new(io::stdin())
+                } else {
+                    Box::new(fs::File::open(arg).map_err(|e| format!("E_IO {e}"))?)
+                };
+                r.take(33554433)
+                    .read_to_string(&mut raw)
+                    .map_err(|e| format!("E_IO {e}"))?;
+            }
+            if raw.len() > 33554432 {
+                return Err("E_LIMIT supply request".into());
+            }
+            supply::query(&serde_json::from_str(&raw).map_err(|e| format!("E_ARGUMENT {e}"))?)
+        }
         [cmd, arg] if cmd == "component" => {
             knowledge::query(&serde_json::from_str(arg).map_err(|e| format!("E_ARGUMENT {e}"))?)
         }
         [cmd, file] if cmd == "design" => design::cli(&read(file)?, "{}"),
+        [cmd, file, arg] if cmd == "design" && arg == "-" => design::cli(&read(file)?, &read("-")?),
         [cmd, file, arg] if cmd == "design" => design::cli(&read(file)?, arg),
         [cmd, file, out, dir] if cmd == "generate" && out == "--out" => {
             design::save(&read(file)?, "{}", Path::new(dir))
         }
         [cmd, file, q, out, dir] if cmd == "generate" && out == "--out" => {
-            design::save(&read(file)?, q, Path::new(dir))
+            let query = if q == "-" { read("-")? } else { q.clone() };
+            design::save(&read(file)?, &query, Path::new(dir))
         }
         [cmd, dir] if cmd == "designcheck" => design::verify(Path::new(dir)),
         [cmd, arg] if cmd == "field" => physics::cli(None, arg),

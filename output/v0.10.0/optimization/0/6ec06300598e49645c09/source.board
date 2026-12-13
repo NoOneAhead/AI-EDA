@@ -1,0 +1,34 @@
+# intent v1, active_lp, dimensions in mm
+board generated = rect(46.000mm,36.000mm) | layers(2)
+rules grid=0.125mm width=0.200mm gap=0.200mm edge=0.400mm via=0.600mm drill=0.300mm angles=45 strategy=balanced
+class rail power width=0.250mm gap=0.200mm = VIN,VCC,GND
+J1 = device("TSW-102-07-G-D") | auto(0.000mm,0mm,13.340mm,36.000mm)
+U1 = device("TLV75533PDBVR") | auto()
+C1 = device("C2012X7R1C225K085AB") | auto()
+C2 = device("C2012X7R1C225K085AB") | auto()
+R1 = device("ERA6AEB104V") | auto()
+R2 = device("ERA6AEB104V") | auto()
+C3 = device("C2012X7R1C105K125AA") | auto()
+R3 = device("ERA6AEB472V") | auto()
+R4 = device("CRCW080510K0FKEA") | auto()
+C4 = device("C0805C104J5RACTU") | auto()
+U2 = device("TLV9002IDR") | auto()
+C5 = device("C2012X7R2A104K125AA") | auto()
+J2 = device("TSW-102-07-G-D") | auto(32.660mm,0mm,46.000mm,36.000mm)
+pin J1.1 = source(5V)
+pin J1.2 = ground
+bypass C1.1 = U1.IN
+bypass C2.1 = U1.OUT
+bypass C5.1 = U2.VDD
+pin J1.3 = output
+net GND = [J1.2,J1.4,U1.GND,C1.2,C2.2,R2.2,C3.2,U2.VSS,C5.2,J2.2,J2.4]
+net IN = [J1.3,R3.1]
+net MID = [R1.2,R2.1,C3.1,U2.INA_P]
+net OUT = [R4.1,C4.1,U2.OUTB,J2.1]
+net REF = [U2.INA_N,U2.OUTA,U2.INB_P,J2.3]
+net S0_n = [R3.2,R4.2,C4.2,U2.INB_N]
+net VCC = [U1.OUT,C2.1,R1.1,U2.VDD,C5.1]
+net VIN = [J1.1,U1.IN,U1.EN,C1.1]
+nc = [U1.4]
+pour GND = bottom
+#@ {"extra":[["SourceR","R","STIM","IN",10.0],["Stimulus","V","STIM","GND",1.65,{"ac":1,"wave":{"amplitude":0.35,"frequency":78.26237921249263,"type":"sine"}}],["Load","R","OUT","GND",100000.0]],"mode":"low frequency linear nominal, external resistive load"}

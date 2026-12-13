@@ -1,0 +1,43 @@
+{
+  "height": 1600,
+  "layers": [
+    {
+      "below": {
+        "er": 4.2,
+        "thickness": 1530
+      },
+      "copper": 35,
+      "cost": 0,
+      "dir": "any",
+      "gap_min": 0,
+      "id": 1,
+      "net": null,
+      "ref": null,
+      "role": "signal",
+      "width_min": 0,
+      "z": 0
+    },
+    {
+      "below": null,
+      "copper": 35,
+      "cost": 0,
+      "dir": "any",
+      "gap_min": 0,
+      "id": 2,
+      "net": null,
+      "ref": null,
+      "role": "signal",
+      "width_min": 0,
+      "z": 1565
+    }
+  ],
+  "unit": "um",
+  "via": {
+    "barrel": 1600,
+    "diameter": 600,
+    "drill": 300,
+    "first": 1,
+    "kind": "through",
+    "last": 2
+  }
+}

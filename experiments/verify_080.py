@@ -37,6 +37,9 @@ def package(row):
     elif mpn in ('ATtiny412-SSN', 'TLV9002IDR'):
         for i in range(8):
             yield (-2700 if i < 4 else 2700), (3-2*min(i, 7-i))*635, 1550, 600, 0
+    elif mpn == "REF3433IDBVR":  # SBAS804G, p27, DBV0006A top view
+        for i in range(6):
+            yield (-1300 if i<3 else 1300), (1-min(i,5-i))*950,1100,600,0
     elif ref.startswith('U'):
         yield from lands({'STM32F103C8T6': 'U1', 'TLV75533PDBVR': 'U2'}[mpn])
     else:
@@ -56,7 +59,7 @@ def decode(folder):
     for row in bom:
         ref = row['Ref']
         path = ROOT/'library'/(row['MPN']+'.json')
-        d = read(path if path.is_file() else ROOT/'library/knowledge/devices'/path.name)
+        d = read(next(p for p in (path, ROOT/'library/knowledge/devices'/path.name, ROOT/'library/options/devices'/path.name) if p.is_file()))
         pin_names[ref] = [s['name'] for s in d['pins']]
         if ref[0] in 'RC':
             assert row['Value'] == d['parameters']['value']
@@ -103,6 +106,9 @@ def analog(intent, bom, nets, row):
         elif p['MPN'] == 'TLV9002IDR':
             assert nets[k, 8] == 'VCC' and nets[k, 4] == 'GND'
             amps.extend([(nets[k, o], nets[k, a], nets[k, b]) for o, a, b in [(1, 3, 2), (7, 5, 6)]])
+        elif p["MPN"] == "REF3433IDBVR":
+            assert [nets[k, i] for i in range(1,7)] == ["GND","GND","VIN","VIN","VREF","VREF"]
+            fixed["VREF"]=3.3
         elif p['MPN'] == 'TLV75533PDBVR':
             assert [nets[k, i] for i in (1, 2, 3, 5)] == ['VIN', 'GND', 'VIN', 'VCC']
         else:

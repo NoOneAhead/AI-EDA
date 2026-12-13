@@ -63,7 +63,7 @@ def verify_case(folder):
         return ref
 
     keys = [
-        find("R", "VCC", midpoint),
+        find("R", "VREF" if "VREF" in nets.values() else "VCC", midpoint),
         find("R", midpoint, "GND"),
         find("R", "IN", minus),
         find("R", "OUT", minus),

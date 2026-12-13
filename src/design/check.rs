@@ -242,6 +242,12 @@ pub fn field(
         q["op"] = json!("coupled");
         q["rails"] = json!([{"source":z["source"][0],"return":z["source"][1],"volts":x.rail,"loads":z["loads"]}]);
     }
+    if let Some(aux) = z.get("reference_rail") {
+        q["rails"]
+            .as_array_mut()
+            .ok_or("E_MISSING reference feed")?
+            .push(aux.clone());
+    }
     if has_load || !watts.as_object().unwrap().is_empty() {
         let v = run("thermal", q)?;
         m["rise"] = v["metrics"]["rise_k"].clone();

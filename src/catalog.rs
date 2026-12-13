@@ -80,8 +80,13 @@ fn path(mpn: &str) -> Res<PathBuf> {
 pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
     let mut file = path(mpn)?;
     if !file.try_exists().map_err(|e| e.to_string())? && !seal {
-        file = crate::knowledge::projection(mpn, "devices")
-            .map_err(|e| format!("E_DEVICE {mpn} {e}"))?;
+        let opt = root()?.join("options/devices").join(format!("{mpn}.json"));
+        file = if opt.is_file() {
+            opt
+        } else {
+            crate::knowledge::projection(mpn, "devices")
+                .map_err(|e| format!("E_DEVICE {mpn} {e}"))?
+        };
     }
     let err = |e| format!("E_DEVICE {mpn} {e}");
     if fs::metadata(&file).map_err(err)?.len() > 131072 {

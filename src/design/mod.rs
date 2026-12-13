@@ -311,7 +311,45 @@ fn run(
     if b.level == "A" || q["op"] == "decompose" {
         return Ok(json!({"status":"decomposed","graph":graph,"graph_us":graph_time}));
     }
-    let stock = Stock::load(&x.raw["parts"])?;
+    let procurement = x
+        .raw
+        .get("sourcing")
+        .map(crate::supply::Context::parse)
+        .transpose()?;
+    let mut stock = Stock::load(&x.raw["parts"])?;
+    let mut goals = x.goals.clone();
+    if let Some(ctx) = &procurement {
+        if b.level != "E" || x.kind != "mcu" && x.raw["tolerance"] != "corners" {
+            return Err("E_SUPPLY require full level E and strict analog corners".into());
+        }
+        let mut available = vec![];
+        for p in stock.all {
+            if ctx.eligible(p.id())? {
+                available.push(p)
+            } else {
+                stock.rejects[p.id()] = json!("supply constraint");
+            }
+        }
+        stock.all = available;
+        let order = match x.raw["sourcing"]["policy"]["objective"]
+            .as_str()
+            .unwrap_or("cash")
+        {
+            "vendors" => "vendor_count",
+            "risk" => "risk_score",
+            "material" => "material_micro",
+            "inventory" => "uncovered_units",
+            "lead_time" => "supply_days",
+            "surplus" => "surplus_units",
+            "local" => "foreign_units",
+            "approved" => "non_avl_units",
+            _ => "purchase_micro",
+        };
+        goals.insert(0, order.into());
+        if order != "purchase_micro" {
+            goals.insert(1, "purchase_micro".into())
+        }
+    }
     let mut log = vec![];
     let search_time = Instant::now();
     let mut queue = if x.kind == "mcu" {
@@ -319,8 +357,53 @@ fn run(
     } else {
         search::generate(x, &stock, b, &mut log)?
     };
+    if let Some(ctx) = &procurement {
+        let mut screened = Vec::new();
+        let mut rejected = vec![];
+        for mut p in queue {
+            let result = ctx.design(&p.notes["parts"])?;
+            let cost = &result["cost"];
+            if cost.is_null() {
+                rejected.push(json!({"topology":p.rule,"shortages":result["shortages"],"issues":result["issues"]}));
+                continue;
+            }
+            for (name, field) in [
+                ("purchase_micro", "cash"),
+                ("material_micro", "material_cost"),
+            ] {
+                if let Some(s) = cost[field].as_str() {
+                    let n = s
+                        .replace('.', "")
+                        .parse::<u64>()
+                        .map_err(|_| "E_LIMIT money")?;
+                    if n > 9_007_199_254_740_991 {
+                        return Err("E_LIMIT sorted price".into());
+                    }
+                    p.metrics[name] = json!(n);
+                }
+            }
+            for (name, field) in [
+                ("vendor_count", "suppliers"),
+                ("risk_score", "risk_score"),
+                ("supply_days", "days"),
+                ("surplus_units", "surplus_units"),
+                ("foreign_units", "foreign_units"),
+                ("non_avl_units", "non_avl_units"),
+            ] {
+                p.metrics[name] = cost[field].clone();
+            }
+            p.metrics["uncovered_units"] = json!(
+                result["coverage"]["needed"].as_u64().unwrap()
+                    - result["coverage"]["used"].as_u64().unwrap()
+            );
+            p.notes["sourcing"] = result;
+            screened.push(p);
+        }
+        log.push(json!({"sourcing_rejected":rejected,"priced":screened.len()}));
+        queue = screened;
+    }
     let parameter_us = search_time.elapsed().as_micros();
-    queue.sort_by(|a, c| sort(&a.metrics, &c.metrics, &x.goals));
+    queue.sort_by(|a, c| sort(&a.metrics, &c.metrics, &goals));
     let mut attempts = vec![];
     let mut rows = vec![];
     let mut first = None;
@@ -410,14 +493,14 @@ fn run(
         }
         attempts.push(attempt)
     }
-    rows.sort_by(|a, c| sort(&a["metrics"], &c["metrics"], &x.goals));
+    rows.sort_by(|a, c| sort(&a["metrics"], &c["metrics"], &goals));
     let mut pareto = vec![];
     for a in &rows {
         if a["status"] == "feasible"
-            && x.goals.iter().all(|k| a["metrics"][k].is_number())
+            && goals.iter().all(|k| a["metrics"][k].is_number())
             && !rows
                 .iter()
-                .any(|c| dominates(&c["metrics"], &a["metrics"], &x.goals))
+                .any(|c| dominates(&c["metrics"], &a["metrics"], &goals))
         {
             pareto.push(a["id"].clone())
         }
@@ -456,6 +539,10 @@ fn run(
         summary["incomplete"] = json!("search budget exhausted, retained rows individually scoped");
     }
     if let Some(row) = rows.first() {
+        if procurement.is_some() {
+            let v = &row["trace"]["sourcing"];
+            summary["sourcing"] = json!({"status":v["status"],"currency":v["currency"],"cost":v["cost"],"snapshot":v["snapshot"],"optimality":v["optimality"],"scope":"procurement of selected BOM only"});
+        }
         summary["best"] = row["id"].clone();
         summary["rule"] = row["topology"].clone();
         summary["metrics"] = row["metrics"].clone();

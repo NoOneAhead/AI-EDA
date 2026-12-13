@@ -27,7 +27,12 @@ pub fn stamp() -> Res<String> {
     Ok(hash(&json!(files).to_string()))
 }
 fn lock(parts: &Value) -> Res<String> {
-    let base = stamp()?;
+    let mut base = stamp()?;
+    if let Some(id) = parts["reference"].as_str() {
+        let dev = catalog::load(id, false)?;
+        let model = electric::board::model(id)?.ok_or("E_MISSING reference")?;
+        base = hash(&json!([base, dev.digest, model["sha256"]]).to_string());
+    }
     if parts["catalog"] != "qualified" {
         return Ok(base);
     }
@@ -167,7 +172,7 @@ impl Engine {
     pub fn request(&mut self, q: &Value, current: Option<&Snapshot>) -> Res<Value> {
         keys(
             q,
-            "op intent level budget seed detail dedup prune id target change freeze role filter catalog corners",
+            "op intent level budget seed detail dedup prune id target change freeze role filter catalog corners reference sourcing",
             "query",
         )?;
         let op = q["op"].as_str().unwrap_or("synthesize");
@@ -220,6 +225,9 @@ impl Engine {
         }
         let mut b = Budget::new(&query)?;
         let t = Instant::now();
+        if let Some(s) = query.get_mut("sourcing") {
+            crate::supply::resolve(s)?
+        }
         let mut effective = query["intent"].clone();
         if let Some(v) = query.get("catalog") {
             if v != "qualified"
@@ -233,6 +241,26 @@ impl Engine {
             }
             effective["parts"]["catalog"] = v.clone();
         }
+        if let Some(v) = query.get("sourcing") {
+            if !effective.is_object()
+                || !v.is_object()
+                || effective.get("sourcing").is_some_and(|old| old != v)
+            {
+                return Err("E_CONFLICT sourcing".into());
+            }
+            effective["sourcing"] = v.clone();
+        }
+        if let Some(reference) = query.get("reference") {
+            if !effective.is_object()
+                || effective.get("parts").is_some_and(|a| !a.is_object())
+                || effective["parts"]
+                    .get("reference")
+                    .is_some_and(|v| v != reference)
+            {
+                return Err("E_CONFLICT reference".into());
+            }
+            effective["parts"]["reference"] = reference.clone();
+        }
         if let Some(strict) = query.get("corners") {
             if strict != true
                 || !effective.is_object()
@@ -243,6 +271,9 @@ impl Engine {
                 return Err("E_ARGUMENT corners may only strengthen tolerance".into());
             }
             effective["tolerance"] = json!("corners");
+        }
+        if let Some(source) = effective.get_mut("sourcing") {
+            crate::supply::resolve(source)?;
         }
         let x = Intent::parse(&effective)?;
         let parse = t.elapsed().as_micros();

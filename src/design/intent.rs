@@ -104,7 +104,7 @@ impl Intent {
     pub fn parse(x: &Value) -> Res<Self> {
         keys(
             x,
-            "version function input output supply rail pass stop temp hard objectives assumptions unknown board parts interfaces mcu tolerance series variables existing",
+            "version function input output supply rail pass stop temp hard objectives assumptions unknown board parts interfaces mcu tolerance series variables existing sourcing",
             "intent",
         )?;
         if x["version"] != 1 {
@@ -252,11 +252,15 @@ impl Intent {
         if let Some(p) = x.get("parts") {
             keys(
                 p,
-                "prefer used forbid allow packages lifecycle require exclude catalog",
+                "prefer used forbid allow packages lifecycle require exclude catalog reference",
                 "parts",
             )?;
             for (key, v) in p.as_object().unwrap() {
-                if key == "catalog" {
+                if key == "reference" {
+                    if !v.is_string() || kind != "conditioner" {
+                        return Err("E_ARGUMENT reference part".into());
+                    }
+                } else if key == "catalog" {
                     if v != "qualified" {
                         return Err("E_ARGUMENT unknown catalog".into());
                     }

@@ -198,6 +198,9 @@ impl Space<'_> {
         let mut params = json!({});
         let mut ports = vec![];
         let mut channels = vec![];
+        if !g.reference() && self.x.raw["parts"].get("reference").is_some() {
+            return Err("E_TARGET reference role absent".into());
+        }
         if g.reference() {
             let mut pairs = vec![];
             for a in s.all.iter().filter(|p| p.role == "R") {
@@ -219,9 +222,45 @@ impl Space<'_> {
                 }
             });
             let (a, b) = pairs.first().ok_or("E_MISSING exact reference ratio")?;
-            let top = h.passive(a, "VCC", "MID", "output.bias")?;
+            let separate = self.x.raw["parts"]["reference"].as_str();
+            let top = h.passive(
+                a,
+                if separate.is_some() { "VREF" } else { "VCC" },
+                "MID",
+                "output.bias",
+            )?;
             let bot = h.passive(b, "MID", "GND", "output.bias")?;
-            h.loads.push(json!({"pin":format!("{top}.1"),"return":format!("{bot}.2"),"amps":self.x.rail/(a.value+b.value)}));
+            let amps = self.x.rail / (a.value + b.value);
+            let load = json!({"pin":format!("{top}.1"),"return":format!("{bot}.2"),"amps":amps});
+            if let Some(id) = separate {
+                let reference = s.get(id)?;
+                let params = &reference.model["parameters"];
+                if reference.role != "reference"
+                    || self.x.supply == self.x.rail
+                    || params["vout_v"] != self.x.rail
+                    || amps > number(&params["rated_a"])?
+                    || !reference.dev.range_mv.is_some_and(|(lo, hi)| {
+                        (lo..=hi).contains(&((1000. * self.x.supply) as u32))
+                    })
+                {
+                    return Err("E_CONFLICT reference operating range".into());
+                }
+                let u = h.add(reference, "V", "precision reference")?;
+                for (pin, net) in [
+                    ("IN", "VIN"),
+                    ("EN", "VIN"),
+                    ("GND_F", "GND"),
+                    ("GND_S", "GND"),
+                    ("OUT_F", "VREF"),
+                    ("OUT_S", "VREF"),
+                ] {
+                    h.wire(&u, pin, net);
+                }
+                h.decouple(&u, reference, s)?;
+                h.notes["reference_rail"] = json!({"source":format!("{u}.OUT_F"),"return":format!("{u}.GND_F"),"volts":self.x.rail,"loads":[load]});
+            } else {
+                h.loads.push(load);
+            }
             h.passive(
                 s.exact("C", 1e-6, self.x.rail)?,
                 "MID",

@@ -89,7 +89,7 @@ pub fn verify(dir: &Path) -> Res<Value> {
             .map_err(|e| format!("E_DIGEST {e}"))
     };
     let seal = parse("seal.json")?;
-    let legacy = seal["version"] == "0.8.0";
+    let legacy = matches!(seal["version"].as_str(), Some("0.8.0" | "0.9.0"));
     if seal["files"] != tree(dir)? || (!legacy && seal["version"] != env!("CARGO_PKG_VERSION")) {
         return Err("E_DIGEST evidence changed or wrong engine".into());
     }
@@ -101,21 +101,21 @@ pub fn verify(dir: &Path) -> Res<Value> {
     if legacy {
         // Rebuild the historical manifest with only its engine stamp changed.
         // Do not whitelist a mismatching digest from the archived report.
-        fn trace_version(v: &mut Value) {
+        fn trace_version(v: &mut Value, version: &Value) {
             match v {
                 Value::Object(m) => {
                     if let Some(t) = m.get_mut("engine")
                         && *t == env!("CARGO_PKG_VERSION")
                     {
-                        *t = json!("0.8.0")
+                        *t = version.clone()
                     }
-                    m.values_mut().for_each(trace_version);
+                    m.values_mut().for_each(|v| trace_version(v, version));
                 }
-                Value::Array(a) => a.iter_mut().for_each(trace_version),
+                Value::Array(a) => a.iter_mut().for_each(|v| trace_version(v, version)),
                 _ => {}
             }
         }
-        trace_version(&mut fresh);
+        trace_version(&mut fresh, &seal["version"]);
         for row in fresh["candidates"]
             .as_array_mut()
             .ok_or("E_DIGEST legacy report")?
@@ -128,7 +128,7 @@ pub fn verify(dir: &Path) -> Res<Value> {
             let mut manifest: Value =
                 serde_json::from_str(&fab::render(&s.d, code, false)?["manifest.json"])
                     .map_err(|e| e.to_string())?;
-            manifest["engine"] = json!("0.8.0");
+            manifest["engine"] = seal["version"].clone();
             row["cam"]["manifest"] = json!(hash(&serde_json::to_string_pretty(&manifest).unwrap()));
         }
     }
