@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "mpn": "BAT54SLT1G",
+  "manufacturer": "onsemi",
+  "package": "SOT23",
+  "geometry": "sot(3,1.90mm,1.95mm,0.95mm,0.56mm)",
+  "revision": "1.0.0",
+  "pins": [
+    {
+      "number": 1,
+      "name": "A",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "K",
+      "role": "passive"
+    },
+    {
+      "number": 3,
+      "name": "MID",
+      "role": "passive"
+    }
+  ],
+  "parameters": {},
+  "constraints": {},
+  "sources": [
+    "https://www.onsemi.com/pdf/datasheet/bat54slt1-d.pdf pp 1-2, case 318 issue AV style 11"
+  ]
+}

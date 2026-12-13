@@ -141,3 +141,32 @@ pub fn report(d: &Design) -> Value {
     let (soft, limits) = b.constraints.evaluate(&d.routes).expect("checked design");
     json!({"scope":"geometry_only","routed_nets":d.routes.len(),"nets":b.nets.len(),"layers":used,"parts":b.parts.len(),"pads":b.pads.len(),"board_area_um2":i64::from(b.size.0)*i64::from(b.size.1),"courtyard_um2":area,"vias":vias,"plated_via_length_um":vias*b.stack.height()as usize,"trace_length_um":d.routes.values().map(Route::length).sum::<i32>(),"soft_penalty_um":soft,"limits":limits,"congestion":crate::constraints::congestion(d),"return":references(b,&d.routes,&d.regions).expect("checked design"),"planes":d.regions.iter().map(|q|json!({"net":q.spec.net,"layer":q.spec.layer,"rectangles":q.rects.len(),"discarded_rectangles":q.removed,"neck_um":q.spec.neck,"area_um2":q.rects.iter().map(|s|i64::from(s.hi.0-s.lo.0)*i64::from(s.hi.1-s.lo.1)).sum::<i64>()})).collect::<Vec<_>>()})
 }
+
+// Keep the format-2 manufacturing evidence identical to the historical schema.
+// Classification is derived only for an explicit review request.
+pub fn classified(d: &Design) -> Value {
+    let mut out = report(d);
+    let b = &d.board;
+    let mut totals = BTreeMap::<&str, u64>::new();
+    for (n, r) in out["return"]["nets"].as_object_mut().unwrap() {
+        let cut = r["interrupted"].as_u64().unwrap();
+        let category = if cut == 0 {
+            "continuous"
+        } else if b.constraints.partner(n).is_some() {
+            "differential"
+        } else if b.stack.paths.get(n).is_some_and(|p| p.priority > 0) {
+            "priority"
+        } else if b.constraints.class(n).is_some_and(|c| c.power) {
+            "supply"
+        } else if r["references"].as_array().is_some_and(|a| a.len() > 1) {
+            "multiple_references"
+        } else {
+            "single_reference"
+        };
+        *totals.entry(category).or_default() += cut;
+        r["category"] = json!(category);
+        r["affected_ppm"] = json!(cut * 1_000_000 / r["segments"].as_u64().unwrap());
+    }
+    out["return"]["cuts_by_category"] = json!(totals);
+    out
+}

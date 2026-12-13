@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "mpn": "C0805C270K5GACTU",
+  "revision": "1.0.0",
+  "level": 2,
+  "validation": "datasheet review, no bench correlation",
+  "scope": "Nominal capacitance. ESR, ESL, bias loss, aging and leakage require measured conditions.",
+  "sources": [
+    "https://search.kemet.com/download/specsheet/C0805C270K5GACTU",
+    "https://product.tdk.com/en/system/files/dam/doc/product/capacitor/ceramic/mlcc/specification/mlccspec_commercial_general_midvoltage_en.pdf C2012 reflow profile"
+  ],
+  "parameters": {
+    "nominal": "27pF",
+    "tolerance": 0.1,
+    "rated_v": 50,
+    "missing": [
+      "esr",
+      "esl",
+      "bias_factor",
+      "leakage"
+    ]
+  }
+}

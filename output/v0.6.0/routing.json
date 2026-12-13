@@ -1,0 +1,571 @@
+{
+  "input": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+  "baseline_exe": "b014662a25ae2cba8c96cfbf69fab8a62609dcb7e8dbc06388f87f728de55bfd",
+  "baseline": {
+    "best": 1,
+    "candidates": [
+      {
+        "changed_nets": 124,
+        "critical_um": 134605,
+        "diff_um": 414,
+        "interruptions": 193,
+        "length_um": 3714583,
+        "max_tile_nets": 15,
+        "nodes": 1081913,
+        "penalty_um": 0,
+        "ripped": 156,
+        "score_um": 4502583,
+        "variant": 1,
+        "vias": 197
+      }
+    ],
+    "failures": [
+      {
+        "code": "E_ROUTE",
+        "cost": {
+          "attempts": 1,
+          "nodes": 1988664,
+          "ripped": 0
+        },
+        "error": "E_ROUTE no path to R30.1 on this grid with existing tracks net=PD14_SRC attempts=1 nodes=1988664 ripped=0 terminal=R30.1 frontier=",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "R30.1",
+        "near_frontier": [],
+        "status": "error",
+        "variant": 0
+      },
+      {
+        "code": "E_CONSTRAINT",
+        "cost": {
+          "attempts": 1,
+          "nodes": 11905,
+          "ripped": 0
+        },
+        "error": "E_CONSTRAINT differential corridor at U1.70 net=DM attempts=1 nodes=11905 ripped=0 terminal=U1.70 frontier=DP,U1.69,U1.67,U1.68,U1.66",
+        "hint": "Check paired nets, spacing and path lengths",
+        "location": "U1.70",
+        "near_frontier": [
+          "DP",
+          "U1.69",
+          "U1.67",
+          "U1.68",
+          "U1.66"
+        ],
+        "status": "error",
+        "variant": 2
+      },
+      {
+        "code": "E_CONSTRAINT",
+        "cost": {
+          "attempts": 1,
+          "nodes": 18071,
+          "ripped": 0
+        },
+        "error": "E_CONSTRAINT differential corridor at U1.71 net=DP attempts=1 nodes=18071 ripped=0 terminal=U1.71 frontier=C14.1,U1.75,VC2,V33,DM,U1.74",
+        "hint": "Check paired nets, spacing and path lengths",
+        "location": "U1.71",
+        "near_frontier": [
+          "C14.1",
+          "U1.75",
+          "VC2",
+          "V33",
+          "DM",
+          "U1.74"
+        ],
+        "status": "error",
+        "variant": 3
+      },
+      {
+        "code": "E_ROUTE",
+        "cost": {
+          "attempts": 1,
+          "nodes": 2224413,
+          "ripped": 0
+        },
+        "error": "E_ROUTE no path to R30.1 on this grid with existing tracks net=PD14_SRC attempts=1 nodes=2224413 ripped=0 terminal=R30.1 frontier=RXD,TXD",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "R30.1",
+        "near_frontier": [
+          "RXD",
+          "TXD"
+        ],
+        "status": "error",
+        "variant": 4
+      },
+      {
+        "code": "E_ROUTE",
+        "cost": {
+          "attempts": 2,
+          "nodes": 1067674,
+          "ripped": 68
+        },
+        "error": "E_ROUTE no path to C5.1 on this grid with existing tracks net=V33 attempts=2 nodes=1067674 ripped=68 terminal=C5.1 frontier=GND,PC13,PC0_SRC,PC14,PC2_SRC,HSE_IN,HSE_OUT,U1.9",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "C5.1",
+        "near_frontier": [
+          "GND",
+          "PC13",
+          "PC0_SRC",
+          "PC14",
+          "PC2_SRC",
+          "HSE_IN",
+          "HSE_OUT",
+          "U1.9"
+        ],
+        "status": "error",
+        "variant": 5
+      },
+      {
+        "code": "E_ROUTE",
+        "cost": {
+          "attempts": 1,
+          "nodes": 2162499,
+          "ripped": 0
+        },
+        "error": "E_ROUTE no path to R30.1 on this grid with existing tracks net=PD14_SRC attempts=1 nodes=2162499 ripped=0 terminal=R30.1 frontier=",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "R30.1",
+        "near_frontier": [],
+        "status": "error",
+        "variant": 6
+      },
+      {
+        "code": "E_CONSTRAINT",
+        "cost": {
+          "attempts": 1,
+          "nodes": 10706,
+          "ripped": 0
+        },
+        "error": "E_CONSTRAINT differential corridor at U1.70 net=DM attempts=1 nodes=10706 ripped=0 terminal=U1.70 frontier=DP,U1.67,U1.68,U1.69,U1.66",
+        "hint": "Check paired nets, spacing and path lengths",
+        "location": "U1.70",
+        "near_frontier": [
+          "DP",
+          "U1.67",
+          "U1.68",
+          "U1.69",
+          "U1.66"
+        ],
+        "status": "error",
+        "variant": 7
+      }
+    ],
+    "pareto": [
+      1
+    ],
+    "release": false,
+    "route_solves": 8,
+    "status": "ranked",
+    "tried": 8,
+    "via_cost_um": 4000
+  },
+  "current": {
+    "best": 1,
+    "candidates": [
+      {
+        "changed_nets": 124,
+        "critical_um": 134605,
+        "diff_um": 414,
+        "interruptions": 193,
+        "length_um": 3714583,
+        "max_tile_nets": 15,
+        "nodes": 1081913,
+        "penalty_um": 0,
+        "ripped": 156,
+        "score_um": 4502583,
+        "variant": 1,
+        "vias": 197
+      },
+      {
+        "changed_nets": 124,
+        "critical_um": 133133,
+        "diff_um": 328,
+        "interruptions": 192,
+        "length_um": 3773616,
+        "max_tile_nets": 15,
+        "nodes": 958063,
+        "penalty_um": 0,
+        "ripped": 136,
+        "score_um": 4525616,
+        "variant": 3,
+        "vias": 188
+      },
+      {
+        "changed_nets": 124,
+        "critical_um": 129943,
+        "diff_um": 414,
+        "interruptions": 183,
+        "length_um": 3775819,
+        "max_tile_nets": 13,
+        "nodes": 1329546,
+        "penalty_um": 0,
+        "ripped": 194,
+        "score_um": 4559819,
+        "variant": 0,
+        "vias": 196
+      },
+      {
+        "changed_nets": 124,
+        "critical_um": 134691,
+        "diff_um": 328,
+        "interruptions": 189,
+        "length_um": 3789020,
+        "max_tile_nets": 12,
+        "nodes": 998654,
+        "penalty_um": 0,
+        "ripped": 204,
+        "score_um": 4645020,
+        "variant": 2,
+        "vias": 214
+      }
+    ],
+    "failures": [
+      {
+        "code": "E_ROUTE",
+        "cost": {
+          "attempts": 4,
+          "nodes": 2014201,
+          "ripped": 184
+        },
+        "error": "E_ROUTE no path to C5.1 on this grid with existing tracks net=V33 attempts=4 nodes=2014201 ripped=184 terminal=C5.1 frontier=PC15,PC14,PC0_SRC,HSE_IN,HSE_OUT,U1.9,U1.10,U1.12",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "C5.1",
+        "near_frontier": [
+          "PC15",
+          "PC14",
+          "PC0_SRC",
+          "HSE_IN",
+          "HSE_OUT",
+          "U1.9",
+          "U1.10",
+          "U1.12"
+        ],
+        "status": "error",
+        "variant": 4
+      },
+      {
+        "code": "E_ROUTE",
+        "cost": {
+          "attempts": 4,
+          "nodes": 1716243,
+          "ripped": 130
+        },
+        "error": "E_ROUTE no path to C5.1 on this grid with existing tracks net=V33 attempts=4 nodes=1716243 ripped=130 terminal=C5.1 frontier=PC0_SRC,PC14,HSE_IN,HSE_OUT,U1.9,U1.10,U1.12,U1.8",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "C5.1",
+        "near_frontier": [
+          "PC0_SRC",
+          "PC14",
+          "HSE_IN",
+          "HSE_OUT",
+          "U1.9",
+          "U1.10",
+          "U1.12",
+          "U1.8"
+        ],
+        "status": "error",
+        "variant": 5
+      },
+      {
+        "code": "E_ROUTE",
+        "cost": {
+          "attempts": 4,
+          "nodes": 1927051,
+          "ripped": 136
+        },
+        "error": "E_ROUTE no path to C5.1 on this grid with existing tracks net=V33 attempts=4 nodes=1927051 ripped=136 terminal=C5.1 frontier=PC14,HSE_IN,HSE_OUT,PC0_SRC,U1.9,U1.10,U1.12,U1.8",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "C5.1",
+        "near_frontier": [
+          "PC14",
+          "HSE_IN",
+          "HSE_OUT",
+          "PC0_SRC",
+          "U1.9",
+          "U1.10",
+          "U1.12",
+          "U1.8"
+        ],
+        "status": "error",
+        "variant": 6
+      },
+      {
+        "code": "E_ROUTE",
+        "cost": {
+          "attempts": 4,
+          "nodes": 1879323,
+          "ripped": 135
+        },
+        "error": "E_ROUTE no path to C5.1 on this grid with existing tracks net=V33 attempts=4 nodes=1879323 ripped=135 terminal=C5.1 frontier=PC14,PC0_SRC,HSE_IN,HSE_OUT,U1.9,U1.10,U1.12,U1.8",
+        "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+        "location": "C5.1",
+        "near_frontier": [
+          "PC14",
+          "PC0_SRC",
+          "HSE_IN",
+          "HSE_OUT",
+          "U1.9",
+          "U1.10",
+          "U1.12",
+          "U1.8"
+        ],
+        "status": "error",
+        "variant": 7
+      }
+    ],
+    "pareto": [
+      1,
+      3,
+      0,
+      2
+    ],
+    "release": false,
+    "route_solves": 8,
+    "status": "ranked",
+    "tried": 8,
+    "via_cost_um": 4000
+  },
+  "CAM": {
+    "1": {
+      "layers": 6,
+      "terminals": 362,
+      "nets": 124,
+      "holes": 305,
+      "vias": 197,
+      "copper_objects": 6162,
+      "copper_strokes": 1045,
+      "silk": 199,
+      "connectivity": "pass",
+      "geometry": "pass",
+      "mask_paste": "pass",
+      "outline": "pass",
+      "silk_vs_mask": "pass",
+      "tracks_hash": "c1df6282d81ea93a0e14d76d984fe67ced692ffbf6dbf83fba663039a364e5d1"
+    },
+    "3": {
+      "layers": 6,
+      "terminals": 362,
+      "nets": 124,
+      "holes": 296,
+      "vias": 188,
+      "copper_objects": 6152,
+      "copper_strokes": 1089,
+      "silk": 199,
+      "connectivity": "pass",
+      "geometry": "pass",
+      "mask_paste": "pass",
+      "outline": "pass",
+      "silk_vs_mask": "pass",
+      "tracks_hash": "5a2fb3749ba34f789202f744a5e27f537f1046e1ebb0a22f4ffc740ce7ca6951"
+    },
+    "0": {
+      "layers": 6,
+      "terminals": 362,
+      "nets": 124,
+      "holes": 304,
+      "vias": 196,
+      "copper_objects": 6240,
+      "copper_strokes": 1074,
+      "silk": 199,
+      "connectivity": "pass",
+      "geometry": "pass",
+      "mask_paste": "pass",
+      "outline": "pass",
+      "silk_vs_mask": "pass",
+      "tracks_hash": "b99316c0896caa2c14629b2e7360cefe608200d4738fa41abd89ef9b75cea2da"
+    },
+    "2": {
+      "layers": 6,
+      "terminals": 362,
+      "nets": 124,
+      "holes": 322,
+      "vias": 214,
+      "copper_objects": 6480,
+      "copper_strokes": 1137,
+      "silk": 199,
+      "connectivity": "pass",
+      "geometry": "pass",
+      "mask_paste": "pass",
+      "outline": "pass",
+      "silk_vs_mask": "pass",
+      "tracks_hash": "553f59c552821a6e50519f9dea4ebbad0e7c4ad5078c97f55262714862cb123f"
+    }
+  },
+  "alternatives": {
+    "candidates": [
+      {
+        "cost": {
+          "attempts": 1,
+          "cached_rows": 261,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 0,
+          "mode": "local",
+          "moved": 1,
+          "nodes": 8349,
+          "plane_taps": 0,
+          "reused": 8,
+          "ripped": 0,
+          "same_segments": 116,
+          "searches": 2,
+          "spliced": [
+            "MID"
+          ],
+          "total": 10,
+          "trimmed": 0
+        },
+        "delta": {
+          "electrical": false,
+          "fill": true,
+          "length_um": 1075,
+          "nets": [
+            "MID",
+            "V33"
+          ],
+          "parts": [
+            "R1"
+          ],
+          "removed_nets": [],
+          "removed_parts": [],
+          "rules": false,
+          "vias": -1
+        },
+        "distance_um": 176.7766952966369,
+        "edits": [
+          {
+            "at_um": [
+              14375,
+              17625
+            ],
+            "id": "R1"
+          }
+        ]
+      },
+      {
+        "cost": {
+          "attempts": 1,
+          "cached_rows": 351,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 0,
+          "mode": "local",
+          "moved": 1,
+          "nodes": 4,
+          "plane_taps": 0,
+          "reused": 8,
+          "ripped": 0,
+          "same_segments": 132,
+          "searches": 2,
+          "spliced": [
+            "V33",
+            "MID"
+          ],
+          "total": 10,
+          "trimmed": 0
+        },
+        "delta": {
+          "electrical": false,
+          "fill": false,
+          "length_um": 250,
+          "nets": [
+            "MID",
+            "V33"
+          ],
+          "parts": [
+            "R1"
+          ],
+          "removed_nets": [],
+          "removed_parts": [],
+          "rules": false,
+          "vias": 0
+        },
+        "distance_um": 250.0,
+        "edits": [
+          {
+            "at_um": [
+              14250,
+              17500
+            ],
+            "id": "R1"
+          }
+        ]
+      }
+    ],
+    "commit": false,
+    "failures": [
+      {
+        "at_um": [
+          14500,
+          17500
+        ],
+        "reason": "E_OVERLAP R1 at Pt(14500, 17500) "
+      },
+      {
+        "at_um": [
+          14625,
+          17500
+        ],
+        "reason": "E_OVERLAP R1 at Pt(14625, 17500) "
+      },
+      {
+        "at_um": [
+          14500,
+          17625
+        ],
+        "reason": "E_OVERLAP R1 at Pt(14500, 17625) "
+      },
+      {
+        "at_um": [
+          14500,
+          17375
+        ],
+        "reason": "E_OVERLAP R1 at Pt(14500, 17375) "
+      },
+      {
+        "at_um": [
+          14625,
+          17625
+        ],
+        "reason": "E_OVERLAP R1 at Pt(14625, 17625) "
+      },
+      {
+        "at_um": [
+          14625,
+          17375
+        ],
+        "reason": "E_OVERLAP R1 at Pt(14625, 17375) "
+      },
+      {
+        "at_um": [
+          14375,
+          17375
+        ],
+        "reason": "E_OVERLAP R1 at Pt(14375, 17375) "
+      },
+      {
+        "at_um": [
+          14750,
+          17500
+        ],
+        "reason": "E_OVERLAP R1 at Pt(14750, 17500) "
+      },
+      {
+        "at_um": [
+          14500,
+          17750
+        ],
+        "reason": "E_OVERLAP R1 at Pt(14500, 17750) "
+      },
+      {
+        "at_um": [
+          14500,
+          17250
+        ],
+        "reason": "E_OVERLAP R1 at Pt(14500, 17250) "
+      }
+    ],
+    "rev": 1,
+    "status": "candidate",
+    "us": 49451
+  }
+}

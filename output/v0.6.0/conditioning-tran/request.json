@@ -1,0 +1,1 @@
+{"out":"ADC","step":"2us","stop":"30ms","method":"trap","current":"VinSig","checks":[{"metric":"peak_v","max":2.15},{"metric":"min_v","min":1.15}],"op":"tran"}

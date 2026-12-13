@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "mpn": "TLV9002IDR",
+  "revision": "1.0.0",
+  "level": 2,
+  "validation": "datasheet review, no bench correlation",
+  "scope": "3.3 V screening. 100 dB assumed from 1.8 V, 10k load row. Rail bounds only. No output current transfer to supply, offset, noise, GBW, swing or slew model.",
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/tlv9002.pdf Rev R dual D pinout, Table 7, D0008A land pattern"
+  ],
+  "parameters": {
+    "temperature_c": [
+      -40,
+      125
+    ],
+    "supply_v": [
+      1.8,
+      5.5
+    ],
+    "iq_per_ch_a": 6e-05
+  },
+  "branches": [
+    {
+      "suffix": "A",
+      "type": "amp",
+      "p": "OUTA",
+      "n": "VSS",
+      "cp": "INA_P",
+      "cn": "INA_N",
+      "value": 100000,
+      "min_v": 0.0,
+      "max_v": 3.3
+    },
+    {
+      "suffix": "B",
+      "type": "amp",
+      "p": "OUTB",
+      "n": "VSS",
+      "cp": "INB_P",
+      "cn": "INB_N",
+      "value": 100000,
+      "min_v": 0.0,
+      "max_v": 3.3
+    },
+    {
+      "type": "load",
+      "suffix": "IQ",
+      "p": "VDD",
+      "n": "VSS",
+      "value": 0.00012
+    }
+  ]
+}

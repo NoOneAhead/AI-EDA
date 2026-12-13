@@ -1,4 +1,4 @@
-"""Standalone CAM gate for the five 0.5.0 fixtures. Requires Gerbonara and Shapely 2."""
+"""Independent CAM gate for multilayer and signal conditioning fixtures. Requires Gerbonara and Shapely 2."""
 import csv
 import json
 import sys
@@ -42,7 +42,28 @@ def f405():
     return e
 
 
-def pads(ref, high):
+def analog_netlist():
+    # Independently transcribed signal chain, in physical pin order.
+    return dict(J1="VIN GND VIN GND", J2="SENSOR GND - GND", J3="ADC GND REF GND V33 GND",
+                U1="VIN GND VIN - V33", U2="REF REF MID GND REF INV FILTER V33",
+                D1="GND V33 CLAMP", R1="V33 MID", R2="MID GND", R3="SENSOR CLAMP",
+                R4="CLAMP INV", R5="INV FILTER", R6="FILTER ADC", C1="VIN GND",
+                C2="V33 GND", C3="V33 GND", C4="MID GND", C5="CLAMP GND",
+                C6="INV FILTER", C7="ADC GND")
+
+
+def pads(ref, high, analog=False):
+    if analog:
+        if ref == "U2":  # TI D0008A
+            for side in (-1, 1):
+                for i in range(4):
+                    yield 2700*side, (1270*i-1905)*side, 1550, 600, 0
+        elif ref == "D1":  # onsemi case 318 style 11
+            for x, y in ((-975, 950), (-975, -950), (975, 0)):
+                yield x, y, 950, 560, 0
+        else:
+            yield from lands({"U1": "U2", "J3": "J4"}.get(ref, ref))
+        return
     if high and ref == "U1":  # DS8626 fig.78
         for side in range(4):
             for i in range(25):
@@ -52,7 +73,7 @@ def pads(ref, high):
         yield from lands("U2" if ref == "U3" else "J6" if ref[0] == "J" and int(ref[1:]) > 6 else ref)
 
 
-def terminals(root, high, coupon):
+def terminals(root, high, coupon, analog=False):
     if coupon:
         for i, (x, y, net) in enumerate([(1, 10, "H"), (19, 10, "H"), (10, 19, "V"), (10, 1, "V"),
                                          (4, 6, "GND"), (4, 4, "PWR"), (16, 16, "GND"), (16, 14, "PWR")]):
@@ -63,15 +84,15 @@ def terminals(root, high, coupon):
         placed = list(csv.DictReader(f))
     with (root / "bom.csv").open(encoding="utf-8", newline="") as f:
         bom = list(csv.DictReader(f))
-    expected = f405() if high else oracle()
+    expected = analog_netlist() if analog else f405() if high else oracle()
     assert len(placed) == len(bom) == len(expected) and all(p["MPN"] for p in bom)
     assert set(expected) == {p["Ref"] for p in placed} == {p["Ref"] for p in bom}
     erc = json.loads((root / "erc.json").read_bytes())
-    assert erc["status"] == "pass" and len(erc["bypass"]) == (16 if high else 9)
+    assert erc["status"] == "pass" and len(erc["bypass"]) == (3 if analog else 16 if high else 9)
     roles = {p["pin"]: p["net"] for p in erc["pins"]}
     for p in placed:
         ref, angle = p["Ref"], int(p["Angle_ccw"])
-        for i, ((x, y, w, h, hole), net) in enumerate(zip(pads(ref, high), expected[ref].split(), strict=True), 1):
+        for i, ((x, y, w, h, hole), net) in enumerate(zip(pads(ref, high, analog), expected[ref].split(), strict=True), 1):
             pin = f"{ref}.{i}"
             assert roles.pop(pin) == (None if net == "-" else net), pin
             assert p["Side"] == "Top" and p["Mount"] == ("THT" if hole else "SMT")
@@ -87,9 +108,10 @@ def check(root, key=None):
     key = key or root.name
     if key == 'f405-clock':
         key = 'f405'
-    n = {"stm32": 2, "stm32-4": 4, "f405": 6, "coupon6": 6, "coupon8": 8}[key]
+    analog = key == "conditioner"
+    n = {"conditioner": 2, "stm32": 2, "stm32-4": 4, "f405": 6, "coupon6": 6, "coupon8": 8}[key]
     high, coupon = key == "f405", key.startswith("coupon")
-    size = (20, 20) if coupon else (98, 86) if high else (64, 56)
+    size = (46, 36) if analog else (20, 20) if coupon else (98, 86) if high else (64, 56)
     stack = json.loads((root / "stackup.json").read_bytes())
     assert [c["id"] for c in stack["layers"]] == list(range(1, n+1))
     assert stack["via"]["first"] == 1 and stack["via"]["last"] == n and stack["via"]["kind"] == "through"
@@ -104,7 +126,7 @@ def check(root, key=None):
     expected = {k: Counter() for k in films}
     expected_holes, tracks = Counter(), Counter()
     labels = {}
-    for x, y, w, h, hole, circle, net in terminals(root, high, coupon):
+    for x, y, w, h, hole, circle, net in terminals(root, high, coupon, analog):
         assert (x, y) not in labels
         labels[x, y] = net
         for layer in filenames if hole else filenames[:1]:
@@ -115,7 +137,7 @@ def check(root, key=None):
             expected_holes[x, y, hole] += 1
         elif not circle:
             expected["F_Paste"][x, y, w, h, False] += 1
-    assert len(labels) == (8 if coupon else 362 if high else 165)
+    assert len(labels) == (56 if analog else 8 if coupon else 362 if high else 165)
     vias = 0
     art = json.loads((root / "routes.json").read_bytes())
     for net, route in art["routes"].items():

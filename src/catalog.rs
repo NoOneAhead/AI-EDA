@@ -22,7 +22,7 @@ pub struct Device {
     pub raw: Value,
     pub digest: String,
 }
-fn root() -> Res<PathBuf> {
+pub(crate) fn root() -> Res<PathBuf> {
     if let Some(p) = env::var_os("AIEDA_LIBRARY") {
         return Ok(PathBuf::from(p));
     }

@@ -1,0 +1,635 @@
+{
+  "reference": "** ngspice-41 : Circuit level simulation program",
+  "time": "ms, cold process including JSON/file I/O",
+  "cases": [
+    {
+      "case": "divider",
+      "native_ms": 11.4932,
+      "ngspice_ms": 28.3683,
+      "matched_points": 1,
+      "abs_V_A": [
+        2.220446049250313e-16,
+        0.0
+      ],
+      "relative_V_A": [
+        1.1102230246251568e-16,
+        0.0
+      ],
+      "relative_floor_V_A": [
+        1e-09,
+        1e-12
+      ],
+      "native": {
+        "iterations": 1,
+        "kcl_a": 0.0,
+        "kvl_v": 0.0,
+        "lu_hits": 0,
+        "nodes": 2,
+        "nonzero": 6,
+        "order": 3,
+        "scaled_residual": 0.0,
+        "solves": 1
+      },
+      "source": {
+        "parts": [
+          [
+            "Vin",
+            "V",
+            "i",
+            "0",
+            5
+          ],
+          [
+            "r",
+            "R",
+            "i",
+            "o",
+            1500
+          ],
+          [
+            "t",
+            "R",
+            "o",
+            "0",
+            1000
+          ]
+        ],
+        "temp_c": 25,
+        "analysis": {}
+      },
+      "deck": "same network divider\n.options tnom=25 temp=25 reltol=1e-10 abstol=1e-15 vntol=1e-12\nVin i 0 5\nR1 i o 1500\nR2 o 0 1000\n.control\nset wr_singlescale\nset numdgt=16\nop\nwrdata ref.dat v(o) i(Vin)\nquit\n.endc\n.end\n",
+      "within_50uV_50nA": true,
+      "interpolated_points": 1
+    },
+    {
+      "case": "diode",
+      "native_ms": 10.7016,
+      "ngspice_ms": 26.0606,
+      "matched_points": 1,
+      "abs_V_A": [
+        2.365309679230876e-07,
+        7.167605085844908e-10
+      ],
+      "relative_V_A": [
+        3.361010884737541e-07,
+        9.110483232137349e-08
+      ],
+      "relative_floor_V_A": [
+        1e-09,
+        1e-12
+      ],
+      "native": {
+        "iterations": 12,
+        "kcl_a": 2.7755575615628914e-17,
+        "kvl_v": 0.0,
+        "lu_hits": 0,
+        "nodes": 2,
+        "nonzero": 6,
+        "order": 3,
+        "scaled_residual": 8.673617379450353e-17,
+        "solves": 1
+      },
+      "source": {
+        "parts": [
+          [
+            "Vin",
+            "V",
+            "i",
+            "0",
+            3.3
+          ],
+          [
+            "r",
+            "R",
+            "i",
+            "o",
+            330
+          ],
+          [
+            "D",
+            "D",
+            "o",
+            "0",
+            1e-14,
+            {
+              "n_factor": 1
+            }
+          ]
+        ],
+        "temp_c": 25,
+        "analysis": {}
+      },
+      "deck": "same network diode\n.options tnom=25 temp=25 reltol=1e-10 abstol=1e-15 vntol=1e-12\nVin i 0 3.3\nR1 i o 330\nD1 o 0 junction\n.model junction D(IS=1e-14 N=1)\n.control\nset wr_singlescale\nset numdgt=16\nop\nwrdata ref.dat v(o) i(Vin)\nquit\n.endc\n.end\n",
+      "within_50uV_50nA": true,
+      "interpolated_points": 1
+    },
+    {
+      "case": "RC ramp be2e-07",
+      "native_ms": 24.8801,
+      "ngspice_ms": 134.4199,
+      "matched_points": 10001,
+      "abs_V_A": [
+        9.04728399330132e-05,
+        9.047284193293339e-08
+      ],
+      "relative_V_A": [
+        0.9990535906312366,
+        9.994266759383059e-05
+      ],
+      "relative_floor_V_A": [
+        1e-09,
+        1e-12
+      ],
+      "native": {
+        "iterations": 10001,
+        "kcl_a": 4.440892098500626e-16,
+        "kvl_v": 0.0,
+        "lu_hits": 9983,
+        "nodes": 2,
+        "nonzero": 6,
+        "order": 3,
+        "scaled_residual": 1.0629433053162381e-16,
+        "solves": 10001
+      },
+      "source": {
+        "parts": [
+          [
+            "Vin",
+            "V",
+            "i",
+            "0",
+            0,
+            {
+              "wave": {
+                "type": "pwl",
+                "points": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0.0001,
+                    1
+                  ],
+                  [
+                    0.002,
+                    1
+                  ]
+                ]
+              }
+            }
+          ],
+          [
+            "r",
+            "R",
+            "i",
+            "o",
+            1000
+          ],
+          [
+            "c",
+            "C",
+            "o",
+            "0",
+            1e-06
+          ]
+        ],
+        "temp_c": 25,
+        "analysis": {
+          "op": "tran",
+          "method": "be",
+          "step": 2e-07,
+          "stop": 0.002,
+          "out": "o",
+          "current": "Vin",
+          "waveform": true
+        }
+      },
+      "deck": "same network RC ramp be2e-07\n.options tnom=25 temp=25 reltol=1e-10 abstol=1e-15 vntol=1e-12\nVin i 0 PWL(0 0 100u 1 2m 1)\nR1 i o 1000\nC1 o 0 1u\n.control\nset wr_singlescale\nset numdgt=16\ntran 200n 2m 0 100n\nwrdata ref.dat v(o) i(Vin)\nquit\n.endc\n.end\n",
+      "within_50uV_50nA": false,
+      "interpolated_points": 10001
+    },
+    {
+      "case": "RC ramp be5e-08",
+      "native_ms": 81.8925,
+      "ngspice_ms": 107.4612,
+      "matched_points": 40001,
+      "abs_V_A": [
+        2.262091824061646e-05,
+        2.262091874070688e-08
+      ],
+      "relative_V_A": [
+        0.9959288659610912,
+        2.4988305273280845e-05
+      ],
+      "relative_floor_V_A": [
+        1e-09,
+        1e-12
+      ],
+      "native": {
+        "iterations": 40001,
+        "kcl_a": 1.7763568394002505e-15,
+        "kvl_v": 0.0,
+        "lu_hits": 39983,
+        "nodes": 2,
+        "nonzero": 6,
+        "order": 3,
+        "scaled_residual": 1.0228322362639915e-16,
+        "solves": 40001
+      },
+      "source": {
+        "parts": [
+          [
+            "Vin",
+            "V",
+            "i",
+            "0",
+            0,
+            {
+              "wave": {
+                "type": "pwl",
+                "points": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0.0001,
+                    1
+                  ],
+                  [
+                    0.002,
+                    1
+                  ]
+                ]
+              }
+            }
+          ],
+          [
+            "r",
+            "R",
+            "i",
+            "o",
+            1000
+          ],
+          [
+            "c",
+            "C",
+            "o",
+            "0",
+            1e-06
+          ]
+        ],
+        "temp_c": 25,
+        "analysis": {
+          "op": "tran",
+          "method": "be",
+          "step": 5e-08,
+          "stop": 0.002,
+          "out": "o",
+          "current": "Vin",
+          "waveform": true
+        }
+      },
+      "deck": "same network RC ramp be5e-08\n.options tnom=25 temp=25 reltol=1e-10 abstol=1e-15 vntol=1e-12\nVin i 0 PWL(0 0 100u 1 2m 1)\nR1 i o 1000\nC1 o 0 1u\n.control\nset wr_singlescale\nset numdgt=16\ntran 200n 2m 0 100n\nwrdata ref.dat v(o) i(Vin)\nquit\n.endc\n.end\n",
+      "within_50uV_50nA": true,
+      "interpolated_points": 40001
+    },
+    {
+      "case": "RC ramp trap2e-07",
+      "native_ms": 25.5714,
+      "ngspice_ms": 126.2194,
+      "matched_points": 10001,
+      "abs_V_A": [
+        1.998653411891488e-07,
+        1.998653411897963e-10
+      ],
+      "relative_V_A": [
+        0.9990535906312366,
+        9.994266759383059e-05
+      ],
+      "relative_floor_V_A": [
+        1e-09,
+        1e-12
+      ],
+      "native": {
+        "iterations": 10001,
+        "kcl_a": 8.881784197001252e-16,
+        "kvl_v": 0.0,
+        "lu_hits": 9981,
+        "nodes": 2,
+        "nonzero": 6,
+        "order": 3,
+        "scaled_residual": 9.065235548319265e-17,
+        "solves": 10001
+      },
+      "source": {
+        "parts": [
+          [
+            "Vin",
+            "V",
+            "i",
+            "0",
+            0,
+            {
+              "wave": {
+                "type": "pwl",
+                "points": [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0.0001,
+                    1
+                  ],
+                  [
+                    0.002,
+                    1
+                  ]
+                ]
+              }
+            }
+          ],
+          [
+            "r",
+            "R",
+            "i",
+            "o",
+            1000
+          ],
+          [
+            "c",
+            "C",
+            "o",
+            "0",
+            1e-06
+          ]
+        ],
+        "temp_c": 25,
+        "analysis": {
+          "op": "tran",
+          "method": "trap",
+          "step": 2e-07,
+          "stop": 0.002,
+          "out": "o",
+          "current": "Vin",
+          "waveform": true
+        }
+      },
+      "deck": "same network RC ramp trap2e-07\n.options tnom=25 temp=25 reltol=1e-10 abstol=1e-15 vntol=1e-12\nVin i 0 PWL(0 0 100u 1 2m 1)\nR1 i o 1000\nC1 o 0 1u\n.control\nset wr_singlescale\nset numdgt=16\ntran 200n 2m 0 100n\nwrdata ref.dat v(o) i(Vin)\nquit\n.endc\n.end\n",
+      "within_50uV_50nA": true,
+      "interpolated_points": 10001
+    },
+    {
+      "case": "RC ac",
+      "native_ms": 9.4656,
+      "ngspice_ms": 28.2407,
+      "matched_points": 501,
+      "abs_V_A": [
+        3.4201356859385445e-15,
+        3.457993100591689e-18
+      ],
+      "relative_V_A": [
+        1.639433008134258e-14,
+        6.745321994582857e-14
+      ],
+      "relative_floor_V_A": [
+        1e-09,
+        1e-12
+      ],
+      "native": {
+        "iterations": 502,
+        "kcl_a": 2.42434975903054e-19,
+        "kvl_v": 0.0,
+        "lu_hits": 0,
+        "nodes": 2,
+        "nonzero": 6,
+        "order": 3,
+        "scaled_residual": 1.2121748789091826e-16,
+        "solves": 502
+      },
+      "source": {
+        "parts": [
+          [
+            "Vin",
+            "V",
+            "i",
+            "0",
+            0,
+            {
+              "ac": 1
+            }
+          ],
+          [
+            "r",
+            "R",
+            "i",
+            "o",
+            1000
+          ],
+          [
+            "c",
+            "C",
+            "o",
+            "0",
+            1e-06
+          ]
+        ],
+        "temp_c": 25,
+        "analysis": {
+          "op": "ac",
+          "out": "o",
+          "in": "i",
+          "start": 1,
+          "stop": 100000.0,
+          "points": 501,
+          "current": "Vin",
+          "waveform": true
+        }
+      },
+      "deck": "same network RC ac\n.options tnom=25 temp=25 reltol=1e-10 abstol=1e-15 vntol=1e-12\nVin i 0 DC 0 AC 1\nR1 i o 1000\nC1 o 0 1u\n.control\nset wr_singlescale\nset numdgt=16\nac dec 100 1 100k\nwrdata ref.dat v(o) i(Vin)\nquit\n.endc\n.end\n",
+      "within_50uV_50nA": true,
+      "interpolated_points": 501
+    },
+    {
+      "case": "conditioner dc",
+      "native_ms": 15.7671,
+      "ngspice_ms": 21.5775,
+      "matched_points": 1,
+      "abs_V_A": [
+        4.929834318545545e-12,
+        6.532318089225164e-18
+      ],
+      "relative_V_A": [
+        2.9908803477406015e-12,
+        2.177491824319806e-09
+      ],
+      "relative_floor_V_A": [
+        1e-09,
+        1e-12
+      ],
+      "native": {
+        "iterations": 3,
+        "kcl_a": 2.168404344971009e-19,
+        "kvl_v": 0.0,
+        "lu_hits": 0,
+        "nodes": 9,
+        "nonzero": 33,
+        "order": 14,
+        "scaled_residual": 8.213817081798858e-17,
+        "solves": 1
+      },
+      "source": {
+        "example": "conditioner.board",
+        "sha256": "2409c8e88c9d2936e6588b94f096d75bfba2a504af191f6e27994d297cce140e",
+        "analysis": {
+          "op": "dc",
+          "select": [
+            "v:ADC",
+            "i:VinSig"
+          ]
+        }
+      },
+      "deck": "same network conditioner dc\n.options tnom=25 temp=25 reltol=1e-10 abstol=1e-15 vntol=1e-12\nVin sensor 0 DC 1.65 AC 1 SIN(1.65 0.5 100)\nVreg rail 0 3.3\nR1 rail mid 10k\nR2 mid 0 10k\nC4 mid 0 1u\nEA ref 0 mid ref 100000\nR3 sensor clamp 1k\nDlow 0 clamp bat\nDhigh clamp rail bat\n.model bat D(IS=1.4678208122852015e-08 N=1.0142099316456)\nC5 clamp 0 100n\nR4 clamp inv 10k\nEB filt 0 ref inv 100000\nR5 inv filt 10k\nC6 inv filt 100n\nR6 filt o 1k\nC7 o 0 100n\nRload o 0 1meg\n.control\nset wr_singlescale\nset numdgt=16\nop\nwrdata ref.dat v(o) i(Vin)\nquit\n.endc\n.end\n",
+      "within_50uV_50nA": true,
+      "interpolated_points": 1
+    },
+    {
+      "case": "conditioner ac",
+      "native_ms": 24.3408,
+      "ngspice_ms": 26.3098,
+      "matched_points": 1001,
+      "abs_V_A": [
+        1.8844908305362477e-09,
+        1.886450879579887e-12
+      ],
+      "relative_V_A": [
+        2.075094752013155e-09,
+        2.075073933944666e-08
+      ],
+      "relative_floor_V_A": [
+        1e-09,
+        1e-12
+      ],
+      "native": {
+        "iterations": 1004,
+        "kcl_a": 4.87890977618477e-19,
+        "kvl_v": 2.300044577115328e-11,
+        "lu_hits": 0,
+        "nodes": 9,
+        "nonzero": 34,
+        "order": 14,
+        "scaled_residual": 2.2504306553370098e-11,
+        "solves": 1002
+      },
+      "source": {
+        "example": "conditioner.board",
+        "sha256": "2409c8e88c9d2936e6588b94f096d75bfba2a504af191f6e27994d297cce140e",
+        "analysis": {
+          "op": "ac",
+          "out": "ADC",
+          "in": "SENSOR",
+          "start": 1,
+          "stop": 10000.0,
+          "points": 1001,
+          "current": "VinSig",
+          "waveform": true
+        }
+      },
+      "deck": "same network conditioner ac\n.options tnom=25 temp=25 reltol=1e-10 abstol=1e-15 vntol=1e-12\nVin sensor 0 DC 1.65 AC 1 SIN(1.65 0.5 100)\nVreg rail 0 3.3\nR1 rail mid 10k\nR2 mid 0 10k\nC4 mid 0 1u\nEA ref 0 mid ref 100000\nR3 sensor clamp 1k\nDlow 0 clamp bat\nDhigh clamp rail bat\n.model bat D(IS=1.4678208122852015e-08 N=1.0142099316456)\nC5 clamp 0 100n\nR4 clamp inv 10k\nEB filt 0 ref inv 100000\nR5 inv filt 10k\nC6 inv filt 100n\nR6 filt o 1k\nC7 o 0 100n\nRload o 0 1meg\n.control\nset wr_singlescale\nset numdgt=16\nac dec 250 1 10k\nwrdata ref.dat v(o) i(Vin)\nquit\n.endc\n.end\n",
+      "within_50uV_50nA": true,
+      "interpolated_points": 1001
+    },
+    {
+      "case": "conditioner tran 1e-05",
+      "native_ms": 61.034,
+      "ngspice_ms": 214.6496,
+      "matched_points": 3001,
+      "abs_V_A": [
+        1.055150272732952e-05,
+        1.314448259044317e-07
+      ],
+      "relative_V_A": [
+        6.418883228064602e-06,
+        0.04391752990404254
+      ],
+      "relative_floor_V_A": [
+        1e-09,
+        1e-12
+      ],
+      "native": {
+        "iterations": 6003,
+        "kcl_a": 1.9474981523270873e-17,
+        "kvl_v": 5.820766091346741e-11,
+        "lu_hits": 2985,
+        "nodes": 9,
+        "nonzero": 34,
+        "order": 14,
+        "scaled_residual": 2.2694729798011264e-16,
+        "solves": 3001
+      },
+      "source": {
+        "example": "conditioner.board",
+        "sha256": "2409c8e88c9d2936e6588b94f096d75bfba2a504af191f6e27994d297cce140e",
+        "analysis": {
+          "op": "tran",
+          "out": "ADC",
+          "current": "VinSig",
+          "method": "trap",
+          "step": 1e-05,
+          "stop": 0.03,
+          "waveform": true
+        }
+      },
+      "deck": "same network conditioner tran 1e-05\n.options tnom=25 temp=25 reltol=1e-7 abstol=1e-13 vntol=1e-9 method=gear maxord=2\nVin sensor 0 DC 1.65 AC 1 SIN(1.65 0.5 100)\nVreg rail 0 3.3\nR1 rail mid 10k\nR2 mid 0 10k\nC4 mid 0 1u\nEA ref 0 mid ref 100000\nR3 sensor clamp 1k\nDlow 0 clamp bat\nDhigh clamp rail bat\n.model bat D(IS=1.4678208122852015e-08 N=1.0142099316456)\nC5 clamp 0 100n\nR4 clamp inv 10k\nEB filt 0 ref inv 100000\nR5 inv filt 10k\nC6 inv filt 100n\nR6 filt o 1k\nC7 o 0 100n\nRload o 0 1meg\n.control\nset wr_singlescale\nset numdgt=16\ntran 10u 30m 0 1u\nwrdata ref.dat v(o) i(Vin)\nquit\n.endc\n.end\n",
+      "within_50uV_50nA": false,
+      "interpolated_points": 3001
+    },
+    {
+      "case": "conditioner tran 2e-06",
+      "native_ms": 241.6209,
+      "ngspice_ms": 191.7779,
+      "matched_points": 15001,
+      "abs_V_A": [
+        3.8709052585517156e-07,
+        5.9350963558554395e-09
+      ],
+      "relative_V_A": [
+        2.3580795172164165e-07,
+        0.009496799480481542
+      ],
+      "relative_floor_V_A": [
+        1e-09,
+        1e-12
+      ],
+      "native": {
+        "iterations": 30003,
+        "kcl_a": 1.26179448833863e-15,
+        "kvl_v": 8.731149137020111e-11,
+        "lu_hits": 14985,
+        "nodes": 9,
+        "nonzero": 34,
+        "order": 14,
+        "scaled_residual": 2.689515538298024e-16,
+        "solves": 15001
+      },
+      "source": {
+        "example": "conditioner.board",
+        "sha256": "2409c8e88c9d2936e6588b94f096d75bfba2a504af191f6e27994d297cce140e",
+        "analysis": {
+          "op": "tran",
+          "out": "ADC",
+          "current": "VinSig",
+          "method": "trap",
+          "step": 2e-06,
+          "stop": 0.03,
+          "waveform": true
+        }
+      },
+      "deck": "same network conditioner tran 2e-06\n.options tnom=25 temp=25 reltol=1e-7 abstol=1e-13 vntol=1e-9 method=gear maxord=2\nVin sensor 0 DC 1.65 AC 1 SIN(1.65 0.5 100)\nVreg rail 0 3.3\nR1 rail mid 10k\nR2 mid 0 10k\nC4 mid 0 1u\nEA ref 0 mid ref 100000\nR3 sensor clamp 1k\nDlow 0 clamp bat\nDhigh clamp rail bat\n.model bat D(IS=1.4678208122852015e-08 N=1.0142099316456)\nC5 clamp 0 100n\nR4 clamp inv 10k\nEB filt 0 ref inv 100000\nR5 inv filt 10k\nC6 inv filt 100n\nR6 filt o 1k\nC7 o 0 100n\nRload o 0 1meg\n.control\nset wr_singlescale\nset numdgt=16\ntran 10u 30m 0 1u\nwrdata ref.dat v(o) i(Vin)\nquit\n.endc\n.end\n",
+      "within_50uV_50nA": true,
+      "interpolated_points": 15001
+    }
+  ]
+}

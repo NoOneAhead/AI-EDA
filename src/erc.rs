@@ -291,6 +291,12 @@ pub fn analyze(
         .filter(|(_, role)| **role == CapOut)
         .map(|(id, _)| b.pad(id).unwrap().net.clone())
         .collect::<BTreeSet<_>>();
+    let outputs: BTreeSet<_> = b
+        .pads
+        .iter()
+        .filter(|p| e.roles.get(&p.id) == Some(&Output))
+        .map(|p| p.net.as_str())
+        .collect();
     let mut bias = BTreeSet::new();
     let mut caps = vec![];
     for p in &b.parts {
@@ -310,7 +316,7 @@ pub fn analyze(
                         .or_default()
                         .push(p.id.clone());
                     bias.insert(other.net.clone());
-                } else if returns.contains(&rail.net) {
+                } else if returns.contains(&rail.net) || outputs.contains(rail.net.as_str()) {
                     bias.insert(other.net.clone());
                 }
             } else if p.kind == "C0805"

@@ -11,6 +11,7 @@ use std::{
 
 #[derive(Default)]
 pub struct Session {
+    lab: crate::electric::Lab,
     rev: u64,
     batch: Option<explore::Batch>,
     serial: u64,
@@ -39,9 +40,9 @@ fn schema() -> Value {
         tool("explore","Rank 1..8 independent variants of the current revision or supplied code, no state change. Pick with eval batch + variant until the next edit or exploration. Lower via_cost_um favors short paths.",
             json!({"base":base,"code":string,"count":{"type":"integer","minimum":1,"maximum":8},"via_cost_um":{"type":"integer","minimum":0,"maximum":1000000}}),&[]),
         tool("eval","Use edits [{id,at_um:[x,y],rot,value}] with base for local changes. Optional preview, delta for compact output or branch for a named candidate. Compile a .board code string or patch (assignment name -> new RHS). Use batch + variant without code or patch to select a stored candidate, or variant to rebuild. After first eval pass current base revision. Invalid edits are atomic. Use optimize {objective,limit,trials,freeze} to apply only a verified improvement. Inspect topic=example for syntax.",
-            json!({"optimize":{"type":"object"},"edits":edits,"preview":{"type":"boolean"},"delta":{"type":"boolean"},"branch":string,"batch":{"type":"integer","minimum":1},"variant":{"type":"integer","minimum":0,"maximum":7},"code":string,"patch":{"type":"object","additionalProperties":string},"base":base}),&[]),
-        tool("inspect","Read current part/net by target, a board index, or topic=example/analog/mcu/catalog/expanded/source/work/constraints/congestion/footprint/stack/quality/space. Space takes query {op: net|via|region|near|distance|impact|compare|hotspots|optimize|repair,...} in micrometres. Catalog takes mpn + optional field (pin.NAME); footprint takes geometry + rotation.",
-             json!({"query":{"type":"object"},"target":string,"geometry":string,"rotation":{"enum":[0,90,180,270]},"mpn":string,"field":string,"topic":{"enum":["example","analog","mcu","catalog","expanded","source","work","congestion","constraints","footprint","stack","quality","space"]}}),&[]),
+            json!({"electrical":{"type":"object"},"optimize":{"type":"object"},"edits":edits,"preview":{"type":"boolean"},"delta":{"type":"boolean"},"branch":string,"batch":{"type":"integer","minimum":1},"variant":{"type":"integer","minimum":0,"maximum":7},"code":string,"patch":{"type":"object","additionalProperties":string},"base":base}),&[]),
+        tool("inspect","Read current part/net by target, a board index, or topic=example/analog/mcu/catalog/expanded/source/work/constraints/congestion/footprint/stack/quality/space. Electrical takes query {op, circuit, set, checks, commit, base, compare}, or {board:true,op} on current PCB. Electrical lab revision is lab_rev. Space takes query {op: net|via|region|near|distance|impact|compare|hotspots|optimize|repair,...} in micrometres. Catalog takes mpn + optional field (pin.NAME); footprint takes geometry + rotation.",
+             json!({"query":{"type":"object"},"target":string,"geometry":string,"rotation":{"enum":[0,90,180,270]},"mpn":string,"field":string,"topic":{"enum":["example","analog","mcu","catalog","expanded","source","work","congestion","constraints","footprint","stack","quality","space","electrical"]}}),&[]),
         tool("tx","checkpoint, undo, rollback, compare, checkout or drop a snapshot at base. Tag required except undo.",
             json!({"action":{"enum":["checkpoint","rollback","undo","compare","drop","checkout"]},"tag":string,"base":base}),&["action","base"]),
         tool("export","Write candidate CAM files in a new child directory of the server working directory. Optional SVG.",
@@ -63,8 +64,17 @@ impl Session {
     fn run(&mut self, tool: &str, args: &Value) -> Res<Value> {
         let allowed: &[&str] = match tool {
             "eval" => &[
-                "code", "patch", "base", "variant", "batch", "optimize", "edits", "preview",
-                "delta", "branch",
+                "code",
+                "patch",
+                "base",
+                "variant",
+                "batch",
+                "optimize",
+                "edits",
+                "preview",
+                "delta",
+                "branch",
+                "electrical",
             ],
             "erc" => &["base", "code", "patch"],
             "explore" => &["code", "count", "via_cost_um", "base"],
@@ -221,6 +231,7 @@ impl Session {
                     && semantic.is_none()
                     && branch.is_none()
                     && let Some(old) = self.current.as_ref()
+                    && args.get("electrical").is_none()
                     && old.code == code
                 {
                     return Ok(json!({"rev":self.rev,"status":"unchanged"}));
@@ -245,6 +256,19 @@ impl Session {
                 let mut report = next.summary();
                 if compact {
                     report = json!({"status":"candidate","delta":next.diff(self.snapshot()?),"cost":next.cost(),"constraints":report["constraints"],"erc":next.d.board.electrical.status()});
+                }
+                if let Some(q) = args.get("electrical") {
+                    if !matches!(q["op"].as_str(), Some("dc" | "tran" | "ac" | "measure"))
+                        || q.get("set").is_some()
+                        || q.get("synthesize").is_some()
+                    {
+                        return Err("E_QUERY use board edits for conditional commit".into());
+                    }
+                    let result = self.lab.board(&next, q)?;
+                    if result["status"] != "pass" {
+                        return Ok(json!({"status":"fail","committed":false,"electrical":result}));
+                    }
+                    report["electrical"] = result;
                 }
                 if hit {
                     report["from_explore"] = json!(true)
@@ -315,8 +339,20 @@ impl Session {
                             text(args, "geometry")?,
                             &number("rotation", 0)?.to_string(),
                         )?,
+                        "electrical" => {
+                            let q = &args["query"];
+                            let r = if q["op"] == "pcb" {
+                                crate::electric::physical(self.snapshot()?, q)
+                            } else if q["board"] == true {
+                                self.lab
+                                    .board(self.current.as_deref().ok_or("E_EMPTY eval first")?, q)
+                            } else {
+                                self.lab.request(q)
+                            };
+                            r.unwrap_or_else(|e| crate::electric::error(&e))
+                        }
                         "stack" => self.snapshot()?.d.board.stack.report(),
-                        "quality" => crate::quality::report(&self.snapshot()?.d),
+                        "quality" => crate::quality::classified(&self.snapshot()?.d),
                         "space" if args["query"]["op"] == "repair" => {
                             crate::space::repair(text(&args["query"], "code")?, &args["query"])?
                         }

@@ -452,6 +452,8 @@ pub fn verify_dir(dir: &Path) -> Res<Value> {
     }
     let b = if m["format"] == 1 {
         crate::lang::archived(&files["source.board"])?
+    } else if m["engine"] == "0.5.0" {
+        crate::lang::regional(&files["source.board"])?
     } else {
         crate::lang::parse(&files["source.board"])?
     };

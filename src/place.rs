@@ -17,6 +17,7 @@ struct Layout<'a> {
     diversify: bool,
     hints: std::collections::BTreeMap<String, Pt>,
     guided: bool,
+    pair_guide: bool,
 }
 pub(crate) fn validate(pads: &[Pad], r: &Rules) -> Res<()> {
     for (i, pad) in pads.iter().enumerate() {
@@ -84,6 +85,42 @@ impl Layout<'_> {
         let guide = if active {
             let Pt(w, h) = hi.minus(lo);
             let shift = [Pt(0, 0), Pt(w / 16, 0), Pt(0, h / 16), Pt(-w / 16, -h / 16)][v as usize];
+            // A bounded two-by-two placement sweep towards the common far end
+            // of a constrained pair. The shorter axis follows the target quadrant.
+            let common = wiring.iter().find_map(|(net, pins, _)| {
+                if !self.pair_guide || pins.len() != 2 {
+                    return None;
+                }
+                let mate = self.board.constraints.partner(net.as_ref()?)?.0;
+                let other = &wiring.iter().find(|w| w.0.as_deref() == Some(mate))?.1;
+                let owners = |terms: &[&str]| {
+                    terms
+                        .iter()
+                        .filter_map(|id| id.split_once('.').map(|x| x.0.to_owned()))
+                        .collect::<std::collections::BTreeSet<_>>()
+                };
+                let pair = owners(pins);
+                if pair.len() != 2 || !pair.contains(&p.id) || pair != owners(other) {
+                    return None;
+                }
+                self.hints.get(pair.iter().find(|s| **s != p.id)?).copied()
+            });
+            let shift = if let Some(target) = common {
+                let delta = target.minus(Pt((hi.0 + lo.0) / 2, (hi.1 + lo.1) / 2));
+                let direction = |d: i32| if d < 0 { -1 } else { 1 };
+                let (advance, side) = [(2, 0), (1, 0), (1, 1), (2, 1)][v as usize];
+                let (x, y) = if delta.0.abs() >= delta.1.abs() {
+                    (advance, side)
+                } else {
+                    (side, advance)
+                };
+                Pt(
+                    direction(delta.0) * x * w / 16,
+                    direction(delta.1) * y * h / 16,
+                )
+            } else {
+                shift
+            };
             Some(Pt((lo.0 + hi.0) / 2, (lo.1 + hi.1) / 2).plus(shift))
         } else {
             None
@@ -323,12 +360,18 @@ impl Layout<'_> {
         Ok(())
     }
 }
+#[derive(Clone, Copy, PartialEq)]
+pub enum Profile {
+    Classic,
+    Regional,
+    Coupled,
+}
 pub fn solve(
     b: &mut Board,
     mut parts: Vec<(Part, Placement)>,
     wiring: &[Wire<'_>],
     mut locks: std::collections::BTreeMap<String, (Pt, i32)>,
-    archived: bool,
+    profile: Profile,
 ) -> Res<()> {
     parts.sort_by_key(|(p, pose)| match pose {
         Placement::Fixed(_) => 0,
@@ -373,7 +416,8 @@ pub fn solve(
         .collect();
     let mut layout = Layout {
         hints,
-        guided: b.rules.optimize && !archived,
+        guided: b.rules.optimize && profile != Profile::Classic,
+        pair_guide: profile == Profile::Coupled,
         board: b,
         bodies: vec![],
         budget: 2_000_000,

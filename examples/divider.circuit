@@ -1,0 +1,8 @@
+{
+  "parts": [
+    ["Vin","V","in","0","5V",{"supply":true}],
+    ["R1","R","in","out","15k",{"rated_w":0.125}],
+    ["R2","R","out","0","10k",{"rated_w":0.125}]
+  ],
+  "analysis":{"op":"dc","select":["v:out","supply_a:Vin"],"checks":[{"metric":"v:out","min":1.95,"max":2.05}]}
+}

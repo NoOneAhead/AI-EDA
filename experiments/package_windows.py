@@ -17,7 +17,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = tomllib.loads((ROOT / 'Cargo.toml').read_text(encoding='utf-8'))['package']['version']
 OUTPUT = Path('output') / ('v' + VERSION)
-CASES = ['analog', 'crossing', 'filter', 'filter4', 'mcu', 'quad', 'stm32', 'stm32-4', 'f405', 'coupon6', 'coupon8', 'f405-clock']
+CASES = ['analog', 'crossing', 'filter', 'filter4', 'mcu', 'quad', 'stm32', 'stm32-4', 'f405', 'coupon6', 'coupon8', 'f405-clock', 'conditioner']
 BIN = Path('dist/aieda.exe')
 
 
@@ -28,13 +28,14 @@ def package(dest):
         raise ValueError('Expected x86-64 PE executable')
     entries = {BIN.as_posix(): binary}
     patterns = ['README.md', 'CHANGELOG.md', 'docs/*.md', 'library/*.json', 'library/*.sha256',
-                'examples/*.board', 'examples/edit_session.py', 'experiments/bench_040.py',
+                'library/electrical/*.json', 'library/electrical/*.sha256',
+                'examples/*.board', 'examples/*.circuit', 'examples/edit_session.py', 'experiments/*_060.py', 'experiments/bench_040.py',
                 'experiments/check_exports.py', 'experiments/verify_stm32.py',
                 'experiments/validate_incremental.py', 'experiments/bench_050.py',
                 'experiments/verify_050.py', 'experiments/validate_050.py',
                 'experiments/compare_050.py', 'experiments/search_lab_050.py',
                 'experiments/review_050.py',
-                f'{OUTPUT.as_posix()}/*.json', f'{OUTPUT.as_posix()}/*.png',
+                f'{OUTPUT.as_posix()}/*.json', f'{OUTPUT.as_posix()}/*.png', f'{OUTPUT.as_posix()}/conditioning-*/*',
                 f'{OUTPUT.as_posix()}/experiments/*.json*']
     patterns.extend(f'{OUTPUT.as_posix()}/{case}/*' for case in CASES)
     for pattern in patterns:
@@ -78,11 +79,26 @@ def smoke(archive, work):
     for mpn in names:
         assert json.loads(run(exe, 'catalog', mpn))['mpn'] == mpn
     run(sys.executable, '-I', '-S', bundle / 'examples/edit_session.py')
-    print(f'Validated {len(names)} models and the stdio MCP session')
+    electrical = bundle / 'library/electrical'
+    models = sorted(electrical.glob('*.json'))
+    for path in models:
+        assert path.stem in names
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == path.with_suffix('.sha256').read_text().strip()
+        assert json.loads(path.read_bytes())['mpn'] == path.stem
+    print(f'Validated {len(names)} devices, {len(models)} electrical records and the stdio MCP session')
     assert json.loads(run(exe, 'stack', bundle / 'examples/f405.board'))['via']['last'] == 6
     net = json.loads(run(exe, 'space', bundle / 'examples/coupon8.board',
                          '{"op":"net","net":"V"}'))
     assert net['layers'] == [1, 6] and net['vias'] == 2
+    assert json.loads(run(exe, 'sim', bundle/'examples/rc.circuit'))['status']=='pass'
+    assert json.loads(run(exe, 'sim', bundle/'examples/divider.circuit'))['status']=='pass'
+    assert json.loads(run(exe, 'sim', bundle/'examples/f405.board'))['status']=='unknown'
+    goal = json.dumps(dict(goal='divider', vin=5, target=2, resistors=[10000,15000]))
+    assert json.loads(run(exe, 'synthesize', goal))['status']=='pass'
+    for kind in ('ac','tran'):
+        path=bundle/OUTPUT/('conditioning-'+kind)
+        assert json.loads(run(exe, 'simcheck', path))['analysis_status']=='pass'
+    print('Verified standalone numerical examples and replay of both sampled signals')
     total = 0
     for case in CASES:
         src, _, variant = case.partition('-v')

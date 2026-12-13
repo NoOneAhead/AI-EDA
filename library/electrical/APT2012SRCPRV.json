@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "mpn": "APT2012SRCPRV",
+  "revision": "1.0.0",
+  "level": 1,
+  "validation": "datasheet review, no bench correlation",
+  "scope": "Forward point at 20 mA, not a low-current curve. Require explicit forward-voltage scenario.",
+  "sources": [
+    "https://www.kingbrightusa.com/images/catalog/SPEC/APT2012SRCPRV.pdf p.1"
+  ],
+  "parameters": {
+    "vf_v": {
+      "nominal": 1.85,
+      "max": 2.5,
+      "at_a": 0.02
+    }
+  },
+  "led": [
+    "A",
+    "K"
+  ]
+}

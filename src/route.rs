@@ -1154,7 +1154,11 @@ pub fn timed(b: Board, prev: Option<&Design>, timing: &mut serde_json::Value) ->
             (
                 !b.constraints.related(n).any(|_| true),
                 power,
-                if b.variant >= 4 { -span } else { span },
+                if b.variant >= 4 && !b.constraints.top.contains(n) {
+                    -span
+                } else {
+                    span
+                },
             )
         });
     }
@@ -1189,6 +1193,7 @@ pub fn timed(b: Board, prev: Option<&Design>, timing: &mut serde_json::Value) ->
     };
     let mut todo = BTreeSet::new();
     let mut strict_caps = BTreeSet::new();
+    let mut reopened = BTreeSet::new();
     for attempt in 0..local + rounds {
         let negotiate = b.rules.optimize && attempt >= local;
         if negotiate && attempt == local {
@@ -1231,7 +1236,42 @@ pub fn timed(b: Board, prev: Option<&Design>, timing: &mut serde_json::Value) ->
                 done.insert(name.clone(), r);
                 continue;
             }
-            match grid.route(&b.nets[name], &mut budget, &mut search) {
+            let mut attempt_route = grid.route(&b.nets[name], &mut budget, &mut search);
+            // An earlier top-only escape may become a wall when a higher
+            // priority rail is ripped up. Re-open lower priority escapes once
+            // in this round. They must be routed again before conflict checks.
+            if negotiate
+                && attempt_route
+                    .as_ref()
+                    .is_err_and(|e| e.starts_with("E_ROUTE"))
+                && let Some(policy) = b.stack.paths.get(name)
+                && reopened.insert(name.clone())
+            {
+                let victims = done
+                    .keys()
+                    .filter(|n| {
+                        b.constraints.top.contains(*n)
+                            && b.stack
+                                .paths
+                                .get(*n)
+                                .is_some_and(|p| p.priority < policy.priority)
+                            && b.constraints.partner(n).is_none()
+                    })
+                    .cloned()
+                    .collect::<Vec<_>>();
+                if !victims.is_empty() {
+                    work.ripped += victims.len();
+                    for n in victims {
+                        done.remove(&n);
+                        todo.insert(n);
+                    }
+                    let mut retry = Grid::new(&b, &done, name);
+                    retry.pressure = grid.pressure;
+                    retry.strict_caps.clone_from(&strict_caps);
+                    attempt_route = retry.route(&b.nets[name], &mut budget, &mut search)
+                }
+            }
+            match attempt_route {
                 Ok(r) => {
                     done.insert(name.clone(), r);
                 }
@@ -1274,6 +1314,9 @@ pub fn timed(b: Board, prev: Option<&Design>, timing: &mut serde_json::Value) ->
         }
         if negotiate {
             todo = conflicts(&b, &done, &mut search);
+            // Round order alternates. A victim already visited in reverse
+            // order stays pending until its route actually exists.
+            todo.extend(order.iter().filter(|n| !done.contains_key(*n)).cloned());
             // A legal clearance solution can still detour around a costly
             // negotiated cell on a bypass link. Give those short paths
             // precedence in another round; never discount a physical block.

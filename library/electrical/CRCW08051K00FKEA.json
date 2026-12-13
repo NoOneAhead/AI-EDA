@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "mpn": "CRCW08051K00FKEA",
+  "revision": "1.0.0",
+  "level": 2,
+  "validation": "datasheet review, no bench correlation",
+  "scope": "Nominal R. P70, no high-temperature derating curve.",
+  "sources": [
+    "https://www.vishay.com/docs/20035/dcrcwe3.pdf pp.3 and 11 CRCW0805 e3"
+  ],
+  "parameters": {
+    "nominal": "1k",
+    "tolerance": 0.01,
+    "rated_w": 0.25,
+    "rated_v": 150
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "format": 1,
+  "mpn": "TLV9002IDR",
+  "manufacturer": "Texas Instruments",
+  "package": "D0008A",
+  "geometry": "soic(8,1.27mm,5.40mm,1.55mm,0.60mm)",
+  "revision": "1.0.0",
+  "pins": [
+    {
+      "number": 1,
+      "name": "OUTA",
+      "role": "output"
+    },
+    {
+      "number": 2,
+      "name": "INA_N",
+      "role": "input"
+    },
+    {
+      "number": 3,
+      "name": "INA_P",
+      "role": "input"
+    },
+    {
+      "number": 4,
+      "name": "VSS",
+      "role": "ground_in"
+    },
+    {
+      "number": 5,
+      "name": "INB_P",
+      "role": "input"
+    },
+    {
+      "number": 6,
+      "name": "INB_N",
+      "role": "input"
+    },
+    {
+      "number": 7,
+      "name": "OUTB",
+      "role": "output"
+    },
+    {
+      "number": 8,
+      "name": "VDD",
+      "role": "power_in"
+    }
+  ],
+  "parameters": {},
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VDD",
+        "return": "VSS",
+        "value": "100nF",
+        "center_um": 3500,
+        "trace_um": 4500
+      }
+    ]
+  },
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/tlv9002.pdf Rev R dual D pinout, Table 7, D0008A land pattern"
+  ],
+  "supply_mv": [
+    1800,
+    5500
+  ]
+}

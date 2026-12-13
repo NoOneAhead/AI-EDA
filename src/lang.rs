@@ -244,16 +244,29 @@ pub(crate) fn compile(text: &str, logic_only: bool) -> Res<Board> {
     timed(text, logic_only, &mut serde_json::Value::Null)
 }
 pub fn timed(text: &str, logic_only: bool, timing: &mut serde_json::Value) -> Res<Board> {
-    compile_version(text, logic_only, timing, false)
+    compile_version(text, logic_only, timing, place::Profile::Coupled)
 }
 pub fn archived(text: &str) -> Res<Board> {
-    compile_version(text, false, &mut serde_json::Value::Null, true)
+    compile_version(
+        text,
+        false,
+        &mut serde_json::Value::Null,
+        place::Profile::Classic,
+    )
+}
+pub fn regional(text: &str) -> Res<Board> {
+    compile_version(
+        text,
+        false,
+        &mut serde_json::Value::Null,
+        place::Profile::Regional,
+    )
 }
 fn compile_version(
     text: &str,
     logic_only: bool,
     timing: &mut serde_json::Value,
-    archived: bool,
+    archived: place::Profile,
 ) -> Res<Board> {
     let start = std::time::Instant::now();
     use crate::{catalog, erc, modules};

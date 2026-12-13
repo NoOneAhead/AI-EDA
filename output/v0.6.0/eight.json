@@ -1,0 +1,444 @@
+{
+  "stm32": {
+    "sha256": "869538e7654dd6a4a815d86068616a59d300bb660690e57920e56b2435d7ef14",
+    "result": {
+      "best": 5,
+      "candidates": [
+        {
+          "changed_nets": 45,
+          "critical_um": 24257,
+          "diff_um": 0,
+          "interruptions": 0,
+          "length_um": 1398172,
+          "max_tile_nets": 12,
+          "nodes": 1142460,
+          "penalty_um": 0,
+          "ripped": 155,
+          "score_um": 1650172,
+          "variant": 5,
+          "vias": 63
+        },
+        {
+          "changed_nets": 45,
+          "critical_um": 24257,
+          "diff_um": 0,
+          "interruptions": 0,
+          "length_um": 1400183,
+          "max_tile_nets": 12,
+          "nodes": 3825337,
+          "penalty_um": 23163,
+          "ripped": 206,
+          "score_um": 1675346,
+          "variant": 1,
+          "vias": 63
+        },
+        {
+          "changed_nets": 45,
+          "critical_um": 24239,
+          "diff_um": 0,
+          "interruptions": 0,
+          "length_um": 1404741,
+          "max_tile_nets": 13,
+          "nodes": 5817481,
+          "penalty_um": 0,
+          "ripped": 294,
+          "score_um": 1696741,
+          "variant": 7,
+          "vias": 73
+        },
+        {
+          "changed_nets": 45,
+          "critical_um": 24511,
+          "diff_um": 0,
+          "interruptions": 0,
+          "length_um": 1469313,
+          "max_tile_nets": 15,
+          "nodes": 3735719,
+          "penalty_um": 0,
+          "ripped": 221,
+          "score_um": 1733313,
+          "variant": 2,
+          "vias": 66
+        },
+        {
+          "changed_nets": 45,
+          "critical_um": 23636,
+          "diff_um": 0,
+          "interruptions": 0,
+          "length_um": 1432525,
+          "max_tile_nets": 11,
+          "nodes": 2700420,
+          "penalty_um": 0,
+          "ripped": 228,
+          "score_um": 1752525,
+          "variant": 4,
+          "vias": 80
+        },
+        {
+          "changed_nets": 45,
+          "critical_um": 23636,
+          "diff_um": 0,
+          "interruptions": 0,
+          "length_um": 1471232,
+          "max_tile_nets": 11,
+          "nodes": 4577362,
+          "penalty_um": 0,
+          "ripped": 225,
+          "score_um": 1759232,
+          "variant": 0,
+          "vias": 72
+        },
+        {
+          "changed_nets": 45,
+          "critical_um": 24511,
+          "diff_um": 0,
+          "interruptions": 0,
+          "length_um": 1470230,
+          "max_tile_nets": 13,
+          "nodes": 1719411,
+          "penalty_um": 0,
+          "ripped": 208,
+          "score_um": 1762230,
+          "variant": 6,
+          "vias": 73
+        }
+      ],
+      "failures": [
+        {
+          "code": "E_CONGESTION",
+          "conflicts": [
+            "BUTTON",
+            "CS_SRC"
+          ],
+          "cost": {
+            "attempts": 72,
+            "nodes": 2114859,
+            "ripped": 351
+          },
+          "error": "E_CONGESTION unresolved=BUTTON,CS_SRC attempts=72 nodes=2114859 ripped=351",
+          "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+          "location": "BUTTON,CS_SRC",
+          "status": "error",
+          "variant": 3
+        }
+      ],
+      "pareto": [
+        5,
+        7,
+        4,
+        0
+      ],
+      "release": false,
+      "route_solves": 8,
+      "status": "ranked",
+      "tried": 8,
+      "via_cost_um": 4000
+    }
+  },
+  "stm32-4": {
+    "sha256": "95e428325944d81eabdaa63ca6b42786ecfe6d3b0ab8191ef50d94de7de5e540",
+    "result": {
+      "best": 3,
+      "candidates": [
+        {
+          "changed_nets": 45,
+          "critical_um": 24239,
+          "diff_um": 0,
+          "interruptions": 55,
+          "length_um": 1038020,
+          "max_tile_nets": 14,
+          "nodes": 710396,
+          "penalty_um": 0,
+          "ripped": 148,
+          "score_um": 1338020,
+          "variant": 3,
+          "vias": 75
+        },
+        {
+          "changed_nets": 45,
+          "critical_um": 24257,
+          "diff_um": 0,
+          "interruptions": 48,
+          "length_um": 1046785,
+          "max_tile_nets": 11,
+          "nodes": 216912,
+          "penalty_um": 0,
+          "ripped": 53,
+          "score_um": 1346785,
+          "variant": 1,
+          "vias": 75
+        },
+        {
+          "changed_nets": 45,
+          "critical_um": 23636,
+          "diff_um": 0,
+          "interruptions": 51,
+          "length_um": 1043378,
+          "max_tile_nets": 12,
+          "nodes": 225051,
+          "penalty_um": 0,
+          "ripped": 40,
+          "score_um": 1347378,
+          "variant": 0,
+          "vias": 76
+        },
+        {
+          "changed_nets": 45,
+          "critical_um": 24257,
+          "diff_um": 0,
+          "interruptions": 47,
+          "length_um": 1036931,
+          "max_tile_nets": 11,
+          "nodes": 668568,
+          "penalty_um": 0,
+          "ripped": 182,
+          "score_um": 1364931,
+          "variant": 5,
+          "vias": 82
+        },
+        {
+          "changed_nets": 45,
+          "critical_um": 24511,
+          "diff_um": 0,
+          "interruptions": 46,
+          "length_um": 1075856,
+          "max_tile_nets": 14,
+          "nodes": 271934,
+          "penalty_um": 0,
+          "ripped": 53,
+          "score_um": 1367856,
+          "variant": 2,
+          "vias": 73
+        },
+        {
+          "changed_nets": 45,
+          "critical_um": 24239,
+          "diff_um": 0,
+          "interruptions": 67,
+          "length_um": 1074508,
+          "max_tile_nets": 13,
+          "nodes": 978304,
+          "penalty_um": 0,
+          "ripped": 130,
+          "score_um": 1442508,
+          "variant": 7,
+          "vias": 92
+        },
+        {
+          "changed_nets": 45,
+          "critical_um": 24511,
+          "diff_um": 0,
+          "interruptions": 64,
+          "length_um": 1108951,
+          "max_tile_nets": 15,
+          "nodes": 1173541,
+          "penalty_um": 38067,
+          "ripped": 189,
+          "score_um": 1507018,
+          "variant": 6,
+          "vias": 90
+        }
+      ],
+      "failures": [
+        {
+          "code": "E_CONGESTION",
+          "conflicts": [
+            "A3",
+            "CS_SRC"
+          ],
+          "cost": {
+            "attempts": 72,
+            "nodes": 1662693,
+            "ripped": 283
+          },
+          "error": "E_CONGESTION unresolved=A3,CS_SRC attempts=72 nodes=1662693 ripped=283",
+          "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+          "location": "A3,CS_SRC",
+          "status": "error",
+          "variant": 4
+        }
+      ],
+      "pareto": [
+        3,
+        1,
+        0,
+        5,
+        2
+      ],
+      "release": false,
+      "route_solves": 8,
+      "status": "ranked",
+      "tried": 8,
+      "via_cost_um": 4000
+    }
+  },
+  "f405": {
+    "sha256": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+    "result": {
+      "best": 1,
+      "candidates": [
+        {
+          "changed_nets": 124,
+          "critical_um": 134605,
+          "diff_um": 414,
+          "interruptions": 193,
+          "length_um": 3714583,
+          "max_tile_nets": 15,
+          "nodes": 1081913,
+          "penalty_um": 0,
+          "ripped": 156,
+          "score_um": 4502583,
+          "variant": 1,
+          "vias": 197
+        },
+        {
+          "changed_nets": 124,
+          "critical_um": 133133,
+          "diff_um": 328,
+          "interruptions": 192,
+          "length_um": 3773616,
+          "max_tile_nets": 15,
+          "nodes": 958063,
+          "penalty_um": 0,
+          "ripped": 136,
+          "score_um": 4525616,
+          "variant": 3,
+          "vias": 188
+        },
+        {
+          "changed_nets": 124,
+          "critical_um": 129943,
+          "diff_um": 414,
+          "interruptions": 183,
+          "length_um": 3775819,
+          "max_tile_nets": 13,
+          "nodes": 1329546,
+          "penalty_um": 0,
+          "ripped": 194,
+          "score_um": 4559819,
+          "variant": 0,
+          "vias": 196
+        },
+        {
+          "changed_nets": 124,
+          "critical_um": 134691,
+          "diff_um": 328,
+          "interruptions": 189,
+          "length_um": 3789020,
+          "max_tile_nets": 12,
+          "nodes": 998654,
+          "penalty_um": 0,
+          "ripped": 204,
+          "score_um": 4645020,
+          "variant": 2,
+          "vias": 214
+        }
+      ],
+      "failures": [
+        {
+          "code": "E_ROUTE",
+          "cost": {
+            "attempts": 4,
+            "nodes": 2014201,
+            "ripped": 184
+          },
+          "error": "E_ROUTE no path to C5.1 on this grid with existing tracks net=V33 attempts=4 nodes=2014201 ripped=184 terminal=C5.1 frontier=PC15,PC14,PC0_SRC,HSE_IN,HSE_OUT,U1.9,U1.10,U1.12",
+          "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+          "location": "C5.1",
+          "near_frontier": [
+            "PC15",
+            "PC14",
+            "PC0_SRC",
+            "HSE_IN",
+            "HSE_OUT",
+            "U1.9",
+            "U1.10",
+            "U1.12"
+          ],
+          "status": "error",
+          "variant": 4
+        },
+        {
+          "code": "E_ROUTE",
+          "cost": {
+            "attempts": 4,
+            "nodes": 1716243,
+            "ripped": 130
+          },
+          "error": "E_ROUTE no path to C5.1 on this grid with existing tracks net=V33 attempts=4 nodes=1716243 ripped=130 terminal=C5.1 frontier=PC0_SRC,PC14,HSE_IN,HSE_OUT,U1.9,U1.10,U1.12,U1.8",
+          "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+          "location": "C5.1",
+          "near_frontier": [
+            "PC0_SRC",
+            "PC14",
+            "HSE_IN",
+            "HSE_OUT",
+            "U1.9",
+            "U1.10",
+            "U1.12",
+            "U1.8"
+          ],
+          "status": "error",
+          "variant": 5
+        },
+        {
+          "code": "E_ROUTE",
+          "cost": {
+            "attempts": 4,
+            "nodes": 1927051,
+            "ripped": 136
+          },
+          "error": "E_ROUTE no path to C5.1 on this grid with existing tracks net=V33 attempts=4 nodes=1927051 ripped=136 terminal=C5.1 frontier=PC14,HSE_IN,HSE_OUT,PC0_SRC,U1.9,U1.10,U1.12,U1.8",
+          "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+          "location": "C5.1",
+          "near_frontier": [
+            "PC14",
+            "HSE_IN",
+            "HSE_OUT",
+            "PC0_SRC",
+            "U1.9",
+            "U1.10",
+            "U1.12",
+            "U1.8"
+          ],
+          "status": "error",
+          "variant": 6
+        },
+        {
+          "code": "E_ROUTE",
+          "cost": {
+            "attempts": 4,
+            "nodes": 1879323,
+            "ripped": 135
+          },
+          "error": "E_ROUTE no path to C5.1 on this grid with existing tracks net=V33 attempts=4 nodes=1879323 ripped=135 terminal=C5.1 frontier=PC14,PC0_SRC,HSE_IN,HSE_OUT,U1.9,U1.10,U1.12,U1.8",
+          "hint": "Inspect net endpoints and congestion, move obstacles or try another variant",
+          "location": "C5.1",
+          "near_frontier": [
+            "PC14",
+            "PC0_SRC",
+            "HSE_IN",
+            "HSE_OUT",
+            "U1.9",
+            "U1.10",
+            "U1.12",
+            "U1.8"
+          ],
+          "status": "error",
+          "variant": 7
+        }
+      ],
+      "pareto": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "release": false,
+      "route_solves": 8,
+      "status": "ranked",
+      "tried": 8,
+      "via_cost_um": 4000
+    }
+  }
+}

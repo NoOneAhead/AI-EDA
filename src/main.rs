@@ -5,6 +5,7 @@ mod check;
 mod cleanup;
 mod constraints;
 mod edit;
+mod electric;
 mod engine;
 mod erc;
 mod explore;
@@ -34,7 +35,7 @@ use std::{
     process::ExitCode,
 };
 
-const USAGE: &str = "aieda spec [analog|mcu] | catalog [list|seal MPN|MPN [FIELD]] | footprint SPEC [ROT] | erc FILE | place FILE | eval FILE | profile FILE | stack FILE | quality FILE | space FILE JSON | repair FILE | analyze FILE | edit FILE JSON | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to place, eval, inspect or export to replay a candidate.";
+const USAGE: &str = "aieda sim FILE [JSON] | simout FILE JSON NEW_DIR | simcheck DIR | synthesize JSON | spec [analog|mcu] | catalog [list|seal MPN|MPN [FIELD]] | footprint SPEC [ROT] | erc FILE | place FILE | eval FILE | profile FILE | stack FILE | quality FILE | space FILE JSON | repair FILE | analyze FILE | edit FILE JSON | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to place, eval, inspect or export to replay a candidate.";
 fn cli(args: &[String]) -> Res<Value> {
     let read = |file: &str| -> Res<String> {
         let mut text = String::new();
@@ -82,6 +83,22 @@ fn cli(args: &[String]) -> Res<Value> {
         Snapshot::build(code, None)
     };
     match args {
+        [cmd, dir] if cmd == "simcheck" => electric::verify(Path::new(dir)),
+        [cmd, file, query, dir] if cmd == "simout" => {
+            electric::export(&read(file)?, query, Path::new(dir))
+        }
+        [cmd, query] if matches!(cmd.as_str(), "synthesize" | "optimize") => {
+            electric::inverse(query)
+        }
+        [cmd, file, rest @ ..] if matches!(cmd.as_str(), "sim" | "simulate") && rest.len() <= 1 => {
+            let q = rest
+                .first()
+                .map(|s| serde_json::from_str(s))
+                .transpose()
+                .map_err(|e| format!("E_QUERY {e}"))?
+                .unwrap_or(Value::Null);
+            Ok(electric::cli(&read(file)?, &q).unwrap_or_else(|e| electric::error(&e)))
+        }
         [cmd, file, rest @ ..] if cmd == "explore" && rest.len() <= 2 => {
             let number = |i: usize, default: u64| {
                 rest.get(i).map_or(Ok(default), |s| {
@@ -141,7 +158,7 @@ fn cli(args: &[String]) -> Res<Value> {
         ),
         [cmd, file] if cmd == "repair" => space::repair(&read(file)?, &json!({})),
         [cmd, file] if cmd == "stack" => Ok(lang::parse(&read(file)?)?.stack.report()),
-        [cmd, file] if cmd == "quality" => Ok(crate::quality::report(&load(file)?.d)),
+        [cmd, file] if cmd == "quality" => Ok(crate::quality::classified(&load(file)?.d)),
         [cmd, file] if cmd == "analyze" => {
             let s = load(file)?;
             Ok(

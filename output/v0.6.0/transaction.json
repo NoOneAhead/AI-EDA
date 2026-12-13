@@ -1,0 +1,877 @@
+[
+  {
+    "request": {
+      "electrical": {
+        "op": "dc",
+        "select": [
+          "v:ADC"
+        ],
+        "checks": [
+          {
+            "metric": "v:ADC",
+            "max": 1.68
+          }
+        ]
+      }
+    },
+    "result": {
+      "board": "conditioner",
+      "bypass_pairs": 3,
+      "checks": "connectivity+geometry",
+      "constraints": {
+        "hard": "pass",
+        "soft_penalty_um": 0
+      },
+      "cost": {
+        "attempts": 3,
+        "cached_rows": 0,
+        "cached_zones": 0,
+        "fill_reused": false,
+        "improved": 3,
+        "mode": "full",
+        "moved": 0,
+        "nodes": 77103,
+        "plane_taps": 0,
+        "reused": 0,
+        "ripped": 12,
+        "same_segments": 0,
+        "searches": 30,
+        "spliced": [],
+        "total": 10,
+        "trimmed": 0
+      },
+      "diagonals": 65,
+      "electrical": {
+        "check_count": 33,
+        "checks": [],
+        "metrics": {
+          "v:ADC": 1.6482887128048909
+        },
+        "numeric": {
+          "iterations": 3,
+          "kcl_a": 2.168404344971009e-19,
+          "kvl_v": 0.0,
+          "lu_hits": 0,
+          "nodes": 9,
+          "nonzero": 33,
+          "order": 14,
+          "scaled_residual": 8.213817081798858e-17,
+          "solves": 1
+        },
+        "op": "dc",
+        "status": "pass",
+        "topology": "pass",
+        "trace": {
+          "design": "2409c8e88c9d2936e6588b94f096d75bfba2a504af191f6e27994d297cce140e",
+          "engine": "0.6.0",
+          "input": "1f56d277f7df8e77e44451443f32458d8098377da6847e0bf3fd4a34e40efd59",
+          "model": "eir1",
+          "query": "1b32832cc67a61989c85c11812dedf98d290e98379e07e727d36b8d291fac207",
+          "scope": "declared equivalent circuit only",
+          "temp_c": 25.0,
+          "units": "SI"
+        }
+      },
+      "erc": "pass",
+      "layers": 2,
+      "length_um": 239934,
+      "nets": 10,
+      "parts": 19,
+      "pour": {
+        "layer": 2,
+        "net": "GND",
+        "strokes": 641
+      },
+      "release": false,
+      "reused_nets": 0,
+      "rev": 1,
+      "status": "candidate",
+      "us": 57807,
+      "variant": 0,
+      "vias": 7,
+      "zones": 0
+    },
+    "wire": {
+      "ms": 58.0256,
+      "in_bytes": 2281,
+      "out_bytes": 1473,
+      "ok": true,
+      "server_us": 57807,
+      "cost": {
+        "attempts": 3,
+        "cached_rows": 0,
+        "cached_zones": 0,
+        "fill_reused": false,
+        "improved": 3,
+        "mode": "full",
+        "moved": 0,
+        "nodes": 77103,
+        "plane_taps": 0,
+        "reused": 0,
+        "ripped": 12,
+        "same_segments": 0,
+        "searches": 30,
+        "spliced": [],
+        "total": 10,
+        "trimmed": 0
+      },
+      "constraints": {
+        "hard": "pass",
+        "soft_penalty_um": 0
+      },
+      "erc": "pass"
+    }
+  },
+  {
+    "request": {
+      "base": 1,
+      "electrical": {
+        "op": "dc",
+        "select": [
+          "v:ADC"
+        ],
+        "checks": [
+          {
+            "metric": "v:ADC",
+            "max": 1.5
+          }
+        ]
+      }
+    },
+    "result": {
+      "committed": false,
+      "electrical": {
+        "check_count": 33,
+        "checks": [
+          {
+            "actual": 1.6482887128048909,
+            "evidence": "user constraint",
+            "impact": "ADC",
+            "margin": -0.14828871280489087,
+            "metric": "v:ADC",
+            "model": "declared circuit",
+            "range": [
+              null,
+              1.5
+            ],
+            "status": "fail",
+            "suggestion": "review loading, rating and component selection",
+            "target": "inside inclusive range",
+            "uncovered": "outside declared model and operating conditions"
+          }
+        ],
+        "metrics": {
+          "v:ADC": 1.6482887128048909
+        },
+        "numeric": {
+          "iterations": 3,
+          "kcl_a": 2.168404344971009e-19,
+          "kvl_v": 0.0,
+          "lu_hits": 0,
+          "nodes": 9,
+          "nonzero": 33,
+          "order": 14,
+          "scaled_residual": 8.213817081798858e-17,
+          "solves": 1
+        },
+        "op": "dc",
+        "status": "fail",
+        "topology": "pass",
+        "trace": {
+          "design": "2409c8e88c9d2936e6588b94f096d75bfba2a504af191f6e27994d297cce140e",
+          "engine": "0.6.0",
+          "input": "1f56d277f7df8e77e44451443f32458d8098377da6847e0bf3fd4a34e40efd59",
+          "model": "eir1",
+          "query": "29aef27c6be23c8623d1b3be43834ef6743d461f36d04aa5f982a14b0b375d54",
+          "scope": "declared equivalent circuit only",
+          "temp_c": 25.0,
+          "units": "SI"
+        }
+      },
+      "rev": 1,
+      "status": "fail",
+      "us": 12685
+    },
+    "wire": {
+      "ms": 12.8798,
+      "in_bytes": 2289,
+      "out_bytes": 1236,
+      "ok": false,
+      "server_us": 12685
+    }
+  },
+  {
+    "request": {
+      "base": 1,
+      "edits": [
+        {
+          "id": "R4",
+          "rot": 180
+        }
+      ],
+      "preview": true,
+      "electrical": {
+        "op": "dc",
+        "select": [
+          "v:ADC"
+        ],
+        "checks": [
+          {
+            "metric": "v:ADC",
+            "max": 1.68
+          }
+        ]
+      }
+    },
+    "result": {
+      "code": "E_OVERLAP",
+      "error": "E_OVERLAP R4 at Pt(22875, 17375) ",
+      "hint": "Inspect courtyard, allowed region and grid before moving",
+      "location": null,
+      "rev": 1,
+      "status": "error",
+      "us": 3831
+    },
+    "wire": {
+      "ms": 3.9648,
+      "in_bytes": 227,
+      "out_bytes": 292,
+      "ok": false,
+      "server_us": 3831,
+      "code": "E_OVERLAP",
+      "error": "E_OVERLAP R4 at Pt(22875, 17375) "
+    }
+  },
+  {
+    "request": {
+      "base": 1,
+      "preview": true,
+      "electrical": {
+        "op": "dc",
+        "select": [
+          "v:ADC"
+        ],
+        "checks": [
+          {
+            "metric": "v:ADC",
+            "max": 1.68
+          }
+        ]
+      }
+    },
+    "result": {
+      "board": "conditioner",
+      "bypass_pairs": 3,
+      "changed_count": 0,
+      "changed_routes": [],
+      "checks": "connectivity+geometry",
+      "constraints": {
+        "hard": "pass",
+        "soft_penalty_um": 0
+      },
+      "cost": {
+        "attempts": 1,
+        "cached_rows": 0,
+        "cached_zones": 0,
+        "fill_reused": true,
+        "improved": 0,
+        "mode": "reparse",
+        "moved": 0,
+        "nodes": 0,
+        "plane_taps": 0,
+        "reused": 10,
+        "ripped": 0,
+        "same_segments": 132,
+        "searches": 0,
+        "spliced": [],
+        "total": 10,
+        "trimmed": 0
+      },
+      "diagonals": 65,
+      "electrical": {
+        "check_count": 33,
+        "checks": [],
+        "metrics": {
+          "v:ADC": 1.6482887128048909
+        },
+        "numeric": {
+          "iterations": 3,
+          "kcl_a": 2.168404344971009e-19,
+          "kvl_v": 0.0,
+          "lu_hits": 0,
+          "nodes": 9,
+          "nonzero": 33,
+          "order": 14,
+          "scaled_residual": 8.213817081798858e-17,
+          "solves": 1
+        },
+        "op": "dc",
+        "status": "pass",
+        "topology": "pass",
+        "trace": {
+          "design": "2409c8e88c9d2936e6588b94f096d75bfba2a504af191f6e27994d297cce140e",
+          "engine": "0.6.0",
+          "input": "1f56d277f7df8e77e44451443f32458d8098377da6847e0bf3fd4a34e40efd59",
+          "model": "eir1",
+          "query": "1b32832cc67a61989c85c11812dedf98d290e98379e07e727d36b8d291fac207",
+          "scope": "declared equivalent circuit only",
+          "temp_c": 25.0,
+          "units": "SI"
+        }
+      },
+      "erc": "pass",
+      "layers": 2,
+      "length_um": 239934,
+      "nets": 10,
+      "parts": 19,
+      "pour": {
+        "layer": 2,
+        "net": "GND",
+        "strokes": 641
+      },
+      "preview": true,
+      "release": false,
+      "reused_nets": 10,
+      "rev": 1,
+      "status": "candidate",
+      "us": 12247,
+      "variant": 0,
+      "vias": 7,
+      "zones": 0
+    },
+    "wire": {
+      "ms": 12.5598,
+      "in_bytes": 2305,
+      "out_bytes": 1532,
+      "ok": true,
+      "server_us": 12247,
+      "cost": {
+        "attempts": 1,
+        "cached_rows": 0,
+        "cached_zones": 0,
+        "fill_reused": true,
+        "improved": 0,
+        "mode": "reparse",
+        "moved": 0,
+        "nodes": 0,
+        "plane_taps": 0,
+        "reused": 10,
+        "ripped": 0,
+        "same_segments": 132,
+        "searches": 0,
+        "spliced": [],
+        "total": 10,
+        "trimmed": 0
+      },
+      "constraints": {
+        "hard": "pass",
+        "soft_penalty_um": 0
+      },
+      "erc": "pass"
+    }
+  },
+  {
+    "request": {
+      "base": 1,
+      "edits": [
+        {
+          "id": "R1",
+          "at_um": [
+            14500,
+            17500
+          ]
+        }
+      ],
+      "electrical": {
+        "op": "dc",
+        "select": [
+          "v:ADC"
+        ],
+        "checks": [
+          {
+            "metric": "v:ADC",
+            "max": 1.68
+          }
+        ]
+      }
+    },
+    "result": {
+      "code": "E_OVERLAP",
+      "error": "E_OVERLAP R1 at Pt(14500, 17500) ",
+      "hint": "Inspect courtyard, allowed region and grid before moving",
+      "location": null,
+      "rev": 1,
+      "status": "error",
+      "us": 3230
+    },
+    "wire": {
+      "ms": 3.4292,
+      "in_bytes": 224,
+      "out_bytes": 292,
+      "ok": false,
+      "server_us": 3230,
+      "code": "E_OVERLAP",
+      "error": "E_OVERLAP R1 at Pt(14500, 17500) "
+    }
+  },
+  {
+    "request": {
+      "base": 1,
+      "edits": [
+        {
+          "id": "R1",
+          "at_um": [
+            14250,
+            17500
+          ]
+        }
+      ],
+      "electrical": {
+        "op": "dc",
+        "select": [
+          "v:ADC"
+        ],
+        "checks": [
+          {
+            "metric": "v:ADC",
+            "max": 1.68
+          }
+        ]
+      }
+    },
+    "result": {
+      "board": "conditioner",
+      "bypass_pairs": 3,
+      "changed_count": 2,
+      "changed_routes": [
+        "MID",
+        "V33"
+      ],
+      "checks": "connectivity+geometry",
+      "constraints": {
+        "hard": "pass",
+        "soft_penalty_um": 0
+      },
+      "cost": {
+        "attempts": 1,
+        "cached_rows": 351,
+        "cached_zones": 0,
+        "fill_reused": false,
+        "improved": 0,
+        "mode": "local",
+        "moved": 1,
+        "nodes": 4,
+        "plane_taps": 0,
+        "reused": 8,
+        "ripped": 0,
+        "same_segments": 132,
+        "searches": 2,
+        "spliced": [
+          "V33",
+          "MID"
+        ],
+        "total": 10,
+        "trimmed": 0
+      },
+      "diagonals": 65,
+      "electrical": {
+        "check_count": 33,
+        "checks": [],
+        "metrics": {
+          "v:ADC": 1.6482887128048909
+        },
+        "numeric": {
+          "iterations": 3,
+          "kcl_a": 2.168404344971009e-19,
+          "kvl_v": 0.0,
+          "lu_hits": 0,
+          "nodes": 9,
+          "nonzero": 33,
+          "order": 14,
+          "scaled_residual": 8.213817081798858e-17,
+          "solves": 1
+        },
+        "op": "dc",
+        "reuse": {
+          "electrical": true
+        },
+        "status": "pass",
+        "topology": "pass",
+        "trace": {
+          "design": "7fbb3b6ebc3fcada4aefab5c9a22eb940ec2956ba8692a42eef7aa60c9ee10a3",
+          "engine": "0.6.0",
+          "input": "1f56d277f7df8e77e44451443f32458d8098377da6847e0bf3fd4a34e40efd59",
+          "model": "eir1",
+          "query": "1b32832cc67a61989c85c11812dedf98d290e98379e07e727d36b8d291fac207",
+          "scope": "declared equivalent circuit only",
+          "temp_c": 25.0,
+          "units": "SI"
+        }
+      },
+      "erc": "pass",
+      "layers": 2,
+      "length_um": 240184,
+      "nets": 10,
+      "parts": 19,
+      "parts_delta": [
+        "R1"
+      ],
+      "pour": {
+        "layer": 2,
+        "net": "GND",
+        "strokes": 641
+      },
+      "release": false,
+      "reused_nets": 8,
+      "rev": 2,
+      "status": "candidate",
+      "us": 6087,
+      "variant": 0,
+      "vias": 7,
+      "zones": 0
+    },
+    "wire": {
+      "ms": 6.3075,
+      "in_bytes": 224,
+      "out_bytes": 1600,
+      "ok": true,
+      "server_us": 6087,
+      "cost": {
+        "attempts": 1,
+        "cached_rows": 351,
+        "cached_zones": 0,
+        "fill_reused": false,
+        "improved": 0,
+        "mode": "local",
+        "moved": 1,
+        "nodes": 4,
+        "plane_taps": 0,
+        "reused": 8,
+        "ripped": 0,
+        "same_segments": 132,
+        "searches": 2,
+        "spliced": [
+          "V33",
+          "MID"
+        ],
+        "total": 10,
+        "trimmed": 0
+      },
+      "constraints": {
+        "hard": "pass",
+        "soft_penalty_um": 0
+      },
+      "erc": "pass"
+    }
+  },
+  {
+    "cold_analysis": {
+      "check_count": 33,
+      "checks": [],
+      "metrics": {
+        "v:ADC": 1.6482887128048909
+      },
+      "numeric": {
+        "iterations": 3,
+        "kcl_a": 2.168404344971009e-19,
+        "kvl_v": 0.0,
+        "lu_hits": 0,
+        "nodes": 9,
+        "nonzero": 33,
+        "order": 14,
+        "scaled_residual": 8.213817081798858e-17,
+        "solves": 1
+      },
+      "op": "dc",
+      "status": "pass",
+      "topology": "pass",
+      "trace": {
+        "design": "7fbb3b6ebc3fcada4aefab5c9a22eb940ec2956ba8692a42eef7aa60c9ee10a3",
+        "engine": "0.6.0",
+        "input": "1f56d277f7df8e77e44451443f32458d8098377da6847e0bf3fd4a34e40efd59",
+        "model": "eir1",
+        "query": "1b32832cc67a61989c85c11812dedf98d290e98379e07e727d36b8d291fac207",
+        "scope": "declared equivalent circuit only",
+        "temp_c": 25.0,
+        "units": "SI"
+      }
+    },
+    "identical_on_move": true
+  },
+  {
+    "request": {
+      "action": "undo",
+      "base": 2
+    },
+    "result": {
+      "rev": 3,
+      "status": "ok",
+      "us": 137
+    },
+    "wire": {
+      "ms": 0.2236,
+      "in_bytes": 109,
+      "out_bytes": 130,
+      "ok": true,
+      "server_us": 137
+    }
+  },
+  {
+    "request": {
+      "topic": "electrical",
+      "query": {
+        "circuit": {
+          "parts": [
+            [
+              "V",
+              "V",
+              "p",
+              "0",
+              5
+            ],
+            [
+              "A",
+              "R",
+              "p",
+              "o",
+              10000
+            ],
+            [
+              "B",
+              "R",
+              "o",
+              "0",
+              10000
+            ]
+          ]
+        },
+        "base": 0,
+        "commit": true,
+        "select": [
+          "v:o"
+        ]
+      }
+    },
+    "result": {
+      "check_count": 0,
+      "checks": [],
+      "cold_verified": true,
+      "committed": true,
+      "lab_rev": 1,
+      "metrics": {
+        "v:o": 2.5
+      },
+      "numeric": {
+        "iterations": 1,
+        "kcl_a": 0.0,
+        "kvl_v": 0.0,
+        "lu_hits": 0,
+        "nodes": 2,
+        "nonzero": 6,
+        "order": 3,
+        "scaled_residual": 0.0,
+        "solves": 1
+      },
+      "op": "dc",
+      "reuse": {
+        "branches": 3,
+        "result": false,
+        "structure": false,
+        "unchanged": 0,
+        "warm_start": false
+      },
+      "rev": 3,
+      "set": {},
+      "status": "pass",
+      "trace": {
+        "engine": "0.6.0",
+        "input": "8d06799fe8b628704814689f8602e0f6876aa8728f1235ac68c4eae8445efc5f",
+        "model": "eir1",
+        "query": "e23861587f2c3ae1bf44cb765055c0c570e234380b29250fd11e0025dfd3513a",
+        "scope": "declared equivalent circuit only",
+        "temp_c": 25.0,
+        "units": "SI"
+      },
+      "us": 172
+    },
+    "wire": {
+      "ms": 0.3845,
+      "in_bytes": 251,
+      "out_bytes": 811,
+      "ok": true,
+      "server_us": 172
+    }
+  },
+  {
+    "request": {
+      "topic": "electrical",
+      "query": {
+        "base": 1,
+        "synthesize": {
+          "goal": "divider",
+          "vin": 5,
+          "target": 2,
+          "resistors": [
+            10000,
+            15000
+          ]
+        },
+        "map": {
+          "R1": "A",
+          "R2": "B"
+        },
+        "checks": [
+          {
+            "metric": "v:o",
+            "min": 1.95,
+            "max": 2.05
+          }
+        ],
+        "select": [
+          "v:o"
+        ],
+        "compare": true,
+        "commit": true
+      }
+    },
+    "result": {
+      "check_count": 1,
+      "checks": [],
+      "cold_verified": true,
+      "committed": true,
+      "delta": {
+        "v:o": -0.5
+      },
+      "lab_rev": 2,
+      "metrics": {
+        "v:o": 2.0
+      },
+      "numeric": {
+        "iterations": 1,
+        "kcl_a": 0.0,
+        "kvl_v": 0.0,
+        "lu_hits": 0,
+        "nodes": 2,
+        "nonzero": 6,
+        "order": 3,
+        "scaled_residual": 0.0,
+        "solves": 1
+      },
+      "op": "dc",
+      "reuse": {
+        "branches": 3,
+        "result": false,
+        "structure": true,
+        "unchanged": 1,
+        "warm_start": false
+      },
+      "rev": 3,
+      "set": {
+        "A": 15000.0,
+        "B": 10000.0
+      },
+      "status": "pass",
+      "trace": {
+        "engine": "0.6.0",
+        "input": "d5fe53a0ac52dabb7e447c6c4b6bae9557685ecb8f51ab738d209cfb5c61421b",
+        "model": "eir1",
+        "query": "f4c147bf7dcd0ee030a86f2a7e813cfac88d088a0597960c296c08ec74ff61d9",
+        "scope": "declared equivalent circuit only",
+        "temp_c": 25.0,
+        "units": "SI"
+      },
+      "us": 192
+    },
+    "wire": {
+      "ms": 0.2859,
+      "in_bytes": 329,
+      "out_bytes": 862,
+      "ok": true,
+      "server_us": 192,
+      "delta": {
+        "v:o": -0.5
+      }
+    }
+  },
+  {
+    "request": {
+      "topic": "electrical",
+      "query": {
+        "op": "rollback",
+        "base": 2
+      }
+    },
+    "result": {
+      "lab_rev": 3,
+      "rev": 3,
+      "status": "restored",
+      "us": 4
+    },
+    "wire": {
+      "ms": 0.067,
+      "in_bytes": 146,
+      "out_bytes": 149,
+      "ok": true,
+      "server_us": 4
+    }
+  },
+  {
+    "request": {
+      "topic": "electrical",
+      "query": {
+        "base": 3,
+        "select": [
+          "v:o"
+        ]
+      }
+    },
+    "result": {
+      "check_count": 0,
+      "checks": [],
+      "cold_verified": true,
+      "lab_rev": 3,
+      "metrics": {
+        "v:o": 2.5
+      },
+      "numeric": {
+        "iterations": 1,
+        "kcl_a": 0.0,
+        "kvl_v": 0.0,
+        "lu_hits": 0,
+        "nodes": 2,
+        "nonzero": 6,
+        "order": 3,
+        "scaled_residual": 0.0,
+        "solves": 1
+      },
+      "op": "dc",
+      "reuse": {
+        "branches": 3,
+        "result": false,
+        "structure": true,
+        "unchanged": 1,
+        "warm_start": false
+      },
+      "rev": 3,
+      "set": {},
+      "status": "pass",
+      "trace": {
+        "engine": "0.6.0",
+        "input": "8d06799fe8b628704814689f8602e0f6876aa8728f1235ac68c4eae8445efc5f",
+        "model": "eir1",
+        "query": "e23861587f2c3ae1bf44cb765055c0c570e234380b29250fd11e0025dfd3513a",
+        "scope": "declared equivalent circuit only",
+        "temp_c": 25.0,
+        "units": "SI"
+      },
+      "us": 50
+    },
+    "wire": {
+      "ms": 0.119,
+      "in_bytes": 147,
+      "out_bytes": 790,
+      "ok": true,
+      "server_us": 50
+    }
+  }
+]

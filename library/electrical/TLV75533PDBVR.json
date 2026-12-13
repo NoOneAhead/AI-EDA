@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "mpn": "TLV75533PDBVR",
+  "revision": "1.0.0",
+  "level": 2,
+  "validation": "datasheet review, no bench correlation",
+  "scope": "EN=VIN. Regulated DC only, no transient startup, stability, thermal or reverse model. 25 uA typical at zero load, 238 mV max dropout at 500 mA across -40..125 C used as screening bound.",
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/tlv755p.pdf Table 4-1, 5.3, 7.1.1, DBV0005A board layout"
+  ],
+  "conditions": {
+    "enable": "EN=IN",
+    "effective_cap_f_min": 4.7e-07
+  },
+  "parameters": {
+    "iq_a": {
+      "min": 1.4e-05,
+      "nominal": 2.5e-05,
+      "max": 3.1e-05,
+      "at": "0 mA 25 C"
+    },
+    "temperature_c": [
+      -40,
+      125
+    ],
+    "rated_a": 0.5,
+    "vout_v": 3.3,
+    "tolerance": 0.015
+  },
+  "branches": [
+    {
+      "type": "ldo",
+      "p": "OUT",
+      "n": "GND",
+      "cp": "IN",
+      "value": 3.3,
+      "iq": 2.5e-05,
+      "dropout": 0.238,
+      "rated_a": 0.5
+    }
+  ]
+}

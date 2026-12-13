@@ -1,16 +1,18 @@
-# AI-EDA 0.5.0
+# AI-EDA 0.6.0
 
-AI-EDA 是供 AI 通过 CLI 或常驻 MCP 调用的原生 Rust PCB 设计引擎。输入一份 `.board`，得到经过连接和几何检查的布局布线候选。只在请求时生成原理图、PCB、分层审查图或制造文件。运行不需要 EDA 后端、图形桌面、网络或模型密钥。
+AI-EDA 是为 AI 调用而设计的原生 Rust 电路分析与 PCB 设计引擎。输入一份 `.board` 或 `.circuit`，按需执行工作点计算、瞬态与频率扫描、器件反解、条件提交、布局布线和制造回读。通过 CLI 或常驻 MCP 返回紧凑 JSON，图纸和波形在请求时生成。运行时不依赖外部 EDA、仿真器、Python、图形桌面或网络。
 
-**本版本验证了 2、4、6、8 层铜和普通镀通孔。** 原双层 F103 保持输入不变，八个候选中七个通过硬约束，主样本 63 个过孔、1398.172 mm。四层同电路采用 GND 和 V33 平面。六层 F405 有 87 个器件、124 网、362 个物理端子。所有样板仍是工程候选，缺少电气仿真、板厂确认及实物验证。F405 的通用接口、参考面风险和 USB 使用条件见[审查报告](docs/boards-050.md)。
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.6.0) · [变更记录](CHANGELOG.md) · [电气 IR 和器件格式](docs/ir-060.md) · [CLI 与 MCP](docs/protocol-060.md) · [物理 DSL](docs/protocol-050.md) · [架构](docs/architecture-060.md) · [数值方法](docs/solver-060.md)
 
-[多层 DSL 和 MCP](docs/protocol-050.md) · [物理内核](docs/architecture-050.md) · [工程、原厂依据与设计规范](docs/boards-050.md) · [实测与复测](docs/performance-050.md) · [算法实验](docs/algorithms-050.md) · [更新记录](CHANGELOG.md)
+**从设计目标到可核对的结果**　[低压信号调理板](examples/conditioner.board) 使用真实料号和独立电气模型。整体 −3 dB 截止约 156.37 Hz，额定输入工况下的中点输出约 1.648 V。示例含 [原理图](output/v0.6.0/conditioner/schematic.svg)、[PCB](output/v0.6.0/conditioner/board.svg)、[频响](output/v0.6.0/conditioning-ac/wave.svg)、[瞬态](output/v0.6.0/conditioning-tran/wave.svg)、[BOM](output/v0.6.0/conditioner/bom.csv)、[坐标](output/v0.6.0/conditioner/placement.csv) 和 [制造清单](output/v0.6.0/conditioner/manifest.json)。
 
-[时钟参考加严方案](output/v0.5.0/f405-clock/board.svg) · [六层基准板](output/v0.5.0/f405/board.svg) · [原理图](output/v0.5.0/f405/schematic.svg) · [地平面](output/v0.5.0/f405/L2.svg) · [制造清单](output/v0.5.0/f405/manifest.json) · [独立回读](output/v0.5.0/external.json)
+![调理板自动布线与顶层装配](output/v0.6.0/conditioner.png)
 
-![F405 六层板审查图](output/v0.5.0/f405.png)
+在相同输入、硬约束和搜索预算下，六层 F405 从 1/8 提高到 4/8，双层和四层 F103 均为 7/8。四块 MCU 工程按指定负载审查，尚有未建模行为。原有 4.7 kΩ 上拉在 100 pF 情景下不满足 300 ns 目标。所有样板均未送厂或完成实物验证。
 
-建议先用 `erc` 查连接，`stack` 查层序，`explore` 比较候选。MCP 会话内传 `edits` 与 `delta=true`，仅获取改动、约束和工作量。空间问题用 `inspect` 的 `topic=space`，可在一次请求中比较候选、识别拥塞或尝试降低过孔数。
+[数值精度与独立仿真](docs/accuracy-060.md) · [工程依据和验证结果](docs/boards-060.md) · [性能与复测](docs/performance-060.md) · [八候选对照](docs/routing-060.md) · [已知限制](docs/limits-060.md)
+
+[数值验证与实施计划](docs/plan-060.md) 记录了基线、分阶段验收条件和开发工具边界。新增三种器件和 14 份电气扩展档，目录见 [library/electrical](library/electrical/)。
 
 ## 第一次运行
 
@@ -20,7 +22,11 @@ AI-EDA 是供 AI 通过 CLI 或常驻 MCP 调用的原生 Rust PCB 设计引擎�
 .\dist\aieda.exe --version
 .\dist\aieda.exe catalog list
 .\dist\aieda.exe catalog STM32F103C8T6 pin.PA6
-.\dist\aieda.exe verify .\output\v0.5.0\stm32
+.\dist\aieda.exe sim .\examples\divider.circuit
+.\dist\aieda.exe sim .\examples\rc.circuit
+.\dist\aieda.exe sim .\examples\conditioner.board '{"op":"dc","select":["v:ADC","v:REF"]}'
+.\dist\aieda.exe simcheck .\output\v0.6.0\conditioning-ac
+.\dist\aieda.exe verify .\output\v0.6.0\stm32
 .\dist\aieda.exe stack .\examples\stm32-4.board
 .\dist\aieda.exe quality .\examples\f405.board
 .\dist\aieda.exe space .\examples\coupon8.board '{"op":"net","net":"V"}'
@@ -44,6 +50,12 @@ AI-EDA 是供 AI 通过 CLI 或常驻 MCP 调用的原生 Rust PCB 设计引擎�
 | [crossing.board](examples/crossing.board) | 顶层交叉的两组端点，换层用两个过孔。将 `vias=on` 改为 `vias=off` 可复现求解失败 |
 
 `spec` 打印完整的两路示例，`spec analog` 输出合成八脚示例，`spec mcu` 输出带器件语义的控制板。`erc`、`eval`、`inspect` 和 `export` 都可用 `-` 从标准输入读取。求值和检查失败时退出码非零，标准输出含 `status` 和 `error`。CLI 进程间不共享状态，`edit` 会先建立基版再做一次局部修改。反复改板优先用 MCP 常驻会话。
+
+## 电气分析与提交
+
+`sim FILE [JSON]` 对板默认做分层检查，对电路默认执行文件内的分析。可在一次请求中提供 `set`、`checks` 和 `select`。通过 `simout FILE JSON 新目录` 保存可重放结果、SVG 和 CSV。电气请求请直接检查 `status`，`unknown`、`unsupported`、`unconverged` 都不能计作通过。制造回读只验证指定范围的几何和文件。
+
+常驻 `inspect topic=electrical` 保留电气状态，支持参数反解、回填、冷求解对照、比较、条件提交和撤销。`eval` 可附加 `electrical` 检查，失败不会替换已提交的板。参见 [示例请求与状态约定](docs/protocol-060.md)。
 
 ## 电路模块与电气检查
 
@@ -213,7 +225,7 @@ python -I -S .\experiments\bench_explore.py .\target\release\aieda.exe
 
 `library/` 定义器件，`src/catalog.rs` 校验并按需加载，`modules.rs` 展开模块，`erc.rs` 处理引脚角色、拓扑和去耦路径。`lang.rs` 和 `model.rs` 定义输入与几何，`footprint.rs` 生成焊盘，`place.rs` 求解位置。`route.rs` 求解走线，`fill.rs` 生成覆铜，`check.rs` 提取物理连通关系。`explore.rs` 负责候选去重、并行计算和排名。`constraints.rs` 管理网络和空间约束，`engine.rs`、`edit.rs` 和 `mcp.rs` 管理语义修改、查询与版本。`fab.rs`、`readback.rs` 和 `view.rs` 负责导出、回读和可选视图。stack、zones、quality、cleanup 和 space 模块处理叠层、区域、参考投影、路径清理和空间查询。`tests/cli.rs` 从进程外测试，包含故意损坏铜、孔和其他文件的反例。
 
-[output/v0.5.0](output/v0.5.0/) 保存十二组可复验导出、全部候选及分阶段和配对测量。详见[本版性能报告及离线验证命令](docs/performance-050.md)。Windows x64 构建后可用 `python -I -S experiments/package_windows.py` 生成便携包并在独立目录完成解压测试。
+[output/v0.6.0](output/v0.6.0/) 保存十三组可复验制造导出、电气分析、成功和失败候选、独立验证及性能数据。详见[本版性能报告及离线验证命令](docs/performance-060.md)。Windows x64 构建后可用 `python -I -S experiments/package_windows.py` 生成便携包并在独立目录完成解压测试。
 
 ### 历史基准
 

@@ -1,0 +1,11 @@
+{
+  "ground": "0",
+  "temp_c": 25,
+  "source": "Ideal RC, 1 V pulse onset at t=0, zero prehistory",
+  "parts": [
+    ["Vin","V","in","0",0,{"ac":1,"wave":{"type":"step","high":"1V"}}],
+    ["R","R","in","out","1kOhm",{"tolerance":0.01}],
+    ["C","C","out","0","1uF",{"tolerance":0.1}]
+  ],
+  "analysis":{"op":"tran","out":"out","step":"1us","stop":"8ms","method":"trap","current":"Vin","final_v":1,"checks":[{"metric":"rise_s","min":0.00215,"max":0.00225}]}
+}

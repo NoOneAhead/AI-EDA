@@ -1,0 +1,412 @@
+{
+  "board": "conditioner",
+  "bypass": [
+    {
+      "center_um": 2051,
+      "layer": 1,
+      "max_center_um": 3000,
+      "max_trace_um": 4000,
+      "net": "VIN",
+      "pins": [
+        "U1.1",
+        "C1.1"
+      ],
+      "trace_um": 2000
+    },
+    {
+      "center_um": 2076,
+      "layer": 1,
+      "max_center_um": 3000,
+      "max_trace_um": 4000,
+      "net": "V33",
+      "pins": [
+        "U1.5",
+        "C2.1"
+      ],
+      "trace_um": 2155
+    },
+    {
+      "center_um": 2120,
+      "layer": 1,
+      "max_center_um": 3500,
+      "max_trace_um": 4500,
+      "net": "V33",
+      "pins": [
+        "U2.8",
+        "C3.1"
+      ],
+      "trace_um": 2280
+    }
+  ],
+  "devices": {
+    "C1": "C2012X7R1C225K125AB",
+    "C2": "C2012X7R1C225K125AB",
+    "C3": "C2012X7R2A104K125AA",
+    "C4": "C2012X7R1C105K125AA",
+    "C5": "C2012X7R2A104K125AA",
+    "C6": "C2012X7R2A104K125AA",
+    "C7": "C2012X7R2A104K125AA",
+    "D1": "BAT54SLT1G",
+    "J1": "TSW-102-07-G-D",
+    "J2": "TSW-102-07-G-D",
+    "J3": "TSW-103-07-G-D",
+    "R1": "CRCW080510K0FKEA",
+    "R2": "CRCW080510K0FKEA",
+    "R3": "CRCW08051K00FKEA",
+    "R4": "CRCW080510K0FKEA",
+    "R5": "CRCW080510K0FKEA",
+    "R6": "CRCW08051K00FKEA",
+    "U1": "TLV75533PDBVR",
+    "U2": "TLV9002IDR"
+  },
+  "issues": [],
+  "physical_checked": true,
+  "pins": [
+    {
+      "name": "A",
+      "net": "VIN",
+      "pin": "C1.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C1.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "V33",
+      "pin": "C2.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C2.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "V33",
+      "pin": "C3.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C3.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "MID",
+      "pin": "C4.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C4.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "CLAMP",
+      "pin": "C5.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C5.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "INV",
+      "pin": "C6.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "FILTER",
+      "pin": "C6.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "ADC",
+      "pin": "C7.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "C7.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "GND",
+      "pin": "D1.1",
+      "role": "passive"
+    },
+    {
+      "name": "K",
+      "net": "V33",
+      "pin": "D1.2",
+      "role": "passive"
+    },
+    {
+      "name": "MID",
+      "net": "CLAMP",
+      "pin": "D1.3",
+      "role": "passive"
+    },
+    {
+      "mv": 5000,
+      "name": "P1",
+      "net": "VIN",
+      "pin": "J1.1",
+      "role": "source"
+    },
+    {
+      "name": "P2",
+      "net": "GND",
+      "pin": "J1.2",
+      "role": "ground"
+    },
+    {
+      "name": "P3",
+      "net": "VIN",
+      "pin": "J1.3",
+      "role": "passive"
+    },
+    {
+      "name": "P4",
+      "net": "GND",
+      "pin": "J1.4",
+      "role": "passive"
+    },
+    {
+      "name": "P1",
+      "net": "SENSOR",
+      "pin": "J2.1",
+      "role": "output"
+    },
+    {
+      "name": "P2",
+      "net": "GND",
+      "pin": "J2.2",
+      "role": "passive"
+    },
+    {
+      "name": "P3",
+      "net": null,
+      "pin": "J2.3",
+      "role": "passive"
+    },
+    {
+      "name": "P4",
+      "net": "GND",
+      "pin": "J2.4",
+      "role": "passive"
+    },
+    {
+      "name": "P1",
+      "net": "ADC",
+      "pin": "J3.1",
+      "role": "input"
+    },
+    {
+      "name": "P2",
+      "net": "GND",
+      "pin": "J3.2",
+      "role": "passive"
+    },
+    {
+      "name": "P3",
+      "net": "REF",
+      "pin": "J3.3",
+      "role": "input"
+    },
+    {
+      "name": "P4",
+      "net": "GND",
+      "pin": "J3.4",
+      "role": "passive"
+    },
+    {
+      "name": "P5",
+      "net": "V33",
+      "pin": "J3.5",
+      "role": "passive"
+    },
+    {
+      "name": "P6",
+      "net": "GND",
+      "pin": "J3.6",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "V33",
+      "pin": "R1.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "MID",
+      "pin": "R1.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "MID",
+      "pin": "R2.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "GND",
+      "pin": "R2.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "SENSOR",
+      "pin": "R3.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "CLAMP",
+      "pin": "R3.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "CLAMP",
+      "pin": "R4.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "INV",
+      "pin": "R4.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "INV",
+      "pin": "R5.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "FILTER",
+      "pin": "R5.2",
+      "role": "passive"
+    },
+    {
+      "name": "A",
+      "net": "FILTER",
+      "pin": "R6.1",
+      "role": "passive"
+    },
+    {
+      "name": "B",
+      "net": "ADC",
+      "pin": "R6.2",
+      "role": "passive"
+    },
+    {
+      "name": "IN",
+      "net": "VIN",
+      "pin": "U1.1",
+      "role": "power_in"
+    },
+    {
+      "name": "GND",
+      "net": "GND",
+      "pin": "U1.2",
+      "role": "ground_in"
+    },
+    {
+      "name": "EN",
+      "net": "VIN",
+      "pin": "U1.3",
+      "role": "input"
+    },
+    {
+      "name": "NC",
+      "net": null,
+      "pin": "U1.4",
+      "role": "nc"
+    },
+    {
+      "mv": 3300,
+      "name": "OUT",
+      "net": "V33",
+      "pin": "U1.5",
+      "role": "source"
+    },
+    {
+      "name": "OUTA",
+      "net": "REF",
+      "pin": "U2.1",
+      "role": "output"
+    },
+    {
+      "name": "INA_N",
+      "net": "REF",
+      "pin": "U2.2",
+      "role": "input"
+    },
+    {
+      "name": "INA_P",
+      "net": "MID",
+      "pin": "U2.3",
+      "role": "input"
+    },
+    {
+      "name": "VSS",
+      "net": "GND",
+      "pin": "U2.4",
+      "role": "ground_in"
+    },
+    {
+      "name": "INB_P",
+      "net": "REF",
+      "pin": "U2.5",
+      "role": "input"
+    },
+    {
+      "name": "INB_N",
+      "net": "INV",
+      "pin": "U2.6",
+      "role": "input"
+    },
+    {
+      "name": "OUTB",
+      "net": "FILTER",
+      "pin": "U2.7",
+      "role": "output"
+    },
+    {
+      "name": "VDD",
+      "net": "V33",
+      "pin": "U2.8",
+      "role": "power_in"
+    }
+  ],
+  "pullups": {
+    "MID": [
+      "R1"
+    ]
+  },
+  "release": false,
+  "scope": "declared_roles_and_topology",
+  "status": "pass"
+}

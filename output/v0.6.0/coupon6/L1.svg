@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 982" width="920" height="982">
+    <rect width="100%" height="100%" fill="#f7f9f7"/>
+    <style>text{font-family:Consolas,monospace;fill:#19333c}.id{font-weight:bold}.net{fill:#006c69}.sub{fill:#476671}</style>
+    <text x="28" y="35" font-size="20" class="id">coupon6   /   PCB   /   L1</text>
+    <text x="28" y="59" font-size="13" class="sub">20.000 x 20.000 mm   /   top view   /   gold: top   pink: bottom   /   candidate</text>
+    <path d="M28 75 H892" stroke="#c5d5d2"/>
+<g transform="translate(40 940) scale(0.042 -0.042)">
+    <rect width="20000" height="20000" fill="#093d40" stroke="#042927" stroke-width="70"/>
+<path d="M1000 10000 L19000 10000" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>H</title></path>
+<path d="M10000 19000 L10000 10600" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>V</title></path>
+<path d="M10000 2200 L10000 1000" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>V</title></path>
+<circle cx="6000" cy="6000" r="300" fill="#efc071"/><circle cx="6000" cy="6000" r="150" fill="#051d29"/>
+<circle cx="6000" cy="12000" r="300" fill="#efc071"/><circle cx="6000" cy="12000" r="150" fill="#051d29"/>
+<circle cx="6000" cy="18000" r="300" fill="#efc071"/><circle cx="6000" cy="18000" r="150" fill="#051d29"/>
+<circle cx="12000" cy="6000" r="300" fill="#efc071"/><circle cx="12000" cy="6000" r="150" fill="#051d29"/>
+<circle cx="12000" cy="12000" r="300" fill="#efc071"/><circle cx="12000" cy="12000" r="150" fill="#051d29"/>
+<circle cx="12000" cy="18000" r="300" fill="#efc071"/><circle cx="12000" cy="18000" r="150" fill="#051d29"/>
+<circle cx="18000" cy="6000" r="300" fill="#efc071"/><circle cx="18000" cy="6000" r="150" fill="#051d29"/>
+<circle cx="18000" cy="12000" r="300" fill="#efc071"/><circle cx="18000" cy="12000" r="150" fill="#051d29"/>
+<circle cx="18000" cy="18000" r="300" fill="#efc071"/><circle cx="18000" cy="18000" r="150" fill="#051d29"/>
+<circle cx="10000" cy="10600" r="300" fill="#efc071"/><circle cx="10000" cy="10600" r="150" fill="#051d29"/>
+<circle cx="10000" cy="2200" r="300" fill="#efc071"/><circle cx="10000" cy="2200" r="150" fill="#051d29"/>
+<g fill="#ffda91"><title>A1.1 H</title>
+<circle cx="1000" cy="10000" r="600"/>
+</g>
+<g fill="#ffda91"><title>A2.1 H</title>
+<circle cx="19000" cy="10000" r="600"/>
+</g>
+<g fill="#ffda91"><title>B1.1 V</title>
+<circle cx="10000" cy="19000" r="600"/>
+</g>
+<g fill="#ffda91"><title>B2.1 V</title>
+<circle cx="10000" cy="1000" r="600"/>
+</g>
+<g fill="#ffda91"><title>G1.1 GND</title>
+<circle cx="4000" cy="6000" r="700"/>
+<circle cx="4000" cy="6000" r="400" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>G1.2 PWR</title>
+<circle cx="4000" cy="4000" r="700"/>
+<circle cx="4000" cy="4000" r="400" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>G2.1 GND</title>
+<circle cx="16000" cy="16000" r="700"/>
+<circle cx="16000" cy="16000" r="400" fill="#072630"/>
+</g>
+<g fill="#ffda91"><title>G2.2 PWR</title>
+<circle cx="16000" cy="14000" r="700"/>
+<circle cx="16000" cy="14000" r="400" fill="#072630"/>
+</g>
+<text transform="translate(1000 11010) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">A1</text>
+<text transform="translate(19000 11010) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">A2</text>
+<text transform="translate(10000 19300) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">B1</text>
+<text transform="translate(10000 2010) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">B2</text>
+<text transform="translate(4000 7100) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">G1</text>
+<text transform="translate(14450 17100) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">G2</text>
+</g></svg>

@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "mpn": "C2012X7R1C225K125AB",
+  "manufacturer": "TDK",
+  "revision": "1.0.0",
+  "package": "C0805",
+  "geometry": "chip(2mm,0.9mm,1.2mm,2.2mm,1.46mm)",
+  "pins": [
+    {
+      "number": 1,
+      "name": "A",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "B",
+      "role": "passive"
+    }
+  ],
+  "parameters": {
+    "value": "2.2uF",
+    "rated_v": 16,
+    "tolerance": 0.1,
+    "dielectric": "X7R"
+  },
+  "recommended": [
+    "Check effective capacitance. Shared 0805 reflow land profile needs assembly review."
+  ],
+  "constraints": {},
+  "sources": [
+    "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C225K125AB",
+    "https://product.tdk.com/system/files/dam/tvcl/partslist_mlcc_en.pdf",
+    "https://product.tdk.com/en/system/files/dam/doc/product/capacitor/ceramic/mlcc/specification/mlccspec_commercial_general_midvoltage_en.pdf C2012 reflow profile"
+  ]
+}

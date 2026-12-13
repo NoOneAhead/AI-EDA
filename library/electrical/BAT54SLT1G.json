@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "mpn": "BAT54SLT1G",
+  "revision": "1.0.0",
+  "level": 3,
+  "validation": "datasheet review, no bench correlation",
+  "scope": "Shockley fit valid locally around 1..10 mA at 25 C only. Reverse leakage, breakdown, temperature, capacitance and surge behavior unverified.",
+  "sources": [
+    "https://www.onsemi.com/pdf/datasheet/bat54slt1-d.pdf pp 1-2, case 318 issue AV style 11"
+  ],
+  "parameters": {
+    "vf_v": [
+      0.29,
+      0.35
+    ],
+    "at_a": [
+      0.001,
+      0.01
+    ],
+    "leakage_max_a_at_25v": 2e-06
+  },
+  "branches": [
+    {
+      "type": "D",
+      "suffix": "lo",
+      "p": "A",
+      "n": "MID",
+      "value": 1.4678208122852015e-08,
+      "n_factor": 1.0142099316456
+    },
+    {
+      "type": "D",
+      "suffix": "hi",
+      "p": "MID",
+      "n": "K",
+      "value": 1.4678208122852015e-08,
+      "n_factor": 1.0142099316456
+    }
+  ]
+}

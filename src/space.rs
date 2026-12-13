@@ -318,6 +318,53 @@ pub fn query(s: &Snapshot, q: &Value) -> Res<Value> {
     let op = string(q, "op")?;
     match op {
         "net" | "via" | "region" | "distance" => space(d, q, op),
+        "alternatives" => {
+            let part = string(q, "part")?;
+            let requested = coords(&q["at_um"], 2)?;
+            let target = Pt(requested[0], requested[1]);
+            if !b.poses.contains_key(part) {
+                return Err("E_TARGET unknown part".into());
+            }
+            let trials = bounded(q, "trials", 12, 48)?;
+            let limit = bounded(q, "limit", 3, 8)?;
+            let mut found = vec![];
+            let mut failures = vec![];
+            let mut options = vec![target.snap(b.rules.grid)];
+            for z in [1, 2, 4, 8, 16, 32] {
+                let r = b.rules.grid * z;
+                for (x, y) in [
+                    (r, 0),
+                    (-r, 0),
+                    (0, r),
+                    (0, -r),
+                    (r, r),
+                    (-r, r),
+                    (r, -r),
+                    (-r, -r),
+                ] {
+                    options.push(target.snap(b.rules.grid).plus(Pt(x, y)));
+                }
+            }
+            let original = b
+                .parts
+                .iter()
+                .find(|p| p.id == part)
+                .ok_or("E_TARGET unknown part")?
+                .center;
+            for p in options.into_iter().filter(|p| *p != original).take(trials) {
+                let change = json!([{"id":part,"at_um":[p.0,p.1]}]);
+                match s.edit(&change){
+                    Ok(t)=>found.push(json!({"edits":change,"distance_um":(target.d2(p) as f64).sqrt(),"delta":t.diff(s),"cost":t.cost()})),
+                    Err(e)=>failures.push(json!({"at_um":[p.0,p.1],"reason":e}))
+                }
+                if found.len() >= limit {
+                    break;
+                }
+            }
+            Ok(
+                json!({"status":if found.is_empty(){"no_candidate"}else{"candidate"},"candidates":found,"failures":failures,"commit":false}),
+            )
+        }
         "impact" => {
             let t = s.edit(&q["edits"])?;
             Ok(json!({"delta":t.diff(s),"cost":t.cost(),"constraints":t.summary()["constraints"]}))

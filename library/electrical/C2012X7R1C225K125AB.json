@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "mpn": "C2012X7R1C225K125AB",
+  "revision": "1.0.0",
+  "level": 2,
+  "validation": "datasheet review, no bench correlation",
+  "scope": "Nominal capacitance. ESR, ESL, bias loss, aging and leakage require measured conditions.",
+  "sources": [
+    "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C225K125AB",
+    "https://product.tdk.com/system/files/dam/tvcl/partslist_mlcc_en.pdf",
+    "https://product.tdk.com/en/system/files/dam/doc/product/capacitor/ceramic/mlcc/specification/mlccspec_commercial_general_midvoltage_en.pdf C2012 reflow profile"
+  ],
+  "parameters": {
+    "nominal": "2.2uF",
+    "tolerance": 0.1,
+    "rated_v": 16,
+    "missing": [
+      "esr",
+      "esl",
+      "bias_factor",
+      "leakage"
+    ]
+  }
+}
