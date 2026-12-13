@@ -1,0 +1,1 @@
+{"constraints":{},"format":1,"geometry":"chip(2mm,0.9mm,1.2mm,2.2mm,1.45mm)","manufacturer":"KEMET","mpn":"C0805C103F5GACTU","package":"C0805","parameters":{"value":"10nF"},"pins":[{"name":"A","number":1,"role":"passive"},{"name":"B","number":2,"role":"passive"}],"revision":"1.0.0","sources":["https://search.kemet.com/download/specsheet/C0805C103F5GACTU"]}

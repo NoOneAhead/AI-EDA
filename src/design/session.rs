@@ -26,6 +26,13 @@ pub fn stamp() -> Res<String> {
     }
     Ok(hash(&json!(files).to_string()))
 }
+fn lock(parts: &Value) -> Res<String> {
+    let base = stamp()?;
+    if parts["catalog"] != "qualified" {
+        return Ok(base);
+    }
+    Ok(hash(&format!("{}:{}", base, crate::knowledge::stamp()?)))
+}
 fn merge(x: &mut Value, v: &Value) {
     if let Some(map) = v.as_object() {
         if !x.is_object() {
@@ -160,7 +167,7 @@ impl Engine {
     pub fn request(&mut self, q: &Value, current: Option<&Snapshot>) -> Res<Value> {
         keys(
             q,
-            "op intent level budget seed detail dedup prune id target change freeze role filter",
+            "op intent level budget seed detail dedup prune id target change freeze role filter catalog corners",
             "query",
         )?;
         let op = q["op"].as_str().unwrap_or("synthesize");
@@ -180,7 +187,7 @@ impl Engine {
             if !filter.is_null() {
                 keys(
                     filter,
-                    "prefer used forbid allow packages lifecycle require exclude",
+                    "prefer used forbid allow packages lifecycle require exclude catalog",
                     "filter",
                 )?;
             }
@@ -213,7 +220,31 @@ impl Engine {
         }
         let mut b = Budget::new(&query)?;
         let t = Instant::now();
-        let x = Intent::parse(&query["intent"])?;
+        let mut effective = query["intent"].clone();
+        if let Some(v) = query.get("catalog") {
+            if v != "qualified"
+                || !effective.is_object()
+                || effective.get("parts").is_some_and(|p| !p.is_object())
+                || effective["parts"]
+                    .get("catalog")
+                    .is_some_and(|other| other != v)
+            {
+                return Err("E_ARGUMENT catalog must be qualified".into());
+            }
+            effective["parts"]["catalog"] = v.clone();
+        }
+        if let Some(strict) = query.get("corners") {
+            if strict != true
+                || !effective.is_object()
+                || effective
+                    .get("tolerance")
+                    .is_some_and(|v| v != "nominal" && v != "corners")
+            {
+                return Err("E_ARGUMENT corners may only strengthen tolerance".into());
+            }
+            effective["tolerance"] = json!("corners");
+        }
+        let x = Intent::parse(&effective)?;
         let parse = t.elapsed().as_micros();
         if op == "intent" {
             return Ok(json!({"status":"valid","parse_us":parse,"assumptions":x.assumptions}));
@@ -221,7 +252,7 @@ impl Engine {
         if b.level == "A" || op == "decompose" {
             return run(&x, &query, &mut b, None, current);
         }
-        let lib = stamp()?;
+        let lib = lock(&x.raw["parts"])?;
         let prior = (lib == self.library).then_some(&self.last);
         let mut r = run(&x, &query, &mut b, prior, current)?;
         if r.get("summary").is_none() {
@@ -241,7 +272,7 @@ impl Engine {
         if id.is_null()
             || selected["status"] != "feasible"
             || self.last["summary"]["status"] != "feasible"
-            || stamp()? != self.library
+            || lock(&self.last["intent"]["parts"])? != self.library
         {
             return Err("E_STALE require a verified design ID and unchanged library".into());
         }

@@ -1,0 +1,1 @@
+{"analysis":{"op":"ac","out":"out","points":1,"start":1000,"stop":1000,"waveform":true},"ground":"0","parts":[["Vin","V","in","0",0,{"ac":1}],["Rx","R","in","out",1000.0],["Load","R","out","0",1000]],"source":"ERA6AEB102V linear unloaded, 25 C","temp_c":25}

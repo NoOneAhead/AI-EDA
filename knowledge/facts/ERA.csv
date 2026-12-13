@@ -1,0 +1,2 @@
+series,size,power_W,limit_V,tolerance_percent,range_ohm,tcr_ppm_per_k
+ERA6AEB,0805,0.125,100,± 0.1,47 to 1 M,± 25

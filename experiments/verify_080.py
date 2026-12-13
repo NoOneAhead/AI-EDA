@@ -55,7 +55,8 @@ def decode(folder):
     paths, pin_names = {}, {}
     for row in bom:
         ref = row['Ref']
-        d = read(ROOT/'library'/(row['MPN']+'.json'))
+        path = ROOT/'library'/(row['MPN']+'.json')
+        d = read(path if path.is_file() else ROOT/'library/knowledge/devices'/path.name)
         pin_names[ref] = [s['name'] for s in d['pins']]
         if ref[0] in 'RC':
             assert row['Value'] == d['parameters']['value']

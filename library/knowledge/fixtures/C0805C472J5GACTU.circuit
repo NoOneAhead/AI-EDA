@@ -1,0 +1,1 @@
+{"analysis":{"op":"ac","out":"out","points":1,"start":1000,"stop":1000,"waveform":true},"ground":"0","parts":[["Vin","V","in","0",0,{"ac":1}],["R","R","in","out",1000],["Cx","C","out","0",4.7e-09]],"source":"C0805C472J5GACTU linear unloaded, 25 C","temp_c":25}

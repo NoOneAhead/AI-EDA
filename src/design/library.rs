@@ -288,7 +288,18 @@ impl Stock {
         let packages = strings(&x["packages"])?;
         let exclude = strings(&x["exclude"])?;
         let life = strings(&x["lifecycle"])?;
-        for id in strings(&catalog::list()?["devices"])? {
+        let mut names = strings(&catalog::list()?["devices"])?;
+        if x.get("catalog").is_some() {
+            if x["catalog"] != "qualified" {
+                return Err("E_ARGUMENT expected qualified catalog".into());
+            }
+            let ids = crate::knowledge::additions()?;
+            if ids.iter().any(|id| names.contains(id)) {
+                return Err("E_CONFLICT multiple versions of MPN".into());
+            }
+            names.extend(ids);
+        }
+        for id in names {
             let dev = catalog::load(&id, false)?;
             let mut m = electric::board::model(&id)?.unwrap_or(Value::Null);
             if catalog::root()?

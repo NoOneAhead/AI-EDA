@@ -17,6 +17,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = tomllib.loads((ROOT / 'Cargo.toml').read_text(encoding='utf-8'))['package']['version']
 OUTPUT = Path('output/v0.7.0')
+OLD = Path('output/v0.8.0')
 NEW = Path('output') / ('v' + VERSION)
 CASES = ['analog', 'crossing', 'filter', 'filter4', 'mcu', 'quad', 'stm32', 'stm32-4', 'f405', 'coupon6', 'coupon8', 'f405-clock', 'conditioner','distribution','distribution-best','stm32-pullups','f405-sync']
 BIN = Path('dist/aieda.exe')
@@ -45,6 +46,14 @@ def package(dest):
         patterns.extend([f'library/{group}/*.json',f'library/{group}/*.sha256'])
     patterns.extend([f'{NEW.as_posix()}/*.json',f'{NEW.as_posix()}/*/*.intent',
                      f'{NEW.as_posix()}/*/*.json',f'{NEW.as_posix()}/*/*/*'])
+    patterns.extend([f'{OLD.as_posix()}/*.json',f'{OLD.as_posix()}/*/*.intent',
+                     f'{OLD.as_posix()}/*/*.json',f'{OLD.as_posix()}/*/*/*',
+                     'knowledge/*.py','knowledge/*.json','knowledge/facts/*.csv','experiments/*_090.py',
+                     'library/knowledge/index.json','library/knowledge/index.sha256',
+                     'library/knowledge/devices/*.json','library/knowledge/devices/*.sha256',
+                     'library/knowledge/electrical/*.json','library/knowledge/electrical/*.sha256',
+                     'library/knowledge/fixtures/*.circuit','library/knowledge/records/*.json',
+                     'library/knowledge/views/*.svg','library/knowledge/curves/*.json'])
     for pattern in patterns:
         paths = list(ROOT.glob(pattern))
         if not paths:
@@ -149,13 +158,26 @@ def smoke(archive, work):
             total += 1
         print(case, 'identical')
     print(f'{total} legacy export files matched after updating manifest engine version')
-    new_cases=sorted((bundle/NEW).glob('*/search.json'))
-    assert len(new_cases)>=6
+    new_cases=sorted((bundle/OLD).glob('*/search.json'))+sorted((bundle/NEW).glob('*/search.json'))
+    assert len(new_cases)==9
     for path in new_cases:
         result=json.loads(run(exe,'designcheck',path.parent))
         assert result['status']=='verified' and result['candidates']>0
         print(path.parent.name, 'design replay', result['search_status'],result['candidates'])
     assert json.loads(run(exe,'design',bundle/'examples/intent/filter18.intent'))['status']=='feasible'
+    records=bundle/'library/knowledge'
+    for mpn,entry in json.loads((records/'index.json').read_bytes())['parts'].items():
+        c=json.loads(run(exe,'component',json.dumps(dict(op='validate_component',mpn=mpn))))
+        assert c['status']==entry['status']
+        if 'simulation' in c['capabilities']:
+            assert json.loads(run(exe,'sim',records/'fixtures'/(mpn+'.circuit')))['status']=='pass'
+    for name in ['sensor','sensor_gain']:
+        v=json.loads(run(exe,'design',bundle/f'examples/intent/{name}.intent',
+                        json.dumps(json.loads((bundle/NEW/'engineering.json').read_bytes())[name]['request'])))
+        assert v['status']=='feasible' and v['metrics']['corner_misses']==0
+    assert json.loads(run(sys.executable,'-S',bundle/'knowledge','decode',
+                      '{"mpn":"ERA6AEB104V"}'))['order']=='rule_only'
+    print('Offline catalog gates, generated fixtures and revised corner sweeps passed')
     print('Portable offline intent compilation and replay complete')
 
 

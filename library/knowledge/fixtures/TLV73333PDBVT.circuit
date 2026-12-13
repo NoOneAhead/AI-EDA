@@ -1,0 +1,1 @@
+{"analysis":{"op":"dc","select":["v:out"]},"ground":"0","parts":[["Vin","V","in","0",5],{"cp":"in","dropout":0.27,"id":"Reg","iq":3.4e-05,"n":"0","p":"out","rated_a":0.3,"type":"ldo","value":3.3},["Load","R","out","0",3300.0]],"source":"TLV73333PDBVT EN high, regulated DC, 1mA, no-load typical Iq, full-load max VDO as screen. No UVLO/startup/stability","temp_c":25}

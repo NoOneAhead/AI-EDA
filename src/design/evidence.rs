@@ -89,7 +89,8 @@ pub fn verify(dir: &Path) -> Res<Value> {
             .map_err(|e| format!("E_DIGEST {e}"))
     };
     let seal = parse("seal.json")?;
-    if seal["files"] != tree(dir)? || seal["version"] != env!("CARGO_PKG_VERSION") {
+    let legacy = seal["version"] == "0.8.0";
+    if seal["files"] != tree(dir)? || (!legacy && seal["version"] != env!("CARGO_PKG_VERSION")) {
         return Err("E_DIGEST evidence changed or wrong engine".into());
     }
     let input = fs::read_to_string(dir.join("source.intent")).map_err(io)?;
@@ -97,6 +98,40 @@ pub fn verify(dir: &Path) -> Res<Value> {
     let mut fresh = cli(&input, &old["query"].to_string())?;
     // Normalize a JSON round trip, then compare all non-timing evidence.
     fresh = serde_json::from_str(&fresh.to_string()).unwrap();
+    if legacy {
+        // Rebuild the historical manifest with only its engine stamp changed.
+        // Do not whitelist a mismatching digest from the archived report.
+        fn trace_version(v: &mut Value) {
+            match v {
+                Value::Object(m) => {
+                    if let Some(t) = m.get_mut("engine")
+                        && *t == env!("CARGO_PKG_VERSION")
+                    {
+                        *t = json!("0.8.0")
+                    }
+                    m.values_mut().for_each(trace_version);
+                }
+                Value::Array(a) => a.iter_mut().for_each(trace_version),
+                _ => {}
+            }
+        }
+        trace_version(&mut fresh);
+        for row in fresh["candidates"]
+            .as_array_mut()
+            .ok_or("E_DIGEST legacy report")?
+        {
+            if row.get("cam").is_none() {
+                continue;
+            }
+            let code = row["source"].as_str().ok_or("E_DIGEST source")?;
+            let s = Snapshot::build(code.into(), None)?;
+            let mut manifest: Value =
+                serde_json::from_str(&fab::render(&s.d, code, false)?["manifest.json"])
+                    .map_err(|e| e.to_string())?;
+            manifest["engine"] = json!("0.8.0");
+            row["cam"]["manifest"] = json!(hash(&serde_json::to_string_pretty(&manifest).unwrap()));
+        }
+    }
     stable(&mut fresh);
     stable(&mut old);
     if old != fresh || old.get("summary").is_none() {

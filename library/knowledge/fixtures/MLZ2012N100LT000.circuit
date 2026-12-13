@@ -1,0 +1,1 @@
+{"analysis":{"op":"ac","out":"out","points":1,"start":2000000.0,"stop":2000000.0,"waveform":true},"ground":"0","parts":[["Vin","V","in","0",0,{"ac":1}],["Lx","L","in","x",1e-05],["R","R","x","out",0.3],["Load","R","out","0",1]],"source":"MLZ2012N100LT000 linear unloaded, 25 C","temp_c":25}

@@ -1,0 +1,13 @@
+{
+  "basis": "Second reading of rendered manufacturer pages or product specification and family data. Not a new measurement.",
+  "references": {
+    "ERA6AEB104V":{"nominal":[100000,"nominal",1],"tolerance":[0.001,"tolerance",1],"tcr":[0.000025,"maximum",1],"limit_v":[100,"maximum",1]},
+    "ERA6AEB473V":{"nominal":[47000,"nominal",1],"tolerance":[0.001,"tolerance",1],"tcr":[0.000025,"maximum",1],"limit_v":[100,"maximum",1]},
+    "ERA6AEB103V":{"nominal":[10000,"nominal",1],"tolerance":[0.001,"tolerance",1]},
+    "ERA6AEB472V":{"nominal":[4700,"nominal",1],"tolerance":[0.001,"tolerance",1]},
+    "ERA6AEB102V":{"nominal":[1000,"nominal",1],"tolerance":[0.001,"tolerance",1]},
+    "C0805C103F5GACTU":{"nominal":[1e-8,"nominal",1],"tolerance":[0.01,"tolerance",1],"rated_v":[50,"maximum",1],"thermal_bound":[0.00003,"maximum",1]},
+    "TLV9002IDR":{"vos_max":[0.0016,"maximum",17],"vos_typ":[0.0004,"typical",17],"gbw":[1000000,"typical",17],"open_loop_typ":[117,"typical",17]},
+    "TLV75533PDBVR":{"dropout_max":[0.238,"maximum",6]}
+  }
+}

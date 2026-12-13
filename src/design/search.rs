@@ -208,7 +208,16 @@ impl Space<'_> {
                     }
                 }
             }
-            pairs.sort_by(|(a, b), (c, d)| (c.value + d.value).total_cmp(&(a.value + b.value)));
+            pairs.sort_by(|(a, b), (c, d)| {
+                let by_current = (c.value + d.value).total_cmp(&(a.value + b.value));
+                if self.x.raw["tolerance"] == "corners"
+                    && self.x.raw["parts"]["catalog"] == "qualified"
+                {
+                    (a.tol + b.tol).total_cmp(&(c.tol + d.tol)).then(by_current)
+                } else {
+                    by_current
+                }
+            });
             let (a, b) = pairs.first().ok_or("E_MISSING exact reference ratio")?;
             let top = h.passive(a, "VCC", "MID", "output.bias")?;
             let bot = h.passive(b, "MID", "GND", "output.bias")?;
@@ -294,7 +303,12 @@ impl Space<'_> {
             predicted[k] = json!(self.response(&values, f, false).map(|v| v.abs()))
         }
         h.notes["signal"] = json!({"sequence":g.rule,"templates":g.origins,"structure":g.key,"bindings":params,"ideal":self.ideal,"poles_bound":self.order,"sensitivity_dln_gain":sensitivity,"predicted_v_per_v":predicted,"signal_corner_masks":if p.worst.is_finite(){"within"}else{"outside"},"minimum_screen_slack":p.margin,"used_channels":channels.len(),"packages":channels.len().div_ceil(2)});
-        h.finish(self.x, g.rule.join("+"), p.margin)
+        let mut slack = p.margin;
+        if self.x.raw["tolerance"] == "corners" && self.x.raw["parts"]["catalog"] == "qualified" {
+            h.notes["signal"]["worst_signal_slack"] = json!(p.worst);
+            slack = p.worst;
+        }
+        h.finish(self.x, g.rule.join("+"), slack)
     }
 }
 fn space<'a>(g: &'a Graph, x: &'a Intent, s: &'a Stock) -> Res<Space<'a>> {
@@ -492,7 +506,14 @@ pub fn generate(x: &Intent, s: &Stock, b: &mut Budget, log: &mut Vec<Value>) -> 
         }
         points.sort_by(|a, c| {
             let score = |p: &Point| (!p.worst.is_finite(), p.rank, p.unique);
-            score(a).cmp(&score(c)).then(c.margin.total_cmp(&a.margin))
+            if x.raw["tolerance"] == "corners" && x.raw["parts"]["catalog"] == "qualified" {
+                a.rank
+                    .cmp(&c.rank)
+                    .then(c.worst.total_cmp(&a.worst))
+                    .then(a.unique.cmp(&c.unique))
+            } else {
+                score(a).cmp(&score(c)).then(c.margin.total_cmp(&a.margin))
+            }
         });
         record["tested"] = json!(tried);
         record["rejected"] = json!(reasons);

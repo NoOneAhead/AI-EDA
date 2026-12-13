@@ -1,0 +1,1 @@
+{"analysis":{"op":"dc","select":["v:out"]},"ground":"0","parts":[["Vin","V","in","0",5],{"cp":"in","dropout":0.4,"id":"Reg","iq":2.5e-05,"n":"0","p":"out","rated_a":0.5,"type":"ldo","value":1.8},["Load","R","out","0",1800.0]],"source":"TLV75518PDBVR EN high, regulated DC, 1mA, no-load typical Iq, full-load max VDO as screen. No UVLO/startup/stability","temp_c":25}

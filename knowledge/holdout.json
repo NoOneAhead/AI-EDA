@@ -1,0 +1,246 @@
+{
+  "C0805C222J5GACTU": {
+    "manufacturer": "KEMET",
+    "url": "https://search.kemet.com/download/specsheet/C0805C222J5GACTU",
+    "sha256": "1f8e4aa09d0e8e10f1f70a2d4511f4153ec1471fa1851cf4debc217b4c9722f7",
+    "size": 243626,
+    "mpn": "C0805C222J5GACTU",
+    "category": "capacitor",
+    "profile": "mlcc",
+    "family": "SMD Comm",
+    "pages": [
+      1
+    ],
+    "fields": {
+      "nominal": 2.2e-09,
+      "tolerance": 0.05,
+      "rated_v": 50,
+      "length_m": [
+        0.0018,
+        0.0022
+      ],
+      "width_m": [
+        0.0010500000000000002,
+        0.00145
+      ],
+      "test": "1 kHz 1.0Vrms",
+      "dielectric": "C0G"
+    }
+  },
+  "C0603C101J5GACTU": {
+    "manufacturer": "KEMET",
+    "url": "https://search.kemet.com/download/specsheet/C0603C101J5GACTU",
+    "sha256": "5f2edd5d1f6cee3f926b4ba4639b98e8f10d33e940ad8f69505b2f960a20ed27",
+    "size": 242821,
+    "mpn": "C0603C101J5GACTU",
+    "category": "capacitor",
+    "profile": "mlcc",
+    "family": "SMD Comm",
+    "pages": [
+      1
+    ],
+    "fields": {
+      "nominal": 1e-10,
+      "tolerance": 0.05,
+      "rated_v": 50,
+      "length_m": [
+        0.00145,
+        0.00175
+      ],
+      "width_m": [
+        0.00065,
+        0.00095
+      ],
+      "test": "1 MHz 1.0Vrms",
+      "dielectric": "C0G"
+    }
+  },
+  "C1206C104K5RACTU": {
+    "manufacturer": "KEMET",
+    "url": "https://search.kemet.com/download/specsheet/C1206C104K5RACTU",
+    "sha256": "135e4793f158f056fda780bb6542bc84c0c4e55226fa919e1fab64e3a59c1512",
+    "size": 293019,
+    "mpn": "C1206C104K5RACTU",
+    "category": "capacitor",
+    "profile": "mlcc",
+    "family": "SMD Comm",
+    "pages": [
+      1
+    ],
+    "fields": {
+      "nominal": 1e-07,
+      "tolerance": 0.1,
+      "rated_v": 50,
+      "length_m": [
+        0.003,
+        0.0034
+      ],
+      "width_m": [
+        0.0014,
+        0.0018
+      ],
+      "test": "1 kHz 1.0Vrms",
+      "dielectric": "X7R"
+    }
+  },
+  "cdual": {
+    "manufacturer": "onsemi",
+    "url": "https://www.onsemi.com/pdf/datasheet/bat54clt1-d.pdf",
+    "sha256": "d8e21b98b9a8870a207baaaf607dc5017700a31dd2701f37c3699ca019832cb9",
+    "size": 225689,
+    "mpn": "BAT54CLT1G",
+    "category": "diode",
+    "profile": "schottky",
+    "family": "BAT54C",
+    "id": "BAT54CLT1G",
+    "pages": [
+      1,
+      2
+    ],
+    "fields": {
+      "forward_v": [
+        0.22,
+        0.24,
+        0.29,
+        0.32,
+        0.35,
+        0.4,
+        0.41,
+        0.5,
+        0.52,
+        0.8
+      ]
+    }
+  },
+  "lednew": {
+    "manufacturer": "Kingbright",
+    "url": "https://www.kingbrightusa.com/images/catalog/SPEC/APT2012YC.pdf",
+    "sha256": "751e2cc10c0b59258287ac185d601b8c9f093a791bc1258ca3aff02e293d4bdd",
+    "size": 463531,
+    "mpn": "APT2012YC",
+    "category": "led",
+    "profile": "led",
+    "family": "APT2012",
+    "id": "APT2012YC",
+    "pages": [
+      1,
+      2
+    ],
+    "fields": {
+      "forward_v": [
+        2.1,
+        2.5
+      ]
+    }
+  },
+  "not": {
+    "manufacturer": "Texas Instruments",
+    "url": "https://www.ti.com/lit/ds/symlink/sn74lvc1g14.pdf",
+    "sha256": "744dfc4231654ba6c29f3e9a1d581f967067208c818f7987049d4601232e4a22",
+    "size": 3094592,
+    "mpn": "SN74LVC1G14DBVR",
+    "category": "logic",
+    "profile": "option",
+    "family": "SN74LVC1G14",
+    "pages": [
+      4,
+      6,
+      9,
+      17,
+      26
+    ],
+    "roc": 6,
+    "pins": 4,
+    "order": [
+      17
+    ],
+    "land": 26,
+    "ec": 9,
+    "expected_pins": [
+      "NC",
+      "A",
+      "GND",
+      "Y",
+      "VCC"
+    ],
+    "fields": {
+      "supply_min": 1.65,
+      "supply_max": 5.5
+    }
+  },
+  "newldo": {
+    "manufacturer": "Texas Instruments",
+    "url": "https://www.ti.com/lit/ds/symlink/tlv740p.pdf",
+    "sha256": "5bd0736373c0ca2d1e9d62e8af508dff25af46bbb4e74253dbb1396d5a1e0f01",
+    "size": 2312900,
+    "mpn": "TLV74033PDBVR",
+    "category": "ldo",
+    "profile": "option",
+    "family": "TLV740",
+    "pages": [
+      3,
+      4,
+      9,
+      24,
+      33
+    ],
+    "roc": 4,
+    "pins": 3,
+    "order": [
+      24
+    ],
+    "land": 33,
+    "ec": 9,
+    "expected_pins": [
+      "IN",
+      "GND",
+      "EN",
+      "NC",
+      "OUT"
+    ],
+    "fields": {
+      "supply_min": 1.4,
+      "supply_max": 5.5,
+      "current_max": 0.3
+    }
+  },
+  "ampnew": {
+    "manufacturer": "Texas Instruments",
+    "url": "https://www.ti.com/lit/ds/symlink/tlv9002-q1.pdf",
+    "sha256": "521258fb09947bb54b8f44476be919eb8aacc12299c7d69150834c804b5fd829",
+    "size": 3187402,
+    "mpn": "TLV9002QDRQ1",
+    "category": "amplifier",
+    "profile": "option",
+    "family": "TLV9002-Q1",
+    "pages": [
+      5,
+      7,
+      9,
+      28,
+      45
+    ],
+    "roc": 7,
+    "pins": 5,
+    "order": [
+      28
+    ],
+    "land": 45,
+    "ec": 9,
+    "expected_pins": [
+      "OUT1",
+      "IN1-",
+      "IN1+",
+      "V-",
+      "IN2+",
+      "IN2-",
+      "OUT2",
+      "V+"
+    ],
+    "fields": {
+      "vos_max": 0.00185,
+      "vos_typ": 0.0004,
+      "gbw": 1000000.0
+    }
+  }
+}

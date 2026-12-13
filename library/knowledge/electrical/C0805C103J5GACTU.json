@@ -1,0 +1,1 @@
+{"format":1,"level":1,"mpn":"C0805C103J5GACTU","parameters":{"dielectric":"C0G","nominal":"10nF","rated_v":50.0,"tolerance":0.05},"revision":"1.0.0","scope":"initial tolerance at reference conditions only, not temperature/aging/assembly","sources":["https://search.kemet.com/download/specsheet/C0805C103J5GACTU"],"validation":"source cross-check and ideal fixture only"}

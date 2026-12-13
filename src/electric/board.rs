@@ -3,11 +3,14 @@ use super::*;
 use crate::{catalog, erc::Role, model::Board};
 use std::collections::BTreeSet;
 pub fn model(mpn: &str) -> Res<Option<Value>> {
-    let p = catalog::root()?
+    let mut p = catalog::root()?
         .join("electrical")
         .join(format!("{mpn}.json"));
     if !p.try_exists().map_err(|e| e.to_string())? {
-        return Ok(None);
+        if catalog::root()?.join(format!("{mpn}.json")).is_file() {
+            return Ok(None);
+        }
+        p = crate::knowledge::projection(mpn, "electrical")?;
     }
     let src = std::fs::read_to_string(&p).map_err(|e| e.to_string())?;
     let digest = hash(&src);

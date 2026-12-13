@@ -1,0 +1,1 @@
+{"analysis":{"op":"dc","select":["v:out"]},"ground":"0","parts":[["I","I","0","out",0.01],{"id":"D","n":"0","n_factor":1.0142099316456,"p":"out","type":"D","value":1.4678208122852015e-08}],"source":"BAT54SLT1G one junction, two-point log fit 1..10mA only, 25 C typical","temp_c":25}

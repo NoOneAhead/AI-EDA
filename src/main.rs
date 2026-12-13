@@ -13,6 +13,7 @@ mod explore;
 mod fab;
 mod fill;
 mod footprint;
+mod knowledge;
 mod lang;
 mod mcp;
 mod model;
@@ -37,7 +38,7 @@ use std::{
     process::ExitCode,
 };
 
-const USAGE: &str = "aieda design FILE.intent [JSON] | generate FILE.intent [JSON] --out NEW_DIR | designcheck DIR | field JSON | physics FILE JSON | sim FILE [JSON] | simout FILE JSON NEW_DIR | simcheck DIR | synthesize JSON | spec [analog|mcu] | catalog [list|seal MPN|MPN [FIELD]] | footprint SPEC [ROT] | erc FILE | place FILE | eval FILE | profile FILE | stack FILE | quality FILE | space FILE JSON | repair FILE | analyze FILE | edit FILE JSON | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to place, eval, inspect, physics or export to replay a candidate.";
+const USAGE: &str = "aieda component JSON | design FILE.intent [JSON] | generate FILE.intent [JSON] --out NEW_DIR | designcheck DIR | field JSON | physics FILE JSON | sim FILE [JSON] | simout FILE JSON NEW_DIR | simcheck DIR | synthesize JSON | spec [analog|mcu] | catalog [list|seal MPN|MPN [FIELD]] | footprint SPEC [ROT] | erc FILE | place FILE | eval FILE | profile FILE | stack FILE | quality FILE | space FILE JSON | repair FILE | analyze FILE | edit FILE JSON | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to place, eval, inspect, physics or export to replay a candidate.";
 fn cli(args: &[String]) -> Res<Value> {
     let read = |file: &str| -> Res<String> {
         let mut text = String::new();
@@ -87,6 +88,9 @@ fn cli(args: &[String]) -> Res<Value> {
         Snapshot::build(code, None)
     };
     match args {
+        [cmd, arg] if cmd == "component" => {
+            knowledge::query(&serde_json::from_str(arg).map_err(|e| format!("E_ARGUMENT {e}"))?)
+        }
         [cmd, file] if cmd == "design" => design::cli(&read(file)?, "{}"),
         [cmd, file, arg] if cmd == "design" => design::cli(&read(file)?, arg),
         [cmd, file, out, dir] if cmd == "generate" && out == "--out" => {

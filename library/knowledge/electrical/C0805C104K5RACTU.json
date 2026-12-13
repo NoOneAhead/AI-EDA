@@ -1,0 +1,1 @@
+{"format":1,"level":1,"mpn":"C0805C104K5RACTU","parameters":{"dielectric":"X7R","nominal":"100nF","rated_v":50.0,"tolerance":0.1},"revision":"1.0.0","scope":"initial tolerance at reference conditions only, not temperature/aging/assembly","sources":["https://search.kemet.com/download/specsheet/C0805C104K5RACTU"],"validation":"source cross-check and ideal fixture only"}

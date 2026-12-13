@@ -1,0 +1,557 @@
+{
+  "C0402C101J5GACTU": {
+    "manufacturer": "KEMET",
+    "family": "SMD Comm",
+    "category": "capacitor",
+    "pages": [
+      1
+    ],
+    "url": "https://search.kemet.com/download/specsheet/C0402C101J5GACTU",
+    "size": 244650,
+    "sha256": "ca045ef361d345d36b2e1fa256fd78f26f22197e6309d7ed0b1f2669efe00d0b",
+    "profile": "mlcc"
+  },
+  "C0603C102J5GACTU": {
+    "manufacturer": "KEMET",
+    "family": "SMD Comm",
+    "category": "capacitor",
+    "pages": [
+      1
+    ],
+    "url": "https://search.kemet.com/download/specsheet/C0603C102J5GACTU",
+    "size": 241805,
+    "sha256": "f79cfcc905c95700c29f19f872e9a0dc32c42aba6bcbfa5ba6c3bb765dc21b6d",
+    "profile": "mlcc"
+  },
+  "C0805C102J5GACTU": {
+    "manufacturer": "KEMET",
+    "family": "SMD Comm",
+    "category": "capacitor",
+    "pages": [
+      1
+    ],
+    "url": "https://search.kemet.com/download/specsheet/C0805C102J5GACTU",
+    "size": 244500,
+    "sha256": "cfc8f4371d4025738bc2cb1d2f9f2e49f25eaecd41beb1c251b3c6c1f1ddf627",
+    "profile": "mlcc"
+  },
+  "C0805C103F5GACTU": {
+    "manufacturer": "KEMET",
+    "family": "SMD Comm",
+    "category": "capacitor",
+    "pages": [
+      1
+    ],
+    "url": "https://search.kemet.com/download/specsheet/C0805C103F5GACTU",
+    "size": 241922,
+    "sha256": "6068dd3dd16f244738d8fb6ba27122b5c7a146177131193cadb622ffc46cd54e",
+    "profile": "mlcc"
+  },
+  "C0805C103G5GACTU": {
+    "manufacturer": "KEMET",
+    "family": "SMD Comm",
+    "category": "capacitor",
+    "pages": [
+      1
+    ],
+    "url": "https://search.kemet.com/download/specsheet/C0805C103G5GACTU",
+    "size": 241878,
+    "sha256": "08c5209143c2490c8f3a3479118acb8e0400d70c63801d919fed9537f5c9d213",
+    "profile": "mlcc"
+  },
+  "C0805C103J5GACTU": {
+    "manufacturer": "KEMET",
+    "family": "SMD Comm",
+    "category": "capacitor",
+    "pages": [
+      1
+    ],
+    "url": "https://search.kemet.com/download/specsheet/C0805C103J5GACTU",
+    "size": 241950,
+    "sha256": "a40ceef2c2129f7cd4d82907531b270f97531b8061b277e229ceda3d2fc482da",
+    "profile": "mlcc"
+  },
+  "C0805C104J5RACTU": {
+    "manufacturer": "KEMET",
+    "family": "SMD Comm",
+    "category": "capacitor",
+    "pages": [
+      1
+    ],
+    "url": "https://search.kemet.com/download/specsheet/C0805C104J5RACTU",
+    "size": 287682,
+    "sha256": "138f46dbe11c95992e05bb785006c2f263f29dca5c2da2fc02a05d3d9195524c",
+    "profile": "mlcc"
+  },
+  "C0805C104K5RACTU": {
+    "manufacturer": "KEMET",
+    "family": "SMD Comm",
+    "category": "capacitor",
+    "pages": [
+      1
+    ],
+    "url": "https://search.kemet.com/download/specsheet/C0805C104K5RACTU",
+    "size": 287660,
+    "sha256": "dfbac26d969da913f6e8a828fc939e8f628e5fe91a9b9a9d8a422c73b7440add",
+    "profile": "mlcc"
+  },
+  "C0805C223J5GACTU": {
+    "manufacturer": "KEMET",
+    "family": "SMD Comm",
+    "category": "capacitor",
+    "pages": [
+      1
+    ],
+    "url": "https://search.kemet.com/download/specsheet/C0805C223J5GACTU",
+    "size": 69611,
+    "sha256": "1ba2043f69e5f64333763e440f9896968e8ef0f310eae69939dfd732d9070e23",
+    "profile": "mlcc"
+  },
+  "C0805C472J5GACTU": {
+    "manufacturer": "KEMET",
+    "family": "SMD Comm",
+    "category": "capacitor",
+    "pages": [
+      1
+    ],
+    "url": "https://search.kemet.com/download/specsheet/C0805C472J5GACTU",
+    "size": 243750,
+    "sha256": "8e2168a60b578ec4329c4928d71e1afbba10feec9e224d3ab5a7dd1b115d7192",
+    "profile": "mlcc"
+  },
+  "C1206C103J5GACTU": {
+    "manufacturer": "KEMET",
+    "family": "SMD Comm",
+    "category": "capacitor",
+    "pages": [
+      1
+    ],
+    "url": "https://search.kemet.com/download/specsheet/C1206C103J5GACTU",
+    "size": 69583,
+    "sha256": "57e6795f3760ee896e52ead26ad51997b926b2195dfbfe385bd0802c73db2745",
+    "profile": "mlcc"
+  },
+  "ERA6AEB102V": {
+    "manufacturer": "Panasonic",
+    "family": "ERA6AEB",
+    "category": "resistor",
+    "pages": [
+      1
+    ],
+    "url": "https://industrial.panasonic.com/ww/products/pt/high-precision-chip-resistors/models/ERA6AEB102V",
+    "size": 121,
+    "sha256": "1a38a390e2962f5db7045c6593716394cf681b99a8a02bb8b3069d9d994055e0",
+    "profile": "precision",
+    "snapshot": "ERA6AEB102V.csv"
+  },
+  "ERA6AEB103V": {
+    "manufacturer": "Panasonic",
+    "family": "ERA6AEB",
+    "category": "resistor",
+    "pages": [
+      1
+    ],
+    "url": "https://industrial.panasonic.com/ww/products/pt/high-precision-chip-resistors/models/ERA6AEB103V",
+    "size": 122,
+    "sha256": "f9e9d470b13fd39c6f4b2171b2e960a81be445311f629511ecfd61931bb6cbec",
+    "profile": "precision",
+    "snapshot": "ERA6AEB103V.csv"
+  },
+  "ERA6AEB104V": {
+    "manufacturer": "Panasonic",
+    "family": "ERA6AEB",
+    "category": "resistor",
+    "pages": [
+      1
+    ],
+    "url": "https://industrial.panasonic.com/ww/products/pt/high-precision-chip-resistors/models/ERA6AEB104V",
+    "size": 123,
+    "sha256": "8d546ff99287b1d7e2f1aec7e4b837ac8c6f182a7ea96be7a1a08b751ee7f058",
+    "profile": "precision",
+    "snapshot": "ERA6AEB104V.csv"
+  },
+  "ERA6AEB472V": {
+    "manufacturer": "Panasonic",
+    "family": "ERA6AEB",
+    "category": "resistor",
+    "pages": [
+      1
+    ],
+    "url": "https://industrial.panasonic.com/ww/products/pt/high-precision-chip-resistors/models/ERA6AEB472V",
+    "size": 121,
+    "sha256": "d31e1a855c225699e7be6cb6ecc6ee2a07ea9d72bfe0d32e09fab13faaf7a027",
+    "profile": "precision",
+    "snapshot": "ERA6AEB472V.csv"
+  },
+  "ERA6AEB473V": {
+    "manufacturer": "Panasonic",
+    "family": "ERA6AEB",
+    "category": "resistor",
+    "pages": [
+      1
+    ],
+    "url": "https://industrial.panasonic.com/ww/products/pt/high-precision-chip-resistors/models/ERA6AEB473V",
+    "size": 122,
+    "sha256": "440fd9e132b40ddb9dff172fd2469d73d9c6b622413ab72ae32fd8b64cfd9fe1",
+    "profile": "precision",
+    "snapshot": "ERA6AEB473V.csv"
+  },
+  "ERA": {
+    "manufacturer": "Panasonic",
+    "family": "ERA A",
+    "category": "ratings",
+    "pages": [
+      1
+    ],
+    "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDN0000/ast-ind-171281.pdf#page=8",
+    "size": 116,
+    "sha256": "e4cb57169e136431d4ba24058d89a1fba4cfdb838154e923c68d778cd9cdd800",
+    "reference": "ERA6AEB, Specifications",
+    "snapshot": "ERA.csv"
+  },
+  "panpdf": {
+    "manufacturer": "Panasonic",
+    "family": "ERA A",
+    "category": "dimensions",
+    "pages": [
+      1,
+      2,
+      3
+    ],
+    "url": "https://s3.amazonaws.com/snapeda/datasheet/ERA6AEB332V_Panasonic.pdf",
+    "size": 477064,
+    "sha256": "44a5b3c27e8fcf665489ec28f3a7e61115fd9aae9cd1f691d22b900f6e727b1d",
+    "reference": "1-Jul-21 rehosted manufacturer document"
+  },
+  "tlv9062": {
+    "manufacturer": "Texas Instruments",
+    "family": "TLV9062",
+    "category": "amplifier",
+    "pages": [
+      1,
+      6,
+      10,
+      13,
+      36,
+      37,
+      77
+    ],
+    "url": "https://www.ti.com/lit/ds/symlink/tlv9062.pdf",
+    "size": 8131061,
+    "sha256": "886beb416b9396aeda7b289a677503edd80c3d566795d460e68df46f0251bda7",
+    "profile": "option",
+    "pins": 6,
+    "roc": 10,
+    "ec": 13,
+    "land": 77,
+    "order": [
+      36,
+      37
+    ]
+  },
+  "tlv9052": {
+    "manufacturer": "Texas Instruments",
+    "family": "TLV9052",
+    "category": "amplifier",
+    "pages": [
+      1,
+      5,
+      9,
+      11,
+      31,
+      32,
+      62
+    ],
+    "url": "https://www.ti.com/lit/ds/symlink/tlv9052.pdf",
+    "size": 7126427,
+    "sha256": "6bccc882f6073415ab4cb6e25089767db549e7283e06742340dc25ab4d3f1360",
+    "profile": "option",
+    "pins": 5,
+    "roc": 9,
+    "ec": 11,
+    "land": 62,
+    "order": [
+      31,
+      32
+    ]
+  },
+  "tlv6002": {
+    "manufacturer": "Texas Instruments",
+    "family": "TLV6002",
+    "category": "amplifier",
+    "pages": [
+      1,
+      5,
+      7,
+      9,
+      23,
+      24,
+      40
+    ],
+    "url": "https://www.ti.com/lit/ds/symlink/tlv6002.pdf",
+    "size": 2179980,
+    "sha256": "ebe094add629924ac51d446ecfe2a9aeff627114aae3a38679eab2788ab7a4eb",
+    "profile": "option",
+    "pins": 5,
+    "roc": 7,
+    "ec": 9,
+    "land": 40,
+    "order": [
+      23,
+      24
+    ]
+  },
+  "TLV9002IDR": {
+    "manufacturer": "Texas Instruments",
+    "family": "TLV9002",
+    "category": "amplifier",
+    "pages": [
+      1,
+      8,
+      14,
+      17,
+      40,
+      41,
+      42,
+      88
+    ],
+    "url": "https://www.ti.com/lit/ds/symlink/tlv9002.pdf",
+    "size": 8043246,
+    "sha256": "75802f2461994638da4f24ab654c40a3de8f1b3709a603bbc58115829f5ee8f9",
+    "profile": "option",
+    "pins": 8,
+    "roc": 14,
+    "ec": 17,
+    "land": 88,
+    "order": [
+      40,
+      41,
+      42
+    ]
+  },
+  "TLV75533PDBVR": {
+    "manufacturer": "Texas Instruments",
+    "family": "TLV755",
+    "category": "ldo",
+    "pages": [
+      1,
+      3,
+      4,
+      5,
+      6,
+      23,
+      25,
+      26,
+      27,
+      28,
+      29,
+      45
+    ],
+    "url": "https://www.ti.com/lit/ds/symlink/tlv755p.pdf",
+    "size": 3071538,
+    "sha256": "45404def9a9117803716726ee36e84a4d53d93bc1e430b5c26859c97bc323438",
+    "profile": "option",
+    "pins": 3,
+    "roc": 4,
+    "ec": 5,
+    "land": 45,
+    "order": [
+      25,
+      26,
+      27,
+      28,
+      29
+    ]
+  },
+  "tlv733p": {
+    "manufacturer": "Texas Instruments",
+    "family": "TLV733",
+    "category": "ldo",
+    "pages": [
+      1,
+      4,
+      5,
+      6,
+      21,
+      26,
+      27,
+      28,
+      29,
+      37
+    ],
+    "url": "https://www.ti.com/lit/ds/symlink/tlv733p.pdf",
+    "size": 1064412,
+    "sha256": "5af1ef361f574c01de9c5fa6d890a2f191894ab3cecd9183d2000d97df4ea77c",
+    "profile": "option",
+    "pins": 4,
+    "roc": 5,
+    "ec": 6,
+    "land": 37,
+    "order": [
+      26,
+      27,
+      28,
+      29
+    ]
+  },
+  "sn74lvc1g04": {
+    "manufacturer": "Texas Instruments",
+    "family": "SN74LVC1G04",
+    "category": "logic",
+    "pages": [
+      1,
+      3,
+      5,
+      6,
+      15,
+      16,
+      17,
+      35
+    ],
+    "url": "https://www.ti.com/lit/ds/symlink/sn74lvc1g04.pdf",
+    "size": 2749505,
+    "sha256": "0b191e6446a4f9f6ccf64643836b2c9eb4846920ce3b08ea4b8dedc758bfb0b0",
+    "profile": "option",
+    "pins": 3,
+    "roc": 5,
+    "ec": 6,
+    "land": 35,
+    "order": [
+      15,
+      16,
+      17
+    ]
+  },
+  "BAT54": {
+    "manufacturer": "onsemi",
+    "family": "BAT54",
+    "category": "diode",
+    "pages": [
+      1,
+      2
+    ],
+    "url": "https://www.onsemi.com/pdf/datasheet/bat54lt1-d.pdf",
+    "size": 226053,
+    "sha256": "f6ff92f3806972dfb9dbb9d5999a5fc6b8993cf70134dc43cff9f128b525ceb2",
+    "profile": "schottky",
+    "id": "BAT54LT1G"
+  },
+  "BAT54SLT1G": {
+    "manufacturer": "onsemi",
+    "family": "BAT54S",
+    "category": "diode",
+    "pages": [
+      1,
+      2
+    ],
+    "url": "https://www.onsemi.com/pdf/datasheet/bat54slt1-d.pdf",
+    "size": 203083,
+    "sha256": "208eb390b50b8887a5938d23598f5e37aa8804a9e4e5ccc30df1ec6f8032e7e3",
+    "profile": "schottky",
+    "id": "BAT54SLT1G"
+  },
+  "red": {
+    "manufacturer": "Kingbright",
+    "family": "APT2012",
+    "category": "led",
+    "pages": [
+      1,
+      2
+    ],
+    "url": "https://www.kingbrightusa.com/images/catalog/SPEC/APT2012EC.pdf",
+    "size": 492764,
+    "sha256": "e0e35183adab837dbd66fec7eef55e09c5e5617bee6d8d632c2515896ca52a6b",
+    "profile": "led",
+    "id": "APT2012EC"
+  },
+  "holdLED": {
+    "manufacturer": "Kingbright",
+    "family": "APT2012",
+    "category": "led",
+    "pages": [
+      1,
+      2
+    ],
+    "url": "https://www.kingbrightusa.com/images/catalog/SPEC/APT2012SGC.pdf",
+    "size": 647019,
+    "sha256": "f61f118b37f1bcbea22aae58711aaf6041f63dfd86837b69f9d4bb6a336bb7f2",
+    "profile": "led",
+    "id": "APT2012SGC"
+  },
+  "CRCW08051K00FKEA": {
+    "manufacturer": "Vishay",
+    "family": "CRCW0805",
+    "category": "resistor",
+    "pages": [
+      1,
+      3,
+      11
+    ],
+    "url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+    "size": 150402,
+    "sha256": "7fd5597eb24d772da5abb15f3d36e52dcdc3e7fdfbaa5730489b867b1b3b4af6"
+  },
+  "TDK": {
+    "manufacturer": "TDK",
+    "family": "C2012",
+    "category": "capacitor",
+    "pages": [
+      1
+    ],
+    "url": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+    "size": 78,
+    "sha256": "5c45e67234f32f782abd6dcbcebd3ea537428322e381561de02968029ac16e74",
+    "snapshot": "TDK.csv"
+  },
+  "MLZ": {
+    "manufacturer": "TDK",
+    "family": "MLZ2012",
+    "category": "inductor",
+    "pages": [
+      1
+    ],
+    "url": "https://product.tdk.com/en/search/inductor/inductor/smd/info?part_no=MLZ2012N100LT000",
+    "size": 109,
+    "sha256": "c0bfa99bf89d637829d6cb57264e7cb0dfd0926ab1d2e7c687afd1b6f822332a",
+    "snapshot": "MLZ.csv"
+  },
+  "DS5319": {
+    "manufacturer": "ST",
+    "family": "STM32F103x8",
+    "category": "mcu",
+    "pages": [
+      1
+    ],
+    "url": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf#page=10",
+    "size": 62,
+    "sha256": "92889ab1b620e6b675dc30fb3d56eae81aaae0c7305438fa1a4d8878dff4e8e3",
+    "reference": "DS5319 Rev 20 page 10",
+    "snapshot": "DS5319.csv"
+  },
+  "STM32F405VGT6": {
+    "manufacturer": "ST",
+    "family": "STM32F405xx",
+    "category": "mcu",
+    "pages": [
+      1,
+      44
+    ],
+    "url": "https://www.st.com/resource/en/datasheet/stm32f405vg.pdf",
+    "size": 2792056,
+    "sha256": "1f41b4fa49a9960215ebb76cd0a75f20241db82eed60d308345a80463caeed22"
+  },
+  "ATtiny412-SSN": {
+    "manufacturer": "Microchip",
+    "family": "ATtiny412",
+    "category": "mcu",
+    "pages": [
+      2,
+      14,
+      18,
+      19
+    ],
+    "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/ATtiny212-214-412-414-416-DataSheet-DS40002287A.pdf",
+    "size": 4792977,
+    "sha256": "fbb3d0e017d73ffcec935c0d9d5878383045eb352d780f979eaedff6fdb1f0e5"
+  }
+}

@@ -78,7 +78,11 @@ fn path(mpn: &str) -> Res<PathBuf> {
     Ok(root()?.join(format!("{mpn}.json")))
 }
 pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
-    let file = path(mpn)?;
+    let mut file = path(mpn)?;
+    if !file.try_exists().map_err(|e| e.to_string())? && !seal {
+        file = crate::knowledge::projection(mpn, "devices")
+            .map_err(|e| format!("E_DEVICE {mpn} {e}"))?;
+    }
     let err = |e| format!("E_DEVICE {mpn} {e}");
     if fs::metadata(&file).map_err(err)?.len() > 131072 {
         return Err("E_DEVICE model exceeds 128 KiB".into());

@@ -252,11 +252,15 @@ impl Intent {
         if let Some(p) = x.get("parts") {
             keys(
                 p,
-                "prefer used forbid allow packages lifecycle require exclude",
+                "prefer used forbid allow packages lifecycle require exclude catalog",
                 "parts",
             )?;
             for (key, v) in p.as_object().unwrap() {
-                if key != "require" {
+                if key == "catalog" {
+                    if v != "qualified" {
+                        return Err("E_ARGUMENT unknown catalog".into());
+                    }
+                } else if key != "require" {
                     strings(v)?;
                 } else {
                     for a in v.as_object().ok_or("E_ARGUMENT require object")?.values() {

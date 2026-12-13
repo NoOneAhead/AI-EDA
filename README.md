@@ -1,8 +1,32 @@
-# AI-EDA 0.8.0
+# AI-EDA 0.9.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.8.0) · [变更记录](CHANGELOG.md) · [架构](docs/architecture-080.md) · [需求与功能图](docs/intent-080.md) · [设计协议](docs/protocol-080.md) · [验收报告](docs/boards-080.md) · [性能](docs/performance-080.md) · [限制](docs/limits-080.md)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.9.0) · [变更记录](CHANGELOG.md) · [总体架构](docs/architecture-090.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-090.md)
+
+## 从器件资料到可复验的设计
+
+v0.9.0 增加 47 个有来源的完整料号，覆盖 7 类。41 个新增料号可运行限定范围的电气夹具，13 个新增阻容可参与综合、布局和制造候选导出。查询已有模型和生成 PCB 直接运行 Rust 程序。重建资料库时才使用独立的 Python 工具及可选 PDF 解析组件。
+
+在便携包根目录使用 PowerShell 7。源码构建请将 `dist` 换成 `target\release`。
+
+```powershell
+$exe = '.\dist\aieda.exe'
+& $exe component '{"op":"explain_parameter","mpn":"TLV9002IDR","field":"vos_max"}'
+& $exe component '{"op":"catalog_search","category":"resistor","capability":"synthesis"}'
+& $exe component '{"op":"validate_component","mpn":"C0805C103F5GACTU"}'
+$q = '{"catalog":"qualified","corners":true,"budget":{"parameters":5000000,"candidates":1,"beam":6}}'
+& $exe design examples/intent/sensor.intent $q
+& $exe designcheck output/v0.9.0/sensor_gain
+```
+
+使用原有两份需求和全部 32 个容差角点，B1 的越界从 20 降至 0，B2 从 24 降至 0。两板均重新完成制造文件回读。**另加 ±1% 供电的联合测试中，B2 仍有 36,480/65,536 个偏置越界。** 不应直接据此投板。未打样、未做实物测量。
+
+[B1 设计文件](output/v0.9.0/sensor/bca1232688cb5f9a444c/) · [B2 设计文件](output/v0.9.0/sensor_gain/3863d5e6ca9ceba0212e/) · [工程改进](docs/boards-090.md) · [数据来源与泛化核验](docs/accuracy-090.md) · [性能](docs/performance-090.md) · [已知限制](docs/limits-090.md)
+
+## v0.8 需求综合基线
+
+[综合架构](docs/architecture-080.md) · [需求与功能图](docs/intent-080.md) · [设计协议](docs/protocol-080.md) · [验收报告](docs/boards-080.md) · [性能](docs/performance-080.md) · [限制](docs/limits-080.md)
 
 ## 从要求生成电路
 
@@ -22,7 +46,7 @@ $exe = '.\dist\aieda.exe'
 
 [拓扑格式与搜索](docs/topologies-080.md) · [选型与求解](docs/selection-080.md) · [MCU 分配](docs/mux-080.md) · [需求样本](examples/intent/) · [工程证据](output/v0.8.0/)
 
-只在已声明模型内评价。两组调理板均有超出要求的容差角点，MCU 内部与固件仍为 unknown。独立 CAM 和数值检查不能替代实物验证。投板前请先阅读[已知限制](docs/limits-080.md)。
+v0.8 基线只在已声明模型内评价。其两组调理板均有超出要求的容差角点，MCU 内部与固件仍为 unknown。独立 CAM 和数值检查不能替代实物验证。投板前请先阅读[已知限制](docs/limits-080.md)。
 
 [原有物理架构](docs/architecture-070.md) · [物理 IR 与材料](docs/ir-070.md) · [模型与边界](docs/physics-070.md) · [物理接口](docs/protocol-070.md)
 

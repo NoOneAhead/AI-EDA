@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4700 -3600 9400 7200">
+<rect x="-4700" y="-3600" width="9400" height="7200" fill="#111e31"/>
+<g font-family="monospace" font-size="320" text-anchor="middle" fill="white">
+<text y="-2910">C0805C103G5GACTU / qualified</text>
+<rect x="-1450.0" y="-600.0" width="900" height="1200" fill="#167369"/>
+<text x="-2170" y="105">1 A</text>
+<rect x="550.0" y="-600.0" width="900" height="1200" fill="#167369"/>
+<text x="2170" y="105">2 B</text>
+<text y="3000">Pad review / project rule v1, not manufacturer</text></g></svg>
