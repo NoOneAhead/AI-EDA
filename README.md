@@ -1,8 +1,31 @@
-# AI-EDA 0.12.0
+# AI-EDA 0.13.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.12.0) · [变更记录](CHANGELOG.md) · [总体架构](docs/architecture-012.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-012.md)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.13.0) · [变更记录](CHANGELOG.md) · [总体架构](docs/architecture-013.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+
+## 审查两版设计，验证一次变更
+
+v0.13 增加工程对象身份、语义差异、分层铜图形比较、影响分析、证据复验、ECO、三方合并和本地协同队列。同一对输入可从精简摘要逐级查到对象、原始声明和检查证据。已有工程保持只读，新的合并与重算写入独立候选。
+
+在便携包根目录用 PowerShell 7 执行。源码构建后将 `dist` 改为 `target\release`。需要写入的示例要求输出目录尚不存在。
+
+~~~powershell
+$exe = '.\dist\aieda.exe'
+& $exe review examples/review/summary.json
+& $exe review examples/review/report.json
+& $exe review examples/review/channels.json
+& $exe review examples/review/edge-eco.json
+& $exe review examples/review/edge-conflict.json
+& $exe review examples/review/edge-resolve.json
+& $exe review examples/review/edge-merge.json
+~~~
+
+打开 `build/review/industrial/index.html`，或直接查看[随包报告](output/v0.13.0/reports/edge-25-edge-100/index.html)。两版调理板的器件位置与 183.543 mm 走线相同，底层 GND 铜图形对称差仍有约 16.492 mm²。冲突示例预期返回 `accepted:false`。联合求解示例保留更严格的工艺下限，再检查实际生成的板。
+
+112 个定向审查场景均达到各自断言，3 个场景保留身份歧义。48 组三方合并中 8 个预期可合并案例全部通过，34 个应阻断案例均被拦截，6 个探索案例中 4 个通过。另有 2 组联合用电试验。`verified_candidate` 只表示声明范围内的软件候选。尚无用户审批、板厂放行与实测结论。
+
+[身份、差异、ECO 与合并](docs/architecture-013.md) · [调用和协同示例](docs/protocol-013.md) · [真实工程](docs/boards-013.md) · [验证与复现](docs/verification-013.md) · [性能](docs/performance-013.md) · [限制](docs/limits-013.md)
 
 ## 从需求生成并复验设计
 
@@ -18,13 +41,16 @@ v0.12 的设计任务会根据实际失败选择下一步。引擎可以在去�
 .\dist\aieda.exe manufacturing_verify build/adc-review
 ```
 
-也可直接复验随包的四通道实例。
+v0.13 可只读检查 v0.12 四通道历史任务，再由当前版本重新生成并冷复验。
 
 ```powershell
-.\dist\aieda.exe design_job output/v0.12.0/jobs/adc-4 '{"op":"verify"}'
+$exe = '.\dist\aieda.exe'
+$base = 'output/v0.12.0/jobs/adc-4'
+$rev = (& $exe review (@{op='snapshot';base=$base} | ConvertTo-Json -Compress) | ConvertFrom-Json).revision
+& $exe review (@{op='revalidate';base=$base;revision=$rev;out='build/review/adc-4'} | ConvertTo-Json -Compress)
 ```
 
-本次 18 个工程任务中有 15 个取得模型范围内合格的候选。62 个故障场景中，有独立可行样本的 26 项修复了 25 项，27 个不应接受的样本误接受 0 项。缺货运放、稳压器交期和精密电阻替代仍未解决。仅进行软件验证，制造输出仍需工程与工厂审查。
+v0.12 的 18 个工程任务中有 15 个取得模型范围内合格的候选。62 个故障场景中，有独立可行样本的 26 项修复了 25 项，27 个不应接受的样本误接受 0 项。缺货运放、稳压器交期和精密电阻替代仍未解决。仅进行软件验证，制造输出仍需工程与工厂审查。
 
 [任务规范与示例](docs/protocol-012.md) · [工程验收](docs/boards-012.md) · [故障与重放](docs/verification-012.md) · [性能](docs/performance-012.md) · [已知限制](docs/limits-012.md)
 

@@ -211,7 +211,7 @@ pub fn configure(b: &mut Board, parts: &mut [(Part, crate::place::Placement)]) -
     Ok(())
 }
 
-mod art;
+pub(crate) mod art;
 use art::*;
 mod checks;
 use checks::*;
@@ -243,7 +243,7 @@ struct Run {
     reused: bool,
     reused_copper: bool,
 }
-fn settings(b: &Board, q: &Value) -> Res<Value> {
+pub(crate) fn settings(b: &Board, q: &Value) -> Res<Value> {
     let mut v = b.mech.spec.clone();
     if v.is_null() {
         v = json!({})

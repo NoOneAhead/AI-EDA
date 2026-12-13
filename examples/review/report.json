@@ -1,0 +1,1 @@
+{"base":{"cam":"output/v0.12.0/cam/edge-25","job":"output/v0.12.0/jobs/edge-25"},"behavior":{"absolute_v":1e-07,"out":"OUT","points":101,"start":1,"stop":10000},"candidate":{"cam":"output/v0.12.0/cam/edge-100","job":"output/v0.12.0/jobs/edge-100"},"op":"review_report","out":"build/review/industrial","step_um":10}

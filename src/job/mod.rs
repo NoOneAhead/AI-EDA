@@ -13,6 +13,7 @@ mod budget;
 mod evaluate;
 mod graph;
 mod planner;
+pub(crate) mod review;
 mod store;
 pub(crate) use budget::{checkpoint, spend};
 use planner::*;

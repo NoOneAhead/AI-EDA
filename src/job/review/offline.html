@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI-EDA · 工程审查</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.55 system-ui;color:#16324a;background:#f4f7fa}
+header{background:#12283c;color:white;padding:20px 3%}header b{letter-spacing:.14em;color:#71e5bd}h1{font-size:22px;margin:8px 0}main{margin:18px 3%}a{color:#097458}nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center}select,button,input{border:1px solid #ccd8df;background:white;color:inherit;padding:8px;border-radius:6px}article,details{margin:14px 0;padding:16px;background:white;border:1px solid #dfe5eb;border-radius:9px;overflow:auto}#drawing{max-height:67vh;overflow:auto}svg{width:100%;display:block;max-height:62vh}table{border-collapse:collapse;width:100%;font:13px/1.55 monospace}td,th{text-align:left;padding:9px;border-bottom:1px solid #e1e9ef;vertical-align:top;max-width:33vw;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer}#counts{color:#d1e1f2}small{display:inline-block;padding:8px}#issues{color:#9f3725}
+</style>
+<header><b>AI-EDA / REVIEW</b><h1>工程变更审查</h1><div id="counts"></div></header>
+<main><nav><select id="layer"></select><select id="net"></select><label><input type="checkbox" id="hide"> 隐藏相同图元</label><label><input type="checkbox" id="xor"> 仅看面积增删</label><button id="focus">放大变化</button><button id="reset">全板</button><a href="changes.svg">连接与参数图</a><a href="impact.svg">影响、BOM 与曲线</a><a href="review.json">JSON</a></nav>
+<article><div id="drawing"><!--PCB--></div><small>灰色保留　绿色新增　红色删除　橙色位移　紫色待确认　·　面积按标称图像估算，详见误差界</small></article>
+<details open><summary>审查问题</summary><div id="issues"></div></details>
+<article><nav><strong>对象与参数</strong><input id="filter" placeholder="位号、网络、领域或指标"></nav><table><thead><tr><th>对象</th><th>变更</th><th>基准</th><th>候选</th></tr></thead><tbody></tbody></table></article>
+<div id="extra"></div><small>离线审查记录 · 软件检查范围以证据为准 · 工厂与实物验证未确认</small></main>
+<script type="application/json" id="data"><!--JSON--></script>
+<script>
+const el=id=>document.getElementById(id),d=JSON.parse(el('data').textContent),s=d.summary,svg=document.querySelector('svg'),box=svg.getAttribute('viewBox'),marks=[...svg.querySelectorAll('[data-l]')];
+el('counts').textContent=s.base.slice(0,12)+' → '+s.candidate.slice(0,12)+'　|　'+s.changed+' 项变化　'+s.blocking+' 项阻断　'+s.ambiguous+' 项待确认';
+function select(id,key,title){let e=el(id);e.add(new Option(title,''));[...new Set(marks.map(m=>m.dataset[key]))].filter(Boolean).sort().forEach(x=>e.add(new Option(x,x)))}
+select('layer','l','全部图层');select('net','n','全部网络');
+const layer=el('layer'),net=el('net'),hide=el('hide'),xor=el('xor');
+const initial=Object.entries(d.geometry?.files||{}).find(([k,v])=>!v.same_geometry_set&&k.endsWith('_Cu.gbr'));if(initial)layer.value=initial[0];
+function show(){marks.forEach(m=>m.classList.toggle('hide',!!((layer.value&&m.dataset.l!==layer.value)||(net.value&&m.dataset.n!==net.value)||(hide.checked&&m.classList.contains('same'))||xor.checked!==m.classList.contains('xor'))))}
+for(let e of [layer,net,hide,xor])e.onchange=show;show();
+el('reset').onclick=()=>svg.setAttribute('viewBox',box);
+el('focus').onclick=()=>{let r=d.geometry?.files?.[layer.value]?.area?.sampled_bounds_um;if(r)svg.setAttribute('viewBox',[r[0]-300,-r[3]-300,r[2]-r[0]+600,r[3]-r[1]+600].join(' '))};
+function table(){let body=document.querySelector('tbody');body.replaceChildren();for(let c of d.changes){if(!JSON.stringify(c).toLowerCase().includes(el('filter').value.toLowerCase()))continue;let row=body.insertRow();for(let x of [c.object,c.kind.join(' · '),c.before,c.after??c.sampled_xor_mm2])row.insertCell().textContent=typeof x==='string'?x:JSON.stringify(x)}}
+el('filter').oninput=table;table();
+for(let x of d.issues){let p=document.createElement('p');p.textContent=[x.severity,x.object+x.field,x.code,x.suggestion].join(' · ');el('issues').append(p)}
+for(let [k,title] of Object.entries({geometry:'图层面积、变化位置和误差',channels:'通道及共享网络',impact:'影响传播与复验',evidence:'版本和证据',equivalence:'等价性'})){let f=document.createElement('details'),t=document.createElement('summary'),p=document.createElement('pre');t.textContent=title;p.textContent=JSON.stringify(d[k],null,2);f.append(t,p);el('extra').append(f)}
+</script></html>

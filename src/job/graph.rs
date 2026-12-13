@@ -50,6 +50,14 @@ pub fn build(s: &Snapshot, meta: &Value) -> Value {
         link(format!("net/{}", z.spec.net), format!("zone/{i}"));
         link(format!("zone/{i}"), "geometry".into())
     }
+    edges.extend(domains());
+    json!({"bindings":bindings,"edges":edges,"models":fab::models(b),"stack":b.stack.report(),"routes_sha256":fab::hash(&fab::routes(&s.d))})
+}
+pub fn domains() -> BTreeSet<(String, String)> {
+    let mut edges = BTreeSet::new();
+    let mut link = |a: String, b: String| {
+        edges.insert((a, b));
+    };
     for (a, domains) in [
         ("stack", "geometry SI PI thermal"),
         ("placement", "geometry assembly test"),
@@ -72,7 +80,7 @@ pub fn build(s: &Snapshot, meta: &Value) -> Value {
     for k in "DFT DFM DFA DRC ERC DC AC corners PI SI thermal cost".split_whitespace() {
         link(k.into(), "evidence".into())
     }
-    json!({"bindings":bindings,"edges":edges,"models":fab::models(b),"stack":b.stack.report(),"routes_sha256":fab::hash(&fab::routes(&s.d))})
+    edges
 }
 pub fn explain(graph: &Value, target: &str, reverse: bool) -> Res<Value> {
     let mut adj: BTreeMap<&str, Vec<&str>> = BTreeMap::new();

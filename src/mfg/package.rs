@@ -448,12 +448,12 @@ pub fn verify(dir: &Path) -> Res<Value> {
     // Recreate the original version stamps and the affected file digest only.
     let supplied: Value =
         serde_json::from_str(&read("manifest.json")?).map_err(|_| "E_MANIFEST")?;
-    if supplied["engine"] == "0.11.0" {
+    if matches!(supplied["engine"].as_str(), Some("0.11.0" | "0.12.0")) {
         let mut job: Value = serde_json::from_str(&expected["job.gbrjob"]).unwrap();
         let mut manifest: Value = serde_json::from_str(&expected["manifest.json"]).unwrap();
-        job["Header"]["GenerationSoftware"]["Version"] = json!("0.11.0");
+        job["Header"]["GenerationSoftware"]["Version"] = supplied["engine"].clone();
         expected.insert("job.gbrjob".into(), job.to_string());
-        manifest["engine"] = json!("0.11.0");
+        manifest["engine"] = supplied["engine"].clone();
         manifest["sha256"]["job.gbrjob"] = json!(fab::hash(&job.to_string()));
         expected.insert("manifest.json".into(), manifest.to_string());
     }

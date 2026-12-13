@@ -1,0 +1,1 @@
+{"a":{"patch":[{"path":"/board/rules/edge","set":"0.550mm"},{"path":"/input/goals/0/min","set":45}]},"b":{"patch":[{"path":"/input/goals/0/min","set":50}]},"base":"output/v0.12.0/jobs/edge-25","op":"resolve","out":"build/review/resolution","revision":"7206efdc1f2859e8ffeb7d34ddb2abe90822fe377eae137b1978562edc8932bb"}

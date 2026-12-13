@@ -21,7 +21,7 @@ OLD = Path('output/v0.8.0')
 NEW = Path('output/v0.9.0')
 LATEST = Path('output/v0.10.0')
 CURRENT = Path('output/v0.11.0')
-JOBS = Path('output') / ('v' + VERSION)
+JOBS = Path('output/v0.12.0')
 CASES = ['analog', 'crossing', 'filter', 'filter4', 'mcu', 'quad', 'stm32', 'stm32-4', 'f405', 'coupon6', 'coupon8', 'f405-clock', 'conditioner','distribution','distribution-best','stm32-pullups','f405-sync']
 BIN = Path('dist/aieda.exe')
 
@@ -98,6 +98,12 @@ def package(dest):
                 if Path(file).name!=file or Path(file).suffix not in ('.gbr','.drl','.csv','.json','.txt','.svg','.board','.gbrjob'):
                     raise ValueError(file)
                 patterns.append((folder/file).as_posix())
+    patterns.extend(['experiments/*_013.py','examples/review/*.json'])
+    for name in ('audit','engineering','joint','merges','performance'):
+        patterns.append(f'output/v0.13.0/{name}.json')
+    for group in ('edge-25-edge-50','edge-25-edge-100','edge-50-edge-100'):
+        for name in ('index.html','pcb.svg','changes.svg','impact.svg','review.json','review.sha256'):
+            patterns.append(f'output/v0.13.0/reports/{group}/{name}')
     for pattern in patterns:
         paths = list(ROOT.glob(pattern))
         if not paths:
@@ -250,16 +256,36 @@ def smoke(archive, work):
     jobs=json.loads((bundle/JOBS/'engineering.json').read_bytes())['cases']
     for name,entry in jobs.items():
         d=bundle/JOBS/'jobs'/name
-        state=json.loads(run(exe,'design_job',d,'{"op":"inspect"}'))
-        assert state['job']==entry['summary']['job'] and state.get('status')!='stale'
+        # Historical checkpoints have a different solver lock. Read and verify lineage offline.
+        q=json.dumps(dict(op='snapshot',base=str(d)))
+        old=json.loads(run(exe,'review',q))
+        assert old['provenance']['job']==entry['summary']['job']
         if entry['summary'].get('candidate'):
-            assert json.loads(run(exe,'design_job',d,'{"op":"verify"}'))['match']
+            assert old['provenance']['state']==entry['summary']['candidate']
             assert json.loads(run(exe,'manufacturing_verify',bundle/JOBS/'cam'/name))['status']=='exact_replay'
     trial=work/'autonomous'
     summary=json.loads(run(exe,'design_job',trial,bundle/'examples/jobs/adc-1.json'))
-    assert summary['candidate']==jobs['adc-1']['summary']['candidate']
-    assert json.loads(run(exe,'design_job',trial,'{"op":"verify"}'))['match']
-    print('Portable design jobs replayed',len(jobs),'fresh autonomous ADC reproduced')
+    assert summary.get('candidate') and json.loads(run(exe,'design_job',trial,'{"op":"verify"}'))['match']
+    print('Read-only historical design jobs',len(jobs),'fresh autonomous ADC verified')
+    def request(name):
+        obj=json.loads((bundle/'examples/review'/f'{name}.json').read_bytes())
+        return json.loads(subprocess.check_output([exe,'review','-'],input=json.dumps(obj).encode(),env=env,cwd=bundle,timeout=180))
+    assert request('summary')['same_schematic_inputs']
+    assert request('edge-conflict')['status']=='conflict'
+    assert request('edge-eco')['accepted']
+    assert request('edge-merge')['accepted']
+    assert request('edge-resolve')['accepted']
+    assert len(request('channels')['after']['instances'])==4
+    assert request('report')['status']=='review_required'
+    assert (bundle/'build/review/industrial/index.html').stat().st_size>2000
+    call={"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"inspect","arguments":{"topic":"review","query":dict(op="equivalence",base="examples/filter.board",candidate="examples/filter.board")}}}
+    hello=dict(jsonrpc="2.0",id=1,method="initialize",params=dict(protocolVersion="2025-11-25",capabilities={},clientInfo=dict(name="archive",version="1")))
+    ready=dict(jsonrpc="2.0",method="notifications/initialized")
+    raw=('\n'.join(map(json.dumps,[hello,ready,call]))+'\n').encode()
+    answer=subprocess.check_output([exe,'mcp'],input=raw,env=env,cwd=bundle,timeout=30)
+    block=json.loads(answer.splitlines()[-1])['result']
+    assert not block['isError'] and json.loads(block['content'][0]['text'])['semantic']=='equivalent'
+    print('Portable review, ECO, merge, conflict, joint resolution, offline report and MCP passed')
 
 
 def main():

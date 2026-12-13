@@ -12,7 +12,7 @@ fn safe(id: &str) -> Res<&str> {
     )?;
     Ok(id)
 }
-fn data(path: &Path) -> Res<String> {
+pub(super) fn data(path: &Path) -> Res<String> {
     require(
         fs::symlink_metadata(path).map_err(io)?.is_file()
             && fs::metadata(path).map_err(io)?.len() <= 64 * 1024 * 1024,
@@ -23,7 +23,7 @@ fn data(path: &Path) -> Res<String> {
 pub fn read(path: &Path) -> Res<Value> {
     serde_json::from_str(&data(path)?).map_err(|e| format!("E_JOB_CORRUPT {e}"))
 }
-fn publish(path: &Path, bytes: &str) -> Res<()> {
+pub(super) fn publish(path: &Path, bytes: &str) -> Res<()> {
     require(bytes.len() <= 64 * 1024 * 1024, "checkpoint limit")?;
     let tmp = path.with_extension(format!(
         "{}.{}.tmp",
@@ -173,9 +173,16 @@ pub fn commit(root: &Path, h: &mut Value) -> Res<()> {
     Ok(())
 }
 pub fn open(root: &Path, deep: bool) -> Res<(Value, Value)> {
+    historical(root, deep, false)
+}
+pub fn historical(root: &Path, deep: bool, archived: bool) -> Res<(Value, Value)> {
     let key = read(&root.join("job.json"))?;
     let input = get(root, &key["input"])?;
-    require(key["version"] == env!("CARGO_PKG_VERSION"), "stale engine")?;
+    require(
+        (archived && key["version"] == "0.12.0" && key["schema"] == 1)
+            || key["version"] == env!("CARGO_PKG_VERSION"),
+        "stale engine",
+    )?;
     let n = latest(root)?;
     require(n > 0 && n < 1000000, "no checkpoint")?;
     let mut prev = digest(&key);

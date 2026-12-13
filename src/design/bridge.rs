@@ -40,6 +40,7 @@ pub fn recheck(
     let mut metrics = json!({"parts":s.d.board.parts.len(),"vias":s.summary()["vias"],"length":number(&s.summary()["length_um"])?*1e-6,"area":s.d.board.size.0 as f64*s.d.board.size.1 as f64*1e-12,"layers":s.d.board.stack.count(),"bom":s.d.board.electrical.devices.values().collect::<BTreeSet<_>>().len()});
     let e = check::electric_test(&x, &proposal, &mut b, &mut metrics)?;
     let mut responses = vec![];
+    let mut shared = vec![];
     let mut supply_runs = vec![];
     let mut stress = Value::Null;
     if let Some(range) = requirements.get("supply_v") {
@@ -69,7 +70,48 @@ pub fn recheck(
             supply_runs.push(json!({"vin":vin,"metrics":d["metrics"]}));
         }
         if requirements["stress"] == "reference_box" {
-            stress = stress::envelope(&x, &e["ir"], notes, bounds)?
+            stress = stress::envelope(&x, &e["ir"], notes, bounds)?;
+            if channels > 1 {
+                let model =
+                    electric::board::model(stress["reference"].as_str().ok_or("E_REFERENCE")?)?
+                        .ok_or("E_REFERENCE model")?;
+                let initial = number(&model["parameters"]["tolerance"])?;
+                let mut outputs = vec!["v:OUT".to_owned(), "v:VCC".into(), "v:VREF".into()];
+                outputs.extend((2..=channels).map(|i| format!("v:CH{i}_OUT")));
+                for vin in bounds {
+                    for rail in [0.99, 1.01] {
+                        for r in [1. - initial, 1. + initial] {
+                            let mut ir = e["ir"].clone();
+                            for part in ir["parts"].as_array_mut().ok_or("E_MODEL parts")? {
+                                if part["id"] == "supply/VIN" {
+                                    part["value"] = json!(vin)
+                                }
+                                if part["type"] == "ldo" {
+                                    if part["p"] == "VREF" {
+                                        part["value"] = json!(r * x.rail)
+                                    }
+                                    if part["p"] == "VCC" {
+                                        part["value"] = json!(rail * x.rail)
+                                    }
+                                }
+                            }
+                            let d = b.simulate(&ir, json!({"op":"dc","select":outputs}))?;
+                            for name in &outputs {
+                                let y = number(&d["metrics"][name])?;
+                                let ok = match name.as_str() {
+                                    "v:VCC" => (y - rail * x.rail).abs() < 1e-6,
+                                    "v:VREF" => (y - r * x.rail).abs() < 1e-6,
+                                    _ => x.dc.is_none_or(|[l, h]| l <= y && y <= h),
+                                };
+                                if !ok {
+                                    return Err(format!("E_TARGET shared {name} {y}"));
+                                }
+                            }
+                            shared.push(json!({"vin":vin,"vcc_factor":rail,"reference_factor":r,"metrics":d["metrics"]}));
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -93,12 +135,47 @@ pub fn recheck(
                 return Err(format!("E_TARGET {name} {key} {y}"));
             }
         }
-        responses.push(json!({"net":name,"gain":gain,"bias_v":bias,"cutoff_hz":cutoff}));
+        let mut corners = vec![];
+        if x.raw["tolerance"] == "corners" {
+            let mut trial = e["ir"].clone();
+            let mut axes = vec![];
+            for a in e["axes"].as_array().ok_or("E_MODEL axes")? {
+                let target = format!("CH{i}_{}", a[1].as_str().ok_or("E_MODEL axis")?);
+                let idx = trial["parts"]
+                    .as_array()
+                    .ok_or("E_MODEL parts")?
+                    .iter()
+                    .position(|d| d["id"] == target)
+                    .ok_or("E_MODEL replica axis")?;
+                let d = &trial["parts"][idx];
+                let value =
+                    electric::ir::num(&d["value"], if d["type"] == "R" { "Ohm" } else { "F" })?;
+                axes.push((idx, value, number(&d["tolerance"])?));
+            }
+            for mask in 0..(1usize << axes.len()) {
+                for (bit, &(idx, v, t)) in axes.iter().enumerate() {
+                    trial["parts"][idx]["value"] =
+                        json!(v * (1. + if mask & (1 << bit) == 0 { -t } else { t }));
+                }
+                let output = format!("v:{name}");
+                let d = b.simulate(&trial, json!({"op":"dc","select":[output]}))?;
+                let ac=b.simulate(&trial,json!({"op":"ac","out":name,"start":0.001,"stop":0.001,"points":1,"waveform":true}))?;
+                let y = number(&d["metrics"][&output])?;
+                let g = number(&ac["waveform"][0][3])?;
+                if x.dc.is_some_and(|[l, h]| y < l || y > h)
+                    || x.gain.is_some_and(|[l, h]| g < l || g > h)
+                {
+                    return Err(format!("E_TARGET replica {name} mask {mask}"));
+                }
+                corners.push(json!([mask, y, g]));
+            }
+        }
+        responses.push(json!({"net":name,"gain":gain,"bias_v":bias,"cutoff_hz":cutoff,"independent_dc_gain":corners}));
     }
     let f = check::field(&x, &proposal, &mut b, s, &e, &mut metrics)?;
     check::constraints(&x, &metrics, true)?;
     Ok(
-        json!({"stress":stress,"supply_sweep":supply_runs,"metrics":metrics,"review":e["review"],"corners":e["corners"],"dc":e["dc"]["metrics"],"ac":e["ac"]["metrics"],"transient":e["transient"]["metrics"],"replicas":responses,"field":f,"simulations":b.sim,"physics":b.fields}),
+        json!({"shared_supply_reference_dc":shared,"stress":stress,"supply_sweep":supply_runs,"metrics":metrics,"review":e["review"],"corners":e["corners"],"dc":e["dc"]["metrics"],"ac":e["ac"]["metrics"],"transient":e["transient"]["metrics"],"replicas":responses,"field":f,"simulations":b.sim,"physics":b.fields}),
     )
 }
 
