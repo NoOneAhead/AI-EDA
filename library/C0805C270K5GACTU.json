@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "mpn": "C0805C270K5GACTU",
+  "manufacturer": "KEMET",
+  "revision": "1.0.0",
+  "package": "C0805",
+  "geometry": "chip(2mm,0.9mm,1.2mm,2.2mm,1.46mm)",
+  "pins": [
+    {
+      "number": 1,
+      "name": "A",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "B",
+      "role": "passive"
+    }
+  ],
+  "parameters": {
+    "value": "27pF"
+  },
+  "recommended": [
+    "Check effective capacitance. Shared 0805 reflow land profile needs assembly review."
+  ],
+  "constraints": {},
+  "sources": [
+    "https://search.kemet.com/download/specsheet/C0805C270K5GACTU",
+    "https://product.tdk.com/en/system/files/dam/doc/product/capacitor/ceramic/mlcc/specification/mlccspec_commercial_general_midvoltage_en.pdf C2012 reflow profile"
+  ]
+}

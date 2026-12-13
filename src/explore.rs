@@ -37,7 +37,18 @@ pub fn select(code: &str, id: u64) -> Res<String> {
 fn metric(d: &Design, penalty: u64) -> (u64, u64, u64, u8) {
     let vias = d.routes.values().map(|v| v.vias.len() as u64).sum::<u64>();
     let length = d.routes.values().map(|v| v.length() as u64).sum::<u64>();
-    (length + vias * penalty, vias, length, d.board.variant)
+    (
+        length
+            + vias * penalty
+            + d.board
+                .constraints
+                .evaluate(&d.routes)
+                .expect("validated")
+                .0,
+        vias,
+        length,
+        d.board.variant,
+    )
 }
 // Retain only the most recent successful batch in an MCP process. All
 // candidates already passed the complete geometry and connectivity check.
@@ -70,9 +81,14 @@ pub fn search(code: &str, count: u64, penalty: u64) -> Res<(Value, Batch)> {
         .collect();
     let mut pending: Vec<(Board, Vec<u64>)> = vec![];
     let mut failures = vec![];
+    let failed = |id: u64, e: &str| {
+        let mut f = crate::edit::error(e);
+        f["variant"] = json!(id);
+        f
+    };
     for id in 0..count {
         match &layouts[id as usize % 4] {
-            Err(e) => failures.push(json!({"variant":id,"error":e})),
+            Err(e) => failures.push(failed(id, e)),
             Ok(b) => {
                 if let Some((_, alias)) = pending
                     .iter_mut()
@@ -134,7 +150,7 @@ pub fn search(code: &str, count: u64, penalty: u64) -> Res<(Value, Batch)> {
             }
             Err(e) => {
                 for i in std::iter::once(&id).chain(alias) {
-                    failures.push(json!({"variant":i,"error":e}))
+                    failures.push(failed(*i, &e))
                 }
             }
         }
@@ -145,7 +161,7 @@ pub fn search(code: &str, count: u64, penalty: u64) -> Res<(Value, Batch)> {
         .iter()
         .map(|(d, same)| {
             let (score, vias, length, id) = metric(d, penalty);
-            let mut entry = json!({"variant":id,"score_um":score,"vias":vias,"length_um":length});
+            let mut entry = json!({"penalty_um":d.board.constraints.evaluate(&d.routes).expect("validated").0,"variant":id,"score_um":score,"vias":vias,"length_um":length});
             if !same.is_empty() {
                 entry["equivalent"] = json!(same)
             }

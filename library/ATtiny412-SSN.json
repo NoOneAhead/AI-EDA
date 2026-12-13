@@ -1,0 +1,80 @@
+{
+  "format": 1,
+  "mpn": "ATtiny412-SSN",
+  "manufacturer": "Microchip",
+  "revision": "1.0.0",
+  "package": "SOIC8_SN",
+  "geometry": "soic(8,1.27mm,5.40mm,1.55mm,0.60mm)",
+  "pins": [
+    {
+      "number": 1,
+      "name": "VDD",
+      "role": "power_in"
+    },
+    {
+      "number": 2,
+      "name": "PA6",
+      "role": "gpio"
+    },
+    {
+      "number": 3,
+      "name": "PA7",
+      "role": "gpio"
+    },
+    {
+      "number": 4,
+      "name": "PA1",
+      "role": "gpio"
+    },
+    {
+      "number": 5,
+      "name": "PA2",
+      "role": "gpio"
+    },
+    {
+      "number": 6,
+      "name": "PA0",
+      "role": "io"
+    },
+    {
+      "number": 7,
+      "name": "PA3",
+      "role": "gpio"
+    },
+    {
+      "number": 8,
+      "name": "GND",
+      "role": "ground_in"
+    }
+  ],
+  "supply_mv": [
+    1800,
+    5500
+  ],
+  "functions": {
+    "PA0": "UPDI",
+    "PA1": "SDA",
+    "PA2": "SCL",
+    "PA6": "TXD",
+    "PA7": "RXD"
+  },
+  "recommended": [
+    "Local bypass, placement and trace limits per project."
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VDD",
+        "return": "GND",
+        "value": "100nF",
+        "center_um": 3000,
+        "trace_um": 4000
+      }
+    ]
+  },
+  "sources": [
+    "DS40002287A section 5 https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/ATtiny212-214-412-414-416-DataSheet-DS40002287A.pdf#page=18",
+    "C04-2057-SN Rev K https://ww1.microchip.com/downloads/aemDocuments/documents/product-documents/package-drawings/08L-SOIC-150-3.9mm-SN-C04-00057k.pdf#page=3",
+    "docs/attiny412.md"
+  ]
+}

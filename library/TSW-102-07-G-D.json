@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "mpn": "TSW-102-07-G-D",
+  "manufacturer": "Samtec",
+  "revision": "1.0.0",
+  "package": "TSW2x2",
+  "geometry": "header(2,2,2.54mm,1.8mm,1.02mm)",
+  "pins": [
+    {
+      "number": 1,
+      "name": "P1",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "P2",
+      "role": "passive"
+    },
+    {
+      "number": 3,
+      "name": "P3",
+      "role": "passive"
+    },
+    {
+      "number": 4,
+      "name": "P4",
+      "role": "passive"
+    }
+  ],
+  "parameters": {
+    "type": "connector",
+    "pitch_um": 2540,
+    "hole_um": 1020
+  },
+  "recommended": [
+    "Project uses a 1.8mm annular copper pad. Verify board thickness, housing and mating clearance."
+  ],
+  "constraints": {},
+  "sources": [
+    "https://suddendocs.samtec.com/prints/tsw-d.pdf"
+  ]
+}

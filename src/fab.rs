@@ -101,14 +101,15 @@ fn film(d: &Design, k: usize) -> String {
             if p.layers() & mask == 0 || k == 4 && p.round {
                 continue;
             }
-            let extra = if k == 2 || k == 3 { 100 } else { 0 };
-            f.flash(p.at, p.round, p.size.plus(Pt(extra, extra)));
+            for (at, size) in p.openings(k) {
+                f.flash(at, p.round, size)
+            }
         }
         if k <= 1 {
-            for route in d.routes.values() {
+            for (net, route) in &d.routes {
                 for &(a, z, l) in &route.lines {
                     if l == mask {
-                        f.line(a, z, b.rules.width)
+                        f.line(a, z, b.width(net))
                     }
                 }
                 for &at in &route.vias {
@@ -154,21 +155,34 @@ fn drill(d: &Design) -> String {
 }
 
 fn assembly(b: &Board) -> (String, String) {
-    let mut bom = String::from("Ref,Footprint,Value,Qty\r\n");
-    let mut pos = String::from("Ref,X_mm,Y_mm,Angle_ccw,Side\r\n");
+    let mut bom = String::from("Ref,Footprint,Value,Qty,MPN\r\n");
+    let mut pos = String::from("Ref,X_mm,Y_mm,Angle_ccw,Side,Mount\r\n");
     for p in &b.parts {
         if p.kind == "TP" {
             continue;
         }
-        writeln!(bom, "{},{},{},1\r", p.id, p.kind, p.value).unwrap();
+        writeln!(
+            bom,
+            "{},{},{},1,{}\r",
+            p.id,
+            p.kind,
+            p.value,
+            b.electrical.devices.get(&p.id).map_or("", String::as_str)
+        )
+        .unwrap();
         if !p.kind.starts_with("HDR") {
             writeln!(
                 pos,
-                "{},{},{},{},Top\r",
+                "{},{},{},{},Top,{}\r",
                 p.id,
                 mm(p.center.0),
                 mm(p.center.1),
-                p.rot
+                p.rot,
+                if p.pattern.as_ref().is_some_and(|s| s.drilled()) {
+                    "THT"
+                } else {
+                    "SMT"
+                }
             )
             .unwrap()
         }
@@ -185,7 +199,7 @@ fn routes(d: &Design) -> String {
             .map(|(a, b, l)| [a.0, a.1, b.0, b.1, *l as i32])
             .collect();
         let vias: Vec<_> = r.vias.iter().map(|at| [at.0, at.1]).collect();
-        all.insert(n, json!({"segments":lines,"vias":vias}));
+        all.insert(n, json!({"segments":lines,"vias":vias,"width_um":d.board.width(n),"gap_um":d.board.gap(n)}));
     }
     let mut out = json!({"unit":"um","layers":{"1":"top","2":"bottom"},"routes":all});
     if let Some((net, layer)) = &d.board.pour {
@@ -195,6 +209,20 @@ fn routes(d: &Design) -> String {
     out.to_string()
 }
 
+fn models(b: &Board) -> Value {
+    let entries = b
+        .electrical
+        .models
+        .iter()
+        .map(|(name, d)| {
+            (
+                name,
+                json!({"revision":d.raw["revision"],"sha256":d.digest}),
+            )
+        })
+        .collect::<BTreeMap<_, _>>();
+    json!(entries)
+}
 pub fn hash(s: &str) -> String {
     format!("{:x}", Sha256::digest(s.as_bytes()))
 }
@@ -205,6 +233,13 @@ pub fn export(d: &Design, source: &str, dir: &Path, views: bool) -> Res<Value> {
     if dir.exists() {
         return Err("E_EXISTS choose a new output directory".into());
     }
+    let replay;
+    let source = if d.work.mode == "local" || d.work.mode == "logic" {
+        replay = crate::edit::replay(source, &d.board)?;
+        &replay
+    } else {
+        source
+    };
     let mut files = Files::new();
     for (i, name) in CAM.iter().enumerate() {
         files.insert(name.to_string(), if i == 6 { drill(d) } else { film(d, i) });
@@ -233,6 +268,11 @@ pub fn export(d: &Design, source: &str, dir: &Path, views: bool) -> Res<Value> {
         "status":"candidate","checks":["terminal_connectivity","copper_gap","copper_edge","plated_holes","rectangular_profile","mask_and_paste"],
         "unchecked":["electrical_function","bom_and_footprints","thermal","signal_integrity","factory_dfm","physical_tests"],
         "views":views,"sha256":hashes});
+    manifest["models"] = models(&d.board);
+    manifest["checks"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!("net_rules"));
     if d.board.electrical.active() {
         manifest["erc"] = json!(d.board.electrical.status());
         if !lengths.is_empty() {
@@ -284,6 +324,11 @@ pub fn verify_dir(dir: &Path) -> Res<Value> {
         files.insert(k.into(), load(k)?);
     }
     let b = crate::lang::parse(&files["source.board"])?;
+    if (m["engine"] == env!("CARGO_PKG_VERSION") || m.get("models").is_some())
+        && m["models"] != models(&b)
+    {
+        return Err("E_DIGEST referenced models changed".into());
+    }
     let lengths = readback::verify(&b, &files)?;
     if b.electrical.active() {
         let report = load("erc.json")?;
@@ -299,6 +344,12 @@ pub fn verify_dir(dir: &Path) -> Res<Value> {
     for (k, v) in &files {
         if m["sha256"][k] != hash(v) {
             return Err(format!("E_DIGEST {k} changed"));
+        }
+    }
+    if m.get("models").is_some() {
+        let (bom, pos) = assembly(&b);
+        if bom != files["bom.csv"] || pos != files["placement.csv"] {
+            return Err("E_ASSEMBLY reconstructed BOM or coordinates differ".into());
         }
     }
     if m["sha256"].as_object().map(|o| o.len()) != Some(files.len()) || m["board"] != b.name {

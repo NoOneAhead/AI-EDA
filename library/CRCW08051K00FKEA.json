@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "mpn": "CRCW08051K00FKEA",
+  "manufacturer": "Vishay",
+  "revision": "1.0.0",
+  "package": "R0805",
+  "geometry": "chip(1.95mm,0.95mm,1.45mm,2.20mm,1.40mm)",
+  "pins": [
+    {
+      "number": 1,
+      "name": "A",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "B",
+      "role": "passive"
+    }
+  ],
+  "parameters": {
+    "value": "1k"
+  },
+  "recommended": [
+    "Check power, derating and assembly."
+  ],
+  "constraints": {},
+  "sources": [
+    "https://www.vishay.com/docs/20035/dcrcwe3.pdf pp.3 and 11 CRCW0805 e3"
+  ]
+}

@@ -1,0 +1,5 @@
+Ref,X_mm,Y_mm,Angle_ccw,Side,Mount
+M_U,12.800,9.600,0,Top,SMT
+D_R,11.000,5.600,180,Top,SMT
+K_R,14.800,6.200,0,Top,SMT
+M_C,12.800,13.000,0,Top,SMT

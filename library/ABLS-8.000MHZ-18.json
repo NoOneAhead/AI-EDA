@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "mpn": "ABLS-8.000MHZ-18",
+  "manufacturer": "Abracon",
+  "revision": "1.0.0",
+  "package": "ABLS",
+  "geometry": "chip(9.50mm,5.60mm,2.10mm,13.30mm,4.86mm)",
+  "pins": [
+    {
+      "number": 1,
+      "name": "X1",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "X2",
+      "role": "passive"
+    }
+  ],
+  "parameters": {
+    "frequency_hz": 8000000,
+    "load_pf": 18,
+    "esr_max_ohm": 80
+  },
+  "recommended": [
+    "Check gain margin, stray capacitance, drive and startup on hardware."
+  ],
+  "constraints": {},
+  "sources": [
+    "https://abracon.com/Resonators/ABLS.pdf 450669 Rev AD pp.1-3"
+  ]
+}

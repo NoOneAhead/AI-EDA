@@ -1,0 +1,51 @@
+{
+  "gerbonara": "1.6.3",
+  "shapely": "2.1.2",
+  "results": {
+    "stm32": {
+      "parts": 41,
+      "terminals": 165,
+      "nets": 45,
+      "isolated_nc": 4,
+      "vias": 94,
+      "flashes": 401,
+      "holes": 142,
+      "copper_strokes": 3967,
+      "copper_elements": 4368,
+      "connectivity": "pass",
+      "clearance_200um": "pass",
+      "mask_paste": "pass",
+      "profile": "pass"
+    },
+    "stm32-v0": {
+      "parts": 41,
+      "terminals": 165,
+      "nets": 45,
+      "isolated_nc": 4,
+      "vias": 57,
+      "flashes": 327,
+      "holes": 105,
+      "copper_strokes": 3098,
+      "copper_elements": 3425,
+      "connectivity": "pass",
+      "clearance_200um": "pass",
+      "mask_paste": "pass",
+      "profile": "pass"
+    },
+    "stm32-v4": {
+      "parts": 41,
+      "terminals": 165,
+      "nets": 45,
+      "isolated_nc": 4,
+      "vias": 71,
+      "flashes": 355,
+      "holes": 119,
+      "copper_strokes": 2921,
+      "copper_elements": 3276,
+      "connectivity": "pass",
+      "clearance_200um": "pass",
+      "mask_paste": "pass",
+      "profile": "pass"
+    }
+  }
+}

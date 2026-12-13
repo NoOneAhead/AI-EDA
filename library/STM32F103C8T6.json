@@ -1,0 +1,372 @@
+{
+  "format": 1,
+  "mpn": "STM32F103C8T6",
+  "manufacturer": "STMicroelectronics",
+  "revision": "1.0.0",
+  "package": "LQFP48_7",
+  "geometry": "lqfp(48,0.50mm,8.50mm,1.20mm,0.30mm)",
+  "pins": [
+    {
+      "number": 1,
+      "name": "VBAT",
+      "role": "power_in"
+    },
+    {
+      "number": 2,
+      "name": "PC13",
+      "role": "gpio"
+    },
+    {
+      "number": 3,
+      "name": "PC14",
+      "role": "gpio"
+    },
+    {
+      "number": 4,
+      "name": "PC15",
+      "role": "gpio"
+    },
+    {
+      "number": 5,
+      "name": "PD0",
+      "role": "io"
+    },
+    {
+      "number": 6,
+      "name": "PD1",
+      "role": "io"
+    },
+    {
+      "number": 7,
+      "name": "NRST",
+      "role": "io"
+    },
+    {
+      "number": 8,
+      "name": "VSSA",
+      "role": "ground_in"
+    },
+    {
+      "number": 9,
+      "name": "VDDA",
+      "role": "power_in"
+    },
+    {
+      "number": 10,
+      "name": "PA0",
+      "role": "gpio"
+    },
+    {
+      "number": 11,
+      "name": "PA1",
+      "role": "gpio"
+    },
+    {
+      "number": 12,
+      "name": "PA2",
+      "role": "gpio"
+    },
+    {
+      "number": 13,
+      "name": "PA3",
+      "role": "gpio"
+    },
+    {
+      "number": 14,
+      "name": "PA4",
+      "role": "gpio"
+    },
+    {
+      "number": 15,
+      "name": "PA5",
+      "role": "gpio"
+    },
+    {
+      "number": 16,
+      "name": "PA6",
+      "role": "gpio"
+    },
+    {
+      "number": 17,
+      "name": "PA7",
+      "role": "gpio"
+    },
+    {
+      "number": 18,
+      "name": "PB0",
+      "role": "gpio"
+    },
+    {
+      "number": 19,
+      "name": "PB1",
+      "role": "gpio"
+    },
+    {
+      "number": 20,
+      "name": "PB2",
+      "role": "gpio"
+    },
+    {
+      "number": 21,
+      "name": "PB10",
+      "role": "gpio"
+    },
+    {
+      "number": 22,
+      "name": "PB11",
+      "role": "gpio"
+    },
+    {
+      "number": 23,
+      "name": "VSS_1",
+      "role": "ground_in"
+    },
+    {
+      "number": 24,
+      "name": "VDD_1",
+      "role": "power_in"
+    },
+    {
+      "number": 25,
+      "name": "PB12",
+      "role": "gpio"
+    },
+    {
+      "number": 26,
+      "name": "PB13",
+      "role": "gpio"
+    },
+    {
+      "number": 27,
+      "name": "PB14",
+      "role": "gpio"
+    },
+    {
+      "number": 28,
+      "name": "PB15",
+      "role": "gpio"
+    },
+    {
+      "number": 29,
+      "name": "PA8",
+      "role": "gpio"
+    },
+    {
+      "number": 30,
+      "name": "PA9",
+      "role": "gpio"
+    },
+    {
+      "number": 31,
+      "name": "PA10",
+      "role": "gpio"
+    },
+    {
+      "number": 32,
+      "name": "PA11",
+      "role": "gpio"
+    },
+    {
+      "number": 33,
+      "name": "PA12",
+      "role": "gpio"
+    },
+    {
+      "number": 34,
+      "name": "PA13",
+      "role": "gpio"
+    },
+    {
+      "number": 35,
+      "name": "VSS_2",
+      "role": "ground_in"
+    },
+    {
+      "number": 36,
+      "name": "VDD_2",
+      "role": "power_in"
+    },
+    {
+      "number": 37,
+      "name": "PA14",
+      "role": "gpio"
+    },
+    {
+      "number": 38,
+      "name": "PA15",
+      "role": "gpio"
+    },
+    {
+      "number": 39,
+      "name": "PB3",
+      "role": "gpio"
+    },
+    {
+      "number": 40,
+      "name": "PB4",
+      "role": "gpio"
+    },
+    {
+      "number": 41,
+      "name": "PB5",
+      "role": "gpio"
+    },
+    {
+      "number": 42,
+      "name": "PB6",
+      "role": "gpio"
+    },
+    {
+      "number": 43,
+      "name": "PB7",
+      "role": "gpio"
+    },
+    {
+      "number": 44,
+      "name": "BOOT0",
+      "role": "input"
+    },
+    {
+      "number": 45,
+      "name": "PB8",
+      "role": "gpio"
+    },
+    {
+      "number": 46,
+      "name": "PB9",
+      "role": "gpio"
+    },
+    {
+      "number": 47,
+      "name": "VSS_3",
+      "role": "ground_in"
+    },
+    {
+      "number": 48,
+      "name": "VDD_3",
+      "role": "power_in"
+    }
+  ],
+  "supply_mv": [
+    2000,
+    3600
+  ],
+  "functions": {
+    "PD0": "OSC_IN",
+    "PD1": "OSC_OUT",
+    "PB2": "BOOT1",
+    "PA4": "SPI1_NSS",
+    "PA5": "SPI1_SCK",
+    "PA6": "SPI1_MISO",
+    "PA7": "SPI1_MOSI",
+    "PA9": "USART1_TX",
+    "PA10": "USART1_RX",
+    "PB6": "I2C1_SCL",
+    "PB7": "I2C1_SDA",
+    "PA13": "SWDIO",
+    "PA14": "SWCLK",
+    "PA0": "WKUP",
+    "PC14": "OSC32_IN",
+    "PC15": "OSC32_OUT",
+    "PB3": "JTDO/SWO"
+  },
+  "parameters": {
+    "hse_mhz": [
+      4,
+      16
+    ],
+    "flash_kib": 64,
+    "core_max_mhz": 72
+  },
+  "recommended": [
+    "Single supply profile without battery. Per VDD 100nF, shared 10uF. VDDA 100nF + 1uF. VBAT 100nF.",
+    "Selected alternate functions only. Check firmware and ADC limits. Distances are project policy."
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VDD_1",
+        "return": "VSS_1",
+        "value": "100nF",
+        "center_um": 3000,
+        "trace_um": 4000
+      },
+      {
+        "pin": "VDD_2",
+        "return": "VSS_2",
+        "value": "100nF",
+        "center_um": 3000,
+        "trace_um": 4000
+      },
+      {
+        "pin": "VDD_3",
+        "return": "VSS_3",
+        "value": "100nF",
+        "center_um": 3000,
+        "trace_um": 4000
+      },
+      {
+        "pin": "VDDA",
+        "return": "VSSA",
+        "value": "100nF",
+        "center_um": 3000,
+        "trace_um": 4000
+      },
+      {
+        "pin": "VBAT",
+        "return": "VSS_3",
+        "value": "100nF",
+        "center_um": 3000,
+        "trace_um": 4000
+      },
+      {
+        "pin": "VDDA",
+        "return": "VSSA",
+        "value": "1uF",
+        "center_um": 5500,
+        "trace_um": 7000
+      },
+      {
+        "pin": "VDD_1",
+        "return": "VSS_1",
+        "value": "10uF",
+        "center_um": 6500,
+        "trace_um": 8500
+      }
+    ],
+    "tie": [
+      [
+        "VDD_2",
+        "VDD_1"
+      ],
+      [
+        "VDD_3",
+        "VDD_1"
+      ],
+      [
+        "VDDA",
+        "VDD_1"
+      ],
+      [
+        "VBAT",
+        "VDD_1"
+      ],
+      [
+        "VSS_2",
+        "VSS_1"
+      ],
+      [
+        "VSS_3",
+        "VSS_1"
+      ],
+      [
+        "VSSA",
+        "VSS_1"
+      ]
+    ]
+  },
+  "sources": [
+    "DS5319 Rev 20 Fig 8, Table 5, Fig 56 https://www.st.com/resource/en/datasheet/stm32f103c8.pdf",
+    "AN2586 https://www.st.com/resource/en/application_note/an2586-getting-started-with-stm32f10xxx-hardware-development-stmicroelectronics.pdf"
+  ]
+}

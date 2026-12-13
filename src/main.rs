@@ -1,5 +1,9 @@
+#[cfg(test)]
+mod acceptance;
 mod catalog;
 mod check;
+mod constraints;
+mod edit;
 mod engine;
 mod erc;
 mod explore;
@@ -25,7 +29,7 @@ use std::{
     process::ExitCode,
 };
 
-const USAGE: &str = "aieda spec [analog|mcu] | catalog | erc FILE | eval FILE | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to eval, inspect or export to replay a candidate.";
+const USAGE: &str = "aieda spec [analog|mcu] | catalog [list|seal MPN|MPN [FIELD]] | footprint SPEC [ROT] | erc FILE | place FILE | eval FILE | profile FILE | analyze FILE | edit FILE JSON | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to place, eval, inspect or export to replay a candidate.";
 fn cli(args: &[String]) -> Res<Value> {
     let read = |file: &str| -> Res<String> {
         let mut text = String::new();
@@ -47,7 +51,7 @@ fn cli(args: &[String]) -> Res<Value> {
     let mut id = None;
     if params
         .first()
-        .is_some_and(|s| matches!(s.as_str(), "eval" | "inspect" | "export"))
+        .is_some_and(|s| matches!(s.as_str(), "eval" | "inspect" | "export" | "place"))
         && let Some(i) = params
             .iter()
             .enumerate()
@@ -82,8 +86,56 @@ fn cli(args: &[String]) -> Res<Value> {
             };
             explore::search(&read(file)?, number(0, 8)?, number(1, 4000)?).map(|(report, _)| report)
         }
-        [cmd] if cmd == "catalog" => Ok(catalog::describe()),
+        [cmd, spec, rest @ ..] if cmd == "footprint" && rest.len() < 2 => {
+            footprint::preview(spec, rest.first().map_or("0", String::as_str))
+        }
+        [cmd] if cmd == "catalog" => catalog::query("ATtiny412-SSN", None),
+        [cmd, ls] if cmd == "catalog" && ls == "list" => catalog::list(),
+        [cmd, seal, mpn] if cmd == "catalog" && seal == "seal" => {
+            let d = catalog::load(mpn, true)?;
+            Ok(json!({"status":"sealed","mpn":mpn,"sha256":d.digest}))
+        }
+        [cmd, mpn, rest @ ..] if cmd == "catalog" && rest.len() <= 1 => {
+            catalog::query(mpn, rest.first().map(String::as_str))
+        }
         [cmd, file] if cmd == "erc" => lang::erc(&read(file)?),
+        [cmd, file] if cmd == "profile" => {
+            let code = read(file)?;
+            let start = std::time::Instant::now();
+            let mut t = json!({});
+            let b = lang::timed(&code, false, &mut t)?;
+            let s = Snapshot {
+                code,
+                d: route::timed(b, None, &mut t)?,
+            };
+            t["total_ns"] = json!(start.elapsed().as_nanos());
+            Ok(json!({"status":"pass","metrics":t,"result":s.summary()}))
+        }
+        [cmd, file] if cmd == "place" => {
+            let source = read(file)?;
+            let b = lang::parse(&if let Some(v) = id {
+                explore::select(&source, v)?
+            } else {
+                source
+            })?;
+            Ok(
+                json!({"status":"placed","parts":b.parts.iter().map(|p|(&p.id,[p.center.0,p.center.1,p.rot])).collect::<std::collections::BTreeMap<_,_>>(),"erc":b.electrical.status(),"pads":b.pads.len(),"nets":b.nets.len()}),
+            )
+        }
+        [cmd, file, edits] if cmd == "edit" => {
+            let old = load(file)?;
+            let new =
+                old.edit(&serde_json::from_str(edits).map_err(|_| "E_EDIT expected JSON array")?)?;
+            let mut v = new.summary();
+            v["delta"] = new.diff(&old);
+            Ok(v)
+        }
+        [cmd, file] if cmd == "analyze" => {
+            let s = load(file)?;
+            Ok(
+                json!({"status":"pass","constraints":s.d.board.constraints.evaluate(&s.d.routes)?.1,"congestion":constraints::congestion(&s.d),"cost":s.cost()}),
+            )
+        }
         [cmd, file] if cmd == "eval" => Ok(load(file)?.summary()),
         [cmd, file, rest @ ..] if cmd == "inspect" && rest.len() < 2 => {
             load(file)?.inspect(rest.first().map(String::as_str))
@@ -122,7 +174,7 @@ fn main() -> ExitCode {
                 }
             }
             Err(e) => {
-                println!("{}", json!({"status":"error","error":e}));
+                println!("{}", edit::error(&e));
                 return ExitCode::FAILURE;
             }
         },

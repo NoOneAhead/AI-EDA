@@ -49,7 +49,7 @@ pub fn pcb(d: &Design) -> String {
         for (n, r) in &d.routes {
             for &(a, c, l) in &r.lines {
                 if l == layer {
-                    writeln!(s,r#"<path d="M{} {} L{} {}" stroke="{col}" stroke-linecap="round" stroke-width="{}"><title>{n}</title></path>"#,a.0,a.1,c.0,c.1,b.rules.width).unwrap();
+                    writeln!(s,r#"<path d="M{} {} L{} {}" stroke="{col}" stroke-linecap="round" stroke-width="{}"><title>{n}</title></path>"#,a.0,a.1,c.0,c.1,b.width(n)).unwrap();
                 }
             }
         }
@@ -133,9 +133,10 @@ pub fn schematic(b: &Board) -> String {
             .iter()
             .filter(|t| t.id.split_once('.').unwrap().0 == p.id)
             .collect();
-        let header = p.kind.starts_with("HDR");
+        let header = p.kind.starts_with("HDR") || p.pattern.as_ref().is_some_and(|p| p.drilled());
+        let block = p.pattern.is_some() && !header && !matches!(p.kind.as_str(), "R0805" | "C0805");
         let rows = pins.len().div_ceil(2);
-        let height = if p.pattern.is_some() {
+        let height = if block {
             rows * 27 + 67
         } else if header {
             pins.len() * 27 + 55
@@ -152,9 +153,9 @@ pub fn schematic(b: &Board) -> String {
             p.id, p.value, p.kind
         )
         .unwrap();
-        if p.pattern.is_some() {
+        if block {
             let named = b.electrical.devices.contains_key(&p.id);
-            let (x0, w) = if named { (144, 128) } else { (164, 88) };
+            let (x0, w) = if named { (125, 166) } else { (164, 88) };
             writeln!(
                 body,
                 r#"<rect x="{x0}" y="32" width="{w}" height="{}"/>"#,
@@ -171,9 +172,9 @@ pub fn schematic(b: &Board) -> String {
                     &pin.net
                 };
                 let (edge, leg, cx, tx, anchor) = if named && left {
-                    (144, 112, 172, 104, "end")
+                    (125, 101, 166, 93, "end")
                 } else if named {
-                    (272, 304, 244, 312, "start")
+                    (291, 315, 250, 323, "start")
                 } else if left {
                     (164, 132, 181, 124, "end")
                 } else {

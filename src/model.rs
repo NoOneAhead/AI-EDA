@@ -45,6 +45,7 @@ pub struct Rules {
     pub drill: i32,
     pub vias: bool,
     pub diagonal: bool,
+    pub optimize: bool,
 }
 impl Default for Rules {
     fn default() -> Self {
@@ -57,6 +58,7 @@ impl Default for Rules {
             drill: 300,
             vias: true,
             diagonal: false,
+            optimize: false,
         }
     }
 }
@@ -75,6 +77,7 @@ pub struct Pad {
     pub at: Pt,
     pub size: Pt,
     pub round: bool,
+    pub window: bool,
     pub drill: i32,
     pub net: String,
 }
@@ -82,6 +85,21 @@ impl Pad {
     // An off-grid SMT pad keeps its physical position. Route to a grid point inside it.
     pub fn entry(&self, grid: i32) -> Pt {
         self.at.snap(grid)
+    }
+    pub fn openings(&self, film: usize) -> Vec<(Pt, Pt)> {
+        if film == 4 && self.round {
+            return vec![];
+        }
+        if film == 4 && self.window {
+            let k = self.size.0 / 4;
+            let side = 2 * k - 200;
+            return [Pt(-k, -k), Pt(k, -k), Pt(-k, k), Pt(k, k)]
+                .into_iter()
+                .map(|p| (self.at.plus(p), Pt(side, side)))
+                .collect();
+        }
+        let extra = if matches!(film, 2 | 3) { 100 } else { 0 };
+        vec![(self.at, self.size.plus(Pt(extra, extra)))]
     }
     pub fn layers(&self) -> u8 {
         if self.drill > 0 { 3 } else { 1 }
@@ -96,6 +114,8 @@ impl Pad {
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Board {
+    pub poses: BTreeMap<String, crate::place::Placement>,
+    pub constraints: crate::constraints::Set,
     pub electrical: crate::erc::Electrical,
     pub name: String,
     pub size: Pt,
@@ -108,6 +128,14 @@ pub struct Board {
     pub pour: Option<(String, u8)>,
 }
 impl Board {
+    pub fn width(&self, n: &str) -> i32 {
+        self.constraints
+            .class(n)
+            .map_or(self.rules.width, |c| c.width)
+    }
+    pub fn gap(&self, n: &str) -> i32 {
+        self.constraints.class(n).map_or(self.rules.gap, |c| c.gap)
+    }
     pub fn pad(&self, name: &str) -> Res<&Pad> {
         self.pads
             .iter()
@@ -133,8 +161,7 @@ impl Route {
             })
             .sum()
     }
-    pub fn copper(&self, rules: &Rules) -> impl Iterator<Item = (Shape, u8)> + '_ {
-        let width = rules.width;
+    pub fn copper(&self, rules: &Rules, width: i32) -> impl Iterator<Item = (Shape, u8)> + '_ {
         let via = rules.via;
         self.lines
             .iter()
@@ -142,17 +169,33 @@ impl Route {
             .chain(self.vias.iter().map(move |&at| (Shape::circle(at, via), 3)))
     }
 }
+#[derive(Clone, Debug, Default)]
+pub struct Work {
+    pub improved: usize,
+    pub rerouted: Vec<String>,
+    pub attempts: usize,
+    pub expanded: usize,
+    pub ripped: usize,
+    pub moved: usize,
+    pub mode: &'static str,
+    pub fill_reused: bool,
+    pub cached_rows: usize,
+    pub spliced: Vec<String>,
+    pub same_segments: usize,
+}
 #[derive(Clone, Debug)]
 pub struct Design {
+    pub work: Work,
     pub board: Board,
     pub routes: BTreeMap<String, Route>,
     pub reused: usize,
     pub fill: Vec<(Pt, Pt)>,
+    pub scan: crate::fill::Scan,
 }
 
 // An axis-aligned box or a 45-degree segment swept by a disk. Use twice
 // squared distances because projections onto diagonals can land on half units.
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Shape {
     pub lo: Pt,
     pub hi: Pt,
@@ -222,7 +265,7 @@ impl Shape {
         debug_assert_eq!(n(a), n(z));
         n(p).min(n(q)) <= n(a) && n(a) <= n(p).max(n(q))
     }
-    fn ends(self) -> (Pt, Pt) {
+    pub fn ends(self) -> (Pt, Pt) {
         if self.diagonal < 0 {
             (Pt(self.lo.0, self.hi.1), Pt(self.hi.0, self.lo.1))
         } else {

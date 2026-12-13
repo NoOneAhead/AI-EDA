@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "mpn": "ABM7-8.000MHZ-18",
+  "manufacturer": "Abracon",
+  "revision": "1.0.0",
+  "package": "ABM7",
+  "geometry": "chip(4.30mm,1.90mm,2.60mm,6.20mm,3.70mm)",
+  "pins": [
+    {
+      "number": 1,
+      "name": "X1",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "X2",
+      "role": "passive"
+    }
+  ],
+  "parameters": {
+    "frequency_hz": 8000000,
+    "load_pf": 18,
+    "esr_max_ohm": 100
+  },
+  "recommended": [
+    "Check crystal gain margin, load, drive and startup on hardware."
+  ],
+  "constraints": {},
+  "sources": [
+    "https://abracon.com/Resonators/ABM7.pdf Rev T pp.1-3"
+  ]
+}

@@ -3,7 +3,7 @@
 use crate::{footprint::geometry, model::*};
 
 pub type Wire<'a> = (Option<String>, Vec<&'a str>, usize);
-#[derive(Debug)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Placement {
     Fixed(Pt),
     Near(String, i32),
@@ -16,7 +16,7 @@ struct Layout<'a> {
     budget: usize,
     diversify: bool,
 }
-fn validate(pads: &[Pad], r: &Rules) -> Res<()> {
+pub(crate) fn validate(pads: &[Pad], r: &Rules) -> Res<()> {
     for (i, pad) in pads.iter().enumerate() {
         if !pad.shape().touches(Shape::circle(pad.entry(r.grid), 0)) {
             return Err(format!(
@@ -40,7 +40,14 @@ impl Layout<'_> {
         if !courtyard.inside(b.size, 0) {
             return Err("E_EDGE");
         }
-        if self.bodies.iter().any(|(s, _)| courtyard.touches(*s)) {
+        if b.constraints.blocked(courtyard, true) {
+            return Err("E_KEEP_PLACE");
+        }
+        if self
+            .bodies
+            .iter()
+            .any(|(s, _)| courtyard.touches(*s) || b.rules.optimize && courtyard.too_close(*s, 900))
+        {
             return Err("E_OVERLAP");
         }
         for p in pads {
@@ -111,10 +118,19 @@ impl Layout<'_> {
                 }
             }
             let ceil = |n: i32| (n + g - 1) / g;
-            let x0 = ceil(lo.0 - body.lo.0);
-            let y0 = ceil(lo.1 - body.lo.1);
-            let x1 = (hi.0 - body.hi.0).div_euclid(g);
-            let y1 = (hi.1 - body.hi.1).div_euclid(g);
+            let mut x0 = ceil(lo.0 - body.lo.0);
+            let mut y0 = ceil(lo.1 - body.lo.1);
+            let mut x1 = (hi.0 - body.hi.0).div_euclid(g);
+            let mut y1 = (hi.1 - body.hi.1).div_euclid(g);
+            if self.board.rules.optimize {
+                for &(a, z, d) in &limits {
+                    let radius = (d as f64).sqrt() as i32;
+                    x0 = x0.max((z.0 - a.0 - radius).div_euclid(g));
+                    y0 = y0.max((z.1 - a.1 - radius).div_euclid(g));
+                    x1 = x1.min((z.0 - a.0 + radius).div_euclid(g));
+                    y1 = y1.min((z.1 - a.1 + radius).div_euclid(g));
+                }
+            }
             if x1 < x0 || y1 < y0 {
                 continue;
             }
@@ -141,7 +157,16 @@ impl Layout<'_> {
                                 targets.iter().map(|t| at.plus(*o).d2(*t)).min().unwrap()
                             })
                             .sum::<i64>();
-                        let key = (score, at.d2(center), at);
+                        let preferred = if self.board.rules.optimize {
+                            limits
+                                .iter()
+                                .map(|(a, z, _)| at.plus(*a).d2(*z))
+                                .sum::<i64>()
+                                * 8
+                        } else {
+                            0
+                        };
+                        let key = (score + preferred, at.d2(center), at);
                         if best.is_some_and(|prev| prev <= key) {
                             continue;
                         }
@@ -253,9 +278,32 @@ impl Layout<'_> {
         Ok(())
     }
 }
-pub fn solve(b: &mut Board, mut parts: Vec<(Part, Placement)>, wiring: &[Wire<'_>]) -> Res<()> {
+pub fn solve(
+    b: &mut Board,
+    mut parts: Vec<(Part, Placement)>,
+    wiring: &[Wire<'_>],
+    mut locks: std::collections::BTreeMap<String, (Pt, i32)>,
+) -> Res<()> {
     parts.sort_by_key(|(p, pose)| match pose {
         Placement::Fixed(_) => 0,
+        _ if b.rules.optimize => {
+            if b.electrical
+                .links
+                .iter()
+                .any(|l| l.supply.split('.').next() == Some(&p.id))
+            {
+                1
+            } else if b
+                .electrical
+                .links
+                .iter()
+                .any(|l| l.capacitor.split('.').next() == Some(&p.id))
+            {
+                2
+            } else {
+                3
+            }
+        }
         Placement::Auto(..)
             if b.electrical
                 .links
@@ -273,8 +321,42 @@ pub fn solve(b: &mut Board, mut parts: Vec<(Part, Placement)>, wiring: &[Wire<'_
         budget: 2_000_000,
         diversify: true,
     };
-    for (p, pose) in parts {
+    for (mut p, mut pose) in parts {
+        layout.board.poses.insert(p.id.clone(), pose.clone());
+        if let Some((at, rot)) = locks.remove(&p.id) {
+            validate_lock(&p, &pose, at, rot)?;
+            if let Placement::Near(pin, d) = pose {
+                layout.board.checks.push((format!("{}.1", p.id), pin, d))
+            }
+            p.rot = rot;
+            pose = Placement::Fixed(at);
+        }
         layout.place(p, pose, wiring)?
+    }
+    if !locks.is_empty() {
+        return Err("E_TARGET unknown pose target".into());
+    }
+    Ok(())
+}
+pub fn validate_lock(p: &Part, pose: &Placement, at: Pt, rot: i32) -> Res<()> {
+    if !matches!(rot, 0 | 90 | 180 | 270) {
+        return Err("E_ROTATION expected quarter turn".into());
+    }
+    if let Placement::Auto(area, free) = pose {
+        if !*free && p.rot != rot {
+            return Err(format!("E_ROTATION fixed orientation {}", p.id));
+        }
+        if let Some((lo, hi)) = area {
+            let mut q = p.clone();
+            q.center = at.minus(*lo);
+            q.rot = rot;
+            if !geometry(&q).1.inside(hi.minus(*lo), 0) {
+                return Err(format!("E_AREA {} outside auto bounds", p.id));
+            }
+        }
+    }
+    if matches!(pose, Placement::Near(..)) && rot != p.rot {
+        return Err(format!("E_ROTATION fixed orientation {}", p.id));
     }
     Ok(())
 }

@@ -1,0 +1,340 @@
+{
+  "cases": {
+    "led": {
+      "delta": {
+        "electrical": false,
+        "fill": false,
+        "length_um": 707,
+        "nets": [
+          "LED_K",
+          "USER_LED"
+        ],
+        "parts": [
+          "D2"
+        ],
+        "removed_nets": [],
+        "removed_parts": [],
+        "rules": false,
+        "vias": 0
+      },
+      "cost": {
+        "attempts": 1,
+        "cached_rows": 551,
+        "fill_reused": false,
+        "improved": 0,
+        "mode": "local",
+        "moved": 1,
+        "nodes": 38273,
+        "reused": 43,
+        "ripped": 0,
+        "same_segments": 599,
+        "searches": 2,
+        "spliced": [],
+        "total": 45
+      },
+      "independent": {
+        "parts": 41,
+        "terminals": 165,
+        "nets": 45,
+        "isolated_nc": 4,
+        "vias": 94,
+        "flashes": 401,
+        "holes": 142,
+        "copper_strokes": 3968,
+        "copper_elements": 4369,
+        "connectivity": "pass",
+        "clearance_200um": "pass",
+        "mask_paste": "pass",
+        "profile": "pass"
+      },
+      "full_independent": {
+        "parts": 41,
+        "terminals": 165,
+        "nets": 45,
+        "isolated_nc": 4,
+        "vias": 83,
+        "flashes": 379,
+        "holes": 131,
+        "copper_strokes": 4165,
+        "copper_elements": 4544,
+        "connectivity": "pass",
+        "clearance_200um": "pass",
+        "mask_paste": "pass",
+        "profile": "pass"
+      },
+      "same_bom_logic_and_requested_poses": true
+    },
+    "uart": {
+      "delta": {
+        "electrical": false,
+        "fill": true,
+        "length_um": 0,
+        "nets": [
+          "TX",
+          "TXD"
+        ],
+        "parts": [
+          "R12"
+        ],
+        "removed_nets": [],
+        "removed_parts": [],
+        "rules": false,
+        "vias": 0
+      },
+      "cost": {
+        "attempts": 1,
+        "cached_rows": 517,
+        "fill_reused": false,
+        "improved": 0,
+        "mode": "local",
+        "moved": 1,
+        "nodes": 4417,
+        "reused": 43,
+        "ripped": 0,
+        "same_segments": 597,
+        "searches": 2,
+        "spliced": [],
+        "total": 45
+      },
+      "independent": {
+        "parts": 41,
+        "terminals": 165,
+        "nets": 45,
+        "isolated_nc": 4,
+        "vias": 94,
+        "flashes": 401,
+        "holes": 142,
+        "copper_strokes": 3969,
+        "copper_elements": 4370,
+        "connectivity": "pass",
+        "clearance_200um": "pass",
+        "mask_paste": "pass",
+        "profile": "pass"
+      },
+      "full_independent": {
+        "parts": 41,
+        "terminals": 165,
+        "nets": 45,
+        "isolated_nc": 4,
+        "vias": 94,
+        "flashes": 401,
+        "holes": 142,
+        "copper_strokes": 3967,
+        "copper_elements": 4368,
+        "connectivity": "pass",
+        "clearance_200um": "pass",
+        "mask_paste": "pass",
+        "profile": "pass"
+      },
+      "same_bom_logic_and_requested_poses": true
+    },
+    "batch": {
+      "delta": {
+        "electrical": false,
+        "fill": true,
+        "length_um": 707,
+        "nets": [
+          "LED_K",
+          "TX",
+          "TXD",
+          "USER_LED"
+        ],
+        "parts": [
+          "D2",
+          "R12"
+        ],
+        "removed_nets": [],
+        "removed_parts": [],
+        "rules": false,
+        "vias": 0
+      },
+      "cost": {
+        "attempts": 1,
+        "cached_rows": 517,
+        "fill_reused": false,
+        "improved": 0,
+        "mode": "local",
+        "moved": 2,
+        "nodes": 45888,
+        "reused": 41,
+        "ripped": 0,
+        "same_segments": 593,
+        "searches": 4,
+        "spliced": [],
+        "total": 45
+      },
+      "independent": {
+        "parts": 41,
+        "terminals": 165,
+        "nets": 45,
+        "isolated_nc": 4,
+        "vias": 94,
+        "flashes": 401,
+        "holes": 142,
+        "copper_strokes": 3970,
+        "copper_elements": 4371,
+        "connectivity": "pass",
+        "clearance_200um": "pass",
+        "mask_paste": "pass",
+        "profile": "pass"
+      },
+      "full_independent": {
+        "parts": 41,
+        "terminals": 165,
+        "nets": 45,
+        "isolated_nc": 4,
+        "vias": 83,
+        "flashes": 379,
+        "holes": 131,
+        "copper_strokes": 4161,
+        "copper_elements": 4540,
+        "connectivity": "pass",
+        "clearance_200um": "pass",
+        "mask_paste": "pass",
+        "profile": "pass"
+      },
+      "same_bom_logic_and_requested_poses": true
+    },
+    "reset": {
+      "delta": {
+        "electrical": false,
+        "fill": false,
+        "length_um": 1000,
+        "nets": [
+          "GND",
+          "NRST"
+        ],
+        "parts": [
+          "S1"
+        ],
+        "removed_nets": [],
+        "removed_parts": [],
+        "rules": false,
+        "vias": 0
+      },
+      "cost": {
+        "attempts": 1,
+        "cached_rows": 551,
+        "fill_reused": false,
+        "improved": 0,
+        "mode": "local",
+        "moved": 1,
+        "nodes": 10,
+        "reused": 43,
+        "ripped": 0,
+        "same_segments": 603,
+        "searches": 2,
+        "spliced": [
+          "NRST",
+          "GND"
+        ],
+        "total": 45
+      },
+      "independent": {
+        "parts": 41,
+        "terminals": 165,
+        "nets": 45,
+        "isolated_nc": 4,
+        "vias": 94,
+        "flashes": 401,
+        "holes": 142,
+        "copper_strokes": 3969,
+        "copper_elements": 4370,
+        "connectivity": "pass",
+        "clearance_200um": "pass",
+        "mask_paste": "pass",
+        "profile": "pass"
+      },
+      "full_independent": {
+        "parts": 41,
+        "terminals": 165,
+        "nets": 45,
+        "isolated_nc": 4,
+        "vias": 88,
+        "flashes": 389,
+        "holes": 136,
+        "copper_strokes": 3672,
+        "copper_elements": 4061,
+        "connectivity": "pass",
+        "clearance_200um": "pass",
+        "mask_paste": "pass",
+        "profile": "pass"
+      },
+      "same_bom_logic_and_requested_poses": true
+    },
+    "bypass": {
+      "delta": {
+        "electrical": false,
+        "fill": false,
+        "length_um": 750,
+        "nets": [
+          "GND",
+          "V33"
+        ],
+        "parts": [
+          "C1"
+        ],
+        "removed_nets": [],
+        "removed_parts": [],
+        "rules": false,
+        "vias": 0
+      },
+      "cost": {
+        "attempts": 1,
+        "cached_rows": 551,
+        "fill_reused": false,
+        "improved": 0,
+        "mode": "local",
+        "moved": 1,
+        "nodes": 8,
+        "reused": 43,
+        "ripped": 0,
+        "same_segments": 603,
+        "searches": 2,
+        "spliced": [
+          "V33",
+          "GND"
+        ],
+        "total": 45
+      },
+      "independent": {
+        "parts": 41,
+        "terminals": 165,
+        "nets": 45,
+        "isolated_nc": 4,
+        "vias": 94,
+        "flashes": 401,
+        "holes": 142,
+        "copper_strokes": 3969,
+        "copper_elements": 4370,
+        "connectivity": "pass",
+        "clearance_200um": "pass",
+        "mask_paste": "pass",
+        "profile": "pass"
+      },
+      "full_independent": {
+        "parts": 41,
+        "terminals": 165,
+        "nets": 45,
+        "isolated_nc": 4,
+        "vias": 85,
+        "flashes": 383,
+        "holes": 133,
+        "copper_strokes": 3493,
+        "copper_elements": 3876,
+        "connectivity": "pass",
+        "clearance_200um": "pass",
+        "mask_paste": "pass",
+        "profile": "pass"
+      },
+      "same_bom_logic_and_requested_poses": true
+    }
+  },
+  "rejected": [
+    "E_AREA",
+    "E_ERC_VOLTAGE",
+    "E_STALE"
+  ],
+  "rollback": "exact source",
+  "verified_baseline_erc": true
+}

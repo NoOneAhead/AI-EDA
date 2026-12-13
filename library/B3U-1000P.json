@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "mpn": "B3U-1000P",
+  "manufacturer": "Omron",
+  "revision": "1.0.0",
+  "package": "B3U1000",
+  "geometry": "chip(3.40mm,0.80mm,1.70mm,4mm,2.5mm) reverse",
+  "pins": [
+    {
+      "number": 1,
+      "name": "A",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "B",
+      "role": "passive"
+    }
+  ],
+  "parameters": {
+    "contact": "normally open"
+  },
+  "constraints": {},
+  "sources": [
+    "https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3u.pdf p.2 no ground or boss"
+  ]
+}

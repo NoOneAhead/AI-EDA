@@ -1,44 +1,235 @@
-//! Device data is part of the binary and is versioned with the solver.
-//! Source references and limits of the model are recorded in docs/attiny412.md.
-use crate::{erc::Role, model::Res};
+//! One checked UTF-8 file per orderable part. No database or scanning on lookup.
+use crate::{erc::Role, footprint::Pattern, lang, model::*};
 use serde_json::{Value, json};
+use std::{collections::BTreeSet, env, fs, path::PathBuf, sync::Arc};
 
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Decoupling {
+    pub power: String,
+    pub ground: String,
+    pub value: String,
+    pub center: i32,
+    pub trace: i32,
+}
+#[derive(Debug, Eq, PartialEq)]
 pub struct Device {
-    pub mpn: &'static str,
-    pub package: &'static str,
-    pub geometry: &'static str,
-    pub range_mv: (u32, u32),
-    pub pins: &'static [(&'static str, Role)],
+    pub mpn: String,
+    pub package: String,
+    pub pattern: Pattern,
+    pub pins: Vec<(String, Role)>,
+    pub range_mv: Option<(u32, u32)>,
+    pub bypass: Vec<Decoupling>,
+    pub raw: Value,
+    pub digest: String,
 }
-pub static TINY: Device = Device {
-    mpn: "ATtiny412-SSN",
-    package: "SOIC8_SN",
-    geometry: "dual(8,1.27mm,5.40mm,1.55mm,0.60mm)",
-    range_mv: (1800, 5500),
-    pins: &[
-        ("VDD", Role::PowerIn),
-        ("PA6", Role::Gpio),
-        ("PA7", Role::Gpio),
-        ("PA1", Role::Gpio),
-        ("PA2", Role::Gpio),
-        ("PA0", Role::Io),
-        ("PA3", Role::Gpio),
-        ("GND", Role::GroundIn),
-    ],
-};
-pub fn lookup(mpn: &str) -> Res<&'static Device> {
-    if mpn == TINY.mpn {
-        Ok(&TINY)
-    } else {
-        Err(format!("E_DEVICE unknown part {mpn}"))
+fn root() -> Res<PathBuf> {
+    if let Some(p) = env::var_os("AIEDA_LIBRARY") {
+        return Ok(PathBuf::from(p));
     }
+    if let Some(p) = env::var_os("CARGO_MANIFEST_DIR") {
+        let lib = PathBuf::from(p).join("library");
+        if lib.is_dir() {
+            return Ok(lib);
+        }
+    }
+    let exe = env::current_exe().map_err(|e| format!("E_LIBRARY {e}"))?;
+    for dir in exe.ancestors().skip(1).take(4) {
+        let path = dir.join("library");
+        if path.is_dir() {
+            return Ok(path);
+        }
+    }
+    Err("E_LIBRARY set AIEDA_LIBRARY or install library near executable".into())
 }
-pub fn describe() -> Value {
-    let d = &TINY;
-    json!({"mpn":d.mpn,"manufacturer":"Microchip","package":d.package,"geometry":d.geometry,
-        "supply_mv":[d.range_mv.0,d.range_mv.1],
-        "pins":d.pins.iter().enumerate().map(|(i,(name,role))|json!({"number":i+1,"name":name,"role":role.name()})).collect::<Vec<_>>(),
-        "functions":{"PA0":"UPDI","PA1":"SDA","PA2":"SCL","PA6":"TXD","PA7":"RXD"},
-        "sources":["DS40002287A, section 5, SOIC 8-pin","C04-2057-SN Rev K","ATtiny412 ordering information"],
-        "scope":"pinout, nominal supply window, land pattern. Firmware mux, timing, loads and silicon not verified."})
+fn field<'a>(v: &'a Value, k: &str) -> Res<&'a str> {
+    v[k].as_str()
+        .filter(|s| !s.trim().is_empty())
+        .ok_or_else(|| format!("E_DEVICE missing {k}"))
+}
+fn uint(v: &Value, max: u32) -> Res<u32> {
+    v.as_u64()
+        .filter(|n| (1..=u64::from(max)).contains(n))
+        .map(|n| n as u32)
+        .ok_or_else(|| format!("E_DEVICE expected 1..{max}"))
+}
+pub fn list() -> Res<Value> {
+    let mut names = vec![];
+    for f in fs::read_dir(root()?).map_err(|e| format!("E_LIBRARY {e}"))? {
+        let file = f.map_err(|e| format!("E_LIBRARY {e}"))?.file_name();
+        if let Some(m) = file.to_str().and_then(|s| s.strip_suffix(".json")) {
+            names.push(m.to_string())
+        }
+    }
+    names.sort();
+    Ok(json!({"status":"ok","devices":names}))
+}
+fn path(mpn: &str) -> Res<PathBuf> {
+    if mpn.len() > 40
+        || !mpn
+            .as_bytes()
+            .first()
+            .is_some_and(u8::is_ascii_alphanumeric)
+        || !mpn
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || b"._-+".contains(&c))
+    {
+        return Err("E_DEVICE invalid part number".into());
+    }
+    Ok(root()?.join(format!("{mpn}.json")))
+}
+pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
+    let file = path(mpn)?;
+    let err = |e| format!("E_DEVICE {mpn} {e}");
+    if fs::metadata(&file).map_err(err)?.len() > 131072 {
+        return Err("E_DEVICE model exceeds 128 KiB".into());
+    }
+    let data = fs::read_to_string(&file).map_err(err)?;
+    let hash = crate::fab::hash(&data);
+    let sum = file.with_extension("sha256");
+    if !seal && fs::read_to_string(&sum).map_err(err)?.trim() != hash {
+        return Err(format!("E_DIGEST device {mpn} changed, review and reseal"));
+    }
+    let raw: Value = serde_json::from_str(&data).map_err(|e| format!("E_DEVICE {mpn} {e}"))?;
+    if raw["format"] != 1
+        || raw["mpn"] != mpn
+        || raw["sources"].as_array().is_none_or(|a| {
+            a.is_empty()
+                || a.iter()
+                    .any(|s| s.as_str().is_none_or(|s| s.trim().is_empty()))
+        })
+    {
+        return Err(format!(
+            "E_DEVICE format, source or identity mismatch {mpn}"
+        ));
+    }
+    field(&raw, "manufacturer")?;
+    field(&raw, "revision")?;
+    let package = lang::ident(field(&raw, "package")?)?;
+    let pattern = Pattern::parse(field(&raw, "geometry")?)?;
+    if let Some(value) = raw["parameters"].get("value") {
+        lang::quoted(&value.to_string())?;
+    }
+    if matches!(package.as_str(), "C0805" | "R0805")
+        && (pattern.count() != 2 || raw["parameters"]["value"].as_str().is_none())
+    {
+        return Err("E_DEVICE discrete profile requires two pins and value".into());
+    }
+    let mut pins = vec![];
+    let mut names = BTreeSet::new();
+    for p in raw["pins"].as_array().ok_or("E_DEVICE expected pins")? {
+        let name = lang::ident(field(p, "name")?)?;
+        if p["number"].as_u64() != Some(1 + pins.len() as u64) || !names.insert(name.clone()) {
+            return Err("E_DEVICE expected unique names and consecutive pad numbers".into());
+        }
+        let role = match field(p, "role")? {
+            "gpio" => Role::Gpio,
+            "nc" => Role::Nc,
+            s => Role::parse(s)?,
+        };
+        pins.push((name, role));
+    }
+    if pins.len() != pattern.count() {
+        return Err(format!("E_DEVICE {mpn} pin/footprint count mismatch"));
+    }
+    let range_mv = if let Some(r) = raw.get("supply_mv") {
+        let lo = uint(&r[0], 60000)?;
+        let hi = uint(&r[1], 60000)?;
+        if lo > hi || r.as_array().is_none_or(|a| a.len() != 2) {
+            return Err("E_DEVICE invalid supply range".into());
+        }
+        Some((lo, hi))
+    } else {
+        None
+    };
+    if pins.iter().any(|(_, r)| *r == Role::PowerIn) && range_mv.is_none() {
+        return Err("E_DEVICE power input requires supply_mv".into());
+    }
+    if let Some(func) = raw.get("functions") {
+        for (name, description) in func.as_object().ok_or("E_DEVICE functions object")? {
+            if !names.contains(name) || !description.is_string() {
+                return Err("E_DEVICE invalid pin function".into());
+            }
+        }
+    }
+    let mut bypass = vec![];
+    let limits = raw["constraints"]
+        .as_object()
+        .ok_or("E_DEVICE constraints object")?;
+    for (key, data) in limits {
+        let items = data
+            .as_array()
+            .ok_or("E_DEVICE expected constraint array")?;
+        for c in items {
+            match key.as_str() {
+                "bypass" => {
+                    let power = field(c, "pin")?.to_string();
+                    let ground = field(c, "return")?.to_string();
+                    if !pins
+                        .iter()
+                        .any(|(n, r)| *n == power && matches!(r, Role::PowerIn | Role::Source(_)))
+                        || !pins
+                            .iter()
+                            .any(|(n, r)| *n == ground && *r == Role::GroundIn)
+                    {
+                        return Err("E_DEVICE invalid bypass pins".into());
+                    }
+                    bypass.push(Decoupling {
+                        power,
+                        ground,
+                        value: field(c, "value")?.into(),
+                        center: uint(&c["center_um"], 50000)? as i32,
+                        trace: uint(&c["trace_um"], 100000)? as i32,
+                    })
+                }
+                "tie" => {
+                    if c.as_array().is_none_or(|x| {
+                        x.len() != 2
+                            || x.iter()
+                                .any(|v| v.as_str().is_none_or(|k| !names.contains(k)))
+                    }) {
+                        return Err("E_DEVICE tie needs two valid pins".into());
+                    }
+                }
+                _ => return Err(format!("E_DEVICE unsupported constraint {key}")),
+            }
+        }
+        if !matches!(key.as_str(), "bypass" | "tie") {
+            return Err(format!("E_DEVICE unsupported constraint {key}"));
+        }
+    }
+    if seal {
+        fs::write(sum, format!("{hash}\n")).map_err(err)?
+    }
+    Ok(Arc::new(Device {
+        mpn: mpn.into(),
+        package,
+        pattern,
+        pins,
+        range_mv,
+        bypass,
+        raw,
+        digest: hash,
+    }))
+}
+pub fn query(mpn: &str, select: Option<&str>) -> Res<Value> {
+    let d = load(mpn, false)?;
+    let mut answer = match select {
+        None => d.raw.clone(),
+        Some(s) if s.starts_with("pin.") => {
+            let pin = &s[4..];
+            let i = d
+                .pins
+                .iter()
+                .position(|(n, _)| n == pin)
+                .or_else(|| pin.parse::<usize>().ok()?.checked_sub(1))
+                .filter(|&i| i < d.pins.len())
+                .ok_or("E_PIN unknown device terminal")?;
+            json!({"pin":d.raw["pins"][i],"function":d.raw["functions"][&d.pins[i].0]})
+        }
+        Some(s) => json!({"field":s,"value":d.raw.get(s).ok_or("E_DEVICE unknown field")?}),
+    };
+    answer["mpn"] = json!(mpn);
+    answer["revision"] = d.raw["revision"].clone();
+    answer["sha256"] = json!(d.digest);
+    Ok(answer)
 }

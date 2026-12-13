@@ -1,0 +1,7169 @@
+{
+  "machine": {
+    "system": "Windows",
+    "machine": "AMD64",
+    "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+    "logical_cpus": 16,
+    "executable_bytes": 1436160,
+    "solver": "aieda 0.4.0"
+  },
+  "units": "MCP round trip ms, UTF-8 JSON-RPC bytes including newline",
+  "trials": "Alternate path order. Unchanged session base. Count all failures. No warmup discarded on pairs.",
+  "filter4": {
+    "fixture": "filter4.board",
+    "stages": {
+      "raw_ms": [
+        {
+          "drc_ms": 0.0494,
+          "erc_ms": 0.0001,
+          "fill_ms": 0.0001,
+          "parse_ms": 0.0559,
+          "placement_ms": 0.4209,
+          "routing_ms": 1.5892,
+          "total_ms": 2.1295
+        },
+        {
+          "drc_ms": 0.0455,
+          "erc_ms": 0.0002,
+          "fill_ms": 0.0002,
+          "parse_ms": 0.0535,
+          "placement_ms": 0.412,
+          "routing_ms": 1.3435,
+          "total_ms": 1.8685
+        },
+        {
+          "drc_ms": 0.0458,
+          "erc_ms": 0.0001,
+          "fill_ms": 0.0001,
+          "parse_ms": 0.0665,
+          "placement_ms": 0.4451,
+          "routing_ms": 1.9084,
+          "total_ms": 2.483
+        },
+        {
+          "drc_ms": 0.0431,
+          "erc_ms": 0.0001,
+          "fill_ms": 0.0,
+          "parse_ms": 0.0561,
+          "placement_ms": 0.5463,
+          "routing_ms": 1.4741,
+          "total_ms": 2.1361
+        },
+        {
+          "drc_ms": 0.0433,
+          "erc_ms": 0.0001,
+          "fill_ms": 0.0,
+          "parse_ms": 0.0534,
+          "placement_ms": 0.414,
+          "routing_ms": 1.3384,
+          "total_ms": 1.8622
+        }
+      ],
+      "stats_ms": {
+        "drc_ms": {
+          "n": 5,
+          "p50": 0.0455,
+          "p95": 0.0494
+        },
+        "erc_ms": {
+          "n": 5,
+          "p50": 0.0001,
+          "p95": 0.0002
+        },
+        "fill_ms": {
+          "n": 5,
+          "p50": 0.0001,
+          "p95": 0.0002
+        },
+        "parse_ms": {
+          "n": 5,
+          "p50": 0.0559,
+          "p95": 0.0665
+        },
+        "placement_ms": {
+          "n": 5,
+          "p50": 0.4209,
+          "p95": 0.5463
+        },
+        "routing_ms": {
+          "n": 5,
+          "p50": 1.4741,
+          "p95": 1.9084
+        },
+        "total_ms": {
+          "n": 5,
+          "p50": 2.1295,
+          "p95": 2.483
+        }
+      }
+    },
+    "initial": {
+      "ms": 2.0489,
+      "in_bytes": 1369,
+      "out_bytes": 561,
+      "ok": true,
+      "server_us": 1997,
+      "cost": {
+        "attempts": 1,
+        "cached_rows": 0,
+        "fill_reused": false,
+        "improved": 0,
+        "mode": "full",
+        "moved": 0,
+        "nodes": 3696,
+        "reused": 0,
+        "ripped": 0,
+        "same_segments": 0,
+        "searches": 9,
+        "spliced": [],
+        "total": 9
+      },
+      "constraints": {
+        "hard": "pass",
+        "soft_penalty_um": 0
+      }
+    },
+    "catalog": {
+      "warmup": 3,
+      "raw": [
+        {
+          "ms": 0.3741,
+          "in_bytes": 147,
+          "out_bytes": 345,
+          "ok": true,
+          "server_us": 307
+        },
+        {
+          "ms": 0.257,
+          "in_bytes": 147,
+          "out_bytes": 345,
+          "ok": true,
+          "server_us": 217
+        },
+        {
+          "ms": 0.2819,
+          "in_bytes": 147,
+          "out_bytes": 345,
+          "ok": true,
+          "server_us": 224
+        },
+        {
+          "ms": 0.263,
+          "in_bytes": 147,
+          "out_bytes": 345,
+          "ok": true,
+          "server_us": 214
+        },
+        {
+          "ms": 0.3639,
+          "in_bytes": 147,
+          "out_bytes": 345,
+          "ok": true,
+          "server_us": 294
+        },
+        {
+          "ms": 0.2289,
+          "in_bytes": 147,
+          "out_bytes": 345,
+          "ok": true,
+          "server_us": 164
+        },
+        {
+          "ms": 0.3549,
+          "in_bytes": 147,
+          "out_bytes": 345,
+          "ok": true,
+          "server_us": 296
+        },
+        {
+          "ms": 0.2439,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 195
+        },
+        {
+          "ms": 0.3028,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 243
+        },
+        {
+          "ms": 0.288,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 227
+        },
+        {
+          "ms": 0.3132,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 258
+        },
+        {
+          "ms": 0.2558,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 217
+        },
+        {
+          "ms": 0.211,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 152
+        },
+        {
+          "ms": 0.2286,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 191
+        },
+        {
+          "ms": 0.1793,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 146
+        },
+        {
+          "ms": 0.1639,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 136
+        },
+        {
+          "ms": 0.1511,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 130
+        },
+        {
+          "ms": 0.1465,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 121
+        },
+        {
+          "ms": 0.1548,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 129
+        },
+        {
+          "ms": 0.1446,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 123
+        },
+        {
+          "ms": 0.1569,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 128
+        },
+        {
+          "ms": 0.1522,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 124
+        },
+        {
+          "ms": 0.1461,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 121
+        },
+        {
+          "ms": 0.1452,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 122
+        },
+        {
+          "ms": 0.1382,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 114
+        },
+        {
+          "ms": 0.1496,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 126
+        },
+        {
+          "ms": 0.1904,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 136
+        },
+        {
+          "ms": 0.1604,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 136
+        },
+        {
+          "ms": 0.1668,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 126
+        },
+        {
+          "ms": 0.2693,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 223
+        },
+        {
+          "ms": 0.2078,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 157
+        },
+        {
+          "ms": 0.2659,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 218
+        },
+        {
+          "ms": 0.1789,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 148
+        }
+      ],
+      "stats": {
+        "ms": {
+          "n": 30,
+          "p50": 0.18485,
+          "p95": 0.3549
+        },
+        "in_bytes": {
+          "n": 30,
+          "p50": 148.0,
+          "p95": 148
+        },
+        "out_bytes": {
+          "n": 30,
+          "p50": 346.0,
+          "p95": 346
+        },
+        "server_us": {
+          "n": 30,
+          "p50": 147.0,
+          "p95": 294
+        }
+      }
+    },
+    "erc": {
+      "warmup": 3,
+      "raw": [
+        {
+          "ms": 0.1029,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 63
+        },
+        {
+          "ms": 0.0848,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 44
+        },
+        {
+          "ms": 0.0947,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 43
+        },
+        {
+          "ms": 0.0889,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 51
+        },
+        {
+          "ms": 0.078,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 46
+        },
+        {
+          "ms": 0.0529,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 28
+        },
+        {
+          "ms": 0.0465,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 26
+        },
+        {
+          "ms": 0.0464,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 25
+        },
+        {
+          "ms": 0.0749,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 44
+        },
+        {
+          "ms": 0.0547,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 31
+        },
+        {
+          "ms": 0.0584,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 37
+        },
+        {
+          "ms": 0.06,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 30
+        },
+        {
+          "ms": 0.0651,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 37
+        },
+        {
+          "ms": 0.0549,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 29
+        },
+        {
+          "ms": 0.047,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 26
+        },
+        {
+          "ms": 0.0558,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 36
+        },
+        {
+          "ms": 0.0864,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 51
+        },
+        {
+          "ms": 0.0626,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 35
+        },
+        {
+          "ms": 0.0528,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 31
+        },
+        {
+          "ms": 0.048,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 26
+        },
+        {
+          "ms": 0.0752,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 31
+        },
+        {
+          "ms": 0.0497,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 30
+        },
+        {
+          "ms": 0.0501,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 31
+        },
+        {
+          "ms": 0.0444,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 25
+        },
+        {
+          "ms": 0.0478,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 25
+        },
+        {
+          "ms": 0.0431,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 24
+        },
+        {
+          "ms": 0.0475,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 29
+        },
+        {
+          "ms": 0.0469,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 28
+        },
+        {
+          "ms": 0.0422,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 24
+        },
+        {
+          "ms": 0.0414,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 23
+        },
+        {
+          "ms": 0.0423,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 23
+        },
+        {
+          "ms": 0.0556,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 23
+        },
+        {
+          "ms": 0.0531,
+          "in_bytes": 1378,
+          "out_bytes": 316,
+          "ok": true,
+          "server_us": 25
+        }
+      ],
+      "stats": {
+        "ms": {
+          "n": 30,
+          "p50": 0.05285,
+          "p95": 0.0864
+        },
+        "in_bytes": {
+          "n": 30,
+          "p50": 1378.0,
+          "p95": 1378
+        },
+        "out_bytes": {
+          "n": 30,
+          "p50": 316.0,
+          "p95": 316
+        },
+        "server_us": {
+          "n": 30,
+          "p50": 29.0,
+          "p95": 51
+        }
+      }
+    },
+    "pairs": [
+      {
+        "name": "move_R1",
+        "edits": [
+          {
+            "id": "R1",
+            "at_um": [
+              14000,
+              18000
+            ],
+            "rot": 0
+          }
+        ],
+        "stats": {
+          "inc": {
+            "ms": {
+              "n": 30,
+              "p50": 0.5572,
+              "p95": 0.7664
+            },
+            "in_bytes": {
+              "n": 30,
+              "p50": 176.5,
+              "p95": 177
+            },
+            "out_bytes": {
+              "n": 30,
+              "p50": 629.5,
+              "p95": 630
+            },
+            "passes": 30
+          },
+          "full": {
+            "ms": {
+              "n": 30,
+              "p50": 1.84155,
+              "p95": 2.0424
+            },
+            "in_bytes": {
+              "n": 30,
+              "p50": 1450.5,
+              "p95": 1451
+            },
+            "out_bytes": {
+              "n": 30,
+              "p50": 629.5,
+              "p95": 630
+            },
+            "passes": 30
+          },
+          "speedup": 3.31,
+          "reuse_pct": 77.78
+        },
+        "trials": [
+          {
+            "inc": {
+              "ms": 0.5958,
+              "in_bytes": 176,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 542,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 1.9801,
+              "in_bytes": 1450,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 1855,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 2.0424,
+              "in_bytes": 1450,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 1950,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "inc": {
+              "ms": 0.5535,
+              "in_bytes": 176,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 420,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 0.5418,
+              "in_bytes": 176,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 504,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 1.7199,
+              "in_bytes": 1450,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 1673,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 1.8446,
+              "in_bytes": 1450,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 1775,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "inc": {
+              "ms": 0.7664,
+              "in_bytes": 176,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 619,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 0.6924,
+              "in_bytes": 176,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 624,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 1.7452,
+              "in_bytes": 1450,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 1681,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 1.6827,
+              "in_bytes": 1450,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 1635,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "inc": {
+              "ms": 0.4131,
+              "in_bytes": 176,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 356,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 0.4273,
+              "in_bytes": 176,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 384,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 1.8564,
+              "in_bytes": 1450,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 1796,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 1.7591,
+              "in_bytes": 1450,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 1670,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "inc": {
+              "ms": 0.5698,
+              "in_bytes": 176,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 476,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 0.3723,
+              "in_bytes": 176,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 318,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 1.6974,
+              "in_bytes": 1450,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 1646,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 1.9304,
+              "in_bytes": 1450,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 1831,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "inc": {
+              "ms": 0.6056,
+              "in_bytes": 176,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 556,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 0.7274,
+              "in_bytes": 176,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 607,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 1.702,
+              "in_bytes": 1450,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 1646,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 1.7115,
+              "in_bytes": 1450,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 1628,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "inc": {
+              "ms": 0.4419,
+              "in_bytes": 176,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 388,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 0.6392,
+              "in_bytes": 176,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 509,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 1.8743,
+              "in_bytes": 1450,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 1810,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 1.8981,
+              "in_bytes": 1450,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 1779,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "inc": {
+              "ms": 0.5442,
+              "in_bytes": 176,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 474,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 0.4626,
+              "in_bytes": 176,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 391,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 1.9134,
+              "in_bytes": 1450,
+              "out_bytes": 629,
+              "ok": true,
+              "server_us": 1838,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 1.8989,
+              "in_bytes": 1451,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 1778,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "inc": {
+              "ms": 0.5609,
+              "in_bytes": 177,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 509,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 0.3604,
+              "in_bytes": 177,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 324,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 1.7485,
+              "in_bytes": 1451,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 1691,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 1.8805,
+              "in_bytes": 1451,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 1820,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "inc": {
+              "ms": 0.7113,
+              "in_bytes": 177,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 644,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 0.5767,
+              "in_bytes": 177,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 530,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 1.7843,
+              "in_bytes": 1451,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 1717,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 1.7028,
+              "in_bytes": 1451,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 1644,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "inc": {
+              "ms": 0.4736,
+              "in_bytes": 177,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 408,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 0.4477,
+              "in_bytes": 177,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 386,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 1.8582,
+              "in_bytes": 1451,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 1801,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 2.0086,
+              "in_bytes": 1451,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 1889,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "inc": {
+              "ms": 0.5205,
+              "in_bytes": 177,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 469,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 0.4646,
+              "in_bytes": 177,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 356,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 1.7946,
+              "in_bytes": 1451,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 1739,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 1.8596,
+              "in_bytes": 1451,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 1798,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "inc": {
+              "ms": 0.4611,
+              "in_bytes": 177,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 395,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 0.5866,
+              "in_bytes": 177,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 540,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 1.8111,
+              "in_bytes": 1451,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 1762,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 2.0797,
+              "in_bytes": 1451,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 1932,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "inc": {
+              "ms": 0.6887,
+              "in_bytes": 177,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 629,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 0.7814,
+              "in_bytes": 177,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 701,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 1.8385,
+              "in_bytes": 1451,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 1751,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 1.7785,
+              "in_bytes": 1451,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 1675,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "inc": {
+              "ms": 0.689,
+              "in_bytes": 177,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 625,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 0.4331,
+              "in_bytes": 177,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 383,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 1.9881,
+              "in_bytes": 1451,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 1900,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 1.8315,
+              "in_bytes": 1451,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 1756,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 3706,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 9,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "inc": {
+              "ms": 0.6179,
+              "in_bytes": 177,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 562,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 849,
+                "reused": 7,
+                "ripped": 0,
+                "same_segments": 30,
+                "searches": 2,
+                "spliced": [],
+                "total": 9
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "unmodeled",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "IN1",
+                  "OUT1"
+                ],
+                "parts": [
+                  "R1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "peak_working_set_bytes": 6127616
+  },
+  "stm32": {
+    "fixture": "stm32.board",
+    "stages": {
+      "raw_ms": [
+        {
+          "drc_ms": 2.9863,
+          "erc_ms": 0.413,
+          "fill_ms": 23.9194,
+          "parse_ms": 2.3029,
+          "placement_ms": 11.6724,
+          "routing_ms": 3451.0267,
+          "total_ms": 3493.1969
+        },
+        {
+          "drc_ms": 3.8548,
+          "erc_ms": 0.2936,
+          "fill_ms": 29.3315,
+          "parse_ms": 2.2694,
+          "placement_ms": 13.6039,
+          "routing_ms": 3644.9093,
+          "total_ms": 3695.7635
+        },
+        {
+          "drc_ms": 3.6441,
+          "erc_ms": 0.3683,
+          "fill_ms": 28.6537,
+          "parse_ms": 3.4224,
+          "placement_ms": 13.2474,
+          "routing_ms": 3275.5663,
+          "total_ms": 3325.5703
+        },
+        {
+          "drc_ms": 3.5226,
+          "erc_ms": 0.4064,
+          "fill_ms": 25.4651,
+          "parse_ms": 2.557,
+          "placement_ms": 13.1868,
+          "routing_ms": 3256.5884,
+          "total_ms": 3302.2174
+        },
+        {
+          "drc_ms": 3.3362,
+          "erc_ms": 0.2983,
+          "fill_ms": 31.8805,
+          "parse_ms": 2.0415,
+          "placement_ms": 12.3755,
+          "routing_ms": 3270.7514,
+          "total_ms": 3321.1121
+        }
+      ],
+      "stats_ms": {
+        "drc_ms": {
+          "n": 5,
+          "p50": 3.5226,
+          "p95": 3.8548
+        },
+        "erc_ms": {
+          "n": 5,
+          "p50": 0.3683,
+          "p95": 0.413
+        },
+        "fill_ms": {
+          "n": 5,
+          "p50": 28.6537,
+          "p95": 31.8805
+        },
+        "parse_ms": {
+          "n": 5,
+          "p50": 2.3029,
+          "p95": 3.4224
+        },
+        "placement_ms": {
+          "n": 5,
+          "p50": 13.1868,
+          "p95": 13.6039
+        },
+        "routing_ms": {
+          "n": 5,
+          "p50": 3275.5663,
+          "p95": 3644.9093
+        },
+        "total_ms": {
+          "n": 5,
+          "p50": 3325.5703,
+          "p95": 3695.7635
+        }
+      }
+    },
+    "initial": {
+      "ms": 3244.0287,
+      "in_bytes": 6275,
+      "out_bytes": 704,
+      "ok": true,
+      "server_us": 3243910,
+      "cost": {
+        "attempts": 22,
+        "cached_rows": 0,
+        "fill_reused": false,
+        "improved": 22,
+        "mode": "full",
+        "moved": 0,
+        "nodes": 6485277,
+        "reused": 0,
+        "ripped": 307,
+        "same_segments": 0,
+        "searches": 395,
+        "spliced": [],
+        "total": 45
+      },
+      "constraints": {
+        "hard": "pass",
+        "soft_penalty_um": 0
+      },
+      "erc": "pass"
+    },
+    "catalog": {
+      "warmup": 3,
+      "raw": [
+        {
+          "ms": 0.4131,
+          "in_bytes": 147,
+          "out_bytes": 345,
+          "ok": true,
+          "server_us": 330
+        },
+        {
+          "ms": 0.2017,
+          "in_bytes": 147,
+          "out_bytes": 345,
+          "ok": true,
+          "server_us": 150
+        },
+        {
+          "ms": 0.1786,
+          "in_bytes": 147,
+          "out_bytes": 345,
+          "ok": true,
+          "server_us": 131
+        },
+        {
+          "ms": 0.1691,
+          "in_bytes": 147,
+          "out_bytes": 345,
+          "ok": true,
+          "server_us": 137
+        },
+        {
+          "ms": 0.1505,
+          "in_bytes": 147,
+          "out_bytes": 345,
+          "ok": true,
+          "server_us": 116
+        },
+        {
+          "ms": 0.4735,
+          "in_bytes": 147,
+          "out_bytes": 345,
+          "ok": true,
+          "server_us": 387
+        },
+        {
+          "ms": 0.3504,
+          "in_bytes": 147,
+          "out_bytes": 345,
+          "ok": true,
+          "server_us": 297
+        },
+        {
+          "ms": 0.333,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 282
+        },
+        {
+          "ms": 0.3356,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 283
+        },
+        {
+          "ms": 0.4351,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 373
+        },
+        {
+          "ms": 0.2355,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 187
+        },
+        {
+          "ms": 0.2423,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 192
+        },
+        {
+          "ms": 0.4082,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 359
+        },
+        {
+          "ms": 0.3052,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 263
+        },
+        {
+          "ms": 0.2028,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 154
+        },
+        {
+          "ms": 0.2147,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 160
+        },
+        {
+          "ms": 0.1699,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 134
+        },
+        {
+          "ms": 0.2219,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 187
+        },
+        {
+          "ms": 0.2899,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 235
+        },
+        {
+          "ms": 0.2379,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 188
+        },
+        {
+          "ms": 0.2006,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 154
+        },
+        {
+          "ms": 0.1915,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 155
+        },
+        {
+          "ms": 0.1882,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 150
+        },
+        {
+          "ms": 0.1892,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 153
+        },
+        {
+          "ms": 0.2929,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 240
+        },
+        {
+          "ms": 0.1858,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 146
+        },
+        {
+          "ms": 0.1721,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 136
+        },
+        {
+          "ms": 0.1777,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 140
+        },
+        {
+          "ms": 0.2146,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 172
+        },
+        {
+          "ms": 0.2145,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 166
+        },
+        {
+          "ms": 0.2947,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 248
+        },
+        {
+          "ms": 0.3822,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 332
+        },
+        {
+          "ms": 0.2293,
+          "in_bytes": 148,
+          "out_bytes": 346,
+          "ok": true,
+          "server_us": 185
+        }
+      ],
+      "stats": {
+        "ms": {
+          "n": 30,
+          "p50": 0.2256,
+          "p95": 0.4351
+        },
+        "in_bytes": {
+          "n": 30,
+          "p50": 148.0,
+          "p95": 148
+        },
+        "out_bytes": {
+          "n": 30,
+          "p50": 346.0,
+          "p95": 346
+        },
+        "server_us": {
+          "n": 30,
+          "p50": 186.0,
+          "p95": 373
+        }
+      }
+    },
+    "erc": {
+      "warmup": 3,
+      "raw": [
+        {
+          "ms": 3.6317,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 3375
+        },
+        {
+          "ms": 3.3621,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 3033
+        },
+        {
+          "ms": 2.8659,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 2557
+        },
+        {
+          "ms": 3.1024,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 2790
+        },
+        {
+          "ms": 2.748,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 2483
+        },
+        {
+          "ms": 3.0387,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 2779
+        },
+        {
+          "ms": 3.0556,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 2760
+        },
+        {
+          "ms": 2.8159,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 2495
+        },
+        {
+          "ms": 4.4379,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 4177
+        },
+        {
+          "ms": 3.4826,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 3204
+        },
+        {
+          "ms": 3.919,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 3662
+        },
+        {
+          "ms": 3.297,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 3090
+        },
+        {
+          "ms": 2.7718,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 2556
+        },
+        {
+          "ms": 5.9178,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 5577
+        },
+        {
+          "ms": 3.9108,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 3632
+        },
+        {
+          "ms": 3.2764,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 3029
+        },
+        {
+          "ms": 3.536,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 3299
+        },
+        {
+          "ms": 2.8537,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 2610
+        },
+        {
+          "ms": 3.6048,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 3297
+        },
+        {
+          "ms": 3.5626,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 3236
+        },
+        {
+          "ms": 3.5278,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 3185
+        },
+        {
+          "ms": 5.2923,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 4986
+        },
+        {
+          "ms": 4.9089,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 4620
+        },
+        {
+          "ms": 2.5412,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 2268
+        },
+        {
+          "ms": 2.3283,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 2077
+        },
+        {
+          "ms": 5.9034,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 5599
+        },
+        {
+          "ms": 3.8678,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 3643
+        },
+        {
+          "ms": 2.6771,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 2424
+        },
+        {
+          "ms": 4.5078,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 4210
+        },
+        {
+          "ms": 4.3923,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 4139
+        },
+        {
+          "ms": 2.6598,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 2473
+        },
+        {
+          "ms": 3.0458,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 2745
+        },
+        {
+          "ms": 2.5323,
+          "in_bytes": 6284,
+          "out_bytes": 14459,
+          "ok": true,
+          "server_us": 2238
+        }
+      ],
+      "stats": {
+        "ms": {
+          "n": 30,
+          "p50": 3.3898,
+          "p95": 5.9034
+        },
+        "in_bytes": {
+          "n": 30,
+          "p50": 6284.0,
+          "p95": 6284
+        },
+        "out_bytes": {
+          "n": 30,
+          "p50": 14459.0,
+          "p95": 14459
+        },
+        "server_us": {
+          "n": 30,
+          "p50": 3137.5,
+          "p95": 5577
+        }
+      }
+    },
+    "pairs": [
+      {
+        "name": "led",
+        "edits": [
+          {
+            "id": "D2",
+            "at_um": [
+              21000,
+              48375
+            ],
+            "rot": 180
+          }
+        ],
+        "stats": {
+          "inc": {
+            "ms": {
+              "n": 5,
+              "p50": 25.0737,
+              "p95": 28.5571
+            },
+            "in_bytes": {
+              "n": 5,
+              "p50": 178,
+              "p95": 178
+            },
+            "out_bytes": {
+              "n": 5,
+              "p50": 641,
+              "p95": 641
+            },
+            "passes": 5
+          },
+          "full": {
+            "ms": {
+              "n": 5,
+              "p50": 4034.1575,
+              "p95": 4153.2071
+            },
+            "in_bytes": {
+              "n": 5,
+              "p50": 6358,
+              "p95": 6358
+            },
+            "out_bytes": {
+              "n": 5,
+              "p50": 955,
+              "p95": 955
+            },
+            "passes": 5
+          },
+          "speedup": 160.89,
+          "reuse_pct": 95.56
+        },
+        "trials": [
+          {
+            "inc": {
+              "ms": 20.31,
+              "in_bytes": 178,
+              "out_bytes": 641,
+              "ok": true,
+              "server_us": 20211,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 551,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 38273,
+                "reused": 43,
+                "ripped": 0,
+                "same_segments": 599,
+                "searches": 2,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 707,
+                "nets": [
+                  "LED_K",
+                  "USER_LED"
+                ],
+                "parts": [
+                  "D2"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 4153.2071,
+              "in_bytes": 6358,
+              "out_bytes": 955,
+              "ok": true,
+              "server_us": 4153016,
+              "cost": {
+                "attempts": 27,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 29,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 6500113,
+                "reused": 0,
+                "ripped": 318,
+                "same_segments": 0,
+                "searches": 406,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": -35173,
+                "nets": [
+                  "A1",
+                  "A11",
+                  "A12",
+                  "A15",
+                  "A2",
+                  "A3",
+                  "A8",
+                  "B1",
+                  "B10",
+                  "B11",
+                  "B12",
+                  "B13",
+                  "B14",
+                  "B15",
+                  "B4",
+                  "B5",
+                  "B8",
+                  "B9",
+                  "BOOT0",
+                  "BOOT1",
+                  "BUTTON",
+                  "CLK_SRC",
+                  "CS_SRC",
+                  "GND",
+                  "LED_K",
+                  "MOSI_SRC",
+                  "NRST",
+                  "PWR_LED",
+                  "RXD",
+                  "SCL",
+                  "SDI",
+                  "SDO",
+                  "SWCLK",
+                  "SWDIO",
+                  "SWO",
+                  "USER_LED",
+                  "V33"
+                ],
+                "parts": [
+                  "D2",
+                  "R8"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": -11
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 3916.8811,
+              "in_bytes": 6358,
+              "out_bytes": 955,
+              "ok": true,
+              "server_us": 3916750,
+              "cost": {
+                "attempts": 27,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 29,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 6500113,
+                "reused": 0,
+                "ripped": 318,
+                "same_segments": 0,
+                "searches": 406,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": -35173,
+                "nets": [
+                  "A1",
+                  "A11",
+                  "A12",
+                  "A15",
+                  "A2",
+                  "A3",
+                  "A8",
+                  "B1",
+                  "B10",
+                  "B11",
+                  "B12",
+                  "B13",
+                  "B14",
+                  "B15",
+                  "B4",
+                  "B5",
+                  "B8",
+                  "B9",
+                  "BOOT0",
+                  "BOOT1",
+                  "BUTTON",
+                  "CLK_SRC",
+                  "CS_SRC",
+                  "GND",
+                  "LED_K",
+                  "MOSI_SRC",
+                  "NRST",
+                  "PWR_LED",
+                  "RXD",
+                  "SCL",
+                  "SDI",
+                  "SDO",
+                  "SWCLK",
+                  "SWDIO",
+                  "SWO",
+                  "USER_LED",
+                  "V33"
+                ],
+                "parts": [
+                  "D2",
+                  "R8"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": -11
+              }
+            },
+            "inc": {
+              "ms": 25.0737,
+              "in_bytes": 178,
+              "out_bytes": 641,
+              "ok": true,
+              "server_us": 24880,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 551,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 38273,
+                "reused": 43,
+                "ripped": 0,
+                "same_segments": 599,
+                "searches": 2,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 707,
+                "nets": [
+                  "LED_K",
+                  "USER_LED"
+                ],
+                "parts": [
+                  "D2"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 25.9078,
+              "in_bytes": 178,
+              "out_bytes": 641,
+              "ok": true,
+              "server_us": 25799,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 551,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 38273,
+                "reused": 43,
+                "ripped": 0,
+                "same_segments": 599,
+                "searches": 2,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 707,
+                "nets": [
+                  "LED_K",
+                  "USER_LED"
+                ],
+                "parts": [
+                  "D2"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 4042.2291,
+              "in_bytes": 6358,
+              "out_bytes": 955,
+              "ok": true,
+              "server_us": 4042042,
+              "cost": {
+                "attempts": 27,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 29,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 6500113,
+                "reused": 0,
+                "ripped": 318,
+                "same_segments": 0,
+                "searches": 406,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": -35173,
+                "nets": [
+                  "A1",
+                  "A11",
+                  "A12",
+                  "A15",
+                  "A2",
+                  "A3",
+                  "A8",
+                  "B1",
+                  "B10",
+                  "B11",
+                  "B12",
+                  "B13",
+                  "B14",
+                  "B15",
+                  "B4",
+                  "B5",
+                  "B8",
+                  "B9",
+                  "BOOT0",
+                  "BOOT1",
+                  "BUTTON",
+                  "CLK_SRC",
+                  "CS_SRC",
+                  "GND",
+                  "LED_K",
+                  "MOSI_SRC",
+                  "NRST",
+                  "PWR_LED",
+                  "RXD",
+                  "SCL",
+                  "SDI",
+                  "SDO",
+                  "SWCLK",
+                  "SWDIO",
+                  "SWO",
+                  "USER_LED",
+                  "V33"
+                ],
+                "parts": [
+                  "D2",
+                  "R8"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": -11
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 4034.1575,
+              "in_bytes": 6358,
+              "out_bytes": 955,
+              "ok": true,
+              "server_us": 4033976,
+              "cost": {
+                "attempts": 27,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 29,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 6500113,
+                "reused": 0,
+                "ripped": 318,
+                "same_segments": 0,
+                "searches": 406,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": -35173,
+                "nets": [
+                  "A1",
+                  "A11",
+                  "A12",
+                  "A15",
+                  "A2",
+                  "A3",
+                  "A8",
+                  "B1",
+                  "B10",
+                  "B11",
+                  "B12",
+                  "B13",
+                  "B14",
+                  "B15",
+                  "B4",
+                  "B5",
+                  "B8",
+                  "B9",
+                  "BOOT0",
+                  "BOOT1",
+                  "BUTTON",
+                  "CLK_SRC",
+                  "CS_SRC",
+                  "GND",
+                  "LED_K",
+                  "MOSI_SRC",
+                  "NRST",
+                  "PWR_LED",
+                  "RXD",
+                  "SCL",
+                  "SDI",
+                  "SDO",
+                  "SWCLK",
+                  "SWDIO",
+                  "SWO",
+                  "USER_LED",
+                  "V33"
+                ],
+                "parts": [
+                  "D2",
+                  "R8"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": -11
+              }
+            },
+            "inc": {
+              "ms": 28.5571,
+              "in_bytes": 178,
+              "out_bytes": 641,
+              "ok": true,
+              "server_us": 28454,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 551,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 38273,
+                "reused": 43,
+                "ripped": 0,
+                "same_segments": 599,
+                "searches": 2,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 707,
+                "nets": [
+                  "LED_K",
+                  "USER_LED"
+                ],
+                "parts": [
+                  "D2"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 22.7344,
+              "in_bytes": 178,
+              "out_bytes": 641,
+              "ok": true,
+              "server_us": 22598,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 551,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 38273,
+                "reused": 43,
+                "ripped": 0,
+                "same_segments": 599,
+                "searches": 2,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 707,
+                "nets": [
+                  "LED_K",
+                  "USER_LED"
+                ],
+                "parts": [
+                  "D2"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 4006.238,
+              "in_bytes": 6358,
+              "out_bytes": 955,
+              "ok": true,
+              "server_us": 4005987,
+              "cost": {
+                "attempts": 27,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 29,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 6500113,
+                "reused": 0,
+                "ripped": 318,
+                "same_segments": 0,
+                "searches": 406,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": -35173,
+                "nets": [
+                  "A1",
+                  "A11",
+                  "A12",
+                  "A15",
+                  "A2",
+                  "A3",
+                  "A8",
+                  "B1",
+                  "B10",
+                  "B11",
+                  "B12",
+                  "B13",
+                  "B14",
+                  "B15",
+                  "B4",
+                  "B5",
+                  "B8",
+                  "B9",
+                  "BOOT0",
+                  "BOOT1",
+                  "BUTTON",
+                  "CLK_SRC",
+                  "CS_SRC",
+                  "GND",
+                  "LED_K",
+                  "MOSI_SRC",
+                  "NRST",
+                  "PWR_LED",
+                  "RXD",
+                  "SCL",
+                  "SDI",
+                  "SDO",
+                  "SWCLK",
+                  "SWDIO",
+                  "SWO",
+                  "USER_LED",
+                  "V33"
+                ],
+                "parts": [
+                  "D2",
+                  "R8"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": -11
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "uart",
+        "edits": [
+          {
+            "id": "R12",
+            "at_um": [
+              37500,
+              34875
+            ],
+            "rot": 0
+          }
+        ],
+        "stats": {
+          "inc": {
+            "ms": {
+              "n": 5,
+              "p50": 12.665,
+              "p95": 13.1211
+            },
+            "in_bytes": {
+              "n": 5,
+              "p50": 177,
+              "p95": 177
+            },
+            "out_bytes": {
+              "n": 5,
+              "p50": 630,
+              "p95": 630
+            },
+            "passes": 5
+          },
+          "full": {
+            "ms": {
+              "n": 5,
+              "p50": 4086.5984,
+              "p95": 4153.9412
+            },
+            "in_bytes": {
+              "n": 5,
+              "p50": 6357,
+              "p95": 6357
+            },
+            "out_bytes": {
+              "n": 5,
+              "p50": 636,
+              "p95": 636
+            },
+            "passes": 5
+          },
+          "speedup": 322.67,
+          "reuse_pct": 95.56
+        },
+        "trials": [
+          {
+            "inc": {
+              "ms": 11.9462,
+              "in_bytes": 177,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 11865,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 517,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 4417,
+                "reused": 43,
+                "ripped": 0,
+                "same_segments": 597,
+                "searches": 2,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": 0,
+                "nets": [
+                  "TX",
+                  "TXD"
+                ],
+                "parts": [
+                  "R12"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 4153.9412,
+              "in_bytes": 6357,
+              "out_bytes": 636,
+              "ok": true,
+              "server_us": 4153792,
+              "cost": {
+                "attempts": 22,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 22,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 6485193,
+                "reused": 0,
+                "ripped": 307,
+                "same_segments": 0,
+                "searches": 395,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "TX",
+                  "TXD"
+                ],
+                "parts": [
+                  "R12"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 4086.5984,
+              "in_bytes": 6357,
+              "out_bytes": 636,
+              "ok": true,
+              "server_us": 4086468,
+              "cost": {
+                "attempts": 22,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 22,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 6485193,
+                "reused": 0,
+                "ripped": 307,
+                "same_segments": 0,
+                "searches": 395,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "TX",
+                  "TXD"
+                ],
+                "parts": [
+                  "R12"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "inc": {
+              "ms": 11.0329,
+              "in_bytes": 177,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 10942,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 517,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 4417,
+                "reused": 43,
+                "ripped": 0,
+                "same_segments": 597,
+                "searches": 2,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": 0,
+                "nets": [
+                  "TX",
+                  "TXD"
+                ],
+                "parts": [
+                  "R12"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 13.1211,
+              "in_bytes": 177,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 12948,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 517,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 4417,
+                "reused": 43,
+                "ripped": 0,
+                "same_segments": 597,
+                "searches": 2,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": 0,
+                "nets": [
+                  "TX",
+                  "TXD"
+                ],
+                "parts": [
+                  "R12"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 3866.6971,
+              "in_bytes": 6357,
+              "out_bytes": 636,
+              "ok": true,
+              "server_us": 3866551,
+              "cost": {
+                "attempts": 22,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 22,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 6485193,
+                "reused": 0,
+                "ripped": 307,
+                "same_segments": 0,
+                "searches": 395,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "TX",
+                  "TXD"
+                ],
+                "parts": [
+                  "R12"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 4146.1325,
+              "in_bytes": 6357,
+              "out_bytes": 636,
+              "ok": true,
+              "server_us": 4145966,
+              "cost": {
+                "attempts": 22,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 22,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 6485193,
+                "reused": 0,
+                "ripped": 307,
+                "same_segments": 0,
+                "searches": 395,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "TX",
+                  "TXD"
+                ],
+                "parts": [
+                  "R12"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "inc": {
+              "ms": 13.0074,
+              "in_bytes": 177,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 12906,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 517,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 4417,
+                "reused": 43,
+                "ripped": 0,
+                "same_segments": 597,
+                "searches": 2,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": 0,
+                "nets": [
+                  "TX",
+                  "TXD"
+                ],
+                "parts": [
+                  "R12"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 12.665,
+              "in_bytes": 177,
+              "out_bytes": 630,
+              "ok": true,
+              "server_us": 12545,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 517,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 4417,
+                "reused": 43,
+                "ripped": 0,
+                "same_segments": 597,
+                "searches": 2,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": 0,
+                "nets": [
+                  "TX",
+                  "TXD"
+                ],
+                "parts": [
+                  "R12"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 3937.8187,
+              "in_bytes": 6357,
+              "out_bytes": 636,
+              "ok": true,
+              "server_us": 3937615,
+              "cost": {
+                "attempts": 22,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 22,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 6485193,
+                "reused": 0,
+                "ripped": 307,
+                "same_segments": 0,
+                "searches": 395,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 0,
+                "nets": [
+                  "TX",
+                  "TXD"
+                ],
+                "parts": [
+                  "R12"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "batch",
+        "edits": [
+          {
+            "id": "R12",
+            "at_um": [
+              37500,
+              34875
+            ],
+            "rot": 0
+          },
+          {
+            "id": "D2",
+            "at_um": [
+              21000,
+              48375
+            ],
+            "rot": 180
+          }
+        ],
+        "stats": {
+          "inc": {
+            "ms": {
+              "n": 5,
+              "p50": 29.0365,
+              "p95": 32.3235
+            },
+            "in_bytes": {
+              "n": 5,
+              "p50": 221,
+              "p95": 222
+            },
+            "out_bytes": {
+              "n": 5,
+              "p50": 663,
+              "p95": 664
+            },
+            "passes": 5
+          },
+          "full": {
+            "ms": {
+              "n": 5,
+              "p50": 3767.6366,
+              "p95": 3840.116
+            },
+            "in_bytes": {
+              "n": 5,
+              "p50": 6390,
+              "p95": 6391
+            },
+            "out_bytes": {
+              "n": 5,
+              "p50": 978,
+              "p95": 979
+            },
+            "passes": 5
+          },
+          "speedup": 129.76,
+          "reuse_pct": 91.11
+        },
+        "trials": [
+          {
+            "inc": {
+              "ms": 27.8581,
+              "in_bytes": 221,
+              "out_bytes": 663,
+              "ok": true,
+              "server_us": 27768,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 517,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 2,
+                "nodes": 45888,
+                "reused": 41,
+                "ripped": 0,
+                "same_segments": 593,
+                "searches": 4,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": 707,
+                "nets": [
+                  "LED_K",
+                  "TX",
+                  "TXD",
+                  "USER_LED"
+                ],
+                "parts": [
+                  "D2",
+                  "R12"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 3738.5248,
+              "in_bytes": 6390,
+              "out_bytes": 978,
+              "ok": true,
+              "server_us": 3738348,
+              "cost": {
+                "attempts": 27,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 29,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 6515885,
+                "reused": 0,
+                "ripped": 318,
+                "same_segments": 0,
+                "searches": 406,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": -34378,
+                "nets": [
+                  "A1",
+                  "A11",
+                  "A12",
+                  "A15",
+                  "A2",
+                  "A3",
+                  "A8",
+                  "B1",
+                  "B10",
+                  "B11",
+                  "B12",
+                  "B13",
+                  "B14",
+                  "B15",
+                  "B4",
+                  "B5",
+                  "B8",
+                  "B9",
+                  "BOOT0",
+                  "BOOT1",
+                  "BUTTON",
+                  "CLK_SRC",
+                  "CS_SRC",
+                  "GND",
+                  "LED_K",
+                  "MOSI_SRC",
+                  "NRST",
+                  "PWR_LED",
+                  "RXD",
+                  "SCL",
+                  "SDI",
+                  "SDO",
+                  "SWCLK",
+                  "SWDIO",
+                  "SWO",
+                  "TX",
+                  "TXD",
+                  "USER_LED",
+                  "V33"
+                ],
+                "parts": [
+                  "D2",
+                  "R8",
+                  "R12"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": -11
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 3767.6366,
+              "in_bytes": 6390,
+              "out_bytes": 978,
+              "ok": true,
+              "server_us": 3767428,
+              "cost": {
+                "attempts": 27,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 29,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 6515885,
+                "reused": 0,
+                "ripped": 318,
+                "same_segments": 0,
+                "searches": 406,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": -34378,
+                "nets": [
+                  "A1",
+                  "A11",
+                  "A12",
+                  "A15",
+                  "A2",
+                  "A3",
+                  "A8",
+                  "B1",
+                  "B10",
+                  "B11",
+                  "B12",
+                  "B13",
+                  "B14",
+                  "B15",
+                  "B4",
+                  "B5",
+                  "B8",
+                  "B9",
+                  "BOOT0",
+                  "BOOT1",
+                  "BUTTON",
+                  "CLK_SRC",
+                  "CS_SRC",
+                  "GND",
+                  "LED_K",
+                  "MOSI_SRC",
+                  "NRST",
+                  "PWR_LED",
+                  "RXD",
+                  "SCL",
+                  "SDI",
+                  "SDO",
+                  "SWCLK",
+                  "SWDIO",
+                  "SWO",
+                  "TX",
+                  "TXD",
+                  "USER_LED",
+                  "V33"
+                ],
+                "parts": [
+                  "D2",
+                  "R8",
+                  "R12"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": -11
+              }
+            },
+            "inc": {
+              "ms": 30.3122,
+              "in_bytes": 221,
+              "out_bytes": 663,
+              "ok": true,
+              "server_us": 30195,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 517,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 2,
+                "nodes": 45888,
+                "reused": 41,
+                "ripped": 0,
+                "same_segments": 593,
+                "searches": 4,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": 707,
+                "nets": [
+                  "LED_K",
+                  "TX",
+                  "TXD",
+                  "USER_LED"
+                ],
+                "parts": [
+                  "D2",
+                  "R12"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 28.7567,
+              "in_bytes": 221,
+              "out_bytes": 663,
+              "ok": true,
+              "server_us": 28587,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 517,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 2,
+                "nodes": 45888,
+                "reused": 41,
+                "ripped": 0,
+                "same_segments": 593,
+                "searches": 4,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": 707,
+                "nets": [
+                  "LED_K",
+                  "TX",
+                  "TXD",
+                  "USER_LED"
+                ],
+                "parts": [
+                  "D2",
+                  "R12"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 3716.7422,
+              "in_bytes": 6390,
+              "out_bytes": 978,
+              "ok": true,
+              "server_us": 3716566,
+              "cost": {
+                "attempts": 27,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 29,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 6515885,
+                "reused": 0,
+                "ripped": 318,
+                "same_segments": 0,
+                "searches": 406,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": -34378,
+                "nets": [
+                  "A1",
+                  "A11",
+                  "A12",
+                  "A15",
+                  "A2",
+                  "A3",
+                  "A8",
+                  "B1",
+                  "B10",
+                  "B11",
+                  "B12",
+                  "B13",
+                  "B14",
+                  "B15",
+                  "B4",
+                  "B5",
+                  "B8",
+                  "B9",
+                  "BOOT0",
+                  "BOOT1",
+                  "BUTTON",
+                  "CLK_SRC",
+                  "CS_SRC",
+                  "GND",
+                  "LED_K",
+                  "MOSI_SRC",
+                  "NRST",
+                  "PWR_LED",
+                  "RXD",
+                  "SCL",
+                  "SDI",
+                  "SDO",
+                  "SWCLK",
+                  "SWDIO",
+                  "SWO",
+                  "TX",
+                  "TXD",
+                  "USER_LED",
+                  "V33"
+                ],
+                "parts": [
+                  "D2",
+                  "R8",
+                  "R12"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": -11
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 3826.953,
+              "in_bytes": 6390,
+              "out_bytes": 978,
+              "ok": true,
+              "server_us": 3826796,
+              "cost": {
+                "attempts": 27,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 29,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 6515885,
+                "reused": 0,
+                "ripped": 318,
+                "same_segments": 0,
+                "searches": 406,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": -34378,
+                "nets": [
+                  "A1",
+                  "A11",
+                  "A12",
+                  "A15",
+                  "A2",
+                  "A3",
+                  "A8",
+                  "B1",
+                  "B10",
+                  "B11",
+                  "B12",
+                  "B13",
+                  "B14",
+                  "B15",
+                  "B4",
+                  "B5",
+                  "B8",
+                  "B9",
+                  "BOOT0",
+                  "BOOT1",
+                  "BUTTON",
+                  "CLK_SRC",
+                  "CS_SRC",
+                  "GND",
+                  "LED_K",
+                  "MOSI_SRC",
+                  "NRST",
+                  "PWR_LED",
+                  "RXD",
+                  "SCL",
+                  "SDI",
+                  "SDO",
+                  "SWCLK",
+                  "SWDIO",
+                  "SWO",
+                  "TX",
+                  "TXD",
+                  "USER_LED",
+                  "V33"
+                ],
+                "parts": [
+                  "D2",
+                  "R8",
+                  "R12"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": -11
+              }
+            },
+            "inc": {
+              "ms": 29.0365,
+              "in_bytes": 222,
+              "out_bytes": 664,
+              "ok": true,
+              "server_us": 28863,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 517,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 2,
+                "nodes": 45888,
+                "reused": 41,
+                "ripped": 0,
+                "same_segments": 593,
+                "searches": 4,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": 707,
+                "nets": [
+                  "LED_K",
+                  "TX",
+                  "TXD",
+                  "USER_LED"
+                ],
+                "parts": [
+                  "D2",
+                  "R12"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 32.3235,
+              "in_bytes": 222,
+              "out_bytes": 664,
+              "ok": true,
+              "server_us": 32174,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 517,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 2,
+                "nodes": 45888,
+                "reused": 41,
+                "ripped": 0,
+                "same_segments": 593,
+                "searches": 4,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": 707,
+                "nets": [
+                  "LED_K",
+                  "TX",
+                  "TXD",
+                  "USER_LED"
+                ],
+                "parts": [
+                  "D2",
+                  "R12"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 3840.116,
+              "in_bytes": 6391,
+              "out_bytes": 979,
+              "ok": true,
+              "server_us": 3839953,
+              "cost": {
+                "attempts": 27,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 29,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 6515885,
+                "reused": 0,
+                "ripped": 318,
+                "same_segments": 0,
+                "searches": 406,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": -34378,
+                "nets": [
+                  "A1",
+                  "A11",
+                  "A12",
+                  "A15",
+                  "A2",
+                  "A3",
+                  "A8",
+                  "B1",
+                  "B10",
+                  "B11",
+                  "B12",
+                  "B13",
+                  "B14",
+                  "B15",
+                  "B4",
+                  "B5",
+                  "B8",
+                  "B9",
+                  "BOOT0",
+                  "BOOT1",
+                  "BUTTON",
+                  "CLK_SRC",
+                  "CS_SRC",
+                  "GND",
+                  "LED_K",
+                  "MOSI_SRC",
+                  "NRST",
+                  "PWR_LED",
+                  "RXD",
+                  "SCL",
+                  "SDI",
+                  "SDO",
+                  "SWCLK",
+                  "SWDIO",
+                  "SWO",
+                  "TX",
+                  "TXD",
+                  "USER_LED",
+                  "V33"
+                ],
+                "parts": [
+                  "D2",
+                  "R8",
+                  "R12"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": -11
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "reset",
+        "edits": [
+          {
+            "id": "S1",
+            "at_um": [
+              13000,
+              21625
+            ],
+            "rot": 90
+          }
+        ],
+        "stats": {
+          "inc": {
+            "ms": {
+              "n": 5,
+              "p50": 10.1514,
+              "p95": 10.7654
+            },
+            "in_bytes": {
+              "n": 5,
+              "p50": 178,
+              "p95": 178
+            },
+            "out_bytes": {
+              "n": 5,
+              "p50": 650,
+              "p95": 650
+            },
+            "passes": 5
+          },
+          "full": {
+            "ms": {
+              "n": 5,
+              "p50": 4265.5943,
+              "p95": 4675.8607
+            },
+            "in_bytes": {
+              "n": 5,
+              "p50": 6358,
+              "p95": 6358
+            },
+            "out_bytes": {
+              "n": 5,
+              "p50": 834,
+              "p95": 834
+            },
+            "passes": 5
+          },
+          "speedup": 420.2,
+          "reuse_pct": 95.56
+        },
+        "trials": [
+          {
+            "inc": {
+              "ms": 10.1514,
+              "in_bytes": 178,
+              "out_bytes": 650,
+              "ok": true,
+              "server_us": 10045,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 551,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 10,
+                "reused": 43,
+                "ripped": 0,
+                "same_segments": 603,
+                "searches": 2,
+                "spliced": [
+                  "NRST",
+                  "GND"
+                ],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 1000,
+                "nets": [
+                  "GND",
+                  "NRST"
+                ],
+                "parts": [
+                  "S1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 4265.5943,
+              "in_bytes": 6358,
+              "out_bytes": 834,
+              "ok": true,
+              "server_us": 4265439,
+              "cost": {
+                "attempts": 33,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 26,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 6728576,
+                "reused": 0,
+                "ripped": 351,
+                "same_segments": 0,
+                "searches": 439,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": -23849,
+                "nets": [
+                  "A1",
+                  "A12",
+                  "A15",
+                  "A2",
+                  "A3",
+                  "A8",
+                  "B1",
+                  "B4",
+                  "B5",
+                  "B8",
+                  "B9",
+                  "BOOT0",
+                  "BOOT1",
+                  "BUTTON",
+                  "CLK_SRC",
+                  "CS_SRC",
+                  "GND",
+                  "LED_K",
+                  "NRST",
+                  "RXD",
+                  "SCL",
+                  "SDA",
+                  "SDO",
+                  "SWO",
+                  "V33"
+                ],
+                "parts": [
+                  "S1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": -6
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 4102.8455,
+              "in_bytes": 6358,
+              "out_bytes": 834,
+              "ok": true,
+              "server_us": 4102593,
+              "cost": {
+                "attempts": 33,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 26,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 6728576,
+                "reused": 0,
+                "ripped": 351,
+                "same_segments": 0,
+                "searches": 439,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": -23849,
+                "nets": [
+                  "A1",
+                  "A12",
+                  "A15",
+                  "A2",
+                  "A3",
+                  "A8",
+                  "B1",
+                  "B4",
+                  "B5",
+                  "B8",
+                  "B9",
+                  "BOOT0",
+                  "BOOT1",
+                  "BUTTON",
+                  "CLK_SRC",
+                  "CS_SRC",
+                  "GND",
+                  "LED_K",
+                  "NRST",
+                  "RXD",
+                  "SCL",
+                  "SDA",
+                  "SDO",
+                  "SWO",
+                  "V33"
+                ],
+                "parts": [
+                  "S1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": -6
+              }
+            },
+            "inc": {
+              "ms": 7.5946,
+              "in_bytes": 178,
+              "out_bytes": 649,
+              "ok": true,
+              "server_us": 7507,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 551,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 10,
+                "reused": 43,
+                "ripped": 0,
+                "same_segments": 603,
+                "searches": 2,
+                "spliced": [
+                  "NRST",
+                  "GND"
+                ],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 1000,
+                "nets": [
+                  "GND",
+                  "NRST"
+                ],
+                "parts": [
+                  "S1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 10.0569,
+              "in_bytes": 178,
+              "out_bytes": 649,
+              "ok": true,
+              "server_us": 9916,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 551,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 10,
+                "reused": 43,
+                "ripped": 0,
+                "same_segments": 603,
+                "searches": 2,
+                "spliced": [
+                  "NRST",
+                  "GND"
+                ],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 1000,
+                "nets": [
+                  "GND",
+                  "NRST"
+                ],
+                "parts": [
+                  "S1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 4400.705,
+              "in_bytes": 6358,
+              "out_bytes": 834,
+              "ok": true,
+              "server_us": 4400554,
+              "cost": {
+                "attempts": 33,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 26,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 6728576,
+                "reused": 0,
+                "ripped": 351,
+                "same_segments": 0,
+                "searches": 439,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": -23849,
+                "nets": [
+                  "A1",
+                  "A12",
+                  "A15",
+                  "A2",
+                  "A3",
+                  "A8",
+                  "B1",
+                  "B4",
+                  "B5",
+                  "B8",
+                  "B9",
+                  "BOOT0",
+                  "BOOT1",
+                  "BUTTON",
+                  "CLK_SRC",
+                  "CS_SRC",
+                  "GND",
+                  "LED_K",
+                  "NRST",
+                  "RXD",
+                  "SCL",
+                  "SDA",
+                  "SDO",
+                  "SWO",
+                  "V33"
+                ],
+                "parts": [
+                  "S1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": -6
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 4022.8928,
+              "in_bytes": 6358,
+              "out_bytes": 834,
+              "ok": true,
+              "server_us": 4022695,
+              "cost": {
+                "attempts": 33,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 26,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 6728576,
+                "reused": 0,
+                "ripped": 351,
+                "same_segments": 0,
+                "searches": 439,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": -23849,
+                "nets": [
+                  "A1",
+                  "A12",
+                  "A15",
+                  "A2",
+                  "A3",
+                  "A8",
+                  "B1",
+                  "B4",
+                  "B5",
+                  "B8",
+                  "B9",
+                  "BOOT0",
+                  "BOOT1",
+                  "BUTTON",
+                  "CLK_SRC",
+                  "CS_SRC",
+                  "GND",
+                  "LED_K",
+                  "NRST",
+                  "RXD",
+                  "SCL",
+                  "SDA",
+                  "SDO",
+                  "SWO",
+                  "V33"
+                ],
+                "parts": [
+                  "S1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": -6
+              }
+            },
+            "inc": {
+              "ms": 10.6654,
+              "in_bytes": 178,
+              "out_bytes": 650,
+              "ok": true,
+              "server_us": 10546,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 551,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 10,
+                "reused": 43,
+                "ripped": 0,
+                "same_segments": 603,
+                "searches": 2,
+                "spliced": [
+                  "NRST",
+                  "GND"
+                ],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 1000,
+                "nets": [
+                  "GND",
+                  "NRST"
+                ],
+                "parts": [
+                  "S1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 10.7654,
+              "in_bytes": 178,
+              "out_bytes": 650,
+              "ok": true,
+              "server_us": 10668,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 551,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 10,
+                "reused": 43,
+                "ripped": 0,
+                "same_segments": 603,
+                "searches": 2,
+                "spliced": [
+                  "NRST",
+                  "GND"
+                ],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 1000,
+                "nets": [
+                  "GND",
+                  "NRST"
+                ],
+                "parts": [
+                  "S1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 4675.8607,
+              "in_bytes": 6358,
+              "out_bytes": 834,
+              "ok": true,
+              "server_us": 4675685,
+              "cost": {
+                "attempts": 33,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 26,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 6728576,
+                "reused": 0,
+                "ripped": 351,
+                "same_segments": 0,
+                "searches": 439,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": -23849,
+                "nets": [
+                  "A1",
+                  "A12",
+                  "A15",
+                  "A2",
+                  "A3",
+                  "A8",
+                  "B1",
+                  "B4",
+                  "B5",
+                  "B8",
+                  "B9",
+                  "BOOT0",
+                  "BOOT1",
+                  "BUTTON",
+                  "CLK_SRC",
+                  "CS_SRC",
+                  "GND",
+                  "LED_K",
+                  "NRST",
+                  "RXD",
+                  "SCL",
+                  "SDA",
+                  "SDO",
+                  "SWO",
+                  "V33"
+                ],
+                "parts": [
+                  "S1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": -6
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "bypass",
+        "edits": [
+          {
+            "id": "C1",
+            "at_um": [
+              40000,
+              30750
+            ],
+            "rot": 0
+          }
+        ],
+        "stats": {
+          "inc": {
+            "ms": {
+              "n": 5,
+              "p50": 9.2228,
+              "p95": 12.6103
+            },
+            "in_bytes": {
+              "n": 5,
+              "p50": 177,
+              "p95": 177
+            },
+            "out_bytes": {
+              "n": 5,
+              "p50": 645,
+              "p95": 646
+            },
+            "passes": 5
+          },
+          "full": {
+            "ms": {
+              "n": 5,
+              "p50": 5401.2499,
+              "p95": 5681.859
+            },
+            "in_bytes": {
+              "n": 5,
+              "p50": 6357,
+              "p95": 6357
+            },
+            "out_bytes": {
+              "n": 5,
+              "p50": 937,
+              "p95": 937
+            },
+            "passes": 5
+          },
+          "speedup": 585.64,
+          "reuse_pct": 95.56
+        },
+        "trials": [
+          {
+            "inc": {
+              "ms": 9.2228,
+              "in_bytes": 177,
+              "out_bytes": 645,
+              "ok": true,
+              "server_us": 9086,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 551,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 8,
+                "reused": 43,
+                "ripped": 0,
+                "same_segments": 603,
+                "searches": 2,
+                "spliced": [
+                  "V33",
+                  "GND"
+                ],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 750,
+                "nets": [
+                  "GND",
+                  "V33"
+                ],
+                "parts": [
+                  "C1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 5507.1856,
+              "in_bytes": 6357,
+              "out_bytes": 937,
+              "ok": true,
+              "server_us": 5507043,
+              "cost": {
+                "attempts": 28,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 24,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 9130946,
+                "reused": 0,
+                "ripped": 354,
+                "same_segments": 0,
+                "searches": 442,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 942
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": 18393,
+                "nets": [
+                  "A1",
+                  "A11",
+                  "A12",
+                  "A15",
+                  "A2",
+                  "A3",
+                  "A8",
+                  "B1",
+                  "B10",
+                  "B11",
+                  "B12",
+                  "B13",
+                  "B14",
+                  "B15",
+                  "B4",
+                  "B5",
+                  "B8",
+                  "B9",
+                  "BOOT0",
+                  "BOOT1",
+                  "BUTTON",
+                  "CLK_SRC",
+                  "CS_SRC",
+                  "GND",
+                  "LED_K",
+                  "MOSI_SRC",
+                  "NRST",
+                  "RXD",
+                  "SCL",
+                  "SDA",
+                  "SDI",
+                  "SDO",
+                  "SWDIO",
+                  "SWO",
+                  "TX",
+                  "TXD",
+                  "V33"
+                ],
+                "parts": [
+                  "C1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": -9
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 5399.6854,
+              "in_bytes": 6357,
+              "out_bytes": 937,
+              "ok": true,
+              "server_us": 5399498,
+              "cost": {
+                "attempts": 28,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 24,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 9130946,
+                "reused": 0,
+                "ripped": 354,
+                "same_segments": 0,
+                "searches": 442,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 942
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": 18393,
+                "nets": [
+                  "A1",
+                  "A11",
+                  "A12",
+                  "A15",
+                  "A2",
+                  "A3",
+                  "A8",
+                  "B1",
+                  "B10",
+                  "B11",
+                  "B12",
+                  "B13",
+                  "B14",
+                  "B15",
+                  "B4",
+                  "B5",
+                  "B8",
+                  "B9",
+                  "BOOT0",
+                  "BOOT1",
+                  "BUTTON",
+                  "CLK_SRC",
+                  "CS_SRC",
+                  "GND",
+                  "LED_K",
+                  "MOSI_SRC",
+                  "NRST",
+                  "RXD",
+                  "SCL",
+                  "SDA",
+                  "SDI",
+                  "SDO",
+                  "SWDIO",
+                  "SWO",
+                  "TX",
+                  "TXD",
+                  "V33"
+                ],
+                "parts": [
+                  "C1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": -9
+              }
+            },
+            "inc": {
+              "ms": 9.2044,
+              "in_bytes": 177,
+              "out_bytes": 645,
+              "ok": true,
+              "server_us": 9091,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 551,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 8,
+                "reused": 43,
+                "ripped": 0,
+                "same_segments": 603,
+                "searches": 2,
+                "spliced": [
+                  "V33",
+                  "GND"
+                ],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 750,
+                "nets": [
+                  "GND",
+                  "V33"
+                ],
+                "parts": [
+                  "C1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 12.6103,
+              "in_bytes": 177,
+              "out_bytes": 646,
+              "ok": true,
+              "server_us": 12514,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 551,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 8,
+                "reused": 43,
+                "ripped": 0,
+                "same_segments": 603,
+                "searches": 2,
+                "spliced": [
+                  "V33",
+                  "GND"
+                ],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 750,
+                "nets": [
+                  "GND",
+                  "V33"
+                ],
+                "parts": [
+                  "C1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 5681.859,
+              "in_bytes": 6357,
+              "out_bytes": 937,
+              "ok": true,
+              "server_us": 5681701,
+              "cost": {
+                "attempts": 28,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 24,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 9130946,
+                "reused": 0,
+                "ripped": 354,
+                "same_segments": 0,
+                "searches": 442,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 942
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": 18393,
+                "nets": [
+                  "A1",
+                  "A11",
+                  "A12",
+                  "A15",
+                  "A2",
+                  "A3",
+                  "A8",
+                  "B1",
+                  "B10",
+                  "B11",
+                  "B12",
+                  "B13",
+                  "B14",
+                  "B15",
+                  "B4",
+                  "B5",
+                  "B8",
+                  "B9",
+                  "BOOT0",
+                  "BOOT1",
+                  "BUTTON",
+                  "CLK_SRC",
+                  "CS_SRC",
+                  "GND",
+                  "LED_K",
+                  "MOSI_SRC",
+                  "NRST",
+                  "RXD",
+                  "SCL",
+                  "SDA",
+                  "SDI",
+                  "SDO",
+                  "SWDIO",
+                  "SWO",
+                  "TX",
+                  "TXD",
+                  "V33"
+                ],
+                "parts": [
+                  "C1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": -9
+              }
+            }
+          },
+          {
+            "full": {
+              "ms": 5380.4813,
+              "in_bytes": 6357,
+              "out_bytes": 937,
+              "ok": true,
+              "server_us": 5380224,
+              "cost": {
+                "attempts": 28,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 24,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 9130946,
+                "reused": 0,
+                "ripped": 354,
+                "same_segments": 0,
+                "searches": 442,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 942
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": 18393,
+                "nets": [
+                  "A1",
+                  "A11",
+                  "A12",
+                  "A15",
+                  "A2",
+                  "A3",
+                  "A8",
+                  "B1",
+                  "B10",
+                  "B11",
+                  "B12",
+                  "B13",
+                  "B14",
+                  "B15",
+                  "B4",
+                  "B5",
+                  "B8",
+                  "B9",
+                  "BOOT0",
+                  "BOOT1",
+                  "BUTTON",
+                  "CLK_SRC",
+                  "CS_SRC",
+                  "GND",
+                  "LED_K",
+                  "MOSI_SRC",
+                  "NRST",
+                  "RXD",
+                  "SCL",
+                  "SDA",
+                  "SDI",
+                  "SDO",
+                  "SWDIO",
+                  "SWO",
+                  "TX",
+                  "TXD",
+                  "V33"
+                ],
+                "parts": [
+                  "C1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": -9
+              }
+            },
+            "inc": {
+              "ms": 10.8894,
+              "in_bytes": 177,
+              "out_bytes": 646,
+              "ok": true,
+              "server_us": 10776,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 551,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 8,
+                "reused": 43,
+                "ripped": 0,
+                "same_segments": 603,
+                "searches": 2,
+                "spliced": [
+                  "V33",
+                  "GND"
+                ],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 750,
+                "nets": [
+                  "GND",
+                  "V33"
+                ],
+                "parts": [
+                  "C1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            }
+          },
+          {
+            "inc": {
+              "ms": 9.0975,
+              "in_bytes": 177,
+              "out_bytes": 645,
+              "ok": true,
+              "server_us": 9007,
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 551,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "local",
+                "moved": 1,
+                "nodes": 8,
+                "reused": 43,
+                "ripped": 0,
+                "same_segments": 603,
+                "searches": 2,
+                "spliced": [
+                  "V33",
+                  "GND"
+                ],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": false,
+                "length_um": 750,
+                "nets": [
+                  "GND",
+                  "V33"
+                ],
+                "parts": [
+                  "C1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": 0
+              }
+            },
+            "full": {
+              "ms": 5401.2499,
+              "in_bytes": 6357,
+              "out_bytes": 937,
+              "ok": true,
+              "server_us": 5401090,
+              "cost": {
+                "attempts": 28,
+                "cached_rows": 0,
+                "fill_reused": false,
+                "improved": 24,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 9130946,
+                "reused": 0,
+                "ripped": 354,
+                "same_segments": 0,
+                "searches": 442,
+                "spliced": [],
+                "total": 45
+              },
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 942
+              },
+              "erc": "pass",
+              "delta": {
+                "electrical": false,
+                "fill": true,
+                "length_um": 18393,
+                "nets": [
+                  "A1",
+                  "A11",
+                  "A12",
+                  "A15",
+                  "A2",
+                  "A3",
+                  "A8",
+                  "B1",
+                  "B10",
+                  "B11",
+                  "B12",
+                  "B13",
+                  "B14",
+                  "B15",
+                  "B4",
+                  "B5",
+                  "B8",
+                  "B9",
+                  "BOOT0",
+                  "BOOT1",
+                  "BUTTON",
+                  "CLK_SRC",
+                  "CS_SRC",
+                  "GND",
+                  "LED_K",
+                  "MOSI_SRC",
+                  "NRST",
+                  "RXD",
+                  "SCL",
+                  "SDA",
+                  "SDI",
+                  "SDO",
+                  "SWDIO",
+                  "SWO",
+                  "TX",
+                  "TXD",
+                  "V33"
+                ],
+                "parts": [
+                  "C1"
+                ],
+                "removed_nets": [],
+                "removed_parts": [],
+                "rules": false,
+                "vias": -9
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "peak_working_set_bytes": 20303872
+  }
+}

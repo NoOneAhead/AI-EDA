@@ -1,0 +1,300 @@
+//! Semantic deltas on an immutable, already verified design. Only regenerate
+//! moved footprints. Incidence lives in Board::nets and pad.net, additional
+//! edges in checks, electrical.links and constraint groups.
+use crate::{
+    engine::Snapshot,
+    footprint, lang,
+    model::*,
+    place::{self, Placement},
+    route,
+};
+use serde_json::{Value, json};
+use std::collections::{BTreeMap, BTreeSet};
+
+fn override_source(source: &str, poses: &BTreeMap<String, (Pt, i32)>) -> Res<String> {
+    let mut out = String::new();
+    for line in source.lines() {
+        if let Some((id, _)) = line
+            .trim_start_matches('\u{feff}')
+            .trim()
+            .strip_prefix("pose ")
+            .and_then(|s| s.split_once('='))
+            && poses.contains_key(id.trim())
+        {
+            continue;
+        }
+        out.push_str(line);
+        out.push('\n')
+    }
+    for (id, (at, r)) in poses {
+        out.push_str(&format!("pose {id} = {}mm,{}mm,{r}\n", mm(at.0), mm(at.1)))
+    }
+    if out.len() > 131072 {
+        return Err("E_LIMIT pose source too large".into());
+    }
+    Ok(out)
+}
+// A replay file describes the actual placement even if other legal optima
+// exist for a cold solve. Automatic area, near and rotation rules still apply.
+pub fn replay(s: &str, b: &Board) -> Res<String> {
+    let positions = b
+        .parts
+        .iter()
+        .filter(|p| !matches!(b.poses[&p.id], Placement::Fixed(_)))
+        .map(|p| (p.id.clone(), (p.center, p.rot)))
+        .collect();
+    override_source(s, &positions)
+}
+fn validate_moved(b: &Board, changed: &BTreeSet<String>) -> Res<()> {
+    let bodies = b
+        .parts
+        .iter()
+        .map(|p| (&p.id, footprint::geometry(p).1))
+        .collect::<Vec<_>>();
+    for (id, body) in &bodies {
+        if !changed.contains(*id) {
+            continue;
+        }
+        if !body.inside(b.size, 0) {
+            return Err(format!("E_EDGE {id}"));
+        }
+        if b.constraints.blocked(*body, true) {
+            return Err(format!("E_KEEP_PLACE {id}"));
+        }
+        if let Some((n, _)) = bodies.iter().find(|(n, c)| {
+            n != id && (c.touches(*body) || b.rules.optimize && c.too_close(*body, 900))
+        }) {
+            return Err(format!("E_OVERLAP {id} {n}"));
+        }
+    }
+    for p in &b.pads {
+        if !changed.contains(p.id.split_once('.').unwrap().0) {
+            continue;
+        }
+        if !p.shape().inside(b.size, b.rules.edge) {
+            return Err(format!("E_EDGE {}", p.id));
+        }
+        for other in &b.pads {
+            let gap = if other.net == p.net {
+                b.rules.gap
+            } else {
+                b.gap(&p.net).max(b.gap(&other.net))
+            };
+            if p.id != other.id && p.shape().too_close(other.shape(), gap) {
+                return Err(format!("E_GAP {} {}", p.id, other.id));
+            }
+        }
+    }
+    for (a, z, max) in &b.checks {
+        if b.pad(a)?.at.d2(b.pad(z)?.at) > i64::from(*max).pow(2) {
+            return Err(format!("E_DISTANCE {a} {z} max_um={max}"));
+        }
+    }
+    Ok(())
+}
+fn tuple(v: &Value) -> Res<Pt> {
+    let a = v
+        .as_array()
+        .filter(|a| a.len() == 2)
+        .ok_or("E_EDIT at_um needs [x,y]")?;
+    let n = |v: &Value| {
+        v.as_i64()
+            .filter(|n| (0..=200000).contains(n))
+            .map(|n| n as i32)
+            .ok_or("E_EDIT expected integer micrometres")
+    };
+    Ok(Pt(n(&a[0])?, n(&a[1])?))
+}
+impl Snapshot {
+    pub fn edit(&self, edits: &Value) -> Res<Self> {
+        let list = edits
+            .as_array()
+            .filter(|v| (1..=128).contains(&v.len()))
+            .ok_or("E_EDIT expected 1..128 edits")?;
+        let mut b = self.d.board.clone();
+        let mut poses = BTreeMap::new();
+        let mut values = json!({});
+        let mut seen = BTreeSet::new();
+        for (index, e) in list.iter().enumerate() {
+            let mut change = || -> Res<()> {
+                let id = e["id"].as_str().ok_or("E_EDIT need id")?;
+                let fields = e.as_object().unwrap();
+                if fields.len() < 2
+                    || fields
+                        .keys()
+                        .any(|k| !matches!(k.as_str(), "id" | "at_um" | "rot" | "value"))
+                    || !seen.insert(id.to_owned())
+                {
+                    return Err("E_EDIT invalid keys or duplicate id".into());
+                }
+                let p = b
+                    .parts
+                    .iter_mut()
+                    .find(|p| p.id == id)
+                    .ok_or_else(|| format!("E_TARGET {id}"))?;
+                if let Some(v) = e.get("value") {
+                    if b.electrical.devices.contains_key(id) {
+                        return Err(
+                            "E_EDIT change a device via patch to keep the MPN consistent".into(),
+                        );
+                    }
+                    if !matches!(p.kind.as_str(), "R0805" | "C0805") {
+                        return Err("E_EDIT value requires a discrete R0805/C0805".into());
+                    }
+                    p.value = lang::quoted(&v.to_string())?;
+                    let line = self
+                        .code
+                        .lines()
+                        .find_map(|s| {
+                            s.split('#')
+                                .next()?
+                                .split_once('=')
+                                .filter(|(k, _)| k.trim() == id)
+                                .map(|(_, rhs)| rhs)
+                        })
+                        .ok_or("E_EDIT use scoped patch for module values")?;
+                    let ops = line.split_once('|').ok_or("E_EDIT missing placement")?.1;
+                    values[id] = json!(format!("part(\"{}\", \"{}\") |{ops}", p.kind, p.value));
+                }
+                if e.get("at_um").is_some() || e.get("rot").is_some() {
+                    let at = e.get("at_um").map(tuple).transpose()?.unwrap_or(p.center);
+                    let rot = match e.get("rot") {
+                        Some(x) => x
+                            .as_i64()
+                            .and_then(|r| i32::try_from(r).ok())
+                            .ok_or("E_ROTATION integer")?,
+                        None => p.rot,
+                    };
+                    place::validate_lock(p, &b.poses[id], at, rot)?;
+                    if at != at.snap(b.rules.grid) {
+                        return Err(format!("E_GRID {id} expected {}um grid", b.rules.grid));
+                    }
+                    p.center = at;
+                    p.rot = rot;
+                    let pads = footprint::geometry(p).0;
+                    place::validate(&pads, &b.rules)?;
+                    for pin in pads {
+                        let old = b
+                            .pads
+                            .iter_mut()
+                            .find(|q| q.id == pin.id)
+                            .ok_or("E_EDIT terminal missing")?;
+                        old.at = pin.at;
+                        old.size = pin.size;
+                    }
+                    poses.insert(id.to_owned(), (at, rot));
+                }
+                Ok(())
+            };
+            (change)().map_err(|e| format!("edit {index}: {e}"))?
+        }
+        let values_changed = values.as_object().is_some_and(|m| !m.is_empty());
+        let source = if values_changed {
+            self.patch(&values)?
+        } else {
+            self.code.clone()
+        };
+        let code = override_source(&source, &poses)?;
+        let mut mode = "local";
+        if values_changed {
+            // A value can change ERC (bias, pull-up, bypass). Rerun logic,
+            // retaining geometry only when every placement edge is unchanged.
+            let logic = lang::compile(&code, true)?;
+            logic.electrical.enforce()?;
+            if b.electrical.links != logic.electrical.links {
+                b = lang::parse(&code)?;
+                mode = "relayout";
+            } else {
+                b.electrical = logic.electrical;
+                mode = "logic"
+            }
+        }
+        if validate_moved(&b, &seen).is_err() {
+            b = lang::parse(&code)?;
+            mode = "relayout"
+        }
+        if self.d.board.electrical.models != b.electrical.models {
+            return Err("E_DEVICE model changed during value edit, reload source".into());
+        }
+        b.electrical.enforce()?;
+        let mut d = route::solve(b, Some(&self.d))?;
+        d.work.mode = mode;
+        d.work.moved = poses.len();
+        Ok(Self { code, d })
+    }
+    pub fn diff(&self, old: &Self) -> Value {
+        let b = &self.d.board;
+        let prior = &old.d.board;
+        let parts = b
+            .parts
+            .iter()
+            .filter(|p| !prior.parts.contains(p))
+            .map(|p| &p.id)
+            .collect::<Vec<_>>();
+        let nets = self
+            .d
+            .routes
+            .iter()
+            .filter(|(n, r)| {
+                old.d.routes.get(*n) != Some(*r)
+                    || b.width(n) != prior.width(n)
+                    || b.gap(n) != prior.gap(n)
+                    || b.nets[*n].iter().map(|&i| &b.pads[i].id).ne(prior
+                        .nets
+                        .get(*n)
+                        .into_iter()
+                        .flatten()
+                        .map(|&i| &prior.pads[i].id))
+            })
+            .map(|(n, _)| n)
+            .collect::<Vec<_>>();
+        let measure = |d: &Design| d.routes.values().map(Route::length).sum::<i32>();
+        let vias = |d: &Design| d.routes.values().map(|r| r.vias.len() as i32).sum::<i32>();
+        json!({"parts":parts,"nets":nets,"removed_parts":prior.parts.iter().filter(|p|!b.poses.contains_key(&p.id)).map(|p|&p.id).collect::<Vec<_>>(),
+          "removed_nets":prior.nets.keys().filter(|n|!b.nets.contains_key(*n)).collect::<Vec<_>>(),
+          "fill":self.d.fill!=old.d.fill,"rules":b.rules!=prior.rules||b.constraints!=prior.constraints||b.checks!=prior.checks,
+          "electrical":b.electrical!=prior.electrical,"length_um":measure(&self.d)-measure(&old.d),"vias":vias(&self.d)-vias(&old.d)})
+    }
+    pub fn cost(&self) -> Value {
+        let w = &self.d.work;
+        json!({"mode":w.mode,"improved":w.improved,"moved":w.moved,"reused":self.d.reused,"total":self.d.routes.len(),"searches":w.rerouted.len(),"nodes":w.expanded,"attempts":w.attempts,"ripped":w.ripped,"fill_reused":w.fill_reused,"cached_rows":w.cached_rows,"spliced":w.spliced,"same_segments":w.same_segments})
+    }
+}
+pub fn error(msg: &str) -> Value {
+    let code = msg
+        .split_whitespace()
+        .find(|s| s.starts_with("E_"))
+        .unwrap_or("E_ARGUMENT");
+    let hint = match code {
+        "E_STALE" => "Inspect current revision and rebase",
+        "E_ROUTE" | "E_BUDGET" | "E_CONGESTION" => {
+            "Inspect net endpoints and congestion, move obstacles or try another variant"
+        }
+        "E_GRID" | "E_EDGE" | "E_AREA" | "E_OVERLAP" | "E_KEEP_PLACE" => {
+            "Inspect courtyard, allowed region and grid before moving"
+        }
+        "E_GAP" | "E_KEEP_ROUTE" => "Separate conflicting shapes or reroute outside keepouts",
+        "E_ERC_BYPASS" | "E_BYPASS_ROUTE" | "E_DISTANCE" => {
+            "Inspect supply, return, assigned capacitor and local path"
+        }
+        "E_CONSTRAINT" | "E_DIFF" => "Check paired nets, spacing and path lengths",
+        _ if code.starts_with("E_ERC") => "Run erc and inspect reported terminals and rail sources",
+        _ => "Check the referenced declaration, identifiers and units",
+    };
+    let location = msg
+        .split_once(": ")
+        .filter(|(h, _)| h.starts_with("line ") || h.starts_with("edit "))
+        .map(|p| p.0);
+    let field = |k: &str| msg.split_whitespace().find_map(|s| s.strip_prefix(k));
+    let count = |key: &str| field(key).and_then(|v| v.parse::<usize>().ok());
+    let target = field("net=").or_else(|| field("nets=")).or_else(|| {
+        msg.split_whitespace()
+            .find(|s| s.contains('.') && s.as_bytes().first().is_some_and(u8::is_ascii_alphabetic))
+    });
+    let mut result = json!({"status":"error","error":msg,"code":code,"location":location.or(target),"hint":hint});
+    if count("attempts=").is_some() {
+        result["cost"] =
+            json!({"attempts":count("attempts="),"nodes":count("nodes="),"ripped":count("ripped=")})
+    }
+    result
+}

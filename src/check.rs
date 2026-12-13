@@ -34,21 +34,45 @@ impl Groups {
     }
 }
 
-pub fn verify(b: &Board, a: &Artwork) -> Res<()> {
+pub fn verify(b: &Board, a: &Artwork) -> Res<Vec<String>> {
     let cu = &a.copper;
-    if cu.len() > 4096 || a.holes.len() > 512 {
+    if cu.len() > 20000 || a.holes.len() > 512 {
         return Err("E_LIMIT too many copper primitives or holes".into());
     }
     let mut groups = Groups((0..cu.len()).collect());
-    for (i, &(x, l)) in cu.iter().enumerate() {
+    // Sweep in Y to avoid quadratic scans over horizontal fill strokes.
+    let mut ids: Vec<_> = (0..cu.len()).collect();
+    ids.sort_unstable_by_key(|&i| (cu[i].1, cu[i].0.lo.1 - cu[i].0.radius, i));
+    let max_gap = b
+        .nets
+        .keys()
+        .map(|n| b.gap(n))
+        .max()
+        .unwrap_or_default()
+        .max(b.rules.gap);
+    let mut active: Vec<usize> = vec![];
+    let mut pairs = vec![];
+    for &i in &ids {
+        let (x, l) = cu[i];
         if !x.inside(b.size, b.rules.edge) {
             return Err(format!("E_EDGE layer={l} near {:?}", x.lo));
         }
-        for (j, &(y, m)) in cu[..i].iter().enumerate() {
-            if l == m && x.touches(y) {
+        active.retain(|&j| {
+            let (y, m) = cu[j];
+            l == m && y.hi.1 + y.radius + max_gap >= x.lo.1 - x.radius
+        });
+        for &j in &active {
+            let y = cu[j].0;
+            if x.touches(y) {
                 groups.join(i, j)
+            } else if x.too_close(y, max_gap) {
+                pairs.push((i, j));
+                if pairs.len() > 2_000_000 {
+                    return Err("E_LIMIT clearance comparisons".into());
+                }
             }
         }
+        active.push(i);
     }
     for (i, &(at, diam)) in a.holes.iter().enumerate() {
         if a.holes[..i]
@@ -102,20 +126,40 @@ pub fn verify(b: &Board, a: &Artwork) -> Res<()> {
             }
         }
     }
-    for (i, &(x, l)) in cu.iter().enumerate() {
-        let root = groups.root(i);
-        if !roots.contains_key(&root) {
-            return Err(format!("E_FLOAT unconnected copper near {:?}", x.lo));
+    let mut labels = Vec::with_capacity(cu.len());
+    for (i, (s, _)) in cu.iter().enumerate() {
+        let net = roots
+            .get(&groups.root(i))
+            .ok_or_else(|| format!("E_FLOAT unconnected copper near {:?}", s.lo))?;
+        labels.push((*net).clone());
+    }
+    for (i, j) in pairs {
+        let (x, l) = cu[i];
+        let y = cu[j].0;
+        if labels[i] != labels[j] && x.too_close(y, b.gap(&labels[i]).max(b.gap(&labels[j]))) {
+            return Err(format!(
+                "E_GAP layer={l} {} {} between {:?} and {:?}",
+                labels[i], labels[j], x.lo, y.lo
+            ));
         }
-        for (j, &(y, m)) in cu[..i].iter().enumerate() {
-            if l == m && root != groups.root(j) && x.too_close(y, b.rules.gap) {
-                return Err(format!("E_GAP layer={l} between {:?} and {:?}", x.lo, y.lo));
-            }
-        }
+    }
+    Ok(labels)
+}
+
+pub fn via(b: &Board, at: Pt) -> Res<()> {
+    if !b.rules.vias {
+        return Err("E_VIA disabled".into());
+    }
+    let s = Shape::circle(at, b.rules.via);
+    if let Some(p) = b
+        .pads
+        .iter()
+        .find(|p| p.shape().too_close(s, b.gap(&p.net)))
+    {
+        return Err(format!("E_VIA pad exclusion {}", p.id));
     }
     Ok(())
 }
-
 pub fn design(d: &Design) -> Res<()> {
     let mut a = Artwork::default();
     for p in &d.board.pads {
@@ -124,10 +168,22 @@ pub fn design(d: &Design) -> Res<()> {
             a.holes.push((p.at, p.drill))
         }
     }
-    for route in d.routes.values() {
-        for (s, l) in route.copper(&d.board.rules) {
+    let mut expected = Vec::new();
+    for (net, route) in &d.routes {
+        if !d.board.nets.contains_key(net) {
+            return Err(format!("E_ROUTE unexpected net {net}"));
+        }
+        for &at in &route.vias {
+            via(&d.board, at)?
+        }
+        let begin = a.copper.len();
+        for (s, l) in route.copper(&d.board.rules, d.board.width(net)) {
+            if d.board.constraints.blocked(s, false) {
+                return Err(format!("E_KEEP_ROUTE {net}"));
+            }
             a.push(s, l)
         }
+        expected.push((begin..a.copper.len(), net));
         for &p in &route.vias {
             a.holes.push((p, d.board.rules.drill))
         }
@@ -138,5 +194,15 @@ pub fn design(d: &Design) -> Res<()> {
             a.push(Shape::stroke(p, q, d.board.rules.width), layer);
         }
     }
-    verify(&d.board, &a)
+    let labels = verify(&d.board, &a)?;
+    for (range, net) in expected {
+        if labels[range].iter().any(|n| n != net) {
+            return Err(format!("E_ROUTE copper belongs to another net {net}"));
+        }
+    }
+    if d.routes.len() != d.board.nets.len() {
+        return Err("E_ROUTE missing net".into());
+    }
+    d.board.constraints.evaluate(&d.routes)?;
+    Ok(())
 }

@@ -44,9 +44,15 @@ def demo():
             code = (ROOT / "examples/filter4.board").read_text(encoding="utf-8")
             initial = call("eval", code=code)
             call("tx", action="checkpoint", tag="original", base=initial["rev"])
-            moved = call("eval", base=initial["rev"], patch={
-                "R1": 'part("R0805", "1k") | at(14mm, 18mm)'
-            })
+            edits = [dict(id="R1", at_um=[14000, 18000])]
+            trial = call("eval", base=initial["rev"], edits=edits, delta=True, preview=True)
+            if trial["rev"] != initial["rev"] or trial["cost"]["reused"] != 7:
+                raise RuntimeError("Preview did not preserve the seven unrelated nets")
+            call("eval", base=initial["rev"], edits=edits, delta=True, branch="moved")
+            branch = call("tx", base=initial["rev"], action="compare", tag="moved")
+            if branch["delta"] != trial["delta"]:
+                raise RuntimeError("Branch differs from preview")
+            moved = call("tx", base=initial["rev"], action="checkout", tag="moved")
             part = call("inspect", target="R1")
             if part["pins"][0]["at_um"] != [13000, 18000]:
                 raise RuntimeError("Move failed")

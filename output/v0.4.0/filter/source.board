@@ -1,0 +1,20 @@
+# Two-channel passive filter. Cartesian mm. Demonstration footprints only.
+board filter = rect(40mm, 26mm) | layers(2)
+rules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on
+
+# HDR6: 2.00 mm pitch, pin 1 at reference, pins progress downwards.
+J1 = part("HDR6") | at(3mm, 18mm)
+J2 = part("HDR6") | at(37mm, 18mm)
+R1 = part("R0805", "1k") | at(12mm, 18mm)
+R2 = part("R0805", "1k") | at(12mm, 16mm)
+C1 = part("C0805", "100nF") | rotate(90) | near(J2.1, max=3mm)
+C2 = part("C0805", "100nF") | rotate(270) | near(J2.2, max=3mm)
+TP1 = part("TP") | at(25mm, 18mm)
+TP2 = part("TP") | at(25mm, 16mm)
+
+net IN1 = [J1.1, R1.1]
+net IN2 = [J1.2, R2.1]
+net OUT1 = [R1.2, TP1.1, C1.1, J2.1]
+net OUT2 = [R2.2, TP2.1, C2.1, J2.2]
+net GND = [J1.5, J1.6, J2.5, J2.6, C1.2, C2.2]
+nc = [J1.3, J1.4, J2.3, J2.4]

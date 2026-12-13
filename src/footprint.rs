@@ -1,4 +1,4 @@
-//! Parametric demonstration land patterns. Geometry is independent of routing pitch.
+//! Parametric land patterns. Geometry is independent of routing pitch.
 use crate::model::*;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -6,6 +6,8 @@ enum Family {
     Dual,
     Quad,
     Sot,
+    Chip,
+    Header,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -16,6 +18,10 @@ pub struct Pattern {
     span: i32,
     size: Pt,
     exposed: i32,
+    body: Pt,
+    drill: i32,
+    reverse: bool,
+    split: bool,
 }
 
 pub fn builtin(name: &str) -> Option<Pattern> {
@@ -38,6 +44,10 @@ pub fn builtin(name: &str) -> Option<Pattern> {
         span,
         size,
         exposed,
+        body: Pt(0, 0),
+        drill: 0,
+        reverse: false,
+        split: false,
     })
 }
 pub fn legacy(name: &str) -> bool {
@@ -49,19 +59,81 @@ pub fn legacy(name: &str) -> bool {
 impl Pattern {
     pub fn parse(s: &str) -> Res<Self> {
         use crate::lang::dimension;
-        let err = "E_PATTERN expected dual|quad|sot(pins,pitch,span,length,width[,exposed])";
+        let err = "E_PATTERN expected dual|soic|tssop|quad|lqfp|qfn|sot|chip|header(...)";
+        let reverse = s.ends_with(" reverse");
+        let s = s.strip_suffix(" reverse").unwrap_or(s);
         let (family, args) = s
             .strip_suffix(')')
             .and_then(|s| s.split_once('('))
             .ok_or(err)?;
         let v: Vec<_> = args.split(',').map(str::trim).collect();
-        if v.len() != 5 && !(family == "quad" && v.len() == 6) {
+        let dim = |v: &str| -> Res<i32> {
+            let a = dimension(v)?;
+            if !(100..=50000).contains(&a) || a % 2 != 0 {
+                return Err("E_PATTERN expected even micrometres 100..50000".into());
+            }
+            Ok(a)
+        };
+        if family == "chip" && matches!(v.len(), 3 | 5) {
+            let span = dim(v[0])?;
+            let size = Pt(dim(v[1])?, dim(v[2])?);
+            if span <= size.0 {
+                return Err("E_PATTERN overlapping chip pads".into());
+            }
+            let body = if v.len() == 5 {
+                Pt(dim(v[3])?, dim(v[4])?)
+            } else {
+                Pt(0, 0)
+            };
+            return Ok(Self {
+                family: Family::Chip,
+                count: 2,
+                pitch: 0,
+                span,
+                size,
+                exposed: 0,
+                body,
+                drill: 0,
+                reverse,
+                split: false,
+            });
+        }
+        if family == "header" && v.len() == 5 {
+            let rows = v[0].parse::<i32>().map_err(|_| err)?;
+            let cols = v[1].parse::<i32>().map_err(|_| err)?;
+            let pitch = dim(v[2])?;
+            let diameter = dim(v[3])?;
+            let drill = dim(v[4])?;
+            if !(1..=4).contains(&rows)
+                || !(1..=40).contains(&cols)
+                || diameter < drill + 200
+                || pitch <= diameter
+            {
+                return Err("E_PATTERN header(rows,cols,pitch,diameter,drill)".into());
+            }
+            return Ok(Self {
+                family: Family::Header,
+                count: rows * cols,
+                pitch,
+                span: rows,
+                size: Pt(diameter, diameter),
+                exposed: 0,
+                body: Pt(cols * pitch, rows * pitch),
+                drill,
+                reverse,
+                split: false,
+            });
+        }
+        let split = family == "qfn" && v.len() == 6;
+        if v.len() != 5 && !(matches!(family, "quad" | "qfn") && v.len() == 6) {
             return Err(err.into());
         }
         let count = v[0].parse::<i32>().map_err(|_| err)?;
         let family = match family {
-            "dual" if (4..=64).contains(&count) && count % 2 == 0 => Family::Dual,
-            "quad" if (8..=128).contains(&count) && count % 4 == 0 => Family::Quad,
+            "dual" | "soic" | "tssop" if (4..=64).contains(&count) && count % 2 == 0 => {
+                Family::Dual
+            }
+            "quad" | "lqfp" | "qfn" if (8..=128).contains(&count) && count % 4 == 0 => Family::Quad,
             "sot" if matches!(count, 3 | 5 | 6) => Family::Sot,
             _ => return Err("E_PATTERN unsupported family or pin count".into()),
         };
@@ -75,6 +147,8 @@ impl Pattern {
             || (v.len() == 6 && (exposed < 100 || exposed % 2 != 0))
             || pitch <= size.1
             || span <= size.0 + exposed
+            || split && (exposed < 800 || exposed % 8 != 0)
+            || family == Family::Quad && span - size.0 <= (count / 4 - 1) * pitch + size.1
         {
             return Err(
                 "E_PATTERN invalid dimensions, use even micrometres and separated pads".into(),
@@ -87,11 +161,45 @@ impl Pattern {
             span,
             size,
             exposed,
+            body: Pt(0, 0),
+            drill: 0,
+            reverse,
+            split,
         })
+    }
+    pub fn count(&self) -> usize {
+        self.count as usize + usize::from(self.exposed > 0)
+    }
+    pub fn drilled(&self) -> bool {
+        self.drill != 0
+    }
+    pub fn discrete(&self) -> bool {
+        matches!(self.family, Family::Chip | Family::Header)
     }
     fn pins(&self) -> Vec<(Pt, Pt)> {
         let mut out = Vec::new();
         let n = match self.family {
+            Family::Header => {
+                let rows = self.span;
+                let cols = self.count / rows;
+                return (0..self.count)
+                    .map(|i| {
+                        (
+                            Pt(
+                                (2 * (i / rows) + 1 - cols) * self.pitch / 2,
+                                (rows - 1 - 2 * (i % rows)) * self.pitch / 2,
+                            ),
+                            self.size,
+                        )
+                    })
+                    .collect();
+            }
+            Family::Chip => {
+                return vec![
+                    (Pt(-self.span / 2, 0), self.size),
+                    (Pt(self.span / 2, 0), self.size),
+                ];
+            }
             Family::Dual => self.count / 2,
             Family::Quad => self.count / 4,
             Family::Sot => (self.count + 1) / 2,
@@ -134,14 +242,22 @@ pub fn geometry(p: &Part) -> (Vec<Pad>, Shape) {
             round,
             drill,
             net: String::new(),
+            window: false,
         })
     };
     if let Some(pattern) = &p.pattern {
-        let mut half = Pt(0, 0);
-        for (at, wh) in pattern.pins() {
+        let mut half = Pt(pattern.body.0 / 2, pattern.body.1 / 2);
+        let mut pins = pattern.pins();
+        if pattern.reverse {
+            pins[..pattern.count as usize].reverse()
+        }
+        for (at, wh) in pins {
             half.0 = half.0.max(at.0.abs() + wh.0 / 2);
             half.1 = half.1.max(at.1.abs() + wh.1 / 2);
-            add(at, wh, false, 0);
+            add(at, wh, pattern.drilled(), pattern.drill);
+        }
+        if pattern.split {
+            pads.last_mut().unwrap().window = true
         }
         let wh = half.plus(Pt(200, 200)).rotate(p.rot);
         return (
@@ -175,5 +291,38 @@ pub fn geometry(p: &Part) -> (Vec<Pad>, Shape) {
             p.center.plus(offset.rotate(p.rot)),
             Pt(size.0.abs(), size.1.abs()),
         ),
+    )
+}
+
+pub fn preview(spec: &str, angle: &str) -> Res<serde_json::Value> {
+    use serde_json::json;
+    let rot = angle
+        .parse::<i32>()
+        .ok()
+        .filter(|r| matches!(r, 0 | 90 | 180 | 270))
+        .ok_or("E_ROTATION expected quarter turn")?;
+    let p = Part {
+        id: "P".into(),
+        value: String::new(),
+        kind: "custom".into(),
+        rot,
+        center: Pt(0, 0),
+        pattern: Some(Pattern::parse(spec)?),
+    };
+    let (pads, body) = geometry(&p);
+    for (i, pad) in pads.iter().enumerate() {
+        if pads[..i].iter().any(|p| p.shape().touches(pad.shape())) {
+            return Err("E_PATTERN overlapping lands".into());
+        }
+    }
+    let film = |p: &Pad, k| {
+        p.openings(k)
+            .iter()
+            .map(|(a, w)| [a.0, a.1, w.0, w.1])
+            .collect::<Vec<_>>()
+    };
+    Ok(
+        json!({"status":"ok","unit":"um","angle":rot,"courtyard":[body.lo.0,body.lo.1,body.hi.0,body.hi.1],
+        "pads":pads.iter().enumerate().map(|(i,p)|json!({"number":i+1,"shape":if p.round{"circle"}else{"rect"},"drill":p.drill,"copper":film(p,0),"mask":film(p,2),"paste":film(p,4)})).collect::<Vec<_>>()}),
     )
 }

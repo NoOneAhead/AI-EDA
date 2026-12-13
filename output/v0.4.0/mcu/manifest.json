@@ -1,0 +1,48 @@
+{
+  "board": "tiny_io",
+  "checks": [
+    "terminal_connectivity",
+    "copper_gap",
+    "copper_edge",
+    "plated_holes",
+    "rectangular_profile",
+    "mask_and_paste",
+    "net_rules",
+    "bypass_top_path"
+  ],
+  "engine": "0.4.0",
+  "erc": "pass",
+  "format": 1,
+  "models": {
+    "ATtiny412-SSN": {
+      "revision": "1.0.0",
+      "sha256": "afa9d855293f9a4970e2c34baf68411636a465c9308b9048de8748136a9e4674"
+    }
+  },
+  "sha256": {
+    "B_Cu.gbr": "468c50f36298c39292cb69d8253b4e6195cebf9c21d0d2d01677da3811916235",
+    "B_Mask.gbr": "7d5c23a886a576f0703ff0219e514b0c33f31d25b327a6455fa225a4fa0ad9b2",
+    "Edge_Cuts.gbr": "eca7d76391e9044afa0fe1619fffe15e602545b0d2d3638a4195aacef17fdd38",
+    "F_Cu.gbr": "88c5b5fc94c4ce7c18475bd174076308bffc2c4b73c0e146deff83149a5a0da9",
+    "F_Mask.gbr": "126f593be4d2cbfede0847b200a1ce2ace0c969de5b151bdcb8baf9a3f572c19",
+    "F_Paste.gbr": "b654ed19392f2e2a0fec0a602a6c76b08b33a01c2db5369aa726066108185b36",
+    "PTH.drl": "e41bd89b89574c60605b4597ac53701aba8ab1fe530332b1e19465ec67d33058",
+    "board.svg": "74a9e418d44a3a05e2cca792a48387d76ad432d423277de4b6e94a83bf7374c1",
+    "bom.csv": "fb3c722715e0a904e865d976b3b44250415f02d528bec801c2bc55656806632e",
+    "erc.json": "51c4150bc9e718d0a685e8e90e7654b7afd86617e336d233bf0953a9b982fd9d",
+    "placement.csv": "556d40d0dcdeba032042447ca3ccbc38c7a1e614e210fd4424cd24655675058c",
+    "routes.json": "8397f3d81cec18fb2365a412007531f4748c63d0d2fedf439c9f5f2fe7242a51",
+    "schematic.svg": "598567107d489231a028bd24b7d5e5229688b8c852f54268cf9e8e9b30ca28fc",
+    "source.board": "bcb27c1418a789a3f5d8302c1a51e10dd92aa774ef512b427a41acb5e686f364"
+  },
+  "status": "candidate",
+  "unchecked": [
+    "electrical_function",
+    "bom_and_footprints",
+    "thermal",
+    "signal_integrity",
+    "factory_dfm",
+    "physical_tests"
+  ],
+  "views": true
+}

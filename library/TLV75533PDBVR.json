@@ -1,0 +1,76 @@
+{
+  "format": 1,
+  "mpn": "TLV75533PDBVR",
+  "manufacturer": "Texas Instruments",
+  "revision": "1.0.0",
+  "package": "DBV0005A",
+  "geometry": "sot(5,0.95mm,2.60mm,1.10mm,0.60mm)",
+  "pins": [
+    {
+      "number": 1,
+      "name": "IN",
+      "role": "power_in"
+    },
+    {
+      "number": 2,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 3,
+      "name": "EN",
+      "role": "input"
+    },
+    {
+      "number": 4,
+      "name": "NC",
+      "role": "nc"
+    },
+    {
+      "number": 5,
+      "name": "OUT",
+      "role": "source(3.3V)"
+    }
+  ],
+  "supply_mv": [
+    4000,
+    5500
+  ],
+  "parameters": {
+    "vin_device_mv": [
+      1450,
+      5500
+    ],
+    "vout_mv": 3300
+  },
+  "recommended": [
+    "Project uses 4.0..5.5 V input and EN high. Check effective Cin/Cout under bias (>0.47uF each), dropout, load and thermal limits."
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "IN",
+        "return": "GND",
+        "value": "2.2uF",
+        "center_um": 3000,
+        "trace_um": 4000
+      },
+      {
+        "pin": "OUT",
+        "return": "GND",
+        "value": "2.2uF",
+        "center_um": 3000,
+        "trace_um": 4000
+      }
+    ],
+    "tie": [
+      [
+        "EN",
+        "IN"
+      ]
+    ]
+  },
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/tlv755p.pdf Table 4-1, 5.3, 7.1.1, DBV0005A board layout"
+  ]
+}

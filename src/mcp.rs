@@ -25,6 +25,7 @@ fn text<'a>(args: &'a Value, key: &str) -> Res<&'a str> {
 }
 fn schema() -> Value {
     let string = json!({"type":"string"});
+    let edits = json!({"type":"array","minItems":1,"maxItems":128,"items":{"type":"object","properties":{"id":string,"at_um":{"type":"array","items":{"type":"integer"},"minItems":2,"maxItems":2},"rot":{"enum":[0,90,180,270]},"value":string},"required":["id"],"additionalProperties":false}});
     let base = json!({"type":"integer","minimum":0});
     let tool = |name: &str, description: &str, properties: Value, required: &[&str]| {
         json!({
@@ -37,12 +38,12 @@ fn schema() -> Value {
             json!({"base":base,"code":string,"patch":{"type":"object","additionalProperties":string}}),&[]),
         tool("explore","Rank 1..8 independent variants of the current revision or supplied code, no state change. Pick with eval batch + variant until the next edit or exploration. Lower via_cost_um favors short paths.",
             json!({"base":base,"code":string,"count":{"type":"integer","minimum":1,"maximum":8},"via_cost_um":{"type":"integer","minimum":0,"maximum":1000000}}),&[]),
-        tool("eval","Compile a .board code string or patch (assignment name -> new RHS). Use batch + variant without code or patch to select a stored candidate, or variant to rebuild. After first eval pass current base revision. Invalid edits are atomic. Inspect topic=example for syntax.",
-            json!({"batch":{"type":"integer","minimum":1},"variant":{"type":"integer","minimum":0,"maximum":7},"code":string,"patch":{"type":"object","additionalProperties":string},"base":base}),&[]),
-        tool("inspect","Read current part/net by target, a board index, or topic=example/analog/mcu/catalog/expanded/source. Analog shows auto, 45-degree routes and pours.",
-             json!({"target":string,"topic":{"enum":["example","analog","mcu","catalog","expanded","source"]}}),&[]),
-        tool("tx","Save/checkpoint, undo or restore/rollback at base revision. Provide tag except for undo.",
-            json!({"action":{"enum":["checkpoint","rollback","undo"]},"tag":string,"base":base}),&["action","base"]),
+        tool("eval","Use edits [{id,at_um:[x,y],rot,value}] with base for local changes. Optional preview, delta for compact output or branch for a named candidate. Compile a .board code string or patch (assignment name -> new RHS). Use batch + variant without code or patch to select a stored candidate, or variant to rebuild. After first eval pass current base revision. Invalid edits are atomic. Inspect topic=example for syntax.",
+            json!({"edits":edits,"preview":{"type":"boolean"},"delta":{"type":"boolean"},"branch":string,"batch":{"type":"integer","minimum":1},"variant":{"type":"integer","minimum":0,"maximum":7},"code":string,"patch":{"type":"object","additionalProperties":string},"base":base}),&[]),
+        tool("inspect","Read current part/net by target, a board index, or topic=example/analog/mcu/catalog/expanded/source/work/constraints/congestion/footprint. Catalog takes mpn + optional field (pin.NAME); footprint takes geometry + rotation.",
+             json!({"target":string,"geometry":string,"rotation":{"enum":[0,90,180,270]},"mpn":string,"field":string,"topic":{"enum":["example","analog","mcu","catalog","expanded","source","work","congestion","constraints","footprint"]}}),&[]),
+        tool("tx","checkpoint, undo, rollback, compare, checkout or drop a snapshot at base. Tag required except undo.",
+            json!({"action":{"enum":["checkpoint","rollback","undo","compare","drop","checkout"]},"tag":string,"base":base}),&["action","base"]),
         tool("export","Write candidate CAM files in a new child directory of the server working directory. Optional SVG.",
             json!({"dir":string,"views":{"type":"boolean"},"base":base}),&["dir","base"])
     ]})
@@ -61,10 +62,12 @@ impl Session {
     }
     fn run(&mut self, tool: &str, args: &Value) -> Res<Value> {
         let allowed: &[&str] = match tool {
-            "eval" => &["code", "patch", "base", "variant", "batch"],
+            "eval" => &[
+                "code", "patch", "base", "variant", "batch", "edits", "preview", "delta", "branch",
+            ],
             "erc" => &["base", "code", "patch"],
             "explore" => &["code", "count", "via_cost_um", "base"],
-            "inspect" => &["target", "topic"],
+            "inspect" => &["target", "topic", "mpn", "field", "geometry", "rotation"],
             "tx" => &["action", "base", "tag"],
             "export" => &["dir", "views", "base"],
             _ => return Err("E_TOOL unknown tool".into()),
@@ -120,13 +123,43 @@ impl Session {
                 if self.current.is_some() || args.get("base").is_some() {
                     self.guard(args)?
                 }
+                let flag = |name: &str| {
+                    args.get(name).map_or(Ok(false), |v| {
+                        v.as_bool().ok_or("E_ARGUMENT boolean expected")
+                    })
+                };
+                let preview = flag("preview")?;
+                let compact = flag("delta")?;
+                let branch = args
+                    .get("branch")
+                    .map(|_| text(args, "branch"))
+                    .transpose()?;
+                if let Some(tag) = branch
+                    && (preview
+                        || tag.is_empty()
+                        || tag.len() > 64
+                        || self.saved.contains_key(tag)
+                        || self.saved.len() >= 16)
+                {
+                    return Err("E_TAG invalid branch name/slots or preview".into());
+                }
                 let pick = args.get("variant").is_some();
                 let by_batch = args.get("batch").is_some();
                 if by_batch && (!pick || args.get("code").is_some() || args.get("patch").is_some())
                 {
                     return Err("E_ARGUMENT batch requires variant without code or patch".into());
                 }
+                let semantic = args.get("edits");
+                if semantic.is_some()
+                    && (pick
+                        || by_batch
+                        || args.get("patch").is_some()
+                        || args.get("code").is_some())
+                {
+                    return Err("E_EDIT edits cannot mix with code, patch, variant or batch".into());
+                }
                 let code = match (args.get("code"), args.get("patch")) {
+                    (None, None) if semantic.is_some() => String::new(),
                     (None, None) if by_batch => {
                         let serial = number("batch", 0)?;
                         self.batch
@@ -159,6 +192,8 @@ impl Session {
                     code
                 };
                 if !pick
+                    && semantic.is_none()
+                    && branch.is_none()
                     && let Some(old) = self.current.as_ref()
                     && old.code == code
                 {
@@ -166,16 +201,29 @@ impl Session {
                 }
                 let hit = cached.is_some();
                 let next = match cached {
-                    Some(d) => Snapshot { code, d },
+                    Some(d) => {
+                        for (mpn, model) in &d.board.electrical.models {
+                            if crate::catalog::load(mpn, false)?.digest != model.digest {
+                                return Err(format!("E_DIGEST changed model {mpn}, explore again"));
+                            }
+                        }
+                        crate::check::design(&d)?;
+                        crate::erc::measure_design(&d)?;
+                        Snapshot { code, d }
+                    }
+                    None if semantic.is_some() => self.snapshot()?.edit(semantic.unwrap())?,
                     None => {
                         Snapshot::build(code, if pick { None } else { self.current.as_deref() })?
                     }
                 };
                 let mut report = next.summary();
+                if compact {
+                    report = json!({"status":"candidate","delta":next.diff(self.snapshot()?),"cost":next.cost(),"constraints":report["constraints"],"erc":next.d.board.electrical.status()});
+                }
                 if hit {
                     report["from_explore"] = json!(true)
                 }
-                if let Some(prev) = self.current.as_ref() {
+                if !compact && let Some(prev) = self.current.as_ref() {
                     let edited: Vec<_> = next
                         .d
                         .board
@@ -220,8 +268,15 @@ impl Session {
                         report["deleted_nets"] = json!(deleted)
                     }
                 }
-                self.previous = self.current.replace(Rc::new(next));
-                self.rev += 1;
+                if preview {
+                    report["preview"] = json!(true)
+                } else if let Some(tag) = branch {
+                    self.saved.insert(tag.into(), Rc::new(next));
+                    report["branch"] = json!(tag);
+                } else {
+                    self.previous = self.current.replace(Rc::new(next));
+                    self.rev += 1;
+                }
                 report
             }
             "inspect" => {
@@ -230,8 +285,26 @@ impl Session {
                         return Err("E_ARGUMENT topic or target".into());
                     }
                     match text(args, "topic")? {
+                        "footprint" => crate::footprint::preview(
+                            text(args, "geometry")?,
+                            &number("rotation", 0)?.to_string(),
+                        )?,
+                        "work" => {
+                            let s = self.snapshot()?;
+                            json!({"cost":s.cost(),"attempted_nets":s.d.work.rerouted})
+                        }
+                        "congestion" => crate::constraints::congestion(&self.snapshot()?.d),
+                        "constraints" => {
+                            json!({"limits":self.snapshot()?.d.board.constraints.evaluate(&self.snapshot()?.d.routes)?.1})
+                        }
                         "mcu" => json!({"code":lang::MCU}),
-                        "catalog" => crate::catalog::describe(),
+                        "catalog" => match args["mpn"].as_str() {
+                            Some("list") => crate::catalog::list()?,
+                            mpn => crate::catalog::query(
+                                mpn.unwrap_or("ATtiny412-SSN"),
+                                args["field"].as_str(),
+                            )?,
+                        },
                         "expanded" => {
                             json!({"code":crate::modules::expand(self.snapshot()?.code.trim_start_matches('\u{feff}'))?})
                         }
@@ -267,7 +340,21 @@ impl Session {
                         self.saved
                             .insert(tag.into(), self.current.clone().ok_or("E_EMPTY")?);
                     }
-                    "rollback" => {
+                    "compare" => {
+                        let saved = self
+                            .saved
+                            .get(text(args, "tag")?)
+                            .ok_or("E_TAG not found")?;
+                        return Ok(
+                            json!({"status":"ok","rev":self.rev,"delta":saved.diff(self.snapshot()?),"candidate":saved.summary()}),
+                        );
+                    }
+                    "drop" => {
+                        self.saved
+                            .remove(text(args, "tag")?)
+                            .ok_or("E_TAG not found")?;
+                    }
+                    "rollback" | "checkout" => {
                         let prev = self
                             .saved
                             .get(text(args, "tag")?)
@@ -333,11 +420,16 @@ impl Session {
                 let Some(name) = params["name"].as_str() else {
                     return Some(err(-32602, "Missing tool name"));
                 };
+                let start = std::time::Instant::now();
                 let result = self.run(name, &params["arguments"]);
                 let is_err =
                     result.is_err() || result.as_ref().is_ok_and(|v| v["status"] == "fail");
-                let content =
-                    result.unwrap_or_else(|e| json!({"status":"error","rev":self.rev,"error":e}));
+                let mut content = result.unwrap_or_else(|e| crate::edit::error(&e));
+                if content.get("status").is_none() {
+                    content["status"] = json!("ok")
+                }
+                content["rev"] = json!(self.rev);
+                content["us"] = json!(start.elapsed().as_micros());
                 json!({"content":[{"type":"text","text":content.to_string()}],"isError":is_err})
             }
             _ => return Some(err(-32601, "Unknown method")),

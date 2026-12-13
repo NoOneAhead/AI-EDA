@@ -7,8 +7,6 @@ use std::{
     collections::{BTreeMap, BTreeSet, BinaryHeap},
 };
 
-const MAX_CENTER: i32 = 3000;
-const MAX_TRACE: i32 = 4000;
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]
 pub enum Role {
     Ground,
@@ -20,6 +18,7 @@ pub enum Role {
     OpenDrain,
     Io,
     Gpio,
+    Nc,
     Passive,
 }
 impl Role {
@@ -35,6 +34,7 @@ impl Role {
             OpenDrain => "open_drain",
             Io => "io",
             Gpio => "gpio",
+            Nc => "nc",
             Passive => "passive",
         }
     }
@@ -76,12 +76,15 @@ impl Role {
 }
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Bypass {
+    pub center: i32,
+    pub trace: i32,
     pub rail: String,
     pub supply: String,
     pub capacitor: String,
 }
 #[derive(Default, Clone, Debug, Eq, PartialEq)]
 pub struct Electrical {
+    pub models: BTreeMap<String, std::sync::Arc<catalog::Device>>,
     pub devices: BTreeMap<String, String>,
     pub roles: BTreeMap<String, Role>,
     pub labels: BTreeMap<String, String>,
@@ -93,18 +96,19 @@ impl Electrical {
     pub fn active(&self) -> bool {
         !self.devices.is_empty() || !self.roles.is_empty()
     }
-    pub fn register(&mut self, id: &str, d: &catalog::Device) {
-        self.devices.insert(id.into(), d.mpn.into());
+    pub fn register(&mut self, id: &str, d: std::sync::Arc<catalog::Device>) {
+        self.devices.insert(id.into(), d.mpn.clone());
+        self.models.insert(d.mpn.clone(), d.clone());
         for (idx, (label, role)) in d.pins.iter().enumerate() {
             let key = format!("{id}.{}", idx + 1);
-            self.labels.insert(key.clone(), (*label).into());
+            self.labels.insert(key.clone(), label.clone());
             self.roles.insert(key, *role);
         }
     }
     pub fn resolve(&self, pin: &str) -> String {
         if let Some((id, label)) = pin.split_once('.')
             && let Some(name) = self.devices.get(id)
-            && let Ok(d) = catalog::lookup(name)
+            && let Some(d) = self.models.get(name)
             && let Some(i) = d.pins.iter().position(|p| p.0 == label)
         {
             return format!("{id}.{}", i + 1);
@@ -142,7 +146,7 @@ impl Electrical {
     }
     pub fn report(&self, b: &Board, measured: Option<&[i32]>) -> Value {
         let links=self.links.iter().enumerate().map(|(i,link)| {
-            let mut v=json!({"net":link.rail,"pins":[link.supply,link.capacitor],"max_center_um":MAX_CENTER,"max_trace_um":MAX_TRACE,"layer":1});
+            let mut v=json!({"net":link.rail,"pins":[link.supply,link.capacitor],"max_center_um":link.center,"max_trace_um":link.trace,"layer":1});
             if let Some(m)=measured {
                 let a=b.pad(&link.supply).unwrap().at;
                 let z=b.pad(&link.capacitor).unwrap().at;
@@ -178,9 +182,26 @@ fn bypass_value(value: &str) -> bool {
         })
 }
 
-pub fn analyze(b: &mut Board, explicit: Vec<(String, Role)>) -> Res<()> {
+pub fn analyze(
+    b: &mut Board,
+    explicit: Vec<(String, Role)>,
+    assigned: Vec<(String, String)>,
+) -> Res<()> {
     use Role::*;
     let mut e = std::mem::take(&mut b.electrical);
+    let mut claims = BTreeMap::new();
+    for (c, v) in assigned {
+        let cap = e.resolve(&c);
+        let rail = e.resolve(&v);
+        b.pad(&cap)?;
+        b.pad(&rail)?;
+        if claims.insert(cap, rail).is_some() {
+            return Err(format!("E_ERC_BYPASS duplicate capacitor {c}"));
+        }
+    }
+    if !claims.is_empty() && e.devices.is_empty() {
+        return Err("E_ERC_BYPASS missing device".into());
+    }
     let mut declared = BTreeSet::new();
     for (pin, role) in explicit {
         let id = e.resolve(&pin);
@@ -190,6 +211,13 @@ pub fn analyze(b: &mut Board, explicit: Vec<(String, Role)>) -> Res<()> {
         }
         match e.roles.get(&id) {
             Some(Gpio) if matches!(role, Input | Output | Io | OpenDrain) => (),
+            Some(Passive)
+                if e.devices
+                    .get(id.split_once('.').unwrap().0)
+                    .is_some_and(|mpn| {
+                        e.models[mpn].pattern.drilled()
+                            && e.models[mpn].raw["parameters"]["type"] == "connector"
+                    }) => {}
             Some(_) => return Err(format!("E_ROLE fixed device pin or invalid mode {id}")),
             None => {}
         }
@@ -214,6 +242,8 @@ pub fn analyze(b: &mut Board, explicit: Vec<(String, Role)>) -> Res<()> {
             ) {
                 e.issue("E_ERC_NC", "NC", &[&p.id], "required terminal marked NC")
             }
+        } else if r == Nc {
+            e.issue("E_ERC_NC", &p.net, &[&p.id], "reserved pad must be NC")
         } else if r == Gpio {
             e.issue(
                 "W_GPIO_MODE",
@@ -224,7 +254,7 @@ pub fn analyze(b: &mut Board, explicit: Vec<(String, Role)>) -> Res<()> {
         }
     }
     for part in &b.parts {
-        if part.pattern.is_some()
+        if part.pattern.as_ref().is_some_and(|p| !p.discrete())
             && !e.devices.contains_key(&part.id)
             && b.pads.iter().any(|p| {
                 p.id.split_once('.').unwrap().0 == part.id
@@ -276,11 +306,10 @@ pub fn analyze(b: &mut Board, explicit: Vec<(String, Role)>) -> Res<()> {
                     bias.insert(other.net.clone());
                 }
             } else if p.kind == "C0805"
-                && bypass_value(&p.value)
                 && supplies.contains_key(&rail.net)
                 && returns.contains(&other.net)
             {
-                caps.push((rail, other));
+                caps.push((rail, other, &p.value));
             }
         }
     }
@@ -354,19 +383,44 @@ pub fn analyze(b: &mut Board, explicit: Vec<(String, Role)>) -> Res<()> {
         })
         .collect::<Vec<_>>();
     for (id, mpn) in order {
-        let d = catalog::lookup(&mpn)?;
-        let vdd = b.pad(&e.resolve(&format!("{id}.VDD")))?;
-        let gnd = b.pad(&e.resolve(&format!("{id}.GND")))?;
-        if let Some(&mv) = supplies.get(&vdd.net) {
-            let (lo, hi) = d.range_mv;
-            if !(lo..=hi).contains(&mv) {
-                e.issue(
-                    "E_ERC_VOLTAGE",
-                    &vdd.net,
-                    &[&vdd.id],
-                    &format!("{mv}mV outside {lo}..{hi}mV"),
-                )
+        let model = e.models[&mpn].clone();
+        let pin = |name: &str| b.pad(&e.resolve(&format!("{id}.{name}")));
+        let rails = model
+            .pins
+            .iter()
+            .filter(|(_, r)| *r == PowerIn)
+            .map(|(n, _)| pin(n))
+            .collect::<Res<Vec<_>>>()?;
+        let forced = model.raw["constraints"]["tie"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|t| Ok((pin(t[0].as_str().unwrap())?, pin(t[1].as_str().unwrap())?)))
+            .collect::<Res<Vec<_>>>()?;
+        let requirements = model
+            .bypass
+            .iter()
+            .map(|c| Ok((pin(&c.power)?, pin(&c.ground)?, c)))
+            .collect::<Res<Vec<_>>>()?;
+        for (a, z) in forced {
+            if a.net != z.net {
+                e.issue("E_ERC_TIE", &a.net, &[&a.id, &z.id], "required shared net")
             }
+        }
+        for vdd in &rails {
+            if let Some(&mv) = supplies.get(&vdd.net) {
+                let (lo, hi) = model.range_mv.unwrap();
+                if !(lo..=hi).contains(&mv) {
+                    e.issue(
+                        "E_ERC_VOLTAGE",
+                        &vdd.net,
+                        &[&vdd.id],
+                        &format!("{mv}mV outside {lo}..{hi}mV"),
+                    )
+                }
+            }
+        }
+        if let Some(&mv) = rails.first().and_then(|v| supplies.get(&v.net)) {
             for pin in &b.pads {
                 if pin.id.split_once('.').unwrap().0 != id
                     || e.roles.get(&pin.id) != Some(&OpenDrain)
@@ -389,33 +443,61 @@ pub fn analyze(b: &mut Board, explicit: Vec<(String, Role)>) -> Res<()> {
                     }
                 }
             }
-            if returns.contains(&gnd.net) {
+        }
+        for (vdd, gnd, c) in requirements {
+            if supplies.contains_key(&vdd.net) && returns.contains(&gnd.net) {
                 let scope = id.rsplit_once('_').map(|p| p.0);
-                let cap = caps
+                let chosen = caps
                     .iter()
-                    .filter(|(p, q)| p.net == vdd.net && q.net == gnd.net && !used.contains(&p.id))
-                    .min_by_key(|(p, _)| p.id.rsplit_once('_').map(|p| p.0) != scope);
-                if let Some((p, _)) = cap {
+                    .filter(|(p, q, v)| {
+                        p.net == vdd.net
+                            && q.net == gnd.net
+                            && claims.get(&p.id).is_none_or(|key| key == &vdd.id)
+                            && !used.contains(&p.id)
+                            && (**v == c.value || bypass_value(v) && bypass_value(&c.value))
+                    })
+                    .min_by_key(|(p, _, _)| {
+                        (
+                            !claims.contains_key(&p.id),
+                            p.id.rsplit_once('_').map(|p| p.0) != scope,
+                        )
+                    });
+                if let Some((p, _, _)) = chosen {
                     used.insert(p.id.clone());
                     e.links.push(Bypass {
                         rail: vdd.net.clone(),
                         supply: vdd.id.clone(),
                         capacitor: p.id.clone(),
-                    });
+                        center: c.center,
+                        trace: c.trace,
+                    })
                 } else {
                     e.issue(
                         "E_ERC_BYPASS",
                         &vdd.net,
                         &[&vdd.id, &gnd.id],
-                        "need a dedicated 100nF C0805 across these supply rails",
+                        &format!(
+                            "need dedicated {} capacitor across these supply rails",
+                            c.value
+                        ),
                     )
                 }
             }
         }
     }
+    for (cap, rail) in claims {
+        if !used.contains(&cap) {
+            e.issue(
+                "E_ERC_BYPASS",
+                &b.pad(&rail)?.net,
+                &[&cap, &rail],
+                "assigned capacitor, value or return does not match a device requirement",
+            )
+        }
+    }
     for link in &e.links {
         b.checks
-            .push((link.supply.clone(), link.capacitor.clone(), MAX_CENTER))
+            .push((link.supply.clone(), link.capacitor.clone(), link.center))
     }
     b.electrical = e;
     Ok(())
@@ -425,7 +507,14 @@ pub fn analyze(b: &mut Board, explicit: Vec<(String, Role)>) -> Res<()> {
 // Only explicit endpoints form graph nodes. Never count a via, plane or
 // accidental mid-segment contact as a short decoupling connection.
 pub fn measure(b: &Board, lines: impl Iterator<Item = (Pt, Pt)>) -> Res<Vec<i32>> {
-    if b.electrical.links.is_empty() {
+    measure_links(b, &b.electrical.links, lines)
+}
+pub fn measure_links(
+    b: &Board,
+    links: &[Bypass],
+    lines: impl Iterator<Item = (Pt, Pt)>,
+) -> Res<Vec<i32>> {
+    if links.is_empty() {
         return Ok(vec![]);
     }
     let mut graph: BTreeMap<Pt, Vec<(Pt, i32)>> = BTreeMap::new();
@@ -435,7 +524,8 @@ pub fn measure(b: &Board, lines: impl Iterator<Item = (Pt, Pt)>) -> Res<Vec<i32>
         graph.entry(z).or_default().push((a, length));
     }
     let mut lengths = vec![];
-    for link in &b.electrical.links {
+    for link in links {
+        let max_trace = link.trace;
         let start = b.pad(&link.supply)?.entry(b.rules.grid);
         let end = b.pad(&link.capacitor)?.entry(b.rules.grid);
         let mut queue = BinaryHeap::from([Reverse((0, start))]);
@@ -443,7 +533,7 @@ pub fn measure(b: &Board, lines: impl Iterator<Item = (Pt, Pt)>) -> Res<Vec<i32>
         loop {
             let Some(Reverse((cost, p))) = queue.pop() else {
                 return Err(format!(
-                    "E_BYPASS_ROUTE {} {} need top-only path <= {MAX_TRACE}um",
+                    "E_BYPASS_ROUTE {} {} need top-only path <= {max_trace}um",
                     link.supply, link.capacitor
                 ));
             };
@@ -456,7 +546,7 @@ pub fn measure(b: &Board, lines: impl Iterator<Item = (Pt, Pt)>) -> Res<Vec<i32>
             }
             if let Some(neighbors) = graph.get(&p) {
                 for &(n, d) in neighbors {
-                    if cost + d <= MAX_TRACE && !seen.contains(&n) {
+                    if cost + d <= max_trace && !seen.contains(&n) {
                         queue.push(Reverse((cost + d, n)))
                     }
                 }

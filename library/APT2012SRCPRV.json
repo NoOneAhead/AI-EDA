@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "mpn": "APT2012SRCPRV",
+  "manufacturer": "Kingbright",
+  "revision": "1.0.0",
+  "package": "APT2012",
+  "geometry": "chip(2.35mm,1.25mm,1.10mm,2mm,1.25mm)",
+  "pins": [
+    {
+      "number": 1,
+      "name": "K",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "A",
+      "role": "passive"
+    }
+  ],
+  "parameters": {
+    "color": "red"
+  },
+  "recommended": [
+    "Series current limiting resistor required."
+  ],
+  "constraints": {},
+  "sources": [
+    "https://www.kingbrightusa.com/images/catalog/SPEC/APT2012SRCPRV.pdf p.1"
+  ]
+}

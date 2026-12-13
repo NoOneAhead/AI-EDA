@@ -1,0 +1,114 @@
+"""Build and exercise the portable archive. Python 3.11+ standard library only.
+
+Run cargo build --release --locked first. The existing versioned archive is
+left untouched on failure. Other versions are never replaced.
+"""
+import hashlib
+import json
+import os
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import tempfile
+import tomllib
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+
+ROOT = Path(__file__).resolve().parents[1]
+VERSION = tomllib.loads((ROOT / 'Cargo.toml').read_text(encoding='utf-8'))['package']['version']
+OUTPUT = Path('output') / ('v' + VERSION)
+CASES = ['analog', 'crossing', 'filter', 'filter4', 'mcu', 'quad', 'stm32', 'stm32-v0', 'stm32-v4']
+BIN = Path('dist/aieda.exe')
+
+
+def package(dest):
+    binary = (ROOT / 'target/release/aieda.exe').read_bytes()
+    pe, = struct.unpack_from('<I', binary, 60)
+    if binary[pe:pe+6] != b'PE\0\0\x64\x86':
+        raise ValueError('Expected x86-64 PE executable')
+    entries = {BIN.as_posix(): binary}
+    patterns = ['README.md', 'CHANGELOG.md', 'docs/*.md', 'library/*.json', 'library/*.sha256',
+                'examples/*.board', 'examples/edit_session.py', 'experiments/bench_040.py',
+                'experiments/check_exports.py', 'experiments/verify_stm32.py',
+                'experiments/validate_incremental.py', f'{OUTPUT.as_posix()}/*.json',
+                f'{OUTPUT.as_posix()}/*.board', f'{OUTPUT.as_posix()}/*.png']
+    patterns.extend(f'{OUTPUT.as_posix()}/{case}/*' for case in CASES)
+    for pattern in patterns:
+        paths = list(ROOT.glob(pattern))
+        if not paths:
+            raise ValueError(f'Missing files for {pattern}')
+        for path in paths:
+            name = path.relative_to(ROOT).as_posix()
+            if path.is_symlink() or not path.is_file():
+                raise ValueError(name)
+            data = path.read_bytes()
+            if path.suffix in ('.md', '.py'):
+                data = data.replace(b'\r\n', b'\n')
+            entries[name] = data
+    with ZipFile(dest, 'w') as z:
+        for name, data in sorted(entries.items()):
+            # Stable ZIP metadata makes repeated packaging of the same inputs comparable.
+            info = ZipInfo(name)
+            info.create_system = 0
+            info.external_attr = 0x20
+            z.writestr(info, data, compress_type=ZIP_DEFLATED, compresslevel=9)
+    return len(entries)
+
+
+def smoke(archive, work):
+    bundle = work / 'portable'
+    with ZipFile(archive) as z:
+        assert z.testzip() is None
+        z.extractall(bundle)
+    env = os.environ.copy()
+    for name in ('AIEDA_LIBRARY', 'CARGO_MANIFEST_DIR', 'PYTHONPATH'):
+        env.pop(name, None)
+    env['PATH'] = str(Path(os.environ['SYSTEMROOT']) / 'System32')
+
+    def run(*args):
+        return subprocess.check_output(args, cwd=work, env=env, timeout=180)
+
+    exe = bundle / BIN
+    assert run(exe, '-V').decode().strip() == 'aieda ' + VERSION
+    names = json.loads(run(exe, 'catalog', 'list'))['devices']
+    for mpn in names:
+        assert json.loads(run(exe, 'catalog', mpn))['mpn'] == mpn
+    run(sys.executable, '-I', '-S', bundle / 'examples/edit_session.py')
+    print(f'Validated {len(names)} models and the stdio MCP session')
+    total = 0
+    for case in CASES:
+        src, _, variant = case.partition('-v')
+        expected = bundle / OUTPUT / case
+        actual = work / case
+        extra = ['--variant', variant] if variant else []
+        assert json.loads(run(exe, 'verify', expected))['status'] == 'pass'
+        run(exe, 'export', bundle / 'examples' / (src + '.board'), *extra, '--out', actual, '--views')
+        assert json.loads(run(exe, 'verify', actual))['status'] == 'pass'
+        assert sorted(p.name for p in expected.iterdir()) == sorted(p.name for p in actual.iterdir())
+        for p in actual.iterdir():
+            assert p.read_bytes() == (expected / p.name).read_bytes(), (case, p.name)
+            total += 1
+        print(case, 'identical')
+    print(f'{total} export files reproduced byte for byte')
+
+
+def main():
+    if not __debug__ or os.name != 'nt':
+        raise SystemExit('Run on Windows with assertions enabled')
+    dist = ROOT / 'dist'
+    dist.mkdir(exist_ok=True)
+    name = f'AI-EDA-v{VERSION}-windows-x64.zip'
+    with tempfile.TemporaryDirectory(dir=dist) as build, tempfile.TemporaryDirectory() as temp:
+        archive = Path(build) / name
+        count = package(archive)
+        smoke(archive, Path(temp))
+        digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+        target = ROOT / BIN
+        if not target.exists() or target.read_bytes() != (Path(temp) / 'portable' / BIN).read_bytes():
+            target.write_bytes((Path(temp) / 'portable' / BIN).read_bytes())
+        archive.replace(dist / name)
+        print(name, count, 'files', (dist / name).stat().st_size, 'bytes', digest)
+
+
+if __name__ == '__main__':
+    main()

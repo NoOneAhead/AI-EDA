@@ -190,6 +190,8 @@ fn read(data: &str, type_id: usize) -> Res<Vec<Mark>> {
 
 pub fn verify(b: &Board, files: &Files) -> Res<Vec<i32>> {
     let mut top = vec![];
+    let mut tracks = vec![];
+    let mut vias = vec![];
     let mut art = Artwork {
         holes: drill(&files[CAM[6]])?,
         ..Default::default()
@@ -207,6 +209,9 @@ pub fn verify(b: &Board, files: &Files) -> Res<Vec<i32>> {
         .any(|&(_, d)| !b.rules.vias || d != b.rules.drill)
     {
         return Err("E_HOLE unexpected via".into());
+    }
+    for &(at, _) in &extras {
+        check::via(b, at)?;
     }
     for (k, file) in CAM[..6].iter().enumerate() {
         let marks = read(&files[*file], k)?;
@@ -226,9 +231,10 @@ pub fn verify(b: &Board, files: &Files) -> Res<Vec<i32>> {
             .pads
             .iter()
             .filter(|p| p.layers() & l != 0 && !(k == 4 && p.round))
-            .map(|p| {
-                let extend = if matches!(k, 2 | 3) { 100 } else { 0 };
-                Mark::Flash(p.at, p.round, Pt(p.size.0 + extend, p.size.1 + extend))
+            .flat_map(|p| {
+                p.openings(k)
+                    .into_iter()
+                    .map(|(at, size)| Mark::Flash(at, p.round, size))
             })
             .collect();
         if k >= 2 {
@@ -261,13 +267,21 @@ pub fn verify(b: &Board, files: &Files) -> Res<Vec<i32>> {
                     };
                     expected.swap_remove(i);
                     if round {
+                        if extras.iter().any(|v| v.0 == at) {
+                            if b.constraints.blocked(Shape::circle(at, size.0), false) {
+                                return Err("E_KEEP_ROUTE via".into());
+                            }
+                            if l == 1 {
+                                vias.push((art.copper.len(), at))
+                            }
+                        }
                         Shape::circle(at, size.0)
                     } else {
                         Shape::rect(at, size)
                     }
                 }
                 Mark::Line(a, z, d) => {
-                    if d != b.rules.width {
+                    if d != b.rules.width && (pouring || !b.nets.keys().any(|n| b.width(n) == d)) {
                         return Err("E_WIDTH changed track width".into());
                     }
                     let Pt(dx, dy) = a.minus(z);
@@ -283,7 +297,14 @@ pub fn verify(b: &Board, files: &Files) -> Res<Vec<i32>> {
                     if !pouring && l == 1 && !b.electrical.links.is_empty() {
                         top.push((a, z));
                     }
-                    Shape::stroke(a, z, d)
+                    let s = Shape::stroke(a, z, d);
+                    if b.constraints.blocked(s, false) {
+                        return Err("E_KEEP_ROUTE stroke".into());
+                    }
+                    if !pouring {
+                        tracks.push((art.copper.len(), a, z, l, d))
+                    }
+                    s
                 }
             };
             art.push(shape, l);
@@ -292,6 +313,30 @@ pub fn verify(b: &Board, files: &Files) -> Res<Vec<i32>> {
             return Err(format!("E_PAD missing flashes in {file}"));
         }
     }
-    check::verify(b, &art)?;
+    let labels = check::verify(b, &art)?;
+    let mut routes: BTreeMap<String, Route> = b
+        .nets
+        .keys()
+        .map(|n| (n.clone(), Route::default()))
+        .collect();
+    for (i, p) in vias {
+        routes
+            .get_mut(&labels[i])
+            .ok_or("E_VIA unexpected via")?
+            .vias
+            .push(p);
+    }
+    for (i, x, y, l, w) in tracks {
+        let n = &labels[i];
+        if b.width(n) != w {
+            return Err(format!("E_WIDTH {n} expected {} got {w}", b.width(n)));
+        }
+        routes
+            .get_mut(n)
+            .ok_or("E_TRACK on NC")?
+            .lines
+            .push((x, y, l));
+    }
+    b.constraints.evaluate(&routes)?;
     crate::erc::measure(b, top.into_iter())
 }

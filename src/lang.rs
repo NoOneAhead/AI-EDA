@@ -54,7 +54,7 @@ fn coords(s: &str) -> Res<Pt> {
     let (x, y) = pair(s, ',')?;
     Ok(Pt(dimension(x)?, dimension(y)?))
 }
-fn quoted(s: &str) -> Res<String> {
+pub(crate) fn quoted(s: &str) -> Res<String> {
     let val = s
         .trim()
         .strip_prefix('"')
@@ -86,6 +86,13 @@ fn parse_rules(s: &str) -> Res<Rules> {
             "edge" => r.edge = dimension(v)?,
             "via" => r.via = dimension(v)?,
             "drill" => r.drill = dimension(v)?,
+            "strategy" => {
+                r.optimize = match v {
+                    "balanced" => true,
+                    "classic" => false,
+                    _ => return Err("E_RULE strategy=classic|balanced".into()),
+                }
+            }
             "angles" => {
                 r.diagonal = match v {
                     "45" => true,
@@ -195,15 +202,23 @@ pub fn erc(text: &str) -> Res<serde_json::Value> {
     let b = compile(text, true)?;
     Ok(b.electrical.report(&b, None))
 }
-fn compile(text: &str, logic_only: bool) -> Res<Board> {
+pub(crate) fn compile(text: &str, logic_only: bool) -> Res<Board> {
+    timed(text, logic_only, &mut serde_json::Value::Null)
+}
+pub fn timed(text: &str, logic_only: bool, timing: &mut serde_json::Value) -> Res<Board> {
+    let start = std::time::Instant::now();
     use crate::{catalog, erc, modules};
     if text.len() > 131072 {
         return Err("E_LIMIT source exceeds 128 KiB".into());
     }
     let text = modules::expand(text.trim_start_matches('\u{feff}'))?;
     let mut explicit = vec![];
+    let mut assigned = vec![];
+    let mut locks = BTreeMap::new();
     let mut b = Board {
         electrical: Default::default(),
+        poses: Default::default(),
+        constraints: Default::default(),
         name: String::new(),
         size: Pt(0, 0),
         rules: Rules::default(),
@@ -226,7 +241,22 @@ fn compile(text: &str, logic_only: bool) -> Res<Board> {
             continue;
         }
         let mut parse_line = || -> Res<()> {
-            if let Some(s) = s.strip_prefix("board ") {
+            if b.constraints.parse_line(s)? {
+                return Ok(());
+            }
+            if let Some(s) = s.strip_prefix("pose ") {
+                let (key, rhs) = pair(s, '=')?;
+                let (xy, r) = rhs.rsplit_once(',').ok_or("E_POSE x,y,rotation")?;
+                let rot = r
+                    .trim()
+                    .parse::<i32>()
+                    .map_err(|_| "E_ROTATION expected quarter turn")?;
+                if !matches!(rot, 0 | 90 | 180 | 270)
+                    || locks.insert(ident(key)?, (coords(xy)?, rot)).is_some()
+                {
+                    return Err("E_POSE duplicate or invalid rotation".into());
+                }
+            } else if let Some(s) = s.strip_prefix("board ") {
                 if !b.name.is_empty() {
                     return Err("E_BOARD duplicate board".into());
                 }
@@ -237,13 +267,16 @@ fn compile(text: &str, logic_only: bool) -> Res<Board> {
                 if call(layers, "layers")? != "2" {
                     return Err("E_LAYERS two layers supported".into());
                 }
+            } else if let Some(s) = s.strip_prefix("bypass ") {
+                let (c, v) = pair(s, '=')?;
+                assigned.push((c.to_owned(), v.to_owned()));
             } else if let Some(s) = s.strip_prefix("pin ") {
                 let (id, rule) = pair(s, '=')?;
                 explicit.push((id.to_string(), erc::Role::parse(rule)?));
             } else if let Some(s) = s.strip_prefix("footprint ") {
                 let (k, v) = pair(s, '=')?;
                 let name = ident(k)?;
-                if k == catalog::TINY.package
+                if k == "SOIC8_SN"
                     || k.starts_with("HDR")
                     || footprint::legacy(k)
                     || footprint::builtin(k).is_some()
@@ -311,10 +344,14 @@ fn compile(text: &str, logic_only: bool) -> Res<Board> {
                     }
                     if rhs.starts_with("device(") {
                         let (mpn, ops) = pair(rhs, '|')?;
-                        let d = catalog::lookup(&quoted(call(mpn, "device")?)?)?;
-                        let model =
-                            BTreeMap::from([(d.package.to_owned(), Pattern::parse(d.geometry)?)]);
-                        let proto = format!("part(\"{}\", \"{}\") | {ops}", d.package, d.mpn);
+                        let name = quoted(call(mpn, "device")?)?;
+                        let d = match b.electrical.models.get(&name) {
+                            Some(m) => m.clone(),
+                            None => catalog::load(&name, false)?,
+                        };
+                        let model = BTreeMap::from([(d.package.clone(), d.pattern.clone())]);
+                        let value = d.raw["parameters"]["value"].as_str().unwrap_or(&d.mpn);
+                        let proto = format!("part(\"{}\", \"{}\") | {ops}", d.package, value);
                         parts.push(part(lhs, &proto, &model)?);
                         b.electrical.register(lhs, d);
                     } else {
@@ -356,7 +393,9 @@ fn compile(text: &str, logic_only: bool) -> Res<Board> {
             }
         }
     }
-    if logic_only || b.electrical.active() || !explicit.is_empty() {
+    timing["parse_ns"] = serde_json::json!(start.elapsed().as_nanos());
+    let start = std::time::Instant::now();
+    if logic_only || b.electrical.active() || !explicit.is_empty() || !assigned.is_empty() {
         for (p, _) in &parts {
             b.parts.push(p.clone());
             b.pads.extend(footprint::geometry(p).0);
@@ -365,7 +404,7 @@ fn compile(text: &str, logic_only: bool) -> Res<Board> {
             }
         }
         bind(&mut b, &wiring)?;
-        erc::analyze(&mut b, explicit)?;
+        erc::analyze(&mut b, explicit, assigned)?;
         if logic_only {
             return Ok(b);
         }
@@ -374,7 +413,9 @@ fn compile(text: &str, logic_only: bool) -> Res<Board> {
         b.pads.clear();
         b.nets.clear();
     }
-    place::solve(&mut b, parts, &wiring)?;
+    timing["erc_ns"] = serde_json::json!(start.elapsed().as_nanos());
+    let start = std::time::Instant::now();
+    place::solve(&mut b, parts, &wiring, locks)?;
     for (a, z, d) in &b.checks {
         let d2 = b.pad(a)?.at.d2(b.pad(z)?.at);
         if d2 > i64::from(*d).pow(2) {
@@ -385,6 +426,8 @@ fn compile(text: &str, logic_only: bool) -> Res<Board> {
         }
     }
     bind(&mut b, &wiring)?;
+    b.constraints.validate(&b)?;
+    timing["placement_ns"] = serde_json::json!(start.elapsed().as_nanos());
     Ok(b)
 }
 

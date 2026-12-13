@@ -38,6 +38,8 @@ impl Snapshot {
             report["erc"] = json!(b.electrical.status());
             report["bypass_pairs"] = json!(b.electrical.links.len())
         }
+        report["cost"] = self.cost();
+        report["constraints"] = json!({"hard":"pass","soft_penalty_um":b.constraints.evaluate(&d.routes).expect("checked").0});
         report
     }
     pub fn inspect(&self, target: Option<&str>) -> Res<Value> {
@@ -88,7 +90,7 @@ impl Snapshot {
             if let Some(pins) = b.nets.get(id) {
                 let r = &self.d.routes[id];
                 return Ok(
-                    json!({"net":id,"pins":pins.iter().map(|i|&b.pads[*i].id).collect::<Vec<_>>(),
+                    json!({"net":id,"width_um":b.width(id),"gap_um":b.gap(id),"class":b.constraints.class(id).map(|c|&c.name),"pins":pins.iter().map(|i|&b.pads[*i].id).collect::<Vec<_>>(),
                     "vias":r.vias.len(),"segments":r.lines.len(),"length_um":r.length(),
                     "segments_um":r.lines.iter().map(|(a,z,l)|[a.0,a.1,z.0,z.1,*l as i32]).collect::<Vec<_>>(),
                     "vias_um":r.vias.iter().map(|p|[p.0,p.1]).collect::<Vec<_>>()}),
