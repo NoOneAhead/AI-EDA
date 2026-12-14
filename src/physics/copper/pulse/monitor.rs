@@ -114,6 +114,10 @@ fn measure(
     let b = &m["boundary"];
     let a = &m["amp"];
     let sh = &m["shunt"];
+    let leg = &q["phases"][phase];
+    let sensor = leg["instrument"].as_str();
+    let inline = matches!(sensor, Some("inline" | "hall"));
+    let hall = sensor == Some("hall");
     let base = 4 + phase * 10;
     let nominal = pos(sh, "r")?;
     if (nominal - pos(q, "shunt_ohm")?).abs() > 1e-12 {
@@ -125,7 +129,11 @@ fn measure(
     if sign.abs() > 1. {
         return Err(invalid("corner sign"));
     }
-    let gain = gain0 * (1. + sign * rf::nonnegative(a, "gain_limit")?);
+    let gain = gain0
+        * (1.
+            + sign
+                * (rf::nonnegative(a, "gain_limit")?
+                    + temp.abs() * real(a, "gain_ppm", 0.)? * 1e-6));
     let r = nominal
         * (1. + sign * rf::nonnegative(sh, "tolerance")?)
         * (1. + temp * num(sh, "ppm")? * 1e-6);
@@ -140,8 +148,21 @@ fn measure(
         * positive(real(corner, "pickup_scale", 1.)?, "pickup")?;
     let cm_fraction = rf::nonnegative(m, "cm_fraction")?;
     let shunt_l = pos(q, "shunt_h")?;
-    let dc = 10f64.powf(-num(a, "cmrr_db")? / 20.);
-    let hf = 10f64.powf(-num(m, "cm_hf_db")? / 20.);
+    let dc = if hall {
+        0.
+    } else {
+        10f64.powf(-num(a, "cmrr_db")? / 20.)
+    };
+    let (vmin, vmax) = (real(a, "cm_min_v", -1e6)?, real(a, "cm_max_v", 1e6)?);
+    if vmin >= vmax {
+        return Err(invalid("common mode range"));
+    }
+    let mut outside = 0usize;
+    let hf = if hall {
+        0.
+    } else {
+        10f64.powf(-num(m, "cm_hf_db")? / 20.)
+    };
     let pole = 1. / (2. * PI * pos(m, "cm_pole_hz")?);
     let offset = sign
         * (rf::nonnegative(a, "offset_limit_v")?
@@ -158,6 +179,9 @@ fn measure(
         return Err(invalid("incomplete acquisition"));
     }
     let mut cm_lp = rows[0][base + 1] * r * 0.5;
+    if inline {
+        cm_lp += rows[0][base] - rows[0][2];
+    }
     let init = r * rows[0][base + 1] + offset + dc * cm_lp;
     let x = vref + ref_bias + gain * init;
     let mut z = Chain {
@@ -211,7 +235,17 @@ fn measure(
                 && (requested.is_empty() || p[0] < origin + budget && next > 0);
             let i = t[base + 1];
             let current = 0.5 * (i + p[base + 1]);
-            let cm = current * r * 0.5 + t[2] * cm_fraction;
+            let cm = current * r * 0.5
+                + t[2] * cm_fraction
+                + if inline {
+                    t[base] - t[2]
+                } else if sensor == Some("bus") {
+                    t[1] - t[2]
+                } else {
+                    0.
+                };
+            let in_range = (vmin..=vmax).contains(&cm);
+            outside += usize::from(final_pass && !in_range);
             common_min = common_min.min(cm);
             common_max = common_max.max(cm);
             cm_lp = follow(cm_lp, cm, dt, pole);
@@ -221,8 +255,19 @@ fn measure(
                 let k = 4 + 10 * (j / 3) + 3 + j % 3;
                 induced -= coupling * (t[k] - p[k]) / dt
             }
-            let capacitive = (filter.ri + pos(m, "source_ohm")?) * c * (t[base] - p[base]) / dt;
-            let spike = shunt_l * (i - p[base + 1]) / dt;
+            if hall {
+                induced = 0.;
+            }
+            let capacitive = if hall {
+                0.
+            } else {
+                (filter.ri + pos(m, "source_ohm")?) * c * (t[base] - p[base]) / dt
+            };
+            let spike = if hall {
+                0.
+            } else {
+                shunt_l * (i - p[base + 1]) / dt
+            };
             let physical = current * r + induced + capacitive + spike;
             let limited = physical.clamp(-clamp, clamp);
             clamps += usize::from(final_pass && limited != physical);
@@ -263,7 +308,12 @@ fn measure(
                 err.abs() <= lsb / 2. && z.recover == 0. && z.hold >= 0. && z.hold <= adc;
             if !requested.is_empty() {
                 let low = t[base + 6] >= 4.5 && t[base + 7] < 1.;
-                let observable = low && (i + t[base + 2]).abs() <= pos(m, "observable_a")?;
+                let observable = in_range
+                    && match sensor {
+                        Some("inline" | "hall") => true,
+                        Some("absent" | "bus") => false,
+                        _ => low && (i + t[base + 2]).abs() <= pos(m, "observable_a")?,
+                    };
                 let available = next > 0 && t[0] <= origin + budget + 1e-18;
                 if observable {
                     observable_s += dt;
@@ -307,6 +357,22 @@ fn measure(
                     let valid =
                         continuous && available && observable && width + 1e-18 >= min_window;
                     samples.push(json!({"time_s":wanted,"origin_s":origin,"phase_a":t[base+2],"shunt_a":i,"direction":t[base+2].signum(),"observable":observable,"differential_v":physical,"common_v":cm,"input_v":z.input,"amplifier_v":z.amp,"adc_v":z.output,"hold_v":z.hold,"code":(digital/lsb).floor() as u64,"interference_v":switch,"gain_v":i*nominal*(gain-gain0),"drift_v":gain*(i*nominal*(1.+sign*rf::nonnegative(sh,"tolerance")?)*temp*num(sh,"ppm")?*1e-6+sign*rf::nonnegative(a,"drift_v_c")?*temp.abs()),"settling_lsb":err/lsb,"phase_error_a":(digital-vref)/(gain0*nominal)+t[base+2],"width_s":width,"valid":valid,"status":if valid{"valid"}else{status}}));
+                    if let Some(kind) = sensor {
+                        let value = samples.last_mut().unwrap();
+                        let k = gain0 * nominal;
+                        let delta = gain * i * (r - nominal);
+                        let tol = i * gain * nominal * sign * rf::nonnegative(sh, "tolerance")?;
+                        let vtemp = sign * rf::nonnegative(a, "drift_v_c")? * temp.abs();
+                        value["budget_a"] = json!({"path":i+t[base+2],"gain":i*nominal*(gain-gain0)/k,"shunt":tol/k,"offset":gain*(offset-vtemp)/k,"drift":(delta-tol+gain*vtemp)/k,"common":gain*dc*cm/k,"reference":ref_bias/k,"clean_settling":(clean.hold-desired)/k,"interference":switch/k,"adc":(digital-z.hold)/k});
+                        value["instant_v"] = json!({"magnetic":induced,"capacitive":capacitive,"cm_hf":cm_fast,"shunt_l":spike,"reference":ref_v,"settling":err});
+                        value["instrument"] = json!(kind);
+                        value["direct"] = json!(match kind {
+                            "absent" => "none",
+                            "bus" => "input current",
+                            "low" => "low branch",
+                            _ => "negative phase current",
+                        });
+                    }
                 }
             }
             if next > 0 {
@@ -381,6 +447,9 @@ fn measure(
     windows.push(json!({"event_s":origin,"until_s":rows.last().unwrap()[0],"ongoing_s":start,"first_valid_s":first}));
     let end = deadline.ok_or("E_SAMPLE resolution")?;
     let mut v = json!({"phase":phase,"peak_v":maxima[0],"inductive_v":maxima[1],"shunt_spike_v":maxima[2],"capacitive_v":maxima[3],"hf_cm_v":maxima[4],"kick_v":maxima[5],"amp_v":maxima[6],"output_v":maxima[7],"cm_range_v":[common_min,common_max],"clipped_steps":clamps,"overload_steps":hits,"first_window_s":final_ok,"deadline":end,"met":final_ok.is_some()&&end["valid"]==true,"lsb_v":lsb});
+    if sensor.is_some() {
+        v["outside_cm_steps"] = json!(outside);
+    }
     if !requested.is_empty() {
         if width >= min_window {
             min_width = min_width.min(width)

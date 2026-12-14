@@ -48,6 +48,47 @@ fn subset(v: &Value, index: &[usize], kinds: Vec<&str>) -> Value {
     };
     json!({"kinds":kinds,"l_h":take("l_h"),"r_ohm":take("r_ohm")})
 }
+fn in_line(leg: &Value) -> bool {
+    matches!(leg["instrument"].as_str(), Some("inline" | "hall"))
+}
+fn check_path(s: &Snapshot, leg: &Value) -> Res<()> {
+    let b = &leg["bind"];
+    let net = |id: &str| {
+        s.d.board
+            .pads
+            .iter()
+            .find(|p| p.id == id)
+            .map(|p| p.net.as_str())
+            .filter(|n| !n.is_empty())
+            .ok_or("E_TRANSDUCER pad")
+    };
+    let sensor = string(b, "sense_shunt")?;
+    let terminal = net(string(b, "terminal")?)?;
+    let sw = string(leg, "switch_net")?;
+    let pin = |j| net(&format!("{sensor}.{j}"));
+    let topology = string(leg, "instrument")?;
+    let ok = match topology {
+        "inline" => pin(1)? == terminal && pin(2)? == sw && sw != terminal,
+        "hall" => {
+            pin(1)? == terminal
+                && pin(2)? == terminal
+                && pin(3)? == sw
+                && pin(4)? == sw
+                && sw != terminal
+        }
+        "low" | "absent" => {
+            pin(1)? == net(&format!("{}.1", string(b, "low")?))?
+                && pin(2)? == string(b, "ground")?
+                && terminal == sw
+        }
+        "bus" => pin(1)? == string(b, "feed")? && pin(2)? == string(b, "bus")? && terminal == sw,
+        _ => false,
+    };
+    if !ok {
+        return Err(invalid("transducer port mismatch"));
+    }
+    Ok(())
+}
 pub(super) fn run(q: &Value) -> V {
     let s = assemble(q)?;
     let phases = list(q, "phases", 3)?;
@@ -65,10 +106,14 @@ pub(super) fn run(q: &Value) -> V {
         z["bind"] = leg["bind"].clone();
         z["loops"] = leg["loops"].clone();
         feedback::binding(&z, &s)?;
+        if leg.get("instrument").is_some() {
+            check_path(&s, leg)?;
+        }
         if let Some(m) = q.get("monitor") {
             for (key, spec) in [("sense_amp", "amp"), ("sense_shunt", "shunt")] {
                 let site = string(&leg["bind"], key)?;
-                let mpn = string(&m[spec], "mpn")?;
+                let component = leg.get(spec).unwrap_or(&m[spec]);
+                let mpn = string(component, "mpn")?;
                 if !s
                     .d
                     .board
@@ -178,6 +223,9 @@ pub(super) fn run(q: &Value) -> V {
             if matches!(id, "input" | "supply_r" | "load" | "drive_supply") {
                 continue;
             }
+            if id == "shunt" && in_line(leg) {
+                continue;
+            }
             let mut p = orig.clone();
             let name = format!("{i}{id}");
             if let Some(j) = ids.iter().position(|&x| x == id) {
@@ -188,6 +236,7 @@ pub(super) fn run(q: &Value) -> V {
                 if let Some(x) = orig[key].as_str() {
                     p[key] = json!(match x {
                         "bus" | "vraw" => x.to_owned(),
+                        "kelvin" if in_line(leg) => "gnd".into(),
                         "0" => "gnd".into(),
                         _ => format!("{i}{x}"),
                     })
@@ -201,21 +250,46 @@ pub(super) fn run(q: &Value) -> V {
         let mut add = |a: &str, k: &str, p: &str, n: &str, x: f64| {
             parts.push(branch(&format!("{i}{a}"), k, &format!("{i}{p}"), n, x))
         };
-        add(
-            "shunt_l",
-            "L",
-            "kelvin",
-            &format!("{i}sh"),
-            pos(q, "shunt_h")?,
-        );
-        add("phase", "L", "sw", &format!("{i}lr"), pos(leg, "load_h")?);
-        add(
-            "load_r",
-            "R",
-            "lr",
-            &format!("{i}emf"),
-            pos(leg, "load_ohm")?,
-        );
+        // The winding and the inline sensor share one series flux state.
+        if in_line(leg) {
+            add(
+                "phase",
+                "L",
+                "sw",
+                &format!("{i}lr"),
+                pos(leg, "load_h")? + pos(q, "shunt_h")?,
+            );
+            add(
+                "shunt",
+                "R",
+                "lr",
+                &format!("{i}after"),
+                pos(q, "shunt_ohm")?,
+            );
+            add(
+                "load_r",
+                "R",
+                "after",
+                &format!("{i}emf"),
+                pos(leg, "load_ohm")?,
+            );
+        } else {
+            add(
+                "shunt_l",
+                "L",
+                "kelvin",
+                &format!("{i}sh"),
+                pos(q, "shunt_h")?,
+            );
+            add("phase", "L", "sw", &format!("{i}lr"), pos(leg, "load_h")?);
+            add(
+                "load_r",
+                "R",
+                "lr",
+                &format!("{i}emf"),
+                pos(leg, "load_ohm")?,
+            );
+        }
         add("back", "V", "emf", "star", num(leg, "emf_v")?);
         mutual.push(index[i][3])
     }
@@ -250,7 +324,7 @@ pub(super) fn run(q: &Value) -> V {
             legs.push((
                 circuit.ids[&format!("{i}sw")],
                 circuit.ids[&format!("{i}lr")],
-                0.001 / pos(z, "load_h")?,
+                0.001 / (pos(z, "load_h")? + if in_line(z) { pos(q, "shunt_h")? } else { 0. }),
             ));
         }
         circuit.star = Some((circuit.ids["star"], legs));
@@ -276,7 +350,7 @@ pub(super) fn run(q: &Value) -> V {
         "input_a".to_owned(),
     ];
     let mut terms = vec![];
-    for i in 0..3 {
+    for (i, leg) in phases.iter().enumerate() {
         for k in [
             "sw_v",
             "shunt_a",
@@ -294,6 +368,11 @@ pub(super) fn run(q: &Value) -> V {
         for k in [
             "sw", "@shunt_l", "@phase", "@comm", "@lo_gate", "@hi_gate", "g", "hg", "d", "hd", "s",
         ] {
+            let k = if in_line(leg) && k == "@shunt_l" {
+                "@phase"
+            } else {
+                k
+            };
             let node = if let Some(b) = k.strip_prefix('@') {
                 format!("@{i}{b}")
             } else {
@@ -333,11 +412,17 @@ pub(super) fn run(q: &Value) -> V {
         row[1] = v[circuit.ids["bus"]];
         row[2] = v[circuit.ids["gnd"]];
         row[3] = v[branch_i];
-        for i in 0..3 {
+        for (i, leg) in phases.iter().enumerate() {
             let x = |j: usize| v[terms[11 * i + j]];
             let k = 4 + 10 * i;
             for j in 0..6 {
                 row[k + j] = x(j)
+            }
+            if in_line(leg) {
+                row[k + 1] = -row[k + 2];
+            }
+            if leg["instrument"] == "bus" {
+                row[k + 1] = row[3];
             }
             row[k + 6] = x(6) - x(10);
             row[k + 7] = x(7) - x(0);

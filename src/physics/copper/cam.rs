@@ -100,7 +100,29 @@ fn gerber(mut r: Vec<&Vec<IP>>) -> String {
     }
     s + "M02*\n"
 }
-pub(super) fn emit(path: &Path, d: &Design, c: &Copper, g: &Value) -> Res<()> {
+pub(super) fn emit(
+    path: &Path,
+    d: &Design,
+    c: &Copper,
+    g: &Value,
+    mounting: Option<&Value>,
+) -> Res<()> {
+    let mut bottom = BTreeSet::new();
+    if let Some(spec) = mounting {
+        let a = spec["tht_bottom"].as_array().ok_or("E_CAM tht_bottom")?;
+        for id in a {
+            let id = id.as_str().ok_or("E_CAM part")?;
+            if !bottom.insert(id)
+                || !d
+                    .board
+                    .pads
+                    .iter()
+                    .any(|p| p.drill > 0 && p.id.split_once('.').is_some_and(|(r, _)| r == id))
+            {
+                return Err(invalid("unique through-hole assembly reference"));
+            }
+        }
+    }
     let b = &d.board;
     let mut files = BTreeMap::new();
     for l in 1..=b.stack.count() {
@@ -132,7 +154,13 @@ pub(super) fn emit(path: &Path, d: &Design, c: &Copper, g: &Value) -> Res<()> {
                 format!("Mask{l}.gbr"),
                 crate::fab::film(d, if l == 1 { 2 } else { 3 }, l),
             );
-            files.insert(format!("Paste{l}.gbr"), crate::fab::film(d, 4, l));
+            // Never rewrite a versioned historical CAM manifest. Explicit assembly
+            // requests label both stencil faces, including an empty bottom film.
+            let mut paste = crate::fab::film(d, 4, l);
+            if mounting.is_some() && l != 1 {
+                paste = paste.replacen("Paste,Top", "Paste,Bot", 1)
+            }
+            files.insert(format!("Paste{l}.gbr"), paste);
         } else {
             let mut mask = crate::fab::Film::new(format!("Soldermask,{side}"), true);
             let mut paste = crate::fab::Film::new(format!("Paste,{side}"), false);
@@ -172,7 +200,11 @@ pub(super) fn emit(path: &Path, d: &Design, c: &Copper, g: &Value) -> Res<()> {
             p.center.0 as f64 / 1000.,
             p.center.1 as f64 / 1000.,
             p.rot,
-            if p.face > 1 { "Bottom" } else { "Top" },
+            if p.face > 1 || bottom.contains(p.id.as_str()) {
+                "Bottom"
+            } else {
+                "Top"
+            },
             if tht { "THT" } else { "SMT" }
         )
         .unwrap();

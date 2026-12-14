@@ -281,7 +281,7 @@ fn evaluate(snap: &mut Snapshot, q: &Value, out: Option<&Path>, cache: &mut Cach
         if result["ok"] != true {
             return Err("E_CAM unconverged".into());
         }
-        cam::emit(out, &snap.d, c, &geometry)?;
+        cam::emit(out, &snap.d, c, &geometry, q.get("mounting"))?;
     }
     result["compute_us"] = json!(now.elapsed().as_micros());
     Ok(result)

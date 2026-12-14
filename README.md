@@ -1,8 +1,27 @@
-# AI-EDA 0.27.0
+# AI-EDA 0.28.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 完整包、精简包、器件库与波形包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.27.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+[Windows x64 完整包、精简包、器件库与波形包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+
+## 0.28 · 从失败证据重新设计硬件
+
+[离线交互审查](output/v0.28.0/review.html) · [系统架构与模型](docs/architecture-028.md) · [CLI、DSL、MCP](docs/protocol-028.md) · [七组工程和限制](docs/validation-028.md) · [性能与回归](docs/performance-028.md) · [复验与重建](docs/replay-028.md)
+
+引擎把硬件需求绑定到计算结果，指出失败条件、关联端口和证据，再按规则提出可回滚的电路和 PCB 修改。每条候选保留独立变更、受影响模块、风险与实算结果。新增动态故障链、额定审核、电源树、回馈能量、长时外部激励和每轮局部细化的电热反馈。
+
+**软件通过发布检查，伺服整机尚未合格。** 旧厚铜板有 24 个有效点超过 0.10 A。固定原 1,080 点后，联合通过从 266 点提高到追加 AD8410A 候选的 900 点，三相同时从 48/360 提高到 240/360。该候选的板温升峰值为 19.963 K，局部网格跨度 0.336 K。仍有采样时序、长时电流、保护响应、SOA、真实 BOM 和装配问题。未通电、制造或认证。
+
+完整与精简 Windows x64 包均可从解压根目录运行以下命令。`ok` 表示调用处理结果，完整工程是否通过要检查 `summary.status`。
+
+```powershell
+.\dist\aieda.exe -V
+.\dist\aieda.exe hdi examples/repair28/assembly.json
+.\dist\aieda.exe hdi examples/repair28/qualify.json
+.\dist\aieda.exe hdi examples/repair28/repair.json
+```
+
+[修订版板源及输出](output/v0.28.0/F/revised/) · [追加候选](output/v0.28.0/F/follow/) · [冻结后迁移](output/v0.28.0/G/) · [硬件验收](output/v0.28.0/verification.json) · [软件验证](output/v0.28.0/acceptance.json)
 
 ## 0.27 · 多板系统与周期稳态
 

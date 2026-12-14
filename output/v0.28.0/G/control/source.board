@@ -1,0 +1,137 @@
+board ctrl = rect(122mm,72mm) | layers(6)
+rules grid=0.125mm width=0.2mm gap=0.15mm edge=0.4mm via=0.6mm drill=0.3mm angles=45 strategy=balanced
+variant = 4
+layer L1 signal ref=L2
+layer L2 ground net=GND
+layer L3 signal ref=L2
+layer L4 signal ref=L5
+layer L5 power net=V33
+layer L6 signal ref=L2
+class rail power width=0.25mm gap=0.15mm = V33,GND,V5
+footprint MCU = lqfp(48,0.5mm,8.5mm,1.2mm,0.3mm)
+footprint REG = sot(5,0.95mm,2.60mm,1.10mm,0.60mm)
+footprint H3 = header(1,3,2.54mm,1.7mm,1.02mm)
+footprint H4 = header(1,4,2.54mm,1.7mm,1.02mm)
+footprint H5 = header(1,5,2.54mm,1.7mm,1.02mm)
+footprint H8 = header(1,8,2.54mm,1.7mm,1.02mm)
+footprint X8 = chip(4.3mm,1.9mm,2.6mm,6.2mm,3.7mm)
+footprint OP = soic(4,2.54mm,9.4mm,2.2mm,1.3mm)
+footprint R25 = chip(5.5mm,1.6mm,3.2mm,6.4mm,3.2mm)
+footprint MATJ0 = header(1,4,2.54mm,1.7mm,1.02mm)
+footprint MATJ1 = header(1,4,2.54mm,1.7mm,1.02mm)
+footprint MATJ2 = header(1,4,2.54mm,1.7mm,1.02mm)
+footprint MATJX = header(1,8,2.54mm,1.7mm,1.02mm)
+manufacture {"holes":[{"id":"MT0","type":"NPTH","at":[4000,4000],"diameter":3200,"guard":5800},{"id":"MT1","type":"NPTH","at":[118000,16000],"diameter":3200,"guard":5800},{"id":"MT2","type":"NPTH","at":[4000,47000],"diameter":3200,"guard":5800},{"id":"MT3","type":"NPTH","at":[118000,62000],"diameter":3200,"guard":5800}]}
+keepout place 1mm,1mm,7mm,7mm
+keepout route 1mm,1mm,7mm,7mm
+keepout place 115mm,13mm,121mm,19mm
+keepout route 115mm,13mm,121mm,19mm
+keepout place 1mm,44mm,7mm,50mm
+keepout route 1mm,44mm,7mm,50mm
+keepout place 115mm,59mm,121mm,65mm
+keepout route 115mm,59mm,121mm,65mm
+J0 = part("MATJ0", "SSW-104-01-G-S") | at(15mm,8mm)
+J1 = part("MATJ1", "SSW-104-01-G-S") | at(49mm,8mm)
+J2 = part("MATJ2", "SSW-104-01-G-S") | at(83mm,8mm)
+JX = part("MATJX", "SSW-108-01-G-S") | at(106mm,7mm)
+MC = part("MCU", "STM32F103C8T6") | auto(49mm,20mm,73mm,44mm)
+CMC = part("C0805", "C2012X7R2A104K125AA") | near(MC.1,max=9mm)
+CM9 = part("C0805", "C2012X7R2A104K125AA") | near(MC.9,max=9mm)
+CM24 = part("C0805", "C2012X7R2A104K125AA") | near(MC.24,max=9mm)
+CM36 = part("C0805", "C2012X7R2A104K125AA") | near(MC.36,max=9mm)
+CM48 = part("C0805", "C2012X7R2A104K125AA") | near(MC.48,max=9mm)
+CAV = part("C0805", "C2012X7R1C105K125AB") | near(MC.9,max=9mm)
+X1 = part("X8", "ABM7-8.000MHZ-18") | near(MC.5,max=9mm)
+CX0 = part("C0805", "C0805C270K5GACTU") | near(X1.1,max=9mm)
+CX1 = part("C0805", "C0805C270K5GACTU") | near(X1.2,max=9mm)
+JDBG = part("H5", "TSW-105-07-G-S") | at(75mm,68mm)
+JARM = part("H3", "TSW-103-07-G-S") | at(109mm,68mm)
+CRESET = part("C0805", "C2012X7R2A104K125AA") | near(MC.7,max=9mm)
+RC0 = part("R0805", "10k") | near(MC.7,max=9mm)
+RC1 = part("R0805", "10k") | near(MC.44,max=9mm)
+RC2 = part("R0805", "10k") | near(MC.20,max=9mm)
+RC3 = part("R0805", "10k") | near(MC.41,max=9mm)
+RC4 = part("R0805", "10k") | near(MC.19,max=9mm)
+RC5 = part("R0805", "10k") | near(MC.33,max=9mm)
+UREG = part("REG", "TLV75533PDBVR") | auto(91mm,13mm,107mm,29mm)
+CReg1 = part("C0805", "C2012X7R1C225K085AB") | near(UREG.1,max=9mm)
+CReg5 = part("C0805", "C2012X7R1C225K085AB") | near(UREG.5,max=9mm)
+JENC = part("H8", "TSW-108-07-G-S") | at(14mm,68mm)
+ENC = part("SOIC16", "AM26LV32EIDR") | auto(8mm,38mm,28mm,58mm)
+CENC = part("C0805", "C2012X7R2A104K125AA") | near(ENC.16,max=9mm)
+RT0 = part("R0805", "120") | near(JENC.3,max=9mm)
+CF0 = part("C0805", "22p") | near(ENC.1,max=9mm)
+RT1 = part("R0805", "120") | near(JENC.5,max=9mm)
+CF1 = part("C0805", "22p") | near(ENC.7,max=9mm)
+RT2 = part("R0805", "120") | near(JENC.7,max=9mm)
+CF2 = part("C0805", "22p") | near(ENC.9,max=9mm)
+CJENC = part("C0805", "C2012X7R1C105K125AB") | near(JENC.1,max=9mm)
+CAN = part("SOIC8", "SN65HVD230DR") | auto(18mm,17mm,34mm,33mm)
+RS = part("SOIC8", "THVD1450DR") | auto(33mm,39mm,49mm,55mm)
+CCAN = part("C0805", "C2012X7R2A104K125AA") | near(CAN.3,max=9mm)
+JCAN = part("H3", "TSW-103-07-G-S") | at(35mm,68mm)
+RCAN = part("R0805", "120") | near(JCAN.1,max=9mm)
+CRS = part("C0805", "C2012X7R2A104K125AA") | near(RS.8,max=9mm)
+JRS = part("H3", "TSW-103-07-G-S") | at(50mm,68mm)
+RRS = part("R0805", "120") | near(JRS.1,max=9mm)
+JADC = part("H3", "TSW-103-07-G-S") | at(6mm,27mm)
+RA = part("R0805", "1k") | near(MC.15,max=9mm)
+CA = part("C0805", "1n") | near(MC.15,max=9mm)
+JIO = part("H4", "TSW-104-07-G-S") | at(93mm,68mm)
+DI = part("OP", "VO617A-3X017T") | auto(79mm,35mm,101mm,57mm)
+DO = part("OP", "VO617A-3X017T") | auto(98mm,35mm,118mm,55mm)
+RI = part("R25", "4.7k") | near(JIO.1,max=9mm)
+RO = part("R0805", "470") | near(DO.1,max=9mm)
+RDI = part("R0805", "10k") | near(DI.4,max=9mm)
+net PH0 = [J0.1,MC.29]
+net PL0 = [J0.2,MC.26]
+net AMP0 = [J0.3,MC.10]
+net GND = [J0.4,J1.4,J2.4,JX.2,JX.4,MC.8,MC.23,MC.35,MC.47,CMC.2,CM9.2,CM24.2,CM36.2,CM48.2,CAV.2,CX0.2,CX1.2,JDBG.2,JARM.3,CRESET.2,RC1.2,RC2.2,RC3.2,RC4.2,UREG.2,CReg1.2,CReg5.2,JENC.2,ENC.8,ENC.12,ENC.15,CENC.2,CJENC.2,CAN.2,CAN.8,RS.5,CCAN.2,JCAN.3,CRS.2,JRS.3,JADC.3,CA.2,DI.3,DO.2]
+net PH1 = [J1.1,MC.30]
+net PL1 = [J1.2,MC.27]
+net AMP1 = [J1.3,MC.11]
+net PH2 = [J2.1,MC.31]
+net PL2 = [J2.2,MC.28]
+net AMP2 = [J2.3,MC.12]
+net V5 = [JX.1,UREG.1,UREG.3,CReg1.1,JENC.1,CJENC.1]
+net V33 = [JX.3,MC.1,MC.9,MC.24,MC.36,MC.48,CMC.1,CM9.1,CM24.1,CM36.1,CM48.1,CAV.1,JDBG.1,JARM.1,RC0.1,RC5.2,UREG.5,CReg5.1,ENC.4,ENC.14,ENC.16,CENC.1,CAN.3,RS.8,CCAN.1,CRS.1,JADC.1,RDI.1]
+net VMON = [JX.5,MC.13]
+net TEMP = [JX.6,MC.14]
+net ARM = [JX.7,JARM.2]
+net INHIBIT = [JX.8,MC.25]
+net XI = [MC.5,X1.1,CX0.1]
+net XO = [MC.6,X1.2,CX1.1]
+net RST = [MC.7,JDBG.5,CRESET.1,RC0.2]
+net AIN = [MC.15,RA.2,CA.1]
+net DIN = [MC.18,DI.4,RDI.2]
+net DOUT = [MC.19,RC4.1,RO.1]
+net BOOT1 = [MC.20,RC2.1]
+net TX = [MC.21,RS.4]
+net RX = [MC.22,RS.1]
+net CR = [MC.32,CAN.4]
+net CT = [MC.33,RC5.1,CAN.1]
+net SWD = [MC.34,JDBG.3]
+net SWC = [MC.37,JDBG.4]
+net DE = [MC.41,RC3.1,RS.2,RS.3]
+net EA = [MC.42,ENC.3]
+net EB = [MC.43,ENC.5]
+net BOOT0 = [MC.44,RC1.1]
+net EZ = [MC.45,ENC.11]
+net AP = [JENC.3,ENC.2,RT0.1,CF0.1]
+net AN = [JENC.4,ENC.1,RT0.2,CF0.2]
+net BP = [JENC.5,ENC.6,RT1.1,CF1.1]
+net BN = [JENC.6,ENC.7,RT1.2,CF1.2]
+net ZP = [JENC.7,ENC.10,RT2.1,CF2.1]
+net ZN = [JENC.8,ENC.9,RT2.2,CF2.2]
+net CANL = [CAN.6,JCAN.2,RCAN.2]
+net CANH = [CAN.7,JCAN.1,RCAN.1]
+net BUSA = [RS.6,JRS.1,RRS.1]
+net BUSB = [RS.7,JRS.2,RRS.2]
+net EXT = [JADC.2,RA.1]
+net FIELD = [JIO.1,RI.1]
+net RTN = [JIO.2,DI.2]
+net SINK = [JIO.3,DO.4]
+net COM = [JIO.4,DO.3]
+net DIAN = [DI.1,RI.2]
+net DOAN = [DO.1,RO.2]
+nc = [MC.2,MC.3,MC.4,MC.16,MC.17,MC.38,MC.39,MC.40,MC.46,UREG.4,ENC.13,CAN.5]

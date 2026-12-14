@@ -3,6 +3,8 @@ use super::*;
 mod axial;
 mod bridge;
 mod em;
+mod energy;
+mod failure;
 mod feedback;
 mod hardware;
 mod model;
@@ -13,12 +15,24 @@ mod ports;
 mod robust;
 mod thermal;
 mod three;
+mod verify;
 mod volume;
 pub(crate) fn handles(op: &str, q: &Value) -> bool {
     (op == "power_optimize" && q["dynamic"] == true)
         || matches!(
             op,
-            "hardware_synthesize"
+            "sample_audit"
+                | "verify_system"
+                | "diagnose"
+                | "repair"
+                | "compare_repairs"
+                | "dynamic_fault"
+                | "fmea"
+                | "rating_audit"
+                | "power_tree"
+                | "regeneration"
+                | "electrical_record"
+                | "hardware_synthesize"
                 | "axial"
                 | "hardware_system"
                 | "hardware_budget"
@@ -41,6 +55,11 @@ pub(crate) fn handles(op: &str, q: &Value) -> bool {
 pub(crate) fn run(q: &Value) -> V {
     let op = string(q, "op")?;
     let mut out = match op {
+        "sample_audit" | "verify_system" | "diagnose" | "repair" | "compare_repairs" => {
+            verify::execute(q)
+        }
+        "dynamic_fault" | "fmea" | "rating_audit" => failure::execute(q),
+        "power_tree" | "regeneration" | "electrical_record" => energy::execute(q),
         "axial" => axial::run(q),
         "hardware_synthesize" | "hardware_system" | "hardware_budget" | "fault_injection" => {
             hardware::run(q)
@@ -188,7 +207,18 @@ impl Live {
             let op = string(&z, "op")?.to_owned();
             if !matches!(
                 op.as_str(),
-                "hardware_synthesize"
+                "sample_audit"
+                    | "verify_system"
+                    | "diagnose"
+                    | "repair"
+                    | "compare_repairs"
+                    | "dynamic_fault"
+                    | "fmea"
+                    | "rating_audit"
+                    | "power_tree"
+                    | "regeneration"
+                    | "electrical_record"
+                    | "hardware_synthesize"
                     | "dynamic_model"
                     | "axial"
                     | "hardware_system"
@@ -211,7 +241,11 @@ impl Live {
                     .map_err(|_| invalid("study digest"))?,
             );
             v["key"] = json!(key);
-            let head = json!({"ok":v["ok"],"op":op,"key":key,"samples":v["samples"],"prisms":v["prisms"],"l00_h":v["l_h"][0][0],"peaks_v":v["peaks_v"],"sampling":v["sampling"]["winner"],"robust":v["robust"],"passed":v["passed"],"worst":v["least_burden"],"cycle":v["cycle"]["converged"],"ratio":v["cycle"]["max_ratio"],"power_w":v["cycle"]["ledger"]["net_w"],"faults":v["total"],"pairs":v["pairs"],"scope":v["scope"],"qualified":false});
+            let head = if v["summary"].is_object() {
+                json!({"ok":v["ok"],"op":op,"key":key,"result":v["summary"]})
+            } else {
+                json!({"ok":v["ok"],"op":op,"key":key,"samples":v["samples"],"prisms":v["prisms"],"l00_h":v["l_h"][0][0],"peaks_v":v["peaks_v"],"sampling":v["sampling"]["winner"],"robust":v["robust"],"passed":v["passed"],"worst":v["least_burden"],"cycle":v["cycle"]["converged"],"ratio":v["cycle"]["max_ratio"],"power_w":v["cycle"]["ledger"]["net_w"],"faults":v["total"],"pairs":v["pairs"],"scope":v["scope"],"qualified":false})
+            };
             self.result = Some(v);
             return Ok(head);
         }
