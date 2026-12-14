@@ -1,0 +1,1 @@
+{"status":"failed","exit":0,"stderr":"doAnalyses: TRAN:  Timestep too small; time = 7e-08, timestep = 2.5e-22: trouble with node \"bqhi_gs#branch\"\\r\\n\\r\\n\\r\\ntran simulation(s) aborted\\r\\n"}

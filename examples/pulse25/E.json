@@ -1,0 +1,1 @@
+{"source":"examples/power24/A-review.json","part":"LMR51420XDDCR","period_s":2e-6,"edge_s":2e-8,"duty":0.21,"bus_v":24,"on_ohm":0.12,"supply_ohm":0.1,"output_h":1e-5,"device_f":1.5e-10,"load_ohm":5,"scope":"External two-switch command, three startup cycles, lumped input caps. No regulator control, no accuracy claim. Unknown internal R and C are declared scenario variables."}

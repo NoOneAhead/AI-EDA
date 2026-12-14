@@ -1,8 +1,24 @@
-# AI-EDA 0.24.0
+# AI-EDA 0.25.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包和独立器件包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.24.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+[Windows x64 便携包和独立器件包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.25.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+
+## 0.25 · 从 PCB 铜几何计算开关瞬态
+
+[本地交互审查](output/v0.25.0/review.html) · [电路与寄生算法](docs/architecture-025.md) · [CLI、DSL、MCP](docs/protocol-025.md) · [工程与模型误差](docs/validation-025.md) · [性能与回归](docs/performance-025.md) · [复现](docs/replay-025.md)
+
+从实际焊盘、过孔和回流路径生成带互感的降阶网络。Rust 内核按电荷和磁链积分，联立驱动器、上下管、外部脉冲与负载求波形，再把耗散送入热场。可查询六款硅 MOSFET 的曲线、相同工况下的 17 个半桥候选，以及三相独立 Kelvin 采样改板。
+
+解压便携包后从根目录运行。离线报告在浏览器中打开，原始数据与图在相邻目录。
+
+```powershell
+.\dist\aieda.exe hdi examples/pulse25/B.json
+'{"op":"dynamic_model","mpn":"CSD18540Q5B"}' | .\dist\aieda.exe hdi -
+Start-Process .\output\v0.25.0\review.html
+```
+
+24 V 半桥的入选方案自动增加、放置并布通 RC 支路。下管峰值由 75.14 V 变为 34.39 V，代价是额外耗散与板温升高。原板越额定、参数敏感性、独立求解偏差与采样动态风险均保留。只完成软件和离线模型验证，工程资格与硬件测量均未通过验证。
 
 ## 0.24 · 功率电子与统一铜几何
 

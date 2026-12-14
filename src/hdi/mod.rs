@@ -94,6 +94,12 @@ pub fn cli(arg: &str, out: Option<&Path>) -> V {
 }
 pub fn query(q: &Value, out: Option<&Path>) -> V {
     let op = q["op"].as_str().unwrap_or("solve");
+    if crate::physics::copper::pulse::handles(op, q) {
+        if out.is_some() {
+            return Err("E_OUTPUT use power_board for CAM".into());
+        }
+        return crate::physics::copper::pulse::run(q);
+    }
     if matches!(
         op,
         "power_board" | "power_optimize" | "conductor" | "switching" | "power_model"

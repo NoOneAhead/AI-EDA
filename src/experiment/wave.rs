@@ -498,7 +498,7 @@ pub(super) fn window(p: &Path, r: &Value, start: usize, end: usize) -> Res<Vec<V
     })?;
     Ok(rows)
 }
-fn fft(a: &mut [(f64, f64)]) {
+pub(crate) fn fft(a: &mut [(f64, f64)]) {
     let n = a.len();
     for i in 0..n {
         let j = i.reverse_bits() >> (usize::BITS - n.trailing_zeros());

@@ -44,6 +44,7 @@ pub struct Session {
     head: Option<Value>,
     undo: Option<Value>,
     power: crate::physics::copper::Live,
+    pulse: crate::physics::copper::pulse::Live,
 }
 pub(super) fn digest(v: &Value) -> String {
     hash(&json!([v["key"], v["routes"]]).to_string())
@@ -227,6 +228,7 @@ impl Session {
     pub fn request(&mut self, q: &Value) -> V {
         let detail = q["detail"] == true;
         let mut candidate = match q["op"].as_str() {
+            Some("pulse_read" | "pulse_open") => return self.pulse.request(q),
             Some("power_open" | "power_query") => return self.power.request(q),
             Some("begin") => {
                 let mut x = q.clone();

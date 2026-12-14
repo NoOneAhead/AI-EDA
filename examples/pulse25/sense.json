@@ -1,0 +1,5 @@
+{
+"amp":{"mpn":"INA181A1IDBVR","url":"https://www.ti.com/lit/ds/symlink/ina181.pdf","revision":"SBOS793H","pages":[3,4,7,8],"sha256":"9c7d0d292249bc1cf7f87ed3d0e01fb53aade421de240739f633c8ef7cb1fe8f","pins":["OUT","GND","IN+","IN-","REF","VS"],"gain":20,"gain_limit":0.01,"offset_limit_v":0.00015,"drift_v_c":0.000001,"cmrr_db":84,"bias_abs_a":0.000006,"bw_hz":350000,"slew_v_us":2,"scope":"VS 5V, offset at VIN+ 0V, CMRR at 0..26V. Typical A1 bandwidth at 10pF. Negative common mode is an extrapolation."},
+"shunt":{"mpn":"WSK2512R0100FEA","url":"https://www.vishay.com/docs/30108/wsk2512.pdf","revision":"30108 11-Dec-2023","sha256":"2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff","pages":[1,2],"r":0.01,"tolerance":0.01,"ppm":35,"rated_at70_w":1,"lands_um":{"a":2290,"b":3300,"c":760,"d":510,"e":1700,"l":3680},"scope":"Ordering code per table, split opposing Kelvin pads, review land centering before fabrication."},
+"boundary":{"ref_v":1.65,"adc_v":3.3,"bits":12,"acquisition_us":6,"ref_error_v":0.005,"scope":"External buffered reference and high impedance ADC, declared 10pF. No ADC silicon or sampling clock model."}
+}

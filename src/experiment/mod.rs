@@ -13,7 +13,7 @@ mod instrument;
 mod project;
 #[cfg(test)]
 mod tests;
-mod wave;
+pub(crate) mod wave;
 
 fn check(ok: bool, msg: &str) -> Res<()> {
     if ok {

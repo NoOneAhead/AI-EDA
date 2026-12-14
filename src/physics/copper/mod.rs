@@ -12,6 +12,7 @@ use std::{path::Path, sync::Arc};
 mod bench;
 mod build;
 mod cam;
+pub(crate) mod pulse;
 mod search;
 mod session;
 pub(crate) use session::Live;
