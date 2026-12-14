@@ -1,0 +1,7140 @@
+{
+  "analysis": {
+    "adc": {
+      "bias_ref_v": 3.3,
+      "bits": 12,
+      "chain": {
+        "cutoff_hz": 159.15494309189532,
+        "dc_v": 1.65,
+        "gain": -2.125714771591948,
+        "nominal_time_to_half_lsb_ms": 8.21442404378921,
+        "nyquist_db": 16.072235265805517,
+        "pass_db": 0.4087756078835226,
+        "pole_corners_hz": [
+          157.18618611085685,
+          161.165482485907
+        ],
+        "range_v": [
+          0.9059998299428179,
+          2.394000170057182
+        ],
+        "usable_v": [
+          0.1,
+          3.1999999999999997
+        ]
+      },
+      "codes": [
+        2971,
+        1125
+      ],
+      "conversion_us": 6.500000000000001,
+      "cycles": 13.5,
+      "discard_first": false,
+      "dynamic_dc_v": 1.65,
+      "error": {
+        "absolute_mv": 99.14752411320465,
+        "assumptions": "4mV per amplifier, 2uA clamp, shared copper envelope, plus calibrated 14MHz TUE transferred to 4MHz. No noise, GBW, injection or full transient model.",
+        "largest": "vdda",
+        "mc": {
+          "cutoff_seen_hz": [
+            157.20790715876583,
+            160.9719405373429
+          ],
+          "distribution": "uniform scenario, shared VREF VDDA TUE, independent R C Vos leakage. Subset only",
+          "max_mv": 54.35173255718206,
+          "samples": 256,
+          "seed": 161031,
+          "worst_channel_p95_mv": 47.1619393178182
+        },
+        "scenario": "steady unsaturated, independent bounds added. Table 50 TUE includes offset gain and linearity. No ENOB claim.",
+        "sensitivity": {
+          "code_per_vdda": -620.6060606060606,
+          "out_per_bias_ref": 1.562857385795974,
+          "out_per_input": -2.125714771591948,
+          "pole_per_nf": -15.915494309189532
+        },
+        "volts": {
+          "amplifier_pair": 0.025005718172735586,
+          "clamp": 0.0001828114703569075,
+          "divider": 0.012893573432816786,
+          "gain": 0.0037345479916688806,
+          "ground": 0.009377144314775845,
+          "leak": 0.00037999999999999997,
+          "nominal_shift": 0.0,
+          "quant": 0.00040283203125,
+          "settle": 4.54334277906965e-77,
+          "shared_bias": 0.00444049511596837,
+          "tue": 0.0040283203125,
+          "vdda": 0.03870208127113227
+        }
+      },
+      "level": 2,
+      "lsb_v": 0.0008056640625,
+      "max_abs_charge_a": 2.380800544182982e-8,
+      "rc": {
+        "c_pf": 37.0,
+        "hold_v_at_25ns": 0.17004993415586028,
+        "r_ohm": 380.0,
+        "step_v": 1.4880003401143638
+      },
+      "reference_v": 3.3,
+      "sample_us": 3.375,
+      "scan": [
+        {
+          "channel": 0,
+          "code": 2971,
+          "first_error_v": -4.54334277906965e-77,
+          "goal_v": 2.394000170057182,
+          "held_v": 2.394000170057182,
+          "input_v": 1.2999999999999998,
+          "pin": "PA0",
+          "pin_error_v": -2.6561689871214768e-77,
+          "prior_hold_v": 0.9059998299428179,
+          "protected_v": 1.3003199200731244,
+          "quant_v": -0.0003722403696819754,
+          "rank": 0,
+          "start_us": 0.5
+        },
+        {
+          "channel": 1,
+          "code": 1125,
+          "first_error_v": 4.54334277906965e-77,
+          "goal_v": 0.9059998299428179,
+          "held_v": 0.9059998299428179,
+          "input_v": 2.0,
+          "pin": "PA1",
+          "pin_error_v": 2.6561689871214768e-77,
+          "prior_hold_v": 2.394000170057182,
+          "protected_v": 1.9996800799268755,
+          "quant_v": 0.0003722403696820864,
+          "rank": 1,
+          "start_us": 7.000000000000001
+        }
+      ],
+      "scan_us": 13.500000000000002,
+      "spec": {
+        "bits": 12,
+        "c_pf_max": 8,
+        "clock_mhz": [
+          0.6,
+          14
+        ],
+        "conditions": "DS5319 Rev20 Table 50, calibrated, 56/14 MHz, RAIN <10 kohm, VDDA 2.4..3.6 V. Characterization only. Different clock here, transfer bound is an assumption.",
+        "device": "STM32F103C8T6",
+        "errors_lsb": {
+          "dnl": 2,
+          "gain": 3,
+          "inl": 3,
+          "offset": 2.5,
+          "tue": 5
+        },
+        "leakage_ua": 1,
+        "package": "LQFP48",
+        "r_on_max": 1000,
+        "reference": [
+          "VDDA",
+          "VSSA"
+        ],
+        "sample_cycles": [
+          1.5,
+          7.5,
+          13.5,
+          28.5,
+          41.5,
+          55.5,
+          71.5,
+          239.5
+        ],
+        "sar_cycles": 12.5,
+        "sources": [
+          {
+            "doc": "DS5319 Rev 20",
+            "pages": "61 table 36 standard IO, 74-77 tables 47-50 and fig 38. VDDA bond footnote 3. Switch and capacitor design maxima.",
+            "url": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf"
+          },
+          {
+            "doc": "RM0008 Rev 21",
+            "pages": "225 regular external trigger, 282 DMA1 table 78",
+            "url": "https://www.st.com/resource/en/reference_manual/cd00171190.pdf"
+          },
+          {
+            "doc": "AN2834 Rev 10",
+            "pages": "16,26 charge transfer and sample/hold. Topology only.",
+            "url": "https://www.st.com/resource/en/application_note/an2834-how-to-optimize-the-adc-accuracy-in-the-stm32-mcus-stmicroelectronics.pdf"
+          }
+        ]
+      },
+      "static_100k_v": 1.643753735803945,
+      "sweep": [
+        {
+          "cycles": 1.5,
+          "opposite_lsb": 2.504700688352866e-6,
+          "scan_us": 7.500000000000001
+        },
+        {
+          "cycles": 7.5,
+          "opposite_lsb": 3.758276025959869e-40,
+          "scan_us": 10.500000000000002
+        },
+        {
+          "cycles": 13.5,
+          "opposite_lsb": 5.639252128202814e-74,
+          "scan_us": 13.5
+        },
+        {
+          "cycles": 28.5,
+          "opposite_lsb": 1.5552621698151555e-158,
+          "scan_us": 21.000000000000004
+        },
+        {
+          "cycles": 41.5,
+          "opposite_lsb": 8.071881144002614e-232,
+          "scan_us": 27.499999999999996
+        },
+        {
+          "cycles": 55.5,
+          "opposite_lsb": 9.652426576983e-311,
+          "scan_us": 34.5
+        },
+        {
+          "cycles": 71.5,
+          "opposite_lsb": 0.0,
+          "scan_us": 42.5
+        },
+        {
+          "cycles": 239.5,
+          "opposite_lsb": 0.0,
+          "scan_us": 126.50000000000001
+        }
+      ],
+      "switch_lsb": 5.639252128202814e-74
+    },
+    "link": {
+      "actual_baud": 250000.0,
+      "baud": 250000.0,
+      "bias": "internal receiver fail-safe, no local bus bias",
+      "brr": 32.0,
+      "connector": [
+        "J3.1 A",
+        "J3.2 B",
+        "J3.3/4 GND"
+      ],
+      "deviation": 0.0,
+      "device": "THVD1410DR",
+      "double_buffer_bytes": 76.0,
+      "external": {
+        "cable_ohm": 120,
+        "crc_bytes": 2,
+        "external_bias": "none",
+        "external_terminations": 2,
+        "ground": "common",
+        "header_bytes": 4,
+        "payload_bytes": 2,
+        "role": "tap",
+        "scans": 8,
+        "turnaround_us": 40
+      },
+      "fraction": 0.39,
+      "frame_bytes": 38.0,
+      "logic_v": [
+        0.8,
+        2.0
+      ],
+      "max_baud": 500000,
+      "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+      "on_board_ohm": null,
+      "period_us": 4000.0,
+      "protection": "integrated transceiver bus ESD only",
+      "serial_us": 1520.0,
+      "turnaround_us": 40.0
+    },
+    "pass": true,
+    "power": {
+      "dropout_allowance_v": 0.5,
+      "dropout_available_v": 1.7000000000000002,
+      "iq_a": 0.000031,
+      "modes": {
+        "peak": {
+          "estimate_c": 74.14225,
+          "headroom_a": 0.36619999999999997,
+          "input_w": 0.6697949999999999,
+          "ldo_efficiency": 0.6598471206222772,
+          "ldo_w": 0.227615,
+          "loads_a": {
+            "front_ends": 0.001,
+            "led": 0.0068,
+            "mcu": 0.05,
+            "pulls": 0.001,
+            "rs485": 0.075
+          },
+          "rise_k": 34.142250000000004,
+          "vcc_a": 0.1338,
+          "vin_a": 0.133959
+        },
+        "scan": {
+          "estimate_c": 52.46725000000001,
+          "headroom_a": 0.4512,
+          "input_w": 0.24479500000000004,
+          "ldo_efficiency": 0.6595810038704919,
+          "ldo_w": 0.08311500000000002,
+          "loads_a": {
+            "front_ends": 0.001,
+            "led": 0.0068,
+            "mcu": 0.035,
+            "pulls": 0.001,
+            "rs485": 0.005
+          },
+          "rise_k": 12.467250000000003,
+          "vcc_a": 0.0488,
+          "vin_a": 0.04895900000000001
+        },
+        "standby": {
+          "estimate_c": 43.69525,
+          "headroom_a": 0.4856,
+          "input_w": 0.07279500000000001,
+          "ldo_efficiency": 0.6585822188344536,
+          "ldo_w": 0.024635000000000008,
+          "loads_a": {
+            "front_ends": 0.001,
+            "led": 0.0034,
+            "mcu": 0.005,
+            "pulls": 0.001,
+            "rs485": 0.004
+          },
+          "rise_k": 3.695250000000001,
+          "vcc_a": 0.014400000000000003,
+          "vin_a": 0.014559000000000002
+        },
+        "transmit": {
+          "estimate_c": 69.04225000000001,
+          "headroom_a": 0.3862,
+          "input_w": 0.569795,
+          "ldo_efficiency": 0.6598202598589137,
+          "ldo_w": 0.19361500000000004,
+          "loads_a": {
+            "front_ends": 0.001,
+            "led": 0.0068,
+            "mcu": 0.04,
+            "pulls": 0.001,
+            "rs485": 0.065
+          },
+          "rise_k": 29.042250000000006,
+          "vcc_a": 0.11380000000000001,
+          "vin_a": 0.113959
+        }
+      },
+      "scenario": "current allocations, not datasheet maxima. TLV75533 IQ at no load 25C reused, thermal path assumed. 5V valid before ADC enable.",
+      "source": "J1.1",
+      "theta_k_w": 150.0,
+      "tree": {
+        "U2.OUT": [
+          "U1.VDDA",
+          "U1.VDD_1..3",
+          "U1.VBAT",
+          "U3.VCC",
+          "per-channel op amps",
+          "passives"
+        ],
+        "V1.OUT_F": [
+          "channel dividers"
+        ],
+        "VIN": [
+          "U2.IN",
+          "V1.IN"
+        ]
+      },
+      "unknown": [
+        "inrush",
+        "loop stability",
+        "fault current and backfeed",
+        "junction temperature",
+        "DC/DC behavior outside qualified family"
+      ],
+      "vref_in_a": 0.000128,
+      "vref_load_a": 0.00003299999999999999
+    },
+    "violations": []
+  },
+  "architecture": {
+    "alternatives": [
+      [
+        "external ADC",
+        "requires converter model and interface"
+      ],
+      [
+        "differential",
+        "requires common-mode range and differential drive"
+      ],
+      [
+        "multiplexed front end",
+        "violates independent input paths, transient model missing"
+      ],
+      [
+        "independent references",
+        "violates shared bias"
+      ],
+      [
+        "buck",
+        "unqualified ripple and startup"
+      ],
+      [
+        "passive RC alone",
+        "cannot provide negative gain"
+      ],
+      [
+        "second-order",
+        "no qualified coefficient set"
+      ],
+      [
+        "STM32F405VGT6",
+        "no qualified ADC profile here"
+      ],
+      [
+        "2 or 6 layers",
+        "outside four-layer implementation"
+      ]
+    ],
+    "axes": [
+      "area_mm2",
+      "component_density_proxy",
+      "utilization",
+      "line_rate",
+      "transceiver_rate_class"
+    ],
+    "evaluated": [
+      {
+        "feasible_link": false,
+        "id": 0,
+        "link": {
+          "actual_baud": 115942.02898550725,
+          "baud": 115200.0,
+          "bias": "internal receiver fail-safe, no local bus bias",
+          "brr": 69.0,
+          "connector": [
+            "J3.1 A",
+            "J3.2 B",
+            "J3.3/4 GND"
+          ],
+          "deviation": 0.006441223832528209,
+          "device": "THVD1410DR",
+          "double_buffer_bytes": 76.0,
+          "external": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 2,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "tap",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "fraction": 0.829375,
+          "frame_bytes": 38.0,
+          "logic_v": [
+            0.8,
+            2.0
+          ],
+          "max_baud": 500000,
+          "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+          "on_board_ohm": null,
+          "period_us": 4000.0,
+          "protection": "integrated transceiver bus ESD only",
+          "serial_us": 3277.5,
+          "turnaround_us": 40.0
+        },
+        "minimize": [
+          5084.0,
+          0.010818253343823761,
+          0.829375,
+          115200.0,
+          500000.0
+        ],
+        "mm": [
+          82.0,
+          62.0
+        ],
+        "price": null,
+        "rate_headroom": 4.340277777777778,
+        "route": "unproven"
+      },
+      {
+        "feasible_link": false,
+        "id": 1,
+        "link": {
+          "actual_baud": 115942.02898550725,
+          "baud": 115200.0,
+          "bias": "internal receiver fail-safe, no local bus bias",
+          "brr": 69.0,
+          "connector": [
+            "J3.1 A",
+            "J3.2 B",
+            "J3.3/4 GND"
+          ],
+          "deviation": 0.006441223832528209,
+          "device": "THVD1410DR",
+          "double_buffer_bytes": 76.0,
+          "external": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 2,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "tap",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "fraction": 0.829375,
+          "frame_bytes": 38.0,
+          "logic_v": [
+            0.8,
+            2.0
+          ],
+          "max_baud": 500000,
+          "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+          "on_board_ohm": null,
+          "period_us": 4000.0,
+          "protection": "integrated transceiver bus ESD only",
+          "serial_us": 3277.5,
+          "turnaround_us": 40.0
+        },
+        "minimize": [
+          4466.0,
+          0.012315270935960592,
+          0.829375,
+          115200.0,
+          500000.0
+        ],
+        "mm": [
+          77.0,
+          58.0
+        ],
+        "price": null,
+        "rate_headroom": 4.340277777777778,
+        "route": "unproven"
+      },
+      {
+        "feasible_link": true,
+        "id": 2,
+        "link": {
+          "actual_baud": 250000.0,
+          "baud": 250000.0,
+          "bias": "internal receiver fail-safe, no local bus bias",
+          "brr": 32.0,
+          "connector": [
+            "J3.1 A",
+            "J3.2 B",
+            "J3.3/4 GND"
+          ],
+          "deviation": 0.0,
+          "device": "THVD1410DR",
+          "double_buffer_bytes": 76.0,
+          "external": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 2,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "tap",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "fraction": 0.39,
+          "frame_bytes": 38.0,
+          "logic_v": [
+            0.8,
+            2.0
+          ],
+          "max_baud": 500000,
+          "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+          "on_board_ohm": null,
+          "period_us": 4000.0,
+          "protection": "integrated transceiver bus ESD only",
+          "serial_us": 1520.0,
+          "turnaround_us": 40.0
+        },
+        "minimize": [
+          5084.0,
+          0.010818253343823761,
+          0.39,
+          250000.0,
+          500000.0
+        ],
+        "mm": [
+          82.0,
+          62.0
+        ],
+        "price": null,
+        "rate_headroom": 2.0,
+        "route": "unproven"
+      },
+      {
+        "feasible_link": true,
+        "id": 3,
+        "link": {
+          "actual_baud": 250000.0,
+          "baud": 250000.0,
+          "bias": "internal receiver fail-safe, no local bus bias",
+          "brr": 32.0,
+          "connector": [
+            "J3.1 A",
+            "J3.2 B",
+            "J3.3/4 GND"
+          ],
+          "deviation": 0.0,
+          "device": "THVD1410DR",
+          "double_buffer_bytes": 76.0,
+          "external": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 2,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "tap",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "fraction": 0.39,
+          "frame_bytes": 38.0,
+          "logic_v": [
+            0.8,
+            2.0
+          ],
+          "max_baud": 500000,
+          "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+          "on_board_ohm": null,
+          "period_us": 4000.0,
+          "protection": "integrated transceiver bus ESD only",
+          "serial_us": 1520.0,
+          "turnaround_us": 40.0
+        },
+        "minimize": [
+          4466.0,
+          0.012315270935960592,
+          0.39,
+          250000.0,
+          500000.0
+        ],
+        "mm": [
+          77.0,
+          58.0
+        ],
+        "price": null,
+        "rate_headroom": 2.0,
+        "route": "unproven"
+      },
+      {
+        "feasible_link": true,
+        "id": 4,
+        "link": {
+          "actual_baud": 500000.0,
+          "baud": 500000.0,
+          "bias": "internal receiver fail-safe, no local bus bias",
+          "brr": 16.0,
+          "connector": [
+            "J3.1 A",
+            "J3.2 B",
+            "J3.3/4 GND"
+          ],
+          "deviation": 0.0,
+          "device": "THVD1410DR",
+          "double_buffer_bytes": 76.0,
+          "external": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 2,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "tap",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "fraction": 0.2,
+          "frame_bytes": 38.0,
+          "logic_v": [
+            0.8,
+            2.0
+          ],
+          "max_baud": 500000,
+          "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+          "on_board_ohm": null,
+          "period_us": 4000.0,
+          "protection": "integrated transceiver bus ESD only",
+          "serial_us": 760.0,
+          "turnaround_us": 40.0
+        },
+        "minimize": [
+          5084.0,
+          0.010818253343823761,
+          0.2,
+          500000.0,
+          500000.0
+        ],
+        "mm": [
+          82.0,
+          62.0
+        ],
+        "price": null,
+        "rate_headroom": 1.0,
+        "route": "unproven"
+      },
+      {
+        "feasible_link": true,
+        "id": 5,
+        "link": {
+          "actual_baud": 500000.0,
+          "baud": 500000.0,
+          "bias": "internal receiver fail-safe, no local bus bias",
+          "brr": 16.0,
+          "connector": [
+            "J3.1 A",
+            "J3.2 B",
+            "J3.3/4 GND"
+          ],
+          "deviation": 0.0,
+          "device": "THVD1410DR",
+          "double_buffer_bytes": 76.0,
+          "external": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 2,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "tap",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "fraction": 0.2,
+          "frame_bytes": 38.0,
+          "logic_v": [
+            0.8,
+            2.0
+          ],
+          "max_baud": 500000,
+          "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+          "on_board_ohm": null,
+          "period_us": 4000.0,
+          "protection": "integrated transceiver bus ESD only",
+          "serial_us": 760.0,
+          "turnaround_us": 40.0
+        },
+        "minimize": [
+          4466.0,
+          0.012315270935960592,
+          0.2,
+          500000.0,
+          500000.0
+        ],
+        "mm": [
+          77.0,
+          58.0
+        ],
+        "price": null,
+        "rate_headroom": 1.0,
+        "route": "unproven"
+      },
+      {
+        "feasible_link": false,
+        "id": 6,
+        "link": {
+          "actual_baud": 115942.02898550725,
+          "baud": 115200.0,
+          "bias": "internal receiver fail-safe, no local bus bias",
+          "brr": 69.0,
+          "connector": [
+            "J3.1 A",
+            "J3.2 B",
+            "J3.3/4 GND"
+          ],
+          "deviation": 0.006441223832528209,
+          "device": "THVD1450DR",
+          "double_buffer_bytes": 76.0,
+          "external": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 2,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "tap",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "fraction": 0.829375,
+          "frame_bytes": 38.0,
+          "logic_v": [
+            0.8,
+            2.0
+          ],
+          "max_baud": 50000000,
+          "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+          "on_board_ohm": null,
+          "period_us": 4000.0,
+          "protection": "integrated transceiver bus ESD only",
+          "serial_us": 3277.5,
+          "turnaround_us": 40.0
+        },
+        "minimize": [
+          5084.0,
+          0.010818253343823761,
+          0.829375,
+          115200.0,
+          50000000.0
+        ],
+        "mm": [
+          82.0,
+          62.0
+        ],
+        "price": null,
+        "rate_headroom": 434.02777777777777,
+        "route": "unproven"
+      },
+      {
+        "feasible_link": false,
+        "id": 7,
+        "link": {
+          "actual_baud": 115942.02898550725,
+          "baud": 115200.0,
+          "bias": "internal receiver fail-safe, no local bus bias",
+          "brr": 69.0,
+          "connector": [
+            "J3.1 A",
+            "J3.2 B",
+            "J3.3/4 GND"
+          ],
+          "deviation": 0.006441223832528209,
+          "device": "THVD1450DR",
+          "double_buffer_bytes": 76.0,
+          "external": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 2,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "tap",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "fraction": 0.829375,
+          "frame_bytes": 38.0,
+          "logic_v": [
+            0.8,
+            2.0
+          ],
+          "max_baud": 50000000,
+          "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+          "on_board_ohm": null,
+          "period_us": 4000.0,
+          "protection": "integrated transceiver bus ESD only",
+          "serial_us": 3277.5,
+          "turnaround_us": 40.0
+        },
+        "minimize": [
+          4466.0,
+          0.012315270935960592,
+          0.829375,
+          115200.0,
+          50000000.0
+        ],
+        "mm": [
+          77.0,
+          58.0
+        ],
+        "price": null,
+        "rate_headroom": 434.02777777777777,
+        "route": "unproven"
+      },
+      {
+        "feasible_link": true,
+        "id": 8,
+        "link": {
+          "actual_baud": 250000.0,
+          "baud": 250000.0,
+          "bias": "internal receiver fail-safe, no local bus bias",
+          "brr": 32.0,
+          "connector": [
+            "J3.1 A",
+            "J3.2 B",
+            "J3.3/4 GND"
+          ],
+          "deviation": 0.0,
+          "device": "THVD1450DR",
+          "double_buffer_bytes": 76.0,
+          "external": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 2,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "tap",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "fraction": 0.39,
+          "frame_bytes": 38.0,
+          "logic_v": [
+            0.8,
+            2.0
+          ],
+          "max_baud": 50000000,
+          "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+          "on_board_ohm": null,
+          "period_us": 4000.0,
+          "protection": "integrated transceiver bus ESD only",
+          "serial_us": 1520.0,
+          "turnaround_us": 40.0
+        },
+        "minimize": [
+          5084.0,
+          0.010818253343823761,
+          0.39,
+          250000.0,
+          50000000.0
+        ],
+        "mm": [
+          82.0,
+          62.0
+        ],
+        "price": null,
+        "rate_headroom": 200.0,
+        "route": "unproven"
+      },
+      {
+        "feasible_link": true,
+        "id": 9,
+        "link": {
+          "actual_baud": 250000.0,
+          "baud": 250000.0,
+          "bias": "internal receiver fail-safe, no local bus bias",
+          "brr": 32.0,
+          "connector": [
+            "J3.1 A",
+            "J3.2 B",
+            "J3.3/4 GND"
+          ],
+          "deviation": 0.0,
+          "device": "THVD1450DR",
+          "double_buffer_bytes": 76.0,
+          "external": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 2,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "tap",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "fraction": 0.39,
+          "frame_bytes": 38.0,
+          "logic_v": [
+            0.8,
+            2.0
+          ],
+          "max_baud": 50000000,
+          "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+          "on_board_ohm": null,
+          "period_us": 4000.0,
+          "protection": "integrated transceiver bus ESD only",
+          "serial_us": 1520.0,
+          "turnaround_us": 40.0
+        },
+        "minimize": [
+          4466.0,
+          0.012315270935960592,
+          0.39,
+          250000.0,
+          50000000.0
+        ],
+        "mm": [
+          77.0,
+          58.0
+        ],
+        "price": null,
+        "rate_headroom": 200.0,
+        "route": "unproven"
+      },
+      {
+        "feasible_link": true,
+        "id": 10,
+        "link": {
+          "actual_baud": 500000.0,
+          "baud": 500000.0,
+          "bias": "internal receiver fail-safe, no local bus bias",
+          "brr": 16.0,
+          "connector": [
+            "J3.1 A",
+            "J3.2 B",
+            "J3.3/4 GND"
+          ],
+          "deviation": 0.0,
+          "device": "THVD1450DR",
+          "double_buffer_bytes": 76.0,
+          "external": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 2,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "tap",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "fraction": 0.2,
+          "frame_bytes": 38.0,
+          "logic_v": [
+            0.8,
+            2.0
+          ],
+          "max_baud": 50000000,
+          "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+          "on_board_ohm": null,
+          "period_us": 4000.0,
+          "protection": "integrated transceiver bus ESD only",
+          "serial_us": 760.0,
+          "turnaround_us": 40.0
+        },
+        "minimize": [
+          5084.0,
+          0.010818253343823761,
+          0.2,
+          500000.0,
+          50000000.0
+        ],
+        "mm": [
+          82.0,
+          62.0
+        ],
+        "price": null,
+        "rate_headroom": 100.0,
+        "route": "unproven"
+      },
+      {
+        "feasible_link": true,
+        "id": 11,
+        "link": {
+          "actual_baud": 500000.0,
+          "baud": 500000.0,
+          "bias": "internal receiver fail-safe, no local bus bias",
+          "brr": 16.0,
+          "connector": [
+            "J3.1 A",
+            "J3.2 B",
+            "J3.3/4 GND"
+          ],
+          "deviation": 0.0,
+          "device": "THVD1450DR",
+          "double_buffer_bytes": 76.0,
+          "external": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 2,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "tap",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "fraction": 0.2,
+          "frame_bytes": 38.0,
+          "logic_v": [
+            0.8,
+            2.0
+          ],
+          "max_baud": 50000000,
+          "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+          "on_board_ohm": null,
+          "period_us": 4000.0,
+          "protection": "integrated transceiver bus ESD only",
+          "serial_us": 760.0,
+          "turnaround_us": 40.0
+        },
+        "minimize": [
+          4466.0,
+          0.012315270935960592,
+          0.2,
+          500000.0,
+          50000000.0
+        ],
+        "mm": [
+          77.0,
+          58.0
+        ],
+        "price": null,
+        "rate_headroom": 100.0,
+        "route": "unproven"
+      }
+    ],
+    "pareto": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "policy": "Prefer slow-edge family then lowest feasible line rate. Economy minimizes area, margin minimizes density. Recheck actual placement and routing.",
+    "selected": {
+      "feasible_link": true,
+      "id": 3,
+      "link": {
+        "actual_baud": 250000.0,
+        "baud": 250000.0,
+        "bias": "internal receiver fail-safe, no local bus bias",
+        "brr": 32.0,
+        "connector": [
+          "J3.1 A",
+          "J3.2 B",
+          "J3.3/4 GND"
+        ],
+        "deviation": 0.0,
+        "device": "THVD1410DR",
+        "double_buffer_bytes": 76.0,
+        "external": {
+          "cable_ohm": 120,
+          "crc_bytes": 2,
+          "external_bias": "none",
+          "external_terminations": 2,
+          "ground": "common",
+          "header_bytes": 4,
+          "payload_bytes": 2,
+          "role": "tap",
+          "scans": 8,
+          "turnaround_us": 40
+        },
+        "fraction": 0.39,
+        "frame_bytes": 38.0,
+        "logic_v": [
+          0.8,
+          2.0
+        ],
+        "max_baud": 500000,
+        "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+        "on_board_ohm": null,
+        "period_us": 4000.0,
+        "protection": "integrated transceiver bus ESD only",
+        "serial_us": 1520.0,
+        "turnaround_us": 40.0
+      },
+      "minimize": [
+        4466.0,
+        0.012315270935960592,
+        0.39,
+        250000.0,
+        500000.0
+      ],
+      "mm": [
+        77.0,
+        58.0
+      ],
+      "price": null,
+      "rate_headroom": 2.0,
+      "route": "unproven"
+    },
+    "shared": {
+      "bias": "shared REF3433 + individual buffers",
+      "channels": "dedicated",
+      "converter": "ADC1 internal",
+      "filter": "active first-order + isolated ADC",
+      "input": "single-ended",
+      "layers": 4,
+      "processor": "STM32F103C8T6",
+      "regulator": "LDO"
+    },
+    "unranked": [
+      "noise",
+      "supply availability",
+      "price",
+      "production yield",
+      "unverified thermal path"
+    ]
+  },
+  "delivery": {
+    "assembly": "unknown",
+    "dft": 12,
+    "drop_v": 0.0024997642623848315,
+    "fixture": "clear",
+    "out": "output\\v0.16.0\\B",
+    "route": "checked",
+    "trial": 0
+  },
+  "fw": {
+    "adc": [
+      {
+        "channel": 0,
+        "net": "ADC0",
+        "pin": "PA0"
+      },
+      {
+        "channel": 1,
+        "net": "ADC1",
+        "pin": "PA1"
+      }
+    ],
+    "clock": {
+      "adc_hz": 4000000,
+      "arr": 3999.0,
+      "extsel": 4,
+      "pclk1_hz": 8000000,
+      "pclk2_hz": 8000000,
+      "psc": 0,
+      "sys": "HSI",
+      "trigger": "TIM3.TRGO update"
+    },
+    "communication": {
+      "actual_baud": 250000.0,
+      "baud": 250000.0,
+      "bias": "internal receiver fail-safe, no local bus bias",
+      "brr": 32.0,
+      "connector": [
+        "J3.1 A",
+        "J3.2 B",
+        "J3.3/4 GND"
+      ],
+      "deviation": 0.0,
+      "device": "THVD1410DR",
+      "double_buffer_bytes": 76.0,
+      "external": {
+        "cable_ohm": 120,
+        "crc_bytes": 2,
+        "external_bias": "none",
+        "external_terminations": 2,
+        "ground": "common",
+        "header_bytes": 4,
+        "payload_bytes": 2,
+        "role": "tap",
+        "scans": 8,
+        "turnaround_us": 40
+      },
+      "fraction": 0.39,
+      "frame_bytes": 38.0,
+      "logic_v": [
+        0.8,
+        2.0
+      ],
+      "max_baud": 500000,
+      "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+      "on_board_ohm": null,
+      "period_us": 4000.0,
+      "protection": "integrated transceiver bus ESD only",
+      "serial_us": 1520.0,
+      "turnaround_us": 40.0
+    },
+    "direction": "DIR=1 transmit after enable guard, wait for USART TC before DIR=0 receive",
+    "dma1": {
+      "ADC1": 1,
+      "RX": 5,
+      "TX": 4
+    },
+    "excluded": [],
+    "init": [
+      "HSI ready",
+      "GPIO DIR low, SWD active",
+      "RCC ADC predivider /2",
+      "ADC stabilize, reset and calibrate",
+      "ADC1 scan + DMA1 circular",
+      "USART 8N1 DMA",
+      "TIM3 update last"
+    ],
+    "owners": {},
+    "pending": [
+      "oscillator tolerance, baud drift",
+      "DMA interrupt latency",
+      "ADC calibration and phase",
+      "firmware not executed"
+    ],
+    "pins": {
+      "ADC0": "PA0",
+      "ADC1": "PA1",
+      "BOOT1": "PB2",
+      "DIR": "PB1",
+      "RUN": "PB0",
+      "RX": "PA10",
+      "SWCLK": "PA14",
+      "SWDIO": "PA13",
+      "TX": "PA9"
+    },
+    "reserved": null,
+    "resources": {
+      "EXTI": "reserve by unit and pad",
+      "boot": [
+        "BOOT0",
+        "PB2"
+      ],
+      "bus": "reserved pin functions only, no attached loads implied",
+      "debug": "SWD",
+      "reset": "NRST",
+      "timers": [
+        "TIM3"
+      ]
+    },
+    "sampling": {
+      "cycles": 13.5,
+      "discard_first": false,
+      "order": [
+        0,
+        1
+      ],
+      "scan_us": 13.500000000000002,
+      "sps": 2000
+    },
+    "source": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf Table 5",
+    "spare": [
+      "PB5",
+      "PB8",
+      "PB9",
+      "PB10",
+      "PB11",
+      "PB12",
+      "PB13",
+      "PB14",
+      "PB15",
+      "PA8"
+    ],
+    "uart": {
+      "config": "default",
+      "pins": [
+        "PA9",
+        "PA10"
+      ],
+      "unit": "USART1"
+    }
+  },
+  "gaps": [
+    "analog noise, ADC performance at 4MHz",
+    "temperature and op amp driver assumptions",
+    "cable, EMC, surge and external nodes",
+    "loop, startup and thermal characterization",
+    "supply quotes and stock",
+    "firmware, fixture and hardware verification"
+  ],
+  "hardware_verified": false,
+  "ir": {
+    "clock": {
+      "adc_hz": 4000000,
+      "arr": 3999.0,
+      "extsel": 4,
+      "pclk1_hz": 8000000,
+      "pclk2_hz": 8000000,
+      "psc": 0,
+      "sys": "HSI",
+      "trigger": "TIM3.TRGO update"
+    },
+    "control": [
+      "TIM3",
+      "ADC1",
+      "DMA1",
+      "USART",
+      "DIR"
+    ],
+    "data": [
+      {
+        "channel": 0,
+        "net": "ADC0",
+        "pin": "PA0"
+      },
+      {
+        "channel": 1,
+        "net": "ADC1",
+        "pin": "PA1"
+      }
+    ],
+    "edges": [
+      {
+        "modules": [
+          "analog/X0/driver",
+          "digital/core"
+        ],
+        "net": "ADC0",
+        "test": true
+      },
+      {
+        "modules": [
+          "analog/X1/driver",
+          "digital/core"
+        ],
+        "net": "ADC1",
+        "test": true
+      },
+      {
+        "modules": [
+          "digital/boot",
+          "digital/core"
+        ],
+        "net": "BOOT0",
+        "test": false
+      },
+      {
+        "modules": [
+          "digital/boot",
+          "digital/core"
+        ],
+        "net": "BOOT1",
+        "test": false
+      },
+      {
+        "modules": [
+          "analog/X0/filter",
+          "analog/X0/protection"
+        ],
+        "net": "CLAMP0",
+        "test": false
+      },
+      {
+        "modules": [
+          "analog/X1/filter",
+          "analog/X1/protection"
+        ],
+        "net": "CLAMP1",
+        "test": false
+      },
+      {
+        "modules": [
+          "digital/RS485",
+          "digital/core"
+        ],
+        "net": "DIR",
+        "test": true
+      },
+      {
+        "modules": [
+          "analog/X0/amplifier",
+          "analog/X0/bias",
+          "analog/X0/driver",
+          "analog/X0/input",
+          "analog/X0/protection",
+          "analog/X1/amplifier",
+          "analog/X1/bias",
+          "analog/X1/driver",
+          "analog/X1/input",
+          "analog/X1/protection",
+          "analog/reference",
+          "digital/RS485",
+          "digital/SWD",
+          "digital/boot",
+          "digital/core",
+          "digital/reset",
+          "power/indicator",
+          "power/regulator"
+        ],
+        "net": "GND",
+        "test": true
+      },
+      {
+        "modules": [
+          "analog/X0/input",
+          "analog/X0/protection"
+        ],
+        "net": "IN0",
+        "test": true
+      },
+      {
+        "modules": [
+          "analog/X1/input",
+          "analog/X1/protection"
+        ],
+        "net": "IN1",
+        "test": true
+      },
+      {
+        "modules": [
+          "analog/X0/amplifier",
+          "analog/X0/bias"
+        ],
+        "net": "MID0",
+        "test": false
+      },
+      {
+        "modules": [
+          "analog/X1/amplifier",
+          "analog/X1/bias"
+        ],
+        "net": "MID1",
+        "test": false
+      },
+      {
+        "modules": [
+          "digital/SWD",
+          "digital/core",
+          "digital/reset"
+        ],
+        "net": "NRST",
+        "test": true
+      },
+      {
+        "modules": [
+          "analog/X0/amplifier",
+          "analog/X0/driver",
+          "analog/X0/filter"
+        ],
+        "net": "OUT0",
+        "test": false
+      },
+      {
+        "modules": [
+          "analog/X1/amplifier",
+          "analog/X1/driver",
+          "analog/X1/filter"
+        ],
+        "net": "OUT1",
+        "test": false
+      },
+      {
+        "modules": [
+          "digital/core",
+          "digital/indicator"
+        ],
+        "net": "RUN",
+        "test": false
+      },
+      {
+        "modules": [
+          "digital/RS485",
+          "digital/core"
+        ],
+        "net": "RX",
+        "test": true
+      },
+      {
+        "modules": [
+          "analog/X0/amplifier",
+          "analog/X0/filter"
+        ],
+        "net": "SUM0",
+        "test": false
+      },
+      {
+        "modules": [
+          "analog/X1/amplifier",
+          "analog/X1/filter"
+        ],
+        "net": "SUM1",
+        "test": false
+      },
+      {
+        "modules": [
+          "digital/SWD",
+          "digital/core"
+        ],
+        "net": "SWCLK",
+        "test": false
+      },
+      {
+        "modules": [
+          "digital/SWD",
+          "digital/core"
+        ],
+        "net": "SWDIO",
+        "test": false
+      },
+      {
+        "modules": [
+          "digital/RS485",
+          "digital/core"
+        ],
+        "net": "TX",
+        "test": true
+      },
+      {
+        "modules": [
+          "analog/X0/amplifier",
+          "analog/X0/protection",
+          "analog/X1/amplifier",
+          "analog/X1/protection",
+          "digital/RS485",
+          "digital/SWD",
+          "digital/core",
+          "digital/indicator",
+          "digital/reset",
+          "power/indicator",
+          "power/regulator"
+        ],
+        "net": "VCC",
+        "test": true
+      },
+      {
+        "modules": [
+          "analog/reference",
+          "power/regulator"
+        ],
+        "net": "VIN",
+        "test": true
+      },
+      {
+        "modules": [
+          "analog/X0/bias",
+          "analog/X1/bias",
+          "analog/reference"
+        ],
+        "net": "VREF",
+        "test": true
+      }
+    ],
+    "evidence": [
+      "net/bom",
+      "net/nets",
+      "analysis",
+      "fw",
+      "verification"
+    ],
+    "fault_paths": [
+      [
+        "VIN",
+        "VREF",
+        "all biases",
+        "ADC",
+        "codes"
+      ],
+      [
+        "VIN",
+        "VCC",
+        "VDDA",
+        "codes"
+      ],
+      [
+        "clock",
+        "trigger",
+        "DMA",
+        "UART",
+        "bus"
+      ],
+      [
+        "input",
+        "clamp",
+        "op amp",
+        "RC",
+        "ADC",
+        "DMA"
+      ],
+      [
+        "mounts",
+        "case",
+        "probe access"
+      ]
+    ],
+    "mechanical": [
+      {
+        "at": [
+          4000,
+          4000
+        ],
+        "diameter": 3200,
+        "guard": 7000,
+        "id": "H0",
+        "type": "NPTH"
+      },
+      {
+        "at": [
+          73000,
+          4000
+        ],
+        "diameter": 3200,
+        "guard": 7000,
+        "id": "H1",
+        "type": "NPTH"
+      },
+      {
+        "at": [
+          4000,
+          54000
+        ],
+        "diameter": 3200,
+        "guard": 7000,
+        "id": "H2",
+        "type": "NPTH"
+      },
+      {
+        "at": [
+          73000,
+          54000
+        ],
+        "diameter": 3200,
+        "guard": 7000,
+        "id": "H3",
+        "type": "NPTH"
+      }
+    ],
+    "modules": {
+      "analog/X0/amplifier": {
+        "contract": {
+          "allocation_a": 0.0005,
+          "ambient_c": 40,
+          "amplitude_v": [
+            0.9059998299428179,
+            2.394000170057182
+          ],
+          "bandwidth_hz": 159.15494309189532,
+          "ground": "GND",
+          "input_ohm": null,
+          "loading": "scenario only, see analysis",
+          "model": "unknown unless quantified",
+          "output_ohm": null,
+          "rail": "VCC",
+          "system_sps": 2000,
+          "test": "net probes + functional plan",
+          "v": 3.3,
+          "zone_by_part": true
+        },
+        "parts": {
+          "X0_CB": "C2012X7R2A104K125AA",
+          "X0_U": "TLV9002IDR"
+        },
+        "ports": {
+          "GND": {
+            "X0_CB": "2",
+            "X0_U": "VSS"
+          },
+          "MID0": {
+            "X0_U": "INA_P"
+          },
+          "OUT0": {
+            "X0_U": "OUTB"
+          },
+          "REF0": {
+            "X0_U": "INB_P"
+          },
+          "SUM0": {
+            "X0_U": "INB_N"
+          },
+          "VCC": {
+            "X0_CB": "1",
+            "X0_U": "VDD"
+          }
+        }
+      },
+      "analog/X0/bias": {
+        "contract": {
+          "allocation_a": null,
+          "ambient_c": 40,
+          "amplitude_v": [
+            0.9059998299428179,
+            2.394000170057182
+          ],
+          "bandwidth_hz": 159.15494309189532,
+          "ground": "GND",
+          "input_ohm": null,
+          "loading": "scenario only, see analysis",
+          "model": "unknown unless quantified",
+          "output_ohm": null,
+          "rail": "passive",
+          "system_sps": 2000,
+          "test": "net probes + functional plan",
+          "v": null,
+          "zone_by_part": true
+        },
+        "parts": {
+          "X0_CM": "C2012X7R1C105K125AA",
+          "X0_RH": "ERA6AEB104V",
+          "X0_RL": "ERA6AEB104V"
+        },
+        "ports": {
+          "GND": {
+            "X0_CM": "2",
+            "X0_RL": "2"
+          },
+          "MID0": {
+            "X0_CM": "1",
+            "X0_RH": "2",
+            "X0_RL": "1"
+          },
+          "VREF": {
+            "X0_RH": "1"
+          }
+        }
+      },
+      "analog/X0/driver": {
+        "contract": {
+          "allocation_a": null,
+          "ambient_c": 40,
+          "amplitude_v": [
+            0.9059998299428179,
+            2.394000170057182
+          ],
+          "bandwidth_hz": 159.15494309189532,
+          "ground": "GND",
+          "input_ohm": null,
+          "loading": "scenario only, see analysis",
+          "model": "unknown unless quantified",
+          "output_ohm": 380,
+          "rail": "passive",
+          "system_sps": 2000,
+          "test": "net probes + functional plan",
+          "v": null,
+          "zone_by_part": true
+        },
+        "parts": {
+          "X0_CD": "C0805C270K5GACTU",
+          "X0_RD": "CRCW0805330RFKEA"
+        },
+        "ports": {
+          "ADC0": {
+            "X0_CD": "1",
+            "X0_RD": "2"
+          },
+          "GND": {
+            "X0_CD": "2"
+          },
+          "OUT0": {
+            "X0_RD": "1"
+          }
+        }
+      },
+      "analog/X0/filter": {
+        "contract": {
+          "allocation_a": null,
+          "ambient_c": 40,
+          "amplitude_v": [
+            0.9059998299428179,
+            2.394000170057182
+          ],
+          "bandwidth_hz": 159.15494309189532,
+          "ground": "GND",
+          "input_ohm": null,
+          "loading": "scenario only, see analysis",
+          "model": "unknown unless quantified",
+          "output_ohm": null,
+          "rail": "passive",
+          "system_sps": 2000,
+          "test": "net probes + functional plan",
+          "v": null,
+          "zone_by_part": true
+        },
+        "parts": {
+          "X0_CF": "C0805C103F5GACTU",
+          "X0_RF": "ERA6AEB104V",
+          "X0_RI": "ERA6AEB473V"
+        },
+        "ports": {
+          "CLAMP0": {
+            "X0_RI": "1"
+          },
+          "OUT0": {
+            "X0_CF": "1",
+            "X0_RF": "1"
+          },
+          "SUM0": {
+            "X0_CF": "2",
+            "X0_RF": "2",
+            "X0_RI": "2"
+          }
+        }
+      },
+      "analog/X0/input": {
+        "contract": {
+          "allocation_a": null,
+          "ambient_c": 40,
+          "amplitude_v": [
+            0.9059998299428179,
+            2.394000170057182
+          ],
+          "bandwidth_hz": 159.15494309189532,
+          "ground": "GND",
+          "input_ohm": 47033,
+          "loading": "scenario only, see analysis",
+          "model": "unknown unless quantified",
+          "output_ohm": null,
+          "rail": "passive",
+          "system_sps": 2000,
+          "test": "net probes + functional plan",
+          "v": null,
+          "zone_by_part": true
+        },
+        "parts": {
+          "X0_J": "TSW-102-07-G-D"
+        },
+        "ports": {
+          "GND": {
+            "X0_J": "4"
+          },
+          "IN0": {
+            "X0_J": "1"
+          }
+        }
+      },
+      "analog/X0/protection": {
+        "contract": {
+          "allocation_a": null,
+          "ambient_c": 40,
+          "amplitude_v": [
+            0.9059998299428179,
+            2.394000170057182
+          ],
+          "bandwidth_hz": 159.15494309189532,
+          "ground": "GND",
+          "input_ohm": null,
+          "loading": "scenario only, see analysis",
+          "model": "unknown unless quantified",
+          "output_ohm": null,
+          "rail": "passive",
+          "system_sps": 2000,
+          "test": "net probes + functional plan",
+          "v": null,
+          "zone_by_part": true
+        },
+        "parts": {
+          "X0_D": "BAT54SLT1G",
+          "X0_RP": "CRCW080533R0FKEA"
+        },
+        "ports": {
+          "CLAMP0": {
+            "X0_D": "MID",
+            "X0_RP": "2"
+          },
+          "GND": {
+            "X0_D": "A"
+          },
+          "IN0": {
+            "X0_RP": "1"
+          },
+          "VCC": {
+            "X0_D": "K"
+          }
+        }
+      },
+      "analog/X1/amplifier": {
+        "contract": {
+          "allocation_a": 0.0005,
+          "ambient_c": 40,
+          "amplitude_v": [
+            0.9059998299428179,
+            2.394000170057182
+          ],
+          "bandwidth_hz": 159.15494309189532,
+          "ground": "GND",
+          "input_ohm": null,
+          "loading": "scenario only, see analysis",
+          "model": "unknown unless quantified",
+          "output_ohm": null,
+          "rail": "VCC",
+          "system_sps": 2000,
+          "test": "net probes + functional plan",
+          "v": 3.3,
+          "zone_by_part": true
+        },
+        "parts": {
+          "X1_CB": "C2012X7R2A104K125AA",
+          "X1_U": "TLV9002IDR"
+        },
+        "ports": {
+          "GND": {
+            "X1_CB": "2",
+            "X1_U": "VSS"
+          },
+          "MID1": {
+            "X1_U": "INA_P"
+          },
+          "OUT1": {
+            "X1_U": "OUTB"
+          },
+          "REF1": {
+            "X1_U": "INB_P"
+          },
+          "SUM1": {
+            "X1_U": "INB_N"
+          },
+          "VCC": {
+            "X1_CB": "1",
+            "X1_U": "VDD"
+          }
+        }
+      },
+      "analog/X1/bias": {
+        "contract": {
+          "allocation_a": null,
+          "ambient_c": 40,
+          "amplitude_v": [
+            0.9059998299428179,
+            2.394000170057182
+          ],
+          "bandwidth_hz": 159.15494309189532,
+          "ground": "GND",
+          "input_ohm": null,
+          "loading": "scenario only, see analysis",
+          "model": "unknown unless quantified",
+          "output_ohm": null,
+          "rail": "passive",
+          "system_sps": 2000,
+          "test": "net probes + functional plan",
+          "v": null,
+          "zone_by_part": true
+        },
+        "parts": {
+          "X1_CM": "C2012X7R1C105K125AA",
+          "X1_RH": "ERA6AEB104V",
+          "X1_RL": "ERA6AEB104V"
+        },
+        "ports": {
+          "GND": {
+            "X1_CM": "2",
+            "X1_RL": "2"
+          },
+          "MID1": {
+            "X1_CM": "1",
+            "X1_RH": "2",
+            "X1_RL": "1"
+          },
+          "VREF": {
+            "X1_RH": "1"
+          }
+        }
+      },
+      "analog/X1/driver": {
+        "contract": {
+          "allocation_a": null,
+          "ambient_c": 40,
+          "amplitude_v": [
+            0.9059998299428179,
+            2.394000170057182
+          ],
+          "bandwidth_hz": 159.15494309189532,
+          "ground": "GND",
+          "input_ohm": null,
+          "loading": "scenario only, see analysis",
+          "model": "unknown unless quantified",
+          "output_ohm": 380,
+          "rail": "passive",
+          "system_sps": 2000,
+          "test": "net probes + functional plan",
+          "v": null,
+          "zone_by_part": true
+        },
+        "parts": {
+          "X1_CD": "C0805C270K5GACTU",
+          "X1_RD": "CRCW0805330RFKEA"
+        },
+        "ports": {
+          "ADC1": {
+            "X1_CD": "1",
+            "X1_RD": "2"
+          },
+          "GND": {
+            "X1_CD": "2"
+          },
+          "OUT1": {
+            "X1_RD": "1"
+          }
+        }
+      },
+      "analog/X1/filter": {
+        "contract": {
+          "allocation_a": null,
+          "ambient_c": 40,
+          "amplitude_v": [
+            0.9059998299428179,
+            2.394000170057182
+          ],
+          "bandwidth_hz": 159.15494309189532,
+          "ground": "GND",
+          "input_ohm": null,
+          "loading": "scenario only, see analysis",
+          "model": "unknown unless quantified",
+          "output_ohm": null,
+          "rail": "passive",
+          "system_sps": 2000,
+          "test": "net probes + functional plan",
+          "v": null,
+          "zone_by_part": true
+        },
+        "parts": {
+          "X1_CF": "C0805C103F5GACTU",
+          "X1_RF": "ERA6AEB104V",
+          "X1_RI": "ERA6AEB473V"
+        },
+        "ports": {
+          "CLAMP1": {
+            "X1_RI": "1"
+          },
+          "OUT1": {
+            "X1_CF": "1",
+            "X1_RF": "1"
+          },
+          "SUM1": {
+            "X1_CF": "2",
+            "X1_RF": "2",
+            "X1_RI": "2"
+          }
+        }
+      },
+      "analog/X1/input": {
+        "contract": {
+          "allocation_a": null,
+          "ambient_c": 40,
+          "amplitude_v": [
+            0.9059998299428179,
+            2.394000170057182
+          ],
+          "bandwidth_hz": 159.15494309189532,
+          "ground": "GND",
+          "input_ohm": 47033,
+          "loading": "scenario only, see analysis",
+          "model": "unknown unless quantified",
+          "output_ohm": null,
+          "rail": "passive",
+          "system_sps": 2000,
+          "test": "net probes + functional plan",
+          "v": null,
+          "zone_by_part": true
+        },
+        "parts": {
+          "X1_J": "TSW-102-07-G-D"
+        },
+        "ports": {
+          "GND": {
+            "X1_J": "4"
+          },
+          "IN1": {
+            "X1_J": "1"
+          }
+        }
+      },
+      "analog/X1/protection": {
+        "contract": {
+          "allocation_a": null,
+          "ambient_c": 40,
+          "amplitude_v": [
+            0.9059998299428179,
+            2.394000170057182
+          ],
+          "bandwidth_hz": 159.15494309189532,
+          "ground": "GND",
+          "input_ohm": null,
+          "loading": "scenario only, see analysis",
+          "model": "unknown unless quantified",
+          "output_ohm": null,
+          "rail": "passive",
+          "system_sps": 2000,
+          "test": "net probes + functional plan",
+          "v": null,
+          "zone_by_part": true
+        },
+        "parts": {
+          "X1_D": "BAT54SLT1G",
+          "X1_RP": "CRCW080533R0FKEA"
+        },
+        "ports": {
+          "CLAMP1": {
+            "X1_D": "MID",
+            "X1_RP": "2"
+          },
+          "GND": {
+            "X1_D": "A"
+          },
+          "IN1": {
+            "X1_RP": "1"
+          },
+          "VCC": {
+            "X1_D": "K"
+          }
+        }
+      },
+      "analog/reference": {
+        "contract": {
+          "allocation_a": 0.000128,
+          "ambient_c": 40,
+          "amplitude_v": [
+            0.9059998299428179,
+            2.394000170057182
+          ],
+          "bandwidth_hz": 159.15494309189532,
+          "ground": "GND",
+          "input_ohm": null,
+          "loading": "scenario only, see analysis",
+          "model": "unknown unless quantified",
+          "output_ohm": null,
+          "rail": "VIN",
+          "system_sps": 2000,
+          "test": "net probes + functional plan",
+          "v": 5.0,
+          "zone_by_part": true
+        },
+        "parts": {
+          "CR": "C2012X7R2A104K125AA",
+          "CS": "C2012X7R1C105K125AA",
+          "V1": "REF3433IDBVR"
+        },
+        "ports": {
+          "GND": {
+            "CR": "2",
+            "CS": "2",
+            "V1": "GND_S"
+          },
+          "VIN": {
+            "CR": "1",
+            "V1": "IN"
+          },
+          "VREF": {
+            "CS": "1",
+            "V1": "OUT_F"
+          }
+        }
+      },
+      "digital/RS485": {
+        "contract": {
+          "allocation_a": 0.075,
+          "ambient_c": 40,
+          "amplitude_v": null,
+          "bandwidth_hz": null,
+          "ground": "GND",
+          "input_ohm": null,
+          "loading": "scenario only, see analysis",
+          "model": "unknown unless quantified",
+          "output_ohm": null,
+          "rail": "VCC",
+          "system_sps": 2000,
+          "test": "net probes + functional plan",
+          "v": 3.3,
+          "zone_by_part": true
+        },
+        "parts": {
+          "CB": "C2012X7R2A104K125AA",
+          "J3": "TSW-102-07-G-D",
+          "R6": "CRCW080510K0FKEA",
+          "U3": "THVD1410DR"
+        },
+        "ports": {
+          "A": {
+            "J3": "1",
+            "U3": "A"
+          },
+          "B": {
+            "J3": "2",
+            "U3": "B"
+          },
+          "DIR": {
+            "R6": "1",
+            "U3": "DE"
+          },
+          "GND": {
+            "CB": "2",
+            "J3": "4",
+            "R6": "2",
+            "U3": "GND"
+          },
+          "RX": {
+            "U3": "R"
+          },
+          "TX": {
+            "U3": "D"
+          },
+          "VCC": {
+            "CB": "1",
+            "U3": "VCC"
+          }
+        }
+      },
+      "digital/SWD": {
+        "contract": {
+          "allocation_a": null,
+          "ambient_c": 40,
+          "amplitude_v": null,
+          "bandwidth_hz": null,
+          "ground": "GND",
+          "input_ohm": null,
+          "loading": "scenario only, see analysis",
+          "model": "unknown unless quantified",
+          "output_ohm": null,
+          "rail": "passive",
+          "system_sps": 2000,
+          "test": "net probes + functional plan",
+          "v": null,
+          "zone_by_part": true
+        },
+        "parts": {
+          "J2": "TSW-103-07-G-D"
+        },
+        "ports": {
+          "GND": {
+            "J2": "6"
+          },
+          "NRST": {
+            "J2": "5"
+          },
+          "SWCLK": {
+            "J2": "4"
+          },
+          "SWDIO": {
+            "J2": "3"
+          },
+          "VCC": {
+            "J2": "1"
+          }
+        }
+      },
+      "digital/boot": {
+        "contract": {
+          "allocation_a": null,
+          "ambient_c": 40,
+          "amplitude_v": null,
+          "bandwidth_hz": null,
+          "ground": "GND",
+          "input_ohm": null,
+          "loading": "scenario only, see analysis",
+          "model": "unknown unless quantified",
+          "output_ohm": null,
+          "rail": "passive",
+          "system_sps": 2000,
+          "test": "net probes + functional plan",
+          "v": null,
+          "zone_by_part": true
+        },
+        "parts": {
+          "R2": "CRCW080510K0FKEA",
+          "R3": "CRCW080510K0FKEA"
+        },
+        "ports": {
+          "BOOT0": {
+            "R2": "1"
+          },
+          "BOOT1": {
+            "R3": "1"
+          },
+          "GND": {
+            "R2": "2",
+            "R3": "2"
+          }
+        }
+      },
+      "digital/core": {
+        "contract": {
+          "allocation_a": 0.05,
+          "ambient_c": 40,
+          "amplitude_v": null,
+          "bandwidth_hz": null,
+          "ground": "GND",
+          "input_ohm": null,
+          "loading": "scenario only, see analysis",
+          "model": "unknown unless quantified",
+          "output_ohm": null,
+          "rail": "VCC",
+          "system_sps": 2000,
+          "test": "net probes + functional plan",
+          "v": 3.3,
+          "zone_by_part": true
+        },
+        "parts": {
+          "C1": "C2012X7R2A104K125AA",
+          "C2": "C2012X7R2A104K125AA",
+          "C3": "C2012X7R2A104K125AA",
+          "C4": "C2012X7R2A104K125AA",
+          "C5": "C2012X7R2A104K125AA",
+          "C6": "C2012X7R1C105K125AA",
+          "C7": "C2012X5R1A106K085AB",
+          "U1": "STM32F103C8T6"
+        },
+        "ports": {
+          "ADC0": {
+            "U1": "PA0"
+          },
+          "ADC1": {
+            "U1": "PA1"
+          },
+          "BOOT0": {
+            "U1": "BOOT0"
+          },
+          "BOOT1": {
+            "U1": "PB2"
+          },
+          "DIR": {
+            "U1": "PB1"
+          },
+          "GND": {
+            "C1": "2",
+            "C2": "2",
+            "C3": "2",
+            "C4": "2",
+            "C5": "2",
+            "C6": "2",
+            "C7": "2",
+            "U1": "VSS_3"
+          },
+          "NRST": {
+            "U1": "NRST"
+          },
+          "RUN": {
+            "U1": "PB0"
+          },
+          "RX": {
+            "U1": "PA10"
+          },
+          "SWCLK": {
+            "U1": "PA14"
+          },
+          "SWDIO": {
+            "U1": "PA13"
+          },
+          "TX": {
+            "U1": "PA9"
+          },
+          "VCC": {
+            "C1": "1",
+            "C2": "1",
+            "C3": "1",
+            "C4": "1",
+            "C5": "1",
+            "C6": "1",
+            "C7": "1",
+            "U1": "VDD_3"
+          }
+        }
+      },
+      "digital/indicator": {
+        "contract": {
+          "allocation_a": null,
+          "ambient_c": 40,
+          "amplitude_v": null,
+          "bandwidth_hz": null,
+          "ground": "GND",
+          "input_ohm": null,
+          "loading": "scenario only, see analysis",
+          "model": "unknown unless quantified",
+          "output_ohm": null,
+          "rail": "passive",
+          "system_sps": 2000,
+          "test": "net probes + functional plan",
+          "v": null,
+          "zone_by_part": true
+        },
+        "parts": {
+          "D2": "APT2012SRCPRV",
+          "R5": "CRCW08051K00FKEA"
+        },
+        "ports": {
+          "LED1": {
+            "D2": "2",
+            "R5": "2"
+          },
+          "RUN": {
+            "D2": "1"
+          },
+          "VCC": {
+            "R5": "1"
+          }
+        }
+      },
+      "digital/reset": {
+        "contract": {
+          "allocation_a": null,
+          "ambient_c": 40,
+          "amplitude_v": null,
+          "bandwidth_hz": null,
+          "ground": "GND",
+          "input_ohm": null,
+          "loading": "scenario only, see analysis",
+          "model": "unknown unless quantified",
+          "output_ohm": null,
+          "rail": "passive",
+          "system_sps": 2000,
+          "test": "net probes + functional plan",
+          "v": null,
+          "zone_by_part": true
+        },
+        "parts": {
+          "C8": "C2012X7R2A104K125AA",
+          "R1": "CRCW080510K0FKEA",
+          "S1": "B3U-1000P"
+        },
+        "ports": {
+          "GND": {
+            "C8": "2",
+            "S1": "2"
+          },
+          "NRST": {
+            "C8": "1",
+            "R1": "2",
+            "S1": "1"
+          },
+          "VCC": {
+            "R1": "1"
+          }
+        }
+      },
+      "power/indicator": {
+        "contract": {
+          "allocation_a": null,
+          "ambient_c": 40,
+          "amplitude_v": null,
+          "bandwidth_hz": null,
+          "ground": "GND",
+          "input_ohm": null,
+          "loading": "scenario only, see analysis",
+          "model": "unknown unless quantified",
+          "output_ohm": null,
+          "rail": "passive",
+          "system_sps": 2000,
+          "test": "net probes + functional plan",
+          "v": null,
+          "zone_by_part": true
+        },
+        "parts": {
+          "D1": "APT2012SRCPRV",
+          "R4": "CRCW08051K00FKEA"
+        },
+        "ports": {
+          "GND": {
+            "D1": "1"
+          },
+          "LED0": {
+            "D1": "2",
+            "R4": "2"
+          },
+          "VCC": {
+            "R4": "1"
+          }
+        }
+      },
+      "power/regulator": {
+        "contract": {
+          "allocation_a": 0.133959,
+          "ambient_c": 40,
+          "amplitude_v": null,
+          "bandwidth_hz": null,
+          "ground": "GND",
+          "input_ohm": null,
+          "loading": "scenario only, see analysis",
+          "model": "unknown unless quantified",
+          "output_ohm": null,
+          "rail": "VIN",
+          "system_sps": 2000,
+          "test": "net probes + functional plan",
+          "v": 5.0,
+          "zone_by_part": true
+        },
+        "parts": {
+          "CP": "C2012X7R1C225K085AB",
+          "CQ": "C2012X7R1C225K085AB",
+          "J1": "TSW-102-07-G-D",
+          "U2": "TLV75533PDBVR"
+        },
+        "ports": {
+          "GND": {
+            "CP": "2",
+            "CQ": "2",
+            "J1": "4",
+            "U2": "GND"
+          },
+          "VCC": {
+            "CQ": "1",
+            "U2": "OUT"
+          },
+          "VIN": {
+            "CP": "1",
+            "J1": "1",
+            "U2": "EN"
+          }
+        }
+      }
+    },
+    "owner": {
+      "C1": "digital/core",
+      "C2": "digital/core",
+      "C3": "digital/core",
+      "C4": "digital/core",
+      "C5": "digital/core",
+      "C6": "digital/core",
+      "C7": "digital/core",
+      "C8": "digital/reset",
+      "CB": "digital/RS485",
+      "CP": "power/regulator",
+      "CQ": "power/regulator",
+      "CR": "analog/reference",
+      "CS": "analog/reference",
+      "D1": "power/indicator",
+      "D2": "digital/indicator",
+      "J1": "power/regulator",
+      "J2": "digital/SWD",
+      "J3": "digital/RS485",
+      "R1": "digital/reset",
+      "R2": "digital/boot",
+      "R3": "digital/boot",
+      "R4": "power/indicator",
+      "R5": "digital/indicator",
+      "R6": "digital/RS485",
+      "S1": "digital/reset",
+      "U1": "digital/core",
+      "U2": "power/regulator",
+      "U3": "digital/RS485",
+      "V1": "analog/reference",
+      "X0_CB": "analog/X0/amplifier",
+      "X0_CD": "analog/X0/driver",
+      "X0_CF": "analog/X0/filter",
+      "X0_CM": "analog/X0/bias",
+      "X0_D": "analog/X0/protection",
+      "X0_J": "analog/X0/input",
+      "X0_RD": "analog/X0/driver",
+      "X0_RF": "analog/X0/filter",
+      "X0_RH": "analog/X0/bias",
+      "X0_RI": "analog/X0/filter",
+      "X0_RL": "analog/X0/bias",
+      "X0_RP": "analog/X0/protection",
+      "X0_U": "analog/X0/amplifier",
+      "X1_CB": "analog/X1/amplifier",
+      "X1_CD": "analog/X1/driver",
+      "X1_CF": "analog/X1/filter",
+      "X1_CM": "analog/X1/bias",
+      "X1_D": "analog/X1/protection",
+      "X1_J": "analog/X1/input",
+      "X1_RD": "analog/X1/driver",
+      "X1_RF": "analog/X1/filter",
+      "X1_RH": "analog/X1/bias",
+      "X1_RI": "analog/X1/filter",
+      "X1_RL": "analog/X1/bias",
+      "X1_RP": "analog/X1/protection",
+      "X1_U": "analog/X1/amplifier"
+    },
+    "power_tree": {
+      "U2.OUT": [
+        "U1.VDDA",
+        "U1.VDD_1..3",
+        "U1.VBAT",
+        "U3.VCC",
+        "per-channel op amps",
+        "passives"
+      ],
+      "V1.OUT_F": [
+        "channel dividers"
+      ],
+      "VIN": [
+        "U2.IN",
+        "V1.IN"
+      ]
+    },
+    "product": "B",
+    "subsystems": [
+      "power",
+      "analog",
+      "digital",
+      "mechanical",
+      "test"
+    ],
+    "system": "scanner",
+    "test": [
+      "VIN",
+      "GND",
+      "VCC",
+      "VREF",
+      "NRST",
+      "DIR",
+      "TX",
+      "RX",
+      "IN0",
+      "ADC0",
+      "IN1",
+      "ADC1"
+    ]
+  },
+  "net": {
+    "bom": {
+      "C1": {
+        "mpn": "C2012X7R2A104K125AA",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+        "zone": "local"
+      },
+      "C2": {
+        "mpn": "C2012X7R2A104K125AA",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+        "zone": "local"
+      },
+      "C3": {
+        "mpn": "C2012X7R2A104K125AA",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+        "zone": "local"
+      },
+      "C4": {
+        "mpn": "C2012X7R2A104K125AA",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+        "zone": "local"
+      },
+      "C5": {
+        "mpn": "C2012X7R2A104K125AA",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+        "zone": "local"
+      },
+      "C6": {
+        "mpn": "C2012X7R1C105K125AA",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "433e841f17fadec17b18d9691b85f0fc9da0c4f427ff8ea02980c085b359c4f5",
+        "zone": "local"
+      },
+      "C7": {
+        "mpn": "C2012X5R1A106K085AB",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "e9624736595b6778b678b570bc188bd26c5b5134b666737ab8acdb555d78f55a",
+        "zone": "local"
+      },
+      "C8": {
+        "mpn": "C2012X7R2A104K125AA",
+        "pins": {
+          "A": {
+            "net": "NRST",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+        "zone": "local"
+      },
+      "CB": {
+        "mpn": "C2012X7R2A104K125AA",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+        "zone": "local"
+      },
+      "CP": {
+        "mpn": "C2012X7R1C225K085AB",
+        "pins": {
+          "A": {
+            "net": "VIN",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "55e93ab77b11c5007bbd0b947f82a9f1a5edce2ae97983e8e34573743464c5df",
+        "zone": "local"
+      },
+      "CQ": {
+        "mpn": "C2012X7R1C225K085AB",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "55e93ab77b11c5007bbd0b947f82a9f1a5edce2ae97983e8e34573743464c5df",
+        "zone": "local"
+      },
+      "CR": {
+        "mpn": "C2012X7R2A104K125AA",
+        "pins": {
+          "A": {
+            "net": "VIN",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+        "zone": "local"
+      },
+      "CS": {
+        "mpn": "C2012X7R1C105K125AA",
+        "pins": {
+          "A": {
+            "net": "VREF",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "433e841f17fadec17b18d9691b85f0fc9da0c4f427ff8ea02980c085b359c4f5",
+        "zone": "local"
+      },
+      "D1": {
+        "mpn": "APT2012SRCPRV",
+        "pins": {
+          "A": {
+            "net": "LED0",
+            "pad": 2
+          },
+          "K": {
+            "net": "GND",
+            "pad": 1
+          }
+        },
+        "sha256": "2ecd4f61761345a1ef2802bf1a6b2e1290d684ce9185ecab27edd5d3ff78a4bb",
+        "zone": "debug"
+      },
+      "D2": {
+        "mpn": "APT2012SRCPRV",
+        "pins": {
+          "A": {
+            "net": "LED1",
+            "pad": 2
+          },
+          "K": {
+            "net": "RUN",
+            "pad": 1
+          }
+        },
+        "sha256": "2ecd4f61761345a1ef2802bf1a6b2e1290d684ce9185ecab27edd5d3ff78a4bb",
+        "zone": "debug"
+      },
+      "J1": {
+        "mpn": "TSW-102-07-G-D",
+        "pins": {
+          "P1": {
+            "net": "VIN",
+            "pad": 1
+          },
+          "P2": {
+            "net": "GND",
+            "pad": 2
+          },
+          "P3": {
+            "net": "-",
+            "pad": 3
+          },
+          "P4": {
+            "net": "GND",
+            "pad": 4
+          }
+        },
+        "sha256": "5138deb2ef4ddfca37e1526c4c701113dcae2e6c59755d6cf514823726203aee",
+        "zone": "supply"
+      },
+      "J2": {
+        "mpn": "TSW-103-07-G-D",
+        "pins": {
+          "P1": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "P2": {
+            "net": "GND",
+            "pad": 2
+          },
+          "P3": {
+            "net": "SWDIO",
+            "pad": 3
+          },
+          "P4": {
+            "net": "SWCLK",
+            "pad": 4
+          },
+          "P5": {
+            "net": "NRST",
+            "pad": 5
+          },
+          "P6": {
+            "net": "GND",
+            "pad": 6
+          }
+        },
+        "sha256": "7ef858ea86beb79ff9fe9dd36f509dcb24853bf50fa76ea2d76c9b1a54baf5b0",
+        "zone": "debug"
+      },
+      "J3": {
+        "mpn": "TSW-102-07-G-D",
+        "pins": {
+          "P1": {
+            "net": "A",
+            "pad": 1
+          },
+          "P2": {
+            "net": "B",
+            "pad": 2
+          },
+          "P3": {
+            "net": "GND",
+            "pad": 3
+          },
+          "P4": {
+            "net": "GND",
+            "pad": 4
+          }
+        },
+        "sha256": "5138deb2ef4ddfca37e1526c4c701113dcae2e6c59755d6cf514823726203aee",
+        "zone": "bus_edge"
+      },
+      "R1": {
+        "mpn": "CRCW080510K0FKEA",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "NRST",
+            "pad": 2
+          }
+        },
+        "sha256": "9738aeb46aea45603a95737652121eeba4c5a0b1ef9331e618ae2b29a3eaea40",
+        "zone": "mcu"
+      },
+      "R2": {
+        "mpn": "CRCW080510K0FKEA",
+        "pins": {
+          "A": {
+            "net": "BOOT0",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "9738aeb46aea45603a95737652121eeba4c5a0b1ef9331e618ae2b29a3eaea40",
+        "zone": "mcu"
+      },
+      "R3": {
+        "mpn": "CRCW080510K0FKEA",
+        "pins": {
+          "A": {
+            "net": "BOOT1",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "9738aeb46aea45603a95737652121eeba4c5a0b1ef9331e618ae2b29a3eaea40",
+        "zone": "mcu"
+      },
+      "R4": {
+        "mpn": "CRCW08051K00FKEA",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "LED0",
+            "pad": 2
+          }
+        },
+        "sha256": "cadc314ec545e1706dec047d2359ef7c48c3ecf2caea6a3b43f7daa36f4d1ca4",
+        "zone": "debug"
+      },
+      "R5": {
+        "mpn": "CRCW08051K00FKEA",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "LED1",
+            "pad": 2
+          }
+        },
+        "sha256": "cadc314ec545e1706dec047d2359ef7c48c3ecf2caea6a3b43f7daa36f4d1ca4",
+        "zone": "debug"
+      },
+      "R6": {
+        "mpn": "CRCW080510K0FKEA",
+        "pins": {
+          "A": {
+            "net": "DIR",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "9738aeb46aea45603a95737652121eeba4c5a0b1ef9331e618ae2b29a3eaea40",
+        "zone": "bus"
+      },
+      "S1": {
+        "mpn": "B3U-1000P",
+        "pins": {
+          "A": {
+            "net": "NRST",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "4871f5c594525b8201b5704540dc60be45bd766e7f8710b8d5db5459306731c0",
+        "zone": "debug"
+      },
+      "U1": {
+        "mpn": "STM32F103C8T6",
+        "pins": {
+          "BOOT0": {
+            "net": "BOOT0",
+            "pad": 44
+          },
+          "NRST": {
+            "net": "NRST",
+            "pad": 7
+          },
+          "PA0": {
+            "net": "ADC0",
+            "pad": 10
+          },
+          "PA1": {
+            "net": "ADC1",
+            "pad": 11
+          },
+          "PA10": {
+            "net": "RX",
+            "pad": 31
+          },
+          "PA11": {
+            "net": "-",
+            "pad": 32
+          },
+          "PA12": {
+            "net": "-",
+            "pad": 33
+          },
+          "PA13": {
+            "net": "SWDIO",
+            "pad": 34
+          },
+          "PA14": {
+            "net": "SWCLK",
+            "pad": 37
+          },
+          "PA15": {
+            "net": "-",
+            "pad": 38
+          },
+          "PA2": {
+            "net": "-",
+            "pad": 12
+          },
+          "PA3": {
+            "net": "-",
+            "pad": 13
+          },
+          "PA4": {
+            "net": "-",
+            "pad": 14
+          },
+          "PA5": {
+            "net": "-",
+            "pad": 15
+          },
+          "PA6": {
+            "net": "-",
+            "pad": 16
+          },
+          "PA7": {
+            "net": "-",
+            "pad": 17
+          },
+          "PA8": {
+            "net": "-",
+            "pad": 29
+          },
+          "PA9": {
+            "net": "TX",
+            "pad": 30
+          },
+          "PB0": {
+            "net": "RUN",
+            "pad": 18
+          },
+          "PB1": {
+            "net": "DIR",
+            "pad": 19
+          },
+          "PB10": {
+            "net": "-",
+            "pad": 21
+          },
+          "PB11": {
+            "net": "-",
+            "pad": 22
+          },
+          "PB12": {
+            "net": "-",
+            "pad": 25
+          },
+          "PB13": {
+            "net": "-",
+            "pad": 26
+          },
+          "PB14": {
+            "net": "-",
+            "pad": 27
+          },
+          "PB15": {
+            "net": "-",
+            "pad": 28
+          },
+          "PB2": {
+            "net": "BOOT1",
+            "pad": 20
+          },
+          "PB3": {
+            "net": "-",
+            "pad": 39
+          },
+          "PB4": {
+            "net": "-",
+            "pad": 40
+          },
+          "PB5": {
+            "net": "-",
+            "pad": 41
+          },
+          "PB6": {
+            "net": "-",
+            "pad": 42
+          },
+          "PB7": {
+            "net": "-",
+            "pad": 43
+          },
+          "PB8": {
+            "net": "-",
+            "pad": 45
+          },
+          "PB9": {
+            "net": "-",
+            "pad": 46
+          },
+          "PC13": {
+            "net": "-",
+            "pad": 2
+          },
+          "PC14": {
+            "net": "-",
+            "pad": 3
+          },
+          "PC15": {
+            "net": "-",
+            "pad": 4
+          },
+          "PD0": {
+            "net": "-",
+            "pad": 5
+          },
+          "PD1": {
+            "net": "-",
+            "pad": 6
+          },
+          "VBAT": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "VDDA": {
+            "net": "VCC",
+            "pad": 9
+          },
+          "VDD_1": {
+            "net": "VCC",
+            "pad": 24
+          },
+          "VDD_2": {
+            "net": "VCC",
+            "pad": 36
+          },
+          "VDD_3": {
+            "net": "VCC",
+            "pad": 48
+          },
+          "VSSA": {
+            "net": "GND",
+            "pad": 8
+          },
+          "VSS_1": {
+            "net": "GND",
+            "pad": 23
+          },
+          "VSS_2": {
+            "net": "GND",
+            "pad": 35
+          },
+          "VSS_3": {
+            "net": "GND",
+            "pad": 47
+          }
+        },
+        "sha256": "357348162056e20443acbdb54ef93fcc37068e1cf75c57e61836e585d747e4f9",
+        "zone": "mcu"
+      },
+      "U2": {
+        "mpn": "TLV75533PDBVR",
+        "pins": {
+          "EN": {
+            "net": "VIN",
+            "pad": 3
+          },
+          "GND": {
+            "net": "GND",
+            "pad": 2
+          },
+          "IN": {
+            "net": "VIN",
+            "pad": 1
+          },
+          "NC": {
+            "net": "-",
+            "pad": 4
+          },
+          "OUT": {
+            "net": "VCC",
+            "pad": 5
+          }
+        },
+        "sha256": "ff0ce47fca8ab37c609fd89529892d42c464975b240ed219a7588bcc689b504c",
+        "zone": "supply"
+      },
+      "U3": {
+        "mpn": "THVD1410DR",
+        "pins": {
+          "A": {
+            "net": "A",
+            "pad": 6
+          },
+          "B": {
+            "net": "B",
+            "pad": 7
+          },
+          "D": {
+            "net": "TX",
+            "pad": 4
+          },
+          "DE": {
+            "net": "DIR",
+            "pad": 3
+          },
+          "GND": {
+            "net": "GND",
+            "pad": 5
+          },
+          "R": {
+            "net": "RX",
+            "pad": 1
+          },
+          "RE_N": {
+            "net": "DIR",
+            "pad": 2
+          },
+          "VCC": {
+            "net": "VCC",
+            "pad": 8
+          }
+        },
+        "sha256": "7a1abd45a5832e4ba02bdb5936cc0306c8aab5af0a118ba599ec812859c01fa2",
+        "zone": "bus"
+      },
+      "V1": {
+        "mpn": "REF3433IDBVR",
+        "pins": {
+          "EN": {
+            "net": "VIN",
+            "pad": 3
+          },
+          "GND_F": {
+            "net": "GND",
+            "pad": 1
+          },
+          "GND_S": {
+            "net": "GND",
+            "pad": 2
+          },
+          "IN": {
+            "net": "VIN",
+            "pad": 4
+          },
+          "OUT_F": {
+            "net": "VREF",
+            "pad": 6
+          },
+          "OUT_S": {
+            "net": "VREF",
+            "pad": 5
+          }
+        },
+        "sha256": "afbc133d3587cd63eb2657bc23cfc960313b2e32fb422e99596645c79a55e6c0",
+        "zone": "reference"
+      },
+      "X0_CB": {
+        "mpn": "C2012X7R2A104K125AA",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+        "zone": "local"
+      },
+      "X0_CD": {
+        "mpn": "C0805C270K5GACTU",
+        "pins": {
+          "A": {
+            "net": "ADC0",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "8bca41c1bc2e34e5bbf8f3cf36164248cc43d317049738b4becac8d876c52d63",
+        "zone": "afe0"
+      },
+      "X0_CF": {
+        "mpn": "C0805C103F5GACTU",
+        "pins": {
+          "A": {
+            "net": "OUT0",
+            "pad": 1
+          },
+          "B": {
+            "net": "SUM0",
+            "pad": 2
+          }
+        },
+        "sha256": "5a1de2654c7e7d80349253d27c309bb496f943cd26b9902c86b8f835ba071334",
+        "zone": "afe0"
+      },
+      "X0_CM": {
+        "mpn": "C2012X7R1C105K125AA",
+        "pins": {
+          "A": {
+            "net": "MID0",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "433e841f17fadec17b18d9691b85f0fc9da0c4f427ff8ea02980c085b359c4f5",
+        "zone": "afe0"
+      },
+      "X0_D": {
+        "mpn": "BAT54SLT1G",
+        "pins": {
+          "A": {
+            "net": "GND",
+            "pad": 1
+          },
+          "K": {
+            "net": "VCC",
+            "pad": 2
+          },
+          "MID": {
+            "net": "CLAMP0",
+            "pad": 3
+          }
+        },
+        "sha256": "bfc0eea410cceeac84f189e4e9274014f048c4e5a0d9db77362eb3b90adee957",
+        "zone": "afe0"
+      },
+      "X0_J": {
+        "mpn": "TSW-102-07-G-D",
+        "pins": {
+          "P1": {
+            "net": "IN0",
+            "pad": 1
+          },
+          "P2": {
+            "net": "GND",
+            "pad": 2
+          },
+          "P3": {
+            "net": "-",
+            "pad": 3
+          },
+          "P4": {
+            "net": "GND",
+            "pad": 4
+          }
+        },
+        "sha256": "5138deb2ef4ddfca37e1526c4c701113dcae2e6c59755d6cf514823726203aee",
+        "zone": "input0"
+      },
+      "X0_RD": {
+        "mpn": "CRCW0805330RFKEA",
+        "pins": {
+          "A": {
+            "net": "OUT0",
+            "pad": 1
+          },
+          "B": {
+            "net": "ADC0",
+            "pad": 2
+          }
+        },
+        "sha256": "8b855499c5154ffaf3d49a7923144112945616cbfe48deb61916c0fa55695db1",
+        "zone": "afe0"
+      },
+      "X0_RF": {
+        "mpn": "ERA6AEB104V",
+        "pins": {
+          "A": {
+            "net": "OUT0",
+            "pad": 1
+          },
+          "B": {
+            "net": "SUM0",
+            "pad": 2
+          }
+        },
+        "sha256": "fed74a25eda3d5f0eff1abdd01d354bd78dea8d63ad6f860a78545e51020db1c",
+        "zone": "afe0"
+      },
+      "X0_RH": {
+        "mpn": "ERA6AEB104V",
+        "pins": {
+          "A": {
+            "net": "VREF",
+            "pad": 1
+          },
+          "B": {
+            "net": "MID0",
+            "pad": 2
+          }
+        },
+        "sha256": "fed74a25eda3d5f0eff1abdd01d354bd78dea8d63ad6f860a78545e51020db1c",
+        "zone": "afe0"
+      },
+      "X0_RI": {
+        "mpn": "ERA6AEB473V",
+        "pins": {
+          "A": {
+            "net": "CLAMP0",
+            "pad": 1
+          },
+          "B": {
+            "net": "SUM0",
+            "pad": 2
+          }
+        },
+        "sha256": "9094f3ae61d435e11091e026f194120ee84fc0b3baac6104f77103351d31d07d",
+        "zone": "afe0"
+      },
+      "X0_RL": {
+        "mpn": "ERA6AEB104V",
+        "pins": {
+          "A": {
+            "net": "MID0",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "fed74a25eda3d5f0eff1abdd01d354bd78dea8d63ad6f860a78545e51020db1c",
+        "zone": "afe0"
+      },
+      "X0_RP": {
+        "mpn": "CRCW080533R0FKEA",
+        "pins": {
+          "A": {
+            "net": "IN0",
+            "pad": 1
+          },
+          "B": {
+            "net": "CLAMP0",
+            "pad": 2
+          }
+        },
+        "sha256": "48fc1bffdfc3e0cd07380fa0903e5f1970f078746838c6ddee948c73b79cd4b4",
+        "zone": "afe0"
+      },
+      "X0_U": {
+        "mpn": "TLV9002IDR",
+        "pins": {
+          "INA_N": {
+            "net": "REF0",
+            "pad": 2
+          },
+          "INA_P": {
+            "net": "MID0",
+            "pad": 3
+          },
+          "INB_N": {
+            "net": "SUM0",
+            "pad": 6
+          },
+          "INB_P": {
+            "net": "REF0",
+            "pad": 5
+          },
+          "OUTA": {
+            "net": "REF0",
+            "pad": 1
+          },
+          "OUTB": {
+            "net": "OUT0",
+            "pad": 7
+          },
+          "VDD": {
+            "net": "VCC",
+            "pad": 8
+          },
+          "VSS": {
+            "net": "GND",
+            "pad": 4
+          }
+        },
+        "sha256": "5391aed67baa9d46e04b7f329f7f058d379f6574adbfe4029bc44f811eeb88f1",
+        "zone": "afe0"
+      },
+      "X1_CB": {
+        "mpn": "C2012X7R2A104K125AA",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+        "zone": "local"
+      },
+      "X1_CD": {
+        "mpn": "C0805C270K5GACTU",
+        "pins": {
+          "A": {
+            "net": "ADC1",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "8bca41c1bc2e34e5bbf8f3cf36164248cc43d317049738b4becac8d876c52d63",
+        "zone": "afe1"
+      },
+      "X1_CF": {
+        "mpn": "C0805C103F5GACTU",
+        "pins": {
+          "A": {
+            "net": "OUT1",
+            "pad": 1
+          },
+          "B": {
+            "net": "SUM1",
+            "pad": 2
+          }
+        },
+        "sha256": "5a1de2654c7e7d80349253d27c309bb496f943cd26b9902c86b8f835ba071334",
+        "zone": "afe1"
+      },
+      "X1_CM": {
+        "mpn": "C2012X7R1C105K125AA",
+        "pins": {
+          "A": {
+            "net": "MID1",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "433e841f17fadec17b18d9691b85f0fc9da0c4f427ff8ea02980c085b359c4f5",
+        "zone": "afe1"
+      },
+      "X1_D": {
+        "mpn": "BAT54SLT1G",
+        "pins": {
+          "A": {
+            "net": "GND",
+            "pad": 1
+          },
+          "K": {
+            "net": "VCC",
+            "pad": 2
+          },
+          "MID": {
+            "net": "CLAMP1",
+            "pad": 3
+          }
+        },
+        "sha256": "bfc0eea410cceeac84f189e4e9274014f048c4e5a0d9db77362eb3b90adee957",
+        "zone": "afe1"
+      },
+      "X1_J": {
+        "mpn": "TSW-102-07-G-D",
+        "pins": {
+          "P1": {
+            "net": "IN1",
+            "pad": 1
+          },
+          "P2": {
+            "net": "GND",
+            "pad": 2
+          },
+          "P3": {
+            "net": "-",
+            "pad": 3
+          },
+          "P4": {
+            "net": "GND",
+            "pad": 4
+          }
+        },
+        "sha256": "5138deb2ef4ddfca37e1526c4c701113dcae2e6c59755d6cf514823726203aee",
+        "zone": "input1"
+      },
+      "X1_RD": {
+        "mpn": "CRCW0805330RFKEA",
+        "pins": {
+          "A": {
+            "net": "OUT1",
+            "pad": 1
+          },
+          "B": {
+            "net": "ADC1",
+            "pad": 2
+          }
+        },
+        "sha256": "8b855499c5154ffaf3d49a7923144112945616cbfe48deb61916c0fa55695db1",
+        "zone": "afe1"
+      },
+      "X1_RF": {
+        "mpn": "ERA6AEB104V",
+        "pins": {
+          "A": {
+            "net": "OUT1",
+            "pad": 1
+          },
+          "B": {
+            "net": "SUM1",
+            "pad": 2
+          }
+        },
+        "sha256": "fed74a25eda3d5f0eff1abdd01d354bd78dea8d63ad6f860a78545e51020db1c",
+        "zone": "afe1"
+      },
+      "X1_RH": {
+        "mpn": "ERA6AEB104V",
+        "pins": {
+          "A": {
+            "net": "VREF",
+            "pad": 1
+          },
+          "B": {
+            "net": "MID1",
+            "pad": 2
+          }
+        },
+        "sha256": "fed74a25eda3d5f0eff1abdd01d354bd78dea8d63ad6f860a78545e51020db1c",
+        "zone": "afe1"
+      },
+      "X1_RI": {
+        "mpn": "ERA6AEB473V",
+        "pins": {
+          "A": {
+            "net": "CLAMP1",
+            "pad": 1
+          },
+          "B": {
+            "net": "SUM1",
+            "pad": 2
+          }
+        },
+        "sha256": "9094f3ae61d435e11091e026f194120ee84fc0b3baac6104f77103351d31d07d",
+        "zone": "afe1"
+      },
+      "X1_RL": {
+        "mpn": "ERA6AEB104V",
+        "pins": {
+          "A": {
+            "net": "MID1",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "fed74a25eda3d5f0eff1abdd01d354bd78dea8d63ad6f860a78545e51020db1c",
+        "zone": "afe1"
+      },
+      "X1_RP": {
+        "mpn": "CRCW080533R0FKEA",
+        "pins": {
+          "A": {
+            "net": "IN1",
+            "pad": 1
+          },
+          "B": {
+            "net": "CLAMP1",
+            "pad": 2
+          }
+        },
+        "sha256": "48fc1bffdfc3e0cd07380fa0903e5f1970f078746838c6ddee948c73b79cd4b4",
+        "zone": "afe1"
+      },
+      "X1_U": {
+        "mpn": "TLV9002IDR",
+        "pins": {
+          "INA_N": {
+            "net": "REF1",
+            "pad": 2
+          },
+          "INA_P": {
+            "net": "MID1",
+            "pad": 3
+          },
+          "INB_N": {
+            "net": "SUM1",
+            "pad": 6
+          },
+          "INB_P": {
+            "net": "REF1",
+            "pad": 5
+          },
+          "OUTA": {
+            "net": "REF1",
+            "pad": 1
+          },
+          "OUTB": {
+            "net": "OUT1",
+            "pad": 7
+          },
+          "VDD": {
+            "net": "VCC",
+            "pad": 8
+          },
+          "VSS": {
+            "net": "GND",
+            "pad": 4
+          }
+        },
+        "sha256": "5391aed67baa9d46e04b7f329f7f058d379f6574adbfe4029bc44f811eeb88f1",
+        "zone": "afe1"
+      }
+    },
+    "holes": [
+      {
+        "at": [
+          4000,
+          4000
+        ],
+        "diameter": 3200,
+        "guard": 7000,
+        "id": "H0",
+        "type": "NPTH"
+      },
+      {
+        "at": [
+          73000,
+          4000
+        ],
+        "diameter": 3200,
+        "guard": 7000,
+        "id": "H1",
+        "type": "NPTH"
+      },
+      {
+        "at": [
+          4000,
+          54000
+        ],
+        "diameter": 3200,
+        "guard": 7000,
+        "id": "H2",
+        "type": "NPTH"
+      },
+      {
+        "at": [
+          73000,
+          54000
+        ],
+        "diameter": 3200,
+        "guard": 7000,
+        "id": "H3",
+        "type": "NPTH"
+      }
+    ],
+    "nets": {
+      "A": [
+        "U3.A",
+        "J3.1"
+      ],
+      "ADC0": [
+        "U1.PA0",
+        "X0_RD.2",
+        "X0_CD.1"
+      ],
+      "ADC1": [
+        "U1.PA1",
+        "X1_RD.2",
+        "X1_CD.1"
+      ],
+      "B": [
+        "U3.B",
+        "J3.2"
+      ],
+      "BOOT0": [
+        "U1.BOOT0",
+        "R2.1"
+      ],
+      "BOOT1": [
+        "U1.PB2",
+        "R3.1"
+      ],
+      "CLAMP0": [
+        "X0_RP.2",
+        "X0_D.MID",
+        "X0_RI.1"
+      ],
+      "CLAMP1": [
+        "X1_RP.2",
+        "X1_D.MID",
+        "X1_RI.1"
+      ],
+      "DIR": [
+        "U1.PB1",
+        "U3.RE_N",
+        "U3.DE",
+        "R6.1"
+      ],
+      "GND": [
+        "J1.2",
+        "J1.4",
+        "U2.GND",
+        "CP.2",
+        "CQ.2",
+        "V1.GND_F",
+        "V1.GND_S",
+        "CR.2",
+        "CS.2",
+        "U1.VSSA",
+        "U1.VSS_1",
+        "U1.VSS_2",
+        "U1.VSS_3",
+        "C1.2",
+        "C2.2",
+        "C3.2",
+        "C4.2",
+        "C5.2",
+        "C6.2",
+        "C7.2",
+        "J2.2",
+        "J2.6",
+        "S1.2",
+        "C8.2",
+        "R2.2",
+        "R3.2",
+        "D1.1",
+        "U3.GND",
+        "CB.2",
+        "R6.2",
+        "J3.3",
+        "J3.4",
+        "X0_J.2",
+        "X0_J.4",
+        "X0_D.A",
+        "X0_RL.2",
+        "X0_CM.2",
+        "X0_U.VSS",
+        "X0_CB.2",
+        "X0_CD.2",
+        "X1_J.2",
+        "X1_J.4",
+        "X1_D.A",
+        "X1_RL.2",
+        "X1_CM.2",
+        "X1_U.VSS",
+        "X1_CB.2",
+        "X1_CD.2"
+      ],
+      "IN0": [
+        "X0_J.1",
+        "X0_RP.1"
+      ],
+      "IN1": [
+        "X1_J.1",
+        "X1_RP.1"
+      ],
+      "LED0": [
+        "R4.2",
+        "D1.2"
+      ],
+      "LED1": [
+        "R5.2",
+        "D2.2"
+      ],
+      "MID0": [
+        "X0_RH.2",
+        "X0_RL.1",
+        "X0_CM.1",
+        "X0_U.INA_P"
+      ],
+      "MID1": [
+        "X1_RH.2",
+        "X1_RL.1",
+        "X1_CM.1",
+        "X1_U.INA_P"
+      ],
+      "NRST": [
+        "U1.NRST",
+        "J2.5",
+        "S1.1",
+        "C8.1",
+        "R1.2"
+      ],
+      "OUT0": [
+        "X0_RF.1",
+        "X0_CF.1",
+        "X0_U.OUTB",
+        "X0_RD.1"
+      ],
+      "OUT1": [
+        "X1_RF.1",
+        "X1_CF.1",
+        "X1_U.OUTB",
+        "X1_RD.1"
+      ],
+      "REF0": [
+        "X0_U.OUTA",
+        "X0_U.INA_N",
+        "X0_U.INB_P"
+      ],
+      "REF1": [
+        "X1_U.OUTA",
+        "X1_U.INA_N",
+        "X1_U.INB_P"
+      ],
+      "RUN": [
+        "U1.PB0",
+        "D2.1"
+      ],
+      "RX": [
+        "U1.PA10",
+        "U3.R"
+      ],
+      "SUM0": [
+        "X0_RI.2",
+        "X0_RF.2",
+        "X0_CF.2",
+        "X0_U.INB_N"
+      ],
+      "SUM1": [
+        "X1_RI.2",
+        "X1_RF.2",
+        "X1_CF.2",
+        "X1_U.INB_N"
+      ],
+      "SWCLK": [
+        "U1.PA14",
+        "J2.4"
+      ],
+      "SWDIO": [
+        "U1.PA13",
+        "J2.3"
+      ],
+      "TX": [
+        "U1.PA9",
+        "U3.D"
+      ],
+      "VCC": [
+        "U2.OUT",
+        "CQ.1",
+        "U1.VBAT",
+        "U1.VDDA",
+        "U1.VDD_1",
+        "U1.VDD_2",
+        "U1.VDD_3",
+        "C1.1",
+        "C2.1",
+        "C3.1",
+        "C4.1",
+        "C5.1",
+        "C6.1",
+        "C7.1",
+        "J2.1",
+        "R1.1",
+        "R4.1",
+        "R5.1",
+        "U3.VCC",
+        "CB.1",
+        "X0_D.K",
+        "X0_U.VDD",
+        "X0_CB.1",
+        "X1_D.K",
+        "X1_U.VDD",
+        "X1_CB.1"
+      ],
+      "VIN": [
+        "J1.1",
+        "U2.IN",
+        "U2.EN",
+        "CP.1",
+        "V1.EN",
+        "V1.IN",
+        "CR.1"
+      ],
+      "VREF": [
+        "V1.OUT_S",
+        "V1.OUT_F",
+        "CS.1",
+        "X0_RH.1",
+        "X1_RH.1"
+      ]
+    },
+    "source": "board acquisition = rect(77.000mm,58.000mm) | layers(4)\nmanufacture {\"holes\":[{\"at\":[4000,4000],\"diameter\":3200,\"guard\":7000,\"id\":\"H0\",\"type\":\"NPTH\"},{\"at\":[73000,4000],\"diameter\":3200,\"guard\":7000,\"id\":\"H1\",\"type\":\"NPTH\"},{\"at\":[4000,54000],\"diameter\":3200,\"guard\":7000,\"id\":\"H2\",\"type\":\"NPTH\"},{\"at\":[73000,54000],\"diameter\":3200,\"guard\":7000,\"id\":\"H3\",\"type\":\"NPTH\"}],\"test\":{\"add\":[\"VIN\",\"GND\",\"VCC\",\"VREF\",\"NRST\",\"DIR\",\"TX\",\"RX\",\"IN0\",\"ADC0\",\"IN1\",\"ADC1\"],\"face\":\"top\",\"mode\":\"bed\",\"nets\":[\"VIN\",\"GND\",\"VCC\",\"VREF\",\"NRST\",\"DIR\",\"TX\",\"RX\",\"IN0\",\"ADC0\",\"IN1\",\"ADC1\"]}}\nlayer L1 signal ref=L2\nlayer L2 ground net=GND\nlayer L3 power net=VCC\nlayer L4 signal ref=L3\ndielectric L1 thickness=0.18mm er=4.2\ndielectric L2 thickness=1.10mm er=4.2\ndielectric L3 thickness=0.18mm er=4.2\nrules cluster=bypass grid=0.125mm width=0.200mm gap=0.200mm edge=0.400mm via=0.600mm drill=0.300mm angles=45 strategy=balanced\nvariant = 0\nclass rail power width=0.250mm gap=0.200mm = VIN,VCC,GND\npath A,B priority=120 max_vias=4\nhard diff A,B max=8mm spacing=4mm\npath SWCLK priority=90 max_vias=4\npath ADC0 priority=100 max_vias=6\nhard length ADC0 max=77.000mm\npath ADC1 priority=100 max_vias=6\nhard length ADC1 max=77.000mm\nJ1 = device(\"TSW-102-07-G-D\") | auto(53.130mm,0.580mm,72.380mm,16.240mm)\nU2 = device(\"TLV75533PDBVR\") | auto(53.130mm,0.580mm,72.380mm,16.240mm)\nCP = device(\"C2012X7R1C225K085AB\") | auto()\nCQ = device(\"C2012X7R1C225K085AB\") | auto()\nV1 = device(\"REF3433IDBVR\") | auto(24.640mm,5.800mm,46.200mm,52.200mm)\nCR = device(\"C2012X7R2A104K125AA\") | auto()\nCS = device(\"C2012X7R1C105K125AA\") | auto()\nU1 = device(\"STM32F103C8T6\") | auto(39.270mm,15.660mm,65.450mm,42.920mm)\nC1 = device(\"C2012X7R2A104K125AA\") | auto()\nC2 = device(\"C2012X7R2A104K125AA\") | auto()\nC3 = device(\"C2012X7R2A104K125AA\") | auto()\nC4 = device(\"C2012X7R2A104K125AA\") | auto()\nC5 = device(\"C2012X7R2A104K125AA\") | auto()\nC6 = device(\"C2012X7R1C105K125AA\") | auto()\nC7 = device(\"C2012X5R1A106K085AB\") | auto()\nJ2 = device(\"TSW-103-07-G-D\") | auto(38.500mm,42.920mm,69.300mm,58.000mm)\nS1 = device(\"B3U-1000P\") | auto(38.500mm,42.920mm,69.300mm,58.000mm)\nC8 = device(\"C2012X7R2A104K125AA\") | auto()\nR1 = device(\"CRCW080510K0FKEA\") | auto(39.270mm,15.660mm,65.450mm,42.920mm)\nR2 = device(\"CRCW080510K0FKEA\") | auto(39.270mm,15.660mm,65.450mm,42.920mm)\nR3 = device(\"CRCW080510K0FKEA\") | auto(39.270mm,15.660mm,65.450mm,42.920mm)\nR4 = device(\"CRCW08051K00FKEA\") | auto(38.500mm,42.920mm,69.300mm,58.000mm)\nD1 = device(\"APT2012SRCPRV\") | auto(38.500mm,42.920mm,69.300mm,58.000mm)\nR5 = device(\"CRCW08051K00FKEA\") | auto(38.500mm,42.920mm,69.300mm,58.000mm)\nD2 = device(\"APT2012SRCPRV\") | auto(38.500mm,42.920mm,69.300mm,58.000mm)\nU3 = device(\"THVD1410DR\") | auto(58.520mm,25.520mm,75.460mm,49.300mm)\nCB = device(\"C2012X7R2A104K125AA\") | auto()\nR6 = device(\"CRCW080510K0FKEA\") | auto(58.520mm,25.520mm,75.460mm,49.300mm)\nJ3 = device(\"TSW-102-07-G-D\") | auto(66.990mm,23.200mm,77.000mm,51.040mm)\nX0_J = device(\"TSW-102-07-G-D\") | auto(0.000mm,0.000mm,10.780mm,35.670mm)\nX0_RP = device(\"CRCW080533R0FKEA\") | auto(7.315mm,0.000mm,45.430mm,35.670mm)\nX0_D = device(\"BAT54SLT1G\") | auto(7.315mm,0.000mm,45.430mm,35.670mm)\nX0_RH = device(\"ERA6AEB104V\") | auto(7.315mm,0.000mm,45.430mm,35.670mm)\nX0_RL = device(\"ERA6AEB104V\") | auto(7.315mm,0.000mm,45.430mm,35.670mm)\nX0_CM = device(\"C2012X7R1C105K125AA\") | auto(7.315mm,0.000mm,45.430mm,35.670mm)\nX0_RI = device(\"ERA6AEB473V\") | auto(7.315mm,0.000mm,45.430mm,35.670mm)\nX0_RF = device(\"ERA6AEB104V\") | auto(7.315mm,0.000mm,45.430mm,35.670mm)\nX0_CF = device(\"C0805C103F5GACTU\") | auto(7.315mm,0.000mm,45.430mm,35.670mm)\nX0_U = device(\"TLV9002IDR\") | auto(7.315mm,0.000mm,45.430mm,35.670mm)\nX0_CB = device(\"C2012X7R2A104K125AA\") | auto()\nX0_RD = device(\"CRCW0805330RFKEA\") | auto(7.315mm,0.000mm,45.430mm,35.670mm)\nX0_CD = device(\"C0805C270K5GACTU\") | auto(7.315mm,0.000mm,45.430mm,35.670mm)\nX1_J = device(\"TSW-102-07-G-D\") | auto(0.000mm,22.330mm,10.780mm,58.000mm)\nX1_RP = device(\"CRCW080533R0FKEA\") | auto(7.315mm,22.330mm,45.430mm,58.000mm)\nX1_D = device(\"BAT54SLT1G\") | auto(7.315mm,22.330mm,45.430mm,58.000mm)\nX1_RH = device(\"ERA6AEB104V\") | auto(7.315mm,22.330mm,45.430mm,58.000mm)\nX1_RL = device(\"ERA6AEB104V\") | auto(7.315mm,22.330mm,45.430mm,58.000mm)\nX1_CM = device(\"C2012X7R1C105K125AA\") | auto(7.315mm,22.330mm,45.430mm,58.000mm)\nX1_RI = device(\"ERA6AEB473V\") | auto(7.315mm,22.330mm,45.430mm,58.000mm)\nX1_RF = device(\"ERA6AEB104V\") | auto(7.315mm,22.330mm,45.430mm,58.000mm)\nX1_CF = device(\"C0805C103F5GACTU\") | auto(7.315mm,22.330mm,45.430mm,58.000mm)\nX1_U = device(\"TLV9002IDR\") | auto(7.315mm,22.330mm,45.430mm,58.000mm)\nX1_CB = device(\"C2012X7R2A104K125AA\") | auto()\nX1_RD = device(\"CRCW0805330RFKEA\") | auto(7.315mm,22.330mm,45.430mm,58.000mm)\nX1_CD = device(\"C0805C270K5GACTU\") | auto(7.315mm,22.330mm,45.430mm,58.000mm)\nbypass CP.1 = U2.IN\nbypass CQ.1 = U2.OUT\nbypass CR.1 = V1.IN\nbypass CS.1 = V1.OUT_F\nbypass C1.1 = U1.VDD_1\nbypass C2.1 = U1.VDD_2\nbypass C3.1 = U1.VDD_3\nbypass C4.1 = U1.VDDA\nbypass C5.1 = U1.VBAT\nbypass C6.1 = U1.VDDA\nbypass C7.1 = U1.VDD_1\nbypass CB.1 = U3.VCC\nbypass X0_CB.1 = X0_U.VDD\nbypass X1_CB.1 = X1_U.VDD\npin J1.1 = source(5V)\npin J1.2 = ground\npin U1.PA0 = input\npin U1.PA1 = input\npin U1.PB2 = input\npin U1.PB1 = output\npin U1.PB0 = output\npin U1.PA10 = input\npin U1.PA14 = input\npin U1.PA13 = io\npin U1.PA9 = output\npin J2.4 = output\npin X0_J.1 = output\npin X1_J.1 = output\nnet A = [U3.A,J3.1]\nnet ADC0 = [U1.PA0,X0_RD.2,X0_CD.1]\nnet ADC1 = [U1.PA1,X1_RD.2,X1_CD.1]\nnet B = [U3.B,J3.2]\nnet BOOT0 = [U1.BOOT0,R2.1]\nnet BOOT1 = [U1.PB2,R3.1]\nnet CLAMP0 = [X0_RP.2,X0_D.MID,X0_RI.1]\nnet CLAMP1 = [X1_RP.2,X1_D.MID,X1_RI.1]\nnet DIR = [U1.PB1,U3.RE_N,U3.DE,R6.1]\nnet GND = [J1.2,J1.4,U2.GND,CP.2,CQ.2,V1.GND_F,V1.GND_S,CR.2,CS.2,U1.VSSA,U1.VSS_1,U1.VSS_2,U1.VSS_3,C1.2,C2.2,C3.2,C4.2,C5.2,C6.2,C7.2,J2.2,J2.6,S1.2,C8.2,R2.2,R3.2,D1.1,U3.GND,CB.2,R6.2,J3.3,J3.4,X0_J.2,X0_J.4,X0_D.A,X0_RL.2,X0_CM.2,X0_U.VSS,X0_CB.2,X0_CD.2,X1_J.2,X1_J.4,X1_D.A,X1_RL.2,X1_CM.2,X1_U.VSS,X1_CB.2,X1_CD.2]\nnet IN0 = [X0_J.1,X0_RP.1]\nnet IN1 = [X1_J.1,X1_RP.1]\nnet LED0 = [R4.2,D1.2]\nnet LED1 = [R5.2,D2.2]\nnet MID0 = [X0_RH.2,X0_RL.1,X0_CM.1,X0_U.INA_P]\nnet MID1 = [X1_RH.2,X1_RL.1,X1_CM.1,X1_U.INA_P]\nnet NRST = [U1.NRST,J2.5,S1.1,C8.1,R1.2]\nnet OUT0 = [X0_RF.1,X0_CF.1,X0_U.OUTB,X0_RD.1]\nnet OUT1 = [X1_RF.1,X1_CF.1,X1_U.OUTB,X1_RD.1]\nnet REF0 = [X0_U.OUTA,X0_U.INA_N,X0_U.INB_P]\nnet REF1 = [X1_U.OUTA,X1_U.INA_N,X1_U.INB_P]\nnet RUN = [U1.PB0,D2.1]\nnet RX = [U1.PA10,U3.R]\nnet SUM0 = [X0_RI.2,X0_RF.2,X0_CF.2,X0_U.INB_N]\nnet SUM1 = [X1_RI.2,X1_RF.2,X1_CF.2,X1_U.INB_N]\nnet SWCLK = [U1.PA14,J2.4]\nnet SWDIO = [U1.PA13,J2.3]\nnet TX = [U1.PA9,U3.D]\nnet VCC = [U2.OUT,CQ.1,U1.VBAT,U1.VDDA,U1.VDD_1,U1.VDD_2,U1.VDD_3,C1.1,C2.1,C3.1,C4.1,C5.1,C6.1,C7.1,J2.1,R1.1,R4.1,R5.1,U3.VCC,CB.1,X0_D.K,X0_U.VDD,X0_CB.1,X1_D.K,X1_U.VDD,X1_CB.1]\nnet VIN = [J1.1,U2.IN,U2.EN,CP.1,V1.EN,V1.IN,CR.1]\nnet VREF = [V1.OUT_S,V1.OUT_F,CS.1,X0_RH.1,X1_RH.1]\nnc = [J1.3,U2.NC,U1.PC13,U1.PC14,U1.PC15,U1.PD0,U1.PD1,U1.PA2,U1.PA3,U1.PA4,U1.PA5,U1.PA6,U1.PA7,U1.PB10,U1.PB11,U1.PB12,U1.PB13,U1.PB14,U1.PB15,U1.PA8,U1.PA11,U1.PA12,U1.PA15,U1.PB3,U1.PB4,U1.PB5,U1.PB6,U1.PB7,U1.PB8,U1.PB9,X0_J.3,X1_J.3]\n",
+    "test": [
+      "VIN",
+      "GND",
+      "VCC",
+      "VREF",
+      "NRST",
+      "DIR",
+      "TX",
+      "RX",
+      "IN0",
+      "ADC0",
+      "IN1",
+      "ADC1"
+    ],
+    "trial": 0,
+    "zones": {
+      "afe0": "7.315mm,0.000mm,45.430mm,35.670mm",
+      "afe1": "7.315mm,22.330mm,45.430mm,58.000mm",
+      "bus": "58.520mm,25.520mm,75.460mm,49.300mm",
+      "bus_edge": "66.990mm,23.200mm,77.000mm,51.040mm",
+      "debug": "38.500mm,42.920mm,69.300mm,58.000mm",
+      "input0": "0.000mm,0.000mm,10.780mm,35.670mm",
+      "input1": "0.000mm,22.330mm,10.780mm,58.000mm",
+      "local": "",
+      "mcu": "39.270mm,15.660mm,65.450mm,42.920mm",
+      "reference": "24.640mm,5.800mm,46.200mm,52.200mm",
+      "supply": "53.130mm,0.580mm,72.380mm,16.240mm"
+    }
+  },
+  "product": {
+    "adc": "internal",
+    "allow": {
+      "baud": [
+        115200,
+        250000,
+        500000
+      ],
+      "clock": [
+        "HSI"
+      ],
+      "mcu": [
+        "STM32F103C8T6",
+        "STM32F405VGT6"
+      ],
+      "transceiver": [
+        "THVD1410DR",
+        "THVD1450DR"
+      ]
+    },
+    "bits": 12,
+    "bus": {
+      "cable_ohm": 120,
+      "crc_bytes": 2,
+      "external_bias": "none",
+      "external_terminations": 2,
+      "ground": "common",
+      "header_bytes": 4,
+      "payload_bytes": 2,
+      "role": "tap",
+      "scans": 8,
+      "turnaround_us": 40
+    },
+    "channels": 2,
+    "id": "B",
+    "input": {
+      "bias_v": 1.65,
+      "kind": "voltage",
+      "peak_v": 0.35,
+      "source_ohm": 10
+    },
+    "layers": [
+      4
+    ],
+    "limits": {
+      "ambient_c": 40,
+      "bias_v": [
+        1.6,
+        1.7
+      ],
+      "bus_fraction": 0.8,
+      "cutoff_hz": [
+        140,
+        175
+      ],
+      "gain": [
+        -2.18,
+        -2.05
+      ],
+      "input_w": 1.25,
+      "nyquist_db": 15,
+      "pass_db": 1,
+      "pass_hz": 50,
+      "rise_k": 45,
+      "settle_lsb": 0.5,
+      "total_mv": 170
+    },
+    "max_mm": [
+      82,
+      62
+    ],
+    "objective": "economy",
+    "process": {
+      "drill_mm": 0.3,
+      "gap_mm": 0.2,
+      "mount_diameter_mm": 3.2,
+      "via_mm": 0.6,
+      "width_mm": 0.2
+    },
+    "rail_v": 3.3,
+    "required": [
+      "independent",
+      "shared_bias",
+      "protection",
+      "anti_alias",
+      "periodic_scan",
+      "RS485",
+      "SWD",
+      "reset",
+      "clock",
+      "power_led",
+      "run_led",
+      "mounts",
+      "test",
+      "case",
+      "fixture"
+    ],
+    "schema": "product/1",
+    "sps": 2000,
+    "vin_v": 5
+  },
+  "product_hash": "1b07a4595279057f6657dcf575ac444597d7389a8549f4ee455618dd446f7fa3",
+  "production_release": false,
+  "schema": "system/1",
+  "state": {
+    "bias_ref_v": 3.3,
+    "capacity_a": 0.5,
+    "case_clear": true,
+    "coupling_clear": true,
+    "cycles": 13.5,
+    "decoupling": true,
+    "direction": true,
+    "discard_first": false,
+    "dma": {
+      "ADC1": 1,
+      "RX": 5,
+      "TX": 4
+    },
+    "driver_ohm": 50.0,
+    "filter_nf": 10.0,
+    "firmware": {
+      "ADC0": "PA0",
+      "ADC1": "PA1",
+      "BOOT1": "PB2",
+      "DIR": "PB1",
+      "RUN": "PB0",
+      "RX": "PA10",
+      "SWCLK": "PA14",
+      "SWDIO": "PA13",
+      "TX": "PA9"
+    },
+    "hold_extra_v": 0.0,
+    "level_v": 3.3,
+    "order": [
+      0,
+      1
+    ],
+    "pin_pf": 37.0,
+    "pins": {
+      "ADC0": "PA0",
+      "ADC1": "PA1",
+      "BOOT1": "PB2",
+      "DIR": "PB1",
+      "RUN": "PB0",
+      "RX": "PA10",
+      "SWCLK": "PA14",
+      "SWDIO": "PA13",
+      "TX": "PA9"
+    },
+    "probe_access": true,
+    "reference": "VDDA",
+    "return_path": true,
+    "selection": {
+      "minimum_us": 3.0,
+      "order_basis": "no channel prior, worst-case ties",
+      "qualified": true,
+      "trials": [
+        {
+          "cycles": 1.5,
+          "eligible": false,
+          "full_scale_lsb": 5.554778482731525e-6,
+          "scan_us": 7.5
+        },
+        {
+          "cycles": 7.5,
+          "eligible": false,
+          "full_scale_lsb": 8.33488444277799e-40,
+          "scan_us": 10.5
+        },
+        {
+          "cycles": 13.5,
+          "eligible": true,
+          "full_scale_lsb": 1.2506403070874976e-73,
+          "scan_us": 13.5
+        },
+        {
+          "cycles": 28.5,
+          "eligible": true,
+          "full_scale_lsb": 3.4491693462889624e-158,
+          "scan_us": 21.0
+        },
+        {
+          "cycles": 41.5,
+          "eligible": true,
+          "full_scale_lsb": 1.790134521955913e-231,
+          "scan_us": 27.5
+        },
+        {
+          "cycles": 55.5,
+          "eligible": true,
+          "full_scale_lsb": 2.14065863052445e-310,
+          "scan_us": 34.5
+        },
+        {
+          "cycles": 71.5,
+          "eligible": true,
+          "full_scale_lsb": 0.0,
+          "scan_us": 42.5
+        },
+        {
+          "cycles": 239.5,
+          "eligible": true,
+          "full_scale_lsb": 0.0,
+          "scan_us": 126.50000000000001
+        }
+      ]
+    },
+    "settle_available_ms": 100.0,
+    "shared_drop_v": 0.003,
+    "stock": null,
+    "termination": 0,
+    "theta_k_w": 150.0,
+    "vdda_v": 3.3
+  },
+  "status": "review_required",
+  "time_us": {
+    "allocation": 287,
+    "architecture": 1310,
+    "compose": 17057,
+    "electrical": 195,
+    "total": 2526851
+  },
+  "trials": [
+    {
+      "admitted": true,
+      "check": {
+        "cost_conversion_micro_usd": 64900000,
+        "dfa": {
+          "checks": 1827,
+          "counts": {
+            "unknown": 7,
+            "warning": 27
+          },
+          "worst_um": [
+            "assembly_gap",
+            750
+          ]
+        },
+        "dfm": {
+          "checks": 36121,
+          "counts": {
+            "unknown": 3
+          },
+          "worst_um": [
+            "mask_bridge",
+            0
+          ]
+        },
+        "dft": {
+          "accessible": 12,
+          "coverage_ppm": 1000000,
+          "electrical_coverage": null,
+          "functional": null,
+          "network_count": 31,
+          "new_pad_bbox_um2": 17280000,
+          "point_count": 12,
+          "required": 12,
+          "structural": null
+        },
+        "elapsed_us": 10839,
+        "factory_review_required": true,
+        "first": {
+          "actual": null,
+          "at_um": null,
+          "auto": false,
+          "impact": "board",
+          "layer": null,
+          "margin": null,
+          "net": null,
+          "object": null,
+          "repair": "specify surface finish",
+          "required": null,
+          "rule": "finish",
+          "severity": "unknown",
+          "source": "profile.json#/source + rules-011"
+        },
+        "hardware_verified": false,
+        "panel": {
+          "count": 1,
+          "production": 1,
+          "size": [
+            77000,
+            58000
+          ]
+        },
+        "primitives": 3041,
+        "profile": "economy",
+        "repairable": 26,
+        "reuse_base": false,
+        "reuse_copper": false,
+        "status": "review_required",
+        "version": "2026.12.13.1"
+      },
+      "geometry": {
+        "board": "acquisition",
+        "bypass_pairs": 14,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 4,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 4,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 156065,
+          "plane_taps": 54,
+          "reused": 0,
+          "ripped": 19,
+          "same_segments": 0,
+          "searches": 77,
+          "spliced": [],
+          "total": 31,
+          "trimmed": 0
+        },
+        "diagonals": 125,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 605043,
+        "nets": 31,
+        "parts": 67,
+        "release": false,
+        "reused_nets": 0,
+        "status": "candidate",
+        "variant": 0,
+        "vias": 78,
+        "zones": 2
+      },
+      "paths": {
+        "adc_um": [
+          25123,
+          36356
+        ],
+        "bus_connector_um": 9171.96816392207,
+        "heat_to_reference_um": 15502.015997927496,
+        "pair_um": [
+          8263,
+          9795
+        ],
+        "reference_um": 29923,
+        "spread_um": 11233,
+        "supply_um": 29215,
+        "swd_clock_um": 25033,
+        "worst_um": 36356
+      },
+      "place_us": 41581,
+      "route_us": 95321,
+      "trial": 0
+    }
+  ],
+  "verification": {
+    "assembly_us": 485973,
+    "coupling": {
+      "aggressor": "SWCLK",
+      "risks": [
+        {
+          "net": "ADC0",
+          "unknown": "E_UNSUPPORTED no eligible parallel runs with declared reference"
+        },
+        {
+          "metrics": {
+            "crosstalk_v": 0.00039167527346199797
+          },
+          "net": "ADC1",
+          "unsupported": 0
+        },
+        {
+          "net": "CLAMP0",
+          "unknown": "E_UNSUPPORTED no eligible parallel runs with declared reference"
+        },
+        {
+          "net": "CLAMP1",
+          "unknown": "E_UNSUPPORTED no eligible parallel runs with declared reference"
+        },
+        {
+          "net": "IN0",
+          "unknown": "E_UNSUPPORTED no eligible parallel runs with declared reference"
+        },
+        {
+          "net": "IN1",
+          "unknown": "E_UNSUPPORTED no eligible parallel runs with declared reference"
+        },
+        {
+          "net": "MID0",
+          "unknown": "E_UNSUPPORTED no eligible parallel runs with declared reference"
+        },
+        {
+          "net": "MID1",
+          "unknown": "E_UNSUPPORTED no eligible parallel runs with declared reference"
+        },
+        {
+          "net": "OUT0",
+          "unknown": "E_UNSUPPORTED no eligible parallel runs with declared reference"
+        },
+        {
+          "net": "OUT1",
+          "unknown": "E_UNSUPPORTED no eligible parallel runs with declared reference"
+        },
+        {
+          "net": "REF0",
+          "unknown": "E_UNSUPPORTED no eligible parallel runs with declared reference"
+        },
+        {
+          "net": "REF1",
+          "unknown": "E_UNSUPPORTED no eligible parallel runs with declared reference"
+        },
+        {
+          "net": "SUM0",
+          "unknown": "E_UNSUPPORTED no eligible parallel runs with declared reference"
+        },
+        {
+          "net": "SUM1",
+          "unknown": "E_UNSUPPORTED no eligible parallel runs with declared reference"
+        },
+        {
+          "net": "VREF",
+          "unknown": "E_UNSUPPORTED no eligible parallel runs with declared reference"
+        }
+      ],
+      "scope": "5 ns, 3.3 V scenario. Parallel overlap only. SWD may be quiet during normal scans."
+    },
+    "electrical": {
+      "ac": [
+        {
+          "channel": 0,
+          "gain_magnitude": 2.1256063742978455,
+          "hz": 158.82975510136245,
+          "numeric": {
+            "iterations": 44,
+            "kcl_a": 1.7682659806880774e-17,
+            "kvl_v": 2.482534153247273e-16,
+            "lu_hits": 0,
+            "nodes": 27,
+            "nonzero": 89,
+            "order": 37,
+            "scaled_residual": 2.3908356097947034e-16,
+            "solves": 42
+          },
+          "solver": "unknown"
+        },
+        {
+          "channel": 1,
+          "gain_magnitude": 2.1256063742978455,
+          "hz": 158.82975510136245,
+          "numeric": {
+            "iterations": 44,
+            "kcl_a": 1.7682659806880774e-17,
+            "kvl_v": 2.482534153247273e-16,
+            "lu_hits": 0,
+            "nodes": 27,
+            "nonzero": 89,
+            "order": 37,
+            "scaled_residual": 2.3908356097947034e-16,
+            "solves": 42
+          },
+          "solver": "unknown"
+        }
+      ],
+      "dc": {
+        "checks": [],
+        "metrics": {
+          "v:ADC0": 2.3938737706131263,
+          "v:ADC1": 0.9059199396914505
+        },
+        "missing": [
+          "U1 STM32F103C8T6 behavior",
+          "S1 B3U-1000P behavior",
+          "D1 LED operating curve",
+          "D2 LED operating curve",
+          "U3 THVD1410DR behavior"
+        ],
+        "numeric": {
+          "iterations": 3,
+          "kcl_a": 7.921452122722217e-18,
+          "kvl_v": 0.0,
+          "lu_hits": 0,
+          "nodes": 27,
+          "nonzero": 88,
+          "order": 37,
+          "scaled_residual": 1.14895136574516e-16,
+          "solves": 1
+        },
+        "status": "unknown"
+      },
+      "difference_v": 0.00012639944405545833,
+      "scope": "Electrical IR finite gain amp and diode DC, common excitation AC, open ADC versus static termination. Idle cable ends included, 1.65 V common mode imposed externally. Digital behavior and calibrated measurements absent.",
+      "static_100k": {
+        "checks": [],
+        "metrics": {
+          "v:ADC0": 2.385999970709784,
+          "v:ADC1": 0.9029402369096485
+        },
+        "missing": [
+          "U1 STM32F103C8T6 behavior",
+          "S1 B3U-1000P behavior",
+          "D1 LED operating curve",
+          "D2 LED operating curve",
+          "U3 THVD1410DR behavior"
+        ],
+        "numeric": {
+          "iterations": 3,
+          "kcl_a": 7.921452122722217e-18,
+          "kvl_v": 0.0,
+          "lu_hits": 0,
+          "nodes": 27,
+          "nonzero": 88,
+          "order": 37,
+          "scaled_residual": 1.14895136574516e-16,
+          "solves": 1
+        },
+        "status": "unknown"
+      },
+      "within_allocation": true
+    },
+    "geometry": {
+      "board": "acquisition",
+      "bypass_pairs": 14,
+      "checks": "connectivity+geometry",
+      "constraints": {
+        "hard": "pass",
+        "soft_penalty_um": 0
+      },
+      "cost": {
+        "attempts": 4,
+        "cached_rows": 0,
+        "cached_zones": 0,
+        "fill_reused": false,
+        "improved": 4,
+        "mode": "full",
+        "moved": 0,
+        "nodes": 156065,
+        "plane_taps": 54,
+        "reused": 0,
+        "ripped": 19,
+        "same_segments": 0,
+        "searches": 77,
+        "spliced": [],
+        "total": 31,
+        "trimmed": 0
+      },
+      "diagonals": 125,
+      "erc": "pass",
+      "layers": 4,
+      "length_um": 605043,
+      "nets": 31,
+      "parts": 67,
+      "release": false,
+      "reused_nets": 0,
+      "status": "candidate",
+      "variant": 0,
+      "vias": 78,
+      "zones": 2
+    },
+    "manufacturing": {
+      "cost_conversion_micro_usd": 64900000,
+      "dfa": {
+        "checks": 1827,
+        "counts": {
+          "unknown": 7,
+          "warning": 27
+        },
+        "worst_um": [
+          "assembly_gap",
+          750
+        ]
+      },
+      "dfm": {
+        "checks": 36121,
+        "counts": {
+          "unknown": 3
+        },
+        "worst_um": [
+          "mask_bridge",
+          0
+        ]
+      },
+      "dft": {
+        "accessible": 12,
+        "coverage_ppm": 1000000,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 31,
+        "new_pad_bbox_um2": 17280000,
+        "point_count": 12,
+        "required": 12,
+        "structural": null
+      },
+      "elapsed_us": 10839,
+      "factory_review_required": true,
+      "first": {
+        "actual": null,
+        "at_um": null,
+        "auto": false,
+        "impact": "board",
+        "layer": null,
+        "margin": null,
+        "net": null,
+        "object": null,
+        "repair": "specify surface finish",
+        "required": null,
+        "rule": "finish",
+        "severity": "unknown",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          77000,
+          58000
+        ]
+      },
+      "primitives": 3041,
+      "profile": "economy",
+      "repairable": 26,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "review_required",
+      "version": "2026.12.13.1"
+    },
+    "power": {
+      "coarser_failures": [],
+      "compute_us": 112289,
+      "level": 3,
+      "metrics": {
+        "loop_ohm": null,
+        "loss_w": 0.00027889471015240413,
+        "max_drop_v": 0.0024997642623848315,
+        "max_forward_v": 0.001984521963360916,
+        "max_ground_v": 0.0005152422990239152,
+        "min_load_v": 3.297500235737615,
+        "peak_a_mm2": 19.114285714436487,
+        "peak_via_a": 0.1338000000011333,
+        "weighted_via_h": 6.494816079719889e-10
+      },
+      "model_error_bound": null,
+      "nets": {
+        "GND": {
+          "barrels": [
+            [
+              [
+                6730,
+                36605
+              ],
+              1,
+              2,
+              -1.7986778466508408e-12,
+              1.9793823853744963e-28
+            ],
+            [
+              [
+                9270,
+                30105
+              ],
+              1,
+              2,
+              -8.792256291781426e-12,
+              4.729591240314878e-27
+            ],
+            [
+              [
+                9270,
+                32645
+              ],
+              1,
+              2,
+              -5.707036458265057e-12,
+              1.9927105662009204e-27
+            ],
+            [
+              [
+                9270,
+                36605
+              ],
+              1,
+              2,
+              5.2905938041143695e-12,
+              1.712504682568314e-27
+            ],
+            [
+              [
+                13875,
+                36750
+              ],
+              1,
+              2,
+              -1.3203481335854526e-12,
+              3.4664361284589854e-28
+            ],
+            [
+              [
+                29250,
+                28750
+              ],
+              1,
+              2,
+              4.9558720570547915e-12,
+              4.883671714269399e-27
+            ],
+            [
+              [
+                30750,
+                28250
+              ],
+              1,
+              2,
+              4.033291407859423e-12,
+              3.2346365759425455e-27
+            ],
+            [
+              [
+                30875,
+                25375
+              ],
+              1,
+              2,
+              9.568775303031636e-12,
+              1.8206187186412652e-26
+            ],
+            [
+              [
+                36000,
+                30500
+              ],
+              1,
+              2,
+              0.0005000000183679913,
+              4.971029395174112e-11
+            ],
+            [
+              [
+                36000,
+                44500
+              ],
+              1,
+              2,
+              -6.1821627662985175e-12,
+              7.599537475471373e-27
+            ],
+            [
+              [
+                37625,
+                28875
+              ],
+              1,
+              2,
+              7.455073242389882e-12,
+              1.1051217331284646e-26
+            ],
+            [
+              [
+                38125,
+                37500
+              ],
+              1,
+              2,
+              1.9768416924691547e-12,
+              7.770519856955616e-28
+            ],
+            [
+              [
+                38750,
+                44125
+              ],
+              1,
+              2,
+              5.342734332825545e-12,
+              5.675883196623501e-27
+            ],
+            [
+              [
+                38875,
+                11000
+              ],
+              1,
+              2,
+              5.81329408474966e-12,
+              6.71971537490897e-27
+            ],
+            [
+              [
+                38875,
+                17750
+              ],
+              1,
+              2,
+              2.028641433410975e-12,
+              8.183081440114277e-28
+            ],
+            [
+              [
+                39375,
+                14375
+              ],
+              1,
+              2,
+              7.129552765102864e-12,
+              1.0107200144112576e-26
+            ],
+            [
+              [
+                40250,
+                46000
+              ],
+              1,
+              2,
+              0.000500000000180557,
+              4.971029033533049e-11
+            ],
+            [
+              [
+                40375,
+                12625
+              ],
+              1,
+              2,
+              -4.576098166886604e-12,
+              4.163868020517594e-27
+            ],
+            [
+              [
+                41125,
+                19875
+              ],
+              1,
+              2,
+              3.6055345997661802e-12,
+              2.5849111849427242e-27
+            ],
+            [
+              [
+                43000,
+                47750
+              ],
+              1,
+              2,
+              0.003399999998139923,
+              2.298603820930519e-9
+            ],
+            [
+              [
+                45500,
+                36125
+              ],
+              1,
+              2,
+              5.910350441461703e-12,
+              6.945967630301808e-27
+            ],
+            [
+              [
+                48625,
+                12875
+              ],
+              1,
+              2,
+              -1.1904398359076767e-11,
+              2.817871556476561e-26
+            ],
+            [
+              [
+                48625,
+                15750
+              ],
+              1,
+              2,
+              -4.6524346272219174e-12,
+              4.3039463547767596e-27
+            ],
+            [
+              [
+                50750,
+                19000
+              ],
+              1,
+              2,
+              -1.96975330686659e-12,
+              7.714894067617013e-28
+            ],
+            [
+              [
+                50750,
+                21875
+              ],
+              1,
+              2,
+              2.742659967761646e-13,
+              1.4957197414044086e-29
+            ],
+            [
+              [
+                51085,
+                47020
+              ],
+              1,
+              2,
+              -4.333661747768109e-12,
+              1.1490341885613541e-27
+            ],
+            [
+              [
+                53625,
+                54250
+              ],
+              1,
+              2,
+              -1.6535840459706473e-11,
+              5.436993798986927e-26
+            ],
+            [
+              [
+                54605,
+                7105
+              ],
+              1,
+              2,
+              1.0273728882717487e-11,
+              6.4577188212246944e-27
+            ],
+            [
+              [
+                54605,
+                9645
+              ],
+              1,
+              2,
+              9.826274541555578e-12,
+              5.9074590198907296e-27
+            ],
+            [
+              [
+                54625,
+                11750
+              ],
+              1,
+              2,
+              -0.13380000000045536,
+              3.5597419578966204e-6
+            ],
+            [
+              [
+                55000,
+                20125
+              ],
+              1,
+              2,
+              0.01250000000275437,
+              3.106893145083476e-8
+            ],
+            [
+              [
+                56165,
+                47020
+              ],
+              1,
+              2,
+              -3.6682395493273306e-13,
+              8.232624507356334e-30
+            ],
+            [
+              [
+                56250,
+                50875
+              ],
+              1,
+              2,
+              1.6815831691007788e-11,
+              5.622675169975317e-26
+            ],
+            [
+              [
+                57625,
+                29750
+              ],
+              1,
+              2,
+              -5.592190979992732e-12,
+              6.218280089064188e-27
+            ],
+            [
+              [
+                58000,
+                12500
+              ],
+              1,
+              2,
+              -5.561656395858607e-12,
+              6.150559145947958e-27
+            ],
+            [
+              [
+                58125,
+                25250
+              ],
+              1,
+              2,
+              0.013499999996969035,
+              3.623880161201088e-8
+            ],
+            [
+              [
+                59500,
+                35125
+              ],
+              1,
+              2,
+              3.84599444982242e-12,
+              2.941193496632838e-27
+            ],
+            [
+              [
+                60125,
+                30250
+              ],
+              1,
+              2,
+              -1.356035428792212e-11,
+              3.656355068579449e-26
+            ],
+            [
+              [
+                60250,
+                47750
+              ],
+              1,
+              2,
+              2.029731954272908e-12,
+              8.191881634601646e-28
+            ],
+            [
+              [
+                61000,
+                16750
+              ],
+              1,
+              2,
+              0.012499999999897477,
+              3.106893143663306e-8
+            ],
+            [
+              [
+                61625,
+                12500
+              ],
+              1,
+              2,
+              4.5060322015074046e-12,
+              4.037335799148303e-27
+            ],
+            [
+              [
+                63500,
+                24375
+              ],
+              1,
+              2,
+              0.015900000004596338,
+              5.026903399145724e-8
+            ],
+            [
+              [
+                63750,
+                44875
+              ],
+              1,
+              2,
+              0.07499999999925482,
+              1.1184815317149115e-6
+            ],
+            [
+              [
+                64500,
+                12500
+              ],
+              1,
+              2,
+              1.0655206711732448e-11,
+              2.2575119069828116e-26
+            ],
+            [
+              [
+                70000,
+                24875
+              ],
+              1,
+              2,
+              5.714874576960202e-12,
+              6.494110852493087e-27
+            ],
+            [
+              [
+                70000,
+                27750
+              ],
+              1,
+              2,
+              -5.641537048995203e-12,
+              6.328505761688156e-27
+            ],
+            [
+              [
+                71020,
+                43605
+              ],
+              1,
+              2,
+              -1.4099685011701886e-11,
+              1.216302924216223e-26
+            ],
+            [
+              [
+                71020,
+                46145
+              ],
+              1,
+              2,
+              -6.898771287696279e-12,
+              2.9118327348920406e-27
+            ],
+            [
+              [
+                6730,
+                36605
+              ],
+              2,
+              3,
+              3.3309869651682928e-12,
+              3.583655036714356e-27
+            ],
+            [
+              [
+                9270,
+                30105
+              ],
+              2,
+              3,
+              -1.866483953751587e-11,
+              1.1251977435560825e-25
+            ],
+            [
+              [
+                9270,
+                32645
+              ],
+              2,
+              3,
+              -8.67808878600531e-12,
+              2.432363677832436e-26
+            ],
+            [
+              [
+                9270,
+                36605
+              ],
+              2,
+              3,
+              5.868418232900543e-12,
+              1.1123013051802653e-26
+            ],
+            [
+              [
+                13875,
+                36750
+              ],
+              2,
+              3,
+              9.930549593907102e-13,
+              1.0351666254934908e-27
+            ],
+            [
+              [
+                29250,
+                28750
+              ],
+              2,
+              3,
+              -2.5342551857725793e-12,
+              6.74162171813682e-27
+            ],
+            [
+              [
+                30750,
+                28250
+              ],
+              2,
+              3,
+              -1.167584536345357e-11,
+              1.4310023971973298e-25
+            ],
+            [
+              [
+                30875,
+                25375
+              ],
+              2,
+              3,
+              5.319291737336478e-15,
+              2.9701016437177675e-32
+            ],
+            [
+              [
+                36000,
+                30500
+              ],
+              2,
+              3,
+              -2.9004083742940902e-12,
+              8.830432864803537e-27
+            ],
+            [
+              [
+                36000,
+                44500
+              ],
+              2,
+              3,
+              4.502186554150675e-12,
+              2.1277013322753783e-26
+            ],
+            [
+              [
+                37625,
+                28875
+              ],
+              2,
+              3,
+              7.189771615342206e-12,
+              5.426176080270407e-26
+            ],
+            [
+              [
+                38125,
+                37500
+              ],
+              2,
+              3,
+              5.892019362259406e-12,
+              3.644114573033133e-26
+            ],
+            [
+              [
+                38750,
+                44125
+              ],
+              2,
+              3,
+              4.742174405640021e-12,
+              2.3605800734152428e-26
+            ],
+            [
+              [
+                38875,
+                11000
+              ],
+              2,
+              3,
+              -1.2517377973743842e-12,
+              1.6447141355422498e-27
+            ],
+            [
+              [
+                38875,
+                17750
+              ],
+              2,
+              3,
+              1.820127359132882e-12,
+              3.477500874352366e-27
+            ],
+            [
+              [
+                39375,
+                14375
+              ],
+              2,
+              3,
+              -2.6607303844593466e-12,
+              7.431310890961105e-27
+            ],
+            [
+              [
+                40250,
+                46000
+              ],
+              2,
+              3,
+              2.2801169853897363e-12,
+              5.4573015497849914e-27
+            ],
+            [
+              [
+                40375,
+                12625
+              ],
+              2,
+              3,
+              -2.8119945155142837e-13,
+              8.30027785705396e-29
+            ],
+            [
+              [
+                41125,
+                19875
+              ],
+              2,
+              3,
+              1.4445750337551064e-12,
+              2.1905032499359684e-27
+            ],
+            [
+              [
+                43000,
+                47750
+              ],
+              2,
+              3,
+              2.4553953946763387e-12,
+              6.328584251692841e-27
+            ],
+            [
+              [
+                45500,
+                36125
+              ],
+              2,
+              3,
+              4.930105499156209e-12,
+              2.5513857051999712e-26
+            ],
+            [
+              [
+                48625,
+                12875
+              ],
+              2,
+              3,
+              -5.712041384544672e-12,
+              3.424888071375056e-26
+            ],
+            [
+              [
+                48625,
+                15750
+              ],
+              2,
+              3,
+              -4.9578897608522e-12,
+              2.5802240813851014e-26
+            ],
+            [
+              [
+                50750,
+                19000
+              ],
+              2,
+              3,
+              -1.44943986173236e-11,
+              2.2052818039217344e-25
+            ],
+            [
+              [
+                50750,
+                21875
+              ],
+              2,
+              3,
+              1.983321163890001e-12,
+              4.12904660430488e-27
+            ],
+            [
+              [
+                51085,
+                47020
+              ],
+              2,
+              3,
+              -2.197719607070121e-12,
+              1.5600010722753665e-27
+            ],
+            [
+              [
+                53625,
+                54250
+              ],
+              2,
+              3,
+              9.514147173730945e-12,
+              9.501746131302285e-26
+            ],
+            [
+              [
+                54605,
+                7105
+              ],
+              2,
+              3,
+              -2.420949107406402e-12,
+              1.8930045207814143e-27
+            ],
+            [
+              [
+                54605,
+                9645
+              ],
+              2,
+              3,
+              5.5335739823961224e-12,
+              9.889897094936531e-27
+            ],
+            [
+              [
+                54625,
+                11750
+              ],
+              2,
+              3,
+              -3.0102543308505436e-12,
+              9.511961243123716e-27
+            ],
+            [
+              [
+                55000,
+                20125
+              ],
+              2,
+              3,
+              -8.605116366346512e-12,
+              7.772794531182281e-26
+            ],
+            [
+              [
+                56165,
+                47020
+              ],
+              2,
+              3,
+              -1.912187256715173e-11,
+              1.1809762682918672e-25
+            ],
+            [
+              [
+                56250,
+                50875
+              ],
+              2,
+              3,
+              -2.5408655677374246e-13,
+              6.776837442594945e-29
+            ],
+            [
+              [
+                57625,
+                29750
+              ],
+              2,
+              3,
+              3.093710403156716e-12,
+              1.004669013461487e-26
+            ],
+            [
+              [
+                58000,
+                12500
+              ],
+              2,
+              3,
+              -4.249752592868144e-12,
+              1.895793314363439e-26
+            ],
+            [
+              [
+                58125,
+                25250
+              ],
+              2,
+              3,
+              -5.357301433634339e-12,
+              3.0126997983971824e-26
+            ],
+            [
+              [
+                59500,
+                35125
+              ],
+              2,
+              3,
+              2.2924598079647214e-13,
+              5.516544842218873e-29
+            ],
+            [
+              [
+                60125,
+                30250
+              ],
+              2,
+              3,
+              -2.8578023967862983e-12,
+              8.572906448913603e-27
+            ],
+            [
+              [
+                60250,
+                47750
+              ],
+              2,
+              3,
+              -8.57872648209623e-12,
+              7.725192940026317e-26
+            ],
+            [
+              [
+                61000,
+                16750
+              ],
+              2,
+              3,
+              1.5787451301978266e-12,
+              2.6163011985909908e-27
+            ],
+            [
+              [
+                61625,
+                12500
+              ],
+              2,
+              3,
+              5.3140757328173425e-12,
+              2.964279640061219e-26
+            ],
+            [
+              [
+                63500,
+                24375
+              ],
+              2,
+              3,
+              -4.433603841265405e-12,
+              2.0633716619677326e-26
+            ],
+            [
+              [
+                63750,
+                44875
+              ],
+              2,
+              3,
+              1.3720674065782093e-12,
+              1.976125798260686e-27
+            ],
+            [
+              [
+                64500,
+                12500
+              ],
+              2,
+              3,
+              -7.503713115063259e-12,
+              5.910389951939158e-26
+            ],
+            [
+              [
+                70000,
+                24875
+              ],
+              2,
+              3,
+              2.7202238221429546e-12,
+              7.767351724033675e-27
+            ],
+            [
+              [
+                70000,
+                27750
+              ],
+              2,
+              3,
+              7.168287873956458e-12,
+              5.393796638545181e-26
+            ],
+            [
+              [
+                71020,
+                43605
+              ],
+              2,
+              3,
+              -6.277448527877624e-12,
+              1.2727603931241472e-26
+            ],
+            [
+              [
+                71020,
+                46145
+              ],
+              2,
+              3,
+              -2.952537433319987e-11,
+              2.8156012947044666e-25
+            ],
+            [
+              [
+                6730,
+                36605
+              ],
+              3,
+              4,
+              1.5328633865546575e-12,
+              1.4375727489595308e-28
+            ],
+            [
+              [
+                9270,
+                30105
+              ],
+              3,
+              4,
+              -1.137951703671761e-11,
+              7.922652188298874e-27
+            ],
+            [
+              [
+                9270,
+                32645
+              ],
+              3,
+              4,
+              -4.441759628207224e-12,
+              1.207071607175234e-27
+            ],
+            [
+              [
+                9270,
+                36605
+              ],
+              3,
+              4,
+              3.135724580934643e-12,
+              6.015874263547519e-28
+            ],
+            [
+              [
+                13875,
+                36750
+              ],
+              3,
+              4,
+              7.336479098654662e-13,
+              1.0702411859563237e-28
+            ],
+            [
+              [
+                29250,
+                28750
+              ],
+              3,
+              4,
+              -1.560535353426209e-12,
+              4.842320318056723e-28
+            ],
+            [
+              [
+                30750,
+                28250
+              ],
+              3,
+              4,
+              -6.498686446474588e-12,
+              8.397643953080727e-27
+            ],
+            [
+              [
+                30875,
+                25375
+              ],
+              3,
+              4,
+              -2.2573781842014344e-13,
+              1.0132460932130874e-29
+            ],
+            [
+              [
+                36000,
+                30500
+              ],
+              3,
+              4,
+              -1.218929693425678e-12,
+              2.9543612886532935e-28
+            ],
+            [
+              [
+                36000,
+                44500
+              ],
+              3,
+              4,
+              1.1259627899458846e-12,
+              2.5208927406891516e-28
+            ],
+            [
+              [
+                37625,
+                28875
+              ],
+              3,
+              4,
+              3.880618487188794e-12,
+              2.9943887835127026e-27
+            ],
+            [
+              [
+                38125,
+                37500
+              ],
+              3,
+              4,
+              3.2363932880018393e-12,
+              2.0827103454330037e-27
+            ],
+            [
+              [
+                38750,
+                44125
+              ],
+              3,
+              4,
+              2.7914607763331505e-12,
+              1.5494206877196336e-27
+            ],
+            [
+              [
+                38875,
+                11000
+              ],
+              3,
+              4,
+              -5.158163676943374e-13,
+              5.290497682290622e-29
+            ],
+            [
+              [
+                38875,
+                17750
+              ],
+              3,
+              4,
+              6.845744710784785e-13,
+              9.318536051724946e-29
+            ],
+            [
+              [
+                39375,
+                14375
+              ],
+              3,
+              4,
+              -1.3102608156125718e-12,
+              3.4136720576118995e-28
+            ],
+            [
+              [
+                40250,
+                46000
+              ],
+              3,
+              4,
+              1.3007187580706575e-12,
+              3.3641325374051033e-28
+            ],
+            [
+              [
+                40375,
+                12625
+              ],
+              3,
+              4,
+              -1.0905208619330602e-14,
+              2.3646901752971773e-32
+            ],
+            [
+              [
+                41125,
+                19875
+              ],
+              3,
+              4,
+              1.0087317972880806e-12,
+              2.0232880312386472e-28
+            ],
+            [
+              [
+                43000,
+                47750
+              ],
+              3,
+              4,
+              1.8102646308088797e-12,
+              6.516140247048902e-28
+            ],
+            [
+              [
+                45500,
+                36125
+              ],
+              3,
+              4,
+              2.6859528829411273e-12,
+              1.4345083174027364e-27
+            ],
+            [
+              [
+                48625,
+                12875
+              ],
+              3,
+              4,
+              -2.701492805223673e-12,
+              1.4511553963126155e-27
+            ],
+            [
+              [
+                48625,
+                15750
+              ],
+              3,
+              4,
+              -2.6954949404830414e-12,
+              1.4447188278899654e-27
+            ],
+            [
+              [
+                50750,
+                19000
+              ],
+              3,
+              4,
+              -7.292585633961856e-12,
+              1.0574731906258738e-26
+            ],
+            [
+              [
+                50750,
+                21875
+              ],
+              3,
+              4,
+              1.0643483612466667e-12,
+              2.252547108423884e-28
+            ],
+            [
+              [
+                51085,
+                47020
+              ],
+              3,
+              4,
+              -1.9041175824889936e-12,
+              2.218249826862793e-28
+            ],
+            [
+              [
+                53625,
+                54250
+              ],
+              3,
+              4,
+              4.979863516017319e-12,
+              4.9310700370810906e-27
+            ],
+            [
+              [
+                54605,
+                7105
+              ],
+              3,
+              4,
+              -8.10202474373167e-12,
+              4.016151249274868e-27
+            ],
+            [
+              [
+                54605,
+                9645
+              ],
+              3,
+              4,
+              1.0854090453927488e-12,
+              7.207917425932694e-29
+            ],
+            [
+              [
+                54625,
+                11750
+              ],
+              3,
+              4,
+              -1.578665262755846e-12,
+              4.955487628310475e-28
+            ],
+            [
+              [
+                55000,
+                20125
+              ],
+              3,
+              4,
+              -6.404083761701895e-13,
+              8.154931133715587e-29
+            ],
+            [
+              [
+                56165,
+                47020
+              ],
+              3,
+              4,
+              -1.2213288393219306e-11,
+              9.126161589245757e-27
+            ],
+            [
+              [
+                56250,
+                50875
+              ],
+              3,
+              4,
+              -3.0043849746255806e-13,
+              1.7948057547759958e-29
+            ],
+            [
+              [
+                57625,
+                29750
+              ],
+              3,
+              4,
+              2.1608670879203586e-12,
+              9.284582943429214e-28
+            ],
+            [
+              [
+                58000,
+                12500
+              ],
+              3,
+              4,
+              -1.5329997016623992e-12,
+              4.672942437973672e-28
+            ],
+            [
+              [
+                58125,
+                25250
+              ],
+              3,
+              4,
+              2.9498589315289276e-12,
+              1.7302497129903826e-27
+            ],
+            [
+              [
+                59500,
+                35125
+              ],
+              3,
+              4,
+              -3.3642568590634905e-13,
+              2.2505288453592677e-29
+            ],
+            [
+              [
+                60125,
+                30250
+              ],
+              3,
+              4,
+              -5.501677748452289e-13,
+              6.018615345891814e-29
+            ],
+            [
+              [
+                60250,
+                47750
+              ],
+              3,
+              4,
+              -5.035480079975905e-12,
+              5.0418283413877306e-27
+            ],
+            [
+              [
+                61000,
+                16750
+              ],
+              3,
+              4,
+              -1.4064992816781642e-12,
+              3.9335558433421017e-28
+            ],
+            [
+              [
+                61625,
+                12500
+              ],
+              3,
+              4,
+              2.8241764021911426e-12,
+              1.5859516038927121e-27
+            ],
+            [
+              [
+                63500,
+                24375
+              ],
+              3,
+              4,
+              -4.506850092153854e-12,
+              4.038801567132775e-27
+            ],
+            [
+              [
+                63750,
+                44875
+              ],
+              3,
+              4,
+              3.503570899175439e-12,
+              2.4407770523293967e-27
+            ],
+            [
+              [
+                64500,
+                12500
+              ],
+              3,
+              4,
+              -3.4951193624954576e-12,
+              2.4290156597906984e-27
+            ],
+            [
+              [
+                70000,
+                24875
+              ],
+              3,
+              4,
+              1.9869290104420354e-12,
+              7.850024139891234e-28
+            ],
+            [
+              [
+                70000,
+                27750
+              ],
+              3,
+              4,
+              3.935962420931897e-12,
+              3.080407536632933e-27
+            ],
+            [
+              [
+                71020,
+                43605
+              ],
+              3,
+              4,
+              -2.8566193978336504e-12,
+              4.992610566837909e-28
+            ],
+            [
+              [
+                71020,
+                46145
+              ],
+              3,
+              4,
+              -1.054042939101399e-11,
+              6.797348493288187e-27
+            ]
+          ],
+          "copper_peak_a_mm2": 10.714285713999644,
+          "largest_face": {
+            "a_um": [
+              54625,
+              11750
+            ],
+            "amps": -0.13380000000045536,
+            "b_um": [
+              54625,
+              11750
+            ],
+            "drop_v": -0.000026604947368344585,
+            "layers": [
+              1,
+              2
+            ],
+            "w": 3.5597419578966204e-6
+          },
+          "loss_equivalent_ohm": 0.0032579026288419573,
+          "loss_w": 0.000058324406338685416,
+          "nodes": 11401,
+          "numeric": {
+            "initial_inf": 0.075,
+            "iterations": 295,
+            "nodes": 11401,
+            "nonzero": 55123,
+            "residual_inf": 1.2630751495308771e-11
+          },
+          "pin_v": {
+            "C1.2": 0.00030145178054929826,
+            "C2.2": 0.0003037839994565683,
+            "C3.2": 0.00028575890814492184,
+            "C4.2": 0.0002821450159987452,
+            "C5.2": 0.00027229667236303005,
+            "C6.2": 0.00028569214329277363,
+            "C7.2": 0.00030428104667863085,
+            "C8.2": 0.00031504153494368967,
+            "CB.2": 0.0003230101351423522,
+            "CP.2": 0.00027668748960927957,
+            "CQ.2": 0.0002806481470220325,
+            "CR.2": 0.00028826335069612576,
+            "CS.2": 0.0002845510615060763,
+            "D1.1": 0.00031364037292435845,
+            "J1.2": 0.0002612081552220158,
+            "J1.4": 0.00026846373967133875,
+            "J2.2": 0.0003185577409652494,
+            "J2.6": 0.000311236723993123,
+            "J3.3": 0.0003196928326690295,
+            "J3.4": 0.0003183572412610006,
+            "R2.2": 0.00029074439501207584,
+            "R3.2": 0.0003051802120826199,
+            "R6.2": 0.0003093703531378984,
+            "S1.2": 0.0003177184606281055,
+            "TPM2.1": 0.0002950308469349756,
+            "U1.23": 0.00033580357667010877,
+            "U1.35": 0.0003437126023423526,
+            "U1.47": 0.0003338861175999684,
+            "U1.8": 0.000332820041840457,
+            "U2.2": 0.0,
+            "U3.5": 0.0005152422990239152,
+            "V1.1": 0.00028437178641793387,
+            "V1.2": 0.0002858941971711527,
+            "X0_CB.2": 0.0003006074024934942,
+            "X0_CD.2": 0.0002890777373187382,
+            "X0_CM.2": 0.00029494584370039786,
+            "X0_D.1": 0.00029503084693324906,
+            "X0_J.2": 0.0002951151983912566,
+            "X0_J.4": 0.000295550359741163,
+            "X0_RL.2": 0.00029564662928356937,
+            "X0_U.4": 0.0002971627287484411,
+            "X1_CB.2": 0.00030232267567185635,
+            "X1_CD.2": 0.0002936466209844671,
+            "X1_CM.2": 0.0003026023112297461,
+            "X1_D.1": 0.00029642801813195384,
+            "X1_J.2": 0.00029602999744386926,
+            "X1_J.4": 0.00029609460874895364,
+            "X1_RL.2": 0.00030363857245501466,
+            "X1_U.4": 0.0003061025719837287
+          },
+          "raw_cells": 108736
+        },
+        "VCC": {
+          "barrels": [
+            [
+              [
+                17375,
+                36750
+              ],
+              1,
+              2,
+              -2.6401510067399387e-12,
+              1.3860019007749003e-27
+            ],
+            [
+              [
+                29250,
+                32250
+              ],
+              1,
+              2,
+              -1.0959734662427255e-12,
+              2.3883961943045318e-28
+            ],
+            [
+              [
+                40125,
+                37500
+              ],
+              1,
+              2,
+              -0.0004999999973645595,
+              4.9710289775394286e-11
+            ],
+            [
+              [
+                44375,
+                37125
+              ],
+              1,
+              2,
+              -0.000499999976426559,
+              4.971028561205805e-11
+            ],
+            [
+              [
+                46000,
+                41125
+              ],
+              1,
+              2,
+              -0.000999999976122652,
+              1.9884115170211425e-10
+            ],
+            [
+              [
+                47125,
+                37375
+              ],
+              1,
+              2,
+              -2.254106621615635e-11,
+              1.0103112762365261e-25
+            ],
+            [
+              [
+                47250,
+                42625
+              ],
+              1,
+              2,
+              -0.0033999999802022183,
+              2.2986037966765917e-9
+            ],
+            [
+              [
+                50625,
+                15750
+              ],
+              1,
+              2,
+              0.13380000000058156,
+              3.559741957903336e-6
+            ],
+            [
+              [
+                52750,
+                19000
+              ],
+              1,
+              2,
+              -0.01250000000727376,
+              3.106893147330078e-8
+            ],
+            [
+              [
+                56165,
+                44480
+              ],
+              1,
+              2,
+              1.6154430788245385e-11,
+              1.5966372220182364e-26
+            ],
+            [
+              [
+                57625,
+                27750
+              ],
+              1,
+              2,
+              -0.012500000002536538,
+              3.106893144975191e-8
+            ],
+            [
+              [
+                58000,
+                14500
+              ],
+              1,
+              2,
+              5.020758048339809e-12,
+              5.012390254278201e-27
+            ],
+            [
+              [
+                59250,
+                49250
+              ],
+              1,
+              2,
+              -0.07840000000028953,
+              1.2221891277804438e-6
+            ],
+            [
+              [
+                61625,
+                14500
+              ],
+              1,
+              2,
+              -0.009629645689996861,
+              1.843855601263411e-8
+            ],
+            [
+              [
+                64500,
+                14500
+              ],
+              1,
+              2,
+              -0.0028703543000335847,
+              1.638239165358399e-9
+            ],
+            [
+              [
+                66000,
+                24875
+              ],
+              1,
+              2,
+              -0.009724068655874793,
+              1.8801925331779094e-8
+            ],
+            [
+              [
+                66000,
+                27750
+              ],
+              1,
+              2,
+              -0.002775931366597558,
+              1.5322292162191252e-9
+            ],
+            [
+              [
+                17375,
+                36750
+              ],
+              2,
+              3,
+              -3.2297913131361492e-12,
+              1.0949962113444952e-26
+            ],
+            [
+              [
+                29250,
+                32250
+              ],
+              2,
+              3,
+              -3.660499013033103e-12,
+              1.4065147161312079e-26
+            ],
+            [
+              [
+                40125,
+                37500
+              ],
+              2,
+              3,
+              -0.0004999999978921986,
+              2.62424088437919e-10
+            ],
+            [
+              [
+                44375,
+                37125
+              ],
+              2,
+              3,
+              -0.0004999999719982996,
+              2.6242406125718823e-10
+            ],
+            [
+              [
+                46000,
+                41125
+              ],
+              2,
+              3,
+              -0.0009999999752560624,
+              1.0496963106546404e-9
+            ],
+            [
+              [
+                47125,
+                37375
+              ],
+              2,
+              3,
+              -2.4244815302688666e-11,
+              6.1702314109096615e-25
+            ],
+            [
+              [
+                47250,
+                42625
+              ],
+              2,
+              3,
+              -0.00339999997696682,
+              1.213448978726841e-8
+            ],
+            [
+              [
+                50625,
+                15750
+              ],
+              2,
+              3,
+              0.1338000000011333,
+              0.00001879212615001678
+            ],
+            [
+              [
+                52750,
+                19000
+              ],
+              2,
+              3,
+              -0.012500000007995914,
+              1.6401505686637613e-7
+            ],
+            [
+              [
+                56165,
+                44480
+              ],
+              2,
+              3,
+              2.5901335708191622e-11,
+              2.1668290677837406e-25
+            ],
+            [
+              [
+                57625,
+                27750
+              ],
+              2,
+              3,
+              -0.012500000006737875,
+              1.6401505683336217e-7
+            ],
+            [
+              [
+                58000,
+                14500
+              ],
+              2,
+              3,
+              1.8011225109839518e-12,
+              3.405259401988565e-27
+            ],
+            [
+              [
+                59250,
+                49250
+              ],
+              2,
+              3,
+              -0.07840000000200117,
+              6.452021674843603e-6
+            ],
+            [
+              [
+                61625,
+                14500
+              ],
+              2,
+              3,
+              -0.009629645692017526,
+              9.733842364243068e-8
+            ],
+            [
+              [
+                64500,
+                14500
+              ],
+              2,
+              3,
+              -0.002870354296818402,
+              8.648378830308019e-9
+            ],
+            [
+              [
+                66000,
+                24875
+              ],
+              2,
+              3,
+              -0.009724068660482496,
+              9.925667568275891e-8
+            ],
+            [
+              [
+                66000,
+                27750
+              ],
+              2,
+              3,
+              -0.0027759313676484353,
+              8.088744938257793e-9
+            ],
+            [
+              [
+                17375,
+                36750
+              ],
+              3,
+              4,
+              -1.7688248380554236e-12,
+              6.2212255471465395e-28
+            ],
+            [
+              [
+                29250,
+                32250
+              ],
+              3,
+              4,
+              -1.7655532754696243e-12,
+              6.198233664572124e-28
+            ],
+            [
+              [
+                40125,
+                37500
+              ],
+              3,
+              4,
+              -2.1483260980081282e-12,
+              9.177126101310814e-28
+            ],
+            [
+              [
+                44375,
+                37125
+              ],
+              3,
+              4,
+              -3.2148555009786614e-12,
+              2.055082236521588e-27
+            ],
+            [
+              [
+                46000,
+                41125
+              ],
+              3,
+              4,
+              5.79066577686455e-13,
+              6.667504065169674e-29
+            ],
+            [
+              [
+                47125,
+                37375
+              ],
+              3,
+              4,
+              2.5518188169233605e-13,
+              1.2948097523857222e-29
+            ],
+            [
+              [
+                47250,
+                42625
+              ],
+              3,
+              4,
+              -3.0763593515131626e-12,
+              1.8818301367312123e-27
+            ],
+            [
+              [
+                50625,
+                15750
+              ],
+              3,
+              4,
+              6.630366840553005e-13,
+              8.741408289610556e-29
+            ],
+            [
+              [
+                52750,
+                19000
+              ],
+              3,
+              4,
+              9.480988373646025e-12,
+              1.7873661084278864e-26
+            ],
+            [
+              [
+                56165,
+                44480
+              ],
+              3,
+              4,
+              6.2200583662506905e-12,
+              2.367074078580148e-27
+            ],
+            [
+              [
+                57625,
+                27750
+              ],
+              3,
+              4,
+              6.761229343984972e-13,
+              9.089869033842349e-29
+            ],
+            [
+              [
+                58000,
+                14500
+              ],
+              3,
+              4,
+              -2.899694971880007e-12,
+              1.6719024017290302e-27
+            ],
+            [
+              [
+                59250,
+                49250
+              ],
+              3,
+              4,
+              -6.676168716754194e-12,
+              8.862594877590258e-27
+            ],
+            [
+              [
+                61625,
+                14500
+              ],
+              3,
+              4,
+              -4.3620834477322405e-15,
+              3.7835042804754836e-33
+            ],
+            [
+              [
+                64500,
+                14500
+              ],
+              3,
+              4,
+              4.026203022256858e-12,
+              3.2232770181611987e-27
+            ],
+            [
+              [
+                66000,
+                24875
+              ],
+              3,
+              4,
+              -8.669640852367828e-13,
+              1.4945433080421984e-28
+            ],
+            [
+              [
+                66000,
+                27750
+              ],
+              3,
+              4,
+              -4.0567376063909836e-13,
+              3.2723528521832454e-29
+            ]
+          ],
+          "copper_peak_a_mm2": 19.114285714436487,
+          "largest_face": {
+            "a_um": [
+              50625,
+              15750
+            ],
+            "amps": 0.1338000000011333,
+            "b_um": [
+              50625,
+              15750
+            ],
+            "drop_v": 0.00014044937331732146,
+            "layers": [
+              2,
+              3
+            ],
+            "w": 0.00001879212615001678
+          },
+          "loss_equivalent_ohm": 0.012320683874026043,
+          "loss_w": 0.0002205703038137187,
+          "nodes": 10521,
+          "numeric": {
+            "initial_inf": 0.075,
+            "iterations": 317,
+            "nodes": 10521,
+            "nonzero": 51553,
+            "residual_inf": 1.1069882766115468e-11
+          },
+          "pin_v": {
+            "C1.1": -0.0011792183973464085,
+            "C2.1": -0.0011815749294865618,
+            "C3.1": -0.001174160926386067,
+            "C4.1": -0.0011775843766362861,
+            "C5.1": -0.0011466657016162153,
+            "C6.1": -0.0011645926090828307,
+            "C7.1": -0.0011757754541679756,
+            "CB.1": -0.0015433848409943656,
+            "CQ.1": -0.0006536916615869854,
+            "J2.1": -0.0011808869679580036,
+            "R1.1": -0.0011722319846722547,
+            "R4.1": -0.0011826530445900247,
+            "R5.1": -0.0013338840222177776,
+            "TPM3.1": -0.0011662339154369485,
+            "U1.1": -0.0011466657016062241,
+            "U1.24": -0.0012096618963092947,
+            "U1.36": -0.0012057786428484897,
+            "U1.48": -0.0012407250021018513,
+            "U1.9": -0.0012106417966198505,
+            "U2.5": 0.0,
+            "U3.8": -0.001984521963360916,
+            "X0_CB.1": -0.001165074051527441,
+            "X0_D.2": -0.0011579127150098596,
+            "X0_U.8": -0.0011675356088427101,
+            "X1_CB.1": -0.0011661104538237274,
+            "X1_D.2": -0.0011583136064845538,
+            "X1_U.8": -0.0011676780459011255
+          },
+          "raw_cells": 104519
+        }
+      },
+      "numeric": {
+        "balance_w": 1.1332623207904735e-15,
+        "iterations": 612,
+        "nodes": 21922,
+        "nonzero": 106676,
+        "reference_kcl_a": 1.4475382698053707e-12,
+        "residual_a": 1.2630751495308771e-11
+      },
+      "op": "power",
+      "peak_at": [
+        "VCC",
+        1,
+        [
+          50900,
+          15700
+        ]
+      ],
+      "pitch_um": 200,
+      "plating_um": 20,
+      "ports": [
+        {
+          "a": 0.0125,
+          "drop_v": 0.0015454654729794035,
+          "lift_v": 0.00033580357667010877,
+          "load_v": 3.2984545345270204,
+          "pin": "U1.24",
+          "plus_v": 0.0012096618963092947,
+          "return": "U1.23"
+        },
+        {
+          "a": 0.0125,
+          "drop_v": 0.0015494912451908423,
+          "lift_v": 0.0003437126023423526,
+          "load_v": 3.298450508754809,
+          "pin": "U1.36",
+          "plus_v": 0.0012057786428484897,
+          "return": "U1.35"
+        },
+        {
+          "a": 0.0125,
+          "drop_v": 0.0015746111197018197,
+          "lift_v": 0.0003338861175999684,
+          "load_v": 3.298425388880298,
+          "pin": "U1.48",
+          "plus_v": 0.0012407250021018513,
+          "return": "U1.47"
+        },
+        {
+          "a": 0.0125,
+          "drop_v": 0.0015434618384603076,
+          "lift_v": 0.000332820041840457,
+          "load_v": 3.2984565381615396,
+          "pin": "U1.9",
+          "plus_v": 0.0012106417966198505,
+          "return": "U1.8"
+        },
+        {
+          "a": 0.075,
+          "drop_v": 0.0024997642623848315,
+          "lift_v": 0.0005152422990239152,
+          "load_v": 3.297500235737615,
+          "pin": "U3.8",
+          "plus_v": 0.001984521963360916,
+          "return": "U3.5"
+        },
+        {
+          "a": 0.0034,
+          "drop_v": 0.0014962934175143832,
+          "lift_v": 0.00031364037292435845,
+          "load_v": 3.2985037065824856,
+          "pin": "R4.1",
+          "plus_v": 0.0011826530445900247,
+          "return": "D1.1"
+        },
+        {
+          "a": 0.0034,
+          "drop_v": 0.0016696875988878863,
+          "lift_v": 0.00033580357667010877,
+          "load_v": 3.298330312401112,
+          "pin": "R5.1",
+          "plus_v": 0.0013338840222177776,
+          "return": "U1.23"
+        },
+        {
+          "a": 0.001,
+          "drop_v": 0.0015159445870146073,
+          "lift_v": 0.0003437126023423526,
+          "load_v": 3.298484055412985,
+          "pin": "R1.1",
+          "plus_v": 0.0011722319846722547,
+          "return": "U1.35"
+        },
+        {
+          "a": 0.0005,
+          "drop_v": 0.0014646983375911512,
+          "lift_v": 0.0002971627287484411,
+          "load_v": 3.2985353016624086,
+          "pin": "X0_U.8",
+          "plus_v": 0.0011675356088427101,
+          "return": "X0_U.4"
+        },
+        {
+          "a": 0.0005,
+          "drop_v": 0.0014737806178848542,
+          "lift_v": 0.0003061025719837287,
+          "load_v": 3.298526219382115,
+          "pin": "X1_U.8",
+          "plus_v": 0.0011676780459011255,
+          "return": "X1_U.4"
+        }
+      ],
+      "request": {
+        "detail": true,
+        "op": "power",
+        "pitch_um": 200,
+        "plating_um": 20,
+        "rails": [
+          {
+            "loads": [
+              {
+                "amps": 0.0125,
+                "pin": "U1.VDD_1",
+                "return": "U1.VSS_1"
+              },
+              {
+                "amps": 0.0125,
+                "pin": "U1.VDD_2",
+                "return": "U1.VSS_2"
+              },
+              {
+                "amps": 0.0125,
+                "pin": "U1.VDD_3",
+                "return": "U1.VSS_3"
+              },
+              {
+                "amps": 0.0125,
+                "pin": "U1.VDDA",
+                "return": "U1.VSSA"
+              },
+              {
+                "amps": 0.075,
+                "pin": "U3.VCC",
+                "return": "U3.GND"
+              },
+              {
+                "amps": 0.0034,
+                "pin": "R4.1",
+                "return": "D1.1"
+              },
+              {
+                "amps": 0.0034,
+                "pin": "R5.1",
+                "return": "U1.VSS_1"
+              },
+              {
+                "amps": 0.001,
+                "pin": "R1.1",
+                "return": "U1.VSS_2"
+              },
+              {
+                "amps": 0.0005,
+                "pin": "X0_U.VDD",
+                "return": "X0_U.VSS"
+              },
+              {
+                "amps": 0.0005,
+                "pin": "X1_U.VDD",
+                "return": "X1_U.VSS"
+              }
+            ],
+            "return": "U2.GND",
+            "source": "U2.OUT",
+            "volts": 3.3
+          }
+        ],
+        "temp_c": 40.0
+      },
+      "return_review": {
+        "classification": {
+          "check_reroute": 3,
+          "nearby": 8
+        },
+        "compute_us": 1685,
+        "cuts": [
+          {
+            "a": [
+              56875,
+              25375
+            ],
+            "action": "check_reroute",
+            "b": [
+              42625,
+              25375
+            ],
+            "excess_um": 1862.4,
+            "layer": 1,
+            "loop_proxy_h": 1.026254647370217e-7,
+            "near_via_um": null,
+            "net": "ADC1",
+            "path_um": 16062.4,
+            "ref": 2
+          },
+          {
+            "a": [
+              38625,
+              33250
+            ],
+            "action": "check_reroute",
+            "b": [
+              40500,
+              31375
+            ],
+            "excess_um": 1503.2,
+            "layer": 1,
+            "loop_proxy_h": 1.610433993008954e-8,
+            "near_via_um": null,
+            "net": "REF0",
+            "path_um": 4248.4,
+            "ref": 2
+          },
+          {
+            "a": [
+              40875,
+              25375
+            ],
+            "action": "check_reroute",
+            "b": [
+              33875,
+              25375
+            ],
+            "excess_um": 993.6,
+            "layer": 1,
+            "loop_proxy_h": 3.1306599111553007e-8,
+            "near_via_um": null,
+            "net": "ADC1",
+            "path_um": 7993.6,
+            "ref": 2
+          }
+        ],
+        "electrical_risk": "unknown",
+        "level": 1,
+        "metrics": {
+          "all_interruptions": 11,
+          "loop_proxy_h": 1.026254647370217e-7,
+          "max_extra_um": 1862.4,
+          "ref_changes": 24,
+          "selected": 11,
+          "sum_proxy_mm2": 28.241289715591883
+        },
+        "model_error_bound": null,
+        "op": "return_path",
+        "scope": "all geometric cuts, nearest available contacts within 6 pixels, 8-way copper paths <=5 mm excess. Extra distance area and wide-plate L are screening proxies only. No current distribution or waveform.",
+        "status": "computed",
+        "trace": {
+          "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+          "copper": "f41a4f83d8924c3d3eb38dac86246df8db45e874381a279cd4023e671471dc7f",
+          "design": "f31623f8e1922062f681205df777e7f7314074dfcc13a0fcb7bb9396d6d418e7",
+          "engine": "0.16.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      "reuse": {
+        "factors": 0,
+        "initials": 0,
+        "layers": 0,
+        "rebuilt": 8
+      },
+      "scenario": "Peak on VCC, four equal MCU port allocations, LEDs and passive current assigned to representative return ports",
+      "scope": "2.5D finite volumes, centre ports, bore collars, fixed loads, face-average density, refine for geometry error",
+      "status": "computed",
+      "temp_c": 40.0,
+      "trace": {
+        "conditions": "d5e786daa92eda8c15f9dba9a3a9846e9770f5cdd31387dc13489cd88606462a",
+        "copper": "f41a4f83d8924c3d3eb38dac86246df8db45e874381a279cd4023e671471dc7f",
+        "design": "f31623f8e1922062f681205df777e7f7314074dfcc13a0fcb7bb9396d6d418e7",
+        "engine": "0.16.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "worst_pin": "U3.8"
+    },
+    "replay": {
+      "factory_review_required": true,
+      "files": 42,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "selected": 0
+  },
+  "version": "0.16.0"
+}

@@ -91,7 +91,7 @@ pub fn verify(dir: &Path) -> Res<Value> {
     let seal = parse("seal.json")?;
     let legacy = matches!(
         seal["version"].as_str(),
-        Some("0.8.0" | "0.9.0" | "0.10.0" | "0.11.0" | "0.12.0" | "0.13.0" | "0.14.0")
+        Some("0.8.0" | "0.9.0" | "0.10.0" | "0.11.0" | "0.12.0" | "0.13.0" | "0.14.0" | "0.15.0")
     );
     if seal["files"] != tree(dir)? || (!legacy && seal["version"] != env!("CARGO_PKG_VERSION")) {
         return Err("E_DIGEST evidence changed or wrong engine".into());

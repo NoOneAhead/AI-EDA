@@ -1,0 +1,1155 @@
+{
+  "access": {
+    "ADC0": {
+      "clear": true,
+      "holder": "pass",
+      "pin": "TPM10.1",
+      "tip": "pass"
+    },
+    "ADC1": {
+      "clear": true,
+      "holder": "pass",
+      "pin": "TPM12.1",
+      "tip": "pass"
+    },
+    "ADC2": {
+      "clear": true,
+      "holder": "pass",
+      "pin": "TPM14.1",
+      "tip": "pass"
+    },
+    "DIR": {
+      "clear": true,
+      "holder": "pass",
+      "pin": "TPM6.1",
+      "tip": "pass"
+    },
+    "GND": {
+      "clear": true,
+      "holder": "pass",
+      "pin": "TPM2.1",
+      "tip": "pass"
+    },
+    "IN0": {
+      "clear": true,
+      "holder": "pass",
+      "pin": "TPM9.1",
+      "tip": "pass"
+    },
+    "IN1": {
+      "clear": true,
+      "holder": "pass",
+      "pin": "TPM11.1",
+      "tip": "pass"
+    },
+    "IN2": {
+      "clear": true,
+      "holder": "pass",
+      "pin": "TPM13.1",
+      "tip": "pass"
+    },
+    "NRST": {
+      "clear": true,
+      "holder": "pass",
+      "pin": "TPM5.1",
+      "tip": "pass"
+    },
+    "RX": {
+      "clear": true,
+      "holder": "pass",
+      "pin": "TPM8.1",
+      "tip": "pass"
+    },
+    "TX": {
+      "clear": true,
+      "holder": "pass",
+      "pin": "TPM7.1",
+      "tip": "pass"
+    },
+    "VCC": {
+      "clear": true,
+      "holder": "pass",
+      "pin": "TPM3.1",
+      "tip": "pass"
+    },
+    "VIN": {
+      "clear": true,
+      "holder": "pass",
+      "pin": "TPM1.1",
+      "tip": "pass"
+    },
+    "VREF": {
+      "clear": true,
+      "holder": "pass",
+      "pin": "TPM4.1",
+      "tip": "pass"
+    }
+  },
+  "assembly": "unknown",
+  "barrel_um": 2000.0,
+  "contact": "unknown",
+  "engine": "0.16.0",
+  "evidence_source": "analytic",
+  "hardware_verified": false,
+  "kind": "fixture",
+  "margin_um": 400.0,
+  "measurement": "unknown",
+  "missing": [],
+  "op": "fixture",
+  "physical_fixture": "unknown",
+  "probe": {
+    "barrel": {
+      "diameter": 2000.0,
+      "free": 4680.0
+    },
+    "before_cover": true,
+    "diameter": 400,
+    "gap": 100,
+    "length": 7200,
+    "travel": 6000
+  },
+  "probe_count": 14,
+  "provenance": {
+    "descriptor": {
+      "assembly": {
+        "board": "output\\v0.16.0\\E\\cam",
+        "case": {
+          "bottom": 4200,
+          "combine_openings": true,
+          "fasteners": {
+            "axis_tolerance": 50,
+            "driver": 3400,
+            "driver_length": 15000,
+            "head": 3900,
+            "head_height": 1600,
+            "post_diameter": 4600,
+            "shaft": 2000,
+            "washer": 4700,
+            "washer_height": 400
+          },
+          "insert_board": true,
+          "plug": {
+            "engagement": 3000,
+            "height": 9000,
+            "opening_gap": 400,
+            "overhang": 400,
+            "travel": 18000
+          },
+          "side": 1600,
+          "top": 11000,
+          "wall": 1500
+        },
+        "clearance": 100,
+        "dimensions": "max",
+        "packages": {
+          "APT2012SRCPRV": {
+            "dimensions": [
+              [
+                1900,
+                2000,
+                2100
+              ],
+              [
+                1150,
+                1250,
+                1350
+              ],
+              [
+                650,
+                750,
+                850
+              ]
+            ],
+            "document_sha256": "492bea88374496479b995665c08871af3445e1ae3fd51d09cecc0ad5853a4130",
+            "family": "chip",
+            "package": "APT2012",
+            "page": 1,
+            "source": "https://www.kingbrightusa.com/images/catalog/SPEC/APT2012SRCPRV.pdf"
+          },
+          "B3U-1000P": {
+            "dimensions": [
+              [
+                3800,
+                4000,
+                4200
+              ],
+              [
+                2300,
+                2500,
+                2700
+              ],
+              [
+                1500,
+                1600,
+                1750
+              ]
+            ],
+            "document_sha256": "271b3d35eb58fac7449cb36bbe6a78b36439baa29281e74da83bede2b7ba8b01",
+            "family": "switch",
+            "package": "B3U1000",
+            "page": 2,
+            "source": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3u.pdf"
+          },
+          "BAT54SLT1G": {
+            "dimensions": [
+              [
+                1200,
+                1300,
+                1400
+              ],
+              [
+                2800,
+                2900,
+                3040
+              ],
+              [
+                890,
+                1000,
+                1110
+              ]
+            ],
+            "document_sha256": "512ca79fff578c5947576a5870b38eaff8bfbb70924178fbb5f008899039b1c0",
+            "family": "gullwing",
+            "lead_width": [
+              370,
+              440,
+              500
+            ],
+            "package": "SOT23",
+            "page": 4,
+            "seating_gap": [
+              10,
+              60,
+              100
+            ],
+            "source": "https://www.onsemi.com/pdf/datasheet/bat54slt1-d.pdf",
+            "span": [
+              2100,
+              2400,
+              2640
+            ]
+          },
+          "C0805C270K5GACTU": {
+            "dimensions": [
+              [
+                1800,
+                2000,
+                2200
+              ],
+              [
+                1050,
+                1250,
+                1450
+              ],
+              [
+                680,
+                780,
+                880
+              ]
+            ],
+            "document_sha256": "113ad4b2a51eda398ddd513636d4306f768d455be189c1a4f9397d8c187e48b9",
+            "family": "chip",
+            "package": "C0805",
+            "page": 1,
+            "source": "https://search.kemet.com/download/specsheet/C0805C270K5GACTU"
+          },
+          "C2012X5R1A106K085AB": {
+            "dimensions": [
+              [
+                null,
+                null,
+                2200
+              ],
+              [
+                null,
+                null,
+                1450
+              ],
+              [
+                null,
+                null,
+                1000
+              ]
+            ],
+            "family": "chip",
+            "package": "C0805",
+            "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X5R1A106K085AB"
+          },
+          "CRCW080510K0FKEA": {
+            "dimensions": [
+              [
+                1900,
+                2000,
+                2200
+              ],
+              [
+                1100,
+                1250,
+                1400
+              ],
+              [
+                400,
+                500,
+                600
+              ]
+            ],
+            "document_sha256": "7fd5597eb24d772da5abb15f3d36e52dcdc3e7fdfbaa5730489b867b1b3b4af6",
+            "family": "chip",
+            "package": "R0805",
+            "page": 11,
+            "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+          },
+          "CRCW0805120RFKEA": {
+            "dimensions": [
+              [
+                1900,
+                2000,
+                2200
+              ],
+              [
+                1100,
+                1250,
+                1400
+              ],
+              [
+                400,
+                500,
+                600
+              ]
+            ],
+            "document_sha256": "7fd5597eb24d772da5abb15f3d36e52dcdc3e7fdfbaa5730489b867b1b3b4af6",
+            "family": "chip",
+            "package": "R0805",
+            "page": 11,
+            "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+          },
+          "CRCW08051K00FKEA": {
+            "dimensions": [
+              [
+                1900,
+                2000,
+                2200
+              ],
+              [
+                1100,
+                1250,
+                1400
+              ],
+              [
+                400,
+                500,
+                600
+              ]
+            ],
+            "document_sha256": "7fd5597eb24d772da5abb15f3d36e52dcdc3e7fdfbaa5730489b867b1b3b4af6",
+            "family": "chip",
+            "package": "R0805",
+            "page": 11,
+            "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+          },
+          "CRCW0805330RFKEA": {
+            "dimensions": [
+              [
+                1900,
+                2000,
+                2200
+              ],
+              [
+                1100,
+                1250,
+                1400
+              ],
+              [
+                400,
+                500,
+                600
+              ]
+            ],
+            "document_sha256": "7fd5597eb24d772da5abb15f3d36e52dcdc3e7fdfbaa5730489b867b1b3b4af6",
+            "family": "chip",
+            "package": "R0805",
+            "page": 11,
+            "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+          },
+          "CRCW080533R0FKEA": {
+            "dimensions": [
+              [
+                1900,
+                2000,
+                2200
+              ],
+              [
+                1100,
+                1250,
+                1400
+              ],
+              [
+                400,
+                500,
+                600
+              ]
+            ],
+            "document_sha256": "7fd5597eb24d772da5abb15f3d36e52dcdc3e7fdfbaa5730489b867b1b3b4af6",
+            "family": "chip",
+            "package": "R0805",
+            "page": 11,
+            "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+          },
+          "THVD1410DR": {
+            "dimensions": [
+              [
+                3810,
+                null,
+                3980
+              ],
+              [
+                4810,
+                null,
+                5000
+              ],
+              [
+                null,
+                null,
+                1750
+              ]
+            ],
+            "document_sha256": "414d05cf8239e28e1785869a2f446bf09aaa10e509dbf303d9b123bdeb9d18e7",
+            "family": "gullwing",
+            "lead_width": [
+              310,
+              null,
+              510
+            ],
+            "package": "D0008A",
+            "page": 41,
+            "seating_gap": [
+              110,
+              null,
+              250
+            ],
+            "source": "https://www.ti.com/lit/ds/symlink/thvd1410.pdf",
+            "span": [
+              5800,
+              null,
+              6190
+            ]
+          },
+          "THVD1450DR": {
+            "dimensions": [
+              [
+                3810,
+                null,
+                3980
+              ],
+              [
+                4810,
+                null,
+                5000
+              ],
+              [
+                null,
+                null,
+                1750
+              ]
+            ],
+            "document_sha256": "414d05cf8239e28e1785869a2f446bf09aaa10e509dbf303d9b123bdeb9d18e7",
+            "family": "gullwing",
+            "lead_width": [
+              310,
+              null,
+              510
+            ],
+            "package": "D0008A",
+            "page": 41,
+            "seating_gap": [
+              110,
+              null,
+              250
+            ],
+            "source": "https://www.ti.com/lit/ds/symlink/thvd1410.pdf",
+            "span": [
+              5800,
+              null,
+              6190
+            ]
+          }
+        },
+        "placement_tolerance": 50,
+        "probe": {
+          "before_cover": true,
+          "diameter": 400,
+          "gap": 100,
+          "length": 7200,
+          "travel": 6000
+        },
+        "seating": {
+          "default": 80
+        },
+        "unit": "um"
+      },
+      "lot": "offline",
+      "serial": "virtual-01",
+      "variant": "as-designed"
+    },
+    "dut": {
+      "assembly": "d72b72caa246f90c54c921c8346eb590b64799b04a78c611464232e6bcc1fabd",
+      "bom": "fac4022c6e9e3bddc731822359e50743a221d167e65b32282561f2419fe7db46",
+      "cam": "ce2a1bb0fe3078c93879fc1131d5c4b828470035fdcca1443a6bfd3301a3c5c3",
+      "dft": "69ab8cb1ca5665b05dddbb4798e814a074d15bf63142d15924d91adf10d30811",
+      "job": null,
+      "lot": "offline",
+      "revision": "792176fda032a529dc05020999a5831e0be95b8dc56fdf438b9347af27a49df1",
+      "serial": "virtual-01",
+      "source": "3eead5ae920fdfd423bb1fcfb4c7346b5baf5121367ff06cfefe11bea6f28442",
+      "variant": "as-designed"
+    },
+    "version": {
+      "cam": {
+        "digest": "ce2a1bb0fe3078c93879fc1131d5c4b828470035fdcca1443a6bfd3301a3c5c3",
+        "engine": "0.16.0",
+        "models": {
+          "APT2012SRCPRV": {
+            "revision": "1.0.0",
+            "sha256": "2ecd4f61761345a1ef2802bf1a6b2e1290d684ce9185ecab27edd5d3ff78a4bb"
+          },
+          "B3U-1000P": {
+            "revision": "1.0.0",
+            "sha256": "4871f5c594525b8201b5704540dc60be45bd766e7f8710b8d5db5459306731c0"
+          },
+          "BAT54SLT1G": {
+            "revision": "1.0.0",
+            "sha256": "bfc0eea410cceeac84f189e4e9274014f048c4e5a0d9db77362eb3b90adee957"
+          },
+          "C0805C103F5GACTU": {
+            "revision": "1.0.0",
+            "sha256": "5a1de2654c7e7d80349253d27c309bb496f943cd26b9902c86b8f835ba071334"
+          },
+          "C0805C270K5GACTU": {
+            "revision": "1.0.0",
+            "sha256": "8bca41c1bc2e34e5bbf8f3cf36164248cc43d317049738b4becac8d876c52d63"
+          },
+          "C2012X5R1A106K085AB": {
+            "revision": "1.0.0",
+            "sha256": "e9624736595b6778b678b570bc188bd26c5b5134b666737ab8acdb555d78f55a"
+          },
+          "C2012X7R1C105K125AA": {
+            "revision": "1.0.0",
+            "sha256": "433e841f17fadec17b18d9691b85f0fc9da0c4f427ff8ea02980c085b359c4f5"
+          },
+          "C2012X7R1C225K085AB": {
+            "revision": "1.0.0",
+            "sha256": "55e93ab77b11c5007bbd0b947f82a9f1a5edce2ae97983e8e34573743464c5df"
+          },
+          "C2012X7R2A104K125AA": {
+            "revision": "1.0.0",
+            "sha256": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166"
+          },
+          "CRCW080510K0FKEA": {
+            "revision": "1.0.0",
+            "sha256": "9738aeb46aea45603a95737652121eeba4c5a0b1ef9331e618ae2b29a3eaea40"
+          },
+          "CRCW0805120RFKEA": {
+            "revision": "1.0.0",
+            "sha256": "408c64d8f36cd0205f9b160030c58259dc33c71be78b63be343eb690ce8110ec"
+          },
+          "CRCW08051K00FKEA": {
+            "revision": "1.0.0",
+            "sha256": "cadc314ec545e1706dec047d2359ef7c48c3ecf2caea6a3b43f7daa36f4d1ca4"
+          },
+          "CRCW0805330RFKEA": {
+            "revision": "1.0.0",
+            "sha256": "8b855499c5154ffaf3d49a7923144112945616cbfe48deb61916c0fa55695db1"
+          },
+          "CRCW080533R0FKEA": {
+            "revision": "1.0.0",
+            "sha256": "48fc1bffdfc3e0cd07380fa0903e5f1970f078746838c6ddee948c73b79cd4b4"
+          },
+          "ERA6AEB104V": {
+            "revision": "1.0.0",
+            "sha256": "fed74a25eda3d5f0eff1abdd01d354bd78dea8d63ad6f860a78545e51020db1c"
+          },
+          "ERA6AEB473V": {
+            "revision": "1.0.0",
+            "sha256": "9094f3ae61d435e11091e026f194120ee84fc0b3baac6104f77103351d31d07d"
+          },
+          "REF3433IDBVR": {
+            "revision": "1.0.0",
+            "sha256": "afbc133d3587cd63eb2657bc23cfc960313b2e32fb422e99596645c79a55e6c0"
+          },
+          "STM32F103C8T6": {
+            "revision": "1.0.0",
+            "sha256": "357348162056e20443acbdb54ef93fcc37068e1cf75c57e61836e585d747e4f9"
+          },
+          "THVD1450DR": {
+            "revision": "1.0.0",
+            "sha256": "3859ac2ce4fe8a0fd6c173abea923948d5ed52245ce9ff4c3eb0fdbd9a257f1e"
+          },
+          "TLV75533PDBVR": {
+            "revision": "1.0.0",
+            "sha256": "ff0ce47fca8ab37c609fd89529892d42c464975b240ed219a7588bcc689b504c"
+          },
+          "TLV9002IDR": {
+            "revision": "1.0.0",
+            "sha256": "5391aed67baa9d46e04b7f329f7f058d379f6574adbfe4029bc44f811eeb88f1"
+          },
+          "TSW-102-07-G-D": {
+            "revision": "1.0.0",
+            "sha256": "5138deb2ef4ddfca37e1526c4c701113dcae2e6c59755d6cf514823726203aee"
+          },
+          "TSW-103-07-G-D": {
+            "revision": "1.0.0",
+            "sha256": "7ef858ea86beb79ff9fe9dd36f509dcb24853bf50fa76ea2d76c9b1a54baf5b0"
+          }
+        }
+      }
+    }
+  },
+  "record": "729263a81e4396d347dccd697934b025db18f47232bab8e40f7858323f5dd8d4",
+  "schema": "experiment/1",
+  "selected": 0,
+  "status": "clear",
+  "trials": [
+    {
+      "access": {
+        "ADC0": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM10.1",
+          "tip": "pass"
+        },
+        "ADC1": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM12.1",
+          "tip": "pass"
+        },
+        "ADC2": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM14.1",
+          "tip": "pass"
+        },
+        "DIR": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM6.1",
+          "tip": "pass"
+        },
+        "GND": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM2.1",
+          "tip": "pass"
+        },
+        "IN0": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM9.1",
+          "tip": "pass"
+        },
+        "IN1": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM11.1",
+          "tip": "pass"
+        },
+        "IN2": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM13.1",
+          "tip": "pass"
+        },
+        "NRST": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM5.1",
+          "tip": "pass"
+        },
+        "RX": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM8.1",
+          "tip": "pass"
+        },
+        "TX": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM7.1",
+          "tip": "pass"
+        },
+        "VCC": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM3.1",
+          "tip": "pass"
+        },
+        "VIN": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM1.1",
+          "tip": "pass"
+        },
+        "VREF": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM4.1",
+          "tip": "pass"
+        }
+      },
+      "assembly": "unknown",
+      "blocked": 0,
+      "diameter_um": 2000.0,
+      "min_margin_um": 400.0,
+      "pair_conflicts": [],
+      "scene": "9a41187d08fb5468625872845efe8bd7045ec34d8974a7a2d243086d31dd8d9c",
+      "unknown_models": 7
+    },
+    {
+      "access": {
+        "ADC0": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM10.1",
+          "tip": "pass"
+        },
+        "ADC1": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM12.1",
+          "tip": "pass"
+        },
+        "ADC2": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM14.1",
+          "tip": "pass"
+        },
+        "DIR": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM6.1",
+          "tip": "pass"
+        },
+        "GND": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM2.1",
+          "tip": "pass"
+        },
+        "IN0": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM9.1",
+          "tip": "pass"
+        },
+        "IN1": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM11.1",
+          "tip": "pass"
+        },
+        "IN2": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM13.1",
+          "tip": "pass"
+        },
+        "NRST": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM5.1",
+          "tip": "pass"
+        },
+        "RX": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM8.1",
+          "tip": "pass"
+        },
+        "TX": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM7.1",
+          "tip": "pass"
+        },
+        "VCC": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM3.1",
+          "tip": "pass"
+        },
+        "VIN": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM1.1",
+          "tip": "pass"
+        },
+        "VREF": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM4.1",
+          "tip": "pass"
+        }
+      },
+      "assembly": "unknown",
+      "blocked": 0,
+      "diameter_um": 1400.0,
+      "min_margin_um": 1000.0,
+      "pair_conflicts": [],
+      "scene": "750b584df52f572a28d52a25d5b3f2c85cc1995a4533c21907e9910e73380fb5",
+      "unknown_models": 7
+    },
+    {
+      "access": {
+        "ADC0": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM10.1",
+          "tip": "pass"
+        },
+        "ADC1": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM12.1",
+          "tip": "pass"
+        },
+        "ADC2": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM14.1",
+          "tip": "pass"
+        },
+        "DIR": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM6.1",
+          "tip": "pass"
+        },
+        "GND": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM2.1",
+          "tip": "pass"
+        },
+        "IN0": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM9.1",
+          "tip": "pass"
+        },
+        "IN1": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM11.1",
+          "tip": "pass"
+        },
+        "IN2": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM13.1",
+          "tip": "pass"
+        },
+        "NRST": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM5.1",
+          "tip": "pass"
+        },
+        "RX": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM8.1",
+          "tip": "pass"
+        },
+        "TX": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM7.1",
+          "tip": "pass"
+        },
+        "VCC": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM3.1",
+          "tip": "pass"
+        },
+        "VIN": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM1.1",
+          "tip": "pass"
+        },
+        "VREF": {
+          "clear": true,
+          "holder": "pass",
+          "pin": "TPM4.1",
+          "tip": "pass"
+        }
+      },
+      "assembly": "unknown",
+      "blocked": 0,
+      "diameter_um": 400.0,
+      "min_margin_um": 2000.0,
+      "pair_conflicts": [],
+      "scene": "3d4770aa4ebb9c4c1a666797f43f82dade86c05b4dde538ff816d71b88793f08",
+      "unknown_models": 7
+    }
+  ],
+  "uncertainty": null,
+  "validation_scope": "rigid synchronous axial tips and coaxial barrels, declared lid state; no cable, force, flex or fixture backplane",
+  "wiring": [
+    {
+      "channel": "ADC0",
+      "id": "P1",
+      "loop_lower_um": 62490.624296769514,
+      "point": {
+        "at": [
+          56500,
+          20250
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "ADC0",
+        "pin": "TPM10.1",
+        "role": "probe"
+      },
+      "return": "TPM2.1"
+    },
+    {
+      "channel": "ADC1",
+      "id": "P2",
+      "loop_lower_um": 49417.22877701662,
+      "point": {
+        "at": [
+          56500,
+          42375
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "ADC1",
+        "pin": "TPM12.1",
+        "role": "probe"
+      },
+      "return": "TPM2.1"
+    },
+    {
+      "channel": "ADC2",
+      "id": "P3",
+      "loop_lower_um": 37128.366850697865,
+      "point": {
+        "at": [
+          42250,
+          42500
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "ADC2",
+        "pin": "TPM14.1",
+        "role": "probe"
+      },
+      "return": "TPM2.1"
+    },
+    {
+      "channel": "DIR",
+      "id": "P4",
+      "loop_lower_um": 64075.151189833334,
+      "point": {
+        "at": [
+          69000,
+          34625
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "DIR",
+        "pin": "TPM6.1",
+        "role": "probe"
+      },
+      "return": "TPM2.1"
+    },
+    {
+      "channel": "GND",
+      "id": "P5",
+      "loop_lower_um": 0.0,
+      "point": {
+        "at": [
+          12250,
+          64375
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "GND",
+        "pin": "TPM2.1",
+        "role": "probe"
+      },
+      "return": "TPM2.1"
+    },
+    {
+      "channel": "IN0",
+      "id": "P6",
+      "loop_lower_um": 36211.40186460612,
+      "point": {
+        "at": [
+          14750,
+          28250
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "IN0",
+        "pin": "TPM9.1",
+        "role": "probe"
+      },
+      "return": "TPM2.1"
+    },
+    {
+      "channel": "IN1",
+      "id": "P7",
+      "loop_lower_um": 26967.573120323603,
+      "point": {
+        "at": [
+          7250,
+          37875
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "IN1",
+        "pin": "TPM11.1",
+        "role": "probe"
+      },
+      "return": "TPM2.1"
+    },
+    {
+      "channel": "IN2",
+      "id": "P8",
+      "loop_lower_um": 11292.281656069335,
+      "point": {
+        "at": [
+          7250,
+          54250
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "IN2",
+        "pin": "TPM13.1",
+        "role": "probe"
+      },
+      "return": "TPM2.1"
+    },
+    {
+      "channel": "NRST",
+      "id": "P9",
+      "loop_lower_um": 62429.084768239234,
+      "point": {
+        "at": [
+          71875,
+          45875
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "NRST",
+        "pin": "TPM5.1",
+        "role": "probe"
+      },
+      "return": "TPM2.1"
+    },
+    {
+      "channel": "RX",
+      "id": "P10",
+      "loop_lower_um": 61871.84335382291,
+      "point": {
+        "at": [
+          66500,
+          34625
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "RX",
+        "pin": "TPM8.1",
+        "role": "probe"
+      },
+      "return": "TPM2.1"
+    },
+    {
+      "channel": "TX",
+      "id": "P11",
+      "loop_lower_um": 65791.93054623036,
+      "point": {
+        "at": [
+          68500,
+          30250
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "TX",
+        "pin": "TPM7.1",
+        "role": "probe"
+      },
+      "return": "TPM2.1"
+    },
+    {
+      "channel": "VCC",
+      "id": "P12",
+      "loop_lower_um": 60931.442006569974,
+      "point": {
+        "at": [
+          68875,
+          41875
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "VCC",
+        "pin": "TPM3.1",
+        "role": "probe"
+      },
+      "return": "TPM2.1"
+    },
+    {
+      "channel": "VIN",
+      "id": "P13",
+      "loop_lower_um": 60839.18350865666,
+      "point": {
+        "at": [
+          43625,
+          12250
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "VIN",
+        "pin": "TPM1.1",
+        "role": "probe"
+      },
+      "return": "TPM2.1"
+    },
+    {
+      "channel": "VREF",
+      "id": "P14",
+      "loop_lower_um": 68250.11446876847,
+      "point": {
+        "at": [
+          46125,
+          5125
+        ],
+        "contact": "pad",
+        "diameter": 600,
+        "face": 1,
+        "net": "VREF",
+        "pin": "TPM4.1",
+        "role": "probe"
+      },
+      "return": "TPM2.1"
+    }
+  ],
+  "wiring_sha256": "d32f837f8e27d2d5057f4ec6554919e92efbf05efd86b286b7f48f86ad5866ff"
+}

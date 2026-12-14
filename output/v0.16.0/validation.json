@@ -1,0 +1,1121 @@
+{
+  "boards": {
+    "A": {
+      "analytic": {
+        "gain": {
+          "expected": -2.125714771591948,
+          "observed": -2.125714771591948,
+          "passed": true
+        },
+        "bias": {
+          "expected": 1.65,
+          "observed": 1.65,
+          "passed": true
+        },
+        "cutoff": {
+          "expected": 159.15494309189535,
+          "observed": 159.15494309189532,
+          "passed": true
+        },
+        "pass_db": {
+          "expected": 0.4087756078835214,
+          "observed": 0.4087756078835226,
+          "passed": true
+        },
+        "nyquist_db": {
+          "expected": 16.072235265805517,
+          "observed": 16.072235265805517,
+          "passed": true
+        },
+        "frame_bytes": {
+          "expected": 70,
+          "observed": 70.0,
+          "passed": true
+        },
+        "fraction": {
+          "expected": 0.71,
+          "observed": 0.71,
+          "passed": true
+        },
+        "scan_us": {
+          "expected": 26.5,
+          "observed": 26.5,
+          "passed": true
+        },
+        "power_w": {
+          "expected": 0.6749600000000001,
+          "observed": 0.67496,
+          "passed": true
+        },
+        "rise_k": {
+          "expected": 34.39725,
+          "observed": 34.39725,
+          "passed": true
+        },
+        "static_100k": {
+          "expected": 1.643753735803945,
+          "observed": 1.643753735803945,
+          "passed": true
+        },
+        "adc_rc": {
+          "expected": 0.17004993415586026,
+          "observed": 0.17004993415586028,
+          "passed": true
+        },
+        "codes": {
+          "expected": [
+            2971,
+            2356,
+            1740,
+            1125
+          ],
+          "observed": [
+            2971,
+            2356,
+            1740,
+            1125
+          ],
+          "passed": true
+        },
+        "total_mv": {
+          "expected": 99.1526299682842,
+          "observed": 99.15262996828405,
+          "passed": true
+        },
+        "clock": {
+          "expected": [
+            0,
+            3999,
+            4,
+            4000000
+          ],
+          "observed": [
+            0,
+            3999.0,
+            4,
+            4000000
+          ],
+          "passed": true
+        },
+        "dma": {
+          "expected": {
+            "ADC1": 1,
+            "TX": 4,
+            "RX": 5
+          },
+          "observed": {
+            "ADC1": 1,
+            "RX": 5,
+            "TX": 4
+          },
+          "passed": true
+        },
+        "modules": {
+          "expected": [
+            "analog/X0/amplifier",
+            "analog/X0/bias",
+            "analog/X0/driver",
+            "analog/X0/filter",
+            "analog/X0/input",
+            "analog/X0/protection",
+            "analog/X1/amplifier",
+            "analog/X1/bias",
+            "analog/X1/driver",
+            "analog/X1/filter",
+            "analog/X1/input",
+            "analog/X1/protection",
+            "analog/X2/amplifier",
+            "analog/X2/bias",
+            "analog/X2/driver",
+            "analog/X2/filter",
+            "analog/X2/input",
+            "analog/X2/protection",
+            "analog/X3/amplifier",
+            "analog/X3/bias",
+            "analog/X3/driver",
+            "analog/X3/filter",
+            "analog/X3/input",
+            "analog/X3/protection",
+            "analog/reference",
+            "digital/RS485",
+            "digital/SWD",
+            "digital/boot",
+            "digital/core",
+            "digital/indicator",
+            "digital/reset",
+            "power/indicator",
+            "power/regulator"
+          ],
+          "observed": [
+            "analog/X0/amplifier",
+            "analog/X0/bias",
+            "analog/X0/driver",
+            "analog/X0/filter",
+            "analog/X0/input",
+            "analog/X0/protection",
+            "analog/X1/amplifier",
+            "analog/X1/bias",
+            "analog/X1/driver",
+            "analog/X1/filter",
+            "analog/X1/input",
+            "analog/X1/protection",
+            "analog/X2/amplifier",
+            "analog/X2/bias",
+            "analog/X2/driver",
+            "analog/X2/filter",
+            "analog/X2/input",
+            "analog/X2/protection",
+            "analog/X3/amplifier",
+            "analog/X3/bias",
+            "analog/X3/driver",
+            "analog/X3/filter",
+            "analog/X3/input",
+            "analog/X3/protection",
+            "analog/reference",
+            "digital/RS485",
+            "digital/SWD",
+            "digital/boot",
+            "digital/core",
+            "digital/indicator",
+            "digital/reset",
+            "power/indicator",
+            "power/regulator"
+          ],
+          "passed": true
+        },
+        "pins": {
+          "expected": [
+            "PA0",
+            "PA1",
+            "PA2",
+            "PA3"
+          ],
+          "observed": [
+            "PA0",
+            "PA1",
+            "PA2",
+            "PA3"
+          ],
+          "passed": true
+        },
+        "rail": {
+          "expected": [
+            "VCC",
+            "GND",
+            "VCC",
+            "VREF",
+            "VCC"
+          ],
+          "observed": [
+            "VCC",
+            "GND",
+            "VCC",
+            "VREF",
+            "VCC"
+          ],
+          "passed": true
+        },
+        "termination": {
+          "expected": null,
+          "observed": null,
+          "passed": true
+        }
+      },
+      "artifacts": {
+        "schematic": true,
+        "nets": true,
+        "bom": true,
+        "board": true,
+        "cam": true,
+        "case": true,
+        "fixture": true,
+        "plan": true,
+        "contract": true,
+        "probes": true
+      },
+      "evidence": {
+        "cam": {
+          "contact_edges": 2562,
+          "verified_nets": 77,
+          "barrels": 140,
+          "unit_count": 1,
+          "layers": 4,
+          "placements": 81,
+          "probes": 16,
+          "drills": 144,
+          "primitives": 4025,
+          "board": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+          "cam_verified": true,
+          "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval"
+        },
+        "assembly": {
+          "fail": 0,
+          "issues": 8,
+          "motions": 40,
+          "unknown": 8
+        },
+        "status": "unknown",
+        "routes": 45,
+        "nets": 45,
+        "files": 70,
+        "unverified_steps": 6
+      },
+      "verified": {
+        "files": 70,
+        "replay": {
+          "factory_review_required": true,
+          "files": 42,
+          "independent_cam": false,
+          "status": "exact_replay"
+        },
+        "status": "consistent",
+        "trust": "integrity only, no external signature"
+      }
+    },
+    "B": {
+      "analytic": {
+        "gain": {
+          "expected": -2.125714771591948,
+          "observed": -2.125714771591948,
+          "passed": true
+        },
+        "bias": {
+          "expected": 1.65,
+          "observed": 1.65,
+          "passed": true
+        },
+        "cutoff": {
+          "expected": 159.15494309189535,
+          "observed": 159.15494309189532,
+          "passed": true
+        },
+        "pass_db": {
+          "expected": 0.4087756078835214,
+          "observed": 0.4087756078835226,
+          "passed": true
+        },
+        "nyquist_db": {
+          "expected": 16.072235265805517,
+          "observed": 16.072235265805517,
+          "passed": true
+        },
+        "frame_bytes": {
+          "expected": 38,
+          "observed": 38.0,
+          "passed": true
+        },
+        "fraction": {
+          "expected": 0.39000000000000007,
+          "observed": 0.39,
+          "passed": true
+        },
+        "scan_us": {
+          "expected": 13.5,
+          "observed": 13.500000000000002,
+          "passed": true
+        },
+        "power_w": {
+          "expected": 0.669795,
+          "observed": 0.6697949999999999,
+          "passed": true
+        },
+        "rise_k": {
+          "expected": 34.14225,
+          "observed": 34.142250000000004,
+          "passed": true
+        },
+        "static_100k": {
+          "expected": 1.643753735803945,
+          "observed": 1.643753735803945,
+          "passed": true
+        },
+        "adc_rc": {
+          "expected": 0.17004993415586026,
+          "observed": 0.17004993415586028,
+          "passed": true
+        },
+        "codes": {
+          "expected": [
+            2971,
+            1125
+          ],
+          "observed": [
+            2971,
+            1125
+          ],
+          "passed": true
+        },
+        "total_mv": {
+          "expected": 99.14752411320481,
+          "observed": 99.14752411320465,
+          "passed": true
+        },
+        "clock": {
+          "expected": [
+            0,
+            3999,
+            4,
+            4000000
+          ],
+          "observed": [
+            0,
+            3999.0,
+            4,
+            4000000
+          ],
+          "passed": true
+        },
+        "dma": {
+          "expected": {
+            "ADC1": 1,
+            "TX": 4,
+            "RX": 5
+          },
+          "observed": {
+            "ADC1": 1,
+            "RX": 5,
+            "TX": 4
+          },
+          "passed": true
+        },
+        "modules": {
+          "expected": [
+            "analog/X0/amplifier",
+            "analog/X0/bias",
+            "analog/X0/driver",
+            "analog/X0/filter",
+            "analog/X0/input",
+            "analog/X0/protection",
+            "analog/X1/amplifier",
+            "analog/X1/bias",
+            "analog/X1/driver",
+            "analog/X1/filter",
+            "analog/X1/input",
+            "analog/X1/protection",
+            "analog/reference",
+            "digital/RS485",
+            "digital/SWD",
+            "digital/boot",
+            "digital/core",
+            "digital/indicator",
+            "digital/reset",
+            "power/indicator",
+            "power/regulator"
+          ],
+          "observed": [
+            "analog/X0/amplifier",
+            "analog/X0/bias",
+            "analog/X0/driver",
+            "analog/X0/filter",
+            "analog/X0/input",
+            "analog/X0/protection",
+            "analog/X1/amplifier",
+            "analog/X1/bias",
+            "analog/X1/driver",
+            "analog/X1/filter",
+            "analog/X1/input",
+            "analog/X1/protection",
+            "analog/reference",
+            "digital/RS485",
+            "digital/SWD",
+            "digital/boot",
+            "digital/core",
+            "digital/indicator",
+            "digital/reset",
+            "power/indicator",
+            "power/regulator"
+          ],
+          "passed": true
+        },
+        "pins": {
+          "expected": [
+            "PA0",
+            "PA1"
+          ],
+          "observed": [
+            "PA0",
+            "PA1"
+          ],
+          "passed": true
+        },
+        "rail": {
+          "expected": [
+            "VCC",
+            "GND",
+            "VCC",
+            "VREF",
+            "VCC"
+          ],
+          "observed": [
+            "VCC",
+            "GND",
+            "VCC",
+            "VREF",
+            "VCC"
+          ],
+          "passed": true
+        },
+        "termination": {
+          "expected": null,
+          "observed": null,
+          "passed": true
+        }
+      },
+      "artifacts": {
+        "schematic": true,
+        "nets": true,
+        "bom": true,
+        "board": true,
+        "cam": true,
+        "case": true,
+        "fixture": true,
+        "plan": true,
+        "contract": true,
+        "probes": true
+      },
+      "evidence": {
+        "cam": {
+          "contact_edges": 1844,
+          "verified_nets": 63,
+          "barrels": 100,
+          "unit_count": 1,
+          "layers": 4,
+          "placements": 55,
+          "probes": 12,
+          "drills": 104,
+          "primitives": 3041,
+          "board": "f31623f8e1922062f681205df777e7f7314074dfcc13a0fcb7bb9396d6d418e7",
+          "cam_verified": true,
+          "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval"
+        },
+        "assembly": {
+          "fail": 0,
+          "issues": 6,
+          "motions": 32,
+          "unknown": 6
+        },
+        "status": "unknown",
+        "routes": 31,
+        "nets": 31,
+        "files": 70,
+        "unverified_steps": 6
+      },
+      "verified": {
+        "files": 70,
+        "replay": {
+          "factory_review_required": true,
+          "files": 42,
+          "independent_cam": false,
+          "status": "exact_replay"
+        },
+        "status": "consistent",
+        "trust": "integrity only, no external signature"
+      }
+    },
+    "C": {
+      "analytic": {
+        "gain": {
+          "expected": -2.125714771591948,
+          "observed": -2.125714771591948,
+          "passed": true
+        },
+        "bias": {
+          "expected": 1.65,
+          "observed": 1.65,
+          "passed": true
+        },
+        "cutoff": {
+          "expected": 159.15494309189535,
+          "observed": 159.15494309189532,
+          "passed": true
+        },
+        "pass_db": {
+          "expected": 0.4087756078835214,
+          "observed": 0.4087756078835226,
+          "passed": true
+        },
+        "nyquist_db": {
+          "expected": 16.072235265805517,
+          "observed": 16.072235265805517,
+          "passed": true
+        },
+        "frame_bytes": {
+          "expected": 134,
+          "observed": 134.0,
+          "passed": true
+        },
+        "fraction": {
+          "expected": 0.68,
+          "observed": 0.68,
+          "passed": true
+        },
+        "scan_us": {
+          "expected": 52.5,
+          "observed": 52.5,
+          "passed": true
+        },
+        "power_w": {
+          "expected": 0.6852900000000001,
+          "observed": 0.6852900000000001,
+          "passed": true
+        },
+        "rise_k": {
+          "expected": 34.90725,
+          "observed": 34.907250000000005,
+          "passed": true
+        },
+        "static_100k": {
+          "expected": 1.643753735803945,
+          "observed": 1.643753735803945,
+          "passed": true
+        },
+        "adc_rc": {
+          "expected": 0.17004993415586026,
+          "observed": 0.17004993415586028,
+          "passed": true
+        },
+        "codes": {
+          "expected": [
+            2971,
+            2708,
+            2444,
+            2180,
+            1916,
+            1652,
+            1388,
+            1125
+          ],
+          "observed": [
+            2971,
+            2708,
+            2444,
+            2180,
+            1916,
+            1652,
+            1388,
+            1125
+          ],
+          "passed": true
+        },
+        "total_mv": {
+          "expected": 99.162841678443,
+          "observed": 99.16284167844283,
+          "passed": true
+        },
+        "clock": {
+          "expected": [
+            0,
+            3999,
+            4,
+            4000000
+          ],
+          "observed": [
+            0,
+            3999.0,
+            4,
+            4000000
+          ],
+          "passed": true
+        },
+        "dma": {
+          "expected": {
+            "ADC1": 1,
+            "TX": 4,
+            "RX": 5
+          },
+          "observed": {
+            "ADC1": 1,
+            "RX": 5,
+            "TX": 4
+          },
+          "passed": true
+        },
+        "modules": {
+          "expected": [
+            "analog/X0/amplifier",
+            "analog/X0/bias",
+            "analog/X0/driver",
+            "analog/X0/filter",
+            "analog/X0/input",
+            "analog/X0/protection",
+            "analog/X1/amplifier",
+            "analog/X1/bias",
+            "analog/X1/driver",
+            "analog/X1/filter",
+            "analog/X1/input",
+            "analog/X1/protection",
+            "analog/X2/amplifier",
+            "analog/X2/bias",
+            "analog/X2/driver",
+            "analog/X2/filter",
+            "analog/X2/input",
+            "analog/X2/protection",
+            "analog/X3/amplifier",
+            "analog/X3/bias",
+            "analog/X3/driver",
+            "analog/X3/filter",
+            "analog/X3/input",
+            "analog/X3/protection",
+            "analog/X4/amplifier",
+            "analog/X4/bias",
+            "analog/X4/driver",
+            "analog/X4/filter",
+            "analog/X4/input",
+            "analog/X4/protection",
+            "analog/X5/amplifier",
+            "analog/X5/bias",
+            "analog/X5/driver",
+            "analog/X5/filter",
+            "analog/X5/input",
+            "analog/X5/protection",
+            "analog/X6/amplifier",
+            "analog/X6/bias",
+            "analog/X6/driver",
+            "analog/X6/filter",
+            "analog/X6/input",
+            "analog/X6/protection",
+            "analog/X7/amplifier",
+            "analog/X7/bias",
+            "analog/X7/driver",
+            "analog/X7/filter",
+            "analog/X7/input",
+            "analog/X7/protection",
+            "analog/reference",
+            "digital/RS485",
+            "digital/SWD",
+            "digital/boot",
+            "digital/core",
+            "digital/indicator",
+            "digital/reset",
+            "power/indicator",
+            "power/regulator"
+          ],
+          "observed": [
+            "analog/X0/amplifier",
+            "analog/X0/bias",
+            "analog/X0/driver",
+            "analog/X0/filter",
+            "analog/X0/input",
+            "analog/X0/protection",
+            "analog/X1/amplifier",
+            "analog/X1/bias",
+            "analog/X1/driver",
+            "analog/X1/filter",
+            "analog/X1/input",
+            "analog/X1/protection",
+            "analog/X2/amplifier",
+            "analog/X2/bias",
+            "analog/X2/driver",
+            "analog/X2/filter",
+            "analog/X2/input",
+            "analog/X2/protection",
+            "analog/X3/amplifier",
+            "analog/X3/bias",
+            "analog/X3/driver",
+            "analog/X3/filter",
+            "analog/X3/input",
+            "analog/X3/protection",
+            "analog/X4/amplifier",
+            "analog/X4/bias",
+            "analog/X4/driver",
+            "analog/X4/filter",
+            "analog/X4/input",
+            "analog/X4/protection",
+            "analog/X5/amplifier",
+            "analog/X5/bias",
+            "analog/X5/driver",
+            "analog/X5/filter",
+            "analog/X5/input",
+            "analog/X5/protection",
+            "analog/X6/amplifier",
+            "analog/X6/bias",
+            "analog/X6/driver",
+            "analog/X6/filter",
+            "analog/X6/input",
+            "analog/X6/protection",
+            "analog/X7/amplifier",
+            "analog/X7/bias",
+            "analog/X7/driver",
+            "analog/X7/filter",
+            "analog/X7/input",
+            "analog/X7/protection",
+            "analog/reference",
+            "digital/RS485",
+            "digital/SWD",
+            "digital/boot",
+            "digital/core",
+            "digital/indicator",
+            "digital/reset",
+            "power/indicator",
+            "power/regulator"
+          ],
+          "passed": true
+        },
+        "pins": {
+          "expected": [
+            "PA0",
+            "PA1",
+            "PA2",
+            "PA3",
+            "PA4",
+            "PA5",
+            "PA6",
+            "PA7"
+          ],
+          "observed": [
+            "PA0",
+            "PA1",
+            "PA2",
+            "PA3",
+            "PA4",
+            "PA5",
+            "PA6",
+            "PA7"
+          ],
+          "passed": true
+        },
+        "rail": {
+          "expected": [
+            "VCC",
+            "GND",
+            "VCC",
+            "VREF",
+            "VCC"
+          ],
+          "observed": [
+            "VCC",
+            "GND",
+            "VCC",
+            "VREF",
+            "VCC"
+          ],
+          "passed": true
+        },
+        "termination": {
+          "expected": null,
+          "observed": null,
+          "passed": true
+        }
+      },
+      "artifacts": {
+        "schematic": true,
+        "nets": true,
+        "bom": true,
+        "board": true,
+        "cam": true,
+        "case": true,
+        "fixture": true,
+        "plan": true,
+        "contract": true,
+        "probes": true
+      },
+      "evidence": {
+        "cam": {
+          "contact_edges": 3904,
+          "verified_nets": 105,
+          "barrels": 203,
+          "unit_count": 1,
+          "layers": 4,
+          "placements": 133,
+          "probes": 24,
+          "drills": 207,
+          "primitives": 5866,
+          "board": "ce4fee23e37a29e0bb52b99905d27755b712fd8a4c6a0198d0a10f8cf3ce21a3",
+          "cam_verified": true,
+          "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval"
+        },
+        "assembly": {
+          "fail": 0,
+          "issues": 12,
+          "motions": 56,
+          "unknown": 12
+        },
+        "status": "unknown",
+        "routes": 73,
+        "nets": 73,
+        "files": 70,
+        "unverified_steps": 6
+      },
+      "verified": {
+        "files": 70,
+        "replay": {
+          "factory_review_required": true,
+          "files": 42,
+          "independent_cam": false,
+          "status": "exact_replay"
+        },
+        "status": "consistent",
+        "trust": "integrity only, no external signature"
+      }
+    },
+    "E": {
+      "analytic": {
+        "gain": {
+          "expected": -2.125714771591948,
+          "observed": -2.125714771591948,
+          "passed": true
+        },
+        "bias": {
+          "expected": 1.65,
+          "observed": 1.65,
+          "passed": true
+        },
+        "cutoff": {
+          "expected": 159.15494309189535,
+          "observed": 159.15494309189532,
+          "passed": true
+        },
+        "pass_db": {
+          "expected": 0.4087756078835214,
+          "observed": 0.4087756078835226,
+          "passed": true
+        },
+        "nyquist_db": {
+          "expected": 16.072235265805517,
+          "observed": 16.072235265805517,
+          "passed": true
+        },
+        "frame_bytes": {
+          "expected": 54,
+          "observed": 54.0,
+          "passed": true
+        },
+        "fraction": {
+          "expected": 0.55,
+          "observed": 0.55,
+          "passed": true
+        },
+        "scan_us": {
+          "expected": 20.0,
+          "observed": 20.0,
+          "passed": true
+        },
+        "power_w": {
+          "expected": 0.6723775000000001,
+          "observed": 0.6723775,
+          "passed": true
+        },
+        "rise_k": {
+          "expected": 34.26975,
+          "observed": 34.26975,
+          "passed": true
+        },
+        "static_100k": {
+          "expected": 1.643753735803945,
+          "observed": 1.643753735803945,
+          "passed": true
+        },
+        "adc_rc": {
+          "expected": 0.17004993415586026,
+          "observed": 0.17004993415586028,
+          "passed": true
+        },
+        "codes": {
+          "expected": [
+            2971,
+            2048,
+            1125
+          ],
+          "observed": [
+            2971,
+            2048,
+            1125
+          ],
+          "passed": true
+        },
+        "total_mv": {
+          "expected": 99.1500770407445,
+          "observed": 99.15007704074435,
+          "passed": true
+        },
+        "clock": {
+          "expected": [
+            0,
+            3999,
+            4,
+            4000000
+          ],
+          "observed": [
+            0,
+            3999.0,
+            4,
+            4000000
+          ],
+          "passed": true
+        },
+        "dma": {
+          "expected": {
+            "ADC1": 1,
+            "TX": 4,
+            "RX": 5
+          },
+          "observed": {
+            "ADC1": 1,
+            "RX": 5,
+            "TX": 4
+          },
+          "passed": true
+        },
+        "modules": {
+          "expected": [
+            "analog/X0/amplifier",
+            "analog/X0/bias",
+            "analog/X0/driver",
+            "analog/X0/filter",
+            "analog/X0/input",
+            "analog/X0/protection",
+            "analog/X1/amplifier",
+            "analog/X1/bias",
+            "analog/X1/driver",
+            "analog/X1/filter",
+            "analog/X1/input",
+            "analog/X1/protection",
+            "analog/X2/amplifier",
+            "analog/X2/bias",
+            "analog/X2/driver",
+            "analog/X2/filter",
+            "analog/X2/input",
+            "analog/X2/protection",
+            "analog/reference",
+            "digital/RS485",
+            "digital/SWD",
+            "digital/boot",
+            "digital/core",
+            "digital/indicator",
+            "digital/reset",
+            "power/indicator",
+            "power/regulator"
+          ],
+          "observed": [
+            "analog/X0/amplifier",
+            "analog/X0/bias",
+            "analog/X0/driver",
+            "analog/X0/filter",
+            "analog/X0/input",
+            "analog/X0/protection",
+            "analog/X1/amplifier",
+            "analog/X1/bias",
+            "analog/X1/driver",
+            "analog/X1/filter",
+            "analog/X1/input",
+            "analog/X1/protection",
+            "analog/X2/amplifier",
+            "analog/X2/bias",
+            "analog/X2/driver",
+            "analog/X2/filter",
+            "analog/X2/input",
+            "analog/X2/protection",
+            "analog/reference",
+            "digital/RS485",
+            "digital/SWD",
+            "digital/boot",
+            "digital/core",
+            "digital/indicator",
+            "digital/reset",
+            "power/indicator",
+            "power/regulator"
+          ],
+          "passed": true
+        },
+        "pins": {
+          "expected": [
+            "PA0",
+            "PA1",
+            "PA2"
+          ],
+          "observed": [
+            "PA0",
+            "PA1",
+            "PA2"
+          ],
+          "passed": true
+        },
+        "rail": {
+          "expected": [
+            "VCC",
+            "GND",
+            "VCC",
+            "VREF",
+            "VCC"
+          ],
+          "observed": [
+            "VCC",
+            "GND",
+            "VCC",
+            "VREF",
+            "VCC"
+          ],
+          "passed": true
+        },
+        "termination": {
+          "expected": "CRCW0805120RFKEA",
+          "observed": "CRCW0805120RFKEA",
+          "passed": true
+        }
+      },
+      "artifacts": {
+        "schematic": true,
+        "nets": true,
+        "bom": true,
+        "board": true,
+        "cam": true,
+        "case": true,
+        "fixture": true,
+        "plan": true,
+        "contract": true,
+        "probes": true
+      },
+      "evidence": {
+        "cam": {
+          "contact_edges": 2278,
+          "verified_nets": 70,
+          "barrels": 119,
+          "unit_count": 1,
+          "layers": 4,
+          "placements": 69,
+          "probes": 14,
+          "drills": 123,
+          "primitives": 3614,
+          "board": "3eead5ae920fdfd423bb1fcfb4c7346b5baf5121367ff06cfefe11bea6f28442",
+          "cam_verified": true,
+          "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval"
+        },
+        "assembly": {
+          "fail": 0,
+          "issues": 7,
+          "motions": 36,
+          "unknown": 7
+        },
+        "status": "unknown",
+        "routes": 38,
+        "nets": 38,
+        "files": 70,
+        "unverified_steps": 6
+      },
+      "verified": {
+        "files": 70,
+        "replay": {
+          "factory_review_required": true,
+          "files": 42,
+          "independent_cam": false,
+          "status": "exact_replay"
+        },
+        "status": "consistent",
+        "trust": "integrity only, no external signature"
+      }
+    }
+  },
+  "counts": {
+    "cases": 154,
+    "passed": 154,
+    "routes": 187,
+    "nets": 187,
+    "unknown_dimensions": 33,
+    "misses": 0,
+    "extra": 0,
+    "repair_rechecked": 12,
+    "generated": 4,
+    "allocated": 4
+  },
+  "industrial_block": true
+}

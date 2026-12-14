@@ -1,0 +1,333 @@
+{
+  "THVD1410DR": {
+    "family": "gullwing",
+    "package": "D0008A",
+    "dimensions": [
+      [
+        3810,
+        null,
+        3980
+      ],
+      [
+        4810,
+        null,
+        5000
+      ],
+      [
+        null,
+        null,
+        1750
+      ]
+    ],
+    "page": 41,
+    "source": "https://www.ti.com/lit/ds/symlink/thvd1410.pdf",
+    "document_sha256": "414d05cf8239e28e1785869a2f446bf09aaa10e509dbf303d9b123bdeb9d18e7",
+    "span": [
+      5800,
+      null,
+      6190
+    ],
+    "lead_width": [
+      310,
+      null,
+      510
+    ],
+    "seating_gap": [
+      110,
+      null,
+      250
+    ]
+  },
+  "THVD1450DR": {
+    "family": "gullwing",
+    "package": "D0008A",
+    "dimensions": [
+      [
+        3810,
+        null,
+        3980
+      ],
+      [
+        4810,
+        null,
+        5000
+      ],
+      [
+        null,
+        null,
+        1750
+      ]
+    ],
+    "page": 41,
+    "source": "https://www.ti.com/lit/ds/symlink/thvd1410.pdf",
+    "document_sha256": "414d05cf8239e28e1785869a2f446bf09aaa10e509dbf303d9b123bdeb9d18e7",
+    "span": [
+      5800,
+      null,
+      6190
+    ],
+    "lead_width": [
+      310,
+      null,
+      510
+    ],
+    "seating_gap": [
+      110,
+      null,
+      250
+    ]
+  },
+  "C0805C270K5GACTU": {
+    "family": "chip",
+    "package": "C0805",
+    "dimensions": [
+      [
+        1800,
+        2000,
+        2200
+      ],
+      [
+        1050,
+        1250,
+        1450
+      ],
+      [
+        680,
+        780,
+        880
+      ]
+    ],
+    "page": 1,
+    "source": "https://search.kemet.com/download/specsheet/C0805C270K5GACTU",
+    "document_sha256": "113ad4b2a51eda398ddd513636d4306f768d455be189c1a4f9397d8c187e48b9"
+  },
+  "B3U-1000P": {
+    "family": "switch",
+    "package": "B3U1000",
+    "dimensions": [
+      [
+        3800,
+        4000,
+        4200
+      ],
+      [
+        2300,
+        2500,
+        2700
+      ],
+      [
+        1500,
+        1600,
+        1750
+      ]
+    ],
+    "page": 2,
+    "source": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3u.pdf",
+    "document_sha256": "271b3d35eb58fac7449cb36bbe6a78b36439baa29281e74da83bede2b7ba8b01"
+  },
+  "APT2012SRCPRV": {
+    "family": "chip",
+    "package": "APT2012",
+    "dimensions": [
+      [
+        1900,
+        2000,
+        2100
+      ],
+      [
+        1150,
+        1250,
+        1350
+      ],
+      [
+        650,
+        750,
+        850
+      ]
+    ],
+    "page": 1,
+    "source": "https://www.kingbrightusa.com/images/catalog/SPEC/APT2012SRCPRV.pdf",
+    "document_sha256": "492bea88374496479b995665c08871af3445e1ae3fd51d09cecc0ad5853a4130"
+  },
+  "BAT54SLT1G": {
+    "family": "gullwing",
+    "package": "SOT23",
+    "dimensions": [
+      [
+        1200,
+        1300,
+        1400
+      ],
+      [
+        2800,
+        2900,
+        3040
+      ],
+      [
+        890,
+        1000,
+        1110
+      ]
+    ],
+    "page": 4,
+    "source": "https://www.onsemi.com/pdf/datasheet/bat54slt1-d.pdf",
+    "document_sha256": "512ca79fff578c5947576a5870b38eaff8bfbb70924178fbb5f008899039b1c0",
+    "span": [
+      2100,
+      2400,
+      2640
+    ],
+    "lead_width": [
+      370,
+      440,
+      500
+    ],
+    "seating_gap": [
+      10,
+      60,
+      100
+    ]
+  },
+  "CRCW080533R0FKEA": {
+    "family": "chip",
+    "package": "R0805",
+    "dimensions": [
+      [
+        1900,
+        2000,
+        2200
+      ],
+      [
+        1100,
+        1250,
+        1400
+      ],
+      [
+        400,
+        500,
+        600
+      ]
+    ],
+    "page": 11,
+    "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+    "document_sha256": "7fd5597eb24d772da5abb15f3d36e52dcdc3e7fdfbaa5730489b867b1b3b4af6"
+  },
+  "CRCW0805330RFKEA": {
+    "family": "chip",
+    "package": "R0805",
+    "dimensions": [
+      [
+        1900,
+        2000,
+        2200
+      ],
+      [
+        1100,
+        1250,
+        1400
+      ],
+      [
+        400,
+        500,
+        600
+      ]
+    ],
+    "page": 11,
+    "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+    "document_sha256": "7fd5597eb24d772da5abb15f3d36e52dcdc3e7fdfbaa5730489b867b1b3b4af6"
+  },
+  "CRCW08051K00FKEA": {
+    "family": "chip",
+    "package": "R0805",
+    "dimensions": [
+      [
+        1900,
+        2000,
+        2200
+      ],
+      [
+        1100,
+        1250,
+        1400
+      ],
+      [
+        400,
+        500,
+        600
+      ]
+    ],
+    "page": 11,
+    "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+    "document_sha256": "7fd5597eb24d772da5abb15f3d36e52dcdc3e7fdfbaa5730489b867b1b3b4af6"
+  },
+  "CRCW080510K0FKEA": {
+    "family": "chip",
+    "package": "R0805",
+    "dimensions": [
+      [
+        1900,
+        2000,
+        2200
+      ],
+      [
+        1100,
+        1250,
+        1400
+      ],
+      [
+        400,
+        500,
+        600
+      ]
+    ],
+    "page": 11,
+    "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+    "document_sha256": "7fd5597eb24d772da5abb15f3d36e52dcdc3e7fdfbaa5730489b867b1b3b4af6"
+  },
+  "CRCW0805120RFKEA": {
+    "family": "chip",
+    "package": "R0805",
+    "dimensions": [
+      [
+        1900,
+        2000,
+        2200
+      ],
+      [
+        1100,
+        1250,
+        1400
+      ],
+      [
+        400,
+        500,
+        600
+      ]
+    ],
+    "page": 11,
+    "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+    "document_sha256": "7fd5597eb24d772da5abb15f3d36e52dcdc3e7fdfbaa5730489b867b1b3b4af6"
+  },
+  "C2012X5R1A106K085AB": {
+    "package": "C0805",
+    "family": "chip",
+    "dimensions": [
+      [
+        null,
+        null,
+        2200
+      ],
+      [
+        null,
+        null,
+        1450
+      ],
+      [
+        null,
+        null,
+        1000
+      ]
+    ],
+    "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X5R1A106K085AB"
+  }
+}

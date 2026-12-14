@@ -7,7 +7,12 @@ pub fn model(mpn: &str) -> Res<Option<Value>> {
         .join("electrical")
         .join(format!("{mpn}.json"));
     if !p.try_exists().map_err(|e| e.to_string())? {
-        if catalog::root()?.join(format!("{mpn}.json")).is_file() {
+        if catalog::root()?.join(format!("{mpn}.json")).is_file()
+            || catalog::root()?
+                .join("system/devices")
+                .join(format!("{mpn}.json"))
+                .is_file()
+        {
             return Ok(None);
         }
         let opt = catalog::root()?

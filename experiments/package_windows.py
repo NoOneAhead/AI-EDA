@@ -127,6 +127,24 @@ def package(dest):
             patterns.append(f'output/v0.15.0/{group}/{file}')
     for file in ('dimensions-input.json','capture/source.bin','capture/rows.f64'):
         patterns.append(f'output/v0.15.0/{file}')
+    for name in ('controller', 'economy', 'expand', 'industrial', 'holdout', 'acceptance'):
+        patterns.append(f'examples/system/{name}.json')
+    patterns.append('examples/system/freeze.sha256')
+    for stem in ('envelopes','f103','devices/CRCW0805120RFKEA','devices/THVD1410DR','devices/THVD1450DR'):
+        patterns.extend(f'library/system/{stem}.{ext}' for ext in ('json','sha256'))
+    for stem in ('engineer','common','reference','verify','faults','bench','report','regression'):
+        patterns.append(f'experiments/{stem}_016.py')
+    for name in ('engineering.json','validation.json','faults.json','performance.json','index.html','regression.json'):
+        patterns.append('output/v0.16.0/'+name)
+    for key in 'ABCE':
+        prefix=f'output/v0.16.0/{key}/'
+        patterns.append(prefix+'inventory.json')
+        for name,digest in json.loads((ROOT/prefix/'inventory.json').read_bytes()).items():
+            if Path(name).is_absolute() or '..' in Path(name).parts or any(c in name for c in '*?[:'):
+                raise ValueError('invalid system file '+name)
+            if hashlib.sha256((ROOT/prefix/name).read_bytes()).hexdigest()!=digest:
+                raise ValueError('changed system evidence '+name)
+            patterns.append(prefix+name)
     for pattern in patterns:
         paths = list(ROOT.glob(pattern))
         if not paths:
@@ -357,6 +375,19 @@ def smoke(archive, work):
     answer=subprocess.check_output([exe,'mcp'],input=raw,env=env,cwd=bundle,timeout=60)
     block=json.loads(answer.splitlines()[-1])['result']
     assert not block['isError'] and json.loads(block['content'][0]['text'])['status']=='reproduced'
+    def scanner(q):
+        return json.loads(subprocess.check_output([exe,'system','-'], input=json.dumps(q).encode(),cwd=bundle,env=env,timeout=240))
+    for key,sample in zip("ABCE",("controller","economy","expand","holdout")):
+        p=json.loads((bundle/f'examples/system/{sample}.json').read_bytes())
+        verified=scanner(dict(product=p,op="verify",dir=f"output/v0.16.0/{key}"))
+        assert verified["delivery"]["evidence"]["status"]=="consistent",verified
+    q=dict(product=json.loads((bundle/"examples/system/controller.json").read_bytes()),op="export",out="build/portable-controller")
+    assert scanner(q)["status"]=="review_required"
+    call['params']['arguments']=dict(topic='system',query=dict(op='budget',product=q["product"]))
+    raw=('\n'.join(map(json.dumps,[hello,ready,call]))+'\n').encode()
+    block=json.loads(subprocess.check_output([exe,'mcp'],input=raw,env=env,cwd=bundle,timeout=60).splitlines()[-1])['result']
+    assert not block["isError"] and json.loads(block["content"][0]["text"])["channels"]==4
+    print('Four sealed systems verified, fresh scanner export and MCP budget passed')
     print('Portable lab CLI, seven probe fixture, simulated transcript, fault, report, overlay revalidation and MCP replay passed')
 
 

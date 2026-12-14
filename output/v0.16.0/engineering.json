@@ -1,0 +1,211 @@
+{
+  "A": {
+    "result": {
+      "area_mm": [
+        100.0,
+        80.0
+      ],
+      "baud": 250000.0,
+      "channels": 4,
+      "delivery": {
+        "assembly": "unknown",
+        "dft": 16,
+        "drop_v": 0.0022011640437237102,
+        "fixture": "clear",
+        "out": "output\\v0.16.0\\A",
+        "route": "checked",
+        "trial": 0
+      },
+      "failures": [],
+      "hardware_verified": false,
+      "lab": null,
+      "largest": "vdda",
+      "max_error_mv": 99.15262996828405,
+      "nets": 45,
+      "parts": 81,
+      "peak_w": 0.67496,
+      "product_hash": "b62d35eae6be8b119328e477d1a0c9e3720a83713c1cae80f94f47396808b39d",
+      "production_release": false,
+      "repair": null,
+      "scan_us": 26.5,
+      "sps": 2000,
+      "status": "review_required",
+      "time_us": {
+        "allocation": 345,
+        "architecture": 1682,
+        "compose": 28002,
+        "electrical": 272,
+        "total": 3204252
+      },
+      "utilization": 0.71
+    },
+    "cost": {
+      "ms": 3225.66180001013,
+      "peak_bytes": 46215168,
+      "output_bytes": 633,
+      "exit": 0
+    }
+  },
+  "B": {
+    "result": {
+      "area_mm": [
+        77.0,
+        58.0
+      ],
+      "baud": 250000.0,
+      "channels": 2,
+      "delivery": {
+        "assembly": "unknown",
+        "dft": 12,
+        "drop_v": 0.0024997642623848315,
+        "fixture": "clear",
+        "out": "output\\v0.16.0\\B",
+        "route": "checked",
+        "trial": 0
+      },
+      "failures": [],
+      "hardware_verified": false,
+      "lab": null,
+      "largest": "vdda",
+      "max_error_mv": 99.14752411320465,
+      "nets": 31,
+      "parts": 55,
+      "peak_w": 0.6697949999999999,
+      "product_hash": "1b07a4595279057f6657dcf575ac444597d7389a8549f4ee455618dd446f7fa3",
+      "production_release": false,
+      "repair": null,
+      "scan_us": 13.500000000000002,
+      "sps": 2000,
+      "status": "review_required",
+      "time_us": {
+        "allocation": 287,
+        "architecture": 1310,
+        "compose": 17057,
+        "electrical": 195,
+        "total": 2526851
+      },
+      "utilization": 0.39
+    },
+    "cost": {
+      "ms": 2544.200999982422,
+      "peak_bytes": 37822464,
+      "output_bytes": 657,
+      "exit": 0
+    }
+  },
+  "C": {
+    "result": {
+      "area_mm": [
+        100.0,
+        80.0
+      ],
+      "baud": 500000.0,
+      "channels": 8,
+      "delivery": {
+        "assembly": "unknown",
+        "dft": 24,
+        "drop_v": 0.002224268778538547,
+        "fixture": "clear",
+        "out": "output\\v0.16.0\\C",
+        "route": "checked",
+        "trial": 1
+      },
+      "failures": [],
+      "hardware_verified": false,
+      "lab": null,
+      "largest": "vdda",
+      "max_error_mv": 99.16284167844283,
+      "nets": 73,
+      "parts": 133,
+      "peak_w": 0.6852900000000001,
+      "product_hash": "d075d5f06615271a75f03575a1b9f16b9dcd2c8ffe60b5428a7cccfacb02063c",
+      "production_release": false,
+      "repair": null,
+      "scan_us": 52.5,
+      "sps": 2000,
+      "status": "review_required",
+      "time_us": {
+        "allocation": 498,
+        "architecture": 1782,
+        "compose": 42384,
+        "electrical": 405,
+        "total": 7922841
+      },
+      "utilization": 0.68
+    },
+    "cost": {
+      "ms": 7945.194200001424,
+      "peak_bytes": 63086592,
+      "output_bytes": 644,
+      "exit": 0
+    }
+  },
+  "D": {
+    "result": {
+      "gaps": [
+        "input conversion, transient, fault and thermal envelope",
+        "front end ranges, current shunt, protection and compliance",
+        "unqualified function \"industrial_terminals\"",
+        "unqualified function \"isolated_option\"",
+        "unqualified function \"surge_review\""
+      ],
+      "hardware_verified": false,
+      "product_hash": "dba365631b1b92303ee4b9bcf11cf2d869e5849ec61af135e54aa7584e1eb314",
+      "source": null,
+      "status": "blocked"
+    },
+    "cost": {
+      "ms": 5.395900021540001,
+      "peak_bytes": 2076672,
+      "output_bytes": 402,
+      "exit": 0
+    }
+  },
+  "E": {
+    "result": {
+      "area_mm": [
+        93.0,
+        68.0
+      ],
+      "baud": 250000.0,
+      "channels": 3,
+      "delivery": {
+        "assembly": "unknown",
+        "dft": 14,
+        "drop_v": 0.0021022653411646697,
+        "fixture": "clear",
+        "out": "output\\v0.16.0\\E",
+        "route": "checked",
+        "trial": 0
+      },
+      "failures": [],
+      "hardware_verified": false,
+      "lab": null,
+      "largest": "vdda",
+      "max_error_mv": 99.15007704074435,
+      "nets": 38,
+      "parts": 69,
+      "peak_w": 0.6723775,
+      "product_hash": "fe9344add743fa59a4eadf5560b1c0dceeb094157acb8f0124a5b33a8fe65578",
+      "production_release": false,
+      "repair": null,
+      "scan_us": 20.0,
+      "sps": 2000,
+      "status": "review_required",
+      "time_us": {
+        "allocation": 328,
+        "architecture": 890,
+        "compose": 18455,
+        "electrical": 232,
+        "total": 3151166
+      },
+      "utilization": 0.55
+    },
+    "cost": {
+      "ms": 3174.3848999904003,
+      "peak_bytes": 42164224,
+      "output_bytes": 633,
+      "exit": 0
+    }
+  }
+}

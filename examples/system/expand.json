@@ -1,0 +1,101 @@
+{
+  "schema": "product/1",
+  "id": "C",
+  "channels": 8,
+  "objective": "margin",
+  "max_mm": [
+    100,
+    80
+  ],
+  "layers": [
+    4
+  ],
+  "vin_v": 5,
+  "rail_v": 3.3,
+  "adc": "internal",
+  "bits": 12,
+  "sps": 2000,
+  "input": {
+    "kind": "voltage",
+    "bias_v": 1.65,
+    "peak_v": 0.35,
+    "source_ohm": 10
+  },
+  "limits": {
+    "bias_v": [
+      1.6,
+      1.7
+    ],
+    "gain": [
+      -2.18,
+      -2.05
+    ],
+    "cutoff_hz": [
+      140,
+      175
+    ],
+    "pass_hz": 50,
+    "pass_db": 1,
+    "nyquist_db": 15,
+    "settle_lsb": 0.5,
+    "total_mv": 170,
+    "bus_fraction": 0.8,
+    "input_w": 1.25,
+    "rise_k": 45,
+    "ambient_c": 40
+  },
+  "required": [
+    "independent",
+    "shared_bias",
+    "protection",
+    "anti_alias",
+    "periodic_scan",
+    "RS485",
+    "SWD",
+    "reset",
+    "clock",
+    "power_led",
+    "run_led",
+    "mounts",
+    "test",
+    "case",
+    "fixture"
+  ],
+  "allow": {
+    "mcu": [
+      "STM32F103C8T6",
+      "STM32F405VGT6"
+    ],
+    "transceiver": [
+      "THVD1410DR",
+      "THVD1450DR"
+    ],
+    "baud": [
+      115200,
+      250000,
+      500000
+    ],
+    "clock": [
+      "HSI"
+    ]
+  },
+  "bus": {
+    "role": "tap",
+    "external_terminations": 2,
+    "external_bias": "none",
+    "cable_ohm": 120,
+    "ground": "common",
+    "payload_bytes": 2,
+    "scans": 8,
+    "header_bytes": 4,
+    "crc_bytes": 2,
+    "turnaround_us": 40
+  },
+  "process": {
+    "width_mm": 0.2,
+    "gap_mm": 0.2,
+    "via_mm": 0.6,
+    "drill_mm": 0.3,
+    "mount_diameter_mm": 3.2
+  }
+}

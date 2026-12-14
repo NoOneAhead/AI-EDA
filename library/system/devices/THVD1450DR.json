@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "mpn": "THVD1450DR",
+  "manufacturer": "Texas Instruments",
+  "package": "D0008A",
+  "geometry": "soic(8,1.27mm,5.40mm,1.55mm,0.60mm)",
+  "revision": "1.0.0",
+  "pins": [
+    {
+      "number": 1,
+      "name": "R",
+      "role": "output"
+    },
+    {
+      "number": 2,
+      "name": "RE_N",
+      "role": "input"
+    },
+    {
+      "number": 3,
+      "name": "DE",
+      "role": "input"
+    },
+    {
+      "number": 4,
+      "name": "D",
+      "role": "input"
+    },
+    {
+      "number": 5,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 6,
+      "name": "A",
+      "role": "io"
+    },
+    {
+      "number": 7,
+      "name": "B",
+      "role": "io"
+    },
+    {
+      "number": 8,
+      "name": "VCC",
+      "role": "power_in"
+    }
+  ],
+  "parameters": {
+    "baud": 50000000,
+    "vil_max_v": 0.8,
+    "vih_min_v": 2
+  },
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VCC",
+        "return": "GND",
+        "value": "100nF",
+        "center_um": 3500,
+        "trace_um": 4500
+      }
+    ]
+  },
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/thvd1410.pdf SLLSEY3E pp.4-5,9-11,41-43. D0008A. local 100nF bypass, distance is project policy."
+  ],
+  "supply_mv": [
+    3000,
+    5500
+  ]
+}

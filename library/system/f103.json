@@ -1,0 +1,52 @@
+{
+  "device": "STM32F103C8T6",
+  "package": "LQFP48",
+  "reference": [
+    "VDDA",
+    "VSSA"
+  ],
+  "bits": 12,
+  "c_pf_max": 8,
+  "r_on_max": 1000,
+  "leakage_ua": 1,
+  "sample_cycles": [
+    1.5,
+    7.5,
+    13.5,
+    28.5,
+    41.5,
+    55.5,
+    71.5,
+    239.5
+  ],
+  "sar_cycles": 12.5,
+  "clock_mhz": [
+    0.6,
+    14
+  ],
+  "errors_lsb": {
+    "tue": 5,
+    "offset": 2.5,
+    "gain": 3,
+    "inl": 3,
+    "dnl": 2
+  },
+  "conditions": "DS5319 Rev20 Table 50, calibrated, 56/14 MHz, RAIN <10 kohm, VDDA 2.4..3.6 V. Characterization only. Different clock here, transfer bound is an assumption.",
+  "sources": [
+    {
+      "doc": "DS5319 Rev 20",
+      "url": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf",
+      "pages": "61 table 36 standard IO, 74-77 tables 47-50 and fig 38. VDDA bond footnote 3. Switch and capacitor design maxima."
+    },
+    {
+      "doc": "RM0008 Rev 21",
+      "url": "https://www.st.com/resource/en/reference_manual/cd00171190.pdf",
+      "pages": "225 regular external trigger, 282 DMA1 table 78"
+    },
+    {
+      "doc": "AN2834 Rev 10",
+      "url": "https://www.st.com/resource/en/application_note/an2834-how-to-optimize-the-adc-accuracy-in-the-stm32-mcus-stmicroelectronics.pdf",
+      "pages": "16,26 charge transfer and sample/hold. Topology only."
+    }
+  ]
+}

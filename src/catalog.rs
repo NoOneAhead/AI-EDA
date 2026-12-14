@@ -81,7 +81,10 @@ pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
     let mut file = path(mpn)?;
     if !file.try_exists().map_err(|e| e.to_string())? && !seal {
         let opt = root()?.join("options/devices").join(format!("{mpn}.json"));
-        file = if opt.is_file() {
+        let system = root()?.join("system/devices").join(format!("{mpn}.json"));
+        file = if system.is_file() {
+            system
+        } else if opt.is_file() {
             opt
         } else {
             crate::knowledge::projection(mpn, "devices")

@@ -1,0 +1,396 @@
+{
+  "adc": {
+    "cycles": 13.5,
+    "discard_first": false,
+    "order": [
+      0,
+      1
+    ],
+    "scan_us": 13.500000000000002,
+    "sps": 2000
+  },
+  "calibration_record": null,
+  "channels": [
+    {
+      "adc": "PA0",
+      "expected_steady_v": [
+        0.9059998299428179,
+        2.394000170057182
+      ],
+      "input": {
+        "clear": true,
+        "holder": "pass",
+        "pin": "TPM9.1",
+        "tip": "pass"
+      },
+      "rank": 0,
+      "sample": {
+        "clear": true,
+        "holder": "pass",
+        "pin": "TPM10.1",
+        "tip": "pass"
+      },
+      "stimulus_ohm": 10
+    },
+    {
+      "adc": "PA1",
+      "expected_steady_v": [
+        0.9059998299428179,
+        2.394000170057182
+      ],
+      "input": {
+        "clear": true,
+        "holder": "pass",
+        "pin": "TPM11.1",
+        "tip": "pass"
+      },
+      "rank": 1,
+      "sample": {
+        "clear": true,
+        "holder": "pass",
+        "pin": "TPM12.1",
+        "tip": "pass"
+      },
+      "stimulus_ohm": 10
+    }
+  ],
+  "diagnosis": {
+    "action": "check wiring and scan metadata before adjusting gain. Compare VREF to VDDA and repeat acquisition with longer tracking.",
+    "calibration": [
+      {
+        "gain": -2.1246512276785703,
+        "offset_v": 0.0
+      },
+      {
+        "gain": -2.1246512276785703,
+        "offset_v": -2.220446049250313e-16
+      }
+    ],
+    "evidence": "provided offline records, shared offset and gain symptoms are not unique causes",
+    "findings": [],
+    "missing_fit": 0
+  },
+  "evidence": "synthetic steady plateaus, each independently settled. Logical sample timestamps exclude dwell, no physical timing evidence.",
+  "frames": [
+    {
+      "samples": [
+        {
+          "channel": 0,
+          "code": 2971,
+          "pad": "PA0",
+          "vin": 1.2999999999999998
+        },
+        {
+          "channel": 1,
+          "code": 2048,
+          "pad": "PA1",
+          "vin": 1.65
+        }
+      ],
+      "seq": 0,
+      "time_s": 0.0
+    },
+    {
+      "samples": [
+        {
+          "channel": 0,
+          "code": 2048,
+          "pad": "PA0",
+          "vin": 1.65
+        },
+        {
+          "channel": 1,
+          "code": 1125,
+          "pad": "PA1",
+          "vin": 2.0
+        }
+      ],
+      "seq": 1,
+      "time_s": 0.0005
+    },
+    {
+      "samples": [
+        {
+          "channel": 0,
+          "code": 1125,
+          "pad": "PA0",
+          "vin": 2.0
+        },
+        {
+          "channel": 1,
+          "code": 2971,
+          "pad": "PA1",
+          "vin": 1.2999999999999998
+        }
+      ],
+      "seq": 2,
+      "time_s": 0.001
+    },
+    {
+      "samples": [
+        {
+          "channel": 0,
+          "code": 2971,
+          "pad": "PA0",
+          "vin": 1.2999999999999998
+        },
+        {
+          "channel": 1,
+          "code": 2048,
+          "pad": "PA1",
+          "vin": 1.65
+        }
+      ],
+      "seq": 3,
+      "time_s": 0.0015
+    },
+    {
+      "samples": [
+        {
+          "channel": 0,
+          "code": 2048,
+          "pad": "PA0",
+          "vin": 1.65
+        },
+        {
+          "channel": 1,
+          "code": 1125,
+          "pad": "PA1",
+          "vin": 2.0
+        }
+      ],
+      "seq": 4,
+      "time_s": 0.002
+    },
+    {
+      "samples": [
+        {
+          "channel": 0,
+          "code": 1125,
+          "pad": "PA0",
+          "vin": 2.0
+        },
+        {
+          "channel": 1,
+          "code": 2971,
+          "pad": "PA1",
+          "vin": 1.2999999999999998
+        }
+      ],
+      "seq": 5,
+      "time_s": 0.0025
+    },
+    {
+      "samples": [
+        {
+          "channel": 0,
+          "code": 2971,
+          "pad": "PA0",
+          "vin": 1.2999999999999998
+        },
+        {
+          "channel": 1,
+          "code": 2048,
+          "pad": "PA1",
+          "vin": 1.65
+        }
+      ],
+      "seq": 6,
+      "time_s": 0.003
+    },
+    {
+      "samples": [
+        {
+          "channel": 0,
+          "code": 2048,
+          "pad": "PA0",
+          "vin": 1.65
+        },
+        {
+          "channel": 1,
+          "code": 1125,
+          "pad": "PA1",
+          "vin": 2.0
+        }
+      ],
+      "seq": 7,
+      "time_s": 0.0035
+    },
+    {
+      "samples": [
+        {
+          "channel": 0,
+          "code": 1125,
+          "pad": "PA0",
+          "vin": 2.0
+        },
+        {
+          "channel": 1,
+          "code": 2971,
+          "pad": "PA1",
+          "vin": 1.2999999999999998
+        }
+      ],
+      "seq": 8,
+      "time_s": 0.004
+    },
+    {
+      "samples": [
+        {
+          "channel": 0,
+          "code": 2971,
+          "pad": "PA0",
+          "vin": 1.2999999999999998
+        },
+        {
+          "channel": 1,
+          "code": 2048,
+          "pad": "PA1",
+          "vin": 1.65
+        }
+      ],
+      "seq": 9,
+      "time_s": 0.0045
+    },
+    {
+      "samples": [
+        {
+          "channel": 0,
+          "code": 2048,
+          "pad": "PA0",
+          "vin": 1.65
+        },
+        {
+          "channel": 1,
+          "code": 1125,
+          "pad": "PA1",
+          "vin": 2.0
+        }
+      ],
+      "seq": 10,
+      "time_s": 0.005
+    },
+    {
+      "samples": [
+        {
+          "channel": 0,
+          "code": 1125,
+          "pad": "PA0",
+          "vin": 2.0
+        },
+        {
+          "channel": 1,
+          "code": 2971,
+          "pad": "PA1",
+          "vin": 1.2999999999999998
+        }
+      ],
+      "seq": 11,
+      "time_s": 0.0055
+    },
+    {
+      "samples": [
+        {
+          "channel": 0,
+          "code": 2971,
+          "pad": "PA0",
+          "vin": 1.2999999999999998
+        },
+        {
+          "channel": 1,
+          "code": 2048,
+          "pad": "PA1",
+          "vin": 1.65
+        }
+      ],
+      "seq": 12,
+      "time_s": 0.006
+    },
+    {
+      "samples": [
+        {
+          "channel": 0,
+          "code": 2048,
+          "pad": "PA0",
+          "vin": 1.65
+        },
+        {
+          "channel": 1,
+          "code": 1125,
+          "pad": "PA1",
+          "vin": 2.0
+        }
+      ],
+      "seq": 13,
+      "time_s": 0.0065
+    },
+    {
+      "samples": [
+        {
+          "channel": 0,
+          "code": 1125,
+          "pad": "PA0",
+          "vin": 2.0
+        },
+        {
+          "channel": 1,
+          "code": 2971,
+          "pad": "PA1",
+          "vin": 1.2999999999999998
+        }
+      ],
+      "seq": 14,
+      "time_s": 0.007
+    },
+    {
+      "samples": [
+        {
+          "channel": 0,
+          "code": 2971,
+          "pad": "PA0",
+          "vin": 1.2999999999999998
+        },
+        {
+          "channel": 1,
+          "code": 2048,
+          "pad": "PA1",
+          "vin": 1.65
+        }
+      ],
+      "seq": 15,
+      "time_s": 0.0075
+    }
+  ],
+  "hardware_verified": false,
+  "limits": {
+    "ambient_c": 40,
+    "bias_v": [
+      1.6,
+      1.7
+    ],
+    "bus_fraction": 0.8,
+    "cutoff_hz": [
+      140,
+      175
+    ],
+    "gain": [
+      -2.18,
+      -2.05
+    ],
+    "input_w": 1.25,
+    "nyquist_db": 15,
+    "pass_db": 1,
+    "pass_hz": 50,
+    "rise_k": 45,
+    "settle_lsb": 0.5,
+    "total_mv": 170
+  },
+  "precondition": "separate steady stimuli after bias and filter settle, synchronized scan and frame capture. Hardware execution blocked.",
+  "reference": [
+    "VREF",
+    "VCC",
+    "GND"
+  ],
+  "schema": "scanner-lab/1",
+  "waveform_protocol": "experiment import / replay / spectrum"
+}

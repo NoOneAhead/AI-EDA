@@ -35,6 +35,10 @@ struct Stats {
     single_sample: usize,
     edge_index: usize,
     short: usize,
+    interpolated: usize,
+    confirmed: usize,
+    edge_left: f64,
+    edge_right: f64,
     settle: f64,
     entered: Option<f64>,
 }
@@ -95,9 +99,15 @@ impl Stats {
             }
             if (x >= m) != (y >= m) {
                 let at = cross(m);
-                if at - self.last_edge < c.glitch {
-                    self.short += 1
+                // Two bracketed crossings imply a width interval. Its lower
+                // bound is zero for a single sample, even with uneven spacing.
+                if self.last_edge.is_finite() {
+                    self.short += usize::from(self.t - self.edge_right < c.glitch);
+                    self.confirmed += usize::from(t - self.edge_left < c.glitch);
+                    self.interpolated += usize::from(at - self.last_edge < c.glitch);
                 }
+                self.edge_left = self.t;
+                self.edge_right = t;
                 if self.last_edge.is_finite() && self.edge_index + 1 == i {
                     self.single_sample += 1
                 }
@@ -130,7 +140,7 @@ impl Stats {
     fn report(&self, c: &Channel, len: usize, start: f64) -> Value {
         let std = (self.m2 / len as f64).max(0.).sqrt();
         let period = (self.up >= 2).then(|| (self.last - self.first) / (self.up - 1) as f64);
-        json!({"min":self.min,"max":self.max,"pp":self.max-self.min,"mean":(self.sum+self.correction)/len as f64,"std":std,"rms":self.mean.hypot(std),"ac_rms":std,"clipped_samples":self.clips,"period_s":period,"hz":period.map(|x|1./x),"duty":self.high/(self.t-start),"trigger_s":(self.up>0).then_some(self.first),"rise_s":(self.nr>0).then(||self.rise/self.nr as f64),"fall_s":(self.nf>0).then(||self.fall/self.nf as f64),"overshoot":(self.max-c.hi).max(0.),"undershoot":(c.lo-self.min).max(0.),"settling_to_high_s":self.entered.filter(|t|self.up>0&&*t>=self.first&&*t<self.t).map(|t|t-self.first),"last_outside_high_2pct_s":(self.settle<self.t).then_some(self.settle),"single_sample_excursions":self.single_sample,"short_pulses":self.short,"rising":self.up,"falling":self.down})
+        json!({"min":self.min,"max":self.max,"pp":self.max-self.min,"mean":(self.sum+self.correction)/len as f64,"std":std,"rms":self.mean.hypot(std),"ac_rms":std,"clipped_samples":self.clips,"period_s":period,"hz":period.map(|x|1./x),"duty":self.high/(self.t-start),"trigger_s":(self.up>0).then_some(self.first),"rise_s":(self.nr>0).then(||self.rise/self.nr as f64),"fall_s":(self.nf>0).then(||self.fall/self.nf as f64),"overshoot":(self.max-c.hi).max(0.),"undershoot":(c.lo-self.min).max(0.),"settling_to_high_s":self.entered.filter(|t|self.up>0&&*t>=self.first&&*t<self.t).map(|t|t-self.first),"last_outside_high_2pct_s":(self.settle<self.t).then_some(self.settle),"single_sample_excursions":self.single_sample,"short_pulses":self.short,"short_scope":"possible within sampling brackets","confirmed_short_pulses":self.confirmed,"interpolated_short_pulses":self.interpolated,"rising":self.up,"falling":self.down})
     }
 }
 fn channels(v: &Value) -> Res<Vec<Channel>> {
@@ -633,7 +643,24 @@ pub(super) fn run(q: &Value) -> Res<Value> {
         "replay" => {
             let raw = p.join("source.bin");
             check(digest(&raw)? == r["raw_sha256"], "source digest")?;
-            let ix = ingest(&raw, &r, None)?;
+            let mut ix = ingest(&raw, &r, None)?;
+            // Reconstruct the historical schema only from newly computed
+            // raw-sample statistics. Never copy any recorded index value.
+            if r["engine"] == "0.15.0" && r["axis"] != "frequency_hz" {
+                for row in ix["metrics"]
+                    .as_object_mut()
+                    .ok_or("E_LAB metrics")?
+                    .values_mut()
+                {
+                    let m = row.as_object_mut().ok_or("E_LAB metric")?;
+                    let old = m
+                        .remove("interpolated_short_pulses")
+                        .ok_or("E_LAB interpolation")?;
+                    m.insert("short_pulses".into(), old);
+                    m.remove("confirmed_short_pulses");
+                    m.remove("short_scope");
+                }
+            }
             // Compare exact source-derived binary block hashes and recomputed statistics.
             check(
                 parse(&ix.to_string())? == r["index"],
@@ -694,4 +721,36 @@ pub(super) fn run(q: &Value) -> Res<Value> {
     out["provenance"] =
         json!({"record":id,"raw":r["raw_sha256"],"revision":r["provenance"]["dut"]["revision"]});
     Ok(out)
+}
+
+#[cfg(test)]
+mod width_tests {
+    use super::*;
+    #[test]
+    fn archived_v015_capture_replay() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("output/v0.15.0/capture");
+        let r = run(&json!({"op":"replay","record":path})).unwrap();
+        assert_eq!(r["status"], "reproduced");
+        assert_eq!(r["samples"], 64);
+    }
+    #[test]
+    fn single_sample_brackets() {
+        let mut w = Stats::default();
+        let c = Channel {
+            gain: 1.,
+            lo: 0.,
+            hi: 1.,
+            range: 10.,
+            glitch: 0.0002,
+        };
+        for (i, y) in [0., 6., 0.].into_iter().enumerate() {
+            w.sample(&c, i, i as f64 * 0.001, y)
+        }
+        assert_eq!((w.short, w.single_sample, w.confirmed), (1, 1, 0));
+        let mut z = Stats::default();
+        for (i, y) in [0., 6., 0.].into_iter().enumerate() {
+            z.sample(&c, i, i as f64 * 0.00008, y)
+        }
+        assert_eq!((z.short, z.confirmed), (1, 1));
+    }
 }

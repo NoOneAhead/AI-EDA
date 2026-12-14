@@ -1,8 +1,24 @@
-# AI-EDA 0.15.0
+# AI-EDA 0.16.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.15.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.16.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+
+## 从产品要求到四层采集控制器
+
+v0.16 能从 [声明式需求](examples/system/controller.json) 生成独立模拟通道、偏置、供电、MCU、SWD、RS485、测试点和机械安装结构。输入中没有内部网表、布局和走线路径。使用便携包时在解压目录运行以下命令，首次导出使用新目录。
+
+```powershell
+$eda = 'dist/aieda.exe'
+& $eda system budget examples/system/controller.json
+$p = Get-Content -Raw examples/system/controller.json | ConvertFrom-Json
+@{op='export'; product=$p; out='build/scanner'} | ConvertTo-Json -Depth 30 -Compress | & $eda system -
+@{op='verify'; product=$p; dir='build/scanner'} | ConvertTo-Json -Depth 30 -Compress | & $eda system -
+```
+
+[打开离线审查页](output/v0.16.0/index.html)可查看框图、原理图、PCB、三维装配、成本和测试证据。四路 A 使用 81 个采购件、16 个测试点，45 个网络全部布通。双路、八路和独立三路工程使用相同编译器。24 V 工业扩展因器件和保护资料不足被阻断。所有工程均待审查，未连接实物或放行生产。
+
+[系统架构](docs/architecture-016.md) · [ADC 与电源通信](docs/models-016.md) · [CLI 与 MCP](docs/protocol-016.md) · [工程报告](docs/boards-016.md) · [独立验证](docs/verification-016.md) · [性能](docs/performance-016.md) · [适用边界](docs/limits-016.md)
 
 ## 从 PCB 到离线实验
 

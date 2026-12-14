@@ -1,0 +1,2187 @@
+{
+  "engine": "b078625fa0a9a0222b1f3e1c67af7b9b9254431b03bc0f315e5779f172323bbc",
+  "guards": {
+    "duplicate_owner": {
+      "code": "E_DUP_PIN",
+      "error": "line 180: E_DUP_PIN U1.30",
+      "hint": "Check the referenced declaration, identifiers and units",
+      "location": "line 180",
+      "status": "error"
+    },
+    "bypass_wrong_value": {
+      "code": "E_ERC_BYPASS",
+      "error": "E_ERC_BYPASS net=\"VCC\" pins=[\"U1.24\",\"U1.23\"] need dedicated 100nF capacitor across these supply rails",
+      "hint": "Inspect supply, return, assigned capacitor and local path",
+      "location": "\"VCC\"",
+      "status": "error"
+    },
+    "bad_polarity": {
+      "code": "E_ERC_DRIVER",
+      "error": "E_ERC_DRIVER net=\"RX\" pins=[\"U1.31\",\"U3.1\",\"TPM8.1\"] conflicting drivers or output tied directly to a rail",
+      "hint": "Run erc and inspect reported terminals and rail sources",
+      "location": "\"RX\"",
+      "status": "error"
+    },
+    "legacy_index": {
+      "original": 64,
+      "resealed": "E_LAB recomputed index differs"
+    },
+    "resealed_firmware": "rejected",
+    "overwrite": "rejected",
+    "lid_4mm_control": {
+      "fail": 0,
+      "issues": 8,
+      "motions": 40,
+      "unknown": 8
+    },
+    "low_lid": {
+      "fail": 4,
+      "issues": 57,
+      "motions": 40,
+      "unknown": 53
+    },
+    "reallocation": {
+      "verified": true,
+      "pins": {
+        "ADC0": "PA0",
+        "ADC1": "PA1",
+        "ADC2": "PA4",
+        "ADC3": "PA5",
+        "BOOT1": "PB2",
+        "DIR": "PB1",
+        "RUN": "PB0",
+        "RX": "PA3",
+        "SWCLK": "PA14",
+        "SWDIO": "PA13",
+        "TX": "PA2"
+      },
+      "dma": {
+        "ADC1": 1,
+        "RX": 6,
+        "TX": 7
+      },
+      "trial": 0
+    }
+  },
+  "additional_channels": {
+    "1": {
+      "status": "candidate",
+      "violations": [],
+      "firmware": {
+        "ADC0": "PA0",
+        "BOOT1": "PB2",
+        "DIR": "PB1",
+        "RUN": "PB0",
+        "RX": "PA10",
+        "SWCLK": "PA14",
+        "SWDIO": "PA13",
+        "TX": "PA9"
+      },
+      "delivery": {
+        "dft": 10,
+        "drop_v": 0.002144875122185666,
+        "route": "checked",
+        "trial": 0
+      },
+      "geometry": {
+        "board": "acquisition",
+        "bypass_pairs": 13,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 2,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 0,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 61436,
+          "plane_taps": 47,
+          "reused": 0,
+          "ripped": 2,
+          "same_segments": 0,
+          "searches": 46,
+          "spliced": [],
+          "total": 24,
+          "trimmed": 0
+        },
+        "diagonals": 83,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 586032,
+        "nets": 24,
+        "parts": 52,
+        "release": false,
+        "reused_nets": 0,
+        "status": "candidate",
+        "variant": 0,
+        "vias": 55,
+        "zones": 2
+      },
+      "trials": [
+        {
+          "admitted": true,
+          "check": {
+            "cost_conversion_micro_usd": 63500000,
+            "dfa": {
+              "checks": 1123,
+              "counts": {
+                "unknown": 6,
+                "warning": 14
+              },
+              "worst_um": [
+                "assembly_gap",
+                750
+              ]
+            },
+            "dfm": {
+              "checks": 21927,
+              "counts": {
+                "unknown": 3
+              },
+              "worst_um": [
+                "mask_bridge",
+                0
+              ]
+            },
+            "dft": {
+              "accessible": 10,
+              "coverage_ppm": 1000000,
+              "electrical_coverage": null,
+              "functional": null,
+              "network_count": 24,
+              "new_pad_bbox_um2": 14400000,
+              "point_count": 10,
+              "required": 10,
+              "structural": null
+            },
+            "elapsed_us": 5062,
+            "factory_review_required": true,
+            "first": {
+              "actual": null,
+              "at_um": null,
+              "auto": false,
+              "impact": "board",
+              "layer": null,
+              "margin": null,
+              "net": null,
+              "object": null,
+              "repair": "specify surface finish",
+              "required": null,
+              "rule": "finish",
+              "severity": "unknown",
+              "source": "profile.json#/source + rules-011"
+            },
+            "hardware_verified": false,
+            "panel": {
+              "count": 1,
+              "production": 1,
+              "size": [
+                100000,
+                80000
+              ]
+            },
+            "primitives": 2442,
+            "profile": "economy",
+            "repairable": 13,
+            "reuse_base": false,
+            "reuse_copper": false,
+            "status": "review_required",
+            "version": "2026.12.13.1"
+          },
+          "geometry": {
+            "board": "acquisition",
+            "bypass_pairs": 13,
+            "checks": "connectivity+geometry",
+            "constraints": {
+              "hard": "pass",
+              "soft_penalty_um": 0
+            },
+            "cost": {
+              "attempts": 2,
+              "cached_rows": 0,
+              "cached_zones": 0,
+              "fill_reused": false,
+              "improved": 0,
+              "mode": "full",
+              "moved": 0,
+              "nodes": 61436,
+              "plane_taps": 47,
+              "reused": 0,
+              "ripped": 2,
+              "same_segments": 0,
+              "searches": 46,
+              "spliced": [],
+              "total": 24,
+              "trimmed": 0
+            },
+            "diagonals": 83,
+            "erc": "pass",
+            "layers": 4,
+            "length_um": 586032,
+            "nets": 24,
+            "parts": 52,
+            "release": false,
+            "reused_nets": 0,
+            "status": "candidate",
+            "variant": 0,
+            "vias": 55,
+            "zones": 2
+          },
+          "paths": {
+            "adc_um": [
+              40693
+            ],
+            "bus_connector_um": 11333.716292549412,
+            "heat_to_reference_um": 19625.0,
+            "pair_um": [
+              10579,
+              12450
+            ],
+            "reference_um": 24627,
+            "spread_um": 0,
+            "supply_um": 34050,
+            "swd_clock_um": 36650,
+            "worst_um": 40693
+          },
+          "place_us": 19693,
+          "route_us": 47369,
+          "trial": 0
+        }
+      ]
+    },
+    "5": {
+      "status": "candidate",
+      "violations": [],
+      "firmware": {
+        "ADC0": "PA0",
+        "ADC1": "PA1",
+        "ADC2": "PA2",
+        "ADC3": "PA3",
+        "ADC4": "PA4",
+        "BOOT1": "PB2",
+        "DIR": "PB1",
+        "RUN": "PB0",
+        "RX": "PA10",
+        "SWCLK": "PA14",
+        "SWDIO": "PA13",
+        "TX": "PA9"
+      },
+      "delivery": {
+        "dft": 18,
+        "drop_v": 0.002206263206759089,
+        "route": "checked",
+        "trial": 0
+      },
+      "geometry": {
+        "board": "acquisition",
+        "bypass_pairs": 17,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 5,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 12,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 346031,
+          "plane_taps": 79,
+          "reused": 0,
+          "ripped": 44,
+          "same_segments": 0,
+          "searches": 144,
+          "spliced": [],
+          "total": 52,
+          "trimmed": 0
+        },
+        "diagonals": 238,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 1240611,
+        "nets": 52,
+        "parts": 112,
+        "release": false,
+        "reused_nets": 0,
+        "status": "candidate",
+        "variant": 0,
+        "vias": 122,
+        "zones": 2
+      },
+      "trials": [
+        {
+          "admitted": true,
+          "check": {
+            "cost_conversion_micro_usd": 69100000,
+            "dfa": {
+              "checks": 4953,
+              "counts": {
+                "unknown": 10,
+                "warning": 66
+              },
+              "worst_um": [
+                "assembly_gap",
+                750
+              ]
+            },
+            "dfm": {
+              "checks": 60932,
+              "counts": {
+                "unknown": 3
+              },
+              "worst_um": [
+                "mask_bridge",
+                0
+              ]
+            },
+            "dft": {
+              "accessible": 18,
+              "coverage_ppm": 1000000,
+              "electrical_coverage": null,
+              "functional": null,
+              "network_count": 52,
+              "new_pad_bbox_um2": 25920000,
+              "point_count": 18,
+              "required": 18,
+              "structural": null
+            },
+            "elapsed_us": 13362,
+            "factory_review_required": true,
+            "first": {
+              "actual": null,
+              "at_um": null,
+              "auto": false,
+              "impact": "board",
+              "layer": null,
+              "margin": null,
+              "net": null,
+              "object": null,
+              "repair": "specify surface finish",
+              "required": null,
+              "rule": "finish",
+              "severity": "unknown",
+              "source": "profile.json#/source + rules-011"
+            },
+            "hardware_verified": false,
+            "panel": {
+              "count": 1,
+              "production": 1,
+              "size": [
+                100000,
+                80000
+              ]
+            },
+            "primitives": 4563,
+            "profile": "economy",
+            "repairable": 65,
+            "reuse_base": false,
+            "reuse_copper": false,
+            "status": "review_required",
+            "version": "2026.12.13.1"
+          },
+          "geometry": {
+            "board": "acquisition",
+            "bypass_pairs": 17,
+            "checks": "connectivity+geometry",
+            "constraints": {
+              "hard": "pass",
+              "soft_penalty_um": 0
+            },
+            "cost": {
+              "attempts": 5,
+              "cached_rows": 0,
+              "cached_zones": 0,
+              "fill_reused": false,
+              "improved": 12,
+              "mode": "full",
+              "moved": 0,
+              "nodes": 346031,
+              "plane_taps": 79,
+              "reused": 0,
+              "ripped": 44,
+              "same_segments": 0,
+              "searches": 144,
+              "spliced": [],
+              "total": 52,
+              "trimmed": 0
+            },
+            "diagonals": 238,
+            "erc": "pass",
+            "layers": 4,
+            "length_um": 1240611,
+            "nets": 52,
+            "parts": 112,
+            "release": false,
+            "reused_nets": 0,
+            "status": "candidate",
+            "variant": 0,
+            "vias": 122,
+            "zones": 2
+          },
+          "paths": {
+            "adc_um": [
+              32611,
+              47374,
+              40227,
+              37844,
+              66368
+            ],
+            "bus_connector_um": 11581.234821900469,
+            "heat_to_reference_um": 19625.0,
+            "pair_um": [
+              13856,
+              12886
+            ],
+            "reference_um": 70859,
+            "spread_um": 33757,
+            "supply_um": 33279,
+            "swd_clock_um": 41188,
+            "worst_um": 66368
+          },
+          "place_us": 70259,
+          "route_us": 240777,
+          "trial": 0
+        }
+      ]
+    },
+    "6": {
+      "status": "candidate",
+      "violations": [],
+      "firmware": {
+        "ADC0": "PA0",
+        "ADC1": "PA1",
+        "ADC2": "PA2",
+        "ADC3": "PA3",
+        "ADC4": "PA4",
+        "ADC5": "PA5",
+        "BOOT1": "PB2",
+        "DIR": "PB1",
+        "RUN": "PB0",
+        "RX": "PA10",
+        "SWCLK": "PA14",
+        "SWDIO": "PA13",
+        "TX": "PA9"
+      },
+      "delivery": {
+        "dft": 20,
+        "drop_v": 0.0018888825262957133,
+        "route": "checked",
+        "trial": 0
+      },
+      "geometry": {
+        "board": "acquisition",
+        "bypass_pairs": 18,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 12,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 11,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 730661,
+          "plane_taps": 87,
+          "reused": 0,
+          "ripped": 76,
+          "same_segments": 0,
+          "searches": 190,
+          "spliced": [],
+          "total": 59,
+          "trimmed": 0
+        },
+        "diagonals": 301,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 1355094,
+        "nets": 59,
+        "parts": 127,
+        "release": false,
+        "reused_nets": 0,
+        "status": "candidate",
+        "variant": 0,
+        "vias": 139,
+        "zones": 2
+      },
+      "trials": [
+        {
+          "admitted": true,
+          "check": {
+            "cost_conversion_micro_usd": 70500000,
+            "dfa": {
+              "checks": 6333,
+              "counts": {
+                "unknown": 11,
+                "warning": 79
+              },
+              "worst_um": [
+                "assembly_gap",
+                750
+              ]
+            },
+            "dfm": {
+              "checks": 79039,
+              "counts": {
+                "unknown": 3
+              },
+              "worst_um": [
+                "mask_bridge",
+                0
+              ]
+            },
+            "dft": {
+              "accessible": 20,
+              "coverage_ppm": 1000000,
+              "electrical_coverage": null,
+              "functional": null,
+              "network_count": 59,
+              "new_pad_bbox_um2": 28800000,
+              "point_count": 20,
+              "required": 20,
+              "structural": null
+            },
+            "elapsed_us": 19507,
+            "factory_review_required": true,
+            "first": {
+              "actual": null,
+              "at_um": null,
+              "auto": false,
+              "impact": "board",
+              "layer": null,
+              "margin": null,
+              "net": null,
+              "object": null,
+              "repair": "specify surface finish",
+              "required": null,
+              "rule": "finish",
+              "severity": "unknown",
+              "source": "profile.json#/source + rules-011"
+            },
+            "hardware_verified": false,
+            "panel": {
+              "count": 1,
+              "production": 1,
+              "size": [
+                100000,
+                80000
+              ]
+            },
+            "primitives": 5130,
+            "profile": "economy",
+            "repairable": 78,
+            "reuse_base": false,
+            "reuse_copper": false,
+            "status": "review_required",
+            "version": "2026.12.13.1"
+          },
+          "geometry": {
+            "board": "acquisition",
+            "bypass_pairs": 18,
+            "checks": "connectivity+geometry",
+            "constraints": {
+              "hard": "pass",
+              "soft_penalty_um": 0
+            },
+            "cost": {
+              "attempts": 12,
+              "cached_rows": 0,
+              "cached_zones": 0,
+              "fill_reused": false,
+              "improved": 11,
+              "mode": "full",
+              "moved": 0,
+              "nodes": 730661,
+              "plane_taps": 87,
+              "reused": 0,
+              "ripped": 76,
+              "same_segments": 0,
+              "searches": 190,
+              "spliced": [],
+              "total": 59,
+              "trimmed": 0
+            },
+            "diagonals": 301,
+            "erc": "pass",
+            "layers": 4,
+            "length_um": 1355094,
+            "nets": 59,
+            "parts": 127,
+            "release": false,
+            "reused_nets": 0,
+            "status": "candidate",
+            "variant": 0,
+            "vias": 139,
+            "zones": 2
+          },
+          "paths": {
+            "adc_um": [
+              26624,
+              19864,
+              30172,
+              34096,
+              38090,
+              47123
+            ],
+            "bus_connector_um": 10250.762166785453,
+            "heat_to_reference_um": 31375.0,
+            "pair_um": [
+              6975,
+              10329
+            ],
+            "reference_um": 79538,
+            "spread_um": 27259,
+            "supply_um": 43971,
+            "swd_clock_um": 47064,
+            "worst_um": 47123
+          },
+          "place_us": 62341,
+          "route_us": 445199,
+          "trial": 0
+        }
+      ]
+    },
+    "7": {
+      "status": "candidate",
+      "violations": [],
+      "firmware": {
+        "ADC0": "PA0",
+        "ADC1": "PA1",
+        "ADC2": "PA2",
+        "ADC3": "PA3",
+        "ADC4": "PA4",
+        "ADC5": "PA5",
+        "ADC6": "PA6",
+        "BOOT1": "PB2",
+        "DIR": "PB1",
+        "RUN": "PB0",
+        "RX": "PA10",
+        "SWCLK": "PA14",
+        "SWDIO": "PA13",
+        "TX": "PA9"
+      },
+      "delivery": {
+        "dft": 22,
+        "drop_v": 0.002255023427104032,
+        "route": "checked",
+        "trial": 0
+      },
+      "geometry": {
+        "board": "acquisition",
+        "bypass_pairs": 19,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 6,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 18,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 523220,
+          "plane_taps": 95,
+          "reused": 0,
+          "ripped": 54,
+          "same_segments": 0,
+          "searches": 182,
+          "spliced": [],
+          "total": 66,
+          "trimmed": 0
+        },
+        "diagonals": 289,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 1497013,
+        "nets": 66,
+        "parts": 142,
+        "release": false,
+        "reused_nets": 0,
+        "status": "candidate",
+        "variant": 0,
+        "vias": 156,
+        "zones": 2
+      },
+      "trials": [
+        {
+          "admitted": true,
+          "check": {
+            "cost_conversion_micro_usd": 71900000,
+            "dfa": {
+              "checks": 7882,
+              "counts": {
+                "unknown": 12,
+                "warning": 92
+              },
+              "worst_um": [
+                "assembly_gap",
+                750
+              ]
+            },
+            "dfm": {
+              "checks": 85229,
+              "counts": {
+                "unknown": 3
+              },
+              "worst_um": [
+                "mask_bridge",
+                0
+              ]
+            },
+            "dft": {
+              "accessible": 22,
+              "coverage_ppm": 1000000,
+              "electrical_coverage": null,
+              "functional": null,
+              "network_count": 66,
+              "new_pad_bbox_um2": 31680000,
+              "point_count": 22,
+              "required": 22,
+              "structural": null
+            },
+            "elapsed_us": 16864,
+            "factory_review_required": true,
+            "first": {
+              "actual": null,
+              "at_um": null,
+              "auto": false,
+              "impact": "board",
+              "layer": null,
+              "margin": null,
+              "net": null,
+              "object": null,
+              "repair": "specify surface finish",
+              "required": null,
+              "rule": "finish",
+              "severity": "unknown",
+              "source": "profile.json#/source + rules-011"
+            },
+            "hardware_verified": false,
+            "panel": {
+              "count": 1,
+              "production": 1,
+              "size": [
+                100000,
+                80000
+              ]
+            },
+            "primitives": 5587,
+            "profile": "economy",
+            "repairable": 91,
+            "reuse_base": false,
+            "reuse_copper": false,
+            "status": "review_required",
+            "version": "2026.12.13.1"
+          },
+          "geometry": {
+            "board": "acquisition",
+            "bypass_pairs": 19,
+            "checks": "connectivity+geometry",
+            "constraints": {
+              "hard": "pass",
+              "soft_penalty_um": 0
+            },
+            "cost": {
+              "attempts": 6,
+              "cached_rows": 0,
+              "cached_zones": 0,
+              "fill_reused": false,
+              "improved": 18,
+              "mode": "full",
+              "moved": 0,
+              "nodes": 523220,
+              "plane_taps": 95,
+              "reused": 0,
+              "ripped": 54,
+              "same_segments": 0,
+              "searches": 182,
+              "spliced": [],
+              "total": 66,
+              "trimmed": 0
+            },
+            "diagonals": 289,
+            "erc": "pass",
+            "layers": 4,
+            "length_um": 1497013,
+            "nets": 66,
+            "parts": 142,
+            "release": false,
+            "reused_nets": 0,
+            "status": "candidate",
+            "variant": 0,
+            "vias": 156,
+            "zones": 2
+          },
+          "paths": {
+            "adc_um": [
+              32224,
+              21205,
+              23649,
+              40487,
+              40237,
+              31172,
+              32844
+            ],
+            "bus_connector_um": 10250.762166785453,
+            "heat_to_reference_um": 31375.0,
+            "pair_um": [
+              6975,
+              10329
+            ],
+            "reference_um": 92171,
+            "spread_um": 19282,
+            "supply_um": 43971,
+            "swd_clock_um": 43843,
+            "worst_um": 40487
+          },
+          "place_us": 76033,
+          "route_us": 341932,
+          "trial": 0
+        }
+      ]
+    }
+  },
+  "optimized": {
+    "dft": 16,
+    "drop_v": 0.00187654167510843,
+    "route": "checked",
+    "trial": 1
+  },
+  "trials": [
+    {
+      "admitted": true,
+      "check": {
+        "cost_conversion_micro_usd": 67700000,
+        "dfa": {
+          "checks": 3742,
+          "counts": {
+            "unknown": 9,
+            "warning": 53
+          },
+          "worst_um": [
+            "assembly_gap",
+            750
+          ]
+        },
+        "dfm": {
+          "checks": 50763,
+          "counts": {
+            "unknown": 3
+          },
+          "worst_um": [
+            "mask_bridge",
+            0
+          ]
+        },
+        "dft": {
+          "accessible": 16,
+          "coverage_ppm": 1000000,
+          "electrical_coverage": null,
+          "functional": null,
+          "network_count": 45,
+          "new_pad_bbox_um2": 23040000,
+          "point_count": 16,
+          "required": 16,
+          "structural": null
+        },
+        "elapsed_us": 13256,
+        "factory_review_required": true,
+        "first": {
+          "actual": null,
+          "at_um": null,
+          "auto": false,
+          "impact": "board",
+          "layer": null,
+          "margin": null,
+          "net": null,
+          "object": null,
+          "repair": "specify surface finish",
+          "required": null,
+          "rule": "finish",
+          "severity": "unknown",
+          "source": "profile.json#/source + rules-011"
+        },
+        "hardware_verified": false,
+        "panel": {
+          "count": 1,
+          "production": 1,
+          "size": [
+            100000,
+            80000
+          ]
+        },
+        "primitives": 4025,
+        "profile": "economy",
+        "repairable": 52,
+        "reuse_base": false,
+        "reuse_copper": false,
+        "status": "review_required",
+        "version": "2026.12.13.1"
+      },
+      "geometry": {
+        "board": "acquisition",
+        "bypass_pairs": 16,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 5,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 9,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 322283,
+          "plane_taps": 71,
+          "reused": 0,
+          "ripped": 48,
+          "same_segments": 0,
+          "searches": 134,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 187,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 1018547,
+        "nets": 45,
+        "parts": 97,
+        "release": false,
+        "reused_nets": 0,
+        "status": "candidate",
+        "variant": 0,
+        "vias": 110,
+        "zones": 2
+      },
+      "paths": {
+        "adc_um": [
+          30007,
+          44089,
+          47625,
+          49962
+        ],
+        "bus_connector_um": 11581.234821900469,
+        "heat_to_reference_um": 19625.0,
+        "pair_um": [
+          13856,
+          12886
+        ],
+        "reference_um": 59122,
+        "spread_um": 19955,
+        "supply_um": 32148,
+        "swd_clock_um": 36080,
+        "worst_um": 49962
+      },
+      "place_us": 58610,
+      "route_us": 212748,
+      "trial": 0
+    },
+    {
+      "admitted": true,
+      "check": {
+        "cost_conversion_micro_usd": 67700000,
+        "dfa": {
+          "checks": 3742,
+          "counts": {
+            "unknown": 9,
+            "warning": 55
+          },
+          "worst_um": [
+            "assembly_gap",
+            750
+          ]
+        },
+        "dfm": {
+          "checks": 46634,
+          "counts": {
+            "unknown": 3
+          },
+          "worst_um": [
+            "mask_bridge",
+            0
+          ]
+        },
+        "dft": {
+          "accessible": 16,
+          "coverage_ppm": 1000000,
+          "electrical_coverage": null,
+          "functional": null,
+          "network_count": 45,
+          "new_pad_bbox_um2": 23040000,
+          "point_count": 16,
+          "required": 16,
+          "structural": null
+        },
+        "elapsed_us": 9863,
+        "factory_review_required": true,
+        "first": {
+          "actual": null,
+          "at_um": null,
+          "auto": false,
+          "impact": "board",
+          "layer": null,
+          "margin": null,
+          "net": null,
+          "object": null,
+          "repair": "specify surface finish",
+          "required": null,
+          "rule": "finish",
+          "severity": "unknown",
+          "source": "profile.json#/source + rules-011"
+        },
+        "hardware_verified": false,
+        "panel": {
+          "count": 1,
+          "production": 1,
+          "size": [
+            100000,
+            80000
+          ]
+        },
+        "primitives": 3870,
+        "profile": "economy",
+        "repairable": 54,
+        "reuse_base": false,
+        "reuse_copper": false,
+        "status": "review_required",
+        "version": "2026.12.13.1"
+      },
+      "geometry": {
+        "board": "acquisition",
+        "bypass_pairs": 16,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 4,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 5,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 221531,
+          "plane_taps": 71,
+          "reused": 0,
+          "ripped": 24,
+          "same_segments": 0,
+          "searches": 110,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 175,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 918124,
+        "nets": 45,
+        "parts": 97,
+        "release": false,
+        "reused_nets": 0,
+        "status": "candidate",
+        "variant": 1,
+        "vias": 101,
+        "zones": 2
+      },
+      "paths": {
+        "adc_um": [
+          24760,
+          19725,
+          15032,
+          34024
+        ],
+        "bus_connector_um": 11405.179744309162,
+        "heat_to_reference_um": 12000.0,
+        "pair_um": [
+          10299,
+          12139
+        ],
+        "reference_um": 67999,
+        "spread_um": 18992,
+        "supply_um": 25080,
+        "swd_clock_um": 35404,
+        "worst_um": 34024
+      },
+      "place_us": 47019,
+      "route_us": 139114,
+      "trial": 1
+    },
+    {
+      "admitted": true,
+      "check": {
+        "cost_conversion_micro_usd": 67700000,
+        "dfa": {
+          "checks": 3742,
+          "counts": {
+            "unknown": 9,
+            "warning": 53
+          },
+          "worst_um": [
+            "assembly_gap",
+            750
+          ]
+        },
+        "dfm": {
+          "checks": 50779,
+          "counts": {
+            "unknown": 3
+          },
+          "worst_um": [
+            "mask_bridge",
+            0
+          ]
+        },
+        "dft": {
+          "accessible": 16,
+          "coverage_ppm": 1000000,
+          "electrical_coverage": null,
+          "functional": null,
+          "network_count": 45,
+          "new_pad_bbox_um2": 23040000,
+          "point_count": 16,
+          "required": 16,
+          "structural": null
+        },
+        "elapsed_us": 11814,
+        "factory_review_required": true,
+        "first": {
+          "actual": null,
+          "at_um": null,
+          "auto": false,
+          "impact": "board",
+          "layer": null,
+          "margin": null,
+          "net": null,
+          "object": null,
+          "repair": "specify surface finish",
+          "required": null,
+          "rule": "finish",
+          "severity": "unknown",
+          "source": "profile.json#/source + rules-011"
+        },
+        "hardware_verified": false,
+        "panel": {
+          "count": 1,
+          "production": 1,
+          "size": [
+            100000,
+            80000
+          ]
+        },
+        "primitives": 4027,
+        "profile": "economy",
+        "repairable": 52,
+        "reuse_base": false,
+        "reuse_copper": false,
+        "status": "review_required",
+        "version": "2026.12.13.1"
+      },
+      "geometry": {
+        "board": "acquisition",
+        "bypass_pairs": 16,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 5,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 9,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 322305,
+          "plane_taps": 71,
+          "reused": 0,
+          "ripped": 48,
+          "same_segments": 0,
+          "searches": 134,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 186,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 1018319,
+        "nets": 45,
+        "parts": 97,
+        "release": false,
+        "reused_nets": 0,
+        "status": "candidate",
+        "variant": 2,
+        "vias": 110,
+        "zones": 2
+      },
+      "paths": {
+        "adc_um": [
+          30007,
+          44089,
+          47625,
+          49962
+        ],
+        "bus_connector_um": 11581.234821900469,
+        "heat_to_reference_um": 19625.39808513448,
+        "pair_um": [
+          13856,
+          12886
+        ],
+        "reference_um": 59122,
+        "spread_um": 19955,
+        "supply_um": 31920,
+        "swd_clock_um": 36080,
+        "worst_um": 49962
+      },
+      "place_us": 56967,
+      "route_us": 202525,
+      "trial": 2
+    },
+    {
+      "admitted": true,
+      "check": {
+        "cost_conversion_micro_usd": 67700000,
+        "dfa": {
+          "checks": 3742,
+          "counts": {
+            "unknown": 9,
+            "warning": 55
+          },
+          "worst_um": [
+            "assembly_gap",
+            750
+          ]
+        },
+        "dfm": {
+          "checks": 46634,
+          "counts": {
+            "unknown": 3
+          },
+          "worst_um": [
+            "mask_bridge",
+            0
+          ]
+        },
+        "dft": {
+          "accessible": 16,
+          "coverage_ppm": 1000000,
+          "electrical_coverage": null,
+          "functional": null,
+          "network_count": 45,
+          "new_pad_bbox_um2": 23040000,
+          "point_count": 16,
+          "required": 16,
+          "structural": null
+        },
+        "elapsed_us": 10411,
+        "factory_review_required": true,
+        "first": {
+          "actual": null,
+          "at_um": null,
+          "auto": false,
+          "impact": "board",
+          "layer": null,
+          "margin": null,
+          "net": null,
+          "object": null,
+          "repair": "specify surface finish",
+          "required": null,
+          "rule": "finish",
+          "severity": "unknown",
+          "source": "profile.json#/source + rules-011"
+        },
+        "hardware_verified": false,
+        "panel": {
+          "count": 1,
+          "production": 1,
+          "size": [
+            100000,
+            80000
+          ]
+        },
+        "primitives": 3870,
+        "profile": "economy",
+        "repairable": 54,
+        "reuse_base": false,
+        "reuse_copper": false,
+        "status": "review_required",
+        "version": "2026.12.13.1"
+      },
+      "geometry": {
+        "board": "acquisition",
+        "bypass_pairs": 16,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 4,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 5,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 221531,
+          "plane_taps": 71,
+          "reused": 0,
+          "ripped": 24,
+          "same_segments": 0,
+          "searches": 110,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 175,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 918124,
+        "nets": 45,
+        "parts": 97,
+        "release": false,
+        "reused_nets": 0,
+        "status": "candidate",
+        "variant": 3,
+        "vias": 101,
+        "zones": 2
+      },
+      "paths": {
+        "adc_um": [
+          24760,
+          19725,
+          15032,
+          34024
+        ],
+        "bus_connector_um": 11405.179744309162,
+        "heat_to_reference_um": 12000.0,
+        "pair_um": [
+          10299,
+          12139
+        ],
+        "reference_um": 67999,
+        "spread_um": 18992,
+        "supply_um": 25080,
+        "swd_clock_um": 35404,
+        "worst_um": 34024
+      },
+      "place_us": 45183,
+      "route_us": 132672,
+      "trial": 3
+    },
+    {
+      "admitted": true,
+      "check": {
+        "cost_conversion_micro_usd": 67700000,
+        "dfa": {
+          "checks": 3742,
+          "counts": {
+            "unknown": 9,
+            "warning": 53
+          },
+          "worst_um": [
+            "assembly_gap",
+            750
+          ]
+        },
+        "dfm": {
+          "checks": 55610,
+          "counts": {
+            "unknown": 3
+          },
+          "worst_um": [
+            "mask_bridge",
+            0
+          ]
+        },
+        "dft": {
+          "accessible": 16,
+          "coverage_ppm": 1000000,
+          "electrical_coverage": null,
+          "functional": null,
+          "network_count": 45,
+          "new_pad_bbox_um2": 23040000,
+          "point_count": 16,
+          "required": 16,
+          "structural": null
+        },
+        "elapsed_us": 10960,
+        "factory_review_required": true,
+        "first": {
+          "actual": null,
+          "at_um": null,
+          "auto": false,
+          "impact": "board",
+          "layer": null,
+          "margin": null,
+          "net": null,
+          "object": null,
+          "repair": "specify surface finish",
+          "required": null,
+          "rule": "finish",
+          "severity": "unknown",
+          "source": "profile.json#/source + rules-011"
+        },
+        "hardware_verified": false,
+        "panel": {
+          "count": 1,
+          "production": 1,
+          "size": [
+            100000,
+            80000
+          ]
+        },
+        "primitives": 4112,
+        "profile": "economy",
+        "repairable": 52,
+        "reuse_base": false,
+        "reuse_copper": false,
+        "status": "review_required",
+        "version": "2026.12.13.1"
+      },
+      "geometry": {
+        "board": "acquisition",
+        "bypass_pairs": 16,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 10,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 13,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 469949,
+          "plane_taps": 71,
+          "reused": 0,
+          "ripped": 65,
+          "same_segments": 0,
+          "searches": 151,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 204,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 1033668,
+        "nets": 45,
+        "parts": 97,
+        "release": false,
+        "reused_nets": 0,
+        "status": "candidate",
+        "variant": 4,
+        "vias": 112,
+        "zones": 2
+      },
+      "paths": {
+        "adc_um": [
+          30804,
+          46299,
+          47984,
+          50560
+        ],
+        "bus_connector_um": 11581.234821900469,
+        "heat_to_reference_um": 19625.0,
+        "pair_um": [
+          14684,
+          22586
+        ],
+        "reference_um": 58756,
+        "spread_um": 19756,
+        "supply_um": 32148,
+        "swd_clock_um": 37323,
+        "worst_um": 50560
+      },
+      "place_us": 55177,
+      "route_us": 269126,
+      "trial": 4
+    },
+    {
+      "admitted": true,
+      "check": {
+        "cost_conversion_micro_usd": 67700000,
+        "dfa": {
+          "checks": 3742,
+          "counts": {
+            "unknown": 9,
+            "warning": 55
+          },
+          "worst_um": [
+            "assembly_gap",
+            750
+          ]
+        },
+        "dfm": {
+          "checks": 47102,
+          "counts": {
+            "unknown": 3
+          },
+          "worst_um": [
+            "mask_bridge",
+            0
+          ]
+        },
+        "dft": {
+          "accessible": 16,
+          "coverage_ppm": 1000000,
+          "electrical_coverage": null,
+          "functional": null,
+          "network_count": 45,
+          "new_pad_bbox_um2": 23040000,
+          "point_count": 16,
+          "required": 16,
+          "structural": null
+        },
+        "elapsed_us": 9516,
+        "factory_review_required": true,
+        "first": {
+          "actual": null,
+          "at_um": null,
+          "auto": false,
+          "impact": "board",
+          "layer": null,
+          "margin": null,
+          "net": null,
+          "object": null,
+          "repair": "specify surface finish",
+          "required": null,
+          "rule": "finish",
+          "severity": "unknown",
+          "source": "profile.json#/source + rules-011"
+        },
+        "hardware_verified": false,
+        "panel": {
+          "count": 1,
+          "production": 1,
+          "size": [
+            100000,
+            80000
+          ]
+        },
+        "primitives": 3868,
+        "profile": "economy",
+        "repairable": 54,
+        "reuse_base": false,
+        "reuse_copper": false,
+        "status": "review_required",
+        "version": "2026.12.13.1"
+      },
+      "geometry": {
+        "board": "acquisition",
+        "bypass_pairs": 16,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 4,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 4,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 165962,
+          "plane_taps": 71,
+          "reused": 0,
+          "ripped": 26,
+          "same_segments": 0,
+          "searches": 112,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 184,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 922727,
+        "nets": 45,
+        "parts": 97,
+        "release": false,
+        "reused_nets": 0,
+        "status": "candidate",
+        "variant": 5,
+        "vias": 101,
+        "zones": 2
+      },
+      "paths": {
+        "adc_um": [
+          24760,
+          19725,
+          15446,
+          36828
+        ],
+        "bus_connector_um": 11405.179744309162,
+        "heat_to_reference_um": 12000.0,
+        "pair_um": [
+          10299,
+          12139
+        ],
+        "reference_um": 67999,
+        "spread_um": 21382,
+        "supply_um": 25080,
+        "swd_clock_um": 33263,
+        "worst_um": 36828
+      },
+      "place_us": 40733,
+      "route_us": 100266,
+      "trial": 5
+    },
+    {
+      "admitted": true,
+      "check": {
+        "cost_conversion_micro_usd": 67700000,
+        "dfa": {
+          "checks": 3742,
+          "counts": {
+            "unknown": 9,
+            "warning": 53
+          },
+          "worst_um": [
+            "assembly_gap",
+            750
+          ]
+        },
+        "dfm": {
+          "checks": 55620,
+          "counts": {
+            "unknown": 3
+          },
+          "worst_um": [
+            "mask_bridge",
+            0
+          ]
+        },
+        "dft": {
+          "accessible": 16,
+          "coverage_ppm": 1000000,
+          "electrical_coverage": null,
+          "functional": null,
+          "network_count": 45,
+          "new_pad_bbox_um2": 23040000,
+          "point_count": 16,
+          "required": 16,
+          "structural": null
+        },
+        "elapsed_us": 11661,
+        "factory_review_required": true,
+        "first": {
+          "actual": null,
+          "at_um": null,
+          "auto": false,
+          "impact": "board",
+          "layer": null,
+          "margin": null,
+          "net": null,
+          "object": null,
+          "repair": "specify surface finish",
+          "required": null,
+          "rule": "finish",
+          "severity": "unknown",
+          "source": "profile.json#/source + rules-011"
+        },
+        "hardware_verified": false,
+        "panel": {
+          "count": 1,
+          "production": 1,
+          "size": [
+            100000,
+            80000
+          ]
+        },
+        "primitives": 4114,
+        "profile": "economy",
+        "repairable": 52,
+        "reuse_base": false,
+        "reuse_copper": false,
+        "status": "review_required",
+        "version": "2026.12.13.1"
+      },
+      "geometry": {
+        "board": "acquisition",
+        "bypass_pairs": 16,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 10,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 13,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 469979,
+          "plane_taps": 71,
+          "reused": 0,
+          "ripped": 65,
+          "same_segments": 0,
+          "searches": 151,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 203,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 1033440,
+        "nets": 45,
+        "parts": 97,
+        "release": false,
+        "reused_nets": 0,
+        "status": "candidate",
+        "variant": 6,
+        "vias": 112,
+        "zones": 2
+      },
+      "paths": {
+        "adc_um": [
+          30804,
+          46299,
+          47984,
+          50560
+        ],
+        "bus_connector_um": 11581.234821900469,
+        "heat_to_reference_um": 19625.39808513448,
+        "pair_um": [
+          14684,
+          22586
+        ],
+        "reference_um": 58756,
+        "spread_um": 19756,
+        "supply_um": 31920,
+        "swd_clock_um": 37323,
+        "worst_um": 50560
+      },
+      "place_us": 48954,
+      "route_us": 265720,
+      "trial": 6
+    },
+    {
+      "admitted": true,
+      "check": {
+        "cost_conversion_micro_usd": 67700000,
+        "dfa": {
+          "checks": 3742,
+          "counts": {
+            "unknown": 9,
+            "warning": 55
+          },
+          "worst_um": [
+            "assembly_gap",
+            750
+          ]
+        },
+        "dfm": {
+          "checks": 47102,
+          "counts": {
+            "unknown": 3
+          },
+          "worst_um": [
+            "mask_bridge",
+            0
+          ]
+        },
+        "dft": {
+          "accessible": 16,
+          "coverage_ppm": 1000000,
+          "electrical_coverage": null,
+          "functional": null,
+          "network_count": 45,
+          "new_pad_bbox_um2": 23040000,
+          "point_count": 16,
+          "required": 16,
+          "structural": null
+        },
+        "elapsed_us": 9709,
+        "factory_review_required": true,
+        "first": {
+          "actual": null,
+          "at_um": null,
+          "auto": false,
+          "impact": "board",
+          "layer": null,
+          "margin": null,
+          "net": null,
+          "object": null,
+          "repair": "specify surface finish",
+          "required": null,
+          "rule": "finish",
+          "severity": "unknown",
+          "source": "profile.json#/source + rules-011"
+        },
+        "hardware_verified": false,
+        "panel": {
+          "count": 1,
+          "production": 1,
+          "size": [
+            100000,
+            80000
+          ]
+        },
+        "primitives": 3868,
+        "profile": "economy",
+        "repairable": 54,
+        "reuse_base": false,
+        "reuse_copper": false,
+        "status": "review_required",
+        "version": "2026.12.13.1"
+      },
+      "geometry": {
+        "board": "acquisition",
+        "bypass_pairs": 16,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 4,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 4,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 165962,
+          "plane_taps": 71,
+          "reused": 0,
+          "ripped": 26,
+          "same_segments": 0,
+          "searches": 112,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 184,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 922727,
+        "nets": 45,
+        "parts": 97,
+        "release": false,
+        "reused_nets": 0,
+        "status": "candidate",
+        "variant": 7,
+        "vias": 101,
+        "zones": 2
+      },
+      "paths": {
+        "adc_um": [
+          24760,
+          19725,
+          15446,
+          36828
+        ],
+        "bus_connector_um": 11405.179744309162,
+        "heat_to_reference_um": 12000.0,
+        "pair_um": [
+          10299,
+          12139
+        ],
+        "reference_um": 67999,
+        "spread_um": 21382,
+        "supply_um": 25080,
+        "swd_clock_um": 33263,
+        "worst_um": 36828
+      },
+      "place_us": 48845,
+      "route_us": 98118,
+      "trial": 7
+    },
+    {
+      "admitted": true,
+      "check": {
+        "cost_conversion_micro_usd": 67700000,
+        "dfa": {
+          "checks": 3742,
+          "counts": {
+            "unknown": 9,
+            "warning": 53
+          },
+          "worst_um": [
+            "assembly_gap",
+            750
+          ]
+        },
+        "dfm": {
+          "checks": 51131,
+          "counts": {
+            "unknown": 3
+          },
+          "worst_um": [
+            "mask_bridge",
+            0
+          ]
+        },
+        "dft": {
+          "accessible": 16,
+          "coverage_ppm": 1000000,
+          "electrical_coverage": null,
+          "functional": null,
+          "network_count": 45,
+          "new_pad_bbox_um2": 23040000,
+          "point_count": 16,
+          "required": 16,
+          "structural": null
+        },
+        "elapsed_us": 10206,
+        "factory_review_required": true,
+        "first": {
+          "actual": null,
+          "at_um": null,
+          "auto": false,
+          "impact": "board",
+          "layer": null,
+          "margin": null,
+          "net": null,
+          "object": null,
+          "repair": "specify surface finish",
+          "required": null,
+          "rule": "finish",
+          "severity": "unknown",
+          "source": "profile.json#/source + rules-011"
+        },
+        "hardware_verified": false,
+        "panel": {
+          "count": 1,
+          "production": 1,
+          "size": [
+            100000,
+            80000
+          ]
+        },
+        "primitives": 4072,
+        "profile": "economy",
+        "repairable": 52,
+        "reuse_base": false,
+        "reuse_copper": false,
+        "status": "review_required",
+        "version": "2026.12.13.1"
+      },
+      "geometry": {
+        "board": "acquisition",
+        "bypass_pairs": 16,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 3,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 11,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 240044,
+          "plane_taps": 70,
+          "reused": 0,
+          "ripped": 32,
+          "same_segments": 0,
+          "searches": 118,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 195,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 1053611,
+        "nets": 45,
+        "parts": 97,
+        "release": false,
+        "reused_nets": 0,
+        "status": "candidate",
+        "variant": 0,
+        "vias": 109,
+        "zones": 2
+      },
+      "paths": {
+        "adc_um": [
+          58160,
+          50258,
+          48920,
+          42841
+        ],
+        "bus_connector_um": 11581.234821900469,
+        "heat_to_reference_um": 19625.0,
+        "pair_um": [
+          13856,
+          12886
+        ],
+        "reference_um": 57677,
+        "spread_um": 15319,
+        "supply_um": 31773,
+        "swd_clock_um": 40883,
+        "worst_um": 58160
+      },
+      "place_us": 48351,
+      "route_us": 138336,
+      "trial": 8
+    },
+    {
+      "admitted": true,
+      "check": {
+        "cost_conversion_micro_usd": 67700000,
+        "dfa": {
+          "checks": 3742,
+          "counts": {
+            "unknown": 9,
+            "warning": 53
+          },
+          "worst_um": [
+            "assembly_gap",
+            750
+          ]
+        },
+        "dfm": {
+          "checks": 53496,
+          "counts": {
+            "unknown": 3
+          },
+          "worst_um": [
+            "mask_bridge",
+            0
+          ]
+        },
+        "dft": {
+          "accessible": 16,
+          "coverage_ppm": 1000000,
+          "electrical_coverage": null,
+          "functional": null,
+          "network_count": 45,
+          "new_pad_bbox_um2": 23040000,
+          "point_count": 16,
+          "required": 16,
+          "structural": null
+        },
+        "elapsed_us": 10926,
+        "factory_review_required": true,
+        "first": {
+          "actual": null,
+          "at_um": null,
+          "auto": false,
+          "impact": "board",
+          "layer": null,
+          "margin": null,
+          "net": null,
+          "object": null,
+          "repair": "specify surface finish",
+          "required": null,
+          "rule": "finish",
+          "severity": "unknown",
+          "source": "profile.json#/source + rules-011"
+        },
+        "hardware_verified": false,
+        "panel": {
+          "count": 1,
+          "production": 1,
+          "size": [
+            100000,
+            80000
+          ]
+        },
+        "primitives": 4040,
+        "profile": "economy",
+        "repairable": 52,
+        "reuse_base": false,
+        "reuse_copper": false,
+        "status": "review_required",
+        "version": "2026.12.13.1"
+      },
+      "geometry": {
+        "board": "acquisition",
+        "bypass_pairs": 16,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 3,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 7,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 267084,
+          "plane_taps": 71,
+          "reused": 0,
+          "ripped": 17,
+          "same_segments": 0,
+          "searches": 103,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "diagonals": 201,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 993734,
+        "nets": 45,
+        "parts": 97,
+        "release": false,
+        "reused_nets": 0,
+        "status": "candidate",
+        "variant": 1,
+        "vias": 105,
+        "zones": 2
+      },
+      "paths": {
+        "adc_um": [
+          34721,
+          27527,
+          20551,
+          25721
+        ],
+        "bus_connector_um": 11405.179744309162,
+        "heat_to_reference_um": 12000.0,
+        "pair_um": [
+          10299,
+          12139
+        ],
+        "reference_um": 85416,
+        "spread_um": 14170,
+        "supply_um": 25080,
+        "swd_clock_um": 34611,
+        "worst_um": 34721
+      },
+      "place_us": 39416,
+      "route_us": 139022,
+      "trial": 9
+    }
+  ],
+  "limits": "Software checks only, all auxiliary challenges outside the frozen 154."
+}

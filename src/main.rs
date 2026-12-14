@@ -30,6 +30,7 @@ mod route;
 mod space;
 mod stack;
 mod supply;
+mod system;
 mod view;
 mod zones;
 
@@ -43,13 +44,13 @@ use std::{
     process::ExitCode,
 };
 
-const USAGE: &str = "aieda experiment [OP] JSON | assembly JSON | review JSON | design_job DIR JSON | manufacture FILE JSON [--out DIR] | manufacturing_verify DIR | supply JSON_OR_FILE_OR_STDIN | component JSON | design FILE.intent [JSON] | generate FILE.intent [JSON] --out NEW_DIR | designcheck DIR | field JSON | physics FILE JSON | sim FILE [JSON] | simout FILE JSON NEW_DIR | simcheck DIR | synthesize JSON | spec [analog|mcu] | catalog [list|seal MPN|MPN [FIELD]] | footprint SPEC [ROT] | erc FILE | place FILE | eval FILE | profile FILE | stack FILE | quality FILE | space FILE JSON | repair FILE | analyze FILE | edit FILE JSON | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to place, eval, inspect, physics or export to replay a candidate.";
+const USAGE: &str = "aieda system [OP] JSON | experiment [OP] JSON | assembly JSON | review JSON | design_job DIR JSON | manufacture FILE JSON [--out DIR] | manufacturing_verify DIR | supply JSON_OR_FILE_OR_STDIN | component JSON | design FILE.intent [JSON] | generate FILE.intent [JSON] --out NEW_DIR | designcheck DIR | field JSON | physics FILE JSON | sim FILE [JSON] | simout FILE JSON NEW_DIR | simcheck DIR | synthesize JSON | spec [analog|mcu] | catalog [list|seal MPN|MPN [FIELD]] | footprint SPEC [ROT] | erc FILE | place FILE | eval FILE | profile FILE | stack FILE | quality FILE | space FILE JSON | repair FILE | analyze FILE | edit FILE JSON | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to place, eval, inspect, physics or export to replay a candidate.";
 fn cli(args: &[String]) -> Res<Value> {
     let read = |file: &str| -> Res<String> {
         let limit = if args.first().is_some_and(|v| {
             matches!(
                 v.as_str(),
-                "design_job" | "review" | "assembly" | "experiment"
+                "design_job" | "review" | "assembly" | "experiment" | "system"
             )
         }) {
             4 * 1024 * 1024
@@ -117,7 +118,9 @@ fn cli(args: &[String]) -> Res<Value> {
         )
     };
     match args {
-        [cmd, rest @ ..] if cmd == "experiment" && (1..=2).contains(&rest.len()) => {
+        [cmd, rest @ ..]
+            if matches!(cmd.as_str(), "experiment" | "system") && (1..=2).contains(&rest.len()) =>
+        {
             let arg = &rest[rest.len() - 1];
             let raw = if arg.trim_start().starts_with('{') {
                 arg.clone()
@@ -125,14 +128,22 @@ fn cli(args: &[String]) -> Res<Value> {
                 read(arg)?
             };
             let mut q: serde_json::Value =
-                serde_json::from_str(&raw).map_err(|e| format!("E_LAB {e}"))?;
+                serde_json::from_str(&raw).map_err(|e| format!("E_JSON {e}"))?;
             if rest.len() == 2 {
                 if !q.is_object() || q.get("op").is_some_and(|v| v != &rest[0]) {
-                    return Err("E_LAB operation mismatch".into());
+                    return Err("E_QUERY operation mismatch".into());
                 }
                 q["op"] = json!(rest[0]);
             }
-            experiment::run(&q)
+            if cmd == "system" {
+                if q["schema"] == "product/1" {
+                    let op = q.as_object_mut().unwrap().remove("op").unwrap_or_default();
+                    q = json!({"product":q,"op":op});
+                }
+                system::run(&q)
+            } else {
+                experiment::run(&q)
+            }
         }
         [cmd, arg] if cmd == "assembly" => {
             let raw = if arg.trim_start().starts_with('{') {

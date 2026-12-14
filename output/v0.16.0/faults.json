@@ -1,0 +1,639 @@
+{
+  "design": {
+    "pin": {
+      "expected": [
+        "firmware",
+        "pin"
+      ],
+      "found": [
+        "firmware",
+        "pin"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "cost": 1,
+      "rechecked": true,
+      "remaining": [],
+      "scope": "scenario overrides or requirement, no hardware"
+    },
+    "dma": {
+      "expected": [
+        "dma"
+      ],
+      "found": [
+        "dma"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "cost": 1,
+      "rechecked": true,
+      "remaining": [],
+      "scope": "scenario overrides or requirement, no hardware"
+    },
+    "acquisition": {
+      "expected": [
+        "acquisition"
+      ],
+      "found": [
+        "acquisition"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "cost": 1,
+      "rechecked": true,
+      "remaining": [],
+      "scope": "scenario overrides or requirement, no hardware"
+    },
+    "residue": {
+      "expected": [
+        "residue"
+      ],
+      "found": [
+        "residue"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "cost": 0,
+      "rechecked": false,
+      "remaining": [
+        "residue"
+      ],
+      "scope": "scenario overrides or requirement, no hardware"
+    },
+    "range": {
+      "expected": [
+        "range"
+      ],
+      "found": [
+        "range"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "cost": 0,
+      "rechecked": false,
+      "remaining": [
+        "range"
+      ],
+      "scope": "scenario overrides or requirement, no hardware"
+    },
+    "reference": {
+      "expected": [
+        "reference"
+      ],
+      "found": [
+        "reference"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "cost": 1,
+      "rechecked": true,
+      "remaining": [],
+      "scope": "scenario overrides or requirement, no hardware"
+    },
+    "drive": {
+      "expected": [
+        "drive"
+      ],
+      "found": [
+        "drive"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "cost": 1,
+      "rechecked": true,
+      "remaining": [],
+      "scope": "scenario overrides or requirement, no hardware"
+    },
+    "capacity": {
+      "expected": [
+        "capacity"
+      ],
+      "found": [
+        "capacity"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "cost": 1,
+      "rechecked": true,
+      "remaining": [],
+      "scope": "scenario overrides or requirement, no hardware"
+    },
+    "temperature": {
+      "expected": [
+        "temperature"
+      ],
+      "found": [
+        "temperature"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "cost": 0,
+      "rechecked": false,
+      "remaining": [
+        "temperature"
+      ],
+      "scope": "scenario overrides or requirement, no hardware"
+    },
+    "drift": {
+      "expected": [
+        "drift"
+      ],
+      "found": [
+        "drift"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "cost": 0,
+      "rechecked": false,
+      "remaining": [
+        "drift"
+      ],
+      "scope": "scenario overrides or requirement, no hardware"
+    },
+    "alias": {
+      "expected": [
+        "alias",
+        "cutoff_hz"
+      ],
+      "found": [
+        "alias",
+        "cutoff_hz"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "cost": 1,
+      "rechecked": true,
+      "remaining": [],
+      "scope": "scenario overrides or requirement, no hardware"
+    },
+    "throughput": {
+      "expected": [
+        "throughput"
+      ],
+      "found": [
+        "throughput"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "cost": 0,
+      "rechecked": false,
+      "remaining": [
+        "throughput"
+      ],
+      "scope": "scenario overrides or requirement, no hardware"
+    },
+    "direction": {
+      "expected": [
+        "direction"
+      ],
+      "found": [
+        "direction"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "cost": 1,
+      "rechecked": true,
+      "remaining": [],
+      "scope": "scenario overrides or requirement, no hardware"
+    },
+    "level": {
+      "expected": [
+        "level"
+      ],
+      "found": [
+        "level"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "cost": 1,
+      "rechecked": true,
+      "remaining": [],
+      "scope": "scenario overrides or requirement, no hardware"
+    },
+    "termination": {
+      "expected": [
+        "termination"
+      ],
+      "found": [
+        "termination"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "cost": 1,
+      "rechecked": true,
+      "remaining": [],
+      "scope": "scenario overrides or requirement, no hardware"
+    },
+    "decoupling": {
+      "expected": [
+        "decoupling"
+      ],
+      "found": [
+        "decoupling"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "cost": 1,
+      "rechecked": true,
+      "remaining": [],
+      "scope": "scenario overrides or requirement, no hardware"
+    },
+    "return_path": {
+      "expected": [
+        "return_path"
+      ],
+      "found": [
+        "return_path"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "cost": 0,
+      "rechecked": false,
+      "remaining": [
+        "return_path"
+      ],
+      "scope": "scenario overrides or requirement, no hardware"
+    },
+    "coupling": {
+      "expected": [
+        "coupling"
+      ],
+      "found": [
+        "coupling"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "cost": 0,
+      "rechecked": false,
+      "remaining": [
+        "coupling"
+      ],
+      "scope": "scenario overrides or requirement, no hardware"
+    },
+    "probe": {
+      "expected": [
+        "probe"
+      ],
+      "found": [
+        "probe"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "cost": 0,
+      "rechecked": false,
+      "remaining": [
+        "probe"
+      ],
+      "scope": "scenario overrides or requirement, no hardware"
+    },
+    "enclosure": {
+      "expected": [
+        "enclosure"
+      ],
+      "found": [
+        "enclosure"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "cost": 0,
+      "rechecked": false,
+      "remaining": [
+        "enclosure"
+      ],
+      "scope": "scenario overrides or requirement, no hardware"
+    },
+    "stock": {
+      "expected": [
+        "stock"
+      ],
+      "found": [
+        "stock"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "cost": 0,
+      "rechecked": false,
+      "remaining": [
+        "stock"
+      ],
+      "scope": "scenario overrides or requirement, no hardware"
+    },
+    "firmware": {
+      "expected": [
+        "firmware"
+      ],
+      "found": [
+        "firmware"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "cost": 1,
+      "rechecked": true,
+      "remaining": [],
+      "scope": "scenario overrides or requirement, no hardware"
+    },
+    "pin+dma+throughput": {
+      "expected": [
+        "dma",
+        "firmware",
+        "pin",
+        "throughput"
+      ],
+      "found": [
+        "dma",
+        "firmware",
+        "pin",
+        "throughput"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "cost": 2,
+      "rechecked": false,
+      "remaining": [
+        "throughput"
+      ],
+      "scope": "scenario overrides or requirement, no hardware"
+    },
+    "clean": {
+      "passed": true
+    }
+  },
+  "offline": {
+    "gain": {
+      "expected": [
+        "gain"
+      ],
+      "found": [
+        "gain"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "fit": [
+        {
+          "gain": -1.698800223214285,
+          "offset_v": 0.0
+        },
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": -2.220446049250313e-16
+        },
+        {
+          "gain": -2.1246512276785707,
+          "offset_v": -2.220446049250313e-16
+        },
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": 0.0
+        }
+      ]
+    },
+    "bias": {
+      "expected": [
+        "bias"
+      ],
+      "found": [
+        "bias"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "fit": [
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": 0.024169921875
+        },
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": 0.024169921874999778
+        },
+        {
+          "gain": -2.1246512276785707,
+          "offset_v": 0.024169921874999778
+        },
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": 0.024169921875
+        }
+      ]
+    },
+    "acquisition": {
+      "expected": [
+        "acquisition"
+      ],
+      "found": [
+        "acquisition"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "fit": [
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": 0.0
+        },
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": -2.220446049250313e-16
+        },
+        {
+          "gain": -2.1246512276785707,
+          "offset_v": -2.220446049250313e-16
+        },
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": 0.0
+        }
+      ]
+    },
+    "order": {
+      "expected": [
+        "order"
+      ],
+      "found": [
+        "order"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "fit": [
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": 0.0
+        },
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": -2.220446049250313e-16
+        },
+        {
+          "gain": -2.1246512276785707,
+          "offset_v": -2.220446049250313e-16
+        },
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": 0.0
+        }
+      ]
+    },
+    "swap": {
+      "expected": [
+        "swap"
+      ],
+      "found": [
+        "swap"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "fit": [
+        null,
+        null,
+        {
+          "gain": -2.1246512276785707,
+          "offset_v": -2.220446049250313e-16
+        },
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": 0.0
+        }
+      ]
+    },
+    "clock": {
+      "expected": [
+        "clock"
+      ],
+      "found": [
+        "clock"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "fit": [
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": 0.0
+        },
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": -2.220446049250313e-16
+        },
+        {
+          "gain": -2.1246512276785707,
+          "offset_v": -2.220446049250313e-16
+        },
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": 0.0
+        }
+      ]
+    },
+    "loss": {
+      "expected": [
+        "loss"
+      ],
+      "found": [
+        "loss"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "fit": [
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": -2.220446049250313e-16
+        },
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": -2.220446049250313e-16
+        },
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": -2.220446049250313e-16
+        },
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": -2.220446049250313e-16
+        }
+      ]
+    },
+    "gain+loss": {
+      "expected": [
+        "gain",
+        "loss"
+      ],
+      "found": [
+        "gain",
+        "loss"
+      ],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "fit": [
+        {
+          "gain": -1.6988002232142847,
+          "offset_v": -2.220446049250313e-16
+        },
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": -2.220446049250313e-16
+        },
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": -2.220446049250313e-16
+        },
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": -2.220446049250313e-16
+        }
+      ]
+    },
+    "clean": {
+      "expected": [],
+      "found": [],
+      "missed": [],
+      "extra": [],
+      "passed": true,
+      "fit": [
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": 0.0
+        },
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": -2.220446049250313e-16
+        },
+        {
+          "gain": -2.1246512276785707,
+          "offset_v": -2.220446049250313e-16
+        },
+        {
+          "gain": -2.1246512276785703,
+          "offset_v": 0.0
+        }
+      ]
+    }
+  }
+}

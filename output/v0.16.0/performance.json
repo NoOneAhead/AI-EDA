@@ -1,0 +1,353 @@
+{
+  "sha256": "b078625fa0a9a0222b1f3e1c67af7b9b9254431b03bc0f315e5779f172323bbc",
+  "exe_bytes": 7294464,
+  "os": "Windows-11-10.0.26300-SP0",
+  "architecture": "AMD64",
+  "real": {
+    "A": {
+      "placed": 97,
+      "assembly_us": 484364,
+      "place_parse_us": 58221,
+      "route_check_us": 225350,
+      "attempts": 1,
+      "export": {
+        "ms": 3225.66180001013,
+        "peak_bytes": 46215168,
+        "output_bytes": 633,
+        "exit": 0
+      },
+      "mcp": {
+        "architecture": {
+          "n": 10,
+          "p50": 1115.0,
+          "p95": 1740
+        },
+        "electrical": {
+          "n": 10,
+          "p50": 184.5,
+          "p95": 224
+        },
+        "allocation": {
+          "n": 10,
+          "p50": 258.0,
+          "p95": 413
+        },
+        "compose": {
+          "n": 10,
+          "p50": 21270.0,
+          "p95": 24574
+        },
+        "total": {
+          "n": 10,
+          "p50": 23235.0,
+          "p95": 26745
+        },
+        "ms": {
+          "n": 10,
+          "p50": 23.7797,
+          "p95": 27.294
+        },
+        "out_bytes": {
+          "n": 10,
+          "p50": 662.0,
+          "p95": 663
+        }
+      },
+      "peak_bytes": 7057408
+    },
+    "B": {
+      "placed": 67,
+      "assembly_us": 485973,
+      "place_parse_us": 41581,
+      "route_check_us": 95321,
+      "attempts": 1,
+      "export": {
+        "ms": 2544.200999982422,
+        "peak_bytes": 37822464,
+        "output_bytes": 657,
+        "exit": 0
+      },
+      "mcp": {
+        "architecture": {
+          "n": 10,
+          "p50": 1068.0,
+          "p95": 1247
+        },
+        "electrical": {
+          "n": 10,
+          "p50": 134.0,
+          "p95": 148
+        },
+        "allocation": {
+          "n": 10,
+          "p50": 246.0,
+          "p95": 277
+        },
+        "compose": {
+          "n": 10,
+          "p50": 11152.5,
+          "p95": 13500
+        },
+        "total": {
+          "n": 10,
+          "p50": 13001.5,
+          "p95": 15467
+        },
+        "ms": {
+          "n": 10,
+          "p50": 13.38275,
+          "p95": 15.8447
+        },
+        "out_bytes": {
+          "n": 10,
+          "p50": 686.0,
+          "p95": 687
+        }
+      },
+      "peak_bytes": 6561792
+    },
+    "C": {
+      "placed": 157,
+      "assembly_us": 1126466,
+      "place_parse_us": 106277,
+      "route_check_us": 502871,
+      "attempts": 2,
+      "export": {
+        "ms": 7945.194200001424,
+        "peak_bytes": 63086592,
+        "output_bytes": 644,
+        "exit": 0
+      },
+      "mcp": {
+        "architecture": {
+          "n": 10,
+          "p50": 1119.0,
+          "p95": 1216
+        },
+        "electrical": {
+          "n": 10,
+          "p50": 237.5,
+          "p95": 245
+        },
+        "allocation": {
+          "n": 10,
+          "p50": 253.5,
+          "p95": 303
+        },
+        "compose": {
+          "n": 10,
+          "p50": 33716.0,
+          "p95": 40423
+        },
+        "total": {
+          "n": 10,
+          "p50": 35862.0,
+          "p95": 42740
+        },
+        "ms": {
+          "n": 10,
+          "p50": 36.4989,
+          "p95": 43.5123
+        },
+        "out_bytes": {
+          "n": 10,
+          "p50": 674.0,
+          "p95": 675
+        }
+      },
+      "peak_bytes": 8286208
+    },
+    "E": {
+      "placed": 83,
+      "assembly_us": 431554,
+      "place_parse_us": 42115,
+      "route_check_us": 163936,
+      "attempts": 1,
+      "export": {
+        "ms": 3174.3848999904003,
+        "peak_bytes": 42164224,
+        "output_bytes": 633,
+        "exit": 0
+      },
+      "mcp": {
+        "architecture": {
+          "n": 10,
+          "p50": 743.5,
+          "p95": 1012
+        },
+        "electrical": {
+          "n": 10,
+          "p50": 163.5,
+          "p95": 186
+        },
+        "allocation": {
+          "n": 10,
+          "p50": 250.0,
+          "p95": 324
+        },
+        "compose": {
+          "n": 10,
+          "p50": 17288.0,
+          "p95": 19773
+        },
+        "total": {
+          "n": 10,
+          "p50": 18878.5,
+          "p95": 21450
+        },
+        "ms": {
+          "n": 10,
+          "p50": 19.33865,
+          "p95": 21.9334
+        },
+        "out_bytes": {
+          "n": 10,
+          "p50": 662.0,
+          "p95": 664
+        }
+      },
+      "peak_bytes": 6828032
+    }
+  },
+  "synthetic": {
+    "50": {
+      "place": {
+        "ms": 16.290700004901737,
+        "peak_bytes": 2088960,
+        "output_bytes": 1129,
+        "exit": 0,
+        "parts": 50,
+        "nets": 50,
+        "status": "placed"
+      },
+      "eval": {
+        "ms": 19.612600008258596,
+        "peak_bytes": 2088960,
+        "output_bytes": 512,
+        "exit": 0,
+        "parts": 50,
+        "nets": 50,
+        "status": "candidate"
+      }
+    },
+    "100": {
+      "place": {
+        "ms": 55.68910000147298,
+        "peak_bytes": 4919296,
+        "output_bytes": 2217,
+        "exit": 0,
+        "parts": 100,
+        "nets": 100,
+        "status": "placed"
+      },
+      "eval": {
+        "ms": 70.96489999094047,
+        "peak_bytes": 8077312,
+        "output_bytes": 515,
+        "exit": 0,
+        "parts": 100,
+        "nets": 100,
+        "status": "candidate"
+      }
+    },
+    "250": {
+      "place": {
+        "ms": 264.78289999067783,
+        "peak_bytes": 5201920,
+        "output_bytes": 5647,
+        "exit": 0,
+        "parts": 250,
+        "nets": 250,
+        "status": "placed"
+      },
+      "eval": {
+        "ms": 343.54329999769107,
+        "peak_bytes": 10944512,
+        "output_bytes": 515,
+        "exit": 0,
+        "parts": 250,
+        "nets": 250,
+        "status": "candidate"
+      }
+    },
+    "500": {
+      "place": {
+        "ms": 1034.836600010749,
+        "peak_bytes": 5742592,
+        "output_bytes": 11596,
+        "exit": 0,
+        "parts": 500,
+        "nets": 500,
+        "status": "placed"
+      },
+      "eval": {
+        "ms": 1340.809299988905,
+        "peak_bytes": 15659008,
+        "output_bytes": 518,
+        "exit": 0,
+        "parts": 500,
+        "nets": 500,
+        "status": "candidate"
+      }
+    },
+    "1000": {
+      "place": {
+        "ms": 10.325599985662848,
+        "peak_bytes": 2097152,
+        "output_bytes": 174,
+        "exit": 1,
+        "error": "{\"code\":\"E_LIMIT\",\"error\":\"E_LIMIT 512 parts or active grid memory budget\",\"hint\":\"Check the referenced declaration, identifiers and units\",\"location\":null,\"status\":\"error\"}\n"
+      }
+    }
+  },
+  "edit": [
+    {
+      "ms": 558.4061,
+      "reused": 0,
+      "nets": 45,
+      "geometry": {
+        "hard": "pass",
+        "soft_penalty_um": 0
+      },
+      "voltage": 3.297798835956276,
+      "dc": {
+        "v:ADC0": 2.3938737706131263,
+        "v:ADC1": 1.897889160305901,
+        "v:ADC2": 1.401904549998676,
+        "v:ADC3": 0.9059199396914505
+      }
+    },
+    {
+      "ms": 363.562,
+      "reused": 45,
+      "nets": 45,
+      "geometry": {
+        "hard": "pass",
+        "soft_penalty_um": 0
+      },
+      "voltage": 3.297798835956276,
+      "dc": {
+        "v:ADC0": 2.3937947140157205,
+        "v:ADC1": 1.897862813076432,
+        "v:ADC2": 1.401930912137144,
+        "v:ADC3": 0.9059990111978552
+      }
+    },
+    {
+      "ms": 542.8056,
+      "reused": 0,
+      "nets": 45,
+      "geometry": {
+        "hard": "pass",
+        "soft_penalty_um": 0
+      },
+      "voltage": 3.297798835956276,
+      "dc": {
+        "v:ADC0": 2.3937947140157205,
+        "v:ADC1": 1.897862813076432,
+        "v:ADC2": 1.401930912137144,
+        "v:ADC3": 0.9059990111978552
+      }
+    }
+  ]
+}
