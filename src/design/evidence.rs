@@ -101,6 +101,7 @@ pub fn verify(dir: &Path) -> Res<Value> {
                 | "0.14.0"
                 | "0.15.0"
                 | "0.16.0"
+                | "0.17.0"
         )
     );
     if seal["files"] != tree(dir)? || (!legacy && seal["version"] != env!("CARGO_PKG_VERSION")) {

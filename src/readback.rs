@@ -14,12 +14,19 @@ fn number(s: &str) -> Res<i32> {
     s.parse().map_err(|_| "E_CAM integer overflow".into())
 }
 fn decimal(s: &str) -> Res<i32> {
+    parse_mm(s, 200)
+}
+fn parse_mm(s: &str, max_mm: i32) -> Res<i32> {
     let (a, b) = s.split_once('.').ok_or("E_CAM expected decimal mm")?;
     let a = number(a)?;
-    if a > 200 || b.len() != 3 {
+    if b.len() != 3 {
         return Err("E_CAM expected three decimal places".into());
     }
-    Ok(a * 1000 + number(b)?)
+    let fraction = number(b)?;
+    if a > max_mm || a == max_mm && fraction != 0 {
+        return Err("E_CAM dimension exceeds limit".into());
+    }
+    Ok(a * 1000 + fraction)
 }
 fn xy(s: &str, nc: bool) -> Res<Pt> {
     let (x, y) = s
@@ -28,10 +35,10 @@ fn xy(s: &str, nc: bool) -> Res<Pt> {
         .ok_or("E_CAM expected XY")?;
     let read = |v| {
         if nc {
-            decimal(v)
+            parse_mm(v, 500)
         } else {
             let nm = number(v)?;
-            if nm % 1000 != 0 || nm > 200000000 {
+            if nm % 1000 != 0 || nm > 500000000 {
                 return Err("E_CAM position outside micrometre grid".into());
             }
             Ok(nm / 1000)
@@ -431,4 +438,16 @@ pub fn verify(b: &Board, files: &Files) -> Res<Vec<i32>> {
         crate::fab::compare_physical(&actual, files)?;
     }
     Ok(lengths)
+}
+
+#[test]
+fn long_board_coordinates_are_distinct_from_tool_diameters() {
+    assert_eq!(xy("X493.125Y500.000", true).unwrap(), Pt(493125, 500000));
+    assert_eq!(
+        xy("X493125000Y500000000", false).unwrap(),
+        Pt(493125, 500000)
+    );
+    assert!(xy("X500.001Y0.000", true).is_err());
+    assert!(xy("X500000001Y0", false).is_err());
+    assert!(decimal("400.000").is_err());
 }

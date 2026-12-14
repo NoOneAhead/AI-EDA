@@ -330,21 +330,7 @@ pub fn hash(s: &str) -> String {
     format!("{:x}", Sha256::digest(s.as_bytes()))
 }
 
-// All outputs are built and checked before writing. Refuse to overlay any
-// existing directory and write the manifest last so interrupted jobs fail closed.
-pub(crate) fn render(d: &Design, source: &str, views: bool) -> Res<Files> {
-    if !d.board.mech.spec.is_null() {
-        return Err(
-            "E_MANUFACTURING use manufacture FILE JSON --out DIR for process-aware CAM".into(),
-        );
-    }
-    let replay;
-    let source = if d.work.mode == "local" || d.work.mode == "logic" {
-        replay = crate::edit::replay(source, &d.board)?;
-        &replay
-    } else {
-        source
-    };
+fn copper_files(d: &Design) -> Files {
     let mut files = Files::new();
     let count = d.board.stack.count();
     for (i, name) in CAM.iter().enumerate() {
@@ -360,6 +346,33 @@ pub(crate) fn render(d: &Design, source: &str, views: bool) -> Res<Files> {
     for l in 2..count {
         files.insert(copper_name(l, count), film(d, 0, l));
     }
+    files
+}
+pub(crate) fn audit(d: &Design) -> Res<()> {
+    let lengths = readback::verify(&d.board, &copper_files(d))?;
+    if d.board.electrical.active() && lengths != crate::erc::measure_design(d)? {
+        return Err("E_BYPASS_ROUTE readback mismatch".into());
+    }
+    Ok(())
+}
+
+// All outputs are built and checked before writing. Refuse to overlay any
+// existing directory and write the manifest last so interrupted jobs fail closed.
+pub(crate) fn render(d: &Design, source: &str, views: bool) -> Res<Files> {
+    if !d.board.mech.spec.is_null() {
+        return Err(
+            "E_MANUFACTURING use manufacture FILE JSON --out DIR for process-aware CAM".into(),
+        );
+    }
+    let replay;
+    let source = if matches!(d.work.mode, "local" | "logic" | "global_reroute") {
+        replay = crate::edit::replay(source, &d.board)?;
+        &replay
+    } else {
+        source
+    };
+    let mut files = copper_files(d);
+    let count = d.board.stack.count();
     files.insert("F_Silk.gbr".into(), silk(&d.board));
     files.insert(
         "stackup.json".into(),

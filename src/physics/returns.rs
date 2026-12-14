@@ -7,7 +7,7 @@ struct Film {
     pitch: i32,
 }
 impl Film {
-    fn path(&self, a: Pt, z: Pt, margin: i32) -> Option<(f64, f64)> {
+    fn path(&self, a: Pt, z: Pt, margin: i32) -> Result<(f64, f64), &'static str> {
         let h = self.pitch;
         let nx = self.nx as i32;
         let ny = (self.grid.len() / self.nx) as i32;
@@ -31,8 +31,8 @@ impl Film {
             }
             best
         };
-        let src = nearest(a)?;
-        let dst = nearest(z)?;
+        let src = nearest(a).ok_or("no_launch_copper")?;
+        let dst = nearest(z).ok_or("no_destination_copper")?;
         let mut dist = std::collections::HashMap::new();
         dist.insert(src, 0i32);
         let heuristic = |p: Pt| {
@@ -43,7 +43,7 @@ impl Film {
         let mut todo = BinaryHeap::from([Reverse((heuristic(src), 0, src))]);
         while let Some(Reverse((_, v, p))) = todo.pop() {
             if p == dst {
-                return Some((
+                return Ok((
                     v as f64 * h as f64 / 1000.,
                     ((v - heuristic(src)) as f64 * h as f64 / 1000.).max(0.),
                 ));
@@ -52,7 +52,7 @@ impl Film {
                 continue;
             }
             if dist.len() > 30000 {
-                return None;
+                return Err("search_limit");
             }
             for i in -1..=1 {
                 for j in -1..=1 {
@@ -72,7 +72,7 @@ impl Film {
                 }
             }
         }
-        None
+        Err("split_or_detour_over_5mm")
     }
 }
 pub(super) fn run(d: &Design, q: &Value) -> V {
@@ -86,6 +86,8 @@ pub(super) fn run(d: &Design, q: &Value) -> V {
     let mut films = BTreeMap::new();
     let mut data = Vec::new();
     let mut counts = BTreeMap::new();
+    let mut reasons = BTreeMap::new();
+    let mut region_paths = 0;
     let (mut peak, mut max_loop, mut area) = (0f64, 0f64, 0.);
     let mut transitions = vec![];
     for (net, route) in &d.routes {
@@ -108,24 +110,51 @@ pub(super) fn run(d: &Design, q: &Value) -> V {
         if q.get("net").is_some() && q["net"] != n {
             continue;
         }
-        let net = b.stack.copper[k - 1]
+        let primary = b.stack.copper[k - 1]
             .plane
             .as_deref()
             .ok_or("E_REFERENCE plane")?;
-        if (films.len() + 1) * nx * ny > 48000000 {
-            return Err(invalid("reference film budget"));
+        let mut net = primary;
+        let mut path = Err("unknown");
+        let mut evidence = vec![];
+        let regions = d
+            .regions
+            .iter()
+            .filter(|r| r.spec.layer == k && r.spec.net != primary && r.spec.net != n)
+            .map(|r| r.spec.net.as_str())
+            .collect::<BTreeSet<_>>();
+        for candidate in std::iter::once(primary).chain(regions) {
+            if candidate != primary
+                && (path.is_ok() && net == primary
+                    || b.stack.paths.get(&n).is_some_and(|v| v.reference.is_some()))
+            {
+                break;
+            }
+            if !films.contains_key(&(k, candidate)) && (films.len() + 1) * nx * ny > 48000000 {
+                return Err(invalid("reference film budget"));
+            }
+            let f = films.entry((k, candidate)).or_insert_with(|| {
+                let mut grid = vec![0; nx * ny];
+                for s in ir::shapes(d, candidate, k) {
+                    mesh::paint(&mut grid, nx, h, s, 1)
+                }
+                for (p, dia) in ir::holes(d, candidate) {
+                    mesh::paint(&mut grid, nx, h, Shape::circle(p, dia), 0)
+                }
+                Film { nx, grid, pitch: h }
+            });
+            let trial = f.path(a, z, 5000);
+            evidence.push(json!([candidate, trial.err().unwrap_or("connected")]));
+            if candidate == primary
+                || trial.is_ok_and(|(_, dv)| path.is_err() || path.is_ok_and(|(_, old)| dv < old))
+            {
+                net = candidate;
+                path = trial
+            }
         }
-        let f = films.entry(k).or_insert_with(|| {
-            let mut grid = vec![0; nx * ny];
-            for s in ir::shapes(d, net, k) {
-                mesh::paint(&mut grid, nx, h, s, 1)
-            }
-            for (p, dia) in ir::holes(d, net) {
-                mesh::paint(&mut grid, nx, h, Shape::circle(p, dia), 0)
-            }
-            Film { nx, grid, pitch: h }
-        });
-        let path = f.path(a, z, 5000);
+        if net != primary {
+            region_paths += 1
+        }
         let via = d.routes[&n].vias.iter().find(|&&v| v == a || v == z);
         let nearest = via.and_then(|&v| {
             ir::holes(d, net)
@@ -135,16 +164,27 @@ pub(super) fn run(d: &Design, q: &Value) -> V {
                 .map(|v| (v as f64).sqrt())
         });
         let category = match path {
-            Some((_, dv)) if dv <= 500. => "nearby",
+            Ok((_, dv)) if dv <= 500. => "nearby",
             _ if nearest.is_some_and(|v| v > 1500.) && b.stack.copper[k - 1].ground => {
                 "check_stitch"
             }
-            Some(_) => "check_reroute",
-            None => "unresolved",
+            Ok(_) => "check_reroute",
+            Err(_) => "unresolved",
         };
         *counts.entry(category).or_insert(0usize) += 1;
         let mut summary = json!({"net":n,"layer":l,"ref":k,"a":point(a),"b":point(z),"action":category,"near_via_um":nearest});
-        if let Some((len, dv)) = path {
+        let reason = path.err().unwrap_or(if net != primary {
+            "separate_zone_needs_ac_return"
+        } else if b.stack.copper[k - 1].ground {
+            "ground_path"
+        } else {
+            "supply_needs_ac_return"
+        });
+        *reasons.entry(reason).or_insert(0usize) += 1;
+        summary["reason"] = json!(reason);
+        summary["reference_net"] = json!(net);
+        summary["trials"] = json!(evidence);
+        if let Ok((len, dv)) = path {
             let separation = b.stack.distance(l, k) as f64;
             let length = (a.d2(z) as f64).sqrt();
             let surface = length * (separation + dv * 0.5);
@@ -164,7 +204,7 @@ pub(super) fn run(d: &Design, q: &Value) -> V {
             .partial_cmp(&a["excess_um"].as_f64())
             .unwrap()
     });
-    let mut r = json!({"level":1,"metrics":{"all_interruptions":old["interrupted"],"selected":data.len(),"ref_changes":transitions.len(),"max_extra_um":peak,"loop_proxy_h":max_loop,"sum_proxy_mm2":area*1e-6},"classification":counts,"electrical_risk":"unknown","scope":"all geometric cuts, nearest available contacts within 6 pixels, 8-way copper paths <=5 mm excess. Extra distance area and wide-plate L are screening proxies only. No current distribution or waveform."});
+    let mut r = json!({"level":1,"metrics":{"all_interruptions":old["interrupted"],"selected":data.len(),"ref_changes":transitions.len(),"max_extra_um":peak,"loop_proxy_h":max_loop,"sum_proxy_mm2":area*1e-6},"classification":counts,"alternate_region_paths":region_paths,"reasons":reasons,"electrical_risk":"unknown","scope":"all geometric cuts, nearest available contacts within 6 pixels, 8-way copper paths <=5 mm excess. Extra distance area and wide-plate L are screening proxies only. Separate copper nets never joined. Supply as AC reference unverified. No current distribution or waveform."});
     if q["detail"] == true {
         r["transitions"] = Value::Array(transitions)
     } else {

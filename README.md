@@ -1,8 +1,25 @@
-# AI-EDA 0.17.0
+# AI-EDA 0.18.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.17.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.18.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+
+## 0.18 · PCB 自动布局、增量布线与物理优化
+
+从[六层板离线审查页](output/v0.18.0/index.html)查看 305 处中断、三档电源网格和局部编辑。下载便携包后直接打开该文件，或在解压根目录运行 PowerShell 7。
+
+```powershell
+./dist/aieda.exe profile examples/pcb18/auto1000.board
+./dist/aieda.exe pcb output/v0.17.0/4ch/system.board '{}'
+./dist/aieda.exe pcb output/v0.17.0/4ch/system.board '{"op":"optimize","seed":"X0_U","steps":4,"lock":["U1"],"objectives":["vias","interruptions","length_um"]}'
+```
+
+- 使用 `placement=escape` 预留出线空间，同一八通道 0 号输入的六网拥塞得以解除。新方案增加过孔与模拟路径差异。原失败和成功方案都保留。千件合成板有 700 个器件由引擎在分区内自动放置，其余连接器和测试点固定。
+- 局部编辑会保留无关走线，重新检查整板。四个历史移动都能使用合法性预览。默认规范模式继续检查确定性。CLI 预览与 MCP 分支支持指定网重布、比较候选、检查约束、复算物理工况及显式提交与撤销。
+- 三档六层板直流模型均通过代数检查，离散误差仍需评估。192 处原未决位置已找到邻近电源铜路径，交流参考仍待验证。六层样板厚度触发制造阻断。所有工程均未进行本版实物验证。
+- 产品范围聚焦硬件。采集器导出 `interfaces.json`，保留旧 `firmware.json` 契约。只提供引脚、外设、DMA、采样与接口条件，供外部 Agent 消费。无嵌入式代码生成器、编译器或 CPU 仿真器。
+
+[架构与算法](docs/architecture-018.md) · [CLI 和 MCP](docs/protocol-018.md) · [五组工程](docs/boards-018.md) · [性能和误差](docs/performance-018.md) · [复现验证](docs/verification-018.md) · [已知限制](docs/limits-018.md)
 
 ## 0.17 · 模块、产品族与增量构建
 

@@ -227,6 +227,14 @@ def runs():
                     historic = read(type(OUT)("output/v0.16.0") / old / "system.json")
                     for name in ["nets", "source", "bom"]:
                         assert historic["net"][name] == r["net"][name], k
+                    # Project the sealed v0.16 scan onto the additive hardware
+                    # contract with the independent mux table. Compare every
+                    # historical field, including the logical scan permutation.
+                    if (path / "interfaces.json").is_file():
+                        table = read("library/mux/STM32F103C8T6.json")
+                        mux = {f["pins"][0]: int(f["unit"][3:]) for f in table["groups"]["adc"]}
+                        for row in historic["analysis"]["adc"]["scan"]:
+                            row["physical"] = mux[row["pin"]]
                     assert (
                         historic["analysis"] == r["analysis"] and historic["fw"] == fw
                     )

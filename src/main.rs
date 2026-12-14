@@ -22,6 +22,7 @@ mod mcp;
 mod mfg;
 mod model;
 mod modules;
+mod pcb;
 mod physics;
 mod place;
 mod quality;
@@ -44,7 +45,7 @@ use std::{
     process::ExitCode,
 };
 
-const USAGE: &str = "aieda family [OP] JSON | system [OP] JSON | experiment [OP] JSON | assembly JSON | review JSON | design_job DIR JSON | manufacture FILE JSON [--out DIR] | manufacturing_verify DIR | supply JSON_OR_FILE_OR_STDIN | component JSON | design FILE.intent [JSON] | generate FILE.intent [JSON] --out NEW_DIR | designcheck DIR | field JSON | physics FILE JSON | sim FILE [JSON] | simout FILE JSON NEW_DIR | simcheck DIR | synthesize JSON | spec [analog|mcu] | catalog [list|seal MPN|MPN [FIELD]] | footprint SPEC [ROT] | erc FILE | place FILE | eval FILE | profile FILE | stack FILE | quality FILE | space FILE JSON | repair FILE | analyze FILE | edit FILE JSON | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to place, eval, inspect, physics or export to replay a candidate.";
+const USAGE: &str = "aieda family [OP] JSON | system [OP] JSON | experiment [OP] JSON | assembly JSON | review JSON | design_job DIR JSON | manufacture FILE JSON [--out DIR] | manufacturing_verify DIR | supply JSON_OR_FILE_OR_STDIN | component JSON | design FILE.intent [JSON] | generate FILE.intent [JSON] --out NEW_DIR | designcheck DIR | field JSON | physics FILE JSON | sim FILE [JSON] | simout FILE JSON NEW_DIR | simcheck DIR | synthesize JSON | spec [analog|mcu] | catalog [list|seal MPN|MPN [FIELD]] | footprint SPEC [ROT] | erc FILE | place FILE | eval FILE | profile FILE | stack FILE | quality FILE | pcb FILE JSON | space FILE JSON | repair FILE | analyze FILE | edit FILE JSON | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to place, eval, inspect, physics or export to replay a candidate.";
 fn cli(args: &[String]) -> Res<Value> {
     let read = |file: &str| -> Res<String> {
         let limit = if args.first().is_some_and(|v| {
@@ -292,6 +293,20 @@ fn cli(args: &[String]) -> Res<Value> {
             let mut v = new.summary();
             v["delta"] = new.diff(&old);
             Ok(v)
+        }
+        [cmd, file, arg] if cmd == "pcb" => {
+            let stdin;
+            let q: Value = serde_json::from_str(if arg == "-" {
+                stdin = read("-")?;
+                &stdin
+            } else {
+                arg
+            })
+            .map_err(|e| format!("E_QUERY {e}"))?;
+            if q["commit"] == true {
+                return Err("E_PCB commit requires MCP base".into());
+            }
+            Ok(pcb::run(&std::rc::Rc::new(load(file)?), &q)?.0)
         }
         [cmd, file, q] if cmd == "space" => space::query(
             &load(file)?,

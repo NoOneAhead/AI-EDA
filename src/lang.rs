@@ -24,7 +24,7 @@ pub(crate) fn ident(s: &str) -> Res<String> {
 pub(crate) fn dimension(s: &str) -> Res<i32> {
     measure(s, 200)
 }
-fn measure(s: &str, limit: i32) -> Res<i32> {
+pub(crate) fn measure(s: &str, limit: i32) -> Res<i32> {
     let err = || format!("E_UNIT expected 0..{limit}mm with at most 3 decimal places: {s:?}");
     let number = s.trim().strip_suffix("mm").ok_or_else(err)?;
     let (a, b) = number.split_once('.').unwrap_or((number, ""));
@@ -122,6 +122,7 @@ fn parse_rules(s: &str) -> Res<Rules> {
                     .ok_or("E_RULE heuristic percent 100..500")?
             }
             "cluster" if v == "bypass" => r.clustered = true,
+            "placement" if v == "escape" => r.escape = true,
             "strategy" => {
                 r.optimize = match v {
                     "balanced" => true,

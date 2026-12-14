@@ -348,7 +348,63 @@ impl History {
                 .find(|e| !cold && e.dag[stage]["hash"] == dag[stage]["hash"])
         };
         let src = s(&r["net"]["source"]);
-        let snap = if let Some(e) = cached("drc") {
+        // A legal alternate must never alias a canonical checkpoint.
+        let legal = q["equivalence"] == "legal";
+        ensure(
+            q.get("equivalence").is_none() || legal || q["equivalence"] == "canonical",
+            "unknown equivalence",
+        )?;
+        if legal {
+            ensure(
+                q["preview"] == true && op == "build" && !cold && previous.is_some(),
+                "legal requires build preview and parent",
+            )?;
+        }
+        let alternate = if legal {
+            let old = previous.unwrap();
+            let mut a = old.source.clone();
+            let mut z = d.clone();
+            a.as_object_mut().unwrap().remove("moves");
+            z.as_object_mut().unwrap().remove("moves");
+            ensure(
+                a == z
+                    && old.source["moves"]
+                        .as_object()
+                        .is_none_or(|m| m.keys().all(|k| d["moves"].get(k).is_some())),
+                "legal preview requires pose-only delta",
+            )?;
+            let edits = d["moves"]
+                .as_object()
+                .ok_or("E_EDIT missing moves")?
+                .iter()
+                .filter(|(id, v)| old.source["moves"][*id] != **v)
+                .map(|(id, p)| json!({"id":id,"at_um":[p[0],p[1]],"rot":p[2]}))
+                .collect();
+            match old.snap.edit(&V::Array(edits)) {
+                Ok(mut fresh) => {
+                    let mut lines = fresh.code.lines().collect::<Vec<_>>();
+                    let mut target = src.lines().collect::<Vec<_>>();
+                    lines.sort_unstable();
+                    target.sort_unstable();
+                    ensure(lines == target, "local source mismatch")?;
+                    fresh.code = src.to_owned();
+                    executed.extend(["pose_delta", "route_delta", "drc", "erc", "cam_readback"]);
+                    timing["local"] =
+                        json!({"cost":fresh.cost(),"diff":fresh.diff(&old.snap),"audit":true});
+                    Some(Rc::new(fresh))
+                }
+                Err(e) => {
+                    timing["local"] = json!({"error":e,"fallback":true});
+                    None
+                }
+            }
+        } else {
+            None
+        };
+        let distinct = alternate.is_some();
+        let snap = if let Some(alt) = alternate {
+            alt
+        } else if let Some(e) = cached("drc") {
             hits.extend(["placement", "routing", "copper", "drc", "erc"]);
             e.snap.clone()
         } else {
@@ -361,7 +417,7 @@ impl History {
             // retained net has been ripped up. Do not publish that alternate layout
             // under the canonical key. The explicit local experiment pays for both.
             if let Some(old) =
-                prior.filter(|old| q["local"] == true && old.board.pads != board.pads)
+                prior.filter(|old| !legal && q["local"] == true && old.board.pads != board.pads)
             {
                 let mut times = json!({});
                 let candidate = crate::route::timed(board.clone(), Some(old), &mut times);
@@ -407,10 +463,15 @@ impl History {
             }
         };
         let g = snap.summary();
-        let digest = if let Some(e) = cached("drc") {
+        let digest = if let Some(e) = cached("drc").filter(|_| !distinct) {
             s(&e.report["geometry_hash"]).to_owned()
         } else {
             geometry(&snap)
+        };
+        let rev = if distinct {
+            key(&json!([rev, digest]))
+        } else {
+            rev
         };
         ensure(snap.code == src, "geometry key mismatch")?;
         let mut cfg = d.get("manufacture").cloned().unwrap_or(json!({}));

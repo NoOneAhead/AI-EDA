@@ -151,9 +151,10 @@ def package(dest):
     read = lambda p: json.loads((ROOT / root / p).read_bytes())
     records = read('products.json')
     engine = hashlib.sha256(binary).hexdigest()
-    assert records['engine'] == read('performance.json')['exe'] == engine
-    assert read('incremental.json')['engine'] == read('eco.json')['engine'] == engine
-    assert read('cases.json')['sha256'] == engine and len(records['runs']) == 16
+    historical='3b26c2e4de8544ba5dba56940d073cd008c611fd6dda5c157c1e4fe4592b3668'
+    assert records['engine'] == read('performance.json')['exe'] == historical
+    assert read('incremental.json')['engine'] == read('eco.json')['engine'] == historical
+    assert read('cases.json')['sha256'] == historical and len(records['runs']) == 16
     evidence = {'products.json', 'engineering.json', 'migration.json', 'cases.json',
                 'incremental.json', 'performance.json', 'eco.json', 'index.html', 'development.json'}
     for key in [*records['runs'], 'chain']:
@@ -172,6 +173,38 @@ def package(dest):
     if evidence != actual:
         raise ValueError('unexpected family files ' + str(actual ^ evidence))
     patterns.extend((root / p).as_posix() for p in sorted(evidence))
+    root = Path('output/v0.18.0')
+    assert read('bench.json')['current']['engine']==engine==read('cases.json')['engine']==read('edits.json')['engine']
+    assert read('bench.json')['previous']['engine']==historical
+    assert read('cases.json')['total']==read('cases.json')['passed']>=200
+    assert read('hardware.json')['engine']==engine and read('hardware.json')['history']['count']==198
+    sealed = read('hardware.json')['sealed_revisions']
+    assert set(sealed) == set(json.loads((ROOT/JOBS/'engineering.json').read_bytes())['cases'])
+    assert sealed['edge-25'] == json.loads((ROOT/'examples/review/edge-conflict.json').read_bytes())['revision']
+    assert read('4ch.json')['engine']==engine==read('8ch.json')['engine']
+    for case in ('4ch.json','8ch.json'):
+        report = read(case)
+        assert report['rollback'] and report['stale_rejected']
+        assert all(c['verify']['status']=='exact_replay' for c in report['placement'])
+    for scale in ('250','500','1000'):
+        trials = read('stress.json')[scale]['regional']
+        assert len(trials)==6
+        assert any(t['kinds']=='UABCDEF' and t['policy']=='escape'
+                   and t.get('independent_holes') and t['verify']['status']=='pass' for t in trials)
+    cuts = read('returns.json')['current']['cuts']
+    assert len(cuts)==305 and sum(c['was']=='unresolved' for c in cuts)==192
+    assert hashlib.sha256((ROOT/'examples/pcb18/gates.json').read_bytes()).hexdigest()==read('cases.json')['gates']
+    for name,sha in json.loads((ROOT/'examples/pcb18/gates.json').read_bytes())['inputs'].items():
+        if Path(name).is_absolute() or '..' in Path(name).parts:raise ValueError(name)
+        assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==sha
+    for stem in ['structures','common','edits','cases','engineer','hardware','report']:
+        patterns.append('experiments/'+stem+'_018.py')
+    for name in ['gates.json','cross.board','pair.board','250.board','500.board','1000.board','auto1000.board']:
+        patterns.append('examples/pcb18/'+name)
+    artifacts={v+'.json'for v in ('bench','cases','returns','edits','stress','4ch','8ch','f405','hardware')}|{'index.html'}
+    if {x.relative_to(ROOT/root).as_posix()for x in (ROOT/root).rglob('*') if x.is_file()}!=artifacts:
+        raise ValueError('Unexpected physical verification files')
+    patterns.extend((root/p).as_posix()for p in sorted(artifacts))
     for pattern in patterns:
         paths = list(ROOT.glob(pattern))
         if not paths:
@@ -431,6 +464,15 @@ def smoke(archive, work):
     a, b, c = [json.loads(json.loads(line)['result']['content'][0]['text']) for line in rows[-3:]]
     assert a['rev'] == b['rev'] == sample['rev'] and c['rev'] != a['rev']
     assert a['geometry'] == b['value'] == c['geometry'] and 'routing' in c['hits']
+    demo=bundle/'examples/pcb18'
+    assert json.loads(run(exe,'eval',demo/'pair.board'))['vias']==4
+    assert json.loads(run(exe,'eval',demo/'1000.board'))['parts']==1000
+    auto = json.loads(run(exe,'eval',demo/'auto1000.board'))
+    assert auto['parts']==1000 and auto['constraints']['hard']=='pass'
+    assert json.loads(run(exe,'pcb',demo/'cross.board','{}'))['analog_max_um']>0
+    assert (bundle/'build/portable-controller/interfaces.json').is_file()
+    assert not any(p.suffix.lower() in ('.elf','.hex','.c','.h','.o')or 'firmware' in p.parts for p in bundle.rglob('*'))
+    print('Physical PCB, paired layer changes, cross-domain link, controller interface and 1000 parts passed')
     print('Portable product derivatives, gateway, three CAM replays and incremental MCP passed')
     print('Four sealed systems verified, fresh scanner export and MCP budget passed')
     print('Portable lab CLI, seven probe fixture, simulated transcript, fault, report, overlay revalidation and MCP replay passed')

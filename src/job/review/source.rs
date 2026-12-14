@@ -367,7 +367,32 @@ fn board(p: &mut Project, solve: bool) -> Res<()> {
         json!({"size":[b.size.0,b.size.1],"name":b.name}),
     );
     p.row("stack/board", b.stack.report());
-    p.row("rule/routing",json!({"width":r.width,"grid":r.grid,"gap":r.gap,"edge":r.edge,"via":r.via,"drill":r.drill,"configuration":format!("{r:?}"),"variant":b.variant}));
+    // The original review schema serialized Debug into revision keys. Freeze
+    // its representation explicitly. Opt-in placement is a separate field so
+    // adding a strategy cannot invalidate unrelated, sealed project revisions.
+    let configuration = format!(
+        "Rules {{ grid: {}, width: {}, gap: {}, edge: {}, via: {}, drill: {}, vias: {}, diagonal: {}, optimize: {}, clustered: {}, nodes: {:?}, time_ms: {:?}, mode: {}, via_cost: {}, heuristic: {} }}",
+        r.grid,
+        r.width,
+        r.gap,
+        r.edge,
+        r.via,
+        r.drill,
+        r.vias,
+        r.diagonal,
+        r.optimize,
+        r.clustered,
+        r.nodes,
+        r.time_ms,
+        r.mode,
+        r.via_cost,
+        r.heuristic
+    );
+    let mut rule = json!({"width":r.width,"grid":r.grid,"gap":r.gap,"edge":r.edge,"via":r.via,"drill":r.drill,"configuration":configuration,"variant":b.variant});
+    if r.escape {
+        rule["placement"] = json!("escape");
+    }
+    p.row("rule/routing", rule);
     for (k, x) in obj(&p.fields) {
         if k.starts_with("constraint/")
             || k.starts_with("bypass/")

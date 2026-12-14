@@ -29,6 +29,10 @@ pub fn export(q: &V, snap: &Rc<Snapshot>, report: &mut V) -> Res<()> {
         )?
     }
     if report["fw"].is_object() {
+        let interfaces = resources::contract(&snap.d.board, &report["fw"])?;
+        if !list(&interfaces["domains"]).is_empty() {
+            delivery::write(dir, "interfaces.json", &interfaces)?;
+        }
         delivery::write(dir, "firmware.json", &report["fw"])?
     }
     if q["assembly"] == true {
@@ -46,7 +50,9 @@ pub fn export(q: &V, snap: &Rc<Snapshot>, report: &mut V) -> Res<()> {
         delivery::write(dir, "mechanical.json", &scene)?;
         let dut =
             json!({"assembly":model,"lot":"offline","variant":"as-planned","serial":"virtual-01"});
-        let mut plan = crate::experiment::run(&json!({"op":"plan","dut":dut,"view":"full"}))?;
+        let mut plan = crate::experiment::run(
+            &json!({"op":"plan","dut":dut,"view":"full","contract":report["fw"]}),
+        )?;
         plan["active_test_nets"] = report["net"]["test"].clone();
         plan["excluded_unpopulated"] = report["dnp"].clone();
         if report["fw"]["adc"].is_array() {
@@ -106,7 +112,10 @@ fn variant(q: &V) -> Res<V> {
         "DNP projection of one copper board. Budget and mux are for populated parts. Unpopulated input stubs require review. No variant-specific PI claim."
     );
     let snap = Rc::new(Snapshot::build(s(&base["net"]["source"]).into(), None)?);
-    let request = json!({"assembly":true,"out":q["out"],"manufacture":{"dnp":omit}});
+    let mut test = snap.d.board.mech.spec["test"].clone();
+    test["assembled_only"] = json!(true);
+    test["nets"] = r["net"]["test"].clone();
+    let request = json!({"assembly":true,"out":q["out"],"manufacture":{"dnp":omit,"test":test}});
     export(&request, &snap, &mut r)?;
     Ok(
         json!({"status":r["status"],"assembly":r["assembly"],"dnp":omit.len(),"fixture":r["fixture"],"cam":r["cam"],"pcb":r["physical_source_sha256"],"active":r["fw"]["adc"],"hardware_verified":false}),

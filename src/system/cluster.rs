@@ -156,7 +156,7 @@ pub fn run(q: &V) -> Res<V> {
     let loads=(0..count).map(|i|json!({"pin":format!("N{i}_U2.IN"),"return":format!("N{i}_U2.GND"),"amps":peak/count as f64/num(&p["vin_v"])})).collect::<Vec<_>>();
     let mut cache = crate::physics::Cache::default();
     for pitch in [350, 250, 200, 180, 150] {
-        let boundary = json!({"op":"power","pitch_um":pitch,"temp_c":40.,"plating_um":20,"rails":[{"source":"N0_J1.1","return":"N0_J1.2","volts":p["vin_v"],"loads":loads}]});
+        let boundary = json!({"op":"power","adaptive":true,"pitch_um":pitch,"temp_c":40.,"plating_um":20,"rails":[{"source":"N0_J1.1","return":"N0_J1.2","volts":p["vin_v"],"loads":loads}]});
         match cache.request(Some(&snap), &boundary) {
             Ok(v) => {
                 report["pi"] = json!({"conditions":boundary,"results":v,"scope":"VIN + GND, all domain loads lumped at LDO inputs"});

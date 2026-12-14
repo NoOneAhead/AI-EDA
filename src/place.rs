@@ -156,6 +156,34 @@ impl Layout<'_> {
         } else {
             None
         };
+        // Local reservations are preferences. Do not let distant fanout pull
+        // the first IC against the edge of a regional placement window.
+        let escape = self.board.rules.escape;
+        let r = &self.board.rules;
+        let lane = 2 * (r.via + r.gap) + r.width;
+        let bounds = Shape {
+            lo,
+            hi,
+            radius: 0,
+            diagonal: 0,
+        };
+        let blockers: Vec<_> = self
+            .board
+            .constraints
+            .keep
+            .iter()
+            .filter(|(place, s)| escape && !*place && s.too_close(bounds, lane))
+            .map(|(_, s)| *s)
+            .collect();
+        let neighbours: Vec<_> = if escape {
+            self.bodies
+                .iter()
+                .map(|x| x.0)
+                .filter(|s| s.too_close(bounds, lane))
+                .collect()
+        } else {
+            vec![]
+        };
         let mut failure = String::new();
         for rot in if free {
             vec![0, 90, 180, 270]
@@ -171,7 +199,7 @@ impl Layout<'_> {
             let mut links = Vec::new();
             let mut future = vec![];
             for (name, pins, _) in wiring {
-                if name.is_none() {
+                if name.is_none() || (escape && pins.len() > 8) {
                     continue;
                 }
                 for pin in &pads {
@@ -279,7 +307,24 @@ impl Layout<'_> {
                             0
                         };
                         let spread = self.targets.get(&p.id).map_or(0, |z| at.d2(*z) * 64);
-                        let key = (score + preferred + orient + spread, at.d2(center), at);
+                        let mut key = (score + preferred + orient + spread, at.d2(center), at);
+                        if escape {
+                            // Non-negative additions allow pruning the costly clearance tests.
+                            if best.is_some_and(|prev| prev <= key) {
+                                continue;
+                            }
+                            let shape = body.shifted(at);
+                            let crowded = neighbours
+                                .iter()
+                                .filter(|s| shape.too_close(**s, lane))
+                                .count();
+                            let blocked = blockers.iter().any(|s| {
+                                pads.iter()
+                                    .any(|p| p.shape().shifted(at).too_close(*s, r.gap + r.width))
+                            });
+                            key.0 += i64::from(lane).pow(2)
+                                * (4 * crowded as i64 + 512 * i64::from(blocked));
+                        }
                         if best.is_some_and(|prev| prev <= key) {
                             continue;
                         }

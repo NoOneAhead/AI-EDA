@@ -66,7 +66,9 @@ pub fn plan(b: &Board, v: &Value, p: &Value, a: &[Mark]) -> Res<Value> {
                 added += i64::from(m.size.0) * i64::from(m.size.1)
             }
             let s = Shape::circle(m.at, dia);
-            let reason = if bore > 0 && (!flag(t, "crown", false)? || bore + 100 > dia) {
+            let reason = if t["assembled_only"] == true && dnp(v, id) {
+                "unpopulated"
+            } else if bore > 0 && (!flag(t, "crown", false)? || bore + 100 > dia) {
                 "requires_crown"
             } else if !tp && bore == 0 && !dnp(v, id) {
                 "assembled"

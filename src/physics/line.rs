@@ -30,6 +30,8 @@ struct Section {
     t: f64,
     h: f64,
     top: Option<f64>,
+    cover: Option<f64>,
+    cover_er: Option<f64>,
     er: f64,
     gap: Option<f64>,
     side: Option<f64>,
@@ -48,16 +50,29 @@ impl Section {
             h,
             er,
             top: extra("upper_um")?,
+            cover: extra("cover_um")?,
+            cover_er: extra("cover_er")?,
             gap: extra("gap_um")?,
             side: extra("coplanar_um")?,
             pitch: positive(real(q, "mesh_um", h / 12.)?, "mesh_um")?,
         };
         if !(1.0..=40.).contains(&er)
+            || s.cover.is_some() != s.cover_er.is_some()
+            || s.cover_er.is_some_and(|x| !(1.0..=40.).contains(&x))
+            || s.top.is_some() && s.cover.is_some()
             || t < 0.
-            || [Some(h), Some(w), s.top, s.side, s.gap, Some(s.pitch)]
-                .into_iter()
-                .flatten()
-                .any(|v| !(0.01..=1e5).contains(&v))
+            || [
+                Some(h),
+                Some(w),
+                s.top,
+                s.side,
+                s.gap,
+                s.cover,
+                Some(s.pitch),
+            ]
+            .into_iter()
+            .flatten()
+            .any(|v| !(0.01..=1e5).contains(&v))
             || t > 1000.
         {
             return Err(invalid("section dimensions"));
@@ -65,8 +80,8 @@ impl Section {
         Ok(s)
     }
     fn analytic(&self) -> Res<(f64, f64)> {
-        if self.gap.is_some() || self.side.is_some() {
-            return Err("E_UNSUPPORTED use level 3 for coupled or coplanar".into());
+        if self.gap.is_some() || self.side.is_some() || self.cover.is_some() {
+            return Err("E_UNSUPPORTED use level 3 for coupled, covered or coplanar".into());
         }
         let u = self.w / self.h;
         let r = self.t / self.h;
@@ -100,7 +115,7 @@ impl Section {
         };
         Ok((z(v) / ee.sqrt(), ee * (z(u + du) / z(v)).powi(2)))
     }
-    fn mode(&self, odd: bool, er: f64) -> Res<(f64, Value)> {
+    fn mode(&self, odd: bool, vacuum: bool) -> Res<(f64, Value)> {
         let left = self.gap.unwrap_or(0.) * 0.5;
         let right = left
             + if self.gap.is_some() {
@@ -115,16 +130,21 @@ impl Section {
             xk.push(side + self.h * 6.)
         }
         let xs = axis(xk, self.pitch);
+        let lid = top + self.cover.unwrap_or(0.);
         let ys = axis(
-            vec![0., self.h, top, top + self.top.unwrap_or(12. * self.h)],
+            vec![0., self.h, top, lid, lid + self.top.unwrap_or(12. * self.h)],
             self.pitch,
         );
         let nx = xs.len();
         let ny = ys.len();
         let mut a = Grid::new(nx * ny);
         let eps = |y: f64| {
-            if self.top.is_some() || y <= self.h {
-                er
+            if vacuum {
+                1.
+            } else if self.top.is_some() || y <= self.h {
+                self.er
+            } else if y <= lid {
+                self.cover_er.unwrap_or(1.)
             } else {
                 1.
             }
@@ -182,6 +202,8 @@ impl Lines {
                 Some(s.er),
                 s.gap,
                 s.side,
+                s.cover,
+                s.cover_er,
                 Some(s.pitch)
             ]
         );
@@ -190,7 +212,7 @@ impl Lines {
             r["hit"] = json!(true);
             return Ok(r);
         }
-        let mut r = json!({"level":level,"hit":false,"scope":"quasi-TEM, uniform section, perfect references, no dispersion, mask or roughness"});
+        let mut r = json!({"level":level,"hit":false,"scope":"quasi-TEM, uniform section, perfect references, planar cover only when specified, no dispersion or roughness"});
         if level == 1 {
             let (z, e) = s.analytic()?;
             r["metrics"] = parameters(z, e);
@@ -201,11 +223,11 @@ impl Lines {
                 if odd && s.gap.is_none() {
                     continue;
                 }
-                let (c0, a) = s.mode(odd, 1.)?;
-                let (c, b) = s.mode(odd, s.er)?;
+                let (c0, a) = s.mode(odd, true)?;
+                let (c, b) = s.mode(odd, false)?;
                 let z = 1. / (C * (c * c0).sqrt());
                 let ee = c / c0;
-                if !z.is_finite() || ee < 0.9999 || ee > s.er + 1e-4 {
+                if !z.is_finite() || ee < 0.9999 || ee > s.er.max(s.cover_er.unwrap_or(1.)) + 1e-4 {
                     return Err("E_NUMERIC electrostatic energy".into());
                 }
                 stats.extend([a, b]);
@@ -288,7 +310,14 @@ impl Lines {
                     .cloned()
                     .unwrap_or(json!(b.width_on(net, k)));
                 x["min_gap_um"] = json!(b.gap_on(net, k));
-                for key in ["gap_um", "coplanar_um", "mesh_um", "level"] {
+                for key in [
+                    "gap_um",
+                    "coplanar_um",
+                    "mesh_um",
+                    "level",
+                    "cover_um",
+                    "cover_er",
+                ] {
                     if let Some(v) = q.get(key) {
                         x[key] = v.clone()
                     }
@@ -373,7 +402,14 @@ impl Lines {
                 for (k, v) in patch.as_object().ok_or("E_QUERY corner patch")? {
                     if !matches!(
                         k.as_str(),
-                        "width_um" | "height_um" | "upper_um" | "copper_um" | "er" | "gap_um"
+                        "width_um"
+                            | "height_um"
+                            | "upper_um"
+                            | "copper_um"
+                            | "er"
+                            | "gap_um"
+                            | "cover_um"
+                            | "cover_er"
                     ) {
                         return Err(invalid(k));
                     }

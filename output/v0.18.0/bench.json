@@ -1,0 +1,4150 @@
+{
+  "previous": {
+    "machine": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+      "threads": 16
+    },
+    "engine": "3b26c2e4de8544ba5dba56940d073cd008c611fd6dda5c157c1e4fe4592b3668",
+    "size": 7651328,
+    "profiles": {
+      "4ch": [
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 2787900,
+              "erc_ns": 560200,
+              "fill_ns": 8065500,
+              "parse_ns": 3697800,
+              "placement_ns": 46526700,
+              "routing_ns": 183030000,
+              "total_ns": 245365600
+            },
+            "resource": {
+              "active_cells": 1026882,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 33570422,
+              "terminals": 281
+            },
+            "result": {
+              "board": "acquisition",
+              "bypass_pairs": 16,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 5,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 9,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 322283,
+                "plane_taps": 71,
+                "reused": 0,
+                "ripped": 48,
+                "same_segments": 0,
+                "searches": 134,
+                "spliced": [],
+                "total": 45,
+                "trimmed": 0
+              },
+              "diagonals": 187,
+              "erc": "pass",
+              "layers": 4,
+              "length_um": 1018547,
+              "nets": 45,
+              "parts": 97,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 0,
+              "vias": 110,
+              "zones": 2
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 256.50439999299124,
+            "peak_bytes": 26771456,
+            "output_bytes": 823,
+            "exit": 0
+          }
+        },
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 2246700,
+              "erc_ns": 564700,
+              "fill_ns": 10097000,
+              "parse_ns": 3867300,
+              "placement_ns": 49317900,
+              "routing_ns": 190707100,
+              "total_ns": 257942000
+            },
+            "resource": {
+              "active_cells": 1026882,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 33570422,
+              "terminals": 281
+            },
+            "result": {
+              "board": "acquisition",
+              "bypass_pairs": 16,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 5,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 9,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 322283,
+                "plane_taps": 71,
+                "reused": 0,
+                "ripped": 48,
+                "same_segments": 0,
+                "searches": 134,
+                "spliced": [],
+                "total": 45,
+                "trimmed": 0
+              },
+              "diagonals": 187,
+              "erc": "pass",
+              "layers": 4,
+              "length_um": 1018547,
+              "nets": 45,
+              "parts": 97,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 0,
+              "vias": 110,
+              "zones": 2
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 268.1167999980971,
+            "peak_bytes": 26738688,
+            "output_bytes": 824,
+            "exit": 0
+          }
+        },
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 2260200,
+              "erc_ns": 728000,
+              "fill_ns": 8416800,
+              "parse_ns": 5345100,
+              "placement_ns": 52246100,
+              "routing_ns": 197533100,
+              "total_ns": 267344300
+            },
+            "resource": {
+              "active_cells": 1026882,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 33570422,
+              "terminals": 281
+            },
+            "result": {
+              "board": "acquisition",
+              "bypass_pairs": 16,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 5,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 9,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 322283,
+                "plane_taps": 71,
+                "reused": 0,
+                "ripped": 48,
+                "same_segments": 0,
+                "searches": 134,
+                "spliced": [],
+                "total": 45,
+                "trimmed": 0
+              },
+              "diagonals": 187,
+              "erc": "pass",
+              "layers": 4,
+              "length_um": 1018547,
+              "nets": 45,
+              "parts": 97,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 0,
+              "vias": 110,
+              "zones": 2
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 279.28469999460503,
+            "peak_bytes": 26836992,
+            "output_bytes": 823,
+            "exit": 0
+          }
+        }
+      ],
+      "8ch": [
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 4353800,
+              "erc_ns": 891000,
+              "fill_ns": 8707900,
+              "parse_ns": 4346300,
+              "placement_ns": 84466100,
+              "routing_ns": 493168000,
+              "total_ns": 596753900
+            },
+            "resource": {
+              "active_cells": 1026882,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 33984478,
+              "terminals": 429
+            },
+            "result": {
+              "board": "acquisition",
+              "bypass_pairs": 20,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 6,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 15,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 788697,
+                "plane_taps": 100,
+                "reused": 0,
+                "ripped": 64,
+                "same_segments": 0,
+                "searches": 206,
+                "spliced": [],
+                "total": 73,
+                "trimmed": 0
+              },
+              "diagonals": 346,
+              "erc": "pass",
+              "layers": 4,
+              "length_um": 1736049,
+              "nets": 73,
+              "parts": 157,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 1,
+              "vias": 157,
+              "zones": 2
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 602.6357999944594,
+            "peak_bytes": 28000256,
+            "output_bytes": 826,
+            "exit": 0
+          }
+        },
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 4307900,
+              "erc_ns": 910400,
+              "fill_ns": 8514500,
+              "parse_ns": 4472700,
+              "placement_ns": 84426400,
+              "routing_ns": 470116500,
+              "total_ns": 574349600
+            },
+            "resource": {
+              "active_cells": 1026882,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 33984478,
+              "terminals": 429
+            },
+            "result": {
+              "board": "acquisition",
+              "bypass_pairs": 20,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 6,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 15,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 788697,
+                "plane_taps": 100,
+                "reused": 0,
+                "ripped": 64,
+                "same_segments": 0,
+                "searches": 206,
+                "spliced": [],
+                "total": 73,
+                "trimmed": 0
+              },
+              "diagonals": 346,
+              "erc": "pass",
+              "layers": 4,
+              "length_um": 1736049,
+              "nets": 73,
+              "parts": 157,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 1,
+              "vias": 157,
+              "zones": 2
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 582.4585999944247,
+            "peak_bytes": 27971584,
+            "output_bytes": 826,
+            "exit": 0
+          }
+        },
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 3956800,
+              "erc_ns": 890100,
+              "fill_ns": 8299500,
+              "parse_ns": 4968600,
+              "placement_ns": 88522300,
+              "routing_ns": 471007900,
+              "total_ns": 579823300
+            },
+            "resource": {
+              "active_cells": 1026882,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 33984478,
+              "terminals": 429
+            },
+            "result": {
+              "board": "acquisition",
+              "bypass_pairs": 20,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 6,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 15,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 788697,
+                "plane_taps": 100,
+                "reused": 0,
+                "ripped": 64,
+                "same_segments": 0,
+                "searches": 206,
+                "spliced": [],
+                "total": 73,
+                "trimmed": 0
+              },
+              "diagonals": 346,
+              "erc": "pass",
+              "layers": 4,
+              "length_um": 1736049,
+              "nets": 73,
+              "parts": 157,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 1,
+              "vias": 157,
+              "zones": 2
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 585.5261000106111,
+            "peak_bytes": 27959296,
+            "output_bytes": 826,
+            "exit": 0
+          }
+        }
+      ],
+      "cluster": [
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 45379900,
+              "erc_ns": 5071600,
+              "fill_ns": 287280700,
+              "parse_ns": 6419200,
+              "placement_ns": 13600000,
+              "routing_ns": 2056000,
+              "total_ns": 958963700
+            },
+            "resource": {
+              "active_cells": 4101762,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 136197688,
+              "terminals": 1716
+            },
+            "result": {
+              "board": "cluster",
+              "bypass_pairs": 80,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 0,
+                "plane_taps": 316,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 0,
+                "spliced": [],
+                "total": 286,
+                "trimmed": 0
+              },
+              "diagonals": 1384,
+              "erc": "pass",
+              "layers": 6,
+              "length_um": 6944196,
+              "nets": 286,
+              "parts": 628,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 1,
+              "vias": 628,
+              "zones": 7
+            },
+            "seeded_nets": 286,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 966.9122000050265,
+            "peak_bytes": 29347840,
+            "output_bytes": 822,
+            "exit": 0
+          }
+        },
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 51794400,
+              "erc_ns": 5334100,
+              "fill_ns": 304368200,
+              "parse_ns": 6971000,
+              "placement_ns": 14683000,
+              "routing_ns": 1960700,
+              "total_ns": 940522400
+            },
+            "resource": {
+              "active_cells": 4101762,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 136197688,
+              "terminals": 1716
+            },
+            "result": {
+              "board": "cluster",
+              "bypass_pairs": 80,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 0,
+                "plane_taps": 316,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 0,
+                "spliced": [],
+                "total": 286,
+                "trimmed": 0
+              },
+              "diagonals": 1384,
+              "erc": "pass",
+              "layers": 6,
+              "length_um": 6944196,
+              "nets": 286,
+              "parts": 628,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 1,
+              "vias": 628,
+              "zones": 7
+            },
+            "seeded_nets": 286,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 952.3321999877226,
+            "peak_bytes": 29343744,
+            "output_bytes": 822,
+            "exit": 0
+          }
+        },
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 53736900,
+              "erc_ns": 5030700,
+              "fill_ns": 286638600,
+              "parse_ns": 6477700,
+              "placement_ns": 15128700,
+              "routing_ns": 1926000,
+              "total_ns": 1042802000
+            },
+            "resource": {
+              "active_cells": 4101762,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 136197688,
+              "terminals": 1716
+            },
+            "result": {
+              "board": "cluster",
+              "bypass_pairs": 80,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 0,
+                "plane_taps": 316,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 0,
+                "spliced": [],
+                "total": 286,
+                "trimmed": 0
+              },
+              "diagonals": 1384,
+              "erc": "pass",
+              "layers": 6,
+              "length_um": 6944196,
+              "nets": 286,
+              "parts": 628,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 1,
+              "vias": 628,
+              "zones": 7
+            },
+            "seeded_nets": 286,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 1051.77150000236,
+            "peak_bytes": 29298688,
+            "output_bytes": 823,
+            "exit": 0
+          }
+        }
+      ],
+      "f405": [
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 8050600,
+              "erc_ns": 1142500,
+              "fill_ns": 2751900,
+              "parse_ns": 2522900,
+              "placement_ns": 54879800,
+              "routing_ns": 1038103700,
+              "total_ns": 1110827900
+            },
+            "resource": {
+              "active_cells": 2163460,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 70025830,
+              "terminals": 362
+            },
+            "result": {
+              "board": "f405_io",
+              "bypass_pairs": 16,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 14,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 28,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 1081913,
+                "plane_taps": 61,
+                "reused": 0,
+                "ripped": 156,
+                "same_segments": 0,
+                "searches": 398,
+                "spliced": [],
+                "total": 124,
+                "trimmed": 0
+              },
+              "diagonals": 493,
+              "erc": "pass",
+              "layers": 6,
+              "length_um": 3714583,
+              "nets": 124,
+              "parts": 87,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 1,
+              "vias": 197,
+              "zones": 2
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 1121.9007000036072,
+            "peak_bytes": 52498432,
+            "output_bytes": 828,
+            "exit": 0
+          }
+        },
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 13478600,
+              "erc_ns": 986900,
+              "fill_ns": 3392800,
+              "parse_ns": 3286300,
+              "placement_ns": 63522400,
+              "routing_ns": 1013408000,
+              "total_ns": 1101947900
+            },
+            "resource": {
+              "active_cells": 2163460,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 70025830,
+              "terminals": 362
+            },
+            "result": {
+              "board": "f405_io",
+              "bypass_pairs": 16,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 14,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 28,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 1081913,
+                "plane_taps": 61,
+                "reused": 0,
+                "ripped": 156,
+                "same_segments": 0,
+                "searches": 398,
+                "spliced": [],
+                "total": 124,
+                "trimmed": 0
+              },
+              "diagonals": 493,
+              "erc": "pass",
+              "layers": 6,
+              "length_um": 3714583,
+              "nets": 124,
+              "parts": 87,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 1,
+              "vias": 197,
+              "zones": 2
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 1112.3848999850452,
+            "peak_bytes": 52514816,
+            "output_bytes": 828,
+            "exit": 0
+          }
+        },
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 7129700,
+              "erc_ns": 760500,
+              "fill_ns": 2708800,
+              "parse_ns": 3032200,
+              "placement_ns": 63215100,
+              "routing_ns": 1051804600,
+              "total_ns": 1132084600
+            },
+            "resource": {
+              "active_cells": 2163460,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 70025830,
+              "terminals": 362
+            },
+            "result": {
+              "board": "f405_io",
+              "bypass_pairs": 16,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 14,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 28,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 1081913,
+                "plane_taps": 61,
+                "reused": 0,
+                "ripped": 156,
+                "same_segments": 0,
+                "searches": 398,
+                "spliced": [],
+                "total": 124,
+                "trimmed": 0
+              },
+              "diagonals": 493,
+              "erc": "pass",
+              "layers": 6,
+              "length_um": 3714583,
+              "nets": 124,
+              "parts": 87,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 1,
+              "vias": 197,
+              "zones": 2
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 1138.9221000135876,
+            "peak_bytes": 52572160,
+            "output_bytes": 827,
+            "exit": 0
+          }
+        }
+      ],
+      "tiny": [
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 198100,
+              "erc_ns": 200,
+              "fill_ns": 325400,
+              "parse_ns": 167000,
+              "placement_ns": 443600,
+              "routing_ns": 4935700,
+              "total_ns": 6094500
+            },
+            "resource": {
+              "active_cells": 30502,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 1022438,
+              "terminals": 22
+            },
+            "result": {
+              "board": "analog",
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 15791,
+                "plane_taps": 0,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 8,
+                "spliced": [],
+                "total": 8,
+                "trimmed": 0
+              },
+              "diagonals": 16,
+              "layers": 2,
+              "length_um": 103159,
+              "nets": 8,
+              "parts": 6,
+              "pour": {
+                "layer": 2,
+                "net": "GND",
+                "strokes": 333
+              },
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 0,
+              "vias": 1,
+              "zones": 0
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 71.2721000018064,
+            "peak_bytes": 5664768,
+            "output_bytes": 804,
+            "exit": 0
+          }
+        },
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 170900,
+              "erc_ns": 300,
+              "fill_ns": 325900,
+              "parse_ns": 100700,
+              "placement_ns": 437900,
+              "routing_ns": 4535200,
+              "total_ns": 5591100
+            },
+            "resource": {
+              "active_cells": 30502,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 1022438,
+              "terminals": 22
+            },
+            "result": {
+              "board": "analog",
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 15791,
+                "plane_taps": 0,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 8,
+                "spliced": [],
+                "total": 8,
+                "trimmed": 0
+              },
+              "diagonals": 16,
+              "layers": 2,
+              "length_um": 103159,
+              "nets": 8,
+              "parts": 6,
+              "pour": {
+                "layer": 2,
+                "net": "GND",
+                "strokes": 333
+              },
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 0,
+              "vias": 1,
+              "zones": 0
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 11.232699995161965,
+            "peak_bytes": 2076672,
+            "output_bytes": 804,
+            "exit": 0
+          }
+        },
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 271800,
+              "erc_ns": 100,
+              "fill_ns": 497200,
+              "parse_ns": 134000,
+              "placement_ns": 457500,
+              "routing_ns": 6604300,
+              "total_ns": 7989600
+            },
+            "resource": {
+              "active_cells": 30502,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 1022438,
+              "terminals": 22
+            },
+            "result": {
+              "board": "analog",
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 15791,
+                "plane_taps": 0,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 8,
+                "spliced": [],
+                "total": 8,
+                "trimmed": 0
+              },
+              "diagonals": 16,
+              "layers": 2,
+              "length_um": 103159,
+              "nets": 8,
+              "parts": 6,
+              "pour": {
+                "layer": 2,
+                "net": "GND",
+                "strokes": 333
+              },
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 0,
+              "vias": 1,
+              "zones": 0
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 16.102699999464676,
+            "peak_bytes": 2088960,
+            "output_bytes": 804,
+            "exit": 0
+          }
+        }
+      ]
+    },
+    "local": [
+      {
+        "part": "R5",
+        "pose": [
+          85000,
+          61000,
+          0
+        ],
+        "fast": {
+          "changed": [
+            "assembly",
+            "constraints",
+            "copper",
+            "drc",
+            "manufacturing",
+            "pi",
+            "placement",
+            "routing",
+            "source",
+            "test",
+            "thermal"
+          ],
+          "changed_instances": 0,
+          "estimated_bytes": 347788,
+          "executed": [
+            "resolve",
+            "elaborate",
+            "hash",
+            "pin audit",
+            "placement",
+            "erc",
+            "routing",
+            "copper",
+            "drc",
+            "local_attempt",
+            "canonical_verification",
+            "manufacturing_check"
+          ],
+          "geometry": "cc7c83a1725c2b07b7637f42274f8ec2bc7043ea7755f902a4016c6f037de8e1",
+          "hardware_verified": false,
+          "hits": [],
+          "local": {
+            "geometry": "f4f8e109fb85b26d8a67f54afbf96f3050dd49de9a11708581edb775925f2cbc",
+            "identical": false,
+            "reused": 0,
+            "timing": {
+              "drc_ns": 4142000,
+              "fill_ns": 8738200,
+              "routing_ns": 687612700,
+              "seeded_nets": 33
+            }
+          },
+          "nets": 45,
+          "parts": 97,
+          "pi": null,
+          "reused": 0,
+          "rev": "e941103b7f89a6fa31f6dc1d6f82a8f42ea87683f3b74e4148461524826e6236",
+          "session_rev": 0,
+          "status": "review_required",
+          "us": 1050276,
+          "vias": 115
+        },
+        "warm": {
+          "ms": 902.4803,
+          "in_bytes": 1330,
+          "out_bytes": 1021,
+          "ok": true,
+          "server_us": 902331,
+          "geometry": "cc7c83a1725c2b07b7637f42274f8ec2bc7043ea7755f902a4016c6f037de8e1"
+        },
+        "cold": {
+          "changed": [
+            "assembly",
+            "bom",
+            "constraints",
+            "copper",
+            "devices",
+            "drc",
+            "electrical",
+            "firmware",
+            "instances",
+            "manufacturing",
+            "modules",
+            "pi",
+            "placement",
+            "routing",
+            "source",
+            "test",
+            "thermal",
+            "topology"
+          ],
+          "changed_instances": 39,
+          "estimated_bytes": 347788,
+          "executed": [
+            "resolve",
+            "elaborate",
+            "hash",
+            "pin audit",
+            "placement",
+            "erc",
+            "routing",
+            "copper",
+            "drc",
+            "manufacturing_check"
+          ],
+          "geometry": "cc7c83a1725c2b07b7637f42274f8ec2bc7043ea7755f902a4016c6f037de8e1",
+          "hardware_verified": false,
+          "hits": [],
+          "local": null,
+          "nets": 45,
+          "parts": 97,
+          "pi": null,
+          "reused": 0,
+          "rev": "e941103b7f89a6fa31f6dc1d6f82a8f42ea87683f3b74e4148461524826e6236",
+          "status": "review_required",
+          "us": 277665,
+          "vias": 115
+        },
+        "full": {
+          "ms": 300.70619998150505,
+          "peak_bytes": 30023680,
+          "output_bytes": 655,
+          "exit": 0
+        },
+        "warm_samples": [
+          {
+            "ms": 902.4803,
+            "in_bytes": 1330,
+            "out_bytes": 1021,
+            "ok": true,
+            "server_us": 902331,
+            "geometry": "cc7c83a1725c2b07b7637f42274f8ec2bc7043ea7755f902a4016c6f037de8e1"
+          },
+          {
+            "ms": 867.5311,
+            "in_bytes": 1330,
+            "out_bytes": 1021,
+            "ok": true,
+            "server_us": 867348,
+            "geometry": "cc7c83a1725c2b07b7637f42274f8ec2bc7043ea7755f902a4016c6f037de8e1"
+          },
+          {
+            "ms": 1050.4389,
+            "in_bytes": 1330,
+            "out_bytes": 1022,
+            "ok": true,
+            "server_us": 1050276,
+            "geometry": "cc7c83a1725c2b07b7637f42274f8ec2bc7043ea7755f902a4016c6f037de8e1"
+          }
+        ],
+        "full_samples": [
+          {
+            "ms": 300.70619998150505,
+            "peak_bytes": 30023680,
+            "output_bytes": 655,
+            "exit": 0
+          },
+          {
+            "ms": 306.6998999856878,
+            "peak_bytes": 29982720,
+            "output_bytes": 655,
+            "exit": 0
+          },
+          {
+            "ms": 285.71139997802675,
+            "peak_bytes": 30052352,
+            "output_bytes": 655,
+            "exit": 0
+          }
+        ]
+      },
+      {
+        "part": "R5",
+        "pose": [
+          84750,
+          60750,
+          0
+        ],
+        "fast": {
+          "changed": [
+            "assembly",
+            "constraints",
+            "copper",
+            "drc",
+            "manufacturing",
+            "pi",
+            "placement",
+            "routing",
+            "source",
+            "test",
+            "thermal"
+          ],
+          "changed_instances": 0,
+          "estimated_bytes": 347014,
+          "executed": [
+            "resolve",
+            "elaborate",
+            "hash",
+            "pin audit",
+            "placement",
+            "erc",
+            "routing",
+            "copper",
+            "drc",
+            "local_attempt",
+            "canonical_verification",
+            "manufacturing_check"
+          ],
+          "geometry": "9f2e65a995e81ee53e001d465838c69a71b652c1915b2dd9bfdeab9f5166e70e",
+          "hardware_verified": false,
+          "hits": [],
+          "local": {
+            "geometry": "086f6ccf8d71e582477ca25ccf7116df199cb55f9128c99a979d34f87531df48",
+            "identical": false,
+            "reused": 0,
+            "timing": {
+              "drc_ns": 4168100,
+              "fill_ns": 7961800,
+              "routing_ns": 852436200,
+              "seeded_nets": 33
+            }
+          },
+          "nets": 45,
+          "parts": 97,
+          "pi": null,
+          "reused": 0,
+          "rev": "d108247401809ce0957c86b7ef6227e55318406828a4ad153068b4049c07260b",
+          "session_rev": 0,
+          "status": "review_required",
+          "us": 1182360,
+          "vias": 114
+        },
+        "warm": {
+          "ms": 1069.6332,
+          "in_bytes": 1330,
+          "out_bytes": 1022,
+          "ok": true,
+          "server_us": 1069474,
+          "geometry": "9f2e65a995e81ee53e001d465838c69a71b652c1915b2dd9bfdeab9f5166e70e"
+        },
+        "cold": {
+          "changed": [
+            "assembly",
+            "bom",
+            "constraints",
+            "copper",
+            "devices",
+            "drc",
+            "electrical",
+            "firmware",
+            "instances",
+            "manufacturing",
+            "modules",
+            "pi",
+            "placement",
+            "routing",
+            "source",
+            "test",
+            "thermal",
+            "topology"
+          ],
+          "changed_instances": 39,
+          "estimated_bytes": 347012,
+          "executed": [
+            "resolve",
+            "elaborate",
+            "hash",
+            "pin audit",
+            "placement",
+            "erc",
+            "routing",
+            "copper",
+            "drc",
+            "manufacturing_check"
+          ],
+          "geometry": "9f2e65a995e81ee53e001d465838c69a71b652c1915b2dd9bfdeab9f5166e70e",
+          "hardware_verified": false,
+          "hits": [],
+          "local": null,
+          "nets": 45,
+          "parts": 97,
+          "pi": null,
+          "reused": 0,
+          "rev": "d108247401809ce0957c86b7ef6227e55318406828a4ad153068b4049c07260b",
+          "status": "review_required",
+          "us": 262758,
+          "vias": 114
+        },
+        "full": {
+          "ms": 276.7937000025995,
+          "peak_bytes": 30101504,
+          "output_bytes": 655,
+          "exit": 0
+        },
+        "warm_samples": [
+          {
+            "ms": 950.6297,
+            "in_bytes": 1330,
+            "out_bytes": 1021,
+            "ok": true,
+            "server_us": 950526,
+            "geometry": "9f2e65a995e81ee53e001d465838c69a71b652c1915b2dd9bfdeab9f5166e70e"
+          },
+          {
+            "ms": 1069.6332,
+            "in_bytes": 1330,
+            "out_bytes": 1022,
+            "ok": true,
+            "server_us": 1069474,
+            "geometry": "9f2e65a995e81ee53e001d465838c69a71b652c1915b2dd9bfdeab9f5166e70e"
+          },
+          {
+            "ms": 1182.4865,
+            "in_bytes": 1330,
+            "out_bytes": 1022,
+            "ok": true,
+            "server_us": 1182360,
+            "geometry": "9f2e65a995e81ee53e001d465838c69a71b652c1915b2dd9bfdeab9f5166e70e"
+          }
+        ],
+        "full_samples": [
+          {
+            "ms": 287.93160000350326,
+            "peak_bytes": 30154752,
+            "output_bytes": 655,
+            "exit": 0
+          },
+          {
+            "ms": 276.7937000025995,
+            "peak_bytes": 30101504,
+            "output_bytes": 655,
+            "exit": 0
+          },
+          {
+            "ms": 269.48990000528283,
+            "peak_bytes": 30097408,
+            "output_bytes": 655,
+            "exit": 0
+          }
+        ]
+      },
+      {
+        "part": "J1",
+        "pose": [
+          75750,
+          13750,
+          90
+        ],
+        "fast": {
+          "changed": [
+            "assembly",
+            "constraints",
+            "copper",
+            "drc",
+            "manufacturing",
+            "pi",
+            "placement",
+            "routing",
+            "source",
+            "test",
+            "thermal"
+          ],
+          "changed_instances": 0,
+          "estimated_bytes": 345065,
+          "executed": [
+            "resolve",
+            "elaborate",
+            "hash",
+            "pin audit",
+            "placement",
+            "erc",
+            "routing",
+            "copper",
+            "drc",
+            "local_attempt",
+            "canonical_verification",
+            "manufacturing_check"
+          ],
+          "geometry": "44091fee5f90f86848c771c2e2fd5dccfbaf8c9c206124bc532af7bb2a460b3d",
+          "hardware_verified": false,
+          "hits": [],
+          "local": {
+            "geometry": "370f6254ad28e5810e7efaf454c1025d8aa600edd941efdafea446a628367568",
+            "identical": false,
+            "reused": 42,
+            "timing": {
+              "drc_ns": 1998100,
+              "fill_ns": 1725700,
+              "routing_ns": 11862800,
+              "seeded_nets": 42
+            }
+          },
+          "nets": 45,
+          "parts": 97,
+          "pi": null,
+          "reused": 0,
+          "rev": "fc88ad53b93a1c3009cc9c90280314fa74aadf68cc49738e74d0dde3ae679190",
+          "session_rev": 0,
+          "status": "review_required",
+          "us": 313062,
+          "vias": 110
+        },
+        "warm": {
+          "ms": 313.2269,
+          "in_bytes": 1332,
+          "out_bytes": 1022,
+          "ok": true,
+          "server_us": 313062,
+          "geometry": "44091fee5f90f86848c771c2e2fd5dccfbaf8c9c206124bc532af7bb2a460b3d"
+        },
+        "cold": {
+          "changed": [
+            "assembly",
+            "bom",
+            "constraints",
+            "copper",
+            "devices",
+            "drc",
+            "electrical",
+            "firmware",
+            "instances",
+            "manufacturing",
+            "modules",
+            "pi",
+            "placement",
+            "routing",
+            "source",
+            "test",
+            "thermal",
+            "topology"
+          ],
+          "changed_instances": 39,
+          "estimated_bytes": 345065,
+          "executed": [
+            "resolve",
+            "elaborate",
+            "hash",
+            "pin audit",
+            "placement",
+            "erc",
+            "routing",
+            "copper",
+            "drc",
+            "manufacturing_check"
+          ],
+          "geometry": "44091fee5f90f86848c771c2e2fd5dccfbaf8c9c206124bc532af7bb2a460b3d",
+          "hardware_verified": false,
+          "hits": [],
+          "local": null,
+          "nets": 45,
+          "parts": 97,
+          "pi": null,
+          "reused": 0,
+          "rev": "fc88ad53b93a1c3009cc9c90280314fa74aadf68cc49738e74d0dde3ae679190",
+          "status": "review_required",
+          "us": 268362,
+          "vias": 110
+        },
+        "full": {
+          "ms": 274.9855000001844,
+          "peak_bytes": 30076928,
+          "output_bytes": 655,
+          "exit": 0
+        },
+        "warm_samples": [
+          {
+            "ms": 287.8999,
+            "in_bytes": 1331,
+            "out_bytes": 1021,
+            "ok": true,
+            "server_us": 287645,
+            "geometry": "44091fee5f90f86848c771c2e2fd5dccfbaf8c9c206124bc532af7bb2a460b3d"
+          },
+          {
+            "ms": 363.2585,
+            "in_bytes": 1332,
+            "out_bytes": 1022,
+            "ok": true,
+            "server_us": 363126,
+            "geometry": "44091fee5f90f86848c771c2e2fd5dccfbaf8c9c206124bc532af7bb2a460b3d"
+          },
+          {
+            "ms": 313.2269,
+            "in_bytes": 1332,
+            "out_bytes": 1022,
+            "ok": true,
+            "server_us": 313062,
+            "geometry": "44091fee5f90f86848c771c2e2fd5dccfbaf8c9c206124bc532af7bb2a460b3d"
+          }
+        ],
+        "full_samples": [
+          {
+            "ms": 266.20670000556856,
+            "peak_bytes": 30142464,
+            "output_bytes": 655,
+            "exit": 0
+          },
+          {
+            "ms": 275.05469997413456,
+            "peak_bytes": 30056448,
+            "output_bytes": 655,
+            "exit": 0
+          },
+          {
+            "ms": 274.9855000001844,
+            "peak_bytes": 30076928,
+            "output_bytes": 655,
+            "exit": 0
+          }
+        ]
+      },
+      {
+        "part": "D2",
+        "pose": [
+          88125,
+          61250,
+          90
+        ],
+        "fast": {
+          "changed": [
+            "assembly",
+            "constraints",
+            "copper",
+            "drc",
+            "manufacturing",
+            "pi",
+            "placement",
+            "routing",
+            "source",
+            "test",
+            "thermal"
+          ],
+          "changed_instances": 0,
+          "estimated_bytes": 350081,
+          "executed": [
+            "resolve",
+            "elaborate",
+            "hash",
+            "pin audit",
+            "placement",
+            "erc",
+            "routing",
+            "copper",
+            "drc",
+            "local_attempt",
+            "canonical_verification",
+            "manufacturing_check"
+          ],
+          "geometry": "ab77a65608958af1ae2637d9873ce6f3f82b4681dfb5f5e57e41e43b03312f5a",
+          "hardware_verified": false,
+          "hits": [],
+          "local": {
+            "geometry": "8011221efb68b76a11c2d29a3693a434477b54a0d7c4ec9841159d216f97295d",
+            "identical": false,
+            "reused": 0,
+            "timing": {
+              "drc_ns": 2153400,
+              "fill_ns": 9098300,
+              "routing_ns": 214478900,
+              "seeded_nets": 23
+            }
+          },
+          "nets": 45,
+          "parts": 97,
+          "pi": null,
+          "reused": 0,
+          "rev": "1a01e2dbae05798b927104c86bde0b177c755dbf60941f6683a7bde87878ab01",
+          "session_rev": 0,
+          "status": "review_required",
+          "us": 642324,
+          "vias": 117
+        },
+        "warm": {
+          "ms": 608.0226,
+          "in_bytes": 1332,
+          "out_bytes": 1023,
+          "ok": true,
+          "server_us": 607887,
+          "geometry": "ab77a65608958af1ae2637d9873ce6f3f82b4681dfb5f5e57e41e43b03312f5a"
+        },
+        "cold": {
+          "changed": [
+            "assembly",
+            "bom",
+            "constraints",
+            "copper",
+            "devices",
+            "drc",
+            "electrical",
+            "firmware",
+            "instances",
+            "manufacturing",
+            "modules",
+            "pi",
+            "placement",
+            "routing",
+            "source",
+            "test",
+            "thermal",
+            "topology"
+          ],
+          "changed_instances": 39,
+          "estimated_bytes": 350079,
+          "executed": [
+            "resolve",
+            "elaborate",
+            "hash",
+            "pin audit",
+            "placement",
+            "erc",
+            "routing",
+            "copper",
+            "drc",
+            "manufacturing_check"
+          ],
+          "geometry": "ab77a65608958af1ae2637d9873ce6f3f82b4681dfb5f5e57e41e43b03312f5a",
+          "hardware_verified": false,
+          "hits": [],
+          "local": null,
+          "nets": 45,
+          "parts": 97,
+          "pi": null,
+          "reused": 0,
+          "rev": "1a01e2dbae05798b927104c86bde0b177c755dbf60941f6683a7bde87878ab01",
+          "status": "review_required",
+          "us": 284576,
+          "vias": 117
+        },
+        "full": {
+          "ms": 300.0962999940384,
+          "peak_bytes": 30146560,
+          "output_bytes": 655,
+          "exit": 0
+        },
+        "warm_samples": [
+          {
+            "ms": 525.8488,
+            "in_bytes": 1332,
+            "out_bytes": 1022,
+            "ok": true,
+            "server_us": 525736,
+            "geometry": "ab77a65608958af1ae2637d9873ce6f3f82b4681dfb5f5e57e41e43b03312f5a"
+          },
+          {
+            "ms": 608.0226,
+            "in_bytes": 1332,
+            "out_bytes": 1023,
+            "ok": true,
+            "server_us": 607887,
+            "geometry": "ab77a65608958af1ae2637d9873ce6f3f82b4681dfb5f5e57e41e43b03312f5a"
+          },
+          {
+            "ms": 642.4866,
+            "in_bytes": 1332,
+            "out_bytes": 1022,
+            "ok": true,
+            "server_us": 642324,
+            "geometry": "ab77a65608958af1ae2637d9873ce6f3f82b4681dfb5f5e57e41e43b03312f5a"
+          }
+        ],
+        "full_samples": [
+          {
+            "ms": 300.0962999940384,
+            "peak_bytes": 30146560,
+            "output_bytes": 655,
+            "exit": 0
+          },
+          {
+            "ms": 307.72170002455823,
+            "peak_bytes": 30183424,
+            "output_bytes": 655,
+            "exit": 0
+          },
+          {
+            "ms": 291.0814000060782,
+            "peak_bytes": 30101504,
+            "output_bytes": 655,
+            "exit": 0
+          }
+        ]
+      }
+    ],
+    "power": [
+      {
+        "result": null,
+        "cost": {
+          "ms": 897.2826999961399,
+          "peak_bytes": 29257728,
+          "output_bytes": 107,
+          "exit": 1,
+          "error": "{\"error\":\"E_MESH\",\"message\":\"E_MESH contact Pt(75625, 24500) unresolved, refine pitch_um\",\"status\":\"fail\"}\n"
+        }
+      },
+      {
+        "result": null,
+        "cost": {
+          "ms": 1957.8241000126582,
+          "peak_bytes": 78594048,
+          "output_bytes": 95,
+          "exit": 1,
+          "error": "{\"error\":\"E_SINGULAR\",\"message\":\"E_SINGULAR unreferenced component at cell 0\",\"status\":\"fail\"}\n"
+        }
+      },
+      {
+        "result": {
+          "compute_us": 2634589,
+          "level": 3,
+          "metrics": {
+            "loop_ohm": null,
+            "loss_w": 0.0012725945629220104,
+            "max_drop_v": 0.002498929097512258,
+            "max_forward_v": 0.0018930804898405831,
+            "max_ground_v": 0.0006058486076716746,
+            "min_load_v": 4.997501070902488,
+            "peak_a_mm2": 19.579714291257424,
+            "peak_via_a": 0.5482319999064442,
+            "weighted_via_h": 4.648603196145152e-11
+          },
+          "model_error_bound": null,
+          "numeric": {
+            "balance_w": 9.04875133156402e-16,
+            "iterations": 1311,
+            "nodes": 192996,
+            "nonzero": 954302,
+            "reference_kcl_a": 9.355582974990284e-11,
+            "residual_a": 4.798817591943668e-11
+          },
+          "op": "power",
+          "peak_at": [
+            "VIN",
+            1,
+            [
+              71300,
+              12500
+            ]
+          ],
+          "pitch_um": 200,
+          "plating_um": 20,
+          "reuse": {
+            "factors": 0,
+            "initials": 0,
+            "layers": 0,
+            "rebuilt": 12
+          },
+          "scope": "2.5D finite volumes, centre ports, bore collars, fixed loads, face-average density, refine for geometry error",
+          "status": "computed",
+          "temp_c": 40.0,
+          "trace": {
+            "conditions": "a22d9f981bf8f1448aec9b162660d34c737820413049a31a49830086956d43e5",
+            "copper": "f507d153e9be74604d4bbc59b0c6b7ebc6603bcdb6f6a27c225cf81d397912cc",
+            "design": "4e05afeda2cf0cf1a6484907d68c554a4be8981dc870fb4171487a951b54562c",
+            "engine": "0.17.0",
+            "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+          },
+          "worst_pin": "N1_U2.1"
+        },
+        "cost": {
+          "ms": 3567.0881000114605,
+          "peak_bytes": 113721344,
+          "output_bytes": 1182,
+          "exit": 0
+        }
+      }
+    ],
+    "base": {
+      "report": {
+        "changed": [
+          "assembly",
+          "bom",
+          "constraints",
+          "copper",
+          "devices",
+          "drc",
+          "electrical",
+          "firmware",
+          "instances",
+          "manufacturing",
+          "modules",
+          "pi",
+          "placement",
+          "routing",
+          "source",
+          "test",
+          "thermal",
+          "topology"
+        ],
+        "changed_instances": 39,
+        "estimated_bytes": 344298,
+        "executed": [
+          "resolve",
+          "elaborate",
+          "hash",
+          "pin audit",
+          "placement",
+          "erc",
+          "routing",
+          "copper",
+          "drc",
+          "manufacturing_check"
+        ],
+        "geometry": "4bc8c6957f00a49ebfe93ff9dae9b925dd6db41af3031c2f6b3d40cd2617b404",
+        "hardware_verified": false,
+        "hits": [],
+        "local": null,
+        "nets": 45,
+        "parts": 97,
+        "pi": null,
+        "reused": 0,
+        "rev": "e050f7b464e219b1dec84d35e3dcd929206e10f9142652972c23e4386ac3e21c",
+        "session_rev": 0,
+        "status": "review_required",
+        "us": 277748,
+        "vias": 110
+      },
+      "cost": {
+        "ms": 277.8715,
+        "in_bytes": 1197,
+        "out_bytes": 856,
+        "ok": true,
+        "server_us": 277748
+      }
+    },
+    "peak_bytes": 40194048
+  },
+  "current": {
+    "machine": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+      "threads": 16
+    },
+    "engine": "c12d20f4fa7bb8c1db92ce703a8d5ba24e1ac69e2bc25e424c6349b0ab810832",
+    "size": 7834624,
+    "profiles": {
+      "4ch": [
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 2218600,
+              "erc_ns": 595700,
+              "fill_ns": 8979800,
+              "parse_ns": 5306400,
+              "placement_ns": 52859900,
+              "routing_ns": 176225800,
+              "total_ns": 247595600
+            },
+            "resource": {
+              "active_cells": 1026882,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 33570422,
+              "terminals": 281
+            },
+            "result": {
+              "board": "acquisition",
+              "bypass_pairs": 16,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 5,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 9,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 322283,
+                "plane_taps": 71,
+                "reused": 0,
+                "ripped": 48,
+                "same_segments": 0,
+                "searches": 134,
+                "spliced": [],
+                "total": 45,
+                "trimmed": 0
+              },
+              "diagonals": 187,
+              "erc": "pass",
+              "layers": 4,
+              "length_um": 1018547,
+              "nets": 45,
+              "parts": 97,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 0,
+              "vias": 110,
+              "zones": 2
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 276.8440000072587,
+            "peak_bytes": 26816512,
+            "output_bytes": 823,
+            "exit": 0
+          }
+        },
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 3642000,
+              "erc_ns": 560600,
+              "fill_ns": 8226900,
+              "parse_ns": 3824900,
+              "placement_ns": 55820300,
+              "routing_ns": 176529000,
+              "total_ns": 250812700
+            },
+            "resource": {
+              "active_cells": 1026882,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 33570422,
+              "terminals": 281
+            },
+            "result": {
+              "board": "acquisition",
+              "bypass_pairs": 16,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 5,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 9,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 322283,
+                "plane_taps": 71,
+                "reused": 0,
+                "ripped": 48,
+                "same_segments": 0,
+                "searches": 134,
+                "spliced": [],
+                "total": 45,
+                "trimmed": 0
+              },
+              "diagonals": 187,
+              "erc": "pass",
+              "layers": 4,
+              "length_um": 1018547,
+              "nets": 45,
+              "parts": 97,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 0,
+              "vias": 110,
+              "zones": 2
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 259.9451999994926,
+            "peak_bytes": 26759168,
+            "output_bytes": 823,
+            "exit": 0
+          }
+        },
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 2268500,
+              "erc_ns": 625900,
+              "fill_ns": 10702800,
+              "parse_ns": 5398300,
+              "placement_ns": 62600900,
+              "routing_ns": 183106500,
+              "total_ns": 266053500
+            },
+            "resource": {
+              "active_cells": 1026882,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 33570422,
+              "terminals": 281
+            },
+            "result": {
+              "board": "acquisition",
+              "bypass_pairs": 16,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 5,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 9,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 322283,
+                "plane_taps": 71,
+                "reused": 0,
+                "ripped": 48,
+                "same_segments": 0,
+                "searches": 134,
+                "spliced": [],
+                "total": 45,
+                "trimmed": 0
+              },
+              "diagonals": 187,
+              "erc": "pass",
+              "layers": 4,
+              "length_um": 1018547,
+              "nets": 45,
+              "parts": 97,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 0,
+              "vias": 110,
+              "zones": 2
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 276.5963000128977,
+            "peak_bytes": 26771456,
+            "output_bytes": 824,
+            "exit": 0
+          }
+        }
+      ],
+      "8ch": [
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 4704800,
+              "erc_ns": 1025000,
+              "fill_ns": 8500800,
+              "parse_ns": 4141600,
+              "placement_ns": 86858500,
+              "routing_ns": 438791900,
+              "total_ns": 545333200
+            },
+            "resource": {
+              "active_cells": 1026882,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 33984478,
+              "terminals": 429
+            },
+            "result": {
+              "board": "acquisition",
+              "bypass_pairs": 20,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 6,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 15,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 788697,
+                "plane_taps": 100,
+                "reused": 0,
+                "ripped": 64,
+                "same_segments": 0,
+                "searches": 206,
+                "spliced": [],
+                "total": 73,
+                "trimmed": 0
+              },
+              "diagonals": 346,
+              "erc": "pass",
+              "layers": 4,
+              "length_um": 1736049,
+              "nets": 73,
+              "parts": 157,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 1,
+              "vias": 157,
+              "zones": 2
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 554.2235999892,
+            "peak_bytes": 27701248,
+            "output_bytes": 827,
+            "exit": 0
+          }
+        },
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 6848200,
+              "erc_ns": 869400,
+              "fill_ns": 8401000,
+              "parse_ns": 4087600,
+              "placement_ns": 79892800,
+              "routing_ns": 400882700,
+              "total_ns": 503236000
+            },
+            "resource": {
+              "active_cells": 1026882,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 33984478,
+              "terminals": 429
+            },
+            "result": {
+              "board": "acquisition",
+              "bypass_pairs": 20,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 6,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 15,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 788697,
+                "plane_taps": 100,
+                "reused": 0,
+                "ripped": 64,
+                "same_segments": 0,
+                "searches": 206,
+                "spliced": [],
+                "total": 73,
+                "trimmed": 0
+              },
+              "diagonals": 346,
+              "erc": "pass",
+              "layers": 4,
+              "length_um": 1736049,
+              "nets": 73,
+              "parts": 157,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 1,
+              "vias": 157,
+              "zones": 2
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 513.8052999973297,
+            "peak_bytes": 27729920,
+            "output_bytes": 826,
+            "exit": 0
+          }
+        },
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 5156900,
+              "erc_ns": 901200,
+              "fill_ns": 8562000,
+              "parse_ns": 4514400,
+              "placement_ns": 80163200,
+              "routing_ns": 442862600,
+              "total_ns": 543894600
+            },
+            "resource": {
+              "active_cells": 1026882,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 33984478,
+              "terminals": 429
+            },
+            "result": {
+              "board": "acquisition",
+              "bypass_pairs": 20,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 6,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 15,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 788697,
+                "plane_taps": 100,
+                "reused": 0,
+                "ripped": 64,
+                "same_segments": 0,
+                "searches": 206,
+                "spliced": [],
+                "total": 73,
+                "trimmed": 0
+              },
+              "diagonals": 346,
+              "erc": "pass",
+              "layers": 4,
+              "length_um": 1736049,
+              "nets": 73,
+              "parts": 157,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 1,
+              "vias": 157,
+              "zones": 2
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 646.4543000038248,
+            "peak_bytes": 27717632,
+            "output_bytes": 826,
+            "exit": 0
+          }
+        }
+      ],
+      "cluster": [
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 51108400,
+              "erc_ns": 5822300,
+              "fill_ns": 287953200,
+              "parse_ns": 15091900,
+              "placement_ns": 14076000,
+              "routing_ns": 2344400,
+              "total_ns": 954982600
+            },
+            "resource": {
+              "active_cells": 4101762,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 136197688,
+              "terminals": 1716
+            },
+            "result": {
+              "board": "cluster",
+              "bypass_pairs": 80,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 0,
+                "plane_taps": 316,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 0,
+                "spliced": [],
+                "total": 286,
+                "trimmed": 0
+              },
+              "diagonals": 1384,
+              "erc": "pass",
+              "layers": 6,
+              "length_um": 6944196,
+              "nets": 286,
+              "parts": 628,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 1,
+              "vias": 628,
+              "zones": 7
+            },
+            "seeded_nets": 286,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 970.8667000231799,
+            "peak_bytes": 29401088,
+            "output_bytes": 823,
+            "exit": 0
+          }
+        },
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 48945900,
+              "erc_ns": 6437200,
+              "fill_ns": 315165000,
+              "parse_ns": 13311700,
+              "placement_ns": 15915800,
+              "routing_ns": 1981300,
+              "total_ns": 951589000
+            },
+            "resource": {
+              "active_cells": 4101762,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 136197688,
+              "terminals": 1716
+            },
+            "result": {
+              "board": "cluster",
+              "bypass_pairs": 80,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 0,
+                "plane_taps": 316,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 0,
+                "spliced": [],
+                "total": 286,
+                "trimmed": 0
+              },
+              "diagonals": 1384,
+              "erc": "pass",
+              "layers": 6,
+              "length_um": 6944196,
+              "nets": 286,
+              "parts": 628,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 1,
+              "vias": 628,
+              "zones": 7
+            },
+            "seeded_nets": 286,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 969.0145000058692,
+            "peak_bytes": 29450240,
+            "output_bytes": 823,
+            "exit": 0
+          }
+        },
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 53198200,
+              "erc_ns": 5040400,
+              "fill_ns": 315852500,
+              "parse_ns": 8167800,
+              "placement_ns": 20885900,
+              "routing_ns": 1949500,
+              "total_ns": 931790300
+            },
+            "resource": {
+              "active_cells": 4101762,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 136197688,
+              "terminals": 1716
+            },
+            "result": {
+              "board": "cluster",
+              "bypass_pairs": 80,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 0,
+                "plane_taps": 316,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 0,
+                "spliced": [],
+                "total": 286,
+                "trimmed": 0
+              },
+              "diagonals": 1384,
+              "erc": "pass",
+              "layers": 6,
+              "length_um": 6944196,
+              "nets": 286,
+              "parts": 628,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 1,
+              "vias": 628,
+              "zones": 7
+            },
+            "seeded_nets": 286,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 940.2919000131078,
+            "peak_bytes": 29405184,
+            "output_bytes": 822,
+            "exit": 0
+          }
+        }
+      ],
+      "f405": [
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 7195500,
+              "erc_ns": 1000800,
+              "fill_ns": 2745700,
+              "parse_ns": 2616400,
+              "placement_ns": 67142000,
+              "routing_ns": 778271500,
+              "total_ns": 861764400
+            },
+            "resource": {
+              "active_cells": 2163460,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 70025830,
+              "terminals": 362
+            },
+            "result": {
+              "board": "f405_io",
+              "bypass_pairs": 16,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 14,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 28,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 1081913,
+                "plane_taps": 61,
+                "reused": 0,
+                "ripped": 156,
+                "same_segments": 0,
+                "searches": 398,
+                "spliced": [],
+                "total": 124,
+                "trimmed": 0
+              },
+              "diagonals": 493,
+              "erc": "pass",
+              "layers": 6,
+              "length_um": 3714583,
+              "nets": 124,
+              "parts": 87,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 1,
+              "vias": 197,
+              "zones": 2
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 870.6377999915276,
+            "peak_bytes": 53559296,
+            "output_bytes": 826,
+            "exit": 0
+          }
+        },
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 7311200,
+              "erc_ns": 771500,
+              "fill_ns": 2761700,
+              "parse_ns": 1907500,
+              "placement_ns": 57710600,
+              "routing_ns": 801750900,
+              "total_ns": 875018400
+            },
+            "resource": {
+              "active_cells": 2163460,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 70025830,
+              "terminals": 362
+            },
+            "result": {
+              "board": "f405_io",
+              "bypass_pairs": 16,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 14,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 28,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 1081913,
+                "plane_taps": 61,
+                "reused": 0,
+                "ripped": 156,
+                "same_segments": 0,
+                "searches": 398,
+                "spliced": [],
+                "total": 124,
+                "trimmed": 0
+              },
+              "diagonals": 493,
+              "erc": "pass",
+              "layers": 6,
+              "length_um": 3714583,
+              "nets": 124,
+              "parts": 87,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 1,
+              "vias": 197,
+              "zones": 2
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 882.3468000045978,
+            "peak_bytes": 53616640,
+            "output_bytes": 825,
+            "exit": 0
+          }
+        },
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 7892100,
+              "erc_ns": 802600,
+              "fill_ns": 2688100,
+              "parse_ns": 1914100,
+              "placement_ns": 60914100,
+              "routing_ns": 817212800,
+              "total_ns": 894789400
+            },
+            "resource": {
+              "active_cells": 2163460,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 70025830,
+              "terminals": 362
+            },
+            "result": {
+              "board": "f405_io",
+              "bypass_pairs": 16,
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 14,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 28,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 1081913,
+                "plane_taps": 61,
+                "reused": 0,
+                "ripped": 156,
+                "same_segments": 0,
+                "searches": 398,
+                "spliced": [],
+                "total": 124,
+                "trimmed": 0
+              },
+              "diagonals": 493,
+              "erc": "pass",
+              "layers": 6,
+              "length_um": 3714583,
+              "nets": 124,
+              "parts": 87,
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 1,
+              "vias": 197,
+              "zones": 2
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 924.7940999921411,
+            "peak_bytes": 53571584,
+            "output_bytes": 825,
+            "exit": 0
+          }
+        }
+      ],
+      "tiny": [
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 180500,
+              "erc_ns": 100,
+              "fill_ns": 321100,
+              "parse_ns": 94000,
+              "placement_ns": 409100,
+              "routing_ns": 4578800,
+              "total_ns": 5598500
+            },
+            "resource": {
+              "active_cells": 30502,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 1022438,
+              "terminals": 22
+            },
+            "result": {
+              "board": "analog",
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 15791,
+                "plane_taps": 0,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 8,
+                "spliced": [],
+                "total": 8,
+                "trimmed": 0
+              },
+              "diagonals": 16,
+              "layers": 2,
+              "length_um": 103159,
+              "nets": 8,
+              "parts": 6,
+              "pour": {
+                "layer": 2,
+                "net": "GND",
+                "strokes": 333
+              },
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 0,
+              "vias": 1,
+              "zones": 0
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 14.211100002285093,
+            "peak_bytes": 2072576,
+            "output_bytes": 803,
+            "exit": 0
+          }
+        },
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 250800,
+              "erc_ns": 300,
+              "fill_ns": 520800,
+              "parse_ns": 99500,
+              "placement_ns": 403700,
+              "routing_ns": 4583400,
+              "total_ns": 5876200
+            },
+            "resource": {
+              "active_cells": 30502,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 1022438,
+              "terminals": 22
+            },
+            "result": {
+              "board": "analog",
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 15791,
+                "plane_taps": 0,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 8,
+                "spliced": [],
+                "total": 8,
+                "trimmed": 0
+              },
+              "diagonals": 16,
+              "layers": 2,
+              "length_um": 103159,
+              "nets": 8,
+              "parts": 6,
+              "pour": {
+                "layer": 2,
+                "net": "GND",
+                "strokes": 333
+              },
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 0,
+              "vias": 1,
+              "zones": 0
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 12.248699989868328,
+            "peak_bytes": 2084864,
+            "output_bytes": 803,
+            "exit": 0
+          }
+        },
+        {
+          "result": {
+            "metrics": {
+              "drc_ns": 334900,
+              "erc_ns": 100,
+              "fill_ns": 651300,
+              "parse_ns": 106000,
+              "placement_ns": 438700,
+              "routing_ns": 4738700,
+              "total_ns": 6307900
+            },
+            "resource": {
+              "active_cells": 30502,
+              "budget_bytes": 402653184,
+              "forecast_bytes": 1022438,
+              "terminals": 22
+            },
+            "result": {
+              "board": "analog",
+              "checks": "connectivity+geometry",
+              "constraints": {
+                "hard": "pass",
+                "soft_penalty_um": 0
+              },
+              "cost": {
+                "attempts": 1,
+                "cached_rows": 0,
+                "cached_zones": 0,
+                "fill_reused": false,
+                "improved": 0,
+                "mode": "full",
+                "moved": 0,
+                "nodes": 15791,
+                "plane_taps": 0,
+                "reused": 0,
+                "ripped": 0,
+                "same_segments": 0,
+                "searches": 8,
+                "spliced": [],
+                "total": 8,
+                "trimmed": 0
+              },
+              "diagonals": 16,
+              "layers": 2,
+              "length_um": 103159,
+              "nets": 8,
+              "parts": 6,
+              "pour": {
+                "layer": 2,
+                "net": "GND",
+                "strokes": 333
+              },
+              "release": false,
+              "reused_nets": 0,
+              "status": "candidate",
+              "variant": 0,
+              "vias": 1,
+              "zones": 0
+            },
+            "seeded_nets": 0,
+            "status": "pass"
+          },
+          "cost": {
+            "ms": 13.806300004944205,
+            "peak_bytes": 2088960,
+            "output_bytes": 804,
+            "exit": 0
+          }
+        }
+      ]
+    },
+    "local": [
+      {
+        "part": "R5",
+        "pose": [
+          85000,
+          61000,
+          0
+        ],
+        "fast": {
+          "changed": [
+            "assembly",
+            "constraints",
+            "copper",
+            "drc",
+            "manufacturing",
+            "pi",
+            "placement",
+            "routing",
+            "source",
+            "test",
+            "thermal"
+          ],
+          "changed_instances": 0,
+          "estimated_bytes": 344629,
+          "executed": [
+            "resolve",
+            "elaborate",
+            "hash",
+            "pin audit",
+            "pose_delta",
+            "route_delta",
+            "drc",
+            "erc",
+            "cam_readback",
+            "manufacturing_check"
+          ],
+          "geometry": "c833ce75f6e6ae2946c5a52dd07c57238a37eccc942a0e518528b958a837adc3",
+          "hardware_verified": false,
+          "hits": [],
+          "local": {
+            "audit": true,
+            "cost": {
+              "attempts": 1,
+              "cached_rows": 792,
+              "cached_zones": 2,
+              "fill_reused": false,
+              "improved": 0,
+              "mode": "local",
+              "moved": 2,
+              "nodes": 16,
+              "plane_taps": 71,
+              "reused": 42,
+              "ripped": 0,
+              "rows": 792,
+              "same_segments": 482,
+              "searches": 3,
+              "spliced": [
+                "VCC",
+                "LED1",
+                "RUN"
+              ],
+              "total": 45,
+              "trimmed": 1
+            },
+            "diff": {
+              "electrical": false,
+              "fill": false,
+              "length_um": 1708,
+              "nets": [
+                "LED1",
+                "RUN",
+                "VCC"
+              ],
+              "parts": [
+                "R5",
+                "D2"
+              ],
+              "removed_nets": [],
+              "removed_parts": [],
+              "rules": false,
+              "vias": 0
+            }
+          },
+          "nets": 45,
+          "parts": 97,
+          "pi": null,
+          "reused": 42,
+          "rev": "cc3943b4f235d5a08527057aadbc7d892436e3c106ae3a77688b6c9fe86a820d",
+          "session_rev": 0,
+          "status": "review_required",
+          "us": 47320,
+          "vias": 110
+        },
+        "warm": {
+          "ms": 47.5367,
+          "in_bytes": 1352,
+          "out_bytes": 1294,
+          "ok": true,
+          "server_us": 47320,
+          "geometry": "c833ce75f6e6ae2946c5a52dd07c57238a37eccc942a0e518528b958a837adc3"
+        },
+        "cold": {
+          "changed": [
+            "assembly",
+            "bom",
+            "constraints",
+            "copper",
+            "devices",
+            "drc",
+            "electrical",
+            "firmware",
+            "instances",
+            "manufacturing",
+            "modules",
+            "pi",
+            "placement",
+            "routing",
+            "source",
+            "test",
+            "thermal",
+            "topology"
+          ],
+          "changed_instances": 39,
+          "estimated_bytes": 347840,
+          "executed": [
+            "resolve",
+            "elaborate",
+            "hash",
+            "pin audit",
+            "placement",
+            "erc",
+            "routing",
+            "copper",
+            "drc",
+            "manufacturing_check"
+          ],
+          "geometry": "806e88e232f2ccb81f71315c3983a9b50cebedc39cede743463a0a881d3c9d26",
+          "hardware_verified": false,
+          "hits": [],
+          "local": null,
+          "nets": 45,
+          "parts": 97,
+          "pi": null,
+          "reused": 0,
+          "rev": "8f1c1448abd5dfe499e627c6bd830406817809d9cf9a5db719acd542dcfd798f",
+          "status": "review_required",
+          "us": 280353,
+          "vias": 115
+        },
+        "full": {
+          "ms": 292.2155999985989,
+          "peak_bytes": 30248960,
+          "output_bytes": 655,
+          "exit": 0
+        },
+        "warm_samples": [
+          {
+            "ms": 49.1857,
+            "in_bytes": 1352,
+            "out_bytes": 1294,
+            "ok": true,
+            "server_us": 49000,
+            "geometry": "c833ce75f6e6ae2946c5a52dd07c57238a37eccc942a0e518528b958a837adc3"
+          },
+          {
+            "ms": 46.5386,
+            "in_bytes": 1352,
+            "out_bytes": 1294,
+            "ok": true,
+            "server_us": 46403,
+            "geometry": "c833ce75f6e6ae2946c5a52dd07c57238a37eccc942a0e518528b958a837adc3"
+          },
+          {
+            "ms": 47.5367,
+            "in_bytes": 1352,
+            "out_bytes": 1294,
+            "ok": true,
+            "server_us": 47320,
+            "geometry": "c833ce75f6e6ae2946c5a52dd07c57238a37eccc942a0e518528b958a837adc3"
+          }
+        ],
+        "full_samples": [
+          {
+            "ms": 292.2155999985989,
+            "peak_bytes": 30248960,
+            "output_bytes": 655,
+            "exit": 0
+          },
+          {
+            "ms": 297.2236000059638,
+            "peak_bytes": 30273536,
+            "output_bytes": 655,
+            "exit": 0
+          },
+          {
+            "ms": 288.7085000111256,
+            "peak_bytes": 30289920,
+            "output_bytes": 655,
+            "exit": 0
+          }
+        ],
+        "cold_over_warm": 6.147157880092621
+      },
+      {
+        "part": "R5",
+        "pose": [
+          84750,
+          60750,
+          0
+        ],
+        "fast": {
+          "changed": [
+            "assembly",
+            "constraints",
+            "copper",
+            "drc",
+            "manufacturing",
+            "pi",
+            "placement",
+            "routing",
+            "source",
+            "test",
+            "thermal"
+          ],
+          "changed_instances": 0,
+          "estimated_bytes": 344532,
+          "executed": [
+            "resolve",
+            "elaborate",
+            "hash",
+            "pin audit",
+            "pose_delta",
+            "route_delta",
+            "drc",
+            "erc",
+            "cam_readback",
+            "manufacturing_check"
+          ],
+          "geometry": "286d723856c104ffe669f38b1b9ddb4d4700389fe6b98525875dfdd88d9cb3cc",
+          "hardware_verified": false,
+          "hits": [],
+          "local": {
+            "audit": true,
+            "cost": {
+              "attempts": 1,
+              "cached_rows": 792,
+              "cached_zones": 2,
+              "fill_reused": false,
+              "improved": 0,
+              "mode": "local",
+              "moved": 2,
+              "nodes": 8,
+              "plane_taps": 71,
+              "reused": 42,
+              "ripped": 0,
+              "rows": 792,
+              "same_segments": 481,
+              "searches": 3,
+              "spliced": [
+                "VCC",
+                "LED1",
+                "RUN"
+              ],
+              "total": 45,
+              "trimmed": 2
+            },
+            "diff": {
+              "electrical": false,
+              "fill": false,
+              "length_um": 500,
+              "nets": [
+                "LED1",
+                "RUN",
+                "VCC"
+              ],
+              "parts": [
+                "R5",
+                "D2"
+              ],
+              "removed_nets": [],
+              "removed_parts": [],
+              "rules": false,
+              "vias": 0
+            }
+          },
+          "nets": 45,
+          "parts": 97,
+          "pi": null,
+          "reused": 42,
+          "rev": "3e911f81bd7c9e8d5886de06fafeb71718038a63c2e0bebf568284fde0fc057a",
+          "session_rev": 0,
+          "status": "review_required",
+          "us": 49650,
+          "vias": 110
+        },
+        "warm": {
+          "ms": 49.8599,
+          "in_bytes": 1352,
+          "out_bytes": 1292,
+          "ok": true,
+          "server_us": 49650,
+          "geometry": "286d723856c104ffe669f38b1b9ddb4d4700389fe6b98525875dfdd88d9cb3cc"
+        },
+        "cold": {
+          "changed": [
+            "assembly",
+            "bom",
+            "constraints",
+            "copper",
+            "devices",
+            "drc",
+            "electrical",
+            "firmware",
+            "instances",
+            "manufacturing",
+            "modules",
+            "pi",
+            "placement",
+            "routing",
+            "source",
+            "test",
+            "thermal",
+            "topology"
+          ],
+          "changed_instances": 39,
+          "estimated_bytes": 347064,
+          "executed": [
+            "resolve",
+            "elaborate",
+            "hash",
+            "pin audit",
+            "placement",
+            "erc",
+            "routing",
+            "copper",
+            "drc",
+            "manufacturing_check"
+          ],
+          "geometry": "311724f25f30b1a36916984ef2502ec555c5b5f257b6ee3d13cf734e8fc71fe4",
+          "hardware_verified": false,
+          "hits": [],
+          "local": null,
+          "nets": 45,
+          "parts": 97,
+          "pi": null,
+          "reused": 0,
+          "rev": "37cb836f947efa633ce76f513e5f9f3245852d5e6f5776d82f15e5ed0b4582fc",
+          "status": "review_required",
+          "us": 266401,
+          "vias": 114
+        },
+        "full": {
+          "ms": 288.2279999903403,
+          "peak_bytes": 30072832,
+          "output_bytes": 655,
+          "exit": 0
+        },
+        "warm_samples": [
+          {
+            "ms": 51.0898,
+            "in_bytes": 1352,
+            "out_bytes": 1292,
+            "ok": true,
+            "server_us": 50911,
+            "geometry": "286d723856c104ffe669f38b1b9ddb4d4700389fe6b98525875dfdd88d9cb3cc"
+          },
+          {
+            "ms": 44.2875,
+            "in_bytes": 1352,
+            "out_bytes": 1292,
+            "ok": true,
+            "server_us": 44073,
+            "geometry": "286d723856c104ffe669f38b1b9ddb4d4700389fe6b98525875dfdd88d9cb3cc"
+          },
+          {
+            "ms": 49.8599,
+            "in_bytes": 1352,
+            "out_bytes": 1292,
+            "ok": true,
+            "server_us": 49650,
+            "geometry": "286d723856c104ffe669f38b1b9ddb4d4700389fe6b98525875dfdd88d9cb3cc"
+          }
+        ],
+        "full_samples": [
+          {
+            "ms": 288.2279999903403,
+            "peak_bytes": 30072832,
+            "output_bytes": 655,
+            "exit": 0
+          },
+          {
+            "ms": 329.6674999874085,
+            "peak_bytes": 30224384,
+            "output_bytes": 655,
+            "exit": 0
+          },
+          {
+            "ms": 283.62400000332855,
+            "peak_bytes": 30306304,
+            "output_bytes": 655,
+            "exit": 0
+          }
+        ],
+        "cold_over_warm": 5.780757682834107
+      },
+      {
+        "part": "J1",
+        "pose": [
+          75750,
+          13750,
+          90
+        ],
+        "fast": {
+          "changed": [
+            "assembly",
+            "constraints",
+            "copper",
+            "drc",
+            "manufacturing",
+            "pi",
+            "placement",
+            "routing",
+            "source",
+            "test",
+            "thermal"
+          ],
+          "changed_instances": 0,
+          "estimated_bytes": 344779,
+          "executed": [
+            "resolve",
+            "elaborate",
+            "hash",
+            "pin audit",
+            "pose_delta",
+            "route_delta",
+            "drc",
+            "erc",
+            "cam_readback",
+            "manufacturing_check"
+          ],
+          "geometry": "f31427a587c505eaf4f067b47952772dca697b21fc646387824e3f01eef485a6",
+          "hardware_verified": false,
+          "hits": [],
+          "local": {
+            "audit": true,
+            "cost": {
+              "attempts": 1,
+              "cached_rows": 722,
+              "cached_zones": 0,
+              "fill_reused": false,
+              "improved": 0,
+              "mode": "local",
+              "moved": 1,
+              "nodes": 14277,
+              "plane_taps": 71,
+              "reused": 43,
+              "ripped": 0,
+              "rows": 792,
+              "same_segments": 477,
+              "searches": 2,
+              "spliced": [],
+              "total": 45,
+              "trimmed": 0
+            },
+            "diff": {
+              "electrical": false,
+              "fill": true,
+              "length_um": 21,
+              "nets": [
+                "GND",
+                "VIN"
+              ],
+              "parts": [
+                "J1"
+              ],
+              "removed_nets": [],
+              "removed_parts": [],
+              "rules": false,
+              "vias": 0
+            }
+          },
+          "nets": 45,
+          "parts": 97,
+          "pi": null,
+          "reused": 43,
+          "rev": "bd192ef9d544d3b171d0209d5648d0933b4b1bd7d94f600421f746add5c1fde5",
+          "session_rev": 0,
+          "status": "review_required",
+          "us": 84905,
+          "vias": 110
+        },
+        "warm": {
+          "ms": 64.1439,
+          "in_bytes": 1354,
+          "out_bytes": 1255,
+          "ok": true,
+          "server_us": 63833,
+          "geometry": "f31427a587c505eaf4f067b47952772dca697b21fc646387824e3f01eef485a6"
+        },
+        "cold": {
+          "changed": [
+            "assembly",
+            "bom",
+            "constraints",
+            "copper",
+            "devices",
+            "drc",
+            "electrical",
+            "firmware",
+            "instances",
+            "manufacturing",
+            "modules",
+            "pi",
+            "placement",
+            "routing",
+            "source",
+            "test",
+            "thermal",
+            "topology"
+          ],
+          "changed_instances": 39,
+          "estimated_bytes": 345116,
+          "executed": [
+            "resolve",
+            "elaborate",
+            "hash",
+            "pin audit",
+            "placement",
+            "erc",
+            "routing",
+            "copper",
+            "drc",
+            "manufacturing_check"
+          ],
+          "geometry": "4b743e45cfcae437f11e463ebb6f7295a07bb3cca387d8ee3e928279620965c1",
+          "hardware_verified": false,
+          "hits": [],
+          "local": null,
+          "nets": 45,
+          "parts": 97,
+          "pi": null,
+          "reused": 0,
+          "rev": "65221428f0eecb1c4b3c65e1905a0d6bfb3ffeec40ec63ce213f5f7892b03d15",
+          "status": "review_required",
+          "us": 269986,
+          "vias": 110
+        },
+        "full": {
+          "ms": 278.7028000166174,
+          "peak_bytes": 30228480,
+          "output_bytes": 655,
+          "exit": 0
+        },
+        "warm_samples": [
+          {
+            "ms": 52.3252,
+            "in_bytes": 1353,
+            "out_bytes": 1254,
+            "ok": true,
+            "server_us": 52175,
+            "geometry": "f31427a587c505eaf4f067b47952772dca697b21fc646387824e3f01eef485a6"
+          },
+          {
+            "ms": 64.1439,
+            "in_bytes": 1354,
+            "out_bytes": 1255,
+            "ok": true,
+            "server_us": 63833,
+            "geometry": "f31427a587c505eaf4f067b47952772dca697b21fc646387824e3f01eef485a6"
+          },
+          {
+            "ms": 85.0855,
+            "in_bytes": 1354,
+            "out_bytes": 1255,
+            "ok": true,
+            "server_us": 84905,
+            "geometry": "f31427a587c505eaf4f067b47952772dca697b21fc646387824e3f01eef485a6"
+          }
+        ],
+        "full_samples": [
+          {
+            "ms": 277.6471999823116,
+            "peak_bytes": 30228480,
+            "output_bytes": 655,
+            "exit": 0
+          },
+          {
+            "ms": 278.7028000166174,
+            "peak_bytes": 30228480,
+            "output_bytes": 655,
+            "exit": 0
+          },
+          {
+            "ms": 278.88830000301823,
+            "peak_bytes": 30216192,
+            "output_bytes": 655,
+            "exit": 0
+          }
+        ],
+        "cold_over_warm": 4.344961875043728
+      },
+      {
+        "part": "D2",
+        "pose": [
+          88125,
+          61250,
+          90
+        ],
+        "fast": {
+          "changed": [
+            "assembly",
+            "constraints",
+            "copper",
+            "drc",
+            "manufacturing",
+            "pi",
+            "placement",
+            "routing",
+            "source",
+            "test",
+            "thermal"
+          ],
+          "changed_instances": 0,
+          "estimated_bytes": 344499,
+          "executed": [
+            "resolve",
+            "elaborate",
+            "hash",
+            "pin audit",
+            "pose_delta",
+            "route_delta",
+            "drc",
+            "erc",
+            "cam_readback",
+            "manufacturing_check"
+          ],
+          "geometry": "2fbac1d0afe997293a95d36b0a27dd86660f79cd8a4ecce38e9fcb1052fe5042",
+          "hardware_verified": false,
+          "hits": [],
+          "local": {
+            "audit": true,
+            "cost": {
+              "attempts": 1,
+              "cached_rows": 792,
+              "cached_zones": 2,
+              "fill_reused": false,
+              "improved": 0,
+              "mode": "local",
+              "moved": 1,
+              "nodes": 4,
+              "plane_taps": 71,
+              "reused": 43,
+              "ripped": 0,
+              "rows": 792,
+              "same_segments": 482,
+              "searches": 2,
+              "spliced": [
+                "LED1",
+                "RUN"
+              ],
+              "total": 45,
+              "trimmed": 1
+            },
+            "diff": {
+              "electrical": false,
+              "fill": false,
+              "length_um": 250,
+              "nets": [
+                "LED1",
+                "RUN"
+              ],
+              "parts": [
+                "D2"
+              ],
+              "removed_nets": [],
+              "removed_parts": [],
+              "rules": false,
+              "vias": 0
+            }
+          },
+          "nets": 45,
+          "parts": 97,
+          "pi": null,
+          "reused": 43,
+          "rev": "ef85edf149b8abec82ff840570a7da0048240d9d17afe35b8be04355a45bbece",
+          "session_rev": 0,
+          "status": "review_required",
+          "us": 77108,
+          "vias": 110
+        },
+        "warm": {
+          "ms": 75.1549,
+          "in_bytes": 1354,
+          "out_bytes": 1270,
+          "ok": true,
+          "server_us": 74902,
+          "geometry": "2fbac1d0afe997293a95d36b0a27dd86660f79cd8a4ecce38e9fcb1052fe5042"
+        },
+        "cold": {
+          "changed": [
+            "assembly",
+            "bom",
+            "constraints",
+            "copper",
+            "devices",
+            "drc",
+            "electrical",
+            "firmware",
+            "instances",
+            "manufacturing",
+            "modules",
+            "pi",
+            "placement",
+            "routing",
+            "source",
+            "test",
+            "thermal",
+            "topology"
+          ],
+          "changed_instances": 39,
+          "estimated_bytes": 350132,
+          "executed": [
+            "resolve",
+            "elaborate",
+            "hash",
+            "pin audit",
+            "placement",
+            "erc",
+            "routing",
+            "copper",
+            "drc",
+            "manufacturing_check"
+          ],
+          "geometry": "1b8994dd3a6231bdb76d4f14097680e89ff6555f44a6228733be4cded92266b2",
+          "hardware_verified": false,
+          "hits": [],
+          "local": null,
+          "nets": 45,
+          "parts": 97,
+          "pi": null,
+          "reused": 0,
+          "rev": "0272a3f77cc3ded4ac250d36aa0929db0104e0f309adaab3d06b7525c79fe737",
+          "status": "review_required",
+          "us": 294547,
+          "vias": 117
+        },
+        "full": {
+          "ms": 301.65899998974055,
+          "peak_bytes": 30187520,
+          "output_bytes": 655,
+          "exit": 0
+        },
+        "warm_samples": [
+          {
+            "ms": 75.1549,
+            "in_bytes": 1354,
+            "out_bytes": 1270,
+            "ok": true,
+            "server_us": 74902,
+            "geometry": "2fbac1d0afe997293a95d36b0a27dd86660f79cd8a4ecce38e9fcb1052fe5042"
+          },
+          {
+            "ms": 66.1154,
+            "in_bytes": 1354,
+            "out_bytes": 1270,
+            "ok": true,
+            "server_us": 65835,
+            "geometry": "2fbac1d0afe997293a95d36b0a27dd86660f79cd8a4ecce38e9fcb1052fe5042"
+          },
+          {
+            "ms": 77.2845,
+            "in_bytes": 1354,
+            "out_bytes": 1270,
+            "ok": true,
+            "server_us": 77108,
+            "geometry": "2fbac1d0afe997293a95d36b0a27dd86660f79cd8a4ecce38e9fcb1052fe5042"
+          }
+        ],
+        "full_samples": [
+          {
+            "ms": 295.9170999820344,
+            "peak_bytes": 30191616,
+            "output_bytes": 655,
+            "exit": 0
+          },
+          {
+            "ms": 315.7614000083413,
+            "peak_bytes": 30216192,
+            "output_bytes": 655,
+            "exit": 0
+          },
+          {
+            "ms": 301.65899998974055,
+            "peak_bytes": 30187520,
+            "output_bytes": 655,
+            "exit": 0
+          }
+        ],
+        "cold_over_warm": 4.0138301027576455
+      }
+    ],
+    "power": [
+      {
+        "result": {
+          "compute_us": 7892005,
+          "level": 3,
+          "mesh": {
+            "largest_cell_um": 1856,
+            "raster_um": 116,
+            "scheme": "fine contact and edge raster, dyadic interior volumes"
+          },
+          "metrics": {
+            "loop_ohm": null,
+            "loss_w": 0.001294417077079333,
+            "max_drop_v": 0.0025390894723300735,
+            "max_forward_v": 0.002012763512245676,
+            "max_ground_v": 0.0005417139561834861,
+            "min_load_v": 4.9974609105276695,
+            "peak_a_mm2": 21.401907173944057,
+            "peak_via_a": 0.5482320000832712,
+            "weighted_via_h": 4.5497538612069824e-11
+          },
+          "model_error_bound": null,
+          "numeric": {
+            "balance_w": 4.62910959564411e-15,
+            "iterations": 1815,
+            "nodes": 321722,
+            "nonzero": 1604258,
+            "reference_kcl_a": 2.2686413858608034e-10,
+            "residual_a": 5.203341821168495e-11
+          },
+          "op": "power",
+          "peak_at": [
+            "VIN",
+            1,
+            [
+              170926,
+              92858
+            ]
+          ],
+          "pitch_um": 350,
+          "plating_um": 20,
+          "ports": [
+            {
+              "a": 0.137058,
+              "drop_v": 0.0019163337460170304,
+              "lift_v": 0.0004333157058158376,
+              "load_v": 4.998083666253983,
+              "pin": "N0_U2.1",
+              "plus_v": 0.0014830180402011926,
+              "return": "N0_U2.2"
+            },
+            {
+              "a": 0.137058,
+              "drop_v": 0.002477284617906919,
+              "lift_v": 0.0005417139561834861,
+              "load_v": 4.997522715382093,
+              "pin": "N1_U2.1",
+              "plus_v": 0.001935570661723433,
+              "return": "N1_U2.2"
+            },
+            {
+              "a": 0.137058,
+              "drop_v": 0.0025115936789782403,
+              "lift_v": 0.0005042655942507428,
+              "load_v": 4.997488406321022,
+              "pin": "N2_U2.1",
+              "plus_v": 0.0020073280847274977,
+              "return": "N2_U2.2"
+            },
+            {
+              "a": 0.137058,
+              "drop_v": 0.0025390894723300735,
+              "lift_v": 0.0005263259600843976,
+              "load_v": 4.9974609105276695,
+              "pin": "N3_U2.1",
+              "plus_v": 0.002012763512245676,
+              "return": "N3_U2.2"
+            }
+          ],
+          "request": {
+            "adaptive": true,
+            "detail": true,
+            "op": "power",
+            "pitch_um": 350,
+            "plating_um": 20,
+            "rails": [
+              {
+                "loads": [
+                  {
+                    "amps": 0.137058,
+                    "pin": "N0_U2.IN",
+                    "return": "N0_U2.GND"
+                  },
+                  {
+                    "amps": 0.137058,
+                    "pin": "N1_U2.IN",
+                    "return": "N1_U2.GND"
+                  },
+                  {
+                    "amps": 0.137058,
+                    "pin": "N2_U2.IN",
+                    "return": "N2_U2.GND"
+                  },
+                  {
+                    "amps": 0.137058,
+                    "pin": "N3_U2.IN",
+                    "return": "N3_U2.GND"
+                  }
+                ],
+                "return": "N0_J1.2",
+                "source": "N0_J1.1",
+                "volts": 5
+              }
+            ],
+            "temp_c": 40.0
+          },
+          "reuse": {
+            "factors": 0,
+            "initials": 0,
+            "layers": 0,
+            "rebuilt": 12
+          },
+          "scope": "2.5D finite volumes, centre ports, bore collars, fixed loads, face-average density, refine for geometry error",
+          "status": "computed",
+          "temp_c": 40.0,
+          "trace": {
+            "conditions": "b4ae01e2cf40e2656fdcf28da4d993097d322c99cde3ddfc7df1fa17ea7bae4c",
+            "copper": "f507d153e9be74604d4bbc59b0c6b7ebc6603bcdb6f6a27c225cf81d397912cc",
+            "design": "4e05afeda2cf0cf1a6484907d68c554a4be8981dc870fb4171487a951b54562c",
+            "engine": "0.18.0",
+            "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+          },
+          "worst_pin": "N3_U2.1",
+          "vs_finest_fraction": 0.010705746867518462
+        },
+        "cost": {
+          "ms": 8848.035900009563,
+          "peak_bytes": 172384256,
+          "output_bytes": 142782,
+          "exit": 0
+        }
+      },
+      {
+        "result": {
+          "compute_us": 15493662,
+          "level": 3,
+          "mesh": {
+            "largest_cell_um": 1312,
+            "raster_um": 82,
+            "scheme": "fine contact and edge raster, dyadic interior volumes"
+          },
+          "metrics": {
+            "loop_ohm": null,
+            "loss_w": 0.00121946195102496,
+            "max_drop_v": 0.0024103611018353624,
+            "max_forward_v": 0.0018814701859413729,
+            "max_ground_v": 0.000535232160712834,
+            "min_load_v": 4.997589638898164,
+            "peak_a_mm2": 23.049158870233903,
+            "peak_via_a": 0.5482319999366808,
+            "weighted_via_h": 4.5613752527956407e-11
+          },
+          "model_error_bound": null,
+          "numeric": {
+            "balance_w": 7.434157456298607e-15,
+            "iterations": 2244,
+            "nodes": 489549,
+            "nonzero": 2443955,
+            "reference_kcl_a": 1.8640616827880763e-10,
+            "residual_a": 5.4047851047109297e-11
+          },
+          "op": "power",
+          "peak_at": [
+            "VIN",
+            1,
+            [
+              169945,
+              92783
+            ]
+          ],
+          "pitch_um": 250,
+          "plating_um": 20,
+          "ports": [
+            {
+              "a": 0.137058,
+              "drop_v": 0.0017217809608882427,
+              "lift_v": 0.00042704677690054416,
+              "load_v": 4.998278219039112,
+              "pin": "N0_U2.1",
+              "plus_v": 0.0012947341839876986,
+              "return": "N0_U2.2"
+            },
+            {
+              "a": 0.137058,
+              "drop_v": 0.0024103611018353624,
+              "lift_v": 0.0005288909158939894,
+              "load_v": 4.997589638898164,
+              "pin": "N1_U2.1",
+              "plus_v": 0.0018814701859413729,
+              "return": "N1_U2.2"
+            },
+            {
+              "a": 0.137058,
+              "drop_v": 0.002367209469999495,
+              "lift_v": 0.000512520553080265,
+              "load_v": 4.997632790530001,
+              "pin": "N2_U2.1",
+              "plus_v": 0.00185468891691923,
+              "return": "N2_U2.2"
+            },
+            {
+              "a": 0.137058,
+              "drop_v": 0.0023980638026268536,
+              "lift_v": 0.000535232160712834,
+              "load_v": 4.997601936197373,
+              "pin": "N3_U2.1",
+              "plus_v": 0.0018628316419140199,
+              "return": "N3_U2.2"
+            }
+          ],
+          "request": {
+            "adaptive": true,
+            "detail": true,
+            "op": "power",
+            "pitch_um": 250,
+            "plating_um": 20,
+            "rails": [
+              {
+                "loads": [
+                  {
+                    "amps": 0.137058,
+                    "pin": "N0_U2.IN",
+                    "return": "N0_U2.GND"
+                  },
+                  {
+                    "amps": 0.137058,
+                    "pin": "N1_U2.IN",
+                    "return": "N1_U2.GND"
+                  },
+                  {
+                    "amps": 0.137058,
+                    "pin": "N2_U2.IN",
+                    "return": "N2_U2.GND"
+                  },
+                  {
+                    "amps": 0.137058,
+                    "pin": "N3_U2.IN",
+                    "return": "N3_U2.GND"
+                  }
+                ],
+                "return": "N0_J1.2",
+                "source": "N0_J1.1",
+                "volts": 5
+              }
+            ],
+            "temp_c": 40.0
+          },
+          "reuse": {
+            "factors": 0,
+            "initials": 0,
+            "layers": 0,
+            "rebuilt": 12
+          },
+          "scope": "2.5D finite volumes, centre ports, bore collars, fixed loads, face-average density, refine for geometry error",
+          "status": "computed",
+          "temp_c": 40.0,
+          "trace": {
+            "conditions": "fba7857d668d99df87910846c4f16f37180ac63181f9a350ae12a36325f2e914",
+            "copper": "f507d153e9be74604d4bbc59b0c6b7ebc6603bcdb6f6a27c225cf81d397912cc",
+            "design": "4e05afeda2cf0cf1a6484907d68c554a4be8981dc870fb4171487a951b54562c",
+            "engine": "0.18.0",
+            "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+          },
+          "worst_pin": "N1_U2.1",
+          "vs_finest_fraction": -0.04053565492699929
+        },
+        "cost": {
+          "ms": 16548.209400003543,
+          "peak_bytes": 240521216,
+          "output_bytes": 142774,
+          "exit": 0
+        }
+      },
+      {
+        "result": {
+          "compute_us": 21682719,
+          "level": 3,
+          "mesh": {
+            "largest_cell_um": 1056,
+            "raster_um": 66,
+            "scheme": "fine contact and edge raster, dyadic interior volumes"
+          },
+          "metrics": {
+            "loop_ohm": null,
+            "loss_w": 0.0012197196024963748,
+            "max_drop_v": 0.002512194553359844,
+            "max_forward_v": 0.002001005258717995,
+            "max_ground_v": 0.000511189294641849,
+            "min_load_v": 4.9974878054466405,
+            "peak_a_mm2": 24.02498942652688,
+            "peak_via_a": 0.5482319999900577,
+            "weighted_via_h": 4.522575604324638e-11
+          },
+          "model_error_bound": null,
+          "numeric": {
+            "balance_w": 8.819550992300584e-15,
+            "iterations": 2536,
+            "nodes": 653133,
+            "nonzero": 3265195,
+            "reference_kcl_a": 2.0488155616504855e-10,
+            "residual_a": 4.8336728567769e-11
+          },
+          "op": "power",
+          "peak_at": [
+            "VIN",
+            1,
+            [
+              169983,
+              12771
+            ]
+          ],
+          "pitch_um": 200,
+          "plating_um": 20,
+          "ports": [
+            {
+              "a": 0.137058,
+              "drop_v": 0.0019104646598081764,
+              "lift_v": 0.00041639547731421356,
+              "load_v": 4.998089535340192,
+              "pin": "N0_U2.1",
+              "plus_v": 0.0014940691824939629,
+              "return": "N0_U2.2"
+            },
+            {
+              "a": 0.137058,
+              "drop_v": 0.002512194553359844,
+              "lift_v": 0.000511189294641849,
+              "load_v": 4.9974878054466405,
+              "pin": "N1_U2.1",
+              "plus_v": 0.002001005258717995,
+              "return": "N1_U2.2"
+            },
+            {
+              "a": 0.137058,
+              "drop_v": 0.002195342240505112,
+              "lift_v": 0.0004899645735796504,
+              "load_v": 4.997804657759495,
+              "pin": "N2_U2.1",
+              "plus_v": 0.0017053776669254611,
+              "return": "N2_U2.2"
+            },
+            {
+              "a": 0.137058,
+              "drop_v": 0.0022812937535033506,
+              "lift_v": 0.0005082340558692384,
+              "load_v": 4.997718706246497,
+              "pin": "N3_U2.1",
+              "plus_v": 0.0017730596976341124,
+              "return": "N3_U2.2"
+            }
+          ],
+          "request": {
+            "adaptive": true,
+            "detail": true,
+            "op": "power",
+            "pitch_um": 200,
+            "plating_um": 20,
+            "rails": [
+              {
+                "loads": [
+                  {
+                    "amps": 0.137058,
+                    "pin": "N0_U2.IN",
+                    "return": "N0_U2.GND"
+                  },
+                  {
+                    "amps": 0.137058,
+                    "pin": "N1_U2.IN",
+                    "return": "N1_U2.GND"
+                  },
+                  {
+                    "amps": 0.137058,
+                    "pin": "N2_U2.IN",
+                    "return": "N2_U2.GND"
+                  },
+                  {
+                    "amps": 0.137058,
+                    "pin": "N3_U2.IN",
+                    "return": "N3_U2.GND"
+                  }
+                ],
+                "return": "N0_J1.2",
+                "source": "N0_J1.1",
+                "volts": 5
+              }
+            ],
+            "temp_c": 40.0
+          },
+          "reuse": {
+            "factors": 0,
+            "initials": 0,
+            "layers": 0,
+            "rebuilt": 12
+          },
+          "scope": "2.5D finite volumes, centre ports, bore collars, fixed loads, face-average density, refine for geometry error",
+          "status": "computed",
+          "temp_c": 40.0,
+          "trace": {
+            "conditions": "8e651c0b078711ecc35b723003747d31c9399375ff23aa87b2b50a4fc6de45b0",
+            "copper": "f507d153e9be74604d4bbc59b0c6b7ebc6603bcdb6f6a27c225cf81d397912cc",
+            "design": "4e05afeda2cf0cf1a6484907d68c554a4be8981dc870fb4171487a951b54562c",
+            "engine": "0.18.0",
+            "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+          },
+          "worst_pin": "N1_U2.1",
+          "vs_finest_fraction": 0.0
+        },
+        "cost": {
+          "ms": 22698.93630000297,
+          "peak_bytes": 299204608,
+          "output_bytes": 142772,
+          "exit": 0
+        }
+      }
+    ],
+    "base": {
+      "report": {
+        "changed": [
+          "assembly",
+          "bom",
+          "constraints",
+          "copper",
+          "devices",
+          "drc",
+          "electrical",
+          "firmware",
+          "instances",
+          "manufacturing",
+          "modules",
+          "pi",
+          "placement",
+          "routing",
+          "source",
+          "test",
+          "thermal",
+          "topology"
+        ],
+        "changed_instances": 39,
+        "estimated_bytes": 344348,
+        "executed": [
+          "resolve",
+          "elaborate",
+          "hash",
+          "pin audit",
+          "placement",
+          "erc",
+          "routing",
+          "copper",
+          "drc",
+          "manufacturing_check"
+        ],
+        "geometry": "83cae8d4eb20ad5e7890eac53a5ba4d0aa52a35c868a273b69ea93174964e3ed",
+        "hardware_verified": false,
+        "hits": [],
+        "local": null,
+        "nets": 45,
+        "parts": 97,
+        "pi": null,
+        "reused": 0,
+        "rev": "b8ffbf188d907fe0c0503fcacf0d22032de7e9deb2bed082ea2c4cda784f2524",
+        "session_rev": 0,
+        "status": "review_required",
+        "us": 262193,
+        "vias": 110
+      },
+      "cost": {
+        "ms": 262.3683,
+        "in_bytes": 1197,
+        "out_bytes": 856,
+        "ok": true,
+        "server_us": 262193
+      }
+    },
+    "peak_bytes": 29847552
+  }
+}

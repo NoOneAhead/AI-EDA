@@ -171,3 +171,26 @@ fn environment_change_invalidates_assumptions_without_rewriting_history() {
     }
     std::fs::remove_dir(dir).unwrap();
 }
+
+#[test]
+fn placement_policy_preserves_sealed_revisions() {
+    let mut conflict: Value =
+        serde_json::from_str(include_str!("../examples/review/edge-conflict.json")).unwrap();
+    let sealed = run(json!({"op":"snapshot","base":EDGE}), true);
+    assert_eq!(sealed["revision"], conflict["revision"]);
+    assert_eq!(run(conflict.clone(), true)["status"], "conflict");
+    conflict["revision"] = json!("stale");
+    assert_eq!(run(conflict, false)["code"], "E_REVIEW");
+    let rules = |code: &str| {
+        run(
+            json!({"op":"snapshot","base":{"source":code},"view":"objects"}),
+            true,
+        )["rule/routing"]
+            .clone()
+    };
+    let old = rules(FILTER);
+    let new = rules(&FILTER.replacen("rules ", "rules placement=escape ", 1));
+    assert!(old.get("placement").is_none());
+    assert_eq!(new["placement"], "escape");
+    assert_eq!(old["configuration"], new["configuration"]);
+}

@@ -1,0 +1,4480 @@
+{
+  "seed": 180017,
+  "cases": [
+    {
+      "id": "sheet-001",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0017027160493827158,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 16,
+        "height_mm": 9,
+        "thickness_um": 18,
+        "nx": 16,
+        "ny": 9,
+        "amps": 0.2
+      }
+    },
+    {
+      "id": "sheet-002",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0017027160493827158,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 16,
+        "height_mm": 9,
+        "thickness_um": 18,
+        "nx": 32,
+        "ny": 18,
+        "amps": 1.0
+      }
+    },
+    {
+      "id": "parallel-003",
+      "group": "parallel",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.024440900230373912,
+        "rtol": 1e-10
+      },
+      "q": {
+        "op": "bars",
+        "branches": [
+          {
+            "width_um": 490,
+            "thickness_um": 18,
+            "length_um": 16000
+          },
+          {
+            "width_um": 137,
+            "thickness_um": 18,
+            "length_um": 16000
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-004",
+      "group": "slot",
+      "command": "field",
+      "expected": {
+        "error": true,
+        "code": "E_SINGULAR"
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 16,
+        "height_mm": 9,
+        "thickness_um": 18,
+        "nx": 20,
+        "ny": 12,
+        "amps": 1,
+        "slots": [
+          [
+            1,
+            0,
+            2,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "thermal-005",
+      "group": "thermal",
+      "command": "field",
+      "expected": {
+        "metric": "peak_c",
+        "value": 44.37185293655743,
+        "rtol": 1e-08
+      },
+      "q": {
+        "op": "network",
+        "nodes": 3,
+        "thermal_links": [
+          [
+            0,
+            1,
+            79.95331206225086
+          ],
+          [
+            1,
+            2,
+            16.905952620536297
+          ]
+        ],
+        "fixed_c": [
+          [
+            0,
+            25
+          ]
+        ],
+        "sources_w": [
+          [
+            2,
+            0.2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-006",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0027091428571428566,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 22,
+        "height_mm": 2,
+        "thickness_um": 70,
+        "nx": 22,
+        "ny": 2,
+        "amps": 0.2
+      }
+    },
+    {
+      "id": "sheet-007",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0027091428571428566,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 22,
+        "height_mm": 2,
+        "thickness_um": 70,
+        "nx": 44,
+        "ny": 4,
+        "amps": 1.0
+      }
+    },
+    {
+      "id": "parallel-008",
+      "group": "parallel",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.005523227027814184,
+        "rtol": 1e-10
+      },
+      "q": {
+        "op": "bars",
+        "branches": [
+          {
+            "width_um": 300,
+            "thickness_um": 70,
+            "length_um": 22000
+          },
+          {
+            "width_um": 681,
+            "thickness_um": 70,
+            "length_um": 22000
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-009",
+      "group": "slot",
+      "command": "field",
+      "expected": {
+        "error": true,
+        "code": "E_SINGULAR"
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 22,
+        "height_mm": 2,
+        "thickness_um": 70,
+        "nx": 20,
+        "ny": 12,
+        "amps": 1,
+        "slots": [
+          [
+            2,
+            0,
+            3,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "thermal-010",
+      "group": "thermal",
+      "command": "field",
+      "expected": {
+        "metric": "peak_c",
+        "value": 33.56792103741794,
+        "rtol": 1e-08
+      },
+      "q": {
+        "op": "network",
+        "nodes": 3,
+        "thermal_links": [
+          [
+            0,
+            1,
+            39.51913819335229
+          ],
+          [
+            1,
+            2,
+            3.320466993737396
+          ]
+        ],
+        "fixed_c": [
+          [
+            0,
+            25
+          ]
+        ],
+        "sources_w": [
+          [
+            2,
+            0.2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-011",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.00017958333333333333,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 3,
+        "height_mm": 16,
+        "thickness_um": 18,
+        "nx": 3,
+        "ny": 16,
+        "amps": 0.2
+      }
+    },
+    {
+      "id": "sheet-012",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.00017958333333333333,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 3,
+        "height_mm": 16,
+        "thickness_um": 18,
+        "nx": 6,
+        "ny": 32,
+        "amps": 1.0
+      }
+    },
+    {
+      "id": "parallel-013",
+      "group": "parallel",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0027708132433301186,
+        "rtol": 1e-10
+      },
+      "q": {
+        "op": "bars",
+        "branches": [
+          {
+            "width_um": 775,
+            "thickness_um": 18,
+            "length_um": 3000
+          },
+          {
+            "width_um": 262,
+            "thickness_um": 18,
+            "length_um": 3000
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-014",
+      "group": "slot",
+      "command": "field",
+      "expected": {
+        "error": true,
+        "code": "E_SINGULAR"
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 3,
+        "height_mm": 16,
+        "thickness_um": 18,
+        "nx": 20,
+        "ny": 12,
+        "amps": 1,
+        "slots": [
+          [
+            3,
+            0,
+            4,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "thermal-015",
+      "group": "thermal",
+      "command": "field",
+      "expected": {
+        "metric": "peak_c",
+        "value": 30.114207246480458,
+        "rtol": 1e-08
+      },
+      "q": {
+        "op": "network",
+        "nodes": 3,
+        "thermal_links": [
+          [
+            0,
+            1,
+            3.072988398876022
+          ],
+          [
+            1,
+            2,
+            22.498047833526265
+          ]
+        ],
+        "fixed_c": [
+          [
+            0,
+            25
+          ]
+        ],
+        "sources_w": [
+          [
+            2,
+            0.2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-016",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0004573877551020408,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 26,
+        "height_mm": 14,
+        "thickness_um": 70,
+        "nx": 26,
+        "ny": 14,
+        "amps": 2.5
+      }
+    },
+    {
+      "id": "sheet-017",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0004573877551020408,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 26,
+        "height_mm": 14,
+        "thickness_um": 70,
+        "nx": 52,
+        "ny": 28,
+        "amps": 1.0
+      }
+    },
+    {
+      "id": "parallel-018",
+      "group": "parallel",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.008014303593777935,
+        "rtol": 1e-10
+      },
+      "q": {
+        "op": "bars",
+        "branches": [
+          {
+            "width_um": 144,
+            "thickness_um": 70,
+            "length_um": 26000
+          },
+          {
+            "width_um": 655,
+            "thickness_um": 70,
+            "length_um": 26000
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-019",
+      "group": "slot",
+      "command": "field",
+      "expected": {
+        "error": true,
+        "code": "E_SINGULAR"
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 26,
+        "height_mm": 14,
+        "thickness_um": 70,
+        "nx": 20,
+        "ny": 12,
+        "amps": 1,
+        "slots": [
+          [
+            4,
+            0,
+            5,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "thermal-020",
+      "group": "thermal",
+      "command": "field",
+      "expected": {
+        "metric": "peak_c",
+        "value": 34.8107213454679,
+        "rtol": 1e-08
+      },
+      "q": {
+        "op": "network",
+        "nodes": 3,
+        "thermal_links": [
+          [
+            0,
+            1,
+            25.9169094870306
+          ],
+          [
+            1,
+            2,
+            23.136697240308884
+          ]
+        ],
+        "fixed_c": [
+          [
+            0,
+            25
+          ]
+        ],
+        "sources_w": [
+          [
+            2,
+            0.2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-021",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.00010141176470588234,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 7,
+        "height_mm": 17,
+        "thickness_um": 70,
+        "nx": 7,
+        "ny": 17,
+        "amps": 1.0
+      }
+    },
+    {
+      "id": "sheet-022",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.00010141176470588234,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 7,
+        "height_mm": 17,
+        "thickness_um": 70,
+        "nx": 14,
+        "ny": 34,
+        "amps": 0.2
+      }
+    },
+    {
+      "id": "parallel-023",
+      "group": "parallel",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0024350282485875703,
+        "rtol": 1e-10
+      },
+      "q": {
+        "op": "bars",
+        "branches": [
+          {
+            "width_um": 313,
+            "thickness_um": 70,
+            "length_um": 7000
+          },
+          {
+            "width_um": 395,
+            "thickness_um": 70,
+            "length_um": 7000
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-024",
+      "group": "slot",
+      "command": "field",
+      "expected": {
+        "error": true,
+        "code": "E_SINGULAR"
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 7,
+        "height_mm": 17,
+        "thickness_um": 70,
+        "nx": 20,
+        "ny": 12,
+        "amps": 1,
+        "slots": [
+          [
+            5,
+            0,
+            6,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "thermal-025",
+      "group": "thermal",
+      "command": "field",
+      "expected": {
+        "metric": "peak_c",
+        "value": 32.36898296302727,
+        "rtol": 1e-08
+      },
+      "q": {
+        "op": "network",
+        "nodes": 3,
+        "thermal_links": [
+          [
+            0,
+            1,
+            19.08024430921418
+          ],
+          [
+            1,
+            2,
+            17.764670505922176
+          ]
+        ],
+        "fixed_c": [
+          [
+            0,
+            25
+          ]
+        ],
+        "sources_w": [
+          [
+            2,
+            0.2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-026",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0005070588235294118,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 9,
+        "height_mm": 17,
+        "thickness_um": 18,
+        "nx": 9,
+        "ny": 17,
+        "amps": 2.5
+      }
+    },
+    {
+      "id": "sheet-027",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0005070588235294118,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 9,
+        "height_mm": 17,
+        "thickness_um": 18,
+        "nx": 18,
+        "ny": 34,
+        "amps": 1.0
+      }
+    },
+    {
+      "id": "parallel-028",
+      "group": "parallel",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.02727848101265823,
+        "rtol": 1e-10
+      },
+      "q": {
+        "op": "bars",
+        "branches": [
+          {
+            "width_um": 127,
+            "thickness_um": 18,
+            "length_um": 9000
+          },
+          {
+            "width_um": 189,
+            "thickness_um": 18,
+            "length_um": 9000
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-029",
+      "group": "slot",
+      "command": "field",
+      "expected": {
+        "error": true,
+        "code": "E_SINGULAR"
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 9,
+        "height_mm": 17,
+        "thickness_um": 18,
+        "nx": 20,
+        "ny": 12,
+        "amps": 1,
+        "slots": [
+          [
+            6,
+            0,
+            7,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "thermal-030",
+      "group": "thermal",
+      "command": "field",
+      "expected": {
+        "metric": "peak_c",
+        "value": 33.8278777239089,
+        "rtol": 1e-08
+      },
+      "q": {
+        "op": "network",
+        "nodes": 3,
+        "thermal_links": [
+          [
+            0,
+            1,
+            20.55034008449451
+          ],
+          [
+            1,
+            2,
+            23.589048535049997
+          ]
+        ],
+        "fixed_c": [
+          [
+            0,
+            25
+          ]
+        ],
+        "sources_w": [
+          [
+            2,
+            0.2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-031",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0006045194805194804,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 27,
+        "height_mm": 11,
+        "thickness_um": 70,
+        "nx": 27,
+        "ny": 11,
+        "amps": 0.2
+      }
+    },
+    {
+      "id": "sheet-032",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0006045194805194804,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 27,
+        "height_mm": 11,
+        "thickness_um": 70,
+        "nx": 54,
+        "ny": 22,
+        "amps": 0.2
+      }
+    },
+    {
+      "id": "parallel-033",
+      "group": "parallel",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.007786550685848109,
+        "rtol": 1e-10
+      },
+      "q": {
+        "op": "bars",
+        "branches": [
+          {
+            "width_um": 247,
+            "thickness_um": 70,
+            "length_um": 27000
+          },
+          {
+            "width_um": 607,
+            "thickness_um": 70,
+            "length_um": 27000
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-034",
+      "group": "slot",
+      "command": "field",
+      "expected": {
+        "error": true,
+        "code": "E_SINGULAR"
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 27,
+        "height_mm": 11,
+        "thickness_um": 70,
+        "nx": 20,
+        "ny": 12,
+        "amps": 1,
+        "slots": [
+          [
+            7,
+            0,
+            8,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "thermal-035",
+      "group": "thermal",
+      "command": "field",
+      "expected": {
+        "metric": "peak_c",
+        "value": 33.449350839567515,
+        "rtol": 1e-08
+      },
+      "q": {
+        "op": "network",
+        "nodes": 3,
+        "thermal_links": [
+          [
+            0,
+            1,
+            27.09428753040533
+          ],
+          [
+            1,
+            2,
+            15.152466667432224
+          ]
+        ],
+        "fixed_c": [
+          [
+            0,
+            25
+          ]
+        ],
+        "sources_w": [
+          [
+            2,
+            0.2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-036",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0011493333333333332,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 14,
+        "height_mm": 3,
+        "thickness_um": 70,
+        "nx": 14,
+        "ny": 3,
+        "amps": 2.5
+      }
+    },
+    {
+      "id": "sheet-037",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0011493333333333332,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 14,
+        "height_mm": 3,
+        "thickness_um": 70,
+        "nx": 28,
+        "ny": 6,
+        "amps": 2.5
+      }
+    },
+    {
+      "id": "parallel-038",
+      "group": "parallel",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.004472114137483787,
+        "rtol": 1e-10
+      },
+      "q": {
+        "op": "bars",
+        "branches": [
+          {
+            "width_um": 602,
+            "thickness_um": 70,
+            "length_um": 14000
+          },
+          {
+            "width_um": 169,
+            "thickness_um": 70,
+            "length_um": 14000
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-039",
+      "group": "slot",
+      "command": "field",
+      "expected": {
+        "error": true,
+        "code": "E_SINGULAR"
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 14,
+        "height_mm": 3,
+        "thickness_um": 70,
+        "nx": 20,
+        "ny": 12,
+        "amps": 1,
+        "slots": [
+          [
+            8,
+            0,
+            9,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "thermal-040",
+      "group": "thermal",
+      "command": "field",
+      "expected": {
+        "metric": "peak_c",
+        "value": 41.15867923376871,
+        "rtol": 1e-08
+      },
+      "q": {
+        "op": "network",
+        "nodes": 3,
+        "thermal_links": [
+          [
+            0,
+            1,
+            35.75501753631042
+          ],
+          [
+            1,
+            2,
+            45.03837863253309
+          ]
+        ],
+        "fixed_c": [
+          [
+            0,
+            25
+          ]
+        ],
+        "sources_w": [
+          [
+            2,
+            0.2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-041",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0010585964912280701,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 21,
+        "height_mm": 19,
+        "thickness_um": 18,
+        "nx": 21,
+        "ny": 19,
+        "amps": 1.0
+      }
+    },
+    {
+      "id": "sheet-042",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0010585964912280701,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 21,
+        "height_mm": 19,
+        "thickness_um": 18,
+        "nx": 42,
+        "ny": 38,
+        "amps": 0.2
+      }
+    },
+    {
+      "id": "parallel-043",
+      "group": "parallel",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.026499780412823887,
+        "rtol": 1e-10
+      },
+      "q": {
+        "op": "bars",
+        "branches": [
+          {
+            "width_um": 253,
+            "thickness_um": 18,
+            "length_um": 21000
+          },
+          {
+            "width_um": 506,
+            "thickness_um": 18,
+            "length_um": 21000
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-044",
+      "group": "slot",
+      "command": "field",
+      "expected": {
+        "error": true,
+        "code": "E_SINGULAR"
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 21,
+        "height_mm": 19,
+        "thickness_um": 18,
+        "nx": 20,
+        "ny": 12,
+        "amps": 1,
+        "slots": [
+          [
+            9,
+            0,
+            10,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "thermal-045",
+      "group": "thermal",
+      "command": "field",
+      "expected": {
+        "metric": "peak_c",
+        "value": 49.458915403884674,
+        "rtol": 1e-08
+      },
+      "q": {
+        "op": "network",
+        "nodes": 3,
+        "thermal_links": [
+          [
+            0,
+            1,
+            75.22348534883102
+          ],
+          [
+            1,
+            2,
+            47.07109167059236
+          ]
+        ],
+        "fixed_c": [
+          [
+            0,
+            25
+          ]
+        ],
+        "sources_w": [
+          [
+            2,
+            0.2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-046",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0029554285714285715,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 30,
+        "height_mm": 5,
+        "thickness_um": 35,
+        "nx": 30,
+        "ny": 5,
+        "amps": 2.5
+      }
+    },
+    {
+      "id": "sheet-047",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0029554285714285715,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 30,
+        "height_mm": 5,
+        "thickness_um": 35,
+        "nx": 60,
+        "ny": 10,
+        "amps": 0.2
+      }
+    },
+    {
+      "id": "parallel-048",
+      "group": "parallel",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.015992578849721707,
+        "rtol": 1e-10
+      },
+      "q": {
+        "op": "bars",
+        "branches": [
+          {
+            "width_um": 179,
+            "thickness_um": 35,
+            "length_um": 30000
+          },
+          {
+            "width_um": 745,
+            "thickness_um": 35,
+            "length_um": 30000
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-049",
+      "group": "slot",
+      "command": "field",
+      "expected": {
+        "error": true,
+        "code": "E_SINGULAR"
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 30,
+        "height_mm": 5,
+        "thickness_um": 35,
+        "nx": 20,
+        "ny": 12,
+        "amps": 1,
+        "slots": [
+          [
+            10,
+            0,
+            11,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "thermal-050",
+      "group": "thermal",
+      "command": "field",
+      "expected": {
+        "metric": "peak_c",
+        "value": 41.538260152949306,
+        "rtol": 1e-08
+      },
+      "q": {
+        "op": "network",
+        "nodes": 3,
+        "thermal_links": [
+          [
+            0,
+            1,
+            34.348246373299
+          ],
+          [
+            1,
+            2,
+            48.3430543914475
+          ]
+        ],
+        "fixed_c": [
+          [
+            0,
+            25
+          ]
+        ],
+        "sources_w": [
+          [
+            2,
+            0.2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-051",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0006225555555555554,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 13,
+        "height_mm": 20,
+        "thickness_um": 18,
+        "nx": 13,
+        "ny": 20,
+        "amps": 0.2
+      }
+    },
+    {
+      "id": "sheet-052",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0006225555555555554,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 13,
+        "height_mm": 20,
+        "thickness_um": 18,
+        "nx": 26,
+        "ny": 40,
+        "amps": 1.0
+      }
+    },
+    {
+      "id": "parallel-053",
+      "group": "parallel",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.02124762988244217,
+        "rtol": 1e-10
+      },
+      "q": {
+        "op": "bars",
+        "branches": [
+          {
+            "width_um": 118,
+            "thickness_um": 18,
+            "length_um": 13000
+          },
+          {
+            "width_um": 468,
+            "thickness_um": 18,
+            "length_um": 13000
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-054",
+      "group": "slot",
+      "command": "field",
+      "expected": {
+        "error": true,
+        "code": "E_SINGULAR"
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 13,
+        "height_mm": 20,
+        "thickness_um": 18,
+        "nx": 20,
+        "ny": 12,
+        "amps": 1,
+        "slots": [
+          [
+            11,
+            0,
+            12,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "thermal-055",
+      "group": "thermal",
+      "command": "field",
+      "expected": {
+        "metric": "peak_c",
+        "value": 29.953032781686403,
+        "rtol": 1e-08
+      },
+      "q": {
+        "op": "network",
+        "nodes": 3,
+        "thermal_links": [
+          [
+            0,
+            1,
+            9.04849172677548
+          ],
+          [
+            1,
+            2,
+            15.71667218165653
+          ]
+        ],
+        "fixed_c": [
+          [
+            0,
+            25
+          ]
+        ],
+        "sources_w": [
+          [
+            2,
+            0.2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-056",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0007740408163265305,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 11,
+        "height_mm": 7,
+        "thickness_um": 35,
+        "nx": 11,
+        "ny": 7,
+        "amps": 2.5
+      }
+    },
+    {
+      "id": "sheet-057",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0007740408163265305,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 11,
+        "height_mm": 7,
+        "thickness_um": 35,
+        "nx": 22,
+        "ny": 14,
+        "amps": 2.5
+      }
+    },
+    {
+      "id": "parallel-058",
+      "group": "parallel",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.022861965039180226,
+        "rtol": 1e-10
+      },
+      "q": {
+        "op": "bars",
+        "branches": [
+          {
+            "width_um": 133,
+            "thickness_um": 35,
+            "length_um": 11000
+          },
+          {
+            "width_um": 104,
+            "thickness_um": 35,
+            "length_um": 11000
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-059",
+      "group": "slot",
+      "command": "field",
+      "expected": {
+        "error": true,
+        "code": "E_SINGULAR"
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 11,
+        "height_mm": 7,
+        "thickness_um": 35,
+        "nx": 20,
+        "ny": 12,
+        "amps": 1,
+        "slots": [
+          [
+            12,
+            0,
+            13,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "thermal-060",
+      "group": "thermal",
+      "command": "field",
+      "expected": {
+        "metric": "peak_c",
+        "value": 47.07029116434863,
+        "rtol": 1e-08
+      },
+      "q": {
+        "op": "network",
+        "nodes": 3,
+        "thermal_links": [
+          [
+            0,
+            1,
+            80.80309979034811
+          ],
+          [
+            1,
+            2,
+            29.54835603139502
+          ]
+        ],
+        "fixed_c": [
+          [
+            0,
+            25
+          ]
+        ],
+        "sources_w": [
+          [
+            2,
+            0.2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-061",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0022348148148148145,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 7,
+        "height_mm": 3,
+        "thickness_um": 18,
+        "nx": 7,
+        "ny": 3,
+        "amps": 1.0
+      }
+    },
+    {
+      "id": "sheet-062",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0022348148148148145,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 7,
+        "height_mm": 3,
+        "thickness_um": 18,
+        "nx": 14,
+        "ny": 6,
+        "amps": 1.0
+      }
+    },
+    {
+      "id": "parallel-063",
+      "group": "parallel",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.007915518824609733,
+        "rtol": 1e-10
+      },
+      "q": {
+        "op": "bars",
+        "branches": [
+          {
+            "width_um": 652,
+            "thickness_um": 18,
+            "length_um": 7000
+          },
+          {
+            "width_um": 195,
+            "thickness_um": 18,
+            "length_um": 7000
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-064",
+      "group": "slot",
+      "command": "field",
+      "expected": {
+        "error": true,
+        "code": "E_SINGULAR"
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 7,
+        "height_mm": 3,
+        "thickness_um": 18,
+        "nx": 20,
+        "ny": 12,
+        "amps": 1,
+        "slots": [
+          [
+            13,
+            0,
+            14,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "thermal-065",
+      "group": "thermal",
+      "command": "field",
+      "expected": {
+        "metric": "peak_c",
+        "value": 31.462997454946127,
+        "rtol": 1e-08
+      },
+      "q": {
+        "op": "network",
+        "nodes": 3,
+        "thermal_links": [
+          [
+            0,
+            1,
+            3.752654598064285
+          ],
+          [
+            1,
+            2,
+            28.56233267666635
+          ]
+        ],
+        "fixed_c": [
+          [
+            0,
+            25
+          ]
+        ],
+        "sources_w": [
+          [
+            2,
+            0.2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-066",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0010555102040816326,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 15,
+        "height_mm": 7,
+        "thickness_um": 35,
+        "nx": 15,
+        "ny": 7,
+        "amps": 1.0
+      }
+    },
+    {
+      "id": "sheet-067",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0010555102040816326,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 15,
+        "height_mm": 7,
+        "thickness_um": 35,
+        "nx": 30,
+        "ny": 14,
+        "amps": 0.2
+      }
+    },
+    {
+      "id": "parallel-068",
+      "group": "parallel",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.009282124910265614,
+        "rtol": 1e-10
+      },
+      "q": {
+        "op": "bars",
+        "branches": [
+          {
+            "width_um": 376,
+            "thickness_um": 35,
+            "length_um": 15000
+          },
+          {
+            "width_um": 420,
+            "thickness_um": 35,
+            "length_um": 15000
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-069",
+      "group": "slot",
+      "command": "field",
+      "expected": {
+        "error": true,
+        "code": "E_SINGULAR"
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 15,
+        "height_mm": 7,
+        "thickness_um": 35,
+        "nx": 20,
+        "ny": 12,
+        "amps": 1,
+        "slots": [
+          [
+            14,
+            0,
+            15,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "thermal-070",
+      "group": "thermal",
+      "command": "field",
+      "expected": {
+        "metric": "peak_c",
+        "value": 39.19288854139904,
+        "rtol": 1e-08
+      },
+      "q": {
+        "op": "network",
+        "nodes": 3,
+        "thermal_links": [
+          [
+            0,
+            1,
+            57.438367641237626
+          ],
+          [
+            1,
+            2,
+            13.526075065757569
+          ]
+        ],
+        "fixed_c": [
+          [
+            0,
+            25
+          ]
+        ],
+        "sources_w": [
+          [
+            2,
+            0.2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-071",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0011090058479532163,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 22,
+        "height_mm": 19,
+        "thickness_um": 18,
+        "nx": 22,
+        "ny": 19,
+        "amps": 2.5
+      }
+    },
+    {
+      "id": "sheet-072",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0011090058479532163,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 22,
+        "height_mm": 19,
+        "thickness_um": 18,
+        "nx": 44,
+        "ny": 38,
+        "amps": 2.5
+      }
+    },
+    {
+      "id": "parallel-073",
+      "group": "parallel",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.020617525549032397,
+        "rtol": 1e-10
+      },
+      "q": {
+        "op": "bars",
+        "branches": [
+          {
+            "width_um": 484,
+            "thickness_um": 18,
+            "length_um": 22000
+          },
+          {
+            "width_um": 538,
+            "thickness_um": 18,
+            "length_um": 22000
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-074",
+      "group": "slot",
+      "command": "field",
+      "expected": {
+        "error": true,
+        "code": "E_SINGULAR"
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 22,
+        "height_mm": 19,
+        "thickness_um": 18,
+        "nx": 20,
+        "ny": 12,
+        "amps": 1,
+        "slots": [
+          [
+            15,
+            0,
+            16,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "thermal-075",
+      "group": "thermal",
+      "command": "field",
+      "expected": {
+        "metric": "peak_c",
+        "value": 31.933492890365226,
+        "rtol": 1e-08
+      },
+      "q": {
+        "op": "network",
+        "nodes": 3,
+        "thermal_links": [
+          [
+            0,
+            1,
+            27.947795354241347
+          ],
+          [
+            1,
+            2,
+            6.719669097584784
+          ]
+        ],
+        "fixed_c": [
+          [
+            0,
+            25
+          ]
+        ],
+        "sources_w": [
+          [
+            2,
+            0.2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-076",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.00033424489795918366,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 19,
+        "height_mm": 14,
+        "thickness_um": 70,
+        "nx": 19,
+        "ny": 14,
+        "amps": 1.0
+      }
+    },
+    {
+      "id": "sheet-077",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.00033424489795918366,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 19,
+        "height_mm": 14,
+        "thickness_um": 70,
+        "nx": 38,
+        "ny": 28,
+        "amps": 0.2
+      }
+    },
+    {
+      "id": "parallel-078",
+      "group": "parallel",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.005658317498704438,
+        "rtol": 1e-10
+      },
+      "q": {
+        "op": "bars",
+        "branches": [
+          {
+            "width_um": 594,
+            "thickness_um": 70,
+            "length_um": 19000
+          },
+          {
+            "width_um": 233,
+            "thickness_um": 70,
+            "length_um": 19000
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-079",
+      "group": "slot",
+      "command": "field",
+      "expected": {
+        "error": true,
+        "code": "E_SINGULAR"
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 19,
+        "height_mm": 14,
+        "thickness_um": 70,
+        "nx": 20,
+        "ny": 12,
+        "amps": 1,
+        "slots": [
+          [
+            16,
+            0,
+            17,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "thermal-080",
+      "group": "thermal",
+      "command": "field",
+      "expected": {
+        "metric": "peak_c",
+        "value": 47.60568423814355,
+        "rtol": 1e-08
+      },
+      "q": {
+        "op": "network",
+        "nodes": 3,
+        "thermal_links": [
+          [
+            0,
+            1,
+            64.66398755894852
+          ],
+          [
+            1,
+            2,
+            48.364433631769266
+          ]
+        ],
+        "fixed_c": [
+          [
+            0,
+            25
+          ]
+        ],
+        "sources_w": [
+          [
+            2,
+            0.2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-081",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0018881904761904763,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 23,
+        "height_mm": 6,
+        "thickness_um": 35,
+        "nx": 23,
+        "ny": 6,
+        "amps": 1.0
+      }
+    },
+    {
+      "id": "sheet-082",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0018881904761904763,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 23,
+        "height_mm": 6,
+        "thickness_um": 35,
+        "nx": 46,
+        "ny": 12,
+        "amps": 0.2
+      }
+    },
+    {
+      "id": "parallel-083",
+      "group": "parallel",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.007791707604637453,
+        "rtol": 1e-10
+      },
+      "q": {
+        "op": "bars",
+        "branches": [
+          {
+            "width_um": 692,
+            "thickness_um": 35,
+            "length_um": 23000
+          },
+          {
+            "width_um": 762,
+            "thickness_um": 35,
+            "length_um": 23000
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-084",
+      "group": "slot",
+      "command": "field",
+      "expected": {
+        "error": true,
+        "code": "E_SINGULAR"
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 23,
+        "height_mm": 6,
+        "thickness_um": 35,
+        "nx": 20,
+        "ny": 12,
+        "amps": 1,
+        "slots": [
+          [
+            17,
+            0,
+            18,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "thermal-085",
+      "group": "thermal",
+      "command": "field",
+      "expected": {
+        "metric": "peak_c",
+        "value": 31.432187389522063,
+        "rtol": 1e-08
+      },
+      "q": {
+        "op": "network",
+        "nodes": 3,
+        "thermal_links": [
+          [
+            0,
+            1,
+            18.354507941648333
+          ],
+          [
+            1,
+            2,
+            13.80642900596199
+          ]
+        ],
+        "fixed_c": [
+          [
+            0,
+            25
+          ]
+        ],
+        "sources_w": [
+          [
+            2,
+            0.2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sheet-086",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0010344,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 21,
+        "height_mm": 10,
+        "thickness_um": 35,
+        "nx": 21,
+        "ny": 10,
+        "amps": 1.0
+      }
+    },
+    {
+      "id": "sheet-087",
+      "group": "sheet",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.0010344,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 21,
+        "height_mm": 10,
+        "thickness_um": 35,
+        "nx": 42,
+        "ny": 20,
+        "amps": 2.5
+      }
+    },
+    {
+      "id": "parallel-088",
+      "group": "parallel",
+      "command": "field",
+      "expected": {
+        "metric": "resistance_ohm",
+        "value": 0.011329682365826942,
+        "rtol": 1e-10
+      },
+      "q": {
+        "op": "bars",
+        "branches": [
+          {
+            "width_um": 552,
+            "thickness_um": 35,
+            "length_um": 21000
+          },
+          {
+            "width_um": 361,
+            "thickness_um": 35,
+            "length_um": 21000
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot-089",
+      "group": "slot",
+      "command": "field",
+      "expected": {
+        "error": true,
+        "code": "E_SINGULAR"
+      },
+      "q": {
+        "op": "sheet",
+        "width_mm": 21,
+        "height_mm": 10,
+        "thickness_um": 35,
+        "nx": 20,
+        "ny": 12,
+        "amps": 1,
+        "slots": [
+          [
+            18,
+            0,
+            19,
+            12
+          ]
+        ]
+      }
+    },
+    {
+      "id": "thermal-090",
+      "group": "thermal",
+      "command": "field",
+      "expected": {
+        "metric": "peak_c",
+        "value": 47.83192969978934,
+        "rtol": 1e-08
+      },
+      "q": {
+        "op": "network",
+        "nodes": 3,
+        "thermal_links": [
+          [
+            0,
+            1,
+            72.21910930367521
+          ],
+          [
+            1,
+            2,
+            41.9405391952715
+          ]
+        ],
+        "fixed_c": [
+          [
+            0,
+            25
+          ]
+        ],
+        "sources_w": [
+          [
+            2,
+            0.2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "microstrip-091",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 50.49886797727255,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 196.27465831356153,
+        "height_um": 100,
+        "level": 1,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "microstrip-092",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 50.49886797727255,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 196.27465831356153,
+        "height_um": 100,
+        "level": 3,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "stripline-093",
+      "group": "stripline",
+      "command": "field",
+      "expected": {
+        "metric": "effective_er",
+        "value": 4.2,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 196.27465831356153,
+        "height_um": 100,
+        "upper_um": 144,
+        "copper_um": 18
+      }
+    },
+    {
+      "id": "mask-094",
+      "group": "mask",
+      "command": "field",
+      "expected": {
+        "increase": "effective_er"
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 196.27465831356153,
+        "height_um": 100,
+        "cover_um": 77,
+        "cover_er": 3.5
+      },
+      "base": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 196.27465831356153,
+        "height_um": 100
+      }
+    },
+    {
+      "id": "diff-095",
+      "group": "diff",
+      "command": "field",
+      "expected": {
+        "differential": true
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 196.27465831356153,
+        "height_um": 100,
+        "gap_um": 186
+      }
+    },
+    {
+      "id": "microstrip-096",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 34.845065039316665,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 345.29167440389494,
+        "height_um": 100,
+        "level": 1,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "microstrip-097",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 34.845065039316665,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 345.29167440389494,
+        "height_um": 100,
+        "level": 3,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "stripline-098",
+      "group": "stripline",
+      "command": "field",
+      "expected": {
+        "metric": "effective_er",
+        "value": 4.2,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 345.29167440389494,
+        "height_um": 100,
+        "upper_um": 91,
+        "copper_um": 18
+      }
+    },
+    {
+      "id": "mask-099",
+      "group": "mask",
+      "command": "field",
+      "expected": {
+        "increase": "effective_er"
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 345.29167440389494,
+        "height_um": 100,
+        "cover_um": 29,
+        "cover_er": 3.5
+      },
+      "base": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 345.29167440389494,
+        "height_um": 100
+      }
+    },
+    {
+      "id": "diff-100",
+      "group": "diff",
+      "command": "field",
+      "expected": {
+        "differential": true
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 345.29167440389494,
+        "height_um": 100,
+        "gap_um": 77
+      }
+    },
+    {
+      "id": "microstrip-101",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 56.678966133376825,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4,
+        "width_um": 167.31165329916104,
+        "height_um": 100,
+        "level": 1,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "microstrip-102",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 56.678966133376825,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4,
+        "width_um": 167.31165329916104,
+        "height_um": 100,
+        "level": 3,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "stripline-103",
+      "group": "stripline",
+      "command": "field",
+      "expected": {
+        "metric": "effective_er",
+        "value": 4,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4,
+        "width_um": 167.31165329916104,
+        "height_um": 100,
+        "upper_um": 92,
+        "copper_um": 18
+      }
+    },
+    {
+      "id": "mask-104",
+      "group": "mask",
+      "command": "field",
+      "expected": {
+        "increase": "effective_er"
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4,
+        "width_um": 167.31165329916104,
+        "height_um": 100,
+        "cover_um": 66,
+        "cover_er": 3.5
+      },
+      "base": {
+        "op": "impedance",
+        "er": 4,
+        "width_um": 167.31165329916104,
+        "height_um": 100
+      }
+    },
+    {
+      "id": "diff-105",
+      "group": "diff",
+      "command": "field",
+      "expected": {
+        "differential": true
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4,
+        "width_um": 167.31165329916104,
+        "height_um": 100,
+        "gap_um": 108
+      }
+    },
+    {
+      "id": "microstrip-106",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 38.02226124344643,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4,
+        "width_um": 314.71982530737193,
+        "height_um": 100,
+        "level": 1,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "microstrip-107",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 38.02226124344643,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4,
+        "width_um": 314.71982530737193,
+        "height_um": 100,
+        "level": 3,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "stripline-108",
+      "group": "stripline",
+      "command": "field",
+      "expected": {
+        "metric": "effective_er",
+        "value": 4,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4,
+        "width_um": 314.71982530737193,
+        "height_um": 100,
+        "upper_um": 116,
+        "copper_um": 18
+      }
+    },
+    {
+      "id": "mask-109",
+      "group": "mask",
+      "command": "field",
+      "expected": {
+        "increase": "effective_er"
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4,
+        "width_um": 314.71982530737193,
+        "height_um": 100,
+        "cover_um": 82,
+        "cover_er": 3.5
+      },
+      "base": {
+        "op": "impedance",
+        "er": 4,
+        "width_um": 314.71982530737193,
+        "height_um": 100
+      }
+    },
+    {
+      "id": "diff-110",
+      "group": "diff",
+      "command": "field",
+      "expected": {
+        "differential": true
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4,
+        "width_um": 314.71982530737193,
+        "height_um": 100,
+        "gap_um": 106
+      }
+    },
+    {
+      "id": "microstrip-111",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 67.1563540719115,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 116.73159235072855,
+        "height_um": 100,
+        "level": 1,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "microstrip-112",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 67.1563540719115,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 116.73159235072855,
+        "height_um": 100,
+        "level": 3,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "stripline-113",
+      "group": "stripline",
+      "command": "field",
+      "expected": {
+        "metric": "effective_er",
+        "value": 4.2,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 116.73159235072855,
+        "height_um": 100,
+        "upper_um": 165,
+        "copper_um": 18
+      }
+    },
+    {
+      "id": "mask-114",
+      "group": "mask",
+      "command": "field",
+      "expected": {
+        "increase": "effective_er"
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 116.73159235072855,
+        "height_um": 100,
+        "cover_um": 79,
+        "cover_er": 3.5
+      },
+      "base": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 116.73159235072855,
+        "height_um": 100
+      }
+    },
+    {
+      "id": "diff-115",
+      "group": "diff",
+      "command": "field",
+      "expected": {
+        "differential": true
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 116.73159235072855,
+        "height_um": 100,
+        "gap_um": 60
+      }
+    },
+    {
+      "id": "microstrip-116",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 36.444906198778845,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 5.2,
+        "width_um": 280.50446642187194,
+        "height_um": 100,
+        "level": 1,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "microstrip-117",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 36.444906198778845,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 5.2,
+        "width_um": 280.50446642187194,
+        "height_um": 100,
+        "level": 3,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "stripline-118",
+      "group": "stripline",
+      "command": "field",
+      "expected": {
+        "metric": "effective_er",
+        "value": 5.2,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "impedance",
+        "er": 5.2,
+        "width_um": 280.50446642187194,
+        "height_um": 100,
+        "upper_um": 111,
+        "copper_um": 18
+      }
+    },
+    {
+      "id": "mask-119",
+      "group": "mask",
+      "command": "field",
+      "expected": {
+        "increase": "effective_er"
+      },
+      "q": {
+        "op": "impedance",
+        "er": 5.2,
+        "width_um": 280.50446642187194,
+        "height_um": 100,
+        "cover_um": 72,
+        "cover_er": 3.5
+      },
+      "base": {
+        "op": "impedance",
+        "er": 5.2,
+        "width_um": 280.50446642187194,
+        "height_um": 100
+      }
+    },
+    {
+      "id": "diff-120",
+      "group": "diff",
+      "command": "field",
+      "expected": {
+        "differential": true
+      },
+      "q": {
+        "op": "impedance",
+        "er": 5.2,
+        "width_um": 280.50446642187194,
+        "height_um": 100,
+        "gap_um": 385
+      }
+    },
+    {
+      "id": "microstrip-121",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 41.24405173286801,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 3.45,
+        "width_um": 308.30383979239775,
+        "height_um": 100,
+        "level": 1,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "microstrip-122",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 41.24405173286801,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 3.45,
+        "width_um": 308.30383979239775,
+        "height_um": 100,
+        "level": 3,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "stripline-123",
+      "group": "stripline",
+      "command": "field",
+      "expected": {
+        "metric": "effective_er",
+        "value": 3.45,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "impedance",
+        "er": 3.45,
+        "width_um": 308.30383979239775,
+        "height_um": 100,
+        "upper_um": 281,
+        "copper_um": 18
+      }
+    },
+    {
+      "id": "mask-124",
+      "group": "mask",
+      "command": "field",
+      "expected": {
+        "increase": "effective_er"
+      },
+      "q": {
+        "op": "impedance",
+        "er": 3.45,
+        "width_um": 308.30383979239775,
+        "height_um": 100,
+        "cover_um": 54,
+        "cover_er": 3.5
+      },
+      "base": {
+        "op": "impedance",
+        "er": 3.45,
+        "width_um": 308.30383979239775,
+        "height_um": 100
+      }
+    },
+    {
+      "id": "diff-125",
+      "group": "diff",
+      "command": "field",
+      "expected": {
+        "differential": true
+      },
+      "q": {
+        "op": "impedance",
+        "er": 3.45,
+        "width_um": 308.30383979239775,
+        "height_um": 100,
+        "gap_um": 194
+      }
+    },
+    {
+      "id": "microstrip-126",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 40.78975070524911,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 2.2,
+        "width_um": 415.54726699229593,
+        "height_um": 100,
+        "level": 1,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "microstrip-127",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 40.78975070524911,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 2.2,
+        "width_um": 415.54726699229593,
+        "height_um": 100,
+        "level": 3,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "stripline-128",
+      "group": "stripline",
+      "command": "field",
+      "expected": {
+        "metric": "effective_er",
+        "value": 2.2,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "impedance",
+        "er": 2.2,
+        "width_um": 415.54726699229593,
+        "height_um": 100,
+        "upper_um": 80,
+        "copper_um": 18
+      }
+    },
+    {
+      "id": "mask-129",
+      "group": "mask",
+      "command": "field",
+      "expected": {
+        "increase": "effective_er"
+      },
+      "q": {
+        "op": "impedance",
+        "er": 2.2,
+        "width_um": 415.54726699229593,
+        "height_um": 100,
+        "cover_um": 89,
+        "cover_er": 3.5
+      },
+      "base": {
+        "op": "impedance",
+        "er": 2.2,
+        "width_um": 415.54726699229593,
+        "height_um": 100
+      }
+    },
+    {
+      "id": "diff-130",
+      "group": "diff",
+      "command": "field",
+      "expected": {
+        "differential": true
+      },
+      "q": {
+        "op": "impedance",
+        "er": 2.2,
+        "width_um": 415.54726699229593,
+        "height_um": 100,
+        "gap_um": 357
+      }
+    },
+    {
+      "id": "microstrip-131",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 45.39828861103861,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 2.2,
+        "width_um": 357.5314021498923,
+        "height_um": 100,
+        "level": 1,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "microstrip-132",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 45.39828861103861,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 2.2,
+        "width_um": 357.5314021498923,
+        "height_um": 100,
+        "level": 3,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "stripline-133",
+      "group": "stripline",
+      "command": "field",
+      "expected": {
+        "metric": "effective_er",
+        "value": 2.2,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "impedance",
+        "er": 2.2,
+        "width_um": 357.5314021498923,
+        "height_um": 100,
+        "upper_um": 165,
+        "copper_um": 18
+      }
+    },
+    {
+      "id": "mask-134",
+      "group": "mask",
+      "command": "field",
+      "expected": {
+        "increase": "effective_er"
+      },
+      "q": {
+        "op": "impedance",
+        "er": 2.2,
+        "width_um": 357.5314021498923,
+        "height_um": 100,
+        "cover_um": 25,
+        "cover_er": 3.5
+      },
+      "base": {
+        "op": "impedance",
+        "er": 2.2,
+        "width_um": 357.5314021498923,
+        "height_um": 100
+      }
+    },
+    {
+      "id": "diff-135",
+      "group": "diff",
+      "command": "field",
+      "expected": {
+        "differential": true
+      },
+      "q": {
+        "op": "impedance",
+        "er": 2.2,
+        "width_um": 357.5314021498923,
+        "height_um": 100,
+        "gap_um": 62
+      }
+    },
+    {
+      "id": "microstrip-136",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 33.79093001921283,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 3.45,
+        "width_um": 408.4085337954707,
+        "height_um": 100,
+        "level": 1,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "microstrip-137",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 33.79093001921283,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 3.45,
+        "width_um": 408.4085337954707,
+        "height_um": 100,
+        "level": 3,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "stripline-138",
+      "group": "stripline",
+      "command": "field",
+      "expected": {
+        "metric": "effective_er",
+        "value": 3.45,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "impedance",
+        "er": 3.45,
+        "width_um": 408.4085337954707,
+        "height_um": 100,
+        "upper_um": 233,
+        "copper_um": 18
+      }
+    },
+    {
+      "id": "mask-139",
+      "group": "mask",
+      "command": "field",
+      "expected": {
+        "increase": "effective_er"
+      },
+      "q": {
+        "op": "impedance",
+        "er": 3.45,
+        "width_um": 408.4085337954707,
+        "height_um": 100,
+        "cover_um": 61,
+        "cover_er": 3.5
+      },
+      "base": {
+        "op": "impedance",
+        "er": 3.45,
+        "width_um": 408.4085337954707,
+        "height_um": 100
+      }
+    },
+    {
+      "id": "diff-140",
+      "group": "diff",
+      "command": "field",
+      "expected": {
+        "differential": true
+      },
+      "q": {
+        "op": "impedance",
+        "er": 3.45,
+        "width_um": 408.4085337954707,
+        "height_um": 100,
+        "gap_um": 306
+      }
+    },
+    {
+      "id": "microstrip-141",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 37.4353362247958,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.4,
+        "width_um": 302.1029716836586,
+        "height_um": 100,
+        "level": 1,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "microstrip-142",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 37.4353362247958,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.4,
+        "width_um": 302.1029716836586,
+        "height_um": 100,
+        "level": 3,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "stripline-143",
+      "group": "stripline",
+      "command": "field",
+      "expected": {
+        "metric": "effective_er",
+        "value": 4.4,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.4,
+        "width_um": 302.1029716836586,
+        "height_um": 100,
+        "upper_um": 108,
+        "copper_um": 18
+      }
+    },
+    {
+      "id": "mask-144",
+      "group": "mask",
+      "command": "field",
+      "expected": {
+        "increase": "effective_er"
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.4,
+        "width_um": 302.1029716836586,
+        "height_um": 100,
+        "cover_um": 83,
+        "cover_er": 3.5
+      },
+      "base": {
+        "op": "impedance",
+        "er": 4.4,
+        "width_um": 302.1029716836586,
+        "height_um": 100
+      }
+    },
+    {
+      "id": "diff-145",
+      "group": "diff",
+      "command": "field",
+      "expected": {
+        "differential": true
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.4,
+        "width_um": 302.1029716836586,
+        "height_um": 100,
+        "gap_um": 320
+      }
+    },
+    {
+      "id": "microstrip-146",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 40.843767877956346,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 274.0949875372177,
+        "height_um": 100,
+        "level": 1,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "microstrip-147",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 40.843767877956346,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 274.0949875372177,
+        "height_um": 100,
+        "level": 3,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "stripline-148",
+      "group": "stripline",
+      "command": "field",
+      "expected": {
+        "metric": "effective_er",
+        "value": 4.2,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 274.0949875372177,
+        "height_um": 100,
+        "upper_um": 89,
+        "copper_um": 18
+      }
+    },
+    {
+      "id": "mask-149",
+      "group": "mask",
+      "command": "field",
+      "expected": {
+        "increase": "effective_er"
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 274.0949875372177,
+        "height_um": 100,
+        "cover_um": 45,
+        "cover_er": 3.5
+      },
+      "base": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 274.0949875372177,
+        "height_um": 100
+      }
+    },
+    {
+      "id": "diff-150",
+      "group": "diff",
+      "command": "field",
+      "expected": {
+        "differential": true
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 274.0949875372177,
+        "height_um": 100,
+        "gap_um": 181
+      }
+    },
+    {
+      "id": "microstrip-151",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 47.109479026619596,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 219.79063755067205,
+        "height_um": 100,
+        "level": 1,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "microstrip-152",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 47.109479026619596,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 219.79063755067205,
+        "height_um": 100,
+        "level": 3,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "stripline-153",
+      "group": "stripline",
+      "command": "field",
+      "expected": {
+        "metric": "effective_er",
+        "value": 4.2,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 219.79063755067205,
+        "height_um": 100,
+        "upper_um": 180,
+        "copper_um": 18
+      }
+    },
+    {
+      "id": "mask-154",
+      "group": "mask",
+      "command": "field",
+      "expected": {
+        "increase": "effective_er"
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 219.79063755067205,
+        "height_um": 100,
+        "cover_um": 90,
+        "cover_er": 3.5
+      },
+      "base": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 219.79063755067205,
+        "height_um": 100
+      }
+    },
+    {
+      "id": "diff-155",
+      "group": "diff",
+      "command": "field",
+      "expected": {
+        "differential": true
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 219.79063755067205,
+        "height_um": 100,
+        "gap_um": 371
+      }
+    },
+    {
+      "id": "microstrip-156",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 36.547864722506084,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4,
+        "width_um": 333.1170997129848,
+        "height_um": 100,
+        "level": 1,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "microstrip-157",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 36.547864722506084,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4,
+        "width_um": 333.1170997129848,
+        "height_um": 100,
+        "level": 3,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "stripline-158",
+      "group": "stripline",
+      "command": "field",
+      "expected": {
+        "metric": "effective_er",
+        "value": 4,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4,
+        "width_um": 333.1170997129848,
+        "height_um": 100,
+        "upper_um": 187,
+        "copper_um": 18
+      }
+    },
+    {
+      "id": "mask-159",
+      "group": "mask",
+      "command": "field",
+      "expected": {
+        "increase": "effective_er"
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4,
+        "width_um": 333.1170997129848,
+        "height_um": 100,
+        "cover_um": 82,
+        "cover_er": 3.5
+      },
+      "base": {
+        "op": "impedance",
+        "er": 4,
+        "width_um": 333.1170997129848,
+        "height_um": 100
+      }
+    },
+    {
+      "id": "diff-160",
+      "group": "diff",
+      "command": "field",
+      "expected": {
+        "differential": true
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4,
+        "width_um": 333.1170997129848,
+        "height_um": 100,
+        "gap_um": 376
+      }
+    },
+    {
+      "id": "microstrip-161",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 55.24227931578124,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 168.4428133614999,
+        "height_um": 100,
+        "level": 1,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "microstrip-162",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 55.24227931578124,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 168.4428133614999,
+        "height_um": 100,
+        "level": 3,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "stripline-163",
+      "group": "stripline",
+      "command": "field",
+      "expected": {
+        "metric": "effective_er",
+        "value": 4.2,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 168.4428133614999,
+        "height_um": 100,
+        "upper_um": 203,
+        "copper_um": 18
+      }
+    },
+    {
+      "id": "mask-164",
+      "group": "mask",
+      "command": "field",
+      "expected": {
+        "increase": "effective_er"
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 168.4428133614999,
+        "height_um": 100,
+        "cover_um": 62,
+        "cover_er": 3.5
+      },
+      "base": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 168.4428133614999,
+        "height_um": 100
+      }
+    },
+    {
+      "id": "diff-165",
+      "group": "diff",
+      "command": "field",
+      "expected": {
+        "differential": true
+      },
+      "q": {
+        "op": "impedance",
+        "er": 4.2,
+        "width_um": 168.4428133614999,
+        "height_um": 100,
+        "gap_um": 59
+      }
+    },
+    {
+      "id": "microstrip-166",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 49.03553029924942,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 3.45,
+        "width_um": 237.28645415067683,
+        "height_um": 100,
+        "level": 1,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "microstrip-167",
+      "group": "microstrip",
+      "command": "field",
+      "expected": {
+        "metric": "z_ohm",
+        "value": 49.03553029924942,
+        "rtol": 0.03
+      },
+      "q": {
+        "op": "impedance",
+        "er": 3.45,
+        "width_um": 237.28645415067683,
+        "height_um": 100,
+        "level": 3,
+        "mesh_um": 3.0
+      }
+    },
+    {
+      "id": "stripline-168",
+      "group": "stripline",
+      "command": "field",
+      "expected": {
+        "metric": "effective_er",
+        "value": 3.45,
+        "rtol": 1e-06
+      },
+      "q": {
+        "op": "impedance",
+        "er": 3.45,
+        "width_um": 237.28645415067683,
+        "height_um": 100,
+        "upper_um": 235,
+        "copper_um": 18
+      }
+    },
+    {
+      "id": "mask-169",
+      "group": "mask",
+      "command": "field",
+      "expected": {
+        "increase": "effective_er"
+      },
+      "q": {
+        "op": "impedance",
+        "er": 3.45,
+        "width_um": 237.28645415067683,
+        "height_um": 100,
+        "cover_um": 49,
+        "cover_er": 3.5
+      },
+      "base": {
+        "op": "impedance",
+        "er": 3.45,
+        "width_um": 237.28645415067683,
+        "height_um": 100
+      }
+    },
+    {
+      "id": "diff-170",
+      "group": "diff",
+      "command": "field",
+      "expected": {
+        "differential": true
+      },
+      "q": {
+        "op": "impedance",
+        "er": 3.45,
+        "width_um": 237.28645415067683,
+        "height_um": 100,
+        "gap_um": 156
+      }
+    },
+    {
+      "id": "fanout-171",
+      "group": "fanout",
+      "command": "eval",
+      "expected": {
+        "nets": 1
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,4mm)\nB = part(\"TP\") | at(30mm,4mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 10mm,3mm,11mm,16mm\nkeepout route 11mm,12mm,13mm,15mm"
+    },
+    {
+      "id": "blocked-172",
+      "group": "blocked",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_ROUTE"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,4mm)\nB = part(\"TP\") | at(30mm,4mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 10mm,0mm,11mm,24mm"
+    },
+    {
+      "id": "resource-173",
+      "group": "resource",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_BUDGET"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on nodes=1\nA = part(\"TP\") | at(2mm,4mm)\nB = part(\"TP\") | at(30mm,4mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\n"
+    },
+    {
+      "id": "paired-174",
+      "group": "paired",
+      "command": "eval",
+      "expected": {
+        "vias": 4,
+        "nets": 3
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(6mm,1mm)\nF = part(\"TP\") | at(6mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=2\n"
+    },
+    {
+      "id": "via_limit-175",
+      "group": "via_limit",
+      "command": "eval",
+      "expected": {
+        "error": true
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(6mm,1mm)\nF = part(\"TP\") | at(6mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=0\n"
+    },
+    {
+      "id": "fanout-176",
+      "group": "fanout",
+      "command": "eval",
+      "expected": {
+        "nets": 1
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,5mm)\nB = part(\"TP\") | at(30mm,5mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 11mm,3mm,12mm,16mm\nkeepout route 12mm,12mm,14mm,15mm"
+    },
+    {
+      "id": "blocked-177",
+      "group": "blocked",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_ROUTE"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,5mm)\nB = part(\"TP\") | at(30mm,5mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 11mm,0mm,12mm,24mm"
+    },
+    {
+      "id": "resource-178",
+      "group": "resource",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_BUDGET"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on nodes=2\nA = part(\"TP\") | at(2mm,5mm)\nB = part(\"TP\") | at(30mm,5mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\n"
+    },
+    {
+      "id": "paired-179",
+      "group": "paired",
+      "command": "eval",
+      "expected": {
+        "vias": 4,
+        "nets": 3
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(7mm,1mm)\nF = part(\"TP\") | at(7mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=2\n"
+    },
+    {
+      "id": "via_limit-180",
+      "group": "via_limit",
+      "command": "eval",
+      "expected": {
+        "error": true
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(7mm,1mm)\nF = part(\"TP\") | at(7mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=0\n"
+    },
+    {
+      "id": "fanout-181",
+      "group": "fanout",
+      "command": "eval",
+      "expected": {
+        "nets": 1
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(30mm,6mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 12mm,3mm,13mm,16mm\nkeepout route 13mm,12mm,15mm,15mm"
+    },
+    {
+      "id": "blocked-182",
+      "group": "blocked",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_ROUTE"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(30mm,6mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 12mm,0mm,13mm,24mm"
+    },
+    {
+      "id": "resource-183",
+      "group": "resource",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_BUDGET"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on nodes=3\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(30mm,6mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\n"
+    },
+    {
+      "id": "paired-184",
+      "group": "paired",
+      "command": "eval",
+      "expected": {
+        "vias": 4,
+        "nets": 3
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(8mm,1mm)\nF = part(\"TP\") | at(8mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=2\n"
+    },
+    {
+      "id": "via_limit-185",
+      "group": "via_limit",
+      "command": "eval",
+      "expected": {
+        "error": true
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(8mm,1mm)\nF = part(\"TP\") | at(8mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=0\n"
+    },
+    {
+      "id": "fanout-186",
+      "group": "fanout",
+      "command": "eval",
+      "expected": {
+        "nets": 1
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,7mm)\nB = part(\"TP\") | at(30mm,7mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 13mm,3mm,14mm,16mm\nkeepout route 14mm,12mm,16mm,15mm"
+    },
+    {
+      "id": "blocked-187",
+      "group": "blocked",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_ROUTE"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,7mm)\nB = part(\"TP\") | at(30mm,7mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 13mm,0mm,14mm,24mm"
+    },
+    {
+      "id": "resource-188",
+      "group": "resource",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_BUDGET"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on nodes=4\nA = part(\"TP\") | at(2mm,7mm)\nB = part(\"TP\") | at(30mm,7mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\n"
+    },
+    {
+      "id": "paired-189",
+      "group": "paired",
+      "command": "eval",
+      "expected": {
+        "vias": 4,
+        "nets": 3
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(9mm,1mm)\nF = part(\"TP\") | at(9mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=2\n"
+    },
+    {
+      "id": "via_limit-190",
+      "group": "via_limit",
+      "command": "eval",
+      "expected": {
+        "error": true
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(9mm,1mm)\nF = part(\"TP\") | at(9mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=0\n"
+    },
+    {
+      "id": "fanout-191",
+      "group": "fanout",
+      "command": "eval",
+      "expected": {
+        "nets": 1
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,8mm)\nB = part(\"TP\") | at(30mm,8mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 14mm,3mm,15mm,16mm\nkeepout route 15mm,12mm,17mm,15mm"
+    },
+    {
+      "id": "blocked-192",
+      "group": "blocked",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_ROUTE"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,8mm)\nB = part(\"TP\") | at(30mm,8mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 14mm,0mm,15mm,24mm"
+    },
+    {
+      "id": "resource-193",
+      "group": "resource",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_BUDGET"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on nodes=5\nA = part(\"TP\") | at(2mm,8mm)\nB = part(\"TP\") | at(30mm,8mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\n"
+    },
+    {
+      "id": "paired-194",
+      "group": "paired",
+      "command": "eval",
+      "expected": {
+        "vias": 4,
+        "nets": 3
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(10mm,1mm)\nF = part(\"TP\") | at(10mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=2\n"
+    },
+    {
+      "id": "via_limit-195",
+      "group": "via_limit",
+      "command": "eval",
+      "expected": {
+        "error": true
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(10mm,1mm)\nF = part(\"TP\") | at(10mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=0\n"
+    },
+    {
+      "id": "fanout-196",
+      "group": "fanout",
+      "command": "eval",
+      "expected": {
+        "nets": 1
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,9mm)\nB = part(\"TP\") | at(30mm,9mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 15mm,3mm,16mm,16mm\nkeepout route 16mm,12mm,18mm,15mm"
+    },
+    {
+      "id": "blocked-197",
+      "group": "blocked",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_ROUTE"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,9mm)\nB = part(\"TP\") | at(30mm,9mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 15mm,0mm,16mm,24mm"
+    },
+    {
+      "id": "resource-198",
+      "group": "resource",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_BUDGET"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on nodes=6\nA = part(\"TP\") | at(2mm,9mm)\nB = part(\"TP\") | at(30mm,9mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\n"
+    },
+    {
+      "id": "paired-199",
+      "group": "paired",
+      "command": "eval",
+      "expected": {
+        "vias": 4,
+        "nets": 3
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(11mm,1mm)\nF = part(\"TP\") | at(11mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=2\n"
+    },
+    {
+      "id": "via_limit-200",
+      "group": "via_limit",
+      "command": "eval",
+      "expected": {
+        "error": true
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(11mm,1mm)\nF = part(\"TP\") | at(11mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=0\n"
+    },
+    {
+      "id": "fanout-201",
+      "group": "fanout",
+      "command": "eval",
+      "expected": {
+        "nets": 1
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,10mm)\nB = part(\"TP\") | at(30mm,10mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 16mm,3mm,17mm,16mm\nkeepout route 17mm,12mm,19mm,15mm"
+    },
+    {
+      "id": "blocked-202",
+      "group": "blocked",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_ROUTE"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,10mm)\nB = part(\"TP\") | at(30mm,10mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 16mm,0mm,17mm,24mm"
+    },
+    {
+      "id": "resource-203",
+      "group": "resource",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_BUDGET"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on nodes=7\nA = part(\"TP\") | at(2mm,10mm)\nB = part(\"TP\") | at(30mm,10mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\n"
+    },
+    {
+      "id": "paired-204",
+      "group": "paired",
+      "command": "eval",
+      "expected": {
+        "vias": 4,
+        "nets": 3
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(12mm,1mm)\nF = part(\"TP\") | at(12mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=2\n"
+    },
+    {
+      "id": "via_limit-205",
+      "group": "via_limit",
+      "command": "eval",
+      "expected": {
+        "error": true
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(12mm,1mm)\nF = part(\"TP\") | at(12mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=0\n"
+    },
+    {
+      "id": "fanout-206",
+      "group": "fanout",
+      "command": "eval",
+      "expected": {
+        "nets": 1
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,11mm)\nB = part(\"TP\") | at(30mm,11mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 17mm,3mm,18mm,16mm\nkeepout route 18mm,12mm,20mm,15mm"
+    },
+    {
+      "id": "blocked-207",
+      "group": "blocked",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_ROUTE"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,11mm)\nB = part(\"TP\") | at(30mm,11mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 17mm,0mm,18mm,24mm"
+    },
+    {
+      "id": "resource-208",
+      "group": "resource",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_BUDGET"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on nodes=8\nA = part(\"TP\") | at(2mm,11mm)\nB = part(\"TP\") | at(30mm,11mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\n"
+    },
+    {
+      "id": "paired-209",
+      "group": "paired",
+      "command": "eval",
+      "expected": {
+        "vias": 4,
+        "nets": 3
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(13mm,1mm)\nF = part(\"TP\") | at(13mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=2\n"
+    },
+    {
+      "id": "via_limit-210",
+      "group": "via_limit",
+      "command": "eval",
+      "expected": {
+        "error": true
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(13mm,1mm)\nF = part(\"TP\") | at(13mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=0\n"
+    },
+    {
+      "id": "fanout-211",
+      "group": "fanout",
+      "command": "eval",
+      "expected": {
+        "nets": 1
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,12mm)\nB = part(\"TP\") | at(30mm,12mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 18mm,3mm,19mm,16mm\nkeepout route 19mm,12mm,21mm,15mm"
+    },
+    {
+      "id": "blocked-212",
+      "group": "blocked",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_ROUTE"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,12mm)\nB = part(\"TP\") | at(30mm,12mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 18mm,0mm,19mm,24mm"
+    },
+    {
+      "id": "resource-213",
+      "group": "resource",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_BUDGET"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on nodes=9\nA = part(\"TP\") | at(2mm,12mm)\nB = part(\"TP\") | at(30mm,12mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\n"
+    },
+    {
+      "id": "paired-214",
+      "group": "paired",
+      "command": "eval",
+      "expected": {
+        "vias": 4,
+        "nets": 3
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(14mm,1mm)\nF = part(\"TP\") | at(14mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=2\n"
+    },
+    {
+      "id": "via_limit-215",
+      "group": "via_limit",
+      "command": "eval",
+      "expected": {
+        "error": true
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(14mm,1mm)\nF = part(\"TP\") | at(14mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=0\n"
+    },
+    {
+      "id": "fanout-216",
+      "group": "fanout",
+      "command": "eval",
+      "expected": {
+        "nets": 1
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,13mm)\nB = part(\"TP\") | at(30mm,13mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 19mm,3mm,20mm,16mm\nkeepout route 20mm,12mm,22mm,15mm"
+    },
+    {
+      "id": "blocked-217",
+      "group": "blocked",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_ROUTE"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,13mm)\nB = part(\"TP\") | at(30mm,13mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 19mm,0mm,20mm,24mm"
+    },
+    {
+      "id": "resource-218",
+      "group": "resource",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_BUDGET"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on nodes=10\nA = part(\"TP\") | at(2mm,13mm)\nB = part(\"TP\") | at(30mm,13mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\n"
+    },
+    {
+      "id": "paired-219",
+      "group": "paired",
+      "command": "eval",
+      "expected": {
+        "vias": 4,
+        "nets": 3
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(15mm,1mm)\nF = part(\"TP\") | at(15mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=2\n"
+    },
+    {
+      "id": "via_limit-220",
+      "group": "via_limit",
+      "command": "eval",
+      "expected": {
+        "error": true
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(15mm,1mm)\nF = part(\"TP\") | at(15mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=0\n"
+    },
+    {
+      "id": "fanout-221",
+      "group": "fanout",
+      "command": "eval",
+      "expected": {
+        "nets": 1
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,14mm)\nB = part(\"TP\") | at(30mm,14mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 20mm,3mm,21mm,16mm\nkeepout route 21mm,12mm,23mm,15mm"
+    },
+    {
+      "id": "blocked-222",
+      "group": "blocked",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_ROUTE"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,14mm)\nB = part(\"TP\") | at(30mm,14mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 20mm,0mm,21mm,24mm"
+    },
+    {
+      "id": "resource-223",
+      "group": "resource",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_BUDGET"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on nodes=11\nA = part(\"TP\") | at(2mm,14mm)\nB = part(\"TP\") | at(30mm,14mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\n"
+    },
+    {
+      "id": "paired-224",
+      "group": "paired",
+      "command": "eval",
+      "expected": {
+        "vias": 4,
+        "nets": 3
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(16mm,1mm)\nF = part(\"TP\") | at(16mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=2\n"
+    },
+    {
+      "id": "via_limit-225",
+      "group": "via_limit",
+      "command": "eval",
+      "expected": {
+        "error": true
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(16mm,1mm)\nF = part(\"TP\") | at(16mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=0\n"
+    },
+    {
+      "id": "fanout-226",
+      "group": "fanout",
+      "command": "eval",
+      "expected": {
+        "nets": 1
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,15mm)\nB = part(\"TP\") | at(30mm,15mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 21mm,3mm,22mm,16mm\nkeepout route 22mm,12mm,24mm,15mm"
+    },
+    {
+      "id": "blocked-227",
+      "group": "blocked",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_ROUTE"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,15mm)\nB = part(\"TP\") | at(30mm,15mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\nkeepout route 21mm,0mm,22mm,24mm"
+    },
+    {
+      "id": "resource-228",
+      "group": "resource",
+      "command": "eval",
+      "expected": {
+        "error": true,
+        "code": "E_BUDGET"
+      },
+      "text": "board escape = rect(32mm,24mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on nodes=12\nA = part(\"TP\") | at(2mm,15mm)\nB = part(\"TP\") | at(30mm,15mm)\nC = part(\"TP\") | at(8mm,20mm)\nnet SIG = [A.1,B.1,C.1]\n"
+    },
+    {
+      "id": "paired-229",
+      "group": "paired",
+      "command": "eval",
+      "expected": {
+        "vias": 4,
+        "nets": 3
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(17mm,1mm)\nF = part(\"TP\") | at(17mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=2\n"
+    },
+    {
+      "id": "via_limit-230",
+      "group": "via_limit",
+      "command": "eval",
+      "expected": {
+        "error": true
+      },
+      "text": "board lanes = rect(22mm,16mm) | layers(2)\nrules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm vias=on\nA = part(\"TP\") | at(2mm,6mm)\nB = part(\"TP\") | at(20mm,6mm)\nC = part(\"TP\") | at(2mm,8mm)\nD = part(\"TP\") | at(20mm,8mm)\nE = part(\"TP\") | at(17mm,1mm)\nF = part(\"TP\") | at(17mm,15mm)\nnet P = [A.1,B.1]\nnet N = [C.1,D.1]\nnet H = [E.1,F.1]\nhard top H\nhard diff P,N max=0.25mm spacing=2mm\npath P,N escape=sync max_vias=0\n"
+    },
+    {
+      "id": "bad_mesh-231",
+      "group": "bad_mesh",
+      "command": "physics",
+      "expected": {
+        "error": true,
+        "code": "E_QUERY"
+      },
+      "q": {
+        "op": "return_path",
+        "pitch_um": 0
+      }
+    },
+    {
+      "id": "bad_mesh-232",
+      "group": "bad_mesh",
+      "command": "physics",
+      "expected": {
+        "error": true,
+        "code": "E_QUERY"
+      },
+      "q": {
+        "op": "return_path",
+        "pitch_um": 1
+      }
+    },
+    {
+      "id": "bad_mesh-233",
+      "group": "bad_mesh",
+      "command": "physics",
+      "expected": {
+        "error": true,
+        "code": "E_QUERY"
+      },
+      "q": {
+        "op": "return_path",
+        "pitch_um": -5
+      }
+    },
+    {
+      "id": "bad_mesh-234",
+      "group": "bad_mesh",
+      "command": "physics",
+      "expected": {
+        "error": true,
+        "code": "E_QUERY"
+      },
+      "q": {
+        "op": "return_path",
+        "pitch_um": 5
+      }
+    },
+    {
+      "id": "bad_mesh-235",
+      "group": "bad_mesh",
+      "command": "physics",
+      "expected": {
+        "error": true,
+        "code": "E_QUERY"
+      },
+      "q": {
+        "op": "return_path",
+        "pitch_um": 9
+      }
+    },
+    {
+      "id": "bad_mesh-236",
+      "group": "bad_mesh",
+      "command": "physics",
+      "expected": {
+        "error": true,
+        "code": "E_QUERY"
+      },
+      "q": {
+        "op": "return_path",
+        "pitch_um": 501
+      }
+    },
+    {
+      "id": "bad_mesh-237",
+      "group": "bad_mesh",
+      "command": "physics",
+      "expected": {
+        "error": true,
+        "code": "E_QUERY"
+      },
+      "q": {
+        "op": "return_path",
+        "pitch_um": 502
+      }
+    },
+    {
+      "id": "bad_mesh-238",
+      "group": "bad_mesh",
+      "command": "physics",
+      "expected": {
+        "error": true,
+        "code": "E_QUERY"
+      },
+      "q": {
+        "op": "return_path",
+        "pitch_um": 1024
+      }
+    }
+  ],
+  "moves": [
+    [
+      "R5",
+      [
+        85000,
+        61000,
+        0
+      ]
+    ],
+    [
+      "R5",
+      [
+        84750,
+        60750,
+        0
+      ]
+    ],
+    [
+      "J1",
+      [
+        75750,
+        13750,
+        90
+      ]
+    ],
+    [
+      "D2",
+      [
+        88125,
+        61250,
+        90
+      ]
+    ]
+  ],
+  "inputs": {
+    "output/v0.17.0/4ch/system.board": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+    "output/v0.17.0/8ch/system.board": "ce4fee23e37a29e0bb52b99905d27755b712fd8a4c6a0198d0a10f8cf3ce21a3",
+    "output/v0.17.0/cluster/system.board": "4e05afeda2cf0cf1a6484907d68c554a4be8981dc870fb4171487a951b54562c",
+    "examples/f405.board": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+    "examples/analog.board": "bf9f21bd0e85e4d2951245d431ddd6e6a38435bb4c1d8d6a7e0732dfeaa7dfc6",
+    "examples/pcb18/1000.board": "6c3b2c4e06c02b7864fe5a538a99487f491d3fdc1ffac67b8263133d357f85d6",
+    "examples/pcb18/250.board": "0245b2f614ae5f9a5a0d08def0c47f8bfff81eb24895d1472d5e9ca90a61b752",
+    "examples/pcb18/500.board": "e47ad0b7ca49ac42a905f9060d14b22e8c27e13c9691e168dfaf11d700d597f1",
+    "examples/pcb18/auto1000.board": "54c38831dbe843091d0003ba59e8b160a817b220ea9c953f186d6e0515f5a51b",
+    "examples/pcb18/cross.board": "f58d83ec4cd6ba4501494d914a6cddbf7819e8a65268dd4974573746d25a3d48",
+    "examples/pcb18/pair.board": "70cd7a1cd101e05e85d5e0e520ef86e21b9c4befd95bc6c4254f3a5b19724d73"
+  },
+  "limits": {
+    "local_min": 4,
+    "kcl_a": 1e-07,
+    "balance_w": 1e-08,
+    "summary_bytes": 2048
+  }
+}

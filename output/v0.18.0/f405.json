@@ -1,0 +1,1649 @@
+{
+  "summary": {
+    "analog_max_um": null,
+    "analog_range_um": null,
+    "body_gap_um": 900.0,
+    "bypass_span_um": 4545,
+    "changed_nets": 124,
+    "critical_um": 134605,
+    "detour": [
+      {
+        "extra_um": 6972,
+        "length_um": 27722,
+        "net": "VBUS",
+        "vias": 0
+      },
+      {
+        "extra_um": 5567,
+        "length_um": 8967,
+        "net": "TXD_SRC",
+        "vias": 2
+      },
+      {
+        "extra_um": 2851,
+        "length_um": 34876,
+        "net": "SCL",
+        "vias": 2
+      }
+    ],
+    "diff_um": 414,
+    "hpwl_um": 4432325,
+    "interruptions": 193,
+    "length_um": 3714583,
+    "max_tile_nets": 15,
+    "nodes": 1081913,
+    "penalty_um": 0,
+    "projected_tracks_ppm": 383500,
+    "ripped": 156,
+    "segments": 1045,
+    "tile": [
+      1,
+      45000,
+      30000,
+      5000
+    ],
+    "vias": 197,
+    "worst_analog": null
+  },
+  "suite": {
+    "op": "batch",
+    "cases": [
+      {
+        "op": "power",
+        "plating_um": 20,
+        "temp_c": 25,
+        "rails": [
+          {
+            "source": "U2.OUT",
+            "return": "U2.GND",
+            "volts": 3.3,
+            "loads": [
+              {
+                "pin": "U1.VDD_1",
+                "return": "U1.VSS_1",
+                "amps": 0.011428571428571429
+              },
+              {
+                "pin": "U1.VDD_2",
+                "return": "U1.VSS_2",
+                "amps": 0.011428571428571429
+              },
+              {
+                "pin": "U1.VDD_3",
+                "return": "U1.VSS_3",
+                "amps": 0.011428571428571429
+              },
+              {
+                "pin": "U1.VDD_4",
+                "return": "U1.VSS_4",
+                "amps": 0.011428571428571429
+              },
+              {
+                "pin": "U1.VDD_5",
+                "return": "U1.VSS_1",
+                "amps": 0.011428571428571429
+              },
+              {
+                "pin": "U1.VDD_6",
+                "return": "U1.VSS_2",
+                "amps": 0.011428571428571429
+              },
+              {
+                "pin": "U1.VDDA",
+                "return": "U1.VSSA",
+                "amps": 0.011428571428571429
+              }
+            ]
+          },
+          {
+            "source": "U3.OUT",
+            "return": "U3.GND",
+            "volts": 3.3,
+            "loads": [
+              {
+                "pin": "J8.1",
+                "return": "J8.2",
+                "amps": 0.02
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "op": "pdn",
+        "plating_um": 20,
+        "temp_c": 25,
+        "rails": [
+          {
+            "source": "U2.OUT",
+            "return": "U2.GND",
+            "volts": 3.3,
+            "loads": [
+              {
+                "pin": "U1.VDD_1",
+                "return": "U1.VSS_1",
+                "amps": 0.011428571428571429
+              }
+            ]
+          }
+        ],
+        "source_model": {
+          "r_ohm": 0.02,
+          "l_h": 1e-09
+        },
+        "loop_h": 2e-09,
+        "mount_h_m": 5e-07,
+        "start_hz": 1000,
+        "stop_hz": 100000000,
+        "points": 241,
+        "port": "load",
+        "limits": {
+          "peak_ohm": {
+            "max": 1.0
+          }
+        },
+        "caps": []
+      },
+      {
+        "op": "pdn",
+        "plating_um": 20,
+        "temp_c": 25,
+        "rails": [
+          {
+            "source": "U2.OUT",
+            "return": "U2.GND",
+            "volts": 3.3,
+            "loads": [
+              {
+                "pin": "U1.VDD_1",
+                "return": "U1.VSS_1",
+                "amps": 0.011428571428571429
+              }
+            ]
+          }
+        ],
+        "source_model": {
+          "r_ohm": 0.02,
+          "l_h": 1e-09
+        },
+        "loop_h": 2e-09,
+        "mount_h_m": 5e-07,
+        "start_hz": 1000,
+        "stop_hz": 100000000,
+        "points": 241,
+        "port": "load",
+        "limits": {
+          "peak_ohm": {
+            "max": 1.0
+          }
+        },
+        "caps": [
+          {
+            "id": "C5",
+            "esr_ohm": 0.03,
+            "esl_h": 7e-10
+          }
+        ]
+      },
+      {
+        "op": "pdn",
+        "plating_um": 20,
+        "temp_c": 25,
+        "rails": [
+          {
+            "source": "U2.OUT",
+            "return": "U2.GND",
+            "volts": 3.3,
+            "loads": [
+              {
+                "pin": "U1.VDD_1",
+                "return": "U1.VSS_1",
+                "amps": 0.011428571428571429
+              }
+            ]
+          }
+        ],
+        "source_model": {
+          "r_ohm": 0.02,
+          "l_h": 1e-09
+        },
+        "loop_h": 2e-09,
+        "mount_h_m": 5e-07,
+        "start_hz": 1000,
+        "stop_hz": 100000000,
+        "points": 241,
+        "port": "load",
+        "limits": {
+          "peak_ohm": {
+            "max": 1.0
+          }
+        },
+        "caps": [
+          {
+            "id": "C5",
+            "esr_ohm": 0.03,
+            "esl_h": 7e-10
+          },
+          {
+            "id": "C6",
+            "esr_ohm": 0.03,
+            "esl_h": 7e-10
+          }
+        ]
+      },
+      {
+        "op": "pdn",
+        "plating_um": 20,
+        "temp_c": 25,
+        "rails": [
+          {
+            "source": "U2.OUT",
+            "return": "U2.GND",
+            "volts": 3.3,
+            "loads": [
+              {
+                "pin": "U1.VDD_1",
+                "return": "U1.VSS_1",
+                "amps": 0.011428571428571429
+              }
+            ]
+          }
+        ],
+        "source_model": {
+          "r_ohm": 0.02,
+          "l_h": 1e-09
+        },
+        "loop_h": 2e-09,
+        "mount_h_m": 5e-07,
+        "start_hz": 1000,
+        "stop_hz": 100000000,
+        "points": 241,
+        "port": "load",
+        "limits": {
+          "droop_v": {
+            "max": 0.01
+          }
+        },
+        "caps": [
+          {
+            "id": "C5",
+            "esr_ohm": 0.03,
+            "esl_h": 7e-10
+          },
+          {
+            "id": "C6",
+            "esr_ohm": 0.03,
+            "esl_h": 7e-10
+          }
+        ],
+        "transient": {
+          "low_a": 0.01,
+          "high_a": 0.05,
+          "delay_s": 1e-07,
+          "step_s": 5e-10,
+          "stop_s": 2e-06,
+          "probe": "C5",
+          "method": "be",
+          "final_a": 0.01,
+          "wave": {
+            "type": "pwl",
+            "points": [
+              [
+                0,
+                0.01
+              ],
+              [
+                1e-07,
+                0.01
+              ],
+              [
+                1.2e-07,
+                0.05
+              ],
+              [
+                8e-07,
+                0.05
+              ],
+              [
+                8.2e-07,
+                0.01
+              ],
+              [
+                2e-06,
+                0.01
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "op": "extract",
+        "plating_um": 20,
+        "net": "SCK"
+      },
+      {
+        "op": "extract",
+        "plating_um": 20,
+        "net": "SCK_SRC"
+      },
+      {
+        "op": "extract",
+        "plating_um": 20,
+        "net": "HSE_IN"
+      },
+      {
+        "op": "extract",
+        "plating_um": 20,
+        "net": "HSE_OUT"
+      }
+    ]
+  },
+  "response": {
+    "cases": [
+      {
+        "compute_us": 1609416,
+        "level": 3,
+        "metrics": {
+          "loop_ohm": null,
+          "loss_w": 0.00015484363146459735,
+          "max_drop_v": 0.004449092007219785,
+          "max_forward_v": 0.004366675097531623,
+          "max_ground_v": 0.0003401172587136882,
+          "min_load_v": 3.29555090799278,
+          "peak_a_mm2": 10.634005852309157,
+          "peak_via_a": 0.07999999999811325,
+          "weighted_via_h": 3.318420798785885e-10
+        },
+        "model_error_bound": null,
+        "numeric": {
+          "balance_w": 3.879329583261759e-15,
+          "iterations": 1939,
+          "nodes": 130783,
+          "nonzero": 638471,
+          "reference_kcl_a": 9.205233797437984e-12,
+          "residual_a": 8.67841256666246e-12
+        },
+        "op": "power",
+        "peak_at": [
+          "GND",
+          1,
+          [
+            73850,
+            50050
+          ]
+        ],
+        "pitch_um": 100,
+        "plating_um": 20,
+        "reuse": {
+          "factors": 0,
+          "initials": 0,
+          "layers": 0,
+          "rebuilt": 18
+        },
+        "scope": "2.5D finite volumes, centre ports, bore collars, fixed loads, face-average density, refine for geometry error",
+        "status": "computed",
+        "temp_c": 25.0,
+        "trace": {
+          "conditions": "40e7042fae014d06f73bcdf339c871531da2561601b9c20e16aad5d71e57c255",
+          "copper": "c1df6282d81ea93a0e14d76d984fe67ced692ffbf6dbf83fba663039a364e5d1",
+          "design": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+          "engine": "0.18.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        },
+        "worst_pin": "J8.1"
+      },
+      {
+        "action": "inspect resonance peaks, compare decouplers and parasitics",
+        "antiresonance_candidates_hz_ohm": [],
+        "checks": {
+          "peak_ohm": {
+            "margin": -2.5678518231278042,
+            "status": "fail",
+            "target": {
+              "max": 1.0
+            }
+          }
+        },
+        "compute_us": 1525928,
+        "constraints": "fail",
+        "count": 0,
+        "level": 2,
+        "metrics": {
+          "copper_r_ohm": 0.018958563925612203,
+          "loop_h": 2.60055647285095e-09,
+          "overlap_mm2": 7544.2,
+          "peak_hz": 100000000.0,
+          "peak_ohm": 3.5678518231278042,
+          "plane_f": 2.573858784667598e-10,
+          "via_h": 6.005564728509502e-10
+        },
+        "model_error_bound": null,
+        "numeric": {
+          "iterations": 242,
+          "kcl_a": 9.907005771303545e-15,
+          "kvl_v": 2.220717083251841e-16,
+          "lu_hits": 0,
+          "nodes": 5,
+          "nonzero": 21,
+          "order": 8,
+          "scaled_residual": 4.440872377065576e-06,
+          "solves": 242
+        },
+        "op": "pdn",
+        "scope": "DC sheet reduced to one differential port, specified external RL source and lateral loop L, partial via energy, nearest access, plane overlap ignores intervening copper. No regulator stability claim",
+        "status": "fail",
+        "trace": {
+          "conditions": "6d95e46cff6866ef8010e8973d2f5dd4baa2b6da035800f427798984a02bdc8a",
+          "copper": "c1df6282d81ea93a0e14d76d984fe67ced692ffbf6dbf83fba663039a364e5d1",
+          "design": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+          "engine": "0.18.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      {
+        "action": "inspect resonance peaks, compare decouplers and parasitics",
+        "antiresonance_candidates_hz_ohm": [
+          [
+            6493816.31576211,
+            0.34083170573803767
+          ]
+        ],
+        "checks": {
+          "peak_ohm": {
+            "margin": -0.01346018438422969,
+            "status": "fail",
+            "target": {
+              "max": 1.0
+            }
+          }
+        },
+        "compute_us": 1563291,
+        "constraints": "fail",
+        "count": 1,
+        "level": 2,
+        "metrics": {
+          "copper_r_ohm": 0.018958563925612203,
+          "loop_h": 2.60055647285095e-09,
+          "overlap_mm2": 7544.2,
+          "peak_hz": 100000000.0,
+          "peak_ohm": 1.0134601843842297,
+          "plane_f": 2.573858784667598e-10,
+          "via_h": 6.005564728509502e-10
+        },
+        "model_error_bound": null,
+        "numeric": {
+          "iterations": 242,
+          "kcl_a": 9.907005771303545e-15,
+          "kvl_v": 2.220446049250313e-16,
+          "lu_hits": 0,
+          "nodes": 7,
+          "nonzero": 30,
+          "order": 11,
+          "scaled_residual": 4.440872377065576e-06,
+          "solves": 242
+        },
+        "op": "pdn",
+        "scope": "DC sheet reduced to one differential port, specified external RL source and lateral loop L, partial via energy, nearest access, plane overlap ignores intervening copper. No regulator stability claim",
+        "status": "fail",
+        "trace": {
+          "conditions": "34f9fa26f939c9c598ae9908e40de9844acd03b80ff2eafae64192b2fe0422b8",
+          "copper": "c1df6282d81ea93a0e14d76d984fe67ced692ffbf6dbf83fba663039a364e5d1",
+          "design": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+          "engine": "0.18.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      {
+        "antiresonance_candidates_hz_ohm": [
+          [
+            5108969.774506929,
+            0.2708813758512846
+          ]
+        ],
+        "checks": {
+          "peak_ohm": {
+            "margin": 0.40938816965578473,
+            "status": "pass",
+            "target": {
+              "max": 1.0
+            }
+          }
+        },
+        "compute_us": 1589451,
+        "constraints": "pass",
+        "count": 2,
+        "level": 2,
+        "metrics": {
+          "copper_r_ohm": 0.018958563925612203,
+          "loop_h": 2.60055647285095e-09,
+          "overlap_mm2": 7544.2,
+          "peak_hz": 100000000.0,
+          "peak_ohm": 0.5906118303442153,
+          "plane_f": 2.573858784667598e-10,
+          "via_h": 6.005564728509502e-10
+        },
+        "model_error_bound": null,
+        "numeric": {
+          "iterations": 242,
+          "kcl_a": 3.832871520170755e-14,
+          "kvl_v": 4.440892098500626e-16,
+          "lu_hits": 0,
+          "nodes": 9,
+          "nonzero": 39,
+          "order": 14,
+          "scaled_residual": 4.440872377065576e-06,
+          "solves": 242
+        },
+        "op": "pdn",
+        "scope": "DC sheet reduced to one differential port, specified external RL source and lateral loop L, partial via energy, nearest access, plane overlap ignores intervening copper. No regulator stability claim",
+        "status": "computed",
+        "trace": {
+          "conditions": "b3206537794a86b72010c7f756de6348d356d9d0835b240e78b542de197506e8",
+          "copper": "c1df6282d81ea93a0e14d76d984fe67ced692ffbf6dbf83fba663039a364e5d1",
+          "design": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+          "engine": "0.18.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      {
+        "checks": {
+          "droop_v": {
+            "margin": 0.005918030373557528,
+            "status": "pass",
+            "target": {
+              "max": 0.01
+            }
+          }
+        },
+        "compute_us": 1723174,
+        "constraints": "pass",
+        "count": 2,
+        "level": 2,
+        "metrics": {
+          "copper_r_ohm": 0.018958563925612203,
+          "droop_v": 0.004081969626442472,
+          "loop_h": 2.60055647285095e-09,
+          "min_load_v": 3.2955284447343014,
+          "overlap_mm2": 7544.2,
+          "overshoot_v": 0.0025634362106758957,
+          "peak_cap_a": 0.014345509876079632,
+          "plane_f": 2.573858784667598e-10,
+          "settle_s": null,
+          "via_h": 6.005564728509502e-10
+        },
+        "model_error_bound": null,
+        "numeric": {
+          "iterations": 4001,
+          "kcl_a": 6.915995554024335e-14,
+          "kvl_v": 2.0886070650760757e-15,
+          "lu_hits": 3980,
+          "nodes": 9,
+          "nonzero": 39,
+          "order": 14,
+          "scaled_residual": 3.1162890384692813e-16,
+          "solves": 4001
+        },
+        "op": "pdn",
+        "probe": "C5",
+        "resolution": {
+          "delta_v": 1.7694154122782635e-05,
+          "half_step_droop_v": 0.004099663780565255,
+          "ideal_step": false,
+          "step_s": 5e-10,
+          "within_2pct_plus_1uv": true
+        },
+        "scope": "DC sheet reduced to one differential port, specified external RL source and lateral loop L, partial via energy, nearest access, plane overlap ignores intervening copper. No regulator stability claim",
+        "status": "computed",
+        "trace": {
+          "conditions": "af2db5a0b8e4b45af7bf5c616fff385fa9c63274d38c0034613286d3c78bb14f",
+          "copper": "c1df6282d81ea93a0e14d76d984fe67ced692ffbf6dbf83fba663039a364e5d1",
+          "design": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+          "engine": "0.18.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      {
+        "compute_us": 4661,
+        "elements": 52,
+        "frequency_hz": 0.0,
+        "level": 2,
+        "metrics": {
+          "branches": 0,
+          "delay_s": 1.4707238500000002e-10,
+          "extra_s": 1.3613345610606767e-18,
+          "r_dc_ohm": 0.06292882087298507,
+          "sum_c_f": 2.5559308254267255e-12,
+          "sum_l_h": 8.462782566271679e-09,
+          "z_max_ohm": 57.541614545370216,
+          "z_min_ohm": 57.541614545370216
+        },
+        "model_error_bound": null,
+        "nodes": [
+          "n33875_8500_1",
+          "n42750_30375_1"
+        ],
+        "op": "extract",
+        "ports": [
+          "J4.3",
+          "R2.2"
+        ],
+        "scope": "segmented RLGC pi, ideal plane reference, centreline contacts, barrel partial L without delay, fixed loss frequency, modal gap if specified, no protocol compliance",
+        "status": "computed",
+        "trace": {
+          "conditions": "8ac7f9f630132328c4f44f9f1fc0712ee35e0eeb8965d754c614ce35e423beb4",
+          "copper": "c1df6282d81ea93a0e14d76d984fe67ced692ffbf6dbf83fba663039a364e5d1",
+          "design": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+          "engine": "0.18.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      {
+        "compute_us": 1716,
+        "elements": 60,
+        "frequency_hz": 0.0,
+        "level": 2,
+        "metrics": {
+          "branches": 0,
+          "delay_s": 4.4042895e-11,
+          "extra_s": 2.9656089531761834e-18,
+          "r_dc_ohm": 0.01884492191481576,
+          "sum_c_f": 7.654094921316843e-13,
+          "sum_l_h": 2.5342994581981404e-09,
+          "z_max_ohm": 57.541614545370216,
+          "z_min_ohm": 57.541614545370216
+        },
+        "model_error_bound": null,
+        "nodes": [
+          "n46625_35250_1",
+          "n42750_32375_1"
+        ],
+        "op": "extract",
+        "ports": [
+          "U1.30",
+          "R2.1"
+        ],
+        "scope": "segmented RLGC pi, ideal plane reference, centreline contacts, barrel partial L without delay, fixed loss frequency, modal gap if specified, no protocol compliance",
+        "status": "computed",
+        "trace": {
+          "conditions": "b269c89f292e53263b6fe24411e499a97c0f220e2ceaef22317adad579734416",
+          "copper": "c1df6282d81ea93a0e14d76d984fe67ced692ffbf6dbf83fba663039a364e5d1",
+          "design": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+          "engine": "0.18.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      {
+        "compute_us": 1552,
+        "elements": 60,
+        "frequency_hz": 0.0,
+        "level": 2,
+        "metrics": {
+          "branches": 0,
+          "delay_s": 5.2902609000000006e-11,
+          "extra_s": 1.672308109771435e-11,
+          "r_dc_ohm": 0.022635785031288918,
+          "sum_c_f": 1.210005847903627e-12,
+          "sum_l_h": 4.0063746220580795e-09,
+          "z_max_ohm": 57.541614545370216,
+          "z_min_ohm": 57.541614545370216
+        },
+        "model_error_bound": null,
+        "nodes": [
+          "n42875_43500_1",
+          "n34875_45375_1"
+        ],
+        "op": "extract",
+        "ports": [
+          "U1.12",
+          "Y1.1"
+        ],
+        "scope": "segmented RLGC pi, ideal plane reference, centreline contacts, barrel partial L without delay, fixed loss frequency, modal gap if specified, no protocol compliance",
+        "status": "computed",
+        "trace": {
+          "conditions": "4505f928a4b8824cec08e0b0d76340d7beb6dcdeb6ca356b64fe1d0c07f8ae7e",
+          "copper": "c1df6282d81ea93a0e14d76d984fe67ced692ffbf6dbf83fba663039a364e5d1",
+          "design": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+          "engine": "0.18.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      },
+      {
+        "compute_us": 1790,
+        "elements": 64,
+        "frequency_hz": 0.0,
+        "level": 2,
+        "metrics": {
+          "branches": 0,
+          "delay_s": 5.1114448e-11,
+          "extra_s": 1.6723082226346372e-11,
+          "r_dc_ohm": 0.021870673408219896,
+          "sum_c_f": 1.1789299059875716e-12,
+          "sum_l_h": 3.903481015994324e-09,
+          "z_max_ohm": 57.541614545370216,
+          "z_min_ohm": 57.541614545370216
+        },
+        "model_error_bound": null,
+        "nodes": [
+          "n42875_43000_1",
+          "n34875_41125_1"
+        ],
+        "op": "extract",
+        "ports": [
+          "U1.13",
+          "Y1.2"
+        ],
+        "scope": "segmented RLGC pi, ideal plane reference, centreline contacts, barrel partial L without delay, fixed loss frequency, modal gap if specified, no protocol compliance",
+        "status": "computed",
+        "trace": {
+          "conditions": "59a5a523dc674a9386c2bebe487c03c2d37a1ac337605c37bddd48dc8e28fa6e",
+          "copper": "c1df6282d81ea93a0e14d76d984fe67ced692ffbf6dbf83fba663039a364e5d1",
+          "design": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+          "engine": "0.18.0",
+          "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+        }
+      }
+    ],
+    "compute_us": 8021065,
+    "op": "batch",
+    "status": "review"
+  },
+  "modes": {
+    "compute_us": 46356,
+    "delays_s": [
+      5.915673600000001e-11,
+      5.6876558000000005e-11
+    ],
+    "gap_um": 300.0,
+    "lanes": [
+      {
+        "action": "test chosen series resistor and compare the other edge",
+        "elements": 52,
+        "frequency_hz": 0.0,
+        "level": 2,
+        "metrics": {
+          "branches": 0,
+          "cost_v": 0.0017159880801478344,
+          "delay_s": 5.915673600000001e-11,
+          "end_error_v": 0.0017159807214035538,
+          "excursion_fraction": 2.22992250927105e-09,
+          "extra_s": 9.623610273464635e-19,
+          "fall_s": null,
+          "flight_over_edge": 0.059156736,
+          "load_gamma_dc": 0.9989490968162017,
+          "overshoot_v": 7.358744280594465e-09,
+          "r_dc_ohm": 0.026466651817566893,
+          "rise_s": 9.740853771669023e-10,
+          "series_ohm": 22.0,
+          "settle_s": 1.7180665447499897e-09,
+          "source_gamma": -0.005477368229237506,
+          "sum_c_f": 1.1252350144578837e-12,
+          "sum_l_h": 3.110034333334333e-09,
+          "tail_vpp": 6.0711156102399855e-09,
+          "undershoot_v": 0.0,
+          "z_max_ohm": 52.572783642767824,
+          "z_min_ohm": 52.572783642767824
+        },
+        "nodes": [
+          "n68500_45000_1",
+          "n58375_46500_1"
+        ],
+        "numeric": {
+          "iterations": 2815,
+          "kcl_a": 4.997448310208041e-13,
+          "kvl_v": 1.7763568394002505e-14,
+          "lu_hits": 2801,
+          "nodes": 28,
+          "nonzero": 123,
+          "order": 42,
+          "scaled_residual": 1.5296645834445347e-10,
+          "solves": 2815
+        },
+        "ports": [
+          "J1.3",
+          "U1.70"
+        ],
+        "risk": "lower",
+        "scope": "segmented RLGC pi, ideal plane reference, centreline contacts, barrel partial L without delay, fixed loss frequency, modal gap if specified, no protocol compliance",
+        "segments": [
+          {
+            "delay_s": 4.7479215209338804e-11,
+            "farad": 9.031139673326065e-13,
+            "from": "n58375_46500_1",
+            "henry": 2.4961145087289803e-09,
+            "ohm": 0.02124214285714286,
+            "rlgc": {
+              "c_f_m": 1.047088657776935e-10,
+              "g_s_m": 0.0,
+              "l_h_m": 2.8940458072220065e-07,
+              "layer": 1,
+              "mode": {
+                "cm_f_m": 4.489450580451229e-12,
+                "common_ohm": 31.13583859885154,
+                "delay_s_m": 5.5048365460102965e-09,
+                "diff_ohm": 105.14556728553565,
+                "even_ohm": 62.27167719770308,
+                "mutual_h_m": 4.0906708683351754e-08,
+                "odd_ohm": 52.572783642767824
+              },
+              "r_ohm_m": 2.462857142857143,
+              "section": {
+                "copper_um": 35,
+                "er": 4.2,
+                "gap_um": 300,
+                "height_um": 150.0,
+                "layer": 1,
+                "references": [
+                  2,
+                  null
+                ],
+                "width_um": 200
+              },
+              "z": 52.572783642767824
+            },
+            "to": "n67000_46500_1"
+          },
+          {
+            "delay_s": 1.1677521753022238e-11,
+            "farad": 2.2212104712527726e-13,
+            "from": "n67000_46500_1",
+            "henry": 6.139198246053529e-10,
+            "ohm": 0.005224508960424034,
+            "rlgc": {
+              "c_f_m": 1.047088657776935e-10,
+              "g_s_m": 0.0,
+              "l_h_m": 2.8940458072220065e-07,
+              "layer": 1,
+              "mode": {
+                "cm_f_m": 4.489450580451229e-12,
+                "common_ohm": 31.13583859885154,
+                "delay_s_m": 5.5048365460102965e-09,
+                "diff_ohm": 105.14556728553565,
+                "even_ohm": 62.27167719770308,
+                "mutual_h_m": 4.0906708683351754e-08,
+                "odd_ohm": 52.572783642767824
+              },
+              "r_ohm_m": 2.462857142857143,
+              "section": {
+                "copper_um": 35,
+                "er": 4.2,
+                "gap_um": 300,
+                "height_um": 150.0,
+                "layer": 1,
+                "references": [
+                  2,
+                  null
+                ],
+                "width_um": 200
+              },
+              "z": 52.572783642767824
+            },
+            "to": "n68500_45000_1"
+          }
+        ],
+        "trials": [
+          {
+            "cost_v": 0.0017159880801478344,
+            "end_error_v": 0.0017159807214035538,
+            "fall_s": null,
+            "overshoot_v": 7.358744280594465e-09,
+            "rise_s": 9.740853771669023e-10,
+            "series_ohm": 22.0,
+            "settle_s": 1.7180665447499897e-09,
+            "source_gamma": -0.005477368229237506,
+            "tail_vpp": 6.0711156102399855e-09,
+            "undershoot_v": 0.0
+          }
+        ]
+      },
+      {
+        "action": "test chosen series resistor and compare the other edge",
+        "elements": 52,
+        "frequency_hz": 0.0,
+        "level": 2,
+        "metrics": {
+          "branches": 0,
+          "cost_v": 1.2492042010734178e-08,
+          "delay_s": 5.6876558000000005e-11,
+          "end_error_v": 2.5093812200009983e-09,
+          "excursion_fraction": 3.0250487244645995e-09,
+          "extra_s": 1.0063565087685202e-18,
+          "fall_s": 9.741484762144057e-10,
+          "flight_over_edge": 0.056876558,
+          "load_gamma_dc": 0.9989490968162017,
+          "overshoot_v": 0.0,
+          "r_dc_ohm": 0.025446502986808013,
+          "rise_s": null,
+          "series_ohm": 22.0,
+          "settle_s": 1.7145117598749897e-09,
+          "source_gamma": -0.005477368229237506,
+          "sum_c_f": 1.081863182152059e-12,
+          "sum_l_h": 2.9901590309862987e-09,
+          "tail_vpp": 8.778046974330014e-09,
+          "undershoot_v": 9.982660790733179e-09,
+          "z_max_ohm": 52.572783642767824,
+          "z_min_ohm": 52.572783642767824
+        },
+        "nodes": [
+          "n68500_47500_1",
+          "n58375_47000_1"
+        ],
+        "numeric": {
+          "iterations": 2815,
+          "kcl_a": 5.049519830047089e-13,
+          "kvl_v": 6.217248937900877e-15,
+          "lu_hits": 2801,
+          "nodes": 28,
+          "nonzero": 123,
+          "order": 42,
+          "scaled_residual": 1.0441040169012896e-12,
+          "solves": 2815
+        },
+        "ports": [
+          "J1.4",
+          "U1.71"
+        ],
+        "risk": "lower",
+        "scope": "segmented RLGC pi, ideal plane reference, centreline contacts, barrel partial L without delay, fixed loss frequency, modal gap if specified, no protocol compliance",
+        "segments": [
+          {
+            "delay_s": 5.29840517553491e-11,
+            "farad": 1.0078228331103e-12,
+            "from": "n58375_47000_1",
+            "henry": 2.785519089451181e-09,
+            "ohm": 0.023705000000000004,
+            "rlgc": {
+              "c_f_m": 1.047088657776935e-10,
+              "g_s_m": 0.0,
+              "l_h_m": 2.8940458072220065e-07,
+              "layer": 1,
+              "mode": {
+                "cm_f_m": 4.489450580451229e-12,
+                "common_ohm": 31.13583859885154,
+                "delay_s_m": 5.5048365460102965e-09,
+                "diff_ohm": 105.14556728553565,
+                "even_ohm": 62.27167719770308,
+                "mutual_h_m": 4.0906708683351754e-08,
+                "odd_ohm": 52.572783642767824
+              },
+              "r_ohm_m": 2.462857142857143,
+              "section": {
+                "copper_um": 35,
+                "er": 4.2,
+                "gap_um": 300,
+                "height_um": 150.0,
+                "layer": 1,
+                "references": [
+                  2,
+                  null
+                ],
+                "width_um": 200
+              },
+              "z": 52.572783642767824
+            },
+            "to": "n68000_47000_1"
+          },
+          {
+            "delay_s": 3.892507251007413e-12,
+            "farad": 7.404034904175909e-14,
+            "from": "n68000_47000_1",
+            "henry": 2.0463994153511765e-10,
+            "ohm": 0.0017415029868080116,
+            "rlgc": {
+              "c_f_m": 1.047088657776935e-10,
+              "g_s_m": 0.0,
+              "l_h_m": 2.8940458072220065e-07,
+              "layer": 1,
+              "mode": {
+                "cm_f_m": 4.489450580451229e-12,
+                "common_ohm": 31.13583859885154,
+                "delay_s_m": 5.5048365460102965e-09,
+                "diff_ohm": 105.14556728553565,
+                "even_ohm": 62.27167719770308,
+                "mutual_h_m": 4.0906708683351754e-08,
+                "odd_ohm": 52.572783642767824
+              },
+              "r_ohm_m": 2.462857142857143,
+              "section": {
+                "copper_um": 35,
+                "er": 4.2,
+                "gap_um": 300,
+                "height_um": 150.0,
+                "layer": 1,
+                "references": [
+                  2,
+                  null
+                ],
+                "width_um": 200
+              },
+              "z": 52.572783642767824
+            },
+            "to": "n68500_47500_1"
+          }
+        ],
+        "trials": [
+          {
+            "cost_v": 1.2492042010734178e-08,
+            "end_error_v": 2.5093812200009983e-09,
+            "fall_s": 9.741484762144057e-10,
+            "overshoot_v": 0.0,
+            "rise_s": null,
+            "series_ohm": 22.0,
+            "settle_s": 1.7145117598749897e-09,
+            "source_gamma": -0.005477368229237506,
+            "tail_vpp": 8.778046974330014e-09,
+            "undershoot_v": 9.982660790733179e-09
+          }
+        ]
+      }
+    ],
+    "level": 2,
+    "metrics": {
+      "cost_v": 0.0017160005721898453,
+      "delay_s": 5.915673600000001e-11,
+      "diff_ohm": 105.14556728553565,
+      "series_ohm": 22,
+      "skew_s": 2.2801780000000034e-12
+    },
+    "model_error_bound": null,
+    "nets": [
+      "DM",
+      "DP"
+    ],
+    "op": "pair",
+    "overlap_at_gap": [
+      {
+        "longest_straight_um": 8625.0,
+        "net": "DM",
+        "parallel_um": 8625.0,
+        "uncoupled_um": 2121.0,
+        "vias": 0
+      },
+      {
+        "longest_straight_um": 8625.0,
+        "net": "DP",
+        "parallel_um": 8625.0,
+        "uncoupled_um": 1707.0,
+        "vias": 0
+      }
+    ],
+    "request": {
+      "detail": true,
+      "driver_ohm": 30,
+      "gap_um": 300,
+      "load_f": 5e-12,
+      "load_ohm": 100000.0,
+      "net": "DM",
+      "op": "pair",
+      "plating_um": 20,
+      "rise_s": 1e-09,
+      "swing_v": 3.3,
+      "terms_ohm": [
+        22
+      ]
+    },
+    "scope": "two physical paths, complementary odd-mode pi lines at stipulated uniform edge gap, common series termination, no mode conversion or certification",
+    "status": "computed",
+    "trace": {
+      "conditions": "84bb939ea815c222187535e06d5fecbba43bfafddf708a2e9daa93b072786bad",
+      "copper": "c1df6282d81ea93a0e14d76d984fe67ced692ffbf6dbf83fba663039a364e5d1",
+      "design": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+      "engine": "0.18.0",
+      "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+    },
+    "trials": [
+      [
+        22,
+        0.0017160005721898453
+      ]
+    ]
+  },
+  "step": {
+    "action": "test chosen series resistor and compare the other edge",
+    "compute_us": 28321,
+    "elements": 52,
+    "eye": {
+      "center_opening_v": 1.6227534278901516,
+      "phase_low_high_opening": [
+        [
+          0.0,
+          3.298128904124336,
+          0.0001551152402471061,
+          -3.297973788884089
+        ],
+        [
+          0.03125,
+          3.2754073655046105,
+          0.022876653859972673,
+          -3.252530711644638
+        ],
+        [
+          0.0625,
+          3.2135944804767655,
+          0.08468953888781745,
+          -3.128904941588948
+        ],
+        [
+          0.09375,
+          3.120865408416919,
+          0.17741861094766376,
+          -2.9434467974692553
+        ],
+        [
+          0.125,
+          3.003770203995709,
+          0.2945138153688743,
+          -2.7092563886268346
+        ],
+        [
+          0.15625,
+          2.8675434209142345,
+          0.43074059845034823,
+          -2.4368028224638865
+        ],
+        [
+          0.1875,
+          2.7162950456187005,
+          0.5819889737458823,
+          -2.1343060718728184
+        ],
+        [
+          0.21875,
+          2.5532531223813386,
+          0.7450308969832447,
+          -1.808222225398094
+        ],
+        [
+          0.25,
+          2.380950581726193,
+          0.9173334376383899,
+          -1.463617144087803
+        ],
+        [
+          0.28125,
+          2.2013777590328063,
+          1.096906260331776,
+          -1.1044714987010302
+        ],
+        [
+          0.3125,
+          2.0160958179399566,
+          1.2821882014246266,
+          -0.73390761651533
+        ],
+        [
+          0.34375,
+          1.8263315766564399,
+          1.4719524427081427,
+          -0.3543791339482971
+        ],
+        [
+          0.375,
+          1.633047872393397,
+          1.6652361469711856,
+          0.03218827457778861
+        ],
+        [
+          0.40625,
+          1.437001437383818,
+          1.861282581980765,
+          0.424281144596947
+        ],
+        [
+          0.4375,
+          1.2387860488992963,
+          2.0594979704652867,
+          0.8207119215659904
+        ],
+        [
+          0.46875,
+          1.038867258170264,
+          2.2594167611943186,
+          1.2205495030240545
+        ],
+        [
+          0.5,
+          0.8377652957372157,
+          2.4605187236273673,
+          1.6227534278901516
+        ],
+        [
+          0.53125,
+          0.6581810121061622,
+          2.6401030072584217,
+          1.9819219951522595
+        ],
+        [
+          0.5625,
+          0.5168639981619472,
+          2.7814200212026354,
+          2.2645560230406883
+        ],
+        [
+          0.59375,
+          0.4058156608288659,
+          2.892468358535717,
+          2.4866526977068513
+        ],
+        [
+          0.625,
+          0.31862543938679666,
+          2.9796585799777864,
+          2.6610331405909897
+        ],
+        [
+          0.65625,
+          0.250167643741416,
+          3.0481163756231666,
+          2.7979487318817506
+        ],
+        [
+          0.6875,
+          0.19641821772448953,
+          3.1018658016400935,
+          2.905447583915604
+        ],
+        [
+          0.71875,
+          0.15421632691235176,
+          3.1440676924522313,
+          2.9898513655398795
+        ],
+        [
+          0.75,
+          0.12108189926419577,
+          3.1772021201003873,
+          3.0561202208361915
+        ],
+        [
+          0.78125,
+          0.09506616413317692,
+          3.203217855231406,
+          3.108151691098229
+        ],
+        [
+          0.8125,
+          0.07464040178655829,
+          3.2236436175780248,
+          3.1490032157914665
+        ],
+        [
+          0.84375,
+          0.058603551627891104,
+          3.239680467736692,
+          3.181076916108801
+        ],
+        [
+          0.875,
+          0.04601264593411347,
+          3.2522713734304696,
+          3.206258727496356
+        ],
+        [
+          0.90625,
+          0.03612696762361445,
+          3.2621570517409686,
+          3.226030084117354
+        ],
+        [
+          0.9375,
+          0.02836489369600237,
+          3.2699191256685807,
+          3.2415542319725783
+        ],
+        [
+          0.96875,
+          0.02227079331544113,
+          3.276013226049142,
+          3.253742432733701
+        ]
+      ],
+      "scope": "linear PRBS7, identical rise and fall, constant DC tail, no jitter, receiver, noise or mask certification",
+      "tail_error_v": 4.151418320219591e-09,
+      "ui_s": 2e-09
+    },
+    "eye_tail_error_v": 4.151418320219591e-09,
+    "frequency_hz": 0.0,
+    "level": 2,
+    "metrics": {
+      "branches": 0,
+      "cost_v": 0.0017160030545748661,
+      "delay_s": 5.915673600000001e-11,
+      "end_error_v": 0.0017159847868351008,
+      "excursion_fraction": 5.535678716763883e-09,
+      "extra_s": 9.623610273464635e-19,
+      "eye_open_v": 1.6227534278901516,
+      "fall_s": null,
+      "flight_over_edge": 0.059156736,
+      "load_gamma_dc": 0.9989490968162017,
+      "overshoot_v": 1.8267739765320812e-08,
+      "r_dc_ohm": 0.026466651817566893,
+      "rise_s": 9.74085733735359e-10,
+      "series_ohm": 22.0,
+      "settle_s": 1.7172754240000177e-09,
+      "source_gamma": -0.005477368229237506,
+      "sum_c_f": 1.1252350144578837e-12,
+      "sum_l_h": 3.110034333334333e-09,
+      "tail_vpp": 1.430780871558568e-08,
+      "undershoot_v": 0.0,
+      "z_max_ohm": 52.572783642767824,
+      "z_min_ohm": 52.572783642767824
+    },
+    "model_error_bound": null,
+    "nodes": [
+      "n68500_45000_1",
+      "n58375_46500_1"
+    ],
+    "numeric": {
+      "iterations": 2707,
+      "kcl_a": 4.935003482795831e-13,
+      "kvl_v": 1.687538997430238e-14,
+      "lu_hits": 2694,
+      "nodes": 28,
+      "nonzero": 123,
+      "order": 42,
+      "scaled_residual": 9.142000627824468e-11,
+      "solves": 2707
+    },
+    "op": "signal",
+    "ports": [
+      "J1.3",
+      "U1.70"
+    ],
+    "request": {
+      "detail": true,
+      "driver_ohm": 30,
+      "gap_um": 300,
+      "load_f": 5e-12,
+      "load_ohm": 100000.0,
+      "net": "DM",
+      "op": "signal",
+      "plating_um": 20,
+      "rise_s": 1e-09,
+      "swing_v": 3.3,
+      "terms_ohm": [
+        22
+      ],
+      "ui_s": 2e-09
+    },
+    "risk": "lower",
+    "scope": "segmented RLGC pi, ideal plane reference, centreline contacts, barrel partial L without delay, fixed loss frequency, modal gap if specified, no protocol compliance",
+    "segments": [
+      {
+        "delay_s": 4.7479215209338804e-11,
+        "farad": 9.031139673326065e-13,
+        "from": "n58375_46500_1",
+        "henry": 2.4961145087289803e-09,
+        "ohm": 0.02124214285714286,
+        "rlgc": {
+          "c_f_m": 1.047088657776935e-10,
+          "g_s_m": 0.0,
+          "l_h_m": 2.8940458072220065e-07,
+          "layer": 1,
+          "mode": {
+            "cm_f_m": 4.489450580451229e-12,
+            "common_ohm": 31.13583859885154,
+            "delay_s_m": 5.5048365460102965e-09,
+            "diff_ohm": 105.14556728553565,
+            "even_ohm": 62.27167719770308,
+            "mutual_h_m": 4.0906708683351754e-08,
+            "odd_ohm": 52.572783642767824
+          },
+          "r_ohm_m": 2.462857142857143,
+          "section": {
+            "copper_um": 35,
+            "er": 4.2,
+            "gap_um": 300,
+            "height_um": 150.0,
+            "layer": 1,
+            "references": [
+              2,
+              null
+            ],
+            "width_um": 200
+          },
+          "z": 52.572783642767824
+        },
+        "to": "n67000_46500_1"
+      },
+      {
+        "delay_s": 1.1677521753022238e-11,
+        "farad": 2.2212104712527726e-13,
+        "from": "n67000_46500_1",
+        "henry": 6.139198246053529e-10,
+        "ohm": 0.005224508960424034,
+        "rlgc": {
+          "c_f_m": 1.047088657776935e-10,
+          "g_s_m": 0.0,
+          "l_h_m": 2.8940458072220065e-07,
+          "layer": 1,
+          "mode": {
+            "cm_f_m": 4.489450580451229e-12,
+            "common_ohm": 31.13583859885154,
+            "delay_s_m": 5.5048365460102965e-09,
+            "diff_ohm": 105.14556728553565,
+            "even_ohm": 62.27167719770308,
+            "mutual_h_m": 4.0906708683351754e-08,
+            "odd_ohm": 52.572783642767824
+          },
+          "r_ohm_m": 2.462857142857143,
+          "section": {
+            "copper_um": 35,
+            "er": 4.2,
+            "gap_um": 300,
+            "height_um": 150.0,
+            "layer": 1,
+            "references": [
+              2,
+              null
+            ],
+            "width_um": 200
+          },
+          "z": 52.572783642767824
+        },
+        "to": "n68500_45000_1"
+      }
+    ],
+    "status": "computed",
+    "trace": {
+      "conditions": "1dc2af1c849aa5710af73110f472d8568b7913b5261e2c01b110f66fa4f73b05",
+      "copper": "c1df6282d81ea93a0e14d76d984fe67ced692ffbf6dbf83fba663039a364e5d1",
+      "design": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+      "engine": "0.18.0",
+      "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+    },
+    "trials": [
+      {
+        "cost_v": 0.0017160030545748661,
+        "end_error_v": 0.0017159847868351008,
+        "fall_s": null,
+        "overshoot_v": 1.8267739765320812e-08,
+        "rise_s": 9.74085733735359e-10,
+        "series_ohm": 22.0,
+        "settle_s": 1.7172754240000177e-09,
+        "source_gamma": -0.005477368229237506,
+        "tail_vpp": 1.430780871558568e-08,
+        "undershoot_v": 0.0
+      }
+    ]
+  },
+  "returns": {
+    "alternate_region_paths": 0,
+    "classification": {
+      "check_reroute": 15,
+      "check_stitch": 5,
+      "nearby": 161,
+      "unresolved": 12
+    },
+    "compute_us": 14971,
+    "cuts": [
+      {
+        "a": [
+          59625,
+          52125
+        ],
+        "action": "check_reroute",
+        "b": [
+          58625,
+          53125
+        ],
+        "excess_um": 4917.2,
+        "layer": 1,
+        "loop_proxy_h": 2.3490410670630917e-08,
+        "near_via_um": null,
+        "net": "PD15_SRC",
+        "path_um": 6331.2,
+        "reason": "ground_path",
+        "ref": 2,
+        "reference_net": "GND",
+        "trials": [
+          [
+            "GND",
+            "connected"
+          ]
+        ]
+      },
+      {
+        "a": [
+          76750,
+          74875
+        ],
+        "action": "check_reroute",
+        "b": [
+          76750,
+          77875
+        ],
+        "excess_um": 4876.4,
+        "layer": 3,
+        "loop_proxy_h": 5.1331110685534344e-08,
+        "near_via_um": null,
+        "net": "PC10",
+        "path_um": 7876.4,
+        "reason": "ground_path",
+        "ref": 2,
+        "reference_net": "GND",
+        "trials": [
+          [
+            "GND",
+            "connected"
+          ]
+        ]
+      },
+      {
+        "a": [
+          53250,
+          53250
+        ],
+        "action": "check_reroute",
+        "b": [
+          54000,
+          54000
+        ],
+        "excess_um": 4565.6,
+        "layer": 1,
+        "loop_proxy_h": 1.6446219772180825e-08,
+        "near_via_um": null,
+        "net": "PD4",
+        "path_um": 5696.8,
+        "reason": "ground_path",
+        "ref": 2,
+        "reference_net": "GND",
+        "trials": [
+          [
+            "GND",
+            "connected"
+          ]
+        ]
+      }
+    ],
+    "electrical_risk": "unknown",
+    "level": 1,
+    "metrics": {
+      "all_interruptions": 193,
+      "loop_proxy_h": 2.1934992606445633e-07,
+      "max_extra_um": 4917.2,
+      "ref_changes": 69,
+      "selected": 193,
+      "sum_proxy_mm2": 400.6663918571015
+    },
+    "model_error_bound": null,
+    "op": "return_path",
+    "reasons": {
+      "ground_path": 110,
+      "split_or_detour_over_5mm": 12,
+      "supply_needs_ac_return": 71
+    },
+    "scope": "all geometric cuts, nearest available contacts within 6 pixels, 8-way copper paths <=5 mm excess. Extra distance area and wide-plate L are screening proxies only. Separate copper nets never joined. Supply as AC reference unverified. No current distribution or waveform.",
+    "status": "computed",
+    "trace": {
+      "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+      "copper": "c1df6282d81ea93a0e14d76d984fe67ced692ffbf6dbf83fba663039a364e5d1",
+      "design": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+      "engine": "0.18.0",
+      "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+    }
+  },
+  "coupling": {
+    "compute_us": 47633,
+    "eligible_pairs": 741,
+    "level": 1,
+    "metrics": {
+      "crosstalk_v": 0.09940364427671426
+    },
+    "model_error_bound": null,
+    "no_reference": 0,
+    "op": "coupling",
+    "risks": [
+      {
+        "c_mut_f": 5.429660419307318e-13,
+        "far_v": 1.3648480107124955e-15,
+        "gap_um": 241.9417382415922,
+        "layer": 3,
+        "m_h": 1.742675274101559e-09,
+        "near_v": 0.09940364427671426,
+        "nets": [
+          "PC11",
+          "PC12"
+        ],
+        "peak_v": 0.09940364427671426,
+        "run_um": 21743.533521486333
+      },
+      {
+        "c_mut_f": 4.782006854984516e-13,
+        "far_v": 2.5590900200859294e-16,
+        "gap_um": 300.0,
+        "layer": 4,
+        "m_h": 1.469049307201705e-09,
+        "near_v": 0.08620889437359722,
+        "nets": [
+          "PD10",
+          "PD9"
+        ],
+        "peak_v": 0.08620889437359722,
+        "run_um": 22625.0
+      },
+      {
+        "c_mut_f": 4.491698718523966e-13,
+        "far_v": 2.9856050234335843e-16,
+        "gap_um": 300.0,
+        "layer": 3,
+        "m_h": 1.473513835413364e-09,
+        "near_v": 0.08375948380596158,
+        "nets": [
+          "PA1",
+          "PC4"
+        ],
+        "peak_v": 0.08375948380596158,
+        "run_um": 22750.0
+      }
+    ],
+    "scope": "weak coupling step estimate for matched lines using static modes, mean width, one longest normalized overlap per pair, not a global bound",
+    "status": "computed",
+    "trace": {
+      "conditions": "a5d4eaecf0ccf8f4d0b8c4c154b2cf7a5875014afd9ab4f1080f46c410487fb7",
+      "copper": "c1df6282d81ea93a0e14d76d984fe67ced692ffbf6dbf83fba663039a364e5d1",
+      "design": "9988874640e5b7ee5d1a7233bfd6580e6c6d9eb7a3a3cfb662f4fe4c76f4b33e",
+      "engine": "0.18.0",
+      "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+    }
+  }
+}

@@ -215,13 +215,18 @@ pub fn solve(q: &V, p: &V, r: &mut V, prior: &mut Option<Rc<Snapshot>>) -> Res<(
     write(path, "mechanical.json", &scene)?;
     r["verification"]["assembly_us"] = json!(t.elapsed().as_micros() as u64);
     let dut = json!({"assembly":d,"lot":"offline","variant":"as-designed","serial":"virtual-01"});
-    let plan = experiment::run(&json!({"op":"plan","dut":dut,"view":"full"}))?;
+    let plan = experiment::run(&json!({"op":"plan","dut":dut,"view":"full","contract":r["fw"]}))?;
     let fixture = experiment::run(
         &json!({"op":"fixture","dut":dut,"out":path.join("fixture"),"view":"full"}),
     )?;
     write(path, "scanner.json", &lab::schedule(r, &fixture)?)?;
     write(path, "plan.json", &plan)?;
     write(path, "fixture.json", &fixture)?;
+    write(
+        path,
+        "interfaces.json",
+        &resources::contract(&snap.d.board, &r["fw"])?,
+    )?;
     write(path, "firmware.json", &r["fw"])?;
     r["verification"]["replay"] = replay;
     r["delivery"]["fixture"] = fixture["status"].clone();
@@ -291,6 +296,14 @@ pub fn verify(dir: &Path, r: &V) -> Res<V> {
             && read("firmware.json")? == r["fw"],
         "product or firmware changed",
     )?;
+    if manifest.get("interfaces.json").is_some() {
+        let board =
+            crate::lang::parse(&fs::read_to_string(dir.join("system.board")).map_err(err)?)?;
+        ensure(
+            read("interfaces.json")? == resources::contract(&board, &saved["fw"])?,
+            "hardware interface changed",
+        )?;
+    }
     let mut upgraded = saved.clone();
     if saved["ir"]["port_schema"].is_null() {
         upgraded["net"]["identity"] = r["net"]["identity"].clone()

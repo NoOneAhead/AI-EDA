@@ -11,7 +11,7 @@ pub struct Region {
     pub rects: Vec<Shape>,
     pub removed: usize,
     blocks: BTreeSet<Block>,
-    rows: Vec<Runs>,
+    pub(crate) rows: Vec<Runs>,
 }
 fn side(a: Pt, b: Pt, p: Pt) -> i64 {
     let Pt(dx, dy) = b.minus(a);
@@ -284,7 +284,11 @@ pub fn build(
     for (i, z) in b.stack.zones.iter().enumerate() {
         let cache = prev
             .filter(|p| {
-                p.board.size == b.size && p.board.rules == b.rules && p.board.stack == b.stack
+                p.board.mech == b.mech
+                    && p.board.constraints.keep == b.constraints.keep
+                    && p.board.size == b.size
+                    && p.board.rules == b.rules
+                    && p.board.stack == b.stack
             })
             .and_then(|p| p.regions.get(i))
             .filter(|p| p.spec == *z);

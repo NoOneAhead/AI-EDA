@@ -73,7 +73,10 @@ impl Set {
                 }
             }
             ["keepout", what, area] => {
-                let p = area.split(',').map(dimension).collect::<Res<Vec<_>>>()?;
+                let p = area
+                    .split(',')
+                    .map(|s| crate::lang::measure(s, 500))
+                    .collect::<Res<Vec<_>>>()?;
                 let &[a, b, x, y] = p.as_slice() else {
                     return Err("E_KEEP expected x0,y0,x1,y1".into());
                 };

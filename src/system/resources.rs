@@ -116,3 +116,92 @@ pub fn allocate(p: &V, n: usize) -> Res<V> {
     }
     Err(format!("E_SYSTEM no joint allocation {exclusions:?}"))
 }
+
+// Verify allocated hardware resources against the physical package, including
+// domain renaming and inactive inputs on a common PCB.
+pub(super) fn contract(b: &crate::model::Board, fw: &V) -> Res<V> {
+    fn node(b: &crate::model::Board, fw: &V, id: &str, nets: &V) -> Res<V> {
+        let mut used = Set::new();
+        let mut pins = json!({});
+        let mcu = format!("{id}U1");
+        let mpn = b
+            .electrical
+            .devices
+            .get(&mcu)
+            .ok_or("E_SYSTEM controller package")?;
+        let device = &b.electrical.models[mpn];
+        let map = fw["pins"].as_object().ok_or("E_SYSTEM pins")?;
+        for (net, name) in map {
+            let p = s(name);
+            let physical = b.electrical.resolve(&format!("{mcu}.{p}"));
+            let pad = b.pad(&physical)?;
+            let target = nets[net].as_str().unwrap_or(net);
+            ensure(
+                pad.net == target && used.insert(p),
+                "pin mux conflicts with routed terminal",
+            )?;
+            pins[net] = json!({"pin":name,"terminal":physical,"net":pad.net});
+        }
+        for pin in list(&fw["inactive"]) {
+            let p = s(&pin["pad"]);
+            ensure(
+                used.insert(p)
+                    && b.pad(&b.electrical.resolve(&format!("{mcu}.{p}")))?.net == pin["net"],
+                "inactive input conflicts with active allocation",
+            )?
+        }
+        let order = list(&fw["sampling"]["order"]);
+        let adc = list(&fw["adc"]);
+        ensure(order.len() == adc.len() && !order.is_empty(), "scan count")?;
+        let mut channels = Set::new();
+        let mut slots = vec![];
+        for (rank, j) in order.iter().enumerate() {
+            let logical = j
+                .as_u64()
+                .filter(|&k| k < adc.len() as u64)
+                .ok_or("E_SYSTEM rank")? as usize;
+            let c = &adc[logical];
+            let ch = c["channel"].as_u64().ok_or("E_SYSTEM channel")?;
+            let n = format!("ADC{logical}");
+            ensure(
+                channels.insert(ch)
+                    && c["net"] == n
+                    && c["pin"] == fw["pins"][&n]
+                    && pins[&n].is_object(),
+                "ADC rank, mux or logical net mismatch",
+            )?;
+            slots.push(json!({"rank":rank,"logical":logical,"physical":ch,"terminal":pins[&n]["terminal"],"net":pins[&n]["net"]}))
+        }
+        let mut dma = Set::new();
+        for k in ["ADC1", "TX", "RX"] {
+            ensure(
+                fw["dma1"][k]
+                    .as_u64()
+                    .is_some_and(|n| (1..=7).contains(&n) && dma.insert(n)),
+                "DMA resource collision",
+            )?
+        }
+        ensure(
+            fw["pins"]["SWDIO"] == "PA13"
+                && fw["pins"]["SWCLK"] == "PA14"
+                && fw["pins"]["TX"] == fw["uart"]["pins"][0]
+                && fw["pins"]["RX"] == fw["uart"]["pins"][1],
+            "debug or UART mux mismatch",
+        )?;
+        Ok(
+            json!({"controller":mcu,"mpn":mpn,"device_sha256":device.digest,"pins":pins,"adc":slots,"inactive":fw["inactive"],"dma1":fw["dma1"],"clock":fw["clock"],"sampling":fw["sampling"],"link":fw["communication"],"source":fw["source"]}),
+        )
+    }
+    let mut domains = vec![];
+    if fw["adc"].is_array() {
+        domains.push(node(b, fw, "", &V::Null)?)
+    }
+    for item in list(&fw["domains"]) {
+        if item["fw"]["adc"].is_array() {
+            domains.push(node(b, &item["fw"], s(&item["id"]), &item["nodes"])?)
+        }
+    }
+    Ok(
+        json!({"schema":"hardware-interface/1","domains":domains,"scope":"routed scanner interfaces and declared hardware resources","hardware_verified":false}),
+    )
+}

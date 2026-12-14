@@ -16,7 +16,24 @@ pub(super) fn bind(q: &Value) -> Res<Dut> {
         base["job"] = json!(local(job)?)
     }
     let project = review::laboratory(&base)?;
-    let dft = read(&cam.join("dft.json"))?;
+    let mut dft = read(&cam.join("dft.json"))?;
+    let cfg = read(&cam.join("settings.json"))?;
+    if let Some(unplaced) = cfg["dnp"].as_array().filter(|v| !v.is_empty()) {
+        let mut excluded = vec![];
+        if let Some(points) = dft["points"].as_array_mut() {
+            points.retain(|pt| {
+                let skip = s(&pt["pin"])
+                    .split('.')
+                    .next()
+                    .is_some_and(|id| unplaced.iter().any(|p| p == id));
+                if skip {
+                    excluded.push(pt.clone())
+                }
+                !skip
+            });
+        }
+        dft["unpopulated_contacts"] = json!(excluded);
+    }
     let src = text(&project["input"]["source"])?;
     let ir = electric::cli(src, &json!({"op":"ir"}))?["ir"].take();
     let id = json!({"revision":project["revision"],"job":project["version"]["state"],"cam":project["version"]["cam"]["digest"],"source":fab::hash(src),"bom":hash(&ir["devices"]),"assembly":hash(&design),"dft":hash(&dft),"serial":text(&desc["serial"])?,"lot":text(&desc["lot"])?,"variant":text(&desc["variant"])?});
@@ -246,6 +263,16 @@ impl Dut {
         );
         if mcu {
             for net in ["NRST", "OSC_IN", "OSC_OUT", "SCL"] {
+                let clock = &q["contract"]["clock"]["sys"];
+                if (net.starts_with("OSC")
+                    && (clock == "HSI" || q["contract"]["resources"]["clock"] == "HSI"))
+                    || (!nets.contains(&net)
+                        && !s(&self.project["input"]["source"])
+                            .lines()
+                            .any(|l| l.starts_with(&format!("net {net} = "))))
+                {
+                    continue;
+                }
                 add(
                     "timing",
                     vec![net],
@@ -314,8 +341,26 @@ impl Dut {
                 )
             }
         }
+        if mcu {
+            for step in &mut steps {
+                step["phase"] = json!(if step["stimulus"] == "dc" {
+                    "assembled"
+                } else {
+                    "functional"
+                });
+                step["state"] = json!(if !list(&step["missing"]).is_empty()
+                    || fixture["status"] != "clear"
+                {
+                    "missing_conditions"
+                } else if step["stimulus"] == "dc" {
+                    "executable"
+                } else {
+                    "missing_firmware"
+                });
+            }
+        }
         let blocked = steps.iter().filter(|x| !x["blocked"].is_null()).count();
-        let mut r = json!({"kind":"plan","status":if blocked>0{"partial"}else{"planned"},"provenance":self.origin(),"target":target,"requirements":req,"environment":q["conditions"],"evidence_source":"design_target","validation_scope":"offline plan; all physical prerequisites pending","nets":nets,"count":steps.len(),"blocked":blocked,"capture_groups":groups.len(),"cost_units":groups.values().sum::<u32>(),"groups":groups,"steps":steps,"fixture":fixture,"model_gaps":self.ir["missing"],"bindings":self.dft["tests"],"functional":"unverified","revision":self.id["revision"]});
+        let mut r = json!({"kind":"plan","status":if blocked>0{"partial"}else{"planned"},"provenance":self.origin(),"target":target,"requirements":req,"environment":q["conditions"],"evidence_source":"design_target","validation_scope":"offline plan; all physical prerequisites pending","nets":nets,"count":steps.len(),"blocked":blocked,"capture_groups":groups.len(),"cost_units":groups.values().sum::<u32>(),"groups":groups,"steps":steps,"fixture":fixture,"model_gaps":self.ir["missing"],"bare_board_only":self.dft["unpopulated_contacts"],"bindings":self.dft["tests"],"functional":"unverified","revision":self.id["revision"]});
         save(q, &mut r)?;
         Ok(compact(
             r,

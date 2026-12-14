@@ -246,6 +246,10 @@ impl Store {
             return Err("E_RESIDUAL rail power".into());
         }
         let mut r = json!({"level":3,"metrics":{"max_drop_v":worst,"min_load_v":min,"max_forward_v":forward,"max_ground_v":lift,"peak_a_mm2":peak,"weighted_via_h":weighted_via_h,"peak_via_a":via_peak,"loss_w":energy,"loop_ohm":(ports.len()==1).then(||worst/loads[0].i)},"worst_pin":which,"peak_at":hot,"numeric":{"nodes":order,"nonzero":nz,"iterations":it,"residual_a":err,"reference_kcl_a":kcl,"balance_w":(energy-watts).abs()},"reuse":{"layers":self.mesh.hits-hits,"rebuilt":self.mesh.built-built,"initials":warm,"factors":factors},"scope":"2.5D finite volumes, centre ports, bore collars, fixed loads, face-average density, refine for geometry error","pitch_um":count(q,"pitch_um",100,500)?,"temp_c":m.temp,"plating_um":q["plating_um"]});
+        if q["adaptive"] == true {
+            let h = mesh::pitch(q)?;
+            r["mesh"] = json!({"raster_um":h,"largest_cell_um":h as usize*count(q,"block",16,32)?,"scheme":"fine contact and edge raster, dyadic interior volumes"});
+        }
         if ports.len() <= 3 || q["detail"] == true {
             r["ports"] = Value::Array(ports)
         }

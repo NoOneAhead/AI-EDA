@@ -1,0 +1,1869 @@
+{
+  "pair": {
+    "source": "70cd7a1cd101e05e85d5e0e520ef86e21b9c4befd95bc6c4254f3a5b19724d73",
+    "previous": {
+      "result": null,
+      "cost": {
+        "ms": 10.668600007193163,
+        "peak_bytes": 2068480,
+        "output_bytes": 169,
+        "exit": 1,
+        "error": "{\"code\":\"E_PAIR\",\"error\":\"E_PAIR no synchronized monotone escape N,P\",\"hint\":\"Check the referenced declaration, identifiers and units\",\"location\":null,\"status\":\"error\"}\n"
+      }
+    },
+    "current": {
+      "result": {
+        "metrics": {
+          "drc_ns": 71400,
+          "erc_ns": 100,
+          "fill_ns": 12000,
+          "parse_ns": 98500,
+          "placement_ns": 57700,
+          "routing_ns": 316200,
+          "total_ns": 578400
+        },
+        "resource": {
+          "active_cells": 17982,
+          "budget_bytes": 402653184,
+          "forecast_bytes": 607218,
+          "terminals": 6
+        },
+        "result": {
+          "board": "lanes",
+          "checks": "connectivity+geometry",
+          "constraints": {
+            "hard": "pass",
+            "soft_penalty_um": 0
+          },
+          "cost": {
+            "attempts": 1,
+            "cached_rows": 0,
+            "cached_zones": 0,
+            "fill_reused": false,
+            "improved": 0,
+            "mode": "full",
+            "moved": 0,
+            "nodes": 203,
+            "plane_taps": 0,
+            "reused": 0,
+            "ripped": 0,
+            "same_segments": 0,
+            "searches": 3,
+            "spliced": [],
+            "total": 3,
+            "trimmed": 0
+          },
+          "layers": 2,
+          "length_um": 50000,
+          "nets": 3,
+          "parts": 6,
+          "release": false,
+          "reused_nets": 0,
+          "status": "candidate",
+          "vias": 4,
+          "zones": 0
+        },
+        "seeded_nets": 0,
+        "status": "pass"
+      },
+      "cost": {
+        "ms": 6.976699980441481,
+        "peak_bytes": 2093056,
+        "output_bytes": 720,
+        "exit": 0
+      }
+    },
+    "verify": {
+      "board": "lanes",
+      "erc": "unmodeled",
+      "nets": 3,
+      "pads": 6,
+      "release": false,
+      "scope": "cam_subset",
+      "status": "pass"
+    },
+    "independent": {
+      "copper": [
+        15,
+        6
+      ],
+      "holes": 4
+    }
+  },
+  "cross": {
+    "source": "f58d83ec4cd6ba4501494d914a6cddbf7819e8a65268dd4974573746d25a3d48",
+    "previous": {
+      "result": {
+        "metrics": {
+          "drc_ns": 53637100,
+          "erc_ns": 5338900,
+          "fill_ns": 314916300,
+          "parse_ns": 6316500,
+          "placement_ns": 13859100,
+          "routing_ns": 20281700,
+          "total_ns": 1034487500
+        },
+        "resource": {
+          "active_cells": 4101762,
+          "budget_bytes": 402653184,
+          "forecast_bytes": 136197778,
+          "terminals": 1716
+        },
+        "result": {
+          "board": "cluster",
+          "bypass_pairs": 80,
+          "checks": "connectivity+geometry",
+          "constraints": {
+            "hard": "pass",
+            "soft_penalty_um": 0
+          },
+          "cost": {
+            "attempts": 1,
+            "cached_rows": 0,
+            "cached_zones": 0,
+            "fill_reused": false,
+            "improved": 0,
+            "mode": "full",
+            "moved": 0,
+            "nodes": 2598,
+            "plane_taps": 316,
+            "reused": 0,
+            "ripped": 0,
+            "same_segments": 0,
+            "searches": 1,
+            "spliced": [],
+            "total": 287,
+            "trimmed": 0
+          },
+          "diagonals": 1392,
+          "erc": "partial",
+          "layers": 6,
+          "length_um": 7048000,
+          "nets": 287,
+          "parts": 628,
+          "release": false,
+          "reused_nets": 0,
+          "status": "candidate",
+          "variant": 1,
+          "vias": 632,
+          "zones": 7
+        },
+        "seeded_nets": 286,
+        "status": "pass"
+      },
+      "cost": {
+        "ms": 1042.7361000038218,
+        "peak_bytes": 80080896,
+        "output_bytes": 830,
+        "exit": 0
+      }
+    },
+    "current": {
+      "result": {
+        "metrics": {
+          "drc_ns": 47968500,
+          "erc_ns": 4807700,
+          "fill_ns": 330306400,
+          "parse_ns": 6642800,
+          "placement_ns": 13931900,
+          "routing_ns": 17382700,
+          "total_ns": 944971400
+        },
+        "resource": {
+          "active_cells": 4101762,
+          "budget_bytes": 402653184,
+          "forecast_bytes": 136197778,
+          "terminals": 1716
+        },
+        "result": {
+          "board": "cluster",
+          "bypass_pairs": 80,
+          "checks": "connectivity+geometry",
+          "constraints": {
+            "hard": "pass",
+            "soft_penalty_um": 0
+          },
+          "cost": {
+            "attempts": 1,
+            "cached_rows": 0,
+            "cached_zones": 0,
+            "fill_reused": false,
+            "improved": 0,
+            "mode": "full",
+            "moved": 0,
+            "nodes": 2598,
+            "plane_taps": 316,
+            "reused": 0,
+            "ripped": 0,
+            "same_segments": 0,
+            "searches": 1,
+            "spliced": [],
+            "total": 287,
+            "trimmed": 0
+          },
+          "diagonals": 1392,
+          "erc": "partial",
+          "layers": 6,
+          "length_um": 7048000,
+          "nets": 287,
+          "parts": 628,
+          "release": false,
+          "reused_nets": 0,
+          "status": "candidate",
+          "variant": 1,
+          "vias": 632,
+          "zones": 7
+        },
+        "seeded_nets": 286,
+        "status": "pass"
+      },
+      "cost": {
+        "ms": 952.4162000161596,
+        "peak_bytes": 80134144,
+        "output_bytes": 829,
+        "exit": 0
+      }
+    },
+    "link": {
+      "class": null,
+      "gap_um": 200,
+      "length_um": 103804,
+      "net": "LINK01",
+      "pins": [
+        "N0_U1.21",
+        "N1_U1.22"
+      ],
+      "segments": 17,
+      "segments_um": [
+        [
+          84125,
+          28000,
+          85625,
+          28000,
+          1
+        ],
+        [
+          85625,
+          28000,
+          86000,
+          28375,
+          1
+        ],
+        [
+          86000,
+          28375,
+          108500,
+          28375,
+          6
+        ],
+        [
+          108500,
+          28375,
+          108875,
+          28750,
+          6
+        ],
+        [
+          108875,
+          28750,
+          146000,
+          28750,
+          6
+        ],
+        [
+          146000,
+          28750,
+          146250,
+          28500,
+          1
+        ],
+        [
+          146250,
+          28500,
+          153750,
+          28500,
+          1
+        ],
+        [
+          153750,
+          28500,
+          154375,
+          27875,
+          1
+        ],
+        [
+          154375,
+          27875,
+          156625,
+          27875,
+          1
+        ],
+        [
+          156625,
+          27875,
+          157250,
+          28500,
+          6
+        ],
+        [
+          157250,
+          28500,
+          174375,
+          28500,
+          6
+        ],
+        [
+          174375,
+          28500,
+          175000,
+          27875,
+          6
+        ],
+        [
+          175000,
+          27875,
+          176500,
+          27875,
+          6
+        ],
+        [
+          176500,
+          27875,
+          176625,
+          27750,
+          6
+        ],
+        [
+          176625,
+          27750,
+          184500,
+          27750,
+          6
+        ],
+        [
+          184500,
+          27750,
+          185250,
+          28500,
+          6
+        ],
+        [
+          185250,
+          28500,
+          184125,
+          28500,
+          1
+        ]
+      ],
+      "vias": 4,
+      "vias_um": [
+        [
+          86000,
+          28375
+        ],
+        [
+          146000,
+          28750
+        ],
+        [
+          156625,
+          27875
+        ],
+        [
+          185250,
+          28500
+        ]
+      ],
+      "width_um": 200
+    },
+    "mfg": {
+      "cost_conversion_micro_usd": 118750000,
+      "dfa": {
+        "checks": 150918,
+        "counts": {
+          "unknown": 46,
+          "warning": 533
+        },
+        "worst_um": [
+          "body_edge",
+          10
+        ]
+      },
+      "dfm": {
+        "checks": 534735,
+        "counts": {
+          "error": 1,
+          "unknown": 3
+        },
+        "worst_um": [
+          "mask_bridge",
+          0
+        ]
+      },
+      "dft": {
+        "accessible": 90,
+        "coverage_ppm": 1000000,
+        "electrical_coverage": null,
+        "functional": null,
+        "network_count": 287,
+        "new_pad_bbox_um2": 138240000,
+        "point_count": 90,
+        "required": 90,
+        "structural": null
+      },
+      "elapsed_us": 325529,
+      "factory_review_required": true,
+      "first": {
+        "actual": 1570,
+        "at_um": null,
+        "auto": false,
+        "impact": "stack/finish",
+        "layer": null,
+        "margin": null,
+        "net": null,
+        "object": null,
+        "repair": "change process",
+        "required": [
+          800,
+          1000,
+          1200,
+          1600,
+          2000
+        ],
+        "rule": "thickness",
+        "severity": "error",
+        "source": "profile.json#/source + rules-011"
+      },
+      "hardware_verified": false,
+      "package": {
+        "cam_verified": false,
+        "files": 44,
+        "status": "candidate"
+      },
+      "panel": {
+        "count": 1,
+        "production": 1,
+        "size": [
+          200000,
+          160000
+        ]
+      },
+      "primitives": 30790,
+      "profile": "economy",
+      "repairable": 532,
+      "reuse_base": false,
+      "reuse_copper": false,
+      "status": "blocked",
+      "version": "2026.12.13.1"
+    },
+    "verify": {
+      "factory_review_required": true,
+      "files": 44,
+      "independent_cam": false,
+      "status": "exact_replay"
+    },
+    "independent": {
+      "contact_edges": 25272,
+      "verified_nets": 413,
+      "barrels": 816,
+      "unit_count": 1,
+      "layers": 6,
+      "placements": 532,
+      "probes": 90,
+      "drills": 832,
+      "primitives": 30790,
+      "board": "f58d83ec4cd6ba4501494d914a6cddbf7819e8a65268dd4974573746d25a3d48",
+      "cam_verified": true,
+      "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval"
+    },
+    "pins": [
+      {
+        "bore": 0,
+        "id": "N0_U1.21",
+        "net": "LINK01",
+        "offset": [
+          1250,
+          -4250
+        ],
+        "round": false,
+        "size": [
+          300,
+          1200
+        ]
+      },
+      {
+        "bore": 0,
+        "id": "N1_U1.22",
+        "net": "LINK01",
+        "offset": [
+          1750,
+          -4250
+        ],
+        "round": false,
+        "size": [
+          300,
+          1200
+        ]
+      }
+    ]
+  },
+  "250": {
+    "source": "0245b2f614ae5f9a5a0d08def0c47f8bfff81eb24895d1472d5e9ca90a61b752",
+    "previous": {
+      "result": {
+        "metrics": {
+          "drc_ns": 2108700,
+          "erc_ns": 100,
+          "fill_ns": 6100,
+          "parse_ns": 466700,
+          "placement_ns": 1713700,
+          "routing_ns": 981109300,
+          "total_ns": 986145100
+        },
+        "resource": {
+          "active_cells": 672342,
+          "budget_bytes": 402653184,
+          "forecast_bytes": 23099050,
+          "terminals": 600
+        },
+        "result": {
+          "board": "panel250",
+          "checks": "connectivity+geometry",
+          "constraints": {
+            "hard": "pass",
+            "soft_penalty_um": 0
+          },
+          "cost": {
+            "attempts": 11,
+            "cached_rows": 0,
+            "cached_zones": 0,
+            "fill_reused": false,
+            "improved": 1,
+            "mode": "full",
+            "moved": 0,
+            "nodes": 1066651,
+            "plane_taps": 0,
+            "reused": 0,
+            "ripped": 110,
+            "same_segments": 0,
+            "searches": 278,
+            "spliced": [],
+            "total": 167,
+            "trimmed": 0
+          },
+          "diagonals": 1160,
+          "layers": 2,
+          "length_um": 3201411,
+          "nets": 167,
+          "parts": 250,
+          "release": false,
+          "reused_nets": 0,
+          "status": "candidate",
+          "variant": 0,
+          "vias": 41,
+          "zones": 0
+        },
+        "seeded_nets": 0,
+        "status": "pass"
+      },
+      "cost": {
+        "ms": 991.524400014896,
+        "peak_bytes": 19886080,
+        "output_bytes": 785,
+        "exit": 0
+      }
+    },
+    "current": {
+      "result": {
+        "metrics": {
+          "drc_ns": 2013200,
+          "erc_ns": 100,
+          "fill_ns": 9300,
+          "parse_ns": 426600,
+          "placement_ns": 1609500,
+          "routing_ns": 104952400,
+          "total_ns": 109778300
+        },
+        "resource": {
+          "active_cells": 672342,
+          "budget_bytes": 402653184,
+          "forecast_bytes": 23099050,
+          "terminals": 600
+        },
+        "result": {
+          "board": "panel250",
+          "checks": "connectivity+geometry",
+          "constraints": {
+            "hard": "pass",
+            "soft_penalty_um": 0
+          },
+          "cost": {
+            "attempts": 1,
+            "cached_rows": 0,
+            "cached_zones": 0,
+            "fill_reused": false,
+            "improved": 0,
+            "mode": "full",
+            "moved": 0,
+            "nodes": 230291,
+            "plane_taps": 0,
+            "reused": 0,
+            "ripped": 0,
+            "same_segments": 0,
+            "searches": 117,
+            "spliced": [],
+            "total": 167,
+            "trimmed": 0
+          },
+          "diagonals": 727,
+          "layers": 2,
+          "length_um": 3102938,
+          "nets": 167,
+          "parts": 250,
+          "release": false,
+          "reused_nets": 0,
+          "status": "candidate",
+          "variant": 0,
+          "vias": 64,
+          "zones": 0
+        },
+        "seeded_nets": 50,
+        "status": "pass"
+      },
+      "cost": {
+        "ms": 114.8490000050515,
+        "peak_bytes": 16822272,
+        "output_bytes": 781,
+        "exit": 0
+      }
+    },
+    "verify": {
+      "board": "panel250",
+      "erc": "unmodeled",
+      "nets": 167,
+      "pads": 600,
+      "release": false,
+      "scope": "cam_subset",
+      "status": "pass"
+    },
+    "independent": {
+      "copper": [
+        1966,
+        150
+      ],
+      "holes": 114
+    },
+    "regional": [
+      {
+        "auto": 25,
+        "kinds": "U",
+        "policy": "default",
+        "source": "14cfd5e80a8f91732e7bb8fd5f91ce47928f33ff5b0371d4dfab8ab81e631e12",
+        "result": {
+          "metrics": {
+            "drc_ns": 2665800,
+            "erc_ns": 300,
+            "fill_ns": 10800,
+            "parse_ns": 456400,
+            "placement_ns": 15912700,
+            "routing_ns": 114530200,
+            "total_ns": 134683900
+          },
+          "resource": {
+            "active_cells": 672342,
+            "budget_bytes": 402653184,
+            "forecast_bytes": 23100850,
+            "terminals": 600
+          },
+          "result": {
+            "board": "panel250",
+            "checks": "connectivity+geometry",
+            "constraints": {
+              "hard": "pass",
+              "soft_penalty_um": 0
+            },
+            "cost": {
+              "attempts": 1,
+              "cached_rows": 0,
+              "cached_zones": 0,
+              "fill_reused": false,
+              "improved": 0,
+              "mode": "full",
+              "moved": 0,
+              "nodes": 231014,
+              "plane_taps": 0,
+              "reused": 0,
+              "ripped": 0,
+              "same_segments": 0,
+              "searches": 117,
+              "spliced": [],
+              "total": 167,
+              "trimmed": 0
+            },
+            "diagonals": 1107,
+            "layers": 2,
+            "length_um": 3211488,
+            "nets": 167,
+            "parts": 250,
+            "release": false,
+            "reused_nets": 0,
+            "status": "candidate",
+            "variant": 0,
+            "vias": 64,
+            "zones": 0
+          },
+          "seeded_nets": 50,
+          "status": "pass"
+        },
+        "cost": {
+          "ms": 140.50629999837838,
+          "peak_bytes": 16982016,
+          "output_bytes": 784,
+          "exit": 0
+        },
+        "verify": {
+          "board": "panel250",
+          "erc": "unmodeled",
+          "nets": 167,
+          "pads": 600,
+          "release": false,
+          "scope": "cam_subset",
+          "status": "pass"
+        },
+        "independent_holes": 114
+      },
+      {
+        "auto": 25,
+        "kinds": "U",
+        "policy": "escape",
+        "source": "f37a76f629f640d41f71d506675342b30dafde72314451c1544171580e5426a4",
+        "result": {
+          "metrics": {
+            "drc_ns": 2375700,
+            "erc_ns": 200,
+            "fill_ns": 9100,
+            "parse_ns": 741700,
+            "placement_ns": 15169900,
+            "routing_ns": 122742100,
+            "total_ns": 142236200
+          },
+          "resource": {
+            "active_cells": 672342,
+            "budget_bytes": 402653184,
+            "forecast_bytes": 23100952,
+            "terminals": 600
+          },
+          "result": {
+            "board": "panel250",
+            "checks": "connectivity+geometry",
+            "constraints": {
+              "hard": "pass",
+              "soft_penalty_um": 0
+            },
+            "cost": {
+              "attempts": 1,
+              "cached_rows": 0,
+              "cached_zones": 0,
+              "fill_reused": false,
+              "improved": 0,
+              "mode": "full",
+              "moved": 0,
+              "nodes": 237671,
+              "plane_taps": 0,
+              "reused": 0,
+              "ripped": 0,
+              "same_segments": 0,
+              "searches": 117,
+              "spliced": [],
+              "total": 167,
+              "trimmed": 0
+            },
+            "diagonals": 1189,
+            "layers": 2,
+            "length_um": 3244886,
+            "nets": 167,
+            "parts": 250,
+            "release": false,
+            "reused_nets": 0,
+            "status": "candidate",
+            "variant": 0,
+            "vias": 64,
+            "zones": 0
+          },
+          "seeded_nets": 50,
+          "status": "pass"
+        },
+        "cost": {
+          "ms": 150.01769998343661,
+          "peak_bytes": 17022976,
+          "output_bytes": 783,
+          "exit": 0
+        },
+        "verify": {
+          "board": "panel250",
+          "erc": "unmodeled",
+          "nets": 167,
+          "pads": 600,
+          "release": false,
+          "scope": "cam_subset",
+          "status": "pass"
+        },
+        "independent_holes": 114
+      },
+      {
+        "auto": 150,
+        "kinds": "ABCDEF",
+        "policy": "default",
+        "source": "a5e1b2b63e3ec64657301723ef82bc27667acdeb918a36033004b275c4ba576b",
+        "result": null,
+        "cost": {
+          "ms": 879.414099996211,
+          "peak_bytes": 25899008,
+          "output_bytes": 354,
+          "exit": 1,
+          "error": "{\"code\":\"E_ROUTE\",\"cost\":{\"attempts\":4,\"nodes\":2377088,\"ripped\":157},\"error\":\"E_ROUTE no path to A0.1 on this grid with existing tracks net=P0 attempts=4 nodes=2377088 ripped=157 terminal=A0.1 frontier=A0.2\",\"hint\":\"Inspect net endpoints and congestion, move obstacles or try another variant\",\"location\":\"A0.1\",\"near_frontier\":[\"A0.2\"],\"status\":\"error\"}\n"
+        }
+      },
+      {
+        "auto": 150,
+        "kinds": "ABCDEF",
+        "policy": "escape",
+        "source": "871e9d712f90a96554449f5929ad844ad05bb1b67f4d0f62b7a7a8287cdc5f72",
+        "result": {
+          "metrics": {
+            "drc_ns": 2794900,
+            "erc_ns": 100,
+            "fill_ns": 9100,
+            "parse_ns": 478800,
+            "placement_ns": 29289500,
+            "routing_ns": 120813900,
+            "total_ns": 154440500
+          },
+          "resource": {
+            "active_cells": 672342,
+            "budget_bytes": 402653184,
+            "forecast_bytes": 23109382,
+            "terminals": 600
+          },
+          "result": {
+            "board": "panel250",
+            "checks": "connectivity+geometry",
+            "constraints": {
+              "hard": "pass",
+              "soft_penalty_um": 0
+            },
+            "cost": {
+              "attempts": 1,
+              "cached_rows": 0,
+              "cached_zones": 0,
+              "fill_reused": false,
+              "improved": 0,
+              "mode": "full",
+              "moved": 0,
+              "nodes": 266072,
+              "plane_taps": 0,
+              "reused": 0,
+              "ripped": 0,
+              "same_segments": 0,
+              "searches": 117,
+              "spliced": [],
+              "total": 167,
+              "trimmed": 0
+            },
+            "diagonals": 873,
+            "layers": 2,
+            "length_um": 3241674,
+            "nets": 167,
+            "parts": 250,
+            "release": false,
+            "reused_nets": 0,
+            "status": "candidate",
+            "variant": 0,
+            "vias": 132,
+            "zones": 0
+          },
+          "seeded_nets": 50,
+          "status": "pass"
+        },
+        "cost": {
+          "ms": 161.36399999959394,
+          "peak_bytes": 17166336,
+          "output_bytes": 783,
+          "exit": 0
+        },
+        "verify": {
+          "board": "panel250",
+          "erc": "unmodeled",
+          "nets": 167,
+          "pads": 600,
+          "release": false,
+          "scope": "cam_subset",
+          "status": "pass"
+        },
+        "independent_holes": 182
+      },
+      {
+        "auto": 175,
+        "kinds": "UABCDEF",
+        "policy": "default",
+        "source": "1cd3265f0fb471c1b537cda84e1b74018ea1809de4f37a0e18a33bf4b4cb078c",
+        "result": null,
+        "cost": {
+          "ms": 983.8446000067052,
+          "peak_bytes": 25509888,
+          "output_bytes": 359,
+          "exit": 1,
+          "error": "{\"code\":\"E_ROUTE\",\"cost\":{\"attempts\":4,\"nodes\":2393199,\"ripped\":158},\"error\":\"E_ROUTE no path to A10.1 on this grid with existing tracks net=P2 attempts=4 nodes=2393199 ripped=158 terminal=A10.1 frontier=A10.2\",\"hint\":\"Inspect net endpoints and congestion, move obstacles or try another variant\",\"location\":\"A10.1\",\"near_frontier\":[\"A10.2\"],\"status\":\"error\"}\n"
+        }
+      },
+      {
+        "auto": 175,
+        "kinds": "UABCDEF",
+        "policy": "escape",
+        "source": "19068173bb67cf1c1119b40b6247252ab5142d080a71ab914f627134d4b99e7c",
+        "result": {
+          "metrics": {
+            "drc_ns": 2861200,
+            "erc_ns": 100,
+            "fill_ns": 9500,
+            "parse_ns": 511900,
+            "placement_ns": 43456100,
+            "routing_ns": 130782900,
+            "total_ns": 178852700
+          },
+          "resource": {
+            "active_cells": 672342,
+            "budget_bytes": 402653184,
+            "forecast_bytes": 23111182,
+            "terminals": 600
+          },
+          "result": {
+            "board": "panel250",
+            "checks": "connectivity+geometry",
+            "constraints": {
+              "hard": "pass",
+              "soft_penalty_um": 0
+            },
+            "cost": {
+              "attempts": 1,
+              "cached_rows": 0,
+              "cached_zones": 0,
+              "fill_reused": false,
+              "improved": 0,
+              "mode": "full",
+              "moved": 0,
+              "nodes": 265860,
+              "plane_taps": 0,
+              "reused": 0,
+              "ripped": 0,
+              "same_segments": 0,
+              "searches": 117,
+              "spliced": [],
+              "total": 167,
+              "trimmed": 0
+            },
+            "diagonals": 870,
+            "layers": 2,
+            "length_um": 3240797,
+            "nets": 167,
+            "parts": 250,
+            "release": false,
+            "reused_nets": 0,
+            "status": "candidate",
+            "variant": 0,
+            "vias": 132,
+            "zones": 0
+          },
+          "seeded_nets": 50,
+          "status": "pass"
+        },
+        "cost": {
+          "ms": 209.47529998375103,
+          "peak_bytes": 17182720,
+          "output_bytes": 783,
+          "exit": 0
+        },
+        "verify": {
+          "board": "panel250",
+          "erc": "unmodeled",
+          "nets": 167,
+          "pads": 600,
+          "release": false,
+          "scope": "cam_subset",
+          "status": "pass"
+        },
+        "independent_holes": 182
+      }
+    ]
+  },
+  "500": {
+    "source": "e47ad0b7ca49ac42a905f9060d14b22e8c27e13c9691e168dfaf11d700d597f1",
+    "previous": {
+      "result": null,
+      "cost": {
+        "ms": 3505.8991000114474,
+        "peak_bytes": 33325056,
+        "output_bytes": 210,
+        "exit": 1,
+        "error": "{\"code\":\"E_CONSTRAINT\",\"error\":\"E_CONSTRAINT diff nets=DP,DM length_or_skew_um=12236 max_um=2000 spacing_um=Some(3200)\",\"hint\":\"Check paired nets, spacing and path lengths\",\"location\":\"DP,DM\",\"status\":\"error\"}\n"
+      }
+    },
+    "current": {
+      "result": {
+        "metrics": {
+          "drc_ns": 11708300,
+          "erc_ns": 200,
+          "fill_ns": 13200,
+          "parse_ns": 1442500,
+          "placement_ns": 7243300,
+          "routing_ns": 356378200,
+          "total_ns": 378047500
+        },
+        "resource": {
+          "active_cells": 1323642,
+          "budget_bytes": 402653184,
+          "forecast_bytes": 45522842,
+          "terminals": 1200
+        },
+        "result": {
+          "board": "panel500",
+          "checks": "connectivity+geometry",
+          "constraints": {
+            "hard": "pass",
+            "soft_penalty_um": 0
+          },
+          "cost": {
+            "attempts": 1,
+            "cached_rows": 0,
+            "cached_zones": 0,
+            "fill_reused": false,
+            "improved": 0,
+            "mode": "full",
+            "moved": 0,
+            "nodes": 526075,
+            "plane_taps": 0,
+            "reused": 0,
+            "ripped": 0,
+            "same_segments": 0,
+            "searches": 222,
+            "spliced": [],
+            "total": 322,
+            "trimmed": 0
+          },
+          "diagonals": 1480,
+          "layers": 2,
+          "length_um": 6450532,
+          "nets": 322,
+          "parts": 500,
+          "release": false,
+          "reused_nets": 0,
+          "status": "candidate",
+          "variant": 0,
+          "vias": 144,
+          "zones": 0
+        },
+        "seeded_nets": 100,
+        "status": "pass"
+      },
+      "cost": {
+        "ms": 461.89659999799915,
+        "peak_bytes": 28286976,
+        "output_bytes": 789,
+        "exit": 0
+      }
+    },
+    "verify": {
+      "board": "panel500",
+      "erc": "unmodeled",
+      "nets": 322,
+      "pads": 1200,
+      "release": false,
+      "scope": "cam_subset",
+      "status": "pass"
+    },
+    "independent": {
+      "copper": [
+        3977,
+        320
+      ],
+      "holes": 244
+    },
+    "regional": [
+      {
+        "auto": 50,
+        "kinds": "U",
+        "policy": "default",
+        "source": "fa3261cd95c6fefe0cea827ab111a79981a7f426b60852ae492484144d3e999f",
+        "result": {
+          "metrics": {
+            "drc_ns": 10298500,
+            "erc_ns": 100,
+            "fill_ns": 26000,
+            "parse_ns": 796000,
+            "placement_ns": 52214600,
+            "routing_ns": 388724800,
+            "total_ns": 453428300
+          },
+          "resource": {
+            "active_cells": 1323642,
+            "budget_bytes": 402653184,
+            "forecast_bytes": 45526562,
+            "terminals": 1200
+          },
+          "result": {
+            "board": "panel500",
+            "checks": "connectivity+geometry",
+            "constraints": {
+              "hard": "pass",
+              "soft_penalty_um": 0
+            },
+            "cost": {
+              "attempts": 1,
+              "cached_rows": 0,
+              "cached_zones": 0,
+              "fill_reused": false,
+              "improved": 0,
+              "mode": "full",
+              "moved": 0,
+              "nodes": 529151,
+              "plane_taps": 0,
+              "reused": 0,
+              "ripped": 0,
+              "same_segments": 0,
+              "searches": 222,
+              "spliced": [],
+              "total": 322,
+              "trimmed": 0
+            },
+            "diagonals": 2218,
+            "layers": 2,
+            "length_um": 6661907,
+            "nets": 322,
+            "parts": 500,
+            "release": false,
+            "reused_nets": 0,
+            "status": "candidate",
+            "variant": 0,
+            "vias": 144,
+            "zones": 0
+          },
+          "seeded_nets": 100,
+          "status": "pass"
+        },
+        "cost": {
+          "ms": 460.2718999958597,
+          "peak_bytes": 28524544,
+          "output_bytes": 789,
+          "exit": 0
+        },
+        "verify": {
+          "board": "panel500",
+          "erc": "unmodeled",
+          "nets": 322,
+          "pads": 1200,
+          "release": false,
+          "scope": "cam_subset",
+          "status": "pass"
+        },
+        "independent_holes": 244
+      },
+      {
+        "auto": 50,
+        "kinds": "U",
+        "policy": "escape",
+        "source": "d0a55f092ac8b7e738cc8b80ed019d00fbbaded781945a335d25dbd5dd092921",
+        "result": {
+          "metrics": {
+            "drc_ns": 9965000,
+            "erc_ns": 200,
+            "fill_ns": 14200,
+            "parse_ns": 778600,
+            "placement_ns": 39741600,
+            "routing_ns": 373205500,
+            "total_ns": 425301300
+          },
+          "resource": {
+            "active_cells": 1323642,
+            "budget_bytes": 402653184,
+            "forecast_bytes": 45526664,
+            "terminals": 1200
+          },
+          "result": {
+            "board": "panel500",
+            "checks": "connectivity+geometry",
+            "constraints": {
+              "hard": "pass",
+              "soft_penalty_um": 0
+            },
+            "cost": {
+              "attempts": 1,
+              "cached_rows": 0,
+              "cached_zones": 0,
+              "fill_reused": false,
+              "improved": 0,
+              "mode": "full",
+              "moved": 0,
+              "nodes": 543027,
+              "plane_taps": 0,
+              "reused": 0,
+              "ripped": 0,
+              "same_segments": 0,
+              "searches": 222,
+              "spliced": [],
+              "total": 322,
+              "trimmed": 0
+            },
+            "diagonals": 2377,
+            "layers": 2,
+            "length_um": 6721251,
+            "nets": 322,
+            "parts": 500,
+            "release": false,
+            "reused_nets": 0,
+            "status": "candidate",
+            "variant": 0,
+            "vias": 144,
+            "zones": 0
+          },
+          "seeded_nets": 100,
+          "status": "pass"
+        },
+        "cost": {
+          "ms": 434.27739999606274,
+          "peak_bytes": 28368896,
+          "output_bytes": 788,
+          "exit": 0
+        },
+        "verify": {
+          "board": "panel500",
+          "erc": "unmodeled",
+          "nets": 322,
+          "pads": 1200,
+          "release": false,
+          "scope": "cam_subset",
+          "status": "pass"
+        },
+        "independent_holes": 244
+      },
+      {
+        "auto": 300,
+        "kinds": "ABCDEF",
+        "policy": "default",
+        "source": "dcadb25652ea9da386462ff3e0c456000328220f1450c37f69f55d2f630ce10e",
+        "result": null,
+        "cost": {
+          "ms": 1827.5839999841992,
+          "peak_bytes": 44519424,
+          "output_bytes": 275,
+          "exit": 1,
+          "error": "{\"code\":\"E_BUDGET\",\"cost\":{\"attempts\":4,\"nodes\":4000000,\"ripped\":312},\"error\":\"E_BUDGET search budget exhausted net=P0 attempts=4 nodes=4000000 ripped=312\",\"hint\":\"Inspect net endpoints and congestion, move obstacles or try another variant\",\"location\":\"P0\",\"status\":\"error\"}\n"
+        }
+      },
+      {
+        "auto": 300,
+        "kinds": "ABCDEF",
+        "policy": "escape",
+        "source": "999634ca53f0115ed670ce23d0aef1faea3728167cb7c3dafcb6c25a76f1565b",
+        "result": {
+          "metrics": {
+            "drc_ns": 9786200,
+            "erc_ns": 200,
+            "fill_ns": 11600,
+            "parse_ns": 808300,
+            "placement_ns": 62027800,
+            "routing_ns": 358885700,
+            "total_ns": 432888800
+          },
+          "resource": {
+            "active_cells": 1323642,
+            "budget_bytes": 402653184,
+            "forecast_bytes": 45544124,
+            "terminals": 1200
+          },
+          "result": {
+            "board": "panel500",
+            "checks": "connectivity+geometry",
+            "constraints": {
+              "hard": "pass",
+              "soft_penalty_um": 0
+            },
+            "cost": {
+              "attempts": 1,
+              "cached_rows": 0,
+              "cached_zones": 0,
+              "fill_reused": false,
+              "improved": 0,
+              "mode": "full",
+              "moved": 0,
+              "nodes": 606534,
+              "plane_taps": 0,
+              "reused": 0,
+              "ripped": 0,
+              "same_segments": 0,
+              "searches": 222,
+              "spliced": [],
+              "total": 322,
+              "trimmed": 0
+            },
+            "diagonals": 1776,
+            "layers": 2,
+            "length_um": 6756312,
+            "nets": 322,
+            "parts": 500,
+            "release": false,
+            "reused_nets": 0,
+            "status": "candidate",
+            "variant": 0,
+            "vias": 294,
+            "zones": 0
+          },
+          "seeded_nets": 100,
+          "status": "pass"
+        },
+        "cost": {
+          "ms": 440.44639999629,
+          "peak_bytes": 28540928,
+          "output_bytes": 788,
+          "exit": 0
+        },
+        "verify": {
+          "board": "panel500",
+          "erc": "unmodeled",
+          "nets": 322,
+          "pads": 1200,
+          "release": false,
+          "scope": "cam_subset",
+          "status": "pass"
+        },
+        "independent_holes": 394
+      },
+      {
+        "auto": 350,
+        "kinds": "UABCDEF",
+        "policy": "default",
+        "source": "2fdb0fcb9aae810879891ce59afe80dc79d21568be15fd222d972807a3c6398a",
+        "result": null,
+        "cost": {
+          "ms": 1796.2169999955222,
+          "peak_bytes": 45416448,
+          "output_bytes": 275,
+          "exit": 1,
+          "error": "{\"code\":\"E_BUDGET\",\"cost\":{\"attempts\":4,\"nodes\":4000000,\"ripped\":312},\"error\":\"E_BUDGET search budget exhausted net=P1 attempts=4 nodes=4000000 ripped=312\",\"hint\":\"Inspect net endpoints and congestion, move obstacles or try another variant\",\"location\":\"P1\",\"status\":\"error\"}\n"
+        }
+      },
+      {
+        "auto": 350,
+        "kinds": "UABCDEF",
+        "policy": "escape",
+        "source": "1e0976d4e058011f4f76530b3eb3589e0b8ce033e8eec8e2dbf2d1b0bc9b780d",
+        "result": {
+          "metrics": {
+            "drc_ns": 9365400,
+            "erc_ns": 200,
+            "fill_ns": 10700,
+            "parse_ns": 853800,
+            "placement_ns": 104452700,
+            "routing_ns": 396305500,
+            "total_ns": 512233200
+          },
+          "resource": {
+            "active_cells": 1323642,
+            "budget_bytes": 402653184,
+            "forecast_bytes": 45547844,
+            "terminals": 1200
+          },
+          "result": {
+            "board": "panel500",
+            "checks": "connectivity+geometry",
+            "constraints": {
+              "hard": "pass",
+              "soft_penalty_um": 0
+            },
+            "cost": {
+              "attempts": 1,
+              "cached_rows": 0,
+              "cached_zones": 0,
+              "fill_reused": false,
+              "improved": 0,
+              "mode": "full",
+              "moved": 0,
+              "nodes": 606322,
+              "plane_taps": 0,
+              "reused": 0,
+              "ripped": 0,
+              "same_segments": 0,
+              "searches": 222,
+              "spliced": [],
+              "total": 322,
+              "trimmed": 0
+            },
+            "diagonals": 1773,
+            "layers": 2,
+            "length_um": 6755435,
+            "nets": 322,
+            "parts": 500,
+            "release": false,
+            "reused_nets": 0,
+            "status": "candidate",
+            "variant": 0,
+            "vias": 294,
+            "zones": 0
+          },
+          "seeded_nets": 100,
+          "status": "pass"
+        },
+        "cost": {
+          "ms": 519.5361000078265,
+          "peak_bytes": 28266496,
+          "output_bytes": 789,
+          "exit": 0
+        },
+        "verify": {
+          "board": "panel500",
+          "erc": "unmodeled",
+          "nets": 322,
+          "pads": 1200,
+          "release": false,
+          "scope": "cam_subset",
+          "status": "pass"
+        },
+        "independent_holes": 394
+      }
+    ]
+  },
+  "1000": {
+    "source": "6c3b2c4e06c02b7864fe5a538a99487f491d3fdc1ffac67b8263133d357f85d6",
+    "previous": {
+      "result": null,
+      "cost": {
+        "ms": 8689.225600013742,
+        "peak_bytes": 58810368,
+        "output_bytes": 279,
+        "exit": 1,
+        "error": "{\"code\":\"E_BUDGET\",\"cost\":{\"attempts\":7,\"nodes\":4000000,\"ripped\":159},\"error\":\"E_BUDGET search budget exhausted net=BUS1 attempts=7 nodes=4000000 ripped=159\",\"hint\":\"Inspect net endpoints and congestion, move obstacles or try another variant\",\"location\":\"BUS1\",\"status\":\"error\"}\n"
+      }
+    },
+    "current": {
+      "result": {
+        "metrics": {
+          "drc_ns": 28445600,
+          "erc_ns": 200,
+          "fill_ns": 32400,
+          "parse_ns": 1318600,
+          "placement_ns": 32355500,
+          "routing_ns": 1051423700,
+          "total_ns": 1116121400
+        },
+        "resource": {
+          "active_cells": 2512542,
+          "budget_bytes": 402653184,
+          "forecast_bytes": 86737726,
+          "terminals": 2400
+        },
+        "result": {
+          "board": "panel1000",
+          "checks": "connectivity+geometry",
+          "constraints": {
+            "hard": "pass",
+            "soft_penalty_um": 0
+          },
+          "cost": {
+            "attempts": 1,
+            "cached_rows": 0,
+            "cached_zones": 0,
+            "fill_reused": false,
+            "improved": 0,
+            "mode": "full",
+            "moved": 0,
+            "nodes": 1156263,
+            "plane_taps": 0,
+            "reused": 0,
+            "ripped": 0,
+            "same_segments": 0,
+            "searches": 432,
+            "spliced": [],
+            "total": 632,
+            "trimmed": 0
+          },
+          "diagonals": 2902,
+          "layers": 2,
+          "length_um": 12490535,
+          "nets": 632,
+          "parts": 1000,
+          "release": false,
+          "reused_nets": 0,
+          "status": "candidate",
+          "variant": 0,
+          "vias": 324,
+          "zones": 0
+        },
+        "seeded_nets": 200,
+        "status": "pass"
+      },
+      "cost": {
+        "ms": 1190.1061999960802,
+        "peak_bytes": 48627712,
+        "output_bytes": 796,
+        "exit": 0
+      }
+    },
+    "verify": {
+      "board": "panel1000",
+      "erc": "unmodeled",
+      "nets": 632,
+      "pads": 2400,
+      "release": false,
+      "scope": "cam_subset",
+      "status": "pass"
+    },
+    "independent": {
+      "copper": [
+        7954,
+        690
+      ],
+      "holes": 524
+    },
+    "regional": [
+      {
+        "auto": 100,
+        "kinds": "U",
+        "policy": "default",
+        "source": "63d4f4fcdac4aae3a3a00cc922d385e58bb6dc5cda52ec5a88cf961701405cbd",
+        "result": {
+          "metrics": {
+            "drc_ns": 29042800,
+            "erc_ns": 500,
+            "fill_ns": 21600,
+            "parse_ns": 3285000,
+            "placement_ns": 193350500,
+            "routing_ns": 1033572200,
+            "total_ns": 1264885400
+          },
+          "resource": {
+            "active_cells": 2512542,
+            "budget_bytes": 402653184,
+            "forecast_bytes": 86745466,
+            "terminals": 2400
+          },
+          "result": {
+            "board": "panel1000",
+            "checks": "connectivity+geometry",
+            "constraints": {
+              "hard": "pass",
+              "soft_penalty_um": 0
+            },
+            "cost": {
+              "attempts": 1,
+              "cached_rows": 0,
+              "cached_zones": 0,
+              "fill_reused": false,
+              "improved": 0,
+              "mode": "full",
+              "moved": 0,
+              "nodes": 1163887,
+              "plane_taps": 0,
+              "reused": 0,
+              "ripped": 0,
+              "same_segments": 0,
+              "searches": 432,
+              "spliced": [],
+              "total": 632,
+              "trimmed": 0
+            },
+            "diagonals": 4384,
+            "layers": 2,
+            "length_um": 12915181,
+            "nets": 632,
+            "parts": 1000,
+            "release": false,
+            "reused_nets": 0,
+            "status": "candidate",
+            "variant": 0,
+            "vias": 324,
+            "zones": 0
+          },
+          "seeded_nets": 200,
+          "status": "pass"
+        },
+        "cost": {
+          "ms": 1275.1011999789625,
+          "peak_bytes": 49242112,
+          "output_bytes": 797,
+          "exit": 0
+        },
+        "verify": {
+          "board": "panel1000",
+          "erc": "unmodeled",
+          "nets": 632,
+          "pads": 2400,
+          "release": false,
+          "scope": "cam_subset",
+          "status": "pass"
+        },
+        "independent_holes": 524
+      },
+      {
+        "auto": 100,
+        "kinds": "U",
+        "policy": "escape",
+        "source": "295b984042fd415a79f405ca22443cefc3b6dbe413a22cace99adc8e2d6face4",
+        "result": {
+          "metrics": {
+            "drc_ns": 27956400,
+            "erc_ns": 100,
+            "fill_ns": 17400,
+            "parse_ns": 1364800,
+            "placement_ns": 111805200,
+            "routing_ns": 947278600,
+            "total_ns": 1091563500
+          },
+          "resource": {
+            "active_cells": 2512542,
+            "budget_bytes": 402653184,
+            "forecast_bytes": 86745568,
+            "terminals": 2400
+          },
+          "result": {
+            "board": "panel1000",
+            "checks": "connectivity+geometry",
+            "constraints": {
+              "hard": "pass",
+              "soft_penalty_um": 0
+            },
+            "cost": {
+              "attempts": 1,
+              "cached_rows": 0,
+              "cached_zones": 0,
+              "fill_reused": false,
+              "improved": 0,
+              "mode": "full",
+              "moved": 0,
+              "nodes": 1191835,
+              "plane_taps": 0,
+              "reused": 0,
+              "ripped": 0,
+              "same_segments": 0,
+              "searches": 432,
+              "spliced": [],
+              "total": 632,
+              "trimmed": 0
+            },
+            "diagonals": 4704,
+            "layers": 2,
+            "length_um": 13035225,
+            "nets": 632,
+            "parts": 1000,
+            "release": false,
+            "reused_nets": 0,
+            "status": "candidate",
+            "variant": 0,
+            "vias": 324,
+            "zones": 0
+          },
+          "seeded_nets": 200,
+          "status": "pass"
+        },
+        "cost": {
+          "ms": 1098.6646999954246,
+          "peak_bytes": 49278976,
+          "output_bytes": 796,
+          "exit": 0
+        },
+        "verify": {
+          "board": "panel1000",
+          "erc": "unmodeled",
+          "nets": 632,
+          "pads": 2400,
+          "release": false,
+          "scope": "cam_subset",
+          "status": "pass"
+        },
+        "independent_holes": 524
+      },
+      {
+        "auto": 600,
+        "kinds": "ABCDEF",
+        "policy": "default",
+        "source": "362a8b1f100d9cabeb399348aa424fbff8fb716cd939186c86302d6a2b4fb00d",
+        "result": null,
+        "cost": {
+          "ms": 2130.415699997684,
+          "peak_bytes": 82710528,
+          "output_bytes": 273,
+          "exit": 1,
+          "error": "{\"code\":\"E_BUDGET\",\"cost\":{\"attempts\":2,\"nodes\":4000000,\"ripped\":46},\"error\":\"E_BUDGET search budget exhausted net=P0 attempts=2 nodes=4000000 ripped=46\",\"hint\":\"Inspect net endpoints and congestion, move obstacles or try another variant\",\"location\":\"P0\",\"status\":\"error\"}\n"
+        }
+      },
+      {
+        "auto": 600,
+        "kinds": "ABCDEF",
+        "policy": "escape",
+        "source": "43ad00c192b4a47848254ff0f0ccf8c85f6bd9bdca37ed0906dfc79a2c548043",
+        "result": {
+          "metrics": {
+            "drc_ns": 49842300,
+            "erc_ns": 100,
+            "fill_ns": 20300,
+            "parse_ns": 2946000,
+            "placement_ns": 170292600,
+            "routing_ns": 939966500,
+            "total_ns": 1166630600
+          },
+          "resource": {
+            "active_cells": 2512542,
+            "budget_bytes": 402653184,
+            "forecast_bytes": 86781988,
+            "terminals": 2400
+          },
+          "result": {
+            "board": "panel1000",
+            "checks": "connectivity+geometry",
+            "constraints": {
+              "hard": "pass",
+              "soft_penalty_um": 0
+            },
+            "cost": {
+              "attempts": 1,
+              "cached_rows": 0,
+              "cached_zones": 0,
+              "fill_reused": false,
+              "improved": 0,
+              "mode": "full",
+              "moved": 0,
+              "nodes": 1253031,
+              "plane_taps": 0,
+              "reused": 0,
+              "ripped": 0,
+              "same_segments": 0,
+              "searches": 432,
+              "spliced": [],
+              "total": 632,
+              "trimmed": 0
+            },
+            "diagonals": 3480,
+            "layers": 2,
+            "length_um": 13127360,
+            "nets": 632,
+            "parts": 1000,
+            "release": false,
+            "reused_nets": 0,
+            "status": "candidate",
+            "variant": 0,
+            "vias": 601,
+            "zones": 0
+          },
+          "seeded_nets": 200,
+          "status": "pass"
+        },
+        "cost": {
+          "ms": 1176.325700012967,
+          "peak_bytes": 49098752,
+          "output_bytes": 796,
+          "exit": 0
+        },
+        "verify": {
+          "board": "panel1000",
+          "erc": "unmodeled",
+          "nets": 632,
+          "pads": 2400,
+          "release": false,
+          "scope": "cam_subset",
+          "status": "pass"
+        },
+        "independent_holes": 801
+      },
+      {
+        "auto": 700,
+        "kinds": "UABCDEF",
+        "policy": "default",
+        "source": "6b18a78e5b0aebb839a49318ed8823ac6edf965dda0544fc735835a3b32fc6f1",
+        "result": null,
+        "cost": {
+          "ms": 2251.0505999962334,
+          "peak_bytes": 82792448,
+          "output_bytes": 273,
+          "exit": 1,
+          "error": "{\"code\":\"E_BUDGET\",\"cost\":{\"attempts\":2,\"nodes\":4000000,\"ripped\":66},\"error\":\"E_BUDGET search budget exhausted net=P1 attempts=2 nodes=4000000 ripped=66\",\"hint\":\"Inspect net endpoints and congestion, move obstacles or try another variant\",\"location\":\"P1\",\"status\":\"error\"}\n"
+        }
+      },
+      {
+        "auto": 700,
+        "kinds": "UABCDEF",
+        "policy": "escape",
+        "source": "54c38831dbe843091d0003ba59e8b160a817b220ea9c953f186d6e0515f5a51b",
+        "result": {
+          "metrics": {
+            "drc_ns": 39577300,
+            "erc_ns": 200,
+            "fill_ns": 18700,
+            "parse_ns": 1745700,
+            "placement_ns": 241542400,
+            "routing_ns": 926395400,
+            "total_ns": 1212415300
+          },
+          "resource": {
+            "active_cells": 2512542,
+            "budget_bytes": 402653184,
+            "forecast_bytes": 86789728,
+            "terminals": 2400
+          },
+          "result": {
+            "board": "panel1000",
+            "checks": "connectivity+geometry",
+            "constraints": {
+              "hard": "pass",
+              "soft_penalty_um": 0
+            },
+            "cost": {
+              "attempts": 1,
+              "cached_rows": 0,
+              "cached_zones": 0,
+              "fill_reused": false,
+              "improved": 0,
+              "mode": "full",
+              "moved": 0,
+              "nodes": 1252819,
+              "plane_taps": 0,
+              "reused": 0,
+              "ripped": 0,
+              "same_segments": 0,
+              "searches": 432,
+              "spliced": [],
+              "total": 632,
+              "trimmed": 0
+            },
+            "diagonals": 3477,
+            "layers": 2,
+            "length_um": 13126483,
+            "nets": 632,
+            "parts": 1000,
+            "release": false,
+            "reused_nets": 0,
+            "status": "candidate",
+            "variant": 0,
+            "vias": 601,
+            "zones": 0
+          },
+          "seeded_nets": 200,
+          "status": "pass"
+        },
+        "cost": {
+          "ms": 1219.782000000123,
+          "peak_bytes": 49102848,
+          "output_bytes": 796,
+          "exit": 0
+        },
+        "verify": {
+          "board": "panel1000",
+          "erc": "unmodeled",
+          "nets": 632,
+          "pads": 2400,
+          "release": false,
+          "scope": "cam_subset",
+          "status": "pass"
+        },
+        "independent_holes": 801
+      }
+    ]
+  }
+}

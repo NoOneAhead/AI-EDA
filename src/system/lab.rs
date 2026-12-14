@@ -35,7 +35,7 @@ pub fn inspect(a: &V, p: &V, rows: &V) -> Res<V> {
             if y["pad"] != a["adc"]["scan"][rank]["pin"] {
                 findings.insert("order");
             }
-            if ch != rank {
+            if Some(ch as u64) != a["adc"]["scan"][rank]["channel"].as_u64() {
                 findings.insert("swap");
                 continue;
             }
@@ -91,11 +91,12 @@ pub fn schedule(r: &V, fixture: &V) -> Res<V> {
     let scan = list(&d["scan"]);
     for row in scan {
         let i = row["channel"].as_u64().unwrap();
-        channels.push(json!({"input":fixture["access"][format!("IN{i}")],"sample":fixture["access"][format!("ADC{i}")],"adc":row["pin"],"rank":row["rank"],"expected_steady_v":d["chain"]["range_v"],"stimulus_ohm":p["input"]["source_ohm"]}))
+        channels.push(json!({"logical":i,"physical":r["fw"]["adc"][i as usize]["channel"],"dma_slot":row["rank"],"field":i,"input":fixture["access"][format!("IN{i}")],"sample":fixture["access"][format!("ADC{i}")],"adc":row["pin"],"rank":row["rank"],"expected_steady_v":d["chain"]["range_v"],"stimulus_ohm":p["input"]["source_ohm"]}))
     }
     for seq in 0..16 {
         let mut readings = vec![];
-        for (i, row) in scan.iter().enumerate() {
+        for row in scan {
+            let i = row["channel"].as_u64().ok_or("E_SYSTEM missing channel")? as usize;
             let vin = num(&p["input"]["bias_v"])
                 + num(&p["input"]["peak_v"]) * (((seq + i) % 3) as f64 - 1.);
             let y = num(&d["chain"]["dc_v"])

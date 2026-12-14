@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 #[derive(Debug, Default, Clone)]
 pub struct Scan {
     blocks: BTreeSet<(Shape, i32)>,
-    rows: Vec<Vec<(i32, i32)>>,
+    pub(crate) rows: Vec<Vec<(i32, i32)>>,
 }
 type Strokes = Vec<(Pt, Pt)>;
 pub fn build(
@@ -64,8 +64,13 @@ pub fn build(
         blocks: blocks.iter().copied().collect(),
         rows: Vec::new(),
     };
-    let old = prev
-        .filter(|p| p.board.pour == b.pour && p.board.rules == b.rules && p.board.size == b.size);
+    let old = prev.filter(|p| {
+        p.board.mech == b.mech
+            && p.board.constraints.keep == b.constraints.keep
+            && p.board.pour == b.pour
+            && p.board.rules == b.rules
+            && p.board.size == b.size
+    });
     let mut dirty = vec![old.is_none(); ((ymax - low) / pitch + 1) as usize];
     if let Some(d) = old {
         for (s, gap) in d.scan.blocks.symmetric_difference(&scan.blocks) {

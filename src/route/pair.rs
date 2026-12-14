@@ -30,7 +30,11 @@ pub(super) fn run(
         .1;
     let nets = [name, mate];
     if nets.iter().any(|&n| {
-        b.nets[n].len() != 2 || !b.allowed(n, 1) || !b.stack.paths.get(n).is_some_and(|p| p.sync)
+        b.nets[n].len() != 2
+            || !b.allowed(n, 1)
+            || b.nets[n].iter().any(|&i| b.pads[i].face != 1)
+            || b.stack.paths.get(name).is_some_and(|p| p.sync)
+                && !b.stack.paths.get(n).is_some_and(|p| p.sync)
     }) {
         return Err("E_PAIR need both two-pad nets enabled on L1".into());
     }
@@ -67,7 +71,27 @@ pub(super) fn run(
         strokes: Default::default(),
     }];
     let depth = dist(start[0], end[0]).max(dist(start[1], end[1])) / step;
-    for round in 0..depth.min(1024) {
+    // Large parallel buses have many equivalent beam states. Use continuous
+    // segment tests on all their layers before expanding lattice states.
+    let regular = depth > 256
+        && end[0].minus(start[0]) == end[1].minus(start[1])
+        && (end[0].0 == start[0].0 || end[0].1 == start[0].1);
+    if regular {
+        let lines = [0, 1].map(|i| Shape::stroke(start[i], end[i], width[i]));
+        if !lines[0].too_close(lines[1], gap) && (0..2).all(|i| grids[i].valid(lines[i], 1)) {
+            for i in 0..2 {
+                done.insert(
+                    nets[i].to_owned(),
+                    Route {
+                        lines: vec![(start[i], end[i], 1)],
+                        vias: vec![],
+                    },
+                );
+            }
+            return Ok(mate.into());
+        }
+    }
+    for round in 0..if regular { 0 } else { depth.min(1024) } {
         if search
             .deadline
             .is_some_and(|v| std::time::Instant::now() >= v)
@@ -159,6 +183,119 @@ pub(super) fn run(
                 done.insert(n.into(), r);
             }
             return Ok(mate.into());
+        }
+    }
+    // For parallel endpoints blocked on the surface, escape and return
+    // together. Test each candidate against the obstacles on its own layer.
+    let delta = end[0].minus(start[0]);
+    if delta == end[1].minus(start[1])
+        && (delta.0 == 0 || delta.1 == 0)
+        && depth >= 3
+        && nets.iter().all(|&n| {
+            !b.constraints.top.contains(n)
+                && b.stack
+                    .paths
+                    .get(n)
+                    .and_then(|p| p.max_vias)
+                    .is_none_or(|limit| limit >= 2)
+        })
+    {
+        let at = |i: usize, j: i32| {
+            start[i].plus(Pt(delta.0.signum() * step * j, delta.1.signum() * step * j))
+        };
+        let legal = |i: usize, j: i32, k: i32, l: Layer| {
+            grids[i].valid(Shape::stroke(at(i, j), at(i, k), b.width_on(nets[i], l)), l)
+        };
+        let mut gates = [vec![], vec![]];
+        for (side, list) in gates.iter_mut().enumerate() {
+            let base = if side == 0 { 0 } else { depth };
+            for n in 1..depth {
+                *budget = budget.checked_sub(1).ok_or("E_BUDGET pair gate")?;
+                let j = (n - base).abs();
+                if !(0..2).all(|i| legal(i, base, j, 1)) {
+                    break;
+                }
+                if (0..2).all(|i| grids[i].via(at(i, j))) {
+                    list.push(j)
+                }
+            }
+            if !regular {
+                list.reverse();
+            }
+        }
+        for &l in b
+            .stack
+            .signals
+            .iter()
+            .skip(1)
+            .filter(|&&l| nets.iter().all(|n| b.allowed(n, l)))
+        {
+            let max_offset = if b.rules.diagonal {
+                (depth / 3).min(48)
+            } else {
+                0
+            };
+            for off in std::iter::once(0).chain((1..=max_offset).flat_map(|i| [i, -i])) {
+                let shift = Pt(delta.1.signum() * step * off, delta.0.signum() * step * off);
+                for &j in gates[0].iter().take(12) {
+                    for &k in gates[1].iter().take(12) {
+                        *budget = budget.checked_sub(1).ok_or("E_BUDGET pair transition")?;
+                        if search
+                            .deadline
+                            .is_some_and(|t| std::time::Instant::now() >= t)
+                        {
+                            return Err("E_TIMEOUT pair".into());
+                        }
+                        if j >= k
+                            || (k - j) * step < b.rules.via + b.rules.gap
+                            || k - j <= 2 * off.abs()
+                        {
+                            continue;
+                        }
+                        let paths = [0, 1].map(|i| {
+                            let p = at(i, j);
+                            let z = at(i, k);
+                            let a = at(i, j + off.abs()).plus(shift);
+                            let c = at(i, k - off.abs()).plus(shift);
+                            let line = [
+                                (start[i], p, 1),
+                                (p, a, l),
+                                (a, c, l),
+                                (c, z, l),
+                                (z, end[i], 1),
+                            ];
+                            Route {
+                                lines: line.into_iter().filter(|(x, y, _)| x != y).collect(),
+                                vias: vec![p, z],
+                            }
+                        });
+                        if (0..2).any(|i| {
+                            paths[i].lines.iter().any(|&(p, z, m)| {
+                                m == l
+                                    && !grids[i]
+                                        .valid(Shape::stroke(p, z, b.width_on(nets[i], m)), m)
+                            })
+                        }) {
+                            continue;
+                        }
+                        if paths[0].copper(b, name).any(|(a, x)| {
+                            paths[1].copper(b, mate).any(|(z, y)| {
+                                overlaps(x, y)
+                                    && a.too_close(
+                                        z,
+                                        b.gap_on(name, x.max(y)).max(b.gap_on(mate, x.max(y))),
+                                    )
+                            })
+                        }) {
+                            continue;
+                        }
+                        for (n, r) in nets.into_iter().zip(paths) {
+                            done.insert(n.into(), r);
+                        }
+                        return Ok(mate.into());
+                    }
+                }
+            }
         }
     }
     Err(format!(

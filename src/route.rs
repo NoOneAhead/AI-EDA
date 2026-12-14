@@ -207,7 +207,6 @@ impl<'a> Grid<'a> {
         }
         Some(0)
     }
-    #[cfg(test)]
     fn via(&self, p: Pt) -> bool {
         let r = &self.board.rules;
         let v = Shape::circle(p, r.via);
@@ -586,9 +585,10 @@ impl<'a> Grid<'a> {
         let b = self.board;
         let before = &prev.board;
         let ids = &b.nets[n];
-        if ids.len() < 3
+        if ids.len() < 2
+            || ids.len() == 2 && !b.rules.optimize
             || b.stack != before.stack
-            || b.through_plane(n).is_some()
+            || b.mech != before.mech
             || b.size != before.size
             || b.rules != before.rules
             || b.variant != before.variant
@@ -864,16 +864,23 @@ impl<'a> Grid<'a> {
                     .count()
                     * 2,
             );
-            for i in start..sequence.len() {
-                let pick = (i..sequence.len())
-                    .min_by_key(|&j| {
-                        sequence[..i]
-                            .iter()
-                            .map(|&k| pads[k].at.d2(pads[sequence[j]].at))
-                            .min()
-                    })
-                    .unwrap();
-                sequence.swap(i, pick);
+            // Incremental nearest-tree distances, including every reserved
+            // bypass seed. Preserve the original order when distances tie.
+            if start < sequence.len() {
+                let mut dist = vec![i64::MAX; sequence.len()];
+                for i in start..sequence.len() {
+                    let mut pick = i;
+                    for j in i..sequence.len() {
+                        for &k in &sequence[if i == start { 0 } else { i - 1 }..i] {
+                            dist[j] = dist[j].min(pads[k].at.d2(pads[sequence[j]].at));
+                        }
+                        if dist[j] < dist[pick] {
+                            pick = j
+                        }
+                    }
+                    sequence.swap(i, pick);
+                    dist.swap(i, pick);
+                }
             }
         }
         let pins = &sequence;
@@ -907,21 +914,19 @@ impl<'a> Grid<'a> {
 // adjacency closure of changed terminals can make the old solution invalid.
 fn retain(b: &Board, prev: &Design) -> BTreeMap<String, Route> {
     let old = &prev.board;
-    if (
-        b.size,
-        &b.stack,
-        &b.rules,
-        b.variant,
-        &b.constraints,
-        &b.electrical.links,
-    ) != (
-        old.size,
-        &old.stack,
-        &old.rules,
-        old.variant,
-        &old.constraints,
-        &old.electrical.links,
-    ) {
+    let mut policy = b.constraints.clone();
+    policy.keep.clone_from(&old.constraints.keep);
+    let envelope =
+        b.mech != old.mech || b.constraints.keep != old.constraints.keep || b.size != old.size;
+    if (&b.stack, &b.rules, b.variant, &policy, &b.electrical.links)
+        != (
+            &old.stack,
+            &old.rules,
+            old.variant,
+            &old.constraints,
+            &old.electrical.links,
+        )
+    {
         return BTreeMap::new();
     }
     let mut invalid = BTreeSet::new();
@@ -942,14 +947,18 @@ fn retain(b: &Board, prev: &Design) -> BTreeMap<String, Route> {
         }
 
         if prev.routes[n].copper(b, n).any(|(s, l)| {
-            obstacles.iter().any(|p| {
-                overlaps(l, p.layers())
-                    && s.too_close(
-                        p.shape(),
-                        b.gap_on(n, l.max(p.layers()))
-                            .max(b.gap_on(&p.net, l.max(p.layers()))),
-                    )
-            })
+            (envelope
+                && (b.constraints.blocked(s, false)
+                    || !s.inside(b.size, b.rules.edge)
+                    || !b.mech.clear(s, b.rules.edge, false)))
+                || obstacles.iter().any(|p| {
+                    overlaps(l, p.layers())
+                        && s.too_close(
+                            p.shape(),
+                            b.gap_on(n, l.max(p.layers()))
+                                .max(b.gap_on(&p.net, l.max(p.layers()))),
+                        )
+                })
         }) {
             invalid.insert(n.clone());
         }
@@ -1036,8 +1045,38 @@ fn frontier(
     format!(" terminal={} frontier={objects}", target.id)
 }
 
-fn rip_near(b: &Board, done: &mut BTreeMap<String, Route>, failed: &str, halo: i32) -> usize {
+fn rip_near(
+    b: &Board,
+    prev: Option<&Design>,
+    done: &mut BTreeMap<String, Route>,
+    failed: &str,
+    halo: i32,
+) -> usize {
+    // Use the edited contacts first. A wide supply tree must not enlarge a
+    // local conflict to its full bounding box on the first retry.
     let pads = &b.nets[failed];
+    if pads.len() > 2
+        && halo < 8000
+        && let Some(old) = prev
+    {
+        let locations = pads
+            .iter()
+            .map(|&i| &b.pads[i])
+            .filter(|p| old.board.pad(&p.id).ok() != Some(*p))
+            .map(|p| p.shape())
+            .collect::<Vec<_>>();
+        if !locations.is_empty() {
+            let count = done.len();
+            done.retain(|n, r| {
+                n != failed
+                    && !b.constraints.related(failed).any(|t| t == n)
+                    && !r
+                        .copper(b, n)
+                        .any(|(s, _)| locations.iter().any(|&p| p.too_close(s, halo)))
+            });
+            return count - done.len();
+        }
+    }
     let mut lo = b.size;
     let mut hi = Pt(0, 0);
     for &i in pads {
@@ -1081,20 +1120,43 @@ fn conflicts(b: &Board, done: &BTreeMap<String, Route>, search: &mut Search) -> 
             p = p.plus(step)
         }
     };
-    for (a, r) in done {
-        for (z, t) in done.range(..a.clone()) {
-            for (x, l) in r.copper(b, a) {
-                for (y, m) in t.copper(b, z) {
-                    let gap = b.gap_on(a, l.max(m)).max(b.gap_on(z, l.max(m)));
-                    if overlaps(l, m) && x.too_close(y, gap) {
-                        dirty.insert(a.clone());
-                        dirty.insert(z.clone());
-                        charge(x, y, l.max(m), gap);
-                        charge(y, x, l.max(m), gap)
-                    }
-                }
+    // Sweep conservative clearance intervals, then test exact capsule gaps.
+    // Integer history updates are accumulated in the same ordered set.
+    let mut events = Vec::new();
+    for (net, r) in done {
+        let gap = b.gap_on(net, ALL);
+        for (s, l) in r.copper(b, net) {
+            let pad = s.radius + gap;
+            events.push((
+                s.lo.0 - pad,
+                s.hi.0 + pad,
+                s.lo.1 - pad,
+                s.hi.1 + pad,
+                net,
+                s,
+                l,
+            ))
+        }
+    }
+    events.sort_unstable_by_key(|e| e.0);
+    let mut active = Vec::<usize>::new();
+    for (i, &(left, _, bottom, top, a, x, l)) in events.iter().enumerate() {
+        active.retain(|&j| events[j].1 >= left);
+        for &j in &active {
+            let (_, _, lo, hi, z, y, m) = events[j];
+            if a == z || hi < bottom || top < lo || !overlaps(l, m) {
+                continue;
+            }
+            let mask = l.max(m);
+            let gap = b.gap_on(a, mask).max(b.gap_on(z, mask));
+            if x.too_close(y, gap) {
+                dirty.insert(a.clone());
+                dirty.insert(z.clone());
+                charge(x, y, mask, gap);
+                charge(y, x, mask, gap)
             }
         }
+        active.push(i);
     }
     for (x, y, l) in affected {
         for dx in -1..=1 {
@@ -1153,13 +1215,14 @@ pub fn solve(b: Board, prev: Option<&Design>) -> Res<Design> {
     timed(b, prev, &mut serde_json::Value::Null)
 }
 pub fn timed(b: Board, prev: Option<&Design>, timing: &mut serde_json::Value) -> Res<Design> {
-    let seeds = if !b.partitions.is_null() {
-        local::translate(&b)?
-    } else if prev.is_none() {
-        local::direct(&b)
-    } else {
-        BTreeMap::new()
-    };
+    let seeds =
+        if !b.partitions.is_null() && prev.is_none_or(|d| d.board.partitions != b.partitions) {
+            local::translate(&b)?
+        } else if prev.is_none() {
+            local::direct(&b)
+        } else {
+            BTreeMap::new()
+        };
     seeded(b, prev, timing, seeds)
 }
 pub(crate) fn seeded(
@@ -1170,7 +1233,7 @@ pub(crate) fn seeded(
 ) -> Res<Design> {
     crate::job::spend("pcb")?;
     let start = std::time::Instant::now();
-    let prev = prev.filter(|d| b.partitions.is_null() && d.board.mech == b.mech);
+    let prev = prev.filter(|d| d.board.partitions == b.partitions);
     let mut done = prev.map(|p| retain(&b, p)).unwrap_or(seeds);
     timing["seeded_nets"] = serde_json::json!(done.len());
     let mut order: Vec<_> = b.nets.keys().cloned().collect();
@@ -1253,7 +1316,30 @@ pub(crate) fn seeded(
         let mut failure = None;
         let mut paired = BTreeSet::new();
         for name in &order {
+            if attempt == 0
+                && !negotiate
+                && !done.contains_key(name)
+                && b.rules.optimize
+                && !b.stack.paths.get(name).is_some_and(|p| p.sync)
+                && let Some((mate, _)) = b.constraints.partner(name)
+                && !done.contains_key(mate)
+                && b.nets[name].len() == 2
+                && b.pads[b.nets[name][0]]
+                    .at
+                    .taxicab(b.pads[b.nets[name][1]].at)
+                    > 256 * b.rules.grid
+                && let Ok(mate) = pair::run(&b, &mut done, name, &mut budget, &search)
+            {
+                if std::env::var_os("AIEDA_TRACE").is_some() {
+                    eprintln!("corridor {name} {:?}", done[name]);
+                }
+                work.rerouted.extend([name.clone(), mate]);
+                continue;
+            }
             if b.stack.paths.get(name).is_some_and(|p| p.sync) {
+                if !negotiate && reusable.contains(name) {
+                    continue;
+                }
                 if !paired.contains(name) {
                     let mate = pair::run(&b, &mut done, name, &mut budget, &search)?;
                     work.rerouted.extend([name.clone(), mate.clone()]);
@@ -1391,7 +1477,7 @@ pub(crate) fn seeded(
                 ));
             }
             if attempt < local {
-                work.ripped += rip_near(&b, &mut done, &failed, [1000, 3000, 8000][attempt]);
+                work.ripped += rip_near(&b, prev, &mut done, &failed, [1000, 3000, 8000][attempt]);
             } else {
                 work.ripped += done.len();
                 done.clear();
@@ -1471,13 +1557,20 @@ pub(crate) fn seeded(
                 )
                 .is_err())
         {
+            if std::env::var_os("AIEDA_TRACE").is_some() {
+                eprintln!(
+                    "local trial {attempt} {:?} nodes={}",
+                    b.constraints.evaluate(&done).err(),
+                    limit - budget
+                );
+            }
             let touched = order
                 .iter()
                 .filter(|n| !reusable.contains(*n))
                 .cloned()
                 .collect::<Vec<_>>();
             for net in touched {
-                work.ripped += rip_near(&b, &mut done, &net, [1000, 3000, 8000][attempt]);
+                work.ripped += rip_near(&b, prev, &mut done, &net, [1000, 3000, 8000][attempt]);
             }
             reusable.retain(|n| done.contains_key(n));
             continue;
@@ -1509,6 +1602,9 @@ pub(crate) fn seeded(
         work.fill_reused = b.pour.is_some()
             && prev.is_some_and(|p| {
                 p.board.pads == b.pads
+                    && p.board.mech == b.mech
+                    && p.board.constraints == b.constraints
+                    && p.board.size == b.size
                     && p.board.pour == b.pour
                     && reusable.len() == b.nets.len()
                     && p.routes.len() == b.nets.len()
@@ -1646,6 +1742,9 @@ pub(crate) fn seeded(
             ));
         }
         crate::check::design(&design)?;
+        if prev.is_some() {
+            crate::fab::audit(&design)?;
+        }
         crate::erc::measure_design(&design)?;
         timing["drc_ns"] = serde_json::json!(start.elapsed().as_nanos());
         return Ok(design);

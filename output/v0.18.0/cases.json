@@ -1,0 +1,1608 @@
+{
+  "engine": "c12d20f4fa7bb8c1db92ce703a8d5ba24e1ac69e2bc25e424c6349b0ab810832",
+  "gates": "f0d451049977274deb1ec49e22450d3a797c51bf625078082c3589b9d8deb7d6",
+  "total": 238,
+  "passed": 238,
+  "results": [
+    {
+      "id": "sheet-001",
+      "ok": true,
+      "observed": 0.0017027160493827147,
+      "relative_error": 6.661338147750939e-16
+    },
+    {
+      "id": "sheet-002",
+      "ok": true,
+      "observed": 0.001702716049382722,
+      "relative_error": 3.774758283725532e-15
+    },
+    {
+      "id": "parallel-003",
+      "ok": true,
+      "observed": 0.024440900230373923,
+      "relative_error": 4.440892098500626e-16
+    },
+    {
+      "id": "slot-004",
+      "ok": true,
+      "observed": "E_SINGULAR",
+      "relative_error": null
+    },
+    {
+      "id": "thermal-005",
+      "ok": true,
+      "observed": 44.371852936557445,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "sheet-006",
+      "ok": true,
+      "observed": 0.0027091428571428206,
+      "relative_error": 1.3322676295501878e-14
+    },
+    {
+      "id": "sheet-007",
+      "ok": true,
+      "observed": 0.0027091428571427885,
+      "relative_error": 2.5091040356528538e-14
+    },
+    {
+      "id": "parallel-008",
+      "ok": true,
+      "observed": 0.0055232270278141845,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "slot-009",
+      "ok": true,
+      "observed": "E_SINGULAR",
+      "relative_error": null
+    },
+    {
+      "id": "thermal-010",
+      "ok": true,
+      "observed": 33.56792103741797,
+      "relative_error": 8.881784197001252e-16
+    },
+    {
+      "id": "sheet-011",
+      "ok": true,
+      "observed": 0.0001795833333333334,
+      "relative_error": 4.440892098500626e-16
+    },
+    {
+      "id": "sheet-012",
+      "ok": true,
+      "observed": 0.00017958333333333335,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "parallel-013",
+      "ok": true,
+      "observed": 0.002770813243330119,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "slot-014",
+      "ok": true,
+      "observed": "E_SINGULAR",
+      "relative_error": null
+    },
+    {
+      "id": "thermal-015",
+      "ok": true,
+      "observed": 30.114207246480472,
+      "relative_error": 4.440892098500626e-16
+    },
+    {
+      "id": "sheet-016",
+      "ok": true,
+      "observed": 0.00045738775510203696,
+      "relative_error": 8.43769498715119e-15
+    },
+    {
+      "id": "sheet-017",
+      "ok": true,
+      "observed": 0.00045738774922162394,
+      "relative_error": 1.285652451166186e-08
+    },
+    {
+      "id": "parallel-018",
+      "ok": true,
+      "observed": 0.008014303593777939,
+      "relative_error": 4.440892098500626e-16
+    },
+    {
+      "id": "slot-019",
+      "ok": true,
+      "observed": "E_SINGULAR",
+      "relative_error": null
+    },
+    {
+      "id": "thermal-020",
+      "ok": true,
+      "observed": 34.81072134546789,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "sheet-021",
+      "ok": true,
+      "observed": 0.00010141176470588228,
+      "relative_error": 5.551115123125783e-16
+    },
+    {
+      "id": "sheet-022",
+      "ok": true,
+      "observed": 0.00010141176470588218,
+      "relative_error": 1.5543122344752192e-15
+    },
+    {
+      "id": "parallel-023",
+      "ok": true,
+      "observed": 0.0024350282485875708,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "slot-024",
+      "ok": true,
+      "observed": "E_SINGULAR",
+      "relative_error": null
+    },
+    {
+      "id": "thermal-025",
+      "ok": true,
+      "observed": 32.368982963027264,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "sheet-026",
+      "ok": true,
+      "observed": 0.0005070588235294117,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "sheet-027",
+      "ok": true,
+      "observed": 0.0005070588235294119,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "parallel-028",
+      "ok": true,
+      "observed": 0.027278481012658232,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "slot-029",
+      "ok": true,
+      "observed": "E_SINGULAR",
+      "relative_error": null
+    },
+    {
+      "id": "thermal-030",
+      "ok": true,
+      "observed": 33.82787772390889,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "sheet-031",
+      "ok": true,
+      "observed": 0.0006045194805194752,
+      "relative_error": 8.659739592076221e-15
+    },
+    {
+      "id": "sheet-032",
+      "ok": true,
+      "observed": 0.0006045194778357272,
+      "relative_error": 4.439481671170142e-09
+    },
+    {
+      "id": "parallel-033",
+      "ok": true,
+      "observed": 0.0077865506858481115,
+      "relative_error": 4.440892098500626e-16
+    },
+    {
+      "id": "slot-034",
+      "ok": true,
+      "observed": "E_SINGULAR",
+      "relative_error": null
+    },
+    {
+      "id": "thermal-035",
+      "ok": true,
+      "observed": 33.449350839567515,
+      "relative_error": 0.0
+    },
+    {
+      "id": "sheet-036",
+      "ok": true,
+      "observed": 0.0011493333333333273,
+      "relative_error": 5.10702591327572e-15
+    },
+    {
+      "id": "sheet-037",
+      "ok": true,
+      "observed": 0.0011493333333333212,
+      "relative_error": 1.0325074129013956e-14
+    },
+    {
+      "id": "parallel-038",
+      "ok": true,
+      "observed": 0.0044721141374837875,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "slot-039",
+      "ok": true,
+      "observed": "E_SINGULAR",
+      "relative_error": null
+    },
+    {
+      "id": "thermal-040",
+      "ok": true,
+      "observed": 41.158679233768694,
+      "relative_error": 3.3306690738754696e-16
+    },
+    {
+      "id": "sheet-041",
+      "ok": true,
+      "observed": 0.0010585964912280701,
+      "relative_error": 0.0
+    },
+    {
+      "id": "sheet-042",
+      "ok": true,
+      "observed": 0.0010585964786679134,
+      "relative_error": 1.1864914384318581e-08
+    },
+    {
+      "id": "parallel-043",
+      "ok": true,
+      "observed": 0.02649978041282389,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "slot-044",
+      "ok": true,
+      "observed": "E_SINGULAR",
+      "relative_error": null
+    },
+    {
+      "id": "thermal-045",
+      "ok": true,
+      "observed": 49.458915403884696,
+      "relative_error": 4.440892098500626e-16
+    },
+    {
+      "id": "sheet-046",
+      "ok": true,
+      "observed": 0.002955428571428521,
+      "relative_error": 1.6986412276764895e-14
+    },
+    {
+      "id": "sheet-047",
+      "ok": true,
+      "observed": 0.0029554285714284804,
+      "relative_error": 3.086420008457935e-14
+    },
+    {
+      "id": "parallel-048",
+      "ok": true,
+      "observed": 0.015992578849721707,
+      "relative_error": 0.0
+    },
+    {
+      "id": "slot-049",
+      "ok": true,
+      "observed": "E_SINGULAR",
+      "relative_error": null
+    },
+    {
+      "id": "thermal-050",
+      "ok": true,
+      "observed": 41.53826015294929,
+      "relative_error": 3.3306690738754696e-16
+    },
+    {
+      "id": "sheet-051",
+      "ok": true,
+      "observed": 0.0006225555555555554,
+      "relative_error": 0.0
+    },
+    {
+      "id": "sheet-052",
+      "ok": true,
+      "observed": 0.0006225555553412236,
+      "relative_error": 3.442773843786995e-10
+    },
+    {
+      "id": "parallel-053",
+      "ok": true,
+      "observed": 0.02124762988244217,
+      "relative_error": 0.0
+    },
+    {
+      "id": "slot-054",
+      "ok": true,
+      "observed": "E_SINGULAR",
+      "relative_error": null
+    },
+    {
+      "id": "thermal-055",
+      "ok": true,
+      "observed": 29.95303278168641,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "sheet-056",
+      "ok": true,
+      "observed": 0.0007740408163265293,
+      "relative_error": 1.5543122344752192e-15
+    },
+    {
+      "id": "sheet-057",
+      "ok": true,
+      "observed": 0.0007740408163265263,
+      "relative_error": 5.440092820663267e-15
+    },
+    {
+      "id": "parallel-058",
+      "ok": true,
+      "observed": 0.022861965039180233,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "slot-059",
+      "ok": true,
+      "observed": "E_SINGULAR",
+      "relative_error": null
+    },
+    {
+      "id": "thermal-060",
+      "ok": true,
+      "observed": 47.070291164348625,
+      "relative_error": 1.1102230246251565e-16
+    },
+    {
+      "id": "sheet-061",
+      "ok": true,
+      "observed": 0.0022348148148148145,
+      "relative_error": 0.0
+    },
+    {
+      "id": "sheet-062",
+      "ok": true,
+      "observed": 0.0022348148148148136,
+      "relative_error": 3.3306690738754696e-16
+    },
+    {
+      "id": "parallel-063",
+      "ok": true,
+      "observed": 0.007915518824609735,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "slot-064",
+      "ok": true,
+      "observed": "E_SINGULAR",
+      "relative_error": null
+    },
+    {
+      "id": "thermal-065",
+      "ok": true,
+      "observed": 31.46299745494613,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "sheet-066",
+      "ok": true,
+      "observed": 0.0010555102040816294,
+      "relative_error": 3.1086244689504383e-15
+    },
+    {
+      "id": "sheet-067",
+      "ok": true,
+      "observed": 0.0010555102040816318,
+      "relative_error": 7.771561172376096e-16
+    },
+    {
+      "id": "parallel-068",
+      "ok": true,
+      "observed": 0.009282124910265614,
+      "relative_error": 0.0
+    },
+    {
+      "id": "slot-069",
+      "ok": true,
+      "observed": "E_SINGULAR",
+      "relative_error": null
+    },
+    {
+      "id": "thermal-070",
+      "ok": true,
+      "observed": 39.192888541399014,
+      "relative_error": 7.771561172376096e-16
+    },
+    {
+      "id": "sheet-071",
+      "ok": true,
+      "observed": 0.0011090058479532147,
+      "relative_error": 1.3322676295501878e-15
+    },
+    {
+      "id": "sheet-072",
+      "ok": true,
+      "observed": 0.0011090058447029841,
+      "relative_error": 2.9307619664464823e-09
+    },
+    {
+      "id": "parallel-073",
+      "ok": true,
+      "observed": 0.0206175255490324,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "slot-074",
+      "ok": true,
+      "observed": "E_SINGULAR",
+      "relative_error": null
+    },
+    {
+      "id": "thermal-075",
+      "ok": true,
+      "observed": 31.933492890365212,
+      "relative_error": 4.440892098500626e-16
+    },
+    {
+      "id": "sheet-076",
+      "ok": true,
+      "observed": 0.00033424489795918247,
+      "relative_error": 3.552713678800501e-15
+    },
+    {
+      "id": "sheet-077",
+      "ok": true,
+      "observed": 0.00033424489790821087,
+      "relative_error": 1.5250134488553613e-10
+    },
+    {
+      "id": "parallel-078",
+      "ok": true,
+      "observed": 0.00565831749870444,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "slot-079",
+      "ok": true,
+      "observed": "E_SINGULAR",
+      "relative_error": null
+    },
+    {
+      "id": "thermal-080",
+      "ok": true,
+      "observed": 47.60568423814356,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "sheet-081",
+      "ok": true,
+      "observed": 0.001888190476190465,
+      "relative_error": 5.995204332975845e-15
+    },
+    {
+      "id": "sheet-082",
+      "ok": true,
+      "observed": 0.0018881904761904424,
+      "relative_error": 1.787459069646502e-14
+    },
+    {
+      "id": "parallel-083",
+      "ok": true,
+      "observed": 0.007791707604637453,
+      "relative_error": 0.0
+    },
+    {
+      "id": "slot-084",
+      "ok": true,
+      "observed": "E_SINGULAR",
+      "relative_error": null
+    },
+    {
+      "id": "thermal-085",
+      "ok": true,
+      "observed": 31.432187389522067,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "sheet-086",
+      "ok": true,
+      "observed": 0.0010343999999999952,
+      "relative_error": 4.6629367034256575e-15
+    },
+    {
+      "id": "sheet-087",
+      "ok": true,
+      "observed": 0.0010343999999999887,
+      "relative_error": 1.0880185641326534e-14
+    },
+    {
+      "id": "parallel-088",
+      "ok": true,
+      "observed": 0.011329682365826944,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "slot-089",
+      "ok": true,
+      "observed": "E_SINGULAR",
+      "relative_error": null
+    },
+    {
+      "id": "thermal-090",
+      "ok": true,
+      "observed": 47.83192969978934,
+      "relative_error": 0.0
+    },
+    {
+      "id": "microstrip-091",
+      "ok": true,
+      "observed": 50.28396547766527,
+      "relative_error": 0.004255590436284651
+    },
+    {
+      "id": "microstrip-092",
+      "ok": true,
+      "observed": 50.02981042429142,
+      "relative_error": 0.009288476589064065
+    },
+    {
+      "id": "stripline-093",
+      "ok": true,
+      "observed": 4.199999999999993,
+      "relative_error": 1.6653345369377348e-15
+    },
+    {
+      "id": "mask-094",
+      "ok": true,
+      "observed": [
+        3.222631560041722,
+        3.702535195524856
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "diff-095",
+      "ok": true,
+      "observed": [
+        92.00299680623789,
+        46.001498403118944,
+        52.83136395496889
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "microstrip-096",
+      "ok": true,
+      "observed": 34.72375485088747,
+      "relative_error": 0.003481416616451183
+    },
+    {
+      "id": "microstrip-097",
+      "ok": true,
+      "observed": 34.65365423595365,
+      "relative_error": 0.005493196903120667
+    },
+    {
+      "id": "stripline-098",
+      "ok": true,
+      "observed": 4.19999999999999,
+      "relative_error": 2.3314683517128287e-15
+    },
+    {
+      "id": "mask-099",
+      "ok": true,
+      "observed": [
+        3.3939227501918934,
+        3.59173344768245
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "diff-100",
+      "ok": true,
+      "observed": [
+        59.37483073291658,
+        29.68741536645829,
+        38.20430217882103
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "microstrip-101",
+      "ok": true,
+      "observed": 56.45864075604679,
+      "relative_error": 0.0038872511684769906
+    },
+    {
+      "id": "microstrip-102",
+      "ok": true,
+      "observed": 56.11570602115776,
+      "relative_error": 0.009937727355393222
+    },
+    {
+      "id": "stripline-103",
+      "ok": true,
+      "observed": 4.000000000000002,
+      "relative_error": 4.440892098500626e-16
+    },
+    {
+      "id": "mask-104",
+      "ok": true,
+      "observed": [
+        3.0445726792335743,
+        3.524159220108831
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "diff-105",
+      "ok": true,
+      "observed": [
+        96.4186377937319,
+        48.20931889686595,
+        62.06135504394645
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "microstrip-106",
+      "ok": true,
+      "observed": 37.8741058519304,
+      "relative_error": 0.003896543410909392
+    },
+    {
+      "id": "microstrip-107",
+      "ok": true,
+      "observed": 37.780030578273944,
+      "relative_error": 0.006370759056689046
+    },
+    {
+      "id": "stripline-108",
+      "ok": true,
+      "observed": 4.000000000000009,
+      "relative_error": 2.220446049250313e-15
+    },
+    {
+      "id": "mask-109",
+      "ok": true,
+      "observed": [
+        3.2177853922912902,
+        3.5911861151874698
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "diff-110",
+      "ok": true,
+      "observed": [
+        66.66966859032188,
+        33.33483429516094,
+        41.09124790853558
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "microstrip-111",
+      "ok": true,
+      "observed": 67.14727042694467,
+      "relative_error": 0.00013526113935691253
+    },
+    {
+      "id": "microstrip-112",
+      "ok": true,
+      "observed": 66.55623520232884,
+      "relative_error": 0.008936144284129033
+    },
+    {
+      "id": "stripline-113",
+      "ok": true,
+      "observed": 4.200000000000008,
+      "relative_error": 1.9984014443252818e-15
+    },
+    {
+      "id": "mask-114",
+      "ok": true,
+      "observed": [
+        3.0933245077970066,
+        3.706589371729898
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "diff-115",
+      "ok": true,
+      "observed": [
+        101.3066171820626,
+        50.6533085910313,
+        78.64315196143161
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "microstrip-116",
+      "ok": true,
+      "observed": 36.317966780031654,
+      "relative_error": 0.0034830496765401175
+    },
+    {
+      "id": "microstrip-117",
+      "ok": true,
+      "observed": 36.20149675216366,
+      "relative_error": 0.006678833121083416
+    },
+    {
+      "id": "stripline-118",
+      "ok": true,
+      "observed": 5.2000000000000135,
+      "relative_error": 2.6645352591003757e-15
+    },
+    {
+      "id": "mask-119",
+      "ok": true,
+      "observed": [
+        4.048880528076915,
+        4.442684941915462
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "diff-120",
+      "ok": true,
+      "observed": [
+        69.83264718509598,
+        34.91632359254799,
+        36.841223560210345
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "microstrip-121",
+      "ok": true,
+      "observed": 41.06519046176418,
+      "relative_error": 0.004336656162257979
+    },
+    {
+      "id": "microstrip-122",
+      "ok": true,
+      "observed": 40.96397715968564,
+      "relative_error": 0.0067906658394372155
+    },
+    {
+      "id": "stripline-123",
+      "ok": true,
+      "observed": 3.4499999999999895,
+      "relative_error": 3.1086244689504383e-15
+    },
+    {
+      "id": "mask-124",
+      "ok": true,
+      "observed": [
+        2.809496813639205,
+        3.1044377497970577
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "diff-125",
+      "ok": true,
+      "observed": [
+        76.04884093384979,
+        38.024420466924894,
+        43.08811469002972
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "microstrip-126",
+      "ok": true,
+      "observed": 40.628495025108265,
+      "relative_error": 0.003953338212486224
+    },
+    {
+      "id": "microstrip-127",
+      "ok": true,
+      "observed": 40.631107623182416,
+      "relative_error": 0.003889287855987855
+    },
+    {
+      "id": "stripline-128",
+      "ok": true,
+      "observed": 2.199999999999999,
+      "relative_error": 5.551115123125783e-16
+    },
+    {
+      "id": "mask-129",
+      "ok": true,
+      "observed": [
+        1.9279256229461965,
+        2.2099215583904663
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "diff-130",
+      "ok": true,
+      "observed": [
+        77.86026182821871,
+        38.930130914109355,
+        41.74527908201522
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "microstrip-131",
+      "ok": true,
+      "observed": 45.18837586313857,
+      "relative_error": 0.004623803106291624
+    },
+    {
+      "id": "microstrip-132",
+      "ok": true,
+      "observed": 45.14712485006238,
+      "relative_error": 0.005532449981278664
+    },
+    {
+      "id": "stripline-133",
+      "ok": true,
+      "observed": 2.1999999999999873,
+      "relative_error": 5.88418203051333e-15
+    },
+    {
+      "id": "mask-134",
+      "ok": true,
+      "observed": [
+        1.9099622580588358,
+        2.0602848164104186
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "diff-135",
+      "ok": true,
+      "observed": [
+        74.32547657857619,
+        37.16273828928809,
+        50.79138719608779
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "microstrip-136",
+      "ok": true,
+      "observed": 33.67840404695662,
+      "relative_error": 0.003330064375032804
+    },
+    {
+      "id": "microstrip-137",
+      "ok": true,
+      "observed": 33.647473844063484,
+      "relative_error": 0.004245404760028215
+    },
+    {
+      "id": "stripline-138",
+      "ok": true,
+      "observed": 3.4499999999999993,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "mask-139",
+      "ok": true,
+      "observed": [
+        2.8784793884066713,
+        3.139801869183629
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "diff-140",
+      "ok": true,
+      "observed": [
+        64.34591439317951,
+        32.172957196589756,
+        34.621396862834715
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "microstrip-141",
+      "ok": true,
+      "observed": 37.29451601384188,
+      "relative_error": 0.0037616921645449164
+    },
+    {
+      "id": "microstrip-142",
+      "ok": true,
+      "observed": 37.192539089610214,
+      "relative_error": 0.006485774128689781
+    },
+    {
+      "id": "stripline-143",
+      "ok": true,
+      "observed": 4.400000000000006,
+      "relative_error": 1.1102230246251565e-15
+    },
+    {
+      "id": "mask-144",
+      "ok": true,
+      "observed": [
+        3.4970841972184212,
+        3.889350714860607
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "diff-145",
+      "ok": true,
+      "observed": [
+        71.20325601499198,
+        35.60162800749599,
+        38.13626718762385
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "microstrip-146",
+      "ok": true,
+      "observed": 40.675387668761104,
+      "relative_error": 0.0041225434856639875
+    },
+    {
+      "id": "microstrip-147",
+      "ok": true,
+      "observed": 40.543990171234796,
+      "relative_error": 0.007339619293139199
+    },
+    {
+      "id": "stripline-148",
+      "ok": true,
+      "observed": 4.200000000000008,
+      "relative_error": 1.9984014443252818e-15
+    },
+    {
+      "id": "mask-149",
+      "ok": true,
+      "observed": [
+        3.321043826308517,
+        3.619633548832323
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "diff-150",
+      "ok": true,
+      "observed": [
+        74.90153530122886,
+        37.45076765061443,
+        42.77828292185361
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "microstrip-151",
+      "ok": true,
+      "observed": 46.903905405289706,
+      "relative_error": 0.004363742193237319
+    },
+    {
+      "id": "microstrip-152",
+      "ok": true,
+      "observed": 46.69450077854286,
+      "relative_error": 0.00880880571492304
+    },
+    {
+      "id": "stripline-153",
+      "ok": true,
+      "observed": 4.199999999999999,
+      "relative_error": 2.220446049250313e-16
+    },
+    {
+      "id": "mask-154",
+      "ok": true,
+      "observed": [
+        3.2548122973472933,
+        3.7402872786470915
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "diff-155",
+      "ok": true,
+      "observed": [
+        89.69447710989827,
+        44.847238554949136,
+        47.54316344073244
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "microstrip-156",
+      "ok": true,
+      "observed": 36.4119230494568,
+      "relative_error": 0.0037195517188605143
+    },
+    {
+      "id": "microstrip-157",
+      "ok": true,
+      "observed": 36.33355217799471,
+      "relative_error": 0.005863886881998903
+    },
+    {
+      "id": "stripline-158",
+      "ok": true,
+      "observed": 4.0,
+      "relative_error": 0.0
+    },
+    {
+      "id": "mask-159",
+      "ok": true,
+      "observed": [
+        3.2347118123636163,
+        3.5948400846992743
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "diff-160",
+      "ok": true,
+      "observed": [
+        69.98535456405739,
+        34.992677282028694,
+        37.06673992965324
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "microstrip-161",
+      "ok": true,
+      "observed": 55.034811683755464,
+      "relative_error": 0.003755595073111073
+    },
+    {
+      "id": "microstrip-162",
+      "ok": true,
+      "observed": 54.70293024085456,
+      "relative_error": 0.009763338544443445
+    },
+    {
+      "id": "stripline-163",
+      "ok": true,
+      "observed": 4.200000000000009,
+      "relative_error": 2.220446049250313e-15
+    },
+    {
+      "id": "mask-164",
+      "ok": true,
+      "observed": [
+        3.181210632040215,
+        3.6489451643348096
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "diff-165",
+      "ok": true,
+      "observed": [
+        85.42895273433874,
+        42.71447636716937,
+        63.52424957174924
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "microstrip-166",
+      "ok": true,
+      "observed": 48.79443030583674,
+      "relative_error": 0.0049168427860638575
+    },
+    {
+      "id": "microstrip-167",
+      "ok": true,
+      "observed": 48.603292264964665,
+      "relative_error": 0.008814792695152618
+    },
+    {
+      "id": "stripline-168",
+      "ok": true,
+      "observed": 3.449999999999999,
+      "relative_error": 3.3306690738754696e-16
+    },
+    {
+      "id": "mask-169",
+      "ok": true,
+      "observed": [
+        2.7481123273178065,
+        3.0767637973230557
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "diff-170",
+      "ok": true,
+      "observed": [
+        88.10659391813593,
+        44.053296959067964,
+        51.99752040272495
+      ],
+      "relative_error": null
+    },
+    {
+      "id": "fanout-171",
+      "ok": true,
+      "observed": {
+        "nets": 1
+      },
+      "relative_error": null
+    },
+    {
+      "id": "blocked-172",
+      "ok": true,
+      "observed": "E_ROUTE",
+      "relative_error": null
+    },
+    {
+      "id": "resource-173",
+      "ok": true,
+      "observed": "E_BUDGET",
+      "relative_error": null
+    },
+    {
+      "id": "paired-174",
+      "ok": true,
+      "observed": {
+        "vias": 4,
+        "nets": 3
+      },
+      "relative_error": null
+    },
+    {
+      "id": "via_limit-175",
+      "ok": true,
+      "observed": "E_PAIR",
+      "relative_error": null
+    },
+    {
+      "id": "fanout-176",
+      "ok": true,
+      "observed": {
+        "nets": 1
+      },
+      "relative_error": null
+    },
+    {
+      "id": "blocked-177",
+      "ok": true,
+      "observed": "E_ROUTE",
+      "relative_error": null
+    },
+    {
+      "id": "resource-178",
+      "ok": true,
+      "observed": "E_BUDGET",
+      "relative_error": null
+    },
+    {
+      "id": "paired-179",
+      "ok": true,
+      "observed": {
+        "vias": 4,
+        "nets": 3
+      },
+      "relative_error": null
+    },
+    {
+      "id": "via_limit-180",
+      "ok": true,
+      "observed": "E_PAIR",
+      "relative_error": null
+    },
+    {
+      "id": "fanout-181",
+      "ok": true,
+      "observed": {
+        "nets": 1
+      },
+      "relative_error": null
+    },
+    {
+      "id": "blocked-182",
+      "ok": true,
+      "observed": "E_ROUTE",
+      "relative_error": null
+    },
+    {
+      "id": "resource-183",
+      "ok": true,
+      "observed": "E_BUDGET",
+      "relative_error": null
+    },
+    {
+      "id": "paired-184",
+      "ok": true,
+      "observed": {
+        "vias": 4,
+        "nets": 3
+      },
+      "relative_error": null
+    },
+    {
+      "id": "via_limit-185",
+      "ok": true,
+      "observed": "E_PAIR",
+      "relative_error": null
+    },
+    {
+      "id": "fanout-186",
+      "ok": true,
+      "observed": {
+        "nets": 1
+      },
+      "relative_error": null
+    },
+    {
+      "id": "blocked-187",
+      "ok": true,
+      "observed": "E_ROUTE",
+      "relative_error": null
+    },
+    {
+      "id": "resource-188",
+      "ok": true,
+      "observed": "E_BUDGET",
+      "relative_error": null
+    },
+    {
+      "id": "paired-189",
+      "ok": true,
+      "observed": {
+        "vias": 4,
+        "nets": 3
+      },
+      "relative_error": null
+    },
+    {
+      "id": "via_limit-190",
+      "ok": true,
+      "observed": "E_PAIR",
+      "relative_error": null
+    },
+    {
+      "id": "fanout-191",
+      "ok": true,
+      "observed": {
+        "nets": 1
+      },
+      "relative_error": null
+    },
+    {
+      "id": "blocked-192",
+      "ok": true,
+      "observed": "E_ROUTE",
+      "relative_error": null
+    },
+    {
+      "id": "resource-193",
+      "ok": true,
+      "observed": "E_BUDGET",
+      "relative_error": null
+    },
+    {
+      "id": "paired-194",
+      "ok": true,
+      "observed": {
+        "vias": 4,
+        "nets": 3
+      },
+      "relative_error": null
+    },
+    {
+      "id": "via_limit-195",
+      "ok": true,
+      "observed": "E_PAIR",
+      "relative_error": null
+    },
+    {
+      "id": "fanout-196",
+      "ok": true,
+      "observed": {
+        "nets": 1
+      },
+      "relative_error": null
+    },
+    {
+      "id": "blocked-197",
+      "ok": true,
+      "observed": "E_ROUTE",
+      "relative_error": null
+    },
+    {
+      "id": "resource-198",
+      "ok": true,
+      "observed": "E_BUDGET",
+      "relative_error": null
+    },
+    {
+      "id": "paired-199",
+      "ok": true,
+      "observed": {
+        "vias": 4,
+        "nets": 3
+      },
+      "relative_error": null
+    },
+    {
+      "id": "via_limit-200",
+      "ok": true,
+      "observed": "E_PAIR",
+      "relative_error": null
+    },
+    {
+      "id": "fanout-201",
+      "ok": true,
+      "observed": {
+        "nets": 1
+      },
+      "relative_error": null
+    },
+    {
+      "id": "blocked-202",
+      "ok": true,
+      "observed": "E_ROUTE",
+      "relative_error": null
+    },
+    {
+      "id": "resource-203",
+      "ok": true,
+      "observed": "E_BUDGET",
+      "relative_error": null
+    },
+    {
+      "id": "paired-204",
+      "ok": true,
+      "observed": {
+        "vias": 4,
+        "nets": 3
+      },
+      "relative_error": null
+    },
+    {
+      "id": "via_limit-205",
+      "ok": true,
+      "observed": "E_PAIR",
+      "relative_error": null
+    },
+    {
+      "id": "fanout-206",
+      "ok": true,
+      "observed": {
+        "nets": 1
+      },
+      "relative_error": null
+    },
+    {
+      "id": "blocked-207",
+      "ok": true,
+      "observed": "E_ROUTE",
+      "relative_error": null
+    },
+    {
+      "id": "resource-208",
+      "ok": true,
+      "observed": "E_BUDGET",
+      "relative_error": null
+    },
+    {
+      "id": "paired-209",
+      "ok": true,
+      "observed": {
+        "vias": 4,
+        "nets": 3
+      },
+      "relative_error": null
+    },
+    {
+      "id": "via_limit-210",
+      "ok": true,
+      "observed": "E_PAIR",
+      "relative_error": null
+    },
+    {
+      "id": "fanout-211",
+      "ok": true,
+      "observed": {
+        "nets": 1
+      },
+      "relative_error": null
+    },
+    {
+      "id": "blocked-212",
+      "ok": true,
+      "observed": "E_ROUTE",
+      "relative_error": null
+    },
+    {
+      "id": "resource-213",
+      "ok": true,
+      "observed": "E_BUDGET",
+      "relative_error": null
+    },
+    {
+      "id": "paired-214",
+      "ok": true,
+      "observed": {
+        "vias": 4,
+        "nets": 3
+      },
+      "relative_error": null
+    },
+    {
+      "id": "via_limit-215",
+      "ok": true,
+      "observed": "E_PAIR",
+      "relative_error": null
+    },
+    {
+      "id": "fanout-216",
+      "ok": true,
+      "observed": {
+        "nets": 1
+      },
+      "relative_error": null
+    },
+    {
+      "id": "blocked-217",
+      "ok": true,
+      "observed": "E_ROUTE",
+      "relative_error": null
+    },
+    {
+      "id": "resource-218",
+      "ok": true,
+      "observed": "E_BUDGET",
+      "relative_error": null
+    },
+    {
+      "id": "paired-219",
+      "ok": true,
+      "observed": {
+        "vias": 4,
+        "nets": 3
+      },
+      "relative_error": null
+    },
+    {
+      "id": "via_limit-220",
+      "ok": true,
+      "observed": "E_PAIR",
+      "relative_error": null
+    },
+    {
+      "id": "fanout-221",
+      "ok": true,
+      "observed": {
+        "nets": 1
+      },
+      "relative_error": null
+    },
+    {
+      "id": "blocked-222",
+      "ok": true,
+      "observed": "E_ROUTE",
+      "relative_error": null
+    },
+    {
+      "id": "resource-223",
+      "ok": true,
+      "observed": "E_BUDGET",
+      "relative_error": null
+    },
+    {
+      "id": "paired-224",
+      "ok": true,
+      "observed": {
+        "vias": 4,
+        "nets": 3
+      },
+      "relative_error": null
+    },
+    {
+      "id": "via_limit-225",
+      "ok": true,
+      "observed": "E_PAIR",
+      "relative_error": null
+    },
+    {
+      "id": "fanout-226",
+      "ok": true,
+      "observed": {
+        "nets": 1
+      },
+      "relative_error": null
+    },
+    {
+      "id": "blocked-227",
+      "ok": true,
+      "observed": "E_ROUTE",
+      "relative_error": null
+    },
+    {
+      "id": "resource-228",
+      "ok": true,
+      "observed": "E_BUDGET",
+      "relative_error": null
+    },
+    {
+      "id": "paired-229",
+      "ok": true,
+      "observed": {
+        "vias": 4,
+        "nets": 3
+      },
+      "relative_error": null
+    },
+    {
+      "id": "via_limit-230",
+      "ok": true,
+      "observed": "E_PAIR",
+      "relative_error": null
+    },
+    {
+      "id": "bad_mesh-231",
+      "ok": true,
+      "observed": "E_QUERY",
+      "relative_error": null
+    },
+    {
+      "id": "bad_mesh-232",
+      "ok": true,
+      "observed": "E_QUERY",
+      "relative_error": null
+    },
+    {
+      "id": "bad_mesh-233",
+      "ok": true,
+      "observed": "E_QUERY",
+      "relative_error": null
+    },
+    {
+      "id": "bad_mesh-234",
+      "ok": true,
+      "observed": "E_QUERY",
+      "relative_error": null
+    },
+    {
+      "id": "bad_mesh-235",
+      "ok": true,
+      "observed": "E_QUERY",
+      "relative_error": null
+    },
+    {
+      "id": "bad_mesh-236",
+      "ok": true,
+      "observed": "E_QUERY",
+      "relative_error": null
+    },
+    {
+      "id": "bad_mesh-237",
+      "ok": true,
+      "observed": "E_QUERY",
+      "relative_error": null
+    },
+    {
+      "id": "bad_mesh-238",
+      "ok": true,
+      "observed": "E_QUERY",
+      "relative_error": null
+    }
+  ]
+}

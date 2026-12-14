@@ -345,6 +345,17 @@ pub(super) fn run(d: &Design, q: &Value, m: &ir::Material, lines: &mut line::Lin
         let row = json!({"series_ohm":t,"overshoot_v":over,"undershoot_v":under,"settle_s":k["settle_s"],"rise_s":k["rise_s"],"fall_s":k["fall_s"],"tail_vpp":k["tail_ripple_v"],"end_error_v":error,"source_gamma":(driver+t-z0)/(driver+t+z0),"cost_v":score});
         if score < best {
             best = score;
+            if q.get("ui_s").is_some() {
+                if falling {
+                    return Err(invalid("eye requires rising step"));
+                }
+                let e = eye(&result["waveform"], pos(q, "ui_s")?, delay, final_v)?;
+                out["metrics"]["eye_open_v"] = e["center_opening_v"].clone();
+                out["eye_tail_error_v"] = e["tail_error_v"].clone();
+                if q["detail"] == true {
+                    out["eye"] = e
+                }
+            }
             for key in ["waveform", "columns", "numeric", "analysis", "circuit"] {
                 if trial.get(key).is_some() {
                     out[key] = trial[key].take()
@@ -482,6 +493,110 @@ pub(super) fn pair(d: &Design, q: &Value, m: &ir::Material, lines: &mut line::Li
             }
         }
     }
+    winner["overlap_at_gap"] = json!([parallel(d, name, mate, gap), parallel(d, mate, name, gap)]);
     winner["trials"] = Value::Array(trials);
     Ok(winner)
+}
+
+// Linear step superposition over a full 7-bit maximal-length sequence.
+// No clipping of a closed eye. Timing uses the receiver flight time.
+fn eye(wave: &Value, ui: f64, delay: f64, final_v: f64) -> V {
+    let a = wave.as_array().ok_or("E_NUMERIC samples")?;
+    let mut points = Vec::new();
+    for v in a {
+        points.push((
+            v[0].as_f64().ok_or("E_NUMERIC t")?,
+            v[1].as_f64().ok_or("E_NUMERIC V")?,
+        ))
+    }
+    if points.len() < 4
+        || points
+            .windows(2)
+            .any(|w| w[1].0 <= w[0].0 || w[1].0 - w[0].0 > ui / 8.)
+    {
+        return Err(invalid("eye requires at least 8 samples per UI"));
+    }
+    let tail = points.last().unwrap().0;
+    if tail < delay + ui || tail / ui > 128. {
+        return Err(invalid("eye capture needs delay + UI through 128 UI"));
+    }
+    let step = |t: f64| {
+        let i = points.partition_point(|p| p.0 < t);
+        if i == 0 {
+            return 0.;
+        }
+        if i == points.len() {
+            return final_v;
+        }
+        let (t0, v) = points[i - 1];
+        v + (points[i].1 - v) * (t - t0) / (points[i].0 - t0)
+    };
+    let mut state = 127u8;
+    let bits = (0..127)
+        .map(|_| {
+            let x = state & 1;
+            state = state >> 1 | (((state ^ (state >> 1)) & 1) << 6);
+            f64::from(x)
+        })
+        .collect::<Vec<_>>();
+    let mut envelope = vec![];
+    for j in 0..32 {
+        let sample = delay + ui * j as f64 / 32.;
+        let mut low = f64::NEG_INFINITY;
+        let mut high = f64::INFINITY;
+        for i in 0..127 {
+            let mut v = 0.;
+            for k in 0..=(tail / ui).ceil() as usize + 1 {
+                let t = sample + k as f64 * ui;
+                v += bits[(i + 254 - k) % 127] * (step(t) - step(t - ui))
+            }
+            if bits[i] == 0. {
+                low = low.max(v)
+            } else {
+                high = high.min(v)
+            }
+        }
+        envelope.push(json!([j as f64 / 32., low, high, high - low]))
+    }
+    Ok(
+        json!({"scope":"linear PRBS7, identical rise and fall, constant DC tail, no jitter, receiver, noise or mask certification","ui_s":ui,"tail_error_v":(points.last().unwrap().1-final_v).abs(),"center_opening_v":envelope[16][3],"phase_low_high_opening":envelope}),
+    )
+}
+
+// Union of overlapping projections so that bends or parallel branches do not
+// count the same longitudinal interval twice. A screening metric per lane.
+fn parallel(d: &Design, n: &str, m: &str, edge: f64) -> Value {
+    let mut length = 0.;
+    let mut longest = 0f64;
+    let b = &d.board;
+    for &(a, z, l) in &d.routes[n].lines {
+        let mut spans = vec![];
+        let Pt(x, y) = z.minus(a);
+        let len = (z.d2(a) as f64).sqrt();
+        if len == 0. {
+            continue;
+        }
+        let axis = |p: Pt| {
+            let Pt(u, v) = p.minus(a);
+            (f64::from(x) * f64::from(u) + f64::from(y) * f64::from(v)) / len
+        };
+        let threshold = edge + f64::from(b.width_on(n, l) + b.width_on(m, l)) / 2.;
+        for &(u, v, k) in &d.routes[m].lines {
+            if k == l && projection(a, z, u, v).is_some_and(|(_, sep)| sep <= threshold) {
+                spans.push((axis(u).min(axis(v)).max(0.), axis(u).max(axis(v)).min(len)))
+            }
+        }
+        spans.sort_by(|u, v| u.0.total_cmp(&v.0));
+        let (mut from, mut end) = (0., 0.);
+        for (lo, hi) in spans {
+            if lo > end {
+                from = lo;
+                end = lo
+            }
+            length += (hi - end).max(0.);
+            end = end.max(hi);
+            longest = longest.max(end - from)
+        }
+    }
+    json!({"net":n,"parallel_um":length,"longest_straight_um":longest,"uncoupled_um":(f64::from(d.routes[n].length())-length).max(0.),"vias":d.routes[n].vias.len()})
 }

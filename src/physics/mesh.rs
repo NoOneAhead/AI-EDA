@@ -209,11 +209,23 @@ fn slice(
         raw,
     })
 }
+// Keep topology raster finer than narrow traces. Agglomerate only interior volumes.
+pub(super) fn pitch(q: &Value) -> Res<i32> {
+    let coarse = count(q, "pitch_um", 100, 500)? as i32;
+    if !(10..=500).contains(&coarse) || coarse % 2 != 0 {
+        return Err(invalid("even pitch_um"));
+    }
+    if q["adaptive"] == true {
+        Ok(((coarse / 6) * 2).max(10))
+    } else {
+        Ok(coarse)
+    }
+}
 impl Store {
     pub fn mesh(&mut self, d: &Design, n: &str, q: &Value) -> Res<Mesh> {
         let b = &d.board;
-        let h = count(q, "pitch_um", 100, 500)? as i32;
-        let block = count(q, "block", 8, 32)?;
+        let h = pitch(q)?;
+        let block = count(q, "block", if q["adaptive"] == true { 16 } else { 8 }, 32)?;
         if !block.is_power_of_two() {
             return Err(invalid("block power of two"));
         }

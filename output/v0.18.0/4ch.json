@@ -1,0 +1,3754 @@
+{
+  "engine": "c12d20f4fa7bb8c1db92ce703a8d5ba24e1ac69e2bc25e424c6349b0ab810832",
+  "source": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+  "summary": {
+    "analog_max_um": 49962,
+    "analog_range_um": 19955,
+    "body_gap_um": 900.0,
+    "bypass_span_um": 3729,
+    "changed_nets": 45,
+    "critical_um": 234505,
+    "detour": [
+      {
+        "extra_um": 5724,
+        "length_um": 24634,
+        "net": "DIR",
+        "vias": 2
+      },
+      {
+        "extra_um": 3232,
+        "length_um": 33087,
+        "net": "SWDIO",
+        "vias": 1
+      },
+      {
+        "extra_um": 2949,
+        "length_um": 30714,
+        "net": "SUM1",
+        "vias": 3
+      }
+    ],
+    "diff_um": 970,
+    "hpwl_um": 1226900,
+    "interruptions": 25,
+    "length_um": 1018547,
+    "max_tile_nets": 8,
+    "nodes": 322283,
+    "penalty_um": 0,
+    "projected_tracks_ppm": 308500,
+    "rev": 1,
+    "ripped": 48,
+    "segments": 483,
+    "status": "ok",
+    "tile": [
+      1,
+      80000,
+      20000,
+      5000
+    ],
+    "us": 1585,
+    "vias": 110,
+    "worst_analog": "ADC3"
+  },
+  "query": {
+    "ms": 1.6959,
+    "in_bytes": 128,
+    "out_bytes": 752,
+    "ok": true,
+    "server_us": 1585
+  },
+  "plan": {
+    "op": "optimize",
+    "seed": "X0_U",
+    "steps": 4,
+    "objectives": [
+      "vias",
+      "interruptions",
+      "length_um"
+    ],
+    "detail": true,
+    "lock": [
+      "U1"
+    ],
+    "physics": [
+      {
+        "detail": true,
+        "op": "power",
+        "pitch_um": 200,
+        "plating_um": 20,
+        "rails": [
+          {
+            "loads": [
+              {
+                "amps": 0.0125,
+                "pin": "U1.VDD_1",
+                "return": "U1.VSS_1"
+              },
+              {
+                "amps": 0.0125,
+                "pin": "U1.VDD_2",
+                "return": "U1.VSS_2"
+              },
+              {
+                "amps": 0.0125,
+                "pin": "U1.VDD_3",
+                "return": "U1.VSS_3"
+              },
+              {
+                "amps": 0.0125,
+                "pin": "U1.VDDA",
+                "return": "U1.VSSA"
+              },
+              {
+                "amps": 0.075,
+                "pin": "U3.VCC",
+                "return": "U3.GND"
+              },
+              {
+                "amps": 0.0034,
+                "pin": "R4.1",
+                "return": "D1.1"
+              },
+              {
+                "amps": 0.0034,
+                "pin": "R5.1",
+                "return": "U1.VSS_1"
+              },
+              {
+                "amps": 0.001,
+                "pin": "R1.1",
+                "return": "U1.VSS_2"
+              },
+              {
+                "amps": 0.0005,
+                "pin": "X0_U.VDD",
+                "return": "X0_U.VSS"
+              },
+              {
+                "amps": 0.0005,
+                "pin": "X1_U.VDD",
+                "return": "X1_U.VSS"
+              },
+              {
+                "amps": 0.0005,
+                "pin": "X2_U.VDD",
+                "return": "X2_U.VSS"
+              },
+              {
+                "amps": 0.0005,
+                "pin": "X3_U.VDD",
+                "return": "X3_U.VSS"
+              }
+            ],
+            "return": "U2.GND",
+            "source": "U2.OUT",
+            "volts": 3.3
+          }
+        ],
+        "temp_c": 40.0
+      },
+      {
+        "op": "signal",
+        "net": "SWCLK",
+        "driver_ohm": 30,
+        "load_ohm": 100000.0,
+        "load_f": 5e-12,
+        "swing_v": 3.3,
+        "rise_s": 1e-09,
+        "plating_um": 20,
+        "terms_ohm": [
+          22
+        ],
+        "ui_s": 2e-09
+      },
+      {
+        "op": "thermal",
+        "ambient_c": 30,
+        "h_w_m2k": 10,
+        "thermal_um": 3000,
+        "raster_um": 200,
+        "plating_um": 20,
+        "watts": {
+          "U1": 0.08,
+          "U2": 0.15
+        }
+      },
+      {
+        "op": "return_path"
+      }
+    ]
+  },
+  "optimization": {
+    "audit": "DRC ERC CAM manufacturing and requested physics",
+    "before_after": {
+      "interruptions": [
+        25,
+        25
+      ],
+      "length_um": [
+        1018547,
+        1019784
+      ],
+      "vias": [
+        110,
+        108
+      ]
+    },
+    "change": {
+      "edits": [
+        {
+          "at_um": [
+            50125,
+            25375
+          ],
+          "id": "X0_U",
+          "rot": 0
+        }
+      ]
+    },
+    "delta": {
+      "electrical": false,
+      "fill": true,
+      "length_um": 1237,
+      "nets": [
+        "GND",
+        "MID0",
+        "OUT0",
+        "REF0",
+        "SUM0",
+        "VCC"
+      ],
+      "parts": [
+        "X0_U",
+        "X0_RI"
+      ],
+      "removed_nets": [],
+      "removed_parts": [],
+      "rules": false,
+      "vias": -2
+    },
+    "failed": 4,
+    "front": [
+      0,
+      5
+    ],
+    "measured": false,
+    "objectives_min": [
+      "vias",
+      "interruptions",
+      "length_um"
+    ],
+    "preview": true,
+    "rejected": [
+      {
+        "change": {
+          "edits": [
+            {
+              "at_um": [
+                50250,
+                24875
+              ],
+              "id": "X0_U",
+              "rot": 0
+            }
+          ]
+        },
+        "error": "E_PCB changed design intent",
+        "id": 1,
+        "us": 281298
+      },
+      {
+        "change": {
+          "edits": [
+            {
+              "at_um": [
+                50750,
+                25375
+              ],
+              "id": "X0_U",
+              "rot": 0
+            }
+          ]
+        },
+        "error": "E_PCB changed design intent",
+        "id": 2,
+        "us": 288101
+      },
+      {
+        "change": {
+          "edits": [
+            {
+              "at_um": [
+                50250,
+                25500
+              ],
+              "id": "X0_U",
+              "rot": 0
+            }
+          ]
+        },
+        "error": "edit 0: E_AREA X0_U outside auto bounds",
+        "id": 6,
+        "us": 111
+      },
+      {
+        "change": {
+          "edits": [
+            {
+              "at_um": [
+                50250,
+                25875
+              ],
+              "id": "X0_U",
+              "rot": 0
+            }
+          ]
+        },
+        "error": "edit 0: E_AREA X0_U outside auto bounds",
+        "id": 8,
+        "us": 110
+      }
+    ],
+    "rev": 1,
+    "rows": [
+      {
+        "id": 0,
+        "metrics": {
+          "0.loss_w": 0.0002635816234408234,
+          "0.max_drop_v": 0.0022011640437237102,
+          "0.max_forward_v": 0.0016498209501222634,
+          "0.max_ground_v": 0.0005513430936014467,
+          "0.min_load_v": 3.297798835956276,
+          "0.peak_a_mm2": 19.257142857789585,
+          "0.peak_via_a": 0.13479999999964443,
+          "0.weighted_via_h": 6.341378858880568e-10,
+          "1.branches": 0,
+          "1.cost_v": 0.07065149648094549,
+          "1.delay_s": 2.06481341e-10,
+          "1.end_error_v": 0.0017158509563315327,
+          "1.excursion_fraction": 0.02088958955291332,
+          "1.extra_s": 2.8970336770674914e-18,
+          "1.eye_open_v": 1.7318170885147395,
+          "1.flight_over_edge": 0.206481341,
+          "1.load_gamma_dc": 0.9987383939033002,
+          "1.overshoot_v": 0.06893564552461395,
+          "1.r_dc_ohm": 0.09061456453240548,
+          "1.rise_s": 8.852042921229298e-10,
+          "1.series_ohm": 22.0,
+          "1.settle_s": 2.0065965373749973e-09,
+          "1.source_gamma": -0.09659580865586617,
+          "1.sum_c_f": 3.2712444141739892e-12,
+          "1.sum_l_h": 1.4049048171913216e-08,
+          "1.tail_vpp": 5.251779546355806e-06,
+          "1.undershoot_v": 0.0,
+          "1.z_max_ohm": 63.12012119986199,
+          "1.z_min_ohm": 63.12012119986199,
+          "2.effective_k_w": 44.22615386862267,
+          "2.loss_w": 0.22999999999999998,
+          "2.max_c": 40.17201538978321,
+          "2.rise_k": 10.172015389783212,
+          "3.all_interruptions": 25,
+          "3.loop_proxy_h": 6.896816892242014e-08,
+          "3.max_extra_um": 2303.2,
+          "3.ref_changes": 39,
+          "3.selected": 25,
+          "3.sum_proxy_mm2": 44.20629083184154,
+          "analog_max_um": 49962,
+          "analog_range_um": 19955,
+          "analysis": [
+            {
+              "level": 3,
+              "op": "power",
+              "status": "computed",
+              "trace": {
+                "conditions": "27e6f8a93711ca9727a25e0d99aa3439480fc7a78a614ba8281eed4dce5feb15",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 2,
+              "op": "signal",
+              "status": "computed",
+              "trace": {
+                "conditions": "b2e2a99f41ab01c80cdf97d1483a523903e05db8b2b37d15895224141d6253d0",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 3,
+              "op": "thermal",
+              "status": "computed",
+              "trace": {
+                "conditions": "8bf488f45732901b23118731367ba5c091e935d87e940c9364c34c1a9cac09a4",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 1,
+              "op": "return_path",
+              "status": "computed",
+              "trace": {
+                "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            }
+          ],
+          "body_gap_um": 900.0,
+          "bypass_span_um": 3729,
+          "changed_nets": 45,
+          "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+          "critical_um": 234505,
+          "detour": [
+            {
+              "extra_um": 5724,
+              "length_um": 24634,
+              "net": "DIR",
+              "vias": 2
+            },
+            {
+              "extra_um": 3232,
+              "length_um": 33087,
+              "net": "SWDIO",
+              "vias": 1
+            },
+            {
+              "extra_um": 2949,
+              "length_um": 30714,
+              "net": "SUM1",
+              "vias": 3
+            }
+          ],
+          "diff_um": 970,
+          "hpwl_um": 1226900,
+          "interruptions": 25,
+          "length_um": 1018547,
+          "manufacture": "review_required",
+          "max_tile_nets": 8,
+          "nodes": 322283,
+          "penalty_um": 0,
+          "projected_tracks_ppm": 308500,
+          "ripped": 48,
+          "segments": 483,
+          "tile": [
+            1,
+            80000,
+            20000,
+            5000
+          ],
+          "vias": 110,
+          "worst_analog": "ADC3"
+        }
+      },
+      {
+        "change": {
+          "edits": [
+            {
+              "at_um": [
+                50250,
+                25250
+              ],
+              "id": "X0_U",
+              "rot": 0
+            }
+          ]
+        },
+        "cost": {
+          "attempts": 1,
+          "cached_rows": 776,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 0,
+          "mode": "local",
+          "moved": 2,
+          "nodes": 1165,
+          "plane_taps": 71,
+          "reused": 38,
+          "ripped": 0,
+          "rows": 792,
+          "same_segments": 470,
+          "searches": 7,
+          "spliced": [
+            "VCC",
+            "MID0",
+            "OUT0",
+            "REF0",
+            "CLAMP0",
+            "GND"
+          ],
+          "total": 45,
+          "trimmed": 1
+        },
+        "delta": {
+          "electrical": false,
+          "fill": true,
+          "length_um": 898,
+          "nets": [
+            "CLAMP0",
+            "GND",
+            "MID0",
+            "OUT0",
+            "REF0",
+            "SUM0",
+            "VCC"
+          ],
+          "parts": [
+            "X0_U",
+            "X0_RI"
+          ],
+          "removed_nets": [],
+          "removed_parts": [],
+          "rules": false,
+          "vias": 0
+        },
+        "id": 3,
+        "metrics": {
+          "0.loss_w": 0.00026358140911746276,
+          "0.max_drop_v": 0.002201160847091149,
+          "0.max_forward_v": 0.0016498185081929215,
+          "0.max_ground_v": 0.0005513423388982278,
+          "0.min_load_v": 3.2977988391529087,
+          "0.peak_a_mm2": 19.257142857904817,
+          "0.peak_via_a": 0.13479999999882517,
+          "0.weighted_via_h": 6.341378824011937e-10,
+          "1.branches": 0,
+          "1.cost_v": 0.07065149648094549,
+          "1.delay_s": 2.06481341e-10,
+          "1.end_error_v": 0.0017158509563315327,
+          "1.excursion_fraction": 0.02088958955291332,
+          "1.extra_s": 2.8970336770674914e-18,
+          "1.eye_open_v": 1.7318170885147395,
+          "1.flight_over_edge": 0.206481341,
+          "1.load_gamma_dc": 0.9987383939033002,
+          "1.overshoot_v": 0.06893564552461395,
+          "1.r_dc_ohm": 0.09061456453240548,
+          "1.rise_s": 8.852042921229298e-10,
+          "1.series_ohm": 22.0,
+          "1.settle_s": 2.0065965373749973e-09,
+          "1.source_gamma": -0.09659580865586617,
+          "1.sum_c_f": 3.2712444141739892e-12,
+          "1.sum_l_h": 1.4049048171913216e-08,
+          "1.tail_vpp": 5.251779546355806e-06,
+          "1.undershoot_v": 0.0,
+          "1.z_max_ohm": 63.12012119986199,
+          "1.z_min_ohm": 63.12012119986199,
+          "2.effective_k_w": 44.2248465471798,
+          "2.loss_w": 0.22999999999999998,
+          "2.max_c": 40.17171470585136,
+          "2.rise_k": 10.171714705851354,
+          "3.all_interruptions": 25,
+          "3.loop_proxy_h": 6.896816892242014e-08,
+          "3.max_extra_um": 2303.2,
+          "3.ref_changes": 39,
+          "3.selected": 25,
+          "3.sum_proxy_mm2": 44.20629083184154,
+          "analog_max_um": 49962,
+          "analog_range_um": 19955,
+          "analysis": [
+            {
+              "level": 3,
+              "op": "power",
+              "status": "computed",
+              "trace": {
+                "conditions": "27e6f8a93711ca9727a25e0d99aa3439480fc7a78a614ba8281eed4dce5feb15",
+                "copper": "d796fd5742615af0d92c7e33d5cd3d27eda3fa5c75c77b24bd0419c35d05b7d0",
+                "design": "05eb5c936936b5995d6fd6fa377c32e4998fd64d263a7a9caecaff15a7000227",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 2,
+              "op": "signal",
+              "status": "computed",
+              "trace": {
+                "conditions": "b2e2a99f41ab01c80cdf97d1483a523903e05db8b2b37d15895224141d6253d0",
+                "copper": "d796fd5742615af0d92c7e33d5cd3d27eda3fa5c75c77b24bd0419c35d05b7d0",
+                "design": "05eb5c936936b5995d6fd6fa377c32e4998fd64d263a7a9caecaff15a7000227",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 3,
+              "op": "thermal",
+              "status": "computed",
+              "trace": {
+                "conditions": "8bf488f45732901b23118731367ba5c091e935d87e940c9364c34c1a9cac09a4",
+                "copper": "d796fd5742615af0d92c7e33d5cd3d27eda3fa5c75c77b24bd0419c35d05b7d0",
+                "design": "05eb5c936936b5995d6fd6fa377c32e4998fd64d263a7a9caecaff15a7000227",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 1,
+              "op": "return_path",
+              "status": "computed",
+              "trace": {
+                "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+                "copper": "d796fd5742615af0d92c7e33d5cd3d27eda3fa5c75c77b24bd0419c35d05b7d0",
+                "design": "05eb5c936936b5995d6fd6fa377c32e4998fd64d263a7a9caecaff15a7000227",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            }
+          ],
+          "body_gap_um": 900.0,
+          "bypass_span_um": 3729,
+          "changed_nets": 7,
+          "copper": "d796fd5742615af0d92c7e33d5cd3d27eda3fa5c75c77b24bd0419c35d05b7d0",
+          "critical_um": 234505,
+          "detour": [
+            {
+              "extra_um": 5724,
+              "length_um": 24634,
+              "net": "DIR",
+              "vias": 2
+            },
+            {
+              "extra_um": 3232,
+              "length_um": 33087,
+              "net": "SWDIO",
+              "vias": 1
+            },
+            {
+              "extra_um": 2949,
+              "length_um": 30714,
+              "net": "SUM1",
+              "vias": 3
+            }
+          ],
+          "diff_um": 970,
+          "hpwl_um": 1226900,
+          "interruptions": 25,
+          "length_um": 1019445,
+          "manufacture": "review_required",
+          "max_tile_nets": 8,
+          "nodes": 1165,
+          "penalty_um": 0,
+          "projected_tracks_ppm": 308500,
+          "ripped": 0,
+          "segments": 491,
+          "tile": [
+            1,
+            80000,
+            20000,
+            5000
+          ],
+          "vias": 110,
+          "worst_analog": "ADC3"
+        },
+        "us": 292933
+      },
+      {
+        "change": {
+          "edits": [
+            {
+              "at_um": [
+                50375,
+                25375
+              ],
+              "id": "X0_U",
+              "rot": 0
+            }
+          ]
+        },
+        "cost": {
+          "attempts": 1,
+          "cached_rows": 792,
+          "cached_zones": 2,
+          "fill_reused": false,
+          "improved": 0,
+          "mode": "local",
+          "moved": 3,
+          "nodes": 132,
+          "plane_taps": 71,
+          "reused": 39,
+          "ripped": 0,
+          "rows": 792,
+          "same_segments": 476,
+          "searches": 6,
+          "spliced": [
+            "VCC",
+            "MID0",
+            "OUT0",
+            "REF0",
+            "SUM0",
+            "GND"
+          ],
+          "total": 45,
+          "trimmed": 3
+        },
+        "delta": {
+          "electrical": false,
+          "fill": false,
+          "length_um": 1573,
+          "nets": [
+            "GND",
+            "MID0",
+            "OUT0",
+            "REF0",
+            "SUM0",
+            "VCC"
+          ],
+          "parts": [
+            "X0_U",
+            "X0_RF",
+            "X0_CF"
+          ],
+          "removed_nets": [],
+          "removed_parts": [],
+          "rules": false,
+          "vias": 0
+        },
+        "id": 4,
+        "metrics": {
+          "0.loss_w": 0.00026358171281998683,
+          "0.max_drop_v": 0.0022011640437250004,
+          "0.max_forward_v": 0.0016498209501236006,
+          "0.max_ground_v": 0.0005513430936013997,
+          "0.min_load_v": 3.2977988359562747,
+          "0.peak_a_mm2": 19.25714285821745,
+          "0.peak_via_a": 0.13479999999962697,
+          "0.weighted_via_h": 6.341378858303304e-10,
+          "1.branches": 0,
+          "1.cost_v": 0.07065149648094549,
+          "1.delay_s": 2.06481341e-10,
+          "1.end_error_v": 0.0017158509563315327,
+          "1.excursion_fraction": 0.02088958955291332,
+          "1.extra_s": 2.8970336770674914e-18,
+          "1.eye_open_v": 1.7318170885147395,
+          "1.flight_over_edge": 0.206481341,
+          "1.load_gamma_dc": 0.9987383939033002,
+          "1.overshoot_v": 0.06893564552461395,
+          "1.r_dc_ohm": 0.09061456453240548,
+          "1.rise_s": 8.852042921229298e-10,
+          "1.series_ohm": 22.0,
+          "1.settle_s": 2.0065965373749973e-09,
+          "1.source_gamma": -0.09659580865586617,
+          "1.sum_c_f": 3.2712444141739892e-12,
+          "1.sum_l_h": 1.4049048171913216e-08,
+          "1.tail_vpp": 5.251779546355806e-06,
+          "1.undershoot_v": 0.0,
+          "1.z_max_ohm": 63.12012119986199,
+          "1.z_min_ohm": 63.12012119986199,
+          "2.effective_k_w": 44.2265105825206,
+          "2.loss_w": 0.22999999999999998,
+          "2.max_c": 40.17209743397974,
+          "2.rise_k": 10.172097433979738,
+          "3.all_interruptions": 25,
+          "3.loop_proxy_h": 6.896816892242014e-08,
+          "3.max_extra_um": 2303.2,
+          "3.ref_changes": 39,
+          "3.selected": 25,
+          "3.sum_proxy_mm2": 44.20629083184154,
+          "analog_max_um": 49962,
+          "analog_range_um": 19955,
+          "analysis": [
+            {
+              "level": 3,
+              "op": "power",
+              "status": "computed",
+              "trace": {
+                "conditions": "27e6f8a93711ca9727a25e0d99aa3439480fc7a78a614ba8281eed4dce5feb15",
+                "copper": "18222f9e1fe006ce67e75aca1f0c17afd9eca2e3b1cca32b6cab9a89f5394217",
+                "design": "53145cf0a607e41b16b260cd11ed1bd2d893a6efbd6b5f0c8e52203a2abd7a2c",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 2,
+              "op": "signal",
+              "status": "computed",
+              "trace": {
+                "conditions": "b2e2a99f41ab01c80cdf97d1483a523903e05db8b2b37d15895224141d6253d0",
+                "copper": "18222f9e1fe006ce67e75aca1f0c17afd9eca2e3b1cca32b6cab9a89f5394217",
+                "design": "53145cf0a607e41b16b260cd11ed1bd2d893a6efbd6b5f0c8e52203a2abd7a2c",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 3,
+              "op": "thermal",
+              "status": "computed",
+              "trace": {
+                "conditions": "8bf488f45732901b23118731367ba5c091e935d87e940c9364c34c1a9cac09a4",
+                "copper": "18222f9e1fe006ce67e75aca1f0c17afd9eca2e3b1cca32b6cab9a89f5394217",
+                "design": "53145cf0a607e41b16b260cd11ed1bd2d893a6efbd6b5f0c8e52203a2abd7a2c",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 1,
+              "op": "return_path",
+              "status": "computed",
+              "trace": {
+                "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+                "copper": "18222f9e1fe006ce67e75aca1f0c17afd9eca2e3b1cca32b6cab9a89f5394217",
+                "design": "53145cf0a607e41b16b260cd11ed1bd2d893a6efbd6b5f0c8e52203a2abd7a2c",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            }
+          ],
+          "body_gap_um": 900.0,
+          "bypass_span_um": 3729,
+          "changed_nets": 6,
+          "copper": "18222f9e1fe006ce67e75aca1f0c17afd9eca2e3b1cca32b6cab9a89f5394217",
+          "critical_um": 234505,
+          "detour": [
+            {
+              "extra_um": 5724,
+              "length_um": 24634,
+              "net": "DIR",
+              "vias": 2
+            },
+            {
+              "extra_um": 3232,
+              "length_um": 33087,
+              "net": "SWDIO",
+              "vias": 1
+            },
+            {
+              "extra_um": 2949,
+              "length_um": 30714,
+              "net": "SUM1",
+              "vias": 3
+            }
+          ],
+          "diff_um": 970,
+          "hpwl_um": 1226900,
+          "interruptions": 25,
+          "length_um": 1020120,
+          "manufacture": "review_required",
+          "max_tile_nets": 8,
+          "nodes": 132,
+          "penalty_um": 0,
+          "projected_tracks_ppm": 308500,
+          "ripped": 0,
+          "segments": 495,
+          "tile": [
+            1,
+            80000,
+            20000,
+            5000
+          ],
+          "vias": 110,
+          "worst_analog": "ADC3"
+        },
+        "us": 290770
+      },
+      {
+        "change": {
+          "edits": [
+            {
+              "at_um": [
+                50125,
+                25375
+              ],
+              "id": "X0_U",
+              "rot": 0
+            }
+          ]
+        },
+        "cost": {
+          "attempts": 1,
+          "cached_rows": 738,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 0,
+          "mode": "local",
+          "moved": 2,
+          "nodes": 15386,
+          "plane_taps": 71,
+          "reused": 38,
+          "ripped": 0,
+          "rows": 792,
+          "same_segments": 458,
+          "searches": 7,
+          "spliced": [
+            "VCC",
+            "MID0",
+            "OUT0",
+            "CLAMP0"
+          ],
+          "total": 45,
+          "trimmed": 1
+        },
+        "delta": {
+          "electrical": false,
+          "fill": true,
+          "length_um": 1237,
+          "nets": [
+            "GND",
+            "MID0",
+            "OUT0",
+            "REF0",
+            "SUM0",
+            "VCC"
+          ],
+          "parts": [
+            "X0_U",
+            "X0_RI"
+          ],
+          "removed_nets": [],
+          "removed_parts": [],
+          "rules": false,
+          "vias": -2
+        },
+        "id": 5,
+        "metrics": {
+          "0.loss_w": 0.0002635721661189058,
+          "0.max_drop_v": 0.002201073353512878,
+          "0.max_forward_v": 0.0016497540088432692,
+          "0.max_ground_v": 0.0005513193446696086,
+          "0.min_load_v": 3.297798926646487,
+          "0.peak_a_mm2": 19.25714285744436,
+          "0.peak_via_a": 0.13479999999749856,
+          "0.weighted_via_h": 6.34137782669341e-10,
+          "1.branches": 0,
+          "1.cost_v": 0.07065149648094549,
+          "1.delay_s": 2.06481341e-10,
+          "1.end_error_v": 0.0017158509563315327,
+          "1.excursion_fraction": 0.02088958955291332,
+          "1.extra_s": 2.8970336770674914e-18,
+          "1.eye_open_v": 1.7318170885147395,
+          "1.flight_over_edge": 0.206481341,
+          "1.load_gamma_dc": 0.9987383939033002,
+          "1.overshoot_v": 0.06893564552461395,
+          "1.r_dc_ohm": 0.09061456453240548,
+          "1.rise_s": 8.852042921229298e-10,
+          "1.series_ohm": 22.0,
+          "1.settle_s": 2.0065965373749973e-09,
+          "1.source_gamma": -0.09659580865586617,
+          "1.sum_c_f": 3.2712444141739892e-12,
+          "1.sum_l_h": 1.4049048171913216e-08,
+          "1.tail_vpp": 5.251779546355806e-06,
+          "1.undershoot_v": 0.0,
+          "1.z_max_ohm": 63.12012119986199,
+          "1.z_min_ohm": 63.12012119986199,
+          "2.effective_k_w": 44.22371347942923,
+          "2.loss_w": 0.22999999999999998,
+          "2.max_c": 40.17145410026872,
+          "2.rise_k": 10.171454100268722,
+          "3.all_interruptions": 25,
+          "3.loop_proxy_h": 6.896816892242014e-08,
+          "3.max_extra_um": 2303.2,
+          "3.ref_changes": 37,
+          "3.selected": 25,
+          "3.sum_proxy_mm2": 44.32031180030787,
+          "analog_max_um": 49962,
+          "analog_range_um": 19955,
+          "analysis": [
+            {
+              "level": 3,
+              "op": "power",
+              "status": "computed",
+              "trace": {
+                "conditions": "27e6f8a93711ca9727a25e0d99aa3439480fc7a78a614ba8281eed4dce5feb15",
+                "copper": "b872696adba73894f65eab351a263b50749612adfec299cf6b769a08899cd775",
+                "design": "6ce5b7891a6e0f246c468599fb7cd2177082456d7e5dbaee31ce1c113742e400",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 2,
+              "op": "signal",
+              "status": "computed",
+              "trace": {
+                "conditions": "b2e2a99f41ab01c80cdf97d1483a523903e05db8b2b37d15895224141d6253d0",
+                "copper": "b872696adba73894f65eab351a263b50749612adfec299cf6b769a08899cd775",
+                "design": "6ce5b7891a6e0f246c468599fb7cd2177082456d7e5dbaee31ce1c113742e400",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 3,
+              "op": "thermal",
+              "status": "computed",
+              "trace": {
+                "conditions": "8bf488f45732901b23118731367ba5c091e935d87e940c9364c34c1a9cac09a4",
+                "copper": "b872696adba73894f65eab351a263b50749612adfec299cf6b769a08899cd775",
+                "design": "6ce5b7891a6e0f246c468599fb7cd2177082456d7e5dbaee31ce1c113742e400",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 1,
+              "op": "return_path",
+              "status": "computed",
+              "trace": {
+                "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+                "copper": "b872696adba73894f65eab351a263b50749612adfec299cf6b769a08899cd775",
+                "design": "6ce5b7891a6e0f246c468599fb7cd2177082456d7e5dbaee31ce1c113742e400",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            }
+          ],
+          "body_gap_um": 900.0,
+          "bypass_span_um": 3729,
+          "changed_nets": 7,
+          "copper": "b872696adba73894f65eab351a263b50749612adfec299cf6b769a08899cd775",
+          "critical_um": 234505,
+          "detour": [
+            {
+              "extra_um": 5724,
+              "length_um": 24634,
+              "net": "DIR",
+              "vias": 2
+            },
+            {
+              "extra_um": 3232,
+              "length_um": 33087,
+              "net": "SWDIO",
+              "vias": 1
+            },
+            {
+              "extra_um": 2949,
+              "length_um": 30714,
+              "net": "SUM1",
+              "vias": 3
+            }
+          ],
+          "diff_um": 970,
+          "hpwl_um": 1227025,
+          "interruptions": 25,
+          "length_um": 1019784,
+          "manufacture": "review_required",
+          "max_tile_nets": 8,
+          "nodes": 15386,
+          "penalty_um": 0,
+          "projected_tracks_ppm": 308500,
+          "ripped": 0,
+          "segments": 482,
+          "tile": [
+            1,
+            80000,
+            20000,
+            5000
+          ],
+          "vias": 108,
+          "worst_analog": "ADC3"
+        },
+        "us": 314074
+      },
+      {
+        "change": {
+          "edits": [
+            {
+              "at_um": [
+                49750,
+                25375
+              ],
+              "id": "X0_U",
+              "rot": 0
+            }
+          ]
+        },
+        "cost": {
+          "attempts": 1,
+          "cached_rows": 733,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 0,
+          "mode": "local",
+          "moved": 3,
+          "nodes": 15809,
+          "plane_taps": 71,
+          "reused": 38,
+          "ripped": 0,
+          "rows": 792,
+          "same_segments": 456,
+          "searches": 7,
+          "spliced": [
+            "VCC",
+            "MID0",
+            "OUT0",
+            "CLAMP0"
+          ],
+          "total": 45,
+          "trimmed": 2
+        },
+        "delta": {
+          "electrical": false,
+          "fill": true,
+          "length_um": 2651,
+          "nets": [
+            "CLAMP0",
+            "GND",
+            "MID0",
+            "OUT0",
+            "REF0",
+            "SUM0",
+            "VCC"
+          ],
+          "parts": [
+            "X0_U",
+            "X0_CM",
+            "X0_RI"
+          ],
+          "removed_nets": [],
+          "removed_parts": [],
+          "rules": false,
+          "vias": -2
+        },
+        "id": 7,
+        "metrics": {
+          "0.loss_w": 0.00026357332104879683,
+          "0.max_drop_v": 0.00220108483453227,
+          "0.max_forward_v": 0.0016497651721045583,
+          "0.max_ground_v": 0.0005513196624277115,
+          "0.min_load_v": 3.2977989151654676,
+          "0.peak_a_mm2": 19.257142857760112,
+          "0.peak_via_a": 0.13479999999735134,
+          "0.weighted_via_h": 6.341377975371193e-10,
+          "1.branches": 0,
+          "1.cost_v": 0.07065149648094549,
+          "1.delay_s": 2.06481341e-10,
+          "1.end_error_v": 0.0017158509563315327,
+          "1.excursion_fraction": 0.02088958955291332,
+          "1.extra_s": 2.8970336770674914e-18,
+          "1.eye_open_v": 1.7318170885147395,
+          "1.flight_over_edge": 0.206481341,
+          "1.load_gamma_dc": 0.9987383939033002,
+          "1.overshoot_v": 0.06893564552461395,
+          "1.r_dc_ohm": 0.09061456453240548,
+          "1.rise_s": 8.852042921229298e-10,
+          "1.series_ohm": 22.0,
+          "1.settle_s": 2.0065965373749973e-09,
+          "1.source_gamma": -0.09659580865586617,
+          "1.sum_c_f": 3.2712444141739892e-12,
+          "1.sum_l_h": 1.4049048171913216e-08,
+          "1.tail_vpp": 5.251779546355806e-06,
+          "1.undershoot_v": 0.0,
+          "1.z_max_ohm": 63.12012119986199,
+          "1.z_min_ohm": 63.12012119986199,
+          "2.effective_k_w": 44.223915928686324,
+          "2.loss_w": 0.22999999999999998,
+          "2.max_c": 40.171500663597854,
+          "2.rise_k": 10.171500663597854,
+          "3.all_interruptions": 26,
+          "3.loop_proxy_h": 6.896816892242014e-08,
+          "3.max_extra_um": 2303.2,
+          "3.ref_changes": 37,
+          "3.selected": 26,
+          "3.sum_proxy_mm2": 44.965311800307866,
+          "analog_max_um": 49962,
+          "analog_range_um": 19955,
+          "analysis": [
+            {
+              "level": 3,
+              "op": "power",
+              "status": "computed",
+              "trace": {
+                "conditions": "27e6f8a93711ca9727a25e0d99aa3439480fc7a78a614ba8281eed4dce5feb15",
+                "copper": "31f958ff028ce748575de4cd2330516a28eda679ca505b4d5a7d36149604a19c",
+                "design": "712ba237f42c5c3fdbfebda07b75dc8a68ad13486ec9a83dd0aa9cedc9f10919",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 2,
+              "op": "signal",
+              "status": "computed",
+              "trace": {
+                "conditions": "b2e2a99f41ab01c80cdf97d1483a523903e05db8b2b37d15895224141d6253d0",
+                "copper": "31f958ff028ce748575de4cd2330516a28eda679ca505b4d5a7d36149604a19c",
+                "design": "712ba237f42c5c3fdbfebda07b75dc8a68ad13486ec9a83dd0aa9cedc9f10919",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 3,
+              "op": "thermal",
+              "status": "computed",
+              "trace": {
+                "conditions": "8bf488f45732901b23118731367ba5c091e935d87e940c9364c34c1a9cac09a4",
+                "copper": "31f958ff028ce748575de4cd2330516a28eda679ca505b4d5a7d36149604a19c",
+                "design": "712ba237f42c5c3fdbfebda07b75dc8a68ad13486ec9a83dd0aa9cedc9f10919",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 1,
+              "op": "return_path",
+              "status": "computed",
+              "trace": {
+                "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+                "copper": "31f958ff028ce748575de4cd2330516a28eda679ca505b4d5a7d36149604a19c",
+                "design": "712ba237f42c5c3fdbfebda07b75dc8a68ad13486ec9a83dd0aa9cedc9f10919",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            }
+          ],
+          "body_gap_um": 900.0,
+          "bypass_span_um": 3729,
+          "changed_nets": 7,
+          "copper": "31f958ff028ce748575de4cd2330516a28eda679ca505b4d5a7d36149604a19c",
+          "critical_um": 234505,
+          "detour": [
+            {
+              "extra_um": 5724,
+              "length_um": 24634,
+              "net": "DIR",
+              "vias": 2
+            },
+            {
+              "extra_um": 3232,
+              "length_um": 33087,
+              "net": "SWDIO",
+              "vias": 1
+            },
+            {
+              "extra_um": 2949,
+              "length_um": 30714,
+              "net": "SUM1",
+              "vias": 3
+            }
+          ],
+          "diff_um": 970,
+          "hpwl_um": 1227900,
+          "interruptions": 26,
+          "length_um": 1021198,
+          "manufacture": "review_required",
+          "max_tile_nets": 8,
+          "nodes": 15809,
+          "penalty_um": 0,
+          "projected_tracks_ppm": 308500,
+          "ripped": 0,
+          "segments": 483,
+          "tile": [
+            1,
+            80000,
+            20000,
+            5000
+          ],
+          "vias": 108,
+          "worst_analog": "ADC3"
+        },
+        "us": 305966
+      }
+    ],
+    "selected": 5,
+    "status": "review_required",
+    "us": 2164101,
+    "valid": 4
+  },
+  "wall": {
+    "ms": 2164.4536,
+    "in_bytes": 1301,
+    "out_bytes": 22902,
+    "ok": true,
+    "server_us": 2164101,
+    "delta": {
+      "electrical": false,
+      "fill": true,
+      "length_um": 1237,
+      "nets": [
+        "GND",
+        "MID0",
+        "OUT0",
+        "REF0",
+        "SUM0",
+        "VCC"
+      ],
+      "parts": [
+        "X0_U",
+        "X0_RI"
+      ],
+      "removed_nets": [],
+      "removed_parts": [],
+      "rules": false,
+      "vias": -2
+    }
+  },
+  "reroute": {
+    "audit": "DRC ERC CAM manufacturing and requested physics",
+    "before_after": {
+      "interruptions": [
+        25,
+        25
+      ],
+      "length_um": [
+        1018547,
+        1018547
+      ],
+      "vias": [
+        110,
+        110
+      ]
+    },
+    "change": null,
+    "delta": null,
+    "failed": 0,
+    "front": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "measured": false,
+    "objectives_min": [
+      "interruptions",
+      "length_um",
+      "vias"
+    ],
+    "preview": true,
+    "rejected": [],
+    "rev": 1,
+    "rows": [
+      {
+        "id": 0,
+        "metrics": {
+          "0.loss_w": 0.0002635816234408234,
+          "0.max_drop_v": 0.0022011640437237102,
+          "0.max_forward_v": 0.0016498209501222634,
+          "0.max_ground_v": 0.0005513430936014467,
+          "0.min_load_v": 3.297798835956276,
+          "0.peak_a_mm2": 19.257142857789585,
+          "0.peak_via_a": 0.13479999999964443,
+          "0.weighted_via_h": 6.341378858880568e-10,
+          "1.branches": 0,
+          "1.cost_v": 0.07065149648094549,
+          "1.delay_s": 2.06481341e-10,
+          "1.end_error_v": 0.0017158509563315327,
+          "1.excursion_fraction": 0.02088958955291332,
+          "1.extra_s": 2.8970336770674914e-18,
+          "1.eye_open_v": 1.7318170885147395,
+          "1.flight_over_edge": 0.206481341,
+          "1.load_gamma_dc": 0.9987383939033002,
+          "1.overshoot_v": 0.06893564552461395,
+          "1.r_dc_ohm": 0.09061456453240548,
+          "1.rise_s": 8.852042921229298e-10,
+          "1.series_ohm": 22.0,
+          "1.settle_s": 2.0065965373749973e-09,
+          "1.source_gamma": -0.09659580865586617,
+          "1.sum_c_f": 3.2712444141739892e-12,
+          "1.sum_l_h": 1.4049048171913216e-08,
+          "1.tail_vpp": 5.251779546355806e-06,
+          "1.undershoot_v": 0.0,
+          "1.z_max_ohm": 63.12012119986199,
+          "1.z_min_ohm": 63.12012119986199,
+          "2.effective_k_w": 44.22615386862267,
+          "2.loss_w": 0.22999999999999998,
+          "2.max_c": 40.17201538978321,
+          "2.rise_k": 10.172015389783212,
+          "3.all_interruptions": 25,
+          "3.loop_proxy_h": 6.896816892242014e-08,
+          "3.max_extra_um": 2303.2,
+          "3.ref_changes": 39,
+          "3.selected": 25,
+          "3.sum_proxy_mm2": 44.20629083184154,
+          "analog_max_um": 49962,
+          "analog_range_um": 19955,
+          "analysis": [
+            {
+              "level": 3,
+              "op": "power",
+              "status": "computed",
+              "trace": {
+                "conditions": "27e6f8a93711ca9727a25e0d99aa3439480fc7a78a614ba8281eed4dce5feb15",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 2,
+              "op": "signal",
+              "status": "computed",
+              "trace": {
+                "conditions": "b2e2a99f41ab01c80cdf97d1483a523903e05db8b2b37d15895224141d6253d0",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 3,
+              "op": "thermal",
+              "status": "computed",
+              "trace": {
+                "conditions": "8bf488f45732901b23118731367ba5c091e935d87e940c9364c34c1a9cac09a4",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 1,
+              "op": "return_path",
+              "status": "computed",
+              "trace": {
+                "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            }
+          ],
+          "body_gap_um": 900.0,
+          "bypass_span_um": 3729,
+          "changed_nets": 45,
+          "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+          "critical_um": 234505,
+          "detour": [
+            {
+              "extra_um": 5724,
+              "length_um": 24634,
+              "net": "DIR",
+              "vias": 2
+            },
+            {
+              "extra_um": 3232,
+              "length_um": 33087,
+              "net": "SWDIO",
+              "vias": 1
+            },
+            {
+              "extra_um": 2949,
+              "length_um": 30714,
+              "net": "SUM1",
+              "vias": 3
+            }
+          ],
+          "diff_um": 970,
+          "hpwl_um": 1226900,
+          "interruptions": 25,
+          "length_um": 1018547,
+          "manufacture": "review_required",
+          "max_tile_nets": 8,
+          "nodes": 322283,
+          "penalty_um": 0,
+          "projected_tracks_ppm": 308500,
+          "ripped": 48,
+          "segments": 483,
+          "tile": [
+            1,
+            80000,
+            20000,
+            5000
+          ],
+          "vias": 110,
+          "worst_analog": "ADC3"
+        }
+      },
+      {
+        "change": {
+          "reroute": [
+            "ADC0"
+          ]
+        },
+        "cost": {
+          "attempts": 1,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 0,
+          "mode": "local",
+          "moved": 0,
+          "nodes": 533,
+          "plane_taps": 71,
+          "reused": 45,
+          "ripped": 0,
+          "rows": 792,
+          "same_segments": 0,
+          "searches": 1,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "delta": {
+          "electrical": false,
+          "fill": false,
+          "length_um": 0,
+          "nets": [],
+          "parts": [],
+          "removed_nets": [],
+          "removed_parts": [],
+          "rules": false,
+          "vias": 0
+        },
+        "id": 1,
+        "metrics": {
+          "0.loss_w": 0.0002635816234408234,
+          "0.max_drop_v": 0.0022011640437237102,
+          "0.max_forward_v": 0.0016498209501222634,
+          "0.max_ground_v": 0.0005513430936014467,
+          "0.min_load_v": 3.297798835956276,
+          "0.peak_a_mm2": 19.257142857789585,
+          "0.peak_via_a": 0.13479999999964443,
+          "0.weighted_via_h": 6.341378858880568e-10,
+          "1.branches": 0,
+          "1.cost_v": 0.07065149648094549,
+          "1.delay_s": 2.06481341e-10,
+          "1.end_error_v": 0.0017158509563315327,
+          "1.excursion_fraction": 0.02088958955291332,
+          "1.extra_s": 2.8970336770674914e-18,
+          "1.eye_open_v": 1.7318170885147395,
+          "1.flight_over_edge": 0.206481341,
+          "1.load_gamma_dc": 0.9987383939033002,
+          "1.overshoot_v": 0.06893564552461395,
+          "1.r_dc_ohm": 0.09061456453240548,
+          "1.rise_s": 8.852042921229298e-10,
+          "1.series_ohm": 22.0,
+          "1.settle_s": 2.0065965373749973e-09,
+          "1.source_gamma": -0.09659580865586617,
+          "1.sum_c_f": 3.2712444141739892e-12,
+          "1.sum_l_h": 1.4049048171913216e-08,
+          "1.tail_vpp": 5.251779546355806e-06,
+          "1.undershoot_v": 0.0,
+          "1.z_max_ohm": 63.12012119986199,
+          "1.z_min_ohm": 63.12012119986199,
+          "2.effective_k_w": 44.22615386862267,
+          "2.loss_w": 0.22999999999999998,
+          "2.max_c": 40.17201538978321,
+          "2.rise_k": 10.172015389783212,
+          "3.all_interruptions": 25,
+          "3.loop_proxy_h": 6.896816892242014e-08,
+          "3.max_extra_um": 2303.2,
+          "3.ref_changes": 39,
+          "3.selected": 25,
+          "3.sum_proxy_mm2": 44.20629083184154,
+          "analog_max_um": 49962,
+          "analog_range_um": 19955,
+          "analysis": [
+            {
+              "level": 3,
+              "op": "power",
+              "status": "computed",
+              "trace": {
+                "conditions": "27e6f8a93711ca9727a25e0d99aa3439480fc7a78a614ba8281eed4dce5feb15",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 2,
+              "op": "signal",
+              "status": "computed",
+              "trace": {
+                "conditions": "b2e2a99f41ab01c80cdf97d1483a523903e05db8b2b37d15895224141d6253d0",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 3,
+              "op": "thermal",
+              "status": "computed",
+              "trace": {
+                "conditions": "8bf488f45732901b23118731367ba5c091e935d87e940c9364c34c1a9cac09a4",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 1,
+              "op": "return_path",
+              "status": "computed",
+              "trace": {
+                "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            }
+          ],
+          "body_gap_um": 900.0,
+          "bypass_span_um": 3729,
+          "changed_nets": 0,
+          "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+          "critical_um": 234505,
+          "detour": [
+            {
+              "extra_um": 5724,
+              "length_um": 24634,
+              "net": "DIR",
+              "vias": 2
+            },
+            {
+              "extra_um": 3232,
+              "length_um": 33087,
+              "net": "SWDIO",
+              "vias": 1
+            },
+            {
+              "extra_um": 2949,
+              "length_um": 30714,
+              "net": "SUM1",
+              "vias": 3
+            }
+          ],
+          "diff_um": 970,
+          "hpwl_um": 1226900,
+          "interruptions": 25,
+          "length_um": 1018547,
+          "manufacture": "review_required",
+          "max_tile_nets": 8,
+          "nodes": 533,
+          "penalty_um": 0,
+          "projected_tracks_ppm": 308500,
+          "ripped": 0,
+          "segments": 483,
+          "tile": [
+            1,
+            80000,
+            20000,
+            5000
+          ],
+          "vias": 110,
+          "worst_analog": "ADC3"
+        },
+        "us": 303478
+      },
+      {
+        "change": {
+          "reroute": [
+            "ADC2"
+          ]
+        },
+        "cost": {
+          "attempts": 1,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 0,
+          "mode": "local",
+          "moved": 0,
+          "nodes": 356,
+          "plane_taps": 71,
+          "reused": 45,
+          "ripped": 0,
+          "rows": 792,
+          "same_segments": 0,
+          "searches": 1,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "delta": {
+          "electrical": false,
+          "fill": false,
+          "length_um": 0,
+          "nets": [],
+          "parts": [],
+          "removed_nets": [],
+          "removed_parts": [],
+          "rules": false,
+          "vias": 0
+        },
+        "id": 2,
+        "metrics": {
+          "0.loss_w": 0.0002635816234408234,
+          "0.max_drop_v": 0.0022011640437237102,
+          "0.max_forward_v": 0.0016498209501222634,
+          "0.max_ground_v": 0.0005513430936014467,
+          "0.min_load_v": 3.297798835956276,
+          "0.peak_a_mm2": 19.257142857789585,
+          "0.peak_via_a": 0.13479999999964443,
+          "0.weighted_via_h": 6.341378858880568e-10,
+          "1.branches": 0,
+          "1.cost_v": 0.07065149648094549,
+          "1.delay_s": 2.06481341e-10,
+          "1.end_error_v": 0.0017158509563315327,
+          "1.excursion_fraction": 0.02088958955291332,
+          "1.extra_s": 2.8970336770674914e-18,
+          "1.eye_open_v": 1.7318170885147395,
+          "1.flight_over_edge": 0.206481341,
+          "1.load_gamma_dc": 0.9987383939033002,
+          "1.overshoot_v": 0.06893564552461395,
+          "1.r_dc_ohm": 0.09061456453240548,
+          "1.rise_s": 8.852042921229298e-10,
+          "1.series_ohm": 22.0,
+          "1.settle_s": 2.0065965373749973e-09,
+          "1.source_gamma": -0.09659580865586617,
+          "1.sum_c_f": 3.2712444141739892e-12,
+          "1.sum_l_h": 1.4049048171913216e-08,
+          "1.tail_vpp": 5.251779546355806e-06,
+          "1.undershoot_v": 0.0,
+          "1.z_max_ohm": 63.12012119986199,
+          "1.z_min_ohm": 63.12012119986199,
+          "2.effective_k_w": 44.22615386862267,
+          "2.loss_w": 0.22999999999999998,
+          "2.max_c": 40.17201538978321,
+          "2.rise_k": 10.172015389783212,
+          "3.all_interruptions": 25,
+          "3.loop_proxy_h": 6.896816892242014e-08,
+          "3.max_extra_um": 2303.2,
+          "3.ref_changes": 39,
+          "3.selected": 25,
+          "3.sum_proxy_mm2": 44.20629083184154,
+          "analog_max_um": 49962,
+          "analog_range_um": 19955,
+          "analysis": [
+            {
+              "level": 3,
+              "op": "power",
+              "status": "computed",
+              "trace": {
+                "conditions": "27e6f8a93711ca9727a25e0d99aa3439480fc7a78a614ba8281eed4dce5feb15",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 2,
+              "op": "signal",
+              "status": "computed",
+              "trace": {
+                "conditions": "b2e2a99f41ab01c80cdf97d1483a523903e05db8b2b37d15895224141d6253d0",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 3,
+              "op": "thermal",
+              "status": "computed",
+              "trace": {
+                "conditions": "8bf488f45732901b23118731367ba5c091e935d87e940c9364c34c1a9cac09a4",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 1,
+              "op": "return_path",
+              "status": "computed",
+              "trace": {
+                "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            }
+          ],
+          "body_gap_um": 900.0,
+          "bypass_span_um": 3729,
+          "changed_nets": 0,
+          "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+          "critical_um": 234505,
+          "detour": [
+            {
+              "extra_um": 5724,
+              "length_um": 24634,
+              "net": "DIR",
+              "vias": 2
+            },
+            {
+              "extra_um": 3232,
+              "length_um": 33087,
+              "net": "SWDIO",
+              "vias": 1
+            },
+            {
+              "extra_um": 2949,
+              "length_um": 30714,
+              "net": "SUM1",
+              "vias": 3
+            }
+          ],
+          "diff_um": 970,
+          "hpwl_um": 1226900,
+          "interruptions": 25,
+          "length_um": 1018547,
+          "manufacture": "review_required",
+          "max_tile_nets": 8,
+          "nodes": 356,
+          "penalty_um": 0,
+          "projected_tracks_ppm": 308500,
+          "ripped": 0,
+          "segments": 483,
+          "tile": [
+            1,
+            80000,
+            20000,
+            5000
+          ],
+          "vias": 110,
+          "worst_analog": "ADC3"
+        },
+        "us": 293788
+      },
+      {
+        "change": {
+          "reroute": [
+            "LED1"
+          ]
+        },
+        "cost": {
+          "attempts": 1,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 0,
+          "mode": "local",
+          "moved": 0,
+          "nodes": 23,
+          "plane_taps": 71,
+          "reused": 45,
+          "ripped": 0,
+          "rows": 792,
+          "same_segments": 0,
+          "searches": 1,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "delta": {
+          "electrical": false,
+          "fill": false,
+          "length_um": 0,
+          "nets": [],
+          "parts": [],
+          "removed_nets": [],
+          "removed_parts": [],
+          "rules": false,
+          "vias": 0
+        },
+        "id": 3,
+        "metrics": {
+          "0.loss_w": 0.0002635816234408234,
+          "0.max_drop_v": 0.0022011640437237102,
+          "0.max_forward_v": 0.0016498209501222634,
+          "0.max_ground_v": 0.0005513430936014467,
+          "0.min_load_v": 3.297798835956276,
+          "0.peak_a_mm2": 19.257142857789585,
+          "0.peak_via_a": 0.13479999999964443,
+          "0.weighted_via_h": 6.341378858880568e-10,
+          "1.branches": 0,
+          "1.cost_v": 0.07065149648094549,
+          "1.delay_s": 2.06481341e-10,
+          "1.end_error_v": 0.0017158509563315327,
+          "1.excursion_fraction": 0.02088958955291332,
+          "1.extra_s": 2.8970336770674914e-18,
+          "1.eye_open_v": 1.7318170885147395,
+          "1.flight_over_edge": 0.206481341,
+          "1.load_gamma_dc": 0.9987383939033002,
+          "1.overshoot_v": 0.06893564552461395,
+          "1.r_dc_ohm": 0.09061456453240548,
+          "1.rise_s": 8.852042921229298e-10,
+          "1.series_ohm": 22.0,
+          "1.settle_s": 2.0065965373749973e-09,
+          "1.source_gamma": -0.09659580865586617,
+          "1.sum_c_f": 3.2712444141739892e-12,
+          "1.sum_l_h": 1.4049048171913216e-08,
+          "1.tail_vpp": 5.251779546355806e-06,
+          "1.undershoot_v": 0.0,
+          "1.z_max_ohm": 63.12012119986199,
+          "1.z_min_ohm": 63.12012119986199,
+          "2.effective_k_w": 44.22615386862267,
+          "2.loss_w": 0.22999999999999998,
+          "2.max_c": 40.17201538978321,
+          "2.rise_k": 10.172015389783212,
+          "3.all_interruptions": 25,
+          "3.loop_proxy_h": 6.896816892242014e-08,
+          "3.max_extra_um": 2303.2,
+          "3.ref_changes": 39,
+          "3.selected": 25,
+          "3.sum_proxy_mm2": 44.20629083184154,
+          "analog_max_um": 49962,
+          "analog_range_um": 19955,
+          "analysis": [
+            {
+              "level": 3,
+              "op": "power",
+              "status": "computed",
+              "trace": {
+                "conditions": "27e6f8a93711ca9727a25e0d99aa3439480fc7a78a614ba8281eed4dce5feb15",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 2,
+              "op": "signal",
+              "status": "computed",
+              "trace": {
+                "conditions": "b2e2a99f41ab01c80cdf97d1483a523903e05db8b2b37d15895224141d6253d0",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 3,
+              "op": "thermal",
+              "status": "computed",
+              "trace": {
+                "conditions": "8bf488f45732901b23118731367ba5c091e935d87e940c9364c34c1a9cac09a4",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 1,
+              "op": "return_path",
+              "status": "computed",
+              "trace": {
+                "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            }
+          ],
+          "body_gap_um": 900.0,
+          "bypass_span_um": 3729,
+          "changed_nets": 0,
+          "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+          "critical_um": 234505,
+          "detour": [
+            {
+              "extra_um": 5724,
+              "length_um": 24634,
+              "net": "DIR",
+              "vias": 2
+            },
+            {
+              "extra_um": 3232,
+              "length_um": 33087,
+              "net": "SWDIO",
+              "vias": 1
+            },
+            {
+              "extra_um": 2949,
+              "length_um": 30714,
+              "net": "SUM1",
+              "vias": 3
+            }
+          ],
+          "diff_um": 970,
+          "hpwl_um": 1226900,
+          "interruptions": 25,
+          "length_um": 1018547,
+          "manufacture": "review_required",
+          "max_tile_nets": 8,
+          "nodes": 23,
+          "penalty_um": 0,
+          "projected_tracks_ppm": 308500,
+          "ripped": 0,
+          "segments": 483,
+          "tile": [
+            1,
+            80000,
+            20000,
+            5000
+          ],
+          "vias": 110,
+          "worst_analog": "ADC3"
+        },
+        "us": 292895
+      },
+      {
+        "change": {
+          "reroute": [
+            "SWCLK"
+          ]
+        },
+        "cost": {
+          "attempts": 1,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 0,
+          "mode": "local",
+          "moved": 0,
+          "nodes": 727,
+          "plane_taps": 71,
+          "reused": 45,
+          "ripped": 0,
+          "rows": 792,
+          "same_segments": 0,
+          "searches": 1,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "delta": {
+          "electrical": false,
+          "fill": false,
+          "length_um": 0,
+          "nets": [],
+          "parts": [],
+          "removed_nets": [],
+          "removed_parts": [],
+          "rules": false,
+          "vias": 0
+        },
+        "id": 4,
+        "metrics": {
+          "0.loss_w": 0.0002635816234408234,
+          "0.max_drop_v": 0.0022011640437237102,
+          "0.max_forward_v": 0.0016498209501222634,
+          "0.max_ground_v": 0.0005513430936014467,
+          "0.min_load_v": 3.297798835956276,
+          "0.peak_a_mm2": 19.257142857789585,
+          "0.peak_via_a": 0.13479999999964443,
+          "0.weighted_via_h": 6.341378858880568e-10,
+          "1.branches": 0,
+          "1.cost_v": 0.07065149648094549,
+          "1.delay_s": 2.06481341e-10,
+          "1.end_error_v": 0.0017158509563315327,
+          "1.excursion_fraction": 0.02088958955291332,
+          "1.extra_s": 2.8970336770674914e-18,
+          "1.eye_open_v": 1.7318170885147395,
+          "1.flight_over_edge": 0.206481341,
+          "1.load_gamma_dc": 0.9987383939033002,
+          "1.overshoot_v": 0.06893564552461395,
+          "1.r_dc_ohm": 0.09061456453240548,
+          "1.rise_s": 8.852042921229298e-10,
+          "1.series_ohm": 22.0,
+          "1.settle_s": 2.0065965373749973e-09,
+          "1.source_gamma": -0.09659580865586617,
+          "1.sum_c_f": 3.2712444141739892e-12,
+          "1.sum_l_h": 1.4049048171913216e-08,
+          "1.tail_vpp": 5.251779546355806e-06,
+          "1.undershoot_v": 0.0,
+          "1.z_max_ohm": 63.12012119986199,
+          "1.z_min_ohm": 63.12012119986199,
+          "2.effective_k_w": 44.22615386862267,
+          "2.loss_w": 0.22999999999999998,
+          "2.max_c": 40.17201538978321,
+          "2.rise_k": 10.172015389783212,
+          "3.all_interruptions": 25,
+          "3.loop_proxy_h": 6.896816892242014e-08,
+          "3.max_extra_um": 2303.2,
+          "3.ref_changes": 39,
+          "3.selected": 25,
+          "3.sum_proxy_mm2": 44.20629083184154,
+          "analog_max_um": 49962,
+          "analog_range_um": 19955,
+          "analysis": [
+            {
+              "level": 3,
+              "op": "power",
+              "status": "computed",
+              "trace": {
+                "conditions": "27e6f8a93711ca9727a25e0d99aa3439480fc7a78a614ba8281eed4dce5feb15",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 2,
+              "op": "signal",
+              "status": "computed",
+              "trace": {
+                "conditions": "b2e2a99f41ab01c80cdf97d1483a523903e05db8b2b37d15895224141d6253d0",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 3,
+              "op": "thermal",
+              "status": "computed",
+              "trace": {
+                "conditions": "8bf488f45732901b23118731367ba5c091e935d87e940c9364c34c1a9cac09a4",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 1,
+              "op": "return_path",
+              "status": "computed",
+              "trace": {
+                "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            }
+          ],
+          "body_gap_um": 900.0,
+          "bypass_span_um": 3729,
+          "changed_nets": 0,
+          "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+          "critical_um": 234505,
+          "detour": [
+            {
+              "extra_um": 5724,
+              "length_um": 24634,
+              "net": "DIR",
+              "vias": 2
+            },
+            {
+              "extra_um": 3232,
+              "length_um": 33087,
+              "net": "SWDIO",
+              "vias": 1
+            },
+            {
+              "extra_um": 2949,
+              "length_um": 30714,
+              "net": "SUM1",
+              "vias": 3
+            }
+          ],
+          "diff_um": 970,
+          "hpwl_um": 1226900,
+          "interruptions": 25,
+          "length_um": 1018547,
+          "manufacture": "review_required",
+          "max_tile_nets": 8,
+          "nodes": 727,
+          "penalty_um": 0,
+          "projected_tracks_ppm": 308500,
+          "ripped": 0,
+          "segments": 483,
+          "tile": [
+            1,
+            80000,
+            20000,
+            5000
+          ],
+          "vias": 110,
+          "worst_analog": "ADC3"
+        },
+        "us": 285140
+      },
+      {
+        "change": {
+          "reroute": [
+            "TX"
+          ]
+        },
+        "cost": {
+          "attempts": 1,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 0,
+          "mode": "local",
+          "moved": 0,
+          "nodes": 2087,
+          "plane_taps": 71,
+          "reused": 45,
+          "ripped": 0,
+          "rows": 792,
+          "same_segments": 0,
+          "searches": 1,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "delta": {
+          "electrical": false,
+          "fill": false,
+          "length_um": 0,
+          "nets": [],
+          "parts": [],
+          "removed_nets": [],
+          "removed_parts": [],
+          "rules": false,
+          "vias": 0
+        },
+        "id": 5,
+        "metrics": {
+          "0.loss_w": 0.0002635816234408234,
+          "0.max_drop_v": 0.0022011640437237102,
+          "0.max_forward_v": 0.0016498209501222634,
+          "0.max_ground_v": 0.0005513430936014467,
+          "0.min_load_v": 3.297798835956276,
+          "0.peak_a_mm2": 19.257142857789585,
+          "0.peak_via_a": 0.13479999999964443,
+          "0.weighted_via_h": 6.341378858880568e-10,
+          "1.branches": 0,
+          "1.cost_v": 0.07065149648094549,
+          "1.delay_s": 2.06481341e-10,
+          "1.end_error_v": 0.0017158509563315327,
+          "1.excursion_fraction": 0.02088958955291332,
+          "1.extra_s": 2.8970336770674914e-18,
+          "1.eye_open_v": 1.7318170885147395,
+          "1.flight_over_edge": 0.206481341,
+          "1.load_gamma_dc": 0.9987383939033002,
+          "1.overshoot_v": 0.06893564552461395,
+          "1.r_dc_ohm": 0.09061456453240548,
+          "1.rise_s": 8.852042921229298e-10,
+          "1.series_ohm": 22.0,
+          "1.settle_s": 2.0065965373749973e-09,
+          "1.source_gamma": -0.09659580865586617,
+          "1.sum_c_f": 3.2712444141739892e-12,
+          "1.sum_l_h": 1.4049048171913216e-08,
+          "1.tail_vpp": 5.251779546355806e-06,
+          "1.undershoot_v": 0.0,
+          "1.z_max_ohm": 63.12012119986199,
+          "1.z_min_ohm": 63.12012119986199,
+          "2.effective_k_w": 44.22615386862267,
+          "2.loss_w": 0.22999999999999998,
+          "2.max_c": 40.17201538978321,
+          "2.rise_k": 10.172015389783212,
+          "3.all_interruptions": 25,
+          "3.loop_proxy_h": 6.896816892242014e-08,
+          "3.max_extra_um": 2303.2,
+          "3.ref_changes": 39,
+          "3.selected": 25,
+          "3.sum_proxy_mm2": 44.20629083184154,
+          "analog_max_um": 49962,
+          "analog_range_um": 19955,
+          "analysis": [
+            {
+              "level": 3,
+              "op": "power",
+              "status": "computed",
+              "trace": {
+                "conditions": "27e6f8a93711ca9727a25e0d99aa3439480fc7a78a614ba8281eed4dce5feb15",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 2,
+              "op": "signal",
+              "status": "computed",
+              "trace": {
+                "conditions": "b2e2a99f41ab01c80cdf97d1483a523903e05db8b2b37d15895224141d6253d0",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 3,
+              "op": "thermal",
+              "status": "computed",
+              "trace": {
+                "conditions": "8bf488f45732901b23118731367ba5c091e935d87e940c9364c34c1a9cac09a4",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 1,
+              "op": "return_path",
+              "status": "computed",
+              "trace": {
+                "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            }
+          ],
+          "body_gap_um": 900.0,
+          "bypass_span_um": 3729,
+          "changed_nets": 0,
+          "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+          "critical_um": 234505,
+          "detour": [
+            {
+              "extra_um": 5724,
+              "length_um": 24634,
+              "net": "DIR",
+              "vias": 2
+            },
+            {
+              "extra_um": 3232,
+              "length_um": 33087,
+              "net": "SWDIO",
+              "vias": 1
+            },
+            {
+              "extra_um": 2949,
+              "length_um": 30714,
+              "net": "SUM1",
+              "vias": 3
+            }
+          ],
+          "diff_um": 970,
+          "hpwl_um": 1226900,
+          "interruptions": 25,
+          "length_um": 1018547,
+          "manufacture": "review_required",
+          "max_tile_nets": 8,
+          "nodes": 2087,
+          "penalty_um": 0,
+          "projected_tracks_ppm": 308500,
+          "ripped": 0,
+          "segments": 483,
+          "tile": [
+            1,
+            80000,
+            20000,
+            5000
+          ],
+          "vias": 110,
+          "worst_analog": "ADC3"
+        },
+        "us": 255477
+      },
+      {
+        "change": {
+          "reroute": [
+            "DIR"
+          ]
+        },
+        "cost": {
+          "attempts": 1,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 0,
+          "mode": "local",
+          "moved": 0,
+          "nodes": 2047,
+          "plane_taps": 71,
+          "reused": 45,
+          "ripped": 0,
+          "rows": 792,
+          "same_segments": 0,
+          "searches": 1,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "delta": {
+          "electrical": false,
+          "fill": false,
+          "length_um": 0,
+          "nets": [],
+          "parts": [],
+          "removed_nets": [],
+          "removed_parts": [],
+          "rules": false,
+          "vias": 0
+        },
+        "id": 6,
+        "metrics": {
+          "0.loss_w": 0.0002635816234408234,
+          "0.max_drop_v": 0.0022011640437237102,
+          "0.max_forward_v": 0.0016498209501222634,
+          "0.max_ground_v": 0.0005513430936014467,
+          "0.min_load_v": 3.297798835956276,
+          "0.peak_a_mm2": 19.257142857789585,
+          "0.peak_via_a": 0.13479999999964443,
+          "0.weighted_via_h": 6.341378858880568e-10,
+          "1.branches": 0,
+          "1.cost_v": 0.07065149648094549,
+          "1.delay_s": 2.06481341e-10,
+          "1.end_error_v": 0.0017158509563315327,
+          "1.excursion_fraction": 0.02088958955291332,
+          "1.extra_s": 2.8970336770674914e-18,
+          "1.eye_open_v": 1.7318170885147395,
+          "1.flight_over_edge": 0.206481341,
+          "1.load_gamma_dc": 0.9987383939033002,
+          "1.overshoot_v": 0.06893564552461395,
+          "1.r_dc_ohm": 0.09061456453240548,
+          "1.rise_s": 8.852042921229298e-10,
+          "1.series_ohm": 22.0,
+          "1.settle_s": 2.0065965373749973e-09,
+          "1.source_gamma": -0.09659580865586617,
+          "1.sum_c_f": 3.2712444141739892e-12,
+          "1.sum_l_h": 1.4049048171913216e-08,
+          "1.tail_vpp": 5.251779546355806e-06,
+          "1.undershoot_v": 0.0,
+          "1.z_max_ohm": 63.12012119986199,
+          "1.z_min_ohm": 63.12012119986199,
+          "2.effective_k_w": 44.22615386862267,
+          "2.loss_w": 0.22999999999999998,
+          "2.max_c": 40.17201538978321,
+          "2.rise_k": 10.172015389783212,
+          "3.all_interruptions": 25,
+          "3.loop_proxy_h": 6.896816892242014e-08,
+          "3.max_extra_um": 2303.2,
+          "3.ref_changes": 39,
+          "3.selected": 25,
+          "3.sum_proxy_mm2": 44.20629083184154,
+          "analog_max_um": 49962,
+          "analog_range_um": 19955,
+          "analysis": [
+            {
+              "level": 3,
+              "op": "power",
+              "status": "computed",
+              "trace": {
+                "conditions": "27e6f8a93711ca9727a25e0d99aa3439480fc7a78a614ba8281eed4dce5feb15",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 2,
+              "op": "signal",
+              "status": "computed",
+              "trace": {
+                "conditions": "b2e2a99f41ab01c80cdf97d1483a523903e05db8b2b37d15895224141d6253d0",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 3,
+              "op": "thermal",
+              "status": "computed",
+              "trace": {
+                "conditions": "8bf488f45732901b23118731367ba5c091e935d87e940c9364c34c1a9cac09a4",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 1,
+              "op": "return_path",
+              "status": "computed",
+              "trace": {
+                "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            }
+          ],
+          "body_gap_um": 900.0,
+          "bypass_span_um": 3729,
+          "changed_nets": 0,
+          "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+          "critical_um": 234505,
+          "detour": [
+            {
+              "extra_um": 5724,
+              "length_um": 24634,
+              "net": "DIR",
+              "vias": 2
+            },
+            {
+              "extra_um": 3232,
+              "length_um": 33087,
+              "net": "SWDIO",
+              "vias": 1
+            },
+            {
+              "extra_um": 2949,
+              "length_um": 30714,
+              "net": "SUM1",
+              "vias": 3
+            }
+          ],
+          "diff_um": 970,
+          "hpwl_um": 1226900,
+          "interruptions": 25,
+          "length_um": 1018547,
+          "manufacture": "review_required",
+          "max_tile_nets": 8,
+          "nodes": 2047,
+          "penalty_um": 0,
+          "projected_tracks_ppm": 308500,
+          "ripped": 0,
+          "segments": 483,
+          "tile": [
+            1,
+            80000,
+            20000,
+            5000
+          ],
+          "vias": 110,
+          "worst_analog": "ADC3"
+        },
+        "us": 252118
+      },
+      {
+        "change": {
+          "reroute": [
+            "SWDIO"
+          ]
+        },
+        "cost": {
+          "attempts": 1,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 0,
+          "mode": "local",
+          "moved": 0,
+          "nodes": 408,
+          "plane_taps": 71,
+          "reused": 45,
+          "ripped": 0,
+          "rows": 792,
+          "same_segments": 0,
+          "searches": 1,
+          "spliced": [],
+          "total": 45,
+          "trimmed": 0
+        },
+        "delta": {
+          "electrical": false,
+          "fill": false,
+          "length_um": 0,
+          "nets": [],
+          "parts": [],
+          "removed_nets": [],
+          "removed_parts": [],
+          "rules": false,
+          "vias": 0
+        },
+        "id": 7,
+        "metrics": {
+          "0.loss_w": 0.0002635816234408234,
+          "0.max_drop_v": 0.0022011640437237102,
+          "0.max_forward_v": 0.0016498209501222634,
+          "0.max_ground_v": 0.0005513430936014467,
+          "0.min_load_v": 3.297798835956276,
+          "0.peak_a_mm2": 19.257142857789585,
+          "0.peak_via_a": 0.13479999999964443,
+          "0.weighted_via_h": 6.341378858880568e-10,
+          "1.branches": 0,
+          "1.cost_v": 0.07065149648094549,
+          "1.delay_s": 2.06481341e-10,
+          "1.end_error_v": 0.0017158509563315327,
+          "1.excursion_fraction": 0.02088958955291332,
+          "1.extra_s": 2.8970336770674914e-18,
+          "1.eye_open_v": 1.7318170885147395,
+          "1.flight_over_edge": 0.206481341,
+          "1.load_gamma_dc": 0.9987383939033002,
+          "1.overshoot_v": 0.06893564552461395,
+          "1.r_dc_ohm": 0.09061456453240548,
+          "1.rise_s": 8.852042921229298e-10,
+          "1.series_ohm": 22.0,
+          "1.settle_s": 2.0065965373749973e-09,
+          "1.source_gamma": -0.09659580865586617,
+          "1.sum_c_f": 3.2712444141739892e-12,
+          "1.sum_l_h": 1.4049048171913216e-08,
+          "1.tail_vpp": 5.251779546355806e-06,
+          "1.undershoot_v": 0.0,
+          "1.z_max_ohm": 63.12012119986199,
+          "1.z_min_ohm": 63.12012119986199,
+          "2.effective_k_w": 44.22615386862267,
+          "2.loss_w": 0.22999999999999998,
+          "2.max_c": 40.17201538978321,
+          "2.rise_k": 10.172015389783212,
+          "3.all_interruptions": 25,
+          "3.loop_proxy_h": 6.896816892242014e-08,
+          "3.max_extra_um": 2303.2,
+          "3.ref_changes": 39,
+          "3.selected": 25,
+          "3.sum_proxy_mm2": 44.20629083184154,
+          "analog_max_um": 49962,
+          "analog_range_um": 19955,
+          "analysis": [
+            {
+              "level": 3,
+              "op": "power",
+              "status": "computed",
+              "trace": {
+                "conditions": "27e6f8a93711ca9727a25e0d99aa3439480fc7a78a614ba8281eed4dce5feb15",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 2,
+              "op": "signal",
+              "status": "computed",
+              "trace": {
+                "conditions": "b2e2a99f41ab01c80cdf97d1483a523903e05db8b2b37d15895224141d6253d0",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 3,
+              "op": "thermal",
+              "status": "computed",
+              "trace": {
+                "conditions": "8bf488f45732901b23118731367ba5c091e935d87e940c9364c34c1a9cac09a4",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 1,
+              "op": "return_path",
+              "status": "computed",
+              "trace": {
+                "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+                "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+                "design": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            }
+          ],
+          "body_gap_um": 900.0,
+          "bypass_span_um": 3729,
+          "changed_nets": 0,
+          "copper": "04f561606d987d5ac90ea2f7f0bd18c6bf5560b0e1ba2226a3cd2d64b37b8ff0",
+          "critical_um": 234505,
+          "detour": [
+            {
+              "extra_um": 5724,
+              "length_um": 24634,
+              "net": "DIR",
+              "vias": 2
+            },
+            {
+              "extra_um": 3232,
+              "length_um": 33087,
+              "net": "SWDIO",
+              "vias": 1
+            },
+            {
+              "extra_um": 2949,
+              "length_um": 30714,
+              "net": "SUM1",
+              "vias": 3
+            }
+          ],
+          "diff_um": 970,
+          "hpwl_um": 1226900,
+          "interruptions": 25,
+          "length_um": 1018547,
+          "manufacture": "review_required",
+          "max_tile_nets": 8,
+          "nodes": 408,
+          "penalty_um": 0,
+          "projected_tracks_ppm": 308500,
+          "ripped": 0,
+          "segments": 483,
+          "tile": [
+            1,
+            80000,
+            20000,
+            5000
+          ],
+          "vias": 110,
+          "worst_analog": "ADC3"
+        },
+        "us": 303309
+      },
+      {
+        "change": {
+          "edits": [
+            {
+              "at_um": [
+                44625,
+                21250
+              ],
+              "id": "X0_RI",
+              "rot": 0
+            },
+            {
+              "at_um": [
+                43875,
+                24125
+              ],
+              "id": "X0_CM",
+              "rot": 180
+            }
+          ]
+        },
+        "cost": {
+          "attempts": 1,
+          "cached_rows": 792,
+          "cached_zones": 2,
+          "fill_reused": false,
+          "improved": 0,
+          "mode": "local",
+          "moved": 5,
+          "nodes": 138,
+          "plane_taps": 71,
+          "reused": 38,
+          "ripped": 0,
+          "rows": 792,
+          "same_segments": 474,
+          "searches": 7,
+          "spliced": [
+            "VCC",
+            "MID0",
+            "OUT0",
+            "REF0",
+            "SUM0",
+            "CLAMP0",
+            "GND"
+          ],
+          "total": 45,
+          "trimmed": 5
+        },
+        "delta": {
+          "electrical": false,
+          "fill": false,
+          "length_um": 1948,
+          "nets": [
+            "CLAMP0",
+            "GND",
+            "MID0",
+            "OUT0",
+            "REF0",
+            "SUM0",
+            "VCC"
+          ],
+          "parts": [
+            "X0_U",
+            "X0_CM",
+            "X0_RI",
+            "X0_RF",
+            "X0_CF"
+          ],
+          "removed_nets": [],
+          "removed_parts": [],
+          "rules": false,
+          "vias": 0
+        },
+        "id": 8,
+        "metrics": {
+          "0.loss_w": 0.00026358171281997604,
+          "0.max_drop_v": 0.00220116404372405,
+          "0.max_forward_v": 0.0016498209501236006,
+          "0.max_ground_v": 0.0005513430936004493,
+          "0.min_load_v": 3.297798835956276,
+          "0.peak_a_mm2": 19.25714285821745,
+          "0.peak_via_a": 0.13479999999868394,
+          "0.weighted_via_h": 6.341378858299449e-10,
+          "1.branches": 0,
+          "1.cost_v": 0.07065149648094549,
+          "1.delay_s": 2.06481341e-10,
+          "1.end_error_v": 0.0017158509563315327,
+          "1.excursion_fraction": 0.02088958955291332,
+          "1.extra_s": 2.8970336770674914e-18,
+          "1.eye_open_v": 1.7318170885147395,
+          "1.flight_over_edge": 0.206481341,
+          "1.load_gamma_dc": 0.9987383939033002,
+          "1.overshoot_v": 0.06893564552461395,
+          "1.r_dc_ohm": 0.09061456453240548,
+          "1.rise_s": 8.852042921229298e-10,
+          "1.series_ohm": 22.0,
+          "1.settle_s": 2.0065965373749973e-09,
+          "1.source_gamma": -0.09659580865586617,
+          "1.sum_c_f": 3.2712444141739892e-12,
+          "1.sum_l_h": 1.4049048171913216e-08,
+          "1.tail_vpp": 5.251779546355806e-06,
+          "1.undershoot_v": 0.0,
+          "1.z_max_ohm": 63.12012119986199,
+          "1.z_min_ohm": 63.12012119986199,
+          "2.effective_k_w": 44.22676220380129,
+          "2.loss_w": 0.22999999999999998,
+          "2.max_c": 40.172155306874295,
+          "2.rise_k": 10.172155306874297,
+          "3.all_interruptions": 25,
+          "3.loop_proxy_h": 6.896816892242014e-08,
+          "3.max_extra_um": 2303.2,
+          "3.ref_changes": 39,
+          "3.selected": 25,
+          "3.sum_proxy_mm2": 44.20629083184154,
+          "analog_max_um": 49962,
+          "analog_range_um": 19955,
+          "analysis": [
+            {
+              "level": 3,
+              "op": "power",
+              "status": "computed",
+              "trace": {
+                "conditions": "27e6f8a93711ca9727a25e0d99aa3439480fc7a78a614ba8281eed4dce5feb15",
+                "copper": "5be6476d69c9375fe0f5ff3b81ad8fb0287b7242bcc9f42d224dda794333ecb8",
+                "design": "77070482a07ca85b978b2a2343c544898b63e0ff961766da833be38a7aa0c8bc",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 2,
+              "op": "signal",
+              "status": "computed",
+              "trace": {
+                "conditions": "b2e2a99f41ab01c80cdf97d1483a523903e05db8b2b37d15895224141d6253d0",
+                "copper": "5be6476d69c9375fe0f5ff3b81ad8fb0287b7242bcc9f42d224dda794333ecb8",
+                "design": "77070482a07ca85b978b2a2343c544898b63e0ff961766da833be38a7aa0c8bc",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 3,
+              "op": "thermal",
+              "status": "computed",
+              "trace": {
+                "conditions": "8bf488f45732901b23118731367ba5c091e935d87e940c9364c34c1a9cac09a4",
+                "copper": "5be6476d69c9375fe0f5ff3b81ad8fb0287b7242bcc9f42d224dda794333ecb8",
+                "design": "77070482a07ca85b978b2a2343c544898b63e0ff961766da833be38a7aa0c8bc",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "level": 1,
+              "op": "return_path",
+              "status": "computed",
+              "trace": {
+                "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+                "copper": "5be6476d69c9375fe0f5ff3b81ad8fb0287b7242bcc9f42d224dda794333ecb8",
+                "design": "77070482a07ca85b978b2a2343c544898b63e0ff961766da833be38a7aa0c8bc",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            }
+          ],
+          "body_gap_um": 900.0,
+          "bypass_span_um": 3729,
+          "changed_nets": 7,
+          "copper": "5be6476d69c9375fe0f5ff3b81ad8fb0287b7242bcc9f42d224dda794333ecb8",
+          "critical_um": 234505,
+          "detour": [
+            {
+              "extra_um": 5724,
+              "length_um": 24634,
+              "net": "DIR",
+              "vias": 2
+            },
+            {
+              "extra_um": 3232,
+              "length_um": 33087,
+              "net": "SWDIO",
+              "vias": 1
+            },
+            {
+              "extra_um": 2949,
+              "length_um": 30714,
+              "net": "SUM1",
+              "vias": 3
+            }
+          ],
+          "diff_um": 970,
+          "hpwl_um": 1226775,
+          "interruptions": 25,
+          "length_um": 1020495,
+          "manufacture": "review_required",
+          "max_tile_nets": 8,
+          "nodes": 138,
+          "penalty_um": 0,
+          "projected_tracks_ppm": 308500,
+          "ripped": 0,
+          "segments": 496,
+          "tile": [
+            1,
+            80000,
+            20000,
+            5000
+          ],
+          "vias": 110,
+          "worst_analog": "ADC3"
+        },
+        "us": 313326
+      }
+    ],
+    "selected": 0,
+    "status": "review_required",
+    "us": 2580610,
+    "valid": 8
+  },
+  "alternative_inputs": {
+    "op": "compare",
+    "detail": true,
+    "physics": [
+      {
+        "detail": true,
+        "op": "power",
+        "pitch_um": 200,
+        "plating_um": 20,
+        "rails": [
+          {
+            "loads": [
+              {
+                "amps": 0.0125,
+                "pin": "U1.VDD_1",
+                "return": "U1.VSS_1"
+              },
+              {
+                "amps": 0.0125,
+                "pin": "U1.VDD_2",
+                "return": "U1.VSS_2"
+              },
+              {
+                "amps": 0.0125,
+                "pin": "U1.VDD_3",
+                "return": "U1.VSS_3"
+              },
+              {
+                "amps": 0.0125,
+                "pin": "U1.VDDA",
+                "return": "U1.VSSA"
+              },
+              {
+                "amps": 0.075,
+                "pin": "U3.VCC",
+                "return": "U3.GND"
+              },
+              {
+                "amps": 0.0034,
+                "pin": "R4.1",
+                "return": "D1.1"
+              },
+              {
+                "amps": 0.0034,
+                "pin": "R5.1",
+                "return": "U1.VSS_1"
+              },
+              {
+                "amps": 0.001,
+                "pin": "R1.1",
+                "return": "U1.VSS_2"
+              },
+              {
+                "amps": 0.0005,
+                "pin": "X0_U.VDD",
+                "return": "X0_U.VSS"
+              },
+              {
+                "amps": 0.0005,
+                "pin": "X1_U.VDD",
+                "return": "X1_U.VSS"
+              },
+              {
+                "amps": 0.0005,
+                "pin": "X2_U.VDD",
+                "return": "X2_U.VSS"
+              },
+              {
+                "amps": 0.0005,
+                "pin": "X3_U.VDD",
+                "return": "X3_U.VSS"
+              }
+            ],
+            "return": "U2.GND",
+            "source": "U2.OUT",
+            "volts": 3.3
+          }
+        ],
+        "temp_c": 40.0
+      },
+      {
+        "op": "signal",
+        "net": "SWCLK",
+        "driver_ohm": 30,
+        "load_ohm": 100000.0,
+        "load_f": 5e-12,
+        "swing_v": 3.3,
+        "rise_s": 1e-09,
+        "plating_um": 20,
+        "terms_ohm": [
+          22
+        ],
+        "ui_s": 2e-09
+      },
+      {
+        "op": "thermal",
+        "ambient_c": 30,
+        "h_w_m2k": 10,
+        "thermal_um": 3000,
+        "raster_um": 200,
+        "plating_um": 20,
+        "watts": {
+          "U1": 0.08,
+          "U2": 0.15
+        }
+      },
+      {
+        "op": "return_path"
+      }
+    ],
+    "objectives": [
+      "interruptions",
+      "length_um",
+      "vias"
+    ],
+    "candidates": [
+      {
+        "reroute": [
+          "ADC0"
+        ]
+      },
+      {
+        "reroute": [
+          "ADC2"
+        ]
+      },
+      {
+        "reroute": [
+          "LED1"
+        ]
+      },
+      {
+        "reroute": [
+          "SWCLK"
+        ]
+      },
+      {
+        "reroute": [
+          "TX"
+        ]
+      },
+      {
+        "reroute": [
+          "DIR"
+        ]
+      },
+      {
+        "reroute": [
+          "SWDIO"
+        ]
+      },
+      {
+        "edits": [
+          {
+            "id": "X0_RI",
+            "at_um": [
+              44625,
+              21250
+            ],
+            "rot": 0
+          },
+          {
+            "id": "X0_CM",
+            "at_um": [
+              43875,
+              24125
+            ],
+            "rot": 180
+          }
+        ]
+      }
+    ]
+  },
+  "alternative_wall": {
+    "ms": 2581.1361,
+    "in_bytes": 1527,
+    "out_bytes": 38672,
+    "ok": true,
+    "server_us": 2580610,
+    "delta": null
+  },
+  "commit": 5,
+  "rollback": true,
+  "peak": 31129600,
+  "stale_rejected": true,
+  "placement": [
+    {
+      "variant": 0,
+      "original_source": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+      "policy": "placement=escape",
+      "raw": "ea51efe9caf08a0bbe2264b0edf19793785a0f8b329b531ac4e4c4bede2ad9e3",
+      "changed": "031945b03d577a66a601634d5d1a229aa5e26bdc5eed511d6a4b30489bdc5215",
+      "previous": {
+        "result": {
+          "metrics": {
+            "drc_ns": 3297500,
+            "erc_ns": 1516300,
+            "fill_ns": 12723900,
+            "parse_ns": 7780100,
+            "placement_ns": 60725000,
+            "routing_ns": 194362400,
+            "total_ns": 281603600
+          },
+          "resource": {
+            "active_cells": 1026882,
+            "budget_bytes": 402653184,
+            "forecast_bytes": 33570422,
+            "terminals": 281
+          },
+          "result": {
+            "board": "acquisition",
+            "bypass_pairs": 16,
+            "checks": "connectivity+geometry",
+            "constraints": {
+              "hard": "pass",
+              "soft_penalty_um": 0
+            },
+            "cost": {
+              "attempts": 5,
+              "cached_rows": 0,
+              "cached_zones": 0,
+              "fill_reused": false,
+              "improved": 9,
+              "mode": "full",
+              "moved": 0,
+              "nodes": 322283,
+              "plane_taps": 71,
+              "reused": 0,
+              "ripped": 48,
+              "same_segments": 0,
+              "searches": 134,
+              "spliced": [],
+              "total": 45,
+              "trimmed": 0
+            },
+            "diagonals": 187,
+            "erc": "pass",
+            "layers": 4,
+            "length_um": 1018547,
+            "nets": 45,
+            "parts": 97,
+            "release": false,
+            "reused_nets": 0,
+            "status": "candidate",
+            "variant": 0,
+            "vias": 110,
+            "zones": 2
+          },
+          "seeded_nets": 0,
+          "status": "pass"
+        },
+        "cost": {
+          "ms": 289.2465000040829,
+          "peak_bytes": 26800128,
+          "output_bytes": 825,
+          "exit": 0
+        }
+      },
+      "default": {
+        "result": {
+          "metrics": {
+            "drc_ns": 2219400,
+            "erc_ns": 587800,
+            "fill_ns": 8249300,
+            "parse_ns": 4354100,
+            "placement_ns": 48272400,
+            "routing_ns": 185444700,
+            "total_ns": 249862300
+          },
+          "resource": {
+            "active_cells": 1026882,
+            "budget_bytes": 402653184,
+            "forecast_bytes": 33570422,
+            "terminals": 281
+          },
+          "result": {
+            "board": "acquisition",
+            "bypass_pairs": 16,
+            "checks": "connectivity+geometry",
+            "constraints": {
+              "hard": "pass",
+              "soft_penalty_um": 0
+            },
+            "cost": {
+              "attempts": 5,
+              "cached_rows": 0,
+              "cached_zones": 0,
+              "fill_reused": false,
+              "improved": 9,
+              "mode": "full",
+              "moved": 0,
+              "nodes": 322283,
+              "plane_taps": 71,
+              "reused": 0,
+              "ripped": 48,
+              "same_segments": 0,
+              "searches": 134,
+              "spliced": [],
+              "total": 45,
+              "trimmed": 0
+            },
+            "diagonals": 187,
+            "erc": "pass",
+            "layers": 4,
+            "length_um": 1018547,
+            "nets": 45,
+            "parts": 97,
+            "release": false,
+            "reused_nets": 0,
+            "status": "candidate",
+            "variant": 0,
+            "vias": 110,
+            "zones": 2
+          },
+          "seeded_nets": 0,
+          "status": "pass"
+        },
+        "cost": {
+          "ms": 274.01670001563616,
+          "peak_bytes": 26763264,
+          "output_bytes": 823,
+          "exit": 0
+        }
+      },
+      "escape": {
+        "result": {
+          "metrics": {
+            "drc_ns": 2063900,
+            "erc_ns": 577400,
+            "fill_ns": 9588000,
+            "parse_ns": 4160000,
+            "placement_ns": 47597200,
+            "routing_ns": 165136800,
+            "total_ns": 230165000
+          },
+          "resource": {
+            "active_cells": 1026882,
+            "budget_bytes": 402653184,
+            "forecast_bytes": 33570524,
+            "terminals": 281
+          },
+          "result": {
+            "board": "acquisition",
+            "bypass_pairs": 16,
+            "checks": "connectivity+geometry",
+            "constraints": {
+              "hard": "pass",
+              "soft_penalty_um": 0
+            },
+            "cost": {
+              "attempts": 7,
+              "cached_rows": 0,
+              "cached_zones": 0,
+              "fill_reused": false,
+              "improved": 11,
+              "mode": "full",
+              "moved": 0,
+              "nodes": 336751,
+              "plane_taps": 72,
+              "reused": 0,
+              "ripped": 44,
+              "same_segments": 0,
+              "searches": 130,
+              "spliced": [],
+              "total": 45,
+              "trimmed": 0
+            },
+            "diagonals": 184,
+            "erc": "pass",
+            "layers": 4,
+            "length_um": 1025677,
+            "nets": 45,
+            "parts": 97,
+            "release": false,
+            "reused_nets": 0,
+            "status": "candidate",
+            "variant": 0,
+            "vias": 101,
+            "zones": 2
+          },
+          "seeded_nets": 0,
+          "status": "pass"
+        },
+        "cost": {
+          "ms": 237.13329999009147,
+          "peak_bytes": 26910720,
+          "output_bytes": 824,
+          "exit": 0
+        }
+      },
+      "pcb": {
+        "analog_max_um": 46926,
+        "analog_range_um": 19080,
+        "body_gap_um": 900.0,
+        "bypass_span_um": 3875,
+        "changed_nets": 45,
+        "critical_um": 206003,
+        "detour": [
+          {
+            "extra_um": 6229,
+            "length_um": 44404,
+            "net": "NRST",
+            "vias": 2
+          },
+          {
+            "extra_um": 5044,
+            "length_um": 34874,
+            "net": "VIN",
+            "vias": 0
+          },
+          {
+            "extra_um": 3392,
+            "length_um": 28842,
+            "net": "DIR",
+            "vias": 3
+          }
+        ],
+        "diff_um": 1634,
+        "hpwl_um": 1224505,
+        "interruptions": 20,
+        "length_um": 1025677,
+        "max_tile_nets": 9,
+        "nodes": 336751,
+        "penalty_um": 0,
+        "projected_tracks_ppm": 302000,
+        "ripped": 44,
+        "segments": 471,
+        "tile": [
+          1,
+          75000,
+          25000,
+          5000
+        ],
+        "vias": 101,
+        "worst_analog": "ADC3"
+      },
+      "physical": {
+        "result": {
+          "cases": [
+            {
+              "compute_us": 196112,
+              "level": 3,
+              "metrics": {
+                "loop_ohm": null,
+                "loss_w": 0.0001923565255147422,
+                "max_drop_v": 0.0016651209877834806,
+                "max_forward_v": 0.0010129873738838613,
+                "max_ground_v": 0.0006521336138996193,
+                "min_load_v": 3.2983348790122164,
+                "peak_a_mm2": 19.257142857866658,
+                "peak_via_a": 0.13480000000126455,
+                "weighted_via_h": 6.336095259067748e-10
+              },
+              "model_error_bound": null,
+              "numeric": {
+                "balance_w": 1.7509865085640897e-16,
+                "iterations": 673,
+                "nodes": 29852,
+                "nonzero": 145918,
+                "reference_kcl_a": 4.664234276585688e-12,
+                "residual_a": 1.2631159636695506e-11
+              },
+              "op": "power",
+              "peak_at": [
+                "VCC",
+                1,
+                [
+                  69500,
+                  15500
+                ]
+              ],
+              "pitch_um": 200,
+              "plating_um": 20,
+              "reuse": {
+                "factors": 0,
+                "initials": 0,
+                "layers": 0,
+                "rebuilt": 8
+              },
+              "scope": "2.5D finite volumes, centre ports, bore collars, fixed loads, face-average density, refine for geometry error",
+              "status": "computed",
+              "temp_c": 40.0,
+              "trace": {
+                "conditions": "c98c52c654a0659859794e19c0032cc972894dc288cdc27464e80f5f922b7868",
+                "copper": "925e2e3c84fe5c2114c9980856ccd07cc374591e608300a67893abe65d41b742",
+                "design": "031945b03d577a66a601634d5d1a229aa5e26bdc5eed511d6a4b30489bdc5215",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              },
+              "worst_pin": "U3.8"
+            },
+            {
+              "action": "test chosen series resistor and compare the other edge",
+              "compared": 1,
+              "compute_us": 16729,
+              "elements": 68,
+              "eye_tail_error_v": 3.040483464999966e-08,
+              "frequency_hz": 0.0,
+              "level": 2,
+              "metrics": {
+                "branches": 0,
+                "cost_v": 0.05811981122244392,
+                "delay_s": 1.92859712e-10,
+                "end_error_v": 0.001717871661390813,
+                "excursion_fraction": 0.01709149683668276,
+                "extra_s": 3.653039740608547e-18,
+                "eye_open_v": 1.7366669197433264,
+                "fall_s": null,
+                "flight_over_edge": 0.192859712,
+                "load_gamma_dc": 0.9987383939033002,
+                "overshoot_v": 0.056401939561053105,
+                "r_dc_ohm": 0.08475246255275418,
+                "rise_s": 8.861294643003328e-10,
+                "series_ohm": 22.0,
+                "settle_s": 1.5544716719999969e-09,
+                "source_gamma": -0.09659580865586617,
+                "sum_c_f": 3.0554395648635328e-12,
+                "sum_l_h": 1.3189249346212855e-08,
+                "tail_vpp": 3.5206495407891225e-07,
+                "undershoot_v": 0.0,
+                "z_max_ohm": 63.12012119986199,
+                "z_min_ohm": 63.12012119986199
+              },
+              "model_error_bound": null,
+              "nodes": [
+                "n82625_31000_1",
+                "n81625_63250_1"
+              ],
+              "numeric": {
+                "iterations": 831,
+                "kcl_a": 1.4898491986002453e-12,
+                "kvl_v": 1.2878587085651816e-14,
+                "lu_hits": 812,
+                "nodes": 38,
+                "nonzero": 168,
+                "order": 57,
+                "scaled_residual": 2.32757526362657e-12,
+                "solves": 831
+              },
+              "op": "signal",
+              "ports": [
+                "U1.37",
+                "J2.4"
+              ],
+              "risk": "lower",
+              "scope": "segmented RLGC pi, ideal plane reference, centreline contacts, barrel partial L without delay, fixed loss frequency, modal gap if specified, no protocol compliance",
+              "status": "computed",
+              "trace": {
+                "conditions": "a7a11596f09ff93a1f019bf2a8e79687746a8556de466b3cdbd10d03c6d89c95",
+                "copper": "925e2e3c84fe5c2114c9980856ccd07cc374591e608300a67893abe65d41b742",
+                "design": "031945b03d577a66a601634d5d1a229aa5e26bdc5eed511d6a4b30489bdc5215",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "balance_w": 5.42343947529389e-14,
+              "compute_us": 32324,
+              "convected_w": 0.23000000000005422,
+              "flux_peak_w": [
+                [
+                  69117,
+                  13333,
+                  1
+                ],
+                [
+                  69117,
+                  13333,
+                  2
+                ],
+                0.08542225156961009
+              ],
+              "hotspot": [
+                69117,
+                13333,
+                1
+              ],
+              "level": 3,
+              "metrics": {
+                "effective_k_w": 44.931490220548525,
+                "loss_w": 0.22999999999999998,
+                "max_c": 40.33424275072616,
+                "rise_k": 10.33424275072616
+              },
+              "model_error_bound": null,
+              "numeric": {
+                "initial_inf": 0.15,
+                "iterations": 84,
+                "nodes": 3672,
+                "nonzero": 23228,
+                "residual_inf": 1.8617077009782518e-12
+              },
+              "op": "thermal",
+              "parts": {
+                "U1": {
+                  "board_c": 36.97591656016329
+                },
+                "U2": {
+                  "board_c": 40.33424275072616
+                }
+              },
+              "power_w": {
+                "copper": -0.0,
+                "devices": 0.22999999999999998
+              },
+              "scope": "steady homogenized Cu-area sheet, point heat into top cell, two-face convection, insulated edges, no airflow or radiation, refine for geometry error",
+              "sink_w": 0.0,
+              "status": "computed",
+              "trace": {
+                "conditions": "9452a679b834b28813afe2c3d18eef649d6b3ad8b7f56f0ff2d20ca0708aaa37",
+                "copper": "925e2e3c84fe5c2114c9980856ccd07cc374591e608300a67893abe65d41b742",
+                "design": "031945b03d577a66a601634d5d1a229aa5e26bdc5eed511d6a4b30489bdc5215",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            },
+            {
+              "alternate_region_paths": 0,
+              "classification": {
+                "check_reroute": 2,
+                "nearby": 18
+              },
+              "compute_us": 2723,
+              "cuts": [
+                {
+                  "a": [
+                    56625,
+                    22250
+                  ],
+                  "action": "check_reroute",
+                  "b": [
+                    55875,
+                    21500
+                  ],
+                  "excess_um": 2682.8,
+                  "layer": 1,
+                  "loop_proxy_h": 1.0372354507424522e-08,
+                  "near_via_um": null,
+                  "net": "OUT0",
+                  "path_um": 3814.0,
+                  "reason": "ground_path",
+                  "ref": 2,
+                  "reference_net": "GND",
+                  "trials": [
+                    [
+                      "GND",
+                      "connected"
+                    ]
+                  ]
+                },
+                {
+                  "a": [
+                    81625,
+                    41500
+                  ],
+                  "action": "check_reroute",
+                  "b": [
+                    81625,
+                    59000
+                  ],
+                  "excess_um": 1014.0,
+                  "layer": 4,
+                  "loop_proxy_h": 7.938804635621409e-08,
+                  "near_via_um": 8338.540040078959,
+                  "net": "SWCLK",
+                  "path_um": 19014.0,
+                  "reason": "supply_needs_ac_return",
+                  "ref": 3,
+                  "reference_net": "VCC",
+                  "trials": [
+                    [
+                      "VCC",
+                      "connected"
+                    ]
+                  ]
+                },
+                {
+                  "a": [
+                    76500,
+                    28250
+                  ],
+                  "action": "nearby",
+                  "b": [
+                    74250,
+                    28250
+                  ],
+                  "excess_um": 282.8,
+                  "layer": 4,
+                  "loop_proxy_h": 5.0384862978273105e-09,
+                  "near_via_um": null,
+                  "net": "ADC3",
+                  "path_um": 2682.8,
+                  "reason": "supply_needs_ac_return",
+                  "ref": 3,
+                  "reference_net": "VCC",
+                  "trials": [
+                    [
+                      "VCC",
+                      "connected"
+                    ]
+                  ]
+                }
+              ],
+              "electrical_risk": "unknown",
+              "level": 1,
+              "metrics": {
+                "all_interruptions": 20,
+                "loop_proxy_h": 7.938804635621409e-08,
+                "max_extra_um": 2682.8,
+                "ref_changes": 29,
+                "selected": 20,
+                "sum_proxy_mm2": 34.0778267744992
+              },
+              "model_error_bound": null,
+              "op": "return_path",
+              "reasons": {
+                "ground_path": 11,
+                "supply_needs_ac_return": 9
+              },
+              "scope": "all geometric cuts, nearest available contacts within 6 pixels, 8-way copper paths <=5 mm excess. Extra distance area and wide-plate L are screening proxies only. Separate copper nets never joined. Supply as AC reference unverified. No current distribution or waveform.",
+              "status": "computed",
+              "trace": {
+                "conditions": "c4b93cd83a5e85aea0f3c81bf1c45bb542a3ed145b15e688ce81ae06b576229f",
+                "copper": "925e2e3c84fe5c2114c9980856ccd07cc374591e608300a67893abe65d41b742",
+                "design": "031945b03d577a66a601634d5d1a229aa5e26bdc5eed511d6a4b30489bdc5215",
+                "engine": "0.18.0",
+                "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+              }
+            }
+          ],
+          "compute_us": 247944,
+          "op": "batch",
+          "status": "computed"
+        },
+        "cost": {
+          "ms": 524.1144000028726,
+          "peak_bytes": 26828800,
+          "output_bytes": 5933,
+          "exit": 0
+        }
+      },
+      "manufacturing": {
+        "cost_conversion_micro_usd": 67700000,
+        "dfa": {
+          "checks": 3742,
+          "counts": {
+            "unknown": 9,
+            "warning": 53
+          },
+          "worst_um": [
+            "assembly_gap",
+            750
+          ]
+        },
+        "dfm": {
+          "checks": 42888,
+          "counts": {
+            "unknown": 3
+          },
+          "worst_um": [
+            "mask_bridge",
+            0
+          ]
+        },
+        "dft": {
+          "accessible": 16,
+          "coverage_ppm": 1000000,
+          "electrical_coverage": null,
+          "functional": null,
+          "network_count": 45,
+          "new_pad_bbox_um2": 23040000,
+          "point_count": 16,
+          "required": 16,
+          "structural": null
+        },
+        "elapsed_us": 32368,
+        "factory_review_required": true,
+        "first": {
+          "actual": null,
+          "at_um": null,
+          "auto": false,
+          "impact": "board",
+          "layer": null,
+          "margin": null,
+          "net": null,
+          "object": null,
+          "repair": "specify surface finish",
+          "required": null,
+          "rule": "finish",
+          "severity": "unknown",
+          "source": "profile.json#/source + rules-011"
+        },
+        "hardware_verified": false,
+        "package": {
+          "cam_verified": false,
+          "files": 42,
+          "status": "candidate"
+        },
+        "panel": {
+          "count": 1,
+          "production": 1,
+          "size": [
+            100000,
+            80000
+          ]
+        },
+        "primitives": 3866,
+        "profile": "economy",
+        "repairable": 52,
+        "reuse_base": false,
+        "reuse_copper": false,
+        "status": "review_required",
+        "version": "2026.12.13.1"
+      },
+      "verify": {
+        "factory_review_required": true,
+        "files": 42,
+        "independent_cam": false,
+        "status": "exact_replay"
+      },
+      "independent": {
+        "contact_edges": 2358,
+        "verified_nets": 77,
+        "barrels": 131,
+        "unit_count": 1,
+        "layers": 4,
+        "placements": 81,
+        "probes": 16,
+        "drills": 135,
+        "primitives": 3866,
+        "board": "031945b03d577a66a601634d5d1a229aa5e26bdc5eed511d6a4b30489bdc5215",
+        "cam_verified": true,
+        "scope": "decoded 0.11 subset, nominal connectivity; no fabrication approval"
+      }
+    }
+  ]
+}

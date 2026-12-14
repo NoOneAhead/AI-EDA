@@ -29,7 +29,7 @@ pub(crate) fn override_source(source: &str, poses: &BTreeMap<String, (Pt, i32)>)
     for (id, (at, r)) in poses {
         out.push_str(&format!("pose {id} = {}mm,{}mm,{r}\n", mm(at.0), mm(at.1)))
     }
-    if out.len() > 131072 {
+    if out.len() > crate::lang::SOURCE_BYTES {
         return Err("E_LIMIT pose source too large".into());
     }
     Ok(out)
@@ -115,6 +115,80 @@ fn validate_moved(b: &Board, changed: &BTreeSet<String>) -> Res<()> {
         }
     }
     Ok(())
+}
+// Keep existing locks and explicit poses. Move only an automatic neighbour
+// responsible for an actual conflict. Every trial rechecks all touched parts.
+fn legalize(b: &mut Board, seen: &mut BTreeSet<String>, source: &str, budget: &mut usize) -> bool {
+    let Err(cause) = validate_moved(b, seen) else {
+        return true;
+    };
+    if *budget == 0 {
+        return false;
+    }
+    let mut words = cause.split_whitespace();
+    if !matches!(words.next(), Some("E_OVERLAP" | "E_GAP")) {
+        return false;
+    }
+    let Some(id) = words.nth(1).and_then(|s| s.split('.').next()) else {
+        return false;
+    };
+    if seen.contains(id)
+        || !matches!(b.poses.get(id), Some(Placement::Auto(..)))
+        || source.lines().any(|s| {
+            s.trim()
+                .strip_prefix("pose ")
+                .and_then(|s| s.split_once('='))
+                .is_some_and(|(name, _)| name.trim() == id)
+        })
+    {
+        return false;
+    }
+    let Some(i) = b.parts.iter().position(|p| p.id == id) else {
+        return false;
+    };
+    let origin = b.parts[i].center;
+    let pads = b
+        .pads
+        .iter()
+        .enumerate()
+        .filter(|(_, p)| p.id.split_once('.').is_some_and(|(n, _)| n == id))
+        .map(|(k, p)| (k, p.at))
+        .collect::<Vec<_>>();
+    let g = b.rules.grid;
+    seen.insert(id.to_owned());
+    let mut shifts = vec![];
+    for x in -8..=8 {
+        for y in -8..=8 {
+            let v = Pt(x * g, y * g);
+            if x != 0 || y != 0 {
+                shifts.push((v.d2(Pt(0, 0)), v))
+            }
+        }
+    }
+    shifts.sort_unstable();
+    for (_, v) in shifts {
+        if *budget == 0 {
+            break;
+        }
+        let at = origin.plus(v);
+        if place::validate_lock(&b.parts[i], &b.poses[id], at, b.parts[i].rot).is_err() {
+            continue;
+        }
+        *budget -= 1;
+        b.parts[i].center = at;
+        for &(k, p) in &pads {
+            b.pads[k].at = p.plus(v)
+        }
+        if legalize(b, seen, source, budget) {
+            return true;
+        }
+    }
+    seen.remove(id);
+    b.parts[i].center = origin;
+    for (k, p) in pads {
+        b.pads[k].at = p
+    }
+    false
 }
 fn tuple(v: &Value) -> Res<Pt> {
     let a = v
@@ -233,7 +307,7 @@ impl Snapshot {
                 mode = "logic"
             }
         }
-        if validate_moved(&b, &seen).is_err() {
+        if !legalize(&mut b, &mut seen, &code, &mut 96) {
             b = lang::parse(&code)?;
             mode = "relayout"
         }
@@ -242,8 +316,12 @@ impl Snapshot {
         }
         b.electrical.enforce()?;
         let mut d = route::solve(b, Some(&self.d))?;
-        d.work.mode = mode;
-        d.work.moved = poses.len();
+        d.work.mode = if d.reused == 0 && d.work.ripped > 0 {
+            "global_reroute"
+        } else {
+            mode
+        };
+        d.work.moved = seen.len();
         Ok(Self { code, d })
     }
     pub fn diff(&self, old: &Self) -> Value {
@@ -281,7 +359,13 @@ impl Snapshot {
     }
     pub fn cost(&self) -> Value {
         let w = &self.d.work;
-        json!({"mode":w.mode,"cached_zones":w.cached_zones,"plane_taps":w.plane_taps,"trimmed":w.trimmed,"improved":w.improved,"moved":w.moved,"reused":self.d.reused,"total":self.d.routes.len(),"searches":w.rerouted.len(),"nodes":w.expanded,"attempts":w.attempts,"ripped":w.ripped,"fill_reused":w.fill_reused,"cached_rows":w.cached_rows,"spliced":w.spliced,"same_segments":w.same_segments})
+        let mut cost = json!({"mode":w.mode,"cached_zones":w.cached_zones,"plane_taps":w.plane_taps,"trimmed":w.trimmed,"improved":w.improved,"moved":w.moved,"reused":self.d.reused,"total":self.d.routes.len(),"searches":w.rerouted.len(),"nodes":w.expanded,"attempts":w.attempts,"ripped":w.ripped,"fill_reused":w.fill_reused,"cached_rows":w.cached_rows,"spliced":w.spliced,"same_segments":w.same_segments});
+        if w.mode != "full" {
+            cost["rows"] = json!(
+                self.d.scan.rows.len() + self.d.regions.iter().map(|z| z.rows.len()).sum::<usize>()
+            );
+        }
+        cost
     }
 }
 pub fn error(msg: &str) -> Value {

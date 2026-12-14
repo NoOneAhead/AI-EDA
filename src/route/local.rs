@@ -10,11 +10,10 @@ fn cells(s: Shape, pad: i32) -> impl Iterator<Item = (i32, i32)> {
 }
 pub(super) fn direct(b: &Board) -> BTreeMap<String, Route> {
     let mut routes = BTreeMap::new();
-    if b.nets.len() < 256
-        || !b.stack.paths.is_empty()
+    if b.nets.len() < 128
+        || b.stack.paths.values().any(|p| p.reference.is_some())
         || b.stack.count() != 2
         || b.pour.is_some()
-        || !b.constraints.keep.is_empty()
     {
         return routes;
     }
@@ -34,6 +33,7 @@ pub(super) fn direct(b: &Board) -> BTreeMap<String, Route> {
     for (net, ids) in &b.nets {
         let &[a, z] = ids.as_slice() else { continue };
         if !b.allowed(net, 1)
+            || b.stack.paths.contains_key(net)
             || b.constraints.related(net).any(|_| true)
             || b.pads[a].face != 1
             || b.pads[z].face != 1
@@ -55,7 +55,8 @@ pub(super) fn direct(b: &Board) -> BTreeMap<String, Route> {
                 vias: vec![],
             };
             let clear = r.copper(b, net).all(|(s, _)| {
-                s.inside(b.size, b.rules.edge)
+                !b.constraints.blocked(s, false)
+                    && s.inside(b.size, b.rules.edge)
                     && b.mech.clear(s, b.rules.edge, false)
                     && cells(s, gap).all(|key| {
                         bins.get(&key).is_none_or(|bucket| {

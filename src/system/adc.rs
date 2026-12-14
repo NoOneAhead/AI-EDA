@@ -114,7 +114,7 @@ pub(super) fn calculate(p: &V, state: &V, spec: &V, fw: &V) -> Res<V> {
             if sweep == 1 {
                 let y = code(held, v);
                 codes.push(y);
-                scan.push(json!({"channel":j,"rank":rank,"pin":fw["adc"][j]["pin"],"input_v":vin,"protected_v":vin+(mid-vin)*source/(47000.+source),"goal_v":goal,"prior_hold_v":prev,"start_us":1e6*(2./freq+(rank*count) as f64*conv),"pin_error_v":x,"first_error_v":first,"held_v":held,"code":y,"quant_v":y as f64*lsb-held}))
+                scan.push(json!({"channel":j,"physical":fw["adc"][j]["channel"],"rank":rank,"pin":fw["adc"][j]["pin"],"input_v":vin,"protected_v":vin+(mid-vin)*source/(47000.+source),"goal_v":goal,"prior_hold_v":prev,"start_us":1e6*(2./freq+(rank*count) as f64*conv),"pin_error_v":x,"first_error_v":first,"held_v":held,"code":y,"quant_v":y as f64*lsb-held}))
             }
         }
     }
