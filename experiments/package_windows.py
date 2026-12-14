@@ -242,7 +242,7 @@ def package(dest):
     root = Path('output/v0.21.0')
     manifest = read('inventory.json')
     check = read('verification.json')
-    assert current_engine == manifest['engine'] == check['engine'] == read('cases.json')['engine']
+    assert '166a6fda2ea2bcb14860b78d6803e397b89ccb24ddf80ea34e5bd3b7a3092705' == manifest['engine'] == check['engine'] == read('cases.json')['engine']
     assert check['passed'] == check['total'] == 468 and check['v020'] == 336
     assert check['rust_debug'] == check['rust_release'] >= 198
     assert check['measured'] is False and check['engineering_release'] is False
@@ -262,6 +262,19 @@ def package(dest):
     patterns.extend(['output/v0.21.0/inventory.json', 'experiments/*_021.py', 'knowledge/data21/*.json',
                      'examples/component21/*.json', 'examples/component21/*.board',
                      'library/components/index.sqlite', 'library/components/index.sha256', 'library/components/pack.json'])
+    root = Path('output/v0.22.0')
+    manifest = read('inventory.json')
+    assert current_engine == manifest['engine'] == read('cases.json')['engine']
+    assert not read('cases.json')['failures'] and read('cases.json')['total'] >= 200
+    assert read('freeze-before.json') == read('freeze-after.json')
+    assert read('regression21.json')['passed'] == 468
+    assert sorted(manifest['files']) == sorted(p.relative_to(ROOT/root).as_posix() for p in (ROOT/root).rglob('*') if p.is_file() and p.name!='inventory.json')
+    for name, expected in manifest['files'].items():
+        assert not Path(name).is_absolute() and '..' not in Path(name).parts
+        assert hashlib.sha256((ROOT/root/name).read_bytes()).hexdigest() == expected
+        patterns.append((root/name).as_posix())
+    patterns.extend(['output/v0.22.0/inventory.json','examples/hdi/*.json','experiments/*_022.py',
+                     'library/hdi/index.json','library/hdi/index.sha256','knowledge/data22/*.json'])
     for pattern in patterns:
         paths = list(ROOT.glob(pattern))
         if not paths:
@@ -302,6 +315,17 @@ def smoke(archive, work):
     em = bundle / 'output/v0.19.0'
     def field(q):
         return json.loads(run(exe, 'field', json.dumps(q)))
+    root22 = bundle / 'output/v0.22.0'
+    for key in 'ABCE':
+        report = json.loads((root22/key/'verified.json').read_bytes())
+        assert report['status']=='consistent' and not report['qualified']
+        folder = work / ('hdi-' + key)
+        r = json.loads(run(exe, 'hdi', root22/key/'solve.json', '--out', folder))
+        assert r['ok'] and r['nets']==report['nets'] and r['escaped_confirmed']==r['balls']
+        assert (folder/'manifest.json').read_bytes() == (root22/key/'cam/manifest.json').read_bytes()
+        for file, digest in json.loads((folder/'manifest.json').read_bytes()).items():
+            assert hashlib.sha256((folder/file).read_bytes()).hexdigest()==digest
+    print('Four HDI candidates replayed from isolated Windows x64 archive with identical CAM')
     root21 = bundle / 'output/v0.21.0'
     def component(**q):
         return json.loads(run(exe, 'component', json.dumps(q)))

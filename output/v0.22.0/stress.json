@@ -1,0 +1,4769 @@
+[
+ {
+  "layers": 4,
+  "perf": {
+   "bytes": 621,
+   "elapsed_ms": 79.002,
+   "exit": 0,
+   "peak_sampled": 11284480
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 64,
+   "blocked_moves": {
+    "1": 4915,
+    "2": 1284,
+    "3": 739,
+    "4": 13448
+   },
+   "connected": 43,
+   "erc": true,
+   "escaped_confirmed": 43,
+   "expanded": 38382,
+   "failure": "budget U1.B5 L2 29100,20100",
+   "geometry_drc": true,
+   "key": "1359947bb171782b9d5c600d09ed4d95698fad605f4739092800afc9cadf4803",
+   "laser": 0,
+   "layer_um": [
+    42811,
+    0,
+    0,
+    39313
+   ],
+   "length_um": 82124,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 64,
+   "ok": false,
+   "open": [
+    "S0_B5",
+    "S0_C4",
+    "S0_C5",
+    "S0_C7",
+    "S0_D2",
+    "S0_D3",
+    "S0_D4",
+    "S0_D5"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    15,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 61656,
+   "selected": 0,
+   "stack": 4,
+   "strategy": "peripheral",
+   "via": 15
+  },
+  "type": "8"
+ },
+ {
+  "layers": 6,
+  "perf": {
+   "bytes": 632,
+   "elapsed_ms": 88.175,
+   "exit": 0,
+   "peak_sampled": 11329536
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 64,
+   "blocked_moves": {
+    "1": 4805,
+    "2": 969,
+    "3": 452,
+    "4": 135,
+    "6": 11228
+   },
+   "connected": 42,
+   "erc": true,
+   "escaped_confirmed": 42,
+   "expanded": 36421,
+   "failure": "budget U1.B4 L5 28900,21900",
+   "geometry_drc": true,
+   "key": "6aae4f2d5daeb8547d4bcb75df4416b1ab4b84bd67d55b9e0cd17d4df2c01f22",
+   "laser": 0,
+   "layer_um": [
+    42245,
+    0,
+    0,
+    0,
+    0,
+    39939
+   ],
+   "length_um": 82184,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 64,
+   "ok": false,
+   "open": [
+    "S0_B4",
+    "S0_B6",
+    "S0_C2",
+    "S0_C4",
+    "S0_C5",
+    "S0_D3",
+    "S0_D4",
+    "S0_D5"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    14,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 71642,
+   "selected": 0,
+   "stack": 6,
+   "strategy": "peripheral",
+   "via": 14
+  },
+  "type": "8"
+ },
+ {
+  "layers": 8,
+  "perf": {
+   "bytes": 636,
+   "elapsed_ms": 90.234,
+   "exit": 0,
+   "peak_sampled": 11444224
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 64,
+   "blocked_moves": {
+    "1": 4785,
+    "2": 971,
+    "3": 452,
+    "4": 135,
+    "8": 11227
+   },
+   "connected": 42,
+   "erc": true,
+   "escaped_confirmed": 42,
+   "expanded": 36441,
+   "failure": "budget U1.B4 L6 28300,21900",
+   "geometry_drc": true,
+   "key": "d6fb68c23d18eeadad2c3ccca567b6ec7724ba741d0ece60750d22b6987819c3",
+   "laser": 0,
+   "layer_um": [
+    42245,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    39939
+   ],
+   "length_um": 82184,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 64,
+   "ok": false,
+   "open": [
+    "S0_B4",
+    "S0_B6",
+    "S0_C2",
+    "S0_C4",
+    "S0_C5",
+    "S0_D3",
+    "S0_D4",
+    "S0_D5"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    14,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 74216,
+   "selected": 0,
+   "stack": 8,
+   "strategy": "peripheral",
+   "via": 14
+  },
+  "type": "8"
+ },
+ {
+  "layers": 10,
+  "perf": {
+   "bytes": 642,
+   "elapsed_ms": 92.037,
+   "exit": 0,
+   "peak_sampled": 11517952
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 64,
+   "blocked_moves": {
+    "1": 4795,
+    "10": 11227,
+    "2": 977,
+    "3": 452,
+    "4": 135
+   },
+   "connected": 42,
+   "erc": true,
+   "escaped_confirmed": 42,
+   "expanded": 36481,
+   "failure": "budget U1.B4 L6 28300,21900",
+   "geometry_drc": true,
+   "key": "f1664ae7536bedd3f99c4f13ec5eb824be65f57027c14f2dcb81472653b5c0f3",
+   "laser": 0,
+   "layer_um": [
+    42245,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    39939
+   ],
+   "length_um": 82184,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 64,
+   "ok": false,
+   "open": [
+    "S0_B4",
+    "S0_B6",
+    "S0_C2",
+    "S0_C4",
+    "S0_C5",
+    "S0_D3",
+    "S0_D4",
+    "S0_D5"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    14,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 81402,
+   "selected": 0,
+   "stack": 10,
+   "strategy": "peripheral",
+   "via": 14
+  },
+  "type": "8"
+ },
+ {
+  "layers": 12,
+  "perf": {
+   "bytes": 646,
+   "elapsed_ms": 90.202,
+   "exit": 0,
+   "peak_sampled": 11587584
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 64,
+   "blocked_moves": {
+    "1": 4776,
+    "12": 11227,
+    "2": 977,
+    "3": 452,
+    "4": 135
+   },
+   "connected": 42,
+   "erc": true,
+   "escaped_confirmed": 42,
+   "expanded": 36481,
+   "failure": "budget U1.B4 L6 28300,21900",
+   "geometry_drc": true,
+   "key": "832584784c579d35c43466e0fff550ee04b5fad3a19e076e47dbe694932e4dad",
+   "laser": 0,
+   "layer_um": [
+    42245,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    39939
+   ],
+   "length_um": 82184,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 64,
+   "ok": false,
+   "open": [
+    "S0_B4",
+    "S0_B6",
+    "S0_C2",
+    "S0_C4",
+    "S0_C5",
+    "S0_D3",
+    "S0_D4",
+    "S0_D5"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    14,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 79883,
+   "selected": 0,
+   "stack": 12,
+   "strategy": "peripheral",
+   "via": 14
+  },
+  "type": "8"
+ },
+ {
+  "layers": 4,
+  "perf": {
+   "bytes": 631,
+   "elapsed_ms": 231.308,
+   "exit": 0,
+   "peak_sampled": 11862016
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 144,
+   "blocked_moves": {
+    "1": 11295,
+    "2": 6363,
+    "3": 2130,
+    "4": 61975
+   },
+   "connected": 70,
+   "erc": true,
+   "escaped_confirmed": 70,
+   "expanded": 112717,
+   "failure": "budget U1.B10 L4 31800,22900",
+   "geometry_drc": true,
+   "key": "dcbddb7fd48d438d7ed3da582f6ccd9c8aa098edbd1b1673fc17b52923d0b397",
+   "laser": 0,
+   "layer_um": [
+    71484,
+    0,
+    0,
+    72214
+   ],
+   "length_um": 143698,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 144,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B5",
+    "S0_B9",
+    "S0_C10",
+    "S0_C3",
+    "S0_C5",
+    "S0_C6",
+    "S0_C7"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    26,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 218881,
+   "selected": 0,
+   "stack": 4,
+   "strategy": "peripheral",
+   "via": 26
+  },
+  "type": "12"
+ },
+ {
+  "layers": 6,
+  "perf": {
+   "bytes": 650,
+   "elapsed_ms": 422.773,
+   "exit": 0,
+   "peak_sampled": 12050432
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 144,
+   "blocked_moves": {
+    "1": 13602,
+    "2": 4977,
+    "3": 1717,
+    "4": 476,
+    "5": 39,
+    "6": 49083
+   },
+   "connected": 67,
+   "erc": true,
+   "escaped_confirmed": 67,
+   "expanded": 109816,
+   "failure": "budget U1.B10 L5 31000,23500",
+   "geometry_drc": true,
+   "key": "77d0f7d22336832dc2dcb40af82270420d7af699d2ef43f8f535f701436ab78d",
+   "laser": 0,
+   "layer_um": [
+    69786,
+    0,
+    0,
+    0,
+    0,
+    69401
+   ],
+   "length_um": 139187,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 144,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B5",
+    "S0_B6",
+    "S0_B8",
+    "S0_B9",
+    "S0_C10",
+    "S0_C2",
+    "S0_C3"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    23,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 259187,
+   "selected": 0,
+   "stack": 6,
+   "strategy": "peripheral",
+   "via": 23
+  },
+  "type": "12"
+ },
+ {
+  "layers": 8,
+  "perf": {
+   "bytes": 654,
+   "elapsed_ms": 415.012,
+   "exit": 0,
+   "peak_sampled": 12201984
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 144,
+   "blocked_moves": {
+    "1": 13493,
+    "2": 4978,
+    "3": 1723,
+    "4": 476,
+    "5": 39,
+    "8": 48957
+   },
+   "connected": 67,
+   "erc": true,
+   "escaped_confirmed": 67,
+   "expanded": 109841,
+   "failure": "budget U1.B10 L5 31000,23500",
+   "geometry_drc": true,
+   "key": "b7a2f1750980c205d8e86c9a63beb42129adea5de7aa56d0d88de4c4fcdc9650",
+   "laser": 0,
+   "layer_um": [
+    69786,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    69401
+   ],
+   "length_um": 139187,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 144,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B5",
+    "S0_B6",
+    "S0_B8",
+    "S0_B9",
+    "S0_C10",
+    "S0_C2",
+    "S0_C3"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    23,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 282540,
+   "selected": 0,
+   "stack": 8,
+   "strategy": "peripheral",
+   "via": 23
+  },
+  "type": "12"
+ },
+ {
+  "layers": 10,
+  "perf": {
+   "bytes": 660,
+   "elapsed_ms": 270.927,
+   "exit": 0,
+   "peak_sampled": 12300288
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 144,
+   "blocked_moves": {
+    "1": 13432,
+    "10": 48949,
+    "2": 4983,
+    "3": 1725,
+    "4": 476,
+    "5": 39
+   },
+   "connected": 67,
+   "erc": true,
+   "escaped_confirmed": 67,
+   "expanded": 109876,
+   "failure": "budget U1.B10 L5 31000,23500",
+   "geometry_drc": true,
+   "key": "f555041a97d5b85d0d59f210df90cc1ebd5bab0573d2ecd9ffbd8f092ea54577",
+   "laser": 0,
+   "layer_um": [
+    69786,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    69401
+   ],
+   "length_um": 139187,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 144,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B5",
+    "S0_B6",
+    "S0_B8",
+    "S0_B9",
+    "S0_C10",
+    "S0_C2",
+    "S0_C3"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    23,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 248778,
+   "selected": 0,
+   "stack": 10,
+   "strategy": "peripheral",
+   "via": 23
+  },
+  "type": "12"
+ },
+ {
+  "layers": 12,
+  "perf": {
+   "bytes": 664,
+   "elapsed_ms": 308.838,
+   "exit": 0,
+   "peak_sampled": 12382208
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 144,
+   "blocked_moves": {
+    "1": 13319,
+    "12": 48949,
+    "2": 5017,
+    "3": 1737,
+    "4": 476,
+    "5": 39
+   },
+   "connected": 67,
+   "erc": true,
+   "escaped_confirmed": 67,
+   "expanded": 109859,
+   "failure": "budget U1.B10 L5 31000,23500",
+   "geometry_drc": true,
+   "key": "8cef89c7cdfa508881f26df56e0b056a25ca37a00b0a9e5a7cce432c104952a7",
+   "laser": 0,
+   "layer_um": [
+    69786,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    69401
+   ],
+   "length_um": 139187,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 144,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B5",
+    "S0_B6",
+    "S0_B8",
+    "S0_B9",
+    "S0_C10",
+    "S0_C2",
+    "S0_C3"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    23,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 295919,
+   "selected": 0,
+   "stack": 12,
+   "strategy": "peripheral",
+   "via": 23
+  },
+  "type": "12"
+ },
+ {
+  "layers": 4,
+  "perf": {
+   "bytes": 641,
+   "elapsed_ms": 600.538,
+   "exit": 0,
+   "peak_sampled": 12763136
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 256,
+   "blocked_moves": {
+    "1": 25761,
+    "2": 11728,
+    "3": 3477,
+    "4": 153649
+   },
+   "connected": 101,
+   "erc": true,
+   "escaped_confirmed": 101,
+   "expanded": 223968,
+   "failure": "budget U1.B10 L4 30200,24500",
+   "geometry_drc": true,
+   "key": "7d94ec53c137ad8d71988b0c11ef966360e2ad56c80c4eac1407751f6d232a85",
+   "laser": 0,
+   "layer_um": [
+    104379,
+    0,
+    0,
+    125164
+   ],
+   "length_um": 229543,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 256,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B7",
+    "S0_B9",
+    "S0_C10",
+    "S0_C11",
+    "S0_C12",
+    "S0_C13",
+    "S0_C14"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    41,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 588661,
+   "selected": 0,
+   "stack": 4,
+   "strategy": "peripheral",
+   "via": 41
+  },
+  "type": "16"
+ },
+ {
+  "layers": 6,
+  "perf": {
+   "bytes": 650,
+   "elapsed_ms": 637.472,
+   "exit": 0,
+   "peak_sampled": 12947456
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 256,
+   "blocked_moves": {
+    "1": 26168,
+    "2": 10449,
+    "3": 2344,
+    "4": 737,
+    "6": 129180
+   },
+   "connected": 97,
+   "erc": true,
+   "escaped_confirmed": 97,
+   "expanded": 221299,
+   "failure": "budget U1.B10 L5 29400,25100",
+   "geometry_drc": true,
+   "key": "1c464c42d071ea70cd7e137bb2846bea6a1ba9e5e7ad66990b7412cf0e0996e7",
+   "laser": 0,
+   "layer_um": [
+    102115,
+    0,
+    0,
+    0,
+    0,
+    124537
+   ],
+   "length_um": 226652,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 256,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B12",
+    "S0_B14",
+    "S0_B6",
+    "S0_B7",
+    "S0_B9",
+    "S0_C10",
+    "S0_C11"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    37,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 623722,
+   "selected": 0,
+   "stack": 6,
+   "strategy": "peripheral",
+   "via": 37
+  },
+  "type": "16"
+ },
+ {
+  "layers": 8,
+  "perf": {
+   "bytes": 654,
+   "elapsed_ms": 723.084,
+   "exit": 0,
+   "peak_sampled": 13410304
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 256,
+   "blocked_moves": {
+    "1": 26010,
+    "2": 10459,
+    "3": 2344,
+    "4": 737,
+    "8": 128779
+   },
+   "connected": 97,
+   "erc": true,
+   "escaped_confirmed": 97,
+   "expanded": 221334,
+   "failure": "budget U1.B10 L5 29400,25100",
+   "geometry_drc": true,
+   "key": "c25ccff645579697fa9637da3eedc8cdeaa69eca43ca265160045166de3fa257",
+   "laser": 0,
+   "layer_um": [
+    102115,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    124537
+   ],
+   "length_um": 226652,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 256,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B12",
+    "S0_B14",
+    "S0_B6",
+    "S0_B7",
+    "S0_B9",
+    "S0_C10",
+    "S0_C11"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    37,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 709927,
+   "selected": 0,
+   "stack": 8,
+   "strategy": "peripheral",
+   "via": 37
+  },
+  "type": "16"
+ },
+ {
+  "layers": 10,
+  "perf": {
+   "bytes": 660,
+   "elapsed_ms": 803.901,
+   "exit": 0,
+   "peak_sampled": 13709312
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 256,
+   "blocked_moves": {
+    "1": 25738,
+    "10": 128553,
+    "2": 10393,
+    "3": 2360,
+    "4": 737
+   },
+   "connected": 97,
+   "erc": true,
+   "escaped_confirmed": 97,
+   "expanded": 221360,
+   "failure": "budget U1.B10 L5 29400,25100",
+   "geometry_drc": true,
+   "key": "a37c2abad59f841303373bc316ae3e37e08c9c2ea8952d110bcf83d5b2a36428",
+   "laser": 0,
+   "layer_um": [
+    102115,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    124537
+   ],
+   "length_um": 226652,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 256,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B12",
+    "S0_B14",
+    "S0_B6",
+    "S0_B7",
+    "S0_B9",
+    "S0_C10",
+    "S0_C11"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    37,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 791759,
+   "selected": 0,
+   "stack": 10,
+   "strategy": "peripheral",
+   "via": 37
+  },
+  "type": "16"
+ },
+ {
+  "layers": 12,
+  "perf": {
+   "bytes": 664,
+   "elapsed_ms": 882.251,
+   "exit": 0,
+   "peak_sampled": 14114816
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 256,
+   "blocked_moves": {
+    "1": 25477,
+    "12": 128522,
+    "2": 10436,
+    "3": 2362,
+    "4": 737
+   },
+   "connected": 97,
+   "erc": true,
+   "escaped_confirmed": 97,
+   "expanded": 221339,
+   "failure": "budget U1.B10 L5 29400,25100",
+   "geometry_drc": true,
+   "key": "396bf4e057780f81df8994322c15db31a7ddae0bdc40a4834333e90d94c6552f",
+   "laser": 0,
+   "layer_um": [
+    102115,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    124537
+   ],
+   "length_um": 226652,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 256,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B12",
+    "S0_B14",
+    "S0_B6",
+    "S0_B7",
+    "S0_B9",
+    "S0_C10",
+    "S0_C11"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    37,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 868525,
+   "selected": 0,
+   "stack": 12,
+   "strategy": "peripheral",
+   "via": 37
+  },
+  "type": "16"
+ },
+ {
+  "layers": 4,
+  "perf": {
+   "bytes": 643,
+   "elapsed_ms": 1169.583,
+   "exit": 0,
+   "peak_sampled": 13783040
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 400,
+   "blocked_moves": {
+    "1": 44163,
+    "2": 23175,
+    "3": 5021,
+    "4": 266659
+   },
+   "connected": 142,
+   "erc": true,
+   "escaped_confirmed": 142,
+   "expanded": 374925,
+   "failure": "budget U1.B10 L4 28600,26100",
+   "geometry_drc": true,
+   "key": "b1d59946c7e452e5e6a2c3832d7788ed4fffa90bd1605f691e589590f2f79b49",
+   "laser": 0,
+   "layer_um": [
+    148334,
+    0,
+    0,
+    260006
+   ],
+   "length_um": 408340,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 400,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B16",
+    "S0_B9",
+    "S0_C10",
+    "S0_C11",
+    "S0_C12",
+    "S0_C13",
+    "S0_C14"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    67,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 1154634,
+   "selected": 0,
+   "stack": 4,
+   "strategy": "peripheral",
+   "via": 67
+  },
+  "type": "20"
+ },
+ {
+  "layers": 6,
+  "perf": {
+   "bytes": 655,
+   "elapsed_ms": 3063.454,
+   "exit": 0,
+   "peak_sampled": 14364672
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 400,
+   "blocked_moves": {
+    "1": 44691,
+    "2": 19215,
+    "3": 3171,
+    "4": 1175,
+    "6": 227740
+   },
+   "connected": 130,
+   "erc": true,
+   "escaped_confirmed": 130,
+   "expanded": 371887,
+   "failure": "budget U1.B10 L5 27800,26700",
+   "geometry_drc": true,
+   "key": "1df67b2db51221ee2de9b8b8f5a67d53a813cdfc629f4ae1c425bc111c1fd53e",
+   "laser": 0,
+   "layer_um": [
+    141542,
+    0,
+    0,
+    0,
+    0,
+    213269
+   ],
+   "length_um": 354811,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 400,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B12",
+    "S0_B14",
+    "S0_B16",
+    "S0_B18",
+    "S0_B7",
+    "S0_B9",
+    "S0_C10"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    55,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 1275902,
+   "selected": 0,
+   "stack": 6,
+   "strategy": "peripheral",
+   "via": 55
+  },
+  "type": "20"
+ },
+ {
+  "layers": 8,
+  "perf": {
+   "bytes": 659,
+   "elapsed_ms": 2947.48,
+   "exit": 0,
+   "peak_sampled": 14790656
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 400,
+   "blocked_moves": {
+    "1": 43987,
+    "2": 18723,
+    "3": 3173,
+    "4": 1175,
+    "8": 227326
+   },
+   "connected": 127,
+   "erc": true,
+   "escaped_confirmed": 127,
+   "expanded": 372188,
+   "failure": "budget U1.B10 L5 27800,26700",
+   "geometry_drc": true,
+   "key": "adebc98d2d835f01aca0520586ff828a0dbe4847320b4fdf8479a62b420b3905",
+   "laser": 0,
+   "layer_um": [
+    139810,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    200413
+   ],
+   "length_um": 340223,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 400,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B12",
+    "S0_B14",
+    "S0_B16",
+    "S0_B18",
+    "S0_B7",
+    "S0_B9",
+    "S0_C10"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    52,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 1401104,
+   "selected": 0,
+   "stack": 8,
+   "strategy": "peripheral",
+   "via": 52
+  },
+  "type": "20"
+ },
+ {
+  "layers": 10,
+  "perf": {
+   "bytes": 665,
+   "elapsed_ms": 2265.229,
+   "exit": 0,
+   "peak_sampled": 16658432
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 400,
+   "blocked_moves": {
+    "1": 43273,
+    "10": 228669,
+    "2": 18395,
+    "3": 3182,
+    "4": 1175
+   },
+   "connected": 125,
+   "erc": true,
+   "escaped_confirmed": 125,
+   "expanded": 372305,
+   "failure": "budget U1.B10 L5 27800,26700",
+   "geometry_drc": true,
+   "key": "3f00fb802c41a92bd6aeb794ec2c6ef758dae507f1cb78a9f9f1cab9b53a162d",
+   "laser": 0,
+   "layer_um": [
+    138678,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    183498
+   ],
+   "length_um": 322176,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 400,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B12",
+    "S0_B14",
+    "S0_B16",
+    "S0_B18",
+    "S0_B7",
+    "S0_B9",
+    "S0_C10"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    50,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 1531683,
+   "selected": 0,
+   "stack": 10,
+   "strategy": "peripheral",
+   "via": 50
+  },
+  "type": "20"
+ },
+ {
+  "layers": 12,
+  "perf": {
+   "bytes": 669,
+   "elapsed_ms": 1651.74,
+   "exit": 0,
+   "peak_sampled": 15990784
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 400,
+   "blocked_moves": {
+    "1": 42663,
+    "12": 228518,
+    "2": 18330,
+    "3": 3187,
+    "4": 1175
+   },
+   "connected": 125,
+   "erc": true,
+   "escaped_confirmed": 125,
+   "expanded": 372299,
+   "failure": "budget U1.B10 L5 27800,26700",
+   "geometry_drc": true,
+   "key": "3450c439621cfd52f4160a671039760e21da2bb5ea5c184e81a11af7ac6b9bfc",
+   "laser": 0,
+   "layer_um": [
+    138678,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    183498
+   ],
+   "length_um": 322176,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 400,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B12",
+    "S0_B14",
+    "S0_B16",
+    "S0_B18",
+    "S0_B7",
+    "S0_B9",
+    "S0_C10"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    50,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 1635784,
+   "selected": 0,
+   "stack": 12,
+   "strategy": "peripheral",
+   "via": 50
+  },
+  "type": "20"
+ },
+ {
+  "layers": 4,
+  "perf": {
+   "bytes": 629,
+   "elapsed_ms": 148.858,
+   "exit": 0,
+   "peak_sampled": 11628544
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 108,
+   "blocked_moves": {
+    "1": 11494,
+    "2": 1893,
+    "3": 819,
+    "4": 18023
+   },
+   "connected": 72,
+   "erc": true,
+   "escaped_confirmed": 72,
+   "expanded": 67012,
+   "failure": "budget U1.B10 L3 29400,23000",
+   "geometry_drc": true,
+   "key": "0e47af2e26f0717e3f3031d831e7e5fa4dd6567841c8de95680f0f3601b08888",
+   "laser": 0,
+   "layer_um": [
+    72616,
+    0,
+    0,
+    89168
+   ],
+   "length_um": 161784,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 108,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B9",
+    "S0_C10",
+    "S0_C3",
+    "S0_C5",
+    "S0_C6",
+    "S0_C7",
+    "S0_C8"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    28,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 131676,
+   "selected": 0,
+   "stack": 4,
+   "strategy": "peripheral",
+   "via": 28
+  },
+  "type": "missing"
+ },
+ {
+  "layers": 6,
+  "perf": {
+   "bytes": 641,
+   "elapsed_ms": 168.079,
+   "exit": 0,
+   "peak_sampled": 11632640
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 108,
+   "blocked_moves": {
+    "1": 11239,
+    "2": 1813,
+    "3": 829,
+    "4": 113,
+    "6": 17236
+   },
+   "connected": 71,
+   "erc": true,
+   "escaped_confirmed": 71,
+   "expanded": 66832,
+   "failure": "budget U1.B10 L5 31000,23300",
+   "geometry_drc": true,
+   "key": "c0ff947b9d30f99a77667dd656980b8022c7ed1adc9f293819b9eda281132ad6",
+   "laser": 0,
+   "layer_um": [
+    72050,
+    0,
+    0,
+    0,
+    0,
+    87112
+   ],
+   "length_um": 159162,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 108,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B9",
+    "S0_C10",
+    "S0_C2",
+    "S0_C3",
+    "S0_C5",
+    "S0_C6",
+    "S0_C7"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    27,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 155297,
+   "selected": 0,
+   "stack": 6,
+   "strategy": "peripheral",
+   "via": 27
+  },
+  "type": "missing"
+ },
+ {
+  "layers": 8,
+  "perf": {
+   "bytes": 645,
+   "elapsed_ms": 134.071,
+   "exit": 0,
+   "peak_sampled": 11755520
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 108,
+   "blocked_moves": {
+    "1": 11345,
+    "2": 1813,
+    "3": 829,
+    "4": 113,
+    "8": 17236
+   },
+   "connected": 71,
+   "erc": true,
+   "escaped_confirmed": 71,
+   "expanded": 66924,
+   "failure": "budget U1.B10 L5 31000,23300",
+   "geometry_drc": true,
+   "key": "7494a07ca70e6b12c58b84fbacc55106b8906b590a266a483a364858f4215e75",
+   "laser": 0,
+   "layer_um": [
+    72050,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    87112
+   ],
+   "length_um": 159162,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 108,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B9",
+    "S0_C10",
+    "S0_C2",
+    "S0_C3",
+    "S0_C5",
+    "S0_C6",
+    "S0_C7"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    27,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 123756,
+   "selected": 0,
+   "stack": 8,
+   "strategy": "peripheral",
+   "via": 27
+  },
+  "type": "missing"
+ },
+ {
+  "layers": 10,
+  "perf": {
+   "bytes": 651,
+   "elapsed_ms": 157.182,
+   "exit": 0,
+   "peak_sampled": 11800576
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 108,
+   "blocked_moves": {
+    "1": 11381,
+    "10": 17239,
+    "2": 1817,
+    "3": 829,
+    "4": 113
+   },
+   "connected": 71,
+   "erc": true,
+   "escaped_confirmed": 71,
+   "expanded": 67006,
+   "failure": "budget U1.B10 L5 31000,23300",
+   "geometry_drc": true,
+   "key": "d0ce7501ec0c337e1aec6b6565383381638900a8b30364fc8e086fa8247de15d",
+   "laser": 0,
+   "layer_um": [
+    72050,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    87112
+   ],
+   "length_um": 159162,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 108,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B9",
+    "S0_C10",
+    "S0_C2",
+    "S0_C3",
+    "S0_C5",
+    "S0_C6",
+    "S0_C7"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    27,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 147618,
+   "selected": 0,
+   "stack": 10,
+   "strategy": "peripheral",
+   "via": 27
+  },
+  "type": "missing"
+ },
+ {
+  "layers": 12,
+  "perf": {
+   "bytes": 655,
+   "elapsed_ms": 164.178,
+   "exit": 0,
+   "peak_sampled": 12009472
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 108,
+   "blocked_moves": {
+    "1": 11354,
+    "12": 17243,
+    "2": 1817,
+    "3": 829,
+    "4": 113
+   },
+   "connected": 71,
+   "erc": true,
+   "escaped_confirmed": 71,
+   "expanded": 66991,
+   "failure": "budget U1.B10 L5 31000,23300",
+   "geometry_drc": true,
+   "key": "769950f6b69b68c4b538d1dc92c83ad6264a62f9b8f352bf70faecddddcd059b",
+   "laser": 0,
+   "layer_um": [
+    72050,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    87112
+   ],
+   "length_um": 159162,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 108,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B9",
+    "S0_C10",
+    "S0_C2",
+    "S0_C3",
+    "S0_C5",
+    "S0_C6",
+    "S0_C7"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    27,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 156514,
+   "selected": 0,
+   "stack": 12,
+   "strategy": "peripheral",
+   "via": 27
+  },
+  "type": "missing"
+ },
+ {
+  "layers": 4,
+  "perf": {
+   "bytes": 629,
+   "elapsed_ms": 191.82,
+   "exit": 0,
+   "peak_sampled": 11841536
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 144,
+   "blocked_moves": {
+    "1": 17129,
+    "2": 2645,
+    "3": 762,
+    "4": 40010
+   },
+   "connected": 65,
+   "erc": true,
+   "escaped_confirmed": 65,
+   "expanded": 96451,
+   "failure": "budget U1.B10 L2 30725,23425",
+   "geometry_drc": true,
+   "key": "e034609098b3bf1cd2794efbc82664a6d18aa94d0107d2a589541d186b7e071c",
+   "laser": 0,
+   "layer_um": [
+    71967,
+    0,
+    0,
+    75186
+   ],
+   "length_um": 147153,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 144,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B11",
+    "S0_B7",
+    "S0_B8",
+    "S0_B9",
+    "S0_C3",
+    "S0_C4",
+    "S0_C5"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    25,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 183219,
+   "selected": 0,
+   "stack": 4,
+   "strategy": "peripheral",
+   "via": 25
+  },
+  "type": "irregular"
+ },
+ {
+  "layers": 6,
+  "perf": {
+   "bytes": 649,
+   "elapsed_ms": 230.699,
+   "exit": 0,
+   "peak_sampled": 11853824
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 144,
+   "blocked_moves": {
+    "1": 16853,
+    "2": 2215,
+    "3": 677,
+    "4": 320,
+    "5": 261,
+    "6": 39878
+   },
+   "connected": 65,
+   "erc": true,
+   "escaped_confirmed": 65,
+   "expanded": 96433,
+   "failure": "budget U1.B10 L2 30725,23425",
+   "geometry_drc": true,
+   "key": "75fea7d676a8ec74c14b0cda60a5de4bba2a56ebf6e72eb5defe516759b6811d",
+   "laser": 0,
+   "layer_um": [
+    71967,
+    0,
+    0,
+    0,
+    0,
+    75186
+   ],
+   "length_um": 147153,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 144,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B11",
+    "S0_B7",
+    "S0_B8",
+    "S0_B9",
+    "S0_C3",
+    "S0_C4",
+    "S0_C5"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    25,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 213476,
+   "selected": 0,
+   "stack": 6,
+   "strategy": "peripheral",
+   "via": 25
+  },
+  "type": "irregular"
+ },
+ {
+  "layers": 8,
+  "perf": {
+   "bytes": 669,
+   "elapsed_ms": 237.869,
+   "exit": 0,
+   "peak_sampled": 12181504
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 144,
+   "blocked_moves": {
+    "1": 16716,
+    "2": 2150,
+    "3": 652,
+    "4": 304,
+    "5": 246,
+    "6": 198,
+    "7": 198,
+    "8": 39746
+   },
+   "connected": 65,
+   "erc": true,
+   "escaped_confirmed": 65,
+   "expanded": 96402,
+   "failure": "budget U1.B10 L2 30725,23425",
+   "geometry_drc": true,
+   "key": "4b0141be32a732d46fb07956b38f7eb154cb096f04ce402f445b08c775368eb9",
+   "laser": 0,
+   "layer_um": [
+    71967,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    75186
+   ],
+   "length_um": 147153,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 144,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B11",
+    "S0_B7",
+    "S0_B8",
+    "S0_B9",
+    "S0_C3",
+    "S0_C4",
+    "S0_C5"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    25,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 228069,
+   "selected": 0,
+   "stack": 8,
+   "strategy": "peripheral",
+   "via": 25
+  },
+  "type": "irregular"
+ },
+ {
+  "layers": 10,
+  "perf": {
+   "bytes": 691,
+   "elapsed_ms": 262.92,
+   "exit": 0,
+   "peak_sampled": 12214272
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 144,
+   "blocked_moves": {
+    "1": 16499,
+    "10": 39663,
+    "2": 2067,
+    "3": 630,
+    "4": 287,
+    "5": 238,
+    "6": 190,
+    "7": 190,
+    "8": 190,
+    "9": 190
+   },
+   "connected": 65,
+   "erc": true,
+   "escaped_confirmed": 65,
+   "expanded": 96387,
+   "failure": "budget U1.B10 L2 30725,23425",
+   "geometry_drc": true,
+   "key": "654a318f13c1d691234380fe8d5ae1e640facfe9a2fe46ec0169af1b3db94b02",
+   "laser": 0,
+   "layer_um": [
+    71967,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    75186
+   ],
+   "length_um": 147153,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 144,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B11",
+    "S0_B7",
+    "S0_B8",
+    "S0_B9",
+    "S0_C3",
+    "S0_C4",
+    "S0_C5"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    25,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 255729,
+   "selected": 0,
+   "stack": 10,
+   "strategy": "peripheral",
+   "via": 25
+  },
+  "type": "irregular"
+ },
+ {
+  "layers": 12,
+  "perf": {
+   "bytes": 713,
+   "elapsed_ms": 299.065,
+   "exit": 0,
+   "peak_sampled": 12349440
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 144,
+   "blocked_moves": {
+    "1": 16382,
+    "10": 171,
+    "11": 171,
+    "12": 39618,
+    "2": 2032,
+    "3": 623,
+    "4": 281,
+    "5": 232,
+    "6": 184,
+    "7": 184,
+    "8": 184,
+    "9": 180
+   },
+   "connected": 65,
+   "erc": true,
+   "escaped_confirmed": 65,
+   "expanded": 96308,
+   "failure": "budget U1.B10 L2 30725,23425",
+   "geometry_drc": true,
+   "key": "485ca6f32b60445261a861ee9fc8fef02757999c7ab626fd90dd5d52e4cb7798",
+   "laser": 0,
+   "layer_um": [
+    71967,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    75186
+   ],
+   "length_um": 147153,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 144,
+   "ok": false,
+   "open": [
+    "S0_B10",
+    "S0_B11",
+    "S0_B7",
+    "S0_B8",
+    "S0_B9",
+    "S0_C3",
+    "S0_C4",
+    "S0_C5"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    25,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 289125,
+   "selected": 0,
+   "stack": 12,
+   "strategy": "peripheral",
+   "via": 25
+  },
+  "type": "irregular"
+ },
+ {
+  "layers": 4,
+  "perf": {
+   "bytes": 626,
+   "elapsed_ms": 131.295,
+   "exit": 0,
+   "peak_sampled": 11730944
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 128,
+   "blocked_moves": {
+    "1": 9830,
+    "2": 2568,
+    "3": 1478,
+    "4": 26896
+   },
+   "connected": 86,
+   "erc": true,
+   "escaped_confirmed": 86,
+   "expanded": 76764,
+   "failure": "budget U1.B5 L2 16100,20100",
+   "geometry_drc": true,
+   "key": "020b33324bd78ddcada61eb8fdcaa953153378ade1bda4af12a9eae5a5a45341",
+   "laser": 0,
+   "layer_um": [
+    85622,
+    0,
+    0,
+    78626
+   ],
+   "length_um": 164248,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 128,
+   "ok": false,
+   "open": [
+    "S0_B5",
+    "S0_C4",
+    "S0_C5",
+    "S0_C7",
+    "S0_D2",
+    "S0_D3",
+    "S0_D4",
+    "S0_D5"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    30,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 122549,
+   "selected": 0,
+   "stack": 4,
+   "strategy": "peripheral",
+   "via": 30
+  },
+  "type": "dual"
+ },
+ {
+  "layers": 6,
+  "perf": {
+   "bytes": 637,
+   "elapsed_ms": 156.402,
+   "exit": 0,
+   "peak_sampled": 11870208
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 128,
+   "blocked_moves": {
+    "1": 9610,
+    "2": 1938,
+    "3": 904,
+    "4": 270,
+    "6": 22456
+   },
+   "connected": 84,
+   "erc": true,
+   "escaped_confirmed": 84,
+   "expanded": 72842,
+   "failure": "budget U1.B4 L5 15900,21900",
+   "geometry_drc": true,
+   "key": "9367cc4cce8c16b265731b50809e70b9987db9e45c8e3bbcb15e16eae29e71dd",
+   "laser": 0,
+   "layer_um": [
+    84490,
+    0,
+    0,
+    0,
+    0,
+    79878
+   ],
+   "length_um": 164368,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 128,
+   "ok": false,
+   "open": [
+    "S0_B4",
+    "S0_B6",
+    "S0_C2",
+    "S0_C4",
+    "S0_C5",
+    "S0_D3",
+    "S0_D4",
+    "S0_D5"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    28,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 145560,
+   "selected": 0,
+   "stack": 6,
+   "strategy": "peripheral",
+   "via": 28
+  },
+  "type": "dual"
+ },
+ {
+  "layers": 8,
+  "perf": {
+   "bytes": 641,
+   "elapsed_ms": 206.072,
+   "exit": 0,
+   "peak_sampled": 11984896
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 128,
+   "blocked_moves": {
+    "1": 9570,
+    "2": 1942,
+    "3": 904,
+    "4": 270,
+    "8": 22454
+   },
+   "connected": 84,
+   "erc": true,
+   "escaped_confirmed": 84,
+   "expanded": 72882,
+   "failure": "budget U1.B4 L6 15300,21900",
+   "geometry_drc": true,
+   "key": "fd475ef307f062d1bcaf41070437d9fecb49bbfbc9ef67f2df5c0b2d6f398300",
+   "laser": 0,
+   "layer_um": [
+    84490,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    79878
+   ],
+   "length_um": 164368,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 128,
+   "ok": false,
+   "open": [
+    "S0_B4",
+    "S0_B6",
+    "S0_C2",
+    "S0_C4",
+    "S0_C5",
+    "S0_D3",
+    "S0_D4",
+    "S0_D5"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    28,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 194328,
+   "selected": 0,
+   "stack": 8,
+   "strategy": "peripheral",
+   "via": 28
+  },
+  "type": "dual"
+ },
+ {
+  "layers": 10,
+  "perf": {
+   "bytes": 647,
+   "elapsed_ms": 185.104,
+   "exit": 0,
+   "peak_sampled": 12107776
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 128,
+   "blocked_moves": {
+    "1": 9590,
+    "10": 22454,
+    "2": 1954,
+    "3": 904,
+    "4": 270
+   },
+   "connected": 84,
+   "erc": true,
+   "escaped_confirmed": 84,
+   "expanded": 72962,
+   "failure": "budget U1.B4 L6 15300,21900",
+   "geometry_drc": true,
+   "key": "1e2f39ad8a16e747705d58c9da5b84fd65879c8c6c191ae4758209e865e3b4fd",
+   "laser": 0,
+   "layer_um": [
+    84490,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    79878
+   ],
+   "length_um": 164368,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 128,
+   "ok": false,
+   "open": [
+    "S0_B4",
+    "S0_B6",
+    "S0_C2",
+    "S0_C4",
+    "S0_C5",
+    "S0_D3",
+    "S0_D4",
+    "S0_D5"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    28,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 173624,
+   "selected": 0,
+   "stack": 10,
+   "strategy": "peripheral",
+   "via": 28
+  },
+  "type": "dual"
+ },
+ {
+  "layers": 12,
+  "perf": {
+   "bytes": 651,
+   "elapsed_ms": 188.75,
+   "exit": 0,
+   "peak_sampled": 12115968
+  },
+  "search_budget": 1200,
+  "summary": {
+   "balls": 128,
+   "blocked_moves": {
+    "1": 9552,
+    "12": 22454,
+    "2": 1954,
+    "3": 904,
+    "4": 270
+   },
+   "connected": 84,
+   "erc": true,
+   "escaped_confirmed": 84,
+   "expanded": 72962,
+   "failure": "budget U1.B4 L6 15300,21900",
+   "geometry_drc": true,
+   "key": "c1b17f9bbeb0375791063a9ab5311ee2599a11f16a981304dbd36c25b68c4cc0",
+   "laser": 0,
+   "layer_um": [
+    84490,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    79878
+   ],
+   "length_um": 164368,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 128,
+   "ok": false,
+   "open": [
+    "S0_B4",
+    "S0_B6",
+    "S0_C2",
+    "S0_C4",
+    "S0_C5",
+    "S0_D3",
+    "S0_D4",
+    "S0_D5"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    28,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 172601,
+   "selected": 0,
+   "stack": 12,
+   "strategy": "peripheral",
+   "via": 28
+  },
+  "type": "dual"
+ },
+ {
+  "layers": 4,
+  "perf": {
+   "bytes": 547,
+   "elapsed_ms": 249.604,
+   "exit": 0,
+   "peak_sampled": 14090240
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 64,
+   "blocked_moves": {
+    "1": 16665,
+    "2": 14481,
+    "3": 15041,
+    "4": 25841
+   },
+   "connected": 64,
+   "erc": true,
+   "escaped_confirmed": 64,
+   "expanded": 165909,
+   "failure": null,
+   "geometry_drc": true,
+   "key": "1e26eee1c86bf346608848683ac676eacb01befff57ffaf0b26050a52ce5c0b2",
+   "laser": 0,
+   "layer_um": [
+    56395,
+    13411,
+    2263,
+    116117
+   ],
+   "length_um": 188186,
+   "measured": false,
+   "minimum_feasible_in_set": 4,
+   "nets": 64,
+   "ok": true,
+   "open": [],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    40,
+    7910
+   ],
+   "rip_wins": 1,
+   "search_us": 238497,
+   "selected": 0,
+   "stack": 4,
+   "strategy": "peripheral",
+   "via": 40
+  },
+  "type": "8"
+ },
+ {
+  "layers": 6,
+  "perf": {
+   "bytes": 571,
+   "elapsed_ms": 730.417,
+   "exit": 0,
+   "peak_sampled": 15159296
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 64,
+   "blocked_moves": {
+    "1": 24896,
+    "2": 25318,
+    "3": 25915,
+    "4": 25914,
+    "5": 26040,
+    "6": 48323
+   },
+   "connected": 64,
+   "erc": true,
+   "escaped_confirmed": 64,
+   "expanded": 469256,
+   "failure": null,
+   "geometry_drc": true,
+   "key": "469a09eae80be575e710966131e54b993f14ff42665e4441163f2ae89052a3c4",
+   "laser": 0,
+   "layer_um": [
+    60992,
+    11479,
+    0,
+    0,
+    2263,
+    112961
+   ],
+   "length_um": 187695,
+   "measured": false,
+   "minimum_feasible_in_set": 6,
+   "nets": 64,
+   "ok": true,
+   "open": [],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    40,
+    9404
+   ],
+   "rip_wins": 1,
+   "search_us": 721195,
+   "selected": 0,
+   "stack": 6,
+   "strategy": "peripheral",
+   "via": 40
+  },
+  "type": "8"
+ },
+ {
+  "layers": 8,
+  "perf": {
+   "bytes": 595,
+   "elapsed_ms": 1282.511,
+   "exit": 0,
+   "peak_sampled": 15503360
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 64,
+   "blocked_moves": {
+    "1": 28586,
+    "2": 29655,
+    "3": 28793,
+    "4": 28793,
+    "5": 28793,
+    "6": 28701,
+    "7": 28271,
+    "8": 61343
+   },
+   "connected": 64,
+   "erc": true,
+   "escaped_confirmed": 64,
+   "expanded": 800997,
+   "failure": null,
+   "geometry_drc": true,
+   "key": "e6eede5e73571b5636a1a68ef3c0d71591f124eca1c580097149ae2562ec61c2",
+   "laser": 0,
+   "layer_um": [
+    63667,
+    7784,
+    0,
+    0,
+    0,
+    0,
+    2263,
+    114441
+   ],
+   "length_um": 188155,
+   "measured": false,
+   "minimum_feasible_in_set": 8,
+   "nets": 64,
+   "ok": true,
+   "open": [],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    39,
+    8610
+   ],
+   "rip_wins": 4,
+   "search_us": 1275792,
+   "selected": 0,
+   "stack": 8,
+   "strategy": "peripheral",
+   "via": 39
+  },
+  "type": "8"
+ },
+ {
+  "layers": 10,
+  "perf": {
+   "bytes": 666,
+   "elapsed_ms": 1983.639,
+   "exit": 0,
+   "peak_sampled": 15867904
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 64,
+   "blocked_moves": {
+    "1": 38825,
+    "10": 75654,
+    "2": 31242,
+    "3": 29196,
+    "4": 29146,
+    "5": 29128,
+    "6": 29083,
+    "7": 28790,
+    "8": 27772,
+    "9": 27685
+   },
+   "connected": 62,
+   "erc": true,
+   "escaped_confirmed": 62,
+   "expanded": 1142355,
+   "failure": "budget U1.D5 L8 32300,21200",
+   "geometry_drc": true,
+   "key": "3af151aca4177e4eed4d5ff789a55d0bf582a0270ab3c707295d3a0d5d1a2a4d",
+   "laser": 0,
+   "layer_um": [
+    59694,
+    8847,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2463,
+    104972
+   ],
+   "length_um": 175976,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 64,
+   "ok": false,
+   "open": [
+    "S0_D5",
+    "S0_E5"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    38,
+    9940
+   ],
+   "rip_wins": 5,
+   "search_us": 1976049,
+   "selected": 0,
+   "stack": 10,
+   "strategy": "peripheral",
+   "via": 38
+  },
+  "type": "8"
+ },
+ {
+  "layers": 12,
+  "perf": {
+   "bytes": 698,
+   "elapsed_ms": 3123.801,
+   "exit": 0,
+   "peak_sampled": 15794176
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 64,
+   "blocked_moves": {
+    "1": 45422,
+    "10": 29159,
+    "11": 29060,
+    "12": 83811,
+    "2": 33043,
+    "3": 30771,
+    "4": 30678,
+    "5": 30630,
+    "6": 30572,
+    "7": 30309,
+    "8": 29311,
+    "9": 29258
+   },
+   "connected": 61,
+   "erc": true,
+   "escaped_confirmed": 61,
+   "expanded": 1523132,
+   "failure": "budget U1.D5 L10 28100,19200",
+   "geometry_drc": true,
+   "key": "1cc6eaa2d21e5a9028b5297193e1c7378f8baf396c553bcbed967134e8459fc0",
+   "laser": 0,
+   "layer_um": [
+    58684,
+    8847,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    101566
+   ],
+   "length_um": 169097,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 64,
+   "ok": false,
+   "open": [
+    "S0_D5",
+    "S0_E5",
+    "S0_F5"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    36,
+    8911
+   ],
+   "rip_wins": 4,
+   "search_us": 3112652,
+   "selected": 0,
+   "stack": 12,
+   "strategy": "peripheral",
+   "via": 36
+  },
+  "type": "8"
+ },
+ {
+  "layers": 4,
+  "perf": {
+   "bytes": 597,
+   "elapsed_ms": 1479.407,
+   "exit": 0,
+   "peak_sampled": 16842752
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 144,
+   "blocked_moves": {
+    "1": 59976,
+    "2": 151598,
+    "3": 213097,
+    "4": 205681
+   },
+   "connected": 143,
+   "erc": true,
+   "escaped_confirmed": 143,
+   "expanded": 876085,
+   "failure": "budget U1.G7 L3 33200,11700",
+   "geometry_drc": true,
+   "key": "b86440e7ecd42fb5d0aa58cc2582a34ac67b82cddcccbb6f33c1d370b3673073",
+   "laser": 0,
+   "layer_um": [
+    125786,
+    125863,
+    75633,
+    265308
+   ],
+   "length_um": 592590,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 144,
+   "ok": false,
+   "open": [
+    "S0_G7"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    133,
+    63672
+   ],
+   "rip_wins": 0,
+   "search_us": 1467432,
+   "selected": 0,
+   "stack": 4,
+   "strategy": "peripheral",
+   "via": 133
+  },
+  "type": "12"
+ },
+ {
+  "layers": 6,
+  "perf": {
+   "bytes": 670,
+   "elapsed_ms": 1755.309,
+   "exit": 0,
+   "peak_sampled": 15564800
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 144,
+   "blocked_moves": {
+    "1": 32673,
+    "2": 76763,
+    "3": 79806,
+    "4": 79805,
+    "5": 79555,
+    "6": 92548
+   },
+   "connected": 121,
+   "erc": true,
+   "escaped_confirmed": 121,
+   "expanded": 963106,
+   "failure": "budget U1.E5 L3 26400,25700",
+   "geometry_drc": true,
+   "key": "0b8bcfc6bc85ad549bf111e2e1d5097eccc9d7a6d8a4412f343ba7fe7db3215a",
+   "laser": 0,
+   "layer_um": [
+    106010,
+    48470,
+    0,
+    0,
+    7633,
+    258883
+   ],
+   "length_um": 420996,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 144,
+   "ok": false,
+   "open": [
+    "S0_E5",
+    "S0_E6",
+    "S0_E7",
+    "S0_E8",
+    "S0_E9",
+    "S0_F5",
+    "S0_F6",
+    "S0_F7"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    89,
+    25518
+   ],
+   "rip_wins": 0,
+   "search_us": 1744992,
+   "selected": 0,
+   "stack": 6,
+   "strategy": "peripheral",
+   "via": 89
+  },
+  "type": "12"
+ },
+ {
+  "layers": 8,
+  "perf": {
+   "bytes": 690,
+   "elapsed_ms": 2359.45,
+   "exit": 0,
+   "peak_sampled": 15720448
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 144,
+   "blocked_moves": {
+    "1": 28214,
+    "2": 59900,
+    "3": 60138,
+    "4": 59957,
+    "5": 57832,
+    "6": 55882,
+    "7": 55688,
+    "8": 87987
+   },
+   "connected": 110,
+   "erc": true,
+   "escaped_confirmed": 110,
+   "expanded": 1135959,
+   "failure": "budget U1.C9 L6 32900,19200",
+   "geometry_drc": true,
+   "key": "4f708b3ab34485b372966677be846a1fdf562ca14b2878336962dc62320b88f5",
+   "laser": 0,
+   "layer_um": [
+    96388,
+    18572,
+    0,
+    0,
+    0,
+    0,
+    0,
+    235011
+   ],
+   "length_um": 349971,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 144,
+   "ok": false,
+   "open": [
+    "S0_C9",
+    "S0_D5",
+    "S0_D7",
+    "S0_E4",
+    "S0_E5",
+    "S0_E6",
+    "S0_E7",
+    "S0_E8"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    70,
+    9504
+   ],
+   "rip_wins": 0,
+   "search_us": 2348607,
+   "selected": 0,
+   "stack": 8,
+   "strategy": "peripheral",
+   "via": 70
+  },
+  "type": "12"
+ },
+ {
+  "layers": 10,
+  "perf": {
+   "bytes": 716,
+   "elapsed_ms": 2519.956,
+   "exit": 0,
+   "peak_sampled": 16429056
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 144,
+   "blocked_moves": {
+    "1": 24480,
+    "10": 82052,
+    "2": 47672,
+    "3": 48118,
+    "4": 48018,
+    "5": 45826,
+    "6": 44331,
+    "7": 44072,
+    "8": 43641,
+    "9": 43463
+   },
+   "connected": 105,
+   "erc": true,
+   "escaped_confirmed": 105,
+   "expanded": 1225559,
+   "failure": "budget U1.C9 L7 32900,23900",
+   "geometry_drc": true,
+   "key": "1289d8a8a5f95fb4a673e8c48b72762218509c392c5abc5e55c39a3f06cf9f51",
+   "laser": 0,
+   "layer_um": [
+    92426,
+    8773,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    217572
+   ],
+   "length_um": 318771,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 144,
+   "ok": false,
+   "open": [
+    "S0_C9",
+    "S0_D10",
+    "S0_D5",
+    "S0_D6",
+    "S0_D7",
+    "S0_D8",
+    "S0_D9",
+    "S0_E4"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    63,
+    4872
+   ],
+   "rip_wins": 0,
+   "search_us": 2509674,
+   "selected": 0,
+   "stack": 10,
+   "strategy": "peripheral",
+   "via": 63
+  },
+  "type": "12"
+ },
+ {
+  "layers": 12,
+  "perf": {
+   "bytes": 736,
+   "elapsed_ms": 2916.61,
+   "exit": 0,
+   "peak_sampled": 16678912
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 144,
+   "blocked_moves": {
+    "1": 21870,
+    "10": 36672,
+    "11": 33946,
+    "12": 78305,
+    "2": 40780,
+    "3": 40516,
+    "4": 40406,
+    "5": 38265,
+    "6": 37354,
+    "7": 37330,
+    "8": 37290,
+    "9": 37262
+   },
+   "connected": 102,
+   "erc": true,
+   "escaped_confirmed": 102,
+   "expanded": 1310832,
+   "failure": "budget U1.C8 L6 27000,25000",
+   "geometry_drc": true,
+   "key": "e8ddb57e589e74d6f9e7a0cb76b28a98ee839e12a2e1f3c8b872a1d712138bad",
+   "laser": 0,
+   "layer_um": [
+    89596,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    211261
+   ],
+   "length_um": 300857,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 144,
+   "ok": false,
+   "open": [
+    "S0_C8",
+    "S0_D10",
+    "S0_D5",
+    "S0_D6",
+    "S0_D7",
+    "S0_D8",
+    "S0_D9",
+    "S0_E4"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    58,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 2904924,
+   "selected": 0,
+   "stack": 12,
+   "strategy": "peripheral",
+   "via": 58
+  },
+  "type": "12"
+ },
+ {
+  "layers": 4,
+  "perf": {
+   "bytes": 655,
+   "elapsed_ms": 1871.041,
+   "exit": 0,
+   "peak_sampled": 16162816
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 256,
+   "blocked_moves": {
+    "1": 60019,
+    "2": 309678,
+    "3": 302378,
+    "4": 509107
+   },
+   "connected": 236,
+   "erc": true,
+   "escaped_confirmed": 236,
+   "expanded": 1156847,
+   "failure": "search_exhausted U1.G10",
+   "geometry_drc": true,
+   "key": "4a0c31ce08b698b926f1b9622a5bfef254be41cafa37843ad12c05e731bfcdff",
+   "laser": 0,
+   "layer_um": [
+    207974,
+    262814,
+    301855,
+    413282
+   ],
+   "length_um": 1185925,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 256,
+   "ok": false,
+   "open": [
+    "S0_G10",
+    "S0_G7",
+    "S0_G8",
+    "S0_G9",
+    "S0_H10",
+    "S0_H7",
+    "S0_H8",
+    "S0_H9"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    257,
+    138036
+   ],
+   "rip_wins": 0,
+   "search_us": 1845830,
+   "selected": 0,
+   "stack": 4,
+   "strategy": "peripheral",
+   "via": 257
+  },
+  "type": "16"
+ },
+ {
+  "layers": 6,
+  "perf": {
+   "bytes": 689,
+   "elapsed_ms": 4485.634,
+   "exit": 0,
+   "peak_sampled": 16875520
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 256,
+   "blocked_moves": {
+    "1": 46959,
+    "2": 237919,
+    "3": 277182,
+    "4": 271276,
+    "5": 259298,
+    "6": 323983
+   },
+   "connected": 185,
+   "erc": true,
+   "escaped_confirmed": 185,
+   "expanded": 2383229,
+   "failure": "budget U1.D12 L3 25800,25100",
+   "geometry_drc": true,
+   "key": "c97c622acf29d183b80c62bcece360bcba59b4830fe404dcbbb6e07b7c899be4",
+   "laser": 0,
+   "layer_um": [
+    165082,
+    116461,
+    7129,
+    0,
+    57087,
+    374717
+   ],
+   "length_um": 720476,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 256,
+   "ok": false,
+   "open": [
+    "S0_D12",
+    "S0_D9",
+    "S0_E10",
+    "S0_E11",
+    "S0_E12",
+    "S0_E13",
+    "S0_E6",
+    "S0_E8"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    157,
+    63485
+   ],
+   "rip_wins": 0,
+   "search_us": 4473166,
+   "selected": 0,
+   "stack": 6,
+   "strategy": "peripheral",
+   "via": 157
+  },
+  "type": "16"
+ },
+ {
+  "layers": 8,
+  "perf": {
+   "bytes": 705,
+   "elapsed_ms": 5344.352,
+   "exit": 0,
+   "peak_sampled": 17379328
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 256,
+   "blocked_moves": {
+    "1": 40753,
+    "2": 181063,
+    "3": 177102,
+    "4": 170435,
+    "5": 168132,
+    "6": 166998,
+    "7": 162215,
+    "8": 262587
+   },
+   "connected": 157,
+   "erc": true,
+   "escaped_confirmed": 157,
+   "expanded": 2698842,
+   "failure": "budget U1.D10 L3 25600,26900",
+   "geometry_drc": true,
+   "key": "8eb3ef7d3e3f5bd58d6626dad851d162a4f147d5c44c5ecca42cc706ee222068",
+   "laser": 0,
+   "layer_um": [
+    140037,
+    33338,
+    0,
+    0,
+    0,
+    0,
+    0,
+    349182
+   ],
+   "length_um": 522557,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 256,
+   "ok": false,
+   "open": [
+    "S0_D10",
+    "S0_D11",
+    "S0_D13",
+    "S0_D4",
+    "S0_D6",
+    "S0_D7",
+    "S0_D8",
+    "S0_D9"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    104,
+    16632
+   ],
+   "rip_wins": 0,
+   "search_us": 5327158,
+   "selected": 0,
+   "stack": 8,
+   "strategy": "peripheral",
+   "via": 104
+  },
+  "type": "16"
+ },
+ {
+  "layers": 10,
+  "perf": {
+   "bytes": 731,
+   "elapsed_ms": 6041.356,
+   "exit": 0,
+   "peak_sampled": 17313792
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 256,
+   "blocked_moves": {
+    "1": 35263,
+    "10": 224834,
+    "2": 141416,
+    "3": 139309,
+    "4": 133494,
+    "5": 132834,
+    "6": 132608,
+    "7": 126719,
+    "8": 121716,
+    "9": 117568
+   },
+   "connected": 150,
+   "erc": true,
+   "escaped_confirmed": 150,
+   "expanded": 2856630,
+   "failure": "budget U1.C7 L3 23600,23700",
+   "geometry_drc": true,
+   "key": "169104017b0ab91519bf6f2ad4571aa37ef9baa747d728bfe3fefb2161852503",
+   "laser": 0,
+   "layer_um": [
+    133811,
+    13339,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    330543
+   ],
+   "length_um": 477693,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 256,
+   "ok": false,
+   "open": [
+    "S0_C7",
+    "S0_D10",
+    "S0_D11",
+    "S0_D12",
+    "S0_D13",
+    "S0_D14",
+    "S0_D4",
+    "S0_D6"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    93,
+    7308
+   ],
+   "rip_wins": 0,
+   "search_us": 6021832,
+   "selected": 0,
+   "stack": 10,
+   "strategy": "peripheral",
+   "via": 93
+  },
+  "type": "16"
+ },
+ {
+  "layers": 12,
+  "perf": {
+   "bytes": 749,
+   "elapsed_ms": 6720.525,
+   "exit": 0,
+   "peak_sampled": 18165760
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 256,
+   "blocked_moves": {
+    "1": 36899,
+    "10": 93871,
+    "11": 91173,
+    "12": 206297,
+    "2": 115615,
+    "3": 114447,
+    "4": 109638,
+    "5": 109544,
+    "6": 109137,
+    "7": 102754,
+    "8": 98461,
+    "9": 95020
+   },
+   "connected": 141,
+   "erc": true,
+   "escaped_confirmed": 141,
+   "expanded": 3002624,
+   "failure": "budget U1.C7 L11 23500,24200",
+   "geometry_drc": true,
+   "key": "31d8b4fee5c4b40e9f002168b5557e8b5b9356b8b4c4b7f2a2e5a20ce9049642",
+   "laser": 0,
+   "layer_um": [
+    127019,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    299557
+   ],
+   "length_um": 426576,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 256,
+   "ok": false,
+   "open": [
+    "S0_C7",
+    "S0_C8",
+    "S0_C9",
+    "S0_D10",
+    "S0_D11",
+    "S0_D12",
+    "S0_D13",
+    "S0_D14"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    81,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 6706830,
+   "selected": 0,
+   "stack": 12,
+   "strategy": "peripheral",
+   "via": 81
+  },
+  "type": "16"
+ },
+ {
+  "layers": 4,
+  "perf": {
+   "bytes": 661,
+   "elapsed_ms": 4451.324,
+   "exit": 0,
+   "peak_sampled": 18358272
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 400,
+   "blocked_moves": {
+    "1": 86157,
+    "2": 1286164,
+    "3": 628629,
+    "4": 2031155
+   },
+   "connected": 311,
+   "erc": true,
+   "escaped_confirmed": 311,
+   "expanded": 2546963,
+   "failure": "search_exhausted U1.G10",
+   "geometry_drc": true,
+   "key": "147fefc2f4efc801be53fb46b465995775bd09a30240b22cee09f596d18a8e41",
+   "laser": 0,
+   "layer_um": [
+    293830,
+    376886,
+    434122,
+    520795
+   ],
+   "length_um": 1625633,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 400,
+   "ok": false,
+   "open": [
+    "S0_G10",
+    "S0_G11",
+    "S0_G12",
+    "S0_G13",
+    "S0_G14",
+    "S0_G15",
+    "S0_G7",
+    "S0_G8"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    351,
+    199868
+   ],
+   "rip_wins": 0,
+   "search_us": 4429515,
+   "selected": 0,
+   "stack": 4,
+   "strategy": "peripheral",
+   "via": 351
+  },
+  "type": "20"
+ },
+ {
+  "layers": 6,
+  "perf": {
+   "bytes": 694,
+   "elapsed_ms": 9206.033,
+   "exit": 0,
+   "peak_sampled": 18599936
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 400,
+   "blocked_moves": {
+    "1": 84195,
+    "2": 518691,
+    "3": 654071,
+    "4": 642038,
+    "5": 560877,
+    "6": 744754
+   },
+   "connected": 253,
+   "erc": true,
+   "escaped_confirmed": 253,
+   "expanded": 4474101,
+   "failure": "budget U1.D16 L1 32900,28900",
+   "geometry_drc": true,
+   "key": "f0640455750cc6f13527bc3c2cbfe42d19d97e40cfa0bca6317db5b59b04d3a2",
+   "laser": 0,
+   "layer_um": [
+    244933,
+    193232,
+    14551,
+    0,
+    128414,
+    492137
+   ],
+   "length_um": 1073267,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 400,
+   "ok": false,
+   "open": [
+    "S0_D16",
+    "S0_E13",
+    "S0_E14",
+    "S0_E15",
+    "S0_E16",
+    "S0_E6",
+    "S0_E9",
+    "S0_F10"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    235,
+    109999
+   ],
+   "rip_wins": 0,
+   "search_us": 9194759,
+   "selected": 0,
+   "stack": 6,
+   "strategy": "peripheral",
+   "via": 235
+  },
+  "type": "20"
+ },
+ {
+  "layers": 8,
+  "perf": {
+   "bytes": 711,
+   "elapsed_ms": 11173.723,
+   "exit": 0,
+   "peak_sampled": 18042880
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 400,
+   "blocked_moves": {
+    "1": 65426,
+    "2": 396022,
+    "3": 376347,
+    "4": 371603,
+    "5": 363384,
+    "6": 347149,
+    "7": 335625,
+    "8": 528449
+   },
+   "connected": 201,
+   "erc": true,
+   "escaped_confirmed": 201,
+   "expanded": 4922983,
+   "failure": "budget U1.D10 L4 31700,28000",
+   "geometry_drc": true,
+   "key": "75f1648d3425f6363b5cb5a0bfe3a434992a548608990c4b8c0cea514707be24",
+   "laser": 0,
+   "layer_um": [
+    196240,
+    35565,
+    0,
+    0,
+    0,
+    0,
+    0,
+    452537
+   ],
+   "length_um": 684342,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 400,
+   "ok": false,
+   "open": [
+    "S0_D10",
+    "S0_D11",
+    "S0_D12",
+    "S0_D13",
+    "S0_D14",
+    "S0_D15",
+    "S0_D16",
+    "S0_D17"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    135,
+    21580
+   ],
+   "rip_wins": 0,
+   "search_us": 11160303,
+   "selected": 0,
+   "stack": 8,
+   "strategy": "peripheral",
+   "via": 135
+  },
+  "type": "20"
+ },
+ {
+  "layers": 10,
+  "perf": {
+   "bytes": 737,
+   "elapsed_ms": 12187.228,
+   "exit": 0,
+   "peak_sampled": 18624512
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 400,
+   "blocked_moves": {
+    "1": 66066,
+    "10": 438385,
+    "2": 311737,
+    "3": 291287,
+    "4": 290857,
+    "5": 279913,
+    "6": 265238,
+    "7": 256194,
+    "8": 251434,
+    "9": 242764
+   },
+   "connected": 193,
+   "erc": true,
+   "escaped_confirmed": 193,
+   "expanded": 5171279,
+   "failure": "budget U1.C9 L9 30900,26500",
+   "geometry_drc": true,
+   "key": "321038dfa7953847253ba5291309997efd35642037b06a0c4a63849e46a02d80",
+   "laser": 0,
+   "layer_um": [
+    187956,
+    20705,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    427586
+   ],
+   "length_um": 636247,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 400,
+   "ok": false,
+   "open": [
+    "S0_C9",
+    "S0_D10",
+    "S0_D11",
+    "S0_D12",
+    "S0_D13",
+    "S0_D14",
+    "S0_D15",
+    "S0_D16"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    123,
+    14812
+   ],
+   "rip_wins": 0,
+   "search_us": 12174752,
+   "selected": 0,
+   "stack": 10,
+   "strategy": "peripheral",
+   "via": 123
+  },
+  "type": "20"
+ },
+ {
+  "layers": 12,
+  "perf": {
+   "bytes": 763,
+   "elapsed_ms": 13432.521,
+   "exit": 0,
+   "peak_sampled": 19189760
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 400,
+   "blocked_moves": {
+    "1": 57186,
+    "10": 182148,
+    "11": 170155,
+    "12": 445931,
+    "2": 241298,
+    "3": 231074,
+    "4": 230952,
+    "5": 221629,
+    "6": 211932,
+    "7": 204389,
+    "8": 199144,
+    "9": 191252
+   },
+   "connected": 180,
+   "erc": true,
+   "escaped_confirmed": 180,
+   "expanded": 5342358,
+   "failure": "budget U1.C9 L9 29800,25700",
+   "geometry_drc": true,
+   "key": "7af4faad2e0d2cf03a6650b467452d039e2cc5ef05bd70a9fd827e3f1f3277e3",
+   "laser": 0,
+   "layer_um": [
+    173571,
+    9466,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    386476
+   ],
+   "length_um": 569513,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 400,
+   "ok": false,
+   "open": [
+    "S0_C9",
+    "S0_D10",
+    "S0_D11",
+    "S0_D12",
+    "S0_D13",
+    "S0_D14",
+    "S0_D15",
+    "S0_D16"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    106,
+    3875
+   ],
+   "rip_wins": 0,
+   "search_us": 13414194,
+   "selected": 0,
+   "stack": 12,
+   "strategy": "peripheral",
+   "via": 106
+  },
+  "type": "20"
+ },
+ {
+  "layers": 4,
+  "perf": {
+   "bytes": 548,
+   "elapsed_ms": 266.57,
+   "exit": 0,
+   "peak_sampled": 12746752
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 108,
+   "blocked_moves": {
+    "1": 21140,
+    "2": 10738,
+    "3": 10916,
+    "4": 32359
+   },
+   "connected": 108,
+   "erc": true,
+   "escaped_confirmed": 108,
+   "expanded": 181175,
+   "failure": null,
+   "geometry_drc": true,
+   "key": "2343d9bb7c7823239907662825e8457598b97a075d631a6a2ea56171f083b4a0",
+   "laser": 0,
+   "layer_um": [
+    97711,
+    14896,
+    0,
+    238043
+   ],
+   "length_um": 350650,
+   "measured": false,
+   "minimum_feasible_in_set": 4,
+   "nets": 108,
+   "ok": true,
+   "open": [],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    67,
+    7910
+   ],
+   "rip_wins": 0,
+   "search_us": 252129,
+   "selected": 0,
+   "stack": 4,
+   "strategy": "peripheral",
+   "via": 67
+  },
+  "type": "missing"
+ },
+ {
+  "layers": 6,
+  "perf": {
+   "bytes": 572,
+   "elapsed_ms": 610.989,
+   "exit": 0,
+   "peak_sampled": 15015936
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 108,
+   "blocked_moves": {
+    "1": 22861,
+    "2": 13535,
+    "3": 13138,
+    "4": 13138,
+    "5": 13138,
+    "6": 35358
+   },
+   "connected": 108,
+   "erc": true,
+   "escaped_confirmed": 108,
+   "expanded": 350965,
+   "failure": null,
+   "geometry_drc": true,
+   "key": "ad70c0f62df6ebe7e9aee1ca6dcbc78e53e82795b5ecfe033de8d4387e8d9280",
+   "laser": 0,
+   "layer_um": [
+    97711,
+    14897,
+    0,
+    0,
+    0,
+    237419
+   ],
+   "length_um": 350027,
+   "measured": false,
+   "minimum_feasible_in_set": 6,
+   "nets": 108,
+   "ok": true,
+   "open": [],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    67,
+    8155
+   ],
+   "rip_wins": 1,
+   "search_us": 599368,
+   "selected": 0,
+   "stack": 6,
+   "strategy": "peripheral",
+   "via": 67
+  },
+  "type": "missing"
+ },
+ {
+  "layers": 8,
+  "perf": {
+   "bytes": 597,
+   "elapsed_ms": 1028.847,
+   "exit": 0,
+   "peak_sampled": 16228352
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 108,
+   "blocked_moves": {
+    "1": 27075,
+    "2": 15294,
+    "3": 15257,
+    "4": 15241,
+    "5": 15219,
+    "6": 15219,
+    "7": 15219,
+    "8": 40852
+   },
+   "connected": 108,
+   "erc": true,
+   "escaped_confirmed": 108,
+   "expanded": 597093,
+   "failure": null,
+   "geometry_drc": true,
+   "key": "9d67799802fa5789ccff7b014e8a41fddb8a10bb51a6d428b9b82ee1adf144b7",
+   "laser": 0,
+   "layer_um": [
+    100725,
+    4843,
+    0,
+    0,
+    0,
+    0,
+    0,
+    243078
+   ],
+   "length_um": 348646,
+   "measured": false,
+   "minimum_feasible_in_set": 8,
+   "nets": 108,
+   "ok": true,
+   "open": [],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    65,
+    4948
+   ],
+   "rip_wins": 3,
+   "search_us": 1019666,
+   "selected": 0,
+   "stack": 8,
+   "strategy": "peripheral",
+   "via": 65
+  },
+  "type": "missing"
+ },
+ {
+  "layers": 10,
+  "perf": {
+   "bytes": 656,
+   "elapsed_ms": 1630.32,
+   "exit": 0,
+   "peak_sampled": 15986688
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 108,
+   "blocked_moves": {
+    "1": 34932,
+    "10": 50704,
+    "2": 16971,
+    "3": 16851,
+    "4": 16839,
+    "5": 16839,
+    "6": 16839,
+    "7": 16838,
+    "8": 16837,
+    "9": 16804
+   },
+   "connected": 107,
+   "erc": true,
+   "escaped_confirmed": 107,
+   "expanded": 918485,
+   "failure": "budget U1.K8 L3 30700,11300",
+   "geometry_drc": true,
+   "key": "be77fd9d00dabf5282a1a2a5fd83a5a00a381f84219aa7b4a3a5995df100ef01",
+   "laser": 0,
+   "layer_um": [
+    105083,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    237981
+   ],
+   "length_um": 343064,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 108,
+   "ok": false,
+   "open": [
+    "S0_K8"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    63,
+    3948
+   ],
+   "rip_wins": 4,
+   "search_us": 1619167,
+   "selected": 0,
+   "stack": 10,
+   "strategy": "peripheral",
+   "via": 63
+  },
+  "type": "missing"
+ },
+ {
+  "layers": 12,
+  "perf": {
+   "bytes": 701,
+   "elapsed_ms": 2526.991,
+   "exit": 0,
+   "peak_sampled": 16887808
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 108,
+   "blocked_moves": {
+    "1": 46545,
+    "10": 19419,
+    "11": 19419,
+    "12": 62778,
+    "2": 19765,
+    "3": 19689,
+    "4": 19638,
+    "5": 19526,
+    "6": 19440,
+    "7": 19421,
+    "8": 19420,
+    "9": 19420
+   },
+   "connected": 105,
+   "erc": true,
+   "escaped_confirmed": 105,
+   "expanded": 1376649,
+   "failure": "budget U1.D10 L11 34300,19700",
+   "geometry_drc": true,
+   "key": "638aff1c19ed6aee0ee0eafd1fee24d41327864421a6081b1ef605c54a9e27cc",
+   "laser": 0,
+   "layer_um": [
+    98747,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    232459
+   ],
+   "length_um": 331206,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 108,
+   "ok": false,
+   "open": [
+    "S0_D10",
+    "S0_J3",
+    "S0_K8"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    61,
+    2714
+   ],
+   "rip_wins": 2,
+   "search_us": 2518003,
+   "selected": 0,
+   "stack": 12,
+   "strategy": "peripheral",
+   "via": 61
+  },
+  "type": "missing"
+ },
+ {
+  "layers": 4,
+  "perf": {
+   "bytes": 646,
+   "elapsed_ms": 855.379,
+   "exit": 0,
+   "peak_sampled": 15433728
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 144,
+   "blocked_moves": {
+    "1": 57605,
+    "2": 69684,
+    "3": 89386,
+    "4": 147882
+   },
+   "connected": 128,
+   "erc": true,
+   "escaped_confirmed": 128,
+   "expanded": 554454,
+   "failure": "search_exhausted U1.C7",
+   "geometry_drc": true,
+   "key": "6e7954385dc01525ff169dc74959cb20c32b3757086386fed7adeab259942629",
+   "laser": 0,
+   "layer_um": [
+    134712,
+    125140,
+    83899,
+    194507
+   ],
+   "length_um": 538258,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 144,
+   "ok": false,
+   "open": [
+    "S0_C7",
+    "S0_D7",
+    "S0_E6",
+    "S0_F5",
+    "S0_F6",
+    "S0_F8",
+    "S0_F9",
+    "S0_G10"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    125,
+    71778
+   ],
+   "rip_wins": 0,
+   "search_us": 841129,
+   "selected": 0,
+   "stack": 4,
+   "strategy": "peripheral",
+   "via": 125
+  },
+  "type": "irregular"
+ },
+ {
+  "layers": 6,
+  "perf": {
+   "bytes": 667,
+   "elapsed_ms": 1464.82,
+   "exit": 0,
+   "peak_sampled": 15773696
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 144,
+   "blocked_moves": {
+    "1": 47732,
+    "2": 58581,
+    "3": 66422,
+    "4": 65905,
+    "5": 64265,
+    "6": 115918
+   },
+   "connected": 108,
+   "erc": true,
+   "escaped_confirmed": 108,
+   "expanded": 899739,
+   "failure": "search_exhausted U1.C7",
+   "geometry_drc": true,
+   "key": "067cbe9c6683b376bbf351473455022cd3b1d3db7bde8583e01bc3f371b1bf7b",
+   "laser": 0,
+   "layer_um": [
+    117577,
+    75112,
+    0,
+    0,
+    10415,
+    180383
+   ],
+   "length_um": 383487,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 144,
+   "ok": false,
+   "open": [
+    "S0_C7",
+    "S0_D6",
+    "S0_D7",
+    "S0_D8",
+    "S0_E4",
+    "S0_E5",
+    "S0_E6",
+    "S0_E7"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    86,
+    41828
+   ],
+   "rip_wins": 0,
+   "search_us": 1454525,
+   "selected": 0,
+   "stack": 6,
+   "strategy": "peripheral",
+   "via": 86
+  },
+  "type": "irregular"
+ },
+ {
+  "layers": 8,
+  "perf": {
+   "bytes": 696,
+   "elapsed_ms": 1819.757,
+   "exit": 0,
+   "peak_sampled": 16302080
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 144,
+   "blocked_moves": {
+    "1": 36174,
+    "2": 46363,
+    "3": 47711,
+    "4": 47670,
+    "5": 47291,
+    "6": 46199,
+    "7": 45105,
+    "8": 105284
+   },
+   "connected": 96,
+   "erc": true,
+   "escaped_confirmed": 96,
+   "expanded": 1044051,
+   "failure": "budget U1.C10 L6 31700,24700",
+   "geometry_drc": true,
+   "key": "17f45232d79949daca56883ca28e3a27e0497495d725f1e95e82c614c5cd91a0",
+   "laser": 0,
+   "layer_um": [
+    105589,
+    28487,
+    0,
+    0,
+    0,
+    0,
+    4766,
+    167269
+   ],
+   "length_um": 306111,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 144,
+   "ok": false,
+   "open": [
+    "S0_C10",
+    "S0_C7",
+    "S0_C8",
+    "S0_C9",
+    "S0_D4",
+    "S0_D5",
+    "S0_D6",
+    "S0_D7"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    64,
+    20490
+   ],
+   "rip_wins": 0,
+   "search_us": 1807858,
+   "selected": 0,
+   "stack": 8,
+   "strategy": "peripheral",
+   "via": 64
+  },
+  "type": "irregular"
+ },
+ {
+  "layers": 10,
+  "perf": {
+   "bytes": 714,
+   "elapsed_ms": 2062.57,
+   "exit": 0,
+   "peak_sampled": 16293888
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 144,
+   "blocked_moves": {
+    "1": 30822,
+    "10": 95433,
+    "2": 34520,
+    "3": 34325,
+    "4": 34177,
+    "5": 33866,
+    "6": 33594,
+    "7": 33214,
+    "8": 33067,
+    "9": 32476
+   },
+   "connected": 88,
+   "erc": true,
+   "escaped_confirmed": 88,
+   "expanded": 1126032,
+   "failure": "budget U1.C6 L4 27975,25425",
+   "geometry_drc": true,
+   "key": "6b93eca8fe473f14423048fac4fb52e272542e8e778218cca97c2c8e7ae30491",
+   "laser": 0,
+   "layer_um": [
+    95718,
+    6528,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    155733
+   ],
+   "length_um": 257979,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 144,
+   "ok": false,
+   "open": [
+    "S0_C6",
+    "S0_C7",
+    "S0_C8",
+    "S0_C9",
+    "S0_D10",
+    "S0_D3",
+    "S0_D4",
+    "S0_D5"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    50,
+    7504
+   ],
+   "rip_wins": 0,
+   "search_us": 2045933,
+   "selected": 0,
+   "stack": 10,
+   "strategy": "peripheral",
+   "via": 50
+  },
+  "type": "irregular"
+ },
+ {
+  "layers": 12,
+  "perf": {
+   "bytes": 740,
+   "elapsed_ms": 2367.005,
+   "exit": 0,
+   "peak_sampled": 16162816
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 144,
+   "blocked_moves": {
+    "1": 27599,
+    "10": 26375,
+    "11": 25673,
+    "12": 87099,
+    "2": 29046,
+    "3": 28810,
+    "4": 28793,
+    "5": 28764,
+    "6": 28615,
+    "7": 28506,
+    "8": 28482,
+    "9": 27822
+   },
+   "connected": 86,
+   "erc": true,
+   "escaped_confirmed": 86,
+   "expanded": 1183613,
+   "failure": "budget U1.C6 L7 28375,24925",
+   "geometry_drc": true,
+   "key": "c29b48f7e3818fb737eae51b38eb3e0ce07b33b29a53e4068b2d60889a143628",
+   "laser": 0,
+   "layer_um": [
+    94056,
+    1931,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    150060
+   ],
+   "length_um": 246047,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 144,
+   "ok": false,
+   "open": [
+    "S0_C6",
+    "S0_C7",
+    "S0_C8",
+    "S0_C9",
+    "S0_D10",
+    "S0_D3",
+    "S0_D4",
+    "S0_D5"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    47,
+    5232
+   ],
+   "rip_wins": 0,
+   "search_us": 2350477,
+   "selected": 0,
+   "stack": 12,
+   "strategy": "peripheral",
+   "via": 47
+  },
+  "type": "irregular"
+ },
+ {
+  "layers": 4,
+  "perf": {
+   "bytes": 553,
+   "elapsed_ms": 533.777,
+   "exit": 0,
+   "peak_sampled": 14962688
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 128,
+   "blocked_moves": {
+    "1": 33330,
+    "2": 28962,
+    "3": 30082,
+    "4": 51682
+   },
+   "connected": 128,
+   "erc": true,
+   "escaped_confirmed": 128,
+   "expanded": 331818,
+   "failure": null,
+   "geometry_drc": true,
+   "key": "0048b1b7fd0c4a1db36dc8b61b5b63b9712ea537220f730b876d3cfc98c62f51",
+   "laser": 0,
+   "layer_um": [
+    112790,
+    26822,
+    4526,
+    232234
+   ],
+   "length_um": 376372,
+   "measured": false,
+   "minimum_feasible_in_set": 4,
+   "nets": 128,
+   "ok": true,
+   "open": [],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    80,
+    15820
+   ],
+   "rip_wins": 2,
+   "search_us": 519935,
+   "selected": 0,
+   "stack": 4,
+   "strategy": "peripheral",
+   "via": 80
+  },
+  "type": "dual"
+ },
+ {
+  "layers": 6,
+  "perf": {
+   "bytes": 578,
+   "elapsed_ms": 1656.656,
+   "exit": 0,
+   "peak_sampled": 16125952
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 128,
+   "blocked_moves": {
+    "1": 49792,
+    "2": 50636,
+    "3": 51830,
+    "4": 51828,
+    "5": 52080,
+    "6": 96646
+   },
+   "connected": 128,
+   "erc": true,
+   "escaped_confirmed": 128,
+   "expanded": 938512,
+   "failure": null,
+   "geometry_drc": true,
+   "key": "8ea3d20b6a3938ff1d86acde2fac2b1473414ea9536ae25ce1bd852b55927d77",
+   "laser": 0,
+   "layer_um": [
+    121984,
+    22958,
+    0,
+    0,
+    4526,
+    225922
+   ],
+   "length_um": 375390,
+   "measured": false,
+   "minimum_feasible_in_set": 6,
+   "nets": 128,
+   "ok": true,
+   "open": [],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    80,
+    18808
+   ],
+   "rip_wins": 2,
+   "search_us": 1644563,
+   "selected": 0,
+   "stack": 6,
+   "strategy": "peripheral",
+   "via": 80
+  },
+  "type": "dual"
+ },
+ {
+  "layers": 8,
+  "perf": {
+   "bytes": 604,
+   "elapsed_ms": 2922.201,
+   "exit": 0,
+   "peak_sampled": 17047552
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 128,
+   "blocked_moves": {
+    "1": 57172,
+    "2": 59310,
+    "3": 57586,
+    "4": 57586,
+    "5": 57586,
+    "6": 57402,
+    "7": 56542,
+    "8": 122686
+   },
+   "connected": 128,
+   "erc": true,
+   "escaped_confirmed": 128,
+   "expanded": 1601994,
+   "failure": null,
+   "geometry_drc": true,
+   "key": "aba3115ebfcb88f82adff10fb91179c3e59bd4028ffde122a027886ddf906aa8",
+   "laser": 0,
+   "layer_um": [
+    127334,
+    15568,
+    0,
+    0,
+    0,
+    0,
+    4526,
+    228882
+   ],
+   "length_um": 376310,
+   "measured": false,
+   "minimum_feasible_in_set": 8,
+   "nets": 128,
+   "ok": true,
+   "open": [],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    78,
+    17220
+   ],
+   "rip_wins": 8,
+   "search_us": 2912503,
+   "selected": 0,
+   "stack": 8,
+   "strategy": "peripheral",
+   "via": 78
+  },
+  "type": "dual"
+ },
+ {
+  "layers": 10,
+  "perf": {
+   "bytes": 709,
+   "elapsed_ms": 1188.695,
+   "exit": 0,
+   "peak_sampled": 16695296
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 128,
+   "blocked_moves": {
+    "1": 22576,
+    "10": 36778,
+    "2": 14484,
+    "3": 14484,
+    "4": 14418,
+    "5": 14382,
+    "6": 14292,
+    "7": 13706,
+    "8": 11762,
+    "9": 11762
+   },
+   "connected": 114,
+   "erc": true,
+   "escaped_confirmed": 114,
+   "expanded": 614248,
+   "failure": "budget U1.D4 L7 17400,19400",
+   "geometry_drc": true,
+   "key": "ca3fafb2eb622386e0a738c50f6e7b63a6ba9a57dc3c8c541829fb2b12f77892",
+   "laser": 0,
+   "layer_um": [
+    101470,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    194628
+   ],
+   "length_um": 296098,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 128,
+   "ok": false,
+   "open": [
+    "S0_D4",
+    "S0_D5",
+    "S0_E4",
+    "S0_E5",
+    "S0_F4",
+    "S0_F5",
+    "S0_F6",
+    "S1_D4"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    58,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 1178922,
+   "selected": 0,
+   "stack": 10,
+   "strategy": "peripheral",
+   "via": 58
+  },
+  "type": "dual"
+ },
+ {
+  "layers": 12,
+  "perf": {
+   "bytes": 736,
+   "elapsed_ms": 1302.55,
+   "exit": 0,
+   "peak_sampled": 16150528
+  },
+  "search_budget": 20000,
+  "summary": {
+   "balls": 128,
+   "blocked_moves": {
+    "1": 21228,
+    "10": 10988,
+    "11": 10864,
+    "12": 35464,
+    "2": 13762,
+    "3": 13762,
+    "4": 13762,
+    "5": 13762,
+    "6": 13646,
+    "7": 13120,
+    "8": 11124,
+    "9": 11084
+   },
+   "connected": 114,
+   "erc": true,
+   "escaped_confirmed": 114,
+   "expanded": 685170,
+   "failure": "budget U1.D4 L10 11200,17900",
+   "geometry_drc": true,
+   "key": "0cd2f348de268def5ed97dcaa71f7a416795d70b00b9c1dbecbe71039c83aca7",
+   "laser": 0,
+   "layer_um": [
+    101470,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    194628
+   ],
+   "length_um": 296098,
+   "measured": false,
+   "minimum_feasible_in_set": null,
+   "nets": 128,
+   "ok": false,
+   "open": [
+    "S0_D4",
+    "S0_D5",
+    "S0_E4",
+    "S0_E5",
+    "S0_F4",
+    "S0_F5",
+    "S0_F6",
+    "S1_D4"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    58,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 1291753,
+   "selected": 0,
+   "stack": 12,
+   "strategy": "peripheral",
+   "via": 58
+  },
+  "type": "dual"
+ }
+]

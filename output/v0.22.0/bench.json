@@ -1,0 +1,995 @@
+{
+ "binary": {
+  "v021": {
+   "bytes": 10615296,
+   "sha256": "166a6fda2ea2bcb14860b78d6803e397b89ccb24ddf80ea34e5bd3b7a3092705"
+  },
+  "v022": {
+   "bytes": 11010048,
+   "sha256": "00bdddb10e490642f66644af212b216a42085d51e14445e18bb3651631cbe6f4"
+  }
+ },
+ "change": {
+  "delta_x_um": -300,
+  "dirty": [
+   "SCL",
+   "V33"
+  ],
+  "length": [
+   66434,
+   66734,
+   66734
+  ],
+  "part": "R1"
+ },
+ "cores": 16,
+ "host": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+ "identical_per_net": false,
+ "process_peak": 18812928,
+ "repair_cam": {
+  "balls": 24,
+  "files": 17,
+  "holes": 31,
+  "islands": 107,
+  "measured": false,
+  "nets": 22,
+  "pads_and_probes": 58,
+  "qualified": false,
+  "status": "consistent"
+ },
+ "retained": 20,
+ "samples": {
+  "capacity": {
+   "max_ms": 0.0588,
+   "n": 30,
+   "p50_ms": 0.0216,
+   "p95_ms": 0.0524,
+   "raw": [
+    {
+     "in_bytes": 153,
+     "ms": 0.0588,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 4
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0251,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.023,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0219,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0219,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0219,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0239,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0223,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0216,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0216,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0213,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0218,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0223,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0209,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0205,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0212,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 0
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0205,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0205,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0211,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0223,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0244,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 2
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0214,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0208,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0207,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0209,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0239,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0205,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0204,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0198,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    },
+    {
+     "in_bytes": 153,
+     "ms": 0.0524,
+     "ok": true,
+     "out_bytes": 232,
+     "server_us": 1
+    }
+   ],
+   "rx_max": 232,
+   "tx_max": 153
+  },
+  "cold": {
+   "max_ms": 149.5084,
+   "n": 13,
+   "p50_ms": 113.4245,
+   "p95_ms": 149.5084,
+   "raw": [
+    {
+     "erc": true,
+     "in_bytes": 4270,
+     "ms": 115.4936,
+     "ok": true,
+     "out_bytes": 724,
+     "server_us": 115322
+    },
+    {
+     "erc": true,
+     "in_bytes": 4270,
+     "ms": 114.7846,
+     "ok": true,
+     "out_bytes": 724,
+     "server_us": 114577
+    },
+    {
+     "erc": true,
+     "in_bytes": 4270,
+     "ms": 114.5989,
+     "ok": true,
+     "out_bytes": 724,
+     "server_us": 114374
+    },
+    {
+     "erc": true,
+     "in_bytes": 4270,
+     "ms": 113.2429,
+     "ok": true,
+     "out_bytes": 724,
+     "server_us": 112975
+    },
+    {
+     "erc": true,
+     "in_bytes": 4270,
+     "ms": 113.4245,
+     "ok": true,
+     "out_bytes": 724,
+     "server_us": 113220
+    },
+    {
+     "erc": true,
+     "in_bytes": 4270,
+     "ms": 123.7809,
+     "ok": true,
+     "out_bytes": 724,
+     "server_us": 123614
+    },
+    {
+     "erc": true,
+     "in_bytes": 4270,
+     "ms": 115.4841,
+     "ok": true,
+     "out_bytes": 724,
+     "server_us": 115258
+    },
+    {
+     "erc": true,
+     "in_bytes": 4270,
+     "ms": 149.5084,
+     "ok": true,
+     "out_bytes": 724,
+     "server_us": 149282
+    },
+    {
+     "erc": true,
+     "in_bytes": 4270,
+     "ms": 107.5001,
+     "ok": true,
+     "out_bytes": 724,
+     "server_us": 107231
+    },
+    {
+     "erc": true,
+     "in_bytes": 4270,
+     "ms": 100.607,
+     "ok": true,
+     "out_bytes": 723,
+     "server_us": 100432
+    },
+    {
+     "erc": true,
+     "in_bytes": 4270,
+     "ms": 100.3068,
+     "ok": true,
+     "out_bytes": 723,
+     "server_us": 100135
+    },
+    {
+     "erc": true,
+     "in_bytes": 4270,
+     "ms": 99.4769,
+     "ok": true,
+     "out_bytes": 722,
+     "server_us": 99305
+    },
+    {
+     "erc": true,
+     "in_bytes": 4270,
+     "ms": 99.1368,
+     "ok": true,
+     "out_bytes": 722,
+     "server_us": 98942
+    }
+   ],
+   "rx_max": 724,
+   "tx_max": 4270
+  },
+  "parallel": {
+   "max_ms": 489.2831,
+   "n": 5,
+   "p50_ms": 426.0305,
+   "p95_ms": 489.2831,
+   "raw": [
+    {
+     "erc": true,
+     "in_bytes": 4355,
+     "ms": 489.2831,
+     "ok": true,
+     "out_bytes": 869,
+     "server_us": 488987
+    },
+    {
+     "erc": true,
+     "in_bytes": 4355,
+     "ms": 398.4363,
+     "ok": true,
+     "out_bytes": 868,
+     "server_us": 398209
+    },
+    {
+     "erc": true,
+     "in_bytes": 4355,
+     "ms": 412.3005,
+     "ok": true,
+     "out_bytes": 869,
+     "server_us": 412123
+    },
+    {
+     "erc": true,
+     "in_bytes": 4355,
+     "ms": 444.7433,
+     "ok": true,
+     "out_bytes": 869,
+     "server_us": 444496
+    },
+    {
+     "erc": true,
+     "in_bytes": 4355,
+     "ms": 426.0305,
+     "ok": true,
+     "out_bytes": 869,
+     "server_us": 425778
+    }
+   ],
+   "rx_max": 869,
+   "tx_max": 4355
+  },
+  "repair": {
+   "max_ms": 36.64,
+   "n": 13,
+   "p50_ms": 33.726,
+   "p95_ms": 36.64,
+   "raw": [
+    {
+     "erc": true,
+     "in_bytes": 14056,
+     "ms": 31.6915,
+     "ok": true,
+     "out_bytes": 712,
+     "server_us": 31312
+    },
+    {
+     "erc": true,
+     "in_bytes": 14056,
+     "ms": 31.4781,
+     "ok": true,
+     "out_bytes": 712,
+     "server_us": 31138
+    },
+    {
+     "erc": true,
+     "in_bytes": 14056,
+     "ms": 32.4567,
+     "ok": true,
+     "out_bytes": 712,
+     "server_us": 32109
+    },
+    {
+     "erc": true,
+     "in_bytes": 14056,
+     "ms": 36.0186,
+     "ok": true,
+     "out_bytes": 712,
+     "server_us": 35708
+    },
+    {
+     "erc": true,
+     "in_bytes": 14056,
+     "ms": 35.5897,
+     "ok": true,
+     "out_bytes": 712,
+     "server_us": 35196
+    },
+    {
+     "erc": true,
+     "in_bytes": 14056,
+     "ms": 33.726,
+     "ok": true,
+     "out_bytes": 712,
+     "server_us": 33296
+    },
+    {
+     "erc": true,
+     "in_bytes": 14056,
+     "ms": 35.4092,
+     "ok": true,
+     "out_bytes": 712,
+     "server_us": 34977
+    },
+    {
+     "erc": true,
+     "in_bytes": 14056,
+     "ms": 33.6749,
+     "ok": true,
+     "out_bytes": 712,
+     "server_us": 33175
+    },
+    {
+     "erc": true,
+     "in_bytes": 14056,
+     "ms": 36.2476,
+     "ok": true,
+     "out_bytes": 712,
+     "server_us": 35861
+    },
+    {
+     "erc": true,
+     "in_bytes": 14056,
+     "ms": 36.64,
+     "ok": true,
+     "out_bytes": 712,
+     "server_us": 36217
+    },
+    {
+     "erc": true,
+     "in_bytes": 14056,
+     "ms": 32.6502,
+     "ok": true,
+     "out_bytes": 712,
+     "server_us": 32260
+    },
+    {
+     "erc": true,
+     "in_bytes": 14056,
+     "ms": 33.3592,
+     "ok": true,
+     "out_bytes": 712,
+     "server_us": 32917
+    },
+    {
+     "erc": true,
+     "in_bytes": 14056,
+     "ms": 33.901,
+     "ok": true,
+     "out_bytes": 712,
+     "server_us": 33491
+    }
+   ],
+   "rx_max": 712,
+   "tx_max": 14056
+  },
+  "serial": {
+   "max_ms": 921.6809,
+   "n": 5,
+   "p50_ms": 859.3645,
+   "p95_ms": 921.6809,
+   "raw": [
+    {
+     "erc": true,
+     "in_bytes": 4369,
+     "ms": 661.398,
+     "ok": true,
+     "out_bytes": 869,
+     "server_us": 661149
+    },
+    {
+     "erc": true,
+     "in_bytes": 4369,
+     "ms": 859.3645,
+     "ok": true,
+     "out_bytes": 869,
+     "server_us": 859038
+    },
+    {
+     "erc": true,
+     "in_bytes": 4369,
+     "ms": 901.2615,
+     "ok": true,
+     "out_bytes": 869,
+     "server_us": 900980
+    },
+    {
+     "erc": true,
+     "in_bytes": 4369,
+     "ms": 846.7463,
+     "ok": true,
+     "out_bytes": 869,
+     "server_us": 846526
+    },
+    {
+     "erc": true,
+     "in_bytes": 4369,
+     "ms": 921.6809,
+     "ok": true,
+     "out_bytes": 869,
+     "server_us": 921319
+    }
+   ],
+   "rx_max": 869,
+   "tx_max": 4369
+  },
+  "v021LMR54410DBVR": {
+   "max_ms": 0.5705,
+   "n": 13,
+   "p50_ms": 0.4825,
+   "p95_ms": 0.5705,
+   "raw": [
+    {
+     "in_bytes": 156,
+     "ms": 0.4639,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 408
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.4453,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 397
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.5145,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 446
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.5029,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 423
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.4471,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 391
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.3975,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 360
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.4886,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 399
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.5452,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 412
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.5705,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 459
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.4825,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 426
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.4327,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 380
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.4088,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 355
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.4947,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 410
+    }
+   ],
+   "rx_max": 928,
+   "tx_max": 156
+  },
+  "v021TLV75533PDBVR": {
+   "max_ms": 1.1446,
+   "n": 13,
+   "p50_ms": 0.5806,
+   "p95_ms": 1.1446,
+   "raw": [
+    {
+     "in_bytes": 156,
+     "ms": 1.1446,
+     "ok": true,
+     "out_bytes": 8147,
+     "server_us": 935
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.6193,
+     "ok": true,
+     "out_bytes": 8147,
+     "server_us": 470
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.7087,
+     "ok": true,
+     "out_bytes": 8147,
+     "server_us": 567
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.56,
+     "ok": true,
+     "out_bytes": 8147,
+     "server_us": 452
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.5489,
+     "ok": true,
+     "out_bytes": 8147,
+     "server_us": 446
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.5266,
+     "ok": true,
+     "out_bytes": 8147,
+     "server_us": 424
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.5806,
+     "ok": true,
+     "out_bytes": 8147,
+     "server_us": 446
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.6014,
+     "ok": true,
+     "out_bytes": 8147,
+     "server_us": 472
+    },
+    {
+     "in_bytes": 157,
+     "ms": 0.5601,
+     "ok": true,
+     "out_bytes": 8148,
+     "server_us": 440
+    },
+    {
+     "in_bytes": 157,
+     "ms": 0.5437,
+     "ok": true,
+     "out_bytes": 8148,
+     "server_us": 446
+    },
+    {
+     "in_bytes": 157,
+     "ms": 0.5678,
+     "ok": true,
+     "out_bytes": 8148,
+     "server_us": 425
+    },
+    {
+     "in_bytes": 157,
+     "ms": 0.5809,
+     "ok": true,
+     "out_bytes": 8148,
+     "server_us": 482
+    },
+    {
+     "in_bytes": 157,
+     "ms": 0.5877,
+     "ok": true,
+     "out_bytes": 8148,
+     "server_us": 470
+    }
+   ],
+   "rx_max": 8148,
+   "tx_max": 157
+  },
+  "v022LMR54410DBVR": {
+   "max_ms": 0.6575,
+   "n": 13,
+   "p50_ms": 0.4463,
+   "p95_ms": 0.6575,
+   "raw": [
+    {
+     "in_bytes": 156,
+     "ms": 0.4064,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 362
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.4039,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 367
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.4567,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 394
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.4585,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 419
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.4333,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 379
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.4463,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 372
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.4342,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 379
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.439,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 383
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.4601,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 398
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.4429,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 400
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.5182,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 456
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.4725,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 406
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.6575,
+     "ok": true,
+     "out_bytes": 928,
+     "server_us": 566
+    }
+   ],
+   "rx_max": 928,
+   "tx_max": 156
+  },
+  "v022TLV75533PDBVR": {
+   "max_ms": 0.8087,
+   "n": 13,
+   "p50_ms": 0.476,
+   "p95_ms": 0.8087,
+   "raw": [
+    {
+     "in_bytes": 156,
+     "ms": 0.8087,
+     "ok": true,
+     "out_bytes": 879,
+     "server_us": 753
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.5038,
+     "ok": true,
+     "out_bytes": 879,
+     "server_us": 469
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.5836,
+     "ok": true,
+     "out_bytes": 879,
+     "server_us": 514
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.5084,
+     "ok": true,
+     "out_bytes": 879,
+     "server_us": 442
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.4894,
+     "ok": true,
+     "out_bytes": 879,
+     "server_us": 421
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.4635,
+     "ok": true,
+     "out_bytes": 879,
+     "server_us": 404
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.4394,
+     "ok": true,
+     "out_bytes": 879,
+     "server_us": 398
+    },
+    {
+     "in_bytes": 156,
+     "ms": 0.476,
+     "ok": true,
+     "out_bytes": 879,
+     "server_us": 412
+    },
+    {
+     "in_bytes": 157,
+     "ms": 0.4655,
+     "ok": true,
+     "out_bytes": 880,
+     "server_us": 429
+    },
+    {
+     "in_bytes": 157,
+     "ms": 0.4332,
+     "ok": true,
+     "out_bytes": 880,
+     "server_us": 390
+    },
+    {
+     "in_bytes": 157,
+     "ms": 0.5475,
+     "ok": true,
+     "out_bytes": 880,
+     "server_us": 454
+    },
+    {
+     "in_bytes": 157,
+     "ms": 0.4229,
+     "ok": true,
+     "out_bytes": 880,
+     "server_us": 389
+    },
+    {
+     "in_bytes": 157,
+     "ms": 0.4466,
+     "ok": true,
+     "out_bytes": 880,
+     "server_us": 415
+    }
+   ],
+   "rx_max": 880,
+   "tx_max": 157
+  }
+ }
+}

@@ -1,0 +1,100 @@
+{
+ "TMP108AIYFFR": {
+  "body": [
+   816,
+   1216
+  ],
+  "court": 150,
+  "height": 625,
+  "kind": "WLCSP",
+  "lands": {
+   "ball": {
+    "mask": [
+     310,
+     310
+    ],
+    "paste": [
+     230,
+     230
+    ],
+    "rect": false,
+    "size": [
+     230,
+     230
+    ],
+    "smd": false
+   }
+  },
+  "sites": [
+   [
+    "B1",
+    "A0",
+    "input",
+    [
+     -200,
+     0
+    ],
+    "ball"
+   ],
+   [
+    "C1",
+    "ALERT",
+    "output",
+    [
+     -200,
+     -400
+    ],
+    "ball"
+   ],
+   [
+    "A2",
+    "GND",
+    "ground",
+    [
+     200,
+     400
+    ],
+    "ball"
+   ],
+   [
+    "B2",
+    "SCL",
+    "input",
+    [
+     200,
+     0
+    ],
+    "ball"
+   ],
+   [
+    "C2",
+    "SDA",
+    "signal",
+    [
+     200,
+     -400
+    ],
+    "ball"
+   ],
+   [
+    "A1",
+    "V+",
+    "power",
+    [
+     -200,
+     400
+    ],
+    "ball"
+   ]
+  ],
+  "source": {
+   "mechanical": "YFF0006 4223785/A pp24-26, maximum dimensions. NSMD 230, mask 310. Proposed round paste 230 differs from 250 rounded square R50. Stencil review required.",
+   "pin_table": "p3 Pin Functions",
+   "pitch": 400,
+   "revision": "SBOS663A",
+   "sha256": "4c86932115d95810afee1f9a7e88d7f469d4b780606a13066e3d7d6abc4facf0",
+   "url": "https://www.ti.com/lit/ds/symlink/tmp108.pdf"
+  },
+  "tolerance": 0
+ }
+}

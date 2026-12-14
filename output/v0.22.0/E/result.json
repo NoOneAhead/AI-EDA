@@ -1,0 +1,1876 @@
+{
+ "balls": 6,
+ "blocked_moves": {
+  "1": 855
+ },
+ "board": {
+  "budget": 20000,
+  "copper": [
+   18,
+   18,
+   18,
+   18
+  ],
+  "dielectric": [
+   80,
+   1000,
+   80
+  ],
+  "gap": 80,
+  "grid": 50,
+  "ground": "GND",
+  "line": 80,
+  "locked": [],
+  "max_height": null,
+  "npth": [
+   [
+    [
+     1500,
+     1500
+    ],
+    1500
+   ],
+   [
+    [
+     14500,
+     13500
+    ],
+    1500
+   ]
+  ],
+  "pairs": [],
+  "parts": [
+   {
+    "at": [
+     8000,
+     8000
+    ],
+    "bind": {
+     "A1": "V33",
+     "A2": "GND",
+     "B1": "GND",
+     "B2": "SCL",
+     "C1": "ALERT",
+     "C2": "SDA"
+    },
+    "bottom": false,
+    "id": "U1",
+    "mpn": "TMP108AIYFFR",
+    "package": null,
+    "rot": 0
+   },
+   {
+    "at": [
+     8200,
+     2200
+    ],
+    "bind": {
+     "1": "GND",
+     "2": "V33"
+    },
+    "bottom": false,
+    "id": "J1",
+    "mpn": "FIXTURE_127",
+    "package": {
+     "body": [
+      2540,
+      2200
+     ],
+     "court": 150,
+     "height": 500,
+     "kind": "connector",
+     "lands": {
+      "a": {
+       "mask": [
+        900,
+        2100
+       ],
+       "paste": [
+        700,
+        1900
+       ],
+       "paste_offsets": [],
+       "rect": true,
+       "size": [
+        800,
+        2000
+       ],
+       "smd": false
+      }
+     },
+     "sites": [
+      [
+       "1",
+       "GND",
+       "source",
+       [
+        -635,
+        0
+       ],
+       "a"
+      ],
+      [
+       "2",
+       "V33",
+       "source",
+       [
+        635,
+        0
+       ],
+       "a"
+      ]
+     ],
+     "source": {
+      "scope": "Bare fixture contacts, 1.27 pitch, no mounted plug"
+     },
+     "tolerance": 0
+    },
+    "rot": 0
+   },
+   {
+    "at": [
+     7800,
+     10000
+    ],
+    "bind": {
+     "1": "V33",
+     "2": "GND"
+    },
+    "bottom": false,
+    "id": "C1",
+    "mpn": "0603_10n",
+    "package": {
+     "body": [
+      1700,
+      900
+     ],
+     "court": 150,
+     "height": 950,
+     "kind": "chip",
+     "lands": {
+      "a": {
+       "mask": [
+        900,
+        1000
+       ],
+       "paste": [
+        760,
+        860
+       ],
+       "paste_offsets": null,
+       "rect": true,
+       "size": [
+        800,
+        900
+       ],
+       "smd": false
+      }
+     },
+     "sites": [
+      [
+       "1",
+       "terminal",
+       "passive",
+       [
+        -800,
+        0
+       ],
+       "a"
+      ],
+      [
+       "2",
+       "terminal",
+       "passive",
+       [
+        800,
+        0
+       ],
+       "a"
+      ]
+     ],
+     "source": {
+      "scope": "Generic 0603 engineering lands, BOM selection pending"
+     },
+     "tolerance": 0
+    },
+    "rot": 0
+   },
+   {
+    "at": [
+     11500,
+     8300
+    ],
+    "bind": {
+     "1": "SCL",
+     "2": "V33"
+    },
+    "bottom": false,
+    "id": "R1",
+    "mpn": "0603_4k7",
+    "package": {
+     "body": [
+      1700,
+      900
+     ],
+     "court": 150,
+     "height": 950,
+     "kind": "chip",
+     "lands": {
+      "a": {
+       "mask": [
+        900,
+        1000
+       ],
+       "paste": [
+        760,
+        860
+       ],
+       "paste_offsets": null,
+       "rect": true,
+       "size": [
+        800,
+        900
+       ],
+       "smd": false
+      }
+     },
+     "sites": [
+      [
+       "1",
+       "terminal",
+       "passive",
+       [
+        -800,
+        0
+       ],
+       "a"
+      ],
+      [
+       "2",
+       "terminal",
+       "passive",
+       [
+        800,
+        0
+       ],
+       "a"
+      ]
+     ],
+     "source": {
+      "scope": "Generic 0603 engineering lands, BOM selection pending"
+     },
+     "tolerance": 0
+    },
+    "rot": 0
+   },
+   {
+    "at": [
+     4500,
+     6700
+    ],
+    "bind": {
+     "1": "ALERT",
+     "2": "V33"
+    },
+    "bottom": false,
+    "id": "R2",
+    "mpn": "0603_100k",
+    "package": {
+     "body": [
+      1700,
+      900
+     ],
+     "court": 150,
+     "height": 950,
+     "kind": "chip",
+     "lands": {
+      "a": {
+       "mask": [
+        900,
+        1000
+       ],
+       "paste": [
+        760,
+        860
+       ],
+       "paste_offsets": null,
+       "rect": true,
+       "size": [
+        800,
+        900
+       ],
+       "smd": false
+      }
+     },
+     "sites": [
+      [
+       "1",
+       "terminal",
+       "passive",
+       [
+        -800,
+        0
+       ],
+       "a"
+      ],
+      [
+       "2",
+       "terminal",
+       "passive",
+       [
+        800,
+        0
+       ],
+       "a"
+      ]
+     ],
+     "source": {
+      "scope": "Generic 0603 engineering lands, BOM selection pending"
+     },
+     "tolerance": 0
+    },
+    "rot": 0
+   },
+   {
+    "at": [
+     10700,
+     5800
+    ],
+    "bind": {
+     "1": "SDA",
+     "2": "V33"
+    },
+    "bottom": false,
+    "id": "R3",
+    "mpn": "0603_4k7",
+    "package": {
+     "body": [
+      1700,
+      900
+     ],
+     "court": 150,
+     "height": 950,
+     "kind": "chip",
+     "lands": {
+      "a": {
+       "mask": [
+        900,
+        1000
+       ],
+       "paste": [
+        760,
+        860
+       ],
+       "paste_offsets": null,
+       "rect": true,
+       "size": [
+        800,
+        900
+       ],
+       "smd": false
+      }
+     },
+     "sites": [
+      [
+       "1",
+       "terminal",
+       "passive",
+       [
+        -800,
+        0
+       ],
+       "a"
+      ],
+      [
+       "2",
+       "terminal",
+       "passive",
+       [
+        800,
+        0
+       ],
+       "a"
+      ]
+     ],
+     "source": {
+      "scope": "Generic 0603 engineering lands, BOM selection pending"
+     },
+     "tolerance": 0
+    },
+    "rot": 0
+   }
+  ],
+  "planes": {
+   "2": "GND",
+   "3": "V33"
+  },
+  "probes": [
+   "ALERT",
+   "SCL",
+   "SDA"
+  ],
+  "process": "HDI1",
+  "size": [
+   16000,
+   15000
+  ],
+  "strategy": "center"
+ },
+ "cam": "independent_check_required",
+ "connected": 5,
+ "erc": true,
+ "errors": {},
+ "escaped_confirmed": 6,
+ "expanded": 13029,
+ "failure": null,
+ "field": {
+  "basis": "Sensitivity per declared supply pin: 5 mA and 15 mW independent perturbations. Not device operating limits.",
+  "heat_balance_w": 2.902591361708673e-13,
+  "hotspot": [
+   [
+    7900,
+    8500
+   ],
+   1,
+   87.72450906801377
+  ],
+  "level": 3,
+  "limitations": "Screening only. Nearest same-net plane taps, prescribed currents, no trace drop or plane Joule heat. Centre samples, 100 um lateral substrate, clipped edge cells. FR4 0.3, Cu 390 W/mK, 20 C resistance. No junction, contact, mesh qualification or measurement.",
+  "pitch_um": 200,
+  "rails": [
+   {
+    "drop_mv": [
+     [
+      "U1.A2",
+      0.012676359196072174
+     ]
+    ],
+    "floating_unloaded_cells": 0,
+    "net": "GND",
+    "solver": {
+     "initial_inf": 0.005,
+     "iterations": 125,
+     "nodes": 6000,
+     "nonzero": 27524,
+     "residual_inf": 8.524080100352337e-11
+    },
+    "tap_a": [
+     0.0,
+     0.005,
+     -0.005,
+     0.0
+    ],
+    "wall_loss_bound_w": 2.4963484030815368e-08
+   },
+   {
+    "drop_mv": [
+     [
+      "U1.A1",
+      0.022359559984900246
+     ]
+    ],
+    "floating_unloaded_cells": 0,
+    "net": "V33",
+    "solver": {
+     "initial_inf": 0.005,
+     "iterations": 122,
+     "nodes": 6000,
+     "nonzero": 27730,
+     "residual_inf": 8.103410679169395e-11
+    },
+    "tap_a": [
+     0.005,
+     -0.005,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "wall_loss_bound_w": 7.68272741293197e-08
+   }
+  ],
+  "thermal": {
+   "initial_inf": 0.015,
+   "iterations": 169,
+   "nodes": 24000,
+   "nonzero": 154760,
+   "residual_inf": 4.162520213902383e-11
+  }
+ },
+ "geometry_drc": true,
+ "key": "d912f480429572562142cd9b2fd523517f4ce621f20f54fb5a304abf60492d72",
+ "laser": 4,
+ "layer_um": [
+  15840,
+  0,
+  0,
+  0
+ ],
+ "length_um": 15840,
+ "measured": false,
+ "minimum_feasible_in_set": 4,
+ "nets": 5,
+ "ok": true,
+ "open": [],
+ "physics": {
+  "barrels": [
+   {
+    "at": [
+     7800,
+     8000
+    ],
+    "model": {
+     "coax_pf": 0.016914797755636098,
+     "depth_um": 116,
+     "partial_nh": 0.05880537329672541,
+     "qualified": false,
+     "ring_um": 75,
+     "scope": "L1 isolated wall; no fill conductance; coax approximation er=4",
+     "step": "build_up_laser_fill_plate",
+     "wall_mohm_20c": 0.49926968061630733,
+     "wall_w_k": 0.013466870232737281,
+     "z_um": 0
+    },
+    "net": "GND",
+    "span": [
+     1,
+     2
+    ],
+    "stub_um": 0,
+    "used": [
+     1,
+     2
+    ]
+   },
+   {
+    "at": [
+     8200,
+     8400
+    ],
+    "model": {
+     "coax_pf": 0.016914797755636098,
+     "depth_um": 116,
+     "partial_nh": 0.05880537329672541,
+     "qualified": false,
+     "ring_um": 75,
+     "scope": "L1 isolated wall; no fill conductance; coax approximation er=4",
+     "step": "build_up_laser_fill_plate",
+     "wall_mohm_20c": 0.49926968061630733,
+     "wall_w_k": 0.013466870232737281,
+     "z_um": 0
+    },
+    "net": "GND",
+    "span": [
+     1,
+     2
+    ],
+    "stub_um": 0,
+    "used": [
+     1,
+     2
+    ]
+   },
+   {
+    "at": [
+     6900,
+     2200
+    ],
+    "model": {
+     "coax_pf": 0.016914797755636098,
+     "depth_um": 116,
+     "partial_nh": 0.05880537329672541,
+     "qualified": false,
+     "ring_um": 75,
+     "scope": "L1 isolated wall; no fill conductance; coax approximation er=4",
+     "step": "build_up_laser_fill_plate",
+     "wall_mohm_20c": 0.49926968061630733,
+     "wall_w_k": 0.013466870232737281,
+     "z_um": 0
+    },
+    "net": "GND",
+    "span": [
+     1,
+     2
+    ],
+    "stub_um": 0,
+    "used": [
+     1,
+     2
+    ]
+   },
+   {
+    "at": [
+     8600,
+     10000
+    ],
+    "model": {
+     "coax_pf": 0.016914797755636098,
+     "depth_um": 116,
+     "partial_nh": 0.05880537329672541,
+     "qualified": false,
+     "ring_um": 75,
+     "scope": "L1 isolated wall; no fill conductance; coax approximation er=4",
+     "step": "build_up_laser_fill_plate",
+     "wall_mohm_20c": 0.49926968061630733,
+     "wall_w_k": 0.013466870232737281,
+     "z_um": 0
+    },
+    "net": "GND",
+    "span": [
+     1,
+     2
+    ],
+    "stub_um": 0,
+    "used": [
+     1,
+     2
+    ]
+   },
+   {
+    "at": [
+     7350,
+     8400
+    ],
+    "model": {
+     "coax_pf": 0.29919669464842885,
+     "depth_um": 1232,
+     "partial_nh": 0.9910330169731042,
+     "qualified": false,
+     "ring_um": 80,
+     "scope": "L1 isolated wall; no fill conductance; coax approximation er=4",
+     "step": "finished_core_mechanical",
+     "wall_mohm_20c": 1.536545482586394,
+     "wall_w_k": 0.004375789767500069,
+     "z_um": 0
+    },
+    "net": "V33",
+    "span": [
+     1,
+     4
+    ],
+    "stub_um": 98,
+    "used": [
+     1,
+     3
+    ]
+   },
+   {
+    "at": [
+     9600,
+     2200
+    ],
+    "model": {
+     "coax_pf": 0.29919669464842885,
+     "depth_um": 1232,
+     "partial_nh": 0.9910330169731042,
+     "qualified": false,
+     "ring_um": 80,
+     "scope": "L1 isolated wall; no fill conductance; coax approximation er=4",
+     "step": "finished_core_mechanical",
+     "wall_mohm_20c": 1.536545482586394,
+     "wall_w_k": 0.004375789767500069,
+     "z_um": 0
+    },
+    "net": "V33",
+    "span": [
+     1,
+     4
+    ],
+    "stub_um": 98,
+    "used": [
+     1,
+     3
+    ]
+   },
+   {
+    "at": [
+     6250,
+     10000
+    ],
+    "model": {
+     "coax_pf": 0.29919669464842885,
+     "depth_um": 1232,
+     "partial_nh": 0.9910330169731042,
+     "qualified": false,
+     "ring_um": 80,
+     "scope": "L1 isolated wall; no fill conductance; coax approximation er=4",
+     "step": "finished_core_mechanical",
+     "wall_mohm_20c": 1.536545482586394,
+     "wall_w_k": 0.004375789767500069,
+     "z_um": 0
+    },
+    "net": "V33",
+    "span": [
+     1,
+     4
+    ],
+    "stub_um": 98,
+    "used": [
+     1,
+     3
+    ]
+   },
+   {
+    "at": [
+     11550,
+     8300
+    ],
+    "model": {
+     "coax_pf": 0.29919669464842885,
+     "depth_um": 1232,
+     "partial_nh": 0.9910330169731042,
+     "qualified": false,
+     "ring_um": 80,
+     "scope": "L1 isolated wall; no fill conductance; coax approximation er=4",
+     "step": "finished_core_mechanical",
+     "wall_mohm_20c": 1.536545482586394,
+     "wall_w_k": 0.004375789767500069,
+     "z_um": 0
+    },
+    "net": "V33",
+    "span": [
+     1,
+     4
+    ],
+    "stub_um": 98,
+    "used": [
+     1,
+     3
+    ]
+   },
+   {
+    "at": [
+     4550,
+     6700
+    ],
+    "model": {
+     "coax_pf": 0.29919669464842885,
+     "depth_um": 1232,
+     "partial_nh": 0.9910330169731042,
+     "qualified": false,
+     "ring_um": 80,
+     "scope": "L1 isolated wall; no fill conductance; coax approximation er=4",
+     "step": "finished_core_mechanical",
+     "wall_mohm_20c": 1.536545482586394,
+     "wall_w_k": 0.004375789767500069,
+     "z_um": 0
+    },
+    "net": "V33",
+    "span": [
+     1,
+     4
+    ],
+    "stub_um": 98,
+    "used": [
+     1,
+     3
+    ]
+   },
+   {
+    "at": [
+     10750,
+     5800
+    ],
+    "model": {
+     "coax_pf": 0.29919669464842885,
+     "depth_um": 1232,
+     "partial_nh": 0.9910330169731042,
+     "qualified": false,
+     "ring_um": 80,
+     "scope": "L1 isolated wall; no fill conductance; coax approximation er=4",
+     "step": "finished_core_mechanical",
+     "wall_mohm_20c": 1.536545482586394,
+     "wall_w_k": 0.004375789767500069,
+     "z_um": 0
+    },
+    "net": "V33",
+    "span": [
+     1,
+     4
+    ],
+    "stub_um": 98,
+    "used": [
+     1,
+     3
+    ]
+   }
+  ],
+  "ground_reference": 2,
+  "limits": "L0 projection includes own antipads. 1.5 mm screening radius. No impedance qualification.",
+  "pairs": [],
+  "passives": [
+   {
+    "id": "J1",
+    "nearest_rail_via_um": [
+     665.0,
+     765.0
+    ]
+   },
+   {
+    "id": "C1",
+    "nearest_rail_via_um": [
+     750.0,
+     0.0
+    ]
+   }
+  ],
+  "risk_counts": [
+   0,
+   0,
+   0
+  ]
+ },
+ "pins": [
+  {
+   "array": true,
+   "at": [
+    7800,
+    8000
+   ],
+   "id": "U1.B1",
+   "l": 1,
+   "land": {
+    "mask": [
+     310,
+     310
+    ],
+    "paste": [
+     230,
+     230
+    ],
+    "paste_offsets": null,
+    "rect": false,
+    "size": [
+     230,
+     230
+    ],
+    "smd": false
+   },
+   "name": "A0",
+   "net": "GND",
+   "role": "input"
+  },
+  {
+   "array": true,
+   "at": [
+    7800,
+    7600
+   ],
+   "id": "U1.C1",
+   "l": 1,
+   "land": {
+    "mask": [
+     310,
+     310
+    ],
+    "paste": [
+     230,
+     230
+    ],
+    "paste_offsets": null,
+    "rect": false,
+    "size": [
+     230,
+     230
+    ],
+    "smd": false
+   },
+   "name": "ALERT",
+   "net": "ALERT",
+   "role": "output"
+  },
+  {
+   "array": true,
+   "at": [
+    8200,
+    8400
+   ],
+   "id": "U1.A2",
+   "l": 1,
+   "land": {
+    "mask": [
+     310,
+     310
+    ],
+    "paste": [
+     230,
+     230
+    ],
+    "paste_offsets": null,
+    "rect": false,
+    "size": [
+     230,
+     230
+    ],
+    "smd": false
+   },
+   "name": "GND",
+   "net": "GND",
+   "role": "ground"
+  },
+  {
+   "array": true,
+   "at": [
+    8200,
+    8000
+   ],
+   "id": "U1.B2",
+   "l": 1,
+   "land": {
+    "mask": [
+     310,
+     310
+    ],
+    "paste": [
+     230,
+     230
+    ],
+    "paste_offsets": null,
+    "rect": false,
+    "size": [
+     230,
+     230
+    ],
+    "smd": false
+   },
+   "name": "SCL",
+   "net": "SCL",
+   "role": "input"
+  },
+  {
+   "array": true,
+   "at": [
+    8200,
+    7600
+   ],
+   "id": "U1.C2",
+   "l": 1,
+   "land": {
+    "mask": [
+     310,
+     310
+    ],
+    "paste": [
+     230,
+     230
+    ],
+    "paste_offsets": null,
+    "rect": false,
+    "size": [
+     230,
+     230
+    ],
+    "smd": false
+   },
+   "name": "SDA",
+   "net": "SDA",
+   "role": "signal"
+  },
+  {
+   "array": true,
+   "at": [
+    7800,
+    8400
+   ],
+   "id": "U1.A1",
+   "l": 1,
+   "land": {
+    "mask": [
+     310,
+     310
+    ],
+    "paste": [
+     230,
+     230
+    ],
+    "paste_offsets": null,
+    "rect": false,
+    "size": [
+     230,
+     230
+    ],
+    "smd": false
+   },
+   "name": "V+",
+   "net": "V33",
+   "role": "power"
+  },
+  {
+   "array": false,
+   "at": [
+    7565,
+    2200
+   ],
+   "id": "J1.1",
+   "l": 1,
+   "land": {
+    "mask": [
+     900,
+     2100
+    ],
+    "paste": [
+     700,
+     1900
+    ],
+    "paste_offsets": [],
+    "rect": true,
+    "size": [
+     800,
+     2000
+    ],
+    "smd": false
+   },
+   "name": "GND",
+   "net": "GND",
+   "role": "source"
+  },
+  {
+   "array": false,
+   "at": [
+    8835,
+    2200
+   ],
+   "id": "J1.2",
+   "l": 1,
+   "land": {
+    "mask": [
+     900,
+     2100
+    ],
+    "paste": [
+     700,
+     1900
+    ],
+    "paste_offsets": [],
+    "rect": true,
+    "size": [
+     800,
+     2000
+    ],
+    "smd": false
+   },
+   "name": "V33",
+   "net": "V33",
+   "role": "source"
+  },
+  {
+   "array": false,
+   "at": [
+    7000,
+    10000
+   ],
+   "id": "C1.1",
+   "l": 1,
+   "land": {
+    "mask": [
+     900,
+     1000
+    ],
+    "paste": [
+     760,
+     860
+    ],
+    "paste_offsets": null,
+    "rect": true,
+    "size": [
+     800,
+     900
+    ],
+    "smd": false
+   },
+   "name": "terminal",
+   "net": "V33",
+   "role": "passive"
+  },
+  {
+   "array": false,
+   "at": [
+    8600,
+    10000
+   ],
+   "id": "C1.2",
+   "l": 1,
+   "land": {
+    "mask": [
+     900,
+     1000
+    ],
+    "paste": [
+     760,
+     860
+    ],
+    "paste_offsets": null,
+    "rect": true,
+    "size": [
+     800,
+     900
+    ],
+    "smd": false
+   },
+   "name": "terminal",
+   "net": "GND",
+   "role": "passive"
+  },
+  {
+   "array": false,
+   "at": [
+    10700,
+    8300
+   ],
+   "id": "R1.1",
+   "l": 1,
+   "land": {
+    "mask": [
+     900,
+     1000
+    ],
+    "paste": [
+     760,
+     860
+    ],
+    "paste_offsets": null,
+    "rect": true,
+    "size": [
+     800,
+     900
+    ],
+    "smd": false
+   },
+   "name": "terminal",
+   "net": "SCL",
+   "role": "passive"
+  },
+  {
+   "array": false,
+   "at": [
+    12300,
+    8300
+   ],
+   "id": "R1.2",
+   "l": 1,
+   "land": {
+    "mask": [
+     900,
+     1000
+    ],
+    "paste": [
+     760,
+     860
+    ],
+    "paste_offsets": null,
+    "rect": true,
+    "size": [
+     800,
+     900
+    ],
+    "smd": false
+   },
+   "name": "terminal",
+   "net": "V33",
+   "role": "passive"
+  },
+  {
+   "array": false,
+   "at": [
+    3700,
+    6700
+   ],
+   "id": "R2.1",
+   "l": 1,
+   "land": {
+    "mask": [
+     900,
+     1000
+    ],
+    "paste": [
+     760,
+     860
+    ],
+    "paste_offsets": null,
+    "rect": true,
+    "size": [
+     800,
+     900
+    ],
+    "smd": false
+   },
+   "name": "terminal",
+   "net": "ALERT",
+   "role": "passive"
+  },
+  {
+   "array": false,
+   "at": [
+    5300,
+    6700
+   ],
+   "id": "R2.2",
+   "l": 1,
+   "land": {
+    "mask": [
+     900,
+     1000
+    ],
+    "paste": [
+     760,
+     860
+    ],
+    "paste_offsets": null,
+    "rect": true,
+    "size": [
+     800,
+     900
+    ],
+    "smd": false
+   },
+   "name": "terminal",
+   "net": "V33",
+   "role": "passive"
+  },
+  {
+   "array": false,
+   "at": [
+    9900,
+    5800
+   ],
+   "id": "R3.1",
+   "l": 1,
+   "land": {
+    "mask": [
+     900,
+     1000
+    ],
+    "paste": [
+     760,
+     860
+    ],
+    "paste_offsets": null,
+    "rect": true,
+    "size": [
+     800,
+     900
+    ],
+    "smd": false
+   },
+   "name": "terminal",
+   "net": "SDA",
+   "role": "passive"
+  },
+  {
+   "array": false,
+   "at": [
+    11500,
+    5800
+   ],
+   "id": "R3.2",
+   "l": 1,
+   "land": {
+    "mask": [
+     900,
+     1000
+    ],
+    "paste": [
+     760,
+     860
+    ],
+    "paste_offsets": null,
+    "rect": true,
+    "size": [
+     800,
+     900
+    ],
+    "smd": false
+   },
+   "name": "terminal",
+   "net": "V33",
+   "role": "passive"
+  }
+ ],
+ "process": "HDI1",
+ "qualified": false,
+ "reports": [
+  {
+   "balls": 6,
+   "blocked_moves": {
+    "1": 855
+   },
+   "connected": 5,
+   "erc": true,
+   "escaped_confirmed": 6,
+   "expanded": 13029,
+   "failure": null,
+   "geometry_drc": true,
+   "key": "d912f480429572562142cd9b2fd523517f4ce621f20f54fb5a304abf60492d72",
+   "laser": 4,
+   "layer_um": [
+    15840,
+    0,
+    0,
+    0
+   ],
+   "length_um": 15840,
+   "measured": false,
+   "nets": 5,
+   "ok": true,
+   "open": [],
+   "process": "HDI1",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    0,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 16607,
+   "stack": 4,
+   "strategy": "center",
+   "via": 10
+  }
+ ],
+ "retained": 0,
+ "return_risk": [
+  0,
+  0,
+  0
+ ],
+ "rip_wins": 0,
+ "routes": [
+  {
+   "lines": [
+    [
+     [
+      6900,
+      2200
+     ],
+     [
+      7550,
+      2200
+     ],
+     1
+    ]
+   ],
+   "net": "GND",
+   "probe": null,
+   "vias": [
+    {
+     "anti": 460,
+     "at": [
+      7800,
+      8000
+     ],
+     "backdrill": null,
+     "capped": true,
+     "drill": "laser",
+     "filled": true,
+     "finished": 70,
+     "first": 1,
+     "land": 250,
+     "last": 2,
+     "nfp": [],
+     "plate": 15,
+     "tool": 100,
+     "vip": true
+    },
+    {
+     "anti": 460,
+     "at": [
+      8200,
+      8400
+     ],
+     "backdrill": null,
+     "capped": true,
+     "drill": "laser",
+     "filled": true,
+     "finished": 70,
+     "first": 1,
+     "land": 250,
+     "last": 2,
+     "nfp": [],
+     "plate": 15,
+     "tool": 100,
+     "vip": true
+    },
+    {
+     "anti": 460,
+     "at": [
+      6900,
+      2200
+     ],
+     "backdrill": null,
+     "capped": true,
+     "drill": "laser",
+     "filled": true,
+     "finished": 70,
+     "first": 1,
+     "land": 250,
+     "last": 2,
+     "nfp": [],
+     "plate": 15,
+     "tool": 100,
+     "vip": false
+    },
+    {
+     "anti": 460,
+     "at": [
+      8600,
+      10000
+     ],
+     "backdrill": null,
+     "capped": true,
+     "drill": "laser",
+     "filled": true,
+     "finished": 70,
+     "first": 1,
+     "land": 250,
+     "last": 2,
+     "nfp": [],
+     "plate": 15,
+     "tool": 100,
+     "vip": true
+    }
+   ]
+  },
+  {
+   "lines": [
+    [
+     [
+      7350,
+      8400
+     ],
+     [
+      7800,
+      8400
+     ],
+     1
+    ],
+    [
+     [
+      9600,
+      2200
+     ],
+     [
+      8850,
+      2200
+     ],
+     1
+    ],
+    [
+     [
+      6250,
+      10000
+     ],
+     [
+      7000,
+      10000
+     ],
+     1
+    ],
+    [
+     [
+      11550,
+      8300
+     ],
+     [
+      12300,
+      8300
+     ],
+     1
+    ],
+    [
+     [
+      4550,
+      6700
+     ],
+     [
+      5300,
+      6700
+     ],
+     1
+    ],
+    [
+     [
+      10750,
+      5800
+     ],
+     [
+      11500,
+      5800
+     ],
+     1
+    ]
+   ],
+   "net": "V33",
+   "probe": null,
+   "vias": [
+    {
+     "anti": 600,
+     "at": [
+      7350,
+      8400
+     ],
+     "backdrill": null,
+     "capped": false,
+     "drill": "through",
+     "filled": false,
+     "finished": 200,
+     "first": 1,
+     "land": 400,
+     "last": 4,
+     "nfp": [],
+     "plate": 20,
+     "tool": 240,
+     "vip": false
+    },
+    {
+     "anti": 600,
+     "at": [
+      9600,
+      2200
+     ],
+     "backdrill": null,
+     "capped": false,
+     "drill": "through",
+     "filled": false,
+     "finished": 200,
+     "first": 1,
+     "land": 400,
+     "last": 4,
+     "nfp": [],
+     "plate": 20,
+     "tool": 240,
+     "vip": false
+    },
+    {
+     "anti": 600,
+     "at": [
+      6250,
+      10000
+     ],
+     "backdrill": null,
+     "capped": false,
+     "drill": "through",
+     "filled": false,
+     "finished": 200,
+     "first": 1,
+     "land": 400,
+     "last": 4,
+     "nfp": [],
+     "plate": 20,
+     "tool": 240,
+     "vip": false
+    },
+    {
+     "anti": 600,
+     "at": [
+      11550,
+      8300
+     ],
+     "backdrill": null,
+     "capped": false,
+     "drill": "through",
+     "filled": false,
+     "finished": 200,
+     "first": 1,
+     "land": 400,
+     "last": 4,
+     "nfp": [],
+     "plate": 20,
+     "tool": 240,
+     "vip": false
+    },
+    {
+     "anti": 600,
+     "at": [
+      4550,
+      6700
+     ],
+     "backdrill": null,
+     "capped": false,
+     "drill": "through",
+     "filled": false,
+     "finished": 200,
+     "first": 1,
+     "land": 400,
+     "last": 4,
+     "nfp": [],
+     "plate": 20,
+     "tool": 240,
+     "vip": false
+    },
+    {
+     "anti": 600,
+     "at": [
+      10750,
+      5800
+     ],
+     "backdrill": null,
+     "capped": false,
+     "drill": "through",
+     "filled": false,
+     "finished": 200,
+     "first": 1,
+     "land": 400,
+     "last": 4,
+     "nfp": [],
+     "plate": 20,
+     "tool": 240,
+     "vip": false
+    }
+   ]
+  },
+  {
+   "lines": [
+    [
+     [
+      4100,
+      7100
+     ],
+     [
+      4300,
+      7300
+     ],
+     1
+    ],
+    [
+     [
+      4300,
+      7300
+     ],
+     [
+      5850,
+      7300
+     ],
+     1
+    ],
+    [
+     [
+      5850,
+      7300
+     ],
+     [
+      5950,
+      7200
+     ],
+     1
+    ],
+    [
+     [
+      5950,
+      7200
+     ],
+     [
+      6150,
+      7200
+     ],
+     1
+    ],
+    [
+     [
+      6150,
+      7200
+     ],
+     [
+      6200,
+      7150
+     ],
+     1
+    ],
+    [
+     [
+      6200,
+      7150
+     ],
+     [
+      6450,
+      7150
+     ],
+     1
+    ],
+    [
+     [
+      6450,
+      7150
+     ],
+     [
+      6500,
+      7100
+     ],
+     1
+    ],
+    [
+     [
+      6500,
+      7100
+     ],
+     [
+      6700,
+      7100
+     ],
+     1
+    ],
+    [
+     [
+      6700,
+      7100
+     ],
+     [
+      6750,
+      7050
+     ],
+     1
+    ],
+    [
+     [
+      6750,
+      7050
+     ],
+     [
+      6950,
+      7050
+     ],
+     1
+    ],
+    [
+     [
+      6950,
+      7050
+     ],
+     [
+      7000,
+      7000
+     ],
+     1
+    ],
+    [
+     [
+      7000,
+      7000
+     ],
+     [
+      7200,
+      7000
+     ],
+     1
+    ],
+    [
+     [
+      7200,
+      7000
+     ],
+     [
+      7800,
+      7600
+     ],
+     1
+    ],
+    [
+     [
+      6900,
+      7600
+     ],
+     [
+      7800,
+      7600
+     ],
+     1
+    ]
+   ],
+   "net": "ALERT",
+   "probe": [
+    [
+     6900,
+     7600
+    ],
+    1
+   ],
+   "vias": []
+  },
+  {
+   "lines": [
+    [
+     [
+      10300,
+      8300
+     ],
+     [
+      8500,
+      8300
+     ],
+     1
+    ],
+    [
+     [
+      8500,
+      8300
+     ],
+     [
+      8200,
+      8000
+     ],
+     1
+    ],
+    [
+     [
+      9100,
+      8000
+     ],
+     [
+      8200,
+      8000
+     ],
+     1
+    ]
+   ],
+   "net": "SCL",
+   "probe": [
+    [
+     9100,
+     8000
+    ],
+    1
+   ],
+   "vias": []
+  },
+  {
+   "lines": [
+    [
+     [
+      9550,
+      6250
+     ],
+     [
+      8200,
+      7600
+     ],
+     1
+    ],
+    [
+     [
+      8200,
+      6700
+     ],
+     [
+      8200,
+      7600
+     ],
+     1
+    ]
+   ],
+   "net": "SDA",
+   "probe": [
+    [
+     8200,
+     6700
+    ],
+    1
+   ],
+   "vias": []
+  }
+ ],
+ "search_us": 16607,
+ "selected": 0,
+ "stack": 4,
+ "strategy": "center",
+ "via": 10
+}

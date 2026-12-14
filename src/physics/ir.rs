@@ -104,7 +104,7 @@ pub(super) fn holes(d: &Design, n: &str) -> Holes {
     }
     if let Some(rt) = d.routes.get(n) {
         for &p in &rt.vias {
-            h.insert(p, d.board.rules.drill);
+            h.insert(p, d.board.through().drill);
         }
     }
     h

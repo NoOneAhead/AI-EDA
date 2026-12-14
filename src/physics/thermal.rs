@@ -62,7 +62,7 @@ impl Stack {
         let (nx, ny) = (x.len() - 1, y.len() - 1);
         let n = nx * ny;
         let layers = b.stack.count();
-        if n * layers > 300000 {
+        if n * layers > count(q, "thermal_nodes", 300000, 500000)? {
             return Err(invalid("thermal mesh budget"));
         }
         // Archived uniform-grid calculations are hashed; preserve their arithmetic order.

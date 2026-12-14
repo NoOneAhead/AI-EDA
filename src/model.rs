@@ -4,7 +4,19 @@ use std::collections::BTreeMap;
 
 pub type Res<T> = Result<T, String>;
 
-#[derive(Debug, Default, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(
+    Debug,
+    Default,
+    Copy,
+    Clone,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    Hash,
+    serde::Serialize,
+    serde::Deserialize,
+)]
 pub struct Pt(pub i32, pub i32);
 impl Pt {
     pub fn plus(self, b: Pt) -> Self {
@@ -186,7 +198,9 @@ impl Route {
         b: &'a Board,
         net: &'a str,
     ) -> impl Iterator<Item = (Shape, Layer)> + 'a {
-        let via = b.rules.via;
+        let barrel = b.through();
+        let via = barrel.diameter;
+        debug_assert_eq!(barrel.layers(), 1..=b.stack.count());
         self.lines
             .iter()
             .map(move |&(a, z, l)| (Shape::stroke(a, z, b.width_on(net, l)), l))

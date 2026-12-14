@@ -194,7 +194,7 @@ fn run(op: &str, q: &Value) -> V {
             .cloned()
             .ok_or("E_FIELD unknown".into()),
         "inspect" => Ok(
-            json!({"uid":p["uid"],"mpn":id,"maker":p["maker"],"category":p["category"],"package":p["package"],"family":p["family"],"revision":p["revision"],"lifecycle":p["lifecycle"],"capabilities":caps.iter().map(|(k,v)|(k.clone(),v["status"].clone())).collect::<serde_json::Map<_,_>>(),"summary":p["summary"],"curves":p["curves"]}),
+            json!({"uid":p["uid"],"mpn":id,"maker":p["maker"],"category":p["category"],"package":p["package"],"family":p["family"],"revision":p["revision"],"lifecycle":p["lifecycle"],"capabilities":caps.iter().map(|(k,v)|(k.clone(),v["status"].clone())).collect::<serde_json::Map<_,_>>(),"summary":p["summary"],"curves":if p["curves"].as_array().is_some_and(|a|a.len()>4){json!({"count":p["curves"].as_array().unwrap().len(),"field":"curves"})}else{p["curves"].clone()}}),
         ),
         "qualify" => {
             if let Some(k) = field {

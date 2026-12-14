@@ -1,0 +1,23 @@
+{
+ "arrays": [
+  "8",
+  "12",
+  "16",
+  "20",
+  "missing",
+  "irregular",
+  "dual"
+ ],
+ "budget_per_search": [
+  1200,
+  20000
+ ],
+ "layers": [
+  4,
+  6,
+  8,
+  10,
+  12
+ ],
+ "signals": "one physical probe per site, no planes"
+}

@@ -10,6 +10,25 @@ mod emc;
 mod energy;
 mod fem;
 mod grid;
+pub(crate) fn layered_solve(
+    rhs: Vec<f64>,
+    shunt: Vec<f64>,
+    edges: &[(usize, usize, f64)],
+    ground: Option<usize>,
+) -> Res<(Vec<f64>, Value)> {
+    let mut grid = Grid::new(rhs.len());
+    grid.rhs = rhs;
+    grid.shunt = shunt;
+    for &(x, y, g) in edges {
+        grid.edge(x, y, g)
+    }
+    if let Some(i) = ground {
+        grid.fix(i, 0.)?
+    }
+    let s = grid.solve(None, 1e-10, 4000)?;
+    let stats = s.stats();
+    Ok((s.x, stats))
+}
 mod heat;
 mod ibis;
 mod interconnect;

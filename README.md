@@ -1,8 +1,18 @@
-# AI-EDA 0.21.0
+# AI-EDA 0.22.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包和独立器件包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.21.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+[Windows x64 便携包和独立器件包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.22.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+
+## 0.22 · 球阵列逃线与 HDI
+
+[离线工程审查](output/v0.22.0/index.html) · [架构和算法](docs/architecture-022.md) · [JSON、CLI、MCP](docs/protocol-022.md) · [工程与验收](docs/validation-022.md) · [性能与限制](docs/performance-022.md)
+
+新增分层 Padstack、普通多层板与一级增层工艺、盘中激光孔、狗骨扇出、局部拆线修复和多候选搜索。四块物理引脚验证板共 155 个网络完成布线，分别通过基础 ERC、几何 DRC 与独立 CAM 回读。验证只覆盖已实现的制造数据子集。板厂资格与实物均未验证。
+
+解压后在包根目录运行 `./dist/aieda.exe hdi examples/hdi/B.json` 查看摘要。运行 `./dist/aieda.exe hdi output/v0.22.0/B/solve.json --out review-B` 重建选中的细间距板。目标目录须尚不存在。器件扩展位于 `library/hdi`。原有板源与组件接口继续可用。
+
+20×20 压测仍有未通网，旧 32 通道热模型跨网格差异仍超过 0.5 K。当前差分约束只检查几何长度差，未实现全程同步双轨或协议认证。
 
 ## 0.21 · 从器件资料到工程验证
 

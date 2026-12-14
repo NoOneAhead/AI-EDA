@@ -1,0 +1,164 @@
+{
+ "boards": {
+  "A": {
+   "balls": 99,
+   "connected": 86,
+   "escaped_confirmed": 99,
+   "key": "5612574d6d9aef95c6f893b627f4950c9a9d7cbf77f821f3b81216d2e51d2e97",
+   "laser": 0,
+   "length_um": 501230,
+   "nets": 86,
+   "return_risk": [
+    201,
+    53,
+    15886
+   ],
+   "stack": 6,
+   "via": 113
+  },
+  "B": {
+   "balls": 24,
+   "connected": 22,
+   "escaped_confirmed": 24,
+   "key": "5112ef981ace658266b2f2a3d00d9846ee8c35cbc90aa204cf6f573f92d4883d",
+   "laser": 16,
+   "length_um": 66434,
+   "nets": 22,
+   "return_risk": [
+    4,
+    4,
+    0
+   ],
+   "stack": 6,
+   "via": 30
+  },
+  "C": {
+   "balls": 24,
+   "connected": 42,
+   "escaped_confirmed": 24,
+   "key": "8f9932dea8de6021b4d96bae10159dc017fbd666fdfe74e7fa0a7fc215f742e5",
+   "laser": 36,
+   "length_um": 185546,
+   "nets": 42,
+   "return_risk": [
+    5,
+    18,
+    0
+   ],
+   "stack": 6,
+   "via": 65
+  },
+  "E": {
+   "balls": 6,
+   "connected": 5,
+   "escaped_confirmed": 6,
+   "key": "d912f480429572562142cd9b2fd523517f4ce621f20f54fb5a304abf60492d72",
+   "laser": 4,
+   "length_um": 15840,
+   "nets": 5,
+   "return_risk": [
+    0,
+    0,
+    0
+   ],
+   "stack": 4,
+   "via": 10
+  }
+ },
+ "cam": 4,
+ "cam_faults": 51,
+ "checks": 338,
+ "core": "d7a65dde7dcbf24f9f0da9db1b23bf0d906fd50d95808b29087c687a16bd49c6",
+ "debug": 202,
+ "engine": "00bdddb10e490642f66644af212b216a42085d51e14445e18bb3651631cbe6f4",
+ "hardware": false,
+ "history": {
+  "16": {
+   "allocated": 4,
+   "cases": 154,
+   "extra": 0,
+   "generated": 4,
+   "misses": 0,
+   "nets": 187,
+   "passed": 154,
+   "repair_rechecked": 12,
+   "routes": 187,
+   "unknown_dimensions": 33
+  },
+  "17": {
+   "eco": {
+    "frozen17": {
+     "dependents": 56,
+     "matched": 82
+    },
+    "shipping21": {
+     "legacy_expectation": "failed: capacitor is now present",
+     "one_channel": [
+      {
+       "exe": "166a6fda2ea2bcb14860b78d6803e397b89ccb24ddf80ea34e5bd3b7a3092705",
+       "geometry": "fb529c9eca067d7852e88c46554b78acc5c5525734d6de2a42def5c7ab9e2d8f",
+       "status": "qualification_required"
+      },
+      {
+       "exe": "00bdddb10e490642f66644af212b216a42085d51e14445e18bb3651631cbe6f4",
+       "geometry": "fb529c9eca067d7852e88c46554b78acc5c5525734d6de2a42def5c7ab9e2d8f",
+       "status": "qualification_required"
+      }
+     ],
+     "status_by_product": {
+      "1ch": "qualification_required",
+      "2ch": "qualification_required",
+      "3ch": "qualification_required",
+      "4ch": "qualification_required",
+      "5ch": "qualification_required",
+      "6ch": "qualification_required",
+      "7ch": "qualification_required",
+      "8ch": "qualification_required",
+      "gateway": "review_required",
+      "independent": "review_required"
+     }
+    }
+   },
+   "failures": [],
+   "passed": 198,
+   "total": 198
+  },
+  "18": {
+   "failures": [],
+   "passed": 238,
+   "total": 238
+  },
+  "19": {
+   "failures": [
+    "touchstone-113",
+    "touchstone-114",
+    "touchstone-115",
+    "touchstone-116",
+    "touchstone-117",
+    "touchstone-118",
+    "touchstone-119",
+    "touchstone-120",
+    "touchstone-121",
+    "touchstone-122",
+    "touchstone-123",
+    "touchstone-124"
+   ],
+   "passed": 248,
+   "total": 260
+  },
+  "20": {
+   "failures": [],
+   "passed": 336,
+   "total": 336
+  },
+  "21": {
+   "failures": [],
+   "passed": 468,
+   "total": 468
+  }
+ },
+ "qualified": false,
+ "release": 202,
+ "stress_all": 9,
+ "thermal32": false
+}

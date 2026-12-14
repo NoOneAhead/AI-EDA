@@ -1,0 +1,293 @@
+[
+ {
+  "input": [
+   {
+    "basis": "hypothetical point path to ambient, not measured",
+    "contact_k_w": 0.5,
+    "pin": "N0_U2.IN",
+    "sink_k_w": 20.0
+   }
+  ],
+  "result": {
+   "basis": "system/budget + board pins. Distributed package power by pad area. Bus upper bound, allocated reserve on MCU.",
+   "compute_us": 46200555,
+   "copper_faces": true,
+   "critical": {
+    "barrel": [
+     "GND",
+     76895,
+     12480,
+     1,
+     2
+    ],
+    "density": [
+     "VIN",
+     1,
+     73487,
+     92249
+    ],
+    "drop": "N1_U2",
+    "source": [
+     "N3_U3",
+     0.2473888417842307
+    ],
+    "temperature": [
+     71400,
+     14575,
+     1
+    ]
+   },
+   "fixed_rho": false,
+   "junction_c": null,
+   "level": 3,
+   "metrics": {
+    "barrel_w": 0.00018459753970475882,
+    "contact_w": 0.0,
+    "devices_w": 2.739501184824491,
+    "external_w": 0.0,
+    "heat_w": 2.74115999999971,
+    "max_c": 65.14860056916837,
+    "max_drop_v": 0.0019607467018164628,
+    "mean_peak_a_mm2": 15.703589924777443,
+    "peak_a_mm2": 34.232122112780594,
+    "peak_barrel_a": 0.5482320000146788,
+    "rise_k": 35.14860056916837,
+    "sheet_w": 0.0014742176354837773
+   },
+   "model_error_bound": null,
+   "numeric": {
+    "cells": 290880,
+    "converged": true,
+    "delta_a": 3.4407449667206436e-09,
+    "delta_k": 4.30346354107769e-08,
+    "delta_w": 3.6148861681795097e-13,
+    "electrical_w": 3.1757669410881206e-13,
+    "kcl_a": 2.772852687223228e-09,
+    "mapping_w": 9.75781955236954e-18,
+    "residual_a": 9.913725396160089e-11,
+    "residual_w": 4.807825434633198e-11,
+    "reuse": 54,
+    "rounds": 3,
+    "thermal_w": 9.301991177323998e-09
+   },
+   "observation": {
+    "body_c": null,
+    "center_um": [
+     70500,
+     13250,
+     1
+    ],
+    "junction_c": null,
+    "pad_c": 45.46666082475116,
+    "side_um": 2000.0,
+    "site": "N0_U2",
+    "square_c": 38.92635522568558
+   },
+   "one_way": false,
+   "op": "electrothermal",
+   "scope": "Conservative P1 loss overlap, area-weighted isoflux pad contacts, half-barrel end heating, layered sheet. Finite raster; package and junction unknown",
+   "status": "computed",
+   "trace": {
+    "conditions": "4daf07ba2d8202d040c504f7864863030753a8193bce2e206b6c6af2f78f9fc7",
+    "copper": "f507d153e9be74604d4bbc59b0c6b7ebc6603bcdb6f6a27c225cf81d397912cc",
+    "design": "4e05afeda2cf0cf1a6484907d68c554a4be8981dc870fb4171487a951b54562c",
+    "engine": "0.22.0",
+    "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+   }
+  }
+ },
+ {
+  "input": [
+   {
+    "basis": "hypothetical point path to ambient, not measured",
+    "contact_k_w": 5.0,
+    "pin": "N0_U2.IN",
+    "sink_k_w": 20.0
+   }
+  ],
+  "result": {
+   "basis": "system/budget + board pins. Distributed package power by pad area. Bus upper bound, allocated reserve on MCU.",
+   "compute_us": 43174214,
+   "copper_faces": true,
+   "critical": {
+    "barrel": [
+     "GND",
+     76895,
+     12480,
+     1,
+     2
+    ],
+    "density": [
+     "VIN",
+     1,
+     73487,
+     92249
+    ],
+    "drop": "N1_U2",
+    "source": [
+     "N3_U3",
+     0.247388841485934
+    ],
+    "temperature": [
+     71400,
+     14575,
+     1
+    ]
+   },
+   "fixed_rho": false,
+   "junction_c": null,
+   "level": 3,
+   "metrics": {
+    "barrel_w": 0.00018460309476685084,
+    "contact_w": 0.0,
+    "devices_w": 2.7395010945769744,
+    "external_w": 0.0,
+    "heat_w": 2.7411599999997924,
+    "max_c": 65.17447349839009,
+    "max_drop_v": 0.0019607831813875437,
+    "mean_peak_a_mm2": 15.703589756055973,
+    "peak_a_mm2": 34.232121766207136,
+    "peak_barrel_a": 0.5482320000260367,
+    "rise_k": 35.174473498390086,
+    "sheet_w": 0.001474302327933208
+   },
+   "model_error_bound": null,
+   "numeric": {
+    "cells": 290880,
+    "converged": true,
+    "delta_a": 3.455147445929896e-09,
+    "delta_k": 4.302874501149745e-08,
+    "delta_w": 2.69562150378988e-13,
+    "electrical_w": 3.245153711722848e-13,
+    "kcl_a": 2.7768407694130194e-09,
+    "mapping_w": 1.713039432527097e-17,
+    "residual_a": 9.926977425751492e-11,
+    "residual_w": 4.775856152336357e-11,
+    "reuse": 54,
+    "rounds": 3,
+    "thermal_w": 9.208730666898646e-09
+   },
+   "observation": {
+    "body_c": null,
+    "center_um": [
+     70500,
+     13250,
+     1
+    ],
+    "junction_c": null,
+    "pad_c": 45.54658039642054,
+    "side_um": 2000.0,
+    "site": "N0_U2",
+    "square_c": 38.993177067884744
+   },
+   "one_way": false,
+   "op": "electrothermal",
+   "scope": "Conservative P1 loss overlap, area-weighted isoflux pad contacts, half-barrel end heating, layered sheet. Finite raster; package and junction unknown",
+   "status": "computed",
+   "trace": {
+    "conditions": "b5e1039dce17b5df905c985396d878636f9c6ad7c636adc9afc595baa0871ed5",
+    "copper": "f507d153e9be74604d4bbc59b0c6b7ebc6603bcdb6f6a27c225cf81d397912cc",
+    "design": "4e05afeda2cf0cf1a6484907d68c554a4be8981dc870fb4171487a951b54562c",
+    "engine": "0.22.0",
+    "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+   }
+  }
+ },
+ {
+  "input": [
+   {
+    "basis": "hypothetical point path to ambient, not measured",
+    "contact_k_w": 20.0,
+    "pin": "N0_U2.IN",
+    "sink_k_w": 20.0
+   }
+  ],
+  "result": {
+   "basis": "system/budget + board pins. Distributed package power by pad area. Bus upper bound, allocated reserve on MCU.",
+   "compute_us": 44473677,
+   "copper_faces": true,
+   "critical": {
+    "barrel": [
+     "GND",
+     76895,
+     12480,
+     1,
+     2
+    ],
+    "density": [
+     "VIN",
+     1,
+     73487,
+     92249
+    ],
+    "drop": "N1_U2",
+    "source": [
+     "N3_U3",
+     0.2473888405840015
+    ],
+    "temperature": [
+     71400,
+     14575,
+     1
+    ]
+   },
+   "fixed_rho": false,
+   "junction_c": null,
+   "level": 3,
+   "metrics": {
+    "barrel_w": 0.0001846198910790141,
+    "contact_w": 0.0,
+    "devices_w": 2.739500821704351,
+    "external_w": 0.0,
+    "heat_w": 2.7411599999995597,
+    "max_c": 65.25270304105143,
+    "max_drop_v": 0.001960893480993746,
+    "mean_peak_a_mm2": 15.703589244201993,
+    "peak_a_mm2": 34.232121648906194,
+    "peak_barrel_a": 0.5482320000280761,
+    "rise_k": 35.25270304105143,
+    "sheet_w": 0.0014745584041992795
+   },
+   "model_error_bound": null,
+   "numeric": {
+    "cells": 290880,
+    "converged": true,
+    "delta_a": 3.4822707495330008e-09,
+    "delta_k": 0.0,
+    "delta_w": 3.9124259387790516e-13,
+    "electrical_w": 3.6411715656492483e-13,
+    "kcl_a": 2.795691011260388e-09,
+    "mapping_w": 4.336808689942018e-19,
+    "residual_a": 9.89774373572061e-11,
+    "residual_w": 9.863644937716659e-11,
+    "reuse": 54,
+    "rounds": 3,
+    "thermal_w": 5.389076296324902e-09
+   },
+   "observation": {
+    "body_c": null,
+    "center_um": [
+     70500,
+     13250,
+     1
+    ],
+    "junction_c": null,
+    "pad_c": 45.78822562043096,
+    "side_um": 2000.0,
+    "site": "N0_U2",
+    "square_c": 39.19521991875807
+   },
+   "one_way": false,
+   "op": "electrothermal",
+   "scope": "Conservative P1 loss overlap, area-weighted isoflux pad contacts, half-barrel end heating, layered sheet. Finite raster; package and junction unknown",
+   "status": "computed",
+   "trace": {
+    "conditions": "2d32d4a817cd61a951973660103bad7a4a9370cf096b8a93b97682a0d81c453f",
+    "copper": "f507d153e9be74604d4bbc59b0c6b7ebc6603bcdb6f6a27c225cf81d397912cc",
+    "design": "4e05afeda2cf0cf1a6484907d68c554a4be8981dc870fb4171487a951b54562c",
+    "engine": "0.22.0",
+    "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+   }
+  }
+ }
+]

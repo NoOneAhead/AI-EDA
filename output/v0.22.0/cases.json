@@ -1,0 +1,2086 @@
+{
+ "engine": "00bdddb10e490642f66644af212b216a42085d51e14445e18bb3651631cbe6f4",
+ "failures": [],
+ "rows": [
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-A-False-0",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-A-False-90",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-A-False-180",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-A-False-270",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-A-True-0",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-A-True-90",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-A-True-180",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-A-True-270",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-A1-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-A10-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-A2-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-A3-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-A4-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-A5-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-A6-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-A7-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-A8-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-A9-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-B1-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-B10-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-B2-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-B3-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-B4-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-B5-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-B6-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-B7-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-B8-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-B9-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-C1-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-C10-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-C2-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-C3-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-C4-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-C5-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-C6-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-C7-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-C8-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-C9-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-D1-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-D10-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-D2-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-D3-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-D4-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-D5-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-D6-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-D7-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-D8-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-D9-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-E1-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-E10-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-E2-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-E3-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-E4-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-E5-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-E6-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-E7-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-E8-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-E9-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-F1-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-F10-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-F2-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-F3-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-F4-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-F5-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-F6-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-F7-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-F8-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-F9-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-G1-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-G10-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-G2-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-G3-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-G4-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-G5-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-G6-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-G7-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-G8-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-G9-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-H1-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-H10-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-H2-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-H3-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-H4-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-H5-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-H6-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-H7-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-H8-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-H9-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-J1-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-J10-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-J2-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-J3-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-J4-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-J5-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-J6-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-J7-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-J8-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-J9-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-K1-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-K10-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-K2-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-K3-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-K4-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-K5-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-K6-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-K7-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-K8-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-K9-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "A-rotation-1",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "A-rotation--90",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "A-rotation-45",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "A-rotation-360",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "A-absent",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "A-unknown",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "A-duplicate",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "A-nonquarter",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "A-shadow",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "A-overlap",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "A-offboard",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "A-wrong_rail",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "A-low_height",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "A-undeclared",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-B-False-0",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-B-False-90",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-B-False-180",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-B-False-270",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-B-True-0",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-B-True-90",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-B-True-180",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-B-True-270",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-A5-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-B5-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-C5-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-D5-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-E5-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-A4-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-B4-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-C4-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-D4-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-E4-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-A3-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-B3-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-C3-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-D3-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-E3-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-A2-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-B2-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-C2-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-D2-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-E2-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-A1-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-B1-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-C1-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-D1-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-E1-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "B-rotation-1",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "B-rotation--90",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "B-rotation-45",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "B-rotation-360",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "B-absent",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "B-unknown",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "B-duplicate",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "B-nonquarter",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "B-shadow",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "B-overlap",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "B-offboard",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "B-wrong_rail",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "B-low_height",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "B-undeclared",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-E-False-0",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-E-False-90",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-E-False-180",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-E-False-270",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-E-True-0",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-E-True-90",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-E-True-180",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "site-set-E-True-270",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "E-A1-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "E-A2-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "E-B1-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "E-B2-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "E-C1-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "E-C2-eight-poses",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "E-rotation-1",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "E-rotation--90",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "E-rotation-45",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "E-rotation-360",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "E-absent",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "E-unknown",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "E-duplicate",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "E-nonquarter",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "E-shadow",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "E-overlap",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "E-offboard",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "E-wrong_rail",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "E-low_height",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "E-undeclared",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "forbidden-B2",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "forbidden-F8",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "laser-span-0",
+   "ok": true
+  },
+  {
+   "actual": false,
+   "expected": false,
+   "id": "laser-span-1",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "laser-span-2",
+   "ok": true
+  },
+  {
+   "actual": false,
+   "expected": false,
+   "id": "laser-span-3",
+   "ok": true
+  },
+  {
+   "actual": false,
+   "expected": false,
+   "id": "laser-span-4",
+   "ok": true
+  },
+  {
+   "actual": false,
+   "expected": false,
+   "id": "laser-span-5",
+   "ok": true
+  },
+  {
+   "actual": false,
+   "expected": false,
+   "id": "laser-span-6",
+   "ok": true
+  },
+  {
+   "actual": false,
+   "expected": false,
+   "id": "laser-span-7",
+   "ok": true
+  },
+  {
+   "actual": false,
+   "expected": false,
+   "id": "laser-span-8",
+   "ok": true
+  },
+  {
+   "actual": false,
+   "expected": false,
+   "id": "laser-span-9",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "laser-illegal-0",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "laser-illegal-1",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "laser-illegal-2",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "laser-illegal-3",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "laser-illegal-4",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "laser-illegal-5",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "laser-illegal-6",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "laser-illegal-7",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "laser-illegal-8",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "laser-illegal-9",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "laser-illegal-10",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "laser-illegal-11",
+   "ok": true
+  },
+  {
+   "actual": 116,
+   "expected": 116,
+   "id": "laser-depth",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "laser-rho",
+   "ok": true
+  },
+  {
+   "actual": false,
+   "expected": false,
+   "id": "through-span-0",
+   "ok": true
+  },
+  {
+   "actual": false,
+   "expected": false,
+   "id": "through-span-1",
+   "ok": true
+  },
+  {
+   "actual": false,
+   "expected": false,
+   "id": "through-span-2",
+   "ok": true
+  },
+  {
+   "actual": false,
+   "expected": false,
+   "id": "through-span-3",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "through-span-4",
+   "ok": true
+  },
+  {
+   "actual": false,
+   "expected": false,
+   "id": "through-span-5",
+   "ok": true
+  },
+  {
+   "actual": false,
+   "expected": false,
+   "id": "through-span-6",
+   "ok": true
+  },
+  {
+   "actual": false,
+   "expected": false,
+   "id": "through-span-7",
+   "ok": true
+  },
+  {
+   "actual": false,
+   "expected": false,
+   "id": "through-span-8",
+   "ok": true
+  },
+  {
+   "actual": false,
+   "expected": false,
+   "id": "through-span-9",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "through-illegal-0",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "through-illegal-1",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "through-illegal-2",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "through-illegal-3",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "through-illegal-4",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "through-illegal-5",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "through-illegal-6",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "through-illegal-7",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "through-illegal-8",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "through-illegal-9",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "through-illegal-10",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "through-illegal-11",
+   "ok": true
+  },
+  {
+   "actual": 1232,
+   "expected": 1232,
+   "id": "through-depth",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "through-rho",
+   "ok": true
+  },
+  {
+   "actual": 1036,
+   "expected": 1036,
+   "id": "buried",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "nfp through",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "aspect-40",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "aspect-80",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "aspect-85",
+   "ok": true
+  },
+  {
+   "actual": false,
+   "expected": false,
+   "id": "aspect-86",
+   "ok": true
+  },
+  {
+   "actual": false,
+   "expected": false,
+   "id": "aspect-90",
+   "ok": true
+  },
+  {
+   "actual": false,
+   "expected": false,
+   "id": "aspect-100",
+   "ok": true
+  },
+  {
+   "actual": "error",
+   "expected": "error",
+   "id": "ordinary laser",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "ordinary through",
+   "ok": true
+  },
+  {
+   "actual": 0,
+   "expected": 0,
+   "id": "lanes-150-150",
+   "ok": true
+  },
+  {
+   "actual": 1,
+   "expected": 1,
+   "id": "lanes-100-100",
+   "ok": true
+  },
+  {
+   "actual": 1,
+   "expected": 1,
+   "id": "lanes-200-100",
+   "ok": true
+  },
+  {
+   "actual": 0,
+   "expected": 0,
+   "id": "lanes-201-100",
+   "ok": true
+  },
+  {
+   "actual": 2,
+   "expected": 2,
+   "id": "lanes-80-80",
+   "ok": true
+  },
+  {
+   "actual": 3,
+   "expected": 3,
+   "id": "lanes-40-50",
+   "ok": true
+  },
+  {
+   "actual": "connected",
+   "expected": "connected",
+   "id": "cross-B-False-2",
+   "ok": true
+  },
+  {
+   "actual": "connected",
+   "expected": "connected",
+   "id": "cross-B-True-2",
+   "ok": true
+  },
+  {
+   "actual": "rejected",
+   "expected": "rejected",
+   "id": "cross-B-False-4",
+   "ok": true
+  },
+  {
+   "actual": "rejected",
+   "expected": "rejected",
+   "id": "cross-B-True-4",
+   "ok": true
+  },
+  {
+   "actual": "open",
+   "expected": "open",
+   "id": "cross-A-False-2",
+   "ok": true
+  },
+  {
+   "actual": "open",
+   "expected": "open",
+   "id": "cross-A-True-2",
+   "ok": true
+  },
+  {
+   "actual": "connected",
+   "expected": "connected",
+   "id": "cross-A-False-4",
+   "ok": true
+  },
+  {
+   "actual": "connected",
+   "expected": "connected",
+   "id": "cross-A-True-4",
+   "ok": true
+  },
+  {
+   "actual": [],
+   "expected": [],
+   "id": "A-connect",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-heat",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-cam",
+   "ok": true
+  },
+  {
+   "actual": 99,
+   "expected": 99,
+   "id": "A-escapes",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-CAM-missing",
+   "issue": "drill/span mismatch",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-CAM-tool",
+   "issue": "drill/span mismatch",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-CAM-swap",
+   "issue": "artwork 1",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-CAM-mirror",
+   "issue": "artwork 1",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-CAM-ground",
+   "issue": "syntax ",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-CAM-film",
+   "issue": "header",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-CAM-outline",
+   "issue": "header",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-CAM-mask",
+   "issue": "header",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-CAM-pnP",
+   "issue": "PnP",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-CAM-short",
+   "issue": "artwork 1",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "A-CAM-drill-table",
+   "issue": "process drill",
+   "ok": true
+  },
+  {
+   "actual": [],
+   "expected": [],
+   "id": "B-connect",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-heat",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-cam",
+   "ok": true
+  },
+  {
+   "actual": 24,
+   "expected": 24,
+   "id": "B-escapes",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-CAM-missing",
+   "issue": "drill/span mismatch",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-CAM-tool",
+   "issue": "drill/span mismatch",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-CAM-swap",
+   "issue": "artwork 1",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-CAM-mirror",
+   "issue": "artwork 1",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-CAM-ground",
+   "issue": "syntax ",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-CAM-film",
+   "issue": "header",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-CAM-outline",
+   "issue": "header",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-CAM-mask",
+   "issue": "header",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-CAM-pnP",
+   "issue": "PnP",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-CAM-short",
+   "issue": "artwork 1",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-CAM-drill-table",
+   "issue": "process drill",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-CAM-span",
+   "issue": "drill/span mismatch",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "B-CAM-blind-as-through",
+   "issue": "drill/span mismatch",
+   "ok": true
+  },
+  {
+   "actual": [],
+   "expected": [],
+   "id": "C-connect",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "C-heat",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "C-cam",
+   "ok": true
+  },
+  {
+   "actual": 24,
+   "expected": 24,
+   "id": "C-escapes",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "C-CAM-missing",
+   "issue": "drill/span mismatch",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "C-CAM-tool",
+   "issue": "drill/span mismatch",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "C-CAM-swap",
+   "issue": "artwork 1",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "C-CAM-mirror",
+   "issue": "artwork 1",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "C-CAM-ground",
+   "issue": "syntax ",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "C-CAM-film",
+   "issue": "header",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "C-CAM-outline",
+   "issue": "header",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "C-CAM-mask",
+   "issue": "header",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "C-CAM-pnP",
+   "issue": "PnP",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "C-CAM-short",
+   "issue": "artwork 1",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "C-CAM-drill-table",
+   "issue": "process drill",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "C-CAM-span",
+   "issue": "drill/span mismatch",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "C-CAM-blind-as-through",
+   "issue": "drill/span mismatch",
+   "ok": true
+  },
+  {
+   "actual": [],
+   "expected": [],
+   "id": "E-connect",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "E-heat",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "E-cam",
+   "ok": true
+  },
+  {
+   "actual": 6,
+   "expected": 6,
+   "id": "E-escapes",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "E-CAM-missing",
+   "issue": "drill/span mismatch",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "E-CAM-tool",
+   "issue": "drill/span mismatch",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "E-CAM-swap",
+   "issue": "artwork 1",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "E-CAM-mirror",
+   "issue": "artwork 1",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "E-CAM-ground",
+   "issue": "syntax ",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "E-CAM-film",
+   "issue": "header",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "E-CAM-outline",
+   "issue": "header",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "E-CAM-mask",
+   "issue": "header",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "E-CAM-pnP",
+   "issue": "PnP",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "E-CAM-short",
+   "issue": "artwork 1",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "E-CAM-drill-table",
+   "issue": "process drill",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "E-CAM-span",
+   "issue": "drill/span mismatch",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "E-CAM-blind-as-through",
+   "issue": "drill/span mismatch",
+   "ok": true
+  },
+  {
+   "actual": true,
+   "expected": true,
+   "id": "graph-attack",
+   "issue": "open SCL",
+   "ok": true
+  }
+ ],
+ "total": 338
+}

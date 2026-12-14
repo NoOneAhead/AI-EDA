@@ -1,0 +1,11 @@
+{
+ "balls": 24,
+ "files": 17,
+ "holes": 32,
+ "islands": 108,
+ "measured": false,
+ "nets": 22,
+ "pads_and_probes": 58,
+ "qualified": false,
+ "status": "consistent"
+}

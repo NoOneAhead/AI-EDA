@@ -1,0 +1,614 @@
+{
+ "elapsed": {
+  "bytes": 15310,
+  "elapsed_ms": 34.985,
+  "exit": 0,
+  "peak_sampled": 11214848
+ },
+ "full": {
+  "bytes": 15068,
+  "elapsed_ms": 126.929,
+  "exit": 0,
+  "peak_sampled": 16941056
+ },
+ "options": [
+  {
+   "balls": 6,
+   "blocked_moves": {
+    "1": 855
+   },
+   "connected": 5,
+   "erc": true,
+   "escaped_confirmed": 6,
+   "expanded": 13029,
+   "failure": null,
+   "geometry_drc": true,
+   "key": "d912f480429572562142cd9b2fd523517f4ce621f20f54fb5a304abf60492d72",
+   "laser": 4,
+   "layer_um": [
+    15840,
+    0,
+    0,
+    0
+   ],
+   "length_um": 15840,
+   "measured": false,
+   "nets": 5,
+   "ok": true,
+   "open": [],
+   "process": "HDI1",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    0,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 19422,
+   "stack": 4,
+   "strategy": "center",
+   "via": 10
+  },
+  {
+   "balls": 6,
+   "blocked_moves": {
+    "1": 855
+   },
+   "connected": 5,
+   "erc": true,
+   "escaped_confirmed": 6,
+   "expanded": 13029,
+   "failure": null,
+   "geometry_drc": true,
+   "key": "3b54a16944d3f3ef3a11f3531f5f89ee08068e9ebefe82ecc71d84f288574bfb",
+   "laser": 4,
+   "layer_um": [
+    15840,
+    0,
+    0,
+    0
+   ],
+   "length_um": 15840,
+   "measured": false,
+   "nets": 5,
+   "ok": true,
+   "open": [],
+   "process": "HDI1",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    0,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 20103,
+   "stack": 4,
+   "strategy": "peripheral",
+   "via": 10
+  },
+  {
+   "balls": 6,
+   "blocked_moves": {
+    "1": 1018
+   },
+   "connected": 5,
+   "erc": true,
+   "escaped_confirmed": 6,
+   "expanded": 13801,
+   "failure": null,
+   "geometry_drc": true,
+   "key": "77877afaa821a689ac40ded02d3527febc99661ad474a8673118ccb3ef6065ec",
+   "laser": 4,
+   "layer_um": [
+    18179,
+    0,
+    0,
+    0
+   ],
+   "length_um": 18179,
+   "measured": false,
+   "nets": 5,
+   "ok": true,
+   "open": [],
+   "process": "HDI1",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    0,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 21002,
+   "stack": 4,
+   "strategy": "peripheral",
+   "via": 10
+  },
+  {
+   "balls": 6,
+   "blocked_moves": {
+    "1": 1449
+   },
+   "connected": 5,
+   "erc": true,
+   "escaped_confirmed": 6,
+   "expanded": 12561,
+   "failure": null,
+   "geometry_drc": true,
+   "key": "78807828c2709186976e4dc97c119ceab7ed2c6caabe2ef7ff119eaece3faddc",
+   "laser": 4,
+   "layer_um": [
+    23328,
+    0,
+    0,
+    0
+   ],
+   "length_um": 23328,
+   "measured": false,
+   "nets": 5,
+   "ok": true,
+   "open": [],
+   "process": "HDI1",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    0,
+    0,
+    0
+   ],
+   "rip_wins": 0,
+   "search_us": 18212,
+   "stack": 4,
+   "strategy": "channel",
+   "via": 10
+  }
+ ],
+ "request": {
+  "board": {
+   "budget": 20000,
+   "copper": [
+    18,
+    18,
+    18,
+    18
+   ],
+   "dielectric": [
+    80,
+    1000,
+    80
+   ],
+   "gap": 80,
+   "grid": 50,
+   "ground": "GND",
+   "line": 80,
+   "npth": [
+    [
+     [
+      1500,
+      1500
+     ],
+     1500
+    ],
+    [
+     [
+      14500,
+      13500
+     ],
+     1500
+    ]
+   ],
+   "pairs": [],
+   "parts": [
+    {
+     "at": [
+      8000,
+      8000
+     ],
+     "bind": {
+      "A1": "V33",
+      "A2": "GND",
+      "B1": "GND",
+      "B2": "SCL",
+      "C1": "ALERT",
+      "C2": "SDA"
+     },
+     "bottom": false,
+     "id": "U1",
+     "mpn": "TMP108AIYFFR",
+     "rot": 0
+    },
+    {
+     "at": [
+      8200,
+      2200
+     ],
+     "bind": {
+      "1": "GND",
+      "2": "V33"
+     },
+     "bottom": false,
+     "id": "J1",
+     "mpn": "FIXTURE_127",
+     "package": {
+      "body": [
+       2540,
+       2200
+      ],
+      "court": 150,
+      "height": 500,
+      "kind": "connector",
+      "lands": {
+       "a": {
+        "mask": [
+         900,
+         2100
+        ],
+        "paste": [
+         700,
+         1900
+        ],
+        "paste_offsets": [],
+        "rect": true,
+        "size": [
+         800,
+         2000
+        ],
+        "smd": false
+       }
+      },
+      "sites": [
+       [
+        "1",
+        "GND",
+        "source",
+        [
+         -635,
+         0
+        ],
+        "a"
+       ],
+       [
+        "2",
+        "V33",
+        "source",
+        [
+         635,
+         0
+        ],
+        "a"
+       ]
+      ],
+      "source": {
+       "scope": "Bare fixture contacts, 1.27 pitch, no mounted plug"
+      },
+      "tolerance": 0
+     },
+     "rot": 0
+    },
+    {
+     "at": [
+      7800,
+      10000
+     ],
+     "bind": {
+      "1": "V33",
+      "2": "GND"
+     },
+     "bottom": false,
+     "id": "C1",
+     "mpn": "0603_10n",
+     "package": {
+      "body": [
+       1700,
+       900
+      ],
+      "court": 150,
+      "height": 950,
+      "kind": "chip",
+      "lands": {
+       "a": {
+        "mask": [
+         900,
+         1000
+        ],
+        "paste": [
+         760,
+         860
+        ],
+        "rect": true,
+        "size": [
+         800,
+         900
+        ],
+        "smd": false
+       }
+      },
+      "sites": [
+       [
+        "1",
+        "terminal",
+        "passive",
+        [
+         -800,
+         0
+        ],
+        "a"
+       ],
+       [
+        "2",
+        "terminal",
+        "passive",
+        [
+         800,
+         0
+        ],
+        "a"
+       ]
+      ],
+      "source": {
+       "scope": "Generic 0603 engineering lands, BOM selection pending"
+      },
+      "tolerance": 0
+     },
+     "rot": 0
+    },
+    {
+     "at": [
+      11500,
+      8300
+     ],
+     "bind": {
+      "1": "SCL",
+      "2": "V33"
+     },
+     "bottom": false,
+     "id": "R1",
+     "mpn": "0603_4k7",
+     "package": {
+      "body": [
+       1700,
+       900
+      ],
+      "court": 150,
+      "height": 950,
+      "kind": "chip",
+      "lands": {
+       "a": {
+        "mask": [
+         900,
+         1000
+        ],
+        "paste": [
+         760,
+         860
+        ],
+        "rect": true,
+        "size": [
+         800,
+         900
+        ],
+        "smd": false
+       }
+      },
+      "sites": [
+       [
+        "1",
+        "terminal",
+        "passive",
+        [
+         -800,
+         0
+        ],
+        "a"
+       ],
+       [
+        "2",
+        "terminal",
+        "passive",
+        [
+         800,
+         0
+        ],
+        "a"
+       ]
+      ],
+      "source": {
+       "scope": "Generic 0603 engineering lands, BOM selection pending"
+      },
+      "tolerance": 0
+     },
+     "rot": 0
+    },
+    {
+     "at": [
+      4500,
+      6700
+     ],
+     "bind": {
+      "1": "ALERT",
+      "2": "V33"
+     },
+     "bottom": false,
+     "id": "R2",
+     "mpn": "0603_100k",
+     "package": {
+      "body": [
+       1700,
+       900
+      ],
+      "court": 150,
+      "height": 950,
+      "kind": "chip",
+      "lands": {
+       "a": {
+        "mask": [
+         900,
+         1000
+        ],
+        "paste": [
+         760,
+         860
+        ],
+        "rect": true,
+        "size": [
+         800,
+         900
+        ],
+        "smd": false
+       }
+      },
+      "sites": [
+       [
+        "1",
+        "terminal",
+        "passive",
+        [
+         -800,
+         0
+        ],
+        "a"
+       ],
+       [
+        "2",
+        "terminal",
+        "passive",
+        [
+         800,
+         0
+        ],
+        "a"
+       ]
+      ],
+      "source": {
+       "scope": "Generic 0603 engineering lands, BOM selection pending"
+      },
+      "tolerance": 0
+     },
+     "rot": 0
+    },
+    {
+     "at": [
+      10700,
+      5800
+     ],
+     "bind": {
+      "1": "SDA",
+      "2": "V33"
+     },
+     "bottom": false,
+     "id": "R3",
+     "mpn": "0603_4k7",
+     "package": {
+      "body": [
+       1700,
+       900
+      ],
+      "court": 150,
+      "height": 950,
+      "kind": "chip",
+      "lands": {
+       "a": {
+        "mask": [
+         900,
+         1000
+        ],
+        "paste": [
+         760,
+         860
+        ],
+        "rect": true,
+        "size": [
+         800,
+         900
+        ],
+        "smd": false
+       }
+      },
+      "sites": [
+       [
+        "1",
+        "terminal",
+        "passive",
+        [
+         -800,
+         0
+        ],
+        "a"
+       ],
+       [
+        "2",
+        "terminal",
+        "passive",
+        [
+         800,
+         0
+        ],
+        "a"
+       ]
+      ],
+      "source": {
+       "scope": "Generic 0603 engineering lands, BOM selection pending"
+      },
+      "tolerance": 0
+     },
+     "rot": 0
+    }
+   ],
+   "planes": {
+    "2": "GND",
+    "3": "V33"
+   },
+   "probes": [
+    "SCL",
+    "ALERT",
+    "SDA"
+   ],
+   "process": "HDI1",
+   "size": [
+    16000,
+    15000
+   ],
+   "strategy": "center"
+  },
+  "detail": true,
+  "op": "compare",
+  "variants": [
+   {
+    "strategy": "peripheral"
+   },
+   {
+    "place": {
+     "U1": [
+      [
+       8000,
+       8000
+      ],
+      90
+     ]
+    },
+    "strategy": "peripheral"
+   },
+   {
+    "place": {
+     "U1": [
+      [
+       8000,
+       8000
+      ],
+      180
+     ]
+    },
+    "strategy": "channel"
+   }
+  ]
+ },
+ "summary": {
+  "bytes": 490,
+  "elapsed_ms": 34.846,
+  "exit": 0,
+  "peak_sampled": 9523200
+ },
+ "winner": 0
+}

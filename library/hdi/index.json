@@ -1,0 +1,1975 @@
+{
+ "entries": {
+  "HDI1": {
+   "aspect_milli": 8000,
+   "buildup": 1,
+   "etch": 1,
+   "evidence": {
+    "as_of": "2026-12-14",
+    "qualified": false,
+    "revision": "internal 22.1",
+    "scope": "Screen only, ENIG engineering assumptions. No joint process window confirmed.",
+    "sources": [
+     [
+      "https://www.raypcb.com/hdi-pcb-capability/",
+      "HDI, 3 mil, laser 100/250, mechanical 10:1 reference"
+     ],
+     [
+      "https://www.chinahdipcb.com/capabilities/hdi-pcb-capabilities/",
+      "filled capped VIP reference"
+     ],
+     [
+      "https://jlcpcb.com/capabilities/Capabilities",
+      "ordinary BGA reference only, not HDI eligibility"
+     ]
+    ]
+   },
+   "hole_gap": 180,
+   "laser_aspect_milli": 850,
+   "laser_min": 100,
+   "mask_bridge": 80,
+   "min_gap": 78,
+   "min_line": 78,
+   "min_tool": 240,
+   "registration": 20,
+   "ring": 50,
+   "stacked": false,
+   "stagger": 300
+  },
+  "HDI2": {
+   "aspect_milli": 8000,
+   "buildup": 2,
+   "etch": 1,
+   "evidence": {
+    "as_of": "2026-12-14",
+    "qualified": false,
+    "revision": "internal 22.1",
+    "scope": "Screen only, ENIG engineering assumptions. No joint process window confirmed.",
+    "sources": [
+     [
+      "https://www.raypcb.com/hdi-pcb-capability/",
+      "HDI, 3 mil, laser 100/250, mechanical 10:1 reference"
+     ],
+     [
+      "https://www.chinahdipcb.com/capabilities/hdi-pcb-capabilities/",
+      "filled capped VIP reference"
+     ],
+     [
+      "https://jlcpcb.com/capabilities/Capabilities",
+      "ordinary BGA reference only, not HDI eligibility"
+     ]
+    ]
+   },
+   "hole_gap": 180,
+   "laser_aspect_milli": 850,
+   "laser_min": 100,
+   "mask_bridge": 80,
+   "min_gap": 78,
+   "min_line": 78,
+   "min_tool": 240,
+   "registration": 20,
+   "ring": 50,
+   "stacked": false,
+   "stagger": 300
+  },
+  "ML": {
+   "aspect_milli": 8000,
+   "buildup": 0,
+   "etch": 1,
+   "evidence": {
+    "as_of": "2026-12-14",
+    "qualified": false,
+    "revision": "internal 22.1",
+    "scope": "Screen only, ENIG engineering assumptions. No joint process window confirmed.",
+    "sources": [
+     [
+      "https://www.raypcb.com/hdi-pcb-capability/",
+      "HDI, 3 mil, laser 100/250, mechanical 10:1 reference"
+     ],
+     [
+      "https://www.chinahdipcb.com/capabilities/hdi-pcb-capabilities/",
+      "filled capped VIP reference"
+     ],
+     [
+      "https://jlcpcb.com/capabilities/Capabilities",
+      "ordinary BGA reference only, not HDI eligibility"
+     ]
+    ]
+   },
+   "hole_gap": 180,
+   "laser_aspect_milli": 850,
+   "laser_min": 100,
+   "mask_bridge": 80,
+   "min_gap": 86,
+   "min_line": 86,
+   "min_tool": 240,
+   "registration": 20,
+   "ring": 50,
+   "stacked": false,
+   "stagger": 300
+  },
+  "STM32F103VBH6": {
+   "body": [
+    10150,
+    10150
+   ],
+   "court": 150,
+   "height": 1700,
+   "kind": "BGA",
+   "lands": {
+    "ball": {
+     "mask": [
+      570,
+      570
+     ],
+     "paste": [
+      500,
+      500
+     ],
+     "rect": false,
+     "size": [
+      500,
+      500
+     ],
+     "smd": false
+    }
+   },
+   "sites": [
+    [
+     "A1",
+     "PC14",
+     "signal",
+     [
+      -3600,
+      3600
+     ],
+     "ball"
+    ],
+    [
+     "A10",
+     "PA13",
+     "signal",
+     [
+      3600,
+      3600
+     ],
+     "ball"
+    ],
+    [
+     "A2",
+     "PC13",
+     "signal",
+     [
+      -2800,
+      3600
+     ],
+     "ball"
+    ],
+    [
+     "A3",
+     "PE2",
+     "signal",
+     [
+      -2000,
+      3600
+     ],
+     "ball"
+    ],
+    [
+     "A4",
+     "PB9",
+     "signal",
+     [
+      -1200,
+      3600
+     ],
+     "ball"
+    ],
+    [
+     "A5",
+     "PB7",
+     "signal",
+     [
+      -400,
+      3600
+     ],
+     "ball"
+    ],
+    [
+     "A6",
+     "PB4",
+     "signal",
+     [
+      400,
+      3600
+     ],
+     "ball"
+    ],
+    [
+     "A7",
+     "PB3",
+     "signal",
+     [
+      1200,
+      3600
+     ],
+     "ball"
+    ],
+    [
+     "A8",
+     "PA15",
+     "signal",
+     [
+      2000,
+      3600
+     ],
+     "ball"
+    ],
+    [
+     "A9",
+     "PA14",
+     "signal",
+     [
+      2800,
+      3600
+     ],
+     "ball"
+    ],
+    [
+     "B1",
+     "PC15",
+     "signal",
+     [
+      -3600,
+      2800
+     ],
+     "ball"
+    ],
+    [
+     "B10",
+     "PA12",
+     "signal",
+     [
+      3600,
+      2800
+     ],
+     "ball"
+    ],
+    [
+     "B2",
+     "VBAT",
+     "power",
+     [
+      -2800,
+      2800
+     ],
+     "ball"
+    ],
+    [
+     "B3",
+     "PE3",
+     "signal",
+     [
+      -2000,
+      2800
+     ],
+     "ball"
+    ],
+    [
+     "B4",
+     "PB8",
+     "signal",
+     [
+      -1200,
+      2800
+     ],
+     "ball"
+    ],
+    [
+     "B5",
+     "PB6",
+     "signal",
+     [
+      -400,
+      2800
+     ],
+     "ball"
+    ],
+    [
+     "B6",
+     "PD5",
+     "signal",
+     [
+      400,
+      2800
+     ],
+     "ball"
+    ],
+    [
+     "B7",
+     "PD2",
+     "signal",
+     [
+      1200,
+      2800
+     ],
+     "ball"
+    ],
+    [
+     "B8",
+     "PC11",
+     "signal",
+     [
+      2000,
+      2800
+     ],
+     "ball"
+    ],
+    [
+     "B9",
+     "PC10",
+     "signal",
+     [
+      2800,
+      2800
+     ],
+     "ball"
+    ],
+    [
+     "C1",
+     "OSC_IN",
+     "signal",
+     [
+      -3600,
+      2000
+     ],
+     "ball"
+    ],
+    [
+     "C10",
+     "PA11",
+     "signal",
+     [
+      3600,
+      2000
+     ],
+     "ball"
+    ],
+    [
+     "C2",
+     "VSS_5",
+     "ground",
+     [
+      -2800,
+      2000
+     ],
+     "ball"
+    ],
+    [
+     "C3",
+     "PE4",
+     "signal",
+     [
+      -2000,
+      2000
+     ],
+     "ball"
+    ],
+    [
+     "C4",
+     "PE1",
+     "signal",
+     [
+      -1200,
+      2000
+     ],
+     "ball"
+    ],
+    [
+     "C5",
+     "PB5",
+     "signal",
+     [
+      -400,
+      2000
+     ],
+     "ball"
+    ],
+    [
+     "C6",
+     "PD6",
+     "signal",
+     [
+      400,
+      2000
+     ],
+     "ball"
+    ],
+    [
+     "C7",
+     "PD3",
+     "signal",
+     [
+      1200,
+      2000
+     ],
+     "ball"
+    ],
+    [
+     "C8",
+     "PC12",
+     "signal",
+     [
+      2000,
+      2000
+     ],
+     "ball"
+    ],
+    [
+     "C9",
+     "PA9",
+     "signal",
+     [
+      2800,
+      2000
+     ],
+     "ball"
+    ],
+    [
+     "D1",
+     "OSC_OUT",
+     "signal",
+     [
+      -3600,
+      1200
+     ],
+     "ball"
+    ],
+    [
+     "D10",
+     "PA10",
+     "signal",
+     [
+      3600,
+      1200
+     ],
+     "ball"
+    ],
+    [
+     "D2",
+     "VDD_5",
+     "power",
+     [
+      -2800,
+      1200
+     ],
+     "ball"
+    ],
+    [
+     "D3",
+     "PE5",
+     "signal",
+     [
+      -2000,
+      1200
+     ],
+     "ball"
+    ],
+    [
+     "D4",
+     "PE0",
+     "signal",
+     [
+      -1200,
+      1200
+     ],
+     "ball"
+    ],
+    [
+     "D5",
+     "BOOT0",
+     "signal",
+     [
+      -400,
+      1200
+     ],
+     "ball"
+    ],
+    [
+     "D6",
+     "PD7",
+     "signal",
+     [
+      400,
+      1200
+     ],
+     "ball"
+    ],
+    [
+     "D7",
+     "PD4",
+     "signal",
+     [
+      1200,
+      1200
+     ],
+     "ball"
+    ],
+    [
+     "D8",
+     "PD0",
+     "signal",
+     [
+      2000,
+      1200
+     ],
+     "ball"
+    ],
+    [
+     "D9",
+     "PA8",
+     "signal",
+     [
+      2800,
+      1200
+     ],
+     "ball"
+    ],
+    [
+     "E1",
+     "NRST",
+     "signal",
+     [
+      -3600,
+      400
+     ],
+     "ball"
+    ],
+    [
+     "E10",
+     "PC7",
+     "signal",
+     [
+      3600,
+      400
+     ],
+     "ball"
+    ],
+    [
+     "E2",
+     "PC2",
+     "signal",
+     [
+      -2800,
+      400
+     ],
+     "ball"
+    ],
+    [
+     "E3",
+     "PE6",
+     "signal",
+     [
+      -2000,
+      400
+     ],
+     "ball"
+    ],
+    [
+     "E4",
+     "VSS_4",
+     "ground",
+     [
+      -1200,
+      400
+     ],
+     "ball"
+    ],
+    [
+     "E5",
+     "VSS_3",
+     "ground",
+     [
+      -400,
+      400
+     ],
+     "ball"
+    ],
+    [
+     "E6",
+     "VSS_2",
+     "ground",
+     [
+      400,
+      400
+     ],
+     "ball"
+    ],
+    [
+     "E7",
+     "VSS_1",
+     "ground",
+     [
+      1200,
+      400
+     ],
+     "ball"
+    ],
+    [
+     "E8",
+     "PD1",
+     "signal",
+     [
+      2000,
+      400
+     ],
+     "ball"
+    ],
+    [
+     "E9",
+     "PC9",
+     "signal",
+     [
+      2800,
+      400
+     ],
+     "ball"
+    ],
+    [
+     "F1",
+     "PC0",
+     "signal",
+     [
+      -3600,
+      -400
+     ],
+     "ball"
+    ],
+    [
+     "F10",
+     "PC6",
+     "signal",
+     [
+      3600,
+      -400
+     ],
+     "ball"
+    ],
+    [
+     "F2",
+     "PC1",
+     "signal",
+     [
+      -2800,
+      -400
+     ],
+     "ball"
+    ],
+    [
+     "F3",
+     "PC3",
+     "signal",
+     [
+      -2000,
+      -400
+     ],
+     "ball"
+    ],
+    [
+     "F4",
+     "VDD_4",
+     "power",
+     [
+      -1200,
+      -400
+     ],
+     "ball"
+    ],
+    [
+     "F5",
+     "VDD_3",
+     "power",
+     [
+      -400,
+      -400
+     ],
+     "ball"
+    ],
+    [
+     "F6",
+     "VDD_2",
+     "power",
+     [
+      400,
+      -400
+     ],
+     "ball"
+    ],
+    [
+     "F7",
+     "VDD_1",
+     "power",
+     [
+      1200,
+      -400
+     ],
+     "ball"
+    ],
+    [
+     "F8",
+     "NC",
+     "nc",
+     [
+      2000,
+      -400
+     ],
+     "ball"
+    ],
+    [
+     "F9",
+     "PC8",
+     "signal",
+     [
+      2800,
+      -400
+     ],
+     "ball"
+    ],
+    [
+     "G1",
+     "VSSA",
+     "ground",
+     [
+      -3600,
+      -1200
+     ],
+     "ball"
+    ],
+    [
+     "G10",
+     "PD15",
+     "signal",
+     [
+      3600,
+      -1200
+     ],
+     "ball"
+    ],
+    [
+     "G2",
+     "PA0",
+     "signal",
+     [
+      -2800,
+      -1200
+     ],
+     "ball"
+    ],
+    [
+     "G3",
+     "PA4",
+     "signal",
+     [
+      -2000,
+      -1200
+     ],
+     "ball"
+    ],
+    [
+     "G4",
+     "PC4",
+     "signal",
+     [
+      -1200,
+      -1200
+     ],
+     "ball"
+    ],
+    [
+     "G5",
+     "PB2",
+     "signal",
+     [
+      -400,
+      -1200
+     ],
+     "ball"
+    ],
+    [
+     "G6",
+     "PE10",
+     "signal",
+     [
+      400,
+      -1200
+     ],
+     "ball"
+    ],
+    [
+     "G7",
+     "PE14",
+     "signal",
+     [
+      1200,
+      -1200
+     ],
+     "ball"
+    ],
+    [
+     "G8",
+     "PB15",
+     "signal",
+     [
+      2000,
+      -1200
+     ],
+     "ball"
+    ],
+    [
+     "G9",
+     "PD11",
+     "signal",
+     [
+      2800,
+      -1200
+     ],
+     "ball"
+    ],
+    [
+     "H1",
+     "VREF-",
+     "ground",
+     [
+      -3600,
+      -2000
+     ],
+     "ball"
+    ],
+    [
+     "H10",
+     "PD14",
+     "signal",
+     [
+      3600,
+      -2000
+     ],
+     "ball"
+    ],
+    [
+     "H2",
+     "PA1",
+     "signal",
+     [
+      -2800,
+      -2000
+     ],
+     "ball"
+    ],
+    [
+     "H3",
+     "PA5",
+     "signal",
+     [
+      -2000,
+      -2000
+     ],
+     "ball"
+    ],
+    [
+     "H4",
+     "PC5",
+     "signal",
+     [
+      -1200,
+      -2000
+     ],
+     "ball"
+    ],
+    [
+     "H5",
+     "PE7",
+     "signal",
+     [
+      -400,
+      -2000
+     ],
+     "ball"
+    ],
+    [
+     "H6",
+     "PE11",
+     "signal",
+     [
+      400,
+      -2000
+     ],
+     "ball"
+    ],
+    [
+     "H7",
+     "PE15",
+     "signal",
+     [
+      1200,
+      -2000
+     ],
+     "ball"
+    ],
+    [
+     "H8",
+     "PB14",
+     "signal",
+     [
+      2000,
+      -2000
+     ],
+     "ball"
+    ],
+    [
+     "H9",
+     "PD10",
+     "signal",
+     [
+      2800,
+      -2000
+     ],
+     "ball"
+    ],
+    [
+     "J1",
+     "VREF+",
+     "power",
+     [
+      -3600,
+      -2800
+     ],
+     "ball"
+    ],
+    [
+     "J10",
+     "PD13",
+     "signal",
+     [
+      3600,
+      -2800
+     ],
+     "ball"
+    ],
+    [
+     "J2",
+     "PA2",
+     "signal",
+     [
+      -2800,
+      -2800
+     ],
+     "ball"
+    ],
+    [
+     "J3",
+     "PA6",
+     "signal",
+     [
+      -2000,
+      -2800
+     ],
+     "ball"
+    ],
+    [
+     "J4",
+     "PB0",
+     "signal",
+     [
+      -1200,
+      -2800
+     ],
+     "ball"
+    ],
+    [
+     "J5",
+     "PE8",
+     "signal",
+     [
+      -400,
+      -2800
+     ],
+     "ball"
+    ],
+    [
+     "J6",
+     "PE12",
+     "signal",
+     [
+      400,
+      -2800
+     ],
+     "ball"
+    ],
+    [
+     "J7",
+     "PB10",
+     "signal",
+     [
+      1200,
+      -2800
+     ],
+     "ball"
+    ],
+    [
+     "J8",
+     "PB13",
+     "signal",
+     [
+      2000,
+      -2800
+     ],
+     "ball"
+    ],
+    [
+     "J9",
+     "PD9",
+     "signal",
+     [
+      2800,
+      -2800
+     ],
+     "ball"
+    ],
+    [
+     "K1",
+     "VDDA",
+     "power",
+     [
+      -3600,
+      -3600
+     ],
+     "ball"
+    ],
+    [
+     "K10",
+     "PD12",
+     "signal",
+     [
+      3600,
+      -3600
+     ],
+     "ball"
+    ],
+    [
+     "K2",
+     "PA3",
+     "signal",
+     [
+      -2800,
+      -3600
+     ],
+     "ball"
+    ],
+    [
+     "K3",
+     "PA7",
+     "signal",
+     [
+      -2000,
+      -3600
+     ],
+     "ball"
+    ],
+    [
+     "K4",
+     "PB1",
+     "signal",
+     [
+      -1200,
+      -3600
+     ],
+     "ball"
+    ],
+    [
+     "K5",
+     "PE9",
+     "signal",
+     [
+      -400,
+      -3600
+     ],
+     "ball"
+    ],
+    [
+     "K6",
+     "PE13",
+     "signal",
+     [
+      400,
+      -3600
+     ],
+     "ball"
+    ],
+    [
+     "K7",
+     "PB11",
+     "signal",
+     [
+      1200,
+      -3600
+     ],
+     "ball"
+    ],
+    [
+     "K8",
+     "PB12",
+     "signal",
+     [
+      2000,
+      -3600
+     ],
+     "ball"
+    ],
+    [
+     "K9",
+     "PD8",
+     "signal",
+     [
+      2800,
+      -3600
+     ],
+     "ball"
+    ]
+   ],
+   "source": {
+    "mechanical": "Table 54/55 pp85-86, LFBGA100",
+    "pages": {
+     "A1": 28,
+     "A10": 31,
+     "A2": 28,
+     "A3": 28,
+     "A4": 33,
+     "A5": 32,
+     "A6": 32,
+     "A7": 32,
+     "A8": 32,
+     "A9": 32,
+     "B1": 28,
+     "B10": 31,
+     "B2": 28,
+     "B3": 28,
+     "B4": 33,
+     "B5": 32,
+     "B6": 32,
+     "B7": 32,
+     "B8": 32,
+     "B9": 32,
+     "C1": 28,
+     "C10": 31,
+     "C2": 28,
+     "C3": 28,
+     "C4": 33,
+     "C5": 32,
+     "C6": 32,
+     "C7": 32,
+     "C8": 32,
+     "C9": 31,
+     "D1": 28,
+     "D10": 31,
+     "D2": 28,
+     "D3": 28,
+     "D4": 33,
+     "D5": 32,
+     "D6": 32,
+     "D7": 32,
+     "D8": 32,
+     "D9": 31,
+     "E1": 28,
+     "E10": 31,
+     "E2": 28,
+     "E3": 28,
+     "E4": 29,
+     "E5": 33,
+     "E6": 31,
+     "E7": 30,
+     "E8": 32,
+     "E9": 31,
+     "F1": 28,
+     "F10": 31,
+     "F2": 28,
+     "F3": 28,
+     "F4": 29,
+     "F5": 33,
+     "F6": 31,
+     "F7": 30,
+     "F8": 31,
+     "F9": 31,
+     "G1": 28,
+     "G10": 31,
+     "G2": 29,
+     "G3": 29,
+     "G4": 29,
+     "G5": 30,
+     "G6": 30,
+     "G7": 30,
+     "G8": 30,
+     "G9": 31,
+     "H1": 28,
+     "H10": 31,
+     "H2": 29,
+     "H3": 29,
+     "H4": 29,
+     "H5": 30,
+     "H6": 30,
+     "H7": 30,
+     "H8": 30,
+     "H9": 31,
+     "J1": 28,
+     "J10": 31,
+     "J2": 29,
+     "J3": 29,
+     "J4": 29,
+     "J5": 30,
+     "J6": 30,
+     "J7": 30,
+     "J8": 30,
+     "J9": 30,
+     "K1": 28,
+     "K10": 31,
+     "K2": 29,
+     "K3": 29,
+     "K4": 29,
+     "K5": 30,
+     "K6": 30,
+     "K7": 30,
+     "K8": 30,
+     "K9": 30
+    },
+    "pin_table": 5,
+    "pitch": 800,
+    "revision": "DS5319 Rev20",
+    "url": "https://www.st.com/resource/en/datasheet/stm32f103vb.pdf"
+   },
+   "tolerance": 0
+  },
+  "TCA6416ARTWR": {
+   "body": [
+    4100,
+    4100
+   ],
+   "court": 150,
+   "height": 800,
+   "kind": "QFN",
+   "lands": {
+    "ep": {
+     "mask": [
+      2590,
+      2590
+     ],
+     "paste": [
+      1080,
+      1080
+     ],
+     "paste_offsets": [
+      [
+       -640,
+       -640
+      ],
+      [
+       -640,
+       640
+      ],
+      [
+       640,
+       -640
+      ],
+      [
+       640,
+       640
+      ]
+     ],
+     "rect": true,
+     "size": [
+      2450,
+      2450
+     ],
+     "smd": false
+    },
+    "h": {
+     "mask": [
+      740,
+      380
+     ],
+     "paste": [
+      600,
+      240
+     ],
+     "rect": true,
+     "size": [
+      600,
+      240
+     ],
+     "smd": false
+    },
+    "v": {
+     "mask": [
+      380,
+      740
+     ],
+     "paste": [
+      240,
+      600
+     ],
+     "rect": true,
+     "size": [
+      240,
+      600
+     ],
+     "smd": false
+    }
+   },
+   "sites": [
+    [
+     "22",
+     "INT",
+     "signal",
+     [
+      -250,
+      1900
+     ],
+     "v"
+    ],
+    [
+     "23",
+     "VCCI",
+     "power",
+     [
+      -750,
+      1900
+     ],
+     "v"
+    ],
+    [
+     "24",
+     "RESET",
+     "signal",
+     [
+      -1250,
+      1900
+     ],
+     "v"
+    ],
+    [
+     "1",
+     "P00",
+     "signal",
+     [
+      -1900,
+      1250
+     ],
+     "h"
+    ],
+    [
+     "2",
+     "P01",
+     "signal",
+     [
+      -1900,
+      750
+     ],
+     "h"
+    ],
+    [
+     "3",
+     "P02",
+     "signal",
+     [
+      -1900,
+      250
+     ],
+     "h"
+    ],
+    [
+     "4",
+     "P03",
+     "signal",
+     [
+      -1900,
+      -250
+     ],
+     "h"
+    ],
+    [
+     "5",
+     "P04",
+     "signal",
+     [
+      -1900,
+      -750
+     ],
+     "h"
+    ],
+    [
+     "6",
+     "P05",
+     "signal",
+     [
+      -1900,
+      -1250
+     ],
+     "h"
+    ],
+    [
+     "7",
+     "P06",
+     "signal",
+     [
+      -1250,
+      -1900
+     ],
+     "v"
+    ],
+    [
+     "8",
+     "P07",
+     "signal",
+     [
+      -750,
+      -1900
+     ],
+     "v"
+    ],
+    [
+     "9",
+     "GND",
+     "ground",
+     [
+      -250,
+      -1900
+     ],
+     "v"
+    ],
+    [
+     "10",
+     "P10",
+     "signal",
+     [
+      250,
+      -1900
+     ],
+     "v"
+    ],
+    [
+     "11",
+     "P11",
+     "signal",
+     [
+      750,
+      -1900
+     ],
+     "v"
+    ],
+    [
+     "12",
+     "P12",
+     "signal",
+     [
+      1250,
+      -1900
+     ],
+     "v"
+    ],
+    [
+     "13",
+     "P13",
+     "signal",
+     [
+      1900,
+      -1250
+     ],
+     "h"
+    ],
+    [
+     "14",
+     "P14",
+     "signal",
+     [
+      1900,
+      -750
+     ],
+     "h"
+    ],
+    [
+     "15",
+     "P15",
+     "signal",
+     [
+      1900,
+      -250
+     ],
+     "h"
+    ],
+    [
+     "16",
+     "P16",
+     "signal",
+     [
+      1900,
+      250
+     ],
+     "h"
+    ],
+    [
+     "17",
+     "P17",
+     "signal",
+     [
+      1900,
+      750
+     ],
+     "h"
+    ],
+    [
+     "18",
+     "ADDR",
+     "signal",
+     [
+      1900,
+      1250
+     ],
+     "h"
+    ],
+    [
+     "19",
+     "SCL",
+     "signal",
+     [
+      1250,
+      1900
+     ],
+     "v"
+    ],
+    [
+     "20",
+     "SDA",
+     "signal",
+     [
+      750,
+      1900
+     ],
+     "v"
+    ],
+    [
+     "21",
+     "VCCP",
+     "power",
+     [
+      250,
+      1900
+     ],
+     "v"
+    ],
+    [
+     "25",
+     "EP",
+     "ground",
+     [
+      0,
+      0
+     ],
+     "ep"
+    ]
+   ],
+   "source": {
+    "mechanical": "RTW0024B pp42-44. EP tied GND. Square corner approximation.",
+    "revision": "SCPS194F Table 5-1 p4",
+    "sha256": "a7deab846f35a9f1377c260b3e517fbac90683416bab1aa28028b45e53fc292b",
+    "url": "https://www.ti.com/lit/ds/symlink/tca6416a.pdf"
+   },
+   "tolerance": 0
+  },
+  "TCA6416AZQSR": {
+   "body": [
+    3100,
+    3100
+   ],
+   "court": 150,
+   "height": 1000,
+   "kind": "BGA",
+   "lands": {
+    "ball": {
+     "mask": [
+      350,
+      350
+     ],
+     "paste": [
+      260,
+      260
+     ],
+     "rect": false,
+     "size": [
+      280,
+      280
+     ],
+     "smd": false
+    }
+   },
+   "sites": [
+    [
+     "A3",
+     "INT",
+     "signal",
+     [
+      -1000,
+      0
+     ],
+     "ball"
+    ],
+    [
+     "B3",
+     "VCCI",
+     "power",
+     [
+      -500,
+      0
+     ],
+     "ball"
+    ],
+    [
+     "A2",
+     "RESET",
+     "signal",
+     [
+      -1000,
+      -500
+     ],
+     "ball"
+    ],
+    [
+     "A1",
+     "P00",
+     "signal",
+     [
+      -1000,
+      -1000
+     ],
+     "ball"
+    ],
+    [
+     "C3",
+     "P01",
+     "signal",
+     [
+      0,
+      0
+     ],
+     "ball"
+    ],
+    [
+     "B1",
+     "P02",
+     "signal",
+     [
+      -500,
+      -1000
+     ],
+     "ball"
+    ],
+    [
+     "C1",
+     "P03",
+     "signal",
+     [
+      0,
+      -1000
+     ],
+     "ball"
+    ],
+    [
+     "C2",
+     "P04",
+     "signal",
+     [
+      0,
+      -500
+     ],
+     "ball"
+    ],
+    [
+     "D1",
+     "P05",
+     "signal",
+     [
+      500,
+      -1000
+     ],
+     "ball"
+    ],
+    [
+     "E1",
+     "P06",
+     "signal",
+     [
+      1000,
+      -1000
+     ],
+     "ball"
+    ],
+    [
+     "D2",
+     "P07",
+     "signal",
+     [
+      500,
+      -500
+     ],
+     "ball"
+    ],
+    [
+     "E2",
+     "GND",
+     "ground",
+     [
+      1000,
+      -500
+     ],
+     "ball"
+    ],
+    [
+     "E3",
+     "P10",
+     "signal",
+     [
+      1000,
+      0
+     ],
+     "ball"
+    ],
+    [
+     "E4",
+     "P11",
+     "signal",
+     [
+      1000,
+      500
+     ],
+     "ball"
+    ],
+    [
+     "D3",
+     "P12",
+     "signal",
+     [
+      500,
+      0
+     ],
+     "ball"
+    ],
+    [
+     "E5",
+     "P13",
+     "signal",
+     [
+      1000,
+      1000
+     ],
+     "ball"
+    ],
+    [
+     "D4",
+     "P14",
+     "signal",
+     [
+      500,
+      500
+     ],
+     "ball"
+    ],
+    [
+     "D5",
+     "P15",
+     "signal",
+     [
+      500,
+      1000
+     ],
+     "ball"
+    ],
+    [
+     "C5",
+     "P16",
+     "signal",
+     [
+      0,
+      1000
+     ],
+     "ball"
+    ],
+    [
+     "C4",
+     "P17",
+     "signal",
+     [
+      0,
+      500
+     ],
+     "ball"
+    ],
+    [
+     "B5",
+     "ADDR",
+     "signal",
+     [
+      -500,
+      1000
+     ],
+     "ball"
+    ],
+    [
+     "A5",
+     "SCL",
+     "signal",
+     [
+      -1000,
+      1000
+     ],
+     "ball"
+    ],
+    [
+     "A4",
+     "SDA",
+     "signal",
+     [
+      -1000,
+      500
+     ],
+     "ball"
+    ],
+    [
+     "B4",
+     "VCCP",
+     "power",
+     [
+      -500,
+      500
+     ],
+     "ball"
+    ],
+    [
+     "B2",
+     "absent",
+     "missing",
+     [
+      -500,
+      -500
+     ],
+     ""
+    ]
+   ],
+   "source": {
+    "drawing_sha256": "f394787ae88ea847446a42e4d2650457f9b5d6f8dff0e3ef935d180750e0b635",
+    "mechanical": "ZQS TI Rev D p43, 0.50 pitch, A1 lower left Fig 5-3. NSMD 280/350/260 engineering proposal. Legacy ordering option.",
+    "mirror": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2024/12/2410010302_Texas-Instruments-TCA6416APWR_C130203.pdf",
+    "pitch": 500,
+    "revision": "SCPS194F Table 5-1 p4",
+    "sha256": "a7deab846f35a9f1377c260b3e517fbac90683416bab1aa28028b45e53fc292b",
+    "url": "https://www.ti.com/lit/ds/symlink/tca6416a.pdf"
+   },
+   "tolerance": 0
+  },
+  "TMP108AIYFFR": {
+   "body": [
+    816,
+    1216
+   ],
+   "court": 150,
+   "height": 625,
+   "kind": "WLCSP",
+   "lands": {
+    "ball": {
+     "mask": [
+      310,
+      310
+     ],
+     "paste": [
+      230,
+      230
+     ],
+     "rect": false,
+     "size": [
+      230,
+      230
+     ],
+     "smd": false
+    }
+   },
+   "sites": [
+    [
+     "B1",
+     "A0",
+     "input",
+     [
+      -200,
+      0
+     ],
+     "ball"
+    ],
+    [
+     "C1",
+     "ALERT",
+     "output",
+     [
+      -200,
+      -400
+     ],
+     "ball"
+    ],
+    [
+     "A2",
+     "GND",
+     "ground",
+     [
+      200,
+      400
+     ],
+     "ball"
+    ],
+    [
+     "B2",
+     "SCL",
+     "input",
+     [
+      200,
+      0
+     ],
+     "ball"
+    ],
+    [
+     "C2",
+     "SDA",
+     "signal",
+     [
+      200,
+      -400
+     ],
+     "ball"
+    ],
+    [
+     "A1",
+     "V+",
+     "power",
+     [
+      -200,
+      400
+     ],
+     "ball"
+    ]
+   ],
+   "source": {
+    "mechanical": "YFF0006 4223785/A pp24-26, maximum dimensions. NSMD 230, mask 310. Proposed round paste 230 differs from 250 rounded square R50. Stencil review required.",
+    "pin_table": "p3 Pin Functions",
+    "pitch": 400,
+    "revision": "SBOS663A",
+    "sha256": "4c86932115d95810afee1f9a7e88d7f469d4b780606a13066e3d7d6abc4facf0",
+    "url": "https://www.ti.com/lit/ds/symlink/tmp108.pdf"
+   },
+   "tolerance": 0
+  }
+ },
+ "schema": "component21.padstack/1"
+}

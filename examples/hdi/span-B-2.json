@@ -1,0 +1,348 @@
+{
+ "board": {
+  "copper": [
+   18,
+   18,
+   18,
+   18
+  ],
+  "dielectric": [
+   80,
+   1000,
+   80
+  ],
+  "gap": 80,
+  "grid": 50,
+  "ground": "GND",
+  "line": 80,
+  "npth": [
+   [
+    [
+     1500,
+     1500
+    ],
+    1500
+   ],
+   [
+    [
+     8500,
+     6500
+    ],
+    1500
+   ]
+  ],
+  "pairs": [],
+  "parts": [
+   {
+    "at": [
+     3000,
+     4000
+    ],
+    "bind": {
+     "1": "A"
+    },
+    "bottom": false,
+    "id": "J0",
+    "mpn": "PORT",
+    "package": {
+     "body": [
+      300,
+      300
+     ],
+     "court": 150,
+     "height": 10,
+     "kind": "terminal",
+     "lands": {
+      "p": {
+       "mask": [
+        370,
+        370
+       ],
+       "paste": [
+        300,
+        300
+       ],
+       "rect": false,
+       "size": [
+        300,
+        300
+       ],
+       "smd": false
+      }
+     },
+     "sites": [
+      [
+       "1",
+       "contact",
+       "signal",
+       [
+        0,
+        0
+       ],
+       "p"
+      ]
+     ],
+     "source": {
+      "synthetic": true
+     },
+     "tolerance": 0
+    },
+    "rot": 0
+   },
+   {
+    "at": [
+     7000,
+     4000
+    ],
+    "bind": {
+     "1": "A"
+    },
+    "bottom": false,
+    "id": "J1",
+    "mpn": "PORT",
+    "package": {
+     "body": [
+      300,
+      300
+     ],
+     "court": 150,
+     "height": 10,
+     "kind": "terminal",
+     "lands": {
+      "p": {
+       "mask": [
+        370,
+        370
+       ],
+       "paste": [
+        300,
+        300
+       ],
+       "rect": false,
+       "size": [
+        300,
+        300
+       ],
+       "smd": false
+      }
+     },
+     "sites": [
+      [
+       "1",
+       "contact",
+       "signal",
+       [
+        0,
+        0
+       ],
+       "p"
+      ]
+     ],
+     "source": {
+      "synthetic": true
+     },
+     "tolerance": 0
+    },
+    "rot": 0
+   },
+   {
+    "at": [
+     3400,
+     4000
+    ],
+    "bind": {
+     "1": "B"
+    },
+    "bottom": true,
+    "id": "J2",
+    "mpn": "PORT",
+    "package": {
+     "body": [
+      300,
+      300
+     ],
+     "court": 150,
+     "height": 10,
+     "kind": "terminal",
+     "lands": {
+      "p": {
+       "mask": [
+        370,
+        370
+       ],
+       "paste": [
+        300,
+        300
+       ],
+       "rect": false,
+       "size": [
+        300,
+        300
+       ],
+       "smd": false
+      }
+     },
+     "sites": [
+      [
+       "1",
+       "contact",
+       "signal",
+       [
+        0,
+        0
+       ],
+       "p"
+      ]
+     ],
+     "source": {
+      "synthetic": true
+     },
+     "tolerance": 0
+    },
+    "rot": 0
+   },
+   {
+    "at": [
+     6600,
+     4000
+    ],
+    "bind": {
+     "1": "B"
+    },
+    "bottom": true,
+    "id": "J3",
+    "mpn": "PORT",
+    "package": {
+     "body": [
+      300,
+      300
+     ],
+     "court": 150,
+     "height": 10,
+     "kind": "terminal",
+     "lands": {
+      "p": {
+       "mask": [
+        370,
+        370
+       ],
+       "paste": [
+        300,
+        300
+       ],
+       "rect": false,
+       "size": [
+        300,
+        300
+       ],
+       "smd": false
+      }
+     },
+     "sites": [
+      [
+       "1",
+       "contact",
+       "signal",
+       [
+        0,
+        0
+       ],
+       "p"
+      ]
+     ],
+     "source": {
+      "synthetic": true
+     },
+     "tolerance": 0
+    },
+    "rot": 0
+   }
+  ],
+  "planes": {},
+  "probes": [],
+  "process": "HDI1",
+  "size": [
+   10000,
+   8000
+  ],
+  "strategy": "center"
+ },
+ "op": "check",
+ "routes": [
+  {
+   "lines": [
+    [
+     [
+      3000,
+      4000
+     ],
+     [
+      7000,
+      4000
+     ],
+     1
+    ]
+   ],
+   "net": "A",
+   "vias": [
+    {
+     "anti": 600,
+     "at": [
+      5000,
+      4000
+     ],
+     "drill": "blind",
+     "finished": 200,
+     "first": 1,
+     "land": 400,
+     "last": 2,
+     "plate": 20,
+     "tool": 240
+    }
+   ]
+  },
+  {
+   "lines": [
+    [
+     [
+      3400,
+      4000
+     ],
+     [
+      6600,
+      4000
+     ],
+     4
+    ],
+    [
+     [
+      3400,
+      4000
+     ],
+     [
+      6600,
+      4000
+     ],
+     3
+    ]
+   ],
+   "net": "B",
+   "vias": [
+    {
+     "anti": 600,
+     "at": [
+      4000,
+      4000
+     ],
+     "drill": "blind",
+     "finished": 200,
+     "first": 3,
+     "land": 400,
+     "last": 4,
+     "plate": 20,
+     "tool": 240
+    }
+   ]
+  }
+ ]
+}

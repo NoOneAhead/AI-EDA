@@ -746,6 +746,7 @@ fn map_key(snap: &Snapshot, q: &Value, m: &ir::Material) -> String {
         snap.code,
         crate::fab::routes(&snap.d),
         if q.get("refine").is_none()
+            && q.get("thermal_nodes").is_none()
             && q["spread"] != "area"
             && q["copper_faces"] != true
             && q.get("fr4_cross_w_mk").is_none()
@@ -757,7 +758,11 @@ fn map_key(snap: &Snapshot, q: &Value, m: &ir::Material) -> String {
                 q["refine"],
                 q["spread"],
                 q["copper_faces"],
-                q["fr4_cross_w_mk"]
+                if q.get("thermal_nodes").is_some() {
+                    json!([q["fr4_cross_w_mk"], q["thermal_nodes"]])
+                } else {
+                    q["fr4_cross_w_mk"].clone()
+                }
             ])
         },
         q["raster_um"],

@@ -8,6 +8,21 @@ use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub type Layer = usize;
+impl ViaStack {
+    pub fn layers(&self) -> std::ops::RangeInclusive<Layer> {
+        self.first..=self.last
+    }
+}
+impl Board {
+    pub fn through(&self) -> ViaStack {
+        ViaStack {
+            first: 1,
+            last: self.stack.count(),
+            diameter: self.rules.via,
+            drill: self.rules.drill,
+        }
+    }
+}
 pub const ALL: Layer = 0;
 pub fn overlaps(a: Layer, b: Layer) -> bool {
     a == ALL || b == ALL || a == b

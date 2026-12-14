@@ -1,0 +1,348 @@
+"""Independent CAM reader. No Rust DLLs, route graph, DSU labels or JSON verdicts."""
+
+import csv
+import hashlib
+import json
+import math
+import re
+from pathlib import Path
+from collections import Counter, defaultdict
+from shapely import Point, LineString, box, union_all, get_parts, STRtree
+from library_022 import ST, TI, load
+
+
+def check(v, key):
+    if not v:
+        raise ValueError(key)
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def parse_gerber(path):
+    lines = path.read_text("ascii").splitlines()
+    check(lines[:2] == ["%FSLAX46Y46*%", "%MOMM*%"] and lines[-1] == "M02*", "header")
+    apertures = {}
+    clear = False
+    pos = None
+    tool = None
+    for s in lines[2:-1]:
+        if s in ["%LPD*%", "%LPC*%"]:
+            clear = s == "%LPC*%"
+        elif s == "G01*":
+            pass
+        elif m := re.fullmatch(r"%ADD(\d+)([RC]),([0-9.]+)(?:X([0-9.]+))?\*%", s):
+            i, ty, x, y = m.groups()
+            check(i not in apertures and bool(y) == (ty == "R"), "aperture")
+            apertures[i] = (ty, round(float(x) * 1000), round(float(y or x) * 1000))
+        elif m := re.fullmatch(r"D(\d+)\*", s):
+            tool = apertures[m[1]]
+        elif m := re.fullmatch(r"X(-?\d+)Y(-?\d+)D0([123])\*", s):
+            pt = (int(m[1]) / 1000, int(m[2]) / 1000)
+            if m[3] == "1":
+                check(pos and tool[0] == "C", "draw")
+                yield clear, tool, pos, pt
+            if m[3] == "3":
+                yield clear, tool, pt, None
+            pos = pt
+        else:
+            raise ValueError("syntax " + s)
+
+
+def parse_drill(path):
+    group, layer, h = re.fullmatch(
+        r"(LASER|CORE|PTH|NPTH)_L(\d+)-L(\d+).drl", path.name
+    ).groups()
+    rows = path.read_text("ascii").splitlines()
+    check(rows[:2] == ["M48", "METRIC"] and rows[-1] == "M30", "excellon")
+    tools = {}
+    bit = None
+    for s in rows[2:-1]:
+        if s in ["%", "G90", "M71"]:
+            continue
+        if m := re.fullmatch(r"T(\d+)C(\d+\.\d{3})", s):
+            check(m[1] not in tools, "tool")
+            tools[m[1]] = round(float(m[2]) * 1000)
+        elif m := re.fullmatch(r"T(\d+)", s):
+            bit = tools[m[1]]
+        elif m := re.fullmatch(r"X(\d+\.\d{3})Y(\d+\.\d{3})", s):
+            yield (
+                group,
+                int(layer),
+                int(h),
+                round(float(m[1]) * 1000),
+                round(float(m[2]) * 1000),
+                bit,
+            )
+        else:
+            raise ValueError("drill syntax")
+
+
+def oracle(mpn):
+    if mpn == ST:
+        # ST independent pin XML. Top row A, first column 1.
+        return {
+            k: (int(k[1:]) * 800 - 4400, 3600 - 800 * "ABCDEFGHJK".index(k[0]), v)
+            for k, v in load("st_oracle")["pins"].items()
+        }
+    if mpn == TI:
+        rows = [
+            "SCL ADDR P16 P15 P13",
+            "SDA VCCP P17 P14 P11",
+            "INT VCCI P01 P12 P10",
+            "RESET - P04 P07 GND",
+            "P00 P02 P03 P05 P06",
+        ]
+        return {
+            f"{'ABCDE'[i]}{5 - j}": ((i - 2) * 500, 1000 - j * 500, n)
+            for j, row in enumerate(rows)
+            for i, n in enumerate(row.split())
+        }
+    return load("oracle-" + mpn)
+
+
+def trans(part, x, y):
+    if part.get("bottom"):
+        x = -x
+    a = math.radians(part.get("rot", 0))
+    return (
+        round(part["at"][0] + x * math.cos(a) - y * math.sin(a)),
+        round(part["at"][1] + x * math.sin(a) + y * math.cos(a)),
+    )
+
+
+def normalize(n):
+    if n.startswith(("VSS_", "VDD_")):
+        return n[:3]
+    return n.split("-")[0] if n.startswith("P") else n
+
+
+def padmap(d, lib):
+    n = len(d["copper"])
+    for p in d["parts"]:
+        pkg = p.get("package") or lib[p["mpn"]]
+        expected = None
+        if pkg["kind"] in ["BGA", "WLCSP", "CSP", "LGA"]:
+            expected = oracle(p["mpn"])
+            check(set(expected) == {v[0] for v in pkg["sites"]}, "ball set")
+        for key, name, role, (x, y), group in pkg["sites"]:
+            if expected:
+                u, v, s = expected[key]
+                check(
+                    (u, v) == (x, y)
+                    and (
+                        s == "-"
+                        if role == "missing"
+                        else normalize(name) == normalize(s)
+                    ),
+                    "oracle " + key,
+                )
+            if role == "missing":
+                continue
+            a = pkg["lands"][group]
+
+            def tool(k, a=a, p=p):
+                x, y = a[k]
+                if p.get("rot", 0) % 180:
+                    x, y = y, x
+                return ("R" if a["rect"] else "C", x, y)
+
+            net = p["bind"].get(key, "!" + p["id"] + "." + key)
+            yield (
+                net,
+                n if p.get("bottom") else 1,
+                trans(p, x, y),
+                tool("size"),
+                tool("mask"),
+                [
+                    (trans(p, x + u, y + v), tool("paste"))
+                    for u, v in (
+                        [[0, 0]]
+                        if a.get("paste_offsets") is None
+                        else a["paste_offsets"]
+                    )
+                ],
+                bool(expected),
+            )
+
+
+def geometry(mark):
+    _, (k, x, y), p, z = mark
+    if z:
+        return LineString([p, z]).buffer(x / 2, quad_segs=24)
+    if k == "C":
+        return Point(p).buffer(x / 2, quad_segs=24)
+    return box(p[0] - x / 2, p[1] - y / 2, p[0] + x / 2, p[1] + y / 2)
+
+
+def verify(path, d, routes, lib=None):
+    lib = lib or read(Path("library/hdi/index.json"))["entries"]
+    n = len(d["copper"])
+    x, y = d["size"]
+    digests = read(path / "manifest.json")
+    check(
+        {p.name: sha(p) for p in path.iterdir() if p.name != "manifest.json"}
+        == digests,
+        "manifest",
+    )
+    tech = read(path / "process.json")
+    check(
+        tech["process"] == d["process"]
+        and tech["planes"] == d["planes"]
+        and tech["copper_um"] == d["copper"]
+        and tech["dielectric_um"] == d["dielectric"],
+        "stack",
+    )
+    check(
+        list(csv.reader((path / "BOM.csv").read_text().splitlines()))[1:]
+        == [[p["id"], p["mpn"]] for p in d["parts"]],
+        "bom",
+    )
+    check(
+        list(csv.reader((path / "placement.csv").read_text().splitlines()))[1:]
+        == [
+            [
+                p["id"],
+                *map(str, p["at"]),
+                "B" if p.get("bottom") else "T",
+                str(p.get("rot", 0)),
+            ]
+            for p in d["parts"]
+        ],
+        "PnP",
+    )
+    outline = list(parse_gerber(path / "Outline.gbr"))
+    check(
+        [a for _, _, a, _ in outline] == [(0, 0), (x, 0), (x, y), (0, y)]
+        and all(z == outline[(i + 1) % 4][2] for i, (_, _, a, z) in enumerate(outline)),
+        "edge",
+    )
+    holes = Counter(h for f in path.glob("*.drl") for h in parse_drill(f))
+    expect = Counter(("NPTH", 1, n, *at, t) for at, t in d["npth"])
+    flashes = defaultdict(Counter)
+    endpoints = []
+    balls = 0
+
+    def mark(key, p, tool, z=None, neg=False):
+        flashes[key][(neg, tool, tuple(p), tuple(z) if z else None)] += 1
+
+    def disc(d):
+        return "C", d, d
+
+    for layer, k in d["planes"].items():
+        mark(int(layer), (x / 2, y / 2), ("R", x - 600, y - 600))
+        for at, t in d["npth"]:
+            mark(int(layer), at, disc(t + 500), neg=True)
+    for net, layer, p, cu, mask, paste, ball in padmap(d, lib):
+        endpoints.append((net, layer, p))
+        balls += ball
+        mark(layer, p, cu)
+        mark("Mask" + str(layer), p, mask)
+        for at, ap in paste:
+            mark("Paste" + str(layer), at, ap)
+    contacts = {}
+    for r in routes:
+        for a, z, layer in r["lines"]:
+            mark(layer, a, disc(d["line"]), z)
+        if r["probe"]:
+            at, layer = r["probe"]
+            contacts[r["net"]] = r["probe"]
+            endpoints.append((r["net"], layer, at))
+            mark(layer, at, disc(500))
+            mark("Mask" + str(layer), at, disc(560))
+        for v in r["vias"]:
+            kind = {"through": "PTH", "laser": "LASER", "buried": "CORE"}[v["drill"]]
+            expect[(kind, v["first"], v["last"], *v["at"], v["tool"])] += 1
+            for layer in range(v["first"], v["last"] + 1):
+                mark(layer, v["at"], disc(v["land"]))
+                if d["planes"].get(str(layer), r["net"]) != r["net"]:
+                    mark(layer, v["at"], disc(v["anti"]), neg=True)
+    check(contacts == tech["fixture"] and set(contacts) == set(d["probes"]), "fixture")
+    check(holes == expect, "drill/span mismatch")
+    check(
+        [v for r in routes for v in r["vias"]]
+        == [z["hole"] for z in tech["drill_table"]],
+        "process drill",
+    )
+    idx = {}
+    count = 0
+    for layer in list(range(1, n + 1)) + [
+        name + str(i) for name in ["Mask", "Paste"] for i in (1, n)
+    ]:
+        cmds = list(
+            parse_gerber(
+                path / (f"L{layer}.gbr" if isinstance(layer, int) else layer + ".gbr")
+            )
+        )
+        check(Counter(cmds) == flashes[layer], "artwork " + str(layer))
+        if not isinstance(layer, int):
+            continue
+        copper = union_all([])
+        batch = []
+        prev = False
+        for cmd in cmds:
+            if cmd[0] != prev:
+                region = union_all(batch)
+                copper = copper.difference(region) if prev else copper.union(region)
+                batch = []
+                prev = cmd[0]
+            batch.append(geometry(cmd))
+        check(not prev, "polarity")
+        polys = get_parts(copper.union(union_all(batch)))
+        idx[layer] = STRtree(polys), count
+        count += len(polys)
+
+    def hit(layer, at):
+        tree, base = idx[layer]
+        indices = tree.query(Point(at), predicate="intersects")
+        check(len(indices) == 1, "missing copper")
+        return base + int(indices[0])
+
+    graph = [set() for _ in range(count)]
+    for kind, a, b, c, e, t in holes:
+        if kind == "NPTH":
+            for layer in idx:
+                check(
+                    len(
+                        idx[layer][0].query(
+                            Point(c, e).buffer(t / 2), predicate="intersects"
+                        )
+                    )
+                    == 0,
+                    "NPTH copper",
+                )
+            continue
+        chain = [hit(layer, (c, e)) for layer in range(a, b + 1)]
+        for i, j in zip(chain, chain[1:]):
+            graph[i].add(j)
+            graph[j].add(i)
+    labels = {}
+    seen = {}
+    for k, layer, p in endpoints:
+        todo = [hit(layer, p)]
+        found = set(todo)
+        while todo:
+            nxt = graph[todo.pop()] - found
+            todo.extend(nxt)
+            found |= nxt
+        root = min(found)
+        check(seen.setdefault(k, root) == root, "open " + k)
+        for node in found:
+            check(labels.setdefault(node, k) == k, "short " + k)
+    check(len(labels) == count, "orphan copper")
+    return dict(
+        status="consistent",
+        balls=balls,
+        pads_and_probes=len(endpoints),
+        nets=len([k for k in seen if not k.startswith("!")]),
+        islands=count,
+        holes=sum(holes.values()),
+        files=len(digests),
+        measured=False,
+        qualified=False,
+    )

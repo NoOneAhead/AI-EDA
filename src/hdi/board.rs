@@ -1,0 +1,662 @@
+use super::*;
+#[derive(Clone, Serialize, Deserialize, Debug)]
+#[serde(deny_unknown_fields)]
+pub struct Land {
+    pub size: Pt,
+    pub mask: Pt,
+    pub paste: Pt,
+    #[serde(default)]
+    pub paste_offsets: Option<Vec<Pt>>,
+    #[serde(default)]
+    pub rect: bool,
+    #[serde(default)]
+    pub smd: bool,
+}
+impl Land {
+    pub fn shape(&self, at: Pt, size: Pt) -> Shape {
+        if self.rect {
+            Shape::rect(at, size)
+        } else {
+            Shape::circle(at, size.0)
+        }
+    }
+    fn check(&self) -> Res<()> {
+        for Pt(x, y) in [self.size, self.mask, self.paste] {
+            require(
+                between(x) && between(y) && (self.rect || x == y),
+                "pad geometry",
+            )?
+        }
+        let Pt(x, y) = self.size;
+        if let Some(w) = &self.paste_offsets {
+            require(w.len() <= 64, "windows")?;
+            for (i, &p) in w.iter().enumerate() {
+                require(
+                    bounds(p)
+                        && 2 * p.0.abs() + self.paste.0 <= x
+                        && 2 * p.1.abs() + self.paste.1 <= y
+                        && (self.rect || p == Pt(0, 0))
+                        && w[..i].iter().all(|&u| {
+                            !self
+                                .shape(p, self.paste)
+                                .too_close(self.shape(u, self.paste), 80)
+                        }),
+                    "stencil bridge",
+                )?
+            }
+        }
+        require(
+            (if self.smd {
+                self.mask.0 < x && self.mask.1 < y
+            } else {
+                self.mask.0 >= x && self.mask.1 >= y
+            }) && self.paste.0 <= x
+                && self.paste.1 <= y,
+            "mask/paste",
+        )
+    }
+}
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Package {
+    pub body: Pt,
+    pub height: i32,
+    pub tolerance: i32,
+    pub court: i32,
+    pub kind: String,
+    pub lands: Map<String, Land>,
+    // Label, manufacturer's function, role, local position, land group.
+    pub sites: Vec<(String, String, String, Pt, String)>,
+    pub source: Value,
+}
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Part {
+    pub id: String,
+    pub mpn: String,
+    pub at: Pt,
+    #[serde(default)]
+    pub rot: i32,
+    #[serde(default)]
+    pub bottom: bool,
+    #[serde(default)]
+    pub package: Option<Package>,
+    #[serde(default)]
+    pub bind: Map<String, String>,
+}
+#[derive(Clone, Serialize, Debug)]
+pub struct Pin {
+    pub id: String,
+    pub name: String,
+    pub net: String,
+    pub role: String,
+    pub at: Pt,
+    pub l: usize,
+    pub land: Option<Land>,
+    pub array: bool,
+}
+impl Pin {
+    pub fn shape(&self) -> Shape {
+        let a = self.land.as_ref().unwrap();
+        a.shape(self.at, a.size)
+    }
+}
+fn bounds(p: Pt) -> bool {
+    p.0.abs_diff(0) <= 500000 && p.1.abs_diff(0) <= 500000
+}
+impl Part {
+    pub fn map(&self, lib: &Value, n: usize, bind: bool) -> Res<(Shape, Vec<Pin>)> {
+        require(
+            ident(&self.id)
+                && ident(&self.mpn)
+                && bounds(self.at)
+                && matches!(self.rot, 0 | 90 | 180 | 270),
+            "placement",
+        )?;
+        let known = &lib["entries"][&self.mpn];
+        let pkg: Package = if let Some(a) = &self.package {
+            require(known.is_null(), "shadowed library part")?;
+            a.clone()
+        } else {
+            parse(known)?
+        };
+        let array = matches!(pkg.kind.as_str(), "BGA" | "CSP" | "WLCSP" | "LGA");
+        require(
+            pkg.source.is_object()
+                && !pkg.sites.is_empty()
+                && pkg.sites.len() <= 4096
+                && between(pkg.body.0)
+                && between(pkg.body.1)
+                && (1..=30000).contains(&pkg.height)
+                && (0..=3000).contains(&pkg.tolerance)
+                && (0..=5000).contains(&pkg.court),
+            "package",
+        )?;
+        let tr = |Pt(x, y): Pt| {
+            self.at
+                .plus(Pt(if self.bottom { -x } else { x }, y).rotate(self.rot))
+        };
+        let sz = |Pt(x, y)| {
+            if self.rot % 180 == 0 {
+                Pt(x, y)
+            } else {
+                Pt(y, x)
+            }
+        };
+        let mut ids = Set::new();
+        let mut pts = Set::new();
+        let mut pins = Vec::new();
+        for (id, name, role, pos, group) in &pkg.sites {
+            require(
+                bounds(*pos) && ident(id) && !name.is_empty() && ids.insert(id) && pts.insert(*pos),
+                "duplicate or malformed site",
+            )?;
+            let isolated = matches!(role.as_str(), "missing" | "nc" | "dnu" | "reserved");
+            require(
+                isolated
+                    || matches!(
+                        role.as_str(),
+                        "power" | "ground" | "signal" | "source" | "passive" | "output" | "input"
+                    ),
+                "role",
+            )?;
+            let net = self.bind.get(id);
+            require(
+                if isolated {
+                    net.is_none()
+                } else {
+                    !bind || net.is_some_and(|s| ident(s))
+                },
+                &format!("binding {}.{id}", self.id),
+            )?;
+            let land = if role == "missing" {
+                None
+            } else {
+                let mut a = pkg.lands.get(group).ok_or("E_LAND")?.clone();
+                a.check()?;
+                a.size = sz(a.size);
+                a.mask = sz(a.mask);
+                a.paste = sz(a.paste);
+                if let Some(w) = &mut a.paste_offsets {
+                    for p in w {
+                        *p = tr(*p).minus(self.at)
+                    }
+                }
+                Some(a)
+            };
+            pins.push(Pin {
+                id: format!("{}.{id}", self.id),
+                name: name.clone(),
+                role: role.clone(),
+                at: tr(*pos),
+                l: if self.bottom { n } else { 1 },
+                net: net.cloned().unwrap_or_default(),
+                land,
+                array,
+            })
+        }
+        require(
+            self.bind.keys().all(|k| ids.contains(k))
+                && (!array
+                    || pins
+                        .iter()
+                        .any(|p| p.id.ends_with(".A1") && p.land.is_some())),
+            "unknown site or missing A1",
+        )?;
+        let e = 2 * (pkg.court + pkg.tolerance);
+        Ok((Shape::rect(self.at, sz(pkg.body.plus(Pt(e, e)))), pins))
+    }
+}
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Deck {
+    pub size: Pt,
+    pub grid: i32,
+    pub line: i32,
+    pub gap: i32,
+    pub process: String,
+    pub copper: Vec<i32>,
+    pub dielectric: Vec<i32>,
+    pub planes: Map<usize, String>,
+    pub ground: String,
+    pub parts: Vec<Part>,
+    #[serde(default)]
+    pub probes: Set<String>,
+    #[serde(default)]
+    pub pairs: Vec<(String, String, i32)>,
+    #[serde(default)]
+    pub npth: Vec<(Pt, i32)>,
+    #[serde(default)]
+    pub strategy: String,
+    #[serde(default)]
+    pub budget: usize,
+    #[serde(default)]
+    pub locked: Set<String>,
+    #[serde(default)]
+    pub max_height: Option<i32>,
+}
+pub struct Board {
+    pub d: Deck,
+    pub proc: Process,
+    pub pins: Vec<Pin>,
+    pub nets: Map<String, Vec<usize>>,
+    pub bodies: Vec<(Shape, usize)>,
+    pub key: String,
+}
+impl Board {
+    pub fn n(&self) -> usize {
+        self.d.copper.len()
+    }
+    pub fn compile(d: Deck, lib: &Value) -> Res<Self> {
+        let proc: Process = parse(&lib["entries"][&d.process])?;
+        let n = d.copper.len();
+        require(
+            matches!(n, 4 | 6 | 8 | 10 | 12)
+                && 2 * proc.buildup < n
+                && d.dielectric.len() == n - 1
+                && d.copper.iter().all(|&x| (9..=105).contains(&x))
+                && d.dielectric.iter().all(|&x| (40..=2000).contains(&x)),
+            "stack",
+        )?;
+        require(
+            d.line >= proc.min_line + 2 * proc.etch
+                && d.gap >= proc.min_gap + 2 * proc.etch
+                && between(d.line)
+                && d.line <= 1000
+                && d.gap <= 1000
+                && (25..=500).contains(&d.grid)
+                && d.budget <= 2000000
+                && matches!(
+                    d.strategy.as_str(),
+                    "" | "center" | "peripheral" | "channel"
+                ),
+            "process or budget",
+        )?;
+        require(
+            bounds(d.size)
+                && d.size.0 >= 2000
+                && d.size.1 >= 2000
+                && !d.parts.is_empty()
+                && d.parts.len() <= 2000
+                && d.planes.keys().all(|&l| 1 < l && l < n)
+                && d.planes.values().collect::<Set<_>>().len() == d.planes.len(),
+            "board or planes",
+        )?;
+        let mut nets: Map<String, Vec<usize>> = Map::new();
+        let mut pins = Vec::new();
+        let mut bodies = Vec::new();
+        let mut ids = Set::new();
+        for part in &d.parts {
+            let (body, pp) = part.map(lib, n, true)?;
+            let h = part.package.as_ref().map(|a| a.height).unwrap_or_else(|| {
+                lib["entries"][&part.mpn]["height"]
+                    .as_i64()
+                    .unwrap_or_default() as i32
+            });
+            let face = if part.bottom { n } else { 1 };
+            require(
+                ids.insert(&part.id)
+                    && body.inside(d.size, 300)
+                    && d.max_height.is_none_or(|m| h <= m)
+                    && !bodies.iter().any(|&(s, l)| l == face && body.touches(s)),
+                "courtyard, height or duplicate",
+            )?;
+            bodies.push((body, face));
+            for p in pp.into_iter().filter(|p| p.land.is_some()) {
+                if !p.net.is_empty() {
+                    nets.entry(p.net.clone()).or_default().push(pins.len())
+                }
+                pins.push(p)
+            }
+        }
+        require(
+            pins.len() <= 12000
+                && d.npth.len() <= 500
+                && d.npth.iter().all(|(p, r)| {
+                    bounds(*p) && between(*r) && Shape::circle(*p, *r).inside(d.size, 300)
+                }),
+            "geometry limit",
+        )?;
+        for (i, (p, r)) in d.npth.iter().enumerate() {
+            require(
+                !d.npth[..i]
+                    .iter()
+                    .any(|(q, s)| Shape::circle(*p, *r).too_close(Shape::circle(*q, *s), 300))
+                    && !bodies.iter().any(|(b, _)| b.touches(Shape::circle(*p, *r))),
+                "NPTH keepout",
+            )?
+        }
+        for (name, ix) in &nets {
+            let count = |role: &str| ix.iter().filter(|&&i| pins[i].role == role).count();
+            require(
+                ix.len() + usize::from(d.probes.contains(name)) >= 2
+                    && count("output") <= 1
+                    && count("source") <= 1
+                    && (count("power") == 0 || (count("source") == 1 && *name != d.ground))
+                    && (count("ground") == 0 || (count("source") == 1 && *name == d.ground)),
+                &format!("ERC {name}"),
+            )?
+        }
+        require(
+            d.probes
+                .iter()
+                .chain(d.planes.values())
+                .all(|k| nets.contains_key(k))
+                && d.pairs.iter().all(|(a, b, x)| {
+                    a != b
+                        && *x >= 0
+                        && nets.contains_key(a)
+                        && nets.contains_key(b)
+                        && !d.planes.values().any(|k| k == a || k == b)
+                }),
+            "unknown net or pair",
+        )?;
+        let key = hash(&json!([&d, &proc, &pins]).to_string());
+        let b = Self {
+            d,
+            proc,
+            pins,
+            nets,
+            bodies,
+            key,
+        };
+        World::new(&b)?;
+        Ok(b)
+    }
+    pub fn plane(&self, k: &str) -> Option<usize> {
+        self.d.planes.iter().find(|(_, s)| *s == k).map(|(&l, _)| l)
+    }
+}
+
+#[derive(Clone, Serialize, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
+pub struct Run {
+    pub net: String,
+    #[serde(default)]
+    pub lines: Vec<(Pt, Pt, usize)>,
+    #[serde(default)]
+    pub vias: Vec<Via>,
+    #[serde(default)]
+    pub probe: Option<(Pt, usize)>,
+}
+impl Run {
+    pub fn length(&self) -> i64 {
+        self.lines
+            .iter()
+            .map(|(a, b, _)| (a.d2(*b) as f64).sqrt().round() as i64)
+            .sum()
+    }
+}
+#[derive(Clone)]
+pub struct Mark {
+    pub k: String,
+    pub s: Shape,
+    pub l: usize,
+    pub pin: Option<usize>,
+    pub via: Option<usize>,
+    pub mask: Option<Shape>,
+}
+pub struct World<'a> {
+    pub b: &'a Board,
+    pub marks: Vec<Mark>,
+    pub holes: Vec<(String, Via)>,
+    pub probes: Vec<Pt>,
+    bins: std::collections::HashMap<(usize, i32, i32), Vec<usize>>,
+}
+fn cells(s: Shape, g: i32) -> impl Iterator<Item = (i32, i32)> {
+    let r = s.radius + g;
+    ((s.lo.0 - r) / 800..=(s.hi.0 + r) / 800)
+        .flat_map(move |x| ((s.lo.1 - r) / 800..=(s.hi.1 + r) / 800).map(move |y| (x, y)))
+}
+impl<'a> World<'a> {
+    pub fn new(b: &'a Board) -> Res<Self> {
+        let mut w = Self {
+            b,
+            marks: vec![],
+            holes: vec![],
+            bins: Default::default(),
+            probes: vec![],
+        };
+        for (i, p) in b.pins.iter().enumerate() {
+            let a = p.land.as_ref().unwrap();
+            let m = a.shape(p.at, a.mask);
+            require(
+                w.clear("", p.shape(), p.l)
+                    && w.near(m, p.l, b.proc.mask_bridge)
+                        .all(|(_, o)| o.mask.is_none_or(|u| !m.too_close(u, b.proc.mask_bridge))),
+                &format!("pad/bridge {}", p.id),
+            )?;
+            w.add(Mark {
+                k: p.net.clone(),
+                s: p.shape(),
+                l: p.l,
+                pin: Some(i),
+                via: None,
+                mask: Some(m),
+            })
+        }
+        Ok(w)
+    }
+    fn add(&mut self, m: Mark) {
+        for (x, y) in cells(m.s, 0) {
+            self.bins
+                .entry((m.l, x, y))
+                .or_default()
+                .push(self.marks.len())
+        }
+        self.marks.push(m)
+    }
+    pub fn near(&self, s: Shape, l: usize, g: i32) -> impl Iterator<Item = (usize, &Mark)> {
+        cells(s, g)
+            .filter_map(move |(x, y)| self.bins.get(&(l, x, y)))
+            .flatten()
+            .map(|&i| (i, &self.marks[i]))
+    }
+    pub fn clear(&self, k: &str, s: Shape, l: usize) -> bool {
+        let d = &self.b.d;
+        s.inside(d.size, 300)
+            && d.npth
+                .iter()
+                .all(|&(p, t)| !s.too_close(Shape::circle(p, t), 250))
+            && self
+                .near(s, l, d.gap)
+                .all(|(_, m)| (!k.is_empty() && k == m.k) || !s.too_close(m.s, d.gap))
+    }
+    pub fn drill(&self, k: &str, v: &Via) -> bool {
+        let b = self.b;
+        let s = Shape::circle(v.at, v.anti);
+        if !s.inside(b.d.size, 450) {
+            return false;
+        }
+        for l in v.layers() {
+            let t = Shape::circle(v.at, v.pad(l));
+            if !self.clear(k, t, l) {
+                return false;
+            }
+            for (_, m) in self.near(t, l, 400) {
+                if let Some(h) = m.via {
+                    let (net, z) = &self.holes[h];
+                    if !b.compatible(v, z) {
+                        return false;
+                    }
+                    if let Some(plane) = b.d.planes.get(&l) {
+                        let a = if plane == k { v.pad(l) } else { v.anti };
+                        let c = if plane == net { z.pad(l) } else { z.anti };
+                        if (plane != k || plane != net)
+                            && v.at.d2(z.at) < i64::from((a + c) / 2 + b.proc.min_line).pow(2)
+                        {
+                            return false;
+                        }
+                    }
+                }
+                if let Some(mask) = m.mask
+                    && t.too_close(mask, b.proc.mask_bridge)
+                    && !(v.vip && k == m.k && m.pin.is_some_and(|i| b.pins[i].at == v.at))
+                {
+                    return false;
+                }
+                if v.nfp.contains(&l) && m.s.touches(t) {
+                    return false;
+                }
+            }
+        }
+        true
+    }
+    pub fn terminal(&self, k: &str, p: Pt, l: usize) -> bool {
+        let t = Shape::circle(p, 500);
+        self.clear(k, t, l)
+            && self.b.bodies.iter().all(|(b, _)| !b.too_close(t, 250))
+            && self.probes.iter().all(|&u| p.d2(u) >= 900 * 900)
+            && self.near(t, l, 200).all(|(_, m)| {
+                m.mask
+                    .is_none_or(|a| !a.too_close(Shape::circle(p, 560), self.b.proc.mask_bridge))
+                    && (m.via.is_none() || !m.s.too_close(t, 100))
+            })
+    }
+    pub fn insert(&mut self, r: &Run) -> Res<()> {
+        let b = self.b;
+        let k = &r.net;
+        require(b.nets.contains_key(k), "unexpected net")?;
+        for &(a, z, l) in &r.lines {
+            require(
+                l > 0
+                    && l <= b.n()
+                    && !b.d.planes.contains_key(&l)
+                    && bounds(a)
+                    && bounds(z)
+                    && a != z
+                    && (a.0 == z.0 || a.1 == z.1 || a.0.abs_diff(z.0) == a.1.abs_diff(z.1)),
+                "line",
+            )?;
+            let s = Shape::stroke(a, z, b.d.line);
+            require(
+                self.clear(k, s, l)
+                    && self.near(s, l, 0).all(|(_, m)| {
+                        m.via
+                            .is_none_or(|h| !self.holes[h].1.nfp.contains(&l) || !s.touches(m.s))
+                    }),
+                &format!("spacing {k} L{l} {a:?}"),
+            )?;
+            self.add(Mark {
+                k: k.clone(),
+                s,
+                l,
+                pin: None,
+                via: None,
+                mask: None,
+            })
+        }
+        for v in &r.vias {
+            b.validate(v)?;
+            require(
+                bounds(v.at) && self.drill(k, v),
+                &format!("via conflict {k} {:?}", v.at),
+            )?;
+            let h = self.holes.len();
+            for l in v.layers() {
+                self.add(Mark {
+                    k: k.clone(),
+                    s: Shape::circle(v.at, v.pad(l)),
+                    l,
+                    pin: None,
+                    via: Some(h),
+                    mask: None,
+                })
+            }
+            self.holes.push((k.clone(), v.clone()))
+        }
+        if let Some((p, l)) = r.probe {
+            require(
+                bounds(p)
+                    && (l == 1 || l == b.n())
+                    && self.b.d.probes.contains(k)
+                    && self.terminal(k, p, l),
+                "probe",
+            )?;
+            self.probes.push(p);
+            self.add(Mark {
+                k: k.clone(),
+                s: Shape::circle(p, 500),
+                l,
+                pin: None,
+                via: None,
+                mask: Some(Shape::circle(p, 560)),
+            })
+        }
+        Ok(())
+    }
+}
+struct Union(Vec<usize>);
+impl Union {
+    fn root(&mut self, mut a: usize) -> usize {
+        while self.0[a] != a {
+            self.0[a] = self.0[self.0[a]];
+            a = self.0[a]
+        }
+        a
+    }
+    fn join(&mut self, i: usize, j: usize) {
+        let a = self.root(i);
+        self.0[a] = self.root(j)
+    }
+}
+impl Board {
+    pub fn verify(&self, runs: &[Run]) -> Res<Vec<String>> {
+        let mut w = World::new(self)?;
+        let mut seen = Set::new();
+        for r in runs {
+            require(
+                seen.insert(&r.net) && self.d.probes.contains(&r.net) == r.probe.is_some(),
+                "duplicate or missing terminal",
+            )?;
+            w.insert(r)?
+        }
+        let mut u = Union((0..w.marks.len()).collect());
+        let mut barrels = Map::new();
+        let mut planes = Map::new();
+        for (i, m) in w.marks.iter().enumerate() {
+            for (j, a) in w.near(m.s, m.l, 0) {
+                if j < i && m.s.touches(a.s) {
+                    require(a.k == m.k, "short")?;
+                    u.join(i, j)
+                }
+            }
+            if let Some(h) = m.via {
+                if let Some(j) = barrels.insert(h, i) {
+                    u.join(i, j)
+                }
+                if self.d.planes.get(&m.l) == Some(&m.k) {
+                    require(!w.holes[h].1.nfp.contains(&m.l), "NFP on plane")?;
+                    if let Some(j) = planes.insert(m.l, i) {
+                        u.join(i, j)
+                    }
+                }
+            }
+        }
+        let mut roots = Map::new();
+        let mut open = Set::new();
+        for (i, m) in w.marks.iter().enumerate().filter(|(_, m)| !m.k.is_empty()) {
+            let root = u.root(i);
+            if roots.insert(&m.k, root).is_some_and(|j| j != root)
+                || !seen.contains(&m.k)
+                || self.plane(&m.k).is_some_and(|l| !planes.contains_key(&l))
+            {
+                open.insert(m.k.clone());
+            }
+        }
+        for (a, z, max) in &self.d.pairs {
+            let len = |k: &str| {
+                runs.iter().find(|r| r.net == k).map(|r| {
+                    r.length() + r.vias.iter().map(|v| i64::from(self.depth(v))).sum::<i64>()
+                })
+            };
+            if let (Some(p), Some(q)) = (len(a), len(z))
+                && p.abs_diff(q) > *max as u64
+            {
+                open.insert(a.clone());
+                open.insert(z.clone());
+            }
+        }
+        Ok(open.into_iter().collect())
+    }
+}

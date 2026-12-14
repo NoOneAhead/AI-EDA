@@ -1,0 +1,1659 @@
+{
+ "elapsed": {
+  "bytes": 121773,
+  "elapsed_ms": 4071.845,
+  "exit": 0,
+  "peak_sampled": 29900800
+ },
+ "full": {
+  "bytes": 119947,
+  "elapsed_ms": 4792.518,
+  "exit": 0,
+  "peak_sampled": 88125440
+ },
+ "options": [
+  {
+   "balls": 99,
+   "blocked_moves": {
+    "1": 68754,
+    "4": 36504,
+    "5": 35685,
+    "6": 35670,
+    "7": 37841,
+    "8": 63550
+   },
+   "connected": 85,
+   "erc": true,
+   "escaped_confirmed": 98,
+   "expanded": 812948,
+   "failure": "search_exhausted U1.A3",
+   "geometry_drc": true,
+   "key": "5163ce4b3afe59fe9f7d7b37c4a7cdaa35076c26357593ca052525aa8b361d09",
+   "laser": 0,
+   "layer_um": [
+    208359,
+    0,
+    0,
+    36616,
+    0,
+    0,
+    31216,
+    226950
+   ],
+   "length_um": 503141,
+   "measured": false,
+   "nets": 86,
+   "ok": false,
+   "open": [
+    "PE2"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    193,
+    49,
+    25742
+   ],
+   "rip_wins": 2,
+   "search_us": 1936491,
+   "stack": 8,
+   "strategy": "center",
+   "via": 114
+  },
+  {
+   "balls": 99,
+   "blocked_moves": {
+    "1": 63503,
+    "4": 45001,
+    "5": 47149,
+    "6": 47483,
+    "7": 47236,
+    "8": 72877
+   },
+   "connected": 86,
+   "erc": true,
+   "escaped_confirmed": 99,
+   "expanded": 858476,
+   "failure": null,
+   "geometry_drc": true,
+   "key": "0bcea65e461859170d87c37862e3fbb10fb77587fc1ca41f98567cc3ad4e4b23",
+   "laser": 0,
+   "layer_um": [
+    155247,
+    0,
+    0,
+    19493,
+    0,
+    12590,
+    48217,
+    265683
+   ],
+   "length_um": 501230,
+   "measured": false,
+   "nets": 86,
+   "ok": true,
+   "open": [],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    201,
+    54,
+    17154
+   ],
+   "rip_wins": 0,
+   "search_us": 1933801,
+   "stack": 8,
+   "strategy": "peripheral",
+   "via": 113
+  },
+  {
+   "balls": 99,
+   "blocked_moves": {
+    "1": 105022,
+    "4": 78615,
+    "5": 83003,
+    "6": 82816,
+    "7": 86007,
+    "8": 113348
+   },
+   "connected": 85,
+   "erc": true,
+   "escaped_confirmed": 98,
+   "expanded": 1340190,
+   "failure": "search_exhausted U1.A3",
+   "geometry_drc": true,
+   "key": "a0fec3ec86a1cb5894fe903967e0b98d489f36619162ed0ec226171c25d4a70d",
+   "laser": 0,
+   "layer_um": [
+    153053,
+    0,
+    0,
+    28227,
+    0,
+    18429,
+    69272,
+    252439
+   ],
+   "length_um": 521420,
+   "measured": false,
+   "nets": 86,
+   "ok": false,
+   "open": [
+    "PE2"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    215,
+    59,
+    25088
+   ],
+   "rip_wins": 2,
+   "search_us": 2809387,
+   "stack": 8,
+   "strategy": "peripheral",
+   "via": 123
+  },
+  {
+   "balls": 99,
+   "blocked_moves": {
+    "1": 63599,
+    "4": 35776,
+    "5": 30994,
+    "6": 36004,
+    "7": 30928,
+    "8": 59047
+   },
+   "connected": 86,
+   "erc": true,
+   "escaped_confirmed": 99,
+   "expanded": 730967,
+   "failure": null,
+   "geometry_drc": true,
+   "key": "7f50eb34a19481b0c04b4329cd13145e93d2c36d9f0234e32e013f5a30d0b5b7",
+   "laser": 0,
+   "layer_um": [
+    194036,
+    0,
+    0,
+    46873,
+    26754,
+    46893,
+    10770,
+    217136
+   ],
+   "length_um": 542462,
+   "measured": false,
+   "nets": 86,
+   "ok": true,
+   "open": [],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    234,
+    61,
+    35136
+   ],
+   "rip_wins": 3,
+   "search_us": 1779461,
+   "stack": 8,
+   "strategy": "channel",
+   "via": 130
+  },
+  {
+   "balls": 99,
+   "blocked_moves": {
+    "1": 155327,
+    "4": 235693
+   },
+   "connected": 77,
+   "erc": true,
+   "escaped_confirmed": 90,
+   "expanded": 418144,
+   "failure": "search_exhausted U1.D7",
+   "geometry_drc": true,
+   "key": "a8a53017935070db3426d17427a2c08929b6616678450c8fea91908ea88de2b0",
+   "laser": 0,
+   "layer_um": [
+    170617,
+    0,
+    0,
+    280352
+   ],
+   "length_um": 450969,
+   "measured": false,
+   "nets": 86,
+   "ok": false,
+   "open": [
+    "PD4",
+    "PD7",
+    "PE0",
+    "PE1",
+    "PE14",
+    "PE15",
+    "PE5",
+    "PE6"
+   ],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    163,
+    40,
+    2428
+   ],
+   "rip_wins": 3,
+   "search_us": 1100626,
+   "stack": 4,
+   "strategy": "peripheral",
+   "via": 94
+  },
+  {
+   "balls": 99,
+   "blocked_moves": {
+    "1": 62758,
+    "4": 44733,
+    "5": 47320,
+    "6": 72454
+   },
+   "connected": 86,
+   "erc": true,
+   "escaped_confirmed": 99,
+   "expanded": 501431,
+   "failure": null,
+   "geometry_drc": true,
+   "key": "5612574d6d9aef95c6f893b627f4950c9a9d7cbf77f821f3b81216d2e51d2e97",
+   "laser": 0,
+   "layer_um": [
+    154681,
+    0,
+    0,
+    28265,
+    48217,
+    270067
+   ],
+   "length_um": 501230,
+   "measured": false,
+   "nets": 86,
+   "ok": true,
+   "open": [],
+   "process": "ML",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    201,
+    53,
+    15886
+   ],
+   "rip_wins": 0,
+   "search_us": 1233213,
+   "stack": 6,
+   "strategy": "peripheral",
+   "via": 113
+  },
+  {
+   "balls": 99,
+   "blocked_moves": {
+    "1": 66500,
+    "4": 2900,
+    "5": 2872,
+    "6": 5801
+   },
+   "connected": 50,
+   "erc": true,
+   "escaped_confirmed": 63,
+   "expanded": 125290,
+   "failure": "search_exhausted U1.G3",
+   "geometry_drc": true,
+   "key": "1008240b66b12743653ff78eaff74d7d331afc71d2465e29d36d5b87fd802ed3",
+   "laser": 43,
+   "layer_um": [
+    221685,
+    0,
+    0,
+    0,
+    900,
+    34134
+   ],
+   "length_um": 256719,
+   "measured": false,
+   "nets": 86,
+   "ok": false,
+   "open": [
+    "PA4",
+    "PA5",
+    "PB0",
+    "PB14",
+    "PB15",
+    "PB5",
+    "PC1",
+    "PC12"
+   ],
+   "process": "HDI1",
+   "qualified": false,
+   "retained": 0,
+   "return_risk": [
+    62,
+    25,
+    1666
+   ],
+   "rip_wins": 0,
+   "search_us": 302514,
+   "stack": 6,
+   "strategy": "peripheral",
+   "via": 74
+  }
+ ],
+ "request": {
+  "board": {
+   "budget": 50000,
+   "copper": [
+    18,
+    18,
+    18,
+    18,
+    18,
+    18,
+    18,
+    18
+   ],
+   "dielectric": [
+    80,
+    200,
+    200,
+    200,
+    200,
+    200,
+    80
+   ],
+   "gap": 90,
+   "grid": 100,
+   "ground": "GND",
+   "line": 120,
+   "npth": [
+    [
+     [
+      1500,
+      1500
+     ],
+     1500
+    ],
+    [
+     [
+      30500,
+      30500
+     ],
+     1500
+    ]
+   ],
+   "pairs": [
+    [
+     "PA11",
+     "PA12",
+     1500
+    ]
+   ],
+   "parts": [
+    {
+     "at": [
+      16000,
+      16000
+     ],
+     "bind": {
+      "A1": "PC14",
+      "A10": "PA13",
+      "A2": "PC13",
+      "A3": "PE2",
+      "A4": "PB9",
+      "A5": "PB7",
+      "A6": "PB4",
+      "A7": "PB3",
+      "A8": "PA15",
+      "A9": "PA14",
+      "B1": "PC15",
+      "B10": "PA12",
+      "B2": "V33",
+      "B3": "PE3",
+      "B4": "PB8",
+      "B5": "PB6",
+      "B6": "PD5",
+      "B7": "PD2",
+      "B8": "PC11",
+      "B9": "PC10",
+      "C1": "OSC_IN",
+      "C10": "PA11",
+      "C2": "GND",
+      "C3": "PE4",
+      "C4": "PE1",
+      "C5": "PB5",
+      "C6": "PD6",
+      "C7": "PD3",
+      "C8": "PC12",
+      "C9": "PA9",
+      "D1": "OSC_OUT",
+      "D10": "PA10",
+      "D2": "V33",
+      "D3": "PE5",
+      "D4": "PE0",
+      "D5": "BOOT0",
+      "D6": "PD7",
+      "D7": "PD4",
+      "D8": "PD0",
+      "D9": "PA8",
+      "E1": "NRST",
+      "E10": "PC7",
+      "E2": "PC2",
+      "E3": "PE6",
+      "E4": "GND",
+      "E5": "GND",
+      "E6": "GND",
+      "E7": "GND",
+      "E8": "PD1",
+      "E9": "PC9",
+      "F1": "PC0",
+      "F10": "PC6",
+      "F2": "PC1",
+      "F3": "PC3",
+      "F4": "V33",
+      "F5": "V33",
+      "F6": "V33",
+      "F7": "V33",
+      "F9": "PC8",
+      "G1": "GND",
+      "G10": "PD15",
+      "G2": "PA0",
+      "G3": "PA4",
+      "G4": "PC4",
+      "G5": "PB2",
+      "G6": "PE10",
+      "G7": "PE14",
+      "G8": "PB15",
+      "G9": "PD11",
+      "H1": "GND",
+      "H10": "PD14",
+      "H2": "PA1",
+      "H3": "PA5",
+      "H4": "PC5",
+      "H5": "PE7",
+      "H6": "PE11",
+      "H7": "PE15",
+      "H8": "PB14",
+      "H9": "PD10",
+      "J1": "V33",
+      "J10": "PD13",
+      "J2": "PA2",
+      "J3": "PA6",
+      "J4": "PB0",
+      "J5": "PE8",
+      "J6": "PE12",
+      "J7": "PB10",
+      "J8": "PB13",
+      "J9": "PD9",
+      "K1": "V33",
+      "K10": "PD12",
+      "K2": "PA3",
+      "K3": "PA7",
+      "K4": "PB1",
+      "K5": "PE9",
+      "K6": "PE13",
+      "K7": "PB11",
+      "K8": "PB12",
+      "K9": "PD8"
+     },
+     "bottom": false,
+     "id": "U1",
+     "mpn": "STM32F103VBH6",
+     "rot": 0
+    },
+    {
+     "at": [
+      16000,
+      2500
+     ],
+     "bind": {
+      "1": "GND",
+      "2": "V33"
+     },
+     "bottom": false,
+     "id": "J1",
+     "mpn": "FIXTURE_127",
+     "package": {
+      "body": [
+       2540,
+       2200
+      ],
+      "court": 150,
+      "height": 500,
+      "kind": "connector",
+      "lands": {
+       "a": {
+        "mask": [
+         900,
+         2100
+        ],
+        "paste": [
+         700,
+         1900
+        ],
+        "paste_offsets": [],
+        "rect": true,
+        "size": [
+         800,
+         2000
+        ],
+        "smd": false
+       }
+      },
+      "sites": [
+       [
+        "1",
+        "GND",
+        "source",
+        [
+         -635,
+         0
+        ],
+        "a"
+       ],
+       [
+        "2",
+        "V33",
+        "source",
+        [
+         635,
+         0
+        ],
+        "a"
+       ]
+      ],
+      "source": {
+       "scope": "Bare fixture contacts, 1.27 pitch, no mounted plug"
+      },
+      "tolerance": 0
+     },
+     "rot": 0
+    },
+    {
+     "at": [
+      12100,
+      22600
+     ],
+     "bind": {
+      "1": "V33",
+      "2": "GND"
+     },
+     "bottom": false,
+     "id": "C1",
+     "mpn": "0603_100n",
+     "package": {
+      "body": [
+       1700,
+       900
+      ],
+      "court": 150,
+      "height": 950,
+      "kind": "chip",
+      "lands": {
+       "a": {
+        "mask": [
+         900,
+         1000
+        ],
+        "paste": [
+         760,
+         860
+        ],
+        "rect": true,
+        "size": [
+         800,
+         900
+        ],
+        "smd": false
+       }
+      },
+      "sites": [
+       [
+        "1",
+        "terminal",
+        "passive",
+        [
+         -800,
+         0
+        ],
+        "a"
+       ],
+       [
+        "2",
+        "terminal",
+        "passive",
+        [
+         800,
+         0
+        ],
+        "a"
+       ]
+      ],
+      "source": {
+       "scope": "Generic 0603 engineering lands, BOM selection pending"
+      },
+      "tolerance": 0
+     },
+     "rot": 0
+    },
+    {
+     "at": [
+      14800,
+      22600
+     ],
+     "bind": {
+      "1": "V33",
+      "2": "GND"
+     },
+     "bottom": false,
+     "id": "C2",
+     "mpn": "0603_100n",
+     "package": {
+      "body": [
+       1700,
+       900
+      ],
+      "court": 150,
+      "height": 950,
+      "kind": "chip",
+      "lands": {
+       "a": {
+        "mask": [
+         900,
+         1000
+        ],
+        "paste": [
+         760,
+         860
+        ],
+        "rect": true,
+        "size": [
+         800,
+         900
+        ],
+        "smd": false
+       }
+      },
+      "sites": [
+       [
+        "1",
+        "terminal",
+        "passive",
+        [
+         -800,
+         0
+        ],
+        "a"
+       ],
+       [
+        "2",
+        "terminal",
+        "passive",
+        [
+         800,
+         0
+        ],
+        "a"
+       ]
+      ],
+      "source": {
+       "scope": "Generic 0603 engineering lands, BOM selection pending"
+      },
+      "tolerance": 0
+     },
+     "rot": 0
+    },
+    {
+     "at": [
+      17600,
+      22600
+     ],
+     "bind": {
+      "1": "V33",
+      "2": "GND"
+     },
+     "bottom": false,
+     "id": "C3",
+     "mpn": "0603_100n",
+     "package": {
+      "body": [
+       1700,
+       900
+      ],
+      "court": 150,
+      "height": 950,
+      "kind": "chip",
+      "lands": {
+       "a": {
+        "mask": [
+         900,
+         1000
+        ],
+        "paste": [
+         760,
+         860
+        ],
+        "rect": true,
+        "size": [
+         800,
+         900
+        ],
+        "smd": false
+       }
+      },
+      "sites": [
+       [
+        "1",
+        "terminal",
+        "passive",
+        [
+         -800,
+         0
+        ],
+        "a"
+       ],
+       [
+        "2",
+        "terminal",
+        "passive",
+        [
+         800,
+         0
+        ],
+        "a"
+       ]
+      ],
+      "source": {
+       "scope": "Generic 0603 engineering lands, BOM selection pending"
+      },
+      "tolerance": 0
+     },
+     "rot": 0
+    },
+    {
+     "at": [
+      20300,
+      22600
+     ],
+     "bind": {
+      "1": "V33",
+      "2": "GND"
+     },
+     "bottom": false,
+     "id": "C4",
+     "mpn": "0603_100n",
+     "package": {
+      "body": [
+       1700,
+       900
+      ],
+      "court": 150,
+      "height": 950,
+      "kind": "chip",
+      "lands": {
+       "a": {
+        "mask": [
+         900,
+         1000
+        ],
+        "paste": [
+         760,
+         860
+        ],
+        "rect": true,
+        "size": [
+         800,
+         900
+        ],
+        "smd": false
+       }
+      },
+      "sites": [
+       [
+        "1",
+        "terminal",
+        "passive",
+        [
+         -800,
+         0
+        ],
+        "a"
+       ],
+       [
+        "2",
+        "terminal",
+        "passive",
+        [
+         800,
+         0
+        ],
+        "a"
+       ]
+      ],
+      "source": {
+       "scope": "Generic 0603 engineering lands, BOM selection pending"
+      },
+      "tolerance": 0
+     },
+     "rot": 0
+    },
+    {
+     "at": [
+      22400,
+      16300
+     ],
+     "bind": {
+      "1": "V33",
+      "2": "GND"
+     },
+     "bottom": false,
+     "id": "C5",
+     "mpn": "0603_100n",
+     "package": {
+      "body": [
+       1700,
+       900
+      ],
+      "court": 150,
+      "height": 950,
+      "kind": "chip",
+      "lands": {
+       "a": {
+        "mask": [
+         900,
+         1000
+        ],
+        "paste": [
+         760,
+         860
+        ],
+        "rect": true,
+        "size": [
+         800,
+         900
+        ],
+        "smd": false
+       }
+      },
+      "sites": [
+       [
+        "1",
+        "terminal",
+        "passive",
+        [
+         -800,
+         0
+        ],
+        "a"
+       ],
+       [
+        "2",
+        "terminal",
+        "passive",
+        [
+         800,
+         0
+        ],
+        "a"
+       ]
+      ],
+      "source": {
+       "scope": "Generic 0603 engineering lands, BOM selection pending"
+      },
+      "tolerance": 0
+     },
+     "rot": 90
+    },
+    {
+     "at": [
+      9600,
+      11400
+     ],
+     "bind": {
+      "1": "V33",
+      "2": "GND"
+     },
+     "bottom": false,
+     "id": "C6",
+     "mpn": "0603_100n",
+     "package": {
+      "body": [
+       1700,
+       900
+      ],
+      "court": 150,
+      "height": 950,
+      "kind": "chip",
+      "lands": {
+       "a": {
+        "mask": [
+         900,
+         1000
+        ],
+        "paste": [
+         760,
+         860
+        ],
+        "rect": true,
+        "size": [
+         800,
+         900
+        ],
+        "smd": false
+       }
+      },
+      "sites": [
+       [
+        "1",
+        "terminal",
+        "passive",
+        [
+         -800,
+         0
+        ],
+        "a"
+       ],
+       [
+        "2",
+        "terminal",
+        "passive",
+        [
+         800,
+         0
+        ],
+        "a"
+       ]
+      ],
+      "source": {
+       "scope": "Generic 0603 engineering lands, BOM selection pending"
+      },
+      "tolerance": 0
+     },
+     "rot": 90
+    },
+    {
+     "at": [
+      9600,
+      14200
+     ],
+     "bind": {
+      "1": "V33",
+      "2": "GND"
+     },
+     "bottom": false,
+     "id": "C7",
+     "mpn": "0603_100n",
+     "package": {
+      "body": [
+       1700,
+       900
+      ],
+      "court": 150,
+      "height": 950,
+      "kind": "chip",
+      "lands": {
+       "a": {
+        "mask": [
+         900,
+         1000
+        ],
+        "paste": [
+         760,
+         860
+        ],
+        "rect": true,
+        "size": [
+         800,
+         900
+        ],
+        "smd": false
+       }
+      },
+      "sites": [
+       [
+        "1",
+        "terminal",
+        "passive",
+        [
+         -800,
+         0
+        ],
+        "a"
+       ],
+       [
+        "2",
+        "terminal",
+        "passive",
+        [
+         800,
+         0
+        ],
+        "a"
+       ]
+      ],
+      "source": {
+       "scope": "Generic 0603 engineering lands, BOM selection pending"
+      },
+      "tolerance": 0
+     },
+     "rot": 90
+    },
+    {
+     "at": [
+      12000,
+      9500
+     ],
+     "bind": {
+      "1": "V33",
+      "2": "GND"
+     },
+     "bottom": false,
+     "id": "C8",
+     "mpn": "0603_1u",
+     "package": {
+      "body": [
+       1700,
+       900
+      ],
+      "court": 150,
+      "height": 950,
+      "kind": "chip",
+      "lands": {
+       "a": {
+        "mask": [
+         900,
+         1000
+        ],
+        "paste": [
+         760,
+         860
+        ],
+        "rect": true,
+        "size": [
+         800,
+         900
+        ],
+        "smd": false
+       }
+      },
+      "sites": [
+       [
+        "1",
+        "terminal",
+        "passive",
+        [
+         -800,
+         0
+        ],
+        "a"
+       ],
+       [
+        "2",
+        "terminal",
+        "passive",
+        [
+         800,
+         0
+        ],
+        "a"
+       ]
+      ],
+      "source": {
+       "scope": "Generic 0603 engineering lands, BOM selection pending"
+      },
+      "tolerance": 0
+     },
+     "rot": 0
+    },
+    {
+     "at": [
+      15500,
+      9500
+     ],
+     "bind": {
+      "1": "V33",
+      "2": "GND"
+     },
+     "bottom": false,
+     "id": "C9",
+     "mpn": "0603_4u7",
+     "package": {
+      "body": [
+       1700,
+       900
+      ],
+      "court": 150,
+      "height": 950,
+      "kind": "chip",
+      "lands": {
+       "a": {
+        "mask": [
+         900,
+         1000
+        ],
+        "paste": [
+         760,
+         860
+        ],
+        "rect": true,
+        "size": [
+         800,
+         900
+        ],
+        "smd": false
+       }
+      },
+      "sites": [
+       [
+        "1",
+        "terminal",
+        "passive",
+        [
+         -800,
+         0
+        ],
+        "a"
+       ],
+       [
+        "2",
+        "terminal",
+        "passive",
+        [
+         800,
+         0
+        ],
+        "a"
+       ]
+      ],
+      "source": {
+       "scope": "Generic 0603 engineering lands, BOM selection pending"
+      },
+      "tolerance": 0
+     },
+     "rot": 0
+    },
+    {
+     "at": [
+      9200,
+      17300
+     ],
+     "bind": {
+      "1": "NRST",
+      "2": "V33"
+     },
+     "bottom": false,
+     "id": "R1",
+     "mpn": "0603_10k",
+     "package": {
+      "body": [
+       1700,
+       900
+      ],
+      "court": 150,
+      "height": 950,
+      "kind": "chip",
+      "lands": {
+       "a": {
+        "mask": [
+         900,
+         1000
+        ],
+        "paste": [
+         760,
+         860
+        ],
+        "rect": true,
+        "size": [
+         800,
+         900
+        ],
+        "smd": false
+       }
+      },
+      "sites": [
+       [
+        "1",
+        "terminal",
+        "passive",
+        [
+         -800,
+         0
+        ],
+        "a"
+       ],
+       [
+        "2",
+        "terminal",
+        "passive",
+        [
+         800,
+         0
+        ],
+        "a"
+       ]
+      ],
+      "source": {
+       "scope": "Generic 0603 engineering lands, BOM selection pending"
+      },
+      "tolerance": 0
+     },
+     "rot": 90
+    },
+    {
+     "at": [
+      7700,
+      17300
+     ],
+     "bind": {
+      "1": "NRST",
+      "2": "GND"
+     },
+     "bottom": false,
+     "id": "C10",
+     "mpn": "0603_100n",
+     "package": {
+      "body": [
+       1700,
+       900
+      ],
+      "court": 150,
+      "height": 950,
+      "kind": "chip",
+      "lands": {
+       "a": {
+        "mask": [
+         900,
+         1000
+        ],
+        "paste": [
+         760,
+         860
+        ],
+        "rect": true,
+        "size": [
+         800,
+         900
+        ],
+        "smd": false
+       }
+      },
+      "sites": [
+       [
+        "1",
+        "terminal",
+        "passive",
+        [
+         -800,
+         0
+        ],
+        "a"
+       ],
+       [
+        "2",
+        "terminal",
+        "passive",
+        [
+         800,
+         0
+        ],
+        "a"
+       ]
+      ],
+      "source": {
+       "scope": "Generic 0603 engineering lands, BOM selection pending"
+      },
+      "tolerance": 0
+     },
+     "rot": 90
+    },
+    {
+     "at": [
+      16000,
+      24800
+     ],
+     "bind": {
+      "1": "BOOT0",
+      "2": "GND"
+     },
+     "bottom": false,
+     "id": "R2",
+     "mpn": "0603_10k",
+     "package": {
+      "body": [
+       1700,
+       900
+      ],
+      "court": 150,
+      "height": 950,
+      "kind": "chip",
+      "lands": {
+       "a": {
+        "mask": [
+         900,
+         1000
+        ],
+        "paste": [
+         760,
+         860
+        ],
+        "rect": true,
+        "size": [
+         800,
+         900
+        ],
+        "smd": false
+       }
+      },
+      "sites": [
+       [
+        "1",
+        "terminal",
+        "passive",
+        [
+         -800,
+         0
+        ],
+        "a"
+       ],
+       [
+        "2",
+        "terminal",
+        "passive",
+        [
+         800,
+         0
+        ],
+        "a"
+       ]
+      ],
+      "source": {
+       "scope": "Generic 0603 engineering lands, BOM selection pending"
+      },
+      "tolerance": 0
+     },
+     "rot": 0
+    },
+    {
+     "at": [
+      16500,
+      7200
+     ],
+     "bind": {
+      "1": "PB2",
+      "2": "GND"
+     },
+     "bottom": false,
+     "id": "R3",
+     "mpn": "0603_10k",
+     "package": {
+      "body": [
+       1700,
+       900
+      ],
+      "court": 150,
+      "height": 950,
+      "kind": "chip",
+      "lands": {
+       "a": {
+        "mask": [
+         900,
+         1000
+        ],
+        "paste": [
+         760,
+         860
+        ],
+        "rect": true,
+        "size": [
+         800,
+         900
+        ],
+        "smd": false
+       }
+      },
+      "sites": [
+       [
+        "1",
+        "terminal",
+        "passive",
+        [
+         -800,
+         0
+        ],
+        "a"
+       ],
+       [
+        "2",
+        "terminal",
+        "passive",
+        [
+         800,
+         0
+        ],
+        "a"
+       ]
+      ],
+      "source": {
+       "scope": "Generic 0603 engineering lands, BOM selection pending"
+      },
+      "tolerance": 0
+     },
+     "rot": 0
+    }
+   ],
+   "planes": {
+    "2": "GND",
+    "3": "V33"
+   },
+   "probes": [
+    "PC14",
+    "PA13",
+    "PC13",
+    "PE2",
+    "PB9",
+    "PB7",
+    "PB4",
+    "PB3",
+    "PA15",
+    "PA14",
+    "PC15",
+    "PA12",
+    "PE3",
+    "PB8",
+    "PB6",
+    "PD5",
+    "PD2",
+    "PC11",
+    "PC10",
+    "OSC_IN",
+    "PA11",
+    "PE4",
+    "PE1",
+    "PB5",
+    "PD6",
+    "PD3",
+    "PC12",
+    "PA9",
+    "OSC_OUT",
+    "PA10",
+    "PE5",
+    "PE0",
+    "BOOT0",
+    "PD7",
+    "PD4",
+    "PD0",
+    "PA8",
+    "NRST",
+    "PC7",
+    "PC2",
+    "PE6",
+    "PD1",
+    "PC9",
+    "PC0",
+    "PC6",
+    "PC1",
+    "PC3",
+    "PC8",
+    "PD15",
+    "PA0",
+    "PA4",
+    "PC4",
+    "PB2",
+    "PE10",
+    "PE14",
+    "PB15",
+    "PD11",
+    "PD14",
+    "PA1",
+    "PA5",
+    "PC5",
+    "PE7",
+    "PE11",
+    "PE15",
+    "PB14",
+    "PD10",
+    "PD13",
+    "PA2",
+    "PA6",
+    "PB0",
+    "PE8",
+    "PE12",
+    "PB10",
+    "PB13",
+    "PD9",
+    "PD12",
+    "PA3",
+    "PA7",
+    "PB1",
+    "PE9",
+    "PE13",
+    "PB11",
+    "PB12",
+    "PD8"
+   ],
+   "process": "ML",
+   "size": [
+    32000,
+    32000
+   ],
+   "strategy": "center"
+  },
+  "detail": true,
+  "op": "compare",
+  "variants": [
+   {
+    "strategy": "peripheral"
+   },
+   {
+    "place": {
+     "U1": [
+      [
+       16000,
+       16000
+      ],
+      90
+     ]
+    },
+    "strategy": "peripheral"
+   },
+   {
+    "place": {
+     "U1": [
+      [
+       16000,
+       16000
+      ],
+      180
+     ]
+    },
+    "strategy": "channel"
+   },
+   {
+    "stack": [
+     "ML",
+     [
+      18,
+      18,
+      18,
+      18
+     ],
+     [
+      80,
+      1000,
+      80
+     ],
+     {
+      "2": "GND",
+      "3": "V33"
+     }
+    ],
+    "strategy": "peripheral"
+   },
+   {
+    "stack": [
+     "ML",
+     [
+      18,
+      18,
+      18,
+      18,
+      18,
+      18
+     ],
+     [
+      80,
+      333,
+      333,
+      333,
+      80
+     ],
+     {
+      "2": "GND",
+      "3": "V33"
+     }
+    ],
+    "strategy": "peripheral"
+   },
+   {
+    "stack": [
+     "HDI1",
+     [
+      18,
+      18,
+      18,
+      18,
+      18,
+      18
+     ],
+     [
+      80,
+      333,
+      333,
+      333,
+      80
+     ],
+     {
+      "2": "GND",
+      "3": "V33"
+     }
+    ],
+    "strategy": "peripheral"
+   }
+  ]
+ },
+ "summary": {
+  "bytes": 557,
+  "elapsed_ms": 821.491,
+  "exit": 0,
+  "peak_sampled": 14749696
+ },
+ "winner": 5
+}

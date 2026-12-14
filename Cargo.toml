@@ -1,6 +1,6 @@
 [package]
 name = "aieda"
-version = "0.21.0"
+version = "0.22.0"
 edition = "2024"
 rust-version = "1.88"
 publish = false
@@ -10,6 +10,7 @@ description = "Headless, constraint-driven PCB experiments for agents"
 earcutr = "0.5.0"
 spade = "=2.15.1"
 i_overlay = "=4.0.6"
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
 rusqlite = { version = "0.37", features = ["bundled"] }
