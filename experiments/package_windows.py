@@ -304,7 +304,7 @@ def package(dest):
                      'library/power/models24/*.json','library/power/models24/*.sha256','experiments/*_024.py'])
     root = Path('output/v0.25.0')
     manifest = read('inventory.json')
-    assert current_engine == manifest['engine'] == read('cases.json')['engine'] == read('bench.json')['engine']
+    assert '531a036829a09bfca3d7826b789364af98170699f037fb5557128e386b1b31bf' == manifest['engine'] == read('cases.json')['engine'] == read('bench.json')['engine']
     assert read('freeze-before.json') == read('freeze-after.json')
     assert not read('cases.json')['failures'] and read('cases.json')['total'] >= 400
     assert read('acceptance.json')['targeted']['24']['passed'] == 422
@@ -316,6 +316,21 @@ def package(dest):
         patterns.append((root/name).as_posix())
     patterns.extend(['output/v0.25.0/inventory.json','examples/pulse25/*.json','experiments/*_025.py',
                      'library/power/dynamic25/*.json','library/power/dynamic25/*.sha256'])
+    root = Path('output/v0.26.0')
+    manifest = read('inventory.json')
+    assert current_engine == manifest['engine'] == read('acceptance.json')['engine'] == read('bench.json')['engine']
+    assert read('freeze-before.json') == read('freeze-after.json')
+    assert read('cases.json')['engine'] == current_engine and not read('cases.json')['failures'] and read('cases.json')['total'] >= 400
+    assert read('acceptance.json')['targeted']['25']['passed'] == 581
+    assert read('C/screen.json')['robust'] is not None and len(read('D/hardware.json')['rows']) == 12
+    assert sorted(manifest['files']) == sorted(p.relative_to(ROOT/root).as_posix() for p in (ROOT/root).rglob('*') if p.is_file() and p.name!='inventory.json')
+    for name, expected in manifest['files'].items():
+        assert not Path(name).is_absolute() and '..' not in Path(name).parts and not any(c in name for c in '*?[:')
+        assert hashlib.sha256((ROOT/root/name).read_bytes()).hexdigest()==expected
+        patterns.append((root/name).as_posix())
+    patterns.extend(['output/v0.26.0/inventory.json','examples/field26/*.json','experiments/*_026.py',
+                     'library/power/dynamic26/*.json','library/power/dynamic26/*.sha256',
+                     'library/power/package26/*.json','library/power/package26/*.sha256'])
     for pattern in patterns:
         paths = list(ROOT.glob(pattern))
         if not paths:
@@ -384,11 +399,40 @@ def smoke(archive, work):
         for name,digest in json.loads((dest/'manifest.json').read_bytes()).items():
             assert hashlib.sha256((dest/name).read_bytes()).hexdigest()==digest
     print('Six native routes and all Gerber and drill files replayed from isolated archive')
+    root26=bundle/'output/v0.26.0'
+    def proof(name):
+        return json.loads((root26/name).read_bytes())
+    for name in ['A','B','D','E','F']:
+        answer=json.loads(run(exe,'hdi',bundle/f'examples/field26/{name}.json'))
+        if name=='B':
+            assert answer['metrics']==proof('B/models.json')['CSD18540Q5B']['rows'][1]['dpt']['metrics']
+        elif name=='D':
+            ref=proof('D/base/0/result.json')
+            assert answer['peaks_v']==ref['peaks_v'] and answer['sampling']['filters']==ref['sampling']['filters']
+        elif name=='A':
+            assert answer==proof('A/ports.json')
+        elif name=='E':
+            assert answer==proof('E/analog.json')
+        else:
+            assert answer==proof('F/check.json')['rows'][1]['field']
+    answer=json.loads(run(exe,'hdi',bundle/'examples/field26/C.json'))
+    assert answer==proof('C/screen.json')
+    for label in ['D/pcb4/hardware','F','C/hardware/7']:
+        folder=work/('capture-'+label.replace('/','-'))
+        r=json.loads(run(exe,'hdi',root26/label/'thermal-request.json','--out',folder))
+        assert r['ok'] and (folder/'manifest.json').read_bytes()==(root26/label/'cam/manifest.json').read_bytes()
+    print('v0.26 A-F, full robust matrix, joint ADC and three CAM replays passed')
     root25=bundle/'output/v0.25.0'
     for folder in ['B/tol-1','C/tol-1','C/optimized','F/CSD18533Q5A-12','F/CSD18534Q5A-24']:
         saved=json.loads((root25/folder/'result.json').read_bytes())
         actual=json.loads(run(exe,'hdi',root25/folder/'request.json'))
-        assert actual['key']==saved['key'] and actual['metrics']==saved['metrics']
+        replay=proof('legacy.json')[folder]
+        assert actual['key']==replay['key'] and saved['key']==replay['old_key']
+        assert actual['metrics']==replay['metrics']
+        for k,x in saved['metrics'].items():
+            y=actual['metrics'][k]
+            if x!=y:
+                assert [x,y]==replay['delta'][k] and abs(x-y)<=(2e-8 if k=='balance_rel' else 1e-6*max(abs(x),1e-8))
         assert actual['numeric']['converged'] and actual['outside_rating']==saved['outside_rating']
         assert len(actual['wave'])==actual['numeric']['steps']+1
     d=json.loads(run(exe,'hdi',bundle/'examples/pulse25/D.json','--out',work/'kelvin'))

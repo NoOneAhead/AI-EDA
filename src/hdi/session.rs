@@ -228,7 +228,7 @@ impl Session {
     pub fn request(&mut self, q: &Value) -> V {
         let detail = q["detail"] == true;
         let mut candidate = match q["op"].as_str() {
-            Some("pulse_read" | "pulse_open") => return self.pulse.request(q),
+            Some("pulse_read" | "pulse_open" | "study_open") => return self.pulse.request(q),
             Some("power_open" | "power_query") => return self.power.request(q),
             Some("begin") => {
                 let mut x = q.clone();

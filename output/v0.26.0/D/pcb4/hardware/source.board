@@ -1,0 +1,127 @@
+board stage = rect(122mm,48mm) | layers(6)
+rules grid=0.2mm width=0.2mm gap=0.15mm edge=0.4mm via=0.6mm drill=0.3mm angles=45 strategy=balanced
+variant = 4
+layer L1 signal ref=L2 copper=0.07mm
+layer L2 ground net=GND copper=0.07mm
+layer L3 signal ref=L2 copper=0.07mm
+layer L4 signal ref=L5 copper=0.07mm
+layer L5 power net=BUS copper=0.07mm
+layer L6 signal ref=L2 copper=0.07mm
+class heavy power width=0.4mm gap=0.15mm = BUS,GND,SW0,RET0,SW1,RET1,SW2,RET2
+footprint QPOWER = lands(-2770 1905 1372 710,-2770 635 1372 710,-2770 -635 1372 710,-2770 -1905 1372 710,3161 -1905 590 710,3161 -635 590 710,3161 635 590 710,3161 1905 590 710,941 0 3850 4520)
+footprint DRIVE = lands(-1900 1200 600 300,-1900 400 600 300,-1900 -400 600 300,-1900 -1200 600 300,1900 -1200 600 300,1900 -400 600 300,1900 400 600 300,1900 1200 600 300,0 0 2450 3380)
+footprint CSA = sot(6,0.95mm,2.6mm,1.1mm,0.6mm)
+footprint SHUNT = lands(-2985 635 2290 2030,2985 -635 2290 2030,-2985 -1270 1700 760,2985 1270 1700 760)
+footprint BULK = chip(3.1mm,1.3mm,2.8mm,3.5mm,2.8mm)
+JB = part("HDR2", "HDR2") | at(3mm,39mm)
+JP = part("HDR4", "HDR4") | at(3mm,23mm)
+J0 = part("HDR4", "HDR4") | at(15mm,8mm)
+P0 = part("HDR2", "HDR2") | at(34mm,44mm)
+QH0 = part("QPOWER", "CSD18540Q5B") | auto(22mm,28mm,39mm,39mm)
+QL0 = part("QPOWER", "CSD18540Q5B") | auto(22mm,16mm,39mm,27mm)
+U0 = part("DRIVE", "UCC27211ADRMR") | auto(10mm,20mm,20mm,33mm)
+RH0 = part("R0805", "30") | near(QH0.4,max=8mm)
+RL0 = part("R0805", "30") | near(QL0.4,max=8mm)
+DH0 = part("R0805", "10k") | near(QH0.4,max=9mm)
+DL0 = part("R0805", "10k") | near(QL0.4,max=9mm)
+CIN0 = part("BULK", "GRM32ER71H475KA88L") | near(QH0.9,max=9mm)
+CB0 = part("C0805", "470n 25V") | near(U0.2,max=7mm)
+CD0 = part("C0805", "1u 25V") | near(U0.1,max=8mm)
+RS0 = part("SHUNT", "WSK2512R0100FEA") | auto(22mm,7mm,38mm,14mm)
+A0 = part("CSA", "INA181A1IDBVR") | auto(20mm,7mm,29mm,16mm)
+CA0 = part("C0805", "100n") | near(A0.6,max=7mm)
+J1 = part("HDR4", "HDR4") | at(49mm,8mm)
+P1 = part("HDR2", "HDR2") | at(68mm,44mm)
+QH1 = part("QPOWER", "CSD18540Q5B") | auto(56mm,28mm,73mm,39mm)
+QL1 = part("QPOWER", "CSD18540Q5B") | auto(56mm,16mm,73mm,27mm)
+U1 = part("DRIVE", "UCC27211ADRMR") | auto(44mm,20mm,54mm,33mm)
+RH1 = part("R0805", "30") | near(QH1.4,max=8mm)
+RL1 = part("R0805", "30") | near(QL1.4,max=8mm)
+DH1 = part("R0805", "10k") | near(QH1.4,max=9mm)
+DL1 = part("R0805", "10k") | near(QL1.4,max=9mm)
+CIN1 = part("BULK", "GRM32ER71H475KA88L") | near(QH1.9,max=9mm)
+CB1 = part("C0805", "470n 25V") | near(U1.2,max=7mm)
+CD1 = part("C0805", "1u 25V") | near(U1.1,max=8mm)
+RS1 = part("SHUNT", "WSK2512R0100FEA") | auto(56mm,7mm,72mm,14mm)
+A1 = part("CSA", "INA181A1IDBVR") | auto(54mm,7mm,63mm,16mm)
+CA1 = part("C0805", "100n") | near(A1.6,max=7mm)
+J2 = part("HDR4", "HDR4") | at(83mm,8mm)
+P2 = part("HDR2", "HDR2") | at(102mm,44mm)
+QH2 = part("QPOWER", "CSD18540Q5B") | auto(90mm,28mm,107mm,39mm)
+QL2 = part("QPOWER", "CSD18540Q5B") | auto(90mm,16mm,107mm,27mm)
+U2 = part("DRIVE", "UCC27211ADRMR") | auto(78mm,20mm,88mm,33mm)
+RH2 = part("R0805", "30") | near(QH2.4,max=8mm)
+RL2 = part("R0805", "30") | near(QL2.4,max=8mm)
+DH2 = part("R0805", "10k") | near(QH2.4,max=9mm)
+DL2 = part("R0805", "10k") | near(QL2.4,max=9mm)
+CIN2 = part("BULK", "GRM32ER71H475KA88L") | near(QH2.9,max=9mm)
+CB2 = part("C0805", "470n 25V") | near(U2.2,max=7mm)
+CD2 = part("C0805", "1u 25V") | near(U2.1,max=8mm)
+RS2 = part("SHUNT", "WSK2512R0100FEA") | auto(90mm,7mm,106mm,14mm)
+A2 = part("CSA", "INA181A1IDBVR") | auto(88mm,7mm,97mm,16mm)
+CA2 = part("C0805", "100n") | near(A2.6,max=7mm)
+RP0 = part("R0805", "10") | near(A0.3,max=10mm)
+RN0 = part("R0805", "10") | near(A0.4,max=10mm)
+CF0 = part("C0805", "22n") | near(A0.3,max=10mm)
+RO0 = part("R0805", "47") | near(A0.1,max=10mm)
+CO0 = part("C0805", "1n") | near(A0.1,max=10mm)
+RP1 = part("R0805", "10") | near(A1.3,max=10mm)
+RN1 = part("R0805", "10") | near(A1.4,max=10mm)
+CF1 = part("C0805", "22n") | near(A1.3,max=10mm)
+RO1 = part("R0805", "47") | near(A1.1,max=10mm)
+CO1 = part("C0805", "1n") | near(A1.1,max=10mm)
+RP2 = part("R0805", "10") | near(A2.3,max=10mm)
+RN2 = part("R0805", "10") | near(A2.4,max=10mm)
+CF2 = part("C0805", "22n") | near(A2.3,max=10mm)
+RO2 = part("R0805", "47") | near(A2.1,max=10mm)
+CO2 = part("C0805", "1n") | near(A2.1,max=10mm)
+net BUS = [JB.1,QH0.5,QH0.6,QH0.7,QH0.8,QH0.9,CIN0.1,QH1.5,QH1.6,QH1.7,QH1.8,QH1.9,CIN1.1,QH2.5,QH2.6,QH2.7,QH2.8,QH2.9,CIN2.1]
+net GND = [JB.2,JP.2,J0.4,P0.2,CIN0.2,RS0.2,A0.2,CA0.2,J1.4,P1.2,CIN1.2,RS1.2,A1.2,CA1.2,J2.4,P2.2,CIN2.2,RS2.2,A2.2,CA2.2,CO0.2,CO1.2,CO2.2]
+net VDRV = [JP.1,U0.1,CD0.1,U1.1,CD1.1,U2.1,CD2.1]
+net V5 = [JP.3,A0.6,CA0.1,A1.6,CA1.1,A2.6,CA2.1]
+net HI0 = [J0.1,U0.5]
+net LI0 = [J0.2,U0.6]
+net AMP0 = [J0.3,RO0.2,CO0.1]
+net SW0 = [P0.1,QH0.1,QH0.2,QH0.3,QL0.5,QL0.6,QL0.7,QL0.8,QL0.9,U0.4,DH0.2,CB0.2]
+net GH0 = [QH0.4,RH0.2,DH0.1]
+net RET0 = [QL0.1,QL0.2,QL0.3,U0.7,U0.9,DL0.2,CD0.2,RS0.1]
+net GL0 = [QL0.4,RL0.2,DL0.1]
+net BOOT0 = [U0.2,CB0.1]
+net HO0 = [U0.3,RH0.1]
+net LO0 = [U0.8,RL0.1]
+net HI1 = [J1.1,U1.5]
+net LI1 = [J1.2,U1.6]
+net AMP1 = [J1.3,RO1.2,CO1.1]
+net SW1 = [P1.1,QH1.1,QH1.2,QH1.3,QL1.5,QL1.6,QL1.7,QL1.8,QL1.9,U1.4,DH1.2,CB1.2]
+net GH1 = [QH1.4,RH1.2,DH1.1]
+net RET1 = [QL1.1,QL1.2,QL1.3,U1.7,U1.9,DL1.2,CD1.2,RS1.1]
+net GL1 = [QL1.4,RL1.2,DL1.1]
+net BOOT1 = [U1.2,CB1.1]
+net HO1 = [U1.3,RH1.1]
+net LO1 = [U1.8,RL1.1]
+net HI2 = [J2.1,U2.5]
+net LI2 = [J2.2,U2.6]
+net AMP2 = [J2.3,RO2.2,CO2.1]
+net SW2 = [P2.1,QH2.1,QH2.2,QH2.3,QL2.5,QL2.6,QL2.7,QL2.8,QL2.9,U2.4,DH2.2,CB2.2]
+net GH2 = [QH2.4,RH2.2,DH2.1]
+net RET2 = [QL2.1,QL2.2,QL2.3,U2.7,U2.9,DL2.2,CD2.2,RS2.1]
+net GL2 = [QL2.4,RL2.2,DL2.1]
+net BOOT2 = [U2.2,CB2.1]
+net HO2 = [U2.3,RH2.1]
+net LO2 = [U2.8,RL2.1]
+net KP0 = [RS0.3,RP0.1]
+net KN0 = [RS0.4,RN0.1]
+net KP1 = [RS1.3,RP1.1]
+net KN1 = [RS1.4,RN1.1]
+net KP2 = [RS2.3,RP2.1]
+net KN2 = [RS2.4,RN2.1]
+net VREF = [JP.4,A0.5,A1.5,A2.5]
+net OUT0 = [A0.1,RO0.1]
+net FP0 = [RP0.2,A0.3,CF0.1]
+net FN0 = [RN0.2,A0.4,CF0.2]
+net OUT1 = [A1.1,RO1.1]
+net FP1 = [RP1.2,A1.3,CF1.1]
+net FN1 = [RN1.2,A1.4,CF1.2]
+net OUT2 = [A2.1,RO2.1]
+net FP2 = [RP2.2,A2.3,CF2.1]
+net FN2 = [RN2.2,A2.4,CF2.2]

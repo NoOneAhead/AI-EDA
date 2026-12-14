@@ -4,12 +4,23 @@ mod bridge;
 mod em;
 mod feedback;
 mod model;
+mod monitor;
 mod net;
+mod ports;
+mod robust;
+mod thermal;
+mod three;
+mod volume;
 pub(crate) fn handles(op: &str, q: &Value) -> bool {
     (op == "power_optimize" && q["dynamic"] == true)
         || matches!(
             op,
             "pulse_mna"
+                | "distributed"
+                | "robust"
+                | "three_phase"
+                | "thermal_network"
+                | "model_audit"
                 | "dynamic_model"
                 | "dynamic_curve"
                 | "switch_thermal"
@@ -19,10 +30,22 @@ pub(crate) fn handles(op: &str, q: &Value) -> bool {
         )
 }
 pub(crate) fn run(q: &Value) -> V {
-    match string(q, "op")? {
+    let op = string(q, "op")?;
+    let mut out = match op {
         "pulse_mna" => net::run(q),
+        "robust" => robust::run(q),
+        "three_phase" => three::run(q),
+        "thermal_network" => thermal::run(q),
+        "model_audit" => model::audit(q),
         "dynamic_curve" | "dynamic_model" => model::query(q),
         "peec" => em::run(q),
+        "distributed" => {
+            if q.get("bars").is_some() {
+                volume::run(None, q)
+            } else {
+                volume::run(Some(&assemble(q)?), q)
+            }
+        }
         "switch_thermal" => feedback::junction(q),
         "power_optimize" => feedback::optimize(q),
         "dpt" | "pulse_deck" => {
@@ -30,7 +53,11 @@ pub(crate) fn run(q: &Value) -> V {
                 {
                     let s = assemble(q)?;
                     feedback::binding(q, &s)?;
-                    em::board(&s, q)?
+                    if q["distributed"] == true {
+                        volume::run(Some(&s), q)?
+                    } else {
+                        em::board(&s, q)?
+                    }
                 }
             } else {
                 Value::Null
@@ -38,7 +65,23 @@ pub(crate) fn run(q: &Value) -> V {
             bridge::run(q, &em)
         }
         _ => Err(invalid("pulse operation")),
+    }?;
+    if q["detail"] != true {
+        match op {
+            "distributed" => {
+                return Ok(
+                    json!({"ok":true,"level":3,"revision":out["revision"],"ports":out["kinds"],"l00_h":out["l_h"][0][0],"r00_ohm":out["r_ohm"][0][0],"prisms":out["prisms"],"passive":out["passive"],"frequencies":out["network"]["rows"].as_array().map(Vec::len),"scope":out["scope"]}),
+                );
+            }
+            "three_phase" if out["sampling"].is_object() => {
+                let m = &out["sampling"];
+                let winner = m["winner"].as_u64().unwrap_or(0) as usize;
+                out["sampling"] = json!({"winner":m["winner"],"baseline":m["filters"][0],"selected":m["filters"][winner]});
+            }
+            _ => {}
+        }
     }
+    Ok(out)
 }
 
 // MCP holds one immutable answer. A digest mismatch never triggers an implicit
@@ -54,6 +97,7 @@ fn read_page(v: &Value, q: &Value) -> V {
     let view = string(q, "view")?;
     let src = match view {
         "events" | "metrics" | "numeric" => return Ok(json!({"key":v["key"],"data":v[view]})),
+        "array" => v.pointer(string(q, "path")?).ok_or("E_VIEW path")?,
         "wave" => &v["wave"],
         "spectrum" => &v["emi"]["bins_hz_v_a"],
         "parts" => &v["deck"]["parts"],
@@ -63,7 +107,7 @@ fn read_page(v: &Value, q: &Value) -> V {
     let a = src
         .as_array()
         .ok_or_else(|| invalid("view not available"))?;
-    let n = count(q, "limit", 8, 1024)?;
+    let n = count(q, "limit", if view == "array" { 1 } else { 8 }, 1024)?;
     let stride = count(q, "stride", 1, 1000000)?;
     let offset = if q.get("offset").is_some() {
         q["offset"]
@@ -75,7 +119,13 @@ fn read_page(v: &Value, q: &Value) -> V {
     };
     let mut first = 0;
     let mut last = a.len();
-    if view == "wave" || view == "spectrum" {
+    if view == "wave"
+        || view == "spectrum"
+        || (view == "array" && (q.get("from").is_some() || q.get("to").is_some()))
+    {
+        if view == "array" && !string(q, "path")?.ends_with("/wave") {
+            return Err(invalid("time axis required"));
+        }
         let lo = real(q, "from", 0.)?;
         let hi = real(q, "to", f64::MAX)?;
         if lo > hi {
@@ -97,12 +147,37 @@ impl Live {
             if q.as_object().unwrap().keys().any(|s| {
                 !matches!(
                     s.as_str(),
-                    "op" | "view" | "from" | "to" | "key" | "stride" | "offset" | "limit"
+                    "op" | "view" | "from" | "to" | "key" | "stride" | "offset" | "limit" | "path"
                 )
             }) {
                 return Err(invalid("read-only view"));
             }
             return read_page(self.result.as_ref().ok_or("E_SNAPSHOT pulse_open")?, q);
+        }
+        if q["op"] == "study_open" {
+            let mut z = q["request"].clone();
+            let op = string(&z, "op")?.to_owned();
+            if !matches!(
+                op.as_str(),
+                "three_phase"
+                    | "distributed"
+                    | "robust"
+                    | "dpt"
+                    | "thermal_network"
+                    | "model_audit"
+            ) {
+                return Err(invalid("study"));
+            }
+            z["detail"] = json!(true);
+            let mut v = run(&z)?;
+            let key = hash(
+                &serde_json::to_string(&(env!("CARGO_PKG_VERSION"), &z, &v))
+                    .map_err(|_| invalid("study digest"))?,
+            );
+            v["key"] = json!(key);
+            let head = json!({"ok":v["ok"],"op":op,"key":key,"samples":v["samples"],"prisms":v["prisms"],"l00_h":v["l_h"][0][0],"peaks_v":v["peaks_v"],"sampling":v["sampling"]["winner"],"robust":v["robust"],"passed":v["passed"],"worst":v["least_burden"],"scope":v["scope"],"qualified":false});
+            self.result = Some(v);
+            return Ok(head);
         }
         let mut z = q.clone();
         z["op"] = json!("dpt");

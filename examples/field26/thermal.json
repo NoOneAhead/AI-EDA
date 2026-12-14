@@ -1,0 +1,1 @@
+{"op":"thermal_network","basis":"two synthetic cells and enclosure, thermal API test only","nodes":[{"name":"top","j_k":0.2,"initial_c":25},{"name":"pad","j_k":1,"initial_c":25,"boundary":{"k_w":2,"temp_c":25}}],"links":[[0,1,2]],"step_s":0.0005,"power":[{"duration_s":1,"w":[1,0]}],"detail":true}

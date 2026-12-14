@@ -1,0 +1,31 @@
+board split_meter = rect(56mm,38mm) | layers(4)
+layer L1 signal copper=0.035mm ref=L2
+layer L2 ground net=GND copper=0.035mm
+layer L3 power net=VIN copper=0.035mm
+layer L4 signal copper=0.035mm ref=L2
+dielectric L1 thickness=0.18mm er=4.2
+dielectric L2 thickness=0.960mm er=4.2
+dielectric L3 thickness=0.18mm er=4.2
+rules grid=0.2mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm angles=45 strategy=balanced
+variant = 0
+class supply power width=0.6mm gap=0.2mm = VIN,VA,VB,GND
+footprint SHUNT = lands(-2985 635 2290 2030,2985 -635 2290 2030,-2985 -1270 1700 760,2985 1270 1700 760)
+J0 = device("TSW-102-07-G-D") | auto(1mm,12mm,9mm,26mm)
+J1 = device("TSW-102-07-G-D") | auto(46mm,2mm,55mm,17mm)
+J2 = device("TSW-102-07-G-D") | auto(46mm,21mm,55mm,36mm)
+K1 = device("TSW-102-07-G-D") | auto(16mm,1mm,38mm,9mm)
+K2 = device("TSW-102-07-G-D") | auto(16mm,29mm,38mm,37mm)
+R1 = part("SHUNT", "WSK2512R0100FEA") | auto(15mm,10mm,40mm,18mm)
+R2 = part("SHUNT", "WSK2512R0100FEA") | auto(15mm,20mm,40mm,28mm)
+C1 = device("GRM188R71H104KA93D") | near(J1.1,max=9mm)
+C2 = device("GRM188R71H104KA93D") | near(J2.1,max=9mm)
+pin J0.1 = source(5V)
+pin J0.2 = ground
+net VIN = [J0.1,J0.3,R1.1,R2.1]
+net VA = [J1.1,J1.3,C1.1,R1.2]
+net VB = [J2.1,J2.3,C2.1,R2.2]
+net GND = [J0.2,J0.4,J1.2,J1.4,J2.2,J2.4,C1.2,C2.2]
+net KPA = [R1.3,K1.1,K1.3]
+net KNA = [R1.4,K1.2,K1.4]
+net KPB = [R2.3,K2.1,K2.3]
+net KNB = [R2.4,K2.2,K2.4]

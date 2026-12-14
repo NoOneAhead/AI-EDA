@@ -39,15 +39,21 @@ fn edge(q: &Value) -> Res<[f64; 4]> {
     Ok(v)
 }
 pub(super) fn deck(q: &Value, m: &Value) -> V {
+    with_drive(q, m, None)
+}
+pub(super) fn with_drive(q: &Value, m: &Value, schedule: Option<&[Vec<[f64; 2]>; 2]>) -> V {
     let name = string(q, "mpn")?;
-    let data = model::record(name)?;
+    let data = model::select(q)?;
     let bus = pos(q, "bus_v")?;
     let drive = pos(q, "gate_v")?;
     if bus >= 60. || drive >= 20. {
         return Err(invalid("nominal stimulus voltage"));
     }
     let driver = &q["driver"];
-    let pkg = &q["package"];
+    let pkg = &model::package(q, &data)?;
+    if data.get("fit26").is_some() && at(pkg, "extra_ohm")? > 0. {
+        return Err(invalid("Rds includes package DC"));
+    }
     let env = geometry(q, m)?;
     let stage = string(q, "stage")?;
     if !matches!(stage, "ideal" | "bare" | "package" | "pcb") {
@@ -101,11 +107,33 @@ pub(super) fn deck(q: &Value, m: &Value) -> V {
     if let Some(z) = q.get("snubber") {
         let w = &env["snubber"];
         part!("R", "snub_r", "hd", "rc", pos(z, "r_ohm")?);
-        part!("C", "snub_c", "rc", "cl", pos(z, "c_f")?);
+        part!(
+            "C",
+            "snub_c",
+            "rc",
+            "cl",
+            pos(z, "c_f")? * positive(real(q, "snub_cap_scale", 1.)?, "effective C")?
+        );
         if stage == "pcb" {
-            let ls = pos(w, "l")?;
+            let ls = pos(w, "l")?
+                + if q.get("snub_esl_h").is_some() {
+                    at(q, "snub_esl_h")?
+                } else {
+                    0.
+                };
             part!("L", "snub_l", "cl", "sr", ls);
-            part!("R", "snub_wire", "sr", "sw", pos(w, "r")?);
+            part!(
+                "R",
+                "snub_wire",
+                "sr",
+                "sw",
+                pos(w, "r")?
+                    + if q.get("snub_esr_ohm").is_some() {
+                        at(q, "snub_esr_ohm")?
+                    } else {
+                        0.
+                    }
+            );
             for (j, (id, x)) in [("comm", lp), ("lo_gate", lg), ("hi_gate", lh)]
                 .into_iter()
                 .enumerate()
@@ -127,7 +155,11 @@ pub(super) fn deck(q: &Value, m: &Value) -> V {
             part!("C", "boot_parasitic", "vdd", "hb", cap)
         }
     }
-    let edges = edge(q)?;
+    let edges = if schedule.is_none() {
+        edge(q)?.to_vec()
+    } else {
+        vec![]
+    };
     let on = at(driver, "delay_on_s")?;
     let off = at(driver, "delay_off_s")?;
     let blend = pos(driver, "command_s")?;
@@ -147,7 +179,9 @@ pub(super) fn deck(q: &Value, m: &Value) -> V {
         }
         Ok(v)
     };
-    let high: Vec<f64> = if let Some(e) = q.get("high_pulse_s") {
+    let high: Vec<f64> = if schedule.is_none()
+        && let Some(e) = q.get("high_pulse_s")
+    {
         let u: [f64; 2] = serde_json::from_value(e.clone()).map_err(|_| invalid("high pulse"))?;
         if u[0] < edges[1] || u[1] > edges[2] || u[1] - u[0] < 40e-9 {
             return Err(invalid("dead time"));
@@ -156,7 +190,7 @@ pub(super) fn deck(q: &Value, m: &Value) -> V {
     } else {
         vec![]
     };
-    let rg = pos(q, "rg_ohm")?;
+    let rg = pos(q, "rg_ohm")? * positive(real(q, "gate_scale", 1.)?, "gate scale")?;
     let caps = model::caps(&data)?;
     for (prefix, d, g, s, out, link, supply, ret, charge, external, wire, l) in [
         (
@@ -168,7 +202,11 @@ pub(super) fn deck(q: &Value, m: &Value) -> V {
             "lead",
             "vdd",
             "kelvin",
-            signal(&edges)?,
+            if let Some(s) = schedule {
+                s[0].clone()
+            } else {
+                signal(&edges)?
+            },
             rg,
             pcb("gate_ohm")?,
             lg,
@@ -182,7 +220,11 @@ pub(super) fn deck(q: &Value, m: &Value) -> V {
             "hlead",
             "hb",
             "sw",
-            signal(&high)?,
+            if let Some(s) = schedule {
+                s[1].clone()
+            } else {
+                signal(&high)?
+            },
             pos(q, "rg_high_ohm")?,
             pcb("high_ohm")?,
             lh,
@@ -228,7 +270,7 @@ pub(super) fn deck(q: &Value, m: &Value) -> V {
             parts.push(json!({"type":"S","id":id("channel"),"p":d,"n":s,"cp":g,"cn":s,"ron":0.0001,"roff":1e9,"threshold":drive/2.,"slope_v":0.2}));
             continue;
         }
-        parts.push(json!({"type":"channel","id":id("channel"),"p":d,"n":s,"gate":g,"mpn":name,"temp_c":real(q,"temp_c",25.)?,"r_scale":real(q,"r_scale",1.)?}));
+        parts.push(json!({"type":"channel","compact":q["compact"],"id":id("channel"),"p":d,"n":s,"gate":g,"mpn":name,"temp_c":real(q,"temp_c",25.)?,"r_scale":real(q,"r_scale",1.)?}));
         for (c, (key, a, b, bias)) in
             caps.iter()
                 .zip([("gd", d, g, bus), ("ds", d, s, bus), ("gs", g, s, 0.)])
@@ -499,7 +541,7 @@ pub(super) fn run(q: &Value, em: &Value) -> V {
         || max >= 60.
         || peak(&v, 2) >= 20.
         || low(&v, 2) <= -20.;
-    let stats = json!({"peak_v":max,"high_peak_v":peak(&v,23),"overshoot_v":(max-bus).max(0.),"gate_max_v":peak(&v,2),"gate_min_v":low(&v,2),"high_vgs_v":peak(&v,7),"gate_pp_v":peak(&gate_tail,2)-low(&gate_tail,2),"sw_pp_v":peak(&sw_tail,5)-low(&sw_tail,5),"ring_hz":f,"ig_a":peak(&v,4).max(-low(&v,4)),"id_a":peak(&v,3),"load_off_a":turnoff[0][6],"bounce_v":peak(&v,12).max(-low(&v,12)),"coincident_vgs_v":cross,"min_vdd_v":low(&v,10),"boot_max_v":peak(&v,11),"eon_j":on["device_j"],"eoff_j":off["device_j"],"ton_s":on["dt_s"],"toff_s":off["dt_s"],"qrr_c":on["qrr_c"],"irr_a":on["irr_a"],"dv_v_s":num(&on,"dv_v_s")?.max(num(&off,"dv_v_s")?),"di_a_s":num(&on,"di_a_s")?.max(num(&off,"di_a_s")?),"cm_bin_a":cm,"balance_rel":summary["balance_rel"],"snubber_j":num(&on,"snubber_j")?+num(&off,"snubber_j")?});
+    let stats = json!({"peak_v":max,"high_peak_v":peak(&v,23),"overshoot_v":(max-bus).max(0.),"gate_max_v":peak(&v,2),"gate_min_v":low(&v,2),"high_vgs_v":peak(&v,7),"gate_pp_v":peak(&gate_tail,2)-low(&gate_tail,2),"sw_pp_v":peak(&sw_tail,5)-low(&sw_tail,5),"ring_hz":f,"ig_a":peak(&v,4).max(-low(&v,4)),"id_a":peak(&v,3),"load_off_a":turnoff[0][6],"bounce_v":peak(&v,12).max(-low(&v,12)),"coincident_vgs_v":cross,"min_vdd_v":low(&v,10),"boot_max_v":peak(&v,11),"eon_j":on["device_j"],"eoff_j":off["device_j"],"ton_s":on["dt_s"],"toff_s":off["dt_s"],"qrr_c":on["qrr_c"],"irr_a":on["irr_a"],"dv_v_s":num(&on,"dv_v_s")?.max(num(&off,"dv_v_s")?),"di_a_s":num(&on,"di_a_s")?.max(num(&off,"di_a_s")?),"cm_bin_a":cm,"balance_rel":summary["balance_rel"],"record_snubber_j":summary["snubber_j"],"snubber_j":num(&on,"snubber_j")?+num(&off,"snubber_j")?});
     let key = hash(
         &json!([
             env!("CARGO_PKG_VERSION"),

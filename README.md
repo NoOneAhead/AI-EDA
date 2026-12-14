@@ -1,8 +1,25 @@
-# AI-EDA 0.25.0
+# AI-EDA 0.26.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包和独立器件包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.25.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+[Windows x64 便携包和独立器件包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.26.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+
+## 0.26 · 从铜电流分布到三相采样
+
+[离线交互审查](output/v0.26.0/review.html) · [电磁与电路算法](docs/architecture-026.md) · [结构化接口](docs/protocol-026.md) · [六组工程与误差](docs/validation-026.md) · [性能与消融](docs/performance-026.md) · [复算与发布](docs/replay-026.md)
+
+输入有方向的焊盘路径，按铜厚、平面和孔壁上的电流分布计算多端口模型。原生瞬态核在同一电路中联立六只 MOSFET、共享母线与回流、耦合电感、浮动星点和负载。采样模型将干扰传播到 ADC，输出误差预算和采样窗口。功率板优化按相同输入比较 192 个候选与工况组合，再对入选方案复查铜、损耗和板温。
+
+下载便携包并解压后，在根目录运行以下命令。完整三相波形较大，可通过 MCP 分页读取。
+
+```powershell
+& ./dist/aieda.exe hdi examples/field26/A.json > ports.json
+& ./dist/aieda.exe hdi examples/field26/D.json > joint.json
+& ./dist/aieda.exe hdi examples/field26/F.json > split.json
+Start-Process ./output/v0.26.0/review.html
+```
+
+**使用边界**　重布板在声明的 108 个动态工况中将最坏采样干扰降低 80.47%。六款器件中只有一款的独立 Qoss 对照达到 10% 目标。旧半桥候选 11 在新模型下越限。新增候选仍需核查吸收支路负荷、SOA 和封装热边界。全部为软件与数值证据，无实测或投产批准。
 
 ## 0.25 · 从 PCB 铜几何计算开关瞬态
 

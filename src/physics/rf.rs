@@ -114,17 +114,44 @@ impl Table {
         if !matches!(n, 1 | 2 | 4) {
             return Err(invalid("1/2/4 ports"));
         }
-        let reverse = match q.get("order") {
+        let mut reverse = match q.get("order") {
             None => n == 2,
             Some(x) if n == 2 && x == "21_12" => true,
             Some(x) if n == 2 && x == "12_21" => false,
             _ => return Err(invalid("explicit two-port order")),
         };
         let mut rows = vec![];
+        // Restricted Touchstone 2.0 two-port, full matrix and common real reference.
+        let mut state = 0;
+        let mut expected = None;
         let mut opt = None;
         for raw in string(q, "text")?.lines() {
             let line = raw.split('!').next().unwrap().trim().to_ascii_uppercase();
             if line.is_empty() {
+                continue;
+            }
+            if line.starts_with('[') {
+                let (key, value) = line.split_once(']').ok_or("E_TS keyword")?;
+                let value = value.trim();
+                state = match (state, key, value) {
+                    (0, "[VERSION", "2.0") if n == 2 && opt.is_none() => 1,
+                    (1, "[NUMBER OF PORTS", "2") if opt.is_some() => 2,
+                    (2, "[TWO-PORT DATA ORDER", "21_12" | "12_21") => {
+                        if q.get("order").is_some() && reverse != (value == "21_12") {
+                            return Err(invalid("conflicting order"));
+                        }
+                        reverse = value == "21_12";
+                        3
+                    }
+                    (3, "[NUMBER OF FREQUENCIES", x) => {
+                        expected = Some(x.parse::<usize>().map_err(|_| invalid("count"))?);
+                        4
+                    }
+                    (4, "[MATRIX FORMAT", "FULL") => 5,
+                    (4 | 5, "[NETWORK DATA", "") => 6,
+                    (6, "[END", "") => 7,
+                    _ => return Err(invalid("unsupported Touchstone block or keyword order")),
+                };
                 continue;
             }
             if let Some(option) = line.strip_prefix('#') {
@@ -148,7 +175,7 @@ impl Table {
                     positive(z.parse().unwrap_or_default(), "R")?,
                 ));
             } else {
-                if opt.is_none() {
+                if opt.is_none() || !matches!(state, 0 | 6) {
                     return Err(invalid("missing option"));
                 }
                 for token in line.split_whitespace() {
@@ -162,6 +189,9 @@ impl Table {
         }
         let (k, fmt, z) = opt.ok_or("missing option")?;
         let len = 2 * n * n + 1;
+        if !matches!(state, 0 | 7) || expected.is_some_and(|x| x != rows.len() / len) {
+            return Err(invalid("incomplete Touchstone"));
+        }
         if rows.is_empty() || !rows.len().is_multiple_of(len) || rows.len() > 8193 * len {
             return Err(invalid("row length"));
         }

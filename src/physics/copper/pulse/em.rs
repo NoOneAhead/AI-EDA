@@ -255,6 +255,13 @@ pub(super) fn board(s: &Snapshot, q: &Value) -> V {
         }
     }
     let l = matrix(&bases, a)?;
+    let mut v = json!({"ok":true,"material":mat.digest,"radius_m":a,"panel_m":step,"max_strip_um":limit,"kinds":kinds,"l_h":l,"r_ohm":r,"skin_screen_ohm":rac,"skin_hz":freq,"panels":bases.iter().map(|b|b.panels.len()).collect::<Vec<_>>(),"paths":paths,"sections":sections,"scope":"PCB external partials along oriented mesh paths. Common regularizer. Adjacent-layer overlap C only. No die spans, redistribution, proximity or radiation."});
+    overlaps(s, q, &mut v)?;
+    Ok(v)
+}
+pub(super) fn overlaps(s: &Snapshot, q: &Value, v: &mut Value) -> Res<()> {
+    let b = &s.d.board;
+    let cu = s.d.work.physical.as_ref().ok_or("E_COPPER")?;
     let sw = string(q, "switch_net")?;
     let reference = string(q, "reference")?;
     let mut caps = BTreeMap::<String, f64>::new();
@@ -286,7 +293,11 @@ pub(super) fn board(s: &Snapshot, q: &Value) -> V {
     if q.get("revision").is_some_and(|v| v != &revision) {
         return Err("E_CONFLICT stale copper".into());
     }
-    Ok(
-        json!({"ok":true,"revision":revision,"material":mat.digest,"radius_m":a,"panel_m":step,"max_strip_um":limit,"kinds":kinds,"l_h":l,"r_ohm":r,"skin_screen_ohm":rac,"skin_hz":freq,"panels":bases.iter().map(|b|b.panels.len()).collect::<Vec<_>>(),"switch_m2":surface,"reference":reference,"reference_f":caps.get(reference).copied().unwrap_or(0.),"capacitors":caps,"paths":paths,"sections":sections,"scope":"PCB external partials along oriented mesh paths. Common regularizer. Adjacent-layer overlap C only. No die spans, redistribution, proximity or radiation."}),
-    )
+
+    v["revision"] = json!(revision);
+    v["switch_m2"] = json!(surface);
+    v["reference"] = json!(reference);
+    v["reference_f"] = json!(caps.get(reference).copied().unwrap_or(0.));
+    v["capacitors"] = json!(caps);
+    Ok(())
 }

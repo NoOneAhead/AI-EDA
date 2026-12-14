@@ -1,0 +1,1 @@
+{"code":"E_STEP","error":"E_STEP t=3.3402500327086357e-7 min=2e-15 LTE row=0lo_anode old=0.023850923032673246 full=-0.05808611832795201 half=0.03018130240914278 ratio=279.17511566063854","hint":"Check the referenced declaration, identifiers and units","location":"t=3.3402500327086357e-7","status":"error"}

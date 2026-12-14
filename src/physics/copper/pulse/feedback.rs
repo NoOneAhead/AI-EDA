@@ -129,7 +129,7 @@ pub(super) fn binding(q: &Value, s: &Snapshot) -> Res<()> {
     }
     Ok(())
 }
-fn candidate(q: &Value, alt: &Value) -> V {
+pub(super) fn prepare(q: &Value, alt: &Value) -> V {
     let rg = alt
         .get("rg_ohm")
         .unwrap_or(&q["rg_ohm"])
@@ -211,6 +211,11 @@ fn candidate(q: &Value, alt: &Value) -> V {
     z["rg_ohm"] = json!(rg);
     z["detail"] = json!(true);
     z["op"] = json!("dpt");
+    z.as_object_mut().unwrap().remove("scenarios");
+    Ok(z)
+}
+pub(super) fn candidate(q: &Value, alt: &Value) -> V {
+    let mut z = prepare(q, alt)?;
     let mut snap = assemble(&z)?;
     binding(&z, &snap)?;
     let mut heat = z.clone();
@@ -223,9 +228,18 @@ fn candidate(q: &Value, alt: &Value) -> V {
     let mut temp = real(&z, "temp_c", 25.)?;
     let mut cache = Cache::default();
     let limit = count(q, "thermal_iterations", 5, 20)?;
+    let basis = if z["distributed"] == true {
+        Some(volume::run(Some(&snap), &z)?)
+    } else {
+        None
+    };
     for _ in 0..limit {
         z["temp_c"] = json!(temp);
-        let em = em::board(&snap, &z)?;
+        let em = if let Some(basis) = &basis {
+            robust::scale(basis, ir::Material::load(&z)?.resistivity(temp)?)?
+        } else {
+            em::board(&snap, &z)?
+        };
         let pulse = bridge::run(&z, &em)?;
         let events = &pulse["events"];
         let metric = &pulse["metrics"];

@@ -310,6 +310,7 @@ pub(super) struct State {
 }
 #[derive(Default)]
 struct Stats {
+    fine: usize,
     newton: usize,
     reject: usize,
     failure: usize,
@@ -322,6 +323,10 @@ struct Stats {
     reuse: usize,
 }
 struct Work {
+    delta: Vec<f64>,
+    increment: Vec<f64>,
+    history: Vec<f64>,
+    fine: bool,
     j: Vec<f64>,
     rhs: Vec<f64>,
     norm: Vec<f64>,
@@ -333,7 +338,11 @@ struct Work {
 impl Work {
     fn new(n: usize) -> Self {
         Self {
-            j: if n > 48 { vec![] } else { vec![0.; n * n] },
+            delta: vec![0.; n],
+            increment: vec![0.; n],
+            history: vec![0.; n],
+            fine: false,
+            j: if n > 160 { vec![] } else { vec![0.; n * n] },
             rhs: vec![0.; n],
             norm: vec![0.; n],
             size: n,
@@ -346,7 +355,7 @@ impl Work {
         }
     }
     fn entry(&mut self, i: usize, k: usize, g: f64) {
-        if self.size > 48 {
+        if self.size > 160 {
             if i != 0 && k != 0 && g != 0. {
                 self.sparse.add(i - 1, k - 1, Z(g, 0.))
             }
@@ -360,7 +369,7 @@ impl Work {
     }
     fn solve(&mut self, names: &[String]) -> Res<()> {
         let n = self.size;
-        if n > 48 {
+        if n > 160 {
             for i in 1..n {
                 self.sparse.b[i - 1] = Z(self.rhs[i], 0.);
             }
@@ -420,7 +429,10 @@ impl Circuit {
         let h = old.map_or(0., |o| (if trap { 2. } else { 1. }) / (s.t - o.t));
         s.f.fill(0.);
         s.q.fill(0.);
-        if w.size > 48 {
+        if w.fine {
+            w.increment.fill(0.)
+        }
+        if w.size > 160 {
             w.sparse.zero()
         } else {
             w.j.fill(0.)
@@ -488,6 +500,27 @@ impl Circuit {
             s.f[n] -= a;
             s.q[p] += q;
             s.q[n] -= q;
+            // In very small steps solve for changes. Avoid subtracting two nearly
+            // equal stored charges, particularly across the large reservoir capacitor.
+            if w.fine {
+                let dx = w.delta[p] - w.delta[n];
+                let last = old.unwrap();
+                let x0 = last.x[p] - last.x[n];
+                let inc = match &part.law {
+                    L(k, l) => {
+                        w.increment[*k] -= l * w.delta[*k];
+                        0.
+                    }
+                    C(c) => c * dx,
+                    Nonlinear(_) | Body(..) if dx.abs() < 1e-8 => {
+                        part.law.passive(x0 + 0.5 * dx).unwrap().3 * dx
+                    }
+                    Nonlinear(_) | Body(..) => q - part.law.passive(x0).unwrap().2,
+                    _ => 0.,
+                };
+                w.increment[p] += inc;
+                w.increment[n] -= inc;
+            }
             // At femtosecond steps near a charge knee, cancellation of large
             // capacitor charges limits the achievable KCL residual. Include a
             // bounded roundoff allowance and also report the raw residual.
@@ -500,6 +533,10 @@ impl Circuit {
             w.jac(p, n, n, -y)
         }
         for &(i, j, m) in &self.mutual {
+            if w.fine {
+                w.increment[i] -= m * w.delta[j];
+                w.increment[j] -= m * w.delta[i]
+            }
             s.q[i] -= m * v[j];
             s.q[j] -= m * v[i];
             w.entry(i, j, -h * m);
@@ -509,7 +546,15 @@ impl Circuit {
         for k in 1..v.len() {
             let mut r = s.f[k];
             if let Some(o) = old {
-                r += (s.q[k] - o.q[k]) * h;
+                r += if w.fine {
+                    (w.increment[k] - w.history[k]) * h
+                } else {
+                    (s.q[k] - o.q[k]) * h
+                };
+                if self.names[k].starts_with('@') {
+                    w.norm[k] +=
+                        (8. * f64::EPSILON * h * (s.q[k].abs() + o.q[k].abs())).min(1e-5) / 1e-8;
+                }
                 if trap {
                     r += o.f[k]
                 }
@@ -531,6 +576,10 @@ impl Circuit {
             f: vec![0.; n],
         });
         s.t = t;
+        if w.fine {
+            w.delta.fill(0.);
+            w.stats.fine += 1;
+        }
         let mut merit = self.stamp(&mut s, old, trap, w);
         for iteration in 0..45 {
             if merit < (if old.is_some() { 1e-8 } else { 1e-12 })
@@ -545,12 +594,18 @@ impl Circuit {
             }
             w.stats.newton += 1;
             w.solve(&self.names)?;
-            let start = s.x.clone();
+            let start = if w.fine { w.delta.clone() } else { s.x.clone() };
             let dx = w.rhs.clone();
             let mut lambda = 1.;
             loop {
                 for k in 1..n {
-                    s.x[k] = start[k] + lambda * dx[k]
+                    let u = start[k] + lambda * dx[k];
+                    if w.fine {
+                        w.delta[k] = u;
+                        s.x[k] = old.unwrap().x[k] + u
+                    } else {
+                        s.x[k] = u
+                    }
                 }
                 let next = self.stamp(&mut s, old, trap, w);
                 if next < merit || next < 1e-8 || lambda <= 1. / 256. {
@@ -561,11 +616,23 @@ impl Circuit {
                 lambda *= 0.5
             }
         }
-        Err(format!("E_NEWTON t={t:e} scaled={merit:e}"))
+        let k = (1..n)
+            .max_by(|&a, &b| {
+                (w.rhs[a].abs() / (1. + w.norm[a])).total_cmp(&(w.rhs[b].abs() / (1. + w.norm[b])))
+            })
+            .unwrap();
+        Err(format!(
+            "E_NEWTON t={t:e} scaled={merit:e} row={} residual={:e} scale={:e}",
+            self.names[k], w.rhs[k], w.norm[k]
+        ))
     }
     // L-stable, one-step TR-BDF2. Combine charge and flux histories,
     // never interpolate the voltage across a nonlinear capacitor.
     fn advance(&self, w: &mut Work, old: &State, end: f64, method: &str) -> Res<State> {
+        w.fine = end - old.t < 1e-12;
+        if w.fine {
+            w.history.fill(0.);
+        }
         if method != "trbdf2" {
             return self.step(w, Some(old), end, method == "trap");
         }
@@ -573,6 +640,11 @@ impl Circuit {
         let gamma = 2. - std::f64::consts::SQRT_2;
         let mut stage = self.step(w, Some(old), old.t + gamma * h, true)?;
         let ratio = (1. - gamma).powi(2) / (gamma * (2. - gamma));
+        if w.fine {
+            for (z, &x) in w.history.iter_mut().zip(&w.increment) {
+                *z = ratio * x
+            }
+        }
         for (q, a) in stage.q.iter_mut().zip(&old.q) {
             *q += ratio * (*q - a)
         }
@@ -595,6 +667,12 @@ impl Circuit {
         if min > max || stop > 1e4 || tol > 0.2 || min < stop * 1e-15 {
             return Err(invalid("duration, steps or tolerance"));
         }
+        let storage = match cfg.get("estimator").and_then(Value::as_str) {
+            None | Some("all") => false,
+            Some("storage") => true,
+            _ => return Err(invalid("estimator")),
+        };
+        let mut algebraic = 0_f64;
         let mut w = Work::new(self.names.len());
         let init = self.step(&mut w, None, 0., false)?;
         let mut states = vec![init];
@@ -626,6 +704,25 @@ impl Circuit {
                 let full = self.advance(&mut w, old, end, method)?;
                 let half = self.advance(&mut w, old, t + 0.5 * h, method)?;
                 let two = self.advance(&mut w, &half, end, method)?;
+                if !storage && h <= min * (1. + 1e-8) {
+                    let f = |i: usize| {
+                        (full.x[i] - two.x[i]).abs()
+                            / (abs + tol * full.x[i].abs().max(two.x[i].abs()))
+                    };
+                    let k = (1..full.x.len())
+                        .max_by(|&i, &j| f(i).total_cmp(&f(j)))
+                        .unwrap();
+                    if f(k) > (if trap { 3. } else { 1. }) {
+                        return Err(format!(
+                            "LTE row={} old={} full={} half={} ratio={}",
+                            self.names[k],
+                            old.x[k],
+                            full.x[k],
+                            two.x[k],
+                            f(k)
+                        ));
+                    }
+                }
                 let err = full
                     .x
                     .iter()
@@ -633,6 +730,27 @@ impl Circuit {
                     .map(|(x, y)| (x - y).abs() / (abs + tol * x.abs().max(y.abs())))
                     .fold(0., f64::max)
                     / (if trap { 3. } else { 1. });
+                let err = if storage {
+                    let mut worst = 0_f64;
+                    for e in &self.parts {
+                        let target = |s: &State| match e.law {
+                            Law::L(j, _) => Some(s.x[j]),
+                            Law::C(_) | Law::Nonlinear(_) => Some(s.x[e.p] - s.x[e.n]),
+                            Law::Body(_, _, tau) if tau > 0. => Some(s.x[e.p] - s.x[e.n]),
+                            _ => None,
+                        };
+                        if let (Some(x), Some(y)) = (target(&full), target(&two)) {
+                            worst = worst.max((x - y).abs() / (abs + tol * x.abs().max(y.abs())))
+                        }
+                    }
+                    let d = worst / (if trap { 3. } else { 1. });
+                    if d <= 1. {
+                        algebraic = algebraic.max(err)
+                    }
+                    d
+                } else {
+                    err
+                };
                 Ok((half, two, err))
             };
             let ratio = match trial() {
@@ -666,7 +784,7 @@ impl Circuit {
             h = (h * ratio).max(min);
         }
         let s = w.stats;
-        let diag = json!({"converged":true,"unknowns":self.names.len()-1,"steps":states.len()-1,"rejected":s.reject,"newton":s.newton,"retries":s.failure,"damping":s.backtrack,"scaled_residual":s.peak,"max_row_residual":s.raw,"normalized_lte":s.err,"min_s":s.tiny,"max_s":s.large,"events":hit,"sparse_hits":s.reuse,"method":method});
+        let diag = json!({"converged":true,"unknowns":self.names.len()-1,"steps":states.len()-1,"rejected":s.reject,"newton":s.newton,"retries":s.failure,"damping":s.backtrack,"scaled_residual":s.peak,"max_row_residual":s.raw,"normalized_lte":s.err,"min_s":s.tiny,"max_s":s.large,"events":hit,"storage_lte":storage,"all_state_lte_if_storage":algebraic,"increment_trials":s.fine,"sparse_hits":s.reuse,"method":method});
         Ok((states, diag))
     }
 }

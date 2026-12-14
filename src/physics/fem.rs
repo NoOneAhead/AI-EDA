@@ -12,6 +12,7 @@ use spade::{
 
 mod live;
 pub(super) mod loops;
+pub(super) mod volume;
 pub(super) use i_overlay::i_float::int::point::IntPoint as IP;
 pub(super) use live::Coupler;
 pub(super) fn outlines(d: &Design, l: usize, arcs: usize) -> Vec<Vec<IP>> {
