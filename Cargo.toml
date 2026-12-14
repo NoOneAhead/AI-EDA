@@ -1,6 +1,6 @@
 [package]
 name = "aieda"
-version = "0.18.0"
+version = "0.19.0"
 edition = "2024"
 rust-version = "1.88"
 publish = false
@@ -8,6 +8,8 @@ description = "Headless, constraint-driven PCB experiments for agents"
 
 [dependencies]
 earcutr = "0.5.0"
+spade = "=2.15.1"
+i_overlay = "=4.0.6"
 serde_json = "1"
 sha2 = "0.10"
 

@@ -6,17 +6,25 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::PI;
 mod annotate;
 mod dynamic;
+mod emc;
+mod fem;
 mod grid;
+mod ibis;
+mod interconnect;
 mod ir;
 mod line;
 mod mesh;
 mod multigrid;
 mod optimize;
+mod ports;
 mod power;
 mod reduce;
 mod returns;
+mod rf;
+mod section;
 mod signal;
 mod specimen;
+mod stack_search;
 mod thermal;
 #[derive(Default)]
 pub struct Cache {
@@ -159,16 +167,24 @@ impl Cache {
         }
         let m = ir::Material::load(q)?;
         let mut r = match op {
+            "touchstone" | "sparam" => rf::run(q)?,
+            "section_matrix" => section::run(q)?,
+            "multiport" | "decouple" => ports::run(q)?,
+            "ibis" => ibis::run(q)?,
             "materials" => m.report(q)?,
             "impedance" => self.lines.query(s.map(|s| &s.d), q)?,
             "sheet" | "plate" | "barrel" | "bars" | "network" => specimen::run(q, &m)?,
             _ => {
                 let snap = s.ok_or("E_MISSING load a board first")?;
                 match op {
+                    "fem" | "converge" => fem::run(&snap.d, q, &m)?,
                     "thermal" | "coupled" => thermal::run(&snap.d, q, &m)?,
                     "pair" => signal::pair(&snap.d, q, &m, &mut self.lines)?,
                     "signal" | "extract" => signal::run(&snap.d, q, &m, &mut self.lines)?,
                     "coupling" => signal::adjacent(&snap.d, q, &mut self.lines)?,
+                    "path" => interconnect::run(&snap.d, q, &m, &mut self.lines)?,
+                    "emc" => emc::run(&snap.d, q, &m)?,
+                    "stackup" => stack_search::run(&snap.d, q, &mut self.lines)?,
                     "return_path" => returns::run(&snap.d, q)?,
                     "pdn" => dynamic::pdn(&snap.d, q, &m)?,
                     "annotate" => annotate::run(snap, q, &m, &mut self.lines)?,
@@ -204,13 +220,32 @@ impl Cache {
         }
         r["trace"] = json!({"engine":env!("CARGO_PKG_VERSION"),"conditions":hash(&q.to_string()),"materials":m.digest,"design":s.map(|s|hash(&s.code)),"copper":s.map(|s|hash(&crate::fab::routes(&s.d)))});
         if q["detail"] == true {
-            r["request"] = q.clone()
+            r["request"] = q.clone();
+            if matches!(op, "ibis" | "touchstone") {
+                r["request"]["text"] = json!({"digest":hash(string(q,"text")?)})
+            }
         }
         r["compute_us"] = json!(start.elapsed().as_micros());
         Ok(r)
     }
 }
 pub fn cli(s: Option<&Snapshot>, arg: &str) -> V {
+    let input;
+    let arg = if arg == "-" {
+        use std::io::Read;
+        let mut s = String::new();
+        std::io::stdin()
+            .take(8_388_609)
+            .read_to_string(&mut s)
+            .map_err(|_| invalid("stdin"))?;
+        if s.len() > 8_388_608 {
+            return Err(invalid("input exceeds 8 MiB"));
+        }
+        input = s;
+        &input
+    } else {
+        arg
+    };
     let q = serde_json::from_str(arg).map_err(|e| format!("E_QUERY {e}"))?;
     Ok(Cache::default()
         .request(s, &q)

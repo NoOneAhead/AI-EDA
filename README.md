@@ -1,8 +1,22 @@
-# AI-EDA 0.18.0
+# AI-EDA 0.19.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.18.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.19.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+
+## 0.19 · 从 PCB 铜层到 SI、PI 与回流分析
+
+在解压根目录打开[离线物理审查页](output/v0.19.0/index.html)，按网络和位置查看六层 32 通道主板的 305 项原始中断、五组修改、端口收敛、F405 时域曲线及测量缺口。使用 PowerShell 7 可直接在板源上计算。
+
+```powershell
+./dist/aieda.exe physics examples/f405.board '{"op":"path","from":"U1.PA5","to":"J4.3","series":["R2"],"plating_um":20}'
+./dist/aieda.exe physics examples/f405.board '{"op":"path","from":"U1.PA11","to":"J1.3","pair":{"from":"U1.PA12","to":"J1.4"},"plating_um":20}'
+./dist/aieda.exe physics output/v0.19.0/cluster/E/system.board '{"op":"emc","ground":"GND","budget_ohm":1,"hz":[1e6,1e7,1e8],"pitch_um":100}'
+```
+
+- [求解架构与模型等级](docs/architecture-019.md)和[CLI、MCP 请求](docs/protocol-019.md)覆盖分段互连、二维多导体截面、受限 Touchstone 与 IBIS、频域多端口供电、去耦筛选、三角元直流计算与分支复验。
+- [主板、F405、4/8 路采集器与 15 个试件](docs/boards-019.md)记录修改与代价。主板 E 将中断从 305 项降至 141 项，最差供电压降增加约 9.55 µV，仍有装配和制造未知项。
+- [独立验证、失败清单、性能及复现](docs/validation-019.md)保留冻结结果 248/260、S2P 端口顺序复核 36/36 和截面网格对照 2/3。所有结果为软件计算或工程筛查，尚无实测、板厂确认或 EMC 认证。
 
 ## 0.18 · PCB 自动布局、增量布线与物理优化
 

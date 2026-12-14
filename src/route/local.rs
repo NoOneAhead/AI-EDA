@@ -87,6 +87,35 @@ pub(super) fn direct(b: &Board) -> BTreeMap<String, Route> {
     routes
 }
 
+// Search exclusions are scoped to a net and a signal layer. They can add
+// obstacles but cannot suppress a clearance rule or authorize existing tracks.
+type Exclusions = BTreeMap<String, Vec<(Shape, Layer, i32)>>;
+pub(super) fn exclusions(b: &Board) -> Res<Exclusions> {
+    let mut out = BTreeMap::<String, Vec<_>>::new();
+    if let Some(xs) = b.partitions.get("avoid") {
+        for v in xs
+            .as_array()
+            .filter(|a| a.len() <= 512)
+            .ok_or("E_PARTITION avoid array")?
+        {
+            let (name, l, x, y, diameter): (String, usize, i32, i32, i32) =
+                serde_json::from_value(v.clone()).map_err(|_| "E_PARTITION avoidance disk")?;
+            if !b.nets.contains_key(&name)
+                || !b.stack.signals.contains(&l)
+                || !(0..=b.size.0).contains(&x)
+                || !(0..=b.size.1).contains(&y)
+                || !(2..=10000).contains(&diameter)
+            {
+                return Err("E_PARTITION exclusion bounds".into());
+            }
+            let gap = b.gap_on(&name, l);
+            out.entry(name)
+                .or_default()
+                .push((Shape::circle(Pt(x, y), diameter), l, gap));
+        }
+    }
+    Ok(out)
+}
 // Solve an ordinary child once. No tracks, drill coordinates or pass flags are
 // read from the declaration. Refill all planes and re-extract global connectivity.
 pub(super) fn translate(b: &Board) -> Res<BTreeMap<String, Route>> {
@@ -146,6 +175,12 @@ pub(super) fn translate(b: &Board) -> Res<BTreeMap<String, Route>> {
                 crate::check::via(b, p)?;
                 dst.vias.push(p)
             }
+        }
+    }
+    for n in exclusions(b)?.keys() {
+        result.remove(n);
+        for other in b.constraints.related(n) {
+            result.remove(other);
         }
     }
     Ok(result)

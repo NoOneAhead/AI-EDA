@@ -160,3 +160,128 @@ fn joint_escape_requires_two_real_lanes() {
     assert!(s.d.routes["P"].vias.is_empty() && s.d.routes["N"].vias.is_empty());
     assert!(Snapshot::build(src.replace("path P,N", "path P"), None).is_err());
 }
+
+#[test]
+fn em_nonreciprocal_touchstone_and_no_extrapolation() {
+    let mut q = json!({"op":"touchstone","text":"# GHz S RI R 50\n1 0 0 .8 0 .1 0 0 0\n2 0 0 .6 0 .2 0 0 0","ports":2,"hz":[1.5e9],"detail":true,"format":"MA","convert":true});
+    let r = rf::run(&q).unwrap();
+    assert!((r["s"][0][1][0][0].as_f64().unwrap() - 0.7).abs() < 1e-10);
+    assert_eq!(r["passive_samples"], true);
+    q["hz"] = json!([3e9]);
+    assert!(rf::run(&q).is_err());
+    q["hz"] = json!([1e9]);
+    q["map"] = json!([1, 1]);
+    assert!(rf::run(&q).is_err());
+}
+#[test]
+fn em_nonpassive_and_singular_port() {
+    let mut q =
+        json!({"op":"touchstone","text":"# GHz S RI R 50\n1 1.5 0","ports":1,"detail":true});
+    assert_eq!(rf::run(&q).unwrap()["passive_samples"], false);
+    q["text"] = json!("# MHz S RI R 50\n1 1 0");
+    q["convert"] = json!(true);
+    assert!(rf::run(&q).is_err())
+}
+#[test]
+fn em_prbs_and_network() {
+    let q = json!({"op":"sparam","chain":[{"kind":"series","r_ohm":50}],"hz":(0..65).map(|i|1e8*i as f64).collect::<Vec<_>>(),"z0":50,"time":true,"rise_s":4e-10,"ui_s":1e-9});
+    let r = rf::run(&q).unwrap();
+    assert!((num(&r["time"], "dc_v").unwrap() - 1. / 3.).abs() < 1e-12);
+    // Transmitter-referenced sampling. The filtered edge is centred at
+    // 4*sigma=624 ps, later than 0.5 UI for 1 ns, earlier for 2 ns.
+    assert!(num(&r["time"]["eye"], "center_opening_v").unwrap() < 0.);
+    let mut slow = q;
+    slow["ui_s"] = json!(2e-9);
+    assert!(num(&rf::run(&slow).unwrap()["time"]["eye"], "center_opening_v").unwrap() > 0.2);
+}
+#[test]
+fn em_maxwell_signs() {
+    let mut q = json!({"width_um":400,"height_um":120,"er":3.8,"pitch_um":10,"detail":true,"traces":[{"x_um":100,"width_um":60},{"x_um":240,"width_um":60}]});
+    let v = section::run(&q).unwrap();
+    assert!(v["c_f_m"][0][1].as_f64().unwrap() < 0. && v["l_h_m"][0][1].as_f64().unwrap() > 0.);
+    assert!(v["odd"]["z_ohm"].as_f64() < v["even"]["z_ohm"].as_f64());
+    q["traces"][1]["x_um"] = json!(120);
+    assert!(section::run(&q).is_err());
+}
+#[test]
+fn em_reject_unphysical_ports() {
+    let mut q = json!({"op":"multiport","r_ohm":[[1,2],[2,1]],"l_h":[[0,0],[0,0]],"hz":[10]});
+    assert!(ports::run(&q).is_err());
+    q["r_ohm"] = json!([[1, 0], [0, 1]]);
+    q["valid_to_hz"] = json!(8);
+    assert!(ports::run(&q).is_err())
+}
+#[test]
+fn em_peak_at_boundary_is_censored() {
+    let q = json!({"op":"multiport","r_ohm":[[0.01]],"l_h":[[1e-9]],"hz":[1e5,1e6,1e7],"valid_to_hz":1e7,"extend":true,"refine":3});
+    let v = ports::run(&q).unwrap();
+    assert_eq!(v["edge_limited"], true);
+    assert_eq!(v["interior_peaks"], json!([]));
+}
+#[test]
+fn em_fixed_contact_refinement_and_conservation() {
+    let d = board();
+    let mut q = supply();
+    q["op"] = json!("converge");
+    q["pitches_um"] = json!([1200, 800, 600]);
+    q["detail"] = json!(true);
+    let mut c = Cache::default();
+    let r = c.request(Some(&d), &q).unwrap();
+    assert_eq!(r["coarser"].as_array().unwrap().len(), 2);
+    assert!(num(&r["numeric"], "balance_w").unwrap() < 1e-8);
+    q["pitches_um"] = json!([1200, 800, 800]);
+    assert!(c.request(Some(&d), &q).is_err());
+    q["pitches_um"] = json!([900, 800, 700]);
+    q["port_diameter_um"] = json!(9000);
+    assert!(c.request(Some(&d), &q).is_err())
+}
+#[test]
+fn em_reject_ibis_selector_or_missing_corner() {
+    let q = json!({"component":"ABC","pin":"1","model":"other","corner":"min","text":"[IBIS Ver] 3.2\n[Component] ABC\n[Pin]\n1 X in\n[Model] other\nModel_type Input\nC_comp 1p 1p 1p\n[End]"});
+    assert!(ibis::run(&q).is_err());
+}
+#[test]
+fn em_ordered_series_path() {
+    let d = Snapshot::build(include_str!("../../examples/f405.board").into(), None).unwrap();
+    let mut q = json!({"op":"path","from":"U1.PA5","to":"J4.3","series":["R2"],"detail":true,"plating_um":20});
+    let mut c = Cache::default();
+    let r = c.request(Some(&d), &q).unwrap();
+    assert!(
+        r["path"]["pieces"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v["part"] == "R2" && v["ohm"] == 33.)
+    );
+    q["series"] = json!(["R35"]);
+    assert!(c.request(Some(&d), &q).is_err())
+}
+
+#[test]
+fn em_unequal_odd_legs_preserve_sample_passivity() {
+    let d = Snapshot::build(include_str!("../../examples/f405.board").into(), None).unwrap();
+    let q = json!({"op":"path","from":"U1.PA11","to":"J1.3","pair":{"from":"U1.PA12","to":"J1.4"},"plating_um":20,"hz":[0,1e8,1e9,2e9],"z0":50});
+    let r = Cache::default().request(Some(&d), &q).unwrap();
+    assert_eq!(r["four_port"]["passive_samples"], true);
+    assert!(pos(&r["metrics"], "uncoupled_um").unwrap() > 0.);
+    assert!(pos(&r["metrics"], "scd21_proxy").unwrap() > 0.);
+}
+#[test]
+fn em_all_interruptions_survive_screening() {
+    let d = Snapshot::build(include_str!("../../examples/f405.board").into(), None).unwrap();
+    let mut c = Cache::default();
+    let q = json!({"op":"emc","hz":[1e6,1e8],"ground":"GND","budget_ohm":0.5,"detail":true});
+    let r = c.request(Some(&d), &q).unwrap();
+    let rows = r["cuts"].as_array().unwrap();
+    assert_eq!(
+        rows.len(),
+        r["metrics"]["all_interruptions"].as_u64().unwrap() as usize
+    );
+    for p in rows {
+        if p["ac_model_available"] == true {
+            assert!(p["peak_ohm"].is_number());
+        } else {
+            assert!(p["within_budget"].is_null())
+        }
+    }
+}

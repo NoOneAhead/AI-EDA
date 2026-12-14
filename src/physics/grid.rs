@@ -86,7 +86,7 @@ impl Grid {
     pub fn export(&self) -> Value {
         json!({"edges":self.edges.iter().map(|e|json!([e.a,e.b,e.g])).collect::<Vec<_>>(),"shunt":self.shunt,"rhs":self.rhs,"fixed":self.fixed})
     }
-    fn factor(&self) -> Res<Factor> {
+    fn factor(&self, fem: bool) -> Res<Factor> {
         let n = self.shunt.len();
         if n == 0 || n > 1_200_000 || self.edges.len() > 4_000_000 {
             return Err("E_LIMIT field order".into());
@@ -102,7 +102,7 @@ impl Grid {
             i
         }
         for &Link { a, b, g } in &self.edges {
-            if g <= 0. || !g.is_finite() {
+            if (!fem && g <= 0.) || !g.is_finite() {
                 return Err("E_RANGE conductance".into());
             }
             let i = root(&mut canonical, a);
@@ -139,10 +139,25 @@ impl Grid {
             }
             ptr.push(lower.len());
         }
+        // P1 stiffness matrices may have positive off-diagonals near constrained
+        // boundaries. Build IC on the graph of positive links, preserving the
+        // full symmetric Galerkin operator in d/lower for residuals and PCG.
         let mut l = lower.clone();
+        let mut pre = d.clone();
+        if fem {
+            for &Link { a, b, g } in &self.edges {
+                if g < 0. {
+                    pre[a] -= g;
+                    pre[b] -= g;
+                }
+            }
+            for e in &mut l {
+                e.v = e.v.min(0.);
+            }
+        }
         let mut inv = vec![0.; n];
         for i in 0..n {
-            let mut v = d[i];
+            let mut v = pre[i];
             for k in ptr[i]..ptr[i + 1] {
                 let j = l[k].j;
                 let mut val = l[k].v;
@@ -176,14 +191,17 @@ impl Grid {
         })
     }
     pub fn solve(&self, warm: Option<&[f64]>, tol: f64, limit: usize) -> Res<Solution> {
-        self.iterate(&self.factor()?, warm, tol, limit)
+        self.iterate(&self.factor(false)?, warm, tol, limit)
     }
     pub fn cache(&self) -> Res<Cached> {
+        self.precondition(false)
+    }
+    pub fn precondition(&self, fem: bool) -> Res<Cached> {
         Ok(Cached {
             edges: self.edges.clone(),
             fixed: self.fixed.clone(),
             shunt: self.shunt.clone(),
-            factor: self.factor()?,
+            factor: self.factor(fem)?,
         })
     }
     pub fn cached(

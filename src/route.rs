@@ -106,7 +106,14 @@ impl<'a> Grid<'a> {
             })
             .collect();
         let gap = b.gap(name);
-        let mut occupied = vec![];
+        let mut occupied = if b.partitions.get("avoid").is_some() {
+            local::exclusions(b)
+                .unwrap_or_default()
+                .remove(name)
+                .unwrap_or_default()
+        } else {
+            vec![]
+        };
         for (place, s) in &b.constraints.keep {
             if !place {
                 occupied.push((*s, ALL, gap))
@@ -1233,6 +1240,9 @@ pub(crate) fn seeded(
 ) -> Res<Design> {
     crate::job::spend("pcb")?;
     let start = std::time::Instant::now();
+    if b.partitions.get("avoid").is_some() {
+        local::exclusions(&b)?;
+    }
     let prev = prev.filter(|d| d.board.partitions == b.partitions);
     let mut done = prev.map(|p| retain(&b, p)).unwrap_or(seeds);
     timing["seeded_nets"] = serde_json::json!(done.len());

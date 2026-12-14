@@ -1,0 +1,21 @@
+board plane = rect(50mm,30mm) | layers(6)
+rules grid=0.125mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm angles=45 strategy=balanced
+layer L1 signal ref=L2
+layer L2 ground net=GND
+layer L3 signal ref=L2 width=0.2mm
+layer L4 ground net=GND
+layer L5 power net=PWR
+layer L6 signal ref=L5
+dielectric L1 thickness=0.18mm er=4.2
+dielectric L2 thickness=0.25mm er=4.2
+dielectric L3 thickness=0.53mm er=4.2
+dielectric L4 thickness=0.25mm er=4.2
+dielectric L5 thickness=0.18mm er=4.2
+G0 = part("TP") | at(5mm,12mm)
+G1 = part("TP") | at(45mm,12mm)
+P0 = part("TP") | at(5mm,15mm)
+P1 = part("TP") | at(45mm,15mm)
+P2 = part("TP") | at(25.0mm,15mm)
+G2 = part("TP") | at(25.0mm,12mm)
+net GND = [G0.1,G1.1,G2.1]
+net PWR = [P0.1,P1.1,P2.1]

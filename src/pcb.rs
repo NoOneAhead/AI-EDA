@@ -216,6 +216,43 @@ fn branch(old: &Snapshot, x: &Value) -> Res<Snapshot> {
         return old.edit(edits);
     }
 
+    if let Some(disks) = x.get("avoid") {
+        let mut b = old.d.board.clone();
+        if !b.partitions.is_object() {
+            return Err("E_PARTITION no reusable child".into());
+        }
+        let more = disks
+            .as_array()
+            .filter(|v| !v.is_empty())
+            .ok_or("E_PARTITION avoidance disks")?;
+        let mut prior = b.partitions["avoid"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
+        prior.extend_from_slice(more);
+        b.partitions["avoid"] = json!(prior);
+        let (base, _) = old
+            .code
+            .rsplit_once("\npartition ")
+            .ok_or("E_PARTITION source")?;
+        if old
+            .code
+            .lines()
+            .last()
+            .is_none_or(|s| !s.starts_with("partition "))
+        {
+            return Err("E_PARTITION final declaration required".into());
+        }
+        let code = format!("{base}\npartition {}\n", b.partitions);
+        let mut d = route::solve(b, None)?;
+        d.reused = d
+            .routes
+            .iter()
+            .filter(|(n, r)| old.d.routes[*n] == **r)
+            .count();
+        d.work.mode = "local";
+        return Ok(Snapshot { d, code });
+    }
     let nets = names(x, "reroute")?;
     if nets.is_empty() {
         return Err("E_PCB edits or reroute".into());
@@ -298,7 +335,7 @@ pub(crate) fn run(old: &Rc<Snapshot>, q: &Value) -> Res<(Value, Option<Rc<Snapsh
             return Ok((space::query(old, q)?, None));
         }
         "power" | "return_path" | "impedance" | "pair" | "coupling" | "signal" | "pdn"
-        | "thermal" | "coupled" => {
+        | "thermal" | "coupled" | "fem" | "converge" | "path" | "emc" => {
             return Ok((
                 crate::physics::Cache::default().request(Some(old), q)?,
                 None,

@@ -173,7 +173,9 @@ def package(dest):
     if evidence != actual:
         raise ValueError('unexpected family files ' + str(actual ^ evidence))
     patterns.extend((root / p).as_posix() for p in sorted(evidence))
+    current_engine = engine
     root = Path('output/v0.18.0')
+    engine = 'c12d20f4fa7bb8c1db92ce703a8d5ba24e1ac69e2bc25e424c6349b0ab810832'
     assert read('bench.json')['current']['engine']==engine==read('cases.json')['engine']==read('edits.json')['engine']
     assert read('bench.json')['previous']['engine']==historical
     assert read('cases.json')['total']==read('cases.json')['passed']>=200
@@ -205,6 +207,20 @@ def package(dest):
     if {x.relative_to(ROOT/root).as_posix()for x in (ROOT/root).rglob('*') if x.is_file()}!=artifacts:
         raise ValueError('Unexpected physical verification files')
     patterns.extend((root/p).as_posix()for p in sorted(artifacts))
+    root = Path('output/v0.19.0')
+    manifest = read('inventory.json')
+    assert manifest['engine'] == current_engine == read('bench.json')['engine']
+    assert read('verification.json')['rust_release'] >= 184 and read('verification.json')['old_targeted'] == 238
+    assert read('verification.json')['open_numeric'] == ['galerkin-20um']
+    assert len(read('cluster/tracking.json')) == 305 and len(read('coupons/index.json')) == 15
+    assert set(manifest['files']) | {'inventory.json'} == {
+        p.relative_to(ROOT/root).as_posix() for p in (ROOT/root).rglob('*') if p.is_file()}
+    for name, expected in manifest['files'].items():
+        if Path(name).is_absolute() or '..' in Path(name).parts:
+            raise ValueError(name)
+        assert hashlib.sha256((ROOT/root/name).read_bytes()).hexdigest() == expected
+        patterns.append((root/name).as_posix())
+    patterns.extend(['output/v0.19.0/inventory.json','experiments/*_019.py','examples/em19/oracles.json'])
     for pattern in patterns:
         paths = list(ROOT.glob(pattern))
         if not paths:
@@ -242,6 +258,21 @@ def smoke(archive, work):
 
     exe = bundle / BIN
     assert run(exe, '-V').decode().strip() == 'aieda ' + VERSION
+    em = bundle / 'output/v0.19.0'
+    def field(q):
+        return json.loads(run(exe, 'field', json.dumps(q)))
+    path = dict(op='path', plating_um=20, series=['R2'], to='J4.3')
+    path['from'] = 'U1.PA5'
+    response = json.loads(run(exe,'physics',bundle/'examples/f405.board',json.dumps(path)))
+    assert response['metrics']['length_um'] > 30000 and response['status']=='computed'
+    coupon = em/'coupons/slot/input.board'
+    assert json.loads(run(exe,'physics',coupon,json.dumps(dict(op='emc',ground='GND',hz=[1e6],budget_ohm=1))))['metrics']['selected'] > 0
+    plane = json.loads((em/'coupons/plane/analysis.json').read_bytes())
+    assert json.loads(run(exe,'physics',em/'coupons/plane/input.board',json.dumps(plane['dc']['request'])))['metrics'] == plane['dc']['metrics']
+    assert field(dict(op='touchstone',text='# MHz S RI R 50\n10 0 0 1 0 1 0 0 0',ports=2))['passive_samples']
+    assert field(dict(op='multiport',r_ohm=[[0.01]],l_h=[[2e-9]],hz=[1e6,1e7]))['edge_limited']
+    assert field(dict(op='section_matrix',width_um=200,height_um=100,pitch_um=10,er=4,traces=[dict(x_um=0,width_um=200)]))['metrics']['energy_relative']<1e-6
+    print('Portable segmented SCK, slot, FEM, S2P, multiport and Maxwell checks passed')
     names = json.loads(run(exe, 'catalog', 'list'))['devices']
     for mpn in names:
         assert json.loads(run(exe, 'catalog', mpn))['mpn'] == mpn
