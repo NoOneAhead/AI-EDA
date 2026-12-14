@@ -1,0 +1,26 @@
+{
+  "kind": "mlcc",
+  "technology": "C1210",
+  "source": "https://www.ti.com/lit/ug/sluucg9/sluucg9.pdf SLUUCG9 Oct 2021 table 5-1 p.6",
+  "sources": [
+    "https://www.ti.com/lit/ug/sluucg9/sluucg9.pdf SLUUCG9 Oct 2021 table 5-1 p.6",
+    "Engineering land pattern for nominal case; dimensions and effective capacitance need manufacturer review"
+  ],
+  "revision": "1.0.0",
+  "pages": "SLUUCG9 table 5-1, underlying component entries linked",
+  "scope": "inherited v0.20, vendor BOM and engineering envelope. Check original tolerance and test conditions.",
+  "method": "projection from sealed power library",
+  "component_sha256": "cd66f84e08a7e757a05832965cc73ec1b07a02e70a04d21bfd8d0ef866bc296b",
+  "parameters": {
+    "value": "4.7uF",
+    "rated_v": 50,
+    "cap_f": 4.7e-06,
+    "effective_f": null,
+    "dielectric": "X7R",
+    "tolerance": 0.1
+  },
+  "geometry": "chip(3.1mm,1.3mm,2.8mm,3.5mm,2.8mm)",
+  "qualified": false,
+  "mpn": "GRM32ER71H475KA88L",
+  "format": 1
+}

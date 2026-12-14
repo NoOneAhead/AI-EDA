@@ -5,6 +5,7 @@ use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::PI;
 mod annotate;
+pub(crate) mod copper;
 mod dynamic;
 mod emc;
 mod energy;

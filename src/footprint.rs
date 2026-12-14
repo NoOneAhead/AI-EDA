@@ -3,6 +3,7 @@ use crate::model::*;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Family {
+    Lands(Vec<(Pt, Pt)>),
     Dual,
     Quad,
     Sot,
@@ -76,6 +77,35 @@ impl Pattern {
             }
             Ok(a)
         };
+        if family == "lands" && !reverse {
+            let list = v
+                .iter()
+                .map(|row| {
+                    let data = row
+                        .split_whitespace()
+                        .map(|x| x.parse::<i32>().map_err(|_| err))
+                        .collect::<Result<Vec<_>, _>>()?;
+                    let [x, y, w, h]: [i32; 4] = data.try_into().map_err(|_| err)?;
+                    if x.unsigned_abs() > 50000
+                        || y.unsigned_abs() > 50000
+                        || !(100..=50000).contains(&w)
+                        || !(100..=50000).contains(&h)
+                        || w % 2 != 0
+                        || h % 2 != 0
+                    {
+                        return Err(err);
+                    }
+                    Ok((Pt(x, y), Pt(w, h)))
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            if !(2..=512).contains(&list.len()) {
+                return Err(err.into());
+            }
+            let mut p = builtin("SOIC8").unwrap();
+            p.count = list.len() as i32;
+            p.family = Family::Lands(list);
+            return Ok(p);
+        }
         if family == "bga" && v.len() == 4 {
             let rows = v[0].parse::<i32>().map_err(|_| err)?;
             let cols = v[1].parse::<i32>().map_err(|_| err)?;
@@ -221,6 +251,9 @@ impl Pattern {
     pub fn count(&self) -> usize {
         self.count as usize + usize::from(self.exposed > 0)
     }
+    pub fn explicit_lands(&self) -> bool {
+        matches!(self.family, Family::Lands(_))
+    }
     pub fn drilled(&self) -> bool {
         self.drill != 0
     }
@@ -230,6 +263,7 @@ impl Pattern {
     fn pins(&self) -> Vec<(Pt, Pt)> {
         let mut out = Vec::new();
         let n = match self.family {
+            Family::Lands(ref sites) => return sites.clone(),
             Family::Array => {
                 let rows = self.span;
                 let cols = self.count / rows;

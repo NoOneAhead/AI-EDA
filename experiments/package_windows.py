@@ -27,7 +27,7 @@ BIN = Path('dist/aieda.exe')
 
 
 def package(dest):
-    binary = (ROOT / 'target/release/aieda.exe').read_bytes()
+    binary = Path(os.getenv('AIEDA_PACKAGE_EXE', ROOT / 'target/release/aieda.exe')).read_bytes()
     pe, = struct.unpack_from('<I', binary, 60)
     if binary[pe:pe+6] != b'PE\0\0\x64\x86':
         raise ValueError('Expected x86-64 PE executable')
@@ -277,7 +277,7 @@ def package(dest):
                      'library/hdi/index.json','library/hdi/index.sha256','knowledge/data22/*.json'])
     root = Path('output/v0.23.0')
     manifest = read('inventory.json')
-    assert current_engine == manifest['engine'] == read('cases.json')['engine']
+    assert '954aab46f0e5590a80dca399012ee18fe3b95065928ddc2937f69d8e5609d443' == manifest['engine'] == read('cases.json')['engine']
     assert read('freeze-before.json') == read('freeze-after.json')
     assert not read('cases.json')['failures'] and read('cases.json')['total'] >= 300
     assert read('regression21.json')['passed']==468 and not read('regression22.json')['failures']
@@ -288,6 +288,20 @@ def package(dest):
         patterns.append((root/name).as_posix())
     patterns.extend(['output/v0.23.0/inventory.json','examples/route23/*.json','experiments/*_023.py',
                      'library/hdi/parts23.json','library/hdi/parts23.sha256','knowledge/data23/*.json'])
+    root = Path('output/v0.24.0')
+    manifest = read('inventory.json')
+    assert current_engine == manifest['engine'] == read('cases.json')['engine'] == read('bench.json')['engine']
+    assert read('freeze-before.json') == read('freeze-after.json')
+    assert not read('cases.json')['failures'] and read('cases.json')['total']>=300
+    assert not read('regression23.json')['failures'] and read('regression23.json')['total']==523
+    assert read('A/envelope.json')['passing']==36 and read('holdout.json')['ok']
+    assert sorted(manifest['files']) == sorted(p.relative_to(ROOT/root).as_posix() for p in (ROOT/root).rglob('*') if p.is_file() and p.name!='inventory.json')
+    for name, expected in manifest['files'].items():
+        assert not Path(name).is_absolute() and '..' not in Path(name).parts and not any(c in name for c in '*?[:')
+        assert hashlib.sha256((ROOT/root/name).read_bytes()).hexdigest()==expected
+        patterns.append((root/name).as_posix())
+    patterns.extend(['output/v0.24.0/inventory.json','examples/power24/*.json','examples/power24/*.board',
+                     'library/power/models24/*.json','library/power/models24/*.sha256','experiments/*_024.py'])
     for pattern in patterns:
         paths = list(ROOT.glob(pattern))
         if not paths:
@@ -356,6 +370,24 @@ def smoke(archive, work):
         for name,digest in json.loads((dest/'manifest.json').read_bytes()).items():
             assert hashlib.sha256((dest/name).read_bytes()).hexdigest()==digest
     print('Six native routes and all Gerber and drill files replayed from isolated archive')
+    root24=bundle/'output/v0.24.0'
+    for k in 'ABCDEF':
+        dest=work/('power24-'+k)
+        q=bundle/'examples/power24'/(k+'.json')
+        v=json.loads(run(exe,'hdi',q,'--out',dest))
+        ref=json.loads((root24/k/'report.json').read_bytes())
+        assert v['ok'] and not v['qualified'] and v['revision']==ref['revision']
+        assert v['junction_c'] is None and all(a['numeric']['converged'] for a in v['results'])
+        if k=='A':
+            rows=json.loads((root24/k/'envelope.json').read_bytes())['rows']
+            assert len(v['results'])==len(rows)==36
+            assert all(a['metrics']==b['metrics'] for a,b in zip(v['results'],rows))
+        else:
+            assert v['results'][0]['metrics']==ref['summary']['metrics']
+        assert (dest/'manifest.json').read_bytes()==(root24/k/'cam/manifest.json').read_bytes()
+        for name,digest in json.loads((dest/'manifest.json').read_bytes())['sha256'].items():
+            assert hashlib.sha256((dest/name).read_bytes()).hexdigest()==digest
+    print('Six power boards, p06 envelope, switched holdout, thermal and CAM replay passed')
     root21 = bundle / 'output/v0.21.0'
     def component(**q):
         return json.loads(run(exe, 'component', json.dumps(q)))

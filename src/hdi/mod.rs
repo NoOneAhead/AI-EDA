@@ -1,13 +1,13 @@
 //! Layered HDI domain. All lengths in integer micrometres. A barrel never means ALL.
-mod board;
+pub(crate) mod board;
 mod pair;
 mod rules;
 mod session;
 pub use session::Session;
-mod cam;
+pub(crate) mod cam;
 mod physics;
 mod route;
-mod stack;
+pub(crate) mod stack;
 use crate::{
     fab::hash,
     model::{Pt, Res, Shape},
@@ -94,6 +94,12 @@ pub fn cli(arg: &str, out: Option<&Path>) -> V {
 }
 pub fn query(q: &Value, out: Option<&Path>) -> V {
     let op = q["op"].as_str().unwrap_or("solve");
+    if matches!(
+        op,
+        "power_board" | "power_optimize" | "conductor" | "switching" | "power_model"
+    ) {
+        return crate::physics::copper::run(q, out);
+    }
     if op == "patch" {
         return Ok(session::compact(
             session::patch(q, &q["previous"], out)?,
@@ -191,4 +197,22 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
         v["revision"] = json!(session::digest(&v))
     }
     Ok(v)
+}
+
+pub(crate) fn physical(q: &Value) -> Res<crate::engine::Snapshot> {
+    require(
+        q.get("reinforce").is_none(),
+        "reinforce declared on board source only",
+    )?;
+    let lib = library()?;
+    let board = Board::compile(parse(&q["board"])?, &lib)?;
+    let r = route::execute(
+        &json!({"op":"solve","solver":q["solver"],"detail":true}),
+        Board::compile(board.d.clone(), &lib)?,
+        &lib,
+        None,
+    )?;
+    require(r["ok"] == true, "open HDI copper")?;
+    let runs: Vec<Run> = parse(&r["routes"])?;
+    crate::physics::copper::from_hdi(&board, &runs)
 }

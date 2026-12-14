@@ -213,6 +213,7 @@ impl Route {
 }
 #[derive(Clone, Debug, Default)]
 pub struct Work {
+    pub physical: Option<std::sync::Arc<crate::physics::copper::Copper>>,
     pub improved: usize,
     pub cached_zones: usize,
     pub plane_taps: usize,

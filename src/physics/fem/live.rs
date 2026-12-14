@@ -182,6 +182,8 @@ fn centroid(p: [Xy; 3]) -> Pt {
 }
 #[derive(Default)]
 struct Account {
+    sharing: Vec<Value>,
+    flux: Vec<Value>,
     sheet: f64,
     via: f64,
     contact: f64,
@@ -216,11 +218,44 @@ impl Coupler {
             return Err(invalid("h_um"));
         }
         let mut seen = 0;
+        let mut groups = BTreeMap::<String, Vec<(String, f64)>>::new();
+        if q.get("contacts").is_some() {
+            let mut used = BTreeSet::new();
+            for z in list(q, "contacts", 64)? {
+                let p = ir::port(b, string(z, "port")?)?;
+                if !w
+                    .links
+                    .get(&p.net)
+                    .is_some_and(|v| v.iter().any(|x| x.a == p.id || x.b == p.id))
+                {
+                    return Err(invalid("unused contact group"));
+                }
+                let mut nodes = vec![];
+                for term in list(z, "pins", 128)? {
+                    let site = ir::port(b, string(term, "id")?)?;
+                    if site.net != p.net || !used.insert(site.id.clone()) {
+                        return Err(invalid("cross-net or repeated terminal"));
+                    }
+                    nodes.push((site.id.clone(), pos(term, "ohm")?));
+                }
+                if !nodes.iter().any(|v| v.0 == p.id) {
+                    return Err(invalid("group representative"));
+                }
+                groups.insert(p.id.clone(), nodes);
+            }
+        }
         for (net, flows) in &w.links {
-            let pins = flows
+            let mut pins = flows
                 .iter()
                 .flat_map(|x| [x.a.clone(), x.b.clone()])
                 .collect::<BTreeSet<_>>();
+            let sets = groups
+                .iter()
+                .filter(|(id, _)| pins.contains(*id))
+                .collect::<Vec<_>>();
+            for (_, a) in &sets {
+                pins.extend(a.iter().map(|(k, _)| k.clone()))
+            }
             if self
                 .meshes
                 .get(net)
@@ -272,15 +307,35 @@ impl Coupler {
             }
             let reference = mesh.ports[&flows[0].a];
             let (mut sys, idle) = mesh.weighted(b, &|i| rh[i], &barrels, reference)?;
+            let mut bonds = vec![];
+            let mut injection = mesh.ports.clone();
+            for (id, entries) in sets {
+                let j = sys.rhs.len();
+                sys.rhs.push(0.);
+                sys.shunt.push(0.);
+                sys.fixed.push(None);
+                injection.insert(id.clone(), j);
+                for (port, ohm) in entries {
+                    let i = mesh.ports[port];
+                    sys.edge(i, j, 1. / ohm);
+                    bonds.push((id, port, i, j, *ohm));
+                }
+            }
             for x in flows {
-                sys.rhs[mesh.ports[&x.a]] += x.amps;
-                sys.rhs[mesh.ports[&x.b]] -= x.amps;
+                sys.rhs[injection[&x.a]] += x.amps;
+                sys.rhs[injection[&x.b]] -= x.amps;
             }
             let total = sys.rhs.iter().sum::<f64>();
             if total.abs() > 1e-10 {
                 return Err("E_BALANCE net injection".into());
             }
-            let r = sys.solve_fem(self.warm.get(net).map(Vec::as_slice), 1e-10)?;
+            let r = sys.solve_fem(
+                self.warm
+                    .get(net)
+                    .filter(|x| x.len() == sys.rhs.len())
+                    .map(Vec::as_slice),
+                1e-10,
+            )?;
             let mut kcl = -sys.rhs[reference];
             for e in &sys.edges {
                 if e.a == reference || e.b == reference {
@@ -313,6 +368,20 @@ impl Coupler {
                 a.sheet += loss;
                 watts += loss;
                 let j = grad / rho;
+                if q["flux"] == true
+                    && q.get("flux_net").is_none_or(|k| k == net)
+                    && a.flux.len() < count(q, "flux_limit", 100000, 350000)?
+                {
+                    a.flux.push(json!([
+                        net,
+                        z.layer,
+                        pt.0,
+                        pt.1,
+                        j,
+                        (v[0] + v[1] + v[2]) / 3.,
+                        loss
+                    ]));
+                }
                 let cell = cells
                     .entry((z.layer, pt.0 / 1000, pt.1 / 1000))
                     .or_default();
@@ -345,8 +414,16 @@ impl Coupler {
                         .push(json!([net, pt.0, pt.1, l - 1, l, current, loss]))
                 }
             }
+            for (id, port, i, j, ohm) in bonds {
+                let current = (r.x[j] - r.x[i]) / ohm;
+                let loss = current * current * ohm;
+                a.current.push(current);
+                heat[site(b, t, port)?] += loss;
+                a.contact += loss;
+                a.sharing.push(json!([id, port, current, loss]));
+            }
             for x in flows {
-                let drop = r.x[mesh.ports[&x.a]] - r.x[mesh.ports[&x.b]] + x.contact * x.amps;
+                let drop = r.x[injection[&x.a]] - r.x[injection[&x.b]] + x.contact * x.amps;
                 let loss = x.contact * x.amps * x.amps;
                 if loss > 0. {
                     heat[site(b, t, &x.b)?] += loss;
@@ -450,6 +527,15 @@ impl Coupler {
             let mut ranked = Map::<f64>::new();
             let mut worst = 0f64;
             let mut worst_pin = String::new();
+            if d.work.physical.is_some() && q.get("tree").is_none() {
+                for z in &a.ports {
+                    let drop = z[4].as_f64().ok_or("E_PORT drop")?.abs();
+                    if drop > worst {
+                        worst = drop;
+                        worst_pin = format!("{} -> {}", z[1], z[2]);
+                    }
+                }
+            }
             if let Some(tree) = q.get("tree") {
                 for s in tree["stages"]
                     .as_array()
@@ -533,6 +619,23 @@ impl Coupler {
                     return Err("E_BALANCE routed power".into());
                 }
                 w.ledger["routed"] = json!({"external_w":external,"internal_w":budget-external-conductor,"balance_w":budget-accounted,"wire_w":conductor});
+            }
+            let mut ledger = json!({});
+            if let Some(parts) = q.get("switching") {
+                for (id, v) in parts.as_object().ok_or("E_SWITCH")? {
+                    let local = t
+                        .contact(b, id)?
+                        .iter()
+                        .map(|(i, w)| temperature[*i] * w)
+                        .sum::<f64>();
+                    let loss = copper::switches::local(v, t.amb + local)?;
+                    let watts = num(&loss, "local_w")?;
+                    if ranked.insert(id.clone(), watts).is_some() {
+                        return Err(invalid("duplicate switch"));
+                    }
+                    sys.rhs[site(b, &t, id)?] += watts;
+                    ledger[id] = loss;
+                }
             }
             if let Some(parts) = q.get("devices") {
                 for (id, z) in parts.as_object().ok_or_else(|| invalid("devices"))? {
@@ -659,6 +762,11 @@ impl Coupler {
                     out["scope"] = json!(
                         "Conservative P1 loss overlap, area-weighted isoflux pad contacts, half-barrel end heating, layered sheet. Finite raster; package and junction unknown"
                     );
+                    if q["integrate"] == "polygon" {
+                        out["scope"] = json!(
+                            "Conservative polygon area and face intersection, isoflux contacts, P1 heat. No junction model"
+                        );
+                    }
                     out["copper_faces"] = json!(q["copper_faces"] == true);
                 }
                 if q["detail"] == true {
@@ -669,8 +777,14 @@ impl Coupler {
                             .collect::<Res<BTreeMap<_, _>>>()?
                     );
                     out["loss_w"] = json!(ranked);
+                    if q.get("switching").is_some() {
+                        out["switches"] = ledger;
+                    }
                     out["history"] = json!(history);
                     out["barrels"] = json!(a.barrels);
+                    if !a.sharing.is_empty() {
+                        out["sharing"] = json!(a.sharing);
+                    }
                     out["paths"] = json!(a.ports);
                     out["tree"] = w.ledger;
                     out["nets"] = a.nets;
@@ -679,6 +793,9 @@ impl Coupler {
                 if q["deposits"] == true {
                     out["snapshot"] = json!({"map":map_key(snap,q,m),"heat_w":total,"deposits":sys.rhs.iter().enumerate().filter(|(_,v)|**v!=0.).collect::<Vec<_>>()});
                     out["probe"] = json!(i);
+                }
+                if q["flux"] == true {
+                    out["flux"] = json!(a.flux);
                 }
                 if q["matrix"] == true {
                     out["system"] = sys.export();
@@ -765,7 +882,11 @@ fn map_key(snap: &Snapshot, q: &Value, m: &ir::Material) -> String {
                 }
             ])
         },
-        q["raster_um"],
+        if q["integrate"] == "polygon" {
+            json!(["polygon", q["raster_um"], q["arc_density"]])
+        } else {
+            q["raster_um"].clone()
+        },
         q["plating_um"],
         m.digest
     ))

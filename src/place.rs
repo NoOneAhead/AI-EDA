@@ -30,14 +30,34 @@ pub(crate) fn validate(pads: &[Pad], r: &Rules) -> Res<()> {
                 pad.id
             ));
         }
-        if let Some(other) = pads[..i]
-            .iter()
-            .find(|o| o.shape().too_close(pad.shape(), r.gap))
-        {
+        if let Some(other) = pads[..i].iter().find(|o| {
+            let a = o.shape();
+            let b = pad.shape();
+            let edge = !pad.net.is_empty()
+                && pad.net == o.net
+                && a.radius == 0
+                && b.radius == 0
+                && a.touches(b)
+                && (a.lo.0 == b.hi.0 || b.lo.0 == a.hi.0 || a.lo.1 == b.hi.1 || b.lo.1 == a.hi.1);
+            !edge && a.too_close(b, r.gap)
+        }) {
             return Err(format!("E_GAP {} and {} in footprint", pad.id, other.id));
         }
     }
     Ok(())
+}
+// Only declared, co-net rectangular land fragments may share an edge.
+fn validate_bound(p: &Part, pads: &[Pad], rules: &Rules, wiring: &[Wire<'_>]) -> Res<()> {
+    if !p.pattern.as_ref().is_some_and(|m| m.explicit_lands()) {
+        return validate(pads, rules);
+    }
+    let mut bound = pads.to_vec();
+    for a in &mut bound {
+        if let Some((Some(k), _, _)) = wiring.iter().find(|v| v.1.contains(&a.id.as_str())) {
+            a.net = k.clone()
+        }
+    }
+    validate(&bound, rules)
 }
 impl Layout<'_> {
     fn fits(&self, pads: &[Pad], body: Shape, at: Pt) -> Result<(), &'static str> {
@@ -192,7 +212,7 @@ impl Layout<'_> {
         } {
             p.rot = rot;
             let (pads, body) = geometry(p);
-            if let Err(e) = validate(&pads, &self.board.rules) {
+            if let Err(e) = validate_bound(p, &pads, &self.board.rules, wiring) {
                 failure = e;
                 continue;
             }
@@ -386,7 +406,7 @@ impl Layout<'_> {
             Placement::Near(pin, d) => {
                 let refpos = self.board.pad(&pin)?.at;
                 let (pads, body) = geometry(&p);
-                validate(&pads, &self.board.rules)?;
+                validate_bound(&p, &pads, &self.board.rules, wiring)?;
                 let target = refpos.minus(pads[0].at);
                 let origin = target.snap(grid);
                 let radius = d / grid + 1;
@@ -464,7 +484,7 @@ impl Layout<'_> {
         };
         self.nearby = None;
         let (mut pads, body) = geometry(&p);
-        validate(&pads, &self.board.rules)?;
+        validate_bound(&p, &pads, &self.board.rules, wiring)?;
         self.fits(&pads, body, at).map_err(|code| {
             let other = self
                 .bodies

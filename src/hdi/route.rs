@@ -593,13 +593,39 @@ struct Variant {
     stack: Option<StackOption>,
 }
 pub(super) fn execute(q: &Value, b: Board, lib: &Value, out: Option<&Path>) -> V {
-    let mode = q["solver"].as_str().unwrap_or("guided");
-    require(mode == "v22" || guided::MODE.contains(&mode), "solver")?;
+    let mode = q["solver"].as_str().unwrap_or("adaptive");
+    require(
+        matches!(mode, "adaptive" | "v22") || guided::MODE.contains(&mode),
+        "solver",
+    )?;
     let engine = |b: &Board, r: &[Run], d: &Set<String>| {
-        if mode == "v22" {
+        // When vertical resources are scarce a contiguous rectilinear pin field
+        // favours the fine lattice. Dispatch before searching, never solve both.
+        let dense = || {
+            if b.n() > 4
+                || b.d.probes.len() != b.nets.len()
+                || b.d.parts.len() != 1
+                || (b.d.budget != 0 && b.d.budget < 16000)
+                || q.get("board_limit").is_some()
+                || !b.d.coupled.is_empty()
+                || !b.pins.iter().all(|p| p.array && !p.net.is_empty())
+            {
+                return false;
+            }
+            let x = b.pins.iter().map(|p| p.at.0).collect::<Set<_>>();
+            let y = b.pins.iter().map(|p| p.at.1).collect::<Set<_>>();
+            x.len() * y.len() == b.pins.len() && x.len().min(y.len()) > 2 * b.n()
+        };
+        if mode == "v22" || (mode == "adaptive" && dense()) {
             solve(b, r, d)
         } else {
-            guided::solve(b, r, d, mode, q["board_limit"].as_u64().map(|v| v as usize))
+            guided::solve(
+                b,
+                r,
+                d,
+                if mode == "adaptive" { "guided" } else { mode },
+                q["board_limit"].as_u64().map(|v| v as usize),
+            )
         }
     };
     let mut boards = vec![];

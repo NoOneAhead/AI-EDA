@@ -14,6 +14,8 @@ pub struct Pair {
     pub group: Option<(String, i32)>,
     #[serde(default)]
     pub min_length: i32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transitions: Option<usize>,
 }
 impl Pair {
     fn ends<'a>(&self, b: &'a Board) -> Res<[[&'a Pin; 2]; 2]> {
@@ -49,7 +51,13 @@ pub fn validate(b: &Board) -> Res<()> {
             "pair constraints",
         )?;
         let ends = c.ends(b)?;
-        require(ends.iter().all(|[x, y]| x.l == y.l), "pair endpoint face")?
+        require(ends.iter().all(|[x, y]| x.l == y.l), "pair endpoint face")?;
+        if let Some(k) = c.transitions {
+            require(
+                k <= 6 && k % 2 == usize::from(ends[0][0].l != ends[1][0].l),
+                "transition parity",
+            )?
+        }
     }
     Ok(())
 }
@@ -106,7 +114,9 @@ fn check(b: &Board, c: &Pair, r: [&Run; 2], all: &[Run]) -> V {
         len > 0 && detached <= i64::from(c.free),
         "pair spacing or decoupled",
     )?;
-    let change = usize::from(ends[0][0].l != ends[1][0].l);
+    let change = c
+        .transitions
+        .unwrap_or_else(|| usize::from(ends[0][0].l != ends[1][0].l));
     require(
         p.vias.len() == change && n.vias.len() == change,
         "pair transition count",
@@ -134,7 +144,14 @@ fn check(b: &Board, c: &Pair, r: [&Run; 2], all: &[Run]) -> V {
     }
     for v in r {
         for &(a, z, l) in &v.lines {
-            require([ends[0][0].l, ends[1][0].l].contains(&l), "pair layer")?;
+            require(
+                if change >= 2 {
+                    l == 1 || l == b.n()
+                } else {
+                    [ends[0][0].l, ends[1][0].l].contains(&l)
+                },
+                "pair layer",
+            )?;
             let line = Shape::stroke(a, z, b.d.line);
             require(
                 !b.d.npth
@@ -184,6 +201,7 @@ struct Ribbon {
     n: Pt,
     span: i32,
     shift: i32,
+    quarter: bool,
     flank: [i32; 2],
     face: [usize; 2],
 }
@@ -203,10 +221,19 @@ impl Ribbon {
         } else {
             n.rotate(270)
         };
-        let flank = e.map(|[x, y]| proj(x.at.minus(y.at), n) / 2);
+        let end = e[1][0].at.minus(e[1][1].at);
+        let quarter = proj(end, n) == 0;
+        let shift = proj(v, n);
+        let normal = if quarter {
+            times(u, -shift.signum())
+        } else {
+            n
+        };
+        let flank = [proj(delta, n) / 2, proj(end, normal) / 2];
         require(
             flank.iter().all(|&h| h >= c.pitch / 2)
-                && e.iter().all(|[x, y]| proj(x.at.minus(y.at), u) == 0),
+                && end == times(normal, flank[1] * 2)
+                && delta == times(n, flank[0] * 2),
             "pair pin ordering or pitch",
         )?;
         Ok(Self {
@@ -214,7 +241,8 @@ impl Ribbon {
             u,
             n,
             span: proj(v, u),
-            shift: proj(v, n),
+            shift,
+            quarter,
             flank,
             face: e.map(|p| p[0].l),
         })
@@ -227,7 +255,11 @@ impl Ribbon {
         let mut mid = vec![];
         let s = self.span;
         let h = c.pitch / 2;
-        if hump != 0 {
+        if self.quarter {
+            if hump != 0 {
+                return None;
+            }
+        } else if hump != 0 {
             mid.extend([(s * 4 / 10, hump), (s * 6 / 10, self.shift - hump)])
         } else if self.shift != 0 {
             mid.push((bend, self.shift))
@@ -238,44 +270,80 @@ impl Ribbon {
             let a = self.flank[0];
             let z = self.flank[1];
             let mut line = vec![(0, a * sign), (1200, a * sign), (1200 + a - h, h * sign)];
-            if self.face[0] != self.face[1] {
-                if via <= 1200 + a - h + 400 {
+            let changes = c
+                .transitions
+                .unwrap_or_else(|| usize::from(self.face[0] != self.face[1]));
+            let spacing = (c.pitch + 600).max(1400);
+            for n in 0..changes as i32 {
+                let x = via + n * spacing;
+                if x <= 1200 + a - h + 400 {
                     return None;
                 }
-                line.push((via, h * sign));
-                r.vias.push(b.via(self.point(via, h * sign), None))
+                line.push((x, h * sign));
+                r.vias.push(b.via(self.point(x, h * sign), None))
             }
-            let split = line.len() - 1;
-            let mut lane = 0;
-            for &(x, dy) in &mid {
-                if dy == 0 {
-                    continue;
-                }
-                if dy.abs() < 2 * h + b.d.line + b.d.gap {
+            let exit_at = line.len() - 1;
+            if self.quarter {
+                let dir = self.shift.signum();
+                let x = s - dir * sign * h;
+                if x <= line.last()?.0 + 400 || self.shift.abs() < 2000 + z + h {
                     return None;
                 }
-                let edge = x - dy.signum() * sign * h;
-                if edge <= line.last()?.0 + 400 {
+                line.push((x, sign * h));
+                // Inner rail loses two pitches through a right-angle elbow.
+                if sign == dir && c.skew < 2 * c.pitch {
+                    let k = (self.shift.abs() - c.pitch) / 2;
+                    if k < 1500 + z - h || k <= h + 400 {
+                        return None;
+                    }
+                    line.extend([
+                        (x, dir * k),
+                        (x - c.pitch, dir * k),
+                        (x - c.pitch, dir * (k + c.pitch)),
+                        (x, dir * (k + c.pitch)),
+                    ]);
+                }
+                line.extend([
+                    (x, self.shift - dir * (1200 + z - h)),
+                    (s - dir * sign * z, self.shift - 1200 * dir),
+                    (s - dir * sign * z, self.shift),
+                ]);
+            } else {
+                let mut lane = 0;
+                for &(x, dy) in &mid {
+                    if dy == 0 {
+                        continue;
+                    }
+                    if dy.abs() < 2 * h + b.d.line + b.d.gap {
+                        return None;
+                    }
+                    let edge = x - dy.signum() * sign * h;
+                    if edge <= line.last()?.0 + 400 {
+                        return None;
+                    }
+                    line.push((edge, lane + h * sign));
+                    lane += dy;
+                    line.push((edge, lane + h * sign))
+                }
+                if s - 1200 - z + h <= line.last()?.0 + 400 {
                     return None;
                 }
-                line.push((edge, lane + h * sign));
-                lane += dy;
-                line.push((edge, lane + h * sign))
+                line.extend([
+                    (s - 1200 - z + h, lane + h * sign),
+                    (s - 1200, lane + z * sign),
+                    (s, lane + z * sign),
+                ]);
             }
-            if s - 1200 - z + h <= line.last()?.0 + 400 {
-                return None;
-            }
-            line.extend([
-                (s - 1200 - z + h, lane + h * sign),
-                (s - 1200, lane + z * sign),
-                (s, lane + z * sign),
-            ]);
             for (i, t) in line.windows(2).enumerate() {
                 if t[0] != t[1] {
                     r.lines.push((
                         self.point(t[0].0, t[0].1),
                         self.point(t[1].0, t[1].1),
-                        self.face[usize::from(i >= split)],
+                        if i.min(exit_at).saturating_sub(2) % 2 == 0 {
+                            self.face[0]
+                        } else {
+                            b.n() + 1 - self.face[0]
+                        },
                     ))
                 }
             }
@@ -301,7 +369,7 @@ pub fn route(b: &Board, c: &Pair, base: &[Run], budget: usize) -> Res<(Vec<Run>,
                 continue;
             }
             for v in [3, 2, 4, 5, 6] {
-                if path.face[0] == path.face[1] && v != 3 {
+                if path.face[0] == path.face[1] && c.transitions.unwrap_or(0) == 0 && v != 3 {
                     continue;
                 }
                 if let Some(r) = path.path(b, c, h, path.span * v / 10, path.span * bend / 10) {
@@ -318,8 +386,8 @@ pub fn route(b: &Board, c: &Pair, base: &[Run], budget: usize) -> Res<(Vec<Run>,
             }
             tries += 1;
             let mut candidate = base.to_vec();
-            if let Some(u) = runs[0].vias.first() {
-                let v = runs[1].vias[0].at;
+            for (u, twin) in runs[0].vias.iter().zip(&runs[1].vias) {
+                let v = twin.at;
                 let mid = Pt((u.at.0 + v.0) / 2, (u.at.1 + v.1) / 2);
                 let via = b.via(mid.plus(times(path.n, dir * (c.pitch / 2 + 800))), None);
                 let rail = candidate

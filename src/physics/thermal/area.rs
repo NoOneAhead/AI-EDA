@@ -210,3 +210,71 @@ mod anchor_tests {
         }
     }
 }
+
+// Put fine cells on the physical land edges and a transition band on both sides.
+// The minimum halo is relative to the entire package, not just the selected pin.
+pub(super) fn conformal(
+    size: i32,
+    n: usize,
+    roi: (f64, f64, usize),
+    lands: &[(i32, i32)],
+    pitch: usize,
+) -> Res<Vec<f64>> {
+    if pitch < 40 || lands.is_empty() {
+        return Err(invalid("contact pitch or pad set"));
+    }
+    let (c, r, k) = roi;
+    let end = f64::from(size);
+    let step = end / n as f64;
+    let mut edges: Vec<_> = lands
+        .iter()
+        .flat_map(|(p, w)| {
+            [
+                f64::from(*p) - f64::from(*w) / 2.,
+                f64::from(*p) + f64::from(*w) / 2.,
+            ]
+        })
+        .collect();
+    edges.sort_by(f64::total_cmp);
+    let a = (edges[0] - 1000.).max(0.);
+    let b = (edges[edges.len() - 1] + 1000.).min(end);
+    let left = (c - r).min(a).max(0.);
+    let right = (c + r).max(b).min(end);
+    edges.extend([
+        0.,
+        (left - 2000.).max(0.),
+        left,
+        a,
+        b,
+        right,
+        (right + 2000.).min(end),
+        end,
+    ]);
+    edges.sort_by(f64::total_cmp);
+    let mut x = vec![0.];
+    for p in edges {
+        let last = *x.last().unwrap();
+        if p <= last || p > end {
+            continue;
+        }
+        let mid = (last + p) * 0.5;
+        let target = if (a..=b).contains(&mid) {
+            (pitch as f64).min(step / k as f64)
+        } else if (left..=right).contains(&mid) {
+            step / k as f64
+        } else if (left - 2000.0..=right + 2000.).contains(&mid) {
+            step / 3.
+        } else {
+            step
+        };
+        let num = ((p - last) / target).ceil() as usize;
+        if x.len() + num > 500000 {
+            return Err(invalid("axis limit"));
+        }
+        for i in 1..num {
+            x.push(last + (p - last) * i as f64 / num as f64)
+        }
+        x.push(p);
+    }
+    Ok(x)
+}

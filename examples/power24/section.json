@@ -1,0 +1,1 @@
+{"op":"conductor","amps":3,"length_mm":30,"temp_c":80,"drop_v":0.02,"loss_w":0.05,"stacks_um":[[35],[70],[35,35]],"available_um":1200,"step_um":50}

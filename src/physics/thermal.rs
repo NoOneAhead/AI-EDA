@@ -1,6 +1,7 @@
 //! Layer-resolved thermal resistance network with prescribed boundary conditions.
 use super::*;
 mod area;
+mod integral;
 pub(super) struct Stack {
     pub(super) capacity: Vec<f64>,
     nx: usize,
@@ -59,7 +60,23 @@ impl Stack {
         };
         let axis = |size, n, coord: fn(Pt) -> i32| {
             let zone = roi.map(|(pt, r, k)| (coord(pt) as f64, r, k));
-            if q["refine"]["anchored"] == true {
+            if q["refine"].get("contact_um").is_some() {
+                let pin = ir::port(b, string(&q["refine"], "pin")?)?;
+                let part = pin.id.split('.').next();
+                let lands = b
+                    .pads
+                    .iter()
+                    .filter(|p| p.id.split('.').next() == part)
+                    .map(|p| (coord(p.at), coord(p.size)))
+                    .collect::<Vec<_>>();
+                area::conformal(
+                    size,
+                    n,
+                    zone.ok_or_else(|| invalid("refine"))?,
+                    &lands,
+                    count(&q["refine"], "contact_um", 100, 500)?,
+                )
+            } else if q["refine"]["anchored"] == true {
                 area::anchored(size, n, zone.ok_or_else(|| invalid("refine"))?)
             } else {
                 Ok(area::axis(size, n, zone))
@@ -103,14 +120,15 @@ impl Stack {
             return Err(invalid("ambient or h"));
         }
         let pixel = count(q, "raster_um", 100, 250)? as i32;
-        let (rx, ry) = mesh::dims(b, pixel)?;
+        let exact = q["integrate"] == "polygon";
+        let (rx, ry) = if exact { (0, 0) } else { mesh::dims(b, pixel)? };
         let widths = |v: &[f64]| v.windows(2).map(|a| a[1] - a[0]).collect::<Vec<_>>();
         let (dx, dy) = if let Some((a, b)) = uniform {
             (vec![a; nx], vec![b; ny])
         } else {
             (widths(&t.x), widths(&t.y))
         };
-        if dx.iter().chain(&dy).any(|d| *d + 1e-9 < pixel as f64) {
+        if !exact && dx.iter().chain(&dy).any(|d| *d + 1e-9 < pixel as f64) {
             return Err(invalid("raster finer than thermal grid"));
         }
         let area = |i: usize| dx[i % nx] * dy[i / nx] * 1e-12;
@@ -127,40 +145,51 @@ impl Stack {
             let mut faces = vec![[0u32; 4]; if connected { n } else { 0 }];
             let mut metal = vec![0.; n];
             let mut samples = vec![0.; n];
-            for net in b.nets.keys() {
-                for shape in ir::shapes(d, net, l) {
-                    mesh::paint(&mut buf, rx, pixel, shape, 1)
+            let mut coverage = Vec::new();
+            if exact {
+                let (m, f) = integral::integrate(
+                    &t,
+                    &fem::outlines(d, l, 12 * count(q, "arc_density", 2, 8)?),
+                )?;
+                metal = m;
+                samples.fill(1.);
+                coverage = f;
+            } else {
+                for net in b.nets.keys() {
+                    for shape in ir::shapes(d, net, l) {
+                        mesh::paint(&mut buf, rx, pixel, shape, 1)
+                    }
                 }
-            }
-            for net in b.nets.keys() {
-                for (point, dia) in ir::holes(d, net) {
-                    mesh::paint(&mut buf, rx, pixel, Shape::circle(point, dia), 0)
+                for net in b.nets.keys() {
+                    for (point, dia) in ir::holes(d, net) {
+                        mesh::paint(&mut buf, rx, pixel, Shape::circle(point, dia), 0)
+                    }
                 }
-            }
-            for (i, &v) in buf.iter().enumerate() {
-                let pt = Pt(
-                    (i % rx) as i32 * pixel + pixel / 2,
-                    (i / rx) as i32 * pixel + pixel / 2,
-                );
-                if pt.0 >= b.size.0 || pt.1 >= b.size.1 || !b.mech.material(pt) {
-                    continue;
-                }
-                let j = t.id(pt, 1);
-                if connected {
-                    for (axis, step, p) in [
-                        (0, 1, Pt(pt.0 - pixel, pt.1)),
-                        (1, rx, Pt(pt.0, pt.1 - pixel)),
-                    ] {
-                        if p.0 >= 0 && p.1 >= 0 && j != t.id(p, 1) {
-                            faces[j][axis + 2] += 1;
-                            if v != 0 && buf[i - step] != 0 {
-                                faces[j][axis] += 1
+                for (i, &v) in buf.iter().enumerate() {
+                    let pt = Pt(
+                        (i % rx) as i32 * pixel + pixel / 2,
+                        (i / rx) as i32 * pixel + pixel / 2,
+                    );
+                    if pt.0 >= b.size.0 || pt.1 >= b.size.1 || !b.mech.material(pt) {
+                        continue;
+                    }
+                    let j = t.id(pt, 1);
+                    if connected {
+                        for (axis, step, p) in [
+                            (0, 1, Pt(pt.0 - pixel, pt.1)),
+                            (1, rx, Pt(pt.0, pt.1 - pixel)),
+                        ] {
+                            if p.0 >= 0 && p.1 >= 0 && j != t.id(p, 1) {
+                                faces[j][axis + 2] += 1;
+                                if v != 0 && buf[i - step] != 0 {
+                                    faces[j][axis] += 1
+                                }
                             }
                         }
                     }
+                    metal[j] += v as f64;
+                    samples[j] += 1.;
                 }
-                metal[j] += v as f64;
-                samples[j] += 1.;
             }
             let mut dielectric = 0.;
             if l > 1 {
@@ -194,7 +223,11 @@ impl Stack {
                     if !connected {
                         return conductance;
                     }
-                    let c = faces[i][axis] as f64 / faces[i][axis + 2].max(1) as f64;
+                    let c = if exact {
+                        coverage[i][axis]
+                    } else {
+                        faces[i][axis] as f64 / faces[i][axis + 2].max(1) as f64
+                    };
                     let face =
                         (fr * dielectric + c * cu * b.stack.copper[l - 1].thickness as f64) * 1e-6;
                     conductance.min(2. * face / (left + right))
@@ -238,9 +271,9 @@ impl Stack {
             }
         }
         for net in b.nets.keys() {
-            for (p, dia) in ir::holes(d, net) {
-                let wall = pos(q, "plating_um")?;
-                for l in 1..layers {
+            for via in copper::barrels(d, net, q)? {
+                let (p, dia, wall) = (via.at, via.bore, via.wall);
+                for l in via.first..via.last {
                     let g = 1.
                         / ir::barrel(b.stack.distance(l, l + 1) as f64, dia as f64, wall, 1. / cu);
                     let half =

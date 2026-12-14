@@ -1,12 +1,9 @@
 //! Conforming sheet FEM with equipotential contacts and interlayer barrel links.
 use super::*;
-use i_overlay::{
-    core::{
-        fill_rule::FillRule,
-        overlay::{Overlay, ShapeType},
-        overlay_rule::OverlayRule,
-    },
-    i_float::int::point::IntPoint as IP,
+use i_overlay::core::{
+    fill_rule::FillRule,
+    overlay::{Overlay, ShapeType},
+    overlay_rule::OverlayRule,
 };
 use spade::{
     AngleLimit, ConstrainedDelaunayTriangulation as Cdt, Point2, RefinementParameters,
@@ -14,10 +11,33 @@ use spade::{
 };
 
 mod live;
+pub(super) mod loops;
+pub(super) use i_overlay::i_float::int::point::IntPoint as IP;
 pub(super) use live::Coupler;
-const SCALE: f64 = 100.;
+pub(super) fn outlines(d: &Design, l: usize, arcs: usize) -> Vec<Vec<IP>> {
+    if let Some(c) = &d.work.physical {
+        return c.contours(l);
+    }
+    let mut o = Overlay::new(1024);
+    for net in d.board.nets.keys() {
+        for s in ir::shapes(d, net, l) {
+            o.add_contour(&arc_ring(s, arcs), ShapeType::Subject);
+        }
+        for (p, dia) in ir::holes(d, net) {
+            o.add_contour(&arc_ring(Shape::circle(p, dia), arcs), ShapeType::Clip);
+        }
+    }
+    o.overlay(OverlayRule::Difference, FillRule::NonZero)
+        .into_iter()
+        .flatten()
+        .collect()
+}
+pub(super) const SCALE: f64 = 100.;
 const ARC: usize = 24;
-fn ring(s: Shape) -> Vec<IP> {
+pub(super) fn ring(s: Shape) -> Vec<IP> {
+    arc_ring(s, ARC)
+}
+fn arc_ring(s: Shape, arcs: usize) -> Vec<IP> {
     let pt = |p: Pt, x: f64, y: f64| {
         IP::new(
             ((p.0 as f64 + x) * SCALE).round() as i32,
@@ -33,8 +53,8 @@ fn ring(s: Shape) -> Vec<IP> {
     let phi = ((b.1 - a.1) as f64).atan2((b.0 - a.0) as f64);
     let mut v = vec![];
     for (i, p) in [b, a].into_iter().enumerate() {
-        for j in 0..=ARC / 2 - usize::from(a == b) {
-            let t = phi + PI * (i as f64 - 0.5 + 2. * j as f64 / ARC as f64);
+        for j in 0..=arcs / 2 - usize::from(a == b) {
+            let t = phi + PI * (i as f64 - 0.5 + 2. * j as f64 / arcs as f64);
             v.push(pt(p, s.radius as f64 * t.cos(), s.radius as f64 * t.sin()));
         }
     }
@@ -68,7 +88,7 @@ impl Mesh {
     }
     fn layer(
         &mut self,
-        shapes: Vec<Shape>,
+        shapes: Vec<Vec<IP>>,
         l: usize,
         holes: &ir::Holes,
         h: f64,
@@ -80,7 +100,7 @@ impl Mesh {
         }
         let mut o = Overlay::new(4 * shapes.len());
         for s in shapes {
-            o.add_contour(&ring(s), ShapeType::Subject);
+            o.add_contour(&s, ShapeType::Subject);
         }
         let mut bins = BTreeMap::<(i32, i32), Vec<(Pt, f64)>>::new();
         for (&p, &d) in holes {
@@ -198,17 +218,22 @@ impl Mesh {
     ) -> Res<Self> {
         let b = &d.board;
         let mut a = Self::default();
-        let holes = ir::holes(d, n);
+        let spans = copper::barrels(d, n, q)?;
         let dia = count(q, "port_diameter_um", 300, 10000)? as i32;
         if dia < 10 || dia % 2 != 0 {
             return Err(invalid("even port diameter >=10 um"));
         }
         for l in 1..=b.stack.count() {
-            let mut contacts = holes.clone();
+            let mut contacts = spans
+                .iter()
+                .filter(|v| v.first <= l && l <= v.last)
+                .map(|v| (v.at, v.bore))
+                .collect::<ir::Holes>();
             for id in pins {
                 let p = b.pad(id)?;
                 if p.drill == 0
                     && p.face == l
+                    && !(d.work.physical.is_some() && contacts.contains_key(&p.at))
                     && (dia >= p.size.0.min(p.size.1) || contacts.insert(p.at, dia).is_some())
                 {
                     return Err(format!("E_PORT contact size or conflict {id}"));
@@ -219,7 +244,11 @@ impl Mesh {
                 .map(|id| b.pad(id).unwrap().at)
                 .collect::<Vec<_>>();
             a.layer(
-                ir::shapes(d, n, l),
+                if let Some(c) = &d.work.physical {
+                    c.get(n, l)
+                } else {
+                    ir::shapes(d, n, l).into_iter().map(ring).collect()
+                },
                 l,
                 &contacts,
                 h,
@@ -239,12 +268,12 @@ impl Mesh {
                 .ok_or_else(|| format!("E_PORT missing {id} L{l}"))?;
             a.ports.insert(id.clone(), i);
         }
-        for (p, dia) in holes {
-            let t = pos(q, "plating_um")?;
-            if t >= dia as f64 / 2. {
+        for v in spans {
+            let (p, dia, t) = (v.at, v.bore, v.wall);
+            if t >= dia as f64 / 2. && d.work.physical.is_none() {
                 return Err(invalid("plating_um"));
             }
-            for l in 2..=b.stack.count() {
+            for l in v.first + 1..=v.last {
                 let node = |l| {
                     a.contacts
                         .get(&(l, p))
@@ -559,4 +588,64 @@ pub(super) fn run(d: &Design, q: &Value, m: &ir::Material) -> V {
         "P1 sheets, 24-gon contacts, barrel walls, ideal source, constant current. Triangle peak and centroid-binned 1 mm averages over >=0.1 mm2. Successive voltage steps only, no bound on edge singularities or fabrication."
     );
     Ok(result)
+}
+
+pub(super) fn rectangle(length: i32, width: i32, thick: f64, rho: f64, h: f64) -> V {
+    let mut mesh = Mesh::default();
+    mesh.layer(
+        vec![ring(Shape::rect(
+            Pt(length / 2, width / 2),
+            Pt(length, width),
+        ))],
+        1,
+        &ir::Holes::new(),
+        h,
+        &[],
+        0,
+    )?;
+    let mut g = Grid::new(mesh.nodes);
+    let mut hot = BTreeSet::new();
+    for z in &mesh.triangles {
+        let p = z.p;
+        let det = cross(sub(p[1], p[0]), sub(p[2], p[0])).abs();
+        for (i, j, k) in [(0, 1, 2), (1, 2, 0), (2, 0, 1)] {
+            let u = sub(p[i], p[k]);
+            let v = sub(p[j], p[k]);
+            g.edge(
+                z.ix[i],
+                z.ix[j],
+                thick * 1e-6 * (u.x * v.x + u.y * v.y) / (2. * rho * det),
+            );
+            if p[i].x == 0. || p[i].x == f64::from(length) {
+                let val = if p[i].x == 0. {
+                    hot.insert(z.ix[i]);
+                    1.
+                } else {
+                    0.
+                };
+                if g.fixed[z.ix[i]].is_none() {
+                    g.fix(z.ix[i], val)?
+                }
+            }
+        }
+    }
+    let r = g.solve_fem(None, 1e-11)?;
+    let mut power = 0.;
+    let mut amps = 0.;
+    for e in &g.edges {
+        let i = (r.x[e.a] - r.x[e.b]) * e.g;
+        power += i * (r.x[e.a] - r.x[e.b]);
+        if hot.contains(&e.a) {
+            amps += i
+        }
+        if hot.contains(&e.b) {
+            amps -= i
+        }
+    }
+    if (power - amps).abs() > 1e-8 + 1e-7 * amps.abs() {
+        return Err(invalid("bar energy"));
+    }
+    Ok(
+        json!({"ohm":1./positive(amps,"conductance")?,"energy_residual":(power-amps).abs(),"mesh":r.stats()}),
+    )
 }

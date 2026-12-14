@@ -1,8 +1,26 @@
-# AI-EDA 0.23.0
+# AI-EDA 0.24.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包和独立器件包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.23.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+[Windows x64 便携包和独立器件包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.24.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+
+## 0.24 · 功率电子与统一铜几何
+
+[六块板的离线审查](output/v0.24.0/index.html) · [统一物理模型与大电流布线](docs/architecture-024.md) · [CLI、DSL、MCP](docs/protocol-024.md) · [工程证据与阻断项](docs/validation-024.md) · [性能、消融与误差](docs/performance-024.md) · [复现步骤](docs/replay-024.md)
+
+同一份铜轮廓驱动制造输出、导电场和热计算。保留物理引脚、分段线宽、PTH、分层孔、局部铺铜和接触电阻。AI 可以给定电流与压降预算，比较候选、查询损耗与分流，并复算有版本约束的工况。
+
+解压后直接运行，生成文件时请使用新目录。
+
+```powershell
+./dist/aieda.exe hdi examples/power24/C-summary.json
+./dist/aieda.exe hdi examples/power24/B-search.json
+./dist/aieda.exe hdi examples/power24/C.json --out review-C
+```
+
+原 p06 的 36 个工况均通过计算筛查。工业电源板 B 的铜损减少 25.77%。32 通道工程的 34 次网格试验均在原 0.5 K 门槛内。半桥自身的网格敏感性仍偏高。四层密集阵列恢复旧版连接数，高预算组 28/35 全通，6021/6220 网连接。
+
+**工程限制**　六块板均为供审查的离线候选。所有功率器件结温保持未知，开关模型含假设。未核准工业保护、生产工艺、实物性能或安全资格。
 
 ## 0.23 · 多层通道与固定端点布线
 

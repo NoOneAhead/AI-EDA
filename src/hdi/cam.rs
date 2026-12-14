@@ -41,7 +41,7 @@ impl Film {
         s + "G01*\n" + &self.commands + "M02*\n"
     }
 }
-fn drill(mut holes: Vec<(Pt, i32)>) -> String {
+pub(crate) fn drill(mut holes: Vec<(Pt, i32)>) -> String {
     let mut s = "M48\nMETRIC\n".to_string();
     holes.sort_by_key(|&(at, d)| (d, at));
     let tools = holes.iter().map(|x| x.1).collect::<Set<_>>();

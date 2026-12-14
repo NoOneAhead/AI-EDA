@@ -1,0 +1,27 @@
+{
+  "kind": "current_amp",
+  "technology": "silicon",
+  "source": "https://www.ti.com/lit/ds/symlink/ina180.pdf",
+  "document_sha256": "5604d6819b06dbf57c55270e118d935ae5aaab1ed1dc1e5c0658f1f96470fd16",
+  "revision": "SBOS741H 2022-07",
+  "pages": "1,4,48 DBV0005A",
+  "scope": "A pinout only, gain nominal. Common mode, gain and clipping require operating point checks.",
+  "method": "manual table and drawing transcription, curve samples explicitly marked",
+  "measured": false,
+  "qualified": false,
+  "gain": 20,
+  "cm_v": [
+    -0.2,
+    26
+  ],
+  "geometry": "sot(5,0.95mm,2.6mm,1.1mm,0.6mm)",
+  "pins": [
+    "OUT",
+    "GND",
+    "INP",
+    "INM",
+    "VS"
+  ],
+  "mpn": "INA180A1IDBVR",
+  "format": 1
+}

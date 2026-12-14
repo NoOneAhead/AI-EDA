@@ -1,0 +1,22 @@
+{
+  "kind": "shunt",
+  "technology": "metal strip",
+  "source": "https://www.vishay.com/docs/30100/wsl.pdf",
+  "document_sha256": "3edc90430580e47b09c77c70b47ac1afd876971e89b4783d243661e8ff6a1300",
+  "revision": "30100 20-Nov-2026",
+  "pages": "1-2 10 milliohm range",
+  "scope": "10 mOhm 1% rating conditional on thermal derating and copper; two pad sense take-off needs review",
+  "method": "manual table and drawing transcription, curve samples explicitly marked",
+  "measured": false,
+  "qualified": false,
+  "r_ohm": 0.01,
+  "tolerance": 0.01,
+  "nominal_w": 1,
+  "geometry": "chip(5.71mm,1.65mm,3.68mm,6.35mm,3.18mm)",
+  "pins": [
+    "+",
+    "-"
+  ],
+  "mpn": "WSL2512R0100FEA",
+  "format": 1
+}

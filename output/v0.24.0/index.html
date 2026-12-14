@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI-EDA · 功率板工程审查</title>
+<style>body{background:#f3f6f7;color:#172f3a;max-width:1160px;margin:auto;padding:4vw;font:15px/1.65 system-ui,sans-serif}h1,h2,b{line-height:1.25}h1{font-size:2.4em}h2{margin:0}section{scroll-margin-top:60px;padding:24px;background:white;margin:28px 0}nav{position:sticky;top:0;padding:10px;background:#122936;color:#71d7c4}nav a{color:white;padding:0 12px}a{color:#096355}p,small{color:#4e6470}small,b{display:block}b{font-size:1.45em;margin:4px 0 16px}img{width:100%;display:block}.views{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:17px}button{border:1px solid #c4d7d9;background:#eaf3f4;color:#164857;padding:8px;cursor:pointer}button[aria-pressed=true]{color:white;background:#116b63}.columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,28%);gap:26px}span{display:inline-block;width:128px;height:12px;background:linear-gradient(to right,#293c74,#1b76a8,#41ba96,#eed364,#f1324c)}table{width:100%;font-variant-numeric:tabular-nums;font-size:.87em;text-align:left}td{border-bottom:1px solid #dbe6e9}summary{cursor:pointer} @media(max-width:760px){.columns{display:block}section{padding:13px}aside{margin-top:18px}nav a{padding:5px}}</style>
+<header>AI-EDA　 /　0.24.0　 /　工程审查</header><h1>从铜几何到功率损耗</h1><p>离线计算与独立图形回读。六块候选板均未打样、通电或取得制造资格。A 图示采用原单点，另见 <a href="A/envelope.json">36 个工况</a>。B、C 展示优化筛选后的结果。</p>
+<p>各图按原始坐标投影，Y 向下，各网以本网三角单元的最高电位为零降落点。场图取各层同一分箱内最大值，空白处无采样。图例按各板独立缩放。回路以实线标铜路径，虚线标器件内部连接假设。</p>
+<nav>项目　<a href="#A">A</a><a href="#B">B</a><a href="#C">C</a><a href="#D">D</a><a href="#E">E</a><a href="#F">F</a></nav><section id="A"><h2>A　p06 降压电源</h2>
+  <p>12 个器件　6 网　32 端点　21 孔　4 层　5888 热单元</p>
+  <div class="views"><button data-src="A/L1.svg">L1</button><button data-src="A/L2.svg">L2</button><button data-src="A/L3.svg">L3</button><button data-src="A/L4.svg">L4</button><button data-src="A/current.svg">电流密度 · 0.00–66.41 A/mm²</button><button data-src="A/drop.svg">铜压降 · 0.00–6.08 mV</button><button data-src="A/temperature.svg">板温 · 38.90–44.44 ℃</button><button data-src="A/loops.svg">功率回路</button><button data-src="A/netlist.svg">引脚与网络</button></div>
+  <div class="columns"><div><a target="_blank" href="A/L1.svg"><img loading="lazy" alt="p06 降压电源 审查视图" src="A/L1.svg"></a>
+  <p>图例　低 <span></span> 高　青蓝至红色。板温为线性映射，电流密度和铜压降用平方根映射。点击图像可查看原图。</p>
+  <details><summary>器件热源小计（mW）</summary><table><tr><td>C2</td><td>0.876</td></tr><tr><td>CO1</td><td>0.156</td></tr><tr><td>L1</td><td>74.028</td></tr><tr><td>RB</td><td>0.026</td></tr><tr><td>RT</td><td>0.191</td></tr><tr><td>U1</td><td>187.445</td></tr></table></details></div>
+  <aside><small>最差端口压降</small><b>9.400 mV</b>
+  <small>铜箔与孔壁损耗</small><b>9.703 mW</b>
+  <small>板面最大温升</small><b>14.44 K</b>
+  <small>局部单元峰值</small><b>66.41 A/mm²</b>
+  <p>结温未知 · 禁止据此投产</p><table><tr><th>回路</th><th>投影 mm²</th><th>铜路径 mm</th></tr><tr><td>input_bypass</td><td>5.31</td><td>9.02</td></tr><tr><td>bootstrap</td><td>6.80</td><td>11.11</td></tr></table>
+  <p><a href="A/report.json">计算与损耗</a>　<a href="A/verified.json">CAM 回读</a>　<a href="A/cam/manifest.json">文件摘要</a></p></aside></div></section><section id="B"><h2>B　工业电源分配</h2>
+  <p>17 个器件　8 网　41 端点　30 孔　4 层　14288 热单元</p>
+  <div class="views"><button data-src="B/L1.svg">L1</button><button data-src="B/L2.svg">L2</button><button data-src="B/L3.svg">L3</button><button data-src="B/L4.svg">L4</button><button data-src="B/current.svg">电流密度 · 0.00–43.26 A/mm²</button><button data-src="B/drop.svg">铜压降 · 0.00–9.71 mV</button><button data-src="B/temperature.svg">板温 · 40.05–52.79 ℃</button><button data-src="B/loops.svg">功率回路</button><button data-src="B/netlist.svg">引脚与网络</button></div>
+  <div class="columns"><div><a target="_blank" href="B/L1.svg"><img loading="lazy" alt="工业电源分配 审查视图" src="B/L1.svg"></a>
+  <p>图例　低 <span></span> 高　青蓝至红色。板温为线性映射，电流密度和铜压降用平方根映射。点击图像可查看原图。</p>
+  <details><summary>器件热源小计（mW）</summary><table><tr><td>D1</td><td>137.500</td></tr><tr><td>L1</td><td>89.465</td></tr><tr><td>U1</td><td>220.000</td></tr><tr><td>U2</td><td>168.125</td></tr></table></details></div>
+  <aside><small>最差端口压降</small><b>9.712 mV</b>
+  <small>铜箔与孔壁损耗</small><b>13.995 mW</b>
+  <small>板面最大温升</small><b>22.79 K</b>
+  <small>局部单元峰值</small><b>43.26 A/mm²</b>
+  <p>结温未知 · 禁止据此投产</p><table><tr><th>回路</th><th>投影 mm²</th><th>铜路径 mm</th></tr><tr><td>bootstrap</td><td>5.43</td><td>13.37</td></tr><tr><td>input_bypass</td><td>3.49</td><td>11.89</td></tr></table>
+  <p><a href="B/report.json">计算与损耗</a>　<a href="B/verified.json">CAM 回读</a>　<a href="B/cam/manifest.json">文件摘要</a></p></aside></div></section><section id="C"><h2>C　低压半桥</h2>
+  <p>17 个器件　14 网　61 端点　26 孔　6 层　10800 热单元</p>
+  <div class="views"><button data-src="C/L1.svg">L1</button><button data-src="C/L2.svg">L2</button><button data-src="C/L3.svg">L3</button><button data-src="C/L4.svg">L4</button><button data-src="C/L5.svg">L5</button><button data-src="C/L6.svg">L6</button><button data-src="C/current.svg">电流密度 · 0.00–146.86 A/mm²</button><button data-src="C/drop.svg">铜压降 · 0.00–19.74 mV</button><button data-src="C/temperature.svg">板温 · 34.51–37.07 ℃</button><button data-src="C/loops.svg">功率回路</button><button data-src="C/netlist.svg">引脚与网络</button></div>
+  <div class="columns"><div><a target="_blank" href="C/L1.svg"><img loading="lazy" alt="低压半桥 审查视图" src="C/L1.svg"></a>
+  <p>图例　低 <span></span> 高　青蓝至红色。板温为线性映射，电流密度和铜压降用平方根映射。点击图像可查看原图。</p>
+  <details><summary>器件热源小计（mW）</summary><table><tr><td>CIN0</td><td>7.200</td></tr><tr><td>QH0</td><td>63.827</td></tr><tr><td>QL0</td><td>39.798</td></tr><tr><td>RS0</td><td>44.820</td></tr><tr><td>U0</td><td>16.800</td></tr></table></details></div>
+  <aside><small>最差端口压降</small><b>19.821 mV</b>
+  <small>铜箔与孔壁损耗</small><b>79.321 mW</b>
+  <small>板面最大温升</small><b>7.07 K</b>
+  <small>局部单元峰值</small><b>146.86 A/mm²</b>
+  <p>结温未知 · 禁止据此投产</p><table><tr><th>回路</th><th>投影 mm²</th><th>铜路径 mm</th></tr><tr><td>commutation</td><td>118.22</td><td>60.64</td></tr><tr><td>high_gate</td><td>125.79</td><td>50.95</td></tr><tr><td>bootstrap</td><td>1.56</td><td>9.60</td></tr><tr><td>sense</td><td>120.52</td><td>43.68</td></tr></table>
+  <p><a href="C/report.json">计算与损耗</a>　<a href="C/verified.json">CAM 回读</a>　<a href="C/cam/manifest.json">文件摘要</a></p></aside></div></section><section id="D"><h2>D　三相功率级</h2>
+  <p>47 个器件　34 网　173 端点　79 孔　6 层　24480 热单元</p>
+  <div class="views"><button data-src="D/L1.svg">L1</button><button data-src="D/L2.svg">L2</button><button data-src="D/L3.svg">L3</button><button data-src="D/L4.svg">L4</button><button data-src="D/L5.svg">L5</button><button data-src="D/L6.svg">L6</button><button data-src="D/current.svg">电流密度 · 0.00–146.86 A/mm²</button><button data-src="D/drop.svg">铜压降 · 0.00–19.82 mV</button><button data-src="D/temperature.svg">板温 · 35.10–38.14 ℃</button><button data-src="D/loops.svg">功率回路</button><button data-src="D/netlist.svg">引脚与网络</button></div>
+  <div class="columns"><div><a target="_blank" href="D/L1.svg"><img loading="lazy" alt="三相功率级 审查视图" src="D/L1.svg"></a>
+  <p>图例　低 <span></span> 高　青蓝至红色。板温为线性映射，电流密度和铜压降用平方根映射。点击图像可查看原图。</p>
+  <details><summary>器件热源小计（mW）</summary><table><tr><td>CIN0</td><td>7.200</td></tr><tr><td>CIN1</td><td>7.200</td></tr><tr><td>CIN2</td><td>7.200</td></tr><tr><td>QH0</td><td>63.879</td></tr><tr><td>QH1</td><td>61.259</td></tr><tr><td>QH2</td><td>66.458</td></tr><tr><td>QL0</td><td>39.854</td></tr><tr><td>QL1</td><td>42.465</td></tr><tr><td>QL2</td><td>37.232</td></tr><tr><td>RS0</td><td>44.820</td></tr><tr><td>RS1</td><td>58.320</td></tr><tr><td>RS2</td><td>31.320</td></tr><tr><td>U0</td><td>16.800</td></tr><tr><td>U1</td><td>16.800</td></tr><tr><td>U2</td><td>16.800</td></tr></table></details></div>
+  <aside><small>最差端口压降</small><b>19.904 mV</b>
+  <small>铜箔与孔壁损耗</small><b>167.768 mW</b>
+  <small>板面最大温升</small><b>8.14 K</b>
+  <small>局部单元峰值</small><b>146.86 A/mm²</b>
+  <p>结温未知 · 禁止据此投产</p><table><tr><th>回路</th><th>投影 mm²</th><th>铜路径 mm</th></tr><tr><td>commutation</td><td>107.70</td><td>62.39</td></tr><tr><td>high_gate</td><td>125.39</td><td>50.58</td></tr><tr><td>bootstrap</td><td>1.13</td><td>8.83</td></tr><tr><td>sense</td><td>12.56</td><td>22.33</td></tr><tr><td>commutation</td><td>123.83</td><td>61.67</td></tr><tr><td>high_gate</td><td>157.03</td><td>61.70</td></tr><tr><td>bootstrap</td><td>3.86</td><td>11.72</td></tr><tr><td>sense</td><td>116.66</td><td>40.99</td></tr><tr><td>commutation</td><td>113.37</td><td>60.63</td></tr><tr><td>high_gate</td><td>124.06</td><td>64.65</td></tr><tr><td>bootstrap</td><td>5.25</td><td>13.74</td></tr><tr><td>sense</td><td>128.80</td><td>44.79</td></tr></table>
+  <p><a href="D/report.json">计算与损耗</a>　<a href="D/verified.json">CAM 回读</a>　<a href="D/cam/manifest.json">文件摘要</a></p></aside></div></section><section id="E"><h2>E　混合信号控制</h2>
+  <p>42 个器件　26 网　158 端点　98 孔　8 层　23040 热单元</p>
+  <div class="views"><button data-src="E/L1.svg">L1</button><button data-src="E/L2.svg">L2</button><button data-src="E/L3.svg">L3</button><button data-src="E/L4.svg">L4</button><button data-src="E/L5.svg">L5</button><button data-src="E/L6.svg">L6</button><button data-src="E/L7.svg">L7</button><button data-src="E/L8.svg">L8</button><button data-src="E/current.svg">电流密度 · 0.00–84.63 A/mm²</button><button data-src="E/drop.svg">铜压降 · 0.00–16.58 mV</button><button data-src="E/temperature.svg">板温 · 30.00–51.52 ℃</button><button data-src="E/loops.svg">功率回路</button><button data-src="E/netlist.svg">引脚与网络</button></div>
+  <div class="columns"><div><a target="_blank" href="E/L1.svg"><img loading="lazy" alt="混合信号控制 审查视图" src="E/L1.svg"></a>
+  <p>图例　低 <span></span> 高　青蓝至红色。板温为线性映射，电流密度和铜压降用平方根映射。点击图像可查看原图。</p>
+  <details><summary>器件热源小计（mW）</summary><table><tr><td>R10</td><td>4.760</td></tr><tr><td>R12</td><td>48.000</td></tr><tr><td>U1</td><td>255.000</td></tr><tr><td>U4</td><td>90.000</td></tr><tr><td>U5</td><td>120.000</td></tr></table></details></div>
+  <aside><small>最差端口压降</small><b>16.579 mV</b>
+  <small>铜箔与孔壁损耗</small><b>2.846 mW</b>
+  <small>板面最大温升</small><b>21.52 K</b>
+  <small>局部单元峰值</small><b>84.63 A/mm²</b>
+  <p>结温未知 · 禁止据此投产</p><table><tr><th>回路</th><th>投影 mm²</th><th>铜路径 mm</th></tr><tr><td>bus_sense</td><td>66.54</td><td>29.55</td></tr><tr><td>shunt</td><td>38.12</td><td>22.13</td></tr></table>
+  <p><a href="E/report.json">计算与损耗</a>　<a href="E/verified.json">CAM 回读</a>　<a href="E/cam/manifest.json">文件摘要</a></p></aside></div></section><section id="F"><h2>F　冻结后器件迁移</h2>
+  <p>17 个器件　14 网　61 端点　29 孔　6 层　10800 热单元</p>
+  <div class="views"><button data-src="F/L1.svg">L1</button><button data-src="F/L2.svg">L2</button><button data-src="F/L3.svg">L3</button><button data-src="F/L4.svg">L4</button><button data-src="F/L5.svg">L5</button><button data-src="F/L6.svg">L6</button><button data-src="F/current.svg">电流密度 · 0.00–153.22 A/mm²</button><button data-src="F/drop.svg">铜压降 · 0.00–26.16 mV</button><button data-src="F/temperature.svg">板温 · 35.52–38.63 ℃</button><button data-src="F/loops.svg">功率回路</button><button data-src="F/netlist.svg">引脚与网络</button></div>
+  <div class="columns"><div><a target="_blank" href="F/L1.svg"><img loading="lazy" alt="冻结后器件迁移 审查视图" src="F/L1.svg"></a>
+  <p>图例　低 <span></span> 高　青蓝至红色。板温为线性映射，电流密度和铜压降用平方根映射。点击图像可查看原图。</p>
+  <details><summary>器件热源小计（mW）</summary><table><tr><td>CIN0</td><td>7.200</td></tr><tr><td>QH0</td><td>83.201</td></tr><tr><td>QL0</td><td>59.119</td></tr><tr><td>RS0</td><td>44.820</td></tr><tr><td>U0</td><td>16.800</td></tr></table></details></div>
+  <aside><small>最差端口压降</small><b>26.288 mV</b>
+  <small>铜箔与孔壁损耗</small><b>98.330 mW</b>
+  <small>板面最大温升</small><b>8.63 K</b>
+  <small>局部单元峰值</small><b>153.22 A/mm²</b>
+  <p>结温未知 · 禁止据此投产</p><table><tr><th>回路</th><th>投影 mm²</th><th>铜路径 mm</th></tr><tr><td>commutation</td><td>125.82</td><td>63.16</td></tr><tr><td>high_gate</td><td>62.21</td><td>50.10</td></tr><tr><td>bootstrap</td><td>1.56</td><td>9.60</td></tr><tr><td>sense</td><td>115.78</td><td>42.91</td></tr></table>
+  <p><a href="F/report.json">计算与损耗</a>　<a href="F/verified.json">CAM 回读</a>　<a href="F/cam/manifest.json">文件摘要</a></p></aside></div></section>
+<script>for(const section of document.querySelectorAll('section')){const controls=section.querySelectorAll('button'),im=section.querySelector('img');controls[0].setAttribute('aria-pressed','true');for(const button of controls)button.onclick=()=>{for(const b of controls)b.setAttribute('aria-pressed',String(b===button));im.src=im.parentElement.href=button.dataset.src;im.alt=button.textContent}}</script></html>

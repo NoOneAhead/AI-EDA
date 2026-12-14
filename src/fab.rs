@@ -88,7 +88,7 @@ pub fn copper_name(l: Layer, count: usize) -> String {
         format!("In{}_Cu.gbr", l - 1)
     }
 }
-fn film(d: &Design, k: usize, mask: Layer) -> String {
+pub(crate) fn film(d: &Design, k: usize, mask: Layer) -> String {
     let b = &d.board;
     let func = match k {
         0 | 1 => format!(

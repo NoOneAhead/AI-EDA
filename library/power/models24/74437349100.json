@@ -1,0 +1,31 @@
+{
+  "kind": "inductor",
+  "technology": "LHMI",
+  "source": "https://www.we-online.com/components/products/datasheet/74437349100.pdf 003.000 2024-12-27 p.1. Recheck body land and restricted zone before manufacturing.",
+  "sources": [
+    "https://www.we-online.com/components/products/datasheet/74437349100.pdf 003.000 2024-12-27 p.1. Recheck body land and restricted zone before manufacturing.",
+    "https://www.ti.com/lit/ug/sluucg9/sluucg9.pdf SLUUCG9 Oct 2021 table 5-1 p.6"
+  ],
+  "revision": "1.0.0",
+  "pages": "SLUUCG9 table 5-1, underlying component entries linked",
+  "scope": "inherited v0.20, vendor BOM and engineering envelope. Check original tolerance and test conditions.",
+  "method": "projection from sealed power library",
+  "component_sha256": "5db83faa6b1c4c16ce662320ed71c6a49d6c1f07f1bc9450fe9f384e2d2bfe1d",
+  "parameters": {
+    "value": "10uH",
+    "l_h": 1e-05,
+    "tolerance": 0.2,
+    "isat_typ_a": 5.6,
+    "drop_fraction": 0.1,
+    "irp_40k_a": 4.05,
+    "dcr_ohm": 0.065,
+    "dcr_max_ohm": 0.069,
+    "reference_c": 20,
+    "core_w": null,
+    "height_max_mm": 5
+  },
+  "geometry": "chip(5.45mm,2.95mm,3.50mm,7.60mm,6.90mm)",
+  "qualified": false,
+  "mpn": "74437349100",
+  "format": 1
+}
