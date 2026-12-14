@@ -1,0 +1,133 @@
+{
+  "scope": "Superseded development runs. This file is not a release acceptance oracle.",
+  "initial_pairs": {
+    "2000": {
+      "code": "E_UNIT",
+      "error": "line 103: E_UNIT expected 0..200mm with at most 3 decimal places: \"208mm\"",
+      "hint": "Check the referenced declaration, identifiers and units",
+      "location": "line 103",
+      "status": "error"
+    },
+    "5000": {
+      "code": "E_UNIT",
+      "error": "line 103: E_UNIT expected 0..200mm with at most 3 decimal places: \"208mm\"",
+      "hint": "Check the referenced declaration, identifiers and units",
+      "location": "line 103",
+      "status": "error"
+    }
+  },
+  "boundary_first": {
+    "failures": [
+      "mismatch pads/2047",
+      "mismatch terminals/2047",
+      "mismatch pads/2049",
+      "mismatch terminals/2049"
+    ],
+    "total_and_passed": "198 194",
+    "cause": "empty TP value rejected by board DSL, fixed the generator to use probe"
+  },
+  "mcp": {
+    "failure": "cannot access key \"rev\" in JSON string",
+    "fix": "wrap fields and preserve product revisions"
+  },
+  "local_preview": {
+    "warm": {
+      "changed": [
+        "assembly",
+        "constraints",
+        "copper",
+        "drc",
+        "manufacturing",
+        "pi",
+        "placement",
+        "routing",
+        "source",
+        "test",
+        "thermal"
+      ],
+      "changed_instances": 0,
+      "estimated_bytes": 346149,
+      "executed": [
+        "resolve",
+        "elaborate",
+        "hash",
+        "pin audit",
+        "placement",
+        "erc",
+        "routing",
+        "copper",
+        "drc",
+        "manufacturing_check"
+      ],
+      "geometry": "f4f8e109fb85b26d8a67f54afbf96f3050dd49de9a11708581edb775925f2cbc",
+      "hardware_verified": false,
+      "hits": [],
+      "nets": 45,
+      "parts": 97,
+      "pi": null,
+      "reused": 0,
+      "rev": "e941103b7f89a6fa31f6dc1d6f82a8f42ea87683f3b74e4148461524826e6236",
+      "session_rev": 0,
+      "status": "review_required",
+      "us": 1212119,
+      "vias": 115
+    },
+    "cost": {
+      "ms": 1212.346,
+      "in_bytes": 1331,
+      "out_bytes": 755,
+      "ok": true,
+      "server_us": 1212119
+    },
+    "cold_geometry": "cc7c83a1725c2b07b7637f42274f8ec2bc7043ea7755f902a4016c6f037de8e1",
+    "bit_identical": false,
+    "reason": "canonical and local routing differ even with zero retained nets. Recheck and fall back."
+  },
+  "incomplete_benchmark": {
+    "old": {
+      "A": {
+        "n": 10,
+        "p50": 24.13425,
+        "p95": 36.0485
+      },
+      "B": {
+        "n": 10,
+        "p50": 14.8194,
+        "p95": 22.1358
+      },
+      "C": {
+        "n": 10,
+        "p50": 37.77985,
+        "p95": 58.3207
+      },
+      "E": {
+        "n": 10,
+        "p50": 17.67225,
+        "p95": 29.8611
+      }
+    },
+    "new": {
+      "A": {
+        "n": 10,
+        "p50": 12.76825,
+        "p95": 27.3181
+      },
+      "B": {
+        "n": 10,
+        "p50": 13.52495,
+        "p95": 18.1592
+      },
+      "C": {
+        "n": 10,
+        "p50": 21.7926,
+        "p95": 30.3554
+      },
+      "E": {
+        "n": 10,
+        "p50": 19.74885,
+        "p95": 25.5821
+      }
+    },
+    "error": "E_FIRMWARE mux map. Added explicit ADC and interface assignments from the verified 4ch firmware for scanner expansion."
+  }
+}

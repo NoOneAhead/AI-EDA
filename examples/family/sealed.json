@@ -1,0 +1,30 @@
+{
+  "product": "independent-gateway",
+  "input_v": 5,
+  "logic_v": 3.3,
+  "max_mm": [
+    94,
+    73
+  ],
+  "layers": 4,
+  "features": [
+    "SWD",
+    "RS485",
+    "SPI",
+    "I2C",
+    "reset",
+    "status"
+  ],
+  "targets": [
+    "complete ERC",
+    "all pins mapped including NC",
+    "all nets routed",
+    "global DRC",
+    "independent CAM"
+  ],
+  "mcu": "STM32F103C8T6",
+  "transceiver": "THVD1450DR",
+  "role": "tap",
+  "channels": 0,
+  "clock": "HSI"
+}

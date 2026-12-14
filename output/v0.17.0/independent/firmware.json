@@ -1,0 +1,39 @@
+{
+  "directions": {
+    "CS": "output",
+    "DIR": "output",
+    "MOSI": "output",
+    "RUN": "output",
+    "SCK": "output",
+    "SCL": "io",
+    "SDA": "io",
+    "SWDIO": "io",
+    "TX": "output"
+  },
+  "pins": {
+    "BOOT1": "PB2",
+    "CS": "PA4",
+    "DIR": "PB1",
+    "MISO": "PA6",
+    "MOSI": "PA7",
+    "RUN": "PB0",
+    "RX": "PA10",
+    "SCK": "PA5",
+    "SCL": "PB6",
+    "SDA": "PB7",
+    "SWCLK": "PA14",
+    "SWDIO": "PA13",
+    "TX": "PA9"
+  },
+  "resources": {
+    "bus": "RS485 tap, both ends external",
+    "clock": "HSI",
+    "pending": "firmware and physical verification",
+    "units": [
+      "USART1",
+      "SPI1",
+      "I2C1",
+      "SWD"
+    ]
+  }
+}

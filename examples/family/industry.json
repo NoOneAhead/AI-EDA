@@ -1,0 +1,158 @@
+{
+  "schema": "qualification/1",
+  "parent": "examples/system/industrial.json",
+  "modules": [
+    {
+      "id": "input24",
+      "ports": [
+        "VIN",
+        "RETURN",
+        "VPROTECTED"
+      ],
+      "requirement": {
+        "nominal_v": 24
+      },
+      "qualified_mpn": null,
+      "rating_limits": null,
+      "thermal": {
+        "model": "trace and series device dissipation",
+        "parameters": null
+      },
+      "verification": [
+        "specified min/max and polarity",
+        "transients, reverse input and protection coordination",
+        "fault current envelope"
+      ],
+      "evidence": [],
+      "status": "blocked"
+    },
+    {
+      "id": "buck",
+      "ports": [
+        "VPROTECTED",
+        "RETURN",
+        "VCC"
+      ],
+      "requirement": {
+        "output_v": 3.3
+      },
+      "qualified_mpn": null,
+      "rating_limits": null,
+      "thermal": {
+        "model": "measured loss vs input, load and airflow",
+        "parameters": null
+      },
+      "verification": [
+        "input envelope and UVLO",
+        "stability, ripple and load steps",
+        "inductor saturation and fault derating"
+      ],
+      "evidence": [],
+      "status": "blocked"
+    },
+    {
+      "id": "current",
+      "ports": [
+        "IIN",
+        "RETURN",
+        "ADC"
+      ],
+      "requirement": {
+        "ma": [
+          4,
+          20
+        ]
+      },
+      "qualified_mpn": null,
+      "rating_limits": null,
+      "thermal": {
+        "model": "shunt loss, temperature coefficient and fault dissipation",
+        "parameters": null
+      },
+      "verification": [
+        "burden and compliance",
+        "overcurrent protection",
+        "error, drift and calibration"
+      ],
+      "evidence": [],
+      "status": "blocked"
+    },
+    {
+      "id": "voltage",
+      "ports": [
+        "AIN",
+        "RETURN",
+        "ADC"
+      ],
+      "requirement": {
+        "v": [
+          0,
+          10
+        ]
+      },
+      "qualified_mpn": null,
+      "rating_limits": null,
+      "thermal": {
+        "model": "divider and protection dissipation",
+        "parameters": null
+      },
+      "verification": [
+        "input impedance and attenuation",
+        "common-mode and overvoltage",
+        "ADC range and settling"
+      ],
+      "evidence": [],
+      "status": "blocked"
+    },
+    {
+      "id": "terminals",
+      "ports": [
+        "FIELD",
+        "PCB"
+      ],
+      "requirement": {
+        "pin_current_a": null,
+        "pitch_mm": null
+      },
+      "qualified_mpn": null,
+      "rating_limits": null,
+      "thermal": {
+        "model": "contact heating vs conductor size",
+        "parameters": null
+      },
+      "verification": [
+        "rated voltage and current",
+        "wire range and retention",
+        "creepage and clearance"
+      ],
+      "evidence": [],
+      "status": "blocked"
+    },
+    {
+      "id": "isolation",
+      "ports": [
+        "LOGIC",
+        "FIELD",
+        "GND_LOGIC",
+        "GND_FIELD"
+      ],
+      "requirement": {
+        "optional": true,
+        "working_v": null
+      },
+      "qualified_mpn": null,
+      "rating_limits": null,
+      "thermal": {
+        "model": "isolated supply losses",
+        "parameters": null
+      },
+      "verification": [
+        "insulation grade and environment",
+        "barrier and isolated power",
+        "CMTI, protection and compliance"
+      ],
+      "evidence": [],
+      "status": "blocked"
+    }
+  ]
+}

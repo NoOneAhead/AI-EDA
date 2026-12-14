@@ -5,6 +5,8 @@ use crate::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
+pub const SOURCE_BYTES: usize = 2 << 20;
+pub const PCB_BYTES: usize = 384 << 20;
 pub const ANALOG: &str = include_str!("../examples/analog.board");
 pub const MCU: &str = include_str!("../examples/mcu.board");
 pub const SPEC: &str = include_str!("../examples/filter.board");
@@ -20,19 +22,22 @@ pub(crate) fn ident(s: &str) -> Res<String> {
     Ok(s.into())
 }
 pub(crate) fn dimension(s: &str) -> Res<i32> {
-    let err = || format!("E_UNIT expected 0..200mm with at most 3 decimal places: {s:?}");
+    measure(s, 200)
+}
+fn measure(s: &str, limit: i32) -> Res<i32> {
+    let err = || format!("E_UNIT expected 0..{limit}mm with at most 3 decimal places: {s:?}");
     let number = s.trim().strip_suffix("mm").ok_or_else(err)?;
     let (a, b) = number.split_once('.').unwrap_or((number, ""));
     if a.is_empty() || b.len() > 3 || !a.bytes().chain(b.bytes()).all(|c| c.is_ascii_digit()) {
         return Err(err());
     }
     let whole: i32 = a.parse().map_err(|_| err())?;
-    if whole > 200 {
+    if whole > limit {
         return Err(err());
     }
     let frac: i32 = format!("{b:0<3}").parse().map_err(|_| err())?;
     let um = whole * 1000 + frac;
-    if um > 200000 {
+    if um > limit * 1000 {
         return Err(err());
     }
     Ok(um)
@@ -52,7 +57,7 @@ fn call<'a>(s: &'a str, key: &str) -> Res<&'a str> {
 }
 fn coords(s: &str) -> Res<Pt> {
     let (x, y) = pair(s, ',')?;
-    Ok(Pt(dimension(x)?, dimension(y)?))
+    Ok(Pt(measure(x, 500)?, measure(y, 500)?))
 }
 pub(crate) fn quoted(s: &str) -> Res<String> {
     let val = s
@@ -199,7 +204,10 @@ fn part(id: &str, s: &str, library: &BTreeMap<String, Pattern>) -> Res<(Part, Pl
             let area = if args.is_empty() {
                 None
             } else {
-                let dims = args.split(',').map(dimension).collect::<Res<Vec<_>>>()?;
+                let dims = args
+                    .split(',')
+                    .map(|s| measure(s, 500))
+                    .collect::<Res<Vec<_>>>()?;
                 if dims.len() != 4 {
                     return Err("E_AREA auto(xmin,ymin,xmax,ymax)".into());
                 }
@@ -272,8 +280,8 @@ fn compile_version(
 ) -> Res<Board> {
     let start = std::time::Instant::now();
     use crate::{catalog, erc, modules};
-    if text.len() > 131072 {
-        return Err("E_LIMIT source exceeds 128 KiB".into());
+    if text.len() > crate::lang::SOURCE_BYTES {
+        return Err("E_LIMIT source exceeds 2 MiB".into());
     }
     let text = modules::expand(text.trim_start_matches('\u{feff}'))?;
     let mut explicit = vec![];
@@ -281,6 +289,7 @@ fn compile_version(
     let mut locks = BTreeMap::new();
     let mut seen_stack = BTreeSet::new();
     let mut b = Board {
+        partitions: Default::default(),
         mech: Default::default(),
         stack: Default::default(),
         electrical: Default::default(),
@@ -319,7 +328,15 @@ fn compile_version(
             if b.stack.parse(s, &mut seen_stack)? || b.constraints.parse_line(s)? {
                 return Ok(());
             }
-            if let Some(j) = s.strip_prefix("manufacture ") {
+            if let Some(plan) = s.strip_prefix("partition ") {
+                if !b.partitions.is_null() {
+                    return Err("E_PARTITION duplicate".into());
+                }
+                b.partitions = serde_json::from_str(plan).map_err(|_| "E_PARTITION JSON")?;
+                if !b.partitions.is_object() {
+                    return Err("E_PARTITION type".into());
+                }
+            } else if let Some(j) = s.strip_prefix("manufacture ") {
                 if b.size.0 == 0 || !b.mech.spec.is_null() {
                     return Err("E_MANUFACTURING declare once after board".into());
                 }
@@ -490,14 +507,18 @@ fn compile_version(
     }
     b.stack.finish(&b.rules, b.size)?;
     let cells = (b.size.0 / grid + 1) as usize * (b.size.1 / grid + 1) as usize;
-    if parts.len() > 512
-        || cells * b.stack.signals.len() > 12_000_000
-        || b.stack.count() * wiring.iter().map(|(_, pins, _)| pins.len()).sum::<usize>() > 500_000
-    {
-        return Err("E_LIMIT 512 parts or active grid memory budget".into());
-    }
-    if wiring.iter().map(|(_, pins, _)| pins.len()).sum::<usize>() > 2048 {
-        return Err("E_LIMIT 2048 terminals".into());
+    // Predict live dense search arrays plus frontier, model and adjacency storage.
+    // Reserve room for exact copper validation independently at the artwork stage.
+    let ends = wiring.iter().map(|(_, p, _)| p.len()).sum::<usize>();
+    let active = cells * b.stack.signals.len();
+    let planned =
+        active * 32 + ends * (640 + 64 * b.stack.count()) + parts.len() * 4096 + text.len() * 6;
+    timing["resource"] = serde_json::json!({"forecast_bytes":planned,"budget_bytes":PCB_BYTES,"active_cells":active,"terminals":ends});
+    if planned > PCB_BYTES {
+        return Err(format!(
+            "E_LIMIT stage=preflight requested_bytes={planned} budget_bytes={PCB_BYTES} cells={active} parts={} terminals={ends} resume=partition_or_coarsen",
+            parts.len()
+        ));
     }
     let owned: Vec<Vec<String>>;
     if !b.electrical.devices.is_empty() {
@@ -525,8 +546,11 @@ fn compile_version(
         for (p, _) in &parts {
             b.parts.push(p.clone());
             b.pads.extend(footprint::geometry(p).0);
-            if b.pads.len() > 2048 {
-                return Err("E_LIMIT 2048 pads".into());
+            if b.pads.len() * 640 + planned > PCB_BYTES {
+                return Err(format!(
+                    "E_LIMIT stage=pads count={} budget_bytes={PCB_BYTES}",
+                    b.pads.len()
+                ));
             }
         }
         bind(&mut b, &wiring)?;
@@ -580,18 +604,27 @@ fn compile_version(
 }
 
 fn bind(b: &mut Board, wiring: &[place::Wire<'_>]) -> Res<()> {
+    let refs = b.parts.iter().map(|p| &p.id).collect::<BTreeSet<_>>();
+    let ids = b
+        .pads
+        .iter()
+        .enumerate()
+        .map(|(i, p)| (p.id.clone(), i))
+        .collect::<BTreeMap<_, _>>();
+    if ids.len() != b.pads.len() {
+        return Err("E_DUP_PAD physical identifier".into());
+    }
     for (net, pins, line) in wiring.iter().cloned() {
         if let Some(name) = &net
-            && b.parts.iter().any(|p| &p.id == name)
+            && refs.contains(name)
         {
             return Err(format!("line {line}: E_NAME net and part share {name}"));
         }
         let mut indices = vec![];
         for pin in pins {
-            let i = b
-                .pads
-                .iter()
-                .position(|p| p.id == pin)
+            let i = ids
+                .get(pin)
+                .copied()
                 .ok_or_else(|| format!("line {line}: E_PIN unknown {pin}"))?;
             if !b.pads[i].net.is_empty() {
                 return Err(format!("line {line}: E_DUP_PIN {pin}"));

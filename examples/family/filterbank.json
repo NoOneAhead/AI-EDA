@@ -1,0 +1,27 @@
+{
+  "op": "compile",
+  "module": "bank",
+  "params": { "lanes": 3, "ohms": "ERA6AEB104V" },
+  "definitions": {
+    "bank": {
+      "id": "bank",
+      "version": "1.0.0",
+      "ports": { "INPUT": "analog", "GND": "ground" },
+      "params": {
+        "lanes": { "default": 2, "min": 1, "max": 16 },
+        "ohms": { "default": "CRCW080510K0FKEA", "choices": ["ERA6AEB104V", "CRCW080510K0FKEA"] }
+      },
+      "buses": [{ "name": "OUT", "count": "$lanes" }],
+      "parts": [],
+      "instances": [{
+        "id": "pole",
+        "module": "rc",
+        "requires": "^1.0.0",
+        "count": "$lanes",
+        "bind": { "IN": "INPUT", "OUT": "OUT{i}", "GND": "GND" },
+        "params": { "resistor": "$ohms" }
+      }],
+      "scope": "Structural test. The external driver, loads and bias are outside this module."
+    }
+  }
+}

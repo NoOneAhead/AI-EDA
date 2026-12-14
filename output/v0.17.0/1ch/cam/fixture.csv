@@ -1,0 +1,11 @@
+unit,pin,net,side,x_um,y_um,contact,diameter_um,role
+,TPM10.1,ADC0,F,60625,39875,pad,600,probe
+,TPM6.1,DIR,F,82750,53250,pad,600,probe
+,TPM2.1,GND,F,68875,26875,pad,600,probe
+,TPM9.1,IN0,F,7875,51250,pad,600,probe
+,TPM5.1,NRST,F,64750,58000,pad,600,probe
+,TPM8.1,RX,F,76625,52250,pad,600,probe
+,TPM7.1,TX,F,80125,36250,pad,600,probe
+,TPM3.1,VCC,F,48500,53000,pad,600,probe
+,TPM1.1,VIN,F,76250,15375,pad,600,probe
+,TPM4.1,VREF,F,51625,36875,pad,600,probe

@@ -44,18 +44,18 @@ use std::{
     process::ExitCode,
 };
 
-const USAGE: &str = "aieda system [OP] JSON | experiment [OP] JSON | assembly JSON | review JSON | design_job DIR JSON | manufacture FILE JSON [--out DIR] | manufacturing_verify DIR | supply JSON_OR_FILE_OR_STDIN | component JSON | design FILE.intent [JSON] | generate FILE.intent [JSON] --out NEW_DIR | designcheck DIR | field JSON | physics FILE JSON | sim FILE [JSON] | simout FILE JSON NEW_DIR | simcheck DIR | synthesize JSON | spec [analog|mcu] | catalog [list|seal MPN|MPN [FIELD]] | footprint SPEC [ROT] | erc FILE | place FILE | eval FILE | profile FILE | stack FILE | quality FILE | space FILE JSON | repair FILE | analyze FILE | edit FILE JSON | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to place, eval, inspect, physics or export to replay a candidate.";
+const USAGE: &str = "aieda family [OP] JSON | system [OP] JSON | experiment [OP] JSON | assembly JSON | review JSON | design_job DIR JSON | manufacture FILE JSON [--out DIR] | manufacturing_verify DIR | supply JSON_OR_FILE_OR_STDIN | component JSON | design FILE.intent [JSON] | generate FILE.intent [JSON] --out NEW_DIR | designcheck DIR | field JSON | physics FILE JSON | sim FILE [JSON] | simout FILE JSON NEW_DIR | simcheck DIR | synthesize JSON | spec [analog|mcu] | catalog [list|seal MPN|MPN [FIELD]] | footprint SPEC [ROT] | erc FILE | place FILE | eval FILE | profile FILE | stack FILE | quality FILE | space FILE JSON | repair FILE | analyze FILE | edit FILE JSON | inspect FILE [part|net] | explore FILE [COUNT [VIA_COST_UM]] | export FILE --out NEW_DIR [--views] | verify DIR | mcp\nAppend --variant N to place, eval, inspect, physics or export to replay a candidate.";
 fn cli(args: &[String]) -> Res<Value> {
     let read = |file: &str| -> Res<String> {
         let limit = if args.first().is_some_and(|v| {
             matches!(
                 v.as_str(),
-                "design_job" | "review" | "assembly" | "experiment" | "system"
+                "design_job" | "review" | "assembly" | "experiment" | "family" | "system"
             )
         }) {
             4 * 1024 * 1024
         } else {
-            131072
+            crate::lang::SOURCE_BYTES
         };
         let mut text = String::new();
         let input: Box<dyn Read> = if file == "-" {
@@ -119,7 +119,8 @@ fn cli(args: &[String]) -> Res<Value> {
     };
     match args {
         [cmd, rest @ ..]
-            if matches!(cmd.as_str(), "experiment" | "system") && (1..=2).contains(&rest.len()) =>
+            if matches!(cmd.as_str(), "experiment" | "family" | "system")
+                && (1..=2).contains(&rest.len()) =>
         {
             let arg = &rest[rest.len() - 1];
             let raw = if arg.trim_start().starts_with('{') {
@@ -135,7 +136,13 @@ fn cli(args: &[String]) -> Res<Value> {
                 }
                 q["op"] = json!(rest[0]);
             }
-            if cmd == "system" {
+            if cmd == "family" {
+                if !q.is_object() {
+                    return Err("E_FAMILY object".into());
+                }
+                q["schema"] = json!("family/1");
+                system::run(&q)
+            } else if cmd == "system" {
                 if q["schema"] == "product/1" {
                     let op = q.as_object_mut().unwrap().remove("op").unwrap_or_default();
                     q = json!({"product":q,"op":op});
@@ -261,7 +268,11 @@ fn cli(args: &[String]) -> Res<Value> {
                 d: route::timed(b, None, &mut t)?,
             };
             t["total_ns"] = json!(start.elapsed().as_nanos());
-            Ok(json!({"status":"pass","metrics":t,"result":s.summary()}))
+            let resource = t.as_object_mut().unwrap().remove("resource");
+            let seeded = t.as_object_mut().unwrap().remove("seeded_nets");
+            Ok(
+                json!({"status":"pass","metrics":t,"resource":resource,"seeded_nets":seeded,"result":s.summary()}),
+            )
         }
         [cmd, file] if cmd == "place" => {
             let source = read(file)?;

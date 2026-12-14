@@ -88,3 +88,101 @@ fn measurement_not_auto_corrected() {
     assert_eq!(a["repair"]["status"], "unresolved");
     assert_eq!(a["repair"]["branch_state"]["stock"], false);
 }
+
+fn family(q: V) -> Res<V> {
+    super::family::dispatch(&q, &mut Session::default())
+}
+#[test]
+fn all_historical_terminals_survive() {
+    let mut count = (0, 0);
+    for (name, pins) in [("A", 233), ("B", 163), ("C", 373), ("E", 200)] {
+        let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join(format!("output/v0.16.0/{name}/system.json"));
+        let r: V = serde_json::from_slice(&fs::read(file).unwrap()).unwrap();
+        let upgraded = graph::migrate(&r).unwrap();
+        assert_eq!(upgraded["connected"], pins);
+        assert_eq!(upgraded["nc"], 32);
+        count.0 += pins;
+        count.1 += num(&upgraded["nc"]) as usize;
+        let mut altered = upgraded;
+        altered["modules"]["digital/core"]["ports"]["GND"]
+            .as_array_mut()
+            .unwrap()
+            .pop();
+        assert!(graph::reconcile(&altered, &r["net"]).is_err())
+    }
+    assert_eq!(count, (969, 128))
+}
+#[test]
+fn scanner_elaboration_has_identical_board_source() {
+    for k in ["A", "B", "C", "E"] {
+        let path =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("output/v0.16.0/{k}"));
+        let r: V = serde_json::from_slice(&fs::read(path.join("system.json")).unwrap()).unwrap();
+        let result =
+            run(&json!({"product":r["product"],"trial":r["net"]["trial"],"view":"full"})).unwrap();
+        for id in ["source", "bom", "nets", "test"] {
+            assert_eq!(result["net"][id], r["net"][id])
+        }
+    }
+}
+#[test]
+fn scoped_nets_and_cycles() {
+    let q = json!({"op":"compile","view":"full","module":"demo","definitions":{"demo":{"id":"demo","version":"1.0.0","ports":{},"globals":["VCC","GND","IN","OUT"],"parts":[],"instances":[{"id":"stage","count":2,"module":"buffer","requires":"^1.0.0","bind":{"VCC":"VCC","GND":"GND","IN":"IN","OUT":"OUT"}}]}}});
+    let n = family(q.clone()).unwrap();
+    let m = &n["hierarchy"]["instances"];
+    assert_ne!(
+        m["root/stage[0]"]["nets"]["IDLE"],
+        m["root/stage[1]"]["nets"]["IDLE"]
+    );
+    let mut bad = q.clone();
+    bad["definitions"]["demo"]["instances"][0]["module"] = json!("demo");
+    assert!(family(bad).unwrap_err().contains("recursive"));
+    let mut typo = q;
+    typo["definitions"]["demo"]["instances"][0]["bind"]["IN"] = json!("typo");
+    assert!(family(typo).is_err())
+}
+#[test]
+fn reject_stale_module_lock() {
+    let mut q = json!({"op":"compile","module":"rc","view":"full"});
+    let r = family(q.clone()).unwrap();
+    q["lock"] = r["hierarchy"]["lock"].clone();
+    assert_eq!(family(q.clone()).unwrap(), r);
+    q["lock"]["rc"]["digest"] = json!("bad");
+    assert!(family(q).is_err())
+}
+#[test]
+fn rename_preserves_explicit_identity() {
+    let mut d = hierarchy::library("rc", "1.0.0").unwrap();
+    d["parts"][0]["id"] = json!("series");
+    let mut q = json!({"module":"rc","definitions":{"rc":d}});
+    let a = hierarchy::Circuit::compile(&q).unwrap();
+    q["definitions"]["rc"]["parts"][0]["ref"] = json!("R8");
+    let b = hierarchy::Circuit::compile(&q).unwrap();
+    assert_eq!(a.identity["R1"], b.identity["R8"])
+}
+#[test]
+fn incompatible_units_do_not_bind() {
+    let q = json!({"module":"mount","params":{"x":{"unit":"mV","value":5000}}});
+    assert!(hierarchy::Circuit::compile(&q).is_err())
+}
+#[test]
+fn digest_identity_and_transaction() {
+    let mut session = Session::default();
+    let q = json!({"schema":"family/1","op":"build","design":{"product":base(),"probe_um":400}});
+    let a = session.run(&q).unwrap();
+    let b = session
+        .run(&json!({"schema":"family/1","op":"build","edit":{"/probe_um":450}}))
+        .unwrap();
+    assert_eq!(b["reused"], 45);
+    assert_eq!(b["geometry"], a["geometry"]);
+    assert!(
+        session
+            .run(&json!({"schema":"family/1","op":"build","edit":{"/product/channels":0}}))
+            .is_err()
+    );
+    let rollback = session
+        .run(&json!({"schema":"family/1","op":"undo"}))
+        .unwrap();
+    assert_eq!(rollback["rev"], a["rev"])
+}

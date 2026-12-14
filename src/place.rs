@@ -14,6 +14,8 @@ struct Layout<'a> {
     board: &'a mut Board,
     bodies: Vec<(Shape, String)>,
     budget: usize,
+    nearby: Option<(Vec<usize>, Vec<usize>)>,
+
     diversify: bool,
     targets: std::collections::BTreeMap<String, Pt>,
     hints: std::collections::BTreeMap<String, Pt>,
@@ -56,7 +58,9 @@ impl Layout<'_> {
         if b.constraints.blocked(courtyard, true) {
             return Err("E_KEEP_PLACE");
         }
-        if self.bodies.iter().zip(&b.parts).any(|((s, _), p)| {
+        let collides = |i: usize| {
+            let s = &self.bodies[i].0;
+            let p = &b.parts[i];
             let other =
                 if p.kind.starts_with("HDR") || p.pattern.as_ref().is_some_and(|v| v.drilled()) {
                     ALL
@@ -69,7 +73,11 @@ impl Layout<'_> {
                         *s,
                         b.mech.margin.max(if b.rules.optimize { 900 } else { 0 }),
                     ))
-        }) {
+        };
+        if match &self.nearby {
+            Some((ids, _)) => ids.iter().copied().any(collides),
+            None => (0..self.bodies.len()).any(collides),
+        } {
             return Err("E_OVERLAP");
         }
         for p in pads {
@@ -77,9 +85,14 @@ impl Layout<'_> {
             if !shape.inside(b.size, b.rules.edge) || !b.mech.clear(shape, b.rules.edge, false) {
                 return Err("E_EDGE");
             }
-            if b.pads.iter().any(|other| {
+            let too_close = |i: usize| {
+                let other = &b.pads[i];
                 overlaps(layer, other.layers()) && shape.too_close(other.shape(), b.rules.gap)
-            }) {
+            };
+            if match &self.nearby {
+                Some((_, ids)) => ids.iter().copied().any(too_close),
+                None => (0..b.pads.len()).any(too_close),
+            } {
                 return Err("E_GAP");
             }
         }
@@ -358,6 +371,39 @@ impl Layout<'_> {
                 at
             }
             Placement::Auto(area, free) => {
+                // Restrict exact tests to obstacles intersecting the entire
+                // possible swept envelope, including pad overhang at all rotations.
+                if let Some((lo, hi)) = area
+                    && self.bodies.len() > 64
+                {
+                    let (pads, body) = geometry(&p);
+                    let radius = pads
+                        .iter()
+                        .map(|p| p.at.taxicab(Pt(0, 0)) + p.size.0 + p.size.1)
+                        .max()
+                        .unwrap_or(0)
+                        .max(body.lo.taxicab(body.hi));
+                    let delta = radius + self.board.rules.gap.max(self.board.mech.margin).max(900);
+                    let rect = Shape {
+                        lo,
+                        hi,
+                        radius: 0,
+                        diagonal: 0,
+                    };
+                    self.nearby = Some((
+                        self.bodies
+                            .iter()
+                            .enumerate()
+                            .filter_map(|(i, (s, _))| rect.too_close(*s, delta).then_some(i))
+                            .collect(),
+                        self.board
+                            .pads
+                            .iter()
+                            .enumerate()
+                            .filter_map(|(i, p)| rect.too_close(p.shape(), delta).then_some(i))
+                            .collect(),
+                    ));
+                }
                 let first = self.auto(&mut p, area, free, wiring);
                 if first.is_err()
                     && !p.kind.starts_with("HDR")
@@ -371,6 +417,7 @@ impl Layout<'_> {
                 }
             }
         };
+        self.nearby = None;
         let (mut pads, body) = geometry(&p);
         validate(&pads, &self.board.rules)?;
         self.fits(&pads, body, at).map_err(|code| {
@@ -384,8 +431,8 @@ impl Layout<'_> {
         for pin in &mut pads {
             pin.at = pin.at.plus(at)
         }
-        if self.board.pads.len() + pads.len() > 2048 {
-            return Err("E_LIMIT 2048 pads".into());
+        if (self.board.pads.len() + pads.len()) * 1024 > crate::lang::PCB_BYTES {
+            return Err("E_LIMIT placement memory".into());
         }
         p.center = at;
         self.bodies.push((body.shifted(at), p.id.clone()));
@@ -500,9 +547,28 @@ pub fn solve(
         pair_guide: profile == Profile::Coupled,
         board: b,
         bodies: vec![],
-        budget: 2_000_000,
+        nearby: None,
+        budget: (parts.len() * 6000).clamp(2_000_000, 64_000_000),
         diversify: true,
     };
+    let mut incident = std::collections::BTreeMap::<&str, Vec<usize>>::new();
+    if parts.len() > 256 {
+        for (i, (_, pins, _)) in wiring.iter().enumerate() {
+            for pin in pins {
+                if let Some((id, _)) = pin.split_once('.') {
+                    let v = incident.entry(id).or_default();
+                    if v.last() != Some(&i) {
+                        v.push(i)
+                    }
+                }
+            }
+        }
+    }
+    let pair_search = layout.pair_guide
+        && wiring.iter().any(|(n, _, _)| {
+            n.as_ref()
+                .is_some_and(|n| layout.board.constraints.partner(n).is_some())
+        });
     for (mut p, mut pose) in parts {
         layout.board.poses.insert(p.id.clone(), pose.clone());
         if let Some((at, rot)) = locks.remove(&p.id) {
@@ -513,7 +579,17 @@ pub fn solve(
             p.rot = rot;
             pose = Placement::Fixed(at);
         }
-        layout.place(p, pose, wiring)?
+        if !incident.is_empty() && !pair_search {
+            let local = incident
+                .get(p.id.as_str())
+                .into_iter()
+                .flatten()
+                .map(|&i| wiring[i].clone())
+                .collect::<Vec<_>>();
+            layout.place(p, pose, &local)?
+        } else {
+            layout.place(p, pose, wiring)?
+        }
     }
     if !locks.is_empty() {
         return Err("E_TARGET unknown pose target".into());

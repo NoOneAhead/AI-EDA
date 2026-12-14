@@ -1,0 +1,86 @@
+{
+  "id": "rs485",
+  "version": "1.0.0",
+  "ports": {
+    "RX": "out",
+    "DIR": "in",
+    "TX": "in",
+    "GND": "ground",
+    "A": "io",
+    "B": "io",
+    "VCC": "rail"
+  },
+  "parts": [
+    {
+      "ref": "U3",
+      "mpn": "$driver",
+      "pins": [
+        "RX",
+        "DIR",
+        "DIR",
+        "TX",
+        "GND",
+        "A",
+        "B",
+        "VCC"
+      ],
+      "zone": "bus"
+    },
+    {
+      "ref": "CB",
+      "mpn": "C2012X7R2A104K125AA",
+      "pins": [
+        "VCC",
+        "GND"
+      ],
+      "zone": "local",
+      "bypass": "U3.VCC"
+    },
+    {
+      "ref": "R6",
+      "mpn": "CRCW080510K0FKEA",
+      "pins": [
+        "DIR",
+        "GND"
+      ],
+      "zone": "bus"
+    },
+    {
+      "ref": "J3",
+      "mpn": "TSW-102-07-G-D",
+      "pins": [
+        "A",
+        "B",
+        "GND",
+        "GND"
+      ],
+      "zone": "bus_edge"
+    }
+  ],
+  "scope": "topology and library pin mapping only",
+  "power_w": null,
+  "source": "sealed device records under library, see per-part digest and sources",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 4,
+    "pads": 16,
+    "method": "independent footprint cardinality and binding"
+  },
+  "params": {
+    "driver": {
+      "default": "THVD1410DR",
+      "choices": [
+        "THVD1410DR",
+        "THVD1450DR"
+      ]
+    }
+  },
+  "firmware": [
+    "USART",
+    "DE",
+    "RE_N"
+  ]
+}

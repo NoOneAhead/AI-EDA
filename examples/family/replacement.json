@@ -1,0 +1,43 @@
+{
+  "checked": "2026-12-14",
+  "module": "mcu",
+  "part": "C7",
+  "old": "C2012X5R1A106K085AB",
+  "part_no": "CL21A106KPFNNNE",
+  "family": "CL21A106KPFNNN",
+  "rated_v": 10,
+  "nominal_uf": 10,
+  "tolerance_pct": 10,
+  "dielectric": "X5R",
+  "temp_c": [
+    -55,
+    85
+  ],
+  "case_code": "0805",
+  "nominal_mm": [
+    2,
+    1.25,
+    1.25
+  ],
+  "tolerance_mm": [
+    0.1,
+    0.1,
+    0.1
+  ],
+  "source": "https://product.samsungsem.com/mlcc/CL21A106KPFNNN.do",
+  "characteristics": "https://weblib.samsungsem.com/mlcc/mlcc-ec-data-sheet.do?partNumber=CL21A106KPFNNN",
+  "catalog": "https://www.digikey.com/en/products/detail/samsung-electro-mechanics/CL21A106KPFNNNE/3886710",
+  "catalog_status": "Active",
+  "supply_qualified": false,
+  "production_lifecycle": "Mass Production",
+  "min_effective_uf_at_3v3": null,
+  "old_height_mm": 1.0,
+  "old_source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X5R1A106K085AB",
+  "evidence_needed": [
+    "DC bias plus tolerance, aging and temperature",
+    "height, land pattern and case recheck",
+    "rail transients and decoupling performance",
+    "qualified supplier, lot and availability"
+  ],
+  "qualified": false
+}

@@ -409,7 +409,7 @@ pub(super) fn save(dir: &Path, files: &Files) -> Res<()> {
 pub fn verify(dir: &Path) -> Res<Value> {
     let read = |k: &str| fs::read_to_string(dir.join(k)).map_err(|_| format!("E_READ {k}"));
     let source = read("source.board")?;
-    ensure(source.len() <= 131072, "source size")?;
+    ensure(source.len() <= crate::lang::SOURCE_BYTES, "source size")?;
     let s = Rc::new(Snapshot::build(source, None)?);
     let params: Value = serde_json::from_str(&read("settings.json")?).map_err(|_| "E_QUERY")?;
     let repair: Value = serde_json::from_str(&read("repair.json")?).map_err(|_| "E_REPAIR")?;
@@ -450,7 +450,7 @@ pub fn verify(dir: &Path) -> Res<Value> {
         serde_json::from_str(&read("manifest.json")?).map_err(|_| "E_MANIFEST")?;
     if matches!(
         supplied["engine"].as_str(),
-        Some("0.11.0" | "0.12.0" | "0.13.0" | "0.14.0" | "0.15.0")
+        Some("0.11.0" | "0.12.0" | "0.13.0" | "0.14.0" | "0.15.0" | "0.16.0")
     ) {
         let mut job: Value = serde_json::from_str(&expected["job.gbrjob"]).unwrap();
         let mut manifest: Value = serde_json::from_str(&expected["manifest.json"]).unwrap();

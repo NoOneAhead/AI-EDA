@@ -1,0 +1,56 @@
+{
+  "id": "reference",
+  "version": "1.0.0",
+  "ports": {
+    "VIN": "rail",
+    "GND": "ground",
+    "VREF": "analog"
+  },
+  "parts": [
+    {
+      "ref": "V1",
+      "mpn": "REF3433IDBVR",
+      "pins": [
+        "GND",
+        "GND",
+        "VIN",
+        "VIN",
+        "VREF",
+        "VREF"
+      ],
+      "zone": "reference"
+    },
+    {
+      "ref": "CR",
+      "mpn": "C2012X7R2A104K125AA",
+      "pins": [
+        "VIN",
+        "GND"
+      ],
+      "zone": "local",
+      "bypass": "V1.IN"
+    },
+    {
+      "ref": "CS",
+      "mpn": "C2012X7R1C105K125AA",
+      "pins": [
+        "VREF",
+        "GND"
+      ],
+      "zone": "local",
+      "bypass": "V1.OUT_F"
+    }
+  ],
+  "scope": "topology and library pin mapping only",
+  "power_w": null,
+  "source": "sealed device records under library, see per-part digest and sources",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 3,
+    "pads": 10,
+    "method": "independent footprint cardinality and binding"
+  }
+}

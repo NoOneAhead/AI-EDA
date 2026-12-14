@@ -1,8 +1,23 @@
-# AI-EDA 0.16.0
+# AI-EDA 0.17.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.16.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.17.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+
+## 0.17 · 模块、产品族与增量构建
+
+从 [RC 模块数组](examples/family/filterbank.json)开始，或用[同一产品声明](examples/family/products.json)派生八个采集器型号。接口控制板可以组合电源、MCU、串口、调试、SPI 和 I²C，无需为该产品修改求解器。模块从 [31 个本地定义](library/modules)按需读取。旧版端口覆盖问题已修复，四个历史项目恢复全部 969 个连接端点，另保留 128 个 NC。
+
+```powershell
+./dist/aieda.exe family examples/family/filterbank.json
+./dist/aieda.exe family examples/family/products.json
+./dist/aieda.exe family examples/family/gateway.json
+./dist/aieda.exe manufacturing_verify output/v0.17.0/cluster/cam
+```
+
+打开[离线产品与依赖审查页](output/v0.17.0/index.html)，查看 16 个工程、五种共板配置和一块含 532 个装配件的四节点六层板。双击解压后的 index.html 即可使用筛选。32 路方案在原采样率下采用四条外接通信链路，整板铜层与孔连接已由软件回读。仍有未决回流和装配条件，工业资格及电容替换均未放行。
+
+[架构与迁移](docs/architecture-017.md) · [模块语言和 MCP](docs/protocol-017.md) · [工程及 ECO](docs/boards-017.md) · [验证与重跑](docs/verification-017.md) · [性能对照](docs/performance-017.md) · [已知限制](docs/limits-017.md)
 
 ## 从产品要求到四层采集控制器
 

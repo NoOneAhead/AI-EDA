@@ -1,0 +1,3389 @@
+{
+  "engine": "3b26c2e4de8544ba5dba56940d073cd008c611fd6dda5c157c1e4fe4592b3668",
+  "runs": {
+    "1ch": {
+      "request": {
+        "op": "export",
+        "product": {
+          "adc": "internal",
+          "allow": {
+            "baud": [
+              115200,
+              250000,
+              500000
+            ],
+            "clock": [
+              "HSI"
+            ],
+            "mcu": [
+              "STM32F103C8T6",
+              "STM32F405VGT6"
+            ],
+            "transceiver": [
+              "THVD1410DR",
+              "THVD1450DR"
+            ]
+          },
+          "bits": 12,
+          "bus": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 2,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "tap",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "channels": 1,
+          "id": "1ch",
+          "input": {
+            "bias_v": 1.65,
+            "kind": "voltage",
+            "peak_v": 0.35,
+            "source_ohm": 10
+          },
+          "layers": [
+            4
+          ],
+          "limits": {
+            "ambient_c": 40,
+            "bias_v": [
+              1.6,
+              1.7
+            ],
+            "bus_fraction": 0.8,
+            "cutoff_hz": [
+              140,
+              175
+            ],
+            "gain": [
+              -2.18,
+              -2.05
+            ],
+            "input_w": 1.25,
+            "nyquist_db": 15,
+            "pass_db": 1,
+            "pass_hz": 50,
+            "rise_k": 45,
+            "settle_lsb": 0.5,
+            "total_mv": 170
+          },
+          "max_mm": [
+            100,
+            80
+          ],
+          "objective": "margin",
+          "process": {
+            "drill_mm": 0.3,
+            "gap_mm": 0.2,
+            "mount_diameter_mm": 3.2,
+            "via_mm": 0.6,
+            "width_mm": 0.2
+          },
+          "rail_v": 3.3,
+          "required": [
+            "independent",
+            "shared_bias",
+            "protection",
+            "anti_alias",
+            "periodic_scan",
+            "RS485",
+            "SWD",
+            "reset",
+            "clock",
+            "power_led",
+            "run_led",
+            "mounts",
+            "test",
+            "case",
+            "fixture"
+          ],
+          "schema": "product/1",
+          "sps": 2000,
+          "vin_v": 5
+        },
+        "out": "output\\v0.17.0\\1ch"
+      },
+      "cost": {
+        "ms": 5960.766899981536,
+        "peak_bytes": 33656832,
+        "output_bytes": 653,
+        "exit": 0
+      },
+      "summary": {
+        "area_mm": [
+          100.0,
+          80.0
+        ],
+        "baud": 115200.0,
+        "channels": 1,
+        "delivery": {
+          "assembly": "unknown",
+          "dft": 10,
+          "drop_v": 0.002144875122185666,
+          "fixture": "clear",
+          "out": "output\\v0.17.0\\1ch",
+          "route": "checked",
+          "trial": 0
+        },
+        "failures": [],
+        "hardware_verified": false,
+        "lab": null,
+        "largest": "vdda",
+        "max_error_mv": 99.14497118566496,
+        "nets": 24,
+        "parts": 42,
+        "peak_w": 0.6672125,
+        "product_hash": "e57678c1fb3f4516f3fe021d0b8dfd1f8c690977a8a799145ac97bf6d0dcc25e",
+        "production_release": false,
+        "repair": null,
+        "scan_us": 7.000000000000001,
+        "sps": 2000,
+        "status": "review_required",
+        "time_us": {
+          "allocation": 655,
+          "architecture": 1491,
+          "compose": 10303,
+          "electrical": 239,
+          "total": 5941445
+        },
+        "utilization": 0.484375
+      }
+    },
+    "2ch": {
+      "request": {
+        "op": "export",
+        "product": {
+          "adc": "internal",
+          "allow": {
+            "baud": [
+              115200,
+              250000,
+              500000
+            ],
+            "clock": [
+              "HSI"
+            ],
+            "mcu": [
+              "STM32F103C8T6",
+              "STM32F405VGT6"
+            ],
+            "transceiver": [
+              "THVD1410DR",
+              "THVD1450DR"
+            ]
+          },
+          "bits": 12,
+          "bus": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 2,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "tap",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "channels": 2,
+          "id": "2ch",
+          "input": {
+            "bias_v": 1.65,
+            "kind": "voltage",
+            "peak_v": 0.35,
+            "source_ohm": 10
+          },
+          "layers": [
+            4
+          ],
+          "limits": {
+            "ambient_c": 40,
+            "bias_v": [
+              1.6,
+              1.7
+            ],
+            "bus_fraction": 0.8,
+            "cutoff_hz": [
+              140,
+              175
+            ],
+            "gain": [
+              -2.18,
+              -2.05
+            ],
+            "input_w": 1.25,
+            "nyquist_db": 15,
+            "pass_db": 1,
+            "pass_hz": 50,
+            "rise_k": 45,
+            "settle_lsb": 0.5,
+            "total_mv": 170
+          },
+          "max_mm": [
+            82,
+            62
+          ],
+          "objective": "economy",
+          "process": {
+            "drill_mm": 0.3,
+            "gap_mm": 0.2,
+            "mount_diameter_mm": 3.2,
+            "via_mm": 0.6,
+            "width_mm": 0.2
+          },
+          "rail_v": 3.3,
+          "required": [
+            "independent",
+            "shared_bias",
+            "protection",
+            "anti_alias",
+            "periodic_scan",
+            "RS485",
+            "SWD",
+            "reset",
+            "clock",
+            "power_led",
+            "run_led",
+            "mounts",
+            "test",
+            "case",
+            "fixture"
+          ],
+          "schema": "product/1",
+          "sps": 2000,
+          "vin_v": 5
+        },
+        "out": "output\\v0.17.0\\2ch"
+      },
+      "cost": {
+        "ms": 5260.307799995644,
+        "peak_bytes": 38600704,
+        "output_bytes": 658,
+        "exit": 0
+      },
+      "summary": {
+        "area_mm": [
+          77.0,
+          58.0
+        ],
+        "baud": 250000.0,
+        "channels": 2,
+        "delivery": {
+          "assembly": "unknown",
+          "dft": 12,
+          "drop_v": 0.0024997642623848315,
+          "fixture": "clear",
+          "out": "output\\v0.17.0\\2ch",
+          "route": "checked",
+          "trial": 0
+        },
+        "failures": [],
+        "hardware_verified": false,
+        "lab": null,
+        "largest": "vdda",
+        "max_error_mv": 99.14752411320465,
+        "nets": 31,
+        "parts": 55,
+        "peak_w": 0.6697949999999999,
+        "product_hash": "72b0f347ea09864da865e79c6e634055624f4a7c1d15a073eb7c0f8dc52ebdf5",
+        "production_release": false,
+        "repair": null,
+        "scan_us": 13.500000000000002,
+        "sps": 2000,
+        "status": "review_required",
+        "time_us": {
+          "allocation": 327,
+          "architecture": 1405,
+          "compose": 7829,
+          "electrical": 176,
+          "total": 5235996
+        },
+        "utilization": 0.39
+      }
+    },
+    "3ch": {
+      "request": {
+        "op": "export",
+        "product": {
+          "adc": "internal",
+          "allow": {
+            "baud": [
+              115200,
+              250000,
+              500000
+            ],
+            "clock": [
+              "HSI"
+            ],
+            "mcu": [
+              "STM32F103C8T6",
+              "STM32F405VGT6"
+            ],
+            "transceiver": [
+              "THVD1450DR"
+            ]
+          },
+          "bits": 12,
+          "bus": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 1,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "end",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "channels": 3,
+          "id": "3ch",
+          "input": {
+            "bias_v": 1.65,
+            "kind": "voltage",
+            "peak_v": 0.35,
+            "source_ohm": 10
+          },
+          "layers": [
+            4
+          ],
+          "limits": {
+            "ambient_c": 40,
+            "bias_v": [
+              1.6,
+              1.7
+            ],
+            "bus_fraction": 0.8,
+            "cutoff_hz": [
+              140,
+              175
+            ],
+            "gain": [
+              -2.18,
+              -2.05
+            ],
+            "input_w": 1.25,
+            "nyquist_db": 15,
+            "pass_db": 1,
+            "pass_hz": 50,
+            "rise_k": 45,
+            "settle_lsb": 0.5,
+            "total_mv": 170
+          },
+          "max_mm": [
+            93,
+            68
+          ],
+          "objective": "margin",
+          "process": {
+            "drill_mm": 0.3,
+            "gap_mm": 0.2,
+            "mount_diameter_mm": 3.2,
+            "via_mm": 0.6,
+            "width_mm": 0.2
+          },
+          "rail_v": 3.3,
+          "required": [
+            "independent",
+            "shared_bias",
+            "protection",
+            "anti_alias",
+            "periodic_scan",
+            "RS485",
+            "SWD",
+            "reset",
+            "clock",
+            "power_led",
+            "run_led",
+            "mounts",
+            "test",
+            "case",
+            "fixture"
+          ],
+          "schema": "product/1",
+          "sps": 2000,
+          "vin_v": 5
+        },
+        "out": "output\\v0.17.0\\3ch"
+      },
+      "cost": {
+        "ms": 4210.051400004886,
+        "peak_bytes": 42999808,
+        "output_bytes": 635,
+        "exit": 0
+      },
+      "summary": {
+        "area_mm": [
+          93.0,
+          68.0
+        ],
+        "baud": 250000.0,
+        "channels": 3,
+        "delivery": {
+          "assembly": "unknown",
+          "dft": 14,
+          "drop_v": 0.0021022653411646697,
+          "fixture": "clear",
+          "out": "output\\v0.17.0\\3ch",
+          "route": "checked",
+          "trial": 0
+        },
+        "failures": [],
+        "hardware_verified": false,
+        "lab": null,
+        "largest": "vdda",
+        "max_error_mv": 99.15007704074435,
+        "nets": 38,
+        "parts": 69,
+        "peak_w": 0.6723775,
+        "product_hash": "c766c2008d943546e292f9bfabbadfebe175bcde78104f97129d0d0127810481",
+        "production_release": false,
+        "repair": null,
+        "scan_us": 20.0,
+        "sps": 2000,
+        "status": "review_required",
+        "time_us": {
+          "allocation": 475,
+          "architecture": 1316,
+          "compose": 8187,
+          "electrical": 290,
+          "total": 4190733
+        },
+        "utilization": 0.55
+      }
+    },
+    "4ch": {
+      "request": {
+        "op": "export",
+        "product": {
+          "adc": "internal",
+          "allow": {
+            "baud": [
+              115200,
+              250000,
+              500000
+            ],
+            "clock": [
+              "HSI"
+            ],
+            "mcu": [
+              "STM32F103C8T6",
+              "STM32F405VGT6"
+            ],
+            "transceiver": [
+              "THVD1410DR",
+              "THVD1450DR"
+            ]
+          },
+          "bits": 12,
+          "bus": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 2,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "tap",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "channels": 4,
+          "id": "4ch",
+          "input": {
+            "bias_v": 1.65,
+            "kind": "voltage",
+            "peak_v": 0.35,
+            "source_ohm": 10
+          },
+          "layers": [
+            4
+          ],
+          "limits": {
+            "ambient_c": 40,
+            "bias_v": [
+              1.6,
+              1.7
+            ],
+            "bus_fraction": 0.8,
+            "cutoff_hz": [
+              140,
+              175
+            ],
+            "gain": [
+              -2.18,
+              -2.05
+            ],
+            "input_w": 1.25,
+            "nyquist_db": 15,
+            "pass_db": 1,
+            "pass_hz": 50,
+            "rise_k": 45,
+            "settle_lsb": 0.5,
+            "total_mv": 170
+          },
+          "max_mm": [
+            100,
+            80
+          ],
+          "objective": "margin",
+          "process": {
+            "drill_mm": 0.3,
+            "gap_mm": 0.2,
+            "mount_diameter_mm": 3.2,
+            "via_mm": 0.6,
+            "width_mm": 0.2
+          },
+          "rail_v": 3.3,
+          "required": [
+            "independent",
+            "shared_bias",
+            "protection",
+            "anti_alias",
+            "periodic_scan",
+            "RS485",
+            "SWD",
+            "reset",
+            "clock",
+            "power_led",
+            "run_led",
+            "mounts",
+            "test",
+            "case",
+            "fixture"
+          ],
+          "schema": "product/1",
+          "sps": 2000,
+          "vin_v": 5
+        },
+        "out": "output\\v0.17.0\\4ch"
+      },
+      "cost": {
+        "ms": 4231.01200000383,
+        "peak_bytes": 47357952,
+        "output_bytes": 633,
+        "exit": 0
+      },
+      "summary": {
+        "area_mm": [
+          100.0,
+          80.0
+        ],
+        "baud": 250000.0,
+        "channels": 4,
+        "delivery": {
+          "assembly": "unknown",
+          "dft": 16,
+          "drop_v": 0.0022011640437237102,
+          "fixture": "clear",
+          "out": "output\\v0.17.0\\4ch",
+          "route": "checked",
+          "trial": 0
+        },
+        "failures": [],
+        "hardware_verified": false,
+        "lab": null,
+        "largest": "vdda",
+        "max_error_mv": 99.15262996828405,
+        "nets": 45,
+        "parts": 81,
+        "peak_w": 0.67496,
+        "product_hash": "283ec3b079b205c9a7e7925cd109246d1b374bdf86e615310bfd1ffc2dbc6d6e",
+        "production_release": false,
+        "repair": null,
+        "scan_us": 26.5,
+        "sps": 2000,
+        "status": "review_required",
+        "time_us": {
+          "allocation": 280,
+          "architecture": 946,
+          "compose": 6603,
+          "electrical": 202,
+          "total": 4210966
+        },
+        "utilization": 0.71
+      }
+    },
+    "5ch": {
+      "request": {
+        "op": "export",
+        "product": {
+          "adc": "internal",
+          "allow": {
+            "baud": [
+              115200,
+              250000,
+              500000
+            ],
+            "clock": [
+              "HSI"
+            ],
+            "mcu": [
+              "STM32F103C8T6",
+              "STM32F405VGT6"
+            ],
+            "transceiver": [
+              "THVD1410DR",
+              "THVD1450DR"
+            ]
+          },
+          "bits": 12,
+          "bus": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 2,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "tap",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "channels": 5,
+          "id": "5ch",
+          "input": {
+            "bias_v": 1.65,
+            "kind": "voltage",
+            "peak_v": 0.35,
+            "source_ohm": 10
+          },
+          "layers": [
+            4
+          ],
+          "limits": {
+            "ambient_c": 40,
+            "bias_v": [
+              1.6,
+              1.7
+            ],
+            "bus_fraction": 0.8,
+            "cutoff_hz": [
+              140,
+              175
+            ],
+            "gain": [
+              -2.18,
+              -2.05
+            ],
+            "input_w": 1.25,
+            "nyquist_db": 15,
+            "pass_db": 1,
+            "pass_hz": 50,
+            "rise_k": 45,
+            "settle_lsb": 0.5,
+            "total_mv": 170
+          },
+          "max_mm": [
+            100,
+            80
+          ],
+          "objective": "margin",
+          "process": {
+            "drill_mm": 0.3,
+            "gap_mm": 0.2,
+            "mount_diameter_mm": 3.2,
+            "via_mm": 0.6,
+            "width_mm": 0.2
+          },
+          "rail_v": 3.3,
+          "required": [
+            "independent",
+            "shared_bias",
+            "protection",
+            "anti_alias",
+            "periodic_scan",
+            "RS485",
+            "SWD",
+            "reset",
+            "clock",
+            "power_led",
+            "run_led",
+            "mounts",
+            "test",
+            "case",
+            "fixture"
+          ],
+          "schema": "product/1",
+          "sps": 2000,
+          "vin_v": 5
+        },
+        "out": "output\\v0.17.0\\5ch"
+      },
+      "cost": {
+        "ms": 5201.032800017856,
+        "peak_bytes": 51867648,
+        "output_bytes": 634,
+        "exit": 0
+      },
+      "summary": {
+        "area_mm": [
+          100.0,
+          80.0
+        ],
+        "baud": 500000.0,
+        "channels": 5,
+        "delivery": {
+          "assembly": "unknown",
+          "dft": 18,
+          "drop_v": 0.002206263206759089,
+          "fixture": "clear",
+          "out": "output\\v0.17.0\\5ch",
+          "route": "checked",
+          "trial": 0
+        },
+        "failures": [],
+        "hardware_verified": false,
+        "lab": null,
+        "largest": "vdda",
+        "max_error_mv": 99.15518289582374,
+        "nets": 52,
+        "parts": 94,
+        "peak_w": 0.6775425,
+        "product_hash": "ee06f87daff5d886bb10e3108035ba35f0e8bc5bac1af31f06ea868c8a5a1612",
+        "production_release": false,
+        "repair": null,
+        "scan_us": 33.0,
+        "sps": 2000,
+        "status": "review_required",
+        "time_us": {
+          "allocation": 246,
+          "architecture": 830,
+          "compose": 8418,
+          "electrical": 224,
+          "total": 5176018
+        },
+        "utilization": 0.44
+      }
+    },
+    "6ch": {
+      "request": {
+        "op": "export",
+        "product": {
+          "adc": "internal",
+          "allow": {
+            "baud": [
+              115200,
+              250000,
+              500000
+            ],
+            "clock": [
+              "HSI"
+            ],
+            "mcu": [
+              "STM32F103C8T6",
+              "STM32F405VGT6"
+            ],
+            "transceiver": [
+              "THVD1410DR",
+              "THVD1450DR"
+            ]
+          },
+          "bits": 12,
+          "bus": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 2,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "tap",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "channels": 6,
+          "id": "6ch",
+          "input": {
+            "bias_v": 1.65,
+            "kind": "voltage",
+            "peak_v": 0.35,
+            "source_ohm": 10
+          },
+          "layers": [
+            4
+          ],
+          "limits": {
+            "ambient_c": 40,
+            "bias_v": [
+              1.6,
+              1.7
+            ],
+            "bus_fraction": 0.8,
+            "cutoff_hz": [
+              140,
+              175
+            ],
+            "gain": [
+              -2.18,
+              -2.05
+            ],
+            "input_w": 1.25,
+            "nyquist_db": 15,
+            "pass_db": 1,
+            "pass_hz": 50,
+            "rise_k": 45,
+            "settle_lsb": 0.5,
+            "total_mv": 170
+          },
+          "max_mm": [
+            100,
+            80
+          ],
+          "objective": "margin",
+          "process": {
+            "drill_mm": 0.3,
+            "gap_mm": 0.2,
+            "mount_diameter_mm": 3.2,
+            "via_mm": 0.6,
+            "width_mm": 0.2
+          },
+          "rail_v": 3.3,
+          "required": [
+            "independent",
+            "shared_bias",
+            "protection",
+            "anti_alias",
+            "periodic_scan",
+            "RS485",
+            "SWD",
+            "reset",
+            "clock",
+            "power_led",
+            "run_led",
+            "mounts",
+            "test",
+            "case",
+            "fixture"
+          ],
+          "schema": "product/1",
+          "sps": 2000,
+          "vin_v": 5
+        },
+        "out": "output\\v0.17.0\\6ch"
+      },
+      "cost": {
+        "ms": 6635.309799981769,
+        "peak_bytes": 55939072,
+        "output_bytes": 646,
+        "exit": 0
+      },
+      "summary": {
+        "area_mm": [
+          100.0,
+          80.0
+        ],
+        "baud": 500000.0,
+        "channels": 6,
+        "delivery": {
+          "assembly": "unknown",
+          "dft": 20,
+          "drop_v": 0.0018888825262957133,
+          "fixture": "clear",
+          "out": "output\\v0.17.0\\6ch",
+          "route": "checked",
+          "trial": 0
+        },
+        "failures": [],
+        "hardware_verified": false,
+        "lab": null,
+        "largest": "vdda",
+        "max_error_mv": 99.15773582336342,
+        "nets": 59,
+        "parts": 107,
+        "peak_w": 0.6801250000000001,
+        "product_hash": "f84e83eea7850c9c8b0c776aeeca6f63e28406a498d43f1f43261ce8856c7363",
+        "production_release": false,
+        "repair": null,
+        "scan_us": 39.5,
+        "sps": 2000,
+        "status": "review_required",
+        "time_us": {
+          "allocation": 244,
+          "architecture": 1799,
+          "compose": 8932,
+          "electrical": 220,
+          "total": 6609904
+        },
+        "utilization": 0.52
+      }
+    },
+    "7ch": {
+      "request": {
+        "op": "export",
+        "product": {
+          "adc": "internal",
+          "allow": {
+            "baud": [
+              115200,
+              250000,
+              500000
+            ],
+            "clock": [
+              "HSI"
+            ],
+            "mcu": [
+              "STM32F103C8T6",
+              "STM32F405VGT6"
+            ],
+            "transceiver": [
+              "THVD1410DR",
+              "THVD1450DR"
+            ]
+          },
+          "bits": 12,
+          "bus": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 2,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "tap",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "channels": 7,
+          "id": "7ch",
+          "input": {
+            "bias_v": 1.65,
+            "kind": "voltage",
+            "peak_v": 0.35,
+            "source_ohm": 10
+          },
+          "layers": [
+            4
+          ],
+          "limits": {
+            "ambient_c": 40,
+            "bias_v": [
+              1.6,
+              1.7
+            ],
+            "bus_fraction": 0.8,
+            "cutoff_hz": [
+              140,
+              175
+            ],
+            "gain": [
+              -2.18,
+              -2.05
+            ],
+            "input_w": 1.25,
+            "nyquist_db": 15,
+            "pass_db": 1,
+            "pass_hz": 50,
+            "rise_k": 45,
+            "settle_lsb": 0.5,
+            "total_mv": 170
+          },
+          "max_mm": [
+            100,
+            80
+          ],
+          "objective": "margin",
+          "process": {
+            "drill_mm": 0.3,
+            "gap_mm": 0.2,
+            "mount_diameter_mm": 3.2,
+            "via_mm": 0.6,
+            "width_mm": 0.2
+          },
+          "rail_v": 3.3,
+          "required": [
+            "independent",
+            "shared_bias",
+            "protection",
+            "anti_alias",
+            "periodic_scan",
+            "RS485",
+            "SWD",
+            "reset",
+            "clock",
+            "power_led",
+            "run_led",
+            "mounts",
+            "test",
+            "case",
+            "fixture"
+          ],
+          "schema": "product/1",
+          "sps": 2000,
+          "vin_v": 5
+        },
+        "out": "output\\v0.17.0\\7ch"
+      },
+      "cost": {
+        "ms": 5427.634099993156,
+        "peak_bytes": 60837888,
+        "output_bytes": 634,
+        "exit": 0
+      },
+      "summary": {
+        "area_mm": [
+          100.0,
+          80.0
+        ],
+        "baud": 500000.0,
+        "channels": 7,
+        "delivery": {
+          "assembly": "unknown",
+          "dft": 22,
+          "drop_v": 0.002255023427104032,
+          "fixture": "clear",
+          "out": "output\\v0.17.0\\7ch",
+          "route": "checked",
+          "trial": 0
+        },
+        "failures": [],
+        "hardware_verified": false,
+        "lab": null,
+        "largest": "vdda",
+        "max_error_mv": 99.16028875090313,
+        "nets": 66,
+        "parts": 120,
+        "peak_w": 0.6827075,
+        "product_hash": "606d84c445dba9877c99af2d9fd4ae7871ea117ae8684f589676194899081820",
+        "production_release": false,
+        "repair": null,
+        "scan_us": 46.0,
+        "sps": 2000,
+        "status": "review_required",
+        "time_us": {
+          "allocation": 244,
+          "architecture": 862,
+          "compose": 7835,
+          "electrical": 245,
+          "total": 5299063
+        },
+        "utilization": 0.6
+      }
+    },
+    "8ch": {
+      "request": {
+        "op": "export",
+        "product": {
+          "adc": "internal",
+          "allow": {
+            "baud": [
+              115200,
+              250000,
+              500000
+            ],
+            "clock": [
+              "HSI"
+            ],
+            "mcu": [
+              "STM32F103C8T6",
+              "STM32F405VGT6"
+            ],
+            "transceiver": [
+              "THVD1410DR",
+              "THVD1450DR"
+            ]
+          },
+          "bits": 12,
+          "bus": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 2,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "tap",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "channels": 8,
+          "id": "8ch",
+          "input": {
+            "bias_v": 1.65,
+            "kind": "voltage",
+            "peak_v": 0.35,
+            "source_ohm": 10
+          },
+          "layers": [
+            4
+          ],
+          "limits": {
+            "ambient_c": 40,
+            "bias_v": [
+              1.6,
+              1.7
+            ],
+            "bus_fraction": 0.8,
+            "cutoff_hz": [
+              140,
+              175
+            ],
+            "gain": [
+              -2.18,
+              -2.05
+            ],
+            "input_w": 1.25,
+            "nyquist_db": 15,
+            "pass_db": 1,
+            "pass_hz": 50,
+            "rise_k": 45,
+            "settle_lsb": 0.5,
+            "total_mv": 170
+          },
+          "max_mm": [
+            100,
+            80
+          ],
+          "objective": "margin",
+          "process": {
+            "drill_mm": 0.3,
+            "gap_mm": 0.2,
+            "mount_diameter_mm": 3.2,
+            "via_mm": 0.6,
+            "width_mm": 0.2
+          },
+          "rail_v": 3.3,
+          "required": [
+            "independent",
+            "shared_bias",
+            "protection",
+            "anti_alias",
+            "periodic_scan",
+            "RS485",
+            "SWD",
+            "reset",
+            "clock",
+            "power_led",
+            "run_led",
+            "mounts",
+            "test",
+            "case",
+            "fixture"
+          ],
+          "schema": "product/1",
+          "sps": 2000,
+          "vin_v": 5
+        },
+        "out": "output\\v0.17.0\\8ch"
+      },
+      "cost": {
+        "ms": 8821.70099997893,
+        "peak_bytes": 64573440,
+        "output_bytes": 645,
+        "exit": 0
+      },
+      "summary": {
+        "area_mm": [
+          100.0,
+          80.0
+        ],
+        "baud": 500000.0,
+        "channels": 8,
+        "delivery": {
+          "assembly": "unknown",
+          "dft": 24,
+          "drop_v": 0.002224268778538547,
+          "fixture": "clear",
+          "out": "output\\v0.17.0\\8ch",
+          "route": "checked",
+          "trial": 1
+        },
+        "failures": [],
+        "hardware_verified": false,
+        "lab": null,
+        "largest": "vdda",
+        "max_error_mv": 99.16284167844283,
+        "nets": 73,
+        "parts": 133,
+        "peak_w": 0.6852900000000001,
+        "product_hash": "daf3b5eec9ff7f024a45d8158d539e7c4735295b08fcb0ee9be764dff8e67608",
+        "production_release": false,
+        "repair": null,
+        "scan_us": 52.5,
+        "sps": 2000,
+        "status": "review_required",
+        "time_us": {
+          "allocation": 259,
+          "architecture": 1063,
+          "compose": 8405,
+          "electrical": 263,
+          "total": 8786758
+        },
+        "utilization": 0.68
+      }
+    },
+    "gateway": {
+      "request": {
+        "op": "search",
+        "design": {
+          "module": "gateway",
+          "definitions": {
+            "gateway": {
+              "id": "gateway",
+              "version": "1.0.0",
+              "ports": {},
+              "globals": [
+                "VIN",
+                "GND",
+                "VCC",
+                "NRST",
+                "DIR",
+                "TX",
+                "RX",
+                "BOOT0",
+                "BOOT1",
+                "SWDIO",
+                "SWCLK",
+                "RUN",
+                "LED0",
+                "LED1",
+                "A",
+                "B",
+                "TX2",
+                "RX2"
+              ],
+              "parts": [],
+              "instances": [
+                {
+                  "id": "inlet",
+                  "module": "inlet",
+                  "requires": "^1.0.0",
+                  "bind": {
+                    "VIN": "VIN",
+                    "GND": "GND"
+                  },
+                  "prefix": "",
+                  "owner": "power/regulator"
+                },
+                {
+                  "id": "supply",
+                  "module": "ldo",
+                  "requires": "^1.0.0",
+                  "bind": {
+                    "VIN": "VIN",
+                    "GND": "GND",
+                    "VCC": "VCC"
+                  },
+                  "prefix": "",
+                  "owner": "power/regulator"
+                },
+                {
+                  "id": "cpu",
+                  "module": "mcu",
+                  "requires": "^1.0.0",
+                  "bind": {
+                    "VCC": "VCC",
+                    "GND": "GND",
+                    "NRST": "NRST",
+                    "BOOT0": "BOOT0"
+                  },
+                  "prefix": "",
+                  "owner": "digital/core"
+                },
+                {
+                  "id": "debug",
+                  "module": "swd",
+                  "requires": "^1.0.0",
+                  "bind": {
+                    "VCC": "VCC",
+                    "GND": "GND",
+                    "SWDIO": "SWDIO",
+                    "SWCLK": "SWCLK",
+                    "NRST": "NRST"
+                  },
+                  "prefix": "",
+                  "owner": "digital/SWD"
+                },
+                {
+                  "id": "reset",
+                  "module": "reset",
+                  "requires": "^1.0.0",
+                  "bind": {
+                    "NRST": "NRST",
+                    "VCC": "VCC",
+                    "GND": "GND"
+                  },
+                  "prefix": "",
+                  "owner": "digital/reset"
+                },
+                {
+                  "id": "start",
+                  "module": "boot",
+                  "requires": "^1.0.0",
+                  "bind": {
+                    "BOOT0": "BOOT0",
+                    "BOOT1": "BOOT1",
+                    "GND": "GND"
+                  },
+                  "prefix": "",
+                  "owner": "digital/boot"
+                },
+                {
+                  "id": "lamp0",
+                  "module": "led",
+                  "requires": "^1.0.0",
+                  "bind": {
+                    "VCC": "VCC",
+                    "K": "GND",
+                    "MID": "LED0"
+                  },
+                  "prefix": "",
+                  "params": {
+                    "r": 4,
+                    "d": 1
+                  },
+                  "owner": "power/indicator"
+                },
+                {
+                  "id": "lamp1",
+                  "module": "led",
+                  "requires": "^1.0.0",
+                  "bind": {
+                    "VCC": "VCC",
+                    "K": "RUN",
+                    "MID": "LED1"
+                  },
+                  "prefix": "",
+                  "params": {
+                    "r": 5,
+                    "d": 2
+                  },
+                  "owner": "digital/indicator"
+                },
+                {
+                  "id": "line",
+                  "module": "rs485",
+                  "requires": "^1.0.0",
+                  "bind": {
+                    "RX": "RX",
+                    "DIR": "DIR",
+                    "TX": "TX",
+                    "GND": "GND",
+                    "A": "A",
+                    "B": "B",
+                    "VCC": "VCC"
+                  },
+                  "prefix": "",
+                  "params": {
+                    "driver": "THVD1410DR"
+                  },
+                  "owner": "digital/RS485"
+                },
+                {
+                  "id": "aux",
+                  "module": "uart",
+                  "prefix": "",
+                  "requires": "^1.0.0",
+                  "bind": {
+                    "TX": "TX2",
+                    "RX": "RX2",
+                    "GND": "GND"
+                  },
+                  "params": {}
+                },
+                {
+                  "id": "mount0",
+                  "module": "mount",
+                  "prefix": "",
+                  "requires": "^1.0.0",
+                  "bind": {},
+                  "params": {
+                    "x": 4000,
+                    "y": 4000
+                  }
+                },
+                {
+                  "id": "mount1",
+                  "module": "mount",
+                  "prefix": "",
+                  "requires": "^1.0.0",
+                  "bind": {},
+                  "params": {
+                    "x": 80000,
+                    "y": 4000
+                  }
+                },
+                {
+                  "id": "mount2",
+                  "module": "mount",
+                  "prefix": "",
+                  "requires": "^1.0.0",
+                  "bind": {},
+                  "params": {
+                    "x": 4000,
+                    "y": 60000
+                  }
+                },
+                {
+                  "id": "mount3",
+                  "module": "mount",
+                  "prefix": "",
+                  "requires": "^1.0.0",
+                  "bind": {},
+                  "params": {
+                    "x": 80000,
+                    "y": 60000
+                  }
+                }
+              ],
+              "test": [
+                "VIN",
+                "GND",
+                "VCC",
+                "NRST",
+                "TX",
+                "RX",
+                "TX2",
+                "RX2"
+              ]
+            }
+          },
+          "layers": 4,
+          "size_mm": [
+            84,
+            64
+          ],
+          "trial": 0,
+          "case_um": 11000,
+          "probe_um": 400,
+          "manufacture": {
+            "profile": "economy"
+          },
+          "mux": {
+            "SWDIO": "PA13",
+            "SWCLK": "PA14",
+            "BOOT1": "PB2",
+            "TX": "PA9",
+            "RX": "PA10",
+            "DIR": "PB1",
+            "RUN": "PB0",
+            "TX2": "PA2",
+            "RX2": "PA3"
+          },
+          "directions": {
+            "SWDIO": "io",
+            "TX": "output",
+            "RUN": "output",
+            "DIR": "output",
+            "TX2": "output"
+          },
+          "firmware": {
+            "clock": "HSI",
+            "units": [
+              "USART1",
+              "USART2",
+              "SWD"
+            ],
+            "bus": "RS485 tap, both ends external",
+            "pending": "firmware and physical verification"
+          },
+          "zones": {
+            "supply": [
+              0.62,
+              0.02,
+              0.93,
+              0.3
+            ],
+            "mcu": [
+              0.25,
+              0.26,
+              0.72,
+              0.74
+            ],
+            "bus": [
+              0.68,
+              0.37,
+              0.96,
+              0.85
+            ],
+            "bus_edge": [
+              0.84,
+              0.34,
+              0.99,
+              0.89
+            ],
+            "debug": [
+              0.05,
+              0.2,
+              0.38,
+              0.89
+            ]
+          },
+          "routes": [
+            "class rail power width=0.250mm gap=0.200mm = VIN,VCC,GND",
+            "path A,B priority=120 max_vias=4",
+            "hard diff A,B max=8mm spacing=4mm",
+            "path SWCLK priority=90 max_vias=4"
+          ]
+        },
+        "assembly": true,
+        "out": "output\\v0.17.0\\gateway"
+      },
+      "cost": {
+        "ms": 1843.3157000108622,
+        "peak_bytes": 25313280,
+        "output_bytes": 775,
+        "exit": 0
+      },
+      "summary": {
+        "changed": [
+          "assembly",
+          "bom",
+          "constraints",
+          "copper",
+          "devices",
+          "drc",
+          "electrical",
+          "firmware",
+          "instances",
+          "manufacturing",
+          "modules",
+          "pi",
+          "placement",
+          "routing",
+          "source",
+          "test",
+          "thermal",
+          "topology"
+        ],
+        "changed_instances": 15,
+        "estimated_bytes": 146219,
+        "executed": [
+          "resolve",
+          "elaborate",
+          "hash",
+          "pin audit",
+          "placement",
+          "erc",
+          "routing",
+          "copper",
+          "drc",
+          "manufacturing_check",
+          "cam_export_replay"
+        ],
+        "failed_trials": [
+          [
+            0,
+            "E_AUTO C5 no legal placement in area with current constraints "
+          ]
+        ],
+        "geometry": "e4ff2ec323c97fd3824c2132d370086aa758d849d5a513aa5833c22f475936b7",
+        "hardware_verified": false,
+        "hits": [],
+        "local": null,
+        "nets": 18,
+        "parts": 35,
+        "pi": null,
+        "reused": 0,
+        "rev": "ce2ca51629b3a54ec2a6158b8cc48c03b591468f8a5db3e3db801cfc4191d6a4",
+        "selected": 1,
+        "status": "review_required",
+        "us": 1558754,
+        "vias": 53
+      }
+    },
+    "independent": {
+      "request": {
+        "op": "search",
+        "design": {
+          "module": "gateway",
+          "definitions": {
+            "gateway": {
+              "id": "gateway",
+              "version": "1.0.0",
+              "ports": {},
+              "globals": [
+                "VIN",
+                "GND",
+                "VCC",
+                "NRST",
+                "DIR",
+                "TX",
+                "RX",
+                "BOOT0",
+                "BOOT1",
+                "SWDIO",
+                "SWCLK",
+                "RUN",
+                "LED0",
+                "LED1",
+                "A",
+                "B",
+                "SCK",
+                "MOSI",
+                "MISO",
+                "CS",
+                "SDA",
+                "SCL"
+              ],
+              "parts": [],
+              "instances": [
+                {
+                  "id": "inlet",
+                  "module": "inlet",
+                  "requires": "^1.0.0",
+                  "bind": {
+                    "VIN": "VIN",
+                    "GND": "GND"
+                  },
+                  "prefix": "",
+                  "owner": "power/regulator"
+                },
+                {
+                  "id": "supply",
+                  "module": "ldo",
+                  "requires": "^1.0.0",
+                  "bind": {
+                    "VIN": "VIN",
+                    "GND": "GND",
+                    "VCC": "VCC"
+                  },
+                  "prefix": "",
+                  "owner": "power/regulator"
+                },
+                {
+                  "id": "cpu",
+                  "module": "mcu",
+                  "requires": "^1.0.0",
+                  "bind": {
+                    "VCC": "VCC",
+                    "GND": "GND",
+                    "NRST": "NRST",
+                    "BOOT0": "BOOT0"
+                  },
+                  "prefix": "",
+                  "owner": "digital/core"
+                },
+                {
+                  "id": "debug",
+                  "module": "swd",
+                  "requires": "^1.0.0",
+                  "bind": {
+                    "VCC": "VCC",
+                    "GND": "GND",
+                    "SWDIO": "SWDIO",
+                    "SWCLK": "SWCLK",
+                    "NRST": "NRST"
+                  },
+                  "prefix": "",
+                  "owner": "digital/SWD"
+                },
+                {
+                  "id": "reset",
+                  "module": "reset",
+                  "requires": "^1.0.0",
+                  "bind": {
+                    "NRST": "NRST",
+                    "VCC": "VCC",
+                    "GND": "GND"
+                  },
+                  "prefix": "",
+                  "owner": "digital/reset"
+                },
+                {
+                  "id": "start",
+                  "module": "boot",
+                  "requires": "^1.0.0",
+                  "bind": {
+                    "BOOT0": "BOOT0",
+                    "BOOT1": "BOOT1",
+                    "GND": "GND"
+                  },
+                  "prefix": "",
+                  "owner": "digital/boot"
+                },
+                {
+                  "id": "lamp0",
+                  "module": "led",
+                  "requires": "^1.0.0",
+                  "bind": {
+                    "VCC": "VCC",
+                    "K": "GND",
+                    "MID": "LED0"
+                  },
+                  "prefix": "",
+                  "params": {
+                    "r": 4,
+                    "d": 1
+                  },
+                  "owner": "power/indicator"
+                },
+                {
+                  "id": "lamp1",
+                  "module": "led",
+                  "requires": "^1.0.0",
+                  "bind": {
+                    "VCC": "VCC",
+                    "K": "RUN",
+                    "MID": "LED1"
+                  },
+                  "prefix": "",
+                  "params": {
+                    "r": 5,
+                    "d": 2
+                  },
+                  "owner": "digital/indicator"
+                },
+                {
+                  "id": "line",
+                  "module": "rs485",
+                  "requires": "^1.0.0",
+                  "bind": {
+                    "RX": "RX",
+                    "DIR": "DIR",
+                    "TX": "TX",
+                    "GND": "GND",
+                    "A": "A",
+                    "B": "B",
+                    "VCC": "VCC"
+                  },
+                  "prefix": "",
+                  "params": {
+                    "driver": "THVD1450DR"
+                  },
+                  "owner": "digital/RS485"
+                },
+                {
+                  "id": "mount0",
+                  "module": "mount",
+                  "prefix": "",
+                  "requires": "^1.0.0",
+                  "bind": {},
+                  "params": {
+                    "x": 4000,
+                    "y": 4000
+                  }
+                },
+                {
+                  "id": "mount1",
+                  "module": "mount",
+                  "prefix": "",
+                  "requires": "^1.0.0",
+                  "bind": {},
+                  "params": {
+                    "x": 90000,
+                    "y": 4000
+                  }
+                },
+                {
+                  "id": "mount2",
+                  "module": "mount",
+                  "prefix": "",
+                  "requires": "^1.0.0",
+                  "bind": {},
+                  "params": {
+                    "x": 4000,
+                    "y": 69000
+                  }
+                },
+                {
+                  "id": "mount3",
+                  "module": "mount",
+                  "prefix": "",
+                  "requires": "^1.0.0",
+                  "bind": {},
+                  "params": {
+                    "x": 90000,
+                    "y": 69000
+                  }
+                },
+                {
+                  "id": "sync",
+                  "module": "spi",
+                  "prefix": "",
+                  "requires": "^1.0.0",
+                  "bind": {
+                    "SCK": "SCK",
+                    "MOSI": "MOSI",
+                    "MISO": "MISO",
+                    "CS": "CS",
+                    "VCC": "VCC",
+                    "GND": "GND"
+                  },
+                  "params": {}
+                },
+                {
+                  "id": "slow",
+                  "module": "i2c",
+                  "prefix": "",
+                  "requires": "^1.0.0",
+                  "bind": {
+                    "SDA": "SDA",
+                    "SCL": "SCL",
+                    "VCC": "VCC",
+                    "GND": "GND"
+                  },
+                  "params": {}
+                }
+              ],
+              "test": [
+                "VIN",
+                "GND",
+                "VCC",
+                "NRST",
+                "TX",
+                "RX",
+                "SCL",
+                "SDA",
+                "SCK"
+              ]
+            }
+          },
+          "layers": 4,
+          "size_mm": [
+            94,
+            73
+          ],
+          "trial": 0,
+          "case_um": 11000,
+          "probe_um": 400,
+          "manufacture": {
+            "profile": "economy"
+          },
+          "mux": {
+            "SWDIO": "PA13",
+            "SWCLK": "PA14",
+            "BOOT1": "PB2",
+            "TX": "PA9",
+            "RX": "PA10",
+            "DIR": "PB1",
+            "RUN": "PB0",
+            "SCK": "PA5",
+            "MOSI": "PA7",
+            "MISO": "PA6",
+            "CS": "PA4",
+            "SDA": "PB7",
+            "SCL": "PB6"
+          },
+          "directions": {
+            "SWDIO": "io",
+            "TX": "output",
+            "RUN": "output",
+            "DIR": "output",
+            "SCK": "output",
+            "MOSI": "output",
+            "CS": "output",
+            "SDA": "io",
+            "SCL": "io"
+          },
+          "firmware": {
+            "clock": "HSI",
+            "units": [
+              "USART1",
+              "SPI1",
+              "I2C1",
+              "SWD"
+            ],
+            "bus": "RS485 tap, both ends external",
+            "pending": "firmware and physical verification"
+          },
+          "zones": {
+            "supply": [
+              0.62,
+              0.02,
+              0.93,
+              0.3
+            ],
+            "mcu": [
+              0.25,
+              0.26,
+              0.72,
+              0.74
+            ],
+            "bus": [
+              0.68,
+              0.37,
+              0.96,
+              0.85
+            ],
+            "bus_edge": [
+              0.84,
+              0.34,
+              0.99,
+              0.89
+            ],
+            "debug": [
+              0.05,
+              0.2,
+              0.38,
+              0.89
+            ]
+          },
+          "routes": [
+            "class rail power width=0.250mm gap=0.200mm = VIN,VCC,GND",
+            "path A,B priority=120 max_vias=4",
+            "hard diff A,B max=8mm spacing=4mm",
+            "path SWCLK priority=90 max_vias=4"
+          ]
+        },
+        "assembly": true,
+        "out": "output\\v0.17.0\\independent"
+      },
+      "cost": {
+        "ms": 1154.1855000250507,
+        "peak_bytes": 26697728,
+        "output_bytes": 775,
+        "exit": 0
+      },
+      "summary": {
+        "changed": [
+          "assembly",
+          "bom",
+          "constraints",
+          "copper",
+          "devices",
+          "drc",
+          "electrical",
+          "firmware",
+          "instances",
+          "manufacturing",
+          "modules",
+          "pi",
+          "placement",
+          "routing",
+          "source",
+          "test",
+          "thermal",
+          "topology"
+        ],
+        "changed_instances": 16,
+        "estimated_bytes": 159288,
+        "executed": [
+          "resolve",
+          "elaborate",
+          "hash",
+          "pin audit",
+          "placement",
+          "erc",
+          "routing",
+          "copper",
+          "drc",
+          "manufacturing_check",
+          "cam_export_replay"
+        ],
+        "failed_trials": [
+          [
+            0,
+            "E_AUTO C5 no legal placement in area with current constraints "
+          ]
+        ],
+        "geometry": "9975fa02dc2db74a50d49ba50059bbee3d57168955c8117eaaa58a2335e8dbb6",
+        "hardware_verified": false,
+        "hits": [],
+        "local": null,
+        "nets": 22,
+        "parts": 39,
+        "pi": null,
+        "reused": 0,
+        "rev": "661126012c994af73e662dc052538e83e2a6554ea9c92d20b9332905add2bc36",
+        "selected": 1,
+        "status": "review_required",
+        "us": 1124337,
+        "vias": 51
+      }
+    },
+    "cluster": {
+      "request": {
+        "op": "cluster",
+        "product": {
+          "schema": "product/1",
+          "id": "C",
+          "channels": 8,
+          "objective": "margin",
+          "max_mm": [
+            100,
+            80
+          ],
+          "layers": [
+            4
+          ],
+          "vin_v": 5,
+          "rail_v": 3.3,
+          "adc": "internal",
+          "bits": 12,
+          "sps": 2000,
+          "input": {
+            "kind": "voltage",
+            "bias_v": 1.65,
+            "peak_v": 0.35,
+            "source_ohm": 10
+          },
+          "limits": {
+            "bias_v": [
+              1.6,
+              1.7
+            ],
+            "gain": [
+              -2.18,
+              -2.05
+            ],
+            "cutoff_hz": [
+              140,
+              175
+            ],
+            "pass_hz": 50,
+            "pass_db": 1,
+            "nyquist_db": 15,
+            "settle_lsb": 0.5,
+            "total_mv": 170,
+            "bus_fraction": 0.8,
+            "input_w": 1.25,
+            "rise_k": 45,
+            "ambient_c": 40
+          },
+          "required": [
+            "independent",
+            "shared_bias",
+            "protection",
+            "anti_alias",
+            "periodic_scan",
+            "RS485",
+            "SWD",
+            "reset",
+            "clock",
+            "power_led",
+            "run_led",
+            "mounts",
+            "test",
+            "case",
+            "fixture"
+          ],
+          "allow": {
+            "mcu": [
+              "STM32F103C8T6",
+              "STM32F405VGT6"
+            ],
+            "transceiver": [
+              "THVD1410DR",
+              "THVD1450DR"
+            ],
+            "baud": [
+              115200,
+              250000,
+              500000
+            ],
+            "clock": [
+              "HSI"
+            ]
+          },
+          "bus": {
+            "role": "tap",
+            "external_terminations": 2,
+            "external_bias": "none",
+            "cable_ohm": 120,
+            "ground": "common",
+            "payload_bytes": 2,
+            "scans": 8,
+            "header_bytes": 4,
+            "crc_bytes": 2,
+            "turnaround_us": 40
+          },
+          "process": {
+            "width_mm": 0.2,
+            "gap_mm": 0.2,
+            "via_mm": 0.6,
+            "drill_mm": 0.3,
+            "mount_diameter_mm": 3.2
+          }
+        },
+        "nodes": 4,
+        "out": "output\\v0.17.0\\cluster"
+      },
+      "cost": {
+        "ms": 11727.769399993122,
+        "peak_bytes": 154845184,
+        "output_bytes": 957,
+        "exit": 0
+      },
+      "summary": {
+        "bus": [
+          {
+            "feasible_bandwidth": false,
+            "links": 1,
+            "peak_fraction": 2.72
+          },
+          {
+            "feasible_bandwidth": false,
+            "links": 2,
+            "peak_fraction": 1.36
+          },
+          {
+            "feasible_bandwidth": true,
+            "links": 4,
+            "peak_fraction": 0.68
+          }
+        ],
+        "cam": {
+          "factory_review_required": true,
+          "files": 44,
+          "independent_cam": false,
+          "status": "exact_replay"
+        },
+        "geometry": {
+          "board": "cluster",
+          "bypass_pairs": 80,
+          "checks": "connectivity+geometry",
+          "constraints": {
+            "hard": "pass",
+            "soft_penalty_um": 0
+          },
+          "cost": {
+            "attempts": 1,
+            "cached_rows": 0,
+            "cached_zones": 0,
+            "fill_reused": false,
+            "improved": 0,
+            "mode": "full",
+            "moved": 0,
+            "nodes": 0,
+            "plane_taps": 316,
+            "reused": 0,
+            "ripped": 0,
+            "same_segments": 0,
+            "searches": 0,
+            "spliced": [],
+            "total": 286,
+            "trimmed": 0
+          },
+          "diagonals": 1384,
+          "erc": "pass",
+          "layers": 6,
+          "length_um": 6944196,
+          "nets": 286,
+          "parts": 628,
+          "release": false,
+          "reused_nets": 0,
+          "status": "candidate",
+          "variant": 1,
+          "vias": 628,
+          "zones": 7
+        },
+        "hardware_verified": false,
+        "input_w": 2.7411600000000003,
+        "loop_drop_v": 0.002498929097512258,
+        "nodes": 4,
+        "parts": 532,
+        "status": "review_required"
+      }
+    },
+    "common-basic": {
+      "request": {
+        "op": "variant",
+        "pcb": {
+          "schema": "product/1",
+          "id": "common",
+          "channels": 4,
+          "objective": "margin",
+          "max_mm": [
+            100,
+            80
+          ],
+          "layers": [
+            4
+          ],
+          "vin_v": 5,
+          "rail_v": 3.3,
+          "adc": "internal",
+          "bits": 12,
+          "sps": 2000,
+          "input": {
+            "kind": "voltage",
+            "bias_v": 1.65,
+            "peak_v": 0.35,
+            "source_ohm": 10
+          },
+          "limits": {
+            "bias_v": [
+              1.6,
+              1.7
+            ],
+            "gain": [
+              -2.18,
+              -2.05
+            ],
+            "cutoff_hz": [
+              140,
+              175
+            ],
+            "pass_hz": 50,
+            "pass_db": 1,
+            "nyquist_db": 15,
+            "settle_lsb": 0.5,
+            "total_mv": 170,
+            "bus_fraction": 0.8,
+            "input_w": 1.25,
+            "rise_k": 45,
+            "ambient_c": 40
+          },
+          "required": [
+            "independent",
+            "shared_bias",
+            "protection",
+            "anti_alias",
+            "periodic_scan",
+            "RS485",
+            "SWD",
+            "reset",
+            "clock",
+            "power_led",
+            "run_led",
+            "mounts",
+            "test",
+            "case",
+            "fixture"
+          ],
+          "allow": {
+            "mcu": [
+              "STM32F103C8T6",
+              "STM32F405VGT6"
+            ],
+            "transceiver": [
+              "THVD1410DR",
+              "THVD1450DR"
+            ],
+            "baud": [
+              115200,
+              250000,
+              500000
+            ],
+            "clock": [
+              "HSI"
+            ]
+          },
+          "bus": {
+            "role": "end",
+            "external_terminations": 1,
+            "external_bias": "none",
+            "cable_ohm": 120,
+            "ground": "common",
+            "payload_bytes": 2,
+            "scans": 8,
+            "header_bytes": 4,
+            "crc_bytes": 2,
+            "turnaround_us": 40
+          },
+          "process": {
+            "width_mm": 0.2,
+            "gap_mm": 0.2,
+            "via_mm": 0.6,
+            "drill_mm": 0.3,
+            "mount_diameter_mm": 3.2
+          }
+        },
+        "product": {
+          "schema": "product/1",
+          "id": "basic",
+          "channels": 2,
+          "objective": "margin",
+          "max_mm": [
+            100,
+            80
+          ],
+          "layers": [
+            4
+          ],
+          "vin_v": 5,
+          "rail_v": 3.3,
+          "adc": "internal",
+          "bits": 12,
+          "sps": 2000,
+          "input": {
+            "kind": "voltage",
+            "bias_v": 1.65,
+            "peak_v": 0.35,
+            "source_ohm": 10
+          },
+          "limits": {
+            "bias_v": [
+              1.6,
+              1.7
+            ],
+            "gain": [
+              -2.18,
+              -2.05
+            ],
+            "cutoff_hz": [
+              140,
+              175
+            ],
+            "pass_hz": 50,
+            "pass_db": 1,
+            "nyquist_db": 15,
+            "settle_lsb": 0.5,
+            "total_mv": 170,
+            "bus_fraction": 0.8,
+            "input_w": 1.25,
+            "rise_k": 45,
+            "ambient_c": 40
+          },
+          "required": [
+            "independent",
+            "shared_bias",
+            "protection",
+            "anti_alias",
+            "periodic_scan",
+            "RS485",
+            "SWD",
+            "reset",
+            "clock",
+            "power_led",
+            "run_led",
+            "mounts",
+            "test",
+            "case",
+            "fixture"
+          ],
+          "allow": {
+            "mcu": [
+              "STM32F103C8T6",
+              "STM32F405VGT6"
+            ],
+            "transceiver": [
+              "THVD1410DR",
+              "THVD1450DR"
+            ],
+            "baud": [
+              115200,
+              250000,
+              500000
+            ],
+            "clock": [
+              "HSI"
+            ]
+          },
+          "bus": {
+            "role": "tap",
+            "external_terminations": 2,
+            "external_bias": "none",
+            "cable_ohm": 120,
+            "ground": "common",
+            "payload_bytes": 2,
+            "scans": 8,
+            "header_bytes": 4,
+            "crc_bytes": 2,
+            "turnaround_us": 40
+          },
+          "process": {
+            "width_mm": 0.2,
+            "gap_mm": 0.2,
+            "via_mm": 0.6,
+            "drill_mm": 0.3,
+            "mount_diameter_mm": 3.2
+          }
+        },
+        "out": "output\\v0.17.0\\common-basic"
+      },
+      "cost": {
+        "ms": 6082.82749998034,
+        "peak_bytes": 42881024,
+        "output_bytes": 363,
+        "exit": 0
+      },
+      "summary": {
+        "active": [
+          {
+            "channel": 0,
+            "net": "ADC0",
+            "pin": "PA0"
+          },
+          {
+            "channel": 1,
+            "net": "ADC1",
+            "pin": "PA1"
+          }
+        ],
+        "assembly": "unknown",
+        "cam": {
+          "factory_review_required": true,
+          "files": 42,
+          "independent_cam": false,
+          "status": "exact_replay"
+        },
+        "dnp": 27,
+        "fixture": "clear",
+        "hardware_verified": false,
+        "pcb": "55f85ee655cbdb64c8c59613f8fffe9981a82b7cb1dd958a2371ebd4693135ca",
+        "status": "review_required"
+      }
+    },
+    "common-full": {
+      "request": {
+        "op": "variant",
+        "pcb": {
+          "schema": "product/1",
+          "id": "common",
+          "channels": 4,
+          "objective": "margin",
+          "max_mm": [
+            100,
+            80
+          ],
+          "layers": [
+            4
+          ],
+          "vin_v": 5,
+          "rail_v": 3.3,
+          "adc": "internal",
+          "bits": 12,
+          "sps": 2000,
+          "input": {
+            "kind": "voltage",
+            "bias_v": 1.65,
+            "peak_v": 0.35,
+            "source_ohm": 10
+          },
+          "limits": {
+            "bias_v": [
+              1.6,
+              1.7
+            ],
+            "gain": [
+              -2.18,
+              -2.05
+            ],
+            "cutoff_hz": [
+              140,
+              175
+            ],
+            "pass_hz": 50,
+            "pass_db": 1,
+            "nyquist_db": 15,
+            "settle_lsb": 0.5,
+            "total_mv": 170,
+            "bus_fraction": 0.8,
+            "input_w": 1.25,
+            "rise_k": 45,
+            "ambient_c": 40
+          },
+          "required": [
+            "independent",
+            "shared_bias",
+            "protection",
+            "anti_alias",
+            "periodic_scan",
+            "RS485",
+            "SWD",
+            "reset",
+            "clock",
+            "power_led",
+            "run_led",
+            "mounts",
+            "test",
+            "case",
+            "fixture"
+          ],
+          "allow": {
+            "mcu": [
+              "STM32F103C8T6",
+              "STM32F405VGT6"
+            ],
+            "transceiver": [
+              "THVD1410DR",
+              "THVD1450DR"
+            ],
+            "baud": [
+              115200,
+              250000,
+              500000
+            ],
+            "clock": [
+              "HSI"
+            ]
+          },
+          "bus": {
+            "role": "end",
+            "external_terminations": 1,
+            "external_bias": "none",
+            "cable_ohm": 120,
+            "ground": "common",
+            "payload_bytes": 2,
+            "scans": 8,
+            "header_bytes": 4,
+            "crc_bytes": 2,
+            "turnaround_us": 40
+          },
+          "process": {
+            "width_mm": 0.2,
+            "gap_mm": 0.2,
+            "via_mm": 0.6,
+            "drill_mm": 0.3,
+            "mount_diameter_mm": 3.2
+          }
+        },
+        "product": {
+          "schema": "product/1",
+          "id": "full",
+          "channels": 4,
+          "objective": "margin",
+          "max_mm": [
+            100,
+            80
+          ],
+          "layers": [
+            4
+          ],
+          "vin_v": 5,
+          "rail_v": 3.3,
+          "adc": "internal",
+          "bits": 12,
+          "sps": 2000,
+          "input": {
+            "kind": "voltage",
+            "bias_v": 1.65,
+            "peak_v": 0.35,
+            "source_ohm": 10
+          },
+          "limits": {
+            "bias_v": [
+              1.6,
+              1.7
+            ],
+            "gain": [
+              -2.18,
+              -2.05
+            ],
+            "cutoff_hz": [
+              140,
+              175
+            ],
+            "pass_hz": 50,
+            "pass_db": 1,
+            "nyquist_db": 15,
+            "settle_lsb": 0.5,
+            "total_mv": 170,
+            "bus_fraction": 0.8,
+            "input_w": 1.25,
+            "rise_k": 45,
+            "ambient_c": 40
+          },
+          "required": [
+            "independent",
+            "shared_bias",
+            "protection",
+            "anti_alias",
+            "periodic_scan",
+            "RS485",
+            "SWD",
+            "reset",
+            "clock",
+            "power_led",
+            "run_led",
+            "mounts",
+            "test",
+            "case",
+            "fixture"
+          ],
+          "allow": {
+            "mcu": [
+              "STM32F103C8T6",
+              "STM32F405VGT6"
+            ],
+            "transceiver": [
+              "THVD1410DR",
+              "THVD1450DR"
+            ],
+            "baud": [
+              115200,
+              250000,
+              500000
+            ],
+            "clock": [
+              "HSI"
+            ]
+          },
+          "bus": {
+            "role": "end",
+            "external_terminations": 1,
+            "external_bias": "none",
+            "cable_ohm": 120,
+            "ground": "common",
+            "payload_bytes": 2,
+            "scans": 8,
+            "header_bytes": 4,
+            "crc_bytes": 2,
+            "turnaround_us": 40
+          },
+          "process": {
+            "width_mm": 0.2,
+            "gap_mm": 0.2,
+            "via_mm": 0.6,
+            "drill_mm": 0.3,
+            "mount_diameter_mm": 3.2
+          }
+        },
+        "out": "output\\v0.17.0\\common-full"
+      },
+      "cost": {
+        "ms": 5776.834399992367,
+        "peak_bytes": 46350336,
+        "output_bytes": 440,
+        "exit": 0
+      },
+      "summary": {
+        "active": [
+          {
+            "channel": 0,
+            "net": "ADC0",
+            "pin": "PA0"
+          },
+          {
+            "channel": 1,
+            "net": "ADC1",
+            "pin": "PA1"
+          },
+          {
+            "channel": 2,
+            "net": "ADC2",
+            "pin": "PA2"
+          },
+          {
+            "channel": 3,
+            "net": "ADC3",
+            "pin": "PA3"
+          }
+        ],
+        "assembly": "unknown",
+        "cam": {
+          "factory_review_required": true,
+          "files": 42,
+          "independent_cam": false,
+          "status": "exact_replay"
+        },
+        "dnp": 0,
+        "fixture": "clear",
+        "hardware_verified": false,
+        "pcb": "55f85ee655cbdb64c8c59613f8fffe9981a82b7cb1dd958a2371ebd4693135ca",
+        "status": "review_required"
+      }
+    },
+    "common-economy": {
+      "request": {
+        "op": "variant",
+        "pcb": {
+          "schema": "product/1",
+          "id": "common",
+          "channels": 4,
+          "objective": "margin",
+          "max_mm": [
+            100,
+            80
+          ],
+          "layers": [
+            4
+          ],
+          "vin_v": 5,
+          "rail_v": 3.3,
+          "adc": "internal",
+          "bits": 12,
+          "sps": 2000,
+          "input": {
+            "kind": "voltage",
+            "bias_v": 1.65,
+            "peak_v": 0.35,
+            "source_ohm": 10
+          },
+          "limits": {
+            "bias_v": [
+              1.6,
+              1.7
+            ],
+            "gain": [
+              -2.18,
+              -2.05
+            ],
+            "cutoff_hz": [
+              140,
+              175
+            ],
+            "pass_hz": 50,
+            "pass_db": 1,
+            "nyquist_db": 15,
+            "settle_lsb": 0.5,
+            "total_mv": 170,
+            "bus_fraction": 0.8,
+            "input_w": 1.25,
+            "rise_k": 45,
+            "ambient_c": 40
+          },
+          "required": [
+            "independent",
+            "shared_bias",
+            "protection",
+            "anti_alias",
+            "periodic_scan",
+            "RS485",
+            "SWD",
+            "reset",
+            "clock",
+            "power_led",
+            "run_led",
+            "mounts",
+            "test",
+            "case",
+            "fixture"
+          ],
+          "allow": {
+            "mcu": [
+              "STM32F103C8T6",
+              "STM32F405VGT6"
+            ],
+            "transceiver": [
+              "THVD1410DR",
+              "THVD1450DR"
+            ],
+            "baud": [
+              115200,
+              250000,
+              500000
+            ],
+            "clock": [
+              "HSI"
+            ]
+          },
+          "bus": {
+            "role": "end",
+            "external_terminations": 1,
+            "external_bias": "none",
+            "cable_ohm": 120,
+            "ground": "common",
+            "payload_bytes": 2,
+            "scans": 8,
+            "header_bytes": 4,
+            "crc_bytes": 2,
+            "turnaround_us": 40
+          },
+          "process": {
+            "width_mm": 0.2,
+            "gap_mm": 0.2,
+            "via_mm": 0.6,
+            "drill_mm": 0.3,
+            "mount_diameter_mm": 3.2
+          }
+        },
+        "product": {
+          "schema": "product/1",
+          "id": "economy",
+          "channels": 1,
+          "objective": "margin",
+          "max_mm": [
+            100,
+            80
+          ],
+          "layers": [
+            4
+          ],
+          "vin_v": 5,
+          "rail_v": 3.3,
+          "adc": "internal",
+          "bits": 12,
+          "sps": 2000,
+          "input": {
+            "kind": "voltage",
+            "bias_v": 1.65,
+            "peak_v": 0.35,
+            "source_ohm": 10
+          },
+          "limits": {
+            "bias_v": [
+              1.6,
+              1.7
+            ],
+            "gain": [
+              -2.18,
+              -2.05
+            ],
+            "cutoff_hz": [
+              140,
+              175
+            ],
+            "pass_hz": 50,
+            "pass_db": 1,
+            "nyquist_db": 15,
+            "settle_lsb": 0.5,
+            "total_mv": 170,
+            "bus_fraction": 0.8,
+            "input_w": 1.25,
+            "rise_k": 45,
+            "ambient_c": 40
+          },
+          "required": [
+            "independent",
+            "shared_bias",
+            "protection",
+            "anti_alias",
+            "periodic_scan",
+            "RS485",
+            "SWD",
+            "reset",
+            "clock",
+            "power_led",
+            "run_led",
+            "mounts",
+            "test",
+            "case",
+            "fixture"
+          ],
+          "allow": {
+            "mcu": [
+              "STM32F103C8T6",
+              "STM32F405VGT6"
+            ],
+            "transceiver": [
+              "THVD1410DR",
+              "THVD1450DR"
+            ],
+            "baud": [
+              115200,
+              250000,
+              500000
+            ],
+            "clock": [
+              "HSI"
+            ]
+          },
+          "bus": {
+            "role": "tap",
+            "external_terminations": 2,
+            "external_bias": "none",
+            "cable_ohm": 120,
+            "ground": "common",
+            "payload_bytes": 2,
+            "scans": 8,
+            "header_bytes": 4,
+            "crc_bytes": 2,
+            "turnaround_us": 40
+          },
+          "process": {
+            "width_mm": 0.2,
+            "gap_mm": 0.2,
+            "via_mm": 0.6,
+            "drill_mm": 0.3,
+            "mount_diameter_mm": 3.2
+          }
+        },
+        "out": "output\\v0.17.0\\common-economy"
+      },
+      "cost": {
+        "ms": 4439.850800001295,
+        "peak_bytes": 41721856,
+        "output_bytes": 324,
+        "exit": 0
+      },
+      "summary": {
+        "active": [
+          {
+            "channel": 0,
+            "net": "ADC0",
+            "pin": "PA0"
+          }
+        ],
+        "assembly": "unknown",
+        "cam": {
+          "factory_review_required": true,
+          "files": 42,
+          "independent_cam": false,
+          "status": "exact_replay"
+        },
+        "dnp": 40,
+        "fixture": "clear",
+        "hardware_verified": false,
+        "pcb": "55f85ee655cbdb64c8c59613f8fffe9981a82b7cb1dd958a2371ebd4693135ca",
+        "status": "review_required"
+      }
+    },
+    "common-through": {
+      "request": {
+        "op": "variant",
+        "pcb": {
+          "schema": "product/1",
+          "id": "common",
+          "channels": 4,
+          "objective": "margin",
+          "max_mm": [
+            100,
+            80
+          ],
+          "layers": [
+            4
+          ],
+          "vin_v": 5,
+          "rail_v": 3.3,
+          "adc": "internal",
+          "bits": 12,
+          "sps": 2000,
+          "input": {
+            "kind": "voltage",
+            "bias_v": 1.65,
+            "peak_v": 0.35,
+            "source_ohm": 10
+          },
+          "limits": {
+            "bias_v": [
+              1.6,
+              1.7
+            ],
+            "gain": [
+              -2.18,
+              -2.05
+            ],
+            "cutoff_hz": [
+              140,
+              175
+            ],
+            "pass_hz": 50,
+            "pass_db": 1,
+            "nyquist_db": 15,
+            "settle_lsb": 0.5,
+            "total_mv": 170,
+            "bus_fraction": 0.8,
+            "input_w": 1.25,
+            "rise_k": 45,
+            "ambient_c": 40
+          },
+          "required": [
+            "independent",
+            "shared_bias",
+            "protection",
+            "anti_alias",
+            "periodic_scan",
+            "RS485",
+            "SWD",
+            "reset",
+            "clock",
+            "power_led",
+            "run_led",
+            "mounts",
+            "test",
+            "case",
+            "fixture"
+          ],
+          "allow": {
+            "mcu": [
+              "STM32F103C8T6",
+              "STM32F405VGT6"
+            ],
+            "transceiver": [
+              "THVD1410DR",
+              "THVD1450DR"
+            ],
+            "baud": [
+              115200,
+              250000,
+              500000
+            ],
+            "clock": [
+              "HSI"
+            ]
+          },
+          "bus": {
+            "role": "end",
+            "external_terminations": 1,
+            "external_bias": "none",
+            "cable_ohm": 120,
+            "ground": "common",
+            "payload_bytes": 2,
+            "scans": 8,
+            "header_bytes": 4,
+            "crc_bytes": 2,
+            "turnaround_us": 40
+          },
+          "process": {
+            "width_mm": 0.2,
+            "gap_mm": 0.2,
+            "via_mm": 0.6,
+            "drill_mm": 0.3,
+            "mount_diameter_mm": 3.2
+          }
+        },
+        "product": {
+          "schema": "product/1",
+          "id": "through",
+          "channels": 4,
+          "objective": "margin",
+          "max_mm": [
+            100,
+            80
+          ],
+          "layers": [
+            4
+          ],
+          "vin_v": 5,
+          "rail_v": 3.3,
+          "adc": "internal",
+          "bits": 12,
+          "sps": 2000,
+          "input": {
+            "kind": "voltage",
+            "bias_v": 1.65,
+            "peak_v": 0.35,
+            "source_ohm": 10
+          },
+          "limits": {
+            "bias_v": [
+              1.6,
+              1.7
+            ],
+            "gain": [
+              -2.18,
+              -2.05
+            ],
+            "cutoff_hz": [
+              140,
+              175
+            ],
+            "pass_hz": 50,
+            "pass_db": 1,
+            "nyquist_db": 15,
+            "settle_lsb": 0.5,
+            "total_mv": 170,
+            "bus_fraction": 0.8,
+            "input_w": 1.25,
+            "rise_k": 45,
+            "ambient_c": 40
+          },
+          "required": [
+            "independent",
+            "shared_bias",
+            "protection",
+            "anti_alias",
+            "periodic_scan",
+            "RS485",
+            "SWD",
+            "reset",
+            "clock",
+            "power_led",
+            "run_led",
+            "mounts",
+            "test",
+            "case",
+            "fixture"
+          ],
+          "allow": {
+            "mcu": [
+              "STM32F103C8T6",
+              "STM32F405VGT6"
+            ],
+            "transceiver": [
+              "THVD1410DR",
+              "THVD1450DR"
+            ],
+            "baud": [
+              115200,
+              250000,
+              500000
+            ],
+            "clock": [
+              "HSI"
+            ]
+          },
+          "bus": {
+            "role": "tap",
+            "external_terminations": 2,
+            "external_bias": "none",
+            "cable_ohm": 120,
+            "ground": "common",
+            "payload_bytes": 2,
+            "scans": 8,
+            "header_bytes": 4,
+            "crc_bytes": 2,
+            "turnaround_us": 40
+          },
+          "process": {
+            "width_mm": 0.2,
+            "gap_mm": 0.2,
+            "via_mm": 0.6,
+            "drill_mm": 0.3,
+            "mount_diameter_mm": 3.2
+          }
+        },
+        "out": "output\\v0.17.0\\common-through"
+      },
+      "cost": {
+        "ms": 4566.807499999413,
+        "peak_bytes": 45408256,
+        "output_bytes": 440,
+        "exit": 0
+      },
+      "summary": {
+        "active": [
+          {
+            "channel": 0,
+            "net": "ADC0",
+            "pin": "PA0"
+          },
+          {
+            "channel": 1,
+            "net": "ADC1",
+            "pin": "PA1"
+          },
+          {
+            "channel": 2,
+            "net": "ADC2",
+            "pin": "PA2"
+          },
+          {
+            "channel": 3,
+            "net": "ADC3",
+            "pin": "PA3"
+          }
+        ],
+        "assembly": "unknown",
+        "cam": {
+          "factory_review_required": true,
+          "files": 42,
+          "independent_cam": false,
+          "status": "exact_replay"
+        },
+        "dnp": 1,
+        "fixture": "clear",
+        "hardware_verified": false,
+        "pcb": "55f85ee655cbdb64c8c59613f8fffe9981a82b7cb1dd958a2371ebd4693135ca",
+        "status": "review_required"
+      }
+    },
+    "common-end": {
+      "request": {
+        "op": "variant",
+        "pcb": {
+          "schema": "product/1",
+          "id": "common",
+          "channels": 4,
+          "objective": "margin",
+          "max_mm": [
+            100,
+            80
+          ],
+          "layers": [
+            4
+          ],
+          "vin_v": 5,
+          "rail_v": 3.3,
+          "adc": "internal",
+          "bits": 12,
+          "sps": 2000,
+          "input": {
+            "kind": "voltage",
+            "bias_v": 1.65,
+            "peak_v": 0.35,
+            "source_ohm": 10
+          },
+          "limits": {
+            "bias_v": [
+              1.6,
+              1.7
+            ],
+            "gain": [
+              -2.18,
+              -2.05
+            ],
+            "cutoff_hz": [
+              140,
+              175
+            ],
+            "pass_hz": 50,
+            "pass_db": 1,
+            "nyquist_db": 15,
+            "settle_lsb": 0.5,
+            "total_mv": 170,
+            "bus_fraction": 0.8,
+            "input_w": 1.25,
+            "rise_k": 45,
+            "ambient_c": 40
+          },
+          "required": [
+            "independent",
+            "shared_bias",
+            "protection",
+            "anti_alias",
+            "periodic_scan",
+            "RS485",
+            "SWD",
+            "reset",
+            "clock",
+            "power_led",
+            "run_led",
+            "mounts",
+            "test",
+            "case",
+            "fixture"
+          ],
+          "allow": {
+            "mcu": [
+              "STM32F103C8T6",
+              "STM32F405VGT6"
+            ],
+            "transceiver": [
+              "THVD1410DR",
+              "THVD1450DR"
+            ],
+            "baud": [
+              115200,
+              250000,
+              500000
+            ],
+            "clock": [
+              "HSI"
+            ]
+          },
+          "bus": {
+            "role": "end",
+            "external_terminations": 1,
+            "external_bias": "none",
+            "cable_ohm": 120,
+            "ground": "common",
+            "payload_bytes": 2,
+            "scans": 8,
+            "header_bytes": 4,
+            "crc_bytes": 2,
+            "turnaround_us": 40
+          },
+          "process": {
+            "width_mm": 0.2,
+            "gap_mm": 0.2,
+            "via_mm": 0.6,
+            "drill_mm": 0.3,
+            "mount_diameter_mm": 3.2
+          }
+        },
+        "product": {
+          "schema": "product/1",
+          "id": "end",
+          "channels": 2,
+          "objective": "margin",
+          "max_mm": [
+            100,
+            80
+          ],
+          "layers": [
+            4
+          ],
+          "vin_v": 5,
+          "rail_v": 3.3,
+          "adc": "internal",
+          "bits": 12,
+          "sps": 2000,
+          "input": {
+            "kind": "voltage",
+            "bias_v": 1.65,
+            "peak_v": 0.35,
+            "source_ohm": 10
+          },
+          "limits": {
+            "bias_v": [
+              1.6,
+              1.7
+            ],
+            "gain": [
+              -2.18,
+              -2.05
+            ],
+            "cutoff_hz": [
+              140,
+              175
+            ],
+            "pass_hz": 50,
+            "pass_db": 1,
+            "nyquist_db": 15,
+            "settle_lsb": 0.5,
+            "total_mv": 170,
+            "bus_fraction": 0.8,
+            "input_w": 1.25,
+            "rise_k": 45,
+            "ambient_c": 40
+          },
+          "required": [
+            "independent",
+            "shared_bias",
+            "protection",
+            "anti_alias",
+            "periodic_scan",
+            "RS485",
+            "SWD",
+            "reset",
+            "clock",
+            "power_led",
+            "run_led",
+            "mounts",
+            "test",
+            "case",
+            "fixture"
+          ],
+          "allow": {
+            "mcu": [
+              "STM32F103C8T6",
+              "STM32F405VGT6"
+            ],
+            "transceiver": [
+              "THVD1410DR",
+              "THVD1450DR"
+            ],
+            "baud": [
+              115200,
+              250000,
+              500000
+            ],
+            "clock": [
+              "HSI"
+            ]
+          },
+          "bus": {
+            "role": "end",
+            "external_terminations": 1,
+            "external_bias": "none",
+            "cable_ohm": 120,
+            "ground": "common",
+            "payload_bytes": 2,
+            "scans": 8,
+            "header_bytes": 4,
+            "crc_bytes": 2,
+            "turnaround_us": 40
+          },
+          "process": {
+            "width_mm": 0.2,
+            "gap_mm": 0.2,
+            "via_mm": 0.6,
+            "drill_mm": 0.3,
+            "mount_diameter_mm": 3.2
+          }
+        },
+        "out": "output\\v0.17.0\\common-end"
+      },
+      "cost": {
+        "ms": 4734.283500001766,
+        "peak_bytes": 43048960,
+        "output_bytes": 363,
+        "exit": 0
+      },
+      "summary": {
+        "active": [
+          {
+            "channel": 0,
+            "net": "ADC0",
+            "pin": "PA0"
+          },
+          {
+            "channel": 1,
+            "net": "ADC1",
+            "pin": "PA1"
+          }
+        ],
+        "assembly": "unknown",
+        "cam": {
+          "factory_review_required": true,
+          "files": 42,
+          "independent_cam": false,
+          "status": "exact_replay"
+        },
+        "dnp": 26,
+        "fixture": "clear",
+        "hardware_verified": false,
+        "pcb": "55f85ee655cbdb64c8c59613f8fffe9981a82b7cb1dd958a2371ebd4693135ca",
+        "status": "review_required"
+      }
+    }
+  }
+}

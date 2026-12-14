@@ -1,0 +1,23 @@
+{
+  "id": "probe",
+  "version": "1.0.0",
+  "ports": {
+    "P": "io"
+  },
+  "parts": [],
+  "scope": "topology and library pin mapping only",
+  "power_w": null,
+  "source": "sealed device records under library, see per-part digest and sources",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 0,
+    "pads": 0,
+    "method": "independent footprint cardinality and binding"
+  },
+  "test": [
+    "P"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "uart",
+  "version": "1.0.0",
+  "ports": {
+    "TX": "io",
+    "RX": "io",
+    "GND": "ground"
+  },
+  "parts": [
+    {
+      "ref": "JU",
+      "mpn": "TSW-102-07-G-D",
+      "pins": [
+        "TX",
+        "RX",
+        "GND",
+        "GND"
+      ],
+      "zone": "debug",
+      "roles": {
+        "2": "output"
+      }
+    }
+  ],
+  "scope": "topology and library pin mapping only",
+  "power_w": null,
+  "source": "sealed device records under library, see per-part digest and sources",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 1,
+    "pads": 4,
+    "method": "independent footprint cardinality and binding"
+  },
+  "firmware": [
+    "USART"
+  ]
+}

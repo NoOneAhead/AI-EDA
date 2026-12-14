@@ -37,8 +37,9 @@ impl Groups {
 
 pub fn verify(b: &Board, a: &Artwork) -> Res<Vec<String>> {
     let cu = &a.copper;
-    if cu.len() > 200_000 || a.holes.len() > 4096 {
-        return Err("E_LIMIT too many copper primitives or holes".into());
+    let planned = cu.len() * 352 + a.holes.len() * 192;
+    if planned > crate::lang::PCB_BYTES {
+        return Err(format!("E_LIMIT stage=artwork bytes={planned}"));
     }
     let mut groups = Groups((0..cu.len()).collect());
     // Sweep in Y to avoid quadratic scans over horizontal fill strokes.
@@ -69,24 +70,41 @@ pub fn verify(b: &Board, a: &Artwork) -> Res<Vec<String>> {
                 groups.join(i, j)
             } else if x.too_close(y, max_gap) {
                 pairs.push((i, j));
-                if pairs.len() > 2_000_000 {
+                if planned + pairs.len() * 32 > crate::lang::PCB_BYTES {
                     return Err("E_LIMIT clearance comparisons".into());
                 }
             }
         }
         active.push(i);
     }
-    for (i, &(at, diam)) in a.holes.iter().enumerate() {
-        if a.holes[..i]
+    let mut lands = BTreeMap::new();
+    let mut exact = BTreeMap::new();
+    for (i, &(shape, l)) in cu.iter().enumerate() {
+        exact.entry((l, shape)).or_insert(i);
+        if shape.lo == shape.hi {
+            lands
+                .entry((l, shape.lo))
+                .or_insert_with(Vec::new)
+                .push((i, shape.radius))
+        }
+    }
+    let mut holes = a.holes.clone();
+    holes.sort_unstable();
+    let largest = holes.iter().map(|h| h.1).max().unwrap_or(0);
+    for (i, &(at, diam)) in holes.iter().enumerate() {
+        if holes[..i]
             .iter()
+            .rev()
+            .take_while(|(p, _)| at.0 - p.0 <= largest + b.rules.gap)
             .any(|&(p, d)| Shape::circle(p, d).too_close(Shape::circle(at, diam), b.rules.gap))
         {
             return Err(format!("E_HOLE separation at {at:?}"));
         }
         let annulus = |layer| {
-            cu.iter().position(|(s, l)| {
-                *l == layer && s.lo == at && s.hi == at && s.radius >= diam / 2 + 100
-            })
+            lands
+                .get(&(layer, at))?
+                .iter()
+                .find_map(|&(i, r)| (r >= diam / 2 + 100).then_some(i))
         };
         let front = annulus(1).ok_or_else(|| format!("E_ANNULUS hole at {at:?} missing L1"))?;
         for k in 2..=b.stack.count() {
@@ -98,10 +116,10 @@ pub fn verify(b: &Board, a: &Artwork) -> Res<Vec<String>> {
     let mut nets = BTreeMap::new();
     let mut roots = BTreeMap::new();
     for p in &b.pads {
-        let Some(idx) = cu.iter().position(|&(s, l)| l == p.face && s == p.shape()) else {
+        let Some(idx) = exact.get(&(p.face, p.shape())).copied() else {
             return Err(format!("E_PAD missing {}", p.id));
         };
-        if p.drill != 0 && !a.holes.contains(&(p.at, p.drill)) {
+        if p.drill != 0 && holes.binary_search(&(p.at, p.drill)).is_err() {
             return Err(format!("E_HOLE missing {}", p.id));
         }
         let id = groups.root(idx);

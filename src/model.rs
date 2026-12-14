@@ -129,6 +129,7 @@ impl Pad {
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Board {
+    pub partitions: serde_json::Value,
     pub mech: crate::mfg::mechanical::Domain,
     pub stack: crate::stack::Stack,
     pub poses: BTreeMap<String, crate::place::Placement>,

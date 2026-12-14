@@ -1,0 +1,154 @@
+{
+  "id": "mcu",
+  "version": "1.0.0",
+  "ports": {
+    "VCC": "rail",
+    "GND": "ground",
+    "NRST": "io",
+    "BOOT0": "io"
+  },
+  "parts": [
+    {
+      "ref": "U1",
+      "mpn": "STM32F103C8T6",
+      "pins": [
+        "VCC",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "NRST",
+        "GND",
+        "VCC",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "GND",
+        "VCC",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "GND",
+        "VCC",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "-",
+        "BOOT0",
+        "-",
+        "-",
+        "GND",
+        "VCC"
+      ],
+      "zone": "mcu",
+      "mux": true
+    },
+    {
+      "ref": "C1",
+      "mpn": "C2012X7R2A104K125AA",
+      "pins": [
+        "VCC",
+        "GND"
+      ],
+      "zone": "local",
+      "bypass": "U1.VDD_1"
+    },
+    {
+      "ref": "C2",
+      "mpn": "C2012X7R2A104K125AA",
+      "pins": [
+        "VCC",
+        "GND"
+      ],
+      "zone": "local",
+      "bypass": "U1.VDD_2"
+    },
+    {
+      "ref": "C3",
+      "mpn": "C2012X7R2A104K125AA",
+      "pins": [
+        "VCC",
+        "GND"
+      ],
+      "zone": "local",
+      "bypass": "U1.VDD_3"
+    },
+    {
+      "ref": "C4",
+      "mpn": "C2012X7R2A104K125AA",
+      "pins": [
+        "VCC",
+        "GND"
+      ],
+      "zone": "local",
+      "bypass": "U1.VDDA"
+    },
+    {
+      "ref": "C5",
+      "mpn": "C2012X7R2A104K125AA",
+      "pins": [
+        "VCC",
+        "GND"
+      ],
+      "zone": "local",
+      "bypass": "U1.VBAT"
+    },
+    {
+      "ref": "C6",
+      "mpn": "C2012X7R1C105K125AA",
+      "pins": [
+        "VCC",
+        "GND"
+      ],
+      "zone": "local",
+      "bypass": "U1.VDDA"
+    },
+    {
+      "ref": "C7",
+      "mpn": "C2012X5R1A106K085AB",
+      "pins": [
+        "VCC",
+        "GND"
+      ],
+      "zone": "local",
+      "bypass": "U1.VDD_1"
+    }
+  ],
+  "scope": "topology and library pin mapping only",
+  "power_w": null,
+  "source": "sealed device records under library, see per-part digest and sources",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 8,
+    "pads": 62,
+    "method": "independent footprint cardinality and binding"
+  },
+  "firmware": [
+    "SWD",
+    "HSI"
+  ]
+}

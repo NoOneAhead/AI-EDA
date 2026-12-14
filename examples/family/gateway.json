@@ -1,0 +1,304 @@
+{
+  "op": "search",
+  "design": {
+    "module": "gateway",
+    "definitions": {
+      "gateway": {
+        "id": "gateway",
+        "version": "1.0.0",
+        "ports": {},
+        "globals": [
+          "VIN",
+          "GND",
+          "VCC",
+          "NRST",
+          "DIR",
+          "TX",
+          "RX",
+          "BOOT0",
+          "BOOT1",
+          "SWDIO",
+          "SWCLK",
+          "RUN",
+          "LED0",
+          "LED1",
+          "A",
+          "B",
+          "TX2",
+          "RX2"
+        ],
+        "parts": [],
+        "instances": [
+          {
+            "id": "inlet",
+            "module": "inlet",
+            "requires": "^1.0.0",
+            "bind": {
+              "VIN": "VIN",
+              "GND": "GND"
+            },
+            "prefix": "",
+            "owner": "power/regulator"
+          },
+          {
+            "id": "supply",
+            "module": "ldo",
+            "requires": "^1.0.0",
+            "bind": {
+              "VIN": "VIN",
+              "GND": "GND",
+              "VCC": "VCC"
+            },
+            "prefix": "",
+            "owner": "power/regulator"
+          },
+          {
+            "id": "cpu",
+            "module": "mcu",
+            "requires": "^1.0.0",
+            "bind": {
+              "VCC": "VCC",
+              "GND": "GND",
+              "NRST": "NRST",
+              "BOOT0": "BOOT0"
+            },
+            "prefix": "",
+            "owner": "digital/core"
+          },
+          {
+            "id": "debug",
+            "module": "swd",
+            "requires": "^1.0.0",
+            "bind": {
+              "VCC": "VCC",
+              "GND": "GND",
+              "SWDIO": "SWDIO",
+              "SWCLK": "SWCLK",
+              "NRST": "NRST"
+            },
+            "prefix": "",
+            "owner": "digital/SWD"
+          },
+          {
+            "id": "reset",
+            "module": "reset",
+            "requires": "^1.0.0",
+            "bind": {
+              "NRST": "NRST",
+              "VCC": "VCC",
+              "GND": "GND"
+            },
+            "prefix": "",
+            "owner": "digital/reset"
+          },
+          {
+            "id": "start",
+            "module": "boot",
+            "requires": "^1.0.0",
+            "bind": {
+              "BOOT0": "BOOT0",
+              "BOOT1": "BOOT1",
+              "GND": "GND"
+            },
+            "prefix": "",
+            "owner": "digital/boot"
+          },
+          {
+            "id": "lamp0",
+            "module": "led",
+            "requires": "^1.0.0",
+            "bind": {
+              "VCC": "VCC",
+              "K": "GND",
+              "MID": "LED0"
+            },
+            "prefix": "",
+            "params": {
+              "r": 4,
+              "d": 1
+            },
+            "owner": "power/indicator"
+          },
+          {
+            "id": "lamp1",
+            "module": "led",
+            "requires": "^1.0.0",
+            "bind": {
+              "VCC": "VCC",
+              "K": "RUN",
+              "MID": "LED1"
+            },
+            "prefix": "",
+            "params": {
+              "r": 5,
+              "d": 2
+            },
+            "owner": "digital/indicator"
+          },
+          {
+            "id": "line",
+            "module": "rs485",
+            "requires": "^1.0.0",
+            "bind": {
+              "RX": "RX",
+              "DIR": "DIR",
+              "TX": "TX",
+              "GND": "GND",
+              "A": "A",
+              "B": "B",
+              "VCC": "VCC"
+            },
+            "prefix": "",
+            "params": {
+              "driver": "THVD1410DR"
+            },
+            "owner": "digital/RS485"
+          },
+          {
+            "id": "aux",
+            "module": "uart",
+            "prefix": "",
+            "requires": "^1.0.0",
+            "bind": {
+              "TX": "TX2",
+              "RX": "RX2",
+              "GND": "GND"
+            },
+            "params": {}
+          },
+          {
+            "id": "mount0",
+            "module": "mount",
+            "prefix": "",
+            "requires": "^1.0.0",
+            "bind": {},
+            "params": {
+              "x": 4000,
+              "y": 4000
+            }
+          },
+          {
+            "id": "mount1",
+            "module": "mount",
+            "prefix": "",
+            "requires": "^1.0.0",
+            "bind": {},
+            "params": {
+              "x": 80000,
+              "y": 4000
+            }
+          },
+          {
+            "id": "mount2",
+            "module": "mount",
+            "prefix": "",
+            "requires": "^1.0.0",
+            "bind": {},
+            "params": {
+              "x": 4000,
+              "y": 60000
+            }
+          },
+          {
+            "id": "mount3",
+            "module": "mount",
+            "prefix": "",
+            "requires": "^1.0.0",
+            "bind": {},
+            "params": {
+              "x": 80000,
+              "y": 60000
+            }
+          }
+        ],
+        "test": [
+          "VIN",
+          "GND",
+          "VCC",
+          "NRST",
+          "TX",
+          "RX",
+          "TX2",
+          "RX2"
+        ]
+      }
+    },
+    "layers": 4,
+    "size_mm": [
+      84,
+      64
+    ],
+    "trial": 0,
+    "case_um": 11000,
+    "probe_um": 400,
+    "manufacture": {
+      "profile": "economy"
+    },
+    "mux": {
+      "SWDIO": "PA13",
+      "SWCLK": "PA14",
+      "BOOT1": "PB2",
+      "TX": "PA9",
+      "RX": "PA10",
+      "DIR": "PB1",
+      "RUN": "PB0",
+      "TX2": "PA2",
+      "RX2": "PA3"
+    },
+    "directions": {
+      "SWDIO": "io",
+      "TX": "output",
+      "RUN": "output",
+      "DIR": "output",
+      "TX2": "output"
+    },
+    "firmware": {
+      "clock": "HSI",
+      "units": [
+        "USART1",
+        "USART2",
+        "SWD"
+      ],
+      "bus": "RS485 tap, both ends external",
+      "pending": "firmware and physical verification"
+    },
+    "zones": {
+      "supply": [
+        0.62,
+        0.02,
+        0.93,
+        0.3
+      ],
+      "mcu": [
+        0.25,
+        0.26,
+        0.72,
+        0.74
+      ],
+      "bus": [
+        0.68,
+        0.37,
+        0.96,
+        0.85
+      ],
+      "bus_edge": [
+        0.84,
+        0.34,
+        0.99,
+        0.89
+      ],
+      "debug": [
+        0.05,
+        0.2,
+        0.38,
+        0.89
+      ]
+    },
+    "routes": [
+      "class rail power width=0.250mm gap=0.200mm = VIN,VCC,GND",
+      "path A,B priority=120 max_vias=4",
+      "hard diff A,B max=8mm spacing=4mm",
+      "path SWCLK priority=90 max_vias=4"
+    ]
+  }
+}

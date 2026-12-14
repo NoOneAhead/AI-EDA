@@ -1,0 +1,31 @@
+{
+  "id": "termination",
+  "version": "1.0.0",
+  "ports": {
+    "A": "io",
+    "B": "io"
+  },
+  "parts": [
+    {
+      "ref": "RT",
+      "mpn": "CRCW0805120RFKEA",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "zone": "bus"
+    }
+  ],
+  "scope": "topology and library pin mapping only",
+  "power_w": null,
+  "source": "sealed device records under library, see per-part digest and sources",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 1,
+    "pads": 2,
+    "method": "independent footprint cardinality and binding"
+  }
+}

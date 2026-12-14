@@ -1,0 +1,53 @@
+{
+  "id": "crystal",
+  "version": "1.0.0",
+  "ports": {
+    "IN": "io",
+    "OUT": "io",
+    "GND": "ground"
+  },
+  "parts": [
+    {
+      "ref": "Y1",
+      "mpn": "ABM7-8.000MHZ-18",
+      "pins": [
+        "IN",
+        "OUT"
+      ],
+      "zone": "local"
+    },
+    {
+      "ref": "CA",
+      "mpn": "C0805C270K5GACTU",
+      "pins": [
+        "IN",
+        "GND"
+      ],
+      "zone": "local"
+    },
+    {
+      "ref": "CB",
+      "mpn": "C0805C270K5GACTU",
+      "pins": [
+        "OUT",
+        "GND"
+      ],
+      "zone": "local"
+    }
+  ],
+  "scope": "topology and library pin mapping only",
+  "power_w": null,
+  "source": "sealed device records under library, see per-part digest and sources",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 3,
+    "pads": 6,
+    "method": "independent footprint cardinality and binding"
+  },
+  "firmware": [
+    "HSE"
+  ]
+}

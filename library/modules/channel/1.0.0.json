@@ -1,0 +1,106 @@
+{
+  "id": "channel",
+  "version": "1.0.0",
+  "ports": {
+    "GND": "ground",
+    "VCC": "rail",
+    "VREF": "analog",
+    "IN": "analog",
+    "CLAMP": "analog",
+    "MID": "analog",
+    "SUM": "analog",
+    "OUT": "analog",
+    "REF": "analog",
+    "ADC": "analog"
+  },
+  "parts": [],
+  "scope": "topology and library pin mapping only",
+  "power_w": null,
+  "source": "sealed device records under library, see per-part digest and sources",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 0,
+    "pads": 0,
+    "method": "independent footprint cardinality and binding"
+  },
+  "instances": [
+    {
+      "id": "input",
+      "module": "input",
+      "requires": "^1.0.0",
+      "bind": {
+        "IN": "IN",
+        "GND": "GND"
+      },
+      "prefix": "",
+      "owner": "analog/X{i}/input"
+    },
+    {
+      "id": "protection",
+      "module": "protect",
+      "requires": "^1.0.0",
+      "bind": {
+        "IN": "IN",
+        "GND": "GND",
+        "VCC": "VCC",
+        "CLAMP": "CLAMP"
+      },
+      "prefix": "",
+      "owner": "analog/X{i}/protection"
+    },
+    {
+      "id": "bias",
+      "module": "divider",
+      "requires": "^1.0.0",
+      "bind": {
+        "VREF": "VREF",
+        "GND": "GND",
+        "MID": "MID"
+      },
+      "prefix": "",
+      "owner": "analog/X{i}/bias"
+    },
+    {
+      "id": "filter",
+      "module": "feedback",
+      "requires": "^1.0.0",
+      "bind": {
+        "CLAMP": "CLAMP",
+        "SUM": "SUM",
+        "OUT": "OUT"
+      },
+      "prefix": "",
+      "owner": "analog/X{i}/filter"
+    },
+    {
+      "id": "amplifier",
+      "module": "dualamp",
+      "requires": "^1.0.0",
+      "bind": {
+        "REF": "REF",
+        "MID": "MID",
+        "GND": "GND",
+        "SUM": "SUM",
+        "OUT": "OUT",
+        "VCC": "VCC"
+      },
+      "prefix": "",
+      "owner": "analog/X{i}/amplifier"
+    },
+    {
+      "id": "driver",
+      "module": "adcdrive",
+      "requires": "^1.0.0",
+      "bind": {
+        "OUT": "OUT",
+        "ADC": "ADC",
+        "GND": "GND"
+      },
+      "prefix": "",
+      "owner": "analog/X{i}/driver"
+    }
+  ]
+}

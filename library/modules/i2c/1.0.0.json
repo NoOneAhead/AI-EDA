@@ -1,0 +1,56 @@
+{
+  "id": "i2c",
+  "version": "1.0.0",
+  "ports": {
+    "SDA": "io",
+    "SCL": "io",
+    "VCC": "rail",
+    "GND": "ground"
+  },
+  "parts": [
+    {
+      "ref": "JI",
+      "mpn": "TSW-102-07-G-D",
+      "pins": [
+        "SDA",
+        "SCL",
+        "VCC",
+        "GND"
+      ],
+      "zone": "debug"
+    },
+    {
+      "ref": "RS",
+      "mpn": "CRCW08054K70FKEA",
+      "pins": [
+        "VCC",
+        "SDA"
+      ],
+      "zone": "local"
+    },
+    {
+      "ref": "RC",
+      "mpn": "CRCW08054K70FKEA",
+      "pins": [
+        "VCC",
+        "SCL"
+      ],
+      "zone": "local"
+    }
+  ],
+  "scope": "topology and library pin mapping only",
+  "power_w": null,
+  "source": "sealed device records under library, see per-part digest and sources",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 3,
+    "pads": 8,
+    "method": "independent footprint cardinality and binding"
+  },
+  "firmware": [
+    "I2C1"
+  ]
+}

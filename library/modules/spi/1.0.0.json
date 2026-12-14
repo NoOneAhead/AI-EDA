@@ -1,0 +1,45 @@
+{
+  "id": "spi",
+  "version": "1.0.0",
+  "ports": {
+    "SCK": "io",
+    "MOSI": "io",
+    "MISO": "io",
+    "CS": "io",
+    "VCC": "rail",
+    "GND": "ground"
+  },
+  "parts": [
+    {
+      "ref": "JS",
+      "mpn": "TSW-103-07-G-D",
+      "pins": [
+        "SCK",
+        "MOSI",
+        "MISO",
+        "CS",
+        "VCC",
+        "GND"
+      ],
+      "zone": "bus_edge",
+      "roles": {
+        "3": "output"
+      }
+    }
+  ],
+  "scope": "topology and library pin mapping only",
+  "power_w": null,
+  "source": "sealed device records under library, see per-part digest and sources",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 1,
+    "pads": 6,
+    "method": "independent footprint cardinality and binding"
+  },
+  "firmware": [
+    "SPI1"
+  ]
+}

@@ -6,7 +6,11 @@ use std::{
     fs,
 };
 mod board;
+mod cluster;
+mod family;
+mod hierarchy;
 mod resources;
+mod revisions;
 fn list(v: &V) -> &[V] {
     v.as_array().map(Vec::as_slice).unwrap_or(&[])
 }
@@ -238,12 +242,16 @@ fn analyze(p: &V, fw: &V, arch: &V, state: &V, spec: &V) -> Res<V> {
 #[derive(Default)]
 pub struct Session {
     prior: Option<std::rc::Rc<crate::engine::Snapshot>>,
+    revisions: revisions::History,
 }
 pub fn run(q: &V) -> Res<V> {
     Session::default().run(q)
 }
 impl Session {
     pub fn run(&mut self, q: &V) -> Res<V> {
+        if q["schema"] == "family/1" || q["op"] == "migrate" {
+            return family::dispatch(q, self);
+        }
         let p = if q["schema"] == "product/1" {
             q
         } else {
@@ -320,6 +328,7 @@ impl Session {
         let link = s(&analysis["link"]["device"]);
         let net = board::compose(&selected, &fw, n, link, trial)?;
         let ir = graph::build(p, &fw, &net, &analysis);
+        graph::reconcile(&ir, &net)?;
         let tc = start.elapsed().as_micros() as u64;
         let mut report = json!({"schema":"system/1","version":env!("CARGO_PKG_VERSION"),"product":p,"product_hash":id,"architecture":arch,"fw":fw,"state":state,"analysis":analysis,"net":net,"ir":ir,"hardware_verified":false,"production_release":false,
  "status":if analysis["pass"]==true{"candidate"}else{"blocked"},

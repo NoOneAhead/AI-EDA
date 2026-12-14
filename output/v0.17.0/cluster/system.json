@@ -1,0 +1,2901 @@
+{
+  "assembled": 532,
+  "baud": 500000.0,
+  "bus": [
+    {
+      "feasible_bandwidth": false,
+      "links": 1,
+      "peak_fraction": 2.72
+    },
+    {
+      "feasible_bandwidth": false,
+      "links": 2,
+      "peak_fraction": 1.36
+    },
+    {
+      "feasible_bandwidth": true,
+      "links": 4,
+      "peak_fraction": 0.68
+    }
+  ],
+  "cam": {
+    "factory_review_required": true,
+    "files": 44,
+    "independent_cam": false,
+    "status": "exact_replay"
+  },
+  "channels": 32,
+  "cross": {
+    "GND": 384,
+    "VIN": 28
+  },
+  "domains": [
+    {
+      "fw": {
+        "adc": [
+          {
+            "channel": 0,
+            "net": "ADC0",
+            "pin": "PA0"
+          },
+          {
+            "channel": 1,
+            "net": "ADC1",
+            "pin": "PA1"
+          },
+          {
+            "channel": 2,
+            "net": "ADC2",
+            "pin": "PA2"
+          },
+          {
+            "channel": 3,
+            "net": "ADC3",
+            "pin": "PA3"
+          },
+          {
+            "channel": 4,
+            "net": "ADC4",
+            "pin": "PA4"
+          },
+          {
+            "channel": 5,
+            "net": "ADC5",
+            "pin": "PA5"
+          },
+          {
+            "channel": 6,
+            "net": "ADC6",
+            "pin": "PA6"
+          },
+          {
+            "channel": 7,
+            "net": "ADC7",
+            "pin": "PA7"
+          }
+        ],
+        "clock": {
+          "adc_hz": 4000000,
+          "arr": 3999.0,
+          "extsel": 4,
+          "pclk1_hz": 8000000,
+          "pclk2_hz": 8000000,
+          "psc": 0,
+          "sys": "HSI",
+          "trigger": "TIM3.TRGO update"
+        },
+        "communication": {
+          "actual_baud": 500000.0,
+          "baud": 500000.0,
+          "bias": "internal receiver fail-safe, no local bus bias",
+          "brr": 16.0,
+          "connector": [
+            "J3.1 A",
+            "J3.2 B",
+            "J3.3/4 GND"
+          ],
+          "deviation": 0.0,
+          "device": "THVD1410DR",
+          "double_buffer_bytes": 268.0,
+          "external": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 2,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "tap",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "fraction": 0.68,
+          "frame_bytes": 134.0,
+          "logic_v": [
+            0.8,
+            2.0
+          ],
+          "max_baud": 500000,
+          "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+          "on_board_ohm": null,
+          "period_us": 4000.0,
+          "protection": "integrated transceiver bus ESD only",
+          "serial_us": 2680.0,
+          "turnaround_us": 40.0
+        },
+        "direction": "DIR=1 transmit after enable guard, wait for USART TC before DIR=0 receive",
+        "dma1": {
+          "ADC1": 1,
+          "RX": 5,
+          "TX": 4
+        },
+        "excluded": [],
+        "init": [
+          "HSI ready",
+          "GPIO DIR low, SWD active",
+          "RCC ADC predivider /2",
+          "ADC stabilize, reset and calibrate",
+          "ADC1 scan + DMA1 circular",
+          "USART 8N1 DMA",
+          "TIM3 update last"
+        ],
+        "owners": {},
+        "pending": [
+          "oscillator tolerance, baud drift",
+          "DMA interrupt latency",
+          "ADC calibration and phase",
+          "firmware not executed"
+        ],
+        "pins": {
+          "ADC0": "PA0",
+          "ADC1": "PA1",
+          "ADC2": "PA2",
+          "ADC3": "PA3",
+          "ADC4": "PA4",
+          "ADC5": "PA5",
+          "ADC6": "PA6",
+          "ADC7": "PA7",
+          "BOOT1": "PB2",
+          "DIR": "PB1",
+          "RUN": "PB0",
+          "RX": "PA10",
+          "SWCLK": "PA14",
+          "SWDIO": "PA13",
+          "TX": "PA9"
+        },
+        "reserved": null,
+        "resources": {
+          "EXTI": "reserve by unit and pad",
+          "boot": [
+            "BOOT0",
+            "PB2"
+          ],
+          "bus": "reserved pin functions only, no attached loads implied",
+          "debug": "SWD",
+          "reset": "NRST",
+          "timers": [
+            "TIM3"
+          ]
+        },
+        "sampling": {
+          "cycles": 13.5,
+          "discard_first": false,
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "scan_us": 52.5,
+          "sps": 2000
+        },
+        "source": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf Table 5",
+        "spare": [
+          "PB5",
+          "PB8",
+          "PB9",
+          "PB10",
+          "PB11",
+          "PB12",
+          "PB13",
+          "PB14",
+          "PB15",
+          "PA8"
+        ],
+        "uart": {
+          "config": "default",
+          "pins": [
+            "PA9",
+            "PA10"
+          ],
+          "unit": "USART1"
+        }
+      },
+      "id": "N0_",
+      "link": 0,
+      "nodes": {
+        "A": "N0_A",
+        "ADC0": "N0_ADC0",
+        "ADC1": "N0_ADC1",
+        "ADC2": "N0_ADC2",
+        "ADC3": "N0_ADC3",
+        "ADC4": "N0_ADC4",
+        "ADC5": "N0_ADC5",
+        "ADC6": "N0_ADC6",
+        "ADC7": "N0_ADC7",
+        "B": "N0_B",
+        "BOOT0": "N0_BOOT0",
+        "BOOT1": "N0_BOOT1",
+        "CLAMP0": "N0_CLAMP0",
+        "CLAMP1": "N0_CLAMP1",
+        "CLAMP2": "N0_CLAMP2",
+        "CLAMP3": "N0_CLAMP3",
+        "CLAMP4": "N0_CLAMP4",
+        "CLAMP5": "N0_CLAMP5",
+        "CLAMP6": "N0_CLAMP6",
+        "CLAMP7": "N0_CLAMP7",
+        "DIR": "N0_DIR",
+        "GND": "GND",
+        "IN0": "N0_IN0",
+        "IN1": "N0_IN1",
+        "IN2": "N0_IN2",
+        "IN3": "N0_IN3",
+        "IN4": "N0_IN4",
+        "IN5": "N0_IN5",
+        "IN6": "N0_IN6",
+        "IN7": "N0_IN7",
+        "LED0": "N0_LED0",
+        "LED1": "N0_LED1",
+        "MID0": "N0_MID0",
+        "MID1": "N0_MID1",
+        "MID2": "N0_MID2",
+        "MID3": "N0_MID3",
+        "MID4": "N0_MID4",
+        "MID5": "N0_MID5",
+        "MID6": "N0_MID6",
+        "MID7": "N0_MID7",
+        "NRST": "N0_NRST",
+        "OUT0": "N0_OUT0",
+        "OUT1": "N0_OUT1",
+        "OUT2": "N0_OUT2",
+        "OUT3": "N0_OUT3",
+        "OUT4": "N0_OUT4",
+        "OUT5": "N0_OUT5",
+        "OUT6": "N0_OUT6",
+        "OUT7": "N0_OUT7",
+        "REF0": "N0_REF0",
+        "REF1": "N0_REF1",
+        "REF2": "N0_REF2",
+        "REF3": "N0_REF3",
+        "REF4": "N0_REF4",
+        "REF5": "N0_REF5",
+        "REF6": "N0_REF6",
+        "REF7": "N0_REF7",
+        "RUN": "N0_RUN",
+        "RX": "N0_RX",
+        "SUM0": "N0_SUM0",
+        "SUM1": "N0_SUM1",
+        "SUM2": "N0_SUM2",
+        "SUM3": "N0_SUM3",
+        "SUM4": "N0_SUM4",
+        "SUM5": "N0_SUM5",
+        "SUM6": "N0_SUM6",
+        "SUM7": "N0_SUM7",
+        "SWCLK": "N0_SWCLK",
+        "SWDIO": "N0_SWDIO",
+        "TX": "N0_TX",
+        "VCC": "N0_VCC",
+        "VIN": "VIN",
+        "VREF": "N0_VREF"
+      },
+      "receiver_only_power_port": false
+    },
+    {
+      "fw": {
+        "adc": [
+          {
+            "channel": 0,
+            "net": "ADC0",
+            "pin": "PA0"
+          },
+          {
+            "channel": 1,
+            "net": "ADC1",
+            "pin": "PA1"
+          },
+          {
+            "channel": 2,
+            "net": "ADC2",
+            "pin": "PA2"
+          },
+          {
+            "channel": 3,
+            "net": "ADC3",
+            "pin": "PA3"
+          },
+          {
+            "channel": 4,
+            "net": "ADC4",
+            "pin": "PA4"
+          },
+          {
+            "channel": 5,
+            "net": "ADC5",
+            "pin": "PA5"
+          },
+          {
+            "channel": 6,
+            "net": "ADC6",
+            "pin": "PA6"
+          },
+          {
+            "channel": 7,
+            "net": "ADC7",
+            "pin": "PA7"
+          }
+        ],
+        "clock": {
+          "adc_hz": 4000000,
+          "arr": 3999.0,
+          "extsel": 4,
+          "pclk1_hz": 8000000,
+          "pclk2_hz": 8000000,
+          "psc": 0,
+          "sys": "HSI",
+          "trigger": "TIM3.TRGO update"
+        },
+        "communication": {
+          "actual_baud": 500000.0,
+          "baud": 500000.0,
+          "bias": "internal receiver fail-safe, no local bus bias",
+          "brr": 16.0,
+          "connector": [
+            "J3.1 A",
+            "J3.2 B",
+            "J3.3/4 GND"
+          ],
+          "deviation": 0.0,
+          "device": "THVD1410DR",
+          "double_buffer_bytes": 268.0,
+          "external": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 2,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "tap",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "fraction": 0.68,
+          "frame_bytes": 134.0,
+          "logic_v": [
+            0.8,
+            2.0
+          ],
+          "max_baud": 500000,
+          "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+          "on_board_ohm": null,
+          "period_us": 4000.0,
+          "protection": "integrated transceiver bus ESD only",
+          "serial_us": 2680.0,
+          "turnaround_us": 40.0
+        },
+        "direction": "DIR=1 transmit after enable guard, wait for USART TC before DIR=0 receive",
+        "dma1": {
+          "ADC1": 1,
+          "RX": 5,
+          "TX": 4
+        },
+        "excluded": [],
+        "init": [
+          "HSI ready",
+          "GPIO DIR low, SWD active",
+          "RCC ADC predivider /2",
+          "ADC stabilize, reset and calibrate",
+          "ADC1 scan + DMA1 circular",
+          "USART 8N1 DMA",
+          "TIM3 update last"
+        ],
+        "owners": {},
+        "pending": [
+          "oscillator tolerance, baud drift",
+          "DMA interrupt latency",
+          "ADC calibration and phase",
+          "firmware not executed"
+        ],
+        "pins": {
+          "ADC0": "PA0",
+          "ADC1": "PA1",
+          "ADC2": "PA2",
+          "ADC3": "PA3",
+          "ADC4": "PA4",
+          "ADC5": "PA5",
+          "ADC6": "PA6",
+          "ADC7": "PA7",
+          "BOOT1": "PB2",
+          "DIR": "PB1",
+          "RUN": "PB0",
+          "RX": "PA10",
+          "SWCLK": "PA14",
+          "SWDIO": "PA13",
+          "TX": "PA9"
+        },
+        "reserved": null,
+        "resources": {
+          "EXTI": "reserve by unit and pad",
+          "boot": [
+            "BOOT0",
+            "PB2"
+          ],
+          "bus": "reserved pin functions only, no attached loads implied",
+          "debug": "SWD",
+          "reset": "NRST",
+          "timers": [
+            "TIM3"
+          ]
+        },
+        "sampling": {
+          "cycles": 13.5,
+          "discard_first": false,
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "scan_us": 52.5,
+          "sps": 2000
+        },
+        "source": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf Table 5",
+        "spare": [
+          "PB5",
+          "PB8",
+          "PB9",
+          "PB10",
+          "PB11",
+          "PB12",
+          "PB13",
+          "PB14",
+          "PB15",
+          "PA8"
+        ],
+        "uart": {
+          "config": "default",
+          "pins": [
+            "PA9",
+            "PA10"
+          ],
+          "unit": "USART1"
+        }
+      },
+      "id": "N1_",
+      "link": 1,
+      "nodes": {
+        "A": "N1_A",
+        "ADC0": "N1_ADC0",
+        "ADC1": "N1_ADC1",
+        "ADC2": "N1_ADC2",
+        "ADC3": "N1_ADC3",
+        "ADC4": "N1_ADC4",
+        "ADC5": "N1_ADC5",
+        "ADC6": "N1_ADC6",
+        "ADC7": "N1_ADC7",
+        "B": "N1_B",
+        "BOOT0": "N1_BOOT0",
+        "BOOT1": "N1_BOOT1",
+        "CLAMP0": "N1_CLAMP0",
+        "CLAMP1": "N1_CLAMP1",
+        "CLAMP2": "N1_CLAMP2",
+        "CLAMP3": "N1_CLAMP3",
+        "CLAMP4": "N1_CLAMP4",
+        "CLAMP5": "N1_CLAMP5",
+        "CLAMP6": "N1_CLAMP6",
+        "CLAMP7": "N1_CLAMP7",
+        "DIR": "N1_DIR",
+        "GND": "GND",
+        "IN0": "N1_IN0",
+        "IN1": "N1_IN1",
+        "IN2": "N1_IN2",
+        "IN3": "N1_IN3",
+        "IN4": "N1_IN4",
+        "IN5": "N1_IN5",
+        "IN6": "N1_IN6",
+        "IN7": "N1_IN7",
+        "LED0": "N1_LED0",
+        "LED1": "N1_LED1",
+        "MID0": "N1_MID0",
+        "MID1": "N1_MID1",
+        "MID2": "N1_MID2",
+        "MID3": "N1_MID3",
+        "MID4": "N1_MID4",
+        "MID5": "N1_MID5",
+        "MID6": "N1_MID6",
+        "MID7": "N1_MID7",
+        "NRST": "N1_NRST",
+        "OUT0": "N1_OUT0",
+        "OUT1": "N1_OUT1",
+        "OUT2": "N1_OUT2",
+        "OUT3": "N1_OUT3",
+        "OUT4": "N1_OUT4",
+        "OUT5": "N1_OUT5",
+        "OUT6": "N1_OUT6",
+        "OUT7": "N1_OUT7",
+        "REF0": "N1_REF0",
+        "REF1": "N1_REF1",
+        "REF2": "N1_REF2",
+        "REF3": "N1_REF3",
+        "REF4": "N1_REF4",
+        "REF5": "N1_REF5",
+        "REF6": "N1_REF6",
+        "REF7": "N1_REF7",
+        "RUN": "N1_RUN",
+        "RX": "N1_RX",
+        "SUM0": "N1_SUM0",
+        "SUM1": "N1_SUM1",
+        "SUM2": "N1_SUM2",
+        "SUM3": "N1_SUM3",
+        "SUM4": "N1_SUM4",
+        "SUM5": "N1_SUM5",
+        "SUM6": "N1_SUM6",
+        "SUM7": "N1_SUM7",
+        "SWCLK": "N1_SWCLK",
+        "SWDIO": "N1_SWDIO",
+        "TX": "N1_TX",
+        "VCC": "N1_VCC",
+        "VIN": "VIN",
+        "VREF": "N1_VREF"
+      },
+      "receiver_only_power_port": true
+    },
+    {
+      "fw": {
+        "adc": [
+          {
+            "channel": 0,
+            "net": "ADC0",
+            "pin": "PA0"
+          },
+          {
+            "channel": 1,
+            "net": "ADC1",
+            "pin": "PA1"
+          },
+          {
+            "channel": 2,
+            "net": "ADC2",
+            "pin": "PA2"
+          },
+          {
+            "channel": 3,
+            "net": "ADC3",
+            "pin": "PA3"
+          },
+          {
+            "channel": 4,
+            "net": "ADC4",
+            "pin": "PA4"
+          },
+          {
+            "channel": 5,
+            "net": "ADC5",
+            "pin": "PA5"
+          },
+          {
+            "channel": 6,
+            "net": "ADC6",
+            "pin": "PA6"
+          },
+          {
+            "channel": 7,
+            "net": "ADC7",
+            "pin": "PA7"
+          }
+        ],
+        "clock": {
+          "adc_hz": 4000000,
+          "arr": 3999.0,
+          "extsel": 4,
+          "pclk1_hz": 8000000,
+          "pclk2_hz": 8000000,
+          "psc": 0,
+          "sys": "HSI",
+          "trigger": "TIM3.TRGO update"
+        },
+        "communication": {
+          "actual_baud": 500000.0,
+          "baud": 500000.0,
+          "bias": "internal receiver fail-safe, no local bus bias",
+          "brr": 16.0,
+          "connector": [
+            "J3.1 A",
+            "J3.2 B",
+            "J3.3/4 GND"
+          ],
+          "deviation": 0.0,
+          "device": "THVD1410DR",
+          "double_buffer_bytes": 268.0,
+          "external": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 2,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "tap",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "fraction": 0.68,
+          "frame_bytes": 134.0,
+          "logic_v": [
+            0.8,
+            2.0
+          ],
+          "max_baud": 500000,
+          "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+          "on_board_ohm": null,
+          "period_us": 4000.0,
+          "protection": "integrated transceiver bus ESD only",
+          "serial_us": 2680.0,
+          "turnaround_us": 40.0
+        },
+        "direction": "DIR=1 transmit after enable guard, wait for USART TC before DIR=0 receive",
+        "dma1": {
+          "ADC1": 1,
+          "RX": 5,
+          "TX": 4
+        },
+        "excluded": [],
+        "init": [
+          "HSI ready",
+          "GPIO DIR low, SWD active",
+          "RCC ADC predivider /2",
+          "ADC stabilize, reset and calibrate",
+          "ADC1 scan + DMA1 circular",
+          "USART 8N1 DMA",
+          "TIM3 update last"
+        ],
+        "owners": {},
+        "pending": [
+          "oscillator tolerance, baud drift",
+          "DMA interrupt latency",
+          "ADC calibration and phase",
+          "firmware not executed"
+        ],
+        "pins": {
+          "ADC0": "PA0",
+          "ADC1": "PA1",
+          "ADC2": "PA2",
+          "ADC3": "PA3",
+          "ADC4": "PA4",
+          "ADC5": "PA5",
+          "ADC6": "PA6",
+          "ADC7": "PA7",
+          "BOOT1": "PB2",
+          "DIR": "PB1",
+          "RUN": "PB0",
+          "RX": "PA10",
+          "SWCLK": "PA14",
+          "SWDIO": "PA13",
+          "TX": "PA9"
+        },
+        "reserved": null,
+        "resources": {
+          "EXTI": "reserve by unit and pad",
+          "boot": [
+            "BOOT0",
+            "PB2"
+          ],
+          "bus": "reserved pin functions only, no attached loads implied",
+          "debug": "SWD",
+          "reset": "NRST",
+          "timers": [
+            "TIM3"
+          ]
+        },
+        "sampling": {
+          "cycles": 13.5,
+          "discard_first": false,
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "scan_us": 52.5,
+          "sps": 2000
+        },
+        "source": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf Table 5",
+        "spare": [
+          "PB5",
+          "PB8",
+          "PB9",
+          "PB10",
+          "PB11",
+          "PB12",
+          "PB13",
+          "PB14",
+          "PB15",
+          "PA8"
+        ],
+        "uart": {
+          "config": "default",
+          "pins": [
+            "PA9",
+            "PA10"
+          ],
+          "unit": "USART1"
+        }
+      },
+      "id": "N2_",
+      "link": 2,
+      "nodes": {
+        "A": "N2_A",
+        "ADC0": "N2_ADC0",
+        "ADC1": "N2_ADC1",
+        "ADC2": "N2_ADC2",
+        "ADC3": "N2_ADC3",
+        "ADC4": "N2_ADC4",
+        "ADC5": "N2_ADC5",
+        "ADC6": "N2_ADC6",
+        "ADC7": "N2_ADC7",
+        "B": "N2_B",
+        "BOOT0": "N2_BOOT0",
+        "BOOT1": "N2_BOOT1",
+        "CLAMP0": "N2_CLAMP0",
+        "CLAMP1": "N2_CLAMP1",
+        "CLAMP2": "N2_CLAMP2",
+        "CLAMP3": "N2_CLAMP3",
+        "CLAMP4": "N2_CLAMP4",
+        "CLAMP5": "N2_CLAMP5",
+        "CLAMP6": "N2_CLAMP6",
+        "CLAMP7": "N2_CLAMP7",
+        "DIR": "N2_DIR",
+        "GND": "GND",
+        "IN0": "N2_IN0",
+        "IN1": "N2_IN1",
+        "IN2": "N2_IN2",
+        "IN3": "N2_IN3",
+        "IN4": "N2_IN4",
+        "IN5": "N2_IN5",
+        "IN6": "N2_IN6",
+        "IN7": "N2_IN7",
+        "LED0": "N2_LED0",
+        "LED1": "N2_LED1",
+        "MID0": "N2_MID0",
+        "MID1": "N2_MID1",
+        "MID2": "N2_MID2",
+        "MID3": "N2_MID3",
+        "MID4": "N2_MID4",
+        "MID5": "N2_MID5",
+        "MID6": "N2_MID6",
+        "MID7": "N2_MID7",
+        "NRST": "N2_NRST",
+        "OUT0": "N2_OUT0",
+        "OUT1": "N2_OUT1",
+        "OUT2": "N2_OUT2",
+        "OUT3": "N2_OUT3",
+        "OUT4": "N2_OUT4",
+        "OUT5": "N2_OUT5",
+        "OUT6": "N2_OUT6",
+        "OUT7": "N2_OUT7",
+        "REF0": "N2_REF0",
+        "REF1": "N2_REF1",
+        "REF2": "N2_REF2",
+        "REF3": "N2_REF3",
+        "REF4": "N2_REF4",
+        "REF5": "N2_REF5",
+        "REF6": "N2_REF6",
+        "REF7": "N2_REF7",
+        "RUN": "N2_RUN",
+        "RX": "N2_RX",
+        "SUM0": "N2_SUM0",
+        "SUM1": "N2_SUM1",
+        "SUM2": "N2_SUM2",
+        "SUM3": "N2_SUM3",
+        "SUM4": "N2_SUM4",
+        "SUM5": "N2_SUM5",
+        "SUM6": "N2_SUM6",
+        "SUM7": "N2_SUM7",
+        "SWCLK": "N2_SWCLK",
+        "SWDIO": "N2_SWDIO",
+        "TX": "N2_TX",
+        "VCC": "N2_VCC",
+        "VIN": "VIN",
+        "VREF": "N2_VREF"
+      },
+      "receiver_only_power_port": true
+    },
+    {
+      "fw": {
+        "adc": [
+          {
+            "channel": 0,
+            "net": "ADC0",
+            "pin": "PA0"
+          },
+          {
+            "channel": 1,
+            "net": "ADC1",
+            "pin": "PA1"
+          },
+          {
+            "channel": 2,
+            "net": "ADC2",
+            "pin": "PA2"
+          },
+          {
+            "channel": 3,
+            "net": "ADC3",
+            "pin": "PA3"
+          },
+          {
+            "channel": 4,
+            "net": "ADC4",
+            "pin": "PA4"
+          },
+          {
+            "channel": 5,
+            "net": "ADC5",
+            "pin": "PA5"
+          },
+          {
+            "channel": 6,
+            "net": "ADC6",
+            "pin": "PA6"
+          },
+          {
+            "channel": 7,
+            "net": "ADC7",
+            "pin": "PA7"
+          }
+        ],
+        "clock": {
+          "adc_hz": 4000000,
+          "arr": 3999.0,
+          "extsel": 4,
+          "pclk1_hz": 8000000,
+          "pclk2_hz": 8000000,
+          "psc": 0,
+          "sys": "HSI",
+          "trigger": "TIM3.TRGO update"
+        },
+        "communication": {
+          "actual_baud": 500000.0,
+          "baud": 500000.0,
+          "bias": "internal receiver fail-safe, no local bus bias",
+          "brr": 16.0,
+          "connector": [
+            "J3.1 A",
+            "J3.2 B",
+            "J3.3/4 GND"
+          ],
+          "deviation": 0.0,
+          "device": "THVD1410DR",
+          "double_buffer_bytes": 268.0,
+          "external": {
+            "cable_ohm": 120,
+            "crc_bytes": 2,
+            "external_bias": "none",
+            "external_terminations": 2,
+            "ground": "common",
+            "header_bytes": 4,
+            "payload_bytes": 2,
+            "role": "tap",
+            "scans": 8,
+            "turnaround_us": 40
+          },
+          "fraction": 0.68,
+          "frame_bytes": 134.0,
+          "logic_v": [
+            0.8,
+            2.0
+          ],
+          "max_baud": 500000,
+          "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+          "on_board_ohm": null,
+          "period_us": 4000.0,
+          "protection": "integrated transceiver bus ESD only",
+          "serial_us": 2680.0,
+          "turnaround_us": 40.0
+        },
+        "direction": "DIR=1 transmit after enable guard, wait for USART TC before DIR=0 receive",
+        "dma1": {
+          "ADC1": 1,
+          "RX": 5,
+          "TX": 4
+        },
+        "excluded": [],
+        "init": [
+          "HSI ready",
+          "GPIO DIR low, SWD active",
+          "RCC ADC predivider /2",
+          "ADC stabilize, reset and calibrate",
+          "ADC1 scan + DMA1 circular",
+          "USART 8N1 DMA",
+          "TIM3 update last"
+        ],
+        "owners": {},
+        "pending": [
+          "oscillator tolerance, baud drift",
+          "DMA interrupt latency",
+          "ADC calibration and phase",
+          "firmware not executed"
+        ],
+        "pins": {
+          "ADC0": "PA0",
+          "ADC1": "PA1",
+          "ADC2": "PA2",
+          "ADC3": "PA3",
+          "ADC4": "PA4",
+          "ADC5": "PA5",
+          "ADC6": "PA6",
+          "ADC7": "PA7",
+          "BOOT1": "PB2",
+          "DIR": "PB1",
+          "RUN": "PB0",
+          "RX": "PA10",
+          "SWCLK": "PA14",
+          "SWDIO": "PA13",
+          "TX": "PA9"
+        },
+        "reserved": null,
+        "resources": {
+          "EXTI": "reserve by unit and pad",
+          "boot": [
+            "BOOT0",
+            "PB2"
+          ],
+          "bus": "reserved pin functions only, no attached loads implied",
+          "debug": "SWD",
+          "reset": "NRST",
+          "timers": [
+            "TIM3"
+          ]
+        },
+        "sampling": {
+          "cycles": 13.5,
+          "discard_first": false,
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "scan_us": 52.5,
+          "sps": 2000
+        },
+        "source": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf Table 5",
+        "spare": [
+          "PB5",
+          "PB8",
+          "PB9",
+          "PB10",
+          "PB11",
+          "PB12",
+          "PB13",
+          "PB14",
+          "PB15",
+          "PA8"
+        ],
+        "uart": {
+          "config": "default",
+          "pins": [
+            "PA9",
+            "PA10"
+          ],
+          "unit": "USART1"
+        }
+      },
+      "id": "N3_",
+      "link": 3,
+      "nodes": {
+        "A": "N3_A",
+        "ADC0": "N3_ADC0",
+        "ADC1": "N3_ADC1",
+        "ADC2": "N3_ADC2",
+        "ADC3": "N3_ADC3",
+        "ADC4": "N3_ADC4",
+        "ADC5": "N3_ADC5",
+        "ADC6": "N3_ADC6",
+        "ADC7": "N3_ADC7",
+        "B": "N3_B",
+        "BOOT0": "N3_BOOT0",
+        "BOOT1": "N3_BOOT1",
+        "CLAMP0": "N3_CLAMP0",
+        "CLAMP1": "N3_CLAMP1",
+        "CLAMP2": "N3_CLAMP2",
+        "CLAMP3": "N3_CLAMP3",
+        "CLAMP4": "N3_CLAMP4",
+        "CLAMP5": "N3_CLAMP5",
+        "CLAMP6": "N3_CLAMP6",
+        "CLAMP7": "N3_CLAMP7",
+        "DIR": "N3_DIR",
+        "GND": "GND",
+        "IN0": "N3_IN0",
+        "IN1": "N3_IN1",
+        "IN2": "N3_IN2",
+        "IN3": "N3_IN3",
+        "IN4": "N3_IN4",
+        "IN5": "N3_IN5",
+        "IN6": "N3_IN6",
+        "IN7": "N3_IN7",
+        "LED0": "N3_LED0",
+        "LED1": "N3_LED1",
+        "MID0": "N3_MID0",
+        "MID1": "N3_MID1",
+        "MID2": "N3_MID2",
+        "MID3": "N3_MID3",
+        "MID4": "N3_MID4",
+        "MID5": "N3_MID5",
+        "MID6": "N3_MID6",
+        "MID7": "N3_MID7",
+        "NRST": "N3_NRST",
+        "OUT0": "N3_OUT0",
+        "OUT1": "N3_OUT1",
+        "OUT2": "N3_OUT2",
+        "OUT3": "N3_OUT3",
+        "OUT4": "N3_OUT4",
+        "OUT5": "N3_OUT5",
+        "OUT6": "N3_OUT6",
+        "OUT7": "N3_OUT7",
+        "REF0": "N3_REF0",
+        "REF1": "N3_REF1",
+        "REF2": "N3_REF2",
+        "REF3": "N3_REF3",
+        "REF4": "N3_REF4",
+        "REF5": "N3_REF5",
+        "REF6": "N3_REF6",
+        "REF7": "N3_REF7",
+        "RUN": "N3_RUN",
+        "RX": "N3_RX",
+        "SUM0": "N3_SUM0",
+        "SUM1": "N3_SUM1",
+        "SUM2": "N3_SUM2",
+        "SUM3": "N3_SUM3",
+        "SUM4": "N3_SUM4",
+        "SUM5": "N3_SUM5",
+        "SUM6": "N3_SUM6",
+        "SUM7": "N3_SUM7",
+        "SWCLK": "N3_SWCLK",
+        "SWDIO": "N3_SWDIO",
+        "TX": "N3_TX",
+        "VCC": "N3_VCC",
+        "VIN": "VIN",
+        "VREF": "N3_VREF"
+      },
+      "receiver_only_power_port": true
+    }
+  ],
+  "fw": {
+    "domains": [
+      {
+        "fw": {
+          "adc": [
+            {
+              "channel": 0,
+              "net": "ADC0",
+              "pin": "PA0"
+            },
+            {
+              "channel": 1,
+              "net": "ADC1",
+              "pin": "PA1"
+            },
+            {
+              "channel": 2,
+              "net": "ADC2",
+              "pin": "PA2"
+            },
+            {
+              "channel": 3,
+              "net": "ADC3",
+              "pin": "PA3"
+            },
+            {
+              "channel": 4,
+              "net": "ADC4",
+              "pin": "PA4"
+            },
+            {
+              "channel": 5,
+              "net": "ADC5",
+              "pin": "PA5"
+            },
+            {
+              "channel": 6,
+              "net": "ADC6",
+              "pin": "PA6"
+            },
+            {
+              "channel": 7,
+              "net": "ADC7",
+              "pin": "PA7"
+            }
+          ],
+          "clock": {
+            "adc_hz": 4000000,
+            "arr": 3999.0,
+            "extsel": 4,
+            "pclk1_hz": 8000000,
+            "pclk2_hz": 8000000,
+            "psc": 0,
+            "sys": "HSI",
+            "trigger": "TIM3.TRGO update"
+          },
+          "communication": {
+            "actual_baud": 500000.0,
+            "baud": 500000.0,
+            "bias": "internal receiver fail-safe, no local bus bias",
+            "brr": 16.0,
+            "connector": [
+              "J3.1 A",
+              "J3.2 B",
+              "J3.3/4 GND"
+            ],
+            "deviation": 0.0,
+            "device": "THVD1410DR",
+            "double_buffer_bytes": 268.0,
+            "external": {
+              "cable_ohm": 120,
+              "crc_bytes": 2,
+              "external_bias": "none",
+              "external_terminations": 2,
+              "ground": "common",
+              "header_bytes": 4,
+              "payload_bytes": 2,
+              "role": "tap",
+              "scans": 8,
+              "turnaround_us": 40
+            },
+            "fraction": 0.68,
+            "frame_bytes": 134.0,
+            "logic_v": [
+              0.8,
+              2.0
+            ],
+            "max_baud": 500000,
+            "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+            "on_board_ohm": null,
+            "period_us": 4000.0,
+            "protection": "integrated transceiver bus ESD only",
+            "serial_us": 2680.0,
+            "turnaround_us": 40.0
+          },
+          "direction": "DIR=1 transmit after enable guard, wait for USART TC before DIR=0 receive",
+          "dma1": {
+            "ADC1": 1,
+            "RX": 5,
+            "TX": 4
+          },
+          "excluded": [],
+          "init": [
+            "HSI ready",
+            "GPIO DIR low, SWD active",
+            "RCC ADC predivider /2",
+            "ADC stabilize, reset and calibrate",
+            "ADC1 scan + DMA1 circular",
+            "USART 8N1 DMA",
+            "TIM3 update last"
+          ],
+          "owners": {},
+          "pending": [
+            "oscillator tolerance, baud drift",
+            "DMA interrupt latency",
+            "ADC calibration and phase",
+            "firmware not executed"
+          ],
+          "pins": {
+            "ADC0": "PA0",
+            "ADC1": "PA1",
+            "ADC2": "PA2",
+            "ADC3": "PA3",
+            "ADC4": "PA4",
+            "ADC5": "PA5",
+            "ADC6": "PA6",
+            "ADC7": "PA7",
+            "BOOT1": "PB2",
+            "DIR": "PB1",
+            "RUN": "PB0",
+            "RX": "PA10",
+            "SWCLK": "PA14",
+            "SWDIO": "PA13",
+            "TX": "PA9"
+          },
+          "reserved": null,
+          "resources": {
+            "EXTI": "reserve by unit and pad",
+            "boot": [
+              "BOOT0",
+              "PB2"
+            ],
+            "bus": "reserved pin functions only, no attached loads implied",
+            "debug": "SWD",
+            "reset": "NRST",
+            "timers": [
+              "TIM3"
+            ]
+          },
+          "sampling": {
+            "cycles": 13.5,
+            "discard_first": false,
+            "order": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "scan_us": 52.5,
+            "sps": 2000
+          },
+          "source": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf Table 5",
+          "spare": [
+            "PB5",
+            "PB8",
+            "PB9",
+            "PB10",
+            "PB11",
+            "PB12",
+            "PB13",
+            "PB14",
+            "PB15",
+            "PA8"
+          ],
+          "uart": {
+            "config": "default",
+            "pins": [
+              "PA9",
+              "PA10"
+            ],
+            "unit": "USART1"
+          }
+        },
+        "id": "N0_",
+        "link": 0,
+        "nodes": {
+          "A": "N0_A",
+          "ADC0": "N0_ADC0",
+          "ADC1": "N0_ADC1",
+          "ADC2": "N0_ADC2",
+          "ADC3": "N0_ADC3",
+          "ADC4": "N0_ADC4",
+          "ADC5": "N0_ADC5",
+          "ADC6": "N0_ADC6",
+          "ADC7": "N0_ADC7",
+          "B": "N0_B",
+          "BOOT0": "N0_BOOT0",
+          "BOOT1": "N0_BOOT1",
+          "CLAMP0": "N0_CLAMP0",
+          "CLAMP1": "N0_CLAMP1",
+          "CLAMP2": "N0_CLAMP2",
+          "CLAMP3": "N0_CLAMP3",
+          "CLAMP4": "N0_CLAMP4",
+          "CLAMP5": "N0_CLAMP5",
+          "CLAMP6": "N0_CLAMP6",
+          "CLAMP7": "N0_CLAMP7",
+          "DIR": "N0_DIR",
+          "GND": "GND",
+          "IN0": "N0_IN0",
+          "IN1": "N0_IN1",
+          "IN2": "N0_IN2",
+          "IN3": "N0_IN3",
+          "IN4": "N0_IN4",
+          "IN5": "N0_IN5",
+          "IN6": "N0_IN6",
+          "IN7": "N0_IN7",
+          "LED0": "N0_LED0",
+          "LED1": "N0_LED1",
+          "MID0": "N0_MID0",
+          "MID1": "N0_MID1",
+          "MID2": "N0_MID2",
+          "MID3": "N0_MID3",
+          "MID4": "N0_MID4",
+          "MID5": "N0_MID5",
+          "MID6": "N0_MID6",
+          "MID7": "N0_MID7",
+          "NRST": "N0_NRST",
+          "OUT0": "N0_OUT0",
+          "OUT1": "N0_OUT1",
+          "OUT2": "N0_OUT2",
+          "OUT3": "N0_OUT3",
+          "OUT4": "N0_OUT4",
+          "OUT5": "N0_OUT5",
+          "OUT6": "N0_OUT6",
+          "OUT7": "N0_OUT7",
+          "REF0": "N0_REF0",
+          "REF1": "N0_REF1",
+          "REF2": "N0_REF2",
+          "REF3": "N0_REF3",
+          "REF4": "N0_REF4",
+          "REF5": "N0_REF5",
+          "REF6": "N0_REF6",
+          "REF7": "N0_REF7",
+          "RUN": "N0_RUN",
+          "RX": "N0_RX",
+          "SUM0": "N0_SUM0",
+          "SUM1": "N0_SUM1",
+          "SUM2": "N0_SUM2",
+          "SUM3": "N0_SUM3",
+          "SUM4": "N0_SUM4",
+          "SUM5": "N0_SUM5",
+          "SUM6": "N0_SUM6",
+          "SUM7": "N0_SUM7",
+          "SWCLK": "N0_SWCLK",
+          "SWDIO": "N0_SWDIO",
+          "TX": "N0_TX",
+          "VCC": "N0_VCC",
+          "VIN": "VIN",
+          "VREF": "N0_VREF"
+        },
+        "receiver_only_power_port": false
+      },
+      {
+        "fw": {
+          "adc": [
+            {
+              "channel": 0,
+              "net": "ADC0",
+              "pin": "PA0"
+            },
+            {
+              "channel": 1,
+              "net": "ADC1",
+              "pin": "PA1"
+            },
+            {
+              "channel": 2,
+              "net": "ADC2",
+              "pin": "PA2"
+            },
+            {
+              "channel": 3,
+              "net": "ADC3",
+              "pin": "PA3"
+            },
+            {
+              "channel": 4,
+              "net": "ADC4",
+              "pin": "PA4"
+            },
+            {
+              "channel": 5,
+              "net": "ADC5",
+              "pin": "PA5"
+            },
+            {
+              "channel": 6,
+              "net": "ADC6",
+              "pin": "PA6"
+            },
+            {
+              "channel": 7,
+              "net": "ADC7",
+              "pin": "PA7"
+            }
+          ],
+          "clock": {
+            "adc_hz": 4000000,
+            "arr": 3999.0,
+            "extsel": 4,
+            "pclk1_hz": 8000000,
+            "pclk2_hz": 8000000,
+            "psc": 0,
+            "sys": "HSI",
+            "trigger": "TIM3.TRGO update"
+          },
+          "communication": {
+            "actual_baud": 500000.0,
+            "baud": 500000.0,
+            "bias": "internal receiver fail-safe, no local bus bias",
+            "brr": 16.0,
+            "connector": [
+              "J3.1 A",
+              "J3.2 B",
+              "J3.3/4 GND"
+            ],
+            "deviation": 0.0,
+            "device": "THVD1410DR",
+            "double_buffer_bytes": 268.0,
+            "external": {
+              "cable_ohm": 120,
+              "crc_bytes": 2,
+              "external_bias": "none",
+              "external_terminations": 2,
+              "ground": "common",
+              "header_bytes": 4,
+              "payload_bytes": 2,
+              "role": "tap",
+              "scans": 8,
+              "turnaround_us": 40
+            },
+            "fraction": 0.68,
+            "frame_bytes": 134.0,
+            "logic_v": [
+              0.8,
+              2.0
+            ],
+            "max_baud": 500000,
+            "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+            "on_board_ohm": null,
+            "period_us": 4000.0,
+            "protection": "integrated transceiver bus ESD only",
+            "serial_us": 2680.0,
+            "turnaround_us": 40.0
+          },
+          "direction": "DIR=1 transmit after enable guard, wait for USART TC before DIR=0 receive",
+          "dma1": {
+            "ADC1": 1,
+            "RX": 5,
+            "TX": 4
+          },
+          "excluded": [],
+          "init": [
+            "HSI ready",
+            "GPIO DIR low, SWD active",
+            "RCC ADC predivider /2",
+            "ADC stabilize, reset and calibrate",
+            "ADC1 scan + DMA1 circular",
+            "USART 8N1 DMA",
+            "TIM3 update last"
+          ],
+          "owners": {},
+          "pending": [
+            "oscillator tolerance, baud drift",
+            "DMA interrupt latency",
+            "ADC calibration and phase",
+            "firmware not executed"
+          ],
+          "pins": {
+            "ADC0": "PA0",
+            "ADC1": "PA1",
+            "ADC2": "PA2",
+            "ADC3": "PA3",
+            "ADC4": "PA4",
+            "ADC5": "PA5",
+            "ADC6": "PA6",
+            "ADC7": "PA7",
+            "BOOT1": "PB2",
+            "DIR": "PB1",
+            "RUN": "PB0",
+            "RX": "PA10",
+            "SWCLK": "PA14",
+            "SWDIO": "PA13",
+            "TX": "PA9"
+          },
+          "reserved": null,
+          "resources": {
+            "EXTI": "reserve by unit and pad",
+            "boot": [
+              "BOOT0",
+              "PB2"
+            ],
+            "bus": "reserved pin functions only, no attached loads implied",
+            "debug": "SWD",
+            "reset": "NRST",
+            "timers": [
+              "TIM3"
+            ]
+          },
+          "sampling": {
+            "cycles": 13.5,
+            "discard_first": false,
+            "order": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "scan_us": 52.5,
+            "sps": 2000
+          },
+          "source": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf Table 5",
+          "spare": [
+            "PB5",
+            "PB8",
+            "PB9",
+            "PB10",
+            "PB11",
+            "PB12",
+            "PB13",
+            "PB14",
+            "PB15",
+            "PA8"
+          ],
+          "uart": {
+            "config": "default",
+            "pins": [
+              "PA9",
+              "PA10"
+            ],
+            "unit": "USART1"
+          }
+        },
+        "id": "N1_",
+        "link": 1,
+        "nodes": {
+          "A": "N1_A",
+          "ADC0": "N1_ADC0",
+          "ADC1": "N1_ADC1",
+          "ADC2": "N1_ADC2",
+          "ADC3": "N1_ADC3",
+          "ADC4": "N1_ADC4",
+          "ADC5": "N1_ADC5",
+          "ADC6": "N1_ADC6",
+          "ADC7": "N1_ADC7",
+          "B": "N1_B",
+          "BOOT0": "N1_BOOT0",
+          "BOOT1": "N1_BOOT1",
+          "CLAMP0": "N1_CLAMP0",
+          "CLAMP1": "N1_CLAMP1",
+          "CLAMP2": "N1_CLAMP2",
+          "CLAMP3": "N1_CLAMP3",
+          "CLAMP4": "N1_CLAMP4",
+          "CLAMP5": "N1_CLAMP5",
+          "CLAMP6": "N1_CLAMP6",
+          "CLAMP7": "N1_CLAMP7",
+          "DIR": "N1_DIR",
+          "GND": "GND",
+          "IN0": "N1_IN0",
+          "IN1": "N1_IN1",
+          "IN2": "N1_IN2",
+          "IN3": "N1_IN3",
+          "IN4": "N1_IN4",
+          "IN5": "N1_IN5",
+          "IN6": "N1_IN6",
+          "IN7": "N1_IN7",
+          "LED0": "N1_LED0",
+          "LED1": "N1_LED1",
+          "MID0": "N1_MID0",
+          "MID1": "N1_MID1",
+          "MID2": "N1_MID2",
+          "MID3": "N1_MID3",
+          "MID4": "N1_MID4",
+          "MID5": "N1_MID5",
+          "MID6": "N1_MID6",
+          "MID7": "N1_MID7",
+          "NRST": "N1_NRST",
+          "OUT0": "N1_OUT0",
+          "OUT1": "N1_OUT1",
+          "OUT2": "N1_OUT2",
+          "OUT3": "N1_OUT3",
+          "OUT4": "N1_OUT4",
+          "OUT5": "N1_OUT5",
+          "OUT6": "N1_OUT6",
+          "OUT7": "N1_OUT7",
+          "REF0": "N1_REF0",
+          "REF1": "N1_REF1",
+          "REF2": "N1_REF2",
+          "REF3": "N1_REF3",
+          "REF4": "N1_REF4",
+          "REF5": "N1_REF5",
+          "REF6": "N1_REF6",
+          "REF7": "N1_REF7",
+          "RUN": "N1_RUN",
+          "RX": "N1_RX",
+          "SUM0": "N1_SUM0",
+          "SUM1": "N1_SUM1",
+          "SUM2": "N1_SUM2",
+          "SUM3": "N1_SUM3",
+          "SUM4": "N1_SUM4",
+          "SUM5": "N1_SUM5",
+          "SUM6": "N1_SUM6",
+          "SUM7": "N1_SUM7",
+          "SWCLK": "N1_SWCLK",
+          "SWDIO": "N1_SWDIO",
+          "TX": "N1_TX",
+          "VCC": "N1_VCC",
+          "VIN": "VIN",
+          "VREF": "N1_VREF"
+        },
+        "receiver_only_power_port": true
+      },
+      {
+        "fw": {
+          "adc": [
+            {
+              "channel": 0,
+              "net": "ADC0",
+              "pin": "PA0"
+            },
+            {
+              "channel": 1,
+              "net": "ADC1",
+              "pin": "PA1"
+            },
+            {
+              "channel": 2,
+              "net": "ADC2",
+              "pin": "PA2"
+            },
+            {
+              "channel": 3,
+              "net": "ADC3",
+              "pin": "PA3"
+            },
+            {
+              "channel": 4,
+              "net": "ADC4",
+              "pin": "PA4"
+            },
+            {
+              "channel": 5,
+              "net": "ADC5",
+              "pin": "PA5"
+            },
+            {
+              "channel": 6,
+              "net": "ADC6",
+              "pin": "PA6"
+            },
+            {
+              "channel": 7,
+              "net": "ADC7",
+              "pin": "PA7"
+            }
+          ],
+          "clock": {
+            "adc_hz": 4000000,
+            "arr": 3999.0,
+            "extsel": 4,
+            "pclk1_hz": 8000000,
+            "pclk2_hz": 8000000,
+            "psc": 0,
+            "sys": "HSI",
+            "trigger": "TIM3.TRGO update"
+          },
+          "communication": {
+            "actual_baud": 500000.0,
+            "baud": 500000.0,
+            "bias": "internal receiver fail-safe, no local bus bias",
+            "brr": 16.0,
+            "connector": [
+              "J3.1 A",
+              "J3.2 B",
+              "J3.3/4 GND"
+            ],
+            "deviation": 0.0,
+            "device": "THVD1410DR",
+            "double_buffer_bytes": 268.0,
+            "external": {
+              "cable_ohm": 120,
+              "crc_bytes": 2,
+              "external_bias": "none",
+              "external_terminations": 2,
+              "ground": "common",
+              "header_bytes": 4,
+              "payload_bytes": 2,
+              "role": "tap",
+              "scans": 8,
+              "turnaround_us": 40
+            },
+            "fraction": 0.68,
+            "frame_bytes": 134.0,
+            "logic_v": [
+              0.8,
+              2.0
+            ],
+            "max_baud": 500000,
+            "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+            "on_board_ohm": null,
+            "period_us": 4000.0,
+            "protection": "integrated transceiver bus ESD only",
+            "serial_us": 2680.0,
+            "turnaround_us": 40.0
+          },
+          "direction": "DIR=1 transmit after enable guard, wait for USART TC before DIR=0 receive",
+          "dma1": {
+            "ADC1": 1,
+            "RX": 5,
+            "TX": 4
+          },
+          "excluded": [],
+          "init": [
+            "HSI ready",
+            "GPIO DIR low, SWD active",
+            "RCC ADC predivider /2",
+            "ADC stabilize, reset and calibrate",
+            "ADC1 scan + DMA1 circular",
+            "USART 8N1 DMA",
+            "TIM3 update last"
+          ],
+          "owners": {},
+          "pending": [
+            "oscillator tolerance, baud drift",
+            "DMA interrupt latency",
+            "ADC calibration and phase",
+            "firmware not executed"
+          ],
+          "pins": {
+            "ADC0": "PA0",
+            "ADC1": "PA1",
+            "ADC2": "PA2",
+            "ADC3": "PA3",
+            "ADC4": "PA4",
+            "ADC5": "PA5",
+            "ADC6": "PA6",
+            "ADC7": "PA7",
+            "BOOT1": "PB2",
+            "DIR": "PB1",
+            "RUN": "PB0",
+            "RX": "PA10",
+            "SWCLK": "PA14",
+            "SWDIO": "PA13",
+            "TX": "PA9"
+          },
+          "reserved": null,
+          "resources": {
+            "EXTI": "reserve by unit and pad",
+            "boot": [
+              "BOOT0",
+              "PB2"
+            ],
+            "bus": "reserved pin functions only, no attached loads implied",
+            "debug": "SWD",
+            "reset": "NRST",
+            "timers": [
+              "TIM3"
+            ]
+          },
+          "sampling": {
+            "cycles": 13.5,
+            "discard_first": false,
+            "order": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "scan_us": 52.5,
+            "sps": 2000
+          },
+          "source": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf Table 5",
+          "spare": [
+            "PB5",
+            "PB8",
+            "PB9",
+            "PB10",
+            "PB11",
+            "PB12",
+            "PB13",
+            "PB14",
+            "PB15",
+            "PA8"
+          ],
+          "uart": {
+            "config": "default",
+            "pins": [
+              "PA9",
+              "PA10"
+            ],
+            "unit": "USART1"
+          }
+        },
+        "id": "N2_",
+        "link": 2,
+        "nodes": {
+          "A": "N2_A",
+          "ADC0": "N2_ADC0",
+          "ADC1": "N2_ADC1",
+          "ADC2": "N2_ADC2",
+          "ADC3": "N2_ADC3",
+          "ADC4": "N2_ADC4",
+          "ADC5": "N2_ADC5",
+          "ADC6": "N2_ADC6",
+          "ADC7": "N2_ADC7",
+          "B": "N2_B",
+          "BOOT0": "N2_BOOT0",
+          "BOOT1": "N2_BOOT1",
+          "CLAMP0": "N2_CLAMP0",
+          "CLAMP1": "N2_CLAMP1",
+          "CLAMP2": "N2_CLAMP2",
+          "CLAMP3": "N2_CLAMP3",
+          "CLAMP4": "N2_CLAMP4",
+          "CLAMP5": "N2_CLAMP5",
+          "CLAMP6": "N2_CLAMP6",
+          "CLAMP7": "N2_CLAMP7",
+          "DIR": "N2_DIR",
+          "GND": "GND",
+          "IN0": "N2_IN0",
+          "IN1": "N2_IN1",
+          "IN2": "N2_IN2",
+          "IN3": "N2_IN3",
+          "IN4": "N2_IN4",
+          "IN5": "N2_IN5",
+          "IN6": "N2_IN6",
+          "IN7": "N2_IN7",
+          "LED0": "N2_LED0",
+          "LED1": "N2_LED1",
+          "MID0": "N2_MID0",
+          "MID1": "N2_MID1",
+          "MID2": "N2_MID2",
+          "MID3": "N2_MID3",
+          "MID4": "N2_MID4",
+          "MID5": "N2_MID5",
+          "MID6": "N2_MID6",
+          "MID7": "N2_MID7",
+          "NRST": "N2_NRST",
+          "OUT0": "N2_OUT0",
+          "OUT1": "N2_OUT1",
+          "OUT2": "N2_OUT2",
+          "OUT3": "N2_OUT3",
+          "OUT4": "N2_OUT4",
+          "OUT5": "N2_OUT5",
+          "OUT6": "N2_OUT6",
+          "OUT7": "N2_OUT7",
+          "REF0": "N2_REF0",
+          "REF1": "N2_REF1",
+          "REF2": "N2_REF2",
+          "REF3": "N2_REF3",
+          "REF4": "N2_REF4",
+          "REF5": "N2_REF5",
+          "REF6": "N2_REF6",
+          "REF7": "N2_REF7",
+          "RUN": "N2_RUN",
+          "RX": "N2_RX",
+          "SUM0": "N2_SUM0",
+          "SUM1": "N2_SUM1",
+          "SUM2": "N2_SUM2",
+          "SUM3": "N2_SUM3",
+          "SUM4": "N2_SUM4",
+          "SUM5": "N2_SUM5",
+          "SUM6": "N2_SUM6",
+          "SUM7": "N2_SUM7",
+          "SWCLK": "N2_SWCLK",
+          "SWDIO": "N2_SWDIO",
+          "TX": "N2_TX",
+          "VCC": "N2_VCC",
+          "VIN": "VIN",
+          "VREF": "N2_VREF"
+        },
+        "receiver_only_power_port": true
+      },
+      {
+        "fw": {
+          "adc": [
+            {
+              "channel": 0,
+              "net": "ADC0",
+              "pin": "PA0"
+            },
+            {
+              "channel": 1,
+              "net": "ADC1",
+              "pin": "PA1"
+            },
+            {
+              "channel": 2,
+              "net": "ADC2",
+              "pin": "PA2"
+            },
+            {
+              "channel": 3,
+              "net": "ADC3",
+              "pin": "PA3"
+            },
+            {
+              "channel": 4,
+              "net": "ADC4",
+              "pin": "PA4"
+            },
+            {
+              "channel": 5,
+              "net": "ADC5",
+              "pin": "PA5"
+            },
+            {
+              "channel": 6,
+              "net": "ADC6",
+              "pin": "PA6"
+            },
+            {
+              "channel": 7,
+              "net": "ADC7",
+              "pin": "PA7"
+            }
+          ],
+          "clock": {
+            "adc_hz": 4000000,
+            "arr": 3999.0,
+            "extsel": 4,
+            "pclk1_hz": 8000000,
+            "pclk2_hz": 8000000,
+            "psc": 0,
+            "sys": "HSI",
+            "trigger": "TIM3.TRGO update"
+          },
+          "communication": {
+            "actual_baud": 500000.0,
+            "baud": 500000.0,
+            "bias": "internal receiver fail-safe, no local bus bias",
+            "brr": 16.0,
+            "connector": [
+              "J3.1 A",
+              "J3.2 B",
+              "J3.3/4 GND"
+            ],
+            "deviation": 0.0,
+            "device": "THVD1410DR",
+            "double_buffer_bytes": 268.0,
+            "external": {
+              "cable_ohm": 120,
+              "crc_bytes": 2,
+              "external_bias": "none",
+              "external_terminations": 2,
+              "ground": "common",
+              "header_bytes": 4,
+              "payload_bytes": 2,
+              "role": "tap",
+              "scans": 8,
+              "turnaround_us": 40
+            },
+            "fraction": 0.68,
+            "frame_bytes": 134.0,
+            "logic_v": [
+              0.8,
+              2.0
+            ],
+            "max_baud": 500000,
+            "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+            "on_board_ohm": null,
+            "period_us": 4000.0,
+            "protection": "integrated transceiver bus ESD only",
+            "serial_us": 2680.0,
+            "turnaround_us": 40.0
+          },
+          "direction": "DIR=1 transmit after enable guard, wait for USART TC before DIR=0 receive",
+          "dma1": {
+            "ADC1": 1,
+            "RX": 5,
+            "TX": 4
+          },
+          "excluded": [],
+          "init": [
+            "HSI ready",
+            "GPIO DIR low, SWD active",
+            "RCC ADC predivider /2",
+            "ADC stabilize, reset and calibrate",
+            "ADC1 scan + DMA1 circular",
+            "USART 8N1 DMA",
+            "TIM3 update last"
+          ],
+          "owners": {},
+          "pending": [
+            "oscillator tolerance, baud drift",
+            "DMA interrupt latency",
+            "ADC calibration and phase",
+            "firmware not executed"
+          ],
+          "pins": {
+            "ADC0": "PA0",
+            "ADC1": "PA1",
+            "ADC2": "PA2",
+            "ADC3": "PA3",
+            "ADC4": "PA4",
+            "ADC5": "PA5",
+            "ADC6": "PA6",
+            "ADC7": "PA7",
+            "BOOT1": "PB2",
+            "DIR": "PB1",
+            "RUN": "PB0",
+            "RX": "PA10",
+            "SWCLK": "PA14",
+            "SWDIO": "PA13",
+            "TX": "PA9"
+          },
+          "reserved": null,
+          "resources": {
+            "EXTI": "reserve by unit and pad",
+            "boot": [
+              "BOOT0",
+              "PB2"
+            ],
+            "bus": "reserved pin functions only, no attached loads implied",
+            "debug": "SWD",
+            "reset": "NRST",
+            "timers": [
+              "TIM3"
+            ]
+          },
+          "sampling": {
+            "cycles": 13.5,
+            "discard_first": false,
+            "order": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "scan_us": 52.5,
+            "sps": 2000
+          },
+          "source": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf Table 5",
+          "spare": [
+            "PB5",
+            "PB8",
+            "PB9",
+            "PB10",
+            "PB11",
+            "PB12",
+            "PB13",
+            "PB14",
+            "PB15",
+            "PA8"
+          ],
+          "uart": {
+            "config": "default",
+            "pins": [
+              "PA9",
+              "PA10"
+            ],
+            "unit": "USART1"
+          }
+        },
+        "id": "N3_",
+        "link": 3,
+        "nodes": {
+          "A": "N3_A",
+          "ADC0": "N3_ADC0",
+          "ADC1": "N3_ADC1",
+          "ADC2": "N3_ADC2",
+          "ADC3": "N3_ADC3",
+          "ADC4": "N3_ADC4",
+          "ADC5": "N3_ADC5",
+          "ADC6": "N3_ADC6",
+          "ADC7": "N3_ADC7",
+          "B": "N3_B",
+          "BOOT0": "N3_BOOT0",
+          "BOOT1": "N3_BOOT1",
+          "CLAMP0": "N3_CLAMP0",
+          "CLAMP1": "N3_CLAMP1",
+          "CLAMP2": "N3_CLAMP2",
+          "CLAMP3": "N3_CLAMP3",
+          "CLAMP4": "N3_CLAMP4",
+          "CLAMP5": "N3_CLAMP5",
+          "CLAMP6": "N3_CLAMP6",
+          "CLAMP7": "N3_CLAMP7",
+          "DIR": "N3_DIR",
+          "GND": "GND",
+          "IN0": "N3_IN0",
+          "IN1": "N3_IN1",
+          "IN2": "N3_IN2",
+          "IN3": "N3_IN3",
+          "IN4": "N3_IN4",
+          "IN5": "N3_IN5",
+          "IN6": "N3_IN6",
+          "IN7": "N3_IN7",
+          "LED0": "N3_LED0",
+          "LED1": "N3_LED1",
+          "MID0": "N3_MID0",
+          "MID1": "N3_MID1",
+          "MID2": "N3_MID2",
+          "MID3": "N3_MID3",
+          "MID4": "N3_MID4",
+          "MID5": "N3_MID5",
+          "MID6": "N3_MID6",
+          "MID7": "N3_MID7",
+          "NRST": "N3_NRST",
+          "OUT0": "N3_OUT0",
+          "OUT1": "N3_OUT1",
+          "OUT2": "N3_OUT2",
+          "OUT3": "N3_OUT3",
+          "OUT4": "N3_OUT4",
+          "OUT5": "N3_OUT5",
+          "OUT6": "N3_OUT6",
+          "OUT7": "N3_OUT7",
+          "REF0": "N3_REF0",
+          "REF1": "N3_REF1",
+          "REF2": "N3_REF2",
+          "REF3": "N3_REF3",
+          "REF4": "N3_REF4",
+          "REF5": "N3_REF5",
+          "REF6": "N3_REF6",
+          "REF7": "N3_REF7",
+          "RUN": "N3_RUN",
+          "RX": "N3_RX",
+          "SUM0": "N3_SUM0",
+          "SUM1": "N3_SUM1",
+          "SUM2": "N3_SUM2",
+          "SUM3": "N3_SUM3",
+          "SUM4": "N3_SUM4",
+          "SUM5": "N3_SUM5",
+          "SUM6": "N3_SUM6",
+          "SUM7": "N3_SUM7",
+          "SWCLK": "N3_SWCLK",
+          "SWDIO": "N3_SWDIO",
+          "TX": "N3_TX",
+          "VCC": "N3_VCC",
+          "VIN": "VIN",
+          "VREF": "N3_VREF"
+        },
+        "receiver_only_power_port": true
+      }
+    ],
+    "independent_links": 4
+  },
+  "geometry": {
+    "board": "cluster",
+    "bypass_pairs": 80,
+    "checks": "connectivity+geometry",
+    "constraints": {
+      "hard": "pass",
+      "soft_penalty_um": 0
+    },
+    "cost": {
+      "attempts": 1,
+      "cached_rows": 0,
+      "cached_zones": 0,
+      "fill_reused": false,
+      "improved": 0,
+      "mode": "full",
+      "moved": 0,
+      "nodes": 0,
+      "plane_taps": 316,
+      "reused": 0,
+      "ripped": 0,
+      "same_segments": 0,
+      "searches": 0,
+      "spliced": [],
+      "total": 286,
+      "trimmed": 0
+    },
+    "diagonals": 1384,
+    "erc": "pass",
+    "layers": 6,
+    "length_um": 6944196,
+    "nets": 286,
+    "parts": 628,
+    "release": false,
+    "reused_nets": 0,
+    "status": "candidate",
+    "variant": 1,
+    "vias": 628,
+    "zones": 7
+  },
+  "hardware_verified": false,
+  "input_a": 0.548232,
+  "lock": {
+    "adcdrive": {
+      "deprecated": false,
+      "digest": "42fa95cd8149e18a494824c9126920844b1be7d433ede3bbca2e5e35af3c86b4",
+      "version": "1.0.0"
+    },
+    "boot": {
+      "deprecated": false,
+      "digest": "9d106414c4a9d1263a6c68ed40d0d137bb87ab6395a6db7463cf34d98ebe1147",
+      "version": "1.0.0"
+    },
+    "channel": {
+      "deprecated": false,
+      "digest": "635eb39fbaf0c2956628c1ed9cb44aa2e4cd2b619b94d1503871ac1f8650584e",
+      "version": "1.0.0"
+    },
+    "divider": {
+      "deprecated": false,
+      "digest": "bff6842b27202f92e78eb3b052502f1ad70c531ec99ba4cd97c05db06b7ef0db",
+      "version": "1.0.0"
+    },
+    "dualamp": {
+      "deprecated": false,
+      "digest": "4045c94ca95f96dcd8f2fac0e001fb8133f61b893e2256c0fda15ddf8dddd0eb",
+      "version": "1.0.0"
+    },
+    "feedback": {
+      "deprecated": false,
+      "digest": "a0881cd28164afb225ee1c42923a943c429dfc840b3111ff0dbc2c1506f3a344",
+      "version": "1.0.0"
+    },
+    "inlet": {
+      "deprecated": false,
+      "digest": "91e0a9d061f08b6e2f8650378aad7fe7708c3c3f11703b95637d550905fe2904",
+      "version": "1.0.0"
+    },
+    "input": {
+      "deprecated": false,
+      "digest": "aaca67787c83826e05b1124cd84fd9a917c458ac9ec2df1b2e41c30bb510c813",
+      "version": "1.0.0"
+    },
+    "ldo": {
+      "deprecated": false,
+      "digest": "dc2cfe58295d407de73be4ff4c5a05cb13091c44cba2c61c7e4387b5db0bf1f4",
+      "version": "1.0.0"
+    },
+    "led": {
+      "deprecated": false,
+      "digest": "249d5ab0b060f6b7edb74d0ae36de45841f3125a1d4bc0c5218146e913174f24",
+      "version": "1.0.0"
+    },
+    "mcu": {
+      "deprecated": false,
+      "digest": "2886af9b710550246cadbfd68b5b95538bef0d14bdb8c2b420ef98b2c53943f2",
+      "version": "1.0.0"
+    },
+    "protect": {
+      "deprecated": false,
+      "digest": "8e718c5bcaac257f1d481796e706ce7883582a28fcc8e3874876df7c39267482",
+      "version": "1.0.0"
+    },
+    "reference": {
+      "deprecated": false,
+      "digest": "933319771d9174f1a0163b63e4465573919044c641752098dbe5ee38b4a4baac",
+      "version": "1.0.0"
+    },
+    "reset": {
+      "deprecated": false,
+      "digest": "9b84bad8418fba0c8b1f8055044451b3c7a023f25de1768e1965a5e403582b74",
+      "version": "1.0.0"
+    },
+    "rs485": {
+      "deprecated": false,
+      "digest": "f3b5c66124b674e4c6a16fb139cc0fed9042a0937c52b090bd931345f055a196",
+      "version": "1.0.0"
+    },
+    "scanner": {
+      "deprecated": false,
+      "digest": "d1aa7d75e615ba3d5075a8f760fe5c26c9b982e655a4a51b5d44e42c8b1dec02",
+      "version": "1.0.0"
+    },
+    "swd": {
+      "deprecated": false,
+      "digest": "2bbc0b3bbc484fd37f739db6fbee9bbae46c382cfb500634ca8801db3a5ae064",
+      "version": "1.0.0"
+    }
+  },
+  "manufacturing": {
+    "cost_conversion_micro_usd": 118750000,
+    "dfa": {
+      "checks": 150918,
+      "counts": {
+        "unknown": 46,
+        "warning": 533
+      },
+      "worst_um": [
+        "body_edge",
+        10
+      ]
+    },
+    "dfm": {
+      "checks": 529935,
+      "counts": {
+        "error": 1,
+        "unknown": 3
+      },
+      "worst_um": [
+        "mask_bridge",
+        0
+      ]
+    },
+    "dft": {
+      "accessible": 90,
+      "coverage_ppm": 1000000,
+      "electrical_coverage": null,
+      "functional": null,
+      "network_count": 286,
+      "new_pad_bbox_um2": 138240000,
+      "point_count": 90,
+      "required": 90,
+      "structural": null
+    },
+    "elapsed_us": 473539,
+    "factory_review_required": true,
+    "first": {
+      "actual": 1570,
+      "at_um": null,
+      "auto": false,
+      "impact": "stack/finish",
+      "layer": null,
+      "margin": null,
+      "net": null,
+      "object": null,
+      "repair": "change process",
+      "required": [
+        800,
+        1000,
+        1200,
+        1600,
+        2000
+      ],
+      "rule": "thickness",
+      "severity": "error",
+      "source": "profile.json#/source + rules-011"
+    },
+    "hardware_verified": false,
+    "package": {
+      "cam_verified": false,
+      "files": 44,
+      "status": "candidate"
+    },
+    "panel": {
+      "count": 1,
+      "production": 1,
+      "size": [
+        200000,
+        160000
+      ]
+    },
+    "primitives": 30665,
+    "profile": "economy",
+    "repairable": 532,
+    "reuse_base": false,
+    "reuse_copper": false,
+    "status": "blocked",
+    "version": "2026.12.13.1"
+  },
+  "mesh_failures": [
+    [
+      350,
+      "E_MESH contact Pt(75625, 24500) unresolved, refine pitch_um"
+    ],
+    [
+      250,
+      "E_SINGULAR unreferenced component at cell 0"
+    ]
+  ],
+  "node_trials": [
+    {
+      "error": "E_CONGESTION unresolved=ADC2,ADC4,ADC7,DIR,RUN,TX attempts=72 nodes=1361007 ripped=310",
+      "trial": 0,
+      "us": 1815531
+    },
+    {
+      "admitted": true,
+      "check": {
+        "cost_conversion_micro_usd": 73300000,
+        "dfa": {
+          "checks": 9600,
+          "counts": {
+            "unknown": 13,
+            "warning": 105
+          },
+          "worst_um": [
+            "body_edge",
+            10
+          ]
+        },
+        "dfm": {
+          "checks": 83779,
+          "counts": {
+            "unknown": 3
+          },
+          "worst_um": [
+            "mask_bridge",
+            0
+          ]
+        },
+        "dft": {
+          "accessible": 24,
+          "coverage_ppm": 1000000,
+          "electrical_coverage": null,
+          "functional": null,
+          "network_count": 73,
+          "new_pad_bbox_um2": 34560000,
+          "point_count": 24,
+          "required": 24,
+          "structural": null
+        },
+        "elapsed_us": 27480,
+        "factory_review_required": true,
+        "first": {
+          "actual": null,
+          "at_um": null,
+          "auto": false,
+          "impact": "board",
+          "layer": null,
+          "margin": null,
+          "net": null,
+          "object": null,
+          "repair": "specify surface finish",
+          "required": null,
+          "rule": "finish",
+          "severity": "unknown",
+          "source": "profile.json#/source + rules-011"
+        },
+        "hardware_verified": false,
+        "panel": {
+          "count": 1,
+          "production": 1,
+          "size": [
+            100000,
+            80000
+          ]
+        },
+        "primitives": 5866,
+        "profile": "economy",
+        "repairable": 104,
+        "reuse_base": false,
+        "reuse_copper": false,
+        "status": "review_required",
+        "version": "2026.12.13.1"
+      },
+      "geometry": {
+        "board": "acquisition",
+        "bypass_pairs": 20,
+        "checks": "connectivity+geometry",
+        "constraints": {
+          "hard": "pass",
+          "soft_penalty_um": 0
+        },
+        "cost": {
+          "attempts": 6,
+          "cached_rows": 0,
+          "cached_zones": 0,
+          "fill_reused": false,
+          "improved": 15,
+          "mode": "full",
+          "moved": 0,
+          "nodes": 788697,
+          "plane_taps": 100,
+          "reused": 0,
+          "ripped": 64,
+          "same_segments": 0,
+          "searches": 206,
+          "spliced": [],
+          "total": 73,
+          "trimmed": 0
+        },
+        "diagonals": 346,
+        "erc": "pass",
+        "layers": 4,
+        "length_um": 1736049,
+        "nets": 73,
+        "parts": 157,
+        "release": false,
+        "reused_nets": 0,
+        "status": "candidate",
+        "variant": 1,
+        "vias": 157,
+        "zones": 2
+      },
+      "paths": {
+        "adc_um": [
+          30904,
+          51901,
+          59467,
+          39479,
+          44379,
+          47421,
+          58760,
+          63573
+        ],
+        "bus_connector_um": 11581.234821900469,
+        "heat_to_reference_um": 12000.0,
+        "pair_um": [
+          15038,
+          13464
+        ],
+        "reference_um": 100047,
+        "spread_um": 32669,
+        "supply_um": 24136,
+        "swd_clock_um": 34875,
+        "worst_um": 63573
+      },
+      "place_us": 111773,
+      "route_us": 623920,
+      "trial": 1
+    }
+  ],
+  "nodes": 4,
+  "per_domain": {
+    "dropout_allowance_v": 0.5,
+    "dropout_available_v": 1.7000000000000002,
+    "iq_a": 0.000031,
+    "modes": {
+      "peak": {
+        "estimate_c": 74.90725,
+        "headroom_a": 0.36319999999999997,
+        "input_w": 0.6852900000000001,
+        "ldo_efficiency": 0.6598504724806512,
+        "ldo_w": 0.23271500000000003,
+        "loads_a": {
+          "front_ends": 0.004,
+          "led": 0.0068,
+          "mcu": 0.05,
+          "pulls": 0.001,
+          "rs485": 0.075
+        },
+        "rise_k": 34.907250000000005,
+        "vcc_a": 0.1368,
+        "vin_a": 0.137058
+      },
+      "scan": {
+        "estimate_c": 53.23225,
+        "headroom_a": 0.4482,
+        "input_w": 0.26029,
+        "ldo_efficiency": 0.65960525554205,
+        "ldo_w": 0.08821500000000002,
+        "loads_a": {
+          "front_ends": 0.004,
+          "led": 0.0068,
+          "mcu": 0.035,
+          "pulls": 0.001,
+          "rs485": 0.005
+        },
+        "rise_k": 13.232250000000002,
+        "vcc_a": 0.0518,
+        "vin_a": 0.05205800000000001
+      },
+      "standby": {
+        "estimate_c": 44.46025,
+        "headroom_a": 0.4826,
+        "input_w": 0.08829000000000002,
+        "ldo_efficiency": 0.6588262291320062,
+        "ldo_w": 0.029735000000000004,
+        "loads_a": {
+          "front_ends": 0.004,
+          "led": 0.0034,
+          "mcu": 0.005,
+          "pulls": 0.001,
+          "rs485": 0.004
+        },
+        "rise_k": 4.46025,
+        "vcc_a": 0.017400000000000002,
+        "vin_a": 0.017658000000000004
+      },
+      "transmit": {
+        "estimate_c": 69.80725000000001,
+        "headroom_a": 0.3832,
+        "input_w": 0.5852900000000001,
+        "ldo_efficiency": 0.6598248752471517,
+        "ldo_w": 0.19871500000000003,
+        "loads_a": {
+          "front_ends": 0.004,
+          "led": 0.0068,
+          "mcu": 0.04,
+          "pulls": 0.001,
+          "rs485": 0.065
+        },
+        "rise_k": 29.807250000000003,
+        "vcc_a": 0.11680000000000001,
+        "vin_a": 0.11705800000000002
+      }
+    },
+    "scenario": "current allocations, not datasheet maxima. TLV75533 IQ at no load 25C reused, thermal path assumed. 5V valid before ADC enable.",
+    "source": "J1.1",
+    "theta_k_w": 150.0,
+    "tree": {
+      "U2.OUT": [
+        "U1.VDDA",
+        "U1.VDD_1..3",
+        "U1.VBAT",
+        "U3.VCC",
+        "per-channel op amps",
+        "passives"
+      ],
+      "V1.OUT_F": [
+        "channel dividers"
+      ],
+      "VIN": [
+        "U2.IN",
+        "V1.IN"
+      ]
+    },
+    "unknown": [
+      "inrush",
+      "loop stability",
+      "fault current and backfeed",
+      "junction temperature",
+      "DC/DC behavior outside qualified family"
+    ],
+    "vref_in_a": 0.000227,
+    "vref_load_a": 0.00013199999999999998
+  },
+  "pi": {
+    "conditions": {
+      "op": "power",
+      "pitch_um": 200,
+      "plating_um": 20,
+      "rails": [
+        {
+          "loads": [
+            {
+              "amps": 0.137058,
+              "pin": "N0_U2.IN",
+              "return": "N0_U2.GND"
+            },
+            {
+              "amps": 0.137058,
+              "pin": "N1_U2.IN",
+              "return": "N1_U2.GND"
+            },
+            {
+              "amps": 0.137058,
+              "pin": "N2_U2.IN",
+              "return": "N2_U2.GND"
+            },
+            {
+              "amps": 0.137058,
+              "pin": "N3_U2.IN",
+              "return": "N3_U2.GND"
+            }
+          ],
+          "return": "N0_J1.2",
+          "source": "N0_J1.1",
+          "volts": 5
+        }
+      ],
+      "temp_c": 40.0
+    },
+    "results": {
+      "compute_us": 3468089,
+      "level": 3,
+      "metrics": {
+        "loop_ohm": null,
+        "loss_w": 0.0012725945629220104,
+        "max_drop_v": 0.002498929097512258,
+        "max_forward_v": 0.0018930804898405831,
+        "max_ground_v": 0.0006058486076716746,
+        "min_load_v": 4.997501070902488,
+        "peak_a_mm2": 19.579714291257424,
+        "peak_via_a": 0.5482319999064442,
+        "weighted_via_h": 4.648603196145152e-11
+      },
+      "model_error_bound": null,
+      "numeric": {
+        "balance_w": 9.04875133156402e-16,
+        "iterations": 1311,
+        "nodes": 192996,
+        "nonzero": 954302,
+        "reference_kcl_a": 9.355582974990284e-11,
+        "residual_a": 4.798817591943668e-11
+      },
+      "op": "power",
+      "peak_at": [
+        "VIN",
+        1,
+        [
+          71300,
+          12500
+        ]
+      ],
+      "pitch_um": 200,
+      "plating_um": 20,
+      "reuse": {
+        "factors": 0,
+        "initials": 0,
+        "layers": 0,
+        "rebuilt": 12
+      },
+      "scope": "2.5D finite volumes, centre ports, bore collars, fixed loads, face-average density, refine for geometry error",
+      "status": "computed",
+      "temp_c": 40.0,
+      "trace": {
+        "conditions": "a22d9f981bf8f1448aec9b162660d34c737820413049a31a49830086956d43e5",
+        "copper": "f507d153e9be74604d4bbc59b0c6b7ebc6603bcdb6f6a27c225cf81d397912cc",
+        "design": "4e05afeda2cf0cf1a6484907d68c554a4be8981dc870fb4171487a951b54562c",
+        "engine": "0.17.0",
+        "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+      },
+      "worst_pin": "N1_U2.1"
+    },
+    "scope": "VIN + GND, all domain loads lumped at LDO inputs"
+  },
+  "return_path": {
+    "classification": {
+      "check_reroute": 2,
+      "nearby": 111,
+      "unresolved": 192
+    },
+    "compute_us": 41038,
+    "cuts": [
+      {
+        "a": [
+          62750,
+          46625
+        ],
+        "action": "check_reroute",
+        "b": [
+          48500,
+          60875
+        ],
+        "excess_um": 1337.6,
+        "layer": 6,
+        "loop_proxy_h": 1.1190866831121438e-7,
+        "near_via_um": 11057.378758096333,
+        "net": "N0_ADC7",
+        "path_um": 22182.0,
+        "ref": 5
+      },
+      {
+        "a": [
+          78625,
+          29875
+        ],
+        "action": "check_reroute",
+        "b": [
+          53500,
+          55000
+        ],
+        "excess_um": 937.6,
+        "layer": 6,
+        "loop_proxy_h": 1.5266167849391268e-7,
+        "near_via_um": 4743.416490252569,
+        "net": "N0_ADC6",
+        "path_um": 36839.2,
+        "ref": 5
+      },
+      {
+        "a": [
+          20875,
+          67000
+        ],
+        "action": "nearby",
+        "b": [
+          16250,
+          62375
+        ],
+        "excess_um": 468.8,
+        "layer": 6,
+        "loop_proxy_h": 1.846884222977742e-8,
+        "near_via_um": 2061.5528128088304,
+        "net": "N0_SUM7",
+        "path_um": 7573.2,
+        "ref": 5
+      }
+    ],
+    "electrical_risk": "unknown",
+    "level": 1,
+    "metrics": {
+      "all_interruptions": 305,
+      "loop_proxy_h": 1.5266167849391268e-7,
+      "max_extra_um": 1337.6,
+      "ref_changes": 228,
+      "selected": 305,
+      "sum_proxy_mm2": 137.2316568582273
+    },
+    "model_error_bound": null,
+    "op": "return_path",
+    "scope": "all geometric cuts, nearest available contacts within 6 pixels, 8-way copper paths <=5 mm excess. Extra distance area and wide-plate L are screening proxies only. No current distribution or waveform.",
+    "status": "computed",
+    "trace": {
+      "conditions": "a2f02ff3679ae6e592663bd4a46944bb38c9a367b38960e4cc4dad0a4dde08a6",
+      "copper": "f507d153e9be74604d4bbc59b0c6b7ebc6603bcdb6f6a27c225cf81d397912cc",
+      "design": "4e05afeda2cf0cf1a6484907d68c554a4be8981dc870fb4171487a951b54562c",
+      "engine": "0.17.0",
+      "materials": "76b441ff8c539ca55a1898b70718836d6a20897ab7621e93112eb0313a771b36"
+    }
+  },
+  "schema": "domains/1",
+  "selected": "independent",
+  "shared_w": 2.7411600000000003,
+  "solve_ms": 9520,
+  "sps": 2000,
+  "test": [
+    "VIN",
+    "GND",
+    "N0_VCC",
+    "N0_VREF",
+    "N0_NRST",
+    "N0_DIR",
+    "N0_TX",
+    "N0_RX",
+    "N0_IN0",
+    "N0_ADC0",
+    "N0_IN1",
+    "N0_ADC1",
+    "N0_IN2",
+    "N0_ADC2",
+    "N0_IN3",
+    "N0_ADC3",
+    "N0_IN4",
+    "N0_ADC4",
+    "N0_IN5",
+    "N0_ADC5",
+    "N0_IN6",
+    "N0_ADC6",
+    "N0_IN7",
+    "N0_ADC7",
+    "VIN",
+    "GND",
+    "N1_VCC",
+    "N1_VREF",
+    "N1_NRST",
+    "N1_DIR",
+    "N1_TX",
+    "N1_RX",
+    "N1_IN0",
+    "N1_ADC0",
+    "N1_IN1",
+    "N1_ADC1",
+    "N1_IN2",
+    "N1_ADC2",
+    "N1_IN3",
+    "N1_ADC3",
+    "N1_IN4",
+    "N1_ADC4",
+    "N1_IN5",
+    "N1_ADC5",
+    "N1_IN6",
+    "N1_ADC6",
+    "N1_IN7",
+    "N1_ADC7",
+    "VIN",
+    "GND",
+    "N2_VCC",
+    "N2_VREF",
+    "N2_NRST",
+    "N2_DIR",
+    "N2_TX",
+    "N2_RX",
+    "N2_IN0",
+    "N2_ADC0",
+    "N2_IN1",
+    "N2_ADC1",
+    "N2_IN2",
+    "N2_ADC2",
+    "N2_IN3",
+    "N2_ADC3",
+    "N2_IN4",
+    "N2_ADC4",
+    "N2_IN5",
+    "N2_ADC5",
+    "N2_IN6",
+    "N2_ADC6",
+    "N2_IN7",
+    "N2_ADC7",
+    "VIN",
+    "GND",
+    "N3_VCC",
+    "N3_VREF",
+    "N3_NRST",
+    "N3_DIR",
+    "N3_TX",
+    "N3_RX",
+    "N3_IN0",
+    "N3_ADC0",
+    "N3_IN1",
+    "N3_ADC1",
+    "N3_IN2",
+    "N3_ADC2",
+    "N3_IN3",
+    "N3_ADC3",
+    "N3_IN4",
+    "N3_ADC4",
+    "N3_IN5",
+    "N3_ADC5",
+    "N3_IN6",
+    "N3_ADC6",
+    "N3_IN7",
+    "N3_ADC7"
+  ],
+  "unverified": [
+    "shared rail dynamic response and thermal margins",
+    "node transients",
+    "external bus, firmware, EMC",
+    "assembly and production"
+  ]
+}

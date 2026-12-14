@@ -46,8 +46,8 @@ fn schema() -> Value {
             json!({"base":base,"code":string,"count":{"type":"integer","minimum":1,"maximum":8},"via_cost_um":{"type":"integer","minimum":0,"maximum":1000000}}),&[]),
         tool("eval","Use edits [{id,at_um:[x,y],rot,value}] with base for local changes. Optional preview, delta for compact output or branch for a named candidate. Compile a .board code string or patch (assignment name -> new RHS). Use batch + variant without code or patch to select a stored candidate, or variant to rebuild. After first eval pass current base revision. Invalid edits are atomic. Use optimize {objective,limit,trials,freeze} to apply only a verified improvement. Inspect topic=example for syntax.",
             json!({"design":{"type":"string"},"electrical":{"type":"object"},"optimize":{"type":"object"},"edits":edits,"preview":{"type":"boolean"},"delta":{"type":"boolean"},"branch":string,"batch":{"type":"integer","minimum":1},"variant":{"type":"integer","minimum":0,"maximum":7},"code":string,"patch":{"type":"object","additionalProperties":string},"base":base}),&[]),
-        tool("inspect","Read current part/net by target, a board index, or topic=example/analog/mcu/catalog/expanded/source/work/constraints/congestion/footprint/stack/quality/space/physics/design/component/supply/manufacturing/review/assembly/experiment/system/design_job. System query {op,product,view,out} create/decompose/inspect/synthesize/connect/allocate/budget/solve/verify/diagnose/optimize/repair/export. Experiment query {op,dut,...} plan/fixture/inspect/instrument/scpi/import/append/replay/spectrum/simulate/assess/compare/cohort/response/diagnose/next/calibrate/validate/mechanical/repair/recheck/report; offline only. Assembly query {op,design,...} open/check/objects/near/height/distance/clearance/probe/motion/section/update/diff/eco/repair/merge/pcb_eco/export in um. Review query {op, base, candidate, a, b, level, target, ...} for semantic_diff, geometry_diff, equivalence, impact, merge, eco, resolve, revalidate, review_report, record. Design job query {dir, op, input, base, state, ...} for create, run, pause, resume, inspect, compare, branch, verify, explain, export. Manufacturing query {op,profile,test,panel,detail,filter}. Supply query with pinned snapshot and as_of for procurement, bom_cost, supply_risk, stock_check, price_lookup. Component query op get, catalog_search, validate_component, compare_parts, find_alternative, extract_pins, extract_package, explain_parameter. Design query {intent,level,budget,op} for synthesis, refine with change, rank, explain or generate_board. Commit via eval design ID and base. Physics query op is ir, materials, power, reduce, impedance, extract, pdn, signal, pair, coupling, thermal, coupled, return_path, annotate, physical_check, physical_optimize or batch. Electrical takes query {op, circuit, set, checks, commit, base, compare}, or {board:true,op} on current PCB. Electrical lab revision is lab_rev. Space takes query {op: net|via|region|near|distance|impact|compare|hotspots|optimize|repair,...} in micrometres. Catalog takes mpn + optional field (pin.NAME); footprint takes geometry + rotation.",
-             json!({"query":{"type":"object"},"target":string,"geometry":string,"rotation":{"enum":[0,90,180,270]},"mpn":string,"field":string,"topic":{"enum":["example","analog","mcu","catalog","expanded","source","work","congestion","constraints","footprint","stack","quality","space","electrical","physics","design","component","supply","manufacturing","review","assembly","experiment","system","design_job"]}}),&[]),
+        tool("inspect","Read current part/net by target, a board index, or topic=example/analog/mcu/catalog/expanded/source/work/constraints/congestion/footprint/stack/quality/space/physics/design/component/supply/manufacturing/review/assembly/experiment/system/family/design_job. Family query {op,design,base,edit} compile/derive/build/query/diff/impact/undo/checkpoint/resume/search/export/cluster/variant/migrate/compare. System query {op,product,view,out} create/decompose/inspect/synthesize/connect/allocate/budget/solve/verify/diagnose/optimize/repair/export. Experiment query {op,dut,...} plan/fixture/inspect/instrument/scpi/import/append/replay/spectrum/simulate/assess/compare/cohort/response/diagnose/next/calibrate/validate/mechanical/repair/recheck/report; offline only. Assembly query {op,design,...} open/check/objects/near/height/distance/clearance/probe/motion/section/update/diff/eco/repair/merge/pcb_eco/export in um. Review query {op, base, candidate, a, b, level, target, ...} for semantic_diff, geometry_diff, equivalence, impact, merge, eco, resolve, revalidate, review_report, record. Design job query {dir, op, input, base, state, ...} for create, run, pause, resume, inspect, compare, branch, verify, explain, export. Manufacturing query {op,profile,test,panel,detail,filter}. Supply query with pinned snapshot and as_of for procurement, bom_cost, supply_risk, stock_check, price_lookup. Component query op get, catalog_search, validate_component, compare_parts, find_alternative, extract_pins, extract_package, explain_parameter. Design query {intent,level,budget,op} for synthesis, refine with change, rank, explain or generate_board. Commit via eval design ID and base. Physics query op is ir, materials, power, reduce, impedance, extract, pdn, signal, pair, coupling, thermal, coupled, return_path, annotate, physical_check, physical_optimize or batch. Electrical takes query {op, circuit, set, checks, commit, base, compare}, or {board:true,op} on current PCB. Electrical lab revision is lab_rev. Space takes query {op: net|via|region|near|distance|impact|compare|hotspots|optimize|repair,...} in micrometres. Catalog takes mpn + optional field (pin.NAME); footprint takes geometry + rotation.",
+             json!({"query":{"type":"object"},"target":string,"geometry":string,"rotation":{"enum":[0,90,180,270]},"mpn":string,"field":string,"topic":{"enum":["example","analog","mcu","catalog","expanded","source","work","congestion","constraints","footprint","stack","quality","space","electrical","physics","design","component","supply","manufacturing","review","assembly","experiment","system","family","design_job"]}}),&[]),
         tool("tx","checkpoint, undo, rollback, compare, checkout or drop a snapshot at base. Tag required except undo.",
             json!({"action":{"enum":["checkpoint","rollback","undo","compare","drop","checkout"]},"tag":string,"base":base}),&["action","base"]),
         tool("export","Write candidate CAM files in a new child directory of the server working directory. Optional SVG.",
@@ -366,6 +366,14 @@ impl Session {
                             text(args, "geometry")?,
                             &number("rotation", 0)?.to_string(),
                         )?,
+                        "family" => {
+                            let mut q = args["query"].clone();
+                            if !q.is_object() {
+                                return Err("E_FAMILY object".into());
+                            }
+                            q["schema"] = json!("family/1");
+                            return self.systems.run(&q);
+                        }
                         "system" => self.systems.run(&args["query"])?,
                         "experiment" => crate::experiment::run(&args["query"])?,
                         "assembly" => self.assembly.run(&args["query"])?,
@@ -514,6 +522,9 @@ impl Session {
         if self.rev != start_rev {
             self.batch = None
         }
+        if !result.is_object() {
+            result = json!({"value":result});
+        }
         result["rev"] = json!(self.rev);
         Ok(result)
     }
@@ -544,10 +555,18 @@ impl Session {
                 let is_err =
                     result.is_err() || result.as_ref().is_ok_and(|v| v["status"] == "fail");
                 let mut content = result.unwrap_or_else(|e| crate::edit::error(&e));
+                if !content.is_object() {
+                    content = json!({"value":content});
+                }
                 if content.get("status").is_none() {
                     content["status"] = json!("ok")
                 }
-                if content.get("rev").is_some() && params["arguments"]["topic"] == "review" {
+                if content.get("rev").is_some()
+                    && matches!(
+                        params["arguments"]["topic"].as_str(),
+                        Some("review" | "family")
+                    )
+                {
                     content["session_rev"] = json!(self.rev)
                 } else {
                     content["rev"] = json!(self.rev);
@@ -581,6 +600,29 @@ pub fn serve() {
 #[cfg(test)]
 mod physical_queries {
     use super::*;
+    #[test]
+    fn family_revision_survives_scalar_and_array_reads() {
+        let mut session = Session::default();
+        let mut call = |q: Value| {
+            let answer=session.reply(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"inspect","arguments":{"topic":"family","query":q}}})).unwrap();
+            assert_eq!(answer["result"]["isError"], false, "{answer}");
+            serde_json::from_str::<Value>(answer["result"]["content"][0]["text"].as_str().unwrap())
+                .unwrap()
+        };
+        let q = serde_json::from_str(include_str!("../examples/family/gateway.json")).unwrap();
+        let a = call(q);
+        assert_eq!(a["session_rev"], 0);
+        assert_eq!(a["rev"].as_str().unwrap().len(), 64);
+        for path in ["/geometry_hash", "/net/nc", "/geometry_hash"] {
+            let b = call(json!({"op":"query","base":a["rev"],"field":path}));
+            if path == "/geometry_hash" {
+                assert_eq!(b["value"], a["geometry"])
+            } else {
+                assert!(b["value"].is_array())
+            }
+        }
+    }
+
     #[test]
     fn verified_auto_adjustment_is_atomic_and_protects_headers() {
         let mut s = Session::default();

@@ -1,0 +1,53 @@
+{
+  "id": "led",
+  "version": "1.0.0",
+  "ports": {
+    "VCC": "rail",
+    "K": "io",
+    "MID": "io"
+  },
+  "parts": [
+    {
+      "ref": "R{r}",
+      "mpn": "CRCW08051K00FKEA",
+      "pins": [
+        "VCC",
+        "MID"
+      ],
+      "zone": "debug"
+    },
+    {
+      "ref": "D{d}",
+      "mpn": "APT2012SRCPRV",
+      "pins": [
+        "K",
+        "MID"
+      ],
+      "zone": "debug"
+    }
+  ],
+  "scope": "topology and library pin mapping only",
+  "power_w": null,
+  "source": "sealed device records under library, see per-part digest and sources",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 2,
+    "pads": 4,
+    "method": "independent footprint cardinality and binding"
+  },
+  "params": {
+    "r": {
+      "default": 4,
+      "min": 1,
+      "max": 99
+    },
+    "d": {
+      "default": 1,
+      "min": 1,
+      "max": 99
+    }
+  }
+}

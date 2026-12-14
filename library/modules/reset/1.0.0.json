@@ -1,0 +1,50 @@
+{
+  "id": "reset",
+  "version": "1.0.0",
+  "ports": {
+    "NRST": "io",
+    "VCC": "rail",
+    "GND": "ground"
+  },
+  "parts": [
+    {
+      "ref": "S1",
+      "mpn": "B3U-1000P",
+      "pins": [
+        "NRST",
+        "GND"
+      ],
+      "zone": "debug"
+    },
+    {
+      "ref": "C8",
+      "mpn": "C2012X7R2A104K125AA",
+      "pins": [
+        "NRST",
+        "GND"
+      ],
+      "zone": "local"
+    },
+    {
+      "ref": "R1",
+      "mpn": "CRCW080510K0FKEA",
+      "pins": [
+        "VCC",
+        "NRST"
+      ],
+      "zone": "mcu"
+    }
+  ],
+  "scope": "topology and library pin mapping only",
+  "power_w": null,
+  "source": "sealed device records under library, see per-part digest and sources",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 3,
+    "pads": 6,
+    "method": "independent footprint cardinality and binding"
+  }
+}

@@ -325,7 +325,9 @@ def board_check(ir, base, pins, layers, routes):
     domain = Polygon(polys[0].exterior, [x.exterior for x in polys[1:]])
     assert domain.is_valid and domain.area > 0
     for l in layers:
-        for r in base[l]:
+        # A routed layer may be physically empty. Its Gerber is still
+        # mandatory and every decoded primitive must be consumed below.
+        for r in base.get(l, []):
             g, rad = core(r[3:])
             assert domain.covers(g) and domain.boundary.distance(g) >= rad - 1e-5, (
                 "outside",

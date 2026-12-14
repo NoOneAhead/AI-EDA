@@ -2,14 +2,14 @@ use super::*;
 use crate::{assembly, engine::Snapshot, experiment, mfg, physics, view};
 use std::{path::Path, rc::Rc, time::Instant};
 
-fn write(root: &Path, key: &str, data: &V) -> Res<()> {
+pub(super) fn write(root: &Path, key: &str, data: &V) -> Res<()> {
     fs::write(
         root.join(key),
         serde_json::to_vec_pretty(data).map_err(err)?,
     )
     .map_err(err)
 }
-fn power(snap: &Snapshot, r: &V) -> Res<V> {
+pub(super) fn power(snap: &Snapshot, r: &V) -> Res<V> {
     let m = &r["analysis"]["power"]["modes"]["peak"]["loads_a"];
     let mut loads = vec![];
     for (pin, ret) in [
@@ -66,7 +66,7 @@ fn metrics(snap: &Snapshot, n: usize) -> V {
     let spread = adc.iter().max().unwrap() - adc.iter().min().unwrap();
     json!({"adc_um":adc,"spread_um":spread,"worst_um":adc.iter().max(),"reference_um":routes["VREF"].length(),"swd_clock_um":routes["SWCLK"].length(),"supply_um":routes["VIN"].length(),"bus_connector_um":dist("J3","U3"),"heat_to_reference_um":dist("V1","U2"),"pair_um":[routes["A"].length(),routes["B"].length()]})
 }
-fn assembly_input(cam: &Path) -> Res<V> {
+pub(super) fn assembly_input(cam: &Path) -> Res<V> {
     Ok(
         json!({"unit":"um","board":cam,"packages":sealed("envelopes")?,"dimensions":"max","seating":{"default":80},"clearance":100,"placement_tolerance":50,"case":{"bottom":4200,"top":11000,"wall":1500,"side":1600,"insert_board":true,"combine_openings":true,
  "fasteners":{"axis_tolerance":50,"driver":3400,"driver_length":15000,"head":3900,"head_height":1600,"post_diameter":4600,"shaft":2000,"washer":4700,"washer_height":400},
@@ -91,7 +91,11 @@ pub fn solve(q: &V, p: &V, r: &mut V, prior: &mut Option<Rc<Snapshot>>) -> Res<(
     let mut best = None;
     for i in 0..limit {
         let trial = (first + i) % 32;
-        let net = board::compose(p, &r["fw"], n, &link, trial)?;
+        let net = if i == 0 {
+            r["net"].clone()
+        } else {
+            board::compose(p, &r["fw"], n, &link, trial)?
+        };
         let t = Instant::now();
         let src = s(&net["source"]);
         let attempt = crate::lang::parse(src).and_then(|b| {
@@ -286,6 +290,30 @@ pub fn verify(dir: &Path, r: &V) -> Res<V> {
             && saved["fw"] == r["fw"]
             && read("firmware.json")? == r["fw"],
         "product or firmware changed",
+    )?;
+    let mut upgraded = saved.clone();
+    if saved["ir"]["port_schema"].is_null() {
+        upgraded["net"]["identity"] = r["net"]["identity"].clone()
+    }
+    let restored = graph::migrate(&upgraded)?;
+    if saved["ir"]["port_schema"] == "endpoints/2" {
+        ensure(
+            saved["ir"]["modules"] == restored["modules"],
+            "stored module records changed",
+        )?;
+    }
+    // Compare the lossless projection separately from floating-point scenario data.
+    ensure(
+        restored["owner"] == r["ir"]["owner"]
+            && restored["modules"]
+                .as_object()
+                .unwrap()
+                .iter()
+                .all(|(k, m)| {
+                    m["ports"] == r["ir"]["modules"][k]["ports"]
+                        && m["parts"] == r["ir"]["modules"][k]["parts"]
+                }),
+        "migrated module mismatch",
     )?;
     let replay = mfg::verify(&dir.join("cam"))?;
     let pins = read("cam/pins.json")?;

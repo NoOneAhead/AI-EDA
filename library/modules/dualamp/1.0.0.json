@@ -1,0 +1,51 @@
+{
+  "id": "dualamp",
+  "version": "1.0.0",
+  "ports": {
+    "REF": "analog",
+    "MID": "analog",
+    "GND": "ground",
+    "SUM": "analog",
+    "OUT": "analog",
+    "VCC": "rail"
+  },
+  "parts": [
+    {
+      "ref": "U",
+      "mpn": "TLV9002IDR",
+      "pins": [
+        "REF",
+        "REF",
+        "MID",
+        "GND",
+        "REF",
+        "SUM",
+        "OUT",
+        "VCC"
+      ],
+      "zone": "afe{i}"
+    },
+    {
+      "ref": "CB",
+      "mpn": "C2012X7R2A104K125AA",
+      "pins": [
+        "VCC",
+        "GND"
+      ],
+      "zone": "local",
+      "bypass": "U.VDD"
+    }
+  ],
+  "scope": "topology and library pin mapping only",
+  "power_w": null,
+  "source": "sealed device records under library, see per-part digest and sources",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 2,
+    "pads": 10,
+    "method": "independent footprint cardinality and binding"
+  }
+}

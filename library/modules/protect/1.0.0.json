@@ -1,0 +1,43 @@
+{
+  "id": "protect",
+  "version": "1.0.0",
+  "ports": {
+    "IN": "analog",
+    "GND": "ground",
+    "VCC": "rail",
+    "CLAMP": "analog"
+  },
+  "parts": [
+    {
+      "ref": "RP",
+      "mpn": "CRCW080533R0FKEA",
+      "pins": [
+        "IN",
+        "CLAMP"
+      ],
+      "zone": "afe{i}"
+    },
+    {
+      "ref": "D",
+      "mpn": "BAT54SLT1G",
+      "pins": [
+        "GND",
+        "VCC",
+        "CLAMP"
+      ],
+      "zone": "afe{i}"
+    }
+  ],
+  "scope": "topology and library pin mapping only",
+  "power_w": null,
+  "source": "sealed device records under library, see per-part digest and sources",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 2,
+    "pads": 5,
+    "method": "independent footprint cardinality and binding"
+  }
+}

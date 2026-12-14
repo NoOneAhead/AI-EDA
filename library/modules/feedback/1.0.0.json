@@ -1,0 +1,50 @@
+{
+  "id": "feedback",
+  "version": "1.0.0",
+  "ports": {
+    "CLAMP": "analog",
+    "SUM": "analog",
+    "OUT": "analog"
+  },
+  "parts": [
+    {
+      "ref": "RI",
+      "mpn": "ERA6AEB473V",
+      "pins": [
+        "CLAMP",
+        "SUM"
+      ],
+      "zone": "afe{i}"
+    },
+    {
+      "ref": "RF",
+      "mpn": "ERA6AEB104V",
+      "pins": [
+        "OUT",
+        "SUM"
+      ],
+      "zone": "afe{i}"
+    },
+    {
+      "ref": "CF",
+      "mpn": "C0805C103F5GACTU",
+      "pins": [
+        "OUT",
+        "SUM"
+      ],
+      "zone": "afe{i}"
+    }
+  ],
+  "scope": "topology and library pin mapping only",
+  "power_w": null,
+  "source": "sealed device records under library, see per-part digest and sources",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 3,
+    "pads": 6,
+    "method": "independent footprint cardinality and binding"
+  }
+}

@@ -145,6 +145,33 @@ def package(dest):
             if hashlib.sha256((ROOT/prefix/name).read_bytes()).hexdigest()!=digest:
                 raise ValueError('changed system evidence '+name)
             patterns.append(prefix+name)
+    patterns.extend(['experiments/*_017.py', 'examples/family/*.json',
+                     'examples/family/freeze.sha256', 'library/modules/*/*.json'])
+    root = Path('output/v0.17.0')
+    read = lambda p: json.loads((ROOT / root / p).read_bytes())
+    records = read('products.json')
+    engine = hashlib.sha256(binary).hexdigest()
+    assert records['engine'] == read('performance.json')['exe'] == engine
+    assert read('incremental.json')['engine'] == read('eco.json')['engine'] == engine
+    assert read('cases.json')['sha256'] == engine and len(records['runs']) == 16
+    evidence = {'products.json', 'engineering.json', 'migration.json', 'cases.json',
+                'incremental.json', 'performance.json', 'eco.json', 'index.html', 'development.json'}
+    for key in [*records['runs'], 'chain']:
+        chain = key == 'chain'
+        manifest = key + ('/manifest.json' if chain else '/inventory.json')
+        evidence.add(manifest)
+        inventory = read(manifest)
+        for name, digest in (inventory['sha256'] if chain else inventory).items():
+            path = Path(key) / name
+            if path.is_absolute() or '..' in path.parts or any(c in str(path) for c in '*?[:'):
+                raise ValueError('unsafe family entry ' + str(path))
+            if hashlib.sha256((ROOT / root / path).read_bytes()).hexdigest() != digest:
+                raise ValueError('changed family evidence ' + str(path))
+            evidence.add(path.as_posix())
+    actual = {p.relative_to(ROOT/root).as_posix() for p in (ROOT/root).rglob('*') if p.is_file()}
+    if evidence != actual:
+        raise ValueError('unexpected family files ' + str(actual ^ evidence))
+    patterns.extend((root / p).as_posix() for p in sorted(evidence))
     for pattern in patterns:
         paths = list(ROOT.glob(pattern))
         if not paths:
@@ -387,6 +414,24 @@ def smoke(archive, work):
     raw=('\n'.join(map(json.dumps,[hello,ready,call]))+'\n').encode()
     block=json.loads(subprocess.check_output([exe,'mcp'],input=raw,env=env,cwd=bundle,timeout=60).splitlines()[-1])['result']
     assert not block["isError"] and json.loads(block["content"][0]["text"])["channels"]==4
+    family = bundle / 'examples/family'
+    models = json.loads(run(exe, 'family', family / 'products.json'))
+    assert len(models) == 8 and models['5ch']['channels'] == 5
+    design = json.loads((family / 'gateway.json').read_bytes())
+    sample = json.loads(run(exe, 'family', family / 'gateway.json'))
+    assert sample['status'] == 'review_required' and sample['selected'] == 1
+    for folder in ('cluster/cam', 'chain', 'common-basic/cam'):
+        assert json.loads(run(exe, 'manufacturing_verify', bundle / 'output/v0.17.0' / folder))['status'] == 'exact_replay'
+    calls = [hello, ready]
+    for i, query in enumerate([design, dict(op='query', field='/geometry_hash'),
+                              dict(op='build', edit={'/case_um':12000})]):
+        calls.append(dict(call, id=i+2, params=dict(name='inspect', arguments=dict(topic='family',query=query))))
+    raw = ('\n'.join(map(json.dumps, calls))+'\n').encode()
+    rows = subprocess.check_output([exe,'mcp'],input=raw,cwd=work,env=env,timeout=90).splitlines()
+    a, b, c = [json.loads(json.loads(line)['result']['content'][0]['text']) for line in rows[-3:]]
+    assert a['rev'] == b['rev'] == sample['rev'] and c['rev'] != a['rev']
+    assert a['geometry'] == b['value'] == c['geometry'] and 'routing' in c['hits']
+    print('Portable product derivatives, gateway, three CAM replays and incremental MCP passed')
     print('Four sealed systems verified, fresh scanner export and MCP budget passed')
     print('Portable lab CLI, seven probe fixture, simulated transcript, fault, report, overlay revalidation and MCP replay passed')
 

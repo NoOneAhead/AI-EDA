@@ -1,0 +1,60 @@
+{
+  "id": "ldo",
+  "version": "1.0.0",
+  "ports": {
+    "VIN": "rail",
+    "GND": "ground",
+    "VCC": "rail"
+  },
+  "parts": [
+    {
+      "ref": "U2",
+      "mpn": "TLV75533PDBVR",
+      "pins": [
+        "VIN",
+        "GND",
+        "VIN",
+        "-",
+        "VCC"
+      ],
+      "zone": "supply"
+    },
+    {
+      "ref": "CP",
+      "mpn": "C2012X7R1C225K085AB",
+      "pins": [
+        "VIN",
+        "GND"
+      ],
+      "zone": "local",
+      "bypass": "U2.IN"
+    },
+    {
+      "ref": "CQ",
+      "mpn": "C2012X7R1C225K085AB",
+      "pins": [
+        "VCC",
+        "GND"
+      ],
+      "zone": "local",
+      "bypass": "U2.OUT"
+    }
+  ],
+  "scope": "topology and library pin mapping only",
+  "power_w": null,
+  "source": "sealed device records under library, see per-part digest and sources",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 3,
+    "pads": 9,
+    "method": "independent footprint cardinality and binding"
+  },
+  "limits": {
+    "input_v": 5,
+    "output_v": 3.3,
+    "allocated_a": 0.5
+  }
+}

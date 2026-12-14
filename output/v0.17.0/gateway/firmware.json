@@ -1,0 +1,30 @@
+{
+  "directions": {
+    "DIR": "output",
+    "RUN": "output",
+    "SWDIO": "io",
+    "TX": "output",
+    "TX2": "output"
+  },
+  "pins": {
+    "BOOT1": "PB2",
+    "DIR": "PB1",
+    "RUN": "PB0",
+    "RX": "PA10",
+    "RX2": "PA3",
+    "SWCLK": "PA14",
+    "SWDIO": "PA13",
+    "TX": "PA9",
+    "TX2": "PA2"
+  },
+  "resources": {
+    "bus": "RS485 tap, both ends external",
+    "clock": "HSI",
+    "pending": "firmware and physical verification",
+    "units": [
+      "USART1",
+      "USART2",
+      "SWD"
+    ]
+  }
+}

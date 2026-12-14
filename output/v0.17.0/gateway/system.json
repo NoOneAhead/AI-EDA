@@ -1,0 +1,2882 @@
+{
+  "analysis": {
+    "scope": "ERC and resource mapping, no analog behavioral claim",
+    "status": "unknown"
+  },
+  "assembly": "unknown",
+  "cam": {
+    "factory_review_required": true,
+    "files": 42,
+    "independent_cam": false,
+    "status": "exact_replay"
+  },
+  "fw": {
+    "directions": {
+      "DIR": "output",
+      "RUN": "output",
+      "SWDIO": "io",
+      "TX": "output",
+      "TX2": "output"
+    },
+    "pins": {
+      "BOOT1": "PB2",
+      "DIR": "PB1",
+      "RUN": "PB0",
+      "RX": "PA10",
+      "RX2": "PA3",
+      "SWCLK": "PA14",
+      "SWDIO": "PA13",
+      "TX": "PA9",
+      "TX2": "PA2"
+    },
+    "resources": {
+      "bus": "RS485 tap, both ends external",
+      "clock": "HSI",
+      "pending": "firmware and physical verification",
+      "units": [
+        "USART1",
+        "USART2",
+        "SWD"
+      ]
+    }
+  },
+  "geometry": {
+    "board": "design",
+    "bypass_pairs": 10,
+    "checks": "connectivity+geometry",
+    "constraints": {
+      "hard": "pass",
+      "soft_penalty_um": 0
+    },
+    "cost": {
+      "attempts": 4,
+      "cached_rows": 0,
+      "cached_zones": 0,
+      "fill_reused": false,
+      "improved": 1,
+      "mode": "full",
+      "moved": 0,
+      "nodes": 86138,
+      "plane_taps": 36,
+      "reused": 0,
+      "ripped": 10,
+      "same_segments": 0,
+      "searches": 43,
+      "spliced": [],
+      "total": 18,
+      "trimmed": 0
+    },
+    "diagonals": 64,
+    "erc": "pass",
+    "layers": 4,
+    "length_um": 352446,
+    "nets": 18,
+    "parts": 35,
+    "release": false,
+    "reused_nets": 0,
+    "status": "candidate",
+    "variant": 1,
+    "vias": 53,
+    "zones": 2
+  },
+  "geometry_hash": "e4ff2ec323c97fd3824c2132d370086aa758d849d5a513aa5833c22f475936b7",
+  "hardware_verified": false,
+  "ir": {
+    "connected": 89,
+    "edges": [
+      {
+        "modules": [
+          "digital/boot",
+          "digital/core"
+        ],
+        "net": "BOOT0",
+        "test": false
+      },
+      {
+        "modules": [
+          "digital/boot",
+          "digital/core"
+        ],
+        "net": "BOOT1",
+        "test": false
+      },
+      {
+        "modules": [
+          "digital/RS485",
+          "digital/core"
+        ],
+        "net": "DIR",
+        "test": false
+      },
+      {
+        "modules": [
+          "digital/RS485",
+          "digital/SWD",
+          "digital/boot",
+          "digital/core",
+          "digital/reset",
+          "power/indicator",
+          "power/regulator",
+          "root/aux[0]"
+        ],
+        "net": "GND",
+        "test": true
+      },
+      {
+        "modules": [
+          "digital/SWD",
+          "digital/core",
+          "digital/reset"
+        ],
+        "net": "NRST",
+        "test": true
+      },
+      {
+        "modules": [
+          "digital/core",
+          "digital/indicator"
+        ],
+        "net": "RUN",
+        "test": false
+      },
+      {
+        "modules": [
+          "digital/RS485",
+          "digital/core"
+        ],
+        "net": "RX",
+        "test": true
+      },
+      {
+        "modules": [
+          "digital/core",
+          "root/aux[0]"
+        ],
+        "net": "RX2",
+        "test": true
+      },
+      {
+        "modules": [
+          "digital/SWD",
+          "digital/core"
+        ],
+        "net": "SWCLK",
+        "test": false
+      },
+      {
+        "modules": [
+          "digital/SWD",
+          "digital/core"
+        ],
+        "net": "SWDIO",
+        "test": false
+      },
+      {
+        "modules": [
+          "digital/RS485",
+          "digital/core"
+        ],
+        "net": "TX",
+        "test": true
+      },
+      {
+        "modules": [
+          "digital/core",
+          "root/aux[0]"
+        ],
+        "net": "TX2",
+        "test": true
+      },
+      {
+        "modules": [
+          "digital/RS485",
+          "digital/SWD",
+          "digital/core",
+          "digital/indicator",
+          "digital/reset",
+          "power/indicator",
+          "power/regulator"
+        ],
+        "net": "VCC",
+        "test": true
+      }
+    ],
+    "firmware": {
+      "directions": {
+        "DIR": "output",
+        "RUN": "output",
+        "SWDIO": "io",
+        "TX": "output",
+        "TX2": "output"
+      },
+      "pins": {
+        "BOOT1": "PB2",
+        "DIR": "PB1",
+        "RUN": "PB0",
+        "RX": "PA10",
+        "RX2": "PA3",
+        "SWCLK": "PA14",
+        "SWDIO": "PA13",
+        "TX": "PA9",
+        "TX2": "PA2"
+      },
+      "resources": {
+        "bus": "RS485 tap, both ends external",
+        "clock": "HSI",
+        "pending": "firmware and physical verification",
+        "units": [
+          "USART1",
+          "USART2",
+          "SWD"
+        ]
+      }
+    },
+    "mechanical": [
+      {
+        "at": [
+          4000,
+          4000
+        ],
+        "diameter": 3200,
+        "guard": 7000,
+        "id": "H0",
+        "type": "NPTH"
+      },
+      {
+        "at": [
+          80000,
+          4000
+        ],
+        "diameter": 3200,
+        "guard": 7000,
+        "id": "H1",
+        "type": "NPTH"
+      },
+      {
+        "at": [
+          4000,
+          60000
+        ],
+        "diameter": 3200,
+        "guard": 7000,
+        "id": "H2",
+        "type": "NPTH"
+      },
+      {
+        "at": [
+          80000,
+          60000
+        ],
+        "diameter": 3200,
+        "guard": 7000,
+        "id": "H3",
+        "type": "NPTH"
+      }
+    ],
+    "modules": {
+      "digital/RS485": {
+        "parts": {
+          "CB": "C2012X7R2A104K125AA",
+          "J3": "TSW-102-07-G-D",
+          "R6": "CRCW080510K0FKEA",
+          "U3": "THVD1410DR"
+        },
+        "ports": {
+          "A": [
+            {
+              "id": "root/line[0]/J3/1",
+              "name": "P1",
+              "nc": false,
+              "pad": 1,
+              "part": "J3",
+              "terminal": "J3.1"
+            },
+            {
+              "id": "root/line[0]/U3/6",
+              "name": "A",
+              "nc": false,
+              "pad": 6,
+              "part": "U3",
+              "terminal": "U3.A"
+            }
+          ],
+          "B": [
+            {
+              "id": "root/line[0]/J3/2",
+              "name": "P2",
+              "nc": false,
+              "pad": 2,
+              "part": "J3",
+              "terminal": "J3.2"
+            },
+            {
+              "id": "root/line[0]/U3/7",
+              "name": "B",
+              "nc": false,
+              "pad": 7,
+              "part": "U3",
+              "terminal": "U3.B"
+            }
+          ],
+          "DIR": [
+            {
+              "id": "root/line[0]/R6/1",
+              "name": "A",
+              "nc": false,
+              "pad": 1,
+              "part": "R6",
+              "terminal": "R6.1"
+            },
+            {
+              "id": "root/line[0]/U3/3",
+              "name": "DE",
+              "nc": false,
+              "pad": 3,
+              "part": "U3",
+              "terminal": "U3.DE"
+            },
+            {
+              "id": "root/line[0]/U3/2",
+              "name": "RE_N",
+              "nc": false,
+              "pad": 2,
+              "part": "U3",
+              "terminal": "U3.RE_N"
+            }
+          ],
+          "GND": [
+            {
+              "id": "root/line[0]/CB/2",
+              "name": "B",
+              "nc": false,
+              "pad": 2,
+              "part": "CB",
+              "terminal": "CB.2"
+            },
+            {
+              "id": "root/line[0]/J3/3",
+              "name": "P3",
+              "nc": false,
+              "pad": 3,
+              "part": "J3",
+              "terminal": "J3.3"
+            },
+            {
+              "id": "root/line[0]/J3/4",
+              "name": "P4",
+              "nc": false,
+              "pad": 4,
+              "part": "J3",
+              "terminal": "J3.4"
+            },
+            {
+              "id": "root/line[0]/R6/2",
+              "name": "B",
+              "nc": false,
+              "pad": 2,
+              "part": "R6",
+              "terminal": "R6.2"
+            },
+            {
+              "id": "root/line[0]/U3/5",
+              "name": "GND",
+              "nc": false,
+              "pad": 5,
+              "part": "U3",
+              "terminal": "U3.GND"
+            }
+          ],
+          "RX": [
+            {
+              "id": "root/line[0]/U3/1",
+              "name": "R",
+              "nc": false,
+              "pad": 1,
+              "part": "U3",
+              "terminal": "U3.R"
+            }
+          ],
+          "TX": [
+            {
+              "id": "root/line[0]/U3/4",
+              "name": "D",
+              "nc": false,
+              "pad": 4,
+              "part": "U3",
+              "terminal": "U3.D"
+            }
+          ],
+          "VCC": [
+            {
+              "id": "root/line[0]/CB/1",
+              "name": "A",
+              "nc": false,
+              "pad": 1,
+              "part": "CB",
+              "terminal": "CB.1"
+            },
+            {
+              "id": "root/line[0]/U3/8",
+              "name": "VCC",
+              "nc": false,
+              "pad": 8,
+              "part": "U3",
+              "terminal": "U3.VCC"
+            }
+          ]
+        }
+      },
+      "digital/SWD": {
+        "parts": {
+          "J2": "TSW-103-07-G-D"
+        },
+        "ports": {
+          "GND": [
+            {
+              "id": "root/debug[0]/J2/2",
+              "name": "P2",
+              "nc": false,
+              "pad": 2,
+              "part": "J2",
+              "terminal": "J2.2"
+            },
+            {
+              "id": "root/debug[0]/J2/6",
+              "name": "P6",
+              "nc": false,
+              "pad": 6,
+              "part": "J2",
+              "terminal": "J2.6"
+            }
+          ],
+          "NRST": [
+            {
+              "id": "root/debug[0]/J2/5",
+              "name": "P5",
+              "nc": false,
+              "pad": 5,
+              "part": "J2",
+              "terminal": "J2.5"
+            }
+          ],
+          "SWCLK": [
+            {
+              "id": "root/debug[0]/J2/4",
+              "name": "P4",
+              "nc": false,
+              "pad": 4,
+              "part": "J2",
+              "terminal": "J2.4"
+            }
+          ],
+          "SWDIO": [
+            {
+              "id": "root/debug[0]/J2/3",
+              "name": "P3",
+              "nc": false,
+              "pad": 3,
+              "part": "J2",
+              "terminal": "J2.3"
+            }
+          ],
+          "VCC": [
+            {
+              "id": "root/debug[0]/J2/1",
+              "name": "P1",
+              "nc": false,
+              "pad": 1,
+              "part": "J2",
+              "terminal": "J2.1"
+            }
+          ]
+        }
+      },
+      "digital/boot": {
+        "parts": {
+          "R2": "CRCW080510K0FKEA",
+          "R3": "CRCW080510K0FKEA"
+        },
+        "ports": {
+          "BOOT0": [
+            {
+              "id": "root/start[0]/R2/1",
+              "name": "A",
+              "nc": false,
+              "pad": 1,
+              "part": "R2",
+              "terminal": "R2.1"
+            }
+          ],
+          "BOOT1": [
+            {
+              "id": "root/start[0]/R3/1",
+              "name": "A",
+              "nc": false,
+              "pad": 1,
+              "part": "R3",
+              "terminal": "R3.1"
+            }
+          ],
+          "GND": [
+            {
+              "id": "root/start[0]/R2/2",
+              "name": "B",
+              "nc": false,
+              "pad": 2,
+              "part": "R2",
+              "terminal": "R2.2"
+            },
+            {
+              "id": "root/start[0]/R3/2",
+              "name": "B",
+              "nc": false,
+              "pad": 2,
+              "part": "R3",
+              "terminal": "R3.2"
+            }
+          ]
+        }
+      },
+      "digital/core": {
+        "parts": {
+          "C1": "C2012X7R2A104K125AA",
+          "C2": "C2012X7R2A104K125AA",
+          "C3": "C2012X7R2A104K125AA",
+          "C4": "C2012X7R2A104K125AA",
+          "C5": "C2012X7R2A104K125AA",
+          "C6": "C2012X7R1C105K125AA",
+          "C7": "C2012X5R1A106K085AB",
+          "U1": "STM32F103C8T6"
+        },
+        "ports": {
+          "-": [
+            {
+              "id": "root/cpu[0]/U1/10",
+              "name": "PA0",
+              "nc": true,
+              "pad": 10,
+              "part": "U1",
+              "terminal": "U1.PA0"
+            },
+            {
+              "id": "root/cpu[0]/U1/11",
+              "name": "PA1",
+              "nc": true,
+              "pad": 11,
+              "part": "U1",
+              "terminal": "U1.PA1"
+            },
+            {
+              "id": "root/cpu[0]/U1/32",
+              "name": "PA11",
+              "nc": true,
+              "pad": 32,
+              "part": "U1",
+              "terminal": "U1.PA11"
+            },
+            {
+              "id": "root/cpu[0]/U1/33",
+              "name": "PA12",
+              "nc": true,
+              "pad": 33,
+              "part": "U1",
+              "terminal": "U1.PA12"
+            },
+            {
+              "id": "root/cpu[0]/U1/38",
+              "name": "PA15",
+              "nc": true,
+              "pad": 38,
+              "part": "U1",
+              "terminal": "U1.PA15"
+            },
+            {
+              "id": "root/cpu[0]/U1/14",
+              "name": "PA4",
+              "nc": true,
+              "pad": 14,
+              "part": "U1",
+              "terminal": "U1.PA4"
+            },
+            {
+              "id": "root/cpu[0]/U1/15",
+              "name": "PA5",
+              "nc": true,
+              "pad": 15,
+              "part": "U1",
+              "terminal": "U1.PA5"
+            },
+            {
+              "id": "root/cpu[0]/U1/16",
+              "name": "PA6",
+              "nc": true,
+              "pad": 16,
+              "part": "U1",
+              "terminal": "U1.PA6"
+            },
+            {
+              "id": "root/cpu[0]/U1/17",
+              "name": "PA7",
+              "nc": true,
+              "pad": 17,
+              "part": "U1",
+              "terminal": "U1.PA7"
+            },
+            {
+              "id": "root/cpu[0]/U1/29",
+              "name": "PA8",
+              "nc": true,
+              "pad": 29,
+              "part": "U1",
+              "terminal": "U1.PA8"
+            },
+            {
+              "id": "root/cpu[0]/U1/21",
+              "name": "PB10",
+              "nc": true,
+              "pad": 21,
+              "part": "U1",
+              "terminal": "U1.PB10"
+            },
+            {
+              "id": "root/cpu[0]/U1/22",
+              "name": "PB11",
+              "nc": true,
+              "pad": 22,
+              "part": "U1",
+              "terminal": "U1.PB11"
+            },
+            {
+              "id": "root/cpu[0]/U1/25",
+              "name": "PB12",
+              "nc": true,
+              "pad": 25,
+              "part": "U1",
+              "terminal": "U1.PB12"
+            },
+            {
+              "id": "root/cpu[0]/U1/26",
+              "name": "PB13",
+              "nc": true,
+              "pad": 26,
+              "part": "U1",
+              "terminal": "U1.PB13"
+            },
+            {
+              "id": "root/cpu[0]/U1/27",
+              "name": "PB14",
+              "nc": true,
+              "pad": 27,
+              "part": "U1",
+              "terminal": "U1.PB14"
+            },
+            {
+              "id": "root/cpu[0]/U1/28",
+              "name": "PB15",
+              "nc": true,
+              "pad": 28,
+              "part": "U1",
+              "terminal": "U1.PB15"
+            },
+            {
+              "id": "root/cpu[0]/U1/39",
+              "name": "PB3",
+              "nc": true,
+              "pad": 39,
+              "part": "U1",
+              "terminal": "U1.PB3"
+            },
+            {
+              "id": "root/cpu[0]/U1/40",
+              "name": "PB4",
+              "nc": true,
+              "pad": 40,
+              "part": "U1",
+              "terminal": "U1.PB4"
+            },
+            {
+              "id": "root/cpu[0]/U1/41",
+              "name": "PB5",
+              "nc": true,
+              "pad": 41,
+              "part": "U1",
+              "terminal": "U1.PB5"
+            },
+            {
+              "id": "root/cpu[0]/U1/42",
+              "name": "PB6",
+              "nc": true,
+              "pad": 42,
+              "part": "U1",
+              "terminal": "U1.PB6"
+            },
+            {
+              "id": "root/cpu[0]/U1/43",
+              "name": "PB7",
+              "nc": true,
+              "pad": 43,
+              "part": "U1",
+              "terminal": "U1.PB7"
+            },
+            {
+              "id": "root/cpu[0]/U1/45",
+              "name": "PB8",
+              "nc": true,
+              "pad": 45,
+              "part": "U1",
+              "terminal": "U1.PB8"
+            },
+            {
+              "id": "root/cpu[0]/U1/46",
+              "name": "PB9",
+              "nc": true,
+              "pad": 46,
+              "part": "U1",
+              "terminal": "U1.PB9"
+            },
+            {
+              "id": "root/cpu[0]/U1/2",
+              "name": "PC13",
+              "nc": true,
+              "pad": 2,
+              "part": "U1",
+              "terminal": "U1.PC13"
+            },
+            {
+              "id": "root/cpu[0]/U1/3",
+              "name": "PC14",
+              "nc": true,
+              "pad": 3,
+              "part": "U1",
+              "terminal": "U1.PC14"
+            },
+            {
+              "id": "root/cpu[0]/U1/4",
+              "name": "PC15",
+              "nc": true,
+              "pad": 4,
+              "part": "U1",
+              "terminal": "U1.PC15"
+            },
+            {
+              "id": "root/cpu[0]/U1/5",
+              "name": "PD0",
+              "nc": true,
+              "pad": 5,
+              "part": "U1",
+              "terminal": "U1.PD0"
+            },
+            {
+              "id": "root/cpu[0]/U1/6",
+              "name": "PD1",
+              "nc": true,
+              "pad": 6,
+              "part": "U1",
+              "terminal": "U1.PD1"
+            }
+          ],
+          "BOOT0": [
+            {
+              "id": "root/cpu[0]/U1/44",
+              "name": "BOOT0",
+              "nc": false,
+              "pad": 44,
+              "part": "U1",
+              "terminal": "U1.BOOT0"
+            }
+          ],
+          "BOOT1": [
+            {
+              "id": "root/cpu[0]/U1/20",
+              "name": "PB2",
+              "nc": false,
+              "pad": 20,
+              "part": "U1",
+              "terminal": "U1.PB2"
+            }
+          ],
+          "DIR": [
+            {
+              "id": "root/cpu[0]/U1/19",
+              "name": "PB1",
+              "nc": false,
+              "pad": 19,
+              "part": "U1",
+              "terminal": "U1.PB1"
+            }
+          ],
+          "GND": [
+            {
+              "id": "root/cpu[0]/C1/2",
+              "name": "B",
+              "nc": false,
+              "pad": 2,
+              "part": "C1",
+              "terminal": "C1.2"
+            },
+            {
+              "id": "root/cpu[0]/C2/2",
+              "name": "B",
+              "nc": false,
+              "pad": 2,
+              "part": "C2",
+              "terminal": "C2.2"
+            },
+            {
+              "id": "root/cpu[0]/C3/2",
+              "name": "B",
+              "nc": false,
+              "pad": 2,
+              "part": "C3",
+              "terminal": "C3.2"
+            },
+            {
+              "id": "root/cpu[0]/C4/2",
+              "name": "B",
+              "nc": false,
+              "pad": 2,
+              "part": "C4",
+              "terminal": "C4.2"
+            },
+            {
+              "id": "root/cpu[0]/C5/2",
+              "name": "B",
+              "nc": false,
+              "pad": 2,
+              "part": "C5",
+              "terminal": "C5.2"
+            },
+            {
+              "id": "root/cpu[0]/C6/2",
+              "name": "B",
+              "nc": false,
+              "pad": 2,
+              "part": "C6",
+              "terminal": "C6.2"
+            },
+            {
+              "id": "root/cpu[0]/C7/2",
+              "name": "B",
+              "nc": false,
+              "pad": 2,
+              "part": "C7",
+              "terminal": "C7.2"
+            },
+            {
+              "id": "root/cpu[0]/U1/8",
+              "name": "VSSA",
+              "nc": false,
+              "pad": 8,
+              "part": "U1",
+              "terminal": "U1.VSSA"
+            },
+            {
+              "id": "root/cpu[0]/U1/23",
+              "name": "VSS_1",
+              "nc": false,
+              "pad": 23,
+              "part": "U1",
+              "terminal": "U1.VSS_1"
+            },
+            {
+              "id": "root/cpu[0]/U1/35",
+              "name": "VSS_2",
+              "nc": false,
+              "pad": 35,
+              "part": "U1",
+              "terminal": "U1.VSS_2"
+            },
+            {
+              "id": "root/cpu[0]/U1/47",
+              "name": "VSS_3",
+              "nc": false,
+              "pad": 47,
+              "part": "U1",
+              "terminal": "U1.VSS_3"
+            }
+          ],
+          "NRST": [
+            {
+              "id": "root/cpu[0]/U1/7",
+              "name": "NRST",
+              "nc": false,
+              "pad": 7,
+              "part": "U1",
+              "terminal": "U1.NRST"
+            }
+          ],
+          "RUN": [
+            {
+              "id": "root/cpu[0]/U1/18",
+              "name": "PB0",
+              "nc": false,
+              "pad": 18,
+              "part": "U1",
+              "terminal": "U1.PB0"
+            }
+          ],
+          "RX": [
+            {
+              "id": "root/cpu[0]/U1/31",
+              "name": "PA10",
+              "nc": false,
+              "pad": 31,
+              "part": "U1",
+              "terminal": "U1.PA10"
+            }
+          ],
+          "RX2": [
+            {
+              "id": "root/cpu[0]/U1/13",
+              "name": "PA3",
+              "nc": false,
+              "pad": 13,
+              "part": "U1",
+              "terminal": "U1.PA3"
+            }
+          ],
+          "SWCLK": [
+            {
+              "id": "root/cpu[0]/U1/37",
+              "name": "PA14",
+              "nc": false,
+              "pad": 37,
+              "part": "U1",
+              "terminal": "U1.PA14"
+            }
+          ],
+          "SWDIO": [
+            {
+              "id": "root/cpu[0]/U1/34",
+              "name": "PA13",
+              "nc": false,
+              "pad": 34,
+              "part": "U1",
+              "terminal": "U1.PA13"
+            }
+          ],
+          "TX": [
+            {
+              "id": "root/cpu[0]/U1/30",
+              "name": "PA9",
+              "nc": false,
+              "pad": 30,
+              "part": "U1",
+              "terminal": "U1.PA9"
+            }
+          ],
+          "TX2": [
+            {
+              "id": "root/cpu[0]/U1/12",
+              "name": "PA2",
+              "nc": false,
+              "pad": 12,
+              "part": "U1",
+              "terminal": "U1.PA2"
+            }
+          ],
+          "VCC": [
+            {
+              "id": "root/cpu[0]/C1/1",
+              "name": "A",
+              "nc": false,
+              "pad": 1,
+              "part": "C1",
+              "terminal": "C1.1"
+            },
+            {
+              "id": "root/cpu[0]/C2/1",
+              "name": "A",
+              "nc": false,
+              "pad": 1,
+              "part": "C2",
+              "terminal": "C2.1"
+            },
+            {
+              "id": "root/cpu[0]/C3/1",
+              "name": "A",
+              "nc": false,
+              "pad": 1,
+              "part": "C3",
+              "terminal": "C3.1"
+            },
+            {
+              "id": "root/cpu[0]/C4/1",
+              "name": "A",
+              "nc": false,
+              "pad": 1,
+              "part": "C4",
+              "terminal": "C4.1"
+            },
+            {
+              "id": "root/cpu[0]/C5/1",
+              "name": "A",
+              "nc": false,
+              "pad": 1,
+              "part": "C5",
+              "terminal": "C5.1"
+            },
+            {
+              "id": "root/cpu[0]/C6/1",
+              "name": "A",
+              "nc": false,
+              "pad": 1,
+              "part": "C6",
+              "terminal": "C6.1"
+            },
+            {
+              "id": "root/cpu[0]/C7/1",
+              "name": "A",
+              "nc": false,
+              "pad": 1,
+              "part": "C7",
+              "terminal": "C7.1"
+            },
+            {
+              "id": "root/cpu[0]/U1/1",
+              "name": "VBAT",
+              "nc": false,
+              "pad": 1,
+              "part": "U1",
+              "terminal": "U1.VBAT"
+            },
+            {
+              "id": "root/cpu[0]/U1/9",
+              "name": "VDDA",
+              "nc": false,
+              "pad": 9,
+              "part": "U1",
+              "terminal": "U1.VDDA"
+            },
+            {
+              "id": "root/cpu[0]/U1/24",
+              "name": "VDD_1",
+              "nc": false,
+              "pad": 24,
+              "part": "U1",
+              "terminal": "U1.VDD_1"
+            },
+            {
+              "id": "root/cpu[0]/U1/36",
+              "name": "VDD_2",
+              "nc": false,
+              "pad": 36,
+              "part": "U1",
+              "terminal": "U1.VDD_2"
+            },
+            {
+              "id": "root/cpu[0]/U1/48",
+              "name": "VDD_3",
+              "nc": false,
+              "pad": 48,
+              "part": "U1",
+              "terminal": "U1.VDD_3"
+            }
+          ]
+        }
+      },
+      "digital/indicator": {
+        "parts": {
+          "D2": "APT2012SRCPRV",
+          "R5": "CRCW08051K00FKEA"
+        },
+        "ports": {
+          "LED1": [
+            {
+              "id": "root/lamp1[0]/D2/2",
+              "name": "A",
+              "nc": false,
+              "pad": 2,
+              "part": "D2",
+              "terminal": "D2.2"
+            },
+            {
+              "id": "root/lamp1[0]/R5/2",
+              "name": "B",
+              "nc": false,
+              "pad": 2,
+              "part": "R5",
+              "terminal": "R5.2"
+            }
+          ],
+          "RUN": [
+            {
+              "id": "root/lamp1[0]/D2/1",
+              "name": "K",
+              "nc": false,
+              "pad": 1,
+              "part": "D2",
+              "terminal": "D2.1"
+            }
+          ],
+          "VCC": [
+            {
+              "id": "root/lamp1[0]/R5/1",
+              "name": "A",
+              "nc": false,
+              "pad": 1,
+              "part": "R5",
+              "terminal": "R5.1"
+            }
+          ]
+        }
+      },
+      "digital/reset": {
+        "parts": {
+          "C8": "C2012X7R2A104K125AA",
+          "R1": "CRCW080510K0FKEA",
+          "S1": "B3U-1000P"
+        },
+        "ports": {
+          "GND": [
+            {
+              "id": "root/reset[0]/C8/2",
+              "name": "B",
+              "nc": false,
+              "pad": 2,
+              "part": "C8",
+              "terminal": "C8.2"
+            },
+            {
+              "id": "root/reset[0]/S1/2",
+              "name": "B",
+              "nc": false,
+              "pad": 2,
+              "part": "S1",
+              "terminal": "S1.2"
+            }
+          ],
+          "NRST": [
+            {
+              "id": "root/reset[0]/C8/1",
+              "name": "A",
+              "nc": false,
+              "pad": 1,
+              "part": "C8",
+              "terminal": "C8.1"
+            },
+            {
+              "id": "root/reset[0]/R1/2",
+              "name": "B",
+              "nc": false,
+              "pad": 2,
+              "part": "R1",
+              "terminal": "R1.2"
+            },
+            {
+              "id": "root/reset[0]/S1/1",
+              "name": "A",
+              "nc": false,
+              "pad": 1,
+              "part": "S1",
+              "terminal": "S1.1"
+            }
+          ],
+          "VCC": [
+            {
+              "id": "root/reset[0]/R1/1",
+              "name": "A",
+              "nc": false,
+              "pad": 1,
+              "part": "R1",
+              "terminal": "R1.1"
+            }
+          ]
+        }
+      },
+      "power/indicator": {
+        "parts": {
+          "D1": "APT2012SRCPRV",
+          "R4": "CRCW08051K00FKEA"
+        },
+        "ports": {
+          "GND": [
+            {
+              "id": "root/lamp0[0]/D1/1",
+              "name": "K",
+              "nc": false,
+              "pad": 1,
+              "part": "D1",
+              "terminal": "D1.1"
+            }
+          ],
+          "LED0": [
+            {
+              "id": "root/lamp0[0]/D1/2",
+              "name": "A",
+              "nc": false,
+              "pad": 2,
+              "part": "D1",
+              "terminal": "D1.2"
+            },
+            {
+              "id": "root/lamp0[0]/R4/2",
+              "name": "B",
+              "nc": false,
+              "pad": 2,
+              "part": "R4",
+              "terminal": "R4.2"
+            }
+          ],
+          "VCC": [
+            {
+              "id": "root/lamp0[0]/R4/1",
+              "name": "A",
+              "nc": false,
+              "pad": 1,
+              "part": "R4",
+              "terminal": "R4.1"
+            }
+          ]
+        }
+      },
+      "power/regulator": {
+        "parts": {
+          "CP": "C2012X7R1C225K085AB",
+          "CQ": "C2012X7R1C225K085AB",
+          "J1": "TSW-102-07-G-D",
+          "U2": "TLV75533PDBVR"
+        },
+        "ports": {
+          "-": [
+            {
+              "id": "root/inlet[0]/J1/3",
+              "name": "P3",
+              "nc": true,
+              "pad": 3,
+              "part": "J1",
+              "terminal": "J1.3"
+            },
+            {
+              "id": "root/supply[0]/U2/4",
+              "name": "NC",
+              "nc": true,
+              "pad": 4,
+              "part": "U2",
+              "terminal": "U2.NC"
+            }
+          ],
+          "GND": [
+            {
+              "id": "root/supply[0]/CP/2",
+              "name": "B",
+              "nc": false,
+              "pad": 2,
+              "part": "CP",
+              "terminal": "CP.2"
+            },
+            {
+              "id": "root/supply[0]/CQ/2",
+              "name": "B",
+              "nc": false,
+              "pad": 2,
+              "part": "CQ",
+              "terminal": "CQ.2"
+            },
+            {
+              "id": "root/inlet[0]/J1/2",
+              "name": "P2",
+              "nc": false,
+              "pad": 2,
+              "part": "J1",
+              "terminal": "J1.2"
+            },
+            {
+              "id": "root/inlet[0]/J1/4",
+              "name": "P4",
+              "nc": false,
+              "pad": 4,
+              "part": "J1",
+              "terminal": "J1.4"
+            },
+            {
+              "id": "root/supply[0]/U2/2",
+              "name": "GND",
+              "nc": false,
+              "pad": 2,
+              "part": "U2",
+              "terminal": "U2.GND"
+            }
+          ],
+          "VCC": [
+            {
+              "id": "root/supply[0]/CQ/1",
+              "name": "A",
+              "nc": false,
+              "pad": 1,
+              "part": "CQ",
+              "terminal": "CQ.1"
+            },
+            {
+              "id": "root/supply[0]/U2/5",
+              "name": "OUT",
+              "nc": false,
+              "pad": 5,
+              "part": "U2",
+              "terminal": "U2.OUT"
+            }
+          ],
+          "VIN": [
+            {
+              "id": "root/supply[0]/CP/1",
+              "name": "A",
+              "nc": false,
+              "pad": 1,
+              "part": "CP",
+              "terminal": "CP.1"
+            },
+            {
+              "id": "root/inlet[0]/J1/1",
+              "name": "P1",
+              "nc": false,
+              "pad": 1,
+              "part": "J1",
+              "terminal": "J1.1"
+            },
+            {
+              "id": "root/supply[0]/U2/3",
+              "name": "EN",
+              "nc": false,
+              "pad": 3,
+              "part": "U2",
+              "terminal": "U2.EN"
+            },
+            {
+              "id": "root/supply[0]/U2/1",
+              "name": "IN",
+              "nc": false,
+              "pad": 1,
+              "part": "U2",
+              "terminal": "U2.IN"
+            }
+          ]
+        }
+      },
+      "root/aux[0]": {
+        "parts": {
+          "JU": "TSW-102-07-G-D"
+        },
+        "ports": {
+          "GND": [
+            {
+              "id": "root/aux[0]/JU/3",
+              "name": "P3",
+              "nc": false,
+              "pad": 3,
+              "part": "JU",
+              "terminal": "JU.3"
+            },
+            {
+              "id": "root/aux[0]/JU/4",
+              "name": "P4",
+              "nc": false,
+              "pad": 4,
+              "part": "JU",
+              "terminal": "JU.4"
+            }
+          ],
+          "RX2": [
+            {
+              "id": "root/aux[0]/JU/2",
+              "name": "P2",
+              "nc": false,
+              "pad": 2,
+              "part": "JU",
+              "terminal": "JU.2"
+            }
+          ],
+          "TX2": [
+            {
+              "id": "root/aux[0]/JU/1",
+              "name": "P1",
+              "nc": false,
+              "pad": 1,
+              "part": "JU",
+              "terminal": "JU.1"
+            }
+          ]
+        }
+      }
+    },
+    "nc": 30,
+    "owner": {
+      "C1": "digital/core",
+      "C2": "digital/core",
+      "C3": "digital/core",
+      "C4": "digital/core",
+      "C5": "digital/core",
+      "C6": "digital/core",
+      "C7": "digital/core",
+      "C8": "digital/reset",
+      "CB": "digital/RS485",
+      "CP": "power/regulator",
+      "CQ": "power/regulator",
+      "D1": "power/indicator",
+      "D2": "digital/indicator",
+      "J1": "power/regulator",
+      "J2": "digital/SWD",
+      "J3": "digital/RS485",
+      "JU": "root/aux[0]",
+      "R1": "digital/reset",
+      "R2": "digital/boot",
+      "R3": "digital/boot",
+      "R4": "power/indicator",
+      "R5": "digital/indicator",
+      "R6": "digital/RS485",
+      "S1": "digital/reset",
+      "U1": "digital/core",
+      "U2": "power/regulator",
+      "U3": "digital/RS485"
+    },
+    "port_schema": "endpoints/2",
+    "test": [
+      "VIN",
+      "GND",
+      "VCC",
+      "NRST",
+      "TX",
+      "RX",
+      "TX2",
+      "RX2"
+    ]
+  },
+  "manufacturing": {
+    "cost_conversion_micro_usd": 62125000,
+    "dfa": {
+      "checks": 521,
+      "counts": {
+        "unknown": 6,
+        "warning": 1
+      },
+      "worst_um": [
+        "assembly_gap",
+        750
+      ]
+    },
+    "dfm": {
+      "checks": 26463,
+      "counts": {
+        "unknown": 3
+      },
+      "worst_um": [
+        "mask_bridge",
+        0
+      ]
+    },
+    "dft": {
+      "accessible": 8,
+      "coverage_ppm": 1000000,
+      "electrical_coverage": null,
+      "functional": null,
+      "network_count": 18,
+      "new_pad_bbox_um2": 11520000,
+      "point_count": 8,
+      "required": 8,
+      "structural": null
+    },
+    "elapsed_us": 47086,
+    "factory_review_required": true,
+    "first": {
+      "actual": null,
+      "at_um": null,
+      "auto": false,
+      "impact": "board",
+      "layer": null,
+      "margin": null,
+      "net": null,
+      "object": null,
+      "repair": "specify surface finish",
+      "required": null,
+      "rule": "finish",
+      "severity": "unknown",
+      "source": "profile.json#/source + rules-011"
+    },
+    "hardware_verified": false,
+    "package": {
+      "cam_verified": false,
+      "files": 42,
+      "status": "candidate"
+    },
+    "panel": {
+      "count": 1,
+      "production": 1,
+      "size": [
+        84000,
+        64000
+      ]
+    },
+    "primitives": 2161,
+    "profile": "economy",
+    "repairable": 0,
+    "reuse_base": false,
+    "reuse_copper": false,
+    "status": "review_required",
+    "version": "2026.12.13.1"
+  },
+  "net": {
+    "bom": {
+      "C1": {
+        "mpn": "C2012X7R2A104K125AA",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+        "zone": "local"
+      },
+      "C2": {
+        "mpn": "C2012X7R2A104K125AA",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+        "zone": "local"
+      },
+      "C3": {
+        "mpn": "C2012X7R2A104K125AA",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+        "zone": "local"
+      },
+      "C4": {
+        "mpn": "C2012X7R2A104K125AA",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+        "zone": "local"
+      },
+      "C5": {
+        "mpn": "C2012X7R2A104K125AA",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+        "zone": "local"
+      },
+      "C6": {
+        "mpn": "C2012X7R1C105K125AA",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "433e841f17fadec17b18d9691b85f0fc9da0c4f427ff8ea02980c085b359c4f5",
+        "zone": "local"
+      },
+      "C7": {
+        "mpn": "C2012X5R1A106K085AB",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "e9624736595b6778b678b570bc188bd26c5b5134b666737ab8acdb555d78f55a",
+        "zone": "local"
+      },
+      "C8": {
+        "mpn": "C2012X7R2A104K125AA",
+        "pins": {
+          "A": {
+            "net": "NRST",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+        "zone": "local"
+      },
+      "CB": {
+        "mpn": "C2012X7R2A104K125AA",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+        "zone": "local"
+      },
+      "CP": {
+        "mpn": "C2012X7R1C225K085AB",
+        "pins": {
+          "A": {
+            "net": "VIN",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "55e93ab77b11c5007bbd0b947f82a9f1a5edce2ae97983e8e34573743464c5df",
+        "zone": "local"
+      },
+      "CQ": {
+        "mpn": "C2012X7R1C225K085AB",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "55e93ab77b11c5007bbd0b947f82a9f1a5edce2ae97983e8e34573743464c5df",
+        "zone": "local"
+      },
+      "D1": {
+        "mpn": "APT2012SRCPRV",
+        "pins": {
+          "A": {
+            "net": "LED0",
+            "pad": 2
+          },
+          "K": {
+            "net": "GND",
+            "pad": 1
+          }
+        },
+        "sha256": "2ecd4f61761345a1ef2802bf1a6b2e1290d684ce9185ecab27edd5d3ff78a4bb",
+        "zone": "debug"
+      },
+      "D2": {
+        "mpn": "APT2012SRCPRV",
+        "pins": {
+          "A": {
+            "net": "LED1",
+            "pad": 2
+          },
+          "K": {
+            "net": "RUN",
+            "pad": 1
+          }
+        },
+        "sha256": "2ecd4f61761345a1ef2802bf1a6b2e1290d684ce9185ecab27edd5d3ff78a4bb",
+        "zone": "debug"
+      },
+      "J1": {
+        "mpn": "TSW-102-07-G-D",
+        "pins": {
+          "P1": {
+            "net": "VIN",
+            "pad": 1
+          },
+          "P2": {
+            "net": "GND",
+            "pad": 2
+          },
+          "P3": {
+            "net": "-",
+            "pad": 3
+          },
+          "P4": {
+            "net": "GND",
+            "pad": 4
+          }
+        },
+        "sha256": "5138deb2ef4ddfca37e1526c4c701113dcae2e6c59755d6cf514823726203aee",
+        "zone": "supply"
+      },
+      "J2": {
+        "mpn": "TSW-103-07-G-D",
+        "pins": {
+          "P1": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "P2": {
+            "net": "GND",
+            "pad": 2
+          },
+          "P3": {
+            "net": "SWDIO",
+            "pad": 3
+          },
+          "P4": {
+            "net": "SWCLK",
+            "pad": 4
+          },
+          "P5": {
+            "net": "NRST",
+            "pad": 5
+          },
+          "P6": {
+            "net": "GND",
+            "pad": 6
+          }
+        },
+        "sha256": "7ef858ea86beb79ff9fe9dd36f509dcb24853bf50fa76ea2d76c9b1a54baf5b0",
+        "zone": "debug"
+      },
+      "J3": {
+        "mpn": "TSW-102-07-G-D",
+        "pins": {
+          "P1": {
+            "net": "A",
+            "pad": 1
+          },
+          "P2": {
+            "net": "B",
+            "pad": 2
+          },
+          "P3": {
+            "net": "GND",
+            "pad": 3
+          },
+          "P4": {
+            "net": "GND",
+            "pad": 4
+          }
+        },
+        "sha256": "5138deb2ef4ddfca37e1526c4c701113dcae2e6c59755d6cf514823726203aee",
+        "zone": "bus_edge"
+      },
+      "JU": {
+        "mpn": "TSW-102-07-G-D",
+        "pins": {
+          "P1": {
+            "net": "TX2",
+            "pad": 1
+          },
+          "P2": {
+            "net": "RX2",
+            "pad": 2
+          },
+          "P3": {
+            "net": "GND",
+            "pad": 3
+          },
+          "P4": {
+            "net": "GND",
+            "pad": 4
+          }
+        },
+        "sha256": "5138deb2ef4ddfca37e1526c4c701113dcae2e6c59755d6cf514823726203aee",
+        "zone": "debug"
+      },
+      "R1": {
+        "mpn": "CRCW080510K0FKEA",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "NRST",
+            "pad": 2
+          }
+        },
+        "sha256": "9738aeb46aea45603a95737652121eeba4c5a0b1ef9331e618ae2b29a3eaea40",
+        "zone": "mcu"
+      },
+      "R2": {
+        "mpn": "CRCW080510K0FKEA",
+        "pins": {
+          "A": {
+            "net": "BOOT0",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "9738aeb46aea45603a95737652121eeba4c5a0b1ef9331e618ae2b29a3eaea40",
+        "zone": "mcu"
+      },
+      "R3": {
+        "mpn": "CRCW080510K0FKEA",
+        "pins": {
+          "A": {
+            "net": "BOOT1",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "9738aeb46aea45603a95737652121eeba4c5a0b1ef9331e618ae2b29a3eaea40",
+        "zone": "mcu"
+      },
+      "R4": {
+        "mpn": "CRCW08051K00FKEA",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "LED0",
+            "pad": 2
+          }
+        },
+        "sha256": "cadc314ec545e1706dec047d2359ef7c48c3ecf2caea6a3b43f7daa36f4d1ca4",
+        "zone": "debug"
+      },
+      "R5": {
+        "mpn": "CRCW08051K00FKEA",
+        "pins": {
+          "A": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "B": {
+            "net": "LED1",
+            "pad": 2
+          }
+        },
+        "sha256": "cadc314ec545e1706dec047d2359ef7c48c3ecf2caea6a3b43f7daa36f4d1ca4",
+        "zone": "debug"
+      },
+      "R6": {
+        "mpn": "CRCW080510K0FKEA",
+        "pins": {
+          "A": {
+            "net": "DIR",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "9738aeb46aea45603a95737652121eeba4c5a0b1ef9331e618ae2b29a3eaea40",
+        "zone": "bus"
+      },
+      "S1": {
+        "mpn": "B3U-1000P",
+        "pins": {
+          "A": {
+            "net": "NRST",
+            "pad": 1
+          },
+          "B": {
+            "net": "GND",
+            "pad": 2
+          }
+        },
+        "sha256": "4871f5c594525b8201b5704540dc60be45bd766e7f8710b8d5db5459306731c0",
+        "zone": "debug"
+      },
+      "U1": {
+        "mpn": "STM32F103C8T6",
+        "pins": {
+          "BOOT0": {
+            "net": "BOOT0",
+            "pad": 44
+          },
+          "NRST": {
+            "net": "NRST",
+            "pad": 7
+          },
+          "PA0": {
+            "net": "-",
+            "pad": 10
+          },
+          "PA1": {
+            "net": "-",
+            "pad": 11
+          },
+          "PA10": {
+            "net": "RX",
+            "pad": 31
+          },
+          "PA11": {
+            "net": "-",
+            "pad": 32
+          },
+          "PA12": {
+            "net": "-",
+            "pad": 33
+          },
+          "PA13": {
+            "net": "SWDIO",
+            "pad": 34
+          },
+          "PA14": {
+            "net": "SWCLK",
+            "pad": 37
+          },
+          "PA15": {
+            "net": "-",
+            "pad": 38
+          },
+          "PA2": {
+            "net": "TX2",
+            "pad": 12
+          },
+          "PA3": {
+            "net": "RX2",
+            "pad": 13
+          },
+          "PA4": {
+            "net": "-",
+            "pad": 14
+          },
+          "PA5": {
+            "net": "-",
+            "pad": 15
+          },
+          "PA6": {
+            "net": "-",
+            "pad": 16
+          },
+          "PA7": {
+            "net": "-",
+            "pad": 17
+          },
+          "PA8": {
+            "net": "-",
+            "pad": 29
+          },
+          "PA9": {
+            "net": "TX",
+            "pad": 30
+          },
+          "PB0": {
+            "net": "RUN",
+            "pad": 18
+          },
+          "PB1": {
+            "net": "DIR",
+            "pad": 19
+          },
+          "PB10": {
+            "net": "-",
+            "pad": 21
+          },
+          "PB11": {
+            "net": "-",
+            "pad": 22
+          },
+          "PB12": {
+            "net": "-",
+            "pad": 25
+          },
+          "PB13": {
+            "net": "-",
+            "pad": 26
+          },
+          "PB14": {
+            "net": "-",
+            "pad": 27
+          },
+          "PB15": {
+            "net": "-",
+            "pad": 28
+          },
+          "PB2": {
+            "net": "BOOT1",
+            "pad": 20
+          },
+          "PB3": {
+            "net": "-",
+            "pad": 39
+          },
+          "PB4": {
+            "net": "-",
+            "pad": 40
+          },
+          "PB5": {
+            "net": "-",
+            "pad": 41
+          },
+          "PB6": {
+            "net": "-",
+            "pad": 42
+          },
+          "PB7": {
+            "net": "-",
+            "pad": 43
+          },
+          "PB8": {
+            "net": "-",
+            "pad": 45
+          },
+          "PB9": {
+            "net": "-",
+            "pad": 46
+          },
+          "PC13": {
+            "net": "-",
+            "pad": 2
+          },
+          "PC14": {
+            "net": "-",
+            "pad": 3
+          },
+          "PC15": {
+            "net": "-",
+            "pad": 4
+          },
+          "PD0": {
+            "net": "-",
+            "pad": 5
+          },
+          "PD1": {
+            "net": "-",
+            "pad": 6
+          },
+          "VBAT": {
+            "net": "VCC",
+            "pad": 1
+          },
+          "VDDA": {
+            "net": "VCC",
+            "pad": 9
+          },
+          "VDD_1": {
+            "net": "VCC",
+            "pad": 24
+          },
+          "VDD_2": {
+            "net": "VCC",
+            "pad": 36
+          },
+          "VDD_3": {
+            "net": "VCC",
+            "pad": 48
+          },
+          "VSSA": {
+            "net": "GND",
+            "pad": 8
+          },
+          "VSS_1": {
+            "net": "GND",
+            "pad": 23
+          },
+          "VSS_2": {
+            "net": "GND",
+            "pad": 35
+          },
+          "VSS_3": {
+            "net": "GND",
+            "pad": 47
+          }
+        },
+        "sha256": "357348162056e20443acbdb54ef93fcc37068e1cf75c57e61836e585d747e4f9",
+        "zone": "mcu"
+      },
+      "U2": {
+        "mpn": "TLV75533PDBVR",
+        "pins": {
+          "EN": {
+            "net": "VIN",
+            "pad": 3
+          },
+          "GND": {
+            "net": "GND",
+            "pad": 2
+          },
+          "IN": {
+            "net": "VIN",
+            "pad": 1
+          },
+          "NC": {
+            "net": "-",
+            "pad": 4
+          },
+          "OUT": {
+            "net": "VCC",
+            "pad": 5
+          }
+        },
+        "sha256": "ff0ce47fca8ab37c609fd89529892d42c464975b240ed219a7588bcc689b504c",
+        "zone": "supply"
+      },
+      "U3": {
+        "mpn": "THVD1410DR",
+        "pins": {
+          "A": {
+            "net": "A",
+            "pad": 6
+          },
+          "B": {
+            "net": "B",
+            "pad": 7
+          },
+          "D": {
+            "net": "TX",
+            "pad": 4
+          },
+          "DE": {
+            "net": "DIR",
+            "pad": 3
+          },
+          "GND": {
+            "net": "GND",
+            "pad": 5
+          },
+          "R": {
+            "net": "RX",
+            "pad": 1
+          },
+          "RE_N": {
+            "net": "DIR",
+            "pad": 2
+          },
+          "VCC": {
+            "net": "VCC",
+            "pad": 8
+          }
+        },
+        "sha256": "7a1abd45a5832e4ba02bdb5936cc0306c8aab5af0a118ba599ec812859c01fa2",
+        "zone": "bus"
+      }
+    },
+    "hierarchy": {
+      "instances": {
+        "root": {
+          "constraints": null,
+          "firmware": null,
+          "module": "gateway",
+          "name": null,
+          "nets": {
+            "A": "A",
+            "B": "B",
+            "BOOT0": "BOOT0",
+            "BOOT1": "BOOT1",
+            "DIR": "DIR",
+            "GND": "GND",
+            "LED0": "LED0",
+            "LED1": "LED1",
+            "NRST": "NRST",
+            "RUN": "RUN",
+            "RX": "RX",
+            "RX2": "RX2",
+            "SWCLK": "SWCLK",
+            "SWDIO": "SWDIO",
+            "TX": "TX",
+            "TX2": "TX2",
+            "VCC": "VCC",
+            "VIN": "VIN"
+          },
+          "parameters": {
+            "i": 0
+          },
+          "power_w": null,
+          "region": null,
+          "scope": null,
+          "test": [
+            "VIN",
+            "GND",
+            "VCC",
+            "NRST",
+            "TX",
+            "RX",
+            "TX2",
+            "RX2"
+          ],
+          "version": "1.0.0"
+        },
+        "root/aux[0]": {
+          "constraints": {
+            "connection": "all pads bound or NC",
+            "placement": "inside zone and board"
+          },
+          "firmware": [
+            "USART"
+          ],
+          "module": "uart",
+          "name": null,
+          "nets": {
+            "GND": "GND",
+            "RX": "RX2",
+            "TX": "TX2"
+          },
+          "parameters": {
+            "i": 0
+          },
+          "power_w": null,
+          "region": null,
+          "scope": "topology and library pin mapping only",
+          "test": null,
+          "version": "1.0.0"
+        },
+        "root/cpu[0]": {
+          "constraints": {
+            "connection": "all pads bound or NC",
+            "placement": "inside zone and board"
+          },
+          "firmware": [
+            "SWD",
+            "HSI"
+          ],
+          "module": "mcu",
+          "name": null,
+          "nets": {
+            "BOOT0": "BOOT0",
+            "GND": "GND",
+            "NRST": "NRST",
+            "VCC": "VCC"
+          },
+          "parameters": {
+            "i": 0
+          },
+          "power_w": null,
+          "region": null,
+          "scope": "topology and library pin mapping only",
+          "test": null,
+          "version": "1.0.0"
+        },
+        "root/debug[0]": {
+          "constraints": {
+            "connection": "all pads bound or NC",
+            "placement": "inside zone and board"
+          },
+          "firmware": null,
+          "module": "swd",
+          "name": null,
+          "nets": {
+            "GND": "GND",
+            "NRST": "NRST",
+            "SWCLK": "SWCLK",
+            "SWDIO": "SWDIO",
+            "VCC": "VCC"
+          },
+          "parameters": {
+            "i": 0
+          },
+          "power_w": null,
+          "region": null,
+          "scope": "topology and library pin mapping only",
+          "test": null,
+          "version": "1.0.0"
+        },
+        "root/inlet[0]": {
+          "constraints": {
+            "connection": "all pads bound or NC",
+            "placement": "inside zone and board"
+          },
+          "firmware": null,
+          "module": "inlet",
+          "name": null,
+          "nets": {
+            "GND": "GND",
+            "VIN": "VIN"
+          },
+          "parameters": {
+            "i": 0
+          },
+          "power_w": null,
+          "region": null,
+          "scope": "topology and library pin mapping only",
+          "test": null,
+          "version": "1.0.0"
+        },
+        "root/lamp0[0]": {
+          "constraints": {
+            "connection": "all pads bound or NC",
+            "placement": "inside zone and board"
+          },
+          "firmware": null,
+          "module": "led",
+          "name": null,
+          "nets": {
+            "K": "GND",
+            "MID": "LED0",
+            "VCC": "VCC"
+          },
+          "parameters": {
+            "d": 1,
+            "i": 0,
+            "r": 4
+          },
+          "power_w": null,
+          "region": null,
+          "scope": "topology and library pin mapping only",
+          "test": null,
+          "version": "1.0.0"
+        },
+        "root/lamp1[0]": {
+          "constraints": {
+            "connection": "all pads bound or NC",
+            "placement": "inside zone and board"
+          },
+          "firmware": null,
+          "module": "led",
+          "name": null,
+          "nets": {
+            "K": "RUN",
+            "MID": "LED1",
+            "VCC": "VCC"
+          },
+          "parameters": {
+            "d": 2,
+            "i": 0,
+            "r": 5
+          },
+          "power_w": null,
+          "region": null,
+          "scope": "topology and library pin mapping only",
+          "test": null,
+          "version": "1.0.0"
+        },
+        "root/line[0]": {
+          "constraints": {
+            "connection": "all pads bound or NC",
+            "placement": "inside zone and board"
+          },
+          "firmware": [
+            "USART",
+            "DE",
+            "RE_N"
+          ],
+          "module": "rs485",
+          "name": null,
+          "nets": {
+            "A": "A",
+            "B": "B",
+            "DIR": "DIR",
+            "GND": "GND",
+            "RX": "RX",
+            "TX": "TX",
+            "VCC": "VCC"
+          },
+          "parameters": {
+            "driver": "THVD1410DR",
+            "i": 0
+          },
+          "power_w": null,
+          "region": null,
+          "scope": "topology and library pin mapping only",
+          "test": null,
+          "version": "1.0.0"
+        },
+        "root/mount0[0]": {
+          "constraints": {
+            "connection": "all pads bound or NC",
+            "placement": "inside zone and board"
+          },
+          "firmware": null,
+          "module": "mount",
+          "name": null,
+          "nets": {},
+          "parameters": {
+            "i": 0,
+            "x": 4000,
+            "y": 4000
+          },
+          "power_w": null,
+          "region": null,
+          "scope": "topology and library pin mapping only",
+          "test": null,
+          "version": "1.0.0"
+        },
+        "root/mount1[0]": {
+          "constraints": {
+            "connection": "all pads bound or NC",
+            "placement": "inside zone and board"
+          },
+          "firmware": null,
+          "module": "mount",
+          "name": null,
+          "nets": {},
+          "parameters": {
+            "i": 0,
+            "x": 80000,
+            "y": 4000
+          },
+          "power_w": null,
+          "region": null,
+          "scope": "topology and library pin mapping only",
+          "test": null,
+          "version": "1.0.0"
+        },
+        "root/mount2[0]": {
+          "constraints": {
+            "connection": "all pads bound or NC",
+            "placement": "inside zone and board"
+          },
+          "firmware": null,
+          "module": "mount",
+          "name": null,
+          "nets": {},
+          "parameters": {
+            "i": 0,
+            "x": 4000,
+            "y": 60000
+          },
+          "power_w": null,
+          "region": null,
+          "scope": "topology and library pin mapping only",
+          "test": null,
+          "version": "1.0.0"
+        },
+        "root/mount3[0]": {
+          "constraints": {
+            "connection": "all pads bound or NC",
+            "placement": "inside zone and board"
+          },
+          "firmware": null,
+          "module": "mount",
+          "name": null,
+          "nets": {},
+          "parameters": {
+            "i": 0,
+            "x": 80000,
+            "y": 60000
+          },
+          "power_w": null,
+          "region": null,
+          "scope": "topology and library pin mapping only",
+          "test": null,
+          "version": "1.0.0"
+        },
+        "root/reset[0]": {
+          "constraints": {
+            "connection": "all pads bound or NC",
+            "placement": "inside zone and board"
+          },
+          "firmware": null,
+          "module": "reset",
+          "name": null,
+          "nets": {
+            "GND": "GND",
+            "NRST": "NRST",
+            "VCC": "VCC"
+          },
+          "parameters": {
+            "i": 0
+          },
+          "power_w": null,
+          "region": null,
+          "scope": "topology and library pin mapping only",
+          "test": null,
+          "version": "1.0.0"
+        },
+        "root/start[0]": {
+          "constraints": {
+            "connection": "all pads bound or NC",
+            "placement": "inside zone and board"
+          },
+          "firmware": null,
+          "module": "boot",
+          "name": null,
+          "nets": {
+            "BOOT0": "BOOT0",
+            "BOOT1": "BOOT1",
+            "GND": "GND"
+          },
+          "parameters": {
+            "i": 0
+          },
+          "power_w": null,
+          "region": null,
+          "scope": "topology and library pin mapping only",
+          "test": null,
+          "version": "1.0.0"
+        },
+        "root/supply[0]": {
+          "constraints": {
+            "connection": "all pads bound or NC",
+            "placement": "inside zone and board"
+          },
+          "firmware": null,
+          "module": "ldo",
+          "name": null,
+          "nets": {
+            "GND": "GND",
+            "VCC": "VCC",
+            "VIN": "VIN"
+          },
+          "parameters": {
+            "i": 0
+          },
+          "power_w": null,
+          "region": null,
+          "scope": "topology and library pin mapping only",
+          "test": null,
+          "version": "1.0.0"
+        }
+      },
+      "lock": {
+        "boot": {
+          "deprecated": false,
+          "digest": "9d106414c4a9d1263a6c68ed40d0d137bb87ab6395a6db7463cf34d98ebe1147",
+          "version": "1.0.0"
+        },
+        "gateway": {
+          "deprecated": false,
+          "digest": "abba8e07da87a18d959e6a94aff0d7516762deeea55a6f10cf04a36ad2b2cce3",
+          "version": "1.0.0"
+        },
+        "inlet": {
+          "deprecated": false,
+          "digest": "91e0a9d061f08b6e2f8650378aad7fe7708c3c3f11703b95637d550905fe2904",
+          "version": "1.0.0"
+        },
+        "ldo": {
+          "deprecated": false,
+          "digest": "dc2cfe58295d407de73be4ff4c5a05cb13091c44cba2c61c7e4387b5db0bf1f4",
+          "version": "1.0.0"
+        },
+        "led": {
+          "deprecated": false,
+          "digest": "249d5ab0b060f6b7edb74d0ae36de45841f3125a1d4bc0c5218146e913174f24",
+          "version": "1.0.0"
+        },
+        "mcu": {
+          "deprecated": false,
+          "digest": "2886af9b710550246cadbfd68b5b95538bef0d14bdb8c2b420ef98b2c53943f2",
+          "version": "1.0.0"
+        },
+        "mount": {
+          "deprecated": false,
+          "digest": "36c68b660344246eb9dda3ff3b07ddb688095691e619df3dfa9410241b2bb255",
+          "version": "1.0.0"
+        },
+        "reset": {
+          "deprecated": false,
+          "digest": "9b84bad8418fba0c8b1f8055044451b3c7a023f25de1768e1965a5e403582b74",
+          "version": "1.0.0"
+        },
+        "rs485": {
+          "deprecated": false,
+          "digest": "f3b5c66124b674e4c6a16fb139cc0fed9042a0937c52b090bd931345f055a196",
+          "version": "1.0.0"
+        },
+        "swd": {
+          "deprecated": false,
+          "digest": "2bbc0b3bbc484fd37f739db6fbee9bbae46c382cfb500634ca8801db3a5ae064",
+          "version": "1.0.0"
+        },
+        "uart": {
+          "deprecated": false,
+          "digest": "df1f48e99497823460ba52038882a0773be7483dd2eadb3cfc8811a7ea5a28fa",
+          "version": "1.0.0"
+        }
+      },
+      "schema": "hierarchy/1"
+    },
+    "holes": [
+      {
+        "at": [
+          4000,
+          4000
+        ],
+        "diameter": 3200,
+        "guard": 7000,
+        "id": "H0",
+        "type": "NPTH"
+      },
+      {
+        "at": [
+          80000,
+          4000
+        ],
+        "diameter": 3200,
+        "guard": 7000,
+        "id": "H1",
+        "type": "NPTH"
+      },
+      {
+        "at": [
+          4000,
+          60000
+        ],
+        "diameter": 3200,
+        "guard": 7000,
+        "id": "H2",
+        "type": "NPTH"
+      },
+      {
+        "at": [
+          80000,
+          60000
+        ],
+        "diameter": 3200,
+        "guard": 7000,
+        "id": "H3",
+        "type": "NPTH"
+      }
+    ],
+    "identity": {
+      "C1": "root/cpu[0]/C1",
+      "C2": "root/cpu[0]/C2",
+      "C3": "root/cpu[0]/C3",
+      "C4": "root/cpu[0]/C4",
+      "C5": "root/cpu[0]/C5",
+      "C6": "root/cpu[0]/C6",
+      "C7": "root/cpu[0]/C7",
+      "C8": "root/reset[0]/C8",
+      "CB": "root/line[0]/CB",
+      "CP": "root/supply[0]/CP",
+      "CQ": "root/supply[0]/CQ",
+      "D1": "root/lamp0[0]/D1",
+      "D2": "root/lamp1[0]/D2",
+      "J1": "root/inlet[0]/J1",
+      "J2": "root/debug[0]/J2",
+      "J3": "root/line[0]/J3",
+      "JU": "root/aux[0]/JU",
+      "R1": "root/reset[0]/R1",
+      "R2": "root/start[0]/R2",
+      "R3": "root/start[0]/R3",
+      "R4": "root/lamp0[0]/R4",
+      "R5": "root/lamp1[0]/R5",
+      "R6": "root/line[0]/R6",
+      "S1": "root/reset[0]/S1",
+      "U1": "root/cpu[0]/U1",
+      "U2": "root/supply[0]/U2",
+      "U3": "root/line[0]/U3"
+    },
+    "nc": [
+      "J1.3",
+      "U2.NC",
+      "U1.PC13",
+      "U1.PC14",
+      "U1.PC15",
+      "U1.PD0",
+      "U1.PD1",
+      "U1.PA0",
+      "U1.PA1",
+      "U1.PA4",
+      "U1.PA5",
+      "U1.PA6",
+      "U1.PA7",
+      "U1.PB10",
+      "U1.PB11",
+      "U1.PB12",
+      "U1.PB13",
+      "U1.PB14",
+      "U1.PB15",
+      "U1.PA8",
+      "U1.PA11",
+      "U1.PA12",
+      "U1.PA15",
+      "U1.PB3",
+      "U1.PB4",
+      "U1.PB5",
+      "U1.PB6",
+      "U1.PB7",
+      "U1.PB8",
+      "U1.PB9"
+    ],
+    "nets": {
+      "A": [
+        "U3.A",
+        "J3.1"
+      ],
+      "B": [
+        "U3.B",
+        "J3.2"
+      ],
+      "BOOT0": [
+        "U1.BOOT0",
+        "R2.1"
+      ],
+      "BOOT1": [
+        "U1.PB2",
+        "R3.1"
+      ],
+      "DIR": [
+        "U1.PB1",
+        "U3.RE_N",
+        "U3.DE",
+        "R6.1"
+      ],
+      "GND": [
+        "J1.2",
+        "J1.4",
+        "U2.GND",
+        "CP.2",
+        "CQ.2",
+        "U1.VSSA",
+        "U1.VSS_1",
+        "U1.VSS_2",
+        "U1.VSS_3",
+        "C1.2",
+        "C2.2",
+        "C3.2",
+        "C4.2",
+        "C5.2",
+        "C6.2",
+        "C7.2",
+        "J2.2",
+        "J2.6",
+        "S1.2",
+        "C8.2",
+        "R2.2",
+        "R3.2",
+        "D1.1",
+        "U3.GND",
+        "CB.2",
+        "R6.2",
+        "J3.3",
+        "J3.4",
+        "JU.3",
+        "JU.4"
+      ],
+      "LED0": [
+        "R4.2",
+        "D1.2"
+      ],
+      "LED1": [
+        "R5.2",
+        "D2.2"
+      ],
+      "NRST": [
+        "U1.NRST",
+        "J2.5",
+        "S1.1",
+        "C8.1",
+        "R1.2"
+      ],
+      "RUN": [
+        "U1.PB0",
+        "D2.1"
+      ],
+      "RX": [
+        "U1.PA10",
+        "U3.R"
+      ],
+      "RX2": [
+        "U1.PA3",
+        "JU.2"
+      ],
+      "SWCLK": [
+        "U1.PA14",
+        "J2.4"
+      ],
+      "SWDIO": [
+        "U1.PA13",
+        "J2.3"
+      ],
+      "TX": [
+        "U1.PA9",
+        "U3.D"
+      ],
+      "TX2": [
+        "U1.PA2",
+        "JU.1"
+      ],
+      "VCC": [
+        "U2.OUT",
+        "CQ.1",
+        "U1.VBAT",
+        "U1.VDDA",
+        "U1.VDD_1",
+        "U1.VDD_2",
+        "U1.VDD_3",
+        "C1.1",
+        "C2.1",
+        "C3.1",
+        "C4.1",
+        "C5.1",
+        "C6.1",
+        "C7.1",
+        "J2.1",
+        "R1.1",
+        "R4.1",
+        "R5.1",
+        "U3.VCC",
+        "CB.1"
+      ],
+      "VIN": [
+        "J1.1",
+        "U2.IN",
+        "U2.EN",
+        "CP.1"
+      ]
+    },
+    "owner": {
+      "C1": "digital/core",
+      "C2": "digital/core",
+      "C3": "digital/core",
+      "C4": "digital/core",
+      "C5": "digital/core",
+      "C6": "digital/core",
+      "C7": "digital/core",
+      "C8": "digital/reset",
+      "CB": "digital/RS485",
+      "CP": "power/regulator",
+      "CQ": "power/regulator",
+      "D1": "power/indicator",
+      "D2": "digital/indicator",
+      "J1": "power/regulator",
+      "J2": "digital/SWD",
+      "J3": "digital/RS485",
+      "JU": "root/aux[0]",
+      "R1": "digital/reset",
+      "R2": "digital/boot",
+      "R3": "digital/boot",
+      "R4": "power/indicator",
+      "R5": "digital/indicator",
+      "R6": "digital/RS485",
+      "S1": "digital/reset",
+      "U1": "digital/core",
+      "U2": "power/regulator",
+      "U3": "digital/RS485"
+    },
+    "source": "board design = rect(84.000mm,64.000mm) | layers(4)\nmanufacture {\"holes\":[{\"at\":[4000,4000],\"diameter\":3200,\"guard\":7000,\"id\":\"H0\",\"type\":\"NPTH\"},{\"at\":[80000,4000],\"diameter\":3200,\"guard\":7000,\"id\":\"H1\",\"type\":\"NPTH\"},{\"at\":[4000,60000],\"diameter\":3200,\"guard\":7000,\"id\":\"H2\",\"type\":\"NPTH\"},{\"at\":[80000,60000],\"diameter\":3200,\"guard\":7000,\"id\":\"H3\",\"type\":\"NPTH\"}],\"test\":{\"add\":[\"VIN\",\"GND\",\"VCC\",\"NRST\",\"TX\",\"RX\",\"TX2\",\"RX2\"],\"face\":\"top\",\"mode\":\"bed\",\"nets\":[\"VIN\",\"GND\",\"VCC\",\"NRST\",\"TX\",\"RX\",\"TX2\",\"RX2\"]}}\nlayer L1 signal ref=L2\nlayer L2 ground net=GND\nlayer L3 power net=VCC\nlayer L4 signal ref=L3\ndielectric L1 thickness=0.18mm er=4.2\ndielectric L2 thickness=1.10mm er=4.2\ndielectric L3 thickness=0.18mm er=4.2\nrules cluster=bypass grid=0.125mm width=0.200mm gap=0.200mm edge=0.400mm via=0.600mm drill=0.300mm angles=45 strategy=balanced\nvariant = 1\nclass rail power width=0.250mm gap=0.200mm = VIN,VCC,GND\npath A,B priority=120 max_vias=4\nhard diff A,B max=8mm spacing=4mm\npath SWCLK priority=90 max_vias=4\nJ1 = device(\"TSW-102-07-G-D\") | auto(52.080mm,1.280mm,78.120mm,19.200mm)\nU2 = device(\"TLV75533PDBVR\") | auto(52.080mm,1.280mm,78.120mm,19.200mm)\nCP = device(\"C2012X7R1C225K085AB\") | auto()\nCQ = device(\"C2012X7R1C225K085AB\") | auto()\nU1 = device(\"STM32F103C8T6\") | auto(21.000mm,16.640mm,60.480mm,47.360mm)\nC1 = device(\"C2012X7R2A104K125AA\") | auto()\nC2 = device(\"C2012X7R2A104K125AA\") | auto()\nC3 = device(\"C2012X7R2A104K125AA\") | auto()\nC4 = device(\"C2012X7R2A104K125AA\") | auto()\nC5 = device(\"C2012X7R2A104K125AA\") | auto()\nC6 = device(\"C2012X7R1C105K125AA\") | auto()\nC7 = device(\"C2012X5R1A106K085AB\") | auto()\nJ2 = device(\"TSW-103-07-G-D\") | auto(4.200mm,12.800mm,31.920mm,56.960mm)\nS1 = device(\"B3U-1000P\") | auto(4.200mm,12.800mm,31.920mm,56.960mm)\nC8 = device(\"C2012X7R2A104K125AA\") | auto()\nR1 = device(\"CRCW080510K0FKEA\") | auto(21.000mm,16.640mm,60.480mm,47.360mm)\nR2 = device(\"CRCW080510K0FKEA\") | auto(21.000mm,16.640mm,60.480mm,47.360mm)\nR3 = device(\"CRCW080510K0FKEA\") | auto(21.000mm,16.640mm,60.480mm,47.360mm)\nR4 = device(\"CRCW08051K00FKEA\") | auto(4.200mm,12.800mm,31.920mm,56.960mm)\nD1 = device(\"APT2012SRCPRV\") | auto(4.200mm,12.800mm,31.920mm,56.960mm)\nR5 = device(\"CRCW08051K00FKEA\") | auto(4.200mm,12.800mm,31.920mm,56.960mm)\nD2 = device(\"APT2012SRCPRV\") | auto(4.200mm,12.800mm,31.920mm,56.960mm)\nU3 = device(\"THVD1410DR\") | auto(57.120mm,23.680mm,80.640mm,54.400mm)\nCB = device(\"C2012X7R2A104K125AA\") | auto()\nR6 = device(\"CRCW080510K0FKEA\") | auto(57.120mm,23.680mm,80.640mm,54.400mm)\nJ3 = device(\"TSW-102-07-G-D\") | auto(70.560mm,21.760mm,83.160mm,56.960mm)\nJU = device(\"TSW-102-07-G-D\") | auto(4.200mm,12.800mm,31.920mm,56.960mm)\nbypass CP.1 = U2.IN\nbypass CQ.1 = U2.OUT\nbypass C1.1 = U1.VDD_1\nbypass C2.1 = U1.VDD_2\nbypass C3.1 = U1.VDD_3\nbypass C4.1 = U1.VDDA\nbypass C5.1 = U1.VBAT\nbypass C6.1 = U1.VDDA\nbypass C7.1 = U1.VDD_1\nbypass CB.1 = U3.VCC\npin J1.1 = source(5V)\npin J1.2 = ground\npin U1.PB2 = input\npin U1.PB1 = output\npin U1.PB0 = output\npin U1.PA10 = input\npin U1.PA3 = input\npin U1.PA14 = input\npin U1.PA13 = io\npin U1.PA9 = output\npin U1.PA2 = output\npin J2.4 = output\npin JU.2 = output\nnet A = [U3.A,J3.1]\nnet B = [U3.B,J3.2]\nnet BOOT0 = [U1.BOOT0,R2.1]\nnet BOOT1 = [U1.PB2,R3.1]\nnet DIR = [U1.PB1,U3.RE_N,U3.DE,R6.1]\nnet GND = [J1.2,J1.4,U2.GND,CP.2,CQ.2,U1.VSSA,U1.VSS_1,U1.VSS_2,U1.VSS_3,C1.2,C2.2,C3.2,C4.2,C5.2,C6.2,C7.2,J2.2,J2.6,S1.2,C8.2,R2.2,R3.2,D1.1,U3.GND,CB.2,R6.2,J3.3,J3.4,JU.3,JU.4]\nnet LED0 = [R4.2,D1.2]\nnet LED1 = [R5.2,D2.2]\nnet NRST = [U1.NRST,J2.5,S1.1,C8.1,R1.2]\nnet RUN = [U1.PB0,D2.1]\nnet RX = [U1.PA10,U3.R]\nnet RX2 = [U1.PA3,JU.2]\nnet SWCLK = [U1.PA14,J2.4]\nnet SWDIO = [U1.PA13,J2.3]\nnet TX = [U1.PA9,U3.D]\nnet TX2 = [U1.PA2,JU.1]\nnet VCC = [U2.OUT,CQ.1,U1.VBAT,U1.VDDA,U1.VDD_1,U1.VDD_2,U1.VDD_3,C1.1,C2.1,C3.1,C4.1,C5.1,C6.1,C7.1,J2.1,R1.1,R4.1,R5.1,U3.VCC,CB.1]\nnet VIN = [J1.1,U2.IN,U2.EN,CP.1]\nnc = [J1.3,U2.NC,U1.PC13,U1.PC14,U1.PC15,U1.PD0,U1.PD1,U1.PA0,U1.PA1,U1.PA4,U1.PA5,U1.PA6,U1.PA7,U1.PB10,U1.PB11,U1.PB12,U1.PB13,U1.PB14,U1.PB15,U1.PA8,U1.PA11,U1.PA12,U1.PA15,U1.PB3,U1.PB4,U1.PB5,U1.PB6,U1.PB7,U1.PB8,U1.PB9]\n",
+    "test": [
+      "VIN",
+      "GND",
+      "VCC",
+      "NRST",
+      "TX",
+      "RX",
+      "TX2",
+      "RX2"
+    ]
+  },
+  "production_release": false,
+  "status": "review_required"
+}

@@ -1,0 +1,170 @@
+{
+  "adc": [
+    {
+      "channel": 0,
+      "net": "ADC0",
+      "pin": "PA0"
+    },
+    {
+      "channel": 1,
+      "net": "ADC1",
+      "pin": "PA1"
+    },
+    {
+      "channel": 2,
+      "net": "ADC2",
+      "pin": "PA2"
+    },
+    {
+      "channel": 3,
+      "net": "ADC3",
+      "pin": "PA3"
+    },
+    {
+      "channel": 4,
+      "net": "ADC4",
+      "pin": "PA4"
+    },
+    {
+      "channel": 5,
+      "net": "ADC5",
+      "pin": "PA5"
+    }
+  ],
+  "clock": {
+    "adc_hz": 4000000,
+    "arr": 3999.0,
+    "extsel": 4,
+    "pclk1_hz": 8000000,
+    "pclk2_hz": 8000000,
+    "psc": 0,
+    "sys": "HSI",
+    "trigger": "TIM3.TRGO update"
+  },
+  "communication": {
+    "actual_baud": 500000.0,
+    "baud": 500000.0,
+    "bias": "internal receiver fail-safe, no local bus bias",
+    "brr": 16.0,
+    "connector": [
+      "J3.1 A",
+      "J3.2 B",
+      "J3.3/4 GND"
+    ],
+    "deviation": 0.0,
+    "device": "THVD1410DR",
+    "double_buffer_bytes": 204.0,
+    "external": {
+      "cable_ohm": 120,
+      "crc_bytes": 2,
+      "external_bias": "none",
+      "external_terminations": 2,
+      "ground": "common",
+      "header_bytes": 4,
+      "payload_bytes": 2,
+      "role": "tap",
+      "scans": 8,
+      "turnaround_us": 40
+    },
+    "fraction": 0.52,
+    "frame_bytes": 102.0,
+    "logic_v": [
+      0.8,
+      2.0
+    ],
+    "max_baud": 500000,
+    "mode": "half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard",
+    "on_board_ohm": null,
+    "period_us": 4000.0,
+    "protection": "integrated transceiver bus ESD only",
+    "serial_us": 2040.0,
+    "turnaround_us": 40.0
+  },
+  "direction": "DIR=1 transmit after enable guard, wait for USART TC before DIR=0 receive",
+  "dma1": {
+    "ADC1": 1,
+    "RX": 5,
+    "TX": 4
+  },
+  "excluded": [],
+  "init": [
+    "HSI ready",
+    "GPIO DIR low, SWD active",
+    "RCC ADC predivider /2",
+    "ADC stabilize, reset and calibrate",
+    "ADC1 scan + DMA1 circular",
+    "USART 8N1 DMA",
+    "TIM3 update last"
+  ],
+  "owners": {},
+  "pending": [
+    "oscillator tolerance, baud drift",
+    "DMA interrupt latency",
+    "ADC calibration and phase",
+    "firmware not executed"
+  ],
+  "pins": {
+    "ADC0": "PA0",
+    "ADC1": "PA1",
+    "ADC2": "PA2",
+    "ADC3": "PA3",
+    "ADC4": "PA4",
+    "ADC5": "PA5",
+    "BOOT1": "PB2",
+    "DIR": "PB1",
+    "RUN": "PB0",
+    "RX": "PA10",
+    "SWCLK": "PA14",
+    "SWDIO": "PA13",
+    "TX": "PA9"
+  },
+  "reserved": null,
+  "resources": {
+    "EXTI": "reserve by unit and pad",
+    "boot": [
+      "BOOT0",
+      "PB2"
+    ],
+    "bus": "reserved pin functions only, no attached loads implied",
+    "debug": "SWD",
+    "reset": "NRST",
+    "timers": [
+      "TIM3"
+    ]
+  },
+  "sampling": {
+    "cycles": 13.5,
+    "discard_first": false,
+    "order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "scan_us": 39.5,
+    "sps": 2000
+  },
+  "source": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf Table 5",
+  "spare": [
+    "PB5",
+    "PB8",
+    "PB9",
+    "PB10",
+    "PB11",
+    "PB12",
+    "PB13",
+    "PB14",
+    "PB15",
+    "PA8"
+  ],
+  "uart": {
+    "config": "default",
+    "pins": [
+      "PA9",
+      "PA10"
+    ],
+    "unit": "USART1"
+  }
+}

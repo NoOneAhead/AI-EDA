@@ -140,7 +140,7 @@ pub fn expand(input: &str) -> Res<Cow<'_, str>> {
             let mut used = BTreeSet::new();
             for &body in &def.body {
                 size += body.len() + prefix.len() + 1;
-                if size > 131072 {
+                if size > crate::lang::SOURCE_BYTES {
                     return Err("E_LIMIT expanded module size".into());
                 }
                 let (lhs, rhs) = body
@@ -202,8 +202,8 @@ pub fn expand(input: &str) -> Res<Cow<'_, str>> {
     for (net, pins) in nets {
         result.push_str(&format!("net {net} = [{}]\n", pins.join(", ")))
     }
-    if result.len() > 131072 {
-        return Err("E_LIMIT expanded source exceeds 128 KiB".into());
+    if result.len() > crate::lang::SOURCE_BYTES {
+        return Err("E_LIMIT expanded source exceeds 2 MiB".into());
     }
     Ok(Cow::Owned(result))
 }

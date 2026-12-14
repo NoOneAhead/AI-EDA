@@ -1,0 +1,41 @@
+{
+  "id": "boot",
+  "version": "1.0.0",
+  "ports": {
+    "BOOT0": "io",
+    "BOOT1": "io",
+    "GND": "ground"
+  },
+  "parts": [
+    {
+      "ref": "R2",
+      "mpn": "CRCW080510K0FKEA",
+      "pins": [
+        "BOOT0",
+        "GND"
+      ],
+      "zone": "mcu"
+    },
+    {
+      "ref": "R3",
+      "mpn": "CRCW080510K0FKEA",
+      "pins": [
+        "BOOT1",
+        "GND"
+      ],
+      "zone": "mcu"
+    }
+  ],
+  "scope": "topology and library pin mapping only",
+  "power_w": null,
+  "source": "sealed device records under library, see per-part digest and sources",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 2,
+    "pads": 4,
+    "method": "independent footprint cardinality and binding"
+  }
+}

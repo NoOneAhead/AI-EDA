@@ -1,0 +1,39 @@
+{
+  "id": "input",
+  "version": "1.0.0",
+  "ports": {
+    "IN": "analog",
+    "GND": "ground"
+  },
+  "parts": [
+    {
+      "ref": "J",
+      "mpn": "TSW-102-07-G-D",
+      "pins": [
+        "IN",
+        "GND",
+        "-",
+        "GND"
+      ],
+      "zone": "input{i}",
+      "roles": {
+        "1": "output"
+      }
+    }
+  ],
+  "scope": "topology and library pin mapping only",
+  "power_w": null,
+  "source": "sealed device records under library, see per-part digest and sources",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 1,
+    "pads": 4,
+    "method": "independent footprint cardinality and binding"
+  },
+  "test": [
+    "IN"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "adcdrive",
+  "version": "1.0.0",
+  "ports": {
+    "OUT": "analog",
+    "ADC": "analog",
+    "GND": "ground"
+  },
+  "parts": [
+    {
+      "ref": "RD",
+      "mpn": "CRCW0805330RFKEA",
+      "pins": [
+        "OUT",
+        "ADC"
+      ],
+      "zone": "afe{i}"
+    },
+    {
+      "ref": "CD",
+      "mpn": "C0805C270K5GACTU",
+      "pins": [
+        "ADC",
+        "GND"
+      ],
+      "zone": "afe{i}"
+    }
+  ],
+  "scope": "topology and library pin mapping only",
+  "power_w": null,
+  "source": "sealed device records under library, see per-part digest and sources",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 2,
+    "pads": 4,
+    "method": "independent footprint cardinality and binding"
+  },
+  "test": [
+    "ADC"
+  ]
+}

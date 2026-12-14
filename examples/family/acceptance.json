@@ -1,0 +1,76 @@
+{
+  "archive": {
+    "A": [
+      233,
+      206
+    ],
+    "B": [
+      163,
+      142
+    ],
+    "C": [
+      373,
+      334
+    ],
+    "E": [
+      200,
+      176
+    ]
+  },
+  "nc": 128,
+  "independent": 150,
+  "limits": [
+    [
+      511,
+      512,
+      513
+    ],
+    [
+      2047,
+      2048,
+      2049
+    ]
+  ],
+  "sizes": [
+    50,
+    100,
+    250,
+    500,
+    1000,
+    2000,
+    5000
+  ],
+  "family": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "cluster": {
+    "nodes": 4,
+    "sps": 2000,
+    "channels": 32,
+    "min_populated": 513,
+    "rails": [
+      "GND",
+      "VIN"
+    ],
+    "max_occupancy": 0.8
+  },
+  "cold_mismatch": 0,
+  "eco": 10,
+  "edits": 15,
+  "assembly_min": 5,
+  "pass_conditions": [
+    "no hidden changes to v016 benchmarks",
+    "all hard geometry and connectivity checks",
+    "no hidden model upgrades",
+    "same copper for D",
+    "industrial blocked pending evidence",
+    "no physical release"
+  ]
+}

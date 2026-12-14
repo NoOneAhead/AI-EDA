@@ -1,0 +1,41 @@
+{
+  "id": "swd",
+  "version": "1.0.0",
+  "ports": {
+    "VCC": "rail",
+    "GND": "ground",
+    "SWDIO": "io",
+    "SWCLK": "io",
+    "NRST": "io"
+  },
+  "parts": [
+    {
+      "ref": "J2",
+      "mpn": "TSW-103-07-G-D",
+      "pins": [
+        "VCC",
+        "GND",
+        "SWDIO",
+        "SWCLK",
+        "NRST",
+        "GND"
+      ],
+      "zone": "debug",
+      "roles": {
+        "4": "output"
+      }
+    }
+  ],
+  "scope": "topology and library pin mapping only",
+  "power_w": null,
+  "source": "sealed device records under library, see per-part digest and sources",
+  "constraints": {
+    "placement": "inside zone and board",
+    "connection": "all pads bound or NC"
+  },
+  "verify": {
+    "parts": 1,
+    "pads": 6,
+    "method": "independent footprint cardinality and binding"
+  }
+}

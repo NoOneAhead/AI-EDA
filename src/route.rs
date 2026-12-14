@@ -1,4 +1,5 @@
 use crate::model::*;
+mod local;
 mod pair;
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, BinaryHeap};
@@ -1152,10 +1153,26 @@ pub fn solve(b: Board, prev: Option<&Design>) -> Res<Design> {
     timed(b, prev, &mut serde_json::Value::Null)
 }
 pub fn timed(b: Board, prev: Option<&Design>, timing: &mut serde_json::Value) -> Res<Design> {
+    let seeds = if !b.partitions.is_null() {
+        local::translate(&b)?
+    } else if prev.is_none() {
+        local::direct(&b)
+    } else {
+        BTreeMap::new()
+    };
+    seeded(b, prev, timing, seeds)
+}
+pub(crate) fn seeded(
+    b: Board,
+    prev: Option<&Design>,
+    timing: &mut serde_json::Value,
+    seeds: BTreeMap<String, Route>,
+) -> Res<Design> {
     crate::job::spend("pcb")?;
     let start = std::time::Instant::now();
-    let prev = prev.filter(|d| d.board.mech == b.mech);
-    let mut done = prev.map(|p| retain(&b, p)).unwrap_or_default();
+    let prev = prev.filter(|d| b.partitions.is_null() && d.board.mech == b.mech);
+    let mut done = prev.map(|p| retain(&b, p)).unwrap_or(seeds);
+    timing["seeded_nets"] = serde_json::json!(done.len());
     let mut order: Vec<_> = b.nets.keys().cloned().collect();
     order.sort_by_key(|n| b.nets[n].len());
     if b.variant >= 4 {
@@ -1185,6 +1202,9 @@ pub fn timed(b: Board, prev: Option<&Design>, timing: &mut serde_json::Value) ->
     order.sort_by_key(|n| !b.constraints.top.contains(n));
     order.sort_by_key(|n| Reverse(b.stack.paths.get(n).map_or(0, |p| p.priority)));
     let mut reusable = done.keys().cloned().collect::<BTreeSet<_>>();
+    if prev.is_none() {
+        reusable.clear()
+    }
     let mut search = Search::default();
     let mut work = Work {
         mode: if prev.is_some() { "reparse" } else { "full" },
