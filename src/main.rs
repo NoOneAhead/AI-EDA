@@ -4,6 +4,7 @@ mod assembly;
 mod catalog;
 mod check;
 mod cleanup;
+mod components;
 mod constraints;
 mod design;
 mod edit;
@@ -206,6 +207,13 @@ fn cli(args: &[String]) -> Res<Value> {
             supply::query(&serde_json::from_str(&raw).map_err(|e| format!("E_ARGUMENT {e}"))?)
         }
         [cmd, arg] if cmd == "component" => {
+            let stdin;
+            let arg = if arg == "-" {
+                stdin = read("-")?;
+                &stdin
+            } else {
+                arg
+            };
             knowledge::query(&serde_json::from_str(arg).map_err(|e| format!("E_ARGUMENT {e}"))?)
         }
         [cmd, file] if cmd == "design" => design::cli(&read(file)?, "{}"),

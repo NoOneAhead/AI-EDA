@@ -21,7 +21,7 @@ fn select(q: &Value, key: &str, v: f64, c: f64) -> Res<String> {
         .map(|x| x.0)
         .ok_or_else(|| format!("E_QUALIFICATION {key}"))
 }
-fn board(q: &Value, mpn: &str, items: &[String], ni: usize, no: usize) -> Res<String> {
+fn board(q: &Value, mpn: &str, aux: &Value, items: &[String], ni: usize, no: usize) -> Res<String> {
     let buck = !items.is_empty();
     let w = pos(q, "width_mm")?;
     let h = pos(q, "height_mm")?;
@@ -76,7 +76,7 @@ class rail power width={:.3}mm gap=0.2mm = VIN,VOUT,GND{}\n",1.24-4.*cu,width as
         let [coil, ci, co, top, bottom] = items else {
             return Err(invalid("conversion BOM"));
         };
-        place("C1", "GRM188R71H104KA93D", "auto()");
+        place("C1", string(aux, "bypass")?, "auto()");
         vin.extend(["U1.VIN".into(), "U1.EN".into(), "C1.1".into()]);
         gnd.push("C1.2".into());
         for i in 2..ni + 2 {
@@ -84,7 +84,7 @@ class rail power width={:.3}mm gap=0.2mm = VIN,VOUT,GND{}\n",1.24-4.*cu,width as
             vin.push(format!("C{i}.1"));
             gnd.push(format!("C{i}.2"));
         }
-        place("CB", "GRM188R71E104KA01D", "near(U1.CB, max=6mm)");
+        place("CB", string(aux, "bootstrap")?, "near(U1.CB, max=6mm)");
         place("L1", coil, &zone(19., 4., 34., 26.));
         vout.extend(["L1.2".to_string(), "RT.1".into()]);
         gnd.push("RB.2".into());
@@ -97,7 +97,11 @@ class rail power width={:.3}mm gap=0.2mm = VIN,VOUT,GND{}\n",1.24-4.*cu,width as
         place("RB", bottom, "near(U1.FB, max=6mm)");
     } else {
         for id in ["C1", "CO1"] {
-            place(id, "C2012X7R1C225K085AB", "auto()")
+            place(
+                id,
+                string(aux, if id == "C1" { "input" } else { "output" })?,
+                "auto()",
+            )
         }
         vin.extend(["U1.IN".into(), "U1.EN".into(), "C1.1".into()]);
         gnd.extend(["C1.2".into(), "CO1.2".into()]);
@@ -105,12 +109,12 @@ class rail power width={:.3}mm gap=0.2mm = VIN,VOUT,GND{}\n",1.24-4.*cu,width as
     }
     place(
         "J1",
-        "TSW-102-07-G-D",
+        string(aux, "connector")?,
         &format!("auto(0.8mm,3mm,7.6mm,{:.3}mm)", h - 3.),
     );
     place(
         "J2",
-        "TSW-102-07-G-D",
+        string(aux, "connector")?,
         &format!(
             "auto({:.3}mm,3mm,{:.3}mm,{:.3}mm)",
             w - 7.6,
@@ -143,23 +147,26 @@ pub(super) fn run(q: &Value) -> V {
     let mut tried = vec![];
     let mut choices = vec![];
     for (id, p) in parts(q, "allow")? {
-        let linear = id == "TLV75533PDBVR";
-        let ok = if linear {
-            min >= 4. && max <= 5.5 && (goal - 3.3).abs() < 1e-9 && peak <= 0.5
-        } else {
-            id == "LMR51420XDDCR"
-                && min >= 4.5
-                && max <= 36.
-                && peak <= 2.
-                && (goal - 5.).abs() < 1e-9
-                && min > goal + 1.
+        let device = load(&id, false)?;
+        let contract = crate::components::contract(&id, &device.digest);
+        let Ok(k) = contract else {
+            tried
+                .push(json!({"mpn":id,"in_envelope":false,"reason":"no valid synthesis contract"}));
+            continue;
         };
+        let linear = k["kind"] == "ldo";
+        let ok = (linear || k["kind"] == "sync")
+            && min >= pos(&k, "min_v")?
+            && max <= pos(&k, "max_v")?
+            && (goal - pos(&k, "out_v")?).abs() < 1e-9
+            && peak <= pos(&k, "rated_a")?
+            && min > goal + pos(&k, "headroom_v")?;
         tried.push(json!({"mpn":id,"in_envelope":ok}));
         if ok {
-            choices.push((id, p, linear))
+            choices.push((id, p, linear, k))
         }
     }
-    let (id, p, linear) = choices
+    let (id, p, linear, k) = choices
         .first()
         .ok_or("E_QUALIFICATION no supported voltage/current envelope")?;
     let mut specs = vec![];
@@ -168,7 +175,42 @@ pub(super) fn run(q: &Value) -> V {
     let mut loads = vec![
         json!({"id":"load","rail":"U1","external":true,"pin":"J2.1","return":"J2.2","amps":i}),
     ];
-    let mut stage = json!({"kind":"ldo","id":"U1","pin":"U1.IN","return":"U1.GND","out":"U1.OUT","out_v":goal,"iq_a":required_iq(assumptions)?,"dropout_v":0.5});
+    let mut stage = json!({"kind":"ldo","id":"U1","pin":"U1.IN","return":"U1.GND","out":"U1.OUT","out_v":goal,"iq_a":required_iq(assumptions)?,"dropout_v":k["headroom_v"]});
+    let aux = &k["aux"];
+    let connector = string(aux, "connector")?;
+    let valid = |id: &str| -> Res<Value> {
+        let d = load(id, false)?;
+        let k = crate::components::contract(id, &d.digest)?;
+        let mut p = d.raw["parameters"].clone();
+        if k["kind"] == "capacitor" {
+            for field in ["rated_v", "cap_f"] {
+                if p.get(field).is_none() {
+                    p[field] = k[field].clone()
+                }
+            }
+        }
+        Ok(p)
+    };
+    valid(connector)?;
+    let check_cap = |name: &str, v: f64, c: f64| -> Res<()> {
+        let d = valid(name)?;
+        if pos(&d, "rated_v")? < v || pos(&d, "cap_f")? < c - 1e-15 {
+            return Err("E_QUALIFICATION auxiliary capacitor".into());
+        }
+        Ok(())
+    };
+    if *linear {
+        stage["dropout_v"] = k["headroom_v"].clone();
+        check_cap(string(aux, "input")?, max, pos(k, "cin_f")?)?;
+        check_cap(string(aux, "output")?, goal, pos(k, "cout_f")?)?;
+    } else {
+        check_cap(string(aux, "bypass")?, max, pos(k, "bypass_f")?)?;
+        check_cap(
+            string(aux, "bootstrap")?,
+            pos(k, "bootstrap_v")?,
+            pos(k, "bootstrap_f")?,
+        )?;
+    }
     let mut stress = json!({});
     if !linear {
         let resistors = parts(q, "resistors")?;
@@ -191,27 +233,59 @@ pub(super) fn run(q: &Value) -> V {
         {
             return Err("E_QUALIFICATION feedback or frequency".into());
         }
-        let (coil, ind) = parts(q, "inductors")?
-            .into_iter()
-            .find(|(name, _)| name == "74437349100")
-            .ok_or("E_QUALIFICATION supported 10uH coil required")?;
-        let ci = select(q, "input_caps", max, 9.4e-6 / ni as f64 - 1e-15)?;
-        let co = select(q, "output_caps", u, 44e-6 / no as f64 - 1e-15)?;
-        let c = pos(&load(&co, false)?.raw["parameters"], "cap_f")?;
+        let mut chosen = None;
+        for (name, d) in parts(q, "inductors")? {
+            let Ok(model) = crate::components::contract(&name, &load(&name, false)?.digest) else {
+                continue;
+            };
+            if model["kind"] != "inductor" {
+                continue;
+            }
+            let l = pos(&d, "l_h")?;
+            let tol = pos(&d, "tolerance")?;
+            if tol >= 1. || l < pos(k, "l_min_h")? || l > pos(k, "l_max_h")? {
+                continue;
+            }
+            let pk = peak + u * (1. - u / max) / (2. * pos(p, "hz_min")? * l * (1. - tol));
+            if pos(&model, "rated_a")? >= peak && pos(&model, "bias_a")? >= pk {
+                chosen = Some((name, d, pk, model));
+                break;
+            }
+        }
+        let (coil, ind, peak_a, model) = chosen.ok_or("E_QUALIFICATION inductor range or bias")?;
+        let ci = select(q, "input_caps", max, pos(k, "cin_f")? / ni as f64 - 1e-15)?;
+        let co = select(q, "output_caps", u, pos(k, "cout_f")? / no as f64 - 1e-15)?;
+        valid(&ci)?;
+        let cap = valid(&co)?;
+        let c = pos(&cap, "cap_f")?;
         let derate = pos(assumptions, "cap_fraction")?;
         if derate > 1. {
             return Err(invalid("cap derating"));
         }
-        let peak_a = peak
-            + u * (1. - u / max)
-                / (2. * pos(p, "hz_min")? * pos(&ind, "l_h")? * (1. - pos(&ind, "tolerance")?));
-        stress = json!({"peak_upper_scenario_a":peak_a,"isat_typ_margin_a":pos(&ind,"isat_typ_a")?-peak_a,"vin_recommended_margin_v":36.-max,"absolute_margin_v":38.-max,"feedback_nominal_v":u,"max_feed_v":0.609*(1.+r*1.01/(s*0.99)),"min_feed_v":0.591*(1.+r*0.99/(s*1.01)),"vcap_out_margin_v":10.-u,"rated_continuous_margin_a":2.-i,"assembly_height":null});
+        let (at, bt) = (
+            pos(&valid(rt)?, "tolerance")?,
+            pos(&valid(rb)?, "tolerance")?,
+        );
+        if at >= 1. || bt >= 1. {
+            return Err(invalid("feedback tolerance"));
+        }
+        let vf = |i: usize| {
+            p["feedback_v"][i]
+                .as_f64()
+                .ok_or_else(|| invalid("reference range"))
+        };
+        let upper = vf(1)? * (1. + r * (1. + at) / (s * (1. - bt)));
+        if upper > pos(&cap, "rated_v")? {
+            return Err("E_QUALIFICATION output voltage rating".into());
+        }
+        stress = json!({"peak_upper_scenario_a":peak_a,"isat_typ_margin_a":ind["isat_typ_a"].as_f64().map(|v|v-peak_a),"bias_boundary_a":model["bias_a"],"vin_recommended_margin_v":pos(k,"max_v")?-max,"absolute_margin_v":pos(p,"abs_max_v")?-max,"feedback_nominal_v":u,"max_feed_v":upper,"min_feed_v":vf(0)?*(1.+r*(1.-at)/(s*(1.+bt))),"vcap_out_margin_v":pos(&cap,"rated_v")?-u,"rated_continuous_margin_a":pos(k,"rated_a")?-i,"assembly_height":null});
+        let offset = 25. - num(&ind, "reference_c")?;
         let a = real(assumptions, "dcr_ohm_alpha_k", 0.)?;
         let mut allocation = json!({"L1":["inductor"]});
         // ESR losses belong to the bank and are assigned to one pad location per bank.
         allocation["CO1"] = json!(["output_cap"]);
         allocation["C2"] = json!(["input_cap"]);
-        stage = json!({"id":"U1","kind":"sync","pin":"U1.VIN","return":"U1.GND","out":"L1.2","out_v":u,"hz":f,"l_h":ind["l_h"],"high_ohm":p["high_ohm"],"low_ohm":p["low_ohm"],"dcr_ohm":pos(&ind,"dcr_ohm")?*(1.+5.*a),"dcr_ohm_alpha_k":a/(1.+5.*a),"c_f":c*no as f64*derate,"allocate":allocation,"iq_a":required_iq(assumptions)?});
+        stage = json!({"id":"U1","kind":"sync","pin":"U1.VIN","return":"U1.GND","out":"L1.2","out_v":u,"hz":f,"l_h":ind["l_h"],"high_ohm":p["high_ohm"],"low_ohm":p["low_ohm"],"dcr_ohm":pos(&ind,"dcr_ohm")?*(1.+offset*a),"dcr_ohm_alpha_k":a/(1.+offset*a),"c_f":c*no as f64*derate,"allocate":allocation,"iq_a":required_iq(assumptions)?});
         for k in [
             "high_ohm_alpha_k",
             "low_ohm_alpha_k",
@@ -236,7 +310,7 @@ pub(super) fn run(q: &Value) -> V {
                 .push(json!(["U1.SW", "L1.1"]))
         }
     }
-    let source = board(q, id, &specs, ni, no)?;
+    let source = board(q, id, aux, &specs, ni, no)?;
     let tree = json!({"op":"tree","vin_v":vin,"temp_c":real(q,"temp_c",25.)?,"source":"J1.1","return":"J1.2","stages":[stage],"loads":loads,"basis":basis,"detail":true});
     let result = energy::run(&tree)?;
     let mut metrics = result["metrics"].clone();

@@ -79,6 +79,7 @@ fn path(mpn: &str) -> Res<PathBuf> {
 }
 pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
     let mut file = path(mpn)?;
+    let mut projection = None;
     if !file.try_exists().map_err(|e| e.to_string())? && !seal {
         let opt = root()?.join("options/devices").join(format!("{mpn}.json"));
         let system = root()?.join("system/devices").join(format!("{mpn}.json"));
@@ -90,18 +91,27 @@ pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
         } else if opt.is_file() {
             opt
         } else {
-            crate::knowledge::projection(mpn, "devices")
-                .map_err(|e| format!("E_DEVICE {mpn} {e}"))?
+            if let Some(s) = crate::components::projection(mpn, "devices")? {
+                projection = Some(s);
+                file
+            } else {
+                crate::knowledge::projection(mpn, "devices")
+                    .map_err(|e| format!("E_DEVICE {mpn} {e}"))?
+            }
         };
     }
     let err = |e| format!("E_DEVICE {mpn} {e}");
-    if fs::metadata(&file).map_err(err)?.len() > 131072 {
+    if projection.is_none() && fs::metadata(&file).map_err(err)?.len() > 131072 {
         return Err("E_DEVICE model exceeds 128 KiB".into());
     }
-    let data = fs::read_to_string(&file).map_err(err)?;
+    let projected = projection.is_some();
+    let data = match projection {
+        Some(s) => s,
+        None => fs::read_to_string(&file).map_err(err)?,
+    };
     let hash = crate::fab::hash(&data);
     let sum = file.with_extension("sha256");
-    if !seal && fs::read_to_string(&sum).map_err(err)?.trim() != hash {
+    if !seal && !projected && fs::read_to_string(&sum).map_err(err)?.trim() != hash {
         return Err(format!("E_DIGEST device {mpn} changed, review and reseal"));
     }
     let raw: Value = serde_json::from_str(&data).map_err(|e| format!("E_DEVICE {mpn} {e}"))?;

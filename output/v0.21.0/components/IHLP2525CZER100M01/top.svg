@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="560" viewBox="0 0 600 560" font-family="Consolas,monospace" fill="#143044"><title>IHLP2525CZER100M01 | TOP / pin 1 marked    copper + paste + mask    /    um</title><rect width="600" height="560" fill="#f4f8f9"/>
+<text x="26" y="35" font-size="20" fill="#143044" text-anchor="start">IHLP2525CZER100M01</text>
+<text x="26" y="58" font-size="13" fill="#3c717a" text-anchor="start">TOP / pin 1 marked    copper + paste + mask    /    um</text>
+<rect x="84.329" y="87.5" width="431.342" height="355" fill="none" stroke="#86a2a6" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="119.585" y="97.4663" width="360.83" height="335.067" fill="#e3ebef" stroke="#486675" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="91.8038" y="177.047" width="125.277" height="175.905" fill="none" stroke="#008674" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="94.2953" y="179.539" width="120.293" height="170.922" fill="#ecbb7f" stroke="#af7534" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="94.2953" y="179.539" width="120.293" height="170.922" fill="none" stroke="#845528" stroke-width="1" stroke-dasharray="4 2"/>
+<circle cx="115.94814710836609" cy="210.30488489612577" r="4.59" fill="#b91849"/>
+<text x="154.44202695115104" y="270.78" font-size="17" fill="#143044" text-anchor="middle">1</text>
+<rect x="382.92" y="177.047" width="125.277" height="175.905" fill="none" stroke="#008674" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="385.411" y="179.539" width="120.293" height="170.922" fill="#ecbb7f" stroke="#af7534" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="385.411" y="179.539" width="120.293" height="170.922" fill="none" stroke="#845528" stroke-width="1" stroke-dasharray="4 2"/>
+<text x="445.55797304884896" y="270.78" font-size="17" fill="#143044" text-anchor="middle">2</text>
+<rect x="94.2953" y="179.539" width="120.293" height="170.922" fill="none" stroke="#4263cf" stroke-width="2" stroke-dasharray="7 4"/>
+<rect x="385.411" y="179.539" width="120.293" height="170.922" fill="none" stroke="#4263cf" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="26" y="480" font-size="14" fill="#143044" text-anchor="start">Body max (um)   7241 x 6724 x 3000</text>
+<text x="26" y="505" font-size="11" fill="#143044" text-anchor="start">Blue overlay / Vishay p1 minimum drawing with 2 um grid rounding</text>
+<text x="26" y="531" font-size="12" fill="#3c717a" text-anchor="start">Contact planes only. Missing dimensions remain unknown.</text>
+</svg>

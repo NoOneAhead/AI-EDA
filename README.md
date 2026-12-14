@@ -1,8 +1,27 @@
-# AI-EDA 0.20.0
+# AI-EDA 0.21.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.20.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+[Windows x64 便携包和独立器件包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.21.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+
+## 0.21 · 从器件资料到工程验证
+
+[打开离线审查页](output/v0.21.0/index.html) · [Component IR 与架构](docs/architecture-021.md) · [查询和导入](docs/protocol-021.md) · [工程 A 至 E](docs/boards-021.md) · [验证与缺口](docs/validation-021.md) · [实测性能](docs/performance-021.md)
+
+便携包内含 1068 个去重料号、16 家厂商与 42 条典型曲线。独立器件包供更新数据使用。Rust 只读索引，在没有文档解析环境的机器上也能查资料、按工况筛选和运行设计。封装、布局、功率、制造与实测各自标记资格。
+
+在便携包根目录用 PowerShell 7 运行。先验证索引，再读取数据和设计目标。
+
+```powershell
+'{"op":"audit"}' | .\dist\aieda.exe component -
+'{"op":"search","mpn":"LMR54410DBVR","limit":1}' | .\dist\aieda.exe component -
+'{"op":"qualify","mpn":"LMR54410DBVR","field":"synthesis"}' | .\dist\aieda.exe component -
+'{"op":"curve","mpn":"TLV75533PDBVR","id":"TLV755P-5-13-3","x":"250 mA"}' | .\dist\aieda.exe component -
+Get-Content -Raw examples/component21/buck.json | .\dist\aieda.exe field - |
+    ConvertFrom-Json | Select-Object selected,topology,metrics,unknown
+```
+
+冻结 Rust 后，新导入的 9 个型号均进入原始 3 块验证板，另保留 4.05 V 输入对照。资料解析使用按文档标定的规则和独立复核。5 V LDO 未达到效率目标，C7 的两种替代均待审，32 通道板焊盘均温仍有跨网格差异。所有输出均为工程候选，未经打样或测量。
 
 ## 0.20 · 从功率需求到电热审查
 

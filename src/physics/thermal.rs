@@ -1,25 +1,45 @@
 //! Layer-resolved thermal resistance network with prescribed boundary conditions.
 use super::*;
+mod area;
 pub(super) struct Stack {
     pub(super) capacity: Vec<f64>,
     nx: usize,
     ny: usize,
-    dx: f64,
-    dy: f64,
+    uniform: Option<(f64, f64)>,
+    x: Vec<f64>,
+    y: Vec<f64>,
     pub(super) sys: Grid,
     pub(super) amb: f64,
     metal: Vec<f64>,
 }
 impl Stack {
     pub(super) fn id(&self, p: Pt, l: usize) -> usize {
-        let x = (p.0.max(0) as f64 / self.dx) as usize;
-        let y = (p.1.max(0) as f64 / self.dy) as usize;
+        if let Some((dx, dy)) = self.uniform {
+            let x = (p.0.max(0) as f64 / dx) as usize;
+            let y = (p.1.max(0) as f64 / dy) as usize;
+            return ((l - 1) * self.ny + y.min(self.ny - 1)) * self.nx + x.min(self.nx - 1);
+        }
+        let x = self
+            .x
+            .partition_point(|&x| x <= p.0 as f64)
+            .saturating_sub(1);
+        let y = self
+            .y
+            .partition_point(|&y| y <= p.1 as f64)
+            .saturating_sub(1);
         ((l - 1) * self.ny + y.min(self.ny - 1)) * self.nx + x.min(self.nx - 1)
     }
     pub(super) fn loc(&self, i: usize) -> [usize; 3] {
+        if let Some((dx, dy)) = self.uniform {
+            return [
+                ((i % self.nx) as f64 * dx + dx / 2.) as usize,
+                ((i / self.nx % self.ny) as f64 * dy + dy / 2.) as usize,
+                i / (self.nx * self.ny) + 1,
+            ];
+        }
         [
-            ((i % self.nx) as f64 * self.dx + self.dx / 2.) as usize,
-            ((i / self.nx % self.ny) as f64 * self.dy + self.dy / 2.) as usize,
+            ((self.x[i % self.nx] + self.x[i % self.nx + 1]) / 2.) as usize,
+            ((self.y[i / self.nx % self.ny] + self.y[i / self.nx % self.ny + 1]) / 2.) as usize,
             i / (self.nx * self.ny) + 1,
         ]
     }
@@ -28,16 +48,32 @@ impl Stack {
         let p = count(q, "thermal_um", 1500, 10000)? as i32;
         let nx = ((b.size.0 + p - 1) / p) as usize;
         let ny = ((b.size.1 + p - 1) / p) as usize;
+        if nx * ny > 300000 {
+            return Err(invalid("thermal mesh budget"));
+        }
+        let roi = if let Some(r) = q.get("refine") {
+            let pin = ir::port(b, string(r, "pin")?)?;
+            Some((pin.at, pos(r, "radius_um")?, count(r, "factor", 2, 8)?))
+        } else {
+            None
+        };
+        let x = area::axis(b.size.0, nx, roi.map(|(pt, r, k)| (pt.0 as f64, r, k)));
+        let y = area::axis(b.size.1, ny, roi.map(|(pt, r, k)| (pt.1 as f64, r, k)));
+        let (nx, ny) = (x.len() - 1, y.len() - 1);
         let n = nx * ny;
         let layers = b.stack.count();
         if n * layers > 300000 {
             return Err(invalid("thermal mesh budget"));
         }
+        // Archived uniform-grid calculations are hashed; preserve their arithmetic order.
+        let uniform = (roi.is_none() && q["spread"] != "area" && q["copper_faces"] != true)
+            .then_some((b.size.0 as f64 / nx as f64, b.size.1 as f64 / ny as f64));
         let mut t = Self {
+            uniform,
             nx,
             ny,
-            dx: b.size.0 as f64 / nx as f64,
-            dy: b.size.1 as f64 / ny as f64,
+            x,
+            y,
             sys: Grid::new(n * layers),
             capacity: vec![0.; n * layers],
             amb: num(q, "ambient_c")?,
@@ -60,10 +96,18 @@ impl Stack {
         }
         let pixel = count(q, "raster_um", 100, 250)? as i32;
         let (rx, ry) = mesh::dims(b, pixel)?;
-        if t.dx < pixel as f64 || t.dy < pixel as f64 {
+        let widths = |v: &[f64]| v.windows(2).map(|a| a[1] - a[0]).collect::<Vec<_>>();
+        let (dx, dy) = if let Some((a, b)) = uniform {
+            (vec![a; nx], vec![b; ny])
+        } else {
+            (widths(&t.x), widths(&t.y))
+        };
+        if dx.iter().chain(&dy).any(|d| *d + 1e-9 < pixel as f64) {
             return Err(invalid("raster finer than thermal grid"));
         }
-        let area = t.dx * t.dy * 1e-12;
+        let area = |i: usize| dx[i % nx] * dy[i / nx] * 1e-12;
+        let connected = q["copper_faces"] == true;
+        let cross = positive(real(q, "fr4_cross_w_mk", fr)?, "cross thermal k")?;
         let active: Vec<_> = (0..n)
             .map(|i| {
                 let [x, y, _] = t.loc(i);
@@ -72,6 +116,7 @@ impl Stack {
             .collect();
         for l in 1..=layers {
             let mut buf = vec![0u8; rx * ry];
+            let mut faces = vec![[0u32; 4]; if connected { n } else { 0 }];
             let mut metal = vec![0.; n];
             let mut samples = vec![0.; n];
             for net in b.nets.keys() {
@@ -93,6 +138,19 @@ impl Stack {
                     continue;
                 }
                 let j = t.id(pt, 1);
+                if connected {
+                    for (axis, step, p) in [
+                        (0, 1, Pt(pt.0 - pixel, pt.1)),
+                        (1, rx, Pt(pt.0, pt.1 - pixel)),
+                    ] {
+                        if p.0 >= 0 && p.1 >= 0 && j != t.id(p, 1) {
+                            faces[j][axis + 2] += 1;
+                            if v != 0 && buf[i - step] != 0 {
+                                faces[j][axis] += 1
+                            }
+                        }
+                    }
+                }
                 metal[j] += v as f64;
                 samples[j] += 1.;
             }
@@ -109,27 +167,55 @@ impl Stack {
                 .enumerate()
                 .map(|(cell, (v, c))| {
                     let fraction = if c > 0. { v / c } else { 0. };
-                    t.capacity[cell + (l - 1) * n] = area
+                    t.capacity[cell + (l - 1) * n] = area(cell)
                         * 1e-6
                         * (cv * fraction * b.stack.copper[l - 1].thickness as f64
                             + frv * dielectric);
-                    t.metal[l - 1] += fraction * area * 1e6;
+                    t.metal[l - 1] += fraction * area(cell) * 1e6;
                     (cu * b.stack.copper[l - 1].thickness as f64 * fraction + fr * dielectric)
                         * 1e-6
                 })
                 .collect();
             for i in 0..n {
                 let j = i + (l - 1) * n;
-                let g = |k: usize| 2. / (1. / sheet[i] + 1. / sheet[k]);
+                let area = area(i);
+                let x = i % nx;
+                let y = i / nx;
+                let g = |k: usize, axis: usize, left: f64, right: f64| {
+                    let conductance = 2. / (left / sheet[k] + right / sheet[i]);
+                    if !connected {
+                        return conductance;
+                    }
+                    let c = faces[i][axis] as f64 / faces[i][axis + 2].max(1) as f64;
+                    let face =
+                        (fr * dielectric + c * cu * b.stack.copper[l - 1].thickness as f64) * 1e-6;
+                    conductance.min(2. * face / (left + right))
+                };
                 if !active[i] {
                     t.sys.fix(j, 0.)?;
                     continue;
                 }
                 if i % nx > 0 && active[i - 1] {
-                    t.sys.edge(j - 1, j, g(i - 1) * t.dy / t.dx)
+                    t.sys.edge(
+                        j - 1,
+                        j,
+                        if let Some((a, b)) = uniform {
+                            2. / (1. / sheet[i] + 1. / sheet[i - 1]) * b / a
+                        } else {
+                            g(i - 1, 0, dx[x - 1], dx[x]) * dy[y]
+                        },
+                    )
                 }
                 if i >= nx && active[i - nx] {
-                    t.sys.edge(j - nx, j, g(i - nx) * t.dx / t.dy)
+                    t.sys.edge(
+                        j - nx,
+                        j,
+                        if let Some((a, b)) = uniform {
+                            2. / (1. / sheet[i] + 1. / sheet[i - nx]) * a / b
+                        } else {
+                            g(i - nx, 1, dy[y - 1], dy[y]) * dx[x]
+                        },
+                    )
                 }
                 if l == 1 || l == layers {
                     t.sys.shunt[j] = area * convection
@@ -138,7 +224,7 @@ impl Stack {
                     t.sys.edge(
                         j - n,
                         j,
-                        fr * area / (b.stack.dielectrics[l - 2].thickness as f64 * 1e-6),
+                        cross * area / (b.stack.dielectrics[l - 2].thickness as f64 * 1e-6),
                     )
                 }
             }
@@ -151,6 +237,22 @@ impl Stack {
                         / ir::barrel(b.stack.distance(l, l + 1) as f64, dia as f64, wall, 1. / cu);
                     let half =
                         cv * 0.5 * g / cu * (b.stack.distance(l, l + 1) as f64 * 1e-6).powi(2);
+                    // Wall touches the annulus, not a fictitious disk inside the drill.
+                    if connected {
+                        for k in 0..24 {
+                            let theta = (k as f64 + 0.5) * PI / 12.;
+                            let r = dia as f64 / 2. + wall * 0.5;
+                            let q = Pt(
+                                p.0 + (r * theta.cos()).round() as i32,
+                                p.1 + (r * theta.sin()).round() as i32,
+                            );
+                            let (i, j) = (t.id(q, l), t.id(q, l + 1));
+                            t.capacity[i] += half / 24.;
+                            t.capacity[j] += half / 24.;
+                            t.sys.edge(i, j, g / 24.);
+                        }
+                        continue;
+                    }
                     let (a, b) = (t.id(p, l), t.id(p, l + 1));
                     t.capacity[a] += half;
                     t.capacity[b] += half;

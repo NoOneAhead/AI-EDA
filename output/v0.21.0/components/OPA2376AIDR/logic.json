@@ -1,0 +1,1 @@
+{"mpn":"OPA2376AIDR","revision":"f9f5f24b30be5dd3004a067fd31789cc4538fd403aab7fedb919a2a4c7bd56e2","sheets":[{"Analog in":[[2,"INA_N","input"],[3,"INA_P","input"],[5,"INB_P","input"],[6,"INB_N","input"]],"Analog out":[[1,"OUTA","output"],[7,"OUTB","output"]],"Ground":[[4,"VSS","ground_in"]],"Power":[[8,"VDD","power_in"]]}]}

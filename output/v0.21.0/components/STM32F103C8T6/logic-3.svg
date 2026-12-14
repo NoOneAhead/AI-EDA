@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="760" viewBox="0 0 600 760" font-family="Consolas,monospace" fill="#143044"><title>STM32F103C8T6 | LOGIC   3/4   /   mcu   /   LQFP48_7</title><rect width="600" height="760" fill="#f4f8f9"/>
+<text x="26" y="35" font-size="20" fill="#143044" text-anchor="start">STM32F103C8T6</text>
+<text x="26" y="58" font-size="13" fill="#3c717a" text-anchor="start">LOGIC   3/4   /   mcu   /   LQFP48_7</text>
+<rect x="94" y="80" width="478" height="657" rx="4" fill="white" stroke="#8cb2bb"/>
+<text x="109" y="103" font-size="13" fill="#017067" text-anchor="start">INTERFACE / 2</text>
+<path d="M32 126h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="126" r="4" fill="#096d6b"/>
+<text x="63" y="120" font-size="12" fill="#33656e" text-anchor="middle">25</text>
+<text x="110" y="131" font-size="16" fill="#143044" text-anchor="start">PB12</text>
+<text x="555" y="131" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 154h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="154" r="4" fill="#096d6b"/>
+<text x="63" y="148" font-size="12" fill="#33656e" text-anchor="middle">26</text>
+<text x="110" y="159" font-size="16" fill="#143044" text-anchor="start">PB13</text>
+<text x="555" y="159" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 182h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="182" r="4" fill="#096d6b"/>
+<text x="63" y="176" font-size="12" fill="#33656e" text-anchor="middle">27</text>
+<text x="110" y="187" font-size="16" fill="#143044" text-anchor="start">PB14</text>
+<text x="555" y="187" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 210h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="210" r="4" fill="#096d6b"/>
+<text x="63" y="204" font-size="12" fill="#33656e" text-anchor="middle">28</text>
+<text x="110" y="215" font-size="16" fill="#143044" text-anchor="start">PB15</text>
+<text x="555" y="215" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 238h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="238" r="4" fill="#096d6b"/>
+<text x="63" y="232" font-size="12" fill="#33656e" text-anchor="middle">29</text>
+<text x="110" y="243" font-size="16" fill="#143044" text-anchor="start">PA8</text>
+<text x="555" y="243" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 266h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="266" r="4" fill="#096d6b"/>
+<text x="63" y="260" font-size="12" fill="#33656e" text-anchor="middle">30</text>
+<text x="110" y="271" font-size="16" fill="#143044" text-anchor="start">PA9</text>
+<text x="555" y="271" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 294h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="294" r="4" fill="#096d6b"/>
+<text x="63" y="288" font-size="12" fill="#33656e" text-anchor="middle">31</text>
+<text x="110" y="299" font-size="16" fill="#143044" text-anchor="start">PA10</text>
+<text x="555" y="299" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 322h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="322" r="4" fill="#096d6b"/>
+<text x="63" y="316" font-size="12" fill="#33656e" text-anchor="middle">32</text>
+<text x="110" y="327" font-size="16" fill="#143044" text-anchor="start">PA11</text>
+<text x="555" y="327" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 350h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="350" r="4" fill="#096d6b"/>
+<text x="63" y="344" font-size="12" fill="#33656e" text-anchor="middle">33</text>
+<text x="110" y="355" font-size="16" fill="#143044" text-anchor="start">PA12</text>
+<text x="555" y="355" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 378h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="378" r="4" fill="#096d6b"/>
+<text x="63" y="372" font-size="12" fill="#33656e" text-anchor="middle">34</text>
+<text x="110" y="383" font-size="16" fill="#143044" text-anchor="start">PA13</text>
+<text x="555" y="383" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 406h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="406" r="4" fill="#096d6b"/>
+<text x="63" y="400" font-size="12" fill="#33656e" text-anchor="middle">37</text>
+<text x="110" y="411" font-size="16" fill="#143044" text-anchor="start">PA14</text>
+<text x="555" y="411" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 434h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="434" r="4" fill="#096d6b"/>
+<text x="63" y="428" font-size="12" fill="#33656e" text-anchor="middle">38</text>
+<text x="110" y="439" font-size="16" fill="#143044" text-anchor="start">PA15</text>
+<text x="555" y="439" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 462h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="462" r="4" fill="#096d6b"/>
+<text x="63" y="456" font-size="12" fill="#33656e" text-anchor="middle">39</text>
+<text x="110" y="467" font-size="16" fill="#143044" text-anchor="start">PB3</text>
+<text x="555" y="467" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 490h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="490" r="4" fill="#096d6b"/>
+<text x="63" y="484" font-size="12" fill="#33656e" text-anchor="middle">40</text>
+<text x="110" y="495" font-size="16" fill="#143044" text-anchor="start">PB4</text>
+<text x="555" y="495" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 518h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="518" r="4" fill="#096d6b"/>
+<text x="63" y="512" font-size="12" fill="#33656e" text-anchor="middle">41</text>
+<text x="110" y="523" font-size="16" fill="#143044" text-anchor="start">PB5</text>
+<text x="555" y="523" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 546h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="546" r="4" fill="#096d6b"/>
+<text x="63" y="540" font-size="12" fill="#33656e" text-anchor="middle">42</text>
+<text x="110" y="551" font-size="16" fill="#143044" text-anchor="start">PB6</text>
+<text x="555" y="551" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 574h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="574" r="4" fill="#096d6b"/>
+<text x="63" y="568" font-size="12" fill="#33656e" text-anchor="middle">43</text>
+<text x="110" y="579" font-size="16" fill="#143044" text-anchor="start">PB7</text>
+<text x="555" y="579" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 602h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="602" r="4" fill="#096d6b"/>
+<text x="63" y="596" font-size="12" fill="#33656e" text-anchor="middle">45</text>
+<text x="110" y="607" font-size="16" fill="#143044" text-anchor="start">PB8</text>
+<text x="555" y="607" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<text x="109" y="635" font-size="13" fill="#017067" text-anchor="start">INTERFACE / 3</text>
+<path d="M32 658h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="658" r="4" fill="#096d6b"/>
+<text x="63" y="652" font-size="12" fill="#33656e" text-anchor="middle">46</text>
+<text x="110" y="663" font-size="16" fill="#143044" text-anchor="start">PB9</text>
+<text x="555" y="663" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<text x="109" y="691" font-size="13" fill="#017067" text-anchor="start">CONTROL</text>
+<path d="M32 714h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="714" r="4" fill="#096d6b"/>
+<text x="63" y="708" font-size="12" fill="#33656e" text-anchor="middle">7</text>
+<text x="110" y="719" font-size="16" fill="#143044" text-anchor="start">NRST</text>
+<text x="555" y="719" font-size="13" fill="#4a6477" text-anchor="end">io</text>
+</svg>

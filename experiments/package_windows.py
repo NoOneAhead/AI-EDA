@@ -224,7 +224,7 @@ def package(dest):
     root = Path('output/v0.20.0')
     manifest = read('inventory.json')
     check = read('verification.json')
-    assert check['engine'] == manifest['engine'] == current_engine == read('bench.json')['engine']
+    assert check['engine'] == manifest['engine'] == '70d2cedb3202b7bb6dbd0df8f1577c4fd55daad0aeea23302305e5f7583bc9c4' == read('bench.json')['engine']
     assert check['rust_debug'] == check['rust_release'] >= 194
     assert check['total'] == check['passed'] == 336 and check['historic']['v019'] == 248
     assert check['mechanical_release'] is False and check['measured'] is False
@@ -239,6 +239,29 @@ def package(dest):
         patterns.append((root/name).as_posix())
     patterns.extend(['output/v0.20.0/inventory.json','experiments/*_020.py','examples/power20/*.json',
                      'library/power/devices/*.json','library/power/devices/*.sha256'])
+    root = Path('output/v0.21.0')
+    manifest = read('inventory.json')
+    check = read('verification.json')
+    assert current_engine == manifest['engine'] == check['engine'] == read('cases.json')['engine']
+    assert check['passed'] == check['total'] == 468 and check['v020'] == 336
+    assert check['rust_debug'] == check['rust_release'] >= 198
+    assert check['measured'] is False and check['engineering_release'] is False
+    assert read('freeze/outcome.json')['success'] == 9
+    for stage in ('before', 'pre_board', 'after'):
+        assert read('freeze/'+stage+'.json')['sha256'] == read('coverage.json')['core']
+    index = ROOT / 'library/components/index.sqlite'
+    assert manifest['library'] == read('coverage.json')['sha256'] == hashlib.sha256(index.read_bytes()).hexdigest()
+    assert set(manifest['files']) | {'inventory.json'} == {
+        p.relative_to(ROOT/root).as_posix() for p in (ROOT/root).rglob('*') if p.is_file()}
+    for name, expected in manifest['files'].items():
+        if Path(name).is_absolute() or '..' in Path(name).parts or any(c in name for c in '*?[:'):
+            raise ValueError('invalid component file '+name)
+        if hashlib.sha256((ROOT/root/name).read_bytes()).hexdigest() != expected:
+            raise ValueError('changed component evidence '+name)
+        patterns.append((root/name).as_posix())
+    patterns.extend(['output/v0.21.0/inventory.json', 'experiments/*_021.py', 'knowledge/data21/*.json',
+                     'examples/component21/*.json', 'examples/component21/*.board',
+                     'library/components/index.sqlite', 'library/components/index.sha256', 'library/components/pack.json'])
     for pattern in patterns:
         paths = list(ROOT.glob(pattern))
         if not paths:
@@ -267,7 +290,7 @@ def smoke(archive, work):
         assert z.testzip() is None
         z.extractall(bundle)
     env = os.environ.copy()
-    for name in ('AIEDA_LIBRARY', 'CARGO_MANIFEST_DIR', 'PYTHONPATH'):
+    for name in ('AIEDA_LIBRARY', 'AIEDA_COMPONENTS', 'CARGO_MANIFEST_DIR', 'PYTHONPATH'):
         env.pop(name, None)
     env['PATH'] = str(Path(os.environ['SYSTEMROOT']) / 'System32')
 
@@ -279,6 +302,24 @@ def smoke(archive, work):
     em = bundle / 'output/v0.19.0'
     def field(q):
         return json.loads(run(exe, 'field', json.dumps(q)))
+    root21 = bundle / 'output/v0.21.0'
+    def component(**q):
+        return json.loads(run(exe, 'component', json.dumps(q)))
+    assert component(op='audit')['sha256'] == json.loads((root21/'inventory.json').read_bytes())['library']
+    assert component(op='inspect', mpn='LMR54410DBVR')['mpn'] == 'LMR54410DBVR'
+    assert component(op='curve', mpn='TLV75533PDBVR', id='TLV755P-5-13-3', x='250 mA')['kind']=='typical'
+    for name in ('A/p06','A/rails','A/sensitive','B/ldo','B/buck','B/fixture','B/ldo4'):
+        folder = root21/name
+        board = folder/'source.board'
+        if (folder/'intent.json').is_file():
+            assert field(json.loads((folder/'intent.json').read_bytes()))['board'].encode()==board.read_bytes()
+        result = json.loads(run(exe, 'eval', board))
+        assert result['erc']=='pass' and result['constraints']['hard']=='pass'
+        real = json.loads(run(exe,'physics',board,(folder/'request.json').read_text(encoding='utf8')))
+        saved = json.loads((folder/'report.json').read_bytes())['electrothermal']
+        assert real['numeric']['converged'] and real['metrics']==saved['metrics']
+        assert json.loads(run(exe,'manufacturing_verify',folder/'cam'))['status']=='exact_replay'
+    print('Portable Component IR, characteristic curve, seven ERC, reroute, electrothermal and CAM replays passed')
     power = bundle/'output/v0.20.0'
     examples = bundle/'examples/power20'
     trial = field(json.loads((examples/'industrial.json').read_bytes()))

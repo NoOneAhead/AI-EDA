@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="452" viewBox="0 0 600 452" font-family="Consolas,monospace" fill="#143044"><title>OPA2376AIDR | LOGIC   1/1   /   amplifier   /   D0008A</title><rect width="600" height="452" fill="#f4f8f9"/>
+<text x="26" y="35" font-size="20" fill="#143044" text-anchor="start">OPA2376AIDR</text>
+<text x="26" y="58" font-size="13" fill="#3c717a" text-anchor="start">LOGIC   1/1   /   amplifier   /   D0008A</text>
+<rect x="94" y="80" width="478" height="349" rx="4" fill="white" stroke="#8cb2bb"/>
+<text x="109" y="103" font-size="13" fill="#017067" text-anchor="start">ANALOG OUT</text>
+<path d="M32 126h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="126" r="4" fill="#096d6b"/>
+<text x="63" y="120" font-size="12" fill="#33656e" text-anchor="middle">1</text>
+<text x="110" y="131" font-size="16" fill="#143044" text-anchor="start">OUTA</text>
+<text x="555" y="131" font-size="13" fill="#4a6477" text-anchor="end">output</text>
+<path d="M32 154h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="154" r="4" fill="#096d6b"/>
+<text x="63" y="148" font-size="12" fill="#33656e" text-anchor="middle">7</text>
+<text x="110" y="159" font-size="16" fill="#143044" text-anchor="start">OUTB</text>
+<text x="555" y="159" font-size="13" fill="#4a6477" text-anchor="end">output</text>
+<text x="109" y="187" font-size="13" fill="#017067" text-anchor="start">ANALOG IN</text>
+<path d="M32 210h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="210" r="4" fill="#096d6b"/>
+<text x="63" y="204" font-size="12" fill="#33656e" text-anchor="middle">2</text>
+<text x="110" y="215" font-size="16" fill="#143044" text-anchor="start">INA_N</text>
+<text x="555" y="215" font-size="13" fill="#4a6477" text-anchor="end">input</text>
+<path d="M32 238h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="238" r="4" fill="#096d6b"/>
+<text x="63" y="232" font-size="12" fill="#33656e" text-anchor="middle">3</text>
+<text x="110" y="243" font-size="16" fill="#143044" text-anchor="start">INA_P</text>
+<text x="555" y="243" font-size="13" fill="#4a6477" text-anchor="end">input</text>
+<path d="M32 266h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="266" r="4" fill="#096d6b"/>
+<text x="63" y="260" font-size="12" fill="#33656e" text-anchor="middle">5</text>
+<text x="110" y="271" font-size="16" fill="#143044" text-anchor="start">INB_P</text>
+<text x="555" y="271" font-size="13" fill="#4a6477" text-anchor="end">input</text>
+<path d="M32 294h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="294" r="4" fill="#096d6b"/>
+<text x="63" y="288" font-size="12" fill="#33656e" text-anchor="middle">6</text>
+<text x="110" y="299" font-size="16" fill="#143044" text-anchor="start">INB_N</text>
+<text x="555" y="299" font-size="13" fill="#4a6477" text-anchor="end">input</text>
+<text x="109" y="327" font-size="13" fill="#017067" text-anchor="start">GROUND</text>
+<path d="M32 350h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="350" r="4" fill="#096d6b"/>
+<text x="63" y="344" font-size="12" fill="#33656e" text-anchor="middle">4</text>
+<text x="110" y="355" font-size="16" fill="#143044" text-anchor="start">VSS</text>
+<text x="555" y="355" font-size="13" fill="#4a6477" text-anchor="end">ground_in</text>
+<text x="109" y="383" font-size="13" fill="#017067" text-anchor="start">POWER</text>
+<path d="M32 406h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="406" r="4" fill="#096d6b"/>
+<text x="63" y="400" font-size="12" fill="#33656e" text-anchor="middle">8</text>
+<text x="110" y="411" font-size="16" fill="#143044" text-anchor="start">VDD</text>
+<text x="555" y="411" font-size="13" fill="#4a6477" text-anchor="end">power_in</text>
+</svg>

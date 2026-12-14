@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="508" viewBox="0 0 600 508" font-family="Consolas,monospace" fill="#143044"><title>SN65HVD72DR | LOGIC   1/1   /   transceiver   /   D0008A</title><rect width="600" height="508" fill="#f4f8f9"/>
+<text x="26" y="35" font-size="20" fill="#143044" text-anchor="start">SN65HVD72DR</text>
+<text x="26" y="58" font-size="13" fill="#3c717a" text-anchor="start">LOGIC   1/1   /   transceiver   /   D0008A</text>
+<rect x="94" y="80" width="478" height="405" rx="4" fill="white" stroke="#8cb2bb"/>
+<text x="109" y="103" font-size="13" fill="#017067" text-anchor="start">OUTPUT</text>
+<path d="M32 126h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="126" r="4" fill="#096d6b"/>
+<text x="63" y="120" font-size="12" fill="#33656e" text-anchor="middle">1</text>
+<text x="110" y="131" font-size="16" fill="#143044" text-anchor="start">R</text>
+<text x="555" y="131" font-size="13" fill="#4a6477" text-anchor="end">output</text>
+<text x="109" y="159" font-size="13" fill="#017067" text-anchor="start">CONTROL</text>
+<path d="M32 182h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="182" r="4" fill="#096d6b"/>
+<text x="63" y="176" font-size="12" fill="#33656e" text-anchor="middle">2</text>
+<text x="110" y="187" font-size="16" fill="#143044" text-anchor="start">RE</text>
+<text x="555" y="187" font-size="13" fill="#4a6477" text-anchor="end">input</text>
+<path d="M32 210h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="210" r="4" fill="#096d6b"/>
+<text x="63" y="204" font-size="12" fill="#33656e" text-anchor="middle">3</text>
+<text x="110" y="215" font-size="16" fill="#143044" text-anchor="start">DE</text>
+<text x="555" y="215" font-size="13" fill="#4a6477" text-anchor="end">input</text>
+<text x="109" y="243" font-size="13" fill="#017067" text-anchor="start">INPUT</text>
+<path d="M32 266h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="266" r="4" fill="#096d6b"/>
+<text x="63" y="260" font-size="12" fill="#33656e" text-anchor="middle">4</text>
+<text x="110" y="271" font-size="16" fill="#143044" text-anchor="start">D</text>
+<text x="555" y="271" font-size="13" fill="#4a6477" text-anchor="end">input</text>
+<text x="109" y="299" font-size="13" fill="#017067" text-anchor="start">GROUND</text>
+<path d="M32 322h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="322" r="4" fill="#096d6b"/>
+<text x="63" y="316" font-size="12" fill="#33656e" text-anchor="middle">5</text>
+<text x="110" y="327" font-size="16" fill="#143044" text-anchor="start">GND</text>
+<text x="555" y="327" font-size="13" fill="#4a6477" text-anchor="end">ground_in</text>
+<text x="109" y="355" font-size="13" fill="#017067" text-anchor="start">INTERFACE</text>
+<path d="M32 378h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="378" r="4" fill="#096d6b"/>
+<text x="63" y="372" font-size="12" fill="#33656e" text-anchor="middle">6</text>
+<text x="110" y="383" font-size="16" fill="#143044" text-anchor="start">A</text>
+<text x="555" y="383" font-size="13" fill="#4a6477" text-anchor="end">io</text>
+<path d="M32 406h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="406" r="4" fill="#096d6b"/>
+<text x="63" y="400" font-size="12" fill="#33656e" text-anchor="middle">7</text>
+<text x="110" y="411" font-size="16" fill="#143044" text-anchor="start">B</text>
+<text x="555" y="411" font-size="13" fill="#4a6477" text-anchor="end">io</text>
+<text x="109" y="439" font-size="13" fill="#017067" text-anchor="start">POWER</text>
+<path d="M32 462h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="462" r="4" fill="#096d6b"/>
+<text x="63" y="456" font-size="12" fill="#33656e" text-anchor="middle">8</text>
+<text x="110" y="467" font-size="16" fill="#143044" text-anchor="start">VCC</text>
+<text x="555" y="467" font-size="13" fill="#4a6477" text-anchor="end">power_in</text>
+</svg>

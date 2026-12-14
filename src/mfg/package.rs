@@ -460,6 +460,7 @@ pub fn verify(dir: &Path) -> Res<Value> {
                 | "0.17.0"
                 | "0.18.0"
                 | "0.19.0"
+                | "0.20.0"
         )
     ) {
         let mut job: Value = serde_json::from_str(&expected["job.gbrjob"]).unwrap();

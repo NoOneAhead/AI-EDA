@@ -1,0 +1,7 @@
+unit,pin,net,side,x_um,y_um,contact,diameter_um,role
+,TPM6.1,BOOT,F,20875,24625,pad,600,probe
+,TPM5.1,FB,F,18375,22625,pad,600,probe
+,TPM1.1,GND,F,18500,11750,pad,600,probe
+,TPM4.1,SW,F,21500,9750,pad,600,probe
+,TPM2.1,VIN,F,16375,20125,pad,600,probe
+,TPM3.1,VOUT,F,24750,12000,pad,600,probe

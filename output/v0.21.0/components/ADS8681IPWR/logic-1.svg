@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="760" viewBox="0 0 600 760" font-family="Consolas,monospace" fill="#143044"><title>ADS8681IPWR | LOGIC   1/1   /   adc   /   PW</title><rect width="600" height="760" fill="#f4f8f9"/>
+<text x="26" y="35" font-size="20" fill="#143044" text-anchor="start">ADS8681IPWR</text>
+<text x="26" y="58" font-size="13" fill="#3c717a" text-anchor="start">LOGIC   1/1   /   adc   /   PW</text>
+<rect x="94" y="80" width="478" height="657" rx="4" fill="white" stroke="#8cb2bb"/>
+<text x="109" y="103" font-size="13" fill="#017067" text-anchor="start">GROUND</text>
+<path d="M32 126h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="126" r="4" fill="#096d6b"/>
+<text x="63" y="120" font-size="12" fill="#33656e" text-anchor="middle">1</text>
+<text x="110" y="131" font-size="16" fill="#143044" text-anchor="start">DGND</text>
+<text x="555" y="131" font-size="13" fill="#4a6477" text-anchor="end">ground_in</text>
+<path d="M32 154h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="154" r="4" fill="#096d6b"/>
+<text x="63" y="148" font-size="12" fill="#33656e" text-anchor="middle">3</text>
+<text x="110" y="159" font-size="16" fill="#143044" text-anchor="start">AGND</text>
+<text x="555" y="159" font-size="13" fill="#4a6477" text-anchor="end">ground_in</text>
+<path d="M32 182h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="182" r="4" fill="#096d6b"/>
+<text x="63" y="176" font-size="12" fill="#33656e" text-anchor="middle">5</text>
+<text x="110" y="187" font-size="16" fill="#143044" text-anchor="start">REFGND</text>
+<text x="555" y="187" font-size="13" fill="#4a6477" text-anchor="end">ground_in</text>
+<text x="109" y="215" font-size="13" fill="#017067" text-anchor="start">POWER</text>
+<path d="M32 238h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="238" r="4" fill="#096d6b"/>
+<text x="63" y="232" font-size="12" fill="#33656e" text-anchor="middle">2</text>
+<text x="110" y="243" font-size="16" fill="#143044" text-anchor="start">AVDD</text>
+<text x="555" y="243" font-size="13" fill="#4a6477" text-anchor="end">power_in</text>
+<path d="M32 266h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="266" r="4" fill="#096d6b"/>
+<text x="63" y="260" font-size="12" fill="#33656e" text-anchor="middle">16</text>
+<text x="110" y="271" font-size="16" fill="#143044" text-anchor="start">DVDD</text>
+<text x="555" y="271" font-size="13" fill="#4a6477" text-anchor="end">power_in</text>
+<text x="109" y="299" font-size="13" fill="#017067" text-anchor="start">INTERFACE</text>
+<path d="M32 322h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="322" r="4" fill="#096d6b"/>
+<text x="63" y="316" font-size="12" fill="#33656e" text-anchor="middle">4</text>
+<text x="110" y="327" font-size="16" fill="#143044" text-anchor="start">REFIO</text>
+<text x="555" y="327" font-size="13" fill="#4a6477" text-anchor="end">inout</text>
+<text x="109" y="355" font-size="13" fill="#017067" text-anchor="start">OUTPUT</text>
+<path d="M32 378h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="378" r="4" fill="#096d6b"/>
+<text x="63" y="372" font-size="12" fill="#33656e" text-anchor="middle">6</text>
+<text x="110" y="383" font-size="16" fill="#143044" text-anchor="start">REFCAP</text>
+<text x="555" y="383" font-size="13" fill="#4a6477" text-anchor="end">output</text>
+<path d="M32 406h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="406" r="4" fill="#096d6b"/>
+<text x="63" y="400" font-size="12" fill="#33656e" text-anchor="middle">13</text>
+<text x="110" y="411" font-size="16" fill="#143044" text-anchor="start">SDO-0</text>
+<text x="555" y="411" font-size="13" fill="#4a6477" text-anchor="end">output</text>
+<path d="M32 434h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="434" r="4" fill="#096d6b"/>
+<text x="63" y="428" font-size="12" fill="#33656e" text-anchor="middle">14</text>
+<text x="110" y="439" font-size="16" fill="#143044" text-anchor="start">ALARM/SDO-1/GPO</text>
+<text x="555" y="439" font-size="13" fill="#4a6477" text-anchor="end">output</text>
+<path d="M32 462h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="462" r="4" fill="#096d6b"/>
+<text x="63" y="456" font-size="12" fill="#33656e" text-anchor="middle">15</text>
+<text x="110" y="467" font-size="16" fill="#143044" text-anchor="start">RVS</text>
+<text x="555" y="467" font-size="13" fill="#4a6477" text-anchor="end">output</text>
+<text x="109" y="495" font-size="13" fill="#017067" text-anchor="start">ANALOG IN</text>
+<path d="M32 518h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="518" r="4" fill="#096d6b"/>
+<text x="63" y="512" font-size="12" fill="#33656e" text-anchor="middle">7</text>
+<text x="110" y="523" font-size="16" fill="#143044" text-anchor="start">AIN_P</text>
+<text x="555" y="523" font-size="13" fill="#4a6477" text-anchor="end">input</text>
+<path d="M32 546h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="546" r="4" fill="#096d6b"/>
+<text x="63" y="540" font-size="12" fill="#33656e" text-anchor="middle">8</text>
+<text x="110" y="551" font-size="16" fill="#143044" text-anchor="start">AIN_GND</text>
+<text x="555" y="551" font-size="13" fill="#4a6477" text-anchor="end">input</text>
+<text x="109" y="579" font-size="13" fill="#017067" text-anchor="start">INPUT</text>
+<path d="M32 602h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="602" r="4" fill="#096d6b"/>
+<text x="63" y="596" font-size="12" fill="#33656e" text-anchor="middle">9</text>
+<text x="110" y="607" font-size="16" fill="#143044" text-anchor="start">RST</text>
+<text x="555" y="607" font-size="13" fill="#4a6477" text-anchor="end">input</text>
+<path d="M32 630h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="630" r="4" fill="#096d6b"/>
+<text x="63" y="624" font-size="12" fill="#33656e" text-anchor="middle">10</text>
+<text x="110" y="635" font-size="16" fill="#143044" text-anchor="start">SDI</text>
+<text x="555" y="635" font-size="13" fill="#4a6477" text-anchor="end">input</text>
+<path d="M32 658h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="658" r="4" fill="#096d6b"/>
+<text x="63" y="652" font-size="12" fill="#33656e" text-anchor="middle">11</text>
+<text x="110" y="663" font-size="16" fill="#143044" text-anchor="start">CONVST/CS</text>
+<text x="555" y="663" font-size="13" fill="#4a6477" text-anchor="end">input</text>
+<text x="109" y="691" font-size="13" fill="#017067" text-anchor="start">CLOCK</text>
+<path d="M32 714h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="714" r="4" fill="#096d6b"/>
+<text x="63" y="708" font-size="12" fill="#33656e" text-anchor="middle">12</text>
+<text x="110" y="719" font-size="16" fill="#143044" text-anchor="start">SCLK</text>
+<text x="555" y="719" font-size="13" fill="#4a6477" text-anchor="end">input</text>
+</svg>

@@ -4,6 +4,7 @@
 *.glb binary
 *.f64 binary
 *.bin binary
+*.sqlite binary
 *.stl binary
 
 # Export manifests hash the original bytes, including CRLF in assembly CSVs.

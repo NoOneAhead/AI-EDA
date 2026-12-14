@@ -1,0 +1,1 @@
+{"assembly":{"C1":{"height":1000},"C2":{"height":2800},"C3":{"height":2800},"CB":{"height":1000},"CO1":{"height":1900},"CO2":{"height":1900},"L1":{"height":5100},"RB":{"height":600},"RT":{"height":600},"U1":{"height":1200}},"finish":"ENIG","profile":"economy","test":{"add":["GND","VIN","VOUT","SW","FB","BOOT"],"face":"top","mode":"bed","no_stub":[]}}

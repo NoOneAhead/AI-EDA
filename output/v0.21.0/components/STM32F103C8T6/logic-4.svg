@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="312" viewBox="0 0 600 312" font-family="Consolas,monospace" fill="#143044"><title>STM32F103C8T6 | LOGIC   4/4   /   mcu   /   LQFP48_7</title><rect width="600" height="312" fill="#f4f8f9"/>
+<text x="26" y="35" font-size="20" fill="#143044" text-anchor="start">STM32F103C8T6</text>
+<text x="26" y="58" font-size="13" fill="#3c717a" text-anchor="start">LOGIC   4/4   /   mcu   /   LQFP48_7</text>
+<rect x="94" y="80" width="478" height="209" rx="4" fill="white" stroke="#8cb2bb"/>
+<text x="109" y="103" font-size="13" fill="#017067" text-anchor="start">GROUND</text>
+<path d="M32 126h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="126" r="4" fill="#096d6b"/>
+<text x="63" y="120" font-size="12" fill="#33656e" text-anchor="middle">8</text>
+<text x="110" y="131" font-size="16" fill="#143044" text-anchor="start">VSSA</text>
+<text x="555" y="131" font-size="13" fill="#4a6477" text-anchor="end">ground_in</text>
+<path d="M32 154h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="154" r="4" fill="#096d6b"/>
+<text x="63" y="148" font-size="12" fill="#33656e" text-anchor="middle">23</text>
+<text x="110" y="159" font-size="16" fill="#143044" text-anchor="start">VSS_1</text>
+<text x="555" y="159" font-size="13" fill="#4a6477" text-anchor="end">ground_in</text>
+<path d="M32 182h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="182" r="4" fill="#096d6b"/>
+<text x="63" y="176" font-size="12" fill="#33656e" text-anchor="middle">35</text>
+<text x="110" y="187" font-size="16" fill="#143044" text-anchor="start">VSS_2</text>
+<text x="555" y="187" font-size="13" fill="#4a6477" text-anchor="end">ground_in</text>
+<path d="M32 210h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="210" r="4" fill="#096d6b"/>
+<text x="63" y="204" font-size="12" fill="#33656e" text-anchor="middle">47</text>
+<text x="110" y="215" font-size="16" fill="#143044" text-anchor="start">VSS_3</text>
+<text x="555" y="215" font-size="13" fill="#4a6477" text-anchor="end">ground_in</text>
+<text x="109" y="243" font-size="13" fill="#017067" text-anchor="start">INPUT</text>
+<path d="M32 266h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="266" r="4" fill="#096d6b"/>
+<text x="63" y="260" font-size="12" fill="#33656e" text-anchor="middle">44</text>
+<text x="110" y="271" font-size="16" fill="#143044" text-anchor="start">BOOT0</text>
+<text x="555" y="271" font-size="13" fill="#4a6477" text-anchor="end">input</text>
+</svg>

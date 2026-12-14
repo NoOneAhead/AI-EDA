@@ -1,0 +1,24 @@
+board supply = rect(46.000mm,32.000mm) | layers(4)
+layer L1 signal copper=0.070mm ref=L2
+layer L2 ground net=GND copper=0.070mm
+layer L3 power net=VOUT copper=0.070mm
+layer L4 signal copper=0.070mm ref=L2
+dielectric L1 thickness=0.18mm er=4.2
+dielectric L2 thickness=0.960mm er=4.2
+dielectric L3 thickness=0.18mm er=4.2
+rules cluster=bypass grid=0.125mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm angles=45 strategy=balanced
+variant = 0
+class rail power width=0.500mm gap=0.2mm = VIN,VOUT,GND
+U1 = device("TPS7A2033PDBVR") | auto(13.000mm,8.000mm,23.000mm,20.000mm)
+C1 = device("C2012X7R1C225K085AB") | auto()
+CO1 = device("C2012X7R1C225K085AB") | auto()
+J1 = device("TSW-102-07-G-D") | auto(0.8mm,3mm,7.6mm,29.000mm)
+J2 = device("TSW-102-07-G-D") | auto(38.400mm,3mm,45.200mm,29.000mm)
+bypass C1.1 = U1.IN
+bypass CO1.1 = U1.OUT
+nc = [U1.NC]
+pin J1.1 = source(4.050V)
+pin J1.2 = ground
+net VIN = [J1.1,J1.3,U1.IN,U1.EN,C1.1]
+net GND = [J1.2,J1.4,U1.GND,C1.2,CO1.2,J2.2,J2.4]
+net VOUT = [U1.OUT,CO1.1,J2.1,J2.3]

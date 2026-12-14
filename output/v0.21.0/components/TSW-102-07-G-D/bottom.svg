@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="560" viewBox="0 0 600 560" font-family="Consolas,monospace" fill="#143044"><title>TSW-102-07-G-D | BOTTOM / mirror X    copper + paste + mask    /    um</title><rect width="600" height="560" fill="#f4f8f9"/>
+<text x="26" y="35" font-size="20" fill="#143044" text-anchor="start">TSW-102-07-G-D</text>
+<text x="26" y="58" font-size="13" fill="#3c717a" text-anchor="start">BOTTOM / mirror X    copper + paste + mask    /    um</text>
+<rect x="122.5" y="87.5" width="355" height="355" fill="none" stroke="#86a2a6" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="320.73" y="121.186" width="123.084" height="123.084" fill="none" stroke="#008674" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="323.969" y="124.425" width="116.606" height="116.606" fill="#ecbb7f" stroke="#af7534" stroke-width="1.5" stroke-dasharray="none"/>
+<circle cx="382.271897810219" cy="182.728102189781" r="33.03832116788321" fill="white"/>
+<circle cx="344.9580291970803" cy="145.41423357664232" r="4.59" fill="#b91849"/>
+<text x="382.271897810219" y="188.508102189781" font-size="17" fill="#143044" text-anchor="middle">1</text>
+<rect x="320.73" y="285.73" width="123.084" height="123.084" fill="none" stroke="#008674" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="323.969" y="288.969" width="116.606" height="116.606" fill="#ecbb7f" stroke="#af7534" stroke-width="1.5" stroke-dasharray="none"/>
+<circle cx="382.271897810219" cy="347.271897810219" r="33.03832116788321" fill="white"/>
+<text x="382.271897810219" y="353.051897810219" font-size="17" fill="#143044" text-anchor="middle">2</text>
+<rect x="156.186" y="121.186" width="123.084" height="123.084" fill="none" stroke="#008674" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="159.425" y="124.425" width="116.606" height="116.606" fill="#ecbb7f" stroke="#af7534" stroke-width="1.5" stroke-dasharray="none"/>
+<circle cx="217.728102189781" cy="182.728102189781" r="33.03832116788321" fill="white"/>
+<text x="217.728102189781" y="188.508102189781" font-size="17" fill="#143044" text-anchor="middle">3</text>
+<rect x="156.186" y="285.73" width="123.084" height="123.084" fill="none" stroke="#008674" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="159.425" y="288.969" width="116.606" height="116.606" fill="#ecbb7f" stroke="#af7534" stroke-width="1.5" stroke-dasharray="none"/>
+<circle cx="217.728102189781" cy="347.271897810219" r="33.03832116788321" fill="white"/>
+<text x="217.728102189781" y="353.051897810219" font-size="17" fill="#143044" text-anchor="middle">4</text>
+<rect x="323.969" y="124.425" width="116.606" height="116.606" fill="none" stroke="#4263cf" stroke-width="2" stroke-dasharray="7 4"/>
+<rect x="323.969" y="288.969" width="116.606" height="116.606" fill="none" stroke="#4263cf" stroke-width="2" stroke-dasharray="7 4"/>
+<rect x="159.425" y="124.425" width="116.606" height="116.606" fill="none" stroke="#4263cf" stroke-width="2" stroke-dasharray="7 4"/>
+<rect x="159.425" y="288.969" width="116.606" height="116.606" fill="none" stroke="#4263cf" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="26" y="480" font-size="14" fill="#143044" text-anchor="start">Body max (um)   5460 x ? x ?</text>
+<text x="26" y="505" font-size="11" fill="#143044" text-anchor="start">Blue overlay / archived land</text>
+<text x="26" y="531" font-size="12" fill="#3c717a" text-anchor="start">Contact planes only. Missing dimensions remain unknown.</text>
+</svg>

@@ -1,0 +1,40 @@
+board receiver = rect(50mm,34mm) | layers(4)
+layer L1 signal copper=0.035mm ref=L2
+layer L2 ground net=GND copper=0.035mm
+layer L3 power net=VCC copper=0.035mm
+layer L4 signal copper=0.035mm ref=L2
+dielectric L1 thickness=0.18mm er=4.2
+dielectric L2 thickness=1.10mm er=4.2
+dielectric L3 thickness=0.18mm er=4.2
+rules cluster=bypass grid=0.125mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm angles=45 strategy=balanced
+class rail power width=0.4mm gap=0.2mm = VCC,GND
+J1 = device("TSW-102-07-G-D") | auto()
+J2 = device("TSW-102-07-G-D") | auto()
+J3 = device("TSW-102-07-G-D") | auto()
+U1 = device("OPA2376AIDR") | auto()
+U2 = device("SN65HVD72DR") | auto()
+C1 = device("CL10B104KB8NNNC") | auto()
+C2 = device("CL10B104KB8NNNC") | auto()
+L1 = device("IHLP2525CZER100M11") | auto()
+R1 = device("CRCW0805120RFKEA") | auto()
+R2 = device("CRCW08051K00FKEA") | auto()
+pin J1.1 = source(3.3V)
+pin J1.2 = ground
+pin J1.3 = output
+pin J2.1 = output
+pin J2.2 = output
+pin J2.3 = output
+bypass C1.1 = U1.VDD
+bypass C2.1 = U2.VCC
+net VCC = [J1.1,U1.VDD,U2.VCC,C1.1,C2.1]
+net GND = [J1.2,U1.VSS,U2.GND,C1.2,C2.2,J3.3,J3.4,R2.2]
+net INPUT = [J1.3,L1.1]
+net SENSE = [L1.2,U1.INA_P,R2.1]
+net BUFFER = [U1.OUTA,U1.INA_N,U1.INB_P]
+net OUTPUT = [U1.OUTB,U1.INB_N,J1.4]
+net TX = [J2.1,U2.D]
+net DE = [J2.2,U2.DE]
+net RE_N = [J2.3,U2.RE]
+net RX = [J2.4,U2.R]
+net A = [U2.A,J3.1,R1.1]
+net B = [U2.B,J3.2,R1.2]

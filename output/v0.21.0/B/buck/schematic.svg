@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 795" width="920" height="795">
+    <rect width="100%" height="100%" fill="#f7f9f7"/>
+    <style>text{font-family:Consolas,monospace;fill:#19333c}.id{font-weight:bold}.net{fill:#006c69}.sub{fill:#476671}</style>
+    <text x="28" y="35" font-size="20" class="id">supply   /   SCHEMATIC</text>
+    <text x="28" y="59" font-size="13" class="sub">Equal net labels are connected. NC = intentionally open. Pin numbers follow the footprint.</text>
+    <path d="M28 75 H892" stroke="#c5d5d2"/>
+<g transform="translate(28 98)" font-size="14">
+        <text x="4" y="15" class="id">U1   LMR54410DBVR</text>
+        <text x="412" y="15" class="sub" text-anchor="end">DBV0006A</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<rect x="125" y="32" width="166" height="81"/>
+<path d="M125 46H101"/><text stroke="none" x="166" y="51" text-anchor="middle">1 CB</text><text stroke="none" class="net" x="93" y="51" font-size="14" text-anchor="end">BOOT</text>
+<path d="M125 73H101"/><text stroke="none" x="166" y="78" text-anchor="middle">2 GND</text><text stroke="none" class="net" x="93" y="78" font-size="14" text-anchor="end">GND</text>
+<path d="M125 100H101"/><text stroke="none" x="166" y="105" text-anchor="middle">3 FB</text><text stroke="none" class="net" x="93" y="105" font-size="14" text-anchor="end">FB</text>
+<path d="M291 100H315"/><text stroke="none" x="250" y="105" text-anchor="middle">EN 4</text><text stroke="none" class="net" x="323" y="105" font-size="14" text-anchor="start">VIN</text>
+<path d="M291 73H315"/><text stroke="none" x="250" y="78" text-anchor="middle">VIN 5</text><text stroke="none" class="net" x="323" y="78" font-size="14" text-anchor="start">VIN</text>
+<path d="M291 46H315"/><text stroke="none" x="250" y="51" text-anchor="middle">SW 6</text><text stroke="none" class="net" x="323" y="51" font-size="14" text-anchor="start">SW</text>
+</g><path d="M0 131H416" stroke="#d6e2df"/></g>
+<g transform="translate(473 98)" font-size="14">
+        <text x="4" y="15" class="id">C1   100nF</text>
+        <text x="412" y="15" class="sub" text-anchor="end">C0603</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<rect x="125" y="32" width="166" height="27"/>
+<path d="M125 46H101"/><text stroke="none" x="166" y="51" text-anchor="middle">1 A</text><text stroke="none" class="net" x="93" y="51" font-size="14" text-anchor="end">VIN</text>
+<path d="M291 46H315"/><text stroke="none" x="250" y="51" text-anchor="middle">B 2</text><text stroke="none" class="net" x="323" y="51" font-size="14" text-anchor="start">GND</text>
+</g><path d="M0 77H416" stroke="#d6e2df"/></g>
+<g transform="translate(473 192)" font-size="14">
+        <text x="4" y="15" class="id">C2   4.7uF</text>
+        <text x="412" y="15" class="sub" text-anchor="end">C1210</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<rect x="125" y="32" width="166" height="27"/>
+<path d="M125 46H101"/><text stroke="none" x="166" y="51" text-anchor="middle">1 A</text><text stroke="none" class="net" x="93" y="51" font-size="14" text-anchor="end">VIN</text>
+<path d="M291 46H315"/><text stroke="none" x="250" y="51" text-anchor="middle">B 2</text><text stroke="none" class="net" x="323" y="51" font-size="14" text-anchor="start">GND</text>
+</g><path d="M0 77H416" stroke="#d6e2df"/></g>
+<g transform="translate(28 246)" font-size="14">
+        <text x="4" y="15" class="id">C3   4.7uF</text>
+        <text x="412" y="15" class="sub" text-anchor="end">C1210</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<rect x="125" y="32" width="166" height="27"/>
+<path d="M125 46H101"/><text stroke="none" x="166" y="51" text-anchor="middle">1 A</text><text stroke="none" class="net" x="93" y="51" font-size="14" text-anchor="end">VIN</text>
+<path d="M291 46H315"/><text stroke="none" x="250" y="51" text-anchor="middle">B 2</text><text stroke="none" class="net" x="323" y="51" font-size="14" text-anchor="start">GND</text>
+</g><path d="M0 77H416" stroke="#d6e2df"/></g>
+<g transform="translate(473 286)" font-size="14">
+        <text x="4" y="15" class="id">CB   100nF</text>
+        <text x="412" y="15" class="sub" text-anchor="end">C0603</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<rect x="125" y="32" width="166" height="27"/>
+<path d="M125 46H101"/><text stroke="none" x="166" y="51" text-anchor="middle">1 A</text><text stroke="none" class="net" x="93" y="51" font-size="14" text-anchor="end">BOOT</text>
+<path d="M291 46H315"/><text stroke="none" x="250" y="51" text-anchor="middle">B 2</text><text stroke="none" class="net" x="323" y="51" font-size="14" text-anchor="start">SW</text>
+</g><path d="M0 77H416" stroke="#d6e2df"/></g>
+<g transform="translate(28 340)" font-size="14">
+        <text x="4" y="15" class="id">L1   10uH</text>
+        <text x="412" y="15" class="sub" text-anchor="end">IHLP2525CZ</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<rect x="125" y="32" width="166" height="27"/>
+<path d="M125 46H101"/><text stroke="none" x="166" y="51" text-anchor="middle">1 A</text><text stroke="none" class="net" x="93" y="51" font-size="14" text-anchor="end">SW</text>
+<path d="M291 46H315"/><text stroke="none" x="250" y="51" text-anchor="middle">B 2</text><text stroke="none" class="net" x="323" y="51" font-size="14" text-anchor="start">VOUT</text>
+</g><path d="M0 77H416" stroke="#d6e2df"/></g>
+<g transform="translate(473 380)" font-size="14">
+        <text x="4" y="15" class="id">CO1   22uF</text>
+        <text x="412" y="15" class="sub" text-anchor="end">C1206</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<rect x="125" y="32" width="166" height="27"/>
+<path d="M125 46H101"/><text stroke="none" x="166" y="51" text-anchor="middle">1 A</text><text stroke="none" class="net" x="93" y="51" font-size="14" text-anchor="end">VOUT</text>
+<path d="M291 46H315"/><text stroke="none" x="250" y="51" text-anchor="middle">B 2</text><text stroke="none" class="net" x="323" y="51" font-size="14" text-anchor="start">GND</text>
+</g><path d="M0 77H416" stroke="#d6e2df"/></g>
+<g transform="translate(28 434)" font-size="14">
+        <text x="4" y="15" class="id">CO2   22uF</text>
+        <text x="412" y="15" class="sub" text-anchor="end">C1206</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<rect x="125" y="32" width="166" height="27"/>
+<path d="M125 46H101"/><text stroke="none" x="166" y="51" text-anchor="middle">1 A</text><text stroke="none" class="net" x="93" y="51" font-size="14" text-anchor="end">VOUT</text>
+<path d="M291 46H315"/><text stroke="none" x="250" y="51" text-anchor="middle">B 2</text><text stroke="none" class="net" x="323" y="51" font-size="14" text-anchor="start">GND</text>
+</g><path d="M0 77H416" stroke="#d6e2df"/></g>
+<g transform="translate(473 474)" font-size="14">
+        <text x="4" y="15" class="id">RT   100k</text>
+        <text x="412" y="15" class="sub" text-anchor="end">R0603</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<rect x="125" y="32" width="166" height="27"/>
+<path d="M125 46H101"/><text stroke="none" x="166" y="51" text-anchor="middle">1 A</text><text stroke="none" class="net" x="93" y="51" font-size="14" text-anchor="end">VOUT</text>
+<path d="M291 46H315"/><text stroke="none" x="250" y="51" text-anchor="middle">B 2</text><text stroke="none" class="net" x="323" y="51" font-size="14" text-anchor="start">FB</text>
+</g><path d="M0 77H416" stroke="#d6e2df"/></g>
+<g transform="translate(28 528)" font-size="14">
+        <text x="4" y="15" class="id">RB   19.1k</text>
+        <text x="412" y="15" class="sub" text-anchor="end">R0603</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<rect x="125" y="32" width="166" height="27"/>
+<path d="M125 46H101"/><text stroke="none" x="166" y="51" text-anchor="middle">1 A</text><text stroke="none" class="net" x="93" y="51" font-size="14" text-anchor="end">FB</text>
+<path d="M291 46H315"/><text stroke="none" x="250" y="51" text-anchor="middle">B 2</text><text stroke="none" class="net" x="323" y="51" font-size="14" text-anchor="start">GND</text>
+</g><path d="M0 77H416" stroke="#d6e2df"/></g>
+<g transform="translate(473 568)" font-size="14">
+        <text x="4" y="15" class="id">J1   TSW-102-07-G-D</text>
+        <text x="412" y="15" class="sub" text-anchor="end">TSW2x2</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<rect x="118" y="29" width="52" height="108"/>
+<path d="M170 43h42"/><text stroke="none" x="144" y="48" text-anchor="middle">1</text><text stroke="none" class="net" x="222" y="48">VIN</text>
+<path d="M170 70h42"/><text stroke="none" x="144" y="75" text-anchor="middle">2</text><text stroke="none" class="net" x="222" y="75">GND</text>
+<path d="M170 97h42"/><text stroke="none" x="144" y="102" text-anchor="middle">3</text><text stroke="none" class="net" x="222" y="102">VIN</text>
+<path d="M170 124h42"/><text stroke="none" x="144" y="129" text-anchor="middle">4</text><text stroke="none" class="net" x="222" y="129">GND</text>
+</g><path d="M0 146H416" stroke="#d6e2df"/></g>
+<g transform="translate(28 622)" font-size="14">
+        <text x="4" y="15" class="id">J2   TSW-102-07-G-D</text>
+        <text x="412" y="15" class="sub" text-anchor="end">TSW2x2</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<rect x="118" y="29" width="52" height="108"/>
+<path d="M170 43h42"/><text stroke="none" x="144" y="48" text-anchor="middle">1</text><text stroke="none" class="net" x="222" y="48">VOUT</text>
+<path d="M170 70h42"/><text stroke="none" x="144" y="75" text-anchor="middle">2</text><text stroke="none" class="net" x="222" y="75">GND</text>
+<path d="M170 97h42"/><text stroke="none" x="144" y="102" text-anchor="middle">3</text><text stroke="none" class="net" x="222" y="102">VOUT</text>
+<path d="M170 124h42"/><text stroke="none" x="144" y="129" text-anchor="middle">4</text><text stroke="none" class="net" x="222" y="129">GND</text>
+</g><path d="M0 146H416" stroke="#d6e2df"/></g>
+</svg>

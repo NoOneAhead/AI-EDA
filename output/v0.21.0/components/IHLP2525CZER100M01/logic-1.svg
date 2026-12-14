@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="200" viewBox="0 0 600 200" font-family="Consolas,monospace" fill="#143044"><title>IHLP2525CZER100M01 | LOGIC   1/1   /   inductor   /   IHLP2525CZ</title><rect width="600" height="200" fill="#f4f8f9"/>
+<text x="26" y="35" font-size="20" fill="#143044" text-anchor="start">IHLP2525CZER100M01</text>
+<text x="26" y="58" font-size="13" fill="#3c717a" text-anchor="start">LOGIC   1/1   /   inductor   /   IHLP2525CZ</text>
+<rect x="94" y="80" width="478" height="97" rx="4" fill="white" stroke="#8cb2bb"/>
+<text x="109" y="103" font-size="13" fill="#017067" text-anchor="start">TERMINAL</text>
+<path d="M32 126h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="126" r="4" fill="#096d6b"/>
+<text x="63" y="120" font-size="12" fill="#33656e" text-anchor="middle">1</text>
+<text x="110" y="131" font-size="16" fill="#143044" text-anchor="start">A</text>
+<text x="555" y="131" font-size="13" fill="#4a6477" text-anchor="end">passive</text>
+<path d="M32 154h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="154" r="4" fill="#096d6b"/>
+<text x="63" y="148" font-size="12" fill="#33656e" text-anchor="middle">2</text>
+<text x="110" y="159" font-size="16" fill="#143044" text-anchor="start">B</text>
+<text x="555" y="159" font-size="13" fill="#4a6477" text-anchor="end">passive</text>
+</svg>

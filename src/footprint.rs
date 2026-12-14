@@ -8,6 +8,8 @@ enum Family {
     Sot,
     Chip,
     Header,
+    Array,
+    Tab,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -74,7 +76,49 @@ impl Pattern {
             }
             Ok(a)
         };
-        if family == "chip" && matches!(v.len(), 3 | 5) {
+        if family == "bga" && v.len() == 4 {
+            let rows = v[0].parse::<i32>().map_err(|_| err)?;
+            let cols = v[1].parse::<i32>().map_err(|_| err)?;
+            let pitch = dim(v[2])?;
+            let a = dim(v[3])?;
+            if !(2..=32).contains(&rows) || !(2..=32).contains(&cols) || pitch < a + 150 {
+                return Err("E_PATTERN bga square lands".into());
+            }
+            return Ok(Self {
+                family: Family::Array,
+                count: rows * cols,
+                pitch,
+                span: rows,
+                size: Pt(a, a),
+                exposed: 0,
+                body: Pt(cols * pitch, rows * pitch),
+                drill: 0,
+                reverse,
+                split: false,
+            });
+        }
+        if matches!(family, "dpak" | "d2pak" | "tab") && v.len() == 6 {
+            let pitch = dim(v[0])?;
+            let span = dim(v[1])?;
+            let size = Pt(dim(v[2])?, dim(v[3])?);
+            let body = Pt(dim(v[4])?, dim(v[5])?);
+            if 2 * pitch <= size.1 || span * 2 <= size.0 + body.0 {
+                return Err("E_PATTERN tab separation".into());
+            }
+            return Ok(Self {
+                family: Family::Tab,
+                count: 3,
+                pitch,
+                span,
+                size,
+                exposed: 0,
+                body,
+                drill: 0,
+                reverse,
+                split: false,
+            });
+        }
+        if matches!(family, "chip" | "sod" | "power_l" | "polar") && matches!(v.len(), 3 | 5) {
             let span = dim(v[0])?;
             let size = Pt(dim(v[1])?, dim(v[2])?);
             if span <= size.0 {
@@ -98,7 +142,7 @@ impl Pattern {
                 split: false,
             });
         }
-        if family == "header" && v.len() == 5 {
+        if matches!(family, "header" | "to") && v.len() == 5 {
             let rows = v[0].parse::<i32>().map_err(|_| err)?;
             let cols = v[1].parse::<i32>().map_err(|_| err)?;
             let pitch = dim(v[2])?;
@@ -124,16 +168,20 @@ impl Pattern {
                 split: false,
             });
         }
-        let split = family == "qfn" && v.len() == 6;
-        if v.len() != 5 && !(matches!(family, "quad" | "qfn") && v.len() == 6) {
+        let split = matches!(family, "qfn" | "dfn") && v.len() == 6;
+        if v.len() != 5 && !(matches!(family, "quad" | "qfn" | "dfn") && v.len() == 6) {
             return Err(err.into());
         }
         let count = v[0].parse::<i32>().map_err(|_| err)?;
         let family = match family {
-            "dual" | "soic" | "tssop" if (4..=64).contains(&count) && count % 2 == 0 => {
+            "dual" | "soic" | "tssop" | "ssop" | "sop" | "dfn"
+                if (4..=64).contains(&count) && count % 2 == 0 =>
+            {
                 Family::Dual
             }
-            "quad" | "lqfp" | "qfn" if (8..=128).contains(&count) && count % 4 == 0 => Family::Quad,
+            "quad" | "lqfp" | "qfn" | "qfp" if (8..=128).contains(&count) && count % 4 == 0 => {
+                Family::Quad
+            }
             "sot" if matches!(count, 3 | 5 | 6) => Family::Sot,
             _ => return Err("E_PATTERN unsupported family or pin count".into()),
         };
@@ -182,6 +230,28 @@ impl Pattern {
     fn pins(&self) -> Vec<(Pt, Pt)> {
         let mut out = Vec::new();
         let n = match self.family {
+            Family::Array => {
+                let rows = self.span;
+                let cols = self.count / rows;
+                return (0..self.count)
+                    .map(|i| {
+                        (
+                            Pt(
+                                (2 * (i % cols) + 1 - cols) * self.pitch / 2,
+                                (rows - 1 - 2 * (i / cols)) * self.pitch / 2,
+                            ),
+                            self.size,
+                        )
+                    })
+                    .collect();
+            }
+            Family::Tab => {
+                return vec![
+                    (Pt(-self.span / 2, self.pitch), self.size),
+                    (Pt(self.span / 2, 0), self.body),
+                    (Pt(-self.span / 2, -self.pitch), self.size),
+                ];
+            }
             Family::Header => {
                 let rows = self.span;
                 let cols = self.count / rows;

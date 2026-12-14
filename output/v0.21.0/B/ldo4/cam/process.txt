@@ -1,0 +1,1 @@
+REVIEW CANDIDATE ONLY. Nominal finished drill/slot sizes in mm. Confirm compensation, stack, tolerances, scoring/tool paths, tabs and all process assumptions. Unit_Outlines denotes nominal contours only. Fixture uses board coordinates. No purchase or machine instructions.

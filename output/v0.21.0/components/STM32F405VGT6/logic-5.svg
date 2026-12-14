@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="760" viewBox="0 0 600 760" font-family="Consolas,monospace" fill="#143044"><title>STM32F405VGT6 | LOGIC   5/6   /   mcu   /   LQFP100_14</title><rect width="600" height="760" fill="#f4f8f9"/>
+<text x="26" y="35" font-size="20" fill="#143044" text-anchor="start">STM32F405VGT6</text>
+<text x="26" y="58" font-size="13" fill="#3c717a" text-anchor="start">LOGIC   5/6   /   mcu   /   LQFP100_14</text>
+<rect x="94" y="80" width="478" height="657" rx="4" fill="white" stroke="#8cb2bb"/>
+<text x="109" y="103" font-size="13" fill="#017067" text-anchor="start">INTERFACE / 5</text>
+<path d="M32 126h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="126" r="4" fill="#096d6b"/>
+<text x="63" y="120" font-size="12" fill="#33656e" text-anchor="middle">86</text>
+<text x="110" y="131" font-size="16" fill="#143044" text-anchor="start">PD5</text>
+<text x="555" y="131" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 154h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="154" r="4" fill="#096d6b"/>
+<text x="63" y="148" font-size="12" fill="#33656e" text-anchor="middle">87</text>
+<text x="110" y="159" font-size="16" fill="#143044" text-anchor="start">PD6</text>
+<text x="555" y="159" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 182h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="182" r="4" fill="#096d6b"/>
+<text x="63" y="176" font-size="12" fill="#33656e" text-anchor="middle">88</text>
+<text x="110" y="187" font-size="16" fill="#143044" text-anchor="start">PD7</text>
+<text x="555" y="187" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 210h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="210" r="4" fill="#096d6b"/>
+<text x="63" y="204" font-size="12" fill="#33656e" text-anchor="middle">89</text>
+<text x="110" y="215" font-size="16" fill="#143044" text-anchor="start">PB3</text>
+<text x="555" y="215" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 238h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="238" r="4" fill="#096d6b"/>
+<text x="63" y="232" font-size="12" fill="#33656e" text-anchor="middle">90</text>
+<text x="110" y="243" font-size="16" fill="#143044" text-anchor="start">PB4</text>
+<text x="555" y="243" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 266h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="266" r="4" fill="#096d6b"/>
+<text x="63" y="260" font-size="12" fill="#33656e" text-anchor="middle">91</text>
+<text x="110" y="271" font-size="16" fill="#143044" text-anchor="start">PB5</text>
+<text x="555" y="271" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 294h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="294" r="4" fill="#096d6b"/>
+<text x="63" y="288" font-size="12" fill="#33656e" text-anchor="middle">92</text>
+<text x="110" y="299" font-size="16" fill="#143044" text-anchor="start">PB6</text>
+<text x="555" y="299" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 322h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="322" r="4" fill="#096d6b"/>
+<text x="63" y="316" font-size="12" fill="#33656e" text-anchor="middle">93</text>
+<text x="110" y="327" font-size="16" fill="#143044" text-anchor="start">PB7</text>
+<text x="555" y="327" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 350h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="350" r="4" fill="#096d6b"/>
+<text x="63" y="344" font-size="12" fill="#33656e" text-anchor="middle">95</text>
+<text x="110" y="355" font-size="16" fill="#143044" text-anchor="start">PB8</text>
+<text x="555" y="355" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 378h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="378" r="4" fill="#096d6b"/>
+<text x="63" y="372" font-size="12" fill="#33656e" text-anchor="middle">96</text>
+<text x="110" y="383" font-size="16" fill="#143044" text-anchor="start">PB9</text>
+<text x="555" y="383" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 406h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="406" r="4" fill="#096d6b"/>
+<text x="63" y="400" font-size="12" fill="#33656e" text-anchor="middle">97</text>
+<text x="110" y="411" font-size="16" fill="#143044" text-anchor="start">PE0</text>
+<text x="555" y="411" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<path d="M32 434h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="434" r="4" fill="#096d6b"/>
+<text x="63" y="428" font-size="12" fill="#33656e" text-anchor="middle">98</text>
+<text x="110" y="439" font-size="16" fill="#143044" text-anchor="start">PE1</text>
+<text x="555" y="439" font-size="13" fill="#4a6477" text-anchor="end">gpio</text>
+<text x="109" y="467" font-size="13" fill="#017067" text-anchor="start">POWER</text>
+<path d="M32 490h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="490" r="4" fill="#096d6b"/>
+<text x="63" y="484" font-size="12" fill="#33656e" text-anchor="middle">6</text>
+<text x="110" y="495" font-size="16" fill="#143044" text-anchor="start">VBAT</text>
+<text x="555" y="495" font-size="13" fill="#4a6477" text-anchor="end">power_in</text>
+<path d="M32 518h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="518" r="4" fill="#096d6b"/>
+<text x="63" y="512" font-size="12" fill="#33656e" text-anchor="middle">11</text>
+<text x="110" y="523" font-size="16" fill="#143044" text-anchor="start">VDD_1</text>
+<text x="555" y="523" font-size="13" fill="#4a6477" text-anchor="end">power_in</text>
+<path d="M32 546h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="546" r="4" fill="#096d6b"/>
+<text x="63" y="540" font-size="12" fill="#33656e" text-anchor="middle">19</text>
+<text x="110" y="551" font-size="16" fill="#143044" text-anchor="start">VDD_2</text>
+<text x="555" y="551" font-size="13" fill="#4a6477" text-anchor="end">power_in</text>
+<path d="M32 574h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="574" r="4" fill="#096d6b"/>
+<text x="63" y="568" font-size="12" fill="#33656e" text-anchor="middle">21</text>
+<text x="110" y="579" font-size="16" fill="#143044" text-anchor="start">VREFP</text>
+<text x="555" y="579" font-size="13" fill="#4a6477" text-anchor="end">power_in</text>
+<path d="M32 602h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="602" r="4" fill="#096d6b"/>
+<text x="63" y="596" font-size="12" fill="#33656e" text-anchor="middle">22</text>
+<text x="110" y="607" font-size="16" fill="#143044" text-anchor="start">VDDA</text>
+<text x="555" y="607" font-size="13" fill="#4a6477" text-anchor="end">power_in</text>
+<path d="M32 630h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="630" r="4" fill="#096d6b"/>
+<text x="63" y="624" font-size="12" fill="#33656e" text-anchor="middle">28</text>
+<text x="110" y="635" font-size="16" fill="#143044" text-anchor="start">VDD_3</text>
+<text x="555" y="635" font-size="13" fill="#4a6477" text-anchor="end">power_in</text>
+<path d="M32 658h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="658" r="4" fill="#096d6b"/>
+<text x="63" y="652" font-size="12" fill="#33656e" text-anchor="middle">50</text>
+<text x="110" y="663" font-size="16" fill="#143044" text-anchor="start">VDD_4</text>
+<text x="555" y="663" font-size="13" fill="#4a6477" text-anchor="end">power_in</text>
+<path d="M32 686h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="686" r="4" fill="#096d6b"/>
+<text x="63" y="680" font-size="12" fill="#33656e" text-anchor="middle">75</text>
+<text x="110" y="691" font-size="16" fill="#143044" text-anchor="start">VDD_5</text>
+<text x="555" y="691" font-size="13" fill="#4a6477" text-anchor="end">power_in</text>
+<path d="M32 714h62" stroke="#096d6b" stroke-width="2"/><circle cx="32" cy="714" r="4" fill="#096d6b"/>
+<text x="63" y="708" font-size="12" fill="#33656e" text-anchor="middle">100</text>
+<text x="110" y="719" font-size="16" fill="#143044" text-anchor="start">VDD_6</text>
+<text x="555" y="719" font-size="13" fill="#4a6477" text-anchor="end">power_in</text>
+</svg>

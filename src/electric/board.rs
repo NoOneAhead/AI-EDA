@@ -3,6 +3,7 @@ use super::*;
 use crate::{catalog, erc::Role, model::Board};
 use std::collections::BTreeSet;
 pub fn model(mpn: &str) -> Res<Option<Value>> {
+    let mut projection = None;
     let mut p = catalog::root()?
         .join("electrical")
         .join(format!("{mpn}.json"));
@@ -21,16 +22,28 @@ pub fn model(mpn: &str) -> Res<Option<Value>> {
         p = if opt.is_file() {
             opt
         } else {
-            crate::knowledge::projection(mpn, "electrical")?
+            if let Some(s) = crate::components::projection(mpn, "electrical")? {
+                projection = Some(s);
+                p
+            } else if crate::components::projection(mpn, "devices")?.is_some() {
+                return Ok(None);
+            } else {
+                crate::knowledge::projection(mpn, "electrical")?
+            }
         };
     }
-    let src = std::fs::read_to_string(&p).map_err(|e| e.to_string())?;
+    let projected = projection.is_some();
+    let src = match projection {
+        Some(s) => s,
+        None => std::fs::read_to_string(&p).map_err(|e| e.to_string())?,
+    };
     let digest = hash(&src);
     if src.len() > 131072
-        || std::fs::read_to_string(p.with_extension("sha256"))
-            .unwrap_or_default()
-            .trim()
-            != digest
+        || !projected
+            && std::fs::read_to_string(p.with_extension("sha256"))
+                .unwrap_or_default()
+                .trim()
+                != digest
     {
         return Err(format!("E_DIGEST electrical {mpn}"));
     }

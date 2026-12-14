@@ -205,6 +205,9 @@ fn compare(a: &Value, b: &Value) -> Value {
 }
 
 pub fn query(q: &Value) -> Res<Value> {
+    if let Some(reply) = crate::components::query(q) {
+        return reply;
+    }
     if !q.is_object()
         || ["op", "mpn", "capability", "prefix", "conditions"]
             .iter()

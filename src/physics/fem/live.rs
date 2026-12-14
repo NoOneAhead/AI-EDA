@@ -63,6 +63,17 @@ impl Work {
             z["detail"] = json!(true);
             let mut points = BTreeMap::new();
             let mut targets = BTreeMap::new();
+            let mut observations = BTreeMap::new();
+            let sample = |target: &str| -> Res<f64> {
+                if q["spread"] == "area" {
+                    Ok(t.contact(b, target)?
+                        .iter()
+                        .map(|(i, f)| temp[*i] * f)
+                        .sum())
+                } else {
+                    Ok(temp[site(b, t, target)?])
+                }
+            };
             points.insert("input", (string(tree, "source")?, string(tree, "return")?));
             let stages = tree["stages"].as_array().ok_or_else(|| invalid("stages"))?;
             let loads = list(tree, "loads", 1024)?;
@@ -71,6 +82,7 @@ impl Work {
                 let target = item["site"].as_str().unwrap_or(id);
                 if item["external"] != true {
                     targets.insert(id.to_owned(), site(b, t, target)?);
+                    observations.insert(id.to_owned(), sample(target)?);
                 }
             }
             for s in z["stages"].as_array_mut().unwrap() {
@@ -84,14 +96,14 @@ impl Work {
                                 Some("input_cap") => "cin_esr_ohm",
                                 _ => continue,
                             };
-                            sensing[k] = json!(t.amb + temp[site(b, t, target)?]);
+                            sensing[k] = json!(t.amb + sample(target)?);
                         }
                     }
                     s["sensing_c"] = sensing;
                 }
             }
             a.ledger = energy::tree(&z, &|id| {
-                Ok(t.amb + targets.get(id).map_or(0., |i| temp[*i]))
+                Ok(t.amb + observations.get(id).copied().unwrap_or_default())
             })?;
             a.targets = targets;
             for s in stages.iter().chain(loads) {
@@ -232,10 +244,27 @@ impl Coupler {
                     m.resistivity(t.amb + temp[i])
                 }
             };
+            let dist = if q["spread"] == "area" {
+                Some(
+                    mesh.triangles
+                        .iter()
+                        .map(|z| t.triangle(z.p.map(|v| [v.x, v.y]), z.layer))
+                        .collect::<Res<Vec<_>>>()?,
+                )
+            } else {
+                None
+            };
             let rh = mesh
                 .triangles
                 .iter()
-                .map(|z| rho(t.id(centroid(z.p), z.layer)))
+                .enumerate()
+                .map(|(i, z)| match &dist {
+                    None => rho(t.id(centroid(z.p), z.layer)),
+                    Some(d) => d[i]
+                        .iter()
+                        .map(|(j, f)| rho(*j).map(|x| x * f))
+                        .sum::<Res<f64>>(),
+                })
                 .collect::<Res<Vec<_>>>()?;
             let mut barrels = mesh.barrels.clone();
             for (e, &(pt, l)) in barrels.iter_mut().zip(&mesh.vertical) {
@@ -262,7 +291,7 @@ impl Coupler {
             a.kcl = a.kcl.max(kcl.abs());
             let mut watts = 0.;
             let mut cells = BTreeMap::<(usize, i32, i32), (f64, f64)>::new();
-            for (z, rho) in mesh.triangles.iter().zip(rh) {
+            for (index, (z, rho)) in mesh.triangles.iter().zip(rh).enumerate() {
                 let v = z.ix.map(|j| r.x[j]);
                 let u = sub(z.p[1], z.p[0]);
                 let y = sub(z.p[2], z.p[0]);
@@ -274,7 +303,13 @@ impl Coupler {
                     grad * grad * det * 0.5 * b.stack.copper[z.layer - 1].thickness as f64 * 1e-6
                         / rho;
                 let pt = centroid(z.p);
-                heat[t.id(pt, z.layer)] += loss;
+                if let Some(d) = &dist {
+                    for &(i, w) in &d[index] {
+                        heat[i] += loss * w
+                    }
+                } else {
+                    heat[t.id(pt, z.layer)] += loss
+                }
                 a.sheet += loss;
                 watts += loss;
                 let j = grad / rho;
@@ -506,7 +541,15 @@ impl Coupler {
                     }
                     let i = site(b, &t, id)?;
                     string(z, "basis")?;
-                    let v = energy::loss(z, t.amb + temperature[i])?;
+                    let local_temp = if q["spread"] == "area" {
+                        t.contact(b, id)?
+                            .iter()
+                            .map(|(j, f)| temperature[*j] * f)
+                            .sum()
+                    } else {
+                        temperature[i]
+                    };
+                    let v = energy::loss(z, t.amb + local_temp)?;
                     let watts = num(&v["metrics"], "loss_w")?;
                     sys.rhs[i] += watts;
                     ranked.insert(id.clone(), watts);
@@ -516,6 +559,17 @@ impl Coupler {
                 for (id, v) in items {
                     if ranked.insert(id.clone(), v.as_f64().unwrap()).is_some() {
                         return Err(invalid("duplicate heat"));
+                    }
+                }
+            }
+            if q["spread"] == "area" {
+                for (id, &amount) in &ranked {
+                    if amount == 0. {
+                        continue;
+                    }
+                    sys.rhs[site(b, &t, id)?] -= amount;
+                    for (i, w) in t.contact(b, id)? {
+                        sys.rhs[i] += amount * w
                     }
                 }
             }
@@ -587,6 +641,26 @@ impl Coupler {
                     .max_by(|a, b| a.1.total_cmp(b.1))
                     .unwrap();
                 let mut out = json!({"level":3,"status":if ok||q["one_way"]==true{"computed"}else{"unconverged"},"metrics":{"max_c":rise+t.amb,"rise_k":rise,"devices_w":devices,"external_w":external,"sheet_w":a.sheet,"barrel_w":a.via,"contact_w":a.contact,"heat_w":total,"max_drop_v":worst,"peak_a_mm2":a.peak,"mean_peak_a_mm2":a.avg,"peak_barrel_a":a.top},"critical":{"temperature":t.loc(i),"density":a.hot,"barrel":a.top_at,"drop":worst_pin,"source":ranked.iter().max_by(|a,b|a.1.total_cmp(b.1))},"numeric":{"rounds":step+1,"converged":ok,"delta_w":dw,"delta_k":dt,"delta_a":di,"residual_a":a.residual,"kcl_a":a.kcl,"electrical_w":(a.work-conductor).abs(),"mapping_w":mismatch,"thermal_w":(total-env).abs(),"residual_w":solved.error,"cells":next.len(),"reuse":a.matched},"basis":basis,"junction_c":null,"scope":"DC P1 copper, centroid transfer and half-barrel ends; lumped layer cells, package paths unknown, check mesh separately","fixed_rho":q["fixed_rho"]==true,"one_way":q["one_way"]==true});
+                if q["spread"] == "area" {
+                    let target = q["observe"].as_str().or_else(|| {
+                        ranked
+                            .iter()
+                            .max_by(|a, b| a.1.total_cmp(b.1))
+                            .map(|v| v.0.as_str())
+                    });
+                    if let Some(id) = target {
+                        out["observation"] = t.readback(
+                            b,
+                            id,
+                            positive(real(q, "side_um", 2000.)?, "side_um")?,
+                            next,
+                        )?
+                    }
+                    out["scope"] = json!(
+                        "Conservative P1 loss overlap, area-weighted isoflux pad contacts, half-barrel end heating, layered sheet. Finite raster; package and junction unknown"
+                    );
+                    out["copper_faces"] = json!(q["copper_faces"] == true);
+                }
                 if q["detail"] == true {
                     out["temperature_c"] = json!(
                         ranked
@@ -671,7 +745,21 @@ fn map_key(snap: &Snapshot, q: &Value, m: &ir::Material) -> String {
         "{}|{}|{}|{}|{}|{}",
         snap.code,
         crate::fab::routes(&snap.d),
-        q["thermal_um"],
+        if q.get("refine").is_none()
+            && q["spread"] != "area"
+            && q["copper_faces"] != true
+            && q.get("fr4_cross_w_mk").is_none()
+        {
+            q["thermal_um"].clone()
+        } else {
+            json!([
+                q["thermal_um"],
+                q["refine"],
+                q["spread"],
+                q["copper_faces"],
+                q["fr4_cross_w_mk"]
+            ])
+        },
         q["raster_um"],
         q["plating_um"],
         m.digest

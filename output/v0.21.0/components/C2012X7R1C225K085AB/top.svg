@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="560" viewBox="0 0 600 560" font-family="Consolas,monospace" fill="#143044"><title>C2012X7R1C225K085AB | TOP / pin 1 marked    copper + paste + mask    /    um</title><rect width="600" height="560" fill="#f4f8f9"/>
+<text x="26" y="35" font-size="20" fill="#143044" text-anchor="start">C2012X7R1C225K085AB</text>
+<text x="26" y="58" font-size="13" fill="#3c717a" text-anchor="start">TOP / pin 1 marked    copper + paste + mask    /    um</text>
+<rect x="45" y="121.273" width="510" height="287.455" fill="none" stroke="#86a2a6" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="130" y="152.955" width="340" height="224.091" fill="#e3ebef" stroke="#486675" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="68.1818" y="164.545" width="154.545" height="200.909" fill="none" stroke="#008674" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="75.9091" y="172.273" width="139.091" height="185.455" fill="#ecbb7f" stroke="#af7534" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="75.9091" y="172.273" width="139.091" height="185.455" fill="none" stroke="#845528" stroke-width="1" stroke-dasharray="4 2"/>
+<circle cx="100.94545454545457" cy="205.65454545454546" r="4.59" fill="#b91849"/>
+<text x="145.45454545454547" y="270.78" font-size="17" fill="#143044" text-anchor="middle">1</text>
+<rect x="377.273" y="164.545" width="154.545" height="200.909" fill="none" stroke="#008674" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="385" y="172.273" width="139.091" height="185.455" fill="#ecbb7f" stroke="#af7534" stroke-width="1.5" stroke-dasharray="none"/>
+<rect x="385" y="172.273" width="139.091" height="185.455" fill="none" stroke="#845528" stroke-width="1" stroke-dasharray="4 2"/>
+<text x="454.5454545454545" y="270.78" font-size="17" fill="#143044" text-anchor="middle">2</text>
+<rect x="75.9091" y="172.273" width="139.091" height="185.455" fill="none" stroke="#4263cf" stroke-width="2" stroke-dasharray="7 4"/>
+<rect x="385" y="172.273" width="139.091" height="185.455" fill="none" stroke="#4263cf" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="26" y="480" font-size="14" fill="#143044" text-anchor="start">Body max (um)   2200 x 1450 x 1000</text>
+<text x="26" y="505" font-size="11" fill="#143044" text-anchor="start">Blue overlay / archived land</text>
+<text x="26" y="531" font-size="12" fill="#3c717a" text-anchor="start">Contact planes only. Missing dimensions remain unknown.</text>
+</svg>
