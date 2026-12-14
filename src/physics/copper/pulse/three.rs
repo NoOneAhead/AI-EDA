@@ -6,7 +6,7 @@ pub(super) type Row = [f64; 34];
 fn branch(id: &str, k: &str, p: &str, n: &str, x: f64) -> Value {
     json!({"id":id,"type":k,"p":p,"n":n,"value":x})
 }
-fn commands(leg: &Value, d: &Value, stop: f64) -> Res<[Vec<[f64; 2]>; 2]> {
+pub(super) fn commands(leg: &Value, d: &Value, stop: f64) -> Res<[Vec<[f64; 2]>; 2]> {
     let (on, off, span) = (
         rf::nonnegative(d, "delay_on_s")?,
         rf::nonnegative(d, "delay_off_s")?,
@@ -129,6 +129,25 @@ pub(super) fn run(q: &Value) -> V {
         branch("return_r", "R", "gr", "0", pos(q, "return_ohm")?),
         branch("drive_supply", "V", "vraw", "gnd", pos(q, "gate_v")?),
     ];
+    if let Some(r) = q.get("reservoir") {
+        if !s
+            .d
+            .board
+            .parts
+            .iter()
+            .any(|p| p.id == r["site"].as_str().unwrap_or("") && r["mpn"] == p.value)
+        {
+            return Err(invalid("reservoir site"));
+        }
+        parts.push(branch(
+            "reservoir_r",
+            "R",
+            "bus",
+            "storage",
+            pos(r, "esr_ohm")?,
+        ));
+        parts.push(branch("reservoir_c", "C", "storage", "gnd", pos(r, "c_f")?));
+    }
     let mut mutual = vec![];
     let mut straps = vec![];
     for (i, leg) in phases.iter().enumerate() {
@@ -225,10 +244,27 @@ pub(super) fn run(q: &Value) -> V {
     );
     let deck = json!({"parts":parts});
     let mut circuit = Circuit::read(&deck)?;
+    if q["conditioned"] == true && circuit.names.len() <= 160 {
+        let mut legs = vec![];
+        for (i, z) in phases.iter().enumerate() {
+            legs.push((
+                circuit.ids[&format!("{i}sw")],
+                circuit.ids[&format!("{i}lr")],
+                0.001 / pos(z, "load_h")?,
+            ));
+        }
+        circuit.star = Some((circuit.ids["star"], legs));
+    }
     if let Some(m) = q.get("monitor") {
         let budget = pos(&m["boundary"], "acquisition_us")? * 1e-6;
         for event in super::monitor::events(q)? {
-            circuit.knots.push(event + budget)
+            circuit.knots.push(event + budget);
+            if m.get("samples_s").is_some() {
+                circuit.knots.push(event);
+            }
+        }
+        if m.get("samples_s").is_some() {
+            circuit.knots.extend(monitor::targets(m, stop)?);
         }
         circuit.knots.sort_by(f64::total_cmp);
         circuit.knots.dedup_by(|a, b| (*a - *b).abs() < 1e-19);
@@ -277,7 +313,15 @@ pub(super) fn run(q: &Value) -> V {
         .iter()
         .position(|n| n == "@lead")
         .ok_or("E_FEED")?;
-    let (states, numeric) = circuit.integrate(q)?;
+    let mut cycle = Value::Null;
+    let (states, numeric) = if q["op"] == "periodic" {
+        let (states, report) = super::period::shoot(&circuit, q)?;
+        let n = report["numeric"].clone();
+        cycle = report;
+        (states, n)
+    } else {
+        circuit.integrate(q)?
+    };
     let mut rows = Vec::<Row>::with_capacity(states.len());
     let mut peak = [0_f64; 6];
     let mut gates = [0_f64; 6];
@@ -310,6 +354,10 @@ pub(super) fn run(q: &Value) -> V {
     drop(states);
     let risk = peak.iter().any(|x| *x >= 60.) || gates.iter().any(|x| *x >= 20.);
     let mut answer = json!({"ok":!risk&&kcl<1e-5,"key":key,"numeric":numeric,"peaks_v":peak,"gates_v":gates,"outside_rating":risk,"star_kcl_a":kcl,"samples":rows.len(),"revision":field["revision"],"qualified":false,"scope":"One six-switch system. RL star and EMF terminals, external dead time, no motor controller or avalanche."});
+    if cycle.is_object() {
+        answer["ok"] = json!(answer["ok"] == true && cycle["ok"] == true);
+        answer["cycle"] = cycle;
+    }
     if q.get("monitor").is_some() {
         answer["sampling"] = super::monitor::run(q, &rows, &field, &mutual, &straps)?;
     }

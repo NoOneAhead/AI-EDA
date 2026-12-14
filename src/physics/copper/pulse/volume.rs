@@ -39,7 +39,7 @@ impl From<Prism> for Element {
 }
 // Integral over triangle differences: six wedges, translated overlap
 // A (1-u)^2, Jacobian 2 A u, opposite wedges coincide.
-const G: [(f64, f64); 6] = [
+pub(super) const G: [(f64, f64); 6] = [
     (0.033765242898424, 0.085662246189585),
     (0.169395306766868, 0.180380786524069),
     (0.380690406958402, 0.233956967286346),

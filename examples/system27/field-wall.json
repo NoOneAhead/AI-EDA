@@ -1,0 +1,1 @@
+{"op":"axial","detail":true,"deck":true,"length_m":0.0016,"ports":[{"sections":[{"x_m":0,"y_m":0,"inner_m":0.00015,"thickness_m":2e-05,"columns":8,"rows":1}]},{"sections":[{"x_m":0.0008,"y_m":0,"inner_m":0.00015,"thickness_m":2e-05,"columns":8,"rows":1}]}],"temp_c":25,"hz":[0,20000,200000,2000000.0,20000000.0,50000000.0]}

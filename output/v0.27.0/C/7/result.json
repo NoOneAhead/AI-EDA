@@ -1,0 +1,1 @@
+{"code":"E_BUDGET","error":"cycle=2 E_BUDGET t=3.152100562414831e-5 accepted=6383 rejected=58824 LTE=7.354726791771215e1","hint":"Inspect net endpoints and congestion, move obstacles or try another variant","location":"t=3.152100562414831e-5","status":"error"}

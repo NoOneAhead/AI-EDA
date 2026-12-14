@@ -89,6 +89,18 @@ struct Pickup {
     m: [f64; 9],
     r: f64,
 }
+pub(super) fn targets(m: &Value, stop: f64) -> Res<Vec<f64>> {
+    let t: Vec<f64> =
+        serde_json::from_value(m["samples_s"].clone()).map_err(|_| invalid("samples_s"))?;
+    if t.is_empty()
+        || t.len() > 512
+        || t.iter().any(|&x| x <= 0. || x > stop)
+        || t.windows(2).any(|w| w[1] <= w[0])
+    {
+        return Err(invalid("ordered ADC times within record"));
+    }
+    Ok(t)
+}
 fn measure(
     q: &Value,
     rows: &[Row],
@@ -142,7 +154,7 @@ fn measure(
     let freq = pos(m, "ref_hz")?;
     let events = events(q)?;
     let last = *events.last().ok_or("E_EDGE missing commutation")?;
-    if last + budget > rows.last().ok_or("E_WAVE")?[0] {
+    if m.get("samples_s").is_none() && last + budget > rows.last().ok_or("E_WAVE")?[0] {
         return Err(invalid("incomplete acquisition"));
     }
     let mut cm_lp = rows[0][base + 1] * r * 0.5;
@@ -161,126 +173,225 @@ fn measure(
     let mut hits = 0;
     let mut clamps = 0;
     let mut windows = vec![];
-    let mut start = None;
-    let mut first = None;
-    let mut next = 0;
-    let mut origin = 0.;
+    let (mut start, mut first, mut next, mut origin) = (None, None, 0, 0.);
     let mut final_ok = None;
     let mut deadline = None;
     let mut common_min = f64::INFINITY;
     let mut common_max = f64::NEG_INFINITY;
-    for pair in rows.windows(2) {
-        let (p, t) = (&pair[0], &pair[1]);
-        let dt = t[0] - p[0];
-        let tracking = next > 0;
-        let i = t[base + 1];
-        let current = 0.5 * (i + p[base + 1]);
-        let cm = current * r * 0.5 + t[2] * cm_fraction;
-        common_min = common_min.min(cm);
-        common_max = common_max.max(cm);
-        cm_lp = follow(cm_lp, cm, dt, pole);
-        let cm_fast = (hf - dc) * (cm - cm_lp);
-        let mut induced = 0.;
-        for (j, &coupling) in u.m.iter().enumerate() {
-            let k = 4 + 10 * (j / 3) + 3 + j % 3;
-            induced -= coupling * (t[k] - p[k]) / dt
-        }
-        let capacitive = (filter.ri + pos(m, "source_ohm")?) * c * (t[base] - p[base]) / dt;
-        let spike = shunt_l * (i - p[base + 1]) / dt;
-        let physical = current * r + induced + capacitive + spike;
-        let limited = physical.clamp(-clamp, clamp);
-        clamps += usize::from(limited != physical);
-        let ref_v = vref + ref_bias + noise * (2. * PI * freq * t[0]).sin();
-        let bias = offset + dc * cm;
-        let sat = filter.step(&mut z, limited + bias + cm_fast, gain, ref_v, dt, tracking);
-        hits += usize::from(sat);
-        filter.step(
-            &mut clean,
-            current * r + bias,
-            gain,
-            vref + ref_bias,
-            dt,
-            tracking,
-        );
-        while next < events.len() && events[next] <= t[0] + 1e-19 {
-            if next > 0 {
-                windows.push(json!({"event_s":origin,"until_s":events[next],"ongoing_s":start,"first_valid_s":first}))
-            }
-            origin = events[next];
-            next += 1;
+    let stop = rows.last().unwrap()[0];
+    let periodic = q["op"] == "periodic" && q["pss"]["method"] != "window";
+    let requested = if m.get("samples_s").is_some() {
+        targets(m, stop)?
+    } else {
+        vec![]
+    };
+    let mut samples = vec![];
+    let mut covered = 0.;
+    let mut observable_s = 0.;
+    let mut first_cont = None;
+    let mut closure = 0_f64;
+    let mut last_chain = [[0.; 6]; 2];
+    let mut first_adc = None;
+    let mut width = 0_f64;
+    let mut min_width = f64::INFINITY;
+    let mut longest = 0_f64;
+    let passes = if periodic { 6 } else { 1 };
+    for pass in 0..passes {
+        let final_pass = pass + 1 == passes;
+        if pass > 0 {
+            next = 0;
+            origin = 0.;
             start = None;
             first = None;
-            z.hold = num(m, "adc_reset_v")?;
-            clean.hold = z.hold
         }
-        let desired = vref + ref_bias + gain * (i * r + bias);
-        let err = z.hold - desired;
-        let digital = ((z.hold / lsb).floor().clamp(0., adc / lsb - 1.) + 0.5) * lsb;
-        let total = (digital - vref) / (gain0 * nominal) - i;
-        let switch = z.hold - clean.hold;
-        let continuous = err.abs() <= lsb / 2. && z.recover == 0. && z.hold >= 0. && z.hold <= adc;
-        if next > 0 {
-            if continuous {
-                start.get_or_insert(t[0]);
-            } else {
-                start = None;
+        for pair in rows.windows(2) {
+            let (p, t) = (&pair[0], &pair[1]);
+            let dt = t[0] - p[0];
+            let tracking = (next > 0 || pass > 0)
+                && (requested.is_empty() || p[0] < origin + budget && next > 0);
+            let i = t[base + 1];
+            let current = 0.5 * (i + p[base + 1]);
+            let cm = current * r * 0.5 + t[2] * cm_fraction;
+            common_min = common_min.min(cm);
+            common_max = common_max.max(cm);
+            cm_lp = follow(cm_lp, cm, dt, pole);
+            let cm_fast = (hf - dc) * (cm - cm_lp);
+            let mut induced = 0.;
+            for (j, &coupling) in u.m.iter().enumerate() {
+                let k = 4 + 10 * (j / 3) + 3 + j % 3;
+                induced -= coupling * (t[k] - p[k]) / dt
             }
-        }
-        if let Some(s) = start
-            && t[0] - s >= min_window
-            && first.is_none()
-        {
-            first = Some(s)
-        }
-        if t[0] >= last {
-            for (v, n) in maxima.iter_mut().zip([
-                switch,
-                induced,
-                spike,
-                capacitive,
-                cm_fast,
-                z.output - z.hold,
-                z.amp - clean.amp,
-                z.output - clean.output,
-            ]) {
-                *v = v.max(n.abs())
+            let capacitive = (filter.ri + pos(m, "source_ohm")?) * c * (t[base] - p[base]) / dt;
+            let spike = shunt_l * (i - p[base + 1]) / dt;
+            let physical = current * r + induced + capacitive + spike;
+            let limited = physical.clamp(-clamp, clamp);
+            clamps += usize::from(final_pass && limited != physical);
+            let ref_v = vref
+                + ref_bias
+                + noise * (2. * PI * freq * (t[0] - (passes - 1 - pass) as f64 * stop)).sin();
+            let bias = offset + dc * cm;
+            let sat = filter.step(&mut z, limited + bias + cm_fast, gain, ref_v, dt, tracking);
+            hits += usize::from(final_pass && sat);
+            filter.step(
+                &mut clean,
+                current * r + bias,
+                gain,
+                vref + ref_bias,
+                dt,
+                tracking,
+            );
+            while next < events.len() && events[next] <= t[0] + 1e-19 {
+                if next > 0 && final_pass {
+                    windows.push(json!({"event_s":origin,"until_s":events[next],"ongoing_s":start,"first_valid_s":first}))
+                }
+                origin = events[next];
+                next += 1;
+                start = None;
+                first = None;
+                z.hold = num(m, "adc_reset_v")?;
+                clean.hold = z.hold
+            }
+            if !final_pass {
+                continue;
+            }
+            let desired = vref + ref_bias + gain * (i * r + bias);
+            let err = z.hold - desired;
+            let digital = ((z.hold / lsb).floor().clamp(0., adc / lsb - 1.) + 0.5) * lsb;
+            let total = (digital - vref) / (gain0 * nominal) - i;
+            let switch = z.hold - clean.hold;
+            let continuous =
+                err.abs() <= lsb / 2. && z.recover == 0. && z.hold >= 0. && z.hold <= adc;
+            if !requested.is_empty() {
+                let low = t[base + 6] >= 4.5 && t[base + 7] < 1.;
+                let observable = low && (i + t[base + 2]).abs() <= pos(m, "observable_a")?;
+                let available = next > 0 && t[0] <= origin + budget + 1e-18;
+                if observable {
+                    observable_s += dt;
+                }
+                if available && observable && continuous && tracking {
+                    let begin = *first_cont.get_or_insert(t[0]);
+                    width = t[0] - begin;
+                    if width + 1e-18 >= min_window {
+                        if first_adc.is_none() {
+                            first_adc = Some(begin - origin)
+                        }
+                        covered += dt;
+                        longest = longest.max(width)
+                    }
+                } else {
+                    if width >= min_window {
+                        min_width = min_width.min(width)
+                    }
+                    width = 0.;
+                    first_cont = None;
+                }
+                if let Some(&wanted) = requested.get(samples.len())
+                    && t[0] + 1e-18 >= wanted
+                {
+                    if (t[0] - wanted).abs() > 1e-17 {
+                        return Err(invalid("sample point missing from time grid"));
+                    }
+                    let status = if !observable {
+                        "unobservable"
+                    } else if !available {
+                        "outside_acquisition"
+                    } else if z.recover > 0. {
+                        "overload"
+                    } else if (z.amp - desired).abs() > lsb / 2. {
+                        "amplifier"
+                    } else if !continuous || width + 1e-18 < min_window {
+                        "adc_settling"
+                    } else {
+                        "valid"
+                    };
+                    let valid =
+                        continuous && available && observable && width + 1e-18 >= min_window;
+                    samples.push(json!({"time_s":wanted,"origin_s":origin,"phase_a":t[base+2],"shunt_a":i,"direction":t[base+2].signum(),"observable":observable,"differential_v":physical,"common_v":cm,"input_v":z.input,"amplifier_v":z.amp,"adc_v":z.output,"hold_v":z.hold,"code":(digital/lsb).floor() as u64,"interference_v":switch,"gain_v":i*nominal*(gain-gain0),"drift_v":gain*(i*nominal*(1.+sign*rf::nonnegative(sh,"tolerance")?)*temp*num(sh,"ppm")?*1e-6+sign*rf::nonnegative(a,"drift_v_c")?*temp.abs()),"settling_lsb":err/lsb,"phase_error_a":(digital-vref)/(gain0*nominal)+t[base+2],"width_s":width,"valid":valid,"status":if valid{"valid"}else{status}}));
+                }
+            }
+            if next > 0 {
+                if continuous {
+                    start.get_or_insert(t[0]);
+                } else {
+                    start = None;
+                }
             }
             if let Some(s) = start
                 && t[0] - s >= min_window
-                && s <= last + budget
-                && final_ok.is_none()
+                && first.is_none()
             {
-                final_ok = Some(s - last)
+                first = Some(s)
             }
-            if t[0] <= last + budget {
-                deadline = Some(
-                    json!({"t_s":t[0],"actual_a":i,"phase_a":t[base+2],"phase_error_a":(digital-vref)/(gain0*nominal)+t[base+2],"low_gate_v":t[base+6],"high_gate_v":t[base+7],"hold_v":z.hold,"error_lsb":err/lsb,"switch_v":switch,"total_a":total,"static_a":(desired-vref)/(gain0*nominal)-i,"quantization_v":digital-z.hold,"gain_term_v":i*nominal*(gain-gain0),"shunt_term_v":i*(r-nominal)*gain,"offset_v":gain*offset,"cm_v":gain*dc*cm,"reference_v":ref_bias,"clean_settle_v":clean.hold-desired,"valid":continuous}),
-                )
+            if t[0] >= last {
+                for (v, n) in maxima.iter_mut().zip([
+                    switch,
+                    induced,
+                    spike,
+                    capacitive,
+                    cm_fast,
+                    z.output - z.hold,
+                    z.amp - clean.amp,
+                    z.output - clean.output,
+                ]) {
+                    *v = v.max(n.abs())
+                }
+                if let Some(s) = start
+                    && t[0] - s >= min_window
+                    && s <= last + budget
+                    && final_ok.is_none()
+                {
+                    final_ok = Some(s - last)
+                }
+                if t[0] <= last + budget {
+                    deadline = Some(
+                        json!({"t_s":t[0],"actual_a":i,"phase_a":t[base+2],"phase_error_a":(digital-vref)/(gain0*nominal)+t[base+2],"low_gate_v":t[base+6],"high_gate_v":t[base+7],"hold_v":z.hold,"error_lsb":err/lsb,"switch_v":switch,"total_a":total,"static_a":(desired-vref)/(gain0*nominal)-i,"quantization_v":digital-z.hold,"gain_term_v":i*nominal*(gain-gain0),"shunt_term_v":i*(r-nominal)*gain,"offset_v":gain*offset,"cm_v":gain*dc*cm,"reference_v":ref_bias,"clean_settle_v":clean.hold-desired,"valid":continuous}),
+                    )
+                }
+            }
+            if detail {
+                wave.push([
+                    t[0],
+                    i,
+                    physical,
+                    cm,
+                    z.input,
+                    z.amp,
+                    z.output,
+                    z.hold,
+                    total,
+                    switch,
+                    err / lsb,
+                    induced,
+                    spike,
+                    capacitive,
+                    ref_v,
+                ])
             }
         }
-        if detail {
-            wave.push([
-                t[0],
-                i,
-                physical,
-                cm,
-                z.input,
-                z.amp,
-                z.output,
-                z.hold,
-                total,
-                switch,
-                err / lsb,
-                induced,
-                spike,
-                capacitive,
-                ref_v,
-            ])
+        let now = [z.input, z.amp, z.output, z.hold, z.recover, cm_lp];
+        if final_pass && periodic {
+            closure = now
+                .iter()
+                .zip(last_chain[pass % 2])
+                .map(|(x, y)| (x - y).abs())
+                .fold(0., f64::max)
         }
+        last_chain[pass % 2] = now;
     }
     windows.push(json!({"event_s":origin,"until_s":rows.last().unwrap()[0],"ongoing_s":start,"first_valid_s":first}));
     let end = deadline.ok_or("E_SAMPLE resolution")?;
     let mut v = json!({"phase":phase,"peak_v":maxima[0],"inductive_v":maxima[1],"shunt_spike_v":maxima[2],"capacitive_v":maxima[3],"hf_cm_v":maxima[4],"kick_v":maxima[5],"amp_v":maxima[6],"output_v":maxima[7],"cm_range_v":[common_min,common_max],"clipped_steps":clamps,"overload_steps":hits,"first_window_s":final_ok,"deadline":end,"met":final_ok.is_some()&&end["valid"]==true,"lsb_v":lsb});
+    if !requested.is_empty() {
+        if width >= min_window {
+            min_width = min_width.min(width)
+        }
+        let valid = samples.iter().filter(|s| s["valid"] == true).count();
+        if samples.len() != requested.len() {
+            return Err(invalid("missing scheduled ADC sample"));
+        }
+        v["met"] = json!(valid == requested.len());
+        v["schedule"] = json!({"points":samples,"valid":valid,"first_s":first_adc,"unobservable_s":stop-observable_s,"coverage":covered/stop,"min_window_s":min_width,"max_window_s":longest,"warmup_records":passes-1,"chain_end_change":closure})
+    }
     if detail {
         v["trace"] = json!(wave);
         v["windows"] = json!(windows)

@@ -1,0 +1,308 @@
+board integrated = rect(122mm,166mm) | layers(6)
+rules grid=0.125mm width=0.2mm gap=0.15mm edge=0.4mm via=0.6mm drill=0.3mm angles=45 strategy=balanced
+variant = 4
+layer L1 signal ref=L2 copper=0.07mm
+layer L2 ground net=GND copper=0.07mm
+layer L3 signal ref=L2 copper=0.07mm
+layer L4 signal ref=L5 copper=0.07mm
+layer L5 power net=BUS copper=0.07mm
+layer L6 signal ref=L2 copper=0.07mm
+class heavy power width=0.4mm gap=0.15mm = VIN,RAW,BUS,GND,SW0,RET0,SW1,RET1,SW2,RET2
+footprint QPOWER = lands(-2770 1905 1372 710,-2770 635 1372 710,-2770 -635 1372 710,-2770 -1905 1372 710,3161 -1905 590 710,3161 -635 590 710,3161 635 590 710,3161 1905 590 710,941 0 3850 4520)
+footprint DRIVE = lands(-1900 1200 600 300,-1900 400 600 300,-1900 -400 600 300,-1900 -1200 600 300,1900 -1200 600 300,1900 -400 600 300,1900 400 600 300,1900 1200 600 300,0 0 2450 3380)
+footprint CSA = sot(6,0.95mm,2.6mm,1.1mm,0.6mm)
+footprint SHUNT = lands(-2985 635 2290 2030,2985 -635 2290 2030,-2985 -1270 1700 760,2985 1270 1700 760)
+footprint BULK = chip(3.1mm,1.3mm,2.8mm,3.5mm,2.8mm)
+footprint MATJ0 = header(1,4,2.54mm,1.7mm,1.02mm)
+footprint MATJ1 = header(1,4,2.54mm,1.7mm,1.02mm)
+footprint MATJ2 = header(1,4,2.54mm,1.7mm,1.02mm)
+footprint MATJX = header(1,8,2.54mm,1.7mm,1.02mm)
+footprint TERM = header(1,2,2.54mm,1.7mm,1.02mm)
+footprint JPWR = header(1,4,2.54mm,1.7mm,1.02mm)
+footprint T14 = tssop(14,0.65mm,5.8mm,1.5mm,0.30mm)
+footprint T20 = tssop(20,0.65mm,5.8mm,1.5mm,0.30mm)
+footprint R25 = chip(5.5mm,1.6mm,3.2mm,6.4mm,3.2mm)
+footprint AX = header(1,2,5mm,1.8mm,1mm)
+footprint SMC = chip(6.6mm,2.4mm,3.3mm,8.2mm,6mm)
+footprint SMB = chip(4.4mm,2.3mm,2.4mm,5.8mm,4mm)
+footprint RT = chip(1.6mm,0.8mm,0.9mm,1.6mm,0.8mm)
+P0 = part("TERM", "TSW-102-07-G-S") | at(34mm,44mm)
+QH0 = part("QPOWER", "CSD18540Q5B") | auto(22mm,28mm,39mm,39mm)
+QL0 = part("QPOWER", "CSD18540Q5B") | auto(22mm,16mm,39mm,27mm)
+U0 = part("DRIVE", "UCC27211ADRMR") | auto(10mm,20mm,20mm,33mm)
+RH0 = part("R0805", "56") | near(QH0.4,max=8mm)
+RL0 = part("R0805", "56") | near(QL0.4,max=8mm)
+DH0 = part("R0805", "10k") | near(QH0.4,max=9mm)
+DL0 = part("R0805", "10k") | near(QL0.4,max=9mm)
+CIN0 = part("BULK", "GRM32ER71H475KA88L") | near(QH0.9,max=9mm)
+CB0 = part("C0805", "470n 25V") | near(U0.2,max=7mm)
+CD0 = part("C0805", "1u 25V") | near(U0.1,max=8mm)
+RS0 = part("SHUNT", "WSK2512R0100FEA") | auto(25mm,3mm,43mm,21mm)
+A0 = part("CSA", "INA181A1IDBVR") | auto(10mm,3mm,30mm,23mm)
+CA0 = part("C0805", "100n") | near(A0.6,max=7mm)
+P1 = part("TERM", "TSW-102-07-G-S") | at(68mm,44mm)
+QH1 = part("QPOWER", "CSD18540Q5B") | auto(56mm,28mm,73mm,39mm)
+QL1 = part("QPOWER", "CSD18540Q5B") | auto(56mm,16mm,73mm,27mm)
+U1 = part("DRIVE", "UCC27211ADRMR") | auto(44mm,20mm,54mm,33mm)
+RH1 = part("R0805", "56") | near(QH1.4,max=8mm)
+RL1 = part("R0805", "56") | near(QL1.4,max=8mm)
+DH1 = part("R0805", "10k") | near(QH1.4,max=9mm)
+DL1 = part("R0805", "10k") | near(QL1.4,max=9mm)
+CIN1 = part("BULK", "GRM32ER71H475KA88L") | near(QH1.9,max=9mm)
+CB1 = part("C0805", "470n 25V") | near(U1.2,max=7mm)
+CD1 = part("C0805", "1u 25V") | near(U1.1,max=8mm)
+RS1 = part("SHUNT", "WSK2512R0100FEA") | auto(59mm,3mm,77mm,21mm)
+A1 = part("CSA", "INA181A1IDBVR") | auto(44mm,3mm,64mm,23mm)
+CA1 = part("C0805", "100n") | near(A1.6,max=7mm)
+P2 = part("TERM", "TSW-102-07-G-S") | at(102mm,44mm)
+QH2 = part("QPOWER", "CSD18540Q5B") | auto(90mm,28mm,107mm,39mm)
+QL2 = part("QPOWER", "CSD18540Q5B") | auto(90mm,16mm,107mm,27mm)
+U2 = part("DRIVE", "UCC27211ADRMR") | auto(78mm,20mm,88mm,33mm)
+RH2 = part("R0805", "56") | near(QH2.4,max=8mm)
+RL2 = part("R0805", "56") | near(QL2.4,max=8mm)
+DH2 = part("R0805", "10k") | near(QH2.4,max=9mm)
+DL2 = part("R0805", "10k") | near(QL2.4,max=9mm)
+CIN2 = part("BULK", "GRM32ER71H475KA88L") | near(QH2.9,max=9mm)
+CB2 = part("C0805", "470n 25V") | near(U2.2,max=7mm)
+CD2 = part("C0805", "1u 25V") | near(U2.1,max=8mm)
+RS2 = part("SHUNT", "WSK2512R0100FEA") | auto(93mm,3mm,111mm,21mm)
+A2 = part("CSA", "INA181A1IDBVR") | auto(78mm,3mm,98mm,23mm)
+CA2 = part("C0805", "100n") | near(A2.6,max=7mm)
+RP0 = part("R0805", "10") | near(A0.3,max=10mm)
+RN0 = part("R0805", "10") | near(A0.4,max=10mm)
+CF0 = part("C0805", "22n") | near(A0.3,max=10mm)
+RO0 = part("R0805", "47") | near(A0.1,max=10mm)
+CO0 = part("C0805", "1n") | near(A0.1,max=10mm)
+RP1 = part("R0805", "10") | near(A1.3,max=10mm)
+RN1 = part("R0805", "10") | near(A1.4,max=10mm)
+CF1 = part("C0805", "22n") | near(A1.3,max=10mm)
+RO1 = part("R0805", "47") | near(A1.1,max=10mm)
+CO1 = part("C0805", "1n") | near(A1.1,max=10mm)
+RP2 = part("R0805", "10") | near(A2.3,max=10mm)
+RN2 = part("R0805", "10") | near(A2.4,max=10mm)
+CF2 = part("C0805", "22n") | near(A2.3,max=10mm)
+RO2 = part("R0805", "47") | near(A2.1,max=10mm)
+CO2 = part("C0805", "1n") | near(A2.1,max=10mm)
+JB = part("TERM", "TSW-102-07-G-S") | at(9mm,90mm)
+JPRE = part("TERM", "TSW-102-07-G-S") | at(22mm,90mm)
+DREV = part("SMC", "STPS5L60S") | auto(3mm,68mm,17mm,82mm)
+DTV = part("SMB", "SMBJ26A") | auto(14mm,68mm,30mm,84mm)
+RPRE = part("R25", "CRCW251247R0FKEG") | auto(17mm,76mm,29mm,88mm)
+CBUS = part("AX", "EEUFR1H221") | at(10mm,59mm)
+RBLEED = part("R0805", "CRCW080510K0FKEA") | auto(13mm,49mm,29mm,65mm)
+JP = part("JPWR", "TSW-104-07-G-S") | at(45mm,90mm)
+C5V = part("C0805", "C2012X5R1A106K085AB") | near(JP.3,max=9mm)
+CDRV = part("C0805", "C2012X7R1C105K125AB") | near(JP.1,max=9mm)
+UREF = part("SOT23_5", "TLV9001IDBVR") | auto(46mm,58mm,62mm,74mm)
+CUREF = part("C0805", "C2012X7R2A104K125AA") | near(UREF.5,max=9mm)
+RD00 = part("R0805", "10k") | auto(46mm,52mm,62mm,68mm)
+RD01 = part("R0805", "10k") | auto(46mm,60mm,62mm,76mm)
+RD10 = part("R0805", "10k") | auto(62mm,52mm,78mm,68mm)
+RD11 = part("R0805", "28.7k") | auto(62mm,60mm,78mm,76mm)
+RD20 = part("R0805", "28.7k") | auto(64mm,52mm,80mm,68mm)
+RD21 = part("R0805", "10k") | auto(64mm,60mm,80mm,76mm)
+RD30 = part("R0805", "100k") | auto(28mm,52mm,44mm,68mm)
+RD31 = part("R0805", "10k") | auto(28mm,60mm,44mm,76mm)
+RD40 = part("R0805", "40.2k") | auto(35mm,52mm,51mm,68mm)
+RD41 = part("R0805", "10k") | auto(35mm,60mm,51mm,76mm)
+RD50 = part("R0805", "15k") | auto(38mm,52mm,54mm,68mm)
+RD51 = part("R0805", "10k") | auto(38mm,60mm,54mm,76mm)
+RD60 = part("R0805", "10k") | auto(85mm,52mm,101mm,68mm)
+RD61 = part("RT", "NCP18XH103F03RB") | auto(85mm,60mm,101mm,76mm)
+K0 = part("T14", "TLV1704AIPWR") | auto(60mm,52mm,76mm,68mm)
+CK0 = part("C0805", "C2012X7R2A104K125AA") | near(K0.3,max=9mm)
+K1 = part("T14", "TLV1704AIPWR") | auto(76mm,52mm,92mm,68mm)
+CK1 = part("C0805", "C2012X7R2A104K125AA") | near(K1.3,max=9mm)
+K2 = part("T14", "TLV1704AIPWR") | auto(92mm,52mm,108mm,68mm)
+CK2 = part("C0805", "C2012X7R2A104K125AA") | near(K2.3,max=9mm)
+KT = part("SOT23_5", "TLV1701AIDBVR") | auto(93mm,63mm,109mm,79mm)
+CKT = part("C0805", "C2012X7R2A104K125AA") | near(KT.5,max=9mm)
+POR = part("SOT23", "TLV803EA29DBZR") | auto(55mm,70mm,71mm,86mm)
+CPOR = part("C0805", "C2012X7R2A104K125AA") | near(POR.3,max=9mm)
+KL = part("SOIC14", "SN74HCS74DR") | auto(72mm,70mm,88mm,86mm)
+CKL = part("C0805", "C2012X7R2A104K125AA") | near(KL.14,max=9mm)
+KE = part("T20", "SN74LVC244APWR") | auto(91mm,72mm,107mm,88mm)
+CKE = part("C0805", "C2012X7R2A104K125AA") | near(KE.20,max=9mm)
+RPULL0 = part("R0805", "4.7k") | auto(76mm,70mm,92mm,86mm)
+RPULL1 = part("R0805", "4.7k") | auto(76mm,70mm,92mm,86mm)
+RPULL2 = part("R0805", "4.7k") | auto(76mm,70mm,92mm,86mm)
+RF00 = part("R0805", "10k") | auto(47mm,67mm,63mm,83mm)
+RF01 = part("R0805", "10k") | auto(47mm,71mm,63mm,87mm)
+RF02 = part("R0805", "10k") | auto(47mm,67mm,63mm,83mm)
+RF03 = part("R0805", "10k") | auto(47mm,71mm,63mm,87mm)
+RF10 = part("R0805", "10k") | auto(64mm,67mm,80mm,83mm)
+RF11 = part("R0805", "10k") | auto(64mm,71mm,80mm,87mm)
+RF12 = part("R0805", "10k") | auto(64mm,67mm,80mm,83mm)
+RF13 = part("R0805", "10k") | auto(64mm,71mm,80mm,87mm)
+RF20 = part("R0805", "10k") | auto(81mm,67mm,97mm,83mm)
+RF21 = part("R0805", "10k") | auto(81mm,71mm,97mm,87mm)
+RF22 = part("R0805", "10k") | auto(81mm,67mm,97mm,83mm)
+RF23 = part("R0805", "10k") | auto(81mm,71mm,97mm,87mm)
+class rail power width=0.25mm gap=0.15mm = V33,V5
+footprint CTLMCU = lqfp(48,0.5mm,8.5mm,1.2mm,0.3mm)
+footprint CTLREG = sot(5,0.95mm,2.60mm,1.10mm,0.60mm)
+footprint CTLH3 = header(1,3,2.54mm,1.7mm,1.02mm)
+footprint CTLH4 = header(1,4,2.54mm,1.7mm,1.02mm)
+footprint CTLH5 = header(1,5,2.54mm,1.7mm,1.02mm)
+footprint CTLH8 = header(1,8,2.54mm,1.7mm,1.02mm)
+footprint CTLX8 = chip(4.3mm,1.9mm,2.6mm,6.2mm,3.7mm)
+footprint CTLOP = soic(4,2.54mm,9.4mm,2.2mm,1.3mm)
+footprint CTLR25 = chip(5.5mm,1.6mm,3.2mm,6.4mm,3.2mm)
+footprint CTLMATJ0 = header(1,4,2.54mm,1.7mm,1.02mm)
+footprint CTLMATJ1 = header(1,4,2.54mm,1.7mm,1.02mm)
+footprint CTLMATJ2 = header(1,4,2.54mm,1.7mm,1.02mm)
+footprint CTLMATJX = header(1,8,2.54mm,1.7mm,1.02mm)
+CTLMC = part("CTLMCU", "STM32F103C8T6") | auto(49mm,114mm,73mm,138mm)
+CTLCMC = part("C0805", "C2012X7R2A104K125AA") | near(CTLMC.1,max=9mm)
+CTLCM9 = part("C0805", "C2012X7R2A104K125AA") | near(CTLMC.9,max=9mm)
+CTLCM24 = part("C0805", "C2012X7R2A104K125AA") | near(CTLMC.24,max=9mm)
+CTLCM36 = part("C0805", "C2012X7R2A104K125AA") | near(CTLMC.36,max=9mm)
+CTLCM48 = part("C0805", "C2012X7R2A104K125AA") | near(CTLMC.48,max=9mm)
+CTLCAV = part("C0805", "C2012X7R1C105K125AB") | near(CTLMC.9,max=9mm)
+CTLX1 = part("CTLX8", "ABM7-8.000MHZ-18") | near(CTLMC.5,max=9mm)
+CTLCX0 = part("C0805", "C0805C270K5GACTU") | near(CTLX1.1,max=9mm)
+CTLCX1 = part("C0805", "C0805C270K5GACTU") | near(CTLX1.2,max=9mm)
+CTLJDBG = part("CTLH5", "TSW-105-07-G-S") | at(75mm,162mm)
+CTLJARM = part("CTLH3", "TSW-103-07-G-S") | at(109mm,162mm)
+CTLCRESET = part("C0805", "C2012X7R2A104K125AA") | near(CTLMC.7,max=9mm)
+CTLRC0 = part("R0805", "10k") | near(CTLMC.7,max=9mm)
+CTLRC1 = part("R0805", "10k") | near(CTLMC.44,max=9mm)
+CTLRC2 = part("R0805", "10k") | near(CTLMC.20,max=9mm)
+CTLRC3 = part("R0805", "10k") | near(CTLMC.41,max=9mm)
+CTLRC4 = part("R0805", "10k") | near(CTLMC.19,max=9mm)
+CTLRC5 = part("R0805", "10k") | near(CTLMC.33,max=9mm)
+CTLUREG = part("CTLREG", "TLV75533PDBVR") | auto(91mm,107mm,107mm,123mm)
+CTLCReg1 = part("C0805", "C2012X7R1C225K085AB") | near(CTLUREG.1,max=9mm)
+CTLCReg5 = part("C0805", "C2012X7R1C225K085AB") | near(CTLUREG.5,max=9mm)
+CTLJENC = part("CTLH8", "TSW-108-07-G-S") | at(14mm,162mm)
+CTLENC = part("SOIC16", "AM26LV32EIDR") | auto(8mm,132mm,28mm,152mm)
+CTLCENC = part("C0805", "C2012X7R2A104K125AA") | near(CTLENC.16,max=9mm)
+CTLRT0 = part("R0805", "120") | near(CTLJENC.3,max=9mm)
+CTLCF0 = part("C0805", "22p") | near(CTLENC.1,max=9mm)
+CTLRT1 = part("R0805", "120") | near(CTLJENC.5,max=9mm)
+CTLCF1 = part("C0805", "22p") | near(CTLENC.7,max=9mm)
+CTLRT2 = part("R0805", "120") | near(CTLJENC.7,max=9mm)
+CTLCF2 = part("C0805", "22p") | near(CTLENC.9,max=9mm)
+CTLCJENC = part("C0805", "C2012X7R1C105K125AB") | near(CTLJENC.1,max=9mm)
+CTLCAN = part("SOIC8", "SN65HVD230DR") | auto(18mm,111mm,34mm,127mm)
+CTLRS = part("SOIC8", "THVD1450DR") | auto(33mm,133mm,49mm,149mm)
+CTLCCAN = part("C0805", "C2012X7R2A104K125AA") | near(CTLCAN.3,max=9mm)
+CTLJCAN = part("CTLH3", "TSW-103-07-G-S") | at(35mm,162mm)
+CTLRCAN = part("R0805", "120") | near(CTLJCAN.1,max=9mm)
+CTLCRS = part("C0805", "C2012X7R2A104K125AA") | near(CTLRS.8,max=9mm)
+CTLJRS = part("CTLH3", "TSW-103-07-G-S") | at(50mm,162mm)
+CTLRRS = part("R0805", "120") | near(CTLJRS.1,max=9mm)
+CTLJADC = part("CTLH3", "TSW-103-07-G-S") | at(6mm,121mm)
+CTLRA = part("R0805", "1k") | near(CTLMC.15,max=9mm)
+CTLCA = part("C0805", "1n") | near(CTLMC.15,max=9mm)
+CTLJIO = part("CTLH4", "TSW-104-07-G-S") | at(93mm,162mm)
+CTLDI = part("CTLOP", "VO617A-3X017T") | auto(79mm,129mm,101mm,151mm)
+CTLDO = part("CTLOP", "VO617A-3X017T") | auto(98mm,129mm,118mm,149mm)
+CTLRI = part("CTLR25", "4.7k") | near(CTLJIO.1,max=9mm)
+CTLRO = part("R0805", "470") | near(CTLDO.1,max=9mm)
+CTLRDI = part("R0805", "10k") | near(CTLDI.4,max=9mm)
+net BUS = [QH0.5,QH0.6,QH0.7,QH0.8,QH0.9,CIN0.1,QH1.5,QH1.6,QH1.7,QH1.8,QH1.9,CIN1.1,QH2.5,QH2.6,QH2.7,QH2.8,QH2.9,CIN2.1,JPRE.2,RPRE.2,CBUS.1,RBLEED.1,RD30.1]
+net GND = [P0.2,CIN0.2,RS0.2,A0.2,CA0.2,P1.2,CIN1.2,RS1.2,A1.2,CA1.2,P2.2,CIN2.2,RS2.2,A2.2,CA2.2,CO0.2,CO1.2,CO2.2,JB.2,DTV.2,CBUS.2,RBLEED.2,JP.2,JP.4,C5V.2,CDRV.2,UREF.2,CUREF.2,RD01.2,RD11.2,RD21.2,RD31.2,RD41.2,RD51.2,RD61.2,K0.12,CK0.2,K1.12,CK1.2,K2.12,CK2.2,KT.2,CKT.2,POR.1,CPOR.2,KL.7,KL.11,KL.12,CKL.2,KE.10,KE.15,KE.17,CKE.2,RPULL1.2,RF00.2,RF01.2,RF02.2,RF03.2,RF10.2,RF11.2,RF12.2,RF13.2,RF20.2,RF21.2,RF22.2,RF23.2,CTLMC.8,CTLMC.23,CTLMC.35,CTLMC.47,CTLCMC.2,CTLCM9.2,CTLCM24.2,CTLCM36.2,CTLCM48.2,CTLCAV.2,CTLCX0.2,CTLCX1.2,CTLJDBG.2,CTLJARM.3,CTLCRESET.2,CTLRC1.2,CTLRC2.2,CTLRC3.2,CTLRC4.2,CTLUREG.2,CTLCReg1.2,CTLCReg5.2,CTLJENC.2,CTLENC.8,CTLENC.12,CTLENC.15,CTLCENC.2,CTLCJENC.2,CTLCAN.2,CTLCAN.8,CTLRS.5,CTLCCAN.2,CTLJCAN.3,CTLCRS.2,CTLJRS.3,CTLJADC.3,CTLCA.2,CTLDI.3,CTLDO.2]
+net VDRV = [U0.1,CD0.1,U1.1,CD1.1,U2.1,CD2.1,JP.1,CDRV.1,RD40.1]
+net V5 = [A0.6,CA0.1,A1.6,CA1.1,A2.6,CA2.1,JP.3,C5V.1,RD50.1,CTLUREG.1,CTLUREG.3,CTLCReg1.1,CTLJENC.1,CTLCJENC.1]
+net HI0 = [U0.5,KE.18,RF00.1]
+net LI0 = [U0.6,KE.16,RF01.1]
+net AMP0 = [RO0.2,CO0.1,K0.4,K0.7,CTLMC.10]
+net SW0 = [P0.1,QH0.1,QH0.2,QH0.3,QL0.5,QL0.6,QL0.7,QL0.8,QL0.9,U0.4,DH0.2,CB0.2]
+net GH0 = [QH0.4,RH0.2,DH0.1]
+net RET0 = [QL0.1,QL0.2,QL0.3,U0.7,U0.9,DL0.2,CD0.2,RS0.1]
+net GL0 = [QL0.4,RL0.2,DL0.1]
+net BOOT0 = [U0.2,CB0.1]
+net HO0 = [U0.3,RH0.1]
+net LO0 = [U0.8,RL0.1]
+net HI1 = [U1.5,KE.14,RF10.1]
+net LI1 = [U1.6,KE.12,RF11.1]
+net AMP1 = [RO1.2,CO1.1,K0.8,K0.11,CTLMC.11]
+net SW1 = [P1.1,QH1.1,QH1.2,QH1.3,QL1.5,QL1.6,QL1.7,QL1.8,QL1.9,U1.4,DH1.2,CB1.2]
+net GH1 = [QH1.4,RH1.2,DH1.1]
+net RET1 = [QL1.1,QL1.2,QL1.3,U1.7,U1.9,DL1.2,CD1.2,RS1.1]
+net GL1 = [QL1.4,RL1.2,DL1.1]
+net BOOT1 = [U1.2,CB1.1]
+net HO1 = [U1.3,RH1.1]
+net LO1 = [U1.8,RL1.1]
+net HI2 = [U2.5,KE.9,RF20.1]
+net LI2 = [U2.6,KE.7,RF21.1]
+net AMP2 = [RO2.2,CO2.1,K1.4,K1.7,CTLMC.12]
+net SW2 = [P2.1,QH2.1,QH2.2,QH2.3,QL2.5,QL2.6,QL2.7,QL2.8,QL2.9,U2.4,DH2.2,CB2.2]
+net GH2 = [QH2.4,RH2.2,DH2.1]
+net RET2 = [QL2.1,QL2.2,QL2.3,U2.7,U2.9,DL2.2,CD2.2,RS2.1]
+net GL2 = [QL2.4,RL2.2,DL2.1]
+net BOOT2 = [U2.2,CB2.1]
+net HO2 = [U2.3,RH2.1]
+net LO2 = [U2.8,RL2.1]
+net KP0 = [RS0.3,RP0.1]
+net KN0 = [RS0.4,RN0.1]
+net KP1 = [RS1.3,RP1.1]
+net KN1 = [RS1.4,RN1.1]
+net KP2 = [RS2.3,RP2.1]
+net KN2 = [RS2.4,RN2.1]
+net VREF = [A0.5,A1.5,A2.5,UREF.1,UREF.4,K1.10,K2.10]
+net OUT0 = [A0.1,RO0.1]
+net FP0 = [RP0.2,A0.3,CF0.1]
+net FN0 = [RN0.2,A0.4,CF0.2]
+net OUT1 = [A1.1,RO1.1]
+net FP1 = [RP1.2,A1.3,CF1.1]
+net FN1 = [RN1.2,A1.4,CF1.2]
+net OUT2 = [A2.1,RO2.1]
+net FP2 = [RP2.2,A2.3,CF2.1]
+net FN2 = [RN2.2,A2.4,CF2.2]
+net PH0 = [KE.2,RF02.1,CTLMC.29]
+net PL0 = [KE.4,RF03.1,CTLMC.26]
+net PH1 = [KE.6,RF12.1,CTLMC.30]
+net PL1 = [KE.8,RF13.1,CTLMC.27]
+net PH2 = [KE.11,RF22.1,CTLMC.31]
+net PL2 = [KE.13,RF23.1,CTLMC.28]
+net V33 = [UREF.5,CUREF.1,RD00.1,RD10.1,RD20.1,RD60.1,K0.3,CK0.1,K1.3,CK1.1,K2.3,CK2.1,KT.5,CKT.1,POR.3,CPOR.1,KL.2,KL.4,KL.10,KL.13,KL.14,CKL.1,KE.20,CKE.1,RPULL0.2,RPULL2.2,CTLMC.1,CTLMC.9,CTLMC.24,CTLMC.36,CTLMC.48,CTLCMC.1,CTLCM9.1,CTLCM24.1,CTLCM36.1,CTLCM48.1,CTLCAV.1,CTLJDBG.1,CTLJARM.1,CTLRC0.1,CTLRC5.2,CTLUREG.5,CTLCReg5.1,CTLENC.4,CTLENC.14,CTLENC.16,CTLCENC.1,CTLCAN.3,CTLRS.8,CTLCCAN.1,CTLCRS.1,CTLJADC.1,CTLRDI.1]
+net VMON = [RD30.2,RD31.1,K1.8,K1.11,CTLMC.13]
+net TEMP = [RD60.2,RD61.1,KT.1,CTLMC.14]
+net ARM = [KL.3,RPULL1.1,CTLJARM.2]
+net INHIBIT = [KL.6,KE.1,KE.19,RPULL2.1,CTLMC.25]
+net VIN = [JB.1,DREV.2,DTV.1]
+net RAW = [JPRE.1,DREV.1,RPRE.1]
+net MID = [UREF.3,RD00.2,RD01.1]
+net THH = [RD10.2,RD11.1,K0.5,K0.9,K1.5,K1.9,K2.5,K2.9]
+net THL = [RD20.2,RD21.1,K0.6,K0.10,K1.6,K2.6,KT.3]
+net DMON = [RD40.2,RD41.1,K2.4,K2.7]
+net AMON = [RD50.2,RD51.1,K2.8,K2.11]
+net TRIP = [K0.1,K0.2,K0.13,K0.14,K1.1,K1.2,K1.13,K1.14,K2.1,K2.2,K2.13,K2.14,KT.4,POR.2,KL.1,RPULL0.1]
+net XI = [CTLMC.5,CTLX1.1,CTLCX0.1]
+net XO = [CTLMC.6,CTLX1.2,CTLCX1.1]
+net RST = [CTLMC.7,CTLJDBG.5,CTLCRESET.1,CTLRC0.2]
+net AIN = [CTLMC.15,CTLRA.2,CTLCA.1]
+net DIN = [CTLMC.18,CTLDI.4,CTLRDI.2]
+net DOUT = [CTLMC.19,CTLRC4.1,CTLRO.1]
+net CTLBOOT1 = [CTLMC.20,CTLRC2.1]
+net TX = [CTLMC.21,CTLRS.4]
+net RX = [CTLMC.22,CTLRS.1]
+net CR = [CTLMC.32,CTLCAN.4]
+net CT = [CTLMC.33,CTLRC5.1,CTLCAN.1]
+net SWD = [CTLMC.34,CTLJDBG.3]
+net SWC = [CTLMC.37,CTLJDBG.4]
+net DE = [CTLMC.41,CTLRC3.1,CTLRS.2,CTLRS.3]
+net EA = [CTLMC.42,CTLENC.3]
+net EB = [CTLMC.43,CTLENC.5]
+net CTLBOOT0 = [CTLMC.44,CTLRC1.1]
+net EZ = [CTLMC.45,CTLENC.11]
+net AP = [CTLJENC.3,CTLENC.2,CTLRT0.1,CTLCF0.1]
+net AN = [CTLJENC.4,CTLENC.1,CTLRT0.2,CTLCF0.2]
+net BP = [CTLJENC.5,CTLENC.6,CTLRT1.1,CTLCF1.1]
+net BN = [CTLJENC.6,CTLENC.7,CTLRT1.2,CTLCF1.2]
+net ZP = [CTLJENC.7,CTLENC.10,CTLRT2.1,CTLCF2.1]
+net ZN = [CTLJENC.8,CTLENC.9,CTLRT2.2,CTLCF2.2]
+net CANL = [CTLCAN.6,CTLJCAN.2,CTLRCAN.2]
+net CANH = [CTLCAN.7,CTLJCAN.1,CTLRCAN.1]
+net BUSA = [CTLRS.6,CTLJRS.1,CTLRRS.1]
+net BUSB = [CTLRS.7,CTLJRS.2,CTLRRS.2]
+net EXT = [CTLJADC.2,CTLRA.1]
+net FIELD = [CTLJIO.1,CTLRI.1]
+net RTN = [CTLJIO.2,CTLDI.2]
+net SINK = [CTLJIO.3,CTLDO.4]
+net COM = [CTLJIO.4,CTLDO.3]
+net DIAN = [CTLDI.1,CTLRI.2]
+net DOAN = [CTLDO.1,CTLRO.2]
+nc = [KL.5,KL.8,KL.9,KE.3,KE.5,CTLMC.2,CTLMC.3,CTLMC.4,CTLMC.16,CTLMC.17,CTLMC.38,CTLMC.39,CTLMC.40,CTLMC.46,CTLUREG.4,CTLENC.13,CTLCAN.5]

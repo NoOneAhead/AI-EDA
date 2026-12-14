@@ -1,0 +1,1 @@
+{"code":"E_STEP","error":"cycle=6 E_STEP t=1.9797885548846365e-11 min=2e-15 LTE row=0hlead old=0.15996063910486277 full=0.13782349262362542 half=-0.11152287962137447 ratio=524.22569674311","hint":"Check the referenced declaration, identifiers and units","location":"t=1.9797885548846365e-11","status":"error"}

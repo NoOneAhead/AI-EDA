@@ -149,6 +149,7 @@ pub(super) struct Device {
     pub n: usize,
     pub law: Law,
 }
+type WindingCut = (usize, Vec<(usize, usize, f64)>);
 #[derive(Default)]
 pub(super) struct Circuit {
     pub names: Vec<String>,
@@ -156,6 +157,9 @@ pub(super) struct Circuit {
     pub parts: Vec<Device>,
     pub mutual: Vec<(usize, usize, f64)>,
     pub knots: Vec<f64>,
+    // Differentiated winding cut-set for a floating star. Initialized by
+    // the original DC row. State drift is checked independently.
+    pub star: Option<WindingCut>,
     pub inductors: BTreeMap<String, (usize, f64)>,
 }
 impl Circuit {
@@ -306,7 +310,7 @@ pub(super) struct State {
     pub t: f64,
     pub x: Vec<f64>,
     f: Vec<f64>,
-    q: Vec<f64>,
+    pub q: Vec<f64>,
 }
 #[derive(Default)]
 struct Stats {
@@ -326,6 +330,7 @@ struct Work {
     delta: Vec<f64>,
     increment: Vec<f64>,
     history: Vec<f64>,
+    precise: bool,
     fine: bool,
     j: Vec<f64>,
     rhs: Vec<f64>,
@@ -341,6 +346,7 @@ impl Work {
             delta: vec![0.; n],
             increment: vec![0.; n],
             history: vec![0.; n],
+            precise: false,
             fine: false,
             j: if n > 160 { vec![] } else { vec![0.; n * n] },
             rhs: vec![0.; n],
@@ -542,6 +548,20 @@ impl Circuit {
             w.entry(i, j, -h * m);
             w.entry(j, i, -h * m)
         }
+        if old.is_some()
+            && let Some((k, legs)) = &self.star
+        {
+            let i = *k;
+            w.j[i * w.size..(i + 1) * w.size].fill(0.);
+            w.norm[i] = 0.;
+            s.f[i] = 0.;
+            for &(p, n, g) in legs {
+                s.f[i] += g * (v[p] - v[n]);
+                w.norm[i] += g * (v[p].abs() + v[n].abs());
+                w.entry(i, p, g);
+                w.entry(i, n, -g);
+            }
+        }
         let mut merit = 0_f64;
         for k in 1..v.len() {
             let mut r = s.f[k];
@@ -555,7 +575,7 @@ impl Circuit {
                     w.norm[k] +=
                         (8. * f64::EPSILON * h * (s.q[k].abs() + o.q[k].abs())).min(1e-5) / 1e-8;
                 }
-                if trap {
+                if trap && self.star.as_ref().is_none_or(|(i, _)| k != *i) {
                     r += o.f[k]
                 }
             }
@@ -629,7 +649,7 @@ impl Circuit {
     // L-stable, one-step TR-BDF2. Combine charge and flux histories,
     // never interpolate the voltage across a nonlinear capacitor.
     fn advance(&self, w: &mut Work, old: &State, end: f64, method: &str) -> Res<State> {
-        w.fine = end - old.t < 1e-12;
+        w.fine = end - old.t < if w.precise { 1e-9 } else { 1e-12 };
         if w.fine {
             w.history.fill(0.);
         }
@@ -652,6 +672,9 @@ impl Circuit {
         self.step(w, Some(&stage), end, false)
     }
     pub fn integrate(&self, cfg: &Value) -> Res<(Vec<State>, Value)> {
+        self.period_map(cfg, None)
+    }
+    pub fn period_map(&self, cfg: &Value, seed: Option<Vec<f64>>) -> Res<(Vec<State>, Value)> {
         let stop = pos(cfg, "stop_s")?;
         let max = pos(cfg, "step_s")?.min(stop);
         let min = positive(real(cfg, "min_s", max * 1e-7)?, "min_s")?;
@@ -674,7 +697,24 @@ impl Circuit {
         };
         let mut algebraic = 0_f64;
         let mut w = Work::new(self.names.len());
-        let init = self.step(&mut w, None, 0., false)?;
+        w.precise = cfg["conditioned"] == true;
+        let restart = seed.is_some() && w.precise;
+        let init = if let Some(x) = seed {
+            let n = self.names.len();
+            if x.len() != n || x[0] != 0. || x.iter().any(|v| !v.is_finite()) {
+                return Err(invalid("initial state"));
+            }
+            let mut a = State {
+                t: 0.,
+                x,
+                f: vec![0.; n],
+                q: vec![0.; n],
+            };
+            self.stamp(&mut a, None, false, &mut w);
+            a
+        } else {
+            self.step(&mut w, None, 0., false)?
+        };
         let mut states = vec![init];
         let mut h = max;
         let mut hit = 0;
@@ -700,6 +740,8 @@ impl Circuit {
             if t + 0.5 * h <= t || t + 0.5 * h >= end {
                 return Err(invalid("time resolution"));
             }
+            let method = if restart && t == 0. { "be" } else { method };
+            let trap = trap && method != "be";
             let mut trial = || -> Res<(State, State, f64)> {
                 let full = self.advance(&mut w, old, end, method)?;
                 let half = self.advance(&mut w, old, t + 0.5 * h, method)?;
@@ -778,7 +820,7 @@ impl Circuit {
                 }
             };
             w.stats.reject += 1;
-            if h <= min * (1. + 1e-8) {
+            if h <= min * (1. + 1e-8) + 2. * f64::EPSILON * t {
                 return Err(format!("E_STEP t={t:e} min={min:e} {last_error}"));
             }
             h = (h * ratio).max(min);

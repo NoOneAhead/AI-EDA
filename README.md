@@ -1,8 +1,24 @@
-# AI-EDA 0.26.0
+# AI-EDA 0.27.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包和独立器件包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.26.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+[Windows x64 完整包、精简包、器件库与波形包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.27.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+
+## 0.27 · 多板系统与周期稳态
+
+[离线交互审查](output/v0.27.0/review.html) · [硬件系统和物理内核](docs/architecture-027.md) · [AI 操作](docs/protocol-027.md) · [工程、误差和阻断项](docs/validation-027.md) · [性能](docs/performance-027.md) · [复算与发布](docs/replay-027.md)
+
+系统输入将板源、器件、引脚、连接器针序、供电域与故障场景关联起来。原生周期射击求解器按外部激励计算整周期损耗。通过异步闭锁与六路输出使能的电路候选检查故障暴露，按模型、电源、电流和热网格复核候选。解压 Windows 包后，在包根目录运行以下命令。
+
+~~~powershell
+.\dist\aieda.exe hdi examples/system27/A-three.json
+.\dist\aieda.exe hdi examples/system27/assembly.json
+.\dist\aieda.exe hdi examples/system27/faults.json
+~~~
+
+- [硬件需求](examples/system27/requirements.json)与[控制板](output/v0.27.0/D/source.board)对应 24 V 三相离线研究。功率板和控制板共 169 个元件、595 个必连端点，独立核对 20 对接口针脚。查看[厚铜候选板源](output/v0.27.0/E/stress/thick/power/source.board)、[系统 BOM](output/v0.27.0/E/stress/thick/bom.csv)及[两板连接](output/v0.27.0/E/stress/thick/interconnect.svg)。
+- 候选 7 原双脉冲事件折算 74.46 mW，整条记录折算 139.53 mW。连续运行的 16 个角点中最坏为 47.04 mW，改用 4.7 nF 后降为 35.26 mW。脉冲和纹波承受能力仍待验证。
+- **工程未放行。** 厚铜板 DREV 热点局部复算温升 60.73 至 61.25 K，超过 55 K 门槛。[阻断清单](output/v0.27.0/disposition.json)单列热、采样与保护结果。原三相板新增 108 组连续采样计划中，648 个时刻仅 120 个有效。保护模型含未知行为，替代电荷模型暴露 56 Ω 方案过压。审查页可查看两套模型、失效模式和热网格敏感度。所有激励仅供软件计算，无实物、制造或工业安全认证。
 
 ## 0.26 · 从铜电流分布到三相采样
 

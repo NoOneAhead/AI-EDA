@@ -316,11 +316,12 @@ def package(dest):
         patterns.append((root/name).as_posix())
     patterns.extend(['output/v0.25.0/inventory.json','examples/pulse25/*.json','experiments/*_025.py',
                      'library/power/dynamic25/*.json','library/power/dynamic25/*.sha256'])
+    engine26 = '67fff87c8791fddf861303248dcd5c73259deb5c95f38cba078226e4b7153705'
     root = Path('output/v0.26.0')
     manifest = read('inventory.json')
-    assert current_engine == manifest['engine'] == read('acceptance.json')['engine'] == read('bench.json')['engine']
+    assert engine26 == manifest['engine'] == read('acceptance.json')['engine'] == read('bench.json')['engine']
     assert read('freeze-before.json') == read('freeze-after.json')
-    assert read('cases.json')['engine'] == current_engine and not read('cases.json')['failures'] and read('cases.json')['total'] >= 400
+    assert read('cases.json')['engine'] == engine26 and not read('cases.json')['failures'] and read('cases.json')['total'] >= 400
     assert read('acceptance.json')['targeted']['25']['passed'] == 581
     assert read('C/screen.json')['robust'] is not None and len(read('D/hardware.json')['rows']) == 12
     assert sorted(manifest['files']) == sorted(p.relative_to(ROOT/root).as_posix() for p in (ROOT/root).rglob('*') if p.is_file() and p.name!='inventory.json')
@@ -331,6 +332,20 @@ def package(dest):
     patterns.extend(['output/v0.26.0/inventory.json','examples/field26/*.json','experiments/*_026.py',
                      'library/power/dynamic26/*.json','library/power/dynamic26/*.sha256',
                      'library/power/package26/*.json','library/power/package26/*.sha256'])
+    root = Path('output/v0.27.0')
+    manifest = read('inventory.json')
+    assert current_engine == manifest['engine'] == read('acceptance.json')['engine'] == read('bench.json')['engine']
+    assert read('freeze-before.json') == read('freeze-after.json')
+    assert read('cases.json')['engine'] == current_engine and not read('cases.json')['failures'] and read('cases.json')['total'] >= 500
+    assert read('acceptance.json')['targeted']['26']['passed'] == 1315
+    assert read('E/erc.json')['ok'] and read('F/erc.json')['ok']
+    assert sorted(manifest['files']) == sorted(p.relative_to(ROOT/root).as_posix() for p in (ROOT/root).rglob('*') if p.is_file() and p.name!='inventory.json')
+    for name, expected in manifest['files'].items():
+        assert not Path(name).is_absolute() and '..' not in Path(name).parts and not any(c in name for c in '*?[:')
+        assert hashlib.sha256((ROOT/root/name).read_bytes()).hexdigest()==expected
+        patterns.append((root/name).as_posix())
+    patterns.extend(['output/v0.27.0/inventory.json','examples/system27/*.json','experiments/*_027.py',
+                     'library/power/servo27/*.json','library/power/servo27/*.sha256'])
     for pattern in patterns:
         paths = list(ROOT.glob(pattern))
         if not paths:
@@ -399,6 +414,18 @@ def smoke(archive, work):
         for name,digest in json.loads((dest/'manifest.json').read_bytes()).items():
             assert hashlib.sha256((dest/name).read_bytes()).hexdigest()==digest
     print('Six native routes and all Gerber and drill files replayed from isolated archive')
+    root27=bundle/'output/v0.27.0'
+    for case in ['A-RC','A-bridge','A-three','budget','assembly','field-wall','faults']:
+        report=json.loads(run(exe,'hdi',bundle/f'examples/system27/{case}.json'))
+        if case=='faults':
+            assert not report['qualified'] and report['pass'] < report['total']
+        else:
+            assert report['ok']
+    for label in ['D','E/power','F/power','E/stress/thick/power','B/27/hardware']:
+        folder=work/('servo-'+label.replace('/','-'))
+        r=json.loads(run(exe,'hdi',root27/label/'thermal-request.json','--out',folder))
+        assert r['ok'] and (folder/'manifest.json').read_bytes()==(root27/label/'cam/manifest.json').read_bytes()
+    print('v0.27 PSS, axial, fault, systems, D/E/F CAM isolated replay passed')
     root26=bundle/'output/v0.26.0'
     def proof(name):
         return json.loads((root26/name).read_bytes())
@@ -416,7 +443,13 @@ def smoke(archive, work):
         else:
             assert answer==proof('F/check.json')['rows'][1]['field']
     answer=json.loads(run(exe,'hdi',bundle/'examples/field26/C.json'))
-    assert answer==proof('C/screen.json')
+    keys=iter(json.loads((root27/'keys26.json').read_bytes()))
+    for trial in answer['trials']:
+        for row in trial['rows']:
+            old_key,new_key=next(keys)
+            assert row['key']==new_key
+            row['key']=old_key
+    assert next(keys,None) is None and answer==proof('C/screen.json')
     for label in ['D/pcb4/hardware','F','C/hardware/7']:
         folder=work/('capture-'+label.replace('/','-'))
         r=json.loads(run(exe,'hdi',root26/label/'thermal-request.json','--out',folder))
@@ -426,7 +459,7 @@ def smoke(archive, work):
     for folder in ['B/tol-1','C/tol-1','C/optimized','F/CSD18533Q5A-12','F/CSD18534Q5A-24']:
         saved=json.loads((root25/folder/'result.json').read_bytes())
         actual=json.loads(run(exe,'hdi',root25/folder/'request.json'))
-        replay=proof('legacy.json')[folder]
+        replay=json.loads((root27/'legacy.json').read_bytes())[folder]
         assert actual['key']==replay['key'] and saved['key']==replay['old_key']
         assert actual['metrics']==replay['metrics']
         for k,x in saved['metrics'].items():

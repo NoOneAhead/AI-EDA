@@ -172,6 +172,30 @@ pub(super) fn query(q: &Value) -> V {
         }
         return Ok(v);
     }
+    if let Some(grid) = q.get("bias_v") {
+        let grid = grid
+            .as_array()
+            .filter(|u| !u.is_empty() && u.len() <= 4096)
+            .ok_or("E_GRID")?;
+        let [gd, ds, gs] = caps(&m)?.map(Charge::new);
+        let mut rows = vec![];
+        for z in grid {
+            let [d, g]: [f64; 2] =
+                serde_json::from_value(z.clone()).map_err(|_| invalid("drain gate bias"))?;
+            if d.abs() > 100. || g.abs() > 30. {
+                return Err(invalid("bias range"));
+            }
+            let (a, r, x) = gd.get(d - g);
+            let (b, s, y) = ds.get(d);
+            let (c, t, u) = gs.get(g);
+            rows.push(json!({"v":[d,g],"q_dgs_c":[a+b,c-a,-b-c],"energy_j":x+y+u,"jac_f":[[r+s,-r,-s],[-r,t+r,-t],[-s,-t,t+s]],"extrapolated":d<0.||d-g<0.||d>60.||g>10.||g<0.}))
+        }
+        let mut v = json!({"ok":true,"samples":rows.len(),"sha":m["digest"],"scope":"Conservative pair charge approximation to the bias surface. No independent multi-bias frequency or temperature characterization."});
+        if q["detail"] == true {
+            v["rows"] = json!(rows)
+        }
+        return Ok(v);
+    }
     let dc = Mos::load(q)?;
     let d = real(q, "vds", 30.)?;
     let g = real(q, "vgs", 0.)?;

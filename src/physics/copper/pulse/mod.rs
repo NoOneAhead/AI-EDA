@@ -1,11 +1,14 @@
 //! Charge-conservative offline switching studies over the routed copper snapshot.
 use super::*;
+mod axial;
 mod bridge;
 mod em;
 mod feedback;
+mod hardware;
 mod model;
 mod monitor;
 mod net;
+mod period;
 mod ports;
 mod robust;
 mod thermal;
@@ -15,7 +18,13 @@ pub(crate) fn handles(op: &str, q: &Value) -> bool {
     (op == "power_optimize" && q["dynamic"] == true)
         || matches!(
             op,
-            "pulse_mna"
+            "hardware_synthesize"
+                | "axial"
+                | "hardware_system"
+                | "hardware_budget"
+                | "fault_injection"
+                | "periodic"
+                | "pulse_mna"
                 | "distributed"
                 | "robust"
                 | "three_phase"
@@ -32,6 +41,11 @@ pub(crate) fn handles(op: &str, q: &Value) -> bool {
 pub(crate) fn run(q: &Value) -> V {
     let op = string(q, "op")?;
     let mut out = match op {
+        "axial" => axial::run(q),
+        "hardware_synthesize" | "hardware_system" | "hardware_budget" | "fault_injection" => {
+            hardware::run(q)
+        }
+        "periodic" => period::run(q),
         "pulse_mna" => net::run(q),
         "robust" => robust::run(q),
         "three_phase" => three::run(q),
@@ -73,6 +87,14 @@ pub(crate) fn run(q: &Value) -> V {
                     json!({"ok":true,"level":3,"revision":out["revision"],"ports":out["kinds"],"l00_h":out["l_h"][0][0],"r00_ohm":out["r_ohm"][0][0],"prisms":out["prisms"],"passive":out["passive"],"frequencies":out["network"]["rows"].as_array().map(Vec::len),"scope":out["scope"]}),
                 );
             }
+            "periodic" => {
+                let a = &out["cycle"];
+                let l = &a["ledger"];
+                let sample = &out["sampling"];
+                return Ok(
+                    json!({"ok":out["ok"],"periodic":a["converged"],"full_control":a["full_error_control"],"power_w":l["net_w"],"heat_w":l["heat_w"],"error_j":l["error_j"],"limit_j":l["limit_j"],"delta_j":l["delta_j"],"iterations":a["iterations"],"state_ratio":a["max_ratio"],"charge_flux_ratio":a["charge_flux_ratio"],"samples":out["samples"],"peak_v":out["peaks_v"],"outside_rating":out["outside_rating"],"sample_filter":sample["winner"],"sampling_tested":sample.is_object(),"scope":a["scope"],"qualified":false}),
+                );
+            }
             "three_phase" if out["sampling"].is_object() => {
                 let m = &out["sampling"];
                 let winner = m["winner"].as_u64().unwrap_or(0) as usize;
@@ -97,6 +119,13 @@ fn read_page(v: &Value, q: &Value) -> V {
     let view = string(q, "view")?;
     let src = match view {
         "events" | "metrics" | "numeric" => return Ok(json!({"key":v["key"],"data":v[view]})),
+        "item" => {
+            let item = v.pointer(string(q, "path")?).ok_or("E_VIEW path")?;
+            if item.to_string().len() > 1250 {
+                return Err(invalid("use array pages or narrower pointer"));
+            }
+            return Ok(json!({"key":v["key"],"data":item}));
+        }
         "array" => v.pointer(string(q, "path")?).ok_or("E_VIEW path")?,
         "wave" => &v["wave"],
         "spectrum" => &v["emi"]["bins_hz_v_a"],
@@ -159,7 +188,14 @@ impl Live {
             let op = string(&z, "op")?.to_owned();
             if !matches!(
                 op.as_str(),
-                "three_phase"
+                "hardware_synthesize"
+                    | "dynamic_model"
+                    | "axial"
+                    | "hardware_system"
+                    | "hardware_budget"
+                    | "fault_injection"
+                    | "periodic"
+                    | "three_phase"
                     | "distributed"
                     | "robust"
                     | "dpt"
@@ -175,7 +211,7 @@ impl Live {
                     .map_err(|_| invalid("study digest"))?,
             );
             v["key"] = json!(key);
-            let head = json!({"ok":v["ok"],"op":op,"key":key,"samples":v["samples"],"prisms":v["prisms"],"l00_h":v["l_h"][0][0],"peaks_v":v["peaks_v"],"sampling":v["sampling"]["winner"],"robust":v["robust"],"passed":v["passed"],"worst":v["least_burden"],"scope":v["scope"],"qualified":false});
+            let head = json!({"ok":v["ok"],"op":op,"key":key,"samples":v["samples"],"prisms":v["prisms"],"l00_h":v["l_h"][0][0],"peaks_v":v["peaks_v"],"sampling":v["sampling"]["winner"],"robust":v["robust"],"passed":v["passed"],"worst":v["least_burden"],"cycle":v["cycle"]["converged"],"ratio":v["cycle"]["max_ratio"],"power_w":v["cycle"]["ledger"]["net_w"],"faults":v["total"],"pairs":v["pairs"],"scope":v["scope"],"qualified":false});
             self.result = Some(v);
             return Ok(head);
         }

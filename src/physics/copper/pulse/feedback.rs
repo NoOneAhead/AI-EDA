@@ -82,7 +82,17 @@ pub(super) fn binding(q: &Value, s: &Snapshot) -> Res<()> {
                 .parts
                 .iter()
                 .find(|a| a.id == id)
-                .and_then(|a| a.value.parse::<f64>().ok())
+                .and_then(|a| {
+                    a.value.parse::<f64>().ok().or_else(|| {
+                        let item = &q["bom"][id];
+                        (item["mpn"] == a.value
+                            && item["source"]
+                                .as_str()
+                                .is_some_and(|x| x.starts_with("https://")))
+                        .then(|| item["si"].as_f64())
+                        .flatten()
+                    })
+                })
                 .ok_or_else(|| invalid("snubber SI BOM"))
         };
         if v("Rsn")? != pos(rc, "r_ohm")? || v("Csn")? != pos(rc, "c_f")? {
