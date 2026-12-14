@@ -1,0 +1,5 @@
+{
+  "op": "diagnose",
+  "dut": "examples/experiment/edge.json",
+  "capture": "build/lab/samples"
+}

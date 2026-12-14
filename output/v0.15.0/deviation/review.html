@@ -1,0 +1,53 @@
+<!doctype html><html lang=zh><meta charset=utf-8><title>AI-EDA · 实验审查</title><style>body{background:#101b29;color:#e9f1f9;max-width:1080px;margin:4rem auto;font:16px system-ui}svg{width:100%;background:#15273a}pre{white-space:pre-wrap;overflow-wrap:anywhere}small{color:#92e2d8}</style><h1>AI-EDA · 离线实验审查</h1><small>仅为输入数据与模型的比较，设备、校准和接触未经实物复验。</small><h2>叠加 · 青色预测 / 橙色观测</h2><p>0.000000 … 5.000000 · 7 个原始比较点，横轴为序号</p><svg viewBox="0 0 1000 220"><polyline stroke="#54ded2" stroke-width="2" fill="none" points="10.000,210.000 173.333,144.000 336.667,144.004 500.000,144.001 663.333,78.000 826.667,10.000 990.000,78.000 "/><polyline stroke="#ffad6b" stroke-width="2" fill="none" points="10.000,209.999 173.333,144.001 336.667,139.872 500.000,142.679 663.333,77.999 826.667,10.001 990.000,75.359 "/></svg><h2>残差 · 观测减预测</h2><p>-0.000020 … 0.103291 · 7 个原始比较点，横轴为序号</p><svg viewBox="0 0 1000 220"><polyline stroke="#54ded2" stroke-width="2" fill="none" points="10.000,209.928 173.333,209.995 336.667,10.000 500.000,146.021 663.333,209.929 826.667,210.000 990.000,82.139 "/></svg><pre>{
+  "axis_offset": null,
+  "conditions": {
+    "bias_v": 1.65,
+    "load_ohm": 100000,
+    "model_scope": "nominal linear DC",
+    "probe_load": "ideal",
+    "reference": "GND",
+    "source_ohm": 10,
+    "stimulus": "frozen DC",
+    "supply_v": 5,
+    "temp_c": 25,
+    "window_s": [
+      0,
+      0.063
+    ]
+  },
+  "count": 7,
+  "evidence_source": "synthetic_fault",
+  "kind": "comparison",
+  "mae": 0.028917072193001436,
+  "max_abs": 0.10329142493049503,
+  "provenance": {
+    "dut": {
+      "assembly": "712b4189f832553f2b603244a9cfc2cd73b54d4bbd331631e0e8cb7e87048771",
+      "bom": "1f903e5c0eae0c8e9c1a868aad85ae771e264fec961913b4a7b2eb9d36634f14",
+      "cam": "9e352b23e3582e3c4a91d616422a2a0c8bb66d3b06031176ef7f18208c7d852f",
+      "dft": "3bd295f615e1bbfe9cac84faae9e63e5817edd5dc5da0f6047446ba619c6642a",
+      "job": "86b35532dbcf49dd30c7537bcee20dd0dea847e495ac7c469b35ea545bc93e68",
+      "lot": "synthetic-A",
+      "revision": "0b2a309000a940f81be5875b7ffdb12432b5e8dad4d551c90ee9e705eb23bb9a",
+      "serial": "virtual-02",
+      "source": "9afb1f79bfd56d87c546ca6c2334daa610ad20dc31fcccb35da884c2d4d665b6",
+      "variant": "as-designed"
+    },
+    "observation": "5ca182e5b8a6e5939c705530f0c3ecb389ead115add41e16e3225a394f7ed62d",
+    "prediction": "359833b295c94a04926bb5f162b4d24a5b8e7250fb48b4209613fcc3088f9e5a",
+    "raw": "eb0a14b9d0c7ea1c58873bc33956f06c0c403200fcaba0db8adb58ac78a9eb32"
+  },
+  "rmse": 0.04798762284914895,
+  "status": "deviation",
+  "uncertainty": "sensor and specified model sigma in quadrature, no correlation or averaging credit",
+  "unit": "V",
+  "validation_scope": "conditional three-sigma residual screen only",
+  "worst_sigma": 103.29142493049503,
+  "z_bins_at_minus3_minus1_1_3": [
+    0,
+    0,
+    4,
+    0,
+    3
+  ]
+}</pre></html>

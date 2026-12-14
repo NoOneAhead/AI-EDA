@@ -1,0 +1,20 @@
+{
+  "op": "simulate",
+  "conditions": {
+    "stimulus": "frozen DC",
+    "bias_v": 1.65,
+    "supply_v": 5,
+    "source_ohm": 10,
+    "load_ohm": 100000,
+    "reference": "GND",
+    "temp_c": 25,
+    "probe_load": "ideal",
+    "window_s": [
+      0,
+      0.007
+    ],
+    "model_scope": "nominal linear DC"
+  },
+  "dut": "examples/experiment/edge.json",
+  "out": "build/lab/prediction"
+}

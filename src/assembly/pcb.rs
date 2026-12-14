@@ -732,6 +732,18 @@ fn probes(s: &mut Scene, p: &Value, targets: &[Value], t: f64) -> Res<()> {
             "probe target",
         )?;
         s.add(name.clone(),at(hit+dir*(len*0.5)),&cylinder(radius,len),json!({"origin":"pcb","passive":true,"role":"probe","net":point["net"],"source":"declared fixture","pin":pin}),0.)?;
+        if let Some(body) = p.get("barrel") {
+            let diameter = pos(&body["diameter"])?;
+            let free = pos(&body["free"])?;
+            ensure(diameter >= radius * 2. && free < len, "barrel geometry")?;
+            let id = format!("barrel/{pin}");
+            s.add(id.clone(),at(hit+dir*((len+free)*0.5)),&cylinder(diameter*0.5,len-free),json!({"origin":"pcb","passive":true,"role":"barrel","net":point["net"],"source":"declared fixture","pin":pin}),0.)?;
+            motion(
+                s,
+                id.clone(),
+                json!({"object":id,"from":(dir*travel).a(),"to":[0,0,0],"gap":number(p,"gap",0.)?,"ignore":p["before_cover"].as_bool().unwrap_or(false).then_some(["case/lid"])}),
+            )?;
+        }
         motion(
             s,
             name.clone(),

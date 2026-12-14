@@ -1,0 +1,37 @@
+{
+  "op": "report",
+  "unit": "V",
+  "pairs": [
+    {
+      "channel": "VIN",
+      "metric": "VIN"
+    },
+    {
+      "channel": "GND",
+      "metric": "GND"
+    },
+    {
+      "channel": "VCC",
+      "metric": "VCC"
+    },
+    {
+      "channel": "VREF",
+      "metric": "VREF"
+    },
+    {
+      "channel": "IN",
+      "metric": "IN"
+    },
+    {
+      "channel": "REF",
+      "metric": "REF"
+    },
+    {
+      "channel": "OUT",
+      "metric": "OUT"
+    }
+  ],
+  "prediction": "build/lab/prediction",
+  "observation": "build/lab/samples",
+  "out": "build/lab/report"
+}

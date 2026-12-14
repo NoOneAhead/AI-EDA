@@ -330,3 +330,34 @@ pub fn expand(code: &str, trace: &mut Value, count: usize) -> Res<String> {
     trace["nets"] = Value::Object(wires);
     Ok(format!("{prefix}{body}{tail}#@ {settings}\n"))
 }
+
+/// Reuse the locked intent, tolerances, stress axes and test budgets for sample-only overlays.
+pub(crate) fn laboratory(project: &Value, ir: Value) -> Res<Value> {
+    let input = &project["input"];
+    let x = Intent::parse(&input["intent"])?;
+    let notes = &project["trace"];
+    let proposal = Proposal {
+        code: input["source"].as_str().ok_or("E_MODEL board")?.into(),
+        notes: notes.clone(),
+        rule: String::new(),
+        metrics: Value::Null,
+    };
+    let mut b = Budget::new(&json!({}))?;
+    let mut metrics = json!({});
+    let e = check::electric_ir(&x, &proposal, &mut b, &mut metrics, ir)?;
+    let req = &input["requirements"];
+    let sweeps = if req["stress"] == "reference_box" {
+        let bounds = intent::interval(&req["supply_v"], "V")?;
+        stress::envelope(&x, &e["ir"], notes, bounds)?["sweeps"].take()
+    } else {
+        Value::Null
+    };
+    let ok = metrics["corner_misses"] == 0
+        && sweeps.as_array().is_none_or(|a| {
+            a.iter()
+                .all(|r| r["failed"] == 0 && r["rail_crossings"] == 0)
+        });
+    Ok(
+        json!({"ok":ok,"metrics":metrics,"corners":e["corners"].as_array().map(Vec::len),"sweeps":sweeps}),
+    )
+}

@@ -295,7 +295,7 @@ fn branch(d: &Value, v: &Value) -> Res<Value> {
 }
 pub fn run(q: &Value) -> Res<Value> {
     if q["op"] == "pcb_eco" {
-        return board_change(q);
+        return board_change(q, None);
     }
     let design = load(&q["base"])?;
     let mut a = Scene::build(&design, None)?;
@@ -364,7 +364,7 @@ pub fn run(q: &Value) -> Res<Value> {
 }
 
 // Route PCB edits through the original job pipeline. A geometric proposal alone cannot change a land.
-fn board_change(q: &Value) -> Res<Value> {
+pub(crate) fn board_change(q: &Value, published: Option<&Path>) -> Res<Value> {
     let design = load(&q["base"])?;
     let mut a = Scene::build(&design, None)?;
     ensure(q["revision"] == a.revision, "stale assembly revision")?;
@@ -384,7 +384,7 @@ fn board_change(q: &Value) -> Res<Value> {
     for (i, eco) in orders.iter().enumerate() {
         let name = format!("pcb-{i}");
         let req = json!({"op":"eco","base":job,"eco":eco,"out":tmp.join(&name),"view":"full"});
-        let trial = pcb_trial(&mut a, &req, dest, &name, q).unwrap_or_else(
+        let trial = pcb_trial(&mut a, &req, published.unwrap_or(dest), &name, q).unwrap_or_else(
             |e| json!({"path":name,"accepted":false,"status":"rejected","error":e}),
         );
         let m = &trial["metrics"];
@@ -413,7 +413,7 @@ fn board_change(q: &Value) -> Res<Value> {
     )?;
     let selected = best.filter(|k| !k.0).map(|k| k.6);
     let suggested = best.map(|k| k.6);
-    let result = json!({"base":a.revision,"job":key,"selected":selected,"review_first":suggested,"accepted":selected.is_some(),"out":dest,"orders":orders,"trials":trials,"scope":"isolated PCB alternatives, electrical hard checks then 3D constraints, unresolved count, total USD, vias, length, scope. review_first may need evidence"});
+    let result = json!({"base":a.revision,"job":key,"selected":selected,"review_first":suggested,"accepted":selected.is_some(),"out":published.unwrap_or(dest),"orders":orders,"trials":trials,"scope":"isolated PCB alternatives, electrical hard checks then 3D constraints, unresolved count, total USD, vias, length, scope. review_first may need evidence"});
     review::finish3(&tmp, dest, "decision.json", &result)?;
     if q["view"] == "full" {
         Ok(result)

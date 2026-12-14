@@ -180,7 +180,10 @@ pub fn historical(root: &Path, deep: bool, archived: bool) -> Res<(Value, Value)
     let input = get(root, &key["input"])?;
     require(
         (archived
-            && matches!(key["version"].as_str(), Some("0.12.0" | "0.13.0"))
+            && matches!(
+                key["version"].as_str(),
+                Some("0.12.0" | "0.13.0" | "0.14.0")
+            )
             && key["schema"] == 1)
             || key["version"] == env!("CARGO_PKG_VERSION"),
         "stale engine",

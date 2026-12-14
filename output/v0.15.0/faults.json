@@ -1,0 +1,188 @@
+{
+  "count": 45,
+  "mcp_after_rejection": true,
+  "physical": false,
+  "rejected": [
+    [
+      "no overwrite",
+      "E_REVIEW"
+    ],
+    [
+      "live_readonly",
+      "E_LAB"
+    ],
+    [
+      "live_control",
+      "E_LAB"
+    ],
+    [
+      "offline",
+      "E_LAB"
+    ],
+    [
+      "unsafe",
+      "E_LAB"
+    ],
+    [
+      "authorize",
+      "E_LAB"
+    ],
+    [
+      "device",
+      "E_LAB"
+    ],
+    [
+      "raw_command",
+      "E_LAB"
+    ],
+    [
+      "address",
+      "E_LAB"
+    ],
+    [
+      "commit",
+      "E_LAB"
+    ],
+    [
+      "promote",
+      "E_LAB"
+    ],
+    [
+      "bad scpi 0",
+      "E_LAB"
+    ],
+    [
+      "bad scpi 1",
+      "E_LAB"
+    ],
+    [
+      "bad scpi 2",
+      "E_LAB"
+    ],
+    [
+      "bad scpi 3",
+      "E_LAB"
+    ],
+    [
+      "bad scpi 4",
+      "E_LAB"
+    ],
+    [
+      "bad scpi 5",
+      "E_LAB"
+    ],
+    [
+      "short",
+      "E_LAB"
+    ],
+    [
+      "nan",
+      "E_LAB"
+    ],
+    [
+      "infinite",
+      "E_LAB"
+    ],
+    [
+      "single",
+      "E_LAB"
+    ],
+    [
+      "missing template data",
+      "E_LAB"
+    ],
+    [
+      "channel identity",
+      "E_LAB"
+    ],
+    [
+      "evidence escalation",
+      "E_LAB"
+    ],
+    [
+      "zero attenuation",
+      "E_LAB"
+    ],
+    [
+      "duplicate channel",
+      "E_LAB"
+    ],
+    [
+      "over-read",
+      "E_LAB"
+    ],
+    [
+      "fft too long",
+      "E_LAB"
+    ],
+    [
+      "overlapping samples",
+      "E_LAB"
+    ],
+    [
+      "wrong append anchor",
+      "E_LAB"
+    ],
+    [
+      "duplicate timestamp",
+      "E_LAB"
+    ],
+    [
+      "CSV order",
+      "E_LAB"
+    ],
+    [
+      "irregular FFT",
+      "E_LAB"
+    ],
+    [
+      "corrupt rows.f64",
+      "E_LAB"
+    ],
+    [
+      "corrupt source.bin",
+      "E_LAB"
+    ],
+    [
+      "corrupt record.json",
+      "E_LAB"
+    ],
+    [
+      "corrupt review.sha256",
+      "E_LAB"
+    ],
+    [
+      "refuse automatic assembly edit",
+      "E_LAB"
+    ],
+    [
+      "temp_c",
+      "incomparable"
+    ],
+    [
+      "reference",
+      "incomparable"
+    ],
+    [
+      "model_scope",
+      "incomparable"
+    ],
+    [
+      "probe_load",
+      "incomparable"
+    ],
+    [
+      "load_ohm",
+      "incomparable"
+    ],
+    [
+      "window_s",
+      "incomparable"
+    ],
+    [
+      "stimulus",
+      "incomparable"
+    ]
+  ],
+  "virtual_replay": true
+}

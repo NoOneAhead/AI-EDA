@@ -1,0 +1,31 @@
+{
+  "op": "instrument",
+  "mode": "simulated",
+  "limits": {
+    "volts": 5,
+    "amps": 0.1,
+    "timeout_ms": 50
+  },
+  "channels": {
+    "A": {
+      "net": "VREF",
+      "unit": "V",
+      "quantity": "voltage",
+      "sigma": 0.001,
+      "range": 6,
+      "offset": 0.0002
+    }
+  },
+  "actions": [
+    {
+      "op": "measure",
+      "channel": "A",
+      "truth": 3.366
+    },
+    {
+      "op": "readback"
+    }
+  ],
+  "class": "dmm",
+  "out": "build/lab/meter"
+}

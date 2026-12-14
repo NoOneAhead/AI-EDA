@@ -1,8 +1,29 @@
-# AI-EDA 0.14.0
+# AI-EDA 0.15.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.14.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.15.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+
+## 从 PCB 到离线实验
+
+v0.15 可从归档工程生成测试计划，检查七探针夹具，将波形与同条件预测比较，排序故障假设，选择下一步测量，并用独立保留集复核样板级模型。所有示例使用软件预测或合成数据。当前版本禁用真实设备连接，未完成实物验收。
+
+在便携包根目录用 PowerShell 7 运行以下示例。构建源码时改用 `target\release\aieda.exe`。创建记录需要新目录。
+
+~~~powershell
+$eda = ".\dist\aieda.exe"
+& $eda experiment plan examples/experiment/plan.json
+& $eda experiment replay '{"record":"output/v0.15.0/capture"}'
+& $eda experiment simulate examples/experiment/simulate.json
+& $eda experiment import examples/experiment/import.json
+& $eda experiment report examples/experiment/report.json
+& $eda experiment diagnose examples/experiment/diagnose.json
+& $eda experiment validate examples/experiment/validate.json
+~~~
+
+预期得到偏置偏差和基准漂移假设。新报告位于 `build/lab/report/review.html`。最后一行复验独立的频扫校准样本。可打开随包提供的[夹具三维审查](output/v0.15.0/fixture/index.html)、[接线表](output/v0.15.0/wiring.csv)及[七通道偏差报告](output/v0.15.0/deviation/review.html)。
+
+[实验室接口和采集模板](docs/protocol-015.md) · [数据与证据架构](docs/architecture-015.md) · [数值方法](docs/models-015.md) · [工程案例](docs/boards-015.md) · [验证与错误注入](docs/verification-015.md) · [性能](docs/performance-015.md) · [适用限制](docs/limits-015.md)
 
 ## 从 PCB 生成装配体并复验干涉
 

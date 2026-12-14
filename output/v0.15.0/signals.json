@@ -1,0 +1,176 @@
+{
+  "ac": [
+    {
+      "axis_offset": 0.0,
+      "count": 101,
+      "engine": "0.15.0",
+      "evidence_source": "independent_simulation",
+      "hardware_verified": false,
+      "html_sha256": "1b6298eee86a1bb0e8da87386976f944e7f1b0777f05ba660d21da13572f9253",
+      "kind": "comparison",
+      "mae": 3.940251750247513e-05,
+      "max_abs": 6.621159233821672e-05,
+      "op": "report",
+      "provenance": {
+        "dut": {
+          "assembly": "712b4189f832553f2b603244a9cfc2cd73b54d4bbd331631e0e8cb7e87048771",
+          "bom": "1f903e5c0eae0c8e9c1a868aad85ae771e264fec961913b4a7b2eb9d36634f14",
+          "cam": "9e352b23e3582e3c4a91d616422a2a0c8bb66d3b06031176ef7f18208c7d852f",
+          "dft": "3bd295f615e1bbfe9cac84faae9e63e5817edd5dc5da0f6047446ba619c6642a",
+          "job": "86b35532dbcf49dd30c7537bcee20dd0dea847e495ac7c469b35ea545bc93e68",
+          "lot": "synthetic-A",
+          "revision": "0b2a309000a940f81be5875b7ffdb12432b5e8dad4d551c90ee9e705eb23bb9a",
+          "serial": "virtual-01",
+          "source": "9afb1f79bfd56d87c546ca6c2334daa610ad20dc31fcccb35da884c2d4d665b6",
+          "variant": "as-designed"
+        },
+        "observation": "2cb66ac7e6664ca58eab12d51f0dc2838d0f6c61d74dc61d6a1ad346efdd940d",
+        "prediction": "0d4a2e670dadcafa912151dca12351ee261163f850ba705fa1a33daec407f242",
+        "raw": "728b984e8654f2dd5c06785e4b60140a3311ebd4ed74250140070ad925338dd9"
+      },
+      "record": "e3c9808dc79060b2caf29ec01778f0d167e2425bafa4cb85be5d7f2c8528fd5b",
+      "rmse": 4.604872860474767e-05,
+      "schema": "experiment/1",
+      "status": "within_screen",
+      "uncertainty": "sensor and specified model sigma in quadrature, no correlation or averaging credit",
+      "unit": "V/V",
+      "validation_scope": "conditional three-sigma residual screen only",
+      "worst_sigma": 0.06621159233821672,
+      "z_bins_at_minus3_minus1_1_3": [
+        0,
+        0,
+        101,
+        0,
+        0
+      ]
+    },
+    {
+      "axis_offset": 0.0,
+      "count": 101,
+      "engine": "0.15.0",
+      "evidence_source": "independent_simulation",
+      "hardware_verified": false,
+      "html_sha256": "75f9f3b6326b6dfb3346a1cb7d7a27d1d8d69eec03389d8890d1a21d3ea8b632",
+      "kind": "comparison",
+      "mae": 0.00035510558331279215,
+      "max_abs": 0.0006093819554280344,
+      "op": "report",
+      "provenance": {
+        "dut": {
+          "assembly": "712b4189f832553f2b603244a9cfc2cd73b54d4bbd331631e0e8cb7e87048771",
+          "bom": "1f903e5c0eae0c8e9c1a868aad85ae771e264fec961913b4a7b2eb9d36634f14",
+          "cam": "9e352b23e3582e3c4a91d616422a2a0c8bb66d3b06031176ef7f18208c7d852f",
+          "dft": "3bd295f615e1bbfe9cac84faae9e63e5817edd5dc5da0f6047446ba619c6642a",
+          "job": "86b35532dbcf49dd30c7537bcee20dd0dea847e495ac7c469b35ea545bc93e68",
+          "lot": "synthetic-A",
+          "revision": "0b2a309000a940f81be5875b7ffdb12432b5e8dad4d551c90ee9e705eb23bb9a",
+          "serial": "virtual-01",
+          "source": "9afb1f79bfd56d87c546ca6c2334daa610ad20dc31fcccb35da884c2d4d665b6",
+          "variant": "as-designed"
+        },
+        "observation": "2cb66ac7e6664ca58eab12d51f0dc2838d0f6c61d74dc61d6a1ad346efdd940d",
+        "prediction": "0d4a2e670dadcafa912151dca12351ee261163f850ba705fa1a33daec407f242",
+        "raw": "728b984e8654f2dd5c06785e4b60140a3311ebd4ed74250140070ad925338dd9"
+      },
+      "record": "99854fcb5edfce857b5a248c74be3491f9fe15f864061f6c07b9272aadde74de",
+      "rmse": 0.0003940937653852623,
+      "schema": "experiment/1",
+      "status": "within_screen",
+      "uncertainty": "sensor and specified model sigma in quadrature, no correlation or averaging credit",
+      "unit": "deg",
+      "validation_scope": "conditional three-sigma residual screen only",
+      "worst_sigma": 0.03046909777140172,
+      "z_bins_at_minus3_minus1_1_3": [
+        0,
+        0,
+        101,
+        0,
+        0
+      ]
+    }
+  ],
+  "tcr_bound_scenarios": [
+    {
+      "ideal": -2.1224266473308315,
+      "model": -2.1223603781012343,
+      "sign": -1,
+      "temp": -20
+    },
+    {
+      "ideal": -2.1319980727099455,
+      "model": -2.1319313005783465,
+      "sign": 1,
+      "temp": -20
+    },
+    {
+      "ideal": -2.1272069772388855,
+      "model": -2.1271404570701216,
+      "sign": -1,
+      "temp": 25
+    },
+    {
+      "ideal": -2.1272069772388855,
+      "model": -2.1271404570701216,
+      "sign": 1,
+      "temp": 25
+    },
+    {
+      "ideal": -2.1319980727099455,
+      "model": -2.1319313005783465,
+      "sign": -1,
+      "temp": 70
+    },
+    {
+      "ideal": -2.1224266473308315,
+      "model": -2.1223603781012343,
+      "sign": 1,
+      "temp": 70
+    }
+  ],
+  "tran": [
+    {
+      "axis_offset": 0.0,
+      "count": 2501,
+      "engine": "0.15.0",
+      "evidence_source": "independent_simulation",
+      "hardware_verified": false,
+      "html_sha256": "116f95bc8245eaad46f4b0edae78837cc8063fc94f902ebc5fffa0cf3f520476",
+      "kind": "comparison",
+      "mae": 0.00010274480414940923,
+      "max_abs": 0.0001222743718094499,
+      "op": "report",
+      "provenance": {
+        "dut": {
+          "assembly": "712b4189f832553f2b603244a9cfc2cd73b54d4bbd331631e0e8cb7e87048771",
+          "bom": "1f903e5c0eae0c8e9c1a868aad85ae771e264fec961913b4a7b2eb9d36634f14",
+          "cam": "9e352b23e3582e3c4a91d616422a2a0c8bb66d3b06031176ef7f18208c7d852f",
+          "dft": "3bd295f615e1bbfe9cac84faae9e63e5817edd5dc5da0f6047446ba619c6642a",
+          "job": "86b35532dbcf49dd30c7537bcee20dd0dea847e495ac7c469b35ea545bc93e68",
+          "lot": "synthetic-A",
+          "revision": "0b2a309000a940f81be5875b7ffdb12432b5e8dad4d551c90ee9e705eb23bb9a",
+          "serial": "virtual-01",
+          "source": "9afb1f79bfd56d87c546ca6c2334daa610ad20dc31fcccb35da884c2d4d665b6",
+          "variant": "as-designed"
+        },
+        "observation": "c21f0b2fd14372942448bd2ca5f42b88ba9f4080f3bc5e95623b19a213b7c18d",
+        "prediction": "5526eea85c0819f4fe3a7fc23d4449e8941bd735d858d0e5d5a35203e8aa9518",
+        "raw": "331c5b50d67dbc7ba8ea6e0abb2c3a3195584aa473fdad7ab150cf5e05b4ff30"
+      },
+      "record": "0d1fcb0da60780aadffdcf58355054b15e8b6a6936594c32cc2630ec0a3406c4",
+      "rmse": 0.00010364377325949842,
+      "schema": "experiment/1",
+      "status": "within_screen",
+      "uncertainty": "sensor and specified model sigma in quadrature, no correlation or averaging credit",
+      "unit": "V",
+      "validation_scope": "conditional three-sigma residual screen only",
+      "worst_sigma": 0.12227437180944989,
+      "z_bins_at_minus3_minus1_1_3": [
+        0,
+        0,
+        2501,
+        0,
+        0
+      ]
+    }
+  ]
+}

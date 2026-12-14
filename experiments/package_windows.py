@@ -110,6 +110,23 @@ def package(dest):
     for name in ('edge','sense','adc','mcu'):
         for file in ('assembly.json','assembly.stl','assembly.glb','index.html','manifest.json','report.json','review.sha256'):
             patterns.append(f'output/v0.14.0/{name}/{file}')
+    patterns.append('experiments/*_015.py')
+    # Explicit lab allow-list. Never collect local instrument downloads or unrelated captures.
+    for stem in ('plan','edge','adc','mcu','import','instrument','simulate','fixture','report',
+                 'diagnose','validate','capture-template','dimensions-template','protocol'):
+        patterns.append(f'examples/experiment/{stem}.json')
+    patterns.append('examples/experiment/synthetic.csv')
+    for file in ('wiring.csv','accuracy.json','boards.json','performance.json','faults.json','signals.json',
+                 'overlay/record.json','overlay/review.sha256','deviation/record.json',
+                 'deviation/review.sha256','deviation/review.html'):
+        patterns.append(f'output/v0.15.0/{file}')
+    for file in ('assembly.json','assembly.stl','assembly.glb','index.html','manifest.json','report.json','review.sha256'):
+        patterns.append(f'output/v0.15.0/fixture/{file}')
+    for group in ('prediction','capture','plan','dimensions'):
+        for file in ('record.json','review.sha256'):
+            patterns.append(f'output/v0.15.0/{group}/{file}')
+    for file in ('dimensions-input.json','capture/source.bin','capture/rows.f64'):
+        patterns.append(f'output/v0.15.0/{file}')
     for pattern in patterns:
         paths = list(ROOT.glob(pattern))
         if not paths:
@@ -309,7 +326,9 @@ def smoke(archive, work):
             cmd['measure']=json.loads((bundle/'examples/assembly/export.json').read_bytes())['measure']
         fresh=spatial(json.dumps(cmd))
         assert fresh['status']=='unknown'
-        assert (new/'manifest.json').read_bytes()==(path/'manifest.json').read_bytes()
+        historic=json.loads((path/'manifest.json').read_bytes())
+        assert historic['engine']=='0.14.0'
+        assert json.loads((new/'manifest.json').read_bytes())==dict(historic,engine=VERSION)
         for name,digest in json.loads((path/'manifest.json').read_bytes())['sha256'].items():
             assert hashlib.sha256((path/name).read_bytes()).hexdigest()==digest
             assert (new/name).read_bytes()==(path/name).read_bytes()
@@ -319,7 +338,26 @@ def smoke(archive, work):
     answer=subprocess.check_output([exe,'mcp'],input=raw,env=env,cwd=bundle,timeout=30)
     block=json.loads(answer.splitlines()[-1])['result']
     assert not block['isError'] and json.loads(block['content'][0]['text'])['items'][0]['status']=='pass'
-    print('Portable 3D, repair, blocked merge, conditional PCB ECO, four bit-exact exchanges and MCP passed')
+    print('Portable 3D, repair, blocked merge, conditional PCB ECO, four bit-exact payload exchanges and MCP passed')
+    def lab(name):
+        return json.loads(subprocess.check_output([exe,'experiment','examples/experiment/'+name+'.json'],cwd=bundle,env=env,timeout=180))
+    assert lab('plan')['count']==22
+    assert lab('instrument')['status']=='simulated'
+    assert lab('fixture')['status']=='clear'
+    assert lab('simulate')['status']=='predicted'
+    assert lab('import')['samples']==8
+    assert lab('report')['status']=='deviation'
+    assert lab('diagnose')['top'][0]=='reference'
+    assert lab('validate')['reproduced']
+    replay=json.dumps(dict(record='output/v0.15.0/capture'))
+    archived=json.loads(subprocess.check_output([exe,'experiment','replay',replay],cwd=bundle,env=env,timeout=60))
+    assert archived['status']=='reproduced' and archived['samples']==64
+    call['params']['arguments']=dict(topic='experiment',query=dict(op='replay',record='build/lab/samples'))
+    raw=('\n'.join(map(json.dumps,[hello,ready,call]))+'\n').encode()
+    answer=subprocess.check_output([exe,'mcp'],input=raw,env=env,cwd=bundle,timeout=60)
+    block=json.loads(answer.splitlines()[-1])['result']
+    assert not block['isError'] and json.loads(block['content'][0]['text'])['status']=='reproduced'
+    print('Portable lab CLI, seven probe fixture, simulated transcript, fault, report, overlay revalidation and MCP replay passed')
 
 
 def main():

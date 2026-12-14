@@ -1,0 +1,51 @@
+{
+  "dut": null,
+  "source": null,
+  "conditions": {
+    "temp_c": null
+  },
+  "rows": [
+    {
+      "object": "J1",
+      "dimension": "mating",
+      "um": null,
+      "sigma_um": null,
+      "nominal_um": null
+    },
+    {
+      "object": "J2",
+      "dimension": "pin_projection",
+      "um": null,
+      "sigma_um": null,
+      "nominal_um": null
+    },
+    {
+      "object": "pcb",
+      "dimension": "warp",
+      "um": null,
+      "sigma_um": null,
+      "nominal_um": null
+    },
+    {
+      "object": "case",
+      "dimension": "width",
+      "um": null,
+      "sigma_um": null,
+      "nominal_um": null
+    },
+    {
+      "object": "fixture",
+      "dimension": "contact",
+      "um": null,
+      "sigma_um": null,
+      "nominal_um": null
+    },
+    {
+      "object": "U2",
+      "dimension": "height",
+      "um": null,
+      "sigma_um": null,
+      "nominal_um": null
+    }
+  ]
+}

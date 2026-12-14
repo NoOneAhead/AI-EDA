@@ -27,7 +27,17 @@ fn ac(f: f64) -> Value {
     json!({"op":"ac","out":"OUT","start":f,"stop":f,"points":1,"waveform":true})
 }
 pub fn electric_test(x: &Intent, p: &Proposal, b: &mut Budget, m: &mut Value) -> Res<Value> {
-    let mut root = electric::cli(&p.code, &json!({"op":"ir"}))?["ir"].take();
+    let root = electric::cli(&p.code, &json!({"op":"ir"}))?["ir"].take();
+    electric_ir(x, p, b, m, root)
+}
+
+pub(super) fn electric_ir(
+    x: &Intent,
+    p: &Proposal,
+    b: &mut Budget,
+    m: &mut Value,
+    mut root: Value,
+) -> Res<Value> {
     if root["erc"]["status"] != "pass" {
         return Err(format!("E_ERC {}", root["erc"]));
     }

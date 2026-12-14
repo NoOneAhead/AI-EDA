@@ -1,0 +1,2281 @@
+{
+  "adc": {
+    "captures": 9,
+    "cases": [
+      {
+        "channels": 4,
+        "evidence_source": "analytic",
+        "hardware_verified": false,
+        "local": [],
+        "op": "diagnose",
+        "provenance": {
+          "request_sha256": "6376cdf14c363990e5716578ccbe3526b2339ce5ca799d0dd661a984d3e1b9e7"
+        },
+        "reference_error": 0.0,
+        "shared_reference": false,
+        "status": "hypothesis",
+        "uncertainty": null,
+        "validation_scope": "offline software"
+      },
+      {
+        "channels": 4,
+        "evidence_source": "analytic",
+        "hardware_verified": false,
+        "local": [],
+        "op": "diagnose",
+        "provenance": {
+          "request_sha256": "446d03d37fca13d78d5295a953b84c734499c1cf5c489110f3e05237c0498be9"
+        },
+        "reference_error": 0.020000000000000018,
+        "shared_reference": true,
+        "status": "hypothesis",
+        "uncertainty": null,
+        "validation_scope": "offline software"
+      },
+      {
+        "channels": 4,
+        "evidence_source": "analytic",
+        "hardware_verified": false,
+        "local": [
+          {
+            "bias_residual": 0.03499999999999992,
+            "gain_residual": -0.25,
+            "id": "CH3_OUT"
+          }
+        ],
+        "op": "diagnose",
+        "provenance": {
+          "request_sha256": "1350bacd4f8267be0c97831f8e520ae1d92d6b87f0d9f16babbab8bfdeb3695b"
+        },
+        "reference_error": 0.0,
+        "shared_reference": false,
+        "status": "hypothesis",
+        "uncertainty": null,
+        "validation_scope": "offline software"
+      },
+      {
+        "channels": 4,
+        "evidence_source": "analytic",
+        "hardware_verified": false,
+        "local": [
+          {
+            "bias_residual": 0.03499999999999998,
+            "gain_residual": -0.25,
+            "id": "CH3_OUT"
+          }
+        ],
+        "op": "diagnose",
+        "provenance": {
+          "request_sha256": "d10dfd92d0e9e6c718779b004c962b5687441ad66b5182cc6e66977e311ab22f"
+        },
+        "reference_error": 0.020000000000000018,
+        "shared_reference": true,
+        "status": "hypothesis",
+        "uncertainty": null,
+        "validation_scope": "offline software"
+      }
+    ],
+    "steps": 61
+  },
+  "calibration": {
+    "fit": {
+      "bounds": [
+        [
+          -2.18,
+          -2.05
+        ],
+        [
+          140,
+          175
+        ]
+      ],
+      "ci95_linearized": [
+        [
+          -2.126868455579096,
+          -2.12681079229814
+        ],
+        [
+          158.65428333717213,
+          158.69370868696663
+        ]
+      ],
+      "conversion": "effective inverting single pole conditional on fixed R4 and source resistance",
+      "correlation": 0.4586492203887318,
+      "eir": {
+        "C6": 1.003031039060675e-08,
+        "R3": 47008.11969010319
+      },
+      "engine": "0.15.0",
+      "evidence_source": "synthetic",
+      "hardware_verified": false,
+      "holdout_after": {
+        "mae": 3.334241371334354e-05,
+        "n": 24.0,
+        "normalized_rmse": 0.5155094517688621,
+        "rmse": 4.1240756141508976e-05
+      },
+      "holdout_before": {
+        "mae": 0.001514713259946132,
+        "n": 24.0,
+        "normalized_rmse": 21.484428483903187,
+        "rmse": 0.0017187542787122556
+      },
+      "iterations": 4,
+      "kind": "overlay",
+      "model": "pole",
+      "next": "replicate on a separate sample",
+      "nominal": {
+        "corners": 32,
+        "metrics": {
+          "accuracy": 0.012140457070121347,
+          "bias_v": 1.6498968059128274,
+          "corner_misses": 0,
+          "current": 0.0002335,
+          "cutoff_hz": 159.15726746432992,
+          "gain": -2.1271404570701216,
+          "input_r": 47000.999990008466,
+          "output_r": 0.0,
+          "power": 0.0011675011582221776,
+          "swing_v": [
+            0.9772696660346741,
+            2.317860746401764
+          ]
+        },
+        "ok": true,
+        "sweeps": [
+          {
+            "events": [
+              0,
+              0,
+              0
+            ],
+            "failed": 0,
+            "mask": [
+              41224,
+              8489,
+              8192
+            ],
+            "rail_crossings": 0,
+            "samples": 65536,
+            "vary_reference": false,
+            "worst_margin": [
+              0.043801116055612876,
+              0.026587633344734796,
+              3.42891333920565
+            ]
+          },
+          {
+            "events": [
+              0,
+              0,
+              0
+            ],
+            "failed": 0,
+            "mask": [
+              41224,
+              1057065,
+              8192
+            ],
+            "rail_crossings": 0,
+            "samples": 2097152,
+            "vary_reference": true,
+            "worst_margin": [
+              0.043801116055612876,
+              0.018767070395399488,
+              3.42891333920565
+            ]
+          }
+        ]
+      },
+      "op": "calibrate",
+      "parameters": [
+        -2.126839623938618,
+        158.67399601206938
+      ],
+      "recheck": {
+        "corners": 32,
+        "metrics": {
+          "accuracy": 0.011773123069423796,
+          "bias_v": 1.6498968180346685,
+          "corner_misses": 0,
+          "current": 0.0002335,
+          "cutoff_hz": 158.6678094922679,
+          "gain": -2.126773123069424,
+          "input_r": 47009.119680118056,
+          "output_r": 0.0,
+          "power": 0.0011675011580221575,
+          "swing_v": [
+            0.9777021609437185,
+            2.317361434013688
+          ]
+        },
+        "ok": true,
+        "sweeps": [
+          {
+            "events": [
+              0,
+              0,
+              0
+            ],
+            "failed": 0,
+            "mask": [
+              41224,
+              8489,
+              8192
+            ],
+            "rail_crossings": 0,
+            "samples": 65536,
+            "vary_reference": false,
+            "worst_margin": [
+              0.04417001413529542,
+              0.02659019355967529,
+              3.947381138656823
+            ]
+          },
+          {
+            "events": [
+              0,
+              0,
+              0
+            ],
+            "failed": 0,
+            "mask": [
+              41224,
+              1057065,
+              8192
+            ],
+            "rail_crossings": 0,
+            "samples": 2097152,
+            "vary_reference": true,
+            "worst_margin": [
+              0.04417001413529542,
+              0.0187705505840714,
+              3.947381138656823
+            ]
+          }
+        ]
+      },
+      "record": "47346a20c09b924739a2237d03b0af36fc51a7c4c679b76061ff6df09a1f892a",
+      "scaled_sensitivity": [
+        9945.239688884476,
+        3916.189879640881
+      ],
+      "schema": "experiment/1",
+      "status": "validated",
+      "train": {
+        "mae": 3.210705459260055e-05,
+        "n": 40.0,
+        "normalized_rmse": 0.5220723799721881,
+        "rmse": 4.176579039777505e-05
+      },
+      "uncertainty": "local inverse information, independent declared sigmas; robust CI heuristic",
+      "validation_scope": "conditional on supplied data and model; no library update, level promotion or proof of cause"
+    },
+    "prediction": {
+      "changes": {
+        "C6": 1.0030310390606751e-08,
+        "Load": 100000.0,
+        "R3": 47008.11969010319,
+        "SourceR": 10.0,
+        "Stimulus": 1.65,
+        "supply/VIN": 5.0
+      },
+      "conditions": {
+        "bias_v": 1.65,
+        "load_ohm": 100000,
+        "model_scope": "nominal linear DC",
+        "probe_load": "ideal",
+        "reference": "GND",
+        "source_ohm": 10,
+        "stimulus": "frozen DC",
+        "supply_v": 5,
+        "temp_c": 25,
+        "window_s": [
+          0,
+          0.063
+        ]
+      },
+      "evidence_source": "numerical_simulation",
+      "hardware_verified": false,
+      "ir_sha256": "6cd6eb360f7fcd655af51839db9b07da31d431d776c06944e3f44abd52d85405",
+      "kind": "prediction",
+      "metrics": {
+        "GND": 0.0,
+        "IN": 1.6499999929816838,
+        "OUT": 1.6498968180346685,
+        "REF": 1.6499835001649983,
+        "VCC": 3.3,
+        "VIN": 5.0,
+        "VREF": 3.3,
+        "bias": 1.6498968180346685,
+        "fc": 158.6678094922679,
+        "gain": -2.126773123069424,
+        "supply_w": 0.0011675000000000001
+      },
+      "op": "simulate",
+      "provenance": {
+        "request_sha256": "eea9d360571a86c83a6576a8d73e1d84d835c3e73cc761185a6d7693051ca06d"
+      },
+      "status": "predicted",
+      "uncertainty": null,
+      "validation_scope": "electrical IR including declared load. No inferred tempco, firmware or instrument accuracy"
+    },
+    "repeat": {
+      "evidence_source": "synthetic",
+      "hardware_verified": false,
+      "holdout": {
+        "mae": 3.334241371334354e-05,
+        "n": 24.0,
+        "normalized_rmse": 0.5155094517688621,
+        "rmse": 4.1240756141508976e-05
+      },
+      "op": "validate",
+      "parameters": [
+        -2.126839623938618,
+        158.67399601206938
+      ],
+      "provenance": {
+        "request_sha256": "58f2cc7e2eaf0f96e0568f3c96781572ba2c9c4f05e551f917a80a3be88c372e"
+      },
+      "record": "47346a20c09b924739a2237d03b0af36fc51a7c4c679b76061ff6df09a1f892a",
+      "reproduced": true,
+      "status": "validated",
+      "uncertainty": null,
+      "validation_scope": "conditional on supplied data and model; no library update, level promotion or proof of cause"
+    },
+    "sweep": {
+      "cutoff_hz": 158.61120820641008,
+      "evidence_source": "analytic",
+      "hardware_verified": false,
+      "low_gain": {
+        "gain": -2.126811116708527,
+        "hz": 1.0,
+        "phase_deg": null,
+        "sigma": 8.341352861523649e-05
+      },
+      "op": "response",
+      "provenance": {
+        "request_sha256": "bba7e8349e14edcf2097061a90b7562a938c537f61b88cea0c4637529f409672"
+      },
+      "status": "ok",
+      "uncertainty": "independent amplitude RSS, log-frequency interpolated first -3dB crossing relative to first point",
+      "validation_scope": "offline software"
+    },
+    "truth": [
+      47008.0,
+      1.003e-08
+    ]
+  },
+  "control": {
+    "divider": {
+      "causes": {
+        "bias": 36480,
+        "cutoff": 0,
+        "gain": 0
+      },
+      "failed": 36480,
+      "rail_crossings": 0,
+      "samples": 65536,
+      "worst": {
+        "bias": {
+          "input": [
+            9,
+            9,
+            0.99,
+            -0.0016,
+            -0.0016,
+            70,
+            0.98,
+            0.5
+          ],
+          "margin": -0.024999389196248112,
+          "reference": [],
+          "value": 1.575000610803752
+        },
+        "cutoff": {
+          "input": [
+            0,
+            0,
+            0.99,
+            -0.0016,
+            -0.0016,
+            70,
+            0.98,
+            0.5
+          ],
+          "margin": 10.361078456813459,
+          "reference": [],
+          "value": 164.63892154318654
+        },
+        "gain": {
+          "input": [
+            8,
+            8,
+            0.99,
+            -0.0016,
+            -0.0016,
+            70,
+            0.98,
+            2
+          ],
+          "margin": 0.04380111605561332,
+          "reference": [],
+          "value": -2.136198883944387
+        }
+      }
+    },
+    "nominal": {
+      "bias": [
+        1.6447299612898971,
+        1.6550633695123136
+      ],
+      "cutoff": [
+        157.42507849953378,
+        160.92691541275954
+      ],
+      "gain": [
+        -2.131398452004653,
+        -2.122890967616311
+      ]
+    },
+    "reference": {
+      "corners": 32,
+      "goals": {
+        "bias": [
+          "1.6V",
+          "1.7V"
+        ],
+        "cutoff": [
+          "140Hz",
+          "175Hz"
+        ],
+        "gain": [
+          -2.18,
+          -2.05
+        ],
+        "load": "100kOhm"
+      },
+      "stress": [
+        {
+          "causes": {
+            "bias": 0,
+            "cutoff": 0,
+            "gain": 0
+          },
+          "failed": 0,
+          "rail_crossings": 0,
+          "samples": 65536,
+          "worst": {
+            "bias": {
+              "input": [
+                9,
+                9,
+                0.99,
+                -0.0016,
+                -0.0016,
+                70,
+                0.98,
+                0.5
+              ],
+              "margin": 0.026587633344735462,
+              "reference": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "value": 1.6265876333447356
+            },
+            "cutoff": {
+              "input": [
+                0,
+                0,
+                0.99,
+                -0.0016,
+                -0.0016,
+                70,
+                0.98,
+                0.5
+              ],
+              "margin": 3.428913339205593,
+              "reference": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "value": 171.5710866607944
+            },
+            "gain": {
+              "input": [
+                8,
+                8,
+                0.99,
+                -0.0016,
+                -0.0016,
+                70,
+                0.98,
+                2
+              ],
+              "margin": 0.04380111605561332,
+              "reference": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "value": -2.136198883944387
+            }
+          }
+        },
+        {
+          "causes": {
+            "bias": 0,
+            "cutoff": 0,
+            "gain": 0
+          },
+          "failed": 0,
+          "rail_crossings": 0,
+          "samples": 2097152,
+          "worst": {
+            "bias": {
+              "input": [
+                9,
+                9,
+                0.99,
+                -0.0016,
+                -0.0016,
+                70,
+                0.98,
+                0.5
+              ],
+              "margin": 0.018767070395400154,
+              "reference": [
+                -1,
+                -1,
+                -1,
+                -1,
+                1
+              ],
+              "value": 1.6187670703954002
+            },
+            "cutoff": {
+              "input": [
+                0,
+                0,
+                0.99,
+                -0.0016,
+                -0.0016,
+                70,
+                0.98,
+                0.5
+              ],
+              "margin": 3.428913339205593,
+              "reference": [
+                -1,
+                -1,
+                -1,
+                -1,
+                -1
+              ],
+              "value": 171.5710866607944
+            },
+            "gain": {
+              "input": [
+                8,
+                8,
+                0.99,
+                -0.0016,
+                -0.0016,
+                70,
+                0.98,
+                2
+              ],
+              "margin": 0.04380111605561332,
+              "reference": [
+                -1,
+                -1,
+                -1,
+                -1,
+                -1
+              ],
+              "value": -2.136198883944387
+            }
+          }
+        }
+      ]
+    }
+  },
+  "controller": {
+    "blocked": 6,
+    "functional": "unverified",
+    "supply": [
+      {
+        "affected": [
+          "U1.8",
+          "U1.23",
+          "U1.35",
+          "U1.47",
+          "U2.2",
+          "C1.2",
+          "C2.2",
+          "C3.2",
+          "C4.2",
+          "C5.2",
+          "C6.2",
+          "C7.2",
+          "C8.2",
+          "C9.2",
+          "C10.2",
+          "C11.2",
+          "J1.2",
+          "J1.4",
+          "J2.2",
+          "J3.2",
+          "J4.2",
+          "J5.2",
+          "J6.2",
+          "J7.2",
+          "S1.2",
+          "S2.2",
+          "C12.2",
+          "R2.2",
+          "R3.2",
+          "C13.2",
+          "D1.1",
+          "C14.2",
+          "C15.2",
+          "TPM2.1"
+        ],
+        "contacts": [
+          "TPM2.1"
+        ],
+        "id": "T40",
+        "instrument": "flying probe / fixture",
+        "limits": null,
+        "model": "same logical net",
+        "net": "GND",
+        "requirement": "connectivity",
+        "risks": "opens, shorts, assembly access; fixture and limits unverified",
+        "status": "candidate",
+        "stimulus": "unpowered continuity"
+      },
+      {
+        "affected": [
+          "U1.1",
+          "U1.9",
+          "U1.24",
+          "U1.36",
+          "U1.48",
+          "U2.5",
+          "C1.1",
+          "C2.1",
+          "C3.1",
+          "C4.1",
+          "C5.1",
+          "C6.1",
+          "C7.1",
+          "C9.1",
+          "J2.1",
+          "J3.1",
+          "J4.1",
+          "J5.1",
+          "J6.1",
+          "J7.1",
+          "R1.1",
+          "R4.1",
+          "R5.1",
+          "R6.1",
+          "R7.1",
+          "R8.1",
+          "C14.1",
+          "C15.1",
+          "TPM3.1"
+        ],
+        "contacts": [
+          "TPM3.1"
+        ],
+        "id": "T44",
+        "instrument": "flying probe / fixture",
+        "limits": null,
+        "model": "same logical net",
+        "net": "V33",
+        "requirement": "connectivity",
+        "risks": "opens, shorts, assembly access; fixture and limits unverified",
+        "status": "candidate",
+        "stimulus": "unpowered continuity"
+      },
+      {
+        "affected": [
+          "U2.1",
+          "U2.3",
+          "C8.1",
+          "J1.1",
+          "J1.3",
+          "TPM1.1"
+        ],
+        "contacts": [
+          "TPM1.1"
+        ],
+        "id": "T45",
+        "instrument": "flying probe / fixture",
+        "limits": null,
+        "model": "same logical net",
+        "net": "VIN",
+        "requirement": "connectivity",
+        "risks": "opens, shorts, assembly access; fixture and limits unverified",
+        "status": "candidate",
+        "stimulus": "unpowered continuity"
+      }
+    ],
+    "synthetic": {
+      "NRST": {
+        "ac_rms": 0.24227594845009004,
+        "clipped_samples": 0,
+        "duty": 0.9919980463980465,
+        "fall_s": null,
+        "falling": 0,
+        "hz": null,
+        "last_outside_high_2pct_s": 0.0009765625,
+        "max": 3.3,
+        "mean": 3.2731956392526627,
+        "min": 0.0,
+        "overshoot": 0.0,
+        "period_s": null,
+        "pp": 3.3,
+        "rise_s": 0.0007999999999999999,
+        "rising": 1,
+        "rms": 3.282149802799996,
+        "settling_to_high_s": 0.0004918212890625,
+        "short_pulses": 0,
+        "single_sample_excursions": 0,
+        "std": 0.24227594845009004,
+        "trigger_s": 0.0005,
+        "undershoot": 0.0
+      },
+      "SCL": {
+        "ac_rms": 1.6499992132185013,
+        "clipped_samples": 0,
+        "duty": 0.4996336996336997,
+        "fall_s": 1.220703125000196e-05,
+        "falling": 128,
+        "hz": 2048.0,
+        "last_outside_high_2pct_s": null,
+        "max": 3.3,
+        "mean": 1.6483886718749998,
+        "min": 0.0,
+        "overshoot": 0.0,
+        "period_s": 0.00048828125,
+        "pp": 3.3,
+        "rise_s": 1.220703125000196e-05,
+        "rising": 128,
+        "rms": 2.3323127185665964,
+        "settling_to_high_s": null,
+        "short_pulses": 0,
+        "single_sample_excursions": 0,
+        "std": 1.6499992132185013,
+        "trigger_s": 7.62939453125e-06,
+        "undershoot": 0.0
+      }
+    },
+    "timing": [
+      {
+        "blocked": "missing firmware, timing and operating mode",
+        "capability": "scope",
+        "capture": "boot/scope",
+        "expected": null,
+        "if_failed": "clock, reset or firmware",
+        "method": "timing",
+        "missing": [],
+        "nets": [
+          "NRST",
+          "GND"
+        ],
+        "pins": [
+          "TPM4.1",
+          "TPM2.1"
+        ],
+        "preconditions": [
+          "verify identity, isolation, contact, reference and calibration",
+          "review limits before any hardware work"
+        ],
+        "purpose": "timing",
+        "required_evidence": "calibrated_measurement",
+        "rule": "characterize only",
+        "stimulus": "boot",
+        "uncertainty": {
+          "assumed_channel_sigma_v": 0.001,
+          "derived": "propagate before decision"
+        }
+      },
+      {
+        "blocked": "missing firmware, timing and operating mode",
+        "capability": "scope",
+        "capture": "boot/scope",
+        "expected": null,
+        "if_failed": "clock, reset or firmware",
+        "method": "timing",
+        "missing": [
+          "OSC_IN"
+        ],
+        "nets": [
+          "OSC_IN",
+          "GND"
+        ],
+        "pins": [
+          null,
+          "TPM2.1"
+        ],
+        "preconditions": [
+          "verify identity, isolation, contact, reference and calibration",
+          "review limits before any hardware work"
+        ],
+        "purpose": "timing",
+        "required_evidence": "calibrated_measurement",
+        "rule": "characterize only",
+        "stimulus": "boot",
+        "uncertainty": {
+          "assumed_channel_sigma_v": 0.001,
+          "derived": "propagate before decision"
+        }
+      },
+      {
+        "blocked": "missing firmware, timing and operating mode",
+        "capability": "scope",
+        "capture": "boot/scope",
+        "expected": null,
+        "if_failed": "clock, reset or firmware",
+        "method": "timing",
+        "missing": [
+          "OSC_OUT"
+        ],
+        "nets": [
+          "OSC_OUT",
+          "GND"
+        ],
+        "pins": [
+          null,
+          "TPM2.1"
+        ],
+        "preconditions": [
+          "verify identity, isolation, contact, reference and calibration",
+          "review limits before any hardware work"
+        ],
+        "purpose": "timing",
+        "required_evidence": "calibrated_measurement",
+        "rule": "characterize only",
+        "stimulus": "boot",
+        "uncertainty": {
+          "assumed_channel_sigma_v": 0.001,
+          "derived": "propagate before decision"
+        }
+      },
+      {
+        "blocked": "missing firmware, timing and operating mode",
+        "capability": "scope",
+        "capture": "boot/scope",
+        "expected": null,
+        "if_failed": "clock, reset or firmware",
+        "method": "timing",
+        "missing": [],
+        "nets": [
+          "SCL",
+          "GND"
+        ],
+        "pins": [
+          "TPM6.1",
+          "TPM2.1"
+        ],
+        "preconditions": [
+          "verify identity, isolation, contact, reference and calibration",
+          "review limits before any hardware work"
+        ],
+        "purpose": "timing",
+        "required_evidence": "calibrated_measurement",
+        "rule": "characterize only",
+        "stimulus": "boot",
+        "uncertainty": {
+          "assumed_channel_sigma_v": 0.001,
+          "derived": "propagate before decision"
+        }
+      }
+    ]
+  },
+  "electrical": {
+    "cohort": {
+      "evidence_source": "analytic",
+      "groups": {
+        "synthetic-A": {
+          "mean": 1.701600633142978,
+          "n": 2,
+          "population_std": 0.05158759770034427
+        },
+        "synthetic-B": {
+          "mean": 1.651586384004721,
+          "n": 1,
+          "population_std": 0.0
+        }
+      },
+      "hardware_verified": false,
+      "op": "cohort",
+      "provenance": [
+        "561b383d56c40c3ec5c8d0a3074d23c18ae888dab11fba30d610ae2327e38018",
+        "5ca182e5b8a6e5939c705530f0c3ecb389ead115add41e16e3225a394f7ed62d",
+        "bc8f4356a0c714fc348ec3cfba33e700245d8808d72d24d9071e7102ccacfe5e"
+      ],
+      "status": "ok",
+      "uncertainty": null,
+      "validation_scope": "descriptive only; same design, conditions, origin and channel"
+    },
+    "contacts": [
+      "GND",
+      "IN",
+      "OUT",
+      "REF",
+      "VCC",
+      "VIN",
+      "VREF"
+    ],
+    "dc": {
+      "trace": [
+        {
+          "alarm": true,
+          "best_sum_z2": 2.3037146777411585e-05,
+          "evidence_source": "analytic",
+          "hardware_verified": false,
+          "next": null,
+          "op": "next",
+          "provenance": {
+            "request_sha256": "a828a8df72276d4f92afac6dac9f1754786d7abae87141fbc2e7cb8845e4799a"
+          },
+          "remaining": [
+            "reference"
+          ],
+          "status": "hypothesis",
+          "suggestion": "cross-check independent reference",
+          "top": [
+            "reference",
+            "offset",
+            "contact"
+          ],
+          "uncertainty": "weighted residual and 3 sigma separation",
+          "validation_scope": "single-fault LP dictionary; abnormal signatures only, no probability or confirmation"
+        },
+        {
+          "alarm": true,
+          "best_sum_z2": 0.001978074033483884,
+          "evidence_source": "synthetic_fault",
+          "hardware_verified": false,
+          "kind": "hypotheses",
+          "next": null,
+          "op": "diagnose",
+          "provenance": {
+            "capture": "5ca182e5b8a6e5939c705530f0c3ecb389ead115add41e16e3225a394f7ed62d",
+            "dut": {
+              "assembly": "712b4189f832553f2b603244a9cfc2cd73b54d4bbd331631e0e8cb7e87048771",
+              "bom": "1f903e5c0eae0c8e9c1a868aad85ae771e264fec961913b4a7b2eb9d36634f14",
+              "cam": "9e352b23e3582e3c4a91d616422a2a0c8bb66d3b06031176ef7f18208c7d852f",
+              "dft": "3bd295f615e1bbfe9cac84faae9e63e5817edd5dc5da0f6047446ba619c6642a",
+              "job": "86b35532dbcf49dd30c7537bcee20dd0dea847e495ac7c469b35ea545bc93e68",
+              "lot": "synthetic-A",
+              "revision": "0b2a309000a940f81be5875b7ffdb12432b5e8dad4d551c90ee9e705eb23bb9a",
+              "serial": "virtual-02",
+              "source": "9afb1f79bfd56d87c546ca6c2334daa610ad20dc31fcccb35da884c2d4d665b6",
+              "variant": "as-designed"
+            },
+            "fixture": "clear"
+          },
+          "remaining": [
+            "reference"
+          ],
+          "status": "hypothesis",
+          "suggestion": "cross-check independent reference",
+          "top": [
+            "reference",
+            "offset",
+            "contact"
+          ],
+          "uncertainty": "weighted residual and 3 sigma separation",
+          "validation_scope": "single-fault LP dictionary; abnormal signatures only, no probability or confirmation"
+        }
+      ],
+      "virtual-01": {
+        "comparison": {
+          "axis_offset": null,
+          "conditions": {
+            "bias_v": 1.65,
+            "load_ohm": 100000,
+            "model_scope": "nominal linear DC",
+            "probe_load": "ideal",
+            "reference": "GND",
+            "source_ohm": 10,
+            "stimulus": "frozen DC",
+            "supply_v": 5,
+            "temp_c": 25,
+            "window_s": [
+              0,
+              0.063
+            ]
+          },
+          "count": 7,
+          "engine": "0.15.0",
+          "evidence_source": "synthetic_fault",
+          "hardware_verified": false,
+          "html_sha256": "09732bcfb527d20ffdcd757df1a03d5169ec78141d5faa28577d2ba35d0d5804",
+          "kind": "comparison",
+          "mae": 2.808056563168673e-05,
+          "max_abs": 0.0001162295298064997,
+          "op": "report",
+          "points": [
+            {
+              "absolute": 1.8349455153669993e-05,
+              "channel": "GND",
+              "error": 1.8349455153669993e-05,
+              "expected": 0.0,
+              "observed": 1.8349455153669993e-05,
+              "relative": null,
+              "two_sigma": [
+                -0.00198165054484633,
+                0.00201834945515367
+              ],
+              "z": 0.01834945515366999
+            },
+            {
+              "absolute": 1.4739195285828899e-05,
+              "channel": "IN",
+              "error": 1.4739195285828899e-05,
+              "expected": 1.6499999929804716,
+              "observed": 1.6500147321757574,
+              "relative": 8.932845665777734e-06,
+              "two_sigma": [
+                -0.001985260804714171,
+                0.002014739195285829
+              ],
+              "z": 0.014739195285828899
+            },
+            {
+              "absolute": 0.0001162295298064997,
+              "channel": "OUT",
+              "error": 0.0001162295298064997,
+              "expected": 1.6498968059128274,
+              "observed": 1.650013035442634,
+              "relative": 7.04465451354057e-05,
+              "two_sigma": [
+                -0.0018837704701935003,
+                0.0021162295298064997
+              ],
+              "z": 0.1162295298064997
+            },
+            {
+              "absolute": 9.850983609505093e-06,
+              "channel": "REF",
+              "error": 9.850983609505093e-06,
+              "expected": 1.6499835001649985,
+              "observed": 1.649993351148608,
+              "relative": 5.970352799600719e-06,
+              "two_sigma": [
+                -0.001990149016390495,
+                0.002009850983609505
+              ],
+              "z": 0.009850983609505093
+            },
+            {
+              "absolute": 1.4611437200162669e-05,
+              "channel": "VCC",
+              "error": 1.4611437200162669e-05,
+              "expected": 3.3,
+              "observed": 3.3000146114372,
+              "relative": 4.427708242473536e-06,
+              "two_sigma": [
+                -0.0019853885627998374,
+                0.0020146114372001627
+              ],
+              "z": 0.014611437200162669
+            },
+            {
+              "absolute": 6.25101557361063e-06,
+              "channel": "VIN",
+              "error": 6.25101557361063e-06,
+              "expected": 5.0,
+              "observed": 5.000006251015574,
+              "relative": 1.250203114722126e-06,
+              "two_sigma": [
+                -0.0019937489844263894,
+                0.0020062510155736107
+              ],
+              "z": 0.00625101557361063
+            },
+            {
+              "absolute": 1.653234279253013e-05,
+              "channel": "VREF",
+              "error": 1.653234279253013e-05,
+              "expected": 3.3,
+              "observed": 3.3000165323427924,
+              "relative": 5.0098008462212515e-06,
+              "two_sigma": [
+                -0.00198346765720747,
+                0.00201653234279253
+              ],
+              "z": 0.01653234279253013
+            }
+          ],
+          "provenance": {
+            "dut": {
+              "assembly": "712b4189f832553f2b603244a9cfc2cd73b54d4bbd331631e0e8cb7e87048771",
+              "bom": "1f903e5c0eae0c8e9c1a868aad85ae771e264fec961913b4a7b2eb9d36634f14",
+              "cam": "9e352b23e3582e3c4a91d616422a2a0c8bb66d3b06031176ef7f18208c7d852f",
+              "dft": "3bd295f615e1bbfe9cac84faae9e63e5817edd5dc5da0f6047446ba619c6642a",
+              "job": "86b35532dbcf49dd30c7537bcee20dd0dea847e495ac7c469b35ea545bc93e68",
+              "lot": "synthetic-A",
+              "revision": "0b2a309000a940f81be5875b7ffdb12432b5e8dad4d551c90ee9e705eb23bb9a",
+              "serial": "virtual-01",
+              "source": "9afb1f79bfd56d87c546ca6c2334daa610ad20dc31fcccb35da884c2d4d665b6",
+              "variant": "as-designed"
+            },
+            "observation": "561b383d56c40c3ec5c8d0a3074d23c18ae888dab11fba30d610ae2327e38018",
+            "prediction": "a4cce0890e30f983a7ef0453d3a92469313eeea1bfea67a2ec2991ffbfe20c69",
+            "raw": "06a539cb94fcecdc503d783f618ca5dfba78c44437904a94309b948ab51ba340"
+          },
+          "record": "2b19bcb63e86e2b0871629080da0f1702a1afa72b2e64a1af4f45a33c69c5d75",
+          "rmse": 4.58042098972676e-05,
+          "schema": "experiment/1",
+          "status": "within_screen",
+          "uncertainty": "sensor and specified model sigma in quadrature, no correlation or averaging credit",
+          "unit": "V",
+          "validation_scope": "conditional three-sigma residual screen only",
+          "worst_sigma": 0.1162295298064997,
+          "z_bins_at_minus3_minus1_1_3": [
+            0,
+            0,
+            7,
+            0,
+            0
+          ]
+        },
+        "raw": "06a539cb94fcecdc503d783f618ca5dfba78c44437904a94309b948ab51ba340",
+        "status": "within_screen"
+      },
+      "virtual-02": {
+        "comparison": {
+          "axis_offset": null,
+          "conditions": {
+            "bias_v": 1.65,
+            "load_ohm": 100000,
+            "model_scope": "nominal linear DC",
+            "probe_load": "ideal",
+            "reference": "GND",
+            "source_ohm": 10,
+            "stimulus": "frozen DC",
+            "supply_v": 5,
+            "temp_c": 25,
+            "window_s": [
+              0,
+              0.063
+            ]
+          },
+          "count": 7,
+          "engine": "0.15.0",
+          "evidence_source": "synthetic_fault",
+          "hardware_verified": false,
+          "html_sha256": "312706ca52c09ebb36f8083e8ec10ef2b0d58d42eb0bf20fb1e5027f1d2aa3ff",
+          "kind": "comparison",
+          "mae": 0.028917072193001436,
+          "max_abs": 0.10329142493049503,
+          "op": "report",
+          "points": [
+            {
+              "absolute": 1.7736976592591718e-05,
+              "channel": "GND",
+              "error": 1.7736976592591718e-05,
+              "expected": 0.0,
+              "observed": 1.7736976592591718e-05,
+              "relative": null,
+              "two_sigma": [
+                -0.001982263023407408,
+                0.002017736976592592
+              ],
+              "z": 0.017736976592591717
+            },
+            {
+              "absolute": 1.7118271943061814e-05,
+              "channel": "IN",
+              "error": -1.7118271943061814e-05,
+              "expected": 1.6499999929804716,
+              "observed": 1.6499828747085286,
+              "relative": -1.0374710312659022e-05,
+              "two_sigma": [
+                -0.002017118271943062,
+                0.0019828817280569382
+              ],
+              "z": -0.017118271943061814
+            },
+            {
+              "absolute": 0.10329142493049503,
+              "channel": "OUT",
+              "error": 0.10329142493049503,
+              "expected": 1.6498968059128274,
+              "observed": 1.7531882308433224,
+              "relative": 0.06260477901425336,
+              "two_sigma": [
+                0.10129142493049503,
+                0.10529142493049504
+              ],
+              "z": 103.29142493049503
+            },
+            {
+              "absolute": 0.03302902877181668,
+              "channel": "REF",
+              "error": 0.03302902877181668,
+              "expected": 1.6499835001649985,
+              "observed": 1.6830125289368152,
+              "relative": 0.020017793370972363,
+              "two_sigma": [
+                0.03102902877181668,
+                0.035029028771816684
+              ],
+              "z": 33.029028771816684
+            },
+            {
+              "absolute": 1.6904392327266038e-05,
+              "channel": "VCC",
+              "error": 1.6904392327266038e-05,
+              "expected": 3.3,
+              "observed": 3.300016904392327,
+              "relative": 5.1225431294745576e-06,
+              "two_sigma": [
+                -0.001983095607672734,
+                0.002016904392327266
+              ],
+              "z": 0.016904392327266038
+            },
+            {
+              "absolute": 1.9667932892986073e-05,
+              "channel": "VIN",
+              "error": -1.9667932892986073e-05,
+              "expected": 5.0,
+              "observed": 4.999980332067107,
+              "relative": -3.933586578597214e-06,
+              "two_sigma": [
+                -0.002019667932892986,
+                0.001980332067107014
+              ],
+              "z": -0.019667932892986073
+            },
+            {
+              "absolute": 0.06602762407494245,
+              "channel": "VREF",
+              "error": 0.06602762407494245,
+              "expected": 3.3,
+              "observed": 3.3660276240749423,
+              "relative": 0.020008370931800742,
+              "two_sigma": [
+                0.06402762407494245,
+                0.06802762407494245
+              ],
+              "z": 66.02762407494245
+            }
+          ],
+          "provenance": {
+            "dut": {
+              "assembly": "712b4189f832553f2b603244a9cfc2cd73b54d4bbd331631e0e8cb7e87048771",
+              "bom": "1f903e5c0eae0c8e9c1a868aad85ae771e264fec961913b4a7b2eb9d36634f14",
+              "cam": "9e352b23e3582e3c4a91d616422a2a0c8bb66d3b06031176ef7f18208c7d852f",
+              "dft": "3bd295f615e1bbfe9cac84faae9e63e5817edd5dc5da0f6047446ba619c6642a",
+              "job": "86b35532dbcf49dd30c7537bcee20dd0dea847e495ac7c469b35ea545bc93e68",
+              "lot": "synthetic-A",
+              "revision": "0b2a309000a940f81be5875b7ffdb12432b5e8dad4d551c90ee9e705eb23bb9a",
+              "serial": "virtual-02",
+              "source": "9afb1f79bfd56d87c546ca6c2334daa610ad20dc31fcccb35da884c2d4d665b6",
+              "variant": "as-designed"
+            },
+            "observation": "5ca182e5b8a6e5939c705530f0c3ecb389ead115add41e16e3225a394f7ed62d",
+            "prediction": "359833b295c94a04926bb5f162b4d24a5b8e7250fb48b4209613fcc3088f9e5a",
+            "raw": "eb0a14b9d0c7ea1c58873bc33956f06c0c403200fcaba0db8adb58ac78a9eb32"
+          },
+          "record": "28406f5f7ae29b9e41b7185d0811a56c56bc873a924b873f06896153532a4d05",
+          "rmse": 0.04798762284914895,
+          "schema": "experiment/1",
+          "status": "deviation",
+          "uncertainty": "sensor and specified model sigma in quadrature, no correlation or averaging credit",
+          "unit": "V",
+          "validation_scope": "conditional three-sigma residual screen only",
+          "worst_sigma": 103.29142493049503,
+          "z_bins_at_minus3_minus1_1_3": [
+            0,
+            0,
+            4,
+            0,
+            3
+          ]
+        },
+        "raw": "eb0a14b9d0c7ea1c58873bc33956f06c0c403200fcaba0db8adb58ac78a9eb32",
+        "status": "deviation"
+      },
+      "virtual-03": {
+        "comparison": {
+          "evidence_source": "analytic",
+          "hardware_verified": false,
+          "op": "report",
+          "provenance": [
+            "a4cce0890e30f983a7ef0453d3a92469313eeea1bfea67a2ec2991ffbfe20c69",
+            "bc8f4356a0c714fc348ec3cfba33e700245d8808d72d24d9071e7102ccacfe5e"
+          ],
+          "reasons": [
+            "dut.serial",
+            "dut.lot"
+          ],
+          "status": "incomparable",
+          "time_or_frequency_offset": null,
+          "uncertainty": null,
+          "validation_scope": "offline software"
+        },
+        "raw": "5871f95873c35c8b630a25636ba446a17114739b0503fb50a0b63da0b6c4604f",
+        "status": "incomparable"
+      }
+    },
+    "fixture": [
+      {
+        "access": {
+          "GND": {
+            "clear": true,
+            "holder": "pass",
+            "pin": "TPM2.1",
+            "tip": "pass"
+          },
+          "IN": {
+            "clear": true,
+            "holder": "pass",
+            "pin": "TPM5.1",
+            "tip": "pass"
+          },
+          "OUT": {
+            "clear": true,
+            "holder": "pass",
+            "pin": "TPM7.1",
+            "tip": "pass"
+          },
+          "REF": {
+            "clear": true,
+            "holder": "pass",
+            "pin": "TPM6.1",
+            "tip": "pass"
+          },
+          "VCC": {
+            "clear": true,
+            "holder": "pass",
+            "pin": "TPM3.1",
+            "tip": "pass"
+          },
+          "VIN": {
+            "clear": true,
+            "holder": "pass",
+            "pin": "TPM1.1",
+            "tip": "pass"
+          },
+          "VREF": {
+            "clear": true,
+            "holder": "pass",
+            "pin": "TPM4.1",
+            "tip": "pass"
+          }
+        },
+        "assembly": "unknown",
+        "blocked": 1,
+        "diameter_um": 2800.0,
+        "min_margin_um": -396.87695068740186,
+        "pair_conflicts": [
+          [
+            "TPM4.1",
+            "TPM1.1",
+            -396.87695068740186
+          ]
+        ],
+        "scene": "9d832e15faf517f49d9da603a5fba96b823263f09e91426032dadd22ac8943e6",
+        "unknown_models": 2
+      },
+      {
+        "access": {
+          "GND": {
+            "clear": true,
+            "holder": "pass",
+            "pin": "TPM2.1",
+            "tip": "pass"
+          },
+          "IN": {
+            "clear": true,
+            "holder": "pass",
+            "pin": "TPM5.1",
+            "tip": "pass"
+          },
+          "OUT": {
+            "clear": true,
+            "holder": "pass",
+            "pin": "TPM7.1",
+            "tip": "pass"
+          },
+          "REF": {
+            "clear": true,
+            "holder": "pass",
+            "pin": "TPM6.1",
+            "tip": "pass"
+          },
+          "VCC": {
+            "clear": true,
+            "holder": "pass",
+            "pin": "TPM3.1",
+            "tip": "pass"
+          },
+          "VIN": {
+            "clear": true,
+            "holder": "pass",
+            "pin": "TPM1.1",
+            "tip": "pass"
+          },
+          "VREF": {
+            "clear": true,
+            "holder": "pass",
+            "pin": "TPM4.1",
+            "tip": "pass"
+          }
+        },
+        "assembly": "unknown",
+        "blocked": 0,
+        "diameter_um": 2000.0,
+        "min_margin_um": 403.12304931259814,
+        "pair_conflicts": [],
+        "scene": "537639a8a45c111e375e3c0ca9f3a2390a1951913911676421229833c27b13c5",
+        "unknown_models": 2
+      },
+      {
+        "access": {
+          "GND": {
+            "clear": true,
+            "holder": "pass",
+            "pin": "TPM2.1",
+            "tip": "pass"
+          },
+          "IN": {
+            "clear": true,
+            "holder": "pass",
+            "pin": "TPM5.1",
+            "tip": "pass"
+          },
+          "OUT": {
+            "clear": true,
+            "holder": "pass",
+            "pin": "TPM7.1",
+            "tip": "pass"
+          },
+          "REF": {
+            "clear": true,
+            "holder": "pass",
+            "pin": "TPM6.1",
+            "tip": "pass"
+          },
+          "VCC": {
+            "clear": true,
+            "holder": "pass",
+            "pin": "TPM3.1",
+            "tip": "pass"
+          },
+          "VIN": {
+            "clear": true,
+            "holder": "pass",
+            "pin": "TPM1.1",
+            "tip": "pass"
+          },
+          "VREF": {
+            "clear": true,
+            "holder": "pass",
+            "pin": "TPM4.1",
+            "tip": "pass"
+          }
+        },
+        "assembly": "unknown",
+        "blocked": 0,
+        "diameter_um": 1400.0,
+        "min_margin_um": 1003.1230493125981,
+        "pair_conflicts": [],
+        "scene": "031bb9952b25c971d7fff8d3952ec2af381f8f54e8c63af7fcda27bacd04802f",
+        "unknown_models": 2
+      }
+    ],
+    "grid": [
+      [
+        -20,
+        50000,
+        {
+          "GND": 0.0,
+          "IN": 1.6499999929804716,
+          "OUT": 1.6498968059128274,
+          "REF": 1.6499835001649983,
+          "VCC": 3.3,
+          "VIN": 5.0,
+          "VREF": 3.3,
+          "bias": 1.6498968059128274,
+          "fc": 159.15726746432992,
+          "gain": -2.1271404570701216,
+          "supply_w": 0.0011675000000000001
+        }
+      ],
+      [
+        -20,
+        100000,
+        {
+          "GND": 0.0,
+          "IN": 1.6499999929804716,
+          "OUT": 1.6498968059128274,
+          "REF": 1.6499835001649983,
+          "VCC": 3.3,
+          "VIN": 5.0,
+          "VREF": 3.3,
+          "bias": 1.6498968059128274,
+          "fc": 159.15726746432992,
+          "gain": -2.1271404570701216,
+          "supply_w": 0.0011675000000000001
+        }
+      ],
+      [
+        -20,
+        200000,
+        {
+          "GND": 0.0,
+          "IN": 1.6499999929804716,
+          "OUT": 1.6498968059128274,
+          "REF": 1.6499835001649983,
+          "VCC": 3.3,
+          "VIN": 5.0,
+          "VREF": 3.3,
+          "bias": 1.6498968059128274,
+          "fc": 159.15726746432992,
+          "gain": -2.1271404570701216,
+          "supply_w": 0.0011675000000000001
+        }
+      ],
+      [
+        25,
+        50000,
+        {
+          "GND": 0.0,
+          "IN": 1.6499999929804716,
+          "OUT": 1.6498968059128274,
+          "REF": 1.6499835001649983,
+          "VCC": 3.3,
+          "VIN": 5.0,
+          "VREF": 3.3,
+          "bias": 1.6498968059128274,
+          "fc": 159.15726746432992,
+          "gain": -2.1271404570701216,
+          "supply_w": 0.0011675000000000001
+        }
+      ],
+      [
+        25,
+        100000,
+        {
+          "GND": 0.0,
+          "IN": 1.6499999929804716,
+          "OUT": 1.6498968059128274,
+          "REF": 1.6499835001649983,
+          "VCC": 3.3,
+          "VIN": 5.0,
+          "VREF": 3.3,
+          "bias": 1.6498968059128274,
+          "fc": 159.15726746432992,
+          "gain": -2.1271404570701216,
+          "supply_w": 0.0011675000000000001
+        }
+      ],
+      [
+        25,
+        200000,
+        {
+          "GND": 0.0,
+          "IN": 1.6499999929804716,
+          "OUT": 1.6498968059128274,
+          "REF": 1.6499835001649983,
+          "VCC": 3.3,
+          "VIN": 5.0,
+          "VREF": 3.3,
+          "bias": 1.6498968059128274,
+          "fc": 159.15726746432992,
+          "gain": -2.1271404570701216,
+          "supply_w": 0.0011675000000000001
+        }
+      ],
+      [
+        70,
+        50000,
+        {
+          "GND": 0.0,
+          "IN": 1.6499999929804716,
+          "OUT": 1.6498968059128274,
+          "REF": 1.6499835001649983,
+          "VCC": 3.3,
+          "VIN": 5.0,
+          "VREF": 3.3,
+          "bias": 1.6498968059128274,
+          "fc": 159.15726746432992,
+          "gain": -2.1271404570701216,
+          "supply_w": 0.0011675000000000001
+        }
+      ],
+      [
+        70,
+        100000,
+        {
+          "GND": 0.0,
+          "IN": 1.6499999929804716,
+          "OUT": 1.6498968059128274,
+          "REF": 1.6499835001649983,
+          "VCC": 3.3,
+          "VIN": 5.0,
+          "VREF": 3.3,
+          "bias": 1.6498968059128274,
+          "fc": 159.15726746432992,
+          "gain": -2.1271404570701216,
+          "supply_w": 0.0011675000000000001
+        }
+      ],
+      [
+        70,
+        200000,
+        {
+          "GND": 0.0,
+          "IN": 1.6499999929804716,
+          "OUT": 1.6498968059128274,
+          "REF": 1.6499835001649983,
+          "VCC": 3.3,
+          "VIN": 5.0,
+          "VREF": 3.3,
+          "bias": 1.6498968059128274,
+          "fc": 159.15726746432992,
+          "gain": -2.1271404570701216,
+          "supply_w": 0.0011675000000000001
+        }
+      ]
+    ],
+    "groups": 9,
+    "mesh": {
+      "closed_individual_meshes": true,
+      "error": {
+        "bounds": 0.0015497207641601562,
+        "frame": 0.0,
+        "origin": 7.275957614183426e-12,
+        "stl_glb": 0.003248453140258789
+      },
+      "meshes": 33,
+      "objects": 164,
+      "reader": "trimesh 5.0.0",
+      "triangles": 17112
+    },
+    "nominal": {
+      "GND": 0.0,
+      "IN": 1.6499999929804716,
+      "OUT": 1.6498968059128274,
+      "REF": 1.6499835001649983,
+      "VCC": 3.3,
+      "VIN": 5.0,
+      "VREF": 3.3,
+      "bias": 1.6498968059128274,
+      "fc": 159.15726746432992,
+      "gain": -2.1271404570701216,
+      "supply_w": 0.0011675000000000001
+    },
+    "plan": 22,
+    "probe": {
+      "GND": 0.0,
+      "IN": 1.6499999929804716,
+      "OUT": 1.6498968059128274,
+      "REF": 1.6499835001649983,
+      "VCC": 3.3,
+      "VIN": 5.0,
+      "VREF": 3.3,
+      "bias": 1.6498968059128274,
+      "fc": 159.15726746432992,
+      "gain": -2.1271404570701216,
+      "supply_w": 0.0011675000000000001
+    }
+  },
+  "mechanical": {
+    "base": {
+      "assembly": "8e68f2b7fa1d22fe5b6aa0413db4f1eea3a08b5292048b0472719384488d2915",
+      "bom": "1f903e5c0eae0c8e9c1a868aad85ae771e264fec961913b4a7b2eb9d36634f14",
+      "cam": "9e352b23e3582e3c4a91d616422a2a0c8bb66d3b06031176ef7f18208c7d852f",
+      "dft": "3bd295f615e1bbfe9cac84faae9e63e5817edd5dc5da0f6047446ba619c6642a",
+      "job": "86b35532dbcf49dd30c7537bcee20dd0dea847e495ac7c469b35ea545bc93e68",
+      "lot": "synthetic-A",
+      "revision": "0b2a309000a940f81be5875b7ffdb12432b5e8dad4d551c90ee9e705eb23bb9a",
+      "serial": "virtual-01",
+      "source": "9afb1f79bfd56d87c546ca6c2334daa610ad20dc31fcccb35da884c2d4d665b6",
+      "variant": "as-designed"
+    },
+    "mechanical_status": "unknown",
+    "observations": [
+      {
+        "away": [
+          -1,
+          0
+        ],
+        "dimension": "clearance",
+        "nominal_um": 100,
+        "object": "R1",
+        "sigma_um": 15,
+        "um": -100
+      },
+      {
+        "dimension": "mating",
+        "object": "J1",
+        "sigma_um": 20,
+        "um": 120
+      },
+      {
+        "dimension": "pin_projection",
+        "object": "J2",
+        "sigma_um": 20,
+        "um": 120
+      },
+      {
+        "dimension": "height",
+        "object": "U2",
+        "sigma_um": 20,
+        "um": 120
+      },
+      {
+        "dimension": "warp",
+        "object": "pcb",
+        "sigma_um": 20,
+        "um": 120
+      },
+      {
+        "dimension": "width",
+        "object": "case",
+        "sigma_um": 20,
+        "um": 120
+      },
+      {
+        "dimension": "contact",
+        "object": "fixture",
+        "sigma_um": 20,
+        "um": 120
+      }
+    ],
+    "orders": [
+      {
+        "acceptance": [
+          {
+            "metric": "accessible",
+            "min": 7
+          }
+        ],
+        "allow": [
+          "/board/pose~1R1",
+          "/goals_by_metric/accessible"
+        ],
+        "base": "56bd88639534514038c7e2b6e90ec8e1ccee4670f395154eeef76da41d35b149",
+        "edits": [
+          {
+            "path": "/board/pose~1R1",
+            "set": "17.875mm,14.625mm,270"
+          }
+        ],
+        "expected": {
+          "/board/pose~1R1": "17.875mm,14.625mm,270"
+        },
+        "goal": "restore declared fixture clearance",
+        "id": "LAB-CLEAR-0",
+        "preconditions": {
+          "/board/pose~1R1": "18.125mm,14.625mm,270"
+        },
+        "reason": "evidence String(\"239f6957ef0a173c765e630cb50c76f43cd4146bd6134d9d69539fd3d412769e\")",
+        "verify": [
+          "dfm",
+          "dfa",
+          "required_probes",
+          "stress"
+        ]
+      },
+      {
+        "acceptance": [
+          {
+            "metric": "accessible",
+            "min": 7
+          }
+        ],
+        "allow": [
+          "/board/pose~1R1",
+          "/goals_by_metric/accessible"
+        ],
+        "base": "56bd88639534514038c7e2b6e90ec8e1ccee4670f395154eeef76da41d35b149",
+        "edits": [
+          {
+            "path": "/board/pose~1R1",
+            "set": "17.750mm,14.625mm,270"
+          }
+        ],
+        "expected": {
+          "/board/pose~1R1": "17.750mm,14.625mm,270"
+        },
+        "goal": "restore declared fixture clearance",
+        "id": "LAB-CLEAR-1",
+        "preconditions": {
+          "/board/pose~1R1": "18.125mm,14.625mm,270"
+        },
+        "reason": "evidence String(\"239f6957ef0a173c765e630cb50c76f43cd4146bd6134d9d69539fd3d412769e\")",
+        "verify": [
+          "dfm",
+          "dfa",
+          "required_probes",
+          "stress"
+        ]
+      }
+    ],
+    "physical": false,
+    "selected": null,
+    "trials": [
+      {
+        "cam": "exact_replay",
+        "cold_match": true,
+        "conflicts": [],
+        "error": null,
+        "metrics": {
+          "cost_delta": 0.0,
+          "edits": 11,
+          "fail": 0,
+          "issues": 2,
+          "motions": 22,
+          "unknown": 2,
+          "volume_mm3": 37888.848
+        },
+        "path": "pcb-0",
+        "replayed": "unknown",
+        "retest": {
+          "assembly": "unknown",
+          "barrel_um": 2000.0,
+          "contact": "unknown",
+          "evidence_source": "analytic",
+          "hardware_verified": false,
+          "kind": "fixture",
+          "margin_um": 403.12304931259814,
+          "measurement": "unknown",
+          "missing": [],
+          "op": "fixture",
+          "physical_fixture": "unknown",
+          "probe": {
+            "barrel": {
+              "diameter": 2000.0,
+              "free": 4680.0
+            },
+            "before_cover": true,
+            "diameter": 600,
+            "gap": 100,
+            "length": 7200,
+            "travel": 6000
+          },
+          "probe_count": 7,
+          "provenance": {
+            "request_sha256": "3ac4fde83b26106dfd03f60d0e9f96014168c343e723047f868fa7db7608f8af"
+          },
+          "selected": 0,
+          "status": "clear",
+          "uncertainty": null,
+          "validation_scope": "rigid synchronous axial tips and coaxial barrels, declared lid state; no cable, force, flex or fixture backplane"
+        },
+        "status": "unknown",
+        "stress": {
+          "corners": 32,
+          "goals": {
+            "bias": [
+              "1.6V",
+              "1.7V"
+            ],
+            "cutoff": [
+              "140Hz",
+              "175Hz"
+            ],
+            "gain": [
+              -2.18,
+              -2.05
+            ],
+            "load": "100kOhm"
+          },
+          "stress": [
+            {
+              "causes": {
+                "bias": 0,
+                "cutoff": 0,
+                "gain": 0
+              },
+              "failed": 0,
+              "rail_crossings": 0,
+              "samples": 65536,
+              "worst": {
+                "bias": {
+                  "input": [
+                    9,
+                    9,
+                    0.99,
+                    -0.0016,
+                    -0.0016,
+                    70,
+                    0.98,
+                    0.5
+                  ],
+                  "margin": 0.026587633344735462,
+                  "reference": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "value": 1.6265876333447356
+                },
+                "cutoff": {
+                  "input": [
+                    0,
+                    0,
+                    0.99,
+                    -0.0016,
+                    -0.0016,
+                    70,
+                    0.98,
+                    0.5
+                  ],
+                  "margin": 3.428913339205593,
+                  "reference": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "value": 171.5710866607944
+                },
+                "gain": {
+                  "input": [
+                    8,
+                    8,
+                    0.99,
+                    -0.0016,
+                    -0.0016,
+                    70,
+                    0.98,
+                    2
+                  ],
+                  "margin": 0.04380111605561332,
+                  "reference": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "value": -2.136198883944387
+                }
+              }
+            },
+            {
+              "causes": {
+                "bias": 0,
+                "cutoff": 0,
+                "gain": 0
+              },
+              "failed": 0,
+              "rail_crossings": 0,
+              "samples": 2097152,
+              "worst": {
+                "bias": {
+                  "input": [
+                    9,
+                    9,
+                    0.99,
+                    -0.0016,
+                    -0.0016,
+                    70,
+                    0.98,
+                    0.5
+                  ],
+                  "margin": 0.018767070395400154,
+                  "reference": [
+                    -1,
+                    -1,
+                    -1,
+                    -1,
+                    1
+                  ],
+                  "value": 1.6187670703954002
+                },
+                "cutoff": {
+                  "input": [
+                    0,
+                    0,
+                    0.99,
+                    -0.0016,
+                    -0.0016,
+                    70,
+                    0.98,
+                    0.5
+                  ],
+                  "margin": 3.428913339205593,
+                  "reference": [
+                    -1,
+                    -1,
+                    -1,
+                    -1,
+                    -1
+                  ],
+                  "value": 171.5710866607944
+                },
+                "gain": {
+                  "input": [
+                    8,
+                    8,
+                    0.99,
+                    -0.0016,
+                    -0.0016,
+                    70,
+                    0.98,
+                    2
+                  ],
+                  "margin": 0.04380111605561332,
+                  "reference": [
+                    -1,
+                    -1,
+                    -1,
+                    -1,
+                    -1
+                  ],
+                  "value": -2.136198883944387
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "cam": "exact_replay",
+        "cold_match": true,
+        "conflicts": [],
+        "error": null,
+        "metrics": {
+          "cost_delta": 0.0,
+          "edits": 11,
+          "fail": 0,
+          "issues": 2,
+          "motions": 22,
+          "unknown": 2,
+          "volume_mm3": 37888.848
+        },
+        "path": "pcb-1",
+        "replayed": "unknown",
+        "retest": {
+          "assembly": "unknown",
+          "barrel_um": 2000.0,
+          "contact": "unknown",
+          "evidence_source": "analytic",
+          "hardware_verified": false,
+          "kind": "fixture",
+          "margin_um": 403.12304931259814,
+          "measurement": "unknown",
+          "missing": [],
+          "op": "fixture",
+          "physical_fixture": "unknown",
+          "probe": {
+            "barrel": {
+              "diameter": 2000.0,
+              "free": 4680.0
+            },
+            "before_cover": true,
+            "diameter": 600,
+            "gap": 100,
+            "length": 7200,
+            "travel": 6000
+          },
+          "probe_count": 7,
+          "provenance": {
+            "request_sha256": "eab191523d050467f4ca3c14ce79de5825ea7fac32273a01e60254a636511539"
+          },
+          "selected": 0,
+          "status": "clear",
+          "uncertainty": null,
+          "validation_scope": "rigid synchronous axial tips and coaxial barrels, declared lid state; no cable, force, flex or fixture backplane"
+        },
+        "status": "unknown",
+        "stress": {
+          "corners": 32,
+          "goals": {
+            "bias": [
+              "1.6V",
+              "1.7V"
+            ],
+            "cutoff": [
+              "140Hz",
+              "175Hz"
+            ],
+            "gain": [
+              -2.18,
+              -2.05
+            ],
+            "load": "100kOhm"
+          },
+          "stress": [
+            {
+              "causes": {
+                "bias": 0,
+                "cutoff": 0,
+                "gain": 0
+              },
+              "failed": 0,
+              "rail_crossings": 0,
+              "samples": 65536,
+              "worst": {
+                "bias": {
+                  "input": [
+                    9,
+                    9,
+                    0.99,
+                    -0.0016,
+                    -0.0016,
+                    70,
+                    0.98,
+                    0.5
+                  ],
+                  "margin": 0.026587633344735462,
+                  "reference": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "value": 1.6265876333447356
+                },
+                "cutoff": {
+                  "input": [
+                    0,
+                    0,
+                    0.99,
+                    -0.0016,
+                    -0.0016,
+                    70,
+                    0.98,
+                    0.5
+                  ],
+                  "margin": 3.428913339205593,
+                  "reference": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "value": 171.5710866607944
+                },
+                "gain": {
+                  "input": [
+                    8,
+                    8,
+                    0.99,
+                    -0.0016,
+                    -0.0016,
+                    70,
+                    0.98,
+                    2
+                  ],
+                  "margin": 0.04380111605561332,
+                  "reference": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "value": -2.136198883944387
+                }
+              }
+            },
+            {
+              "causes": {
+                "bias": 0,
+                "cutoff": 0,
+                "gain": 0
+              },
+              "failed": 0,
+              "rail_crossings": 0,
+              "samples": 2097152,
+              "worst": {
+                "bias": {
+                  "input": [
+                    9,
+                    9,
+                    0.99,
+                    -0.0016,
+                    -0.0016,
+                    70,
+                    0.98,
+                    0.5
+                  ],
+                  "margin": 0.018767070395400154,
+                  "reference": [
+                    -1,
+                    -1,
+                    -1,
+                    -1,
+                    1
+                  ],
+                  "value": 1.6187670703954002
+                },
+                "cutoff": {
+                  "input": [
+                    0,
+                    0,
+                    0.99,
+                    -0.0016,
+                    -0.0016,
+                    70,
+                    0.98,
+                    0.5
+                  ],
+                  "margin": 3.428913339205593,
+                  "reference": [
+                    -1,
+                    -1,
+                    -1,
+                    -1,
+                    -1
+                  ],
+                  "value": 171.5710866607944
+                },
+                "gain": {
+                  "input": [
+                    8,
+                    8,
+                    0.99,
+                    -0.0016,
+                    -0.0016,
+                    70,
+                    0.98,
+                    2
+                  ],
+                  "margin": 0.04380111605561332,
+                  "reference": [
+                    -1,
+                    -1,
+                    -1,
+                    -1,
+                    -1
+                  ],
+                  "value": -2.136198883944387
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "assembly": "examples/assembly/mcu.json",
+  "job": "output/v0.12.0/jobs/probe-stm32",
+  "serial": "virtual-01",
+  "lot": "synthetic-A",
+  "variant": "as-designed"
+}

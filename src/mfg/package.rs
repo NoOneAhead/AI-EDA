@@ -450,7 +450,7 @@ pub fn verify(dir: &Path) -> Res<Value> {
         serde_json::from_str(&read("manifest.json")?).map_err(|_| "E_MANIFEST")?;
     if matches!(
         supplied["engine"].as_str(),
-        Some("0.11.0" | "0.12.0" | "0.13.0")
+        Some("0.11.0" | "0.12.0" | "0.13.0" | "0.14.0")
     ) {
         let mut job: Value = serde_json::from_str(&expected["job.gbrjob"]).unwrap();
         let mut manifest: Value = serde_json::from_str(&expected["manifest.json"]).unwrap();

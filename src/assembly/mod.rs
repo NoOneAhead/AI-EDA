@@ -10,6 +10,7 @@ use std::{
 };
 mod check;
 mod decision;
+pub(crate) use decision::board_change;
 mod exchange;
 mod geom;
 mod index;

@@ -1,0 +1,10 @@
+{
+  "op": "fixture",
+  "dut": "examples/experiment/edge.json",
+  "barrels_um": [
+    2800,
+    2000,
+    1400
+  ],
+  "out": "build/lab/fixture"
+}

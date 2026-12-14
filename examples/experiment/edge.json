@@ -1,0 +1,7 @@
+{
+  "assembly": "examples/assembly/edge.json",
+  "job": "output/v0.12.0/jobs/edge-100",
+  "serial": "virtual-01",
+  "lot": "synthetic-A",
+  "variant": "as-designed"
+}

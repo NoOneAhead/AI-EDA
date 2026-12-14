@@ -1,0 +1,7 @@
+{
+  "assembly": "examples/assembly/adc.json",
+  "job": "output/v0.12.0/jobs/adc-4",
+  "serial": "virtual-01",
+  "lot": "synthetic-A",
+  "variant": "as-designed"
+}

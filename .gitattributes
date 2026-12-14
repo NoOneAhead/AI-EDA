@@ -2,6 +2,8 @@
 *.png binary
 *.pdf binary
 *.glb binary
+*.f64 binary
+*.bin binary
 *.stl binary
 
 # Export manifests hash the original bytes, including CRLF in assembly CSVs.

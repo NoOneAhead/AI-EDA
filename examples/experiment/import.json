@@ -1,0 +1,96 @@
+{
+  "op": "import",
+  "dut": "examples/experiment/edge.json",
+  "file": "examples/experiment/synthetic.csv",
+  "format": "csv",
+  "instrument": {
+    "id": "offline-source",
+    "calibration": "none"
+  },
+  "rate_hz": 1000,
+  "bandwidth_hz": 200,
+  "trigger": "free",
+  "acquired_at": "synthetic-t0",
+  "evidence_source": "synthetic_fault",
+  "conditions": {
+    "stimulus": "frozen DC",
+    "bias_v": 1.65,
+    "supply_v": 5,
+    "source_ohm": 10,
+    "load_ohm": 100000,
+    "reference": "GND",
+    "temp_c": 25,
+    "probe_load": "ideal",
+    "window_s": [
+      0,
+      0.007
+    ],
+    "model_scope": "nominal linear DC"
+  },
+  "channels": [
+    {
+      "id": "VIN",
+      "net": "VIN",
+      "unit": "V",
+      "sigma": 0.001,
+      "range": 6,
+      "low": 0,
+      "high": 5
+    },
+    {
+      "id": "GND",
+      "net": "GND",
+      "unit": "V",
+      "sigma": 0.001,
+      "range": 6,
+      "low": 0,
+      "high": 5
+    },
+    {
+      "id": "VCC",
+      "net": "VCC",
+      "unit": "V",
+      "sigma": 0.001,
+      "range": 6,
+      "low": 0,
+      "high": 5
+    },
+    {
+      "id": "VREF",
+      "net": "VREF",
+      "unit": "V",
+      "sigma": 0.001,
+      "range": 6,
+      "low": 0,
+      "high": 5
+    },
+    {
+      "id": "IN",
+      "net": "IN",
+      "unit": "V",
+      "sigma": 0.001,
+      "range": 6,
+      "low": 0,
+      "high": 5
+    },
+    {
+      "id": "REF",
+      "net": "REF",
+      "unit": "V",
+      "sigma": 0.001,
+      "range": 6,
+      "low": 0,
+      "high": 5
+    },
+    {
+      "id": "OUT",
+      "net": "OUT",
+      "unit": "V",
+      "sigma": 0.001,
+      "range": 6,
+      "low": 0,
+      "high": 5
+    }
+  ],
+  "out": "build/lab/samples"
+}

@@ -150,6 +150,13 @@ pub(crate) fn api(q: &Value) -> Res<Value> {
     diff::select(review, q)
 }
 
+/// Verify job locks and all CAM hashes before binding laboratory channels.
+pub(crate) fn laboratory(base: &Value) -> Res<Value> {
+    let p = source::load(base, &json!({}))?;
+    Ok(
+        json!({"revision":p.key(),"version":p.version,"input":p.input,"trace":p.spec["trace"],"stress":p.evidence["analysis"]["intent"]["stress"],"metrics":p.evidence["metrics"],"board":p.fields}),
+    )
+}
 pub(crate) fn stage3(out: &Path) -> Res<PathBuf> {
     archive::stage(out)
 }

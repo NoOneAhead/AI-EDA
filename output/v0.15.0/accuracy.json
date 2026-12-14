@@ -1,0 +1,6155 @@
+{
+  "diagnosis": [
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "continuity"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "wrong_r",
+          "contact",
+          "healthy"
+        ]
+      },
+      "fault": "wrong_r",
+      "fixed": {
+        "alarm": true,
+        "next": "continuity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "wrong_r",
+          "contact",
+          "healthy"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "wrong_r",
+          "contact",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": "continuity",
+        "order": [
+          "probe",
+          "c_feedback",
+          "load",
+          "r_feedback",
+          "slope",
+          "input",
+          "bias",
+          "vref"
+        ],
+        "status": "unknown",
+        "top": [
+          "wrong_r",
+          "contact",
+          "healthy"
+        ]
+      },
+      "severity": 0.8
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "continuity"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "wrong_r",
+          "contact",
+          "offset"
+        ]
+      },
+      "fault": "wrong_r",
+      "fixed": {
+        "alarm": true,
+        "next": "continuity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "contact",
+          "wrong_r",
+          "offset"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "wrong_r",
+          "contact",
+          "offset"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "vref",
+          "r_in"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "wrong_r",
+          "attenuation",
+          "contact"
+        ]
+      },
+      "severity": 1
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "continuity"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "wrong_r",
+          "contact",
+          "healthy"
+        ]
+      },
+      "fault": "wrong_r",
+      "fixed": {
+        "alarm": true,
+        "next": "continuity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "contact",
+          "wrong_r",
+          "healthy"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "wrong_r",
+          "contact",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": "continuity",
+        "order": [
+          "ref",
+          "vin",
+          "fc",
+          "gain",
+          "input",
+          "unit",
+          "rate",
+          "vcc"
+        ],
+        "status": "unknown",
+        "top": [
+          "contact",
+          "wrong_r",
+          "healthy"
+        ]
+      },
+      "severity": 1.2
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "continuity"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "wrong_r",
+          "contact",
+          "healthy"
+        ]
+      },
+      "fault": "wrong_r",
+      "fixed": {
+        "alarm": true,
+        "next": "continuity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "contact",
+          "wrong_r",
+          "healthy"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "wrong_r",
+          "contact",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": "continuity",
+        "order": [
+          "ref",
+          "input",
+          "slope",
+          "rate",
+          "channel",
+          "identity",
+          "vref",
+          "load"
+        ],
+        "status": "unknown",
+        "top": [
+          "contact",
+          "wrong_r",
+          "attenuation"
+        ]
+      },
+      "severity": 1.5
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate",
+          "fc",
+          "c_feedback"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "wrong_c",
+          "parasitic",
+          "wrong_part"
+        ]
+      },
+      "fault": "wrong_c",
+      "fixed": {
+        "alarm": true,
+        "next": "c_feedback",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "parasitic",
+          "wrong_c",
+          "wrong_part"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "wrong_c",
+          "parasitic",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": false,
+        "next": "bias",
+        "order": [
+          "identity",
+          "r_feedback",
+          "vcc",
+          "r_in",
+          "gain",
+          "probe",
+          "vin",
+          "input"
+        ],
+        "status": "unknown",
+        "top": [
+          "healthy",
+          "load",
+          "missing"
+        ]
+      },
+      "severity": 0.8
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate",
+          "fc",
+          "c_feedback"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "wrong_c",
+          "parasitic",
+          "wrong_part"
+        ]
+      },
+      "fault": "wrong_c",
+      "fixed": {
+        "alarm": true,
+        "next": "c_feedback",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "parasitic",
+          "wrong_c",
+          "wrong_part"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "wrong_c",
+          "parasitic",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "input",
+          "c_feedback"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "wrong_c",
+          "attenuation",
+          "contact"
+        ]
+      },
+      "severity": 1
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate",
+          "fc",
+          "c_feedback"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "wrong_c",
+          "parasitic",
+          "wrong_part"
+        ]
+      },
+      "fault": "wrong_c",
+      "fixed": {
+        "alarm": true,
+        "next": "c_feedback",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "parasitic",
+          "wrong_c",
+          "wrong_part"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "wrong_c",
+          "parasitic",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": false,
+        "next": "identity",
+        "order": [
+          "r_feedback",
+          "probe",
+          "r_in",
+          "vref",
+          "slope",
+          "load",
+          "channel",
+          "unit"
+        ],
+        "status": "unknown",
+        "top": [
+          "healthy",
+          "missing",
+          "offset"
+        ]
+      },
+      "severity": 1.2
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate",
+          "fc",
+          "c_feedback"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "wrong_c",
+          "parasitic",
+          "wrong_part"
+        ]
+      },
+      "fault": "wrong_c",
+      "fixed": {
+        "alarm": true,
+        "next": "c_feedback",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "parasitic",
+          "wrong_c",
+          "wrong_part"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "wrong_c",
+          "parasitic",
+          "wrong_part"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "channel",
+          "load",
+          "probe",
+          "ref",
+          "input",
+          "vref",
+          "c_feedback"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "wrong_c",
+          "contact",
+          "healthy"
+        ]
+      },
+      "severity": 1.5
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate",
+          "fc"
+        ],
+        "status": "unknown",
+        "top": [
+          "missing",
+          "healthy",
+          "load"
+        ]
+      },
+      "fault": "missing",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "missing",
+          "healthy",
+          "load"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "unknown",
+        "top": [
+          "missing",
+          "healthy",
+          "offset"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "channel",
+          "r_feedback",
+          "c_feedback"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "missing",
+          "attenuation",
+          "contact"
+        ]
+      },
+      "severity": 0.8
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate",
+          "fc"
+        ],
+        "status": "unknown",
+        "top": [
+          "missing",
+          "offset",
+          "healthy"
+        ]
+      },
+      "fault": "missing",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "missing",
+          "offset",
+          "healthy"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "unknown",
+        "top": [
+          "missing",
+          "offset",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "vin",
+          "load",
+          "slope",
+          "r_feedback",
+          "c_feedback"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "missing",
+          "attenuation",
+          "healthy"
+        ]
+      },
+      "severity": 1
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate",
+          "fc"
+        ],
+        "status": "unknown",
+        "top": [
+          "missing",
+          "healthy",
+          "load"
+        ]
+      },
+      "fault": "missing",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "missing",
+          "healthy",
+          "load"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "unknown",
+        "top": [
+          "missing",
+          "healthy",
+          "offset"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "vcc",
+          "r_feedback",
+          "input",
+          "gain",
+          "fc",
+          "continuity",
+          "vref",
+          "probe"
+        ],
+        "status": "unknown",
+        "top": [
+          "missing",
+          "healthy",
+          "load"
+        ]
+      },
+      "severity": 1.2
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate",
+          "fc"
+        ],
+        "status": "unknown",
+        "top": [
+          "missing",
+          "supply",
+          "healthy"
+        ]
+      },
+      "fault": "missing",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "missing",
+          "supply",
+          "healthy"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "unknown",
+        "top": [
+          "missing",
+          "supply",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": false,
+        "next": "identity",
+        "order": [
+          "vin",
+          "vref",
+          "bias",
+          "r_in",
+          "gain",
+          "channel",
+          "r_feedback",
+          "vcc"
+        ],
+        "status": "unknown",
+        "top": [
+          "supply",
+          "healthy",
+          "load"
+        ]
+      },
+      "severity": 1.5
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "wrong_part",
+          "healthy",
+          "load"
+        ]
+      },
+      "fault": "wrong_part",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "wrong_part",
+          "healthy",
+          "load"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "wrong_part",
+          "parasitic",
+          "wrong_c"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "ref",
+          "vin",
+          "slope"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "wrong_part",
+          "attenuation",
+          "healthy"
+        ]
+      },
+      "severity": 0.8
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "wrong_part",
+          "healthy",
+          "load"
+        ]
+      },
+      "fault": "wrong_part",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "wrong_part",
+          "healthy",
+          "load"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "wrong_part",
+          "parasitic",
+          "wrong_c"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "vcc",
+          "load",
+          "ref",
+          "identity",
+          "bias",
+          "vin",
+          "fc",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "wrong_part",
+          "parasitic",
+          "wrong_c"
+        ]
+      },
+      "severity": 1
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "wrong_part",
+          "healthy",
+          "load"
+        ]
+      },
+      "fault": "wrong_part",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "wrong_part",
+          "healthy",
+          "load"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "wrong_part",
+          "parasitic",
+          "wrong_c"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": "gain",
+        "order": [
+          "identity",
+          "unit",
+          "bias",
+          "probe",
+          "load",
+          "continuity",
+          "vin",
+          "fc"
+        ],
+        "status": "unknown",
+        "top": [
+          "parasitic",
+          "wrong_c",
+          "wrong_part"
+        ]
+      },
+      "severity": 1.2
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "wrong_part",
+          "offset",
+          "healthy"
+        ]
+      },
+      "fault": "wrong_part",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "wrong_part",
+          "offset",
+          "healthy"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "wrong_part",
+          "parasitic",
+          "wrong_c"
+        ]
+      },
+      "random": {
+        "alarm": false,
+        "next": "bias",
+        "order": [
+          "load",
+          "c_feedback",
+          "input",
+          "ref",
+          "r_in",
+          "channel",
+          "rate",
+          "vin"
+        ],
+        "status": "unknown",
+        "top": [
+          "attenuation",
+          "contact",
+          "healthy"
+        ]
+      },
+      "severity": 1.5
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "open",
+          "swap",
+          "contact"
+        ]
+      },
+      "fault": "open",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "open",
+          "swap",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "open",
+          "wrong_r",
+          "contact"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "slope",
+          "fc",
+          "continuity"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "open",
+          "short",
+          "contact"
+        ]
+      },
+      "severity": 0.8
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "open",
+          "swap",
+          "contact"
+        ]
+      },
+      "fault": "open",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "open",
+          "swap",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "open",
+          "wrong_r",
+          "contact"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "probe",
+          "channel",
+          "c_feedback",
+          "fc",
+          "gain",
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "open",
+          "swap",
+          "contact"
+        ]
+      },
+      "severity": 1
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "open",
+          "swap",
+          "contact"
+        ]
+      },
+      "fault": "open",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "open",
+          "swap",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "open",
+          "wrong_r",
+          "contact"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "slope",
+          "unit",
+          "r_in"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "open",
+          "wrong_r",
+          "short"
+        ]
+      },
+      "severity": 1.2
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "open",
+          "swap",
+          "contact"
+        ]
+      },
+      "fault": "open",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "open",
+          "swap",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "open",
+          "wrong_r",
+          "contact"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "slope",
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "open",
+          "contact",
+          "wrong_r"
+        ]
+      },
+      "severity": 1.5
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "short",
+          "attenuation",
+          "contact"
+        ]
+      },
+      "fault": "short",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "short",
+          "attenuation",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "short",
+          "load",
+          "attenuation"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "vin",
+          "r_feedback",
+          "slope",
+          "probe",
+          "identity",
+          "fc",
+          "ref",
+          "continuity"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "short",
+          "open",
+          "wrong_r"
+        ]
+      },
+      "severity": 0.8
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "short",
+          "attenuation",
+          "contact"
+        ]
+      },
+      "fault": "short",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "short",
+          "attenuation",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "short",
+          "load",
+          "attenuation"
+        ]
+      },
+      "random": {
+        "alarm": false,
+        "next": "bias",
+        "order": [
+          "vcc",
+          "vref",
+          "rate",
+          "probe",
+          "vin",
+          "fc",
+          "ref",
+          "input"
+        ],
+        "status": "unknown",
+        "top": [
+          "contact",
+          "healthy",
+          "load"
+        ]
+      },
+      "severity": 1
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "short",
+          "attenuation",
+          "contact"
+        ]
+      },
+      "fault": "short",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "short",
+          "attenuation",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "short",
+          "load",
+          "attenuation"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": "bias",
+        "order": [
+          "gain",
+          "slope",
+          "c_feedback",
+          "ref",
+          "rate",
+          "vin",
+          "identity",
+          "probe"
+        ],
+        "status": "unknown",
+        "top": [
+          "open",
+          "short",
+          "contact"
+        ]
+      },
+      "severity": 1.2
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "short",
+          "attenuation",
+          "contact"
+        ]
+      },
+      "fault": "short",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "short",
+          "attenuation",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "short",
+          "load",
+          "attenuation"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "short",
+          "attenuation",
+          "contact"
+        ]
+      },
+      "severity": 1.5
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "continuity"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "contact",
+          "wrong_r",
+          "healthy"
+        ]
+      },
+      "fault": "contact",
+      "fixed": {
+        "alarm": true,
+        "next": "continuity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "wrong_r",
+          "contact",
+          "healthy"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "contact",
+          "wrong_r",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "unit",
+          "vcc",
+          "slope",
+          "continuity"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "contact",
+          "wrong_r",
+          "attenuation"
+        ]
+      },
+      "severity": 0.8
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "continuity"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "contact",
+          "wrong_r",
+          "healthy"
+        ]
+      },
+      "fault": "contact",
+      "fixed": {
+        "alarm": true,
+        "next": "continuity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "contact",
+          "wrong_r",
+          "healthy"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "contact",
+          "wrong_r",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "continuity"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "contact",
+          "attenuation",
+          "healthy"
+        ]
+      },
+      "severity": 1
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "continuity"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "contact",
+          "wrong_r",
+          "healthy"
+        ]
+      },
+      "fault": "contact",
+      "fixed": {
+        "alarm": true,
+        "next": "continuity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "contact",
+          "wrong_r",
+          "healthy"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "contact",
+          "wrong_r",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "input",
+          "unit",
+          "vcc",
+          "continuity"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "contact",
+          "attenuation",
+          "healthy"
+        ]
+      },
+      "severity": 1.2
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "continuity"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "contact",
+          "wrong_r",
+          "healthy"
+        ]
+      },
+      "fault": "contact",
+      "fixed": {
+        "alarm": true,
+        "next": "continuity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "contact",
+          "wrong_r",
+          "healthy"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "contact",
+          "wrong_r",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": "continuity",
+        "order": [
+          "c_feedback",
+          "identity",
+          "gain",
+          "channel",
+          "input",
+          "slope",
+          "unit",
+          "vin"
+        ],
+        "status": "unknown",
+        "top": [
+          "contact",
+          "wrong_r",
+          "healthy"
+        ]
+      },
+      "severity": 1.5
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "supply",
+          "offset",
+          "healthy"
+        ]
+      },
+      "fault": "supply",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "supply",
+          "offset",
+          "healthy"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "supply",
+          "offset",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "c_feedback",
+          "continuity",
+          "vref",
+          "vcc",
+          "slope",
+          "r_feedback",
+          "probe",
+          "vin"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "supply",
+          "healthy",
+          "load"
+        ]
+      },
+      "severity": 0.8
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "supply",
+          "offset",
+          "healthy"
+        ]
+      },
+      "fault": "supply",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "supply",
+          "offset",
+          "healthy"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "supply",
+          "offset",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "rate",
+          "input",
+          "vcc",
+          "ref",
+          "slope",
+          "bias",
+          "vin"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "supply",
+          "offset",
+          "healthy"
+        ]
+      },
+      "severity": 1
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "supply",
+          "offset",
+          "healthy"
+        ]
+      },
+      "fault": "supply",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "supply",
+          "offset",
+          "healthy"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "supply",
+          "offset",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": false,
+        "next": "vin",
+        "order": [
+          "identity",
+          "channel",
+          "c_feedback",
+          "gain",
+          "fc",
+          "rate",
+          "bias",
+          "unit"
+        ],
+        "status": "unknown",
+        "top": [
+          "offset",
+          "healthy",
+          "load"
+        ]
+      },
+      "severity": 1.2
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "supply",
+          "healthy",
+          "load"
+        ]
+      },
+      "fault": "supply",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "supply",
+          "healthy",
+          "load"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "supply",
+          "healthy",
+          "offset"
+        ]
+      },
+      "random": {
+        "alarm": false,
+        "next": "identity",
+        "order": [
+          "fc",
+          "bias",
+          "input",
+          "vcc",
+          "vref",
+          "load",
+          "probe",
+          "r_feedback"
+        ],
+        "status": "unknown",
+        "top": [
+          "contact",
+          "wrong_r",
+          "healthy"
+        ]
+      },
+      "severity": 1.5
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "offset",
+          "contact"
+        ]
+      },
+      "fault": "reference",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "offset",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "offset",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "vin",
+          "c_feedback",
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "offset",
+          "contact"
+        ]
+      },
+      "severity": 0.8
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "offset",
+          "contact"
+        ]
+      },
+      "fault": "reference",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "offset",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "offset",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "r_feedback",
+          "rate",
+          "continuity",
+          "vcc",
+          "fc",
+          "ref"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "attenuation",
+          "healthy"
+        ]
+      },
+      "severity": 1
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "offset",
+          "contact"
+        ]
+      },
+      "fault": "reference",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "offset",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "offset",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "c_feedback",
+          "gain",
+          "channel",
+          "fc",
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "offset",
+          "healthy"
+        ]
+      },
+      "severity": 1.2
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "offset",
+          "contact"
+        ]
+      },
+      "fault": "reference",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "offset",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "offset",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "rate",
+          "slope",
+          "gain",
+          "c_feedback",
+          "continuity",
+          "ref"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "healthy",
+          "load"
+        ]
+      },
+      "severity": 1.5
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "unknown",
+        "top": [
+          "reference",
+          "offset",
+          "contact"
+        ]
+      },
+      "fault": "offset",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "offset",
+          "reference",
+          "healthy"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "offset",
+          "reference",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "probe",
+          "r_feedback",
+          "load",
+          "vcc",
+          "unit",
+          "bias",
+          "fc",
+          "gain"
+        ],
+        "status": "unknown",
+        "top": [
+          "reference",
+          "offset",
+          "healthy"
+        ]
+      },
+      "severity": 0.8
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "vref"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "offset",
+          "reference",
+          "contact"
+        ]
+      },
+      "fault": "offset",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "offset",
+          "reference",
+          "healthy"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "offset",
+          "reference",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": "vref",
+        "order": [
+          "channel",
+          "bias",
+          "rate",
+          "c_feedback",
+          "probe",
+          "load",
+          "fc",
+          "r_feedback"
+        ],
+        "status": "unknown",
+        "top": [
+          "offset",
+          "reference",
+          "contact"
+        ]
+      },
+      "severity": 1
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "vref"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "offset",
+          "reference",
+          "contact"
+        ]
+      },
+      "fault": "offset",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "offset",
+          "reference",
+          "healthy"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "offset",
+          "reference",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": false,
+        "next": "bias",
+        "order": [
+          "r_feedback",
+          "rate",
+          "vref",
+          "channel",
+          "continuity",
+          "vcc",
+          "ref",
+          "unit"
+        ],
+        "status": "unknown",
+        "top": [
+          "attenuation",
+          "healthy",
+          "load"
+        ]
+      },
+      "severity": 1.2
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "vref"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "offset",
+          "reference",
+          "contact"
+        ]
+      },
+      "fault": "offset",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "offset",
+          "reference",
+          "healthy"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "offset",
+          "reference",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "vcc",
+          "fc",
+          "rate",
+          "unit",
+          "channel",
+          "r_in",
+          "ref",
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "offset",
+          "reference",
+          "contact"
+        ]
+      },
+      "severity": 1.5
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate",
+          "fc",
+          "load"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "load",
+          "healthy",
+          "parasitic"
+        ]
+      },
+      "fault": "load",
+      "fixed": {
+        "alarm": false,
+        "next": "identity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "healthy",
+          "load",
+          "revision"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "load",
+          "healthy",
+          "parasitic"
+        ]
+      },
+      "random": {
+        "alarm": false,
+        "next": "bias",
+        "order": [
+          "identity",
+          "probe",
+          "vcc",
+          "continuity",
+          "fc",
+          "input",
+          "gain",
+          "rate"
+        ],
+        "status": "unknown",
+        "top": [
+          "healthy",
+          "load",
+          "offset"
+        ]
+      },
+      "severity": 0.8
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate",
+          "fc",
+          "load"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "load",
+          "healthy",
+          "offset"
+        ]
+      },
+      "fault": "load",
+      "fixed": {
+        "alarm": false,
+        "next": "identity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "healthy",
+          "load",
+          "revision"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "load",
+          "healthy",
+          "offset"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "slope",
+          "unit",
+          "load"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "load",
+          "short",
+          "attenuation"
+        ]
+      },
+      "severity": 1
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate",
+          "fc",
+          "load"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "load",
+          "healthy",
+          "offset"
+        ]
+      },
+      "fault": "load",
+      "fixed": {
+        "alarm": false,
+        "next": "identity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "healthy",
+          "load",
+          "revision"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "load",
+          "healthy",
+          "offset"
+        ]
+      },
+      "random": {
+        "alarm": false,
+        "next": "bias",
+        "order": [
+          "continuity",
+          "identity",
+          "rate",
+          "channel",
+          "unit",
+          "fc",
+          "probe",
+          "vcc"
+        ],
+        "status": "unknown",
+        "top": [
+          "healthy",
+          "load",
+          "offset"
+        ]
+      },
+      "severity": 1.2
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate",
+          "fc",
+          "load"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "load",
+          "healthy",
+          "offset"
+        ]
+      },
+      "fault": "load",
+      "fixed": {
+        "alarm": false,
+        "next": "identity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "healthy",
+          "load",
+          "revision"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "load",
+          "healthy",
+          "offset"
+        ]
+      },
+      "random": {
+        "alarm": false,
+        "next": "bias",
+        "order": [
+          "c_feedback",
+          "r_in",
+          "identity",
+          "continuity",
+          "r_feedback",
+          "vcc",
+          "ref",
+          "slope"
+        ],
+        "status": "unknown",
+        "top": [
+          "attenuation",
+          "healthy",
+          "load"
+        ]
+      },
+      "severity": 1.5
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate",
+          "fc",
+          "c_feedback"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "parasitic",
+          "wrong_c",
+          "wrong_part"
+        ]
+      },
+      "fault": "parasitic",
+      "fixed": {
+        "alarm": true,
+        "next": "c_feedback",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "parasitic",
+          "wrong_c",
+          "wrong_part"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "parasitic",
+          "wrong_c",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": "c_feedback",
+        "order": [
+          "probe",
+          "slope",
+          "r_feedback",
+          "rate",
+          "fc",
+          "vin",
+          "vcc",
+          "bias"
+        ],
+        "status": "unknown",
+        "top": [
+          "parasitic",
+          "wrong_c",
+          "healthy"
+        ]
+      },
+      "severity": 0.8
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate",
+          "fc",
+          "c_feedback"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "parasitic",
+          "wrong_c",
+          "wrong_part"
+        ]
+      },
+      "fault": "parasitic",
+      "fixed": {
+        "alarm": true,
+        "next": "c_feedback",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "parasitic",
+          "wrong_c",
+          "wrong_part"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "parasitic",
+          "wrong_c",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": false,
+        "next": "identity",
+        "order": [
+          "r_feedback",
+          "gain",
+          "rate",
+          "slope",
+          "vcc",
+          "input",
+          "ref",
+          "continuity"
+        ],
+        "status": "unknown",
+        "top": [
+          "reference",
+          "healthy",
+          "load"
+        ]
+      },
+      "severity": 1
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate",
+          "fc",
+          "c_feedback"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "parasitic",
+          "wrong_c",
+          "wrong_part"
+        ]
+      },
+      "fault": "parasitic",
+      "fixed": {
+        "alarm": true,
+        "next": "c_feedback",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "parasitic",
+          "wrong_c",
+          "wrong_part"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "parasitic",
+          "wrong_c",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": false,
+        "next": "gain",
+        "order": [
+          "ref",
+          "input",
+          "vcc",
+          "r_feedback",
+          "vin",
+          "probe",
+          "load",
+          "identity"
+        ],
+        "status": "unknown",
+        "top": [
+          "contact",
+          "healthy",
+          "missing"
+        ]
+      },
+      "severity": 1.2
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate",
+          "fc",
+          "c_feedback"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "parasitic",
+          "wrong_c",
+          "wrong_part"
+        ]
+      },
+      "fault": "parasitic",
+      "fixed": {
+        "alarm": true,
+        "next": "c_feedback",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "parasitic",
+          "wrong_c",
+          "wrong_part"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "parasitic",
+          "wrong_c",
+          "wrong_part"
+        ]
+      },
+      "random": {
+        "alarm": false,
+        "next": "identity",
+        "order": [
+          "c_feedback",
+          "vin",
+          "slope",
+          "load",
+          "vref",
+          "bias",
+          "vcc",
+          "continuity"
+        ],
+        "status": "unknown",
+        "top": [
+          "healthy",
+          "parasitic",
+          "revision"
+        ]
+      },
+      "severity": 1.5
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "attenuation",
+          "short",
+          "contact"
+        ]
+      },
+      "fault": "attenuation",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "attenuation",
+          "short",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "attenuation",
+          "swap",
+          "contact"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "unit",
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "attenuation",
+          "short",
+          "contact"
+        ]
+      },
+      "severity": 0.8
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "attenuation",
+          "short",
+          "contact"
+        ]
+      },
+      "fault": "attenuation",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "attenuation",
+          "short",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "attenuation",
+          "swap",
+          "contact"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "r_in",
+          "probe"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "attenuation",
+          "contact",
+          "healthy"
+        ]
+      },
+      "severity": 1
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "attenuation",
+          "short",
+          "contact"
+        ]
+      },
+      "fault": "attenuation",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "attenuation",
+          "short",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "attenuation",
+          "swap",
+          "contact"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "rate",
+          "r_in",
+          "fc",
+          "vcc",
+          "load",
+          "vref",
+          "channel",
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "attenuation",
+          "contact",
+          "healthy"
+        ]
+      },
+      "severity": 1.2
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "attenuation",
+          "short",
+          "contact"
+        ]
+      },
+      "fault": "attenuation",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "attenuation",
+          "short",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "attenuation",
+          "swap",
+          "contact"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "attenuation",
+          "open",
+          "short"
+        ]
+      },
+      "severity": 1.5
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "swap",
+          "open",
+          "contact"
+        ]
+      },
+      "fault": "swap",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "swap",
+          "open",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "swap",
+          "contact",
+          "wrong_r"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "slope",
+          "identity",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "swap",
+          "attenuation",
+          "contact"
+        ]
+      },
+      "severity": 0.8
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "swap",
+          "open",
+          "contact"
+        ]
+      },
+      "fault": "swap",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "swap",
+          "open",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "swap",
+          "contact",
+          "wrong_r"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "load",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "swap",
+          "attenuation",
+          "open"
+        ]
+      },
+      "severity": 1
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "swap",
+          "open",
+          "contact"
+        ]
+      },
+      "fault": "swap",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "swap",
+          "open",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "swap",
+          "contact",
+          "wrong_r"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "r_feedback",
+          "bias",
+          "load",
+          "vin",
+          "channel"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "swap",
+          "contact",
+          "healthy"
+        ]
+      },
+      "severity": 1.2
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "swap",
+          "open",
+          "contact"
+        ]
+      },
+      "fault": "swap",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "swap",
+          "open",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "swap",
+          "contact",
+          "wrong_r"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "c_feedback",
+          "input",
+          "vin",
+          "load",
+          "vcc",
+          "bias",
+          "ref",
+          "gain"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "swap",
+          "open",
+          "contact"
+        ]
+      },
+      "severity": 1.5
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "undersample",
+          "offset",
+          "healthy"
+        ]
+      },
+      "fault": "undersample",
+      "fixed": {
+        "alarm": false,
+        "next": "identity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "offset",
+          "healthy",
+          "load"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "undersample",
+          "offset",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "slope",
+          "load",
+          "ref",
+          "gain",
+          "r_in",
+          "rate"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "undersample",
+          "healthy",
+          "missing"
+        ]
+      },
+      "severity": 0.8
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "undersample",
+          "offset",
+          "healthy"
+        ]
+      },
+      "fault": "undersample",
+      "fixed": {
+        "alarm": false,
+        "next": "identity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "offset",
+          "healthy",
+          "load"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "undersample",
+          "offset",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": false,
+        "next": "rate",
+        "order": [
+          "r_feedback",
+          "ref",
+          "load",
+          "slope",
+          "vin",
+          "bias",
+          "channel",
+          "identity"
+        ],
+        "status": "unknown",
+        "top": [
+          "offset",
+          "healthy",
+          "missing"
+        ]
+      },
+      "severity": 1
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "undersample",
+          "healthy",
+          "load"
+        ]
+      },
+      "fault": "undersample",
+      "fixed": {
+        "alarm": false,
+        "next": "identity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "healthy",
+          "load",
+          "revision"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "undersample",
+          "healthy",
+          "offset"
+        ]
+      },
+      "random": {
+        "alarm": false,
+        "next": "channel",
+        "order": [
+          "slope",
+          "bias",
+          "r_feedback",
+          "vin",
+          "vref",
+          "identity",
+          "load",
+          "continuity"
+        ],
+        "status": "unknown",
+        "top": [
+          "healthy",
+          "missing",
+          "parasitic"
+        ]
+      },
+      "severity": 1.2
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "undersample",
+          "healthy",
+          "load"
+        ]
+      },
+      "fault": "undersample",
+      "fixed": {
+        "alarm": false,
+        "next": "identity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "healthy",
+          "load",
+          "revision"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "undersample",
+          "healthy",
+          "offset"
+        ]
+      },
+      "random": {
+        "alarm": false,
+        "next": "identity",
+        "order": [
+          "vref",
+          "r_in",
+          "load",
+          "fc",
+          "ref",
+          "unit",
+          "channel",
+          "c_feedback"
+        ],
+        "status": "unknown",
+        "top": [
+          "attenuation",
+          "contact",
+          "healthy"
+        ]
+      },
+      "severity": 1.5
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "unknown",
+        "top": [
+          "units",
+          "reference",
+          "offset"
+        ]
+      },
+      "fault": "units",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "units",
+          "reference",
+          "wrong_part"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "unknown",
+        "top": [
+          "units",
+          "reference",
+          "wrong_part"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "slope",
+          "unit"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "units",
+          "attenuation",
+          "healthy"
+        ]
+      },
+      "severity": 0.8
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "unknown",
+        "top": [
+          "units",
+          "reference",
+          "offset"
+        ]
+      },
+      "fault": "units",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "units",
+          "reference",
+          "wrong_part"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "unknown",
+        "top": [
+          "units",
+          "reference",
+          "wrong_part"
+        ]
+      },
+      "random": {
+        "alarm": false,
+        "next": "unit",
+        "order": [
+          "vref",
+          "input",
+          "probe",
+          "vin",
+          "vcc",
+          "slope",
+          "r_feedback",
+          "c_feedback"
+        ],
+        "status": "unknown",
+        "top": [
+          "healthy",
+          "load",
+          "offset"
+        ]
+      },
+      "severity": 1
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "unknown",
+        "top": [
+          "units",
+          "reference",
+          "offset"
+        ]
+      },
+      "fault": "units",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "units",
+          "reference",
+          "wrong_part"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "unknown",
+        "top": [
+          "units",
+          "reference",
+          "wrong_part"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "input",
+          "ref",
+          "r_feedback",
+          "vref",
+          "slope",
+          "rate",
+          "continuity",
+          "bias"
+        ],
+        "status": "unknown",
+        "top": [
+          "units",
+          "reference",
+          "offset"
+        ]
+      },
+      "severity": 1.2
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "unknown",
+        "top": [
+          "units",
+          "reference",
+          "offset"
+        ]
+      },
+      "fault": "units",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "units",
+          "reference",
+          "wrong_part"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "unknown",
+        "top": [
+          "units",
+          "reference",
+          "wrong_part"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "slope",
+          "rate",
+          "bias",
+          "identity",
+          "vref",
+          "input",
+          "ref",
+          "r_feedback"
+        ],
+        "status": "unknown",
+        "top": [
+          "units",
+          "reference",
+          "offset"
+        ]
+      },
+      "severity": 1.5
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "revision",
+          "healthy",
+          "load"
+        ]
+      },
+      "fault": "revision",
+      "fixed": {
+        "alarm": false,
+        "next": "identity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "healthy",
+          "load",
+          "revision"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "revision",
+          "healthy",
+          "offset"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "r_in",
+          "identity"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "revision",
+          "attenuation",
+          "contact"
+        ]
+      },
+      "severity": 0.8
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "revision",
+          "offset",
+          "healthy"
+        ]
+      },
+      "fault": "revision",
+      "fixed": {
+        "alarm": false,
+        "next": "identity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "offset",
+          "healthy",
+          "load"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "revision",
+          "offset",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "r_feedback",
+          "gain",
+          "identity"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "revision",
+          "healthy",
+          "load"
+        ]
+      },
+      "severity": 1
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "revision",
+          "offset",
+          "healthy"
+        ]
+      },
+      "fault": "revision",
+      "fixed": {
+        "alarm": false,
+        "next": "identity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "offset",
+          "healthy",
+          "load"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "revision",
+          "offset",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "vin",
+          "continuity",
+          "r_feedback",
+          "rate",
+          "fc",
+          "ref",
+          "unit",
+          "identity"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "revision",
+          "attenuation",
+          "healthy"
+        ]
+      },
+      "severity": 1.2
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias",
+          "gain",
+          "identity"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "revision",
+          "offset",
+          "healthy"
+        ]
+      },
+      "fault": "revision",
+      "fixed": {
+        "alarm": false,
+        "next": "identity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "offset",
+          "healthy",
+          "load"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "hypothesis",
+        "top": [
+          "revision",
+          "offset",
+          "healthy"
+        ]
+      },
+      "random": {
+        "alarm": false,
+        "next": "identity",
+        "order": [
+          "r_in",
+          "fc",
+          "gain",
+          "ref",
+          "channel",
+          "vin",
+          "input",
+          "slope"
+        ],
+        "status": "unknown",
+        "top": [
+          "healthy",
+          "load",
+          "offset"
+        ]
+      },
+      "severity": 1.5
+    },
+    {
+      "active": {
+        "alarm": false,
+        "next": "r_feedback",
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate",
+          "fc",
+          "load",
+          "r_in"
+        ],
+        "status": "unknown",
+        "top": [
+          "healthy",
+          "offset",
+          "parasitic"
+        ]
+      },
+      "fault": "healthy",
+      "fixed": {
+        "alarm": false,
+        "next": "identity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "healthy",
+          "load",
+          "revision"
+        ]
+      },
+      "full": {
+        "alarm": false,
+        "next": null,
+        "status": "unknown",
+        "top": [
+          "healthy",
+          "offset",
+          "parasitic"
+        ]
+      },
+      "random": {
+        "alarm": false,
+        "next": "bias",
+        "order": [
+          "channel",
+          "unit",
+          "input",
+          "fc",
+          "r_in",
+          "vcc",
+          "vin",
+          "identity"
+        ],
+        "status": "unknown",
+        "top": [
+          "attenuation",
+          "contact",
+          "healthy"
+        ]
+      },
+      "severity": 0.8
+    },
+    {
+      "active": {
+        "alarm": false,
+        "next": "r_feedback",
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate",
+          "fc",
+          "load",
+          "r_in"
+        ],
+        "status": "unknown",
+        "top": [
+          "healthy",
+          "offset",
+          "parasitic"
+        ]
+      },
+      "fault": "healthy",
+      "fixed": {
+        "alarm": false,
+        "next": "identity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "healthy",
+          "load",
+          "revision"
+        ]
+      },
+      "full": {
+        "alarm": false,
+        "next": null,
+        "status": "unknown",
+        "top": [
+          "healthy",
+          "offset",
+          "parasitic"
+        ]
+      },
+      "random": {
+        "alarm": false,
+        "next": "bias",
+        "order": [
+          "r_feedback",
+          "fc",
+          "rate",
+          "vref",
+          "channel",
+          "vcc",
+          "c_feedback",
+          "continuity"
+        ],
+        "status": "unknown",
+        "top": [
+          "attenuation",
+          "healthy",
+          "load"
+        ]
+      },
+      "severity": 1
+    },
+    {
+      "active": {
+        "alarm": false,
+        "next": "r_feedback",
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate",
+          "fc",
+          "load",
+          "r_in"
+        ],
+        "status": "unknown",
+        "top": [
+          "offset",
+          "healthy",
+          "supply"
+        ]
+      },
+      "fault": "healthy",
+      "fixed": {
+        "alarm": false,
+        "next": "identity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "offset",
+          "healthy",
+          "load"
+        ]
+      },
+      "full": {
+        "alarm": false,
+        "next": null,
+        "status": "unknown",
+        "top": [
+          "offset",
+          "healthy",
+          "supply"
+        ]
+      },
+      "random": {
+        "alarm": false,
+        "next": "vin",
+        "order": [
+          "identity",
+          "r_in",
+          "r_feedback",
+          "load",
+          "bias",
+          "vcc",
+          "gain",
+          "fc"
+        ],
+        "status": "unknown",
+        "top": [
+          "offset",
+          "healthy",
+          "supply"
+        ]
+      },
+      "severity": 1.2
+    },
+    {
+      "active": {
+        "alarm": false,
+        "next": "r_feedback",
+        "order": [
+          "bias",
+          "gain",
+          "identity",
+          "vin",
+          "rate",
+          "fc",
+          "load",
+          "r_in"
+        ],
+        "status": "unknown",
+        "top": [
+          "offset",
+          "healthy",
+          "parasitic"
+        ]
+      },
+      "fault": "healthy",
+      "fixed": {
+        "alarm": false,
+        "next": "identity",
+        "order": [
+          "bias",
+          "gain",
+          "fc",
+          "vref",
+          "vin",
+          "vcc",
+          "input",
+          "ref"
+        ],
+        "status": "unknown",
+        "top": [
+          "offset",
+          "healthy",
+          "load"
+        ]
+      },
+      "full": {
+        "alarm": false,
+        "next": null,
+        "status": "unknown",
+        "top": [
+          "offset",
+          "healthy",
+          "parasitic"
+        ]
+      },
+      "random": {
+        "alarm": false,
+        "next": "channel",
+        "order": [
+          "bias",
+          "identity",
+          "unit",
+          "c_feedback",
+          "probe",
+          "ref",
+          "continuity",
+          "load"
+        ],
+        "status": "unknown",
+        "top": [
+          "offset",
+          "wrong_r",
+          "wrong_part"
+        ]
+      },
+      "severity": 1.5
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "offset",
+          "contact"
+        ]
+      },
+      "fault": "multiple",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "offset",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "unknown",
+        "top": [
+          "wrong_r",
+          "reference",
+          "contact"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "input",
+          "rate",
+          "identity",
+          "ref"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "attenuation",
+          "contact"
+        ]
+      },
+      "severity": 0.8
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "offset",
+          "contact"
+        ]
+      },
+      "fault": "multiple",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "offset",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "unknown",
+        "top": [
+          "wrong_r",
+          "reference",
+          "contact"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "rate",
+          "unit",
+          "ref"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "attenuation",
+          "contact"
+        ]
+      },
+      "severity": 1
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "offset",
+          "contact"
+        ]
+      },
+      "fault": "multiple",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "offset",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "unknown",
+        "top": [
+          "wrong_r",
+          "reference",
+          "contact"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": "continuity",
+        "order": [
+          "slope",
+          "vin",
+          "rate",
+          "r_feedback",
+          "channel",
+          "load",
+          "vref",
+          "probe"
+        ],
+        "status": "unknown",
+        "top": [
+          "contact",
+          "wrong_r",
+          "reference"
+        ]
+      },
+      "severity": 1.2
+    },
+    {
+      "active": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "offset",
+          "contact"
+        ]
+      },
+      "fault": "multiple",
+      "fixed": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "offset",
+          "contact"
+        ]
+      },
+      "full": {
+        "alarm": true,
+        "next": null,
+        "status": "unknown",
+        "top": [
+          "wrong_r",
+          "reference",
+          "contact"
+        ]
+      },
+      "random": {
+        "alarm": true,
+        "next": null,
+        "order": [
+          "probe",
+          "bias"
+        ],
+        "status": "hypothesis",
+        "top": [
+          "reference",
+          "offset",
+          "contact"
+        ]
+      },
+      "severity": 1.5
+    }
+  ],
+  "evidence_source": "synthetic",
+  "fits": [
+    {
+      "after": 42.53602782828132,
+      "before": 3727.990814936233,
+      "estimate": [
+        40444.92628582303
+      ],
+      "max_relative": 0.0006166819847359672,
+      "model": "ohm",
+      "passed": true,
+      "scale": 0.86,
+      "status": "holdout_pass",
+      "truth": [
+        40420.0
+      ],
+      "wrong_accepted": false,
+      "z": 1.0523510101009728
+    },
+    {
+      "after": 51.20450829680679,
+      "before": 1329.7957004151713,
+      "estimate": [
+        44664.84121937968
+      ],
+      "max_relative": 0.00033239013168384623,
+      "model": "ohm",
+      "passed": true,
+      "scale": 0.95,
+      "status": "holdout_pass",
+      "truth": [
+        44650.0
+      ],
+      "wrong_accepted": false,
+      "z": 1.1467974982487525
+    },
+    {
+      "after": 63.871379717198806,
+      "before": 1337.4809149117564,
+      "estimate": [
+        49349.623770383354
+      ],
+      "max_relative": 7.623700438608161e-06,
+      "model": "ohm",
+      "passed": true,
+      "scale": 1.05,
+      "status": "holdout_pass",
+      "truth": [
+        49350.0
+      ],
+      "wrong_accepted": false,
+      "z": 1.294252881807473
+    },
+    {
+      "after": 39.98842755401936,
+      "before": 3761.8971713003084,
+      "estimate": [
+        53586.666979101465
+      ],
+      "max_relative": 0.00012443036770193316,
+      "model": "ohm",
+      "passed": true,
+      "scale": 1.14,
+      "status": "holdout_pass",
+      "truth": [
+        53579.99999999999
+      ],
+      "wrong_accepted": false,
+      "z": 0.7463312346774797
+    },
+    {
+      "after": 0.00042447095418756125,
+      "before": 0.040781874588548137,
+      "estimate": [
+        8.605485084290187e-09
+      ],
+      "max_relative": 0.0006378004988589758,
+      "model": "capacitance",
+      "passed": true,
+      "scale": 0.86,
+      "status": "holdout_pass",
+      "truth": [
+        8.6e-09
+      ],
+      "wrong_accepted": false,
+      "z": 1.4149031806252044
+    },
+    {
+      "after": 0.00020839536397459333,
+      "before": 0.014248303874708011,
+      "estimate": [
+        9.499325939276474e-09
+      ],
+      "max_relative": 7.095376037113965e-05,
+      "model": "capacitance",
+      "passed": true,
+      "scale": 0.95,
+      "status": "holdout_pass",
+      "truth": [
+        9.499999999999999e-09
+      ],
+      "wrong_accepted": false,
+      "z": 0.6946512132486445
+    },
+    {
+      "after": 0.00029658244206710123,
+      "before": 0.013721523451823465,
+      "estimate": [
+        1.0502591981070717e-08
+      ],
+      "max_relative": 0.0002468553400680751,
+      "model": "capacitance",
+      "passed": true,
+      "scale": 1.05,
+      "status": "holdout_pass",
+      "truth": [
+        1.0500000000000001e-08
+      ],
+      "wrong_accepted": false,
+      "z": 0.9886081402236709
+    },
+    {
+      "after": 0.0002623394561075918,
+      "before": 0.0373833070551013,
+      "estimate": [
+        1.1397400213343285e-08
+      ],
+      "max_relative": 0.000228051461115375,
+      "model": "capacitance",
+      "passed": true,
+      "scale": 1.14,
+      "status": "holdout_pass",
+      "truth": [
+        1.14e-08
+      ],
+      "wrong_accepted": false,
+      "z": 0.8744648536919726
+    },
+    {
+      "after": 0.000176210118097753,
+      "before": 0.0195688450935542,
+      "estimate": [
+        0.17197240886776566
+      ],
+      "max_relative": 0.00016041355950202618,
+      "model": "esr",
+      "passed": true,
+      "scale": 0.86,
+      "status": "holdout_pass",
+      "truth": [
+        0.17200000000000001
+      ],
+      "wrong_accepted": false,
+      "z": 1.0244774308008897
+    },
+    {
+      "after": 0.00018728580739443915,
+      "before": 0.007158658544007384,
+      "estimate": [
+        0.19000625324286557
+      ],
+      "max_relative": 3.291180455566867e-05,
+      "model": "esr",
+      "passed": true,
+      "scale": 0.95,
+      "status": "holdout_pass",
+      "truth": [
+        0.19
+      ],
+      "wrong_accepted": false,
+      "z": 0.985714775760206
+    },
+    {
+      "after": 0.00019962347868727844,
+      "before": 0.007200119499452912,
+      "estimate": [
+        0.20995429743499283
+      ],
+      "max_relative": 0.00021763126193896642,
+      "model": "esr",
+      "passed": true,
+      "scale": 1.05,
+      "status": "holdout_pass",
+      "truth": [
+        0.21000000000000002
+      ],
+      "wrong_accepted": false,
+      "z": 0.9505879937489448
+    },
+    {
+      "after": 0.00021371472034161315,
+      "before": 0.02056380431098648,
+      "estimate": [
+        0.22799171738809723
+      ],
+      "max_relative": 3.63272451875396e-05,
+      "model": "esr",
+      "passed": true,
+      "scale": 1.14,
+      "status": "holdout_pass",
+      "truth": [
+        0.22799999999999998
+      ],
+      "wrong_accepted": false,
+      "z": 0.9373452646561979
+    },
+    {
+      "after": 7.231208970703037e-05,
+      "before": 0.006355827314401322,
+      "estimate": [
+        0.06877528350235122
+      ],
+      "max_relative": 0.0003592514193135887,
+      "model": "dcr",
+      "passed": true,
+      "scale": 0.86,
+      "status": "holdout_pass",
+      "truth": [
+        0.0688
+      ],
+      "wrong_accepted": false,
+      "z": 1.0510478155091623
+    },
+    {
+      "after": 7.338241452851676e-05,
+      "before": 0.0022468666349798106,
+      "estimate": [
+        0.07601528782606867
+      ],
+      "max_relative": 0.00020115560616673633,
+      "model": "dcr",
+      "passed": true,
+      "scale": 0.95,
+      "status": "holdout_pass",
+      "truth": [
+        0.076
+      ],
+      "wrong_accepted": false,
+      "z": 0.9655580859015361
+    },
+    {
+      "after": 7.74833494278215e-05,
+      "before": 0.0022721832003105105,
+      "estimate": [
+        0.08396007926564955
+      ],
+      "max_relative": 0.0004752468375054386,
+      "model": "dcr",
+      "passed": true,
+      "scale": 1.05,
+      "status": "holdout_pass",
+      "truth": [
+        0.084
+      ],
+      "wrong_accepted": false,
+      "z": 0.9224208265216844
+    },
+    {
+      "after": 8.312904419878909e-05,
+      "before": 0.006377976862716578,
+      "estimate": [
+        0.09116121408696719
+      ],
+      "max_relative": 0.00042528413413156496,
+      "model": "dcr",
+      "passed": true,
+      "scale": 1.14,
+      "status": "holdout_pass",
+      "truth": [
+        0.09119999999999999
+      ],
+      "wrong_accepted": false,
+      "z": 0.9115026776183014
+    },
+    {
+      "after": 4.664735762537738e-05,
+      "before": 0.003187974502540684,
+      "estimate": [
+        0.03441141301618173
+      ],
+      "max_relative": 0.00033177372621318035,
+      "model": "path",
+      "passed": true,
+      "scale": 0.86,
+      "status": "holdout_pass",
+      "truth": [
+        0.0344
+      ],
+      "wrong_accepted": false,
+      "z": 1.3560278379470168
+    },
+    {
+      "after": 4.228436932122183e-05,
+      "before": 0.0011246184827578122,
+      "estimate": [
+        0.03801331718609169
+      ],
+      "max_relative": 0.0003504522655708442,
+      "model": "path",
+      "passed": true,
+      "scale": 0.95,
+      "status": "holdout_pass",
+      "truth": [
+        0.038
+      ],
+      "wrong_accepted": false,
+      "z": 1.1127465610847849
+    },
+    {
+      "after": 3.643596993136297e-05,
+      "before": 0.001136226691900221,
+      "estimate": [
+        0.0419874027191365
+      ],
+      "max_relative": 0.0002999352586547932,
+      "model": "path",
+      "passed": true,
+      "scale": 1.05,
+      "status": "holdout_pass",
+      "truth": [
+        0.042
+      ],
+      "wrong_accepted": false,
+      "z": 0.8675230936038801
+    },
+    {
+      "after": 6.259115145829587e-05,
+      "before": 0.0032138740825899846,
+      "estimate": [
+        0.04558902887413997
+      ],
+      "max_relative": 0.000240594865351329,
+      "model": "path",
+      "passed": true,
+      "scale": 1.14,
+      "status": "holdout_pass",
+      "truth": [
+        0.045599999999999995
+      ],
+      "wrong_accepted": false,
+      "z": 1.3726129705766639
+    },
+    {
+      "after": 6.002872793357759e-07,
+      "before": 0.0003921840402995437,
+      "estimate": [
+        0.0006879570077974022
+      ],
+      "max_relative": 6.248866656666241e-05,
+      "model": "offset",
+      "passed": true,
+      "scale": 0.86,
+      "status": "holdout_pass",
+      "truth": [
+        0.000688
+      ],
+      "wrong_accepted": false,
+      "z": 0.8725105804299069
+    },
+    {
+      "after": 5.095663458938783e-07,
+      "before": 0.00014002696832208822,
+      "estimate": [
+        0.0007600263223733387
+      ],
+      "max_relative": 3.463470176123806e-05,
+      "model": "offset",
+      "passed": true,
+      "scale": 0.95,
+      "status": "holdout_pass",
+      "truth": [
+        0.00076
+      ],
+      "wrong_accepted": false,
+      "z": 0.6704820340708925
+    },
+    {
+      "after": 8.7924775317097e-07,
+      "before": 0.00014003286728858487,
+      "estimate": [
+        0.000840023526574895
+      ],
+      "max_relative": 2.8007827255871476e-05,
+      "model": "offset",
+      "passed": true,
+      "scale": 1.05,
+      "status": "holdout_pass",
+      "truth": [
+        0.00084
+      ],
+      "wrong_accepted": false,
+      "z": 1.046723515679726
+    },
+    {
+      "after": 1.218490922495372e-06,
+      "before": 0.00039256681972429637,
+      "estimate": [
+        0.0009119371716644441
+      ],
+      "max_relative": 6.889071881122089e-05,
+      "model": "offset",
+      "passed": true,
+      "scale": 1.14,
+      "status": "holdout_pass",
+      "truth": [
+        0.0009119999999999999
+      ],
+      "wrong_accepted": false,
+      "z": 1.336064607999311
+    },
+    {
+      "after": 0.0017715769530666735,
+      "before": 0.16912516447653897,
+      "estimate": [
+        -1.822310727245313
+      ],
+      "max_relative": 0.00048775381454979616,
+      "model": "gain",
+      "passed": true,
+      "scale": 0.86,
+      "status": "holdout_pass",
+      "truth": [
+        -1.8232000000000002
+      ],
+      "wrong_accepted": false,
+      "z": 0.9716854722831687
+    },
+    {
+      "after": 0.002096108262921557,
+      "before": 0.060428139250615936,
+      "estimate": [
+        -2.0140639027274134
+      ],
+      "max_relative": 3.172925889449729e-05,
+      "model": "gain",
+      "passed": true,
+      "scale": 0.95,
+      "status": "holdout_pass",
+      "truth": [
+        -2.014
+      ],
+      "wrong_accepted": false,
+      "z": 1.0407687502093135
+    },
+    {
+      "after": 0.0019165414374682388,
+      "before": 0.06050210818864976,
+      "estimate": [
+        -2.2258636759130552
+      ],
+      "max_relative": 6.124172818744444e-05,
+      "model": "gain",
+      "passed": true,
+      "scale": 1.05,
+      "status": "holdout_pass",
+      "truth": [
+        -2.2260000000000004
+      ],
+      "wrong_accepted": false,
+      "z": 0.860979980893189
+    },
+    {
+      "after": 0.0022858961642353553,
+      "before": 0.16730132118544955,
+      "estimate": [
+        -2.416184419292187
+      ],
+      "max_relative": 0.00025470899859847407,
+      "model": "gain",
+      "passed": true,
+      "scale": 1.14,
+      "status": "holdout_pass",
+      "truth": [
+        -2.4168
+      ],
+      "wrong_accepted": false,
+      "z": 0.9458358839106898
+    },
+    {
+      "after": 2.8726040609177993e-06,
+      "before": 0.0004196605266189395,
+      "estimate": [
+        0.002579640940781052
+      ],
+      "max_relative": 0.0001391702399022865,
+      "model": "reference",
+      "passed": true,
+      "scale": 0.86,
+      "status": "holdout_pass",
+      "truth": [
+        0.00258
+      ],
+      "wrong_accepted": false,
+      "z": 1.1134124267123253
+    },
+    {
+      "after": 2.874657177758423e-06,
+      "before": 0.0001513319746032575,
+      "estimate": [
+        0.0028500040320753135
+      ],
+      "max_relative": 1.4147632678707112e-06,
+      "model": "reference",
+      "passed": true,
+      "scale": 0.95,
+      "status": "holdout_pass",
+      "truth": [
+        0.00285
+      ],
+      "wrong_accepted": false,
+      "z": 1.008651641318745
+    },
+    {
+      "after": 4.374728754910014e-06,
+      "before": 0.00015001336628677633,
+      "estimate": [
+        0.0031508175161017123
+      ],
+      "max_relative": 0.0002595289211784202,
+      "model": "reference",
+      "passed": true,
+      "scale": 1.05,
+      "status": "holdout_pass",
+      "truth": [
+        0.00315
+      ],
+      "wrong_accepted": false,
+      "z": 1.3888027793365123
+    },
+    {
+      "after": 3.90799208787232e-06,
+      "before": 0.0004189394716234561,
+      "estimate": [
+        0.0034205169494236284
+      ],
+      "max_relative": 0.00015115480223060196,
+      "model": "reference",
+      "passed": true,
+      "scale": 1.14,
+      "status": "holdout_pass",
+      "truth": [
+        0.00342
+      ],
+      "wrong_accepted": false,
+      "z": 1.1426877449919064
+    },
+    {
+      "after": 0.0013744488647101847,
+      "before": 0.2751017462756017,
+      "estimate": [
+        -1.8235978428874062,
+        136.75031105866543
+      ],
+      "max_relative": 0.00021821132481680827,
+      "model": "pole",
+      "passed": true,
+      "scale": 0.86,
+      "status": "holdout_pass",
+      "truth": [
+        -1.8232000000000002,
+        136.74
+      ],
+      "wrong_accepted": false,
+      "z": 1.3744488647101847
+    },
+    {
+      "after": 0.001111751170036601,
+      "before": 0.0983629326318058,
+      "estimate": [
+        -2.014345361757576,
+        150.88326308859115
+      ],
+      "max_relative": 0.0011038524422961604,
+      "model": "pole",
+      "passed": true,
+      "scale": 0.95,
+      "status": "holdout_pass",
+      "truth": [
+        -2.014,
+        151.04999999999998
+      ],
+      "wrong_accepted": false,
+      "z": 1.111751170036601
+    },
+    {
+      "after": 0.0011039069298947968,
+      "before": 0.09938121414190833,
+      "estimate": [
+        -2.225857664779683,
+        166.97584820601685
+      ],
+      "max_relative": 0.0001548260318469108,
+      "model": "pole",
+      "passed": true,
+      "scale": 1.05,
+      "status": "holdout_pass",
+      "truth": [
+        -2.2260000000000004,
+        166.95000000000002
+      ],
+      "wrong_accepted": false,
+      "z": 1.1039069298947968
+    },
+    {
+      "after": 0.0010940362105288193,
+      "before": 0.2786920319886363,
+      "estimate": [
+        -2.416955536658107,
+        181.1993606238878
+      ],
+      "max_relative": 0.0003345436175228311,
+      "model": "pole",
+      "passed": true,
+      "scale": 1.14,
+      "status": "holdout_pass",
+      "truth": [
+        -2.4168,
+        181.26
+      ],
+      "wrong_accepted": false,
+      "z": 1.0940362105288195
+    },
+    {
+      "after": 0.0191165495859249,
+      "before": 0.9322818816677066,
+      "estimate": [
+        20.632383219031784,
+        5.143398276682232
+      ],
+      "max_relative": 0.0032173882398774944,
+      "model": "thermal",
+      "passed": true,
+      "scale": 0.86,
+      "status": "holdout_pass",
+      "truth": [
+        20.64,
+        5.16
+      ],
+      "wrong_accepted": false,
+      "z": 0.9261894179227179
+    },
+    {
+      "after": 0.021792142878159577,
+      "before": 0.3233534102003808,
+      "estimate": [
+        22.795643575915296,
+        5.705245664804294
+      ],
+      "max_relative": 0.0009202920709288076,
+      "model": "thermal",
+      "passed": true,
+      "scale": 0.95,
+      "status": "holdout_pass",
+      "truth": [
+        22.799999999999997,
+        5.699999999999999
+      ],
+      "wrong_accepted": false,
+      "z": 0.9557957402701569
+    },
+    {
+      "after": 0.03530204844550419,
+      "before": 0.3221207751123327,
+      "estimate": [
+        25.190888999501663,
+        6.295105812094033
+      ],
+      "max_relative": 0.0007768552231693926,
+      "model": "thermal",
+      "passed": true,
+      "scale": 1.05,
+      "status": "holdout_pass",
+      "truth": [
+        25.200000000000003,
+        6.300000000000001
+      ],
+      "wrong_accepted": false,
+      "z": 1.400874938313658
+    },
+    {
+      "after": 0.034872100191503386,
+      "before": 0.8735153827563852,
+      "estimate": [
+        27.357990750466126,
+        6.842746870433683
+      ],
+      "max_relative": 0.0004015892446904701,
+      "model": "thermal",
+      "passed": true,
+      "scale": 1.14,
+      "status": "holdout_pass",
+      "truth": [
+        27.36,
+        6.84
+      ],
+      "wrong_accepted": false,
+      "z": 1.2745650654789251
+    },
+    {
+      "after": 0.0005222120313885853,
+      "before": 0.02973431832130213,
+      "estimate": [
+        -0.4298887182960671,
+        0.34398362864820936
+      ],
+      "max_relative": 0.0002587946603089808,
+      "model": "line",
+      "passed": true,
+      "scale": 0.86,
+      "status": "holdout_pass",
+      "truth": [
+        -0.43,
+        0.34400000000000003
+      ],
+      "wrong_accepted": false,
+      "z": 1.214446584624617
+    },
+    {
+      "after": 0.0004303080534171473,
+      "before": 0.010487440911190611,
+      "estimate": [
+        -0.4753489280253016,
+        0.38015102226049563
+      ],
+      "max_relative": 0.000734585316424452,
+      "model": "line",
+      "passed": true,
+      "scale": 0.95,
+      "status": "holdout_pass",
+      "truth": [
+        -0.475,
+        0.38
+      ],
+      "wrong_accepted": false,
+      "z": 0.9059116914045207
+    },
+    {
+      "after": 0.0004016755191860624,
+      "before": 0.010656645768825352,
+      "estimate": [
+        -0.5250558146021932,
+        0.4200960692628368
+      ],
+      "max_relative": 0.0002287363400876874,
+      "model": "line",
+      "passed": true,
+      "scale": 1.05,
+      "status": "holdout_pass",
+      "truth": [
+        -0.525,
+        0.42000000000000004
+      ],
+      "wrong_accepted": false,
+      "z": 0.7650962270210712
+    },
+    {
+      "after": 0.0005576216939017611,
+      "before": 0.029568774723110945,
+      "estimate": [
+        -0.5697840734199364,
+        0.4559844785112506
+      ],
+      "max_relative": 0.00037881856151500415,
+      "model": "line",
+      "passed": true,
+      "scale": 1.14,
+      "status": "holdout_pass",
+      "truth": [
+        -0.57,
+        0.45599999999999996
+      ],
+      "wrong_accepted": false,
+      "z": 0.9782836735118617
+    }
+  ],
+  "perturbations": [
+    {
+      "case": "white",
+      "clips": 0,
+      "gaps": 0,
+      "one_sample": 0,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 1,
+      "short": 0,
+      "std": 0.7072019500144924
+    },
+    {
+      "case": "white",
+      "clips": 0,
+      "gaps": 0,
+      "one_sample": 12,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 3,
+      "short": 11,
+      "std": 0.7076612656369922
+    },
+    {
+      "case": "colored",
+      "clips": 0,
+      "gaps": 0,
+      "one_sample": 0,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 1,
+      "short": 0,
+      "std": 0.707423564283944
+    },
+    {
+      "case": "colored",
+      "clips": 0,
+      "gaps": 0,
+      "one_sample": 3,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 3,
+      "short": 3,
+      "std": 0.7080929042406487
+    },
+    {
+      "case": "drift",
+      "clips": 0,
+      "gaps": 0,
+      "one_sample": 0,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 1,
+      "short": 0,
+      "std": 0.7070775115931408
+    },
+    {
+      "case": "drift",
+      "clips": 0,
+      "gaps": 0,
+      "one_sample": 0,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 3,
+      "short": 0,
+      "std": 0.7070543276166963
+    },
+    {
+      "case": "quantization",
+      "clips": 0,
+      "gaps": 0,
+      "one_sample": 0,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 1,
+      "short": 0,
+      "std": 0.710207386085219
+    },
+    {
+      "case": "quantization",
+      "clips": 0,
+      "gaps": 0,
+      "one_sample": 0,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 3,
+      "short": 0,
+      "std": 0.7084482137233299
+    },
+    {
+      "case": "jitter",
+      "clips": 0,
+      "gaps": 0,
+      "one_sample": 0,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 1,
+      "short": 0,
+      "std": 0.7071067811865476
+    },
+    {
+      "case": "jitter",
+      "clips": 0,
+      "gaps": 0,
+      "one_sample": 0,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 3,
+      "short": 0,
+      "std": 0.7071067811865476
+    },
+    {
+      "case": "loss",
+      "clips": 0,
+      "gaps": 1,
+      "one_sample": 0,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 1,
+      "short": 0,
+      "std": 0.7070668919179979
+    },
+    {
+      "case": "loss",
+      "clips": 0,
+      "gaps": 1,
+      "one_sample": 0,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 3,
+      "short": 0,
+      "std": 0.7069928208524676
+    },
+    {
+      "case": "glitch",
+      "clips": 1,
+      "gaps": 0,
+      "one_sample": 1,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 1,
+      "short": 1,
+      "std": 0.7073688744665722
+    },
+    {
+      "case": "glitch",
+      "clips": 1,
+      "gaps": 0,
+      "one_sample": 1,
+      "passed": false,
+      "phase_shift_if_applied": null,
+      "severity": 3,
+      "short": 0,
+      "std": 0.7101242009734838
+    },
+    {
+      "case": "clip",
+      "clips": 2432,
+      "gaps": 0,
+      "one_sample": 0,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 1,
+      "short": 0,
+      "std": 0.6812822094371624
+    },
+    {
+      "case": "clip",
+      "clips": 4224,
+      "gaps": 0,
+      "one_sample": 0,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 3,
+      "short": 0,
+      "std": 0.5794969017861848
+    },
+    {
+      "case": "shift",
+      "clips": 0,
+      "gaps": 0,
+      "one_sample": 0,
+      "passed": true,
+      "phase_shift_if_applied": 0.04908738521234052,
+      "severity": 1,
+      "short": 0,
+      "std": 0.7071067811865468
+    },
+    {
+      "case": "shift",
+      "clips": 0,
+      "gaps": 0,
+      "one_sample": 0,
+      "passed": true,
+      "phase_shift_if_applied": 0.14726215563702155,
+      "severity": 3,
+      "short": 0,
+      "std": 0.707106781186547
+    },
+    {
+      "case": "swap",
+      "clips": 0,
+      "gaps": 0,
+      "one_sample": 0,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 1,
+      "short": 0,
+      "std": 0.7071067811865476
+    },
+    {
+      "case": "swap",
+      "clips": 5504,
+      "gaps": 0,
+      "one_sample": 0,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 3,
+      "short": 0,
+      "std": 2.121320343559644
+    },
+    {
+      "case": "units",
+      "clips": 8064,
+      "gaps": 0,
+      "one_sample": 0,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 1,
+      "short": 0,
+      "std": 707.1067811865468
+    },
+    {
+      "case": "units",
+      "clips": 8064,
+      "gaps": 0,
+      "one_sample": 0,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 3,
+      "short": 0,
+      "std": 707106781.186547
+    },
+    {
+      "case": "probe",
+      "clips": 0,
+      "gaps": 0,
+      "one_sample": 0,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 1,
+      "short": 0,
+      "std": 0.6734350297014748
+    },
+    {
+      "case": "probe",
+      "clips": 0,
+      "gaps": 0,
+      "one_sample": 0,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 3,
+      "short": 0,
+      "std": 0.6148754619013455
+    },
+    {
+      "case": "meter",
+      "clips": 0,
+      "gaps": 0,
+      "one_sample": 0,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 1,
+      "short": 0,
+      "std": 0.7071067811865476
+    },
+    {
+      "case": "meter",
+      "clips": 0,
+      "gaps": 0,
+      "one_sample": 0,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 3,
+      "short": 0,
+      "std": 0.7071067811865476
+    },
+    {
+      "case": "multiple",
+      "clips": 1,
+      "gaps": 0,
+      "one_sample": 1,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 1,
+      "short": 1,
+      "std": 0.7071932725534141
+    },
+    {
+      "case": "multiple",
+      "clips": 1,
+      "gaps": 0,
+      "one_sample": 27,
+      "passed": true,
+      "phase_shift_if_applied": null,
+      "severity": 3,
+      "short": 26,
+      "std": 0.7098289371350754
+    }
+  ],
+  "protocol_sha256": "e9cb96cb4d135997a8faadb7fead955c1f694e283366d6faa1a8d24fa1ec5373",
+  "seed": 15122026,
+  "summary": {
+    "active": {
+      "control_n": 4,
+      "false_alarm": 0,
+      "mean_tests": 3.460526315789474,
+      "miss": 0,
+      "n": 76,
+      "positive_n": 72,
+      "rank_n": 68,
+      "top1": 67,
+      "top3": 68,
+      "unknown": 13
+    },
+    "fixed": {
+      "control_n": 4,
+      "false_alarm": 0,
+      "mean_tests": 5.2105263157894735,
+      "miss": 12,
+      "n": 76,
+      "positive_n": 72,
+      "rank_n": 68,
+      "top1": 48,
+      "top3": 61,
+      "unknown": 40
+    },
+    "full": {
+      "control_n": 4,
+      "false_alarm": 0,
+      "mean_tests": 19.0,
+      "miss": 0,
+      "n": 76,
+      "positive_n": 72,
+      "rank_n": 68,
+      "top1": 68,
+      "top3": 68,
+      "unknown": 16
+    },
+    "random": {
+      "control_n": 4,
+      "false_alarm": 0,
+      "mean_tests": 6.0131578947368425,
+      "miss": 19,
+      "n": 76,
+      "positive_n": 72,
+      "rank_n": 68,
+      "top1": 44,
+      "top3": 53,
+      "unknown": 36
+    }
+  },
+  "waves": [
+    {
+      "a": 0.1,
+      "hz": 64,
+      "max_relative": 7.105427357601002e-15,
+      "passed": true
+    },
+    {
+      "a": 0.5,
+      "hz": 64,
+      "max_relative": 7.327471962526033e-15,
+      "passed": true
+    },
+    {
+      "a": 1,
+      "hz": 64,
+      "max_relative": 7.327471962526033e-15,
+      "passed": true
+    },
+    {
+      "a": 2,
+      "hz": 64,
+      "max_relative": 7.327471962526033e-15,
+      "passed": true
+    },
+    {
+      "a": 0.1,
+      "hz": 128,
+      "max_relative": 3.7969627442180354e-14,
+      "passed": true
+    },
+    {
+      "a": 0.5,
+      "hz": 128,
+      "max_relative": 3.8191672047105385e-14,
+      "passed": true
+    },
+    {
+      "a": 1,
+      "hz": 128,
+      "max_relative": 3.8191672047105385e-14,
+      "passed": true
+    },
+    {
+      "a": 2,
+      "hz": 128,
+      "max_relative": 3.8191672047105385e-14,
+      "passed": true
+    },
+    {
+      "a": 0.1,
+      "hz": 256,
+      "max_relative": 1.446620601086579e-13,
+      "passed": true
+    },
+    {
+      "a": 0.5,
+      "hz": 256,
+      "max_relative": 1.446620601086579e-13,
+      "passed": true
+    },
+    {
+      "a": 1,
+      "hz": 256,
+      "max_relative": 1.446620601086579e-13,
+      "passed": true
+    },
+    {
+      "a": 2,
+      "hz": 256,
+      "max_relative": 1.446620601086579e-13,
+      "passed": true
+    },
+    {
+      "a": 0.1,
+      "hz": 512,
+      "max_relative": 1.7197354651443675e-13,
+      "passed": true
+    },
+    {
+      "a": 0.5,
+      "hz": 512,
+      "max_relative": 1.7219559111936178e-13,
+      "passed": true
+    },
+    {
+      "a": 1,
+      "hz": 512,
+      "max_relative": 1.7219559111936178e-13,
+      "passed": true
+    },
+    {
+      "a": 2,
+      "hz": 512,
+      "max_relative": 1.7219559111936178e-13,
+      "passed": true
+    }
+  ]
+}

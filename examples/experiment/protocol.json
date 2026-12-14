@@ -1,0 +1,26 @@
+{
+  "schema": "lab-benchmark/1",
+  "seed": 15122026,
+  "truth": "independent Python complex arithmetic, exponential step response and sampled sine; Gaussian noise per declared sigma",
+  "fit": {
+    "models": ["ohm","capacitance","esr","dcr","path","offset","gain","reference","pole","thermal","line"],
+    "scales": [0.86,0.95,1.05,1.14],
+    "relative_error_max": 0.03, "holdout_normalized_rmse_max": 3,
+    "wrong_holdout_sigma": 12, "wrong_every_case": true
+  },
+  "wave": {
+    "hz": [64,128,256,512], "sample_rate_hz":8192,"n":8192,
+    "amplitude": [0.1,0.5,1,2], "max_relative_error":0.001,
+    "perturbations":["white","colored","drift","quantization","jitter","loss","glitch","clip","shift","swap","units","probe","meter","multiple"],
+    "severity":[1,3]
+  },
+  "diagnosis": {
+    "faults":["wrong_r","wrong_c","missing","wrong_part","open","short","contact","supply","reference","offset","load","parasitic","attenuation","swap","undersample","units","revision","healthy","multiple"],
+    "severity":[0.8,1,1.2,1.5],
+    "independent_noise_sigma":0.35,
+    "observations":["bias","gain","fc","vref","vin","vcc","input","ref","slope","r_in","r_feedback","c_feedback","continuity","load","probe","rate","unit","identity","channel"],
+    "policies":["active","fixed","random"], "budget":8,
+    "rule":"all cases; single faults for rank; top tie by UTF8 id, ambiguity counted separately; healthy-only false alarm, all injected incl multiple for missed alarm (no positive detection incl abstention); no exact root claim for combinations"
+  },
+  "performance":{"samples":[10000,1000000,10000000],"channels":[1,4],"runs":3,"fft":4096}
+}

@@ -1,0 +1,4 @@
+{
+  "op": "plan",
+  "dut": "examples/experiment/edge.json"
+}

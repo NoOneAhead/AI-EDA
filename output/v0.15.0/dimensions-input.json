@@ -1,0 +1,67 @@
+{
+  "conditions": {
+    "temp_c": 25
+  },
+  "dut": {
+    "assembly": "8e68f2b7fa1d22fe5b6aa0413db4f1eea3a08b5292048b0472719384488d2915",
+    "bom": "1f903e5c0eae0c8e9c1a868aad85ae771e264fec961913b4a7b2eb9d36634f14",
+    "cam": "9e352b23e3582e3c4a91d616422a2a0c8bb66d3b06031176ef7f18208c7d852f",
+    "dft": "3bd295f615e1bbfe9cac84faae9e63e5817edd5dc5da0f6047446ba619c6642a",
+    "job": "86b35532dbcf49dd30c7537bcee20dd0dea847e495ac7c469b35ea545bc93e68",
+    "lot": "synthetic-A",
+    "revision": "0b2a309000a940f81be5875b7ffdb12432b5e8dad4d551c90ee9e705eb23bb9a",
+    "serial": "virtual-01",
+    "source": "9afb1f79bfd56d87c546ca6c2334daa610ad20dc31fcccb35da884c2d4d665b6",
+    "variant": "as-designed"
+  },
+  "rows": [
+    {
+      "away": [
+        -1,
+        0
+      ],
+      "dimension": "clearance",
+      "nominal_um": 100,
+      "object": "R1",
+      "sigma_um": 15,
+      "um": -100
+    },
+    {
+      "dimension": "mating",
+      "object": "J1",
+      "sigma_um": 20,
+      "um": 120
+    },
+    {
+      "dimension": "pin_projection",
+      "object": "J2",
+      "sigma_um": 20,
+      "um": 120
+    },
+    {
+      "dimension": "height",
+      "object": "U2",
+      "sigma_um": 20,
+      "um": 120
+    },
+    {
+      "dimension": "warp",
+      "object": "pcb",
+      "sigma_um": 20,
+      "um": 120
+    },
+    {
+      "dimension": "width",
+      "object": "case",
+      "sigma_um": 20,
+      "um": 120
+    },
+    {
+      "dimension": "contact",
+      "object": "fixture",
+      "sigma_um": 20,
+      "um": 120
+    }
+  ],
+  "source": "synthetic fixture injection; no instrument"
+}

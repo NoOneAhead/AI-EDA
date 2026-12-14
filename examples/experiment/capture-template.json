@@ -1,0 +1,120 @@
+{
+  "op": "import",
+  "dut": {
+    "assembly": "examples/assembly/edge.json",
+    "job": "output/v0.12.0/jobs/edge-100",
+    "revision": null,
+    "serial": null,
+    "lot": null,
+    "variant": null
+  },
+  "file": null,
+  "format": "csv",
+  "instrument": {
+    "id": null,
+    "manufacturer": null,
+    "model": null,
+    "calibration": {
+      "certificate_sha256": null,
+      "measured_at": null,
+      "due_at": null
+    }
+  },
+  "rate_hz": null,
+  "bandwidth_hz": null,
+  "trigger": null,
+  "acquired_at": null,
+  "evidence_source": "instrument_file",
+  "conditions": {
+    "stimulus": null,
+    "bias_v": null,
+    "supply_v": null,
+    "source_ohm": null,
+    "load_ohm": null,
+    "reference": null,
+    "temp_c": null,
+    "probe_load": null,
+    "window_s": null,
+    "model_scope": null
+  },
+  "channels": [
+    {
+      "id": "VIN",
+      "net": "VIN",
+      "unit": "V",
+      "sigma": null,
+      "range": null,
+      "low": null,
+      "high": null,
+      "attenuation": null,
+      "pin": null
+    },
+    {
+      "id": "GND",
+      "net": "GND",
+      "unit": "V",
+      "sigma": null,
+      "range": null,
+      "low": null,
+      "high": null,
+      "attenuation": null,
+      "pin": null
+    },
+    {
+      "id": "VCC",
+      "net": "VCC",
+      "unit": "V",
+      "sigma": null,
+      "range": null,
+      "low": null,
+      "high": null,
+      "attenuation": null,
+      "pin": null
+    },
+    {
+      "id": "VREF",
+      "net": "VREF",
+      "unit": "V",
+      "sigma": null,
+      "range": null,
+      "low": null,
+      "high": null,
+      "attenuation": null,
+      "pin": null
+    },
+    {
+      "id": "IN",
+      "net": "IN",
+      "unit": "V",
+      "sigma": null,
+      "range": null,
+      "low": null,
+      "high": null,
+      "attenuation": null,
+      "pin": null
+    },
+    {
+      "id": "REF",
+      "net": "REF",
+      "unit": "V",
+      "sigma": null,
+      "range": null,
+      "low": null,
+      "high": null,
+      "attenuation": null,
+      "pin": null
+    },
+    {
+      "id": "OUT",
+      "net": "OUT",
+      "unit": "V",
+      "sigma": null,
+      "range": null,
+      "low": null,
+      "high": null,
+      "attenuation": null,
+      "pin": null
+    }
+  ],
+  "out": null
+}
