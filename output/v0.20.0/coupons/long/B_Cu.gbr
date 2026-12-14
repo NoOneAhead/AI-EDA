@@ -1,0 +1,13 @@
+G04 AI-EDA experimental output - review required*
+%TF.FileFunction,Copper,L6,Bot*%
+%TF.FilePolarity,Positive*%
+%FSLAX46Y46*%
+%MOMM*%
+%LPD*%
+%ADD10C,0.600*%
+G01*
+D10*
+X5000000Y4875000D03*
+D10*
+X45000000Y4875000D03*
+M02*

@@ -1,28 +1,29 @@
 //! Layer-resolved thermal resistance network with prescribed boundary conditions.
 use super::*;
-struct Stack {
+pub(super) struct Stack {
+    pub(super) capacity: Vec<f64>,
     nx: usize,
     ny: usize,
     dx: f64,
     dy: f64,
-    sys: Grid,
-    amb: f64,
+    pub(super) sys: Grid,
+    pub(super) amb: f64,
     metal: Vec<f64>,
 }
 impl Stack {
-    fn id(&self, p: Pt, l: usize) -> usize {
+    pub(super) fn id(&self, p: Pt, l: usize) -> usize {
         let x = (p.0.max(0) as f64 / self.dx) as usize;
         let y = (p.1.max(0) as f64 / self.dy) as usize;
         ((l - 1) * self.ny + y.min(self.ny - 1)) * self.nx + x.min(self.nx - 1)
     }
-    fn loc(&self, i: usize) -> [usize; 3] {
+    pub(super) fn loc(&self, i: usize) -> [usize; 3] {
         [
             ((i % self.nx) as f64 * self.dx + self.dx / 2.) as usize,
             ((i / self.nx % self.ny) as f64 * self.dy + self.dy / 2.) as usize,
             i / (self.nx * self.ny) + 1,
         ]
     }
-    fn build(d: &Design, q: &Value, m: &ir::Material) -> Res<Self> {
+    pub(super) fn build(d: &Design, q: &Value, m: &ir::Material) -> Res<Self> {
         let b = &d.board;
         let p = count(q, "thermal_um", 1500, 10000)? as i32;
         let nx = ((b.size.0 + p - 1) / p) as usize;
@@ -38,11 +39,21 @@ impl Stack {
             dx: b.size.0 as f64 / nx as f64,
             dy: b.size.1 as f64 / ny as f64,
             sys: Grid::new(n * layers),
+            capacity: vec![0.; n * layers],
             amb: num(q, "ambient_c")?,
             metal: vec![0.; layers],
         };
         let cu = positive(m.at("copper", "k", q)?, "copper k")?;
         let fr = positive(m.at("fr4", "k", q)?, "dielectric k")?;
+        let mass = |id| -> Res<f64> {
+            Ok(positive(m.at(id, "cp", q)?, "heat capacity")?
+                * positive(m.at(id, "density", q)?, "density")?)
+        };
+        let (cv, frv) = if q["op"] == "electrothermal" {
+            (mass("copper")?, mass("fr4")?)
+        } else {
+            (0., 0.)
+        };
         let convection = num(q, "h_w_m2k")?;
         if convection < 0. || t.amb <= -273.15 {
             return Err(invalid("ambient or h"));
@@ -95,8 +106,13 @@ impl Stack {
             let sheet: Vec<f64> = metal
                 .iter()
                 .zip(samples)
-                .map(|(v, c)| {
+                .enumerate()
+                .map(|(cell, (v, c))| {
                     let fraction = if c > 0. { v / c } else { 0. };
+                    t.capacity[cell + (l - 1) * n] = area
+                        * 1e-6
+                        * (cv * fraction * b.stack.copper[l - 1].thickness as f64
+                            + frv * dielectric);
                     t.metal[l - 1] += fraction * area * 1e6;
                     (cu * b.stack.copper[l - 1].thickness as f64 * fraction + fr * dielectric)
                         * 1e-6
@@ -133,7 +149,12 @@ impl Stack {
                 for l in 1..layers {
                     let g = 1.
                         / ir::barrel(b.stack.distance(l, l + 1) as f64, dia as f64, wall, 1. / cu);
-                    t.sys.edge(t.id(p, l), t.id(p, l + 1), g)
+                    let half =
+                        cv * 0.5 * g / cu * (b.stack.distance(l, l + 1) as f64 * 1e-6).powi(2);
+                    let (a, b) = (t.id(p, l), t.id(p, l + 1));
+                    t.capacity[a] += half;
+                    t.capacity[b] += half;
+                    t.sys.edge(a, b, g)
                 }
             }
         }
@@ -142,6 +163,26 @@ impl Stack {
                 let pad = ir::port(b, string(boundary, "pin")?)?;
                 let idx = t.id(pad.at, count(boundary, "layer", pad.face, layers)?);
                 t.sys.fix(idx, num(boundary, "c")? - t.amb)?
+            }
+        }
+        if q["op"] == "electrothermal"
+            && let Some(v) = q.get("sinks")
+        {
+            for s in v
+                .as_array()
+                .filter(|a| a.len() <= 256)
+                .ok_or_else(|| invalid("sinks"))?
+            {
+                string(s, "basis")?;
+                let pad = ir::port(b, string(s, "pin")?)?;
+                let i = t.id(pad.at, pad.face.max(1));
+                let interface = if s.get("tim_um").is_some() {
+                    pos(s, "tim_um")? / pos(s, "tim_k")? / pos(s, "area_mm2")?
+                } else {
+                    0.
+                };
+                let r = interface + rf::nonnegative(s, "contact_k_w")? + pos(s, "sink_k_w")?;
+                t.sys.shunt[i] += 1. / r;
             }
         }
         if let Some(heat) = q.get("watts") {

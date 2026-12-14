@@ -16,7 +16,7 @@ pub(super) fn link(p: &V, baud: f64, part: &str) -> Res<V> {
         json!({"device":part,"baud":baud,"actual_baud":actual,"brr":divisor,"deviation":(actual/baud-1.).abs(),"max_baud":d.raw["parameters"]["baud"],"frame_bytes":bytes,"double_buffer_bytes":2.*bytes,"period_us":period,"serial_us":serial,"turnaround_us":t,"fraction":(serial+t)/period,"logic_v":[0.8,2.0],"mode":"half duplex 8N1, DIR drives DE and /RE, reset pull-down, TX guard + TC + RX guard","bias":"internal receiver fail-safe, no local bus bias","protection":"integrated transceiver bus ESD only","connector":["J3.1 A","J3.2 B","J3.3/4 GND"],"on_board_ohm":if b["role"]=="end"{Some(120)}else{None},"external":b}),
     )
 }
-pub(super) fn power(p: &V, state: &V) -> V {
+pub(crate) fn power(p: &V, state: &V) -> V {
     let n = num(&p["channels"]);
     let vin = num(&p["vin_v"]);
     let ref_a = 95e-6 + n * 3.3 / 200000.;

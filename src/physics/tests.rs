@@ -285,3 +285,133 @@ fn em_all_interruptions_survive_screening() {
         }
     }
 }
+
+fn p20(q: Value) -> V {
+    Cache::default().request(None, &q)
+}
+#[test]
+fn energy_limited_curves_and_unit_mismatch() {
+    let mut z = json!({"op":"loss","kind":"shunt","amps":2,"r_ohm":{"unit":"ohm","axes":[[25,75]],"x":["temp_c"],"values":[0.01,0.02],"basis":"two point"},"temp_c":50,"basis":"test"});
+    assert!(
+        (p20(z.clone()).unwrap()["metrics"]["loss_w"]
+            .as_f64()
+            .unwrap()
+            - 0.06)
+            .abs()
+            < 1e-12
+    );
+    z["temp_c"] = json!(80);
+    assert!(p20(z.clone()).is_err());
+    z["temp_c"] = json!(26);
+    z["r_ohm"]["unit"] = json!("mV");
+    assert!(p20(z).is_err());
+}
+#[test]
+fn release_order_nonreciprocal() {
+    let mut z = json!({"op":"touchstone","ports":2,"text":"# Hz S RI R 50\n1 0 0 0.3 0 0.6 0 0 0","order":"12_21","detail":true});
+    let a = p20(z.clone()).unwrap();
+    assert_eq!(a["s"][0][0][1][0], 0.3);
+    z["order"] = json!("21_12");
+    assert_eq!(p20(z.clone()).unwrap()["s"][0][0][1][0], 0.6);
+    z["order"] = json!("guess");
+    assert!(p20(z).is_err())
+}
+#[test]
+fn energy_double_count_and_test_corner() {
+    let mut z = json!({"op":"loss","kind":"fet","r_ohm":0.002,"amps":2,"vds_v":12,"edge_a":2,"hz":500000,"event_j":1e-6,"test":{"temp_c":25,"edge_a":2,"vds_v":12},"temp_c":25,"basis":"test"});
+    assert_eq!(p20(z.clone()).unwrap()["metrics"]["loss_w"], 0.508);
+    z["temp_c"] = json!(50);
+    assert!(p20(z.clone()).is_err());
+    z["temp_c"] = json!(25);
+    z["qrr_c"] = json!(2e-9);
+    assert!(p20(z).is_err())
+}
+#[test]
+fn energy_miswired_stages() {
+    let mut z = json!({"op":"tree","vin_v":12,"stages":[{"id":"l","kind":"ldo","parent":"l","out_v":5,"iq_a":0.0}],"loads":[{"id":"x","rail":"l","amps":1}],"basis":"test"});
+    assert!(p20(z.clone()).is_err());
+    z["stages"][0]["parent"] = json!("input");
+    z["loads"][0]["id"] = json!("l");
+    assert!(p20(z).is_err())
+}
+#[test]
+fn energy_cycle_gate() {
+    let mut z = json!({"op":"heat","ambient_c":20,"basis":"test","boundary_w_k":[0.1],"capacity_j_k":[1],"watts":[1],"schedule":[{"seconds":1,"scale":1},{"seconds":1,"scale":0}],"cycle_tol_k":0.001});
+    assert_eq!(p20(z.clone()).unwrap()["status"], "unconverged");
+    z["cycles"] = json!(100);
+    let r = p20(z).unwrap();
+    assert_eq!(r["status"], "computed");
+    assert!(r["metrics"]["balance_j"].as_f64().unwrap() < 1e-7);
+}
+#[test]
+fn foster_fixed_reference_only() {
+    let mut z = json!({"op":"zth","model":"foster","boundary":"fixed_case","boundary_c":25,"basis":"fixture","poles":[{"k_w":10,"tau_s":2}],"schedule":[{"seconds":2,"watts":1}]});
+    let ans = p20(z.clone()).unwrap()["metrics"]["end_c"]
+        .as_f64()
+        .unwrap();
+    assert!((ans - 35. + 10. / std::f64::consts::E).abs() < 1e-10);
+    z["boundary"] = json!("theta_ja");
+    assert!(p20(z).is_err());
+}
+#[test]
+fn power_ccm_dcm_and_storage() {
+    let mut z = json!({"op":"converter","vin_v":24,"out_v":5,"kind":"sync","hz":500000,"l_h":1e-5,"c_f":4e-5,"basis":"test","amps":0.01});
+    assert_eq!(p20(z.clone()).unwrap()["mode"], "DCM");
+    z["amps"] = json!(1.);
+    z["forced"] = json!(true);
+    z["sequence"] = json!([{"cycles":120,"amps":0.5}]);
+    assert!(
+        p20(z).unwrap()["transient"]["balance_j"]
+            .as_f64()
+            .unwrap()
+            .abs()
+            < 1e-12
+    )
+}
+#[test]
+fn power_domain_and_loop_authority() {
+    let mut z: Value =
+        serde_json::from_str(include_str!("../../examples/power20/industrial.json")).unwrap();
+    let r = p20(z.clone()).unwrap();
+    assert_eq!(r["selected"], "LMR51420XDDCR");
+    assert_eq!(r["release"], false);
+    z["vin_max_v"] = json!(39);
+    assert!(p20(z).is_err());
+    assert!(p20(json!({"op":"bode","model":"commercial"})).is_err());
+}
+fn coupling() -> Value {
+    json!({"op":"electrothermal","basis":"test","h_um":2000,"port_diameter_um":200,"seed_um":300,"thermal_um":2000,"raster_um":200,"plating_um":20,"h_w_m2k":10,"ambient_c":25,"watts":{"R1":0.1},"flows":[{"from":"J1.1","to":"R1.1","amps":0.4,"contact_ohm":0.01},{"from":"R1.2","to":"J1.2","amps":0.4}],"detail":true})
+}
+#[test]
+fn coupled_conserves_and_invalidates() {
+    let s = board();
+    let mut c = Cache::default();
+    let mut z = coupling();
+    let solve = |c: &mut Cache, z: &Value| c.request(Some(&s), z).unwrap();
+    let r = solve(&mut c, &z);
+    assert_eq!(r["status"], "computed");
+    assert!(r["numeric"]["mapping_w"].as_f64().unwrap() < 1e-10);
+    z["flows"][0]["amps"] = json!(0.6);
+    let r = solve(&mut c, &z);
+    assert_eq!(r["history"][0]["reused"], 2);
+    let mut cold = Cache::default();
+    let a = solve(&mut cold, &z);
+    assert!(
+        (a["metrics"]["max_c"].as_f64().unwrap() - r["metrics"]["max_c"].as_f64().unwrap()).abs()
+            < 1e-6
+    );
+    z["h_um"] = json!(1500);
+    assert_eq!(solve(&mut c, &z)["history"][0]["reused"], 0);
+    z["flows"][0]["to"] = json!("J1.2");
+    assert!(c.request(Some(&s), &z).is_err());
+}
+#[test]
+fn coupled_limits_and_forged_map() {
+    let s = board();
+    let mut c = Cache::default();
+    let mut z = coupling();
+    z["rounds"] = json!(1);
+    assert_eq!(c.request(Some(&s), &z).unwrap()["status"], "unconverged");
+    z["mission"] = json!([{"map":"stale","seconds":10,"heat_w":1,"deposits":[[2,1.]]}]);
+    assert!(c.request(Some(&s), &z).is_err())
+}

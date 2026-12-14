@@ -224,10 +224,13 @@ pub fn analyze(
             None => {}
         }
         let owner = id.split_once('.').unwrap().0;
-        if b.parts
-            .iter()
-            .any(|p| p.id == owner && matches!(p.kind.as_str(), "R0805" | "C0805"))
-        {
+        if b.parts.iter().any(|p| {
+            p.id == owner
+                && matches!(
+                    p.kind.as_str(),
+                    "R0805" | "C0805" | "R0603" | "C0603" | "C1206" | "C1210"
+                )
+        }) {
             return Err(format!("E_ROLE passive component {id}"));
         }
         e.roles.insert(id, role);
@@ -301,7 +304,10 @@ pub fn analyze(
     let mut resistive = BTreeMap::<&str, Vec<&str>>::new();
     let mut caps = vec![];
     for p in &b.parts {
-        if !matches!(p.kind.as_str(), "R0805" | "C0805") {
+        if !matches!(
+            p.kind.as_str(),
+            "R0805" | "C0805" | "R0603" | "C0603" | "C1206" | "C1210"
+        ) {
             continue;
         }
         let a = b.pad(&format!("{}.1", p.id))?;
@@ -310,7 +316,7 @@ pub fn analyze(
             if rail.net == other.net || other.net.starts_with('~') {
                 continue;
             }
-            if p.kind == "R0805" && positive_r(&p.value) {
+            if matches!(p.kind.as_str(), "R0805" | "R0603") && positive_r(&p.value) {
                 resistive.entry(&rail.net).or_default().push(&other.net);
                 if supplies.contains_key(&rail.net) {
                     e.pulls
@@ -321,7 +327,7 @@ pub fn analyze(
                 } else if returns.contains(&rail.net) || outputs.contains(rail.net.as_str()) {
                     bias.insert(other.net.clone());
                 }
-            } else if p.kind == "C0805"
+            } else if matches!(p.kind.as_str(), "C0805" | "C0603" | "C1206" | "C1210")
                 && (supplies.contains_key(&rail.net) || cap_outputs.contains(&rail.net))
                 && returns.contains(&other.net)
             {

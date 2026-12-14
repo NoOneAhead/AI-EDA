@@ -1,0 +1,34 @@
+board supply = rect(42.000mm,30.000mm) | layers(4)
+layer L1 signal copper=0.070mm ref=L2
+layer L2 ground net=GND copper=0.070mm
+layer L3 power net=VOUT copper=0.070mm
+layer L4 signal copper=0.070mm ref=L2
+dielectric L1 thickness=0.18mm er=4.2
+dielectric L2 thickness=0.960mm er=4.2
+dielectric L3 thickness=0.18mm er=4.2
+rules cluster=bypass grid=0.125mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm angles=45 strategy=balanced
+variant = 0
+class rail power width=0.500mm gap=0.2mm = VIN,VOUT,GND,SW
+path SW priority=150 max_vias=2
+path FB priority=120 max_vias=2
+U1 = device("LMR51420XDDCR") | auto(11.870mm,7.500mm,21.000mm,18.750mm)
+C1 = device("GRM188R71H104KA93D") | auto()
+C2 = device("GRM32ER71H475KA88L") | auto(6.391mm,3.750mm,16.435mm,25.312mm)
+C3 = device("GRM32ER71H475KA88L") | auto(6.391mm,3.750mm,16.435mm,25.312mm)
+CB = device("GRM188R71E104KA01D") | near(U1.CB, max=6mm)
+L1 = device("74437349100") | auto(17.348mm,3.750mm,31.043mm,24.375mm)
+CO1 = device("GRM31CR71A226KE15L") | auto(27.391mm,3.750mm,36.522mm,23.438mm)
+CO2 = device("GRM31CR71A226KE15L") | auto(27.391mm,3.750mm,36.522mm,23.438mm)
+RT = device("CRCW0603100KFKEA") | near(U1.FB, max=6mm)
+RB = device("CRCW060313K7FKEA") | near(U1.FB, max=6mm)
+J1 = device("TSW-102-07-G-D") | auto(0.8mm,3mm,7.6mm,27.000mm)
+J2 = device("TSW-102-07-G-D") | auto(34.400mm,3mm,41.200mm,27.000mm)
+bypass C1.1 = U1.VIN
+net SW = [U1.SW,CB.2,L1.1]
+net BOOT = [CB.1,U1.CB]
+net FB = [U1.FB,RT.2,RB.1]
+pin J1.1 = source(24.000V)
+pin J1.2 = ground
+net VIN = [J1.1,J1.3,U1.VIN,U1.EN,C1.1,C2.1,C3.1]
+net GND = [J1.2,J1.4,U1.GND,C1.2,C2.2,C3.2,RB.2,CO1.2,CO2.2,J2.2,J2.4]
+net VOUT = [L1.2,RT.1,CO1.1,CO2.1,J2.1,J2.3]

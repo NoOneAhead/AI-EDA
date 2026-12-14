@@ -1,8 +1,26 @@
-# AI-EDA 0.19.0
+# AI-EDA 0.20.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.19.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.20.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+
+## 0.20 · 从功率需求到电热审查
+
+打开[离线工程审查页](output/v0.20.0/index.html)，切换四层降压板、线性稳压板或五种 32 通道六层板。查看分层温度、功率流、铜与孔壁损耗、瞬态负载及候选取舍。页面无需联网，无嵌入式软件或仪器操作。
+
+在便携包根目录运行 PowerShell 7。第一条查询根据输入范围、目标、工艺与允许物料生成板源和功率树。第二条在入选方案的实际几何上重新计算。
+
+```powershell
+Get-Content -Raw examples/power20/industrial.json | .\dist\aieda.exe field - |
+    ConvertFrom-Json | Select-Object selected,topology,metrics,stress,unknown
+$board = "output/v0.20.0/supplies/p06"
+Get-Content -Raw "$board/request.json" | .\dist\aieda.exe physics "$board/source.board" - |
+    ConvertFrom-Json | Select-Object status,critical,metrics,numeric,junction_c
+```
+
+24 V、1 A 工况下，功率线宽和铜厚从 400 / 35 µm 调至 500 / 70 µm，最大支路压降从 18.25 降至 9.40 mV。热格 1 mm 的预测温升从 16.61 降至 13.28 K，0.2 mm 时从 21.35 降至 17.06 K。**候选排序一致，绝对板温未收敛。** 结温、商业芯片稳定性、保护和实物性能未知。工程保留所有拒绝、制造阻断与数值未通过项。
+
+[功率与电热架构](docs/architecture-020.md) · [CLI 与 MCP](docs/protocol-020.md) · [四组工程与资料](docs/boards-020.md) · [独立验证与网格误差](docs/validation-020.md) · [性能](docs/performance-020.md) · [测量计划](examples/power20/validation.json)
 
 ## 0.19 · 从 PCB 铜层到 SI、PI 与回流分析
 

@@ -31,7 +31,7 @@ fn err(e: impl std::fmt::Display) -> String {
     format!("E_SYSTEM {e}")
 }
 mod adc;
-mod budget;
+pub(crate) mod budget;
 mod checks;
 mod delivery;
 mod graph;

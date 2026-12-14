@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 1058" width="920" height="1058">
+    <rect width="100%" height="100%" fill="#f7f9f7"/>
+    <style>text{font-family:Consolas,monospace;fill:#19333c}.id{font-weight:bold}.net{fill:#006c69}.sub{fill:#476671}</style>
+    <text x="28" y="35" font-size="20" class="id">short   /   PCB   /   ALL</text>
+    <text x="28" y="59" font-size="13" class="sub">22.000 x 24.000 mm   /   top view   /   gold: top   pink: bottom   /   candidate</text>
+    <path d="M28 75 H892" stroke="#c5d5d2"/>
+<g transform="translate(40 1016) scale(0.038181818181818185 -0.038181818181818185)">
+    <rect width="22000" height="24000" fill="#093d40" stroke="#042927" stroke-width="70"/>
+<g fill="#4da29c" opacity="0.14"><title>GND L2</title>
+<rect x="400" y="400" width="21200" height="23200"/>
+</g><g fill="#4da29c" opacity="0.14"><title>GND L3</title>
+<rect x="400" y="400" width="21200" height="23200"/>
+</g><g fill="#4da29c" opacity="0.14"><title>GND L4</title>
+<rect x="400" y="400" width="21200" height="23200"/>
+</g><g fill="#4da29c" opacity="0.14"><title>GND L5</title>
+<rect x="400" y="400" width="21200" height="23200"/>
+</g><path d="M5000 12000 L17000 12000" stroke="#f2bc64" stroke-linecap="round" stroke-width="400"><title>BUS</title></path>
+<path d="M5000 6000 L5000 4875" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>GND</title></path>
+<path d="M17000 6000 L17000 4875" stroke="#f2bc64" stroke-linecap="round" stroke-width="200"><title>GND</title></path>
+<circle cx="5000" cy="4875" r="300" fill="#efc071"/><circle cx="5000" cy="4875" r="150" fill="#051d29"/>
+<circle cx="17000" cy="4875" r="300" fill="#efc071"/><circle cx="17000" cy="4875" r="150" fill="#051d29"/>
+<g fill="#ffda91"><title>P.1 BUS</title>
+<circle cx="5000" cy="12000" r="600"/>
+</g>
+<g fill="#ffda91"><title>Q.1 BUS</title>
+<circle cx="17000" cy="12000" r="600"/>
+</g>
+<g fill="#ffda91"><title>N.1 GND</title>
+<circle cx="5000" cy="6000" r="600"/>
+</g>
+<g fill="#ffda91"><title>M.1 GND</title>
+<circle cx="17000" cy="6000" r="600"/>
+</g>
+<text transform="translate(5000 13010) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">P</text>
+<text transform="translate(17000 13010) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">Q</text>
+<text transform="translate(5000 7010) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">N</text>
+<text transform="translate(17000 7010) scale(1 -1)" font-size="630" text-anchor="middle" style="fill:#e0fcf3;stroke:#093d40;stroke-width:115;paint-order:stroke">M</text>
+</g></svg>

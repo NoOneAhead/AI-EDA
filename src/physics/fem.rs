@@ -13,6 +13,8 @@ use spade::{
     Triangulation,
 };
 
+mod live;
+pub(super) use live::Coupler;
 const SCALE: f64 = 100.;
 const ARC: usize = 24;
 fn ring(s: Shape) -> Vec<IP> {
@@ -56,6 +58,7 @@ struct Mesh {
     nodes: usize,
     contacts: BTreeMap<(usize, Pt), usize>,
     barrels: Vec<Link>,
+    vertical: Vec<(Pt, usize)>,
     ports: BTreeMap<String, usize>,
 }
 impl Mesh {
@@ -70,6 +73,7 @@ impl Mesh {
         holes: &ir::Holes,
         h: f64,
         active: &[Pt],
+        radius_um: i64,
     ) -> Res<()> {
         if shapes.is_empty() {
             return Ok(());
@@ -109,7 +113,7 @@ impl Mesh {
         }
         // Concentric seeds resolve spreading resistance independently of plane pitch.
         for (&p, &d) in holes {
-            if !active.iter().any(|x| x.d2(p) < 25_000_000) {
+            if !active.iter().any(|x| x.d2(p) < radius_um * radius_um) {
                 continue;
             }
             let r = (d / 2) as f64;
@@ -214,7 +218,14 @@ impl Mesh {
                 .iter()
                 .map(|id| b.pad(id).unwrap().at)
                 .collect::<Vec<_>>();
-            a.layer(ir::shapes(d, n, l), l, &contacts, h, &active)?;
+            a.layer(
+                ir::shapes(d, n, l),
+                l,
+                &contacts,
+                h,
+                &active,
+                count(q, "seed_um", 5000, 10000)? as i64,
+            )?;
             if a.nodes > 950000 {
                 return Err("E_LIMIT FEM nodes".into());
             }
@@ -241,6 +252,7 @@ impl Mesh {
                         .ok_or_else(|| format!("E_MESH missing barrel {p:?} L{l}"))
                 };
                 let g = 1. / ir::barrel(b.stack.distance(l - 1, l) as f64, dia as f64, t, rho);
+                a.vertical.push((p, l));
                 a.barrels.push(Link {
                     a: node(l - 1)?,
                     b: node(l)?,
@@ -251,9 +263,19 @@ impl Mesh {
         Ok(a)
     }
     fn system(&self, b: &Board, rho: f64, reference: usize) -> Res<(Grid, usize)> {
+        self.weighted(b, &|_| rho, &self.barrels, reference)
+    }
+    fn weighted(
+        &self,
+        b: &Board,
+        resistivity: &dyn Fn(usize) -> f64,
+        links: &[Link],
+        reference: usize,
+    ) -> Res<(Grid, usize)> {
         let mut g = Grid::new(self.nodes);
-        g.edges.extend_from_slice(&self.barrels);
-        for &Tri { p, ix, layer } in &self.triangles {
+        g.edges.extend_from_slice(links);
+        for (k, &Tri { p, ix, layer }) in self.triangles.iter().enumerate() {
+            let rho = resistivity(k);
             let area2 = cross(sub(p[1], p[0]), sub(p[2], p[0])).abs();
             let c = b.stack.copper[layer - 1].thickness as f64 * 1e-6 / (2. * rho * area2);
             for (i, j, k) in [(0, 1, 2), (1, 2, 0), (2, 0, 1)] {

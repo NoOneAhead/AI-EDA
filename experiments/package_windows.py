@@ -209,7 +209,7 @@ def package(dest):
     patterns.extend((root/p).as_posix()for p in sorted(artifacts))
     root = Path('output/v0.19.0')
     manifest = read('inventory.json')
-    assert manifest['engine'] == current_engine == read('bench.json')['engine']
+    assert manifest['engine'] == 'd9857bb27e722ee4c3b6481b905a200a7dbdc0c6daec23be71668b79f4582594' == read('bench.json')['engine']
     assert read('verification.json')['rust_release'] >= 184 and read('verification.json')['old_targeted'] == 238
     assert read('verification.json')['open_numeric'] == ['galerkin-20um']
     assert len(read('cluster/tracking.json')) == 305 and len(read('coupons/index.json')) == 15
@@ -221,6 +221,24 @@ def package(dest):
         assert hashlib.sha256((ROOT/root/name).read_bytes()).hexdigest() == expected
         patterns.append((root/name).as_posix())
     patterns.extend(['output/v0.19.0/inventory.json','experiments/*_019.py','examples/em19/oracles.json'])
+    root = Path('output/v0.20.0')
+    manifest = read('inventory.json')
+    check = read('verification.json')
+    assert check['engine'] == manifest['engine'] == current_engine == read('bench.json')['engine']
+    assert check['rust_debug'] == check['rust_release'] >= 194
+    assert check['total'] == check['passed'] == 336 and check['historic']['v019'] == 248
+    assert check['mechanical_release'] is False and check['measured'] is False
+    assert hashlib.sha256((ROOT/'examples/power20/oracles.json').read_bytes()).hexdigest() == read('cases.json')['frozen']
+    assert set(manifest['files']) | {'inventory.json'} == {
+        p.relative_to(ROOT/root).as_posix() for p in (ROOT/root).rglob('*') if p.is_file()}
+    for name, sha in manifest['files'].items():
+        if Path(name).is_absolute() or '..' in Path(name).parts or any(c in name for c in '*?[:'):
+            raise ValueError('invalid power file '+name)
+        if hashlib.sha256((ROOT/root/name).read_bytes()).hexdigest() != sha:
+            raise ValueError('changed power evidence '+name)
+        patterns.append((root/name).as_posix())
+    patterns.extend(['output/v0.20.0/inventory.json','experiments/*_020.py','examples/power20/*.json',
+                     'library/power/devices/*.json','library/power/devices/*.sha256'])
     for pattern in patterns:
         paths = list(ROOT.glob(pattern))
         if not paths:
@@ -261,6 +279,24 @@ def smoke(archive, work):
     em = bundle / 'output/v0.19.0'
     def field(q):
         return json.loads(run(exe, 'field', json.dumps(q)))
+    power = bundle/'output/v0.20.0'
+    examples = bundle/'examples/power20'
+    trial = field(json.loads((examples/'industrial.json').read_bytes()))
+    assert trial['topology']=='sync' and trial['selected']=='LMR51420XDDCR'
+    assert trial['board'].encode() == (power/'supplies/p00/source.board').read_bytes()
+    assert field(json.loads((examples/'linear.json').read_bytes()))['topology']=='ldo'
+    for q in json.loads((examples/'models.json').read_bytes())['cases'].values():
+        assert field(q)['status']=='computed'
+    for t in json.loads((examples/'oracles.json').read_bytes())['tests'][-2:]:
+        assert field(t['q'])['s'][0][0][1][0] == t['expect']['s.0.0.1.0']
+    for leaf in ('supplies/p06','coupons/repeat'):
+        folder = power/leaf
+        ref = json.loads((folder/('prediction.json' if leaf.startswith('coupons') else 'electrothermal.json')).read_bytes())
+        response = json.loads(run(exe,'physics',folder/'source.board',(folder/'request.json').read_text()))
+        assert response['numeric']['converged'] and response['metrics']==ref['metrics']
+        assert response.get('transient') == ref.get('transient')
+    assert json.loads(run(exe,'manufacturing_verify',power/'supplies/p06/cam'))['status']=='exact_replay'
+    print('Portable power synthesis, nonreciprocal two-port, device, LC, electrothermal, cycle and CAM checks passed')
     path = dict(op='path', plating_um=20, series=['R2'], to='J4.3')
     path['from'] = 'U1.PA5'
     response = json.loads(run(exe,'physics',bundle/'examples/f405.board',json.dumps(path)))

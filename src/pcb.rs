@@ -335,7 +335,7 @@ pub(crate) fn run(old: &Rc<Snapshot>, q: &Value) -> Res<(Value, Option<Rc<Snapsh
             return Ok((space::query(old, q)?, None));
         }
         "power" | "return_path" | "impedance" | "pair" | "coupling" | "signal" | "pdn"
-        | "thermal" | "coupled" | "fem" | "converge" | "path" | "emc" => {
+        | "thermal" | "coupled" | "fem" | "converge" | "path" | "emc" | "electrothermal" => {
             return Ok((
                 crate::physics::Cache::default().request(Some(old), q)?,
                 None,

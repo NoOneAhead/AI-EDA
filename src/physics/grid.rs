@@ -193,6 +193,9 @@ impl Grid {
     pub fn solve(&self, warm: Option<&[f64]>, tol: f64, limit: usize) -> Res<Solution> {
         self.iterate(&self.factor(false)?, warm, tol, limit)
     }
+    pub fn solve_fem(&self, warm: Option<&[f64]>, tol: f64) -> Res<Solution> {
+        self.iterate(&self.factor(true)?, warm, tol, 9000)
+    }
     pub fn cache(&self) -> Res<Cached> {
         self.precondition(false)
     }

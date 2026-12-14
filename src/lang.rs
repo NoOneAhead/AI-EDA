@@ -567,6 +567,22 @@ fn compile_version(
     timing["erc_ns"] = serde_json::json!(start.elapsed().as_nanos());
     let start = std::time::Instant::now();
     place::solve(&mut b, parts, &wiring, locks, archived)?;
+    // A component-relative routing exclusion follows placement and rotation.
+    for p in &b.parts {
+        if let Some(mpn) = b.electrical.devices.get(&p.id)
+            && let Some(v) = b.electrical.models[mpn].raw.get("route_keepout_um")
+        {
+            let [x, y]: [i32; 2] =
+                serde_json::from_value(v.clone()).map_err(|_| "E_DEVICE routing exclusion")?;
+            if !(100..=50000).contains(&x) || !(100..=50000).contains(&y) {
+                return Err("E_DEVICE routing exclusion size".into());
+            }
+            let s = Pt(x, y).rotate(p.rot);
+            b.constraints
+                .keep
+                .push((false, Shape::rect(p.center, Pt(s.0.abs(), s.1.abs()))));
+        }
+    }
     for (a, z, d) in &b.checks {
         let d2 = b.pad(a)?.at.d2(b.pad(z)?.at);
         if d2 > i64::from(*d).pow(2) {

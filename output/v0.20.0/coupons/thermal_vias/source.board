@@ -1,0 +1,25 @@
+board thermal_vias = rect(34mm,24mm) | layers(6)
+rules grid=0.125mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm angles=45 strategy=balanced
+layer L1 signal ref=L2 copper=0.035mm
+layer L2 ground net=GND copper=0.035mm
+layer L3 ground net=GND copper=0.035mm
+layer L4 ground net=GND copper=0.035mm
+layer L5 ground net=GND copper=0.035mm
+layer L6 signal ref=L5 copper=0.035mm
+dielectric L1 thickness=0.18mm er=4.2
+dielectric L2 thickness=0.25mm er=4.2
+dielectric L3 thickness=0.53mm er=4.2
+dielectric L4 thickness=0.25mm er=4.2
+dielectric L5 thickness=0.18mm er=4.2
+class main power width=0.4mm gap=0.2mm = BUS
+stitch GND 4mm
+P = part("TP") | at(5mm,12mm)
+Q = part("TP") | at(29mm,12mm)
+N = part("TP") | at(5mm,6mm)
+M = part("TP") | at(29mm,6mm)
+footprint Heater = qfn(8,1mm,4mm,0.8mm,0.5mm,2mm)
+H = part("Heater","thermal") | at(17mm,18mm)
+nc = [H.1,H.2,H.3,H.4,H.5,H.6,H.7,H.8]
+hard top BUS
+net BUS = [P.1,Q.1]
+net GND = [N.1,M.1,H.9]

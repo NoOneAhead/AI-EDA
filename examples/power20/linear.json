@@ -1,0 +1,1 @@
+{"op":"supply","basis":"Existing 5V family and TLV75533PDBVR, assumed no-load IQ and 0.5 V headroom","vin_min_v":4.5,"vin_v":5,"vin_max_v":5.5,"out_v":3.3,"amps":0.137,"peak_a":0.2,"min_a":0.001,"width_mm":38,"height_mm":26,"width_um":250,"copper_um":35,"allow":["TLV75533PDBVR"],"assumptions":{"iq_a":0.000031},"detail":true}

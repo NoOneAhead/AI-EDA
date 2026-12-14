@@ -1,0 +1,21 @@
+{
+  "revision":1,
+  "kind":"review_plan",
+  "scope":"Nonisolated low-voltage software benchmark only. No hardware test executed or enabled.",
+  "status":"review_required",
+  "measured":false,
+  "release":false,
+  "prerequisites":["Confirm land patterns, schematic, thermal stack, rated connector contacts, fixture accessibility and mechanical dimensions","Separate authorization and engineering review before any hardware work","Qualify reverse, surge, overload and isolation before considering protected industrial use"],
+  "matrix":{"vin_v":[18,24,30],"dc_load_a":[0.1,0.5,1],"peak_a":1.2,"peak_duration_s":null,"ambient_c":[-10,25,50]},
+  "records":[
+    {"id":"input","pair":["J1.1","J1.2"],"observables":["v","a","w"]},
+    {"id":"delivery","pair":["J2.1","J2.2"],"observables":["v","a","w","ripple_pp_v"],"target_v":5,"target_ripple_v":0.05,"dc_tolerance_v":null},
+    {"id":"efficiency","basis":"synchronous input/output power records","target_min":0.8},
+    {"id":"steady_thermal","locations":["U1","L1","C2","CO1","J1","J2"],"observables":["case_c","pad_c","ambient_c","elapsed_s"],"target_max_board_rise_k":40,"junction_model":null},
+    {"id":"transient","observables":["startup","load_step","overshoot_v","recovery_s","switch_peak_v","temperature_vs_time","cooldown"],"limits":null},
+    {"id":"analog","boards":["4ch","8ch"],"observables":["vref_error_v","adc_noise_rms_v","switching_spurs","supply_ripple_pp_v"],"limits":null},
+    {"id":"coupons","template":"output/v0.20.0/coupons/{key}/measure.csv","method":"Separate force and sense, record fixture and contact contributions","calibration_required":true}
+  ],
+  "required_metadata":["board_hash","serial","stackup","lot","fixture","probe_loading","instrument","bandwidth_hz","calibration","uncertainty","ambient","time","raw_sha256"],
+  "unknowns":["control loop","peak duration","DC tolerance","thermal boundary","hardware evidence","reliability","EMC","protection"]
+}

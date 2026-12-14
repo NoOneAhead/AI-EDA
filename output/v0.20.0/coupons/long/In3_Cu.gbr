@@ -1,0 +1,17 @@
+G04 AI-EDA experimental output - review required*
+%TF.FileFunction,Copper,L4,Inr*%
+%TF.FilePolarity,Positive*%
+%FSLAX46Y46*%
+%MOMM*%
+%LPD*%
+%ADD10C,0.600*%
+%ADD11R,49.200X23.200*%
+G01*
+D10*
+X5000000Y4875000D03*
+D10*
+X45000000Y4875000D03*
+G04 AI-EDA zone 2*
+D11*
+X25000000Y12000000D03*
+M02*

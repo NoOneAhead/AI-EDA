@@ -82,7 +82,10 @@ pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
     if !file.try_exists().map_err(|e| e.to_string())? && !seal {
         let opt = root()?.join("options/devices").join(format!("{mpn}.json"));
         let system = root()?.join("system/devices").join(format!("{mpn}.json"));
-        file = if system.is_file() {
+        let power = root()?.join("power/devices").join(format!("{mpn}.json"));
+        file = if power.is_file() {
+            power
+        } else if system.is_file() {
             system
         } else if opt.is_file() {
             opt
@@ -121,8 +124,10 @@ pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
     if let Some(value) = raw["parameters"].get("value") {
         lang::quoted(&value.to_string())?;
     }
-    if matches!(package.as_str(), "C0805" | "R0805")
-        && (pattern.count() != 2 || raw["parameters"]["value"].as_str().is_none())
+    if matches!(
+        package.as_str(),
+        "C0805" | "R0805" | "R0603" | "C0603" | "C1206" | "C1210"
+    ) && (pattern.count() != 2 || raw["parameters"]["value"].as_str().is_none())
     {
         return Err("E_DEVICE discrete profile requires two pins and value".into());
     }

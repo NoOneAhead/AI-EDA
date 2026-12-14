@@ -1,0 +1,91 @@
+{
+  "format": 1,
+  "mpn": "LMR51420XDDCR",
+  "manufacturer": "Texas Instruments",
+  "revision": "1.0.0",
+  "package": "DDC0006A",
+  "geometry": "sot(6,0.95mm,2.70mm,1.10mm,0.60mm)",
+  "pins": [
+    {
+      "number": 1,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 2,
+      "name": "SW",
+      "role": "output"
+    },
+    {
+      "number": 3,
+      "name": "VIN",
+      "role": "power_in"
+    },
+    {
+      "number": 4,
+      "name": "FB",
+      "role": "input"
+    },
+    {
+      "number": 5,
+      "name": "EN",
+      "role": "input"
+    },
+    {
+      "number": 6,
+      "name": "CB",
+      "role": "passive"
+    }
+  ],
+  "parameters": {
+    "value": "LMR51420XDDCR",
+    "hz": 500000,
+    "hz_min": 450000,
+    "hz_max": 560000,
+    "rated_a": 2,
+    "vfb_v": 0.6,
+    "feedback_v": [
+      0.591,
+      0.609
+    ],
+    "abs_max_v": 38,
+    "high_ohm": 0.12,
+    "low_ohm": 0.07,
+    "rdson_condition": "typical Tj=25 degC only",
+    "non_switching_pfm_iq_a": 4e-05,
+    "theta_ja_k_w": 107.8,
+    "theta_jb_k_w": 23.3,
+    "psi_jt_k_w": 9.3,
+    "psi_jb_k_w": 23,
+    "thermal_scope": "JEDEC comparison only, not a junction path",
+    "height_max_mm": 1.1
+  },
+  "recommended": [
+    "Revalidate application, bias, layout, assembly and derating."
+  ],
+  "constraints": {
+    "tie": [
+      [
+        "VIN",
+        "EN"
+      ]
+    ],
+    "bypass": [
+      {
+        "pin": "VIN",
+        "return": "GND",
+        "value": "100nF",
+        "center_um": 5000,
+        "trace_um": 7000
+      }
+    ]
+  },
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/lmr51420.pdf SLUSEF6C pp.3-6,16-19 and DDC0006A 4214841/E",
+    "https://www.ti.com/lit/ug/sluucg9/sluucg9.pdf SLUUCG9 Oct 2021 table 5-1 p.6"
+  ],
+  "supply_mv": [
+    4500,
+    36000
+  ]
+}

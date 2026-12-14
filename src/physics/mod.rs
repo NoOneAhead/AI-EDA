@@ -7,8 +7,10 @@ use std::f64::consts::PI;
 mod annotate;
 mod dynamic;
 mod emc;
+mod energy;
 mod fem;
 mod grid;
+mod heat;
 mod ibis;
 mod interconnect;
 mod ir;
@@ -25,11 +27,13 @@ mod section;
 mod signal;
 mod specimen;
 mod stack_search;
+mod supply;
 mod thermal;
 #[derive(Default)]
 pub struct Cache {
     power: power::Store,
     lines: line::Lines,
+    coupled: fem::Coupler,
 }
 type V = Res<Value>;
 fn invalid(k: &str) -> String {
@@ -167,6 +171,11 @@ impl Cache {
         }
         let m = ir::Material::load(q)?;
         let mut r = match op {
+            "loss" | "curve" | "stress" | "tree" | "converter" => energy::run(q)?,
+            "heat" => heat::run(q)?,
+            "zth" => heat::impedance(q)?,
+            "bode" => energy::bode(q)?,
+            "supply" => supply::run(q)?,
             "touchstone" | "sparam" => rf::run(q)?,
             "section_matrix" => section::run(q)?,
             "multiport" | "decouple" => ports::run(q)?,
@@ -177,6 +186,8 @@ impl Cache {
             _ => {
                 let snap = s.ok_or("E_MISSING load a board first")?;
                 match op {
+                    "electrothermal" => self.coupled.run(snap, q, &m)?,
+                    "profile" => energy::profile(&snap.d, q)?,
                     "fem" | "converge" => fem::run(&snap.d, q, &m)?,
                     "thermal" | "coupled" => thermal::run(&snap.d, q, &m)?,
                     "pair" => signal::pair(&snap.d, q, &m, &mut self.lines)?,

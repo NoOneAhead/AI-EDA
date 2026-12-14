@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 522" width="920" height="522">
+    <rect width="100%" height="100%" fill="#f7f9f7"/>
+    <style>text{font-family:Consolas,monospace;fill:#19333c}.id{font-weight:bold}.net{fill:#006c69}.sub{fill:#476671}</style>
+    <text x="28" y="35" font-size="20" class="id">exposed   /   SCHEMATIC</text>
+    <text x="28" y="59" font-size="13" class="sub">Equal net labels are connected. NC = intentionally open. Pin numbers follow the footprint.</text>
+    <path d="M28 75 H892" stroke="#c5d5d2"/>
+<g transform="translate(28 98)" font-size="14">
+        <text x="4" y="15" class="id">P   </text>
+        <text x="412" y="15" class="sub" text-anchor="end">TP</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<path d="M130 55H197"/>
+<circle cx="204" cy="55" r="7"/><text x="120" y="60" text-anchor="end" class="net" stroke="none">BUS</text><text x="143" y="47" stroke="none" font-size="11">1</text>
+</g><path d="M0 89H416" stroke="#d6e2df"/></g>
+<g transform="translate(473 98)" font-size="14">
+        <text x="4" y="15" class="id">Q   </text>
+        <text x="412" y="15" class="sub" text-anchor="end">TP</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<path d="M130 55H197"/>
+<circle cx="204" cy="55" r="7"/><text x="120" y="60" text-anchor="end" class="net" stroke="none">BUS</text><text x="143" y="47" stroke="none" font-size="11">1</text>
+</g><path d="M0 89H416" stroke="#d6e2df"/></g>
+<g transform="translate(28 204)" font-size="14">
+        <text x="4" y="15" class="id">N   </text>
+        <text x="412" y="15" class="sub" text-anchor="end">TP</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<path d="M130 55H197"/>
+<circle cx="204" cy="55" r="7"/><text x="120" y="60" text-anchor="end" class="net" stroke="none">GND</text><text x="143" y="47" stroke="none" font-size="11">1</text>
+</g><path d="M0 89H416" stroke="#d6e2df"/></g>
+<g transform="translate(473 204)" font-size="14">
+        <text x="4" y="15" class="id">M   </text>
+        <text x="412" y="15" class="sub" text-anchor="end">TP</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<path d="M130 55H197"/>
+<circle cx="204" cy="55" r="7"/><text x="120" y="60" text-anchor="end" class="net" stroke="none">GND</text><text x="143" y="47" stroke="none" font-size="11">1</text>
+</g><path d="M0 89H416" stroke="#d6e2df"/></g>
+<g transform="translate(28 310)" font-size="14">
+        <text x="4" y="15" class="id">H   thermal</text>
+        <text x="412" y="15" class="sub" text-anchor="end">Heater</text>
+        <g stroke="#173c4b" fill="none" stroke-width="2">
+<rect x="164" y="32" width="88" height="135"/>
+<path d="M164 46H132"/><text stroke="none" x="181" y="51" text-anchor="middle">1</text><text stroke="none" class="net" x="124" y="51" font-size="14" text-anchor="end">NC</text>
+<path d="M164 73H132"/><text stroke="none" x="181" y="78" text-anchor="middle">2</text><text stroke="none" class="net" x="124" y="78" font-size="14" text-anchor="end">NC</text>
+<path d="M164 100H132"/><text stroke="none" x="181" y="105" text-anchor="middle">3</text><text stroke="none" class="net" x="124" y="105" font-size="14" text-anchor="end">NC</text>
+<path d="M164 127H132"/><text stroke="none" x="181" y="132" text-anchor="middle">4</text><text stroke="none" class="net" x="124" y="132" font-size="14" text-anchor="end">NC</text>
+<path d="M164 154H132"/><text stroke="none" x="181" y="159" text-anchor="middle">5</text><text stroke="none" class="net" x="124" y="159" font-size="14" text-anchor="end">NC</text>
+<path d="M252 127H284"/><text stroke="none" x="235" y="132" text-anchor="middle">6</text><text stroke="none" class="net" x="292" y="132" font-size="14" text-anchor="start">NC</text>
+<path d="M252 100H284"/><text stroke="none" x="235" y="105" text-anchor="middle">7</text><text stroke="none" class="net" x="292" y="105" font-size="14" text-anchor="start">NC</text>
+<path d="M252 73H284"/><text stroke="none" x="235" y="78" text-anchor="middle">8</text><text stroke="none" class="net" x="292" y="78" font-size="14" text-anchor="start">NC</text>
+<path d="M252 46H284"/><text stroke="none" x="235" y="51" text-anchor="middle">9</text><text stroke="none" class="net" x="292" y="51" font-size="14" text-anchor="start">GND</text>
+</g><path d="M0 185H416" stroke="#d6e2df"/></g>
+</svg>

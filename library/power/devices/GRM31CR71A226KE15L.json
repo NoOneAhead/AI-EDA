@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "mpn": "GRM31CR71A226KE15L",
+  "manufacturer": "Murata",
+  "revision": "1.0.0",
+  "package": "C1206",
+  "geometry": "chip(3.1mm,1.3mm,1.9mm,3.5mm,1.9mm)",
+  "pins": [
+    {
+      "number": 1,
+      "name": "A",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "B",
+      "role": "passive"
+    }
+  ],
+  "parameters": {
+    "value": "22uF",
+    "rated_v": 10,
+    "cap_f": 2.2e-05,
+    "effective_f": null,
+    "dielectric": "X7R",
+    "tolerance": 0.1
+  },
+  "recommended": [
+    "Revalidate application, bias, layout, assembly and derating."
+  ],
+  "constraints": {},
+  "sources": [
+    "https://www.ti.com/lit/ug/sluucg9/sluucg9.pdf SLUUCG9 Oct 2021 table 5-1 p.6",
+    "Engineering land pattern for nominal case; dimensions and effective capacitance need manufacturer review"
+  ]
+}

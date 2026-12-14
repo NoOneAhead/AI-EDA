@@ -114,6 +114,12 @@ impl Table {
         if !matches!(n, 1 | 2 | 4) {
             return Err(invalid("1/2/4 ports"));
         }
+        let reverse = match q.get("order") {
+            None => n == 2,
+            Some(x) if n == 2 && x == "21_12" => true,
+            Some(x) if n == 2 && x == "12_21" => false,
+            _ => return Err(invalid("explicit two-port order")),
+        };
         let mut rows = vec![];
         let mut opt = None;
         for raw in string(q, "text")?.lines() {
@@ -171,7 +177,7 @@ impl Table {
                 return Err(invalid("negative magnitude"));
             }
             let m = square(n, |i, j| {
-                let l = 1 + 2 * if n == 2 { j * n + i } else { i * n + j };
+                let l = 1 + 2 * if reverse { j * n + i } else { i * n + j };
                 let (a, b) = (r[l], r[l + 1]);
                 if fmt == "RI" {
                     Z(a, b)
