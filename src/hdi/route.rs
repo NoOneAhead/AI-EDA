@@ -3,6 +3,8 @@ use std::{
     cmp::Reverse,
     collections::{BinaryHeap, HashMap},
 };
+mod guided;
+mod place;
 type Node = (Pt, usize);
 enum Goal<'a> {
     Plane(usize),
@@ -238,7 +240,7 @@ fn assign(
     }
     false
 }
-fn fanout(b: &Board) -> Res<Map<usize, Run>> {
+fn fanout(b: &Board, align: bool) -> Res<Map<usize, Run>> {
     let mut w = World::new(b)?;
     let mut result = Map::new();
     for (body, face) in &b.bodies {
@@ -258,10 +260,46 @@ fn fanout(b: &Board) -> Res<Map<usize, Run>> {
         let maxy = ids.iter().map(|&i| b.pins[i].at.1).max().unwrap();
         let laser = b.proc.buildup > 0;
         let mut choices = Map::new();
+        let pitch = |x: bool| {
+            let levels = ids
+                .iter()
+                .map(|&i| if x { b.pins[i].at.0 } else { b.pins[i].at.1 })
+                .collect::<Set<_>>()
+                .into_iter()
+                .collect::<Vec<_>>();
+            let mut gaps = levels
+                .windows(2)
+                .map(|v| v[1] - v[0])
+                .filter(|&v| v > 2 * b.d.grid)
+                .collect::<Vec<_>>();
+            gaps.sort();
+            gaps.get(gaps.len() / 2).copied().unwrap_or(0)
+        };
+        let py = pitch(false);
+        let px = pitch(true);
+        let lattice = align
+            && !laser
+            && py > 0
+            && py % 2 == 0
+            && (py - px).abs() <= py / 8
+            && ids.iter().all(|&i| {
+                let p = b.pins[i].at;
+                (p.1 - miny) % py == 0 && ((p.0 - minx + py / 2) % py - py / 2).abs() <= py / 8
+            });
         for &i in &ids {
             let p = &b.pins[i];
             let Pt(x, y) = p.at;
-            if p.net.is_empty() || x == minx || y == miny || x == maxx || y == maxy {
+            let ox = if lattice {
+                minx + ((x - minx + py / 2) / py) * py
+            } else {
+                x
+            };
+            if p.net.is_empty()
+                || ox == minx
+                || y == miny
+                || (ox - maxx).abs() <= if lattice { py / 8 } else { 0 }
+                || y == maxy
+            {
                 continue;
             }
             let mut c = Vec::new();
@@ -272,13 +310,14 @@ fn fanout(b: &Board) -> Res<Map<usize, Run>> {
                 .map(|u| u.taxicab(p.at) / 2)
                 .min()
                 .unwrap_or(0);
+            let h = if lattice { py / 2 } else { h };
             if laser {
                 c.push(p.at)
             } else if h > 0 {
                 for dx in [-h, h] {
                     for dy in [-h, h] {
-                        let z = p.at.plus(Pt(dx, dy));
-                        if w.clear(&p.net, Shape::stroke(p.at, z, b.d.line), p.l) {
+                        let z = Pt(ox, y).plus(Pt(dx, dy));
+                        if w.clear(&p.net, Shape::stroke(Pt(ox, y), z, b.d.line), p.l) {
                             c.push(z)
                         }
                     }
@@ -303,7 +342,19 @@ fn fanout(b: &Board) -> Res<Map<usize, Run>> {
                 lines: if at == p.at {
                     vec![]
                 } else {
-                    vec![(p.at, at, *face)]
+                    let center = Pt(
+                        if lattice {
+                            minx + ((p.at.0 - minx + py / 2) / py) * py
+                        } else {
+                            p.at.0
+                        },
+                        p.at.1,
+                    );
+                    if center == p.at {
+                        vec![(p.at, at, *face)]
+                    } else {
+                        vec![(p.at, center, *face), (center, at, *face)]
+                    }
                 },
                 vias: vec![b.via(at, laser.then_some(*face))],
                 probe: None,
@@ -381,6 +432,7 @@ pub(super) fn replay<'a>(b: &'a Board, runs: &[Run]) -> Res<World<'a>> {
     Ok(w)
 }
 struct Solution {
+    diagnostic: Value,
     runs: Vec<Run>,
     stats: Stats,
     errors: Map<String, String>,
@@ -422,7 +474,7 @@ fn solve(b: &Board, seed: &[Run], dirty: &Set<String>) -> Res<Solution> {
         )
     });
     let fans = if seed.is_empty() {
-        fanout(b)?
+        fanout(b, false)?
     } else {
         Map::new()
     };
@@ -496,6 +548,7 @@ fn solve(b: &Board, seed: &[Run], dirty: &Set<String>) -> Res<Solution> {
         }
     }
     Ok(Solution {
+        diagnostic: Value::Null,
         runs,
         stats,
         errors,
@@ -540,6 +593,15 @@ struct Variant {
     stack: Option<StackOption>,
 }
 pub(super) fn execute(q: &Value, b: Board, lib: &Value, out: Option<&Path>) -> V {
+    let mode = q["solver"].as_str().unwrap_or("guided");
+    require(mode == "v22" || guided::MODE.contains(&mode), "solver")?;
+    let engine = |b: &Board, r: &[Run], d: &Set<String>| {
+        if mode == "v22" {
+            solve(b, r, d)
+        } else {
+            guided::solve(b, r, d, mode, q["board_limit"].as_u64().map(|v| v as usize))
+        }
+    };
     let mut boards = vec![];
     if q["op"] == "compare" {
         let options: Vec<Variant> = parse(&q["variants"])?;
@@ -547,7 +609,10 @@ pub(super) fn execute(q: &Value, b: Board, lib: &Value, out: Option<&Path>) -> V
         for v in options {
             let mut d = b.d.clone();
             for (id, (at, rot)) in v.place {
-                require(!d.locked.contains(&id), "locked")?;
+                require(
+                    !d.rules.fixed.contains(&id) && !d.locked.contains(&id),
+                    "locked",
+                )?;
                 let a = d.parts.iter_mut().find(|a| a.id == id).ok_or("E_ID")?;
                 a.at = at;
                 a.rot = rot
@@ -590,7 +655,7 @@ pub(super) fn execute(q: &Value, b: Board, lib: &Value, out: Option<&Path>) -> V
         std::thread::scope(|scope| -> Res<()> {
             let jobs: Vec<_> = group
                 .iter()
-                .map(|a| scope.spawn(|| solve(a, &seed, &dirty)))
+                .map(|a| scope.spawn(|| engine(a, &seed, &dirty)))
                 .collect();
             for j in jobs {
                 solutions.push(j.join().map_err(|_| "E_THREAD")??)
@@ -598,10 +663,23 @@ pub(super) fn execute(q: &Value, b: Board, lib: &Value, out: Option<&Path>) -> V
             Ok(())
         })?
     }
-    if !seed.is_empty() && !solutions[0].open.is_empty() {
-        solutions.push(solve(&boards[0], &[], &Set::new())?);
+    if !seed.is_empty() && !solutions[0].open.is_empty() && boards[0].d.locked.is_empty() {
+        solutions.push(engine(&boards[0], &[], &Set::new())?);
         boards.push(Board::compile(boards[0].d.clone(), lib)?)
     }
+    let optimization = if q["op"] == "optimize" {
+        require(mode != "v22", "placement engine")?;
+        Some(place::improve(
+            q,
+            &mut boards[0],
+            &mut solutions[0],
+            mode,
+            lib,
+            threads,
+        )?)
+    } else {
+        None
+    };
     let reports: Vec<_> = solutions
         .iter()
         .zip(&boards)
@@ -625,6 +703,13 @@ pub(super) fn execute(q: &Value, b: Board, lib: &Value, out: Option<&Path>) -> V
     let a = &solutions[win];
     let board = &boards[win];
     let mut r = reports[win].clone();
+    if let Some(data) = optimization {
+        r["optimization"] = if q["detail"] == true {
+            data
+        } else {
+            json!({"baseline":data["baseline"],"selected":data["selected"]})
+        }
+    }
     if !seed.is_empty() {
         let mut count = 0;
         for s in &seed {
@@ -673,7 +758,9 @@ pub(super) fn execute(q: &Value, b: Board, lib: &Value, out: Option<&Path>) -> V
         r["cam"] = json!("independent_check_required")
     }
     if q["detail"] == true {
+        r["coupled"] = json!(pair::review(board, &a.runs)?);
         r["reports"] = json!(reports);
+        r["diagnostic"] = a.diagnostic.clone();
         r["routes"] = json!(a.runs);
         r["board"] = json!(board.d);
         r["pins"] = json!(board.pins);

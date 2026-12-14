@@ -1,6 +1,7 @@
 #[cfg(test)]
 mod acceptance;
 mod assembly;
+mod bridge;
 mod catalog;
 mod check;
 mod cleanup;

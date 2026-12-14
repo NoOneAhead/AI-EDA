@@ -1,5 +1,9 @@
 //! Layered HDI domain. All lengths in integer micrometres. A barrel never means ALL.
 mod board;
+mod pair;
+mod rules;
+mod session;
+pub use session::Session;
 mod cam;
 mod physics;
 mod route;
@@ -49,7 +53,24 @@ fn library() -> V {
             == hash(&s),
         "digest",
     )?;
-    serde_json::from_str(&s).map_err(|e| e.to_string())
+    let mut v: Value = serde_json::from_str(&s).map_err(|e| e.to_string())?;
+    let extra = p.join("parts23.json");
+    if extra.exists() || p.join("parts23.sha256").exists() {
+        let raw = fs::read_to_string(extra).map_err(|e| e.to_string())?;
+        require(
+            hash(&raw)
+                == fs::read_to_string(p.join("parts23.sha256"))
+                    .unwrap_or_default()
+                    .trim(),
+            "extension digest",
+        )?;
+        let more: Map<String, Value> = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+        for (k, data) in more {
+            require(v["entries"][&k].is_null(), "duplicate entry")?;
+            v["entries"][k] = data
+        }
+    }
+    Ok(v)
 }
 pub fn cli(arg: &str, out: Option<&Path>) -> V {
     use std::io::Read;
@@ -73,10 +94,19 @@ pub fn cli(arg: &str, out: Option<&Path>) -> V {
 }
 pub fn query(q: &Value, out: Option<&Path>) -> V {
     let op = q["op"].as_str().unwrap_or("solve");
+    if op == "patch" {
+        return Ok(session::compact(
+            session::patch(q, &q["previous"], out)?,
+            q["detail"] == true,
+        ));
+    }
     require(
-        out.is_none() || matches!(op, "solve" | "compare" | "repair"),
+        out.is_none() || matches!(op, "solve" | "compare" | "repair" | "optimize"),
         "output only for routed boards",
     )?;
+    if op == "project" {
+        return crate::bridge::project(q);
+    }
     if op == "capacity" {
         let [pitch, pad, w, g]: [i32; 4] = parse(&q["um"])?;
         require(
@@ -106,13 +136,59 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
     if op == "check" {
         let r: Vec<Run> = parse(&q["routes"])?;
         let open = b.verify(&r)?;
-        return Ok(json!({"ok":open.is_empty(),"open":open,"geometry_drc":true,"qualified":false}));
+        return Ok(
+            json!({"ok":open.is_empty(),"open":open,"coupled":pair::review(&b,&r)?,"geometry_drc":true,"qualified":false}),
+        );
+    }
+    if op == "section" {
+        let mut section = q["section"].clone();
+        let net = q["net"].as_str().ok_or("E_NET")?;
+        let c =
+            b.d.coupled
+                .iter()
+                .find(|p| p.nets.iter().any(|k| k == net))
+                .ok_or("E_PAIR")?;
+        let l = q["layer"].as_u64().ok_or("E_LAYER")? as usize;
+        require(
+            (l == 1 || l == b.n())
+                && section.is_object()
+                && section["er"].is_number()
+                && q["basis"].as_str().is_some_and(|k| !k.is_empty()),
+            "material and outer layer",
+        )?;
+        let a = l.min(c.reference);
+        let z = l.max(c.reference);
+        require(
+            (a + 1..z).all(|i| !b.d.planes.contains_key(&i)),
+            "intervening plane",
+        )?;
+        section["height_um"] = json!(
+            b.d.dielectric[a - 1..z - 1].iter().sum::<i32>()
+                + b.d.copper[a..z - 1].iter().sum::<i32>()
+        );
+        section["copper_um"] = json!(b.d.copper[l - 1]);
+        section["width_um"] = json!(b.d.line);
+        section["gap_um"] = json!(c.pitch - b.d.line);
+        section["min_width_um"] = json!(b.d.line);
+        section["min_gap_um"] = json!(b.d.gap);
+        let mut r = crate::bridge::section(section)?;
+        r["scope"] =
+            json!("uniform reference cross-section, no transitions or protocol qualification");
+        r["basis"] = q["basis"].clone();
+        return Ok(r);
     }
     if op == "process" {
         let v: Via = parse(&q["via"])?;
         b.validate(&v)?;
         return Ok(physics::barrel(&b, &v));
     }
-    require(matches!(op, "solve" | "compare" | "repair"), "operation")?;
-    route::execute(q, b, &lib, out)
+    require(
+        matches!(op, "solve" | "compare" | "repair" | "optimize"),
+        "operation",
+    )?;
+    let mut v = route::execute(q, b, &lib, out)?;
+    if q["detail"] == true {
+        v["revision"] = json!(session::digest(&v))
+    }
+    Ok(v)
 }

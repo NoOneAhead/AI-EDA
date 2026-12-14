@@ -172,3 +172,41 @@ mod tests {
         );
     }
 }
+
+// Anchor the two refinement interfaces to the physical region (including the
+// board edge), instead of selecting a different set of whole parent cells.
+pub(super) fn anchored(size: i32, n: usize, roi: (f64, f64, usize)) -> Res<Vec<f64>> {
+    let (p, r, k) = roi;
+    let end = f64::from(size);
+    let left = (p - r).max(0.);
+    let right = (p + r).min(end);
+    positive(right - left, "thermal ROI")?;
+    let step = end / n as f64;
+    let mut x = vec![0.];
+    for (start, stop, factor) in [(0., left, 1), (left, right, k), (right, end, 1)] {
+        let len = stop - start;
+        if len <= 0. {
+            continue;
+        }
+        let count = (len * factor as f64 / step).ceil() as usize;
+        for i in 1..=count {
+            x.push(if i == count {
+                stop
+            } else {
+                start + len * i as f64 / count as f64
+            })
+        }
+    }
+    Ok(x)
+}
+#[cfg(test)]
+mod anchor_tests {
+    #[test]
+    fn exact_interfaces() {
+        for n in [8, 11, 20] {
+            let a = super::anchored(10000, n, (3012., 1000., 4)).unwrap();
+            assert!(a.contains(&2012.) && a.contains(&4012.) && a.last() == Some(&10000.));
+            assert!(a.windows(2).all(|s| s[1] > s[0]));
+        }
+    }
+}

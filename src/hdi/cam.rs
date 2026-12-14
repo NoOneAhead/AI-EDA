@@ -48,7 +48,7 @@ fn drill(mut holes: Vec<(Pt, i32)>) -> String {
     for (i, &d) in tools.iter().enumerate() {
         writeln!(s, "T{:02}C{:.3}", i + 1, d as f64 / 1000.).unwrap()
     }
-    s.push_str("%\nG90\nM71\n");
+    s.push_str("G90\n%\nM71\n");
     for (i, &d) in tools.iter().enumerate() {
         writeln!(s, "T{:02}", i + 1).unwrap();
         for &(p, x) in &holes {

@@ -1,0 +1,338 @@
+//! Synchronous orthogonal ribbon search. Coordinates are line centres, in um.
+use super::*;
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Pair {
+    pub nets: [String; 2],
+    pub pins: [[String; 2]; 2],
+    pub pitch: i32,
+    pub skew: i32,
+    pub free: i32,
+    pub reference: usize,
+    pub stitch: i32,
+    #[serde(default)]
+    pub group: Option<(String, i32)>,
+    #[serde(default)]
+    pub min_length: i32,
+}
+impl Pair {
+    fn ends<'a>(&self, b: &'a Board) -> Res<[[&'a Pin; 2]; 2]> {
+        let pin = |i: usize, j: usize| {
+            b.pins
+                .iter()
+                .find(|p| p.id == self.pins[i][j] && p.net == self.nets[j])
+                .ok_or_else(|| "E_PAIR polarity".to_string())
+        };
+        Ok([[pin(0, 0)?, pin(0, 1)?], [pin(1, 0)?, pin(1, 1)?]])
+    }
+}
+pub fn validate(b: &Board) -> Res<()> {
+    let mut used = Set::new();
+    for c in &b.d.coupled {
+        require(
+            c.nets.iter().all(|k| {
+                used.insert(k)
+                    && b.nets.get(k).is_some_and(|v| v.len() == 2)
+                    && !b.d.probes.contains(k)
+                    && b.plane(k).is_none()
+            }) && c.pins[0][0] != c.pins[1][0]
+                && c.pins[0][1] != c.pins[1][1]
+                && between(c.pitch)
+                && c.pitch >= b.d.line + b.d.gap
+                && c.pitch <= 5000
+                && b.d.planes.get(&c.reference) == Some(&b.d.ground)
+                && c.free >= 0
+                && c.skew >= 0
+                && (1..=10000).contains(&c.stitch)
+                && c.min_length >= 0
+                && c.group.as_ref().is_none_or(|(id, g)| ident(id) && *g >= 0),
+            "pair constraints",
+        )?;
+        let ends = c.ends(b)?;
+        require(ends.iter().all(|[x, y]| x.l == y.l), "pair endpoint face")?
+    }
+    Ok(())
+}
+fn times(p: Pt, r: i32) -> Pt {
+    Pt(p.0 * r, p.1 * r)
+}
+fn proj(p: Pt, d: Pt) -> i32 {
+    p.0 * d.0 + p.1 * d.1
+}
+fn eval_length(b: &Board, r: &Run) -> i64 {
+    r.length() + r.vias.iter().map(|v| i64::from(b.depth(v))).sum::<i64>()
+}
+fn coupled(x: &Run, y: &Run, pitch: i32) -> i64 {
+    let mut sum = 0;
+    for &(a, z, l) in &x.lines {
+        let u = if a.0 == z.0 {
+            Pt(0, 1)
+        } else if a.1 == z.1 {
+            Pt(1, 0)
+        } else {
+            continue;
+        };
+        let n = u.rotate(90);
+        let (lo, hi) = (proj(a, u).min(proj(z, u)), proj(a, u).max(proj(z, u)));
+        let mut spans = vec![];
+        for &(p, q, m) in &y.lines {
+            if m == l && proj(p.minus(q), n) == 0 && proj(p.minus(a), n).abs() == pitch {
+                spans.push((
+                    proj(p, u).min(proj(q, u)).max(lo),
+                    proj(p, u).max(proj(q, u)).min(hi),
+                ))
+            }
+        }
+        spans.sort();
+        let mut prev = lo;
+        for (left, right) in spans {
+            sum += i64::from((right - left.max(prev)).max(0));
+            prev = prev.max(right)
+        }
+    }
+    sum
+}
+fn check(b: &Board, c: &Pair, r: [&Run; 2], all: &[Run]) -> V {
+    let [p, n] = r;
+    let [x, y] = r.map(|v| eval_length(b, v));
+    let len = coupled(p, n, c.pitch).min(coupled(n, p, c.pitch));
+    let detached = p.length().max(n.length()) - len;
+    let ends = c.ends(b)?;
+    require(
+        x.abs_diff(y) <= c.skew as u64 && x.min(y) >= i64::from(c.min_length),
+        "pair length",
+    )?;
+    require(
+        len > 0 && detached <= i64::from(c.free),
+        "pair spacing or decoupled",
+    )?;
+    let change = usize::from(ends[0][0].l != ends[1][0].l);
+    require(
+        p.vias.len() == change && n.vias.len() == change,
+        "pair transition count",
+    )?;
+    for (a, z) in p.vias.iter().zip(&n.vias) {
+        require(
+            a.first == z.first
+                && a.last == z.last
+                && a.tool == z.tool
+                && a.land == z.land
+                && a.at.d2(z.at) == i64::from(c.pitch).pow(2),
+            "pair via symmetry",
+        )?;
+        require(
+            all.iter()
+                .filter(|r| r.net == b.d.ground)
+                .flat_map(|r| &r.vias)
+                .any(|v| {
+                    v.first <= a.first
+                        && v.last >= a.last
+                        && v.at.d2(a.at).max(v.at.d2(z.at)) <= i64::from(c.stitch).pow(2)
+                }),
+            "pair return",
+        )?
+    }
+    for v in r {
+        for &(a, z, l) in &v.lines {
+            require([ends[0][0].l, ends[1][0].l].contains(&l), "pair layer")?;
+            let line = Shape::stroke(a, z, b.d.line);
+            require(
+                !b.d.npth
+                    .iter()
+                    .any(|&(pt, d)| line.touches(Shape::circle(pt, d + 500)))
+                    && all
+                        .iter()
+                        .filter(|s| s.net != v.net && s.net != b.d.ground)
+                        .flat_map(|s| &s.vias)
+                        .all(|u| {
+                            !u.layers().contains(&c.reference)
+                                || !line.touches(Shape::circle(u.at, u.anti))
+                        }),
+                "pair reference",
+            )?
+        }
+    }
+    Ok(
+        json!({"nets":c.nets,"length_um":[x,y],"skew_um":x.abs_diff(y),"coupled_um":len,"uncoupled_max_um":detached,"pitch_um":c.pitch,"line_um":b.d.line,"paired_transitions":change,"reference":c.reference,"protocol":false}),
+    )
+}
+pub fn review(b: &Board, runs: &[Run]) -> Res<Vec<Value>> {
+    let mut groups: Map<String, (i64, i64, i32)> = Map::new();
+    let mut out = vec![];
+    for c in &b.d.coupled {
+        let [p, n] = c.nets.each_ref().map(|k| runs.iter().find(|r| r.net == *k));
+        if let (Some(x), Some(y)) = (p, n) {
+            let row = check(b, c, [x, y], runs)?;
+            if let Some((name, limit)) = &c.group {
+                let l = (eval_length(b, x) + eval_length(b, y)) / 2;
+                let entry = groups.entry(name.clone()).or_insert((l, l, *limit));
+                entry.0 = entry.0.min(l);
+                entry.1 = entry.1.max(l);
+                entry.2 = entry.2.min(*limit);
+                require(entry.1 - entry.0 <= i64::from(entry.2), "pair group length")?
+            }
+            out.push(row)
+        } else {
+            require(p.is_none() && n.is_none(), "unpaired")?
+        }
+    }
+    Ok(out)
+}
+struct Ribbon {
+    start: Pt,
+    u: Pt,
+    n: Pt,
+    span: i32,
+    shift: i32,
+    flank: [i32; 2],
+    face: [usize; 2],
+}
+impl Ribbon {
+    fn from(c: &Pair, b: &Board) -> Res<Self> {
+        let e = c.ends(b)?;
+        let delta = e[0][0].at.minus(e[0][1].at);
+        require(delta.0 == 0 || delta.1 == 0, "pair pad axes")?;
+        let n = Pt(delta.0.signum(), delta.1.signum());
+        let mid = e.map(|[x, y]| {
+            let q = x.at.plus(y.at);
+            Pt(q.0 / 2, q.1 / 2)
+        });
+        let v = mid[1].minus(mid[0]);
+        let u = if proj(v, n.rotate(90)) >= 0 {
+            n.rotate(90)
+        } else {
+            n.rotate(270)
+        };
+        let flank = e.map(|[x, y]| proj(x.at.minus(y.at), n) / 2);
+        require(
+            flank.iter().all(|&h| h >= c.pitch / 2)
+                && e.iter().all(|[x, y]| proj(x.at.minus(y.at), u) == 0),
+            "pair pin ordering or pitch",
+        )?;
+        Ok(Self {
+            start: mid[0],
+            u,
+            n,
+            span: proj(v, u),
+            shift: proj(v, n),
+            flank,
+            face: e.map(|p| p[0].l),
+        })
+    }
+    fn point(&self, x: i32, y: i32) -> Pt {
+        self.start.plus(times(self.u, x)).plus(times(self.n, y))
+    }
+    fn path(&self, b: &Board, c: &Pair, hump: i32, via: i32, bend: i32) -> Option<[Run; 2]> {
+        let mut runs = [Run::default(), Run::default()];
+        let mut mid = vec![];
+        let s = self.span;
+        let h = c.pitch / 2;
+        if hump != 0 {
+            mid.extend([(s * 4 / 10, hump), (s * 6 / 10, self.shift - hump)])
+        } else if self.shift != 0 {
+            mid.push((bend, self.shift))
+        }
+        for (j, r) in runs.iter_mut().enumerate() {
+            let sign = if j == 0 { 1 } else { -1 };
+            r.net = c.nets[j].clone();
+            let a = self.flank[0];
+            let z = self.flank[1];
+            let mut line = vec![(0, a * sign), (1200, a * sign), (1200 + a - h, h * sign)];
+            if self.face[0] != self.face[1] {
+                if via <= 1200 + a - h + 400 {
+                    return None;
+                }
+                line.push((via, h * sign));
+                r.vias.push(b.via(self.point(via, h * sign), None))
+            }
+            let split = line.len() - 1;
+            let mut lane = 0;
+            for &(x, dy) in &mid {
+                if dy == 0 {
+                    continue;
+                }
+                if dy.abs() < 2 * h + b.d.line + b.d.gap {
+                    return None;
+                }
+                let edge = x - dy.signum() * sign * h;
+                if edge <= line.last()?.0 + 400 {
+                    return None;
+                }
+                line.push((edge, lane + h * sign));
+                lane += dy;
+                line.push((edge, lane + h * sign))
+            }
+            if s - 1200 - z + h <= line.last()?.0 + 400 {
+                return None;
+            }
+            line.extend([
+                (s - 1200 - z + h, lane + h * sign),
+                (s - 1200, lane + z * sign),
+                (s, lane + z * sign),
+            ]);
+            for (i, t) in line.windows(2).enumerate() {
+                if t[0] != t[1] {
+                    r.lines.push((
+                        self.point(t[0].0, t[0].1),
+                        self.point(t[1].0, t[1].1),
+                        self.face[usize::from(i >= split)],
+                    ))
+                }
+            }
+        }
+        Some(runs)
+    }
+}
+
+pub fn route(b: &Board, c: &Pair, base: &[Run], budget: usize) -> Res<(Vec<Run>, usize)> {
+    let path = Ribbon::from(c, b)?;
+    let mut tries = 0;
+    let mut shapes = vec![];
+    let delta = i64::from(c.min_length) - i64::from(path.span);
+    let step = b.d.grid.max(100);
+    let mut heights = vec![0];
+    for i in 0..=16 {
+        let height = (delta.max(0) / 2).min(50000) as i32 + c.pitch + b.d.line + b.d.gap + i * step;
+        heights.extend([height, -height])
+    }
+    for h in heights {
+        for bend in [5, 4, 6, 7, 3] {
+            if (h != 0 || path.shift == 0) && bend != 5 {
+                continue;
+            }
+            for v in [3, 2, 4, 5, 6] {
+                if path.face[0] == path.face[1] && v != 3 {
+                    continue;
+                }
+                if let Some(r) = path.path(b, c, h, path.span * v / 10, path.span * bend / 10) {
+                    shapes.push((r.iter().map(Run::length).sum::<i64>(), r))
+                }
+            }
+        }
+    }
+    shapes.sort_by_key(|a| a.0);
+    for (_, runs) in shapes {
+        for dir in [1, -1] {
+            if tries >= budget {
+                return Err("pair budget".into());
+            }
+            tries += 1;
+            let mut candidate = base.to_vec();
+            if let Some(u) = runs[0].vias.first() {
+                let v = runs[1].vias[0].at;
+                let mid = Pt((u.at.0 + v.0) / 2, (u.at.1 + v.1) / 2);
+                let via = b.via(mid.plus(times(path.n, dir * (c.pitch / 2 + 800))), None);
+                let rail = candidate
+                    .iter_mut()
+                    .find(|q| q.net == b.d.ground)
+                    .ok_or("pair requires routed ground")?;
+                rail.vias.push(via)
+            }
+            candidate.extend_from_slice(&runs);
+            if review(b, &candidate).is_ok() && route::replay(b, &candidate).is_ok() {
+                return Ok((candidate, tries));
+            }
+        }
+    }
+    Err(format!("pair search exhausted {tries}"))
+}

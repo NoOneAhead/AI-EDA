@@ -11,6 +11,7 @@ use std::{
 
 #[derive(Default)]
 pub struct Session {
+    hdi: crate::hdi::Session,
     assembly: crate::assembly::Session,
     systems: crate::system::Session,
     designs: crate::design::Engine,
@@ -390,7 +391,7 @@ impl Session {
                             &mut self.manufacturing,
                         )?,
                         "supply" => crate::supply::query(&args["query"])?,
-                        "hdi" => crate::hdi::query(&args["query"], None)?,
+                        "hdi" => self.hdi.request(&args["query"])?,
                         "component" => crate::knowledge::query(&args["query"])?,
                         "design" => self
                             .designs

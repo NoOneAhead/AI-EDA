@@ -1,0 +1,745 @@
+{
+ "ADS1015IDGSR": {
+  "body": [
+   5000,
+   3200
+  ],
+  "court": 400,
+  "height": 1100,
+  "kind": "DGS10",
+  "lands": {
+   "a": {
+    "mask": [
+     1520,
+     370
+    ],
+    "paste": [
+     1430,
+     280
+    ],
+    "rect": true,
+    "size": [
+     1450,
+     300
+    ],
+    "smd": false
+   }
+  },
+  "sites": [
+   [
+    "1",
+    "ADDR",
+    "signal",
+    [
+     -2200,
+     1000
+    ],
+    "a"
+   ],
+   [
+    "2",
+    "ALERT",
+    "signal",
+    [
+     -2200,
+     500
+    ],
+    "a"
+   ],
+   [
+    "3",
+    "GND",
+    "ground",
+    [
+     -2200,
+     0
+    ],
+    "a"
+   ],
+   [
+    "4",
+    "AIN0",
+    "signal",
+    [
+     -2200,
+     -500
+    ],
+    "a"
+   ],
+   [
+    "5",
+    "AIN1",
+    "signal",
+    [
+     -2200,
+     -1000
+    ],
+    "a"
+   ],
+   [
+    "6",
+    "AIN2",
+    "signal",
+    [
+     2200,
+     -1000
+    ],
+    "a"
+   ],
+   [
+    "7",
+    "AIN3",
+    "signal",
+    [
+     2200,
+     -500
+    ],
+    "a"
+   ],
+   [
+    "8",
+    "V33",
+    "power",
+    [
+     2200,
+     0
+    ],
+    "a"
+   ],
+   [
+    "9",
+    "SDA",
+    "signal",
+    [
+     2200,
+     500
+    ],
+    "a"
+   ],
+   [
+    "10",
+    "SCL",
+    "signal",
+    [
+     2200,
+     1000
+    ],
+    "a"
+   ]
+  ],
+  "source": {
+   "pdf_pages": [
+    3,
+    48
+   ],
+   "scope": "pin table and land example. Engineering courtyard and mask. No qualification",
+   "sha256": "4617aa3843b16d23264f5eff63b90b1afffefff7af97ae29f0eb8c5a153156d4",
+   "url": "https://www.ti.com/lit/ds/symlink/ads1015.pdf"
+  },
+  "tolerance": 0
+ },
+ "ML23": {
+  "aspect_milli": 8000,
+  "buildup": 0,
+  "etch": 1,
+  "evidence": {
+   "as_of": "2026-12-14",
+   "qualified": false,
+   "revision": "internal 23.1",
+   "scope": "Fixed endpoint review. Reuses conservative ML limits, no vendor signoff.",
+   "sources": [
+    [
+     "https://www.raypcb.com/hdi-pcb-capability/",
+     "HDI, 3 mil, laser 100/250, mechanical 10:1 reference"
+    ],
+    [
+     "https://www.chinahdipcb.com/capabilities/hdi-pcb-capabilities/",
+     "filled capped VIP reference"
+    ],
+    [
+     "https://jlcpcb.com/capabilities/Capabilities",
+     "ordinary BGA reference only, not HDI eligibility"
+    ]
+   ]
+  },
+  "hole_gap": 180,
+  "laser_aspect_milli": 850,
+  "laser_min": 100,
+  "mask_bridge": 80,
+  "min_gap": 86,
+  "min_line": 86,
+  "min_tool": 240,
+  "registration": 20,
+  "ring": 50,
+  "stacked": false,
+  "stagger": 300
+ },
+ "SN65HVD72DR": {
+  "body": [
+   6000,
+   5000
+  ],
+  "court": 400,
+  "height": 1750,
+  "kind": "SOIC8",
+  "lands": {
+   "a": {
+    "mask": [
+     1620,
+     670
+    ],
+    "paste": [
+     1530,
+     580
+    ],
+    "rect": true,
+    "size": [
+     1550,
+     600
+    ],
+    "smd": false
+   }
+  },
+  "sites": [
+   [
+    "1",
+    "R",
+    "output",
+    [
+     -2700,
+     1905
+    ],
+    "a"
+   ],
+   [
+    "2",
+    "RE",
+    "signal",
+    [
+     -2700,
+     635
+    ],
+    "a"
+   ],
+   [
+    "3",
+    "DE",
+    "signal",
+    [
+     -2700,
+     -635
+    ],
+    "a"
+   ],
+   [
+    "4",
+    "D",
+    "signal",
+    [
+     -2700,
+     -1905
+    ],
+    "a"
+   ],
+   [
+    "5",
+    "GND",
+    "ground",
+    [
+     2700,
+     -1905
+    ],
+    "a"
+   ],
+   [
+    "6",
+    "A",
+    "signal",
+    [
+     2700,
+     -635
+    ],
+    "a"
+   ],
+   [
+    "7",
+    "B",
+    "signal",
+    [
+     2700,
+     635
+    ],
+    "a"
+   ],
+   [
+    "8",
+    "V33",
+    "power",
+    [
+     2700,
+     1905
+    ],
+    "a"
+   ]
+  ],
+  "source": {
+   "pdf_pages": [
+    4,
+    38
+   ],
+   "scope": "pin table and land example. Engineering courtyard and mask. No qualification",
+   "sha256": "90426f60b3a025ab48232672c7cdbede5ed118d56061eee13ec777f7af4a25f0",
+   "url": "https://www.ti.com/lit/ds/symlink/sn65hvd72.pdf"
+  },
+  "tolerance": 0
+ },
+ "TCAN332DR": {
+  "body": [
+   6000,
+   5000
+  ],
+  "court": 400,
+  "height": 1750,
+  "kind": "SOIC8",
+  "lands": {
+   "a": {
+    "mask": [
+     1620,
+     670
+    ],
+    "paste": [
+     1530,
+     580
+    ],
+    "rect": true,
+    "size": [
+     1550,
+     600
+    ],
+    "smd": false
+   }
+  },
+  "sites": [
+   [
+    "1",
+    "TXD",
+    "signal",
+    [
+     -2700,
+     1905
+    ],
+    "a"
+   ],
+   [
+    "2",
+    "GND",
+    "ground",
+    [
+     -2700,
+     635
+    ],
+    "a"
+   ],
+   [
+    "3",
+    "V33",
+    "power",
+    [
+     -2700,
+     -635
+    ],
+    "a"
+   ],
+   [
+    "4",
+    "RXD",
+    "output",
+    [
+     -2700,
+     -1905
+    ],
+    "a"
+   ],
+   [
+    "5",
+    "NC",
+    "nc",
+    [
+     2700,
+     -1905
+    ],
+    "a"
+   ],
+   [
+    "6",
+    "CANL",
+    "signal",
+    [
+     2700,
+     -635
+    ],
+    "a"
+   ],
+   [
+    "7",
+    "CANH",
+    "signal",
+    [
+     2700,
+     635
+    ],
+    "a"
+   ],
+   [
+    "8",
+    "NC",
+    "nc",
+    [
+     2700,
+     1905
+    ],
+    "a"
+   ]
+  ],
+  "source": {
+   "pdf_pages": [
+    4,
+    45
+   ],
+   "scope": "pin table and land example. Engineering courtyard and mask. No qualification",
+   "sha256": "4a5d57a1f312c389e029f83272f4ad293eda1e3325e089c5d33a1138d368cf87",
+   "url": "https://www.ti.com/lit/ds/symlink/tcan332.pdf"
+  },
+  "tolerance": 0
+ },
+ "TLV75533PDBVR": {
+  "body": [
+   3100,
+   3100
+  ],
+  "court": 400,
+  "height": 1450,
+  "kind": "DBV5",
+  "lands": {
+   "a": {
+    "mask": [
+     1170,
+     670
+    ],
+    "paste": [
+     1080,
+     580
+    ],
+    "rect": true,
+    "size": [
+     1100,
+     600
+    ],
+    "smd": false
+   }
+  },
+  "sites": [
+   [
+    "1",
+    "VIN",
+    "power",
+    [
+     -1300,
+     950
+    ],
+    "a"
+   ],
+   [
+    "2",
+    "GND",
+    "ground",
+    [
+     -1300,
+     0
+    ],
+    "a"
+   ],
+   [
+    "3",
+    "EN",
+    "signal",
+    [
+     -1300,
+     -950
+    ],
+    "a"
+   ],
+   [
+    "4",
+    "NC",
+    "nc",
+    [
+     1300,
+     -950
+    ],
+    "a"
+   ],
+   [
+    "5",
+    "V33",
+    "source",
+    [
+     1300,
+     950
+    ],
+    "a"
+   ]
+  ],
+  "source": {
+   "pdf_pages": [
+    3,
+    45
+   ],
+   "scope": "pin table and land example. Engineering courtyard and mask. No qualification",
+   "sha256": "45404def9a9117803716726ee36e84a4d53d93bc1e430b5c26859c97bc323438",
+   "url": "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+  },
+  "tolerance": 0
+ },
+ "TLV9002IDR": {
+  "body": [
+   6000,
+   5000
+  ],
+  "court": 400,
+  "height": 1750,
+  "kind": "SOIC8",
+  "lands": {
+   "a": {
+    "mask": [
+     1620,
+     670
+    ],
+    "paste": [
+     1530,
+     580
+    ],
+    "rect": true,
+    "size": [
+     1550,
+     600
+    ],
+    "smd": false
+   }
+  },
+  "sites": [
+   [
+    "1",
+    "OUT1",
+    "output",
+    [
+     -2700,
+     1905
+    ],
+    "a"
+   ],
+   [
+    "2",
+    "IN1-",
+    "signal",
+    [
+     -2700,
+     635
+    ],
+    "a"
+   ],
+   [
+    "3",
+    "IN1+",
+    "signal",
+    [
+     -2700,
+     -635
+    ],
+    "a"
+   ],
+   [
+    "4",
+    "GND",
+    "ground",
+    [
+     -2700,
+     -1905
+    ],
+    "a"
+   ],
+   [
+    "5",
+    "IN2+",
+    "signal",
+    [
+     2700,
+     -1905
+    ],
+    "a"
+   ],
+   [
+    "6",
+    "IN2-",
+    "signal",
+    [
+     2700,
+     -635
+    ],
+    "a"
+   ],
+   [
+    "7",
+    "OUT2",
+    "output",
+    [
+     2700,
+     635
+    ],
+    "a"
+   ],
+   [
+    "8",
+    "V33",
+    "power",
+    [
+     2700,
+     1905
+    ],
+    "a"
+   ]
+  ],
+  "source": {
+   "pdf_pages": [
+    8,
+    88
+   ],
+   "scope": "pin table and land example. Engineering courtyard and mask. No qualification",
+   "sha256": "75802f2461994638da4f24ab654c40a3de8f1b3709a603bbc58115829f5ee8f9",
+   "url": "https://www.ti.com/lit/ds/symlink/tlv9002.pdf"
+  },
+  "tolerance": 0
+ },
+ "TMP75AIDR": {
+  "body": [
+   6000,
+   5000
+  ],
+  "court": 400,
+  "height": 1750,
+  "kind": "SOIC8",
+  "lands": {
+   "a": {
+    "mask": [
+     1620,
+     670
+    ],
+    "paste": [
+     1530,
+     580
+    ],
+    "rect": true,
+    "size": [
+     1550,
+     600
+    ],
+    "smd": false
+   }
+  },
+  "sites": [
+   [
+    "1",
+    "SDA",
+    "signal",
+    [
+     -2700,
+     1905
+    ],
+    "a"
+   ],
+   [
+    "2",
+    "SCL",
+    "signal",
+    [
+     -2700,
+     635
+    ],
+    "a"
+   ],
+   [
+    "3",
+    "ALERT",
+    "signal",
+    [
+     -2700,
+     -635
+    ],
+    "a"
+   ],
+   [
+    "4",
+    "GND",
+    "ground",
+    [
+     -2700,
+     -1905
+    ],
+    "a"
+   ],
+   [
+    "5",
+    "A2",
+    "signal",
+    [
+     2700,
+     -1905
+    ],
+    "a"
+   ],
+   [
+    "6",
+    "A1",
+    "signal",
+    [
+     2700,
+     -635
+    ],
+    "a"
+   ],
+   [
+    "7",
+    "A0",
+    "signal",
+    [
+     2700,
+     635
+    ],
+    "a"
+   ],
+   [
+    "8",
+    "VDD",
+    "power",
+    [
+     2700,
+     1905
+    ],
+    "a"
+   ]
+  ],
+  "source": {
+   "pdf_pages": [
+    3,
+    21,
+    25,
+    30
+   ],
+   "revision": "SBOS288M",
+   "scope": "Table 5-1, D0008A example. Engineering mask, paste and courtyard. No qualification.",
+   "sha256": "30ddeda575764440fc4354326dd4eb17459839ca37eaee3593a0e5fb5c0cbc06",
+   "url": "https://www.ti.com/lit/ds/symlink/tmp75.pdf"
+  },
+  "tolerance": 0
+ }
+}

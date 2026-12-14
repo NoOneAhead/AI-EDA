@@ -264,7 +264,7 @@ def package(dest):
                      'library/components/index.sqlite', 'library/components/index.sha256', 'library/components/pack.json'])
     root = Path('output/v0.22.0')
     manifest = read('inventory.json')
-    assert current_engine == manifest['engine'] == read('cases.json')['engine']
+    assert '00bdddb10e490642f66644af212b216a42085d51e14445e18bb3651631cbe6f4' == manifest['engine'] == read('cases.json')['engine']
     assert not read('cases.json')['failures'] and read('cases.json')['total'] >= 200
     assert read('freeze-before.json') == read('freeze-after.json')
     assert read('regression21.json')['passed'] == 468
@@ -275,6 +275,19 @@ def package(dest):
         patterns.append((root/name).as_posix())
     patterns.extend(['output/v0.22.0/inventory.json','examples/hdi/*.json','experiments/*_022.py',
                      'library/hdi/index.json','library/hdi/index.sha256','knowledge/data22/*.json'])
+    root = Path('output/v0.23.0')
+    manifest = read('inventory.json')
+    assert current_engine == manifest['engine'] == read('cases.json')['engine']
+    assert read('freeze-before.json') == read('freeze-after.json')
+    assert not read('cases.json')['failures'] and read('cases.json')['total'] >= 300
+    assert read('regression21.json')['passed']==468 and not read('regression22.json')['failures']
+    assert sorted(manifest['files']) == sorted(p.relative_to(ROOT/root).as_posix() for p in (ROOT/root).rglob('*') if p.is_file() and p.name!='inventory.json')
+    for name, expected in manifest['files'].items():
+        assert not Path(name).is_absolute() and '..' not in Path(name).parts and not any(c in name for c in '*?[:')
+        assert hashlib.sha256((ROOT/root/name).read_bytes()).hexdigest()==expected
+        patterns.append((root/name).as_posix())
+    patterns.extend(['output/v0.23.0/inventory.json','examples/route23/*.json','experiments/*_023.py',
+                     'library/hdi/parts23.json','library/hdi/parts23.sha256','knowledge/data23/*.json'])
     for pattern in patterns:
         paths = list(ROOT.glob(pattern))
         if not paths:
@@ -320,12 +333,29 @@ def smoke(archive, work):
         report = json.loads((root22/key/'verified.json').read_bytes())
         assert report['status']=='consistent' and not report['qualified']
         folder = work / ('hdi-' + key)
-        r = json.loads(run(exe, 'hdi', root22/key/'solve.json', '--out', folder))
+        request=work/('legacy-'+key+'.json')
+        request.write_bytes(json.dumps(dict(json.loads((root22/key/'solve.json').read_bytes()),solver='v22')).encode())
+        r = json.loads(run(exe, 'hdi', request, '--out', folder))
         assert r['ok'] and r['nets']==report['nets'] and r['escaped_confirmed']==r['balls']
-        assert (folder/'manifest.json').read_bytes() == (root22/key/'cam/manifest.json').read_bytes()
+        for name in json.loads((root22/key/'cam/manifest.json').read_bytes()):
+            original=(root22/key/'cam'/name).read_bytes()
+            if name.endswith('.drl'):
+                original=original.replace(b'%\nG90\n',b'G90\n%\n')
+            assert (folder/name).read_bytes()==original
         for file, digest in json.loads((folder/'manifest.json').read_bytes()).items():
             assert hashlib.sha256((folder/file).read_bytes()).hexdigest()==digest
-    print('Four HDI candidates replayed from isolated Windows x64 archive with identical CAM')
+    print('Four HDI candidates replayed with only G90 header order changed')
+    root23=bundle/'output/v0.23.0'
+    for k in 'ABCDEF':
+        dest=work/('route-'+k)
+        q=bundle/'examples/route23'/(k+'.json')
+        r=json.loads(run(exe,'hdi',q,'--out',dest))
+        ref=json.loads((root23/k/'result.json').read_bytes())
+        assert r['ok'] and r['connected']==ref['nets'] and r['key']==ref['key']
+        assert (dest/'manifest.json').read_bytes()==(root23/k/'cam/manifest.json').read_bytes()
+        for name,digest in json.loads((dest/'manifest.json').read_bytes()).items():
+            assert hashlib.sha256((dest/name).read_bytes()).hexdigest()==digest
+    print('Six native routes and all Gerber and drill files replayed from isolated archive')
     root21 = bundle / 'output/v0.21.0'
     def component(**q):
         return json.loads(run(exe, 'component', json.dumps(q)))

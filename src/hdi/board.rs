@@ -151,7 +151,10 @@ impl Part {
                 bounds(*pos) && ident(id) && !name.is_empty() && ids.insert(id) && pts.insert(*pos),
                 "duplicate or malformed site",
             )?;
-            let isolated = matches!(role.as_str(), "missing" | "nc" | "dnu" | "reserved");
+            let isolated = matches!(
+                role.as_str(),
+                "unused" | "missing" | "nc" | "dnu" | "reserved"
+            );
             require(
                 isolated
                     || matches!(
@@ -234,6 +237,10 @@ pub struct Deck {
     pub locked: Set<String>,
     #[serde(default)]
     pub max_height: Option<i32>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub coupled: Vec<pair::Pair>,
+    #[serde(default, skip_serializing_if = "rules::Rules::empty")]
+    pub rules: rules::Rules,
 }
 pub struct Board {
     pub d: Deck,
@@ -360,6 +367,7 @@ impl Board {
             bodies,
             key,
         };
+        b.constraints(lib)?;
         World::new(&b)?;
         Ok(b)
     }
@@ -368,7 +376,7 @@ impl Board {
     }
 }
 
-#[derive(Clone, Serialize, Deserialize, Default)]
+#[derive(Clone, Serialize, Deserialize, Default, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Run {
     pub net: String,
@@ -455,16 +463,43 @@ impl<'a> World<'a> {
     pub fn clear(&self, k: &str, s: Shape, l: usize) -> bool {
         let d = &self.b.d;
         s.inside(d.size, 300)
+            && !self.b.no_trace(s, l)
             && d.npth
                 .iter()
                 .all(|&(p, t)| !s.too_close(Shape::circle(p, t), 250))
             && self
-                .near(s, l, d.gap)
-                .all(|(_, m)| (!k.is_empty() && k == m.k) || !s.too_close(m.s, d.gap))
+                .near(
+                    s,
+                    l,
+                    if d.rules.clearance.is_empty() {
+                        d.gap
+                    } else {
+                        2000
+                    },
+                )
+                .all(|(_, m)| {
+                    (!k.is_empty() && k == m.k)
+                        || !s.too_close(m.s, self.b.spacing(k).max(self.b.spacing(&m.k)))
+                })
     }
     pub fn drill(&self, k: &str, v: &Via) -> bool {
         let b = self.b;
         let s = Shape::circle(v.at, v.anti);
+        if k != b.d.ground
+            && !b.d.coupled.is_empty()
+            && self.marks.iter().any(|m| {
+                m.k != k
+                    && m.pin.is_none()
+                    && m.via.is_none()
+                    && s.touches(m.s)
+                    && b.d
+                        .coupled
+                        .iter()
+                        .any(|c| v.layers().contains(&c.reference) && c.nets.contains(&m.k))
+            })
+        {
+            return false;
+        }
         if !s.inside(b.d.size, 450) {
             return false;
         }
@@ -657,6 +692,7 @@ impl Board {
                 open.insert(z.clone());
             }
         }
+        pair::review(self, runs)?;
         Ok(open.into_iter().collect())
     }
 }

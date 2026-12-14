@@ -1,0 +1,116 @@
+//! Physical constraints checked after both cold and incremental placement.
+use super::*;
+#[derive(Clone, Serialize, Deserialize, Default)]
+#[serde(default, deny_unknown_fields)]
+pub struct Rules {
+    pub fixed: Set<String>,
+    pub rotation: Map<String, Vec<i32>>,
+    pub window: Map<String, (Pt, Pt)>,
+    pub exclusion: Vec<(usize, Pt, Pt)>,
+    pub no_body: Vec<(usize, Pt, Pt, i32)>,
+    pub distance: Vec<(String, String, i32, i32)>,
+    pub clearance: Map<String, i32>,
+    pub priority: Map<String, i32>,
+    pub attract: Vec<(String, String, u32)>,
+    pub heat: Map<String, u32>,
+}
+impl Rules {
+    pub fn empty(&self) -> bool {
+        self.fixed.is_empty()
+            && self.rotation.is_empty()
+            && self.window.is_empty()
+            && self.exclusion.is_empty()
+            && self.no_body.is_empty()
+            && self.distance.is_empty()
+            && self.clearance.is_empty()
+            && self.priority.is_empty()
+            && self.attract.is_empty()
+            && self.heat.is_empty()
+    }
+}
+fn block(o: Pt, size: Pt) -> Shape {
+    Shape::rect(o, size)
+}
+impl Board {
+    pub fn spacing(&self, k: &str) -> i32 {
+        *self.d.rules.clearance.get(k).unwrap_or(&self.d.gap)
+    }
+    pub fn no_trace(&self, s: Shape, l: usize) -> bool {
+        self.d
+            .rules
+            .exclusion
+            .iter()
+            .any(|&(i, p, size)| i == l && s.touches(block(p, size)))
+    }
+    pub fn constraints(&self, lib: &Value) -> Res<()> {
+        let d = &self.d;
+        let c = &d.rules;
+        let valid = |p: Pt, size: Pt| {
+            between(size.0)
+                && between(size.1)
+                && p.0 >= 0
+                && p.0 <= d.size.0
+                && p.1 >= 0
+                && p.1 <= d.size.1
+        };
+        let parts: Map<_, _> = d.parts.iter().map(|a| (&a.id, a)).collect();
+        require(
+            c.fixed
+                .iter()
+                .chain(c.rotation.keys())
+                .chain(c.window.keys())
+                .chain(c.heat.keys())
+                .all(|k| parts.contains_key(k))
+                && d.locked
+                    .iter()
+                    .chain(c.priority.keys())
+                    .chain(c.clearance.keys())
+                    .all(|k| self.nets.contains_key(k))
+                && c.clearance.values().all(|n| (d.gap..=2000).contains(n))
+                && c.exclusion.iter().all(|&(l, p, size)| {
+                    l >= 1 && l <= self.n() && !d.planes.contains_key(&l) && valid(p, size)
+                })
+                && c.no_body
+                    .iter()
+                    .all(|&(l, p, size, h)| (l == 1 || l == self.n()) && valid(p, size) && h >= 0),
+            "constraint target",
+        )?;
+        for (i, u) in d.parts.iter().enumerate() {
+            let (s, l) = self.bodies[i];
+            let h = u.package.as_ref().map_or_else(
+                || lib["entries"][&u.mpn]["height"].as_i64().unwrap_or(0) as i32,
+                |p| p.height,
+            );
+            require(
+                c.rotation.get(&u.id).is_none_or(|r| {
+                    r.contains(&u.rot) && r.iter().all(|x| matches!(x, 0 | 90 | 180 | 270))
+                }) && c.window.get(&u.id).is_none_or(|&(lo, hi)| {
+                    s.lo.0 >= lo.0 && s.hi.0 <= hi.0 && s.lo.1 >= lo.1 && s.hi.1 <= hi.1
+                }) && c
+                    .no_body
+                    .iter()
+                    .all(|&(face, p, size, z)| l != face || h <= z || !s.touches(block(p, size))),
+                &format!("assembly {}", u.id),
+            )?
+        }
+        for (x, y, lo, hi) in &c.distance {
+            require(
+                parts.contains_key(x)
+                    && parts.contains_key(y)
+                    && *lo >= 0
+                    && lo <= hi
+                    && (i64::from(*lo).pow(2)..=i64::from(*hi).pow(2))
+                        .contains(&parts[x].at.d2(parts[y].at)),
+                "part distance",
+            )?
+        }
+        require(
+            c.attract
+                .iter()
+                .all(|(x, y, w)| parts.contains_key(x) && parts.contains_key(y) && *w <= 10000)
+                && c.heat.values().all(|&v| v <= 100000),
+            "placement weight",
+        )?;
+        pair::validate(self)
+    }
+}

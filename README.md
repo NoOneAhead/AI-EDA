@@ -1,8 +1,18 @@
-# AI-EDA 0.22.0
+# AI-EDA 0.23.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包和独立器件包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.22.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+[Windows x64 便携包和独立器件包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.23.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+
+## 0.23 · 多层通道与固定端点布线
+
+[六组离线审查](output/v0.23.0/index.html) · [算法和物理模型](docs/architecture-023.md) · [CLI、DSL、MCP](docs/protocol-023.md) · [工程与限制](docs/validation-023.md) · [性能和消融](docs/performance-023.md)
+
+70 组历史输入保持原板框、端点和规则。高预算组全通从 9/35 提升至 28/35，累计 5923/6220。20×20 阵列在 10 层和 12 层均达到 400/400。四层大阵列仍有退步。固定连接器核心板、双 BGA、两类差分接口、混合信号板及冻结后新增的测温板均完成全网布线和独立制造文件回读。
+
+解压便携包，在根目录运行 `./dist/aieda.exe hdi examples/route23/B.json` 查看紧凑摘要。运行 `./dist/aieda.exe hdi examples/route23/D.json --out review-D` 生成双轨接口板的制造文件，输出目录须尚不存在。MCP 的 inspect 支持增量事务和按网查询。历史 v0.22 路径可显式选择 `"solver":"v22"`。
+
+几何通过不代表协议认证或制造放行。32 通道温度跨网格差异仍超过 0.5 K，历史 Touchstone 差异保留。未采购、未打样、未送厂。
 
 ## 0.22 · 球阵列逃线与 HDI
 

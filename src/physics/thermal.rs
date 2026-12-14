@@ -57,8 +57,16 @@ impl Stack {
         } else {
             None
         };
-        let x = area::axis(b.size.0, nx, roi.map(|(pt, r, k)| (pt.0 as f64, r, k)));
-        let y = area::axis(b.size.1, ny, roi.map(|(pt, r, k)| (pt.1 as f64, r, k)));
+        let axis = |size, n, coord: fn(Pt) -> i32| {
+            let zone = roi.map(|(pt, r, k)| (coord(pt) as f64, r, k));
+            if q["refine"]["anchored"] == true {
+                area::anchored(size, n, zone.ok_or_else(|| invalid("refine"))?)
+            } else {
+                Ok(area::axis(size, n, zone))
+            }
+        };
+        let x = axis(b.size.0, nx, |p| p.0)?;
+        let y = axis(b.size.1, ny, |p| p.1)?;
         let (nx, ny) = (x.len() - 1, y.len() - 1);
         let n = nx * ny;
         let layers = b.stack.count();

@@ -193,6 +193,7 @@ pub fn historical(root: &Path, deep: bool, archived: bool) -> Res<(Value, Value)
                         | "0.19.0"
                         | "0.20.0"
                         | "0.21.0"
+                        | "0.22.0"
                 )
             )
             && key["schema"] == 1)
