@@ -2,6 +2,7 @@
 use super::*;
 mod axial;
 mod bridge;
+mod catalog;
 mod em;
 mod energy;
 mod failure;
@@ -33,6 +34,8 @@ pub(crate) fn handles(op: &str, q: &Value) -> bool {
                 | "regeneration"
                 | "electrical_record"
                 | "hardware_synthesize"
+                | "resolve_bom"
+                | "passive_synthesize"
                 | "axial"
                 | "hardware_system"
                 | "hardware_budget"
@@ -61,6 +64,7 @@ pub(crate) fn run(q: &Value) -> V {
         "dynamic_fault" | "fmea" | "rating_audit" => failure::execute(q),
         "power_tree" | "regeneration" | "electrical_record" => energy::execute(q),
         "axial" => axial::run(q),
+        "resolve_bom" | "passive_synthesize" => catalog::execute(q),
         "hardware_synthesize" | "hardware_system" | "hardware_budget" | "fault_injection" => {
             hardware::run(q)
         }
@@ -219,6 +223,8 @@ impl Live {
                     | "regeneration"
                     | "electrical_record"
                     | "hardware_synthesize"
+                    | "resolve_bom"
+                    | "passive_synthesize"
                     | "dynamic_model"
                     | "axial"
                     | "hardware_system"
