@@ -1,0 +1,36 @@
+{
+  "op": "buck_layout",
+  "size_mm": [
+    70,
+    48
+  ],
+  "vin_v": [
+    12,
+    18
+  ],
+  "load_fraction": [
+    0.1,
+    1
+  ],
+  "ambient_c": [
+    0,
+    45
+  ],
+  "accuracy": 0.03,
+  "min_efficiency": 0.8,
+  "bandwidth_hz": 20000000,
+  "ripple_pp_v": 0.05,
+  "max_rise_k": 30,
+  "outputs": [
+    {
+      "voltage_v": 5,
+      "rated_a": 1
+    },
+    {
+      "voltage_v": 3.3,
+      "rated_a": 0.8
+    }
+  ],
+  "variants": 8,
+  "detail": true
+}

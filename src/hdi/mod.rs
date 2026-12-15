@@ -5,6 +5,7 @@ mod assembly;
 mod bga;
 pub(crate) mod board;
 mod brief;
+mod buck;
 mod can485;
 mod dft;
 mod fabrication;
@@ -104,6 +105,9 @@ pub fn cli(arg: &str, out: Option<&Path>) -> V {
 }
 pub fn query(q: &Value, out: Option<&Path>) -> V {
     let op = q["op"].as_str().unwrap_or("solve");
+    if op == "buck_layout" {
+        return buck::run(q, out);
+    }
     if op == "hardware_brief" {
         return brief::run(q, out);
     }
