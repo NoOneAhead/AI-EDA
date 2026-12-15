@@ -609,12 +609,19 @@ struct Variant {
 pub(super) fn execute(q: &Value, b: Board, lib: &Value, out: Option<&Path>) -> V {
     let mode = q["solver"].as_str().unwrap_or("adaptive");
     require(
-        matches!(mode, "adaptive" | "v22" | "endpoints") || guided::MODE.contains(&mode),
+        matches!(mode, "adaptive" | "v22" | "endpoints" | "endpoints_v34")
+            || guided::MODE.contains(&mode),
         "solver",
     )?;
     let engine = |b: &Board, r: &[Run], d: &Set<String>| {
-        if mode == "endpoints" {
-            return endpoints::solve(b, r, d, q["board_limit"].as_u64().map(|v| v as usize));
+        if matches!(mode, "endpoints" | "endpoints_v34") {
+            return endpoints::solve(
+                b,
+                r,
+                d,
+                q["board_limit"].as_u64().map(|v| v as usize),
+                mode == "endpoints",
+            );
         }
         if mode == "adaptive"
             && r.is_empty()

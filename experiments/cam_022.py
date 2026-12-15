@@ -122,13 +122,20 @@ def normalize(n):
     return n.split("-")[0] if n.startswith("P") else n
 
 
-def padmap(d, lib):
+def padmap(d, lib, *, synthetic_array=None):
     n = len(d["copper"])
     for p in d["parts"]:
         pkg = p.get("package") or lib[p["mpn"]]
         expected = None
         if pkg["kind"] in ["BGA", "WLCSP", "CSP", "LGA"]:
-            expected = oracle(p["mpn"])
+            if (
+                synthetic_array is not None
+                and p["mpn"] == "SYNTHETIC_ARRAY"
+                and pkg.get("source", {}).get("synthetic") is True
+            ):
+                expected = synthetic_array
+            else:
+                expected = oracle(p["mpn"])
             check(set(expected) == {v[0] for v in pkg["sites"]}, "ball set")
         for key, name, role, (x, y), group in pkg["sites"]:
             if expected:
@@ -180,7 +187,7 @@ def geometry(mark):
     return box(p[0] - x / 2, p[1] - y / 2, p[0] + x / 2, p[1] + y / 2)
 
 
-def verify(path, d, routes, lib=None):
+def verify(path, d, routes, lib=None, *, synthetic_array=None):
     lib = lib or read(Path("library/hdi/index.json"))["entries"]
     n = len(d["copper"])
     x, y = d["size"]
@@ -238,7 +245,9 @@ def verify(path, d, routes, lib=None):
         mark(int(layer), (x / 2, y / 2), ("R", x - 600, y - 600))
         for at, t in d["npth"]:
             mark(int(layer), at, disc(t + 500), neg=True)
-    for net, layer, p, cu, mask, paste, ball in padmap(d, lib):
+    for net, layer, p, cu, mask, paste, ball in padmap(
+        d, lib, synthetic_array=synthetic_array
+    ):
         endpoints.append((net, layer, p))
         balls += ball
         mark(layer, p, cu)

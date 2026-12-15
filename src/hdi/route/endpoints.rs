@@ -1,8 +1,11 @@
 //! Fixed-endpoint escape. Reserve access for every terminal before laying
 //! trunks. All destinations come from the actual pin assignment.
 use super::*;
+mod perimeter;
 
 struct Meter {
+    perimeter: perimeter::Counters,
+    allow_exterior: bool,
     cap: usize,
     work: usize,
     per_net: usize,
@@ -469,9 +472,21 @@ fn trunks(
                     .collect::<Vec<_>>();
                 layers.sort_by_key(|&i| (used[i], i == 1 || i == b.n()));
                 let mut step = None;
+                if round > 0 && v.len() == 2 && priority.contains(k) {
+                    step = perimeter::join(&w, k, src, tap(dst), m, true);
+                    if let Some(run) = &step {
+                        for &(u, v, l) in &run.lines {
+                            used[l] += i64::from(u.taxicab(v));
+                        }
+                        route.vias.extend(run.vias.clone());
+                    }
+                }
                 let reserve = if round == 0 { m.left(k) / 4 } else { 0 };
                 let local = m.left(k) - reserve;
                 for l in layers {
+                    if step.is_some() {
+                        break;
+                    }
                     let quota = (m.left(k) - reserve).min(local / 2 + 1);
                     if quota == 0 {
                         break;
@@ -516,6 +531,7 @@ pub(super) fn solve(
     seed: &[Run],
     dirty: &Set<String>,
     limit: Option<usize>,
+    allow_exterior: bool,
 ) -> Res<Solution> {
     let start = Instant::now();
     if !seed.is_empty()
@@ -532,6 +548,8 @@ pub(super) fn solve(
     }
     let per_net = if b.d.budget == 0 { 20000 } else { b.d.budget };
     let mut m = Meter {
+        perimeter: perimeter::Counters::default(),
+        allow_exterior,
         cap: (b.nets.len() * per_net).min(limit.unwrap_or(usize::MAX)),
         work: 0,
         per_net,
@@ -571,6 +589,16 @@ pub(super) fn solve(
                 denied.entry(k.clone()).or_default(),
             );
             m.spend(k, quota - remaining);
+            let path = path.or_else(|| {
+                perimeter::join(
+                    &w,
+                    k,
+                    p.vias.last().unwrap().at,
+                    z.vias.last().unwrap().at,
+                    m,
+                    false,
+                )
+            });
             if let Some(mut run) = path {
                 w.insert(&run)?;
                 for f in [p, z] {
@@ -658,6 +686,6 @@ pub(super) fn solve(
             ripped: wins,
             ..Default::default()
         },
-        diagnostic: json!({"method":"fixed","access":access,"remaining":m.cap-m.work,"work":m.spent,"rounds":rounds,"denied":denied}),
+        diagnostic: json!({"method":"fixed","perimeter":m.perimeter,"access":access,"remaining":m.cap-m.work,"work":m.spent,"rounds":rounds,"denied":denied}),
     })
 }
