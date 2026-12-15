@@ -266,13 +266,21 @@ impl Frame<'_> {
 
 fn solve(b: &Board, c: &Pair, base: &[Run], budget: usize, spent: &mut usize) -> Res<Vec<Run>> {
     let path = Ribbon::from(c, b)?;
-    if c.transitions == Some(2)
-        && c.max_stub_um.is_some()
-        && c.via_pitch_um.is_some()
-        && let Ok(routes) = fold::solve(b, c, Ribbon::from(c, b)?, base, budget, spent)
-    {
-        return Ok(routes);
+    let mut previous = None;
+    if c.transitions == Some(2) && c.max_stub_um.is_some() && c.via_pitch_um.is_some() {
+        match fold::solve(b, c, Ribbon::from(c, b)?, base, budget, spent) {
+            Ok(routes) => return Ok(routes),
+            Err(reason) if *spent >= budget => {
+                return Err(format!("link budget {budget}: {reason}"));
+            }
+            Err(reason) if *spent > 0 => previous = Some((*spent, reason)),
+            Err(_) => {}
+        }
     }
+    let explain = |total: usize, reason: &str| match &previous {
+        Some((used, fold)) => format!("{fold} | fallback {}: {reason}", total - *used),
+        None => reason.to_owned(),
+    };
     let ends = c.ends(b)?;
     let change = c
         .transitions
@@ -321,7 +329,10 @@ fn solve(b: &Board, c: &Pair, base: &[Run], budget: usize, spent: &mut usize) ->
                 for &phase in phases {
                     for &side in sides {
                         if *spent >= budget {
-                            return Err(format!("link budget {budget}: {reason}"));
+                            return Err(format!(
+                                "link budget {budget}: {}",
+                                explain(*spent, &reason)
+                            ));
                         }
                         *spent += 1;
                         let candidate = if frame.path.quarter {
@@ -341,7 +352,10 @@ fn solve(b: &Board, c: &Pair, base: &[Run], budget: usize, spent: &mut usize) ->
             }
         }
     }
-    Err(format!("link search exhausted {spent}: {reason}"))
+    Err(format!(
+        "link search exhausted {spent}: {}",
+        explain(*spent, &reason)
+    ))
 }
 
 pub(crate) fn route(b: &Board, c: &Pair, base: &[Run], budget: usize) -> (Res<Vec<Run>>, usize) {

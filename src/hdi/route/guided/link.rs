@@ -181,7 +181,37 @@ pub(super) fn plane(
     l: usize,
     a: &mut Atlas,
 ) -> Option<Run> {
-    for x in access(w, k, p, tap, false) {
+    let mut choices = access(w, k, p, tap, false);
+    if a.link && k == w.b.d.ground && tap.is_none() {
+        // Prefer an escape parallel to the row of taps on the same package.
+        // An axial ground stub would occupy the centre of the arriving pair.
+        fn owner(q: &Pin) -> Option<&str> {
+            q.id.rsplit_once('.').map(|v| v.0)
+        }
+        let id = owner(p);
+        for c in &w.b.d.coupled {
+            if c.transitions != Some(2) || c.via_pitch_um.is_none() || c.max_stub_um.is_none() {
+                continue;
+            }
+            let [Some(a), Some(z)] = c.nets.each_ref().map(|n| {
+                w.b.nets[n].iter().map(|&i| &w.b.pins[i]).find(|pin| {
+                    pin.l == p.l
+                        && !c.pins.iter().flatten().any(|s| s == &pin.id)
+                        && owner(pin) == id
+                })
+            }) else {
+                continue;
+            };
+            let row = unit(a.at.minus(z.at));
+            if row.taxicab(Pt(0, 0)) == 1
+                && dot(a.at.minus(p.at), row) == dot(p.at.minus(z.at), row)
+            {
+                choices.sort_by_key(|x| dot(x.pt.minus(p.at), row) == 0 && x.pt != p.at);
+                break;
+            }
+        }
+    }
+    for x in choices {
         if !a.step(k, l, x.pt) {
             return None;
         }

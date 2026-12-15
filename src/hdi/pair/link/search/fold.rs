@@ -12,6 +12,16 @@ fn add(r: &mut Run, f: &Ribbon, l: usize, path: &[(i32, i32)]) {
     }
 }
 
+#[derive(Clone, Copy)]
+// Preserve through-pad behavior first. Where the remote contacts cannot
+// stay on the trunk, release to pitch early and route physical taps instead.
+enum Landing {
+    Through,
+    AtCenter,
+    Before,
+    Offset,
+}
+
 struct Launch<'a> {
     frame: Frame<'a>,
     sides: [usize; 2],
@@ -130,7 +140,7 @@ impl<'a> Launch<'a> {
         let (a, z) = (lands[0]?, lands[1]?);
         (a.0 == z.0 && a.1 == z.1).then_some((a.0, a.1, a.2.max(z.2)))
     }
-    fn shield(&self, g: &mut Run, head: i32, tail: i32) -> Res<()> {
+    fn shield(&self, g: &mut Run, head: i32, tail: i32, front: i32, phase: i32) -> Res<()> {
         let Frame { b, path: f, .. } = &self.frame;
         let layer = if f.face[0] == 1 { b.n() - 1 } else { 2 };
         require(
@@ -149,81 +159,117 @@ impl<'a> Launch<'a> {
             let (a, z) = if x.abs() >= col {
                 (head, tail)
             } else {
-                (-self.back + self.clear, self.front - self.clear)
+                (-self.back + self.clear, front - self.clear)
             };
             require(z > a, "fold shield span")?;
-            g.lines.push((f.point(a, x), f.point(z, x), layer));
+            g.lines
+                .push((f.point(a, x + phase), f.point(z, x + phase), layer));
         }
         for y in [head, tail] {
-            g.lines
-                .push((f.point(y, -radius), f.point(y, radius), layer));
+            g.lines.push((
+                f.point(y, phase - radius),
+                f.point(y, phase + radius),
+                layer,
+            ));
         }
         Ok(())
     }
-    fn candidate(&self, base: &[Run], moves: &[(i32, i32)], front_pole: usize) -> Res<Vec<Run>> {
+    fn candidate(
+        &self,
+        base: &[Run],
+        moves: &[(i32, i32)],
+        front_pole: usize,
+        mode: Landing,
+        landing: (i32, i32, i32),
+    ) -> Res<Vec<Run>> {
         let Frame { b, c, path: f, .. } = &self.frame;
         let (face, other) = (f.face[0], b.n() + 1 - f.face[0]);
         let (s, d, h, a) = (self.spread, self.back, self.clear, self.front);
-        let mut all = base.to_vec();
-        let ground = all
-            .iter_mut()
-            .find(|r| r.net == b.d.ground)
-            .ok_or("E_PAIR no routed ground")?;
-        let (tap, x, extent) = self.lane().ok_or("E_PAIR no opposed landing")?;
-        require(tap > a + (x - s).abs(), "fold landing depth")?;
+        let (tap, x, extent) = landing;
+        // When a tap is close to the second via pair, displace both rows
+        // together. The first and last shoulders have opposite imbalances.
+        let (a, phase) = if matches!(mode, Landing::Offset) {
+            let shift = (x - s)
+                .min(s - f.flank[0])
+                .min(h - 1)
+                .min(s + h - 3 * f.flank[0]);
+            require(shift > 0, "fold shift")?;
+            let r = (h.pow(2) - shift.pow(2)) as f64;
+            (
+                self.face_lead + r.sqrt().ceil() as i32,
+                (front_pole as i32 * 2 - 1) * shift,
+            )
+        } else {
+            (a, 0)
+        };
+        require(tap > a + (x - s).abs() + phase.abs(), "fold landing depth")?;
         let stitch_y = tap.min(a + self.stitch);
-        let release = tap.max(stitch_y + h).max(tap + extent);
-        ground
-            .vias
-            .push(b.via(f.point(-d - h - self.stitch, 0), None));
-        ground.vias.push(b.via(f.point(stitch_y, 0), None));
-        self.shield(ground, -d - h - self.stitch, stitch_y)?;
+        let release = match mode {
+            Landing::Through | Landing::Offset => (stitch_y + h).max(tap + extent),
+            Landing::AtCenter => (stitch_y + h).max(tap),
+            Landing::Before => {
+                let early = stitch_y + h;
+                require(
+                    early + x - c.pitch / 2 < tap - extent,
+                    "fold tap separation",
+                )?;
+                early
+            }
+        };
         let mut runs = [Run::default(), Run::default()];
         for (j, r) in runs.iter_mut().enumerate() {
             let sign = 1 - 2 * j as i32;
             let flank = f.flank[0];
             let z = f.flank[1];
+            let near = s + sign * phase;
+            let opposite = s - sign * phase;
+            require(near >= flank && d > near - flank, "fold breakout")?;
             let offset = c.pitch / 2;
             let point = |x: i32, y: i32| f.point(y, x * sign);
             r.net = c.nets[j].clone();
-            r.vias.push(b.via(point(s, -d), None));
-            r.vias.push(b.via(point(s, a), None));
-            r.lines.push((point(s, -d), point(s, a), other));
+            r.vias.push(b.via(point(near, -d), None));
+            r.vias.push(b.via(point(near, a), None));
+            r.lines.push((point(near, -d), point(near, a), other));
             let insert = |r: &mut Run, path: &[(i32, i32)]| {
                 let v: Vec<_> = path.iter().map(|&(x, y)| (x * sign, y)).collect();
                 add(r, f, face, &v);
             };
-            insert(r, &[(flank, 0), (flank, -d + s - flank), (s, -d)]);
+            insert(r, &[(flank, 0), (flank, -d + near - flank), (near, -d)]);
             if j == front_pole {
                 let u = self.face_lead;
+                let cut = if phase == 0 { 0 } else { flank.min(u) };
                 insert(
                     r,
-                    &[(flank, 0), (flank, u), (-3 * flank, u), (-3 * flank, 0)],
+                    &[
+                        (flank, 0),
+                        (flank, u),
+                        (-3 * flank + cut, u),
+                        (-3 * flank, u - cut),
+                        (-3 * flank, 0),
+                    ],
                 );
             } else {
                 let k = (h as f64 * (2.0_f64.sqrt() - 1.)).ceil() as i32;
-                let v = s + h - 3 * flank;
-                require(self.tip + v < d + k, "fold reach")?;
+                let v = opposite + h - 3 * flank;
+                require(v >= 0 && self.tip + v < d + k, "fold reach")?;
                 insert(
                     r,
                     &[
                         (-3 * flank, 0),
                         (-3 * flank, -self.tip),
-                        (-s - h, -self.tip - v),
-                        (-s - h, -d - k),
-                        (-s - k, -d - h),
-                        (s - h, -d - h),
-                        (s, -d),
+                        (-opposite - h, -self.tip - v),
+                        (-opposite - h, -d - k),
+                        (-opposite - k, -d - h),
+                        (near - h, -d - h),
+                        (near, -d),
                     ],
                 );
             }
-            let mut line = vec![
-                (s, a),
-                (x, a + (x - s).abs()),
-                (x, tap),
-                (x, release),
-                (offset, release + x - offset),
-            ];
+            let mut line = vec![(near, a), (x, a + (x - near).abs())];
+            if release > tap {
+                line.push((x, tap));
+            }
+            line.extend([(x, release), (offset, release + x - offset)]);
             let mut lane = offset;
             for &(station, dy) in moves {
                 let shift = dy * sign;
@@ -247,6 +293,16 @@ impl<'a> Launch<'a> {
             attach(b, c, j, r, &Set::from([self.sides[j]]))?;
             rail(b, c, r, j)?;
         }
+        let mut all = base.to_vec();
+        let ground = all
+            .iter_mut()
+            .find(|r| r.net == b.d.ground)
+            .ok_or("E_PAIR no routed ground")?;
+        ground
+            .vias
+            .push(b.via(f.point(-d - h - self.stitch, 0), None));
+        ground.vias.push(b.via(f.point(stitch_y, 0), None));
+        self.shield(ground, -d - h - self.stitch, stitch_y, a, phase)?;
         all.extend(runs);
         review(b, &all)?;
         route::replay(b, &all)?;
@@ -263,7 +319,19 @@ pub(super) fn solve(
     spent: &mut usize,
 ) -> Res<Vec<Run>> {
     let launch = Launch::new(b, c, f)?;
-    let mut first = None;
+    let tap = launch.lane().ok_or("E_PAIR no opposed landing")?;
+    // One candidate contributes one refusal. Coalesce coordinates and
+    // measured lengths into categories; distinct constraint types survive.
+    let start = *spent;
+    let mut rejected = Map::<String, usize>::new();
+    let report = |total: usize, counts: Map<String, usize>| {
+        debug_assert_eq!(total - start, counts.values().sum::<usize>());
+        let labels: Vec<_> = counts
+            .into_iter()
+            .map(|(cause, n)| format!("{cause} x{n}"))
+            .collect();
+        format!("fold {} [{}]", total - start, labels.join(", "))
+    };
     let mut candidates = launch.frame.candidates();
     let f = &launch.frame.path;
     let guard = c.pitch / 2 + launch.guard;
@@ -289,25 +357,37 @@ pub(super) fn solve(
             }
         }
     }
-    for moves in candidates {
-        for pole in [0, 1] {
-            if *spent >= budget {
-                return Err(format!("fold budget {budget}"));
-            }
-            *spent += 1;
-            match launch.candidate(base, &moves, pole) {
-                Ok(r) => return Ok(r),
-                Err(e) => {
-                    if first.is_none() {
-                        first = Some(e);
+    for mode in [
+        Landing::Through,
+        Landing::AtCenter,
+        Landing::Before,
+        Landing::Offset,
+    ] {
+        for moves in &candidates {
+            for pole in [0, 1] {
+                if *spent >= budget {
+                    return Err(report(*spent, rejected));
+                }
+                *spent += 1;
+                match launch.candidate(base, moves, pole, mode, tap) {
+                    Ok(r) => return Ok(r),
+                    Err(e) => {
+                        let kind = if e.starts_with("E_HDI spacing ") {
+                            "copper spacing"
+                        } else if e.starts_with("E_HDI via conflict ") {
+                            "via conflict"
+                        } else if e.ends_with("um exceeds budget") && e.contains(" stub ") {
+                            "stub length"
+                        } else {
+                            e.strip_prefix("E_HDI ")
+                                .or_else(|| e.strip_prefix("E_PAIR "))
+                                .unwrap_or(&e)
+                        };
+                        *rejected.entry(kind.to_owned()).or_default() += 1;
                     }
                 }
             }
         }
     }
-    Err(format!(
-        "fold exhausted {}: {}",
-        spent,
-        first.unwrap_or_default()
-    ))
+    Err(report(*spent, rejected))
 }
