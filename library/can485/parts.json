@@ -1,0 +1,969 @@
+{
+  "schema": "Can485Parts/1",
+  "review": "2026-12-15",
+  "axes": "top_view_x_right_y_up",
+  "units": "um",
+  "parts": {
+    "TCAN332DR": {
+      "maker": "Texas Instruments",
+      "origin": "center",
+      "npth_um": [],
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "body_basis": "maximum",
+      "height_basis": "maximum",
+      "geometry": "lands(-2700 1905 1550 600,-2700 635 1550 600,-2700 -635 1550 600,-2700 -1905 1550 600,2700 -1905 1550 600,2700 -635 1550 600,2700 635 1550 600,2700 1905 1550 600)",
+      "package": "D0008A",
+      "pads_um": [
+        [
+          -2700,
+          1905,
+          1550,
+          600
+        ],
+        [
+          -2700,
+          635,
+          1550,
+          600
+        ],
+        [
+          -2700,
+          -635,
+          1550,
+          600
+        ],
+        [
+          -2700,
+          -1905,
+          1550,
+          600
+        ],
+        [
+          2700,
+          -1905,
+          1550,
+          600
+        ],
+        [
+          2700,
+          -635,
+          1550,
+          600
+        ],
+        [
+          2700,
+          635,
+          1550,
+          600
+        ],
+        [
+          2700,
+          1905,
+          1550,
+          600
+        ]
+      ],
+      "body_um": [
+        6200,
+        5010
+      ],
+      "body_max_um": [
+        6200,
+        5010
+      ],
+      "height_um": 1760,
+      "mask_clearance_um": 50,
+      "mask_clearance_max_um": 70,
+      "pad_corner_nominal_um": 50,
+      "geometry_scope": "Includes leads. Rounded out from .244/.197/.069 in. Excludes mold flash. Land drawing metric nominals, NSMD max .0028 in rounded to 70 um. R50 pad corners approximated by rectangles.",
+      "functions": [
+        "TXD",
+        "GND",
+        "VCC",
+        "RXD",
+        "NC",
+        "CANL",
+        "CANH",
+        "NC"
+      ],
+      "roles": [
+        "input",
+        "ground_in",
+        "power_in",
+        "output",
+        "nc",
+        "io",
+        "io",
+        "nc"
+      ],
+      "parameters": {
+        "bus": "classic_can",
+        "internal_txd_pullup": true
+      },
+      "limits": {
+        "voltage_v": [
+          3,
+          3.6
+        ],
+        "v_il_max_v": 0.8,
+        "v_ih_min_v": 2,
+        "ambient_c": [
+          -40,
+          125
+        ],
+        "max_bps": 1000000,
+        "i_cc_max_ma": 60,
+        "recessive_max_ma_at_50_ohm": 3.5,
+        "dominant_max_ma_at_60_ohm": 55,
+        "voh_min_vcc_fraction": 0.8,
+        "vol_max_v": 0.4,
+        "output_test_ma": 2,
+        "txd_input_high_ua": [
+          -2.5,
+          3
+        ],
+        "txd_input_low_ua": [
+          -4,
+          0
+        ]
+      },
+      "source": "https://www.ti.com/lit/ds/symlink/tcan332.pdf",
+      "source_sha256": "4a5d57a1f312c389e029f83272f4ad293eda1e3325e089c5d33a1138d368cf87",
+      "locator": "SLLSEQ7F pp.1 and 4-8; sections 7.4 and 7.5; orderable addendum; D0008A pp.44-46.",
+      "scope": "TCAN332 non-G. 60 mA is a static dominant limit with RL=50 ohm, CL open. Not a bound on bus faults, inrush or switching."
+    },
+    "SN65HVD75DR": {
+      "maker": "Texas Instruments",
+      "origin": "center",
+      "npth_um": [],
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "body_basis": "maximum",
+      "height_basis": "maximum",
+      "geometry": "lands(-2700 1905 1550 600,-2700 635 1550 600,-2700 -635 1550 600,-2700 -1905 1550 600,2700 -1905 1550 600,2700 -635 1550 600,2700 635 1550 600,2700 1905 1550 600)",
+      "package": "D0008A",
+      "pads_um": [
+        [
+          -2700,
+          1905,
+          1550,
+          600
+        ],
+        [
+          -2700,
+          635,
+          1550,
+          600
+        ],
+        [
+          -2700,
+          -635,
+          1550,
+          600
+        ],
+        [
+          -2700,
+          -1905,
+          1550,
+          600
+        ],
+        [
+          2700,
+          -1905,
+          1550,
+          600
+        ],
+        [
+          2700,
+          -635,
+          1550,
+          600
+        ],
+        [
+          2700,
+          635,
+          1550,
+          600
+        ],
+        [
+          2700,
+          1905,
+          1550,
+          600
+        ]
+      ],
+      "body_um": [
+        6200,
+        5010
+      ],
+      "body_max_um": [
+        6200,
+        5010
+      ],
+      "height_um": 1760,
+      "mask_clearance_um": 50,
+      "mask_clearance_max_um": 70,
+      "pad_corner_nominal_um": 50,
+      "geometry_scope": "Includes leads. Rounded out from .244/.197/.069 in. Excludes mold flash. Land drawing metric nominals, NSMD max .0028 in rounded to 70 um. R50 pad corners approximated by rectangles.",
+      "functions": [
+        "R",
+        "RE_N",
+        "DE",
+        "D",
+        "GND",
+        "A",
+        "B",
+        "VCC"
+      ],
+      "roles": [
+        "output",
+        "input",
+        "input",
+        "input",
+        "ground_in",
+        "io",
+        "io",
+        "power_in"
+      ],
+      "parameters": {
+        "bus": "half_duplex_rs485",
+        "internal_de_pulldown": true,
+        "open_re_n_receiver": "disabled",
+        "internal_d_pullup": true,
+        "enable_bias_ohm": null
+      },
+      "limits": {
+        "voltage_v": [
+          3,
+          3.6
+        ],
+        "v_il_max_v": 0.8,
+        "v_ih_min_v": 2,
+        "ambient_c": [
+          -40,
+          125
+        ],
+        "max_bps": 20000000,
+        "i_cc_max_ma": null,
+        "receive_no_load_max_ma": 0.8,
+        "transmit_no_load_max_ma": 0.5,
+        "voh_min_v": 2.4,
+        "vol_max_v": 0.4,
+        "output_test_ma": 8,
+        "input_leakage_abs_ua": 2,
+        "bus_input_v": [
+          -7,
+          12
+        ],
+        "test_rl_ohm": [
+          54,
+          60
+        ]
+      },
+      "source": "https://www.ti.com/lit/ds/symlink/sn65hvd72.pdf",
+      "source_sha256": "90426f60b3a025ab48232672c7cdbede5ed118d56061eee13ec777f7af4a25f0",
+      "locator": "SLLSE11H SN65HVD75 column, pp.4-8, 15-17 and 25; orderable addendum; D0008A pp.37-39.",
+      "scope": "A noninverting and B inverting. No load ICC excludes cable and termination current. Open DE and RE_N disable both paths. Bias resistances unspecified."
+    },
+    "TLV75533PDBVR": {
+      "maker": "Texas Instruments",
+      "origin": "center",
+      "npth_um": [],
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "body_basis": "maximum",
+      "height_basis": "maximum",
+      "geometry": "lands(-1300 950 1100 600,-1300 0 1100 600,-1300 -950 1100 600,1300 -950 1100 600,1300 950 1100 600)",
+      "package": "DBV0005A",
+      "pads_um": [
+        [
+          -1300,
+          950,
+          1100,
+          600
+        ],
+        [
+          -1300,
+          0,
+          1100,
+          600
+        ],
+        [
+          -1300,
+          -950,
+          1100,
+          600
+        ],
+        [
+          1300,
+          -950,
+          1100,
+          600
+        ],
+        [
+          1300,
+          950,
+          1100,
+          600
+        ]
+      ],
+      "body_um": [
+        3000,
+        3050
+      ],
+      "body_max_um": [
+        3000,
+        3050
+      ],
+      "height_um": 1450,
+      "mask_clearance_um": 50,
+      "mask_clearance_max_um": 70,
+      "pad_corner_nominal_um": 50,
+      "functions": [
+        "IN",
+        "GND",
+        "EN",
+        "NC",
+        "OUT"
+      ],
+      "roles": [
+        "power_in",
+        "ground_in",
+        "input",
+        "nc",
+        "source(3.3V)"
+      ],
+      "parameters": {
+        "output_v": 3.3
+      },
+      "limits": {
+        "input_v": [
+          1.45,
+          5.5
+        ],
+        "rated_ma": 500,
+        "dropout_max_v": 0.238,
+        "output_tolerance": 0.015,
+        "c_in_min_uf": 1,
+        "c_out_uf": [
+          1,
+          200
+        ],
+        "junction_c": [
+          -40,
+          125
+        ],
+        "idle_ground_max_ua": 40
+      },
+      "source": "https://www.ti.com/lit/ds/symlink/tlv755p.pdf",
+      "source_sha256": "45404def9a9117803716726ee36e84a4d53d93bc1e430b5c26859c97bc323438",
+      "locator": "SBVS320D pp.3-6, section 7.1.1, orderable addendum, DBV0005A pp.44-46.",
+      "scope": "Includes leads, excludes mold flash. R50 corners approximated. Accuracy at nominal output + 0.5 V, 1 mA, EN=IN and 1 uF caps; line/load regulation typical only. Dropout at 500 mA, DBV, 3.3 V, full junction range. Loaded ground current unspecified."
+    },
+    "TSM-102-01-L-SV": {
+      "maker": "Samtec",
+      "package": "TSM-SV",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "CONTACT1",
+        "CONTACT2"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          1270,
+          -1460,
+          1270,
+          3430
+        ],
+        [
+          -1270,
+          1460,
+          1270,
+          3430
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        5080,
+        2540
+      ],
+      "body_basis": "nominal",
+      "geometry": "lands(1270 -1460 1270 3430,-1270 1460 1270 3430)",
+      "source": "https://www.samtec.com/products/tsm-102-01-l-sv",
+      "locator": "Single-row vertical pin header, no alignment post. TSM -SV footprint Rev D Fig 1. TSM catalog p.1.",
+      "scope": "Pin 1 is the lower right pad. Current applies only to TSM mated with SSW and two contacts powered. No mating or orientation qualification.",
+      "parameters": {
+        "pitch_um": 2540,
+        "post_height_um": 5840
+      },
+      "limits": {
+        "ssw_two_powered_a_per_pin": 4.7
+      },
+      "land_source": "https://suddendocs.samtec.com/prints/tsm-1xx-xx-xx-sv-xx-xxx-xx-footprint.pdf",
+      "land_sha256": "08f330e63e1b1010d066e73572ca7f312a60d78dc7090b6120270c6480227b24",
+      "rating_source": "https://suddendocs.samtec.com/catalog_english/tsm.pdf",
+      "rating_sha256": "ec75fbd6cf5e66615ff46a01bd08ae26d760b4fddbc710e7533ecd5e70aef0cc",
+      "height_um": 8380,
+      "height_basis": "nominal_excludes_standoff"
+    },
+    "TSM-103-01-L-SV": {
+      "maker": "Samtec",
+      "package": "TSM-SV",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2",
+        "3"
+      ],
+      "functions": [
+        "CONTACT1",
+        "CONTACT2",
+        "CONTACT3"
+      ],
+      "roles": [
+        "passive",
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          2540,
+          -1460,
+          1270,
+          3430
+        ],
+        [
+          0,
+          1460,
+          1270,
+          3430
+        ],
+        [
+          -2540,
+          -1460,
+          1270,
+          3430
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        7620,
+        2540
+      ],
+      "body_basis": "nominal",
+      "geometry": "lands(2540 -1460 1270 3430,0 1460 1270 3430,-2540 -1460 1270 3430)",
+      "source": "https://www.samtec.com/products/tsm-103-01-l-sv",
+      "locator": "Single-row vertical pin header, no alignment post. TSM -SV footprint Rev D Fig 1. TSM catalog p.1.",
+      "scope": "Pin 1 is the lower right pad. Current applies only to TSM mated with SSW and two contacts powered. No mating or orientation qualification.",
+      "parameters": {
+        "pitch_um": 2540,
+        "post_height_um": 5840
+      },
+      "limits": {
+        "ssw_two_powered_a_per_pin": 4.7
+      },
+      "land_source": "https://suddendocs.samtec.com/prints/tsm-1xx-xx-xx-sv-xx-xxx-xx-footprint.pdf",
+      "land_sha256": "08f330e63e1b1010d066e73572ca7f312a60d78dc7090b6120270c6480227b24",
+      "rating_source": "https://suddendocs.samtec.com/catalog_english/tsm.pdf",
+      "rating_sha256": "ec75fbd6cf5e66615ff46a01bd08ae26d760b4fddbc710e7533ecd5e70aef0cc",
+      "height_um": 8380,
+      "height_basis": "nominal_excludes_standoff"
+    },
+    "TSM-104-01-L-SV": {
+      "maker": "Samtec",
+      "package": "TSM-SV",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "functions": [
+        "CONTACT1",
+        "CONTACT2",
+        "CONTACT3",
+        "CONTACT4"
+      ],
+      "roles": [
+        "passive",
+        "passive",
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          3810,
+          -1460,
+          1270,
+          3430
+        ],
+        [
+          1270,
+          1460,
+          1270,
+          3430
+        ],
+        [
+          -1270,
+          -1460,
+          1270,
+          3430
+        ],
+        [
+          -3810,
+          1460,
+          1270,
+          3430
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        10160,
+        2540
+      ],
+      "body_basis": "nominal",
+      "geometry": "lands(3810 -1460 1270 3430,1270 1460 1270 3430,-1270 -1460 1270 3430,-3810 1460 1270 3430)",
+      "source": "https://www.samtec.com/products/tsm-104-01-l-sv",
+      "locator": "Single-row vertical pin header, no alignment post. TSM -SV footprint Rev D Fig 1. TSM catalog p.1.",
+      "scope": "Pin 1 is the lower right pad. Current applies only to TSM mated with SSW and two contacts powered. No mating or orientation qualification.",
+      "parameters": {
+        "pitch_um": 2540,
+        "post_height_um": 5840
+      },
+      "limits": {
+        "ssw_two_powered_a_per_pin": 4.7
+      },
+      "land_source": "https://suddendocs.samtec.com/prints/tsm-1xx-xx-xx-sv-xx-xxx-xx-footprint.pdf",
+      "land_sha256": "08f330e63e1b1010d066e73572ca7f312a60d78dc7090b6120270c6480227b24",
+      "rating_source": "https://suddendocs.samtec.com/catalog_english/tsm.pdf",
+      "rating_sha256": "ec75fbd6cf5e66615ff46a01bd08ae26d760b4fddbc710e7533ecd5e70aef0cc",
+      "height_um": 8380,
+      "height_basis": "nominal_excludes_standoff"
+    },
+    "C0805C104K5RACTU": {
+      "maker": "KEMET",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -1025,
+          0,
+          1150,
+          1450
+        ],
+        [
+          1025,
+          0,
+          1150,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1450
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-1025 0 1150 1450,1025 0 1150 1450)",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C104K5RACTU",
+      "locator": "C1002_X7R commercial 6.3-250 V, Dimensions and Table 3, 0805 density B, columns C/Y/X.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "c_f": 1e-7,
+        "tolerance_pct": 10
+      },
+      "limits": {
+        "rated_v": 50
+      },
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_source": "https://content.kemet.com/datasheets/KEM_C1002_X7R_SMD.pdf#page=12",
+      "height_um": 880,
+      "height_basis": "maximum"
+    },
+    "C2012X7R1E475K125AB": {
+      "maker": "TDK",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -1000,
+          0,
+          900,
+          1200
+        ],
+        [
+          1000,
+          0,
+          900,
+          1200
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1450
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-1000 0 900 1200,1000 0 900 1200)",
+      "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1E475K125AB",
+      "locator": "Dimensions, reflow PA/PB/PC and electrical characteristics. Commercial X7R.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "c_f": 0.0000047,
+        "tolerance_pct": 10
+      },
+      "limits": {
+        "rated_v": 25
+      },
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_um": [
+        [
+          900,
+          1200
+        ],
+        [
+          700,
+          900
+        ],
+        [
+          900,
+          1200
+        ]
+      ],
+      "height_um": 1450,
+      "height_basis": "maximum"
+    },
+    "CRCW08054K70FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -975,
+          0,
+          950,
+          1450
+        ],
+        [
+          975,
+          0,
+          950,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1400
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-975 0 950 1450,975 0 950 1450)",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "r_ohm": 4700,
+        "tolerance_pct": 1,
+        "tcr_ppm_per_k": 100
+      },
+      "limits": {
+        "rated_w_70c": 0.125,
+        "rated_v": 150
+      },
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "identity_basis": "manufacturer_order_code",
+      "height_um": 600,
+      "height_basis": "maximum"
+    },
+    "TNPW1206120RBEEA": {
+      "maker": "Vishay",
+      "origin": "center",
+      "npth_um": [],
+      "pins": [
+        "1",
+        "2"
+      ],
+      "body_basis": "maximum",
+      "height_basis": "maximum",
+      "geometry": "lands(-1450 0 1150 1800,1450 0 1150 1800)",
+      "package": "1206",
+      "pads_um": [
+        [
+          -1450,
+          0,
+          1150,
+          1800
+        ],
+        [
+          1450,
+          0,
+          1150,
+          1800
+        ]
+      ],
+      "body_um": [
+        3300,
+        1750
+      ],
+      "body_max_um": [
+        3300,
+        1750
+      ],
+      "height_um": 650,
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "parameters": {
+        "r_ohm": 120,
+        "tolerance_pct": 0.1,
+        "tcr_ppm_per_k": 25
+      },
+      "limits": {
+        "rated_v": 200,
+        "rated_w_70c": 0.52
+      },
+      "source": "https://www.vishay.com/docs/28758/tnpw_e3.pdf",
+      "locator": "28758 Rev 10-Apr-2026 pp.1, 4 and 15. 28950 p.1 IPC-7351 1206 reflow dimensions.",
+      "land_source": "https://www.vishay.com/docs/28950/recsoldpaddims-drabeyresfus.pdf",
+      "identity_basis": "manufacturer_order_code",
+      "scope": "Standard part code, no stock evidence. P70 subject to mounting, dissipation and film temperature. Termination path includes copper and two mating contacts."
+    }
+  },
+  "interfaces": {
+    "can": {
+      "mpn": "TCAN332DR",
+      "voltage_v": [
+        3,
+        3.6
+      ],
+      "max_bps": 1000000,
+      "v_il_max_v": 0.8,
+      "v_ih_min_v": 2,
+      "i_cc_max_ma": 60,
+      "bypass_nf": 100,
+      "bypass_mpn": "C0805C104K5RACTU",
+      "bias_mpn": "CRCW08054K70FKEA",
+      "bias_ohm": 4700,
+      "source": "https://www.ti.com/lit/ds/symlink/tcan332.pdf",
+      "pin_map": {
+        "txd": 1,
+        "gnd": 2,
+        "vcc": 3,
+        "rxd": 4,
+        "mandatory_nc": [
+          5,
+          8
+        ],
+        "positive": 7,
+        "negative": 6
+      },
+      "default": "recessive TXD, receiver enabled",
+      "current_scope": "RL 50 ohm static dominant, CL open"
+    },
+    "rs485": {
+      "mpn": "SN65HVD75DR",
+      "voltage_v": [
+        3,
+        3.6
+      ],
+      "max_bps": 20000000,
+      "v_il_max_v": 0.8,
+      "v_ih_min_v": 2,
+      "i_cc_max_ma": null,
+      "bypass_nf": 100,
+      "bypass_mpn": "C0805C104K5RACTU",
+      "bias_mpn": "CRCW08054K70FKEA",
+      "bias_ohm": 4700,
+      "source": "https://www.ti.com/lit/ds/symlink/sn65hvd72.pdf",
+      "pin_map": {
+        "rxd": 1,
+        "re_n": 2,
+        "de": 3,
+        "txd": 4,
+        "gnd": 5,
+        "positive": 6,
+        "negative": 7,
+        "vcc": 8
+      },
+      "input_leakage_abs_ua": 2,
+      "enable_bias_ohm": null,
+      "default": "DE and RE_N tied to DIR. External pull-down, low receive, high transmit."
+    },
+    "power": {
+      "ldo": "TLV75533PDBVR",
+      "rated_ma": 500,
+      "dropout_max_v": 0.238,
+      "output_v": 3.3,
+      "output_tolerance": 0.015,
+      "input_v": [
+        1.45,
+        5.5
+      ],
+      "design_input_v": [
+        4.75,
+        5.25
+      ],
+      "bypass_mpn": "C2012X7R1E475K125AB",
+      "bypass_uf": 4.7,
+      "pin_map": {
+        "input": 1,
+        "ground": 2,
+        "enable": 3,
+        "mandatory_nc": [
+          4
+        ],
+        "output": 5
+      },
+      "source": "https://www.ti.com/lit/ds/symlink/tlv755p.pdf"
+    },
+    "headers": {
+      "two": "TSM-102-01-L-SV",
+      "three": "TSM-103-01-L-SV",
+      "four": "TSM-104-01-L-SV",
+      "input": [
+        "VIN",
+        "GND"
+      ],
+      "test": [
+        "V33",
+        "GND"
+      ],
+      "can_bus": [
+        "CANH",
+        "CANL",
+        "GND"
+      ],
+      "rs485_bus": [
+        "A",
+        "B",
+        "GND"
+      ],
+      "can_logic": [
+        "GND",
+        "TXD",
+        "RXD"
+      ],
+      "rs485_logic": [
+        "GND",
+        "D",
+        "R",
+        "DIR"
+      ],
+      "scope": "Only input connector supplies VIN and ground. 3.3 V terminal is a test point, not a third-party supply. All logic and bus references common."
+    },
+    "termination": {
+      "resistor": "TNPW1206120RBEEA",
+      "jumper": "TSM-102-01-L-SV",
+      "accessory": "SNT-100-BK-G",
+      "r_ohm": 120,
+      "tolerance_pct": 0.1,
+      "tcr_ppm_per_k": 25,
+      "rated_w_70c": 0.52,
+      "path": [
+        "positive",
+        "R.1",
+        "R.2",
+        "J.1",
+        "J.2",
+        "negative"
+      ],
+      "scope": "Per bus. J1 and J2 are contacts 1 and 2 of one removable 2-pin shunt. No internal short in PCB nets."
+    }
+  },
+  "accessories": {
+    "SNT-100-BK-G": {
+      "maker": "Samtec",
+      "source": "https://www.samtec.com/products/snt-100-bk-g",
+      "mating_source": "https://suddendocs.samtec.com/catalog_english/snt.pdf",
+      "locator": "2-pin gold shunt, catalog SNT/MNT mates, insertion depth and post size.",
+      "mates": "TSM-102-01-L-SV",
+      "pitch_um": 2540,
+      "post_square_um": 640,
+      "min_insertion_um": 4320,
+      "contact_resistance_max_ohm": null,
+      "qualified_current_a": null,
+      "scope": "Removable accessory. No board land. SNT/TSW current rating not extended to SNT/TSM."
+    }
+  }
+}
