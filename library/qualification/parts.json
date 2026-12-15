@@ -1,0 +1,1916 @@
+{
+  "format": 1,
+  "review": "2026-12-15",
+  "parts": {
+    "ABM7-8.000MHZ-18": {
+      "maker": "Abracon",
+      "package": "ABM7",
+      "url": "https://abracon.com/Resonators/ABM7.pdf",
+      "locator": "Ordering code and land drawing, pp.1-3.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "parameters": {
+        "frequency_hz": 8000000,
+        "load_f": 1.8e-11
+      }
+    },
+    "AM26LV32EIDR": {
+      "maker": "Texas Instruments",
+      "package": "D16",
+      "url": "https://www.ti.com/lit/ds/symlink/am26lv32e.pdf",
+      "locator": "Pin functions, operating conditions, package option addendum. See scope of additional constraints.",
+      "pins": [
+        "1B",
+        "1A",
+        "1Y",
+        "G",
+        "2Y",
+        "2A",
+        "2B",
+        "GND",
+        "3B",
+        "3A",
+        "3Y",
+        "/G",
+        "4Y",
+        "4A",
+        "4B",
+        "VCC"
+      ],
+      "count": 16,
+      "sha256": "2e3c8f022c192972982a712da7b04f96dd181caf854a420ae59aa670b9798618",
+      "mount": "smt",
+      "stress": {
+        "supply_v": [
+          3,
+          3.6
+        ]
+      },
+      "pitch_um": 1270
+    },
+    "C0805C101J5GACTU": {
+      "maker": "KEMET",
+      "package": "0805",
+      "url": "https://search.kemet.com/component-documentation/download/specsheet/C0805C101J5GACTU",
+      "locator": "Individual component sheet p.1. Body and case code only. Land geometry pending separate process review.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "parameters": {
+        "c_f": 1e-10,
+        "tolerance_pct": 5
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          50
+        ]
+      }
+    },
+    "C0805C102J5GACTU": {
+      "maker": "KEMET",
+      "package": "0805",
+      "url": "https://search.kemet.com/download/specsheet/C0805C102J5GACTU",
+      "locator": "Individual component sheet p.1. Body and case code only. Land geometry pending separate process review.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "parameters": {
+        "c_f": 1e-09,
+        "tolerance_pct": 5
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          50
+        ]
+      }
+    },
+    "C0805C104K5RACTU": {
+      "maker": "KEMET",
+      "package": "0805",
+      "url": "https://search.kemet.com/component-documentation/download/specsheet/C0805C104K5RACTU",
+      "locator": "Individual component sheet p.1. Body and case code only. Land geometry pending separate process review.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "parameters": {
+        "c_f": 1e-07,
+        "tolerance_pct": 10
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          50
+        ]
+      }
+    },
+    "C0805C220J5GACTU": {
+      "maker": "KEMET",
+      "package": "0805",
+      "url": "https://search.kemet.com/component-documentation/download/specsheet/C0805C220J5GACTU",
+      "locator": "Individual component sheet p.1. Body and case code only. Land geometry pending separate process review.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "parameters": {
+        "c_f": 2.2e-11,
+        "tolerance_pct": 5
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          50
+        ]
+      }
+    },
+    "C0805C270K5GACTU": {
+      "maker": "KEMET",
+      "package": "0805",
+      "url": "https://search.kemet.com/download/specsheet/C0805C270K5GACTU",
+      "locator": "Individual component sheet p.1. Body and case code only. Land geometry pending separate process review.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "parameters": {
+        "c_f": 2.7e-11,
+        "tolerance_pct": 10
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          50
+        ]
+      }
+    },
+    "C0805C470J5GACTU": {
+      "maker": "KEMET",
+      "package": "0805",
+      "url": "https://search.kemet.com/component-documentation/download/specsheet/C0805C470J5GACTU",
+      "locator": "Individual component sheet p.1. Body and case code only. Land geometry pending separate process review.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "parameters": {
+        "c_f": 4.7e-11,
+        "tolerance_pct": 5
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          50
+        ]
+      }
+    },
+    "C2012C0G2A102J060AA": {
+      "maker": "TDK",
+      "package": "C2012",
+      "url": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012C0G2A102J060AA",
+      "locator": "Dimensions PA/PB/PC, reflow. Nominal value only. DC bias and temperature unverified.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_um": [
+        [
+          900,
+          1200
+        ],
+        [
+          700,
+          900
+        ],
+        [
+          900,
+          1200
+        ]
+      ],
+      "parameters": {
+        "c_f": 1e-09,
+        "tolerance_pct": 5
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          100
+        ]
+      }
+    },
+    "C2012C0G2W471J060AA": {
+      "maker": "TDK",
+      "package": "C2012",
+      "url": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012C0G2W471J060AA",
+      "locator": "Dimensions PA/PB/PC, reflow. Nominal value only. DC bias and temperature unverified.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_um": [
+        [
+          900,
+          1200
+        ],
+        [
+          700,
+          900
+        ],
+        [
+          900,
+          1200
+        ]
+      ],
+      "parameters": {
+        "c_f": 4.7e-10,
+        "tolerance_pct": 5
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          450
+        ]
+      }
+    },
+    "C2012X5R1A106K085AB": {
+      "maker": "TDK",
+      "package": "C2012",
+      "url": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X5R1A106K085AB",
+      "locator": "Dimensions PA/PB/PC, reflow. Nominal value only. DC bias and temperature unverified.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_um": [
+        [
+          900,
+          1200
+        ],
+        [
+          700,
+          900
+        ],
+        [
+          900,
+          1200
+        ]
+      ],
+      "parameters": {
+        "c_f": 1e-05,
+        "tolerance_pct": 10
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          10
+        ]
+      }
+    },
+    "C2012X7R1C105K125AB": {
+      "maker": "TDK",
+      "package": "C2012",
+      "url": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C105K125AA",
+      "locator": "Reference covers AA only. AB suffix requires exact manufacturer record. Never silently substitute.",
+      "pins": [],
+      "count": 2,
+      "mount": "smt",
+      "identity_unknown": true
+    },
+    "C2012X7R1C225K085AB": {
+      "maker": "TDK",
+      "package": "C2012",
+      "url": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C225K085AB",
+      "locator": "Dimensions PA/PB/PC, reflow. Nominal value only. DC bias and temperature unverified.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_um": [
+        [
+          900,
+          1200
+        ],
+        [
+          700,
+          900
+        ],
+        [
+          900,
+          1200
+        ]
+      ],
+      "parameters": {
+        "c_f": 2.2e-06,
+        "tolerance_pct": 10
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          16
+        ]
+      }
+    },
+    "C2012X7R1E105K125AB": {
+      "maker": "TDK",
+      "package": "C2012",
+      "url": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1E105K125AB",
+      "locator": "Dimensions PA/PB/PC, reflow. Nominal value only. DC bias and temperature unverified.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_um": [
+        [
+          900,
+          1200
+        ],
+        [
+          700,
+          900
+        ],
+        [
+          900,
+          1200
+        ]
+      ],
+      "parameters": {
+        "c_f": 1e-06,
+        "tolerance_pct": 10
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          25
+        ]
+      }
+    },
+    "C2012X7R1E474K125AA": {
+      "maker": "TDK",
+      "package": "C2012",
+      "url": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1E474K125AA",
+      "locator": "Dimensions PA/PB/PC, reflow. Nominal value only. DC bias and temperature unverified.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_um": [
+        [
+          900,
+          1200
+        ],
+        [
+          700,
+          900
+        ],
+        [
+          900,
+          1200
+        ]
+      ],
+      "parameters": {
+        "c_f": 4.7e-07,
+        "tolerance_pct": 10
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          25
+        ]
+      }
+    },
+    "C2012X7R2A104K125AA": {
+      "maker": "TDK",
+      "package": "C2012",
+      "url": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R2A104K125AA",
+      "locator": "Dimensions PA/PB/PC, reflow. Nominal value only. DC bias and temperature unverified.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_um": [
+        [
+          900,
+          1200
+        ],
+        [
+          700,
+          900
+        ],
+        [
+          900,
+          1200
+        ]
+      ],
+      "parameters": {
+        "c_f": 1e-07,
+        "tolerance_pct": 10
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          100
+        ]
+      }
+    },
+    "CRCW0805100KFKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "land_um": [
+        [
+          1000,
+          1000
+        ],
+        [
+          950,
+          950
+        ],
+        [
+          1450,
+          1450
+        ]
+      ],
+      "parameters": {
+        "r_ohm": 100000,
+        "tolerance_pct": 1
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          150
+        ],
+        "power_w": [
+          0,
+          0.125
+        ]
+      }
+    },
+    "CRCW080510K0FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "land_um": [
+        [
+          1000,
+          1000
+        ],
+        [
+          950,
+          950
+        ],
+        [
+          1450,
+          1450
+        ]
+      ],
+      "parameters": {
+        "r_ohm": 10000,
+        "tolerance_pct": 1
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          150
+        ],
+        "power_w": [
+          0,
+          0.125
+        ]
+      }
+    },
+    "CRCW080510R0FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "land_um": [
+        [
+          1000,
+          1000
+        ],
+        [
+          950,
+          950
+        ],
+        [
+          1450,
+          1450
+        ]
+      ],
+      "parameters": {
+        "r_ohm": 10,
+        "tolerance_pct": 1
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          150
+        ],
+        "power_w": [
+          0,
+          0.125
+        ]
+      }
+    },
+    "CRCW0805120RFKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "land_um": [
+        [
+          1000,
+          1000
+        ],
+        [
+          950,
+          950
+        ],
+        [
+          1450,
+          1450
+        ]
+      ],
+      "parameters": {
+        "r_ohm": 120,
+        "tolerance_pct": 1
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          150
+        ],
+        "power_w": [
+          0,
+          0.125
+        ]
+      }
+    },
+    "CRCW080515K0FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "land_um": [
+        [
+          1000,
+          1000
+        ],
+        [
+          950,
+          950
+        ],
+        [
+          1450,
+          1450
+        ]
+      ],
+      "parameters": {
+        "r_ohm": 15000,
+        "tolerance_pct": 1
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          150
+        ],
+        "power_w": [
+          0,
+          0.125
+        ]
+      }
+    },
+    "CRCW08051K00FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "land_um": [
+        [
+          1000,
+          1000
+        ],
+        [
+          950,
+          950
+        ],
+        [
+          1450,
+          1450
+        ]
+      ],
+      "parameters": {
+        "r_ohm": 1000,
+        "tolerance_pct": 1
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          150
+        ],
+        "power_w": [
+          0,
+          0.125
+        ]
+      }
+    },
+    "CRCW080528K7FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "land_um": [
+        [
+          1000,
+          1000
+        ],
+        [
+          950,
+          950
+        ],
+        [
+          1450,
+          1450
+        ]
+      ],
+      "parameters": {
+        "r_ohm": 28700,
+        "tolerance_pct": 1
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          150
+        ],
+        "power_w": [
+          0,
+          0.125
+        ]
+      }
+    },
+    "CRCW080540K2FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "land_um": [
+        [
+          1000,
+          1000
+        ],
+        [
+          950,
+          950
+        ],
+        [
+          1450,
+          1450
+        ]
+      ],
+      "parameters": {
+        "r_ohm": 40200,
+        "tolerance_pct": 1
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          150
+        ],
+        "power_w": [
+          0,
+          0.125
+        ]
+      }
+    },
+    "CRCW0805470RFKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "land_um": [
+        [
+          1000,
+          1000
+        ],
+        [
+          950,
+          950
+        ],
+        [
+          1450,
+          1450
+        ]
+      ],
+      "parameters": {
+        "r_ohm": 470,
+        "tolerance_pct": 1
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          150
+        ],
+        "power_w": [
+          0,
+          0.125
+        ]
+      }
+    },
+    "CRCW080547R0FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "land_um": [
+        [
+          1000,
+          1000
+        ],
+        [
+          950,
+          950
+        ],
+        [
+          1450,
+          1450
+        ]
+      ],
+      "parameters": {
+        "r_ohm": 47,
+        "tolerance_pct": 1
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          150
+        ],
+        "power_w": [
+          0,
+          0.125
+        ]
+      }
+    },
+    "CRCW08054K70FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "land_um": [
+        [
+          1000,
+          1000
+        ],
+        [
+          950,
+          950
+        ],
+        [
+          1450,
+          1450
+        ]
+      ],
+      "parameters": {
+        "r_ohm": 4700,
+        "tolerance_pct": 1
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          150
+        ],
+        "power_w": [
+          0,
+          0.125
+        ]
+      }
+    },
+    "CRCW080571R5FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "land_um": [
+        [
+          1000,
+          1000
+        ],
+        [
+          950,
+          950
+        ],
+        [
+          1450,
+          1450
+        ]
+      ],
+      "parameters": {
+        "r_ohm": 71.5,
+        "tolerance_pct": 1
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          150
+        ],
+        "power_w": [
+          0,
+          0.125
+        ]
+      }
+    },
+    "CRCW251247R0FKEG": {
+      "maker": "Vishay",
+      "package": "2512",
+      "url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EG ordering table, standard P70 and reflow land recommendation.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "body_max_um": [
+        6500,
+        3300
+      ],
+      "land_um": [
+        [
+          4750,
+          4750
+        ],
+        [
+          1450,
+          1450
+        ],
+        [
+          3500,
+          3500
+        ]
+      ],
+      "parameters": {
+        "r_ohm": 47,
+        "tolerance_pct": 1
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          500
+        ],
+        "power_w": [
+          0,
+          1
+        ]
+      }
+    },
+    "CRCW25124K70FKEG": {
+      "maker": "Vishay",
+      "package": "2512",
+      "url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EG ordering table, standard P70 and reflow land recommendation.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "body_max_um": [
+        6500,
+        3300
+      ],
+      "land_um": [
+        [
+          4750,
+          4750
+        ],
+        [
+          1450,
+          1450
+        ],
+        [
+          3500,
+          3500
+        ]
+      ],
+      "parameters": {
+        "r_ohm": 4700,
+        "tolerance_pct": 1
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          500
+        ],
+        "power_w": [
+          0,
+          1
+        ]
+      }
+    },
+    "CSD18540Q5B": {
+      "maker": "Texas Instruments",
+      "package": "SON5x6",
+      "url": "https://www.ti.com/lit/ds/symlink/csd18540q5b.pdf",
+      "locator": "Pin functions, operating conditions, package option addendum. See scope of additional constraints.",
+      "pins": [
+        "S",
+        "S",
+        "S",
+        "G",
+        "D",
+        "D",
+        "D",
+        "D",
+        "EP_D"
+      ],
+      "count": 9,
+      "sha256": "2e43c4a2ac82af8a089be0a9e413282326f8d7857254ac07390b458deca854e0",
+      "mount": "smt",
+      "stress": {
+        "absolute_vds_v": [
+          0,
+          60
+        ]
+      },
+      "ties": [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      ],
+      "scope": "p.1 and package drawing. 9 is exposed drain. Absolute VDS only. No SOA clearance.",
+      "pitch_um": 1270
+    },
+    "EEUFR1E470": {
+      "maker": "Panasonic",
+      "package": "FR radial",
+      "url": "https://na.industrial.panasonic.com/products/capacitors/aluminum-electrolytic-capacitors/lineup/aluminum-electrolytic-capacitors-radial-lead-type/series/83367/model/83711",
+      "locator": "Product specifications, straight lead. FR drawing p.1, D and F +/-0.5 mm. Polarity convention requires assembly confirmation.",
+      "pins": [
+        "+",
+        "-"
+      ],
+      "count": 2,
+      "pitch_um": 2000,
+      "mount": "tht",
+      "line": true,
+      "radial": {
+        "body_max_um": 5500,
+        "lead_nominal_um": 500,
+        "pitch_tolerance_um": 500,
+        "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1259.pdf"
+      },
+      "parameters": {
+        "c_f": 4.7e-05,
+        "tolerance_pct": 20
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          25
+        ]
+      }
+    },
+    "EEUFR1H221": {
+      "maker": "Panasonic",
+      "package": "FR radial",
+      "url": "https://na.industrial.panasonic.com/products/capacitors/aluminum-electrolytic-capacitors/lineup/aluminum-electrolytic-capacitors-radial-lead-type/series/83367/model/83746",
+      "locator": "Product specifications, straight lead. FR drawing p.1, D and F +/-0.5 mm. Polarity convention requires assembly confirmation.",
+      "pins": [
+        "+",
+        "-"
+      ],
+      "count": 2,
+      "pitch_um": 5000,
+      "mount": "tht",
+      "line": true,
+      "radial": {
+        "body_max_um": 10500,
+        "lead_nominal_um": 600,
+        "pitch_tolerance_um": 500,
+        "url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1259.pdf"
+      },
+      "parameters": {
+        "c_f": 0.00021999999999999998,
+        "tolerance_pct": 20
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          50
+        ]
+      }
+    },
+    "GRM32ER71H475KA88L": {
+      "maker": "Murata",
+      "package": "1210",
+      "url": "https://www.murata.com/en-eu/api/pdfdownloadapi?cate=luCeramicCapacitorsSMD&partno=GRM32ER71H475KA88L",
+      "locator": "Datasheet p.1, packaging L 180 mm embossed tape.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "parameters": {
+        "c_f": 4.7e-06,
+        "tolerance_pct": 10
+      },
+      "stress": {
+        "voltage_v": [
+          0,
+          50
+        ]
+      }
+    },
+    "INA241A2IDR": {
+      "maker": "Texas Instruments",
+      "package": "D8",
+      "url": "https://www.ti.com/lit/ds/symlink/ina241a.pdf",
+      "locator": "Pin functions, operating conditions, package option addendum. See scope of additional constraints.",
+      "pins": [
+        "IN-",
+        "GND",
+        "REF2",
+        "NC_GND",
+        "OUT",
+        "VS",
+        "REF1",
+        "IN+"
+      ],
+      "count": 8,
+      "sha256": "e77e8c896e8a2e1e2dbcc1e8fe4bbfe1980673b204de62a26b666ca157c25ead",
+      "mount": "smt",
+      "stress": {
+        "supply_v": [
+          2.7,
+          20
+        ]
+      },
+      "ties": [
+        [
+          2,
+          4
+        ]
+      ],
+      "parameters": {
+        "gain_v_v": 20
+      },
+      "scope": "Reserved pad 4 requires ground per Table 5-1.",
+      "pitch_um": 1270
+    },
+    "LM2940T-10.0/NOPB": {
+      "maker": "Texas Instruments",
+      "package": "NDE3",
+      "url": "https://www.ti.com/lit/ds/symlink/lm2940-n.pdf",
+      "locator": "Pin functions, operating conditions, package option addendum. See scope of additional constraints.",
+      "pins": [
+        "IN",
+        "GND",
+        "OUT"
+      ],
+      "count": 3,
+      "sha256": "54cf633a44bf454569065b4b495c4236c298ea43bbe804adcd0e038fb91b2e29",
+      "mount": "tht",
+      "stress": {
+        "supply_v": [
+          6,
+          26
+        ]
+      },
+      "parameters": {
+        "output_v": 10
+      },
+      "scope": "NDE tab additionally grounded. Input limits alone do not guarantee regulation, dropout, stability or ESR.",
+      "pitch_um": 2540
+    },
+    "LM74700QDBVRQ1": {
+      "maker": "Texas Instruments",
+      "package": "DBV6",
+      "url": "https://www.ti.com/lit/ds/symlink/lm74700-q1.pdf",
+      "locator": "Pin functions, operating conditions, package option addendum. See scope of additional constraints.",
+      "pins": [
+        "VCAP",
+        "GND",
+        "EN",
+        "CATHODE",
+        "GATE",
+        "ANODE"
+      ],
+      "count": 6,
+      "sha256": "e16b3a8c0023201fafa5825436f5f2dd6f885b92b84e65602b3f50d741c58b6f",
+      "mount": "smt",
+      "stress": {
+        "anode_v": [
+          3.2,
+          60
+        ]
+      },
+      "scope": "Post-start operating input only. Check startup and all terminal limits separately.",
+      "pitch_um": 950
+    },
+    "NCP18XH103F03RB": {
+      "maker": "Murata",
+      "package": "0603",
+      "url": "https://www.murata.com/-/media/webrenewal/tool/library/common-pdf/static-model/component-list-ntc-2508.ashx?cvid=20250930011345000000&la=en-us#page=3",
+      "locator": "NTC list, 25 C nominal. NRND.",
+      "pins": [
+        "A",
+        "B"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "passive": true,
+      "parameters": {
+        "r_ohm": 10000,
+        "tolerance_pct": 1
+      }
+    },
+    "SMBJ26A": {
+      "maker": "Littelfuse",
+      "package": "SMB",
+      "url": "https://www.littelfuse.com/assetdocs/tvs-diodes-smbj-series-datasheet?assetguid=ba555e99-a12d-4f72-a0b6-86b06c67171e",
+      "locator": "Unidirectional variant. Stand-off only, no transient clamp or polarity proof.",
+      "pins": [
+        "K",
+        "A"
+      ],
+      "count": 2,
+      "mount": "smt",
+      "stress": {
+        "stand_off_v": [
+          0,
+          26
+        ]
+      }
+    },
+    "SN65HVD230DR": {
+      "maker": "Texas Instruments",
+      "package": "D8",
+      "url": "https://www.ti.com/lit/ds/symlink/sn65hvd230.pdf",
+      "locator": "Pin functions, operating conditions, package option addendum. See scope of additional constraints.",
+      "pins": [
+        "D",
+        "GND",
+        "VCC",
+        "R",
+        "VREF",
+        "CANL",
+        "CANH",
+        "RS"
+      ],
+      "count": 8,
+      "sha256": "e98fc0c59168c035d7958111924dae7e21e46ab45bdfd6400aef048299d6d716",
+      "mount": "smt",
+      "stress": {
+        "supply_v": [
+          3,
+          3.6
+        ]
+      },
+      "pitch_um": 1270
+    },
+    "SN74HCS74DR": {
+      "maker": "Texas Instruments",
+      "package": "D14",
+      "url": "https://www.ti.com/lit/ds/symlink/sn74hcs74.pdf",
+      "locator": "Pin functions, operating conditions, package option addendum. See scope of additional constraints.",
+      "pins": [
+        "/1CLR",
+        "1D",
+        "1CLK",
+        "/1PRE",
+        "1Q",
+        "/1Q",
+        "GND",
+        "/2Q",
+        "2Q",
+        "/2PRE",
+        "2CLK",
+        "2D",
+        "/2CLR",
+        "VCC"
+      ],
+      "count": 14,
+      "sha256": "eac261a31ca71eed79dd051ed66a03bbd5d837f88087023fd864a3599cfa95fa",
+      "mount": "smt",
+      "stress": {
+        "supply_v": [
+          2,
+          6
+        ]
+      },
+      "pitch_um": 1270
+    },
+    "SN74LVC244APWR": {
+      "maker": "Texas Instruments",
+      "package": "PW20",
+      "url": "https://www.ti.com/lit/ds/symlink/sn74lvc244a.pdf",
+      "locator": "Pin functions, operating conditions, package option addendum. See scope of additional constraints.",
+      "pins": [
+        "/1OE",
+        "1A1",
+        "2Y4",
+        "1A2",
+        "2Y3",
+        "1A3",
+        "2Y2",
+        "1A4",
+        "2Y1",
+        "GND",
+        "2A1",
+        "1Y4",
+        "2A2",
+        "1Y3",
+        "2A3",
+        "1Y2",
+        "2A4",
+        "1Y1",
+        "/2OE",
+        "VCC"
+      ],
+      "count": 20,
+      "sha256": "68bbf4a4772b3ee75012d70069a7c8929e8653d05d0225540670bddc2a67c366",
+      "mount": "smt",
+      "stress": {
+        "supply_v": [
+          1.65,
+          3.6
+        ]
+      },
+      "pitch_um": 650
+    },
+    "SSW-104-01-G-S": {
+      "maker": "Samtec",
+      "package": "1x4 THT",
+      "url": "https://www.samtec.com/products/ssw-104-01-g-s",
+      "locator": "Product title and contact count. Header order only. Mating direction, mechanical offsets and current require review.",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "count": 4,
+      "pitch_um": 2540,
+      "mount": "tht",
+      "line": true
+    },
+    "SSW-108-01-G-S": {
+      "maker": "Samtec",
+      "package": "1x8 THT",
+      "url": "https://www.samtec.com/products/ssw-108-01-g-s",
+      "locator": "Product title and contact count. Header order only. Mating direction, mechanical offsets and current require review.",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "count": 8,
+      "pitch_um": 2540,
+      "mount": "tht",
+      "line": true
+    },
+    "STM32F103C8T6": {
+      "maker": "STMicroelectronics",
+      "package": "LQFP48",
+      "url": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf",
+      "locator": "DS5319 Fig.8, Table 5 and LQFP48 dimension drawing. Base names only, no alternate-function assignment.",
+      "pins": [
+        "VBAT",
+        "PC13",
+        "PC14",
+        "PC15",
+        "PD0",
+        "PD1",
+        "NRST",
+        "VSSA",
+        "VDDA",
+        "PA0",
+        "PA1",
+        "PA2",
+        "PA3",
+        "PA4",
+        "PA5",
+        "PA6",
+        "PA7",
+        "PB0",
+        "PB1",
+        "PB2",
+        "PB10",
+        "PB11",
+        "VSS_1",
+        "VDD_1",
+        "PB12",
+        "PB13",
+        "PB14",
+        "PB15",
+        "PA8",
+        "PA9",
+        "PA10",
+        "PA11",
+        "PA12",
+        "PA13",
+        "VSS_2",
+        "VDD_2",
+        "PA14",
+        "PA15",
+        "PB3",
+        "PB4",
+        "PB5",
+        "PB6",
+        "PB7",
+        "BOOT0",
+        "PB8",
+        "PB9",
+        "VSS_3",
+        "VDD_3"
+      ],
+      "count": 48,
+      "mount": "smt",
+      "pitch_um": 500,
+      "stress": {
+        "supply_v": [
+          2,
+          3.6
+        ]
+      }
+    },
+    "THVD1450DR": {
+      "maker": "Texas Instruments",
+      "package": "D8",
+      "url": "https://www.ti.com/lit/ds/symlink/thvd1450.pdf",
+      "locator": "Pin functions, operating conditions, package option addendum. See scope of additional constraints.",
+      "pins": [
+        "R",
+        "/RE",
+        "DE",
+        "D",
+        "GND",
+        "A",
+        "B",
+        "VCC"
+      ],
+      "count": 8,
+      "sha256": "414d05cf8239e28e1785869a2f446bf09aaa10e509dbf303d9b123bdeb9d18e7",
+      "mount": "smt",
+      "stress": {
+        "supply_v": [
+          3,
+          5.5
+        ]
+      },
+      "pitch_um": 1270
+    },
+    "TLV1701AIDBVR": {
+      "maker": "Texas Instruments",
+      "package": "DBV5",
+      "url": "https://www.ti.com/lit/ds/symlink/tlv1704.pdf",
+      "locator": "Pin functions, operating conditions, package option addendum. See scope of additional constraints.",
+      "pins": [
+        "IN+",
+        "V-",
+        "IN-",
+        "OUT",
+        "V+"
+      ],
+      "count": 5,
+      "sha256": "182fb45f5b166ce4e32f1b2df7661aa9de4c91ac76958bb4a30016bc23776846",
+      "mount": "smt",
+      "stress": {
+        "supply_v": [
+          2.2,
+          36
+        ]
+      },
+      "pitch_um": 950
+    },
+    "TLV1704AIPWR": {
+      "maker": "Texas Instruments",
+      "package": "PW14",
+      "url": "https://www.ti.com/lit/ds/symlink/tlv1704.pdf",
+      "locator": "Pin functions, operating conditions, package option addendum. See scope of additional constraints.",
+      "pins": [
+        "2OUT",
+        "1OUT",
+        "V+",
+        "1IN-",
+        "1IN+",
+        "2IN-",
+        "2IN+",
+        "3IN-",
+        "3IN+",
+        "4IN-",
+        "4IN+",
+        "V-",
+        "4OUT",
+        "3OUT"
+      ],
+      "count": 14,
+      "sha256": "182fb45f5b166ce4e32f1b2df7661aa9de4c91ac76958bb4a30016bc23776846",
+      "mount": "smt",
+      "stress": {
+        "supply_v": [
+          2.2,
+          36
+        ]
+      },
+      "pitch_um": 650
+    },
+    "TLV75533PDBVR": {
+      "maker": "Texas Instruments",
+      "package": "DBV5",
+      "url": "https://www.ti.com/lit/ds/symlink/tlv755p.pdf",
+      "locator": "Table 4-1, 5.3 and DBV0005A layout.",
+      "pins": [
+        "IN",
+        "GND",
+        "EN",
+        "NC",
+        "OUT"
+      ],
+      "count": 5,
+      "pitch_um": 950,
+      "mount": "smt",
+      "sha256": "45404def9a9117803716726ee36e84a4d53d93bc1e430b5c26859c97bc323438",
+      "stress": {
+        "supply_v": [
+          1.45,
+          5.5
+        ]
+      },
+      "parameters": {
+        "output_v": 3.3
+      }
+    },
+    "TLV803EA29DBZR": {
+      "maker": "Texas Instruments",
+      "package": "DBZ3",
+      "url": "https://www.ti.com/lit/ds/symlink/tlv803e.pdf",
+      "locator": "Pin functions, operating conditions, package option addendum. See scope of additional constraints.",
+      "pins": [
+        "GND",
+        "/RESET",
+        "VDD"
+      ],
+      "count": 3,
+      "sha256": "63952e401ebc990645372b4c55ca3a5235da84aa004d68fd91d1d9c42bf96a18",
+      "mount": "smt",
+      "stress": {
+        "supply_v": [
+          1.7,
+          6
+        ]
+      },
+      "pitch_um": 1900
+    },
+    "TLV9001IDBVR": {
+      "maker": "Texas Instruments",
+      "package": "DBV5",
+      "url": "https://www.ti.com/lit/ds/symlink/tlv9001.pdf",
+      "locator": "Pin functions, operating conditions, package option addendum. See scope of additional constraints.",
+      "pins": [
+        "OUT",
+        "V-",
+        "IN+",
+        "IN-",
+        "V+"
+      ],
+      "count": 5,
+      "sha256": "75802f2461994638da4f24ab654c40a3de8f1b3709a603bbc58115829f5ee8f9",
+      "mount": "smt",
+      "stress": {
+        "supply_v": [
+          1.8,
+          5.5
+        ]
+      },
+      "pitch_um": 950
+    },
+    "TSR1-24120": {
+      "maker": "TRACO POWER",
+      "package": "SIP3",
+      "url": "https://www.tracopower.com/sites/default/files/products/datasheets/tsr1_datasheet.pdf",
+      "locator": "TSR 1 family order table p.1, pinout p.4. Space after TSR omitted in BOM. See vendor no-routing area.",
+      "pins": [
+        "VIN",
+        "GND",
+        "VOUT"
+      ],
+      "count": 3,
+      "mount": "tht",
+      "pitch_um": 2540,
+      "line": true,
+      "parameters": {
+        "output_v": 12
+      },
+      "stress": {
+        "supply_v": [
+          15,
+          36
+        ]
+      },
+      "sha256": "0ccdd8beb54620deb155972600fbaaa73c07d5a0d1db5e459b6dc6705ec3d9be"
+    },
+    "TSR1-2450": {
+      "maker": "TRACO POWER",
+      "package": "SIP3",
+      "url": "https://www.tracopower.com/sites/default/files/products/datasheets/tsr1_datasheet.pdf",
+      "locator": "TSR 1 family order table p.1, pinout p.4. Space after TSR omitted in BOM. See vendor no-routing area.",
+      "pins": [
+        "VIN",
+        "GND",
+        "VOUT"
+      ],
+      "count": 3,
+      "mount": "tht",
+      "pitch_um": 2540,
+      "line": true,
+      "parameters": {
+        "output_v": 5
+      },
+      "stress": {
+        "supply_v": [
+          6.5,
+          36
+        ]
+      },
+      "sha256": "0ccdd8beb54620deb155972600fbaaa73c07d5a0d1db5e459b6dc6705ec3d9be"
+    },
+    "TSW-102-07-G-S": {
+      "maker": "Samtec",
+      "package": "1x2 THT",
+      "url": "https://www.samtec.com/products/tsw-102-07-g-s",
+      "locator": "Product title and contact count. Header order only. Mating direction, mechanical offsets and current require review.",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "count": 2,
+      "pitch_um": 2540,
+      "mount": "tht",
+      "line": true
+    },
+    "TSW-103-07-G-S": {
+      "maker": "Samtec",
+      "package": "1x3 THT",
+      "url": "https://www.samtec.com/products/tsw-103-07-g-s",
+      "locator": "Product title and contact count. Header order only. Mating direction, mechanical offsets and current require review.",
+      "pins": [
+        "1",
+        "2",
+        "3"
+      ],
+      "count": 3,
+      "pitch_um": 2540,
+      "mount": "tht",
+      "line": true
+    },
+    "TSW-104-07-G-S": {
+      "maker": "Samtec",
+      "package": "1x4 THT",
+      "url": "https://www.samtec.com/products/tsw-104-07-g-s",
+      "locator": "Product title and contact count. Header order only. Mating direction, mechanical offsets and current require review.",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "count": 4,
+      "pitch_um": 2540,
+      "mount": "tht",
+      "line": true
+    },
+    "TSW-105-07-G-S": {
+      "maker": "Samtec",
+      "package": "1x5 THT",
+      "url": "https://www.samtec.com/products/tsw-105-07-g-s",
+      "locator": "Product title and contact count. Header order only. Mating direction, mechanical offsets and current require review.",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "count": 5,
+      "pitch_um": 2540,
+      "mount": "tht",
+      "line": true
+    },
+    "TSW-108-07-G-S": {
+      "maker": "Samtec",
+      "package": "1x8 THT",
+      "url": "https://www.samtec.com/products/tsw-108-07-g-s",
+      "locator": "Product title and contact count. Header order only. Mating direction, mechanical offsets and current require review.",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "count": 8,
+      "pitch_um": 2540,
+      "mount": "tht",
+      "line": true
+    },
+    "UCC27211ADRMR": {
+      "maker": "Texas Instruments",
+      "package": "DRM8+EP",
+      "url": "https://www.ti.com/lit/ds/symlink/ucc27211a.pdf",
+      "locator": "Pin functions, operating conditions, package option addendum. See scope of additional constraints.",
+      "pins": [
+        "VDD",
+        "HB",
+        "HO",
+        "HS",
+        "HI",
+        "LI",
+        "VSS",
+        "LO",
+        "EP"
+      ],
+      "count": 9,
+      "sha256": "ab109580a777149569a481650e81aa530e5d8b369c266dd73c082df45095eb0a",
+      "mount": "smt",
+      "stress": {
+        "supply_v": [
+          8,
+          17
+        ]
+      },
+      "ties": [
+        [
+          7,
+          9
+        ]
+      ],
+      "scope": "Logical pad 9 denotes EP tied to VSS.",
+      "pitch_um": 800
+    },
+    "VO617A-3X017T": {
+      "maker": "Vishay",
+      "package": "Option 7",
+      "url": "https://www.vishay.com/docs/83430/vo617a.pdf",
+      "locator": "Package option 7, Fig.18. Isolation and creepage not established.",
+      "pins": [
+        "A",
+        "K",
+        "E",
+        "C"
+      ],
+      "count": 4,
+      "mount": "smt",
+      "pitch_um": 2540
+    },
+    "WSK2512R0100FEA": {
+      "maker": "Vishay",
+      "package": "WSK2512",
+      "url": "https://www.vishay.com/docs/30108/wsk2512.pdf",
+      "locator": "30108 p.1, Kelvin terminals require independent force and sense ordering.",
+      "pins": [],
+      "count": 4,
+      "mount": "smt",
+      "parameters": {
+        "r_ohm": 0.01,
+        "tolerance_pct": 1
+      },
+      "stress": {
+        "power_w": [
+          0,
+          1
+        ]
+      }
+    }
+  }
+}

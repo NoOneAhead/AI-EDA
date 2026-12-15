@@ -13,6 +13,7 @@ mod monitor;
 mod net;
 mod period;
 mod ports;
+mod qualify_parts;
 mod robust;
 mod thermal;
 mod three;
@@ -35,6 +36,7 @@ pub(crate) fn handles(op: &str, q: &Value) -> bool {
                 | "electrical_record"
                 | "hardware_synthesize"
                 | "resolve_bom"
+                | "qualify_parts"
                 | "passive_synthesize"
                 | "axial"
                 | "hardware_system"
@@ -65,6 +67,7 @@ pub(crate) fn run(q: &Value) -> V {
         "power_tree" | "regeneration" | "electrical_record" => energy::execute(q),
         "axial" => axial::run(q),
         "resolve_bom" | "passive_synthesize" => catalog::execute(q),
+        "qualify_parts" => qualify_parts::execute(q),
         "hardware_synthesize" | "hardware_system" | "hardware_budget" | "fault_injection" => {
             hardware::run(q)
         }
@@ -224,6 +227,7 @@ impl Live {
                     | "electrical_record"
                     | "hardware_synthesize"
                     | "resolve_bom"
+                    | "qualify_parts"
                     | "passive_synthesize"
                     | "dynamic_model"
                     | "axial"

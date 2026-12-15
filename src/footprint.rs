@@ -172,7 +172,7 @@ impl Pattern {
                 split: false,
             });
         }
-        if matches!(family, "header" | "to") && v.len() == 5 {
+        if matches!(family, "header" | "to") && matches!(v.len(), 5 | 7) {
             let rows = v[0].parse::<i32>().map_err(|_| err)?;
             let cols = v[1].parse::<i32>().map_err(|_| err)?;
             let pitch = dim(v[2])?;
@@ -185,6 +185,11 @@ impl Pattern {
             {
                 return Err("E_PATTERN header(rows,cols,pitch,diameter,drill)".into());
             }
+            let body = if v.len() == 7 {
+                Pt(dim(v[5])?, dim(v[6])?)
+            } else {
+                Pt(cols * pitch, rows * pitch)
+            };
             return Ok(Self {
                 family: Family::Header,
                 count: rows * cols,
@@ -192,7 +197,7 @@ impl Pattern {
                 span: rows,
                 size: Pt(diameter, diameter),
                 exposed: 0,
-                body: Pt(cols * pitch, rows * pitch),
+                body,
                 drill,
                 reverse,
                 split: false,
