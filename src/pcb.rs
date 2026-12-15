@@ -281,7 +281,7 @@ fn branch(old: &Snapshot, x: &Value) -> Res<Snapshot> {
     })
 }
 
-fn evaluate(s: &Rc<Snapshot>, q: &Value) -> Res<Value> {
+pub(crate) fn evaluate(s: &Rc<Snapshot>, q: &Value) -> Res<Value> {
     let mut m = report(&s.d, q)?;
     crate::fab::audit(&s.d)?;
     let mut cfg = q
@@ -331,6 +331,7 @@ pub(crate) fn run(old: &Rc<Snapshot>, q: &Value) -> Res<(Value, Option<Rc<Snapsh
     let b = &old.d.board;
     match op {
         "summary" => return Ok((report(&old.d, q)?, None)),
+        "feedback" => return crate::place::feedback::run(old, q),
         "region" | "impact" | "near" | "distance" | "hotspots" | "via" | "net" => {
             return Ok((space::query(old, q)?, None));
         }

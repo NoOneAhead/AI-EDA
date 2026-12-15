@@ -2,6 +2,7 @@
 //! Actual SMT pads retain their exact offsets from the reference.
 use crate::{footprint::geometry, model::*};
 
+pub(crate) mod feedback;
 mod graph;
 mod repair;
 #[cfg(test)]
