@@ -4,6 +4,7 @@ use std::{
     collections::{BinaryHeap, HashMap},
 };
 mod endpoints;
+pub(crate) use endpoints::power::audit as power_audit;
 mod flow;
 mod frame;
 mod guided;
@@ -351,6 +352,7 @@ fn fanout_around(
         for (at, i) in owner {
             let p = &b.pins[i];
             let r = Run {
+                width_um: Map::new(),
                 net: p.net.clone(),
                 lines: if at == p.at {
                     vec![]
@@ -622,11 +624,26 @@ pub(super) fn execute(q: &Value, b: Board, lib: &Value, out: Option<&Path>) -> V
     require(
         matches!(
             mode,
-            "mixed" | "bus" | "frame" | "adaptive" | "v22" | "endpoints" | "endpoints_v34"
+            "power"
+                | "mixed"
+                | "bus"
+                | "frame"
+                | "adaptive"
+                | "v22"
+                | "endpoints"
+                | "endpoints_v34"
         ) || guided::MODE.contains(&mode),
         "solver",
     )?;
+    require(
+        (mode == "power") == b.d.rules.power.is_some(),
+        "use solver=power for declared power widths",
+    )?;
     let engine = |b: &Board, r: &[Run], d: &Set<String>| {
+        if mode == "power" {
+            require(q["op"] == "solve", "power requires solve")?;
+            return endpoints::power::solve(b, q);
+        }
         // Start with the pads and component-owned holes. An all-plane
         // connection can be complete before any routing is necessary.
         if mode == "adaptive"

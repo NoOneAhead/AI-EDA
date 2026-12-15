@@ -152,9 +152,9 @@ impl Net {
                 );
             }
         }
-        for (a, z) in g.segments(r)? {
+        for ((a, z), width) in g.split_widths(r, b.width(net))? {
             let len = (a.0.d2(z.0) as f64).sqrt() * 0.5;
-            let r20 = 0.01724 * len / (f64::from(b.d.line) * f64::from(b.d.copper[a.1 - 1]));
+            let r20 = 0.01724 * len / (f64::from(width) * f64::from(b.d.copper[a.1 - 1]));
             let n = (len / f64::from(m.pitch)).ceil().max(1.) as usize;
             let cells = (0..n)
                 .map(|j| {
@@ -264,6 +264,11 @@ impl Net {
     // A coordinate must lie on the centreline as well as inside the box.
     // A single undirected segment set removes reversed and partial overlaps.
     fn segments(&mut self, r: &Run) -> Res<Set<(Point, Point)>> {
+        Ok(self.split_widths(r, 0)?.into_keys().collect())
+    }
+    // The same copper can be entered more than once as a reversed or
+    // overlapping route. A collinear overlap has the wider cross section.
+    fn split_widths(&mut self, r: &Run, default: i32) -> Res<Map<(Point, Point), i32>> {
         let mut lines = Vec::with_capacity(r.lines.len());
         for &(a, z, l) in &r.lines {
             let d = z.minus(a);
@@ -293,13 +298,17 @@ impl Net {
             }
             require(self.node.len() <= 12000, "rail intersection budget")?;
         }
-        let mut segments = Set::new();
-        for (x, y, u, l) in lines {
+        let mut segments: Map<_, i32> = Map::new();
+        for (i, (x, y, u, l)) in lines.into_iter().enumerate() {
+            let width = r.width_um.get(&i).copied().unwrap_or(default);
             let mut last = None;
             for &(p, k) in self.node.keys() {
                 if k == l && contains(p, x, y) && cross(p.minus(x), u) == 0 {
                     if let Some(start) = last {
-                        segments.insert((start, (p, k)));
+                        segments
+                            .entry((start, (p, k)))
+                            .and_modify(|v| *v = (*v).max(width))
+                            .or_insert(width);
                     }
                     last = Some((p, k));
                 }
@@ -618,6 +627,21 @@ mod tests {
         assert_eq!(spans.len(), 8);
         assert!(!g.node.contains_key(&double((Pt(1300, 1300), 1))));
         assert!(!g.node.contains_key(&double((Pt(1300, 1000), 2))));
+    }
+    #[test]
+    fn collinear_neck_is_not_double_counted() {
+        let r = Run {
+            lines: vec![(Pt(0, 0), Pt(5000, 0), 1), (Pt(6000, 0), Pt(4000, 0), 1)],
+            width_um: Map::from([(1, 400)]),
+            ..Default::default()
+        };
+        let spans = Net::default().split_widths(&r, 1200).unwrap();
+        assert_eq!(spans.len(), 3);
+        let squares = spans
+            .iter()
+            .map(|((a, b), &width)| (a.0.d2(b.0) as f64).sqrt() * 0.5 / f64::from(width))
+            .sum::<f64>();
+        assert!((squares - 5000. / 1200. - 1000. / 400.).abs() < 1e-12);
     }
     #[test]
     fn parallel_strips_and_temperature() {

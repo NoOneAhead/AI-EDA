@@ -14,6 +14,44 @@ fn parse_clause(s: &str) -> Res<Vec<Fact>> {
         .strip_suffix("同时使用")
         .or_else(|| s.strip_suffix("同时可用"))
         .unwrap_or(s);
+    if let Some(x) = s.strip_prefix("输入").and_then(|x| x.strip_suffix("V"))
+        && x.contains('至')
+    {
+        return Ok(vec![("vin_v", json!(range(&format!("{x}V"), "V")?))]);
+    }
+    if let Some(x) = s
+        .strip_suffix("RMS每相")
+        .or_else(|| s.strip_suffix("每相有效值"))
+    {
+        return Ok(vec![("phase_rms_a", json!(measure(x, "A", 1.)?))]);
+    }
+    if let Some((n, level)) = s.strip_suffix("PWM输入").and_then(|x| x.split_once('路')) {
+        return Ok(vec![
+            ("pwm_inputs", count(n)?),
+            ("pwm_v", json!(measure(level, "V", 1.)?)),
+        ]);
+    }
+    if s.ends_with("Hz") && s.starts_with(|c: char| c.is_ascii_digit()) && !s.contains('至') {
+        return Ok(vec![(
+            "pwm_hz",
+            json!(exact(measure(s, "Hz", 1.)?, "PWM Hz")?),
+        )]);
+    }
+    if let Some((n, x)) = s.split_once("路相电流检测范围±") {
+        require(count(n)? == 3, "three phase sensors")?;
+        return Ok(vec![("range_a", json!(measure(x, "A", 1.)?))]);
+    }
+    if let Some(x) = s.strip_prefix("误差≤")
+        && x.ends_with('A')
+    {
+        return Ok(vec![("error_a", json!(measure(x, "A", 1.)?))]);
+    }
+    if let Some((current, delay)) = s.split_once("过流至关断≤") {
+        return Ok(vec![
+            ("trip_a", json!(measure(current, "A", 1.)?)),
+            ("shutdown_us", json!(measure(delay, "s", 1e6)?)),
+        ]);
+    }
     if let Some(n) = s.strip_prefix('≥').and_then(|v| v.strip_suffix("球BGAMCU")) {
         return Ok(vec![flag("bga_mcu"), ("min_balls", count(n)?)]);
     }
@@ -56,6 +94,12 @@ fn parse_clause(s: &str) -> Res<Vec<Fact>> {
         }
     }
     let fixed = match s {
+        "三相半桥" | "3相半桥" => Some("phase_bridge"),
+        "硬件互锁" => Some("interlock"),
+        "欠压关断" => Some("uvlo"),
+        "硬件过流锁断" => Some("latched_fault"),
+        "复位" => Some("reset"),
+        "限制仅适用于离线设计" | "仅限离线设计" => Some("offline_only"),
         "提供调试端口" | "调试端口" => Some("debug_interface"),
         "启动选择" | "启动配置" => Some("boot_select"),
         "全套时钟复位与供电" | "完整时钟复位与供电" => Some("clock_reset_power"),

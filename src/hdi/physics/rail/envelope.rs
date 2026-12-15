@@ -29,6 +29,7 @@ struct Request {
     max_drop_fraction: f64,
     pitch_um: i32,
     plane_refinement: Option<usize>,
+    contact_refine_max: Option<usize>,
     #[serde(default)]
     detail: bool,
     #[serde(default)]
@@ -53,6 +54,10 @@ struct Response {
     evidence: Value,
 }
 fn solve(g: &Net, requests: &Set<PairKey>, temp: &[f64], matrices: bool) -> Res<Response> {
+    require(
+        !matrices || g.rhs.len() <= 60000,
+        "rail matrix export budget",
+    )?;
     let edges = g.edges(temp)?;
     let mut op = crate::physics::RailOperator::new(g.rhs.len(), &edges)?;
     let mut table = Map::new();
@@ -78,7 +83,6 @@ fn solve(g: &Net, requests: &Set<PairKey>, temp: &[f64], matrices: bool) -> Res<
     let mut evidence = json!({"responses":table.len(),"reused":table.len().saturating_sub(1),
          "residual_a":peak,"iterations":iterations,"nodes":g.rhs.len(),"edges":edges.len(),"plane":g.plane});
     if matrices {
-        require(g.rhs.len() <= 60000, "rail matrix export budget")?;
         evidence["ports"] = json!(g.ports);
         evidence["conductance_s"] = json!(edges);
     }
@@ -114,7 +118,13 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
     let r: Request = parse(q)?;
     let b = Board::compile(r.board, &library()?)?;
     let h = r.pitch_um;
-    let refine = r.plane_refinement.unwrap_or(1);
+    let mut refine = r.plane_refinement.unwrap_or(1);
+    let limit = r.contact_refine_max.unwrap_or(refine);
+    require(
+        r.contact_refine_max.is_none()
+            || (refine > 1 && limit >= refine && matches!(limit, 2 | 4 | 5 | 8)),
+        "contact refinement needs adaptive mesh and a finite cap",
+    )?;
     require(
         r.op == "rail_envelope"
             && (100..=1500).contains(&h)
@@ -134,7 +144,7 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
         b.verify(&r.routes)?.is_empty(),
         "envelope needs complete board",
     )?;
-    let m = Mesh {
+    let mut m = Mesh {
         nx: (b.d.size.0 / h) as usize,
         ny: (b.d.size.1 / h) as usize,
         pitch: h,
@@ -205,11 +215,34 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
     let temp = vec![r.copper_c; count];
     let mut responses = Map::new();
     let mut info = Map::new();
-    for (net, pairs) in targets {
-        let g = Net::assemble(&b, &r.routes, &net, &m)?;
-        let s = solve(&g, &pairs, &temp, r.matrices)?;
-        responses.insert(net.clone(), s.table);
-        info.insert(net, s.evidence);
+    let mut retries = Vec::new();
+    // Restart every conductor at the same resolution. Only the explicit
+    // missing-contact error is eligible for this retry, never non-convergence.
+    'mesh: loop {
+        responses.clear();
+        info.clear();
+        for (net, pairs) in &targets {
+            let g = match Net::assemble(&b, &r.routes, net, &m) {
+                Ok(g) => g,
+                Err(e) if e == "E_HDI unresolved refined plane contact" => {
+                    let next = [2, 4, 5, 8]
+                        .into_iter()
+                        .find(|&v| {
+                            v > refine && v <= limit && h % v as i32 == 0 && h / v as i32 >= 40
+                        })
+                        .ok_or_else(|| e.clone())?;
+                    retries.push(json!({"net":net,"error":e,"from":refine,"to":next}));
+                    refine = next;
+                    m.refine = refine;
+                    continue 'mesh;
+                }
+                Err(e) => return Err(e),
+            };
+            let s = solve(&g, pairs, &temp, r.matrices)?;
+            responses.insert(net.clone(), s.table);
+            info.insert(net.clone(), s.evidence);
+        }
+        break;
     }
     let mut rows = vec![];
     let mut worst = f64::INFINITY;
@@ -268,6 +301,9 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
     let mut out = json!({"ok":worst>=0.,"board":b.key,"domains":rows,"worst":limited,"min_margin_mv":worst*1000.,
         "pitch_um":h,"plane_refinement":refine,"copper_c":r.copper_c,"qualified":false,"measured":false,
         "scope":"Fixed-temperature linear DC envelope. Independent terminal banks, no package ties, dynamic loading, current-rating certification or mesh qualification."});
+    if r.contact_refine_max.is_some() {
+        out["contact_retries"] = json!(retries);
+    }
     if r.detail {
         out["conductors"] = json!(info);
     }

@@ -69,6 +69,10 @@
     "zq": "precision",
     "stack": "symmetric"
   },
+  "phase": {
+    "policy": "search",
+    "max_rise_k": 30
+  },
   "ether": {
     "usb_port": "micro_b",
     "max_rise_k": 30

@@ -265,6 +265,16 @@ def verify(path, d, routes, lib=None, *, synthetic_array=None):
         for label,_,role,(u,v),group in pkg["sites"]:
             if role=="missing":
                 continue
+            land=pkg["lands"][group]
+            def aperture(dims,part=part):
+                return ("R",*(dims[::-1] if part.get("rot",0)%180 else dims))
+            extra=[m-c for m,c in zip(land["mask"],land["size"])]
+            for dx,dy,w,h in land.get("extra_copper_um",[]):
+                coord=trans(part,u+dx,v+dy)
+                mark(face,coord,aperture([w,h]))
+                mark("Mask"+str(face),coord,aperture([w+extra[0],h+extra[1]]))
+            for dx,dy,w,h in land.get("paste_windows_um",[]):
+                mark("Paste"+str(face),trans(part,u+dx,v+dy),aperture([w,h]))
             a=pkg["lands"][group]
             lead=a.get("pth_um")
             holes_in_land=a.get("vip_um",[])
@@ -291,8 +301,9 @@ def verify(path, d, routes, lib=None, *, synthetic_array=None):
                 fixed.append((part["id"]+"."+label,hole))
     contacts = {}
     for r in routes:
-        for a, z, layer in r["lines"]:
-            mark(layer, a, disc(d["line"]), z)
+        width=d.get("rules",{}).get("width_um",{}).get(r["net"],d["line"])
+        for i,(a,z,layer) in enumerate(r["lines"]):
+            mark(layer,a,disc(r.get("width_um",{}).get(str(i),width)),z)
         if r["probe"]:
             at, layer = r["probe"]
             contacts[r["net"]] = r["probe"]

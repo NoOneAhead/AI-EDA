@@ -3,6 +3,10 @@ use super::*;
 #[derive(Clone, Serialize, Deserialize, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct Rules {
+    #[serde(skip_serializing_if = "Map::is_empty")]
+    pub width_um: Map<String, i32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub power: Option<Value>,
     pub fixed: Set<String>,
     #[serde(skip_serializing_if = "Map::is_empty")]
     pub edge: Map<String, Vec<(String, i32, i32)>>,
@@ -24,7 +28,9 @@ pub struct Rules {
 }
 impl Rules {
     pub fn empty(&self) -> bool {
-        self.fixed.is_empty()
+        self.width_um.is_empty()
+            && self.power.is_none()
+            && self.fixed.is_empty()
             && self.near.is_empty()
             && self.edge.is_empty()
             && self.rotation.is_empty()
@@ -43,6 +49,15 @@ fn block(o: Pt, size: Pt) -> Shape {
     Shape::rect(o, size)
 }
 impl Board {
+    pub fn width(&self, k: &str) -> i32 {
+        self.d.rules.width_um.get(k).copied().unwrap_or(self.d.line)
+    }
+    pub fn trace_width(&self, r: &Run, i: usize) -> i32 {
+        r.width_um
+            .get(&i)
+            .copied()
+            .unwrap_or_else(|| self.width(&r.net))
+    }
     pub fn spacing(&self, k: &str) -> i32 {
         *self.d.rules.clearance.get(k).unwrap_or(&self.d.gap)
     }
@@ -68,6 +83,17 @@ impl Board {
     pub fn constraints(&self, lib: &Value) -> Res<()> {
         let d = &self.d;
         let c = &d.rules;
+        require(
+            c.power.is_none() == c.width_um.is_empty()
+                && c.power.as_ref().is_none_or(Value::is_object)
+                && c.width_um.iter().all(|(k, &n)| {
+                    self.nets.contains_key(k)
+                        && between(n)
+                        && (d.line..=6000).contains(&n)
+                        && !d.coupled.iter().any(|pair| pair.nets.contains(k))
+                }),
+            "power declaration, width or pair conflict",
+        )?;
         let valid = |p: Pt, size: Pt| {
             between(size.0)
                 && between(size.1)

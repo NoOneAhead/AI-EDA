@@ -4,6 +4,7 @@ use super::*;
 pub(super) mod bus;
 mod exchange;
 mod perimeter;
+pub(crate) mod power;
 
 struct Meter {
     perimeter: perimeter::Counters,
@@ -181,6 +182,16 @@ fn reserve(
     fixed: &[Run],
     reserved: &Set<String>,
 ) -> Res<Map<usize, Run>> {
+    reserve_seeded(b, m, failed, fixed, reserved, Map::new())
+}
+fn reserve_seeded(
+    b: &Board,
+    m: &mut Meter,
+    failed: &mut Map<String, String>,
+    fixed: &[Run],
+    reserved: &Set<String>,
+    seeds: Map<usize, Run>,
+) -> Res<Map<usize, Run>> {
     let channel = m.allow_exterior && b.d.strategy == "channel";
     let mut fans = if m.channel {
         bus::channel_taps(b, m, fixed, reserved)?
@@ -189,8 +200,13 @@ fn reserve(
     };
     let internal = m.profile == Profile::Balanced;
     let mut ids = (0..b.pins.len())
-        .filter(|&i| !b.pins[i].net.is_empty() && !reserved.contains(&b.pins[i].net))
+        .filter(|&i| {
+            !b.pins[i].net.is_empty()
+                && !reserved.contains(&b.pins[i].net)
+                && !seeds.contains_key(&i)
+        })
         .collect::<Vec<_>>();
+    fans.extend(seeds);
     let mut dense = Map::new();
     if m.mixed {
         for pin in &b.pins {
@@ -320,12 +336,12 @@ fn reserve(
 
 // Hanan-style coordinates at the clearance envelopes of pads, vias,
 // previously committed segments, no-route rectangles and unplated holes.
-fn axes(w: &World, k: &str, x: Pt, y: Pt, l: usize) -> (Vec<i32>, Vec<i32>) {
+fn axes(w: &World, k: &str, x: Pt, y: Pt, l: usize, width: i32) -> (Vec<i32>, Vec<i32>) {
     let b = w.b;
     let mut xs = vec![x.0, y.0];
     let mut ys = vec![x.1, y.1];
     let mut add = |s: Shape, g: i32| {
-        let d = s.radius + g + b.d.line / 2;
+        let d = s.radius + g + width / 2;
         xs.extend([s.lo.0 - d, s.hi.0 + d]);
         ys.extend([s.lo.1 - d, s.hi.1 + d]);
     };
@@ -356,19 +372,19 @@ fn connect(
     remaining: &mut usize,
     denied: &mut Map<String, usize>,
 ) -> Option<Run> {
-    linked(w, k, a, z, (l, false), remaining, denied)
+    linked(w, k, a, z, (l, false, w.b.d.line), remaining, denied)
 }
 fn linked(
     w: &World,
     k: &str,
     a: Pt,
     z: Pt,
-    (l, fast): (usize, bool),
+    (l, fast, width): (usize, bool, i32),
     remaining: &mut usize,
     denied: &mut Map<String, usize>,
 ) -> Option<Run> {
     let b = w.b;
-    let (xs, ys) = axes(w, k, a, z, l);
+    let (xs, ys) = axes(w, k, a, z, l, width);
     let mut heap = BinaryHeap::new();
     heap.push(Reverse((0, 0, a, a)));
     let mut parent = HashMap::new();
@@ -420,14 +436,14 @@ fn linked(
             let c = cost
                 + i64::from(p.taxicab(q))
                 + if p != prev && direction(q.minus(p)) != direction(p.minus(prev)) {
-                    i64::from(b.d.line)
+                    i64::from(width)
                 } else {
                     0
                 };
             if parent.contains_key(&q) || best.get(&q).is_some_and(|&v| v <= c) {
                 continue;
             }
-            let segment = Shape::stroke(p, q, b.d.line);
+            let segment = Shape::stroke(p, q, width);
             if !w.clear(k, segment, l) {
                 let gap = if b.d.rules.clearance.is_empty() {
                     b.d.gap
@@ -697,8 +713,16 @@ fn trunks(
                         i == 1 || i == b.n(),
                     )
                 });
-                let mut step = None;
-                if round > 0
+                let mut step = if b.d.rules.power.is_some() {
+                    layers.iter().find_map(|&l| {
+                        power::straight(&w, k, src, tap(dst), l, b.d.line, m)
+                            .inspect(|run| used[l] += run.length())
+                    })
+                } else {
+                    None
+                };
+                if step.is_none()
+                    && round > 0
                     && v.len() == 2
                     && priority.contains(k)
                     && m.layers.is_none()
@@ -744,7 +768,15 @@ fn trunks(
                     } else {
                         (src, tap(dst))
                     };
-                    let result = linked(&w, k, a, z, (l, m.mixed), &mut remaining, &mut denied);
+                    let result = linked(
+                        &w,
+                        k,
+                        a,
+                        z,
+                        (l, m.mixed, b.d.line),
+                        &mut remaining,
+                        &mut denied,
+                    );
                     m.spend(k, quota - remaining);
                     if let Some(r) = result {
                         if !b.d.coupled.is_empty() && !b.d.pairs.is_empty() && v.len() == 2 {

@@ -182,6 +182,17 @@ pub(super) fn electrical(
     accuracy: f64,
     outputs: &[Output],
 ) -> V {
+    electrical_with_book("buck", vin_v, ambient_c, max_rise_k, accuracy, outputs)
+}
+
+pub(super) fn electrical_with_book(
+    directory: &str,
+    vin_v: [f64; 2],
+    ambient_c: [f64; 2],
+    max_rise_k: f64,
+    accuracy: f64,
+    outputs: &[Output],
+) -> V {
     require(
         (1..=2).contains(&outputs.len())
             && vin_v[0] > 0.
@@ -196,7 +207,7 @@ pub(super) fn electrical(
         "buck electrical envelope",
     )?;
 
-    let root = crate::catalog::root()?.join("buck");
+    let root = crate::catalog::root()?.join(directory);
     let raw =
         fs::read_to_string(root.join("parts.json")).map_err(|e| format!("E_BUCK_BOOK {e}"))?;
     let digest = hash(&raw);

@@ -1,7 +1,12 @@
 use super::*;
+mod composite;
 #[derive(Clone, Serialize, Deserialize, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Land {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub extra_copper_um: Vec<[i32; 4]>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub paste_windows_um: Vec<[i32; 4]>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pth_um: Option<[i32; 3]>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -25,6 +30,9 @@ impl Land {
         }
     }
     fn check(&self) -> Res<()> {
+        if !self.extra_copper_um.is_empty() || !self.paste_windows_um.is_empty() {
+            return self.compound();
+        }
         if self.pth_um.is_some() {
             require(
                 !self.rect
@@ -231,6 +239,11 @@ impl Part {
                     )?;
                     let offset = tr(Pt(*x, *y)).minus(self.at);
                     (*x, *y) = (offset.0, offset.1);
+                }
+                for r in a.extra_copper_um.iter_mut().chain(&mut a.paste_windows_um) {
+                    let Pt(x, y) = tr(Pt(r[0], r[1])).minus(self.at);
+                    let Pt(w, h) = sz(Pt(r[2], r[3]));
+                    *r = [x, y, w, h];
                 }
                 a.size = sz(a.size);
                 a.mask = sz(a.mask);
@@ -633,6 +646,8 @@ impl Board {
 #[derive(Clone, Serialize, Deserialize, Default, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Run {
+    #[serde(default, skip_serializing_if = "Map::is_empty")]
+    pub width_um: Map<usize, i32>,
     pub net: String,
     #[serde(default)]
     pub lines: Vec<(Pt, Pt, usize)>,
@@ -695,7 +710,29 @@ impl<'a> World<'a> {
                 pin: Some(i),
                 via: None,
                 mask: Some(m),
-            })
+            });
+            for &[dx, dy, cx, cy] in &a.extra_copper_um {
+                let pt = p.at.plus(Pt(dx, dy));
+                let copper = Shape::rect(pt, Pt(cx, cy));
+                let opening = Shape::rect(pt, Pt(cx, cy).plus(a.mask.minus(a.size)));
+                require(
+                    w.clear_site("", copper, p.l, Some(i))
+                        && w.near(opening, p.l, b.proc.mask_bridge).all(|(_, o)| {
+                            o.pin == Some(i)
+                                || o.mask
+                                    .is_none_or(|s| !opening.too_close(s, b.proc.mask_bridge))
+                        }),
+                    &format!("compound pad/bridge {}", p.id),
+                )?;
+                w.add(Mark {
+                    k: p.net.clone(),
+                    s: copper,
+                    l: p.l,
+                    pin: Some(i),
+                    via: None,
+                    mask: Some(opening),
+                });
+            }
         }
         // Fixed barrels live in the same spatial and connectivity index as
         // routed holes. They belong to the component and cannot be ripped up.
@@ -881,7 +918,17 @@ impl<'a> World<'a> {
         let b = self.b;
         let k = &r.net;
         require(b.nets.contains_key(k), "unexpected net")?;
-        for &(a, z, l) in &r.lines {
+        require(
+            r.width_um.iter().all(|(i, &width)| {
+                *i < r.lines.len()
+                    && b.d.rules.power.is_some()
+                    && b.d.rules.width_um.contains_key(k)
+                    && between(width)
+                    && (b.d.line..=b.width(k)).contains(&width)
+            }),
+            "invalid local width or trace index",
+        )?;
+        for (i, &(a, z, l)) in r.lines.iter().enumerate() {
             require(
                 l > 0
                     && l <= b.n()
@@ -892,7 +939,7 @@ impl<'a> World<'a> {
                     && (a.0 == z.0 || a.1 == z.1 || a.0.abs_diff(z.0) == a.1.abs_diff(z.1)),
                 "line",
             )?;
-            let s = Shape::stroke(a, z, b.d.line);
+            let s = Shape::stroke(a, z, b.trace_width(r, i));
             require(
                 self.clear(k, s, l)
                     && self.near(s, l, 0).all(|(_, m)| {
@@ -1045,6 +1092,9 @@ impl Board {
         }
         open.extend(mismatched);
         pair::review(self, runs)?;
+        if self.d.rules.power.is_some() && self.d.rules.width_um.keys().all(|k| !open.contains(k)) {
+            route::power_audit(self, runs)?;
+        }
         Ok(open.into_iter().collect())
     }
 }

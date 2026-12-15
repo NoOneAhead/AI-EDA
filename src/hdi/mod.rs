@@ -12,6 +12,7 @@ mod dft;
 mod ether;
 mod fabrication;
 mod pair;
+mod phase;
 mod portfolio;
 mod rules;
 mod session;
@@ -107,6 +108,10 @@ pub fn cli(arg: &str, out: Option<&Path>) -> V {
 }
 pub fn query(q: &Value, out: Option<&Path>) -> V {
     let op = q["op"].as_str().unwrap_or("solve");
+    if op == "phase_bridge" {
+        require(out.is_none(), "offline circuit review only")?;
+        return phase::run(q);
+    }
     if op == "ether_controller" {
         require(
             out.is_none(),
@@ -273,6 +278,9 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
         let r: Vec<Run> = parse(&q["routes"])?;
         let open = b.verify(&r)?;
         let mut result = json!({"ok":open.is_empty(),"open":open,"coupled":pair::review(&b,&r)?,"geometry_drc":true,"qualified":false});
+        if b.d.rules.power.is_some() && b.d.rules.width_um.keys().all(|k| !open.contains(k)) {
+            result["power_paths"] = route::power_audit(&b, &r)?;
+        }
         if q.get("link").is_some() {
             result["link"] = pair::link::audit(&b, &r, q, &open)?;
             result["ok"] = result["link"]["ok"].clone();

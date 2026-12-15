@@ -393,6 +393,7 @@ pub(super) fn channel_taps(
     for (at, i) in owner {
         let p = &b.pins[i];
         let r = Run {
+            width_um: Map::new(),
             net: p.net.clone(),
             lines: vec![(p.at, at, p.l)],
             vias: vec![b.via(at, None)],

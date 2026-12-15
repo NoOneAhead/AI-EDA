@@ -524,6 +524,7 @@ pub(in crate::hdi::route::endpoints) fn short_tap(
         let v = b.via(at, None);
         if w.drill(&p.net, &v) && w.clear(&p.net, Shape::stroke(at, p.at, b.d.line), p.l) {
             return Some(Run {
+                width_um: Map::new(),
                 net: p.net.clone(),
                 vias: vec![v],
                 lines: vec![(p.at, at, p.l)],

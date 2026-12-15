@@ -1,0 +1,28 @@
+{
+  "op": "phase_bridge",
+  "stage": "route",
+  "size_mm": [
+    124,
+    94
+  ],
+  "layers": 6,
+  "vin_v": [
+    20,
+    28
+  ],
+  "phase_rms_a": 3,
+  "pwm_hz": 20000,
+  "pwm_v": 3.3,
+  "pwm_inputs": 6,
+  "range_a": 6,
+  "error_a": 0.15,
+  "trip_a": 8,
+  "shutdown_us": 3,
+  "ambient_c": [
+    0,
+    45
+  ],
+  "max_rise_k": 30,
+  "detail": true,
+  "policy": "search"
+}

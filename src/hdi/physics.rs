@@ -26,9 +26,9 @@ fn used(b: &Board, r: &Run, v: &Via) -> (usize, usize) {
             || b.nets[&r.net]
                 .iter()
                 .any(|&i| b.pins[i].l == l && b.pins[i].shape().touches(at))
-            || r.lines
-                .iter()
-                .any(|&(a, z, i)| l == i && Shape::stroke(a, z, b.d.line).touches(at))
+            || r.lines.iter().enumerate().any(|(j, &(a, z, i))| {
+                l == i && Shape::stroke(a, z, b.trace_width(r, j)).touches(at)
+            })
         {
             ends.push(l)
         }
@@ -63,9 +63,9 @@ pub fn risk(b: &Board, runs: &[Run]) -> (usize, usize, i64) {
                 distant += 1
             }
         }
-        for &(a, z, layer) in &r.lines {
+        for (i, &(a, z, layer)) in r.lines.iter().enumerate() {
             if let Some(l) = g[layer - 1] {
-                let s = Shape::stroke(a, z, b.d.line);
+                let s = Shape::stroke(a, z, b.trace_width(r, i));
                 if b.barrels(runs)
                     .filter(|(k, _)| *k != b.d.ground)
                     .map(|(_, v)| v)

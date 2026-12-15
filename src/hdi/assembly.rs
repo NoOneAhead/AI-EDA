@@ -1,6 +1,7 @@
 //! Generate a package, schematic terminals and a PCB binding from the same
 //! ordinal pin assignment. Missing pins are errors, not implicit NCs.
 use super::*;
+pub(super) mod power;
 #[derive(Deserialize)]
 pub(super) struct Record {
     pub package: String,
@@ -22,8 +23,31 @@ pub(super) struct Record {
     mask_clearance_min_um: Option<i32>,
     mask_clearance_max_um: Option<i32>,
     ep: Option<Exposed>,
+    #[serde(default)]
+    composite: Map<String, Composite>,
     pub parameters: Value,
     pub limits: Value,
+}
+/// A single electrical site can have connected copper fingers and dissimilar
+/// paste apertures. Offsets below are always relative to its main copper land.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Composite {
+    extra_copper_um: Vec<[i32; 4]>,
+    paste_windows_um: Vec<[i32; 4]>,
+}
+impl Composite {
+    fn valid(&self) -> bool {
+        self.extra_copper_um.len() <= 64
+            && (1..=64).contains(&self.paste_windows_um.len())
+            && self
+                .extra_copper_um
+                .iter()
+                .chain(&self.paste_windows_um)
+                .all(|&[x, y, w, h]| {
+                    x.abs_diff(0) < 100000 && y.abs_diff(0) < 100000 && between(w) && between(h)
+                })
+    }
 }
 #[derive(Deserialize)]
 struct Exposed {
@@ -101,6 +125,7 @@ impl Book {
                     && a.body_um.into_iter().all(between)
                     && (0..=500).contains(&a.mask())
                     && a.mask_clearance_max_um.is_none_or(|max| a.mask() <= max)
+                    && a.valid_composites()
                     && a.ep.as_ref().is_none_or(|ep| {
                         (1..=a.roles.len()).contains(&ep.pin)
                             && a.pads_um
@@ -129,6 +154,18 @@ impl Book {
     }
 }
 impl Record {
+    fn valid_composites(&self) -> bool {
+        self.composite.iter().all(|(key, spec)| {
+            let Ok(pin) = key.parse::<usize>() else {
+                return false;
+            };
+            pin.to_string() == *key
+                && (1..=self.pads_um.len()).contains(&pin)
+                && self.ep.as_ref().is_none_or(|e| e.pin != pin)
+                && self.pth_um.get(pin - 1).is_none_or(|t| *t == [0; 3])
+                && spec.valid()
+        })
+    }
     fn mask(&self) -> i32 {
         self.ep
             .as_ref()
@@ -140,20 +177,30 @@ impl Record {
     pub fn screen(&self, gap: i32, web: i32, drill: i32) -> Res<()> {
         let mut pads = vec![];
         let m = 2 * self.mask();
-        for &[x, y, w, h] in &self.pads_um {
-            let p = Shape::rect(Pt(x, y), Pt(w, h));
-            let open = Shape::rect(Pt(x, y), Pt(w + m, h + m));
-            for &(old, mask) in &pads {
-                require(!p.too_close(old, gap), "copper gap")?;
-                require(!open.too_close(mask, web), "mask web")?;
+        require(self.valid_composites(), "composite definition")?;
+        for (i, &[x, y, w, h]) in self.pads_um.iter().enumerate() {
+            let extra = self
+                .composite
+                .get(&(i + 1).to_string())
+                .into_iter()
+                .flat_map(|s| s.extra_copper_um.iter().copied());
+            let previous = pads.len();
+            for [dx, dy, w, h] in std::iter::once([0, 0, w, h]).chain(extra) {
+                let at = Pt(x + dx, y + dy);
+                let p = Shape::rect(at, Pt(w, h));
+                let open = Shape::rect(at, Pt(w + m, h + m));
+                for &(old, mask) in &pads[..previous] {
+                    require(!p.too_close(old, gap), "copper gap")?;
+                    require(!open.too_close(mask, web), "mask web")?;
+                }
+                for &[a, b, d] in &self.npth_um {
+                    require(
+                        !p.too_close(Shape::circle(Pt(a, b), d), drill),
+                        "NPTH copper",
+                    )?;
+                }
+                pads.push((p, open));
             }
-            for &[a, b, d] in &self.npth_um {
-                require(
-                    !p.too_close(Shape::circle(Pt(a, b), d), drill),
-                    "NPTH copper",
-                )?;
-            }
-            pads.push((p, open));
         }
         Ok(())
     }
@@ -194,7 +241,7 @@ impl Assembly {
     pub fn add(&mut self, book: &Book, id: &str, mpn: &str, pins: Assignment) -> Res<()> {
         let a = book.get(mpn)?;
         require(
-            !self.bom.contains_key(id) && a.roles.len() == pins.0.len(),
+            !self.bom.contains_key(id) && a.roles.len() == pins.0.len() && a.valid_composites(),
             "duplicate part or incomplete mapping",
         )?;
         let mut sites = vec![];
@@ -235,6 +282,14 @@ impl Assembly {
                 }
                 land["paste"] = json!([ep.paste_square_um, ep.paste_square_um]);
                 land["paste_offsets"] = json!(ep.windows(w, h)?);
+            }
+            if let Some(spec) = a.composite.get(&label) {
+                // The Board validator verifies copper connectivity and full
+                // window containment, including windows across copper seams.
+                land["extra_copper_um"] = json!(spec.extra_copper_um);
+                land["paste_windows_um"] = json!(spec.paste_windows_um);
+                land["paste"] = json!([0, 0]);
+                land["paste_offsets"] = json!([]);
             }
             lands[&label] = land;
             sites.push(json!([label, a.functions[i], r, [x, y], label]));
@@ -339,6 +394,8 @@ pub(super) fn mapped_parts(a: &Assembly, lib: &Value) -> Res<Vec<Value>> {
                     && old.3 == new.3
                     && pad.size == land.size
                     && pad.rect == land.rect
+                    && pad.extra_copper_um == land.extra_copper_um
+                    && pad.paste_windows_um == land.paste_windows_um
                     && (old.2 == new.2 || old.2 == "signal" && new.2 == "input"),
                 "canonical pad and role",
             )?;
@@ -471,6 +528,57 @@ pub(super) fn verify_ports(b: &Board, a: &Assembly) -> Res<()> {
 #[cfg(test)]
 mod stencil_tests {
     use super::*;
+
+    #[test]
+    fn composite_screen_and_assignment() {
+        let mut spec = json!({"package":"Q","origin":"center","source":"test","roles":["passive","passive"],
+            "functions":["P","N"],"pads_um":[[0,0,600,600],[1000,0,200,200]],"npth_um":[],
+            "body_um":[2800,1200],"height_um":500,"parameters":{},"limits":{},
+            "composite":{"1":{"extra_copper_um":[[500,0,400,200]],"paste_windows_um":[[0,0,200,200],[400,0,400,100]]}}});
+        let r: Record = parse(&spec).unwrap();
+        r.screen(150, 100, 250).unwrap();
+        assert!(r.screen(210, 100, 250).is_err());
+        assert!(r.screen(150, 150, 250).is_err());
+        let b = Book {
+            schema: "test".into(),
+            units: "um".into(),
+            parts: Map::from([("Q".into(), r)]),
+            interfaces: Value::Null,
+        };
+        let mut a = Assembly::default();
+        a.add(&b, "U1", "Q", Assignment::ordered(&["P", "N"]))
+            .unwrap();
+        let lands = &a.parts[0]["package"]["lands"];
+        assert_eq!(
+            lands["1"]["extra_copper_um"],
+            spec["composite"]["1"]["extra_copper_um"]
+        );
+        assert_eq!(
+            lands["1"]["paste_windows_um"],
+            spec["composite"]["1"]["paste_windows_um"]
+        );
+        assert_eq!(lands["1"]["paste"], json!([0, 0]));
+        assert_eq!(lands["1"]["paste_offsets"], json!([]));
+        assert_eq!(lands["2"]["paste"], json!([200, 200]));
+        spec["npth_um"] = json!([[500, 200, 100]]);
+        assert!(
+            parse::<Record>(&spec)
+                .unwrap()
+                .screen(150, 100, 60)
+                .is_err()
+        );
+        let ok = spec["composite"]["1"].clone();
+        for pin in ["0", "01", "3", "-1", "999999999999999999999999999"] {
+            spec["composite"] = json!({(pin):ok});
+            assert!(!parse::<Record>(&spec).unwrap().valid_composites());
+        }
+        spec["composite"] = json!({"1":ok});
+        spec["pth_um"] = json!([[340, 300, 20], [0, 0, 0]]);
+        assert!(!parse::<Record>(&spec).unwrap().valid_composites());
+        spec["pth_um"] = json!([]);
+        spec["composite"]["1"]["paste_windows_um"] = json!([]);
+        assert!(!parse::<Record>(&spec).unwrap().valid_composites());
+    }
 
     fn exposed(n: [usize; 2], side: i32, pitch: i32) -> Exposed {
         Exposed {

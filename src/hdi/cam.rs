@@ -117,14 +117,23 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
             let a = p.land.as_ref().unwrap();
             copper.plot(a.rect, a.size, p.at, None);
             mask.plot(a.rect, a.mask, p.at, None);
+            for &[dx, dy, w, h] in &a.extra_copper_um {
+                let center = p.at.plus(Pt(dx, dy));
+                copper.plot(true, Pt(w, h), center, None);
+                mask.plot(true, Pt(w, h).plus(a.mask.minus(a.size)), center, None);
+            }
+            for &[dx, dy, w, h] in &a.paste_windows_um {
+                paste.plot(true, Pt(w, h), p.at.plus(Pt(dx, dy)), None);
+            }
             for &p0 in a.paste_offsets.as_deref().unwrap_or(&[Pt(0, 0)]) {
                 paste.plot(a.rect, a.paste, p.at.plus(p0), None)
             }
         }
         for r in runs {
-            for &(a, z, l0) in &r.lines {
+            for (i, &(a, z, l0)) in r.lines.iter().enumerate() {
                 if l0 == l {
-                    copper.plot(false, Pt(d.line, d.line), a, Some(z))
+                    let width = b.trace_width(r, i);
+                    copper.plot(false, Pt(width, width), a, Some(z))
                 }
             }
             if let Some((p, face)) = r.probe

@@ -94,6 +94,34 @@ fn compile(r: &Brief) -> Res<(Value, Value, Value)> {
         return Ok((v, json!({"carrier":terms}), params));
     }
     let (facts, source) = clauses::parse_all(&r.text)?;
+    if facts.get("phase_bridge").is_some() {
+        let keys = "vin_v phase_rms_a pwm_hz pwm_inputs pwm_v range_a error_a trip_a shutdown_us";
+        fields(
+            &facts,
+            keys,
+            "phase_bridge interlock uvlo latched_fault reset offline_only",
+        )?;
+        if r.layers != 6
+            || r.core_ma.is_some()
+            || r.can_ma.is_some()
+            || r.rs485_ma.is_some()
+            || r.baud.is_some()
+            || r.portfolio.is_some()
+        {
+            return Err("E_UNSUPPORTED drive options or layers".into());
+        }
+        let mut v = p["phase"].clone();
+        v["ambient_c"] = p["ambient_c"].clone();
+        let policy = v.clone();
+        for key in keys.split_ascii_whitespace() {
+            v[key] = facts[key].clone();
+        }
+        v["op"] = json!("phase_bridge");
+        v["stage"] = json!("route");
+        v["layers"] = json!(r.layers);
+        v["size_mm"] = json!(r.size_mm);
+        return Ok((v, json!({"facts":facts,"clauses":source}), policy));
+    }
     if facts.get("magnetics").is_some() {
         let keys = "min_balls ethernet_mbps can_bps channels input_v adc_bits sps adc_error swd ether_ohm usb_ohm";
         fields(
@@ -264,6 +292,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         let d = match spec["op"].as_str() {
             Some("mcu_brief") => crate::design::mcu_brief::run(&spec, out),
             Some("buck_layout") => buck::run(&spec, out),
+            Some("phase_bridge") => phase::run(&spec),
             Some("ether_controller") => ether::run(&spec),
             Some("ddr_controller") => ddr::run(&spec),
             Some("usb_uart") => usb::run(&spec, None),
@@ -293,7 +322,19 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
                 ans[k] = v.clone()
             }
         }
-        if spec["op"] == "ether_controller" {
+        if spec["op"] == "phase_bridge" {
+            ans["ok"] = json!(false);
+            ans["artifact"] = json!({"status":"blocked"});
+            ans["holds"] = if d["placed"] == true {
+                d["holds"].clone()
+            } else {
+                json!(["placement"])
+            };
+            ans["access"] = json!({"status":"unverified"});
+            ans["copper"] = d["copper"].clone();
+            ans["screen"] = d["selected"].clone();
+            ans["offline_only"] = json!(true);
+        } else if spec["op"] == "ether_controller" {
             ans["ok"] = json!(false);
             ans["artifact"] = json!({"status":"blocked"});
             ans["holds"] = d["holds"].clone();
