@@ -211,28 +211,13 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
                     None,
                 )?;
                 if i > 0 && sol["ok"] != true {
-                    let b = Board::compile(parse(&sol["board"])?, &lib)?;
-                    let mut runs: Vec<Run> = parse(&sol["routes"])?;
-                    let mut remaining = 550000usize
-                        .checked_sub(parse(&sol["expanded"])?)
-                        .ok_or("E_BUDGET initial route")?;
-                    row["prior_open"] = sol["open"].clone();
-                    row["prior_failure"] = sol["failure"].clone();
-                    let before = remaining;
-                    let open = route::stitch::recover(&b, &mut runs, &mut remaining, &mut row)?;
-                    row["repair_work"] = json!(before - remaining);
-                    sol["ok"] = json!(open.is_empty());
-                    sol["failure"] = if open.is_empty() {
-                        Value::Null
-                    } else {
-                        json!("remaining opens after plane and terminal recovery")
-                    };
-                    sol["expanded"] = json!(550000 - remaining);
-                    sol["via"] = json!(runs.iter().map(|x| x.vias.len()).sum::<usize>());
-                    sol["length_um"] = json!(runs.iter().map(Run::length).sum::<i64>());
-                    sol["connected"] = json!(b.nets.len() - open.len());
-                    sol["open"] = json!(open);
-                    sol["routes"] = json!(runs);
+                    route::stitch::finish(
+                        &mut sol,
+                        &lib,
+                        550000,
+                        &mut row,
+                        route::stitch::Join::Copper,
+                    )?;
                 }
                 let connected = parse(&sol["connected"])?;
                 Ok((sol, connected))

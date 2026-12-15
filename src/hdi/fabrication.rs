@@ -134,7 +134,23 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         holds.push("access_or_geometry");
     }
     let mut power = json!({"status":"not_supplied"});
-    if let Some(c) = conditions {
+    if d.get("sensor_spec").is_some()
+        || d.get("frontend_source").is_some()
+        || d.get("board_screen").is_some()
+    {
+        require(
+            d["sensor_spec"].is_object() && d.get("physical").is_none(),
+            "sensor spec required without alternate screens",
+        )?;
+        if access["open"].as_array().is_some_and(Vec::is_empty) {
+            power = analog::recheck_sensor(&d["sensor_spec"], &board, &runs)?;
+            if power["ok"] != true {
+                holds.push("sensor_board_budget");
+            }
+        } else {
+            power = json!({"status":"input_open"});
+        }
+    } else if let Some(c) = conditions {
         if access["open"].as_array().is_some_and(Vec::is_empty) {
             power = physics::rail::audit(&board, &runs, &json!({"conditions":c}))?;
             if power["ok"] != true {

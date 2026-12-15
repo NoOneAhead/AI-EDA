@@ -1,0 +1,374 @@
+{
+  "op": "interconnect",
+  "boards": [
+    {
+      "id": "bga",
+      "supply": {
+        "pins": [
+          "JPWR.1",
+          "JPWR.2"
+        ],
+        "source_v": [
+          4.75,
+          5.25
+        ],
+        "accepted_v": [
+          4.75,
+          5.25
+        ]
+      },
+      "logic": {
+        "pin": "UR.5",
+        "range_v": [
+          3.1845,
+          3.3495
+        ]
+      },
+      "ports": [
+        {
+          "id": "u1",
+          "protocol": "uart",
+          "role": "controller",
+          "signals": {
+            "TX": [
+              "JU1.1"
+            ],
+            "RX": [
+              "JU1.2"
+            ],
+            "GND": [
+              "JU1.3"
+            ],
+            "DIR": [
+              "JG1.1",
+              "JG2.1"
+            ]
+          },
+          "rate_hz": [
+            1,
+            1000000
+          ]
+        },
+        {
+          "id": "u2",
+          "protocol": "uart",
+          "role": "controller",
+          "signals": {
+            "TX": [
+              "JU2.1"
+            ],
+            "RX": [
+              "JU2.2"
+            ],
+            "GND": [
+              "JU2.3"
+            ],
+            "DIR": [
+              "JG1.1",
+              "JG2.1"
+            ]
+          },
+          "rate_hz": [
+            1,
+            1000000
+          ]
+        },
+        {
+          "id": "s1",
+          "protocol": "spi",
+          "role": "controller",
+          "signals": {
+            "CS_N": [
+              "JS1.1"
+            ],
+            "SCLK": [
+              "JS1.2"
+            ],
+            "MISO": [
+              "JS1.3"
+            ],
+            "MOSI": [
+              "JS1.4"
+            ],
+            "GND": [
+              "JS1.5"
+            ],
+            "DRDY": [
+              "JG1.1",
+              "JG2.1"
+            ]
+          },
+          "rate_hz": [
+            1,
+            20000000
+          ],
+          "allow_prescaler": true
+        },
+        {
+          "id": "s2",
+          "protocol": "spi",
+          "role": "controller",
+          "signals": {
+            "CS_N": [
+              "JS2.1"
+            ],
+            "SCLK": [
+              "JS2.2"
+            ],
+            "MISO": [
+              "JS2.3"
+            ],
+            "MOSI": [
+              "JS2.4"
+            ],
+            "GND": [
+              "JS2.5"
+            ],
+            "DRDY": [
+              "JG1.1",
+              "JG2.1"
+            ]
+          },
+          "rate_hz": [
+            1,
+            20000000
+          ],
+          "allow_prescaler": true
+        }
+      ],
+      "design": {
+        "op": "bga_controller",
+        "size_um": [
+          80000,
+          60000
+        ],
+        "layers": 8,
+        "supply_v": 5,
+        "input_tolerance": 0.05,
+        "min_balls": 144,
+        "max_pitch_um": 800,
+        "min_flash_kib": 256,
+        "gpio": 16,
+        "spi": 2,
+        "spi_hz": 20000000,
+        "uart": 2,
+        "swd": true,
+        "max_drop_fraction": 0.02,
+        "detail": true
+      }
+    },
+    {
+      "id": "can485",
+      "supply": {
+        "pins": [
+          "JPWR.1",
+          "JPWR.2"
+        ],
+        "source_v": [
+          4.75,
+          5.25
+        ],
+        "accepted_v": [
+          4.75,
+          5.25
+        ]
+      },
+      "logic": {
+        "pin": "UP.5",
+        "range_v": [
+          3.1515,
+          3.3495
+        ]
+      },
+      "ports": [
+        {
+          "id": "bus",
+          "protocol": "uart",
+          "role": "device",
+          "signals": {
+            "GND": [
+              "JLR.1"
+            ],
+            "TX": [
+              "JLR.2"
+            ],
+            "RX": [
+              "JLR.3"
+            ],
+            "DIR": [
+              "JLR.4"
+            ]
+          },
+          "rate_hz": [
+            1,
+            1000000
+          ]
+        }
+      ],
+      "design": {
+        "op": "can485_design",
+        "size_um": [
+          66000,
+          40000
+        ],
+        "layers": 4,
+        "supply_v": 5.0,
+        "input_tolerance": 0.05,
+        "logic_v": 3.3,
+        "can_bps": 1000000,
+        "rs485_bps": 1000000,
+        "termination_ohm": 120.0,
+        "termination_tolerance": 0.01,
+        "screening": {
+          "can_ma": 60,
+          "rs485_ma": 50,
+          "ambient_c": 45,
+          "h_w_m2k": 10,
+          "ldo_iq_ma": 0.025,
+          "pitch_um": 500,
+          "spread_over_leads": true,
+          "coupled": true
+        },
+        "detail": true
+      }
+    },
+    {
+      "id": "sensor",
+      "supply": {
+        "pins": [
+          "JPWR.1",
+          "JPWR.2"
+        ],
+        "source_v": [
+          4.75,
+          5.25
+        ],
+        "accepted_v": [
+          4.75,
+          5.25
+        ]
+      },
+      "logic": {
+        "pin": "UP.5",
+        "range_v": [
+          3.1515,
+          3.3495
+        ]
+      },
+      "ports": [
+        {
+          "id": "adc",
+          "protocol": "spi",
+          "role": "device",
+          "signals": {
+            "GND": [
+              "JSPI.1"
+            ],
+            "SCLK": [
+              "JSPI.2"
+            ],
+            "CS_N": [
+              "JSPI.3"
+            ],
+            "MOSI": [
+              "JSPI.4"
+            ],
+            "MISO": [
+              "JSPI.5"
+            ],
+            "DRDY": [
+              "JSPI.6"
+            ]
+          },
+          "rate_hz": [
+            1,
+            10000000
+          ]
+        }
+      ],
+      "design": {
+        "op": "sensor_interface",
+        "size_um": [
+          80000,
+          55000
+        ],
+        "layers": 4,
+        "supply_v": 5,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "kind": "loop_4_20ma",
+            "compliance_v": 4
+          },
+          {
+            "kind": "voltage_0_10v",
+            "source_ohm": 100,
+            "min_input_ohm": 50000
+          },
+          {
+            "kind": "loop_4_20ma",
+            "compliance_v": 4
+          },
+          {
+            "kind": "voltage_0_10v",
+            "source_ohm": 100,
+            "min_input_ohm": 50000
+          }
+        ],
+        "min_bits": 16,
+        "rate_hz": 20,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "ambient_c": [
+          0,
+          45
+        ],
+        "stage": "route",
+        "detail": true,
+        "sclk_hz": 1250000
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "bus",
+      "protocol": "uart",
+      "rate_hz": 115200,
+      "length_mm": 100,
+      "a": {
+        "board": "bga",
+        "ports": [
+          "u1",
+          "u2"
+        ]
+      },
+      "b": {
+        "board": "can485",
+        "ports": [
+          "bus"
+        ]
+      }
+    },
+    {
+      "id": "adc",
+      "protocol": "spi",
+      "rate_hz": 1250000,
+      "length_mm": 100,
+      "a": {
+        "board": "bga",
+        "ports": [
+          "s1",
+          "s2"
+        ]
+      },
+      "b": {
+        "board": "sensor",
+        "ports": [
+          "adc"
+        ]
+      }
+    }
+  ],
+  "detail": true
+}

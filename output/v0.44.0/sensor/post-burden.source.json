@@ -1,0 +1,41 @@
+{
+  "op": "sensor_interface",
+  "size_um": [
+    80000,
+    55000
+  ],
+  "layers": 4,
+  "supply_v": 5,
+  "input_tolerance": 0.05,
+  "inputs": [
+    {
+      "kind": "loop_4_20ma",
+      "compliance_v": 2.405704299999999
+    },
+    {
+      "kind": "voltage_0_10v",
+      "source_ohm": 100,
+      "min_input_ohm": 50000
+    },
+    {
+      "kind": "loop_4_20ma",
+      "compliance_v": 4
+    },
+    {
+      "kind": "voltage_0_10v",
+      "source_ohm": 100,
+      "min_input_ohm": 50000
+    }
+  ],
+  "min_bits": 16,
+  "rate_hz": 20,
+  "logic_v": 3.3,
+  "max_error_fraction": 0.01,
+  "max_reference_pp_mv": 1,
+  "ambient_c": [
+    0,
+    45
+  ],
+  "stage": "route",
+  "detail": true
+}

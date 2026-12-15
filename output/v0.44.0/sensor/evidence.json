@@ -1,0 +1,724 @@
+{
+  "key": "d506578d757641f22a50f13f531e977ec91dea3c23538b90d65b8c33c8d3dda0",
+  "parts": 39,
+  "nets": 24,
+  "vias": 64,
+  "length_um": 553990,
+  "adc": {
+    "guaranteed": false,
+    "limit_fraction": 0.01,
+    "remaining_fraction": 0.005073416486495334,
+    "worst_fraction": 0.004926583513504666
+  },
+  "energy": {
+    "current_a": 0.009813475533696854,
+    "reference_ground_each_a": 0.0016262499999999999,
+    "branches": 18,
+    "external_resistor_w": 0.09757189704666963,
+    "total_component_w": 0.1490926435985781
+  },
+  "physical": {
+    "channels": [
+      {
+        "burden_remaining_v": 1.5938448722218987,
+        "divider_inventory_uv": 0.0,
+        "error_fraction": 0.004550542038375346,
+        "feed_uv": 216.1159674480328,
+        "index": 1,
+        "local_ground_offset_uv": 128.9251549299885,
+        "ok": true,
+        "pickup_error_uv": 345.04112237802127,
+        "return_uv": 235.7118106538878
+      },
+      {
+        "burden_remaining_v": null,
+        "divider_inventory_uv": 6.749734826413977,
+        "error_fraction": 0.004933035859329807,
+        "feed_uv": 1.1564552010131732,
+        "index": 2,
+        "local_ground_offset_uv": -1.0889429591678383,
+        "ok": true,
+        "pickup_error_uv": 15.413663688621455,
+        "return_uv": 1.3147686755749424
+      },
+      {
+        "burden_remaining_v": 1.5938444024530674,
+        "divider_inventory_uv": 0.0,
+        "error_fraction": 0.004437424679876921,
+        "feed_uv": 216.56383121208225,
+        "index": 3,
+        "local_ground_offset_uv": 128.07664892066805,
+        "ok": true,
+        "pickup_error_uv": 128.0766489206687,
+        "return_uv": 235.73371572110784
+      },
+      {
+        "burden_remaining_v": null,
+        "divider_inventory_uv": 5.28362031812465,
+        "error_fraction": 0.004931711712534781,
+        "feed_uv": 0.5827962062921,
+        "index": 4,
+        "local_ground_offset_uv": 0.04948890067211634,
+        "ok": true,
+        "pickup_error_uv": 11.010212470839583,
+        "return_uv": 0.5954929821382446
+      }
+    ],
+    "converged": true,
+    "error_margin_fraction": 0.0050669641406701936,
+    "iterations": 6,
+    "max_rise_k": 12.746180822313827,
+    "measured": false,
+    "mesh_qualified": false,
+    "ok": true,
+    "pitch_um": 500,
+    "qualified": false,
+    "rail_ok": true,
+    "ref_offset_uv": 7.405977387296511,
+    "scope": "One simultaneous full-scale, fixed-current operating corner. Centre lines, point heat at terminals. Shunt and divider heat added once outside the circuit supply. No film or junction limit, simultaneous dynamic proof, leakage or measurement.",
+    "status": "screened",
+    "worst_fraction": 0.004933035859329807
+  },
+  "mesh": {
+    "1": {
+      "rise_k": 12.746180813902889,
+      "iterations": 6,
+      "max_change_from_initial_mesh_v": 1.3971105597020052e-13,
+      "mesh_qualified": false
+    },
+    "4": {
+      "rise_k": 12.746176975468572,
+      "iterations": 6,
+      "max_change_from_initial_mesh_v": 1.7288180600751057e-06,
+      "mesh_qualified": false
+    }
+  },
+  "assembly": {
+    "binding": "exact",
+    "body_offsets": [],
+    "nc": 11,
+    "nets": 24,
+    "parts": 39,
+    "schematic_sha256": "6143b2b5988eac645fc035b57cddcc362474bb194aee3fa4f450be90a84fbc62",
+    "terminals": 121
+  },
+  "cam": {
+    "differences": [],
+    "files": 14,
+    "first": null,
+    "manifest_sha256": "979641309678289ff71c6746831e546184bc303264a77fbc13d6241a5463b76b",
+    "mismatch_count": 0,
+    "status": "review_export"
+  },
+  "variants": [
+    {
+      "sequence": "I",
+      "ok": true,
+      "nets": 16,
+      "connected": 16,
+      "status": "conditional_board_screen",
+      "open": [],
+      "attempts": 2,
+      "trials": [
+        {
+          "connected": 15,
+          "expanded": 299062,
+          "failure": "remaining opens after plane and terminal recovery",
+          "grid_um": 250,
+          "missing": null,
+          "ok": false,
+          "open": [
+            "DOUT"
+          ],
+          "plane_retry": {
+            "direct_work": 29897,
+            "prior_failure": "search_exhausted U1.9",
+            "prior_open": [
+              "CS_N",
+              "DOUT"
+            ],
+            "repair_work": 126782,
+            "reservations": [
+              {
+                "before_stitch": [
+                  "DOUT"
+                ],
+                "expanded": 30719,
+                "open": [
+                  "DOUT"
+                ],
+                "priority": "free"
+              },
+              {
+                "before_stitch": [
+                  "DOUT"
+                ],
+                "expanded": 19149,
+                "open": [
+                  "DOUT"
+                ],
+                "priority": "planes"
+              },
+              {
+                "before_stitch": [
+                  "DOUT"
+                ],
+                "expanded": 23509,
+                "open": [
+                  "DOUT"
+                ],
+                "priority": "fanout"
+              },
+              {
+                "before_stitch": [
+                  "DOUT"
+                ],
+                "expanded": 23508,
+                "open": [
+                  "DOUT"
+                ],
+                "priority": "signals"
+              }
+            ]
+          },
+          "priority": {},
+          "reverse": true,
+          "vertical": true
+        },
+        {
+          "connected": 16,
+          "expanded": 262177,
+          "failure": null,
+          "grid_um": 200,
+          "missing": [],
+          "ok": true,
+          "open": [],
+          "plane_retry": {
+            "direct_work": 29923,
+            "prior_failure": "search_exhausted U1.12",
+            "prior_open": [
+              "DOUT",
+              "V33"
+            ],
+            "repair_work": 92479,
+            "reservations": [
+              {
+                "before_stitch": [],
+                "expanded": 62556,
+                "open": [],
+                "priority": "free"
+              }
+            ]
+          },
+          "priority": {
+            "DOUT": 1
+          },
+          "reverse": true,
+          "vertical": true
+        }
+      ]
+    },
+    {
+      "sequence": "V",
+      "ok": true,
+      "nets": 17,
+      "connected": 17,
+      "status": "conditional_board_screen",
+      "open": [],
+      "attempts": 2,
+      "trials": [
+        {
+          "connected": 16,
+          "expanded": 298485,
+          "failure": "remaining opens after plane and terminal recovery",
+          "grid_um": 250,
+          "missing": null,
+          "ok": false,
+          "open": [
+            "DOUT"
+          ],
+          "plane_retry": {
+            "direct_work": 29869,
+            "prior_failure": "search_exhausted U1.9",
+            "prior_open": [
+              "CS_N",
+              "DOUT"
+            ],
+            "repair_work": 126195,
+            "reservations": [
+              {
+                "before_stitch": [
+                  "DOUT"
+                ],
+                "expanded": 30550,
+                "open": [
+                  "DOUT"
+                ],
+                "priority": "free"
+              },
+              {
+                "before_stitch": [
+                  "DOUT"
+                ],
+                "expanded": 19117,
+                "open": [
+                  "DOUT"
+                ],
+                "priority": "planes"
+              },
+              {
+                "before_stitch": [
+                  "DOUT"
+                ],
+                "expanded": 23330,
+                "open": [
+                  "DOUT"
+                ],
+                "priority": "fanout"
+              },
+              {
+                "before_stitch": [
+                  "DOUT"
+                ],
+                "expanded": 23329,
+                "open": [
+                  "DOUT"
+                ],
+                "priority": "signals"
+              }
+            ]
+          },
+          "priority": {},
+          "reverse": true,
+          "vertical": true
+        },
+        {
+          "connected": 17,
+          "expanded": 261483,
+          "failure": null,
+          "grid_um": 200,
+          "missing": [],
+          "ok": true,
+          "open": [],
+          "plane_retry": {
+            "direct_work": 29452,
+            "prior_failure": "search_exhausted U1.12",
+            "prior_open": [
+              "DOUT",
+              "V33"
+            ],
+            "repair_work": 91775,
+            "reservations": [
+              {
+                "before_stitch": [],
+                "expanded": 62323,
+                "open": [],
+                "priority": "free"
+              }
+            ]
+          },
+          "priority": {
+            "DOUT": 1
+          },
+          "reverse": true,
+          "vertical": true
+        }
+      ]
+    },
+    {
+      "sequence": "IV",
+      "ok": true,
+      "nets": 19,
+      "connected": 19,
+      "status": "conditional_board_screen",
+      "open": [],
+      "attempts": 2,
+      "trials": [
+        {
+          "connected": 18,
+          "expanded": 349210,
+          "failure": "remaining opens after plane and terminal recovery",
+          "grid_um": 250,
+          "missing": null,
+          "ok": false,
+          "open": [
+            "DOUT"
+          ],
+          "plane_retry": {
+            "direct_work": 48348,
+            "prior_failure": "search_exhausted U1.9",
+            "prior_open": [
+              "CS_N",
+              "V33"
+            ],
+            "repair_work": 149142,
+            "reservations": [
+              {
+                "before_stitch": [
+                  "DOUT"
+                ],
+                "expanded": 37169,
+                "open": [
+                  "DOUT"
+                ],
+                "priority": "free"
+              },
+              {
+                "before_stitch": [
+                  "DOUT"
+                ],
+                "expanded": 23591,
+                "open": [
+                  "DOUT"
+                ],
+                "priority": "planes"
+              },
+              {
+                "before_stitch": [
+                  "DOUT"
+                ],
+                "expanded": 28250,
+                "open": [
+                  "DOUT"
+                ],
+                "priority": "fanout"
+              },
+              {
+                "before_stitch": [
+                  "DOUT"
+                ],
+                "expanded": 11784,
+                "open": [
+                  "DOUT"
+                ],
+                "priority": "signals"
+              }
+            ]
+          },
+          "priority": {},
+          "reverse": true,
+          "vertical": true
+        },
+        {
+          "connected": 19,
+          "expanded": 298007,
+          "failure": null,
+          "grid_um": 200,
+          "missing": [],
+          "ok": true,
+          "open": [],
+          "plane_retry": {
+            "direct_work": 30133,
+            "prior_failure": "search_exhausted U1.12",
+            "prior_open": [
+              "DOUT",
+              "V33"
+            ],
+            "repair_work": 100504,
+            "reservations": [
+              {
+                "before_stitch": [],
+                "expanded": 70371,
+                "open": [],
+                "priority": "free"
+              }
+            ]
+          },
+          "priority": {
+            "DOUT": 1
+          },
+          "reverse": true,
+          "vertical": true
+        }
+      ]
+    },
+    {
+      "sequence": "IVV",
+      "ok": true,
+      "nets": 22,
+      "connected": 22,
+      "status": "conditional_board_screen",
+      "open": [],
+      "attempts": 1,
+      "trials": [
+        {
+          "connected": 22,
+          "expanded": 42382,
+          "failure": null,
+          "grid_um": 250,
+          "missing": [],
+          "ok": true,
+          "open": [],
+          "priority": {},
+          "reverse": true,
+          "vertical": true
+        }
+      ]
+    },
+    {
+      "sequence": "IIII",
+      "ok": true,
+      "nets": 22,
+      "connected": 22,
+      "status": "conditional_board_screen",
+      "open": [],
+      "attempts": 3,
+      "trials": [
+        {
+          "connected": 20,
+          "expanded": 350000,
+          "failure": "remaining opens after plane and terminal recovery",
+          "grid_um": 250,
+          "missing": null,
+          "ok": false,
+          "open": [
+            "AIN4",
+            "DOUT"
+          ],
+          "plane_retry": {
+            "direct_work": 43144,
+            "prior_failure": "search_exhausted U1.4",
+            "prior_open": [
+              "AIN4",
+              "DOUT",
+              "V33"
+            ],
+            "repair_work": 47856,
+            "reservations": [
+              {
+                "expanded": 4712,
+                "plane_failure": true,
+                "priority": "free"
+              }
+            ]
+          },
+          "priority": {},
+          "reverse": true,
+          "vertical": true
+        },
+        {
+          "connected": 21,
+          "expanded": 350000,
+          "failure": "remaining opens after plane and terminal recovery",
+          "grid_um": 200,
+          "missing": null,
+          "ok": false,
+          "open": [
+            "V33"
+          ],
+          "plane_retry": {
+            "direct_work": 30435,
+            "prior_failure": "budget CD.1",
+            "prior_open": [
+              "V33"
+            ],
+            "repair_work": 139304,
+            "reservations": [
+              {
+                "before_stitch": [
+                  "AIN2",
+                  "SCLK",
+                  "V33"
+                ],
+                "expanded": 106055,
+                "open": [
+                  "SCLK"
+                ],
+                "priority": "free"
+              },
+              {
+                "before_stitch": [
+                  "V33"
+                ],
+                "expanded": 2814,
+                "open": [
+                  "V33"
+                ],
+                "priority": "planes"
+              }
+            ]
+          },
+          "priority": {
+            "AIN4": 1,
+            "DOUT": 1
+          },
+          "reverse": true,
+          "vertical": true
+        },
+        {
+          "connected": 22,
+          "expanded": 130058,
+          "failure": null,
+          "grid_um": 250,
+          "missing": [],
+          "ok": true,
+          "open": [],
+          "plane_retry": {
+            "direct_work": 63,
+            "prior_failure": "search_exhausted U1.5",
+            "prior_open": [
+              "AIN3"
+            ],
+            "repair_work": 63
+          },
+          "priority": {},
+          "reverse": true,
+          "vertical": false
+        }
+      ]
+    },
+    {
+      "sequence": "VVVV",
+      "ok": true,
+      "nets": 26,
+      "connected": 26,
+      "status": "conditional_board_screen",
+      "open": [],
+      "attempts": 1,
+      "trials": [
+        {
+          "connected": 26,
+          "expanded": 76298,
+          "failure": null,
+          "grid_um": 250,
+          "missing": [],
+          "ok": true,
+          "open": [],
+          "priority": {},
+          "reverse": true,
+          "vertical": true
+        }
+      ]
+    }
+  ],
+  "channels": 4,
+  "costs": {
+    "assembly": {
+      "ms": 1451.347,
+      "bytes": 141990,
+      "code": 0
+    },
+    "brief": {
+      "ms": 1609.233,
+      "bytes": 1867,
+      "code": 0
+    },
+    "cold": {
+      "ms": 27.394,
+      "bytes": 73,
+      "code": 0
+    },
+    "export": {
+      "ms": 1017.221,
+      "bytes": 53262,
+      "code": 0
+    },
+    "compare": {
+      "ms": 1208.88,
+      "bytes": 1058,
+      "code": 0
+    },
+    "changed": {
+      "ms": 1331.817,
+      "bytes": 1268,
+      "code": 0
+    },
+    "dc1": {
+      "ms": 1164.951,
+      "bytes": 10861,
+      "code": 0
+    },
+    "dc4": {
+      "ms": 2790.655,
+      "bytes": 11138,
+      "code": 0
+    },
+    "precision": {
+      "ms": 12.665,
+      "bytes": 31315,
+      "code": 0
+    },
+    "reject-rate_hz": {
+      "ms": 12.569,
+      "bytes": 162,
+      "code": 1
+    },
+    "reject-layers": {
+      "ms": 9.296,
+      "bytes": 172,
+      "code": 1
+    },
+    "reject-isolation": {
+      "ms": 9.309,
+      "bytes": 385,
+      "code": 1
+    },
+    "reject-min_bits": {
+      "ms": 12.487,
+      "bytes": 148,
+      "code": 1
+    },
+    "reject-compliance_v": {
+      "ms": 12.58,
+      "bytes": 12351,
+      "code": 0
+    },
+    "reject-min_input_ohm": {
+      "ms": 13.13,
+      "bytes": 12280,
+      "code": 0
+    },
+    "post-accuracy": {
+      "ms": 1543.311,
+      "bytes": 142055,
+      "code": 0
+    },
+    "hold-accuracy": {
+      "ms": 1189.755,
+      "bytes": 966,
+      "code": 0
+    },
+    "post-burden": {
+      "ms": 2703.323,
+      "bytes": 142027,
+      "code": 0
+    },
+    "hold-burden": {
+      "ms": 1781.542,
+      "bytes": 966,
+      "code": 0
+    },
+    "variant-I": {
+      "ms": 3602.128,
+      "bytes": 98363,
+      "code": 0
+    },
+    "variant-V": {
+      "ms": 2422.497,
+      "bytes": 101763,
+      "code": 0
+    },
+    "variant-IV": {
+      "ms": 2329.507,
+      "bytes": 113747,
+      "code": 0
+    },
+    "variant-IVV": {
+      "ms": 1349.417,
+      "bytes": 128278,
+      "code": 0
+    },
+    "variant-IIII": {
+      "ms": 3682.916,
+      "bytes": 136319,
+      "code": 0
+    },
+    "variant-VVVV": {
+      "ms": 1486.014,
+      "bytes": 147626,
+      "code": 0
+    }
+  },
+  "qualified": false,
+  "measured": false
+}

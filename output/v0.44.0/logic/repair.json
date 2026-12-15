@@ -1,0 +1,1 @@
+{"before":{"code":"E_STATE","error":"E_STATE","hint":"Check the referenced declaration, identifiers and units","location":null,"status":"error"},"after":{"coupled":[],"geometry_drc":true,"ok":true,"open":[],"qualified":false},"retained":13}

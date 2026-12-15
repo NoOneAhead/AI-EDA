@@ -1,0 +1,47 @@
+{
+  "schema": "SensorParts/1",
+  "review": "Conditional offline component and pin screen only; no protection, no stock check.",
+  "axes": "top_view_x_right_y_up",
+  "units": "um",
+  "parts": {},
+  "interfaces": {
+    "imports": {
+      "can485": [
+        "TNPW1206120RBEEA"
+      ],
+      "ddr": [
+        "TNPW0402100KBEED"
+      ],
+      "ether": [
+        "TNPW040249K9BEED"
+      ],
+      "phase": [
+        "TNPW040243K2BEED",
+        "TNPW040224K9BEED"
+      ]
+    },
+    "frontend": {
+      "shunt": "TNPW1206120RBEEA",
+      "divider_pairs": [
+        {
+          "top": "TNPW0402100KBEED",
+          "bottom": "TNPW040249K9BEED"
+        },
+        {
+          "top": "TNPW040243K2BEED",
+          "bottom": "TNPW040224K9BEED"
+        }
+      ],
+      "delay_tmod": 2048,
+      "pga_hex": "A0",
+      "source": "https://www.ti.com/lit/ds/symlink/ads124s08.pdf",
+      "locator": "SBAS660C pp.42,61,76 Table 29. Low latency 1 kS/s, first 296 tMOD plus 2048 tMOD, PGA bypass x1.",
+      "conditions": [
+        "Use precision/parts.json (ADS124S08, REF7040, 4k7 series + 10 nF C0G per channel), overriding only conversion delay and PGA byte.",
+        "External common ground, separate two-wire input for each channel. Loop current sinks to GND via two-terminal resistor. No loop power or isolation.",
+        "Vishay 28758 Rev 10-Apr-2026 pp.1-2,4,15. P70 is conditional on board and film temperature. Resistance drift due to dissipation, aging, mounting and contacts unknown.",
+        "No protection claim for reverse polarity, miswiring, surge, ESD, live inputs at power-off, or faults. Input current and reference ripple maxima unknown."
+      ]
+    }
+  }
+}

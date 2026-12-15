@@ -156,6 +156,11 @@ def smoke(folder, version):
     ram = json.loads(run("hdi", "examples/acceptance/ddr-recover.json"))
     assert ram["branch"]["attempts"] and not ram["branch"]["adopted"]
     assert ram["hard_failures"] and not ram["ok"] and not ram["qualified"]
+    sensing=json.loads(run("hdi","examples/acceptance/sensor-brief.json","--out","sensor"))
+    assert sensing["ok"] and not sensing["qualified"] and sensing["board_screen"]["ok"]
+    assert sensing["connected"]==sensing["nets"] and (folder/"sensor/manifest.json").is_file()
+    linked=json.loads(run("hdi","examples/acceptance/interconnect.json"))
+    assert linked["wiring_ok"] and not linked["ok"] and linked["status"]=="electrical_hold"
     print("isolated runtime", version, result["selected"], v["status"], flush=True)
 
 

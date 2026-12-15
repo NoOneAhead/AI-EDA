@@ -1,0 +1,1729 @@
+{
+  "book_sha256": "09749d987e626cd75f7f083286458a7fe3beb56c408e0d5196f44eda5ae005e6",
+  "i2c_reference": {
+    "large_bus": {
+      "assumptions": "30%-70%, 0.4 V at 3 mA, one common pull-up supply, total bus capacitance provided. No physical board or AF validation.",
+      "conditional": false,
+      "input_cap_margin_pf": -50,
+      "locator": "Table 1. Also NXP UM10204 section 7.1.",
+      "parallel_ohm": [
+        4606.47,
+        4794.47
+      ],
+      "rise_margin_ns": -828.0548777107865,
+      "rise_ns": 1828.0548777107865,
+      "sink_ma": 0.640403606232104,
+      "sink_margin_ma": 2.359596393767896,
+      "source": "https://www.ti.com/lit/an/slva689a/slva689a.pdf"
+    },
+    "no_pullup": "PULL",
+    "overloaded": {
+      "assumptions": "30%-70%, 0.4 V at 3 mA, one common pull-up supply, total bus capacitance provided. No physical board or AF validation.",
+      "conditional": false,
+      "input_cap_margin_pf": 300,
+      "locator": "Table 1. Also NXP UM10204 section 7.1.",
+      "parallel_ohm": [
+        767.7450000000001,
+        799.0783333333335
+      ],
+      "rise_margin_ns": 232.2942637884894,
+      "rise_ns": 67.70573621151063,
+      "sink_ma": 3.8424216373926234,
+      "sink_margin_ma": -0.8424216373926234,
+      "source": "https://www.ti.com/lit/an/slva689a/slva689a.pdf"
+    },
+    "parallel_fast": {
+      "assumptions": "30%-70%, 0.4 V at 3 mA, one common pull-up supply, total bus capacitance provided. No physical board or AF validation.",
+      "conditional": true,
+      "input_cap_margin_pf": 300,
+      "locator": "Table 1. Also NXP UM10204 section 7.1.",
+      "parallel_ohm": [
+        2303.235,
+        2397.235
+      ],
+      "rise_margin_ns": 96.88279136546817,
+      "rise_ns": 203.11720863453183,
+      "sink_ma": 1.280807212464208,
+      "sink_margin_ma": 1.719192787535792,
+      "source": "https://www.ti.com/lit/an/slva689a/slva689a.pdf"
+    },
+    "single_fast": {
+      "assumptions": "30%-70%, 0.4 V at 3 mA, one common pull-up supply, total bus capacitance provided. No physical board or AF validation.",
+      "conditional": false,
+      "input_cap_margin_pf": 300,
+      "locator": "Table 1. Also NXP UM10204 section 7.1.",
+      "parallel_ohm": [
+        4606.47,
+        4794.47
+      ],
+      "rise_margin_ns": -106.23441726906367,
+      "rise_ns": 406.23441726906367,
+      "sink_ma": 0.640403606232104,
+      "sink_margin_ma": 2.359596393767896,
+      "source": "https://www.ti.com/lit/an/slva689a/slva689a.pdf"
+    },
+    "single_standard": {
+      "assumptions": "30%-70%, 0.4 V at 3 mA, one common pull-up supply, total bus capacitance provided. No physical board or AF validation.",
+      "conditional": true,
+      "input_cap_margin_pf": 300,
+      "locator": "Table 1. Also NXP UM10204 section 7.1.",
+      "parallel_ohm": [
+        4606.47,
+        4794.47
+      ],
+      "rise_margin_ns": 593.7655827309363,
+      "rise_ns": 406.23441726906367,
+      "sink_ma": 0.640403606232104,
+      "sink_margin_ma": 2.359596393767896,
+      "source": "https://www.ti.com/lit/an/slva689a/slva689a.pdf"
+    }
+  },
+  "input_sha256": "29ee43d7d891b7374aa5e60c20cddc3abaf8c6079f5e24f6feb2de938a546813",
+  "measured": false,
+  "pairing": {
+    "cross_mating": "UNKNOWN",
+    "dcr_20c_ohm_per_m": 0.08202099737532809,
+    "harness_rating_a": null,
+    "header_pairs": 6,
+    "insertion_margin_um": [
+      340,
+      460
+    ],
+    "insulation_margin_um": [
+      471.5999999999999,
+      126.79999999999995
+    ],
+    "post_minus_nominal_mate_um": -5.0,
+    "source_files": "UNKNOWN"
+  },
+  "part_faults": {
+    "ADS124S08IPBSR.input_ceiling": "ENVELOPE",
+    "ADS124S08IPBSR.input_floor": "ENVELOPE",
+    "ADS124S08IPBSR.vih": "LOGIC",
+    "ADS124S08IPBSR.vil": "LOGIC",
+    "ADS124S08IPBSR.voh": "LOGIC",
+    "ADS124S08IPBSR.vol": "LOGIC",
+    "SN65HVD75DR.input_ceiling": "ENVELOPE",
+    "SN65HVD75DR.input_floor": "ENVELOPE",
+    "SN65HVD75DR.vih": "LOGIC",
+    "SN65HVD75DR.vil": "LOGIC",
+    "SN65HVD75DR.voh": "LOGIC",
+    "SN65HVD75DR.vol": "LOGIC",
+    "STM32F413ZHJ6.input_ceiling": "ENVELOPE",
+    "STM32F413ZHJ6.input_floor": "ENVELOPE",
+    "STM32F413ZHJ6.vih": "LOGIC",
+    "STM32F413ZHJ6.vil": "LOGIC",
+    "STM32F413ZHJ6.voh": "LOGIC",
+    "STM32F413ZHJ6.vol": "LOGIC",
+    "TSM-102-01-L-SV.housing": "HEADER",
+    "TSM-102-01-L-SV.pins": "HEADER",
+    "TSM-102-01-L-SV.pitch_um": "HEADER",
+    "TSM-103-01-L-SV.housing": "HEADER",
+    "TSM-103-01-L-SV.pins": "HEADER",
+    "TSM-103-01-L-SV.pitch_um": "HEADER",
+    "TSM-104-01-L-SV.housing": "HEADER",
+    "TSM-104-01-L-SV.pins": "HEADER",
+    "TSM-104-01-L-SV.pitch_um": "HEADER",
+    "TSM-105-01-L-SV.housing": "HEADER",
+    "TSM-105-01-L-SV.pins": "HEADER",
+    "TSM-105-01-L-SV.pitch_um": "HEADER",
+    "TSM-106-01-L-SV.housing": "HEADER",
+    "TSM-106-01-L-SV.pins": "HEADER",
+    "TSM-106-01-L-SV.pitch_um": "HEADER",
+    "TSM-109-01-L-SV.housing": "HEADER",
+    "TSM-109-01-L-SV.pins": "HEADER",
+    "TSM-109-01-L-SV.pitch_um": "HEADER",
+    "contact.allowed_awg": "CONTACT",
+    "contact.finish": "CONTACT",
+    "contact.gauge_awg": "CONTACT",
+    "contact.insulation_od_um": "CONTACT",
+    "contact.mpn": "CONTACT",
+    "digest": "SOURCE",
+    "housing.initial_contact_max_mohm": "HOUSING",
+    "housing.pin1_mark": "HOUSING",
+    "housing.polarized": "HOUSING",
+    "housing.post_length_um": "HOUSING",
+    "logic.ADS124S08IPBSR.spi_mode": "CLOCK",
+    "logic.SN65HVD75DR.input_leak_ua": "LOGIC",
+    "logic.STM32F413ZHJ6.hsi_fraction": "OSC",
+    "logic.STM32F413ZHJ6.spi_dividers": "OSC",
+    "policy.contact_resistance_max_mohm": "CLAIM",
+    "policy.harness_current_limit_a": "CLAIM",
+    "policy.mating_qualified": "CLAIM",
+    "policy.physical_tested": "CLAIM",
+    "policy.transfer_power": "CLAIM",
+    "wire.current_rating_a": "WIRE",
+    "wire.dcr_nom_ohm_per_kft": "WIRE",
+    "wire.gauge_awg": "WIRE",
+    "wire.insulation_od_um": "WIRE"
+  },
+  "qualified": false,
+  "response_sha256": "92cafcd984fe518468403b9cb8907e12d98fef07a1f069f4b01af78a77655a8b",
+  "review": "MATCH",
+  "scope": "wiring",
+  "system": {
+    "boards": [
+      {
+        "cold_routes_sha256": "1e4d7aaface044ffed9bfc2a68f2d6fabca0dad6ac29d3754295529b114594be",
+        "external_only": true,
+        "id": "bga",
+        "input_limits_v": [
+          4.75,
+          5.25
+        ],
+        "key": "ad205f7ba5d972b8d0b17b0fb0c3a50e9b5236eece0c55bc3fda54c4d0d7d64e",
+        "logic_net": "V33",
+        "logic_source": "UR.5",
+        "logic_v": [
+          3.1845,
+          3.3495
+        ],
+        "pins": 246,
+        "power_status": "external_audit_required",
+        "source_v": [
+          4.75,
+          5.25
+        ],
+        "status": "geometry_review_only",
+        "supply_pins": [
+          "JPWR.1",
+          "JPWR.2"
+        ],
+        "upstream": "geometry_review_only"
+      },
+      {
+        "cold_routes_sha256": "d24598790a2c614be3ea67cf95e8599280959ba3697b270b44ae058a2a1ba8ca",
+        "external_only": true,
+        "id": "can485",
+        "input_limits_v": [
+          4.75,
+          5.25
+        ],
+        "key": "bf2204d8a88a1fb2b554401b425a6be5c517fcb75b477fe2a88dde973cc5c38b",
+        "logic_net": "V33",
+        "logic_source": "LP.2",
+        "logic_v": [
+          3.0855,
+          3.432
+        ],
+        "pins": 66,
+        "power_status": null,
+        "source_v": [
+          4.75,
+          5.25
+        ],
+        "status": "converter_review_required",
+        "supply_pins": [
+          "JPWR.1",
+          "JPWR.2"
+        ],
+        "upstream": "converter_review_required"
+      },
+      {
+        "cold_routes_sha256": "16c057c90ea46f602f1650d314481103a385d5cb61949e0b23808d2a1c099a3b",
+        "external_only": true,
+        "id": "sensor",
+        "input_limits_v": [
+          4.75,
+          5.25
+        ],
+        "key": "d506578d757641f22a50f13f531e977ec91dea3c23538b90d65b8c33c8d3dda0",
+        "logic_net": "V33",
+        "logic_source": "UP.5",
+        "logic_v": [
+          3.1515,
+          3.3495
+        ],
+        "pins": 121,
+        "power_status": "screened",
+        "source_v": [
+          4.75,
+          5.25
+        ],
+        "status": "conditional_board_screen",
+        "supply_pins": [
+          "JPWR.1",
+          "JPWR.2"
+        ],
+        "upstream": "conditional_board_screen"
+      }
+    ],
+    "conductor_mm": 1000,
+    "conductors": 10,
+    "housings": 6,
+    "levels": [
+      {
+        "issues": [
+          "DIR.input_range",
+          "RX.input_range",
+          "TX.input_range"
+        ],
+        "link": "bus"
+      },
+      {
+        "issues": [
+          "CS_N.input_range",
+          "DRDY.input_range",
+          "MISO.input_range",
+          "MOSI.input_range",
+          "SCLK.input_range"
+        ],
+        "link": "adc"
+      }
+    ],
+    "limitations": [
+      "Cross-vendor nominal dimensional screen only. Pair engagement, connector orientation and crimp quality not physically validated.",
+      "No assigned rating for a cross-mated current path. Resistance, insulation and conductor load limits require application data.",
+      "No board power exchange. All board supplies and common-ground shift must be verified separately.",
+      "Static levels. Internal pull states, independent supply ramp, backfeed, line transients, SI, EMI and timing closure not proven.",
+      "Thermal sensitivity perturbs series and bias resistor TCR by 100 K only, with the nominal 20 C wire DCR retained.",
+      "Checks net/route inventory, terminals, nominal header pad and post coordinates. No independent copper, CAM or design search here."
+    ],
+    "links": [
+      {
+        "clock": {
+          "baud": 115200,
+          "verified": false
+        },
+        "conductor_mm": 400,
+        "endpoints": {
+          "a": {
+            "DIR": {
+              "active": [
+                "U1.K2"
+              ],
+              "board": "bga",
+              "bottom": false,
+              "chip": "U1",
+              "contact": 1,
+              "group": null,
+              "housing": "M20-1060900",
+              "jack": "JG1",
+              "logic": [
+                3.1845,
+                3.3495
+              ],
+              "mpn": "TSM-109-01-L-SV",
+              "mpn_active": "STM32F413ZHJ6",
+              "net": "GPIO1",
+              "pad_um": [
+                6460,
+                40160
+              ],
+              "passives": [],
+              "pin": "JG1.1",
+              "pin1_pad_um": [
+                6460,
+                40160
+              ],
+              "pin1_post_um": [
+                5000,
+                40160
+              ],
+              "port": "u1",
+              "positions": 9,
+              "post_um": [
+                5000,
+                40160
+              ],
+              "pulls": [],
+              "role": "output",
+              "rotation": 90,
+              "series": []
+            },
+            "GND": {
+              "board": "bga",
+              "bottom": false,
+              "contact": 3,
+              "housing": "M20-1060300",
+              "jack": "JU1",
+              "mpn": "TSM-103-01-L-SV",
+              "net": "GND",
+              "pad_um": [
+                76460,
+                39460
+              ],
+              "pin": "JU1.3",
+              "pin1_pad_um": [
+                76460,
+                44540
+              ],
+              "pin1_post_um": [
+                75000,
+                44540
+              ],
+              "port": "u1",
+              "positions": 3,
+              "post_um": [
+                75000,
+                39460
+              ],
+              "role": "ground",
+              "rotation": 90
+            },
+            "RX": {
+              "active": [
+                "U1.D11"
+              ],
+              "board": "bga",
+              "bottom": false,
+              "chip": "U1",
+              "contact": 2,
+              "group": "USART1",
+              "housing": "M20-1060300",
+              "jack": "JU1",
+              "logic": [
+                3.1845,
+                3.3495
+              ],
+              "mpn": "TSM-103-01-L-SV",
+              "mpn_active": "STM32F413ZHJ6",
+              "net": "USART1_RX",
+              "pad_um": [
+                73540,
+                42000
+              ],
+              "passives": [],
+              "pin": "JU1.2",
+              "pin1_pad_um": [
+                76460,
+                44540
+              ],
+              "pin1_post_um": [
+                75000,
+                44540
+              ],
+              "port": "u1",
+              "positions": 3,
+              "post_um": [
+                75000,
+                42000
+              ],
+              "pulls": [],
+              "role": "input",
+              "rotation": 90,
+              "series": []
+            },
+            "TX": {
+              "active": [
+                "U1.D12"
+              ],
+              "board": "bga",
+              "bottom": false,
+              "chip": "U1",
+              "contact": 1,
+              "group": "USART1",
+              "housing": "M20-1060300",
+              "jack": "JU1",
+              "logic": [
+                3.1845,
+                3.3495
+              ],
+              "mpn": "TSM-103-01-L-SV",
+              "mpn_active": "STM32F413ZHJ6",
+              "net": "USART1_TX",
+              "pad_um": [
+                76460,
+                44540
+              ],
+              "passives": [],
+              "pin": "JU1.1",
+              "pin1_pad_um": [
+                76460,
+                44540
+              ],
+              "pin1_post_um": [
+                75000,
+                44540
+              ],
+              "port": "u1",
+              "positions": 3,
+              "post_um": [
+                75000,
+                44540
+              ],
+              "pulls": [],
+              "role": "output",
+              "rotation": 90,
+              "series": []
+            }
+          },
+          "b": {
+            "DIR": {
+              "active": [
+                "UR.2",
+                "UR.3"
+              ],
+              "board": "can485",
+              "bottom": false,
+              "chip": "UR",
+              "contact": 4,
+              "group": "UR",
+              "housing": "M20-1060400",
+              "jack": "JLR",
+              "logic": [
+                3.0855,
+                3.432
+              ],
+              "mpn": "TSM-104-01-L-SV",
+              "mpn_active": "SN65HVD75DR",
+              "net": "RS_DIR",
+              "pad_um": [
+                34590,
+                6460
+              ],
+              "passives": [
+                {
+                  "bias": true,
+                  "mpn": "CRCW08054K70FKEA",
+                  "ohm": 4700,
+                  "part": "RDIR",
+                  "pullup": false
+                }
+              ],
+              "pin": "JLR.4",
+              "pin1_pad_um": [
+                42210,
+                3540
+              ],
+              "pin1_post_um": [
+                42210,
+                5000
+              ],
+              "port": "bus",
+              "positions": 4,
+              "post_um": [
+                34590,
+                5000
+              ],
+              "pulls": [
+                "GND"
+              ],
+              "role": "input",
+              "rotation": 0,
+              "series": []
+            },
+            "GND": {
+              "board": "can485",
+              "bottom": false,
+              "contact": 1,
+              "housing": "M20-1060400",
+              "jack": "JLR",
+              "mpn": "TSM-104-01-L-SV",
+              "net": "GND",
+              "pad_um": [
+                42210,
+                3540
+              ],
+              "pin": "JLR.1",
+              "pin1_pad_um": [
+                42210,
+                3540
+              ],
+              "pin1_post_um": [
+                42210,
+                5000
+              ],
+              "port": "bus",
+              "positions": 4,
+              "post_um": [
+                42210,
+                5000
+              ],
+              "role": "ground",
+              "rotation": 0
+            },
+            "RX": {
+              "active": [
+                "UR.1"
+              ],
+              "board": "can485",
+              "bottom": false,
+              "chip": "UR",
+              "contact": 3,
+              "group": "UR",
+              "housing": "M20-1060400",
+              "jack": "JLR",
+              "logic": [
+                3.0855,
+                3.432
+              ],
+              "mpn": "TSM-104-01-L-SV",
+              "mpn_active": "SN65HVD75DR",
+              "net": "RS_RX",
+              "pad_um": [
+                37130,
+                3540
+              ],
+              "passives": [],
+              "pin": "JLR.3",
+              "pin1_pad_um": [
+                42210,
+                3540
+              ],
+              "pin1_post_um": [
+                42210,
+                5000
+              ],
+              "port": "bus",
+              "positions": 4,
+              "post_um": [
+                37130,
+                5000
+              ],
+              "pulls": [],
+              "role": "output",
+              "rotation": 0,
+              "series": []
+            },
+            "TX": {
+              "active": [
+                "UR.4"
+              ],
+              "board": "can485",
+              "bottom": false,
+              "chip": "UR",
+              "contact": 2,
+              "group": "UR",
+              "housing": "M20-1060400",
+              "jack": "JLR",
+              "logic": [
+                3.0855,
+                3.432
+              ],
+              "mpn": "TSM-104-01-L-SV",
+              "mpn_active": "SN65HVD75DR",
+              "net": "RS_TX",
+              "pad_um": [
+                39670,
+                6460
+              ],
+              "passives": [
+                {
+                  "bias": true,
+                  "mpn": "CRCW08054K70FKEA",
+                  "ohm": 4700,
+                  "part": "RPR",
+                  "pullup": true
+                }
+              ],
+              "pin": "JLR.2",
+              "pin1_pad_um": [
+                42210,
+                3540
+              ],
+              "pin1_post_um": [
+                42210,
+                5000
+              ],
+              "port": "bus",
+              "positions": 4,
+              "post_um": [
+                39670,
+                5000
+              ],
+              "pulls": [
+                "V33"
+              ],
+              "role": "input",
+              "rotation": 0,
+              "series": []
+            }
+          }
+        },
+        "housings": [
+          {
+            "board": "bga",
+            "empty": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "housing": "M20-1060900",
+            "jack": "JG1",
+            "pin1_pad_um": [
+              6460,
+              40160
+            ],
+            "triangle_to_board_pin": 1,
+            "used": [
+              1
+            ]
+          },
+          {
+            "board": "bga",
+            "empty": [],
+            "housing": "M20-1060300",
+            "jack": "JU1",
+            "pin1_pad_um": [
+              76460,
+              44540
+            ],
+            "triangle_to_board_pin": 1,
+            "used": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "board": "can485",
+            "empty": [],
+            "housing": "M20-1060400",
+            "jack": "JLR",
+            "pin1_pad_um": [
+              42210,
+              3540
+            ],
+            "triangle_to_board_pin": 1,
+            "used": [
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        ],
+        "id": "bus",
+        "issues": [
+          "DIR.input_range",
+          "RX.input_range",
+          "TX.input_range"
+        ],
+        "length_mm": 100,
+        "nominal_ohm": 0.008202099737532808,
+        "return_ma": 1.482177304964539,
+        "signals": [
+          {
+            "dc": {
+              "drive_margin_ma": 7.258411347517731,
+              "drop_v": 1.8239550175908862e-05,
+              "high_margin_v": 0.7844817604498241,
+              "input_domain_margin_v": -0.2639999999999998,
+              "load_ma": 0.7415886524822695,
+              "low_margin_v": 0.3999817604498241,
+              "nominal_high_margin_v": 0.899981760449824,
+              "nominal_low_margin_v": 0.3999817604498241,
+              "return_allowance_v": 1.215696608402673e-05,
+              "series_and_wire_ohm": 0.008202099737532808
+            },
+            "drivers": [
+              "U1.K2"
+            ],
+            "receivers": [
+              "UR.2",
+              "UR.3"
+            ],
+            "resistors_100k_sensitivity": {
+              "drive_margin_ma": 7.250960957088616,
+              "drop_v": 1.8422876712058315e-05,
+              "high_margin_v": 0.7844815771232879,
+              "input_domain_margin_v": -0.2639999999999998,
+              "load_ma": 0.7490390429113832,
+              "low_margin_v": 0.39998157712328797,
+              "nominal_high_margin_v": 0.8999815771232879,
+              "nominal_low_margin_v": 0.39998157712328797,
+              "return_allowance_v": 1.2279183774793034e-05,
+              "series_and_wire_ohm": 0.008202099737532808
+            },
+            "signal": "DIR"
+          },
+          {
+            "dc": {
+              "drive_margin_ma": 7.999,
+              "drop_v": 1.2165168183764263e-05,
+              "high_margin_v": 0.055337834831816465,
+              "input_domain_margin_v": -0.24750000000000005,
+              "load_ma": 0.001,
+              "low_margin_v": 0.5553378348318161,
+              "nominal_high_margin_v": 0.08998783483181653,
+              "nominal_low_margin_v": 0.589987834831816,
+              "return_allowance_v": 1.215696608402673e-05,
+              "series_and_wire_ohm": 0.008202099737532808
+            },
+            "drivers": [
+              "UR.1"
+            ],
+            "receivers": [
+              "U1.D11"
+            ],
+            "resistors_100k_sensitivity": {
+              "drive_margin_ma": 7.999,
+              "drop_v": 1.2287385874530567e-05,
+              "high_margin_v": 0.0553377126141257,
+              "input_domain_margin_v": -0.24750000000000005,
+              "load_ma": 0.001,
+              "low_margin_v": 0.5553377126141253,
+              "nominal_high_margin_v": 0.08998771261412578,
+              "nominal_low_margin_v": 0.5899877126141253,
+              "return_allowance_v": 1.2279183774793034e-05,
+              "series_and_wire_ohm": 0.008202099737532808
+            },
+            "signal": "RX"
+          },
+          {
+            "dc": {
+              "drive_margin_ma": 7.2604113475177305,
+              "drop_v": 1.8223145976433796e-05,
+              "high_margin_v": 0.7844817768540235,
+              "input_domain_margin_v": -0.2639999999999998,
+              "load_ma": 0.7395886524822695,
+              "low_margin_v": 0.3999817768540236,
+              "nominal_high_margin_v": 0.8999817768540235,
+              "nominal_low_margin_v": 0.3999817768540236,
+              "return_allowance_v": 1.215696608402673e-05,
+              "series_and_wire_ohm": 0.008202099737532808
+            },
+            "drivers": [
+              "U1.D12"
+            ],
+            "receivers": [
+              "UR.4"
+            ],
+            "resistors_100k_sensitivity": {
+              "drive_margin_ma": 7.252960957088616,
+              "drop_v": 1.8406472512583253e-05,
+              "high_margin_v": 0.7844815935274874,
+              "input_domain_margin_v": -0.2639999999999998,
+              "load_ma": 0.7470390429113833,
+              "low_margin_v": 0.3999815935274874,
+              "nominal_high_margin_v": 0.8999815935274873,
+              "nominal_low_margin_v": 0.3999815935274874,
+              "return_allowance_v": 1.2279183774793034e-05,
+              "series_and_wire_ohm": 0.008202099737532808
+            },
+            "signal": "TX"
+          }
+        ],
+        "terminals": 8
+      },
+      {
+        "clock": {
+          "half_margin_ns": 344.61538461538464,
+          "mode": 1,
+          "nominal_hz": 1250000,
+          "old_hz": 20000000.0,
+          "parent_hz": 80000000.0,
+          "prescaler": 64.0,
+          "sensitivity_hz": [
+            1200000.0,
+            1300000.0
+          ],
+          "slot_remaining_us": 3141.9813874788492,
+          "verified": false
+        },
+        "conductor_mm": 600,
+        "endpoints": {
+          "a": {
+            "CS_N": {
+              "active": [
+                "U1.J3"
+              ],
+              "board": "bga",
+              "bottom": false,
+              "chip": "U1",
+              "contact": 1,
+              "group": "SPI1",
+              "housing": "M20-1060500",
+              "jack": "JS1",
+              "logic": [
+                3.1845,
+                3.3495
+              ],
+              "mpn": "TSM-105-01-L-SV",
+              "mpn_active": "STM32F413ZHJ6",
+              "net": "SPI1_NSS",
+              "pad_um": [
+                45080,
+                3540
+              ],
+              "passives": [
+                {
+                  "bias": true,
+                  "mpn": "CRCW08054K70FKEA",
+                  "ohm": 4700,
+                  "part": "RP1",
+                  "pullup": true
+                }
+              ],
+              "pin": "JS1.1",
+              "pin1_pad_um": [
+                45080,
+                3540
+              ],
+              "pin1_post_um": [
+                45080,
+                5000
+              ],
+              "port": "s1",
+              "positions": 5,
+              "post_um": [
+                45080,
+                5000
+              ],
+              "pulls": [
+                "V33"
+              ],
+              "role": "output",
+              "rotation": 0,
+              "series": []
+            },
+            "DRDY": {
+              "active": [
+                "U1.K12"
+              ],
+              "board": "bga",
+              "bottom": false,
+              "chip": "U1",
+              "contact": 1,
+              "group": null,
+              "housing": "M20-1060900",
+              "jack": "JG2",
+              "logic": [
+                3.1845,
+                3.3495
+              ],
+              "mpn": "TSM-109-01-L-SV",
+              "mpn_active": "STM32F413ZHJ6",
+              "net": "GPIO9",
+              "pad_um": [
+                76460,
+                35760
+              ],
+              "passives": [],
+              "pin": "JG2.1",
+              "pin1_pad_um": [
+                76460,
+                35760
+              ],
+              "pin1_post_um": [
+                75000,
+                35760
+              ],
+              "port": "s1",
+              "positions": 9,
+              "post_um": [
+                75000,
+                35760
+              ],
+              "pulls": [],
+              "role": "input",
+              "rotation": 90,
+              "series": []
+            },
+            "GND": {
+              "board": "bga",
+              "bottom": false,
+              "contact": 5,
+              "housing": "M20-1060500",
+              "jack": "JS1",
+              "mpn": "TSM-105-01-L-SV",
+              "net": "GND",
+              "pad_um": [
+                34920,
+                3540
+              ],
+              "pin": "JS1.5",
+              "pin1_pad_um": [
+                45080,
+                3540
+              ],
+              "pin1_post_um": [
+                45080,
+                5000
+              ],
+              "port": "s1",
+              "positions": 5,
+              "post_um": [
+                34920,
+                5000
+              ],
+              "role": "ground",
+              "rotation": 0
+            },
+            "MISO": {
+              "active": [
+                "U1.L3"
+              ],
+              "board": "bga",
+              "bottom": false,
+              "chip": "U1",
+              "contact": 3,
+              "group": "SPI1",
+              "housing": "M20-1060500",
+              "jack": "JS1",
+              "logic": [
+                3.1845,
+                3.3495
+              ],
+              "mpn": "TSM-105-01-L-SV",
+              "mpn_active": "STM32F413ZHJ6",
+              "net": "SPI1_MISO",
+              "pad_um": [
+                40000,
+                3540
+              ],
+              "passives": [],
+              "pin": "JS1.3",
+              "pin1_pad_um": [
+                45080,
+                3540
+              ],
+              "pin1_post_um": [
+                45080,
+                5000
+              ],
+              "port": "s1",
+              "positions": 5,
+              "post_um": [
+                40000,
+                5000
+              ],
+              "pulls": [],
+              "role": "input",
+              "rotation": 0,
+              "series": []
+            },
+            "MOSI": {
+              "active": [
+                "U1.M3"
+              ],
+              "board": "bga",
+              "bottom": false,
+              "chip": "U1",
+              "contact": 4,
+              "group": "SPI1",
+              "housing": "M20-1060500",
+              "jack": "JS1",
+              "logic": [
+                3.1845,
+                3.3495
+              ],
+              "mpn": "TSM-105-01-L-SV",
+              "mpn_active": "STM32F413ZHJ6",
+              "net": "SPI1_MOSI",
+              "pad_um": [
+                37460,
+                6460
+              ],
+              "passives": [],
+              "pin": "JS1.4",
+              "pin1_pad_um": [
+                45080,
+                3540
+              ],
+              "pin1_post_um": [
+                45080,
+                5000
+              ],
+              "port": "s1",
+              "positions": 5,
+              "post_um": [
+                37460,
+                5000
+              ],
+              "pulls": [],
+              "role": "output",
+              "rotation": 0,
+              "series": []
+            },
+            "SCLK": {
+              "active": [
+                "U1.K3"
+              ],
+              "board": "bga",
+              "bottom": false,
+              "chip": "U1",
+              "contact": 2,
+              "group": "SPI1",
+              "housing": "M20-1060500",
+              "jack": "JS1",
+              "logic": [
+                3.1845,
+                3.3495
+              ],
+              "mpn": "TSM-105-01-L-SV",
+              "mpn_active": "STM32F413ZHJ6",
+              "net": "SPI1_SCK",
+              "pad_um": [
+                42540,
+                6460
+              ],
+              "passives": [],
+              "pin": "JS1.2",
+              "pin1_pad_um": [
+                45080,
+                3540
+              ],
+              "pin1_post_um": [
+                45080,
+                5000
+              ],
+              "port": "s1",
+              "positions": 5,
+              "post_um": [
+                42540,
+                5000
+              ],
+              "pulls": [],
+              "role": "output",
+              "rotation": 0,
+              "series": []
+            }
+          },
+          "b": {
+            "CS_N": {
+              "active": [
+                "U1.9"
+              ],
+              "board": "sensor",
+              "bottom": false,
+              "chip": "U1",
+              "contact": 3,
+              "group": "U1",
+              "housing": "M20-1060600",
+              "jack": "JSPI",
+              "logic": [
+                3.1515,
+                3.3495
+              ],
+              "mpn": "TSM-106-01-L-SV",
+              "mpn_active": "ADS124S08IPBSR",
+              "net": "CS_N_H",
+              "pad_um": [
+                76060,
+                28770
+              ],
+              "passives": [
+                {
+                  "bias": false,
+                  "mpn": "CRCW080547R0FKEA",
+                  "ohm": 47,
+                  "part": "RD3",
+                  "pullup": false
+                },
+                {
+                  "bias": true,
+                  "mpn": "CRCW08054K70FKEA",
+                  "ohm": 4700,
+                  "part": "RP",
+                  "pullup": true
+                }
+              ],
+              "pin": "JSPI.3",
+              "pin1_pad_um": [
+                76060,
+                33850
+              ],
+              "pin1_post_um": [
+                74600,
+                33850
+              ],
+              "port": "adc",
+              "positions": 6,
+              "post_um": [
+                74600,
+                28770
+              ],
+              "pulls": [
+                "V33"
+              ],
+              "role": "input",
+              "rotation": 90,
+              "series": [
+                "CS_N"
+              ]
+            },
+            "DRDY": {
+              "active": [
+                "U1.13"
+              ],
+              "board": "sensor",
+              "bottom": false,
+              "chip": "U1",
+              "contact": 6,
+              "group": "U1",
+              "housing": "M20-1060600",
+              "jack": "JSPI",
+              "logic": [
+                3.1515,
+                3.3495
+              ],
+              "mpn": "TSM-106-01-L-SV",
+              "mpn_active": "ADS124S08IPBSR",
+              "net": "DRDY_H",
+              "pad_um": [
+                73140,
+                21150
+              ],
+              "passives": [
+                {
+                  "bias": false,
+                  "mpn": "CRCW080547R0FKEA",
+                  "ohm": 47,
+                  "part": "RD6",
+                  "pullup": false
+                }
+              ],
+              "pin": "JSPI.6",
+              "pin1_pad_um": [
+                76060,
+                33850
+              ],
+              "pin1_post_um": [
+                74600,
+                33850
+              ],
+              "port": "adc",
+              "positions": 6,
+              "post_um": [
+                74600,
+                21150
+              ],
+              "pulls": [],
+              "role": "output",
+              "rotation": 90,
+              "series": [
+                "DRDY"
+              ]
+            },
+            "GND": {
+              "board": "sensor",
+              "bottom": false,
+              "contact": 1,
+              "housing": "M20-1060600",
+              "jack": "JSPI",
+              "mpn": "TSM-106-01-L-SV",
+              "net": "GND",
+              "pad_um": [
+                76060,
+                33850
+              ],
+              "pin": "JSPI.1",
+              "pin1_pad_um": [
+                76060,
+                33850
+              ],
+              "pin1_post_um": [
+                74600,
+                33850
+              ],
+              "port": "adc",
+              "positions": 6,
+              "post_um": [
+                74600,
+                33850
+              ],
+              "role": "ground",
+              "rotation": 90
+            },
+            "MISO": {
+              "active": [
+                "U1.12"
+              ],
+              "board": "sensor",
+              "bottom": false,
+              "chip": "U1",
+              "contact": 5,
+              "group": "U1",
+              "housing": "M20-1060600",
+              "jack": "JSPI",
+              "logic": [
+                3.1515,
+                3.3495
+              ],
+              "mpn": "TSM-106-01-L-SV",
+              "mpn_active": "ADS124S08IPBSR",
+              "net": "DOUT_H",
+              "pad_um": [
+                76060,
+                23690
+              ],
+              "passives": [
+                {
+                  "bias": false,
+                  "mpn": "CRCW080547R0FKEA",
+                  "ohm": 47,
+                  "part": "RD5",
+                  "pullup": false
+                }
+              ],
+              "pin": "JSPI.5",
+              "pin1_pad_um": [
+                76060,
+                33850
+              ],
+              "pin1_post_um": [
+                74600,
+                33850
+              ],
+              "port": "adc",
+              "positions": 6,
+              "post_um": [
+                74600,
+                23690
+              ],
+              "pulls": [],
+              "role": "output",
+              "rotation": 90,
+              "series": [
+                "DOUT"
+              ]
+            },
+            "MOSI": {
+              "active": [
+                "U1.10"
+              ],
+              "board": "sensor",
+              "bottom": false,
+              "chip": "U1",
+              "contact": 4,
+              "group": "U1",
+              "housing": "M20-1060600",
+              "jack": "JSPI",
+              "logic": [
+                3.1515,
+                3.3495
+              ],
+              "mpn": "TSM-106-01-L-SV",
+              "mpn_active": "ADS124S08IPBSR",
+              "net": "DIN_H",
+              "pad_um": [
+                73140,
+                26230
+              ],
+              "passives": [
+                {
+                  "bias": false,
+                  "mpn": "CRCW080547R0FKEA",
+                  "ohm": 47,
+                  "part": "RD4",
+                  "pullup": false
+                },
+                {
+                  "bias": true,
+                  "mpn": "CRCW08054K70FKEA",
+                  "ohm": 4700,
+                  "part": "RB4",
+                  "pullup": false
+                }
+              ],
+              "pin": "JSPI.4",
+              "pin1_pad_um": [
+                76060,
+                33850
+              ],
+              "pin1_post_um": [
+                74600,
+                33850
+              ],
+              "port": "adc",
+              "positions": 6,
+              "post_um": [
+                74600,
+                26230
+              ],
+              "pulls": [
+                "GND"
+              ],
+              "role": "input",
+              "rotation": 90,
+              "series": [
+                "DIN"
+              ]
+            },
+            "SCLK": {
+              "active": [
+                "U1.11"
+              ],
+              "board": "sensor",
+              "bottom": false,
+              "chip": "U1",
+              "contact": 2,
+              "group": "U1",
+              "housing": "M20-1060600",
+              "jack": "JSPI",
+              "logic": [
+                3.1515,
+                3.3495
+              ],
+              "mpn": "TSM-106-01-L-SV",
+              "mpn_active": "ADS124S08IPBSR",
+              "net": "SCLK_H",
+              "pad_um": [
+                73140,
+                31310
+              ],
+              "passives": [
+                {
+                  "bias": false,
+                  "mpn": "CRCW080547R0FKEA",
+                  "ohm": 47,
+                  "part": "RD2",
+                  "pullup": false
+                },
+                {
+                  "bias": true,
+                  "mpn": "CRCW08054K70FKEA",
+                  "ohm": 4700,
+                  "part": "RB2",
+                  "pullup": false
+                }
+              ],
+              "pin": "JSPI.2",
+              "pin1_pad_um": [
+                76060,
+                33850
+              ],
+              "pin1_post_um": [
+                74600,
+                33850
+              ],
+              "port": "adc",
+              "positions": 6,
+              "post_um": [
+                74600,
+                31310
+              ],
+              "pulls": [
+                "GND"
+              ],
+              "role": "input",
+              "rotation": 90,
+              "series": [
+                "SCLK"
+              ]
+            }
+          }
+        },
+        "housings": [
+          {
+            "board": "bga",
+            "empty": [],
+            "housing": "M20-1060500",
+            "jack": "JS1",
+            "pin1_pad_um": [
+              45080,
+              3540
+            ],
+            "triangle_to_board_pin": 1,
+            "used": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "board": "bga",
+            "empty": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "housing": "M20-1060900",
+            "jack": "JG2",
+            "pin1_pad_um": [
+              76460,
+              35760
+            ],
+            "triangle_to_board_pin": 1,
+            "used": [
+              1
+            ]
+          },
+          {
+            "board": "sensor",
+            "empty": [],
+            "housing": "M20-1060600",
+            "jack": "JSPI",
+            "pin1_pad_um": [
+              76060,
+              33850
+            ],
+            "triangle_to_board_pin": 1,
+            "used": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          }
+        ],
+        "id": "adc",
+        "issues": [
+          "CS_N.input_range",
+          "DRDY.input_range",
+          "MISO.input_range",
+          "MOSI.input_range",
+          "SCLK.input_range"
+        ],
+        "length_mm": 100,
+        "nominal_ohm": 0.008202099737532808,
+        "return_ma": 2.884432624113475,
+        "signals": [
+          {
+            "dc": {
+              "drive_margin_ma": 6.559283687943262,
+              "drop_v": 0.06842627863628749,
+              "high_margin_v": 0.3714237213637128,
+              "input_domain_margin_v": -0.19799999999999995,
+              "load_ma": 1.4407163120567374,
+              "low_margin_v": 0.4770237213637124,
+              "nominal_high_margin_v": 0.5215737213637128,
+              "nominal_low_margin_v": 0.5215737213637124,
+              "return_allowance_v": 2.36584040691722e-05,
+              "series_and_wire_ohm": 47.47820209973753
+            },
+            "drivers": [
+              "U1.J3"
+            ],
+            "receivers": [
+              "U1.9"
+            ],
+            "resistors_100k_sensitivity": {
+              "drive_margin_ma": 6.5447410989325885,
+              "drop_v": 0.06980778457625739,
+              "high_margin_v": 0.37004221542374294,
+              "input_domain_margin_v": -0.19799999999999995,
+              "load_ma": 1.4552589010674115,
+              "low_margin_v": 0.4756422154237425,
+              "nominal_high_margin_v": 0.5201922154237429,
+              "nominal_low_margin_v": 0.5201922154237425,
+              "return_allowance_v": 2.3896963600187194e-05,
+              "series_and_wire_ohm": 47.95290209973753
+            },
+            "signal": "CS_N"
+          },
+          {
+            "dc": {
+              "drive_margin_ma": 0.999,
+              "drop_v": 7.113660616890974e-05,
+              "high_margin_v": 0.17647886339383173,
+              "input_domain_margin_v": -0.16500000000000004,
+              "load_ma": 0.001,
+              "low_margin_v": 0.28537886339383095,
+              "nominal_high_margin_v": 0.3299288633938316,
+              "nominal_low_margin_v": 0.32992886339383093,
+              "return_allowance_v": 2.36584040691722e-05,
+              "series_and_wire_ohm": 47.47820209973753
+            },
+            "drivers": [
+              "U1.13"
+            ],
+            "receivers": [
+              "U1.K12"
+            ],
+            "resistors_100k_sensitivity": {
+              "drive_margin_ma": 0.999,
+              "drop_v": 7.184986569992472e-05,
+              "high_margin_v": 0.17647815013430074,
+              "input_domain_margin_v": -0.16500000000000004,
+              "load_ma": 0.001,
+              "low_margin_v": 0.28537815013429996,
+              "nominal_high_margin_v": 0.3299281501343006,
+              "nominal_low_margin_v": 0.32992815013429994,
+              "return_allowance_v": 2.3896963600187194e-05,
+              "series_and_wire_ohm": 47.95290209973753
+            },
+            "signal": "DRDY"
+          },
+          {
+            "dc": {
+              "drive_margin_ma": 0.999,
+              "drop_v": 7.113660616890974e-05,
+              "high_margin_v": 0.17647886339383173,
+              "input_domain_margin_v": -0.16500000000000004,
+              "load_ma": 0.001,
+              "low_margin_v": 0.28537886339383095,
+              "nominal_high_margin_v": 0.3299288633938316,
+              "nominal_low_margin_v": 0.32992886339383093,
+              "return_allowance_v": 2.36584040691722e-05,
+              "series_and_wire_ohm": 47.47820209973753
+            },
+            "drivers": [
+              "U1.12"
+            ],
+            "receivers": [
+              "U1.L3"
+            ],
+            "resistors_100k_sensitivity": {
+              "drive_margin_ma": 0.999,
+              "drop_v": 7.184986569992472e-05,
+              "high_margin_v": 0.17647815013430074,
+              "input_domain_margin_v": -0.16500000000000004,
+              "load_ma": 0.001,
+              "low_margin_v": 0.28537815013429996,
+              "nominal_high_margin_v": 0.3299281501343006,
+              "nominal_low_margin_v": 0.32992815013429994,
+              "return_allowance_v": 2.3896963600187194e-05,
+              "series_and_wire_ohm": 47.95290209973753
+            },
+            "signal": "MISO"
+          },
+          {
+            "dc": {
+              "drive_margin_ma": 7.279141843971631,
+              "drop_v": 0.0342487076212282,
+              "high_margin_v": 0.40560129237877207,
+              "input_domain_margin_v": -0.19799999999999995,
+              "load_ma": 0.7208581560283688,
+              "low_margin_v": 0.5112012923787717,
+              "nominal_high_margin_v": 0.5557512923787721,
+              "nominal_low_margin_v": 0.5557512923787716,
+              "return_allowance_v": 2.36584040691722e-05,
+              "series_and_wire_ohm": 47.47820209973753
+            },
+            "drivers": [
+              "U1.M3"
+            ],
+            "receivers": [
+              "U1.10"
+            ],
+            "resistors_100k_sensitivity": {
+              "drive_margin_ma": 7.2718705494662945,
+              "drop_v": 0.034939817220978664,
+              "high_margin_v": 0.40491018277902163,
+              "input_domain_margin_v": -0.19799999999999995,
+              "load_ma": 0.7281294505337058,
+              "low_margin_v": 0.5105101827790213,
+              "nominal_high_margin_v": 0.5550601827790216,
+              "nominal_low_margin_v": 0.5550601827790211,
+              "return_allowance_v": 2.3896963600187194e-05,
+              "series_and_wire_ohm": 47.95290209973753
+            },
+            "signal": "MOSI"
+          },
+          {
+            "dc": {
+              "drive_margin_ma": 7.279141843971631,
+              "drop_v": 0.0342487076212282,
+              "high_margin_v": 0.40560129237877207,
+              "input_domain_margin_v": -0.19799999999999995,
+              "load_ma": 0.7208581560283688,
+              "low_margin_v": 0.5112012923787717,
+              "nominal_high_margin_v": 0.5557512923787721,
+              "nominal_low_margin_v": 0.5557512923787716,
+              "return_allowance_v": 2.36584040691722e-05,
+              "series_and_wire_ohm": 47.47820209973753
+            },
+            "drivers": [
+              "U1.K3"
+            ],
+            "receivers": [
+              "U1.11"
+            ],
+            "resistors_100k_sensitivity": {
+              "drive_margin_ma": 7.2718705494662945,
+              "drop_v": 0.034939817220978664,
+              "high_margin_v": 0.40491018277902163,
+              "input_domain_margin_v": -0.19799999999999995,
+              "load_ma": 0.7281294505337058,
+              "low_margin_v": 0.5105101827790213,
+              "nominal_high_margin_v": 0.5550601827790216,
+              "nominal_low_margin_v": 0.5550601827790211,
+              "return_allowance_v": 2.3896963600187194e-05,
+              "series_and_wire_ohm": 47.95290209973753
+            },
+            "signal": "SCLK"
+          }
+        ],
+        "terminals": 12
+      }
+    ],
+    "measured": false,
+    "qualified": false,
+    "review": "MATCH",
+    "system_status": "electrical_hold",
+    "terminals": 20,
+    "upstream": [
+      {
+        "board": "bga",
+        "issue": "upstream_unreplayed"
+      },
+      {
+        "board": "can485",
+        "issue": "upstream_unreplayed"
+      },
+      {
+        "board": "can485",
+        "issue": "upstream",
+        "status": "converter_review_required"
+      },
+      {
+        "board": "sensor",
+        "issue": "upstream_unreplayed"
+      }
+    ],
+    "wiring": "MATCH"
+  },
+  "system_faults": {
+    "adc.active": "ACTIVE",
+    "adc.cavity": "CONTACT_INFO",
+    "adc.dc": "NUMBER",
+    "adc.divider": "NUMBER",
+    "adc.length": "CABLE",
+    "adc.load": "NUMBER",
+    "adc.mux": "MCU_AF",
+    "adc.orientation": "CONTACT_INFO",
+    "adc.pin_bind": "PCB_TERMINALS",
+    "adc.pin_order": "HEADER_ORDER",
+    "adc.position": "CONTACT_INFO",
+    "adc.series": "PASSIVES",
+    "adc.slot": "NUMBER",
+    "adc.swap_ground": "CONTACT_CHOICE",
+    "adc.voltage": "NUMBER",
+    "adc.wrong_bom": "BOARD_BOM",
+    "adc.wrong_direction": "DIRECTION",
+    "adc.wrong_fixed": "MANDATORY_PAIR",
+    "allow_transfer": "CABLE",
+    "bus.active": "ACTIVE",
+    "bus.baud": "SERIAL_BAUD",
+    "bus.cavity": "CONTACT_INFO",
+    "bus.dc": "NUMBER",
+    "bus.length": "CABLE",
+    "bus.load": "NUMBER",
+    "bus.mux": "GPIO_MODE",
+    "bus.orientation": "CONTACT_INFO",
+    "bus.pin_bind": "PCB_TERMINALS",
+    "bus.pin_order": "HEADER_ORDER",
+    "bus.position": "CONTACT_INFO",
+    "bus.swap_ground": "CONTACT_CHOICE",
+    "bus.voltage": "NUMBER",
+    "bus.wrong_bom": "BOARD_BOM",
+    "bus.wrong_direction": "DIRECTION",
+    "bus.wrong_fixed": "MANDATORY_PAIR",
+    "duplicate_wire": "DUPLICATE",
+    "erase_status": "SYSTEM_STATUS",
+    "fictitious_pass": "SYSTEM_SIGNOFF",
+    "ground_missing": "WIRE_SET",
+    "interval_omitted": "MISSING_CORNER",
+    "loose_pin": "HOUSING",
+    "measured": "CLAIM",
+    "nominal_only": "NUMBER",
+    "omit_hold": "BLOCKERS",
+    "overvoltage": "SUPPLY_V",
+    "production": "CLAIM",
+    "protocol": "CABLE",
+    "qualified": "CLAIM",
+    "route_digest": "BOARD_CONDITIONS",
+    "short_crimp_count": "CRIMP_COUNT",
+    "supply_reversed": "POLARITY",
+    "triangle": "HOUSING",
+    "wrong_terminal": "MATERIAL",
+    "wrong_wire": "MATERIAL"
+  }
+}

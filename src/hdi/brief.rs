@@ -5,6 +5,7 @@ mod clauses;
 mod logic;
 mod memory;
 mod power;
+mod sensor;
 #[cfg(test)]
 mod tests;
 mod thermal;
@@ -76,6 +77,9 @@ fn compile(r: &Brief) -> Res<(Value, Value, Value)> {
         return Err("E_RANGE board size".into());
     }
     let p: Value = serde_json::from_str(POLICY).map_err(|e| e.to_string())?;
+    if r.text.contains("传感器") {
+        return sensor::compile(r, size);
+    }
     if r.text.contains("FPGA") {
         return logic::compile(r, size);
     }
@@ -342,7 +346,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             Some("usb_uart") => usb::run(&spec, None),
             Some("can485_design") => can485::run(&spec, None),
             Some("bga_controller") => bga::run(&spec, None),
-            Some("analog_capture") => analog::run(&spec, None),
+            Some("analog_capture" | "sensor_interface") => analog::run(&spec, None),
             _ => Err("E_UNSUPPORTED target".into()),
         }?;
         ans["ok"] = json!(d["ok"] == true);
@@ -379,6 +383,16 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             ans["conversion"] = converter.clone();
             ans["local_pickup"] = json!(d["local_sense"]["branches"].is_array());
             ans["conditional_screen"] = d["conditional_screen"].clone();
+        }
+        if spec["op"] == "sensor_interface" {
+            ans["input_error"] = d["input_error"].clone();
+            ans["safety"] = d["safety"].clone();
+            if let Some(v) = d.get("problems") {
+                ans["problems"] = v.clone();
+            }
+            if let Some(z) = d.get("board_screen") {
+                ans["board_screen"] = json!({"ok":z["ok"],"worst_fraction":z["worst_fraction"],"error_margin_fraction":z["error_margin_fraction"],"max_rise_k":z["max_rise_k"],"reason":z["reason"]});
+            }
         }
         if spec["op"] == "fpga_carrier" {
             ans["evidence_gaps"] = d["holds"].clone();
@@ -430,6 +444,9 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
                 };
                 ans["access"] = json!({"status":"connector_only"});
             }
+        } else if stage == "review" && spec["op"] == "sensor_interface" && d["ok"] != true {
+            ans["holds"] = json!([d["status"]]);
+            ans["artifact"] = json!({"status":"blocked"});
         } else if stage == "review"
             && (d["status"] == "no_candidate" || d["status"] == "no_eligible_converter")
         {
@@ -454,7 +471,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
                 })
                 .and_then(|p| p.get("spread").filter(|x| !x.is_null()));
             let review = fabrication::run(
-                &json!({"op":"fabrication_review","repair":true,"design":d,"detail":req.detail||spread.is_some()}),
+                &json!({"op":"fabrication_review","repair":spec["op"]!="sensor_interface","design":d,"detail":req.detail||spread.is_some()}),
                 out,
             )?;
             ans["ok"] = json!(review["ok"] == true);

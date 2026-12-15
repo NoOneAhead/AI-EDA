@@ -265,6 +265,7 @@ fn solve(
     solver: &str,
     lib: &Value,
     a: &Assembly,
+    retry_plane: bool,
     validate: impl Fn(&Board, &Assembly) -> Res<()>,
 ) -> V {
     let placed = arrange::arrange(plan)?;
@@ -273,16 +274,29 @@ fn solve(
     if stage == "place" {
         return Ok(json!({"ok":true,"placement":placed,"board":placed["board"]}));
     }
-    let candidate = route::execute(
+    let mut candidate = route::execute(
         &json!({"op":"solve","solver":solver,"detail":true,"board_limit":ROUTE_LIMIT}),
         b,
         lib,
         None,
     )?;
+    let mut repair = json!({});
+    if retry_plane && candidate["ok"] != true {
+        route::stitch::finish(
+            &mut candidate,
+            lib,
+            ROUTE_LIMIT,
+            &mut repair,
+            route::stitch::Join::Centre,
+        )?;
+    }
     let expanded = candidate["expanded"].clone();
     let (s, cleanup) = simplify(candidate, lib)?;
     let mut result = json!({"ok":false,"open":s["open"],"connected":s["connected"],"placement":placed,"cleanup":cleanup,
         "board":s["board"],"routes":s["routes"],"failure":s["failure"],"expanded":expanded});
+    if repair.get("prior_open").is_some() {
+        result["plane_retry"] = repair;
+    }
     if s["ok"] == true {
         let mut access = dft::run(
             &json!({"op":"power_access","board":s["board"],"routes":s["routes"],
@@ -297,7 +311,13 @@ fn solve(
     Ok(result)
 }
 
+pub(super) fn recheck_sensor(q: &Value, board: &Board, routes: &[Run]) -> V {
+    precision::sensor::replay(q, board, routes)
+}
 pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
+    if q["op"] == "sensor_interface" {
+        return precision::sensor::run(q, out);
+    }
     if q.get("max_input_error_mv").is_some() || q.get("max_reference_pp_mv").is_some() {
         return precision::run(q, out);
     }
@@ -358,7 +378,7 @@ fn candidate(r: &Request, stage: &str, solver: &str, lib: &Value, book: &Book, k
             if r.adc_choice.is_some() {
                 row["grid_um"] = plan["board"]["grid"].clone();
             }
-            match solve(&plan, stage, solver, lib, &a, |board, a| {
+            match solve(&plan, stage, solver, lib, &a, false, |board, a| {
                 verify(board, a, adc)
             }) {
                 Err(e) => row["error"] = json!(e),

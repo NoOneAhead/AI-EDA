@@ -13,6 +13,7 @@ mod eco;
 mod ether;
 mod fabrication;
 mod fpga;
+mod interconnect;
 mod pair;
 mod phase;
 mod portfolio;
@@ -141,6 +142,9 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
     if op == "buck_layout" {
         return buck::run(q, out);
     }
+    if op == "interconnect" {
+        return interconnect::run(q, out);
+    }
     if op == "hardware_brief" {
         return brief::run(q, out);
     }
@@ -176,7 +180,7 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
         require(out.is_none(), "thermal exploration cannot write CAM")?;
         return spread::run(q);
     }
-    if op == "analog_capture" {
+    if matches!(op, "analog_capture" | "sensor_interface") {
         return analog::run(q, out);
     }
     if op == "fabrication_review" {

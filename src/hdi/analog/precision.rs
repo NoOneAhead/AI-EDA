@@ -4,6 +4,8 @@ use super::*;
 mod electrical;
 mod layout;
 mod power;
+#[path = "sensor.rs"]
+pub(super) mod sensor;
 #[cfg(test)]
 mod tests;
 
@@ -57,6 +59,9 @@ fn records() -> Res<Book> {
 }
 
 fn topology(b: &Book, r: &Request) -> Res<Assembly> {
+    topology_with(b, r, None)
+}
+fn topology_with(b: &Book, r: &Request, sensor: Option<&sensor::Selection>) -> Res<Assembly> {
     let mut a = Assembly::default();
     let c = &b.interfaces;
     let adc = &c["adc"];
@@ -145,13 +150,17 @@ fn topology(b: &Book, r: &Request) -> Res<Assembly> {
         let i = index + 1;
         let raw = format!("IN{i}");
         let analog = format!("AIN{i}");
-        port(
-            &mut a,
-            b,
-            &format!("J{i}"),
-            two,
-            &[(&raw, "output"), ("GND", "passive")],
-        )?;
+        if let Some(channels) = sensor {
+            channels.attach(&mut a, b, i, two, &raw)?;
+        } else {
+            port(
+                &mut a,
+                b,
+                &format!("J{i}"),
+                two,
+                &[(&raw, "output"), ("GND", "passive")],
+            )?;
+        }
         a.add(
             b,
             &format!("R{i}"),
@@ -233,6 +242,12 @@ const REF_LOAD_MA: f64 = 0.1;
 
 pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     let r: Request = parse(q)?;
+    validate(&r, out)?;
+    let book = records()?;
+    let e = electrical::screen(&r, &book)?;
+    synthesize(r, book, e, None)
+}
+fn validate(r: &Request, out: Option<&Path>) -> Res<()> {
     let Pt(w, h) = r.size_um;
     let stage = r.stage.as_deref().unwrap_or("route");
     let solver = r.solver.as_deref().unwrap_or("quality");
@@ -245,12 +260,20 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             && matches!(stage, "netlist" | "place" | "route")
             && matches!(solver, "guided" | "quality" | "endpoints"),
         "precision stage, layers or direct export",
-    )?;
-    let book = records()?;
+    )
+}
+fn synthesize(r: Request, book: Book, e: Value, sensor: Option<sensor::Selection>) -> V {
+    let Pt(w, h) = r.size_um;
+    let stage = r.stage.as_deref().unwrap_or("route");
+    let solver = r.solver.as_deref().unwrap_or("quality");
     let lib = library()?;
-    let e = electrical::screen(&r, &book)?;
-    let rail = power::declare(&book, &r, &e)?;
-    let mut a = topology(&book, &r)?;
+    let mut rail = power::declare(&book, &r, &e)?;
+    let mut a = if let Some(ref selected) = sensor {
+        selected.conditions(&mut rail)?;
+        topology_with(&book, &r, Some(selected))?
+    } else {
+        topology(&book, &r)?
+    };
     a.parts = mapped_parts(&a, &lib)?;
     let mut ans = json!({"stage":stage,"status":"netlist","ok":stage=="netlist","parts":a.parts.len(),
       "nets":a.nets.len(),"rate_hz":r.rate_hz,"bits":e["converter"]["bits"],"channels":r.channels,
@@ -262,11 +285,37 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         ans["electrical"] = e.clone();
         ans["conditions"] = book.interfaces["conditions"].clone();
         ans["mode"] = book.interfaces["mode"].clone();
-        ans["recommended_conditions"] = rail;
+        ans["recommended_conditions"] = rail.clone();
     }
+    if let Some(ref selected) = sensor {
+        selected.report(&mut ans, r.detail)?;
+    }
+    let plan_for = |vertical, reverse| {
+        let mut plan = layout::plan(&a, &r, &book, vertical, reverse)?;
+        if sensor.is_some() {
+            sensor::orient(&mut plan, &r, &book, vertical)?;
+        }
+        Ok::<_, String>(plan)
+    };
+    let along = w >= h;
+    let poses = if sensor.is_some() {
+        [
+            (along, true),
+            (!along, true),
+            (along, false),
+            (!along, false),
+        ]
+    } else {
+        [
+            (along, false),
+            (along, true),
+            (!along, false),
+            (!along, true),
+        ]
+    };
     if stage == "netlist" {
         if r.detail {
-            ans["request"] = layout::plan(&a, &r, &book, w >= h, false)?;
+            ans["request"] = plan_for(poses[0].0, poses[0].1)?;
         }
         if e["status"] == "conditional_budget_exceeded" {
             ans["ok"] = json!(false);
@@ -277,14 +326,8 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     let mut best = None;
     let mut count = 0;
     let mut logs = vec![];
-    let along = w >= h;
-    'orientations: for (vertical, reverse) in [
-        (along, false),
-        (along, true),
-        (!along, false),
-        (!along, true),
-    ] {
-        let base = layout::plan(&a, &r, &book, vertical, reverse)?;
+    'orientations: for (vertical, reverse) in poses {
+        let base = plan_for(vertical, reverse)?;
         let mut priority = json!({});
         // Permit one cold retry when a nearly complete candidate leaves a
         // small set of blocked nets. The failed candidate determines the set.
@@ -292,21 +335,31 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             let mut plan = base.clone();
             plan["board"]["rules"]["priority"] = priority.clone();
             let mut row = json!({"vertical":vertical,"reverse":reverse,"priority":priority});
+            if sensor.is_some() {
+                if attempt != 0 {
+                    // Refine the package-derived grid while keeping manufacturing rules.
+                    plan["board"]["grid"] = json!(parse::<i32>(&plan["board"]["grid"])? * 4 / 5);
+                }
+                row["grid_um"] = plan["board"]["grid"].clone();
+            }
             let mut retry = false;
-            match solve(&plan, stage, solver, &lib, &a, verify) {
+            match solve(&plan, stage, solver, &lib, &a, sensor.is_some(), verify) {
                 Err(error) => row["error"] = json!(error),
                 Ok(s) => {
                     for k in ["ok", "open", "connected", "failure", "expanded"] {
                         row[k] = s[k].clone();
                     }
                     row["missing"] = s["dft"]["missing"].clone();
+                    if let Some(t) = s.get("plane_retry") {
+                        row["plane_retry"] = t.clone();
+                    }
                     let complete = s["ok"] == true;
                     let connected = s["connected"].as_u64().unwrap_or(0);
                     if attempt == 0
                         && stage == "route"
                         && !complete
                         && let Some(open) = s["open"].as_array()
-                        && (1..=2).contains(&open.len())
+                        && (sensor.is_some() && !open.is_empty() || (1..=2).contains(&open.len()))
                     {
                         for name in open {
                             priority[name.as_str().ok_or("E_NET open")?] = json!(1);
@@ -354,6 +407,11 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             ans["geometry_ok"] = s["ok"].clone();
             ans["length_um"] = json!(runs.iter().map(Run::length).sum::<i64>());
             ans["vias"] = json!(runs.iter().map(|r| r.vias.len()).sum::<usize>());
+            if let Some(ref selected) = sensor
+                && s["ok"] == true
+            {
+                selected.audit(&mut ans, &board, &runs, &rail, &e, r.detail);
+            }
         }
         if r.detail {
             ans["request"] = plan;

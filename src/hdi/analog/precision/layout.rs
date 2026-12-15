@@ -43,6 +43,17 @@ pub(super) fn plan(a: &Assembly, r: &Request, b: &Book, vertical: bool, reverse:
         edge[&jack] = opts(input);
         near.push(json!([format!("C{n}.1"), format!("U1.{pin}"), 8900]));
         attract.push(json!([resistor, cap, 22]));
+        let shunt = format!("XS{n}");
+        let divider = format!("XT{n}");
+        if a.bom.contains_key(&shunt) {
+            near.push(json!([format!("{shunt}.1"), format!("J{n}.1"), 6500]));
+            attract.push(json!([shunt, jack, 20]));
+        } else if a.bom.contains_key(&divider) {
+            let bottom = format!("XB{n}");
+            near.push(json!([format!("{divider}.2"), format!("{bottom}.1"), 4500]));
+            attract.push(json!([divider, jack, 12]));
+            attract.push(json!([bottom, resistor, 8]));
+        }
     }
     Ok(
         json!({"op":"arrange","board":{"size":r.size_um,"grid":100,"line":150,"gap":150,"process":"ML23",

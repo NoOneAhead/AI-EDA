@@ -1,8 +1,16 @@
-# AI-EDA 0.43.0
+# AI-EDA 0.44.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.43.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.44.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.44 · 共地传感器接口和板间连接
+
+`dist/aieda.exe hdi examples/acceptance/sensor-brief.json --out build/sensor` 从有序的 4–20 mA 和 0–10 V 输入生成四层采集板。也可调用结构化 `sensor_interface`。筛查含满量程激励、电阻发热、输入与回流铜、参考及误差预算。制造审查会从输入重新计算。
+
+`dist/aieda.exe hdi examples/acceptance/interconnect.json` 联合生成三板，搜索 UART、SPI 插座、控制脚、线序与返回端。按电源极值计算逻辑裕量。样例能完成接线，仍有 8 路电平适用范围及上游热问题。
+
+[传感器与限制](docs/sensor-044.md) · [板间连接](docs/interconnect-044.md) · [验证报告](docs/validation-044.md)。均为离线审查，不提供防护、装配、生产或精度保证。
 
 ## 0.43 · FPGA 载板和 DDR 全板搜索
 

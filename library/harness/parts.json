@@ -1,0 +1,293 @@
+{
+  "schema": "HarnessParts/1",
+  "parts": {},
+  "units": "um",
+  "interfaces": {
+    "headers": {
+      "TSM-102-01-L-SV": {
+        "pins": 2,
+        "book": "analog",
+        "housing": "M20-1060200",
+        "pitch_um": 2540,
+        "post_height_um": 5840,
+        "post_square_in": 0.025,
+        "source": "https://www.samtec.com/products/tsm-102-01-l-sv",
+        "housing_source": "https://www.harwin.com/products/M20-1060200"
+      },
+      "TSM-103-01-L-SV": {
+        "pins": 3,
+        "book": "can485",
+        "housing": "M20-1060300",
+        "pitch_um": 2540,
+        "post_height_um": 5840,
+        "post_square_in": 0.025,
+        "source": "https://www.samtec.com/products/tsm-103-01-l-sv",
+        "housing_source": "https://www.harwin.com/products/M20-1060300"
+      },
+      "TSM-104-01-L-SV": {
+        "pins": 4,
+        "book": "can485",
+        "housing": "M20-1060400",
+        "pitch_um": 2540,
+        "post_height_um": 5840,
+        "post_square_in": 0.025,
+        "source": "https://www.samtec.com/products/tsm-104-01-l-sv",
+        "housing_source": "https://www.harwin.com/products/M20-1060400"
+      },
+      "TSM-105-01-L-SV": {
+        "pins": 5,
+        "book": "bga",
+        "housing": "M20-1060500",
+        "pitch_um": 2540,
+        "post_height_um": 5840,
+        "post_square_in": 0.025,
+        "source": "https://www.samtec.com/products/tsm-105-01-l-sv",
+        "housing_source": "https://www.harwin.com/products/M20-1060500"
+      },
+      "TSM-106-01-L-SV": {
+        "pins": 6,
+        "book": "analog",
+        "housing": "M20-1060600",
+        "pitch_um": 2540,
+        "post_height_um": 5840,
+        "post_square_in": 0.025,
+        "source": "https://www.samtec.com/products/tsm-106-01-l-sv",
+        "housing_source": "https://www.harwin.com/products/M20-1060600"
+      },
+      "TSM-109-01-L-SV": {
+        "pins": 9,
+        "book": "bga",
+        "housing": "M20-1060900",
+        "pitch_um": 2540,
+        "post_height_um": 5840,
+        "post_square_in": 0.025,
+        "source": "https://www.samtec.com/products/tsm-109-01-l-sv",
+        "housing_source": "https://www.harwin.com/products/M20-1060900"
+      }
+    },
+    "contact": {
+      "mpn": "M20-1180042",
+      "gauge_awg": [
+        22,
+        30
+      ],
+      "allowed_awg": [
+        22,
+        24,
+        26,
+        28,
+        30
+      ],
+      "mate_square_um": 640,
+      "insulation_od_um": [
+        900,
+        1600
+      ],
+      "contact_a": 3,
+      "finish": "gold",
+      "source": "https://www.harwin.com/products/M20-1180042"
+    },
+    "housing": {
+      "series": "M20-106",
+      "pitch_um": 2540,
+      "post_length_um": [
+        5500,
+        6300
+      ],
+      "contact_a": 3,
+      "rated_temp_c": [
+        -25,
+        85
+      ],
+      "initial_contact_max_mohm": 20,
+      "polarized": false,
+      "pin1_mark": "triangle",
+      "end_stackable": false
+    },
+    "wire": {
+      "mpn": "3050",
+      "maker": "Alpha Wire",
+      "gauge_awg": 24,
+      "strands": 7,
+      "strand_awg": 32,
+      "insulation_od_um": [
+        1371.6,
+        1473.2
+      ],
+      "dcr_nom_ohm_per_kft": 25.0,
+      "dcr_basis_c": 20,
+      "current_rating_a": null,
+      "source": "https://www.alphawire.com/products/wire/hook-up-wire/premium/3050?popup=pdf",
+      "locator": "3050 construction and electrical data. PVC OD 0.056 +/- 0.002 in, tinned copper 7/32 AWG. Base wire, color and spool order suffix unspecified."
+    },
+    "logic": {
+      "STM32F413ZHJ6": {
+        "vih": [
+          0.7,
+          0
+        ],
+        "vil": [
+          0.3,
+          0
+        ],
+        "voh": [
+          1,
+          -0.4
+        ],
+        "vol": [
+          0,
+          0.4
+        ],
+        "test_ma": 8,
+        "input_leak_ua": 1,
+        "supply_v": [
+          2.7,
+          3.6
+        ],
+        "input_ceiling": [
+          1,
+          0
+        ],
+        "input_floor": [
+          0,
+          0
+        ],
+        "source": "https://www.st.com/resource/en/datasheet/stm32f413mh.pdf",
+        "locator": "DS11581 Rev 8 pp.122-125, Tables 59-60, CMOS row.",
+        "scope": "3.3 V GPIO only. Exclude special low-drive pins PC13-PC15, reset and boot. Pulls disabled. Leakage assumes no adjacent negative injection, input 0..VDD. Upper limit here is the leakage evidence boundary, not a claim about FT operation.",
+        "spi_dividers": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "spi_source": "https://www.st.com/content/ccc/resource/technical/document/reference_manual/group0/81/ea/88/1f/97/9e/4a/d0/DM00305666/files/DM00305666.pdf/jcr%3Acontent/translations/en.DM00305666.pdf#page=968",
+        "spi_locator": "RM0430 SPI_CR1 BR field. 100 = /32, 101 = /64. ST F4 series symbolic peripheral definitions independently enumerate all eight divisions.",
+        "spi_check_source": "https://raw.githubusercontent.com/STMicroelectronics/stm32f4xx-hal-driver/master/Inc/stm32f4xx_hal_spi.h",
+        "hsi_nom_hz": 16000000,
+        "hsi_temperature_c": [
+          -10,
+          85
+        ],
+        "hsi_fraction": [
+          -0.04,
+          0.04
+        ],
+        "hsi_scope": "DS11581 Rev 8 p.111 Table 45. VDD 3.3 V, PLL off, characterization. Applying to derived SPI clock is a sensitivity, not a board-level frequency guarantee."
+      },
+      "SN65HVD75DR": {
+        "vih": [
+          0,
+          2
+        ],
+        "vil": [
+          0,
+          0.8
+        ],
+        "voh": [
+          0,
+          2.4
+        ],
+        "vol": [
+          0,
+          0.4
+        ],
+        "test_ma": 8,
+        "input_leak_ua": 2,
+        "supply_v": [
+          3,
+          3.6
+        ],
+        "input_ceiling": [
+          1,
+          0
+        ],
+        "input_floor": [
+          0,
+          0
+        ],
+        "source": "https://www.ti.com/lit/ds/symlink/sn65hvd72.pdf",
+        "locator": "SLLSE11H sections 7.3, 7.5, pp.5-6.",
+        "scope": "Receiver R only while enabled. RE_N and DE count as two input loads on a shared DIR net. Per-input current. No RS-485 line-side claim."
+      },
+      "ADS124S08IPBSR": {
+        "vih": [
+          0.7,
+          0
+        ],
+        "vil": [
+          0.3,
+          0
+        ],
+        "voh": [
+          0.8,
+          0
+        ],
+        "vol": [
+          0.2,
+          0
+        ],
+        "test_ma": 1,
+        "input_leak_ua": 1,
+        "supply_v": [
+          2.7,
+          3.6
+        ],
+        "input_ceiling": [
+          1,
+          0
+        ],
+        "input_floor": [
+          0,
+          0
+        ],
+        "source": "https://www.ti.com/lit/ds/symlink/ads124s08.pdf",
+        "locator": "SBAS660C section 7.5 p.12 DIGITAL INPUT/OUTPUTS.",
+        "scope": "SPI logic only, not AVDD-referenced GPIO. IOVDD tied to DVDD. Electrical characteristics taken at 3.3 V, supply variation is a sensitivity, not a guaranteed extrapolation.",
+        "spi_sclk_max_hz": 10000000,
+        "spi_half_min_ns": 40,
+        "spi_mode": 1,
+        "spi_scope": "SBAS660C p.14 and serial interface p.62. SCLK period 100 ns min, DIN setup/hold 15/20 ns, output load and wiring constraints apply."
+      }
+    },
+    "policy": {
+      "transfer_power": false,
+      "nominal_logic_v": 3.3,
+      "harness_current_limit_a": null,
+      "contact_resistance_max_mohm": null,
+      "mating_qualified": false,
+      "physical_tested": false,
+      "orientation": "housing triangle at PCB contact 1, one cavity per numbered header contact"
+    }
+  },
+  "evidence": {
+    "tsm": {
+      "url": "https://suddendocs.samtec.com/catalog_english/tsm.pdf",
+      "locator": "F-226 TSM pp.1-2. Header series and -01 height. Mating system ratings are pair specific.",
+      "file": "tsm.pdf",
+      "sha256": "ec75fbd6cf5e66615ff46a01bd08ae26d760b4fddbc710e7533ecd5e70aef0cc"
+    },
+    "housing": {
+      "url": "https://content.harwin.com/asset/b9496f9a-d89f-420f-aea9-abb4534be02f/DRG-00376-Technical-Drawing-Datasheet-M20-106-pdf.pdf",
+      "locator": "M20-106XX00 issue 8, notes 1-5. Housing, pin length, count, contact and part number.",
+      "file": "m20-106.pdf",
+      "sha256": "9c3ea7005b5b710f73cac545866fd7e37c26005aa1e26b5f7b511fdc16104c9b"
+    },
+    "contact": {
+      "url": "https://content.harwin.com/asset/d742d022-1905-41c8-b996-8feb2ed262c8/DRG-00379-Technical-Drawing-Datasheet-M20-118-pdf.pdf",
+      "locator": "M20-11800XX issue 3, sheet 2 notes 1,4,5. Finish 42, gauge and insulation limits.",
+      "file": "m20-118.pdf",
+      "sha256": "979e855cdbbca9692c5eaff306cb775658cefeb24303ba21f640e210f1021ca9"
+    }
+  },
+  "limits": [
+    "Dimensional cross-vendor candidate only. A 0.025 in square post is nominally 635 um, compared to 640 um. No fit or assembly sign-off.",
+    "Harwin contact data does not guarantee cross-mated contact resistance or current rating. Samtec TSM/SSW 4.7 A rating is not used.",
+    "Common logic ground only. Independent supplies. No board power transfer. No controlled impedance, sequencing, hot-plug, EMC or timing guarantee.",
+    "ADC and MCU upper input limits refer to the modeled logic or characterized leakage envelope. Verify overdrive separately from VIH/VIL."
+  ]
+}

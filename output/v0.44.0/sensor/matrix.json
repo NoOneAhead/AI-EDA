@@ -1,0 +1,1733 @@
+{
+  "exe_sha256": "9c163717170f1fa2082996634e9c47c02b63f686e92ee5e9a4ec4c23e9c7e740",
+  "infeasible": [
+    {
+      "feasible": false,
+      "problems": [
+        {
+          "failures": [
+            [
+              "loop_burden"
+            ]
+          ],
+          "index": 1
+        }
+      ],
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "compliance_v": 2,
+            "kind": "loop_4_20ma"
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "e240dad03624efa0d9845da6d5c11cbf8ee0b664e2646a31afbfca7a83b06cc5",
+      "status": "sensor_constraints"
+    },
+    {
+      "feasible": false,
+      "problems": [
+        {
+          "failures": [
+            [
+              "input_impedance"
+            ],
+            [
+              "input_impedance"
+            ]
+          ],
+          "index": 1
+        }
+      ],
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 200000,
+            "source_ohm": 100
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "26fa277bc0c33299f02eb8129da12cd1e3087690890ad5d568aa28c4418389f3",
+      "status": "sensor_constraints"
+    },
+    {
+      "feasible": false,
+      "problems": [
+        {
+          "failures": [
+            [
+              "span_error"
+            ],
+            [
+              "span_error"
+            ]
+          ],
+          "index": 1
+        }
+      ],
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 5000
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "1b82e3436dc2ad60beb961f9bad717130764cbec757587cdeb7ca6d0d9f4b07e",
+      "status": "sensor_constraints"
+    },
+    {
+      "feasible": false,
+      "problems": [
+        {
+          "failures": [
+            [
+              "span_error"
+            ]
+          ],
+          "index": 1
+        },
+        {
+          "failures": [
+            [
+              "span_error"
+            ],
+            [
+              "span_error"
+            ]
+          ],
+          "index": 2
+        }
+      ],
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.001,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "25c3cd649cae4f1acb85df0dad954de383229f634c9f597d56f18f99fb99f36d",
+      "status": "sensor_constraints"
+    }
+  ],
+  "measured": false,
+  "ordered_inputs": [
+    {
+      "counts": {
+        "mpns": 12,
+        "nc": 14,
+        "nets": 16,
+        "parts": 25,
+        "terminals": 93
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "4266a850129fd1180898364631dac9a5f23ee29e119117a1c1f166d2dd043a9b",
+      "status": "netlist",
+      "worst_fraction": 0.004368380242991153
+    },
+    {
+      "counts": {
+        "mpns": 13,
+        "nc": 14,
+        "nets": 17,
+        "parts": 26,
+        "terminals": 95
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "a7966b8180b090a8455cef16afc756f538f7a66f30f24565b0344ab26f0f0ca4",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 12,
+        "nc": 13,
+        "nets": 18,
+        "parts": 29,
+        "terminals": 101
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "8d49894a28fa3cf12c3511f348065ead3185efb64889a403af678c9b06288bea",
+      "status": "netlist",
+      "worst_fraction": 0.004368380242991153
+    },
+    {
+      "counts": {
+        "mpns": 14,
+        "nc": 13,
+        "nets": 19,
+        "parts": 30,
+        "terminals": 103
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "1716703766485c333a8948a9b134fc0a823cf52947e8804b7852c7c65af1d5db",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 14,
+        "nc": 13,
+        "nets": 19,
+        "parts": 30,
+        "terminals": 103
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "58e741e186b9bfa513cb36c6d97068e896a933f83a857fcc1220c8da706852b3",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 13,
+        "nc": 13,
+        "nets": 20,
+        "parts": 31,
+        "terminals": 105
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "dffd4d86d371dd0d4e0e09082a7f41b94ea0d04e5696495f75453c15e6420ae8",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 12,
+        "nc": 12,
+        "nets": 20,
+        "parts": 33,
+        "terminals": 109
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "41eb1abcb2b1407524ba4da3b414bcd62d617e598b0a8a19b409c72e03166b5c",
+      "status": "netlist",
+      "worst_fraction": 0.004368380242991153
+    },
+    {
+      "counts": {
+        "mpns": 14,
+        "nc": 12,
+        "nets": 21,
+        "parts": 34,
+        "terminals": 111
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "3cc62b3b7946764a50f6ac71f476e1a426d5697fe9f452c306d0789ffb7b9bfd",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 14,
+        "nc": 12,
+        "nets": 21,
+        "parts": 34,
+        "terminals": 111
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "6f73bbc2c34fef19aa5312cf612ee879a0714c7b70e2991757aba4162c0fbfbc",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 14,
+        "nc": 12,
+        "nets": 22,
+        "parts": 35,
+        "terminals": 113
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "ce2ab79b7f8e272a353da5de6600136a9c59d95d567a8e98aba78810aa2dbbb9",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 14,
+        "nc": 12,
+        "nets": 21,
+        "parts": 34,
+        "terminals": 111
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "f59221311e7112a562c897da377e9e2781271f010b36eeac7a84f2e945ce182e",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 14,
+        "nc": 12,
+        "nets": 22,
+        "parts": 35,
+        "terminals": 113
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "d1cca9e2ae9551139d0a742cf932aac48e377c3ebdba50e15c2b0a8d8fc50675",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 14,
+        "nc": 12,
+        "nets": 22,
+        "parts": 35,
+        "terminals": 113
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "cd08ab6be19fae598961f976ab0b146abd97df08d2e8514f0f8c25511f19d0ec",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 13,
+        "nc": 12,
+        "nets": 23,
+        "parts": 36,
+        "terminals": 115
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "76e4492eae27f0a0fb2060b2d60c37386f6c72b9c19c185f041a3a36eca9aa05",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 12,
+        "nc": 11,
+        "nets": 22,
+        "parts": 37,
+        "terminals": 117
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "65af2ff0d87a7635cf93195deea1998c9660807aa0c05d475ae4cd2dae991efd",
+      "status": "netlist",
+      "worst_fraction": 0.004368380242991153
+    },
+    {
+      "counts": {
+        "mpns": 14,
+        "nc": 11,
+        "nets": 23,
+        "parts": 38,
+        "terminals": 119
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "17d707aa19b9cc5072f7b8a7f951440ebda9497ae63d136d897b0fe4b12dba4c",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 14,
+        "nc": 11,
+        "nets": 23,
+        "parts": 38,
+        "terminals": 119
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "fe149f4b1a25ca8efefdf7a8a2674e7ed26f0407c4ea5531c2d078e1a670c78c",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 14,
+        "nc": 11,
+        "nets": 24,
+        "parts": 39,
+        "terminals": 121
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "55ba5e5de95e22882d9a5dab85ae8b11322512fef88927f9d1dfcba9b48b07ab",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 14,
+        "nc": 11,
+        "nets": 23,
+        "parts": 38,
+        "terminals": 119
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "e66f82de765ca9c30f44220380dc4b303970e742fd3a2bcaf657f2e78c7ba2ae",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 14,
+        "nc": 11,
+        "nets": 24,
+        "parts": 39,
+        "terminals": 121
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "f13a107ae1d560907705ef413069590305d7648f801a154f8d62b4e0596adf84",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 14,
+        "nc": 11,
+        "nets": 24,
+        "parts": 39,
+        "terminals": 121
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "3bc40d3eaa5c106ba7132c0857b7d3da7bc8e223add9dac5ac9686dc429011a7",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 14,
+        "nc": 11,
+        "nets": 25,
+        "parts": 40,
+        "terminals": 123
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "36fe90f8cfce1b35a96d02d81c8bde96658b5bf910e3196db549a70bdf6623c5",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 14,
+        "nc": 11,
+        "nets": 23,
+        "parts": 38,
+        "terminals": 119
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "41463168b6f1d79e96a371555da5f4a5cb7cf097d9e60f7170dd8eeae36d1fff",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 14,
+        "nc": 11,
+        "nets": 24,
+        "parts": 39,
+        "terminals": 121
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "0b6f889004b256735ba71e3c78d24d17dbff9fe765991e1c277e49f28789ea0c",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 14,
+        "nc": 11,
+        "nets": 24,
+        "parts": 39,
+        "terminals": 121
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "057fe42f3267c28b885d20991391d6730fd1228a9d6c7a19df59c20f8ad6a8dc",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 14,
+        "nc": 11,
+        "nets": 25,
+        "parts": 40,
+        "terminals": 123
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "e3911ae25734a26ecf47e76ef49c3b70b289488922311a413847f0b0f3af29e7",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 14,
+        "nc": 11,
+        "nets": 24,
+        "parts": 39,
+        "terminals": 121
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "d1a1977fda8f8868292c6cbce9bfa1e3291af3ff61989c456c97f7c943e3e63d",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 14,
+        "nc": 11,
+        "nets": 25,
+        "parts": 40,
+        "terminals": 123
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "c002459d3b4ec4fc88805790460646ba0118a101ec6ac6666889dee204f581cd",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 14,
+        "nc": 11,
+        "nets": 25,
+        "parts": 40,
+        "terminals": 123
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "compliance_v": 4,
+            "kind": "loop_4_20ma"
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "ceb468fa28507d33526c3e2a76ea1b2fa637cc356eea008934a5a59c1deca248",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    },
+    {
+      "counts": {
+        "mpns": 13,
+        "nc": 11,
+        "nets": 26,
+        "parts": 41,
+        "terminals": 125
+      },
+      "feasible": true,
+      "query": {
+        "ambient_c": [
+          0,
+          45
+        ],
+        "detail": true,
+        "input_tolerance": 0.05,
+        "inputs": [
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          },
+          {
+            "kind": "voltage_0_10v",
+            "min_input_ohm": 50000,
+            "source_ohm": 100
+          }
+        ],
+        "layers": 4,
+        "logic_v": 3.3,
+        "max_error_fraction": 0.01,
+        "max_reference_pp_mv": 1,
+        "min_bits": 16,
+        "op": "sensor_interface",
+        "rate_hz": 20,
+        "size_um": [
+          80000,
+          55000
+        ],
+        "stage": "netlist",
+        "supply_v": 5
+      },
+      "sha256": "b923119fa11f3c4c78c01ff390f9f4a375b65d7ca585c1eb9a025e58fc907991",
+      "status": "netlist",
+      "worst_fraction": 0.004926583513504666
+    }
+  ],
+  "qualified": false,
+  "route_tested": false,
+  "schema": "sensor-input-matrix/1",
+  "sources": {
+    "analog": "ca924996a50f4f8193c46574c46028a754314f98826233b521ebac615bc4f4b6",
+    "can485": "0d86deca613129766fbb96f5e13972e4d564def28b0602c74d87a56a26883139",
+    "ddr": "ed91af30b7c0ec16d384a3fa044d2dfadaf7c0df0ee7cfc3335942a4e3538b5d",
+    "ether": "096c7325aeea47d393d90e59d7b5ec75522b92db1bd085971a68999e52d4f3eb",
+    "phase": "50a2d8c6010bfbb3cc26ae0c68835a7d5c263ddaaafd06de8ebc1ecdca59ecab",
+    "precision": "07c9dbeaf2e248007b51028fa73567860900ca4007e61c65cc3dd1a62270c5bf",
+    "sensor": "0f1cff78b2d3d8f305c1bc88099d665718978ff3c78149dc4080924e9d9027b1"
+  }
+}
