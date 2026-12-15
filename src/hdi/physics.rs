@@ -1,6 +1,8 @@
 //! Reduced DC and thermal networks. Sheet potentials are relative to the source tap.
 use super::*;
 pub(super) mod rail;
+mod sheet;
+use sheet::HeatModel;
 use std::f64::consts::PI;
 fn area(v: &Via) -> f64 {
     PI * 0.25 * ((v.tool as f64).powi(2) - (v.finished as f64).powi(2))
@@ -117,6 +119,8 @@ pub fn report(b: &Board, runs: &[Run]) -> Value {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Conditions {
+    #[serde(default)]
+    heat_model: HeatModel,
     pitch: i32,
     ambient_c: f64,
     h_w_m2k: f64,
@@ -141,6 +145,10 @@ fn thermal_step(
             && (-70.0..=150.).contains(&c.ambient_c)
             && !c.basis.is_empty(),
         "conditions",
+    )?;
+    require(
+        c.heat_model == HeatModel::Point || cache.is_some(),
+        "land and slices need rail_audit",
     )?;
     let h = c.pitch;
     let nx = (b.d.size.0 / h) as usize;
@@ -184,7 +192,12 @@ fn thermal_step(
     for (k, &w) in &c.watts {
         let p = id(k)?;
         require((0.0..=100.).contains(&w), "heat")?;
-        watts[(p.l - 1) * m + index(p.at)] += w;
+        let base = (p.l - 1) * m;
+        if c.heat_model == HeatModel::Point {
+            watts[base + index(p.at)] += w;
+        } else {
+            sheet::spread(p.shape(), h, nx, &mut watts[base..base + m], w)?;
+        }
     }
     let world = route::replay(b, runs)?;
     for l in 1..=b.n() {
@@ -197,9 +210,17 @@ fn thermal_step(
             .map(|(_, v)| Shape::circle(v.at, v.anti))
             .chain(b.holes.iter().map(|&(p, t)| Shape::circle(p, t + 500)))
             .collect();
+        let slices = if c.heat_model == HeatModel::Slices {
+            Some(sheet::layer(&world, l, h, nx, ny, &voids)?)
+        } else {
+            None
+        };
         let mut sheet = vec![false; m];
         let mut metal = vec![false; m];
         for i in 0..m {
+            if slices.is_some() {
+                break;
+            }
             let p = center(i);
             let s = Shape::circle(p, 0);
             sheet[i] =
@@ -230,7 +251,12 @@ fn thermal_step(
                 edges.push((
                     base + i,
                     base + j,
-                    0.3 * 100e-6 + if metal[i] && metal[j] { 390e-6 * t } else { 0. },
+                    if let Some(r) = &slices {
+                        let axis = if j == i + 1 { 0 } else { 2 };
+                        1. / (r[i][axis + 1] + r[j][axis])
+                    } else {
+                        0.3 * 100e-6 + if metal[i] && metal[j] { 390e-6 * t } else { 0. }
+                    },
                 ))
             }
         }

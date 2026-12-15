@@ -15,6 +15,8 @@ struct Load {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Case {
+    #[serde(default)]
+    heat_model: HeatModel,
     basis: String,
     pitch_um: i32,
     ambient_c: f64,
@@ -62,6 +64,8 @@ struct Branch {
 }
 #[derive(Default)]
 struct Net {
+    // Node keys use half micrometres. Crossing +45 and -45 degree tracks
+    // can have both coordinates at half an integer micrometre.
     node: Map<Point, usize>,
     ports: Map<String, usize>,
     branches: Vec<Branch>,
@@ -80,12 +84,18 @@ impl Net {
     }
 
     fn id(&mut self, at: Point) -> usize {
+        self.id2(double(at))
+    }
+    fn id2(&mut self, at: Point) -> usize {
         let len = self.node.len();
         *self.node.entry(at).or_insert(len)
     }
     fn link(&mut self, a: Point, z: Point, r20: f64, kind: Kind, cells: Vec<usize>) {
-        let a = self.id(a);
-        let z = self.id(z);
+        self.link2(double(a), double(z), r20, kind, cells)
+    }
+    fn link2(&mut self, a: Point, z: Point, r20: f64, kind: Kind, cells: Vec<usize>) {
+        let a = self.id2(a);
+        let z = self.id2(z);
         self.branches.push(Branch {
             a,
             z,
@@ -122,45 +132,19 @@ impl Net {
                 );
             }
         }
-        // Split at all collinear ends and right-angle crossings. A single
-        // undirected key prevents backtracking over the same copper twice.
-        for &(x, y, l) in &r.lines {
-            require(x.0 == y.0 || x.1 == y.1, "DC rail must be Manhattan")?;
-            g.id((x, l));
-            g.id((y, l));
-            if x.1 == y.1 {
-                for &(a, z, k) in &r.lines {
-                    if l == k && a.0 == z.0 && inside(a.0, x.0, y.0) && inside(x.1, a.1, z.1) {
-                        g.id((Pt(a.0, x.1), l));
-                    }
-                }
-            }
-        }
-        require(g.node.len() <= 12000, "rail intersection budget")?;
-        let mut segments = Set::new();
-        for &(x, y, l) in &r.lines {
-            let line: Vec<_> = g
-                .node
-                .keys()
-                .filter(|&&(p, k)| l == k && inside(p.0, x.0, y.0) && inside(p.1, x.1, y.1))
-                .copied()
-                .collect();
-            for pair in line.windows(2) {
-                segments.insert((pair[0], pair[1]));
-            }
-        }
-        for (a, z) in segments {
-            let len = (a.0.d2(z.0) as f64).sqrt();
+        for (a, z) in g.segments(r)? {
+            let len = (a.0.d2(z.0) as f64).sqrt() * 0.5;
             let r20 = 0.01724 * len / (f64::from(b.d.line) * f64::from(b.d.copper[a.1 - 1]));
             let n = (len / f64::from(m.pitch)).ceil().max(1.) as usize;
             let cells = (0..n)
                 .map(|j| {
                     let t = (j as f64 + 0.5) / n as f64;
-                    let along = |x, y| (f64::from(x) * (1. - t) + f64::from(y) * t).round() as i32;
+                    let along =
+                        |x, y| ((f64::from(x) * (1. - t) + f64::from(y) * t) * 0.5).round() as i32;
                     m.cell((Pt(along(a.0.0, z.0.0), along(a.0.1, z.0.1)), a.1))
                 })
                 .collect();
-            g.link(a, z, r20, Kind::Trace, cells)
+            g.link2(a, z, r20, Kind::Trace, cells)
         }
         if let Some(l) = b.plane(net) {
             let cuts: Vec<_> = runs
@@ -185,7 +169,7 @@ impl Net {
             for v in r.vias.iter().filter(|v| v.layers().contains(&l)) {
                 let i = m.cell((v.at, l));
                 require(active[i - base], "unresolved plane contact, reduce pitch")?;
-                let pt = m.center(i);
+                let pt = double(m.center(i));
                 let a = g.id((v.at, l));
                 if let Some(&other) = g.node.get(&pt) {
                     require(a == other, "two plane contacts share a cell, reduce pitch")?;
@@ -237,6 +221,59 @@ impl Net {
         Ok(g)
     }
 }
+fn double((p, l): Point) -> Point {
+    (p.plus(p), l)
+}
+
+impl Net {
+    // A coordinate must lie on the centreline as well as inside the box.
+    // A single undirected segment set removes reversed and partial overlaps.
+    fn segments(&mut self, r: &Run) -> Res<Set<(Point, Point)>> {
+        let mut lines = Vec::with_capacity(r.lines.len());
+        for &(a, z, l) in &r.lines {
+            let d = z.minus(a);
+            require(
+                d != Pt(0, 0) && (d.0 == 0 || d.1 == 0 || d.0.abs_diff(0) == d.1.abs_diff(0)),
+                "DC rail must be octilinear",
+            )?;
+            self.id((a, l));
+            self.id((z, l));
+            let unit = Pt(d.0.signum(), d.1.signum());
+            lines.push((a.plus(a), z.plus(z), unit, l));
+        }
+        let cross = |p: Pt, q: Pt| p.0 * q.1 - p.1 * q.0; // q is a unit direction
+        let contains = |p: Pt, a: Pt, z: Pt| inside(p.0, a.0, z.0) && inside(p.1, a.1, z.1);
+        for (i, &(x, y, u, l)) in lines.iter().enumerate() {
+            for &(a, z, v, k) in &lines[..i] {
+                let det = cross(u, v);
+                if l != k || det == 0 {
+                    continue;
+                }
+                // Coordinates are doubled, det is +/-1 or +/-2; division is exact.
+                let t = cross(a.minus(x), v) / det;
+                let p = x.plus(Pt(u.0 * t, u.1 * t));
+                if contains(p, x, y) && contains(p, a, z) {
+                    self.id2((p, l));
+                }
+            }
+            require(self.node.len() <= 12000, "rail intersection budget")?;
+        }
+        let mut segments = Set::new();
+        for (x, y, u, l) in lines {
+            let mut last = None;
+            for &(p, k) in self.node.keys() {
+                if k == l && contains(p, x, y) && cross(p.minus(x), u) == 0 {
+                    if let Some(start) = last {
+                        segments.insert((start, (p, k)));
+                    }
+                    last = Some((p, k));
+                }
+            }
+        }
+        Ok(segments)
+    }
+}
+
 fn inside(v: i32, a: i32, b: i32) -> bool {
     (a.min(b)..=a.max(b)).contains(&v)
 }
@@ -370,7 +407,7 @@ pub(in crate::hdi) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
             g.rhs[g.ports[z]] -= i;
         }
     }
-    let thermal = json!({"pitch":h,"ambient_c":c.ambient_c,"basis":c.basis,"watts":c.watts,"loads":[],"h_w_m2k":c.h_w_m2k});
+    let thermal = json!({"heat_model":c.heat_model,"pitch":h,"ambient_c":c.ambient_c,"basis":c.basis,"watts":c.watts,"loads":[],"h_w_m2k":c.h_w_m2k});
     let mut temperature = vec![c.ambient_c; size];
     let mut previous = vec![];
     let mut steps = vec![];
@@ -448,6 +485,10 @@ pub(in crate::hdi) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
                 "level":3,"basis":c.basis,"max_rise_k":max_rise,"thermal_margin_k":c.max_rise_c-max_rise,
                 "hotspot":thermal_node,"copper_w":step.loss,"balance_w":err,"pitch_um":h,"board":b.key,
                 "scope":"DC centre lines and ideal pad nodes, via walls and cell-centred sheets. Fixed loads and device heat, effective substrate, no contact, junction, dynamic or measurement model."});
+            if c.heat_model != HeatModel::Point {
+                out["heat_model"] = json!(c.heat_model);
+                out["mesh_qualified"] = json!(false);
+            }
             if detail {
                 out["iteration_log"] = json!(steps);
                 if let Some(last) = last {
@@ -472,6 +513,60 @@ pub(in crate::hdi) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn octilinear_half_pitch_and_partial_overlap() {
+        let mut g = Net::default();
+        let mut r = Run {
+            lines: vec![
+                (Pt(0, 0), Pt(1001, 1001), 1),
+                (Pt(1001, 0), Pt(0, 1001), 1),
+                (Pt(500, 500), Pt(100, 100), 1),
+                (Pt(200, 801), Pt(0, 1001), 2),
+            ],
+            ..Default::default()
+        };
+        // A pad inside a segment bounding box but off its centreline cannot
+        // silently become a junction of the diagonal segment.
+        g.id((Pt(300, 301), 1));
+        let spans = g.segments(&r).unwrap();
+        let mid = (Pt(1001, 1001), 1);
+        assert_eq!(
+            spans.iter().filter(|(a, b)| *a == mid || *b == mid).count(),
+            4
+        );
+        assert!(
+            !spans
+                .iter()
+                .any(|(a, b)| a.0 == Pt(600, 602) || b.0 == Pt(600, 602))
+        );
+        let total = spans
+            .iter()
+            .filter(|(a, _)| a.1 == 1)
+            .map(|(a, z)| (a.0.d2(z.0) as f64).sqrt() / 2.)
+            .sum::<f64>();
+        assert!((total - 2002. * 2f64.sqrt()).abs() < 1e-9);
+        assert_eq!(spans.iter().filter(|(a, _)| a.1 == 2).count(), 1);
+        r.lines.push((Pt(0, 0), Pt(1000, 900), 1));
+        assert!(g.segments(&r).is_err());
+    }
+    #[test]
+    fn octilinear_tee_and_layer_separation() {
+        let r = Run {
+            lines: vec![
+                (Pt(0, 0), Pt(2000, 2000), 1),
+                (Pt(0, 1000), Pt(2000, 1000), 1),
+                (Pt(1100, 1100), Pt(1100, 1500), 1),
+                (Pt(1300, 0), Pt(1300, 2000), 2),
+                (Pt(500, 1000), Pt(0, 1000), 1),
+            ],
+            ..Default::default()
+        };
+        let mut g = Net::default();
+        let spans = g.segments(&r).unwrap();
+        assert_eq!(spans.len(), 8);
+        assert!(!g.node.contains_key(&double((Pt(1300, 1300), 1))));
+        assert!(!g.node.contains_key(&double((Pt(1300, 1000), 2))));
+    }
     #[test]
     fn parallel_strips_and_temperature() {
         let mut g = Net::default();
