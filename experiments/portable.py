@@ -125,6 +125,12 @@ def smoke(folder, version):
     assert buck["ok"] and buck["power"]["cases"]==8 and not buck["qualified"]
     assert (folder/"buck/physical.json").is_file() and (folder/"buck/manifest.json").is_file()
     assert buck["artifact"]["status"]=="review_export" and buck["status"]=="conditional_only"
+    memory=json.loads(run("hdi","examples/acceptance/memory.json"))
+    assert memory["generated"] and memory["hard_failures"] and not memory["ok"]
+    lane=dict(json.loads((folder/"examples/acceptance/ddr.json").read_bytes()),coupon="lane")
+    generated=json.loads(run("hdi",json.dumps(lane)))
+    routes=json.loads(run("hdi",json.dumps(generated["request"])))
+    assert routes["ok"] and routes["connected"]==routes["nets"] and not routes["qualified"]
     print("isolated runtime", version, result["selected"], v["status"], flush=True)
 
 
@@ -158,7 +164,7 @@ def package():
     for name in filter(None, tracked):
         p = ROOT / name
         if name.startswith("docs/") and not (
-            name.endswith(("-038.md", "-037.md", "-036.md", "-035.md", "-034.md", "-033.md", "-032.md", "-031.md", "-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
+            name.endswith(("-039.md", "-038.md", "-037.md", "-036.md", "-035.md", "-034.md", "-033.md", "-032.md", "-031.md", "-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
         ):
             continue
         if name.startswith("examples/") and not (

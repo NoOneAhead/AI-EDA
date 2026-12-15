@@ -1,8 +1,14 @@
-# AI-EDA 0.38.0
+# AI-EDA 0.39.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.38.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.39.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.39 · 存储总线和逐段时延
+
+在便携包目录执行 `dist/aieda.exe hdi examples/acceptance/flight.json`。用 `ddr_controller` 合成电源树、封装和连接，用 `ddr_explore` 搜索总线布局与走线，或用 `bus_audit` 复核已有铜。中文 `hardware_brief` 也可提交第 11 类存储需求。相同十进制工程量的单位变换加入输入摘要回归。
+
+50 网总线试片在第 26 次搜索同时满足连通、90 项长度关系和三个角点的飞行时间条件。含电源和去耦的完整候选最高 45/110，时钟偏差仍冲突，工程阻断。见[复验](docs/validation-039.md)、[布线](docs/bus-039.md)、[电路](docs/ddr-039.md)和[器件](docs/ddr-parts-039.md)。
 
 ## 0.38 · 从各路额定值到降压电源板
 

@@ -1,0 +1,1 @@
+{"boot": "uart0", "bus_bits": 16, "ck_ohm": 100, "debug": "jtag", "detail": true, "impedance_tolerance": 0.1, "input_tolerance": 0.05, "layers": 8, "max_byte_skew_ps": 25, "minimum_mib": 128, "mtps": 800, "op": "ddr_controller", "power_tree": "buffered", "se_ohm": 50, "size_um": [100000, 70000], "stage": "place", "supply_v": 5, "zq": "precision"}

@@ -1,0 +1,231 @@
+{
+  "records": 25,
+  "balls": 420,
+  "speed": {
+    "mtps": 800.0,
+    "capacity_mib": 256,
+    "cycle_ns": 2.5,
+    "cl": 6,
+    "cwl": 5,
+    "min_cycles": {
+      "trcd_min_ns": 6,
+      "trp_min_ns": 6,
+      "trc_min_ns": 20,
+      "tras_min_ns": 14
+    },
+    "proportional_clock_assumption": {
+      "ppm": 20,
+      "shortest_ns": 2.49995000099998,
+      "longest_ns": 2.50005000100002,
+      "margin_ps": -0.049999000019784745,
+      "covered": false,
+      "bins": [
+        {
+          "cl": 5,
+          "cwl": 5,
+          "nominal_memory": false,
+          "osc_corners_memory": [
+            false,
+            false
+          ],
+          "nominal_system": false,
+          "osc_corners_system": false
+        },
+        {
+          "cl": 6,
+          "cwl": 5,
+          "nominal_memory": true,
+          "osc_corners_memory": [
+            false,
+            true
+          ],
+          "nominal_system": true,
+          "osc_corners_system": false
+        },
+        {
+          "cl": 7,
+          "cwl": 6,
+          "nominal_memory": false,
+          "osc_corners_memory": [
+            true,
+            false
+          ],
+          "nominal_system": false,
+          "osc_corners_system": false
+        },
+        {
+          "cl": 8,
+          "cwl": 6,
+          "nominal_memory": false,
+          "osc_corners_memory": [
+            true,
+            false
+          ],
+          "nominal_system": false,
+          "osc_corners_system": false
+        },
+        {
+          "cl": 9,
+          "cwl": 7,
+          "nominal_memory": false,
+          "osc_corners_memory": [
+            false,
+            false
+          ],
+          "nominal_system": false,
+          "osc_corners_system": false
+        },
+        {
+          "cl": 10,
+          "cwl": 7,
+          "nominal_memory": false,
+          "osc_corners_memory": [
+            false,
+            false
+          ],
+          "nominal_system": false,
+          "osc_corners_system": false
+        },
+        {
+          "cl": 11,
+          "cwl": 8,
+          "nominal_memory": false,
+          "osc_corners_memory": [
+            false,
+            false
+          ],
+          "nominal_system": false,
+          "osc_corners_system": false
+        }
+      ]
+    }
+  },
+  "rejects": [
+    "oracle AM3358BZCZ100",
+    "bga AM3358BZCZ100",
+    "oracle AS4C128M16D3L-12BCN",
+    "bga AS4C128M16D3L-12BCN",
+    "pmic_package",
+    "pmic_stencil",
+    "source TPS65217DRSLR",
+    "clock",
+    "inductor",
+    "memory",
+    "memory",
+    "memory",
+    "bus_pair DDR_D0",
+    "bus_pair DDR_DQS1",
+    "bus_pair DDR_CK",
+    "bus_pair DDR_A12",
+    "bus_pair DDR_DQM0",
+    "ram_power A1",
+    "power A1",
+    "vref",
+    "regulator 23",
+    "pmic_signal PWRONRSTn",
+    "oscillator",
+    "boot_mode 16410"
+  ],
+  "qualified": false,
+  "measured": false,
+  "unresolved": [
+    "memory land and paste assumptions",
+    "125/150 um stencil process combination",
+    "DC bias, switch-node keepouts, thermal vias",
+    "reset, boot, PMIC loading and clock corner",
+    "ODT, VTT omission, SI, VREF, bypass via sharing"
+  ],
+  "stencil": {
+    "orientations": 24,
+    "malformed_grids_rejected": 6
+  },
+  "schematic": {
+    "parts": 167,
+    "pins": 807,
+    "nc": 126,
+    "nets": 108,
+    "pairs": 48,
+    "mode": "0x401c",
+    "bypass": 95,
+    "zq": {
+      "mpn": "TNPU0402240RAZEP00",
+      "delta_k": 55,
+      "initial_and_tcr_pct": 0.07751375000000227,
+      "met_without_aging": true
+    },
+    "rail_capacitance": {
+      "DCDC1": {
+        "count": 37,
+        "nominal_uf": 113.2,
+        "initial_uf": [
+          90.88,
+          135.52
+        ],
+        "condition_uf": [
+          10,
+          null
+        ],
+        "parallel_assumption_met": true
+      },
+      "DCDC2": {
+        "count": 7,
+        "nominal_uf": 32.05,
+        "initial_uf": [
+          26.644999999999996,
+          37.455
+        ],
+        "condition_uf": [
+          10,
+          null
+        ],
+        "parallel_assumption_met": true
+      },
+      "DCDC3": {
+        "count": 10,
+        "nominal_uf": 32.08,
+        "initial_uf": [
+          26.671999999999997,
+          37.488
+        ],
+        "condition_uf": [
+          10,
+          null
+        ],
+        "parallel_assumption_met": true
+      },
+      "LDO3": {
+        "count": 12,
+        "nominal_uf": 30.18,
+        "initial_uf": [
+          27.162,
+          33.198
+        ],
+        "condition_uf": [
+          8,
+          12
+        ],
+        "parallel_assumption_met": false
+      },
+      "LDO4": {
+        "count": 25,
+        "nominal_uf": 70.18,
+        "initial_uf": [
+          63.162000000000006,
+          77.19800000000001
+        ],
+        "condition_uf": [
+          8,
+          12
+        ],
+        "parallel_assumption_met": false
+      }
+    }
+  },
+  "placement": {
+    "nearby_bypass": 32,
+    "over_nearest_limit": [],
+    "over_assigned_limit": 0,
+    "mpu_under_body": 20,
+    "proximity_only": true
+  }
+}
