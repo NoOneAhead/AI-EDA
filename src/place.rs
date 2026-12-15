@@ -2,6 +2,11 @@
 //! Actual SMT pads retain their exact offsets from the reference.
 use crate::{footprint::geometry, model::*};
 
+mod graph;
+mod repair;
+#[cfg(test)]
+mod tests;
+
 pub type Wire<'a> = (Option<String>, Vec<&'a str>, usize);
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Placement {
@@ -21,6 +26,7 @@ struct Layout<'a> {
     hints: std::collections::BTreeMap<String, Pt>,
     guided: bool,
     pair_guide: bool,
+    demand: Option<graph::Demand>,
 }
 pub(crate) fn validate(pads: &[Pad], r: &Rules) -> Res<()> {
     for (i, pad) in pads.iter().enumerate() {
@@ -60,6 +66,21 @@ fn validate_bound(p: &Part, pads: &[Pad], rules: &Rules, wiring: &[Wire<'_>]) ->
     validate(&bound, rules)
 }
 impl Layout<'_> {
+    fn body_conflict(&self, layer: Layer, courtyard: Shape, i: usize) -> bool {
+        let b = &self.board;
+        let s = self.bodies[i].0;
+        let p = &b.parts[i];
+        let other = if p.kind.starts_with("HDR") || p.pattern.as_ref().is_some_and(|v| v.drilled())
+        {
+            ALL
+        } else {
+            p.face
+        };
+        overlaps(layer, other)
+            && (courtyard.touches(s)
+                || courtyard
+                    .too_close(s, b.mech.margin.max(if b.rules.optimize { 900 } else { 0 })))
+    }
     fn fits(&self, pads: &[Pad], body: Shape, at: Pt) -> Result<(), &'static str> {
         let b = &self.board;
         let courtyard = body.shifted(at);
@@ -78,22 +99,7 @@ impl Layout<'_> {
         if b.constraints.blocked(courtyard, true) {
             return Err("E_KEEP_PLACE");
         }
-        let collides = |i: usize| {
-            let s = &self.bodies[i].0;
-            let p = &b.parts[i];
-            let other =
-                if p.kind.starts_with("HDR") || p.pattern.as_ref().is_some_and(|v| v.drilled()) {
-                    ALL
-                } else {
-                    p.face
-                };
-            overlaps(layer, other)
-                && (courtyard.touches(*s)
-                    || courtyard.too_close(
-                        *s,
-                        b.mech.margin.max(if b.rules.optimize { 900 } else { 0 }),
-                    ))
-        };
+        let collides = |i: usize| self.body_conflict(layer, courtyard, i);
         if match &self.nearby {
             Some((ids, _)) => ids.iter().copied().any(collides),
             None => (0..self.bodies.len()).any(collides),
@@ -131,7 +137,8 @@ impl Layout<'_> {
         }
         let g = self.board.rules.grid;
         let mut options = vec![];
-        let active = self.guided && self.diversify && free;
+        let graph = self.demand.is_some();
+        let active = self.guided && self.diversify && free && !graph;
         let v = self.board.variant % 4;
         let guide = if active {
             let Pt(w, h) = hi.minus(lo);
@@ -178,7 +185,7 @@ impl Layout<'_> {
         };
         // Local reservations are preferences. Do not let distant fanout pull
         // the first IC against the edge of a regional placement window.
-        let escape = self.board.rules.escape;
+        let escape = self.board.rules.escape || graph;
         let r = &self.board.rules;
         let lane = 2 * (r.via + r.gap) + r.width;
         let bounds = Shape {
@@ -248,7 +255,25 @@ impl Layout<'_> {
                         }
                     }
                     if !targets.is_empty() {
-                        links.push((pin.at, targets))
+                        let w = if graph {
+                            graph::weight(self.board, name.as_ref().unwrap())
+                        } else {
+                            1
+                        };
+                        links.push((pin.at, targets, w))
+                    } else if graph {
+                        let future = pins
+                            .iter()
+                            .filter_map(|id| {
+                                let (owner, _) = id.split_once('.')?;
+                                (owner != p.id)
+                                    .then(|| self.hints.get(owner).copied())
+                                    .flatten()
+                            })
+                            .collect::<Vec<_>>();
+                        if !future.is_empty() {
+                            links.push((pin.at, future, 1));
+                        }
                     }
                 }
             }
@@ -267,7 +292,7 @@ impl Layout<'_> {
             let mut y0 = ceil(lo.1 - body.lo.1);
             let mut x1 = (hi.0 - body.hi.0).div_euclid(g);
             let mut y1 = (hi.1 - body.hi.1).div_euclid(g);
-            if self.board.rules.optimize {
+            if self.board.rules.optimize || graph {
                 for &(a, z, d) in &limits {
                     let radius = (d as f64).sqrt() as i32;
                     x0 = x0.max((z.0 - a.0 - radius).div_euclid(g));
@@ -301,11 +326,19 @@ impl Layout<'_> {
                         }
                         let score = links
                             .iter()
-                            .map(|(o, targets)| {
-                                targets.iter().map(|t| at.plus(*o).d2(*t)).min().unwrap()
+                            .map(|(o, targets, w)| {
+                                let from = at.plus(*o);
+                                targets
+                                    .iter()
+                                    .map(|&t| match &self.demand {
+                                        Some(d) => d.cost(from, t, *w),
+                                        None => from.d2(t),
+                                    })
+                                    .min()
+                                    .unwrap()
                             })
-                            .sum::<i64>();
-                        let preferred = if self.board.rules.optimize {
+                            .fold(0i64, i64::saturating_add);
+                        let preferred = if self.board.rules.optimize || graph {
                             limits
                                 .iter()
                                 .map(|(a, z, _)| at.plus(*a).d2(*z))
@@ -327,7 +360,11 @@ impl Layout<'_> {
                             0
                         };
                         let spread = self.targets.get(&p.id).map_or(0, |z| at.d2(*z) * 64);
-                        let mut key = (score + preferred + orient + spread, at.d2(center), at);
+                        let mut key = (
+                            score.saturating_add(preferred + orient + spread),
+                            at.d2(center),
+                            at,
+                        );
                         if escape {
                             // Non-negative additions allow pruning the costly clearance tests.
                             if best.is_some_and(|prev| prev <= key) {
@@ -338,12 +375,16 @@ impl Layout<'_> {
                                 .iter()
                                 .filter(|s| shape.too_close(**s, lane))
                                 .count();
+                            // A single adjacent partner does not form a bottleneck.
+                            let crowded = crowded.saturating_sub(usize::from(graph));
                             let blocked = blockers.iter().any(|s| {
                                 pads.iter()
                                     .any(|p| p.shape().shifted(at).too_close(*s, r.gap + r.width))
                             });
-                            key.0 += i64::from(lane).pow(2)
-                                * (4 * crowded as i64 + 512 * i64::from(blocked));
+                            key.0 = key.0.saturating_add(
+                                i64::from(lane).pow(2)
+                                    * (4 * crowded as i64 + 512 * i64::from(blocked)),
+                            );
                         }
                         if best.is_some_and(|prev| prev <= key) {
                             continue;
@@ -377,7 +418,7 @@ impl Layout<'_> {
         options.sort_unstable();
         let rank = if self.diversify && options.len() > 1 {
             self.diversify = false;
-            if self.guided {
+            if self.guided || graph {
                 0
             } else {
                 self.board.variant as usize % 4 % options.len()
@@ -500,6 +541,9 @@ impl Layout<'_> {
             return Err("E_LIMIT placement memory".into());
         }
         p.center = at;
+        if let Some(d) = &mut self.demand {
+            d.add(&pads);
+        }
         self.bodies.push((body.shifted(at), p.id.clone()));
         self.board.pads.extend(pads);
         self.board.parts.push(p);
@@ -595,7 +639,7 @@ pub fn solve(
             }
         });
     }
-    let hints = parts
+    let mut hints = parts
         .iter()
         .filter_map(|(p, s)| match *s {
             Placement::Auto(Some((a, z)), _) => {
@@ -605,7 +649,12 @@ pub fn solve(
             _ => None,
         })
         .collect();
+    let demand = b.rules.graph.then(|| {
+        graph::plan(b, &mut parts, wiring, &locks, &mut hints);
+        graph::Demand::new(b, wiring)
+    });
     let mut layout = Layout {
+        demand,
         hints,
         targets,
         guided: b.rules.optimize && profile != Profile::Classic,
@@ -617,7 +666,7 @@ pub fn solve(
         diversify: true,
     };
     let mut incident = std::collections::BTreeMap::<&str, Vec<usize>>::new();
-    if parts.len() > 256 {
+    if parts.len() > 256 || layout.board.rules.graph {
         for (i, (_, pins, _)) in wiring.iter().enumerate() {
             for pin in pins {
                 if let Some((id, _)) = pin.split_once('.') {
@@ -630,10 +679,13 @@ pub fn solve(
         }
     }
     let pair_search = layout.pair_guide
+        && !layout.board.rules.graph
         && wiring.iter().any(|(n, _, _)| {
             n.as_ref()
                 .is_some_and(|n| layout.board.constraints.partner(n).is_some())
         });
+    // Removed pose overrides must remain immutable even during later recovery.
+    let frozen = locks.keys().cloned().collect();
     for (mut p, mut pose) in parts {
         layout.board.poses.insert(p.id.clone(), pose.clone());
         if let Some((at, rot)) = locks.remove(&p.id) {
@@ -644,16 +696,30 @@ pub fn solve(
             p.rot = rot;
             pose = Placement::Fixed(at);
         }
-        if !incident.is_empty() && !pair_search {
-            let local = incident
+        let local;
+        let edges = if !incident.is_empty() && !pair_search {
+            local = incident
                 .get(p.id.as_str())
                 .into_iter()
                 .flatten()
                 .map(|&i| wiring[i].clone())
                 .collect::<Vec<_>>();
-            layout.place(p, pose, &local)?
+            &local[..]
         } else {
-            layout.place(p, pose, wiring)?
+            wiring
+        };
+        if profile == Profile::Coupled
+            && (layout.board.rules.optimize || layout.board.rules.graph)
+            && !matches!(pose, Placement::Fixed(..))
+        {
+            if let Err(err) = layout.place(p.clone(), pose.clone(), edges)
+                && (!(err.starts_with("E_AUTO ") || err.starts_with("E_NEAR "))
+                    || !layout.repair(&p, &pose, wiring, &frozen)?)
+            {
+                return Err(err);
+            }
+        } else {
+            layout.place(p, pose, edges)?
         }
     }
     if !locks.is_empty() {

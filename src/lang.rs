@@ -123,6 +123,7 @@ fn parse_rules(s: &str) -> Res<Rules> {
             }
             "cluster" if v == "bypass" => r.clustered = true,
             "placement" if v == "escape" => r.escape = true,
+            "placement" if v == "graph" => r.graph = true,
             "strategy" => {
                 r.optimize = match v {
                     "balanced" => true,

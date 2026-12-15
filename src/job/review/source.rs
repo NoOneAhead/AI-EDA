@@ -391,6 +391,8 @@ fn board(p: &mut Project, solve: bool) -> Res<()> {
     let mut rule = json!({"width":r.width,"grid":r.grid,"gap":r.gap,"edge":r.edge,"via":r.via,"drill":r.drill,"configuration":configuration,"variant":b.variant});
     if r.escape {
         rule["placement"] = json!("escape");
+    } else if r.graph {
+        rule["placement"] = json!("graph");
     }
     p.row("rule/routing", rule);
     for (k, x) in obj(&p.fields) {
