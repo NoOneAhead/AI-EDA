@@ -8,6 +8,7 @@ struct Corner {
     // Positive means copper recession at each edge, so total width drops by 2e.
     etch_um: i32,
     dielectric_scale: f64,
+    mesh_um: Option<f64>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -45,8 +46,9 @@ fn spans(b: &Board, c: &Pair, rails: [&Run; 2]) -> Res<Vec<LayerSpan>> {
         }
         let [x, y] = &portions;
         let paired = coupled(x, y, c.pitch).min(coupled(y, x, c.pitch)) as f64;
-        let first = layer.min(c.reference);
-        let last = layer.max(c.reference);
+        let reference = b.reference(&b.d.ground, layer).unwrap_or(c.reference);
+        let first = layer.min(reference);
+        let last = layer.max(reference);
         require(
             (first + 1..last).all(|l| !b.d.planes.contains_key(&l)),
             "intervening reference plane",
@@ -92,8 +94,9 @@ fn section(
     l: usize,
     x: &Corner,
 ) -> Res<(f64, f64, f64, Value)> {
-    let a = l.min(c.reference);
-    let z = l.max(c.reference);
+    let reference = b.reference(&b.d.ground, l).unwrap_or(c.reference);
+    let a = l.min(reference);
+    let z = l.max(reference);
     let h = b.d.dielectric[a - 1..z - 1].iter().sum::<i32>() as f64 * x.dielectric_scale
         + b.d.copper[a..z - 1].iter().sum::<i32>() as f64;
     let width = b.d.line - 2 * x.etch_um;
@@ -103,6 +106,9 @@ fn section(
         "etched geometry",
     )?;
     let mut q = json!({"op":"impedance","level":3,"er":x.er,"width_um":width,"height_um":h,"copper_um":b.d.copper[l-1]});
+    if let Some(mesh) = x.mesh_um {
+        q["mesh_um"] = json!(mesh)
+    }
     let single = cache.request(None, &q)?;
     q["gap_um"] = json!(gap);
     let pair = cache.request(None, &q)?;
@@ -120,7 +126,7 @@ fn section(
         )
         .filter_map(|r| r["residual_inf"].as_f64())
         .fold(0.0_f64, f64::max);
-    let view = json!({"layer":l,"section":q,"diff_ohm":zd,"odd_s_m":odd,"single_s_m":free,
+    let view = json!({"layer":l,"reference_layer":reference,"section":q,"diff_ohm":zd,"odd_s_m":odd,"single_s_m":free,
         "mesh_um":pair["mesh_um"],"field_residual_inf":residual,"odd_ohm":pair["metrics"]["odd_ohm"],"even_ohm":pair["metrics"]["even_ohm"]});
     Ok((zd, odd, free, view))
 }
@@ -141,7 +147,8 @@ pub(super) fn validate(q: &Value, etch: i32, count: usize) -> Res<()> {
         require(
             (1.0..=40.).contains(&x.er)
                 && x.dielectric_scale > 0.
-                && x.etch_um.unsigned_abs() <= etch as u32,
+                && x.etch_um.unsigned_abs() <= etch as u32
+                && x.mesh_um.is_none_or(|m| (1.0..=50.).contains(&m)),
             "link corner or process etch bound",
         )?;
     }
@@ -180,7 +187,8 @@ pub(crate) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
         let mut blocked = Set::new();
         for j in 0..2 {
             for &(_, _, l) in &run(j)?.lines {
-                for k in l.min(c.reference) + 1..l.max(c.reference) {
+                let reference = b.reference(&b.d.ground, l).unwrap_or(c.reference);
+                for k in l.min(reference) + 1..l.max(reference) {
                     if b.d.planes.contains_key(&k) {
                         blocked.insert(k);
                     }

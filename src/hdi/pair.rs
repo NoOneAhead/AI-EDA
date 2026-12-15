@@ -20,6 +20,8 @@ pub struct Pair {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_stub_um: Option<i32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stub_skew_um: Option<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub via_pitch_um: Option<i32>,
 }
 impl Pair {
@@ -45,6 +47,10 @@ pub fn validate(b: &Board) -> Res<()> {
                     })
                     && !b.d.probes.contains(k)
                     && b.plane(k).is_none()
+            }) && c.stub_skew_um.is_none_or(|max| {
+                (0..=50000).contains(&max)
+                    && c.max_stub_um.is_some()
+                    && c.nets.iter().all(|k| b.nets[k].len() == 3)
             }) && c.pins[0][0] != c.pins[1][0]
                 && c.pins[0][1] != c.pins[1][1]
                 && between(c.pitch)
@@ -172,7 +178,8 @@ fn check(b: &Board, c: &Pair, r: [&Run; 2], all: &[Run]) -> V {
                         .filter(|s| s.net != v.net && s.net != b.d.ground)
                         .flat_map(|s| &s.vias)
                         .all(|u| {
-                            !u.layers().contains(&c.reference)
+                            !u.layers()
+                                .contains(&b.reference(&b.d.ground, l).unwrap_or(c.reference))
                                 || !line.touches(Shape::circle(u.at, u.anti))
                         }),
                 "pair reference",

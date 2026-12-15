@@ -1,5 +1,6 @@
 //! Reduced DC and thermal networks. Sheet potentials are relative to the source tap.
 use super::*;
+pub(super) mod bus;
 pub(super) mod rail;
 mod sheet;
 use sheet::HeatModel;
@@ -21,7 +22,7 @@ fn used(b: &Board, r: &Run, v: &Via) -> (usize, usize) {
     let at = Shape::circle(v.at, v.land);
     let mut ends = vec![];
     for l in v.layers() {
-        if b.plane(&r.net) == Some(l)
+        if b.d.planes.get(&l) == Some(&r.net)
             || b.nets[&r.net]
                 .iter()
                 .any(|&i| b.pins[i].l == l && b.pins[i].shape().touches(at))
@@ -46,7 +47,9 @@ pub fn risk(b: &Board, runs: &[Run]) -> (usize, usize, i64) {
     let mut interruptions = 0;
     let mut distant = 0;
     let mut stub = 0;
-    let g = b.plane(&b.d.ground);
+    let g = (1..=b.n())
+        .map(|l| b.reference(&b.d.ground, l))
+        .collect::<Vec<_>>();
     let returns = runs.iter().find(|r| r.net == b.d.ground);
     for r in runs.iter().filter(|r| b.plane(&r.net).is_none()) {
         for v in &r.vias {
@@ -60,8 +63,8 @@ pub fn risk(b: &Board, runs: &[Run]) -> (usize, usize, i64) {
                 distant += 1
             }
         }
-        if let Some(l) = g {
-            for &(a, z, _) in &r.lines {
+        for &(a, z, layer) in &r.lines {
+            if let Some(l) = g[layer - 1] {
                 let s = Shape::stroke(a, z, b.d.line);
                 if runs
                     .iter()
@@ -113,7 +116,7 @@ pub fn report(b: &Board, runs: &[Run]) -> Value {
  let metrics=|k:&str|runs.iter().find(|r|r.net==k).map(|r|json!({"xy_um":r.length(),"via":r.vias.len(),"layers":r.lines.iter().map(|t|t.2).collect::<Set<_>>()}));
  json!({"nets":[p,m],"max_skew_um":limit,"paths":[metrics(p),metrics(m)]})
  }).collect();
-    json!({"barrels":data,"passives":loops,"pairs":pairs,"risk_counts":risk(b,runs),"ground_reference":b.plane(&b.d.ground),"limits":"L0 projection includes own antipads. 1.5 mm screening radius. No impedance qualification."})
+    json!({"barrels":data,"passives":loops,"pairs":pairs,"risk_counts":risk(b,runs),"ground_reference":b.plane(&b.d.ground),"ground_layers":b.planes_for(&b.d.ground),"limits":"L0 projection includes own antipads. 1.5 mm screening radius. No impedance qualification."})
 }
 
 #[derive(Deserialize)]
@@ -169,6 +172,10 @@ fn thermal_step(
             .find(|p| p.id == k)
             .ok_or_else(|| format!("E_PORT {k}"))
     };
+    require(
+        c.loads.is_empty() || b.d.planes.values().collect::<Set<_>>().len() == b.d.planes.len(),
+        "duplicate net planes require rail_audit with physical terminals",
+    )?;
     let mut demand = Map::new();
     for (a, z, i) in &c.loads {
         require(

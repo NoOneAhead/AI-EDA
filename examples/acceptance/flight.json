@@ -1,0 +1,53 @@
+{
+  "op": "ddr_explore",
+  "design": {
+    "op": "ddr_controller",
+    "size_um": [
+      100000,
+      70000
+    ],
+    "layers": 8,
+    "supply_v": 5,
+    "input_tolerance": 0.05,
+    "bus_bits": 16,
+    "minimum_mib": 128,
+    "mtps": 800,
+    "ck_ohm": 100,
+    "se_ohm": 50,
+    "impedance_tolerance": 0.1,
+    "max_byte_skew_ps": 25,
+    "debug": "jtag",
+    "boot": "uart0",
+    "stage": "place",
+    "detail": true,
+    "coupon": "lane",
+    "stack": "dual_ground"
+  },
+  "link": {
+    "basis": "Uncalibrated screening. Three correlated corners only.",
+    "corners": [
+      {
+        "er": 4.1,
+        "dielectric_scale": 1,
+        "etch_um": 0
+      },
+      {
+        "er": 4.25,
+        "dielectric_scale": 0.96,
+        "etch_um": -1
+      },
+      {
+        "er": 3.95,
+        "dielectric_scale": 1.04,
+        "etch_um": 1
+      }
+    ],
+    "min_ohm": 90,
+    "max_ohm": 110,
+    "max_delay_ps": 300,
+    "max_skew_ps": 25,
+    "full_trunk": true
+  },
+  "board_limit": 1500000,
+  "attempts": 2
+}

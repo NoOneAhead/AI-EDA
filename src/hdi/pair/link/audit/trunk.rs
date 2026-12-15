@@ -170,10 +170,11 @@ impl Trunk {
             if v.references.contains_key(&l) {
                 continue;
             }
-            if l.abs_diff(c.reference) == 1 {
-                v.references.insert(l, c.reference);
+            let reference = b.reference(&b.d.ground, l).unwrap_or(c.reference);
+            if l.abs_diff(reference) == 1 {
+                v.references.insert(l, reference);
                 v.evidence
-                    .push(json!({"signal_layer":l,"reference_layer":c.reference,"kind":"plane"}));
+                    .push(json!({"signal_layer":l,"reference_layer":reference,"kind":"plane"}));
                 continue;
             }
             let adj = if l == 1 { 2 } else { l - 1 };
@@ -181,9 +182,9 @@ impl Trunk {
                 v.references.insert(l, adj);
                 v.evidence.push(row);
             } else {
-                v.references.insert(l, c.reference);
+                v.references.insert(l, reference);
                 v.unsupported.insert("unverified_return");
-                v.evidence.push(json!({"signal_layer":l,"reference_layer":c.reference,"kind":"remote_estimate","unverified_layer":adj}));
+                v.evidence.push(json!({"signal_layer":l,"reference_layer":reference,"kind":"remote_estimate","unverified_layer":adj}));
             }
         }
         Ok(v)
@@ -219,6 +220,9 @@ impl Trunk {
             let mut q = json!({"op":"impedance","level":3,"width_um":width,"copper_um":b.d.copper[layer-1],"height_um":h,"er":x.er});
             if pitch > 0 {
                 q["gap_um"] = json!(pitch - width);
+            }
+            if let Some(mesh) = x.mesh_um {
+                q["mesh_um"] = json!(mesh)
             }
             let result = cache.request(None, &q)?;
             let value = if pitch == 0 {

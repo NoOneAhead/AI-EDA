@@ -7,6 +7,7 @@ pub(crate) mod board;
 mod brief;
 mod buck;
 mod can485;
+mod ddr;
 mod dft;
 mod fabrication;
 mod pair;
@@ -105,6 +106,14 @@ pub fn cli(arg: &str, out: Option<&Path>) -> V {
 }
 pub fn query(q: &Value, out: Option<&Path>) -> V {
     let op = q["op"].as_str().unwrap_or("solve");
+    if op == "ddr_explore" {
+        require(out.is_none(), "exploration cannot write CAM")?;
+        return ddr::explore::run(q);
+    }
+    if op == "bus_audit" {
+        require(out.is_none(), "bus audit has no CAM")?;
+        return physics::bus::run(q);
+    }
     if op == "buck_layout" {
         return buck::run(q, out);
     }
@@ -131,6 +140,13 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
     }
     if op == "bga_controller" {
         return bga::run(q, out);
+    }
+    if op == "ddr_controller" {
+        require(
+            out.is_none(),
+            "DDR controller requires cold route review before export",
+        )?;
+        return ddr::run(q);
     }
     if op == "analog_capture" {
         return analog::run(q, out);
@@ -237,8 +253,8 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
             .any(|c| c.max_stub_um.is_some() || c.via_pitch_um.is_some())
     {
         require(
-            q["solver"] == "link",
-            "stub or via spread routing needs solver=link",
+            q["solver"] == "link" || (q["solver"] == "bus" && op == "solve"),
+            "stub or via spread routing needs solver=link or bus",
         )?;
     }
     if let Some(link) = q.get("link") {
@@ -270,8 +286,9 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
                 && q["basis"].as_str().is_some_and(|k| !k.is_empty()),
             "material and outer layer",
         )?;
-        let a = l.min(c.reference);
-        let z = l.max(c.reference);
+        let reference = b.reference(&b.d.ground, l).unwrap_or(c.reference);
+        let a = l.min(reference);
+        let z = l.max(reference);
         require(
             (a + 1..z).all(|i| !b.d.planes.contains_key(&i)),
             "intervening plane",

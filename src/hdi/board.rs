@@ -288,6 +288,7 @@ pub struct Board {
     pub pins: Vec<Pin>,
     pub nets: Map<String, Vec<usize>>,
     pub bodies: Vec<(Shape, usize)>,
+    pub routing_keepout: Vec<(std::ops::Range<usize>, Shape)>,
     pub holes: Vec<(Pt, i32)>,
     pub key: String,
 }
@@ -326,13 +327,13 @@ impl Board {
                 && d.size.1 >= 2000
                 && !d.parts.is_empty()
                 && d.parts.len() <= 2000
-                && d.planes.keys().all(|&l| 1 < l && l < n)
-                && d.planes.values().collect::<Set<_>>().len() == d.planes.len(),
+                && d.planes.keys().all(|&l| 1 < l && l < n),
             "board or planes",
         )?;
         let mut nets: Map<String, Vec<usize>> = Map::new();
         let mut pins = Vec::new();
         let mut bodies = Vec::new();
+        let mut routing_keepout = Vec::new();
         let mut ids = Set::new();
         for part in &d.parts {
             let (body, pp) = part.map(lib, n, true)?;
@@ -350,15 +351,39 @@ impl Board {
                 "courtyard, height or duplicate",
             )?;
             bodies.push((body, face));
+            let first = pins.len();
             for p in pp.into_iter().filter(|p| p.land.is_some()) {
                 if !p.net.is_empty() {
                     nets.entry(p.net.clone()).or_default().push(pins.len())
                 }
                 pins.push(p)
             }
+            if let Some(&size) = d.rules.routing_keepout.get(&part.id) {
+                require(
+                    between(size.0) && between(size.1),
+                    "routing keepout dimensions",
+                )?;
+                let span = if part.rot % 180 == 0 {
+                    size
+                } else {
+                    Pt(size.1, size.0)
+                };
+                let window = Shape::rect(part.at, span);
+                require(window.inside(d.size, 0), "routing keepout outside board")?;
+                routing_keepout.push((first..pins.len(), window));
+            }
         }
         require(pins.len() <= 12000, "geometry limit")?;
         let holes = arrange::drills(&d, &bodies)?;
+        require(
+            routing_keepout.len() == d.rules.routing_keepout.len()
+                && routing_keepout.iter().all(|(_, w)| {
+                    holes
+                        .iter()
+                        .all(|&(p, dia)| !w.touches(Shape::circle(p, dia)))
+                }),
+            "routing keepout owner or hole",
+        )?;
         for (name, ix) in &nets {
             let count = |role: &str| ix.iter().filter(|&&i| pins[i].role == role).count();
             require(
@@ -391,6 +416,7 @@ impl Board {
             pins,
             nets,
             bodies,
+            routing_keepout,
             holes,
             key,
         };
@@ -407,6 +433,34 @@ impl Board {
         b.constraints(lib)?;
         World::new(&b)?;
         Ok(b)
+    }
+    pub fn planes_for(&self, k: &str) -> Vec<usize> {
+        self.d
+            .planes
+            .iter()
+            .filter_map(|(&l, net)| (net == k).then_some(l))
+            .collect()
+    }
+    // Distance is between copper centrelines in half micrometres. Ties use
+    // the lower layer number. Nearest reference is geometric, not a field solution.
+    pub fn reference(&self, k: &str, layer: usize) -> Option<usize> {
+        let z = |l: usize| {
+            self.d.copper[..l - 1]
+                .iter()
+                .chain(&self.d.dielectric[..l - 1])
+                .sum::<i32>()
+                * 2
+                + self.d.copper[l - 1]
+        };
+        if !(1..=self.n()).contains(&layer) {
+            return None;
+        }
+        let target = z(layer);
+        self.d
+            .planes
+            .iter()
+            .filter_map(|(&l, net)| (net == k).then_some(l))
+            .min_by_key(|&l| target.abs_diff(z(l)))
     }
     pub fn plane(&self, k: &str) -> Option<usize> {
         self.d.planes.iter().find(|(_, s)| *s == k).map(|(&l, _)| l)
@@ -466,7 +520,7 @@ impl<'a> World<'a> {
             let a = p.land.as_ref().unwrap();
             let m = a.shape(p.at, a.mask);
             require(
-                w.clear("", p.shape(), p.l)
+                w.clear_site("", p.shape(), p.l, Some(i))
                     && w.near(m, p.l, b.proc.mask_bridge)
                         .all(|(_, o)| o.mask.is_none_or(|u| !m.too_close(u, b.proc.mask_bridge))),
                 &format!("pad/bridge {}", p.id),
@@ -498,9 +552,12 @@ impl<'a> World<'a> {
             .map(|&i| (i, &self.marks[i]))
     }
     pub fn clear(&self, k: &str, s: Shape, l: usize) -> bool {
+        self.clear_site(k, s, l, None)
+    }
+    fn clear_site(&self, k: &str, s: Shape, l: usize, pad: Option<usize>) -> bool {
         let d = &self.b.d;
         s.inside(d.size, 300)
-            && !self.b.no_trace(s, l)
+            && !self.b.no_trace(s, l, pad)
             && self
                 .b
                 .holes
@@ -711,26 +768,49 @@ impl Board {
         let mut open = Set::new();
         for (i, m) in w.marks.iter().enumerate().filter(|(_, m)| !m.k.is_empty()) {
             let root = u.root(i);
-            if roots.insert(&m.k, root).is_some_and(|j| j != root)
-                || !seen.contains(&m.k)
-                || self.plane(&m.k).is_some_and(|l| !planes.contains_key(&l))
-            {
+            if roots.insert(&m.k, root).is_some_and(|j| j != root) || !seen.contains(&m.k) {
                 open.insert(m.k.clone());
             }
         }
-        for (a, z, max) in &self.d.pairs {
-            let len = |k: &str| {
-                runs.iter().find(|r| r.net == k).map(|r| {
-                    r.length() + r.vias.iter().map(|v| i64::from(self.depth(v))).sum::<i64>()
-                })
-            };
-            if let (Some(p), Some(q)) = (len(a), len(z))
-                && p.abs_diff(q) > *max as u64
-            {
-                open.insert(a.clone());
-                open.insert(z.clone());
+        // Pins and vias are joined by physical spans above. Unused layers
+        // must not become connected by equality of net labels.
+        for (&l, k) in &self.d.planes {
+            if !planes.contains_key(&l) {
+                open.insert(k.clone());
             }
         }
+        let mut lengths = Map::new();
+        let mut mismatched = Set::new();
+        for (a, z, max) in &self.d.pairs {
+            let mut len = |k: &str| -> Res<Option<f64>> {
+                if let Some(&n) = lengths.get(k) {
+                    return Ok(Some(n));
+                }
+                let Some(r) = runs.iter().find(|r| r.net == k) else {
+                    return Ok(None);
+                };
+                if open.contains(k) {
+                    return Ok(None);
+                }
+                let n = if self.nets[k].len() == 2 && r.probe.is_none() {
+                    self.flight_length(r)?
+                } else {
+                    // Preserve the legacy aggregate copper constraint on
+                    // trees and probe coupons, outside two-terminal timing.
+                    (r.length() + r.vias.iter().map(|v| i64::from(self.depth(v))).sum::<i64>())
+                        as f64
+                };
+                lengths.insert(k.to_owned(), n);
+                Ok(Some(n))
+            };
+            if let (Some(p), Some(q)) = (len(a)?, len(z)?)
+                && (p - q).abs() > f64::from(*max) + 1e-8
+            {
+                mismatched.insert(a.clone());
+                mismatched.insert(z.clone());
+            }
+        }
+        open.extend(mismatched);
         pair::review(self, runs)?;
         Ok(open.into_iter().collect())
     }

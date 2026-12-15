@@ -82,7 +82,9 @@ pub(super) fn assemble(
     let mut tests = 0;
     let mut cuts = vec![];
     let mut pads = vec![];
-    let mut next = g.node.len();
+    // Previous sheets allocate unnamed cell nodes outside the coordinate
+    // map. Do not alias them when allocating the next plane of this net.
+    let mut next = g.node.len().max(g.mesh_nodes);
     for i in 0..count {
         let x = (i % m.nx) as i32 * h;
         let y = (i / m.nx) as i32 * h;

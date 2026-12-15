@@ -162,12 +162,21 @@ pub(super) fn check_stubs(b: &Board, c: &Pair, r: [&Run; 2], all: &[Run]) -> V {
                         .filter(|v| v.net != run.net && v.net != b.d.ground)
                         .flat_map(|v| &v.vias)
                         .all(|v| {
-                            !v.layers().contains(&c.reference)
+                            !v.layers()
+                                .contains(&b.reference(&b.d.ground, l).unwrap_or(c.reference))
                                 || !shape.touches(Shape::circle(v.at, v.anti))
                         }),
                 "stub reference",
             )?;
         }
+    }
+    if let Some(max) = c.stub_skew_um {
+        let delta = p.stub_um.abs_diff(n.stub_um);
+        require(
+            p.stubs.len() == 1 && n.stubs.len() == 1 && delta <= max as u64,
+            "pair tail skew",
+        )?;
+        row["stub_skew_um"] = json!(delta);
     }
     row["stub_returns"] = json!(tap::returns(b, c, all, [&p, &n])?);
     row["stub_um"] = json!([p.stub_um, n.stub_um]);

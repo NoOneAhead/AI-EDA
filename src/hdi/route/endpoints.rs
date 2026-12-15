@@ -1,13 +1,16 @@
 //! Fixed-endpoint escape. Reserve access for every terminal before laying
 //! trunks. All destinations come from the actual pin assignment.
 use super::*;
+pub(super) mod bus;
 mod exchange;
 mod perimeter;
 
 struct Meter {
     perimeter: perimeter::Counters,
     allow_exterior: bool,
+    layers: Option<Set<usize>>,
     profile: Profile,
+    channel: bool,
     cap: usize,
     work: usize,
     per_net: usize,
@@ -169,12 +172,22 @@ fn breakout(
     None
 }
 
-fn reserve(b: &Board, m: &mut Meter, failed: &mut Map<String, String>) -> Res<Map<usize, Run>> {
+fn reserve(
+    b: &Board,
+    m: &mut Meter,
+    failed: &mut Map<String, String>,
+    fixed: &[Run],
+    reserved: &Set<String>,
+) -> Res<Map<usize, Run>> {
     let channel = m.allow_exterior && b.d.strategy == "channel";
-    let mut fans = fanout(b, true)?;
+    let mut fans = if m.channel {
+        bus::channel_taps(b, m, fixed, reserved)?
+    } else {
+        fanout_around(b, true, fixed, reserved)?
+    };
     let internal = m.profile == Profile::Balanced;
     let mut ids = (0..b.pins.len())
-        .filter(|&i| !b.pins[i].net.is_empty())
+        .filter(|&i| !b.pins[i].net.is_empty() && !reserved.contains(&b.pins[i].net))
         .collect::<Vec<_>>();
     ids.sort_by_key(|&i| {
         let p = &b.pins[i];
@@ -185,7 +198,10 @@ fn reserve(b: &Board, m: &mut Meter, failed: &mut Map<String, String>) -> Res<Ma
             p.at,
         )
     });
-    let mut w = build(b, &[], &fans)?;
+    let mut w = replay(b, fixed)?;
+    for f in fans.values() {
+        w.insert(f)?;
+    }
     for i in ids {
         let p = &b.pins[i];
         let k = &p.net;
@@ -224,6 +240,11 @@ fn reserve(b: &Board, m: &mut Meter, failed: &mut Map<String, String>) -> Res<Ma
                 result = breakout(&w, p, tip.vias.first(), &mut remaining, channel, internal);
                 fans.insert(i, tip);
             }
+        }
+        // A nearby existing stitching barrel can be the only legal exit
+        // for a pad surrounded by a dense coupled launch.
+        if result.is_none() && !fixed.is_empty() && b.plane(k).is_some() {
+            result = bus::share(&w, p, &mut remaining);
         }
         m.spend(k, quota - remaining);
         let Some(r) = result else {
@@ -476,6 +497,7 @@ fn trunks(
     mut runs: Vec<Run>,
     priority: &[String],
     round: usize,
+    focus: bool,
 ) -> Res<(Vec<Run>, Obstacles)> {
     let mut w = build(b, &runs, fans)?;
     let mut obstacles = Obstacles::new();
@@ -484,14 +506,16 @@ fn trunks(
         .nets
         .keys()
         .filter(|k| {
-            b.nets[*k].iter().all(|i| {
-                fans.get(i)
-                    .and_then(|f| f.vias.last())
-                    .is_some_and(|v| v.drill == Drill::Through)
-            })
+            (!focus || priority.contains(k) || b.plane(k).is_some())
+                && b.nets[*k].iter().all(|i| {
+                    fans.get(i).is_some_and(|f| {
+                        f.vias.last().is_some_and(|v| v.drill == Drill::Through)
+                            || (b.plane(k).is_some() && !f.lines.is_empty())
+                    })
+                })
         })
         .collect::<Vec<_>>();
-    let tap = |i: usize| fans[&i].vias.last().unwrap().at;
+    let tap = |i: usize| fans[&i].vias.last().map_or(b.pins[i].at, |v| v.at);
     order.sort_by_key(|&k| {
         let v = &b.nets[k];
         let span = v.iter().map(|&i| tap(i).taxicab(tap(v[0]))).max().unwrap();
@@ -507,7 +531,7 @@ fn trunks(
             } else {
                 0
             }),
-            span,
+            if focus { -span } else { span },
         )
     });
     let mut used = vec![0_i64; b.n() + 1];
@@ -545,11 +569,29 @@ fn trunks(
                 let src = tap(pair.1);
                 let dst = unvisited.remove(pair.2);
                 let mut layers = (1..=b.n())
-                    .filter(|i| !b.d.planes.contains_key(i))
+                    .filter(|i| {
+                        !b.d.planes.contains_key(i)
+                            && m.layers.as_ref().is_none_or(|allowed| allowed.contains(i))
+                    })
                     .collect::<Vec<_>>();
-                layers.sort_by_key(|&i| (used[i], i == 1 || i == b.n()));
+                layers.sort_by_key(|&i| {
+                    (
+                        focus && i == b.n(),
+                        focus && i == 1,
+                        used[i],
+                        focus
+                            && b.reference(&b.d.ground, i)
+                                .is_none_or(|g| g.abs_diff(i) > 1),
+                        i == 1 || i == b.n(),
+                    )
+                });
                 let mut step = None;
-                if round > 0 && v.len() == 2 && priority.contains(k) {
+                if round > 0
+                    && v.len() == 2
+                    && priority.contains(k)
+                    && m.layers.is_none()
+                    && (b.d.coupled.is_empty() || b.d.pairs.is_empty())
+                {
                     step = perimeter::join(&w, k, src, tap(dst), m, true);
                     if let Some(run) = &step {
                         for &(u, v, l) in &run.lines {
@@ -572,6 +614,8 @@ fn trunks(
                     2
                 };
                 let local = m.left(k) - reserve;
+                let rank = m.channel && focus && v.len() == 2;
+                let mut shortest = None;
                 for l in layers {
                     if step.is_some() {
                         break;
@@ -591,10 +635,28 @@ fn trunks(
                     let result = connect(&w, k, a, z, l, &mut remaining, &mut denied);
                     m.spend(k, quota - remaining);
                     if let Some(r) = result {
+                        if !b.d.coupled.is_empty() && !b.d.pairs.is_empty() && v.len() == 2 {
+                            let mut trial = route.clone();
+                            trial.lines.extend(&r.lines);
+                            let Ok(distance) = b.flight_length(&trial) else {
+                                continue;
+                            };
+                            if rank {
+                                let key = (distance.round() as i64, used[l], l);
+                                if shortest.as_ref().is_none_or(|(best, _)| key < *best) {
+                                    shortest = Some((key, r));
+                                }
+                                continue;
+                            }
+                        }
                         used[l] += r.length();
                         step = Some(r);
                         break;
                     }
+                }
+                if let Some(((_, _, l), r)) = shortest {
+                    used[l] += r.length();
+                    step = Some(r);
                 }
                 let Some(r) = step else {
                     ok = false;
@@ -653,16 +715,18 @@ fn engine(
     let mut m = Meter {
         perimeter: perimeter::Counters::default(),
         allow_exterior,
+        layers: None,
         profile,
+        channel: false,
         cap: (b.nets.len() * per_net).min(limit.unwrap_or(usize::MAX)),
         work: 0,
         per_net,
         spent: Map::new(),
     };
     let mut failed = Map::new();
-    let fans = reserve(b, &mut m, &mut failed)?;
+    let fans = reserve(b, &mut m, &mut failed, &[], &Set::new())?;
     let access = m.work;
-    let (mut runs, mut denied) = trunks(b, &mut m, &fans, vec![], &[], 0)?;
+    let (mut runs, mut denied) = trunks(b, &mut m, &fans, vec![], &[], 0, false)?;
     let mut open = b.verify(&runs)?;
     let mut rounds = vec![json!({"open":open,"expanded":m.work})];
     let mut wins = 0;
@@ -758,7 +822,7 @@ fn engine(
             .filter(|r| !selected.contains(&r.net))
             .cloned()
             .collect();
-        let (mut cand, mut reason) = trunks(b, &mut m, &fans, keep, &open, round)?;
+        let (mut cand, mut reason) = trunks(b, &mut m, &fans, keep, &open, round, false)?;
         bridge_open(&mut cand, &mut reason, &mut m)?;
         let missing = b.verify(&cand)?;
         let improved = missing.len() < open.len();

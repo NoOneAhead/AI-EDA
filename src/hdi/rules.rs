@@ -11,6 +11,10 @@ pub struct Rules {
     pub rotation: Map<String, Vec<i32>>,
     pub window: Map<String, (Pt, Pt)>,
     pub exclusion: Vec<(usize, Pt, Pt)>,
+    /// Width/height around a package's origin, before face/rotation transforms.
+    /// Blocks traces, pads, probes and holes through all signal layers.
+    #[serde(skip_serializing_if = "Map::is_empty")]
+    pub routing_keepout: Map<String, Pt>,
     pub no_body: Vec<(usize, Pt, Pt, i32)>,
     pub distance: Vec<(String, String, i32, i32)>,
     pub clearance: Map<String, i32>,
@@ -26,6 +30,7 @@ impl Rules {
             && self.rotation.is_empty()
             && self.window.is_empty()
             && self.exclusion.is_empty()
+            && self.routing_keepout.is_empty()
             && self.no_body.is_empty()
             && self.distance.is_empty()
             && self.clearance.is_empty()
@@ -41,12 +46,24 @@ impl Board {
     pub fn spacing(&self, k: &str) -> i32 {
         *self.d.rules.clearance.get(k).unwrap_or(&self.d.gap)
     }
-    pub fn no_trace(&self, s: Shape, l: usize) -> bool {
+    pub fn no_trace(&self, s: Shape, l: usize, pad: Option<usize>) -> bool {
         self.d
             .rules
             .exclusion
             .iter()
             .any(|&(i, p, size)| i == l && s.touches(block(p, size)))
+            || self.routing_keepout.iter().any(|(owner, w)| {
+                // Only a rectangular land on the owning part may terminate
+                // exactly at the boundary. The exception never extends to
+                // an attached trace, drilled hole, probe or another part.
+                let adjacent = pad.is_some_and(|i| owner.contains(&i))
+                    && s.radius == 0
+                    && (s.hi.0 <= w.lo.0
+                        || s.hi.1 <= w.lo.1
+                        || s.lo.0 >= w.hi.0
+                        || s.lo.1 >= w.hi.1);
+                !adjacent && s.touches(*w)
+            })
     }
     pub fn constraints(&self, lib: &Value) -> Res<()> {
         let d = &self.d;

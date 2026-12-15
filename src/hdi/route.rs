@@ -244,7 +244,15 @@ fn assign(
     false
 }
 fn fanout(b: &Board, align: bool) -> Res<Map<usize, Run>> {
-    let mut w = World::new(b)?;
+    fanout_around(b, align, &[], &Set::new())
+}
+fn fanout_around(
+    b: &Board,
+    align: bool,
+    fixed: &[Run],
+    reserved: &Set<String>,
+) -> Res<Map<usize, Run>> {
+    let mut w = replay(b, fixed)?;
     let mut result = Map::new();
     for (body, face) in &b.bodies {
         let ids: Vec<_> = b
@@ -298,10 +306,12 @@ fn fanout(b: &Board, align: bool) -> Res<Map<usize, Run>> {
                 x
             };
             if p.net.is_empty()
-                || ox == minx
-                || y == miny
-                || (ox - maxx).abs() <= if lattice { py / 8 } else { 0 }
-                || y == maxy
+                || reserved.contains(&p.net)
+                || (reserved.is_empty()
+                    && (ox == minx
+                        || y == miny
+                        || (ox - maxx).abs() <= if lattice { py / 8 } else { 0 }
+                        || y == maxy))
             {
                 continue;
             }
@@ -365,7 +375,7 @@ fn fanout(b: &Board, align: bool) -> Res<Map<usize, Run>> {
             if w.insert(&r).is_ok() {
                 result.insert(i, r);
             } else {
-                w = World::new(b)?;
+                w = replay(b, fixed)?;
                 for f in result.values() {
                     w.insert(f)?
                 }
@@ -612,11 +622,15 @@ pub(super) fn execute(q: &Value, b: Board, lib: &Value, out: Option<&Path>) -> V
     require(
         matches!(
             mode,
-            "frame" | "adaptive" | "v22" | "endpoints" | "endpoints_v34"
+            "bus" | "frame" | "adaptive" | "v22" | "endpoints" | "endpoints_v34"
         ) || guided::MODE.contains(&mode),
         "solver",
     )?;
     let engine = |b: &Board, r: &[Run], d: &Set<String>| {
+        if mode == "bus" {
+            require(q["op"] == "solve", "bus requires solve")?;
+            return endpoints::bus::solve(b, q);
+        }
         if mode == "frame" {
             return frame::solve(b, lib, q);
         }

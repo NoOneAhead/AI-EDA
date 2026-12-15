@@ -1,0 +1,355 @@
+//! Through-hole synchronous capture for fixed two-terminal array pairs.
+//! The clock and strobe corridor is committed before the remaining fanout.
+use super::*;
+use pair::Pair;
+mod capture;
+mod tune;
+pub(super) fn share(w: &World, p: &Pin, fuel: &mut usize) -> Option<Run> {
+    let mut tips = w
+        .holes
+        .iter()
+        .filter(|(k, _)| k == &p.net)
+        .map(|(_, v)| v.at)
+        .collect::<Vec<_>>();
+    tips.sort_by_key(|q| q.d2(p.at));
+    for q in tips.into_iter().take(12) {
+        let d = q.minus(p.at);
+        let h = d.0.abs().min(d.1.abs());
+        let v = Pt(h * d.0.signum(), h * d.1.signum());
+        for elbow in [p.at.plus(v), q.minus(v), Pt(q.0, p.at.1), Pt(p.at.0, q.1)] {
+            *fuel = fuel.checked_sub(1)?;
+            let mut r = Run {
+                net: p.net.clone(),
+                ..Run::default()
+            };
+            append(&mut r, p.at, elbow, p.l);
+            append(&mut r, elbow, q, p.l);
+            if r.lines
+                .iter()
+                .all(|&(a, z, l)| w.clear(&p.net, Shape::stroke(a, z, w.b.d.line), l))
+            {
+                return Some(r);
+            }
+        }
+    }
+    None
+}
+
+fn length(b: &Board, r: &Run) -> Res<i64> {
+    Ok(b.flight_length(r)?.round() as i64)
+}
+pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
+    let started = Instant::now();
+    require(
+        !b.d.coupled.is_empty()
+            && b.d.probes.is_empty()
+            && b.d.locked.is_empty()
+            && b.plane(&b.d.ground).is_some()
+            && b.proc.buildup == 0,
+        "bus needs coupled pairs, through holes, ground plane and fixed terminals",
+    )?;
+    let per_net = if b.d.budget == 0 { 20000 } else { b.d.budget };
+    let limit = q
+        .get("board_limit")
+        .map(parse::<usize>)
+        .transpose()?
+        .unwrap_or(usize::MAX);
+    let prune = q
+        .get("bus_prune")
+        .map(parse::<bool>)
+        .transpose()?
+        .unwrap_or(false);
+    let access_policy = match q.get("bus_access") {
+        None => "reserve",
+        Some(v) if v == "first" => "first",
+        Some(v) if v == "reserve" => "reserve",
+        Some(v) if v == "matching" => "matching",
+        Some(v) if v == "channel" => "channel",
+        _ => return Err("E_BUS access policy".into()),
+    };
+    let layers = q.get("bus_layers").map(parse::<Set<usize>>).transpose()?;
+    if let Some(l) = &layers {
+        require(
+            l.contains(&1)
+                && l.contains(&b.n())
+                && l.iter()
+                    .all(|&z| z >= 1 && z <= b.n() && !b.d.planes.contains_key(&z)),
+            "bus layers must include both faces and exclude planes",
+        )?;
+    }
+    let mut m = Meter {
+        layers,
+        perimeter: perimeter::Counters::default(),
+        allow_exterior: true,
+        profile: Profile::Balanced,
+        channel: access_policy == "channel",
+        cap: limit.min(per_net * b.nets.len()),
+        work: 0,
+        per_net,
+        spent: Map::new(),
+    };
+    let reserved =
+        b.d.coupled
+            .iter()
+            .flat_map(|c| c.nets.iter().cloned())
+            .collect::<Set<_>>();
+    let mut failed = Map::new();
+    let mut history = vec![];
+    let mut fixed = vec![Run {
+        net: b.d.ground.clone(),
+        ..Run::default()
+    }];
+    for c in &b.d.coupled {
+        let before = m.work;
+        let mode = if m.channel { "reserve" } else { access_policy };
+        let (result, reason) = capture::search(b, &fixed, c, &mut m, mode)?;
+        if let Some(r) = result {
+            fixed = r;
+        } else {
+            for k in &c.nets {
+                failed.insert(k.clone(), reason.clone());
+            }
+        }
+        history.push(json!({"nets":c.nets,"expanded":m.work-before,"status":reason}));
+    }
+    let captured = m.work;
+    let mut fans = if m.work == m.cap {
+        Map::new()
+    } else {
+        reserve(b, &mut m, &mut failed, &fixed, &reserved)?
+    };
+    let access = m.work - captured;
+    // Return barrels are part of one ground net. Merge them into a real
+    // terminal's fan only after the pair and every terminal are reserved.
+    let ground = fixed.remove(0);
+    if let Some(r) = fans.values_mut().find(|r| r.net == b.d.ground) {
+        r.vias.extend(ground.vias);
+    } else if !fixed.is_empty() {
+        for r in fixed.drain(..) {
+            failed.insert(r.net, "missing ground access".into());
+        }
+    }
+    let mut rounds = vec![];
+    let critical =
+        b.d.pairs
+            .iter()
+            .flat_map(|(a, z, _)| [a.clone(), z.clone()])
+            .collect::<Vec<_>>();
+    if !critical.is_empty() {
+        let (mut timed, _) = trunks(b, &mut m, &fans, fixed, &critical, 0, true)?;
+        tune::adjust(b, &mut timed, &fans, &mut m, &mut rounds)?;
+        fixed = timed;
+    }
+    let (mut runs, mut denied) = trunks(b, &mut m, &fans, fixed, &[], 0, false)?;
+    let mut open = b.verify(&runs)?;
+    let mut wins = 0;
+    for round in 1..=4 {
+        if open.is_empty() || m.work >= m.cap {
+            break;
+        }
+        let mut victims = Set::new();
+        for k in &open {
+            if m.left(k) == 0 {
+                continue;
+            }
+            let mut costs = denied
+                .get(k)
+                .into_iter()
+                .flat_map(|a| a.iter())
+                .filter(|(s, _)| {
+                    !reserved.contains(*s)
+                        && !critical.contains(*s)
+                        && b.plane(s).is_none()
+                        && m.left(s) > 0
+                        && runs.iter().any(|r| r.net == **s)
+                })
+                .collect::<Vec<_>>();
+            costs.sort_by_key(|&(k, v)| (Reverse(v), k));
+            victims.extend(costs.into_iter().take(round).map(|(k, _)| k.clone()));
+        }
+        if victims.is_empty() {
+            break;
+        }
+        let keep = runs
+            .iter()
+            .filter(|r| !victims.contains(&r.net))
+            .cloned()
+            .collect();
+        let (proposed, why) = trunks(b, &mut m, &fans, keep, &open, round, false)?;
+        let missing = b.verify(&proposed)?;
+        let win = missing.len() < open.len();
+        rounds.push(json!({"expanded":m.work,"victims":victims,"remaining":missing,"adopted":win}));
+        if win {
+            runs = proposed;
+            denied = why;
+            open = missing;
+            wins += 1;
+        }
+    }
+
+    // Single-layer signal paths may inherit two unnecessary holes from the
+    // fanout phase. Leave power stitching, pair launches, and layer changes
+    // untouched. A new path must have exactly the same endpoints and length.
+    let mut pruned = Map::new();
+    if prune {
+        let mut candidate = runs.clone();
+        for r in &mut candidate {
+            if reserved.contains(&r.net)
+                || b.plane(&r.net).is_some()
+                || r.vias.is_empty()
+                || b.nets[&r.net].len() != 2
+                || !r.lines.iter().all(|x| x.2 == b.pins[b.nets[&r.net][0]].l)
+                || m.left(&r.net) < r.vias.len()
+            {
+                continue;
+            }
+            m.spend(&r.net, r.vias.len());
+            let Ok(before) = b.flight_length(r) else {
+                continue;
+            };
+            let old = std::mem::take(&mut r.vias);
+            if b.flight_length(r)
+                .is_ok_and(|new| (new - before).abs() < 1e-8)
+            {
+                pruned.insert(r.net.clone(), old.len());
+            } else {
+                r.vias = old;
+            }
+        }
+        if !pruned.is_empty() && b.verify(&candidate).is_ok_and(|missing| missing == open) {
+            runs = candidate;
+        } else {
+            pruned.clear();
+        }
+    }
+    let mut constraints = vec![];
+    for (a, z, maximum) in &b.d.pairs {
+        let lengths = [a, z].map(|k| {
+            runs.iter()
+                .find(|r| &r.net == k)
+                .and_then(|r| b.flight_length(r).ok())
+        });
+        if let [Some(x), Some(y)] = lengths {
+            let delta = (x - y).abs();
+            if delta > f64::from(*maximum) + 1e-8 {
+                for k in [a, z] {
+                    failed.insert(
+                        k.clone(),
+                        format!("length difference {delta} > {maximum} um"),
+                    );
+                }
+            }
+            constraints
+                .push(json!({"nets":[a,z],"length_um":[x,y],"delta_um":delta,"max_um":maximum}));
+        }
+    }
+    let errors = open
+        .iter()
+        .map(|k| {
+            (
+                k.clone(),
+                failed.remove(k).unwrap_or_else(|| {
+                    if m.left(k) == 0 {
+                        "budget".into()
+                    } else {
+                        "trunk".into()
+                    }
+                }),
+            )
+        })
+        .collect();
+    if let Some(l) = &m.layers {
+        require(
+            runs.iter()
+                .all(|r| r.lines.iter().all(|x| l.contains(&x.2))),
+            "bus layer override violation",
+        )?;
+    }
+    let topology=runs.iter().map(|r|{
+        let pins=b.nets[&r.net].iter().map(|&i|&b.pins[i].id).collect::<Vec<_>>();
+        json!({"net":r.net,"terminals":pins,"width_um":b.d.line,"clearance_um":b.spacing(&r.net),"length_um":b.flight_length(r).ok(),
+            "vias":r.vias.len(),"segments":r.lines.len()})
+    }).collect::<Vec<_>>();
+    Ok(Solution {
+        runs,
+        open,
+        errors,
+        us: started.elapsed().as_micros(),
+        stats: Stats {
+            expanded: m.work,
+            ripped: wins,
+            ..Stats::default()
+        },
+        diagnostic: json!({"method":"bus","pruned":pruned,"access_policy":access_policy,"layers":m.layers,"captured":captured,"capture":history,"access":access,"remaining":m.cap-m.work,"work":m.spent,
+        "rounds":rounds,"topology":topology,"length_pairs":constraints,"scope":"geometric routed lengths, no substrate delay or protocol proof"}),
+    })
+}
+pub(super) fn channel_taps(
+    b: &Board,
+    m: &mut Meter,
+    fixed: &[Run],
+    reserved: &Set<String>,
+) -> Res<Map<usize, Run>> {
+    let pitch =
+        b.d.coupled
+            .first()
+            .and_then(|c| c.via_pitch_um)
+            .ok_or("E_BUS no pitch")?;
+    let mut w = replay(b, fixed)?;
+    let mut choices = Map::new();
+    let mut order = Vec::new();
+    for (i, p) in b.pins.iter().enumerate() {
+        if !p.array || p.net.is_empty() || reserved.contains(&p.net) {
+            continue;
+        }
+        let mut cs = vec![];
+        for dx in [-pitch / 2, pitch / 2] {
+            for dy in [-pitch / 2, pitch / 2] {
+                if m.left(&p.net) == 0 {
+                    break;
+                }
+                m.spend(&p.net, 1);
+                let a = p.at.plus(Pt(dx, dy));
+                let v = b.via(a, None);
+                if b.validate(&v).is_ok()
+                    && w.drill(&p.net, &v)
+                    && w.clear(&p.net, Shape::stroke(p.at, a, b.d.line), p.l)
+                {
+                    cs.push(a);
+                }
+            }
+        }
+        cs.sort_by_key(|&a| Reverse(depth(b, p, a)));
+        order.push((
+            cs.len(),
+            Reverse(depth(b, p, p.at)),
+            b.plane(&p.net).is_some(),
+            i,
+        ));
+        choices.insert(i, cs);
+    }
+    order.sort();
+    let mut owner = Map::new();
+    for (_, _, _, i) in order {
+        assign(i, &choices, &mut owner, &mut Set::new());
+    }
+    let mut fans = Map::new();
+    for (at, i) in owner {
+        let p = &b.pins[i];
+        let r = Run {
+            net: p.net.clone(),
+            lines: vec![(p.at, at, p.l)],
+            vias: vec![b.via(at, None)],
+            probe: None,
+        };
+        if w.insert(&r).is_ok() {
+            fans.insert(i, r);
+        } else {
+            w = replay(b, fixed)?;
+            for r in fans.values() {
+                w.insert(r)?;
+            }
+        }
+    }
+    Ok(fans)
+}

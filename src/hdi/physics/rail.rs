@@ -4,6 +4,7 @@
 use super::*;
 mod adaptive;
 pub(in crate::hdi) mod envelope;
+mod flight;
 type Point = (Pt, usize);
 
 #[derive(Deserialize, Serialize)]
@@ -152,11 +153,14 @@ impl Net {
                 .collect();
             g.link2(a, z, r20, Kind::Trace, cells)
         }
-        if let Some(l) = b.plane(net)
-            && m.refine > 1
-        {
-            adaptive::assemble(&mut g, b, runs, r, m, l)?;
-        } else if let Some(l) = b.plane(net) {
+        let mut sheets = vec![];
+        for l in b.planes_for(net) {
+            if m.refine > 1 {
+                adaptive::assemble(&mut g, b, runs, r, m, l)?;
+                sheets.push(g.plane.take().ok_or("E_RAIL missing sheet summary")?);
+                require(g.mesh_nodes <= 360000, "rail adaptive node budget")?;
+                continue;
+            }
             let cuts: Vec<_> = runs
                 .iter()
                 .filter(|v| v.net != net)
@@ -200,6 +204,11 @@ impl Net {
                 }
             }
         }
+        g.plane = match sheets.len() {
+            0 => None,
+            1 => sheets.pop(),
+            _ => Some(json!({"sheets":sheets,"nodes_before_pruning":g.mesh_nodes})),
+        };
         // Constrain only a single continuous resistor component. Do not fake
         // a bond between physical ports if grid cuts disconnect their taps.
         let size = g.node.len().max(g.mesh_nodes);
