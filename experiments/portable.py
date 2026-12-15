@@ -66,6 +66,13 @@ def smoke(folder, version):
     request["feedback"] = {"temp_c":30, "plating_um":20}
     rc=json.loads(run("hdi",json.dumps(request)))
     assert rc["ok"] and rc["selected"]["feedback"]["ok"] and not rc["measured"]
+    request = json.loads((folder/"examples/acceptance/usb.json").read_bytes())
+    base = json.loads(run("hdi", json.dumps(request), "--out", "original"))
+    assert not base["qualified"] and (base["ok"] or not (folder/"original").exists())
+    request.update(max_stub_um=8000)
+    trial = json.loads(run("hdi", json.dumps(request), "--out", "explore"))
+    assert trial["ok"] and not trial["qualified"] and trial["electrical"]["current_limit"]=="unknown"
+    assert (folder/"explore/manifest.json").is_file()
     print("isolated runtime", version, result["selected"], v["status"], flush=True)
 
 
@@ -99,7 +106,7 @@ def package():
     for name in filter(None, tracked):
         p = ROOT / name
         if name.startswith("docs/") and not (
-            name.endswith(("-031.md", "-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
+            name.endswith(("-032.md", "-031.md", "-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
         ):
             continue
         if name.startswith("examples/") and not (

@@ -1,0 +1,115 @@
+{
+  "scope": "software-only coupons",
+  "qualified": false,
+  "measured": false,
+  "coupons": [
+    {
+      "size_um": [
+        36000,
+        22000
+      ],
+      "tried": 453,
+      "key": "1606a75c65b01c7df6f036894a9506e9e49db9c3a1004ded9bd7746223ffdcdc",
+      "drills": 3,
+      "length_um": [
+        31402,
+        31402
+      ]
+    },
+    {
+      "size_um": [
+        31000,
+        19000
+      ],
+      "tried": 408,
+      "key": "5538dd705a9a807b142ebdc0bd1ed639a316f48de3edc0109876854d66eec7a1",
+      "drills": 3,
+      "length_um": [
+        26402,
+        26402
+      ]
+    }
+  ],
+  "mask": [
+    {
+      "mpn": "CP2102N-A02-GQFN24",
+      "pair": [
+        1,
+        24
+      ],
+      "minimum_um": 7.0710678118654755,
+      "expansion_um": 60,
+      "required_um": 80,
+      "pass_mask": false
+    },
+    {
+      "mpn": "CP2102N-A02-GQFN28",
+      "pair": [
+        1,
+        2
+      ],
+      "minimum_um": 80.0,
+      "expansion_um": 60,
+      "required_um": 80,
+      "pass_mask": true
+    }
+  ],
+  "costs": {
+    "place-36000": {
+      "exit_code": 0,
+      "elapsed_ms": 18.687
+    },
+    "repeat-36000": {
+      "exit_code": 0,
+      "elapsed_ms": 14.486
+    },
+    "solve-36000": {
+      "exit_code": 0,
+      "elapsed_ms": 16.097
+    },
+    "check-36000": {
+      "exit_code": 0,
+      "elapsed_ms": 14.993
+    },
+    "place-31000": {
+      "exit_code": 0,
+      "elapsed_ms": 17.604
+    },
+    "repeat-31000": {
+      "exit_code": 0,
+      "elapsed_ms": 14.765
+    },
+    "solve-31000": {
+      "exit_code": 0,
+      "elapsed_ms": 18.257
+    },
+    "check-31000": {
+      "exit_code": 0,
+      "elapsed_ms": 12.168
+    },
+    "bad-edge": {
+      "exit_code": 1,
+      "elapsed_ms": 15.829
+    },
+    "bad-distance": {
+      "exit_code": 1,
+      "elapsed_ms": 13.303
+    },
+    "bad-drill": {
+      "exit_code": 1,
+      "elapsed_ms": 13.71
+    },
+    "missing-anchor": {
+      "exit_code": 1,
+      "elapsed_ms": 13.078
+    },
+    "pin-conflict": {
+      "exit_code": 1,
+      "elapsed_ms": 13.585
+    },
+    "projection": {
+      "exit_code": 0,
+      "elapsed_ms": 14.579
+    }
+  }
+}

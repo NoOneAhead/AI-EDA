@@ -1,8 +1,22 @@
-# AI-EDA 0.31.0
+# AI-EDA 0.32.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.31.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.32.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.32 · 从 USB 电气条件到差分走线
+
+[公开输入](examples/acceptance/usb.json) 只指定功能、电气目标、工艺和计算约束。命令从器件档案生成可编辑的 18 件装配、双向触点和保护网络，试排、布线，再按失败端子局部限制排针位置。
+
+```powershell
+.\dist\aieda.exe hdi examples/acceptance/usb.json
+$q = Get-Content -Raw examples/acceptance/usb.json | ConvertFrom-Json
+$q.max_stub_um = 8000
+$q | Add-Member -NotePropertyName detail -NotePropertyValue $true
+$q | ConvertTo-Json -Depth 12 -Compress | .\dist\aieda.exe hdi - --out usb-exploration
+```
+
+**原 4 mm 支线设计限值仍失败，13/15 网，阻止 CAM。** 第二条是单独的 8 mm 研究条件，15/15 网，39 孔。主干三组假设截面的差分阻抗为 84.903 至 92.519 Ω。电流上限、完整链路及制造资格未知。详见[数据依据](docs/usb-parts-032.md)、[布局](docs/arrange-032.md)、[差分求解](docs/link-032.md)与[独立验证](docs/validation-032.md)。
 
 ## 0.31 · 按中文需求生成 MCU 接口板
 

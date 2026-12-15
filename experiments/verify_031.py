@@ -40,9 +40,9 @@ def suite():
         subprocess.run([sys.executable,'experiments/verify_050.py',*for_test],stdout=stream,check=True,env=env)
 
 
-def gate():
+def gate(version="0.31.0"):
     frozen()
-    assert subprocess.check_output([EXE,"-V"]).strip()==b"aieda 0.31.0"
+    assert subprocess.check_output([EXE,"-V"]).strip()==f"aieda {version}".encode()
     engine=sha(EXE)
     checks={}
     for name in ('test','release'):
