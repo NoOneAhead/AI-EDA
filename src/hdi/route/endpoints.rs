@@ -1,11 +1,13 @@
 //! Fixed-endpoint escape. Reserve access for every terminal before laying
 //! trunks. All destinations come from the actual pin assignment.
 use super::*;
+mod exchange;
 mod perimeter;
 
 struct Meter {
     perimeter: perimeter::Counters,
     allow_exterior: bool,
+    profile: Profile,
     cap: usize,
     work: usize,
     per_net: usize,
@@ -16,6 +18,7 @@ impl Meter {
         (self.cap - self.work).min(self.per_net - self.spent.get(k).copied().unwrap_or(0))
     }
     fn spend(&mut self, k: &str, cost: usize) {
+        debug_assert!(cost <= self.left(k));
         self.work += cost;
         *self.spent.entry(k.into()).or_default() += cost;
     }
@@ -64,6 +67,7 @@ fn breakout(
     capture: Option<&Via>,
     remaining: &mut usize,
     local_plane: bool,
+    internal_ok: bool,
 ) -> Option<Run> {
     let b = w.b;
     let l = if let Some(v) = capture {
@@ -109,7 +113,8 @@ fn breakout(
     };
     // A rail can terminate at an interstitial barrel directly on its
     // plane. No signal-layer exit from the body is needed for this tap.
-    let internal = local_plane && p.array && capture.is_none() && b.plane(&p.net).is_some();
+    let internal =
+        p.array && capture.is_none() && (internal_ok || (local_plane && b.plane(&p.net).is_some()));
     while let Some(Reverse((_, cost, q, prev))) = heap.pop() {
         if parent.contains_key(&q) {
             continue;
@@ -167,6 +172,7 @@ fn breakout(
 fn reserve(b: &Board, m: &mut Meter, failed: &mut Map<String, String>) -> Res<Map<usize, Run>> {
     let channel = m.allow_exterior && b.d.strategy == "channel";
     let mut fans = fanout(b, true)?;
+    let internal = m.profile == Profile::Balanced;
     let mut ids = (0..b.pins.len())
         .filter(|&i| !b.pins[i].net.is_empty())
         .collect::<Vec<_>>();
@@ -199,6 +205,7 @@ fn reserve(b: &Board, m: &mut Meter, failed: &mut Map<String, String>) -> Res<Ma
             fans.get(&i).and_then(|r| r.vias.last()),
             &mut remaining,
             channel,
+            internal,
         );
         if result.is_none()
             && p.array
@@ -214,7 +221,7 @@ fn reserve(b: &Board, m: &mut Meter, failed: &mut Map<String, String>) -> Res<Ma
                     ..Default::default()
                 };
                 w.insert(&tip)?;
-                result = breakout(&w, p, tip.vias.first(), &mut remaining, channel);
+                result = breakout(&w, p, tip.vias.first(), &mut remaining, channel, internal);
                 fans.insert(i, tip);
             }
         }
@@ -413,6 +420,54 @@ fn bridge(
     }
     Some(r)
 }
+#[derive(Clone, Copy, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+enum Profile {
+    Standard,
+    TwoSided,
+    Balanced,
+    Inward,
+}
+// If any opposing face or array has its own escape structure, retain
+// the two-sided search. Otherwise estimate demand across the source array
+// using the radial dot product and absolute tangential cross product.
+fn classify(b: &Board) -> Profile {
+    let mut radial = 0_i128;
+    let mut lateral = 0_i128;
+    for (k, ix) in &b.nets {
+        if b.plane(k).is_some() || ix.len() != 2 {
+            continue;
+        }
+        let a = &b.pins[ix[0]];
+        let z = &b.pins[ix[1]];
+        if !a.array && !z.array {
+            continue;
+        }
+        if a.array && z.array || a.l != z.l {
+            return Profile::TwoSided;
+        }
+        let (p, q) = if a.array { (a, z) } else { (z, a) };
+        let Some((body, _)) = b
+            .bodies
+            .iter()
+            .find(|(s, l)| *l == p.l && s.touches(p.shape()))
+        else {
+            continue;
+        };
+        let center = Pt((body.lo.0 + body.hi.0) / 2, (body.lo.1 + body.hi.1) / 2);
+        let u = p.at.minus(center);
+        let v = q.at.minus(center);
+        let (x, y) = (i128::from(u.0), i128::from(u.1));
+        let (a, c) = (i128::from(v.0), i128::from(v.1));
+        radial += x * a + y * c;
+        lateral += (x * c - y * a).abs();
+    }
+    if radial < -lateral {
+        Profile::Inward
+    } else {
+        Profile::Balanced
+    }
+}
 type Obstacles = Map<String, Map<String, usize>>;
 fn trunks(
     b: &Board,
@@ -444,6 +499,14 @@ fn trunks(
             b.plane(k).is_none(),
             !priority.contains(k),
             Reverse(b.d.rules.priority.get(k).copied().unwrap_or(0)),
+            Reverse(if m.profile == Profile::Inward {
+                v.iter()
+                    .map(|&i| depth(b, &b.pins[i], b.pins[i].at))
+                    .max()
+                    .unwrap()
+            } else {
+                0
+            }),
             span,
         )
     });
@@ -495,13 +558,25 @@ fn trunks(
                         route.vias.extend(run.vias.clone());
                     }
                 }
-                let reserve = if round == 0 { m.left(k) / 4 } else { 0 };
+                // Leave headroom for future negotiation and try all signal layers before exhaustion.
+                let reserve = if m.profile == Profile::Balanced && round < 6 {
+                    m.left(k) / 2
+                } else if round == 0 {
+                    m.left(k) / 4
+                } else {
+                    0
+                };
+                let lanes = if m.profile == Profile::Balanced {
+                    layers.len().max(2)
+                } else {
+                    2
+                };
                 let local = m.left(k) - reserve;
                 for l in layers {
                     if step.is_some() {
                         break;
                     }
-                    let quota = (m.left(k) - reserve).min(local / 2 + 1);
+                    let quota = (m.left(k) - reserve).min(local / lanes + 1);
                     if quota == 0 {
                         break;
                     }
@@ -547,6 +622,19 @@ pub(super) fn solve(
     limit: Option<usize>,
     allow_exterior: bool,
 ) -> Res<Solution> {
+    engine(b, seed, dirty, limit, allow_exterior, Profile::Standard)
+}
+pub(super) fn normalized(b: &Board, limit: Option<usize>) -> Res<Solution> {
+    engine(b, &[], &Set::new(), limit, true, classify(b))
+}
+fn engine(
+    b: &Board,
+    seed: &[Run],
+    dirty: &Set<String>,
+    limit: Option<usize>,
+    allow_exterior: bool,
+    profile: Profile,
+) -> Res<Solution> {
     let start = Instant::now();
     if !seed.is_empty()
         || !b.d.locked.is_empty()
@@ -560,10 +648,12 @@ pub(super) fn solve(
             s
         });
     }
+
     let per_net = if b.d.budget == 0 { 20000 } else { b.d.budget };
     let mut m = Meter {
         perimeter: perimeter::Counters::default(),
         allow_exterior,
+        profile,
         cap: (b.nets.len() * per_net).min(limit.unwrap_or(usize::MAX)),
         work: 0,
         per_net,
@@ -590,7 +680,11 @@ pub(super) fn solve(
             if failed.contains_key(k) || runs.iter().any(|r| r.net == *k) {
                 continue;
             }
-            let quota = m.left(k);
+            let quota = if m.profile == Profile::Balanced {
+                m.left(k) / 3
+            } else {
+                m.left(k)
+            };
             let mut remaining = quota;
             let p = &fans[&pins[0]];
             let z = &fans[&pins[1]];
@@ -630,7 +724,7 @@ pub(super) fn solve(
         open = b.verify(&runs)?;
         rounds.push(json!({"bridge":true,"open":open,"expanded":m.work}));
     }
-    for round in 1..=3 {
+    for round in 1..=if m.profile == Profile::Balanced { 6 } else { 3 } {
         if open.is_empty() || m.work == m.cap {
             break;
         }
@@ -649,7 +743,12 @@ pub(super) fn solve(
                 })
                 .collect::<Vec<_>>();
             blocked.sort_by_key(|&(q, n)| (Reverse(n), q));
-            selected.extend(blocked.into_iter().take(1 << round).map(|(q, _)| q.clone()));
+            let count = if m.profile == Profile::Balanced {
+                round
+            } else {
+                1 << round
+            };
+            selected.extend(blocked.into_iter().take(count).map(|(q, _)| q.clone()));
         }
         if selected.is_empty() {
             break;
@@ -672,6 +771,18 @@ pub(super) fn solve(
             runs = cand;
             wins += 1;
         }
+    }
+    if profile != Profile::Standard {
+        let start = m.work;
+        let before = open.len();
+        if !open.is_empty() {
+            wins += exchange::recover(b, &mut m, &fans, &mut runs, &mut open, &mut rounds)?;
+        }
+        let after = m.work;
+        if !open.is_empty() {
+            wins += exchange::repair(b, &mut m, &fans, &mut runs, &mut open, &denied, &mut rounds)?;
+        }
+        rounds.push(json!({"profile":profile,"projected_expanded":after-start,"exchange_expanded":m.work-after,"recovered":before-open.len(),"open":open,"expanded":m.work}));
     }
     denied.retain(|k, _| open.contains(k));
     let errors = open

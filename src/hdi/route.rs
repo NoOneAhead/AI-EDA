@@ -5,6 +5,7 @@ use std::{
 };
 mod endpoints;
 mod flow;
+mod frame;
 mod guided;
 mod place;
 type Node = (Pt, usize);
@@ -609,11 +610,16 @@ struct Variant {
 pub(super) fn execute(q: &Value, b: Board, lib: &Value, out: Option<&Path>) -> V {
     let mode = q["solver"].as_str().unwrap_or("adaptive");
     require(
-        matches!(mode, "adaptive" | "v22" | "endpoints" | "endpoints_v34")
-            || guided::MODE.contains(&mode),
+        matches!(
+            mode,
+            "frame" | "adaptive" | "v22" | "endpoints" | "endpoints_v34"
+        ) || guided::MODE.contains(&mode),
         "solver",
     )?;
     let engine = |b: &Board, r: &[Run], d: &Set<String>| {
+        if mode == "frame" {
+            return frame::solve(b, lib, q);
+        }
         if matches!(mode, "endpoints" | "endpoints_v34") {
             return endpoints::solve(
                 b,
