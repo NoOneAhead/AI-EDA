@@ -34,6 +34,38 @@ pub(super) struct Book {
     pub parts: Map<String, Record>,
     pub interfaces: Value,
 }
+impl Exposed {
+    // X columns, Y rows; coordinates are local to the pad, not the package.
+    fn windows(&self, width: i32, height: i32) -> Res<Vec<Pt>> {
+        let [cols, rows] = self.paste_array;
+        let pitch = self.paste_pitch_um;
+        let side = self.paste_square_um;
+        require(
+            (1..=8).contains(&cols)
+                && (1..=8).contains(&rows)
+                && between(pitch)
+                && between(side)
+                && (cols * rows == 1 || pitch - side >= 80),
+            "stencil grid",
+        )?;
+        let span_x = (cols - 1) as i32 * pitch;
+        let span_y = (rows - 1) as i32 * pitch;
+        require(
+            span_x + side <= width && span_y + side <= height,
+            "stencil exceeds thermal pad",
+        )?;
+        let mut windows = Vec::with_capacity(cols * rows);
+        for i in 0..cols {
+            for j in 0..rows {
+                windows.push(Pt(
+                    i as i32 * pitch - span_x / 2,
+                    j as i32 * pitch - span_y / 2,
+                ));
+            }
+        }
+        Ok(windows)
+    }
+}
 impl Book {
     pub fn read(name: &str, schema: &str) -> Res<Self> {
         let dir = crate::catalog::root()?.join(name);
@@ -62,10 +94,10 @@ impl Book {
                     && (0..=500).contains(&a.mask())
                     && a.mask_clearance_max_um.is_none_or(|max| a.mask() <= max)
                     && a.ep.as_ref().is_none_or(|ep| {
-                        ep.paste_array == [2, 2]
-                            && between(ep.paste_pitch_um)
-                            && between(ep.paste_square_um)
-                            && (1..=a.roles.len()).contains(&ep.pin)
+                        (1..=a.roles.len()).contains(&ep.pin)
+                            && a.pads_um
+                                .get(ep.pin - 1)
+                                .is_some_and(|&[_, _, w, h]| ep.windows(w, h).is_ok())
                     }),
                 "part shape or ordinal",
             )?;
@@ -184,14 +216,8 @@ impl Assembly {
             let m = 2 * a.mask();
             let mut land = json!({"rect":true,"size":[w,h],"paste":[w,h],"mask":[w+m,h+m]});
             if let Some(ep) = a.ep.as_ref().filter(|e| e.pin == i + 1) {
-                let delta = ep.paste_pitch_um / 2;
                 land["paste"] = json!([ep.paste_square_um, ep.paste_square_um]);
-                land["paste_offsets"] = json!([
-                    [-delta, -delta],
-                    [-delta, delta],
-                    [delta, -delta],
-                    [delta, delta]
-                ]);
+                land["paste_offsets"] = json!(ep.windows(w, h)?);
             }
             lands[&label] = land;
             sites.push(json!([label, a.functions[i], r, [x, y], label]));
@@ -408,4 +434,47 @@ pub(super) fn verify_ports(b: &Board, a: &Assembly) -> Res<()> {
         )?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod stencil_tests {
+    use super::*;
+
+    fn exposed(n: [usize; 2], side: i32, pitch: i32) -> Exposed {
+        Exposed {
+            pin: 1,
+            mask_clearance_min_um: 50,
+            paste_square_um: side,
+            paste_pitch_um: pitch,
+            paste_array: n,
+        }
+    }
+
+    #[test]
+    fn stencil_grid_centered_and_bounded() {
+        let old = exposed([2, 2], 1000, 1200);
+        assert_eq!(
+            old.windows(2200, 2200).unwrap(),
+            [Pt(-600, -600), Pt(-600, 600), Pt(600, -600), Pt(600, 600)]
+        );
+        let grid = exposed([3, 3], 1050, 1350);
+        let p = grid.windows(4050, 4050).unwrap();
+        assert_eq!(p.len(), 9);
+        assert_eq!(p[0], Pt(-1350, -1350));
+        assert_eq!(p[4], Pt(0, 0));
+        assert_eq!(p[8], Pt(1350, 1350));
+        assert!(grid.windows(3748, 4050).is_err());
+        assert!(grid.windows(4050, 3748).is_err());
+        let skinny = exposed([1, 3], 500, 580);
+        assert_eq!(
+            skinny.windows(500, 1660).unwrap(),
+            [Pt(0, -580), Pt(0, 0), Pt(0, 580)]
+        );
+        for n in [[0, 1], [1, 0], [9, 8], [usize::MAX, 2]] {
+            assert!(exposed(n, 500, 600).windows(4050, 4050).is_err());
+        }
+        for pitch in [577, 578, i32::MAX] {
+            assert!(exposed([3, 3], 500, pitch).windows(4050, 4050).is_err());
+        }
+    }
 }

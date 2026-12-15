@@ -416,10 +416,24 @@ def model(logic, b, positions, books, legacy):
             if "ep" in part and part["ep"]["pin"] == number:
                 ep = part["ep"]
                 side = ep["paste_square_um"]
-                delta = ep["paste_pitch_um"] // 2
+                pitch = ep["paste_pitch_um"]
+                nx, ny = ep["paste_array"]
+                check(
+                    all(type(n) is int and 1 <= n <= 8 for n in (nx, ny))
+                    and all(
+                        type(n) is int and 2 <= n <= 30000 and n % 2 == 0
+                        for n in (side, pitch)
+                    )
+                    and (nx * ny == 1 or pitch - side >= 80)
+                    and side + (nx - 1) * pitch <= w
+                    and side + (ny - 1) * pitch <= h,
+                    "E_STENCIL_GRID",
+                    terminal,
+                )
                 stencil = [
-                    pose(site, x + a, y + b, side, side)
-                    for a, b in itertools.product((-delta, delta), repeat=2)
+                    pose(site, x + a * pitch // 2, y + b * pitch // 2, side, side)
+                    for a in range(1 - nx, nx, 2)
+                    for b in range(1 - ny, ny, 2)
                 ]
             pads[terminal] = (layer, at, width, height, mask, stencil, net)
     check(pads.keys() == nets.keys() and rails <= logic["nets"].keys(), "E_PIN_SET")
