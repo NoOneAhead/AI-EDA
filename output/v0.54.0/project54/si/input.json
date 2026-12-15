@@ -1,0 +1,41 @@
+{
+  "schema": "D-clock/1",
+  "features": [
+    {
+      "count": 7,
+      "sum_area_mm2": 8.168957479368524,
+      "sum_perimeter_mm": 34.16191085432393,
+      "clearance_um": 150.0,
+      "rim_um": 14050.0,
+      "l2_void_clearance_um": 0.0
+    },
+    {
+      "count": 6,
+      "sum_area_mm2": 8.615844461919238,
+      "sum_perimeter_mm": 39.88478450598088,
+      "clearance_um": 200.0,
+      "rim_um": 12175.0,
+      "l2_void_clearance_um": 405.69574769042686
+    }
+  ],
+  "pair_gap_um": 200.0,
+  "face_um": 92.5,
+  "face_er": 4.45,
+  "copper_um": 35,
+  "t0_copper_ohm": 0.07257982247886269,
+  "plate_delta_pf": [
+    1.5740554531598898,
+    1.6544198291752983
+  ],
+  "cap_endpoints_pf": [
+    14.827725000000001,
+    15.172725000000002
+  ],
+  "anchor_pf": 10,
+  "frequency_hz": 8000000,
+  "rated_positive_ppm": 55.0,
+  "max_esr_ohm": 100.0,
+  "gm_ma_v": 10.0,
+  "revision": "92a634ad1fd9eb9fca9d1c8d60ed78751836980aa20fdca3bbb11594c9a03d8d",
+  "routes_sha256": "10ac039f83c3b2b2f507db80856f847a737a971509ef9a72461d342aedfdc657"
+}

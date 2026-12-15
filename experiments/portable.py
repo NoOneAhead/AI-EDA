@@ -21,8 +21,8 @@ def smoke(folder, version):
     }
     env["PATH"] = str(Path(env["SYSTEMROOT"]) / "System32")
 
-    def run(*args):
-        return subprocess.check_output([exe, *args], cwd=folder, env=env, timeout=180)
+    def run(*args, timeout=180):
+        return subprocess.check_output([exe, *args], cwd=folder, env=env, timeout=timeout)
 
     assert run("-V").decode().strip() == "aieda " + version
     assert json.loads(run("component", '{"op":"audit"}'))["sha256"] == sha(
@@ -193,7 +193,10 @@ def smoke(folder, version):
     capture=json.loads(run("hdi",json.dumps(mixed)))
     assert capture["engine"]=="mixed_capture" and capture["connected"]==capture["nets"]==29
     assert capture["ok"] and capture["port"]["timing"]=="conditional" and not capture["qualified"]
-    project=json.loads(run("hdi","examples/acceptance/hardware-project.json","--out","generated"))
+    example = "examples/acceptance/hardware-project.json"
+    budget = json.loads((folder / example).read_bytes())["common"]["budget"]
+    assert 0 < budget["time_s"] <= 1800 and budget["manual_edits"] == 0
+    project=json.loads(run("hdi",example,"--out","generated",timeout=budget["time_s"]))
     assert project["ok"] and project["written"] and not project["qualified"]
     generated=folder/"generated"
     receipt=json.loads((generated/"receipt.json").read_bytes())
@@ -207,13 +210,24 @@ def smoke(folder, version):
                   and t["revision"]==receipt["board"] for row in t["trials"] if row.get("ok") and row["route_sha256"]==key]
         search=trial["ordered_ports"]
         samples=search["before"]
-        if search.get("thermal_ok"):
+        if trial.get("reinforcement",{}).get("accepted"):
+            branch=trial["reinforcement"]
+            assert branch["final"]["route_sha256"]==branch["thermal"][-1]["route_sha256"]==key
+            assert branch["final"]["board"]==receipt["board"] and branch["thermal"][-1]["ok"]
+            assert branch["pockets"]["resolved"] and branch["balance"]["after_sha256"]==key
+            samples=branch["final"]["after"]
+            assert all(row["cut"]["proved"] and row["cut"]["lower_bound_uv"]==0 for row in samples)
+        elif search.get("thermal_ok"):
             chosen=search["attempts"][search["selected"]]
             assert chosen["route_sha256"]==key
             samples=chosen["after"]
         else:
             assert search["before_sha256"]==key
         assert len(samples)==2 and all(x["minimum_uv"]>=0 and x["solver"]["residual_a"]<1e-7 for x in samples)
+    if version=="0.54.0":
+        assert (source["supply_audit"]["supply_groups"] and trial["reinforcement"]["accepted"]
+                and source["supply_audit"]["demand"]["schema"]=="RailDemand/1")
+        assert source["physical"]["all_screens_met"]==receipt["power"]["ok"]
     if version=="0.53.0":
         assert source["supply_audit"]["supply_groups"]
         assert source["signal_check"]["service"]["guaranteed_hz"] is None

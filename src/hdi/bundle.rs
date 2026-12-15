@@ -85,7 +85,7 @@ fn bind(d: &Value, review: &Value) -> Res<(Value, Board, Vec<Run>)> {
             .as_object_mut()
             .unwrap()
             .remove("recommended_conditions");
-        project["physical"] = json!({"all_screens_met":true,"cases":cases.iter().map(|r|json!({"conditions":r["conditions"]})).collect::<Vec<_>>()});
+        project["physical"] = json!({"all_screens_met":cases.iter().all(|r|r["ok"]==true),"cases":cases.iter().map(|r|json!({"conditions":r["conditions"]})).collect::<Vec<_>>()});
     }
     let b = Board::compile(parse(&project["board"])?, &library()?)?;
     let runs: Vec<Run> = parse(&project["routes"])?;

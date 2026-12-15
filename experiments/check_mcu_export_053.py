@@ -97,6 +97,19 @@ def check_answer(q, answer, key):
         "answer identity",
     )
     rise = answer["max_rise_k"]
+    point, layer, _ = answer["hotspot"]
+    board = q["board"]
+    need(
+        type(answer["iterations"]) is int
+        and answer["iterations"] > 0
+        and answer.get("production", False) is False
+        and type(layer) is int
+        and 1 <= layer <= len(board["copper"])
+        and len(point) == 2
+        and all(0 <= x < limit for x, limit in zip(point, board["size"], strict=True))
+        and 0 <= rise < float("inf"),
+        "thermal iterations, temperature or hotspot outside board",
+    )
     same(answer["hotspot"][2], rise + c["ambient_c"], "hotspot")
     same(answer["thermal_margin_k"], c["max_rise_c"] - rise, "thermal margin")
     rail_ok = True

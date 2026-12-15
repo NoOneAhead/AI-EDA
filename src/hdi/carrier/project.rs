@@ -1,6 +1,7 @@
 //! Compile a controller intent, rank supply networks and repair contact
 //! geometry before a fresh DFT and rail review of the actual copper.
 use super::*;
+mod reinforce;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -133,6 +134,7 @@ fn repair(d: &mut Value, lib: &Value, evidence: &Value, records: &mut Vec<Value>
     // never the last row of the input.
     let screen = worst_case(d)?;
     let c = screen["conditions"].clone();
+    let stress_id = screen["id"].clone();
     for (count, parallel) in [
         (None, false),
         (Some(0), false),
@@ -170,8 +172,8 @@ fn repair(d: &mut Value, lib: &Value, evidence: &Value, records: &mut Vec<Value>
         if cleaned["tried"] != 0 || cleaned["held"].as_array().is_some_and(|v| !v.is_empty()) {
             changes["surface"] = cleaned;
         }
-        let mut record = json!({"spokes_per_pin":count,"stress":screen["id"],"changes":changes,"key":b.key,"route_sha256":hash(&json!(routes).to_string()),"assess":[]});
-        let assess = |routes: &[Run], record: &mut Value| {
+        let mut record = json!({"spokes_per_pin":count,"stress":stress_id,"changes":changes,"key":b.key,"route_sha256":hash(&json!(routes).to_string()),"assess":[]});
+        let assess = |b: &Board, routes: &[Run], record: &mut Value| {
             let mut clear = true;
             for (pitch, model) in [
                 (500, "slices"),
@@ -188,7 +190,7 @@ fn repair(d: &mut Value, lib: &Value, evidence: &Value, records: &mut Vec<Value>
                 cond["pitch_um"] = json!(pitch);
                 cond["heat_model"] = json!(model);
                 cond["plane_refinement"] = json!(1);
-                match check(d, &b, routes, &cond) {
+                match check(d, b, routes, &cond) {
                     Ok(v) => {
                         record["assess"].as_array_mut().unwrap().push(
                             json!({"pitch_um":pitch,"model":model,
@@ -209,14 +211,14 @@ fn repair(d: &mut Value, lib: &Value, evidence: &Value, records: &mut Vec<Value>
             }
             clear
         };
-        let clear = assess(&routes, &mut record);
+        let clear = assess(&b, &routes, &mut record);
         if clear && evidence["supply_groups"].is_object() {
             let mut alt = routes.clone();
             let cases = d["physical"]["cases"].as_array().ok_or("E_PROJECT cases")?;
             let mut result = balance::search(&b, &mut alt, &d["bypass"], evidence, cases)?;
             if alt != routes {
                 let mut revised = json!({"assess":[]});
-                let valid = assess(&alt, &mut revised);
+                let valid = assess(&b, &alt, &mut revised);
                 result["thermal_ok"] = json!(valid);
                 if valid {
                     result["baseline_thermal"] = record["assess"].take();
@@ -227,6 +229,31 @@ fn repair(d: &mut Value, lib: &Value, evidence: &Value, records: &mut Vec<Value>
                     result["rejected"] = revised;
                 }
             }
+            let mut branch = json!({"before_sha256":record["route_sha256"],"accepted":false});
+            match reinforce::try_repair(d, &b, &routes, evidence, &mut branch) {
+                Err(e) => branch["rejected"] = json!(e),
+                Ok((relocated, next)) => {
+                    let active = relocated.as_ref().unwrap_or(&b);
+                    let mut revised = json!({"assess":[]});
+                    if assess(active, &next, &mut revised) {
+                        if let Some(board) = relocated {
+                            branch["before_key"] = d["key"].clone();
+                            d["board"] = json!(board.d);
+                            d["key"] = json!(board.key);
+                            d["base_key"] = d["key"].clone();
+                            record["key"] = d["key"].clone();
+                        }
+                        branch["baseline_thermal"] = record["assess"].take();
+                        record["assess"] = revised["assess"].take();
+                        routes = next;
+                        record["route_sha256"] = json!(hash(&json!(routes).to_string()));
+                        branch["accepted"] = json!(true);
+                    } else {
+                        branch["rejected"] = revised;
+                    }
+                }
+            }
+            record["reinforcement"] = branch;
             record["ordered_ports"] = result;
         }
         record["ok"] = json!(clear);
@@ -475,19 +502,24 @@ fn evaluate_controller(
                     continue;
                 }
             };
+            if d["timing"]["candidate_key"] != d["key"] {
+                let old = d["key"].clone();
+                apply_clock(&mut d, deck, &original["intent"], lim)?;
+                require(d["key"] == old, "unstable selection before copper search")?;
+            }
             d["source"] = source.clone();
             d["regulation"] = evidence["regulation"].clone();
-            d["physical"] = json!({"all_screens_met":true,"cases":evidence["cases"]});
+            d["physical"] = json!({"cases":evidence["cases"]});
             let mut tries = vec![];
             let good = repair(&mut d, &lib, &evidence, &mut tries)
                 .map_err(|e| format!("E_PROJECT repair {e}"))?;
+            let copper_trial = attempts.len();
             attempts.push(json!({"stage":"copper","clock":clock_delta,"stock":deck,"revision":d["key"],"ok":good,"trials":tries,"history":d["history"]}));
             if !good {
                 continue;
             }
-            let review = fabrication::run(
+            let review = fabrication::first_review(
                 &json!({"op":"fabrication_review","design":d,"detail":true,"fixture":d["fixture"]}),
-                None,
             )?;
             require(
                 review["board"] == d["key"] && review["candidate"]["routes"] == d["routes"],
@@ -498,6 +530,7 @@ fn evaluate_controller(
                     .push(json!({"stage":"final","power":review["power"],"holds":review["holds"]}));
                 continue;
             }
+            d["physical"]["all_screens_met"] = review["power"]["ok"].clone();
             let revision = d["key"].clone();
             let timing = apply_clock(&mut d, deck, &original["intent"], lim)?;
             require(
@@ -510,7 +543,15 @@ fn evaluate_controller(
                 "clock evidence not bound",
             )?;
             d["signal_check"] = signals(&d["timing"], &original["intent"])?;
-            d["clock_change"] = clock_delta;
+            if clock_delta["after"] != d["key"] {
+                d["clock_placement_before_reroute"] = clock_delta.clone();
+                d["clock_change"] = json!({"before":clock_delta["before"],"after":d["key"],
+                    "old":clock_delta["old"],"new":d["timing"]["selected"],
+                    "from":clock_delta["from"],"to":d["schematic"]["bom"]});
+            } else {
+                d["clock_change"] = clock_delta;
+            }
+            attempts[copper_trial]["clock"] = d["clock_change"].clone();
             d["supply_audit"] = evidence.clone();
             d["laminate"] = deck.clone();
             d["stock_provenance"] = json!({"source":stock["source"],"scope":stock["scope"],

@@ -103,10 +103,18 @@ def references(d):
         and c["hse"]["steady_max_ma"] is None,
         "characterization context",
     )
+    if "demand" in p:
+        from mcu_demand_054 import verify
+
+        verify(d)
+    else:
+        require(
+            g["actual_operating_upper_ma"] is None
+            and p["checks"]["actual_active_upper_ma"] is None,
+            "legacy source has no operating evidence",
+        )
     require(
-        g["actual_operating_upper_ma"] is None
-        and p["checks"]["actual_active_upper_ma"] is None
-        and p["checks"]["full_rating_accuracy"] is None
+        p["checks"]["full_rating_accuracy"] is None
         and p["holds"]
         and p["qualified"] is False
         and not any(d[k] for k in ("measured", "qualified", "production")),
@@ -814,7 +822,7 @@ def check(d):
         points=points,
         boot_contact=contact_window(upper_ohm(bom[div["top"]])) if div else None,
         absolute_hull_plus_external_ma=total,
-        active_upper_ma=None,
+        active_upper_ma=p["checks"]["actual_active_upper_ma"],
         actual_junction_c=None,
         signal_heat_partition=None,
         scope="ST DS9826 rev6 T21-25,29,30,39. Ground current, HSE startup and IO test currents are separate sensitivities. Absolute ratings do not qualify operating points. T24 370 mW applies at 85 C with valid junction conditions only.",
@@ -1101,7 +1109,7 @@ def positive_transfer(d, pairs, rows, cases, pitch, refine):
     )
 
 
-def audit(d, answer):
+def audit(d, answer, *, transfer_hook=None):
     if d["mux"]["mpn"] == "STM32F103C8T6":
         return (
             legacy.audit(d, answer)
@@ -1114,9 +1122,18 @@ def audit(d, answer):
             )
         )
     summary = check(d)
-    issues = [
-        "active_current_not_guaranteed",
-        "loaded_ground_current_unknown",
+    issues = []
+    demand = d["supply_audit"].get("demand")
+    if summary["active_upper_ma"] is None:
+        issues.append("active_current_not_guaranteed")
+    if demand is None or any(
+        r["scope"] == "ground_plus_enable_all_loads" and r["max_ma"] is None
+        for r in demand["rails"]["VIN"]["branches"].values()
+    ):
+        issues.append("loaded_ground_current_unknown")
+    if demand and demand["input_upper_ma"] is None:
+        issues.append("input_current_not_guaranteed")
+    issues += [
         "effective_C_ESR_unknown",
         "regulator_enable_and_cap_test_conditions",
         "ramp_and_sequence_unknown",
@@ -1154,6 +1171,8 @@ def audit(d, answer):
     )
     p = d["supply_audit"]
     pairs, rows, residual = legacy.transfer(answer, p["domains"])
+    if transfer_hook is not None:
+        transfer_hook(pairs, rows, residual)
     result.update(
         residual_a=residual,
         grid_um=answer["pitch_um"],

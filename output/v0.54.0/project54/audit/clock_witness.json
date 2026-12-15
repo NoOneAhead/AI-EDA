@@ -1,0 +1,249 @@
+{
+  "header": "J3",
+  "unit": "I2C2",
+  "model": {
+    "cap_nf": 0.12,
+    "rail_v": [
+      3.201,
+      3.399
+    ],
+    "pull_ohm": [
+      1772.199,
+      1828.107025763685
+    ],
+    "reference_v": [
+      -0.05,
+      0.05
+    ],
+    "leakage_a": [
+      -1.9999999999999998e-05,
+      1.9999999999999998e-05
+    ],
+    "sink_limit_a": [
+      0.003,
+      0.005
+    ],
+    "output_ohm": [
+      60.0,
+      75.0
+    ],
+    "output_at_400mv_min_a": 0.003,
+    "output_at_600mv_min_a": 0.003,
+    "asymptotes_v": {
+      "open": [
+        3.1644378594847264,
+        3.4355621405152736
+      ],
+      "closed": [
+        0.05214795503505672,
+        0.18746064205245105
+      ]
+    },
+    "max_fall_to_30_ns": 141.34488682798633,
+    "max_rise_to_70_ns": 316.56729578588244,
+    "max_time_to_knee_ns": 213.2707663299745,
+    "upper_release_v": 0.18746064205345106,
+    "drive_low_window_ns": [
+      1441.3448868279863,
+      1583.4327042141176
+    ],
+    "drive_low_ns": 1512,
+    "period_ns": 2500.0,
+    "rise_ns": [
+      150.42143305889738,
+      229.71093140605987
+    ],
+    "fall_ns": [
+      33.41721744899806,
+      103.584064901971
+    ],
+    "low_min_ns": 1370.6551131720137,
+    "high_min_ns": 671.4327042141176,
+    "controller_data_offset_ns": 512,
+    "controller_data_valid_latest_ns": 828.5672957858824,
+    "margins_ns": {
+      "rise_min": 130.42143305889738,
+      "rise_max": 70.28906859394013,
+      "fall_min": 21.05721744899806,
+      "fall_output_limit": 146.415935098029,
+      "low": 70.65511317201367,
+      "high": 71.43270421411762,
+      "data_hold_extra": 70.65511317201367,
+      "data_valid": 71.43270421411762,
+      "data_setup": 583.4327042141176
+    }
+  },
+  "reference": {
+    "corners": 256,
+    "extrema_ns": {
+      "rise": [
+        150.5183516575411,
+        229.7109314060598
+      ],
+      "fall": [
+        36.91653408742978,
+        82.90462286789418
+      ],
+      "low": [
+        1429.8706164934736,
+        1542.5845715015143
+      ],
+      "high": [
+        688.9977549716339,
+        839.3467256173124
+      ]
+    },
+    "first_fall_shift_after_idle_ns": [
+      0.6899093271645214,
+      1.499125543852415
+    ],
+    "scope": "SCL steady train. Idle-to-first fall shifts the initial crossing. Excludes START, STOP, arbitration, line variation and stretching."
+  },
+  "status": "conditional_periodic_input",
+  "peer": "unknown",
+  "qualified": false,
+  "measured": false,
+  "alternative_sink": {
+    "reference": {
+      "corners": 256,
+      "extrema_ns": {
+        "rise": [
+          150.5183516575411,
+          229.7109314060598
+        ],
+        "fall": [
+          21.440797735624194,
+          32.74192384881991
+        ],
+        "low": [
+          1508.549480391398,
+          1565.4613840886286
+        ],
+        "high": [
+          682.2292838898868,
+          809.7543679494839
+        ]
+      },
+      "first_fall_shift_after_idle_ns": [
+        0.4309309747908614,
+        0.7482822049063813
+      ],
+      "scope": "SCL steady train. Idle-to-first fall shifts the initial crossing. Excludes START, STOP, arbitration, line variation and stretching."
+    },
+    "model": {
+      "cap_nf": 0.12,
+      "rail_v": [
+        3.201,
+        3.399
+      ],
+      "pull_ohm": [
+        1772.199,
+        1828.107025763685
+      ],
+      "reference_v": [
+        -0.05,
+        0.05
+      ],
+      "leakage_a": [
+        -1.9999999999999998e-05,
+        1.9999999999999998e-05
+      ],
+      "sink_limit_a": [
+        0.006,
+        0.008
+      ],
+      "output_ohm": [
+        60.0,
+        75.0
+      ],
+      "output_at_400mv_min_a": 0.005333333333333334,
+      "output_at_600mv_min_a": 0.006,
+      "asymptotes_v": {
+        "open": [
+          3.1644378594847264,
+          3.4355621405152736
+        ],
+        "closed": [
+          0.05214795503505672,
+          0.18746064205245105
+        ]
+      },
+      "max_fall_to_30_ns": 59.48026855138709,
+      "max_rise_to_70_ns": 316.56729578588244,
+      "max_time_to_knee_ns": 76.35502872873336,
+      "upper_release_v": 0.18746064205345106,
+      "drive_low_window_ns": [
+        1359.480268551387,
+        1583.4327042141176
+      ],
+      "drive_low_ns": 1512,
+      "period_ns": 2500.0,
+      "rise_ns": [
+        150.42143305889738,
+        229.71093140605987
+      ],
+      "fall_ns": [
+        20.22251144947044,
+        35.66110523114032
+      ],
+      "low_min_ns": 1452.519731448613,
+      "high_min_ns": 671.4327042141176,
+      "controller_data_offset_ns": 471,
+      "controller_data_valid_latest_ns": 787.5672957858824,
+      "margins_ns": {
+        "rise_min": 130.42143305889738,
+        "rise_max": 70.28906859394013,
+        "fall_min": 7.862511449470437,
+        "fall_output_limit": 214.3388947688597,
+        "low": 152.5197314486129,
+        "high": 71.43270421411762,
+        "data_hold_extra": 111.5197314486129,
+        "data_valid": 112.43270421411762,
+        "data_setup": 624.4327042141176
+      }
+    },
+    "scope": "Table 10 note 4, 6 mA at 0.6 V check in isolation. Same 120 pF load, not a 400 pF claim."
+  },
+  "static_model_hz": 400000.0,
+  "target_ack_limit_ns": 675.0206261344374,
+  "conditional_tx_setup_left_ns": 595.6344870375763,
+  "initial_fall_guard_ns": 142,
+  "source_tolerance_stress": {
+    "ppm": 55.0,
+    "hz": [
+      399978.0,
+      400021.99999999994
+    ],
+    "allowed_time_spread_for_simultaneous_floor_and_cap_ns": 0.0,
+    "explanation": "Nonzero symmetric clock variation cannot guarantee each period both at most and at least 2500 ns. This stress is separate from the target oscillator."
+  },
+  "unresolved": [
+    "No installed external controller, output model, clock tolerance or measured jitter.",
+    "Steady periodic fixed conditions. No arbitrary cycle-to-cycle parameter change, cable, pin coupling or two-controller synchronization.",
+    "20 uA covers the whole dynamic waveform by assumption. Threshold ratios, absolute levels and distributed loading must be verified.",
+    "Model addresses only externally clocked input. No on-board 400 kHz generation or guaranteed end-to-end bit rate.",
+    "No complete START/STOP, target output slew, pull-down turnoff, peer data-turnaround, clock-stretch or actual service verification."
+  ],
+  "sources": {
+    "manual": "NXP UM10204 Rev.7 Tables 10,11 and Fig.38",
+    "timing": "STM32F072 DS9826 Rev.6 p.93 (Rev.03 timing coverage only)",
+    "profile": "6d6f6adbde7d3ff30c022b1b43c8d3ac53f01fc7f7aca84d7d00cb25e7310b9a"
+  },
+  "rejected": {
+    "slow_pull": "empty pulse window",
+    "overload": "empty pulse window",
+    "weak_sink": "sink below both thresholds",
+    "fast_fall": "transition or dwell",
+    "short_low": "pulse outside window",
+    "short_high": "pulse outside window",
+    "invalid_ron": "low level"
+  },
+  "inputs": {
+    "board": "a77fa692c9823337f7269b589c8f435a044fa7990d57dd58a183a7fbf530c07a",
+    "revision": "92a634ad1fd9eb9fca9d1c8d60ed78751836980aa20fdca3bbb11594c9a03d8d",
+    "routes_sha256": "10ac039f83c3b2b2f507db80856f847a737a971509ef9a72461d342aedfdc657",
+    "receipt_sha256": "000da033901f9244e39bab3ff40f96e60b9cac8a827bffda694f2861f44d9144",
+    "source_sha256": "ea7ad203f5feeb1999d269638337495bfcf76b913fa56447b0a055f825f236e8",
+    "request_sha256": "73fab636262b15069fdcacb12826055e44c0a1ff0ffb44cb96478dc83fc7bead"
+  }
+}

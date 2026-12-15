@@ -176,7 +176,7 @@ def resolve(root, exe):
     edit_check(read(root / "cold/initial/input.json"), root, exe)
 
 
-def integrity(root, exe):
+def integrity(root, exe, *, generation=53):
     import contract_053 as contract
     from copy import deepcopy
 
@@ -214,7 +214,7 @@ def integrity(root, exe):
         receipt="cold/initial/package/receipt.json",
     )
     save(root / "inputs.json", paths)
-    v = contract.audit(root, paths)
+    v = contract.audit(root, paths, generation=generation)
     need(v["engine"] == sha(exe), "execution identity")
     receipt = read(root / paths["receipt"])
     q = read(root / "cold/initial/input.json")
@@ -273,13 +273,13 @@ def integrity(root, exe):
     return v
 
 
-def project(project, exe, root):
+def project(project, exe, root, *, generation=53):
     need(__debug__ and not root.exists(), "fresh output with assertions required")
     root.mkdir(parents=True)
     c = cold.run(project, exe, root / "cold")
     need(c["within_budget"] and c["repeated"], "budget or cold determinism")
     resolve(root, exe)
-    return integrity(root, exe)
+    return integrity(root, exe, generation=generation)
 
 
 if __name__ == "__main__":

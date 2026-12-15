@@ -713,6 +713,46 @@ def reselect(d, choices):
     )
 
 
+def grade(contacts, ports):
+    # A static failure takes precedence over missing dynamic evidence.
+    keys = (
+        "supply_voltage_screen",
+        "contact_voltage_screen",
+        "input_voltage_screen",
+        "contact_resistive_current_screen",
+    )
+    checks = [
+        row[case][k]
+        for row in contacts["states"]
+        for case in ("nominal_leads", "bias_copper_pressure")
+        for k in keys
+    ]
+    if any(x is False for x in checks):
+        return "FAIL"
+    if (
+        contacts["unresolved"]
+        or ports["unresolved"]
+        or contacts.get("qualified") is not True
+        or len(checks) != 16
+        or any(x is not True for x in checks)
+    ):
+        return "UNKNOWN"
+    groups = ports["interfaces"]
+    if {x["unit"] for x in groups} != {"SWD", "USART1", "USART2"} or len(groups) != 3:
+        return "UNKNOWN"
+    if any(
+        len(x["terminals"]) != 2
+        or any(y.get("static_levels_possible") is not True for y in x["terminals"])
+        or (
+            x["unit"] != "SWD"
+            and (x.get("clock_model") or {}).get("peer_validated") is not True
+        )
+        for x in groups
+    ):
+        return "UNKNOWN"
+    return "PASS"
+
+
 def check(d, books, rate, choices):
     substitution(d, books)
     reconstruction(d, books)
@@ -720,11 +760,13 @@ def check(d, books, rate, choices):
         not d["supply_audit"].get("contacts", {}).get("qualified", False),
         "contact qualification",
     )
+    sw = contacts(d, choices)
+    serial = ports(d, rate)
     return dict(
-        contacts=contacts(d, choices),
-        ports=ports(d, rate),
+        contacts=sw,
+        ports=serial,
         search=reselect(d, choices),
-        qualification="UNKNOWN",
+        qualification=grade(sw, serial),
         measured=False,
         production=False,
     )

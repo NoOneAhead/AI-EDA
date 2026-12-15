@@ -3,6 +3,7 @@
 use super::*;
 mod bounds;
 mod contacts;
+mod demand;
 mod divider;
 mod domains;
 mod dual;
@@ -492,5 +493,8 @@ pub(super) fn cases(c: &Circuit, old: &Value) -> V {
             .push(held);
     }
     x["source"] = json!({"regulator":rated["source"],"conditions":spec,"controller":cfg["controller"],"ceramic":cfg["ceramic"]});
+    if profile::separate(&cfg["controller"]) {
+        demand::annotate(c, &mut x, &b, &old["intent"])?;
+    }
     Ok(x)
 }

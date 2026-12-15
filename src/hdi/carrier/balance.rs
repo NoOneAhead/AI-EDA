@@ -5,7 +5,7 @@ use physics::rail::envelope::differences;
 
 type Order = Set<(String, String)>;
 
-fn orders(config: &Value, groups: &Value) -> Res<Order> {
+pub(super) fn orders(config: &Value, groups: &Value) -> Res<Order> {
     if groups.is_null() {
         return Ok(Set::new());
     }
@@ -34,7 +34,7 @@ fn orders(config: &Value, groups: &Value) -> Res<Order> {
     Ok(order)
 }
 
-fn taps(r: &Run, at: Pt) -> Vec<(usize, usize)> {
+pub(super) fn taps(r: &Run, at: Pt) -> Vec<(usize, usize)> {
     r.lines
         .iter()
         .enumerate()
@@ -64,7 +64,7 @@ fn taps(r: &Run, at: Pt) -> Vec<(usize, usize)> {
         .collect()
 }
 
-fn remove(r: &Run, taps: &[(usize, usize)], mask: usize) -> Run {
+pub(super) fn remove(r: &Run, taps: &[(usize, usize)], mask: usize) -> Run {
     let (lines, vias): (Vec<_>, Vec<_>) = taps
         .iter()
         .enumerate()

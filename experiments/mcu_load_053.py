@@ -153,6 +153,15 @@ def passive(d):
             unknown_current_ma=None,
             absolute_hull_not_used=True,
         )
+    if power.get("demand"):
+        from mcu_demand_054 import verify
+
+        demand = verify(d)
+        for net, item in data.items():
+            row = demand["rails"][net]
+            if row["upper_ma"] is not None:
+                item["unknown_current_ma"] = 0.0
+                item["total_upper_ma"] = row["upper_ma"]
     pull = one((r for r in feeds["VCC"] if r["net"] == "I2C1_SCL"), "clock pull")
     twin = one((r for r in feeds["VCC"] if r["net"] == "I2C1_SDA"), "data pull")
     require(pull["mpn"] == twin["mpn"], "pull asymmetry")
@@ -324,7 +333,13 @@ def envelope(d, answer):
             en_table_1v_in_envelope=ven[0] <= 1 <= ven[1],
             in_minus_high_output_minus_rated_dropout=vin[0] - 3.3 * 1.015 - 0.145,
         )
+    additional = {}
+    if "demand" in p:
+        from bias_return_054 import review
+
+        additional["bias_return"] = review(d, pairs, rows, regs, src, res)
     return dict(
+        **additional,
         grid_um=answer["pitch_um"],
         copper_c=answer["copper_c"],
         residual_a=res,
@@ -416,7 +431,9 @@ def assess(source, saved, meshes=None):
     raw = source.read_bytes()
     digest = sha256(raw).hexdigest()
     d = json.loads(raw)
-    issues = audit(d, None)["unknown"]
+    audit_result = audit(d, None)
+    issues = audit_result["unknown"]
+    demand = d["supply_audit"].get("demand")
     counts = passive(d)
     wiring(d)
     if meshes is None:
@@ -430,6 +447,14 @@ def assess(source, saved, meshes=None):
         and len({a["exe_sha256"] for a in solved}) == 1,
         "duplicate pitch or different engine",
     )
+    if (
+        demand
+        and solved
+        and all(row.get("bias_return") and row["residual_a"] <= 1e-7 for row in solved)
+    ):
+        # The source-only pass lacks a copper solution. Only discharge
+        # that diagnostic after validated, bound matrix replays.
+        issues.remove("terminal_potentials_not_solved")
     return dict(
         board=d["key"],
         source_sha256=digest,
@@ -439,7 +464,10 @@ def assess(source, saved, meshes=None):
         unknown=issues,
         static=counts,
         dc=solved,
-        operating_load_max_ma=None,
+        operating_load_max_ma=(
+            audit_result["load_and_materials"]["active_upper_ma"] if demand else None
+        ),
+        **({"load_unknown": demand["output_missing"]} if demand else {}),
         mixed_refinement=len({a["refine"] for a in solved}) > 1,
         mesh_convergence_established=False,
         regulator_output_accuracy_verified=False,

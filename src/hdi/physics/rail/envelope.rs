@@ -1,6 +1,7 @@
 //! Fixed-temperature power and return extrema by reciprocal port responses.
 //! Independent bounded current splits on each domain and return bank.
 use super::*;
+mod cut;
 type PairKey = (String, String);
 
 #[derive(Deserialize)]
@@ -362,6 +363,11 @@ pub(in crate::hdi) fn differences(
     let response = solve(&g, pairs, &vec![75.; count], false)?;
     let mut records = vec![];
     let mut least = f64::INFINITY;
+    let transfer: Vec<Value> = response
+        .table
+        .iter()
+        .map(|((high, low), v)| json!({"higher":high, "lower":low, "volts_per_amp":v}))
+        .collect();
     for row in cases {
         let c: Case = parse(&row["conditions"])?;
         require((1..=64).contains(&c.loads.len()), "ordered load count")?;
@@ -392,7 +398,7 @@ pub(in crate::hdi) fn differences(
         }
     }
     Ok(
-        json!({"rows":records,"minimum_uv":least*1e6,"net":net,"pitch_um":pitch,
+        json!({"rows":records,"cut":cut::certificate(b,&g,net,pairs,cases)?,"transfer":transfer,"minimum_uv":least*1e6,"net":net,"pitch_um":pitch,
         "refinement":m.refine,"copper_c":75.,"solver":response.evidence}),
     )
 }

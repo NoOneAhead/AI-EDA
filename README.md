@@ -1,8 +1,16 @@
-# AI-EDA 0.53.0
+# AI-EDA 0.54.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.53.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.54.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.54 · 供电端序、热路径与表层铜联合搜索
+
+`dist/aieda.exe hdi examples/acceptance/hardware-project.json --out build/controller54` 从原始中文需求生成四层 MCU 候选。供电树、时钟外围、散热路径和表层铜修改共用一次候选复核。按端子报告工作上限的证据缺口，在最终铜图上复算供电与回流，并从制造文件回读焊盘、钻孔和封闭铜缝。
+
+同一题仍有八项证据不足。外部负载、封装接触、弱对流、晶振启动、总线服务和工艺公差尚不能全部证明。公开原题端到端仍为 0/10，独立盲题继续封存。
+
+[运行与模型](docs/project-054.md) · [验证与限制](docs/validation-054.md) · [原始起点](docs/first-board-050.md)
 
 ## 0.53 · 按供电脚和实际布线检查四层控制器
 

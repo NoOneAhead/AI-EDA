@@ -39,7 +39,9 @@ def one_trial(idx, routes):
     return t
 
 
-def mesh(folder, key, exe, package, src, report, pitch, routes, trial):
+def mesh(
+    folder, key, exe, package, src, report, pitch, routes, trial, *, reinforced=False
+):
     raw = folder / "answer.json"
     data = raw.read_bytes()
     q = read(folder / "request.json")
@@ -57,7 +59,19 @@ def mesh(folder, key, exe, package, src, report, pitch, routes, trial):
         and q["max_drop_fraction"] == 0.015,
         "matrix identity",
     )
-    fresh = power.audit(src, json.loads(data))
+    answer = json.loads(data)
+    extra = {}
+
+    def inspect_transfer(pairs, rows, residual):
+        from transfer_check_054 import check
+
+        extra["transfer"] = check(
+            src, trial, answer, pitch, solved=(pairs, rows, residual)
+        )
+
+    fresh = power.audit(
+        src, answer, transfer_hook=inspect_transfer if reinforced else None
+    )
     need(
         report
         == dict(
@@ -82,7 +96,9 @@ def mesh(folder, key, exe, package, src, report, pitch, routes, trial):
         "DC coverage or KCL",
     )
     search = trial["ordered_ports"]
-    if search.get("thermal_ok"):
+    if reinforced:
+        actual = trial["reinforcement"]["final"]["after"]
+    elif search.get("thermal_ok"):
         step = search["attempts"][search["selected"]]
         need(step["route_sha256"] == routes, "different feed tree")
         actual = step["after"]
@@ -114,7 +130,12 @@ def mesh(folder, key, exe, package, src, report, pitch, routes, trial):
         isclose(worst[0] * 1000, mesh_log["minimum_uv"], abs_tol=0.001),
         "incorrect pin bound",
     )
+    if reinforced:
+        from feed_graph_054 import compare
+
+        extra["separator"] = compare(src, trial, answer, routes, pitch)
     return dict(
+        **extra,
         pitch_um=pitch,
         refinement=report["refine"],
         residual_a=report["residual_a"],
@@ -298,7 +319,7 @@ def cold_reply(out, run, idx):
     )
 
 
-def audit(root, manifest):
+def audit(root, manifest, *, generation=53):
     inputs = {}
 
     def proof(k):
@@ -310,7 +331,9 @@ def audit(root, manifest):
     cold, exe, q, pkg, idx, key, revision, d, src, stats = prepare(
         root, manifest, proof
     )
-    previous = read("output/v0.52.0/project52/contract.json")
+    need(generation in (53, 54), "unsupported hardware generation")
+    prior = generation - 1
+    previous = read(f"output/v0.{prior}.0/project{prior}/contract.json")
     baseline = read("output/v0.52.0/project52/cold/cold.json")
     need(
         cold["public"] == baseline["public"]
@@ -367,6 +390,10 @@ def audit(root, manifest):
     fab = proof("fabrication")
     win = proof("window")
     origin = proof("origin")
+    if generation >= 54:
+        from assurance_054 import manufacturing
+
+        manufacturing(pkg, fab, win)
     need(
         origin
         == origin_check.audit(
@@ -407,7 +434,18 @@ def audit(root, manifest):
     for pitch in (500, 400):
         dest = (root / manifest[str(pitch)]).parent
         samples.append(
-            mesh(dest, key, exe, pkg, src, proof(str(pitch)), pitch, routes, trial)
+            mesh(
+                dest,
+                key,
+                exe,
+                pkg,
+                src,
+                proof(str(pitch)),
+                pitch,
+                routes,
+                trial,
+                reinforced=generation == 54,
+            )
         )
     import thermal_corner_053 as corner_check
     import mcu_load_053 as load
@@ -426,6 +464,11 @@ def audit(root, manifest):
         == corner_check.audit(pkg, (root / manifest["exposure"]).parent, exe),
         "load, partition or thermal evidence drift",
     )
+    extra = {}
+    if generation == 54:
+        from reinforcement_054 import verify as verify_reinforcement
+
+        extra["reinforcement"] = verify_reinforcement(pkg, src, trial, routes, exposure)
     conditional = proof("export")
     need(
         conditional
@@ -530,17 +573,27 @@ def audit(root, manifest):
     )
     checks = src["supply_audit"]["checks"]
     upper = checks["actual_active_upper_ma"]
+    demand = src["supply_audit"].get("demand")
+    if generation == 54:
+        need(demand is not None, "missing operating current ledger")
+    if demand is not None:
+        from mcu_demand_054 import verify as verify_demand
+
+        demand = verify_demand(src)
+        need(loads.get("load_unknown") == demand["output_missing"], "missing loads")
+    load_gaps = demand["output_missing"] if demand else loads["unknown"]
     gate(
         "M03",
         upper is not None
         and 0 < upper
         and isfinite(upper)
         and loads["operating_load_max_ma"] == upper
-        and not loads["unknown"],
+        and not load_gaps
+        and checks["regulator_capacity"],
         not checks["regulator_capacity"],
         "A bounded demand needs the application load and peripheral currents",
         upper_ma=upper,
-        unknown=loads["unknown"],
+        unknown=load_gaps,
     )
     from mcu_declared_053 import declared, mutations, classify_controls
 
@@ -654,9 +707,14 @@ def audit(root, manifest):
         clock["physical_service_hz"] == service["guaranteed_hz"] == target
         and clock["original"]["physical_rate_confirmed"]
     )
+    # Clause 6 keeps unperformed hardware measurements separate from
+    # the software evidence. Every missing electrical bound still blocks.
+    required_clock = [
+        k for k in signal["unverified"] if generation == 53 or k != "hardware"
+    ]
     gate(
         "M07",
-        service_known and not signal["unverified"],
+        service_known and not required_clock,
         bool(signal["failures"])
         or min(rise, speed, tree["high_margin_ns"], tree["low_margin_ns"]) < 0
         or tree["nominal_hz"] != target,
@@ -669,6 +727,13 @@ def audit(root, manifest):
         missing=signal["unverified"],
     )
     contacts = io["contacts"]
+    reference = {}
+    if generation == 54:
+        need(contacts["reference_difference_assumed_v"] == 0.05, "reference pressure")
+        reference["signed_ground"] = [
+            dict(pitch=x["grid_um"], **x["bias_return"]) for x in loads["dc"]
+        ]
+        need(len(reference["signed_ground"]) == 2, "missing signed return")
     static = [
         row[condition]
         for row in contacts["states"]
@@ -683,7 +748,10 @@ def audit(root, manifest):
         "M08",
         io["qualification"] == PASS
         and not contacts["unresolved"]
-        and not io["ports"]["unresolved"],
+        and not io["ports"]["unresolved"]
+        and all(
+            x["coverage_margin_mv"] >= 0 for x in reference.get("signed_ground", [])
+        ),
         io["qualification"] == FAIL
         or any(
             row[k] is False
@@ -696,6 +764,7 @@ def audit(root, manifest):
             )
         ),
         "Static switch limits and port conditions are separate from external endpoint behavior",
+        **reference,
         bias=io["search"],
         remaining=contacts["unresolved"] + io["ports"]["unresolved"],
     )
@@ -811,6 +880,7 @@ def audit(root, manifest):
     )
     return dict(
         ledger(action, previous["records"]),
+        **extra,
         project=cold["project"],
         engine=exe,
         board=key,

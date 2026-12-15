@@ -1,0 +1,364 @@
+//! Candidate copper bridges between existing ground barrels. All paths are
+//! isolated from other surface copper, including non-anchor same-net features.
+//! No previously accepted heat or manufacturing result transfers to a candidate.
+use super::*;
+mod area;
+mod seed;
+const MAX_GENERATED: usize = 120_000;
+const MAX_POOL: usize = 8192;
+const MAX_USED: usize = 32;
+
+#[derive(Clone)]
+struct Link {
+    pair: [usize; 2],
+    names: [String; 2],
+    points: Vec<Pt>,
+    length: i32,
+    direct: i32,
+}
+#[derive(Default, Serialize)]
+struct Stats {
+    generated: usize,
+    clear: usize,
+    truncated: bool,
+}
+
+fn bends(a: Pt, z: Pt, step: i32, limit: i32, guard: i32, mut visit: impl FnMut(&[Pt])) {
+    if a.0 == z.0 || a.1 == z.1 {
+        visit(&[a, z]);
+    } else {
+        visit(&[a, Pt(a.0, z.1), z]);
+        visit(&[a, Pt(z.0, a.1), z]);
+    }
+    for swap in [false, true] {
+        let turn = |Pt(x, y)| if swap { Pt(y, x) } else { Pt(x, y) };
+        let (p, q) = (turn(a), turn(z));
+        if (p.1 - q.1).abs() < guard {
+            continue;
+        }
+        for shift in (step..=limit).step_by(step as usize) {
+            for x in [p.0.min(q.0) - shift, p.0.max(q.0) + shift] {
+                visit(&[a, turn(Pt(x, p.1)), turn(Pt(x, q.1)), z]);
+            }
+        }
+    }
+}
+
+fn separated(path: &[Pt], other: &[Pt], width: i32, margin: i32) -> bool {
+    path.windows(2).all(|a| {
+        other.windows(2).all(|z| {
+            !Shape::stroke(a[0], a[1], width).too_close(Shape::stroke(z[0], z[1], width), margin)
+        })
+    })
+}
+
+struct Search<'a> {
+    w: &'a World<'a>,
+    layer: usize,
+    ground: &'a Run,
+    width: i32,
+    margin: i32,
+    inset: i32,
+}
+
+impl Search<'_> {
+    // Round end caps, right-angle overlaps and two circular anchor lands.
+    // This estimate ranks search alternatives only.
+    fn estimate(&self, c: &Link) -> f64 {
+        let quarter = std::f64::consts::FRAC_PI_4;
+        let square = 0.25 * f64::from(self.width).powi(2);
+        let caps = 4. * quarter * square;
+        let bends = (c.points.len() - 2) as f64 * (1. - quarter) * square;
+        let prior = c
+            .pair
+            .iter()
+            .map(|&i| quarter * f64::from(self.ground.vias[i].land).powi(2))
+            .sum::<f64>();
+        f64::from(c.length) * f64::from(self.width) + caps - bends - prior
+    }
+    fn legal(&self, points: &[Pt]) -> bool {
+        let last = points[points.len() - 1];
+        points.windows(2).all(|e| {
+            let s = Shape::stroke(e[0], e[1], self.width);
+            s.inside(self.w.b.d.size, self.inset)
+                && self.w.clear(&self.ground.net, s, self.layer)
+                && self.w.near(s, self.layer, self.margin).all(|(_, m)| {
+                    if let Some(i) = m.via {
+                        let (net, hole) = &self.w.holes[i];
+                        if net == &self.ground.net && (hole.at == points[0] || hole.at == last) {
+                            return true;
+                        }
+                    }
+                    !s.too_close(m.s, self.margin)
+                })
+        })
+    }
+
+    fn generate(&self, step: i32, max_path: i32) -> (Vec<Link>, Stats) {
+        let mut anchors: Vec<_> = self
+            .ground
+            .vias
+            .iter()
+            .enumerate()
+            .filter(|(_, v)| {
+                v.first == 1
+                    && v.last == self.w.b.n()
+                    && v.nfp.is_empty()
+                    && v.land <= self.width
+                    && !v.vip
+            })
+            .map(|(i, v)| (format!("{}:via{i}", self.ground.net), i, v.at))
+            .collect();
+        anchors.sort();
+        let mut stats = Stats::default();
+        let mut pool = vec![];
+        'pairs: for (j, (k, first, a)) in anchors.iter().enumerate() {
+            for (m, second, z) in &anchors[j + 1..] {
+                let direct = a.taxicab(*z);
+                bends(
+                    *a,
+                    *z,
+                    step,
+                    max_path / 2,
+                    self.width + self.margin,
+                    |points| {
+                        if stats.generated >= MAX_GENERATED || pool.len() >= MAX_POOL {
+                            stats.truncated = true;
+                            return;
+                        }
+                        stats.generated += 1;
+                        let length = points.windows(2).map(|p| p[0].taxicab(p[1])).sum::<i32>();
+                        if length < self.width
+                            || length > max_path.min(4 * direct)
+                            || !self.legal(points)
+                        {
+                            return;
+                        }
+                        pool.push(Link {
+                            pair: [*first, *second],
+                            names: [k.clone(), m.clone()],
+                            points: points.to_vec(),
+                            length,
+                            direct,
+                        });
+                    },
+                );
+                if stats.truncated {
+                    break 'pairs;
+                }
+            }
+        }
+        stats.clear = pool.len();
+        (pool, stats)
+    }
+
+    fn select(&self, mut pool: Vec<Link>, target: f64) -> Vec<Link> {
+        let mut chosen: Vec<Link> = vec![];
+        let mut left = target;
+        let mut used = Set::new();
+        while left > 0. && !pool.is_empty() && chosen.len() < MAX_USED {
+            let error = |s: &Link| (f64::from(s.length) * f64::from(self.width) - left).abs();
+            pool.sort_by(|a, b| {
+                error(a)
+                    .total_cmp(&error(b))
+                    .then((a.length - a.direct).cmp(&(b.length - b.direct)))
+                    .then(a.names.cmp(&b.names))
+                    .then(a.points.cmp(&b.points))
+            });
+            let mut choice = None;
+            for (i, c) in pool.iter().enumerate() {
+                if c.pair.iter().any(|k| used.contains(k))
+                    || chosen
+                        .iter()
+                        .any(|d| !separated(&c.points, &d.points, self.width, self.margin))
+                {
+                    continue;
+                }
+                let area = self.estimate(c);
+                if area > 0. && area < 2. * left {
+                    choice = Some((i, area));
+                    break;
+                }
+            }
+            let Some((i, area)) = choice else {
+                break;
+            };
+            let link = pool.remove(i);
+            used.extend(link.pair);
+            chosen.push(link);
+            left -= area;
+        }
+        chosen
+    }
+}
+
+fn check(b: &Board, runs: &[Run], bypass: &Value) -> Res<()> {
+    require(b.verify(runs)?.is_empty(), "copper bridge open net")?;
+    fanout::check_links(b, runs, bypass)?;
+    require(
+        route::power_audit(b, runs)?["ok"] == true,
+        "copper bridge power paths",
+    )?;
+    Ok(())
+}
+
+fn decline(runs: &[Run], why: &str) -> Res<(Vec<Run>, Value)> {
+    Ok((
+        runs.to_vec(),
+        json!({"changed":false,"status":"baseline_retained","reason":why}),
+    ))
+}
+
+/// Preserve the exact incumbent. The caller must cold-solve all cases before
+/// promoting even a geometrically valid candidate.
+pub(in crate::hdi) fn explore(
+    b: &Board,
+    runs: &[Run],
+    bypass: &Value,
+    lookahead: bool,
+) -> Res<(Vec<Run>, Value)> {
+    let k = &b.d.ground;
+    let Some(limit) =
+        b.d.rules
+            .power
+            .as_ref()
+            .and_then(|v| v["spread_max_um"].as_i64())
+    else {
+        return decline(runs, "missing width policy");
+    };
+    if b.n() != 4
+        || b.proc.buildup != 0
+        || !b.d.rules.width_um.contains_key(k)
+        || b.d.locked.contains(k)
+        || !b.d.coupled.is_empty()
+        || !b.d.pairs.is_empty()
+        || !b.d.rules.clearance.is_empty()
+        || !(i64::from(b.width(k))..=1600).contains(&limit)
+        || limit % 2 != 0
+        || b.d.planes.contains_key(&1)
+        || b.d.planes.contains_key(&b.n())
+    {
+        return decline(runs, "unsupported or locked routing policy");
+    }
+    check(b, runs, bypass)?;
+    let idx = runs
+        .iter()
+        .position(|r| r.net == *k)
+        .ok_or("E_BRIDGE ground")?;
+    let w = route::replay(b, runs)?;
+    let fill = match area::fills(&w, 5, 0) {
+        Ok(v) => v,
+        Err(reason) => return decline(runs, &reason),
+    };
+    if area::within(fill) {
+        return Ok((
+            runs.to_vec(),
+            json!({"changed":false,"status":"baseline_retained","reason":"within nominal screen","before":area::metric(fill)}),
+        ));
+    }
+    let i = usize::from(fill[1] < fill[0]);
+    let layer = [1, b.n()][i];
+    let board_area = f64::from(b.d.size.0) * f64::from(b.d.size.1);
+    let search = Search {
+        w: &w,
+        layer,
+        ground: &runs[idx],
+        width: limit as i32,
+        margin: (b.d.gap + 50).max(200),
+        inset: b.d.rules.copper_edge() + 100,
+    };
+    let mut chosen = runs.to_vec();
+    let mut best = fill;
+    let mut actions = vec![];
+    let mut history = vec![];
+    for (step, max_path, seeded) in [
+        (2000, 20000, false),
+        (1000, 30000, false),
+        (500, 30000, false),
+        (750, 24000, false),
+        (1750, 28000, false),
+        (1500, 30000, false),
+        (500, 30000, true),
+    ] {
+        if seeded && !lookahead {
+            break;
+        }
+        if !seeded && area::within(best) {
+            continue;
+        }
+        let (pool, stats) = search.generate(step, max_path);
+        let target = (fill[1 - i] - fill[i]) * board_area;
+        let (paths, seeds) = if seeded {
+            search.seeded(pool, target)
+        } else {
+            (search.select(pool, target), Value::Null)
+        };
+        let mut trial = runs.to_vec();
+        let r = &mut trial[idx];
+        let mut details = vec![];
+        for link in paths {
+            details
+                .push(json!({"anchors":link.names,"length_um":link.length,"points":link.points}));
+            for pts in link.points.windows(2) {
+                r.width_um.insert(r.lines.len(), search.width);
+                r.lines.push((pts[0], pts[1], layer));
+            }
+        }
+        let mut note =
+            json!({"step_um":step,"max_path_um":max_path,"bridges":details.len(),"search":stats});
+        if seeded {
+            note["lookahead"] = seeds;
+        }
+        if details.is_empty() || r.lines.len() > 880 {
+            note["reason"] = json!("empty or oversized patch");
+        } else if let Err(e) = check(b, &trial, bypass) {
+            note["reason"] = json!(e);
+        } else {
+            let now = area::fills(&route::replay(b, &trial)?, 5, 0)?;
+            note["after"] = area::metric(now);
+            if (now[0] - now[1]).abs() < (best[0] - best[1]).abs() {
+                chosen = trial;
+                actions = details;
+                best = now;
+            }
+        }
+        history.push(note);
+    }
+    let changed = chosen != runs;
+    let sensitivity = match area::uncertainty(&route::replay(b, &chosen)?, best) {
+        Ok(v) => v,
+        Err(e) => json!({"status":"unknown","reason":e}),
+    };
+    let report = json!({"board":b.key,"status":if changed{"candidate_requires_cold_audit"}else{"baseline_retained"},
+        "changed":changed,"before_sha256":hash(&json!(runs).to_string()),"after_sha256":hash(&json!(chosen).to_string()),
+        "before":area::metric(fill),"after":area::metric(best),"added_area_mm2":(best[i]-fill[i])*board_area/1e6,
+        "layer":layer,"net":k,"width_um":search.width,"search":history,"bridges":actions,"sensitivity":sensitivity,
+        "scope":"Nominal outer copper coverage only. Perturbations are sensitivity cases. Repeat all cold solver, electrical, DFT and CAM checks. No production or thermal signoff."});
+    Ok((chosen, report))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn back_to_back_bridges_obey_margin() {
+        let a = [Pt(100, 50), Pt(300, 50)];
+        assert!(separated(&a, &[Pt(100, 90), Pt(300, 90)], 30, 10));
+        assert!(!separated(&a, &[Pt(100, 89), Pt(300, 89)], 30, 10));
+        assert!(!separated(&a, &[Pt(180, 20), Pt(180, 90)], 30, 10));
+    }
+    #[test]
+    fn two_and_three_leg_bridges_have_no_zero_segments() {
+        for end in [Pt(2000, 0), Pt(3000, 2000)] {
+            let mut n = 0;
+            bends(Pt(0, 0), end, 200, 1000, 300, |pts| {
+                assert!(
+                    pts.windows(2)
+                        .all(|p| p[0] != p[1] && (p[0].0 == p[1].0 || p[0].1 == p[1].1))
+                );
+                n += 1;
+            });
+            assert!(n > 1);
+        }
+    }
+}

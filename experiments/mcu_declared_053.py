@@ -123,7 +123,7 @@ def declared(src, idx):
             and num(q["ambient_c"]) in required["ambient_c"],
             "frozen limits",
         )
-        verified = check_answer(case, result, src["key"])
+        verified = check_answer(dict(case, board=src["board"]), result, src["key"])
         rise = num(result["max_rise_k"])
         need(
             rise >= 0 and all(num(w) >= 0 for w in q["watts"].values()),

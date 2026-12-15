@@ -1,0 +1,1301 @@
+{
+  "contacts": {
+    "boot_envelope": {
+      "top_ohm": [
+        73841.625,
+        76166.625
+      ],
+      "bottom_ohm": [
+        1772.199,
+        1827.999
+      ],
+      "idle_range_v": [
+        0.02105350450683764,
+        0.1338956331758484
+      ],
+      "closed_range_v": [
+        2.642139786266003,
+        2.9382273020860508
+      ],
+      "switch_ma": [
+        1.423114090790369,
+        1.6666363606112449
+      ],
+      "top_closed_ma": [
+        0.0028083977586462845,
+        0.010910713366376393
+      ],
+      "top_idle_ma": [
+        0.03973571307940404,
+        0.04629804464062021
+      ],
+      "idle_ma": 0.04629804464062021,
+      "held_ma": 1.6775470739776213,
+      "idle_w": [
+        0.00016326384143012794,
+        4.081324070566358e-06,
+        0.0
+      ],
+      "held_w": [
+        9.067154279279512e-06,
+        0.005096765815961599,
+        0.0009308915617617468
+      ],
+      "screen": true,
+      "contact_open_v": [
+        3.0171043668241517,
+        3.427946495493162
+      ],
+      "min_margin_v": 0.01710436682415173
+    },
+    "states": [
+      {
+        "pin": "7",
+        "net": "NRST",
+        "reference": {
+          "bias": "R2",
+          "common": "S1.2",
+          "contact": "S1.1",
+          "leg": "NRST_SW",
+          "net": "NRST",
+          "rail_pin": "R2.1",
+          "series": "R8",
+          "switch": "S1"
+        },
+        "path_ohm": 0.12293337084645534,
+        "nominal_leads": {
+          "checked_corners": 128,
+          "bias_ohm": 2200,
+          "added_pullup_ohm": null,
+          "extra_allowance_per_bias_ohm": 0,
+          "closed": {
+            "interval_v": [
+              0.37070802457043545,
+              0.5403030965995593
+            ],
+            "min_threshold_margin_v": 0.49227551369985456,
+            "min_operating_margin_v": 0.6707080245704354
+          },
+          "open": {
+            "interval_v": [
+              3.1508048177330834,
+              3.449195182266917
+            ],
+            "min_threshold_margin_v": 1.2477577715675725,
+            "min_operating_margin_v": 0.059312771567571865
+          },
+          "direct": false,
+          "supply_excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "open_contact_v": [
+            3.1008048177330836,
+            3.499195182266917
+          ],
+          "supply_voltage_screen": true,
+          "contact_voltage_screen": true,
+          "contact_ma": [
+            1.2486941284882107,
+            1.508486940096977
+          ],
+          "input_voltage_screen": true,
+          "contact_resistive_current_screen": true,
+          "upper_held_ma": null,
+          "lower_idle_ma": null,
+          "lower_held_ma": null,
+          "supply_idle_ma": null,
+          "supply_held_ma": null,
+          "reset_press_until_vil_us": 50.9545079125104,
+          "reset_release_until_vih_us": 172.48439410639625,
+          "pulse_after_low_min_ns": 300
+        },
+        "bias_copper_pressure": {
+          "checked_corners": 128,
+          "bias_ohm": 2200,
+          "added_pullup_ohm": null,
+          "extra_allowance_per_bias_ohm": 1,
+          "closed": {
+            "interval_v": [
+              0.37055090763629067,
+              0.5403030965995593
+            ],
+            "min_threshold_margin_v": 0.49227551369985456,
+            "min_operating_margin_v": 0.6705509076362907
+          },
+          "open": {
+            "interval_v": [
+              3.150804733784465,
+              3.449195266215535
+            ],
+            "min_threshold_margin_v": 1.2477577715675725,
+            "min_operating_margin_v": 0.059312771567571865
+          },
+          "direct": false,
+          "supply_excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "open_contact_v": [
+            3.1008047337844653,
+            3.499195266215535
+          ],
+          "supply_voltage_screen": true,
+          "contact_voltage_screen": true,
+          "contact_ma": [
+            1.24822991891237,
+            1.508486940096977
+          ],
+          "input_voltage_screen": true,
+          "contact_resistive_current_screen": true,
+          "upper_held_ma": null,
+          "lower_idle_ma": null,
+          "lower_held_ma": null,
+          "supply_idle_ma": null,
+          "supply_held_ma": null,
+          "reset_press_until_vil_us": 50.9545079125104,
+          "reset_release_until_vih_us": 172.5703773007246,
+          "pulse_after_low_min_ns": 300
+        }
+      },
+      {
+        "pin": "44",
+        "net": "BOOT0",
+        "reference": {
+          "bias": "R1",
+          "common": "S2.1",
+          "contact": "S2.2",
+          "leg": "BOOT0_SW",
+          "net": "BOOT0",
+          "rail_pin": "R1.2",
+          "series": "R9",
+          "switch": "S2"
+        },
+        "path_ohm": 0.08650292616410832,
+        "nominal_leads": {
+          "checked_corners": 256,
+          "bias_ohm": 1800,
+          "added_pullup_ohm": 75000,
+          "extra_allowance_per_bias_ohm": 0,
+          "closed": {
+            "interval_v": [
+              2.642139786266003,
+              2.9382273020860508
+            ],
+            "min_threshold_margin_v": 1.0123397862660033,
+            "min_operating_margin_v": 2.5617726979139492
+          },
+          "open": {
+            "interval_v": [
+              0.02105350450683764,
+              0.1338956331758484
+            ],
+            "min_threshold_margin_v": 0.5264043668241515,
+            "min_operating_margin_v": 0.02105350450683764
+          },
+          "direct": false,
+          "supply_excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "open_contact_v": [
+            3.0171043668241517,
+            3.427946495493162
+          ],
+          "supply_voltage_screen": true,
+          "contact_voltage_screen": true,
+          "contact_ma": [
+            1.423114090790369,
+            1.6666363606112449
+          ],
+          "input_voltage_screen": true,
+          "contact_resistive_current_screen": true,
+          "upper_held_ma": [
+            0.0028083977586462845,
+            0.010910713366376393
+          ],
+          "lower_idle_ma": [
+            0.03878258807940405,
+            0.047251169640620205
+          ],
+          "lower_held_ma": [
+            1.4336649859373078,
+            1.6697804144423507
+          ],
+          "supply_idle_ma": [
+            0.03973571307940404,
+            0.04629804464062021
+          ],
+          "supply_held_ma": [
+            1.432974549883183,
+            1.6704717031715828
+          ],
+          "reset_press_until_vil_us": null,
+          "reset_release_until_vih_us": null,
+          "pulse_after_low_min_ns": null
+        },
+        "bias_copper_pressure": {
+          "checked_corners": 256,
+          "bias_ohm": 1800,
+          "added_pullup_ohm": 75000,
+          "extra_allowance_per_bias_ohm": 1,
+          "closed": {
+            "interval_v": [
+              2.6421397615687687,
+              2.93846474747625
+            ],
+            "min_threshold_margin_v": 1.0123397615687688,
+            "min_operating_margin_v": 2.56153525252375
+          },
+          "open": {
+            "interval_v": [
+              0.021052570123107104,
+              0.13394041866607806
+            ],
+            "min_threshold_margin_v": 0.5263595813339218,
+            "min_operating_margin_v": 0.021052570123107104
+          },
+          "direct": false,
+          "supply_excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "open_contact_v": [
+            3.017059581333922,
+            3.427947429876893
+          ],
+          "supply_voltage_screen": true,
+          "contact_voltage_screen": true,
+          "contact_ma": [
+            1.4224540540012973,
+            1.6666363959528139
+          ],
+          "input_voltage_screen": true,
+          "contact_resistive_current_screen": true,
+          "upper_held_ma": [
+            0.0028052444838690288,
+            0.010910713366376393
+          ],
+          "lower_idle_ma": [
+            0.03878158078995831,
+            0.047251169640620205
+          ],
+          "lower_held_ma": [
+            1.433002391009349,
+            1.6697804144423507
+          ],
+          "supply_idle_ma": [
+            0.039734681349797914,
+            0.04629804464062021
+          ],
+          "supply_held_ma": [
+            1.4323118119023475,
+            1.6704717031715828
+          ],
+          "reset_press_until_vil_us": null,
+          "reset_release_until_vih_us": null,
+          "pulse_after_low_min_ns": null
+        }
+      }
+    ],
+    "reference_difference_assumed_v": 0.05,
+    "extra_leakage_assumed_ua": 1,
+    "contact_bounce_max_ms": 5,
+    "choices": {
+      "counterfactuals": [
+        {
+          "checked_corners": 64,
+          "bias_ohm": 2200,
+          "added_pullup_ohm": null,
+          "extra_allowance_per_bias_ohm": 1,
+          "closed": {
+            "interval_v": [
+              2.720583848541606,
+              3.017919508647206
+            ],
+            "min_threshold_margin_v": 1.090783848541606,
+            "min_operating_margin_v": 2.482080491352794
+          },
+          "open": {
+            "interval_v": [
+              -0.052235221,
+              0.052235221
+            ],
+            "min_threshold_margin_v": 0.6080647789999999,
+            "min_operating_margin_v": -0.052235221
+          },
+          "direct": false,
+          "supply_excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "open_contact_v": [
+            3.098764779,
+            3.501235221
+          ],
+          "supply_voltage_screen": true,
+          "contact_voltage_screen": true,
+          "contact_ma": [
+            1.2050632048018437,
+            1.405569102134242
+          ],
+          "input_voltage_screen": false,
+          "contact_resistive_current_screen": true,
+          "upper_held_ma": [
+            -0.0,
+            -0.0
+          ],
+          "lower_idle_ma": [
+            -0.001000000000000002,
+            0.001000000000000002
+          ],
+          "lower_held_ma": [
+            1.20580169273094,
+            1.404829971699459
+          ],
+          "supply_idle_ma": [
+            0.0,
+            0.0
+          ],
+          "supply_held_ma": [
+            1.2050632048018437,
+            1.405569102134242
+          ],
+          "reset_press_until_vil_us": null,
+          "reset_release_until_vih_us": null,
+          "pulse_after_low_min_ns": null
+        },
+        {
+          "checked_corners": 256,
+          "bias_ohm": 2200,
+          "added_pullup_ohm": 10000,
+          "extra_allowance_per_bias_ohm": 1,
+          "closed": {
+            "interval_v": [
+              2.732574524899878,
+              3.029991967425471
+            ],
+            "min_threshold_margin_v": 1.102774524899878,
+            "min_operating_margin_v": 2.470008032574529
+          },
+          "open": {
+            "interval_v": [
+              0.5108759665829843,
+              0.680714973333784
+            ],
+            "min_threshold_margin_v": -0.02041497333378406,
+            "min_operating_margin_v": 0.5108759665829843
+          },
+          "direct": false,
+          "supply_excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "open_contact_v": [
+            2.4702850266662164,
+            2.9381240334170156
+          ],
+          "supply_voltage_screen": true,
+          "contact_voltage_screen": false,
+          "contact_ma": [
+            1.144770463048631,
+            1.3923517194299797
+          ],
+          "input_voltage_screen": false,
+          "contact_resistive_current_screen": true,
+          "upper_held_ma": [
+            0.012746904923475553,
+            0.0718599876309725
+          ],
+          "lower_idle_ma": [
+            0.24942709561046603,
+            0.2921221170819371
+          ],
+          "lower_held_ma": [
+            1.210879438969779,
+            1.4107039855286327
+          ],
+          "supply_idle_ma": [
+            0.25006633668423994,
+            0.29148277281964197
+          ],
+          "supply_held_ma": [
+            1.2101336361681592,
+            1.4114503929673479
+          ],
+          "reset_press_until_vil_us": null,
+          "reset_release_until_vih_us": null,
+          "pulse_after_low_min_ns": null
+        },
+        {
+          "checked_corners": 256,
+          "bias_ohm": 1800,
+          "added_pullup_ohm": 10000,
+          "extra_allowance_per_bias_ohm": 1,
+          "closed": {
+            "interval_v": [
+              2.654078888855907,
+              2.950525566344296
+            ],
+            "min_threshold_margin_v": 1.024278888855907,
+            "min_operating_margin_v": 2.549474433655704
+          },
+          "open": {
+            "interval_v": [
+              0.42404883540147853,
+              0.5840484760571436
+            ],
+            "min_threshold_margin_v": 0.07625152394285628,
+            "min_operating_margin_v": 0.42404883540147853
+          },
+          "direct": false,
+          "supply_excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "open_contact_v": [
+            2.5669515239428566,
+            3.024951164598521
+          ],
+          "supply_voltage_screen": true,
+          "contact_voltage_screen": false,
+          "contact_ma": [
+            1.366351020712213,
+            1.6495402072001553
+          ],
+          "input_voltage_screen": true,
+          "contact_resistive_current_screen": true,
+          "upper_held_ma": [
+            0.020555372204666068,
+            0.07985142598688577
+          ],
+          "lower_idle_ma": [
+            0.2578808405021748,
+            0.3020245617287824
+          ],
+          "lower_held_ma": [
+            1.4391901830413782,
+            1.6769426293673242
+          ],
+          "supply_idle_ma": [
+            0.2585756397975596,
+            0.3013296464745451
+          ],
+          "supply_held_ma": [
+            1.4384923090009836,
+            1.6776411769145976
+          ],
+          "reset_press_until_vil_us": null,
+          "reset_release_until_vih_us": null,
+          "pulse_after_low_min_ns": null
+        }
+      ],
+      "reset": {
+        "checked_corners": 128,
+        "bias_ohm": 2200,
+        "added_pullup_ohm": null,
+        "extra_allowance_per_bias_ohm": 1,
+        "closed": {
+          "interval_v": [
+            0.37055090763629067,
+            0.5403030965995593
+          ],
+          "min_threshold_margin_v": 0.49227551369985456,
+          "min_operating_margin_v": 0.6705509076362907
+        },
+        "open": {
+          "interval_v": [
+            3.150804733784465,
+            3.449195266215535
+          ],
+          "min_threshold_margin_v": 1.2477577715675725,
+          "min_operating_margin_v": 0.059312771567571865
+        },
+        "direct": false,
+        "supply_excitation_v": [
+          3.1010000000000004,
+          3.4989999999999997
+        ],
+        "open_contact_v": [
+          3.1008047337844653,
+          3.499195266215535
+        ],
+        "supply_voltage_screen": true,
+        "contact_voltage_screen": true,
+        "contact_ma": [
+          1.24822991891237,
+          1.508486940096977
+        ],
+        "input_voltage_screen": true,
+        "contact_resistive_current_screen": true,
+        "upper_held_ma": null,
+        "lower_idle_ma": null,
+        "lower_held_ma": null,
+        "supply_idle_ma": null,
+        "supply_held_ma": null,
+        "reset_press_until_vil_us": 50.9545079125104,
+        "reset_release_until_vih_us": 172.5703773007246,
+        "pulse_after_low_min_ns": 300
+      },
+      "assumption": "Not fitted evidence. 1 ohm per bias leg, independent local tap voltages."
+    },
+    "scope": "Voltage taps at each rail vary independently by 50mV. Limit signal path to 1 ohm plus 0.1 ohm initial switch, then perturb each external bias leg separately by 1 ohm. Copper estimates at 75 C exclude solder and component leads.",
+    "unresolved": [
+      "BOOT0 table 24 minimum input is 0 V. Signed ground shifts need verification.",
+      "Switch ambient must not exceed 70 C. No local switch temperature or humidity evidence.",
+      "NRST response uses 100 nF nominal, internal pull characterized only at VSS and no active debugger.",
+      "No established switch dwell, boot option, bounce, capacitive life or power-up timing."
+    ],
+    "qualified": false
+  },
+  "ports": {
+    "interfaces": [
+      {
+        "unit": "SWD",
+        "terminals": [
+          {
+            "name": "SWDIO",
+            "silicon": "PA13",
+            "connector": "J2.3",
+            "series_ohm": 0.08349727507137057,
+            "host_io_domain": "VDDIO2",
+            "io_kind": "FT",
+            "supply_validity_sensitivity_v": 0.052000000000000046,
+            "reset_internal_bias": "up",
+            "opposing_bias_sensitivity_ma": 0.13796,
+            "direction": "io",
+            "received_low_max_v": 0.450667978200571,
+            "received_high_min_v": 2.750332021799429,
+            "low_margin_v": 0.509632021799429,
+            "high_margin_v": 0.3710320217994294,
+            "static_levels_possible": true
+          },
+          {
+            "name": "SWCLK",
+            "silicon": "PA14",
+            "connector": "J2.4",
+            "series_ohm": 0.08204332048539305,
+            "host_io_domain": "VDDIO2",
+            "io_kind": "FT",
+            "supply_validity_sensitivity_v": 0.052000000000000046,
+            "reset_internal_bias": "down",
+            "opposing_bias_sensitivity_ma": 0.13796,
+            "direction": "input",
+            "received_low_max_v": 0.45065634656388315,
+            "received_high_min_v": 2.750343653436117,
+            "low_margin_v": 0.5096436534361168,
+            "high_margin_v": 0.37104365343611745,
+            "static_levels_possible": true
+          }
+        ],
+        "clock_model": null
+      },
+      {
+        "unit": "USART2",
+        "terminals": [
+          {
+            "name": "TX",
+            "silicon": "PA2",
+            "connector": "J4.3",
+            "series_ohm": 0.07770680867003799,
+            "host_io_domain": "VDD",
+            "io_kind": "TTa",
+            "supply_validity_sensitivity_v": 0.052000000000000046,
+            "reset_internal_bias": null,
+            "opposing_bias_sensitivity_ma": null,
+            "direction": "output",
+            "received_low_max_v": 0.4506216544693603,
+            "received_high_min_v": 2.75037834553064,
+            "low_margin_v": 0.5096783455306396,
+            "high_margin_v": 0.37107834553064034,
+            "static_levels_possible": true
+          },
+          {
+            "name": "RX",
+            "silicon": "PA3",
+            "connector": "J4.4",
+            "series_ohm": 0.07789410326461552,
+            "host_io_domain": "VDD",
+            "io_kind": "TTa",
+            "supply_validity_sensitivity_v": 0.052000000000000046,
+            "reset_internal_bias": null,
+            "opposing_bias_sensitivity_ma": null,
+            "direction": "input",
+            "received_low_max_v": 0.4506231528261169,
+            "received_high_min_v": 2.750376847173883,
+            "low_margin_v": 0.5096768471738831,
+            "high_margin_v": 0.37107684717388345,
+            "static_levels_possible": true
+          }
+        ],
+        "clock_model": {
+          "requested_baud": 115200,
+          "divisor": 278,
+          "local_ppm": 55.0,
+          "quantization_ppm": 799.3605115907965,
+          "nominal_baud": 115107.91366906474,
+          "clock_source": "PCLK",
+          "rates": [
+            115101.58273381295,
+            115114.24460431653
+          ],
+          "receiver_tolerance_pct": 3.3300000000000005,
+          "peer_plus_line_budget_strictly_less_pct": 3.244559552358107,
+          "remaining_for_line_if_peer_error_1pct": 2.2445595523581066,
+          "wakeup": false,
+          "peer_validated": false
+        }
+      },
+      {
+        "unit": "USART1",
+        "terminals": [
+          {
+            "name": "TX",
+            "silicon": "PA9",
+            "connector": "J5.3",
+            "series_ohm": 0.07729594274301857,
+            "host_io_domain": "VDDIO2",
+            "io_kind": "FT",
+            "supply_validity_sensitivity_v": 0.052000000000000046,
+            "reset_internal_bias": null,
+            "opposing_bias_sensitivity_ma": null,
+            "direction": "output",
+            "received_low_max_v": 0.4506183675419442,
+            "received_high_min_v": 2.750381632458056,
+            "low_margin_v": 0.5096816324580558,
+            "high_margin_v": 0.37108163245805637,
+            "static_levels_possible": true
+          },
+          {
+            "name": "RX",
+            "silicon": "PA10",
+            "connector": "J5.4",
+            "series_ohm": 0.06991141855822758,
+            "host_io_domain": "VDDIO2",
+            "io_kind": "FT",
+            "supply_validity_sensitivity_v": 0.052000000000000046,
+            "reset_internal_bias": null,
+            "opposing_bias_sensitivity_ma": null,
+            "direction": "input",
+            "received_low_max_v": 0.45055929134846584,
+            "received_high_min_v": 2.7504407086515346,
+            "low_margin_v": 0.5097407086515341,
+            "high_margin_v": 0.3711407086515348,
+            "static_levels_possible": true
+          }
+        ],
+        "clock_model": {
+          "requested_baud": 115200,
+          "divisor": 278,
+          "local_ppm": 55.0,
+          "quantization_ppm": 799.3605115907965,
+          "nominal_baud": 115107.91366906474,
+          "clock_source": "PCLK",
+          "rates": [
+            115101.58273381295,
+            115114.24460431653
+          ],
+          "receiver_tolerance_pct": 3.3300000000000005,
+          "peer_plus_line_budget_strictly_less_pct": 3.244559552358107,
+          "remaining_for_line_if_peer_error_1pct": 2.2445595523581066,
+          "wakeup": false,
+          "peer_validated": false
+        }
+      }
+    ],
+    "ground_difference_assumed_v": 0.05,
+    "peer": "Unspecified. Sensitivity uses reciprocal CMOS 0.3/0.7 thresholds, VOL and VDD-VOH <=0.4V at up to 8mA, independent 3.3V +-3% rails. No external bias drivers. The SWD internal bias sensitivity is included in the 8mA connector limit; the equivalent resistor is specified only at the opposite rail.",
+    "timing": "8-N-1, 16x, 3-sample, steady stream, awake. Tables 107-108 may differ for an exact idle frame. The chosen baud is a sensitivity, not a condition from the brief.",
+    "unresolved": [
+      "Peer output and receiver limits, rail quality and absolute ratings are unknown. Static 8mA is a port test, not the operating load of every interface.",
+      "ES0223 2.12.8 short low glitch in the latter half of the stop bit can corrupt reception. No channel noise or slew assurance.",
+      "ES0223 2.12.2 early transmitter disable and simultaneous system service are unverified.",
+      "SWD clock, bias load, startup, level and reset driving conditions require debugger details."
+    ],
+    "physical_validation": null
+  },
+  "search": {
+    "verified_log": true,
+    "tested": 11,
+    "passed": 5,
+    "best": "CRCW080575K0FKEA",
+    "margin_v": 0.01710436682415173,
+    "installed": "CRCW080575K0FKEA"
+  },
+  "qualification": "UNKNOWN",
+  "measured": false,
+  "production": false,
+  "alternatives": {
+    "sweep": [
+      {
+        "top": "CRCW080510K0FKEA",
+        "bottom": "CRCW08051K80FKEA",
+        "nominal_bias": {
+          "open_v": [
+            0.42408872734038505,
+            0.5838022101551508
+          ],
+          "excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "gap_v": [
+            2.5671977898448493,
+            3.024911272659615
+          ],
+          "current_ma": [
+            1.3669996516758458,
+            1.6495383090678306
+          ],
+          "full_margin_v": -0.43280221015515075,
+          "limits": false
+        },
+        "added_ohm": {
+          "open_v": [
+            0.42404883540147853,
+            0.5840484760571436
+          ],
+          "excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "gap_v": [
+            2.5669515239428566,
+            3.024951164598521
+          ],
+          "current_ma": [
+            1.366351020712213,
+            1.6495402072001553
+          ],
+          "full_margin_v": -0.43304847605714336,
+          "limits": false
+        }
+      },
+      {
+        "top": "CRCW080539K0FKEA",
+        "bottom": "CRCW08051K80FKEA",
+        "nominal_bias": {
+          "open_v": [
+            0.08539813104342998,
+            0.20620780260627658
+          ],
+          "excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "gap_v": [
+            2.9447921973937237,
+            3.36360186895657
+          ],
+          "current_ma": [
+            1.4149755064195497,
+            1.6641597566191502
+          ],
+          "full_margin_v": -0.055207802606276335,
+          "limits": false
+        },
+        "added_ohm": {
+          "open_v": [
+            0.08539481613653853,
+            0.20628937018229399
+          ],
+          "excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "gap_v": [
+            2.944710629817706,
+            3.3636051838634615
+          ],
+          "current_ma": [
+            1.4143171095751819,
+            1.6641598864562597
+          ],
+          "full_margin_v": -0.05528937018229385,
+          "limits": false
+        }
+      },
+      {
+        "top": "CRCW080543K0FKEA",
+        "bottom": "CRCW08051K80FKEA",
+        "nominal_bias": {
+          "open_v": [
+            0.07313574083819575,
+            0.1924413072163281
+          ],
+          "excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "gap_v": [
+            2.9585586927836722,
+            3.375864259161804
+          ],
+          "current_ma": [
+            1.4165482672163494,
+            1.6646384391091036
+          ],
+          "full_margin_v": -0.04144130721632777,
+          "limits": false
+        },
+        "added_ohm": {
+          "open_v": [
+            0.07313299210874016,
+            0.19251600221726334
+          ],
+          "excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "gap_v": [
+            2.958483997782737,
+            3.3758670078912596
+          ],
+          "current_ma": [
+            1.415889553078507,
+            1.6646385460511757
+          ],
+          "full_margin_v": -0.041516002217262926,
+          "limits": false
+        }
+      },
+      {
+        "top": "CRCW080547K0FKEA",
+        "bottom": "CRCW08051K80FKEA",
+        "nominal_bias": {
+          "open_v": [
+            0.06288584446021978,
+            0.18092899638414656
+          ],
+          "excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "gap_v": [
+            2.9700710036158537,
+            3.3861141555397802
+          ],
+          "current_ma": [
+            1.4178549569957881,
+            1.6650361097372404
+          ],
+          "full_margin_v": -0.029928996384146256,
+          "limits": false
+        },
+        "added_ohm": {
+          "open_v": [
+            0.06288352833655944,
+            0.18099789726976578
+          ],
+          "excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "gap_v": [
+            2.9700021027302346,
+            3.38611647166344
+          ],
+          "current_ma": [
+            1.4171959793802786,
+            1.665036199346446
+          ],
+          "full_margin_v": -0.029997897269765428,
+          "limits": false
+        }
+      },
+      {
+        "top": "CRCW080551K0FKEA",
+        "bottom": "CRCW08051K80FKEA",
+        "nominal_bias": {
+          "open_v": [
+            0.054190580483893254,
+            0.17115910476479335
+          ],
+          "excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "gap_v": [
+            2.979840895235207,
+            3.3948094195161067
+          ],
+          "current_ma": [
+            1.4189578286066256,
+            1.6653717296017603
+          ],
+          "full_margin_v": -0.02015910476479288,
+          "limits": false
+        },
+        "added_ohm": {
+          "open_v": [
+            0.054188602330167104,
+            0.17122305499171764
+          ],
+          "excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "gap_v": [
+            2.9797769450082825,
+            3.394811397669833
+          ],
+          "current_ma": [
+            1.4182986287081938,
+            1.6653718057742972
+          ],
+          "full_margin_v": -0.020223054991717504,
+          "limits": false
+        }
+      },
+      {
+        "top": "CRCW080556K0FKEA",
+        "bottom": "CRCW08051K80FKEA",
+        "nominal_bias": {
+          "open_v": [
+            0.04501552817152466,
+            0.1608464567391963
+          ],
+          "excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "gap_v": [
+            2.9901535432608037,
+            3.4039844718284753
+          ],
+          "current_ma": [
+            1.4201159944753123,
+            1.6657241547473058
+          ],
+          "full_margin_v": -0.009846456739196263,
+          "limits": false
+        },
+        "added_ohm": {
+          "open_v": [
+            0.045013877750906976,
+            0.16090514791233473
+          ],
+          "excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "gap_v": [
+            2.9900948520876653,
+            3.403986122249093
+          ],
+          "current_ma": [
+            1.4194565612453796,
+            1.665724217984488
+          ],
+          "full_margin_v": -0.009905147912334655,
+          "limits": false
+        }
+      },
+      {
+        "top": "CRCW080562K0FKEA",
+        "bottom": "CRCW08051K80FKEA",
+        "nominal_bias": {
+          "open_v": [
+            0.035905388318415186,
+            0.15060303672332698
+          ],
+          "excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "gap_v": [
+            3.0003969632766734,
+            3.4130946116815846
+          ],
+          "current_ma": [
+            1.4212603581421237,
+            1.6660723582416457
+          ],
+          "full_margin_v": 0.00039696327667337883,
+          "limits": true
+        },
+        "added_ohm": {
+          "open_v": [
+            0.035904033965224305,
+            0.15065647022238024
+          ],
+          "excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "gap_v": [
+            3.00034352977762,
+            3.4130959660347755
+          ],
+          "current_ma": [
+            1.4206006944579026,
+            1.6660724098797008
+          ],
+          "full_margin_v": 0.0003435297776199775,
+          "limits": true
+        }
+      },
+      {
+        "top": "CRCW080568K0FKEA",
+        "bottom": "CRCW08051K80FKEA",
+        "nominal_bias": {
+          "open_v": [
+            0.028362695487140554,
+            0.14211923437567872
+          ],
+          "excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "gap_v": [
+            3.0088807656243217,
+            3.420637304512859
+          ],
+          "current_ma": [
+            1.422203628304551,
+            1.666359357402269
+          ],
+          "full_margin_v": 0.008880765624321718,
+          "limits": true
+        },
+        "added_ohm": {
+          "open_v": [
+            0.02836156413274064,
+            0.1421682877685539
+          ],
+          "excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "gap_v": [
+            3.0088317122314465,
+            3.420638435867259
+          ],
+          "current_ma": [
+            1.4215437747348045,
+            1.666359400362722
+          ],
+          "full_margin_v": 0.00883171223144652,
+          "limits": true
+        }
+      },
+      {
+        "top": "CRCW080575K0FKEA",
+        "bottom": "CRCW08051K80FKEA",
+        "nominal_bias": {
+          "open_v": [
+            0.02105350450683764,
+            0.1338956331758484
+          ],
+          "excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "gap_v": [
+            3.0171043668241517,
+            3.427946495493162
+          ],
+          "current_ma": [
+            1.423114090790369,
+            1.6666363606112449
+          ],
+          "full_margin_v": 0.01710436682415173,
+          "limits": true
+        },
+        "added_ohm": {
+          "open_v": [
+            0.021052570123107104,
+            0.13394041866607806
+          ],
+          "excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "gap_v": [
+            3.017059581333922,
+            3.427947429876893
+          ],
+          "current_ma": [
+            1.4224540540012973,
+            1.6666363959528139
+          ],
+          "full_margin_v": 0.017059581333922047,
+          "limits": true
+        }
+      },
+      {
+        "top": "CRCW080582K0FKEA",
+        "bottom": "CRCW08051K80FKEA",
+        "nominal_bias": {
+          "open_v": [
+            0.014966220588652313,
+            0.12704497475387094
+          ],
+          "excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "gap_v": [
+            3.023955025246129,
+            3.4340337794113474
+          ],
+          "current_ma": [
+            1.4238696533530022,
+            1.6668662260065759
+          ],
+          "full_margin_v": 0.014966220588652313,
+          "limits": true
+        },
+        "added_ohm": {
+          "open_v": [
+            0.014965435880449525,
+            0.1270861882365577
+          ],
+          "excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "gap_v": [
+            3.0239138117634425,
+            3.43403456411955
+          ],
+          "current_ma": [
+            1.4232094645624171,
+            1.666866255589936
+          ],
+          "full_margin_v": 0.014965435880449525,
+          "limits": true
+        }
+      },
+      {
+        "top": "CRCW080591K0FKEA",
+        "bottom": "CRCW08051K80FKEA",
+        "nominal_bias": {
+          "open_v": [
+            0.008489910035969297,
+            0.11975467732261516
+          ],
+          "excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "gap_v": [
+            3.031245322677385,
+            3.4405100899640306
+          ],
+          "current_ma": [
+            1.4246708284189462,
+            1.6671099578626547
+          ],
+          "full_margin_v": 0.008489910035969297,
+          "limits": true
+        },
+        "added_ohm": {
+          "open_v": [
+            0.00848927023409841,
+            0.11979207295588337
+          ],
+          "excitation_v": [
+            3.1010000000000004,
+            3.4989999999999997
+          ],
+          "gap_v": [
+            3.031207927044117,
+            3.440510729765901
+          ],
+          "current_ma": [
+            1.424010478496372,
+            1.667109981899379
+          ],
+          "full_margin_v": 0.00848927023409841,
+          "limits": true
+        }
+      }
+    ],
+    "source": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3u.pdf",
+    "locator": "p.1 resistive load 1-50 mA, 3-12 VDC. Minimum applicable load 10 uA at 1 V is reference only.",
+    "scope": "100 mV maximum differential between reference taps. Supply excitation and open-circuit contact voltage are separately reported. No assurance of non-resistive operation.",
+    "assembly_swap": [
+      {
+        "top": 10000,
+        "bottom": 1800,
+        "idle_v": [
+          0.42404883540147853,
+          0.5840484760571436
+        ],
+        "supply_ma": [
+          0.2585756397975596,
+          0.3013296464745451
+        ]
+      },
+      {
+        "top": 1800,
+        "bottom": 10000,
+        "idle_v": [
+          2.6479712919870013,
+          2.945535221484956
+        ],
+        "supply_ma": [
+          0.25788084050217464,
+          0.3020245617287824
+        ]
+      }
+    ],
+    "boot": "RM0091 Table 3 and pp73,78. F072 uses BOOT0 pin on fourth rising SYSCLK after reset. Low selects main flash, high selects system memory for nBOOT1=1 or SRAM for nBOOT1=0. Option, stability and startup transient unknown."
+  },
+  "inputs": {
+    "board": "a77fa692c9823337f7269b589c8f435a044fa7990d57dd58a183a7fbf530c07a",
+    "revision": "92a634ad1fd9eb9fca9d1c8d60ed78751836980aa20fdca3bbb11594c9a03d8d",
+    "routes_sha256": "10ac039f83c3b2b2f507db80856f847a737a971509ef9a72461d342aedfdc657",
+    "receipt_sha256": "000da033901f9244e39bab3ff40f96e60b9cac8a827bffda694f2861f44d9144",
+    "source_sha256": "ea7ad203f5feeb1999d269638337495bfcf76b913fa56447b0a055f825f236e8",
+    "request_sha256": "73fab636262b15069fdcacb12826055e44c0a1ff0ffb44cb96478dc83fc7bead"
+  },
+  "mpn": "STM32F072C8T6",
+  "source": {
+    "f0": {
+      "url": "https://www.st.com/resource/en/datasheet/stm32f072c8.pdf",
+      "locator": "DS9826 Rev 6, T2, \u00a73.5.1, Fig8 p34, T14\u201316 pp36\u201345, Fig13 p49, T22\u201325, T29\u201330, T39, T45, T53\u201356, \u00a76.3.22, T67, T78 Fig50 p116, \u00a78 p124",
+      "sha256": "b01391f094699aeb6a4d952b587c06d13a81a0d300161342efa0534f6695ef08"
+    },
+    "rmf0": {
+      "url": "https://www.st.com/resource/en/reference_manual/rm0091-stm32f0x1stm32f0x2stm32f0x8-advanced-armbased-32bit-mcus-stmicroelectronics.pdf",
+      "locator": "RM0091 Rev 10, T3 p54, RCC pp98\u2013114, T86 and Fig218, T89, \u00a726.4 pp635\u2013640 and 653\u2013655, T93\u201395 pp665\u2013666, pp685,691",
+      "sha256": "62e6ccbdcbc1be14db6a08936759021261a53282955616d95a0dfe301c081ae0"
+    },
+    "an": {
+      "url": "https://www.st.com/resource/en/application_note/an4235-i2c-timing-configuration-tool-for-stm32f3xxxx-and-stm32f0xxxx-microcontrollers-stmicroelectronics.pdf",
+      "locator": "AN4235 Rev 2, pp8\u201312",
+      "sha256": "7e25b9e5286e59875a4d59d0de7f59a3d68d2d7107c7305d3cf6b2e2d332b69a"
+    },
+    "ef": {
+      "url": "https://www.st.com/resource/en/errata_sheet/dm00096495-stm32f072x8xb-device-errata-stmicroelectronics.pdf",
+      "locator": "ES0223 Rev 6, \u00a7\u00a72.2.1, 2.11.7\u201312",
+      "sha256": "df7e40a2799373a41162b33c8b84537eadb83d3f5be988658d616c32c7958dd2"
+    }
+  },
+  "locators": [
+    "DS9826 T14 note 4, T24,53,54,56 and Fig25",
+    "RM0091 p54,133,716-719",
+    "https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3u.pdf"
+  ],
+  "rejected": {
+    "power": "value mismatch",
+    "unsafe_idle": "divider idle_range_v",
+    "heat": "divider held_w",
+    "contact_min": "divider contact_open_v",
+    "margin": "value mismatch",
+    "rating": "Omron rating",
+    "partial": "incomplete divider library",
+    "rank": "value mismatch",
+    "boot_fit": "not enough values to unpack (expected 1, got 0)",
+    "serial_role": "pin direction",
+    "boot": "BOOT thresholds",
+    "reset": "NRST thresholds",
+    "leak": "contact assumptions",
+    "reference": "contact assumptions",
+    "uart": "two UARTs",
+    "clock": "PCLK",
+    "rated_temperature": "switch limits"
+  }
+}

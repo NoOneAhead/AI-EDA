@@ -76,6 +76,23 @@ fn differences(expected: &Map<String, String>, files: &Map<String, String>) -> V
 }
 
 pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
+    review(q, out, false)
+}
+
+/// Initial in-process review. Only this path may lack upstream screen results.
+/// All screens are computed on the actual routed candidate before export.
+pub(super) fn first_review(q: &Value) -> V {
+    let d = &q["design"];
+    require(
+        d["physical"]["cases"].is_array()
+            && d["regulation"].is_object()
+            && d["physical"].get("all_screens_met").is_none(),
+        "pending power evidence",
+    )?;
+    review(q, None, true)
+}
+
+fn review(q: &Value, out: Option<&Path>, pending: bool) -> V {
     let req: Request = parse(q)?;
     require(
         req.op == "fabrication_review" && !(req.files.is_some() && out.is_some()),
@@ -185,7 +202,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
                 && if mixed.is_some() {
                     cases.len() == 4
                 } else {
-                    screens["all_screens_met"].is_boolean()
+                    pending || screens["all_screens_met"].is_boolean()
                 },
             "power cases",
         )?;
@@ -277,6 +294,18 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn internal_review_rejects_supplied_screen_outcome() {
+        for summary in [json!(false), json!(true), Value::Null] {
+            let q = json!({"design":{"regulation":{},"physical":{"cases":[{}],"all_screens_met":summary}}});
+            assert!(
+                first_review(&q)
+                    .unwrap_err()
+                    .contains("pending power evidence")
+            );
+        }
+    }
+
     #[test]
     fn recomputing_manifest_does_not_repair_modified_artwork() {
         let initial = Map::from([
