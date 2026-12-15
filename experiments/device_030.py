@@ -9,7 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from catalog_029 import BASE, nominal
-from common_024 import enc, read, run, save, sha
+from common_024 import EXE, enc, read, run, save, sha
 
 
 def item_checks():
@@ -206,6 +206,7 @@ if __name__ == "__main__":
     args.out.mkdir(parents=True, exist_ok=True)
     item_checks()
     system, report = candidate(args.out, not args.pitch_only)
+    report["engine"] = sha(EXE)
     if args.system:
         report["readback"] = physical(system, args.out)
     save(args.out / "summary.json", report)

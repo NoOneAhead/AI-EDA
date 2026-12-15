@@ -1,8 +1,21 @@
-# AI-EDA 0.29.0
+# AI-EDA 0.30.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.29.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.30.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.30 · 从中文约束搜索无源电路
+
+在解压目录编辑 [brief.json](examples/acceptance/brief.json) 的 `text`，指定板框、层数、输入峰值、源阻抗、负载电阻和各频点的增益区间。在 PowerShell 中运行以下命令，将候选导出到新目录。
+
+```powershell
+.\dist\aieda.exe hdi examples/acceptance/brief.json --out filter-candidate
+.\dist\aieda.exe verify filter-candidate
+```
+
+内核从可替换的器件池搜索连接结构和参数，检查标称值和容差端点，生成原理图、可编辑板源和制造文件。当前仅支持[限定语法和理想 RC 模型](docs/validation-030.md)。超出语法的硬条件会得到错误与分句位置，缺少工况的器件额定验证保留未知。
+
+其他入口包括[固定端点布线](docs/endpoints-030.md)、[基于实布结果的布局反馈](docs/feedback-030.md)和[器件证据审查与封装修订](docs/device-030.md)。
 
 ## 0.29 · 联合逃逸、布局恢复与无源电路自动交付
 

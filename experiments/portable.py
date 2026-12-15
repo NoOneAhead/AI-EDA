@@ -44,6 +44,15 @@ def smoke(folder, version):
     )
     v = json.loads(run("verify", "verified"))
     assert v["status"] == result["export"]["readback"]
+    brief = json.loads(run("hdi", "examples/acceptance/brief.json"))
+    assert brief["ok"] and not brief["qualified"] and not brief["electrical"]["truncated"]
+    audit = json.loads(run("hdi", json.dumps({
+        "op": "qualify_parts",
+        "items": [{"id": "R", "mpn": "CRCW080510K0FKEA", "parameters": {"r_ohm": 10000}}],
+        "detail": True,
+    })))
+    assert audit["rows"][0]["parameters"] == "PASS"
+    assert audit["rows"][0]["ratings"] == "UNKNOWN"
     print("isolated runtime", version, result["selected"], v["status"], flush=True)
 
 
@@ -77,7 +86,7 @@ def package():
     for name in filter(None, tracked):
         p = ROOT / name
         if name.startswith("docs/") and not (
-            name.endswith(("-029.md", "-028.md")) or name == "docs/acceptance-v1.md"
+            name.endswith(("-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
         ):
             continue
         if name.startswith("examples/") and not (
