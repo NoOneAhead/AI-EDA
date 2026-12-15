@@ -1,0 +1,152 @@
+{
+  "status": "geometry_review_only",
+  "measured": false,
+  "qualified": false,
+  "acceptance": "unknown",
+  "key": "ad205f7ba5d972b8d0b17b0fb0c3a50e9b5236eece0c55bc3fda54c4d0d7d64e",
+  "parts": 38,
+  "mux": {
+    "total": 144,
+    "assigned": 61,
+    "unbound": 83
+  },
+  "connections": 38,
+  "vias": 162,
+  "length_um": 1294678,
+  "cam": {
+    "status": "consistent",
+    "balls": 144,
+    "pads_and_probes": 251,
+    "nets": 38,
+    "islands": 1254,
+    "holes": 162,
+    "files": 17,
+    "measured": false,
+    "qualified": false
+  },
+  "normal": {
+    "branches": 35,
+    "vin_a": 0.04781220675257217,
+    "heat_w": 0.2510140854510039,
+    "basis": "Heterogeneous table scenarios, equal marginal currents on each group. Inactive USB current unknown. Not a worst case."
+  },
+  "sensitivity": {
+    "branches": 42,
+    "vin_a": 0.07281220675257216,
+    "heat_w": 0.38226408545100393,
+    "basis": "USB 25 mA absolute ceiling sensitivity. Not an operating point."
+  },
+  "risk": {
+    "intervening_plane_segments": 17,
+    "nonadjacent_segments": 35,
+    "projection_interruptions": 63,
+    "returns_beyond_1500_um": 14
+  },
+  "negative_checks": 14,
+  "bottom": {
+    "status": "partial",
+    "connected": 32,
+    "open": [
+      "GND",
+      "GPIO11",
+      "GPIO3",
+      "SPI1_MOSI",
+      "USART2_RX",
+      "V33"
+    ],
+    "ok": false,
+    "key": "a3ab3b844519aa0a432360ffb47f66eccaa3335771bb5facaac1b037d690cb7d"
+  },
+  "costs": {
+    "back": {
+      "ms": 195.205,
+      "bytes": 230502,
+      "code": 0
+    },
+    "result": {
+      "ms": 242.624,
+      "bytes": 299175,
+      "code": 0
+    },
+    "compact": {
+      "ms": 218.443,
+      "bytes": 1474,
+      "code": 0
+    },
+    "cold": {
+      "ms": 16.289,
+      "bytes": 73,
+      "code": 0
+    },
+    "export": {
+      "ms": 24.383,
+      "bytes": 84331,
+      "code": 0
+    },
+    "bad-min_balls": {
+      "ms": 13.647,
+      "bytes": 145,
+      "code": 1
+    },
+    "bad-max_pitch_um": {
+      "ms": 12.542,
+      "bytes": 145,
+      "code": 1
+    },
+    "bad-min_flash_kib": {
+      "ms": 14.775,
+      "bytes": 145,
+      "code": 1
+    },
+    "bad-spi_hz": {
+      "ms": 11.784,
+      "bytes": 141,
+      "code": 1
+    },
+    "bad-uart": {
+      "ms": 13.512,
+      "bytes": 153,
+      "code": 1
+    },
+    "bad-gpio": {
+      "ms": 13.435,
+      "bytes": 153,
+      "code": 1
+    },
+    "bad-supply_v": {
+      "ms": 15.537,
+      "bytes": 143,
+      "code": 1
+    },
+    "bad-swd": {
+      "ms": 12.372,
+      "bytes": 153,
+      "code": 1
+    },
+    "bad-max_drop_fraction": {
+      "ms": 12.929,
+      "bytes": 153,
+      "code": 1
+    },
+    "bad-layers": {
+      "ms": 13.558,
+      "bytes": 153,
+      "code": 1
+    },
+    "bad-unknown": {
+      "ms": 10.712,
+      "bytes": 397,
+      "code": 1
+    },
+    "bad-export": {
+      "ms": 11.043,
+      "bytes": 232,
+      "code": 1
+    },
+    "missing-copper": {
+      "ms": 17.847,
+      "bytes": 85,
+      "code": 0
+    }
+  }
+}

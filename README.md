@@ -1,8 +1,14 @@
-# AI-EDA 0.35.0
+# AI-EDA 0.36.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.35.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.36.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.36 · 多候选布线与多端电源
+
+在便携包根目录运行 `dist/aieda.exe hdi examples/acceptance/bga.json`。要求 144 球 MCU、两路 SPI、两路 UART、SWD 和 16 路 GPIO 同时可用。加入 `"detail":true` 可取得原理图、元件表、引脚分配、自动布局布线结果和供电模型。选用 `portfolio` 可比较多个布线策略并保留代价和退化记录。标称电热筛查通过，附加压力工况超限，整体资格未知。
+
+[八层工程](docs/bga-036.md) · [球位和器件](docs/bga-parts-036.md) · [走线与逃逸](docs/coupon-036.md) · [多端压降](docs/envelope-036.md) · [验证结果](docs/validation-036.md)
 
 ## 0.35 · 多层固定端点与双层采集
 

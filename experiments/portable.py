@@ -100,6 +100,17 @@ def smoke(folder, version):
     assert analog["geometry_ok"] and not analog["ok"] and not (folder/"analog").exists()
     assert analog["physical"]["single_pin_rise_k"] > 30
     assert not analog["dc"]["guaranteed"] and analog["acceptance"] == "unknown"
+    controller = json.loads((folder/"examples/acceptance/bga.json").read_bytes())
+    controller["portfolio"] = dict(strategies=["current","channel","inner_channel"],
+                                   prefer_return=True, total_limit=4500000, trial_limit=1500000)
+    controller["detail"] = True
+    assembly = json.loads(run("hdi", json.dumps(controller)))
+    assert assembly["geometry_ok"] and assembly["acceptance"]=="unknown"
+    assert assembly["portfolio"]["attempts"]==3 and not assembly["qualified"]
+    power=check_artwork(dict(op="rail_envelope", board=assembly["solution"]["board"],
+        routes=assembly["solution"]["routes"], domains=assembly["power_domains"],
+        copper_c=75,pitch_um=1000,plane_refinement=4,max_drop_fraction=0.02))
+    assert power["board"]==assembly["key"] and not power["qualified"] and len(power["domains"])==7
     print("isolated runtime", version, result["selected"], v["status"], flush=True)
 
 
@@ -133,7 +144,7 @@ def package():
     for name in filter(None, tracked):
         p = ROOT / name
         if name.startswith("docs/") and not (
-            name.endswith(("-035.md", "-034.md", "-033.md", "-032.md", "-031.md", "-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
+            name.endswith(("-036.md", "-035.md", "-034.md", "-033.md", "-032.md", "-031.md", "-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
         ):
             continue
         if name.startswith("examples/") and not (
