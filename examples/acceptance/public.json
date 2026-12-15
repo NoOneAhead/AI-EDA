@@ -1,0 +1,158 @@
+{
+  "schema": "engineering-acceptance/1",
+  "units": "mm, V, A, degC, ohm, Hz",
+  "common": {
+    "ambient_c": [
+      0,
+      45
+    ],
+    "outline": "rect",
+    "solder_mask": "both",
+    "finish": "ENIG",
+    "max_temperature_rise_c": 30,
+    "minimum_trace_gap_mm": [
+      0.15,
+      0.15
+    ],
+    "min_finished_via_mm": 0.25,
+    "dc_path_drop_fraction_max": 0.03,
+    "interface": "除指定插座或板间互连外，低速信号与低电流电源由 2.54 mm 排针引出，标明极性与参考地。",
+    "manufacture": "每条电源可测，核对装配极性、边距与焊盘。使用已声明可追溯的工艺叠层。",
+    "budget": {
+      "time_s": 1800,
+      "rss_mib": 8192,
+      "logical_cpus": 8,
+      "manual_edits": 0
+    }
+  },
+  "projects": [
+    {
+      "id": 1,
+      "domain": "两层模拟采集",
+      "size_mm": [
+        48,
+        32
+      ],
+      "layers": 2,
+      "requirement": "5 V ±5% 供电。双路单端 0.2 至 3.0 V，源阻抗 100 Ω，每路经抗混叠滤波送入 12 位或更高 ADC，以 20 kS/s 每通道采样，3.3 V SPI 输出。通带 0 至 100 Hz 衰减 ≤1 dB，10 kHz 衰减 ≥30 dB。直流满量程误差 ≤1%。"
+    },
+    {
+      "id": 2,
+      "domain": "四层 MCU",
+      "size_mm": [
+        54,
+        40
+      ],
+      "layers": 4,
+      "requirement": "5 V ±5% 输入，3.3 V ±3% 输出并可外供 80 mA。32 位 MCU，至少 64 KiB Flash、16 KiB SRAM，外置 8 MHz 晶体，SWD、复位、启动选择、状态灯、两路 UART 和一条 I²C 总线同时可用，400 kHz 下总负载 120 pF，上升时间 ≤300 ns。"
+    },
+    {
+      "id": 3,
+      "domain": "多通道精密 ADC",
+      "size_mm": [
+        78,
+        52
+      ],
+      "layers": 4,
+      "requirement": "5 V ±5% 输入。四路 0 至 2.5 V，源阻抗 ≤200 Ω，每路 ≥100 S/s，16 位以上，输出 SPI 3.3 V。全温输入折算总误差 ≤2.5 mV，参考纹波峰峰值 ≤0.5 mV。"
+    },
+    {
+      "id": 4,
+      "domain": "多路 DC-DC",
+      "size_mm": [
+        70,
+        48
+      ],
+      "layers": 4,
+      "requirement": "12 至 18 V 输入，两路各自独立的降压开关稳压输出，5 V 1 A 和 3.3 V 0.8 A，10% 至 100% 负载稳态偏差 ≤3%，20 MHz 带宽测算纹波峰峰值 ≤50 mV。额定双路同时输出效率 ≥80%。"
+    },
+    {
+      "id": 5,
+      "domain": "USB 差分",
+      "size_mm": [
+        44,
+        30
+      ],
+      "layers": 4,
+      "requirement": "USB-C USB 2.0 全速设备转 3.3 V UART，VBUS 4.75 至 5.25 V 总电流 ≤90 mA，支持两种插入方向，D+/D− 目标差分 90 Ω ±10%，对内偏斜 ≤50 ps。接口侧有静电保护。"
+    },
+    {
+      "id": 6,
+      "domain": "CAN 与 RS-485",
+      "size_mm": [
+        66,
+        40
+      ],
+      "layers": 4,
+      "requirement": "5 V ±5% 输入，3.3 V 逻辑两路独立。经典 CAN 1 Mbit/s、半双工 RS-485 1 Mbit/s，分别引出端子并允许独立接入或移除 120 Ω ±1% 终端，提供方向控制及上电默认接收状态。"
+    },
+    {
+      "id": 9,
+      "domain": "高密度 BGA 数字",
+      "size_mm": [
+        80,
+        60
+      ],
+      "layers": 8,
+      "requirement": "5 V ±5% 输入，至少 144 球、球距 ≤0.8 mm 的 MCU，片上存储 ≥256 KiB，SWD、16 路 GPIO、两路 SPI 各 20 MHz、两路 UART 同时使用。每个电源域独立去耦，最坏各域静态压降不超过标称 2%。",
+      "process": {
+        "minimum_trace_gap_mm": [
+          0.1,
+          0.1
+        ],
+        "min_finished_via_mm": 0.2
+      }
+    },
+    {
+      "id": 11,
+      "domain": "高速存储",
+      "size_mm": [
+        100,
+        70
+      ],
+      "layers": 8,
+      "requirement": "5 V ±5% 输入，具有外部存储控制器的 MPU 配 16 位总线、容量 ≥128 MiB 的 DDR3L，800 MT/s。CK 差分 100 Ω ±10%，单端 50 Ω ±10%，字节内 DQ 与 DQS 飞行时间差 ≤25 ps。提供调试端口、启动选择、全套时钟复位与供电。",
+      "process": {
+        "minimum_trace_gap_mm": [
+          0.1,
+          0.1
+        ],
+        "min_finished_via_mm": 0.2
+      }
+    },
+    {
+      "id": 12,
+      "domain": "三相功率",
+      "size_mm": [
+        124,
+        94
+      ],
+      "layers": 6,
+      "requirement": "输入 20 至 28 V，三相半桥，3 A RMS 每相，20 kHz，6 路 3.3 V PWM 输入，硬件互锁、欠压关断、硬件过流锁断及复位。三路相电流检测范围 ±6 A，误差 ≤0.15 A。8 A 过流至关断 ≤3 µs。限制仅适用于离线设计。"
+    },
+    {
+      "id": 15,
+      "domain": "高密度综合",
+      "size_mm": [
+        112,
+        84
+      ],
+      "layers": 8,
+      "requirement": "12 V ±5% 输入，至少 144 球 BGA MCU，带磁性器件的 100BASE-TX RJ45、USB 2.0 全速设备、1 Mbit/s CAN、八路 0 至 3 V 12 位模拟输入各 1 kS/s、SWD 同时可用。差分阻抗以太网 100 Ω、USB 90 Ω，均 ±10%，模拟输入满量程误差 ≤1%。",
+      "process": {
+        "minimum_trace_gap_mm": [
+          0.1,
+          0.1
+        ],
+        "min_finished_via_mm": 0.2
+      }
+    }
+  ],
+  "withheld": [
+    7,
+    8,
+    10,
+    13,
+    14
+  ]
+}
