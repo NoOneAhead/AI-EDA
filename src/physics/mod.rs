@@ -32,6 +32,33 @@ pub(crate) fn layered_solve(
     Ok((s.x, stats))
 }
 
+/// Many unit-current excitations on the same grounded copper network.
+pub(crate) struct RailOperator {
+    grid: Grid,
+    fixed: grid::Cached,
+}
+impl RailOperator {
+    pub(crate) fn new(n: usize, edges: &[(usize, usize, f64)]) -> Res<Self> {
+        let mut grid = Grid::new(n);
+        for &(a, z, y) in edges {
+            grid.edge(a, z, y);
+        }
+        grid.fix(0, 0.)?;
+        let fixed = grid.cache()?;
+        Ok(Self { grid, fixed })
+    }
+    pub(crate) fn response(&mut self, a: usize, z: usize) -> Res<(Vec<f64>, usize)> {
+        if a == z || a >= self.grid.rhs.len() || z >= self.grid.rhs.len() {
+            return Err("E_PORT invalid excitation".into());
+        }
+        self.grid.rhs.fill(0.);
+        self.grid.rhs[a] = 1.;
+        self.grid.rhs[z] = -1.;
+        let field = self.grid.cached(&self.fixed, None, 1e-10, 4000)?;
+        Ok((field.x, field.iter))
+    }
+}
+
 /// Immutable conductances and boundary conditions for one board and mesh.
 /// Only the RHS changes during fixed-power electrothermal iterations.
 pub(crate) struct FixedHeat {

@@ -58,7 +58,13 @@ fn backtrack(parent: &HashMap<Pt, Pt>, mut at: Pt, l: usize, r: &mut Run) {
         at = z;
     }
 }
-fn breakout(w: &World, p: &Pin, capture: Option<&Via>, remaining: &mut usize) -> Option<Run> {
+fn breakout(
+    w: &World,
+    p: &Pin,
+    capture: Option<&Via>,
+    remaining: &mut usize,
+    local_plane: bool,
+) -> Option<Run> {
     let b = w.b;
     let l = if let Some(v) = capture {
         if v.drill == Drill::Through {
@@ -101,6 +107,9 @@ fn breakout(w: &World, p: &Pin, capture: Option<&Via>, remaining: &mut usize) ->
     } else {
         None
     };
+    // A rail can terminate at an interstitial barrel directly on its
+    // plane. No signal-layer exit from the body is needed for this tap.
+    let internal = local_plane && p.array && capture.is_none() && b.plane(&p.net).is_some();
     while let Some(Reverse((_, cost, q, prev))) = heap.pop() {
         if parent.contains_key(&q) {
             continue;
@@ -108,7 +117,10 @@ fn breakout(w: &World, p: &Pin, capture: Option<&Via>, remaining: &mut usize) ->
         *remaining = remaining.checked_sub(1)?;
         parent.insert(q, prev);
         let via = b.via(q, None);
-        if depth(b, p, q) + radius <= 0 && b.validate(&via).is_ok() && w.drill(&p.net, &via) {
+        if (internal || depth(b, p, q) + radius <= 0)
+            && b.validate(&via).is_ok()
+            && w.drill(&p.net, &via)
+        {
             let mut r = Run {
                 net: p.net.clone(),
                 vias: vec![via],
@@ -153,6 +165,7 @@ fn breakout(w: &World, p: &Pin, capture: Option<&Via>, remaining: &mut usize) ->
 }
 
 fn reserve(b: &Board, m: &mut Meter, failed: &mut Map<String, String>) -> Res<Map<usize, Run>> {
+    let channel = m.allow_exterior && b.d.strategy == "channel";
     let mut fans = fanout(b, true)?;
     let mut ids = (0..b.pins.len())
         .filter(|&i| !b.pins[i].net.is_empty())
@@ -185,6 +198,7 @@ fn reserve(b: &Board, m: &mut Meter, failed: &mut Map<String, String>) -> Res<Ma
             p,
             fans.get(&i).and_then(|r| r.vias.last()),
             &mut remaining,
+            channel,
         );
         if result.is_none()
             && p.array
@@ -200,7 +214,7 @@ fn reserve(b: &Board, m: &mut Meter, failed: &mut Map<String, String>) -> Res<Ma
                     ..Default::default()
                 };
                 w.insert(&tip)?;
-                result = breakout(&w, p, tip.vias.first(), &mut remaining);
+                result = breakout(&w, p, tip.vias.first(), &mut remaining, channel);
                 fans.insert(i, tip);
             }
         }

@@ -1,0 +1,19 @@
+{
+  "op": "bga_controller",
+  "size_um": [
+    80000,
+    60000
+  ],
+  "layers": 8,
+  "supply_v": 5,
+  "input_tolerance": 0.05,
+  "min_balls": 144,
+  "max_pitch_um": 800,
+  "min_flash_kib": 256,
+  "gpio": 16,
+  "spi": 2,
+  "spi_hz": 20000000,
+  "uart": 2,
+  "swd": true,
+  "max_drop_fraction": 0.02
+}

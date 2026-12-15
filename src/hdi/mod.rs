@@ -2,11 +2,13 @@
 mod analog;
 mod arrange;
 mod assembly;
+mod bga;
 pub(crate) mod board;
 mod can485;
 mod dft;
 mod fabrication;
 mod pair;
+mod portfolio;
 mod rules;
 mod session;
 mod usb;
@@ -101,6 +103,27 @@ pub fn cli(arg: &str, out: Option<&Path>) -> V {
 }
 pub fn query(q: &Value, out: Option<&Path>) -> V {
     let op = q["op"].as_str().unwrap_or("solve");
+    if op == "route_portfolio" {
+        require(
+            out.is_none()
+                && q.as_object().is_some_and(|v| {
+                    v.keys()
+                        .all(|k| matches!(k.as_str(), "op" | "policy" | "board" | "detail"))
+                })
+                && q.get("detail").is_none_or(Value::is_boolean),
+            "portfolio fields or direct CAM",
+        )?;
+        let lib = library()?;
+        let board = Board::compile(parse(&q["board"])?, &lib)?;
+        return portfolio::search(&board, &lib, &q["policy"], q["detail"] == true);
+    }
+    if op == "rail_envelope" {
+        require(out.is_none(), "rail_envelope has no CAM")?;
+        return physics::rail::envelope::run(q);
+    }
+    if op == "bga_controller" {
+        return bga::run(q, out);
+    }
     if op == "analog_capture" {
         return analog::run(q, out);
     }

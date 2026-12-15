@@ -100,6 +100,8 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     require(
         !(d.get("field").is_some()
             || d.get("coupled").is_some()
+            || d.get("power_domains").is_some()
+            || d.get("power_status").is_some()
             || d.get("temperature_screen").is_some())
             || conditions.is_some_and(Value::is_object),
         "missing power conditions",

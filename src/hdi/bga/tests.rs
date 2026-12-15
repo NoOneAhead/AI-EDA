@@ -1,0 +1,109 @@
+use super::*;
+
+fn case() -> Value {
+    let mut v: Value =
+        serde_json::from_str(include_str!("../../../examples/acceptance/bga.json")).unwrap();
+    v["detail"] = json!(true);
+    v["stage"] = json!("netlist");
+    v
+}
+fn catalog() -> Book {
+    Book::read("bga", "BgaParts/1").unwrap()
+}
+#[test]
+fn simultaneous_af_and_unplaced_geometry() {
+    let v = run(&case(), None).unwrap();
+    let pins = v["mux"].as_object().unwrap();
+    let ids: Set<_> = pins.values().map(|k| k["ball"].as_str().unwrap()).collect();
+    assert_eq!(ids.len(), pins.len());
+    assert_eq!(ids.len(), 1 + 2 + 4 + 8 + 16);
+    assert!(
+        pins.values()
+            .all(|k| !matches!(k["pin"].as_str().unwrap(), "PA15" | "PB3" | "PB4" | "PC13"))
+    );
+    assert!(
+        v["request"]["board"]["parts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|p| p.get("at").is_none())
+    );
+    assert_eq!(v["decoupling"].as_array().unwrap().len(), 20);
+    assert_eq!(v["selected"]["spi_sensitivity_hz"], json!([19.2e6, 20.8e6]));
+    assert_eq!(v["acceptance"], "unknown");
+}
+
+#[test]
+fn reject_excess_requirements_and_direct_export() {
+    for (k, n) in [
+        ("layers", json!(6)),
+        ("min_balls", json!(145)),
+        ("max_pitch_um", json!(700)),
+        ("min_flash_kib", json!(2048)),
+        ("spi_hz", json!(25_000_000)),
+        ("supply_v", json!(3.3)),
+        ("supply_v", json!(3.7)),
+        ("input_tolerance", json!(0.11)),
+        ("max_drop_fraction", json!(0.03)),
+        ("swd", json!(false)),
+        ("uart", json!(3)),
+        ("gpio", json!(17)),
+        ("extra", json!(true)),
+    ] {
+        let mut q = case();
+        q[k] = n;
+        assert!(run(&q, None).is_err(), "{k}");
+    }
+    let mut q = case();
+    q["stage"] = json!("route");
+    assert!(run(&q, Some(Path::new("."))).is_err());
+}
+
+#[test]
+fn reject_missing_function_or_power_policy() {
+    let mut b = catalog();
+    for pin in b.interfaces["mcu"]["balls"]
+        .as_object_mut()
+        .unwrap()
+        .values_mut()
+    {
+        pin["af"].as_object_mut().unwrap().remove("SPI2_MISO");
+    }
+    assert!(io::compile(&b).is_err());
+    let mut b = catalog();
+    b.interfaces["mcu"]["required"]["H5"] = json!("V33");
+    assert!(io::compile(&b).is_err());
+    let mut b = catalog();
+    b.interfaces["mcu"]["balls"]["D11"]["name"] = json!("not_the_documented_pin");
+    assert!(io::compile(&b).is_err());
+    let mut b = catalog();
+    let mux = io::compile(&b).unwrap();
+    b.interfaces["power"]["need_per_ball"]["VDD"] = Value::Null;
+    assert!(build(&b, &mux).is_err());
+    b.interfaces["power"]["need_per_ball"]["VDD"] = json!([]);
+    assert!(build(&b, &mux).is_err());
+}
+
+#[test]
+fn distinct_rail_conditions_preserve_scale() {
+    let v = run(&case(), None).unwrap();
+    for (domains, work, high) in [
+        ("power_domains", "recommended_conditions", false),
+        ("sensitivity_domains", "sensitivity_conditions", true),
+    ] {
+        let list = v[domains].as_array().unwrap();
+        let usb = list.iter().find(|d| d["name"] == "VDDUSB").unwrap();
+        assert_eq!(usb["current_a"].as_f64().unwrap() > 0., high);
+        let vin = list.iter().find(|d| d["name"] == "VIN").unwrap()["current_a"]
+            .as_f64()
+            .unwrap();
+        let watts: f64 = v[work]["watts"]
+            .as_object()
+            .unwrap()
+            .values()
+            .map(|k| k.as_f64().unwrap())
+            .sum();
+        assert!((watts - vin * v["selected"]["input_v"][1].as_f64().unwrap()).abs() < 1e-12);
+        assert_eq!(v[work]["max_drop_fraction"], case()["max_drop_fraction"]);
+    }
+}

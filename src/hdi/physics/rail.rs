@@ -2,6 +2,8 @@
 //! Piecewise 1D trace and barrel resistors plus 2D finite volume planes.
 //! The temperatures in the feedback pass are conductor cell estimates.
 use super::*;
+mod adaptive;
+pub(in crate::hdi) mod envelope;
 type Point = (Pt, usize);
 
 #[derive(Deserialize, Serialize)]
@@ -15,6 +17,7 @@ struct Load {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Case {
+    plane_refinement: Option<usize>,
     #[serde(default)]
     heat_model: HeatModel,
     basis: String,
@@ -29,6 +32,7 @@ struct Case {
     damping: Option<f64>,
 }
 struct Mesh {
+    refine: usize,
     pitch: i32,
     nx: usize,
     ny: usize,
@@ -64,6 +68,8 @@ struct Branch {
 }
 #[derive(Default)]
 struct Net {
+    mesh_nodes: usize,
+    plane: Option<Value>,
     // Node keys use half micrometres. Crossing +45 and -45 degree tracks
     // can have both coordinates at half an integer micrometre.
     node: Map<Point, usize>,
@@ -146,7 +152,11 @@ impl Net {
                 .collect();
             g.link2(a, z, r20, Kind::Trace, cells)
         }
-        if let Some(l) = b.plane(net) {
+        if let Some(l) = b.plane(net)
+            && m.refine > 1
+        {
+            adaptive::assemble(&mut g, b, runs, r, m, l)?;
+        } else if let Some(l) = b.plane(net) {
             let cuts: Vec<_> = runs
                 .iter()
                 .filter(|v| v.net != net)
@@ -192,7 +202,7 @@ impl Net {
         }
         // Constrain only a single continuous resistor component. Do not fake
         // a bond between physical ports if grid cuts disconnect their taps.
-        let size = g.node.len();
+        let size = g.node.len().max(g.mesh_nodes);
         let mut adjacent = vec![vec![]; size];
         for e in &g.branches {
             adjacent[e.a].push(e.z);
@@ -313,8 +323,11 @@ impl Step {
         for (pin, &i) in &g.ports {
             self.volts.insert(pin.clone(), v[i]);
         }
-        let row = json!({"net":key,"solver":stats,"joule_w":{"trace":diss[0],"via":diss[1],"sheet":diss[2]},
+        let mut row = json!({"net":key,"solver":stats,"joule_w":{"trace":diss[0],"via":diss[1],"sheet":diss[2]},
         "peak_branch_a":peak,"kcl_a":kcl,"energy_error_w":err,"branches":g.branches.len()});
+        if let Some(a) = &g.plane {
+            row["adaptive_plane"] = a.clone();
+        }
         self.reports.push(row);
         Ok(())
     }
@@ -358,7 +371,13 @@ pub(in crate::hdi) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
             && c.max_drop_fraction < 1.,
         "PI grid, loads or limits",
     )?;
+    let refine = c.plane_refinement.unwrap_or(1);
+    require(
+        matches!(refine, 1 | 2 | 4 | 5 | 8) && h % refine as i32 == 0 && h / refine as i32 >= 40,
+        "plane refinement",
+    )?;
     let m = Mesh {
+        refine,
         pitch: h,
         nx: (b.d.size.0 / h) as usize,
         ny: (b.d.size.1 / h) as usize,
@@ -485,11 +504,19 @@ pub(in crate::hdi) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
                 "level":3,"basis":c.basis,"max_rise_k":max_rise,"thermal_margin_k":c.max_rise_c-max_rise,
                 "hotspot":thermal_node,"copper_w":step.loss,"balance_w":err,"pitch_um":h,"board":b.key,
                 "scope":"DC centre lines and ideal pad nodes, via walls and cell-centred sheets. Fixed loads and device heat, effective substrate, no contact, junction, dynamic or measurement model."});
+            if refine > 1 {
+                out["plane_refinement"] = json!(refine);
+                out["mesh_qualified"] = json!(false);
+            }
             if c.heat_model != HeatModel::Point {
                 out["heat_model"] = json!(c.heat_model);
                 out["mesh_qualified"] = json!(false);
             }
             if detail {
+                out["port_volts"] = json!(step.volts);
+                out["potential_reference"] = json!(
+                    "Independent zero at node 0 of each net. Subtract ports only on the same net."
+                );
                 out["iteration_log"] = json!(steps);
                 if let Some(last) = last {
                     for (name, row) in nets.keys().zip(&mut step.reports) {
