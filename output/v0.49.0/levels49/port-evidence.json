@@ -1,0 +1,780 @@
+{
+  "carrier": {
+    "assignments": [
+      {
+        "direction": "TX",
+        "instance": 2,
+        "net": "UART1_TX",
+        "pin": "U2.12",
+        "port": "PA2",
+        "terminal": "J4.3",
+        "voltage_class": "standard"
+      },
+      {
+        "direction": "RX",
+        "instance": 2,
+        "net": "UART1_RX",
+        "pin": "U2.13",
+        "port": "PA3",
+        "terminal": "J4.4",
+        "voltage_class": "standard"
+      },
+      {
+        "direction": "TX",
+        "instance": 1,
+        "net": "UART2_TX",
+        "pin": "U2.42",
+        "port": "PB6",
+        "terminal": "J5.3",
+        "voltage_class": "ft"
+      },
+      {
+        "direction": "RX",
+        "instance": 1,
+        "net": "UART2_RX",
+        "pin": "U2.43",
+        "port": "PB7",
+        "terminal": "J5.4",
+        "voltage_class": "ft"
+      }
+    ],
+    "conditions": [
+      "One unconnected TSW double-row UART per jack. No TSM compatibility claim.",
+      "USART2 and remapped USART1 need matching configuration. No load or pull-down verification."
+    ],
+    "drive_high_v": 0.7514999999999996,
+    "drive_low_v": 0.4,
+    "drive_test_ma": 8,
+    "ft_bias_current_in_rail_ua": null,
+    "receiver_high_v": 0.7743249999999997,
+    "receiver_low_v": 0.9030249999999997,
+    "reference_only": true,
+    "supply_assumption_v": [
+      3.1514999999999995,
+      3.3494999999999995
+    ]
+  },
+  "digest": {
+    "book": "6f2a240d4493af971651799f2963d4c6607c5ef2230c749fa574542cb4bfaac8",
+    "carrier": "76e58db475a807c3117f9671d972b57f608166eea5a558f66b1ac9d6ed7d7a9f",
+    "input": "c1595b561bafc3c4d2956f5acff94b0944e129f0edcd8fcdbf8afa1add77a9f7",
+    "response": "c1360acbabf0370604d5be73e74dae76d079a7b2c9921cd5b1d6973e99328c5d"
+  },
+  "measured": false,
+  "parts": [
+    "SN74LVC08ADR",
+    "C1005X7R1H104K050BB",
+    "CRCW080547K0FKEA"
+  ],
+  "qualified": false,
+  "rejections": {
+    "book.adc_io": "GATE_RATING",
+    "book.cap": "CAP",
+    "book.delay": "GATE_RATING",
+    "book.drive": "GATE_RATING",
+    "book.iq": "GATE_RATING",
+    "book.legacy_leak": "LEGACY_RATING",
+    "book.legacy_pull": "FT",
+    "book.legacy_tolerance": "STD",
+    "book.maximum": "GATE_RATING",
+    "book.mirror": "GATE_MAP",
+    "book.pin": "GATE_MAP",
+    "book.power": "BIAS",
+    "book.power_off": "GATE_RATING",
+    "book.rail": "GATE_RATING",
+    "book.resistance": "BIAS",
+    "book.slew": "GATE_RATING",
+    "book.source": "SOURCE",
+    "book.typical": "GATE_RATING",
+    "carrier.jack": "BOM",
+    "carrier.uart": "PCB",
+    "system.alias": "ALIAS",
+    "system.board": "REVISION",
+    "system.brief": "BRIEF",
+    "system.cap": "NUMBER",
+    "system.case": "POWER_KEY",
+    "system.channel": "GATE_REUSE",
+    "system.current": "NUMBER",
+    "system.dynamic": "CLAIM",
+    "system.front": "NUMBER",
+    "system.gate": "TARGET",
+    "system.hardware": "CLAIM",
+    "system.headroom": "NUMBER",
+    "system.heat": "NUMBER",
+    "system.idle": "IDLE",
+    "system.logic_input": "PIN_BIND",
+    "system.mask": "MASK",
+    "system.material": "MATERIALS",
+    "system.omit": "POWER_RESULT",
+    "system.open": "DISCONNECTED",
+    "system.permission": "NUMBER",
+    "system.polygon": "PAD",
+    "system.port": "NUMBER",
+    "system.power": "CLAIM",
+    "system.power_pin": "PIN_BIND",
+    "system.promote": "CLAIM",
+    "system.qualified": "CLAIM",
+    "system.rail": "NUMBER",
+    "system.slew": "NUMBER",
+    "system.temperature": "CLAIM",
+    "system.timing": "CLAIM"
+  },
+  "review": "MATCH",
+  "source_file_verified": false,
+  "system": {
+    "boards": {
+      "field": {
+        "added": [
+          "INBUF1",
+          "INBUF2"
+        ],
+        "cap_manhattan_um": [
+          2340
+        ],
+        "centerline_open": [],
+        "edited": [
+          "RS_DIR",
+          "RS_TX"
+        ],
+        "evidence": {
+          "centerline_missing": [],
+          "driver_add_a": 7.738392720245034e-05,
+          "heat_add_w": 0.00814307797407015,
+          "load_add_a": 0.001551062471251457,
+          "local_screen": false,
+          "lowest_drop_margin_mv": 95.86348889246814,
+          "pad_rail_sensitivity": [
+            {
+              "ceiling_mv": -0.36542303060318937,
+              "floor_mv": -0.22654049009343152,
+              "link": "serial",
+              "rail_to_rail_boundary_unresolved": true,
+              "signal": "DIR"
+            },
+            {
+              "ceiling_mv": -0.36542303060318937,
+              "floor_mv": -0.22654049009343152,
+              "link": "serial",
+              "rail_to_rail_boundary_unresolved": true,
+              "signal": "TX"
+            }
+          ],
+          "reported_balance_w": 6.9067456198723676e-09,
+          "rise_k": 61.23864316131543,
+          "thermal_margin_k": -31.23864316131543
+        },
+        "geometry_reported": true,
+        "local_driver_load_ma": 0.07738392720245035,
+        "net_count": 16,
+        "part_count": 22,
+        "pin_count": 76,
+        "pull_release_risk": [
+          "DIR",
+          "TX"
+        ],
+        "quads": 1,
+        "receiver_stress_ma": 1.4736785440490068,
+        "remote_output_sum_ma": 1.4576785440490068
+      },
+      "main": {
+        "added": [
+          "INBUF1",
+          "INBUF2",
+          "INBUF3"
+        ],
+        "cap_manhattan_um": [
+          2340
+        ],
+        "centerline_open": [],
+        "edited": [
+          "GPIO9",
+          "SPI1_MISO",
+          "USART1_RX"
+        ],
+        "evidence": {
+          "centerline_missing": [],
+          "driver_add_a": 0.0024136695976808616,
+          "heat_add_w": 0.013294106896441064,
+          "load_add_a": 0.002658821379288213,
+          "local_screen": true,
+          "lowest_drop_margin_mv": 65.16770160507286,
+          "pad_rail_sensitivity": [
+            {
+              "ceiling_mv": -0.047473456799226654,
+              "floor_mv": -0.05922112600020596,
+              "link": "serial",
+              "rail_to_rail_boundary_unresolved": true,
+              "signal": "RX"
+            },
+            {
+              "ceiling_mv": -0.047473456799226654,
+              "floor_mv": -0.05922112600020596,
+              "link": "adc",
+              "rail_to_rail_boundary_unresolved": true,
+              "signal": "DRDY"
+            },
+            {
+              "ceiling_mv": -0.047473456799226654,
+              "floor_mv": -0.05922112600020596,
+              "link": "adc",
+              "rail_to_rail_boundary_unresolved": true,
+              "signal": "MISO"
+            }
+          ],
+          "reported_balance_w": 1.367976959487649e-08,
+          "rise_k": 23.556450820112182,
+          "thermal_margin_k": 6.4435491798878175
+        },
+        "geometry_reported": true,
+        "local_driver_load_ma": 2.4136695976808613,
+        "net_count": 41,
+        "part_count": 43,
+        "pin_count": 268,
+        "pull_release_risk": [
+          "RX",
+          "DRDY",
+          "MISO"
+        ],
+        "quads": 1,
+        "receiver_stress_ma": 0.24515178160735104,
+        "remote_output_sum_ma": 0.23215178160735103
+      },
+      "sample": {
+        "added": [
+          "INBUF1",
+          "INBUF2",
+          "INBUF3"
+        ],
+        "cap_manhattan_um": [
+          2340
+        ],
+        "centerline_open": [],
+        "edited": [
+          "CS_N_H",
+          "DIN_H",
+          "SCLK_H"
+        ],
+        "evidence": {
+          "centerline_missing": [],
+          "driver_add_a": 0.0001547678544049007,
+          "heat_add_w": 0.003085357088098014,
+          "load_add_a": 0.0006170714176196028,
+          "local_screen": true,
+          "lowest_drop_margin_mv": 71.5476717881797,
+          "pad_rail_sensitivity": [
+            {
+              "ceiling_mv": -0.004751079284619986,
+              "floor_mv": -0.02463253699340764,
+              "link": "adc",
+              "rail_to_rail_boundary_unresolved": true,
+              "signal": "CS_N"
+            },
+            {
+              "ceiling_mv": -0.004751079284619986,
+              "floor_mv": -0.02463253699340764,
+              "link": "adc",
+              "rail_to_rail_boundary_unresolved": true,
+              "signal": "MOSI"
+            },
+            {
+              "ceiling_mv": -0.004751079284619986,
+              "floor_mv": -0.02463253699340764,
+              "link": "adc",
+              "rail_to_rail_boundary_unresolved": true,
+              "signal": "SCLK"
+            }
+          ],
+          "reported_balance_w": 1.1315790443555684e-08,
+          "rise_k": 12.765815165036457,
+          "thermal_margin_k": 17.234184834963543
+        },
+        "geometry_reported": true,
+        "local_driver_load_ma": 0.1547678544049007,
+        "net_count": 27,
+        "part_count": 44,
+        "pin_count": 143,
+        "pull_release_risk": [
+          "CS_N",
+          "MOSI",
+          "SCLK"
+        ],
+        "quads": 1,
+        "receiver_stress_ma": 0.46230356321470206,
+        "remote_output_sum_ma": 0.9559910536318543
+      }
+    },
+    "channels": [
+      {
+        "conditional_dc": true,
+        "exposure": {
+          "active_threshold_headroom_v": 0.39999619173586604,
+          "all_pulls_release_risk": true,
+          "all_pulls_release_typ_ns_per_v": 12.673087983065958,
+          "cable_return_excluded_from_input_floor_v": 3.17355344498238e-06,
+          "disabled_test_ua": null,
+          "front_adjusted_v": 0.39958118407261,
+          "front_sum_ohm": 0.51796760709928,
+          "high_z_leak_room_ua": 19.124739674365234,
+          "high_z_remote_driver_limit_ua": null,
+          "local_adjusted_v": 0.6033242707767539,
+          "local_sum_ohm": 0.3138937528967204,
+          "old_local_4k7_stress_ua": 724.8392720245034,
+          "release_cap_max_pf": 0.281694926156173,
+          "remote_rail_crossing_v": 0.1649999999999996,
+          "slow_release_sensitivity": true,
+          "stm32_io": {
+            "ball": "J3",
+            "internal_pull_disabled_assumption": true,
+            "io": "TTa",
+            "name": "PA4"
+          }
+        },
+        "front": {
+          "ceiling_v": 2.1505000000000005,
+          "drive_margin_ua": 7198.7768007730465,
+          "drop_v": 3.808264133978856e-06,
+          "high_v": 0.784496191735866,
+          "idle_release_typ_ns_per_v": 141.9975877656519,
+          "idle_v": 0.9128445749999995,
+          "load_ua": 801.2231992269537,
+          "low_v": 0.39999619173586604,
+          "return_v": 3.17355344498238e-06,
+          "series_ohm": 0.008202099737532808,
+          "wire_ua": 77.38392720245035
+        },
+        "link": "adc",
+        "local": {
+          "bias_ua": 72.38392720245035,
+          "ceiling_v": 0.0,
+          "drive_margin_ua": 26.61607279754965,
+          "drop_v": 0.00350269446693397,
+          "high_v": 0.6033473055330657,
+          "load_ua": 73.38392720245035,
+          "low_v": 0.7419473055330658,
+          "series_ohm": 47.731085
+        },
+        "receiver": "sample",
+        "signal": "CS_N",
+        "stress_100K_min_threshold_v": 0.39999617554404265
+      },
+      {
+        "conditional_dc": true,
+        "exposure": {
+          "active_threshold_headroom_v": 0.12640257292893214,
+          "all_pulls_release_risk": true,
+          "all_pulls_release_typ_ns_per_v": 139.14977861012613,
+          "cable_return_excluded_from_input_floor_v": 3.17355344498238e-06,
+          "disabled_test_ua": null,
+          "front_adjusted_v": 0.1263732896473968,
+          "front_sum_ohm": 0.3784155520917869,
+          "high_z_leak_room_ua": 19.816113021524647,
+          "high_z_remote_driver_limit_ua": null,
+          "local_adjusted_v": 0.6398493392738916,
+          "local_sum_ohm": 0.6607261083706777,
+          "old_local_4k7_stress_ua": null,
+          "release_cap_max_pf": 0.2874600333506326,
+          "remote_rail_crossing_v": 0.19799999999999995,
+          "slow_release_sensitivity": true,
+          "stm32_io": {
+            "ball": "K12",
+            "internal_pull_disabled_assumption": true,
+            "io": "FTf",
+            "name": "PD15"
+          }
+        },
+        "front": {
+          "ceiling_v": 2.1505000000000005,
+          "drive_margin_ua": 922.6160727975497,
+          "drop_v": 0.0036974270710679485,
+          "high_v": 0.517502572928932,
+          "idle_release_typ_ns_per_v": 139.14977861012613,
+          "idle_v": 0.9458445749999999,
+          "load_ua": 77.38392720245035,
+          "low_v": 0.12640257292893214,
+          "return_v": 3.17355344498238e-06,
+          "series_ohm": 47.73928709973753,
+          "wire_ua": 77.38392720245035
+        },
+        "link": "adc",
+        "local": {
+          "bias_ua": 0.0,
+          "ceiling_v": 0.0,
+          "drive_margin_ua": 99.0,
+          "drop_v": 0.0,
+          "high_v": 0.63985,
+          "load_ua": 1.0,
+          "low_v": 0.75535,
+          "series_ohm": 0
+        },
+        "receiver": "main",
+        "signal": "DRDY",
+        "stress_100K_min_threshold_v": 0.12637025170734242
+      },
+      {
+        "conditional_dc": true,
+        "exposure": {
+          "active_threshold_headroom_v": 0.12640257292893214,
+          "all_pulls_release_risk": true,
+          "all_pulls_release_typ_ns_per_v": 182.23146169915628,
+          "cable_return_excluded_from_input_floor_v": 3.17355344498238e-06,
+          "disabled_test_ua": null,
+          "front_adjusted_v": 0.12635826774501524,
+          "front_sum_ohm": 0.5725372893133103,
+          "high_z_leak_room_ua": 11.760565991743116,
+          "high_z_remote_driver_limit_ua": null,
+          "local_adjusted_v": 0.6398493860489058,
+          "local_sum_ohm": 0.6139510941963335,
+          "old_local_4k7_stress_ua": null,
+          "release_cap_max_pf": 0.2195010654419022,
+          "remote_rail_crossing_v": 0,
+          "slow_release_sensitivity": true,
+          "stm32_io": {
+            "ball": "L3",
+            "internal_pull_disabled_assumption": true,
+            "io": "FT",
+            "name": "PA6"
+          }
+        },
+        "front": {
+          "ceiling_v": 2.1505000000000005,
+          "drive_margin_ua": 922.6160727975497,
+          "drop_v": 0.0036974270710679485,
+          "high_v": 0.517502572928932,
+          "idle_release_typ_ns_per_v": 182.23146169915628,
+          "idle_v": 0.561344575,
+          "load_ua": 77.38392720245035,
+          "low_v": 0.12640257292893214,
+          "return_v": 3.17355344498238e-06,
+          "series_ohm": 47.73928709973753,
+          "wire_ua": 77.38392720245035
+        },
+        "link": "adc",
+        "local": {
+          "bias_ua": 0.0,
+          "ceiling_v": 0.0,
+          "drive_margin_ua": 99.0,
+          "drop_v": 0.0,
+          "high_v": 0.63985,
+          "load_ua": 1.0,
+          "low_v": 0.75535,
+          "series_ohm": 0
+        },
+        "receiver": "main",
+        "signal": "MISO",
+        "stress_100K_min_threshold_v": 0.12637025170734242
+      },
+      {
+        "conditional_dc": true,
+        "exposure": {
+          "active_threshold_headroom_v": 0.39999619173586604,
+          "all_pulls_release_risk": true,
+          "all_pulls_release_typ_ns_per_v": 182.23146169915628,
+          "cable_return_excluded_from_input_floor_v": 3.17355344498238e-06,
+          "disabled_test_ua": null,
+          "front_adjusted_v": 0.39996167299036206,
+          "front_sum_ohm": 0.44607125474116505,
+          "high_z_leak_room_ua": 11.760565991743116,
+          "high_z_remote_driver_limit_ua": null,
+          "local_adjusted_v": 0.603323192507503,
+          "local_sum_ohm": 0.32858728718879127,
+          "old_local_4k7_stress_ua": 724.8392720245034,
+          "release_cap_max_pf": 0.2195010654419022,
+          "remote_rail_crossing_v": 0,
+          "slow_release_sensitivity": true,
+          "stm32_io": {
+            "ball": "M3",
+            "internal_pull_disabled_assumption": true,
+            "io": "FT",
+            "name": "PA7"
+          }
+        },
+        "front": {
+          "ceiling_v": 2.1505000000000005,
+          "drive_margin_ua": 7922.616072797549,
+          "drop_v": 3.808264133978856e-06,
+          "high_v": 0.784496191735866,
+          "idle_release_typ_ns_per_v": 182.23146169915628,
+          "idle_v": 0.561344575,
+          "load_ua": 77.38392720245035,
+          "low_v": 0.39999619173586604,
+          "return_v": 3.17355344498238e-06,
+          "series_ohm": 0.008202099737532808,
+          "wire_ua": 77.38392720245035
+        },
+        "link": "adc",
+        "local": {
+          "bias_ua": 72.38392720245035,
+          "ceiling_v": 0.0,
+          "drive_margin_ua": 26.61607279754965,
+          "drop_v": 0.00350269446693397,
+          "high_v": 0.6033473055330657,
+          "load_ua": 73.38392720245035,
+          "low_v": 0.7419473055330658,
+          "series_ohm": 47.731085
+        },
+        "receiver": "sample",
+        "signal": "MOSI",
+        "stress_100K_min_threshold_v": 0.39999617554404265
+      },
+      {
+        "conditional_dc": true,
+        "exposure": {
+          "active_threshold_headroom_v": 0.39999619173586604,
+          "all_pulls_release_risk": true,
+          "all_pulls_release_typ_ns_per_v": 182.23146169915628,
+          "cable_return_excluded_from_input_floor_v": 3.17355344498238e-06,
+          "disabled_test_ua": null,
+          "front_adjusted_v": 0.3999637047412892,
+          "front_sum_ohm": 0.41981579058127816,
+          "high_z_leak_room_ua": 11.760565991743116,
+          "high_z_remote_driver_limit_ua": null,
+          "local_adjusted_v": 0.6033245133957571,
+          "local_sum_ohm": 0.3105875929170433,
+          "old_local_4k7_stress_ua": 724.8392720245034,
+          "release_cap_max_pf": 0.2195010654419022,
+          "remote_rail_crossing_v": 0,
+          "slow_release_sensitivity": true,
+          "stm32_io": {
+            "ball": "K3",
+            "internal_pull_disabled_assumption": true,
+            "io": "TTa",
+            "name": "PA5"
+          }
+        },
+        "front": {
+          "ceiling_v": 2.1505000000000005,
+          "drive_margin_ua": 7922.616072797549,
+          "drop_v": 3.808264133978856e-06,
+          "high_v": 0.784496191735866,
+          "idle_release_typ_ns_per_v": 182.23146169915628,
+          "idle_v": 0.561344575,
+          "load_ua": 77.38392720245035,
+          "low_v": 0.39999619173586604,
+          "return_v": 3.17355344498238e-06,
+          "series_ohm": 0.008202099737532808,
+          "wire_ua": 77.38392720245035
+        },
+        "link": "adc",
+        "local": {
+          "bias_ua": 72.38392720245035,
+          "ceiling_v": 0.0,
+          "drive_margin_ua": 26.61607279754965,
+          "drop_v": 0.00350269446693397,
+          "high_v": 0.6033473055330657,
+          "load_ua": 73.38392720245035,
+          "low_v": 0.7419473055330658,
+          "series_ohm": 47.731085
+        },
+        "receiver": "sample",
+        "signal": "SCLK",
+        "stress_100K_min_threshold_v": 0.39999617554404265
+      },
+      {
+        "conditional_dc": true,
+        "exposure": {
+          "active_threshold_headroom_v": 0.3999814312521057,
+          "all_pulls_release_risk": true,
+          "all_pulls_release_typ_ns_per_v": 18.223146169915626,
+          "cable_return_excluded_from_input_floor_v": 1.2590735492548041e-05,
+          "disabled_test_ua": null,
+          "front_adjusted_v": 0.39956225503022763,
+          "front_sum_ohm": 0.5751284788945634,
+          "high_z_leak_room_ua": 162.60565991743115,
+          "high_z_remote_driver_limit_ua": null,
+          "local_adjusted_v": 0.5999997958245151,
+          "local_sum_ohm": 0.05104387124615475,
+          "old_local_4k7_stress_ua": null,
+          "release_cap_max_pf": 2.195010654419023,
+          "remote_rail_crossing_v": 0,
+          "slow_release_sensitivity": true,
+          "stm32_io": {
+            "ball": "K2",
+            "internal_pull_disabled_assumption": true,
+            "io": "FT",
+            "name": "PA1"
+          }
+        },
+        "front": {
+          "ceiling_v": 2.1505000000000005,
+          "drive_margin_ua": 7271.160727975496,
+          "drop_v": 1.8568747894323826e-05,
+          "high_v": 0.7844814312521057,
+          "idle_release_typ_ns_per_v": 18.223146169915623,
+          "idle_v": 0.7761344575,
+          "load_ua": 728.8392720245034,
+          "low_v": 0.3999814312521057,
+          "return_v": 1.2590735492548041e-05,
+          "series_ohm": 0.008202099737532808,
+          "wire_ua": 728.8392720245034
+        },
+        "link": "serial",
+        "local": {
+          "bias_ua": 0.0,
+          "ceiling_v": 0.0,
+          "drive_margin_ua": 96.0,
+          "drop_v": 0.0,
+          "high_v": 0.9514999999999993,
+          "load_ua": 4.0,
+          "low_v": 0.6000000000000001,
+          "series_ohm": 0
+        },
+        "receiver": "field",
+        "signal": "DIR",
+        "stress_100K_min_threshold_v": 0.3999813475943516
+      },
+      {
+        "conditional_dc": true,
+        "exposure": {
+          "active_threshold_headroom_v": 0.39998677455381837,
+          "all_pulls_release_risk": true,
+          "all_pulls_release_typ_ns_per_v": 139.14977861012613,
+          "cable_return_excluded_from_input_floor_v": 1.2590735492548041e-05,
+          "disabled_test_ua": 1,
+          "front_adjusted_v": 0.39996072701651575,
+          "front_sum_ohm": 0.33660138796636413,
+          "high_z_leak_room_ua": 19.816113021524647,
+          "high_z_remote_driver_limit_ua": null,
+          "local_adjusted_v": 0.6398494033995309,
+          "local_sum_ohm": 0.5966004690985107,
+          "old_local_4k7_stress_ua": null,
+          "release_cap_max_pf": 0.2874600333506326,
+          "remote_rail_crossing_v": 0.19799999999999995,
+          "slow_release_sensitivity": true,
+          "stm32_io": {
+            "ball": "D11",
+            "internal_pull_disabled_assumption": true,
+            "io": "FT",
+            "name": "PA10",
+            "weakest_pull_stress_ua": 240.24999999999997
+          }
+        },
+        "front": {
+          "ceiling_v": 2.1505000000000005,
+          "drive_margin_ua": 7922.616072797549,
+          "drop_v": 1.3225446181544517e-05,
+          "high_v": 0.39998677455381837,
+          "idle_release_typ_ns_per_v": 139.14977861012613,
+          "idle_v": 0.9458445749999999,
+          "load_ua": 77.38392720245035,
+          "low_v": 0.3999867745538185,
+          "return_v": 1.2590735492548041e-05,
+          "series_ohm": 0.008202099737532808,
+          "wire_ua": 77.38392720245035
+        },
+        "link": "serial",
+        "local": {
+          "bias_ua": 0.0,
+          "ceiling_v": 0.0,
+          "drive_margin_ua": 99.0,
+          "drop_v": 0.0,
+          "high_v": 0.63985,
+          "load_ua": 1.0,
+          "low_v": 0.75535,
+          "series_ohm": 0
+        },
+        "receiver": "main",
+        "signal": "RX",
+        "stress_100K_min_threshold_v": 0.39998671518379936
+      },
+      {
+        "conditional_dc": true,
+        "exposure": {
+          "active_threshold_headroom_v": 0.3999814312521057,
+          "all_pulls_release_risk": true,
+          "all_pulls_release_typ_ns_per_v": 14.199758776565194,
+          "cable_return_excluded_from_input_floor_v": 1.2590735492548041e-05,
+          "disabled_test_ua": null,
+          "front_adjusted_v": 0.3996168329788601,
+          "front_sum_ohm": 0.5002450982545131,
+          "high_z_leak_room_ua": 236.2473967436524,
+          "high_z_remote_driver_limit_ua": null,
+          "local_adjusted_v": 0.5999998565692435,
+          "local_sum_ohm": 0.07171537829142785,
+          "old_local_4k7_stress_ua": null,
+          "release_cap_max_pf": 2.8169492615617293,
+          "remote_rail_crossing_v": 0.1649999999999996,
+          "slow_release_sensitivity": true,
+          "stm32_io": {
+            "ball": "D12",
+            "internal_pull_disabled_assumption": true,
+            "io": "FT",
+            "name": "PA9"
+          }
+        },
+        "front": {
+          "ceiling_v": 2.1505000000000005,
+          "drive_margin_ua": 7271.160727975496,
+          "drop_v": 1.8568747894323826e-05,
+          "high_v": 0.7844814312521057,
+          "idle_release_typ_ns_per_v": 14.19975877656519,
+          "idle_v": 1.1276344574999995,
+          "load_ua": 728.8392720245034,
+          "low_v": 0.3999814312521057,
+          "return_v": 1.2590735492548041e-05,
+          "series_ohm": 0.008202099737532808,
+          "wire_ua": 728.8392720245034
+        },
+        "link": "serial",
+        "local": {
+          "bias_ua": 0.0,
+          "ceiling_v": 0.0,
+          "drive_margin_ua": 98.0,
+          "drop_v": 0.0,
+          "high_v": 0.9514999999999993,
+          "load_ua": 2.0,
+          "low_v": 0.6000000000000001,
+          "series_ohm": 0
+        },
+        "receiver": "field",
+        "signal": "TX",
+        "stress_100K_min_threshold_v": 0.3999813475943516
+      }
+    ],
+    "conditional_dc": true,
+    "geometry_reported": true,
+    "limitations": [
+      "Actively driven static model only. No SI certification, contact model, upstream thermal closure or power-off guarantee.",
+      "Vary resistor temperature by 55 and 100 K. Wire DCR is nominal. ADC supply sweep is a sensitivity.",
+      "Copper adjustment uses full signal trace and plated barrel sums at 75 C. Ground plane spreading, pads and off-board grounds excluded.",
+      "Nominal centerline network uses ideal plane connections. No CAM, plane split, clearance or plane island check.",
+      "The power check rebuilds additive loads and heat, then checks exported voltage and margin arithmetic. No independent thermal solve.",
+      "Brief checks bind request fingerprints and endpoints. They do not interpret natural language or independently execute board synthesis.",
+      "Pull-only release uses typical capacitance with no cable or source capacitance. Driver high-Z leakage and clamp current unresolved.",
+      "Fast and slow transitions, power order, negative injection and MCU bias configuration remain conditional."
+    ],
+    "measured": false,
+    "old_levels": [
+      {
+        "issues": [
+          "DIR.input_range",
+          "RX.input_range",
+          "TX.input_range"
+        ],
+        "link": "serial"
+      },
+      {
+        "issues": [
+          "CS_N.input_range",
+          "DRDY.input_range",
+          "MISO.input_range",
+          "MOSI.input_range",
+          "SCLK.input_range"
+        ],
+        "link": "adc"
+      }
+    ],
+    "production": false,
+    "qualified": false,
+    "review": "MATCH",
+    "schematic_terminals": 487,
+    "system_before": "electrical_hold",
+    "timing_verified": false,
+    "upstream": [
+      {
+        "board": "field",
+        "issue": "upstream",
+        "status": "screen_failed"
+      }
+    ]
+  }
+}

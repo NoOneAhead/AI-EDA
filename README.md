@@ -1,8 +1,16 @@
-# AI-EDA 0.48.0
+# AI-EDA 0.49.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.48.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.49.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.49 · RMII 子板与跨板电平复核
+
+`dist/aieda.exe hdi examples/acceptance/rmii-brief.json` 将中文需求编译为 PHY、磁性连接器、时钟与主机接口，按差分端点搜索布局并回验连续铜和叠层。审查包使用 `op=review_package`，以该文件的完整对象作为 `brief`。未校核外部主机、电源、隔离或有效电容时仅供审查。
+
+多板需求支持 `recover=true` 派生接收缓冲候选，保留原方案。MCU 载板的 `claims` 可逐路声明 UART 和 I²C 负载。DDR 域约束增加 `remap=true` 可选端子再分配，必须同时考虑退化和额外搜索成本。
+
+[接口子板](docs/rmii-049.md) · [器件和路径](docs/rmii-parts-049.md) · [缓冲修订](docs/logic-recovery-049.md) · [端口核对](docs/logic-ports-049.md) · [DDR](docs/remap-049.md) · [验证](docs/validation-049.md)
 
 ## 0.48 · 可编辑审查分支与 MCU 交付
 

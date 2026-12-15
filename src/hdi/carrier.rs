@@ -2,9 +2,10 @@
 use super::*;
 use assembly::{Assembly, Assignment, Book, number, text};
 mod bind;
+mod claims;
 mod electrical;
 pub(super) use electrical::check_rail;
-mod fanout;
+pub(super) mod fanout;
 pub(super) use fanout::check_links;
 mod physical;
 use bind::Circuit;
@@ -15,6 +16,7 @@ struct Request {
     op: String,
     source: Value,
     stage: Option<String>,
+    claims: Option<Vec<claims::Claim>>,
     #[serde(default)]
     detail: bool,
 }
@@ -35,6 +37,34 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     let old = crate::design::mcu_brief::run(&source, None)?;
     if old["ok"] != true {
         return Ok(json!({"ok":false,"status":"upstream_failed","source":source,"upstream":old}));
+    }
+    if let Some(contract) = r.claims {
+        require(
+            out.is_none() && stage == "review",
+            "port review is analysis only",
+        )?;
+        let mut answer = project(&source, &old, stage, true, None)?;
+        answer["replay"]["claims"] = json!(contract);
+        if answer["review"]["candidate"]["key"].is_string() {
+            let assessment = claims::assess(&answer, &old["intent"], &contract)?;
+            let pass = assessment["ok"] == true;
+            if !pass {
+                answer["ok"] = json!(false);
+                answer["status"] = json!("port_contract_failed");
+            }
+            if r.detail {
+                answer["port_review"] = assessment;
+            } else {
+                answer["port_review"] = json!({"ok":pass,"failures":assessment["failures"],"remaining_peak_ma":assessment["remaining_peak_ma"]});
+            }
+        }
+        if !r.detail
+            && let Some(obj) = answer.as_object_mut()
+        {
+            obj.remove("design");
+            obj.remove("review");
+        }
+        return Ok(answer);
     }
     project(&source, &old, stage, r.detail, out)
 }

@@ -5,6 +5,7 @@ mod clauses;
 mod logic;
 mod memory;
 mod power;
+mod rmii;
 mod sensor;
 #[cfg(test)]
 mod tests;
@@ -86,6 +87,9 @@ fn compile(r: &Brief) -> Res<(Value, Value, Value)> {
     let p: Value = serde_json::from_str(POLICY).map_err(|e| e.to_string())?;
     if r.text.contains("传感器") {
         return sensor::compile(r, size);
+    }
+    if r.text.contains("RMII") {
+        return rmii::compile(r);
     }
     if r.text.contains("FPGA") {
         return logic::compile(r, size);
@@ -391,6 +395,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             Some("buck_layout") => buck::run(&spec, out),
             Some("phase_bridge") => phase::run(&spec),
             Some("ether_controller") => ether::run(&spec),
+            Some("rmii_port") => ether::phy::run(&spec),
             Some("ddr_controller") => ddr::run(&spec),
             Some("fpga_carrier") => fpga::run(&spec, None),
             Some("usb_uart") => usb::run(&spec, None),
@@ -436,6 +441,11 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             ans["conversion"] = converter.clone();
             ans["local_pickup"] = json!(d["local_sense"]["branches"].is_array());
             ans["conditional_screen"] = d["conditional_screen"].clone();
+        }
+        if spec["op"] == "rmii_port" {
+            ans["electrical"] = d["electrical"].clone();
+            ans["evidence_gaps"] = d["unknown"].clone();
+            ans["section"] = d["selected"].clone();
         }
         if spec["op"] == "sensor_interface" {
             ans["input_error"] = d["input_error"].clone();
@@ -507,6 +517,10 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             && (d["status"] == "no_candidate" || d["status"] == "no_eligible_converter")
         {
             ans["holds"] = json!(["no_candidate"]);
+            ans["artifact"] = json!({"status":"blocked"});
+        } else if spec["op"] == "rmii_port" && d["ok"] != true {
+            ans["electrical"] = d["electrical"].clone();
+            ans["holds"] = json!([d["status"]]);
             ans["artifact"] = json!({"status":"blocked"});
         } else if stage == "review" && spec["op"] == "mcu_brief" {
             // This carrier uses the original board DSL. Its exporter has its

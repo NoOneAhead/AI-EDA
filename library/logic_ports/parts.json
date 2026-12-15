@@ -1,0 +1,211 @@
+{
+  "schema": "LogicPorts/1",
+  "review": "2026-12-15",
+  "units": "um",
+  "axes": "top_view_x_right_y_up",
+  "parts": {
+    "CRCW080547K0FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -975,
+          0,
+          950,
+          1450
+        ],
+        [
+          975,
+          0,
+          950,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1400
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-975 0 950 1450,975 0 950 1450)",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "Vishay 20035 pp.1-3,11. E24 47k, F/K/EA order code. D12/CRCW0805 e3 standard 125mW and reflow land recommendation.",
+      "scope": "Manufacturer ordering-code inference. Stock and mounting unknown. Derate above 70 C. Not a 1..10k enable bias.",
+      "parameters": {
+        "r_ohm": 47000,
+        "tolerance_pct": 1,
+        "tcr_ppm_per_k": 100
+      },
+      "limits": {
+        "rated_w_70c": 0.125,
+        "rated_v": 150
+      },
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "identity_basis": "manufacturer_order_code",
+      "height_um": 600,
+      "height_basis": "maximum"
+    }
+  },
+  "interfaces": {
+    "logic": {
+      "SN74LVC08ADR": {
+        "vih": [
+          0,
+          2.0
+        ],
+        "vil": [
+          0,
+          0.8
+        ],
+        "voh": [
+          1,
+          -0.2
+        ],
+        "vol": [
+          0,
+          0.2
+        ],
+        "test_ma": 0.1,
+        "input_leak_ua": 5,
+        "supply_v": [
+          2.7,
+          3.6
+        ],
+        "input_ceiling": [
+          0,
+          5.5
+        ],
+        "input_floor": [
+          0,
+          0
+        ],
+        "iq_max_ua": 10,
+        "ioff_ma": null,
+        "delay_max_ns": 4.1,
+        "delay_min_ns": 1,
+        "transition_ns_per_v": 8,
+        "icc_test_conditions": "VCC=3.6 V, VI=VCC or GND, IO=0. Delta ICC <=500 uA for ONE input VCC-0.6 V, others rail-level, VCC=2.7..3.6 V. No dynamic ICC limit.",
+        "ambient_c": [
+          -40,
+          85
+        ],
+        "operating_supply_v": [
+          1.65,
+          3.6
+        ],
+        "input_test_conditions": "Per-input +/-5 uA at VCC=3.6 V, VI=0 or 5.5 V only. Intermediate levels are a sensitivity. No power-off declaration.",
+        "drive_test_conditions": "VOH and VOL at -100/+100 uA, VCC=1.65..3.6 V. Do not extrapolate to higher current.",
+        "delay_conditions": "VCC=3.3 V +/-0.3 V, VM=1.5 V, VI=0..2.7 V, CL includes probe and jig, one transition on one output at a time.",
+        "delay_supply_v": [
+          3.0,
+          3.6
+        ],
+        "delay_cl_pf": 50,
+        "delay_rl_ohm": 500,
+        "delay_input_edge_max_ns": 2.5,
+        "delay_max_prr_hz": 10000000,
+        "cap_input_typ_pf": 5,
+        "cap_input_max_pf": null,
+        "source": "https://www.ti.com/lit/ds/symlink/sn74lvc08a.pdf",
+        "source_sha256": "7febe021eed027bf85a6d40341dc755903f59e3c6e8428f7603c308d91fd718e",
+        "locator": "SCAS283W pp.3,6-8,10. SN74 commercial family -40..85 C rows in Tables 5.4, 5.7 and 5.9. Section 6 load circuit.",
+        "scope": "3.3 V combinational receiver under static loads. Tie all unused inputs to a rail. Do not use an output for a shared tri-state line. 8ns/V is a maximum transition time per volt. Timing test edges are separate. Input leakage, dynamic load and power sequencing not guaranteed by this approximation."
+      },
+      "STM32F103C8T6": {
+        "vih": [
+          0.65,
+          0
+        ],
+        "vil": [
+          0.35,
+          0
+        ],
+        "voh": [
+          1,
+          -0.4
+        ],
+        "vol": [
+          0,
+          0.4
+        ],
+        "test_ma": 8,
+        "input_leak_ua": 1,
+        "supply_v": [
+          2.7,
+          3.6
+        ],
+        "supply_endpoints_inclusive": false,
+        "input_ceiling": [
+          1,
+          0
+        ],
+        "input_floor": [
+          0,
+          0
+        ],
+        "operating_standard_v": {
+          "floor": [
+            0,
+            -0.3
+          ],
+          "ceiling": [
+            1,
+            0.3
+          ],
+          "pins": [
+            "PA2",
+            "PA3"
+          ]
+        },
+        "operating_ft_v": {
+          "floor": [
+            0,
+            -0.3
+          ],
+          "ceiling": [
+            0,
+            5.5
+          ],
+          "pins": [
+            "PB6",
+            "PB7",
+            "PB8",
+            "PB9"
+          ],
+          "internal_pulls_disabled": true
+        },
+        "ft_leak_at_5v_ua": 3,
+        "ft_leak_other_ua": null,
+        "cap_input_typ_pf": 5,
+        "source": "https://www.st.com/resource/en/datasheet/stm32f103r8.pdf",
+        "locator": "ST DS5319 Rev20 Tables 5,9,36-37 pp29,32-33,38,61,64. Production VIH/VIL row, CMOS parallel outputs at 8mA.",
+        "scope": "Use for these six GPIO only, 2.7<VDD<3.6 V, pull resistors disabled. Input ceiling narrowed to VDD as screening policy. The 1uA applies only to standard IO inside rails, no negative injection nearby. FT leakage 3uA specified at 5V only. Do not treat it as a guaranteed limit at arbitrary input. PB8/PB9 I2C open-drain cannot be actively driven high."
+      }
+    },
+    "bias": "CRCW080547K0FKEA",
+    "imports": {
+      "phase_control": [
+        "SN74LVC08ADR"
+      ],
+      "ddr": [
+        "C1005X7R1H104K050BB"
+      ]
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"code": "E_HDI", "error": "E_HDI occupied or reserved header", "hint": "Check the referenced declaration, identifiers and units", "location": null, "status": "error"}

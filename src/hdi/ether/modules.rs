@@ -73,7 +73,7 @@ fn clocks(s: &mut System) -> Res<()> {
     Ok(())
 }
 
-fn ethernet(s: &mut System) -> Res<()> {
+pub(super) fn ethernet(s: &mut System) -> Res<()> {
     let phy = text(&s.i["phy"], "mpn")?;
     s.add(
         "UPHY",

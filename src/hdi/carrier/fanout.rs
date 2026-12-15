@@ -47,7 +47,13 @@ fn unwind(b: &Board, key: &str, mut head: Key, prev: &Map<Key, (Key, i32)>, mut 
 // Targets are physical pins, or a plane via when end=None. Stopping at
 // the center, including at arbitrary off-grid SMT land coordinates, keeps
 // resistance extraction independent from accidental overlap of pad edges.
-fn path(w: &World, start: &Pin, end: Option<&Pin>, top: bool, left: &mut usize) -> Option<Run> {
+pub(in crate::hdi) fn path(
+    w: &World,
+    start: &Pin,
+    end: Option<&Pin>,
+    top: bool,
+    left: &mut usize,
+) -> Option<Run> {
     let b = w.b;
     let key = &start.net;
     let step = b.d.grid;
@@ -56,7 +62,7 @@ fn path(w: &World, start: &Pin, end: Option<&Pin>, top: bool, left: &mut usize) 
     let mut seen = Map::new();
     let bottom = b.n();
     for side in [1, bottom] {
-        if side == 1 || through(start) && !top {
+        if side == start.l || through(start) && !top {
             q.push(Reverse((0, 0, (start.at, side))));
             seen.insert((start.at, side), ((start.at, side), 0));
         }

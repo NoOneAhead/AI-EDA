@@ -5,6 +5,7 @@ use assembly::{Book, number, text};
 mod evidence;
 mod infer;
 mod levels;
+mod recovery;
 mod search;
 #[cfg(test)]
 mod tests;
@@ -19,6 +20,8 @@ struct Input {
     generation_budget: Option<usize>,
     #[serde(default)]
     detail: bool,
+    #[serde(default, skip_serializing_if = "not_requested")]
+    recover: bool,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -73,6 +76,9 @@ struct Link {
     fixed: Vec<[String; 2]>,
 }
 
+fn not_requested(v: &bool) -> bool {
+    !*v
+}
 fn spans([lo, hi]: [f64; 2], [a, b]: [f64; 2]) -> bool {
     lo > 0. && hi >= lo && hi <= 60. && a >= lo && b >= a && b <= hi
 }
@@ -206,6 +212,13 @@ fn prepare(mut req: Input, limit: usize, auto: Option<&infer::Inputs>) -> V {
     )?;
     for card in &mut req.boards {
         if card.design.get("op").is_some() {
+            if req.detail
+                && req.recover
+                && auto.is_some()
+                && let Some(m) = generated.get_mut(&card.id)
+            {
+                m["request"] = card.design.clone();
+            }
             card.design["detail"] = json!(true);
             let response = super::query(&card.design, None);
             card.design = match response {
@@ -290,7 +303,27 @@ fn prepare(mut req: Input, limit: usize, auto: Option<&infer::Inputs>) -> V {
         }
     }
     require(touched.len() == boards.len(), "unreferenced board")?;
+    let verbose = req.detail;
+    req.detail |= req.recover;
     let mut answer = search::solve(&req, &boards, &inv, limit, upstream)?;
+    req.detail = verbose;
+    if req.recover {
+        if answer["wiring_ok"] == true {
+            answer["recovery"] = recovery::run(&boards, &inv, &lib, &answer["cables"], verbose)
+                    .unwrap_or_else(|e|json!({"ok":false,"status":"candidate_rejected","error":e,"qualified":false}));
+        } else {
+            answer["recovery"] = json!({"status":"no_wiring","ok":false});
+        }
+        if !verbose {
+            if let Some(a) = answer.as_object_mut() {
+                a.remove("score");
+                a.remove("cables");
+            }
+            if let Some(d) = answer["diagnostics"].as_array_mut() {
+                d.truncate(2)
+            }
+        }
+    }
     answer["generation_trial_bound"] = json!(required_trials);
     if auto.is_some() {
         answer["discovery"] = inferred;

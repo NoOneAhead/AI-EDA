@@ -32,6 +32,8 @@ pub(super) struct Inputs {
     generation_budget: Option<usize>,
     #[serde(default)]
     detail: bool,
+    #[serde(default)]
+    recover: bool,
 }
 
 pub(super) fn compile(q: &Value) -> V {
@@ -155,6 +157,7 @@ pub(super) fn compile(q: &Value) -> V {
             budget: Some(cap),
             generation_budget: input.generation_budget,
             detail: input.detail,
+            recover: input.recover,
         },
         cap,
         Some(&input),

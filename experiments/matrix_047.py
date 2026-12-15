@@ -9,14 +9,15 @@ from common_024 import EXE, read, save, sha
 from verify_041 import python
 
 
-def run_set(output: Path, lane: bool, domains: bool = False):
+def run_set(output: Path, lane: bool, domains: bool = False, remap: bool = False):
+    assert not remap or domains
     assert not (domains and lane)
     workers = int(os.environ.get("AIEDA_MATRIX_WORKERS", 3))
     if not 1 <= workers <= 4 or not __debug__:
         raise ValueError("1..4 workers and enabled assertions required")
     placements = output / "matrix43" / "layout"
-    baseline = output / ("matrix43/rescue" if lane else "mesh" if domains else "lanes")
-    root = output / ("lanes" if lane else "domains" if domains else "mesh")
+    baseline = output / ("matrix43/rescue" if lane else "domains" if remap else "mesh" if domains else "lanes")
+    root = output / ("lanes" if lane else "remap" if remap else "domains" if domains else "mesh")
     root.mkdir(exist_ok=False)
     reference = baseline / "summary.json"
     ref_hash = sha(reference)
@@ -25,7 +26,7 @@ def run_set(output: Path, lane: bool, domains: bool = False):
     prior = read(reference)
     assert len(cases) == len(prior["cases"]) == 73
     assert cases == sorted(r["case"] for r in prior["cases"])
-    assert prior["binary_sha256"] == exe_hash
+    assert prior["exe" if remap else "binary_sha256"] == exe_hash
     mark = time.perf_counter()
 
     def shard(i):
@@ -36,12 +37,14 @@ def run_set(output: Path, lane: bool, domains: bool = False):
         args = ["--layer", "3"] if lane else []
         if domains:
             script, args = "ddr_domains_048", ["--reference", "REF_DDR"]
+        if remap:
+            script, args = "ddr_remap_049", []
         python(script, "--exe", EXE, "--placements", placements, "--baseline",
                baseline, *args, "--out", folder, "--names", *names)
         data = read(folder / "summary.json")
         if domains:
             assert data["exe"] == exe_hash and data["baseline"] == ref_hash
-            assert data["references"] == ["REF_DDR"] and len(data["guards"]) >= 15
+            assert data["references"] == ["REF_DDR"] and len(data["guards"]) >= (13 if remap else 15)
         else:
             assert data["binary_sha256"] == exe_hash
             assert data["reference_sha256"] == ref_hash and data["layer"] == 3

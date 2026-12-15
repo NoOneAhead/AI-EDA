@@ -4,6 +4,7 @@ use super::*;
 use assembly::{Assembly, Assignment, Book, number, text};
 mod modules;
 mod mux;
+pub(super) mod phy;
 mod power;
 mod review;
 mod screen;

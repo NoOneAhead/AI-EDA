@@ -188,6 +188,10 @@ def smoke(folder, version):
     mcu=json.loads(run("hdi","examples/acceptance/mcu-package.json"))
     assert mcu["status"]=="review_only" and mcu["ok"] and mcu["terminals"]==119
     assert mcu["nets"]==18 and not mcu["qualified"] and not mcu["production"]
+    port=json.loads(run("hdi","examples/acceptance/rmii-port.json"))
+    assert port["ok"] and len(port["paired_routes"])==2 and not port["qualified"]
+    assert port["bypass"]["direct"] and port["connected"]==port["nets"]==23
+    assert port["link_report"]["ok"] and port["link_report"]["board_key"]==port["key"]
     print("isolated runtime", version, result["selected"], v["status"], flush=True)
 
 

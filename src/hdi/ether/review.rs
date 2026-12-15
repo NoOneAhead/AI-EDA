@@ -2,6 +2,29 @@
 use super::*;
 
 pub(super) fn validate(s: &System, req: &Value, lib: &Value) -> Res<()> {
+    binding(
+        s,
+        req,
+        lib,
+        8,
+        &[
+            ("VIN", "JPWR.1"),
+            ("GND", "JPWR.2"),
+            ("V5", "LA.2"),
+            ("V33", "LB.2"),
+            ("VREF", "UREF.6"),
+            ("E33", "FE.2"),
+            ("VBUS", "JUSB.1"),
+        ],
+    )
+}
+pub(super) fn binding(
+    s: &System,
+    req: &Value,
+    lib: &Value,
+    layers: usize,
+    feeds: &[(&str, &str)],
+) -> Res<()> {
     let mut nets = Map::<String, Vec<Pin>>::new();
     let mut isolated = Set::new();
     let mut ids = Set::new();
@@ -16,7 +39,7 @@ pub(super) fn validate(s: &System, req: &Value, lib: &Value) -> Res<()> {
             "part or BOM identity",
         )?;
         let (_, pins) = part
-            .map(lib, 8, true)
+            .map(lib, layers, true)
             .map_err(|e| format!("{e} {}", part.id))?;
         for pin in pins {
             if let Some(l) = &pin.land {
@@ -59,15 +82,7 @@ pub(super) fn validate(s: &System, req: &Value, lib: &Value) -> Res<()> {
             &format!("ERC or netlist mismatch {name}"),
         )?;
     }
-    for (k, pin) in [
-        ("VIN", "JPWR.1"),
-        ("GND", "JPWR.2"),
-        ("V5", "LA.2"),
-        ("V33", "LB.2"),
-        ("VREF", "UREF.6"),
-        ("E33", "FE.2"),
-        ("VBUS", "JUSB.1"),
-    ] {
+    for &(k, pin) in feeds {
         require(
             nets.get(k)
                 .is_some_and(|n| n.iter().any(|p| p.id == pin && p.role == "source")),

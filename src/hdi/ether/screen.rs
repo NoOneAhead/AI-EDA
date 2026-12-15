@@ -17,7 +17,7 @@ fn envelope(q: &Request) -> Value {
         "pair_ohm":{"DP":u,"TX_P":e,"RX_P":e}})
 }
 
-fn bounds(v: &Value) -> Res<([f64; 2], Value)> {
+pub(super) fn bounds(v: &Value) -> Res<([f64; 2], Value)> {
     let mut violation = [0_f64; 2];
     let mut rows = vec![];
     for p in v["pairs"].as_array().ok_or("E_LINK missing pairs")? {

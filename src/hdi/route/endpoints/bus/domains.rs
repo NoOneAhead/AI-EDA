@@ -1,14 +1,18 @@
 //! Explicit supply and reference requirements for an already matched bus.
 //! The power role is a sink. A source alone can also be an enable signal.
 use super::*;
+mod remap;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Input {
     #[serde(default)]
     references: Vec<String>,
+    #[serde(default)]
+    remap: bool,
 }
 pub(super) struct Goals {
+    remap: bool,
     planes: Set<String>,
     power: Set<String>,
     reference: Set<String>,
@@ -84,6 +88,7 @@ impl Goals {
             .map(|p| p.net.clone())
             .collect();
         Ok(Some(Self {
+            remap: input.remap,
             planes,
             power,
             passive_sources,
@@ -328,7 +333,10 @@ fn envelope(w: &World, k: &str, x: &Root, y: &Root, m: &mut Meter, turn: usize) 
     None
 }
 fn span(w: &mut World, k: &str, m: &mut Meter, fans: &Map<usize, Run>) -> Res<Links> {
-    let mut roots = initial(w, k, m, fans)?;
+    let roots = initial(w, k, m, fans)?;
+    extend(w, k, m, roots)
+}
+fn extend(w: &mut World, k: &str, m: &mut Meter, mut roots: Links) -> Res<Links> {
     for turn in 0..5 {
         if roots.remain == 1 || m.left(k) == 0 {
             break;
@@ -794,6 +802,9 @@ pub(super) fn reserve(
         report.push(evt)
     }
     trace.push(json!({"domain_trees":report,"cost":m.work-start}));
+    if goals.remap && m.work < m.cap {
+        remap::retry(b, m, runs, fans, trace, goals)?;
+    }
     Ok(())
 }
 
@@ -803,6 +814,7 @@ mod tests {
     #[test]
     fn lower_open_count_cannot_replace_a_closed_domain() {
         let goals = Goals {
+            remap: false,
             planes: Set::from(["g".into()]),
             power: Set::from(["g".into(), "v".into()]),
             reference: Set::from(["r".into()]),

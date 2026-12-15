@@ -187,6 +187,7 @@ fn prepare(req: &Request) -> V {
                     | "sensor_interface"
                     | "can485_design"
                     | "fpga_carrier"
+                    | "rmii_port"
                     | "usb_uart"
             )
         ),

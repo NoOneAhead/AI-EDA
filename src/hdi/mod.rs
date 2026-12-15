@@ -125,6 +125,10 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
         )?;
     }
     let op = q["op"].as_str().unwrap_or("solve");
+    if op == "rmii_port" {
+        require(out.is_none(), "use fabrication_review for RMII CAM")?;
+        return ether::phy::run(q);
+    }
     if op == "mcu_carrier" {
         return carrier::run(q, out);
     }

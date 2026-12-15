@@ -1,0 +1,173 @@
+{
+  "conditional": true,
+  "dc_cases": [
+    {
+      "conditional": true,
+      "external_ma": 6.0,
+      "extra_tx_ma": 0.2,
+      "margin_v": 0.049318989686974124,
+      "max_rail_v": 3.349365133161654,
+      "min_rail_v": 3.2503189896869737,
+      "rise_k": 6.218323258673551,
+      "total_ma": 21.2564298930312
+    },
+    {
+      "conditional": true,
+      "external_ma": 80.0,
+      "extra_tx_ma": 0.2,
+      "margin_v": 0.04882339660857671,
+      "max_rail_v": 3.348877378183819,
+      "min_rail_v": 3.2498233966085763,
+      "rise_k": 23.327131491861316,
+      "total_ma": 95.2564298930312
+    }
+  ],
+  "digest": {
+    "book": "6f2a240d4493af971651799f2963d4c6607c5ef2230c749fa574542cb4bfaac8",
+    "input": "c2e205c01c50b0ca5d48df0d2e2b071c36de0fe36223bd624e712628b0184945",
+    "response": "76e58db475a807c3117f9671d972b57f608166eea5a558f66b1ac9d6ed7d7a9f"
+  },
+  "external_budget_ma": 80,
+  "legacy": {
+    "assignments": [
+      {
+        "direction": "TX",
+        "instance": 2,
+        "net": "UART1_TX",
+        "pin": "U2.12",
+        "port": "PA2",
+        "terminal": "J4.3",
+        "voltage_class": "standard"
+      },
+      {
+        "direction": "RX",
+        "instance": 2,
+        "net": "UART1_RX",
+        "pin": "U2.13",
+        "port": "PA3",
+        "terminal": "J4.4",
+        "voltage_class": "standard"
+      },
+      {
+        "direction": "TX",
+        "instance": 1,
+        "net": "UART2_TX",
+        "pin": "U2.42",
+        "port": "PB6",
+        "terminal": "J5.3",
+        "voltage_class": "ft"
+      },
+      {
+        "direction": "RX",
+        "instance": 1,
+        "net": "UART2_RX",
+        "pin": "U2.43",
+        "port": "PB7",
+        "terminal": "J5.4",
+        "voltage_class": "ft"
+      }
+    ],
+    "conditions": [
+      "One unconnected TSW double-row UART per jack. No TSM compatibility claim.",
+      "USART2 and remapped USART1 need matching configuration. No load or pull-down verification."
+    ],
+    "drive_high_v": 0.7514999999999996,
+    "drive_low_v": 0.4,
+    "drive_test_ma": 8,
+    "ft_bias_current_in_rail_ua": null,
+    "receiver_high_v": 0.7743249999999997,
+    "receiver_low_v": 0.9030249999999997,
+    "reference_only": true,
+    "supply_assumption_v": [
+      3.1514999999999995,
+      3.3494999999999995
+    ]
+  },
+  "limits": [
+    "PA/PB current screen only. The 5 V FT test current does not bound all operating points.",
+    "Known C8 carrier, 3.3 V +/-3% peer target and 80 mA on the external rail. Peer declarations are assumptions.",
+    "Two DC plateaus. No independent thermal simulation, dynamic loads, source-sink simultaneous switching or cable loss proof."
+  ],
+  "measured": false,
+  "ports": {
+    "i2c1": {
+      "clock_verified": false,
+      "conditional": true,
+      "first_year_hz": [
+        399958.0,
+        400042.0
+      ],
+      "maximum_pf": 158.47436325374645,
+      "original_total_pf": 120,
+      "rise_margin_ns": 72.833919248141,
+      "rise_ns": 227.166080751859,
+      "rx_margin_v": 0.20100000000000007,
+      "screen_total_pf": 120,
+      "sink_ma": 1.3845664469550387,
+      "sink_margin_ma": 1.6154335530449613
+    },
+    "uart1": {
+      "bidirectional_threshold_margin_v": 0.4,
+      "conditional": true,
+      "input_leak_guaranteed_over_rail_ua": 1,
+      "load_margin_ma": 0.999,
+      "range_slack_v": 0.10099999999999953,
+      "rx": "PA3"
+    },
+    "uart2": {
+      "bidirectional_threshold_margin_v": 0.4,
+      "conditional": true,
+      "input_leak_guaranteed_over_rail_ua": null,
+      "load_margin_ma": 0.997,
+      "range_slack_v": 0.10099999999999953,
+      "rx": "PB7"
+    }
+  },
+  "qualified": false,
+  "rejections": {
+    "accepted": "CLAIM",
+    "cap": "NUMBER",
+    "dropout0": "NUMBER",
+    "dropout1": "NUMBER",
+    "dynamic": "CLAIM",
+    "equivalent": "NUMBER",
+    "exaggerated0": "CLAIM",
+    "exaggerated1": "CLAIM",
+    "external": "NUMBER",
+    "failures": "STATUS",
+    "ft": "FT",
+    "headroom": "NUMBER",
+    "i2c1_contract": "PEER",
+    "i2c1_jack": "HEADER",
+    "i2c1_role": "CONTACT",
+    "i2c1_swap": "CONTACT",
+    "i2c_load": "NUMBER",
+    "key": "KEY",
+    "ldo0": "NUMBER",
+    "ldo1": "NUMBER",
+    "margin0": "NUMBER",
+    "margin1": "NUMBER",
+    "tau_old_coefficient": "NUMBER",
+    "terminal0": "NUMBER",
+    "terminal1": "NUMBER",
+    "thermal0": "NUMBER",
+    "thermal1": "NUMBER",
+    "tx0": "NUMBER",
+    "tx1": "NUMBER",
+    "tx_sum": "NUMBER",
+    "uart1_contract": "PEER",
+    "uart1_jack": "HEADER",
+    "uart1_leak": "NUMBER",
+    "uart1_role": "CONTACT",
+    "uart1_swap": "CONTACT",
+    "uart1_uart_inv": "NUMBER",
+    "uart2_contract": "PEER",
+    "uart2_jack": "HEADER",
+    "uart2_leak": "NUMBER",
+    "uart2_role": "CONTACT",
+    "uart2_swap": "CONTACT",
+    "uart2_uart_inv": "NUMBER"
+  },
+  "remaining_ma": 0,
+  "review": "MATCH"
+}

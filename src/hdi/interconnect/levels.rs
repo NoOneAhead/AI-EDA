@@ -2,7 +2,7 @@
 //! separate from guaranteed high/low thresholds and pin load capacity.
 use super::*;
 
-fn bound(data: &Value, field: &str, range: [f64; 2], minimum: bool) -> Res<f64> {
+pub(super) fn bound(data: &Value, field: &str, range: [f64; 2], minimum: bool) -> Res<f64> {
     let [k, b]: [f64; 2] = parse(&data[field])?;
     let [lo, hi] = range.map(|v| k * v + b);
     Ok(if minimum { lo.min(hi) } else { lo.max(hi) })
