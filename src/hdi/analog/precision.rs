@@ -1,0 +1,368 @@
+//! Multiplexed precision path for analog_capture. Work is split between
+//! feasibility, geometry and explicit hypotheses for separate rail analysis.
+use super::*;
+mod electrical;
+mod layout;
+mod power;
+#[cfg(test)]
+mod tests;
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Request {
+    op: String,
+    size_um: Pt,
+    layers: usize,
+    supply_v: f64,
+    input_tolerance: f64,
+    channels: usize,
+    input_v: [f64; 2],
+    source_ohm: f64,
+    min_bits: usize,
+    rate_hz: f64,
+    logic_v: f64,
+    max_input_error_mv: f64,
+    max_reference_pp_mv: f64,
+    ambient_c: [f64; 2],
+    sclk_hz: Option<f64>,
+    solver: Option<String>,
+    stage: Option<String>,
+    #[serde(default)]
+    detail: bool,
+}
+
+/// Imported MPNs cannot introduce arbitrary paths, rebind a local part or
+/// skip the SHA validation performed by Book::read on each supplier file.
+fn records() -> Res<Book> {
+    let mut b = Book::read("precision", "PrecisionParts/1")?;
+    for (key, items) in b.interfaces["imports"]
+        .as_object()
+        .ok_or("E_BOOK imports")?
+    {
+        let schema = match key.as_str() {
+            "analog" => "AnalogParts/1",
+            "can485" => "Can485Parts/1",
+            _ => return Err("E_BOOK import namespace".into()),
+        };
+        let mut prior = Book::read(key, schema)?;
+        for id in parse::<Vec<String>>(items)? {
+            let part = prior
+                .parts
+                .remove(&id)
+                .ok_or_else(|| format!("E_BOOK missing or repeated import {id}"))?;
+            require(b.parts.insert(id, part).is_none(), "part shadow")?;
+        }
+    }
+    Ok(b)
+}
+
+fn topology(b: &Book, r: &Request) -> Res<Assembly> {
+    let mut a = Assembly::default();
+    let c = &b.interfaces;
+    let adc = &c["adc"];
+    let rf = &c["reference"];
+    let parts = &c["passives"];
+    let heads = &c["headers"];
+    let two = text(heads, "two")?;
+    port(
+        &mut a,
+        b,
+        "JPWR",
+        two,
+        &[("VIN", "source"), ("GND", "source")],
+    )?;
+    port(
+        &mut a,
+        b,
+        "JSPI",
+        text(heads, "six")?,
+        &[
+            ("GND", "passive"),
+            ("SCLK_H", "output"),
+            ("CS_N_H", "output"),
+            ("DIN_H", "output"),
+            ("DOUT_H", "input"),
+            ("DRDY_H", "input"),
+        ],
+    )?;
+    for (index, net) in ["SCLK", "CS_N", "DIN", "DOUT", "DRDY"]
+        .into_iter()
+        .enumerate()
+    {
+        let pin = index + 2;
+        a.add(
+            b,
+            &format!("RD{pin}"),
+            text(parts, "series")?,
+            Assignment::ordered(&[&format!("{net}_H"), net]),
+        )?;
+        if matches!(net, "SCLK" | "DIN") {
+            a.add(
+                b,
+                &format!("RB{pin}"),
+                text(parts, "pull")?,
+                Assignment::ordered(&[net, "GND"]),
+            )?;
+        }
+    }
+    a.add(
+        b,
+        "UR",
+        text(rf, "mpn")?,
+        Assignment::ordered(&["VIN", "VIN", "GND", "GND", "GND", "VREF", "VREF", "GND"]),
+    )?;
+    a.add(
+        b,
+        "UP",
+        text(parts, "ldo")?,
+        Assignment::ordered(&["VIN", "GND", "VIN", "", "V33"]),
+    )?;
+    let mut bind = Assignment::default();
+    for (net, pins) in [
+        ("GND", &[1, 8, 14, 17, 24, 27, 28, 29][..]),
+        ("V33", &[15, 16, 18]),
+        ("VIN", &[26]),
+        ("VREF", &[30]),
+        ("CS_N", &[9]),
+        ("DIN", &[10]),
+        ("SCLK", &[11]),
+        ("DOUT", &[12]),
+        ("DRDY", &[13]),
+        ("", &[2, 3, 19, 20, 21, 22, 23, 25, 31, 32]),
+    ] {
+        bind.group(pins, net)?;
+    }
+    let input_pins: Vec<usize> = parse(&adc["analog_pins"])?;
+    require(
+        input_pins.len() == 4 && r.channels <= input_pins.len(),
+        "input count",
+    )?;
+    for (index, pin) in input_pins.into_iter().enumerate() {
+        if index >= r.channels {
+            bind.pin(pin, "")?;
+            continue;
+        }
+        let i = index + 1;
+        let raw = format!("IN{i}");
+        let analog = format!("AIN{i}");
+        port(
+            &mut a,
+            b,
+            &format!("J{i}"),
+            two,
+            &[(&raw, "output"), ("GND", "passive")],
+        )?;
+        a.add(
+            b,
+            &format!("R{i}"),
+            text(&c["mode"], "analog_series")?,
+            Assignment::ordered(&[&raw, &analog]),
+        )?;
+        a.add(
+            b,
+            &format!("C{i}"),
+            text(parts, "filter")?,
+            Assignment::ordered(&[&analog, "GND"]),
+        )?;
+        bind.pin(pin, &analog)?;
+    }
+    a.add(b, "U1", text(adc, "mpn")?, bind)?;
+    a.add(
+        b,
+        "RP",
+        text(parts, "pull")?,
+        Assignment::ordered(&["V33", "CS_N"]),
+    )?;
+    for (id, mpn, net) in [
+        ("CA", text(parts, "bypass")?, "VIN"),
+        ("CD", text(parts, "bypass")?, "V33"),
+        ("CBI", text(parts, "bulk")?, "VIN"),
+        ("CBO", text(parts, "bulk")?, "V33"),
+        ("CRI", text(parts, "bypass")?, "VIN"),
+        ("CRH", text(parts, "hf")?, "VIN"),
+        ("CRO", text(parts, "bulk")?, "VREF"),
+        ("CRD", text(parts, "hf")?, "VREF"),
+    ] {
+        a.add(b, id, mpn, Assignment::ordered(&[net, "GND"]))?;
+    }
+    for mpn in a.bom.values().collect::<Set<_>>() {
+        let part = b.get(mpn)?;
+        part.screen(150, 80, 250)
+            .map_err(|e| format!("{e} {mpn}"))?;
+        if let Some(v) = part.limits["rated_v"].as_f64() {
+            require(v >= r.supply_v * (1. + r.input_tolerance), "voltage rating")?;
+        }
+    }
+    Ok(a)
+}
+
+fn verify(b: &Board, a: &Assembly) -> Res<()> {
+    verify_ports(b, a)?;
+    require(b.n() == 4 && b.plane("GND") == Some(2), "reference plane")?;
+    for (pin, net, role) in [
+        ("JPWR.1", "VIN", "source"),
+        ("JPWR.2", "GND", "source"),
+        ("UP.5", "V33", "source"),
+        ("UR.7", "VREF", "source"),
+        ("UR.6", "VREF", "input"),
+        ("U1.9", "CS_N", "input"),
+        ("U1.10", "DIN", "input"),
+        ("U1.11", "SCLK", "input"),
+        ("U1.12", "DOUT", "output"),
+        ("U1.13", "DRDY", "output"),
+        ("U1.26", "VIN", "power"),
+        ("U1.30", "VREF", "power"),
+        ("U1.15", "V33", "power"),
+        ("U1.16", "V33", "power"),
+        ("JSPI.5", "DOUT_H", "input"),
+        ("JSPI.6", "DRDY_H", "input"),
+    ] {
+        require(
+            b.pins
+                .iter()
+                .any(|x| x.id == pin && x.net == net && x.role == role),
+            &format!("ADC port {pin}"),
+        )?;
+    }
+    Ok(())
+}
+
+// REFP0 at 4.096 V with asymmetric buffers has no published worst
+// current limit in this record. Stress assumption only, in milliamps.
+const REF_LOAD_MA: f64 = 0.1;
+
+pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
+    let r: Request = parse(q)?;
+    let Pt(w, h) = r.size_um;
+    let stage = r.stage.as_deref().unwrap_or("route");
+    let solver = r.solver.as_deref().unwrap_or("quality");
+    require(
+        r.op == "analog_capture"
+            && (24000..=180000).contains(&w)
+            && (24000..=180000).contains(&h)
+            && r.layers == 4
+            && out.is_none()
+            && matches!(stage, "netlist" | "place" | "route")
+            && matches!(solver, "guided" | "quality" | "endpoints"),
+        "precision stage, layers or direct export",
+    )?;
+    let book = records()?;
+    let lib = library()?;
+    let e = electrical::screen(&r, &book)?;
+    let rail = power::declare(&book, &r, &e)?;
+    let mut a = topology(&book, &r)?;
+    a.parts = mapped_parts(&a, &lib)?;
+    let mut ans = json!({"stage":stage,"status":"netlist","ok":stage=="netlist","parts":a.parts.len(),
+      "nets":a.nets.len(),"rate_hz":r.rate_hz,"bits":e["converter"]["bits"],"channels":r.channels,
+      "error_status":e["status"],"budget":e["budget"],"reference":e["reference"],"guaranteed":false,
+      "qualified":false,"measured":false,"acceptance":"unknown","power_status":"external_audit_required",
+      "limits":"Representative converter and reference conditions. Unknown ground-endpoint bias, noise, ripple, DC return offsets and host loading."});
+    if r.detail {
+        ans["schematic"] = json!({"nets":a.nets,"bom":a.bom,"nc":a.nc});
+        ans["electrical"] = e.clone();
+        ans["conditions"] = book.interfaces["conditions"].clone();
+        ans["mode"] = book.interfaces["mode"].clone();
+        ans["recommended_conditions"] = rail;
+    }
+    if stage == "netlist" {
+        if r.detail {
+            ans["request"] = layout::plan(&a, &r, &book, w >= h, false)?;
+        }
+        if e["status"] == "conditional_budget_exceeded" {
+            ans["ok"] = json!(false);
+            ans["status"] = e["status"].clone();
+        }
+        return Ok(ans);
+    }
+    let mut best = None;
+    let mut count = 0;
+    let mut logs = vec![];
+    let along = w >= h;
+    'orientations: for (vertical, reverse) in [
+        (along, false),
+        (along, true),
+        (!along, false),
+        (!along, true),
+    ] {
+        let base = layout::plan(&a, &r, &book, vertical, reverse)?;
+        let mut priority = json!({});
+        // Permit one cold retry when a nearly complete candidate leaves a
+        // small set of blocked nets. The failed candidate determines the set.
+        for attempt in 0..2 {
+            let mut plan = base.clone();
+            plan["board"]["rules"]["priority"] = priority.clone();
+            let mut row = json!({"vertical":vertical,"reverse":reverse,"priority":priority});
+            let mut retry = false;
+            match solve(&plan, stage, solver, &lib, &a, verify) {
+                Err(error) => row["error"] = json!(error),
+                Ok(s) => {
+                    for k in ["ok", "open", "connected", "failure", "expanded"] {
+                        row[k] = s[k].clone();
+                    }
+                    row["missing"] = s["dft"]["missing"].clone();
+                    let complete = s["ok"] == true;
+                    let connected = s["connected"].as_u64().unwrap_or(0);
+                    if attempt == 0
+                        && stage == "route"
+                        && !complete
+                        && let Some(open) = s["open"].as_array()
+                        && (1..=2).contains(&open.len())
+                    {
+                        for name in open {
+                            priority[name.as_str().ok_or("E_NET open")?] = json!(1);
+                        }
+                        retry = true;
+                    }
+                    if complete || best.is_none() || connected > count {
+                        best = Some((plan, s));
+                        count = connected;
+                    }
+                    if complete {
+                        logs.push(row);
+                        break 'orientations;
+                    }
+                }
+            }
+            logs.push(row);
+            if !retry {
+                break;
+            }
+        }
+    }
+    ans["status"] = json!("no_candidate");
+    ans["attempts"] = json!(logs.len());
+    if r.detail {
+        ans["trials"] = json!(logs);
+    }
+    if let Some((plan, s)) = best {
+        let board = Board::compile(parse(&s["board"])?, &lib)?;
+        verify(&board, &a)?;
+        ans["key"] = json!(board.key);
+        ans["status"] = json!(if s["ok"] == true {
+            "geometry_review_only"
+        } else {
+            "partial"
+        });
+        ans["ok"] = s["ok"].clone();
+        if stage == "route" {
+            let runs: Vec<Run> = parse(&s["routes"])?;
+            let open = board.verify(&runs)?;
+            require(s["ok"] != true || open.is_empty(), "precision cold opens")?;
+            ans["open"] = json!(open);
+            ans["dft_missing"] = s["dft"]["missing"].clone();
+            ans["connected"] = s["connected"].clone();
+            ans["geometry_ok"] = s["ok"].clone();
+            ans["length_um"] = json!(runs.iter().map(Run::length).sum::<i64>());
+            ans["vias"] = json!(runs.iter().map(|r| r.vias.len()).sum::<usize>());
+        }
+        if r.detail {
+            ans["request"] = plan;
+            ans["solution"] = s;
+        }
+    }
+    if ans["ok"] == true && e["status"] == "conditional_budget_exceeded" {
+        ans["ok"] = json!(false);
+        ans["status"] = e["status"].clone();
+    }
+    Ok(ans)
+}

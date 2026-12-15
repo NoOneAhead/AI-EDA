@@ -6,6 +6,7 @@ use assembly::{
 };
 mod electrical;
 mod physical;
+mod precision;
 #[cfg(test)]
 mod tests;
 
@@ -178,29 +179,34 @@ fn verify(b: &Board, a: &Assembly) -> Res<()> {
     Ok(())
 }
 
-// Restrict only functional regions and relative distances. No seed placement,
-// hand-routed path, pin nudging or prescribed component centre is supplied.
-fn placement(a: &Assembly, r: &Request, vertical: bool, separate: bool) -> Value {
-    let Pt(w, h) = r.size_um;
-    let (input, output, power) = if vertical {
+fn sides(vertical: bool) -> (&'static str, &'static str, &'static str) {
+    if vertical {
         ("top", "bottom", "left")
     } else {
         ("left", "right", "top")
-    };
-    let opts = |edge: &str| {
-        let inset = ((if edge == "top" || edge == "bottom" {
-            h
-        } else {
-            w
-        }) / 8)
-            .clamp(4200, 5400);
-        let rot = if edge == "top" || edge == "bottom" {
-            0
-        } else {
-            90
-        };
-        json!([[edge, inset, rot], [edge, inset, rot + 180]])
-    };
+    }
+}
+
+fn edge_options(Pt(w, h): Pt, edge: &str) -> Value {
+    let horizontal = matches!(edge, "top" | "bottom");
+    let inset = ((if horizontal { h } else { w }) / 8).clamp(4200, 5400);
+    let rot = if horizontal { 0 } else { 90 };
+    json!([[edge, inset, rot], [edge, inset, rot + 180]])
+}
+
+fn strip(Pt(w, h): Pt, vertical: bool, i: i32, n: i32) -> Value {
+    if vertical {
+        json!([[w * i / n, 0], [w * (i + 1) / n, h]])
+    } else {
+        json!([[0, h * i / n], [w, h * (i + 1) / n]])
+    }
+}
+
+// Restrict only functional regions and relative distances. No seed placement,
+// hand-routed path, pin nudging or prescribed component centre is supplied.
+fn placement(a: &Assembly, r: &Request, vertical: bool, separate: bool) -> Value {
+    let (input, output, power) = sides(vertical);
+    let opts = |edge: &str| edge_options(r.size_um, edge);
     let mut area = json!({});
     let mut near = vec![
         json!(["CI.1", "UR.4", 5000]),
@@ -210,11 +216,7 @@ fn placement(a: &Assembly, r: &Request, vertical: bool, separate: bool) -> Value
     let mut attract = vec![json!(["UR", "JPWR", 12]), json!(["UR", "UB", 5])];
     for i in 0..2 {
         let n = i + 1;
-        let region = if vertical {
-            json!([[w * i / 2, 0], [w * n / 2, h]])
-        } else {
-            json!([[0, h * i / 2], [w, h * n / 2]])
-        };
+        let region = strip(r.size_um, vertical, i, 2);
         area[format!("J{n}")] = region.clone();
         if separate {
             for prefix in ["R", "C", "U", "CD", "RP"] {
@@ -239,10 +241,17 @@ fn placement(a: &Assembly, r: &Request, vertical: bool, separate: bool) -> Value
             "edge":{"JPWR":opts(power),"J1":opts(input),"J2":opts(input),"JSPI":opts(output)},"near":near}})
 }
 
-fn solve(plan: &Value, stage: &str, solver: &str, lib: &Value, a: &Assembly) -> V {
+fn solve(
+    plan: &Value,
+    stage: &str,
+    solver: &str,
+    lib: &Value,
+    a: &Assembly,
+    validate: fn(&Board, &Assembly) -> Res<()>,
+) -> V {
     let placed = arrange::arrange(plan)?;
     let b = Board::compile(parse(&placed["board"])?, lib)?;
-    verify(&b, a)?;
+    validate(&b, a)?;
     if stage == "place" {
         return Ok(json!({"ok":true,"placement":placed,"board":placed["board"]}));
     }
@@ -271,6 +280,9 @@ fn solve(plan: &Value, stage: &str, solver: &str, lib: &Value, a: &Assembly) -> 
 }
 
 pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
+    if q.get("max_input_error_mv").is_some() || q.get("max_reference_pp_mv").is_some() {
+        return precision::run(q, out);
+    }
     let r: Request = parse(q)?;
     let stage = r.stage.as_deref().unwrap_or("route");
     let solver = r.solver.as_deref().unwrap_or("quality");
@@ -310,7 +322,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     for (vertical, separate) in [(false, true), (false, false), (true, true), (true, false)] {
         let plan = placement(&a, &r, vertical, separate);
         let mut row = json!({"vertical":vertical,"separate":separate});
-        match solve(&plan, stage, solver, &lib, &a) {
+        match solve(&plan, stage, solver, &lib, &a, verify) {
             Err(e) => row["error"] = json!(e),
             Ok(candidate) => {
                 for k in ["ok", "open", "connected", "failure", "expanded"] {
