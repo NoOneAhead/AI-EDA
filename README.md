@@ -1,8 +1,16 @@
-# AI-EDA 0.45.0
+# AI-EDA 0.46.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.45.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.46.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.46 · 一次生成可编辑设计与审查包
+
+`dist/aieda.exe hdi examples/acceptance/review-package.json --out build/first-review` 将双路采集需求编译为候选比较、原理图、加入探点的可编辑 PCB、制造文件与核验清单。需使用新的输出目录。每个文件都有对应摘要，便于分批读取。自动选型或重新布线保留失败尝试。所有输出仅供离线审查。
+
+`dist/aieda.exe hdi examples/acceptance/usb-repair.json` 在双向插接约束下搜索真实铜线与折返布局。两个方向均有可行干路，但压力温升超限。DDR 新增可选多网协商，保留旧输入、预算和全部失败。
+
+[请求与文件](docs/review-package-046.md) · [USB 重布](docs/usb-repair-046.md) · [电气与工艺](docs/usb-review-046.md) · [DDR 协商](docs/ddr-mesh-046.md) · [复验](docs/validation-046.md)
 
 ## 0.45 · 原理图、跨面引出与多板需求
 

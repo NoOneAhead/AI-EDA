@@ -73,16 +73,18 @@ impl<'a> Launch<'a> {
             }
         }
         let via = b.via(f.start, None);
-        let guard = b.d.gap + b.d.line / 2;
+        let reserve = c.fold_reserve_um.unwrap_or(0);
+        let guard = b.d.gap + b.d.line / 2 + reserve;
         let face_lead = tip + guard;
-        let clear =
-            ((via.land + b.d.line) / 2 + b.d.gap).max((via.anti + b.d.line) / 2) + 2 * b.proc.etch;
+        let clear = ((via.land + b.d.line) / 2 + b.d.gap).max((via.anti + b.d.line) / 2)
+            + 2 * b.proc.etch
+            + reserve;
         let stitch =
             ((via.land + via.anti) / 2 + b.proc.min_line).max(via.land + b.d.gap) + 2 * b.proc.etch;
         let diagonal = (2.0_f64.sqrt() * clear as f64).ceil() as i32;
         let height = (mask + via.land / 2 + b.proc.mask_bridge).max(tip + via.land / 2 + b.d.gap)
             + 2 * b.proc.etch;
-        let back = height.max(tip + diagonal - (3 * flank - spread));
+        let back = height.max(tip + diagonal - (3 * flank - spread)) + 2 * reserve;
         let front = height.max(face_lead + clear);
         require(
             spread >= flank
@@ -204,16 +206,22 @@ impl<'a> Launch<'a> {
         };
         require(tap > a + (x - s).abs() + phase.abs(), "fold landing depth")?;
         let stitch_y = tap.min(a + self.stitch);
-        let release = match mode {
-            Landing::Through | Landing::Offset => (stitch_y + h).max(tap + extent),
-            Landing::AtCenter => (stitch_y + h).max(tap),
-            Landing::Before => {
-                let early = stitch_y + h;
-                require(
-                    early + x - c.pitch / 2 < tap - extent,
-                    "fold tap separation",
-                )?;
-                early
+        // Paired escape from a second aligned pair of pads. The traces stay
+        // on the pad centrelines up to the actual land centres.
+        let release = if c.fold_reserve_um.is_some() {
+            tap
+        } else {
+            match mode {
+                Landing::Through | Landing::Offset => (stitch_y + h).max(tap + extent),
+                Landing::AtCenter => (stitch_y + h).max(tap),
+                Landing::Before => {
+                    let early = stitch_y + h;
+                    require(
+                        early + x - c.pitch / 2 < tap - extent,
+                        "fold tap separation",
+                    )?;
+                    early
+                }
             }
         };
         let mut runs = [Run::default(), Run::default()];
@@ -229,7 +237,26 @@ impl<'a> Launch<'a> {
             r.net = c.nets[j].clone();
             r.vias.push(b.via(point(near, -d), None));
             r.vias.push(b.via(point(near, a), None));
-            r.lines.push((point(near, -d), point(near, a), other));
+            if c.fold_reserve_um.is_some() {
+                let inset = near - offset;
+                require(
+                    inset > 0 && inset <= h && a + d > 2 * inset,
+                    "fold paired span",
+                )?;
+                add(
+                    r,
+                    f,
+                    other,
+                    &[
+                        (near * sign, -d),
+                        (offset * sign, -d + inset),
+                        (offset * sign, a - inset),
+                        (near * sign, a),
+                    ],
+                );
+            } else {
+                r.lines.push((point(near, -d), point(near, a), other));
+            }
             let insert = |r: &mut Run, path: &[(i32, i32)]| {
                 let v: Vec<_> = path.iter().map(|&(x, y)| (x * sign, y)).collect();
                 add(r, f, face, &v);
@@ -237,12 +264,18 @@ impl<'a> Launch<'a> {
             insert(r, &[(flank, 0), (flank, -d + near - flank), (near, -d)]);
             if j == front_pole {
                 let u = self.face_lead;
-                let cut = if phase == 0 { 0 } else { flank.min(u) };
+                let clip = if c.fold_reserve_um.is_some() {
+                    (flank * 3 / 4).min(u)
+                } else {
+                    0
+                };
+                let cut = if phase == 0 { clip } else { flank.min(u) };
                 insert(
                     r,
                     &[
                         (flank, 0),
-                        (flank, u),
+                        (flank, u - clip),
+                        (flank - clip, u),
                         (-3 * flank + cut, u),
                         (-3 * flank, u - cut),
                         (-3 * flank, 0),
@@ -251,13 +284,14 @@ impl<'a> Launch<'a> {
             } else {
                 let k = (h as f64 * (2.0_f64.sqrt() - 1.)).ceil() as i32;
                 let v = opposite + h - 3 * flank;
-                require(v >= 0 && self.tip + v < d + k, "fold reach")?;
+                let tip = self.tip + 2 * c.fold_reserve_um.unwrap_or(0);
+                require(v >= 0 && tip + v < d + k, "fold reach")?;
                 insert(
                     r,
                     &[
                         (-3 * flank, 0),
-                        (-3 * flank, -self.tip),
-                        (-opposite - h, -self.tip - v),
+                        (-3 * flank, -tip),
+                        (-opposite - h, -tip - v),
                         (-opposite - h, -d - k),
                         (-opposite - k, -d - h),
                         (near - h, -d - h),
@@ -279,7 +313,11 @@ impl<'a> Launch<'a> {
                 lane += shift;
                 line.push((lane, y));
             }
-            let leave = f.span - self.frame.lead[1];
+            let leave = if c.fold_reserve_um.is_some() {
+                f.span
+            } else {
+                f.span - self.frame.lead[1]
+            };
             require(
                 lane == offset && line.last().unwrap().1 < leave - (z - offset).abs(),
                 "fold destination",
@@ -363,6 +401,9 @@ pub(super) fn solve(
         Landing::Before,
         Landing::Offset,
     ] {
+        if c.fold_reserve_um.is_some() && !matches!(mode, Landing::AtCenter) {
+            continue;
+        }
         for moves in &candidates {
             for pole in [0, 1] {
                 if *spent >= budget {

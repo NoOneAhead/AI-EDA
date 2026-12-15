@@ -8,7 +8,7 @@ fn emit(dst: &mut Run, source: Run) {
     dst.vias.extend(source.vias);
 }
 
-fn supply(w: &mut World, k: &str, r: &mut Run, m: &mut Meter) -> Res<()> {
+pub(super) fn supply(w: &mut World, k: &str, r: &mut Run, m: &mut Meter) -> Res<()> {
     let b = w.b;
     let anchored = |p: &Pin, r: &Run| {
         fixed(p)

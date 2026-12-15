@@ -95,8 +95,12 @@ fn section(
     c: &Pair,
     l: usize,
     x: &Corner,
+    trunk: Option<&trunk::Trunk>,
 ) -> Res<(f64, f64, f64, Value)> {
-    let reference = b.reference(&b.d.ground, l).unwrap_or(c.reference);
+    let reference = trunk
+        .and_then(|t| t.local_pair_reference(l))
+        .or_else(|| b.reference(&b.d.ground, l))
+        .unwrap_or(c.reference);
     let a = l.min(reference);
     let z = l.max(reference);
     let h = b.d.dielectric[a - 1..z - 1].iter().sum::<i32>() as f64 * x.dielectric_scale
@@ -247,7 +251,8 @@ pub(crate) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
                 failures.insert("stub_reference");
             }
             for span in &spans {
-                let (z, odd, free, mut row) = section(&mut cache, b, c, span.layer, x)?;
+                let (z, odd, free, mut row) =
+                    section(&mut cache, b, c, span.layer, x, full.as_ref())?;
                 if span.paired > 0. {
                     min_ohm = min_ohm.min(z);
                     max_ohm = max_ohm.max(z);

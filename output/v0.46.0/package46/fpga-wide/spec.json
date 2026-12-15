@@ -1,0 +1,1 @@
+{"clock_hz":12000000,"high_load":true,"input_tolerance":0.02,"jtag_hz":5000000,"layers":4,"op":"fpga_carrier","ports":[{"bank":"1","bits":12,"name":"data"},{"bank":"0","bits":4,"name":"aux"},{"bank":null,"bits":2,"name":"enable"}],"signal_policy":"bridge","size_um":[78000,60000],"stage":"design","supply_v":3.3}

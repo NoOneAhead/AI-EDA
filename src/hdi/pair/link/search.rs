@@ -270,6 +270,7 @@ fn solve(b: &Board, c: &Pair, base: &[Run], budget: usize, spent: &mut usize) ->
     if c.transitions == Some(2) && c.max_stub_um.is_some() && c.via_pitch_um.is_some() {
         match fold::solve(b, c, Ribbon::from(c, b)?, base, budget, spent) {
             Ok(routes) => return Ok(routes),
+            Err(reason) if c.fold_reserve_um.is_some() => return Err(reason),
             Err(reason) if *spent >= budget => {
                 return Err(format!("link budget {budget}: {reason}"));
             }

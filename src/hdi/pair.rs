@@ -23,6 +23,10 @@ pub struct Pair {
     pub stub_skew_um: Option<i32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub via_pitch_um: Option<i32>,
+    /// Opt-in search clearance on alternating launch escapes. The ordinary
+    /// DRC and the caller's complete spacing checks still apply.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fold_reserve_um: Option<i32>,
 }
 impl Pair {
     fn ends<'a>(&self, b: &'a Board) -> Res<[[&'a Pin; 2]; 2]> {
@@ -54,6 +58,12 @@ pub fn validate(b: &Board) -> Res<()> {
             }) && c.pins[0][0] != c.pins[1][0]
                 && c.pins[0][1] != c.pins[1][1]
                 && between(c.pitch)
+                && c.fold_reserve_um.is_none_or(|v| {
+                    (0..=40).contains(&v)
+                        && c.transitions == Some(2)
+                        && c.max_stub_um.is_some()
+                        && c.via_pitch_um.is_some_and(|p| p > c.pitch)
+                })
                 && c.pitch >= b.width(&c.nets[0]) + b.d.gap
                 && c.pitch <= 5000
                 && c.via_pitch_um

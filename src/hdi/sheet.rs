@@ -170,6 +170,16 @@ fn differences(s: &Value, b: &Board) -> Vec<Value> {
     conflicts
 }
 pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
+    let mut files = Map::new();
+    let result = project(q, out.is_some(), &mut files)?;
+    if let Some(dir) = out
+        && result["ok"] == true
+    {
+        cam::write(dir, files)?;
+    }
+    Ok(result)
+}
+pub(super) fn project(q: &Value, render: bool, files: &mut Map<String, String>) -> V {
     let req: Request = parse(q)?;
     require(
         req.op == "schematic_review"
@@ -222,13 +232,12 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         req.preview_page.is_none() || (1..=n).contains(&preview),
         "preview_page outside page range",
     )?;
-    let mut files = Map::new();
     let mut pages = vec![];
     let mut size = 0usize;
     let mut image = None;
     for i in 0..n {
         let mut item = plan.page(i);
-        if out.is_some() || preview == i + 1 {
+        if render || preview == i + 1 {
             let svg = render::page(&plan, &check, &b, i)?;
             size += svg.len();
             require(size <= 32 * 1024 * 1024, "schematic SVG byte budget")?;
@@ -236,7 +245,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             if preview == i + 1 {
                 image = Some(svg.clone());
             }
-            if out.is_some() {
+            if render {
                 files.insert(plan.filename(i), svg);
             }
         }
@@ -247,11 +256,11 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         "pages":n,"parts":plan.parts.len(),"terminals":plan.pins.len(),"nets":plan.nets.len(),"nc":plan.nc.len(),
         "open_count":check.open.len(),"conflict_count":check.full["conflicts"].as_array().map(Vec::len),
         "open_sample":check.open.iter().take(6).collect::<Vec<_>>(),
-        "upstream_ok":d["ok"],"upstream_status":d["status"],"written":out.is_some(),
+        "upstream_ok":d["ok"],"upstream_status":d["status"],"written":render,
         "coverage":plan.scope,"qualified":false,"measured":false,"electrical_pass":null});
-    if req.detail || out.is_some() {
+    if req.detail || render {
         let mapping = plan.mapping(&b, &check, &binding, pages);
-        if out.is_some() {
+        if render {
             let bytes = mapping.to_string();
             require(
                 bytes.len() <= 16 * 1024 * 1024,
@@ -269,9 +278,6 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     }
     if let Some(chain) = &plan.channel {
         answer["chain"] = json!({"series":chain.series,"unmodelled_taps":chain.unknown.len()});
-    }
-    if let Some(dir) = out {
-        cam::write(dir, files)?;
     }
     Ok(answer)
 }

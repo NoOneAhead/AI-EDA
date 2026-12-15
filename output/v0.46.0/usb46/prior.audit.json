@@ -1,0 +1,1076 @@
+{
+  "assembly": {
+    "aperture_fraction_chamfer": 0.5160712285810282,
+    "aperture_fraction_rect": 0.5132546224103364,
+    "chamfer_exact": false,
+    "chamfer_um": 350,
+    "conservative_min_margin_um": -21.0,
+    "conservative_remaining_web_um": 38.0,
+    "conservative_web_margin_um": -42.0,
+    "etch_um": 1,
+    "mask_min_after_shift_um": 39.0,
+    "mask_nominal_clearance_um": 60.0,
+    "mask_registration_um": 20,
+    "nominal_margin_um": 0.0,
+    "nominal_web_margin_um": 0.0,
+    "nominal_web_um": 80.0,
+    "omitted_triangle_um2": 61250.0,
+    "process": "ML23",
+    "scope": "Nominal CAD checked separately from conservative as-built NSMD sensitivity. A common registration shift does not reduce web width. Factory tolerances, finish and paste transfer unknown.",
+    "stack_um": 800,
+    "stencil_actual_um": null,
+    "stencil_corner_nominal_clearance_um": 212.13203435596424,
+    "stencil_required_um": 125,
+    "tvs_examples": {
+      "D1": {
+        "as_built_sensitivity_um": [
+          49.0,
+          91.0
+        ],
+        "example_stencil_um": 125,
+        "ideal_volume_ratio_if_uniform_125um": 1.0,
+        "mask_max_um": 70,
+        "nominal_range_strict_positive_after_shift_um": [
+          22,
+          49
+        ],
+        "nominal_um": [
+          70.0,
+          70.0
+        ],
+        "package": "DCK0003A",
+        "r50_exact": false
+      },
+      "D2": {
+        "as_built_sensitivity_um": [
+          29.0,
+          71.0
+        ],
+        "example_stencil_um": 100,
+        "ideal_volume_ratio_if_uniform_125um": 1.25,
+        "mask_max_um": 50,
+        "nominal_range_strict_positive_after_shift_um": [
+          22,
+          29
+        ],
+        "nominal_um": [
+          50.0,
+          50.0
+        ],
+        "package": "DYA0002A",
+        "r50_exact": false
+      }
+    }
+  },
+  "cam": {
+    "manifest_sha256": "bfa9be3a8cccb2cf3b53b84cd6b12addb03e4b22f37bb6aa11d92a6d05a0c7ed",
+    "nominal_geometry": {
+      "DM": {
+        "etched_min_gap_um": 150.0,
+        "feature": "via0",
+        "gap_um": 152.0,
+        "layer": 1,
+        "other": "DP",
+        "spacing_headroom_um": 2.0,
+        "trace": "trace5",
+        "width_um": 152
+      },
+      "DP": {
+        "etched_min_gap_um": 148.0,
+        "feature": "J1.7",
+        "gap_um": 150.0,
+        "layer": 1,
+        "other": "DM",
+        "spacing_headroom_um": 0.0,
+        "trace": "trace4",
+        "width_um": 152
+      }
+    },
+    "replay": {
+      "balls": 0,
+      "files": 13,
+      "holes": 42,
+      "islands": 156,
+      "measured": false,
+      "nets": 15,
+      "pads_and_probes": 82,
+      "qualified": false,
+      "status": "consistent"
+    }
+  },
+  "columns": {
+    "ESD_system": "UNKNOWN",
+    "USB_FS_compliance": "UNKNOWN",
+    "actual_load_temperature": "UNKNOWN",
+    "adjacent_whole_plane_on_both_faces": "FAIL",
+    "conditional_sense_at_VIH": "PASS",
+    "current_guarantee": "UNKNOWN",
+    "dc_contact_sensitivity": "PASS",
+    "exact_EP_chamfer": "UNSUPPORTED",
+    "external_uart_compatibility": "UNKNOWN",
+    "fold_interior_only": "PASS",
+    "independent_skew_sensitivity": "FAIL",
+    "mask_as_built_sensitivity": "FAIL",
+    "mask_nominal": "PASS",
+    "nominal_artwork": "PASS",
+    "pad_via_branch_impedance": "UNKNOWN",
+    "stencil_and_process_signoff": "UNKNOWN",
+    "terminal_roles_and_passives": "PASS",
+    "thermal_sensitivity_active": "PASS",
+    "thermal_sensitivity_point": "FAIL",
+    "thermal_sensitivity_slices": "FAIL",
+    "tvs_on_shortest_usb_data": "PASS",
+    "tvs_on_shortest_vbus": "FAIL",
+    "unpowered_peer": "UNKNOWN"
+  },
+  "copper": {
+    "data_plane_projection": {
+      "DM": {
+        "antipad_um": 1414.1152323385606,
+        "no_adjacent_ground_um": 2401.0,
+        "segments_at_edge_um": 0,
+        "total_segment_um": 14968.404830169604
+      },
+      "DP": {
+        "antipad_um": 964.1152323385606,
+        "no_adjacent_ground_um": 2401.0,
+        "segments_at_edge_um": 0,
+        "total_segment_um": 14289.556708123602
+      }
+    },
+    "fold_reference": {
+      "excluded_each_end_um": 528.0,
+      "kind": "local_ground",
+      "layer": 3,
+      "scope": "Union of etched ground traces only. Excludes via lands. Interior between launch exclusions only. No impedance or EMC bound.",
+      "through_stitches_um": [
+        [
+          [
+            22250,
+            4237
+          ]
+        ],
+        [
+          [
+            22250,
+            8842
+          ]
+        ]
+      ],
+      "uncovered_centerline_um": {
+        "DM": 954.0659741965246,
+        "DP": 954.0659741965246
+      },
+      "uncovered_interior_um2": 0.0,
+      "uncovered_max_height_um2": 0.0,
+      "verified_interior": true,
+      "verified_length_candidate_um": 1345.0,
+      "width_margin_um": 592
+    },
+    "ground_to_first_plane_um": {
+      "D1.3": 1012.0,
+      "D2.2": 1127.0
+    },
+    "limits": "Level 1 delay sensitivity, independent effective er in [1,max bulk er]. No pad, via, TVS, package, mode conversion, stub load or true return delay. No mesh impedance or protocol proof.",
+    "method": "Level 0 centreline, split at land, line and via centres. Vertical length uses copper midplanes. Inactive stub tree metric assumes a tree.",
+    "orientations": [
+      {
+        "independent_er_skew_ps": 46.92321945472135,
+        "longest_delay_ps": 91.12565468784386,
+        "orientation": "A",
+        "pair": {
+          "dm": {
+            "destination": "U1.5",
+            "inactive": "J1.5",
+            "inactive_branch_tree_um": 3280.8481220460008,
+            "source": "J1.7",
+            "spans_to_tvs": 6,
+            "to_tvs_um": 6316.685424949238,
+            "total_um": 13251.556708123602,
+            "tvs": "D1.2",
+            "tvs_on_shortest": true,
+            "tvs_to_destination_um": 6934.871283174364,
+            "vertical_spans": 6,
+            "via_tvs_excess_um": 0
+          },
+          "dp": {
+            "destination": "U1.4",
+            "inactive": "J1.8",
+            "inactive_branch_tree_um": 2602.000000000001,
+            "source": "J1.6",
+            "spans_to_tvs": 6,
+            "to_tvs_um": 6316.685424949238,
+            "total_um": 13251.556708123602,
+            "tvs": "D1.1",
+            "tvs_on_shortest": true,
+            "tvs_to_destination_um": 6934.871283174364,
+            "vertical_spans": 6,
+            "via_tvs_excess_um": 0
+          }
+        },
+        "rd_pin": "J1.4",
+        "same_er_skew_ps": 0.0
+      },
+      {
+        "independent_er_skew_ps": 57.79362529887322,
+        "longest_delay_ps": 109.0185678542204,
+        "orientation": "B",
+        "pair": {
+          "dm": {
+            "destination": "U1.5",
+            "inactive": "J1.7",
+            "inactive_branch_tree_um": 1175.5533905932734,
+            "source": "J1.5",
+            "spans_to_tvs": 6,
+            "to_tvs_um": 8421.980156401965,
+            "total_um": 15356.85143957633,
+            "tvs": "D1.2",
+            "tvs_on_shortest": true,
+            "tvs_to_destination_um": 6934.871283174364,
+            "vertical_spans": 6,
+            "via_tvs_excess_um": 0
+          },
+          "dp": {
+            "destination": "U1.4",
+            "inactive": "J1.6",
+            "inactive_branch_tree_um": 0.0,
+            "source": "J1.8",
+            "spans_to_tvs": 6,
+            "to_tvs_um": 8918.685424949239,
+            "total_um": 15853.556708123604,
+            "tvs": "D1.1",
+            "tvs_on_shortest": true,
+            "tvs_to_destination_um": 6934.871283174364,
+            "vertical_spans": 6,
+            "via_tvs_excess_um": 0
+          }
+        },
+        "rd_pin": "J1.10",
+        "same_er_skew_ps": 3.415643443273671
+      }
+    ],
+    "vbus_tvs_paths": [
+      {
+        "destination": "U1.7",
+        "source": "J1.2",
+        "spans_to_tvs": 6,
+        "to_tvs_um": 13219.0,
+        "total_um": 22793.0,
+        "tvs": "D2.1",
+        "tvs_on_shortest": false,
+        "tvs_to_destination_um": 32602.0,
+        "vertical_spans": 6,
+        "via_tvs_excess_um": 23028.0
+      },
+      {
+        "destination": "U1.7",
+        "source": "J1.11",
+        "spans_to_tvs": 6,
+        "to_tvs_um": 21963.0,
+        "total_um": 14049.0,
+        "tvs": "D2.1",
+        "tvs_on_shortest": false,
+        "tvs_to_destination_um": 32602.0,
+        "vertical_spans": 6,
+        "via_tvs_excess_um": 40516.0
+      }
+    ]
+  },
+  "deck": {
+    "board_um": 800,
+    "components": 18,
+    "contract": {
+      "bridge": "U1",
+      "connector": "J1",
+      "data_esd": "D1",
+      "dm": "DM",
+      "dp": "DP",
+      "ground": "GND",
+      "interface": "usb_uart_28",
+      "uart": "J2",
+      "vbus": "VBUS",
+      "vbus_esd": "D2",
+      "vdd": "VDD"
+    },
+    "edge_um": [
+      22250,
+      0
+    ],
+    "envelopes": [
+      {
+        "corner_um": 350,
+        "model": "rectangle_envelope",
+        "ref": "U1"
+      }
+    ],
+    "issues": [],
+    "mask_web_min_um": 80.0,
+    "mask_web_worst": "U1",
+    "nc": 17,
+    "nets": 15,
+    "pins": 79,
+    "qualified": false
+  },
+  "electrical": {
+    "ambient_c": [
+      0,
+      45
+    ],
+    "body_screen_c": [
+      0,
+      75
+    ],
+    "current": {
+      "active_typ_with_usb_pullup_ma": 9.700000000000001,
+      "baud": 115200,
+      "bound_ma": null,
+      "budget_ma": 90,
+      "conditional": {
+        "divider_upper_arm_ma": 0.2412831797979522,
+        "forced_external_pullups_ma": 3.964387865316658,
+        "note": "Stress allocation. Forced pull-ups and driven TX are not a simultaneous operating point. Rd sinks host CC current, not VBUS.",
+        "remainder_for_chip_and_unbounded_loads_ma": 80.81432895488538,
+        "uart_source_trial_ma": 4.75,
+        "usb_pullup_max_ma": 0.23,
+        "vbus_input_power_ceiling_if_compliant_w": 0.4725
+      },
+      "passes": null,
+      "suspended_regulation_unverified": true,
+      "suspended_typ_with_usb_pullup_ma": 0.395,
+      "unknown": [
+        "chip maximum",
+        "TVS leakage at VBUS maximum",
+        "capacitor leakage and inrush",
+        "UART peer and GPIO state"
+      ]
+    },
+    "esd": {
+      "data_abs_range_v": [
+        3.4,
+        3.9
+      ],
+      "data_clamp_1a_tlp_v": 9.7,
+      "data_headroom_v": 1.9,
+      "data_pf_at_2v5_1mhz_max": 1.9,
+      "direct_tvs": [
+        "DP",
+        "DM",
+        "VBUS"
+      ],
+      "leak_vbus_5v25_max_na": null,
+      "leak_vbus_5v_max_na": 100,
+      "note": "Device clamps under different waveforms do not bound the stress at IC pins. Absolute DC maxima are not transient damage limits.",
+      "system_immunity": null,
+      "vbus_clamp_1a_8_20us_max_v": 10,
+      "vbus_headroom_v": 0.25,
+      "vregin_abs_v": 5.8,
+      "without_discrete_tvs": [
+        "CC1",
+        "CC2",
+        "TXD",
+        "RXD"
+      ]
+    },
+    "max_delta_k": 55,
+    "rails": {
+      "drop_budget_v": 0.1575,
+      "regulator_headroom_v": [
+        0.4925000000000006,
+        0.0
+      ],
+      "source_v": [
+        4.75,
+        5.25
+      ],
+      "total_regulator_test_ma": [
+        1.0,
+        100.0
+      ],
+      "vdd_v": [
+        3.1,
+        3.6
+      ],
+      "vregin_guarded_v": [
+        4.5925,
+        5.25
+      ]
+    },
+    "resistor_reference_bracket_c": [
+      20,
+      25
+    ],
+    "resistors": {
+      "1000": {
+        "derated_w": 0.11764705882352941,
+        "high_ohm": 1015.5550000000001,
+        "low_ohm": 984.5550000000001,
+        "max_at_vbus_w": 0.027994880936057405
+      },
+      "22100": {
+        "derated_w": 0.11764705882352941,
+        "high_ohm": 22443.7655,
+        "low_ohm": 21758.665500000003,
+        "max_at_vbus_w": 0.001266736693939249
+      },
+      "47500": {
+        "derated_w": 0.11764705882352941,
+        "high_ohm": 48238.8625,
+        "low_ohm": 46766.3625,
+        "max_at_vbus_w": 0.0005893659144433138
+      },
+      "5100": {
+        "derated_w": 0.11764705882352941,
+        "high_ohm": 5179.3305,
+        "low_ohm": 5021.230500000001,
+        "max_at_vbus_w": 0.005489192340403412
+      }
+    },
+    "scope": "steady-state load-line and conditional current allocation only. Temp coefficient excludes aging, film self-heating and surge.",
+    "sense": {
+      "below_vio_margin_v": 0.08654168622095611,
+      "excess_at_vih_ua": 5.706445729493085,
+      "min_bus_detect_v": 4.464425870208781,
+      "off_note": "Fig 2.5 acknowledges unloaded VIO+2.5 excess at startup with divider current limiting. No transient clamp guarantee.",
+      "off_unloaded_excess_v": 1.1180424560850204,
+      "powered_abs_min_v": 5.6,
+      "unloaded_max_v": 3.6180424560850204,
+      "upper_arm_short_ua": 241.2831797979522,
+      "vih_max_v": 3.0
+    },
+    "tcr_ppm_per_k": 100,
+    "uart": {
+      "live_peer_3v3_while_off_excess_v": 0.7999999999999998,
+      "peer": null,
+      "rx_vih_max_v": 3.0,
+      "rx_vil_max_v": 0.6,
+      "scope": "3.3 V label alone cannot guarantee external peer thresholds, common ground, startup or hot-plug.",
+      "tx_test_sink_ma": 6.5,
+      "tx_test_source_ma": 4.75,
+      "tx_voh_min_v": 2.4000000000000004,
+      "tx_vol_max_v": 0.6,
+      "unpowered_rx_abs_v": 2.5,
+      "vio_v": [
+        3.1,
+        3.6
+      ]
+    }
+  },
+  "evidence": {
+    "bridge": "Silicon Labs CP2102N Rev 1.5, Fig 2.5, Tables 3.1/2/6/7/8/10, 5.1, 6.2 and notes",
+    "cc": "ST AN5225 p.10, independent Rd, power sink without PD",
+    "connector": "BBJconn 0482-1 A0, PCB layout and 0.8 mm stack, paired contacts",
+    "data_tvs": "TI TPD2E2U06 Table 6.5. TLP 10 ns rise and 100 ns width. C at 2.5 V / 1 MHz.",
+    "resistor": "Vishay D/CRCW e3 Doc 20035 pp.2-3. F +/-1%, K +/-100 ppm/K.",
+    "vbus_tvs": "TI TPD1E10B06 electrical characteristics, +1 A 8/20 us. Leakage tested at 5 V only."
+  },
+  "hardware": false,
+  "limits": [
+    "PASS and FAIL refer to the indicated check only. Sensitivity failures are retained independently of measured behaviour.",
+    "No inference of full impedance, actual load temperature, electrical safety, USB compliance, ESD immunity, or manufacturing approval."
+  ],
+  "power": {
+    "board": "81259d310b9030611705cfa530a293e55fe92cb22bb807d6b5f76c84dce74433",
+    "executable": "1d592b2a2c21b6e39b9ce38ed74c4e432ecee6cc936fbfc99356ace572213cd6",
+    "scope": "Active typ 5V + divider nominal fixed current + rated leakage of VBUS TVS at 5 V. Two 90 mA stress loads at 5.25 V. EP centre point and spread EP on sliced sheet. All input power assigned to heat. Other currents, contacts, ramp, inrush, junction and enclosure omitted.",
+    "variants": [
+      {
+        "comparison": {
+          "conductors": {
+            "GND": {
+              "branches": 40952,
+              "gradient_energy": 3.6793665462994383e-06,
+              "nnz": 102155,
+              "residual_inf": 3.523042328970987e-17,
+              "size": 20373
+            },
+            "VBUS": {
+              "branches": 36,
+              "gradient_energy": 1.36047317312969e-05,
+              "nnz": 108,
+              "residual_inf": 2.4702462297909733e-15,
+              "size": 36
+            }
+          },
+          "max_delta_v": 2.44027942384456e-13,
+          "thermal": {
+            "branches": 57614,
+            "export_w": 0.04885969535035865,
+            "gradient_energy": 0.12656654276136453,
+            "input_w": 0.0488596953503671,
+            "max_delta_k": 3.245832891352052e-07,
+            "nnz": 136096,
+            "residual_inf": 2.220446049250313e-16,
+            "size": 21120
+          }
+        },
+        "conditions": {
+          "ambient_c": 45,
+          "basis": "Conditional terminal loads. Device heat corrected for copper loss, no useful export. No package, contact or maximum guarantee.",
+          "h_w_m2k": 10,
+          "heat_model": "slices",
+          "loads": [
+            {
+              "amps": 7.183908045977011e-05,
+              "sink": [
+                "R3.1",
+                "R4.2"
+              ],
+              "source": [
+                "J1.2",
+                "J1.1"
+              ],
+              "voltage_v": 5.0
+            },
+            {
+              "amps": 1.0000000000000001e-07,
+              "sink": [
+                "D2.1",
+                "D2.2"
+              ],
+              "source": [
+                "J1.2",
+                "J1.1"
+              ],
+              "voltage_v": 5.0
+            },
+            {
+              "amps": 0.0097,
+              "sink": [
+                "U1.7",
+                "U1.29"
+              ],
+              "source": [
+                "J1.2",
+                "J1.1"
+              ],
+              "voltage_v": 5.0
+            }
+          ],
+          "max_drop_fraction": 0.03,
+          "max_rise_c": 30,
+          "pitch_um": 500,
+          "plane_refinement": 4,
+          "watts": {
+            "D2.1": 4.999786421270937e-07,
+            "R3.1": 0.00011404994416303908,
+            "R4.2": 0.00024512997048617,
+            "U1.29": 0.04848273135879817
+          }
+        },
+        "heat_allocation": [
+          {
+            "error_w": 1.7284150209351257e-05,
+            "rise_k": 4.7589810908109875,
+            "status": "screened"
+          },
+          {
+            "error_w": -5.19317505665029e-11,
+            "rise_k": 4.757292378174816,
+            "status": "screened"
+          }
+        ],
+        "kind": "active",
+        "residual_w": -5.19317505665029e-11,
+        "result": {
+          "balance_w": 6.082657676154124e-09,
+          "converged": true,
+          "copper_w": 1.728409827758921e-05,
+          "hotspot": [
+            [
+              22250,
+              17250
+            ],
+            1,
+            49.75729237817482
+          ],
+          "iterations": 5,
+          "max_rise_k": 4.757292378174816,
+          "ok": true,
+          "status": "screened",
+          "terminals": [
+            {
+              "actual_v": 4.99978441243677,
+              "drop_margin_mv": 149.78441243677017,
+              "feed_mv": 0.12065743455254643,
+              "return_mv": 0.09493012867725695,
+              "sink": [
+                "R3.1",
+                "R4.2"
+              ],
+              "source": [
+                "J1.2",
+                "J1.1"
+              ]
+            },
+            {
+              "actual_v": 4.999786421785353,
+              "drop_margin_mv": 149.78642178535264,
+              "feed_mv": 0.12040776562881371,
+              "return_mv": 0.09317044901852614,
+              "sink": [
+                "D2.1",
+                "D2.2"
+              ],
+              "source": [
+                "J1.2",
+                "J1.1"
+              ]
+            },
+            {
+              "actual_v": 4.998219733061086,
+              "drop_margin_mv": 148.21973306108592,
+              "feed_mv": 1.401654821790293,
+              "return_mv": 0.3786121171238052,
+              "sink": [
+                "U1.7",
+                "U1.29"
+              ],
+              "source": [
+                "J1.2",
+                "J1.1"
+              ]
+            }
+          ],
+          "thermal_margin_k": 25.242707621825183
+        },
+        "source_power_w": 0.04885969540229885
+      },
+      {
+        "comparison": {
+          "conductors": {
+            "GND": {
+              "branches": 40952,
+              "gradient_energy": 0.00035320400139289424,
+              "nnz": 102155,
+              "residual_inf": 8.258431611837164e-16,
+              "size": 20373
+            },
+            "VBUS": {
+              "branches": 36,
+              "gradient_energy": 0.0012432057201410213,
+              "nnz": 108,
+              "residual_inf": 3.502155040142189e-14,
+              "size": 36
+            }
+          },
+          "max_delta_v": 1.3322676295501878e-14,
+          "thermal": {
+            "branches": 57614,
+            "export_w": 0.4725000001087628,
+            "gradient_energy": 26.80128971417102,
+            "input_w": 0.47250000010883314,
+            "max_delta_k": 1.4581927487711255e-07,
+            "nnz": 136096,
+            "residual_inf": 2.6645352591003757e-15,
+            "size": 21120
+          }
+        },
+        "conditions": {
+          "ambient_c": 45,
+          "basis": "Conditional terminal loads. Device heat corrected for copper loss, no useful export. No package, contact or maximum guarantee.",
+          "h_w_m2k": 10,
+          "heat_model": "point",
+          "loads": [
+            {
+              "amps": 0.09,
+              "sink": [
+                "U1.7",
+                "U1.29"
+              ],
+              "source": [
+                "J1.2",
+                "J1.1"
+              ],
+              "voltage_v": 5.25
+            }
+          ],
+          "max_drop_fraction": 0.03,
+          "max_rise_c": 30,
+          "pitch_um": 500,
+          "plane_refinement": 4,
+          "watts": {
+            "U1.29": 0.4709035903872969
+          }
+        },
+        "heat_allocation": [
+          {
+            "error_w": 0.0015968264886967454,
+            "rise_k": 76.34627925276598,
+            "status": "limit_exceeded"
+          },
+          {
+            "error_w": -4.1687599361406313e-07,
+            "rise_k": 76.08851151645942,
+            "status": "limit_exceeded"
+          },
+          {
+            "error_w": 1.0883183243493022e-10,
+            "rise_k": 76.08857881066419,
+            "status": "limit_exceeded"
+          }
+        ],
+        "kind": "point",
+        "residual_w": 1.0883183243493022e-10,
+        "result": {
+          "balance_w": 6.500646132501231e-10,
+          "converged": true,
+          "copper_w": 0.0015964097215348913,
+          "hotspot": [
+            [
+              22250,
+              17250
+            ],
+            1,
+            121.08857881066419
+          ],
+          "iterations": 7,
+          "max_rise_k": 76.08857881066419,
+          "ok": false,
+          "status": "limit_exceeded",
+          "terminals": [
+            {
+              "actual_v": 5.2322621142051675,
+              "drop_margin_mv": 139.76211420516788,
+              "feed_mv": 13.813396890453708,
+              "return_mv": 3.9244889043784172,
+              "sink": [
+                "U1.7",
+                "U1.29"
+              ],
+              "source": [
+                "J1.2",
+                "J1.1"
+              ]
+            }
+          ],
+          "thermal_margin_k": -46.08857881066419
+        },
+        "source_power_w": 0.4725
+      },
+      {
+        "comparison": {
+          "conductors": {
+            "GND": {
+              "branches": 40952,
+              "gradient_energy": 0.0003499971867861723,
+              "nnz": 102155,
+              "residual_inf": 1.0554400753550253e-15,
+              "size": 20373
+            },
+            "VBUS": {
+              "branches": 36,
+              "gradient_energy": 0.0012452434736526393,
+              "nnz": 108,
+              "residual_inf": 1.4210854715202004e-14,
+              "size": 36
+            }
+          },
+          "max_delta_v": 1.0658141036401503e-14,
+          "thermal": {
+            "branches": 57614,
+            "export_w": 0.4725000001068153,
+            "gradient_energy": 11.922288780525077,
+            "input_w": 0.47250000010689713,
+            "max_delta_k": 1.566034129041327e-07,
+            "nnz": 136096,
+            "residual_inf": 1.5543122343904955e-15,
+            "size": 21120
+          }
+        },
+        "conditions": {
+          "ambient_c": 45,
+          "basis": "Conditional terminal loads. Device heat corrected for copper loss, no useful export. No package, contact or maximum guarantee.",
+          "h_w_m2k": 10,
+          "heat_model": "slices",
+          "loads": [
+            {
+              "amps": 0.09,
+              "sink": [
+                "U1.7",
+                "U1.29"
+              ],
+              "source": [
+                "J1.2",
+                "J1.1"
+              ],
+              "voltage_v": 5.25
+            }
+          ],
+          "max_drop_fraction": 0.03,
+          "max_rise_c": 30,
+          "pitch_um": 500,
+          "plane_refinement": 4,
+          "watts": {
+            "U1.29": 0.4709047594464563
+          }
+        },
+        "contact_sensitivity": {
+          "basis": "Single supply and single ground contact extremes. Eight independent injections, fixed conductance at final temperature, no pin role changes. No external lead or package. No thermal re-iteration per contact.",
+          "drop_limit_mv": 142.5,
+          "rows": [
+            {
+              "drop_mv": 15.641155599522563,
+              "feed_mv": 13.836038596140707,
+              "load": [
+                "U1.7",
+                "U1.3"
+              ],
+              "max_residual_a": 1.4210854715202004e-14,
+              "min_vregin_v": 4.734358844400478,
+              "return_mv": 1.8051170033818549,
+              "source": [
+                "J1.2",
+                "J1.1"
+              ]
+            },
+            {
+              "drop_mv": 17.724896227098192,
+              "feed_mv": 13.836038596140707,
+              "load": [
+                "U1.7",
+                "U1.29"
+              ],
+              "max_residual_a": 1.4210854715202004e-14,
+              "min_vregin_v": 4.732275103772902,
+              "return_mv": 3.8888576309574843,
+              "source": [
+                "J1.2",
+                "J1.1"
+              ]
+            },
+            {
+              "drop_mv": 15.645029260167474,
+              "feed_mv": 13.836038596140707,
+              "load": [
+                "U1.7",
+                "U1.3"
+              ],
+              "max_residual_a": 1.4210854715202004e-14,
+              "min_vregin_v": 4.734354970739832,
+              "return_mv": 1.8089906640267672,
+              "source": [
+                "J1.2",
+                "J1.12"
+              ]
+            },
+            {
+              "drop_mv": 17.7287698877431,
+              "feed_mv": 13.836038596140707,
+              "load": [
+                "U1.7",
+                "U1.29"
+              ],
+              "max_residual_a": 1.4210854715202004e-14,
+              "min_vregin_v": 4.732271230112257,
+              "return_mv": 3.892731291602392,
+              "source": [
+                "J1.2",
+                "J1.12"
+              ]
+            },
+            {
+              "drop_mv": 10.333341015167491,
+              "feed_mv": 8.528224011785637,
+              "load": [
+                "U1.7",
+                "U1.3"
+              ],
+              "max_residual_a": 1.4210854715202004e-14,
+              "min_vregin_v": 4.739666658984833,
+              "return_mv": 1.8051170033818549,
+              "source": [
+                "J1.11",
+                "J1.1"
+              ]
+            },
+            {
+              "drop_mv": 12.41708164274312,
+              "feed_mv": 8.528224011785637,
+              "load": [
+                "U1.7",
+                "U1.29"
+              ],
+              "max_residual_a": 1.4210854715202004e-14,
+              "min_vregin_v": 4.737582918357257,
+              "return_mv": 3.8888576309574843,
+              "source": [
+                "J1.11",
+                "J1.1"
+              ]
+            },
+            {
+              "drop_mv": 10.337214675812405,
+              "feed_mv": 8.528224011785637,
+              "load": [
+                "U1.7",
+                "U1.3"
+              ],
+              "max_residual_a": 1.4210854715202004e-14,
+              "min_vregin_v": 4.739662785324188,
+              "return_mv": 1.8089906640267672,
+              "source": [
+                "J1.11",
+                "J1.12"
+              ]
+            },
+            {
+              "drop_mv": 12.420955303388029,
+              "feed_mv": 8.528224011785637,
+              "load": [
+                "U1.7",
+                "U1.29"
+              ],
+              "max_residual_a": 1.4210854715202004e-14,
+              "min_vregin_v": 4.737579044696612,
+              "return_mv": 3.892731291602392,
+              "source": [
+                "J1.11",
+                "J1.12"
+              ]
+            }
+          ],
+          "worst": {
+            "drop_mv": 17.7287698877431,
+            "feed_mv": 13.836038596140707,
+            "load": [
+              "U1.7",
+              "U1.29"
+            ],
+            "max_residual_a": 1.4210854715202004e-14,
+            "min_vregin_v": 4.732271230112257,
+            "return_mv": 3.892731291602392,
+            "source": [
+              "J1.2",
+              "J1.12"
+            ]
+          }
+        },
+        "heat_allocation": [
+          {
+            "error_w": 0.0015956535575774033,
+            "rise_k": 46.26485791106438,
+            "status": "limit_exceeded"
+          },
+          {
+            "error_w": -4.1300403375021943e-07,
+            "rise_k": 46.10886446364566,
+            "status": "limit_exceeded"
+          },
+          {
+            "error_w": 1.0689615859149626e-10,
+            "rise_k": 46.10890481904475,
+            "status": "limit_exceeded"
+          }
+        ],
+        "kind": "slices",
+        "residual_w": 1.0689615859149626e-10,
+        "result": {
+          "balance_w": 1.1656254295111523e-09,
+          "converged": true,
+          "copper_w": 0.0015952406604398308,
+          "hotspot": [
+            [
+              22250,
+              17250
+            ],
+            1,
+            91.10890481904475
+          ],
+          "iterations": 7,
+          "max_rise_k": 46.10890481904475,
+          "ok": false,
+          "status": "limit_exceeded",
+          "terminals": [
+            {
+              "actual_v": 5.232275103772891,
+              "drop_margin_mv": 139.77510377289076,
+              "feed_mv": 13.836038596143045,
+              "return_mv": 3.888857630966186,
+              "sink": [
+                "U1.7",
+                "U1.29"
+              ],
+              "source": [
+                "J1.2",
+                "J1.1"
+              ]
+            }
+          ],
+          "thermal_margin_k": -16.108904819044753
+        },
+        "source_power_w": 0.4725
+      }
+    ]
+  },
+  "qualified": false,
+  "rejected": {
+    "extra": {
+      "B_contact_missing": "no centreline from J1.6 to U1.4 / J1.8",
+      "EP_mask": "CAD violations [{'ref': 'U1', 'pins': ['29'], 'check': 'mask_clearance', 'required_um': 60}]",
+      "EP_vip": "unreviewed land structure",
+      "EP_width": "U1 land 29",
+      "ESD_input_detached": "D2 deck binding",
+      "connector_stencil": "peripheral stencil change",
+      "current_limit_relaxed": "electrical brief",
+      "divider_below_VIH": "sense high lost",
+      "finished_via_reduced": "finished via",
+      "ground_interior": "FAIL: local return lost",
+      "ground_stitches": "FAIL: local return lost",
+      "insufficient_Rd": "Rd tolerance",
+      "limit_relaxed": "changed link contract",
+      "out_of_regulation": "outside regulated supply",
+      "perimeter_web": "CAD violations [{'ref': 'U1', 'check': 'mask_bridge', 'required_um': 80, 'actual_um': 70.0}]",
+      "physical_B_pair_swapped": "physical A/B contact map",
+      "removed_corner": "changed link contract",
+      "reverse_standoff": "TVS stand-off",
+      "sense_leak": "sense high lost",
+      "skew_relaxed": "changed link contract",
+      "substituted_typ_for_max": "new maximum requires a sourced review",
+      "thin_stack": "J1 board thickness",
+      "unverified_part_source": "changed component provenance",
+      "width_rule_reduced": "public line/space"
+    },
+    "terminal_and_book": {
+      "absent_pair": "one USB coupled-pair constraint required",
+      "binding": "J2 deck binding",
+      "connector_polarity": "J1 terminals [1, 12, 13, 14, 15, 16]",
+      "duplicate_terminal": "conflicting NC",
+      "esd_ground": "D1 terminals [1]",
+      "land_offset": "U1 land position 2",
+      "mirrored_contacts": "J1 terminals [6, 8]",
+      "missing_terminal": "incomplete or spurious terminals",
+      "nc_grounded": "U1 terminals [3, 29]",
+      "regulator_role": "U1 role 6",
+      "removed_stencil": "EP stencil",
+      "reused_package": "incomplete or spurious terminals",
+      "reverse_data": "U1 terminals [4]",
+      "short_cc": "short or open functional net",
+      "uart_direction": "UART pin order",
+      "vbus_direct": "short or open functional net",
+      "wrong_divider": "passive contract missing=Counter({('r_ohm', 22100, 'SENSE', 'VBUS'): 1}) extra=Counter({('r_ohm', 47500, 'SENSE', 'VBUS'): 1})",
+      "wrong_supply": "short or open functional net"
+    },
+    "total": 42
+  },
+  "schema": "USBScreen/1",
+  "scope": "Offline, single full-speed bus-powered bridge, no PD",
+  "sha256": {
+    "base": "4d6bc88b3bee567e46427cb7c24c8e391aafbfbdee04e01d7ae5fd51bf3fec84",
+    "book": "700662124a9e980f72567950d1794c030a1752cb8bbab9ca44cc0e1a82805bad",
+    "design": "009b7209b63c0945789ff8cc21f161ca642b5c3095da6c56b4b7d23d34448e10",
+    "ledger": "f3f376991f7e17078b605a462ef4301c1957d140c3691625564cf6712504d45e",
+    "process": "3748d7a67b796769045e3862941c1db8ec484c67ef8849fdd6654831f46d24ca",
+    "public": "898d5f394d7c925cfe7da511302dcdb755f035b73524ac82209fc3f60d0abacb"
+  },
+  "sources": {
+    "bridge": "https://www.silabs.com/documents/public/data-sheets/cp2102n-datasheet.pdf",
+    "cc": "https://www.st.com/resource/en/application_note/an5225-introduction-to-usb-typec-power-delivery-for-stm32-mcus-and-mpus-stmicroelectronics.pdf#page=10",
+    "connector": "https://www.bbjconn.com/upfile/20260326/202603261856544566.pdf",
+    "data_esd": "https://www.ti.com/lit/ds/symlink/tpd2e2u06.pdf",
+    "divider": "https://www.silabs.com/documents/public/schematic-files/CP2102N-EB-SCH.pdf#page=1",
+    "resistor": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+    "uart": "https://www.samtec.com/products/tsm-103-01-l-sv",
+    "vbus_esd": "https://www.ti.com/lit/ds/symlink/tpd1e10b06.pdf"
+  },
+  "status": "HOLD"
+}

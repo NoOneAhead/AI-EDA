@@ -27,6 +27,7 @@ struct Request {
 struct Launch {
     via_pitch_um: i32,
     outer_um: i32,
+    fold_reserve_um: Option<i32>,
 }
 #[derive(Deserialize)]
 struct Sink {
@@ -381,6 +382,9 @@ pub(super) fn run(input: &Value, out: Option<&Path>) -> V {
             input["link"]["full_trunk"] == true
                 && (q.pitch_um..=5000).contains(&launch.via_pitch_um)
                 && between(launch.via_pitch_um)
+                && launch
+                    .fold_reserve_um
+                    .is_none_or(|v| (0..=40).contains(&v) && launch.via_pitch_um > q.pitch_um)
                 && (40..=344).contains(&launch.outer_um),
             "USB launch requires full trunk screening and valid geometry",
         )?;
@@ -424,6 +428,9 @@ pub(super) fn run(input: &Value, out: Option<&Path>) -> V {
                 }
                 let mut deck = place["board"].take();
                 deck["planes"] = original_planes.clone();
+                if let Some(reserve) = q.launch.as_ref().and_then(|v| v.fold_reserve_um) {
+                    deck["coupled"][0]["fold_reserve_um"] = json!(reserve);
+                }
                 let r = query(
                     &json!({"op":"solve","solver":"link","board":deck,"link":q.link,"detail":true}),
                     None,

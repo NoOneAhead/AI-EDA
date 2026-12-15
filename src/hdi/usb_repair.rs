@@ -1,0 +1,317 @@
+//! Offline, bounded generation of independent USB-C routing candidates.
+use super::*;
+mod planning;
+mod ports;
+#[derive(Deserialize, Default)]
+#[serde(deny_unknown_fields)]
+struct Options {
+    width_um: Option<Vec<i32>>,
+    pitch_um: Option<Vec<i32>>,
+    outer_um: Option<Vec<i32>>,
+    trials: Option<usize>,
+    fold_reserve_um: Option<i32>,
+    min_trace_reserve_um: Option<i32>,
+    min_numeric_margin_ohm: Option<f64>,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Request {
+    op: String,
+    design: Value,
+    #[serde(default)]
+    options: Options,
+    #[serde(default)]
+    detail: bool,
+}
+fn request(d: &Value) -> Value {
+    json!({"op":"check","detail":true,"board":d["board"],"routes":d["result"]["routes"],"link":d["link"]})
+}
+fn reverse(q: &Value, p: &ports::Ports) -> Value {
+    let mut r = q.clone();
+    r["board"]["coupled"][0]["pins"][0] = json!(p.alternate);
+    r
+}
+fn verify(q: &Value, p: &ports::Ports, row: &mut Value) -> V {
+    let mut screens = vec![];
+    let mut spare = f64::INFINITY;
+    for (side, test) in [("primary", q.clone()), ("reverse", reverse(q, p))] {
+        let mut spec = test.clone();
+        spec["op"] = json!("link_optimize");
+        spec["options"] = json!({"width":false,"pitch":false,"stack":false,"trials":1});
+        let mut result = pair::link::tune::run(&spec)?;
+        let selected = &result["history"][0];
+        row[side] = json!({"mesh":selected["mesh"],"ranges":selected["refined_ranges"],
+                    "geometry":result["source_audit"]["coupled"][0],
+                    "full_trunk":result["source_audit"]["link"]["metrics"]["full_trunk"]});
+        require(
+            result["source_ok"] == true && result["changed"] == false,
+            "two-mesh link gate",
+        )?;
+        for (j, expected) in p.protection.iter().enumerate() {
+            require(
+                result["audit"]["coupled"][0]["stubs"][j]
+                    .as_array()
+                    .is_some_and(|list| {
+                        list.iter()
+                            .any(|x| x["pin"] == *expected && x["length_um"] == 0)
+                    }),
+                "data protection missing from path",
+            )?;
+        }
+        spare = spare.min(parse(&selected["mesh"]["margin_after_delta_ohm"])?);
+        screens.push(
+            json!({"orientation":side,"candidate":result["candidate"].take(),
+        "audit":result["audit"].take(),"refined_audit":result["refined_audit"].take(),
+        "selected":result["selected"].take()}),
+        );
+    }
+    row["min_margin_ohm"] = json!(spare);
+    Ok(json!(screens))
+}
+
+fn explore(d: &Value, p: &ports::Ports, original: &Value, row: &mut Value, opt: &Options) -> V {
+    for key in ["nets", "nc", "bom", "electrical", "link"] {
+        require(d[key] == original[key], "electrical intent changed")?;
+    }
+    require(
+        d["routed"] == true && d["ok"] == true,
+        "route or nominal limit failed",
+    )?;
+    let mut req = request(d);
+    req["op"] = json!("power_access");
+    req["repair"] = json!(true);
+    let access = dft::run(&req, None)?;
+    row["probe_status"] = access["status"].clone();
+    require(access["ok"] == true, "power access failed")?;
+    let deck = Board::compile(parse(&access["board"])?, &library()?)?;
+    let runs = parse::<Vec<Run>>(&access["routes"])?;
+    require(deck.verify(&runs)?.is_empty(), "geometry after access")?;
+    let reserve = ports::margin(&deck, &runs)?;
+    row["trace_reserve_um"] = json!(reserve);
+    require(
+        reserve >= opt.min_trace_reserve_um.unwrap_or(6),
+        "trace clearance reserve",
+    )?;
+    let fresh = json!({"op":"check","detail":true,"board":access["board"],"routes":access["routes"],"link":d["link"]});
+    let screens = verify(&fresh, p, row)?;
+    require(
+        parse::<f64>(&row["min_margin_ohm"])? >= opt.min_numeric_margin_ohm.unwrap_or(1.0),
+        "insufficient post-mesh impedance margin",
+    )?;
+    Ok(json!({"access":access,"screens":screens}))
+}
+fn heat(p: &ports::Ports, request: &Value, chosen: &Value) -> V {
+    let q = &chosen["source"];
+    let e = &chosen["design"]["electrical"];
+    let [lo, hi] = parse::<[f64; 2]>(&q["vbus_v"])?;
+    let nominal = parse::<f64>(&e["bridge_and_pullup_typ_ma"])?;
+    let rated = parse::<f64>(&q["max_ma"])?;
+    let mut cases = vec![];
+    for (kind, v, i) in [
+        ("bridge_typical_only", (lo + hi) / 2., nominal),
+        ("budget_stress", hi, rated),
+    ] {
+        let power = v * i * 0.001;
+        let mut c = json!({"basis":"Offline, all input power becomes heat in copper and bridge. One return pair. No package, cable, useful exported power or clamp model.",
+        "ambient_c":45,"h_w_m2k":10,"pitch_um":500,"plane_refinement":4,"max_rise_c":30,"max_drop_fraction":0.03,
+        "heat_model":"slices","loads":[{"source":p.source,"sink":p.sink,"amps":i*0.001,"voltage_v":v}],"watts":{}});
+        let mut feedback = vec![];
+        let mut injected = power;
+        for _ in 0..5 {
+            c["watts"][&p.sink[1]] = json!(injected);
+            let audit = query(
+                &json!({"op":"rail_audit","board":request["board"],"routes":request["routes"],"conditions":c}),
+                None,
+            )?;
+            let loss = parse::<f64>(&audit["copper_w"])?;
+            let residual = power - loss - injected;
+            feedback
+                .push(json!({"watts":injected,"residual_w":residual,"rise_k":audit["max_rise_k"]}));
+            if residual.abs() <= 1e-7
+                || audit["converged"] != true
+                || feedback.len() == 5
+                || power <= loss
+            {
+                cases.push(json!({"name":kind,"screened":residual.abs()<=1e-7&&audit["ok"]==true&&audit["converged"]==true,
+                        "conditions":c,"power_balance":feedback,"audit":audit}));
+                break;
+            }
+            injected = power - loss;
+        }
+    }
+    Ok(json!(cases))
+}
+
+pub(super) fn run(input: &Value) -> V {
+    let req: Request = parse(input)?;
+    let opt = &req.options;
+    let expanded;
+    let base = if req.design["op"] == "hardware_brief" {
+        require(
+            req.design["stage"] == "review",
+            "USB recovery requires a review request",
+        )?;
+        let mut q = req.design.clone();
+        q["stage"] = json!("compile");
+        expanded = brief::run(&q, None)?;
+        &expanded["spec"]
+    } else {
+        &req.design
+    };
+    let reserve = opt.fold_reserve_um.unwrap_or(10);
+    let trials = opt.trials.unwrap_or(4);
+    require(
+        req.op == "usb_repair"
+            && base["op"] == "usb_uart"
+            && base["stage"] == "route"
+            && base["launch"].is_object()
+            && base["link"]["full_trunk"] == true
+            && base["link"]["corners"]
+                .as_array()
+                .is_some_and(|c| (1..=8).contains(&c.len()))
+            && (1..=8).contains(&trials)
+            && (0..=40).contains(&reserve)
+            && opt
+                .min_trace_reserve_um
+                .is_none_or(|x| (0..=200).contains(&x))
+            && opt
+                .min_numeric_margin_ohm
+                .is_none_or(|x| (0.0..=100.0).contains(&x))
+            && base["budget"]
+                .as_u64()
+                .is_some_and(|n| n > 0 && n <= 2_000_000 / (trials as u64 + 1)),
+        "USB repair needs a full route source, original link and bounded options",
+    )?;
+    let all = Instant::now();
+    let mut original = base.clone();
+    original["detail"] = json!(true);
+    let start = Instant::now();
+    let initial = usb::run(&original, None)?;
+    let base_us = start.elapsed().as_micros();
+    let b = Board::compile(parse(&initial["board"])?, &library()?)?;
+    let ports = ports::read(&b, &initial)?;
+    let old = request(&initial);
+    let mut prior = json!({"routed":initial["routed"],"route_us":base_us,"trials":initial["trials"],
+     "key":b.key,"metrics":initial["link_metrics"]});
+    if initial["routed"] == true {
+        let check = reverse(&old, &ports);
+        prior["reverse"] = match query(&check, None) {
+            Ok(v) => json!({"ok":v["ok"],"coupled":v["coupled"]}),
+            Err(e) => json!({"ok":false,"reason":e}),
+        };
+        let mut opt = old.clone();
+        opt["op"] = json!("link_optimize");
+        prior["previous_optimization"] = match pair::link::tune::run(&opt) {
+            Ok(v) => json!({"ok":v["ok"],"selected":v["selected"],"history":v["history"]}),
+            Err(e) => json!({"ok":false,"reason":e}),
+        };
+    }
+    let (plans, field_calls) = planning::proposals(&b, &ports, &base["link"], opt)?;
+    let mut history = vec![];
+    let mut winner = None;
+    for plan in plans.iter().take(trials) {
+        let source = plan.request(base, reserve);
+        let start = Instant::now();
+        let routed = usb::run(&source, None);
+        let mut row = json!({"line_um":plan.width,"pitch_um":plan.pitch,"outer_um":plan.outer,"fold_reserve_um":reserve,
+        "screen_estimate_ohm":plan.estimate,"estimated_margin_ohm":plan.score,"route_us":start.elapsed().as_micros()});
+        let t = Instant::now();
+        let result = routed.and_then(|d| {
+            row["trials"] = d["trials"].clone();
+            row["open"] = d["result"]["open"].clone();
+            row["failures"] = d["failures"].clone();
+            row["key"] = d["result"]["key"].clone();
+            let mut candidate = explore(&d, &ports, &initial, &mut row, opt)?;
+            candidate["source"] = source;
+            candidate["design"] = d;
+            Ok(candidate)
+        });
+        row["audit_us"] = json!(t.elapsed().as_micros());
+        row["link_ok"] = json!(result.is_ok());
+        match result {
+            Ok(v) => winner = Some(v),
+            Err(e) => row["reason"] = json!(e),
+        }
+        history.push(row);
+        if winner.is_some() {
+            break;
+        }
+    }
+    let mut out = json!({"ok":false,"link_ok":winner.is_some(),"status":"no_candidate","acceptance":"unknown",
+     "source_sha256":hash(&base.to_string()),"trials":history.len(),"proposals":plans.len(),"planning_field_calls":field_calls,
+     "protocol":false,"qualified":false,"measured":false,
+     "scope":"Offline geometry and two-orientation sectional screen. No guarantee of maximum current, thermal limits, CC immunity, EMI, endpoint SI, assembly capability or compliance."});
+    if req.design["op"] == "hardware_brief" {
+        out["brief_sha256"] = json!(hash(&req.design.to_string()));
+    }
+    if let Some(mut v) = winner {
+        let power = heat(&ports, &v["access"], &v);
+        match power {
+            Ok(cases) => {
+                let ok = cases
+                    .as_array()
+                    .is_some_and(|a| a.len() == 2 && a.iter().all(|s| s["screened"] == true));
+                out["ok"] = json!(ok);
+                out["status"] = json!(if ok {
+                    "conditional_screen"
+                } else {
+                    "stress_failed"
+                });
+                out["rise_k"] = cases[1]["audit"]["max_rise_k"].clone();
+                v["power"] = cases;
+            }
+            Err(e) => {
+                out["status"] = json!("power_unverified");
+                out["reason"] = json!(e);
+            }
+        }
+        let last = history.last().unwrap();
+        out["selected"] = json!({"line_um":last["line_um"],"pitch_um":last["pitch_um"],"outer_um":last["outer_um"],
+       "fold_reserve_um":reserve,"min_margin_ohm":last["min_margin_ohm"],"trace_reserve_um":last["trace_reserve_um"]});
+        if req.detail {
+            out["candidate"] = v;
+        }
+    }
+    out["elapsed_us"] = json!(all.elapsed().as_micros());
+    if req.detail {
+        out["ports"] = ports.report;
+        out["baseline"] = prior;
+        out["history"] = json!(history);
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn budget_rejected_before_build() {
+        let base = json!({"op":"usb_uart","stage":"route","launch":{},"link":{"corners":[{}],"full_trunk":true}});
+        for n in [0u64, 400001, u64::MAX] {
+            let mut d = base.clone();
+            d["budget"] = json!(n);
+            let v = run(&json!({"op":"usb_repair","design":d})).unwrap_err();
+            assert!(v.contains("bounded options"));
+        }
+    }
+
+    #[test]
+    fn isolated_branch_preserves_source() {
+        let q = json!({"link":{"max_ohm":93.0},"launch":{"via_pitch_um":1110},"line_um":130});
+        let p = planning::Plan {
+            width: 140,
+            pitch: 410,
+            outer: 68,
+            estimate: [1., 2.],
+            score: 0.,
+        };
+        let v = p.request(&q, 8);
+        assert_eq!(q["line_um"], 130);
+        assert!(q["launch"].get("outer_um").is_none());
+        assert_eq!(v["link"], q["link"]);
+        assert_eq!(v["launch"]["via_pitch_um"], 1110);
+        assert_eq!(v["pitch_um"], 410);
+        assert_eq!(v["launch"]["fold_reserve_um"], 8);
+    }
+}

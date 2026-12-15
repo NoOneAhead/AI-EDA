@@ -6,6 +6,7 @@ mod bga;
 pub(crate) mod board;
 mod brief;
 mod buck;
+mod bundle;
 mod can485;
 mod ddr;
 mod dft;
@@ -23,6 +24,7 @@ mod session;
 mod sheet;
 mod spread;
 mod usb;
+mod usb_repair;
 pub use session::Session;
 pub(crate) mod cam;
 mod physics;
@@ -150,6 +152,13 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
     }
     if op == "schematic_review" {
         return sheet::run(q, out);
+    }
+    if op == "usb_repair" {
+        require(out.is_none(), "USB repair candidate only")?;
+        return usb_repair::run(q);
+    }
+    if op == "review_package" {
+        return bundle::run(q, out);
     }
     if op == "hardware_brief" {
         return brief::run(q, out);

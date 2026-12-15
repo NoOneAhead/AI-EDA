@@ -1,0 +1,17 @@
+{
+  "op": "review_package",
+  "brief": {
+    "op": "hardware_brief",
+    "text": "5 V ±5% 供电。双路单端 0.2 至 3.0 V，源阻抗 100 Ω，每路经抗混叠滤波送入 12 位或更高 ADC，以 20 kS/s 每通道采样，3.3 V SPI 输出。通带 0 至 100 Hz 衰减 ≤1 dB，10 kHz 衰减 ≥30 dB。直流满量程误差 ≤1%。",
+    "size_mm": [
+      48,
+      32
+    ],
+    "layers": 2,
+    "stage": "review"
+  },
+  "books": [
+    "analog",
+    "thermal_parts"
+  ]
+}

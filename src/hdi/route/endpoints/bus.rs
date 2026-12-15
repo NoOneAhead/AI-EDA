@@ -4,6 +4,7 @@ use super::*;
 use pair::Pair;
 mod capture;
 pub(super) mod cluster;
+mod mesh;
 pub(super) mod mixed;
 mod recover;
 mod tune;
@@ -115,6 +116,15 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
             "E_BUS control layer unavailable",
         )?;
     }
+    let mesh = q
+        .get("bus_mesh")
+        .map(parse::<bool>)
+        .transpose()?
+        .unwrap_or(false);
+    require(
+        !mesh || control.is_some(),
+        "E_BUS mesh needs a reserved control layer",
+    )?;
     let mut m = Meter {
         bin_um,
         mixed: mixed || cluster,
@@ -228,6 +238,9 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
     // single blocker dominates the rejected edges. Keep all paired and
     // timed geometry. Restart only the signal trunks with remaining fuel.
     let saved = (mixed || cluster).then(|| fixed.clone());
+    if mesh {
+        mesh::route(b, &mut m, &mut fans, &mut fixed, &reserved, &mut rounds)?;
+    }
     let mut corridor = vec![];
     if m.flight {
         for (k, ids) in &b.nets {

@@ -12,8 +12,8 @@ pub(super) struct Trunk {
 }
 
 // Recognize a local return from actual routed geometry, never from a solver
-// flag. This conservative proof requires a single straight bridge, etched
-// strips with continuous overlap, both side connections and two grounded
+// flag. Straight or symmetrically converging bridges need continuous copper
+// under the entire verified interior, two side connections and two grounded
 // plated returns. The launches at the four antipads remain uncalibrated.
 fn plane(
     b: &Board,
@@ -25,9 +25,8 @@ fn plane(
 ) -> Option<Value> {
     let g = runs.iter().find(|v| v.net == b.d.ground)?;
     let [p, n] = rails.map(|r| r.lines.iter().filter(|a| a.2 == layer).collect::<Vec<_>>());
-    let ([(a, z, _)], [(u, v, _)]) = (p.as_slice(), n.as_slice()) else {
-        return None;
-    };
+    let (a, z) = (&p.first()?.0, &p.last()?.1);
+    let (u, v) = (&n.first()?.0, &n.last()?.1);
     let axis = z.minus(*a);
     let side = u.minus(*a);
     let t = Pt(axis.0.signum(), axis.1.signum());
@@ -49,9 +48,38 @@ fn plane(
             );
         }
     }
+    // The opt-in inset shoulders use an extra keepaway at each antipad.
+    // Never enlarge exclusions on a historical straight bridge.
+    if p.len() == 3 && n.len() == 3 {
+        setback += c.fold_reserve_um.unwrap_or(0);
+    }
     if length <= 2 * setback {
         return None;
     }
+    // A neck must lie wholly inside the proven strip envelope. Both 45°
+    // changes end inside the same unmodelled launch exclusions as for a
+    // straight bridge. No intervening layer, jog, or unaccounted gap.
+    let neck = if p.len() == 1 && n.len() == 1 {
+        0
+    } else {
+        let d = (pitch - c.pitch) / 2;
+        if d <= 0 || d > setback || 2 * d + c.pitch != pitch {
+            return None;
+        }
+        for (rail, lo, hi, side) in [(&p, *a, *z, 1), (&n, *u, *v, -1)] {
+            let k = times(w, d * side);
+            let m = lo.plus(times(t, d)).plus(k);
+            let r = hi.minus(times(t, d)).plus(k);
+            if rail.len() != 3
+                || *rail[0] != (lo, m, layer)
+                || *rail[1] != (m, r, layer)
+                || *rail[2] != (r, hi, layer)
+            {
+                return None;
+            }
+        }
+        d
+    };
     let delta = |p: Pt| {
         let d = p.minus(*a);
         (proj(d, w), proj(d, t))
@@ -117,11 +145,16 @@ fn plane(
         })?;
         returns.push(end.at);
     }
-    Some(
-        json!({"signal_layer":layer,"reference_layer":adjacent,"kind":"local_ground","returns_um":returns,
+    let mut evidence = json!({"signal_layer":layer,"reference_layer":adjacent,"kind":"local_ground","returns_um":returns,
  "ground_overlap_min_um":keep-core,"pitch_um":pitch,"lateral_margin_um":margin,
- "span_um":length,"verified_interior_um":length-2*setback,"launch_exclusion_each_um":setback}),
-    )
+ "span_um":length,"verified_interior_um":length-2*setback,"launch_exclusion_each_um":setback});
+    if neck > 0 {
+        evidence["inset_each_um"] = json!(neck);
+        evidence["interior_pitch_um"] = json!(c.pitch);
+        evidence["unverified_path_each_end_um"] =
+            json!(setback as f64 + (2f64.sqrt() - 1.) * neck as f64);
+    }
+    Some(evidence)
 }
 
 // Split at every projected parallel endpoint. For each piece, use the nearest
@@ -164,6 +197,13 @@ fn fragments(r: &Run, other: &Run, j: usize, spans: &mut Sections) -> Res<()> {
 }
 
 impl Trunk {
+    pub(super) fn local_pair_reference(&self, layer: usize) -> Option<usize> {
+        self.evidence
+            .iter()
+            .find(|v| v["signal_layer"] == layer && v["inset_each_um"].is_number())
+            .and_then(|v| v["reference_layer"].as_u64())
+            .map(|r| r as usize)
+    }
     pub(super) fn extract(b: &Board, c: &Pair, rails: [&Run; 2], runs: &[Run]) -> Res<Self> {
         let mut v = Self {
             spans: Map::new(),

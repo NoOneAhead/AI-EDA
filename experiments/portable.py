@@ -167,6 +167,16 @@ def smoke(folder, version):
     variant=json.loads(run("hdi","examples/acceptance/bga-package.json","--out","revision"))
     assert variant["ok"] and not variant["qualified"] and variant["connected"]==38
     assert (folder/"revision/Mask1.gbr").is_file()
+    bundle=json.loads(run("hdi","examples/acceptance/review-package.json","--out","dossier"))
+    assert bundle["ok"] and not bundle["qualified"] and bundle["written"]
+    assert bundle["nets"]==13 and bundle["adc_mpn"]=="ADS7866IDBVR"
+    directory=folder/"dossier"
+    receipt=directory/"receipt.json"
+    assert sha(receipt.read_bytes())==bundle["receipt_sha256"]
+    for name,h in json.loads(receipt.read_bytes())["entries"].items():
+        assert sha((directory/name).read_bytes())==h
+    recovered=json.loads(run("hdi","examples/acceptance/usb-repair.json"))
+    assert recovered["link_ok"] and recovered["status"]=="stress_failed" and not recovered["ok"]
     print("isolated runtime", version, result["selected"], v["status"], flush=True)
 
 

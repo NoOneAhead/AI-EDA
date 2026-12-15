@@ -1,0 +1,1 @@
+{"layers":4,"op":"hardware_brief","size_mm":[78,60],"stage":"review","text":"FPGA 外围板。3.3 V ±2% 供电，外部时钟 12 MHz，JTAG 5 MHz，12 位 GPIO 组 data 限定 Bank 1，4 位 GPIO 组 aux 限定 Bank 0，2 位 GPIO 组 enable，重负载去耦。"}
