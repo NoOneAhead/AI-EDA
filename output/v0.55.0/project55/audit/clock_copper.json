@@ -1,0 +1,220 @@
+{
+  "copper": [
+    {
+      "name": "OSCIN",
+      "terminals": [
+        "C12.1",
+        "U2.5",
+        "Y1.1"
+      ],
+      "shunt": "C12",
+      "gerber_marks": 7,
+      "area_um2": 7601818.079594988,
+      "overlap_um2": 7601818.079594988,
+      "area_residual_um2": 0.03286601509898901,
+      "refinement_um2": 0.07392348721623421
+    },
+    {
+      "name": "OSCOUT",
+      "terminals": [
+        "C13.1",
+        "U2.6",
+        "Y1.2"
+      ],
+      "shunt": "C13",
+      "gerber_marks": 6,
+      "area_um2": 7989933.609656461,
+      "overlap_um2": 7989933.609656461,
+      "area_residual_um2": 0.03286584559828043,
+      "refinement_um2": 0.07392348907887936
+    }
+  ],
+  "load": {
+    "mpn": "C0805C150F5GACTU",
+    "branches": 7,
+    "face_um": 92.5,
+    "relative_permittivity": 4.45,
+    "estimated_pf": [
+      18.22093222375835,
+      18.393433232849695
+    ],
+    "rated_pf": 18,
+    "modeled_range_brackets_rated": false,
+    "anchor_for_18pf_at_some_corner_pf": [
+      9.606566767150305,
+      9.77906777624165
+    ],
+    "assumed_anchor_pf": 10,
+    "plate_change_per_side_pf": [
+      1.5740554531598898,
+      1.6544198291752983
+    ],
+    "actual_equivalent_pf": null,
+    "actual_hz": null,
+    "drive_limit_verified": null,
+    "scope": "Parallel plate change only, 10 pF equivalent stray assumed at 180 um. Independent 0-75 C component corners. Omits absolute stray, fringing, drive, pin capacitance and motional data. Neither startup nor operating frequency certified."
+  },
+  "pull_envelope": {
+    "source": "https://www.st.com/resource/en/application_note/cd00221665.pdf#page=7",
+    "rated_hz": 8000000.0,
+    "assumed_span_ppm": 54.99999999999999,
+    "load_ratio": [
+      0.9786101252621482,
+      1.0
+    ],
+    "hse_model_hz": [
+      7828450.41364207,
+      8000439.999999999
+    ],
+    "scope": "AN2867 Eq. 4 ratio only. Assumes positive motional capacitance, nonnegative fixed C0, same load convention, resonant steady state and reported parallel-plate estimate. No proof of actual stray, physical frequency, phase or startup.",
+    "fixed_counter_sensitivity": [
+      {
+        "stress_per_tick_ns": 0.0,
+        "period_per_tick_ns": [
+          31.248281344526053,
+          31.93480022104288
+        ],
+        "no_extra_stretch_model_hz": [
+          318562.1741847206,
+          376668.8423280994
+        ],
+        "conditional_rising_bound_hz": 393195.9656816358,
+        "conditional_shifted_bound_hz": 394403.78361783514,
+        "sufficient_anchor_pf": 9.467570801667652,
+        "sufficient_shifted_anchor_pf": 9.52365076626997,
+        "margins_ns": {
+          "raw_low": 199.91750453725058,
+          "raw_high": 149.9587522686253,
+          "early_low": 24.910629915354775,
+          "early_high": 48.50777435780276,
+          "hold": 43.731094789786596,
+          "valid": 216.78239734748536,
+          "setup": 37.47593882336474,
+          "remote": 68.06519977895712,
+          "filter": 12.496562689052105
+        },
+        "stress_is_absolute_period_spec": false
+      },
+      {
+        "stress_per_tick_ns": 0.3,
+        "period_per_tick_ns": [
+          30.948281344526052,
+          32.23480022104288
+        ],
+        "no_extra_stretch_model_hz": [
+          316085.1321186074,
+          380105.0114793887
+        ],
+        "conditional_rising_bound_hz": 396941.7875086485,
+        "conditional_shifted_bound_hz": 398172.76388850395,
+        "sufficient_anchor_pf": 9.640380305667652,
+        "sufficient_shifted_anchor_pf": 9.69646027026997,
+        "margins_ns": {
+          "raw_low": 185.5175045372505,
+          "raw_high": 142.75875226862524,
+          "early_low": 9.310629915354639,
+          "early_high": 40.10777435780278,
+          "hold": 40.431094789786584,
+          "valid": 213.18239734748545,
+          "setup": 33.275938823364754,
+          "remote": 67.76519977895711,
+          "filter": 11.896562689052104
+        },
+        "stress_is_absolute_period_spec": false
+      }
+    ],
+    "installed_period_scope": "At assumed 180 um calibration only. Shifted figure varies grounded nodes by 50mV. Minimum anchors are sufficient only for the passive upper rate; re-evaluate all other limits if anchor changes."
+  },
+  "assembly": {
+    "C12": {
+      "body": {
+        "gap_um": 700.0,
+        "neighbor": "Y1"
+      },
+      "courtyard": {
+        "gap_um": 200.0,
+        "neighbor": "Y1"
+      },
+      "size": {
+        "gap_um": 875.0,
+        "neighbor": "Y1"
+      },
+      "mask": {
+        "gap_um": 775.0,
+        "neighbor": "Y1"
+      }
+    },
+    "C13": {
+      "body": {
+        "gap_um": 550.0,
+        "neighbor": "Y1"
+      },
+      "courtyard": {
+        "gap_um": 50.0,
+        "neighbor": "Y1"
+      },
+      "size": {
+        "gap_um": 725.0,
+        "neighbor": "Y1"
+      },
+      "mask": {
+        "gap_um": 625.0,
+        "neighbor": "Y1"
+      }
+    },
+    "Y1": {
+      "body": {
+        "gap_um": 550.0,
+        "neighbor": "C13"
+      },
+      "courtyard": {
+        "gap_um": 50.0,
+        "neighbor": "C13"
+      },
+      "size": {
+        "gap_um": 725.0,
+        "neighbor": "C13"
+      },
+      "mask": {
+        "gap_um": 625.0,
+        "neighbor": "C13"
+      }
+    }
+  },
+  "oscillator": {
+    "part": "ABM7-8.000MHZ-D2Y-T",
+    "sensitivities": [
+      {
+        "interpretation": "vendor_ESR",
+        "max_esr_ohm": 100,
+        "gain_at_rated_load": 15.83143494411528,
+        "crystal_current_at_drive_max_ma_rms": 1.0
+      },
+      {
+        "interpretation": "only_if_series_resistance_is_Rm",
+        "max_esr_ohm": 192.9012345679012,
+        "gain_at_rated_load": 8.207015875029361,
+        "crystal_current_at_drive_max_ma_rms": 0.7200000000000001
+      }
+    ],
+    "scope": "Equal matched capacitors at 18 pF load. First row uses vendor ESR. Second is conditional on the resistance being only motional. The two interpretations are separate and no actual current or calibrated startup is inferred."
+  },
+  "qualified": false,
+  "measured": false,
+  "inputs": {
+    "board": "b325c28c3ffb0cd7675b970284478b1358520cd01114370086d07cb72adb7b4d",
+    "revision": "4c6de24f8fbfe458b3c40969421c93fad95426641112be6cd2cd5eb90997d924",
+    "routes_sha256": "7be5193b3f560d8964e741d212da9ee69de44b6e6d4556577cac1533e4503376",
+    "receipt_sha256": "38baa44d9f83332043d08cbaf55d2e65dfbcb5b519eed3109407d3f4280aa15e",
+    "source_sha256": "c5bc525f569706c66bfe4499698e854f3ea1e5b9273b24dfd764a793737f2677",
+    "request_sha256": "73fab636262b15069fdcacb12826055e44c0a1ff0ffb44cb96478dc83fc7bead"
+  },
+  "rejected": {
+    "anchor": "plate baseline",
+    "missing": "HSE candidates",
+    "fabricated": "unsupported crystal frequency",
+    "plane": "projection sensitivity",
+    "identity": "fitted capacitor",
+    "width": "Gerber pads and segments"
+  }
+}

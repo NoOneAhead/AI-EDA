@@ -35,7 +35,7 @@ fn mutable(b: &Board, r: &Run) -> bool {
             .is_some_and(|paths| paths.iter().any(|p| p["net"] == k.as_str()))
 }
 
-fn leads(r: &Run, p: Pt) -> Option<Pt> {
+pub(super) fn leads(r: &Run, p: Pt) -> Option<Pt> {
     let mut dirs = Set::new();
     for &(a, z, layer) in &r.lines {
         if layer != 1 || (a != p && z != p) {

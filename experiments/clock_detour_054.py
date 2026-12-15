@@ -158,8 +158,130 @@ def check(before, src, a, feed):
     )
 
 
+def straight(prior, src, a, feed, pivot, hint):
+    """Bind a direct supply exit to real copper on both sides of repair."""
+    high = pivot["higher"]
+    points = a["path"]
+    dest = a["via_to"]
+    start = points[0]
+    axis = pivot["entry_axis"]
+    b = prior["board"]
+    need(
+        set(a)
+        == {"expanded", "path", "power_delta_um", "route_sha256", "via_from", "via_to"}
+        and 1 <= a["expanded"] <= pivot["expanded"]
+        and len(points) == 2
+        and points[1] == dest
+        and a["via_from"] != dest
+        and axis in ([0, 1], [0, -1], [1, 0], [-1, 0])
+        and hint == dict(pin=high, axis=axis, to=dest)
+        and any(
+            dest == [start[i] + axis[i] * b["grid"] * n for i in range(2)]
+            for n in range(1, 19)
+        ),
+        "unmatched direct outlet",
+    )
+    verified = []
+    for design in (prior, src):
+        top, _, pads = marks(design)
+        net, pad = pads[high]
+        r = route(design, feed)
+        index = one(i for i, seg in enumerate(r["lines"]) if seg == [start, dest, 1])
+        width = trace_width(b, r, index)
+        via = one(v for v in r["vias"] if v["at"] == dest)
+        need(
+            tuple(start) == tuple(pad[2])
+            and feed == net != b["ground"]
+            and high in design["schematic"]["nets"][feed]
+            and via["first"] == 1
+            and via["last"] == len(b["copper"])
+            and all(x["at"] != a["via_from"] for x in r["vias"]),
+            "stale direct feed",
+        )
+        entry = [
+            z if start == p else p
+            for p, z, level in r["lines"]
+            if level == 1 and start in (p, z) and dest not in (p, z)
+        ]
+        need(
+            entry
+            and all(
+                all((start[i] - x[i]) == axis[i] * dist(x, start) for i in range(2))
+                for x in entry
+            ),
+            "feed entry axis",
+        )
+        shapes = [circle(start, width, dest), circle(dest, via["land"])]
+        gap = b["rules"]["clearance"]
+        margin, other = min(
+            (
+                closest(shapes, m)[0]
+                - max(gap.get(feed, b["gap"]), gap.get(k, b["gap"])),
+                k,
+            )
+            for k, m in top.items()
+            if k != feed and m
+        )
+        need(margin >= -1e-8, "feed spacing")
+        verified.append(dict(minimum_margin_um=margin, closest_net=other))
+    return dict(
+        mode="straight",
+        power=feed,
+        via=dest,
+        higher=high,
+        entry=verified[0],
+        final=verified[1],
+        length_um=dist(start, dest),
+        scope="Reserved corridor and actual supply copper. Electrical cut verified separately.",
+    )
+
+
+def reserved(src, prior, a, feed, pivot, mutate):
+    last, accepted = src["history"][-2:]
+    need(
+        last.get("stage") == "reserve_supply"
+        and not last["open"]
+        and accepted["ok"]
+        and not accepted["open"]
+        and accepted["expanded"] == last["expanded"],
+        "missing completed reservation",
+    )
+    hint = one(row for row in last["reserved"] if row["pin"] == pivot["higher"])
+    result = straight(prior, src, a, feed, pivot, hint)
+    if mutate:
+        rejected = []
+        for name in ["axis", "hint", "terminal", "via", "entry", "budget", "detour"]:
+            x, trial, flag = deepcopy(a), deepcopy(pivot), deepcopy(hint)
+            if name == "axis":
+                trial["entry_axis"] = [0, 0]
+            elif name == "hint":
+                flag["to"][1] += 1
+            elif name == "terminal":
+                flag["pin"] += "?"
+            elif name == "via":
+                x["via_to"] = x["via_from"]
+            elif name == "entry":
+                x["path"][0][0] += 1
+            elif name == "budget":
+                x["expanded"] = pivot["expanded"] + 1
+            elif name == "detour":
+                x["detour"] = {}
+            try:
+                straight(prior, src, x, feed, trial, flag)
+            except ValueError:
+                rejected.append(name)
+            else:
+                raise ValueError("accepted direct feed mutation " + name)
+        result["rejected"] = rejected
+    return result
+
+
 def audit(src, trial, mutate=False):
     prior, a, feed = provenance(src, trial)
+    if "detour" not in a:
+        tree = trial["reinforcement"]["tree"]
+        pivot = tree["log"][tree["selected"]]["exit"]
+        return reserved(src, prior, a, feed, pivot, mutate)
     result = check(prior, src, a, feed)
     if mutate:
         rejected = []

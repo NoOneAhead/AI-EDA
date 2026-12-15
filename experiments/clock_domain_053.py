@@ -126,8 +126,10 @@ def run(d, books, mutate):
         "target not established",
     )
     port = one(p for p in d["mux"]["selected"] if p["unit"].startswith("I2C"))
+    kernel = d["timing"]["conditions"]["i2c"]["binding"]["kernel"]
     need(
-        port["unit"] == "I2C2" and books[0]["clocks"]["I2C2"] == "PCLK",
+        kernel in books[0]["clocks"][port["unit"]].split(" or ")
+        and kernel == {"I2C1": "SYSCLK", "I2C2": "PCLK"}[port["unit"]],
         "clock relationship",
     )
     header = one(q for q in d["board"]["parts"] if q["id"] == port["header"])
@@ -137,7 +139,9 @@ def run(d, books, mutate):
     z = c["clock_tree"]["selected"]
     ns = z["external_scl"]
     need(
-        z["pclk_hz"] == z["hclk_hz"] == 32000000 and not z["analog_filter"],
+        z["pclk_hz"] == z["hclk_hz"] == 32000000
+        and z["ahb"] == z["apb1"] == 1
+        and not z["analog_filter"],
         "source profile",
     )
     need(

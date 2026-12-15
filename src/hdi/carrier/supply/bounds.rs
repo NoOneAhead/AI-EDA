@@ -238,7 +238,7 @@ pub(super) fn evaluate(
  "preload":{"id":c.interface["preload_id"],"min_ma":preload_min,"max_ma":preload_max,"quantity":count,"max_mw":hi*preload_max,"total_max_mw":hi*preload_max*count,"scope":"Bounds require the requested voltage range at the physical preload pads."},
  "checks":{"line":line,"loaded":loaded,"unloaded":idle,"temperature_class":temp,"nominal_capacitance":cap["nominal_screen"],"required_st_bypass":cap["st_nominal"],
  "regulator_capacity":rating>=max_ma,"line_margin_before_input_copper_v":head,"output_budget_before_copper_v":margin,
- "line_drop_limit_fraction":head/input[0],"full_rating_accuracy":null,"actual_active_upper_ma":null},
+ "line_drop_limit_fraction":head/input[0],"actual_active_upper_ma":null},
  "current":{"external_ma":ext,"indicator_pulls_ma":loads,"boot_reset_extra_ma":key_ma,
  "absolute_hull_plus_external_ma":max_ma,"remaining_to_rated_ma":rating-max_ma,
  "scope":"Independent DC capacity screen for all MCU main-supply currents below the absolute stress limit, not a permitted operating point. External load separate. Both 10k button closures included in capacity only. Active VDD feeds backup internally. No allowance assumed proven for leakage or other external loads."},

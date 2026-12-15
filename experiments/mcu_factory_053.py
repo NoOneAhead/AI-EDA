@@ -100,7 +100,7 @@ def envelope(rows, minimum, ring, high, aspect, **scenario):
                     + 2 * (radial + travel),
                 )
             )
-    check(0 < len(pins) < len(rows), "E_POPULATION")
+    check(len(pins) < len(rows), "E_POPULATION")
 
     def minima(items):
         return {
@@ -110,10 +110,11 @@ def envelope(rows, minimum, ring, high, aspect, **scenario):
         }
 
     limits = minima(via)
-    pin = minima(pins)
-    pin["required_finished_min_for_ref_2deg_um"] = max(
-        r["required_finished_min_for_ref_2deg_um"] for r in pins
-    )
+    pin = minima(pins) if pins else None
+    if pins:
+        pin["required_finished_min_for_ref_2deg_um"] = max(
+            r["required_finished_min_for_ref_2deg_um"] for r in pins
+        )
     return dict(
         hypotheses=scenario,
         holes=len(rows),
@@ -137,7 +138,7 @@ def envelope(rows, minimum, ring, high, aspect, **scenario):
         else "OUTSIDE",
         worst_tool_location_um=min(via, key=lambda v: v["tool_margin_um"])["at_um"],
         rigid_post_stress=pin,
-        header_insertion="UNKNOWN",
+        header_insertion="UNKNOWN" if pins else "NO_PTH_COMPONENTS",
     )
 
 
@@ -199,9 +200,11 @@ def mutations(args, copper, size):
     x[0][0]["annulus_um"] += 1
     invalid("wrong_annulus", lambda: envelope(*x, **TIGHT), "E_LAND")
     x = deepcopy(args)
-    next(row for row in x[0] if row.get("component_terminal"))["finish"] = (
-        "tented_both_sides"
-    )
+    header = next((row for row in x[0] if row.get("component_terminal")), None)
+    if header is None:
+        header = x[0][0]
+        header["component_terminal"] = "X1.1"
+    header["finish"] = "tented_both_sides"
     invalid("tented_pin", lambda: envelope(*x, **TIGHT), "E_PIN_DRILL")
     invalid(
         "bore", lambda: envelope(*args, **dict(TIGHT, bore_error_um=2000)), "E_BORE"
@@ -279,7 +282,21 @@ def audit(package, mutate=False):
         )
     }
     prior = state["checks"]["drill_summary"]
-    expected = models["prior_75"]
+    effective = state["checks"].get("drill_target")
+    expected = models["standard"] if effective else models["prior_75"]
+    if effective:
+        config = dict(STANDARD, pad_loss_per_edge_um=effective["pad_edge_loss_um"])
+        model = envelope(*args, **config)
+        check(
+            model["ring_and_bore_model"] == "WITHIN"
+            and math.isclose(
+                model["limits"]["max_extra_radial_loss_um"],
+                effective["margin_um"],
+                abs_tol=1e-8,
+            ),
+            "E_OPERATIONAL_RING",
+        )
+        models["artwork_target"] = model
     for k, metric in (
         ("tool_margin_um", "shifted_enlarged_tool_ring_um"),
         ("finished_margin_um", "shifted_max_bore_ring_um"),

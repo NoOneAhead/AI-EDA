@@ -1,12 +1,14 @@
 //! Rebind real packages before placement. No current or regulator corner
 //! from a prior solve is taken as evidence for a replacement.
 use super::*;
+mod accuracy;
 mod bounds;
 mod contacts;
 mod demand;
 mod divider;
 mod domains;
 mod dual;
+mod header_load;
 mod profile;
 #[cfg(test)]
 mod profile_tests;
@@ -221,7 +223,11 @@ pub(super) fn options(c: &Circuit, old: &Value) -> Res<Vec<Circuit>> {
         // same regulator and capacitor configuration twice.
         let mut options = vec![copy(c), local, biased];
         if cfg["contacts"]["divider_option"].is_object() {
-            options.push(divider::choose(&guarded, old, &b)?);
+            let divider = divider::choose(&guarded, old, &b)?;
+            if let Some(var) = header_load::signal_only(&divider, old)? {
+                options.push(var);
+            }
+            options.push(divider);
         }
         options.extend([guarded, tighter, dual]);
         Ok(options)
@@ -496,5 +502,6 @@ pub(super) fn cases(c: &Circuit, old: &Value) -> V {
     if profile::separate(&cfg["controller"]) {
         demand::annotate(c, &mut x, &b, &old["intent"])?;
     }
+    accuracy::annotate(c, &mut x, &b, &old["intent"])?;
     Ok(x)
 }

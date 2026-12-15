@@ -6,6 +6,7 @@ mod area;
 mod contract;
 mod feedback;
 mod model;
+mod proof;
 
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -390,6 +391,9 @@ pub(super) fn run(q: &Value) -> V {
             "ambient_c":req.ambient_c,"bus_pf":req.bus_pf,"test":req.test,"i2c":circuit.i2c,"refs":circuit.caps.map(|p|&p.id),
             "model":"Level 1 planar delta about same artwork, no change to edge fields, mask, pin or mutual terms. Equal nominal pair. No absolute load or clock certification."});
         report["evidence"] = book.interfaces["source"].clone();
+        if timed {
+            proof::attach(&mut report, &circuit, mcu, &req.design["board"])?;
+        }
     }
     Ok(report)
 }

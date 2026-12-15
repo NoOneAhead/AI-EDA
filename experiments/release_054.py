@@ -14,7 +14,7 @@ history.configure(ROOT)
 PROJECT = history.OUT / "project54"
 
 
-def controller():
+def controller_cases():
     python("test_mcu_supply_f0")
     python("test_mcu_load_053")
     python("test_mcu_partition_053")
@@ -24,6 +24,10 @@ def controller():
     python("test_mcu_demand_054")
     python("test_bias_return_054")
     python("test_regulator_budget_054")
+
+
+def controller():
+    controller_cases()
     from project_053 import project
 
     project(2, EXE.resolve(), PROJECT, generation=54)
@@ -34,29 +38,29 @@ def field():
     controller()
 
 
-def gate(version="0.54.0"):
+def verify_release(version, folder, generation):
     def verify_final(folder, inputs):
         return contract_053.verify_report(
-            contract_053.audit(folder, inputs, generation=54),
+            contract_053.audit(folder, inputs, generation=generation),
             read(folder / "contract.json"),
         )
 
     from evidence_controls_053 import verify
 
-    controls = verify(PROJECT)
+    controls = verify(folder)
     assert len(controls["rejections"]) == 40
     from common_024 import save
 
-    save(PROJECT / "controls.json", controls)
+    save(folder / "controls.json", controls)
     from assurance_054 import counterexamples
 
     extra = counterexamples(
-        PROJECT / "cold/initial/package", PROJECT / "exposure", PROJECT / "audit"
+        folder / "cold/initial/package", folder / "exposure", folder / "audit"
     )
     assert len(extra["rejected"]) == 16
-    save(PROJECT / "assurance.json", extra)
-    history.gate(version, project=PROJECT, checker=verify_final)
-    v = read(PROJECT / "contract.json")
+    save(folder / "assurance.json", extra)
+    history.gate(version, project=folder, checker=verify_final)
+    v = read(folder / "contract.json")
     assert v["engine"] == sha(EXE)
     assert v["records"]["M11"]["status"] == "PASS"
     assert v["records"]["M09"]["evidence"]["nominal"] == "PASS"
@@ -64,7 +68,11 @@ def gate(version="0.54.0"):
     assert len(meshes) == 2 and all(x["samples_min_uv"] >= 0 for x in meshes)
     assert all(x["max_difference_uv"] < 0.001 for x in meshes)
     assert all(x["separator"]["matrix"]["mandatory"] for x in meshes)
-    assert read(PROJECT / "audit/mcu_io.json")["search"]["verified_log"]
+    assert read(folder / "audit/mcu_io.json")["search"]["verified_log"]
+
+
+def gate(version="0.54.0"):
+    verify_release(version, PROJECT, 54)
 
 
 if __name__ == "__main__":

@@ -14,7 +14,7 @@ from pathlib import Path
 import re
 import sys
 
-sys.path.insert(0, str(Path("experiments").resolve()))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import delivery_042 as dt
 from delivery_042 import match, require
 

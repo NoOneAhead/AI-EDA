@@ -64,7 +64,7 @@ def land(board, point, net):
 
 
 def wire(q, port):
-    """Check a simple series path from a top MCU to a through-hole header."""
+    """Check a simple series path from a top MCU to its actual header land."""
     b = q["board"]
     name = port["net"]
     route = one(x for x in q["routes"] if x["net"] == name)
@@ -76,7 +76,15 @@ def wire(q, port):
     height = sum(layers) + sum(b["dielectric"])
     pos, pth = land(b, port["pin"], name)
     end, barrel = land(b, port["header"], name)
-    need(not pth and barrel and height > 0, "terminal type")
+    from mcu_smt_055 import MATCH, check_part
+
+    connector = one(p for p in b["parts"] if p["id"] == port["header"].split(".")[0])
+    if connector["mpn"] in MATCH:
+        check_part(connector)
+        need(barrel is None, "unexpected contact barrel")
+    else:
+        need(bool(barrel), "unknown surface terminal")
+    need(not pth and height > 0, "terminal type")
     graph = {}
 
     def edge(a, z):
@@ -106,6 +114,7 @@ def wire(q, port):
         edge((*v["at"], 1), (*v["at"], n))
     start = (*pos, 1)
     stop = one(pt for pt in graph if pt[:2] == end)
+    need(stop[2] == 1 or (barrel and stop[2] == n), "unreachable mounting face")
     need(
         start in graph
         and start != stop
@@ -121,7 +130,9 @@ def wire(q, port):
         current = one(graph[current] - seen)
     need(len(seen) + 1 == len(graph), "disconnected segments")
     rho = 0.01724 * (1 + 0.00393 * (125 - 20))  # ohm um, engineering copper model
-    pth = wall(*barrel)
+    # Only drilled contact lands have plated barrel resistance. Retain the
+    # historical full-barrel stress for PTH, including same-face arrivals.
+    pth = wall(*barrel) if barrel else 0.0
     return dict(
         length_um=length,
         line_ohm=line * rho,

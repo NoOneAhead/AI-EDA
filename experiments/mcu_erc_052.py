@@ -444,6 +444,10 @@ def ratings(d, actual, profile=None):
             check(uf and maximum < rating, "E_RATING", id)
         elif m in (o.X1, "ABM7-8.000MHZ-D2Y-T"):
             cond.update(frequency_hz=8000000, drive_check="see M06")
+        elif m in ("M20-8760242", "M20-8760342"):
+            from m20_contact_055 import check_header
+
+            cond.update(check_header(d, p, actual, maximum))
         elif m in (o.TSW, o.TSW6):
             cond.update(
                 mated_ssw_a_per_pin_ref=5.7,

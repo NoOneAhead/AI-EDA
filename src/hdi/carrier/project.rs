@@ -1,6 +1,7 @@
 //! Compile a controller intent, rank supply networks and repair contact
 //! geometry before a fresh DFT and rail review of the actual copper.
 use super::*;
+mod drill;
 mod reinforce;
 
 #[derive(Deserialize)]
@@ -73,15 +74,34 @@ fn traced(mut plan: Value, stock: &Value) -> V {
     Ok(plan)
 }
 
-fn base(t: &Value, c: &Circuit, plan: &Value, lib: &Value) -> V {
-    let result = layout_policy(t, c, plan, lib, true, true)?;
+fn base(t: &Value, c: &Circuit, plan: &Value, lib: &Value, mode: Layout, evidence: &Value) -> V {
+    let mut priority = Set::new();
+    if mode == Layout::Surface {
+        for (up, _) in balance::orders(
+            &evidence["source"]["controller"],
+            &evidence["supply_groups"],
+        )? {
+            priority.insert(up);
+        }
+    }
+    let result = layout_policy(t, c, plan, lib, mode, &priority)?;
     if result["ok"] != true {
         return Ok(
             json!({"ok":false,"stage":"routing","history":result["history"],"open":result["open"]}),
         );
     }
+    let swapped;
+    let c = if mode == Layout::Surface {
+        swapped = smt_headers::rebind(c, &result["substitution"])?;
+        &swapped
+    } else {
+        c
+    };
+    // Fixture position plus diagonal drill misregistration and the radius
+    // increment from tool tolerance. The acceptance fixture stays unchanged.
+    let reserve = (mode == Layout::Surface).then_some(170);
     let access = dft::run(
-        &json!({"op":"power_access","board":result["board"],"routes":result["routes"],"repair":true,"detail":true}),
+        &json!({"op":"power_access","board":result["board"],"routes":result["routes"],"search_reserve_um":reserve,"repair":true,"detail":true}),
         None,
     )?;
     require(access["ok"] == true, "test access")?;
@@ -92,13 +112,15 @@ fn base(t: &Value, c: &Circuit, plan: &Value, lib: &Value) -> V {
     require(b.verify(&copper)?.is_empty(), "project connectivity")?;
     let bypass = json!(c.bypass);
     check_links(&b, &copper, &bypass)?;
-    Ok(
-        json!({"ok":true,"status":"review_only","board":access["board"],"key":b.key,"base_key":b.key,
+    let mut assigned = json!({"ok":true,"status":"review_only","board":access["board"],"key":b.key,"base_key":b.key,
         "routes":copper,"open":[],"fixture":access["fixture"],"contacts":access["contacts"],
         "bypass":bypass,"schematic":schematic,"headers":c.interface.get("headers_override").unwrap_or(&t["headers"]),"mux":t["mux"],
         "terminal_map":c.map,"roles":c.roles,"changes":c.moves,"history":result["history"],
-        "qualified":false,"measured":false,"production":false}),
-    )
+        "qualified":false,"measured":false,"production":false});
+    if mode == Layout::Surface {
+        assigned["substitution"] = result["substitution"].clone();
+    }
+    Ok(assigned)
 }
 
 fn check(d: &Value, b: &Board, runs: &[Run], s: &Value) -> V {
@@ -331,13 +353,27 @@ fn signals(t: &Value, intent: &Value) -> V {
         "rate_margin_hz":frequency,"rise_margin_ns":rise,"high_margin_ns":high,"low_margin_ns":low,
         "unverified":c["not_verified"],"scope":"Selected fixed ratio with rated fast crystal. Mounted frequency and edge feedback are not guaranteed."});
     if tree.get("upper_hz_if_slope_zero").is_some() {
+        let proof = &c["fitted_proof"];
+        let service = &proof["m07"];
+        require(
+            proof["schema"] == "InstalledClock/1" && c["limits"]["bus_hz"] == required,
+            "clock evidence or target",
+        )?;
+        if service["status"] == "FAIL" {
+            report["failures"]
+                .as_array_mut()
+                .ok_or("E_CLOCK failures")?
+                .push(json!("physical_service"));
+            report["status"] = json!("failed");
+        }
         report["scope"] = json!(
-            "Rated timing counters and bounded passive release. Physical service rate and fitted PVT are unverified."
+            "Rated timing counters and bounded passive release. See fitted_proof for installed electrical limits."
         );
+        report["hardware"] = proof["hardware"].clone();
         report["service"] = json!({"nominal_counter_hz":nominal,
-            "target_hz":required,"guaranteed_hz":null,
+            "target_hz":required,"guaranteed_hz":service["guaranteed_hz"],
             "settled_release_high_hz":tree["fast_hz"],"ideal_edge_high_hz":tree["upper_hz_if_slope_zero"],
-            "finite_edges_reach_target":tree["reaches_400k_with_finite_edges_in_model"],"status":"UNKNOWN"});
+            "finite_edges_reach_target":tree["reaches_400k_with_finite_edges_in_model"],"status":service["status"]});
     }
     Ok(report)
 }
@@ -479,12 +515,27 @@ fn evaluate_controller(
     for (_, _, _, _, candidate, evidence) in queue {
         let seed = supply::plan(t, &candidate, &original["intent"])
             .map_err(|e| format!("E_PROJECT plan {e}"))?;
-        for &deck in &stocks {
+        let variants = [
+            (Layout::Surface, Some(15)),
+            (Layout::Surface, Some(0)),
+            (Layout::Project, Some(0)),
+            (Layout::Project, None),
+        ];
+        for (mode, loss, deck) in variants
+            .into_iter()
+            .flat_map(|(mode, loss)| stocks.iter().map(move |&d| (mode, loss, d)))
+        {
             if start.elapsed().as_secs() >= lim.budget.time_s {
                 break;
             }
-            let q = traced(seed.clone(), deck).map_err(|e| format!("E_PROJECT laminate {e}"))?;
-            let mut d = match base(t, &candidate, &q, &lib) {
+            let mut q =
+                traced(seed.clone(), deck).map_err(|e| format!("E_PROJECT laminate {e}"))?;
+            let drill = loss.map(|um| drill::plan(deck, um)).transpose()?;
+            if let Some(ref window) = drill {
+                q["board"]["through_um"] = window["through_um"].clone();
+            }
+            attempts.push(json!({"stage":"mounting","stock":deck["entry"],"surface":mode==Layout::Surface,"drill":drill}));
+            let mut d = match base(t, &candidate, &q, &lib, mode, &evidence) {
                 Ok(d) if d["ok"] == true => d,
                 Ok(d) => {
                     attempts.push(json!({"stock":deck,"problem":d}));
@@ -494,6 +545,27 @@ fn evaluate_controller(
                     attempts.push(json!({"stock":deck,"error":e}));
                     continue;
                 }
+            };
+            if let Some(robust) = drill {
+                d["drill_design"] = robust;
+            }
+            let revised;
+            let evidence = if mode == Layout::Surface {
+                let next = smt_headers::rebind(&candidate, &d["substitution"])?;
+                revised = supply::cases(&next, original)?;
+                if revised["preferred_ratings"] != true {
+                    attempts.push(json!({"stage":"surface_ratings","checks":revised["checks"]}));
+                    continue;
+                }
+                d["header_design"] = d
+                    .as_object_mut()
+                    .unwrap()
+                    .remove("substitution")
+                    .ok_or("E_PROJECT missing header design")?;
+                d["header_design"].as_object_mut().unwrap().remove("board");
+                &revised
+            } else {
+                &evidence
             };
             let clock_delta = match apply_clock(&mut d, deck, &original["intent"], lim) {
                 Ok(change) => change,
@@ -511,7 +583,7 @@ fn evaluate_controller(
             d["regulation"] = evidence["regulation"].clone();
             d["physical"] = json!({"cases":evidence["cases"]});
             let mut tries = vec![];
-            let good = repair(&mut d, &lib, &evidence, &mut tries)
+            let good = repair(&mut d, &lib, evidence, &mut tries)
                 .map_err(|e| format!("E_PROJECT repair {e}"))?;
             let copper_trial = attempts.len();
             attempts.push(json!({"stage":"copper","clock":clock_delta,"stock":deck,"revision":d["key"],"ok":good,"trials":tries,"history":d["history"]}));

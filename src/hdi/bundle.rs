@@ -135,7 +135,7 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
     files.insert("source.json".into(), full["design"].to_string());
     files.insert("review.json".into(), review.to_string());
     if full["engine"] == "mcu_carrier" {
-        legend::legend(&b, &mut files)?;
+        legend::legend(&b, &mut files, &full["design"]["header_design"]["mating"])?;
     }
     let mut entries = Map::new();
     for (prefix, group) in [("", &files), ("cam/", &artwork)] {

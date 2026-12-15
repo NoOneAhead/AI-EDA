@@ -1,0 +1,341 @@
+{
+  "schema": "M20Vertical/1",
+  "units": "um",
+  "review": "2026-12-15",
+  "axes": "top_view_x_right_y_up",
+  "interfaces": {
+    "sources": {
+      "drawing": {
+        "url": "https://content.harwin.com/asset/58514218-c0a5-4d91-b39d-5a41b3e99943/DRG-00406-Technical-Drawing-Datasheet-M20-876-pdf.pdf",
+        "sha256": "aa2517cc5200de31f864be6a10f34f0ee20f24d19581c6a4157a6b964b2390ae",
+        "locator": "M20-876XXXX Sheet 2 of 2, Issue 22 (2017-08-01), change 20398. Active options, recommended PCB layout, Notes 2-3. Bag, -42 finish."
+      },
+      "spec": {
+        "url": "https://content.harwin.com/asset/92486137-0a45-4017-9b78-1edaa8709008/C001-C001XX-Component-Specification-M20-Series-2-54mm-pitch-PCB-connectors.pdf",
+        "sha256": "886a13d7e7e8d0b1546a685b321fdaeeca5a596eafe4769e2911d8af88fab403",
+        "locator": "C00120 issue 20 (2022-11-28), 2.2-2.5 pp2-3. Use individual drawing for header-specific limits."
+      }
+    },
+    "alternatives": {
+      "TSW-102-07-G-D": "M20-8760242",
+      "TSW-103-07-G-D": "M20-8760342"
+    },
+    "mount": "SMT_vertical_dual",
+    "component_envelope_basis": "Board-side guard. Width is maximum housing length, depth is maximum overall land span plus project mask expansion. Height conservatively rounded to even microns. Mated height excluded.",
+    "numbering": "No keyed pin or manufacturer pin numbers on drawing. Board-side convention in top view. Odd numbers on +Y row, pin 1 at minimum X. Physical contact coordinates refer to posts, electrical pad coordinates to tails.",
+    "dim_um": {
+      "general_plusminus": 150,
+      "insulator_width": 5000,
+      "insulator_height": 2540,
+      "insulator_length_per_column": 2540,
+      "insulator_length_plusminus": 350,
+      "mating_pitch": 2540,
+      "mating_pitch_plusminus": 50,
+      "mating_outer_pitch_plusminus": 200,
+      "mating_height": 5800,
+      "mating_height_plusminus": 200,
+      "post_width": 640,
+      "tail_center_standoff": 1270,
+      "tail_center_standoff_plusminus": 200,
+      "tail_span": 7200,
+      "tail_span_plusminus": 300,
+      "coplanarity_max": 100,
+      "land_width": 1000,
+      "land_width_plusminus": 50,
+      "land_length": 3150,
+      "land_length_plusminus": 50,
+      "land_pitch": 2540,
+      "land_pitch_plusminus": 50,
+      "land_outer_pitch_plusminus": 100,
+      "land_span": 8200,
+      "land_span_plusminus": 100
+    },
+    "project_only": {
+      "paste_ratio": 1,
+      "mask_expansion_um": 50,
+      "placement_tolerance_um": 50,
+      "courtyard_um": 200,
+      "stencil_um": 100
+    },
+    "unverified": [
+      "Actual energized subset, current distribution, dynamic heating and lifetime.",
+      "Reflow soak and placement process, mechanical retention, paired-board clearance.",
+      "Complete reroute, PI, thermal, fixture and manufacturing review."
+    ],
+    "insulation_basis": {
+      "drawing": "M20-876XXXX issue 22, sheet 2, Electrical, 500 megohms minimum for this SMT header.",
+      "series": "C00120 issue 20, p.2, sections 2 and 2.2. M20-PH means through-board pin headers. Other includes the SMT header and states 1000 megohms minimum.",
+      "selection": "Apply the lower of both published minima to the SMT header. Manufacturer clarification of the differing ratings is pending. No through-board classification is used."
+    }
+  },
+  "parts": {
+    "M20-8760242": {
+      "maker": "Harwin",
+      "origin": "center",
+      "package": "M20SMT2x2",
+      "functions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "roles": [
+        "passive",
+        "passive",
+        "passive",
+        "passive"
+      ],
+      "source": "https://content.harwin.com/asset/58514218-c0a5-4d91-b39d-5a41b3e99943/DRG-00406-Technical-Drawing-Datasheet-M20-876-pdf.pdf",
+      "source_sha256": "aa2517cc5200de31f864be6a10f34f0ee20f24d19581c6a4157a6b964b2390ae",
+      "locator": "M20-876XXXX Sheet 2 of 2, Issue 22 (2017-08-01), change 20398. Active options, recommended PCB layout, Notes 2-3. Bag, -42 finish.",
+      "npth_um": [],
+      "pth_um": [],
+      "pads_um": [
+        [
+          -1270,
+          2525,
+          1000,
+          3150
+        ],
+        [
+          -1270,
+          -2525,
+          1000,
+          3150
+        ],
+        [
+          1270,
+          2525,
+          1000,
+          3150
+        ],
+        [
+          1270,
+          -2525,
+          1000,
+          3150
+        ]
+      ],
+      "body_um": [
+        5430,
+        8400
+      ],
+      "height_um": 10556,
+      "mask_clearance_min_um": 50,
+      "mask_clearance_max_um": 50,
+      "parameters": {
+        "type": "connector",
+        "mount": "SMT",
+        "orientation": "vertical",
+        "pin1": "upper_left_board_convention",
+        "keyed": false,
+        "rows": 2,
+        "positions_per_row": 2,
+        "mating_pitch_um": 2540,
+        "mating_row_pitch_um": 2540,
+        "land_row_pitch_um": 5050,
+        "mating_post_centers_um": [
+          [
+            -1270,
+            1270
+          ],
+          [
+            -1270,
+            -1270
+          ],
+          [
+            1270,
+            1270
+          ],
+          [
+            1270,
+            -1270
+          ]
+        ],
+        "nominal_size_um": [
+          5080,
+          7200,
+          9930
+        ],
+        "mate_candidate": "M20-7870242",
+        "mate_page": "https://www.harwin.com/products/M20-7870242",
+        "source_page": "https://www.harwin.com/products/M20-8760242",
+        "finish": "selective gold on contacts, tin on tails over nickel",
+        "housing": "PA6T UL94V-0 black",
+        "contact": "brass",
+        "packaging": "bag",
+        "holes": false
+      },
+      "limits": {
+        "ta_c": [
+          -40,
+          105
+        ],
+        "per_contact_a_max": 3,
+        "rated_vac": 250,
+        "rated_vdc": 250,
+        "initial_mohm_max": 20,
+        "conditioned_mohm_max": 30,
+        "insulation_mohm_min": 500,
+        "contact_durability_operations": 300,
+        "coplanarity_max_um": 100,
+        "soldering_heat_c": 260,
+        "soldering_heat_max_s": 10,
+        "simultaneous_current_verified": false,
+        "verified_array_current_a": null,
+        "verified_temperature_rise_k": null,
+        "insulation_drawing_mohm_min": 500,
+        "insulation_series_other_mohm_min": 1000,
+        "insulation_conflict": true,
+        "insulation_basis": "lower_of_drawing_and_other"
+      },
+      "scope": "Candidate only. Solder pads and mating posts are separate. The mated stack and electrical load require evaluation."
+    },
+    "M20-8760342": {
+      "maker": "Harwin",
+      "origin": "center",
+      "package": "M20SMT2x3",
+      "functions": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6"
+      ],
+      "roles": [
+        "passive",
+        "passive",
+        "passive",
+        "passive",
+        "passive",
+        "passive"
+      ],
+      "source": "https://content.harwin.com/asset/58514218-c0a5-4d91-b39d-5a41b3e99943/DRG-00406-Technical-Drawing-Datasheet-M20-876-pdf.pdf",
+      "source_sha256": "aa2517cc5200de31f864be6a10f34f0ee20f24d19581c6a4157a6b964b2390ae",
+      "locator": "M20-876XXXX Sheet 2 of 2, Issue 22 (2017-08-01), change 20398. Active options, recommended PCB layout, Notes 2-3. Bag, -42 finish.",
+      "npth_um": [],
+      "pth_um": [],
+      "pads_um": [
+        [
+          -2540,
+          2525,
+          1000,
+          3150
+        ],
+        [
+          -2540,
+          -2525,
+          1000,
+          3150
+        ],
+        [
+          0,
+          2525,
+          1000,
+          3150
+        ],
+        [
+          0,
+          -2525,
+          1000,
+          3150
+        ],
+        [
+          2540,
+          2525,
+          1000,
+          3150
+        ],
+        [
+          2540,
+          -2525,
+          1000,
+          3150
+        ]
+      ],
+      "body_um": [
+        7970,
+        8400
+      ],
+      "height_um": 10556,
+      "mask_clearance_min_um": 50,
+      "mask_clearance_max_um": 50,
+      "parameters": {
+        "type": "connector",
+        "mount": "SMT",
+        "orientation": "vertical",
+        "pin1": "upper_left_board_convention",
+        "keyed": false,
+        "rows": 2,
+        "positions_per_row": 3,
+        "mating_pitch_um": 2540,
+        "mating_row_pitch_um": 2540,
+        "land_row_pitch_um": 5050,
+        "mating_post_centers_um": [
+          [
+            -2540,
+            1270
+          ],
+          [
+            -2540,
+            -1270
+          ],
+          [
+            0,
+            1270
+          ],
+          [
+            0,
+            -1270
+          ],
+          [
+            2540,
+            1270
+          ],
+          [
+            2540,
+            -1270
+          ]
+        ],
+        "nominal_size_um": [
+          7620,
+          7200,
+          9930
+        ],
+        "mate_candidate": "M20-7870342",
+        "mate_page": "https://www.harwin.com/products/M20-7870342",
+        "source_page": "https://www.harwin.com/products/M20-8760342",
+        "finish": "selective gold on contacts, tin on tails over nickel",
+        "housing": "PA6T UL94V-0 black",
+        "contact": "brass",
+        "packaging": "bag",
+        "holes": false
+      },
+      "limits": {
+        "ta_c": [
+          -40,
+          105
+        ],
+        "per_contact_a_max": 3,
+        "rated_vac": 250,
+        "rated_vdc": 250,
+        "initial_mohm_max": 20,
+        "conditioned_mohm_max": 30,
+        "insulation_mohm_min": 500,
+        "contact_durability_operations": 300,
+        "coplanarity_max_um": 100,
+        "soldering_heat_c": 260,
+        "soldering_heat_max_s": 10,
+        "simultaneous_current_verified": false,
+        "verified_array_current_a": null,
+        "verified_temperature_rise_k": null,
+        "insulation_drawing_mohm_min": 500,
+        "insulation_series_other_mohm_min": 1000,
+        "insulation_conflict": true,
+        "insulation_basis": "lower_of_drawing_and_other"
+      },
+      "scope": "Candidate only. Solder pads and mating posts are separate. The mated stack and electrical load require evaluation."
+    }
+  }
+}

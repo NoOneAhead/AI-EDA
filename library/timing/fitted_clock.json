@@ -1,0 +1,9 @@
+{
+  "schema": "ClockSources/1",
+  "rated": {
+    "timing_sha256": "6d6f6adbde7d3ff30c022b1b43c8d3ac53f01fc7f7aca84d7d00cb25e7310b9a",
+    "hse_sha256": "ae7d951ce97b7c900f7bf7574acf255402f4b03b0b2da5e24cc8e35cd127f85f",
+    "parent_sha256": "30e04d4b9f27dd31888d2693651683109d75f94e1c56b6d06188af13a3de60aa"
+  },
+  "reviewed": []
+}

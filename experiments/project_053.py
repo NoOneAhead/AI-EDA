@@ -279,6 +279,16 @@ def project(project, exe, root, *, generation=53):
     c = cold.run(project, exe, root / "cold")
     need(c["within_budget"] and c["repeated"], "budget or cold determinism")
     resolve(root, exe)
+    if generation >= 55:
+        from thermal_projection_055 import survey
+
+        diagnosis = survey(
+            root / "cold/initial/package",
+            root / "projections",
+            sha(exe),
+            execute_with=exe,
+        )
+        save(root / "projections/survey.json", diagnosis)
     return integrity(root, exe, generation=generation)
 
 

@@ -9,6 +9,7 @@ from copy import deepcopy
 from hashlib import sha256
 import json
 import math
+from clock_fitted_055 import audit as fitted_clock
 from pathlib import Path
 
 FAMILY = "STM32F072C8T6"
@@ -713,7 +714,7 @@ def match_values(actual, expected):
         need(actual == expected, "external port status")
 
 
-def compare_f0(d, rows, e):
+def counter_results(d, rows, e):
     t = d["timing"]
     c = t["contract"]
     tr = c["clock_tree"]
@@ -761,6 +762,8 @@ def compare_f0(d, rows, e):
                 min(z["margins_ns"].values()) < 0, "empty domain must report a failure"
             )
             continue
+        expected = set(result["best"]["margins_ns"]) - {"high", "low"}
+        need(set(z["margins_ns"]) == expected, "counter margin set")
         for k, v in result["best"].items():
             if k == "nominal_min_sync_hz":
                 k = "nominal_hz"
@@ -795,10 +798,6 @@ def compare_f0(d, rows, e):
     equal(d["signal_check"]["rate_margin_hz"], FMAX - sel["fast_hz"])
     service = d["signal_check"]["service"]
     need(
-        service["status"] == "UNKNOWN" and service["guaranteed_hz"] is None,
-        "service claim",
-    )
-    need(
         service["finite_edges_reach_target"]
         is sel["reaches_400k_with_finite_edges_in_model"],
         "finite rate",
@@ -807,11 +806,20 @@ def compare_f0(d, rows, e):
     equal(service["nominal_counter_hz"], sel["nominal_hz"])
     equal(service["settled_release_high_hz"], sel["fast_hz"])
     equal(service["ideal_edge_high_hz"], sel["upper_hz_if_slope_zero"])
+    return sel
+
+
+def compare_f0(d, rows, e):
+    sel = counter_results(d, rows, e)
+    verified = fitted_clock(d)
     return dict(
         model="synchronized",
-        physical_rate_confirmed=False,
+        physical_rate_confirmed=verified is not None
+        and verified["m07"]["status"] == "PASS",
         bound_if_settled_hz=sel["fast_hz"],
-        minimum_large_signal_gain=None,
+        minimum_large_signal_gain=verified["m06"]["minimum_large_signal_gain"]
+        if verified
+        else None,
     )
 
 
@@ -1049,7 +1057,11 @@ def inspect(d, books):
         center_constraint=loaded_bound(line, d["timing"]["contract"]["positive_ppm"]),
         substitution=proposal,
         clock_options=rows,
-        physical_service_hz=None,
+        physical_service_hz=(
+            d["signal_check"]["service"]["guaranteed_hz"]
+            if prior.get("physical_rate_confirmed")
+            else None
+        ),
         hardware="UNKNOWN",
         scope=[
             "F103 fixed ratio checked at rated CL; measured load and clock unavailable.",
@@ -1109,6 +1121,10 @@ def mutations(d, books, answer):
             "firmware"
         ] = "AF99"
         attempt("altered_mux", lambda: inspect(bad, books))
+        if "fitted_proof" in d["timing"]["contract"]:
+            from clock_fitted_055 import mutations as fitted_mutations
+
+            rejected.update(fitted_mutations(d))
         if answer["external_scl_record_present"]:
             bad = deepcopy(d)
             bad["timing"]["contract"]["clock_tree"]["selected"]["external_scl"][

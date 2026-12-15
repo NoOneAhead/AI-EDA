@@ -331,7 +331,7 @@ def audit(root, manifest, *, generation=53):
     cold, exe, q, pkg, idx, key, revision, d, src, stats = prepare(
         root, manifest, proof
     )
-    need(generation in (53, 54), "unsupported hardware generation")
+    need(generation in (53, 54, 55), "unsupported hardware generation")
     prior = generation - 1
     previous = read(f"output/v0.{prior}.0/project{prior}/contract.json")
     baseline = read("output/v0.52.0/project52/cold/cold.json")
@@ -390,10 +390,6 @@ def audit(root, manifest, *, generation=53):
     fab = proof("fabrication")
     win = proof("window")
     origin = proof("origin")
-    if generation >= 54:
-        from assurance_054 import manufacturing
-
-        manufacturing(pkg, fab, win)
     need(
         origin
         == origin_check.audit(
@@ -430,6 +426,14 @@ def audit(root, manifest, *, generation=53):
     margins = thermal(
         (root / manifest["heat"]).parent, proof("heat"), idx, src, trial, exe, routes
     )
+    thermal_proof = {}
+    reinforced = generation >= 54
+    if generation >= 55:
+        from thermal_gate_055 import verify as verify_heat
+
+        qualification = verify_heat(pkg, root / "heat", root / "exposure", exe)
+        reinforced = qualification["selection"] == "reinforced"
+        thermal_proof["spatial"] = qualification
     samples = []
     for pitch in (500, 400):
         dest = (root / manifest[str(pitch)]).parent
@@ -444,7 +448,7 @@ def audit(root, manifest, *, generation=53):
                 pitch,
                 routes,
                 trial,
-                reinforced=generation == 54,
+                reinforced=reinforced,
             )
         )
     import thermal_corner_053 as corner_check
@@ -465,7 +469,7 @@ def audit(root, manifest, *, generation=53):
         "load, partition or thermal evidence drift",
     )
     extra = {}
-    if generation == 54:
+    if reinforced:
         from reinforcement_054 import verify as verify_reinforcement
 
         extra["reinforcement"] = verify_reinforcement(pkg, src, trial, routes, exposure)
@@ -559,6 +563,14 @@ def audit(root, manifest, *, generation=53):
         == d["schematic"]["bom"],
         "incomplete component record",
     )
+    mating = {}
+    if generation >= 55 and src.get("header_design"):
+        from m20_pair_055 import study
+        from test_m20_pair_055 import challenges
+
+        fit = study(src)
+        need(fit["board"] == key and fit["qualified"] is False, "mating identity")
+        mating.update(mating=fit, mating_controls=challenges(src))
     gate(
         "M02",
         not pending,
@@ -567,6 +579,7 @@ def audit(root, manifest, *, generation=53):
         or cam["status"] != "consistent",
         "Independent ERC, PCB and package mapping with separate application ratings",
         cam=cam,
+        **mating,
         unresolved=pending,
         bom=origin["bom_sha256"],
         pins=stats["pins"],
@@ -574,7 +587,7 @@ def audit(root, manifest, *, generation=53):
     checks = src["supply_audit"]["checks"]
     upper = checks["actual_active_upper_ma"]
     demand = src["supply_audit"].get("demand")
-    if generation == 54:
+    if generation >= 54:
         need(demand is not None, "missing operating current ledger")
     if demand is not None:
         from mcu_demand_054 import verify as verify_demand
@@ -607,8 +620,25 @@ def audit(root, manifest, *, generation=53):
     negative = mutations(src, idx)
     positive = classify_controls(src, idx) if operating["ok"] else None
     bad_dc = any(x["rail_margin_mv"] < 0 or x["samples_min_uv"] < 0 for x in samples)
+    cleared = set()
+    if generation >= 55:
+        need(
+            demand is not None
+            and "accuracy" in src["supply_audit"]
+            and "accuracy_evidence" in loads,
+            "missing current-generation accuracy evidence",
+        )
+        cleared = set(loads["accuracy_evidence"]["cleared"])
+        need(
+            cleared <= {"ramp_and_sequence_unknown", "package_heat_partition_unknown"}
+            and (not cleared or loads["regulator_output_accuracy_verified"] is True),
+            "unjustified M04 clearance",
+        )
     corner = all(
-        x["independent_split_min_uv"] >= 0 and not x["unresolved"] for x in samples
+        x["independent_split_min_uv"] >= 0
+        and not (set(x["unresolved"]) - cleared)
+        and (generation < 55 or not x["conflicts"])
+        for x in samples
     )
     gate(
         "M04",
@@ -635,18 +665,26 @@ def audit(root, manifest, *, generation=53):
         classification_controls=positive,
         current_distribution_known=splits["actual_distribution_known"],
         operating_bound=splits["operating_bound"],
+        **({"accuracy": loads["accuracy_evidence"]} if generation >= 55 else {}),
     )
     gate(
         "M05",
         upper is not None
         and min(margins) >= 0
         and exposure["minimum_margin_k"] >= 0
-        and all(
-            read(root / "heat" / f"{n}.json").get("mesh_qualified") is True
-            for n in range(len(margins))
+        and (
+            thermal_proof["spatial"]["status"] == PASS
+            if generation >= 55
+            else all(
+                read(root / "heat" / f"{n}.json").get("mesh_qualified") is True
+                for n in range(len(margins))
+            )
         ),
-        operating["m05_negative"] or min(margins[:4]) < 0,
+        operating["m05_negative"]
+        or min(margins[:4]) < 0
+        or (generation >= 55 and thermal_proof["spatial"]["status"] == FAIL),
         "Peak injection, spatial refinement and additional contact or convection sensitivities",
+        **thermal_proof,
         case=trial["stress"],
         declared_minimum_k=operating["minima"]["thermal_margin_k"],
         first_four_margins_k=margins[:4],
@@ -657,12 +695,17 @@ def audit(root, manifest, *, generation=53):
             pair["conditional"]["delta_to_limit_k"] for pair in conditional["pairs"]
         ],
     )
+    from clock_fitted_055 import audit as fitted_clock
+
+    fitted = fitted_clock(src, required=generation >= 55)
     osc = line["load"]
     drive = osc["drive_limit_verified"]
     gain = clock["original"]["minimum_large_signal_gain"]
     gate(
         "M06",
-        osc["actual_hz"] is not None
+        fitted is not None
+        and fitted["m06"]["status"] == PASS
+        and osc["actual_hz"] is not None
         and drive is True
         and gain is not None
         and gain > 5,
@@ -714,7 +757,10 @@ def audit(root, manifest, *, generation=53):
     ]
     gate(
         "M07",
-        service_known and not required_clock,
+        fitted is not None
+        and fitted["m07"]["status"] == PASS
+        and service_known
+        and not required_clock,
         bool(signal["failures"])
         or min(rise, speed, tree["high_margin_ns"], tree["low_margin_ns"]) < 0
         or tree["nominal_hz"] != target,
@@ -728,7 +774,7 @@ def audit(root, manifest, *, generation=53):
     )
     contacts = io["contacts"]
     reference = {}
-    if generation == 54:
+    if generation >= 54:
         need(contacts["reference_difference_assumed_v"] == 0.05, "reference pressure")
         reference["signed_ground"] = [
             dict(pitch=x["grid_um"], **x["bias_return"]) for x in loads["dc"]
@@ -793,13 +839,33 @@ def audit(root, manifest, *, generation=53):
         and fab["counterexamples"],
         "manufacturing controls",
     )
+    artwork = {}
+    insufficient_ring = False
+    if generation >= 55 and "drill_design" in src:
+        profile = proof("mcu_factory")["profiles"]["artwork_target"]
+        tol_model = profile["hypotheses"]
+        target = src["drill_design"]
+        need(
+            tol_model
+            == dict(
+                position_axis_um=target["position_axis_um"],
+                tool_over_um=target["tool_plus_um"],
+                bore_error_um=target["finished_plus_um"],
+                pad_loss_per_edge_um=target["edge_loss_um"],
+            )
+            and profile["holes"] == len(process["drill_table"]),
+            "drill window not applied to the released copper",
+        )
+        insufficient_ring = profile["ring_and_bore_model"] != "WITHIN"
+        artwork.update(artwork_target=profile)
     gate(
         "M09",
         build["checked_nominal"]
         and window["nominal_design"] == PASS
         and not window["unresolved"],
-        bool(build["blockers"]) or not physical,
+        bool(build["blockers"]) or not physical or insufficient_ring,
         "Process and remaining fabrication tolerances",
+        **artwork,
         physical_bounds_met=physical,
         unverified=window["unresolved"],
         missing=build["missing_evidence"],
@@ -820,6 +886,12 @@ def audit(root, manifest, *, generation=53):
         and headers == mark["verified_headers"]
         and 0 < headers < len(marked)
     )
+    if generation >= 55:
+        from assembly_guard_055 import check_drawing
+
+        check_drawing(
+            (pkg / "assembly.svg").read_bytes(), d, read(pkg / "assembly.json")
+        )
     gate(
         "M10",
         correct,

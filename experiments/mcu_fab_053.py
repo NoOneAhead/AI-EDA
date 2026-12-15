@@ -4,9 +4,11 @@ Reference STM32F072x8 DS9826 Rev6, Figures 8, 13, 50; Tables 14-16,78.
 
 from collections import Counter
 import sys
+import mcu_smt_055 as smt
 import mcu_fab_052 as fab
 from mcu_fab_052 import oracle, nlist, check, read
 
+SMT_HEADERS = smt.MATCH
 MCU = "STM32F072C8T6"
 EXTENT = [9200, 9200, 1600]
 # Vishay 20035, F K EA. Preserve MPN identity even where lands coincide.
@@ -55,6 +57,8 @@ def lands():
 
 
 def package_frame(mpn):
+    if mpn in SMT_HEADERS:
+        return smt.frame(mpn)
     if mpn == MCU:
         return EXTENT, PINS, lands()
     if mpn in BOOT_OHM:
@@ -291,6 +295,28 @@ def family_contract(d):
             "E_F072_COMPONENT",
         )
 
+    from header_supply_055 import signal_only
+
+    # design.json deliberately excludes the edit trace. Reconstruct its
+    # contact partition, then cross-check that trace separately on source.
+    isolated = signal_only(d) if split and "supply_audit" in d else None
+
+    def reference(port, signal):
+        header = single(
+            (
+                pins
+                for k, pins in pin_tuples.items()
+                if SMT_HEADERS.get(bom[k], bom[k]) == oracle.TSW
+                and len(pins) == 4
+                and pins[2] == signal
+            ),
+            "E_F072_NETWORK",
+        )
+        is_nc = header[0] is None
+        check(not is_nc or split, "E_F072_NETWORK")
+        check(isolated is None or is_nc == (port in isolated), "E_F072_NETWORK")
+        return None if is_nc else "VCC"
+
     rails = "VEXT" if split else "VCC"
     ldo = matching(("VIN", "GND", "VIN", None, "VCC"), {oracle.LDO, "TPS7A2033PDBVR"})
     load = {m for m, v in fab.ALIAS.items() if v == oracle.K1} | {oracle.K1}
@@ -301,9 +327,9 @@ def family_contract(d):
         (ldo, ("VIN", "GND", "VIN", None, "VCC")),
         (oracle.TSW, ("VIN", "GND", rails, "GND")),
         (oracle.TSW6, ("VCC", "GND", "DEBUG_SWDIO", "DEBUG_SWCLK", "NRST", None)),
-        (oracle.TSW, ("VCC", "GND", "I2C1_SCL", "I2C1_SDA")),
-        (oracle.TSW, ("VCC", "GND", "UART1_TX", "UART1_RX")),
-        (oracle.TSW, ("VCC", "GND", "UART2_TX", "UART2_RX")),
+        (oracle.TSW, (reference("i2c1", "I2C1_SCL"), "GND", "I2C1_SCL", "I2C1_SDA")),
+        (oracle.TSW, (reference("uart1", "UART1_TX"), "GND", "UART1_TX", "UART1_RX")),
+        (oracle.TSW, (reference("uart2", "UART2_TX"), "GND", "UART2_TX", "UART2_RX")),
         (crystal, ("OSCIN", "OSCOUT")),
         (hse, ("OSCIN", "GND")),
         (hse, ("OSCOUT", "GND")),
@@ -340,7 +366,9 @@ def family_contract(d):
             )
         )
     other = Counter(
-        (bom[k], v) for k, v in pin_tuples.items() if k != chip and k not in caps
+        (SMT_HEADERS.get(bom[k], bom[k]), v)
+        for k, v in pin_tuples.items()
+        if k != chip and k not in caps
     )
     check(
         other == Counter(spec),
@@ -360,6 +388,58 @@ def extra_negatives(d, change, mutate, part):
 
     def edit(label, f, expected):
         change(label, mutate("design.json", f), expected)
+
+    for ref, mpn in d["schematic"]["bom"].items():
+        if mpn in SMT_HEADERS:
+            edit(
+                "smt_header_source",
+                lambda x: part(x, ref)["package"]["source"].update(ref="missing"),
+                "E_SMT_ORIGIN",
+            )
+            edit(
+                "smt_no_paste",
+                lambda x: part(x, ref)["package"]["lands"]["1"].update(
+                    paste_offsets=[]
+                ),
+                "E_LAND",
+            )
+            edit(
+                "smt_post_as_tail",
+                lambda x: part(x, ref)["package"]["sites"][0][3].__setitem__(1, 1270),
+                "E_SITE",
+            )
+
+            def wrong_post(a):
+                row = next(p for p in a["parts"] if p["id"] == ref)["pins"][0]
+                row["post_um"] = row["at"]
+
+            change("smt_tail_as_post", mutate("assembly.json", wrong_post), "E_POST")
+
+            def shift_post(v):
+                old = v["header_design"]["mating"][ref][0]
+                old["post_um"] = old["pad_um"]
+
+            change("smt_trace_stale", mutate("source.json", shift_post), "E_SMT_STALE")
+            change(
+                "fabrication_policy_relaxed",
+                mutate("cam/process.json", lambda x: x["policy"].update(ring=0)),
+                "E_PROCESS_POLICY",
+            )
+            change(
+                "fabrication_release_claim",
+                mutate("cam/process.json", lambda x: x.update(review_only=False)),
+                "E_PROCESS_PROMOTION",
+            )
+            for key in ("qualified", "measured", "production", "contacts_requalified"):
+                change(
+                    "smt_false_" + key,
+                    mutate(
+                        "source.json",
+                        lambda x, k=key: x["header_design"].update({k: True}),
+                    ),
+                    "E_SMT_EVIDENCE",
+                )
+            break
 
     def detach(x, index):
         pin = f"{chip}.{index}"
@@ -490,6 +570,48 @@ def extra_negatives(d, change, mutate, part):
                     "E_SITE",
                 )
                 break
+
+
+def postprocess(d, root, supplier, leads):
+    parts = d["board"]["parts"]
+    smt_set = {p["id"] for p in parts if p["mpn"] in SMT_HEADERS}
+    source = read(root["source.json"].read_bytes())
+    if "VEXT" in d["schematic"]["nets"]:
+        from header_supply_055 import signal_only
+
+        signal_only(source)
+        check(source["schematic"] == d["schematic"], "E_SUPPLY_SOURCE")
+    if not smt_set:
+        return
+    placed = {p["id"]: p for p in source["board"]["parts"]}
+    check(
+        all(placed.get(p["id"]) == p for p in parts if p["id"] in smt_set),
+        "E_HEADER_SOURCE",
+    )
+    smt.trace(source, parts)
+    check(
+        all(
+            source["header_design"].get(k) is False
+            for k in ("measured", "qualified", "production", "contacts_requalified")
+        ),
+        "E_SMT_EVIDENCE",
+    )
+    supplier["smt_headers"] = sorted(smt_set)
+    if not leads:
+        supplier["assumptions"] = {
+            k: v for k, v in supplier["assumptions"].items() if not k.startswith("Tsw_")
+        }
+        supplier["build"].pop("header_tail_beyond_max_board_ref_um", None)
+        supplier["assembly_constraints"] = [
+            "Reflow process requires independent review, maximum solder exposure 260 C for 10 s on these headers.",
+            "No PTH header bores. The signal and power vias remain subject to drilling and tenting checks.",
+        ]
+        supplier["unverified"] = [
+            s for s in supplier["unverified"] if not s.startswith("header post maximum")
+        ]
+    supplier["unverified"].append(
+        "SMT header wetting, mating envelope, coplanarity and retention"
+    )
 
 
 def select(package):

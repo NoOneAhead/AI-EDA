@@ -1,8 +1,16 @@
-# AI-EDA 0.54.0
+# AI-EDA 0.55.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.54.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.55.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.55 · 按接口选配电源、贴片排针与制造检查
+
+`dist/aieda.exe hdi examples/acceptance/hardware-project.json --out build/controller55` 从中文需求重建四层 MCU 候选。内核按端口功能选配电源与 NC，搜索焊盘出口并从加工窗口反推过孔焊环。独立复核装配图、Gerber 层角色、孔镀层和探针空间。
+
+同一修订在两次 Windows 冷启动中重现。首板的制造、装配与测试组通过软件复核，仍有七项证据不足，涉及工作电流、器件额定、热网格、晶体和外部接口。公开题端到端仍为 0/10。没有送厂、通电或实物认证。
+
+[运行与模型](docs/project-055.md) · [复验与限制](docs/validation-055.md) · [前版起点](docs/first-board-050.md)
 
 ## 0.54 · 供电端序、热路径与表层铜联合搜索
 

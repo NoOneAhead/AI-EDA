@@ -302,6 +302,9 @@ def reconstruct(src, reviewed):
 
 
 def verify(src):
+    from header_supply_055 import signal_only
+
+    signal_only(src)
     expected, rated, controller = reconstruct(src, trusted())
     p = src["supply_audit"]
     same(expected, p.get("demand"))

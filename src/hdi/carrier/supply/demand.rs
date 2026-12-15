@@ -45,6 +45,29 @@ fn applicable(row: &Value, kind: &str, mpn: &str, v: [f64; 2], t: [f64; 2]) -> O
     .then_some(limit)
 }
 
+// A header part number identifies a connector, not its external load.
+// Bind the application limit to the feed and *all* connected pin functions.
+fn matching_header(c: &Circuit, pad: &str, row: &Value) -> bool {
+    let Some((id, feed)) = pad.split_once('.') else {
+        return false;
+    };
+    let mut connections = Map::new();
+    for (net, pins) in &c.a.nets {
+        for p in pins {
+            if let Some((owner, n)) = p.split_once('.')
+                && owner == id
+                && connections.insert(n, net).is_some()
+            {
+                return false;
+            }
+        }
+    }
+    let key = json!({"feed":feed,"connections":connections});
+    row["interfaces"]
+        .as_array()
+        .is_some_and(|options| options.contains(&key))
+}
+
 #[derive(Default)]
 struct Budget {
     terms: Map<String, Value>,
@@ -166,7 +189,8 @@ pub(super) fn annotate(c: &Circuit, x: &mut Value, b: &Book, intent: &Value) -> 
         let mut part = Budget::default();
         let mut bound = |pad: &str, scope: &str, mpn: &str, t: [f64; 2]| -> Res<Option<f64>> {
             let row = &limits[scope][mpn];
-            let val = applicable(row, scope, mpn, if upstream { vin } else { [lo, hi] }, t);
+            let val = applicable(row, scope, mpn, if upstream { vin } else { [lo, hi] }, t)
+                .filter(|_| scope != TAP || matching_header(c, pad, row));
             part.add(
                 pad,
                 scope,

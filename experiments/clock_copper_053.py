@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 from shapely import LineString, Point, box, union_all
 from cam_022 import parse_gerber, trans
+from clock_fitted_055 import audit as fitted_clock
 from clock_feedback_053 import FAMILY, edges, equal, need, one, packet, read, sha
 
 # KEMET orderable C0G cases from the recorded source deck.
@@ -201,6 +202,8 @@ def loads(d, art):
     for v, w in zip(t["current"]["corner_pf"], selected["corner_pf"], strict=True):
         equal(v, w)
     anchor = [18 + 10 - c for c in reversed(selected["corner_pf"])]
+    proof = fitted_clock(d) if d["mux"]["mpn"] == FAMILY else None
+    envelope = proof["m06"] if proof else {}
     return dict(
         mpn=choice,
         branches=len(rows),
@@ -212,9 +215,9 @@ def loads(d, art):
         anchor_for_18pf_at_some_corner_pf=anchor,
         assumed_anchor_pf=10,
         plate_change_per_side_pf=delta,
-        actual_equivalent_pf=None,
-        actual_hz=None,
-        drive_limit_verified=None,
+        actual_equivalent_pf=envelope.get("load_pf"),
+        actual_hz=envelope.get("mounted_hz"),
+        drive_limit_verified=envelope.get("drive_limit_verified"),
         scope="Parallel plate change only, 10 pF equivalent stray assumed at 180 um. Independent 0-75 C component corners. Omits absolute stray, fringing, drive, pin capacitance and motional data. Neither startup nor operating frequency certified.",
     )
 

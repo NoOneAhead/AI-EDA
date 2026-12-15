@@ -455,6 +455,21 @@ def assess(source, saved, meshes=None):
         # The source-only pass lacks a copper solution. Only discharge
         # that diagnostic after validated, bound matrix replays.
         issues.remove("terminal_potentials_not_solved")
+    if "accuracy" in d["supply_audit"]:
+        from mcu_matrix_055 import assess as assess_accuracy
+
+        evidence = assess_accuracy(
+            d, digest, solved,
+            [json.loads((folder / "report.json").read_bytes()) for folder in saved],
+        )
+        cleared = evidence["accuracy_evidence"]["cleared"]
+        issues = [item for item in issues if item not in cleared]
+    else:
+        # Retain the archived result format. Legacy inputs have no authority.
+        evidence = dict(
+            mesh_convergence_established=False,
+            regulator_output_accuracy_verified=False,
+        )
     return dict(
         board=d["key"],
         source_sha256=digest,
@@ -469,8 +484,7 @@ def assess(source, saved, meshes=None):
         ),
         **({"load_unknown": demand["output_missing"]} if demand else {}),
         mixed_refinement=len({a["refine"] for a in solved}) > 1,
-        mesh_convergence_established=False,
-        regulator_output_accuracy_verified=False,
+        **evidence,
         evidence=dict(
             ti=TI + "#page=5",
             st=ST + "#page=56",

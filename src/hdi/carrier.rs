@@ -19,6 +19,7 @@ mod physical;
 mod pocket;
 pub(super) mod project;
 mod seams;
+mod smt_headers;
 mod supply;
 use bind::Circuit;
 
@@ -104,7 +105,14 @@ pub(super) fn recover(source: &Value, old: &Value, detail: bool) -> V {
 // Geometry is frozen before electrical scoring. A failed net raises its
 // priority for the next complete search; all wire dimensions are unchanged.
 fn layout(t: &Value, c: &Circuit, plan: &Value, lib: &Value, review: bool) -> V {
-    layout_policy(t, c, plan, lib, review, false)
+    layout_policy(
+        t,
+        c,
+        plan,
+        lib,
+        if review { Layout::Route } else { Layout::Place },
+        &Set::new(),
+    )
 }
 // A bypass land cut off by its own supply leg can be recovered by
 // rotating the two-terminal body. Use the actual pad map, and repeat
@@ -166,14 +174,23 @@ fn turn_blocked(b: &Board, c: &Circuit, missed: &Value, lib: &Value) -> Option<(
     }
     None
 }
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Layout {
+    Place,
+    Route,
+    Project,
+    Surface,
+}
+
 fn layout_policy(
     t: &Value,
     c: &Circuit,
     plan: &Value,
     lib: &Value,
-    review: bool,
-    diversify: bool,
+    mode: Layout,
+    priority: &Set<String>,
 ) -> V {
+    let diversify = matches!(mode, Layout::Project | Layout::Surface);
     let mut history = vec![];
     let mut best = None;
     let mut score = usize::MAX;
@@ -208,21 +225,46 @@ fn layout_policy(
                 continue;
             }
         };
-        if !review {
+        if mode == Layout::Place {
             return Ok(
                 json!({"ok":true,"board":p["board"],"alignment":p["alignment"],"history":history}),
             );
         }
+        let mut substitution = Value::Null;
+        if mode == Layout::Surface {
+            let b = Board::compile(parse(&p["board"])?, lib)?;
+            let next = smt_headers::propose(&b, &json!(c.bypass), &Value::Null, &Value::Null, lib)?;
+            if next["ok"] != true {
+                history.push(
+                    json!({"stage":"surface_placement","step":step,"beam":width,"reason":next}),
+                );
+                continue;
+            }
+            // Validate all aliases before spending any work on the router.
+            smt_headers::rebind(c, &next)?;
+            history.push(
+                json!({"stage":"surface_placement","step":step,"beam":width,"before":b.key,
+                "after":next["key"],"moves":next["moves"],"search":next["search"]}),
+            );
+            p["board"] = next["board"].clone();
+            substitution = next;
+        }
         let mut last = vec![];
         for attempt in 0..4 {
             let b = Board::compile(parse(&p["board"])?, lib)?;
-            let mut trial = match fanout::solve(&b, &c.bypass, false) {
+            let mut trial = match fanout::ordered(&b, &c.bypass, false, priority) {
                 Ok(r) => r,
                 Err(e) => {
                     history.push(json!({"step":step,"beam":width,"stage":"route","attempt":attempt,"error":e}));
                     break;
                 }
             };
+            if trial["reserved"].as_array().is_some_and(|a| !a.is_empty()) {
+                history.push(json!({"stage":"reserve_supply","reserved":trial["reserved"],"open":trial["open"],"expanded":trial["expanded"]}));
+                if trial["ok"] != true {
+                    trial = fanout::solve(&b, &c.bypass, false)?;
+                }
+            }
             let missed: Vec<String> = parse(&trial["open"])?;
             history.push(json!({"step":step,"beam":width,"alignment":p["alignment"],"attempt":attempt,
                 "board":b.key,"connected":trial["connected"],"failed":trial["missed"],
@@ -244,6 +286,9 @@ fn layout_policy(
                 trial["alignment"] = p["alignment"].clone();
                 if trial["ok"] == true {
                     trial["history"] = json!(history);
+                    if mode == Layout::Surface {
+                        trial["substitution"] = substitution;
+                    }
                     return Ok(trial);
                 }
                 best = Some(trial);

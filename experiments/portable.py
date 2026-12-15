@@ -224,6 +224,28 @@ def smoke(folder, version):
         else:
             assert search["before_sha256"]==key
         assert len(samples)==2 and all(x["minimum_uv"]>=0 and x["solver"]["residual_a"]<1e-7 for x in samples)
+    if version=="0.55.0":
+        supply=source["supply_audit"]
+        assert supply["accuracy"]["schema"]=="RailRating/1"
+        assert source["timing"]["contract"]["fitted_proof"]["binding"]["conditions"]["design_key"]==receipt["board"]
+        assert source["physical"]["all_screens_met"]==receipt["power"]["ok"]
+        assert trial["reinforcement"]["accepted"] and trial["reinforcement"]["final"]["board"]==receipt["board"]
+        headers=source["header_design"]
+        assert headers["ok"] and not any(headers[k] for k in ("contacts_requalified","qualified","measured","production"))
+        parts=json.loads((generated/"assembly.json").read_bytes())["parts"]
+        mounted={p["id"]:p for p in parts if p["header"]}
+        assert set(mounted)==set(headers["mating"]) and mounted
+        for ref,part in mounted.items():
+            pins=headers["mating"][ref]
+            assert part["mpn"]==headers["ratings"][ref]["mpn"] and pins
+            for pad,post in zip(part["pins"],pins,strict=True):
+                assert pad["at"]==post["pad_um"] and pad["post_um"]==post["post_um"] and pad["id"]==ref+"."+post["pin"]
+                unused=pad["id"] in source["schematic"]["nc"]
+                assert unused==(post["net"] is None)==(pad["net"]=="")
+                if not unused:
+                    assert pad["net"]==post["net"] and pad["id"] in source["schematic"]["nets"][pad["net"]]
+        drill=source["drill_design"]
+        assert drill["margin_um"]>=0 and drill["through_um"]==source["board"]["through_um"]
     if version=="0.54.0":
         assert (source["supply_audit"]["supply_groups"] and trial["reinforcement"]["accepted"]
                 and source["supply_audit"]["demand"]["schema"]=="RailDemand/1")

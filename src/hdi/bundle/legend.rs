@@ -11,7 +11,7 @@ fn esc(s: &str) -> String {
         .replace('\'', "&apos;")
 }
 
-pub(super) fn legend(b: &Board, files: &mut Files) -> Res<()> {
+pub(super) fn legend(b: &Board, files: &mut Files, mating: &Value) -> Res<()> {
     require(
         b.d.parts.iter().all(|p| !p.bottom),
         "top view cannot document back-side assembly",
@@ -35,9 +35,11 @@ pub(super) fn legend(b: &Board, files: &mut Files) -> Res<()> {
         require(!pins.is_empty(), "assembly without pins")?;
         pins.sort_by_key(|pin| pin.id[key.len()..].parse::<u32>().unwrap_or(u32::MAX));
         let ka = pins.iter().any(|v| v.name == "K") && pins.iter().any(|v| v.name == "A");
-        let header = pins
-            .iter()
-            .all(|v| v.land.as_ref().is_some_and(|land| land.pth_um.is_some()));
+        let posts = mating.get(&p.id).and_then(Value::as_array);
+        let header = posts.is_some()
+            || pins
+                .iter()
+                .all(|v| v.land.as_ref().is_some_and(|land| land.pth_um.is_some()));
         let Pt(x, y) = p.at.plus(pkg.body_offset.unwrap_or(Pt(0, 0)).rotate(p.rot));
         let Pt(mut w, mut h) = pkg.body;
         if p.rot % 180 == 90 {
@@ -93,7 +95,23 @@ pub(super) fn legend(b: &Board, files: &mut Files) -> Res<()> {
                     format!("{}   {}   {}", pin.id, if ka { mark } else { "" }, label),
                 ));
             }
-            mapped.push(json!({"id":pin.id,"at":pin.at,"net":pin.net,"mark":mark}));
+            let mut row = json!({"id":pin.id,"at":pin.at,"net":pin.net,"mark":mark});
+            if let Some(entries) = posts {
+                require(entries.len() == pkg.sites.len(), "mating population")?;
+                let m = entries
+                    .iter()
+                    .find(|v| v["pin"] == idx)
+                    .ok_or("E_PACKAGE missing post")?;
+                let post: Pt = parse(&m["post_um"])?;
+                require(
+                    m["pad_um"] == json!(pin.at)
+                        && m["net"] == json!(p.bind.get(idx))
+                        && m["name"] == pin.name,
+                    "stale mating post map",
+                )?;
+                row["post_um"] = json!(post);
+            }
+            mapped.push(row);
         }
         parts.push(json!({"id":p.id,"mpn":p.mpn,"at":p.at,"rotation":p.rot,
             "pins":mapped,"header":header,"polar":ka}));

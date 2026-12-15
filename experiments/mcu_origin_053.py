@@ -159,6 +159,65 @@ def selected_trial(r, d, s):
     )
 
 
+def clean_projection(p):
+    """A completed drawing may still be held. Require clean, full coverage here."""
+    project = p["design"]
+    sheet = p["schematic"]
+    review = sheet["review"]
+    projection = p["receipt"]["projection"]
+    check(
+        bool(sheet["pages"])
+        and project["status"] == "review_only"
+        and project["ok"] is True
+        and project["open"] == [],
+        "E_PROJECTION",
+    )
+    expected = dict(
+        ok=True,
+        status="schematic_review_only",
+        held=False,
+        route_state="no_cold_opens",
+        open_count=0,
+        open_sample=[],
+        conflict_count=0,
+        upstream_ok=True,
+        upstream_status=project["status"],
+        measured=False,
+        qualified=False,
+        electrical_pass=None,
+        coverage=dict(complete=True, net=None, part=None, path=None),
+        pages=len(sheet["pages"]),
+    )
+    details = dict(
+        held=False,
+        conflicts=[],
+        cold_open=[],
+        reported_open=[],
+        route_state="no_cold_opens",
+        measured=False,
+        qualified=False,
+    )
+    for actual, wanted in (
+        (projection, expected),
+        (review, details),
+        (
+            review["upstream"],
+            dict(
+                ok=True,
+                status=project["status"],
+                solution_ok=True,
+                solution_status=project["status"],
+            ),
+        ),
+        (sheet, dict(coverage=expected["coverage"])),
+    ):
+        check(
+            all(k in actual for k in wanted)
+            and digest({k: actual[k] for k in wanted}) == digest(wanted),
+            "E_PROJECTION",
+        )
+
+
 def provenance(p):
     r, d, s, q, u, a, m, t = (
         p[n]
@@ -250,6 +309,7 @@ def provenance(p):
         == [{"conditions": row["conditions"]} for row in s["physical"]["cases"]],
         "E_CONDITIONS",
     )
+    clean_projection(p)
     projection = r["projection"]
     check(
         deck_key(board)
@@ -489,6 +549,64 @@ def mutations(p):
         "E_LEGEND",
     )
     case("count", lambda x: x["receipt"]["projection"].update(nets=0), "E_COUNT")
+    tests = {
+        "projection": {
+            "ok": False,
+            "upstream_status": "failed",
+            "held": True,
+            "conflict_count": 1,
+            "open_count": 7,
+            "route_state": "invalid",
+            "upstream_ok": False,
+            "electrical_pass": True,
+            "qualified": True,
+            "measured": True,
+            "open_sample": ["mismatch"],
+            "coverage": {"complete": False},
+            "pages": 1234,
+            "status": "binding_conflict",
+        },
+        "mapping": {
+            "conflicts": [{"issue": "board_key_changed"}],
+            "held": True,
+            "cold_open": ["unmatched"],
+            "reported_open": ["unmatched"],
+            "route_state": "invalid",
+        },
+    }
+    for section, changes in tests.items():
+        for key, value in changes.items():
+
+            def change(x, name=section, field=key, replacement=value):
+                record = (
+                    x["receipt"]["projection"]
+                    if name == "projection"
+                    else x["schematic"]["review"]
+                )
+                record[field] = replacement
+
+            case(section + "." + key, change, "E_PROJECTION")
+    case(
+        "projection.incomplete",
+        lambda x: x["schematic"]["coverage"].update(complete=False),
+        "E_PROJECTION",
+    )
+    case(
+        "projection.solution_failed",
+        lambda x: x["schematic"]["review"]["upstream"].update(solution_ok=False),
+        "E_PROJECTION",
+    )
+    case(
+        "projection.boolean_count",
+        lambda x: x["receipt"]["projection"].update(open_count=False),
+        "E_PROJECTION",
+    )
+    case(
+        "projection.missing_scope",
+        lambda x: x["receipt"]["projection"].pop("electrical_pass"),
+        "E_PROJECTION",
+    )
+
     if p["source"].get("clock_change"):
         case(
             "old_clock",

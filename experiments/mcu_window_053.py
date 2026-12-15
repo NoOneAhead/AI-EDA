@@ -66,7 +66,7 @@ def audit(package, mutate=False):
         units="um",
         conditions=contract,
         process=dict(
-            window_assumptions=process.WINDOW,
+            window_assumptions=fixture.window_for(x, process.WINDOW),
             checks=windows,
             nominal_design="PASS" if ok else "UNKNOWN",
             additional_tolerance_screen="UNKNOWN"
@@ -77,7 +77,7 @@ def audit(package, mutate=False):
             mutations=process.mutation_suite(x) if mutate else {},
         ),
         probe=dict(
-            tolerance_window=fixture.WINDOW,
+            tolerance_window=fixture.window_for(x, fixture.WINDOW),
             coverage=result,
             m11="PASS" if covered else "UNKNOWN",
             mutations=fixture.mutations(x, supplemental) if mutate else {},

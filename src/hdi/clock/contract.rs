@@ -204,17 +204,6 @@ impl Screen<'_> {
                     "fast_hse_hz":f64::from(k.hse_hz)*(1.+span*1e-6)}))
                         .collect::<Vec<_>>()
                 );
-                summary["not_verified"] = json!([
-                    "mounted_load_and_frequency",
-                    "startup_and_drive",
-                    "physical_400khz_service",
-                    "absolute_tick_error",
-                    "remote_endpoint",
-                    "external_endpoint_leakage",
-                    "actual_fall_and_filter",
-                    "protocol_timing",
-                    "hardware"
-                ]);
                 return Ok(summary);
             }
             summary["crystals"] = json!(

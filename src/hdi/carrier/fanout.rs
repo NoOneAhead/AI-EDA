@@ -196,6 +196,15 @@ impl Router<'_> {
 }
 
 pub(super) fn solve(b: &Board, bypass: &[(String, String, i32, i32)], rear: bool) -> V {
+    ordered(b, bypass, rear, &Set::new())
+}
+
+pub(super) fn ordered(
+    b: &Board,
+    bypass: &[(String, String, i32, i32)],
+    rear: bool,
+    priority: &Set<String>,
+) -> V {
     let mut router = Router {
         w: World::new(b)?,
         counts: Map::new(),
@@ -262,6 +271,38 @@ pub(super) fn solve(b: &Board, bypass: &[(String, String, i32, i32)], rear: bool
             clocks.push(json!({"net":net,"ok":top && length<=16000,"top":top,"length_um":length}));
         }
     }
+    // Reserve a straight outlet across the higher-voltage land before
+    // attaching plane stubs. This is a routing obstacle only. Neither the
+    // copper graph nor connectivity checks may count a reservation.
+    let mut reserved = Vec::new();
+    for pin in priority {
+        let p = &b.pins[find(pin)?];
+        if !linked.contains(&find(pin)?) || b.plane(&p.net).is_none() {
+            continue;
+        }
+        let Some(axis) = dominator::leads(&router.copper[&p.net], p.at) else {
+            continue;
+        };
+        for n in 1..=18 {
+            let x = b.d.grid * n;
+            let at = p.at.plus(Pt(axis.0 * x, axis.1 * x));
+            let hole = b.via(at, None);
+            if router.w.drill(&p.net, &hole)
+                && router
+                    .w
+                    .clear(&p.net, Shape::stroke(p.at, at, b.width(&p.net)), 1)
+            {
+                router.w.insert(&Run {
+                    net: p.net.clone(),
+                    lines: vec![(p.at, at, 1)],
+                    vias: vec![hole],
+                    ..Run::default()
+                })?;
+                reserved.push(json!({"pin":pin,"to":at,"axis":axis}));
+                break;
+            }
+        }
+    }
     for phase in [false, true] {
         if phase == rear {
             let mut plane: Vec<_> = b
@@ -290,7 +331,7 @@ pub(super) fn solve(b: &Board, bypass: &[(String, String, i32, i32)], rear: bool
         && router.missed.is_empty();
     Ok(
         json!({"ok":ok,"connected":b.nets.len()-open.len(),"open":open,"missed":router.missed,
-        "expanded":350000-router.remain,"counts":router.counts,"routes":runs,"bypass":rows,"clock":clocks}),
+        "expanded":350000-router.remain,"counts":router.counts,"reserved":reserved,"routes":runs,"bypass":rows,"clock":clocks}),
     )
 }
 

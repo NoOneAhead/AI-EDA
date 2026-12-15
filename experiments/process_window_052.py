@@ -14,11 +14,50 @@ from fixture_window_052 import (
     read,
     check,
     WINDOW as FIXTURE_WINDOW,
+    window_for,
 )
 
 WINDOW = dict(
     FIXTURE_WINDOW, stencil_um=100, stencil_thickness_error_um=10, min_area_ratio=0.66
 )
+
+
+def project_drill(profile, src):
+    """Reconstruct the requested tolerance-driven land. The laminate record stays immutable."""
+    nominal = profile["through_um"]
+    if "drill_design" not in src:
+        return nominal
+    d = src["drill_design"]
+    tool, bore, land = nominal
+    check(
+        0 < bore < tool < land
+        and type(d.get("edge_loss_um")) is int
+        and d["edge_loss_um"] in (0, 15),
+        "E_DRILL_TARGET",
+    )
+    edge = d["edge_loss_um"]
+    size = max(tool + 75, bore + 76)
+    shift = math.hypot(50, 50)
+    least = size + 2 * (50 + edge) + math.ceil(2 * shift)
+    chosen = max(land, 10 * math.ceil(least / 10))
+    check(
+        d["minimum_um"] == least
+        and d["position_axis_um"] == 50
+        and d["tool_plus_um"] == 75
+        and d["finished_plus_um"] == 76
+        and d["ring_um"] == 50
+        and d["from_um"] == nominal
+        and d["through_um"] == [tool, bore, chosen],
+        "E_DRILL_TARGET",
+    )
+    for key, r in (("margin_um", chosen), ("before_margin_um", land)):
+        check(
+            math.isclose(
+                d[key], (r - size) / 2 - shift - 50 - edge, rel_tol=0, abs_tol=1e-9
+            ),
+            "E_DRILL_CLAIM",
+        )
+    return d["through_um"]
 
 
 def process(x, w):
@@ -41,16 +80,59 @@ def process(x, w):
         and f["build"]["catalog"] == "APTPCB-4L-" + str(profile["entry"]).zfill(2)
         and b["copper"] == profile["copper_um"] == spec["copper_um"]
         and b["dielectric"] == profile["dielectric_um"] == spec["dielectric_um"]
-        and b["through_um"] == profile["through_um"]
+        and b["through_um"] == project_drill(profile, src)
         and src["board"] == d["board"]
         and src["routes"] == d["routes"],
         "E_LAMINATE_BINDING",
     )
+    w = window_for(x, w)
+    policy = rb.reference("library/hdi/parts23.json")["ML23"]
+    check(
+        spec.get("process") == b.get("process") == "ML23"
+        and spec.get("policy") == policy
+        and spec.get("review_only") is True
+        and spec["policy"]["evidence"]["qualified"] is False,
+        "E_POLICY",
+    )
+    drilled = spec["drill_table"]
+    per_row = spec.get("mechanical_finish")
+    mask_by_table = (
+        isinstance(per_row, dict)
+        and per_row.get("routed_through") == "tented_both_sides"
+        and per_row.get("component_lead") == "plated_open"
+        and per_row.get("qualified") is False
+        and spec.get("mechanical") == "see mechanical_finish and drill_table"
+        and spec["sequence"]
+        == "inner layers / lamination / mechanical / plating / mask per drill_table / ENIG"
+        and all(
+            r.get("finish")
+            == ("plated_open" if r.get("component_terminal") else "tented_both_sides")
+            for r in drilled
+        )
+    )
+    mask_by_default = (
+        "mechanical_finish" not in spec
+        and spec.get("mechanical") == "tented both sides"
+        and spec["sequence"]
+        == "inner layers / lamination / mechanical / plating / tent / ENIG"
+        and all(
+            "component_terminal" not in r and "assembly" not in r and "finish" not in r
+            for r in drilled
+        )
+    )
     check(
         common["solder_mask"] == "both"
         and common["finish"] == "ENIG"
-        and spec["sequence"].endswith("mask per drill_table / ENIG")
-        and common["outline"] == "rect",
+        and common["outline"] == "rect"
+        and drilled
+        and all(
+            r["hole"]["drill"] == "through"
+            and not r["hole"]["filled"]
+            and not r["hole"]["capped"]
+            and not r["hole"]["vip"]
+            for r in drilled
+        )
+        and (mask_by_table or mask_by_default),
         "E_FINISH",
     )
     check(
@@ -107,23 +189,45 @@ def process(x, w):
     aspect_limit = min(spec["policy"]["aspect_milli"] / 1000, 10)
     nominal_thickness = f["build"]["finished_nominal_um"]
     high = nominal_thickness + max(100, nominal_thickness * 0.10)
-    delta = w["bore_diameter_um"]
+    bore_delta = w["bore_diameter_um"]
+    tool_delta = w.get("tool_diameter_um", bore_delta)
     shift = w["hole_axis_um"] * math.sqrt(2)
     mask_shift = w["mask_axis_um"] * math.sqrt(2)
     check(
-        cu["min_tent_clear_um"] >= shift + mask_shift + delta / 2
-        and cu["hole_gap_um"] >= spec["policy"]["hole_gap"] + delta + 2 * shift
-        and cu["min_drill_foreign_clear_um"] >= shift + delta / 2 + b["gap"],
+        cu["min_tent_clear_um"] >= shift + mask_shift + tool_delta / 2
+        and cu["hole_gap_um"] >= spec["policy"]["hole_gap"] + tool_delta + 2 * shift
+        and cu["min_drill_foreign_clear_um"] >= shift + tool_delta / 2 + b["gap"],
         "E_DRILL_WINDOW",
     )
     limits = []
     header_fit = []
     pitch = 2540
+    expected_pth = set()
+    surface = src.get("header_design", {}).get("mating", {})
+    mounted = set()
     for p in x["assembly"]["parts"]:
         if p["header"]:
             # Check grid, pair spacing and numbering against actual artwork.
             check(len(p["pins"]) >= 2 and len(p["pins"]) % 2 == 0, "E_HEADER_FRAME")
-            pins = {i["id"]: i["at"] for i in p["pins"]}
+            if p["id"] in surface:
+                mounted.add(p["id"])
+                posts = {p["id"] + "." + r["pin"]: r for r in surface[p["id"]]}
+                check(
+                    len(posts) == len(p["pins"])
+                    and all(
+                        i["id"] in posts
+                        and i.get("post_um") == posts[i["id"]]["post_um"]
+                        and i["at"] == posts[i["id"]]["pad_um"]
+                        and (posts[i["id"]]["net"] or "") == i["net"]
+                        for i in p["pins"]
+                    ),
+                    "E_MATING_POST",
+                )
+                pins = {i["id"]: i["post_um"] for i in p["pins"]}
+            else:
+                check(all("post_um" not in i for i in p["pins"]), "E_HEADER_FRAME")
+                pins = {i["id"]: i["at"] for i in p["pins"]}
+                expected_pth.update(pins)
             first = pins[p["id"] + ".1"]
             for j in range(len(pins)):
                 dx, dy = nominal.oracle.dt.turn(
@@ -136,7 +240,7 @@ def process(x, w):
                 )
     for row in spec["drill_table"]:
         h = row["hole"]
-        low = h["finished"] - delta
+        low = h["finished"] - bore_delta
         check(
             low >= max(150, 1000 * common["min_finished_via_mm"])
             and high / low <= aspect_limit,
@@ -155,9 +259,9 @@ def process(x, w):
                 aspect_high=high / low,
                 nominal_tool_ring_um=tool_ring,
                 shifted_tool_ring_um=retained,
-                shifted_max_bore_ring_um=(h["land"] - h["finished"] - delta) / 2
+                shifted_max_bore_ring_um=(h["land"] - h["finished"] - bore_delta) / 2
                 - shift,
-                shifted_enlarged_tool_ring_um=retained - delta / 2,
+                shifted_enlarged_tool_ring_um=retained - tool_delta / 2,
             )
         )
         if row.get("component_terminal"):
@@ -172,7 +276,28 @@ def process(x, w):
                     plus_hole_position_um=(low - 640 * math.sqrt(2)) / 2 - shift,
                 )
             )
-    check(len(header_fit) == fab["copper"]["header_holes"] > 0, "E_HEADER_CENSUS")
+    holes = {
+        h["component_terminal"]
+        for h in spec["drill_table"]
+        if h.get("component_terminal")
+    }
+    check(
+        mounted == set(surface)
+        and (mounted or expected_pth)
+        and len(header_fit) == len(holes) == fab["copper"]["header_holes"]
+        and holes == expected_pth,
+        "E_HEADER_CENSUS",
+    )
+    if "drill_design" in src:
+        check(
+            all(
+                [h["hole"][key] for key in ("tool", "finished", "land")]
+                == b["through_um"]
+                for h in spec["drill_table"]
+                if not h.get("component_terminal")
+            ),
+            "E_DRILL_FAMILY",
+        )
     stencil = []
     for i in (1, n):
         for dark, shape, width, height, at, to in x["parsed"][f"Paste{i}"]:
@@ -196,7 +321,7 @@ def process(x, w):
     gaps = list(f["missing_evidence"])
     if cavities:
         gaps.append("ENCLOSED_SAME_NET_CAVITY")
-    if min(row["plus_hole_position_um"] for row in header_fit) < 0:
+    if header_fit and min(row["plus_hole_position_um"] for row in header_fit) < 0:
         gaps.append("HEADER_TOLERANCE_AND_COMPLIANCE")
     if any(row["relative_to_larger_pct"] > 15 for row in paired):
         gaps.append("COPPER_BALANCE_DENOMINATOR")
@@ -205,7 +330,27 @@ def process(x, w):
         < spec["policy"]["ring"]
     ):
         gaps.append("DRILL_OVERSIZE_VS_FINISHED_BORE")
+    design_summary = {}
+    if "drill_design" in src:
+        target = src["drill_design"]
+        edge_loss = target["edge_loss_um"]
+        retained = (
+            min(
+                min(r["shifted_enlarged_tool_ring_um"], r["shifted_max_bore_ring_um"])
+                for r in limits
+            )
+            - edge_loss
+        )
+        check(retained >= spec["policy"]["ring"], "E_RETAINED_RING")
+        design_summary["drill_target"] = dict(
+            tool_diameter_um=tool_delta,
+            finished_diameter_um=bore_delta,
+            pad_edge_loss_um=edge_loss,
+            minimum_retained_ring_um=retained,
+            margin_um=retained - spec["policy"]["ring"],
+        )
     return dict(
+        **design_summary,
         stack=profile,
         verified_catalog=f["build"]["catalog"],
         nominal=f["checked_nominal"],
@@ -213,7 +358,7 @@ def process(x, w):
         minimum_tent_to_mask_um=cu["min_tent_clear_um"]
         - shift
         - mask_shift
-        - delta / 2,
+        - tool_delta / 2,
         edge_cu_after_outline_um=cu["min_edge_um"] - w["outline_um"],
         cavities=cavities,
         missing=gaps,
@@ -327,7 +472,14 @@ def mutation_suite(x):
 
     def shortened_pitch(y):
         p = next(p for p in y["assembly"]["parts"] if p["header"])
-        p["pins"][1]["at"][0] += 1
+        pad = p["pins"][1]
+        if "post_um" in pad:
+            pad["post_um"][0] += 1
+            y["source"]["header_design"]["mating"][p["id"]][1]["post_um"] = list(
+                pad["post_um"]
+            )
+        else:
+            pad["at"][0] += 1
 
     def reverse_led(y):
         pin = next(k for k, v in y["fab"]["parts"]["marks"].items() if v == "K")
@@ -396,13 +548,95 @@ def mutation_suite(x):
         "E_RING",
         lambda y: y["process"]["drill_table"][0]["hole"].update(land=400),
     )
-    reject(
-        "wrong_header_hole",
-        "E_HEADER_PAT",
-        lambda y: next(
-            r for r in y["process"]["drill_table"] if r.get("component_terminal")
-        )["hole"].update(finished=1000),
-    )
+    if any(h.get("component_terminal") for h in x["process"]["drill_table"]):
+        reject(
+            "wrong_header_hole",
+            "E_HEADER_PAT",
+            lambda y: next(
+                r for r in y["process"]["drill_table"] if r.get("component_terminal")
+            )["hole"].update(finished=1000),
+        )
+    else:
+        reject(
+            "fake_header_drill",
+            "E_FINISH",
+            lambda y: y["process"]["drill_table"][0].update(component_terminal="X1.1"),
+        )
+        reject(
+            "wrong_mating_position",
+            "E_MATING_POST",
+            lambda y: next(p for p in y["assembly"]["parts"] if p["header"])["pins"][
+                0
+            ].update(post_um=[0, 0]),
+        )
+    if "drill_design" in x["source"]:
+        reject(
+            "wrong_tool_limit",
+            "E_DRILL_TARGET",
+            lambda y: y["source"]["drill_design"].update(tool_plus_um=76),
+        )
+        reject(
+            "understated_bore",
+            "E_DRILL_TARGET",
+            lambda y: y["source"]["drill_design"].update(finished_plus_um=75),
+        )
+        reject(
+            "weaken_ring", "E_POLICY", lambda y: y["process"]["policy"].update(ring=0)
+        )
+        reject(
+            "release_claim",
+            "E_POLICY",
+            lambda y: y["process"].update(review_only=False),
+        )
+        reject(
+            "untented_via",
+            "E_FINISH",
+            lambda y: next(
+                r
+                for r in y["process"]["drill_table"]
+                if not r.get("component_terminal")
+            ).update(finish="plated_open"),
+        )
+        if "mechanical_finish" not in x["process"]:
+            # A blanket intermediate process must not mask a row override.
+            reject(
+                "conflicting_header",
+                "E_FINISH",
+                lambda y: y["process"].update(
+                    mechanical_finish={"routed_through": "plated_open"}
+                ),
+            )
+
+            def fake_table(y):
+                table = y["process"]
+                table.update(
+                    mechanical="see mechanical_finish and drill_table",
+                    mechanical_finish=dict(
+                        routed_through="tented_both_sides",
+                        component_lead="plated_open",
+                        qualified=False,
+                    ),
+                    sequence=table["sequence"].replace(
+                        "/ tent /", "/ mask per drill_table /"
+                    ),
+                )
+                for row in table["drill_table"]:
+                    row["finish"] = "tented_both_sides"
+                table["drill_table"][0].update(
+                    component_terminal="X1.1", assembly="lead", finish="plated_open"
+                )
+
+            reject("header_in_wrong_bore", "E_HEADER_PAT", fake_table)
+        reject(
+            "wrong_land_size",
+            "E_DRILL_TARGET",
+            lambda y: y["source"]["drill_design"].update(minimum_um=0),
+        )
+        reject(
+            "false_ring_margin",
+            "E_DRILL_CLAIM",
+            lambda y: y["source"]["drill_design"].update(margin_um=1000),
+        )
     reject(
         "imbalance",
         "E_COPPER_BALANCE",
@@ -435,7 +669,7 @@ def audit(package, mutate=False):
         receipt_sha256=x["fab"]["package_sha256"],
         method_sha256=sha(Path(__file__).read_bytes()),
         units="um",
-        window_assumptions=WINDOW,
+        window_assumptions=window_for(x, WINDOW),
         conditions=contract,
         checks=window,
         nominal_design="PASS"

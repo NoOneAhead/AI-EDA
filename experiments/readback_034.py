@@ -7,6 +7,7 @@ import io
 import itertools
 import json
 import math
+import re
 import tempfile
 import warnings
 from collections import Counter, defaultdict
@@ -189,13 +190,79 @@ def um(x):
     return round(n)
 
 
+def _file_role(files, name, text, parsed):
+    """ML23 uses positive copper/paste and plots solder mask *openings*.
+    Old exports have no TF attributes. Never let explicit CAM metadata
+    contradict the layer or plated span established by the ML23 file set.
+    """
+    drill = name.endswith(".drl")
+    if drill:
+        # Gerbonara captures TYPE before a tool definition, but can miss
+        # plating comments at selection time or on a later overwritten tool.
+        check(
+            not re.search(r"(?i);[^\r\n]*\b(?:NPTH|NON[ _-]?PLATED|OPTIONAL)\b", text)
+            and all(
+                kind.strip().upper() == "PLATED"
+                for kind in re.findall(r"(?im);\s*TYPE\s*=\s*([^\r\n]*)", text)
+            ),
+            "E_PTH_PLATING",
+            name,
+        )
+    else:
+        text = text.replace("\r", "").replace("\n", "")
+    # Check *all* declarations, including G04 #@! and Excellon comments.
+    # Gerbonara exposes only the last value of a repeated TF attribute.
+    attrs = [
+        (key, tuple(t.strip() for t in value.split(",")))
+        for key, value in re.findall(
+            r"(?i)TF(\.FileFunction|\.FilePolarity)\s*,([^*%\r\n;]*)", text
+        )
+    ]
+    attrs.extend(getattr(parsed, "file_attrs", {}).items())
+    if not attrs:
+        return
+    n = 4 if "L4.gbr" in files or "PTH_L1-L4.drl" in files else 2
+    roles = {
+        f"PTH_L1-L{n}.drl": ("Plated", "1", str(n), "PTH"),
+        "Outline.gbr": ("Profile", "NP"),
+    }
+    for layer in range(1, n + 1):
+        side = "Top" if layer == 1 else "Bot" if layer == n else "Inr"
+        roles[f"L{layer}.gbr"] = ("Copper", f"L{layer}", side)
+        if layer in (1, n):
+            roles[f"Mask{layer}.gbr"] = ("Soldermask", side)
+            roles[f"Paste{layer}.gbr"] = ("Paste", side)
+    for key, value in attrs:
+        if key.casefold() == ".filepolarity":
+            polarity = "Negative" if name.startswith("Mask") else "Positive"
+            check(value == (polarity,), "E_CAM_POLARITY", name)
+        elif key.casefold() == ".filefunction":
+            expected = roles.get(name)
+            suffix = ("Drill",) if drill else ("Signal", "Plane", "Mixed")
+            check(
+                expected is not None
+                and (
+                    value == expected
+                    or (
+                        (drill or name.startswith("L"))
+                        and value[:-1] == expected
+                        and value[-1] in suffix
+                    )
+                ),
+                "E_CAM_ROLE",
+                name,
+            )
+
+
 def signals(files, name):
     """Read the supported positive-image, metric Gerber and Excellon subset."""
     parser = gb.ExcellonFile if name.endswith(".drl") else gb.GerberFile
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        records = parser.from_string(files[name].decode("ascii"), filename=name).objects
-    for obj in records:
+        text = files[name].decode("ascii")
+        parsed = parser.from_string(text, filename=name)
+    _file_role(files, name, text, parsed)
+    for obj in parsed.objects:
         check(
             isinstance(obj, (Flash, Line))
             and obj.unit == gb.MM
@@ -204,6 +271,8 @@ def signals(files, name):
             name,
         )
         tool = obj.aperture
+        if isinstance(tool, ExcellonTool):
+            check(tool.plated is not False, "E_PTH_PLATING", name)
         check(not getattr(tool, "hole_dia", None), "E_APERTURE_HOLE")
         if isinstance(tool, RectangleAperture):
             check(isinstance(obj, Flash), "E_RECT", name)

@@ -10,7 +10,7 @@ import sys
 from copy import deepcopy
 from pathlib import Path
 
-sys.path.insert(0, str(Path("experiments").resolve()))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mcu_fab_052 as nominal
 import readback_034 as rb
 from readback_034 import check, read, sha
@@ -35,6 +35,31 @@ WINDOW = dict(
     max_sway_deg=2,
     aperture_edge_error_um=10,
 )
+
+
+def window_for(x, w):
+    """Historical projects used one 75 um envelope. A new artwork target
+    carries *diameter* limits for two distinct manufacturing operations."""
+    source = x["source"]
+    if "drill_design" not in source:
+        return w
+    target = source["drill_design"]
+    check(
+        isinstance(target, dict)
+        and target.get("position_axis_um") == w["hole_axis_um"] == 50
+        and target.get("tool_plus_um") == 75
+        and target.get("finished_plus_um") == 76
+        and (
+            "tool_diameter_um" not in w
+            or (w["tool_diameter_um"] == 75 and w["bore_diameter_um"] == 76)
+        ),
+        "E_DRILL_TOLERANCE",
+    )
+    return dict(
+        w,
+        tool_diameter_um=target["tool_plus_um"],
+        bore_diameter_um=target["finished_plus_um"],
+    )
 
 
 def linked(package):
@@ -140,6 +165,8 @@ def rect_distance(at, center, half):
 
 
 def fixture(x, w):
+    w = window_for(x, w)
+    tool_delta = w.get("tool_diameter_um", w["bore_diameter_um"])
     g, headers, contacts = domains(x)
     b = x["design"]["board"]
     q = x["design"]["fixture"]
@@ -206,7 +233,7 @@ def fixture(x, w):
             # at exit. Reserve its full swept disc for the specified tail.
             bore = (h["finished"] + w["bore_diameter_um"]) / 2
             dist = math.dist(a, h["at"]) - hole_err - radius
-            metrics[f"drill/{j}"] = dist - (h["tool"] + w["bore_diameter_um"]) / 2
+            metrics[f"drill/{j}"] = dist - (h["tool"] + tool_delta) / 2
             if i == face and hole.get("component_terminal"):
                 metrics["tail/" + hole["component_terminal"]] = (
                     dist
@@ -351,13 +378,41 @@ def mutations(x, supplemental=None):
             else:
                 raise ValueError("E_TEST_TAIL_SEED")
         lead = next(
-            r for r in data["process"]["drill_table"] if r.get("component_terminal")
+            (r for r in data["process"]["drill_table"] if r.get("component_terminal")),
+            None,
         )
+        if lead is None:
+            lead = deepcopy(data["process"]["drill_table"][0])
+            lead["component_terminal"] = "X1.1"
+            # A routed via has no tail. Inject an actual reference header
+            # bore into this throwaway fixture, not a narrower via bore.
+            lead["hole"].update(tool=1060, finished=1020, land=1800)
+            lead.update(finish="plated_open", assembly="lead", annulus_um=370)
+            data["process"]["drill_table"].append(lead)
+            if supplemental is not None:
+                supplemental.append(
+                    dict(
+                        test="injected_tail",
+                        net=c["net"],
+                        scope="Negative control only. No solder tails on the submitted assembly.",
+                    )
+                )
         lead["hole"]["at"] = [c["at"][0] + 1600, c["at"][1]]
 
     def shift_drill(data):
         data["process"]["drill_table"][0]["hole"]["at"] = point(data, True)["at"]
 
+    if "drill_design" in x["source"]:
+        reject(
+            "tool_vs_bore",
+            "E_DRILL_TOLERANCE",
+            lambda y: y["source"]["drill_design"].update(tool_plus_um=76),
+        )
+        reject(
+            "understated_bore",
+            "E_DRILL_TOLERANCE",
+            lambda y: y["source"]["drill_design"].update(finished_plus_um=75),
+        )
     reject("no_probe", "E_RAIL_SET", lambda y: y["design"]["contacts"].pop())
     reject(
         "no_path",
@@ -454,7 +509,7 @@ def audit(package, mutate=False):
         receipt_sha256=x["fab"]["package_sha256"],
         method_sha256=sha(Path(__file__).read_bytes()),
         units="um",
-        tolerance_window=WINDOW,
+        tolerance_window=window_for(x, WINDOW),
         coverage=result,
         m11="PASS"
         if result["contacts"] and len(result["pairs"]) + 1 == len(result["contacts"])

@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 import re
 
+import mcu_smt_055 as smt
 from mcu_factory_053 import STANDARD, TIGHT, SOURCES
 from mcu_origin_053 import packet, provenance, check, window
 
@@ -161,19 +162,35 @@ def inspect(p, base):
     d = p["design"]
     headers = [h for h in p["assembly"]["parts"] if h["header"]]
     check(headers, "E_HEADERS")
+    parts = {p["id"]: p for p in d["board"]["parts"]}
+    check(
+        len(headers) == len({h["id"] for h in headers})
+        and {p["id"] for p in headers}
+        == {
+            p["id"]
+            for p in parts.values()
+            if p["mpn"] in smt.MATCH or re.fullmatch(r"TSW-1\d\d-07-G-D", p["mpn"])
+        },
+        "E_HEADER_CENSUS",
+    )
     ids = [v["id"] for h in headers for v in h["pins"]]
+    drilled = [v["id"] for h in headers if h["mpn"] not in smt.MATCH for v in h["pins"]]
     table = [
         row for row in p["cam/process"]["drill_table"] if row.get("component_terminal")
     ]
     holes = {row["component_terminal"]: row["hole"] for row in table}
     check(
-        len(table) == len(holes) == len(ids) and sorted(ids) == sorted(holes),
+        len(table) == len(holes) == len(drilled) and sorted(drilled) == sorted(holes),
         "E_HEADER_MAP",
     )
     results = []
     for h in headers:
         ref = h["id"]
         mpn = d["schematic"]["bom"][ref]
+        check(h["mpn"] == parts[ref]["mpn"] == mpn, "E_HEADER_RECORD")
+        if mpn in smt.MATCH:
+            results.append(smt.nominal(h, parts[ref]))
+            continue
         match = re.fullmatch(r"TSW-1(\d\d)-07-G-D", mpn)
         check(match and int(match.group(1)) * 2 == len(h["pins"]), "E_HEADER_PROFILE")
         positions = {pin["id"]: pin["at"] for pin in h["pins"]}
@@ -198,10 +215,16 @@ def inspect(p, base):
         profiles=results,
         controller=base["selection"]["controller"],
         source=SOURCES,
-        post_ref_um=640,
+        post_ref_um=640 if drilled else None,
+        plated_header_pins=len(drilled),
+        smt_header_pins=len(ids) - len(drilled),
+        smt_sources=smt.DOCS if len(ids) > len(drilled) else {},
         header_pins=len(ids),
-        status="UNKNOWN",
-        assumptions=[
+        status="UNKNOWN" if drilled else "NOT_APPLICABLE",
+        scope="PTH rigid pin insertion. SMT contacts are checked in profiles at their solder and mating positions.",
+        assumptions=[]
+        if not drilled
+        else [
             "640 um is a reference square, not a maximum material tolerance. Zero sway, no lead or PCB deformation, exact post pitch.",
             "A common rigid shift is allowed. The opposing pair bound, when violated, excludes any in-plane rigid rotation as well.",
             "Each hole has independent per-axis position error relative to the nominal lattice. A correlated datum shift alone is less restrictive.",

@@ -113,9 +113,14 @@ def references(d):
             and p["checks"]["actual_active_upper_ma"] is None,
             "legacy source has no operating evidence",
         )
+    if "accuracy" in p:
+        from mcu_accuracy_055 import verify as verify_rating
+
+        verify_rating(d)
+    else:
+        require(p["checks"]["full_rating_accuracy"] is None, "legacy rating evidence")
     require(
-        p["checks"]["full_rating_accuracy"] is None
-        and p["holds"]
+        p["holds"]
         and p["qualified"] is False
         and not any(d[k] for k in ("measured", "qualified", "production")),
         "unjustified signoff",
@@ -1133,12 +1138,14 @@ def audit(d, answer, *, transfer_hook=None):
         issues.append("loaded_ground_current_unknown")
     if demand and demand["input_upper_ma"] is None:
         issues.append("input_current_not_guaranteed")
-    issues += [
-        "effective_C_ESR_unknown",
-        "regulator_enable_and_cap_test_conditions",
-        "ramp_and_sequence_unknown",
-        "package_heat_partition_unknown",
-    ]
+    if d["supply_audit"]["checks"]["full_rating_accuracy"] is not True:
+        issues += [
+            "effective_C_ESR_unknown",
+            "regulator_enable_and_cap_test_conditions",
+        ]
+    # These require evidence bound to the final package and both matrices.
+    # Keep them on the raw DC replay even if the regulator itself is qualified.
+    issues += ["ramp_and_sequence_unknown", "package_heat_partition_unknown"]
     result = dict(
         board=d["key"],
         load_and_materials=summary,
@@ -1268,6 +1275,16 @@ def faults(d):
             [
                 (f"changes.{n}.selected", "unknown"),
                 (f"changes.{n}.candidates.0.margin_v", 1234),
+            ]
+        )
+    if "accuracy" in p:
+        tests.extend(
+            [
+                (
+                    "supply_audit.checks.full_rating_accuracy",
+                    None if p["checks"]["full_rating_accuracy"] is True else True,
+                ),
+                ("supply_audit.accuracy.schema", "unreviewed"),
             ]
         )
     for path, new in tests:

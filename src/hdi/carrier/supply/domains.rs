@@ -73,7 +73,8 @@ pub(super) fn build(c: &Circuit, old: &Value, x: &Value, control_ma: f64, iq_ua:
     )?;
     let mut ext = vec![];
     let mut ret = vec![];
-    for h in t["headers"].as_object().ok_or("E_SUPPLY headers")?.values() {
+    let headers = c.interface.get("headers_override").unwrap_or(&t["headers"]);
+    for h in headers.as_object().ok_or("E_SUPPLY headers")?.values() {
         let id = text(h, "id")?;
         for (i, net) in h["pins"]
             .as_array()

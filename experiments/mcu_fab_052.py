@@ -13,7 +13,7 @@ from pathlib import Path
 
 import shapely as sh
 
-sys.path.insert(0, str(Path("experiments").resolve()))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mcu_evidence_048 as oracle
 import readback_034 as rb
 from readback_034 import check, read, sha
@@ -151,6 +151,15 @@ def inventory(board, d, files, sheet, edge, profile=None):
     if profile is not None:
         expected, mux = profile.family_contract(d)
     placed = rb.inventory(files, board, q)
+    # int() also accepts underscores, surrounding whitespace and Unicode
+    # digits. A second P&P reader must see an identical decimal coordinate.
+    raw = rb.csv_map(
+        files["placement.csv"], ["ref", "x_um", "y_um", "face", "ccw_after_mirror"]
+    )
+    check(
+        all(raw[k][:2] == [str(x), str(y)] for k, (x, y, _, _) in placed.items()),
+        "E_PNP_UNITS",
+    )
     actual = nlist(q)
     if profile is None:
         expected, mux = family_contract(d)
@@ -163,6 +172,7 @@ def inventory(board, d, files, sheet, edge, profile=None):
     terms = rb.unique([(t["id"], t) for t in sheet["terminals"]])
     check(terms.keys() == actual.keys(), "E_TERMINALS")
     pads, openings, stencil, body, marks = {}, {}, {}, {}, {}
+    smt_headers = set()
     exp = defaultdict(list)
     bounds = {}
     for p in board["parts"]:
@@ -212,6 +222,9 @@ def inventory(board, d, files, sheet, edge, profile=None):
             else oracle.footprint(oracle.SERIES if family == SWITCH_SERIES else family)
         )
         pth = family in (oracle.TSW, oracle.TSW6)
+        if profile is not None and mpn in getattr(profile, "SMT_HEADERS", {}):
+            profile.smt.check_part(p)
+            smt_headers.add(ref)
         check(
             len(shape) == len(pkg["sites"]) == len(pkg["lands"])
             and set(p["bind"]) <= pkg["lands"].keys(),
@@ -284,6 +297,7 @@ def inventory(board, d, files, sheet, edge, profile=None):
                 marks[label] = name
             elif i == 1 and (
                 pth
+                or ref in smt_headers
                 or family in (oracle.LDO, oracle.F103)
                 or (profile is not None and family == profile.MCU)
             ):
@@ -304,7 +318,7 @@ def inventory(board, d, files, sheet, edge, profile=None):
     headers = {
         pin: dict(at=c[4], net=actual[pin])
         for pin, c in pads.items()
-        if pin not in stencil
+        if pin not in stencil or pin.split(".")[0] in smt_headers
     }
     report = dict(
         parts=len(placed),
@@ -657,7 +671,8 @@ def read_copper(files, b, d, edge, pads, openings, stencil, drilled, leads, proc
         )
         mask[i] = {k: rb.geometry(c) for k, c in expected.items()}
         paste[i] = sh.union_all([rb.geometry(c) for c in st.values()])
-        mask_gaps.append(spacing(mask[i].values()))
+        if len(mask[i]) >= 2:
+            mask_gaps.append(spacing(mask[i].values()))
         for p, geom in mask[i].items():
             owner = p[3:] if p.startswith("TP:") else actual[p] or "NC:" + p
             for k in trees[i].query(geom, predicate="dwithin", distance=700):
@@ -785,7 +800,7 @@ def dft(d, b, process, body, mask, paste, shapes, edge, drilled):
     )
 
 
-def legend(root, d, pads, stencil, bodies):
+def legend(root, d, pads, stencil, bodies, profile=None):
     if not {"assembly.json", "assembly.svg"} & root.keys():
         return dict(status="missing", ok=False)
     a = read(root["assembly.json"].read_bytes())
@@ -878,7 +893,10 @@ def legend(root, d, pads, stencil, bodies):
         id = p["id"]
         p0 = lookup[id]
         polar = p["mpn"] == oracle.LED
-        header = id + ".1" not in stencil
+        smt_header = profile is not None and p["mpn"] in getattr(
+            profile, "SMT_HEADERS", {}
+        )
+        header = id + ".1" not in stencil or smt_header
         check(
             [p0[k] for k in ("mpn", "at", "rotation", "header", "polar")]
             == [p["mpn"], p["at"], p["rot"], header, polar],
@@ -921,6 +939,8 @@ def legend(root, d, pads, stencil, bodies):
             if header or polar:
                 table.append([key] + ([mark] if polar else []) + [actual[key] or "NC"])
         check(not labels, "E_MAP_PIN_COUNT", id)
+        if smt_header:
+            profile.smt.nominal(p0, p)
     check(rows == table and visible == expected, "E_SVG_LABELS")
     check(
         svg.get("viewBox")
@@ -937,7 +957,30 @@ def legend(root, d, pads, stencil, bodies):
     )
 
 
-def screen(b, d, process, parts, cu, assembly):
+def screen(b, d, process, parts, cu, assembly, *, drill=None):
+    # Legacy artwork retains the published 75 um replay basis. A new
+    # land target separates tool excursion from the finished bore.
+    if drill is not None:
+        check(
+            isinstance(drill, dict)
+            and drill.get("through_um") == b["through_um"]
+            and drill.get("position_axis_um") == 50
+            and drill.get("ring_um") == process["policy"]["ring"]
+            and drill.get("finished_plus_um") == 76
+            and drill.get("tool_plus_um") == 75
+            and type(drill.get("edge_loss_um")) is int
+            and drill["edge_loss_um"] in (0, 15),
+            "E_DRILL_TOLERANCE",
+        )
+    bore_delta = 75 if drill is None else drill["finished_plus_um"]
+    extra = (
+        {}
+        if drill is None
+        else dict(
+            tool_diameter_tolerance_um=drill["tool_plus_um"],
+            pad_edge_loss_um=drill["edge_loss_um"],
+        )
+    )
     issues = []
     unknown = []
     exact = (
@@ -949,7 +992,22 @@ def screen(b, d, process, parts, cu, assembly):
         issues.append("INNER_COPPER_RATIO")
     if not assembly["ok"]:
         unknown.append("NO_ASSEMBLY_MAP")
-    if not process.get("mechanical_finish"):
+    if not cu["header_holes"] and "mechanical_finish" not in process:
+        # No component barrels: native CAM declares one board-wide via finish.
+        # holes() also binds every bore to a routed via and its Excellon tool.
+        check(
+            process.get("mechanical") == "tented both sides"
+            and process.get("sequence")
+            == "inner layers / lamination / mechanical / plating / tent / ENIG"
+            and len(process["drill_table"]) == cu["barrels"] > 0
+            and all(
+                set(row) == {"annulus_um", "depth_um", "file", "hole", "operation"}
+                and row["operation"] == "finished_core_mechanical"
+                for row in process["drill_table"]
+            ),
+            "E_VIA_TENT",
+        )
+    elif not process.get("mechanical_finish"):
         issues.append("AMBIGUOUS_TENTED_HEADER")
     else:
         mech = process["mechanical_finish"]
@@ -1006,12 +1064,16 @@ def screen(b, d, process, parts, cu, assembly):
         issues.append("DRILL_GAP")
     if any(row["open_um"] > 1e-6 for row in cu["same_net_near"]):
         unknown.append("SAME_NET_VOID_REVIEW")
-    if cu["via_finished_um"] - 75 < b["min_finished_um"]:
+    if cu["via_finished_um"] - bore_delta < b["min_finished_um"]:
         issues.append("FINISHED_VIA_CORNER")
     summary = {"catalog": None, "finished_nominal_um": None}
     if exact:
         catalog, nominal, pp, dk = exact
-        aspect = nominal * 1.10 / (cu["via_finished_um"] - 75)
+        height = nominal * 1.10
+        if drill is not None:
+            height = nominal + max(100, nominal * 0.10)
+            extra["screen_height_high_um"] = height
+        aspect = height / (cu["via_finished_um"] - bore_delta)
         if aspect > 10:
             issues.append("ASPECT_RATIO")
         summary.update(
@@ -1042,7 +1104,8 @@ def screen(b, d, process, parts, cu, assembly):
         dielectric_um=b["dielectric"],
         mask_alignment=mask_alignment,
         assumptions={
-            "PTH_diameter_tolerance_um": 75,
+            **extra,
+            "PTH_diameter_tolerance_um": bore_delta,
             "PTH_location_per_axis_um": 50,
             "soldermask": "green LPI + LDI",
             "mask_registration_per_axis_um": 15,
@@ -1052,7 +1115,9 @@ def screen(b, d, process, parts, cu, assembly):
             "Tsw_post_ref_um": 640,
             "Tsw_finished_hole_um": 1020,
             "Tsw_post_diagonal_ref_um": 640 * math.sqrt(2),
-            "Tsw_diameter_margin_at_min_hole_vs_ref_um": 1020 - 75 - 640 * math.sqrt(2),
+            "Tsw_diameter_margin_at_min_hole_vs_ref_um": 1020
+            - bore_delta
+            - 640 * math.sqrt(2),
         },
         assembly_constraints=[
             "SMT reflow before separate TSW header assembly; Samtec TSW PBT is lead wave only, no lead-free reflow",
@@ -1084,6 +1149,22 @@ def inspect(package, profile=None):
     b = d["board"]
     files = rb.contents(package / "cam")
     process = read(files["process.json"])
+    # A valid manifest binds bytes, not the process limits themselves.
+    tech = rb.reference("library/hdi/parts23.json")["ML23"]
+    check(
+        process.get("process") == b.get("process") == "ML23"
+        and process.get("policy") == tech,
+        "E_PROCESS_POLICY",
+    )
+    check(
+        process.get("review_only") is True
+        and process["policy"]["evidence"]["qualified"] is False
+        and (
+            "mechanical_finish" not in process
+            or process["mechanical_finish"].get("qualified") is False
+        ),
+        "E_PROCESS_PROMOTION",
+    )
     sheet = read(root["schematic.json"].read_bytes())
     check(d["key"] == r["board"] == process["key"] == sheet["board"], "E_BOARD")
     check(
@@ -1108,14 +1189,19 @@ def inspect(package, profile=None):
     pads, openings, stencil, body, parts = inventory(b, d, files, sheet, edge, profile)
     drill = rb.signals(files, "PTH_L1-L4.drl")
     drilled, leads = holes(b, d, process, drill, pads, stencil)
-    view = legend(root, d, pads, stencil, body)
+    view = legend(root, d, pads, stencil, body, profile)
     check(sorted(c["net"] for c in d["contacts"]) == sorted(rails(d)), "E_TEST_POINT")
     data, mask, paste, shapes = read_copper(
         files, b, d, edge, pads, openings, stencil, drilled, leads, process
     )
     tests = dft(d, b, process, body, mask, paste, shapes, edge, drilled)
     data.update(artwork(b, d, shapes, drilled, pads, leads, openings))
-    supplier = screen(b, d, process, parts, data, view)
+    source = read(root["source.json"].read_bytes())
+    supplier = screen(
+        b, d, process, parts, data, view, drill=source.get("drill_design")
+    )
+    if profile is not None and hasattr(profile, "postprocess"):
+        profile.postprocess(d, root, supplier, leads)
     return dict(
         key=d["key"],
         nominal_geometry_ok=True,
@@ -1249,12 +1335,51 @@ def mutations(package, out, profile=None):
         mutate("cam/process.json", lambda v: v["copper_um"].__setitem__(1, 1)),
         "E_LAYER_STACK",
     )
+
+    policy = read((package / "cam/process.json").read_bytes())
+    if "mechanical_finish" not in policy and all(
+        "component_terminal" not in row for row in policy["drill_table"]
+    ):
+        change(
+            "smt_uncovered_bores",
+            mutate("cam/process.json", lambda v: v.update(mechanical="uncovered")),
+            "E_VIA_TENT",
+        )
+        change(
+            "smt_no_tent_step",
+            mutate(
+                "cam/process.json",
+                lambda v: v.update(sequence=v["sequence"].replace("/ tent ", "")),
+            ),
+            "E_VIA_TENT",
+        )
+        change(
+            "smt_per_bore_override",
+            mutate(
+                "cam/process.json",
+                lambda v: v["drill_table"][0].update(finish="plated_open"),
+            ),
+            "E_VIA_BARREL",
+        )
+
+    def corrupt_tool(value):
+        match = re.search(r"(?m)^T[0-9]+C([0-9]+[.][0-9]+)", value)
+        check(match is not None, "E_DRILL_TOOL")
+        return (
+            value[: match.start(1)]
+            + f"{float(match[1]) + 0.010:.3f}"
+            + value[match.end(1) :]
+        )
+
     change(
         "drill_diameter",
-        alter("cam/PTH_L1-L4.drl", lambda v: v.replace("C1.060", "C1.050")),
+        alter("cam/PTH_L1-L4.drl", corrupt_tool),
         "E_EXCELLON",
     )
-    change("lost_mask", alter("cam/Mask4.gbr", first_flash), "E_MASK")
+    face = "cam/Mask4.gbr"
+    if "D03*" not in (package / face).read_text("ascii"):
+        face = "cam/Mask1.gbr"
+    change("lost_mask", alter(face, first_flash), "E_MASK")
     change("lost_paste", alter("cam/Paste1.gbr", first_flash), "E_PASTE")
     change(
         "wrong_anti",

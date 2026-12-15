@@ -77,6 +77,28 @@ def mutations(src, design):
         changed["timing"]["routes_sha256"] = digest(changed["routes"])
         variant = {**design, "routes": changed["routes"]}
         test(label, lambda changed=changed, variant=variant: generate(changed, variant))
+    if "header_design" in src:
+        from mcu_export_053 import wire
+
+        contact = proof["ports"][0]
+        for fault in ("barrel_on_smt", "other_face", "unreviewed_pad"):
+            board = deepcopy(old)
+            part = next(
+                p
+                for p in board["board"]["parts"]
+                if p["id"] == contact["header"].split(".")[0]
+            )
+            if fault == "barrel_on_smt":
+                part["package"]["lands"][contact["header"].split(".")[1]]["pth_um"] = [
+                    390,
+                    350,
+                    20,
+                ]
+            elif fault == "other_face":
+                part["bottom"] = True
+            else:
+                part["mpn"] = "unknown"
+            test(fault, lambda board=board: wire(board, contact))
     need(before == (digest(src), digest(design)), "changed input")
     return rejected
 
