@@ -2,6 +2,7 @@
 use super::*;
 mod planning;
 mod ports;
+mod thermal;
 #[derive(Deserialize, Default)]
 #[serde(deny_unknown_fields)]
 struct Options {
@@ -12,6 +13,8 @@ struct Options {
     fold_reserve_um: Option<i32>,
     min_trace_reserve_um: Option<i32>,
     min_numeric_margin_ohm: Option<f64>,
+    #[serde(default)]
+    thermal_repair: bool,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -86,6 +89,9 @@ fn explore(d: &Value, p: &ports::Ports, original: &Value, row: &mut Value, opt: 
     let deck = Board::compile(parse(&access["board"])?, &library()?)?;
     let runs = parse::<Vec<Run>>(&access["routes"])?;
     require(deck.verify(&runs)?.is_empty(), "geometry after access")?;
+    if d["cooling"]["profile"]["antipad_reserve"] == true {
+        usb::cooling::check_plane(&deck, &runs)?;
+    }
     let reserve = ports::margin(&deck, &runs)?;
     row["trace_reserve_um"] = json!(reserve);
     require(
@@ -101,6 +107,16 @@ fn explore(d: &Value, p: &ports::Ports, original: &Value, row: &mut Value, opt: 
     Ok(json!({"access":access,"screens":screens}))
 }
 fn heat(p: &ports::Ports, request: &Value, chosen: &Value) -> V {
+    assess(p, request, chosen, 500, 4, false)
+}
+fn assess(
+    p: &ports::Ports,
+    request: &Value,
+    chosen: &Value,
+    pitch: i32,
+    refinement: usize,
+    stress_only: bool,
+) -> V {
     let q = &chosen["source"];
     let e = &chosen["design"]["electrical"];
     let [lo, hi] = parse::<[f64; 2]>(&q["vbus_v"])?;
@@ -111,9 +127,12 @@ fn heat(p: &ports::Ports, request: &Value, chosen: &Value) -> V {
         ("bridge_typical_only", (lo + hi) / 2., nominal),
         ("budget_stress", hi, rated),
     ] {
+        if stress_only && kind != "budget_stress" {
+            continue;
+        }
         let power = v * i * 0.001;
         let mut c = json!({"basis":"Offline, all input power becomes heat in copper and bridge. One return pair. No package, cable, useful exported power or clamp model.",
-        "ambient_c":45,"h_w_m2k":10,"pitch_um":500,"plane_refinement":4,"max_rise_c":30,"max_drop_fraction":0.03,
+        "ambient_c":45,"h_w_m2k":10,"pitch_um":pitch,"plane_refinement":refinement,"max_rise_c":30,"max_drop_fraction":0.03,
         "heat_model":"slices","loads":[{"source":p.source,"sink":p.sink,"amps":i*0.001,"voltage_v":v}],"watts":{}});
         let mut feedback = vec![];
         let mut injected = power;
@@ -123,6 +142,12 @@ fn heat(p: &ports::Ports, request: &Value, chosen: &Value) -> V {
                 &json!({"op":"rail_audit","board":request["board"],"routes":request["routes"],"conditions":c}),
                 None,
             )?;
+            if q["launch"]["thermal"].is_object() {
+                require(
+                    audit["board"].is_string() && audit["board"] == request["key"],
+                    "thermal board identity",
+                )?;
+            }
             let loss = parse::<f64>(&audit["copper_w"])?;
             let residual = power - loss - injected;
             feedback
@@ -182,6 +207,16 @@ pub(super) fn run(input: &Value) -> V {
                 .is_some_and(|n| n > 0 && n <= 2_000_000 / (trials as u64 + 1)),
         "USB repair needs a full route source, original link and bounded options",
     )?;
+    if opt.thermal_repair {
+        let plans = trials as u64 + 1 + thermal::EXTRA;
+        require(
+            base["launch"].get("thermal").is_none()
+                && base["budget"]
+                    .as_u64()
+                    .is_some_and(|n| n <= 2_000_000 / (4 * plans)),
+            "thermal search needs an unmodified source and bounded routing budget",
+        )?;
+    }
     let all = Instant::now();
     let mut original = base.clone();
     original["detail"] = json!(true);
@@ -268,8 +303,45 @@ pub(super) fn run(input: &Value) -> V {
         let last = history.last().unwrap();
         out["selected"] = json!({"line_um":last["line_um"],"pitch_um":last["pitch_um"],"outer_um":last["outer_um"],
        "fold_reserve_um":reserve,"min_margin_ohm":last["min_margin_ohm"],"trace_reserve_um":last["trace_reserve_um"]});
+        if opt.thermal_repair {
+            thermal::recover(&b, &ports, opt, &mut v, &mut out)?;
+        }
         if req.detail {
             out["candidate"] = v;
+        }
+    }
+    if opt.thermal_repair {
+        let mut routes = 0u64;
+        let mut attempts = 0u64;
+        let mut placement = 0u64;
+        let mut expansions = 0u64;
+        let mut reroute = 0u64;
+        let mut estimate = field_calls as u64;
+        for job in std::iter::once(&prior)
+            .chain(history.iter())
+            .chain(out["thermal"]["history"].as_array().into_iter().flatten())
+        {
+            if let Some(cost) = job["route_us"].as_u64() {
+                routes += 1;
+                reroute += cost;
+            }
+            estimate += job["field_calls"].as_u64().unwrap_or(0);
+            for attempt in job["trials"].as_array().into_iter().flatten() {
+                attempts += 1;
+                placement += attempt["placement_trials"].as_u64().unwrap_or(0);
+                expansions += attempt["expanded"].as_u64().unwrap_or(0);
+            }
+        }
+        out["search_cost"] = json!({"route_jobs":routes,"route_us":reroute,"layout_attempts":attempts,"placement_trials":placement,
+           "expanded":expansions,"estimator_calls":estimate,"budget_per_route":base["budget"]});
+        if !req.detail
+            && let Some(t) = out["thermal"].as_object_mut()
+        {
+            t.remove("history");
+            if let Some(prior) = t.get_mut("prior").and_then(Value::as_object_mut) {
+                prior.remove("power");
+                prior.remove("source");
+            }
         }
     }
     out["elapsed_us"] = json!(all.elapsed().as_micros());

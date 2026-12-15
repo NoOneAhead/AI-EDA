@@ -217,7 +217,12 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
                         .as_object_mut()
                         .ok_or("E_HDI invalid regulation case")?;
                     fields.remove("conditions");
-                    fields.remove("result");
+                    let result = fields
+                        .remove("result")
+                        .ok_or("E_HDI missing final rail result")?;
+                    if req.detail {
+                        row["solved"] = result;
+                    }
                     row["regulation"] = check;
                 }
                 rows.push(row);

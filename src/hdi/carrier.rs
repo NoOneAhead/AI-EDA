@@ -23,6 +23,19 @@ struct Request {
     detail: bool,
 }
 
+pub(super) fn extra_loads(source: &Value, ma: &[f64]) -> Res<Vec<Value>> {
+    let old = crate::design::mcu_brief::module(source)?;
+    require(old["ok"] == true, "controller upper load source")?;
+    let c = bind::bind(&old["design"]["trace"], &library()?)?;
+    let nominal = number(&old["intent"], "core_ma")?;
+    ma.iter()
+        .map(|x| {
+            require(*x > nominal, "additional current must exceed nominal")?;
+            electrical::condition(&c, &old, 1, true, *x)
+        })
+        .collect()
+}
+
 pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     let r: Request = parse(q)?;
     let mut source = r.source;

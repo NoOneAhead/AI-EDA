@@ -1,5 +1,6 @@
 //! Deterministic, auditable Gerber subset: circular draws, pad flashes and clear antipads.
 use super::*;
+mod finish;
 use std::fmt::Write;
 struct Film {
     apertures: Map<(bool, Pt), usize>,
@@ -203,7 +204,18 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
     }
     files.insert("BOM.csv".into(), bom);
     files.insert("placement.csv".into(), pos);
-    files.insert("process.json".into(),json!({"review_only":true,"key":b.key,"policy":b.proc,"process":d.process,"planes":d.planes,"copper_um":d.copper,"dielectric_um":d.dielectric,"sequence":if b.n()==2{"double-sided core / mechanical / plating / etch / tent / ENIG"}else if b.proc.buildup==1{"inner core / paired accumulation / laser / fill and cap / mechanical / plating / mask / ENIG"}else{"inner layers / lamination / mechanical / plating / tent / ENIG"},"laser_fill":"copper and planar cap","mechanical":"tented both sides","drill_table":table,"fixture":runs.iter().filter(|r|r.probe.is_some()).map(|r|(&r.net,r.probe)).collect::<Map<_,_>>()}).to_string());
+    let process = finish::declare(&mut table, b.n(), b.proc.buildup, !b.holes.is_empty())?;
+    let mut complete = json!({
+        "review_only":true,"key":b.key,"policy":b.proc,"process":d.process,
+        "planes":d.planes,"copper_um":d.copper,"dielectric_um":d.dielectric,
+        "drill_table":table,
+        "fixture":runs.iter().filter(|r|r.probe.is_some()).map(|r|(&r.net,r.probe)).collect::<Map<_,_>>()
+    });
+    let Value::Object(finish) = process else {
+        return Err("E_CAM finish".into());
+    };
+    complete.as_object_mut().unwrap().extend(finish);
+    files.insert("process.json".into(), complete.to_string());
     let digests = files
         .iter()
         .map(|(k, v)| (k.clone(), hash(v)))

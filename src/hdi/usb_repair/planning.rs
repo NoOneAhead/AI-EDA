@@ -22,6 +22,7 @@ impl Plan {
 
 struct Estimate<'a> {
     board: &'a Board,
+    outer_copper: i32,
     spec: &'a Value,
     cache: crate::physics::Cache,
     calls: usize,
@@ -42,7 +43,7 @@ impl Estimate<'_> {
             let w = width - 2 * etch;
             let height = f64::from(outer) * parse::<f64>(&x["dielectric_scale"])?;
             let mut q = json!({"op":"impedance","level":3,"er":x["er"],"height_um":height,
-        "copper_um":self.board.d.copper[0],"width_um":w});
+        "copper_um":self.outer_copper,"width_um":w});
             let single = self.cache.request(None, &q)?;
             q["gap_um"] = json!(pitch - w);
             let pair = self.cache.request(None, &q)?;
@@ -68,6 +69,16 @@ pub(super) fn proposals(
     ports: &ports::Ports,
     spec: &Value,
     opt: &Options,
+) -> Res<(Vec<Plan>, usize)> {
+    with_foil(b, ports, spec, opt, b.d.copper[0])
+}
+
+pub(super) fn with_foil(
+    b: &Board,
+    ports: &ports::Ports,
+    spec: &Value,
+    opt: &Options,
+    outer_copper: i32,
 ) -> Res<(Vec<Plan>, usize)> {
     let c = &b.d.coupled[0];
     let max_pitch = ports.span.min(c.via_pitch_um.unwrap_or(0) - 2);
@@ -102,6 +113,7 @@ pub(super) fn proposals(
     };
     let mut search = Estimate {
         board: b,
+        outer_copper,
         spec,
         cache: Default::default(),
         calls: 0,

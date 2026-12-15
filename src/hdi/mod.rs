@@ -129,6 +129,9 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
         require(out.is_none(), "use fabrication_review for RMII CAM")?;
         return ether::phy::run(q);
     }
+    if op == "stack_search" {
+        return bundle::lamination::run(q, out);
+    }
     if op == "mcu_carrier" {
         return carrier::run(q, out);
     }

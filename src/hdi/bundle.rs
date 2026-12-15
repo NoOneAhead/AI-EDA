@@ -178,6 +178,7 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files)> {
 }
 
 pub(super) mod branch;
+pub(super) mod lamination;
 fn prepare(req: &Request) -> V {
     require(
         req.op == "review_package"

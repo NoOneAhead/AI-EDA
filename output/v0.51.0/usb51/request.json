@@ -1,0 +1,1 @@
+{"design": {"layers": 4, "link_optimize": true, "op": "hardware_brief", "size_mm": [44, 30], "stage": "review", "text": "USB-C USB 2.0 全速设备转 3.3 V UART，VBUS 4.75 至 5.25 V 总电流 ≤90 mA，支持两种插入方向，D+/D− 目标差分 90 Ω ±10%，对内偏斜 ≤50 ps。接口侧有静电保护。"}, "detail": true, "op": "usb_repair", "options": {"thermal_repair": true}}

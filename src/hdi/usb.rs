@@ -1,5 +1,6 @@
 //! Bus-powered full-speed bridge synthesis. No assumed maximum load current.
 use super::{assembly::*, *};
+pub(super) mod cooling;
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Request {
@@ -28,6 +29,7 @@ struct Launch {
     via_pitch_um: i32,
     outer_um: i32,
     fold_reserve_um: Option<i32>,
+    thermal: Option<cooling::Cooling>,
 }
 #[derive(Deserialize)]
 struct Sink {
@@ -279,11 +281,13 @@ fn build(q: &Request, book: &Book) -> Res<(Assembly, Value, Value)> {
         "strategy":"center","budget":q.budget,"overhang":{"J1":["top",250]},"rules":{"distance":limits},
         "through_um":[340,300,600],"min_finished_um":250,"coupled":[pair]});
     if let Some(launch) = &q.launch {
-        // The connector contract fixes total thickness. Keep all four copper
-        // foils and the original bill of materials when comparing stack options.
+        // Keep the original foil profile unless a cooling trial is explicit.
         let h = launch.outer_um;
         let core = 800 - 4 * 18 - 2 * h;
         deck["dielectric"] = json!([h, core, h]);
+        if let Some(c) = launch.thermal {
+            c.apply(h, &mut deck, &mut a.parts, &u.mpn)?;
+        }
         deck["coupled"][0]["transitions"] = json!(2);
         deck["coupled"][0]["via_pitch_um"] = json!(launch.via_pitch_um);
     }
@@ -396,6 +400,9 @@ pub(super) fn run(input: &Value, out: Option<&Path>) -> V {
     pair::link::validate(&q.link, proc.etch, 1)?;
     let mut summary = json!({"stage":q.stage,"ok":true,"acceptance":"unknown","qualified":false,"measured":false,
         "parts":a.bom.len(),"net_count":a.nets.len(),"electrical":electrical,"cam":false,"routed":false});
+    if let Some(c) = q.launch.as_ref().and_then(|l| l.thermal) {
+        summary["cooling"] = json!({"profile":c,"requirements":"Symmetric 800 um stack. Filled, capped and planarized VIP. No manufacturer approval, material certificate, tolerance, plating or stencil validation."});
+    }
     let mut best = Value::Null;
     let mut trials = vec![];
     if q.stage != "netlist" {
@@ -457,6 +464,22 @@ pub(super) fn run(input: &Value, out: Option<&Path>) -> V {
             return Err(failure.unwrap_or_else(|| "E_USB no valid placement".into()));
         }
         if q.stage == "route" {
+            if best["ok"] == true
+                && q.launch
+                    .as_ref()
+                    .and_then(|l| l.thermal)
+                    .is_some_and(|c| c.antipad_reserve)
+            {
+                match cooling::reserve(&mut best, input, &lib) {
+                    Ok(report) => summary["cooling"]["plane"] = report,
+                    Err(e) => {
+                        // Keep all attempted layouts and the unrevised copper as evidence.
+                        // No CAM export for a failed clearance revision.
+                        best["ok"] = json!(false);
+                        best["errors"]["antipad"] = json!(e);
+                    }
+                }
+            }
             summary["trials"] = json!(trials);
             summary["failures"] = best["errors"].clone();
             summary["ok"] = json!(best["ok"] == true && electrical["nominal_screen"] == true);

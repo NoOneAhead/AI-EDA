@@ -193,6 +193,10 @@ def smoke(folder, version):
     capture=json.loads(run("hdi",json.dumps(mixed)))
     assert capture["engine"]=="mixed_capture" and capture["connected"]==capture["nets"]==29
     assert capture["ok"] and capture["port"]["timing"]=="conditional" and not capture["qualified"]
+    sweep=json.loads(run("hdi","examples/acceptance/stack-search.json"))
+    assert sweep["status"]=="conditional_repair" and sweep["ok"] and not sweep["production"]
+    assert not sweep["qualified"] and max(sweep["final_rise_k"])<30<sweep["baseline_peak_k"]
+    assert "clock_external_stray_not_recomputed" in sweep["evidence_gaps"]
     port=json.loads(run("hdi","examples/acceptance/rmii-port.json"))
     assert port["ok"] and len(port["paired_routes"])==2 and not port["qualified"]
     assert port["bypass"]["direct"] and port["connected"]==port["nets"]==23

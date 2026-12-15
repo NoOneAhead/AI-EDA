@@ -1,0 +1,38 @@
+{
+  "op": "stack_search",
+  "package": {
+    "op": "review_package",
+    "brief": {
+      "op": "hardware_brief",
+      "text": "5 V ±5% 输入，3.3 V ±3% 输出并可外供 80 mA。32 位 MCU，至少 64 KiB Flash、16 KiB SRAM，外置 8 MHz 晶体，SWD、复位、启动选择、状态灯、两路 UART 和一条 I²C 总线同时可用，400 kHz 下总负载 120 pF，上升时间 ≤300 ns。",
+      "size_mm": [
+        54,
+        40
+      ],
+      "layers": 4,
+      "stage": "review",
+      "recover": true
+    }
+  },
+  "stress_core_ma": [
+    50
+  ],
+  "choices": [
+    {
+      "outer_um": 35,
+      "inner_um": 35,
+      "face_dielectric_um": 80
+    },
+    {
+      "outer_um": 35,
+      "inner_um": 70,
+      "face_dielectric_um": 80
+    },
+    {
+      "outer_um": 70,
+      "inner_um": 70,
+      "face_dielectric_um": 80
+    }
+  ],
+  "nominal_point": true
+}

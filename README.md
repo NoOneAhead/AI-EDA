@@ -1,8 +1,16 @@
-# AI-EDA 0.50.0
+# AI-EDA 0.51.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.50.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.51.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.51 · 叠层、电热与机械孔工艺
+
+`dist/aieda.exe hdi examples/acceptance/stack-search.json --out build/stock-one` 从控制器需求重新生成探点板，在相同板厚和走线下比较铜厚及面层介质。返回每个候选的判据和最终审查包。使用 `point_stress=true` 替代示例中的 `nominal_point` 可对全部附加负载同时检查两种热模型。给定候选全失败时保留证据，不写成功包。
+
+USB 修复可启用 `options.thermal_repair`。重新分析避空、双层铜厚、散热孔、阻抗角点和热敏感性。制造清单区分普通元件引脚孔、路由孔、填盖孔及非镀孔。所有结论限于离线审查。
+
+[叠层](docs/stack-search-051.md) · [独立复核](docs/stack-parts-051.md) · [USB](docs/usb-thermal-051.md) · [孔处理](docs/finish-051.md) · [回归与成本](docs/validation-051.md)
 
 ## 0.50 · 同板混合采集与电热复核
 

@@ -1,0 +1,253 @@
+{
+  "baseline": "13bb465f1fff30df993cce38a22578f27b2a7b3ea849dec12cb4d21ca39dd05e",
+  "decision": {
+    "coarse_order_by_foil_then_peak": [],
+    "declared": [
+      [
+        10,
+        "slices"
+      ],
+      [
+        10,
+        "point"
+      ],
+      [
+        50,
+        "slices"
+      ],
+      [
+        50,
+        "point"
+      ]
+    ],
+    "final_attempts": [],
+    "frontier": [],
+    "keys": [
+      "13bb465f1fff30df993cce38a22578f27b2a7b3ea849dec12cb4d21ca39dd05e",
+      "8f261e8f9b76c9035401259849068b5a2c5f92a9299f6db475267dbf80510ca3",
+      "c3a8c0b64660f7845f94204fe9d53701185f6804b9efb380d9145648391af328",
+      "86a2a0bfd3ad94b7a686d1dd9299ae88b779d56cb166344bc9aefedf32bb52d0"
+    ],
+    "order": [],
+    "selected": null,
+    "trial_terminal_data_independently_resolved": false
+  },
+  "evidence_from": "detailed reply",
+  "fixed_routes": "9250faad8fcc1d0df7e3581682591c721e1fb9c0166b8a7cafbbdf8fcd760c1a",
+  "hashes": {
+    "request": "f62132b310f3ebec4da90e7621be2a0bc1bfb4f9649ebc02c8f303eb46dbba16",
+    "result": "ae38a1e18198f641fbeb89bb993d40c7ed38e582cc2a5881ac56e68f6f264053"
+  },
+  "historical": false,
+  "holds": [
+    "No independent field solution, measured material stack or fabrication confirmation",
+    "Point and distributed heat are distinct sensitivity models, not equivalent corner coverage",
+    "HSE stray, gain margin, crystal drive, VCC loading, Dk and edge timing need re-evaluation",
+    "Nominal copper budget does not qualify 2 oz etch, annular ring or finished width",
+    "No combined high and low load energy conservation assertion, junction limits or transient assurance"
+  ],
+  "measured": false,
+  "physical_sensitivity": [
+    {
+      "actual_hse_load_pf": null,
+      "actual_impedance_verified": false,
+      "assumptions": "Same actual copper shapes and assumed epsilon, pad/trace union without edge fields or mask. Add only plane delta to two 16 pF loads; 10 pF prior lumped stray remains hypothetical.",
+      "example_changed_load_pf": 18.0,
+      "example_er": 4.1,
+      "inner_2oz_nominal_antipad_margin_um": null,
+      "inner_copper_um": 35,
+      "nominal_min_line_after_two_etch_um": 148,
+      "nominal_symmetric_gap_after_two_etch_um": 148,
+      "old_load_assumed_pf": 18,
+      "outer_2oz_rule_margin_um": null,
+      "outer_copper_um": 35,
+      "projected_pf_per_er": {
+        "OSCIN": 0.37407797455622255,
+        "OSCOUT": 0.37789831276024444,
+        "interplane": 15.902151535585693
+      },
+      "projections": {
+        "OSCIN": {
+          "candidate_pf": 1.5337196956805124,
+          "delta_pf": 0.0,
+          "old_pf": 1.5337196956805124,
+          "projected_mm2": 7.604767014629962
+        },
+        "OSCOUT": {
+          "candidate_pf": 1.549383082317002,
+          "delta_pf": 0.0,
+          "old_pf": 1.549383082317002,
+          "projected_mm2": 7.682432057574933
+        },
+        "interplane": {
+          "candidate_pf": 65.19882129590134,
+          "delta_pf": 0.0,
+          "old_pf": 65.19882129590134,
+          "projected_mm2": 1975.6037548533286
+        }
+      },
+      "qualified": false,
+      "series_change_pf": 0.0,
+      "supplier_approved": false
+    },
+    {
+      "actual_hse_load_pf": null,
+      "actual_impedance_verified": false,
+      "assumptions": "Same actual copper shapes and assumed epsilon, pad/trace union without edge fields or mask. Add only plane delta to two 16 pF loads; 10 pF prior lumped stray remains hypothetical.",
+      "example_changed_load_pf": 18.96346694514718,
+      "example_er": 4.1,
+      "inner_2oz_nominal_antipad_margin_um": null,
+      "inner_copper_um": 35,
+      "nominal_min_line_after_two_etch_um": 148,
+      "nominal_symmetric_gap_after_two_etch_um": 148,
+      "old_load_assumed_pf": 18,
+      "outer_2oz_rule_margin_um": null,
+      "outer_copper_um": 35,
+      "projected_pf_per_er": {
+        "OSCIN": 0.8416754427515007,
+        "OSCOUT": 0.85027120371055,
+        "interplane": 13.455666683957125
+      },
+      "projections": {
+        "OSCIN": {
+          "candidate_pf": 3.4508693152811527,
+          "delta_pf": 1.9171496196006403,
+          "old_pf": 1.5337196956805124,
+          "projected_mm2": 7.604767014629962
+        },
+        "OSCOUT": {
+          "candidate_pf": 3.4861119352132546,
+          "delta_pf": 1.9367288528962525,
+          "old_pf": 1.549383082317002,
+          "projected_mm2": 7.682432057574933
+        },
+        "interplane": {
+          "candidate_pf": 55.1682334042242,
+          "delta_pf": -10.030587891677136,
+          "old_pf": 65.19882129590134,
+          "projected_mm2": 1975.6037548533286
+        }
+      },
+      "qualified": false,
+      "series_change_pf": 0.9634669451471787,
+      "supplier_approved": false
+    },
+    {
+      "actual_hse_load_pf": null,
+      "actual_impedance_verified": false,
+      "assumptions": "Same actual copper shapes and assumed epsilon, pad/trace union without edge fields or mask. Add only plane delta to two 16 pF loads; 10 pF prior lumped stray remains hypothetical.",
+      "example_changed_load_pf": 18.96346694514718,
+      "example_er": 4.1,
+      "inner_2oz_nominal_antipad_margin_um": 0,
+      "inner_copper_um": 70,
+      "nominal_min_line_after_two_etch_um": 148,
+      "nominal_symmetric_gap_after_two_etch_um": 148,
+      "old_load_assumed_pf": 18,
+      "outer_2oz_rule_margin_um": null,
+      "outer_copper_um": 35,
+      "projected_pf_per_er": {
+        "OSCIN": 0.8416754427515007,
+        "OSCOUT": 0.85027120371055,
+        "interplane": 14.221436332637612
+      },
+      "projections": {
+        "OSCIN": {
+          "candidate_pf": 3.4508693152811527,
+          "delta_pf": 1.9171496196006403,
+          "old_pf": 1.5337196956805124,
+          "projected_mm2": 7.604767014629962
+        },
+        "OSCOUT": {
+          "candidate_pf": 3.4861119352132546,
+          "delta_pf": 1.9367288528962525,
+          "old_pf": 1.549383082317002,
+          "projected_mm2": 7.682432057574933
+        },
+        "interplane": {
+          "candidate_pf": 58.30788896381421,
+          "delta_pf": -6.890932332087132,
+          "old_pf": 65.19882129590134,
+          "projected_mm2": 1975.6037548533286
+        }
+      },
+      "qualified": false,
+      "series_change_pf": 0.9634669451471787,
+      "supplier_approved": false
+    },
+    {
+      "actual_hse_load_pf": null,
+      "actual_impedance_verified": false,
+      "assumptions": "Same actual copper shapes and assumed epsilon, pad/trace union without edge fields or mask. Add only plane delta to two 16 pF loads; 10 pF prior lumped stray remains hypothetical.",
+      "example_changed_load_pf": 18.96346694514718,
+      "example_er": 4.1,
+      "inner_2oz_nominal_antipad_margin_um": 0,
+      "inner_copper_um": 70,
+      "nominal_min_line_after_two_etch_um": 148,
+      "nominal_symmetric_gap_after_two_etch_um": 148,
+      "old_load_assumed_pf": 18,
+      "outer_2oz_rule_margin_um": 0,
+      "outer_copper_um": 70,
+      "projected_pf_per_er": {
+        "OSCIN": 0.8416754427515007,
+        "OSCOUT": 0.85027120371055,
+        "interplane": 15.079626456158847
+      },
+      "projections": {
+        "OSCIN": {
+          "candidate_pf": 3.4508693152811527,
+          "delta_pf": 1.9171496196006403,
+          "old_pf": 1.5337196956805124,
+          "projected_mm2": 7.604767014629962
+        },
+        "OSCOUT": {
+          "candidate_pf": 3.4861119352132546,
+          "delta_pf": 1.9367288528962525,
+          "old_pf": 1.549383082317002,
+          "projected_mm2": 7.682432057574933
+        },
+        "interplane": {
+          "candidate_pf": 61.826468470251264,
+          "delta_pf": -3.3723528256500757,
+          "old_pf": 65.19882129590134,
+          "projected_mm2": 1975.6037548533286
+        }
+      },
+      "qualified": false,
+      "series_change_pf": 0.9634669451471787,
+      "supplier_approved": false
+    }
+  ],
+  "production": false,
+  "qualified": false,
+  "rejections": {
+    "ambient": "BOUNDARY",
+    "archived_winner": "SELECTION",
+    "changed_source": "ORIGINAL",
+    "copper_mass": "FOIL",
+    "core_heat": "NUMBER",
+    "duplicate_choice": "STOCK",
+    "external_zero": "NUMBER",
+    "false_certification": "CLAIM",
+    "hotter_peak": "NUMBER",
+    "power_loss": "SCALAR",
+    "ranking_omission": "FRONTIER",
+    "relabelled_point": "BOUNDARY",
+    "reuse_original": "DECK",
+    "route_hash": "ROUTES",
+    "screen_only": "COARSE_INPUT",
+    "wrong_board_layer": "STOCK",
+    "wrong_endpoint": "ENDPOINT",
+    "wrong_h": "BOUNDARY",
+    "wrong_limit": "NUMBER",
+    "wrong_refinement": "BOUNDARY"
+  },
+  "verified_inputs": {
+    "all_centreline_paths": true,
+    "all_hse_traces": true,
+    "all_top_bypass": true,
+    "nc": 27,
+    "nets": 18,
+    "parts": 29,
+    "terminals": 119
+  }
+}
