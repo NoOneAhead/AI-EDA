@@ -1,0 +1,1073 @@
+"""Independent ML23 inspection. No route list, generated pin map or Rust verdict."""
+
+import argparse
+import csv
+import hashlib
+import io
+import itertools
+import json
+import math
+import tempfile
+import warnings
+from collections import Counter, defaultdict
+from copy import deepcopy
+from pathlib import Path
+import gerbonara as gb
+from gerbonara.apertures import CircleAperture, RectangleAperture, ExcellonTool
+from gerbonara.graphic_objects import Line, Flash
+import shapely as sh
+
+DRILL = "PTH_L1-L4.drl"
+COPPER = range(1, 5)
+OUTER = (1, 4)
+EXPECTED = (
+    {"BOM.csv", "placement.csv", "Outline.gbr", "process.json", DRILL}
+    | {f"L{i}.gbr" for i in COPPER}
+    | {f"{k}{i}.gbr" for k in ("Mask", "Paste") for i in OUTER}
+)
+POLICY = dict(
+    tip_um=250, position_um=60, keepout_radius_um=750, min_pitch_um=1500, edge_um=1500
+)
+EPS = 1e-6
+
+
+def check(condition, rule, detail=""):
+    if not condition:
+        raise ValueError(rule + " " + str(detail))
+
+
+def unique(items):
+    data = dict(items)
+    check(len(items) == len(data), "E_JSON_DUPLICATE")
+    return data
+
+
+def read(raw):
+    return json.loads(
+        raw,
+        object_pairs_hook=unique,
+        parse_constant=lambda x: check(False, "E_VALUE", x),
+    )
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def reference(path):
+    path = Path(path)
+    data = path.read_bytes()
+    check(
+        sha(data) == path.with_suffix(".sha256").read_text().strip(),
+        "E_REFERENCE",
+        path,
+    )
+    return read(data)
+
+
+def contents(path):
+    check(all(f.is_file() and not f.is_symlink() for f in path.iterdir()), "E_ARTIFACT")
+    return {f.name: f.read_bytes() for f in path.iterdir()}
+
+
+def digests(files):
+    return {f: sha(data) for f, data in files.items() if f != "manifest.json"}
+
+
+def csv_map(raw, keys):
+    table = csv.reader(io.StringIO(raw.decode("utf-8")), strict=True)
+    check(next(table, None) == keys, "E_CSV_HEADER", keys)
+    rows = {}
+    for row in table:
+        check(len(row) == len(keys) and row[0] and row[0] not in rows, "E_CSV_ROW", row)
+        rows[row[0]] = row[1:]
+    return rows
+
+
+def parameters(design):
+    logic = design.get("schematic", design)
+    board = design.get("board")
+    if board is None:
+        board = design["solution"]["board"]
+    return board, logic
+
+
+def inventory(files, b, q):
+    check(set(files) == EXPECTED | {"manifest.json"}, "E_FILES", set(files) ^ EXPECTED)
+    check(digests(files) == read(files["manifest.json"]), "E_HASH")
+    bom = csv_map(files["BOM.csv"], ["ref", "part"])
+    pos = csv_map(
+        files["placement.csv"], ["ref", "x_um", "y_um", "face", "ccw_after_mirror"]
+    )
+    items = {p["id"]: p for p in b["parts"]}
+    check(
+        len(items) == len(b["parts"])
+        and {k: v[0] for k, v in bom.items()}
+        == q["bom"]
+        == {k: v["mpn"] for k, v in items.items()}
+        and pos.keys() == bom.keys(),
+        "E_BOM",
+    )
+    order = {}
+    for ref, (x, y, face, rot) in pos.items():
+        p = items[ref]
+        check(
+            rot in ("0", "90", "180", "270")
+            and [int(x), int(y)] == p["at"]
+            and int(rot) == p.get("rot", 0)
+            and face == ("B" if p.get("bottom") else "T"),
+            "E_PNP",
+            ref,
+        )
+        order[ref] = (int(x), int(y), 1 if face == "T" else 4, int(rot))
+    return order
+
+
+def stack(files, board, lib):
+    spec = read(files["process.json"])
+    check(
+        spec["process"] == board["process"] == "ML23" and spec["policy"] == lib["ML23"],
+        "E_POLICY",
+    )
+    check(
+        spec["review_only"] is True
+        and spec["policy"]["evidence"]["qualified"] is False,
+        "E_REVIEW",
+    )
+    check(
+        spec["sequence"]
+        == "inner layers / lamination / mechanical / plating / tent / ENIG"
+        and spec["mechanical"] == "tented both sides",
+        "E_TENT",
+    )
+    check(
+        spec["copper_um"] == board["copper"]
+        and spec["dielectric_um"] == board["dielectric"]
+        and len(board["copper"]) == 4
+        and len(board["dielectric"]) == 3
+        and min(board["copper"] + board["dielectric"]) > 0,
+        "E_STACK",
+    )
+    check(
+        spec["planes"] == board["planes"]
+        and not board.get("npth")
+        and set(board["planes"]) <= {"2", "3"},
+        "E_PLANES",
+    )
+    check(set(spec["fixture"]) == set(board["probes"]), "E_PROBES")
+    policy = spec["policy"]
+    for key in ("line", "gap"):
+        check(
+            board[key] >= max(150, policy["min_" + key] + 2 * policy["etch"]),
+            "E_WIDTH",
+            key,
+        )
+    return spec
+
+
+def um(x):
+    n = x * 1000
+    check(abs(n - round(n)) < 1e-6, "E_RESOLUTION", x)
+    return round(n)
+
+
+def signals(files, name):
+    """Read the supported positive-image, metric Gerber and Excellon subset."""
+    parser = gb.ExcellonFile if name == DRILL else gb.GerberFile
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        records = parser.from_string(files[name].decode("ascii"), filename=name).objects
+    for obj in records:
+        check(
+            isinstance(obj, (Flash, Line))
+            and obj.unit == gb.MM
+            and obj.aperture.unit == gb.MM,
+            "E_UNIT",
+            name,
+        )
+        tool = obj.aperture
+        check(not getattr(tool, "hole_dia", None), "E_APERTURE_HOLE")
+        if isinstance(tool, RectangleAperture):
+            check(isinstance(obj, Flash), "E_RECT", name)
+            mode, w, h = "rect", um(tool.w), um(tool.h)
+        else:
+            check(
+                isinstance(tool, ExcellonTool if name == DRILL else CircleAperture),
+                "E_TOOL",
+                name,
+            )
+            mode, w, h = "round", um(tool.diameter), um(tool.diameter)
+        check(w > 0 and h > 0, "E_DIAMETER", name)
+        if isinstance(obj, Flash):
+            yield obj.polarity_dark, mode, w, h, (um(obj.x), um(obj.y)), None
+        else:
+            yield (
+                obj.polarity_dark,
+                mode,
+                w,
+                h,
+                (um(obj.x1), um(obj.y1)),
+                (um(obj.x2), um(obj.y2)),
+            )
+
+
+def disc(at, radius):
+    return sh.Point(at).buffer(radius, quad_segs=96)
+
+
+def rect(at, w, h):
+    x, y = at
+    return sh.box(x - w / 2, y - h / 2, x + w / 2, y + h / 2)
+
+
+def geometry(command):
+    _, mode, w, h, at, to = command
+    if to is not None:
+        return sh.LineString([at, to]).buffer(w / 2, quad_segs=96)
+    return rect(at, w, h) if mode == "rect" else disc(at, w / 2)
+
+
+def outline(files, b):
+    w, h = b["size"]
+    pts = [(0, 0), (w, 0), (w, h), (0, h), (0, 0)]
+    cmds = list(signals(files, "Outline.gbr"))
+    check(
+        len(cmds) == 4
+        and all(
+            c == (True, "round", 100, 100, a, z)
+            for c, (a, z) in zip(cmds, itertools.pairwise(pts))
+        ),
+        "E_OUTLINE",
+    )
+    return sh.box(0, 0, w, h)
+
+
+def holes(files, spec, b):
+    p = spec["policy"]
+    depth = sum(spec["copper_um"] + spec["dielectric_um"])
+    actual = {}
+    for dark, mode, w, h, pt, z in signals(files, DRILL):
+        check(
+            dark and mode == "round" and w == h and z is None and pt not in actual,
+            "E_DRILL_DUP",
+            pt,
+        )
+        actual[pt] = w
+    by_at = {}
+    for entry in spec["drill_table"]:
+        v = entry["hole"]
+        at = tuple(v["at"])
+        check(at not in by_at and actual.get(at) == v["tool"], "E_DRILL_BIND", at)
+        check(
+            entry["file"] == DRILL
+            and entry["operation"] == "finished_core_mechanical"
+            and v["drill"] == "through"
+            and [v["first"], v["last"]] == [1, 4]
+            and not v["backdrill"]
+            and not v["nfp"],
+            "E_SPAN",
+            at,
+        )
+        check(not any(v[k] for k in ("filled", "capped", "vip")), "E_VIA_KIND", at)
+        tool, land, plate = v["tool"], v["land"], v["plate"]
+        check(
+            v["finished"] == tool - 2 * plate
+            and 12 <= plate <= 80
+            and tool >= p["min_tool"]
+            and v["finished"] >= max(250, b["min_finished_um"]),
+            "E_PLATE",
+            at,
+        )
+        check([tool, v["finished"], land] == b["through_um"], "E_DIAMETER", at)
+        check(
+            entry["depth_um"] == depth and depth * 1000 <= tool * p["aspect_milli"],
+            "E_ASPECT",
+            at,
+        )
+        check(
+            entry["annulus_um"] * 2 == land - tool
+            and entry["annulus_um"] >= p["ring"] + p["registration"],
+            "E_RING",
+            at,
+        )
+        check(
+            v["anti"] >= max(tool + 2 * p["hole_gap"], land + 2 * b["gap"]),
+            "E_ANTI",
+            at,
+        )
+        by_at[at] = v
+    check(actual.keys() == by_at.keys() and by_at, "E_MISSING_DRILL")
+    spacing = min(
+        (
+            math.dist(a, b) - (x + y) / 2
+            for (a, x), (b, y) in itertools.combinations(actual.items(), 2)
+        ),
+        default=None,
+    )
+    check(spacing is None or spacing >= p["hole_gap"], "E_HOLE_WEB", spacing)
+    return by_at, dict(
+        count=len(by_at),
+        depth_um=depth,
+        max_aspect=max(depth / d for d in actual.values()),
+        min_tool_gap_um=spacing,
+        min_registration_ring_um=min(
+            (v["land"] - v["tool"]) / 2 - p["registration"] for v in by_at.values()
+        ),
+        plating_verified=False,
+    )
+
+
+def pose(site, x=0, y=0, w=0, h=0):
+    cx, cy, layer, rot = site
+    if layer == 4:
+        x = -x
+    for _ in range(rot // 90):
+        x, y, w, h = -y, x, h, w
+    return (cx + x, cy + y), w, h
+
+
+def assign(logic):
+    net = {}
+    for k, ids in logic["nets"].items():
+        check(k and not k.startswith("!") and len(ids) >= 2, "E_NET", k)
+        for p in ids:
+            check(p not in net, "E_DOUBLE", p)
+            net[p] = k
+    for p in logic["nc"]:
+        check(p not in net, "E_DOUBLE", p)
+        net[p] = "!" + p
+    return net
+
+
+def model(logic, b, positions, books, legacy):
+    nets = assign(logic)
+    pads = {}
+    bodies = {}
+    rails = {b["ground"]}
+    headers = defaultdict(list)
+    unknown = []
+    for ref, mpn in logic["bom"].items():
+        part = books[mpn]
+        site = positions[ref]
+        layer = site[2]
+        check(not part.get("npth_um"), "E_UNSUPPORTED", mpn)
+        w, h = part["body_um"]
+        edge = part["origin"] == "pcb_edge_center"
+        if edge:
+            xy, _, _ = pose(site)
+            axis, expected = {
+                0: (1, 0),
+                90: (0, b["size"][0]),
+                180: (1, b["size"][1]),
+                270: (0, 0),
+            }[site[3]]
+            check(xy[axis] == expected, "E_EDGE", ref)
+            check(
+                part["parameters"]["pcb_thickness_um"]
+                == sum(b["copper"] + b["dielectric"]),
+                "E_THICKNESS",
+                ref,
+            )
+        center, u, v = pose(site, 0, h / 2 if edge else 0, w, h)
+        bodies[ref] = (layer, rect(center, u, v))
+        if part["body_basis"] != "maximum" or part["height_basis"] != "maximum":
+            unknown.append(ref)
+        for number, (x, y, w, h) in enumerate(part["pads_um"], 1):
+            terminal = f"{ref}.{number}"
+            at, width, height = pose(site, x, y, w, h)
+            net = nets[terminal]
+            role = part["roles"][number - 1]
+            if role.startswith("source(") or role == "power_in":
+                rails.add(net)
+            if part["package"] == "TSM-SV":
+                headers[net].append(terminal)
+            mask = part.get("ep", {}).get(
+                "mask_clearance_min_um", part.get("mask_clearance_um", 30)
+            )
+            stencil = [(at, width, height)]
+            if mpn in legacy:
+                pkg = legacy[mpn]
+                s = next(a for a in pkg["sites"] if a[0] == str(number))
+                land = pkg["lands"][s[-1]]
+                check(s[3] + land["size"] == [x, y, w, h], "E_LEGACY", terminal)
+                mask = (land["mask"][0] - w) // 2
+                stencil = [pose(site, x, y, *land["paste"])]
+            if "ep" in part and part["ep"]["pin"] == number:
+                ep = part["ep"]
+                side = ep["paste_square_um"]
+                delta = ep["paste_pitch_um"] // 2
+                stencil = [
+                    pose(site, x + a, y + b, side, side)
+                    for a, b in itertools.product((-delta, delta), repeat=2)
+                ]
+            pads[terminal] = (layer, at, width, height, mask, stencil, net)
+    check(pads.keys() == nets.keys() and rails <= logic["nets"].keys(), "E_PIN_SET")
+    return pads, bodies, rails, headers, unknown
+
+
+def core(cmd):
+    _, mode, w, h, at, end = cmd
+    if mode == "rect":
+        return rect(at, w, h), 0
+    return (sh.LineString([at, end]) if end else sh.Point(at)), w / 2
+
+
+def dimensions(records):
+    return Counter((c[4], c[2], c[3], c[1]) for c in records if c[0] and c[5] is None)
+
+
+def fixture(spec):
+    return {net: (tuple(pt), layer) for net, (pt, layer) in spec["fixture"].items()}
+
+
+def copper(files, b, spec, pads, vias, edge):
+    plane = b["planes"]
+    w, h = b["size"]
+    all_holes = sh.union_all([disc(pt, v["tool"] / 2) for pt, v in vias.items()])
+    objects = {}
+    cut = {}
+    index = {}
+    ns = 0
+    primitive_count = 0
+    trace_length = 0
+    for layer in COPPER:
+        cmds = list(signals(files, f"L{layer}.gbr"))
+        primitive_count += len(cmds)
+        expected = Counter(
+            (pt, w, h, "rect") for face, pt, w, h, *_ in pads.values() if face == layer
+        )
+        expected.update((pt, v["land"], v["land"], "round") for pt, v in vias.items())
+        expected.update(
+            (pt, 500, 500, "round")
+            for pt, face in fixture(spec).values()
+            if layer == face
+        )
+        if str(layer) in plane:
+            expected[((w / 2, h / 2), w - 600, h - 600, "rect")] += 1
+            check(
+                cmds[0] == (True, "rect", w - 600, h - 600, (w / 2, h / 2), None),
+                "E_PLANE",
+                layer,
+            )
+        check(dimensions(cmds) == expected, "E_COPPER_FLASH", layer)
+        negative = {}
+        positive = []
+        for i, c in enumerate(cmds):
+            dark, mode, width, _, at, to = c
+            if not dark:
+                check(
+                    str(layer) in plane
+                    and mode == "round"
+                    and not to
+                    and at in vias
+                    and at not in negative
+                    and width == vias[at]["anti"],
+                    "E_ANTIPAD",
+                    at,
+                )
+                negative[at] = width
+            elif to:
+                check(
+                    str(layer) not in plane and width == b["line"] and at != to,
+                    "E_TRACE",
+                    layer,
+                )
+                trace_length += math.dist(at, to)
+            if dark and not (i == 0 and str(layer) in plane):
+                positive.append(c)
+        objects[layer] = positive
+        cut[layer] = negative
+        cu = sh.GeometryCollection()
+        for dark, items in itertools.groupby(cmds, key=lambda c: c[0]):
+            group = sh.union_all([geometry(c) for c in items])
+            cu = cu.union(group) if dark else cu.difference(group)
+        # Remove drilled tool discs before testing connectivity. Annuli are bridged
+        # between layers only by a validated plated through operation.
+        cu = cu.difference(all_holes)
+        check(
+            cu.is_valid
+            and not cu.is_empty
+            and edge.covers(cu)
+            and edge.boundary.distance(cu) >= 300 - EPS,
+            "E_EDGE_COPPER",
+            layer,
+        )
+        components = sh.get_parts(cu)
+        index[layer] = (sh.STRtree(components), ns)
+        ns += len(components)
+
+    def hit(layer, pt):
+        tree, base = index[layer]
+        ids = tree.query(sh.Point(pt), predicate="intersects")
+        check(len(ids) == 1, "E_MISSING_COPPER", [layer, pt])
+        return base + int(ids[0])
+
+    graph = defaultdict(set)
+    lands = {}
+    for at, v in vias.items():
+        x, y = at
+        radius = (v["land"] + v["tool"]) / 4
+        for layer in COPPER:
+            ids = {
+                hit(layer, (x + dx, y + dy))
+                for dx, dy in [(radius, 0), (-radius, 0), (0, radius), (0, -radius)]
+            }
+            check(len(ids) == 1, "E_BROKEN_RING", at)
+            lands[at, layer] = ids.pop()
+        chain = [lands[at, lvl] for lvl in COPPER]
+        for a, z in itertools.pairwise(chain):
+            graph[a].add(z)
+            graph[z].add(a)
+    roots = {}
+    for k in range(ns):
+        if k in roots:
+            continue
+        roots[k] = k
+        todo = [k]
+        while todo:
+            for p in graph[todo.pop()]:
+                if p not in roots:
+                    roots[p] = k
+                    todo.append(p)
+    net_to_root = {}
+    root_to_net = {}
+
+    def bind(net, node):
+        root = roots[node]
+        check(net_to_root.setdefault(net, root) == root, "E_OPEN", net)
+        check(
+            root_to_net.setdefault(root, net) == net,
+            "E_SHORT",
+            [net, root_to_net[root]],
+        )
+
+    for layer, pt, *_, net in pads.values():
+        bind(net, hit(layer, pt))
+    for net, (pt, layer) in fixture(spec).items():
+        check(net in net_to_root, "E_TEST_NET", net)
+        bind(net, hit(layer, pt))
+    check(len(root_to_net) == len(set(roots.values())), "E_ORPHAN")
+
+    def label(layer, pt):
+        node = lands.get((pt, layer))
+        # A routed elbow can lie inside a removed tool disc. Its own land
+        # completely encloses the bore. Use the already verified ring island
+        # for primitive clearance only. Terminal connectivity above still
+        # requires an actual copper hit after subtracting all drilled holes.
+        if node is None:
+            node = next(
+                (
+                    lands[at, layer]
+                    for at, v in vias.items()
+                    if math.dist(at, pt) <= v["tool"] / 2
+                ),
+                None,
+            )
+        if node is None:
+            node = hit(layer, pt)
+        return root_to_net[roots[node]]
+
+    gap = math.inf
+    for layer in COPPER:
+        plane_net = plane.get(str(layer))
+        if plane_net:
+            check(label(layer, (301, 301)) == plane_net, "E_PLANE_NET", layer)
+            expect = {at for at in vias if label(layer, at) != plane_net}
+            check(expect == cut[layer].keys(), "E_PLANE_CUT", layer)
+            for at in expect:
+                gap = min(gap, (cut[layer][at] - vias[at]["land"]) / 2)
+        # Clearance is computed from Gerbonara primitives, using analytic
+        # circle radii rather than distances between tessellated rings.
+        feature = [(label(layer, c[4]), *core(c)) for c in objects[layer]]
+        tree = sh.STRtree([f[1] for f in feature])
+        limit = max((r for _, _, r in feature), default=0)
+        for i, (n, a, r) in enumerate(feature):
+            for j in tree.query(
+                a, predicate="dwithin", distance=r + limit + max(1000, b["gap"])
+            ):
+                if j <= i or n == feature[j][0]:
+                    continue
+                _, z, t = feature[j]
+                gap = min(gap, a.distance(z) - r - t)
+    check(gap >= b["gap"] - EPS, "E_NET_CLEARANCE", gap)
+    return (
+        dict(
+            objects=primitive_count,
+            nominal_length_um=round(trace_length, 3),
+            net_count=sum(not k.startswith("!") for k in net_to_root),
+            nc_count=sum(k.startswith("!") for k in net_to_root),
+            islands_after_drilling=ns,
+            min_net_clearance_um=gap if math.isfinite(gap) else None,
+        ),
+        index,
+        root_to_net,
+        roots,
+    )
+
+
+def assembly(files, spec, pads, bodies, vias, index, labels, roots):
+    policy = spec["policy"]
+    webs = []
+    tents = []
+    area_ratios = []
+    paste_gap = []
+    count = 0
+    registration = policy["registration"]
+    for layer in OUTER:
+        expected = Counter()
+        stencil = Counter()
+        for terminal, (lvl, at, w, h, m, windows, net) in pads.items():
+            if layer != lvl:
+                continue
+            expected[(at, w + 2 * m, h + 2 * m, "rect")] += 1
+            pad = rect(at, w, h)
+            for center, x, y in windows:
+                check(pad.covers(rect(center, x, y)), "E_PASTE_OUT", terminal)
+                stencil[(center, x, y, "rect")] += 1
+            for pt, v in vias.items():
+                check(
+                    pad.distance(sh.Point(pt)) > v["tool"] / 2 + registration,
+                    "E_VIP",
+                    terminal,
+                )
+        expected.update(
+            (pt, 560, 560, "round")
+            for pt, lvl in fixture(spec).values()
+            if lvl == layer
+        )
+        for name, reference in [("Mask", expected), ("Paste", stencil)]:
+            records = list(signals(files, f"{name}{layer}.gbr"))
+            check(
+                len(records) == sum(reference.values())
+                and dimensions(records) == reference,
+                "E_" + name.upper(),
+                layer,
+            )
+            if name == "Paste":
+                count += len(records)
+                for c in records:
+                    x, y = c[2:4]
+                    area_ratios.append(x * y / (2 * (x + y) * 125))
+            measured = [core(c) for c in records]
+            for (a, r), (b, t) in itertools.combinations(measured, 2):
+                (webs if name == "Mask" else paste_gap).append(a.distance(b) - r - t)
+            if name == "Mask":
+                tree, base = index[layer]
+                for a, r in measured:
+                    m = a if not r else a.buffer(r, quad_segs=96)
+                    nearby = tree.query(m, predicate="dwithin", distance=registration)
+                    check(
+                        len({labels[roots[base + int(n)]] for n in nearby}) == 1,
+                        "E_MASK_FOREIGN",
+                        layer,
+                    )
+                    for at, v in vias.items():
+                        tents.append(
+                            a.distance(sh.Point(at)) - r - v["tool"] / 2 - registration
+                        )
+    check(min(webs) >= policy["mask_bridge"], "E_MASK_WEB")
+    check(min(paste_gap) > 0, "E_PASTE_MERGED")
+    check(min(tents) > 0, "E_TENT_CONTACT", min(tents))
+    gaps = [
+        a.distance(z)
+        for (l1, a), (l2, z) in itertools.combinations(bodies.values(), 2)
+        if l1 == l2
+    ]
+    if gaps:
+        check(min(gaps) > 0, "E_BODY_COLLISION")
+    return dict(
+        mask_web_um=min(webs),
+        mask_margin_um=min(webs) - policy["mask_bridge"],
+        tent_registration_margin_um=min(tents),
+        stencil_windows=count,
+        paste_gap_um=min(paste_gap),
+        stencil_scenario_um=125,
+        min_window_area_ratio=min(area_ratios),
+        min_body_clearance_um=min(gaps) if gaps else None,
+    )
+
+
+def test_access(spec, pads, bodies, vias, edge, b, rails, headers, jig):
+    policy = spec["policy"]
+    f = fixture(spec)
+    cfg = {**POLICY, "face": "both", "no_access": [], **jig}
+    err = cfg["position_um"]
+    tip = cfg["tip_um"] / 2
+    keepout = cfg["keepout_radius_um"]
+    pitch = cfg["min_pitch_um"]
+    check(
+        all(isinstance(cfg[k], int) and cfg[k] >= v for k, v in POLICY.items())
+        and pitch >= keepout * 2
+        and keepout >= tip + err
+        and cfg["edge_um"] >= keepout
+        and cfg["face"] in ("both", "top", "bottom"),
+        "E_PROBE_POLICY",
+    )
+    copper = 250 - policy["etch"] - tip - err
+    opening = 280 - policy["registration"] - tip - err
+    check(min(copper, opening) >= 0, "E_PROBE_TIP")
+    parts = {p["id"]: p for p in b["parts"]}
+    checks = []
+    for net, (at, layer) in f.items():
+        p = sh.Point(at)
+        check(
+            layer in OUTER
+            and cfg["face"] in ("both", "top" if layer == 1 else "bottom"),
+            "E_PROBE_FACE",
+            net,
+        )
+        check(
+            edge.contains(p) and edge.boundary.distance(p) >= cfg["edge_um"],
+            "E_PROBE_EDGE",
+            net,
+        )
+        distances = []
+        for face, center, wh, *_ in cfg["no_access"] + b.get("rules", {}).get(
+            "no_body", []
+        ):
+            if face == layer:
+                check(rect(center, *wh).distance(p) > keepout, "E_PROBE_BLOCKED", net)
+        for ref, (face, shape) in bodies.items():
+            if face != layer:
+                continue
+            pkg = parts[ref].get("package") or {"court": 400, "tolerance": 0}
+            expanded = shape.buffer(pkg["court"] + pkg["tolerance"], join_style="mitre")
+            distances.append(expanded.distance(p))
+        for face, center, w, h, m, _, _ in pads.values():
+            if face == layer:
+                distances.append(rect(center, w + 2 * m, h + 2 * m).distance(p))
+        check(min(distances, default=math.inf) >= keepout, "E_PROBE_BODY", net)
+        gap = min(
+            math.dist(at, pt) - v["tool"] / 2 - policy["registration"]
+            for pt, v in vias.items()
+        )
+        check(gap >= keepout, "E_PROBE_DRILL", net)
+        checks.append(
+            dict(net=net, point=at, face=layer, clearance_um=min([gap, *distances]))
+        )
+    for (p, a), (q, z) in itertools.combinations(f.values(), 2):
+        check(math.dist(p, q) >= (pitch if a == z else 900), "E_PROBE_PITCH")
+    access = {
+        n: dict(
+            dedicated=f.get(n), header_contacts=headers[n], header_access_verified=False
+        )
+        for n in sorted(rails)
+    }
+    return dict(
+        assumptions=cfg,
+        rails=access,
+        missing_dedicated=sorted(rails - f.keys()),
+        dedicated=checks,
+        copper_tip_margin_um=copper,
+        mask_tip_margin_um=opening,
+        fixture_validated=False,
+    )
+
+
+def inspect(files, design, lib, books):
+    b, q = parameters(design)
+    order = inventory(files, b, q)
+    spec = stack(files, b, lib)
+    edge = outline(files, b)
+    vias, drilled = holes(files, spec, b)
+    pads, bodies, rails, headers, unknown = model(q, b, order, books, lib)
+    circuits, index, names, roots = copper(files, b, spec, pads, vias, edge)
+    access = test_access(
+        spec, pads, bodies, vias, edge, b, rails, headers, design.get("fixture", {})
+    )
+    dfm = assembly(files, spec, pads, bodies, vias, index, names, roots)
+    offset = {}
+    for ref, (x, y, _, _) in order.items():
+        cen = bodies[ref][1].centroid
+        if (x, y) != (cen.x, cen.y):
+            offset[ref] = dict(
+                file_origin_um=[x, y],
+                body_center_um=[cen.x, cen.y],
+                pick_point_confirmed=False,
+            )
+    dfm["off_center_origins"] = offset
+    dfm["pin1_legend_verified"] = False
+    if "accessory" in q:
+        check(
+            q["accessory_count"] > 0 and q["accessory"] not in q["bom"].values(),
+            "E_ACCESSORY",
+        )
+        dfm["separate_accessory"] = dict(
+            mpn=q["accessory"], units=q["accessory_count"], in_placement_csv=False
+        )
+    return dict(
+        components=len(order),
+        terminals=len(pads),
+        circuits=circuits,
+        drills=drilled,
+        assembly=dfm,
+        access=access,
+        nominal_or_basic_envelopes=unknown,
+        measured=False,
+        qualified=False,
+    )
+
+
+def resources():
+    lib = reference("library/hdi/parts23.json")
+    books = {}
+    for name in ("usb_parts", "can485"):
+        for pn, d in reference(f"library/{name}/parts.json")["parts"].items():
+            check(pn not in books or books[pn] == d, "E_RECORD_CONFLICT", pn)
+            books[pn] = d
+    return lib, books
+
+
+def encode(data):
+    return json.dumps(
+        data, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+    ).encode()
+
+
+def inject(files, req):
+    """Recompute the manifest of every mutant, so a failed digest earns no credit."""
+
+    def mutant(name, content):
+        check(files[name] != content, "E_INJECTION", name)
+        bundle = {**files, name: content}
+        bundle["manifest.json"] = encode(digests(bundle))
+        return bundle
+
+    for name, rule, field, val in [
+        ("review_promoted", "E_REVIEW", ("review_only",), False),
+        ("tent_removed", "E_TENT", ("mechanical",), "untented"),
+        ("finish_substituted", "E_TENT", ("sequence",), "HASL"),
+        ("policy_weakened", "E_POLICY", ("policy", "min_gap"), 20),
+        ("wrong_depth", "E_ASPECT", ("drill_table", 0, "depth_um"), 10),
+        ("wrong_span_file", "E_SPAN", ("drill_table", 0, "file"), "PTH_L2-L4.drl"),
+        ("laser_instead_of_pth", "E_SPAN", ("drill_table", 0, "operation"), "laser"),
+        ("inflated_annulus", "E_RING", ("drill_table", 0, "annulus_um"), 250),
+        ("false_plating", "E_PLATE", ("drill_table", 0, "hole", "plate"), 30),
+    ]:
+        spec = read(files["process.json"])
+        obj = spec
+        for key in field[:-1]:
+            obj = obj[key]
+        obj[field[-1]] = val
+        yield name, rule, mutant("process.json", encode(spec)), req
+    for name, rule, path, a, z in [
+        ("bom_header", "E_CSV_HEADER", "BOM.csv", b"ref,part", b"ref,house_code"),
+        ("placement_unit", "E_CSV_HEADER", "placement.csv", b"x_um", b"x_mm"),
+        ("edge_aperture", "E_OUTLINE", "Outline.gbr", b"C,0.100", b"C,0.250"),
+        ("mask_removed", "E_MASK", "Mask1.gbr", b"D03*", b"D02*"),
+        ("paste_removed", "E_PASTE", "Paste1.gbr", b"D03*", b"D02*"),
+        ("inch_artwork", "E_UNIT", "L1.gbr", b"%MOMM*%", b"%MOIN*%"),
+        ("drill_diameter", "E_DRILL_BIND", DRILL, b"C0.340", b"C0.350"),
+    ]:
+        yield name, rule, mutant(path, files[path].replace(a, z, 1)), req
+    b, q = parameters(req)
+    rows = files["placement.csv"].decode().splitlines()
+    entry = rows[1].split(",")
+    entry[-1] = str((int(entry[-1]) + 90) % 360)
+    rows[1] = ",".join(entry)
+    yield (
+        "part_rotated",
+        "E_PNP",
+        mutant("placement.csv", ("\n".join(rows) + "\n").encode()),
+        req,
+    )
+    wrong = deepcopy(req)
+    _, logic = parameters(wrong)
+    first, second = list(logic["nets"].values())[:2]
+    first[0], second[0] = second[0], first[0]
+    yield "schematic_only_swap", "E_OPEN", files, wrong
+    yield (
+        "trace_loss",
+        "E_OPEN",
+        mutant("L1.gbr", files["L1.gbr"].replace(b"D01*", b"D02*")),
+        req,
+    )
+    # Use a line aperture already present in the source artwork.
+    film = files["L1.gbr"].decode()
+    tool = next(
+        row[4:].split("C,")[0]
+        for row in film.splitlines()
+        if row.startswith("%ADD") and f"C,{b['line'] / 1000:.3f}*" in row
+    )
+    targets = [
+        a for a, *_ in [c[4:] for c in signals(files, "L1.gbr") if c[1] == "rect"]
+    ]
+    short = (
+        "D"
+        + tool
+        + "*\n"
+        + "".join(
+            f"X{x * 1000}Y{y * 1000}D0{2 if i == 0 else 1}*\n"
+            for i, (x, y) in enumerate(targets[:4])
+        )
+    )
+    yield (
+        "trace_short",
+        "E_SHORT",
+        mutant("L1.gbr", film.replace("M02*", short + "M02*").encode()),
+        req,
+    )
+    if read(files["process.json"])["fixture"]:
+        tech = read(files["process.json"])
+        f = tech["fixture"]
+        name = next(iter(f))
+        f[name][0][0] += 100
+        yield "probe_moved", "E_COPPER_FLASH", mutant("process.json", encode(tech)), req
+        origin, face = read(files["process.json"])["fixture"][name]
+        for code, expected, param, value in [
+            (
+                "probe_blocked",
+                "E_PROBE_BLOCKED",
+                "no_access",
+                [[face, origin, [600, 600]]],
+            ),
+            ("probe_tip_oversize", "E_PROBE_TIP", "tip_um", 480),
+        ]:
+            d = deepcopy(req)
+            d.setdefault("fixture", {})[param] = value
+            yield code, expected, files, d
+
+
+def fault_cases(files, req, lib, books):
+    result = {}
+    for name, rule, case, d in inject(files, req):
+        try:
+            inspect(case, d, lib, books)
+        except ValueError as exc:
+            code = str(exc).split()[0]
+            check(code == rule, "E_UNEXPECTED_REJECTION", [name, rule, str(exc)])
+            result[name] = code
+        else:
+            raise AssertionError("accepted invalid data: " + name)
+    return result
+
+
+def old_reader_comparison(files, req, raw, lib, folder):
+    """Run only after second readback. This optional control needs original routes."""
+    import cam_022
+
+    response = read(raw)
+    routes = response.get("solution", response.get("result", response))["routes"]
+    accepted = []
+    blocked = {}
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, _, bundle, model in itertools.chain(
+        [("base", None, files, req)], inject(files, req)
+    ):
+        with tempfile.TemporaryDirectory(dir=folder) as tmp:
+            target = Path(tmp)
+            # Only previously validated flat file names may be written here.
+            check(set(bundle) == EXPECTED | {"manifest.json"}, "E_FILES")
+            for key, body in bundle.items():
+                (target / key).write_bytes(body)
+            try:
+                cam_022.verify(target, parameters(model)[0], routes, lib)
+            except (ValueError, KeyError, IndexError) as exc:
+                check(name != "base", "E_ORIGINAL_READER_BASELINE", exc)
+                blocked[name] = str(exc)
+            else:
+                if name != "base":
+                    accepted.append(name)
+    return dict(accepted_mutations=accepted, rejected_mutations=blocked)
+
+
+def audit(cam, design, faults=False, schematic=None, compare_old=None):
+    lib, books = resources()
+    files = contents(cam)
+    raw = design.read_bytes()
+    req = read(raw)
+    original = None
+    if schematic:
+        original = schematic.read_bytes()
+        frozen, logic = parameters(read(original))
+        updated = req.get("board") or req["solution"]["board"]
+        for k in [
+            "size",
+            "process",
+            "line",
+            "gap",
+            "through_um",
+            "copper",
+            "dielectric",
+            "planes",
+            "ground",
+            "min_finished_um",
+        ]:
+            check(frozen[k] == updated[k], "E_FROZEN", k)
+        req = {"board": updated, "schematic": logic, "fixture": req.get("fixture", {})}
+    report = inspect(files, req, lib, books)
+    report.update(
+        design_sha256=sha(raw),
+        schematic_sha256=sha(original) if original else None,
+        manifest_sha256=sha(files["manifest.json"]),
+        reader=gb.__version__,
+        geometry=sh.__version__,
+        limits=[
+            "ML23 four-layer rectangular outline, through-plated drills, no backdrill or NPTH",
+            "Plating and finish declared; Excellon lacks plated status. No stencil thickness, legend, fixture or mechanical signoff.",
+            "Post-drill topology uses inscribed circular arcs at 96 segments per quadrant. Centerline radii used for clearances.",
+        ],
+    )
+    if faults or compare_old is not None:
+        report["negative"] = fault_cases(files, req, lib, books)
+    if compare_old is not None:
+        report["comparison"] = old_reader_comparison(files, req, raw, lib, compare_old)
+    return report
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser()
+    cli.add_argument("--cam", type=Path, required=True)
+    cli.add_argument("--design", type=Path, required=True)
+    cli.add_argument("--schematic", type=Path)
+    cli.add_argument("--out", type=Path, required=True)
+    cli.add_argument("--faults", action="store_true")
+    cli.add_argument("--compare-old", action="store_true")
+    cli.add_argument("--require-access", action="store_true")
+    args = cli.parse_args()
+    if (
+        args.cam.resolve() in args.out.resolve().parents
+        or args.out.resolve() == args.design.resolve()
+        or (args.schematic and args.out.resolve() == args.schematic.resolve())
+    ):
+        cli.error("Choose a separate report path")
+    try:
+        result = audit(
+            args.cam,
+            args.design,
+            args.faults,
+            args.schematic,
+            args.out.parent if args.compare_old else None,
+        )
+    except (
+        ValueError,
+        TypeError,
+        KeyError,
+        IndexError,
+        Warning,
+        ArithmeticError,
+        csv.Error,
+        OSError,
+    ) as exc:
+        result = dict(error=type(exc).__name__, detail=str(exc), qualified=False)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_bytes(
+        json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2).encode()
+        + b"\n"
+    )
+    if "error" in result:
+        print(json.dumps(result))
+        raise SystemExit(2)
+    print(
+        json.dumps(
+            dict(
+                nets=result["circuits"]["net_count"],
+                points=len(result["access"]["dedicated"]),
+                injections=len(result.get("negative", {})),
+                missing_access=result["access"]["missing_dedicated"],
+                qualified=False,
+            )
+        )
+    )
+    if args.require_access and result["access"]["missing_dedicated"]:
+        raise SystemExit(1)

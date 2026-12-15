@@ -3,6 +3,8 @@ mod arrange;
 mod assembly;
 pub(crate) mod board;
 mod can485;
+mod dft;
+mod fabrication;
 mod pair;
 mod rules;
 mod session;
@@ -98,6 +100,12 @@ pub fn cli(arg: &str, out: Option<&Path>) -> V {
 }
 pub fn query(q: &Value, out: Option<&Path>) -> V {
     let op = q["op"].as_str().unwrap_or("solve");
+    if op == "fabrication_review" {
+        return fabrication::run(q, out);
+    }
+    if op == "power_access" {
+        return dft::run(q, out);
+    }
     if op == "can485_design" {
         return can485::run(q, out);
     }

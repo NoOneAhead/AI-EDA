@@ -60,6 +60,9 @@ pub(crate) fn drill(mut holes: Vec<(Pt, i32)>) -> String {
     s + "M30\n"
 }
 pub fn emit(path: &Path, b: &Board, runs: &[Run]) -> Res<()> {
+    write(path, render(b, runs)?)
+}
+pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
     require(b.proc.buildup <= 1, "2+N+2 CAM unqualified")?;
     require(b.verify(runs)?.is_empty(), "open")?;
     let mut files = Map::new();
@@ -175,6 +178,9 @@ pub fn emit(path: &Path, b: &Board, runs: &[Run]) -> Res<()> {
         .map(|(k, v)| (k.clone(), hash(v)))
         .collect::<Map<_, _>>();
     files.insert("manifest.json".into(), json!(digests).to_string());
+    Ok(files)
+}
+pub(super) fn write(path: &Path, files: Map<String, String>) -> Res<()> {
     fs::create_dir(path).map_err(|e| format!("E_CAM new directory {e}"))?;
     for (name, data) in files {
         fs::write(path.join(name), data).map_err(|e| format!("E_CAM {e}"))?

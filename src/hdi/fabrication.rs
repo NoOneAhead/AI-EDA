@@ -1,0 +1,200 @@
+//! Bind physical artwork to a complete editable design. Only compare literal
+//! input bytes. No user-provided file name is ever read from the filesystem.
+use super::*;
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Request {
+    op: String,
+    design: Value,
+    #[serde(default)]
+    repair: bool,
+    #[serde(default)]
+    detail: bool,
+    fixture: Option<Value>,
+    budget: Option<usize>,
+    files: Option<Map<String, String>>,
+}
+
+fn terminals(s: &Value, b: &Board) -> V {
+    let bom: Map<String, String> = parse(&s["bom"])?;
+    require(
+        b.d.parts.len() == bom.len() && b.d.parts.iter().all(|p| bom.get(&p.id) == Some(&p.mpn)),
+        "assembly BOM mismatch",
+    )?;
+    let nets: Map<String, Vec<String>> = parse(&s["nets"])?;
+    let nc: Vec<String> = parse(&s["nc"])?;
+    require(nets.len() == b.nets.len(), "assembly net count")?;
+    let mut assigned = Map::new();
+    for (n, pins) in &nets {
+        require(b.nets.contains_key(n) && !pins.is_empty(), "schematic net")?;
+        for pin in pins {
+            require(
+                assigned.insert(pin, n.as_str()).is_none(),
+                "duplicate terminal",
+            )?;
+        }
+    }
+    for pin in &nc {
+        require(assigned.insert(pin, "").is_none(), "conflicting NC")?;
+    }
+    require(
+        assigned.len() == b.pins.len()
+            && b.pins
+                .iter()
+                .all(|p| assigned.get(&p.id).copied() == Some(p.net.as_str())),
+        "schematic to PCB mismatch",
+    )?;
+    let offsets: Vec<_> =
+        b.d.parts
+            .iter()
+            .filter_map(|p| {
+                p.package.as_ref()?.body_offset.map(
+                    |offset| json!({"part":p.id,"body_offset_um":offset,"pickup_verified":false}),
+                )
+            })
+            .collect();
+    Ok(
+        json!({"parts":bom.len(),"nets":nets.len(),"nc":nc.len(),"terminals":assigned.len(),
+        "binding":"exact","body_offsets":offsets,"schematic_sha256":hash(&json!([bom,nets,nc]).to_string())}),
+    )
+}
+
+fn differences(expected: &Map<String, String>, files: &Map<String, String>) -> Vec<Value> {
+    let mut errors = vec![];
+    for (path, bytes) in expected {
+        match files.get(path){
+            Some(actual) if actual==bytes=>(),
+            Some(actual)=>errors.push(json!({"file":path,"error":"modified","expected":hash(bytes),"actual":hash(actual)})),
+            None=>errors.push(json!({"file":path,"error":"missing"}))
+        }
+    }
+    for path in files.keys().filter(|path| !expected.contains_key(*path)) {
+        errors.push(json!({"file":path,"error":"unexpected"}));
+    }
+    errors
+}
+
+pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
+    let req: Request = parse(q)?;
+    require(
+        req.op == "fabrication_review" && !(req.files.is_some() && out.is_some()),
+        "separate generation from file comparison",
+    )?;
+    if let Some(files) = &req.files {
+        require(
+            files.len() <= 512 && files.keys().all(|k| k.len() <= 128),
+            "file comparison limits",
+        )?;
+    }
+    let d = &req.design;
+    let nested = d.get("solution");
+    let board = nested.unwrap_or(d);
+    let routing = nested.unwrap_or(&d["result"]);
+    let s = d.get("schematic").unwrap_or(d);
+    let conditions = d.get("recommended_conditions");
+    require(
+        d["ok"].is_boolean() && board["board"].is_object() && routing["routes"].is_array(),
+        "detailed editable design required",
+    )?;
+    require(
+        !(d.get("field").is_some()
+            || d.get("coupled").is_some()
+            || d.get("temperature_screen").is_some())
+            || conditions.is_some_and(Value::is_object),
+        "missing power conditions",
+    )?;
+    let mut request = json!({"op":"power_access","board":board["board"],"routes":routing["routes"],"repair":req.repair,"detail":true});
+    if let Some(v) = req.fixture {
+        request["fixture"] = v;
+    }
+    if let Some(v) = req.budget {
+        request["budget"] = json!(v);
+    }
+    if let Some(v) = d.get("link") {
+        request["link"] = v.clone();
+    }
+    let mut access = dft::run(&request, None)?;
+    let board = Board::compile(parse(&access["board"])?, &library()?)?;
+    let pins = terminals(s, &board)?;
+    let runs: Vec<Run> = parse(&access["routes"])?;
+    let mut holds = vec![];
+    if d["ok"] != true
+        || d["status"] == "screen_failed"
+        || d["electrical"]["nominal_screen"] == false
+        || d["coupled"]["ok"] == false
+    {
+        holds.push("upstream");
+    }
+    if access["ok"] != true {
+        holds.push("access_or_geometry");
+    }
+    let mut power = json!({"status":"not_supplied"});
+    if let Some(c) = conditions {
+        if access["open"].as_array().is_some_and(Vec::is_empty) {
+            power = physics::rail::audit(&board, &runs, &json!({"conditions":c}))?;
+            if power["ok"] != true {
+                holds.push("power_or_thermal");
+            }
+        } else {
+            power = json!({"status":"input_open"});
+        }
+    }
+    let mut artifact = json!({"status":"blocked"});
+    if holds.is_empty() {
+        let files = cam::render(&board, &runs)?;
+        let mut mismatches = vec![];
+        let status = if let Some(got) = &req.files {
+            mismatches = differences(&files, got);
+            if mismatches.is_empty() {
+                "exact"
+            } else {
+                holds.push("artifact_mismatch");
+                "mismatch"
+            }
+        } else if out.is_some() {
+            "review_export"
+        } else {
+            "ready"
+        };
+        artifact = json!({"status":status,"files":files.len(),"manifest_sha256":hash(&files["manifest.json"]),
+            "mismatch_count":mismatches.len(),"first":mismatches.first()});
+        if req.detail {
+            artifact["differences"] = json!(mismatches);
+        }
+        if let Some(path) = out {
+            cam::write(path, files)?;
+        }
+    }
+    let mut answer = json!({"ok":holds.is_empty(),"holds":holds,"board":board.key,"assembly":pins,
+        "access":{"status":access["status"],"before":access["before_missing"],"missing":access["missing"],"added":access["added"].as_array().map(Vec::len)},
+        "power":power,"artifact":artifact,"qualified":false,"measured":false,"production":false,
+        "scope":"Exact regenerated bytes and pin assignments. Requires independent artwork and assembly review. No pickup, process, fixture or device certification."});
+    if req.detail {
+        answer["candidate"] = access.take();
+    }
+    Ok(answer)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn recomputing_manifest_does_not_repair_modified_artwork() {
+        let initial = Map::from([
+            ("L1.gbr".into(), "copper".into()),
+            ("manifest.json".into(), hash("copper")),
+        ]);
+        assert!(differences(&initial, &initial).is_empty());
+        let mut modified = initial.clone();
+        modified.insert("L1.gbr".into(), "changed".into());
+        modified.insert("manifest.json".into(), hash("changed"));
+        assert_eq!(differences(&initial, &modified).len(), 2);
+        modified.remove("L1.gbr");
+        modified.insert("../L1.gbr".into(), "copper".into());
+        let errors = differences(&initial, &modified);
+        assert_eq!(errors.len(), 3);
+        assert!(errors.iter().any(|v| v["error"] == "unexpected"));
+        assert!(errors.iter().any(|v| v["error"] == "missing"));
+    }
+}

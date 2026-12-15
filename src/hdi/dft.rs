@@ -1,0 +1,601 @@
+//! Dry geometry review of exposed HDI contacts. No probe or fixture control.
+//! A successful result is conditional on the declared 2D fixture assumptions.
+use super::*;
+
+#[derive(Clone, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+struct Fixture {
+    tip_um: i32,
+    position_um: i32,
+    keepout_radius_um: i32,
+    edge_um: i32,
+    min_pitch_um: i32,
+    face: String,
+    no_access: Vec<(usize, Pt, Pt)>,
+}
+
+impl Default for Fixture {
+    fn default() -> Self {
+        Self {
+            tip_um: 250,
+            position_um: 60,
+            keepout_radius_um: 750,
+            edge_um: 1500,
+            min_pitch_um: 1500,
+            face: "both".into(),
+            no_access: vec![],
+        }
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Request {
+    op: String,
+    board: Deck,
+    routes: Vec<Run>,
+    #[serde(default)]
+    fixture: Fixture,
+    #[serde(default)]
+    repair: bool,
+    #[serde(default)]
+    detail: bool,
+    #[serde(default)]
+    nets: Set<String>,
+    #[serde(default)]
+    link: Option<Value>,
+    #[serde(default)]
+    budget: Option<usize>,
+    #[serde(default)]
+    search_reserve_um: Option<i32>,
+}
+
+#[derive(Clone, Serialize, PartialEq)]
+struct Point {
+    net: String,
+    at: Pt,
+    layer: usize,
+    contact: String,
+    copper_um: i32,
+    opening_um: i32,
+    margin_um: i32,
+}
+
+impl Fixture {
+    fn validate(&self, n: usize) -> Res<()> {
+        require(
+            matches!(self.face.as_str(), "top" | "bottom" | "both")
+                && (250..=5000).contains(&self.tip_um)
+                && self.tip_um % 2 == 0
+                && (60..=1500).contains(&self.position_um)
+                && ((self.tip_um / 2 + self.position_um).max(750)..=10000)
+                    .contains(&self.keepout_radius_um)
+                && (self.keepout_radius_um.max(1500)..=50000).contains(&self.edge_um)
+                && (self.keepout_radius_um * 2..=50000).contains(&self.min_pitch_um)
+                && self.no_access.len() <= 256
+                && self.no_access.iter().all(|&(l, p, s)| {
+                    (l == 1 || l == n)
+                        && p.0.abs_diff(0) <= 500000
+                        && p.1.abs_diff(0) <= 500000
+                        && between(s.0)
+                        && between(s.1)
+                }),
+            "fixture dimensions, pitch, face or exclusion",
+        )
+    }
+    fn allows(&self, l: usize, n: usize) -> bool {
+        l == 1 && self.face != "bottom" || l == n && self.face != "top"
+    }
+    fn margin(&self, b: &Board, copper: i32, opening: i32) -> i32 {
+        (copper / 2 - b.proc.etch).min(opening / 2 - b.proc.registration)
+            - self.position_um
+            - self.tip_um / 2
+    }
+    fn fits(&self, b: &Board, p: Pt, l: usize, other: &[Point], bare: Option<&str>) -> bool {
+        if !self.allows(l, b.n()) || !Shape::circle(p, 0).inside(b.d.size, self.edge_um) {
+            return false;
+        }
+        let cone = self.envelope(p);
+        let pitch = i64::from(self.min_pitch_um).pow(2);
+        let across = 900 * 900;
+        if other
+            .iter()
+            .any(|x| x.at.d2(p) < if x.layer == l { pitch } else { across })
+            || self
+                .no_access
+                .iter()
+                .any(|&(f, at, sz)| l == f && cone.touches(Shape::rect(at, sz)))
+            || b.d
+                .rules
+                .no_body
+                .iter()
+                .any(|&(f, at, sz, _)| l == f && cone.touches(Shape::rect(at, sz)))
+            || b.holes
+                .iter()
+                .any(|&(x, d)| cone.too_close(Shape::circle(x, d), b.proc.registration))
+        {
+            return false;
+        }
+        for (part, (body, face)) in b.d.parts.iter().zip(&b.bodies) {
+            if *face == l && bare != Some(part.id.as_str()) && body.too_close(cone, 0) {
+                return false;
+            }
+        }
+        for pin in &b.pins {
+            if pin.l == l
+                && pin.id.rsplit_once('.').map(|p| p.0) != bare
+                && let Some(a) = &pin.land
+                && (pin.shape().too_close(cone, 0) || a.shape(pin.at, a.mask).too_close(cone, 0))
+            {
+                return false;
+            }
+        }
+        true
+    }
+    fn envelope(&self, p: Pt) -> Shape {
+        Shape::circle(p, 2 * self.keepout_radius_um)
+    }
+}
+
+fn point(f: &Fixture, b: &Board, net: &str, p: Pt, l: usize) -> Point {
+    Point {
+        net: net.to_owned(),
+        at: p,
+        layer: l,
+        contact: "probe".into(),
+        copper_um: 500,
+        opening_um: 560,
+        margin_um: f.margin(b, 500, 560),
+    }
+}
+
+fn exposed_pad(b: &Board, pin: &Pin) -> Option<String> {
+    let id = pin.id.rsplit_once('.')?.0;
+    let part = b.d.parts.iter().find(|part| part.id == id)?;
+    let pkg = part.package.as_ref()?;
+    let land = pin.land.as_ref()?;
+    (matches!(pkg.kind.as_str(), "TP" | "testpoint")
+        && pkg.sites.len() == 1
+        && land.paste_offsets.as_ref().is_some_and(Vec::is_empty))
+    .then(|| part.id.clone())
+}
+
+fn targets(b: &Board, extra: Set<String>) -> Res<Set<String>> {
+    let mut nets = extra;
+    for p in &b.pins {
+        if matches!(p.role.as_str(), "source" | "power" | "ground") && !p.net.is_empty() {
+            nets.insert(p.net.clone());
+        }
+    }
+    nets.extend(b.d.planes.values().cloned());
+    require(b.nets.contains_key(&b.d.ground), "missing ground return")?;
+    nets.insert(b.d.ground.clone());
+    require(
+        !nets.is_empty() && nets.len() <= 128 && nets.iter().all(|k| b.nets.contains_key(k)),
+        "power access targets",
+    )?;
+    Ok(nets)
+}
+
+fn via_clear(f: &Fixture, b: &Board, runs: &[Run], p: Pt, l: usize) -> bool {
+    let tip = Shape::circle(p, f.tip_um + 2 * f.position_um);
+    let cone = f.envelope(p);
+    runs.iter()
+        .flat_map(|r| r.vias.iter())
+        .filter(|v| v.layers().contains(&l))
+        .all(|v| {
+            !tip.touches(Shape::circle(v.at, v.pad(l)))
+                && !cone.too_close(Shape::circle(v.at, v.tool), b.proc.registration)
+        })
+}
+
+fn audit(b: &Board, runs: &[Run], f: &Fixture, wanted: &Set<String>) -> Vec<Point> {
+    let mut points = vec![];
+    for k in wanted {
+        if let Some((at, l)) = runs.iter().find(|r| r.net == *k).and_then(|r| r.probe)
+            && f.margin(b, 500, 560) >= 0
+            && f.fits(b, at, l, &points, None)
+            && via_clear(f, b, runs, at, l)
+        {
+            points.push(point(f, b, k, at, l));
+            continue;
+        }
+        for &idx in &b.nets[k] {
+            let pin = &b.pins[idx];
+            let Some(owner) = exposed_pad(b, pin) else {
+                continue;
+            };
+            let Some(land) = &pin.land else { continue };
+            let copper = land.size.0.min(land.size.1);
+            let opening = land.mask.0.min(land.mask.1);
+            let margin = f.margin(b, copper, opening);
+            if margin >= 0
+                && f.fits(b, pin.at, pin.l, &points, Some(&owner))
+                && via_clear(f, b, runs, pin.at, pin.l)
+            {
+                points.push(Point {
+                    net: k.clone(),
+                    at: pin.at,
+                    layer: pin.l,
+                    contact: pin.id.clone(),
+                    copper_um: copper,
+                    opening_um: opening,
+                    margin_um: margin,
+                });
+                break;
+            }
+        }
+    }
+    points
+}
+
+fn missing(nets: &Set<String>, points: &[Point]) -> Vec<String> {
+    nets.iter()
+        .filter(|k| !points.iter().any(|p| p.net.as_str() == k.as_str()))
+        .cloned()
+        .collect()
+}
+
+// Anchors are existing connected copper, including the plated pad at the *other*
+// end of a through via. A floating disk in free board space cannot be an anchor.
+fn anchors(b: &Board, r: &Run, f: &Fixture) -> Vec<(usize, Pt)> {
+    let mut a = Set::new();
+    for &id in &b.nets[&r.net] {
+        let p = &b.pins[id];
+        if f.allows(p.l, b.n()) {
+            a.insert((p.l, p.at));
+        }
+    }
+    for v in &r.vias {
+        for l in v.layers() {
+            if !v.nfp.contains(&l) && f.allows(l, b.n()) {
+                a.insert((l, v.at));
+            }
+        }
+    }
+    for &(x, y, l) in &r.lines {
+        if !f.allows(l, b.n()) {
+            continue;
+        }
+        let Pt(dx, dy) = y.minus(x);
+        let n = dx.abs().max(dy.abs());
+        for t in (0..n).step_by(250).chain([n / 2, n]) {
+            a.insert((l, x.plus(Pt(dx.signum() * t, dy.signum() * t))));
+            if a.len() >= 8192 {
+                return a.into_iter().collect();
+            }
+        }
+    }
+    a.into_iter().collect()
+}
+
+fn certify(b: &Board, r: &[Run], q: &Value) -> V {
+    let open = b.verify(r)?;
+    let mut link = Value::Null;
+    if q.get("link").is_some() {
+        link = pair::link::audit(b, r, q, &open)?;
+    }
+    Ok(json!({"ok":open.is_empty() && (link.is_null()||link["ok"]==true),"open":open,"link":link}))
+}
+
+struct Search<'a> {
+    library: &'a Value,
+    query: &'a Value,
+    f: &'a Fixture,
+    budget: usize,
+    checks: usize,
+    rejected: usize,
+    additions: Vec<Value>,
+    blocked: Map<String, String>,
+}
+
+impl Search<'_> {
+    fn attempt(
+        &mut self,
+        b: &Board,
+        runs: &[Run],
+        k: &str,
+        points: &[Point],
+    ) -> Res<Option<(Board, Vec<Run>)>> {
+        let f = self.f;
+        let idx = runs
+            .iter()
+            .position(|r| r.net == k)
+            .ok_or("E_HDI net not routed")?;
+        let r = &runs[idx];
+        let protected = b.d.locked.contains(k)
+            || b.d.pairs.iter().any(|(a, z, _)| a == k || z == k)
+            || b.d.coupled.iter().any(|p| p.nets.contains(&r.net));
+        let reason = if protected {
+            Some("locked_or_matched")
+        } else if r.probe.is_some() {
+            Some("retain_inaccessible_probe")
+        } else if f.margin(b, 500, 560) < 0 {
+            Some("tip_too_large")
+        } else {
+            None
+        };
+        if let Some(message) = reason {
+            self.blocked.insert(k.into(), message.into());
+            return Ok(None);
+        }
+        let world = route::replay(b, runs)?;
+        let seeds = anchors(b, r, f);
+        // The DC rail extractor requires Manhattan conductors. Preserve this
+        // invariant when adding copper so its electrothermal audit can be rerun.
+        let mut rays = vec![Pt(0, 0)];
+        for step in (250..=6000).step_by(250) {
+            rays.extend([Pt(-step, 0), Pt(0, -step), Pt(0, step), Pt(step, 0)]);
+        }
+        for d in rays {
+            for &(l, a) in &seeds {
+                if self.checks >= self.budget || self.rejected >= 128 {
+                    self.blocked.insert(k.into(), "budget".into());
+                    return Ok(None);
+                }
+                self.checks += 1;
+                let p = a.plus(d);
+                if !f.fits(b, p, l, points, None)
+                    || !via_clear(f, b, runs, p, l)
+                    || !world.terminal(k, p, l)
+                    || (p != a && !world.clear(k, Shape::stroke(a, p, b.d.line), l))
+                {
+                    continue;
+                }
+                let mut deck = b.d.clone();
+                deck.probes.insert(k.to_owned());
+                let mut candidate = runs.to_vec();
+                let run = &mut candidate[idx];
+                run.probe = Some((p, l));
+                if p != a {
+                    run.lines.push((a, p, l));
+                }
+                let added = run.length() - r.length();
+                let cold = Board::compile(deck, self.library)?;
+                if !matches!(certify(&cold,&candidate,self.query),Ok(v) if v["ok"]==true) {
+                    self.rejected += 1;
+                    continue;
+                }
+                self.additions
+                    .push(json!({"net":k,"from":a,"at":p,"layer":l,"added_um":added}));
+                return Ok(Some((cold, candidate)));
+            }
+        }
+        self.blocked.insert(
+            k.into(),
+            if seeds.is_empty() {
+                "no_anchor"
+            } else {
+                "search_exhausted"
+            }
+            .into(),
+        );
+        Ok(None)
+    }
+}
+
+pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
+    let Request {
+        op,
+        board,
+        routes,
+        fixture,
+        repair,
+        detail,
+        nets,
+        link,
+        budget,
+        search_reserve_um,
+    } = parse(q)?;
+    let budget = budget.unwrap_or(120000);
+    require(
+        op == "power_access" && (1..=1000000).contains(&budget),
+        "power access budget",
+    )?;
+    let lib = library()?;
+    let mut b = Board::compile(board, &lib)?;
+    fixture.validate(b.n())?;
+    if let Some(v) = link.as_ref() {
+        require(!b.d.coupled.is_empty(), "link needs pairs")?;
+        require(
+            !b.d.coupled.iter().any(|c| c.via_pitch_um.is_some()) || v["full_trunk"] == true,
+            "launch needs full_trunk",
+        )?;
+        pair::link::validate(v, b.proc.etch, b.d.coupled.len())?;
+    } else {
+        require(
+            b.d.coupled.is_empty() && q.get("link").is_none(),
+            "coupled board requires original link spec",
+        )?;
+    }
+    let wanted = targets(&b, nets)?;
+    let original = b.key.clone();
+    let mut r = routes;
+    let start = certify(&b, &r, q)?;
+    let mut points = audit(&b, &r, &fixture, &wanted);
+    let before = missing(&wanted, &points);
+    // Additional search reserve only, never change the declared acceptance
+    // dimensions or reject an existing contact that meets the supplied spec.
+    let reserve = search_reserve_um.unwrap_or(fixture.position_um + b.proc.registration);
+    require((0..=5000).contains(&reserve), "search reserve")?;
+    let approach = Fixture {
+        keepout_radius_um: fixture.keepout_radius_um + reserve,
+        edge_um: fixture.edge_um + reserve,
+        min_pitch_um: fixture.min_pitch_um + 2 * reserve,
+        ..fixture.clone()
+    };
+    let mut search = Search {
+        library: &lib,
+        query: q,
+        f: &approach,
+        budget,
+        checks: 0,
+        rejected: 0,
+        additions: vec![],
+        blocked: Map::new(),
+    };
+    if repair && start["ok"] == true {
+        for net in &before {
+            if let Some((new_board, new_runs)) = search.attempt(&b, &r, net, &points)? {
+                b = new_board;
+                r = new_runs;
+                points = audit(&b, &r, &fixture, &wanted);
+            }
+        }
+    }
+    let end = if search.additions.is_empty() {
+        start
+    } else {
+        let rebuilt = Board::compile(b.d.clone(), &lib)?;
+        require(
+            audit(&rebuilt, &r, &fixture, &wanted) == points,
+            "cold access mismatch",
+        )?;
+        certify(&rebuilt, &r, q)?
+    };
+    let left = missing(&wanted, &points);
+    let status = if !end["open"].as_array().is_some_and(Vec::is_empty) {
+        "input_open"
+    } else if end["ok"] != true {
+        "link_failed"
+    } else if !left.is_empty() {
+        "missing_access"
+    } else {
+        "geometry_pass"
+    };
+    let ok = status == "geometry_pass";
+    if let Some(dir) = out
+        && ok
+    {
+        cam::emit(dir, &b, &r)?;
+    }
+    let mut result = json!({"ok":ok,"status":status,"qualified":false,"measured":false,
+        "limits":["2d fixture assumptions","no Z clearance, force, tolerance calibration or physical contact test"],
+        "base_key":original,"key":b.key,"nets":wanted,"before_missing":before,"missing":left,"open":end["open"],
+        "fixture":fixture,"search_reserve_um":reserve,"contacts":points,"added":search.additions,"blocked":search.blocked,
+        "checks":search.checks,"cold_rejections":search.rejected,"budget":budget,"cam":ok&&out.is_some()});
+    if detail {
+        result["board"] = json!(b.d);
+        result["routes"] = json!(r);
+        result["verification"] = end;
+        if let Some(spec) = link {
+            result["link"] = spec;
+        }
+    }
+    Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Two isolated, routed conductors. No open land on the starting board.
+    fn coupon() -> Value {
+        let mut parts = vec![];
+        let mut wires = vec![];
+        for (y, net, role) in [(4000, "ALPHA", "power"), (11000, "RETURN", "ground")] {
+            for (x, purpose) in [(3000, "source"), (17000, role)] {
+                parts.push(
+                    json!({"id":format!("{net}{x}"),"mpn":"customCoupon","at":[x,y],
+                    "bind":{"1":net},"package":{"kind":"1pad","body":[1800,1800],"height":600,
+                    "court":100,"tolerance":100,"source":{"basis":"synthetic"},
+                    "sites":[["1",net,purpose,[0,0],"m"]],
+                    "lands":{"m":{"size":[1000,1000],"mask":[1060,1060],"paste":[900,900]}}}}),
+                );
+            }
+            wires.push(json!({"net":net,"lines":[[[3000,y],[17000,y],1]]}));
+        }
+        json!({"op":"power_access","detail":true,"board":{"parts":parts,"line":150,"gap":150,
+            "grid":100,"size":[20000,16000],"copper":[35,35,35,35],"dielectric":[180,1100,180],
+            "planes":{},"process":"ML23","ground":"RETURN"},"routes":wires})
+    }
+
+    #[test]
+    fn repair_cold_replay_and_reuse() {
+        let mut q = coupon();
+        q["nets"] = json!(["ALPHA"]);
+        let v = run(&q, None).unwrap();
+        assert_eq!(v["missing"], json!(["ALPHA", "RETURN"]));
+        assert_eq!(v["contacts"], json!([]));
+        q["repair"] = json!(true);
+        let fixed = run(&q, None).unwrap();
+        assert_eq!(fixed["ok"], true);
+        assert_eq!(fixed["qualified"], false);
+        assert_eq!(fixed["contacts"][0]["margin_um"], 64);
+        assert_ne!(fixed["key"], fixed["base_key"]);
+        for a in fixed["added"].as_array().unwrap() {
+            assert_eq!(a["added_um"], 0);
+        }
+        q["board"] = fixed["board"].clone();
+        q["routes"] = fixed["routes"].clone();
+        let again = run(&q, None).unwrap();
+        assert_eq!(again["added"], json!([]));
+        assert_eq!(again["contacts"], fixed["contacts"]);
+        assert_eq!(again["routes"], fixed["routes"]);
+        assert_eq!(again["key"], fixed["key"]);
+        // A geometrically valid but electrically isolated disk cannot pass.
+        q["routes"][0]["probe"] = json!([[10000, 7200], 1]);
+        let floating = run(&q, None).unwrap();
+        assert_eq!(floating["status"], "input_open");
+        assert_eq!(floating["checks"], 0);
+    }
+
+    #[test]
+    fn explicit_no_stencil_testpoint_only() {
+        let mut q = coupon();
+        let p = &mut q["board"]["parts"][1]["package"];
+        p["kind"] = json!("TP");
+        p["lands"]["m"]["paste_offsets"] = json!([]);
+        let v = run(&q, None).unwrap();
+        assert_eq!(v["contacts"][0]["contact"], "ALPHA17000.1");
+        assert_eq!(v["missing"], json!(["RETURN"]));
+        q["board"]["parts"][1]["package"]["lands"]["m"]["paste_offsets"] = json!([[0, 0]]);
+        assert_eq!(run(&q, None).unwrap()["contacts"], json!([]));
+    }
+
+    #[test]
+    fn blockers_and_protected_runs() {
+        let mut q = coupon();
+        q["repair"] = json!(true);
+        q["board"]["locked"] = json!(["RETURN"]);
+        q["fixture"] = json!({"no_access":[[1,[10000,8000],[20000,16000]]]});
+        let v = run(&q, None).unwrap();
+        assert_eq!(v["ok"], false);
+        assert_eq!(v["blocked"]["RETURN"], "locked_or_matched");
+        assert_eq!(v["blocked"]["ALPHA"], "search_exhausted");
+        assert_eq!(v["base_key"], v["key"]);
+        q["fixture"] = json!({"face":"bottom"});
+        assert_eq!(run(&q, None).unwrap()["blocked"]["ALPHA"], "no_anchor");
+        q["fixture"] = json!({"tip_um":400});
+        assert_eq!(run(&q, None).unwrap()["blocked"]["ALPHA"], "tip_too_large");
+        q["fixture"] = json!({});
+        q["budget"] = json!(1);
+        assert_eq!(run(&q, None).unwrap()["blocked"]["ALPHA"], "budget");
+        q["fixture"] = json!({"no_access":[[2,[10000,8000],[5000,5000]]]});
+        assert!(run(&q, None).is_err());
+        q["fixture"] = json!({"keepout_radius_um":100});
+        assert!(run(&q, None).is_err());
+    }
+
+    #[test]
+    fn shaft_and_drill_clearance_are_checked_beyond_copper() {
+        let q = coupon();
+        let mut b = Board::compile(parse(&q["board"]).unwrap(), &library().unwrap()).unwrap();
+        let f = Fixture::default();
+        assert!(!f.fits(&b, Pt(4800, 4000), 1, &[], None));
+        let at = Pt(10000, 7200);
+        assert!(f.fits(&b, at, 1, &[], None));
+        let p = point(&f, &b, "ALPHA", at, 1);
+        assert!(!f.fits(&b, at.plus(Pt(1499, 0)), 1, std::slice::from_ref(&p), None));
+        assert!(!f.fits(&b, at.plus(Pt(899, 0)), 4, std::slice::from_ref(&p), None));
+        assert!(f.fits(&b, at.plus(Pt(1500, 0)), 1, &[p], None));
+        let via = b.via(at.plus(Pt(850, 0)), None);
+        let runs = [Run {
+            vias: vec![via],
+            ..Default::default()
+        }];
+        assert!(!via_clear(&f, &b, &runs, at, 1));
+        b.holes.push((at.plus(Pt(1000, 0)), 500));
+        assert!(!f.fits(&b, at, 1, &[], None));
+    }
+}
