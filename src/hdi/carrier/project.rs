@@ -1,0 +1,452 @@
+//! Compile a controller intent, rank supply networks and repair contact
+//! geometry before a fresh DFT and rail review of the actual copper.
+use super::*;
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Limits {
+    ambient_c: [f64; 2],
+    outline: String,
+    solder_mask: String,
+    finish: String,
+    max_temperature_rise_c: f64,
+    minimum_trace_gap_mm: [f64; 2],
+    min_finished_via_mm: f64,
+    dc_path_drop_fraction_max: f64,
+    interface: String,
+    manufacture: String,
+    budget: Budget,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Budget {
+    time_s: u64,
+    rss_mib: u64,
+    logical_cpus: usize,
+    manual_edits: usize,
+}
+fn limits(v: &Value, source: &Value) -> Res<Limits> {
+    let r: Limits = parse(v)?;
+    let ambient: [f64; 2] = parse(&source["ambient_c"])?;
+    require(
+        r.ambient_c == ambient
+            && r.outline == "rect"
+            && r.solder_mask == "both"
+            && r.finish == "ENIG"
+            && (1.0..=number(source, "max_rise_c")?).contains(&r.max_temperature_rise_c)
+            && (0.0001..=number(source, "max_drop_fraction")?)
+                .contains(&r.dc_path_drop_fraction_max)
+            && r.minimum_trace_gap_mm
+                .iter()
+                .all(|x| (0.001..=0.15).contains(x))
+            && (0.001..=0.275).contains(&r.min_finished_via_mm)
+            && !r.interface.trim().is_empty()
+            && !r.manufacture.trim().is_empty()
+            && r.budget.time_s > 0
+            && r.budget.logical_cpus > 0
+            && r.budget.rss_mib > 0
+            && r.budget.manual_edits == 0,
+        "unsupported physical requirements or resource bounds",
+    )?;
+    Ok(r)
+}
+
+fn traced(mut plan: Value, stock: &Value) -> V {
+    let d = &mut plan["board"];
+    d["rules"]["probe_opening_um"] = json!(600);
+    d["copper"] = stock["copper_um"].clone();
+    d["dielectric"] = stock["dielectric_um"].clone();
+    d["through_um"] = stock["through_um"].clone();
+    d["rules"]["power"]["spread_max_um"] = json!(1200);
+    for p in d["parts"].as_array_mut().ok_or("E_PROJECT parts")? {
+        for l in p["package"]["lands"]
+            .as_object_mut()
+            .ok_or("E_PROJECT lands")?
+            .values_mut()
+        {
+            let size: Pt = parse(&l["size"])?;
+            let mask: Pt = parse(&l["mask"])?;
+            l["mask"] = json!(Pt(mask.0.max(size.0 + 100), mask.1.max(size.1 + 100)));
+        }
+    }
+    Ok(plan)
+}
+
+fn base(t: &Value, c: &Circuit, plan: &Value, lib: &Value) -> V {
+    let result = layout(t, c, plan, lib, true)?;
+    if result["ok"] != true {
+        return Ok(
+            json!({"ok":false,"stage":"routing","history":result["history"],"open":result["open"]}),
+        );
+    }
+    let access = dft::run(
+        &json!({"op":"power_access","board":result["board"],"routes":result["routes"],"repair":true,"detail":true}),
+        None,
+    )?;
+    require(access["ok"] == true, "test access")?;
+    let b = Board::compile(parse(&access["board"])?, lib)?;
+    let copper: Vec<Run> = parse(&access["routes"])?;
+    let schematic = json!({"bom":c.a.bom,"nets":c.a.nets,"nc":c.a.nc});
+    fabrication::terminals(&schematic, &b)?;
+    require(b.verify(&copper)?.is_empty(), "project connectivity")?;
+    let bypass = json!(c.bypass);
+    check_links(&b, &copper, &bypass)?;
+    Ok(
+        json!({"ok":true,"status":"review_only","board":access["board"],"key":b.key,"base_key":b.key,
+        "routes":copper,"open":[],"fixture":access["fixture"],"contacts":access["contacts"],
+        "bypass":bypass,"schematic":schematic,"headers":c.interface.get("headers_override").unwrap_or(&t["headers"]),"mux":t["mux"],
+        "terminal_map":c.map,"roles":c.roles,"changes":c.moves,"history":result["history"],
+        "qualified":false,"measured":false,"production":false}),
+    )
+}
+
+fn check(d: &Value, b: &Board, runs: &[Run], s: &Value) -> V {
+    check_links(b, runs, &d["bypass"])?;
+    let q = physics::rail::audit(b, runs, &json!({"conditions":s}))?;
+    let g = &d["regulation"];
+    check_rail(g, &g["limits"], s.clone(), q)
+}
+fn worst_case(d: &Value) -> Res<&Value> {
+    let cases = d["physical"]["cases"].as_array().ok_or("E_PROJECT cases")?;
+    let mut winner = None;
+    let mut peak = 0.;
+    for c in cases {
+        let loads: Map<String, f64> = parse(&c["conditions"]["watts"])?;
+        require(
+            !loads.is_empty() && loads.values().all(|v| v.is_finite() && *v >= 0.),
+            "heat source values",
+        )?;
+        let total = loads.values().sum::<f64>();
+        if total > peak {
+            winner = Some(c);
+            peak = total;
+        }
+    }
+    winner.ok_or_else(|| "E_PROJECT missing heat cases".into())
+}
+
+fn repair(d: &mut Value, lib: &Value, records: &mut Vec<Value>) -> Res<bool> {
+    let b = Board::compile(parse(&d["board"])?, lib)?;
+    let origin: Vec<Run> = parse(&d["routes"])?;
+    // The final fabrication review still solves every supplied load.
+    // Multi-resolution stress testing follows the highest total injection,
+    // never the last row of the input.
+    let screen = worst_case(d)?;
+    let c = screen["conditions"].clone();
+    for count in [None, Some(0), Some(1), Some(2)] {
+        let mut routes = origin.clone();
+        let changes = match count {
+            None => json!({}),
+            Some(n) => match flare::reshape(&b, &mut routes, &c, n) {
+                Ok(v) => v,
+                Err(e) => {
+                    records.push(json!({"spokes":n,"error":e}));
+                    continue;
+                }
+            },
+        };
+        let mut record = json!({"spokes_per_pin":count,"stress":screen["id"],"changes":changes,"key":b.key,"route_sha256":hash(&json!(routes).to_string()),"assess":[]});
+        let mut clear = true;
+        for (pitch, model) in [
+            (500, "slices"),
+            (500, "point"),
+            (250, "slices"),
+            (200, "slices"),
+        ] {
+            if b.d.size.0 % pitch != 0 || b.d.size.1 % pitch != 0 {
+                record["error"] = json!("mesh does not divide outline");
+                clear = false;
+                break;
+            }
+            let mut cond = c.clone();
+            cond["pitch_um"] = json!(pitch);
+            cond["heat_model"] = json!(model);
+            cond["plane_refinement"] = json!(1);
+            match check(d, &b, &routes, &cond) {
+                Ok(v) => {
+                    record["assess"].as_array_mut().unwrap().push(
+                        json!({"pitch_um":pitch,"model":model,
+                     "rise_k":v["result"]["max_rise_k"],"status":v["result"]["status"],"ok":v["ok"],
+                     "margin_v":v["rail_margin_v"],"balance_w":v["result"]["balance_w"]}),
+                    );
+                    if v["ok"] != true {
+                        clear = false;
+                        break;
+                    }
+                }
+                Err(e) => {
+                    record["error"] = json!(e);
+                    clear = false;
+                    break;
+                }
+            }
+        }
+        record["ok"] = json!(clear);
+        records.push(record);
+        if clear {
+            d["routes"] = json!(routes);
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+fn apply_clock(d: &mut Value, deck: &Value, intent: &Value, limits: &Limits) -> V {
+    require(
+        intent["bus_hz"] == 400000 && intent["clock_hz"] == 8000000,
+        "clock contract scope",
+    )?;
+    let signal = |v: &Value| {
+        clock::run(
+            &json!({"op":"clock_margin","design":v,"contract":true,"detail":true,
+        "bus_pf":intent["bus_pf"],"er":[deck["face_er"],deck["face_er"]],
+        "anchor":{"dielectric_um":180,"stray_pf":10},
+        "ambient_c":[limits.ambient_c[0],limits.ambient_c[1]+limits.max_temperature_rise_c],
+        "test":{"face_um":deck["face_um"]}}),
+        )
+    };
+    let initial = signal(d)?;
+    let next = &initial["contract"]["candidate"];
+    require(
+        next["routes"] == d["routes"] && next["key"].is_string(),
+        "clock copper drift",
+    )?;
+    let delta = json!({"before":d["key"],"after":next["key"],"old":initial["current"],"new":initial["selected"],
+          "from":d["schematic"]["bom"],"to":next["schematic"]["bom"]});
+    for key in ["board", "key", "schematic"] {
+        d[key] = next[key].clone();
+    }
+    d["base_key"] = d["key"].clone();
+    let mut report = initial;
+    report.as_object_mut().unwrap().remove("candidate");
+    report["contract"]
+        .as_object_mut()
+        .unwrap()
+        .remove("candidate");
+    d["timing"] = report;
+    Ok(delta)
+}
+
+// This result is scoped to the declared fixed-ratio model. The six
+// independent acceptance groups are evaluated outside the synthesizer.
+fn signals(t: &Value, intent: &Value) -> V {
+    let c = &t["contract"];
+    let tree = &c["clock_tree"]["selected"];
+    let required = number(intent, "bus_hz")?;
+    let nominal = number(tree, "nominal_hz")?;
+    let frequency = required - number(tree, "fast_hz")?;
+    let rise = number(intent, "rise_ns")? - number(c, "rise_ns")?;
+    let high = number(tree, "high_margin_ns")?;
+    let low = number(tree, "low_margin_ns")?;
+    let mut failed = vec![];
+    if nominal != required {
+        failed.push("nominal_rate_hz");
+    }
+    for (k, v) in [
+        ("rate_margin_hz", frequency),
+        ("rise_margin_ns", rise),
+        ("high_margin_ns", high),
+        ("low_margin_ns", low),
+    ] {
+        if v < 0. {
+            failed.push(k);
+        }
+    }
+    Ok(
+        json!({"status":if failed.is_empty(){"conditional"}else{"failed"},"failures":failed,
+        "rate_margin_hz":frequency,"rise_margin_ns":rise,"high_margin_ns":high,"low_margin_ns":low,
+        "unverified":c["not_verified"],"scope":"Selected fixed ratio with rated fast crystal. Mounted frequency and edge feedback are not guaranteed."}),
+    )
+}
+
+pub(in crate::hdi) fn search(plan: &Value, common: &Value) -> V {
+    let start = Instant::now();
+    let mut source = plan["spec"].clone();
+    let lim = limits(common, &source)?;
+    source["detail"] = json!(true);
+    source["max_rise_c"] = json!(lim.max_temperature_rise_c);
+    source["max_drop_fraction"] = json!(lim.dc_path_drop_fraction_max);
+    let original = crate::design::mcu_brief::module(&source)?;
+    require(original["ok"] == true, "controller synthesis failed")?;
+    let lib = library()?;
+    let t = &original["design"]["trace"];
+    let c = bind::bind(t, &lib)?;
+    let mut attempts = vec![];
+    let mut winner = None;
+    let stock: Value = serde_json::from_str(include_str!("../../../library/laminate/choices.json"))
+        .map_err(|e| e.to_string())?;
+    let mut stocks: Vec<_> = stock["choices"]
+        .as_array()
+        .ok_or("E_PROJECT material list")?
+        .iter()
+        .collect();
+    // Prioritize short through-dielectric paths to the first internal plane.
+    stocks.sort_by_key(|deck| deck["dielectric_um"][0].as_u64().unwrap_or(u64::MAX));
+    let mut queue = vec![];
+    for candidate in
+        supply::options(&c, &original).map_err(|e| format!("E_PROJECT alternatives {e}"))?
+    {
+        let evidence = supply::cases(&candidate, &original)
+            .map_err(|e| format!("E_PROJECT load case {} {e}", attempts.len()))?;
+        let selected = evidence["preferred_ratings"] == true;
+        let peak = evidence["cases"]
+            .as_array()
+            .ok_or("E_PROJECT load cases")?
+            .iter()
+            .filter_map(|v| v["conditions"]["watts"].as_object())
+            .flat_map(|v| v.values())
+            .filter_map(Value::as_f64)
+            .fold(0.0_f64, f64::max);
+        let resistance = evidence["pull_override"]["ohm"]
+            .as_f64()
+            .unwrap_or(number(&original["pull"], "ohm")?);
+        require(peak > 0. && resistance > 0., "candidate screen quantities")?;
+        attempts.push(json!({"stage":"supply","changes":candidate.moves,"checks":evidence["checks"],"eligible":selected,
+            "contact_limits":evidence["contacts"],"peak_pin_w":peak,"pull_ohm":resistance,"part":evidence["part"],"holds":evidence["holds"]}));
+        if selected {
+            queue.push((
+                peak,
+                resistance,
+                evidence["contacts"].is_null(),
+                candidate,
+                evidence,
+            ));
+        }
+    }
+    // For equal peak power prefer faster edges then current-limited contacts. This ranking
+    // cannot replace the current, clock, geometry and mesh checks below.
+    queue.sort_by(|a, b| {
+        a.0.total_cmp(&b.0)
+            .then_with(|| a.1.total_cmp(&b.1))
+            .then_with(|| a.2.cmp(&b.2))
+    });
+    for (_, _, _, candidate, evidence) in queue {
+        let seed = supply::plan(t, &candidate, &original["intent"])
+            .map_err(|e| format!("E_PROJECT plan {e}"))?;
+        for &deck in &stocks {
+            if start.elapsed().as_secs() >= lim.budget.time_s {
+                break;
+            }
+            let q = traced(seed.clone(), deck).map_err(|e| format!("E_PROJECT laminate {e}"))?;
+            let mut d = match base(t, &candidate, &q, &lib) {
+                Ok(d) if d["ok"] == true => d,
+                Ok(d) => {
+                    attempts.push(json!({"stock":deck,"problem":d}));
+                    continue;
+                }
+                Err(e) => {
+                    attempts.push(json!({"stock":deck,"error":e}));
+                    continue;
+                }
+            };
+            let clock_delta = match apply_clock(&mut d, deck, &original["intent"], &lim) {
+                Ok(change) => change,
+                Err(e) => {
+                    attempts.push(json!({"stage":"clock","stock":deck,"error":e}));
+                    continue;
+                }
+            };
+            d["source"] = source.clone();
+            d["regulation"] = evidence["regulation"].clone();
+            d["physical"] = json!({"all_screens_met":true,"cases":evidence["cases"]});
+            let mut tries = vec![];
+            let good =
+                repair(&mut d, &lib, &mut tries).map_err(|e| format!("E_PROJECT repair {e}"))?;
+            attempts.push(json!({"stage":"copper","clock":clock_delta,"stock":deck,"revision":d["key"],"ok":good,"trials":tries,"history":d["history"]}));
+            if !good {
+                continue;
+            }
+            let review = fabrication::run(
+                &json!({"op":"fabrication_review","design":d,"detail":true,"fixture":d["fixture"]}),
+                None,
+            )?;
+            require(
+                review["board"] == d["key"] && review["candidate"]["routes"] == d["routes"],
+                "final copper revision",
+            )?;
+            if review["ok"] != true || review["power"]["ok"] != true {
+                attempts
+                    .push(json!({"stage":"final","power":review["power"],"holds":review["holds"]}));
+                continue;
+            }
+            let revision = d["key"].clone();
+            let timing = apply_clock(&mut d, deck, &original["intent"], &lim)?;
+            require(
+                timing["before"] == revision && d["key"] == revision,
+                "clock not stable",
+            )?;
+            require(
+                d["timing"]["parent"] == d["key"]
+                    && d["timing"]["routes_sha256"] == hash(&d["routes"].to_string()),
+                "clock evidence not bound",
+            )?;
+            d["signal_check"] = signals(&d["timing"], &original["intent"])?;
+            d["clock_change"] = clock_delta;
+            d["supply_audit"] = evidence.clone();
+            d["laminate"] = deck.clone();
+            d["stock_provenance"] = json!({"source":stock["source"],"scope":stock["scope"],
+                "sha256":hash(include_str!("../../../library/laminate/choices.json"))});
+            let mut gaps = evidence["holds"]
+                .as_array()
+                .cloned()
+                .ok_or("E_PROJECT evidence")?;
+            gaps.extend([
+                json!("clock_and_signal_paths"),
+                json!("assembly_and_process_limits"),
+                json!("external_common_requirements_and_resource_budget"),
+                json!("thermal_mesh_and_exposure"),
+            ]);
+            winner = Some(
+                json!({"design":d,"review":review,"key":review["board"],"ok":true,"status":"conditional",
+              "power":review["power"],"access":review["access"],"holds":review["holds"],"evidence_gaps":gaps}),
+            );
+            break;
+        }
+        if winner.is_some() {
+            break;
+        }
+    }
+    let mut full=winner.unwrap_or_else(||json!({"ok":false,"status":"no_screened_candidate","holds":["supply_or_copper"],"evidence_gaps":["no qualified solution"]}));
+    if start.elapsed().as_secs() >= lim.budget.time_s {
+        full["ok"] = json!(false);
+        full["status"] = json!("time_budget");
+    }
+    full["earlier_attempts"] = json!(attempts);
+    full["engine"] = json!("mcu_carrier");
+    full["spec"] = source;
+    full["base_spec"] = plan["spec"].clone();
+    full["policy_sha256"] = plan["policy_sha256"].clone();
+    Ok(full)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn report_time_and_rate_margins_independently() {
+        let mut t = json!({"contract":{"rise_ns":260,"clock_tree":{"selected":{"nominal_hz":100000,"fast_hz":100006,"low_margin_ns":15,"high_margin_ns":7}}}});
+        let intent = json!({"bus_hz":100000,"rise_ns":300});
+        assert_eq!(
+            signals(&t, &intent).unwrap()["failures"],
+            json!(["rate_margin_hz"])
+        );
+        t["contract"]["clock_tree"]["selected"]["fast_hz"] = json!(100000);
+        assert_eq!(signals(&t, &intent).unwrap()["status"], "conditional");
+        t["contract"]["rise_ns"] = json!(301);
+        assert_eq!(
+            signals(&t, &intent).unwrap()["failures"],
+            json!(["rise_margin_ns"])
+        );
+        t["contract"]["rise_ns"] = Value::Null;
+        assert!(signals(&t, &intent).is_err());
+    }
+    #[test]
+    fn pressure_does_not_follow_the_order_of_the_records() {
+        let mut d = json!({"physical":{"cases":[{"id":"local","conditions":{"watts":{"D":0.2}}},{"id":"load","conditions":{"watts":{"P":0.15,"S":0.13}}},{"id":"standby","conditions":{"watts":{"P":0.04}}}]}});
+        assert_eq!(worst_case(&d).unwrap()["id"], "load");
+        d["physical"]["cases"].as_array_mut().unwrap().reverse();
+        assert_eq!(worst_case(&d).unwrap()["id"], "load");
+        d["physical"]["cases"][0]["conditions"]["watts"]["P"] = json!(-0.1);
+        assert!(worst_case(&d).is_err());
+    }
+}

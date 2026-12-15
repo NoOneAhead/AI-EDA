@@ -1,0 +1,390 @@
+{
+  "schema": "MCUSupplyParts/1",
+  "units": "um",
+  "axes": "top_view_x_right_y_up",
+  "parts": {
+    "TPS7A2033PDBVR": {
+      "maker": "Texas Instruments",
+      "origin": "center",
+      "npth_um": [],
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "body_basis": "maximum",
+      "height_basis": "maximum",
+      "geometry": "lands(-1300 950 1100 600,-1300 0 1100 600,-1300 -950 1100 600,1300 -950 1100 600,1300 950 1100 600)",
+      "package": "DBV0005A",
+      "pads_um": [
+        [
+          -1300,
+          950,
+          1100,
+          600
+        ],
+        [
+          -1300,
+          0,
+          1100,
+          600
+        ],
+        [
+          -1300,
+          -950,
+          1100,
+          600
+        ],
+        [
+          1300,
+          -950,
+          1100,
+          600
+        ],
+        [
+          1300,
+          950,
+          1100,
+          600
+        ]
+      ],
+      "body_um": [
+        3000,
+        3050
+      ],
+      "body_max_um": [
+        3000,
+        3050
+      ],
+      "height_um": 1450,
+      "mask_clearance_um": 50,
+      "mask_clearance_max_um": 70,
+      "pad_corner_nominal_um": 50,
+      "functions": [
+        "IN",
+        "GND",
+        "EN",
+        "NC",
+        "OUT"
+      ],
+      "roles": [
+        "power_in",
+        "ground_in",
+        "input",
+        "nc",
+        "source(3.3V)"
+      ],
+      "parameters": {
+        "output_v": 3.3
+      },
+      "limits": {
+        "input_v": [
+          1.6,
+          6
+        ],
+        "rated_ma": 300,
+        "dropout_max_v": 0.145,
+        "output_tolerance": 0.015,
+        "tolerance_input_v": [
+          3.6,
+          6
+        ],
+        "tolerance_load_ma": [
+          1,
+          300
+        ],
+        "tolerance_enable_v": 1,
+        "tolerance_caps_uf": [
+          1,
+          1
+        ],
+        "c_in_recommended_uf": 1,
+        "c_in_effective_recommended_min_uf": 0.47,
+        "c_out_uf": [
+          1,
+          200
+        ],
+        "c_out_effective_uf": [
+          0.47,
+          200
+        ],
+        "c_out_esr_max_mohm": 100,
+        "junction_c": [
+          -40,
+          125
+        ],
+        "idle_ground_max_ua": 15,
+        "idle_test_input_v": 6,
+        "loaded_ground_typ_ua": 2000,
+        "loaded_test_input_v": 6,
+        "loaded_test_ma": 300,
+        "loaded_ground_max_ua": null,
+        "logic_high_min_v": 0.9,
+        "logic_low_max_v": 0.3,
+        "enable_leak_max_ua_at_6v": 0.25
+      },
+      "source": "https://www.ti.com/lit/ds/symlink/tps7a20.pdf",
+      "source_sha256": "3b7c1495906b88f48223f21a9bba1aad2f1d90a673fc3394aa6b5b5ece52ff53",
+      "locator": "SBVS338H Figure 4-4 p4, sections 5.3-5.5 pp5-6 and 5.5 p7, orderable addendum p45, DBV0005A pp56-58.",
+      "scope": "Research-only substitute. No production substitution. Accuracy at EN=1 V, CIN=COUT=1 uF and stated line/load range. Loaded IGND lacks a guaranteed upper limit. Do not infer measured stability from nominal capacitance. R50 corners approximated."
+    },
+    "CRCW08052K20FKEA": {
+      "maker": "Vishay",
+      "package": "R0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -975,
+          0,
+          950,
+          1450
+        ],
+        [
+          975,
+          0,
+          950,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1400
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-975 0 950 1450,975 0 950 1450)",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation. CRCW08052K20FKEA design catalog f47b4bc407221040b29e2528bc6b8d871e7d4470ca85108f259ea14c598e9985. Limit power to the 0.125 W normal rating at 70 C.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "r_ohm": 2200,
+        "tolerance_pct": 1,
+        "tcr_ppm_per_k": 100
+      },
+      "limits": {
+        "rated_w_70c": 0.125,
+        "rated_v": 150
+      },
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "identity_basis": "manufacturer_order_code",
+      "height_um": 600,
+      "height_basis": "maximum",
+      "mask_clearance_um": 50
+    },
+    "CRCW0805330RFKEA": {
+      "maker": "Vishay",
+      "package": "R0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -975,
+          0,
+          950,
+          1450
+        ],
+        [
+          975,
+          0,
+          950,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1400
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-975 0 950 1450,975 0 950 1450)",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation. CRCW0805330RFKEA design catalog 8b855499c5154ffaf3d49a7923144112945616cbfe48deb61916c0fa55695db1. Limit power to the 0.125 W normal rating at 70 C.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "r_ohm": 330,
+        "tolerance_pct": 1,
+        "tcr_ppm_per_k": 100
+      },
+      "limits": {
+        "rated_w_70c": 0.125,
+        "rated_v": 150
+      },
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "identity_basis": "manufacturer_order_code",
+      "height_um": 600,
+      "height_basis": "maximum",
+      "mask_clearance_um": 50
+    }
+  },
+  "interfaces": {
+    "base": "TLV75533PDBVR",
+    "candidate": "TPS7A2033PDBVR",
+    "imports": {
+      "can485": [
+        "C2012X7R1E475K125AB",
+        "TLV75533PDBVR"
+      ],
+      "ddr": [
+        "C1005X7R1H103K050BB"
+      ]
+    },
+    "bulk": "C2012X7R1E475K125AB",
+    "analog_bypass": "C1005X7R1H103K050BB",
+    "preload": "CRCW08052K20FKEA",
+    "regulation": {
+      "TLV75533PDBVR": {
+        "line_v": [
+          3.8,
+          3.8
+        ],
+        "load_ma": [
+          1,
+          1
+        ],
+        "enable": "IN",
+        "test_caps_uf": [
+          1,
+          1
+        ],
+        "effective_min_uf": 0.47,
+        "ground_stress_ua": 40,
+        "ground_basis": "SBVS320D 5.5, unloaded 40 uA only. Line 2 mV and DBV load 0.060 V/A typical only.",
+        "source_sha256": "45404def9a9117803716726ee36e84a4d53d93bc1e430b5c26859c97bc323438"
+      },
+      "TPS7A2033PDBVR": {
+        "line_v": [
+          3.6,
+          6
+        ],
+        "load_ma": [
+          1,
+          300
+        ],
+        "enable": 1,
+        "test_caps_uf": [
+          1,
+          1
+        ],
+        "effective_min_uf": 0.47,
+        "ground_stress_ua": 2000.25,
+        "ground_basis": "SBVS338H 5.5, 2000 uA ground current typical at 300 mA, 6 V + 0.25 uA EN endpoint allowance. No guaranteed loaded upper bound. 19 mV load and 0.03 %/V line typical not summed with joint specification.",
+        "source_sha256": "3b7c1495906b88f48223f21a9bba1aad2f1d90a673fc3394aa6b5b5ece52ff53"
+      }
+    },
+    "controller": {
+      "mpn": "STM32F103C8T6",
+      "source": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf",
+      "source_sha256": "1e54ce18e6c34c5b4a78986f26e245e143748c721009fc9af5953795c30686bc",
+      "locator": "DS5319 Rev 20 Tables 5,7,13,41 and Figure 14. IVDD absolute stress only. Flash values characterized, TA=85 C, external 8 MHz, data processing, all peripherals enabled, unloaded I/O.",
+      "vdd3_pin": 48,
+      "vdda_pin": 9,
+      "ivdd_absolute_ma": 150,
+      "flash_hclk_mhz": [
+        8,
+        16,
+        24,
+        36,
+        48,
+        72
+      ],
+      "flash_ma": [
+        8.6,
+        14.7,
+        19.9,
+        28.6,
+        36.1,
+        50
+      ],
+      "required_pclk1_multiple_mhz": 10
+    },
+    "rail_uf": {
+      "C2012X7R1E475K125AB": 4.7,
+      "C2012X7R1E105K125AB": 1,
+      "C2012X7R2A104K125AA": 0.1,
+      "C2012X5R1A106K085AB": 10,
+      "C1005X7R1H103K050BB": 0.01
+    },
+    "ceramic": {
+      "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1E475K125AB",
+      "locator": "TDK characterization and catalog MPNs. X7R or X5R, 10% initial, 15% temperature class only. Upper count includes board capacitors directly between VCC and GND. No DC bias, aging or ESR guarantee.",
+      "tolerance": 0.1,
+      "temp_fraction": 0.15,
+      "temp_c": [
+        -55,
+        85
+      ]
+    },
+    "contacts": {
+      "mpn": "B3U-1000P",
+      "rated_ma": [
+        1.0,
+        50.0
+      ],
+      "rated_v": [
+        3,
+        12
+      ],
+      "rated_ambient_c": [
+        -25,
+        70
+      ],
+      "bounce_ms": 5,
+      "r_initial_max_ohm": 0.1,
+      "scope": "Resistive load only. At most 60% RH. No capacitive switching or lifetime guarantee.",
+      "source": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3u.pdf",
+      "locator": "p.1 characteristics",
+      "bias": "CRCW08052K20FKEA",
+      "series": "CRCW0805330RFKEA",
+      "previous": "CRCW080510K0FKEA",
+      "nrst_ohm": [
+        30000,
+        50000
+      ],
+      "nrst_v": [
+        0.8,
+        2
+      ],
+      "boot_vil": [
+        0.28,
+        0.8
+      ],
+      "boot_vih": [
+        0.41,
+        1.3
+      ],
+      "boot_leak_ua": 1,
+      "st_locator": "DS5319 Rev 20 pp.61,66-67 tables 36/39, fig.31. BOOT0 uses conservative thresholds. NRST pull-up characterized at VSS. NRST leakage unspecified. RM0008 boot straps must be stable before releasing reset."
+    }
+  }
+}

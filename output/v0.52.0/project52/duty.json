@@ -1,0 +1,473 @@
+{
+  "supply": {
+    "domains": {
+      "controller_ma": 150.0,
+      "feed": [
+        "U2.9",
+        "U2.24",
+        "U2.36",
+        "U2.48"
+      ],
+      "returns": [
+        "U2.8",
+        "U2.23",
+        "U2.35",
+        "U2.47"
+      ],
+      "differential_pairs": 16,
+      "vdd_vssa_range_v": [
+        3.248976600343831,
+        3.349503851587946
+      ],
+      "vdd_or_ground_upper_mv": 1.5272512441154256,
+      "absolute_50mv_margin_mv": 48.472748755884574,
+      "vdda_vdd_300mv_margin_mv": 298.4727487558846,
+      "operating_2_to_3v6_margin_v": 0.25049614841205425,
+      "spread_within_limit": true,
+      "external_export_range_v": [
+        3.2485527391019464,
+        3.3495821723659867
+      ],
+      "external_lower_margin_mv": 47.55273910194613,
+      "external_upper_margin_mv": 49.417827634013065,
+      "guaranteed_load_ma": null,
+      "max_input_drop_mv": 11.483004463925564,
+      "conditional_voltage_margin_mv": 47.55273910194613,
+      "worst_line_v": [
+        4.738516995536075,
+        5.261483004463925
+      ]
+    },
+    "declared_domains": {
+      "controller_ma": 10.0,
+      "feed": [
+        "U2.9",
+        "U2.24",
+        "U2.36",
+        "U2.48"
+      ],
+      "returns": [
+        "U2.8",
+        "U2.23",
+        "U2.35",
+        "U2.47"
+      ],
+      "differential_pairs": 16,
+      "vdd_vssa_range_v": [
+        3.2503445175846055,
+        3.349503851587946
+      ],
+      "vdd_or_ground_upper_mv": 0.1593340033409189,
+      "absolute_50mv_margin_mv": 49.840665996659084,
+      "vdda_vdd_300mv_margin_mv": 299.8406659966591,
+      "operating_2_to_3v6_margin_v": 0.25049614841205425,
+      "spread_within_limit": true,
+      "external_export_range_v": [
+        3.2485527391019464,
+        3.3495148157719967
+      ],
+      "external_lower_margin_mv": 47.55273910194613,
+      "external_upper_margin_mv": 49.48518422800315,
+      "guaranteed_load_ma": null,
+      "max_input_drop_mv": 4.273479090552797,
+      "conditional_voltage_margin_mv": 47.55273910194613,
+      "worst_line_v": [
+        4.7457265209094475,
+        5.2542734790905525
+      ]
+    }
+  },
+  "regulators": {
+    "input_interval_v": [
+      4.738516995536075,
+      5.261483004463925
+    ],
+    "bank_pressure_ma": [
+      1.4327141316816911,
+      160.62471335979663
+    ],
+    "stock": {
+      "part": "TPS7A2033PDBVR",
+      "load_window_inside": true,
+      "voltage_window_inside": true,
+      "retention_min_before_bias_aging": 0.130718954248366,
+      "ground_current_max_ma": null,
+      "status": "UNKNOWN",
+      "missing": [
+        "In-operation effective capacitance and ESR",
+        "Loaded IGND over the full input and load domain",
+        "EN=IN and actual CIN/COUT vs test conditions"
+      ]
+    },
+    "concept_only": [
+      {
+        "part": "LT3082IST#PBF",
+        "datasheet": "https://www.analog.com/media/en/technical-documentation/data-sheets/3082f.pdf#page=3",
+        "headroom_required_v": 2.0,
+        "maximum_headroom_at_input_min_v": 1.549,
+        "input_min_spec_margin_v": -0.45100000000000007,
+        "status": "UNSUPPORTED",
+        "reason": "2 V minimum differential for full 9.8..10.2 uA SET guarantee. Insufficient input at the low line even with ideal copper."
+      },
+      {
+        "part": "LT1763IS8-3.3#PBF",
+        "datasheet": "https://www.analog.com/media/en/technical-documentation/data-sheets/1763fh.pdf#page=4",
+        "output_interval_v": [
+          3.22,
+          3.38
+        ],
+        "required_input_v": [
+          4.3,
+          20.0
+        ],
+        "required_load_ma": [
+          1,
+          500
+        ],
+        "conditional_line_load_window": true,
+        "available_copper_drop_before_rerouting_mv": 19,
+        "ground_ua_at_dropout": {
+          "1": 120,
+          "50": 1600,
+          "100": 3000,
+          "250": 8000,
+          "500": 16000
+        },
+        "status": "UNKNOWN",
+        "reason": "Rev H notes 2,4,7. I-grade over rated TJ. Dropout worst ground current at the specified test loads, no interpolation guarantee. Needs new package, local sense, capacitance and complete requalification."
+      }
+    ]
+  },
+  "power": {
+    "capacitive": [
+      {
+        "pitch_um": 500,
+        "model": "slices",
+        "input_w": 0.7704947576052263,
+        "terminal_w": 0.4638848184609407,
+        "copper_w": 0.0009727777328752541,
+        "regulator_w": {
+          "U1": 0.13247207086339174,
+          "U3": 0.1731650905480186
+        },
+        "external_w": 0.25989504644627565,
+        "gpio_output_after_0v4_w": null,
+        "retained_low_rail_w": 0.5105997111589506,
+        "thermal_pressure_w": 0.5182724556603638,
+        "pressure_minus_low_rail_w": 0.007672744501413198,
+        "mixed_case_io_allocation_w": 0.0,
+        "energy_residual_w": 0.0,
+        "heat_residual_w": 1.1066648708535354e-09,
+        "minimum_h_for_average_w_m2k": 3.999015861576882,
+        "mean_surface_rise_k": 11.997047584730645,
+        "peak_rise_k": 23.10111920104871,
+        "margin_k": 6.898880798951289,
+        "vdd_spread_mv": 0.01255993349863918,
+        "ground_spread_mv": 0.050798605029825555,
+        "pressure_passed": true
+      },
+      {
+        "pitch_um": 200,
+        "model": "slices",
+        "input_w": 0.7704947576052263,
+        "terminal_w": 0.4638820947439656,
+        "copper_w": 0.0009831733878739026,
+        "regulator_w": {
+          "U1": 0.1324686857235171,
+          "U3": 0.17316080374986964
+        },
+        "external_w": 0.2598933191380493,
+        "gpio_output_after_0v4_w": null,
+        "retained_low_rail_w": 0.5106014384671771,
+        "thermal_pressure_w": 0.5182828513153624,
+        "pressure_minus_low_rail_w": 0.007681412848185354,
+        "mixed_case_io_allocation_w": 0.0,
+        "energy_residual_w": -1.1102230246251565e-16,
+        "heat_residual_w": 3.4601110865395412e-09,
+        "minimum_h_for_average_w_m2k": 3.999096074964217,
+        "mean_surface_rise_k": 11.997288224892648,
+        "peak_rise_k": 26.725454068250393,
+        "margin_k": 3.274545931749607,
+        "vdd_spread_mv": 0.013406077115792558,
+        "ground_spread_mv": 0.053900201681538924,
+        "pressure_passed": true
+      },
+      {
+        "pitch_um": 500,
+        "model": "point",
+        "input_w": 0.7704947576052263,
+        "terminal_w": 0.46388327461495094,
+        "copper_w": 0.0009800132454777886,
+        "regulator_w": {
+          "U1": 0.13246962701623433,
+          "U3": 0.17316184272856328
+        },
+        "external_w": 0.25989409049650414,
+        "gpio_output_after_0v4_w": null,
+        "retained_low_rail_w": 0.5106006671087222,
+        "thermal_pressure_w": 0.5182796911729664,
+        "pressure_minus_low_rail_w": 0.007679024064244144,
+        "mixed_case_io_allocation_w": 0.0,
+        "energy_residual_w": 0.0,
+        "heat_residual_w": 3.259172931535659e-10,
+        "minimum_h_for_average_w_m2k": 3.9990716911494317,
+        "mean_surface_rise_k": 11.997215073448295,
+        "peak_rise_k": 20.317980503845106,
+        "margin_k": 9.682019496154894,
+        "vdd_spread_mv": 0.012872993046913556,
+        "ground_spread_mv": 0.05325250531867905,
+        "pressure_passed": true
+      }
+    ],
+    "source_cmos_split": [
+      {
+        "pitch_um": 500,
+        "model": "slices",
+        "input_w": 0.8814374216847967,
+        "terminal_w": 0.532564181907849,
+        "copper_w": 0.0012637124478450973,
+        "regulator_w": {
+          "U1": 0.17450884317920795,
+          "U3": 0.17310068414989455
+        },
+        "external_w": 0.2598952331402791,
+        "gpio_output_after_0v4_w": 0.06840472141418319,
+        "retained_low_rail_w": 0.5531374671303344,
+        "thermal_pressure_w": 0.5606681469531546,
+        "pressure_minus_low_rail_w": 0.0075306798228201854,
+        "mixed_case_io_allocation_w": 0.071976,
+        "energy_residual_w": -1.1102230246251565e-16,
+        "heat_residual_w": 4.009828025175466e-10,
+        "minimum_h_for_average_w_m2k": 4.32614310920644,
+        "mean_surface_rise_k": 12.978429327619319,
+        "peak_rise_k": 24.28118347975249,
+        "margin_k": 5.718816520247511,
+        "vdd_spread_mv": 0.09736120525112613,
+        "ground_spread_mv": 0.05206307536074392,
+        "pressure_passed": true
+      },
+      {
+        "pitch_um": 200,
+        "model": "slices",
+        "input_w": 0.8814374216847967,
+        "terminal_w": 0.5325606251749072,
+        "copper_w": 0.0012774275191030045,
+        "regulator_w": {
+          "U1": 0.17450360507699164,
+          "U3": 0.17309576391379483
+        },
+        "external_w": 0.25989352441288066,
+        "gpio_output_after_0v4_w": 0.06840412535560132,
+        "retained_low_rail_w": 0.5531397719163147,
+        "thermal_pressure_w": 0.5606818620244125,
+        "pressure_minus_low_rail_w": 0.00754209010809781,
+        "mixed_case_io_allocation_w": 0.071976,
+        "energy_residual_w": 0.0,
+        "heat_residual_w": 2.9631676001784513e-09,
+        "minimum_h_for_average_w_m2k": 4.326248935373553,
+        "mean_surface_rise_k": 12.97874680612066,
+        "peak_rise_k": 27.832669998167805,
+        "margin_k": 2.1673300018321946,
+        "vdd_spread_mv": 0.10253923415402,
+        "ground_spread_mv": 0.0552052893101457,
+        "pressure_passed": true
+      },
+      {
+        "pitch_um": 500,
+        "model": "point",
+        "input_w": 0.8814374216847967,
+        "terminal_w": 0.5325622468548344,
+        "copper_w": 0.0012731591418183215,
+        "regulator_w": {
+          "U1": 0.174505089046606,
+          "U3": 0.1730969266415378
+        },
+        "external_w": 0.2598943633776982,
+        "gpio_output_after_0v4_w": 0.06840438558441002,
+        "retained_low_rail_w": 0.5531386727226885,
+        "thermal_pressure_w": 0.5606775936471279,
+        "pressure_minus_low_rail_w": 0.007538920924439418,
+        "mixed_case_io_allocation_w": 0.071976,
+        "energy_residual_w": -1.1102230246251565e-16,
+        "heat_residual_w": 2.30800711875645e-10,
+        "minimum_h_for_average_w_m2k": 4.326216000363641,
+        "mean_surface_rise_k": 12.978648001090923,
+        "peak_rise_k": 21.81845348893902,
+        "margin_k": 8.18154651106098,
+        "vdd_spread_mv": 0.09952209860120129,
+        "ground_spread_mv": 0.054667622499035215,
+        "pressure_passed": true
+      }
+    ],
+    "source_test_current": [
+      {
+        "pitch_um": 500,
+        "model": "slices",
+        "input_w": 0.8814374216847967,
+        "terminal_w": 0.5325630551925881,
+        "copper_w": 0.0012717421150977716,
+        "regulator_w": {
+          "U1": 0.17450500451902734,
+          "U3": 0.17309761985808353
+        },
+        "external_w": 0.2598943568591801,
+        "gpio_output_after_0v4_w": null,
+        "retained_low_rail_w": 0.6215430648256166,
+        "thermal_pressure_w": 0.6326521766204073,
+        "pressure_minus_low_rail_w": 0.011109111794790683,
+        "mixed_case_io_allocation_w": 0.0,
+        "energy_residual_w": 0.0,
+        "heat_residual_w": 8.393971073772377e-10,
+        "minimum_h_for_average_w_m2k": 4.881575436885859,
+        "mean_surface_rise_k": 14.644726310657575,
+        "peak_rise_k": 40.91820143327276,
+        "margin_k": -10.918201433272763,
+        "vdd_spread_mv": 0.10101734950331298,
+        "ground_spread_mv": 0.05236817362751567,
+        "pressure_passed": false
+      },
+      {
+        "pitch_um": 200,
+        "model": "slices",
+        "input_w": 0.8814374216847967,
+        "terminal_w": 0.5325594657406862,
+        "copper_w": 0.0012855684269988863,
+        "regulator_w": {
+          "U1": 0.17449971541075854,
+          "U3": 0.17309267210635293
+        },
+        "external_w": 0.2598926467996666,
+        "gpio_output_after_0v4_w": null,
+        "retained_low_rail_w": 0.62154477488513,
+        "thermal_pressure_w": 0.6326660029323085,
+        "pressure_minus_low_rail_w": 0.01112122804717841,
+        "mixed_case_io_allocation_w": 0.0,
+        "energy_residual_w": -1.1102230246251565e-16,
+        "heat_residual_w": 2.2552900325045755e-08,
+        "minimum_h_for_average_w_m2k": 4.881682121391269,
+        "mean_surface_rise_k": 14.645046364173806,
+        "peak_rise_k": 44.35387460565396,
+        "margin_k": -14.353874605653957,
+        "vdd_spread_mv": 0.10676829682212499,
+        "ground_spread_mv": 0.055526747987130115,
+        "pressure_passed": false
+      },
+      {
+        "pitch_um": 500,
+        "model": "point",
+        "input_w": 0.8814374216847967,
+        "terminal_w": 0.5325611678092445,
+        "copper_w": 0.0012811549890858556,
+        "regulator_w": {
+          "U1": 0.17450126239974917,
+          "U3": 0.17309383648671722
+        },
+        "external_w": 0.25989347852102723,
+        "gpio_output_after_0v4_w": null,
+        "retained_low_rail_w": 0.6215439431637695,
+        "thermal_pressure_w": 0.6326615894943954,
+        "pressure_minus_low_rail_w": 0.011117646330625952,
+        "mixed_case_io_allocation_w": 0.0,
+        "energy_residual_w": 0.0,
+        "heat_residual_w": 6.818723363721801e-11,
+        "minimum_h_for_average_w_m2k": 4.881648067086385,
+        "mean_surface_rise_k": 14.644944201259152,
+        "peak_rise_k": 26.11383771134889,
+        "margin_k": 3.8861622886511107,
+        "vdd_spread_mv": 0.10134271360792477,
+        "ground_spread_mv": 0.05499153799091849,
+        "pressure_passed": true
+      }
+    ]
+  },
+  "status": "UNKNOWN",
+  "qualified": false,
+  "measured": false,
+  "production": false,
+  "limits": [
+    "DS5319 Rev 20 tables 6,7,9,13,14,37. No rated concurrent application upper current.",
+    "Static interval is conditional on all feed-return pairs over the 75 C conductance model and DC demand domains. VBAT and external GPIO activity excluded.",
+    "Mixed hot pressure is retained. Same-state rail-side reconstruction is an electrical work balance, not another thermal solution.",
+    "GPIO split uses the CMOS 8 mA and 0.4 V assumption at the pad. Signal copper, package and receiver loss are unresolved.",
+    "Transient, mesh and convection limits unknown."
+  ],
+  "sources": [
+    "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf",
+    "https://www.ti.com/lit/ds/symlink/tps7a20.pdf"
+  ],
+  "revision": "2b59e6a5c12f948d2a329cc9c314e4577f7ec2953fe2efacf04795f4f85b4313",
+  "board": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+  "design_engine": "mcu_carrier",
+  "sha256": {
+    "source.json": "76ba519bc33cf8adc65cda98947fdc9345441c39e9a7e49f3ff117e79eeb9b36",
+    "receipt.json": "1d42284e8e3bb66eeebe265e2e02e929e81c6320a4bd3538b83db7a43f50ceeb",
+    "dc.json": "33e24b5d8c56fb017ca1bf4f2c4effac566de569e728f56986ba2b73db16a77b",
+    "modes.json": "0fe32f27e380f6afeb269a9b7de84ce4965aaaa21279854641dedc98c0887cb0"
+  },
+  "mutations": [
+    {
+      "path": "supply_audit.domains.0.feed.1",
+      "message": "port directions"
+    },
+    {
+      "path": "supply_audit.regulation.limits.loaded_ground_max_ua",
+      "message": "IG and capacity"
+    },
+    {
+      "path": "supply_audit.checks.actual_active_upper_ma",
+      "message": "unjustified guarantee"
+    },
+    {
+      "path": "domains.domains.0.interval_mv.1",
+      "message": "inconsistent extremum"
+    },
+    {
+      "path": "domains.domains.0.critical.0",
+      "message": "wrong terminal witness"
+    },
+    {
+      "path": "domains.max_vcc_mv",
+      "message": "output envelope"
+    },
+    {
+      "path": "residual_a",
+      "message": "KCL"
+    },
+    {
+      "path": "scenarios.1.conditions.loads.0.amps",
+      "message": "modified scenario"
+    },
+    {
+      "path": "scenarios.1.runs.0.solved.copper_w",
+      "message": "copper work"
+    },
+    {
+      "path": "scenarios.0.runs.0.solved.thermal_margin_k",
+      "message": "thermal margin"
+    },
+    {
+      "path": "scenarios.2.runs.0.solved.ok",
+      "message": "condition mismatch"
+    },
+    {
+      "path": "scenarios.1.runs.0.solved.terminals.8.actual_v",
+      "message": "copper loop"
+    },
+    {
+      "path": "scenarios.1.runs.0.solved.balance_w",
+      "message": "thermal residual"
+    },
+    {
+      "path": "scenarios.1.runs.0.solved.board",
+      "message": "solve/selection"
+    },
+    {
+      "path": "scenarios.1.runs.0.solved.converged",
+      "message": "solve/selection"
+    },
+    {
+      "path": "scenarios.1.runs.0.solved.qualified",
+      "message": "evidence level"
+    }
+  ]
+}

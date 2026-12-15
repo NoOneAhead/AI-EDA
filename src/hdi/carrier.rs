@@ -10,6 +10,8 @@ pub(super) use electrical::check_rail;
 pub(super) mod fanout;
 pub(super) use fanout::check_links;
 mod physical;
+pub(super) mod project;
+mod supply;
 use bind::Circuit;
 
 #[derive(Deserialize)]

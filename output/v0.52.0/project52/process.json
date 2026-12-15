@@ -1,0 +1,313 @@
+{
+  "board": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+  "revision": "2b59e6a5c12f948d2a329cc9c314e4577f7ec2953fe2efacf04795f4f85b4313",
+  "receipt_sha256": "1d42284e8e3bb66eeebe265e2e02e929e81c6320a4bd3538b83db7a43f50ceeb",
+  "method_sha256": "aa9ddbebcc9212e424f694890eedf9a47f0d3268024586f253253db7bd38bbec",
+  "units": "um",
+  "window_assumptions": {
+    "outline_um": 100,
+    "mask_axis_um": 15,
+    "hole_axis_um": 50,
+    "bore_diameter_um": 75,
+    "max_tail_um": 12000,
+    "max_sway_deg": 2,
+    "aperture_edge_error_um": 10,
+    "stencil_um": 100,
+    "stencil_thickness_error_um": 10,
+    "min_area_ratio": 0.66
+  },
+  "conditions": {
+    "public_input_sha256": "898d5f394d7c925cfe7da511302dcdb755f035b73524ac82209fc3f60d0abacb",
+    "project": 2,
+    "size_um": [
+      54000,
+      40000
+    ],
+    "layers": 4,
+    "mask": "both",
+    "finish": "ENIG",
+    "connector_pitch_um": 2540,
+    "header_count": 5,
+    "pad_count": 136,
+    "nominal_trace_gap_um": [
+      150,
+      150.0
+    ],
+    "nominal_edge_copper_um": 400.0,
+    "nominal_body_gap_um": 520.0,
+    "nominal_edge_body_um": 1699.9999999999998,
+    "mask_bridge_um": 100.0,
+    "min_opening_to_foreign_copper_um": 79.48737341529161,
+    "elsewhere": {
+      "ambient_c": [
+        0,
+        45
+      ],
+      "max_temperature_rise_c": 30,
+      "dc_path_drop_fraction_max": 0.03,
+      "dft": "fixture_window_052",
+      "budget": "cold_052"
+    }
+  },
+  "checks": {
+    "stack": {
+      "copper_um": [
+        35,
+        35,
+        35,
+        35
+      ],
+      "core_er": 4.6,
+      "dielectric_um": [
+        93,
+        230,
+        93
+      ],
+      "entry": 35,
+      "face_er": 4.45,
+      "face_um": 92.5,
+      "residual_inner_pct_min": 60,
+      "through_um": [
+        390,
+        350,
+        650
+      ],
+      "vendor": "APTPCB"
+    },
+    "verified_catalog": "APTPCB-4L-35",
+    "nominal": true,
+    "paired_copper": [
+      {
+        "layers": [
+          1,
+          4
+        ],
+        "plane_fractions": [
+          0.08790219609033545,
+          0.03426483186332108
+        ],
+        "absolute_percentage_points": 5.363736422701438,
+        "relative_to_larger_pct": 61.01936767528795
+      },
+      {
+        "layers": [
+          2,
+          3
+        ],
+        "plane_fractions": [
+          0.9407203640260294,
+          0.9379497774706115
+        ],
+        "absolute_percentage_points": 0.2770586555417953,
+        "relative_to_larger_pct": 0.29451754861142687
+      }
+    ],
+    "minimum_tent_to_mask_um": 100.57611844574876,
+    "edge_cu_after_outline_um": 300.0,
+    "cavities": [],
+    "missing": [
+      "HEADER_TOLERANCE_AND_COMPLIANCE",
+      "COPPER_BALANCE_DENOMINATOR",
+      "DRILL_OVERSIZE_VS_FINISHED_BORE"
+    ],
+    "board_high_um": 720,
+    "aspect_limit": 8.0,
+    "drill_summary": {
+      "min_finished_um": 275,
+      "nominal_tool_ring_um": 130.0,
+      "shifted_tool_ring_um": 59.289321881345245,
+      "shifted_max_bore_ring_um": 41.789321881345245,
+      "shifted_enlarged_tool_ring_um": 21.789321881345245
+    },
+    "aspect_max": 2.618181818181818,
+    "drills": 80,
+    "pin_fit": [
+      {
+        "pin": "J1.1",
+        "nominal_post_diagonal_um": 905.0966799187809,
+        "radial_min_hole_to_ref_um": 19.951660040609568,
+        "plus_hole_position_um": -50.75901807804519
+      },
+      {
+        "pin": "J1.2",
+        "nominal_post_diagonal_um": 905.0966799187809,
+        "radial_min_hole_to_ref_um": 19.951660040609568,
+        "plus_hole_position_um": -50.75901807804519
+      },
+      {
+        "pin": "J1.3",
+        "nominal_post_diagonal_um": 905.0966799187809,
+        "radial_min_hole_to_ref_um": 19.951660040609568,
+        "plus_hole_position_um": -50.75901807804519
+      },
+      {
+        "pin": "J1.4",
+        "nominal_post_diagonal_um": 905.0966799187809,
+        "radial_min_hole_to_ref_um": 19.951660040609568,
+        "plus_hole_position_um": -50.75901807804519
+      },
+      {
+        "pin": "J2.1",
+        "nominal_post_diagonal_um": 905.0966799187809,
+        "radial_min_hole_to_ref_um": 19.951660040609568,
+        "plus_hole_position_um": -50.75901807804519
+      },
+      {
+        "pin": "J2.2",
+        "nominal_post_diagonal_um": 905.0966799187809,
+        "radial_min_hole_to_ref_um": 19.951660040609568,
+        "plus_hole_position_um": -50.75901807804519
+      },
+      {
+        "pin": "J2.3",
+        "nominal_post_diagonal_um": 905.0966799187809,
+        "radial_min_hole_to_ref_um": 19.951660040609568,
+        "plus_hole_position_um": -50.75901807804519
+      },
+      {
+        "pin": "J2.4",
+        "nominal_post_diagonal_um": 905.0966799187809,
+        "radial_min_hole_to_ref_um": 19.951660040609568,
+        "plus_hole_position_um": -50.75901807804519
+      },
+      {
+        "pin": "J2.5",
+        "nominal_post_diagonal_um": 905.0966799187809,
+        "radial_min_hole_to_ref_um": 19.951660040609568,
+        "plus_hole_position_um": -50.75901807804519
+      },
+      {
+        "pin": "J2.6",
+        "nominal_post_diagonal_um": 905.0966799187809,
+        "radial_min_hole_to_ref_um": 19.951660040609568,
+        "plus_hole_position_um": -50.75901807804519
+      },
+      {
+        "pin": "J3.1",
+        "nominal_post_diagonal_um": 905.0966799187809,
+        "radial_min_hole_to_ref_um": 19.951660040609568,
+        "plus_hole_position_um": -50.75901807804519
+      },
+      {
+        "pin": "J3.2",
+        "nominal_post_diagonal_um": 905.0966799187809,
+        "radial_min_hole_to_ref_um": 19.951660040609568,
+        "plus_hole_position_um": -50.75901807804519
+      },
+      {
+        "pin": "J3.3",
+        "nominal_post_diagonal_um": 905.0966799187809,
+        "radial_min_hole_to_ref_um": 19.951660040609568,
+        "plus_hole_position_um": -50.75901807804519
+      },
+      {
+        "pin": "J3.4",
+        "nominal_post_diagonal_um": 905.0966799187809,
+        "radial_min_hole_to_ref_um": 19.951660040609568,
+        "plus_hole_position_um": -50.75901807804519
+      },
+      {
+        "pin": "J4.1",
+        "nominal_post_diagonal_um": 905.0966799187809,
+        "radial_min_hole_to_ref_um": 19.951660040609568,
+        "plus_hole_position_um": -50.75901807804519
+      },
+      {
+        "pin": "J4.2",
+        "nominal_post_diagonal_um": 905.0966799187809,
+        "radial_min_hole_to_ref_um": 19.951660040609568,
+        "plus_hole_position_um": -50.75901807804519
+      },
+      {
+        "pin": "J4.3",
+        "nominal_post_diagonal_um": 905.0966799187809,
+        "radial_min_hole_to_ref_um": 19.951660040609568,
+        "plus_hole_position_um": -50.75901807804519
+      },
+      {
+        "pin": "J4.4",
+        "nominal_post_diagonal_um": 905.0966799187809,
+        "radial_min_hole_to_ref_um": 19.951660040609568,
+        "plus_hole_position_um": -50.75901807804519
+      },
+      {
+        "pin": "J5.1",
+        "nominal_post_diagonal_um": 905.0966799187809,
+        "radial_min_hole_to_ref_um": 19.951660040609568,
+        "plus_hole_position_um": -50.75901807804519
+      },
+      {
+        "pin": "J5.2",
+        "nominal_post_diagonal_um": 905.0966799187809,
+        "radial_min_hole_to_ref_um": 19.951660040609568,
+        "plus_hole_position_um": -50.75901807804519
+      },
+      {
+        "pin": "J5.3",
+        "nominal_post_diagonal_um": 905.0966799187809,
+        "radial_min_hole_to_ref_um": 19.951660040609568,
+        "plus_hole_position_um": -50.75901807804519
+      },
+      {
+        "pin": "J5.4",
+        "nominal_post_diagonal_um": 905.0966799187809,
+        "radial_min_hole_to_ref_um": 19.951660040609568,
+        "plus_hole_position_um": -50.75901807804519
+      }
+    ],
+    "stencil_count": 114,
+    "worst_stencil": {
+      "at_um": [
+        22750,
+        22750
+      ],
+      "face": 1,
+      "minimum_size_um": [
+        1180,
+        280
+      ],
+      "worst_area_ratio": 1.0286425902864258
+    }
+  },
+  "nominal_design": "PASS",
+  "additional_tolerance_screen": "UNKNOWN",
+  "unresolved": [
+    "HEADER_TOLERANCE_AND_COMPLIANCE",
+    "COPPER_BALANCE_DENOMINATOR",
+    "DRILL_OVERSIZE_VS_FINISHED_BORE"
+  ],
+  "unverified_process": [
+    "fabricator DFM approval, etch compensation and lot-specific plating",
+    "mask registration and same-net sliver cleanup",
+    "header post maximum, 2 degree sway, mating envelope and insertion force",
+    "thermal relief and solderability under assembly process",
+    "stencil transfer, fixture force and physical test access"
+  ],
+  "mutations": {
+    "altered_requirement": "E_REQUIREMENT",
+    "weaker_rule": "E_COMMON",
+    "wider_outline": "E_FROZEN_OUTLINE",
+    "stale_build": "E_LAMINATE_BINDING",
+    "wrong_stack": "E_LAMINATE_BINDING",
+    "wrong_copper": "E_LAMINATE_BINDING",
+    "finish": "E_FINISH",
+    "mask_dam": "E_NOMINAL_FAB",
+    "layer_gap": "E_NOMINAL_FAB",
+    "stencil_missing": "E_STENCIL_COUNT",
+    "stencil_thick": "E_STENCIL_RELEASE",
+    "stencil_size": "E_STENCIL_SIZE",
+    "hole_diameter": "E_HOLE_LIMIT",
+    "drill_clearance": "E_DRILL_WINDOW",
+    "annulus": "E_RING",
+    "wrong_header_hole": "E_HEADER_PAT",
+    "imbalance": "E_COPPER_BALANCE",
+    "inner_fill": "E_RESIDUAL",
+    "assembly_count": "E_ASSEMBLY_COUNTS",
+    "header_reference": "E_HEADER_RETURN",
+    "header_pitch": "E_HEADER_GRID",
+    "led_mark": "E_LED_POLARITY"
+  },
+  "production": "UNKNOWN",
+  "functional_test": "UNKNOWN",
+  "certification": "UNKNOWN"
+}

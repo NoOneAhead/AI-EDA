@@ -13,9 +13,12 @@ struct Input {
     remap: bool,
     #[serde(default)]
     augment: bool,
+    #[serde(default)]
+    transfer: bool,
 }
 pub(super) struct Goals {
     pub(super) augment: bool,
+    transfer: bool,
     remap: bool,
     planes: Set<String>,
     power: Set<String>,
@@ -33,6 +36,10 @@ impl Goals {
         require(enabled, "domain access needs matched mesh")?;
         require(object.is_object(), "bus_domains must be an object")?;
         let input: Input = parse(object)?;
+        require(
+            !input.transfer || input.augment,
+            "plane transfer needs bus_domains.augment",
+        )?;
         let planes = b.d.planes.values().cloned().collect::<Set<_>>();
         let mut power = planes.clone();
         for p in &b.pins {
@@ -93,6 +100,7 @@ impl Goals {
             .collect();
         Ok(Some(Self {
             augment: input.augment,
+            transfer: input.transfer,
             remap: input.remap,
             planes,
             power,
@@ -820,6 +828,7 @@ mod tests {
     fn lower_open_count_cannot_replace_a_closed_domain() {
         let goals = Goals {
             augment: false,
+            transfer: false,
             remap: false,
             planes: Set::from(["g".into()]),
             power: Set::from(["g".into(), "v".into()]),

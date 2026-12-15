@@ -142,7 +142,7 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
                 && face == l
             {
                 copper.disc(p, 500);
-                mask.disc(p, 560)
+                mask.disc(p, b.d.rules.probe_opening())
             }
         }
         if let Some(net) = plane {

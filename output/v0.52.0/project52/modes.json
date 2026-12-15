@@ -1,0 +1,3358 @@
+{
+  "board": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+  "status": "UNKNOWN",
+  "measured": false,
+  "qualified": false,
+  "mpn": "STM32F103C8T6",
+  "source": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf",
+  "rev20_sha256": "1e54ce18e6c34c5b4a78986f26e245e143748c721009fc9af5953795c30686bc",
+  "activity": {
+    "clock_mhz": {
+      "AHB": 30.0,
+      "APB1": 30.0,
+      "APB2": 30.0
+    },
+    "clock_scope": "APB2 /1 is an explicit high exposure. No programmed clock verification.",
+    "units": [
+      "I2C2",
+      "SWD",
+      "USART1",
+      "USART2"
+    ],
+    "evidence": [
+      {
+        "mhz": {
+          "AHB": 8,
+          "APB1": 4.0,
+          "APB2": 8
+        },
+        "flash_ma": 8.6,
+        "ram_ma": 7.5,
+        "exact": false,
+        "dominates_clocks": false
+      },
+      {
+        "mhz": {
+          "AHB": 16,
+          "APB1": 8.0,
+          "APB2": 16
+        },
+        "flash_ma": 14.7,
+        "ram_ma": 12.5,
+        "exact": false,
+        "dominates_clocks": false
+      },
+      {
+        "mhz": {
+          "AHB": 24,
+          "APB1": 12.0,
+          "APB2": 24
+        },
+        "flash_ma": 19.9,
+        "ram_ma": 17.5,
+        "exact": false,
+        "dominates_clocks": false
+      },
+      {
+        "mhz": {
+          "AHB": 36,
+          "APB1": 18.0,
+          "APB2": 36
+        },
+        "flash_ma": 28.6,
+        "ram_ma": 24,
+        "exact": false,
+        "dominates_clocks": false
+      },
+      {
+        "mhz": {
+          "AHB": 48,
+          "APB1": 24.0,
+          "APB2": 48
+        },
+        "flash_ma": 36.1,
+        "ram_ma": 31.5,
+        "exact": false,
+        "dominates_clocks": false
+      },
+      {
+        "mhz": {
+          "AHB": 72,
+          "APB1": 36.0,
+          "APB2": 72
+        },
+        "flash_ma": 50,
+        "ram_ma": 48,
+        "exact": false,
+        "dominates_clocks": true
+      }
+    ],
+    "first_covering_frequency_point": {
+      "mhz": {
+        "AHB": 72,
+        "APB1": 36.0,
+        "APB2": 72
+      },
+      "flash_ma": 50,
+      "ram_ma": 48,
+      "exact": false,
+      "dominates_clocks": true
+    },
+    "applicable_static_workload": false,
+    "clocked_peripheral_ua": {
+      "BusMatrix": 249.9,
+      "APB1-Bridge": 308.4,
+      "USART2": 366.6,
+      "I2C2": 300.0,
+      "APB2-Bridge": 112.5,
+      "GPIOA": 200.1,
+      "GPIOB": 195.9,
+      "USART1": 358.2
+    },
+    "increment_ma": 2.0916,
+    "incremental_scope": "DS5319 table 19 with otherwise disabled peripherals. No upper-bound or additivity guarantee. Do not add a second time to all-peripheral examples.",
+    "outputs": [
+      {
+        "unit": "SWD",
+        "pin": "U2.34",
+        "header": "J2.3",
+        "ground": "J2.2",
+        "total_pf": 50.0,
+        "bit_rate_mhz": 30.001649999999998,
+        "rising_mhz": 15.000824999999999,
+        "mean_ma": 2.5493902087499998
+      },
+      {
+        "unit": "USART2",
+        "pin": "U2.12",
+        "header": "J4.3",
+        "ground": "J4.2",
+        "total_pf": 50.0,
+        "bit_rate_mhz": 1.8751031249999999,
+        "rising_mhz": 0.9375515624999999,
+        "mean_ma": 0.15933688804687499
+      },
+      {
+        "unit": "USART1",
+        "pin": "U2.30",
+        "header": "J5.3",
+        "ground": "J5.2",
+        "total_pf": 50.0,
+        "bit_rate_mhz": 1.8751031249999999,
+        "rising_mhz": 0.9375515624999999,
+        "mean_ma": 0.15933688804687499
+      }
+    ],
+    "board_upper_current_ma": null,
+    "temperature_c": 85,
+    "test_conditions": "Flash or RAM Dhrystone-equivalent, static unloaded input GPIOs, external clock and rated clock prescalers. These conditions differ from a crystal with concurrent data and debug ports."
+  },
+  "evidence_gaps": [
+    "No rated concurrent application current for this clock vector and code mix.",
+    "No supplied UART/SWD receiver current, capacitance or activity.",
+    "Table 22 oscillator drive test is not a supply limit. Table 37 data current is a port test.",
+    "No transient, package-current, switching-loss, PLL-jitter or junction qualification."
+  ],
+  "scenarios": [
+    {
+      "mode": "capacitive",
+      "absolute_ma": 150,
+      "source_headroom_ma": 96.13193601515624,
+      "separate_sink_headroom_ma": 90.3780675161897,
+      "conditions": {
+        "ambient_c": 45.0,
+        "basis": "Conditional full-peripheral flash stress; 1mA oscillator stress and SWD + 2 UART outputs. I2C charge included in existing maximum resistor currents. External 80mA unchanged. No dynamic guarantee. Mode capacitive with remote output allocation 0.0 W. Single supply-pin and static CMOS assumptions, no verification of receiver or rate.",
+        "h_w_m2k": 10.0,
+        "heat_model": "slices",
+        "loads": [
+          {
+            "amps": 0.0631914193471648,
+            "sink": [
+              "U1.1",
+              "U1.2"
+            ],
+            "source": [
+              "J1.1",
+              "J1.2"
+            ],
+            "voltage_v": 5.25
+          },
+          {
+            "amps": 0.08356948686335451,
+            "sink": [
+              "U3.1",
+              "U3.2"
+            ],
+            "source": [
+              "J1.1",
+              "J1.2"
+            ],
+            "voltage_v": 5.25
+          },
+          {
+            "amps": 0.01,
+            "sink": [
+              "U2.1",
+              "U2.47"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.01,
+            "sink": [
+              "U2.9",
+              "U2.8"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.01,
+            "sink": [
+              "U2.24",
+              "U2.23"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.01,
+            "sink": [
+              "U2.36",
+              "U2.35"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.01,
+            "sink": [
+              "U2.48",
+              "U2.47"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.001917956166322179,
+            "sink": [
+              "R4.1",
+              "U2.47"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.001917956166322179,
+            "sink": [
+              "R5.1",
+              "U2.47"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.001917956166322179,
+            "sink": [
+              "R6.1",
+              "U2.47"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.0015692368633545102,
+            "sink": [
+              "R7.1",
+              "R7.2"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.08,
+            "sink": [
+              "J1.3",
+              "J1.4"
+            ],
+            "source": [
+              "U3.5",
+              "U3.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.0015692368633545102,
+            "sink": [
+              "R8.1",
+              "R8.2"
+            ],
+            "source": [
+              "U3.5",
+              "U3.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "sink": [
+              "U2.48",
+              "U2.47"
+            ],
+            "amps": 0.001,
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "sink": [
+              "U2.24",
+              "J2.2"
+            ],
+            "amps": 0.00254939020875,
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "sink": [
+              "U2.24",
+              "J4.2"
+            ],
+            "amps": 0.000159336888046875,
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "sink": [
+              "U2.24",
+              "J5.2"
+            ],
+            "amps": 0.000159336888046875,
+            "voltage_v": 3.2504999999999997
+          }
+        ],
+        "max_drop_fraction": 0.03,
+        "max_rise_c": 30.0,
+        "pitch_um": 500,
+        "plane_refinement": 4,
+        "watts": {
+          "R4.1": 0.006519133009329087,
+          "R5.1": 0.006519133009329087,
+          "R6.1": 0.006519133009329087,
+          "R7.1": 0.00533383609854198,
+          "R8.1": 0.00533383609854198,
+          "U1.1": 0.04428435186988534,
+          "U1.2": 0.04428435186988534,
+          "U1.5": 0.04428435186988534,
+          "U2.1": 0.033495,
+          "U2.24": 0.0432435494844839,
+          "U2.36": 0.033495,
+          "U2.48": 0.036893999999999996,
+          "U2.9": 0.033495,
+          "U3.1": 0.057866333869425794,
+          "U3.2": 0.057866333869425794,
+          "U3.5": 0.057866333869425794
+        }
+      },
+      "output_dissipation_v": 3.399,
+      "remote_allocation_w": 0.0,
+      "mcu_stress_ma": 53.86806398484375,
+      "local_ma": 61.19116934716479,
+      "external_ma": 81.56923686335452,
+      "on_board_heat_w": 0.5172996779274885,
+      "runs": [
+        {
+          "heat_model": "slices",
+          "pitch_um": 500,
+          "plane_refinement": 4,
+          "solved": {
+            "balance_w": 1.1066648708535354e-09,
+            "basis": "Conditional full-peripheral flash stress; 1mA oscillator stress and SWD + 2 UART outputs. I2C charge included in existing maximum resistor currents. External 80mA unchanged. No dynamic guarantee. Mode capacitive with remote output allocation 0.0 W. Single supply-pin and static CMOS assumptions, no verification of receiver or rate.",
+            "board": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+            "converged": true,
+            "copper_w": 0.0009727777328753045,
+            "heat_model": "slices",
+            "hotspot": [
+              [
+                29750,
+                16250
+              ],
+              1,
+              68.1011192010487
+            ],
+            "iterations": 6,
+            "level": 3,
+            "max_rise_k": 23.10111920104871,
+            "measured": false,
+            "mesh_qualified": false,
+            "ok": true,
+            "pitch_um": 500,
+            "plane_refinement": 4,
+            "qualified": false,
+            "scope": "DC centre lines and ideal pad nodes, via walls and cell-centred sheets. Fixed loads and device heat, effective substrate, no contact, junction, dynamic or measurement model.",
+            "status": "screened",
+            "terminals": [
+              {
+                "actual_v": 5.24397094177975,
+                "drop_margin_mv": 151.47094177974978,
+                "feed_mv": 5.97304697886186,
+                "return_mv": 0.0560112413883524,
+                "sink": [
+                  "U1.1",
+                  "U1.2"
+                ],
+                "source": [
+                  "J1.1",
+                  "J1.2"
+                ]
+              },
+              {
+                "actual_v": 5.244807781206456,
+                "drop_margin_mv": 152.30778120645547,
+                "feed_mv": 5.140311831606346,
+                "return_mv": 0.051906961938190416,
+                "sink": [
+                  "U3.1",
+                  "U3.2"
+                ],
+                "source": [
+                  "J1.1",
+                  "J1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502610860450316,
+                "drop_margin_mv": 97.27608604503193,
+                "feed_mv": 0.16155262160840994,
+                "return_mv": 0.07736133335964508,
+                "sink": [
+                  "U2.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250302718915593,
+                "drop_margin_mv": 97.31771891559329,
+                "feed_mv": 0.17071835607688146,
+                "return_mv": 0.026562728329819527,
+                "sink": [
+                  "U2.9",
+                  "U2.8"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502972232465104,
+                "drop_margin_mv": 97.31222324651074,
+                "feed_mv": 0.17520591416723577,
+                "return_mv": 0.027570839322010106,
+                "sink": [
+                  "U2.24",
+                  "U2.23"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2503076277438896,
+                "drop_margin_mv": 97.32262774388984,
+                "feed_mv": 0.1626459806685966,
+                "return_mv": 0.029726275441557433,
+                "sink": [
+                  "U2.36",
+                  "U2.35"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502523185837133,
+                "drop_margin_mv": 97.26731858371359,
+                "feed_mv": 0.17032008292676076,
+                "return_mv": 0.07736133335964508,
+                "sink": [
+                  "U2.48",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250304844254495,
+                "drop_margin_mv": 97.31984425449521,
+                "feed_mv": 0.11779441214513807,
+                "return_mv": 0.07736133335964508,
+                "sink": [
+                  "R4.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.25030710433122,
+                "drop_margin_mv": 97.32210433122013,
+                "feed_mv": 0.11553433542022437,
+                "return_mv": 0.07736133335964508,
+                "sink": [
+                  "R5.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502893600356506,
+                "drop_margin_mv": 97.30436003565067,
+                "feed_mv": 0.13327863098968215,
+                "return_mv": 0.07736133335964508,
+                "sink": [
+                  "R6.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2503659702926457,
+                "drop_margin_mv": 97.38097029264584,
+                "feed_mv": 0.13424307633111435,
+                "return_mv": -0.00021336897695507036,
+                "sink": [
+                  "R7.1",
+                  "R7.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2486880805784457,
+                "drop_margin_mv": 95.70308057844595,
+                "feed_mv": 1.832872669540951,
+                "return_mv": -0.020953247986908258,
+                "sink": [
+                  "J1.3",
+                  "J1.4"
+                ],
+                "source": [
+                  "U3.5",
+                  "U3.2"
+                ]
+              },
+              {
+                "actual_v": 3.2504736704713504,
+                "drop_margin_mv": 97.48867047135059,
+                "feed_mv": 0.030044775775569858,
+                "return_mv": -0.0037152471261621633,
+                "sink": [
+                  "R8.1",
+                  "R8.2"
+                ],
+                "source": [
+                  "U3.5",
+                  "U3.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502523185837133,
+                "drop_margin_mv": 97.26731858371359,
+                "feed_mv": 0.17032008292676076,
+                "return_mv": 0.07736133335964508,
+                "sink": [
+                  "U2.48",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2503290468346524,
+                "drop_margin_mv": 97.34404683465279,
+                "feed_mv": 0.17520591416723577,
+                "return_mv": -0.004252748820026807,
+                "sink": [
+                  "U2.24",
+                  "J2.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2503295104623935,
+                "drop_margin_mv": 97.34451046239357,
+                "feed_mv": 0.17520591416723577,
+                "return_mv": -0.004716376560825283,
+                "sink": [
+                  "U2.24",
+                  "J4.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2503271617125633,
+                "drop_margin_mv": 97.34216171256361,
+                "feed_mv": 0.17520591416723577,
+                "return_mv": -0.002367626730860412,
+                "sink": [
+                  "U2.24",
+                  "J5.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              }
+            ],
+            "thermal_margin_k": 6.898880798951289
+          }
+        },
+        {
+          "heat_model": "slices",
+          "pitch_um": 200,
+          "plane_refinement": 1,
+          "solved": {
+            "balance_w": 3.4601110865395412e-09,
+            "basis": "Conditional full-peripheral flash stress; 1mA oscillator stress and SWD + 2 UART outputs. I2C charge included in existing maximum resistor currents. External 80mA unchanged. No dynamic guarantee. Mode capacitive with remote output allocation 0.0 W. Single supply-pin and static CMOS assumptions, no verification of receiver or rate.",
+            "board": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+            "converged": true,
+            "copper_w": 0.000983173387873879,
+            "heat_model": "slices",
+            "hotspot": [
+              [
+                26900,
+                13100
+              ],
+              1,
+              71.7254540682504
+            ],
+            "iterations": 6,
+            "level": 3,
+            "max_rise_k": 26.725454068250393,
+            "measured": false,
+            "mesh_qualified": false,
+            "ok": true,
+            "pitch_um": 200,
+            "qualified": false,
+            "scope": "DC centre lines and ideal pad nodes, via walls and cell-centred sheets. Fixed loads and device heat, effective substrate, no contact, junction, dynamic or measurement model.",
+            "status": "screened",
+            "terminals": [
+              {
+                "actual_v": 5.243917372166825,
+                "drop_margin_mv": 151.41737216682523,
+                "feed_mv": 5.979603089376725,
+                "return_mv": 0.10302474379803016,
+                "sink": [
+                  "U1.1",
+                  "U1.2"
+                ],
+                "source": [
+                  "J1.1",
+                  "J1.2"
+                ]
+              },
+              {
+                "actual_v": 5.244756484994048,
+                "drop_margin_mv": 152.25648499404846,
+                "feed_mv": 5.144900835082188,
+                "return_mv": 0.09861417086936788,
+                "sink": [
+                  "U3.1",
+                  "U3.2"
+                ],
+                "source": [
+                  "J1.1",
+                  "J1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250242610059105,
+                "drop_margin_mv": 97.25761005910539,
+                "feed_mv": 0.17585155567331534,
+                "return_mv": 0.08153838522129865,
+                "sink": [
+                  "U2.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502881352445057,
+                "drop_margin_mv": 97.30313524450611,
+                "feed_mv": 0.18422657195411543,
+                "return_mv": 0.027638183539759727,
+                "sink": [
+                  "U2.9",
+                  "U2.8"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502810991830016,
+                "drop_margin_mv": 97.29609918300163,
+                "feed_mv": 0.18991499356257857,
+                "return_mv": 0.028985823435785846,
+                "sink": [
+                  "U2.24",
+                  "U2.23"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502924143459446,
+                "drop_margin_mv": 97.30741434594509,
+                "feed_mv": 0.176508916446786,
+                "return_mv": 0.0310767376081177,
+                "sink": [
+                  "U2.36",
+                  "U2.35"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502345073778915,
+                "drop_margin_mv": 97.24950737789192,
+                "feed_mv": 0.18395423688677742,
+                "return_mv": 0.08153838522129865,
+                "sink": [
+                  "U2.48",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250288519740246,
+                "drop_margin_mv": 97.30351974024603,
+                "feed_mv": 0.12994187453264966,
+                "return_mv": 0.08153838522129865,
+                "sink": [
+                  "R4.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250290999161068,
+                "drop_margin_mv": 97.30599916106813,
+                "feed_mv": 0.12746245371055479,
+                "return_mv": 0.08153838522129865,
+                "sink": [
+                  "R5.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502723655705066,
+                "drop_margin_mv": 97.28736557050676,
+                "feed_mv": 0.14609604427192852,
+                "return_mv": 0.08153838522129865,
+                "sink": [
+                  "R6.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250354429858943,
+                "drop_margin_mv": 97.36942985894325,
+                "feed_mv": 0.1469947083399855,
+                "return_mv": -0.001424567283234485,
+                "sink": [
+                  "R7.1",
+                  "R7.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2486664892256165,
+                "drop_margin_mv": 95.68148922561667,
+                "feed_mv": 1.8325236799656053,
+                "return_mv": 0.0009870944177121864,
+                "sink": [
+                  "J1.3",
+                  "J1.4"
+                ],
+                "source": [
+                  "U3.5",
+                  "U3.2"
+                ]
+              },
+              {
+                "actual_v": 3.2504731602200767,
+                "drop_margin_mv": 97.4881602200771,
+                "feed_mv": 0.030041378680175822,
+                "return_mv": -0.0032015987572813,
+                "sink": [
+                  "R8.1",
+                  "R8.2"
+                ],
+                "source": [
+                  "U3.5",
+                  "U3.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502345073778915,
+                "drop_margin_mv": 97.24950737789192,
+                "feed_mv": 0.18395423688677742,
+                "return_mv": 0.08153838522129865,
+                "sink": [
+                  "U2.48",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.25031395467035,
+                "drop_margin_mv": 97.32895467035037,
+                "feed_mv": 0.18991499356257857,
+                "return_mv": -0.0038696639129519182,
+                "sink": [
+                  "U2.24",
+                  "J2.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2503161442257387,
+                "drop_margin_mv": 97.33114422573912,
+                "feed_mv": 0.18991499356257857,
+                "return_mv": -0.00605921930171408,
+                "sink": [
+                  "U2.24",
+                  "J4.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2503133229954666,
+                "drop_margin_mv": 97.32832299546696,
+                "feed_mv": 0.18991499356257857,
+                "return_mv": -0.0032379890295515545,
+                "sink": [
+                  "U2.24",
+                  "J5.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              }
+            ],
+            "thermal_margin_k": 3.274545931749607
+          }
+        },
+        {
+          "heat_model": "point",
+          "pitch_um": 500,
+          "plane_refinement": 1,
+          "solved": {
+            "balance_w": 3.259172931535659e-10,
+            "basis": "Conditional full-peripheral flash stress; 1mA oscillator stress and SWD + 2 UART outputs. I2C charge included in existing maximum resistor currents. External 80mA unchanged. No dynamic guarantee. Mode capacitive with remote output allocation 0.0 W. Single supply-pin and static CMOS assumptions, no verification of receiver or rate.",
+            "board": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+            "converged": true,
+            "copper_w": 0.0009800132454777463,
+            "hotspot": [
+              [
+                26250,
+                12250
+              ],
+              1,
+              65.3179805038451
+            ],
+            "iterations": 6,
+            "level": 3,
+            "max_rise_k": 20.317980503845106,
+            "measured": false,
+            "ok": true,
+            "pitch_um": 500,
+            "qualified": false,
+            "scope": "DC centre lines and ideal pad nodes, via walls and cell-centred sheets. Fixed loads and device heat, effective substrate, no contact, junction, dynamic or measurement model.",
+            "status": "screened",
+            "terminals": [
+              {
+                "actual_v": 5.243932268061346,
+                "drop_margin_mv": 151.43226806134578,
+                "feed_mv": 5.973944558125568,
+                "return_mv": 0.09378738052867387,
+                "sink": [
+                  "U1.1",
+                  "U1.2"
+                ],
+                "source": [
+                  "J1.1",
+                  "J1.2"
+                ]
+              },
+              {
+                "actual_v": 5.244768917506591,
+                "drop_margin_mv": 152.26891750659146,
+                "feed_mv": 5.142087731350909,
+                "return_mv": 0.0889947620576325,
+                "sink": [
+                  "U3.1",
+                  "U3.2"
+                ],
+                "source": [
+                  "J1.1",
+                  "J1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250249644023374,
+                "drop_margin_mv": 97.26464402337426,
+                "feed_mv": 0.17047336159576862,
+                "return_mv": 0.0798826150299666,
+                "sink": [
+                  "U2.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502943454634177,
+                "drop_margin_mv": 97.30934546341786,
+                "feed_mv": 0.17902442687084946,
+                "return_mv": 0.026630109711287556,
+                "sink": [
+                  "U2.9",
+                  "U2.8"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502882515419835,
+                "drop_margin_mv": 97.30325154198385,
+                "feed_mv": 0.18341358149043613,
+                "return_mv": 0.028334876525702712,
+                "sink": [
+                  "U2.24",
+                  "U2.23"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502989704611434,
+                "drop_margin_mv": 97.31397046114353,
+                "feed_mv": 0.17054058844352257,
+                "return_mv": 0.03048895041294249,
+                "sink": [
+                  "U2.36",
+                  "U2.35"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250241490151356,
+                "drop_margin_mv": 97.25649015135593,
+                "feed_mv": 0.1786272336140951,
+                "return_mv": 0.0798826150299666,
+                "sink": [
+                  "U2.48",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250294985162834,
+                "drop_margin_mv": 97.30998516283466,
+                "feed_mv": 0.12513222213535502,
+                "return_mv": 0.0798826150299666,
+                "sink": [
+                  "R4.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250296692936935,
+                "drop_margin_mv": 97.31169293693533,
+                "feed_mv": 0.12342444803470305,
+                "return_mv": 0.0798826150299666,
+                "sink": [
+                  "R5.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502785776822973,
+                "drop_margin_mv": 97.29357768229748,
+                "feed_mv": 0.141539702672556,
+                "return_mv": 0.0798826150299666,
+                "sink": [
+                  "R6.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.25035865499826,
+                "drop_margin_mv": 97.37365499826039,
+                "feed_mv": 0.14252839502582834,
+                "return_mv": -0.0011833932862319498,
+                "sink": [
+                  "R7.1",
+                  "R7.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2486761312063015,
+                "drop_margin_mv": 95.69113120630199,
+                "feed_mv": 1.8321875333666424,
+                "return_mv": -0.00831873966863366,
+                "sink": [
+                  "J1.3",
+                  "J1.4"
+                ],
+                "source": [
+                  "U3.5",
+                  "U3.2"
+                ]
+              },
+              {
+                "actual_v": 3.2504738889640064,
+                "drop_margin_mv": 97.48888896400645,
+                "feed_mv": 0.03002575719620297,
+                "return_mv": -0.003914721202664896,
+                "sink": [
+                  "R8.1",
+                  "R8.2"
+                ],
+                "source": [
+                  "U3.5",
+                  "U3.2"
+                ]
+              },
+              {
+                "actual_v": 3.250241490151356,
+                "drop_margin_mv": 97.25649015135593,
+                "feed_mv": 0.1786272336140951,
+                "return_mv": 0.0798826150299666,
+                "sink": [
+                  "U2.48",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2503206258155797,
+                "drop_margin_mv": 97.33562581557996,
+                "feed_mv": 0.18341358149043613,
+                "return_mv": -0.004039397070411683,
+                "sink": [
+                  "U2.24",
+                  "J2.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250323216652032,
+                "drop_margin_mv": 97.3382166520323,
+                "feed_mv": 0.18341358149043613,
+                "return_mv": -0.006630233522737861,
+                "sink": [
+                  "U2.24",
+                  "J4.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250319799926585,
+                "drop_margin_mv": 97.33479992658563,
+                "feed_mv": 0.18341358149043613,
+                "return_mv": -0.00321350807607931,
+                "sink": [
+                  "U2.24",
+                  "J5.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              }
+            ],
+            "thermal_margin_k": 9.682019496154894
+          }
+        }
+      ]
+    },
+    {
+      "mode": "source_cmos_split",
+      "absolute_ma": 150,
+      "source_headroom_ma": 75.0,
+      "separate_sink_headroom_ma": 69.24613150103346,
+      "conditions": {
+        "ambient_c": 45.0,
+        "basis": "Conditional full-peripheral flash stress; 1mA oscillator stress and SWD + 2 UART outputs. I2C charge included in existing maximum resistor currents. External 80mA unchanged. No dynamic guarantee. Mode source_cmos_split with remote output allocation 0.071976 W. Single supply-pin and static CMOS assumptions, no verification of receiver or rate.",
+        "h_w_m2k": 10.0,
+        "heat_model": "slices",
+        "loads": [
+          {
+            "amps": 0.08432335536232105,
+            "sink": [
+              "U1.1",
+              "U1.2"
+            ],
+            "source": [
+              "J1.1",
+              "J1.2"
+            ],
+            "voltage_v": 5.25
+          },
+          {
+            "amps": 0.08356948686335451,
+            "sink": [
+              "U3.1",
+              "U3.2"
+            ],
+            "source": [
+              "J1.1",
+              "J1.2"
+            ],
+            "voltage_v": 5.25
+          },
+          {
+            "amps": 0.01,
+            "sink": [
+              "U2.1",
+              "U2.47"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.01,
+            "sink": [
+              "U2.9",
+              "U2.8"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.01,
+            "sink": [
+              "U2.24",
+              "U2.23"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.01,
+            "sink": [
+              "U2.36",
+              "U2.35"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.01,
+            "sink": [
+              "U2.48",
+              "U2.47"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.001917956166322179,
+            "sink": [
+              "R4.1",
+              "U2.47"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.001917956166322179,
+            "sink": [
+              "R5.1",
+              "U2.47"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.001917956166322179,
+            "sink": [
+              "R6.1",
+              "U2.47"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.0015692368633545102,
+            "sink": [
+              "R7.1",
+              "R7.2"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.08,
+            "sink": [
+              "J1.3",
+              "J1.4"
+            ],
+            "source": [
+              "U3.5",
+              "U3.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.0015692368633545102,
+            "sink": [
+              "R8.1",
+              "R8.2"
+            ],
+            "source": [
+              "U3.5",
+              "U3.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "sink": [
+              "U2.48",
+              "U2.47"
+            ],
+            "amps": 0.001,
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "sink": [
+              "U2.24",
+              "J2.2"
+            ],
+            "amps": 0.008,
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "sink": [
+              "U2.24",
+              "J4.2"
+            ],
+            "amps": 0.008,
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "sink": [
+              "U2.24",
+              "J5.2"
+            ],
+            "amps": 0.008,
+            "voltage_v": 3.2504999999999997
+          }
+        ],
+        "max_drop_fraction": 0.03,
+        "max_rise_c": 30.0,
+        "pitch_um": 500,
+        "plane_refinement": 4,
+        "watts": {
+          "R4.1": 0.006519133009329087,
+          "R5.1": 0.006519133009329087,
+          "R6.1": 0.006519133009329087,
+          "R7.1": 0.00533383609854198,
+          "R8.1": 0.00533383609854198,
+          "U1.1": 0.05836878722398698,
+          "U1.2": 0.05836878722398698,
+          "U1.5": 0.05836878722398698,
+          "U2.1": 0.033495,
+          "U2.24": 0.043095,
+          "U2.36": 0.033495,
+          "U2.48": 0.036893999999999996,
+          "U2.9": 0.033495,
+          "U3.1": 0.057866333869425794,
+          "U3.2": 0.057866333869425794,
+          "U3.5": 0.057866333869425794
+        }
+      },
+      "output_dissipation_v": 0.4,
+      "remote_allocation_w": 0.071976,
+      "mcu_stress_ma": 75.0,
+      "local_ma": 82.32310536232103,
+      "external_ma": 81.56923686335452,
+      "on_board_heat_w": 0.5594044345053095,
+      "runs": [
+        {
+          "heat_model": "slices",
+          "pitch_um": 500,
+          "plane_refinement": 4,
+          "solved": {
+            "balance_w": 4.009828025175466e-10,
+            "basis": "Conditional full-peripheral flash stress; 1mA oscillator stress and SWD + 2 UART outputs. I2C charge included in existing maximum resistor currents. External 80mA unchanged. No dynamic guarantee. Mode source_cmos_split with remote output allocation 0.071976 W. Single supply-pin and static CMOS assumptions, no verification of receiver or rate.",
+            "board": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+            "converged": true,
+            "copper_w": 0.0012637124478450752,
+            "heat_model": "slices",
+            "hotspot": [
+              [
+                29750,
+                16250
+              ],
+              1,
+              69.28118347975249
+            ],
+            "iterations": 6,
+            "level": 3,
+            "max_rise_k": 24.28118347975249,
+            "measured": false,
+            "mesh_qualified": false,
+            "ok": true,
+            "pitch_um": 500,
+            "plane_refinement": 4,
+            "qualified": false,
+            "scope": "DC centre lines and ideal pad nodes, via walls and cell-centred sheets. Fixed loads and device heat, effective substrate, no contact, junction, dynamic or measurement model.",
+            "status": "screened",
+            "terminals": [
+              {
+                "actual_v": 5.242913962090507,
+                "drop_margin_mv": 150.4139620905078,
+                "feed_mv": 7.016475943997354,
+                "return_mv": 0.0695619654948343,
+                "sink": [
+                  "U1.1",
+                  "U1.2"
+                ],
+                "source": [
+                  "J1.1",
+                  "J1.2"
+                ]
+              },
+              {
+                "actual_v": 5.244037088450745,
+                "drop_margin_mv": 151.53708845074507,
+                "feed_mv": 5.899643464244018,
+                "return_mv": 0.0632680850109251,
+                "sink": [
+                  "U3.1",
+                  "U3.2"
+                ],
+                "source": [
+                  "J1.1",
+                  "J1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502164985271427,
+                "drop_margin_mv": 97.23149852714278,
+                "feed_mv": 0.20611080634092283,
+                "return_mv": 0.0773906665162943,
+                "sink": [
+                  "U2.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250258658717725,
+                "drop_margin_mv": 97.27365871772525,
+                "feed_mv": 0.21601369111918806,
+                "return_mv": 0.02532759115555037,
+                "sink": [
+                  "U2.9",
+                  "U2.8"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501696869023364,
+                "drop_margin_mv": 97.1846869023366,
+                "feed_mv": 0.30331993474165775,
+                "return_mv": 0.02699316292173136,
+                "sink": [
+                  "U2.24",
+                  "U2.23"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250264017199625,
+                "drop_margin_mv": 97.27901719962526,
+                "feed_mv": 0.20595872949053162,
+                "return_mv": 0.0300240708842037,
+                "sink": [
+                  "U2.36",
+                  "U2.35"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250208043170489,
+                "drop_margin_mv": 97.22304317048925,
+                "feed_mv": 0.21456616299445957,
+                "return_mv": 0.0773906665162943,
+                "sink": [
+                  "U2.48",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502642161838105,
+                "drop_margin_mv": 97.27921618381066,
+                "feed_mv": 0.15839314967303594,
+                "return_mv": 0.0773906665162943,
+                "sink": [
+                  "R4.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250267398504521,
+                "drop_margin_mv": 97.28239850452128,
+                "feed_mv": 0.1552108289624135,
+                "return_mv": 0.0773906665162943,
+                "sink": [
+                  "R5.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502445371345607,
+                "drop_margin_mv": 97.25953713456096,
+                "feed_mv": 0.1780721989227391,
+                "return_mv": 0.0773906665162943,
+                "sink": [
+                  "R6.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2503210593858634,
+                "drop_margin_mv": 97.33605938586363,
+                "feed_mv": 0.17864422940825453,
+                "return_mv": 0.0002963847280971237,
+                "sink": [
+                  "R7.1",
+                  "R7.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.248690414253489,
+                "drop_margin_mv": 95.7054142534893,
+                "feed_mv": 1.8387414567615998,
+                "return_mv": -0.029155710250913264,
+                "sink": [
+                  "J1.3",
+                  "J1.4"
+                ],
+                "source": [
+                  "U3.5",
+                  "U3.2"
+                ]
+              },
+              {
+                "actual_v": 3.250475127889616,
+                "drop_margin_mv": 97.49012788961628,
+                "feed_mv": 0.030147610420605292,
+                "return_mv": -0.0052755000368965195,
+                "sink": [
+                  "R8.1",
+                  "R8.2"
+                ],
+                "source": [
+                  "U3.5",
+                  "U3.2"
+                ]
+              },
+              {
+                "actual_v": 3.250208043170489,
+                "drop_margin_mv": 97.22304317048925,
+                "feed_mv": 0.21456616299445957,
+                "return_mv": 0.0773906665162943,
+                "sink": [
+                  "U2.48",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250200270493755,
+                "drop_margin_mv": 97.21527049375499,
+                "feed_mv": 0.30331993474165775,
+                "return_mv": -0.0035904284966612973,
+                "sink": [
+                  "U2.24",
+                  "J2.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501965370928922,
+                "drop_margin_mv": 97.21153709289241,
+                "feed_mv": 0.30331993474165775,
+                "return_mv": 0.00014297236592167705,
+                "sink": [
+                  "U2.24",
+                  "J4.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501933691862517,
+                "drop_margin_mv": 97.20836918625184,
+                "feed_mv": 0.30331993474165775,
+                "return_mv": 0.0033108790064843574,
+                "sink": [
+                  "U2.24",
+                  "J5.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              }
+            ],
+            "thermal_margin_k": 5.718816520247511
+          }
+        },
+        {
+          "heat_model": "slices",
+          "pitch_um": 200,
+          "plane_refinement": 1,
+          "solved": {
+            "balance_w": 2.9631676001784513e-09,
+            "basis": "Conditional full-peripheral flash stress; 1mA oscillator stress and SWD + 2 UART outputs. I2C charge included in existing maximum resistor currents. External 80mA unchanged. No dynamic guarantee. Mode source_cmos_split with remote output allocation 0.071976 W. Single supply-pin and static CMOS assumptions, no verification of receiver or rate.",
+            "board": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+            "converged": true,
+            "copper_w": 0.0012774275191030006,
+            "heat_model": "slices",
+            "hotspot": [
+              [
+                26900,
+                13100
+              ],
+              1,
+              72.8326699981678
+            ],
+            "iterations": 6,
+            "level": 3,
+            "max_rise_k": 27.832669998167805,
+            "measured": false,
+            "mesh_qualified": false,
+            "ok": true,
+            "pitch_um": 200,
+            "qualified": false,
+            "scope": "DC centre lines and ideal pad nodes, via walls and cell-centred sheets. Fixed loads and device heat, effective substrate, no contact, junction, dynamic or measurement model.",
+            "status": "screened",
+            "terminals": [
+              {
+                "actual_v": 5.242851842856829,
+                "drop_margin_mv": 150.35184285682894,
+                "feed_mv": 7.024502608399495,
+                "return_mv": 0.12365453477157379,
+                "sink": [
+                  "U1.1",
+                  "U1.2"
+                ],
+                "source": [
+                  "J1.1",
+                  "J1.2"
+                ]
+              },
+              {
+                "actual_v": 5.243978212462817,
+                "drop_margin_mv": 151.47821246281742,
+                "feed_mv": 5.90491635533079,
+                "return_mv": 0.11687118185179791,
+                "sink": [
+                  "U3.1",
+                  "U3.2"
+                ],
+                "source": [
+                  "J1.1",
+                  "J1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501936290431415,
+                "drop_margin_mv": 97.20862904314166,
+                "feed_mv": 0.22493430443554968,
+                "return_mv": 0.0814366524227731,
+                "sink": [
+                  "U2.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250239656889006,
+                "drop_margin_mv": 97.25465688900617,
+                "feed_mv": 0.23411174788119596,
+                "return_mv": 0.026231363112627408,
+                "sink": [
+                  "U2.9",
+                  "U2.8"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501448704169587,
+                "drop_margin_mv": 97.15987041695895,
+                "feed_mv": 0.3267857527543377,
+                "return_mv": 0.028343830286702724,
+                "sink": [
+                  "U2.24",
+                  "U2.23"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250244416295524,
+                "drop_margin_mv": 97.25941629552436,
+                "feed_mv": 0.2242465186003177,
+                "return_mv": 0.03133718587531333,
+                "sink": [
+                  "U2.36",
+                  "U2.35"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501858847813323,
+                "drop_margin_mv": 97.2008847813326,
+                "feed_mv": 0.23267856624460284,
+                "return_mv": 0.0814366524227731,
+                "sink": [
+                  "U2.48",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502436417870517,
+                "drop_margin_mv": 97.258641787052,
+                "feed_mv": 0.1749215605252233,
+                "return_mv": 0.0814366524227731,
+                "sink": [
+                  "R4.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250247146629608,
+                "drop_margin_mv": 97.26214662960837,
+                "feed_mv": 0.17141671796884864,
+                "return_mv": 0.0814366524227731,
+                "sink": [
+                  "R5.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250223113960852,
+                "drop_margin_mv": 97.23811396085213,
+                "feed_mv": 0.195449386725088,
+                "return_mv": 0.0814366524227731,
+                "sink": [
+                  "R6.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250305167054575,
+                "drop_margin_mv": 97.32016705457512,
+                "feed_mv": 0.19592417833921996,
+                "return_mv": -0.0010912329143557755,
+                "sink": [
+                  "R7.1",
+                  "R7.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2486690551610082,
+                "drop_margin_mv": 95.6840551610083,
+                "feed_mv": 1.8383495745989415,
+                "return_mv": -0.00740473560725743,
+                "sink": [
+                  "J1.3",
+                  "J1.4"
+                ],
+                "source": [
+                  "U3.5",
+                  "U3.2"
+                ]
+              },
+              {
+                "actual_v": 3.2504744988455623,
+                "drop_margin_mv": 97.48949884556247,
+                "feed_mv": 0.03014381571905983,
+                "return_mv": -0.0046426612815251055,
+                "sink": [
+                  "R8.1",
+                  "R8.2"
+                ],
+                "source": [
+                  "U3.5",
+                  "U3.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501858847813323,
+                "drop_margin_mv": 97.2008847813326,
+                "feed_mv": 0.23267856624460284,
+                "return_mv": 0.0814366524227731,
+                "sink": [
+                  "U2.48",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501748862308517,
+                "drop_margin_mv": 97.18988623085191,
+                "feed_mv": 0.3267857527543377,
+                "return_mv": -0.0016719836062530642,
+                "sink": [
+                  "U2.24",
+                  "J2.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501722820813743,
+                "drop_margin_mv": 97.18728208137438,
+                "feed_mv": 0.3267857527543377,
+                "return_mv": 0.0009321658712791725,
+                "sink": [
+                  "U2.24",
+                  "J4.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501685011379386,
+                "drop_margin_mv": 97.183501137939,
+                "feed_mv": 0.3267857527543377,
+                "return_mv": 0.004713109306655288,
+                "sink": [
+                  "U2.24",
+                  "J5.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              }
+            ],
+            "thermal_margin_k": 2.1673300018321946
+          }
+        },
+        {
+          "heat_model": "point",
+          "pitch_um": 500,
+          "plane_refinement": 1,
+          "solved": {
+            "balance_w": 2.30800711875645e-10,
+            "basis": "Conditional full-peripheral flash stress; 1mA oscillator stress and SWD + 2 UART outputs. I2C charge included in existing maximum resistor currents. External 80mA unchanged. No dynamic guarantee. Mode source_cmos_split with remote output allocation 0.071976 W. Single supply-pin and static CMOS assumptions, no verification of receiver or rate.",
+            "board": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+            "converged": true,
+            "copper_w": 0.001273159141818313,
+            "hotspot": [
+              [
+                34750,
+                13750
+              ],
+              1,
+              66.81845348893901
+            ],
+            "iterations": 6,
+            "level": 3,
+            "max_rise_k": 21.81845348893902,
+            "measured": false,
+            "ok": true,
+            "pitch_um": 500,
+            "qualified": false,
+            "scope": "DC centre lines and ideal pad nodes, via walls and cell-centred sheets. Fixed loads and device heat, effective substrate, no contact, junction, dynamic or measurement model.",
+            "status": "screened",
+            "terminals": [
+              {
+                "actual_v": 5.242869441416659,
+                "drop_margin_mv": 150.36944141665856,
+                "feed_mv": 7.0171174995874255,
+                "return_mv": 0.11344108375402243,
+                "sink": [
+                  "U1.1",
+                  "U1.2"
+                ],
+                "source": [
+                  "J1.1",
+                  "J1.2"
+                ]
+              },
+              {
+                "actual_v": 5.243992125767621,
+                "drop_margin_mv": 151.4921257676208,
+                "feed_mv": 5.9015808622099994,
+                "return_mv": 0.10629337016921721,
+                "sink": [
+                  "U3.1",
+                  "U3.2"
+                ],
+                "source": [
+                  "J1.1",
+                  "J1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250202437755324,
+                "drop_margin_mv": 97.21743775532416,
+                "feed_mv": 0.21761697850929335,
+                "return_mv": 0.07994526616654056,
+                "sink": [
+                  "U2.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502477884419014,
+                "drop_margin_mv": 97.26278844190186,
+                "feed_mv": 0.22693391443062103,
+                "return_mv": 0.02527764366750534,
+                "sink": [
+                  "U2.9",
+                  "U2.8"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501564462049672,
+                "drop_margin_mv": 97.17144620496767,
+                "feed_mv": 0.3158145782841975,
+                "return_mv": 0.027739216748127953,
+                "sink": [
+                  "U2.24",
+                  "U2.23"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502529289841404,
+                "drop_margin_mv": 97.26792898414084,
+                "feed_mv": 0.21629247968299622,
+                "return_mv": 0.030778536176146974,
+                "sink": [
+                  "U2.36",
+                  "U2.35"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250194653857114,
+                "drop_margin_mv": 97.20965385711409,
+                "feed_mv": 0.225400876719353,
+                "return_mv": 0.07994526616654056,
+                "sink": [
+                  "U2.48",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502518715337847,
+                "drop_margin_mv": 97.26687153378474,
+                "feed_mv": 0.16818320004869985,
+                "return_mv": 0.07994526616654056,
+                "sink": [
+                  "R4.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502542982146814,
+                "drop_margin_mv": 97.26929821468161,
+                "feed_mv": 0.16575651915183484,
+                "return_mv": 0.07994526616654056,
+                "sink": [
+                  "R5.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502311049474932,
+                "drop_margin_mv": 97.24610494749336,
+                "feed_mv": 0.18894978634008375,
+                "return_mv": 0.07994526616654056,
+                "sink": [
+                  "R6.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2503111205593704,
+                "drop_margin_mv": 97.32612055937084,
+                "feed_mv": 0.18951252665211632,
+                "return_mv": -0.0006330860229548516,
+                "sink": [
+                  "R7.1",
+                  "R7.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2486795422212276,
+                "drop_margin_mv": 95.69454222122783,
+                "feed_mv": 1.8380467133477856,
+                "return_mv": -0.01758893457563227,
+                "sink": [
+                  "J1.3",
+                  "J1.4"
+                ],
+                "source": [
+                  "U3.5",
+                  "U3.2"
+                ]
+              },
+              {
+                "actual_v": 3.2504754990189473,
+                "drop_margin_mv": 97.49049901894742,
+                "feed_mv": 0.0301291591318131,
+                "return_mv": -0.005628178079241973,
+                "sink": [
+                  "R8.1",
+                  "R8.2"
+                ],
+                "source": [
+                  "U3.5",
+                  "U3.2"
+                ]
+              },
+              {
+                "actual_v": 3.250194653857114,
+                "drop_margin_mv": 97.20965385711409,
+                "feed_mv": 0.225400876719353,
+                "return_mv": 0.07994526616654056,
+                "sink": [
+                  "U2.48",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501863879952095,
+                "drop_margin_mv": 97.20138799520998,
+                "feed_mv": 0.3158145782841975,
+                "return_mv": -0.0022025734941843607,
+                "sink": [
+                  "U2.24",
+                  "J2.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501832632636747,
+                "drop_margin_mv": 97.19826326367506,
+                "feed_mv": 0.3158145782841975,
+                "return_mv": 0.0009221580407359024,
+                "sink": [
+                  "U2.24",
+                  "J4.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250178546792368,
+                "drop_margin_mv": 97.19354679236793,
+                "feed_mv": 0.3158145782841975,
+                "return_mv": 0.005638629347866985,
+                "sink": [
+                  "U2.24",
+                  "J5.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              }
+            ],
+            "thermal_margin_k": 8.18154651106098
+          }
+        }
+      ]
+    },
+    {
+      "mode": "source_test_current",
+      "absolute_ma": 150,
+      "source_headroom_ma": 75.0,
+      "separate_sink_headroom_ma": 69.24613150103346,
+      "conditions": {
+        "ambient_c": 45.0,
+        "basis": "Conditional full-peripheral flash stress; 1mA oscillator stress and SWD + 2 UART outputs. I2C charge included in existing maximum resistor currents. External 80mA unchanged. No dynamic guarantee. Mode source_test_current with remote output allocation 0.0 W. Single supply-pin and static CMOS assumptions, no verification of receiver or rate.",
+        "h_w_m2k": 10.0,
+        "heat_model": "slices",
+        "loads": [
+          {
+            "amps": 0.08432335536232105,
+            "sink": [
+              "U1.1",
+              "U1.2"
+            ],
+            "source": [
+              "J1.1",
+              "J1.2"
+            ],
+            "voltage_v": 5.25
+          },
+          {
+            "amps": 0.08356948686335451,
+            "sink": [
+              "U3.1",
+              "U3.2"
+            ],
+            "source": [
+              "J1.1",
+              "J1.2"
+            ],
+            "voltage_v": 5.25
+          },
+          {
+            "amps": 0.01,
+            "sink": [
+              "U2.1",
+              "U2.47"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.01,
+            "sink": [
+              "U2.9",
+              "U2.8"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.01,
+            "sink": [
+              "U2.24",
+              "U2.23"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.01,
+            "sink": [
+              "U2.36",
+              "U2.35"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.01,
+            "sink": [
+              "U2.48",
+              "U2.47"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.001917956166322179,
+            "sink": [
+              "R4.1",
+              "U2.47"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.001917956166322179,
+            "sink": [
+              "R5.1",
+              "U2.47"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.001917956166322179,
+            "sink": [
+              "R6.1",
+              "U2.47"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.0015692368633545102,
+            "sink": [
+              "R7.1",
+              "R7.2"
+            ],
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.08,
+            "sink": [
+              "J1.3",
+              "J1.4"
+            ],
+            "source": [
+              "U3.5",
+              "U3.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "amps": 0.0015692368633545102,
+            "sink": [
+              "R8.1",
+              "R8.2"
+            ],
+            "source": [
+              "U3.5",
+              "U3.2"
+            ],
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "sink": [
+              "U2.48",
+              "U2.47"
+            ],
+            "amps": 0.001,
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "sink": [
+              "U2.24",
+              "J2.2"
+            ],
+            "amps": 0.008,
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "sink": [
+              "U2.24",
+              "J4.2"
+            ],
+            "amps": 0.008,
+            "voltage_v": 3.2504999999999997
+          },
+          {
+            "source": [
+              "U1.5",
+              "U1.2"
+            ],
+            "sink": [
+              "U2.24",
+              "J5.2"
+            ],
+            "amps": 0.008,
+            "voltage_v": 3.2504999999999997
+          }
+        ],
+        "max_drop_fraction": 0.03,
+        "max_rise_c": 30.0,
+        "pitch_um": 500,
+        "plane_refinement": 4,
+        "watts": {
+          "R4.1": 0.006519133009329087,
+          "R5.1": 0.006519133009329087,
+          "R6.1": 0.006519133009329087,
+          "R7.1": 0.00533383609854198,
+          "R8.1": 0.00533383609854198,
+          "U1.1": 0.05836878722398698,
+          "U1.2": 0.05836878722398698,
+          "U1.5": 0.05836878722398698,
+          "U2.1": 0.033495,
+          "U2.24": 0.115071,
+          "U2.36": 0.033495,
+          "U2.48": 0.036893999999999996,
+          "U2.9": 0.033495,
+          "U3.1": 0.057866333869425794,
+          "U3.2": 0.057866333869425794,
+          "U3.5": 0.057866333869425794
+        }
+      },
+      "output_dissipation_v": 3.399,
+      "remote_allocation_w": 0.0,
+      "mcu_stress_ma": 75.0,
+      "local_ma": 82.32310536232103,
+      "external_ma": 81.56923686335452,
+      "on_board_heat_w": 0.6313804345053096,
+      "runs": [
+        {
+          "heat_model": "slices",
+          "pitch_um": 500,
+          "plane_refinement": 4,
+          "solved": {
+            "balance_w": 8.393971073772377e-10,
+            "basis": "Conditional full-peripheral flash stress; 1mA oscillator stress and SWD + 2 UART outputs. I2C charge included in existing maximum resistor currents. External 80mA unchanged. No dynamic guarantee. Mode source_test_current with remote output allocation 0.0 W. Single supply-pin and static CMOS assumptions, no verification of receiver or rate.",
+            "board": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+            "converged": true,
+            "copper_w": 0.0012717421150977306,
+            "heat_model": "slices",
+            "hotspot": [
+              [
+                29750,
+                16250
+              ],
+              1,
+              85.91820143327277
+            ],
+            "iterations": 7,
+            "level": 3,
+            "max_rise_k": 40.91820143327276,
+            "measured": false,
+            "mesh_qualified": false,
+            "ok": false,
+            "pitch_um": 500,
+            "plane_refinement": 4,
+            "qualified": false,
+            "scope": "DC centre lines and ideal pad nodes, via walls and cell-centred sheets. Fixed loads and device heat, effective substrate, no contact, junction, dynamic or measurement model.",
+            "status": "limit_exceeded",
+            "terminals": [
+              {
+                "actual_v": 5.242868438994751,
+                "drop_margin_mv": 150.3684389947515,
+                "feed_mv": 7.061596347413087,
+                "return_mv": 0.06996465783542237,
+                "sink": [
+                  "U1.1",
+                  "U1.2"
+                ],
+                "source": [
+                  "J1.1",
+                  "J1.2"
+                ]
+              },
+              {
+                "actual_v": 5.244000420859187,
+                "drop_margin_mv": 151.50042085918759,
+                "feed_mv": 5.935951616136603,
+                "return_mv": 0.0636275246758205,
+                "sink": [
+                  "U3.1",
+                  "U3.2"
+                ],
+                "source": [
+                  "J1.1",
+                  "J1.2"
+                ]
+              },
+              {
+                "actual_v": 3.25021473248228,
+                "drop_margin_mv": 97.22973248228018,
+                "feed_mv": 0.20741101100434398,
+                "return_mv": 0.07785650671546306,
+                "sink": [
+                  "U2.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502571234447504,
+                "drop_margin_mv": 97.27212344475076,
+                "feed_mv": 0.21738822216127382,
+                "return_mv": 0.025488333087947384,
+                "sink": [
+                  "U2.9",
+                  "U2.8"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501644353408556,
+                "drop_margin_mv": 97.17943534085593,
+                "feed_mv": 0.3082917877622953,
+                "return_mv": 0.027272871381762216,
+                "sink": [
+                  "U2.24",
+                  "U2.23"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250262506648963,
+                "drop_margin_mv": 97.2775066489632,
+                "feed_mv": 0.20727443825898234,
+                "return_mv": 0.03021891277780938,
+                "sink": [
+                  "U2.36",
+                  "U2.35"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502062312799826,
+                "drop_margin_mv": 97.22123127998276,
+                "feed_mv": 0.21591221330175892,
+                "return_mv": 0.07785650671546306,
+                "sink": [
+                  "U2.48",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502627403959647,
+                "drop_margin_mv": 97.27774039596483,
+                "feed_mv": 0.15940309731968955,
+                "return_mv": 0.07785650671546306,
+                "sink": [
+                  "R4.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250265942632078,
+                "drop_margin_mv": 97.28094263207831,
+                "feed_mv": 0.15620086120621926,
+                "return_mv": 0.07785650671546306,
+                "sink": [
+                  "R5.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502429349860176,
+                "drop_margin_mv": 97.25793498601766,
+                "feed_mv": 0.17920850726686516,
+                "return_mv": 0.07785650671546306,
+                "sink": [
+                  "R6.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2503199283575737,
+                "drop_margin_mv": 97.33492835757394,
+                "feed_mv": 0.17978318413767042,
+                "return_mv": 0.00028845828837270566,
+                "sink": [
+                  "R7.1",
+                  "R7.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2486794607397513,
+                "drop_margin_mv": 95.69446073975162,
+                "feed_mv": 1.8498666249453197,
+                "return_mv": -0.029327364696951644,
+                "sink": [
+                  "J1.3",
+                  "J1.4"
+                ],
+                "source": [
+                  "U3.5",
+                  "U3.2"
+                ]
+              },
+              {
+                "actual_v": 3.2504749645581827,
+                "drop_margin_mv": 97.48996455818305,
+                "feed_mv": 0.03034443729911876,
+                "return_mv": -0.00530899548218583,
+                "sink": [
+                  "R8.1",
+                  "R8.2"
+                ],
+                "source": [
+                  "U3.5",
+                  "U3.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502062312799826,
+                "drop_margin_mv": 97.22123127998276,
+                "feed_mv": 0.21591221330175892,
+                "return_mv": 0.07785650671546306,
+                "sink": [
+                  "U2.48",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501953229549736,
+                "drop_margin_mv": 97.21032295497376,
+                "feed_mv": 0.3082917877622953,
+                "return_mv": -0.003614742736072299,
+                "sink": [
+                  "U2.24",
+                  "J2.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501915747917813,
+                "drop_margin_mv": 97.20657479178166,
+                "feed_mv": 0.3082917877622953,
+                "return_mv": 0.00013342045604414898,
+                "sink": [
+                  "U2.24",
+                  "J4.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250188386243263,
+                "drop_margin_mv": 97.20338624326304,
+                "feed_mv": 0.3082917877622953,
+                "return_mv": 0.0033219689746641517,
+                "sink": [
+                  "U2.24",
+                  "J5.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              }
+            ],
+            "thermal_margin_k": -10.918201433272763
+          }
+        },
+        {
+          "heat_model": "slices",
+          "pitch_um": 200,
+          "plane_refinement": 1,
+          "solved": {
+            "balance_w": 2.2552900325045755e-08,
+            "basis": "Conditional full-peripheral flash stress; 1mA oscillator stress and SWD + 2 UART outputs. I2C charge included in existing maximum resistor currents. External 80mA unchanged. No dynamic guarantee. Mode source_test_current with remote output allocation 0.0 W. Single supply-pin and static CMOS assumptions, no verification of receiver or rate.",
+            "board": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+            "converged": true,
+            "copper_w": 0.0012855684269988718,
+            "heat_model": "slices",
+            "hotspot": [
+              [
+                29700,
+                16300
+              ],
+              1,
+              89.35387460565396
+            ],
+            "iterations": 7,
+            "level": 3,
+            "max_rise_k": 44.35387460565396,
+            "measured": false,
+            "mesh_qualified": false,
+            "ok": false,
+            "pitch_um": 200,
+            "qualified": false,
+            "scope": "DC centre lines and ideal pad nodes, via walls and cell-centred sheets. Fixed loads and device heat, effective substrate, no contact, junction, dynamic or measurement model.",
+            "status": "limit_exceeded",
+            "terminals": [
+              {
+                "actual_v": 5.242805714874653,
+                "drop_margin_mv": 150.30571487465375,
+                "feed_mv": 7.069938338055935,
+                "return_mv": 0.12434678729032343,
+                "sink": [
+                  "U1.1",
+                  "U1.2"
+                ],
+                "source": [
+                  "J1.1",
+                  "J1.2"
+                ]
+              },
+              {
+                "actual_v": 5.243941215616744,
+                "drop_margin_mv": 151.4412156167442,
+                "feed_mv": 5.941268095662683,
+                "return_mv": 0.11751628759312155,
+                "sink": [
+                  "U3.1",
+                  "U3.2"
+                ],
+                "source": [
+                  "J1.1",
+                  "J1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501917124754147,
+                "drop_margin_mv": 97.20671247541505,
+                "feed_mv": 0.2263648564157502,
+                "return_mv": 0.08192266816919914,
+                "sink": [
+                  "U2.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250237990835933,
+                "drop_margin_mv": 97.2529908359336,
+                "feed_mv": 0.2356132438843208,
+                "return_mv": 0.026395920182069033,
+                "sink": [
+                  "U2.9",
+                  "U2.8"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501388667327085,
+                "drop_margin_mv": 97.15386673270886,
+                "feed_mv": 0.33246127867498415,
+                "return_mv": 0.028671988616151136,
+                "sink": [
+                  "U2.24",
+                  "U2.23"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502427650762353,
+                "drop_margin_mv": 97.25776507623547,
+                "feed_mv": 0.22569298185285916,
+                "return_mv": 0.03154194191166488,
+                "sink": [
+                  "U2.36",
+                  "U2.35"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501839262081846,
+                "drop_margin_mv": 97.19892620818499,
+                "feed_mv": 0.2341511236458091,
+                "return_mv": 0.08192266816919914,
+                "sink": [
+                  "U2.48",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502420272562604,
+                "drop_margin_mv": 97.25702725626076,
+                "feed_mv": 0.17605007557003902,
+                "return_mv": 0.08192266816919914,
+                "sink": [
+                  "R4.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250245554468259,
+                "drop_margin_mv": 97.26055446825937,
+                "feed_mv": 0.1725228635714184,
+                "return_mv": 0.08192266816919914,
+                "sink": [
+                  "R5.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502213681182206,
+                "drop_margin_mv": 97.2363681182208,
+                "feed_mv": 0.1967092136099946,
+                "return_mv": 0.08192266816919914,
+                "sink": [
+                  "R6.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2503039229076616,
+                "drop_margin_mv": 97.318922907662,
+                "feed_mv": 0.1971861298542324,
+                "return_mv": -0.001109037516248981,
+                "sink": [
+                  "R7.1",
+                  "R7.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.248658084995833,
+                "drop_margin_mv": 95.67308499583316,
+                "feed_mv": 1.8493682163493252,
+                "return_mv": -0.007453212182489588,
+                "sink": [
+                  "J1.3",
+                  "J1.4"
+                ],
+                "source": [
+                  "U3.5",
+                  "U3.2"
+                ]
+              },
+              {
+                "actual_v": 3.2504743333435275,
+                "drop_margin_mv": 97.4893333435277,
+                "feed_mv": 0.030339565637062693,
+                "return_mv": -0.0046729091647703,
+                "sink": [
+                  "R8.1",
+                  "R8.2"
+                ],
+                "source": [
+                  "U3.5",
+                  "U3.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501839262081846,
+                "drop_margin_mv": 97.19892620818499,
+                "feed_mv": 0.2341511236458091,
+                "return_mv": 0.08192266816919914,
+                "sink": [
+                  "U2.48",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501692223275644,
+                "drop_margin_mv": 97.18422232756456,
+                "feed_mv": 0.33246127867498415,
+                "return_mv": -0.0016836062395598822,
+                "sink": [
+                  "U2.24",
+                  "J2.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501666145357095,
+                "drop_margin_mv": 97.18161453570987,
+                "feed_mv": 0.33246127867498415,
+                "return_mv": 0.0009241856151372566,
+                "sink": [
+                  "U2.24",
+                  "J4.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250162808756747,
+                "drop_margin_mv": 97.17780875674721,
+                "feed_mv": 0.33246127867498415,
+                "return_mv": 0.004729964577801737,
+                "sink": [
+                  "U2.24",
+                  "J5.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              }
+            ],
+            "thermal_margin_k": -14.353874605653957
+          }
+        },
+        {
+          "heat_model": "point",
+          "pitch_um": 500,
+          "plane_refinement": 1,
+          "solved": {
+            "balance_w": 6.818723363721801e-11,
+            "basis": "Conditional full-peripheral flash stress; 1mA oscillator stress and SWD + 2 UART outputs. I2C charge included in existing maximum resistor currents. External 80mA unchanged. No dynamic guarantee. Mode source_test_current with remote output allocation 0.0 W. Single supply-pin and static CMOS assumptions, no verification of receiver or rate.",
+            "board": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+            "converged": true,
+            "copper_w": 0.0012811549890858439,
+            "hotspot": [
+              [
+                29750,
+                15750
+              ],
+              1,
+              71.11383771134889
+            ],
+            "iterations": 6,
+            "level": 3,
+            "max_rise_k": 26.11383771134889,
+            "measured": false,
+            "ok": true,
+            "pitch_um": 500,
+            "qualified": false,
+            "scope": "DC centre lines and ideal pad nodes, via walls and cell-centred sheets. Fixed loads and device heat, effective substrate, no contact, junction, dynamic or measurement model.",
+            "status": "screened",
+            "terminals": [
+              {
+                "actual_v": 5.242824060788238,
+                "drop_margin_mv": 150.32406078823857,
+                "feed_mv": 7.061852286219909,
+                "return_mv": 0.11408692554153006,
+                "sink": [
+                  "U1.1",
+                  "U1.2"
+                ],
+                "source": [
+                  "J1.1",
+                  "J1.2"
+                ]
+              },
+              {
+                "actual_v": 5.243955148696963,
+                "drop_margin_mv": 151.45514869696268,
+                "feed_mv": 5.937960307233315,
+                "return_mv": 0.10689099580400745,
+                "sink": [
+                  "U3.1",
+                  "U3.2"
+                ],
+                "source": [
+                  "J1.1",
+                  "J1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502006001276484,
+                "drop_margin_mv": 97.21560012764871,
+                "feed_mv": 0.21896726780547954,
+                "return_mv": 0.08043260454580249,
+                "sink": [
+                  "U2.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250246200774394,
+                "drop_margin_mv": 97.26120077439424,
+                "feed_mv": 0.2283581590508706,
+                "return_mv": 0.025441066554883998,
+                "sink": [
+                  "U2.9",
+                  "U2.8"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250152843209439,
+                "drop_margin_mv": 97.16784320943923,
+                "feed_mv": 0.3189971524693126,
+                "return_mv": 0.028159638091461638,
+                "sink": [
+                  "U2.24",
+                  "U2.23"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250251360580271,
+                "drop_margin_mv": 97.26636058027108,
+                "feed_mv": 0.21765443886138783,
+                "return_mv": 0.030984980867521442,
+                "sink": [
+                  "U2.36",
+                  "U2.35"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501927718842922,
+                "drop_margin_mv": 97.20777188429267,
+                "feed_mv": 0.22679551116152588,
+                "return_mv": 0.08043260454580249,
+                "sink": [
+                  "U2.48",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502503398652136,
+                "drop_margin_mv": 97.26533986521402,
+                "feed_mv": 0.16922753024017675,
+                "return_mv": 0.08043260454580249,
+                "sink": [
+                  "R4.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250252781293951,
+                "drop_margin_mv": 97.26778129395116,
+                "feed_mv": 0.1667861015030158,
+                "return_mv": 0.08043260454580249,
+                "sink": [
+                  "R5.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2502294406415144,
+                "drop_margin_mv": 97.24444064151469,
+                "feed_mv": 0.19012675393949174,
+                "return_mv": 0.08043260454580249,
+                "sink": [
+                  "R6.1",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2503099539913345,
+                "drop_margin_mv": 97.32495399133495,
+                "feed_mv": 0.19069227330051602,
+                "return_mv": -0.0006462646354789101,
+                "sink": [
+                  "R7.1",
+                  "R7.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.24866848151284,
+                "drop_margin_mv": 95.68348151284039,
+                "feed_mv": 1.8492130749941595,
+                "return_mv": -0.01769458783454479,
+                "sink": [
+                  "J1.3",
+                  "J1.4"
+                ],
+                "source": [
+                  "U3.5",
+                  "U3.2"
+                ]
+              },
+              {
+                "actual_v": 3.250475337375343,
+                "drop_margin_mv": 97.4903373753433,
+                "feed_mv": 0.030326690509953503,
+                "return_mv": -0.0056640658532602275,
+                "sink": [
+                  "R8.1",
+                  "R8.2"
+                ],
+                "source": [
+                  "U3.5",
+                  "U3.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501927718842922,
+                "drop_margin_mv": 97.20777188429267,
+                "feed_mv": 0.22679551116152588,
+                "return_mv": 0.08043260454580249,
+                "sink": [
+                  "U2.48",
+                  "U2.47"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501832201238514,
+                "drop_margin_mv": 97.19822012385188,
+                "feed_mv": 0.3189971524693126,
+                "return_mv": -0.0022172763212105918,
+                "sink": [
+                  "U2.24",
+                  "J2.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.2501800875848117,
+                "drop_margin_mv": 97.1950875848121,
+                "feed_mv": 0.3189971524693126,
+                "return_mv": 0.0009152627185701223,
+                "sink": [
+                  "U2.24",
+                  "J4.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              },
+              {
+                "actual_v": 3.250175340734211,
+                "drop_margin_mv": 97.19034073421125,
+                "feed_mv": 0.3189971524693126,
+                "return_mv": 0.005662113319426076,
+                "sink": [
+                  "U2.24",
+                  "J5.2"
+                ],
+                "source": [
+                  "U1.5",
+                  "U1.2"
+                ]
+              }
+            ],
+            "thermal_margin_k": 3.8861622886511107
+          }
+        }
+      ]
+    }
+  ],
+  "negative_tests": [
+    "corrupt",
+    "rail",
+    "lost",
+    "wrong",
+    "max_value",
+    "stale",
+    "cap",
+    "fast"
+  ],
+  "source_sha256": "76ba519bc33cf8adc65cda98947fdc9345441c39e9a7e49f3ff117e79eeb9b36"
+}

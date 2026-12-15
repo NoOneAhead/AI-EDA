@@ -1,0 +1,340 @@
+{
+  "load_and_materials": {
+    "preload_ma": [
+      1.4327141316816914,
+      1.5692368633545102
+    ],
+    "input_rating_hull_ma": 242.1939502231511,
+    "points": [
+      {
+        "id": "declared_low",
+        "dc_output_ma": 98.89234222567556,
+        "ldo_w": 0.1672914421674005
+      },
+      {
+        "id": "declared_high",
+        "dc_output_ma": 98.89234222567556,
+        "ldo_w": 0.21873786328023825
+      },
+      {
+        "id": "flash_48_stress",
+        "dc_output_ma": 124.99234222567556,
+        "ldo_w": 0.27092481328023826
+      },
+      {
+        "id": "flash_72_stress",
+        "dc_output_ma": 138.89234222567555,
+        "ldo_w": 0.29871786328023825
+      },
+      {
+        "id": "absolute_stress_only",
+        "dc_output_ma": 238.89234222567555,
+        "ldo_w": 0.4986678632802382
+      }
+    ]
+  },
+  "faults": [
+    "supply_audit.qualified",
+    "supply_audit.preferred_ratings",
+    "supply_audit.part",
+    "supply_audit.holds",
+    "supply_audit.preload.max_ma",
+    "supply_audit.preload.min_ma",
+    "supply_audit.current.absolute_hull_plus_external_ma",
+    "supply_audit.capacitors.effective_actual_uf",
+    "supply_audit.checks.actual_active_upper_ma",
+    "supply_audit.regulation.limits.tolerance_load_ma",
+    "supply_audit.domains.0.current_a",
+    "supply_audit.domains.1.current_a",
+    "supply_audit.domains.1.feed.1",
+    "supply_audit.domains.5.returns.0",
+    "supply_audit.cases.2.conditions.loads.1.amps",
+    "supply_audit.case_envelope.load_ma",
+    "schematic.bom.C6",
+    "schematic.bom.C9",
+    "bypass.8.1",
+    "board.rules.near",
+    "supply_audit.split.reg",
+    "supply_audit.split.port.0",
+    "supply_audit.cases.1.conditions.loads.1.amps",
+    "supply_audit.domains.8.current_a",
+    "schematic.bom.R8",
+    "supply_audit.contacts.legs.0.common",
+    "supply_audit.contacts.legs.1.series",
+    "supply_audit.contacts.initial_ma",
+    "supply_audit.contacts.min_closed_ma",
+    "supply_audit.contacts.reset_low_v",
+    "supply_audit.contacts.boot_high_v",
+    "supply_audit.contacts.qualified",
+    "supply_audit.cases.4.local_ma",
+    "supply_audit.cases.4.conditions.loads.0.amps"
+  ],
+  "residual_a": 7.073674979096722e-12,
+  "board": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+  "grid_um": 500,
+  "refine": 4,
+  "measured": false,
+  "qualified": false,
+  "domains": {
+    "domains": [
+      {
+        "name": "controller",
+        "fixed_ma_case_mv": 1.5195480682232245,
+        "variable_ma_case_mv": 1.523399656169325,
+        "interval_mv": [
+          -0.0038515879461005513,
+          1.523399656169325
+        ],
+        "critical": [
+          "U2.9",
+          "U2.47"
+        ]
+      },
+      {
+        "name": "indicator_pulls",
+        "fixed_ma_case_mv": 0.8867400175597573,
+        "variable_ma_case_mv": 0.8905916055058579,
+        "interval_mv": [
+          -0.0038515879461005513,
+          0.8905916055058579
+        ],
+        "critical": [
+          "R6.1",
+          "U2.47"
+        ]
+      },
+      {
+        "name": "buttons",
+        "fixed_ma_case_mv": 1.040559964995723,
+        "variable_ma_case_mv": 1.0435185985794597,
+        "interval_mv": [
+          -0.004225476412710153,
+          1.0435185985794597
+        ],
+        "critical": [
+          "U2.9",
+          "R1.2"
+        ]
+      },
+      {
+        "name": "preload",
+        "fixed_ma_case_mv": 0.3958580262782073,
+        "variable_ma_case_mv": 0.4002183551160809,
+        "interval_mv": [
+          -0.004360328837873606,
+          0.4002183551160809
+        ],
+        "critical": [
+          "R7.1",
+          "R7.2"
+        ]
+      },
+      {
+        "name": "input",
+        "fixed_ma_case_mv": 11.483004463925564,
+        "variable_ma_case_mv": 11.483004463925564,
+        "interval_mv": [
+          0.0,
+          11.483004463925564
+        ],
+        "critical": [
+          "U1.1",
+          "U1.2"
+        ]
+      },
+      {
+        "name": "reference",
+        "fixed_ma_case_mv": 0.3814092647790691,
+        "variable_ma_case_mv": 0.3852683123568968,
+        "interval_mv": [
+          -0.004332759116928364,
+          0.3852683123568968
+        ],
+        "critical": [
+          "J4.1",
+          "J5.2"
+        ]
+      },
+      {
+        "name": "external",
+        "fixed_ma_case_mv": 1.8755032367547408,
+        "variable_ma_case_mv": 1.9472608980538684,
+        "interval_mv": [
+          -0.08217236598693316,
+          1.9472608980538684
+        ],
+        "critical": [
+          "J1.3",
+          "J1.4"
+        ]
+      },
+      {
+        "name": "external_bias",
+        "fixed_ma_case_mv": 0.019530975756318143,
+        "variable_ma_case_mv": 0.0365368634954466,
+        "interval_mv": [
+          -0.021444899165504093,
+          0.0365368634954466
+        ],
+        "critical": [
+          "R8.1",
+          "R8.2"
+        ]
+      },
+      {
+        "name": "input_external",
+        "fixed_ma_case_mv": 9.22585811270135,
+        "variable_ma_case_mv": 9.225858112701347,
+        "interval_mv": [
+          0.0,
+          9.225858112701347
+        ],
+        "critical": [
+          "U3.1",
+          "U3.2"
+        ]
+      }
+    ],
+    "max_vcc_mv": 1.9472608980538684,
+    "max_vin_mv": 11.483004463925564,
+    "margin_mv": 47.55273910194613,
+    "ldo_input_v": [
+      4.738516995536075,
+      5.261483004463925
+    ],
+    "min_preload_ma": 1.4539979434003825,
+    "loaded_screen": true
+  },
+  "declared_domains": {
+    "domains": [
+      {
+        "name": "controller",
+        "fixed_ma_case_mv": 0.1516501582842167,
+        "variable_ma_case_mv": 0.15548241539481839,
+        "interval_mv": [
+          -0.0038515879461005114,
+          0.15548241539481839
+        ],
+        "critical": [
+          "U2.9",
+          "U2.47"
+        ]
+      },
+      {
+        "name": "indicator_pulls",
+        "fixed_ma_case_mv": 0.10357720166264825,
+        "variable_ma_case_mv": 0.10740945877324992,
+        "interval_mv": [
+          -0.0038515879461005114,
+          0.10740945877324992
+        ],
+        "critical": [
+          "R6.1",
+          "U2.47"
+        ]
+      },
+      {
+        "name": "buttons",
+        "fixed_ma_case_mv": 0.11237362787564148,
+        "variable_ma_case_mv": 0.11533226145937814,
+        "interval_mv": [
+          -0.00422547641271011,
+          0.11533226145937814
+        ],
+        "critical": [
+          "U2.9",
+          "R1.2"
+        ]
+      },
+      {
+        "name": "preload",
+        "fixed_ma_case_mv": 0.05256717595404533,
+        "variable_ma_case_mv": 0.056927504791918895,
+        "interval_mv": [
+          -0.004360328837873566,
+          0.056927504791918895
+        ],
+        "critical": [
+          "R7.1",
+          "R7.2"
+        ]
+      },
+      {
+        "name": "input",
+        "fixed_ma_case_mv": 4.273479090552797,
+        "variable_ma_case_mv": 4.273479090552797,
+        "interval_mv": [
+          0.0,
+          4.273479090552797
+        ],
+        "critical": [
+          "U1.1",
+          "U1.2"
+        ]
+      },
+      {
+        "name": "reference",
+        "fixed_ma_case_mv": 0.04537826657754147,
+        "variable_ma_case_mv": 0.049237314155369145,
+        "interval_mv": [
+          -0.004332759116928323,
+          0.049237314155369145
+        ],
+        "critical": [
+          "J4.1",
+          "J5.2"
+        ]
+      },
+      {
+        "name": "external",
+        "fixed_ma_case_mv": 1.9338691022070704,
+        "variable_ma_case_mv": 1.9472608980538684,
+        "interval_mv": [
+          -0.014815771996852934,
+          1.9472608980538684
+        ],
+        "critical": [
+          "J1.3",
+          "J1.4"
+        ]
+      },
+      {
+        "name": "external_bias",
+        "fixed_ma_case_mv": 0.03195062412413342,
+        "variable_ma_case_mv": 0.0365368634954466,
+        "interval_mv": [
+          -0.005225500660712642,
+          0.0365368634954466
+        ],
+        "critical": [
+          "R8.1",
+          "R8.2"
+        ]
+      },
+      {
+        "name": "input_external",
+        "fixed_ma_case_mv": 3.9590234102279753,
+        "variable_ma_case_mv": 3.959023410227975,
+        "interval_mv": [
+          0.0,
+          3.959023410227975
+        ],
+        "critical": [
+          "U3.1",
+          "U3.2"
+        ]
+      }
+    ],
+    "max_vcc_mv": 1.9472608980538684,
+    "max_vin_mv": 4.273479090552797,
+    "margin_mv": 47.55273910194613,
+    "ldo_input_v": [
+      4.7457265209094475,
+      5.2542734790905525
+    ],
+    "min_preload_ma": 1.4539979434003825,
+    "loaded_screen": true
+  },
+  "scope": "Same extracted matrix. Independent primal solve. Positive current banks, partial loads including off and arbitrary per-pin splits, with EN and ground sensitivity 0..2.00025mA lumped at IN. Excludes idle and dynamic guarantees, VBAT leakage, package ties, mesh error, output coupling, external capacitance and transients.",
+  "source_sha256": "76ba519bc33cf8adc65cda98947fdc9345441c39e9a7e49f3ff117e79eeb9b36"
+}

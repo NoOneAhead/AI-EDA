@@ -1,0 +1,145 @@
+{
+  "schema": "IndicatorConditions/1",
+  "scope": "Electrical screening only; no firmware, guaranteed brightness, or bench observations.",
+  "package": {
+    "pins": {
+      "1": "K",
+      "2": "A"
+    },
+    "pads_um": [
+      [
+        -1175,
+        0,
+        1250,
+        1100
+      ],
+      [
+        1175,
+        0,
+        1250,
+        1100
+      ]
+    ],
+    "body_max_um": [
+      2100,
+      1350,
+      850
+    ],
+    "source": "each manufacturer's p.1 package dimensions, circuit symbol and recommended pattern"
+  },
+  "common": {
+    "test_temp_c": 25,
+    "operating_temp_c": [
+      -40,
+      85
+    ],
+    "max_if_ma_25c": 30,
+    "max_reverse_v": 5,
+    "measurement_vf_tolerance_v": 0.1,
+    "measurement_iv_tolerance": 0.15
+  },
+  "parts": {
+    "APT2012SRCPRV": {
+      "source": "https://www.kingbrightusa.com/images/catalog/SPEC/APT2012SRCPRV.pdf",
+      "sha256": "492bea88374496479b995665c08871af3445e1ae3fd51d09cecc0ad5853a4130",
+      "revision": "V.19A",
+      "spec": "DSAB0830",
+      "test_ma": 20,
+      "vf_v": [
+        null,
+        1.85,
+        2.5
+      ],
+      "temperature_typ_mv_per_k": -1.9,
+      "cie_mcd": [
+        12,
+        30
+      ],
+      "absolute_power_mw": 75,
+      "if_vf_digitization": {
+        "scope": "p.3 vector I-V curve, low-current points only. Axes and coordinates in PDF points. Typical, not a lower bound.",
+        "x_axis": [
+          55.92,
+          152.04,
+          1.5,
+          2.5
+        ],
+        "y_axis": [
+          385.2,
+          295.92,
+          0,
+          50
+        ],
+        "points": [
+          [
+            57.84,
+            385.2
+          ],
+          [
+            61.2,
+            385.2
+          ],
+          [
+            65.04,
+            384.72
+          ],
+          [
+            68.88,
+            384.24
+          ],
+          [
+            71.28,
+            384.24
+          ],
+          [
+            71.76,
+            383.76
+          ],
+          [
+            72.24,
+            383.76
+          ],
+          [
+            73.2,
+            383.28
+          ],
+          [
+            74.16,
+            382.8
+          ],
+          [
+            75.6,
+            381.84
+          ],
+          [
+            77.4,
+            379.92
+          ]
+        ],
+        "estimated_axis_half_step_pt": 0.24,
+        "relative_intensity": "p.3 normalized intensity near-linear in 0..30 mA, unity at 20 mA; narrow current increments below chart resolution"
+      },
+      "series_ohm": 1800
+    },
+    "APT2012LSECK/J3-PRV": {
+      "source": "https://www.kingbrightusa.com/images/catalog/SPEC/APT2012LSECK-J3-PRV.pdf",
+      "sha256": "b9998cbf2a52889a7b0311d152b125c6d110aa4fa7254e2fe101035a77a547a4",
+      "revision": "V.8A",
+      "spec": "DSAN8393",
+      "test_ma": 2,
+      "vf_v": [
+        1.5,
+        1.8,
+        2.1
+      ],
+      "temperature_typ_mv_per_k": -2,
+      "cie_mcd": [
+        20,
+        40
+      ],
+      "absolute_power_mw": 84,
+      "series_ohm": 270,
+      "scope": "Counterfactual candidate only. Not a populated part and not selected by ERC."
+    }
+  }
+}

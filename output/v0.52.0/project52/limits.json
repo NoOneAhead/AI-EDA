@@ -1,0 +1,360 @@
+{
+  "bus": {
+    "correction_max_ppm": -54.99697516636585,
+    "example_scl_to_vih_ns": 226.77263286893145,
+    "high_margin_ns": 12.833903805753067,
+    "independent_target_mode": {
+      "conditional_external_hz": 400000,
+      "host_replacement": false,
+      "missing": [
+        "external driver and pullups",
+        "setup/hold and restart",
+        "stretch policy",
+        "actual dynamic current and fall"
+      ],
+      "transaction_guaranteed": false,
+      "width_reserve_ns": 79.54640128505844
+    },
+    "largest_possible_fixed_nominal_hz_if_upper_hard": 399978.0012099334,
+    "low_margin_ns": 66.57500504138943,
+    "max_load_for_duty_pf": 126.98590753640525,
+    "max_rise_for_duty_ns": 233.2875025206946,
+    "measured": false,
+    "min_additional_delay_required_ns": 0.13749243791591462,
+    "missing": [
+      "minimum feedback delay",
+      "first-year aging outside 25±3 °C",
+      "actual crystal pull",
+      "PLL jitter bound over full SCL periods",
+      "measured high and low at both receivers"
+    ],
+    "mounted_frequency": null,
+    "nominal_hz": 400000,
+    "programmed_window_fast_ns": 299.98350090745015,
+    "rated_fast_hz": 400022.0,
+    "rated_fast_margin_hz": -22.0,
+    "rise_margin_ns": 79.54640128505847,
+    "rise_ns": 220.45359871494153,
+    "selected_clock": {
+      "ahb": 2,
+      "apb1": 1,
+      "ccr": 25,
+      "fast_hz": 400021.99999999994,
+      "hclk_hz": 30000000,
+      "high": 1,
+      "high_margin_ns": 12.833903805753266,
+      "low": 2,
+      "low_margin_ns": 66.57500504138966,
+      "multiplier": 15,
+      "nominal_hz": 400000.0,
+      "pclk_hz": 30000000,
+      "pre": 2,
+      "trise": 10,
+      "use_pll": true
+    },
+    "strict_rate_in_fixed_model": false,
+    "strict_source_bound_only": true,
+    "zero_error_would_be_exact": true
+  },
+  "design_key": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+  "fractional": {
+    "best_reduced_ratio_as_bound": "4095/4096",
+    "exact_nominal_and_upper": 0,
+    "exact_nominal_before_corner": 4489,
+    "lower_nominal_allowed": false,
+    "lower_nominal_hz": 399902.34375,
+    "production_setting": false,
+    "scope": "Relaxed superset. 8 MHz in, target 8 MHz out. N/M, 1..127 post-divider, nominal 80..230 MHz VCO. Positive clock error is not removed by a fixed ratio.",
+    "source": "https://www.ti.com/lit/ds/symlink/cdce913.pdf#page=18",
+    "witness_n_m_pdiv": [
+      4095,
+      256,
+      16
+    ]
+  },
+  "measured": false,
+  "oscillator": {
+    "actual_drive_uw": null,
+    "added_resistor": false,
+    "c0_pf": 7.0,
+    "drive_verified": false,
+    "esr_ohm": 100.0,
+    "matched_gain_at_positive_corner": 39.57423407482792,
+    "matched_rext_strict_upper_ohm": 691.4846814965584,
+    "oscin_vpp": null,
+    "scope": "AN2867 sections 3.4 and 3.5. Equal capacitors and rated load only for gain. Perfect sine only for swing conversion. Cold start, amplitude, load and pin/PCB stray not measured.",
+    "selected": {
+      "cl_corner_pf": [
+        18.21261026229829,
+        18.385110752603147
+      ],
+      "hits_rated": false,
+      "initial_series_ohm": 1326.2911924324612,
+      "max_cin_model_pf": 21.742287091441483,
+      "mpn": "C0805C150F5GACTU",
+      "ratio_at_initial_resistor_if_matched": 2.774625145608327,
+      "swing": [
+        {
+          "probe_pf": 0,
+          "stress_3v399_pp_uw": 172.50841143787966,
+          "stress_is_observation": false,
+          "vpp_limit": 2.5878912763891133
+        },
+        {
+          "probe_pf": 1,
+          "stress_3v399_pp_uw": 188.74180290297053,
+          "stress_is_observation": false,
+          "vpp_limit": 2.4740992348946147
+        }
+      ]
+    },
+    "startup_verified": false,
+    "sweep": [
+      {
+        "cl_corner_pf": [
+          18.21261026229829,
+          18.385110752603147
+        ],
+        "hits_rated": false,
+        "initial_series_ohm": 1326.2911924324612,
+        "max_cin_model_pf": 21.742287091441483,
+        "mpn": "C0805C150F5GACTU",
+        "ratio_at_initial_resistor_if_matched": 2.774625145608327,
+        "swing": [
+          {
+            "probe_pf": 0,
+            "stress_3v399_pp_uw": 172.50841143787966,
+            "stress_is_observation": false,
+            "vpp_limit": 2.5878912763891133
+          },
+          {
+            "probe_pf": 1,
+            "stress_3v399_pp_uw": 188.74180290297053,
+            "stress_is_observation": false,
+            "vpp_limit": 2.4740992348946147
+          }
+        ]
+      },
+      {
+        "cl_corner_pf": [
+          17.91305936008204,
+          18.685561560084953
+        ],
+        "hits_rated": true,
+        "initial_series_ohm": 1326.2911924324612,
+        "max_cin_model_pf": 22.343187091441482,
+        "mpn": "C0805C150J5GACTU",
+        "ratio_at_initial_resistor_if_matched": 2.774625145608327,
+        "swing": [
+          {
+            "probe_pf": 0,
+            "stress_3v399_pp_uw": 182.1755411156256,
+            "stress_is_observation": false,
+            "vpp_limit": 2.5182922589518077
+          },
+          {
+            "probe_pf": 1,
+            "stress_3v399_pp_uw": 198.84749561568097,
+            "stress_is_observation": false,
+            "vpp_limit": 2.410411006529549
+          }
+        ]
+      },
+      {
+        "cl_corner_pf": [
+          18.70686911523424,
+          18.890869580476277
+        ],
+        "hits_rated": false,
+        "initial_series_ohm": 1243.3979929054324,
+        "max_cin_model_pf": 22.753802091441486,
+        "mpn": "C0805C160F5GACTU",
+        "ratio_at_initial_resistor_if_matched": 2.9458309662379945,
+        "swing": [
+          {
+            "probe_pf": 0,
+            "stress_3v399_pp_uw": 188.9329808672587,
+            "stress_is_observation": false,
+            "vpp_limit": 2.472847169302441
+          },
+          {
+            "probe_pf": 1,
+            "stress_3v399_pp_uw": 205.90462010787306,
+            "stress_is_observation": false,
+            "vpp_limit": 2.368743954171529
+          }
+        ]
+      },
+      {
+        "cl_corner_pf": [
+          16.964480991051396,
+          17.63398345582467
+        ],
+        "hits_rated": false,
+        "initial_series_ohm": 1530.3359912682245,
+        "max_cin_model_pf": 20.240037091441483,
+        "mpn": "C0805C130J5GACTU",
+        "ratio_at_initial_resistor_if_matched": 2.4273667689838256,
+        "swing": [
+          {
+            "probe_pf": 0,
+            "stress_3v399_pp_uw": 149.49354205224662,
+            "stress_is_observation": false,
+            "vpp_limit": 2.779968971325722
+          },
+          {
+            "probe_pf": 1,
+            "stress_3v399_pp_uw": 164.6305259299264,
+            "stress_is_observation": false,
+            "vpp_limit": 2.6490855383374674
+          }
+        ]
+      },
+      {
+        "cl_corner_pf": [
+          18.387348258830404,
+          19.21135034642711
+        ],
+        "hits_rated": false,
+        "initial_series_ohm": 1243.3979929054324,
+        "max_cin_model_pf": 23.394762091441486,
+        "mpn": "C0805C160J5GACTU",
+        "ratio_at_initial_resistor_if_matched": 2.9458309662379945,
+        "swing": [
+          {
+            "probe_pf": 0,
+            "stress_3v399_pp_uw": 199.72714319648367,
+            "stress_is_observation": false,
+            "vpp_limit": 2.405097126987801
+          },
+          {
+            "probe_pf": 1,
+            "stress_3v399_pp_uw": 217.16658300772687,
+            "stress_is_observation": false,
+            "vpp_limit": 2.30650640829284
+          }
+        ]
+      },
+      {
+        "cl_corner_pf": [
+          16.490191437236863,
+          17.10819405926634
+        ],
+        "hits_rated": false,
+        "initial_series_ohm": 1657.8639905405764,
+        "max_cin_model_pf": 19.188462091441483,
+        "mpn": "C0805C120J5GACTU",
+        "ratio_at_initial_resistor_if_matched": 2.251268260103451,
+        "swing": [
+          {
+            "probe_pf": 0,
+            "stress_3v399_pp_uw": 134.36314506972553,
+            "stress_is_observation": false,
+            "vpp_limit": 2.932318120365953
+          },
+          {
+            "probe_pf": 1,
+            "stress_3v399_pp_uw": 148.73264363621752,
+            "stress_is_observation": false,
+            "vpp_limit": 2.7870708941491005
+          }
+        ]
+      },
+      {
+        "cl_corner_pf": [
+          19.69538640728208,
+          19.902386829302184
+        ],
+        "hits_rated": false,
+        "initial_series_ohm": 1105.2426603603844,
+        "max_cin_model_pf": 24.776832091441484,
+        "mpn": "C0805C180F5GACTU",
+        "ratio_at_initial_resistor_if_matched": 3.2835075770546216,
+        "swing": [
+          {
+            "probe_pf": 0,
+            "stress_3v399_pp_uw": 224.02236582199268,
+            "stress_is_observation": false,
+            "vpp_limit": 2.27093903227947
+          },
+          {
+            "probe_pf": 1,
+            "stress_3v399_pp_uw": 242.470500613654,
+            "stress_is_observation": false,
+            "vpp_limit": 2.1828390274292437
+          }
+        ]
+      },
+      {
+        "cl_corner_pf": [
+          22.660936135981636,
+          22.936936465804195
+        ],
+        "hits_rated": false,
+        "initial_series_ohm": 828.9319952702882,
+        "max_cin_model_pf": 30.845922091441487,
+        "mpn": "C0805C240F5GACTU",
+        "ratio_at_initial_resistor_if_matched": 4.260186351242337,
+        "swing": [
+          {
+            "probe_pf": 0,
+            "stress_3v399_pp_uw": 347.21248945400214,
+            "stress_is_observation": false,
+            "vpp_limit": 1.8241203788912113
+          },
+          {
+            "probe_pf": 1,
+            "stress_3v399_pp_uw": 370.09011089880437,
+            "stress_is_observation": false,
+            "vpp_limit": 1.7668408197170893
+          }
+        ]
+      }
+    ]
+  },
+  "qualified": false,
+  "receipt_sha256": "1d42284e8e3bb66eeebe265e2e02e929e81c6320a4bd3538b83db7a43f50ceeb",
+  "rejected": {
+    "claim_synchronizer": "TRISE",
+    "clipped_rate": "NUMBER",
+    "hide_low_corner": "NUMBER",
+    "ignore_delay": "NUMBER",
+    "use_preload": "NUMBER"
+  },
+  "sources": {
+    "cap_land": {
+      "locator": "C1003_C0G Table 3 0805 density B, p12",
+      "sha256": "02d179914aeb9585eb2229ba8e18ef9d6b01c77c056de2af295d6950a2a5cc0d",
+      "url": "https://content.kemet.com/datasheets/kem_c1003_c0g_smd.pdf"
+    },
+    "device": {
+      "locator": "DS5319 Rev 20 T22 HSE, T41 and Fig 32 I2C, T5 F103 LQFP48. Characterization and design limits, no production test assumed. T9 rail and bus limits, T27 PLL, T36/37 thresholds and static I/O.",
+      "sha256": "1e54ce18e6c34c5b4a78986f26e245e143748c721009fc9af5953795c30686bc",
+      "url": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf"
+    },
+    "errata": {
+      "locator": "ES096 Rev 15 section 2.8.1–7 limitations, including BUSY after reset or ESD. No hardware-only clearance.",
+      "sha256": "7bcdf58d8b602292d68abb59e181a4f44a038f215d8b01b0167f6d7139285490",
+      "url": "https://www.st.com/resource/en/errata_sheet/es096-stm32f101x8b-stm32f102x8b-and-stm32f103x8b-mediumdensity-device-limitations-stmicroelectronics.pdf"
+    },
+    "i2c": {
+      "locator": "UM10204 Rev 7.0 section 6, pp43–44 T10/11 Fast-mode. ±10 µA per pin only over specified input range, conditional compliance. Output stage 250 ns vs bus 300 ns.",
+      "sha256": null,
+      "url": "https://www.nxp.com/docs/en/user-guide/UM10204.pdf"
+    },
+    "oscillator": {
+      "locator": "AN2867 Rev 25 pp7,12–16 eq.4 and sections 3.3–3.5. Equal capacitors at specified load for gmcrit. The document example Cm is not an ABM7 parameter.",
+      "sha256": "cc868fd2b301d422bb4f58c11c8d9f7214037ae4414a2da56ab9c55f78b5d578",
+      "url": "https://www.st.com/resource/en/application_note/an2867-oscillator-design-guide-for-stm8afals-stm32-mcus-and-mpus-stmicroelectronics.pdf"
+    },
+    "pullup": {
+      "locator": "CRCW0805 e3 FKEA, 1%, 100 ppm/K. CRCW08052K20FKEA and CRCW08051K80FKEA catalog hashes in bus.profiles.",
+      "url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+    },
+    "rcc": {
+      "locator": "RM0008 Rev 21 section 7 low/medium/high/XL RCC, 26.6.8 pp781–782 CCR, rise/fall and input filter limitation. RCC_CFGR pp101–103, p758 feedback, p783 TRISE.",
+      "sha256": "4c1b8ac2729cc1f45a4685eea9e91e6139e24e58804fba21e27201dfcc2ad149",
+      "url": "https://www.st.com/resource/en/reference_manual/rm0008-stm32f103xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf"
+    }
+  }
+}

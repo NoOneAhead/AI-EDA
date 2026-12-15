@@ -380,6 +380,7 @@ impl Board {
         let n = d.copper.len();
         require(
             d.stack_allowed()
+                && matches!(d.rules.probe_opening(), 560 | 600)
                 && 2 * proc.buildup < n
                 && d.dielectric.len() == n - 1
                 && d.copper.iter().all(|&x| (9..=105).contains(&x))
@@ -910,22 +911,32 @@ impl<'a> World<'a> {
             && self.b.bodies.iter().all(|(b, _)| !b.too_close(t, 250))
             && self.probes.iter().all(|&u| p.d2(u) >= 900 * 900)
             && self.near(t, l, 200).all(|(_, m)| {
-                m.mask
-                    .is_none_or(|a| !a.too_close(Shape::circle(p, 560), self.b.proc.mask_bridge))
-                    && (m.via.is_none() || !m.s.too_close(t, 100))
+                m.mask.is_none_or(|a| {
+                    !a.too_close(
+                        Shape::circle(p, self.b.d.rules.probe_opening()),
+                        self.b.proc.mask_bridge,
+                    )
+                }) && (m.via.is_none() || !m.s.too_close(t, 100))
             })
     }
     pub fn insert(&mut self, r: &Run) -> Res<()> {
         let b = self.b;
         let k = &r.net;
         require(b.nets.contains_key(k), "unexpected net")?;
+        let ceiling =
+            b.d.rules
+                .power
+                .as_ref()
+                .and_then(|p| p["spread_max_um"].as_i64())
+                .filter(|v| (2..=1600).contains(v))
+                .unwrap_or(0) as i32;
         require(
             r.width_um.iter().all(|(i, &width)| {
                 *i < r.lines.len()
                     && b.d.rules.power.is_some()
                     && b.d.rules.width_um.contains_key(k)
                     && between(width)
-                    && (b.d.line..=b.width(k)).contains(&width)
+                    && (b.d.line..=b.width(k).max(ceiling)).contains(&width)
             }),
             "invalid local width or trace index",
         )?;
@@ -992,7 +1003,7 @@ impl<'a> World<'a> {
                 l,
                 pin: None,
                 via: None,
-                mask: Some(Shape::circle(p, 560)),
+                mask: Some(Shape::circle(p, self.b.d.rules.probe_opening())),
             })
         }
         Ok(())

@@ -1,0 +1,772 @@
+{
+  "schema": "HseParts/1",
+  "units": "um",
+  "axes": "top_view_x_right_y_up",
+  "parts": {
+    "C0805C120J5GACTU": {
+      "maker": "KEMET",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -900,
+          0,
+          1150,
+          1450
+        ],
+        [
+          900,
+          0,
+          1150,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1450
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-900 0 1150 1450,900 0 1150 1450)",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C120J5GACTU",
+      "locator": "C0805C120J5GACTU p1 dimensional and electrical tables. C1003_C0G (20 Feb 2025) p12 Table 3 0805 density B C/Y/X=0.90/1.15/1.45 mm. C is an offset from centre.",
+      "scope": "Supplier nominal. Mounted C at 8 MHz, voltage swing, availability and assembly not verified.",
+      "parameters": {
+        "c_f": 1.2e-11,
+        "tolerance_pct": 5,
+        "tcr_ppm_per_k": 30,
+        "dielectric": "C0G",
+        "tcr_ref_c": 25,
+        "tcr_condition": "0 V DC, 1 MHz 1.0 Vrms"
+      },
+      "limits": {
+        "rated_v": 50,
+        "ta_c": [
+          -55,
+          125
+        ],
+        "ir_min_gohm": 100
+      },
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_source": "https://content.kemet.com/datasheets/kem_c1003_c0g_smd.pdf#page=12",
+      "height_um": 880,
+      "height_basis": "maximum",
+      "source_sha256": "f39fb1ea12a5b4be73e505cc7096b71e7e6d1e70a2a4eb15b239ea8e6a42ded6"
+    },
+    "C0805C130J5GACTU": {
+      "maker": "KEMET",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -900,
+          0,
+          1150,
+          1450
+        ],
+        [
+          900,
+          0,
+          1150,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1450
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-900 0 1150 1450,900 0 1150 1450)",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C130J5GACTU",
+      "locator": "C0805C130J5GACTU p1 dimensional and electrical tables. C1003_C0G (20 Feb 2025) p12 Table 3 0805 density B C/Y/X=0.90/1.15/1.45 mm. C is an offset from centre.",
+      "scope": "Supplier nominal. Mounted C at 8 MHz, voltage swing, availability and assembly not verified.",
+      "parameters": {
+        "c_f": 1.3e-11,
+        "tolerance_pct": 5,
+        "tcr_ppm_per_k": 30,
+        "dielectric": "C0G",
+        "tcr_ref_c": 25,
+        "tcr_condition": "0 V DC, 1 MHz 1.0 Vrms"
+      },
+      "limits": {
+        "rated_v": 50,
+        "ta_c": [
+          -55,
+          125
+        ],
+        "ir_min_gohm": 100
+      },
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_source": "https://content.kemet.com/datasheets/kem_c1003_c0g_smd.pdf#page=12",
+      "height_um": 880,
+      "height_basis": "maximum",
+      "source_sha256": "19ebaa033cc34bd25bfb11aa3f7127160ea844f5dc348adbb17c260d790010c1"
+    },
+    "C0805C150F5GACTU": {
+      "maker": "KEMET",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -900,
+          0,
+          1150,
+          1450
+        ],
+        [
+          900,
+          0,
+          1150,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1450
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-900 0 1150 1450,900 0 1150 1450)",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C150F5GACTU",
+      "locator": "C0805C150F5GACTU p1 dimensional and electrical tables. C1003_C0G (20 Feb 2025) p12 Table 3 0805 density B C/Y/X=0.90/1.15/1.45 mm. C is an offset from centre.",
+      "scope": "Supplier nominal. Mounted C at 8 MHz, voltage swing, availability and assembly not verified.",
+      "parameters": {
+        "c_f": 1.5e-11,
+        "tolerance_pct": 1,
+        "tcr_ppm_per_k": 30,
+        "dielectric": "C0G",
+        "tcr_ref_c": 25,
+        "tcr_condition": "0 V DC, 1 MHz 1.0 Vrms"
+      },
+      "limits": {
+        "rated_v": 50,
+        "ta_c": [
+          -55,
+          125
+        ],
+        "ir_min_gohm": 100
+      },
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_source": "https://content.kemet.com/datasheets/kem_c1003_c0g_smd.pdf#page=12",
+      "height_um": 880,
+      "height_basis": "maximum",
+      "source_sha256": "762f7261eda7e51f066d4b93b285568a3c74f88d748ae0795a05316d09aa36f4"
+    },
+    "C0805C150J5GACTU": {
+      "maker": "KEMET",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -900,
+          0,
+          1150,
+          1450
+        ],
+        [
+          900,
+          0,
+          1150,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1450
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-900 0 1150 1450,900 0 1150 1450)",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C150J5GACTU",
+      "locator": "C0805C150J5GACTU p1 dimensional and electrical tables. C1003_C0G (20 Feb 2025) p12 Table 3 0805 density B C/Y/X=0.90/1.15/1.45 mm. C is an offset from centre.",
+      "scope": "Supplier nominal. Mounted C at 8 MHz, voltage swing, availability and assembly not verified.",
+      "parameters": {
+        "c_f": 1.5e-11,
+        "tolerance_pct": 5,
+        "tcr_ppm_per_k": 30,
+        "dielectric": "C0G",
+        "tcr_ref_c": 25,
+        "tcr_condition": "0 V DC, 1 MHz 1.0 Vrms"
+      },
+      "limits": {
+        "rated_v": 50,
+        "ta_c": [
+          -55,
+          125
+        ],
+        "ir_min_gohm": 100
+      },
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_source": "https://content.kemet.com/datasheets/kem_c1003_c0g_smd.pdf#page=12",
+      "height_um": 880,
+      "height_basis": "maximum",
+      "source_sha256": "0ec4b037c77efd52dc0f4f74451b395f245a0b28dd46339ec2170226efdb7aec"
+    },
+    "ABM7-8.000MHZ-D2Y-T": {
+      "maker": "Abracon",
+      "package": "ABM7",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "X1",
+        "X2"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -2150,
+          0,
+          1900,
+          2600
+        ],
+        [
+          2150,
+          0,
+          1900,
+          2600
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        6200,
+        3700
+      ],
+      "body_max_um": [
+        6200,
+        3700
+      ],
+      "body_basis": "maximum",
+      "height_um": 1400,
+      "height_basis": "maximum",
+      "geometry": "lands(-2150 0 1900 2600,2150 0 1900 2600)",
+      "source": "https://abracon.com/parametric/crystals/ABM7-8.000MHZ-D2Y-T",
+      "source_sha256": null,
+      "locator": "Manufacturer direct part page: 2-pad 6035, fundamental, 8 MHz, 18 pF, 100 ohm, ±20 ppm, ±30 ppm, −40..85 °C. ABM7 Rev T pp1–3 for case, ageing at 25±3°C, C0, drive level and lands.",
+      "scope": "Manufacturer part-page values and series limits. No inventory, assembly, startup or actual loaded frequency claim.",
+      "parameters": {
+        "frequency_hz": 8000000,
+        "load_pf": 18,
+        "tolerance_ppm": 20,
+        "stability_ppm": 30,
+        "aging_first_year_ppm": 5
+      },
+      "limits": {
+        "ta_c": [
+          -40,
+          85
+        ],
+        "esr_max_ohm": 100,
+        "c0_max_pf": 7,
+        "drive_max_uw": 100,
+        "drive_typ_uw": 10
+      },
+      "series_source": "https://abracon.com/Resonators/ABM7.pdf",
+      "series_sha256": "315f0b06ceae950f16f99ab592bcb3e478438db5ed367571fbcb0be836f4fcd3"
+    },
+    "C0805C160F5GACTU": {
+      "maker": "KEMET",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -900,
+          0,
+          1150,
+          1450
+        ],
+        [
+          900,
+          0,
+          1150,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1450
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-900 0 1150 1450,900 0 1150 1450)",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C160F5GACTU",
+      "locator": "C0805C160F5GACTU p1 dimensional and electrical tables. C1003_C0G (20 Feb 2025) p12 Table 3 0805 density B C/Y/X=0.90/1.15/1.45 mm. C is an offset from centre.",
+      "scope": "Supplier nominal. Mounted C at 8 MHz, voltage swing, availability and assembly not verified.",
+      "parameters": {
+        "c_f": 1.6e-11,
+        "tolerance_pct": 1,
+        "tcr_ppm_per_k": 30,
+        "dielectric": "C0G",
+        "tcr_ref_c": 25,
+        "tcr_condition": "0 V DC, 1 MHz 1.0 Vrms"
+      },
+      "limits": {
+        "rated_v": 50,
+        "ta_c": [
+          -55,
+          125
+        ],
+        "ir_min_gohm": 100
+      },
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_source": "https://content.kemet.com/datasheets/kem_c1003_c0g_smd.pdf#page=12",
+      "height_um": 880,
+      "height_basis": "maximum",
+      "source_sha256": "f4d56e059270137956aadcb75d20813422500caf8f895ea168d7894705a8c02e"
+    },
+    "C0805C180F5GACTU": {
+      "maker": "KEMET",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -900,
+          0,
+          1150,
+          1450
+        ],
+        [
+          900,
+          0,
+          1150,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1450
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-900 0 1150 1450,900 0 1150 1450)",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C180F5GACTU",
+      "locator": "C0805C180F5GACTU p1 dimensional and electrical tables. C1003_C0G (20 Feb 2025) p12 Table 3 0805 density B C/Y/X=0.90/1.15/1.45 mm. C is an offset from centre.",
+      "scope": "Supplier nominal. Mounted C at 8 MHz, voltage swing, availability and assembly not verified.",
+      "parameters": {
+        "c_f": 1.8e-11,
+        "tolerance_pct": 1,
+        "tcr_ppm_per_k": 30,
+        "dielectric": "C0G",
+        "tcr_ref_c": 25,
+        "tcr_condition": "0 V DC, 1 MHz 1.0 Vrms"
+      },
+      "limits": {
+        "rated_v": 50,
+        "ta_c": [
+          -55,
+          125
+        ],
+        "ir_min_gohm": 100
+      },
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_source": "https://content.kemet.com/datasheets/kem_c1003_c0g_smd.pdf#page=12",
+      "height_um": 880,
+      "height_basis": "maximum",
+      "source_sha256": "350ee65f26969b648f501df3a7d56769ec5987d90624d9d16376e4fa65ca0572"
+    },
+    "C0805C240F5GACTU": {
+      "maker": "KEMET",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -900,
+          0,
+          1150,
+          1450
+        ],
+        [
+          900,
+          0,
+          1150,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1450
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-900 0 1150 1450,900 0 1150 1450)",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C240F5GACTU",
+      "locator": "C0805C240F5GACTU p1 dimensional and electrical tables. C1003_C0G (20 Feb 2025) p12 Table 3 0805 density B C/Y/X=0.90/1.15/1.45 mm. C is an offset from centre.",
+      "scope": "Supplier nominal. Mounted C at 8 MHz, voltage swing, availability and assembly not verified.",
+      "parameters": {
+        "c_f": 2.4e-11,
+        "tolerance_pct": 1,
+        "tcr_ppm_per_k": 30,
+        "dielectric": "C0G",
+        "tcr_ref_c": 25,
+        "tcr_condition": "0 V DC, 1 MHz 1.0 Vrms"
+      },
+      "limits": {
+        "rated_v": 50,
+        "ta_c": [
+          -55,
+          125
+        ],
+        "ir_min_gohm": 100
+      },
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_source": "https://content.kemet.com/datasheets/kem_c1003_c0g_smd.pdf#page=12",
+      "height_um": 880,
+      "height_basis": "maximum",
+      "source_sha256": "009ab73d8db9d2dd37377c27f12bdae00e550940b0a144a31c14c035c60fe266"
+    }
+  },
+  "interfaces": {
+    "imports": {
+      "mcu_carrier": [
+        "ABM7-8.000MHZ-18-D",
+        "C0805C160J5GACTU"
+      ]
+    },
+    "controller": {
+      "mpn": "STM32F103C8T6",
+      "osc_pins": [
+        "5",
+        "6"
+      ],
+      "supply": "24",
+      "i2c_pair_options": [
+        [
+          "42",
+          "43"
+        ],
+        [
+          "45",
+          "46"
+        ],
+        [
+          "21",
+          "22"
+        ]
+      ]
+    },
+    "crystal": "ABM7-8.000MHZ-18-D",
+    "caps": [
+      "C0805C120J5GACTU",
+      "C0805C130J5GACTU",
+      "C0805C150F5GACTU",
+      "C0805C150J5GACTU",
+      "C0805C160J5GACTU"
+    ],
+    "source": {
+      "device": {
+        "url": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf",
+        "sha256": "1e54ce18e6c34c5b4a78986f26e245e143748c721009fc9af5953795c30686bc",
+        "locator": "DS5319 Rev 20 T22 HSE, T41 and Fig 32 I2C, T5 F103 LQFP48. Characterization and design limits, no production test assumed. T9 rail and bus limits, T27 PLL, T36/37 thresholds and static I/O."
+      },
+      "rcc": {
+        "url": "https://www.st.com/resource/en/reference_manual/rm0008-stm32f103xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf",
+        "sha256": "4c1b8ac2729cc1f45a4685eea9e91e6139e24e58804fba21e27201dfcc2ad149",
+        "locator": "RM0008 Rev 21 section 7 low/medium/high/XL RCC, 26.6.8 pp781–782 CCR, rise/fall and input filter limitation. RCC_CFGR pp101–103, p758 feedback, p783 TRISE."
+      },
+      "oscillator": {
+        "url": "https://www.st.com/resource/en/application_note/an2867-oscillator-design-guide-for-stm8afals-stm32-mcus-and-mpus-stmicroelectronics.pdf",
+        "sha256": "cc868fd2b301d422bb4f58c11c8d9f7214037ae4414a2da56ab9c55f78b5d578",
+        "locator": "AN2867 Rev 25 pp7,12–16 eq.4 and sections 3.3–3.5. Equal capacitors at specified load for gmcrit. The document example Cm is not an ABM7 parameter."
+      },
+      "pullup": {
+        "url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+        "locator": "CRCW0805 e3 FKEA, 1%, 100 ppm/K. CRCW08052K20FKEA and CRCW08051K80FKEA catalog hashes in bus.profiles."
+      },
+      "cap_land": {
+        "url": "https://content.kemet.com/datasheets/kem_c1003_c0g_smd.pdf",
+        "sha256": "02d179914aeb9585eb2229ba8e18ef9d6b01c77c056de2af295d6950a2a5cc0d",
+        "locator": "C1003_C0G Table 3 0805 density B, p12"
+      },
+      "errata": {
+        "url": "https://www.st.com/resource/en/errata_sheet/es096-stm32f101x8b-stm32f102x8b-and-stm32f103x8b-mediumdensity-device-limitations-stmicroelectronics.pdf",
+        "sha256": "7bcdf58d8b602292d68abb59e181a4f44a038f215d8b01b0167f6d7139285490",
+        "locator": "ES096 Rev 15 section 2.8.1–7 limitations, including BUSY after reset or ESD. No hardware-only clearance."
+      },
+      "i2c": {
+        "url": "https://www.nxp.com/docs/en/user-guide/UM10204.pdf",
+        "sha256": null,
+        "locator": "UM10204 Rev 7.0 section 6, pp43–44 T10/11 Fast-mode. ±10 µA per pin only over specified input range, conditional compliance. Output stage 250 ns vs bus 300 ns."
+      }
+    },
+    "oscillator": {
+      "required_gain_above": 5.0,
+      "iq_rms_ma": null,
+      "start_typ_ms": 2,
+      "start_max_ms": null,
+      "cm_ff": null,
+      "measured_stray_pf": null
+    },
+    "bus": {
+      "mpn": "CRCW08052K20FKEA",
+      "pull_ohm": 2200,
+      "tcr_ppm_per_k": 100,
+      "tolerance_pct": 1,
+      "fmax_hz": 400000,
+      "rise_max_ns": 300,
+      "fall_max_ns": 300,
+      "high_min_ns": 600,
+      "low_min_ns": 1300,
+      "load_max_pf": 400,
+      "pll_x": 5,
+      "ppre1": 2,
+      "duty": [
+        9,
+        16
+      ],
+      "ccr": 2,
+      "scope": "Legacy scalar settings apply to the original pullup only. Select one matched profile by both physical parts. No physical filter delay, loaded edges, protocol or firmware confirmation.",
+      "verified_pull_package": {
+        "body": [
+          2200,
+          1400
+        ],
+        "court": 200,
+        "height": 600,
+        "kind": "R0805",
+        "lands": {
+          "1": {
+            "mask": [
+              1050,
+              1550
+            ],
+            "paste": [
+              950,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              1450
+            ],
+            "smd": false
+          },
+          "2": {
+            "mask": [
+              1050,
+              1550
+            ],
+            "paste": [
+              950,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              1450
+            ],
+            "smd": false
+          }
+        },
+        "sites": [
+          [
+            "1",
+            "A",
+            "passive",
+            [
+              -975,
+              0
+            ],
+            "1"
+          ],
+          [
+            "2",
+            "B",
+            "passive",
+            [
+              975,
+              0
+            ],
+            "2"
+          ]
+        ],
+        "tolerance": 50
+      },
+      "profiles": [
+        {
+          "mpn": "CRCW08052K20FKEA",
+          "pull_ohm": 2200,
+          "catalog_sha256": "f47b4bc407221040b29e2528bc6b8d871e7d4470ca85108f259ea14c598e9985",
+          "pre": 1,
+          "pll_x": 5,
+          "hpre": 1,
+          "ppre1": 2,
+          "duty": [
+            9,
+            16
+          ],
+          "ccr": 2
+        },
+        {
+          "mpn": "CRCW08051K80FKEA",
+          "pull_ohm": 1800,
+          "catalog_sha256": "c0802eeb4a7bf6d88bdc258f24cb44e930259b0bf9b09d7ea0eba9ca49bc5efc",
+          "pre": 2,
+          "pll_x": 15,
+          "hpre": 2,
+          "ppre1": 1,
+          "duty": [
+            1,
+            2
+          ],
+          "ccr": 25
+        }
+      ],
+      "source_url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+    },
+    "contract": {
+      "extra_caps": [
+        "C0805C160F5GACTU",
+        "C0805C180F5GACTU",
+        "C0805C240F5GACTU"
+      ],
+      "crystals": [
+        "ABM7-8.000MHZ-18-D",
+        "ABM7-8.000MHZ-D2Y-T"
+      ],
+      "rail_v": [
+        3.201,
+        3.399
+      ],
+      "per_pin_ua": 10,
+      "receiver_pf_max": 10,
+      "ft_leak_test_v": 5,
+      "mc_iol_ma": 8,
+      "peer_iol_ma": 3,
+      "vol_v": 0.4,
+      "output_fall_max_ns": 250,
+      "nominal_pullup": 2200,
+      "max_hclk_mhz": 72,
+      "max_apb1_mhz": 36,
+      "max_apb2_mhz": 72,
+      "pll_in_mhz": [
+        1,
+        25
+      ],
+      "pll_out_mhz": [
+        16,
+        72
+      ],
+      "pll_jitter_ps": 300,
+      "pll_duty_pct": [
+        40,
+        60
+      ],
+      "scope": "Clock divisors from RM0008 Rev21 with APB2 set to HCLK. HSE, PLL and shift bounds do not certify crystal startup, loaded frequency, PLL jitter, bus waveform or protocol.",
+      "hse_hz": 8000000,
+      "bus_hz": 400000
+    }
+  }
+}

@@ -7,6 +7,8 @@ pub struct Rules {
     /// None retains legacy 300 um geometry and serialized keys.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub edge_um: Option<i32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub probe_opening_um: Option<i32>,
     #[serde(skip_serializing_if = "Map::is_empty")]
     pub width_um: Map<String, i32>,
     /// Uniform finished artwork on both rails, indexed by the positive net.
@@ -34,6 +36,9 @@ pub struct Rules {
     pub heat: Map<String, u32>,
 }
 impl Rules {
+    pub fn probe_opening(&self) -> i32 {
+        self.probe_opening_um.unwrap_or(560)
+    }
     pub fn copper_edge(&self) -> i32 {
         self.edge_um.unwrap_or(300)
     }
@@ -43,6 +48,7 @@ impl Rules {
     }
     pub fn empty(&self) -> bool {
         self.edge_um.is_none()
+            && self.probe_opening_um.is_none()
             && self.width_um.is_empty()
             && self.pair_width_um.is_empty()
             && self.power.is_none()

@@ -217,6 +217,8 @@ pub(in crate::hdi) fn check_rail(r: &Value, lim: &Value, conditions: Value, solv
             && (0.0..1.0).contains(&number(lim, "output_tolerance")?),
         "invalid rail limits",
     )?;
+    let mut input_returns = Set::new();
+    let mut output_returns = Set::new();
     for (i, d) in loads.iter().enumerate() {
         let row = &solved["terminals"][i];
         require(
@@ -224,15 +226,28 @@ pub(in crate::hdi) fn check_rail(r: &Value, lim: &Value, conditions: Value, solv
             "port mismatch",
         )?;
         let v = number(row, "actual_v")?;
-        if i == 0 {
-            headroom = v - maximum_source - number(lim, "dropout_max_v")?;
+        if d["source"] == loads[0]["source"] {
+            let pair: [String; 2] = parse(&d["sink"])?;
+            require(
+                input_returns.insert(pair[1].clone()) && d["voltage_v"] == loads[0]["voltage_v"],
+                "duplicate regulator input or inconsistent VIN",
+            )?;
+            headroom = headroom.min(v - maximum_source - number(lim, "dropout_max_v")?);
             valid &= (lo..=hi).contains(&v) && headroom >= 0.;
         } else {
+            let pair: [String; 2] = parse(&d["source"])?;
+            output_returns.insert(pair[1].clone());
             total += number(d, "amps")?;
             let high = maximum_source + v - number(d, "voltage_v")?;
             margin = margin.min(v - minimum).min(maximum - high);
         }
     }
+    // Identical regulators with separate output nets. Comparing the sum
+    // to one device rating deliberately keeps a conservative upper bound.
+    require(
+        !output_returns.is_empty() && (input_returns.len() == 1 || input_returns == output_returns),
+        "unpaired regulator domains",
+    )?;
     valid &= margin >= 0. && total * 1000. <= number(lim, "rated_ma")?;
     Ok(
         json!({"ok":valid,"load_a":total,"dropout_margin_v":headroom,"rail_margin_v":margin,

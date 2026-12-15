@@ -1,0 +1,124 @@
+//! Coordinates in the top view are derived from compiled lands, including
+//! pin permutation, rotation and any body offset. No separate layout input.
+use super::*;
+use std::fmt::Write as _;
+
+fn esc(s: &str) -> String {
+    s.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&apos;")
+}
+
+pub(super) fn legend(b: &Board, files: &mut Files) -> Res<()> {
+    require(
+        b.d.parts.iter().all(|p| !p.bottom),
+        "top view cannot document back-side assembly",
+    )?;
+    let Pt(width, height) = b.d.size;
+    let labels = b.d.parts.iter().filter(|p| p.bind.len() > 2).count();
+    let rows = b.pins.len() + labels;
+    require(rows <= 4000, "assembly drawing limit")?;
+    let mut parts = vec![];
+    let mut body = String::new();
+    let mut keys = vec![];
+    let mut names = String::new();
+    for p in &b.d.parts {
+        let pkg = p.package.as_ref().ok_or("E_PACKAGE missing body")?;
+        let key = format!("{}.", p.id);
+        let mut pins = b
+            .pins
+            .iter()
+            .filter(|pin| pin.id.starts_with(&key))
+            .collect::<Vec<_>>();
+        require(!pins.is_empty(), "assembly without pins")?;
+        pins.sort_by_key(|pin| pin.id[key.len()..].parse::<u32>().unwrap_or(u32::MAX));
+        let ka = pins.iter().any(|v| v.name == "K") && pins.iter().any(|v| v.name == "A");
+        let header = pins
+            .iter()
+            .all(|v| v.land.as_ref().is_some_and(|land| land.pth_um.is_some()));
+        let Pt(x, y) = p.at.plus(pkg.body_offset.unwrap_or(Pt(0, 0)).rotate(p.rot));
+        let Pt(mut w, mut h) = pkg.body;
+        if p.rot % 180 == 90 {
+            std::mem::swap(&mut w, &mut h);
+        }
+        write!(body,r##"<rect x="{}" y="{}" width="{w}" height="{h}" rx="90" fill="#dcece9" stroke="#277065" stroke-width="42"/>"##,x-w/2,y-h/2).unwrap();
+        let size = (w * 5 / (4 * (p.id.len() as i32 + 1))).min(h / 2).min(700);
+        write!(names,r##"<text x="{x}" y="{}" text-anchor="middle" font-weight="bold" font-size="{size}" fill="#143340" stroke="#fff" paint-order="stroke" stroke-width="56">{}</text>"##,height-y+size/3,esc(&p.id)).unwrap();
+        let mut mapped = vec![];
+        if header || ka {
+            keys.push((true, format!("{}   {}    {} deg CCW", p.id, p.mpn, p.rot)));
+        }
+        for pin in pins {
+            let Pt(px, py) = pin.at;
+            let idx = &pin.id[key.len()..];
+            let mark = if ka {
+                pin.name.as_str()
+            } else if idx == "1" {
+                "1"
+            } else {
+                ""
+            };
+            let color = match mark {
+                "K" => "#80398a",
+                "A" => "#bd2932",
+                "1" => "#ad4600",
+                _ => "#507582",
+            };
+            let radius = if header {
+                760
+            } else if ka {
+                410
+            } else if mark == "1" {
+                190
+            } else {
+                115
+            };
+            write!(
+                body,
+                r##"<circle data-pin="{}" cx="{px}" cy="{py}" r="{radius}" fill="{color}"/>"##,
+                esc(&pin.id)
+            )
+            .unwrap();
+            if header || ka || !mark.is_empty() {
+                let caption = if header { idx } else { mark };
+                let fs = radius * 6 / 5;
+                write!(names,r##"<text x="{px}" y="{}" fill="#fff" text-anchor="middle" font-size="{fs}">{}</text>"##,height-py+fs/3,esc(caption)).unwrap();
+            }
+            if header || ka {
+                let label = if pin.net.is_empty() { "NC" } else { &pin.net };
+                keys.push((
+                    false,
+                    format!("{}   {}   {}", pin.id, if ka { mark } else { "" }, label),
+                ));
+            }
+            mapped.push(json!({"id":pin.id,"at":pin.at,"net":pin.net,"mark":mark}));
+        }
+        parts.push(json!({"id":p.id,"mpn":p.mpn,"at":p.at,"rotation":p.rot,
+            "pins":mapped,"header":header,"polar":ka}));
+    }
+    let h = height.max((keys.len() as i32) * 1330 + 2700) + 5800;
+    let mut svg = format!(
+        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1600 -4300 {} {h}" font-family="Consolas,monospace">
+<rect x="-1600" y="-4300" width="{}" height="{h}" fill="#ffffff"/>
+<text y="-2450" font-size="1110" fill="#153443">TOP ASSEMBLY / PIN MAP</text>
+<text y="-920" font-size="650" fill="#3d5962">TOP VIEW   +Y UP   CCW     1 PIN ONE     A ANODE     K CATHODE     GND RETURN</text>
+<rect width="{width}" height="{height}" fill="#f2f8f7" stroke="#143340" stroke-width="78"/>
+<g transform="translate(0 {height}) scale(1 -1)">{body}</g>{names}"##,
+        width + 32100,
+        width + 32100
+    );
+    for (idx, (heading, line)) in keys.iter().enumerate() {
+        let y = 900 + idx * 1330;
+        let ink = if *heading { "#16574e" } else { "#213e50" };
+        let weight = if *heading { 700 } else { 400 };
+        write!(svg,r##"<text x="{}" y="{y}" font-size="765" fill="{ink}" font-weight="{weight}">{}</text>"##,width+1700,esc(line)).unwrap();
+    }
+    svg.push_str("</svg>");
+    let record = json!({"schema":"AssemblyMap/1","view":"top","units":"um","board":b.key,"parts":parts,
+      "axes":"x right, y up, angles CCW; coordinates on design copper","scope":"Assembly drawing, not silkscreen, stencil release or production evidence."});
+    files.insert("assembly.json".into(), record.to_string());
+    files.insert("assembly.svg".into(), svg);
+    Ok(())
+}

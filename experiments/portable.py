@@ -193,6 +193,15 @@ def smoke(folder, version):
     capture=json.loads(run("hdi",json.dumps(mixed)))
     assert capture["engine"]=="mixed_capture" and capture["connected"]==capture["nets"]==29
     assert capture["ok"] and capture["port"]["timing"]=="conditional" and not capture["qualified"]
+    project=json.loads(run("hdi","examples/acceptance/hardware-project.json","--out","generated"))
+    assert project["ok"] and project["written"] and not project["qualified"]
+    generated=folder/"generated"
+    receipt=json.loads((generated/"receipt.json").read_bytes())
+    assert receipt["revision"]==project["revision"]
+    assert receipt["signal_check"]==project["signal_check"] and "rate_margin_hz" in receipt["signal_check"]
+    assert receipt["access"]["status"]=="geometry_pass" and not receipt["access"]["missing"]
+    assert all(sha((generated/k).read_bytes())==h for k,h in receipt["entries"].items())
+    assert "assembly.svg" in receipt["entries"] and "cam/placement.csv" in receipt["entries"]
     sweep=json.loads(run("hdi","examples/acceptance/stack-search.json"))
     assert sweep["status"]=="conditional_repair" and sweep["ok"] and not sweep["production"]
     assert not sweep["qualified"] and max(sweep["final_rise_k"])<30<sweep["baseline_peak_k"]

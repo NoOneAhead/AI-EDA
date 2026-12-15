@@ -1,6 +1,7 @@
 //! Simultaneous two-terminal loads on a cold, verified HDI board.
 //! Piecewise 1D trace and barrel resistors plus 2D finite volume planes.
 //! The temperatures in the feedback pass are conductor cell estimates.
+pub(in crate::hdi) mod contact;
 use super::*;
 mod adaptive;
 pub(in crate::hdi) mod envelope;

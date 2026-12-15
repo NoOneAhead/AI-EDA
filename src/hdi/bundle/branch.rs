@@ -56,9 +56,15 @@ struct State {
 
 impl State {
     fn assemble(req: &Request, full: &Value) -> Res<Self> {
-        let (index, files, artwork) = compose(req, full)?;
-        let design: Value =
-            serde_json::from_str(&files["design.json"]).map_err(|e| e.to_string())?;
+        // Keep the exact in-memory load values. Re-parsing the serialized
+        // design after each transaction can shift a float by one ULP.
+        let (index, files, artwork, design) = compose(req, full)?;
+        require(
+            files
+                .get("design.json")
+                .is_some_and(|x| hash(x) == index["entries"]["design.json"]),
+            "stored design mismatch",
+        )?;
         require(design["key"] == index["board"], "package key")?;
         Ok(Self {
             index,
@@ -107,8 +113,15 @@ impl State {
 
 impl Branch {
     fn begin(package: &Value) -> Res<Self> {
-        let req: Request = parse(package)?;
-        let mut full = prepare(&req)?;
+        let (req, mut full) = if package["op"] == "stack_search" {
+            let (_, solution) = lamination::search(package)?;
+            let proposal = solution.ok_or("E_PACKAGE no valid stack to edit")?;
+            (proposal.req, proposal.full)
+        } else {
+            let req: Request = parse(package)?;
+            let full = prepare(&req)?;
+            (req, full)
+        };
         require(
             full["ok"] == true && full["review"]["artifact"]["status"] == "ready",
             "review not ready",
@@ -147,6 +160,13 @@ impl Branch {
         ] {
             provenance[k] = full[k].take();
         }
+        if let Some(stack) = full.get("stack_search") {
+            provenance["stack_search"] = stack.clone();
+            provenance["load_digest"] = json!(hash(&state.design["physical"]["cases"].to_string()));
+        }
+        if req.op == "hardware_project" {
+            provenance["load_digest"] = json!(hash(&state.design["physical"]["cases"].to_string()));
+        }
         Ok(Self {
             req,
             provenance,
@@ -171,9 +191,14 @@ impl Branch {
         if self.provenance["engine"] == "mcu_carrier" {
             require(
                 d["regulation"]["limits"].is_object()
-                    && d["physical"]["cases"]
-                        .as_array()
-                        .is_some_and(|c| c.len() == 3),
+                    && d["physical"]["cases"].as_array().is_some_and(|c| {
+                        if let Some(expected) = self.provenance.get("load_digest") {
+                            (3..=8).contains(&c.len())
+                                && *expected == hash(&d["physical"]["cases"].to_string())
+                        } else {
+                            c.len() == 3
+                        }
+                    }),
                 "incomplete carrier regulation cases",
             )?;
         }

@@ -1,0 +1,166 @@
+"""Account for every original question once. No best-of or item-wise mixing."""
+
+from collections import Counter
+from copy import deepcopy
+from pathlib import Path
+
+from cold_052 import request
+from common_024 import read, sha
+from contract_051 import GROUPS, STATES, combine, need, PASS, UNKNOWN, FAIL
+
+PUBLIC = Path("examples/acceptance/public.json")
+TERMS = Path("docs/acceptance-v1.md")
+
+
+def original(root, engine):
+    directory = root / "briefs"
+    matrix = read(directory / "matrix.json")
+    prompts = read(PUBLIC)
+    ids = [str(x["id"]) for x in prompts["projects"]]
+    need(
+        matrix["public"] == sha(PUBLIC) and matrix["engine"] == engine,
+        "wrong input or build",
+    )
+    need(
+        len(set(ids)) == len(ids) and set(ids) == set(matrix["results"]),
+        "denominator changed",
+    )
+    data = {}
+    for k in ids:
+        row = matrix["results"][k]
+        need(row["status"] in STATES, "invalid status")
+        if row["status"] == "UNSUPPORTED":
+            need(bool(row.get("error")), "absent rejection")
+            data[k] = dict(
+                status=row["status"], error=row["error"], entry="hardware_brief"
+            )
+            continue
+        folder = directory / k
+        need(
+            row["request"] == request(int(k), prompts)["brief"]
+            and row["engine"] == engine
+            and row["result"] == sha(folder / "review.json")
+            and row["brief"] == sha(folder / "summary.json"),
+            "stale review",
+        )
+        result = read(folder / "review.json")
+        need(
+            result["spec_sha256"] == row["spec"]
+            and result["ok"]
+            == row["exported"]
+            == (result["artifact"]["status"] == "review_export"),
+            "inconsistent export",
+        )
+        # This adapter has no complete six-group evidence. It can disprove an
+        # item on an independent check, but an export alone cannot pass.
+        state = UNKNOWN if row["exported"] else FAIL
+        evidence = {"result": row["result"], "summary": row["brief"]}
+        check = folder / "crosscheck.json"
+        if check.is_file():
+            detail = read(check)
+            need(
+                detail["engine"] == engine
+                and detail["source"] == row["result"]
+                and detail["status"] in STATES,
+                "unbound crosscheck",
+            )
+            evidence["independent"] = sha(check)
+            state = combine((state, detail["status"]))
+        data[k] = dict(
+            status=state,
+            entry=row["request"]["op"],
+            hashes=evidence,
+            holds=row["holds"],
+        )
+    return data
+
+
+def replace_one(base, proof, cold, receipt, engine):
+    """New runs fully replace a predeclared question even if the grade worsens."""
+    key = str(cold["project"])
+    need(key in base and proof["project"] == cold["project"], "unregistered project")
+    need(
+        cold["public"] == sha(PUBLIC)
+        and cold["contract"] == sha(TERMS)
+        and cold["engine"] == proof["engine"] == engine,
+        "mixed inputs",
+    )
+    need(
+        proof["revision"] == receipt["revision"]
+        and proof["board"] == receipt["board"]
+        and receipt["execution"]["brief"]
+        == request(cold["project"], read(PUBLIC))["brief"]
+        and receipt["execution"]["common"] == read(PUBLIC)["common"],
+        "mixed revision",
+    )
+    records = proof["records"]
+    need(set(records) == set().union(*GROUPS.values()), "incomplete evidence")
+    groups = {
+        str(n): combine(records[k]["status"] for k in names)
+        for n, names in GROUPS.items()
+    }
+    need(
+        proof["groups"] == groups and combine(groups.values()) == proof["status"],
+        "inconsistent grade",
+    )
+    current = deepcopy(base)
+    current[key] = dict(
+        entry=receipt["execution"]["op"],
+        status=proof["status"],
+        revision=proof["revision"],
+        routes_sha256=proof["routes_sha256"],
+        groups=groups,
+        unresolved=sorted(k for k, r in records.items() if r["status"] != PASS),
+    )
+    return current
+
+
+def report(root, project, engine):
+    base = original(root, engine)
+    cold = read(project / "cold/cold.json")
+    receipt = read(project / "cold/initial/package/receipt.json")
+    proof = read(project / "contract.json")
+    need(
+        proof["files"]["cold"] == sha(project / "cold/cold.json")
+        and proof["files"]["receipt"]
+        == sha(project / "cold/initial/package/receipt.json"),
+        "wrong artifacts",
+    )
+    current = replace_one(base, proof, cold, receipt, engine)
+    rejects = {}
+    for issue, change in {
+        "candidate": dict(revision=""),
+        "program": dict(engine=""),
+        "coverage": dict(records={}),
+        "foreign": dict(project=-1),
+        "summary_only": dict(status=PASS if proof["status"] != PASS else UNKNOWN),
+        "empty_groups": dict(groups={}),
+    }.items():
+        try:
+            replace_one(base, proof | change, cold, receipt, engine)
+        except ValueError as err:
+            rejects[issue] = str(err)
+        need(issue in rejects, "accepted incomplete grade")
+    counts = Counter(v["status"] for v in current.values())
+    return dict(
+        engine=engine,
+        public=sha(PUBLIC),
+        contract=sha(TERMS),
+        legacy_sha256=sha(root / "briefs/matrix.json"),
+        project_sha256=sha(project / "contract.json"),
+        results=current,
+        original={k: v["status"] for k, v in base.items()},
+        changed={
+            k: [base[k]["status"], v["status"]]
+            for k, v in current.items()
+            if base[k]["status"] != v["status"]
+        },
+        counts={k: counts[k] for k in STATES},
+        passed=counts[PASS],
+        total=len(current),
+        rejected=rejects,
+        blind=None,
+        production=None,
+        hardware=None,
+        certification=None,
+    )

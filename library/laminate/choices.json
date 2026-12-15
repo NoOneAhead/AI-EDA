@@ -1,0 +1,78 @@
+{
+  "source": "https://aptpcb.com/en/pcb/multi-layer-laminated-structure",
+  "scope": "Nominal compressed dielectric rounded to integer um. Validate plane fill, DFM, assembly and supplier acceptance separately.",
+  "choices": [
+    {
+      "vendor": "APTPCB",
+      "entry": 1,
+      "copper_um": [
+        35,
+        35,
+        35,
+        35
+      ],
+      "dielectric_um": [
+        186,
+        1030,
+        186
+      ],
+      "through_um": [
+        390,
+        350,
+        650
+      ],
+      "face_er": 4.74,
+      "face_um": 185.5,
+      "core_er": 4.6,
+      "residual_inner_pct_min": 60
+    },
+    {
+      "vendor": "APTPCB",
+      "entry": 11,
+      "copper_um": [
+        35,
+        35,
+        35,
+        35
+      ],
+      "dielectric_um": [
+        120,
+        1530,
+        120
+      ],
+      "through_um": [
+        390,
+        350,
+        650
+      ],
+      "face_er": 4.45,
+      "face_um": 119.5,
+      "core_er": 4.6,
+      "residual_inner_pct_min": 60
+    },
+    {
+      "vendor": "APTPCB",
+      "entry": 35,
+      "copper_um": [
+        35,
+        35,
+        35,
+        35
+      ],
+      "dielectric_um": [
+        93,
+        230,
+        93
+      ],
+      "through_um": [
+        390,
+        350,
+        650
+      ],
+      "face_er": 4.45,
+      "face_um": 92.5,
+      "core_er": 4.6,
+      "residual_inner_pct_min": 60
+    }
+  ]
+}

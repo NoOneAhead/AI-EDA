@@ -7,6 +7,7 @@ use super::*;
 struct Request {
     op: String,
     brief: Value,
+    common: Option<Value>,
     #[serde(default)]
     books: Vec<String>,
     #[serde(default)]
@@ -97,7 +98,7 @@ fn bind(d: &Value, review: &Value) -> Res<(Value, Board, Vec<Run>)> {
     Ok((project, b, runs))
 }
 
-fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files)> {
+fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
     let review = &full["review"];
     let (live, b, copper) = bind(&full["design"], review)?;
     let artwork = cam::render(&b, &copper)?;
@@ -133,6 +134,9 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files)> {
     files.insert("request.json".into(), req.brief.to_string());
     files.insert("source.json".into(), full["design"].to_string());
     files.insert("review.json".into(), review.to_string());
+    if full["engine"] == "mcu_carrier" {
+        legend::legend(&b, &mut files)?;
+    }
     let mut entries = Map::new();
     for (prefix, group) in [("", &files), ("cam/", &artwork)] {
         for (name, data) in group {
@@ -171,15 +175,60 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files)> {
         )?;
         receipt["spi_screen"] = live["spi_screen"].clone();
     }
+    if let Some(check) = full["design"].get("signal_check") {
+        receipt["signal_check"] = check.clone();
+    }
     if let Some(check) = links {
         receipt["links"] = check;
     }
-    Ok((receipt, files, artwork))
+    if let Some(record) = full.get("stack_search") {
+        let history = record.to_string();
+        receipt["entries"]["stack.json"] = json!(hash(&history));
+        files.insert("stack.json".into(), history);
+        receipt["stack_index"] = record["selected"].clone();
+        let selected = record["selected"]
+            .as_u64()
+            .ok_or("E_PACKAGE invalid stack history")? as usize;
+        receipt["stack_origin"] = record["trials"][selected]["key"].clone();
+        receipt["stack_scope"] =
+            json!("Selection history for starting copper. Use review.json for the current design.");
+    }
+    Ok((receipt, files, artwork, live))
 }
 
 pub(super) mod branch;
 pub(super) mod lamination;
+mod legend;
 fn prepare(req: &Request) -> V {
+    if req.op == "hardware_project" {
+        let common = req
+            .common
+            .as_ref()
+            .ok_or("E_PROJECT physical constraints")?;
+        let mut spec = req.brief.clone();
+        require(
+            spec["op"] == "hardware_brief"
+                && spec["stage"] == "review"
+                && req.books.len() <= 16
+                && spec.as_object().is_some_and(|x| {
+                    x.keys().all(|k| {
+                        matches!(k.as_str(), "op" | "text" | "size_mm" | "layers" | "stage")
+                    })
+                }),
+            "project accepts only original intent",
+        )?;
+        spec["stage"] = json!("compile");
+        let plan = brief::run(&spec, None)?;
+        let mut full = match plan["engine"].as_str() {
+            Some("mcu_brief") => carrier::project::search(&plan, common)?,
+            _ => return Err("E_UNSUPPORTED autonomous physical qualification".into()),
+        };
+        full["execution"] =
+            json!({"op":req.op,"common":common,"brief":req.brief,"books":req.books});
+        full["source_sha256"] = json!(hash(&full["execution"].to_string()));
+        return Ok(full);
+    }
+    require(req.common.is_none(), "common requires hardware_project")?;
     require(
         req.op == "review_package"
             && req.brief["op"] == "hardware_brief"
@@ -293,11 +342,11 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     if full["ok"] != true || full["review"]["artifact"]["status"] != "ready" {
         return Ok(
             json!({"ok":false,"status":"blocked","engine":full["engine"],"holds":full["holds"],
-            "reason":full["status"],"previous":attempts.len(),"written":false,"qualified":false,"measured":false,
+            "reason":full["status"],"attempts":if req.detail{Some(attempts)}else{None},"previous":attempts.len(),"written":false,"qualified":false,"measured":false,
             "production":false,"elapsed_us":start.elapsed().as_micros()}),
         );
     }
-    let (receipt, files, artwork) = compose(&req, &full)?;
+    let (receipt, files, artwork, _) = compose(&req, &full)?;
     let index = receipt.to_string();
     let mut answer = json!({"ok":true,"status":"review_only","engine":full["engine"],"written":out.is_some(),
         "board":receipt["board"],"source_key":receipt["source_key"],"revision":receipt["revision"],
@@ -310,6 +359,9 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         cam::write(folder, files)?;
         cam::write(&folder.join("cam"), artwork)?;
         fs::write(folder.join("receipt.json"), index).map_err(|e| format!("E_PACKAGE {e}"))?;
+    }
+    if let Some(check) = receipt.get("signal_check") {
+        answer["signal_check"] = check.clone();
     }
     if req.detail {
         answer["receipt"] = receipt;

@@ -91,9 +91,11 @@ def verify(c,q,exe,root):
     manifest = c.get(revision,"receipt.json")
     if receipt["engine"] == "mcu_carrier":
         assert old["regulation"] == new["regulation"] and old["bypass"]==new["bypass"]
-        assert len(new["physical"]["cases"])==3
+        count=len(old["physical"]["cases"])
+        assert (3<=count<=8 if q["op"]=="hardware_project" else count==3)
+        assert old["physical"]["cases"]==new["physical"]["cases"]
         screens = manifest["power"]["cases"]
-        assert len(screens)==3
+        assert len(screens)==count
         for row in screens:
             gate=row["regulation"]
             assert gate["ok"] and gate["dropout_margin_v"]>0 and gate["rail_margin_v"]>0

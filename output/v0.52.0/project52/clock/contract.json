@@ -1,0 +1,563 @@
+{
+  "cases": {
+    "alternate": {
+      "branch": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+      "bus": {
+        "allowed_fall_ns": 300.0,
+        "edges_ok": true,
+        "fall_ns": 300.0,
+        "fast_hz": 400021.99999999994,
+        "frequency_headroom_hz": -21.999999999941792,
+        "hclk_hz": 30000000.0,
+        "high_margin_ns": 47.42434554190106,
+        "ideal_rate_ok": false,
+        "low_margin_ns": 66.57500504138966,
+        "measured_hz": null,
+        "nominal_hz": 400000.0,
+        "pclk1_hz": 30000000.0,
+        "pclk2_hz": 30000000.0,
+        "pull_ohm": 1800.0,
+        "rated_load_positive_ppm": 55.0,
+        "rise_ns": 185.86315697879377,
+        "rise_ok": true
+      },
+      "bus_instance": "I2C2",
+      "drive": {
+        "assumed_ma_rms": null,
+        "at_max_esr_rms_limit_ma": 1.0,
+        "corner_ok": null,
+        "corner_uw": null,
+        "esr_max_ohm": 100.0,
+        "headroom_uw": null,
+        "max_uw": 100.0
+      },
+      "exact": 17,
+      "gain": 39.57858736028821,
+      "initial": {
+        "corner_pf": [
+          18.21261026229829,
+          18.385110752603147
+        ],
+        "load_pf": 18.298748009678846,
+        "max_abs_error_pf": 0.385110752603147,
+        "mpn": "C0805C150F5GACTU",
+        "reaches_target_in_range": false
+      },
+      "key": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+      "limit_ua": 195.2670263751053,
+      "order": [
+        "C0805C150F5GACTU",
+        "C0805C150J5GACTU",
+        "C0805C160F5GACTU",
+        "C0805C130J5GACTU",
+        "C0805C160J5GACTU",
+        "C0805C120J5GACTU",
+        "C0805C180F5GACTU",
+        "C0805C240F5GACTU"
+      ],
+      "rise_ns": 220.4535986265155,
+      "selected": {
+        "corner_pf": [
+          18.21261026229829,
+          18.385110752603147
+        ],
+        "load_pf": 18.298748009678846,
+        "max_abs_error_pf": 0.385110752603147,
+        "mpn": "C0805C150F5GACTU",
+        "reaches_target_in_range": false
+      }
+    },
+    "base": {
+      "branch": "0ae784dcb342cede57de6db6789b7812779b85e2838d8b22c8b37336d50df93b",
+      "bus": {
+        "allowed_fall_ns": 299.83201763814805,
+        "edges_ok": false,
+        "fall_ns": 300.0,
+        "fast_hz": 400042.0,
+        "frequency_headroom_hz": -42.0,
+        "hclk_hz": 40000000.0,
+        "high_margin_ns": 72.73942916959925,
+        "ideal_rate_ok": false,
+        "low_margin_ns": -0.16798236185195492,
+        "measured_hz": null,
+        "nominal_hz": 400000.0,
+        "pclk1_hz": 20000000.0,
+        "pclk2_hz": 40000000.0,
+        "pull_ohm": 2200.0,
+        "rated_load_positive_ppm": 105.0,
+        "rise_ns": 227.16608075185903,
+        "rise_ok": true
+      },
+      "bus_instance": "I2C1_remap",
+      "drive": {
+        "assumed_ma_rms": null,
+        "at_max_esr_rms_limit_ma": 1.0,
+        "corner_ok": null,
+        "corner_uw": null,
+        "esr_max_ohm": 100.0,
+        "headroom_uw": null,
+        "max_uw": 100.0
+      },
+      "exact": 17,
+      "gain": 39.57858736028821,
+      "initial": {
+        "corner_pf": [
+          17.5886,
+          18.4126
+        ],
+        "load_pf": 18.0,
+        "max_abs_error_pf": 0.4126000000000012,
+        "mpn": "C0805C160J5GACTU",
+        "reaches_target_in_range": true
+      },
+      "key": "bccb89111a9b072482640ff4197d1f9df230bac4dbea7cb85313df78828268d0",
+      "limit_ua": 72.58578727422372,
+      "order": [
+        "C0805C160F5GACTU",
+        "C0805C160J5GACTU",
+        "C0805C150F5GACTU",
+        "C0805C150J5GACTU",
+        "C0805C180F5GACTU",
+        "C0805C130J5GACTU",
+        "C0805C120J5GACTU",
+        "C0805C240F5GACTU"
+      ],
+      "rise_ns": 271.2078913444661,
+      "selected": {
+        "corner_pf": [
+          17.90812,
+          18.09212
+        ],
+        "load_pf": 18.0,
+        "max_abs_error_pf": 0.09212000000000131,
+        "mpn": "C0805C160F5GACTU",
+        "reaches_target_in_range": true
+      }
+    },
+    "peer18": {
+      "branch": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+      "bus": {
+        "allowed_fall_ns": 300.0,
+        "edges_ok": true,
+        "fall_ns": 300.0,
+        "fast_hz": 400021.99999999994,
+        "frequency_headroom_hz": -21.999999999941792,
+        "hclk_hz": 30000000.0,
+        "high_margin_ns": 47.42434554190106,
+        "ideal_rate_ok": false,
+        "low_margin_ns": 66.57500504138966,
+        "measured_hz": null,
+        "nominal_hz": 400000.0,
+        "pclk1_hz": 30000000.0,
+        "pclk2_hz": 30000000.0,
+        "pull_ohm": 1800.0,
+        "rated_load_positive_ppm": 55.0,
+        "rise_ns": 185.86315697879377,
+        "rise_ok": true
+      },
+      "bus_instance": "I2C2",
+      "drive": {
+        "assumed_ma_rms": null,
+        "at_max_esr_rms_limit_ma": 1.0,
+        "corner_ok": null,
+        "corner_uw": null,
+        "esr_max_ohm": 100.0,
+        "headroom_uw": null,
+        "max_uw": 100.0
+      },
+      "exact": 17,
+      "gain": 39.57858736028821,
+      "initial": {
+        "corner_pf": [
+          18.21261026229829,
+          18.385110752603147
+        ],
+        "load_pf": 18.298748009678846,
+        "max_abs_error_pf": 0.385110752603147,
+        "mpn": "C0805C150F5GACTU",
+        "reaches_target_in_range": false
+      },
+      "key": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+      "limit_ua": 195.2670263751053,
+      "order": [
+        "C0805C150F5GACTU",
+        "C0805C150J5GACTU",
+        "C0805C160F5GACTU",
+        "C0805C130J5GACTU",
+        "C0805C160J5GACTU",
+        "C0805C120J5GACTU",
+        "C0805C180F5GACTU",
+        "C0805C240F5GACTU"
+      ],
+      "rise_ns": 296.6559561244223,
+      "selected": {
+        "corner_pf": [
+          18.21261026229829,
+          18.385110752603147
+        ],
+        "load_pf": 18.298748009678846,
+        "max_abs_error_pf": 0.385110752603147,
+        "mpn": "C0805C150F5GACTU",
+        "reaches_target_in_range": false
+      }
+    },
+    "peer19": {
+      "branch": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+      "bus": {
+        "allowed_fall_ns": 300.0,
+        "edges_ok": true,
+        "fall_ns": 300.0,
+        "fast_hz": 400021.99999999994,
+        "frequency_headroom_hz": -21.999999999941792,
+        "hclk_hz": 30000000.0,
+        "high_margin_ns": 47.42434554190106,
+        "ideal_rate_ok": false,
+        "low_margin_ns": 66.57500504138966,
+        "measured_hz": null,
+        "nominal_hz": 400000.0,
+        "pclk1_hz": 30000000.0,
+        "pclk2_hz": 30000000.0,
+        "pull_ohm": 1800.0,
+        "rated_load_positive_ppm": 55.0,
+        "rise_ns": 185.86315697879377,
+        "rise_ok": true
+      },
+      "bus_instance": "I2C2",
+      "drive": {
+        "assumed_ma_rms": null,
+        "at_max_esr_rms_limit_ma": 1.0,
+        "corner_ok": null,
+        "corner_uw": null,
+        "esr_max_ohm": 100.0,
+        "headroom_uw": null,
+        "max_uw": 100.0
+      },
+      "exact": 17,
+      "gain": 39.57858736028821,
+      "initial": {
+        "corner_pf": [
+          18.21261026229829,
+          18.385110752603147
+        ],
+        "load_pf": 18.298748009678846,
+        "max_abs_error_pf": 0.385110752603147,
+        "mpn": "C0805C150F5GACTU",
+        "reaches_target_in_range": false
+      },
+      "key": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+      "limit_ua": 195.2670263751053,
+      "order": [
+        "C0805C150F5GACTU",
+        "C0805C150J5GACTU",
+        "C0805C160F5GACTU",
+        "C0805C130J5GACTU",
+        "C0805C160J5GACTU",
+        "C0805C120J5GACTU",
+        "C0805C180F5GACTU",
+        "C0805C240F5GACTU"
+      ],
+      "rise_ns": 303.08000047822304,
+      "selected": {
+        "corner_pf": [
+          18.21261026229829,
+          18.385110752603147
+        ],
+        "load_pf": 18.298748009678846,
+        "max_abs_error_pf": 0.385110752603147,
+        "mpn": "C0805C150F5GACTU",
+        "reaches_target_in_range": false
+      }
+    },
+    "peer6": {
+      "branch": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+      "bus": {
+        "allowed_fall_ns": 300.0,
+        "edges_ok": true,
+        "fall_ns": 300.0,
+        "fast_hz": 400021.99999999994,
+        "frequency_headroom_hz": -21.999999999941792,
+        "hclk_hz": 30000000.0,
+        "high_margin_ns": 47.42434554190106,
+        "ideal_rate_ok": false,
+        "low_margin_ns": 66.57500504138966,
+        "measured_hz": null,
+        "nominal_hz": 400000.0,
+        "pclk1_hz": 30000000.0,
+        "pclk2_hz": 30000000.0,
+        "pull_ohm": 1800.0,
+        "rated_load_positive_ppm": 55.0,
+        "rise_ns": 185.86315697879377,
+        "rise_ok": true
+      },
+      "bus_instance": "I2C2",
+      "drive": {
+        "assumed_ma_rms": null,
+        "at_max_esr_rms_limit_ma": 1.0,
+        "corner_ok": null,
+        "corner_uw": null,
+        "esr_max_ohm": 100.0,
+        "headroom_uw": null,
+        "max_uw": 100.0
+      },
+      "exact": 17,
+      "gain": 39.57858736028821,
+      "initial": {
+        "corner_pf": [
+          18.21261026229829,
+          18.385110752603147
+        ],
+        "load_pf": 18.298748009678846,
+        "max_abs_error_pf": 0.385110752603147,
+        "mpn": "C0805C150F5GACTU",
+        "reaches_target_in_range": false
+      },
+      "key": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+      "limit_ua": 195.2670263751053,
+      "order": [
+        "C0805C150F5GACTU",
+        "C0805C150J5GACTU",
+        "C0805C160F5GACTU",
+        "C0805C130J5GACTU",
+        "C0805C160J5GACTU",
+        "C0805C120J5GACTU",
+        "C0805C180F5GACTU",
+        "C0805C240F5GACTU"
+      ],
+      "rise_ns": 238.05209139298685,
+      "selected": {
+        "corner_pf": [
+          18.21261026229829,
+          18.385110752603147
+        ],
+        "load_pf": 18.298748009678846,
+        "max_abs_error_pf": 0.385110752603147,
+        "mpn": "C0805C150F5GACTU",
+        "reaches_target_in_range": false
+      }
+    },
+    "peer7": {
+      "branch": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+      "bus": {
+        "allowed_fall_ns": 300.0,
+        "edges_ok": true,
+        "fall_ns": 300.0,
+        "fast_hz": 400021.99999999994,
+        "frequency_headroom_hz": -21.999999999941792,
+        "hclk_hz": 30000000.0,
+        "high_margin_ns": 47.42434554190106,
+        "ideal_rate_ok": false,
+        "low_margin_ns": 66.57500504138966,
+        "measured_hz": null,
+        "nominal_hz": 400000.0,
+        "pclk1_hz": 30000000.0,
+        "pclk2_hz": 30000000.0,
+        "pull_ohm": 1800.0,
+        "rated_load_positive_ppm": 55.0,
+        "rise_ns": 185.86315697879377,
+        "rise_ok": true
+      },
+      "bus_instance": "I2C2",
+      "drive": {
+        "assumed_ma_rms": null,
+        "at_max_esr_rms_limit_ma": 1.0,
+        "corner_ok": null,
+        "corner_uw": null,
+        "esr_max_ohm": 100.0,
+        "headroom_uw": null,
+        "max_uw": 100.0
+      },
+      "exact": 17,
+      "gain": 39.57858736028821,
+      "initial": {
+        "corner_pf": [
+          18.21261026229829,
+          18.385110752603147
+        ],
+        "load_pf": 18.298748009678846,
+        "max_abs_error_pf": 0.385110752603147,
+        "mpn": "C0805C150F5GACTU",
+        "reaches_target_in_range": false
+      },
+      "key": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+      "limit_ua": 195.2670263751053,
+      "order": [
+        "C0805C150F5GACTU",
+        "C0805C150J5GACTU",
+        "C0805C160F5GACTU",
+        "C0805C130J5GACTU",
+        "C0805C160J5GACTU",
+        "C0805C120J5GACTU",
+        "C0805C180F5GACTU",
+        "C0805C240F5GACTU"
+      ],
+      "rise_ns": 241.94874804816732,
+      "selected": {
+        "corner_pf": [
+          18.21261026229829,
+          18.385110752603147
+        ],
+        "load_pf": 18.298748009678846,
+        "max_abs_error_pf": 0.385110752603147,
+        "mpn": "C0805C150F5GACTU",
+        "reaches_target_in_range": false
+      }
+    },
+    "probe": {
+      "branch": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+      "bus": {
+        "allowed_fall_ns": 300.0,
+        "edges_ok": true,
+        "fall_ns": 250.0,
+        "fast_hz": 400021.99999999994,
+        "frequency_headroom_hz": -21.999999999941792,
+        "hclk_hz": 30000000.0,
+        "high_margin_ns": 47.42434554190106,
+        "ideal_rate_ok": false,
+        "low_margin_ns": 116.57500504138966,
+        "measured_hz": null,
+        "nominal_hz": 400000.0,
+        "pclk1_hz": 30000000.0,
+        "pclk2_hz": 30000000.0,
+        "pull_ohm": 1800.0,
+        "rated_load_positive_ppm": 55.0,
+        "rise_ns": 185.86315697879377,
+        "rise_ok": true
+      },
+      "bus_instance": "I2C2",
+      "drive": {
+        "assumed_ma_rms": 1.1,
+        "at_max_esr_rms_limit_ma": 1.0,
+        "corner_ok": false,
+        "corner_uw": 121.00000000000003,
+        "esr_max_ohm": 100.0,
+        "headroom_uw": -21.00000000000003,
+        "max_uw": 100.0
+      },
+      "exact": 17,
+      "gain": 39.57858736028821,
+      "initial": {
+        "corner_pf": [
+          18.21261026229829,
+          18.385110752603147
+        ],
+        "load_pf": 18.298748009678846,
+        "max_abs_error_pf": 0.385110752603147,
+        "mpn": "C0805C150F5GACTU",
+        "reaches_target_in_range": false
+      },
+      "key": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+      "limit_ua": 195.2670263751053,
+      "order": [
+        "C0805C150F5GACTU",
+        "C0805C150J5GACTU",
+        "C0805C160F5GACTU",
+        "C0805C130J5GACTU",
+        "C0805C160J5GACTU",
+        "C0805C120J5GACTU",
+        "C0805C180F5GACTU",
+        "C0805C240F5GACTU"
+      ],
+      "rise_ns": 220.4535986265155,
+      "selected": {
+        "corner_pf": [
+          18.21261026229829,
+          18.385110752603147
+        ],
+        "load_pf": 18.298748009678846,
+        "max_abs_error_pf": 0.385110752603147,
+        "mpn": "C0805C150F5GACTU",
+        "reaches_target_in_range": false
+      }
+    },
+    "unreachable": {
+      "branch": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+      "bus": {
+        "allowed_fall_ns": 300.0,
+        "edges_ok": true,
+        "fall_ns": 300.0,
+        "fast_hz": 400021.99999999994,
+        "frequency_headroom_hz": -21.999999999941792,
+        "hclk_hz": 30000000.0,
+        "high_margin_ns": 47.42434554190106,
+        "ideal_rate_ok": false,
+        "low_margin_ns": 66.57500504138966,
+        "measured_hz": null,
+        "nominal_hz": 400000.0,
+        "pclk1_hz": 30000000.0,
+        "pclk2_hz": 30000000.0,
+        "pull_ohm": 1800.0,
+        "rated_load_positive_ppm": 55.0,
+        "rise_ns": 185.86315697879377,
+        "rise_ok": true
+      },
+      "bus_instance": "I2C2",
+      "drive": {
+        "assumed_ma_rms": null,
+        "at_max_esr_rms_limit_ma": 1.0,
+        "corner_ok": null,
+        "corner_uw": null,
+        "esr_max_ohm": 100.0,
+        "headroom_uw": null,
+        "max_uw": 100.0
+      },
+      "exact": 17,
+      "gain": 39.57858736028821,
+      "initial": {
+        "corner_pf": [
+          18.21261026229829,
+          18.385110752603147
+        ],
+        "load_pf": 18.298748009678846,
+        "max_abs_error_pf": 0.385110752603147,
+        "mpn": "C0805C150F5GACTU",
+        "reaches_target_in_range": false
+      },
+      "key": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+      "limit_ua": 195.2670263751053,
+      "order": [
+        "C0805C150F5GACTU",
+        "C0805C150J5GACTU",
+        "C0805C160F5GACTU",
+        "C0805C130J5GACTU",
+        "C0805C160J5GACTU",
+        "C0805C120J5GACTU",
+        "C0805C180F5GACTU",
+        "C0805C240F5GACTU"
+      ],
+      "rise_ns": null,
+      "selected": {
+        "corner_pf": [
+          18.21261026229829,
+          18.385110752603147
+        ],
+        "load_pf": 18.298748009678846,
+        "max_abs_error_pf": 0.385110752603147,
+        "mpn": "C0805C150F5GACTU",
+        "reaches_target_in_range": false
+      }
+    }
+  },
+  "executable": "e30d8e74f37abfa45fb284cdbd3d75555048342d3179e8825b916bafa0475c02",
+  "measured": false,
+  "qualified": false,
+  "rejected": {
+    "altered_mask": "E_HDI HSE shunt land/source",
+    "altered_osc_mask": "E_HDI HSE crystal, polarity or L2",
+    "altered_solder": "E_HDI mask/paste",
+    "claim_measured": "BRANCH",
+    "delay": "CLOCK",
+    "drop_divider": "TREES",
+    "huge_peers": "E_HDI HSE conditions",
+    "ignore_clock": "STRICT",
+    "layer_mismatch": "E_HDI HSE face outside 1 um rounding",
+    "mask_leakage": "NUMBER",
+    "mixed_resistor": "E_HSE missing identical I2C pullups",
+    "omit_copper": "NUMBER",
+    "use_typical_cm": "MODEL",
+    "wrong_pull_mask": "E_HDI clock pullup land or catalog provenance",
+    "wrong_pull_source": "E_HDI clock pullup land or catalog provenance",
+    "wrong_selected": "TREES",
+    "wrong_sku": "BRANCH",
+    "zero_peers": "E_HDI HSE conditions"
+  }
+}

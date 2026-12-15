@@ -24,7 +24,11 @@ def drawing(folder):
     index=read(folder / "receipt.json")
     lib=Path("library/hdi")
     pins,bom=physical(d,read(lib/"index.json")["entries"] | read(lib/"parts23.json"))
-    pages={p.name:p.read_bytes() for p in folder.glob("*.svg")}
+    pages={p.name:p.read_bytes() for p in folder.glob("*.svg") if p.name!="assembly.svg"}
+    if (folder/"assembly.svg").exists():
+        assert sha(folder/"assembly.svg")==index["entries"]["assembly.svg"]
+        assert sha(folder/"assembly.json")==index["entries"]["assembly.json"]
+        assert read(folder/"assembly.json")["board"]==d["key"]
     sheet=read(folder / "schematic.json")
     check_pages(pages,sheet,pins,bom,set(pins))
     assert sha(folder/"schematic.json")==index["projection"]["mapping_sha256"]

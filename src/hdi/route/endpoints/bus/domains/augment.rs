@@ -1,6 +1,7 @@
 //! Find augmenting paths in the multilayer lane graph. Occupied runs may
 //! be evicted while all pads, pair traces and matched channels remain hard.
 use super::*;
+mod transfer;
 fn eligible(b: &Board, k: &str) -> bool {
     let v = &b.nets[k];
     if v.len() != 2 {
@@ -359,6 +360,7 @@ struct Transaction<'a> {
     g: &'a Goals,
     history: Vec<Value>,
     allow: Set<String>,
+    stalled: Set<String>,
 }
 impl Transaction<'_> {
     fn augment(
@@ -436,6 +438,12 @@ impl Transaction<'_> {
                     m.cap = cap;
                     self.history.push(json!({"net":n,"provisional":result.is_ok(),"issue":result.as_ref().err(),"missing":result.as_ref().ok().map(|r|orphans(b,r).into_iter().map(|i|&b.pins[i].id).collect::<Vec<_>>()),"cost":m.work-start}));
                     if let Ok(t) = result {
+                        if self.g.transfer
+                            && self.g.planes.contains(n)
+                            && !orphans(b, &t).is_empty()
+                        {
+                            self.stalled.insert(n.clone());
+                        }
                         next.push(t)
                     } else {
                         success = false
@@ -483,6 +491,7 @@ pub(in crate::hdi::route::endpoints::bus) fn run(
         let y = b.pins[pins[1]].at;
         x.taxicab(y)
     });
+    let mut stalled = Set::new();
     let mut events = vec![];
     for k in todo {
         if m.work == m.cap {
@@ -502,6 +511,7 @@ pub(in crate::hdi::route::endpoints::bus) fn run(
             g: goals,
             history: vec![],
             allow,
+            stalled: Set::new(),
         };
         let before = m.work;
         let mut accepted = false;
@@ -524,9 +534,15 @@ pub(in crate::hdi::route::endpoints::bus) fn run(
                 Err(e) => error = e,
             }
         }
+        if !accepted {
+            stalled.extend(t.stalled.into_iter().map(|n| (k.clone(), n)));
+        }
         events.push(json!({"net":k,"trials":t.history,"accepted":accepted,"error":error,"work":m.work-before}));
     }
     history.push(json!({"augment":events,"cost":m.work-start}));
+    if goals.transfer && !stalled.is_empty() && m.work < m.cap {
+        transfer::run(b, m, runs, open, goals, history, stalled)?;
+    }
     Ok(())
 }
 

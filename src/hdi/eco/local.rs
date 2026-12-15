@@ -60,7 +60,7 @@ fn plane_leaf(b: &Board, r: &Run, idx: usize, p: Pt) -> Option<usize> {
     }
     let s = Shape::circle(v.at, v.land);
     if r.lines.iter().enumerate().any(|(j, &(x, z, l))| {
-        j != idx && v.layers().contains(&l) && s.touches(Shape::stroke(x, z, b.width(&r.net)))
+        j != idx && v.layers().contains(&l) && s.touches(Shape::stroke(x, z, b.trace_width(r, j)))
     }) || r
         .probe
         .is_some_and(|(x, _)| s.touches(Shape::circle(x, 500)))
@@ -85,6 +85,9 @@ fn plan(b: &Board, r: &Run, moved: &Map<(Pt, usize), Pt>) -> Res<(Run, Vec<Tail>
         let a = moved.get(&(x, l));
         let c = moved.get(&(z, l));
         if a.is_none() && c.is_none() {
+            if let Some(&width) = r.width_um.get(&j) {
+                keep.width_um.insert(keep.lines.len(), width);
+            }
             keep.lines.push((x, z, l));
             continue;
         }
@@ -257,13 +260,24 @@ pub(in crate::hdi) fn apply(
     for (i, r) in seed.iter().enumerate() {
         m.blocked = Some(r.net.clone());
         if let Some(contacts) = pins.get(&r.net) {
-            // Reindexing a nonuniform run would need a separate neck plan.
-            // Nominal per-net widths remain explicit in the board rules.
+            // Only a nominal tail may move. Preserve unrelated flares
+            // byte for byte, relabel their line numbers after the edit.
             require(
-                r.width_um.is_empty(),
+                r.width_um.is_empty()
+                    || (b
+                        .d
+                        .rules
+                        .power
+                        .as_ref()
+                        .is_some_and(|p| p["spread_max_um"].is_number())
+                        && r.width_um.values().all(|&u| u >= b.width(&r.net))),
                 "local ECO cannot move a width transition",
             )?;
             let (keep, tails) = plan(b, r, contacts)?;
+            require(
+                tails.iter().all(|t| !r.width_um.contains_key(&t.line)),
+                "local ECO cannot move a width transition",
+            )?;
             w.insert(&keep)?;
             plans.insert(i, tails);
         } else {
@@ -290,12 +304,18 @@ pub(in crate::hdi) fn apply(
             replacements.insert(tail.line, lines);
         }
         let old = &seed[i];
-        r.lines = old
-            .lines
-            .iter()
-            .enumerate()
-            .flat_map(|(j, &line)| replacements.remove(&j).unwrap_or_else(|| vec![line]))
-            .collect();
+        r.lines.clear();
+        r.width_um.clear();
+        for (j, &line) in old.lines.iter().enumerate() {
+            if let Some(new) = replacements.remove(&j) {
+                r.lines.extend(new);
+            } else {
+                if let Some(&width) = old.width_um.get(&j) {
+                    r.width_um.insert(r.lines.len(), width);
+                }
+                r.lines.push(line);
+            }
+        }
         let via_changes = old
             .vias
             .iter()

@@ -144,8 +144,8 @@ fn point(f: &Fixture, b: &Board, net: &str, p: Pt, l: usize) -> Point {
         layer: l,
         contact: "probe".into(),
         copper_um: 500,
-        opening_um: 560,
-        margin_um: f.margin(b, 500, 560),
+        opening_um: b.d.rules.probe_opening(),
+        margin_um: f.margin(b, 500, b.d.rules.probe_opening()),
     }
 }
 
@@ -193,7 +193,7 @@ fn audit(b: &Board, runs: &[Run], f: &Fixture, wanted: &Set<String>) -> Vec<Poin
     let mut points = vec![];
     for k in wanted {
         if let Some((at, l)) = runs.iter().find(|r| r.net == *k).and_then(|r| r.probe)
-            && f.margin(b, 500, 560) >= 0
+            && f.margin(b, 500, b.d.rules.probe_opening()) >= 0
             && f.fits(b, at, l, &points, None)
             && via_clear(f, b, runs, at, l)
         {
@@ -310,7 +310,7 @@ impl Search<'_> {
             Some("locked_or_matched")
         } else if r.probe.is_some() {
             Some("retain_inaccessible_probe")
-        } else if f.margin(b, 500, 560) < 0 {
+        } else if f.margin(b, 500, b.d.rules.probe_opening()) < 0 {
             Some("tip_too_large")
         } else {
             None

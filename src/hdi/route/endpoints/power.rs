@@ -13,6 +13,8 @@ pub(super) use path::direct as straight;
 struct Spec {
     paths: Vec<PathSpec>,
     neck_max_um: i32,
+    #[serde(default)]
+    spread_max_um: Option<i32>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -31,6 +33,9 @@ impl Spec {
         )?;
         require(
             (0..=5000).contains(&cfg.neck_max_um)
+                && cfg
+                    .spread_max_um
+                    .is_none_or(|u| (b.d.line..=1600).contains(&u) && between(u))
                 && !cfg.paths.is_empty()
                 && cfg.paths.len() == b.d.rules.width_um.len(),
             "power nets / neck length",
@@ -112,6 +117,11 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
             && b.proc.buildup == 0,
         "power requires fixed terminals and mechanical stack without pair policy",
     )?;
+    let power_tree = q
+        .get("power_tree")
+        .map(parse::<bool>)
+        .transpose()?
+        .unwrap_or(false);
     let cfg = Spec::read(b)?;
     let per_net = if b.d.budget == 0 { 20000 } else { b.d.budget };
     let limit = q
@@ -199,16 +209,41 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         reserve_seeded(b, &mut m, &mut failed, &fixed, &reserved, seeds)?
     };
     let access = m.work - capture - branch;
-    let mut promoted = vec![];
+    let mut promoted: Vec<String> = vec![];
     let mut rounds = vec![];
     let mut wins = 0;
     let mut runs = fixed.clone();
     let mut open = b.verify(&runs)?;
-    let mut denied = Map::new();
+    let mut denied = Obstacles::new();
     let mut tail_work = 0;
     for round in 0..3 {
         let start = m.work;
-        let (mut next, blocked) = trunks(b, &mut m, &fans, fixed.clone(), &promoted, round, false)?;
+        let mut keep = fixed.clone();
+        let mut release = Set::<String>::new();
+        if round == 1
+            && power_tree
+            && promoted
+                .iter()
+                .any(|k| open.contains(k) && b.nets[k].len() > 2)
+        {
+            // Rip only accepted signals that a failed tree actually met.
+            // Never reroute heavy trunks here. The second retry may still
+            // expand to every signal, drawing from the same work counters.
+            for k in &promoted {
+                if let Some(hit) = denied.get(k) {
+                    release.extend(hit.keys().filter(|s| !reserved.contains(*s)).cloned());
+                }
+            }
+            if !release.is_empty() {
+                keep.extend(
+                    runs.iter()
+                        .filter(|r| !reserved.contains(&r.net) && !release.contains(&r.net))
+                        .cloned(),
+                );
+            }
+        }
+        let retained = keep.len() - fixed.len();
+        let (mut next, blocked) = trunks(b, &mut m, &fans, keep, &promoted, round, false)?;
         let existing = b.verify(&next)?;
         let mut repaired = vec![];
         let before = m.work;
@@ -228,7 +263,12 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         };
         tail_work += m.work - before;
         let adopt = round == 0 || missing.len() < open.len();
-        rounds.push(json!({"round":round,"promoted":promoted,"open":missing,"work":m.work-start,"tail_repair":repaired,"tail_work":m.work-before,"adopted":adopt}));
+        let mut summary = json!({"round":round,"promoted":promoted,"open":missing,"work":m.work-start,"tail_repair":repaired,"tail_work":m.work-before,"adopted":adopt});
+        if power_tree {
+            summary["released_conflicts"] = json!(release);
+            summary["retained_signals"] = json!(retained);
+        }
+        rounds.push(summary);
         if adopt {
             runs = next;
             open = missing;
@@ -252,9 +292,14 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         if pending.is_empty() {
             break;
         }
+        let first_tree = power_tree && round == 0 && pending.iter().any(|k| b.nets[k].len() > 2);
         promoted.extend(pending);
-        // A rescued late net is also a bottleneck when trunk order changes.
-        promoted.extend(repaired);
+        // A still-open tree needs every contact to be reachable at once.
+        // Do not let long already rescued nets preempt it on the first retry.
+        // For the last retry retain the original bottleneck escalation.
+        if !first_tree {
+            promoted.extend(repaired);
+        }
         promoted.sort();
         promoted.dedup();
     }

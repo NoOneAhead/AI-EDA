@@ -1,0 +1,1745 @@
+{
+  "key": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+  "nominal_geometry_ok": true,
+  "assembly": {
+    "status": "checked",
+    "ok": true,
+    "pin_positions": 136,
+    "legend_rows": 30,
+    "verified_headers": 5,
+    "scope": "top-view assembly drawing; no physical silkscreen or mating test"
+  },
+  "fab": {
+    "checked_nominal": true,
+    "status": "conditional_screen",
+    "blockers": [],
+    "missing_evidence": [],
+    "build": {
+      "catalog": "APTPCB-4L-35",
+      "finished_nominal_um": 620,
+      "finished_range_um": [
+        558.0,
+        682.0
+      ],
+      "max_aspect_at_assumed_diameter": 2.48,
+      "pp_compressed_um": 92.5,
+      "pp_dk": 4.45,
+      "core_dk": 4.6,
+      "header_tail_beyond_max_board_ref_um": 1858.0
+    },
+    "nominal_model_um": 556,
+    "copper_um": [
+      35,
+      35,
+      35,
+      35
+    ],
+    "dielectric_um": [
+      93,
+      230,
+      93
+    ],
+    "mask_alignment": {
+      "green_ldi": {
+        "per_axis_um": 15,
+        "radial_um": 21.213203435596427,
+        "pad_free_um": 28.786796564403573,
+        "foreign_free_um": 58.27416997969519
+      },
+      "standard": {
+        "per_axis_um": 35,
+        "radial_um": 49.49747468305833,
+        "pad_free_um": 0.5025253169416715,
+        "foreign_free_um": 29.989898732233286
+      },
+      "stress": {
+        "per_axis_um": 75,
+        "radial_um": 106.06601717798213,
+        "pad_free_um": -56.06601717798213,
+        "foreign_free_um": -26.57864376269052
+      }
+    },
+    "assumptions": {
+      "PTH_diameter_tolerance_um": 75,
+      "PTH_location_per_axis_um": 50,
+      "soldermask": "green LPI + LDI",
+      "mask_registration_per_axis_um": 15,
+      "mask_color": "green",
+      "edge_reserve_um": 400,
+      "min_tool_ring_um": 127,
+      "Tsw_post_ref_um": 640,
+      "Tsw_finished_hole_um": 1020,
+      "Tsw_post_diagonal_ref_um": 905.0966799187809,
+      "Tsw_diameter_margin_at_min_hole_vs_ref_um": 39.903320081219135
+    },
+    "assembly_constraints": [
+      "SMT reflow before separate TSW header assembly; Samtec TSW PBT is lead wave only, no lead-free reflow",
+      "no claim on insertion mechanics, standoff height or fixture rigidity on thin boards"
+    ],
+    "unverified": [
+      "fabricator DFM approval, etch compensation and lot-specific plating",
+      "mask registration and same-net sliver cleanup",
+      "header post maximum, 2 degree sway, mating envelope and insertion force",
+      "thermal relief and solderability under assembly process",
+      "stencil transfer, fixture force and physical test access"
+    ]
+  },
+  "measured": false,
+  "qualified": false,
+  "production": false,
+  "package_sha256": "1d42284e8e3bb66eeebe265e2e02e929e81c6320a4bd3538b83db7a43f50ceeb",
+  "parts": {
+    "parts": 36,
+    "pins": 136,
+    "nc": 28,
+    "nets": 21,
+    "headers": {
+      "J1.1": {
+        "at": [
+          12730,
+          6270
+        ],
+        "net": "VIN"
+      },
+      "J1.2": {
+        "at": [
+          12730,
+          3730
+        ],
+        "net": "GND"
+      },
+      "J1.3": {
+        "at": [
+          15270,
+          6270
+        ],
+        "net": "VEXT"
+      },
+      "J1.4": {
+        "at": [
+          15270,
+          3730
+        ],
+        "net": "GND"
+      },
+      "J2.1": {
+        "at": [
+          32440,
+          4930
+        ],
+        "net": "VCC"
+      },
+      "J2.2": {
+        "at": [
+          32440,
+          7470
+        ],
+        "net": "GND"
+      },
+      "J2.3": {
+        "at": [
+          29900,
+          4930
+        ],
+        "net": "DEBUG_SWDIO"
+      },
+      "J2.4": {
+        "at": [
+          29900,
+          7470
+        ],
+        "net": "DEBUG_SWCLK"
+      },
+      "J2.5": {
+        "at": [
+          27360,
+          4930
+        ],
+        "net": "NRST"
+      },
+      "J2.6": {
+        "at": [
+          27360,
+          7470
+        ],
+        "net": null
+      },
+      "J3.1": {
+        "at": [
+          38730,
+          3730
+        ],
+        "net": "VCC"
+      },
+      "J3.2": {
+        "at": [
+          41270,
+          3730
+        ],
+        "net": "GND"
+      },
+      "J3.3": {
+        "at": [
+          38730,
+          6270
+        ],
+        "net": "I2C1_SCL"
+      },
+      "J3.4": {
+        "at": [
+          41270,
+          6270
+        ],
+        "net": "I2C1_SDA"
+      },
+      "J4.1": {
+        "at": [
+          24770,
+          36270
+        ],
+        "net": "VCC"
+      },
+      "J4.2": {
+        "at": [
+          22230,
+          36270
+        ],
+        "net": "GND"
+      },
+      "J4.3": {
+        "at": [
+          24770,
+          33730
+        ],
+        "net": "UART1_TX"
+      },
+      "J4.4": {
+        "at": [
+          22230,
+          33730
+        ],
+        "net": "UART1_RX"
+      },
+      "J5.1": {
+        "at": [
+          31770,
+          36270
+        ],
+        "net": "VCC"
+      },
+      "J5.2": {
+        "at": [
+          29230,
+          36270
+        ],
+        "net": "GND"
+      },
+      "J5.3": {
+        "at": [
+          31770,
+          33730
+        ],
+        "net": "UART2_TX"
+      },
+      "J5.4": {
+        "at": [
+          29230,
+          33730
+        ],
+        "net": "UART2_RX"
+      }
+    },
+    "marks": {
+      "D1.1": "K",
+      "D1.2": "A",
+      "J1.1": "1",
+      "J2.1": "1",
+      "J3.1": "1",
+      "J4.1": "1",
+      "J5.1": "1",
+      "U1.1": "1",
+      "U2.1": "1",
+      "U3.1": "1"
+    },
+    "mux": {
+      "DEBUG": {
+        "pads": [
+          "PA13",
+          "PA14"
+        ],
+        "peripheral": "SWD"
+      },
+      "UART1": {
+        "pads": [
+          "PA2",
+          "PA3"
+        ],
+        "peripheral": "USART2"
+      },
+      "UART2": {
+        "pads": [
+          "PA9",
+          "PA10"
+        ],
+        "peripheral": "USART1"
+      },
+      "I2C1": {
+        "pads": [
+          "PB10",
+          "PB11"
+        ],
+        "peripheral": "I2C2"
+      }
+    },
+    "expansion_um": {
+      "50": [
+        "C1.1",
+        "C1.2",
+        "C10.1",
+        "C10.2",
+        "C11.1",
+        "C11.2",
+        "C12.1",
+        "C12.2",
+        "C2.1",
+        "C2.2",
+        "C3.1",
+        "C3.2",
+        "C4.1",
+        "C4.2",
+        "C5.1",
+        "C5.2",
+        "C6.1",
+        "C6.2",
+        "C7.1",
+        "C7.2",
+        "C8.1",
+        "C8.2",
+        "C9.1",
+        "C9.2",
+        "D1.1",
+        "D1.2",
+        "J1.1",
+        "J1.2",
+        "J1.3",
+        "J1.4",
+        "J2.1",
+        "J2.2",
+        "J2.3",
+        "J2.4",
+        "J2.5",
+        "J2.6",
+        "J3.1",
+        "J3.2",
+        "J3.3",
+        "J3.4",
+        "J4.1",
+        "J4.2",
+        "J4.3",
+        "J4.4",
+        "J5.1",
+        "J5.2",
+        "J5.3",
+        "J5.4",
+        "R1.1",
+        "R1.2",
+        "R2.1",
+        "R2.2",
+        "R3.1",
+        "R3.2",
+        "R4.1",
+        "R4.2",
+        "R5.1",
+        "R5.2",
+        "R6.1",
+        "R6.2",
+        "S1.1",
+        "S1.2",
+        "S2.1",
+        "S2.2",
+        "U1.1",
+        "U1.2",
+        "U1.3",
+        "U1.4",
+        "U1.5",
+        "U2.1",
+        "U2.2",
+        "U2.3",
+        "U2.4",
+        "U2.5",
+        "U2.6",
+        "U2.7",
+        "U2.8",
+        "U2.9",
+        "U2.10",
+        "U2.11",
+        "U2.12",
+        "U2.13",
+        "U2.14",
+        "U2.15",
+        "U2.16",
+        "U2.17",
+        "U2.18",
+        "U2.19",
+        "U2.20",
+        "U2.21",
+        "U2.22",
+        "U2.23",
+        "U2.24",
+        "U2.25",
+        "U2.26",
+        "U2.27",
+        "U2.28",
+        "U2.29",
+        "U2.30",
+        "U2.31",
+        "U2.32",
+        "U2.33",
+        "U2.34",
+        "U2.35",
+        "U2.36",
+        "U2.37",
+        "U2.38",
+        "U2.39",
+        "U2.40",
+        "U2.41",
+        "U2.42",
+        "U2.43",
+        "U2.44",
+        "U2.45",
+        "U2.46",
+        "U2.47",
+        "U2.48",
+        "Y1.1",
+        "Y1.2",
+        "R7.1",
+        "R7.2",
+        "U3.1",
+        "U3.2",
+        "U3.3",
+        "U3.4",
+        "U3.5",
+        "C13.1",
+        "C13.2",
+        "C14.1",
+        "C14.2",
+        "R8.1",
+        "R8.2",
+        "R9.1",
+        "R9.2",
+        "R10.1",
+        "R10.2"
+      ]
+    },
+    "body_gap_um": 520.0,
+    "body_edge_um": 1699.9999999999998,
+    "smd_pads": 114
+  },
+  "copper": {
+    "copper_fill": {
+      "1": 0.08790219609033545,
+      "2": 0.9407203640260294,
+      "3": 0.9379497774706115,
+      "4": 0.03426483186332108
+    },
+    "physical_islands": {
+      "1": 107,
+      "2": 50,
+      "3": 63,
+      "4": 67
+    },
+    "nets_and_nc": 49,
+    "min_trace_um": 150,
+    "min_copper_clear_um": 150.0,
+    "min_edge_um": 400.0,
+    "mask_bridge_um": 100.0,
+    "mask_foreign_clear_um": 79.48737341529161,
+    "hole_gap_um": 665.106629682517,
+    "tool_ring_um": 130.0,
+    "via_finished_um": 350,
+    "barrels": 80,
+    "header_holes": 22,
+    "same_net_near": [
+      {
+        "layer": 1,
+        "net": "BOOT0_SW",
+        "features": [
+          [
+            true,
+            "rect",
+            1700,
+            800,
+            [
+              41100,
+              22300
+            ],
+            null
+          ],
+          [
+            true,
+            "round",
+            150,
+            150,
+            [
+              40075,
+              22375
+            ],
+            [
+              38200,
+              24250
+            ]
+          ]
+        ],
+        "gap_um": 100.0,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            40250.0,
+            22375.0
+          ],
+          [
+            40150.0,
+            22375.0
+          ]
+        ]
+      },
+      {
+        "layer": 1,
+        "net": "VIN",
+        "features": [
+          [
+            true,
+            "rect",
+            1100,
+            600,
+            [
+              34950,
+              13925
+            ],
+            null
+          ],
+          [
+            true,
+            "round",
+            1042,
+            1042,
+            [
+              32250,
+              12425
+            ],
+            [
+              33750,
+              13925
+            ]
+          ]
+        ],
+        "gap_um": 129.0,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            34400.0,
+            13925.0
+          ],
+          [
+            34271.0,
+            13925.0
+          ]
+        ]
+      },
+      {
+        "layer": 1,
+        "net": "VIN",
+        "features": [
+          [
+            true,
+            "rect",
+            1100,
+            600,
+            [
+              34950,
+              13925
+            ],
+            null
+          ],
+          [
+            true,
+            "round",
+            370,
+            370,
+            [
+              34075,
+              13425
+            ],
+            [
+              34200,
+              13550
+            ]
+          ]
+        ],
+        "gap_um": 28.60009363293827,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            34400.0,
+            13625.0
+          ],
+          [
+            34373.15054814378,
+            13615.144595764512
+          ]
+        ]
+      },
+      {
+        "layer": 1,
+        "net": "VCC",
+        "features": [
+          [
+            true,
+            "rect",
+            1200,
+            300,
+            [
+              22750,
+              18750
+            ],
+            null
+          ],
+          [
+            true,
+            "round",
+            264,
+            264,
+            [
+              21000,
+              17875
+            ],
+            [
+              21875,
+              18750
+            ]
+          ]
+        ],
+        "gap_um": 143.0,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            22150.0,
+            18750.0
+          ],
+          [
+            22007.0,
+            18750.0
+          ]
+        ]
+      },
+      {
+        "layer": 1,
+        "net": "VCC",
+        "features": [
+          [
+            true,
+            "rect",
+            1200,
+            300,
+            [
+              22750,
+              18750
+            ],
+            null
+          ],
+          [
+            true,
+            "round",
+            250,
+            250,
+            [
+              21375,
+              18125
+            ],
+            [
+              22000,
+              18750
+            ]
+          ]
+        ],
+        "gap_um": 25.0,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            22150.0,
+            18750.0
+          ],
+          [
+            22125.0,
+            18750.0
+          ]
+        ]
+      },
+      {
+        "layer": 1,
+        "net": "DEBUG_SWCLK",
+        "features": [
+          [
+            true,
+            "rect",
+            300,
+            1200,
+            [
+              29750,
+              24250
+            ],
+            null
+          ],
+          [
+            true,
+            "round",
+            150,
+            150,
+            [
+              30375,
+              24625
+            ],
+            [
+              30000,
+              24250
+            ]
+          ]
+        ],
+        "gap_um": 25.0,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            29900.0,
+            24250.0
+          ],
+          [
+            29925.0,
+            24250.0
+          ]
+        ]
+      },
+      {
+        "layer": 1,
+        "net": "VIN",
+        "features": [
+          [
+            true,
+            "rect",
+            1100,
+            600,
+            [
+              26450,
+              12025
+            ],
+            null
+          ],
+          [
+            true,
+            "round",
+            928,
+            928,
+            [
+              27650,
+              11725
+            ],
+            [
+              27475,
+              11900
+            ]
+          ]
+        ],
+        "gap_um": 11.0,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            27000.0,
+            11900.0
+          ],
+          [
+            27011.0,
+            11900.0
+          ]
+        ]
+      },
+      {
+        "layer": 1,
+        "net": "VEXT",
+        "features": [
+          [
+            true,
+            "rect",
+            1100,
+            600,
+            [
+              23850,
+              12025
+            ],
+            null
+          ],
+          [
+            true,
+            "round",
+            1156,
+            1156,
+            [
+              21775,
+              12900
+            ],
+            [
+              22650,
+              12025
+            ]
+          ]
+        ],
+        "gap_um": 72.0,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            23300.0,
+            12025.0
+          ],
+          [
+            23228.0,
+            12025.0
+          ]
+        ]
+      },
+      {
+        "layer": 1,
+        "net": "BOOT1",
+        "features": [
+          [
+            true,
+            "round",
+            650,
+            650,
+            [
+              27075,
+              16925
+            ],
+            null
+          ],
+          [
+            true,
+            "round",
+            150,
+            150,
+            [
+              27750,
+              16375
+            ],
+            [
+              27450,
+              16675
+            ]
+          ]
+        ],
+        "gap_um": 50.69390943299868,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            27345.25873072696,
+            16744.487063525637
+          ],
+          [
+            27387.639779077308,
+            16716.66776747647
+          ]
+        ]
+      },
+      {
+        "layer": 1,
+        "net": "DEBUG_SWCLK",
+        "features": [
+          [
+            true,
+            "round",
+            650,
+            650,
+            [
+              30375,
+              24625
+            ],
+            null
+          ],
+          [
+            true,
+            "round",
+            150,
+            150,
+            [
+              30000,
+              24250
+            ],
+            [
+              29750,
+              24250
+            ]
+          ]
+        ],
+        "gap_um": 130.3300858899106,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            30145.19029611437,
+            24395.19029611437
+          ],
+          [
+            30053.03300858899,
+            24303.03300858899
+          ]
+        ]
+      },
+      {
+        "layer": 1,
+        "net": "GND",
+        "features": [
+          [
+            true,
+            "round",
+            650,
+            650,
+            [
+              22575,
+              16550
+            ],
+            null
+          ],
+          [
+            true,
+            "round",
+            250,
+            250,
+            [
+              22075,
+              16675
+            ],
+            [
+              21575,
+              17175
+            ]
+          ]
+        ],
+        "gap_um": 65.38820320220759,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            22259.739842711773,
+            16628.96855846856
+          ],
+          [
+            22196.25390664932,
+            16644.62747751209
+          ]
+        ]
+      },
+      {
+        "layer": 1,
+        "net": "NRST",
+        "features": [
+          [
+            true,
+            "round",
+            650,
+            650,
+            [
+              21360,
+              10430
+            ],
+            null
+          ],
+          [
+            true,
+            "round",
+            150,
+            150,
+            [
+              21860,
+              10430
+            ],
+            [
+              22360,
+              9930
+            ]
+          ]
+        ],
+        "gap_um": 100.0,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            21685.0,
+            10430.0
+          ],
+          [
+            21785.0,
+            10430.0
+          ]
+        ]
+      },
+      {
+        "layer": 1,
+        "net": "VCC",
+        "features": [
+          [
+            true,
+            "round",
+            650,
+            650,
+            [
+              20025,
+              17550
+            ],
+            null
+          ],
+          [
+            true,
+            "round",
+            964,
+            964,
+            [
+              20775,
+              18050
+            ],
+            [
+              20775,
+              19050
+            ]
+          ]
+        ],
+        "gap_um": 94.38781886599736,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            20295.321263216363,
+            17730.4176719338
+          ],
+          [
+            20374.231646870172,
+            17782.21514768455
+          ]
+        ]
+      },
+      {
+        "layer": 1,
+        "net": "VCC",
+        "features": [
+          [
+            true,
+            "round",
+            650,
+            650,
+            [
+              39750,
+              13925
+            ],
+            null
+          ],
+          [
+            true,
+            "round",
+            1200,
+            1200,
+            [
+              38750,
+              13925
+            ],
+            [
+              37550,
+              13925
+            ]
+          ]
+        ],
+        "gap_um": 75.0,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            39425.0,
+            13925.0
+          ],
+          [
+            39350.0,
+            13925.0
+          ]
+        ]
+      },
+      {
+        "layer": 1,
+        "net": "VEXT",
+        "features": [
+          [
+            true,
+            "round",
+            650,
+            650,
+            [
+              21725,
+              11750
+            ],
+            null
+          ],
+          [
+            true,
+            "round",
+            1200,
+            1200,
+            [
+              22650,
+              12025
+            ],
+            [
+              23850,
+              12025
+            ]
+          ]
+        ],
+        "gap_um": 40.01295328093909,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            22037.42555742999,
+            11839.519891922691
+          ],
+          [
+            22075.835798560674,
+            11850.829193647323
+          ]
+        ]
+      },
+      {
+        "layer": 1,
+        "net": "GND",
+        "features": [
+          [
+            true,
+            "round",
+            250,
+            250,
+            [
+              22575,
+              16550
+            ],
+            [
+              22450,
+              16675
+            ]
+          ],
+          [
+            true,
+            "round",
+            250,
+            250,
+            [
+              22075,
+              16675
+            ],
+            [
+              21575,
+              17175
+            ]
+          ]
+        ],
+        "gap_um": 125.0,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            22325.0,
+            16675.0
+          ],
+          [
+            22200.0,
+            16675.0
+          ]
+        ]
+      },
+      {
+        "layer": 1,
+        "net": "VCC",
+        "features": [
+          [
+            true,
+            "round",
+            900,
+            900,
+            [
+              20775,
+              17550
+            ],
+            [
+              20775,
+              18125
+            ]
+          ],
+          [
+            true,
+            "round",
+            250,
+            250,
+            [
+              21375,
+              18125
+            ],
+            [
+              22000,
+              18750
+            ]
+          ]
+        ],
+        "gap_um": 25.0,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            21225.0,
+            18125.0
+          ],
+          [
+            21250.0,
+            18125.0
+          ]
+        ]
+      },
+      {
+        "layer": 1,
+        "net": "VCC",
+        "features": [
+          [
+            true,
+            "round",
+            250,
+            250,
+            [
+              21375,
+              18125
+            ],
+            [
+              22000,
+              18750
+            ]
+          ],
+          [
+            true,
+            "round",
+            450,
+            450,
+            [
+              21000,
+              16350
+            ],
+            [
+              21000,
+              17875
+            ]
+          ]
+        ],
+        "gap_um": 100.69390943299868,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            21271.06629846218,
+            18055.55372087255
+          ],
+          [
+            21187.080662768072,
+            18000.00330242941
+          ]
+        ]
+      },
+      {
+        "layer": 1,
+        "net": "VEXT",
+        "features": [
+          [
+            true,
+            "round",
+            650,
+            650,
+            [
+              23850,
+              12025
+            ],
+            [
+              23575,
+              11750
+            ]
+          ],
+          [
+            true,
+            "round",
+            1156,
+            1156,
+            [
+              21775,
+              12900
+            ],
+            [
+              22650,
+              12025
+            ]
+          ]
+        ],
+        "gap_um": 62.01295328093909,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            23263.994390887034,
+            11844.3425201077
+          ],
+          [
+            23204.48062628878,
+            11861.86542808216
+          ]
+        ]
+      },
+      {
+        "layer": 1,
+        "net": "VIN",
+        "features": [
+          [
+            true,
+            "round",
+            928,
+            928,
+            [
+              27650,
+              11725
+            ],
+            [
+              27475,
+              11900
+            ]
+          ],
+          [
+            true,
+            "round",
+            402,
+            402,
+            [
+              28225,
+              12300
+            ],
+            [
+              28250,
+              12300
+            ]
+          ]
+        ],
+        "gap_um": 148.17279836452963,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            27978.09754647056,
+            12053.097546470559
+          ],
+          [
+            28082.871536981504,
+            12157.871536981504
+          ]
+        ]
+      },
+      {
+        "layer": 1,
+        "net": "VIN",
+        "features": [
+          [
+            true,
+            "round",
+            890,
+            890,
+            [
+              34950,
+              12025
+            ],
+            [
+              34600,
+              12025
+            ]
+          ],
+          [
+            true,
+            "round",
+            350,
+            350,
+            [
+              34075,
+              12550
+            ],
+            [
+              34075,
+              13425
+            ]
+          ]
+        ],
+        "gap_um": 122.46212024587487,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            34285.337482371986,
+            12339.662517628014
+          ],
+          [
+            34198.74368670765,
+            12426.256313292353
+          ]
+        ]
+      },
+      {
+        "layer": 1,
+        "net": "VIN",
+        "features": [
+          [
+            true,
+            "round",
+            370,
+            370,
+            [
+              34075,
+              13425
+            ],
+            [
+              34200,
+              13550
+            ]
+          ],
+          [
+            true,
+            "round",
+            250,
+            250,
+            [
+              34575,
+              13550
+            ],
+            [
+              34950,
+              13925
+            ]
+          ]
+        ],
+        "gap_um": 65.0,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            34385.0,
+            13550.0
+          ],
+          [
+            34450.0,
+            13550.0
+          ]
+        ]
+      },
+      {
+        "layer": 1,
+        "net": "VIN",
+        "features": [
+          [
+            true,
+            "round",
+            250,
+            250,
+            [
+              28625,
+              12675
+            ],
+            [
+              30250,
+              12675
+            ]
+          ],
+          [
+            true,
+            "round",
+            250,
+            250,
+            [
+              30500,
+              12425
+            ],
+            [
+              32250,
+              12425
+            ]
+          ]
+        ],
+        "gap_um": 103.55339059327378,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            30338.388347648317,
+            12586.611652351681
+          ],
+          [
+            30411.611652351683,
+            12513.388347648319
+          ]
+        ]
+      },
+      {
+        "layer": 4,
+        "net": "UART1_TX",
+        "features": [
+          [
+            true,
+            "round",
+            650,
+            650,
+            [
+              24500,
+              22000
+            ],
+            null
+          ],
+          [
+            true,
+            "round",
+            150,
+            150,
+            [
+              24125,
+              22875
+            ],
+            [
+              24500,
+              22500
+            ]
+          ]
+        ],
+        "gap_um": 100.0,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            24500.0,
+            22325.0
+          ],
+          [
+            24500.0,
+            22425.0
+          ]
+        ]
+      },
+      {
+        "layer": 4,
+        "net": "DEBUG_SWCLK",
+        "features": [
+          [
+            true,
+            "round",
+            150,
+            150,
+            [
+              32250,
+              10000
+            ],
+            [
+              35875,
+              13625
+            ]
+          ],
+          [
+            true,
+            "round",
+            150,
+            150,
+            [
+              36125,
+              13625
+            ],
+            [
+              37000,
+              14500
+            ]
+          ]
+        ],
+        "gap_um": 100.0,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            35950.0,
+            13625.0
+          ],
+          [
+            36050.0,
+            13625.0
+          ]
+        ]
+      },
+      {
+        "layer": 4,
+        "net": "DEBUG_SWDIO",
+        "features": [
+          [
+            true,
+            "round",
+            150,
+            150,
+            [
+              32750,
+              6125
+            ],
+            [
+              40375,
+              13750
+            ]
+          ],
+          [
+            true,
+            "round",
+            150,
+            150,
+            [
+              40375,
+              14000
+            ],
+            [
+              41625,
+              15250
+            ]
+          ]
+        ],
+        "gap_um": 100.0,
+        "open_um": 0.0,
+        "shortest_segment_um": [
+          [
+            40375.0,
+            13825.0
+          ],
+          [
+            40375.0,
+            13925.0
+          ]
+        ]
+      }
+    ],
+    "worst_mask": [
+      79.48737341529161,
+      1,
+      "U1.2",
+      "VIN"
+    ],
+    "worst_copper": [
+      150.0,
+      1,
+      "BOOT1",
+      "GND"
+    ],
+    "worst_bridge": [
+      100.0,
+      "C1.1",
+      "U1.1"
+    ],
+    "min_tent_clear_um": 229.99999999999994,
+    "min_drill_foreign_clear_um": 280.0,
+    "min_same_net_feature_gap_um": 11.0
+  },
+  "dft": {
+    "geometry_ok": true,
+    "required": [
+      "GND",
+      "VCC",
+      "VEXT",
+      "VIN"
+    ],
+    "covered": {
+      "GND": {
+        "at": [
+          14800,
+          13350
+        ],
+        "face": 4,
+        "edge_um": 13350.0,
+        "nearest_body_or_edge_um": 13350.0,
+        "pitch_um": 5432.828453025183,
+        "margin_um": 65.0,
+        "closest_hole_edge_um": 1055.0
+      },
+      "VCC": {
+        "at": [
+          20775,
+          19050
+        ],
+        "face": 1,
+        "edge_um": 19050.0,
+        "nearest_body_or_edge_um": 1225.0,
+        "pitch_um": 11520.633663128083,
+        "margin_um": 65.0,
+        "closest_hole_edge_um": 1482.0509831248423
+      },
+      "VEXT": {
+        "at": [
+          17525,
+          8650
+        ],
+        "face": 4,
+        "edge_um": 8650.0,
+        "nearest_body_or_edge_um": 8650.0,
+        "pitch_um": 5432.828453025183,
+        "margin_um": 65.0,
+        "closest_hole_edge_um": 2748.6315743004734
+      },
+      "VIN": {
+        "at": [
+          15325,
+          8900
+        ],
+        "face": 1,
+        "edge_um": 8900.0,
+        "nearest_body_or_edge_um": 1200.0,
+        "pitch_um": 11520.633663128083,
+        "margin_um": 65.0,
+        "closest_hole_edge_um": 2100.5750321935316
+      }
+    },
+    "untested_signal_nets": [
+      "BOOT0",
+      "BOOT0_SW",
+      "BOOT1",
+      "DEBUG_SWCLK",
+      "DEBUG_SWDIO",
+      "I2C1_SCL",
+      "I2C1_SDA",
+      "LIGHT",
+      "NRST",
+      "NRST_SW",
+      "OSCIN",
+      "OSCOUT",
+      "STATUS_N",
+      "UART1_RX",
+      "UART1_TX",
+      "UART2_RX",
+      "UART2_TX"
+    ],
+    "excluded": [
+      "functional ICT",
+      "test fixture insertion",
+      "bed of nails mechanics",
+      "contact resistance"
+    ]
+  },
+  "counterexamples": {
+    "rejected": 23,
+    "reasons": {
+      "header_reflection": "E_SITE J2.1",
+      "led_polarity": "E_SITE D1.1",
+      "ldo_body": "E_ENVELOPE U1",
+      "header_lead": "E_LAND J3.1",
+      "header_angle": "E_PNP J1",
+      "copper_weight": "E_LAYER_STACK ",
+      "drill_diameter": "E_EXCELLON ",
+      "lost_mask": "E_MASK 4",
+      "lost_paste": "E_PASTE 1",
+      "wrong_anti": "E_SHORT_OR_FLOATING ((1, 0), ['BOOT1', 'GND'])",
+      "short": "E_SHORT_OR_FLOATING ((1, 0), ['GND', 'VIN'])",
+      "missing_trace": "E_OPEN BOOT0",
+      "tip_collision": "E_FIXTURE ",
+      "lost_probe": "E_TEST_POINT ",
+      "shunt_short": "E_SITE R7.2",
+      "external_mistie": "E_SITE J1.3",
+      "dropped_external_probe": "E_TEST_POINT ",
+      "wrong_0402": "E_LAND C6.1",
+      "legend_units": "E_MAP_FRAME ",
+      "legend_mark": "E_MAP_PIN D1.1",
+      "legend_ground": "E_SVG_KEY ",
+      "legend_hide": "E_SVG_HIDDEN ",
+      "legend_connector": "E_SVG_LABELS "
+    }
+  }
+}

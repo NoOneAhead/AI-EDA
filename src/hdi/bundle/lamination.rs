@@ -214,16 +214,13 @@ fn validate(r: &Search) -> Res<()> {
     Ok(())
 }
 
-pub(in crate::hdi) fn run(q: &Value, out: Option<&Path>) -> V {
-    let start = Instant::now();
+pub(super) struct Proposal {
+    pub req: Request,
+    pub full: Value,
+}
+pub(super) fn search(q: &Value) -> Res<(Value, Option<Proposal>)> {
     let r: Search = parse(q)?;
     validate(&r)?;
-    if let Some(path) = out {
-        require(
-            !path.exists(),
-            "new stack search package directory required",
-        )?;
-    }
     let mut req: Request = parse(&r.package)?;
     let mut brief = req.brief.clone();
     brief["stage"] = json!("compile");
@@ -238,10 +235,11 @@ pub(in crate::hdi) fn run(q: &Value, out: Option<&Path>) -> V {
     )?;
     let mut full = prepare(&req)?;
     if full["ok"] != true || full["review"]["artifact"]["status"] != "ready" {
-        return Ok(
+        return Ok((
             json!({"ok":false,"status":"upstream_blocked","holds":full["holds"],"reason":full["status"],
-        "written":false,"qualified":false,"measured":false,"production":false,"elapsed_us":start.elapsed().as_micros()}),
-        );
+        "written":false,"qualified":false,"measured":false,"production":false}),
+            None,
+        ));
     }
     let (mut live, base, runs) = bind(&full["design"], &full["review"])?;
     require(
@@ -342,22 +340,37 @@ pub(in crate::hdi) fn run(q: &Value, out: Option<&Path>) -> V {
         req.brief.as_object_mut().unwrap().remove("detail");
         full["execution"] = req.brief.clone();
         full["source_sha256"] = json!(hash(&req.brief.to_string()));
-        let (mut receipt, mut files, artwork) = compose(&req, &full)?;
-        let history = evidence.to_string();
-        files.insert("stack.json".into(), history.clone());
-        receipt["entries"]["stack.json"] = json!(hash(&history));
-        receipt["stack_index"] = json!(i);
         ans["status"] = json!(if i == 0 {
             "original_retained"
         } else {
             "conditional_repair"
         });
-        ans["board"] = receipt["board"].clone();
-        ans["revision"] = receipt["revision"].clone();
+        ans["board"] = rows[i]["key"].clone();
         ans["screen_peak_k"] = rows[i]["peak_k"].clone();
         ans["final_rise_k"] = rows[i]["final_rise_k"].clone();
         ans["copper"] = rows[i]["copper"].clone();
         ans["dielectric"] = rows[i]["dielectric"].clone();
+        full["stack_search"] = evidence.clone();
+    }
+    if r.detail {
+        ans["evidence"] = evidence;
+    }
+    Ok((ans, pick.map(|_| Proposal { req, full })))
+}
+
+pub(in crate::hdi) fn run(q: &Value, out: Option<&Path>) -> V {
+    let start = Instant::now();
+    if let Some(path) = out {
+        require(
+            !path.exists(),
+            "new stack search package directory required",
+        )?;
+    }
+    let (mut ans, proposal) = search(q)?;
+    if let Some(Proposal { req, mut full }) = proposal {
+        let (receipt, files, artwork, _) = compose(&req, &full)?;
+        require(receipt["board"] == ans["board"], "stack package key")?;
+        ans["revision"] = receipt["revision"].clone();
         if let Some(folder) = out {
             cam::write(folder, files)?;
             cam::write(&folder.join("cam"), artwork)?;
@@ -365,13 +378,10 @@ pub(in crate::hdi) fn run(q: &Value, out: Option<&Path>) -> V {
                 .map_err(|e| format!("E_PACKAGE {e}"))?;
             ans["written"] = json!(true);
         }
-        if r.detail {
+        if q["detail"] == true {
             ans["design"] = full["design"].take();
             ans["review"] = full["review"].take();
         }
-    }
-    if r.detail {
-        ans["evidence"] = evidence;
     }
     ans["elapsed_us"] = json!(start.elapsed().as_micros());
     Ok(ans)

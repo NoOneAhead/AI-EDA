@@ -1,0 +1,1 @@
+{"receipt":"cold/initial/package/receipt.json","electrical":"erc/electrical.json","fabrication":"fab/fabrication.json","fixture":"fixture.json","process":"process.json","supply":"dc.json","clock":"clock/contract.json","limits":"limits.json","modes":"modes.json","duty":"duty.json","cold":"cold/cold.json","edit":"branch/summary.json","heat":"heat/summary.json"}

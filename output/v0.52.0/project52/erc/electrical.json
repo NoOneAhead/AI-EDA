@@ -1,0 +1,2292 @@
+{
+  "key": "4514ec319e68a6bf65e07ff743acf3a65f37b954262c56eee584757f521d01ed",
+  "m02": {
+    "erc": true,
+    "network": {
+      "terminals": 136,
+      "net_count": 21,
+      "nc": [
+        "J2.6",
+        "U1.4",
+        "U2.11",
+        "U2.14",
+        "U2.15",
+        "U2.16",
+        "U2.17",
+        "U2.18",
+        "U2.19",
+        "U2.2",
+        "U2.25",
+        "U2.26",
+        "U2.27",
+        "U2.28",
+        "U2.29",
+        "U2.3",
+        "U2.32",
+        "U2.33",
+        "U2.38",
+        "U2.39",
+        "U2.4",
+        "U2.40",
+        "U2.41",
+        "U2.42",
+        "U2.43",
+        "U2.45",
+        "U2.46",
+        "U3.4"
+      ],
+      "roles": {
+        "C1.1": "passive",
+        "C1.2": "passive",
+        "C10.1": "passive",
+        "C10.2": "passive",
+        "C11.1": "passive",
+        "C11.2": "passive",
+        "C12.1": "passive",
+        "C12.2": "passive",
+        "C2.1": "passive",
+        "C2.2": "passive",
+        "C3.1": "passive",
+        "C3.2": "passive",
+        "C4.1": "passive",
+        "C4.2": "passive",
+        "C5.1": "passive",
+        "C5.2": "passive",
+        "C6.1": "passive",
+        "C6.2": "passive",
+        "C7.1": "passive",
+        "C7.2": "passive",
+        "C8.1": "passive",
+        "C8.2": "passive",
+        "C9.1": "passive",
+        "C9.2": "passive",
+        "D1.1": "passive",
+        "D1.2": "passive",
+        "J1.1": "source",
+        "J1.2": "source",
+        "J1.3": "power",
+        "J1.4": "ground",
+        "J2.1": "passive",
+        "J2.2": "passive",
+        "J2.3": "passive",
+        "J2.4": "output",
+        "J2.5": "passive",
+        "J2.6": "unused",
+        "J3.1": "passive",
+        "J3.2": "passive",
+        "J3.3": "passive",
+        "J3.4": "passive",
+        "J4.1": "passive",
+        "J4.2": "passive",
+        "J4.3": "input",
+        "J4.4": "output",
+        "J5.1": "passive",
+        "J5.2": "passive",
+        "J5.3": "input",
+        "J5.4": "output",
+        "R1.1": "passive",
+        "R1.2": "passive",
+        "R2.1": "passive",
+        "R2.2": "passive",
+        "R3.1": "passive",
+        "R3.2": "passive",
+        "R4.1": "passive",
+        "R4.2": "passive",
+        "R5.1": "passive",
+        "R5.2": "passive",
+        "R6.1": "passive",
+        "R6.2": "passive",
+        "S1.1": "passive",
+        "S1.2": "passive",
+        "S2.1": "passive",
+        "S2.2": "passive",
+        "U1.1": "power",
+        "U1.2": "ground",
+        "U1.3": "input",
+        "U1.4": "nc",
+        "U1.5": "source",
+        "U2.1": "power",
+        "U2.2": "unused",
+        "U2.3": "unused",
+        "U2.4": "unused",
+        "U2.5": "signal",
+        "U2.6": "signal",
+        "U2.7": "signal",
+        "U2.8": "ground",
+        "U2.9": "power",
+        "U2.10": "output",
+        "U2.11": "unused",
+        "U2.12": "output",
+        "U2.13": "input",
+        "U2.14": "unused",
+        "U2.15": "unused",
+        "U2.16": "unused",
+        "U2.17": "unused",
+        "U2.18": "unused",
+        "U2.19": "unused",
+        "U2.20": "input",
+        "U2.21": "signal",
+        "U2.22": "signal",
+        "U2.23": "ground",
+        "U2.24": "power",
+        "U2.25": "unused",
+        "U2.26": "unused",
+        "U2.27": "unused",
+        "U2.28": "unused",
+        "U2.29": "unused",
+        "U2.30": "output",
+        "U2.31": "input",
+        "U2.32": "unused",
+        "U2.33": "unused",
+        "U2.34": "signal",
+        "U2.35": "ground",
+        "U2.36": "power",
+        "U2.37": "input",
+        "U2.38": "unused",
+        "U2.39": "unused",
+        "U2.40": "unused",
+        "U2.41": "unused",
+        "U2.42": "unused",
+        "U2.43": "unused",
+        "U2.44": "input",
+        "U2.45": "unused",
+        "U2.46": "unused",
+        "U2.47": "ground",
+        "U2.48": "power",
+        "Y1.1": "passive",
+        "Y1.2": "passive",
+        "R7.1": "passive",
+        "R7.2": "passive",
+        "U3.1": "power",
+        "U3.2": "ground",
+        "U3.3": "input",
+        "U3.4": "nc",
+        "U3.5": "source",
+        "C13.1": "passive",
+        "C13.2": "passive",
+        "C14.1": "passive",
+        "C14.2": "passive",
+        "R8.1": "passive",
+        "R8.2": "passive",
+        "R9.1": "passive",
+        "R9.2": "passive",
+        "R10.1": "passive",
+        "R10.2": "passive"
+      },
+      "nets": {
+        "VIN": [
+          [
+            "C1.1",
+            "A",
+            "passive"
+          ],
+          [
+            "J1.1",
+            "P1",
+            "source"
+          ],
+          [
+            "U1.1",
+            "IN",
+            "power"
+          ],
+          [
+            "U1.3",
+            "EN",
+            "input"
+          ],
+          [
+            "U3.1",
+            "IN",
+            "power"
+          ],
+          [
+            "U3.3",
+            "EN",
+            "input"
+          ],
+          [
+            "C13.1",
+            "A",
+            "passive"
+          ]
+        ],
+        "GND": [
+          [
+            "C1.2",
+            "B",
+            "passive"
+          ],
+          [
+            "C10.2",
+            "B",
+            "passive"
+          ],
+          [
+            "C11.2",
+            "B",
+            "passive"
+          ],
+          [
+            "C12.2",
+            "B",
+            "passive"
+          ],
+          [
+            "C2.2",
+            "B",
+            "passive"
+          ],
+          [
+            "C3.2",
+            "B",
+            "passive"
+          ],
+          [
+            "C4.2",
+            "B",
+            "passive"
+          ],
+          [
+            "C5.2",
+            "B",
+            "passive"
+          ],
+          [
+            "C6.2",
+            "B",
+            "passive"
+          ],
+          [
+            "C7.2",
+            "B",
+            "passive"
+          ],
+          [
+            "C8.2",
+            "B",
+            "passive"
+          ],
+          [
+            "C9.2",
+            "B",
+            "passive"
+          ],
+          [
+            "J1.2",
+            "P2",
+            "source"
+          ],
+          [
+            "J1.4",
+            "P4",
+            "ground"
+          ],
+          [
+            "J2.2",
+            "P2",
+            "passive"
+          ],
+          [
+            "J3.2",
+            "P2",
+            "passive"
+          ],
+          [
+            "J4.2",
+            "P2",
+            "passive"
+          ],
+          [
+            "J5.2",
+            "P2",
+            "passive"
+          ],
+          [
+            "R1.2",
+            "B",
+            "passive"
+          ],
+          [
+            "R2.2",
+            "B",
+            "passive"
+          ],
+          [
+            "S1.2",
+            "B",
+            "passive"
+          ],
+          [
+            "U1.2",
+            "GND",
+            "ground"
+          ],
+          [
+            "U2.8",
+            "VSSA",
+            "ground"
+          ],
+          [
+            "U2.23",
+            "VSS_1",
+            "ground"
+          ],
+          [
+            "U2.35",
+            "VSS_2",
+            "ground"
+          ],
+          [
+            "U2.47",
+            "VSS_3",
+            "ground"
+          ],
+          [
+            "R7.2",
+            "B",
+            "passive"
+          ],
+          [
+            "U3.2",
+            "GND",
+            "ground"
+          ],
+          [
+            "C13.2",
+            "B",
+            "passive"
+          ],
+          [
+            "C14.2",
+            "B",
+            "passive"
+          ],
+          [
+            "R8.2",
+            "B",
+            "passive"
+          ]
+        ],
+        "NRST": [
+          [
+            "C10.1",
+            "A",
+            "passive"
+          ],
+          [
+            "J2.5",
+            "P5",
+            "passive"
+          ],
+          [
+            "R3.2",
+            "B",
+            "passive"
+          ],
+          [
+            "U2.7",
+            "NRST",
+            "signal"
+          ],
+          [
+            "R9.2",
+            "B",
+            "passive"
+          ]
+        ],
+        "OSCIN": [
+          [
+            "C11.1",
+            "A",
+            "passive"
+          ],
+          [
+            "U2.5",
+            "PD0",
+            "signal"
+          ],
+          [
+            "Y1.1",
+            "X1",
+            "passive"
+          ]
+        ],
+        "OSCOUT": [
+          [
+            "C12.1",
+            "A",
+            "passive"
+          ],
+          [
+            "U2.6",
+            "PD1",
+            "signal"
+          ],
+          [
+            "Y1.2",
+            "X2",
+            "passive"
+          ]
+        ],
+        "VCC": [
+          [
+            "C2.1",
+            "A",
+            "passive"
+          ],
+          [
+            "C3.1",
+            "A",
+            "passive"
+          ],
+          [
+            "C4.1",
+            "A",
+            "passive"
+          ],
+          [
+            "C5.1",
+            "A",
+            "passive"
+          ],
+          [
+            "C6.1",
+            "A",
+            "passive"
+          ],
+          [
+            "C7.1",
+            "A",
+            "passive"
+          ],
+          [
+            "C8.1",
+            "A",
+            "passive"
+          ],
+          [
+            "C9.1",
+            "A",
+            "passive"
+          ],
+          [
+            "J2.1",
+            "P1",
+            "passive"
+          ],
+          [
+            "J3.1",
+            "P1",
+            "passive"
+          ],
+          [
+            "J4.1",
+            "P1",
+            "passive"
+          ],
+          [
+            "J5.1",
+            "P1",
+            "passive"
+          ],
+          [
+            "R3.1",
+            "A",
+            "passive"
+          ],
+          [
+            "R4.1",
+            "A",
+            "passive"
+          ],
+          [
+            "R5.1",
+            "A",
+            "passive"
+          ],
+          [
+            "R6.1",
+            "A",
+            "passive"
+          ],
+          [
+            "S2.1",
+            "A",
+            "passive"
+          ],
+          [
+            "U1.5",
+            "OUT",
+            "source"
+          ],
+          [
+            "U2.1",
+            "VBAT",
+            "power"
+          ],
+          [
+            "U2.9",
+            "VDDA",
+            "power"
+          ],
+          [
+            "U2.24",
+            "VDD_1",
+            "power"
+          ],
+          [
+            "U2.36",
+            "VDD_2",
+            "power"
+          ],
+          [
+            "U2.48",
+            "VDD_3",
+            "power"
+          ],
+          [
+            "R7.1",
+            "A",
+            "passive"
+          ]
+        ],
+        "STATUS_N": [
+          [
+            "D1.1",
+            "K",
+            "passive"
+          ],
+          [
+            "U2.10",
+            "PA0",
+            "output"
+          ]
+        ],
+        "LIGHT": [
+          [
+            "D1.2",
+            "A",
+            "passive"
+          ],
+          [
+            "R6.2",
+            "B",
+            "passive"
+          ]
+        ],
+        "VEXT": [
+          [
+            "J1.3",
+            "P3",
+            "power"
+          ],
+          [
+            "U3.5",
+            "OUT",
+            "source"
+          ],
+          [
+            "C14.1",
+            "A",
+            "passive"
+          ],
+          [
+            "R8.1",
+            "A",
+            "passive"
+          ]
+        ],
+        "DEBUG_SWDIO": [
+          [
+            "J2.3",
+            "P3",
+            "passive"
+          ],
+          [
+            "U2.34",
+            "PA13",
+            "signal"
+          ]
+        ],
+        "DEBUG_SWCLK": [
+          [
+            "J2.4",
+            "P4",
+            "output"
+          ],
+          [
+            "U2.37",
+            "PA14",
+            "input"
+          ]
+        ],
+        "I2C1_SCL": [
+          [
+            "J3.3",
+            "P3",
+            "passive"
+          ],
+          [
+            "R4.2",
+            "B",
+            "passive"
+          ],
+          [
+            "U2.21",
+            "PB10",
+            "signal"
+          ]
+        ],
+        "I2C1_SDA": [
+          [
+            "J3.4",
+            "P4",
+            "passive"
+          ],
+          [
+            "R5.2",
+            "B",
+            "passive"
+          ],
+          [
+            "U2.22",
+            "PB11",
+            "signal"
+          ]
+        ],
+        "UART1_TX": [
+          [
+            "J4.3",
+            "P3",
+            "input"
+          ],
+          [
+            "U2.12",
+            "PA2",
+            "output"
+          ]
+        ],
+        "UART1_RX": [
+          [
+            "J4.4",
+            "P4",
+            "output"
+          ],
+          [
+            "U2.13",
+            "PA3",
+            "input"
+          ]
+        ],
+        "UART2_TX": [
+          [
+            "J5.3",
+            "P3",
+            "input"
+          ],
+          [
+            "U2.30",
+            "PA9",
+            "output"
+          ]
+        ],
+        "UART2_RX": [
+          [
+            "J5.4",
+            "P4",
+            "output"
+          ],
+          [
+            "U2.31",
+            "PA10",
+            "input"
+          ]
+        ],
+        "BOOT0": [
+          [
+            "R1.1",
+            "A",
+            "passive"
+          ],
+          [
+            "U2.44",
+            "BOOT0",
+            "input"
+          ],
+          [
+            "R10.2",
+            "B",
+            "passive"
+          ]
+        ],
+        "BOOT1": [
+          [
+            "R2.1",
+            "A",
+            "passive"
+          ],
+          [
+            "U2.20",
+            "PB2",
+            "input"
+          ]
+        ],
+        "NRST_SW": [
+          [
+            "S1.1",
+            "A",
+            "passive"
+          ],
+          [
+            "R9.1",
+            "A",
+            "passive"
+          ]
+        ],
+        "BOOT0_SW": [
+          [
+            "S2.2",
+            "B",
+            "passive"
+          ],
+          [
+            "R10.1",
+            "A",
+            "passive"
+          ]
+        ]
+      },
+      "mux": {
+        "DEBUG": {
+          "pads": [
+            "PA13",
+            "PA14"
+          ],
+          "peripheral": "SWD"
+        },
+        "UART1": {
+          "pads": [
+            "PA2",
+            "PA3"
+          ],
+          "peripheral": "USART2"
+        },
+        "UART2": {
+          "pads": [
+            "PA9",
+            "PA10"
+          ],
+          "peripheral": "USART1"
+        },
+        "I2C1": {
+          "pads": [
+            "PB10",
+            "PB11"
+          ],
+          "peripheral": "I2C2"
+        }
+      },
+      "drivers": {
+        "VIN": [
+          "J1.1"
+        ],
+        "GND": [
+          "J1.2"
+        ],
+        "DEBUG_SWCLK": [
+          "J2.4"
+        ],
+        "UART1_RX": [
+          "J4.4"
+        ],
+        "UART2_RX": [
+          "J5.4"
+        ],
+        "VCC": [
+          "U1.5"
+        ],
+        "STATUS_N": [
+          "U2.10"
+        ],
+        "UART1_TX": [
+          "U2.12"
+        ],
+        "UART2_TX": [
+          "U2.30"
+        ],
+        "VEXT": [
+          "U3.5"
+        ]
+      },
+      "required_modes": {
+        "I2C1_SCL": "open drain",
+        "I2C1_SDA": "open drain",
+        "DEBUG_SWDIO": "bidirectional with turnaround",
+        "DEBUG_SWCLK": "external push-pull",
+        "STATUS_N": "sink, active low",
+        "NRST": "open-drain debugger, no driven high",
+        "BOOT1": "PB2 input at boot"
+      },
+      "centerline_connectivity": {
+        "BOOT0": {
+          "terminals": 3,
+          "disconnected": [],
+          "ideal_plane": false,
+          "trace_um": 14065.863991822649,
+          "vias": 0
+        },
+        "BOOT0_SW": {
+          "terminals": 2,
+          "disconnected": [],
+          "ideal_plane": false,
+          "trace_um": 3707.7164466275353,
+          "vias": 0
+        },
+        "BOOT1": {
+          "terminals": 2,
+          "disconnected": [],
+          "ideal_plane": false,
+          "trace_um": 13516.77848998413,
+          "vias": 2
+        },
+        "DEBUG_SWCLK": {
+          "terminals": 2,
+          "disconnected": [],
+          "ideal_plane": false,
+          "trace_um": 30509.49852598665,
+          "vias": 1
+        },
+        "DEBUG_SWDIO": {
+          "terminals": 2,
+          "disconnected": [],
+          "ideal_plane": false,
+          "trace_um": 30751.20812729281,
+          "vias": 1
+        },
+        "GND": {
+          "terminals": 31,
+          "disconnected": [],
+          "ideal_plane": true,
+          "trace_um": 28008.883476483184,
+          "vias": 25
+        },
+        "I2C1_SCL": {
+          "terminals": 3,
+          "disconnected": [],
+          "ideal_plane": false,
+          "trace_um": 21926.667017101197,
+          "vias": 0
+        },
+        "I2C1_SDA": {
+          "terminals": 3,
+          "disconnected": [],
+          "ideal_plane": false,
+          "trace_um": 32628.56997824492,
+          "vias": 2
+        },
+        "LIGHT": {
+          "terminals": 2,
+          "disconnected": [],
+          "ideal_plane": false,
+          "trace_um": 2000.0,
+          "vias": 0
+        },
+        "NRST": {
+          "terminals": 5,
+          "disconnected": [],
+          "ideal_plane": false,
+          "trace_um": 30573.882733099286,
+          "vias": 3
+        },
+        "NRST_SW": {
+          "terminals": 2,
+          "disconnected": [],
+          "ideal_plane": false,
+          "trace_um": 2000.0,
+          "vias": 0
+        },
+        "OSCIN": {
+          "terminals": 3,
+          "disconnected": [],
+          "ideal_plane": false,
+          "trace_um": 7383.452377915607,
+          "vias": 0
+        },
+        "OSCOUT": {
+          "terminals": 3,
+          "disconnected": [],
+          "ideal_plane": false,
+          "trace_um": 9386.269837220809,
+          "vias": 0
+        },
+        "STATUS_N": {
+          "terminals": 2,
+          "disconnected": [],
+          "ideal_plane": false,
+          "trace_um": 12494.238815542512,
+          "vias": 2
+        },
+        "UART1_RX": {
+          "terminals": 2,
+          "disconnected": [],
+          "ideal_plane": false,
+          "trace_um": 19875.676759431466,
+          "vias": 2
+        },
+        "UART1_TX": {
+          "terminals": 2,
+          "disconnected": [],
+          "ideal_plane": false,
+          "trace_um": 18309.81276760882,
+          "vias": 1
+        },
+        "UART2_RX": {
+          "terminals": 2,
+          "disconnected": [],
+          "ideal_plane": false,
+          "trace_um": 14769.812767608817,
+          "vias": 1
+        },
+        "UART2_TX": {
+          "terminals": 2,
+          "disconnected": [],
+          "ideal_plane": false,
+          "trace_um": 16638.239892355006,
+          "vias": 1
+        },
+        "VCC": {
+          "terminals": 24,
+          "disconnected": [],
+          "ideal_plane": true,
+          "trace_um": 35119.8484809835,
+          "vias": 14
+        },
+        "VEXT": {
+          "terminals": 4,
+          "disconnected": [],
+          "ideal_plane": false,
+          "trace_um": 22079.23194471223,
+          "vias": 3
+        },
+        "VIN": {
+          "terminals": 7,
+          "disconnected": [],
+          "ideal_plane": false,
+          "trace_um": 33569.633457351505,
+          "vias": 0
+        }
+      }
+    },
+    "ratings": {
+      "parts": {
+        "C1": {
+          "mpn": "C2012X7R1E475K125AB",
+          "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1E475K125AB",
+          "conditions": {
+            "rated_v": 25,
+            "applied_upper_v": 5.25,
+            "nominal_uf": 4.7
+          }
+        },
+        "C10": {
+          "mpn": "C2012X7R2A104K125AA",
+          "source": "catalog:C2012X7R2A104K125AA SHA256 fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+          "conditions": {
+            "rated_v": 100,
+            "applied_upper_v": 3.399,
+            "nominal_uf": 0.1
+          }
+        },
+        "C11": {
+          "mpn": "C0805C150F5GACTU",
+          "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C150F5GACTU",
+          "conditions": {
+            "rated_v": 50,
+            "applied_upper_v": 3.399,
+            "nominal_uf": 1.4999999999999999e-05
+          }
+        },
+        "C12": {
+          "mpn": "C0805C150F5GACTU",
+          "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C150F5GACTU",
+          "conditions": {
+            "rated_v": 50,
+            "applied_upper_v": 3.399,
+            "nominal_uf": 1.4999999999999999e-05
+          }
+        },
+        "C2": {
+          "mpn": "C2012X7R1E475K125AB",
+          "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1E475K125AB",
+          "conditions": {
+            "rated_v": 25,
+            "applied_upper_v": 3.399,
+            "nominal_uf": 4.7
+          }
+        },
+        "C3": {
+          "mpn": "C2012X7R2A104K125AA",
+          "source": "catalog:C2012X7R2A104K125AA SHA256 fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+          "conditions": {
+            "rated_v": 100,
+            "applied_upper_v": 3.399,
+            "nominal_uf": 0.1
+          }
+        },
+        "C4": {
+          "mpn": "C2012X7R2A104K125AA",
+          "source": "catalog:C2012X7R2A104K125AA SHA256 fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+          "conditions": {
+            "rated_v": 100,
+            "applied_upper_v": 3.399,
+            "nominal_uf": 0.1
+          }
+        },
+        "C5": {
+          "mpn": "C2012X7R2A104K125AA",
+          "source": "catalog:C2012X7R2A104K125AA SHA256 fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+          "conditions": {
+            "rated_v": 100,
+            "applied_upper_v": 3.399,
+            "nominal_uf": 0.1
+          }
+        },
+        "C6": {
+          "mpn": "C1005X7R1H103K050BB",
+          "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C1005X7R1H103K050BB",
+          "conditions": {
+            "rated_v": 50,
+            "applied_upper_v": 3.399,
+            "nominal_uf": 0.01
+          }
+        },
+        "C7": {
+          "mpn": "C2012X7R2A104K125AA",
+          "source": "catalog:C2012X7R2A104K125AA SHA256 fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+          "conditions": {
+            "rated_v": 100,
+            "applied_upper_v": 3.399,
+            "nominal_uf": 0.1
+          }
+        },
+        "C8": {
+          "mpn": "C2012X7R1E105K125AB",
+          "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1E105K125AB",
+          "conditions": {
+            "rated_v": 25,
+            "applied_upper_v": 3.399,
+            "nominal_uf": 1.0
+          }
+        },
+        "C9": {
+          "mpn": "C2012X7R1E475K125AB",
+          "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1E475K125AB",
+          "conditions": {
+            "rated_v": 25,
+            "applied_upper_v": 3.399,
+            "nominal_uf": 4.7
+          }
+        },
+        "D1": {
+          "mpn": "APT2012SRCPRV",
+          "source": "catalog:APT2012SRCPRV SHA256 2ecd4f61761345a1ef2802bf1a6b2e1290d684ce9185ecab27edd5d3ff78a4bb",
+          "conditions": {
+            "absolute_ma_25c": 30,
+            "absolute_mw_25c": 75,
+            "reverse_max_v": 5,
+            "temp_c": [
+              -40,
+              85
+            ],
+            "VF_max_20ma_25c": 2.5
+          }
+        },
+        "J1": {
+          "mpn": "TSW-102-07-G-D",
+          "source": "catalog:TSW-102-07-G-D SHA256 5138deb2ef4ddfca37e1526c4c701113dcae2e6c59755d6cf514823726203aee",
+          "conditions": {
+            "mated_ssw_a_per_pin_ref": 5.7,
+            "ref_powered_positions": 2,
+            "requires": "actual mating pair and simultaneous contact derating"
+          }
+        },
+        "J2": {
+          "mpn": "TSW-103-07-G-D",
+          "source": "catalog:TSW-103-07-G-D SHA256 7ef858ea86beb79ff9fe9dd36f509dcb24853bf50fa76ea2d76c9b1a54baf5b0",
+          "conditions": {
+            "mated_ssw_a_per_pin_ref": 5.7,
+            "ref_powered_positions": 2,
+            "requires": "actual mating pair and simultaneous contact derating"
+          }
+        },
+        "J3": {
+          "mpn": "TSW-102-07-G-D",
+          "source": "catalog:TSW-102-07-G-D SHA256 5138deb2ef4ddfca37e1526c4c701113dcae2e6c59755d6cf514823726203aee",
+          "conditions": {
+            "mated_ssw_a_per_pin_ref": 5.7,
+            "ref_powered_positions": 2,
+            "requires": "actual mating pair and simultaneous contact derating"
+          }
+        },
+        "J4": {
+          "mpn": "TSW-102-07-G-D",
+          "source": "catalog:TSW-102-07-G-D SHA256 5138deb2ef4ddfca37e1526c4c701113dcae2e6c59755d6cf514823726203aee",
+          "conditions": {
+            "mated_ssw_a_per_pin_ref": 5.7,
+            "ref_powered_positions": 2,
+            "requires": "actual mating pair and simultaneous contact derating"
+          }
+        },
+        "J5": {
+          "mpn": "TSW-102-07-G-D",
+          "source": "catalog:TSW-102-07-G-D SHA256 5138deb2ef4ddfca37e1526c4c701113dcae2e6c59755d6cf514823726203aee",
+          "conditions": {
+            "mated_ssw_a_per_pin_ref": 5.7,
+            "ref_powered_positions": 2,
+            "requires": "actual mating pair and simultaneous contact derating"
+          }
+        },
+        "R1": {
+          "mpn": "CRCW08052K20FKEA",
+          "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+          "conditions": {
+            "ohm": [
+              2166.021,
+              2234.221
+            ],
+            "power_upper_mw": 5.33383609854198,
+            "rated_mw_at_70": 125,
+            "rated_v": 150
+          }
+        },
+        "R2": {
+          "mpn": "CRCW080510K0FKEA",
+          "source": "catalog:CRCW080510K0FKEA SHA256 9738aeb46aea45603a95737652121eeba4c5a0b1ef9331e618ae2b29a3eaea40",
+          "conditions": {
+            "ohm": [
+              9845.550000000001,
+              10155.550000000001
+            ],
+            "power_upper_mw": 1.1734439416792355,
+            "rated_mw_at_70": 125,
+            "rated_v": 150
+          }
+        },
+        "R3": {
+          "mpn": "CRCW08052K20FKEA",
+          "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+          "conditions": {
+            "ohm": [
+              2166.021,
+              2234.221
+            ],
+            "power_upper_mw": 5.33383609854198,
+            "rated_mw_at_70": 125,
+            "rated_v": 150
+          }
+        },
+        "R4": {
+          "mpn": "CRCW08051K80FKEA",
+          "source": "catalog:CRCW08051K80FKEA SHA256 c0802eeb4a7bf6d88bdc258f24cb44e930259b0bf9b09d7ea0eba9ca49bc5efc",
+          "conditions": {
+            "ohm": [
+              1772.199,
+              1827.999
+            ],
+            "power_upper_mw": 6.519133009329087,
+            "rated_mw_at_70": 125,
+            "rated_v": 150
+          }
+        },
+        "R5": {
+          "mpn": "CRCW08051K80FKEA",
+          "source": "catalog:CRCW08051K80FKEA SHA256 c0802eeb4a7bf6d88bdc258f24cb44e930259b0bf9b09d7ea0eba9ca49bc5efc",
+          "conditions": {
+            "ohm": [
+              1772.199,
+              1827.999
+            ],
+            "power_upper_mw": 6.519133009329087,
+            "rated_mw_at_70": 125,
+            "rated_v": 150
+          }
+        },
+        "R6": {
+          "mpn": "CRCW08051K80FKEA",
+          "source": "catalog:CRCW08051K80FKEA SHA256 c0802eeb4a7bf6d88bdc258f24cb44e930259b0bf9b09d7ea0eba9ca49bc5efc",
+          "conditions": {
+            "ohm": [
+              1772.199,
+              1827.999
+            ],
+            "power_upper_mw": 6.519133009329087,
+            "rated_mw_at_70": 125,
+            "rated_v": 150
+          }
+        },
+        "S1": {
+          "mpn": "B3U-1000P",
+          "source": "catalog:B3U-1000P SHA256 4871f5c594525b8201b5704540dc60be45bd766e7f8710b8d5db5459306731c0",
+          "conditions": {
+            "rated_ma": [
+              1,
+              50
+            ],
+            "rated_v": [
+              3,
+              12
+            ],
+            "ref_load_ua": 10,
+            "ref_load_v": 1,
+            "temp_c": [
+              -25,
+              70
+            ],
+            "initial_max_ohm": 0.1,
+            "bounce_ms_max": 5
+          }
+        },
+        "S2": {
+          "mpn": "B3U-1000P",
+          "source": "catalog:B3U-1000P SHA256 4871f5c594525b8201b5704540dc60be45bd766e7f8710b8d5db5459306731c0",
+          "conditions": {
+            "rated_ma": [
+              1,
+              50
+            ],
+            "rated_v": [
+              3,
+              12
+            ],
+            "ref_load_ua": 10,
+            "ref_load_v": 1,
+            "temp_c": [
+              -25,
+              70
+            ],
+            "initial_max_ohm": 0.1,
+            "bounce_ms_max": 5
+          }
+        },
+        "U1": {
+          "mpn": "TPS7A2033PDBVR",
+          "source": "https://www.ti.com/lit/ds/symlink/tps7a20.pdf",
+          "conditions": {
+            "vin_v": [
+              1.6,
+              6
+            ],
+            "nominal_v": 3.3,
+            "rated_ma": 300,
+            "en_tied_high": true,
+            "operating_point": "see M03/M04"
+          }
+        },
+        "U2": {
+          "mpn": "STM32F103C8T6",
+          "source": "catalog:STM32F103C8T6 SHA256 357348162056e20443acbdb54ef93fcc37068e1cf75c57e61836e585d747e4f9",
+          "conditions": {
+            "flash_kib": 64,
+            "sram_kib": 20,
+            "core_bits": 32,
+            "vdd_v": [
+              2,
+              3.6
+            ],
+            "vbat_v": [
+              1.8,
+              3.6
+            ],
+            "vdda_with_adc_v": [
+              2.4,
+              3.6
+            ],
+            "pad_spread_abs_max_mv": 50,
+            "ivdd_ivss_absolute_ma": 150,
+            "io_absolute_ma": 25,
+            "io_operating_ma": 8,
+            "package_power_mw_at_85c": 363,
+            "temp_c": [
+              -40,
+              85
+            ]
+          }
+        },
+        "Y1": {
+          "mpn": "ABM7-8.000MHZ-D2Y-T",
+          "source": "https://abracon.com/parametric/crystals/ABM7-8.000MHZ-D2Y-T",
+          "conditions": {
+            "frequency_hz": 8000000,
+            "drive_check": "see M06"
+          }
+        },
+        "R7": {
+          "mpn": "CRCW08052K20FKEA",
+          "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+          "conditions": {
+            "ohm": [
+              2166.021,
+              2234.221
+            ],
+            "power_upper_mw": 5.33383609854198,
+            "rated_mw_at_70": 125,
+            "rated_v": 150
+          }
+        },
+        "U3": {
+          "mpn": "TPS7A2033PDBVR",
+          "source": "https://www.ti.com/lit/ds/symlink/tps7a20.pdf",
+          "conditions": {
+            "vin_v": [
+              1.6,
+              6
+            ],
+            "nominal_v": 3.3,
+            "rated_ma": 300,
+            "en_tied_high": true,
+            "operating_point": "see M03/M04"
+          }
+        },
+        "C13": {
+          "mpn": "C2012X7R1E475K125AB",
+          "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1E475K125AB",
+          "conditions": {
+            "rated_v": 25,
+            "applied_upper_v": 5.25,
+            "nominal_uf": 4.7
+          }
+        },
+        "C14": {
+          "mpn": "C2012X7R1E475K125AB",
+          "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1E475K125AB",
+          "conditions": {
+            "rated_v": 25,
+            "applied_upper_v": 3.399,
+            "nominal_uf": 4.7
+          }
+        },
+        "R8": {
+          "mpn": "CRCW08052K20FKEA",
+          "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+          "conditions": {
+            "ohm": [
+              2166.021,
+              2234.221
+            ],
+            "power_upper_mw": 5.33383609854198,
+            "rated_mw_at_70": 125,
+            "rated_v": 150
+          }
+        },
+        "R9": {
+          "mpn": "CRCW0805330RFKEA",
+          "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+          "conditions": {
+            "ohm": [
+              324.90315,
+              335.13315000000006
+            ],
+            "power_upper_mw": 35.558907323613205,
+            "rated_mw_at_70": 125,
+            "rated_v": 150
+          }
+        },
+        "R10": {
+          "mpn": "CRCW0805330RFKEA",
+          "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+          "conditions": {
+            "ohm": [
+              324.90315,
+              335.13315000000006
+            ],
+            "power_upper_mw": 35.558907323613205,
+            "rated_mw_at_70": 125,
+            "rated_v": 150
+          }
+        }
+      },
+      "shunts_a": {
+        "R7": [
+          0.001432714131681691,
+          0.0015692368633545104
+        ],
+        "R8": [
+          0.001432714131681691,
+          0.0015692368633545104
+        ]
+      },
+      "max_two_i2c_pullup_a": 0.0038359123326443586,
+      "scope": "Design limits and steady passive voltage screens; separate operating and absolute ratings; M03-M07 needed for supply, temperature, oscillator and bus operation."
+    },
+    "unresolved": [
+      {
+        "reference": "J1",
+        "mpn": "TSW-102-07-G-D",
+        "requires": "actual mating pair and simultaneous contact derating"
+      },
+      {
+        "reference": "J2",
+        "mpn": "TSW-103-07-G-D",
+        "requires": "actual mating pair and simultaneous contact derating"
+      },
+      {
+        "reference": "J3",
+        "mpn": "TSW-102-07-G-D",
+        "requires": "actual mating pair and simultaneous contact derating"
+      },
+      {
+        "reference": "J4",
+        "mpn": "TSW-102-07-G-D",
+        "requires": "actual mating pair and simultaneous contact derating"
+      },
+      {
+        "reference": "J5",
+        "mpn": "TSW-102-07-G-D",
+        "requires": "actual mating pair and simultaneous contact derating"
+      }
+    ],
+    "pad_spread": {
+      "rows": [
+        {
+          "index": 0,
+          "feed_span_mv": 0.001713364249553706,
+          "ground_span_mv": 0.019047172670844655,
+          "actual_v": {
+            "U2.9": 3.2504612650783495,
+            "U2.24": 3.2504623874529663,
+            "U2.36": 3.2504621029048253,
+            "U2.48": 3.2504429213583514
+          },
+          "sampled_ground_ma": 15.753868498966536,
+          "sampled_feed_ma": 10.0,
+          "closed_button_loads": [],
+          "regulated_load_a": 0.09889234222567557,
+          "port_copper_w": 0.00043257997406052494,
+          "residual_w": -5.421010862427522e-20,
+          "status": "within_sampled_limits"
+        },
+        {
+          "index": 1,
+          "feed_span_mv": 0.002045310961875657,
+          "ground_span_mv": 0.02271183373749015,
+          "actual_v": {
+            "U2.9": 3.2504538009058175,
+            "U2.24": 3.2504551373336055,
+            "U2.36": 3.250454802675603,
+            "U2.48": 3.2504319301711355
+          },
+          "sampled_ground_ma": 15.753868498966536,
+          "sampled_feed_ma": 10.0,
+          "closed_button_loads": [],
+          "regulated_load_a": 0.09889234222567557,
+          "port_copper_w": 0.0005161271134670113,
+          "residual_w": 0.0,
+          "status": "within_sampled_limits"
+        },
+        {
+          "index": 2,
+          "feed_span_mv": 0.00571876422236528,
+          "ground_span_mv": 0.03889376027425184,
+          "actual_v": {
+            "U2.9": 3.250361213944535,
+            "U2.24": 3.250365528047118,
+            "U2.36": 3.2503646714899457,
+            "U2.48": 3.250325175645893
+          },
+          "sampled_ground_ma": 41.853868498966534,
+          "sampled_feed_ma": 36.10000000000001,
+          "closed_button_loads": [],
+          "regulated_load_a": 0.12499234222567555,
+          "port_copper_w": 0.0007616789269567555,
+          "residual_w": 1.0842021724855044e-19,
+          "status": "within_sampled_limits"
+        },
+        {
+          "index": 3,
+          "feed_span_mv": 0.007697527515119873,
+          "ground_span_mv": 0.04768643208128444,
+          "actual_v": {
+            "U2.9": 3.2503108030830883,
+            "U2.24": 3.250316706034109,
+            "U2.36": 3.2503155772040837,
+            "U2.48": 3.2502670629051176
+          },
+          "sampled_ground_ma": 55.75386849896653,
+          "sampled_feed_ma": 50.0,
+          "closed_button_loads": [],
+          "regulated_load_a": 0.13889234222567554,
+          "port_copper_w": 0.0009238659708703166,
+          "residual_w": 1.0842021724855044e-19,
+          "status": "within_sampled_limits"
+        },
+        {
+          "index": 4,
+          "feed_span_mv": 0.0021310955735316384,
+          "ground_span_mv": 0.022783240717392517,
+          "actual_v": {
+            "U2.9": 3.2504476472218116,
+            "U2.24": 3.2504488342084383,
+            "U2.36": 3.250448558825908,
+            "U2.48": 3.250425332589924
+          },
+          "sampled_ground_ma": 15.753868498966536,
+          "sampled_feed_ma": 10.114966666666668,
+          "closed_button_loads": [
+            {
+              "sink": [
+                "R3.1",
+                "S1.2"
+              ],
+              "current_ma": 1.593320665404444,
+              "actual_v": 3.2504593529853625,
+              "feed_mv": 0.0439050717940803,
+              "return_mv": -0.0032580571569983856
+            },
+            {
+              "sink": [
+                "U2.48",
+                "S1.2"
+              ],
+              "current_ma": 0.11496666666666666,
+              "actual_v": 3.2504539550640805,
+              "feed_mv": 0.04930299307627502,
+              "return_mv": -0.0032580571569983856
+            },
+            {
+              "sink": [
+                "S2.1",
+                "R1.2"
+              ],
+              "current_ma": 1.593320665404444,
+              "actual_v": 3.250458497271256,
+              "feed_mv": 0.0394544306010866,
+              "return_mv": 0.002048298142741934
+            }
+          ],
+          "regulated_load_a": 0.10219395022315113,
+          "port_copper_w": 0.0005428346050834515,
+          "residual_w": 0.0,
+          "status": "within_sampled_limits"
+        }
+      ],
+      "scope": "Separately reported samples. VDD3 to reset switch is an additional feed, not the U2.48 to U2.47 terminal voltage. Absolute limits are not operating points. Does not close M03-M05 or unseen pin current splits."
+    }
+  },
+  "m08": {
+    "status": "PASS",
+    "control_paths": {
+      "temperature_c": 75,
+      "resistivity_ohm_um": 0.020966426,
+      "sections": {
+        "BOOT0": {
+          "trace_length_um": 14065.863991822649,
+          "trace_ohm": 0.056173504097259845,
+          "via_count": 0,
+          "barrel_ohm": 0.0
+        },
+        "BOOT0_SW": {
+          "trace_length_um": 3707.7164466275353,
+          "trace_ohm": 0.01480715476327603,
+          "via_count": 0,
+          "barrel_ohm": 0.0
+        },
+        "BOOT1": {
+          "trace_length_um": 13516.778489984132,
+          "trace_ohm": 0.053980673517836954,
+          "via_count": 2,
+          "barrel_ohm": 0.0010028768363783576
+        },
+        "NRST": {
+          "trace_length_um": 30573.882733099286,
+          "trace_ohm": 0.1221000094964198,
+          "via_count": 3,
+          "barrel_ohm": 0.0015043152545675363
+        },
+        "NRST_SW": {
+          "trace_length_um": 2000.0,
+          "trace_ohm": 0.007987209904761905,
+          "via_count": 0,
+          "barrel_ohm": 0.0
+        }
+      },
+      "branches_ohm": {
+        "NRST": 0.13159153465574924,
+        "BOOT0": 0.07098065886053588,
+        "BOOT1": 0.05498355035421531
+      },
+      "within_one_ohm": true,
+      "scope": "Actual trace widths and centerline lengths; full barrel depth once for each via. All signal branches counted even if unused. Excludes planes, pad spreading, etch tolerance and switch resistance."
+    },
+    "contact_corners": {
+      "nrst_corners": 256,
+      "boot_corners": 128,
+      "nrst_closed_max_v": 0.5281554667286672,
+      "nrst_released_min_v": 3.1988613436199227,
+      "boot0_asserted_min_v": 2.7273024536441293,
+      "boot0_deasserted_max_v": 0.052234221000000004,
+      "contact_nr_ma": [
+        1.272323998850164,
+        1.4716083987769348
+      ],
+      "contact_boot_ma": [
+        1.2249842227296674,
+        1.3854962307864727
+      ],
+      "current_floor_without_internal_ma": 1.2248534158253708,
+      "peak_ma": 10.615471102696295,
+      "pulse_max_mw": 36.61275983319952,
+      "series_rating_mw_if_body_75c": 117.6470588235294,
+      "rise_2v_worst_us": 231.44777055590347,
+      "rise_2v_no_internal_bound_us": 284.9811160577359,
+      "fall_08v_worst_us": 86.58101187073193,
+      "settle_with_bounce_ms": 5.086881011870732,
+      "scope": "Signed 50 mV reference stress, +/-1 uA attached leakage, 0..1 ohm signal and 0..0.1 ohm initial switch, no added NRST capacitive drive. Assumes internal pull as a resistor, external debugging open-drain only. Actual switch-side parasitics, contact life and bounce not qualified."
+    },
+    "scope": "Hardware topology and declared electrical design conditions only; excludes brightness minimum, firmware, test probe and contact reliability.",
+    "mux_hardware_compatible": true,
+    "serial": {
+      "ports": [
+        {
+          "logical": "UART1",
+          "peripheral": "USART2",
+          "pads": [
+            "PA2",
+            "PA3"
+          ],
+          "remap": 0,
+          "pclk_hz": 30000000.0,
+          "divider_16ths": 260,
+          "nominal_baud": 115384.61538461539,
+          "quantization": 0.0016025641025640969,
+          "local_limit": 0.001657652243589738,
+          "receiver_limit": 0.0333,
+          "remaining_tx_plus_line": 0.03164234775641026
+        },
+        {
+          "logical": "UART2",
+          "peripheral": "USART1",
+          "pads": [
+            "PA9",
+            "PA10"
+          ],
+          "remap": 0,
+          "pclk_hz": 30000000.0,
+          "divider_16ths": 260,
+          "nominal_baud": 115384.61538461539,
+          "quantization": 0.0016025641025640969,
+          "local_limit": 0.001657652243589738,
+          "receiver_limit": 0.0333,
+          "remaining_tx_plus_line": 0.03164234775641026
+        }
+      ],
+      "bus_peripheral": "I2C2",
+      "bus_pins": [
+        "PB10",
+        "PB11"
+      ],
+      "i2c1_remap": null,
+      "debug": "SWD enabled, PA13/PA14 remain reserved; J2.5 NRST",
+      "clock_tree": {
+        "bound": true,
+        "mode": "Linked HSE 8 MHz and declared PLL/PCLK profile; no loaded-frequency or I2C qualification.",
+        "pclk1_hz": 30000000.0,
+        "pclk2_hz": 30000000.0,
+        "pre": 2,
+        "multiplier": 15,
+        "ahb": 2,
+        "apb1": 1,
+        "apb2": 1
+      },
+      "condition": "HSE 8 MHz. Both USART async 115200 8N1 TX+RX; no CTS/RTS, no synchronous clock or CTS on PA0, no SPI/TIM3 outputs, PB5 and PB12 unused (ES096 sections 2.3.6-9), no exact character-length idle framing.",
+      "clock_assumption_ppm": 55,
+      "not_proven": [
+        "mounted oscillator frequency",
+        "partner clock tolerance and line asymmetry",
+        "USART parity/IDLE flag behavior (ES096 2.9)",
+        "operation of external debugger or firmware"
+      ],
+      "io": {
+        "supply_v": [
+          3.2009999999999996,
+          3.399
+        ],
+        "max_static_load_ma": 8,
+        "max_cap_pf": 50,
+        "vol_max_v": 0.4,
+        "voh_min_v": 2.8009999999999997,
+        "low_margin_v": 0.7203499999999997,
+        "high_margin_v": 0.5916499999999996,
+        "condition": "3.3 V CMOS same-ground peer of equivalent thresholds; apply those rail limits at each pin; no backfeed or RS232 levels"
+      }
+    },
+    "indicator": {
+      "pin": "U2.10 PA0",
+      "path": [
+        "VCC",
+        "R6",
+        "D1.2 A",
+        "D1.1 K",
+        "STATUS_N"
+      ],
+      "drive": "active-low",
+      "max_ma_even_short": 1.9179561663221794,
+      "at_25c_if_monotonic_min_ma": 0.10995629647499791,
+      "diode_max_mw": 1.6297832523322717,
+      "off_forward_drop_upper_v": 0.4,
+      "normal_25c": {
+        "vcc_v": 3.3,
+        "sink_v": 0.2,
+        "ohm": 1800,
+        "vf_v": 1.6646264107422357,
+        "current_ma": 0.7974297718098691,
+        "typical_mcd": 1.1961446577148036,
+        "residual_v": 2.220446049250313e-16
+      },
+      "conditional_25c": [
+        {
+          "vcc_v": 3.2009999999999996,
+          "sink_v": 0,
+          "ohm": 1772.199,
+          "vf_v": 1.671882651185181,
+          "current_ma": 0.8628361424506045,
+          "typical_mcd": 1.2942542136759068,
+          "residual_v": 2.220446049250313e-16
+        },
+        {
+          "vcc_v": 3.2009999999999996,
+          "sink_v": 0,
+          "ohm": 1827.999,
+          "vf_v": 1.670923585001882,
+          "current_ma": 0.8370225667509216,
+          "typical_mcd": 1.2555338501263822,
+          "residual_v": 2.220446049250313e-16
+        },
+        {
+          "vcc_v": 3.2009999999999996,
+          "sink_v": 0.4,
+          "ohm": 1772.199,
+          "vf_v": 1.6617546822074578,
+          "current_ma": 0.6428427720546857,
+          "typical_mcd": 0.9642641580820284,
+          "residual_v": 0.0
+        },
+        {
+          "vcc_v": 3.2009999999999996,
+          "sink_v": 0.4,
+          "ohm": 1827.999,
+          "vf_v": 1.661393819299503,
+          "current_ma": 0.6234172889046965,
+          "typical_mcd": 0.9351259333570447,
+          "residual_v": 2.220446049250313e-16
+        },
+        {
+          "vcc_v": 3.399,
+          "sink_v": 0,
+          "ohm": 1772.199,
+          "vf_v": 1.6759484173962174,
+          "current_ma": 0.9722675515581393,
+          "typical_mcd": 1.458401327337209,
+          "residual_v": 2.220446049250313e-16
+        },
+        {
+          "vcc_v": 3.399,
+          "sink_v": 0,
+          "ohm": 1827.999,
+          "vf_v": 1.6748677151818083,
+          "current_ma": 0.943180102843706,
+          "typical_mcd": 1.414770154265559,
+          "residual_v": 0.0
+        },
+        {
+          "vcc_v": 3.399,
+          "sink_v": 0.4,
+          "ohm": 1772.199,
+          "vf_v": 1.6638086536148615,
+          "current_ma": 0.7534093780580728,
+          "typical_mcd": 1.1301140670871093,
+          "residual_v": 4.440892098500626e-16
+        },
+        {
+          "vcc_v": 3.399,
+          "sink_v": 0.4,
+          "ohm": 1827.999,
+          "vf_v": 1.6633857236063658,
+          "current_ma": 0.7306427828426787,
+          "typical_mcd": 1.095964174264018,
+          "residual_v": 4.440892098500626e-16
+        }
+      ],
+      "card_sha256": "3cb87e0dfdcc436b950737ea485042280565d74b0761d0d4afbd1df9df9693e3",
+      "ordinate_halfstep_ma": 0.13440860215053768,
+      "interpretation": "p3 I-V curve and relative-intensity fit. Nominal 0.2 V sink is an assumed midpoint. Optical values are scale estimates only, far below the 20 mA binning point.",
+      "status_light_electrical": true,
+      "guaranteed_visible": null,
+      "not_installed": {
+        "mpn": "APT2012LSECK/J3-PRV",
+        "test_ma": 2,
+        "series_ohm": 270,
+        "short_ma": 12.779949128357838,
+        "selected": false,
+        "caveat": "The 2 mA optical bin does not guarantee a VF floor at all temperatures. Short-circuit 8 mA GPIO operating screen exceeded."
+      }
+    },
+    "reset": {
+      "pull_ohm": [
+        2020.1637622508547,
+        2138.6563800769613
+      ],
+      "contact_ma": [
+        1.2933910629540133,
+        1.4494255930367264
+      ],
+      "low_v": 0.4850016866463859,
+      "noise_low_margin_v": 0.31499831335361417,
+      "debug_open_drain_load_ma": 1.6825368633545104,
+      "max_external_leakage_to_meet_2v_ua": 561.5675389408656,
+      "release_to_2v_us": [
+        113.39842850812046,
+        265.21275198597255
+      ],
+      "decay_to_low_upper_us": 94.62486365854963,
+      "min_stable_hold_after_bounce_us": 94.92486365854963,
+      "cap_energy_at_max_assumed_c_uj": 0.7307399632499999,
+      "max_closing_current_ma": 10.46157908903007,
+      "initial_series_max_mw": 35.558907323613205,
+      "min_total_series_ohm_to_bound_at_50ma": 67.97999999999999,
+      "timing": "Hold NRST below 0.8 V for >300 ns after contact settling, including bounce up to 5 ms. Active low, external open drain only. 100 nF at NRST.",
+      "caveat": "100 nF +/-10% and X7R +/-15% sensitivity, no aging, DC-bias, cable or probe load. No assumed pull-up drive inside NRST beyond the specified resistance."
+    },
+    "boot": {
+      "normal": "BOOT0=0, main flash",
+      "selected": "BOOT0=1 and BOOT1=0, system memory",
+      "sample": "Hold selection stable through reset and the fourth SYSCLK rising edge; bounce up to 5 ms; standby exit resamples straps",
+      "contact_ma": [
+        1.2453052313732185,
+        1.3645537942213133
+      ],
+      "boot0_closed_min_v": 2.7708749013364606,
+      "boot0_relaxed_input_limits_v": [
+        1.13628,
+        1.87359
+      ],
+      "boot0_asserted_min_at_1ua_v": 2.7705386681864606,
+      "max_closing_current_ma": 10.46157908903007,
+      "allowed_boot0_off_leak_ua": 508.5799479997726,
+      "boot1_low_if_1ua_v": 0.010155550000000001,
+      "caveat": "BOOT0 excluded from 0.35/0.65 VDD production tests; bounds use standard simulated input limits. Verify leakage with actual environment."
+    },
+    "contacts_in_rated_resistive_range": true,
+    "contacts_above_reference_current": true,
+    "switch_peak_within_resistive_rating_screen": true,
+    "series_resistor_present": true,
+    "extra_ohm_assumption": 1.0,
+    "limitations": [
+      "50 mA is a resistive rating, not a repetitive capacitive pulse qualification",
+      "LED minimum intensity at installed current not specified",
+      "BOOT0 leakage not explicitly guaranteed by general GPIO table",
+      "external clocks, probe loading, switch life and asynchronous bench operation not verified"
+    ]
+  },
+  "m14": {
+    "status": "PASS",
+    "rows": [
+      {
+        "cap": "C1.1",
+        "mpn": "C2012X7R1E475K125AB",
+        "contact": "U1.1",
+        "nominal_uf": 4.7,
+        "required_match": true,
+        "center_um": 1200.0,
+        "top_path_um": 1200.0,
+        "center_limit_um": 3000,
+        "path_limit_um": 4000,
+        "ground_access": [
+          {
+            "pin": "C1.2",
+            "barrel": [
+              30750,
+              13925
+            ],
+            "top_um": 1000.0
+          },
+          {
+            "pin": "U1.2",
+            "barrel": [
+              36075,
+              12975
+            ],
+            "top_um": 1125.0
+          }
+        ],
+        "top_pass": true,
+        "return_reaches_plane": true
+      },
+      {
+        "cap": "C2.1",
+        "mpn": "C2012X7R1E475K125AB",
+        "contact": "U1.5",
+        "nominal_uf": 4.7,
+        "required_match": true,
+        "center_um": 1200.0,
+        "top_path_um": 1200.0,
+        "center_limit_um": 3000,
+        "path_limit_um": 4000,
+        "ground_access": [
+          {
+            "pin": "C2.2",
+            "barrel": [
+              41750,
+              13925
+            ],
+            "top_um": 1000.0
+          },
+          {
+            "pin": "U1.2",
+            "barrel": [
+              36075,
+              12975
+            ],
+            "top_um": 1125.0
+          }
+        ],
+        "top_pass": true,
+        "return_reaches_plane": true
+      },
+      {
+        "cap": "C3.1",
+        "mpn": "C2012X7R2A104K125AA",
+        "contact": "U2.24",
+        "nominal_uf": 0.1,
+        "required_match": true,
+        "center_um": 1775.0,
+        "top_path_um": 1775.0,
+        "center_limit_um": 3000,
+        "path_limit_um": 4000,
+        "ground_access": [
+          {
+            "pin": "C3.2",
+            "barrel": [
+              27750,
+              12850
+            ],
+            "top_um": 1125.0
+          },
+          {
+            "pin": "U2.23",
+            "barrel": [
+              29250,
+              16875
+            ],
+            "top_um": 1125.0
+          }
+        ],
+        "top_pass": true,
+        "return_reaches_plane": true
+      },
+      {
+        "cap": "C4.1",
+        "mpn": "C2012X7R2A104K125AA",
+        "contact": "U2.36",
+        "nominal_uf": 0.1,
+        "required_match": true,
+        "center_um": 1775.0,
+        "top_path_um": 1775.0,
+        "center_limit_um": 3000,
+        "path_limit_um": 4000,
+        "ground_access": [
+          {
+            "pin": "C4.2",
+            "barrel": [
+              33025,
+              19750
+            ],
+            "top_um": 1000.0
+          },
+          {
+            "pin": "U2.35",
+            "barrel": [
+              30125,
+              22250
+            ],
+            "top_um": 1125.0
+          }
+        ],
+        "top_pass": true,
+        "return_reaches_plane": true
+      },
+      {
+        "cap": "C5.1",
+        "mpn": "C2012X7R2A104K125AA",
+        "contact": "U2.48",
+        "nominal_uf": 0.1,
+        "required_match": true,
+        "center_um": 1775.0,
+        "top_path_um": 1775.0,
+        "center_limit_um": 3000,
+        "path_limit_um": 4000,
+        "ground_access": [
+          {
+            "pin": "C5.2",
+            "barrel": [
+              27250,
+              26025
+            ],
+            "top_um": 1000.0
+          },
+          {
+            "pin": "U2.47",
+            "barrel": [
+              24750,
+              23125
+            ],
+            "top_um": 1125.0
+          }
+        ],
+        "top_pass": true,
+        "return_reaches_plane": true
+      },
+      {
+        "cap": "C6.1",
+        "mpn": "C1005X7R1H103K050BB",
+        "contact": "U2.9",
+        "nominal_uf": 0.01,
+        "required_match": true,
+        "center_um": 2310.9792296773244,
+        "top_path_um": 2808.8834764831845,
+        "center_limit_um": 3000,
+        "path_limit_um": 4000,
+        "ground_access": [
+          {
+            "pin": "C6.2",
+            "barrel": [
+              22575,
+              16550
+            ],
+            "top_um": 1633.8834764831845
+          },
+          {
+            "pin": "U2.8",
+            "barrel": [
+              23875,
+              19250
+            ],
+            "top_um": 1125.0
+          }
+        ],
+        "top_pass": true,
+        "return_reaches_plane": true
+      },
+      {
+        "cap": "C7.1",
+        "mpn": "C2012X7R2A104K125AA",
+        "contact": "U2.1",
+        "nominal_uf": 0.1,
+        "required_match": true,
+        "center_um": 2650.0,
+        "top_path_um": 2650.0,
+        "center_limit_um": 3000,
+        "path_limit_um": 4000,
+        "ground_access": [
+          {
+            "pin": "C7.2",
+            "barrel": [
+              22750,
+              26400
+            ],
+            "top_um": 1000.0
+          },
+          {
+            "pin": "U2.47",
+            "barrel": [
+              24750,
+              23125
+            ],
+            "top_um": 1125.0
+          }
+        ],
+        "top_pass": true,
+        "return_reaches_plane": true
+      },
+      {
+        "cap": "C8.1",
+        "mpn": "C2012X7R1E105K125AB",
+        "contact": "U2.9",
+        "nominal_uf": 1.0,
+        "required_match": true,
+        "center_um": 3212.864765283469,
+        "top_path_um": 4485.965004500315,
+        "center_limit_um": 5500,
+        "path_limit_um": 7000,
+        "ground_access": [
+          {
+            "pin": "C8.2",
+            "barrel": [
+              18600,
+              15750
+            ],
+            "top_um": 1000.0
+          },
+          {
+            "pin": "U2.8",
+            "barrel": [
+              23875,
+              19250
+            ],
+            "top_um": 1125.0
+          }
+        ],
+        "top_pass": true,
+        "return_reaches_plane": true
+      },
+      {
+        "cap": "C9.1",
+        "mpn": "C2012X7R1E475K125AB",
+        "contact": "U2.48",
+        "nominal_uf": 4.7,
+        "required_match": true,
+        "center_um": 4025.0,
+        "top_path_um": 4025.0,
+        "center_limit_um": 6500,
+        "path_limit_um": 8500,
+        "ground_access": [
+          {
+            "pin": "C9.2",
+            "barrel": [
+              27250,
+              28275
+            ],
+            "top_um": 1000.0
+          },
+          {
+            "pin": "U2.47",
+            "barrel": [
+              24750,
+              23125
+            ],
+            "top_um": 1125.0
+          }
+        ],
+        "top_pass": true,
+        "return_reaches_plane": true
+      },
+      {
+        "cap": "C13.1",
+        "mpn": "C2012X7R1E475K125AB",
+        "contact": "U3.1",
+        "nominal_uf": 4.7,
+        "required_match": true,
+        "center_um": 1236.9316876852981,
+        "top_path_um": 1324.2640687119285,
+        "center_limit_um": 3000,
+        "path_limit_um": 4000,
+        "ground_access": [
+          {
+            "pin": "C13.2",
+            "barrel": [
+              28650,
+              11725
+            ],
+            "top_um": 1000.0
+          },
+          {
+            "pin": "U3.2",
+            "barrel": [
+              25325,
+              12975
+            ],
+            "top_um": 1125.0
+          }
+        ],
+        "top_pass": true,
+        "return_reaches_plane": true
+      },
+      {
+        "cap": "C14.1",
+        "mpn": "C2012X7R1E475K125AB",
+        "contact": "U3.5",
+        "nominal_uf": 4.7,
+        "required_match": true,
+        "center_um": 1200.0,
+        "top_path_um": 1200.0,
+        "center_limit_um": 3000,
+        "path_limit_um": 4000,
+        "ground_access": [
+          {
+            "pin": "C14.2",
+            "barrel": [
+              19650,
+              12025
+            ],
+            "top_um": 1000.0
+          },
+          {
+            "pin": "U3.2",
+            "barrel": [
+              25325,
+              12975
+            ],
+            "top_um": 1125.0
+          }
+        ],
+        "top_pass": true,
+        "return_reaches_plane": true
+      }
+    ],
+    "missing": [],
+    "scope": "DS5319 Fig.14 nominal binding. All three bonded digital VDD pins have 100 nF. Positive top copper and BOTH local GND tap paths. No inference of full AC loop or effective capacitance."
+  },
+  "measured": false,
+  "production": false,
+  "qualified": false,
+  "sources": {
+    "MCU": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf",
+    "RM": "https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-reference-manual-stmicroelectronics.pdf",
+    "ES": "https://www.st.com/resource/en/errata_sheet/es096-stm32f101x8b-stm32f102x8b-and-stm32f103x8b-mediumdensity-device-limitations-stmicroelectronics.pdf",
+    "LED": "https://www.kingbrightusa.com/images/catalog/SPEC/APT2012SRCPRV.pdf",
+    "SW": "https://components.omron.com/system/files/2023-01/datasheet_pdf/A162-E1.pdf",
+    "R": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+    "J": "https://suddendocs.samtec.com/catalog_english/tsw_th.pdf",
+    "LDO": "https://www.ti.com/lit/ds/symlink/tps7a20.pdf"
+  },
+  "bound_package": true,
+  "input_sha256": "f0eb8c96d2562a8ebfdc60eea5d02a27dcb336699e13f1e644c8560daed16533",
+  "routes_sha256": "73de05ffb7f63d54b4abb6d75a711a5e84d1682e55ac1f404dd39ac6f1470fbf",
+  "power_counterexamples": {
+    "drop_vdd3": "E_DROPPED_PAD 4",
+    "drop_nrst": "E_BUTTON_PAIR 4",
+    "shared_feed_mismatch": "E_POWER_REUSE U2.48",
+    "wrong_return": "E_VDD_PAD ('U2.48', 'R1.2')",
+    "drop_held": "E_BUTTON_CORNERS ",
+    "wrong_load": "E_LOAD_REPORT 4",
+    "port_loss": "E_PORT_POWER 4"
+  },
+  "receipt_sha256": "1d42284e8e3bb66eeebe265e2e02e929e81c6320a4bd3538b83db7a43f50ceeb",
+  "independent_drc": true,
+  "fab_status": "conditional_screen",
+  "counterexamples": {
+    "open_uart": "E_OPEN {'UART2_RX': ['U2.31']}",
+    "tx_driver": "E_ROLE J4.3",
+    "uart_swap": "('AF_PAIR', ('PA3', 'PA2'))",
+    "debug_direction": "E_ROLE U2.37",
+    "strap_output": "E_ROLE U2.20",
+    "led_swap": "E_BIND D1",
+    "missing_nr": "E_BIND J2",
+    "changed_bypass": "E_FAMILY_BOM ",
+    "missing_analog": "E_FAMILY_BOM ",
+    "bad_paste_role": "E_ROLE C1.2",
+    "unpowered": "E_BIND U2",
+    "split_grounds": "E_BIND U2",
+    "bypass_reset_limit": "E_BIND S1",
+    "wrong_strap": "E_BIND R10",
+    "backfeed": "E_BIND J1",
+    "wrong_domain": "E_BIND R8"
+  },
+  "clock_counterexamples": {
+    "wrong_clock_board": "E_CLOCK_BOARD ",
+    "wrong_clock_copper": "E_CLOCK_COPPER ",
+    "bad_pclk1": "E_CLOCK_TREE ",
+    "bad_pclk2": "E_CLOCK_TREE ",
+    "wrong_clock_grade": "E_CLOCK_PPM "
+  }
+}

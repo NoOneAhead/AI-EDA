@@ -10,11 +10,13 @@ mod buck;
 mod bundle;
 mod can485;
 mod carrier;
+mod clock;
 mod ddr;
 mod dft;
 mod eco;
 mod ether;
 mod fabrication;
+mod flare;
 mod fpga;
 mod interconnect;
 mod pair;
@@ -178,11 +180,15 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
         require(out.is_none(), "precision audit only")?;
         return accuracy::run(q);
     }
+    if op == "copper_spread" {
+        require(out.is_none(), "requires independent CAM review")?;
+        return flare::run(q);
+    }
     if op == "usb_repair" {
         require(out.is_none(), "USB repair candidate only")?;
         return usb_repair::run(q);
     }
-    if op == "review_package" {
+    if op == "review_package" || op == "hardware_project" {
         return bundle::run(q, out);
     }
     if op == "hardware_brief" {
@@ -201,6 +207,14 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
         let lib = library()?;
         let board = Board::compile(parse(&q["board"])?, &lib)?;
         return portfolio::search(&board, &lib, &q["policy"], q["detail"] == true);
+    }
+    if op == "clock_margin" {
+        require(out.is_none(), "use fabrication_review for CAM")?;
+        return clock::run(q);
+    }
+    if op == "conductor_drop" {
+        require(out.is_none(), "contact analysis has no CAM")?;
+        return physics::rail::contact::run(q);
     }
     if op == "rail_envelope" {
         require(out.is_none(), "rail_envelope has no CAM")?;
