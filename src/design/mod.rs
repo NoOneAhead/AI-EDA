@@ -14,6 +14,8 @@ mod stress;
 pub use evidence::{save, verify};
 mod intent;
 mod library;
+pub(crate) mod mcu_brief;
+pub(crate) mod mcu_extensions;
 mod mux;
 mod search;
 use crate::{

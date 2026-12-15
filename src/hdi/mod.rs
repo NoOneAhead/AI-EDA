@@ -94,6 +94,12 @@ pub fn cli(arg: &str, out: Option<&Path>) -> V {
 }
 pub fn query(q: &Value, out: Option<&Path>) -> V {
     let op = q["op"].as_str().unwrap_or("solve");
+    if op == "mcu_brief" {
+        return crate::design::mcu_brief::run(q, out);
+    }
+    if op == "mcu_design" {
+        return crate::design::mcu_extensions::run(q, out);
+    }
     if op == "passive_brief" {
         return crate::design::brief::run(q, out);
     }

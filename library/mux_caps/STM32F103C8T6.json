@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "id": "STM32F103C8T6",
+  "revision": "1.0.0",
+  "manufacturer": "STMicroelectronics",
+  "package": "LQFP48_7",
+  "bits": 32,
+  "flash_kib": 64,
+  "sram_kib": 20,
+  "i2c_max_hz": 400000,
+  "boot": ["BOOT0","PB2"],
+  "limits": "Fast-mode clock requires a compatible peripheral clock. Board-level timing and clock setup are not guaranteed.",
+  "sources": [
+    {"ref": "DS5319 feature list and device ordering table, x8 density", "url": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf"},
+    {"ref": "DS5319 I2C electrical characteristics, fast mode and clock condition", "url": "https://www.st.com/resource/en/datasheet/stm32f103r8.pdf#page=68"},
+    {"ref": "ST hardware development, boot configuration and reset", "url": "https://www.st.com/resource/en/application_note/an2586-getting-started-with-stm32f10xxx-hardware-development-stmicroelectronics.pdf"}
+  ]
+}

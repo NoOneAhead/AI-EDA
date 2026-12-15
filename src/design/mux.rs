@@ -69,6 +69,7 @@ fn bind(
     t: &Value,
     slots: &[Slot],
     choice: &[Value],
+    pull_ohm: Option<f64>,
 ) -> Res<Proposal> {
     let a = &x.raw["interfaces"];
     let mut h = Hardware::base(x, s)?;
@@ -201,7 +202,12 @@ fn bind(
             }
             if role == "open_drain" {
                 h.record("i2c", template("i2c")?);
-                h.passive(s.exact("R", 4700., x.rail)?, "VCC", &net, &slot.id)?;
+                h.passive(
+                    s.exact("R", pull_ohm.unwrap_or(4700.), x.rail)?,
+                    "VCC",
+                    &net,
+                    &slot.id,
+                )?;
             }
             mapping[suffix] =
                 json!({"pin":pin,"pad":pad+1,"net":net,"role":role,"header_pin":signals.len()+1});
@@ -230,9 +236,18 @@ fn bind(
         assigned.push(json!({"interface":slot.id,"unit":option["unit"],"firmware":option["config"],"assignments":mapping,"header":header,"alternatives":slot.options}))
     }
     h.notes["mux"] = json!({"mpn":p.id(),"controller":id,"selected":assigned,"revision":t["revision"],"sha256":t["sha256"],"source":t["source"],"estimate_mm":estimate,"method":"Manhattan from central unrotated package to requested header origins"});
+    if pull_ohm.is_some() {
+        super::mcu_extensions::extend(&mut h, x, s, p, &id)?;
+    }
     h.finish(x, p.id().into(), 0.)
 }
-fn alternatives(x: &Intent, s: &Stock, p: &Part, b: &mut Budget) -> Res<Vec<Proposal>> {
+fn alternatives(
+    x: &Intent,
+    s: &Stock,
+    p: &Part,
+    b: &mut Budget,
+    pull_ohm: Option<f64>,
+) -> Res<Vec<Proposal>> {
     let t = read("mux", p.id())?;
     let a = &x.raw["interfaces"];
     if t["source"].as_str().is_none()
@@ -317,7 +332,7 @@ fn alternatives(x: &Intent, s: &Stock, p: &Part, b: &mut Budget) -> Res<Vec<Prop
     }
     let mut result = vec![];
     for combo in choices {
-        result.push(bind(x, s, p, &t, &slots, &combo)?)
+        result.push(bind(x, s, p, &t, &slots, &combo, pull_ohm)?)
     }
     result.sort_by(|a, c| {
         loss(&a.notes["mux"], "estimate_mm").total_cmp(&loss(&c.notes["mux"], "estimate_mm"))
@@ -325,6 +340,15 @@ fn alternatives(x: &Intent, s: &Stock, p: &Part, b: &mut Budget) -> Res<Vec<Prop
     Ok(result)
 }
 pub fn generate(x: &Intent, s: &Stock, b: &mut Budget, log: &mut Vec<Value>) -> Res<Vec<Proposal>> {
+    generate_with_options(x, s, b, log, None)
+}
+pub(super) fn generate_with_options(
+    x: &Intent,
+    s: &Stock,
+    b: &mut Budget,
+    log: &mut Vec<Value>,
+    pull_ohm: Option<f64>,
+) -> Res<Vec<Proposal>> {
     let devices = if let Some(id) = x.raw["mcu"].as_str() {
         vec![id.into()]
     } else {
@@ -335,7 +359,10 @@ pub fn generate(x: &Intent, s: &Stock, b: &mut Budget, log: &mut Vec<Value>) -> 
     }
     let mut result = vec![];
     for name in devices {
-        match s.get(&name).and_then(|p| alternatives(x, s, p, b)) {
+        match s
+            .get(&name)
+            .and_then(|p| alternatives(x, s, p, b, pull_ohm))
+        {
             Ok(mut v) => {
                 log.push(json!({"device":name,"assignments":v.len(),"queued":v.len().min(b.beam),"heuristic_cap":b.beam*4}));
                 v.truncate(b.beam);
