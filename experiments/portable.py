@@ -185,6 +185,9 @@ def smoke(folder, version):
     repaired=json.loads(run("hdi",json.dumps(dict(op="hardware_brief",stage="review",
         size_mm=dual["size_mm"],layers=dual["layers"],text=dual["requirement"],recover=True))))
     assert repaired["recovery"]["conditional_screen"] and not repaired["recovery"]["accepted"] and not repaired["qualified"]
+    mcu=json.loads(run("hdi","examples/acceptance/mcu-package.json"))
+    assert mcu["status"]=="review_only" and mcu["ok"] and mcu["terminals"]==119
+    assert mcu["nets"]==18 and not mcu["qualified"] and not mcu["production"]
     print("isolated runtime", version, result["selected"], v["status"], flush=True)
 
 

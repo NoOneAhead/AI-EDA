@@ -238,8 +238,9 @@ fn thermal_step(
             }
             let p = center(i);
             let s = Shape::circle(p, 0);
-            sheet[i] =
-                plane.is_some() && s.inside(b.d.size, 300) && !voids.iter().any(|v| v.touches(s));
+            sheet[i] = plane.is_some()
+                && s.inside(b.d.size, b.d.rules.copper_edge())
+                && !voids.iter().any(|v| v.touches(s));
             metal[i] = sheet[i] || world.near(s, l, 0).any(|(_, a)| a.s.touches(s));
         }
         let mut dc = vec![];

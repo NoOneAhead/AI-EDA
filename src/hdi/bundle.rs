@@ -41,6 +41,8 @@ fn bind(d: &Value, review: &Value) -> Res<(Value, Board, Vec<Run>)> {
         "link",
         "recommended_conditions",
         "package_revisions",
+        "regulation",
+        "bypass",
     ] {
         if let Some(item) = d.get(field) {
             project[field] = item.clone();
@@ -49,6 +51,25 @@ fn bind(d: &Value, review: &Value) -> Res<(Value, Board, Vec<Run>)> {
     if let Some(rows) = d["physical"]["cases"].as_array() {
         project["physical"] = json!({"all_screens_met":review["power"]["ok"],
             "cases":rows.iter().map(|r|json!({"conditions":r["conditions"]})).collect::<Vec<_>>()});
+    }
+    if let Some(cases) = d["power_cases"].as_array() {
+        require(
+            !cases.is_empty()
+                && cases.len() <= 8
+                && cases
+                    .iter()
+                    .all(|r| r["ok"] == true && r["conditions"].is_object()),
+            "incomplete post-probe operating range",
+        )?;
+        require(
+            project["regulation"]["limits"].is_object(),
+            "missing regulator operating limits",
+        )?;
+        project
+            .as_object_mut()
+            .unwrap()
+            .remove("recommended_conditions");
+        project["physical"] = json!({"all_screens_met":true,"cases":cases.iter().map(|r|json!({"conditions":r["conditions"]})).collect::<Vec<_>>()});
     }
     let b = Board::compile(parse(&project["board"])?, &library()?)?;
     let runs: Vec<Run> = parse(&project["routes"])?;
@@ -65,6 +86,11 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files)> {
     let review = &full["review"];
     let (live, b, copper) = bind(&full["design"], review)?;
     let artwork = cam::render(&b, &copper)?;
+    let links = if full["engine"] == "mcu_carrier" {
+        Some(carrier::check_links(&b, &copper, &live["bypass"])?)
+    } else {
+        None
+    };
     require(
         hash(&artwork["manifest.json"]) == review["artifact"]["manifest_sha256"],
         "DFT manifest changed",
@@ -114,18 +140,20 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files)> {
         ])
         .to_string(),
     );
-    let receipt = json!({"schema":"ReviewPackage/1","entries":entries,"revision":revision,
+    let mut receipt = json!({"schema":"ReviewPackage/1","entries":entries,"revision":revision,
         "source_key":live["base_key"],"board":b.key,"projection":projection,"engine":full["engine"],
         "design_spec":full["spec"],"base_spec":full["base_spec"],"execution":full["execution"],"earlier_attempts":full["earlier_attempts"],"books":req.books,"brief_digest":hash(&req.brief.to_string()),"execution_digest":full["source_sha256"],"policy_digest":full["policy_sha256"],
         "power":full["power"],"access":full["access"],"holds":full["holds"],
         "evidence_gaps":full["evidence_gaps"],"scope":"Design review only. No independent verification within this operation.",
         "qualified":false,"measured":false,"production":false});
+    if let Some(check) = links {
+        receipt["links"] = check;
+    }
     Ok((receipt, files, artwork))
 }
 
-pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
-    let start = Instant::now();
-    let req: Request = parse(q)?;
+pub(super) mod branch;
+fn prepare(req: &Request) -> V {
     require(
         req.op == "review_package"
             && req.brief["op"] == "hardware_brief"
@@ -133,17 +161,28 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             && req.books.len() <= 16,
         "review brief required",
     )?;
-    if let Some(folder) = out {
-        require(!folder.exists(), "new package directory required")?;
-    }
     let mut spec = req.brief.clone();
     spec["stage"] = json!("compile");
+    let wants_carrier = spec["recover"] == true;
+    if wants_carrier {
+        spec.as_object_mut()
+            .ok_or("E_PACKAGE brief")?
+            .remove("recover");
+    }
     let plan = brief::run(&spec, None)?;
+    require(
+        wants_carrier == (plan["engine"] == "mcu_brief"),
+        "MCU package requires explicit recover",
+    )?;
+    if wants_carrier {
+        spec["recover"] = json!(true);
+    }
     require(
         matches!(
             plan["engine"].as_str(),
             Some(
                 "bga_controller"
+                    | "mcu_brief"
                     | "analog_capture"
                     | "sensor_interface"
                     | "can485_design"
@@ -171,6 +210,28 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     spec["detail"] = json!(true);
     let mut full = brief::run(&spec, None)?;
     let mut attempts = vec![];
+    if wants_carrier {
+        let mut recovered = full["recovery"].take();
+        attempts.push(
+            json!({"engine":full["engine"],"key":full["key"],"status":full["status"],
+            "access":full["access"],"electrical":full["electrical"],"artifact":full["artifact"]}),
+        );
+        full["engine"] = json!("mcu_carrier");
+        full["ok"] = json!(
+            recovered["ok"] == true
+                && recovered["status"] == "conditional"
+                && recovered["dft_key"] == recovered["review"]["board"]
+                && recovered["design"]["power_cases"].is_array()
+        );
+        full["status"] = recovered["status"].take();
+        full["design"] = recovered["design"].take();
+        full["review"] = recovered["review"].take();
+        full["access"] = full["review"]["access"].clone();
+        full["evidence_gaps"] = recovered["holds"].take();
+        full["holds"] = full["review"]["holds"].clone();
+        full["power"] = full["review"]["power"].clone();
+        full["spec"] = recovered["replay"].take();
+    }
     // A failed guided routing can be revisited with the alternate
     // bridge solver. Never retry an explicit routing policy.
     if full["engine"] == "fpga_carrier"
@@ -189,6 +250,18 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     full["earlier_attempts"] = json!(attempts);
     full["base_spec"] = plan["spec"].clone();
     full["execution"] = spec;
+    Ok(full)
+}
+pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
+    let start = Instant::now();
+    let req: Request = parse(q)?;
+    if let Some(folder) = out {
+        require(!folder.exists(), "new package directory required")?;
+    }
+    let full = prepare(&req)?;
+    let attempts = full["earlier_attempts"]
+        .as_array()
+        .ok_or("E_PACKAGE missing attempts")?;
     if full["ok"] != true || full["review"]["artifact"]["status"] != "ready" {
         return Ok(
             json!({"ok":false,"status":"blocked","engine":full["engine"],"holds":full["holds"],

@@ -189,7 +189,8 @@ impl Net {
             let active: Vec<_> = (base..base + count)
                 .map(|i| {
                     let t = Shape::circle(m.center(i).0, 0);
-                    t.inside(b.d.size, 300) && !cuts.iter().any(|h| t.touches(*h))
+                    t.inside(b.d.size, b.d.rules.copper_edge())
+                        && !cuts.iter().any(|h| t.touches(*h))
                 })
                 .collect();
             let sheet = 0.01724 / f64::from(b.d.copper[l - 1]);

@@ -3,6 +3,10 @@ use super::*;
 #[derive(Clone, Serialize, Deserialize, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct Rules {
+    /// Copper to routed board edge in micrometres, for all layers.
+    /// None retains legacy 300 um geometry and serialized keys.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub edge_um: Option<i32>,
     #[serde(skip_serializing_if = "Map::is_empty")]
     pub width_um: Map<String, i32>,
     /// Uniform finished artwork on both rails, indexed by the positive net.
@@ -30,8 +34,16 @@ pub struct Rules {
     pub heat: Map<String, u32>,
 }
 impl Rules {
+    pub fn copper_edge(&self) -> i32 {
+        self.edge_um.unwrap_or(300)
+    }
+    pub fn edge_valid(&self, size: Pt) -> bool {
+        let inset = self.copper_edge();
+        (300..=5000).contains(&inset) && size.0.min(size.1) > 2 * inset
+    }
     pub fn empty(&self) -> bool {
-        self.width_um.is_empty()
+        self.edge_um.is_none()
+            && self.width_um.is_empty()
             && self.pair_width_um.is_empty()
             && self.power.is_none()
             && self.fixed.is_empty()

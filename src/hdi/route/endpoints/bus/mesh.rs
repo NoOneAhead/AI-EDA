@@ -418,11 +418,17 @@ pub(super) fn route(
     fixed: &mut Vec<Run>,
     protected: &Set<String>,
     history: &mut Vec<Value>,
+    goals: Option<&domains::Goals>,
 ) -> Res<()> {
     let moved = returns(b, m, fixed, protected, fans)?;
     if !moved.is_null() {
         history.push(moved)
     }
     planes(b, m, fans, fixed, history)?;
+    if let Some(goals) = goals
+        && m.work < m.cap
+    {
+        domains::reserve(b, m, fixed, fans, history, goals)?;
+    }
     allocate(b, m, fans, fixed, history)
 }

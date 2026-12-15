@@ -41,6 +41,7 @@ enum Edit {
 }
 #[derive(Default)]
 pub struct Session {
+    package: bundle::branch::Live,
     head: Option<Value>,
     undo: Option<Value>,
     power: crate::physics::copper::Live,
@@ -250,6 +251,9 @@ impl Session {
         let mut candidate = match q["op"].as_str() {
             Some("pulse_read" | "pulse_open" | "study_open") => return self.pulse.request(q),
             Some("power_open" | "power_query") => return self.power.request(q),
+            Some(
+                "review_open" | "review_move" | "review_undo" | "review_read" | "review_close",
+            ) => return self.package.request(q),
             Some("begin") => {
                 let mut x = q.clone();
                 x["op"] = json!("solve");

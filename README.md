@@ -1,8 +1,16 @@
-# AI-EDA 0.47.0
+# AI-EDA 0.48.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.47.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.48.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.48 · 可编辑审查分支与 MCU 交付
+
+`dist/aieda.exe hdi examples/acceptance/mcu-package.json --out build/mcu-review` 从中文需求选择器件、分配引脚、生成实际测试探点及可重放制造数据。使用新的输出路径。原方案和高负载条件的失败均保留。当前结果供审查，禁止据此推断实际可生产。
+
+在同一 MCP 连接的 inspect / hdi 中使用 `review_open`、`review_move`、`review_read`、`review_undo` 和 `review_close`。局部移动只更新相关端点，已有铜和探点受保护。命令行 `review_replay` 按前置修订和操作顺序从原始需求重建分支。DDR 固定端点求解器可显式设置 `bus_domains` 优先保证供电与参考网络，该策略会牺牲部分普通信号。
+
+[编辑协议](docs/branch-048.md) · [MCU](docs/carrier-048.md) · [器件审查](docs/mcu-evidence-048.md) · [存储布线](docs/domains-048.md) · [复验](docs/validation-048.md)
 
 ## 0.47 · 扰动复算与电路改版
 

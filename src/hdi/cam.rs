@@ -111,7 +111,8 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
         let plane = d.planes.get(&l);
         if plane.is_some() {
             require(x % 2 == 0 && y % 2 == 0, "odd plane")?;
-            copper.plot(true, Pt(x - 600, y - 600), Pt(x / 2, y / 2), None)
+            let twice = 2 * d.rules.copper_edge();
+            copper.plot(true, Pt(x - twice, y - twice), Pt(x / 2, y / 2), None)
         }
         for p in b.pins.iter().filter(|p| p.l == l) {
             let a = p.land.as_ref().unwrap();

@@ -1,0 +1,1 @@
+{"code": "E_HDI_INPUT", "error": "E_HDI_INPUT unknown field `board`, expected one of `op`, `source`, `stage`, `detail`", "hint": "Check the referenced declaration, identifiers and units", "location": null, "status": "error"}

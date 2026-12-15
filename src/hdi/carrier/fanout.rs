@@ -1,0 +1,363 @@
+//! Centerline-first constrained router. Use existing geometry and hole
+//! checks for every proposed step, then independently verify the copper.
+use super::*;
+use std::{cmp::Reverse, collections::BinaryHeap};
+type Key = (Pt, usize);
+
+fn through(p: &Pin) -> bool {
+    p.land.as_ref().is_some_and(|a| a.pth_um.is_some())
+}
+fn tails(p: Pt, z: Pt) -> [Pt; 4] {
+    let d = z.minus(p);
+    let size = d.0.abs().min(d.1.abs());
+    let mid = Pt(size * d.0.signum(), size * d.1.signum());
+    [z.minus(mid), p.plus(mid), Pt(p.0, z.1), Pt(z.0, p.1)]
+}
+fn metric(p: Pt, z: Pt) -> i32 {
+    let d = z.minus(p);
+    let (x, y) = (d.0.abs(), d.1.abs());
+    x.max(y) + 414 * x.min(y) / 1000
+}
+fn unwind(b: &Board, key: &str, mut head: Key, prev: &Map<Key, (Key, i32)>, mut r: Run) -> Run {
+    while let Some(&(parent, _)) = prev.get(&head) {
+        if parent == head {
+            break;
+        }
+        if parent.1 != head.1 {
+            r.vias.push(b.via(head.0, None));
+        } else if let Some((u, v, l)) = r.lines.last_mut()
+            && *v == head.0
+            && *l == head.1
+            && {
+                let a = v.minus(*u);
+                let b = parent.0.minus(*v);
+                (a.0.signum(), a.1.signum()) == (b.0.signum(), b.1.signum())
+            }
+        {
+            *v = parent.0
+        } else {
+            r.lines.push((head.0, parent.0, head.1));
+        }
+        head = parent;
+    }
+    r.net = key.to_owned();
+    r
+}
+
+// Targets are physical pins, or a plane via when end=None. Stopping at
+// the center, including at arbitrary off-grid SMT land coordinates, keeps
+// resistance extraction independent from accidental overlap of pad edges.
+fn path(w: &World, start: &Pin, end: Option<&Pin>, top: bool, left: &mut usize) -> Option<Run> {
+    let b = w.b;
+    let key = &start.net;
+    let step = b.d.grid;
+    let width = b.width(key);
+    let mut q = BinaryHeap::new();
+    let mut seen = Map::new();
+    let bottom = b.n();
+    for side in [1, bottom] {
+        if side == 1 || through(start) && !top {
+            q.push(Reverse((0, 0, (start.at, side))));
+            seen.insert((start.at, side), ((start.at, side), 0));
+        }
+    }
+    while let Some(Reverse((_, cost, (p, l)))) = q.pop() {
+        if seen[&(p, l)].1 != cost {
+            continue;
+        }
+        *left = left.checked_sub(1)?;
+        let clear = |a: Pt, z: Pt| a == z || w.clear(key, Shape::stroke(a, z, width), l);
+        if let Some(dst) = end {
+            if (l == dst.l || through(dst)) && p.taxicab(dst.at) <= step * 10 {
+                for u in tails(p, dst.at) {
+                    if clear(p, u) && clear(u, dst.at) {
+                        let mut r = Run::default();
+                        if u != dst.at {
+                            r.lines.push((dst.at, u, l));
+                        }
+                        if u != p {
+                            r.lines.push((u, p, l));
+                        }
+                        return Some(unwind(b, key, (p, l), &seen, r));
+                    }
+                }
+            }
+        } else if w.drill(key, &b.via(p, None)) {
+            let mut r = Run::default();
+            r.vias.push(b.via(p, None));
+            return Some(unwind(b, key, (p, l), &seen, r));
+        }
+        let prior = seen[&(p, l)].0;
+        let mut push = |z: Pt, k: usize, add: i32| {
+            let new = cost + add;
+            if seen.get(&(z, k)).is_some_and(|&(_, v)| v <= new) {
+                return;
+            }
+            if if k == l {
+                !clear(p, z)
+            } else {
+                !w.drill(key, &b.via(p, None))
+            } {
+                return;
+            }
+            let estimate = end.map_or(0, |t| {
+                metric(z, t.at) + if k == t.l || through(t) { 0 } else { step * 7 }
+            });
+            seen.insert((z, k), ((p, l), new));
+            q.push(Reverse((new + estimate * 5 / 4, new, (z, k))));
+        };
+        for d in [
+            Pt(step, 0),
+            Pt(0, step),
+            Pt(-step, 0),
+            Pt(0, -step),
+            Pt(step, step),
+            Pt(-step, step),
+            Pt(step, -step),
+            Pt(-step, -step),
+        ] {
+            let bend = if prior.1 == l && prior.0 != p && prior.0.plus(d) != p {
+                step
+            } else {
+                0
+            };
+            push(p.plus(d), l, metric(Pt(0, 0), d) + bend);
+        }
+        if !top && end.is_some() {
+            push(p, if l == 1 { bottom } else { 1 }, step * 12);
+        }
+    }
+    None
+}
+
+struct Router<'a> {
+    w: World<'a>,
+    copper: Map<String, Run>,
+    counts: Map<String, usize>,
+    remain: usize,
+    missed: Vec<Value>,
+    prelinked: Set<(usize, usize)>,
+}
+impl Router<'_> {
+    fn join(&mut self, start: usize, end: Option<usize>, top: bool) -> Res<Option<i64>> {
+        let b = self.w.b;
+        let a = &b.pins[start];
+        let z = end.map(|i| &b.pins[i]);
+        let count = self.counts.entry(a.net.clone()).or_insert(0);
+        let budget = self.remain.min(b.d.budget.saturating_sub(*count));
+        let mut limit = budget;
+        let picked = path(&self.w, a, z, top, &mut limit);
+        *count += budget - limit;
+        self.remain -= budget - limit;
+        let Some(r) = picked else {
+            self.missed.push(json!({"net":a.net,"from":a.id,"to":z.map(|p|p.id.as_str()),"expanded":budget-limit,"exhausted":limit==0}));
+            return Ok(None);
+        };
+        self.w.insert(&r)?;
+        let total = r.length();
+        let dest = self.copper.get_mut(&a.net).ok_or("E_CARRIER missing net")?;
+        dest.lines.extend(r.lines);
+        dest.vias.extend(r.vias);
+        Ok(Some(total))
+    }
+
+    fn tree(&mut self, net: &str, top: bool) -> Res<()> {
+        let b = self.w.b;
+        let mut pins = b.nets[net].clone();
+        pins.sort_by_key(|&i| {
+            (
+                through(&b.pins[i]),
+                Reverse(b.pins[i].land.as_ref().map(|r| r.size.0.min(r.size.1))),
+            )
+        });
+        let mut done = vec![pins.remove(0)];
+        while !pins.is_empty() {
+            let mut edges = vec![];
+            for &u in &done {
+                for (idx, &v) in pins.iter().enumerate() {
+                    edges.push((b.pins[u].at.d2(b.pins[v].at), u, v, idx));
+                }
+            }
+            let (_, u, v, i) = edges.into_iter().min().ok_or("E_CARRIER empty tree")?;
+            if !self.prelinked.contains(&(u, v)) {
+                self.join(u, Some(v), top)?;
+            }
+            done.push(v);
+            pins.remove(i);
+        }
+        Ok(())
+    }
+}
+
+pub(super) fn solve(b: &Board, bypass: &[(String, String, i32, i32)], rear: bool) -> V {
+    let mut router = Router {
+        w: World::new(b)?,
+        counts: Map::new(),
+        remain: 350000,
+        missed: vec![],
+        prelinked: Set::new(),
+        copper: b
+            .nets
+            .keys()
+            .map(|k| {
+                (
+                    k.clone(),
+                    Run {
+                        net: k.clone(),
+                        ..Run::default()
+                    },
+                )
+            })
+            .collect(),
+    };
+    let find = |name: &str| {
+        b.pins
+            .iter()
+            .position(|p| p.id == name)
+            .ok_or_else(|| format!("E_CARRIER absent pin {name}"))
+    };
+    let mut rows = vec![];
+    let mut linked = Set::new();
+    for (cap, lead, radius, limit) in bypass {
+        let (i, j) = (find(cap)?, find(lead)?);
+        let (start, end) = (&b.pins[i], &b.pins[j]);
+        let distance = (start.at.d2(end.at) as f64).sqrt();
+        require(
+            start.l == 1 && end.l == 1 && start.net == end.net && distance <= f64::from(*radius),
+            "local bypass centers",
+        )?;
+        let n = router.join(j, Some(i), true)?;
+        if n.is_some() {
+            linked.insert(j);
+            router.prelinked.extend([(i, j), (j, i)]);
+        }
+        rows.push(
+            json!({"from":cap,"to":lead,"net":start.net,"center_um":distance,"trace_um":n,
+            "radius_um":radius,"trace_limit_um":limit,"ok":n.is_some_and(|t|t<=i64::from(*limit))}),
+        );
+    }
+    let mut clocks = vec![];
+    let mut order: Vec<_> = b.nets.keys().filter(|n| b.plane(n).is_none()).collect();
+    order.sort_by_key(|&n| {
+        (
+            Reverse(b.d.rules.priority.get(n).copied().unwrap_or_default()),
+            Reverse(b.nets[n].len()),
+            n.as_str(),
+        )
+    });
+    for &net in &order {
+        if matches!(net.as_str(), "OSCIN" | "OSCOUT") {
+            router.tree(net, true)?;
+            let r = &router.copper[net];
+            let top = r.vias.is_empty()
+                && r.lines.iter().all(|l| l.2 == 1)
+                && !router.missed.iter().any(|m| m["net"] == *net);
+            let length = r.length();
+            clocks.push(json!({"net":net,"ok":top && length<=16000,"top":top,"length_um":length}));
+        }
+    }
+    for phase in [false, true] {
+        if phase == rear {
+            let mut plane: Vec<_> = b
+                .pins
+                .iter()
+                .enumerate()
+                .filter(|(i, p)| !linked.contains(i) && !through(p) && b.plane(&p.net).is_some())
+                .map(|(i, _)| i)
+                .collect();
+            plane.sort_by_key(|&i| b.pins[i].land.as_ref().map(|r| r.size.0.min(r.size.1)));
+            for i in plane {
+                router.join(i, None, false)?;
+            }
+        } else {
+            for &net in &order {
+                if !matches!(net.as_str(), "OSCIN" | "OSCOUT") {
+                    router.tree(net, false)?;
+                }
+            }
+        }
+    }
+    let runs = router.copper.into_values().collect::<Vec<Run>>();
+    let open = b.verify(&runs)?;
+    let ok = rows.iter().chain(&clocks).all(|r| r["ok"] == true)
+        && open.is_empty()
+        && router.missed.is_empty();
+    Ok(
+        json!({"ok":ok,"connected":b.nets.len()-open.len(),"open":open,"missed":router.missed,
+        "expanded":350000-router.remain,"counts":router.counts,"routes":runs,"bypass":rows,"clock":clocks}),
+    )
+}
+
+// Verify the released copper, without reusing the router's path lengths.
+// Only explicit segment ends on the top layer can transfer a path. This
+// conservative bound excludes shortcuts through pours, vias and pad areas.
+pub(in crate::hdi) fn check_links(b: &Board, paths: &[Run], rules: &Value) -> V {
+    let bypass: Vec<(String, String, i32, i32)> = parse(rules)?;
+    require(!bypass.is_empty(), "missing bypass constraints")?;
+    let pin = |key: &str| {
+        b.pins
+            .iter()
+            .find(|p| p.id == key)
+            .ok_or_else(|| format!("E_CARRIER bypass pin {key}"))
+    };
+    let copper = |key: &str| {
+        paths
+            .iter()
+            .find(|p| p.net == key)
+            .ok_or_else(|| format!("E_CARRIER missing copper {key}"))
+    };
+    let mut rows = vec![];
+    for (cap, lead, radius, limit) in bypass {
+        let (start, end) = (pin(&cap)?, pin(&lead)?);
+        let span = (start.at.d2(end.at) as f64).sqrt();
+        require(
+            start.net == end.net && start.l == 1 && end.l == 1 && span <= f64::from(radius),
+            "bypass separation",
+        )?;
+        let run = copper(&start.net)?;
+        let mut q = BinaryHeap::from([Reverse((0_i64, start.at))]);
+        let mut seen = Set::new();
+        let mut length = None;
+        while let Some(Reverse((cost, at))) = q.pop() {
+            if cost > i64::from(limit) {
+                break;
+            }
+            if !seen.insert(at) {
+                continue;
+            }
+            if at == end.at {
+                length = Some(cost);
+                break;
+            }
+            for &(u, v, l) in &run.lines {
+                if l != 1 || (u != at && v != at) {
+                    continue;
+                }
+                let step = (u.d2(v) as f64).sqrt().ceil() as i64;
+                q.push(Reverse((cost + step, if u == at { v } else { u })));
+            }
+        }
+        let bound = length.ok_or_else(|| format!("E_CARRIER top bypass path {cap} {lead}"))?;
+        rows.push(
+            json!({"from":cap,"to":lead,"center_um":span,"radius_um":radius,
+               "upper_um":bound,"limit_um":limit}),
+        );
+    }
+    let mut clock = vec![];
+    for net in ["OSCIN", "OSCOUT"] {
+        let r = copper(net)?;
+        let upper: i64 = r
+            .lines
+            .iter()
+            .map(|(p, z, _)| (p.d2(*z) as f64).sqrt().ceil() as i64)
+            .sum();
+        require(
+            r.vias.is_empty() && r.lines.iter().all(|l| l.2 == 1) && upper > 0 && upper <= 16000,
+            "HSE routing changed",
+        )?;
+        clock.push(json!({"net":net,"upper_um":upper,"limit_um":16000}));
+    }
+    Ok(
+        json!({"bypass":rows,"clock":clock,"scope":"Explicit top segment endpoints, rounded up per segment"}),
+    )
+}

@@ -327,11 +327,12 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         require(
             stage == "review"
                 && (spec["op"] == "can485_design"
+                    || spec["op"] == "mcu_brief"
                     || (spec["op"] == "analog_capture" && spec["max_input_error_mv"].is_number()))
                 && req.portfolio.is_none()
                 && req.package_revisions.is_empty()
                 && out.is_none(),
-            "recover requires a dual-bus or precision ADC review without other branch options or --out",
+            "recover requires an MCU, dual-bus or precision ADC review without other branch options or --out",
         )?;
     }
     if let Some(policy) = &req.signal_policy {
@@ -569,6 +570,8 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         if req.recover {
             ans["recovery"] = if spec["op"] == "analog_capture" {
                 analog::recover(&spec, &d, req.detail, &json!(req.precision_conditions))
+            } else if spec["op"] == "mcu_brief" {
+                carrier::recover(&spec, &d, req.detail)
             } else {
                 can485::recover(&spec, &d, req.detail)
             }

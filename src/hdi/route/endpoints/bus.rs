@@ -4,6 +4,7 @@ use super::*;
 use pair::Pair;
 mod capture;
 pub(super) mod cluster;
+mod domains;
 mod mesh;
 pub(super) mod mixed;
 mod recover;
@@ -125,6 +126,14 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         !mesh || control.is_some(),
         "E_BUS mesh needs a reserved control layer",
     )?;
+    let domains = domains::Goals::declare(b, q, mesh && access_policy == "cluster_match")?;
+    let improved = |after: &[String], before: &[String]| {
+        if let Some(goals) = &domains {
+            goals.rank(after) < goals.rank(before)
+        } else {
+            after.len() < before.len()
+        }
+    };
     let mut m = Meter {
         bin_um,
         mixed: mixed || cluster,
@@ -237,9 +246,21 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
     // A congested corridor may be blocked by several nets, even if no
     // single blocker dominates the rejected edges. Keep all paired and
     // timed geometry. Restart only the signal trunks with remaining fuel.
-    let saved = (mixed || cluster).then(|| fixed.clone());
+    let mut saved = (mixed || cluster).then(|| fixed.clone());
     if mesh {
-        mesh::route(b, &mut m, &mut fans, &mut fixed, &reserved, &mut rounds)?;
+        mesh::route(
+            b,
+            &mut m,
+            &mut fans,
+            &mut fixed,
+            &reserved,
+            &mut rounds,
+            domains.as_ref(),
+        )?;
+        if domains.is_some() {
+            // Subsequent searches must respect every real plane relocation.
+            saved = Some(fixed.clone());
+        }
     }
     let mut corridor = vec![];
     if m.flight {
@@ -299,7 +320,7 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
             let initial = m.work;
             let (proposal, why) = trunks(b, &mut m, &fans, preserved, &priority, 0, false)?;
             let missing = b.verify(&proposal)?;
-            let win = missing.len() < open.len();
+            let win = improved(&missing, &open);
             rounds.push(json!({"restart":"signal_trunks","promoted":priority,"before":open,"previous_work":initial,"expanded":m.work,"remaining":missing,"adopted":win}));
             if win {
                 runs = proposal;
@@ -343,7 +364,7 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
             .collect();
         let (proposed, why) = trunks(b, &mut m, &fans, keep, &open, round, false)?;
         let missing = b.verify(&proposed)?;
-        let win = missing.len() < open.len();
+        let win = improved(&missing, &open);
         rounds.push(json!({"expanded":m.work,"victims":victims,"remaining":missing,"adopted":win}));
         if win {
             runs = proposed;
@@ -356,8 +377,11 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
     if let Some(candidate) = rescue {
         let residual = b.verify(&candidate)?;
         let rails = |left: &[String]| left.iter().filter(|k| b.plane(k).is_some()).count();
-        let win = residual.len() < open.len()
-            || m.flight && residual.len() == open.len() && rails(&residual) < rails(&open);
+        let win = improved(&residual, &open)
+            || domains.is_none()
+                && m.flight
+                && residual.len() == open.len()
+                && rails(&residual) < rails(&open);
         rounds.push(json!({"direct_branch":true,"adopted":win,"before":open,"remaining":residual,"expanded":m.work}));
         if win {
             runs = candidate;
@@ -448,7 +472,7 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         json!({"net":r.net,"terminals":pins,"width_um":b.d.line,"clearance_um":b.spacing(&r.net),"length_um":b.flight_length(r).ok(),
             "vias":r.vias.len(),"segments":r.lines.len()})
     }).collect::<Vec<_>>();
-    Ok(Solution {
+    let mut solution = Solution {
         runs,
         open,
         errors,
@@ -460,7 +484,11 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         },
         diagnostic: json!({"mixed_bin_um":bin_um,"method":if mixed{"mixed"}else{"bus"},"pruned":pruned,"access_policy":access_policy,"layers":m.layers,"captured":captured,"capture":history,"access":access,"remaining":m.cap-m.work,"work":m.spent,
         "rounds":rounds,"topology":topology,"length_pairs":constraints,"scope":"geometric routed lengths, no substrate delay or protocol proof"}),
-    })
+    };
+    if let Some(goals) = domains {
+        solution.diagnostic["domains"] = goals.report(b, &solution.runs, &solution.open)?;
+    }
+    Ok(solution)
 }
 pub(super) fn channel_taps(
     b: &Board,

@@ -130,7 +130,9 @@ pub(super) fn layer(
         bores.extend(drills.iter().copied().filter(|s| s.touches(cell)));
         let copper = |x, y| {
             let p = Shape::circle(corner.plus(Pt(offset(x), offset(y))), 0);
-            (plane && p.inside(b.d.size, 300) && !cuts.iter().any(|s| s.touches(p))
+            (plane
+                && p.inside(b.d.size, b.d.rules.copper_edge())
+                && !cuts.iter().any(|s| s.touches(p))
                 || marks.iter().any(|s| s.touches(p)))
                 && !bores.iter().any(|s| s.touches(p))
         };

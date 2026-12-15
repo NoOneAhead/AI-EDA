@@ -1,11 +1,11 @@
 //! Stateless post-review ECO. Rebuild the baseline instead of trusting the
 //! previous key, and only advance the returned revision on a verified branch.
 use super::*;
-mod local;
+pub(super) mod local;
 
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
-enum Edit {
+pub(super) enum Edit {
     Move {
         id: String,
         at: Pt,

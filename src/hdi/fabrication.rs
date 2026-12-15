@@ -177,7 +177,23 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
                 let v =
                     physics::rail::audit(&board, &runs, &json!({"conditions":case["conditions"]}))?;
                 pass &= v["ok"] == true;
-                rows.push(json!({"index":i,"status":v["status"],"rise_k":v["max_rise_k"]}));
+                let mut row = json!({"index":i,"status":v["status"],"rise_k":v["max_rise_k"]});
+                if let Some(target) = d.get("regulation") {
+                    let mut check = carrier::check_rail(
+                        target,
+                        &target["limits"],
+                        case["conditions"].clone(),
+                        v,
+                    )?;
+                    pass &= check["ok"] == true;
+                    let fields = check
+                        .as_object_mut()
+                        .ok_or("E_HDI invalid regulation case")?;
+                    fields.remove("conditions");
+                    fields.remove("result");
+                    row["regulation"] = check;
+                }
+                rows.push(row);
             }
             if !pass {
                 holds.push("power_or_thermal");

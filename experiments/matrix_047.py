@@ -9,13 +9,14 @@ from common_024 import EXE, read, save, sha
 from verify_041 import python
 
 
-def run_set(output: Path, lane: bool):
+def run_set(output: Path, lane: bool, domains: bool = False):
+    assert not (domains and lane)
     workers = int(os.environ.get("AIEDA_MATRIX_WORKERS", 3))
     if not 1 <= workers <= 4 or not __debug__:
         raise ValueError("1..4 workers and enabled assertions required")
     placements = output / "matrix43" / "layout"
-    baseline = output / ("matrix43/rescue" if lane else "lanes")
-    root = output / ("lanes" if lane else "mesh")
+    baseline = output / ("matrix43/rescue" if lane else "mesh" if domains else "lanes")
+    root = output / ("lanes" if lane else "domains" if domains else "mesh")
     root.mkdir(exist_ok=False)
     reference = baseline / "summary.json"
     ref_hash = sha(reference)
@@ -33,12 +34,18 @@ def run_set(output: Path, lane: bool):
         folder = root / "_shards" / str(i)
         script = "ddr_lanes_045" if lane else "ddr_mesh_046"
         args = ["--layer", "3"] if lane else []
+        if domains:
+            script, args = "ddr_domains_048", ["--reference", "REF_DDR"]
         python(script, "--exe", EXE, "--placements", placements, "--baseline",
                baseline, *args, "--out", folder, "--names", *names)
         data = read(folder / "summary.json")
-        assert data["binary_sha256"] == exe_hash
-        assert data["reference_sha256"] == ref_hash and data["layer"] == 3
-        assert data["default_replay"] == names[0] and data["guards"]
+        if domains:
+            assert data["exe"] == exe_hash and data["baseline"] == ref_hash
+            assert data["references"] == ["REF_DDR"] and len(data["guards"]) >= 15
+        else:
+            assert data["binary_sha256"] == exe_hash
+            assert data["reference_sha256"] == ref_hash and data["layer"] == 3
+            assert data["default_replay"] == names[0] and data["guards"]
         assert [r["case"] for r in data["cases"]] == names
         for r in data["cases"]:
             name = r["case"]
@@ -64,7 +71,7 @@ def run_set(output: Path, lane: bool):
     rows.sort(key=lambda r: r["case"])
     assert [r["case"] for r in rows] == cases
     assert counts["better"]+counts["tie"]+counts["worse"] == len(rows)
-    assert counts["full"] == sum(r["full"] for r in rows)
+    assert counts["after_full" if domains else "full"] == sum(r["full"] for r in rows)
     report = dict(groups[0][0], cases=rows, counts=dict(counts),
                   shards=[r for _,r in groups], elapsed_s=time.perf_counter()-mark)
     save(root/"summary.json",report)

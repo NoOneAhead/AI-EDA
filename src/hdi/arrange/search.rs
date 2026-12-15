@@ -112,6 +112,7 @@ impl<'a> Scene<'a> {
         let process: Process = parse(&lib["entries"][&d.process])?;
         require(
             bounded(d.size)
+                && d.rules.edge_valid(d.size)
                 && d.size.0 >= 2000
                 && d.size.1 >= 2000
                 && d.stack_allowed()
@@ -328,7 +329,7 @@ impl<'a> Scene<'a> {
         }
         for x in &u.pins {
             let shape = x.shape().shifted(seat.at);
-            if !shape.inside(d.size, 300)
+            if !shape.inside(d.size, d.rules.copper_edge())
                 || d.rules
                     .exclusion
                     .iter()

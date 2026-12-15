@@ -91,7 +91,10 @@ pub(super) fn assemble(
         pads.clear();
         cuts.extend(obstacles.iter().copied().filter(|s| s.touches(halo)));
         pads.extend(taps.iter().copied().filter(|(s, _)| s.touches(halo)));
-        let n = if !cuts.is_empty() || !pads.is_empty() || !halo.inside(b.d.size, 300) {
+        let n = if !cuts.is_empty()
+            || !pads.is_empty()
+            || !halo.inside(b.d.size, b.d.rules.copper_edge())
+        {
             refined += 1;
             factor
         } else {
@@ -109,10 +112,11 @@ pub(super) fn assemble(
                 2 * x + (2 * (j % n) as i32 + 1) * step,
                 2 * y + (2 * (j / n) as i32 + 1) * step,
             );
-            if p.0 < 600
-                || p.1 < 600
-                || p.0 > 2 * b.d.size.0 - 600
-                || p.1 > 2 * b.d.size.1 - 600
+            let inset = 2 * b.d.rules.copper_edge();
+            if p.0 < inset
+                || p.1 < inset
+                || p.0 > 2 * b.d.size.0 - inset
+                || p.1 > 2 * b.d.size.1 - inset
                 || cuts.iter().any(|s| hit(p, *s))
             {
                 ids.push(None);

@@ -402,6 +402,7 @@ impl Board {
         )?;
         require(
             bounds(d.size)
+                && d.rules.edge_valid(d.size)
                 && d.size.0 >= 2000
                 && d.size.1 >= 2000
                 && !d.parts.is_empty()
@@ -791,7 +792,7 @@ impl<'a> World<'a> {
     }
     fn clear_site(&self, k: &str, s: Shape, l: usize, pad: Option<usize>) -> bool {
         let d = &self.b.d;
-        s.inside(d.size, 300)
+        s.inside(d.size, d.rules.copper_edge())
             && !self.b.no_trace(s, l, pad)
             && self.b.face_blocks.iter().all(|(layer, owner, window)| {
                 *layer != l || pad.is_some_and(|i| owner.contains(&i)) || !window.touches(s)

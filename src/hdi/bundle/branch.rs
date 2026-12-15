@@ -1,0 +1,415 @@
+//! Versioned, in-memory review branch. Only a fresh, regenerated package
+//! can seed it. Local routing keeps unrelated copper and fixture contacts.
+use super::*;
+use crate::hdi::eco::{Edit, local};
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Shift {
+    id: String,
+    delta_um: Pt,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Step {
+    from: String,
+    shifts: Vec<Shift>,
+    budget: usize,
+}
+#[derive(Deserialize)]
+#[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
+enum Command {
+    #[serde(rename = "review_open")]
+    Open { package: Value },
+    #[serde(rename = "review_move")]
+    Move {
+        step: Value,
+        #[serde(default)]
+        preview: bool,
+    },
+    #[serde(rename = "review_undo")]
+    Undo { revision: String },
+    #[serde(rename = "review_read")]
+    Read {
+        revision: String,
+        file: Option<String>,
+    },
+    #[serde(rename = "review_close")]
+    Close { revision: String },
+}
+
+#[derive(Default)]
+pub(in crate::hdi) struct Live(Option<Branch>);
+struct Branch {
+    req: Request,
+    provenance: Value,
+    library_hash: String,
+    current: State,
+    undo: Option<State>,
+}
+struct State {
+    index: Value,
+    design: Value,
+    files: Files,
+    artwork: Files,
+}
+
+impl State {
+    fn assemble(req: &Request, full: &Value) -> Res<Self> {
+        let (index, files, artwork) = compose(req, full)?;
+        let design: Value =
+            serde_json::from_str(&files["design.json"]).map_err(|e| e.to_string())?;
+        require(design["key"] == index["board"], "package key")?;
+        Ok(Self {
+            index,
+            design,
+            files,
+            artwork,
+        })
+    }
+    fn report(&self, status: &str) -> Value {
+        json!({"ok":true,"status":status,"revision":self.index["revision"],"board":self.design["key"],
+           "source_key":self.index["source_key"],"engine":self.index["engine"],
+           "schematic_sha256":self.index["projection"]["schematic_sha256"],
+           "manifest_sha256":self.index["entries"]["cam/manifest.json"],
+           "depth":self.index["moves"].as_array().map_or(0,Vec::len),
+           "measured":false,"production":false,"qualified":false,
+           "scope":"Review only. Fixed fixture and declared screens. Independent readback and electrical signoff required."})
+    }
+    fn read(&self, name: Option<&str>) -> V {
+        let Some(file) = name else {
+            return Ok(self.report("current"));
+        };
+        let mut r = self.report("file");
+        if file == "receipt.json" {
+            r["content"] = self.index.clone();
+        } else {
+            let value = if let Some(n) = file.strip_prefix("cam/") {
+                self.artwork.get(n)
+            } else {
+                self.files.get(file)
+            }
+            .ok_or("E_PACKAGE unknown file")?;
+            require(value.len() <= 4_000_000, "oversized file")?;
+            r["content"] = json!(value);
+            r["sha256"] = self.index["entries"][file].clone();
+        }
+        Ok(r)
+    }
+    fn write(self, out: &Path) -> Res<()> {
+        require(!out.exists(), "new review branch directory required")?;
+        cam::write(out, self.files)?;
+        cam::write(&out.join("cam"), self.artwork)?;
+        fs::write(out.join("receipt.json"), self.index.to_string())
+            .map_err(|e| format!("E_PACKAGE {e}"))
+    }
+}
+
+impl Branch {
+    fn begin(package: &Value) -> Res<Self> {
+        let req: Request = parse(package)?;
+        let mut full = prepare(&req)?;
+        require(
+            full["ok"] == true && full["review"]["artifact"]["status"] == "ready",
+            "review not ready",
+        )?;
+        require(
+            matches!(
+                full["engine"].as_str(),
+                Some(
+                    "analog_capture"
+                        | "sensor_interface"
+                        | "fpga_carrier"
+                        | "bga_controller"
+                        | "mcu_carrier"
+                )
+            ),
+            "branch unsupported for this electrical model",
+        )?;
+        require(
+            full["spec"]["max_input_error_mv"].is_null(),
+            "precision review requires post-edit ADC reassessment",
+        )?;
+        let state = State::assemble(&req, &full)?;
+        let h = hash(&library()?.to_string());
+        // Keep no stale branch copper or solver reports in the common header.
+        let mut provenance = json!({});
+        for k in [
+            "engine",
+            "spec",
+            "base_spec",
+            "execution",
+            "earlier_attempts",
+            "source_sha256",
+            "policy_sha256",
+            "evidence_gaps",
+            "holds",
+        ] {
+            provenance[k] = full[k].take();
+        }
+        Ok(Self {
+            req,
+            provenance,
+            library_hash: h,
+            current: state,
+            undo: None,
+        })
+    }
+    fn check(&self, rev: &str) -> Res<()> {
+        require(
+            self.current.index["revision"] == rev,
+            "stale review revision",
+        )
+    }
+    fn attempt(&self, step: &Step, raw: &Value, meter: &mut local::Meter) -> Res<(State, Value)> {
+        let d = &self.current.design;
+        let lib = library()?;
+        require(
+            self.library_hash == hash(&lib.to_string()),
+            "footprints changed",
+        )?;
+        if self.provenance["engine"] == "mcu_carrier" {
+            require(
+                d["regulation"]["limits"].is_object()
+                    && d["physical"]["cases"]
+                        .as_array()
+                        .is_some_and(|c| c.len() == 3),
+                "incomplete carrier regulation cases",
+            )?;
+        }
+        let board = Board::compile(parse(&d["board"])?, &lib)?;
+        let runs: Vec<Run> = parse(&d["routes"])?;
+        require(board.key == d["key"], "stale deck")?;
+        let edits = step
+            .shifts
+            .iter()
+            .map(|s| {
+                let p = board
+                    .d
+                    .parts
+                    .iter()
+                    .find(|p| p.id == s.id)
+                    .ok_or("E_BRANCH unknown part")?;
+                let Pt(x, y) = s.delta_um;
+                require(
+                    (x != 0 || y != 0)
+                        && (-5000..=5000).contains(&x)
+                        && (-5000..=5000).contains(&y),
+                    "local shifts are nonzero and bounded by 5 mm",
+                )?;
+                Ok(Edit::Move {
+                    id: s.id.clone(),
+                    at: p.at.plus(s.delta_um),
+                    rot: None,
+                })
+            })
+            .collect::<Res<Vec<_>>>()?;
+        let start = Instant::now();
+        let (next, paths, delta) = local::apply(&board, &runs, &edits, meter, &lib)?;
+        let local_us = start.elapsed().as_micros();
+        let mut changed = d.clone();
+        changed["key"] = json!(next.key);
+        changed["base_key"] = json!(next.key);
+        changed["board"] = json!(next.d);
+        changed["routes"] = json!(paths);
+        let review = fabrication::run(
+            &json!({"op":"fabrication_review","design":changed,
+            "fixture":d["fixture"],"detail":true,"repair":false}),
+            None,
+        )?;
+        require(
+            review["ok"] == true && review["artifact"]["status"] == "ready",
+            "global screening failed",
+        )?;
+        let candidate = &review["candidate"];
+        require(
+            candidate["contacts"] == d["contacts"]
+                && candidate["fixture"] == d["fixture"]
+                && candidate["key"] == next.key
+                && candidate["routes"] == changed["routes"]
+                && candidate["added"].as_array().is_some_and(Vec::is_empty),
+            "fixture, access or copper changed outside local edit",
+        )?;
+        let mut full = self.provenance.clone();
+        full["power"] = review["power"].clone();
+        full["access"] = review["access"].clone();
+        full["review"] = review;
+        full["design"] = changed;
+        let mut state = State::assemble(&self.req, &full)?;
+        let prev = &self.current.index;
+        require(
+            state.index["projection"]["schematic_sha256"] == prev["projection"]["schematic_sha256"]
+                && state.index["entries"]["cam/manifest.json"]
+                    != prev["entries"]["cam/manifest.json"],
+            "unexpected connectivity or unchanged CAM",
+        )?;
+        let mut history = prev["moves"].as_array().cloned().unwrap_or_default();
+        history.push(raw.clone());
+        let revision = hash(
+            &json!([
+                "ReviewBranch/1",
+                step.from,
+                raw,
+                self.library_hash,
+                state.index["revision"]
+            ])
+            .to_string(),
+        );
+        state.index["physical_revision"] = state.index["revision"].take();
+        state.index["revision"] = json!(revision);
+        state.index["schema"] = json!("ReviewBranch/1");
+        state.index["parent"] = json!(step.from);
+        state.index["moves"] = Value::Array(history);
+        state.index["library_sha256"] = json!(self.library_hash);
+        state.index["scope"] = json!(
+            "Edited source is the local pre-review copper. Re-run from the original brief and ordered moves. Upstream choice and electrical qualification are not re-established."
+        );
+        let mut info = state.report("candidate");
+        info["local_us"] = json!(local_us);
+        info["delta"] = delta;
+        if let Some(m) = info["delta"].as_object_mut() {
+            m.remove("details");
+        }
+        Ok((state, info))
+    }
+    fn advance(&mut self, raw: &Value, preview: bool) -> V {
+        let step: Step = parse(raw)?;
+        self.check(&step.from)?;
+        require(
+            step.budget <= 100_000
+                && !step.shifts.is_empty()
+                && step.shifts.len() <= 16
+                && self.current.index["moves"]
+                    .as_array()
+                    .is_none_or(|v| v.len() < 16),
+            "review move budget or depth",
+        )?;
+        let mut meter = local::Meter {
+            cap: step.budget,
+            ..Default::default()
+        };
+        let mut result = match self.attempt(&step, raw, &mut meter) {
+            Ok((candidate, mut result)) => {
+                if !preview {
+                    self.undo = Some(std::mem::replace(&mut self.current, candidate));
+                    result["status"] = json!("updated");
+                }
+                result["committed"] = json!(!preview);
+                result
+            }
+            Err(reason) => {
+                let mut r = self.current.report("rejected");
+                r["ok"] = json!(false);
+                r["committed"] = json!(false);
+                r["rejection"] = json!(reason);
+                r["blocked"] = json!(meter.blocked);
+                r
+            }
+        };
+        result["expanded"] = json!(meter.work);
+        result["head"] = self.current.index["revision"].clone();
+        Ok(result)
+    }
+}
+
+impl Live {
+    pub(in crate::hdi) fn request(&mut self, q: &Value) -> V {
+        let start = Instant::now();
+        let mut r = match parse::<Command>(q)? {
+            Command::Open { package } => {
+                require(
+                    self.0.is_none(),
+                    "close the current review before opening another",
+                )?;
+                let branch = Branch::begin(&package)?;
+                let r = branch.current.report("opened");
+                self.0 = Some(branch);
+                r
+            }
+            other => {
+                let b = self.0.as_mut().ok_or("E_PACKAGE no active review")?;
+                match other {
+                    Command::Read { revision, file } => {
+                        b.check(&revision)?;
+                        b.current.read(file.as_deref())?
+                    }
+                    Command::Move { step, preview } => b.advance(&step, preview)?,
+                    Command::Undo { revision } => {
+                        b.check(&revision)?;
+                        b.current = b.undo.take().ok_or("E_PACKAGE no rollback")?;
+                        b.current.report("restored")
+                    }
+                    Command::Close { revision } => {
+                        b.check(&revision)?;
+                        self.0 = None;
+                        json!({"ok":true,"status":"closed","revision":revision})
+                    }
+                    Command::Open { .. } => unreachable!(),
+                }
+            }
+        };
+        r["elapsed_us"] = json!(start.elapsed().as_micros());
+        Ok(r)
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Replay {
+    op: String,
+    package: Value,
+    moves: Vec<Value>,
+    expected: String,
+}
+pub(in crate::hdi) fn replay(q: &Value, out: Option<&Path>) -> V {
+    let req: Replay = parse(q)?;
+    require(
+        req.op == "review_replay"
+            && (1..=16).contains(&req.moves.len())
+            && out.is_none_or(|p| !p.exists()),
+        "move count or output path",
+    )?;
+    let mut b = Branch::begin(&req.package)?;
+    for raw in req.moves {
+        let result = b.advance(&raw, false)?;
+        if result["ok"] != true {
+            return Ok(result);
+        }
+    }
+    b.check(&req.expected)?;
+    let mut result = b.current.report("replayed");
+    result["written"] = json!(out.is_some());
+    if let Some(folder) = out {
+        b.current.write(folder)?;
+    }
+    Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn bad_commands_do_not_make_a_revision() {
+        let mut live = Live::default();
+        for cmd in [
+            json!({"op":"review_move","step":{"from":"x","budget":20,"shifts":[]}}),
+            json!({"op":"review_undo","revision":"x"}),
+            json!({"op":"review_read","revision":"x","file":"../../x"}),
+            json!({"op":"review_open","package":{"op":"solve"}}),
+            json!({"op":"review_close","revision":"x"}),
+        ] {
+            assert!(live.request(&cmd).is_err());
+            assert!(live.0.is_none());
+        }
+    }
+    #[test]
+    fn edit_must_be_a_request_not_copper() {
+        for s in [
+            json!({"from":"x","shifts":[],"budget":1,"routes":[]}),
+            json!({"from":"x","shifts":[{"id":"X","delta_um":[1,1],"at":[0,0]}],"budget":1}),
+            json!({"from":"x","shifts":[{"id":"X","delta_um":[0.5,0]}],"budget":1}),
+        ] {
+            assert!(parse::<Step>(&s).is_err());
+        }
+    }
+}

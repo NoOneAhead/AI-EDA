@@ -1,0 +1,255 @@
+{
+  "schema": "MCUCarrierParts/1",
+  "review": "2026-12-15",
+  "axes": "top_view_x_right_y_up",
+  "units": "um",
+  "parts": {
+    "ABM7-8.000MHZ-18-D": {
+      "maker": "Abracon",
+      "package": "ABM7",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "X1",
+        "X2"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -2150,
+          0,
+          1900,
+          2600
+        ],
+        [
+          2150,
+          0,
+          1900,
+          2600
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        6200,
+        3700
+      ],
+      "body_max_um": [
+        6200,
+        3700
+      ],
+      "body_basis": "maximum",
+      "height_um": 1400,
+      "height_basis": "maximum",
+      "geometry": "lands(-2150 0 1900 2600,2150 0 1900 2600)",
+      "source": "https://abracon.com/Resonators/ABM7.pdf",
+      "source_sha256": "315f0b06ceae950f16f99ab592bcb3e478438db5ed367571fbcb0be836f4fcd3",
+      "locator": "ABM7 Rev T 17 Apr 2024 pp1-3. 8 MHz fundamental, 18 pF load, D temperature, remaining fields default. Two terminals, bottom view reflected for component placement.",
+      "scope": "Part number derived from ordering options. Exact availability, drive level, startup and mounted frequency unverified.",
+      "parameters": {
+        "frequency_hz": 8000000,
+        "load_pf": 18,
+        "tolerance_ppm": 50,
+        "stability_ppm": 50,
+        "aging_first_year_ppm": 5
+      },
+      "limits": {
+        "ta_c": [
+          -40,
+          85
+        ],
+        "esr_max_ohm": 100,
+        "c0_max_pf": 7,
+        "drive_max_uw": 100,
+        "drive_typ_uw": 10
+      }
+    },
+    "C0805C160J5GACTU": {
+      "maker": "KEMET",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -900,
+          0,
+          1150,
+          1450
+        ],
+        [
+          900,
+          0,
+          1150,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1450
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-900 0 1150 1450,900 0 1150 1450)",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C160J5GACTU",
+      "locator": "C0805C160J5GACTU p1 dimensional and electrical tables. C1003_C0G (20 Feb 2025) p12 Table 3 0805 density B C/Y/X=0.90/1.15/1.45 mm. C is an offset from centre.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "c_f": 1.6e-11,
+        "tolerance_pct": 5,
+        "tcr_ppm_per_k": 30,
+        "dielectric": "C0G"
+      },
+      "limits": {
+        "rated_v": 50,
+        "ta_c": [
+          -55,
+          125
+        ],
+        "ir_min_gohm": 100
+      },
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_source": "https://content.kemet.com/datasheets/kem_c1003_c0g_smd.pdf#page=12",
+      "height_um": 880,
+      "height_basis": "maximum",
+      "source_sha256": "62d103a5aad2c7f52f341a096091f6a3cc9f4eb73d42c90bbaac070e8fa2222c"
+    }
+  },
+  "interfaces": {
+    "alternatives": {
+      "ABM7-8.000MHZ-18": "ABM7-8.000MHZ-18-D",
+      "C0805C270K5GACTU": "C0805C160J5GACTU",
+      "C2012X7R1C105K125AA": "C2012X7R1E105K125AB",
+      "C2012X7R1C225K085AB": "C2012X7R1E475K125AB"
+    },
+    "imports": {
+      "analog": [
+        "C2012X7R1E105K125AB"
+      ],
+      "can485": [
+        "C2012X7R1E475K125AB",
+        "TLV75533PDBVR"
+      ]
+    },
+    "package_revisions": {
+      "TLV75533PDBVR": "DBV0005A-01"
+    },
+    "envelope_um": {
+      "APT2012SRCPRV": [
+        2100,
+        1350,
+        850
+      ],
+      "B3U-1000P": [
+        4200,
+        2700,
+        1750
+      ],
+      "C2012X5R1A106K085AB": [
+        2200,
+        1450,
+        1450
+      ],
+      "C2012X7R2A104K125AA": [
+        2200,
+        1450,
+        1450
+      ],
+      "STM32F103C8T6": [
+        9000,
+        9000,
+        1600
+      ],
+      "TSW-102-07-G-D": [
+        6600,
+        5400,
+        9000
+      ],
+      "TSW-103-07-G-D": [
+        9100,
+        5400,
+        9000
+      ],
+      "CRCW080510K0FKEA": [
+        2200,
+        1400,
+        600
+      ],
+      "CRCW08052K20FKEA": [
+        2200,
+        1400,
+        600
+      ],
+      "CRCW08051K80FKEA": [
+        2200,
+        1400,
+        600
+      ]
+    },
+    "pth_um": [
+      1060,
+      1020,
+      20
+    ],
+    "mcu": {
+      "mpn": "STM32F103C8T6",
+      "source": "https://www.st.com/resource/en/datasheet/stm32f103r8.pdf",
+      "locator": "DS5319 Rev20 Tables 13,14,22,62 and Fig.56",
+      "hse_mhz": [
+        4,
+        16
+      ],
+      "gm_min_ma_v": 25,
+      "cl_stray_est_pf": 10,
+      "hse_c_pf": [
+        5,
+        25
+      ],
+      "characterized_mhz": [
+        8,
+        16,
+        24,
+        36,
+        48,
+        72
+      ],
+      "flash_run_max_ma_85": [
+        8.6,
+        14.7,
+        19.9,
+        28.6,
+        36.1,
+        50
+      ],
+      "ram_run_max_ma_85": [
+        7.5,
+        12.5,
+        17.5,
+        24,
+        31.5,
+        50
+      ],
+      "idd_max_40mhz_ma": null,
+      "scope": "Characterized external 8 MHz source, PLL above 8 MHz, APB1=HCLK/2, APB2=HCLK, peripherals enabled, static unloaded inputs. No interpolation guarantees."
+    },
+    "scope": "Board-side envelopes only. Header z and xy guards, TDK 085 height and finished hole interpretation are engineering bounds to verify. No mating, procurement or hardware claim."
+  }
+}

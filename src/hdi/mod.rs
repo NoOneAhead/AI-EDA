@@ -9,6 +9,7 @@ mod brief;
 mod buck;
 mod bundle;
 mod can485;
+mod carrier;
 mod ddr;
 mod dft;
 mod eco;
@@ -117,7 +118,19 @@ pub fn cli(arg: &str, out: Option<&Path>) -> V {
     )
 }
 pub fn query(q: &Value, out: Option<&Path>) -> V {
+    if q.get("bus_domains").is_some() {
+        require(
+            q["op"] == "solve" && q["solver"] == "bus",
+            "bus_domains needs op=solve and solver=bus",
+        )?;
+    }
     let op = q["op"].as_str().unwrap_or("solve");
+    if op == "mcu_carrier" {
+        return carrier::run(q, out);
+    }
+    if op == "review_replay" {
+        return bundle::branch::replay(q, out);
+    }
     if op == "route_eco" {
         require(out.is_none(), "ECO preview cannot write CAM")?;
         return eco::run(q);

@@ -11,11 +11,11 @@ struct Tail {
     drill: Option<(usize, Pt)>,
 }
 #[derive(Default)]
-pub(super) struct Meter {
-    pub(super) work: usize,
-    pub(super) cap: usize,
-    pub(super) active: Set<String>,
-    pub(super) blocked: Option<String>,
+pub(in crate::hdi) struct Meter {
+    pub(in crate::hdi) work: usize,
+    pub(in crate::hdi) cap: usize,
+    pub(in crate::hdi) active: Set<String>,
+    pub(in crate::hdi) blocked: Option<String>,
 }
 impl Meter {
     fn step(&mut self) -> Res<()> {
@@ -60,7 +60,7 @@ fn plane_leaf(b: &Board, r: &Run, idx: usize, p: Pt) -> Option<usize> {
     }
     let s = Shape::circle(v.at, v.land);
     if r.lines.iter().enumerate().any(|(j, &(x, z, l))| {
-        j != idx && v.layers().contains(&l) && s.touches(Shape::stroke(x, z, b.d.line))
+        j != idx && v.layers().contains(&l) && s.touches(Shape::stroke(x, z, b.width(&r.net)))
     }) || r
         .probe
         .is_some_and(|(x, _)| s.touches(Shape::circle(x, 500)))
@@ -163,7 +163,7 @@ fn connect(w: &mut World, r: &mut Run, tail: &Tail, m: &mut Meter) -> Res<Vec<Li
             m.step()?;
             if lines
                 .iter()
-                .all(|&(a, z, l)| w.clear(&r.net, Shape::stroke(a, z, w.b.d.line), l))
+                .all(|&(a, z, l)| w.clear(&r.net, Shape::stroke(a, z, w.b.width(&r.net)), l))
             {
                 let branch = Run {
                     net: r.net.clone(),
@@ -185,17 +185,14 @@ fn connect(w: &mut World, r: &mut Run, tail: &Tail, m: &mut Meter) -> Res<Vec<Li
     ))
 }
 
-pub(super) fn apply(
+pub(in crate::hdi) fn apply(
     b: &Board,
     seed: &[Run],
     edits: &[Edit],
     m: &mut Meter,
     lib: &Value,
 ) -> Res<(Board, Vec<Run>, Value)> {
-    require(
-        !edits.is_empty() && edits.len() <= 32 && b.d.rules.power.is_none(),
-        "local ECO scope",
-    )?;
+    require(!edits.is_empty() && edits.len() <= 32, "local ECO scope")?;
     let mut deck = b.d.clone();
     let mut seen = Set::new();
     for edit in edits {
@@ -260,6 +257,12 @@ pub(super) fn apply(
     for (i, r) in seed.iter().enumerate() {
         m.blocked = Some(r.net.clone());
         if let Some(contacts) = pins.get(&r.net) {
+            // Reindexing a nonuniform run would need a separate neck plan.
+            // Nominal per-net widths remain explicit in the board rules.
+            require(
+                r.width_um.is_empty(),
+                "local ECO cannot move a width transition",
+            )?;
             let (keep, tails) = plan(b, r, contacts)?;
             w.insert(&keep)?;
             plans.insert(i, tails);
