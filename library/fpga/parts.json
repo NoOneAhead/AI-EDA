@@ -1,0 +1,2245 @@
+{
+  "schema": "FpgaParts/1",
+  "review": "2026-12-15",
+  "units": "um",
+  "axes": "top_view_x_right_y_up",
+  "parts": {
+    "LCMXO2-1200HC-4TG100C": {
+      "maker": "Lattice Semiconductor",
+      "package": "TQFP100",
+      "origin": "center",
+      "source": "https://www.latticesemi.com/view_document?document_id=38834",
+      "source_sha256": "091eacf681cd78a6cdd667909e82a91a89065866208906865bc9b70607eff9df",
+      "locator": "pp.49-56,86,90-91,102. Operating ranges and order code.",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "29",
+        "30",
+        "31",
+        "32",
+        "33",
+        "34",
+        "35",
+        "36",
+        "37",
+        "38",
+        "39",
+        "40",
+        "41",
+        "42",
+        "43",
+        "44",
+        "45",
+        "46",
+        "47",
+        "48",
+        "49",
+        "50",
+        "51",
+        "52",
+        "53",
+        "54",
+        "55",
+        "56",
+        "57",
+        "58",
+        "59",
+        "60",
+        "61",
+        "62",
+        "63",
+        "64",
+        "65",
+        "66",
+        "67",
+        "68",
+        "69",
+        "70",
+        "71",
+        "72",
+        "73",
+        "74",
+        "75",
+        "76",
+        "77",
+        "78",
+        "79",
+        "80",
+        "81",
+        "82",
+        "83",
+        "84",
+        "85",
+        "86",
+        "87",
+        "88",
+        "89",
+        "90",
+        "91",
+        "92",
+        "93",
+        "94",
+        "95",
+        "96",
+        "97",
+        "98",
+        "99",
+        "100"
+      ],
+      "functions": [
+        "PL2C",
+        "PL2D",
+        "PL3A",
+        "PL3B",
+        "VCCIO3",
+        "GND",
+        "PL3C",
+        "PL3D",
+        "PL4A",
+        "PL4B",
+        "VCCIO3",
+        "PL5A",
+        "PL5B",
+        "PL5C",
+        "PL5D",
+        "PL8A",
+        "PL8B",
+        "PL8C",
+        "PL8D",
+        "PL9A",
+        "PL9B",
+        "GND",
+        "VCCIO3",
+        "PL10C",
+        "PL10D",
+        "VCCIO2",
+        "PB4C",
+        "PB4D",
+        "PB6A",
+        "PB6B",
+        "PB6C",
+        "PB6D",
+        "GND",
+        "PB9A",
+        "PB9B",
+        "PB11C",
+        "PB11D",
+        "PB11A",
+        "PB11B",
+        "PB15A",
+        "PB15B",
+        "PB18A",
+        "PB18B",
+        "GND",
+        "PB18C",
+        "VCCIO2",
+        "PB18D",
+        "PB20C",
+        "PB20D",
+        "VCC",
+        "PR10D",
+        "PR10C",
+        "PR9D",
+        "PR9C",
+        "VCCIO1",
+        "GND",
+        "PR9B",
+        "PR9A",
+        "PR8D",
+        "PR8C",
+        "PR8A",
+        "PR5D",
+        "PR5C",
+        "PR5B",
+        "PR5A",
+        "PR4D",
+        "PR4C",
+        "PR4B",
+        "PR4A",
+        "PR3B",
+        "PR3A",
+        "GND",
+        "VCCIO1",
+        "PR2B",
+        "PR2A",
+        "PT17D",
+        "PT17C",
+        "PT16C",
+        "GND",
+        "VCCIO0",
+        "PT15D",
+        "PT15C",
+        "PT15B",
+        "PT15A",
+        "PT12D",
+        "PT12C",
+        "PT12B",
+        "PT12A",
+        "NC",
+        "PT11D",
+        "PT11C",
+        "GND",
+        "VCCIO0",
+        "PT10D",
+        "PT10C",
+        "PT10B",
+        "PT10A",
+        "PT9B",
+        "PT9A",
+        "VCC"
+      ],
+      "roles": [
+        "io",
+        "io",
+        "input",
+        "io",
+        "power_in",
+        "ground_in",
+        "io",
+        "io",
+        "io",
+        "io",
+        "power_in",
+        "input",
+        "io",
+        "io",
+        "io",
+        "io",
+        "io",
+        "io",
+        "io",
+        "input",
+        "io",
+        "ground_in",
+        "power_in",
+        "io",
+        "io",
+        "power_in",
+        "io",
+        "io",
+        "io",
+        "io",
+        "io",
+        "io",
+        "ground_in",
+        "input",
+        "io",
+        "io",
+        "io",
+        "input",
+        "io",
+        "io",
+        "io",
+        "io",
+        "io",
+        "ground_in",
+        "io",
+        "power_in",
+        "io",
+        "input",
+        "io",
+        "power_in",
+        "io",
+        "io",
+        "io",
+        "io",
+        "power_in",
+        "ground_in",
+        "io",
+        "io",
+        "io",
+        "io",
+        "io",
+        "io",
+        "input",
+        "io",
+        "io",
+        "io",
+        "io",
+        "io",
+        "io",
+        "io",
+        "io",
+        "ground_in",
+        "power_in",
+        "io",
+        "io",
+        "io",
+        "io",
+        "io",
+        "ground_in",
+        "power_in",
+        "input",
+        "input",
+        "io",
+        "io",
+        "io",
+        "io",
+        "io",
+        "input",
+        "nc",
+        "input",
+        "input",
+        "ground_in",
+        "power_in",
+        "input",
+        "output",
+        "io",
+        "io",
+        "io",
+        "io",
+        "power_in"
+      ],
+      "pads_um": [
+        [
+          -7800,
+          6000,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          5500,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          5000,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          4500,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          4000,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          3500,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          3000,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          2500,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          2000,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          1500,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          1000,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          500,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          0,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          -500,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          -1000,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          -1500,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          -2000,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          -2500,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          -3000,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          -3500,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          -4000,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          -4500,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          -5000,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          -5500,
+          1500,
+          300
+        ],
+        [
+          -7800,
+          -6000,
+          1500,
+          300
+        ],
+        [
+          -6000,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          -5500,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          -5000,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          -4500,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          -4000,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          -3500,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          -3000,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          -2500,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          -2000,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          -1500,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          -1000,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          -500,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          0,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          500,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          1000,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          1500,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          2000,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          2500,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          3000,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          3500,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          4000,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          4500,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          5000,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          5500,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          6000,
+          -7800,
+          300,
+          1500
+        ],
+        [
+          7800,
+          -6000,
+          1500,
+          300
+        ],
+        [
+          7800,
+          -5500,
+          1500,
+          300
+        ],
+        [
+          7800,
+          -5000,
+          1500,
+          300
+        ],
+        [
+          7800,
+          -4500,
+          1500,
+          300
+        ],
+        [
+          7800,
+          -4000,
+          1500,
+          300
+        ],
+        [
+          7800,
+          -3500,
+          1500,
+          300
+        ],
+        [
+          7800,
+          -3000,
+          1500,
+          300
+        ],
+        [
+          7800,
+          -2500,
+          1500,
+          300
+        ],
+        [
+          7800,
+          -2000,
+          1500,
+          300
+        ],
+        [
+          7800,
+          -1500,
+          1500,
+          300
+        ],
+        [
+          7800,
+          -1000,
+          1500,
+          300
+        ],
+        [
+          7800,
+          -500,
+          1500,
+          300
+        ],
+        [
+          7800,
+          0,
+          1500,
+          300
+        ],
+        [
+          7800,
+          500,
+          1500,
+          300
+        ],
+        [
+          7800,
+          1000,
+          1500,
+          300
+        ],
+        [
+          7800,
+          1500,
+          1500,
+          300
+        ],
+        [
+          7800,
+          2000,
+          1500,
+          300
+        ],
+        [
+          7800,
+          2500,
+          1500,
+          300
+        ],
+        [
+          7800,
+          3000,
+          1500,
+          300
+        ],
+        [
+          7800,
+          3500,
+          1500,
+          300
+        ],
+        [
+          7800,
+          4000,
+          1500,
+          300
+        ],
+        [
+          7800,
+          4500,
+          1500,
+          300
+        ],
+        [
+          7800,
+          5000,
+          1500,
+          300
+        ],
+        [
+          7800,
+          5500,
+          1500,
+          300
+        ],
+        [
+          7800,
+          6000,
+          1500,
+          300
+        ],
+        [
+          6000,
+          7800,
+          300,
+          1500
+        ],
+        [
+          5500,
+          7800,
+          300,
+          1500
+        ],
+        [
+          5000,
+          7800,
+          300,
+          1500
+        ],
+        [
+          4500,
+          7800,
+          300,
+          1500
+        ],
+        [
+          4000,
+          7800,
+          300,
+          1500
+        ],
+        [
+          3500,
+          7800,
+          300,
+          1500
+        ],
+        [
+          3000,
+          7800,
+          300,
+          1500
+        ],
+        [
+          2500,
+          7800,
+          300,
+          1500
+        ],
+        [
+          2000,
+          7800,
+          300,
+          1500
+        ],
+        [
+          1500,
+          7800,
+          300,
+          1500
+        ],
+        [
+          1000,
+          7800,
+          300,
+          1500
+        ],
+        [
+          500,
+          7800,
+          300,
+          1500
+        ],
+        [
+          0,
+          7800,
+          300,
+          1500
+        ],
+        [
+          -500,
+          7800,
+          300,
+          1500
+        ],
+        [
+          -1000,
+          7800,
+          300,
+          1500
+        ],
+        [
+          -1500,
+          7800,
+          300,
+          1500
+        ],
+        [
+          -2000,
+          7800,
+          300,
+          1500
+        ],
+        [
+          -2500,
+          7800,
+          300,
+          1500
+        ],
+        [
+          -3000,
+          7800,
+          300,
+          1500
+        ],
+        [
+          -3500,
+          7800,
+          300,
+          1500
+        ],
+        [
+          -4000,
+          7800,
+          300,
+          1500
+        ],
+        [
+          -4500,
+          7800,
+          300,
+          1500
+        ],
+        [
+          -5000,
+          7800,
+          300,
+          1500
+        ],
+        [
+          -5500,
+          7800,
+          300,
+          1500
+        ],
+        [
+          -6000,
+          7800,
+          300,
+          1500
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        16000,
+        16000
+      ],
+      "height_um": 1600,
+      "mask_clearance_um": 40,
+      "mask_clearance_max_um": 40,
+      "body_basis": "16 mm BSC tip-to-tip. 14 mm BSC plastic body, 0.254 mm mold protrusion allowance. Height max. PCB land protrusion separately audited.",
+      "geometry_scope": "Nominal engineering land proposal only. No supplier-recommended land or assembly tolerance verified. Rectangular copper and 1:1 paste. Assumed mask expansion 40 um per edge.",
+      "parameters": {
+        "pin_count": 100,
+        "pitch_um": 500,
+        "lead_width_um": [
+          170,
+          220,
+          270
+        ],
+        "lead_length_um": [
+          450,
+          600,
+          750
+        ],
+        "span_um": 16000,
+        "mold_body_um": 14000,
+        "land_span_um": 15600,
+        "land_width_um": 300,
+        "land_length_um": 1500,
+        "lut4": 1280,
+        "speed_grade": -4,
+        "commercial": true
+      },
+      "limits": {
+        "lut4": 1280,
+        "nominal_v": 3.3,
+        "minimum_v": 3.135,
+        "maximum_v": 3.465,
+        "vcc_v": [
+          2.375,
+          3.6
+        ],
+        "vccio_lvcmos33_v": [
+          3.135,
+          3.6
+        ],
+        "tj_c": [
+          0,
+          85
+        ],
+        "ramp_v_per_ms": [
+          0.01,
+          100
+        ],
+        "vil_max_v": 0.8,
+        "vih_min_v": 2.0,
+        "vol_max_v": 0.4,
+        "voh_min_below_vccio_v": 0.4,
+        "core_blank_typ_ma": 3.49,
+        "core_dynamic_max_ma": null,
+        "core_flash_typ_ma": 18.8,
+        "core_startup_max_ma": null,
+        "jtag_max_hz": 25000000,
+        "tck_high_min_ns": 20,
+        "tck_low_min_ns": 20,
+        "tck_setup_min_ns": 10,
+        "tck_hold_min_ns": 8,
+        "io_pull_up_ua": [
+          -309,
+          -26
+        ],
+        "io_pull_down_ua": [
+          30,
+          305
+        ],
+        "capacitance_pf_25c_1mhz": [
+          3,
+          5,
+          9
+        ],
+        "io_drive_ma": [
+          4,
+          8,
+          12,
+          16,
+          24
+        ]
+      },
+      "scope": "Single 3.3 V rail. Commercial junction range. No per-design configuration, power, timing, assembly, manufacturing or silicon qualification."
+    }
+  },
+  "interfaces": {
+    "fpga": {
+      "mpn": "LCMXO2-1200HC-4TG100C",
+      "package": "TQFP100",
+      "pins": {
+        "1": {
+          "name": "PL2C",
+          "bank": 3,
+          "dual": "L_GPLLT_IN",
+          "mode": "reserved_open",
+          "role": "io"
+        },
+        "2": {
+          "name": "PL2D",
+          "bank": 3,
+          "dual": "L_GPLLC_IN",
+          "mode": "reserved_open",
+          "role": "io"
+        },
+        "3": {
+          "name": "PL3A",
+          "bank": 3,
+          "dual": "PCLKT3_2",
+          "mode": "clock",
+          "role": "input"
+        },
+        "4": {
+          "name": "PL3B",
+          "bank": 3,
+          "dual": "PCLKC3_2",
+          "mode": "reserved_open",
+          "role": "io"
+        },
+        "5": {
+          "name": "VCCIO3",
+          "bank": 3,
+          "dual": null,
+          "mode": "supply",
+          "role": "power_in"
+        },
+        "6": {
+          "name": "GND",
+          "bank": null,
+          "dual": null,
+          "mode": "ground",
+          "role": "ground_in"
+        },
+        "7": {
+          "name": "PL3C",
+          "bank": 3,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "8": {
+          "name": "PL3D",
+          "bank": 3,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "9": {
+          "name": "PL4A",
+          "bank": 3,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "10": {
+          "name": "PL4B",
+          "bank": 3,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "11": {
+          "name": "VCCIO3",
+          "bank": 3,
+          "dual": null,
+          "mode": "supply",
+          "role": "power_in"
+        },
+        "12": {
+          "name": "PL5A",
+          "bank": 3,
+          "dual": "PCLKT3_1",
+          "mode": "clock",
+          "role": "input"
+        },
+        "13": {
+          "name": "PL5B",
+          "bank": 3,
+          "dual": "PCLKC3_1",
+          "mode": "reserved_open",
+          "role": "io"
+        },
+        "14": {
+          "name": "PL5C",
+          "bank": 3,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "15": {
+          "name": "PL5D",
+          "bank": 3,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "16": {
+          "name": "PL8A",
+          "bank": 3,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "17": {
+          "name": "PL8B",
+          "bank": 3,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "18": {
+          "name": "PL8C",
+          "bank": 3,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "19": {
+          "name": "PL8D",
+          "bank": 3,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "20": {
+          "name": "PL9A",
+          "bank": 3,
+          "dual": "PCLKT3_0",
+          "mode": "clock",
+          "role": "input"
+        },
+        "21": {
+          "name": "PL9B",
+          "bank": 3,
+          "dual": "PCLKC3_0",
+          "mode": "reserved_open",
+          "role": "io"
+        },
+        "22": {
+          "name": "GND",
+          "bank": null,
+          "dual": null,
+          "mode": "ground",
+          "role": "ground_in"
+        },
+        "23": {
+          "name": "VCCIO3",
+          "bank": 3,
+          "dual": null,
+          "mode": "supply",
+          "role": "power_in"
+        },
+        "24": {
+          "name": "PL10C",
+          "bank": 3,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "25": {
+          "name": "PL10D",
+          "bank": 3,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "26": {
+          "name": "VCCIO2",
+          "bank": 2,
+          "dual": null,
+          "mode": "supply",
+          "role": "power_in"
+        },
+        "27": {
+          "name": "PB4C",
+          "bank": 2,
+          "dual": "CSSPIN",
+          "mode": "configuration",
+          "role": "io"
+        },
+        "28": {
+          "name": "PB4D",
+          "bank": 2,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "29": {
+          "name": "PB6A",
+          "bank": 2,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "30": {
+          "name": "PB6B",
+          "bank": 2,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "31": {
+          "name": "PB6C",
+          "bank": 2,
+          "dual": "MCLK/CCLK",
+          "mode": "reserved_open",
+          "role": "io"
+        },
+        "32": {
+          "name": "PB6D",
+          "bank": 2,
+          "dual": "SO/SPISO",
+          "mode": "reserved_open",
+          "role": "io"
+        },
+        "33": {
+          "name": "GND",
+          "bank": null,
+          "dual": null,
+          "mode": "ground",
+          "role": "ground_in"
+        },
+        "34": {
+          "name": "PB9A",
+          "bank": 2,
+          "dual": "PCLKT2_0",
+          "mode": "clock",
+          "role": "input"
+        },
+        "35": {
+          "name": "PB9B",
+          "bank": 2,
+          "dual": "PCLKC2_0",
+          "mode": "reserved_open",
+          "role": "io"
+        },
+        "36": {
+          "name": "PB11C",
+          "bank": 2,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "37": {
+          "name": "PB11D",
+          "bank": 2,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "38": {
+          "name": "PB11A",
+          "bank": 2,
+          "dual": "PCLKT2_1",
+          "mode": "clock",
+          "role": "input"
+        },
+        "39": {
+          "name": "PB11B",
+          "bank": 2,
+          "dual": "PCLKC2_1",
+          "mode": "reserved_open",
+          "role": "io"
+        },
+        "40": {
+          "name": "PB15A",
+          "bank": 2,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "41": {
+          "name": "PB15B",
+          "bank": 2,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "42": {
+          "name": "PB18A",
+          "bank": 2,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "43": {
+          "name": "PB18B",
+          "bank": 2,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "44": {
+          "name": "GND",
+          "bank": null,
+          "dual": null,
+          "mode": "ground",
+          "role": "ground_in"
+        },
+        "45": {
+          "name": "PB18C",
+          "bank": 2,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "46": {
+          "name": "VCCIO2",
+          "bank": 2,
+          "dual": null,
+          "mode": "supply",
+          "role": "power_in"
+        },
+        "47": {
+          "name": "PB18D",
+          "bank": 2,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "48": {
+          "name": "PB20C",
+          "bank": 2,
+          "dual": "SN",
+          "mode": "configuration",
+          "role": "input"
+        },
+        "49": {
+          "name": "PB20D",
+          "bank": 2,
+          "dual": "SI/SISPI",
+          "mode": "reserved_open",
+          "role": "io"
+        },
+        "50": {
+          "name": "VCC",
+          "bank": null,
+          "dual": null,
+          "mode": "supply",
+          "role": "power_in"
+        },
+        "51": {
+          "name": "PR10D",
+          "bank": 1,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "52": {
+          "name": "PR10C",
+          "bank": 1,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "53": {
+          "name": "PR9D",
+          "bank": 1,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "54": {
+          "name": "PR9C",
+          "bank": 1,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "55": {
+          "name": "VCCIO1",
+          "bank": 1,
+          "dual": null,
+          "mode": "supply",
+          "role": "power_in"
+        },
+        "56": {
+          "name": "GND",
+          "bank": null,
+          "dual": null,
+          "mode": "ground",
+          "role": "ground_in"
+        },
+        "57": {
+          "name": "PR9B",
+          "bank": 1,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "58": {
+          "name": "PR9A",
+          "bank": 1,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "59": {
+          "name": "PR8D",
+          "bank": 1,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "60": {
+          "name": "PR8C",
+          "bank": 1,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "61": {
+          "name": "PR8A",
+          "bank": 1,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "62": {
+          "name": "PR5D",
+          "bank": 1,
+          "dual": "PCLKC1_0",
+          "mode": "reserved_open",
+          "role": "io"
+        },
+        "63": {
+          "name": "PR5C",
+          "bank": 1,
+          "dual": "PCLKT1_0",
+          "mode": "clock",
+          "role": "input"
+        },
+        "64": {
+          "name": "PR5B",
+          "bank": 1,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "65": {
+          "name": "PR5A",
+          "bank": 1,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "66": {
+          "name": "PR4D",
+          "bank": 1,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "67": {
+          "name": "PR4C",
+          "bank": 1,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "68": {
+          "name": "PR4B",
+          "bank": 1,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "69": {
+          "name": "PR4A",
+          "bank": 1,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "70": {
+          "name": "PR3B",
+          "bank": 1,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "71": {
+          "name": "PR3A",
+          "bank": 1,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "72": {
+          "name": "GND",
+          "bank": null,
+          "dual": null,
+          "mode": "ground",
+          "role": "ground_in"
+        },
+        "73": {
+          "name": "VCCIO1",
+          "bank": 1,
+          "dual": null,
+          "mode": "supply",
+          "role": "power_in"
+        },
+        "74": {
+          "name": "PR2B",
+          "bank": 1,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "75": {
+          "name": "PR2A",
+          "bank": 1,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "76": {
+          "name": "PT17D",
+          "bank": 0,
+          "dual": "DONE",
+          "mode": "configuration",
+          "role": "io"
+        },
+        "77": {
+          "name": "PT17C",
+          "bank": 0,
+          "dual": "INITN",
+          "mode": "configuration",
+          "role": "io"
+        },
+        "78": {
+          "name": "PT16C",
+          "bank": 0,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "79": {
+          "name": "GND",
+          "bank": null,
+          "dual": null,
+          "mode": "ground",
+          "role": "ground_in"
+        },
+        "80": {
+          "name": "VCCIO0",
+          "bank": 0,
+          "dual": null,
+          "mode": "supply",
+          "role": "power_in"
+        },
+        "81": {
+          "name": "PT15D",
+          "bank": 0,
+          "dual": "PROGRAMN",
+          "mode": "configuration",
+          "role": "input"
+        },
+        "82": {
+          "name": "PT15C",
+          "bank": 0,
+          "dual": "JTAGENB",
+          "mode": "configuration",
+          "role": "input"
+        },
+        "83": {
+          "name": "PT15B",
+          "bank": 0,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "84": {
+          "name": "PT15A",
+          "bank": 0,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "85": {
+          "name": "PT12D",
+          "bank": 0,
+          "dual": "SDA/PCLKC0_0",
+          "mode": "reserved_open",
+          "role": "io"
+        },
+        "86": {
+          "name": "PT12C",
+          "bank": 0,
+          "dual": "SCL/PCLKT0_0",
+          "mode": "reserved_open",
+          "role": "io"
+        },
+        "87": {
+          "name": "PT12B",
+          "bank": 0,
+          "dual": "PCLKC0_1",
+          "mode": "reserved_open",
+          "role": "io"
+        },
+        "88": {
+          "name": "PT12A",
+          "bank": 0,
+          "dual": "PCLKT0_1",
+          "mode": "clock",
+          "role": "input"
+        },
+        "89": {
+          "name": "NC",
+          "bank": null,
+          "dual": null,
+          "mode": "nc",
+          "role": "nc"
+        },
+        "90": {
+          "name": "PT11D",
+          "bank": 0,
+          "dual": "TMS",
+          "mode": "jtag",
+          "role": "input"
+        },
+        "91": {
+          "name": "PT11C",
+          "bank": 0,
+          "dual": "TCK",
+          "mode": "jtag",
+          "role": "input"
+        },
+        "92": {
+          "name": "GND",
+          "bank": null,
+          "dual": null,
+          "mode": "ground",
+          "role": "ground_in"
+        },
+        "93": {
+          "name": "VCCIO0",
+          "bank": 0,
+          "dual": null,
+          "mode": "supply",
+          "role": "power_in"
+        },
+        "94": {
+          "name": "PT10D",
+          "bank": 0,
+          "dual": "TDI",
+          "mode": "jtag",
+          "role": "input"
+        },
+        "95": {
+          "name": "PT10C",
+          "bank": 0,
+          "dual": "TDO",
+          "mode": "jtag",
+          "role": "output"
+        },
+        "96": {
+          "name": "PT10B",
+          "bank": 0,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "97": {
+          "name": "PT10A",
+          "bank": 0,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "98": {
+          "name": "PT9B",
+          "bank": 0,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "99": {
+          "name": "PT9A",
+          "bank": 0,
+          "dual": null,
+          "mode": "gpio",
+          "role": "io"
+        },
+        "100": {
+          "name": "VCC",
+          "bank": null,
+          "dual": null,
+          "mode": "supply",
+          "role": "power_in"
+        }
+      },
+      "banks": {
+        "0": {
+          "vccio": "VCCIO0",
+          "supply_pins": [
+            80,
+            93
+          ],
+          "io_pins": [
+            76,
+            77,
+            78,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88,
+            90,
+            91,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99
+          ],
+          "gpio_pool": [
+            78,
+            83,
+            84,
+            96,
+            97,
+            98,
+            99
+          ],
+          "voltage_v": 3.3
+        },
+        "1": {
+          "vccio": "VCCIO1",
+          "supply_pins": [
+            55,
+            73
+          ],
+          "io_pins": [
+            51,
+            52,
+            53,
+            54,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            74,
+            75
+          ],
+          "gpio_pool": [
+            51,
+            52,
+            53,
+            54,
+            57,
+            58,
+            59,
+            60,
+            61,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            74,
+            75
+          ],
+          "voltage_v": 3.3
+        },
+        "2": {
+          "vccio": "VCCIO2",
+          "supply_pins": [
+            26,
+            46
+          ],
+          "io_pins": [
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            45,
+            47,
+            48,
+            49
+          ],
+          "gpio_pool": [
+            28,
+            29,
+            30,
+            36,
+            37,
+            40,
+            41,
+            42,
+            43,
+            45,
+            47
+          ],
+          "voltage_v": 3.3
+        },
+        "3": {
+          "vccio": "VCCIO3",
+          "supply_pins": [
+            5,
+            11,
+            23
+          ],
+          "io_pins": [
+            1,
+            2,
+            3,
+            4,
+            7,
+            8,
+            9,
+            10,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            24,
+            25
+          ],
+          "gpio_pool": [
+            7,
+            8,
+            9,
+            10,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            24,
+            25
+          ],
+          "voltage_v": 3.3
+        }
+      },
+      "supplies": {
+        "VCCIO3": [
+          5,
+          11,
+          23
+        ],
+        "VCCIO2": [
+          26,
+          46
+        ],
+        "VCC": [
+          50,
+          100
+        ],
+        "VCCIO1": [
+          55,
+          73
+        ],
+        "VCCIO0": [
+          80,
+          93
+        ]
+      },
+      "ground": [
+        6,
+        22,
+        33,
+        44,
+        56,
+        72,
+        79,
+        92
+      ],
+      "nc": [
+        89
+      ],
+      "reserved_open": [
+        1,
+        2,
+        4,
+        13,
+        21,
+        31,
+        32,
+        35,
+        39,
+        49,
+        62,
+        85,
+        86,
+        87
+      ],
+      "required": {
+        "5": "V33",
+        "6": "GND",
+        "11": "V33",
+        "22": "GND",
+        "23": "V33",
+        "26": "V33",
+        "27": "CSSPIN",
+        "33": "GND",
+        "44": "GND",
+        "46": "V33",
+        "48": "SN",
+        "50": "V33",
+        "55": "V33",
+        "56": "GND",
+        "72": "GND",
+        "73": "V33",
+        "76": "DONE",
+        "77": "INITN",
+        "79": "GND",
+        "80": "V33",
+        "81": "PROGRAMN",
+        "82": "JTAGENB",
+        "90": "TMS",
+        "91": "TCK",
+        "92": "GND",
+        "93": "V33",
+        "94": "TDI",
+        "95": "TDO",
+        "100": "V33"
+      },
+      "defaults": [
+        {
+          "pin": 27,
+          "signal": "CSSPIN",
+          "rail": "V33",
+          "ohm": 4700
+        },
+        {
+          "pin": 48,
+          "signal": "SN",
+          "rail": "V33",
+          "ohm": 4700
+        },
+        {
+          "pin": 76,
+          "signal": "DONE",
+          "rail": "V33",
+          "ohm": 4700
+        },
+        {
+          "pin": 77,
+          "signal": "INITN",
+          "rail": "V33",
+          "ohm": 4700
+        },
+        {
+          "pin": 81,
+          "signal": "PROGRAMN",
+          "rail": "V33",
+          "ohm": 4700
+        },
+        {
+          "pin": 82,
+          "signal": "JTAGENB",
+          "rail": "V33",
+          "ohm": 1000
+        },
+        {
+          "pin": 90,
+          "signal": "TMS",
+          "rail": "V33",
+          "ohm": 4700
+        },
+        {
+          "pin": 91,
+          "signal": "TCK",
+          "rail": "GND",
+          "ohm": 4700
+        },
+        {
+          "pin": 94,
+          "signal": "TDI",
+          "rail": "V33",
+          "ohm": 4700
+        },
+        {
+          "pin": 95,
+          "signal": "TDO",
+          "rail": "V33",
+          "ohm": 4700
+        }
+      ],
+      "jtag": {
+        "TMS": 90,
+        "TCK": 91,
+        "TDI": 94,
+        "TDO": 95
+      },
+      "clock": [
+        3,
+        12,
+        20,
+        34,
+        38,
+        63,
+        88
+      ],
+      "decoupling": [
+        {
+          "domain": "VCCIO3",
+          "pins": [
+            5,
+            11,
+            23
+          ],
+          "rail": "V33",
+          "return_net": "GND",
+          "near_pin_nf": 100,
+          "bulk_uf": 10,
+          "bulk_count": 1,
+          "high_load_bulk_count": 2
+        },
+        {
+          "domain": "VCCIO2",
+          "pins": [
+            26,
+            46
+          ],
+          "rail": "V33",
+          "return_net": "GND",
+          "near_pin_nf": 100,
+          "bulk_uf": 10,
+          "bulk_count": 1,
+          "high_load_bulk_count": 2
+        },
+        {
+          "domain": "VCC",
+          "pins": [
+            50,
+            100
+          ],
+          "rail": "V33",
+          "return_net": "GND",
+          "near_pin_nf": 100,
+          "bulk_uf": 10,
+          "bulk_count": 2,
+          "high_load_bulk_count": 2
+        },
+        {
+          "domain": "VCCIO1",
+          "pins": [
+            55,
+            73
+          ],
+          "rail": "V33",
+          "return_net": "GND",
+          "near_pin_nf": 100,
+          "bulk_uf": 10,
+          "bulk_count": 1,
+          "high_load_bulk_count": 2
+        },
+        {
+          "domain": "VCCIO0",
+          "pins": [
+            80,
+            93
+          ],
+          "rail": "V33",
+          "return_net": "GND",
+          "near_pin_nf": 100,
+          "bulk_uf": 10,
+          "bulk_count": 1,
+          "high_load_bulk_count": 2
+        }
+      ],
+      "limits": {
+        "lut4": 1280,
+        "nominal_v": 3.3,
+        "minimum_v": 3.135,
+        "maximum_v": 3.465,
+        "vcc_v": [
+          2.375,
+          3.6
+        ],
+        "vccio_lvcmos33_v": [
+          3.135,
+          3.6
+        ],
+        "tj_c": [
+          0,
+          85
+        ],
+        "ramp_v_per_ms": [
+          0.01,
+          100
+        ],
+        "vil_max_v": 0.8,
+        "vih_min_v": 2.0,
+        "vol_max_v": 0.4,
+        "voh_min_below_vccio_v": 0.4,
+        "core_blank_typ_ma": 3.49,
+        "core_dynamic_max_ma": null,
+        "core_flash_typ_ma": 18.8,
+        "core_startup_max_ma": null,
+        "jtag_max_hz": 25000000,
+        "tck_high_min_ns": 20,
+        "tck_low_min_ns": 20,
+        "tck_setup_min_ns": 10,
+        "tck_hold_min_ns": 8,
+        "io_pull_up_ua": [
+          -309,
+          -26
+        ],
+        "io_pull_down_ua": [
+          30,
+          305
+        ],
+        "capacitance_pf_25c_1mhz": [
+          3,
+          5,
+          9
+        ],
+        "io_drive_ma": [
+          4,
+          8,
+          12,
+          16,
+          24
+        ]
+      }
+    }
+  },
+  "evidence": {
+    "data": {
+      "url": "https://www.latticesemi.com/view_document?document_id=38834",
+      "document": "FPGA-DS-02056-4.7",
+      "file": "ds.pdf",
+      "sha256": "091eacf681cd78a6cdd667909e82a91a89065866208906865bc9b70607eff9df",
+      "locator": "pp.49-56,86,90-91,102. Operating ranges and order code."
+    },
+    "pinout": {
+      "url": "https://www.latticesemi.com/view_document?document_id=39442",
+      "document": "FPGA-SC-02009 revision 1.44",
+      "file": "pins.csv",
+      "sha256": "51bae3e9db407a10845d068c0d067e33435669ce19578334221ae30b1c0d4e53",
+      "locator": "TQFP100 column, numeric cells only. Includes alternate functions, bank assignment."
+    },
+    "boundary": {
+      "url": "https://www.latticesemi.com/view_document?document_id=39412",
+      "document": "LCMXO2_1200HC_XXTG100 BSDL 1.03",
+      "file": "pins.bsd",
+      "sha256": "e3e9ffa43e7e735546725ea81d53dc14a58f9929d6ecfec943b997112ff136d2",
+      "locator": "constant tqfp100. Physical pin numbers by signal name. Serial port aliases TDI/TDO/TMS/TCK."
+    },
+    "outline": {
+      "url": "https://www.latticesemi.com/view_document?document_id=213",
+      "document": "FPGA-DS-02053-8.8",
+      "file": "pkg.pdf",
+      "sha256": "9e8224ab72a438ee9916eb582c05bb8f9354ca8021760805eb9b885caf908f0c",
+      "locator": "p.68 section 63. 100-pin family outline, not land dimensions."
+    },
+    "checklist": {
+      "url": "https://www.latticesemi.com/view_document?document_id=39095",
+      "document": "FPGA-TN-02154-2.2",
+      "file": "check.pdf",
+      "sha256": "689fee7b9ffb95e8e4bc13a41631e2f0f226e5548b1e36c812279f82db199143",
+      "locator": "pp.8-13,18,23-27. Filtering, boot strapping, power ramp, PCLK, power-down."
+    },
+    "configuration": {
+      "url": "https://www.latticesemi.com/view_document?document_id=39085",
+      "document": "FPGA-TN-02155-5.1",
+      "file": "config.pdf",
+      "sha256": "036b1c71689a8c3b978d6cbb1d8da60623f108bc2dde6eb55af0a3760532fd7a",
+      "locator": "pp.20-28,44. Pin states, JTAG and SPI port availability."
+    }
+  },
+  "conditions": {
+    "power": "All VCC and VCCIO pins tied to one rail. External nominal 3.3 V, regulated within 3%, noise and distribution within total 5%. Monotone ramp. POR monitors VCC and VCCIO0. No external drive while unpowered.",
+    "loads": "Core current figures are typical at 25 C and nominal rails. Static assumes a blank pattern, outputs tri-stated, inputs at a rail and oscillator/PLL off. Flash figure assumes a representative pattern and 25 MHz test access. Unknown startup and active design maxima.",
+    "bypass": "100 nF individually near each supply pin, two 10 uF core bulk and one 10 uF per bank or two per heavily loaded bank. Ground plane required. Effective capacitance, path inductance and noise remain unverified.",
+    "boot": "JTAG retained, no external boot memory. Keep PROGRAMN and SN deasserted during startup. Avoid transitions until initialization. Reserve DONE and INITN. JTAGENB biased high by 1 kOhm to permit JTAG if multiplexed. External bias per Hardware Checklist Table 6.1 and Fig.6.1. No simultaneous user I/O use.",
+    "bias": "JTAG TDI/TMS/TDO weak up, TCK externally down. PROGRAMN, INITN, DONE, SN, CSSPIN and MCLK/CCLK weak up in default configuration. JTAGENB weak down. Keep unused configuration interfaces open except listed pulls. External-master flash guidance for CSSPIN and MCLK is outside this scope.",
+    "clock": "Choose one single-ended PCLKT input outside reserved configuration functions. Never drive above selected bank voltage. Trace impedance, slew and external source parameters must be checked separately.",
+    "io": "Only ordinary pins without alternate pinout functions are allocated. Unused and reserved pins remain open. All I/O voltage, drive and loading claims depend on actual mode, clamps, termination and the external circuit.",
+    "unsupported": [
+      "Dynamic activity and peak current",
+      "Startup waveform and shutdown loading",
+      "Firmware and logic behavior",
+      "Protocol compliance",
+      "AC power integrity and EMI",
+      "Factory land approval and assembly",
+      "Physical measurements"
+    ]
+  }
+}

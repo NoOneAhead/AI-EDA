@@ -149,6 +149,13 @@ def smoke(folder, version):
         link=json.loads(run("hdi","examples/acceptance/"+name+".json"))
         assert link["branch"]["ok"] and not link["branch"]["source_ok"]
         assert not link["ok"] and not link["branch"]["adopted"]
+    logic = json.loads(run("hdi", "examples/acceptance/fpga-brief.json", "--out", "logic"))
+    assert logic["ok"] and not logic["qualified"] and logic["evidence_gaps"]
+    assert logic["connected"] == logic["nets"] and logic["access"]["added"] == 2
+    assert (folder / "logic/manifest.json").is_file()
+    ram = json.loads(run("hdi", "examples/acceptance/ddr-recover.json"))
+    assert ram["branch"]["attempts"] and not ram["branch"]["adopted"]
+    assert ram["hard_failures"] and not ram["ok"] and not ram["qualified"]
     print("isolated runtime", version, result["selected"], v["status"], flush=True)
 
 

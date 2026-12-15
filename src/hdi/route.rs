@@ -9,6 +9,7 @@ mod flow;
 mod frame;
 mod guided;
 mod place;
+pub(super) mod stitch;
 type Node = (Pt, usize);
 enum Goal<'a> {
     Plane(usize),

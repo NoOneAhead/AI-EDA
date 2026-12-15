@@ -46,7 +46,10 @@ def call(exe, q, out):
                 done.wait(.025)
         except (psutil.NoSuchProcess,psutil.AccessDenied):
             pass
-    with subprocess.Popen([exe,"hdi","-","--out",out],stdin=subprocess.PIPE,stdout=subprocess.PIPE,
+    args=[exe,"hdi","-"]
+    if out is not None:
+        args.extend(["--out",out])
+    with subprocess.Popen(args,stdin=subprocess.PIPE,stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE) as proc:
         t=threading.Thread(target=sample,args=(proc.pid,))
         t.start()

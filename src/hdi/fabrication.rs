@@ -90,7 +90,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     let d = &req.design;
     let nested = d.get("solution");
     let board = nested.unwrap_or(d);
-    let routing = nested.unwrap_or(&d["result"]);
+    let routing = nested.or_else(|| d.get("result")).unwrap_or(d);
     let s = d.get("schematic").unwrap_or(d);
     let conditions = d.get("recommended_conditions");
     require(

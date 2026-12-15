@@ -13,6 +13,9 @@ struct Search {
     detail: bool,
     #[serde(default)]
     diverse: bool,
+    bus_access: Option<String>,
+    #[serde(default)]
+    bus_recover: bool,
 }
 fn layouts(first: &Value, diverse: bool) -> Res<Vec<(usize, i32)>> {
     let choices = first["placement"]["options"]
@@ -52,6 +55,12 @@ pub(in crate::hdi) fn run(input: &Value) -> V {
             && (1..=5_000_000).contains(&s.board_limit)
             && s.link["full_trunk"] == true,
         "DDR search inputs, bounded budget and full trunk required",
+    )?;
+    let access = s.bus_access.as_deref().unwrap_or("channel");
+    let cluster = matches!(access, "cluster" | "cluster_match");
+    require(
+        (access == "channel" || (cluster && r.complete())) && (!s.bus_recover || cluster),
+        "full DDR cluster access required for plane recovery",
     )?;
     let low = 1. - r.impedance_tolerance;
     let high = 1. + r.impedance_tolerance;
@@ -98,8 +107,12 @@ pub(in crate::hdi) fn run(input: &Value) -> V {
         };
         let mut req = trial["request"].clone();
         req["board_limit"] = json!(s.board_limit);
-        req["bus_access"] = json!("channel");
-        req["bus_prune"] = json!(true);
+        req["bus_access"] = json!(access);
+        if cluster {
+            req["bus_recover"] = json!(s.bus_recover);
+        } else {
+            req["bus_prune"] = json!(true);
+        }
         let sol = query(&req, None)?;
         let n = parse::<u64>(&sol["expanded"])?;
         require(n <= s.board_limit as u64, "expansion accounting")?;

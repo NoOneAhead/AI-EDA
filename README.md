@@ -1,8 +1,14 @@
-# AI-EDA 0.42.0
+# AI-EDA 0.43.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.42.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.43.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.43 · FPGA 载板和 DDR 全板搜索
+
+用 `dist/aieda.exe hdi examples/acceptance/fpga-brief.json --out build/carrier` 从中文供电、外部时钟、JTAG 和 GPIO 分组生成载板审查件。用 `dist/aieda.exe hdi examples/acceptance/ddr-recover.json` 在原 DDR3L 工程上比较全板方案。增加 `"detail":true` 可查分配、搜索、未连接端子和约束证据。
+
+[载板](docs/logic-043.md)原例 25/25 网连通，宽接口例 29/31。前者的制造回读通过，动态负载和时序仍待复核。[存储板](docs/ddr-recover-043.md)可同时接通两个平面和全部配长网络，普通网络仍有开路。[验证报告](docs/validation-043.md)分列原题、诊断候选与未覆盖条件。
 
 ## 0.42 · 从审查失败生成候选
 

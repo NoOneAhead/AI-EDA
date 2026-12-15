@@ -14,6 +14,8 @@ struct Meter {
     channel: bool,
     mixed: bool,
     bin_um: Option<i32>,
+    cluster: bool,
+    shared: Map<usize, Pt>,
     cap: usize,
     work: usize,
     per_net: usize,
@@ -605,14 +607,21 @@ fn trunks(
             (!focus || priority.contains(k) || b.plane(k).is_some())
                 && b.nets[*k].iter().all(|i| {
                     fans.get(i).is_some_and(|f| {
-                        (m.mixed && bus::fixed(&b.pins[*i]))
+                        m.shared.contains_key(i)
+                            || (m.mixed && bus::fixed(&b.pins[*i]))
                             || f.vias.last().is_some_and(|v| v.drill == Drill::Through)
                             || (b.plane(k).is_some() && !f.lines.is_empty())
                     })
                 })
         })
         .collect::<Vec<_>>();
-    let tap = |i: usize| fans[&i].vias.last().map_or(b.pins[i].at, |v| v.at);
+    let shared = &m.shared.clone();
+    let tap = |i: usize| {
+        shared
+            .get(&i)
+            .copied()
+            .unwrap_or_else(|| fans[&i].vias.last().map_or(b.pins[i].at, |v| v.at))
+    };
     // Optional bins prefer long inter-module nets before a dense local mesh.
     let mut bins = Map::new();
     if let Some(width) = m.bin_um {
@@ -648,6 +657,11 @@ fn trunks(
         (
             b.plane(k).is_none(),
             !priority.contains(k),
+            if focus && m.cluster && round > 0 {
+                priority.iter().position(|n| n == k)
+            } else {
+                None
+            },
             Reverse(b.d.rules.priority.get(k).copied().unwrap_or(0)),
             Reverse(bins.get(k).map_or(0, |v| v[0])),
             Reverse(incidence.get(k).copied().unwrap_or(0) * (v.len() - 1)),
@@ -696,6 +710,10 @@ fn trunks(
                 }
                 let src = tap(pair.1);
                 let dst = unvisited.remove(pair.2);
+                if tap(dst) == src && (shared.contains_key(&dst) || shared.contains_key(&pair.1)) {
+                    tree.push(dst);
+                    continue;
+                }
                 let mut layers = (1..=b.n())
                     .filter(|i| {
                         !b.d.planes.contains_key(i)
@@ -713,7 +731,32 @@ fn trunks(
                         i == 1 || i == b.n(),
                     )
                 });
-                let mut step = if b.d.rules.power.is_some() {
+                let valid = |candidate: &Run| {
+                    if v.len() != 2 || b.d.pairs.is_empty() {
+                        return true;
+                    }
+                    let mut trial = route.clone();
+                    trial.lines.extend(&candidate.lines);
+                    trial.vias.extend(candidate.vias.clone());
+                    b.flight_length(&trial).is_ok()
+                };
+                let mut step = if m.cluster {
+                    let path = bus::cluster::shortcut(&w, k, src, tap(dst), &layers, m)
+                        .filter(valid)
+                        .or_else(|| {
+                            if !focus || round > 0 {
+                                bus::cluster::weave(&w, k, src, tap(dst), &layers, m).filter(valid)
+                            } else {
+                                None
+                            }
+                        });
+                    if let Some(r) = &path {
+                        for &(u, z, l) in &r.lines {
+                            used[l] += i64::from(u.taxicab(z));
+                        }
+                    }
+                    path
+                } else if b.d.rules.power.is_some() {
                     layers.iter().find_map(|&l| {
                         power::straight(&w, k, src, tap(dst), l, b.d.line, m)
                             .inspect(|run| used[l] += run.length())
@@ -733,7 +776,6 @@ fn trunks(
                         for &(u, v, l) in &run.lines {
                             used[l] += i64::from(u.taxicab(v));
                         }
-                        route.vias.extend(run.vias.clone());
                     }
                 }
                 // Leave headroom for future negotiation and try all signal layers before exhaustion.
@@ -752,7 +794,7 @@ fn trunks(
                 let local = m.left(k) - reserve;
                 let rank = m.channel && focus && v.len() == 2;
                 let mut shortest = None;
-                for l in layers {
+                for &l in &layers {
                     if step.is_some() {
                         break;
                     }
@@ -808,17 +850,29 @@ fn trunks(
                     step = bridge(&w, k, src, tap(dst), &mut fuel, &mut denied);
                     m.spend(k, quota - fuel);
                     if let Some(run) = &step {
-                        route.vias.extend(run.vias.clone());
                         for &(a, z, l) in &run.lines {
                             used[l] += i64::from(a.taxicab(z));
                         }
                     }
+                }
+                if step.is_none()
+                    && m.cluster
+                    && focus
+                    && round == 0
+                    && let Some(r) =
+                        bus::cluster::weave(&w, k, src, tap(dst), &layers, m).filter(valid)
+                {
+                    for &(u, z, l) in &r.lines {
+                        used[l] += i64::from(u.taxicab(z));
+                    }
+                    step = Some(r);
                 }
                 let Some(r) = step else {
                     ok = false;
                     break;
                 };
                 w.insert(&r)?;
+                route.vias.extend(r.vias);
                 route.lines.extend(r.lines);
                 tree.push(dst);
             }
@@ -873,6 +927,8 @@ fn engine(
         allow_exterior,
         layers: None,
         profile,
+        cluster: false,
+        shared: Map::new(),
         channel: false,
         mixed: false,
         bin_um: None,

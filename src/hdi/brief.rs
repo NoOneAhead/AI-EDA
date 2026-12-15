@@ -2,6 +2,8 @@
 //! preserve unknowns and route all optional artwork through the common gate.
 use super::*;
 mod clauses;
+mod logic;
+mod memory;
 mod power;
 #[cfg(test)]
 mod tests;
@@ -74,6 +76,9 @@ fn compile(r: &Brief) -> Res<(Value, Value, Value)> {
         return Err("E_RANGE board size".into());
     }
     let p: Value = serde_json::from_str(POLICY).map_err(|e| e.to_string())?;
+    if r.text.contains("FPGA") {
+        return logic::compile(r, size);
+    }
     if r.text.contains("降压") {
         return power::compile(r, &p);
     }
@@ -204,8 +209,10 @@ fn compile(r: &Brief) -> Res<(Value, Value, Value)> {
     if r.core_ma.is_some()
         || (op != "usb_uart" && r.baud.is_some())
         || (op != "can485_design" && (r.can_ma.is_some() || r.rs485_ma.is_some()))
-        || (!matches!(op, "bga_controller" | "can485_design" | "analog_capture")
-            && r.portfolio.is_some())
+        || (!matches!(
+            op,
+            "ddr_controller" | "bga_controller" | "can485_design" | "analog_capture"
+        ) && r.portfolio.is_some())
     {
         return Err("E_CONFLICT inapplicable options".into());
     }
@@ -272,7 +279,11 @@ fn compile(r: &Brief) -> Res<(Value, Value, Value)> {
     if let Some(x) = &r.portfolio
         && op != "bga_controller"
     {
-        thermal::compile(op, x, &mut v)?;
+        if op == "ddr_controller" {
+            memory::configure(&mut v, x)?;
+        } else {
+            thermal::compile(op, x, &mut v)?;
+        }
         params["portfolio"] = x.clone();
     }
     v["op"] = json!(op);
@@ -327,6 +338,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             Some("phase_bridge") => phase::run(&spec),
             Some("ether_controller") => ether::run(&spec),
             Some("ddr_controller") => ddr::run(&spec),
+            Some("fpga_carrier") => fpga::run(&spec, None),
             Some("usb_uart") => usb::run(&spec, None),
             Some("can485_design") => can485::run(&spec, None),
             Some("bga_controller") => bga::run(&spec, None),
@@ -368,6 +380,11 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             ans["local_pickup"] = json!(d["local_sense"]["branches"].is_array());
             ans["conditional_screen"] = d["conditional_screen"].clone();
         }
+        if spec["op"] == "fpga_carrier" {
+            ans["evidence_gaps"] = d["holds"].clone();
+            ans["limits"] = d["margins"].clone();
+            ans["nets"] = d["net_count"].clone();
+        }
         if spec["op"] == "phase_bridge" {
             ans["ok"] = json!(false);
             ans["artifact"] = json!({"status":"blocked"});
@@ -389,6 +406,9 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             ans["placed"] = d["placed"].clone();
             ans["adc"] = d["adc"].clone();
         } else if spec["op"] == "ddr_controller" {
+            if let Some(options) = &req.portfolio {
+                memory::explore(&spec, options, &mut d, &mut ans, req.detail)?;
+            }
             ans["generated"] = d["generated"].clone();
             ans["hard_failures"] = d["hard_failures"].clone();
             ans["ok"] = json!(false);

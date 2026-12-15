@@ -1,0 +1,1 @@
+{"op":"fpga_carrier","size_um":[78000,60000],"layers":4,"supply_v":3.3,"input_tolerance":0.02,"clock_hz":12000000,"jtag_hz":5000000,"ports":[{"name":"data","bits":12,"bank":"1"},{"name":"aux","bits":4,"bank":"0"},{"name":"enable","bits":2}],"high_load":true,"stage":"design","detail":true}

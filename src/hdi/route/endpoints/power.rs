@@ -131,6 +131,8 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         perimeter: perimeter::Counters::default(),
         allow_exterior: true,
         profile: Profile::Balanced,
+        cluster: false,
+        shared: Map::new(),
         channel: false,
         cap: limit.min(per_net * b.nets.len()),
         work: 0,

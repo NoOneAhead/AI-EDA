@@ -12,6 +12,7 @@ mod dft;
 mod eco;
 mod ether;
 mod fabrication;
+mod fpga;
 mod pair;
 mod phase;
 mod portfolio;
@@ -184,6 +185,9 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
     if op == "power_access" {
         return dft::run(q, out);
     }
+    if op == "fpga_carrier" {
+        return fpga::run(q, out);
+    }
     if op == "can485_design" {
         return can485::run(q, out);
     }
@@ -209,7 +213,12 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
     if op == "passive_design" {
         return crate::design::passive::run(q, out);
     }
-    if crate::physics::copper::pulse::handles(op, q) {
+    if op == "repair" && q.get("board").is_some() && q.get("state").is_some() {
+        return Err("E_CONFLICT repair requires either board or state".into());
+    }
+    if !(op == "repair" && q.get("board").is_some())
+        && crate::physics::copper::pulse::handles(op, q)
+    {
         if out.is_some() {
             return Err("E_OUTPUT use power_board for CAM".into());
         }
@@ -371,4 +380,20 @@ pub(crate) fn physical(q: &Value) -> Res<crate::engine::Snapshot> {
     require(r["ok"] == true, "open HDI copper")?;
     let runs: Vec<Run> = parse(&r["routes"])?;
     crate::physics::copper::from_hdi(&board, &runs)
+}
+
+#[cfg(test)]
+#[test]
+fn repair_dispatch_requires_a_single_domain() {
+    let a = json!({"op":"repair","state":{},"transaction":{"base":"outdated"}});
+    assert_eq!(query(&a, None).unwrap_err(), "E_CONFLICT branch");
+    let mut other = a;
+    other["board"] = json!({});
+    assert!(
+        query(&other, None)
+            .unwrap_err()
+            .starts_with("E_CONFLICT repair")
+    );
+    other.as_object_mut().unwrap().remove("state");
+    assert!(query(&other, None).unwrap_err().starts_with("E_HDI_INPUT"));
 }

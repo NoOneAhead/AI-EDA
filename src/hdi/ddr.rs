@@ -42,9 +42,15 @@ struct Request {
     #[serde(default)]
     aligned_termination: bool,
     #[serde(default)]
+    termination_exit: Option<String>,
+    #[serde(default)]
+    bypass_retreat_um: i32,
+    #[serde(default)]
     power_tree: Option<String>,
     #[serde(default)]
     zq: Option<String>,
+    #[serde(default)]
+    placement_policy: Option<String>,
 }
 impl Request {
     fn complete(&self) -> bool {
@@ -104,6 +110,20 @@ fn requirements(r: &Request, b: &Book) -> V {
             && r.boot == "uart0"
             && matches!(r.stack(), "initial" | "dual_ground" | "symmetric")
             && (!r.aligned_termination || r.terminated())
+            && r.termination_exit.as_deref().is_none_or(|s| {
+                r.aligned_termination
+                    && r.placement_policy.is_some()
+                    && matches!(s, "near" | "far" | "gap_in" | "gap_out")
+            })
+            && (0..=2400).contains(&r.bypass_retreat_um)
+            && r.bypass_retreat_um % 400 == 0
+            && (r.bypass_retreat_um == 0
+                || r.placement_policy.as_deref().is_some_and(|p| p != "escape"))
+            && r.placement_policy.as_deref().is_none_or(|p| {
+                r.stage == "place"
+                    && r.complete()
+                    && matches!(p, "escape" | "distributed" | "balanced" | "fanout")
+            })
             && r.zq
                 .as_deref()
                 .is_none_or(|z| r.complete() && matches!(z, "base" | "precision"))
@@ -279,7 +299,13 @@ pub(super) fn run(q: &Value) -> V {
         return Ok(ans);
     }
     let mut board = bus::board(&design, &r)?;
-    let placement = place::arrange(&mut board, &design, &r, &lib)?;
+    let placement = place::arrange(
+        &mut board,
+        &design,
+        &r,
+        &lib,
+        &b.interfaces["mpu"]["limits"],
+    )?;
     let compiled = Board::compile(parse(&board)?, &lib)?;
     verify_ports(&compiled, &design.a)?;
     if r.complete() {

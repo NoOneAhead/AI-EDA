@@ -3,7 +3,9 @@
 use super::*;
 use pair::Pair;
 mod capture;
+pub(super) mod cluster;
 pub(super) mod mixed;
+mod recover;
 mod tune;
 
 pub(super) fn fixed(p: &Pin) -> bool {
@@ -72,6 +74,8 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         Some(v) if v == "reserve" => "reserve",
         Some(v) if v == "matching" => "matching",
         Some(v) if v == "channel" => "channel",
+        Some(v) if v == "cluster_match" && q["solver"] == "bus" => "cluster_match",
+        Some(v) if v == "cluster" && q["solver"] == "bus" => "cluster",
         _ => return Err("E_BUS access policy".into()),
     };
     let layers = q.get("bus_layers").map(parse::<Set<usize>>).transpose()?;
@@ -85,6 +89,13 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         )?;
     }
     let mixed = q["solver"] == "mixed";
+    let cluster = matches!(access_policy, "cluster" | "cluster_match");
+    let recover = q
+        .get("bus_recover")
+        .map(parse::<bool>)
+        .transpose()?
+        .unwrap_or(false);
+    require(!recover || cluster, "recovery needs cluster routing")?;
     let bin_um = q.get("mixed_bin_um").map(parse::<i32>).transpose()?;
     require(
         bin_um.is_none_or(|n| mixed && (100..=500000).contains(&n)),
@@ -92,12 +103,14 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
     )?;
     let mut m = Meter {
         bin_um,
-        mixed,
+        mixed: mixed || cluster,
+        cluster,
+        shared: Map::new(),
         layers,
         perimeter: perimeter::Counters::default(),
         allow_exterior: true,
         profile: Profile::Balanced,
-        channel: access_policy == "channel",
+        channel: cluster || access_policy == "channel",
         cap: limit.min(per_net * b.nets.len()),
         work: 0,
         per_net,
@@ -116,7 +129,13 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
     }];
     for c in &b.d.coupled {
         let before = m.work;
-        let mode = if m.channel { "reserve" } else { access_policy };
+        let mode = if access_policy == "cluster_match" {
+            "matching"
+        } else if m.channel {
+            "reserve"
+        } else {
+            access_policy
+        };
         let (result, reason) = if mixed {
             mixed::search(b, &fixed, c, &mut m)?
         } else {
@@ -134,6 +153,8 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
     let captured = m.work;
     let mut fans = if m.work == m.cap {
         Map::new()
+    } else if cluster {
+        cluster::reserve(b, &mut m, &mut failed, &mut fixed, &reserved)?
     } else {
         reserve(b, &mut m, &mut failed, &fixed, &reserved)?
     };
@@ -141,7 +162,11 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
     // Return barrels are part of one ground net. Merge them into a real
     // terminal's fan only after the pair and every terminal are reserved.
     let ground = fixed.remove(0);
-    if let Some(r) = fans.values_mut().find(|r| r.net == b.d.ground) {
+    if cluster {
+        if !ground.vias.is_empty() || !ground.lines.is_empty() {
+            fixed.push(ground);
+        }
+    } else if let Some(r) = fans.values_mut().find(|r| r.net == b.d.ground) {
         r.vias.extend(ground.vias);
     } else if !fixed.is_empty() {
         for r in fixed.drain(..) {
@@ -157,14 +182,38 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
     if !critical.is_empty() {
         let (mut timed, _) = trunks(b, &mut m, &fans, fixed, &critical, 0, true)?;
         tune::adjust(b, &mut timed, &fans, &mut m, &mut rounds)?;
+        if cluster {
+            cluster::retime(
+                b,
+                &mut timed,
+                &fans,
+                &mut m,
+                &mut rounds,
+                &reserved,
+                &critical,
+            )?;
+        }
         fixed = timed;
     }
     // A congested corridor may be blocked by several nets, even if no
     // single blocker dominates the rejected edges. Keep all paired and
     // timed geometry. Restart only the signal trunks with remaining fuel.
-    let saved = mixed.then(|| fixed.clone());
+    let saved = (mixed || cluster).then(|| fixed.clone());
     let (mut runs, mut denied) = trunks(b, &mut m, &fans, fixed, &[], 0, false)?;
     let mut open = b.verify(&runs)?;
+    let rescue = if recover && !open.is_empty() && m.work < m.cap {
+        Some(recover::after(
+            b,
+            &mut m,
+            &runs,
+            &open,
+            &reserved,
+            &critical,
+            &mut rounds,
+        )?)
+    } else {
+        None
+    };
     let mut wins = 0;
     if let Some(mut preserved) = saved
         && m.cap > m.work
@@ -243,6 +292,16 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         }
     }
 
+    if let Some(candidate) = rescue {
+        let residual = b.verify(&candidate)?;
+        let win = residual.len() < open.len();
+        rounds.push(json!({"direct_branch":true,"adopted":win,"before":open,"remaining":residual,"expanded":m.work}));
+        if win {
+            runs = candidate;
+            open = residual;
+            wins += 1;
+        }
+    }
     // Single-layer signal paths may inherit two unnecessary holes from the
     // fanout phase. Leave power stitching, pair launches, and layer changes
     // untouched. A new path must have exactly the same endpoints and length.
@@ -409,4 +468,59 @@ pub(super) fn channel_taps(
         }
     }
     Ok(fans)
+}
+
+// Sparse terminal fallback for boards without coupled, reserved or matched
+// nets. The calling solver supplies its unspent budget. Reuse only concrete
+// copper, with no inferred taps or uncommitted reservations.
+pub(in crate::hdi::route) fn reconnect(
+    b: &Board,
+    runs: &mut Vec<Run>,
+    budget: &mut usize,
+) -> Res<()> {
+    require(
+        b.d.pairs.is_empty()
+            && b.d.coupled.is_empty()
+            && b.d.locked.is_empty()
+            && b.d.probes.is_empty()
+            && b.d.rules.power.is_none()
+            && b.proc.buildup == 0,
+        "ordinary plane recovery",
+    )?;
+    let open = b.verify(runs)?;
+    if open.is_empty() || *budget == 0 {
+        return Ok(());
+    }
+    let mut meter = Meter {
+        perimeter: perimeter::Counters::default(),
+        allow_exterior: true,
+        layers: None,
+        profile: Profile::Balanced,
+        channel: true,
+        mixed: true,
+        cluster: true,
+        bin_um: None,
+        shared: Map::new(),
+        cap: *budget,
+        work: 0,
+        per_net: b.d.budget.max(1),
+        spent: Map::new(),
+    };
+    let trial = recover::after(
+        b,
+        &mut meter,
+        runs,
+        &open,
+        &Set::new(),
+        &[],
+        &mut Vec::new(),
+    )?;
+    *budget = budget
+        .checked_sub(meter.work)
+        .ok_or("E_BUDGET terminal stitching")?;
+    let remaining = b.verify(&trial)?;
+    if remaining.len() < open.len() && remaining.iter().all(|n| open.contains(n)) {
+        *runs = trial;
+    }
+    Ok(())
 }

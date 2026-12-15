@@ -426,7 +426,15 @@ pub(super) fn search(
                         }
                         if best.is_some() {
                             trials += 1;
-                            if trials > if matching { 2200 } else { 768 } {
+                            if trials
+                                > if m.cluster && matching {
+                                    4500
+                                } else if matching {
+                                    2200
+                                } else {
+                                    768
+                                }
+                            {
                                 break 'style;
                             }
                         }
@@ -456,7 +464,14 @@ pub(super) fn search(
                                     best = Some(result);
                                     best_key = key;
                                 }
-                                if viable >= if matching { 32 } else { 8 }
+                                if viable
+                                    >= if m.cluster && matching {
+                                        96
+                                    } else if matching {
+                                        32
+                                    } else {
+                                        8
+                                    }
                                     || (key.0 == 0 && key.1 == 0 && key.2 == 0)
                                 {
                                     break 'style;

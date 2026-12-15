@@ -1,6 +1,7 @@
 //! Search two-BGA orientations and relative offsets, then grow local
 //! neighborhoods directly from the pin assignments on both faces.
 use super::*;
+mod cluster;
 #[derive(Clone, Copy, Debug, Serialize)]
 struct Pose {
     angle: [i32; 2],
@@ -243,7 +244,13 @@ fn default_target(
     .min_by_key(|t| t.d2(mid))
     .unwrap_or(mid)
 }
-pub(super) fn arrange(board: &mut Value, g: &Design, r: &Request, lib: &Value) -> V {
+pub(super) fn arrange(
+    board: &mut Value,
+    g: &Design,
+    r: &Request,
+    lib: &Value,
+    limits: &Value,
+) -> V {
     let mut parts: Vec<Part> = parse(&board["parts"])?;
     require(parts.len() >= 2, "DDR missing sites")?;
     let choices = orientations(r, &parts, lib)?;
@@ -287,11 +294,30 @@ pub(super) fn arrange(board: &mut Value, g: &Design, r: &Request, lib: &Value) -
                 let a = pins[g.endpoint("U2", "CK")?];
                 let b = pins[g.endpoint("U2", "CK_N")?];
                 let axis = a.minus(b);
-                let dst = target.minus(origins["U2"]);
+                let exit = r.termination_exit.as_deref().unwrap_or("near");
+                let dst = if exit == "far" {
+                    origins["U2"].minus(target)
+                } else {
+                    target.minus(origins["U2"])
+                };
                 let outward = if axis.0 == 0 {
                     Pt(dst.0.signum(), 0)
                 } else {
                     Pt(0, dst.1.signum())
+                };
+                let (start, outward) = if matches!(exit, "gap_in" | "gap_out") {
+                    let remote = origins["U1"].minus(origins["U2"]);
+                    let samples = pins
+                        .iter()
+                        .filter_map(|(id, &pos)| id.starts_with("U2.").then_some(pos));
+                    cluster::side_exit([a, b], target, remote, samples, exit == "gap_in")?
+                } else {
+                    let lateral = if p.id == "RCP" {
+                        axis
+                    } else {
+                        Pt(-axis.0, -axis.1)
+                    };
+                    (target.plus(Pt(lateral.0 / 2, lateral.1 / 2)), outward)
                 };
                 p.rot = match outward {
                     Pt(0, 1) => 90,
@@ -301,17 +327,9 @@ pub(super) fn arrange(board: &mut Value, g: &Design, r: &Request, lib: &Value) -
                     _ => return Err("E_DDR ambiguous clock exit".into()),
                 };
                 let (shape, _) = envelope(p, lib)?;
-                let lateral = if p.id == "RCP" {
-                    axis
-                } else {
-                    Pt(-axis.0, -axis.1)
-                };
                 p.at = (1..=31)
                     .find_map(|i| {
-                        let at = target.plus(Pt(
-                            lateral.0 / 2 + outward.0 * 400 * i,
-                            lateral.1 / 2 + outward.1 * 400 * i,
-                        ));
+                        let at = start.plus(Pt(outward.0 * 400 * i, outward.1 * 400 * i));
                         shape.at(at).legal(r.size_um, &boxes).then_some(at)
                     })
                     .ok_or("E_DDR no symmetric clock exit")?;
@@ -336,6 +354,35 @@ pub(super) fn arrange(board: &mut Value, g: &Design, r: &Request, lib: &Value) -
     if !g.windows.is_empty() {
         board["rules"] = json!({"routing_keepout":g.windows});
     }
-    let summary = json!({"chosen":pose,"options":choices.len(),"bottom":parts.iter().filter(|p|p.bottom).count()});
+    let mut summary = json!({"chosen":pose,"options":choices.len(),"bottom":parts.iter().filter(|p|p.bottom).count()});
+    if let Some(policy) = r.placement_policy.as_deref() {
+        let mut cluster = cluster::apply(
+            board,
+            lib,
+            &mut rows,
+            &g.local,
+            limits,
+            policy,
+            r.bypass_retreat_um,
+        )?;
+        cluster["termination_exit"] = json!(if r.aligned_termination {
+            r.termination_exit.as_deref().unwrap_or("near")
+        } else {
+            "free"
+        });
+        if !r.detail {
+            for key in ["before", "after"] {
+                if let Some(arrays) = cluster[key].as_object_mut() {
+                    for row in arrays.values_mut() {
+                        if let Some(m) = row.as_object_mut() {
+                            m.remove("no_direct_option");
+                        }
+                    }
+                }
+            }
+        }
+        summary["bottom"] = cluster["bottom"].clone();
+        summary["cluster"] = cluster;
+    }
     Ok(json!({"summary":summary,"options":choices,"targets":rows}))
 }

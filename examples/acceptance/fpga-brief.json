@@ -1,0 +1,10 @@
+{
+  "op": "hardware_brief",
+  "size_mm": [
+    65,
+    50
+  ],
+  "layers": 4,
+  "text": "FPGA 外围板。3.3 V ±2% 供电，外部时钟 12 MHz，JTAG 5 MHz，8 位 GPIO 组 A，4 位 GPIO 组 B 限定 Bank 3，重负载去耦。",
+  "stage": "review"
+}
