@@ -1,0 +1,119 @@
+{
+  "schema": "LandCoverage/1",
+  "review": "2026-12-15",
+  "qualification_sha256": "74a47fa75c45cd732a9d38b3111eb16c6b4b1720a3eefd7ef0fca5b484167da9",
+  "units": "um",
+  "axes": ["inner_gap", "axial_pad_length", "transverse_pad_width"],
+  "process": "reflow",
+  "documents": [
+    {
+      "maker": "KEMET",
+      "package": "0805",
+      "mpns": ["C0805C101J5GACTU", "C0805C102J5GACTU", "C0805C220J5GACTU", "C0805C270K5GACTU"],
+      "source": "https://content.kemet.com/datasheets/kem_c1003_c0g_smd.pdf#page=12",
+      "locator": "C1003_C0G commercial 10-250 V, Dimensions and Table 3, 0805 density B, columns C/Y/X.",
+      "basis": "manufacturer_family",
+      "model": "symmetric",
+      "land_um": [[900, 900], [1150, 1150], [1450, 1450]],
+      "body_max_um": [2200, 1450],
+      "scope": "Nominal IPC-7351 option B. A and C are distinct alternatives. No courtyard, stencil or density choice approval."
+    },
+    {
+      "maker": "KEMET",
+      "package": "0805",
+      "mpns": ["C0805C104K5RACTU"],
+      "source": "https://content.kemet.com/datasheets/KEM_C1002_X7R_SMD.pdf#page=12",
+      "locator": "C1002_X7R commercial 6.3-250 V, Dimensions and Table 3, 0805 density B, columns C/Y/X.",
+      "basis": "manufacturer_family",
+      "model": "symmetric",
+      "land_um": [[900, 900], [1150, 1150], [1450, 1450]],
+      "body_max_um": [2200, 1450],
+      "scope": "Nominal IPC-7351 option B. No DC bias, courtyard, stencil or density choice approval."
+    },
+    {
+      "maker": "Murata",
+      "package": "1210",
+      "mpns": ["GRM32ER71H475KA88L"],
+      "source": "https://www.murata.com/-/media/webrenewal/support/faqs/products/capacitor/ceramiccapacitor/cncap.ashx?la=en-us#page=21",
+      "locator": "Land dimensions, Table 2 reflow, GRM size 32, 3.2 by 2.5 mm, a/b/c. Body maxima per the individual GRM32ER71H475KA88L sheet in the base qualification book.",
+      "basis": "manufacturer_family",
+      "model": "symmetric",
+      "land_um": [[2000, 2400], [1000, 1200], [1800, 2300]],
+      "body_max_um": [3500, 2700],
+      "scope": "Typical placement guidance. No board-flex, vibration or effective-capacitance validation."
+    },
+    {
+      "maker": "Murata",
+      "package": "0603",
+      "mpns": ["NCP18XH103F03RB"],
+      "source": "https://www.murata.com/-/media/webrenewal/products/thermistor/ntc/ncp/ncp18.ashx?cvid=20231225010000000000&la=en#page=20",
+      "locator": "NCP18, F series on p.3, dimensions p.7, recommended land pattern (2) reflow a/b/c p.20.",
+      "basis": "manufacturer_family",
+      "model": "symmetric",
+      "land_um": [[600, 1000], [600, 700], [600, 800]],
+      "body_max_um": [1750, 950],
+      "scope": "Flow soldering uses different ranges. Retain NRND, self-heating and application review."
+    },
+    {
+      "maker": "Abracon",
+      "package": "ABM7",
+      "mpns": ["ABM7-8.000MHZ-18"],
+      "source": "https://abracon.com/Resonators/ABM7.pdf#page=3",
+      "locator": "ABM7 two-pad outline and recommended land pattern in mm, p.3.",
+      "basis": "manufacturer_family",
+      "model": "symmetric",
+      "land_um": [[2400, 2400], [1900, 1900], [2600, 2600]],
+      "body_max_um": [6200, 3700],
+      "scope": "Geometry only. No oscillator start-up, drive level or loading proof."
+    },
+    {
+      "maker": "Littelfuse",
+      "package": "SMB",
+      "mpns": ["SMBJ26A"],
+      "source": "https://www.littelfuse.com/assetdocs/tvs-diodes-smbj-series-datasheet?assetguid=ba555e99-a12d-4f72-a0b6-86b06c67171e#page=5",
+      "locator": "SMBJ series, p.5, DO-214AA. K maximum, J/L minima, I minimum. G/C maximum outer dimensions.",
+      "basis": "manufacturer_family",
+      "model": "symmetric",
+      "land_um": [[null, 2740], [2160, null], [2260, null]],
+      "body_max_um": [5590, 3940],
+      "scope": "Single-sided limits only. K/A orientation, transient clamp, heat dissipation and layout margins remain open."
+    },
+    {
+      "maker": "Vishay",
+      "package": "WSK2512",
+      "mpns": ["WSK2512R0100FEA"],
+      "source": "https://www.vishay.com/docs/30108/wsk2512.pdf#page=2",
+      "locator": "Document 30108, revision 11-Dec-2023, pp.2-3, 0.005 to 0.2 ohm row in mm and electrical connection drawing.",
+      "basis": "manufacturer_family",
+      "model": "kelvin",
+      "source_sha256": "2ee8a9067539bd2cabb08845219bac55d506b1ca892a2dbaeed343dd1ed10cff",
+      "r_ohm": [0.005, 0.2],
+      "dimensions_um": {"a": 2290, "b": 3300, "c": 760, "d": 510, "e": 1700, "l": 3680},
+      "body_max_um": [6604, 3434],
+      "scope": "a force length, b total width, c sense width, d transverse gap, e sense length, l gap between force lands. Unspecified longitudinal offset of each sense land remains open. No absolute pin assignment."
+    }
+  ],
+  "unverified": [
+    {
+      "mpn": "C2012X7R1C105K125AB",
+      "basis": "secondary",
+      "source": "https://datasheet.lcsc.com/datasheet/pdf/7afe59ef512a15e6ed2849227536902e.pdf?productCode=C2182695#page=53",
+      "locator": "Third-party mirror of TDK commercial C series 20230302, p.53, 1 uF 10 percent 16 V column.",
+      "scope": "Catalog lead only. No direct manufacturer record recovered for the exact suffix. The AA product page does not establish AB.",
+      "proposal": {
+        "mpn": "C2012X7R1E105K125AB",
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1E105K125AB",
+        "locator": "Commercial C2012 X7R, size, PA/PB/PC reflow, 1 uF +/-10 percent, 25 VDC.",
+        "basis": "manufacturer_mpn",
+        "model": "symmetric",
+        "maker": "TDK",
+        "package": "C2012",
+        "parameters": {"c_f": 0.000001, "tolerance_pct": 10},
+        "stress": {"voltage_v": [0, 25]},
+        "land_um": [[900, 1200], [700, 900], [900, 1200]],
+        "body_max_um": [2200, 1450],
+        "scope": "Explicit alternative only. Confirm function, effective capacitance under DC bias, transients, stability and life before adoption."
+      }
+    }
+  ]
+}

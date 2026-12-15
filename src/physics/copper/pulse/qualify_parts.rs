@@ -1,6 +1,7 @@
 //! Independent document screens. Do not promote prior layout/synthesis permissions.
 use super::*;
 use serde::{Deserialize, Serialize};
+mod coverage;
 mod land;
 #[cfg(test)]
 mod tests;
@@ -34,7 +35,7 @@ struct Evidence {
     sha256: Option<String>,
     scope: Option<String>,
     pitch_um: Option<i32>,
-    land_um: Option<[[i32; 2]; 3]>,
+    land_um: Option<[[Option<i32>; 2]; 3]>,
     body_max_um: Option<[i32; 2]>,
     radial: Option<Radial>,
     #[serde(default)]
@@ -95,8 +96,11 @@ impl Book {
                     .any(|t| t.len() < 2 || t.iter().any(|&n| n == 0 || n > s.count))
                 || s.stress.values().any(|[lo, hi]| lo > hi)
                 || s.pitch_um.is_some_and(|n| !(100..=50000).contains(&n))
-                || s.land_um
-                    .is_some_and(|v| s.count != 2 || v.iter().any(|[a, b]| a > b || *a < 0))
+                || s.land_um.is_some_and(|v| {
+                    s.count != 2
+                        || v.iter()
+                            .any(|[a, b]| !matches!((a,b),(Some(x),Some(y)) if x<=y && *x>=0))
+                })
                 || s.body_max_um
                     .is_some_and(|v| v.iter().any(|u| !(100..=50000).contains(u)))
                 || s.radial.as_ref().is_some_and(|d| {
@@ -306,7 +310,16 @@ pub(super) fn execute(q: &Value) -> V {
     if q["op"] != "qualify_parts" || q.get("boards").is_some() == q.get("items").is_some() {
         return Err(invalid("provide boards or items"));
     }
-    let (book, digest) = Book::open()?;
+    let (mut book, digest) = Book::open()?;
+    let overlay = if q
+        .get("coverage")
+        .map_or(Some(false), Value::as_bool)
+        .ok_or("E_FIELD coverage")?
+    {
+        Some(coverage::extend(&mut book, &digest)?)
+    } else {
+        None
+    };
     let mut audit = Audit {
         book: &book,
         legacy: BTreeMap::new(),
@@ -423,6 +436,9 @@ pub(super) fn execute(q: &Value) -> V {
         "repairable":proposed,"revisions":branches.len(),"qualification_sha256":digest,"qualified":false,
         "scope":"Source screens before edits. Declared parameters, stress and pin contracts only. Pitch or land checks exclude mating, fab and assembly approval. Re-route and audit revisions independently."});
     let mut v = json!({"ok":total>0&&total==all,"summary":summary});
+    if let Some(info) = overlay {
+        v["summary"]["coverage"] = info;
+    }
     if q["detail"] == true {
         v["rows"] = json!(audit.rows);
         v["branches"] = json!(branches);

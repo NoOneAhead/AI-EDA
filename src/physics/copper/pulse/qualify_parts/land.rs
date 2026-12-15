@@ -100,12 +100,17 @@ pub(super) fn check(
             || metric
                 .iter()
                 .zip(limits)
-                .any(|(&x, [lo, hi])| !(lo..=hi).contains(&x))
+                .any(|(&x, [lo, hi])| lo.is_some_and(|n| x < n) || hi.is_some_and(|n| x > n))
         {
             issues.push(
                 json!({"check":"reflow_recommendation_um","actual":metric,"expected":limits}),
             );
             if let Some([x, y]) = s.body_max_um
+                && let [
+                    [Some(g0), Some(g1)],
+                    [Some(w0), Some(w1)],
+                    [Some(h0), Some(h1)],
+                ] = limits
                 && s.passive
                 && !a.round
                 && !b.round
@@ -115,7 +120,6 @@ pub(super) fn check(
                 && a.at.0 < 0
             {
                 // Clamp width and preserve pitch first, subject to a valid vendor gap.
-                let [[g0, g1], [w0, w1], [h0, h1]] = limits;
                 let width = a.size.0.clamp(w0, w1);
                 let span = (2 * b.at.0 - width).clamp(g0, g1) + width;
                 let height = a.size.1.clamp(h0, h1);
