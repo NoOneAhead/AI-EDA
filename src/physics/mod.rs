@@ -11,6 +11,7 @@ mod emc;
 mod energy;
 mod fem;
 mod grid;
+pub(crate) mod rc_feedback;
 pub(crate) fn layered_solve(
     rhs: Vec<f64>,
     shunt: Vec<f64>,

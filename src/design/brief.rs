@@ -140,7 +140,11 @@ fn parse_clause(s: &str, input: &mut Value, goals: &mut Vec<Value>) -> Res<()> {
 }
 
 fn compile(q: &Value) -> Res<Value> {
-    keys(q, "op text pool budget keep detail", "passive_brief")?;
+    keys(
+        q,
+        "op text pool budget keep detail feedback",
+        "passive_brief",
+    )?;
     let text = q["text"]
         .as_str()
         .filter(|t| t.len() <= 8192)
@@ -158,7 +162,7 @@ fn compile(q: &Value) -> Res<Value> {
         return Err("E_MISSING frequency gain interval".into());
     }
     input["targets"] = json!(goals);
-    for k in ["pool", "budget", "keep", "detail"] {
+    for k in ["pool", "budget", "keep", "detail", "feedback"] {
         if let Some(v) = q.get(k) {
             input[k] = v.clone();
         }

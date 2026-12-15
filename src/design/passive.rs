@@ -15,13 +15,14 @@ type Winner = ((u64, u64, usize), usize, Snapshot);
 pub(crate) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
     keys(
         q,
-        "op width height layers source_peak_v source_ohm load_ohm pool targets max_parts budget keep pcb detail",
+        "op width height layers source_peak_v source_ohm load_ohm pool targets max_parts budget keep pcb detail feedback",
         "passive_design",
     )?;
     let limits: Limits = serde_json::from_value(q.get("pcb").cloned().unwrap_or(json!({})))
         .map_err(|e| format!("E_PCB limits {e}"))?;
     let mut input = q.clone();
     input.as_object_mut().unwrap().remove("pcb");
+    input.as_object_mut().unwrap().remove("feedback");
     input["op"] = json!("passive_synthesize");
     input["detail"] = json!(true);
     let mut circuits = pulse::run(&input)?;
@@ -58,6 +59,16 @@ pub(crate) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
                 if limits.max_length_um.is_some_and(|max| length > max) {
                     return Err(format!("E_LIMIT length_um {length}"));
                 }
+                if q.get("feedback").is_some() {
+                    let mut circuit = c.clone();
+                    circuit["pool"] = circuits["pool"].clone();
+                    let evidence = physics::rc_feedback::evaluate(&s, &circuit, q)?;
+                    let ok = evidence["ok"] == true;
+                    row["feedback"] = evidence;
+                    if !ok {
+                        return Err(format!("E_PHYSICAL {}", row["feedback"]["failures"]));
+                    }
+                }
                 // Checks every terminal against the films generated from this placement.
                 fab::render(&s.d, &s.code, false)?;
                 Ok(((vias, length, i), s))
@@ -80,9 +91,22 @@ pub(crate) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
         "electrical":circuits["summary"],"attempts":trials.len(),"feasible":feasible,
         "priority":["via_count","length_um","electrical_rank"]});
     if let Some(((_, _, index), trial, s)) = best {
+        if q.get("feedback").is_some() {
+            answer["scope"] = json!(
+                "RC with extracted copper R and port conditions on selected layouts. No fab approval."
+            );
+        }
         answer["erc"] = circuits["candidates"][index]["erc"].clone();
         answer["selected"] = trials[trial].clone();
         answer["selected"]["gain"] = circuits["candidates"][index]["gain"].clone();
+        if let Some(points) = answer["selected"]["feedback"]["points"].as_array() {
+            let loaded = points.iter().map(|p| p["gain"].clone()).collect::<Vec<_>>();
+            answer["selected"]["ideal_gain"] = answer["selected"]["gain"].take();
+            answer["selected"]["gain"] = json!(loaded);
+            answer["selected"]["ideal_margin"] = answer["selected"]["margin"].take();
+            answer["selected"]["margin"] =
+                answer["selected"]["feedback"]["margin_fraction"].clone();
+        }
         if let Some(dir) = out {
             answer["export"] = fab::export(&s.d, &s.code, dir, true)?;
         }
@@ -99,6 +123,16 @@ pub(crate) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
             .first()
             .map(|x| x["error"].clone())
             .unwrap_or(json!("no electrical candidate in budget"));
+    }
+    if q["detail"] != true
+        && let Some(feedback) = answer
+            .get_mut("selected")
+            .and_then(|s| s.get_mut("feedback"))
+    {
+        *feedback = json!({"ok":feedback["ok"],"level":feedback["level"],"margin_fraction":feedback["margin_fraction"],
+                 "max_rating_fraction":feedback["max_rating_fraction"],"max_copper_loss_w":feedback["max_copper_loss_w"],
+                 "max_ground_offset_v":feedback["max_ground_offset_v"],"solves":feedback["solves"],"residual_relative":feedback["residual_relative"],
+                 "trace_sha256":hash(&feedback["trace"].to_string())});
     }
     if q["detail"] == true {
         answer["trials"] = Value::Array(trials);
