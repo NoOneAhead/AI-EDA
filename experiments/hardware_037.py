@@ -15,7 +15,7 @@ from common_024 import EXE, enc, read, run, save, sha
 from cam_022 import verify
 
 PUBLIC=Path('examples/acceptance/public.json')
-CASES={1:"analog",2:"mcu",3:"precision",4:"buck38",5:"usb-return",6:"can485",9:"bga"}
+CASES={1:"analog",2:"mcu",3:"precision",4:"buck38",5:"usb-return",6:"can485",9:"bga",11:"memory"}
 
 
 def tokenizer():
@@ -126,6 +126,7 @@ def variant_checks(directory):
         (4,"5 V 1 A 和 3.3 V 0.8 A","5000mV1000mA 与 3300mV800mA"),
         (5,"D+/D− 目标差分 90 Ω ±10%","差分阻抗 0.09 kΩ +/-10%"),
         (6,"半双工 RS-485 1 Mbit/s","半双工 RS485 1000 kbps"),
+        (11,"字节内 DQ 与 DQS 飞行时间差 ≤25 ps","字节内DQ与DQS时延差<=0.025ns"),
         (9,"球距 ≤0.8 mm","球距不超过800µm"),
     ]
     result=[]
@@ -136,6 +137,7 @@ def variant_checks(directory):
         q["text"]="；".join(reversed(q["text"].replace(old,new).rstrip("。").split("。")))
         v=run(dict(q,stage="compile"))
         ref=read(directory/str(n)/"compile.json")["spec"]
+        assert v["spec_sha256"]==read(directory/str(n)/"compile.json")["spec_sha256"]
         # Unit conversion by binary64 multiplication may round one ULP
         # differently from decimal parsing. Preserve both hashes and the error.
         from math import ulp
@@ -191,6 +193,10 @@ def execute(directory, n, bpe):
         report=json.loads(subprocess.check_output([EXE,"verify",folder]))
         assert report["status"]=="pass" and report["scope"]=="cam_subset" and not report["release"]
         row.update(source=d["sha256"],readback=report["status"],nets=d["nets"])
+    elif n==11:
+        assert not exported and not d["routed"] and d["generated"]
+        assert brief_result["hard_failures"]==d["hard_failures"] and d["hard_failures"]
+        row.update(hard_failures=d["hard_failures"],nets=d["nets"],parts=d["parts"])
     elif n==4:
         from buck_038 import verify_cam
         assert exported and d["screening_ok"] and d["status"]=="conditional_only"

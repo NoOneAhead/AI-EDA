@@ -96,7 +96,13 @@ fn compile(r: &Brief) -> Res<(Value, Value, Value)> {
     let (facts, source) = clauses::parse_all(&r.text)?;
     let mut v = json!({"size_um":size,"layers":r.layers});
     let mut params = json!({});
-    let (op, keys, flags) = if facts.get("usb_fs_c").is_some() || facts.get("vbus_v").is_some() {
+    let (op, keys, flags) = if facts.get("ddr3l").is_some() || facts.get("mpu_emif").is_some() {
+        (
+            "ddr_controller",
+            "supply_v input_tolerance bus_bits minimum_mib mtps ck_ohm se_ohm max_byte_skew_ps",
+            "ck_tol se_tol mpu_emif ddr3l debug_interface boot_select clock_reset_power",
+        )
+    } else if facts.get("usb_fs_c").is_some() || facts.get("vbus_v").is_some() {
         (
             "usb_uart",
             "vbus_v max_ma logic_v ohm ohm_tol max_skew_ps",
@@ -141,6 +147,19 @@ fn compile(r: &Brief) -> Res<(Value, Value, Value)> {
         v[k] = facts[k].clone()
     }
     match op {
+        "ddr_controller" => {
+            if r.layers != 8 || facts["ck_tol"] != facts["se_tol"] {
+                return Err(
+                    "E_UNSUPPORTED DDR3L needs eight layers and common impedance tolerance".into(),
+                );
+            }
+            params = p["memory"].clone();
+            for (k, value) in params.as_object().ok_or("E_POLICY memory")? {
+                v[k] = value.clone();
+            }
+            v["impedance_tolerance"] = facts["ck_tol"].clone();
+            v["stage"] = json!("place");
+        }
         "usb_uart" => {
             if r.layers != 4 {
                 return Err("E_UNSUPPORTED USB needs four layers".into());
@@ -211,6 +230,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         let d = match spec["op"].as_str() {
             Some("mcu_brief") => crate::design::mcu_brief::run(&spec, out),
             Some("buck_layout") => buck::run(&spec, out),
+            Some("ddr_controller") => ddr::run(&spec),
             Some("usb_uart") => usb::run(&spec, None),
             Some("can485_design") => can485::run(&spec, None),
             Some("bga_controller") => bga::run(&spec, None),
@@ -238,7 +258,14 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
                 ans[k] = v.clone()
             }
         }
-        if spec["op"] == "buck_layout" {
+        if spec["op"] == "ddr_controller" {
+            ans["generated"] = d["generated"].clone();
+            ans["hard_failures"] = d["hard_failures"].clone();
+            ans["ok"] = json!(false);
+            ans["artifact"] = json!({"status":"blocked"});
+            ans["holds"] = json!(["memory_screen", "complete_routing_and_si_required"]);
+            ans["access"] = json!({"status":"unverified"});
+        } else if spec["op"] == "buck_layout" {
             let pass = d["ok"] == true && d["screening_ok"] == true;
             ans["ok"] = json!(pass);
             ans["metrics"] = d["metrics"].clone();

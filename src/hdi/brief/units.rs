@@ -1,8 +1,10 @@
 use super::*;
-use crate::design::intent::scalar;
 
 pub fn measure(s: &str, unit: &str, scale: f64) -> Res<f64> {
-    let n = scalar(&json!(s), unit)? * scale;
+    if !s.trim_end().replace('Ω', "Ohm").ends_with(unit) {
+        return Err(format!("E_UNIT {s} needs {unit}"));
+    }
+    let n = crate::electric::ir::decimal_quantity(&json!(s), unit)? * scale;
     if !n.is_finite() || n < 0. || n > 1e15 {
         return Err(format!("E_RANGE {s}"));
     }
@@ -97,4 +99,14 @@ pub fn normalize(s: &str) -> Res<String> {
         .replace("RS-485", "RS485")
         .replace("双通道", "双路")
         .replace("每路采样率", "每路"))
+}
+
+#[test]
+fn prefixes_preserve_spec_identity() {
+    for s in ["3300mV", "3.3e3mV", "0.0033kV", "3300000µV"] {
+        assert_eq!(
+            measure(s, "V", 1.).unwrap(),
+            measure("3.3V", "V", 1.).unwrap()
+        )
+    }
 }

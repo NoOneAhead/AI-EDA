@@ -1,6 +1,12 @@
 use super::*;
 use matrix::G;
 pub fn num(x: &Value, unit: &str) -> Res<f64> {
+    quantity(x, unit, false)
+}
+pub(crate) fn decimal_quantity(x: &Value, unit: &str) -> Res<f64> {
+    quantity(x, unit, true)
+}
+fn quantity(x: &Value, unit: &str, decimal: bool) -> Res<f64> {
     let err = || format!("E_UNIT expected finite {unit}, got {x}");
     let v = if let Some(v) = x.as_f64() {
         v
@@ -29,20 +35,32 @@ pub fn num(x: &Value, unit: &str) -> Res<f64> {
         } else {
             &suffix
         };
-        let mult = match suffix.strip_suffix(unit).unwrap_or(suffix) {
-            "" => 1.,
-            "T" => 1e12,
-            "G" => 1e9,
-            "M" | "meg" => 1e6,
-            "k" | "K" => 1e3,
-            "m" => 1e-3,
-            "u" | "μ" | "µ" => 1e-6,
-            "n" => 1e-9,
-            "p" => 1e-12,
-            "f" => 1e-15,
+        let (shift, mult) = match suffix.strip_suffix(unit).unwrap_or(suffix) {
+            "" => (0, 1e0),
+            "T" => (12, 1e12),
+            "G" => (9, 1e9),
+            "M" | "meg" => (6, 1e6),
+            "k" | "K" => (3, 1e3),
+            "m" => (-3, 1e-3),
+            "u" | "μ" | "µ" => (-6, 1e-6),
+            "n" => (-9, 1e-9),
+            "p" => (-12, 1e-12),
+            "f" => (-15, 1e-15),
             _ => return Err(err()),
         };
-        s[..i].parse::<f64>().map_err(|_| err())? * mult
+        let base = s[..i].parse::<f64>().map_err(|_| err())?;
+        if decimal && shift != 0 {
+            let (mantissa, exponent) = match s[..i].split_once(['e', 'E']) {
+                Some((m, e)) => (m, e.parse::<i32>().map_err(|_| err())?),
+                None => (&s[..i], 0),
+            };
+            let power = exponent.checked_add(shift).ok_or_else(err)?;
+            format!("{mantissa}e{power}")
+                .parse::<f64>()
+                .map_err(|_| err())?
+        } else {
+            base * mult
+        }
     };
     if !v.is_finite() || v.abs() > 1e30 || (v != 0. && v.abs() < 1e-30) {
         return Err(err());

@@ -15,6 +15,9 @@ fn parse_clause(s: &str) -> Res<Vec<Fact>> {
         .or_else(|| s.strip_suffix("同时可用"))
         .unwrap_or(s);
     let fixed = match s {
+        "提供调试端口" | "调试端口" => Some("debug_interface"),
+        "启动选择" | "启动配置" => Some("boot_select"),
+        "全套时钟复位与供电" | "完整时钟复位与供电" => Some("clock_reset_power"),
         "SWD" => Some("swd"),
         "MCU" => Some("mcu"),
         "每个电源域独立去耦" | "各电源域独立去耦" => Some("decoupling"),
@@ -29,6 +32,41 @@ fn parse_clause(s: &str) -> Res<Vec<Fact>> {
     };
     if let Some(k) = fixed {
         return Ok(vec![flag(k)]);
+    }
+    if let Some(bus) = s
+        .strip_prefix("具有外部存储控制器的MPU配")
+        .or_else(|| s.strip_prefix("带外部存储控制器的MPU配"))
+    {
+        let width = bus
+            .strip_suffix("位总线")
+            .ok_or("E_UNIT memory bus width")?;
+        return Ok(vec![flag("mpu_emif"), ("bus_bits", count(width)?)]);
+    }
+    if let Some(capacity) = s
+        .strip_prefix("容量≥")
+        .and_then(|s| s.strip_suffix("MiB的DDR3L"))
+    {
+        return Ok(vec![flag("ddr3l"), ("minimum_mib", count(capacity)?)]);
+    }
+    if s.ends_with("T/s") {
+        return Ok(vec![(
+            "mtps",
+            json!(exact(measure(s, "T/s", 1e-6)?, "MT/s")?),
+        )]);
+    }
+    for (prefix, key, tol) in [("CK差分", "ck_ohm", "ck_tol"), ("单端", "se_ohm", "se_tol")] {
+        if let Some(v) = s.strip_prefix(prefix) {
+            return Ok(pair(key, tol, tolerance(v, "Ohm")?));
+        }
+    }
+    if let Some(limit) = s
+        .strip_prefix("字节内DQ与DQS飞行时间差≤")
+        .or_else(|| s.strip_prefix("字节内DQ与DQS时延差≤"))
+    {
+        return Ok(vec![(
+            "max_byte_skew_ps",
+            json!(measure(limit, "s", 1e12)?),
+        )]);
     }
     if let Some(v) = s.strip_suffix("输入").or_else(|| s.strip_suffix("供电")) {
         if v.contains('至') {

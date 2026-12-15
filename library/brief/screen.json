@@ -61,5 +61,12 @@
   "buck": {
     "variants": 8,
     "max_rise_k": 30
+  },
+  "memory": {
+    "debug": "jtag",
+    "boot": "uart0",
+    "power_tree": "buffered",
+    "zq": "precision",
+    "stack": "symmetric"
   }
 }

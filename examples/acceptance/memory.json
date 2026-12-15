@@ -1,0 +1,24 @@
+{
+  "op": "ddr_controller",
+  "size_um": [
+    100000,
+    70000
+  ],
+  "layers": 8,
+  "supply_v": 5,
+  "input_tolerance": 0.05,
+  "bus_bits": 16,
+  "minimum_mib": 128,
+  "mtps": 800,
+  "ck_ohm": 100,
+  "se_ohm": 50,
+  "impedance_tolerance": 0.1,
+  "max_byte_skew_ps": 25,
+  "debug": "jtag",
+  "boot": "uart0",
+  "stage": "place",
+  "detail": true,
+  "power_tree": "buffered",
+  "zq": "precision",
+  "stack": "symmetric"
+}
