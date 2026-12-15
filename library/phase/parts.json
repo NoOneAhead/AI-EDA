@@ -1,0 +1,1195 @@
+{
+  "schema": "PhaseParts/1",
+  "units": "um",
+  "axes": "top_view_x_right_y_up",
+  "parts": {
+    "TMCS1123B5AQDVGR": {
+      "maker": "Texas Instruments",
+      "package": "DVG0010A",
+      "origin": "center",
+      "roles": [
+        "passive",
+        "passive",
+        "ground_in",
+        "io",
+        "output",
+        "output",
+        "io",
+        "power_in",
+        "input",
+        "nc"
+      ],
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
+      ],
+      "functions": [
+        "IN+",
+        "IN-",
+        "GND",
+        "ALERT",
+        "VREF",
+        "VOUT",
+        "OC",
+        "VS",
+        "VOC",
+        "NC"
+      ],
+      "pads_um": [
+        [
+          -4650,
+          2540,
+          2000,
+          4410
+        ],
+        [
+          -4650,
+          -2540,
+          2000,
+          4410
+        ],
+        [
+          4650,
+          -4445,
+          2000,
+          600
+        ],
+        [
+          4650,
+          -3175,
+          2000,
+          600
+        ],
+        [
+          4650,
+          -1905,
+          2000,
+          600
+        ],
+        [
+          4650,
+          -635,
+          2000,
+          600
+        ],
+        [
+          4650,
+          635,
+          2000,
+          600
+        ],
+        [
+          4650,
+          1905,
+          2000,
+          600
+        ],
+        [
+          4650,
+          3175,
+          2000,
+          600
+        ],
+        [
+          4650,
+          4445,
+          2000,
+          600
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        10630,
+        10500
+      ],
+      "height_um": 2650,
+      "body_basis": "Drawing nominal lead span envelope and maximum case length, excluding mold flash",
+      "height_basis": "maximum",
+      "source": "https://www.ti.com/lit/ds/symlink/tmcs1123.pdf",
+      "locator": "SBOSA24D pp.3-5,8-10,25-27,40,45-47. DVG0010A IPC nominal option.",
+      "scope": "3.3 V B5A variant. Working range given for output swing only. Not using HV option or claiming isolation qualification. Dynamic OC response only for 120% step. Open-drain ALERT and OC. Reference and offset have different definitions. The 120 kohm VOC input impedance is a minimum at the table conditions, not a shunt model. Nonlinearity, startup and reference load regulation are typical. Package lead span uses drawing typical upper dimension, not qualified maximum. Copper corner R50 approximated square.",
+      "parameters": {
+        "sensitivity_v_per_a": 0.15,
+        "zero_v": 1.65,
+        "supply_v": 3.3,
+        "oc_divisor": 2.5,
+        "oc_hysteresis_typ_a": 2.7,
+        "rin_typ_ohm": 0.0007,
+        "rin_typ_uohm_per_k": 2.1,
+        "nonlinearity_typ_pct": 0.1,
+        "startup_typ_ms": 34,
+        "ref_load_typ_mv_per_ma": 0.2
+      },
+      "limits": {
+        "input_v": [
+          3,
+          5.5
+        ],
+        "linear_a": [
+          -10.3,
+          10.3
+        ],
+        "voc_min_v": 0.3,
+        "oc_error_pct": 10,
+        "oc_step_ratio": 1.2,
+        "oc_max_ns": 250,
+        "oc_vol_max_v": 0.2,
+        "oc_iol_ma": 3,
+        "iq_max_ma": 14.5,
+        "sensitivity_error_pct": 0.4,
+        "sensitivity_drift_ppm_per_k": 50,
+        "sensitivity_life_pct": 0.5,
+        "offset_mv": 3,
+        "offset_uv_per_k": 40,
+        "offset_life_ma": 16,
+        "psrr_ma_per_v": 45,
+        "ref_error_pct": 0.15,
+        "ref_drift_ppm_per_k": 20,
+        "ref_psrr_uv_per_v": 150,
+        "vout_max_nf": 4.7,
+        "vref_max_nf": 20,
+        "voc_input_min_ohm": 120000,
+        "voc_bottom_ohm_exclusive": 10000
+      },
+      "mask_clearance_min_um": 50,
+      "source_sha256": "66bab03ec907cb658ebf1b379dff4bdc75dffe13ffab3acd8247fc3faee70cce"
+    },
+    "CSD18540Q5B": {
+      "maker": "Texas Instruments",
+      "package": "Q5B SON",
+      "origin": "center",
+      "roles": [
+        "passive",
+        "passive",
+        "passive",
+        "input",
+        "passive"
+      ],
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "functions": [
+        "S",
+        "S",
+        "S",
+        "G",
+        "D"
+      ],
+      "pads_um": [
+        [
+          2770,
+          -1905,
+          1372,
+          710
+        ],
+        [
+          2770,
+          -635,
+          1372,
+          710
+        ],
+        [
+          2770,
+          635,
+          1372,
+          710
+        ],
+        [
+          2770,
+          1905,
+          1372,
+          710
+        ],
+        [
+          -941,
+          0,
+          3850,
+          4520
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        6100,
+        5100
+      ],
+      "height_um": 1050,
+      "body_basis": "maximum",
+      "height_basis": "maximum",
+      "source": "https://www.ti.com/lit/ds/symlink/csd18540q5b.pdf",
+      "locator": "SLPS488B pp.1,3,8,9. Top view rotated 180 degrees to match Fig.7.2. Pin 1 at lower right.",
+      "scope": "Electrical sites 1-4 individual. Site 5 is one continuous drain land joining device leads 5-8 and underside. Qg conditions VDS 30 V ID 28 A at 25 C. RDS conditions ID 28 A at 25 C. No avalanche or gate-drive lifetime signoff. Stencil x centered by 6.586 mm width; rounded source dimensions treated as nominal metric.",
+      "parameters": {
+        "qg_10v_typ_nc": 41,
+        "qgd_typ_nc": 6.7,
+        "rds_10v_typ_mohm": 1.8,
+        "rg_typ_ohm": 0.8
+      },
+      "limits": {
+        "vds_v": 60,
+        "vgs_abs_v": 20,
+        "rg_max_ohm": 1.6,
+        "qg_10v_max_nc": 53,
+        "qg_4v5_max_nc": 26,
+        "rds_10v_max_mohm": 2.2,
+        "rds_4v5_max_mohm": 3.3,
+        "ciss_max_pf": 4230,
+        "threshold_v": [
+          1.5,
+          2.3
+        ]
+      },
+      "mask_clearance_min_um": 50,
+      "source_sha256": "2e43c4a2ac82af8a089be0a9e413282326f8d7857254ac07390b458deca854e0",
+      "physical_leads": {
+        "1": [
+          1
+        ],
+        "2": [
+          2
+        ],
+        "3": [
+          3
+        ],
+        "4": [
+          4
+        ],
+        "5": [
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "composite": {
+        "1": {
+          "extra_copper_um": [],
+          "paste_windows_um": [
+            [
+              -13,
+              0,
+              1072,
+              562
+            ]
+          ]
+        },
+        "2": {
+          "extra_copper_um": [],
+          "paste_windows_um": [
+            [
+              -13,
+              0,
+              1072,
+              562
+            ]
+          ]
+        },
+        "3": {
+          "extra_copper_um": [],
+          "paste_windows_um": [
+            [
+              -13,
+              0,
+              1072,
+              562
+            ]
+          ]
+        },
+        "4": {
+          "extra_copper_um": [],
+          "paste_windows_um": [
+            [
+              -13,
+              0,
+              1072,
+              562
+            ]
+          ]
+        },
+        "5": {
+          "extra_copper_um": [
+            [
+              -2220,
+              -1905,
+              590,
+              710
+            ],
+            [
+              -2220,
+              -635,
+              590,
+              710
+            ],
+            [
+              -2220,
+              635,
+              590,
+              710
+            ],
+            [
+              -2220,
+              1905,
+              590,
+              710
+            ]
+          ],
+          "paste_windows_um": [
+            [
+              -1969,
+              -1905,
+              766,
+              508
+            ],
+            [
+              -1969,
+              -635,
+              766,
+              508
+            ],
+            [
+              -1969,
+              635,
+              766,
+              508
+            ],
+            [
+              -1969,
+              1905,
+              766,
+              508
+            ],
+            [
+              -653,
+              -1569,
+              1294,
+              746
+            ],
+            [
+              -653,
+              -523,
+              1294,
+              746
+            ],
+            [
+              -653,
+              523,
+              1294,
+              746
+            ],
+            [
+              -653,
+              1569,
+              1294,
+              746
+            ],
+            [
+              991,
+              -1569,
+              1294,
+              746
+            ],
+            [
+              991,
+              -523,
+              1294,
+              746
+            ],
+            [
+              991,
+              523,
+              1294,
+              746
+            ],
+            [
+              991,
+              1569,
+              1294,
+              746
+            ]
+          ]
+        }
+      }
+    },
+    "UCC27282DRCR": {
+      "maker": "Texas Instruments",
+      "package": "DRC0010J",
+      "origin": "center",
+      "roles": [
+        "power_in",
+        "nc",
+        "passive",
+        "output",
+        "passive",
+        "input",
+        "input",
+        "input",
+        "ground_in",
+        "output",
+        "ground_in"
+      ],
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11"
+      ],
+      "functions": [
+        "VDD",
+        "NC",
+        "HB",
+        "HO",
+        "HS",
+        "EN",
+        "HI",
+        "LI",
+        "VSS",
+        "LO",
+        "EP"
+      ],
+      "pads_um": [
+        [
+          -1400,
+          1000,
+          600,
+          240
+        ],
+        [
+          -1400,
+          500,
+          600,
+          240
+        ],
+        [
+          -1400,
+          0,
+          600,
+          240
+        ],
+        [
+          -1400,
+          -500,
+          600,
+          240
+        ],
+        [
+          -1400,
+          -1000,
+          600,
+          240
+        ],
+        [
+          1400,
+          -1000,
+          600,
+          240
+        ],
+        [
+          1400,
+          -500,
+          600,
+          240
+        ],
+        [
+          1400,
+          0,
+          600,
+          240
+        ],
+        [
+          1400,
+          500,
+          600,
+          240
+        ],
+        [
+          1400,
+          1000,
+          600,
+          240
+        ],
+        [
+          0,
+          0,
+          1650,
+          2400
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        3100,
+        3100
+      ],
+      "height_um": 1000,
+      "body_basis": "maximum",
+      "height_basis": "maximum",
+      "source": "https://www.ti.com/lit/ds/symlink/ucc27282.pdf",
+      "locator": "SNVSAQ5B pp.3-6,29,41-43. DRC0010J package with EN. Pin 11 thermal only, connected to VSS.",
+      "scope": "12 V no load propagation limits do not bound gate discharge. EN disable only typical. Optional vias omitted, rounded corners represented by rectangles. Internal bootstrap diode and interlock do not assure dead time at the switches.",
+      "parameters": {
+        "bootstrap_internal": true,
+        "interlock": true,
+        "vdd_v": 12
+      },
+      "limits": {
+        "input_v": [
+          5.5,
+          16
+        ],
+        "vih_v": 2.4,
+        "vil_v": 0.9,
+        "en_high_v": 2,
+        "en_low_v": 0.7,
+        "enable_typ_us": 18,
+        "disable_typ_us": 1.5,
+        "disable_max_us": null,
+        "vdd_uvlo_rise_v": [
+          4.7,
+          5.4
+        ],
+        "vdd_uvlo_fall_v": [
+          4.2,
+          4.9
+        ],
+        "hb_uvlo_rise_v": [
+          3.3,
+          4.4
+        ],
+        "hb_uvlo_fall_v": [
+          3,
+          4.1
+        ],
+        "propagation_max_ns": 30,
+        "delay_match_max_ns": 7,
+        "boot_forward_80ma_max_v": 1,
+        "iq_max_ma": 0.4,
+        "hb_iq_max_ma": 0.4,
+        "peak_typ_a": 3,
+        "hs_v": [
+          -8,
+          100
+        ],
+        "hs_dv_dt_max_v_ns": 50,
+        "hb_hs_v": [
+          5.5,
+          16
+        ],
+        "tj_c": [
+          -40,
+          140
+        ]
+      },
+      "mask_clearance_min_um": 50,
+      "mask_clearance_max_um": 70,
+      "source_sha256": "b7777b9862e213d58085a2f3bc918bba2741d54903d07815cb440f60ac1a6c56",
+      "composite": {
+        "11": {
+          "extra_copper_um": [
+            [
+              -250,
+              -1450,
+              250,
+              500
+            ],
+            [
+              -250,
+              1450,
+              250,
+              500
+            ],
+            [
+              250,
+              -1450,
+              250,
+              500
+            ],
+            [
+              250,
+              1450,
+              250,
+              500
+            ]
+          ],
+          "paste_windows_um": [
+            [
+              0,
+              -630,
+              1500,
+              1060
+            ],
+            [
+              0,
+              630,
+              1500,
+              1060
+            ],
+            [
+              -250,
+              -1530,
+              250,
+              340
+            ],
+            [
+              -250,
+              1530,
+              250,
+              340
+            ],
+            [
+              250,
+              -1530,
+              250,
+              340
+            ],
+            [
+              250,
+              1530,
+              250,
+              340
+            ]
+          ]
+        }
+      }
+    },
+    "1715721": {
+      "maker": "Phoenix Contact",
+      "package": "MKDS 1,5/2-5,08",
+      "origin": "center",
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "T1",
+        "T2"
+      ],
+      "pads_um": [
+        [
+          -2540,
+          0,
+          2500,
+          2500
+        ],
+        [
+          2540,
+          0,
+          2500,
+          2500
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        10160,
+        11000
+      ],
+      "height_um": 13800,
+      "body_basis": "Nominal dimensions with engineering depth allowance",
+      "height_basis": "Nominal installed height",
+      "source": "https://www.phoenixcontact.com/en-us/products/printed-circuit-board-terminal-mkds-15-2-508-1715721?type=pdf",
+      "locator": "Dimensions and PCB design, current rating and drilling plan. Terminal 1 defined at left when wire entry faces south.",
+      "scope": "Assume finished diameter 1.30 mm, 20 um plating and engineering 2.5 mm round pads. 11 mm envelope allows for nominal 4.6 / 5.2 mm body depth on either side. Conductor gauge, screw access, tolerances, fit and thermal derating unqualified.",
+      "parameters": {
+        "pitch_um": 5080,
+        "pin_section_um": [
+          900,
+          900
+        ],
+        "pin_length_um": 3500,
+        "nominal_depth_um": 9800
+      },
+      "limits": {
+        "nominal_a": 17.5
+      },
+      "mask_clearance_min_um": 50,
+      "pth_um": [
+        [
+          1340,
+          1300,
+          20
+        ],
+        [
+          1340,
+          1300,
+          20
+        ]
+      ]
+    },
+    "1715734": {
+      "maker": "Phoenix Contact",
+      "package": "MKDS 1,5/3-5,08",
+      "origin": "center",
+      "roles": [
+        "passive",
+        "passive",
+        "passive"
+      ],
+      "pins": [
+        "1",
+        "2",
+        "3"
+      ],
+      "functions": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "pads_um": [
+        [
+          -5080,
+          0,
+          2500,
+          2500
+        ],
+        [
+          0,
+          0,
+          2500,
+          2500
+        ],
+        [
+          5080,
+          0,
+          2500,
+          2500
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        15240,
+        11000
+      ],
+      "height_um": 13800,
+      "body_basis": "Nominal dimensions with engineering depth allowance",
+      "height_basis": "Nominal installed height",
+      "source": "https://www.phoenixcontact.com/en-us/products/printed-circuit-board-terminal-mkds-15-3-508-1715734?type=pdf",
+      "locator": "Dimensions and PCB design, current rating and drilling plan. Terminal 1 defined at left when wire entry faces south.",
+      "scope": "Assume finished diameter 1.30 mm, 20 um plating and engineering 2.5 mm round pads. 11 mm envelope allows for nominal 4.6 / 5.2 mm body depth on either side. Conductor gauge, screw access, tolerances, fit and thermal derating unqualified.",
+      "parameters": {
+        "pitch_um": 5080,
+        "pin_section_um": [
+          900,
+          900
+        ],
+        "pin_length_um": 3500,
+        "nominal_depth_um": 9800
+      },
+      "limits": {
+        "nominal_a": 17.5
+      },
+      "mask_clearance_min_um": 50,
+      "pth_um": [
+        [
+          1340,
+          1300,
+          20
+        ],
+        [
+          1340,
+          1300,
+          20
+        ],
+        [
+          1340,
+          1300,
+          20
+        ]
+      ]
+    },
+    "TNPW040247K0BEED": {
+      "maker": "Vishay",
+      "package": "0402",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "body_um": [
+        1050,
+        550
+      ],
+      "body_max_um": [
+        1050,
+        550
+      ],
+      "body_basis": "maximum",
+      "height_um": 400,
+      "height_basis": "maximum",
+      "npth_um": [],
+      "pads_um": [
+        [
+          -500,
+          0,
+          550,
+          600
+        ],
+        [
+          500,
+          0,
+          550,
+          600
+        ]
+      ],
+      "geometry": "lands(-500 0 550 600,500 0 550 600)",
+      "source": "https://www.vishay.com/docs/28758/tnpw_e3.pdf",
+      "locator": "28758 revision 10-Apr-2026 pp.1,3,4,15. B/E/ED code. 28950 p.1 0402 IPC-7351 reflow pads.",
+      "scope": "Manufacturer code, not an inventory check. P70 depends on board and film temperature.",
+      "parameters": {
+        "r_ohm": 47000,
+        "tolerance_pct": 0.1,
+        "tcr_ppm_per_k": 25
+      },
+      "limits": {
+        "rated_v": 75,
+        "rated_w_70c": 0.13
+      },
+      "identity_basis": "manufacturer_order_code",
+      "land_source": "https://www.vishay.com/docs/28950/recsoldpaddims-drabeyresfus.pdf"
+    },
+    "TNPW040243K2BEED": {
+      "maker": "Vishay",
+      "package": "0402",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "body_um": [
+        1050,
+        550
+      ],
+      "body_max_um": [
+        1050,
+        550
+      ],
+      "body_basis": "maximum",
+      "height_um": 400,
+      "height_basis": "maximum",
+      "npth_um": [],
+      "pads_um": [
+        [
+          -500,
+          0,
+          550,
+          600
+        ],
+        [
+          500,
+          0,
+          550,
+          600
+        ]
+      ],
+      "geometry": "lands(-500 0 550 600,500 0 550 600)",
+      "source": "https://www.vishay.com/docs/28758/tnpw_e3.pdf",
+      "locator": "28758 revision 10-Apr-2026 pp.1,3,4,15. B/E/ED code. 28950 p.1 0402 IPC-7351 reflow pads.",
+      "scope": "Manufacturer code, not an inventory check. P70 depends on board and film temperature.",
+      "parameters": {
+        "r_ohm": 43200,
+        "tolerance_pct": 0.1,
+        "tcr_ppm_per_k": 25
+      },
+      "limits": {
+        "rated_v": 75,
+        "rated_w_70c": 0.13
+      },
+      "identity_basis": "manufacturer_order_code",
+      "land_source": "https://www.vishay.com/docs/28950/recsoldpaddims-drabeyresfus.pdf"
+    },
+    "TNPW040224K9BEED": {
+      "maker": "Vishay",
+      "package": "0402",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "body_um": [
+        1050,
+        550
+      ],
+      "body_max_um": [
+        1050,
+        550
+      ],
+      "body_basis": "maximum",
+      "height_um": 400,
+      "height_basis": "maximum",
+      "npth_um": [],
+      "pads_um": [
+        [
+          -500,
+          0,
+          550,
+          600
+        ],
+        [
+          500,
+          0,
+          550,
+          600
+        ]
+      ],
+      "geometry": "lands(-500 0 550 600,500 0 550 600)",
+      "source": "https://www.vishay.com/docs/28758/tnpw_e3.pdf",
+      "locator": "28758 revision 10-Apr-2026 pp.1,3,4,15. B/E/ED code. 28950 p.1 0402 IPC-7351 reflow pads.",
+      "scope": "Manufacturer code, not an inventory check. P70 depends on board and film temperature.",
+      "parameters": {
+        "r_ohm": 24900,
+        "tolerance_pct": 0.1,
+        "tcr_ppm_per_k": 25
+      },
+      "limits": {
+        "rated_v": 75,
+        "rated_w_70c": 0.13
+      },
+      "identity_basis": "manufacturer_order_code",
+      "land_source": "https://www.vishay.com/docs/28950/recsoldpaddims-drabeyresfus.pdf"
+    },
+    "TNPW04023K00BEED": {
+      "maker": "Vishay",
+      "package": "0402",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "body_um": [
+        1050,
+        550
+      ],
+      "body_max_um": [
+        1050,
+        550
+      ],
+      "body_basis": "maximum",
+      "height_um": 400,
+      "height_basis": "maximum",
+      "npth_um": [],
+      "pads_um": [
+        [
+          -500,
+          0,
+          550,
+          600
+        ],
+        [
+          500,
+          0,
+          550,
+          600
+        ]
+      ],
+      "geometry": "lands(-500 0 550 600,500 0 550 600)",
+      "source": "https://www.vishay.com/docs/28758/tnpw_e3.pdf",
+      "locator": "28758 revision 10-Apr-2026 pp.1,3,4,15. B/E/ED code. 28950 p.1 0402 IPC-7351 reflow pads.",
+      "scope": "Manufacturer code, not an inventory check. P70 depends on board and film temperature.",
+      "parameters": {
+        "r_ohm": 3000,
+        "tolerance_pct": 0.1,
+        "tcr_ppm_per_k": 25
+      },
+      "limits": {
+        "rated_v": 75,
+        "rated_w_70c": 0.13
+      },
+      "identity_basis": "manufacturer_order_code",
+      "land_source": "https://www.vishay.com/docs/28950/recsoldpaddims-drabeyresfus.pdf"
+    },
+    "TNPW04023K32BEED": {
+      "maker": "Vishay",
+      "package": "0402",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "body_um": [
+        1050,
+        550
+      ],
+      "body_max_um": [
+        1050,
+        550
+      ],
+      "body_basis": "maximum",
+      "height_um": 400,
+      "height_basis": "maximum",
+      "npth_um": [],
+      "pads_um": [
+        [
+          -500,
+          0,
+          550,
+          600
+        ],
+        [
+          500,
+          0,
+          550,
+          600
+        ]
+      ],
+      "geometry": "lands(-500 0 550 600,500 0 550 600)",
+      "source": "https://www.vishay.com/docs/28758/tnpw_e3.pdf",
+      "locator": "28758 revision 10-Apr-2026 pp.1,3,4,15. B/E/ED code. 28950 p.1 0402 IPC-7351 reflow pads.",
+      "scope": "Manufacturer code, not an inventory check. P70 depends on board and film temperature.",
+      "parameters": {
+        "r_ohm": 3320,
+        "tolerance_pct": 0.1,
+        "tcr_ppm_per_k": 25
+      },
+      "limits": {
+        "rated_v": 75,
+        "rated_w_70c": 0.13
+      },
+      "identity_basis": "manufacturer_order_code",
+      "land_source": "https://www.vishay.com/docs/28950/recsoldpaddims-drabeyresfus.pdf"
+    },
+    "TNPW04023K65BEED": {
+      "maker": "Vishay",
+      "package": "0402",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "body_um": [
+        1050,
+        550
+      ],
+      "body_max_um": [
+        1050,
+        550
+      ],
+      "body_basis": "maximum",
+      "height_um": 400,
+      "height_basis": "maximum",
+      "npth_um": [],
+      "pads_um": [
+        [
+          -500,
+          0,
+          550,
+          600
+        ],
+        [
+          500,
+          0,
+          550,
+          600
+        ]
+      ],
+      "geometry": "lands(-500 0 550 600,500 0 550 600)",
+      "source": "https://www.vishay.com/docs/28758/tnpw_e3.pdf",
+      "locator": "28758 revision 10-Apr-2026 pp.1,3,4,15. B/E/ED code. 28950 p.1 0402 IPC-7351 reflow pads.",
+      "scope": "Manufacturer code, not an inventory check. P70 depends on board and film temperature.",
+      "parameters": {
+        "r_ohm": 3650,
+        "tolerance_pct": 0.1,
+        "tcr_ppm_per_k": 25
+      },
+      "limits": {
+        "rated_v": 75,
+        "rated_w_70c": 0.13
+      },
+      "identity_basis": "manufacturer_order_code",
+      "land_source": "https://www.vishay.com/docs/28950/recsoldpaddims-drabeyresfus.pdf"
+    }
+  },
+  "interfaces": {
+    "switch": {
+      "mpn": "CSD18540Q5B"
+    },
+    "sensor": {
+      "mpn": "TMCS1123B5AQDVGR"
+    },
+    "driver": {
+      "mpn": "UCC27282DRCR"
+    },
+    "terminals": {
+      "two": "1715721",
+      "three": "1715734"
+    },
+    "power": {
+      "inductor": "74437349220"
+    },
+    "passives": {
+      "r47k": "TNPW040247K0BEED",
+      "r43k2": "TNPW040243K2BEED",
+      "r24k9": "TNPW040224K9BEED",
+      "r3k": "TNPW04023K00BEED",
+      "r3k32": "TNPW04023K32BEED",
+      "r3k65": "TNPW04023K65BEED",
+      "r5k23": "TNPW06035K23BYEA"
+    }
+  }
+}

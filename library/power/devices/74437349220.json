@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "mpn": "74437349220",
+  "manufacturer": "Wurth Elektronik",
+  "revision": "1.0.0",
+  "package": "LHMI",
+  "geometry": "chip(5.45mm,2.95mm,3.50mm,7.60mm,6.90mm)",
+  "pins": [
+    {
+      "number": 1,
+      "name": "A",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "B",
+      "role": "passive"
+    }
+  ],
+  "parameters": {
+    "value": "22uH",
+    "l_h": 2.2e-05,
+    "tolerance": 0.2,
+    "isat_typ_a": 4.15,
+    "drop_fraction": 0.1,
+    "irp_40k_a": 2.75,
+    "dcr_ohm": 0.14,
+    "dcr_max_ohm": 0.17,
+    "reference_c": 20,
+    "core_w": null,
+    "height_max_mm": 5
+  },
+  "recommended": [
+    "Revalidate application, bias, layout, assembly and derating."
+  ],
+  "constraints": {},
+  "sources": [
+    "https://www.we-online.com/components/products/datasheet/74437349220.pdf p.1. WE-LHMI 7050, 100 kHz / 10 mA, 20 C Rdc, 10% typ saturation. No vias/traces under central restricted area.",
+    "https://www.we-online.com/en/components/products/WE-LHMI catalog row 74437349220."
+  ],
+  "route_keepout_um": [
+    2500,
+    3500
+  ]
+}

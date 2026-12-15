@@ -1,0 +1,542 @@
+{
+  "schema": "PhaseControl/1",
+  "units": "um",
+  "interfaces": {
+    "latch": "SN74HCS74DR",
+    "gate": "SN74LVC08ADR",
+    "uv": "TPS3808G01DBVR",
+    "logic_uv": "TPS3808G33DBVR",
+    "imports": {
+      "ddr": [
+        "TNPW04021K00BEED",
+        "TNPW040210K0BEED",
+        "TNPW0402100KBEED",
+        "C1005X7R1H104K050BB"
+      ],
+      "ether": [
+        "TNPW040233R0DEED",
+        "C1005C0G1H471G050BA"
+      ],
+      "bga": [
+        "C2012X7R1E105K125AB",
+        "TSM-109-01-L-SV"
+      ]
+    },
+    "passives": {
+      "r1k": "TNPW04021K00BEED",
+      "r10k": "TNPW040210K0BEED",
+      "r100k": "TNPW0402100KBEED",
+      "c100n": "C1005X7R1H104K050BB",
+      "r33": "TNPW040233R0DEED",
+      "c470p": "C1005C0G1H471G050BA",
+      "c1u": "C2012X7R1E105K125AB"
+    },
+    "header9": "TSM-109-01-L-SV"
+  },
+  "parts": {
+    "SN74HCS74DR": {
+      "maker": "Texas Instruments",
+      "package": "D0014A",
+      "origin": "center",
+      "pads_um": [
+        [
+          -2700,
+          3810,
+          1550,
+          600
+        ],
+        [
+          -2700,
+          2540,
+          1550,
+          600
+        ],
+        [
+          -2700,
+          1270,
+          1550,
+          600
+        ],
+        [
+          -2700,
+          0,
+          1550,
+          600
+        ],
+        [
+          -2700,
+          -1270,
+          1550,
+          600
+        ],
+        [
+          -2700,
+          -2540,
+          1550,
+          600
+        ],
+        [
+          -2700,
+          -3810,
+          1550,
+          600
+        ],
+        [
+          2700,
+          -3810,
+          1550,
+          600
+        ],
+        [
+          2700,
+          -2540,
+          1550,
+          600
+        ],
+        [
+          2700,
+          -1270,
+          1550,
+          600
+        ],
+        [
+          2700,
+          0,
+          1550,
+          600
+        ],
+        [
+          2700,
+          1270,
+          1550,
+          600
+        ],
+        [
+          2700,
+          2540,
+          1550,
+          600
+        ],
+        [
+          2700,
+          3810,
+          1550,
+          600
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        6200,
+        8750
+      ],
+      "height_um": 1750,
+      "mask_clearance_um": 50,
+      "mask_clearance_max_um": 70,
+      "functions": [
+        "CLR1_N",
+        "D1",
+        "CLK1",
+        "PRE1_N",
+        "Q1",
+        "Q1_N",
+        "GND",
+        "Q2_N",
+        "Q2",
+        "PRE2_N",
+        "CLK2",
+        "D2",
+        "CLR2_N",
+        "VCC"
+      ],
+      "roles": [
+        "input",
+        "input",
+        "input",
+        "input",
+        "output",
+        "output",
+        "ground_in",
+        "output",
+        "output",
+        "input",
+        "input",
+        "input",
+        "input",
+        "power_in"
+      ],
+      "parameters": {
+        "schmitt": true,
+        "async_clear": true,
+        "positive_edge": true
+      },
+      "limits": {
+        "supply_v": [
+          2,
+          6
+        ],
+        "clr_to_q_max_ns_at_2v": 42,
+        "clr_to_q_max_ns_at_4v5": 19,
+        "pulse_min_ns_at_2v": 11,
+        "clk_width_min_ns_at_2v": 14,
+        "clr_setup_ns_at_2v": 7,
+        "conditions": "50 pF. No guaranteed 3.3 V row. Use 2 V only as a sensitivity."
+      },
+      "source": "https://www.ti.com/lit/ds/symlink/sn74hcs74.pdf",
+      "source_sha256": "eac261a31ca71eed79dd051ed66a03bbd5d837f88087023fd864a3599cfa95fa",
+      "locator": "SCLS782D pp.3,5–6,17,21–22",
+      "assumptions": "Top view. Nominal rectangular NSMD lands approximate R50 corners. Maximum package envelope includes leads. No lot or sourcing verification."
+    },
+    "SN74LVC08ADR": {
+      "maker": "Texas Instruments",
+      "package": "D0014A",
+      "origin": "center",
+      "pads_um": [
+        [
+          -2700,
+          3810,
+          1550,
+          600
+        ],
+        [
+          -2700,
+          2540,
+          1550,
+          600
+        ],
+        [
+          -2700,
+          1270,
+          1550,
+          600
+        ],
+        [
+          -2700,
+          0,
+          1550,
+          600
+        ],
+        [
+          -2700,
+          -1270,
+          1550,
+          600
+        ],
+        [
+          -2700,
+          -2540,
+          1550,
+          600
+        ],
+        [
+          -2700,
+          -3810,
+          1550,
+          600
+        ],
+        [
+          2700,
+          -3810,
+          1550,
+          600
+        ],
+        [
+          2700,
+          -2540,
+          1550,
+          600
+        ],
+        [
+          2700,
+          -1270,
+          1550,
+          600
+        ],
+        [
+          2700,
+          0,
+          1550,
+          600
+        ],
+        [
+          2700,
+          1270,
+          1550,
+          600
+        ],
+        [
+          2700,
+          2540,
+          1550,
+          600
+        ],
+        [
+          2700,
+          3810,
+          1550,
+          600
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        6200,
+        8750
+      ],
+      "height_um": 1750,
+      "mask_clearance_um": 50,
+      "mask_clearance_max_um": 70,
+      "functions": [
+        "A1",
+        "B1",
+        "Y1",
+        "A2",
+        "B2",
+        "Y2",
+        "GND",
+        "Y3",
+        "A3",
+        "B3",
+        "Y4",
+        "A4",
+        "B4",
+        "VCC"
+      ],
+      "roles": [
+        "input",
+        "input",
+        "output",
+        "input",
+        "input",
+        "output",
+        "ground_in",
+        "output",
+        "input",
+        "input",
+        "output",
+        "input",
+        "input",
+        "power_in"
+      ],
+      "parameters": {
+        "logic": "AND",
+        "channels": 4
+      },
+      "limits": {
+        "supply_v": [
+          1.65,
+          3.6
+        ],
+        "delay_max_ns": 4.1,
+        "delay_min_ns": 1,
+        "conditions": "3.3 V ±0.3 V, -40..85 C. Check load and transitions independently."
+      },
+      "source": "https://www.ti.com/lit/ds/symlink/sn74lvc08a.pdf",
+      "source_sha256": "7febe021eed027bf85a6d40341dc755903f59e3c6e8428f7603c308d91fd718e",
+      "locator": "SCAS283W pp.3,6–8,18,26–27",
+      "assumptions": "Top view. Nominal rectangular NSMD lands approximate R50 corners. Maximum package envelope includes leads. No lot or sourcing verification."
+    },
+    "TPS3808G01DBVR": {
+      "maker": "Texas Instruments",
+      "package": "DBV0006A",
+      "origin": "center",
+      "pads_um": [
+        [
+          -1300,
+          950,
+          1100,
+          600
+        ],
+        [
+          -1300,
+          0,
+          1100,
+          600
+        ],
+        [
+          -1300,
+          -950,
+          1100,
+          600
+        ],
+        [
+          1300,
+          -950,
+          1100,
+          600
+        ],
+        [
+          1300,
+          0,
+          1100,
+          600
+        ],
+        [
+          1300,
+          950,
+          1100,
+          600
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        3000,
+        3050
+      ],
+      "height_um": 1450,
+      "mask_clearance_um": 50,
+      "mask_clearance_max_um": 70,
+      "functions": [
+        "RESET_N",
+        "GND",
+        "MR_N",
+        "CT",
+        "SENSE",
+        "VDD"
+      ],
+      "roles": [
+        "io",
+        "ground_in",
+        "input",
+        "input",
+        "input",
+        "power_in"
+      ],
+      "parameters": {
+        "open_drain": true,
+        "trip_v": 0.405
+      },
+      "limits": {
+        "supply_v": [
+          1.7,
+          6.5
+        ],
+        "accuracy_pct": 2,
+        "hysteresis_max_pct": 3,
+        "sense_na": 25,
+        "reset_ms_ct_open": [
+          12,
+          28
+        ],
+        "reset_pullup_ohm": [
+          10000,
+          1000000
+        ],
+        "sense_assert_typ_us": 20,
+        "reset_ms_ct_vdd": [
+          180,
+          420
+        ],
+        "ct_vdd_ohm": [
+          40000,
+          200000
+        ],
+        "conditions": "Fixed sense current typical at 6.5 V and adjustable at trip. Reset 100k and 50pF timing conditions. CT tied to VDD through 40–200k per SBVS050N §7.3.2."
+      },
+      "source": "https://www.ti.com/lit/ds/symlink/tps3808.pdf",
+      "source_sha256": "b25476cfb25be6ec75733b5a468123cc01a57996e4d75981cef11523876b0c83",
+      "locator": "SBVS050N pp.3–4,6–7,19,22,36–37",
+      "assumptions": "Top view. Nominal rectangular NSMD lands approximate R50 corners. Maximum package envelope includes leads. No lot or sourcing verification."
+    },
+    "TPS3808G33DBVR": {
+      "maker": "Texas Instruments",
+      "package": "DBV0006A",
+      "origin": "center",
+      "pads_um": [
+        [
+          -1300,
+          950,
+          1100,
+          600
+        ],
+        [
+          -1300,
+          0,
+          1100,
+          600
+        ],
+        [
+          -1300,
+          -950,
+          1100,
+          600
+        ],
+        [
+          1300,
+          -950,
+          1100,
+          600
+        ],
+        [
+          1300,
+          0,
+          1100,
+          600
+        ],
+        [
+          1300,
+          950,
+          1100,
+          600
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        3000,
+        3050
+      ],
+      "height_um": 1450,
+      "mask_clearance_um": 50,
+      "mask_clearance_max_um": 70,
+      "functions": [
+        "RESET_N",
+        "GND",
+        "MR_N",
+        "CT",
+        "SENSE",
+        "VDD"
+      ],
+      "roles": [
+        "io",
+        "ground_in",
+        "input",
+        "input",
+        "input",
+        "power_in"
+      ],
+      "parameters": {
+        "open_drain": true,
+        "trip_v": 3.07
+      },
+      "limits": {
+        "supply_v": [
+          1.7,
+          6.5
+        ],
+        "accuracy_pct": 1.5,
+        "hysteresis_max_pct": 2.5,
+        "sense_typ_na": 1700,
+        "reset_ms_ct_open": [
+          12,
+          28
+        ],
+        "reset_pullup_ohm": [
+          10000,
+          1000000
+        ],
+        "sense_assert_typ_us": 20,
+        "reset_ms_ct_vdd": [
+          180,
+          420
+        ],
+        "ct_vdd_ohm": [
+          40000,
+          200000
+        ],
+        "conditions": "Fixed sense current typical at 6.5 V and adjustable at trip. Reset 100k and 50pF timing conditions. CT tied to VDD through 40–200k per SBVS050N §7.3.2."
+      },
+      "source": "https://www.ti.com/lit/ds/symlink/tps3808.pdf",
+      "source_sha256": "b25476cfb25be6ec75733b5a468123cc01a57996e4d75981cef11523876b0c83",
+      "locator": "SBVS050N pp.3–4,6–7,19,22,36–37",
+      "assumptions": "Top view. Nominal rectangular NSMD lands approximate R50 corners. Maximum package envelope includes leads. No lot or sourcing verification."
+    }
+  }
+}
