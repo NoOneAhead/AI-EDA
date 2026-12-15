@@ -1,0 +1,26 @@
+{
+  "inputs": {
+    "board": "dc35b0e4f0e2cc690cc23ef4b27d7f418e862eda4e2be11a5d56476c4859e114",
+    "revision": "5a4a39aa4c5cbbdb3f651b68b894a503e4fdc55dd4f6484e92c5bdd4087e1d01",
+    "routes_sha256": "34ba8ccef63db7c625c3f86c58ae3c96367233b8d935a27cee0d355933e35b2b",
+    "receipt_sha256": "ee9a62d5cc7453196372d80c205999a8fd4bec7ccd1e3705089c62b940bdde4a",
+    "source_sha256": "3ad78e6af58d4c426cdf0d28450d0c2a4d6c7c06ef3a72364dabfd75ab9636ab",
+    "request_sha256": "73fab636262b15069fdcacb12826055e44c0a1ff0ffb44cb96478dc83fc7bead"
+  },
+  "input_sha256": "c4cb47ca3ad32f815d239c3f11ead869f433d9fabe95bfc082fda944db8b4803",
+  "script_sha256": "16b4be78c31a3af979d009784b64a7b18d48b7d959c2da197a184d4ce4dfb033",
+  "report_sha256": "b688127e6858f7b2b79e52ef5da87b87292dfbd1aa49aec6619872d862f97b96",
+  "max_decimal_error_pf": 4.440892098500626e-16,
+  "measured": false,
+  "guaranteed": false,
+  "rejected": {
+    "revision": "board identity",
+    "routes": "board identity",
+    "identity": "input_sha256",
+    "missing": "case coverage",
+    "energy": "trial refinement",
+    "claim": "claim elevation",
+    "allocation": "gain scan"
+  },
+  "scope": "File-chain and energy calculation check. No operating assurance."
+}

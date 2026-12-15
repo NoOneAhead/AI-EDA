@@ -1,0 +1,327 @@
+{
+  "schema": "F0-target-window/1",
+  "unit": "I2C2",
+  "port": "J3",
+  "pins": {
+    "SCL": "PB10",
+    "SDA": "PB11"
+  },
+  "target_external_scl_hz": 400000,
+  "pclk_to_kernel_ratio": 1,
+  "period_ns": 2500.0,
+  "load_pf": 120.0,
+  "rise_ns": [
+    154.98941440534165,
+    220.45068643598776
+  ],
+  "scl_low_ns": [
+    1300.0,
+    1379.5493135640122
+  ],
+  "original_controller_model_hz": [
+    324349.7500113239,
+    376668.84232809936
+  ],
+  "profiles": [
+    {
+      "profile": {
+        "presc": 0,
+        "sdadel": 6,
+        "scldel": 13,
+        "dnf": 2,
+        "analog_filter": false
+      },
+      "exact_tick_ns": [
+        "200/7",
+        "50"
+      ],
+      "kernel_mhz": [
+        20.0,
+        35.0
+      ],
+      "lower_ns": {
+        "hold": "300/11",
+        "setup": "200/7",
+        "spike": "25"
+      },
+      "upper_ns": {
+        "low": "650/3",
+        "high": "600",
+        "apb": "10000/3",
+        "erratum": "100",
+        "valid": "50",
+        "no_stretch_setup": "75"
+      },
+      "sensitivities": [
+        {
+          "source": "HSE_rated_PLL",
+          "frequency_hz": [
+            31998240.0,
+            32001760.0
+          ],
+          "tick_ns": [
+            31.248281344526053,
+            31.251718844536448
+          ],
+          "common_absolute_period_headroom_ns": 2.6768527730974796,
+          "independent_corner_margins_ns": {
+            "low": 1112.4896869327813,
+            "high": 568.7482811554636,
+            "apb": 3302.0816144887967,
+            "erratum": 68.74828115546354,
+            "hold": 43.73109478978656,
+            "valid": 224.9793738655626,
+            "no_stretch_setup": 524.9793738655626,
+            "setup": 37.475938823364714,
+            "spike": 12.496562689052102
+          },
+          "covered_by_target_model": true
+        },
+        {
+          "source": "HSI8_div2_mul8_0_to_85C",
+          "frequency_hz": [
+            31392000.0,
+            32640000.0
+          ],
+          "tick_ns": [
+            30.637254901960784,
+            31.855249745158
+          ],
+          "common_absolute_period_headroom_ns": 2.065826330532213,
+          "independent_corner_margins_ns": {
+            "low": 1108.868501529052,
+            "high": 568.144750254842,
+            "apb": 3301.478083588175,
+            "erratum": 68.144750254842,
+            "hold": 37.009803921568626,
+            "valid": 217.73700305810397,
+            "no_stretch_setup": 517.7370030581039,
+            "setup": 28.92156862745098,
+            "spike": 11.27450980392157
+          },
+          "covered_by_target_model": true
+        },
+        {
+          "source": "HSI48_div6_mul4_minus10_to_85C",
+          "frequency_hz": [
+            30688000.0,
+            33184000.0
+          ],
+          "tick_ns": [
+            30.13500482160077,
+            32.58602711157456
+          ],
+          "common_absolute_period_headroom_ns": 1.5635762501722,
+          "independent_corner_margins_ns": {
+            "low": 1104.4838373305527,
+            "high": 567.4139728884254,
+            "apb": 3300.7473062217587,
+            "erratum": 67.41397288842545,
+            "hold": 31.485053037608488,
+            "valid": 208.96767466110532,
+            "no_stretch_setup": 508.9676746611053,
+            "setup": 21.8900675024108,
+            "spike": 10.270009643201544
+          },
+          "covered_by_target_model": true
+        },
+        {
+          "source": "HSI8_direct_after_CSS_nominal",
+          "frequency_hz": [
+            8000000.0,
+            8000000.0
+          ],
+          "tick_ns": [
+            125.0,
+            125.0
+          ],
+          "common_absolute_period_headroom_ns": -75.0,
+          "independent_corner_margins_ns": {
+            "low": 550.0,
+            "high": 475.0,
+            "apb": 3208.3333333333335,
+            "erratum": -25.0,
+            "hold": 1075.0,
+            "valid": -900.0,
+            "no_stretch_setup": -600.0,
+            "setup": 1350.0,
+            "spike": 200.0
+          },
+          "covered_by_target_model": false
+        }
+      ],
+      "name": "selected",
+      "rejected": [
+        "one_ps_short",
+        "one_ps_long",
+        "no_filter",
+        "negative_delay",
+        "no_setup",
+        "illegal_divider"
+      ]
+    },
+    {
+      "profile": {
+        "presc": 0,
+        "sdadel": 6,
+        "scldel": 13,
+        "dnf": 0,
+        "analog_filter": true
+      },
+      "exact_tick_ns": [
+        "200/7",
+        "34"
+      ],
+      "kernel_mhz": [
+        29.41176470588235,
+        35.0
+      ],
+      "lower_ns": {
+        "hold": "250/9",
+        "setup": "200/7"
+      },
+      "upper_ns": {
+        "low": "260",
+        "high": "600",
+        "apb": "10000/3",
+        "erratum": "100",
+        "valid": "34",
+        "no_stretch_setup": "64"
+      },
+      "sensitivities": [
+        {
+          "source": "HSE_rated_PLL",
+          "frequency_hz": [
+            31998240.0,
+            32001760.0
+          ],
+          "tick_ns": [
+            31.248281344526053,
+            31.251718844536448
+          ],
+          "common_absolute_period_headroom_ns": 2.6768527730974796,
+          "independent_corner_margins_ns": {
+            "low": 914.9931246218542,
+            "high": 568.7482811554636,
+            "apb": 3302.0816144887967,
+            "erratum": 68.74828115546354,
+            "hold": 31.23453210073446,
+            "valid": 27.482811554635504,
+            "no_stretch_setup": 327.48281155463553,
+            "setup": 37.475938823364714,
+            "spike": 0.0
+          },
+          "covered_by_target_model": true
+        },
+        {
+          "source": "HSI8_div2_mul8_0_to_85C",
+          "frequency_hz": [
+            31392000.0,
+            32640000.0
+          ],
+          "tick_ns": [
+            30.637254901960784,
+            31.855249745158
+          ],
+          "common_absolute_period_headroom_ns": 2.065826330532213,
+          "independent_corner_margins_ns": {
+            "low": 912.579001019368,
+            "high": 568.144750254842,
+            "apb": 3301.478083588175,
+            "erratum": 68.144750254842,
+            "hold": 25.735294117647058,
+            "valid": 21.44750254841998,
+            "no_stretch_setup": 321.44750254842,
+            "setup": 28.92156862745098,
+            "spike": 0.0
+          },
+          "covered_by_target_model": true
+        },
+        {
+          "source": "HSI48_div6_mul4_minus10_to_85C",
+          "frequency_hz": [
+            30688000.0,
+            33184000.0
+          ],
+          "tick_ns": [
+            30.13500482160077,
+            32.58602711157456
+          ],
+          "common_absolute_period_headroom_ns": 1.4139728884254432,
+          "independent_corner_margins_ns": {
+            "low": 909.6558915537017,
+            "high": 567.4139728884254,
+            "apb": 3300.7473062217587,
+            "erratum": 67.41397288842545,
+            "hold": 21.215043394406944,
+            "valid": 14.139728884254431,
+            "no_stretch_setup": 314.13972888425445,
+            "setup": 21.8900675024108,
+            "spike": 0.0
+          },
+          "covered_by_target_model": true
+        },
+        {
+          "source": "HSI8_direct_after_CSS_nominal",
+          "frequency_hz": [
+            8000000.0,
+            8000000.0
+          ],
+          "tick_ns": [
+            125.0,
+            125.0
+          ],
+          "common_absolute_period_headroom_ns": -91.0,
+          "independent_corner_margins_ns": {
+            "low": 540.0,
+            "high": 475.0,
+            "apb": 3208.3333333333335,
+            "erratum": -25.0,
+            "hold": 875.0,
+            "valid": -910.0,
+            "no_stretch_setup": -610.0,
+            "setup": 1350.0,
+            "spike": 0.0
+          },
+          "covered_by_target_model": false
+        }
+      ],
+      "name": "analog_target_only",
+      "rejected": [
+        "one_ps_short",
+        "one_ps_long",
+        "no_filter",
+        "negative_delay",
+        "no_setup",
+        "illegal_divider"
+      ]
+    }
+  ],
+  "qualified": false,
+  "measured": false,
+  "service_hz": null,
+  "assumptions": [
+    "External single-controller Fast-mode waveform with valid START, STOP, data, setup, hold and threshold levels.",
+    "Addressed 7-bit target, run mode, no reload, no stretching, no simultaneous controller, preloaded transmit data and timely service.",
+    "All kernel periods must meet the interval. Absolute period error is not guaranteed by cycle-to-cycle jitter.",
+    "HSI and HSI48 scenarios are characterized only at VDDA 3.3 V. HSE startup, loaded frequency and UART error still require proof.",
+    "Analog filter variant consumes the 50-260 ns AN4235 allowance. SCLL and SCLH do not define target speed.",
+    "No achieved controller frequency, peer, output waveform or sustained throughput claim."
+  ],
+  "sources": {
+    "f0": "b01391f094699aeb6a4d952b587c06d13a81a0d300161342efa0534f6695ef08",
+    "rmf0": "62e6ccbdcbc1be14db6a08936759021261a53282955616d95a0dfe301c081ae0",
+    "an": "7e25b9e5286e59875a4d59d0de7f59a3d68d2d7107c7305d3cf6b2e2d332b69a",
+    "ef": "df7e40a2799373a41162b33c8b84537eadb83d3f5be988658d616c32c7958dd2"
+  },
+  "inputs": {
+    "board": "dc35b0e4f0e2cc690cc23ef4b27d7f418e862eda4e2be11a5d56476c4859e114",
+    "revision": "5a4a39aa4c5cbbdb3f651b68b894a503e4fdc55dd4f6484e92c5bdd4087e1d01",
+    "routes_sha256": "34ba8ccef63db7c625c3f86c58ae3c96367233b8d935a27cee0d355933e35b2b",
+    "receipt_sha256": "ee9a62d5cc7453196372d80c205999a8fd4bec7ccd1e3705089c62b940bdde4a",
+    "source_sha256": "3ad78e6af58d4c426cdf0d28450d0c2a4d6c7c06ef3a72364dabfd75ab9636ab",
+    "request_sha256": "73fab636262b15069fdcacb12826055e44c0a1ff0ffb44cb96478dc83fc7bead"
+  },
+  "verified_pdf_hashes": true,
+  "script_sha256": "5c43bebe936fcf76756532b1578907215ba1da325bd1108c7b9e5a91f68e4ba0"
+}

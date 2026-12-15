@@ -1,0 +1,315 @@
+{
+  "schema": "MCUSupplyDomains/1",
+  "units": "um",
+  "parts": {
+    "CRCW080510K0FKEA": {
+      "maker": "Vishay",
+      "package": "R0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -975,
+          0,
+          950,
+          1450
+        ],
+        [
+          975,
+          0,
+          950,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1400
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-975 0 950 1450,975 0 950 1450)",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation. CRCW080510K0FKEA design catalog 9738aeb46aea45603a95737652121eeba4c5a0b1ef9331e618ae2b29a3eaea40. Limit power to the 0.125 W normal rating at 70 C.",
+      "scope": "Design projection for BOOT0. Standard 0.125 W profile at 70 C is conservative relative to the electrical card. Pulse, hot derating and assembly qualification not established.",
+      "parameters": {
+        "r_ohm": 10000,
+        "tolerance_pct": 1,
+        "tcr_ppm_per_k": 100
+      },
+      "limits": {
+        "rated_w_70c": 0.125,
+        "rated_v": 150
+      },
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "identity_basis": "manufacturer_order_code",
+      "height_um": 600,
+      "height_basis": "maximum",
+      "mask_clearance_um": 50
+    },
+    "CRCW08051K80FKEA": {
+      "maker": "Vishay",
+      "package": "R0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -975,
+          0,
+          950,
+          1450
+        ],
+        [
+          975,
+          0,
+          950,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1400
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-975 0 950 1450,975 0 950 1450)",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation. CRCW08051K80FKEA design catalog c0802eeb4a7bf6d88bdc258f24cb44e930259b0bf9b09d7ea0eba9ca49bc5efc. Limit power to the 0.125 W normal rating at 70 C.",
+      "scope": "Design projection for BOOT0. Standard 0.125 W profile at 70 C is conservative relative to the electrical card. Pulse, hot derating and assembly qualification not established.",
+      "parameters": {
+        "r_ohm": 1800,
+        "tolerance_pct": 1,
+        "tcr_ppm_per_k": 100
+      },
+      "limits": {
+        "rated_w_70c": 0.125,
+        "rated_v": 150
+      },
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "identity_basis": "manufacturer_order_code",
+      "height_um": 600,
+      "height_basis": "maximum",
+      "mask_clearance_um": 50
+    }
+  },
+  "interfaces": {
+    "controllers": {
+      "STM32F072C8T6": {
+        "mpn": "STM32F072C8T6",
+        "family": "separate_io",
+        "source": "https://www.st.com/resource/en/datasheet/stm32f072c8.pdf",
+        "source_sha256": "b01391f094699aeb6a4d952b587c06d13a81a0d300161342efa0534f6695ef08",
+        "locator": "DS9826 Rev 6 section 3.5.1, Fig 8, 13, 14, T14 note 3, T21-25, T29-30, T33, T39, T53-54 and T56. 85 C characterization at 3.6 V, CoreMark-equivalent flash, HSE bypass with PLL and PCLK=HCLK, all peripherals, analog input IO. No concurrent application guarantee.",
+        "pins": {
+          "VBAT": 1,
+          "VDDA": 9,
+          "VSSA": 8,
+          "VDD_1": 24,
+          "VDD_2": 48,
+          "VSS_1": 23,
+          "VSS_2": 35,
+          "VSS_3": 47,
+          "VDDIO2": 36
+        },
+        "pairs": [
+          [
+            "VDDA",
+            "VSSA"
+          ],
+          [
+            "VDD_1",
+            "VSS_1"
+          ],
+          [
+            "VDD_2",
+            "VSS_3"
+          ],
+          [
+            "VDDIO2",
+            "VSS_2"
+          ]
+        ],
+        "bypass_nf": {
+          "VDDA": [
+            10,
+            1000
+          ],
+          "VDD_1": [
+            100
+          ],
+          "VDD_2": [
+            100,
+            100,
+            4700
+          ],
+          "VDDIO2": [
+            100,
+            4700
+          ]
+        },
+        "bypass_policy": "Figure 13 is generic. Two LQFP48 core pads share three 100 nF parts, the third is assigned to VDD_2 as an extra local part. VDDIO2 has a separate 100 nF and 4.7 uF.",
+        "io2_pads": [
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          37,
+          38
+        ],
+        "switch_pads": [
+          2,
+          3,
+          4
+        ],
+        "ivdd_absolute_ma": 120,
+        "ivss_absolute_ma": 120,
+        "per_supply_absolute_ma": 100,
+        "io_absolute_ma": 25,
+        "io_total_absolute_ma": 80,
+        "io2_source_absolute_ma": 40,
+        "max_pin_difference_mv": 50,
+        "max_vdd_over_vdda_absolute_mv": 400,
+        "pin_feed_range_v": {
+          "VDD": [
+            2,
+            3.6
+          ],
+          "VBAT": [
+            1.65,
+            3.6
+          ],
+          "VDDIO2": [
+            1.65,
+            3.6
+          ],
+          "VDDA": [
+            "VDD",
+            3.6
+          ]
+        },
+        "temperature_c": [
+          -40,
+          85
+        ],
+        "junction_c": [
+          -40,
+          105
+        ],
+        "pd_mw_at_85c": 370,
+        "sequence": "VDDA first and never below VDD. No VDDIO2 without VDD. VDD and VDDA fall time at least 20 us/V. A common net alone does not bound terminal differences.",
+        "falling_min_us_per_v": 20,
+        "io_source_test_ma": 8,
+        "hse": {
+          "startup_max_ma": 8.5,
+          "startup_typ_ms": 2,
+          "startup_max_ms": null,
+          "steady_max_ma": null,
+          "gm_min_ma_v": 10,
+          "startup_scope": "First two thirds of the startup time. Steady currents given at 8 MHz are typical for CL 10pF, Rm 30/45 ohm, VDD 3.3V."
+        },
+        "flash_hclk_mhz": [
+          24,
+          32,
+          48
+        ],
+        "flash_ma": [
+          14.3,
+          18.6,
+          27.0
+        ],
+        "analog_ua": [
+          107,
+          136,
+          196
+        ],
+        "crystal_typ_3v3_ma": [
+          12.9,
+          16.5,
+          24.1
+        ],
+        "crystal_typ_3v3_analog_ua": [
+          87.1,
+          111.9,
+          163.3
+        ],
+        "characterization": "Table 29 IDD includes VDDIO2 per Figure 14. Add Table 30 IDDA once. Table 33 with a crystal only gives typical values. The PLL must separately cover tolerance and jitter.",
+        "contacts": {
+          "nrst_ohm": [
+            25000,
+            55000
+          ],
+          "nrst_low": [
+            0.3,
+            0.07
+          ],
+          "nrst_high": [
+            0.445,
+            0.398
+          ],
+          "boot_vil": [
+            0.3,
+            -0.3
+          ],
+          "boot_vih": [
+            0.2,
+            0.95
+          ],
+          "boot_leak_ua": 1,
+          "st_locator": "DS9826 Rev 6 Tables 53,56. BOOT0 and NRST thresholds per simulation, input leakage 1 uA per pin is a sensitivity only. Pull tested at VSS.",
+          "divider_option": {
+            "top": "CRCW080510K0FKEA",
+            "bottom": "CRCW08051K80FKEA",
+            "boot_input_v": [
+              0,
+              5.5
+            ],
+            "locator": "DS9826 Table 24 BOOT0 input range. Engineering option for ground/reference uncertainty. No startup guarantee.",
+            "choices": [
+              "CRCW080539K0FKEA",
+              "CRCW080543K0FKEA",
+              "CRCW080547K0FKEA",
+              "CRCW080551K0FKEA",
+              "CRCW080556K0FKEA",
+              "CRCW080562K0FKEA",
+              "CRCW080568K0FKEA",
+              "CRCW080575K0FKEA",
+              "CRCW080582K0FKEA",
+              "CRCW080591K0FKEA"
+            ]
+          }
+        },
+        "stress_hclk_mhz": 32,
+        "stress_scope": "32 MHz is a design sensitivity. Bypass flash values only. The composite pressure adds startup draw and output test current without claiming overlap or dynamic maxima."
+      }
+    }
+  }
+}

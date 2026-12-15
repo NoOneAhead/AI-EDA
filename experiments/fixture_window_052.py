@@ -247,7 +247,7 @@ def fixture(x, w):
     )
 
 
-def mutations(x):
+def mutations(x, supplemental=None):
     failures = {}
 
     def reject(label, code, fn=None, w=WINDOW):
@@ -264,9 +264,8 @@ def mutations(x):
         raise ValueError("accepted mutation " + label)
 
     def point(data, bottom=False):
-        return next(
-            p for p in data["design"]["contacts"] if (p["layer"] == 1) != bottom
-        )
+        contacts = data["design"]["contacts"]
+        return next((c for c in contacts if (c["layer"] == 1) != bottom), contacts[0])
 
     def alter(data, field):
         c = point(data)
@@ -278,16 +277,24 @@ def mutations(x):
 
     def obstruction(data):
         c = point(data)
-        next(p for p in data["design"]["board"]["parts"] if not p["bottom"])["at"] = c[
-            "at"
-        ]
+        part = next(p for p in data["design"]["board"]["parts"] if not p["bottom"])
+        part["bottom"] = c["layer"] != 1
+        part["at"] = c["at"]
 
     def adjacent(data):
-        c = point(data)
-        z = next(t for t in data["design"]["contacts"] if t["layer"] == 1 and t != c)
+        contacts = data["design"]["contacts"]
+        c, z = next(
+            (a, b)
+            for a in contacts
+            for b in contacts
+            if a != b and a["layer"] == b["layer"]
+        )
         z["at"] = [c["at"][0] + 690, c["at"][1]]
         data["process"]["fixture"][z["net"]][0] = z["at"]
-        for layer, key in (("L1", "copper_um"), ("Mask1", "opening_um")):
+        for layer, key in (
+            (f"L{z['layer']}", "copper_um"),
+            (f"Mask{z['layer']}", "opening_um"),
+        ):
             data["parsed"][layer].append(nominal.flash(z["at"], z[key]))
 
     def unplug(data):
@@ -302,12 +309,47 @@ def mutations(x):
 
     def fake_mask(data):
         c = point(data)
-        data["parsed"]["Mask1"].append(
+        data["parsed"][f"Mask{c['layer']}"].append(
             nominal.flash([c["at"][0] + 400, c["at"][1]], 100)
         )
 
     def tail(data):
         c = point(data, True)
+        if c["layer"] == 1:
+            # A top-only board still needs a unit counterexample for the
+            # bottom lead model. Move a single probe only in this throwaway
+            # copy. Verify the new pose before injecting the actual fault.
+            bottom = len(data["design"]["board"]["copper"])
+            for old in data["design"]["contacts"]:
+                trial = deepcopy(data)
+                temp = next(
+                    v for v in trial["design"]["contacts"] if v["net"] == old["net"]
+                )
+                temp["layer"] = bottom
+                trial["process"]["fixture"][temp["net"]][1] = bottom
+                for base, key in (("L", "copper_um"), ("Mask", "opening_um")):
+                    flash = nominal.flash(temp["at"], temp[key])
+                    trial["parsed"][base + "1"].remove(flash)
+                    trial["parsed"][base + str(bottom)].append(flash)
+                try:
+                    fixture(trial, WINDOW)
+                except ValueError:
+                    continue
+                data.update(trial)
+                c = temp
+                if supplemental is not None:
+                    supplemental.append(
+                        dict(
+                            test="protruding_tail",
+                            net=c["net"],
+                            source_layer=1,
+                            mutant_layer=bottom,
+                            scope="Additional geometry-only negative fixture. Original probe and acceptance results unchanged.",
+                        )
+                    )
+                break
+            else:
+                raise ValueError("E_TEST_TAIL_SEED")
         lead = next(
             r for r in data["process"]["drill_table"] if r.get("component_terminal")
         )
@@ -322,8 +364,16 @@ def mutations(x):
         "E_POWER_PATH",
         lambda y: y["design"]["board"]["rules"]["power"]["paths"].pop(),
     )
-    reject("no_aperture", "E_TP_OPENING", lambda y: y["parsed"]["Mask1"].clear())
-    reject("no_copper", "E_TP_COPPER", lambda y: y["parsed"]["L1"].clear())
+    reject(
+        "no_aperture",
+        "E_TP_OPENING",
+        lambda y: y["parsed"][f"Mask{point(y)['layer']}"].clear(),
+    )
+    reject(
+        "no_copper",
+        "E_TP_COPPER",
+        lambda y: y["parsed"][f"L{point(y)['layer']}"].clear(),
+    )
     reject("shrink_copper", "E_PROBE_COPPER", lambda y: alter(y, "L"))
     reject("shrink_opening", "E_PROBE_MASK", lambda y: alter(y, "Mask"))
     reject(
@@ -378,7 +428,7 @@ def mutations(x):
     reject(
         "solder_on_test_pad",
         "E_TP_PASTE",
-        lambda y: y["parsed"]["Paste1"].append(
+        lambda y: y["parsed"][f"Paste{point(y)['layer']}"].append(
             nominal.flash(point(y)["at"], 100, 100, True)
         ),
     )

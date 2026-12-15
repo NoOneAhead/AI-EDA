@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "mpn": "C1005X7R1H103K050BB",
+  "revision": "1.0.0",
+  "level": 2,
+  "validation": "datasheet review, no bench correlation",
+  "scope": "Nominal capacitance. ESR, ESL, bias loss, aging and leakage require measured conditions.",
+  "sources": [
+    "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C1005X7R1H103K050BB Exact MPN: Size, recommended land PA/PB/PC, electrical characteristics."
+  ],
+  "parameters": {
+    "nominal": "10nF",
+    "tolerance": 0.1,
+    "rated_v": 50,
+    "missing": [
+      "esr",
+      "esl",
+      "bias_factor",
+      "leakage"
+    ]
+  }
+}

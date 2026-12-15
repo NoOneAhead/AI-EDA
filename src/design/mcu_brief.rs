@@ -183,6 +183,49 @@ pub(crate) fn module(q: &Value) -> Res<Value> {
     }
     Ok(v)
 }
+pub(crate) fn candidates(q: &Value) -> Res<Vec<Value>> {
+    let mut alternatives = vec![module(q)?];
+    let dir = crate::catalog::root()?.join("options/controllers");
+    if !dir.is_dir() {
+        return Ok(alternatives);
+    }
+    let intent = compile(q)?;
+    let mut ids = BTreeSet::new();
+    for f in fs::read_dir(dir).map_err(io)? {
+        let path = f.map_err(io)?.path();
+        if path.extension().is_some_and(|e| e == "json") {
+            ids.insert(
+                path.file_stem()
+                    .and_then(|n| n.to_str())
+                    .ok_or("E_LIBRARY optional controller")?
+                    .to_owned(),
+            );
+        }
+    }
+    if ids.len() > 31 {
+        return Err("E_LIBRARY controller budget".into());
+    }
+    for id in ids {
+        let mut x = intent.clone();
+        x["mcu"] = json!(id);
+        let outcome = mcu_extensions::module(&x).and_then(|mut v| {
+            v["mcu"] = json!(id);
+            if v["ok"] == true {
+                let mux = read("mux", &id)?;
+                v["gpio"] = mux["groups"]["gpio"].clone();
+                v["options"] = mux["groups"]["spi"].clone();
+                v["intent"] = x;
+                v["request_sha256"] = json!(hash(&q.to_string()));
+            }
+            Ok(v)
+        });
+        alternatives.push(outcome.unwrap_or_else(
+            |err| json!({"mcu":id,"ok":false,"status":"model_rejected","error":err}),
+        ));
+    }
+    Ok(alternatives)
+}
+
 fn select(q: &Value, out: Option<&Path>, logic_only: bool) -> Res<Value> {
     let mut x = compile(q)?;
     let mut ids = Vec::new();
@@ -198,6 +241,15 @@ fn select(q: &Value, out: Option<&Path>, logic_only: bool) -> Res<Value> {
         }
     }
     ids.sort();
+    // Legacy direct exports require the default library. Physical review
+    // enumerates optional devices and requalifies their different pin maps.
+    let root = crate::catalog::root()?;
+    ids.retain(|id| {
+        !root
+            .join("options/controllers")
+            .join(format!("{id}.json"))
+            .is_file()
+    });
     if ids.is_empty() || ids.len() > 32 {
         return Err("E_LIBRARY expected 1..32 MCU records".into());
     }
@@ -243,6 +295,36 @@ fn select(q: &Value, out: Option<&Path>, logic_only: bool) -> Res<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn bind_optional_boot_and_supplies() {
+        let mut request = json!({"text":"5V±4%输入，3.3V±2%输出，外供0.06A，32位MCU，至少48KiBFlash，8KiBSRAM，外置8000kHz晶体，SWD、状态灯、复位、启动选择，一路UART和一条I2C总线，400kHz下总负载0.1nF，上升时间≤300ns。",
+            "board":{"size":["56mm","42mm"],"layers":4,"width":"0.15mm","gap":"0.15mm","drill":"0.30mm","grid":"0.125mm"},"detail":true,
+            "core_ma":15,"ambient_c":[5,30],"max_rise_c":20,"max_drop_fraction":0.02});
+        let rows = candidates(&request).unwrap();
+        let pick = |v: &Value| v["mcu"] == "STM32F072C8T6";
+        assert!(rows.len() >= 2);
+        let d = rows.iter().find(|r| pick(r)).unwrap();
+        assert_eq!(d["ok"], true, "{d}");
+        let t = &d["design"]["trace"];
+        assert!(t["nets"].get("BOOT1").is_none());
+        assert!(
+            t["nets"]["VCC"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|pin| pin.as_str().unwrap().ends_with(".VDDIO2"))
+        );
+        assert!(rows[0]["design"]["trace"]["nets"].get("BOOT1").is_some());
+        request["text"] = json!(
+            request["text"]
+                .as_str()
+                .unwrap()
+                .replace("8KiBSRAM", "20KiBSRAM")
+        );
+        let changed = candidates(&request).unwrap();
+        assert!(!changed.iter().any(|v| pick(v) && v["ok"] == true));
+    }
+
     #[test]
     fn engineering_units_and_closed_vocabulary() {
         let q = json!({"text":"5V±4%输入，3.3V±2%输出，外供0.06A，32位MCU，至少48KiBFlash，8KiBSRAM，外置8000kHz晶体，SWD、状态灯、复位、启动选择，一路UART和一条I2C总线，100kHz下总负载0.2nF，上升时间≤900ns。",

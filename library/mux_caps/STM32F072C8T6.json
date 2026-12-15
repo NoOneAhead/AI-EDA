@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "id": "STM32F072C8T6",
+  "revision": "1.0.0",
+  "manufacturer": "STMicroelectronics",
+  "package": "LQFP48_7",
+  "bits": 32,
+  "flash_kib": 64,
+  "sram_kib": 16,
+  "i2c_max_hz": 400000,
+  "boot": [
+    "BOOT0"
+  ],
+  "limits": "Fast-mode only profile. Fm+ omitted. For I2C2 use PCLK as I2CCLK. Boot selection also depends on nBOOT1 option. No validation of external devices, actual PVT, or peripheral operation.",
+  "sources": [
+    {
+      "ref": "DS9826 Rev 6, T2, §3.5.1, Fig8 p34, T14–16 pp36–45, Fig13 p49, T22–25, T29–30, T39, T45, T53–56, §6.3.22, T67, T78 Fig50 p116, §8 p124",
+      "url": "https://www.st.com/resource/en/datasheet/stm32f072c8.pdf"
+    },
+    {
+      "ref": "RM0091 Rev 10, T3 p54, RCC pp98–114, T86 and Fig218, T89, §26.4 pp635–640 and 653–655, T93–95 pp665–666, pp685,691",
+      "url": "https://www.st.com/resource/en/reference_manual/rm0091-stm32f0x1stm32f0x2stm32f0x8-advanced-armbased-32bit-mcus-stmicroelectronics.pdf"
+    },
+    {
+      "ref": "AN4235 Rev 2, pp8–12",
+      "url": "https://www.st.com/resource/en/application_note/an4235-i2c-timing-configuration-tool-for-stm32f3xxxx-and-stm32f0xxxx-microcontrollers-stmicroelectronics.pdf"
+    },
+    {
+      "ref": "ES0223 Rev 6, §§2.2.1, 2.11.7–12",
+      "url": "https://www.st.com/resource/en/errata_sheet/dm00096495-stm32f072x8xb-device-errata-stmicroelectronics.pdf"
+    }
+  ]
+}

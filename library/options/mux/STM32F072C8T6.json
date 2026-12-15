@@ -1,0 +1,166 @@
+{
+  "format": 1,
+  "id": "STM32F072C8T6",
+  "revision": "1.0.0",
+  "source": "https://www.st.com/resource/en/datasheet/stm32f072c8.pdf DS9826 Rev6 T14–16",
+  "debug": "SWD",
+  "clock": [
+    "PF0",
+    "PF1"
+  ],
+  "groups": {
+    "uart": [
+      {
+        "unit": "USART1",
+        "config": "AF1",
+        "pins": [
+          "PA9",
+          "PA10"
+        ]
+      },
+      {
+        "unit": "USART2",
+        "config": "AF1",
+        "pins": [
+          "PA2",
+          "PA3"
+        ]
+      },
+      {
+        "unit": "USART1",
+        "config": "AF0",
+        "pins": [
+          "PB6",
+          "PB7"
+        ]
+      }
+    ],
+    "i2c": [
+      {
+        "unit": "I2C1",
+        "config": "AF1",
+        "pins": [
+          "PB6",
+          "PB7"
+        ]
+      },
+      {
+        "unit": "I2C1",
+        "config": "AF1",
+        "pins": [
+          "PB8",
+          "PB9"
+        ]
+      },
+      {
+        "unit": "I2C2",
+        "config": "AF1",
+        "pins": [
+          "PB10",
+          "PB11"
+        ]
+      },
+      {
+        "unit": "I2C2",
+        "config": "AF5",
+        "pins": [
+          "PB13",
+          "PB14"
+        ]
+      }
+    ],
+    "debug": [
+      {
+        "unit": "SWD",
+        "config": "preserve reset defaults",
+        "pins": [
+          "PA13",
+          "PA14"
+        ]
+      }
+    ],
+    "spi": [],
+    "adc": [],
+    "irq": [],
+    "pwm": [],
+    "gpio": [
+      {
+        "unit": "PA0",
+        "config": "digital IO",
+        "pins": [
+          "PA0"
+        ]
+      },
+      {
+        "unit": "PA1",
+        "config": "digital IO",
+        "pins": [
+          "PA1"
+        ]
+      },
+      {
+        "unit": "PA2",
+        "config": "digital IO",
+        "pins": [
+          "PA2"
+        ]
+      },
+      {
+        "unit": "PA3",
+        "config": "digital IO",
+        "pins": [
+          "PA3"
+        ]
+      },
+      {
+        "unit": "PA4",
+        "config": "digital IO",
+        "pins": [
+          "PA4"
+        ]
+      },
+      {
+        "unit": "PA5",
+        "config": "digital IO",
+        "pins": [
+          "PA5"
+        ]
+      },
+      {
+        "unit": "PA6",
+        "config": "digital IO",
+        "pins": [
+          "PA6"
+        ]
+      },
+      {
+        "unit": "PA7",
+        "config": "digital IO",
+        "pins": [
+          "PA7"
+        ]
+      },
+      {
+        "unit": "PB0",
+        "config": "digital IO",
+        "pins": [
+          "PB0"
+        ]
+      },
+      {
+        "unit": "PB1",
+        "config": "digital IO",
+        "pins": [
+          "PB1"
+        ]
+      },
+      {
+        "unit": "PB2",
+        "config": "digital IO",
+        "pins": [
+          "PB2"
+        ]
+      }
+    ]
+  }
+}

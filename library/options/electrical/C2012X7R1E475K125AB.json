@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "mpn": "C2012X7R1E475K125AB",
+  "revision": "1.0.0",
+  "level": 2,
+  "validation": "datasheet review, no bench correlation",
+  "scope": "Nominal capacitance. ESR, ESL, bias loss, aging and leakage require measured conditions.",
+  "sources": [
+    "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1E475K125AB Dimensions, reflow PA/PB/PC and electrical characteristics. Commercial X7R."
+  ],
+  "parameters": {
+    "nominal": "4.7uF",
+    "tolerance": 0.1,
+    "rated_v": 25,
+    "missing": [
+      "esr",
+      "esl",
+      "bias_factor",
+      "leakage"
+    ]
+  }
+}

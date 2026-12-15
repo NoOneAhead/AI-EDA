@@ -45,19 +45,29 @@ fn capacity(c: &Circuit, cfg: &Value, spec: &Value, reg: &str, mcu: &str) -> V {
         number(h, "nominal_uf")
     };
     let ctrl = &cfg["controller"];
-    let vdd3 = c.ordinal(&format!("{mcu}.VDD_3"))?;
+    let separate = profile::separate(ctrl);
     let vdda = c.ordinal(&format!("{mcu}.VDDA"))?;
-    require(
-        vdd3 == format!("{mcu}.{}", ctrl["vdd3_pin"])
-            && vdda == format!("{mcu}.{}", ctrl["vdda_pin"]),
-        "ST supply map",
-    )?;
     let analog = at(vdda, 0.01) && at(vdda, 1.);
-    let bulk = at(vdd3, 4.7);
-    let hf = ["VDD_1", "VDD_2", "VDD_3"].iter().all(|name| {
-        c.ordinal(&format!("{mcu}.{name}"))
-            .is_ok_and(|t| at(t, 0.1))
-    });
+    let (bulk, hf, st) = if separate {
+        let core = c.ordinal(&format!("{mcu}.VDD_2"))?;
+        let extra = c.ordinal(&format!("{mcu}.VDDIO2"))?;
+        let bulk = at(core, 4.7);
+        let hf = at(core, 0.1) && at(extra, 0.1) && at(c.ordinal(&format!("{mcu}.VDD_1"))?, 0.1);
+        (bulk, hf, profile::bypass(c, ctrl, mcu, &hints)?)
+    } else {
+        let vdd3 = c.ordinal(&format!("{mcu}.VDD_3"))?;
+        require(
+            vdd3 == format!("{mcu}.{}", ctrl["vdd3_pin"])
+                && vdda == format!("{mcu}.{}", ctrl["vdda_pin"]),
+            "ST supply map",
+        )?;
+        let bulk = at(vdd3, 4.7);
+        let hf = ["VDD_1", "VDD_2", "VDD_3"].iter().all(|name| {
+            c.ordinal(&format!("{mcu}.{name}"))
+                .is_ok_and(|t| at(t, 0.1))
+        });
+        (bulk, hf, analog && bulk && hf)
+    };
     let cin = local("IN")?;
     let cout = local("OUT")?;
     let total: f64 = caps.values().filter(|p| p.0 == "VCC").map(|p| p.1).sum();
@@ -73,14 +83,20 @@ fn capacity(c: &Circuit, cfg: &Value, spec: &Value, reg: &str, mcu: &str) -> V {
         ext = json!({"cin_uf":4.7,"cout_uf":4.7,"effective_uf":null,"room_uf":hi-4.7*upper});
     }
     let nominal = cin >= 1. && cout >= lo && total * upper <= hi && local_low >= threshold;
-    Ok(
-        json!({"nominal_screen":nominal,"external":ext,"bypass":hints,"st_nominal":analog && bulk && hf,"vdd3_bulk":bulk,"vdda_pair":analog,"digital_hf":hf,
+    let mut result = json!({"nominal_screen":nominal,"external":ext,"bypass":hints,"st_nominal":st,"vdda_pair":analog,"digital_hf":hf,
  "cin_uf":cin,"cout_uf":cout,"total_rail_uf":total,"min_local_temperature_tolerance_uf":local_low,
  "effective_min_uf":threshold,"required_retention_fraction":threshold/local_low,"half_retention_uf":0.5*local_low,
  "board_upper_temperature_tolerance_uf":total*upper,"external_room_before_bias_uf":hi-total*upper,
  "effective_actual_uf":null,"esr_actual_mohm":null,"stability":"unknown",
- "scope":"Direct board capacitance only. Initial tolerance × temperature class excludes bias, aging and wiring. 50% retention is a sensitivity, not a lower bound. ESR and off-board capacitors unmeasured."}),
-    )
+ "scope":"Direct board capacitance only. Initial tolerance × temperature class excludes bias, aging and wiring. 50% retention is a sensitivity, not a lower bound. ESR and off-board capacitors unmeasured."});
+    if separate {
+        let io = c.ordinal(&format!("{mcu}.VDDIO2"))?;
+        result["vdd2_bulk"] = json!(bulk);
+        result["vddio2_pair"] = json!(at(io, 0.1) && at(io, 4.7));
+    } else {
+        result["vdd3_bulk"] = json!(bulk);
+    }
+    Ok(result)
 }
 
 pub(super) fn resistance(r: f64, tol: f64, dt: f64) -> Res<(f64, f64)> {
@@ -205,9 +221,18 @@ pub(super) fn evaluate(
         holds.push("Minimum output current with external load absent is not established");
     }
     if cap["st_nominal"] != true {
-        holds.push("Required VDD3 or VDDA nominal decoupling missing");
+        holds.push(if profile::separate(ctrl) {
+            "Incomplete nominal VDDA, core or VDDIO2 bypass group"
+        } else {
+            "Required VDD3 or VDDA nominal decoupling missing"
+        });
     }
-    let clock = clocks(ctrl)?;
+    let clock = if profile::separate(ctrl) {
+        holds.push("HSE-bypass characterization does not establish crystal steady current or simultaneous loaded IO. VDDIO2 sequence and VDDA >= VDD require separate terminal and ramp evidence.");
+        Vec::new()
+    } else {
+        clocks(ctrl)?
+    };
     Ok(
         json!({"status":"conditional","preferred_ratings":preferred,"holds":holds,"qualified":false,
  "preload":{"id":c.interface["preload_id"],"min_ma":preload_min,"max_ma":preload_max,"quantity":count,"max_mw":hi*preload_max,"total_max_mw":hi*preload_max*count,"scope":"Bounds require the requested voltage range at the physical preload pads."},

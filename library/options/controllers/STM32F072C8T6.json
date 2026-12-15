@@ -1,0 +1,22 @@
+{
+  "id": "STM32F072C8T6",
+  "format": 1,
+  "revision": "1.0.0",
+  "inventory": [
+    "C2012X7R1E475K125AB",
+    "C1005X7R1H103K050BB"
+  ],
+  "envelope_um": [
+    9200,
+    9200,
+    1600
+  ],
+  "source": "DS9826 Rev 6 p116 Table 78 and Fig 50. Max lead envelope 9.20 mm, total height 1.60 mm.",
+  "capability_sha256": "495ba9064c5634bf7aef80a61257ec9783850b7f5f58720f0a61062700f91e20",
+  "device_sha256": "9926373f7036ce2f2a595ee397ab3501b4a203d244dd29cfaf9191cd3c0cdd27",
+  "boot_inputs": [
+    "BOOT0"
+  ],
+  "boot_condition": "BOOT0=0 selects flash. System memory selection needs nBOOT1=1. No option state assumed.",
+  "boot_source": "RM0091 Rev10 Table 3, p54"
+}

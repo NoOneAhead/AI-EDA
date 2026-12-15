@@ -278,3 +278,5 @@ pub(super) fn reshape(b: &Board, runs: &mut [Run], cond: &Value, limit: usize) -
     require(b.verify(runs)?.is_empty(), "invalid expanded copper")?;
     Ok(json!({"spokes":holes,"widths":delta}))
 }
+
+pub(super) mod parallel;

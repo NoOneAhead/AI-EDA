@@ -23,7 +23,8 @@ ALIAS = {
     "TPS7A2033PDBVR": oracle.LDO,
     "ABM7-8.000MHZ-D2Y-T": oracle.X1,
     **{
-        "C0805C" + v + "5GACTU": oracle.K1 for v in ("120J", "130J", "150F", "150J", "160F", "180F", "240F")
+        "C0805C" + v + "5GACTU": oracle.K1
+        for v in ("120J", "130J", "150F", "150J", "160F", "180F", "240F")
     },
 }
 SWITCH_SERIES = "CRCW0805330RFKEA"
@@ -67,7 +68,9 @@ def family_contract(d):
     if "U3" in bom:
         candidate = "TPS7A2033PDBVR"
         check(
-            bom["U1"] == bom["U3"] == candidate and "R7" in bom and core["J1.3"] == "VEXT",
+            bom["U1"] == bom["U3"] == candidate
+            and "R7" in bom
+            and core["J1.3"] == "VEXT",
             "E_SPLIT_REGULATOR",
         )
         expected.update(U3=oracle.LDO, C13=oracle.T1, C14=oracle.T1, R8=oracle.PULL)
@@ -77,7 +80,10 @@ def family_contract(d):
             "C14": ("VEXT", "GND"),
             "R8": ("VEXT", "GND"),
         }
-        check(sorted(q["nets"]["VEXT"]) == ["C14.1", "J1.3", "R8.1", "U3.5"], "E_EXT_ISOLATION")
+        check(
+            sorted(q["nets"]["VEXT"]) == ["C14.1", "J1.3", "R8.1", "U3.5"],
+            "E_EXT_ISOLATION",
+        )
         for ref, nets in extra.items():
             for i, net in enumerate(nets, 1):
                 check(core.pop(f"{ref}.{i}", False) == net, "E_EXT_TERMINAL", (ref, i))
@@ -86,10 +92,13 @@ def family_contract(d):
         core["J1.3"] = "VCC"
     if any(ref in bom for ref in ("R9", "R10")):
         check(
-            bom.get("R9") == bom.get("R10") == SWITCH_SERIES and bom["R1"] == bom["R3"] == oracle.PULL,
+            bom.get("R9") == bom.get("R10") == SWITCH_SERIES
+            and bom["R1"] == bom["R3"] == oracle.PULL,
             "E_BUTTON_BOM",
         )
-        expected.update(R1=oracle.PULL, R3=oracle.PULL, R9=SWITCH_SERIES, R10=SWITCH_SERIES)
+        expected.update(
+            R1=oracle.PULL, R3=oracle.PULL, R9=SWITCH_SERIES, R10=SWITCH_SERIES
+        )
         for sw, res, net in (("S1.1", "R9", "NRST"), ("S2.2", "R10", "BOOT0")):
             check(
                 core.pop(res + ".1", None) == net + "_SW"
@@ -107,14 +116,25 @@ def family_contract(d):
             "E_SHUNT",
         )
         expected["R7"] = oracle.PULL
-    check(bom["R4"] == bom["R5"] and bom["R4"] in (oracle.PULL, oracle.SERIES), "E_PAIR_PULLS")
+    check(
+        bom["R4"] == bom["R5"] and bom["R4"] in (oracle.PULL, oracle.SERIES),
+        "E_PAIR_PULLS",
+    )
     expected["R4"] = expected["R5"] = bom["R4"]
     mux = oracle.pin_contract(core)
     for cap, terminal, *_ in d["bypass"]:
         id = cap.split(".")[0]
-        if expected.get(id) == oracle.HF and terminal == "U2.9" and q["bom"][id] == ANALOG_BYPASS:
+        if (
+            expected.get(id) == oracle.HF
+            and terminal == "U2.9"
+            and q["bom"][id] == ANALOG_BYPASS
+        ):
             expected[id] = ANALOG_BYPASS
-        if expected.get(id) == oracle.BULK and terminal == "U2.48" and q["bom"][id] == oracle.T1:
+        if (
+            expected.get(id) == oracle.BULK
+            and terminal == "U2.48"
+            and q["bom"][id] == oracle.T1
+        ):
             expected[id] = oracle.T1
     check(
         bom.keys() == expected.keys()
@@ -124,11 +144,16 @@ def family_contract(d):
     return expected, mux
 
 
-def inventory(board, d, files, sheet, edge):
+def inventory(board, d, files, sheet, edge, profile=None):
     q = d["schematic"]
+    # For optional controllers, validate the electrical partition first.
+    # A wrong part or extra branch must be rejected even before CSV binding.
+    if profile is not None:
+        expected, mux = profile.family_contract(d)
     placed = rb.inventory(files, board, q)
     actual = nlist(q)
-    expected, mux = family_contract(d)
+    if profile is None:
+        expected, mux = family_contract(d)
     check(
         placed.keys() == expected.keys() == sheet["parts"].keys()
         and nlist(sheet["schematic"]) == actual
@@ -145,11 +170,14 @@ def inventory(board, d, files, sheet, edge):
         family = ALIAS.get(mpn, mpn)
         check(family == expected[ref], "E_UNSUPPORTED_MPN", (ref, mpn))
         x, y, side, rot = placed[ref]
+        custom = profile.package_frame(mpn) if profile is not None else None
         check(
             side == 1
             and pkg["body"] + [pkg["height"]]
             == (
-                [1050, 550, 550]
+                custom[0]
+                if custom
+                else [1050, 550, 550]
                 if family == ANALOG_BYPASS
                 else oracle.EXTENT[oracle.SERIES if family == SWITCH_SERIES else family]
             )
@@ -160,27 +188,39 @@ def inventory(board, d, files, sheet, edge):
         )
         sheet_part = sheet["parts"][ref]
         check(
-            (sheet_part["mpn"], sheet_part["at_um"], sheet_part["rotation"], sheet_part["bottom"])
+            (
+                sheet_part["mpn"],
+                sheet_part["at_um"],
+                sheet_part["rotation"],
+                sheet_part["bottom"],
+            )
             == (mpn, [x, y], rot, False),
             "E_PNP_SHEET",
             ref,
         )
         body[ref] = rb.rect((x, y), *flip(pkg["body"], rot))
-        bounds[ref] = body[ref].buffer(pkg["tolerance"] + pkg["court"], join_style="mitre")
+        bounds[ref] = body[ref].buffer(
+            pkg["tolerance"] + pkg["court"], join_style="mitre"
+        )
         check(edge.covers(bounds[ref]), "E_BODY_EDGE", ref)
-        names = oracle.ordinal_names(family)
+        names = custom[1] if custom else oracle.ordinal_names(family)
         shape = (
-            [[-400, 0, 400, 600], [400, 0, 400, 600]]
+            custom[2]
+            if custom
+            else [[-400, 0, 400, 600], [400, 0, 400, 600]]
             if family == ANALOG_BYPASS
             else oracle.footprint(oracle.SERIES if family == SWITCH_SERIES else family)
         )
         pth = family in (oracle.TSW, oracle.TSW6)
         check(
-            len(shape) == len(pkg["sites"]) == len(pkg["lands"]) and set(p["bind"]) <= pkg["lands"].keys(),
+            len(shape) == len(pkg["sites"]) == len(pkg["lands"])
+            and set(p["bind"]) <= pkg["lands"].keys(),
             "E_CONTACTS",
             ref,
         )
-        for i, ((dx, dy, w, h), site, name) in enumerate(zip(shape, pkg["sites"], names, strict=True), 1):
+        for i, ((dx, dy, w, h), site, name) in enumerate(
+            zip(shape, pkg["sites"], names, strict=True), 1
+        ):
             pin = str(i)
             label = f"{ref}.{pin}"
             check(
@@ -210,8 +250,26 @@ def inventory(board, d, files, sheet, edge):
             )
             t = terms[label]
             check(
-                (t["at_um"], t["size_um"], t["layer"], t["net"], t["name"], t["role"], t["part"], t["pin"])
-                == (list(at), list(flip([w, h], rot)), side, actual[label] or "", name, site[2], ref, pin),
+                (
+                    t["at_um"],
+                    t["size_um"],
+                    t["layer"],
+                    t["net"],
+                    t["name"],
+                    t["role"],
+                    t["part"],
+                    t["pin"],
+                )
+                == (
+                    list(at),
+                    list(flip([w, h], rot)),
+                    side,
+                    actual[label] or "",
+                    name,
+                    site[2],
+                    ref,
+                    pin,
+                ),
                 "E_SHEET_PIN",
                 label,
             )
@@ -224,10 +282,15 @@ def inventory(board, d, files, sheet, edge):
                 stencil[label] = pads[label]
             if family == oracle.LED:
                 marks[label] = name
-            elif i == 1 and (pth or family in (oracle.LDO, oracle.F103)):
+            elif i == 1 and (
+                pth
+                or family in (oracle.LDO, oracle.F103)
+                or (profile is not None and family == profile.MCU)
+            ):
                 marks[label] = "1"
     check(
-        pads.keys() == actual.keys() and len(set(a[4] for a in pads.values())) == len(pads),
+        pads.keys() == actual.keys()
+        and len(set(a[4] for a in pads.values())) == len(pads),
         "E_DUPLICATE_PIN",
     )
     # Rectangular envelopes use material maxima plus individual placement tolerances.
@@ -238,7 +301,11 @@ def inventory(board, d, files, sheet, edge):
         ),
         "E_COURTYARD",
     )
-    headers = {pin: dict(at=c[4], net=actual[pin]) for pin, c in pads.items() if pin not in stencil}
+    headers = {
+        pin: dict(at=c[4], net=actual[pin])
+        for pin, c in pads.items()
+        if pin not in stencil
+    }
     report = dict(
         parts=len(placed),
         pins=len(pads),
@@ -259,15 +326,25 @@ def holes(board, d, process, drill, pads, stencil):
     table = rb.unique([(tuple(t["hole"]["at"]), t) for t in process["drill_table"]])
     vias = rb.unique([(tuple(h["at"]), h) for r in d["routes"] for h in r["vias"]])
     leads = {c[4]: id for id, c in pads.items() if id not in stencil}
-    check(table.keys() == (vias.keys() | leads.keys()) and not (vias.keys() & leads.keys()), "E_HOLES")
-    check(Counter(drill) == Counter(flash(a, t["hole"]["tool"]) for a, t in table.items()), "E_EXCELLON")
+    check(
+        table.keys() == (vias.keys() | leads.keys())
+        and not (vias.keys() & leads.keys()),
+        "E_HOLES",
+    )
+    check(
+        Counter(drill)
+        == Counter(flash(a, t["hole"]["tool"]) for a, t in table.items()),
+        "E_EXCELLON",
+    )
     for a, row in table.items():
         h = row["hole"]
         check(
             h["first"] == 1
             and h["last"] == 4
             and h["drill"] == "through"
-            and not (h["vip"] or h["nfp"] or h["filled"] or h["capped"] or h["backdrill"])
+            and not (
+                h["vip"] or h["nfp"] or h["filled"] or h["capped"] or h["backdrill"]
+            )
             and h["tool"] == h["finished"] + 2 * h["plate"]
             and h["plate"] >= 20
             and h["land"] - h["tool"] == 2 * row["annulus_um"]
@@ -285,7 +362,8 @@ def holes(board, d, process, drill, pads, stencil):
                     else "finish" not in row
                 )
                 and row["component_terminal"] == leads[a]
-                and [h[k] for k in ("tool", "finished", "plate", "land")] == [1060, 1020, 20, 1800],
+                and [h[k] for k in ("tool", "finished", "plate", "land")]
+                == [1060, 1020, 20, 1800],
                 "E_HEADER_BARREL",
                 a,
             )
@@ -318,13 +396,18 @@ def layers(files, drilled):
             check(
                 cmds[0][0]
                 and cmds[0][1] == "rect"
-                and all(not c[0] and c[1] == "round" and not c[5] for c in cmds[1 : 1 + len(negatives)])
+                and all(
+                    not c[0] and c[1] == "round" and not c[5]
+                    for c in cmds[1 : 1 + len(negatives)]
+                )
                 and all(c[0] for c in cmds[1 + len(negatives) :]),
                 "E_POLARITY",
                 i,
             )
             plane = rb.geometry(cmds[0]).difference(sh.union_all(negatives))
-            layer = plane.union(sh.union_all([rb.geometry(c) for c in cmds[1 + len(negatives) :]]))
+            layer = plane.union(
+                sh.union_all([rb.geometry(c) for c in cmds[1 + len(negatives) :]])
+            )
         else:
             check(not negatives, "E_POLARITY", i)
             layer = sh.union_all([rb.geometry(c) for c in cmds])
@@ -356,7 +439,10 @@ def artwork(b, d, shapes, drilled, pads, leads, openings):
         k = owner(leads[a]) if a in leads else via_net[a]
         for i in LAYERS:
             cols[i].append((flash(a, h["land"]), k))
-    check(Counter(r["net"] for r in d["routes"]) == Counter(list(d["schematic"]["nets"])), "E_ROUTE_NET")
+    check(
+        Counter(r["net"] for r in d["routes"]) == Counter(list(d["schematic"]["nets"])),
+        "E_ROUTE_NET",
+    )
     for r in d["routes"]:
         k = r["net"]
         w = b["rules"]["width_um"].get(k, b["line"])
@@ -380,7 +466,9 @@ def artwork(b, d, shapes, drilled, pads, leads, openings):
         expected = [c for c, k in cols[i]]
         if i in (2, 3):
             plane = b["planes"][str(i)]
-            expected.append(flash((width // 2, height // 2), width - 2 * e, height - 2 * e, True))
+            expected.append(
+                flash((width // 2, height // 2), width - 2 * e, height - 2 * e, True)
+            )
             for c, k in cols[i]:
                 if k != plane:
                     h = drilled[c[4]]
@@ -407,7 +495,9 @@ def artwork(b, d, shapes, drilled, pads, leads, openings):
                         # A small primitive gap can lie inside wider copper of
                         # the same net. Test only that net's union, before drill.
                         if k not in same_union:
-                            same_union[k] = sh.union_all([rb.geometry(z) for z, n in cols[i] if n == k])
+                            same_union[k] = sh.union_all(
+                                [rb.geometry(z) for z, n in cols[i] if n == k]
+                            )
                         bridge = sh.shortest_line(rb.geometry(c), rb.geometry(c2))
                         unfilled = bridge.difference(same_union[k]).length
                         near.append(
@@ -428,7 +518,11 @@ def artwork(b, d, shapes, drilled, pads, leads, openings):
                         hole_clear.append(delta + (h["land"] - h["tool"]) / 2)
         if i in (2, 3):
             continue
-        covered = [(c, label, owner(label)) for label, c in openings.items() if i == 1 or c[4] in leads]
+        covered = [
+            (c, label, owner(label))
+            for label, c in openings.items()
+            if i == 1 or c[4] in leads
+        ]
         covered.extend(
             (flash(p["at"], p["opening_um"]), "TP:" + p["net"], p["net"])
             for p in d["contacts"]
@@ -444,7 +538,9 @@ def artwork(b, d, shapes, drilled, pads, leads, openings):
             for other in tree.query(g, predicate="dwithin", distance=maxrad + r + 800):
                 cmd, k = cols[i][other]
                 if k != net:
-                    mask.append((g.distance(geom[other][0]) - r - geom[other][1], i, label, k))
+                    mask.append(
+                        (g.distance(geom[other][0]) - r - geom[other][1], i, label, k)
+                    )
     check(
         min(copper)[0] >= b["gap"] - 1e-6 and min(mask)[0] > 0 and min(gaps)[0] >= 80,
         "E_SPACING",
@@ -541,14 +637,24 @@ def read_copper(files, b, d, edge, pads, openings, stencil, drilled, leads, proc
         expected = {p: c for p, c in openings.items() if i == 1 or p not in stencil}
         expected.update(
             {
-                "TP:" + rail: flash(at, next(c["opening_um"] for c in d["contacts"] if c["net"] == rail))
+                "TP:" + rail: flash(
+                    at, next(c["opening_um"] for c in d["contacts"] if c["net"] == rail)
+                )
                 for rail, (at, layer) in fixture.items()
                 if layer == i
             }
         )
-        check(Counter(rb.signals(files, f"Mask{i}.gbr")) == Counter(expected.values()), "E_MASK", i)
+        check(
+            Counter(rb.signals(files, f"Mask{i}.gbr")) == Counter(expected.values()),
+            "E_MASK",
+            i,
+        )
         st = stencil if i == 1 else {}
-        check(Counter(rb.signals(files, f"Paste{i}.gbr")) == Counter(st.values()), "E_PASTE", i)
+        check(
+            Counter(rb.signals(files, f"Paste{i}.gbr")) == Counter(st.values()),
+            "E_PASTE",
+            i,
+        )
         mask[i] = {k: rb.geometry(c) for k, c in expected.items()}
         paste[i] = sh.union_all([rb.geometry(c) for c in st.values()])
         mask_gaps.append(spacing(mask[i].values()))
@@ -625,12 +731,21 @@ def dft(d, b, process, body, mask, paste, shapes, edge, drilled):
             rail,
         )
         p = sh.Point(a)
-        clear = min([edge.boundary.distance(p)] + [g.distance(p) for g in body.values() if i == 1])
+        clear = min(
+            [edge.boundary.distance(p)]
+            + [g.distance(p) for g in body.values() if i == 1]
+        )
         pitch = min(
-            [math.dist(a, at) for k, (at, other) in fixture.items() if k != rail and other == i],
+            [
+                math.dist(a, at)
+                for k, (at, other) in fixture.items()
+                if k != rail and other == i
+            ],
             default=None,
         )
-        closest_hole = min(math.dist(a, at) - h["tool"] / 2 for at, h in drilled.items())
+        closest_hole = min(
+            math.dist(a, at) - h["tool"] / 2 for at, h in drilled.items()
+        )
         radius = q["tip_um"] / 2 + q["position_um"]
         margin = min(
             250 - radius,
@@ -699,21 +814,39 @@ def legend(root, d, pads, stencil, bodies):
         all(
             e.tag in {ns + k for k in ("svg", "text", "circle", "g", "rect")}
             and not set(e.attrib)
-            & {"style", "display", "visibility", "opacity", "fill-opacity", "clip-path", "mask", "class"}
+            & {
+                "style",
+                "display",
+                "visibility",
+                "opacity",
+                "fill-opacity",
+                "clip-path",
+                "mask",
+                "class",
+            }
             and ("transform" not in e.attrib or e is g[0])
             for e in svg.iter()
         ),
         "E_SVG_HIDDEN",
     )
-    circles = rb.unique([(e.attrib["data-pin"], e.attrib) for e in g[0].findall(ns + "circle")])
+    circles = rb.unique(
+        [(e.attrib["data-pin"], e.attrib) for e in g[0].findall(ns + "circle")]
+    )
     check(
-        circles.keys() == actual.keys() and len(list(svg.iter(ns + "circle"))) == len(circles), "E_SVG_PINS"
+        circles.keys() == actual.keys()
+        and len(list(svg.iter(ns + "circle"))) == len(circles),
+        "E_SVG_PINS",
     )
     rects = Counter(
-        tuple(int(e.attrib[k]) for k in ("x", "y", "width", "height")) for e in g[0].findall(ns + "rect")
+        tuple(int(e.attrib[k]) for k in ("x", "y", "width", "height"))
+        for e in g[0].findall(ns + "rect")
     )
     check(
-        rects == Counter((x, y, x2 - x, y2 - y) for x, y, x2, y2 in (b.bounds for b in bodies.values())),
+        rects
+        == Counter(
+            (x, y, x2 - x, y2 - y)
+            for x, y, x2, y2 in (b.bounds for b in bodies.values())
+        ),
         "E_SVG_BODY",
     )
     texts = svg.findall(ns + "text")
@@ -725,12 +858,18 @@ def legend(root, d, pads, stencil, bodies):
         y = int(e.attrib["y"])
         check(size > 0 and e.text and 0 <= x < width + 30000, "E_SVG_TEXT")
         if x > width:
-            check(e.get("fill") in ("#16574e", "#213e50") and y == 900 + len(rows) * 1330, "E_SVG_TABLE")
+            check(
+                e.get("fill") in ("#16574e", "#213e50") and y == 900 + len(rows) * 1330,
+                "E_SVG_TABLE",
+            )
             rows.append(e.text.split())
         elif y > 0:
             visible[e.text, x, height - y + size // 3] += 1
     check(
-        any("A ANODE" in e.text and "K CATHODE" in e.text and "GND RETURN" in e.text for e in texts),
+        any(
+            "A ANODE" in e.text and "K CATHODE" in e.text and "GND RETURN" in e.text
+            for e in texts
+        ),
         "E_SVG_KEY",
     )
     table = []
@@ -754,16 +893,26 @@ def legend(root, d, pads, stencil, bodies):
             key = f"{id}.{idx}"
             title = labels.pop(key)
             at = pads[key][4]
-            mark = oracle.ordinal_names(oracle.LED)[idx - 1] if polar else ("1" if idx == 1 else "")
-            color = {"A": "#bd2932", "K": "#80398a", "1": "#ad4600", "": "#507582"}[mark]
+            mark = (
+                oracle.ordinal_names(oracle.LED)[idx - 1]
+                if polar
+                else ("1" if idx == 1 else "")
+            )
+            color = {"A": "#bd2932", "K": "#80398a", "1": "#ad4600", "": "#507582"}[
+                mark
+            ]
             check(
-                title["at"] == list(at) and title["net"] == (actual[key] or "") and title["mark"] == mark,
+                title["at"] == list(at)
+                and title["net"] == (actual[key] or "")
+                and title["mark"] == mark,
                 "E_MAP_PIN",
                 key,
             )
             dot = circles[key]
             check(
-                [int(dot["cx"]), int(dot["cy"])] == list(at) and int(dot["r"]) > 0 and dot["fill"] == color,
+                [int(dot["cx"]), int(dot["cy"])] == list(at)
+                and int(dot["r"]) > 0
+                and dot["fill"] == color,
                 "E_SVG_POSITION",
                 key,
             )
@@ -774,7 +923,8 @@ def legend(root, d, pads, stencil, bodies):
         check(not labels, "E_MAP_PIN_COUNT", id)
     check(rows == table and visible == expected, "E_SVG_LABELS")
     check(
-        svg.get("viewBox") == f"-1600 -4300 {width + 32100} {max(height, len(rows) * 1330 + 2700) + 5800}",
+        svg.get("viewBox")
+        == f"-1600 -4300 {width + 32100} {max(height, len(rows) * 1330 + 2700) + 5800}",
         "E_SVG_CROP",
     )
     return dict(
@@ -790,7 +940,9 @@ def legend(root, d, pads, stencil, bodies):
 def screen(b, d, process, parts, cu, assembly):
     issues = []
     unknown = []
-    exact = KNOWN_STACKS.get(tuple(b["dielectric"])) if b["copper"] == [35] * 4 else None
+    exact = (
+        KNOWN_STACKS.get(tuple(b["dielectric"])) if b["copper"] == [35] * 4 else None
+    )
     if exact is None:
         unknown.append("NO_REFERENCED_BUILDUP")
     if min(cu["copper_fill"][i] for i in (2, 3)) <= 0.60:
@@ -822,7 +974,10 @@ def screen(b, d, process, parts, cu, assembly):
     # Published typical alignment values are applied on each axis. The
     # 75 um foreign-copper screen remains active as an extra design reserve.
     half_exp = min(
-        [*parts["expansion_um"].keys(), *((p["opening_um"] - p["copper_um"]) / 2 for p in d["contacts"])]
+        [
+            *parts["expansion_um"].keys(),
+            *((p["opening_um"] - p["copper_um"]) / 2 for p in d["contacts"]),
+        ]
     )
     mask_alignment = {
         name: dict(
@@ -833,7 +988,10 @@ def screen(b, d, process, parts, cu, assembly):
         )
         for name, axis in (("green_ldi", 15), ("standard", 35), ("stress", 75))
     }
-    if cu["mask_foreign_clear_um"] < 75 or mask_alignment["green_ldi"]["pad_free_um"] < 0:
+    if (
+        cu["mask_foreign_clear_um"] < 75
+        or mask_alignment["green_ldi"]["pad_free_um"] < 0
+    ):
         issues.append("MASK_REGISTRATION")
     drill_shift = 50 * math.sqrt(2)
     if cu["min_tent_clear_um"] < drill_shift + 15 * math.sqrt(2):
@@ -866,10 +1024,16 @@ def screen(b, d, process, parts, cu, assembly):
             core_dk=4.6,
             header_tail_beyond_max_board_ref_um=2540 - nominal * 1.1,
         )
-    check(min(h["hole"]["finished"] for h in process["drill_table"]) >= b["min_finished_um"], "E_DRILL_MIN")
+    check(
+        min(h["hole"]["finished"] for h in process["drill_table"])
+        >= b["min_finished_um"],
+        "E_DRILL_MIN",
+    )
     return dict(
         checked_nominal=not unknown and not issues,
-        status="failed" if issues else ("incomplete" if unknown else "conditional_screen"),
+        status="failed"
+        if issues
+        else ("incomplete" if unknown else "conditional_screen"),
         blockers=issues,
         missing_evidence=unknown,
         build=summary,
@@ -904,7 +1068,7 @@ def screen(b, d, process, parts, cu, assembly):
     )
 
 
-def inspect(package):
+def inspect(package, profile=None):
     r = read((package / "receipt.json").read_bytes())
     root = {
         p.relative_to(package).as_posix(): p
@@ -941,7 +1105,7 @@ def inspect(package):
         "E_PROCESS_LIMITS",
     )
     edge = rb.outline(files, b)
-    pads, openings, stencil, body, parts = inventory(b, d, files, sheet, edge)
+    pads, openings, stencil, body, parts = inventory(b, d, files, sheet, edge, profile)
     drill = rb.signals(files, "PTH_L1-L4.drl")
     drilled, leads = holes(b, d, process, drill, pads, stencil)
     view = legend(root, d, pads, stencil, body)
@@ -967,7 +1131,7 @@ def inspect(package):
     )
 
 
-def mutations(package, out):
+def mutations(package, out, profile=None):
     """Re-sign modified files to force semantic validation past the digest layer."""
     import tempfile
     import shutil
@@ -994,7 +1158,7 @@ def mutations(package, out):
             old["entries"] = now
             (p / "receipt.json").write_text(json.dumps(old), encoding="utf8")
             try:
-                inspect(p)
+                inspect(p, profile)
             except ValueError as exc:
                 msg = str(exc)
                 check(msg.startswith(expected), "E_UNEXPECTED_REJECTION", (name, msg))
@@ -1029,22 +1193,32 @@ def mutations(package, out):
 
     def join_header(p):
         s = read((p / "schematic.json").read_bytes())
-        coords = [next(t["at_um"] for t in s["terminals"] if t["id"] == key) for key in ("J1.1", "J1.2")]
+        coords = [
+            next(t["at_um"] for t in s["terminals"] if t["id"] == key)
+            for key in ("J1.1", "J1.2")
+        ]
         v = (p / "cam/L1.gbr").read_text("ascii")
         tool = re.search(r"%ADD(\d+)C,0\.\d+\*%", v)[1]
         line = f"D{tool}*\n" + "".join(
             f"X{x * 1000}Y{y * 1000}D0{m}*\n" for (x, y), m in zip(coords, [2, 1])
         )
-        (p / "cam/L1.gbr").write_text(v.replace("M02*", line + "M02*"), encoding="ascii")
+        (p / "cam/L1.gbr").write_text(
+            v.replace("M02*", line + "M02*"), encoding="ascii"
+        )
 
     change(
         "header_reflection",
-        mutate("design.json", lambda v: part(v, "J2")["package"]["sites"][0][3].reverse()),
+        mutate(
+            "design.json", lambda v: part(v, "J2")["package"]["sites"][0][3].reverse()
+        ),
         "E_SITE",
     )
     change(
         "led_polarity",
-        mutate("design.json", lambda v: part(v, "D1")["package"]["sites"][0].__setitem__(1, "A")),
+        mutate(
+            "design.json",
+            lambda v: part(v, "D1")["package"]["sites"][0].__setitem__(1, "A"),
+        ),
         "E_SITE",
     )
     change(
@@ -1055,13 +1229,19 @@ def mutations(package, out):
     change(
         "header_lead",
         mutate(
-            "design.json", lambda v: part(v, "J3")["package"]["lands"]["1"].update(pth_um=[900, 860, 20])
+            "design.json",
+            lambda v: part(v, "J3")["package"]["lands"]["1"].update(
+                pth_um=[900, 860, 20]
+            ),
         ),
         "E_LAND",
     )
     change(
         "header_angle",
-        mutate("design.json", lambda v: part(v, "J1").update(rot=(part(v, "J1")["rot"] + 180) % 360)),
+        mutate(
+            "design.json",
+            lambda v: part(v, "J1").update(rot=(part(v, "J1")["rot"] + 180) % 360),
+        ),
         "E_PNP",
     )
     change(
@@ -1070,7 +1250,9 @@ def mutations(package, out):
         "E_LAYER_STACK",
     )
     change(
-        "drill_diameter", alter("cam/PTH_L1-L4.drl", lambda v: v.replace("C1.060", "C1.050")), "E_EXCELLON"
+        "drill_diameter",
+        alter("cam/PTH_L1-L4.drl", lambda v: v.replace("C1.060", "C1.050")),
+        "E_EXCELLON",
     )
     change("lost_mask", alter("cam/Mask4.gbr", first_flash), "E_MASK")
     change("lost_paste", alter("cam/Paste1.gbr", first_flash), "E_PASTE")
@@ -1078,9 +1260,19 @@ def mutations(package, out):
         "wrong_anti",
         alter(
             "cam/L2.gbr",
-            lambda v: v.split("%LPC*%", 1)[0] + "%LPC*%" + first_flash(v.split("%LPC*%", 1)[1]),
+            lambda v: (
+                v.split("%LPC*%", 1)[0]
+                + "%LPC*%"
+                + first_flash(v.split("%LPC*%", 1)[1])
+            ),
         ),
-        ("E_COPPER_CONTACT", "E_POLARITY", "E_COPPER_ART", "E_SHORT_OR_FLOATING", "E_OPEN"),
+        (
+            "E_COPPER_CONTACT",
+            "E_POLARITY",
+            "E_COPPER_ART",
+            "E_SHORT_OR_FLOATING",
+            "E_OPEN",
+        ),
     )
     change("short", join_header, "E_SHORT_OR_FLOATING")
     change(
@@ -1088,12 +1280,20 @@ def mutations(package, out):
         alter("cam/L1.gbr", lambda v: re.sub(r"(?m)^X\d+Y\d+D01\*\n", "", v, count=1)),
         ("E_OPEN", "E_COPPER_ART", "E_COPPER_CONTACT", "E_SHORT_OR_FLOATING"),
     )
-    change("tip_collision", mutate("design.json", lambda v: v["fixture"].update(tip_um=1000)), "E_FIXTURE")
     change(
-        "lost_probe", mutate("design.json", lambda v: v["contacts"].pop()), ("E_TEST_POINT", "E_TEST_RAIL")
+        "tip_collision",
+        mutate("design.json", lambda v: v["fixture"].update(tip_um=1000)),
+        "E_FIXTURE",
+    )
+    change(
+        "lost_probe",
+        mutate("design.json", lambda v: v["contacts"].pop()),
+        ("E_TEST_POINT", "E_TEST_RAIL"),
     )
     trial = read((package / "design.json").read_bytes())
-    if "R7" in trial["schematic"]["bom"]:
+    if profile is not None:
+        profile.extra_negatives(trial, change, mutate, part)
+    if profile is None and "R7" in trial["schematic"]["bom"]:
 
         def shunt(v):
             extra = next(p for p in v["board"]["parts"] if p["id"] == "R7")
@@ -1109,7 +1309,10 @@ def mutations(package, out):
         change(
             "dropped_external_probe",
             mutate(
-                "design.json", lambda v: v.update(contacts=[p for p in v["contacts"] if p["net"] != "VEXT"])
+                "design.json",
+                lambda v: v.update(
+                    contacts=[p for p in v["contacts"] if p["net"] != "VEXT"]
+                ),
             ),
             "E_TEST_POINT",
         )
@@ -1121,19 +1324,32 @@ def mutations(package, out):
 
         change("wrong_0402", mutate("design.json", bypass), "E_LAND")
     if (package / "assembly.json").is_file():
-        change("legend_units", mutate("assembly.json", lambda v: v.update(units="mm")), "E_MAP_FRAME")
+        change(
+            "legend_units",
+            mutate("assembly.json", lambda v: v.update(units="mm")),
+            "E_MAP_FRAME",
+        )
         change(
             "legend_mark",
             mutate(
                 "assembly.json",
-                lambda v: next(a for a in v["parts"] if a["id"] == "D1")["pins"][0].update(mark="A"),
+                lambda v: next(a for a in v["parts"] if a["id"] == "D1")["pins"][
+                    0
+                ].update(mark="A"),
             ),
             "E_MAP_PIN",
         )
-        change("legend_ground", alter("assembly.svg", lambda v: v.replace("GND", "NC")), "E_SVG_KEY")
+        change(
+            "legend_ground",
+            alter("assembly.svg", lambda v: v.replace("GND", "NC")),
+            "E_SVG_KEY",
+        )
         change(
             "legend_hide",
-            alter("assembly.svg", lambda v: v.replace("<circle ", '<circle visibility="hidden" ', 1)),
+            alter(
+                "assembly.svg",
+                lambda v: v.replace("<circle ", '<circle visibility="hidden" ', 1),
+            ),
             "E_SVG_HIDDEN",
         )
         change(
@@ -1144,7 +1360,7 @@ def mutations(package, out):
     return dict(rejected=len(cases), reasons=cases)
 
 
-def main():
+def main(select=None):
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--package", required=True, type=Path)
     cli.add_argument("--out", required=True, type=Path)
@@ -1155,12 +1371,16 @@ def main():
         help="Fail unless the documented nominal engineering screen passes",
     )
     args = cli.parse_args()
-    check(not args.out.resolve().is_relative_to(args.package.resolve()), "E_OUTPUT_INSIDE_INPUT")
+    check(
+        not args.out.resolve().is_relative_to(args.package.resolve()),
+        "E_OUTPUT_INSIDE_INPUT",
+    )
     args.out.mkdir(parents=True, exist_ok=True)
     try:
-        report = inspect(args.package)
+        profile = select(args.package) if select else None
+        report = inspect(args.package, profile)
         if args.mutate:
-            report["counterexamples"] = mutations(args.package, args.out)
+            report["counterexamples"] = mutations(args.package, args.out, profile)
         good = not args.require_screen or report["fab"]["checked_nominal"]
     except (
         ValueError,
@@ -1182,13 +1402,21 @@ def main():
         }
         good = False
     (args.out / "fabrication.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf8"
+        json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+        encoding="utf8",
     )
     print(
         json.dumps(
             {
                 k: report[k]
-                for k in ("key", "nominal_geometry_ok", "assembly", "fab", "error", "message")
+                for k in (
+                    "key",
+                    "nominal_geometry_ok",
+                    "assembly",
+                    "fab",
+                    "error",
+                    "message",
+                )
                 if k in report
             },
             ensure_ascii=False,

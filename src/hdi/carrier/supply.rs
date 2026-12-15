@@ -3,10 +3,15 @@
 use super::*;
 mod bounds;
 mod contacts;
+mod divider;
 mod domains;
 mod dual;
+mod profile;
+#[cfg(test)]
+mod profile_tests;
+mod samples;
 
-fn library() -> Res<Book> {
+fn library(c: &Circuit, old: &Value) -> Res<Book> {
     let mut b = Book::read("mcu_supply", "MCUSupplyParts/1")?;
     for (k, list) in b.interfaces["imports"]
         .as_object()
@@ -23,6 +28,7 @@ fn library() -> Res<Book> {
             require(b.parts.insert(m, p).is_none(), "supply shadow")?;
         }
     }
+    profile::select(&mut b, c, old)?;
     Ok(b)
 }
 
@@ -166,7 +172,7 @@ fn decouple(
 }
 
 pub(super) fn options(c: &Circuit, old: &Value) -> Res<Vec<Circuit>> {
-    let b = library()?;
+    let b = library(c, old)?;
     let cfg = &b.interfaces;
     let (id, mcu) = owners(c, old)?;
     require(
@@ -186,8 +192,13 @@ pub(super) fn options(c: &Circuit, old: &Value) -> Res<Vec<Circuit>> {
         revisions.remove(&c.a.bom[id]);
     }
     let mut local = copy(&reg);
-    decouple(&mut local, &b, mcu, "bulk", "VDD_3", 10.)?;
-    decouple(&mut local, &b, mcu, "analog_bypass", "VDDA", 0.1)?;
+    let separate = profile::separate(&cfg["controller"]);
+    if separate {
+        local.interface["analog_hf_id"] = json!(profile::analog(c, cfg, mcu)?);
+    } else {
+        decouple(&mut local, &b, mcu, "bulk", "VDD_3", 10.)?;
+        decouple(&mut local, &b, mcu, "analog_bypass", "VDDA", 0.1)?;
+    }
     let mut biased = copy(&local);
     let preload = (1..=128)
         .map(|i| format!("R{i}"))
@@ -204,7 +215,18 @@ pub(super) fn options(c: &Circuit, old: &Value) -> Res<Vec<Circuit>> {
     let dual = dual::split(&biased, old, &b)?;
     let tighter = dual::pull(&dual, old)?;
     let guarded = contacts::build(&tighter, old, &b)?;
-    Ok(vec![copy(c), reg, local, biased, guarded, tighter, dual])
+    if separate {
+        // Already populated from the part's bypass list. Do not rank the
+        // same regulator and capacitor configuration twice.
+        let mut options = vec![copy(c), local, biased];
+        if cfg["contacts"]["divider_option"].is_object() {
+            options.push(divider::choose(&guarded, old, &b)?);
+        }
+        options.extend([guarded, tighter, dual]);
+        Ok(options)
+    } else {
+        Ok(vec![copy(c), reg, local, biased, guarded, tighter, dual])
+    }
 }
 
 pub(super) fn plan(t: &Value, c: &Circuit, intent: &Value) -> V {
@@ -225,6 +247,10 @@ pub(super) fn plan(t: &Value, c: &Circuit, intent: &Value) -> V {
                 require(edited["placement"].get(id).is_none(), "placement collision")?;
                 edited["placement"][id] = json!(["auto()", "control series"]);
             }
+        }
+        if let Some(id) = c.interface["boot_divider"]["top"].as_str() {
+            require(edited["placement"].get(id).is_none(), "divider collision")?;
+            edited["placement"][id] = json!(["auto()", "boot input bias"]);
         }
         physical::plan(&edited, c, intent)?
     } else {
@@ -260,12 +286,15 @@ pub(super) fn plan(t: &Value, c: &Circuit, intent: &Value) -> V {
 fn at_load(
     c: &Circuit,
     old: &Value,
-    tag: &str,
-    idx: usize,
-    core_ma: f64,
+    trial: &samples::Trial,
+    groups: &Value,
+    bias: &Value,
     ground_ua: f64,
     preload_ma: f64,
 ) -> V {
+    let tag = &trial.tag;
+    let idx = trial.idx;
+    let core_ma = trial.core_ma;
     let split = &c.interface["split"];
     let mut q = if split.is_object() {
         electrical::condition(c, &dual::local_request(old, split)?, idx, true, core_ma)?
@@ -280,12 +309,21 @@ fn at_load(
     let source = loads[1]["source"].clone();
     let rail = number(&loads[1], "voltage_v")?;
     let vin = number(&loads[0], "voltage_v")?;
+    if groups.is_object() {
+        let (reg, _) = owners(c, old)?;
+        let vmax = number(&old["intent"], "rail_v")?
+            * (1. + number(&c.interface["ratings"][reg]["limits"], "output_tolerance")?);
+        samples::assign(trial, groups, &mut q, &mut loads, vmax)?;
+    }
     if let Some(id) = c.interface["preload_id"].as_str() {
         let v =
             number(&old["intent"], "rail_v")? * (1. + number(&old["intent"], "output_tolerance")?);
         let pin = format!("{id}.1");
         loads.push(json!({"source":source,"sink":[pin,format!("{id}.2")],"amps":preload_ma*1e-3,"voltage_v":rail}));
         q["watts"][&pin] = json!(v * preload_ma * 1e-3);
+    }
+    if bias.is_object() {
+        divider::idle(bias, &mut loads, &mut q["watts"])?;
     }
     let mut load = 0.;
     for l in &loads[1..] {
@@ -316,9 +354,13 @@ fn at_load(
         (0., 0.)
     };
     q["loads"] = json!(loads);
-    q["basis"] = json!(format!(
-        "Pressure {tag}: core {core_ma}mA on five legacy supply contacts equally, ground {ground_ua}uA sensitivity. High load power and low rail for DC are distinct envelopes. No guarantee of actual current, single-point energy balance or transient behavior."
-    ));
+    q["basis"] = if groups.is_object() {
+        json!(samples::basis(trial, ground_ua))
+    } else {
+        json!(format!(
+            "Pressure {tag}: core {core_ma}mA on five legacy supply contacts equally, ground {ground_ua}uA sensitivity. High load power and low rail for DC are distinct envelopes. No guarantee of actual current, single-point energy balance or transient behavior."
+        ))
+    };
     Ok(
         json!({"id":tag,"conditions":q,"load_ma":(load+aux)*1e3,"regulator_w":power+extra,"local_w":power,"external_w":extra,"local_ma":load*1e3,"external_with_preload_ma":aux*1e3,"core_ma":core_ma,"ground_stress_ua":ground_ua}),
     )
@@ -333,7 +375,7 @@ pub(super) fn cases(c: &Circuit, old: &Value) -> V {
     } else {
         old
     };
-    let b = library()?;
+    let b = library(c, old)?;
     let (id, mcu) = owners(c, old)?;
     let cfg = &b.interfaces;
     let part = c.a.bom.get(id).ok_or("E_SUPPLY regulator")?;
@@ -352,6 +394,9 @@ pub(super) fn cases(c: &Circuit, old: &Value) -> V {
     let regulator =
         json!({"rail_v":r["rail_v"],"output_tolerance":r["output_tolerance"],"limits":lim});
     let mut x = bounds::evaluate(c, old, cfg, spec, lim, id, mcu)?;
+    if profile::separate(&cfg["controller"]) {
+        x["supply_groups"] = profile::groups(c, old, &cfg["controller"])?;
+    }
     if c.interface["contact_legs"].is_array() {
         let buttons = contacts::screen(c, old, &b)?;
         if buttons["resistive_screen"] != true {
@@ -379,19 +424,23 @@ pub(super) fn cases(c: &Circuit, old: &Value) -> V {
     let core = number(r, "core_ma")?;
     let ground = number(spec, "ground_stress_ua")?;
     let preload = number(&x["preload"], "max_ma")?;
-    let flash = &cfg["controller"]["flash_ma"];
-    let stress = |i: usize| flash[i].as_f64().ok_or("E_SUPPLY characterization");
     let mut cases = vec![];
-    for (tag, ix, current) in [
-        ("declared_low", 0, core),
-        ("declared_high", 1, core),
-        ("flash_48_stress", 1, stress(4)?),
-        ("flash_72_stress", 1, stress(5)?),
-    ] {
-        let q = at_load(c, old, tag, ix, current, ground, preload)?;
+    for trial in samples::trials(&cfg["controller"], &x["supply_groups"], core)? {
+        let current = trial.core_ma;
+        let divider = &x["contacts"]["boot_divider"];
+        let q = at_load(
+            c,
+            old,
+            &trial,
+            &x["supply_groups"],
+            divider,
+            ground,
+            preload,
+        )?;
         let ma = number(&q, "load_ma")?;
         let expected = number(&x["current"], "external_ma")?
             + current
+            + divider["idle_ma"].as_f64().unwrap_or(0.)
             + preload
                 * if c.interface["split"].is_object() {
                     2.
@@ -418,9 +467,13 @@ pub(super) fn cases(c: &Circuit, old: &Value) -> V {
     x["case_envelope"] = at_load(
         c,
         old,
-        "absolute_stress_only",
-        1,
-        number(&cfg["controller"], "ivdd_absolute_ma")?,
+        &samples::Trial::new(
+            "absolute_stress_only",
+            1,
+            number(&cfg["controller"], "ivdd_absolute_ma")?,
+        ),
+        &x["supply_groups"],
+        &x["contacts"]["boot_divider"],
         ground,
         preload,
     )?;

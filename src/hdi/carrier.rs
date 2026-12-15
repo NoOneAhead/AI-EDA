@@ -1,6 +1,7 @@
 //! Physical projection of a synthesized, mux-checked MCU design.
 use super::*;
 use assembly::{Assembly, Assignment, Book, number, text};
+mod balance;
 mod bind;
 mod claims;
 pub(in crate::hdi) mod compose;
@@ -11,6 +12,7 @@ pub(super) mod fanout;
 pub(super) use fanout::check_links;
 mod physical;
 pub(super) mod project;
+mod seams;
 mod supply;
 use bind::Circuit;
 
@@ -96,20 +98,107 @@ pub(super) fn recover(source: &Value, old: &Value, detail: bool) -> V {
 // Geometry is frozen before electrical scoring. A failed net raises its
 // priority for the next complete search; all wire dimensions are unchanged.
 fn layout(t: &Value, c: &Circuit, plan: &Value, lib: &Value, review: bool) -> V {
+    layout_policy(t, c, plan, lib, review, false)
+}
+// A bypass land cut off by its own supply leg can be recovered by
+// rotating the two-terminal body. Use the actual pad map, and repeat
+// the board, proximity and routing checks on every changed orientation.
+fn turn_blocked(b: &Board, c: &Circuit, missed: &Value, lib: &Value) -> Option<(Deck, Value)> {
+    for failure in missed.as_array()? {
+        let Some(pin) = failure["from"].as_str() else {
+            continue;
+        };
+        let Some((id, _)) = pin.split_once('.') else {
+            continue;
+        };
+        let Some((cap, lead, radius, _)) = c
+            .bypass
+            .iter()
+            .find(|v| v.0.split_once('.').is_some_and(|(name, _)| name == id))
+        else {
+            continue;
+        };
+        let mut deck = b.d.clone();
+        let Some(body) = deck.parts.iter_mut().find(|p| p.id == id) else {
+            continue;
+        };
+        if body.bind.len() != 2
+            || deck.rules.fixed.contains(id)
+            || body.bind.values().any(|k| deck.locked.contains(k))
+        {
+            continue;
+        }
+        let before = body.rot;
+        body.rot = (body.rot + 180) % 360;
+        let after = body.rot;
+        if deck
+            .rules
+            .rotation
+            .get(id)
+            .is_some_and(|v| !v.contains(&after))
+        {
+            continue;
+        }
+        let Ok(candidate) = Board::compile(deck, lib) else {
+            continue;
+        };
+        if arrange::verify(&candidate).is_err() {
+            continue;
+        }
+        let distance = |board: &Board| {
+            let site = |key: &str| board.pins.iter().find(|p| p.id == key).map(|p| p.at);
+            Some(site(cap)?.d2(site(lead)?))
+        };
+        let old = distance(b)?;
+        let new = distance(&candidate)?;
+        if new < old && new <= i64::from(*radius).pow(2) {
+            return Some((
+                candidate.d,
+                json!({"part":id,"from":before,"to":after,"blocked":pin,"before_um2":old,"after_um2":new}),
+            ));
+        }
+    }
+    None
+}
+fn layout_policy(
+    t: &Value,
+    c: &Circuit,
+    plan: &Value,
+    lib: &Value,
+    review: bool,
+    diversify: bool,
+) -> V {
     let mut history = vec![];
     let mut best = None;
     let mut score = usize::MAX;
-    for (step, spacing) in [(150, 5500), (300, 7000)] {
+    let beam = plan["placement"]["beam"]
+        .as_u64()
+        .ok_or("E_AUTO placement beam")?;
+    // Cost truncation clusters equivalent rotations. A narrower beam can
+    // preserve a different prefix when the next constrained group is added.
+    // Keep both original trials and expose every additional search.
+    let mut trials = vec![(150, 5500, beam), (300, 7000, beam)];
+    if diversify && beam > 1 {
+        trials.extend([(150, 5500, beam / 2), (200, 5500, beam)]);
+    }
+    for (step, spacing, width) in trials {
         let mut q = plan.clone();
+        q["placement"]["beam"] = json!(width);
         q["placement"]["step"] = json!(step);
         let placed = arrange::arrange(&q).and_then(|p| {
             let b = Board::compile(parse(&p["board"])?, lib)?;
-            physical::align(t, c, &b, step, spacing)
+            let first = physical::align(t, c, &b, step, spacing);
+            if let Err(ref why) = first && diversify {
+                let other = if spacing == 5500 {7000} else {5500};
+                history.push(json!({"step":step,"beam":width,"stage":"alignment","outward_um":spacing,"error":why}));
+                return physical::align(t,c,&b,step,other);
+            }
+            first
         });
         let mut p = match placed {
             Ok(v) => v,
             Err(e) => {
-                history.push(json!({"step":step,"stage":"placement","error":e}));
+                history.push(json!({"step":step,"beam":width,"stage":"placement","error":e}));
                 continue;
             }
         };
@@ -124,14 +213,24 @@ fn layout(t: &Value, c: &Circuit, plan: &Value, lib: &Value, review: bool) -> V 
             let mut trial = match fanout::solve(&b, &c.bypass, false) {
                 Ok(r) => r,
                 Err(e) => {
-                    history.push(json!({"step":step,"stage":"route","attempt":attempt,"error":e}));
+                    history.push(json!({"step":step,"beam":width,"stage":"route","attempt":attempt,"error":e}));
                     break;
                 }
             };
             let missed: Vec<String> = parse(&trial["open"])?;
-            history.push(json!({"step":step,"alignment":p["alignment"],"attempt":attempt,
+            history.push(json!({"step":step,"beam":width,"alignment":p["alignment"],"attempt":attempt,
                 "board":b.key,"connected":trial["connected"],"failed":trial["missed"],
                 "priority":b.d.rules.priority,"open":missed,"expanded":trial["expanded"],"ok":trial["ok"]}));
+            if diversify
+                && attempt < 3
+                && trial["ok"] != true
+                && let Some((deck, change)) = turn_blocked(&b, c, &trial["missed"], lib)
+            {
+                history.push(json!({"stage":"rotate_bypass","change":change}));
+                p["board"] = json!(deck);
+                last.clear();
+                continue;
+            }
             if missed.len() < score || trial["ok"] == true {
                 score = missed.len();
                 trial["board"] = json!(b.d);

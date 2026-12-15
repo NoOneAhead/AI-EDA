@@ -73,7 +73,7 @@ fn traced(mut plan: Value, stock: &Value) -> V {
 }
 
 fn base(t: &Value, c: &Circuit, plan: &Value, lib: &Value) -> V {
-    let result = layout(t, c, plan, lib, true)?;
+    let result = layout_policy(t, c, plan, lib, true, true)?;
     if result["ok"] != true {
         return Ok(
             json!({"ok":false,"stage":"routing","history":result["history"],"open":result["open"]}),
@@ -125,7 +125,7 @@ fn worst_case(d: &Value) -> Res<&Value> {
     winner.ok_or_else(|| "E_PROJECT missing heat cases".into())
 }
 
-fn repair(d: &mut Value, lib: &Value, records: &mut Vec<Value>) -> Res<bool> {
+fn repair(d: &mut Value, lib: &Value, evidence: &Value, records: &mut Vec<Value>) -> Res<bool> {
     let b = Board::compile(parse(&d["board"])?, lib)?;
     let origin: Vec<Run> = parse(&d["routes"])?;
     // The final fabrication review still solves every supplied load.
@@ -133,9 +133,27 @@ fn repair(d: &mut Value, lib: &Value, records: &mut Vec<Value>) -> Res<bool> {
     // never the last row of the input.
     let screen = worst_case(d)?;
     let c = screen["conditions"].clone();
-    for count in [None, Some(0), Some(1), Some(2)] {
+    for (count, parallel) in [
+        (None, false),
+        (Some(0), false),
+        (Some(0), true),
+        (Some(1), false),
+        (Some(2), false),
+        (Some(1), true),
+    ] {
         let mut routes = origin.clone();
-        let changes = match count {
+        let branch = if parallel {
+            match flare::parallel::reinforce(&b, &mut routes, &c) {
+                Ok(v) => Some(v),
+                Err(e) => {
+                    records.push(json!({"parallel":true,"spokes":count,"error":e}));
+                    continue;
+                }
+            }
+        } else {
+            None
+        };
+        let mut changes = match count {
             None => json!({}),
             Some(n) => match flare::reshape(&b, &mut routes, &c, n) {
                 Ok(v) => v,
@@ -145,41 +163,71 @@ fn repair(d: &mut Value, lib: &Value, records: &mut Vec<Value>) -> Res<bool> {
                 }
             },
         };
+        if let Some(alternative) = branch {
+            changes["parallel"] = alternative;
+        }
+        let cleaned = seams::repair(&b, &mut routes, &d["bypass"])?;
+        if cleaned["tried"] != 0 || cleaned["held"].as_array().is_some_and(|v| !v.is_empty()) {
+            changes["surface"] = cleaned;
+        }
         let mut record = json!({"spokes_per_pin":count,"stress":screen["id"],"changes":changes,"key":b.key,"route_sha256":hash(&json!(routes).to_string()),"assess":[]});
-        let mut clear = true;
-        for (pitch, model) in [
-            (500, "slices"),
-            (500, "point"),
-            (250, "slices"),
-            (200, "slices"),
-        ] {
-            if b.d.size.0 % pitch != 0 || b.d.size.1 % pitch != 0 {
-                record["error"] = json!("mesh does not divide outline");
-                clear = false;
-                break;
-            }
-            let mut cond = c.clone();
-            cond["pitch_um"] = json!(pitch);
-            cond["heat_model"] = json!(model);
-            cond["plane_refinement"] = json!(1);
-            match check(d, &b, &routes, &cond) {
-                Ok(v) => {
-                    record["assess"].as_array_mut().unwrap().push(
-                        json!({"pitch_um":pitch,"model":model,
+        let assess = |routes: &[Run], record: &mut Value| {
+            let mut clear = true;
+            for (pitch, model) in [
+                (500, "slices"),
+                (500, "point"),
+                (250, "slices"),
+                (200, "slices"),
+            ] {
+                if b.d.size.0 % pitch != 0 || b.d.size.1 % pitch != 0 {
+                    record["error"] = json!("mesh does not divide outline");
+                    clear = false;
+                    break;
+                }
+                let mut cond = c.clone();
+                cond["pitch_um"] = json!(pitch);
+                cond["heat_model"] = json!(model);
+                cond["plane_refinement"] = json!(1);
+                match check(d, &b, routes, &cond) {
+                    Ok(v) => {
+                        record["assess"].as_array_mut().unwrap().push(
+                            json!({"pitch_um":pitch,"model":model,
                      "rise_k":v["result"]["max_rise_k"],"status":v["result"]["status"],"ok":v["ok"],
                      "margin_v":v["rail_margin_v"],"balance_w":v["result"]["balance_w"]}),
-                    );
-                    if v["ok"] != true {
+                        );
+                        if v["ok"] != true {
+                            clear = false;
+                            break;
+                        }
+                    }
+                    Err(e) => {
+                        record["error"] = json!(e);
                         clear = false;
                         break;
                     }
                 }
-                Err(e) => {
-                    record["error"] = json!(e);
-                    clear = false;
-                    break;
+            }
+            clear
+        };
+        let clear = assess(&routes, &mut record);
+        if clear && evidence["supply_groups"].is_object() {
+            let mut alt = routes.clone();
+            let cases = d["physical"]["cases"].as_array().ok_or("E_PROJECT cases")?;
+            let mut result = balance::search(&b, &mut alt, &d["bypass"], evidence, cases)?;
+            if alt != routes {
+                let mut revised = json!({"assess":[]});
+                let valid = assess(&alt, &mut revised);
+                result["thermal_ok"] = json!(valid);
+                if valid {
+                    result["baseline_thermal"] = record["assess"].take();
+                    record["assess"] = revised["assess"].take();
+                    routes = alt;
+                    record["route_sha256"] = json!(hash(&json!(routes).to_string()));
+                } else {
+                    result["rejected"] = revised;
                 }
             }
+            record["ordered_ports"] = result;
         }
         record["ok"] = json!(clear);
         records.push(record);
@@ -252,11 +300,19 @@ fn signals(t: &Value, intent: &Value) -> V {
             failed.push(k);
         }
     }
-    Ok(
-        json!({"status":if failed.is_empty(){"conditional"}else{"failed"},"failures":failed,
+    let mut report = json!({"status":if failed.is_empty(){"conditional"}else{"failed"},"failures":failed,
         "rate_margin_hz":frequency,"rise_margin_ns":rise,"high_margin_ns":high,"low_margin_ns":low,
-        "unverified":c["not_verified"],"scope":"Selected fixed ratio with rated fast crystal. Mounted frequency and edge feedback are not guaranteed."}),
-    )
+        "unverified":c["not_verified"],"scope":"Selected fixed ratio with rated fast crystal. Mounted frequency and edge feedback are not guaranteed."});
+    if tree.get("upper_hz_if_slope_zero").is_some() {
+        report["scope"] = json!(
+            "Rated timing counters and bounded passive release. Physical service rate and fitted PVT are unverified."
+        );
+        report["service"] = json!({"nominal_counter_hz":nominal,
+            "target_hz":required,"guaranteed_hz":null,
+            "settled_release_high_hz":tree["fast_hz"],"ideal_edge_high_hz":tree["upper_hz_if_slope_zero"],
+            "finite_edges_reach_target":tree["reaches_400k_with_finite_edges_in_model"],"status":"UNKNOWN"});
+    }
+    Ok(report)
 }
 
 pub(in crate::hdi) fn search(plan: &Value, common: &Value) -> V {
@@ -266,8 +322,78 @@ pub(in crate::hdi) fn search(plan: &Value, common: &Value) -> V {
     source["detail"] = json!(true);
     source["max_rise_c"] = json!(lim.max_temperature_rise_c);
     source["max_drop_fraction"] = json!(lim.dc_path_drop_fraction_max);
-    let original = crate::design::mcu_brief::module(&source)?;
-    require(original["ok"] == true, "controller synthesis failed")?;
+    let options = crate::design::mcu_brief::candidates(&source)?;
+    let mut best = None;
+    let mut decisions = Vec::new();
+    let mut first_failure = None;
+    let mut rank = usize::MAX;
+    for original in options {
+        let id = &original["mcu"];
+        if start.elapsed().as_secs() >= lim.budget.time_s {
+            break;
+        }
+        if original["ok"] != true {
+            decisions.push(json!({"controller":id,"ok":false,"stage":"circuit","reason":original}));
+            continue;
+        }
+        let checked = evaluate_controller(plan, source.clone(), &lim, &original, start);
+        let v = match checked {
+            Ok(v) => v,
+            Err(err) => {
+                decisions.push(json!({"controller":id,"ok":false,"stage":"physical","reason":err}));
+                continue;
+            }
+        };
+        if v["ok"] != true {
+            decisions.push(json!({"controller":id,"ok":false,"stage":"review","status":v["status"],"trials":v["earlier_attempts"]}));
+            if first_failure.is_none() {
+                first_failure = Some(v);
+            }
+            continue;
+        }
+        let d = &v["design"];
+        let screen = &d["signal_check"];
+        let failures = screen["failures"]
+            .as_array()
+            .ok_or("E_PROJECT signal record")?
+            .len();
+        let choose = failures < rank;
+        decisions.push(json!({"controller":id,"ok":true,"key":d["key"],
+           "routes_sha256":d["timing"]["routes_sha256"],"screen":screen,"parts":d["schematic"]["bom"].as_object().map(|m|m.len()),
+           "supply":d["supply_audit"]["holds"],"trials":v["earlier_attempts"]}));
+        if choose {
+            rank = failures;
+            best = Some(v);
+        }
+        if rank == 0 {
+            break;
+        }
+    }
+    let mut result=best.or(first_failure).unwrap_or_else(||json!({"ok":false,"engine":"mcu_carrier","status":"no_screened_candidate","holds":["controller"],"earlier_attempts":[]}));
+    if start.elapsed().as_secs() >= lim.budget.time_s {
+        result["ok"] = json!(false);
+        result["status"] = json!("time_budget");
+    }
+    let selected = result["design"]["mux"]["mpn"].clone();
+    let trials = result["earlier_attempts"]
+        .as_array_mut()
+        .ok_or("E_PROJECT missing trials")?;
+    for record in &mut decisions {
+        if record["key"].is_string() && record["controller"] == selected {
+            record.as_object_mut().unwrap().remove("trials");
+        }
+    }
+    trials.push(json!({"stage":"controller_search","selected":selected,"criteria":"Complete electronics and copper screen, then fewer failed interface checks. Unknown operating conditions remain open.","options":decisions}));
+    Ok(result)
+}
+
+fn evaluate_controller(
+    plan: &Value,
+    source: Value,
+    lim: &Limits,
+    original: &Value,
+    start: Instant,
+) -> V {
     let lib = library()?;
     let t = &original["design"]["trace"];
     let c = bind::bind(t, &lib)?;
@@ -284,9 +410,9 @@ pub(in crate::hdi) fn search(plan: &Value, common: &Value) -> V {
     stocks.sort_by_key(|deck| deck["dielectric_um"][0].as_u64().unwrap_or(u64::MAX));
     let mut queue = vec![];
     for candidate in
-        supply::options(&c, &original).map_err(|e| format!("E_PROJECT alternatives {e}"))?
+        supply::options(&c, original).map_err(|e| format!("E_PROJECT alternatives {e}"))?
     {
-        let evidence = supply::cases(&candidate, &original)
+        let evidence = supply::cases(&candidate, original)
             .map_err(|e| format!("E_PROJECT load case {} {e}", attempts.len()))?;
         let selected = evidence["preferred_ratings"] == true;
         let peak = evidence["cases"]
@@ -304,7 +430,9 @@ pub(in crate::hdi) fn search(plan: &Value, common: &Value) -> V {
         attempts.push(json!({"stage":"supply","changes":candidate.moves,"checks":evidence["checks"],"eligible":selected,
             "contact_limits":evidence["contacts"],"peak_pin_w":peak,"pull_ohm":resistance,"part":evidence["part"],"holds":evidence["holds"]}));
         if selected {
+            let bias_unverified = evidence["contacts"]["boot_divider"]["screen"] != true;
             queue.push((
+                bias_unverified,
                 peak,
                 resistance,
                 evidence["contacts"].is_null(),
@@ -313,14 +441,15 @@ pub(in crate::hdi) fn search(plan: &Value, common: &Value) -> V {
             ));
         }
     }
-    // For equal peak power prefer faster edges then current-limited contacts. This ranking
-    // cannot replace the current, clock, geometry and mesh checks below.
+    // Prefer a verified idle strap voltage range, then lower peak
+    // dissipation, faster edges and current-limited contacts.
     queue.sort_by(|a, b| {
-        a.0.total_cmp(&b.0)
+        a.0.cmp(&b.0)
             .then_with(|| a.1.total_cmp(&b.1))
-            .then_with(|| a.2.cmp(&b.2))
+            .then_with(|| a.2.total_cmp(&b.2))
+            .then_with(|| a.3.cmp(&b.3))
     });
-    for (_, _, _, candidate, evidence) in queue {
+    for (_, _, _, _, candidate, evidence) in queue {
         let seed = supply::plan(t, &candidate, &original["intent"])
             .map_err(|e| format!("E_PROJECT plan {e}"))?;
         for &deck in &stocks {
@@ -339,7 +468,7 @@ pub(in crate::hdi) fn search(plan: &Value, common: &Value) -> V {
                     continue;
                 }
             };
-            let clock_delta = match apply_clock(&mut d, deck, &original["intent"], &lim) {
+            let clock_delta = match apply_clock(&mut d, deck, &original["intent"], lim) {
                 Ok(change) => change,
                 Err(e) => {
                     attempts.push(json!({"stage":"clock","stock":deck,"error":e}));
@@ -350,8 +479,8 @@ pub(in crate::hdi) fn search(plan: &Value, common: &Value) -> V {
             d["regulation"] = evidence["regulation"].clone();
             d["physical"] = json!({"all_screens_met":true,"cases":evidence["cases"]});
             let mut tries = vec![];
-            let good =
-                repair(&mut d, &lib, &mut tries).map_err(|e| format!("E_PROJECT repair {e}"))?;
+            let good = repair(&mut d, &lib, &evidence, &mut tries)
+                .map_err(|e| format!("E_PROJECT repair {e}"))?;
             attempts.push(json!({"stage":"copper","clock":clock_delta,"stock":deck,"revision":d["key"],"ok":good,"trials":tries,"history":d["history"]}));
             if !good {
                 continue;
@@ -370,7 +499,7 @@ pub(in crate::hdi) fn search(plan: &Value, common: &Value) -> V {
                 continue;
             }
             let revision = d["key"].clone();
-            let timing = apply_clock(&mut d, deck, &original["intent"], &lim)?;
+            let timing = apply_clock(&mut d, deck, &original["intent"], lim)?;
             require(
                 timing["before"] == revision && d["key"] == revision,
                 "clock not stable",
@@ -422,6 +551,38 @@ pub(in crate::hdi) fn search(plan: &Value, common: &Value) -> V {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn optional_rails_bind_to_source_terminals() {
+        let req: Value = serde_json::from_str(include_str!(
+            "../../../examples/acceptance/hardware-project.json"
+        ))
+        .unwrap();
+        let mut brief = req["brief"].clone();
+        brief["stage"] = json!("compile");
+        let plan = crate::hdi::brief::run(&brief, None).unwrap();
+        let mut source = plan["spec"].clone();
+        source["detail"] = json!(true);
+        let lib = library().unwrap();
+        let d = crate::design::mcu_brief::candidates(&source)
+            .unwrap()
+            .into_iter()
+            .find(|r| r["mcu"] == "STM32F072C8T6")
+            .unwrap();
+        assert_eq!(d["ok"], true, "{d}");
+        let t = &d["design"]["trace"];
+        let c = bind::bind(t, &lib).unwrap();
+        let mut eligible = 0;
+        for option in supply::options(&c, &d).unwrap() {
+            let evidence = supply::cases(&option, &d).unwrap();
+            if evidence["preferred_ratings"] == true {
+                eligible += 1;
+                let seed = supply::plan(t, &option, &d["intent"]).unwrap();
+                assert!(!seed["board"]["parts"].as_array().unwrap().is_empty());
+                assert!(evidence["cases"].as_array().unwrap().len() >= 2);
+            }
+        }
+        assert!(eligible > 0);
+    }
     #[test]
     fn report_time_and_rate_margins_independently() {
         let mut t = json!({"contract":{"rise_ns":260,"clock_tree":{"selected":{"nominal_hz":100000,"fast_hz":100006,"low_margin_ns":15,"high_margin_ns":7}}}});

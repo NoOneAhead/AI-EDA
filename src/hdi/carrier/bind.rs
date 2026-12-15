@@ -109,6 +109,30 @@ fn device(s: &Value) -> V {
 
 pub(super) fn bind(t: &Value, lib: &Value) -> Res<Circuit> {
     let mut b = book()?;
+    let mux = &t["mux"];
+    if let Some(card) = mux.get("controller_profile") {
+        let id = text(mux, "mpn")?;
+        require(
+            card["id"] == id && card["device_sha256"] == crate::catalog::load(id, false)?.digest,
+            "controller profile identity",
+        )?;
+        let shape: [i32; 3] = parse(&card["envelope_um"])?;
+        require(shape.iter().all(|&n| n > 0), "controller dimensions")?;
+        b.interfaces["envelope_um"][id] = json!(shape);
+        // Bind capacitor lands from reviewed geometry, without substituting
+        // another part with the same nominal capacitance.
+        let mut extra = Book::read("ddr", "DdrParts/1")?;
+        for mpn in parse::<Vec<String>>(&card["inventory"])? {
+            if b.parts.contains_key(&mpn) {
+                continue;
+            }
+            let row = extra
+                .parts
+                .remove(&mpn)
+                .ok_or("E_CARRIER unknown layout model")?;
+            b.parts.insert(mpn, row);
+        }
+    }
     let mut c = Circuit {
         a: Assembly::default(),
         map: Map::new(),
@@ -207,7 +231,20 @@ pub(super) fn bind(t: &Value, lib: &Value) -> Res<Circuit> {
     c.roles.insert(format!("{header}.3"), "power".into());
     c.roles.insert(format!("{header}.4"), "ground".into());
     let mut used = Set::new();
-    for net in ["BOOT0", "BOOT1"] {
+    let inputs = match mux.get("controller_profile") {
+        Some(profile) => parse::<Vec<String>>(&profile["boot_inputs"])?,
+        None => vec!["BOOT0".into(), "PB2".into()],
+    };
+    require(
+        (1..=2).contains(&inputs.len()) && inputs[0] == "BOOT0",
+        "boot source",
+    )?;
+    require(
+        c.a.nets.contains_key("BOOT1") == (inputs.len() == 2),
+        "unexpected boot strap",
+    )?;
+    for (index, input) in inputs.iter().enumerate() {
+        let net = if index == 0 { "BOOT0" } else { "BOOT1" };
         let pin =
             c.a.nets
                 .get(net)
@@ -216,7 +253,10 @@ pub(super) fn bind(t: &Value, lib: &Value) -> Res<Circuit> {
                         .find(|pin| pin.split_once('.').is_some_and(|x| x.0 == controller))
                 })
                 .ok_or("E_CARRIER boot mode pin")?;
-        require(used.insert(pin.clone()), "boot conflict")?;
+        require(
+            pin == c.ordinal(&format!("{controller}.{input}"))? && used.insert(pin.clone()),
+            "boot conflict",
+        )?;
         c.roles.insert(pin.clone(), "input".into());
     }
     for item in t["mux"]["selected"].as_array().ok_or("E_CARRIER mux")? {

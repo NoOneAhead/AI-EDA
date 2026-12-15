@@ -136,7 +136,7 @@ pub fn load(mpn: &str, seal: bool) -> Res<Arc<Device>> {
     }
     if matches!(
         package.as_str(),
-        "C0805" | "R0805" | "R0603" | "C0603" | "C1206" | "C1210"
+        "C0402" | "C0805" | "R0805" | "R0603" | "C0603" | "C1206" | "C1210"
     ) && (pattern.count() != 2 || raw["parameters"]["value"].as_str().is_none())
     {
         return Err("E_DEVICE discrete profile requires two pins and value".into());

@@ -14,7 +14,21 @@ pub fn read(dir: &str, id: &str) -> Res<Value> {
     {
         return Err("E_TOPOLOGY identifier".into());
     }
-    let p = catalog::root()?.join(dir).join(format!("{id}.json"));
+    let root = catalog::root()?;
+    let mut p = root.join(dir).join(format!("{id}.json"));
+    // Optional controllers must not alter the stock fingerprint of an
+    // unrelated design. Bind their mux exactly like their device cards.
+    if dir == "mux"
+        && root
+            .join("options/controllers")
+            .join(format!("{id}.json"))
+            .is_file()
+    {
+        if p.try_exists().map_err(io)? {
+            return Err(format!("E_CONFLICT multiple mux records {id}"));
+        }
+        p = root.join("options").join(dir).join(format!("{id}.json"));
+    }
     let data = fs::read_to_string(&p).map_err(|_| format!("E_MISSING {dir}/{id}"))?;
     let digest = hash(&data);
     if data.len() > 131072
@@ -278,6 +292,10 @@ pub struct Stock {
 }
 impl Stock {
     pub fn load(x: &Value) -> Res<Self> {
+        Self::with_devices(x, &[])
+    }
+
+    pub(super) fn with_devices(x: &Value, additions: &[String]) -> Res<Self> {
         let mut all = vec![];
         let mut rejects = json!({});
         let mut seals = json!({});
@@ -289,6 +307,12 @@ impl Stock {
         let exclude = strings(&x["exclude"])?;
         let life = strings(&x["lifecycle"])?;
         let mut names = strings(&catalog::list()?["devices"])?;
+        for id in additions {
+            if names.contains(id) {
+                return Err(format!("E_CONFLICT repeated stock {id}"));
+            }
+            names.push(id.clone());
+        }
         if x.get("catalog").is_some() {
             if x["catalog"] != "qualified" {
                 return Err("E_ARGUMENT expected qualified catalog".into());
@@ -320,7 +344,7 @@ impl Stock {
             seals[&id] = json!([dev.digest, m["sha256"], m["screen"]["sha256"]]);
             let role = match dev.package.as_str() {
                 "R0805" => "R",
-                "C0805" => "C",
+                "C0805" | "C0402" => "C",
                 _ if dev.raw["parameters"]["type"] == "connector" => "connector",
                 _ if dev.pins.iter().any(|(_, r)| *r == crate::erc::Role::Gpio) => "mcu",
                 _ if dev.raw["parameters"]["type"] == "reference" => "reference",

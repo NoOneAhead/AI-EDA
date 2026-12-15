@@ -3,6 +3,7 @@ CLI accepts a sealed package or an explicitly labelled post-probe development pa
 """
 
 import argparse
+from collections import Counter
 from copy import deepcopy
 import json
 import math
@@ -49,8 +50,8 @@ SOURCES = {
 }
 
 
-def resistance(m):
-    nominal = R[m]
+def resistance(m, nominal=None):
+    nominal = R[m] if nominal is None else nominal
     drift = TCR * max(abs(t - 20) for t in [TEMP[0], TEMP[1] + 30])
     return nominal * 0.99 * (1 - drift), nominal * 1.01 * (1 + drift)
 
@@ -83,8 +84,8 @@ def pin_role(id, i, k):
     }.get(pin, "passive")
 
 
-def pins(d):
-    expected, mux = family_contract(d)
+def pins(d, profile=None):
+    expected, mux = (profile.family_contract if profile else family_contract)(d)
     q = d["schematic"]
     b = d["board"]
     check(q["bom"] == unique([(p["id"], p["mpn"]) for p in b["parts"]]), "E_BOM")
@@ -108,12 +109,16 @@ def pins(d):
             "E_BIND",
             id,
         )
-        names = o.ordinal_names(f)
-        shape = (
-            [[-400, 0, 400, 600], [400, 0, 400, 600]]
-            if f == fab.ANALOG_BYPASS
-            else o.footprint(o.SERIES if f == fab.SWITCH_SERIES else f)
-        )
+        frame = profile.package_frame(p["mpn"]) if profile else None
+        if frame:
+            _, names, shape = frame
+        else:
+            names = o.ordinal_names(f)
+            shape = (
+                [[-400, 0, 400, 600], [400, 0, 400, 600]]
+                if f == fab.ANALOG_BYPASS
+                else o.footprint(o.SERIES if f == fab.SWITCH_SERIES else f)
+            )
         for i, (site, name, (x, y, _, _)) in enumerate(
             zip(pkg["sites"], names, shape, strict=True), 1
         ):
@@ -156,7 +161,7 @@ def pins(d):
                 "DEBUG_SWCLK": "external push-pull",
                 "STATUS_N": "sink, active low",
                 "NRST": "open-drain debugger, no driven high",
-                "BOOT1": "PB2 input at boot",
+                **({"BOOT1": "PB2 input at boot"} if profile is None else profile.boot_mode()),
             },
         ),
         pos,
@@ -164,7 +169,7 @@ def pins(d):
     )
 
 
-def bypass(d, pos, actual):
+def bypass(d, pos, actual, profile=None):
     required = {
         ("U1.1", 4.7): (3000, 4000),
         ("U1.5", 4.7): (3000, 4000),
@@ -178,6 +183,9 @@ def bypass(d, pos, actual):
     }
     if "U3" in d["schematic"]["bom"]:
         required.update({("U3.1", 4.7): (3000, 4000), ("U3.5", 4.7): (3000, 4000)})
+    limits = Counter((p, value, *v) for (p, value), v in required.items())
+    if profile:
+        limits = profile.bypass_limits(d)
     routes = {r["net"]: r for r in d["routes"]}
     graphs = {}
     grounds = []
@@ -203,8 +211,7 @@ def bypass(d, pos, actual):
 
     rows = []
     seen = set()
-    check(len(d["bypass"]) == len(required), "E_BYPASS_COUNT")
-    pairs = set()
+    check(len(d["bypass"]) == limits.total(), "E_BYPASS_COUNT")
     for cap, supply, dlim, tlim in d["bypass"]:
         cid, num = cap.split(".")
         mpn = d["schematic"]["bom"][cid]
@@ -213,7 +220,7 @@ def bypass(d, pos, actual):
         )
         seen.add(cid)
         uf = C[mpn][0]
-        target = (supply, uf)
+        target = (supply, uf, dlim, tlim)
         gnd = cid + ".2"
         ret = RETURNS[supply]
         check(
@@ -224,8 +231,9 @@ def bypass(d, pos, actual):
         path = o.shortest(graphs[actual[cap]], pos[cap], pos[supply])
         direct = math.dist(pos[cap], pos[supply])
         anchors = [to_gnd(gnd), to_gnd(ret)]
-        required_match = required.get(target) == (dlim, tlim) and target not in pairs
-        pairs.add(target)
+        required_match = limits[target] > 0
+        if required_match:
+            limits[target] -= 1
         rows.append(
             dict(
                 cap=cap,
@@ -242,7 +250,7 @@ def bypass(d, pos, actual):
                 return_reaches_plane=all(anchors),
             )
         )
-    missing = [dict(contact=p, nominal_uf=u) for p, u in sorted(set(required) - pairs)]
+    missing = [dict(contact=p, nominal_uf=u) for p, u, *_ in sorted(limits.elements())]
     good = not missing and all(
         r["required_match"] and r["top_pass"] and r["return_reaches_plane"] for r in rows
     )
@@ -250,7 +258,7 @@ def bypass(d, pos, actual):
         status="PASS" if good else "FAIL",
         rows=rows,
         missing=missing,
-        scope="DS5319 Fig.14 nominal binding. All three bonded digital VDD pins have 100 nF. Positive top copper and BOTH local GND tap paths. No inference of full AC loop or effective capacitance.",
+        scope=profile.SCOPE if profile else "DS5319 Fig.14 nominal binding. All three bonded digital VDD pins have 100 nF. Positive top copper and BOTH local GND tap paths. No inference of full AC loop or effective capacitance.",
     )
 
 
@@ -406,11 +414,12 @@ def uart_specs(mux, ppm, tree):
     )
 
 
-def ratings(d, actual):
+def ratings(d, actual, profile=None):
     bom = d["schematic"]["bom"]
     ratings = {}
     pullup_limit = 0
     via_foldback = {}
+    values = R | (profile.BOOT_OHM if profile else {})
     for p in d["board"]["parts"]:
         id = p["id"]
         m = bom[id]
@@ -418,14 +427,16 @@ def ratings(d, actual):
         check(source and m == p["mpn"], "E_ORIGIN", id)
         maximum = 5.25 if "VIN" in p["bind"].values() else VHI
         cond = {}
-        if m in R:
-            lo, hi = resistance(m)
+        if m in values:
+            lo, hi = resistance(m, values[m])
+            if profile:
+                cond.update(nominal_ohm=values[m])
             mw = maximum**2 / lo * 1e3
             cond.update(ohm=[lo, hi], power_upper_mw=mw, rated_mw_at_70=125, rated_v=150)
             check(mw <= 125 and maximum <= 150, "E_RATING", id)
-            if id in ("R4", "R5"):
+            if any(k in {"I2C1_SCL","I2C1_SDA"} for k in p["bind"].values()):
                 pullup_limit += maximum / lo
-            if id in ("R7", "R8"):
+            if set(p["bind"].values()) == {"VCC","GND"}:
                 via_foldback[id] = [VLO / hi, VHI / lo]
         elif m in C or fab.ALIAS.get(m, m) == o.K1:
             uf, rating = C.get(m, (int(m[6:8]) * 1e-6 if m.startswith("C0805") else None, 50))
@@ -457,6 +468,8 @@ def ratings(d, actual):
                 temp_c=[-40, 85],
                 VF_max_20ma_25c=2.5,
             )
+        elif profile and m == profile.MCU:
+            cond.update(profile.ratings())
         elif m == o.F103:
             cond.update(
                 flash_kib=64,

@@ -21,6 +21,14 @@ pub fn model(mpn: &str) -> Res<Option<Value>> {
             .join(format!("{mpn}.json"));
         p = if opt.is_file() {
             opt
+        } else if catalog::root()?
+            .join("options/devices")
+            .join(format!("{mpn}.json"))
+            .is_file()
+        {
+            // Optional catalog entries also permit pin-only devices. Never
+            // inherit a different projection's electrical parameters.
+            return Ok(None);
         } else {
             if let Some(s) = crate::components::projection(mpn, "electrical")? {
                 projection = Some(s);

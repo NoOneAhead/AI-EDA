@@ -75,7 +75,7 @@ pub(super) fn build(c: &Circuit, old: &Value, b: &Book) -> Res<Circuit> {
     Ok(d)
 }
 
-fn part(b: &Book, mpn: &str, dt: f64) -> Res<[f64; 2]> {
+pub(super) fn part(b: &Book, mpn: &str, dt: f64) -> Res<[f64; 2]> {
     let r = &b.get(mpn)?.parameters;
     let nominal = number(r, "r_ohm")?;
     let tol = number(r, "tolerance_pct")? / 100.;
@@ -97,7 +97,14 @@ pub(super) fn screen(c: &Circuit, old: &Value, b: &Book) -> V {
     let [pull_min, pull_max] = part(b, text(f, "bias")?, dt)?;
     let [rs_min, rs_max] = part(b, text(f, "series")?, dt)?;
     let [inner, _]: [f64; 2] = parse(&f["nrst_ohm"])?;
-    let [threshold, high]: [f64; 2] = parse(&f["nrst_v"])?;
+    let (threshold, high, offset) = if profile::separate(&b.interfaces["controller"]) {
+        let [a, b]: [f64; 2] = parse(&f["nrst_low"])?;
+        let [c, d]: [f64; 2] = parse(&f["nrst_high"])?;
+        (a * lo + b, c * hi + d, 0.)
+    } else {
+        let [low, high]: [f64; 2] = parse(&f["nrst_v"])?;
+        (low, high, 2.)
+    };
     let [boot_a, boot_b]: [f64; 2] = parse(&f["boot_vih"])?;
     let [low_a, low_b]: [f64; 2] = parse(&f["boot_vil"])?;
     let [imin, imax]: [f64; 2] = parse(&f["rated_ma"])?;
@@ -116,28 +123,30 @@ pub(super) fn screen(c: &Circuit, old: &Value, b: &Book) -> V {
     let nrst_ma = 1000. * (vmax_path / (r_eq + rs_min) + leak);
     let max_ma = 1000. * vmax_path / rs_min;
     let low_v = ref_error + hi * path / (path + r_eq) + leak * path;
-    let boot_min = lo - ref_error - (lo - ref_error) * path / (path + pull_min) - leak * path;
-    let require_boot = boot_a * (hi - 2.) + boot_b;
-    let max_boot_low = low_a * (lo - 2.) + low_b;
+    // Translating both ends of the divider by -ref_error translates its
+    // result by the same amount. The historic formula only shifted VCC.
+    let boot_min = lo - ref_error - lo * path / (path + pull_min) - leak * path;
+    let prior = lo - ref_error - (lo - ref_error) * path / (path + pull_min) - leak * path;
+    let require_boot = boot_a * (hi - offset) + boot_b;
+    let max_boot_low = low_a * (lo - offset) + low_b;
+    let divided = c.interface["boot_divider"].is_object();
     let ok = lo >= vmin
         && hi <= vmax
         && amin <= tmin
         && tmax <= amax
         && min_ma >= imin
         && nrst_ma <= imax
-        && boot_ma <= imax
+        && (divided || boot_ma <= imax)
         && max_ma <= imax
         && low_v < threshold
         && lo - ref_error - leak * pull_max > high
-        && boot_min > require_boot
-        && ref_error + leak * pull_max < max_boot_low;
+        && (divided || (boot_min > require_boot && ref_error + leak * pull_max < max_boot_low));
     let legs = &c.interface["contact_legs"];
     require(
         legs.as_array().is_some_and(|rows| rows.len() == 2),
         "missing contact legs",
     )?;
-    Ok(
-        json!({"legs":legs,"conditions":f,"resistive_screen":ok,"qualified":false,
+    let mut result = json!({"legs":legs,"conditions":f,"resistive_screen":ok,"qualified":false,
  "bias_range_ohm":[pull_min,pull_max],"series_range_ohm":[rs_min,rs_max],"min_closed_ma":min_ma,
  "reset_closed_max_ma":nrst_ma,"boot_closed_max_ma":boot_ma,"initial_ma":max_ma,
  "series_peak_mw":max_ma*vmax_path,"nominal_cap_energy_uj":0.05*vmax_path*vmax_path,
@@ -145,8 +154,16 @@ pub(super) fn screen(c: &Circuit, old: &Value, b: &Book) -> V {
  "boot_threshold_high_v":require_boot,"boot_low_v":ref_error+leak*pull_max,"boot_threshold_low_v":max_boot_low,
  "reference_allowance_mv":50,"signal_allowance_ohm":1,"extra_assumed_leak_ua":1,
  "capacity_ma":(2.*vmax_path/pull_min+vmax_path/inner+2.*leak)*1000.,
- "scope":"Static DC, both switches held; 100 nF nominal reset capacitor starts at most at the upper rail plus the reference allowance. Series resistance limits ideal RC discharge. No initial current limit established for switch-side parasitic capacitance, external drivers or faults. Confirm actual contact temperature, bounce, reset pulse length and strap setup. SWD must not drive high. Internal pull model at VSS and assumed NRST leakage require independent confirmation."}),
-    )
+ "scope":"Static DC, both switches held; 100 nF nominal reset capacitor starts at most at the upper rail plus the reference allowance. Series resistance limits ideal RC discharge. No initial current limit established for switch-side parasitic capacitance, external drivers or faults. Confirm actual contact temperature, bounce, reset pulse length and strap setup. SWD must not drive high. Internal pull model at VSS and assumed NRST leakage require independent confirmation."});
+    result["boot_reference"] = json!({"model":"translated_ends","previous_high_v":prior,
+        "correction_mv":(boot_min-prior)*1e3,"idle_min_v":-ref_error-leak*pull_max,
+        "input_floor_verified":false,
+        "scope":"Common reference translation of both ends. Open strap leakage and ground offset can produce negative local voltage. A low logic level alone cannot establish the input range."});
+    if divided {
+        divider::evaluate(c, b, dt, [lo, hi], result)
+    } else {
+        Ok(result)
+    }
 }
 
 // Additional static stress; keep the original cases intact for replay.
@@ -160,16 +177,28 @@ pub(super) fn held(c: &Circuit, old: &Value, a: &Value, mut q: Value) -> V {
     let [_, series]: [f64; 2] = parse(&limit["series_range_ohm"])?;
     let (_, mcu) = owners(c, old)?;
     let reg = text(a, "regulator_id")?;
+    let supply = if a["supply_groups"].is_object() {
+        "VDD_2"
+    } else {
+        "VDD_3"
+    };
     let pins = [format!("{reg}.5"), format!("{reg}.2")];
     let vout = number(&q["conditions"]["loads"][2], "voltage_v")?;
     let vin = number(&q["conditions"]["loads"][0], "voltage_v")?;
     let mut extra = 0.;
+    let divided = &limit["boot_divider"];
+    let mut removed = 0.;
     for (j, x) in limit["legs"]
         .as_array()
         .ok_or("E_CONTACT legs")?
         .iter()
         .enumerate()
     {
+        if j == 1 && divided.is_object() {
+            removed = number(divided, "idle_ma")? * 1e-3;
+            extra += divider::hold(divided, x, &mut q["conditions"])?;
+            continue;
+        }
         let id = text(x, "series")?;
         let j0 = text(x, "common")?;
         let j1 = text(x, "rail_pin")?;
@@ -180,7 +209,7 @@ pub(super) fn held(c: &Circuit, old: &Value, a: &Value, mut q: Value) -> V {
         )?;
         let mut items = vec![(hi.to_owned(), v / bias + 1e-6)];
         if j == 0 {
-            items.push((c.ordinal(&format!("{mcu}.VDD_3"))?.to_owned(), v / inner));
+            items.push((c.ordinal(&format!("{mcu}.{supply}"))?.to_owned(), v / inner));
         }
         let amps = items.iter().map(|(_, amps)| amps).sum::<f64>();
         let mut reserve = amps.powi(2) * series;
@@ -200,7 +229,7 @@ pub(super) fn held(c: &Circuit, old: &Value, a: &Value, mut q: Value) -> V {
         }
     }
     require(
-        (extra * 1000. - number(limit, "capacity_ma")?).abs() < 1e-8,
+        ((extra + removed) * 1000. - number(limit, "capacity_ma")?).abs() < 1e-8,
         "closure current",
     )?;
     let d = (vin - vout) * extra;
@@ -216,8 +245,14 @@ pub(super) fn held(c: &Circuit, old: &Value, a: &Value, mut q: Value) -> V {
         q[k] = json!(number(&q, k)? + d);
     }
     q["id"] = json!("held_pressure");
-    q["conditions"]["basis"] = json!(
-        "Declared hot pressure plus both closed buttons; conservative continuous bias currents, internal pull assigned to VDD3. Series heat estimated at prudent current, residual high-rail source power placed on resistor and chip. Does not imply MCU operation while NRST is held."
-    );
+    let name = if supply == "VDD_3" { "VDD3" } else { supply };
+    q["conditions"]["basis"] = json!(format!(
+        "Declared hot pressure plus both closed buttons; conservative continuous bias currents, internal pull assigned to {name}. Series heat estimated at prudent current, residual high-rail source power placed on resistor and chip. Does not imply MCU operation while NRST is held."
+    ));
+    if divided.is_object() {
+        q["conditions"]["basis"] = json!(
+            "Both buttons held. The switched BOOT0 divider replaces its idle current. NRST internal pull modeled at VDD_2. BOOT0 heat uses independent resistor extremes. No live operation or transient implied."
+        );
+    }
     Ok(q)
 }

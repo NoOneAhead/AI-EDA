@@ -30,6 +30,42 @@ struct Request {
     detail: bool,
 }
 
+// SWD controllers can use a physical second boot strap or a device
+// option. The board only exposes the inputs that actually exist.
+pub(super) fn profile(id: &str) -> Res<Option<Value>> {
+    let dir = "options/controllers";
+    if !crate::catalog::root()?
+        .join(dir)
+        .join(format!("{id}.json"))
+        .is_file()
+    {
+        return Ok(None);
+    }
+    let card = read(dir, id)?;
+    let caps = read("mux_caps", id)?;
+    if card["capability_sha256"] != caps["sha256"]
+        || card["device_sha256"] != crate::catalog::load(id, false)?.digest
+        || card["boot_inputs"] != caps["boot"]
+        || card["boot_condition"].as_str().is_none_or(str::is_empty)
+        || card["boot_source"].as_str().is_none_or(str::is_empty)
+    {
+        return Err("E_MODEL controller identity or boot conditions".into());
+    }
+    Ok(Some(card))
+}
+pub(super) fn straps(id: &str) -> Res<Vec<String>> {
+    let Some(card) = profile(id)? else {
+        return Ok(vec!["BOOT0".into(), "PB2".into()]);
+    };
+    let pins = strings(&card["boot_inputs"])?;
+    if pins.first().is_none_or(|pin| pin != "BOOT0")
+        || pins.len() > 2
+        || pins.iter().collect::<BTreeSet<_>>().len() != pins.len()
+    {
+        return Err("E_MODEL controller boot inputs".into());
+    }
+    Ok(pins)
+}
 impl Request {
     fn validate(&self, p: &Part) -> Res<Value> {
         if self.op != "mcu_design"
@@ -67,7 +103,7 @@ impl Request {
         if caps["manufacturer"] != p.dev.raw["manufacturer"]
             || caps["package"] != p.dev.package
             || caps["flash_kib"] != p.dev.raw["parameters"]["flash_kib"]
-            || caps["boot"] != json!(["BOOT0", "PB2"])
+            || caps["boot"] != json!(straps(&self.mcu)?)
             || caps["sources"].as_array().is_none_or(Vec::is_empty)
         {
             return Err("E_MODEL mismatched device capabilities".into());
@@ -155,6 +191,7 @@ impl Request {
 pub(super) fn extend(h: &mut Hardware, x: &Intent, s: &Stock, p: &Part, id: &str) -> Res<()> {
     let table = read("mux", p.id())?;
     let mut used: BTreeSet<String> = strings(&table["clock"])?.into_iter().collect();
+    used.extend(straps(p.id())?);
     for a in h.notes["mux"]["selected"]
         .as_array()
         .ok_or("E_MODEL selected assignments")?
@@ -173,8 +210,7 @@ pub(super) fn extend(h: &mut Hardware, x: &Intent, s: &Stock, p: &Part, id: &str
         .iter()
         .filter_map(|a| a["pins"][0].as_str())
         .find(|&pin| {
-            pin != "PB2"
-                && !used.contains(pin)
+            !used.contains(pin)
                 && p.dev
                     .pins
                     .iter()
@@ -226,7 +262,10 @@ pub(super) fn extend(h: &mut Hardware, x: &Intent, s: &Stock, p: &Part, id: &str
 
 fn verify_ports(b: &crate::model::Board, notes: &Value, r: &Request, pull: &Part) -> Res<()> {
     if b.electrical.status() != "pass" {
-        return Err("E_ERC MCU".into());
+        return Err(format!(
+            "E_ERC MCU {}",
+            b.electrical.report(b, None)["issues"]
+        ));
     }
     let endpoint = |pin: &str, net: &str, role: Option<Role>| -> Res<()> {
         let key = b.electrical.resolve(pin);
@@ -253,7 +292,11 @@ fn verify_ports(b: &crate::model::Board, notes: &Value, r: &Request, pull: &Part
     let gpio = ext["gpio"].as_str().ok_or("E_PIN gpio")?;
     endpoint(&format!("{chip}.{gpio}"), "STATUS_N", Some(Role::Output))?;
     endpoint(&format!("{chip}.BOOT0"), "BOOT0", None)?;
-    endpoint(&format!("{chip}.PB2"), "BOOT1", Some(Role::Input))?;
+    if let Some(pin) = straps(&r.mcu)?.get(1) {
+        endpoint(&format!("{chip}.{pin}"), "BOOT1", Some(Role::Input))?;
+    } else if b.nets.contains_key("BOOT1") {
+        return Err("E_PORT unexpected BOOT1 strap".into());
+    }
     endpoint(&format!("{chip}.NRST"), "NRST", None)?;
     let boot = ext["boot"].as_str().ok_or("E_PORT switch")?;
     endpoint(&format!("{boot}.A"), "VCC", None)?;
@@ -424,7 +467,12 @@ pub(super) fn module(q: &Value) -> Res<Value> {
 fn synthesize(q: &Value, out: Option<&Path>, logic_only: bool) -> Res<Value> {
     let r: Request =
         serde_json::from_value(q.clone()).map_err(|e| format!("E_QUERY mcu_design {e}"))?;
-    let pool = Stock::load(&Value::Null)?;
+    let mut items = Vec::new();
+    if let Some(record) = profile(&r.mcu)? {
+        items.push(r.mcu.clone());
+        items.extend(strings(&record["inventory"])?);
+    }
+    let pool = Stock::with_devices(&Value::Null, &items)?;
     let caps = r.validate(pool.get(&r.mcu)?)?;
     let (pull, bus) = r.pull(&pool)?;
     let intent = r.intent()?;

@@ -210,6 +210,14 @@ def check(d):
         via = 1 / (1 / (2200 * low) + 1 / 30000)
         reset_high = 0.05 + upper * worst / (worst + via) + 1e-6 * worst
         boot_low = (lower - 0.05) * (2200 * low) / (2200 * low + worst) - 1e-6 * worst
+        if "boot_reference" in keys:
+            reference = keys["boot_reference"]
+            require(reference["model"] == "translated_ends", "boot reference model")
+            same(reference["previous_high_v"], boot_low, "prior BOOT0 model")
+            correction = -0.05 * worst / (2200 * low + worst)
+            same(reference["correction_mv"], correction * 1000, "BOOT0 reference shift")
+            same(reference["idle_min_v"], -0.05 - 1e-6 * 2200 * high, "BOOT0 floor")
+            boot_low += correction
         minimum = 1e3 * ((lower - 0.05) / (2200 * high + worst) - 1e-6)
         require(
             peak < 50

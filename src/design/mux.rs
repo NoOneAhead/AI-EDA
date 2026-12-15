@@ -108,9 +108,11 @@ fn bind(
     if stm {
         h.record("reset", template("reset")?);
         h.record("boot", template("boot")?);
-        for (pin, n) in [("BOOT0", "BOOT0"), ("PB2", "BOOT1")] {
+        let inputs = mcu_extensions::straps(p.id())?;
+        for (index, pin) in inputs.iter().enumerate() {
+            let n = if index == 0 { "BOOT0" } else { "BOOT1" };
             h.wire(&id, pin, n);
-            if pin == "PB2" {
+            if index > 0 {
                 h.role(&id, pin, "input")
             }
             h.passive(s.exact("R", 10000., x.rail)?, n, "GND", "interfaces.boot")?;
@@ -236,6 +238,9 @@ fn bind(
         assigned.push(json!({"interface":slot.id,"unit":option["unit"],"firmware":option["config"],"assignments":mapping,"header":header,"alternatives":slot.options}))
     }
     h.notes["mux"] = json!({"mpn":p.id(),"controller":id,"selected":assigned,"revision":t["revision"],"sha256":t["sha256"],"source":t["source"],"estimate_mm":estimate,"method":"Manhattan from central unrotated package to requested header origins"});
+    if stm && let Some(profile) = mcu_extensions::profile(p.id())? {
+        h.notes["mux"]["controller_profile"] = profile;
+    }
     if pull_ohm.is_some() {
         super::mcu_extensions::extend(&mut h, x, s, p, &id)?;
     }
@@ -271,13 +276,18 @@ fn alternatives(
         return Err("E_UNSUPPORTED boot mode".into());
     }
     let mut used: BTreeSet<_> = strings(&a["reserved"])?.into_iter().collect();
+    let straps = if t["debug"] == "SWD" {
+        mcu_extensions::straps(p.id())?
+    } else {
+        Vec::new()
+    };
     for pin in &used {
         if !p
             .dev
             .pins
             .iter()
             .any(|(n, r)| n == pin && matches!(r, Role::Gpio | Role::Io))
-            || pin == "PB2"
+            || straps.contains(pin)
             || pin == "NRST"
             || a["clock"] == "8MHz" && strings(&t["clock"])?.contains(pin)
         {

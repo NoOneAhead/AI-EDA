@@ -3,19 +3,24 @@
 from pathlib import Path
 import argparse
 from time import perf_counter
-from common_024 import read, save, sha, run, EXE
+from hashlib import sha256
+from common_024 import read, save, sha, run, EXE, enc
 
 
-def audit(package, exe, root):
+def audit(package, exe, root, *, bind=None):
     if root.exists() or not __debug__:
         raise ValueError("fresh directory required")
     r = read(package / "receipt.json")
     d = read(package / "design.json")
     t = read(package / "source.json")
-    (trial,) = [
-        i for i in r["earlier_attempts"] if i.get("ok") and i.get("stage") == "copper"
+    digest = sha256(enc(d["routes"])).hexdigest()
+    (chosen,) = [
+        item
+        for trial in r["earlier_attempts"]
+        if trial.get("ok") and trial["stage"] == "copper" and trial["revision"] == d["key"]
+        for item in trial["trials"]
+        if item["ok"] and item["route_sha256"] == digest
     ]
-    (chosen,) = [i for i in trial["trials"] if i["ok"]]
     assert d["key"] == r["board"] == t["key"] and d["routes"] == t["routes"]
     assert sha(package / "design.json") == r["entries"]["design.json"]
     stress = max(
@@ -24,6 +29,7 @@ def audit(package, exe, root):
     assert [q["conditions"] for q in t["physical"]["cases"]] == [
         q["conditions"] for q in d["physical"]["cases"]
     ]
+    assert chosen["stress"] == stress["id"]
     c = stress["conditions"]
     results = []
     root.mkdir(parents=True)
@@ -45,6 +51,8 @@ def audit(package, exe, root):
         q = dict(
             op="rail_audit", board=d["board"], routes=d["routes"], conditions=conditions
         )
+        if bind is not None:
+            q = bind(q)
         start = perf_counter()
         v = run(q, exe=exe, strict=False)
         dt = perf_counter() - start
@@ -81,6 +89,7 @@ def audit(package, exe, root):
             engine=sha(exe),
             revision=r["revision"],
             case=stress["id"],
+            routes_sha256=digest,
             design=sha(package / "design.json"),
             basis=c,
             qualified=False,

@@ -1,0 +1,61 @@
+{
+  "conditional": true,
+  "guaranteed": false,
+  "measured": false,
+  "load_pf": [
+    18.217840269,
+    18.390340992
+  ],
+  "frequency_enclosure_hz": [
+    7910000,
+    8001000
+  ],
+  "copper_and_motional_loss_ohm": 100.07045307656495,
+  "board_upper_pf": 2.17446,
+  "extra_pf": 0.0,
+  "mutual_upper_pf": 2.17446,
+  "anchor_pf": 10.0,
+  "gm_ms": [
+    10.0,
+    20.0
+  ],
+  "assumed_feedback_lower_ohm": 200000,
+  "ratio_lower_floor": 4.843639106,
+  "strict_ratio_target": 5,
+  "sufficient_in_assumed_box": false,
+  "independently_varied_limits": {
+    "total_mutual_pf_at_selected_gm": 2.066629,
+    "gm_ms_at_selected_mutual": 19.126
+  },
+  "kcl_crosscheck": {
+    "points": 576,
+    "lowest_sample": 4.930831978346668
+  },
+  "exclusions": [
+    "outside named material and geometry cases",
+    "package and installed coupling beyond assumed range",
+    "silicon gm ceiling or feedback floor guarantee",
+    "active loop frequency, nonlinear drive and actual startup"
+  ],
+  "schema": "D-clock/continuous/1",
+  "revision": "5a4a39aa4c5cbbdb3f651b68b894a503e4fdc55dd4f6484e92c5bdd4087e1d01",
+  "routes_sha256": "34ba8ccef63db7c625c3f86c58ae3c96367233b8d935a27cee0d355933e35b2b",
+  "input_sha256": "c4cb47ca3ad32f815d239c3f11ead869f433d9fabe95bfc082fda944db8b4803",
+  "result_sha256": "b688127e6858f7b2b79e52ef5da87b87292dfbd1aa49aec6619872d862f97b96",
+  "continuous_sha256": "7e9e3579fd8c053e1284d88a456296157042b6e83986b50fd2b139703bf93aa4",
+  "verify_sha256": "c72bf019176d39a86efc4daa2c6758d768febe139429d7d00f70d89d4d28368c",
+  "energy_discrepancy_pf": 4.440892098500626e-16,
+  "trials": 2174340,
+  "rejected": [
+    "over_anchor",
+    "negative_extra",
+    "gm_reversed",
+    "feedback",
+    "resonance_overlap",
+    "mismatch_input",
+    "mismatch_revision",
+    "false_claim",
+    "energy",
+    "grid"
+  ]
+}

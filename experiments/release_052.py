@@ -132,12 +132,13 @@ def field():
     controller()
 
 
-def gate(version="0.52.0"):
+def gate(version="0.52.0", *, project=None, checker=contract_052.audit):
+    project = PROJECT if project is None else project
     prev.gate(version)
     v = read(OUT / "validation.json")
     assert v["engine"] == sha(EXE)
-    report = read(PROJECT / "contract.json")
-    live = contract_052.audit(PROJECT, read(PROJECT / "inputs.json"))
+    report = read(project / "contract.json")
+    live = checker(project, read(project / "inputs.json"))
     assert all(
         live[k] == report[k]
         for k in (
@@ -153,7 +154,7 @@ def gate(version="0.52.0"):
     assert (
         report["engine"] == v["engine"]
         and report["revision"]
-        == read(PROJECT / "cold/initial/package/receipt.json")["revision"]
+        == read(project / "cold/initial/package/receipt.json")["revision"]
     )
     assert len(report["rejections"]) >= 10
     assert all(
@@ -173,7 +174,7 @@ def gate(version="0.52.0"):
             "regressions",
         ]
     }
-    public = public_matrix_052.report(OUT, PROJECT, v["engine"])
+    public = public_matrix_052.report(OUT, project, v["engine"])
     assert public["original"] == v["engineering"]
     save(OUT / "current_public.json", public)
     v["files"]["results/current_public.json"] = sha(OUT / "current_public.json")
@@ -194,7 +195,7 @@ def gate(version="0.52.0"):
     phase = read(OUT / "tree52/summary.json")
     assert phase["identical"] == 19 and len(phase["cases"]) == 20
     v["power_tree"] = dict(cases=len(phase["cases"]), unchanged=phase["identical"])
-    for folder in (TRANSFER, PROJECT, OUT / "coupon52", OUT / "tree52"):
+    for folder in (TRANSFER, project, OUT / "coupon52", OUT / "tree52"):
         for f in sorted(folder.rglob("*")):
             if f.is_file():
                 v["files"][f.relative_to(ROOT).as_posix()] = sha(f)

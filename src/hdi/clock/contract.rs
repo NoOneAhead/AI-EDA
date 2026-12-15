@@ -3,6 +3,7 @@
 use super::*;
 mod divider;
 mod network;
+mod synchronized;
 
 #[derive(Deserialize)]
 struct Limits {
@@ -99,16 +100,18 @@ impl Screen<'_> {
         let f = &self.book.interfaces;
         let u = part(self.b, text(&f["controller"], "mpn")?)?;
         let [scl, sda]: [String; 2] = parse(&self.c.i2c["pins"])?;
+        let timed = f.get("synchronized").is_some();
         let names = match (scl.as_str(), sda.as_str()) {
             ("42", "43") => ["PB6", "PB7"],
             ("45", "46") => ["PB8", "PB9"],
             ("21", "22") => ["PB10", "PB11"],
+            ("26", "27") if timed => ["PB13", "PB14"],
             _ => return Err("E_HSE unverified bus pins".into()),
         };
         let pkg = u.package.as_ref().ok_or("E_HSE missing controller")?;
         for (n, name) in [
-            ("5", "PD0"),
-            ("6", "PD1"),
+            ("5", if timed { "PF0" } else { "PD0" }),
+            ("6", if timed { "PF1" } else { "PD1" }),
             ("24", "VDD_1"),
             (&scl, names[0]),
             (&sda, names[1]),
@@ -153,24 +156,67 @@ impl Screen<'_> {
         });
         let &(best, selected) = options.first().ok_or("E_HSE empty crystals")?;
         let candidate = self.variant(base, selected)?;
-        let clocks = divider::search(
-            &k,
-            best,
-            bus.rise,
-            bus.fall,
-            self.c.profile,
-            self.req.detail,
-        )?;
+        let timed = self.book.interfaces.get("synchronized").is_some();
+        let clocks = if timed {
+            synchronized::search(&bus, &k, best, self.req.detail)?
+        } else {
+            divider::search(
+                &k,
+                best,
+                bus.rise,
+                bus.fall,
+                self.c.profile,
+                self.req.detail,
+            )?
+        };
         let mut summary = json!({"crystal":selected,"positive_ppm":best,"rise_ns":bus.rise,
             "rise_result":bus.value["status"],"nominal_trees":clocks["nominal_exact"],
             "strict_matches":clocks["strict_qualified_dividers"],"max_rate_headroom_hz":clocks["margin_hz"],
             "scope":"conditional fixed ratios","qualification":false});
+        if timed {
+            let current = ppm(self.c.crystal)?;
+            let installed = if current == best {
+                None
+            } else {
+                Some(synchronized::search(&bus, &k, current, false)?)
+            };
+            summary["installed_bus"] = synchronized::installed(
+                installed.as_ref().unwrap_or(&clocks),
+                self.c.profile,
+                &bus,
+                current,
+            )?;
+            summary["scope"] = clocks["scope"].clone();
+            summary["clock_tree"] = clocks.clone();
+        }
         if self.req.detail {
             summary["candidate"] = candidate;
             summary["limits"] = cfg.clone();
             summary["limits"]["nominal_pullup"] = self.c.profile["pull_ohm"].clone();
             summary["electrical"] = bus.value;
             summary["clock_tree"] = clocks;
+            if timed {
+                summary["crystals"] = json!(
+                    options
+                        .iter()
+                        .map(|(span, name)| json!({"mpn":name,
+                    "unchanged":parent.mpn==**name,"positive_ppm":span,
+                    "fast_hse_hz":f64::from(k.hse_hz)*(1.+span*1e-6)}))
+                        .collect::<Vec<_>>()
+                );
+                summary["not_verified"] = json!([
+                    "mounted_load_and_frequency",
+                    "startup_and_drive",
+                    "physical_400khz_service",
+                    "absolute_tick_error",
+                    "remote_endpoint",
+                    "external_endpoint_leakage",
+                    "actual_fall_and_filter",
+                    "protocol_timing",
+                    "hardware"
+                ]);
+                return Ok(summary);
+            }
             summary["crystals"] = json!(
                 options
                     .iter()

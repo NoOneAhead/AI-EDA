@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "mpn": "C1005X7R1H103K050BB",
+  "manufacturer": "TDK",
+  "revision": "1.0.0",
+  "package": "C0402",
+  "geometry": "chip(0.8mm,0.4mm,0.6mm,1.06mm,0.56mm)",
+  "pins": [
+    {
+      "number": 1,
+      "name": "A",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "B",
+      "role": "passive"
+    }
+  ],
+  "parameters": {
+    "value": "10nF"
+  },
+  "recommended": [
+    "Nominal capacitance only, bias, aging, loaded ESR and application ripple unchecked."
+  ],
+  "constraints": {},
+  "sources": [
+    "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C1005X7R1H103K050BB Exact MPN: Size, recommended land PA/PB/PC, electrical characteristics."
+  ]
+}

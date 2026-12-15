@@ -27,7 +27,7 @@ impl Meter {
 
 // For a staircase we admit either 45-degree bend orientation, then orthogonal
 // bends. Each tested path consumes one unit, as does each tested drill site.
-fn paths(p: Pt, q: Pt, l: usize) -> Vec<Vec<Line>> {
+pub(in crate::hdi) fn paths(p: Pt, q: Pt, l: usize) -> Vec<Vec<Line>> {
     if p == q {
         return vec![];
     }

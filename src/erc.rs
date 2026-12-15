@@ -228,7 +228,7 @@ pub fn analyze(
             p.id == owner
                 && matches!(
                     p.kind.as_str(),
-                    "R0805" | "C0805" | "R0603" | "C0603" | "C1206" | "C1210"
+                    "R0805" | "C0402" | "C0805" | "R0603" | "C0603" | "C1206" | "C1210"
                 )
         }) {
             return Err(format!("E_ROLE passive component {id}"));
@@ -306,7 +306,7 @@ pub fn analyze(
     for p in &b.parts {
         if !matches!(
             p.kind.as_str(),
-            "R0805" | "C0805" | "R0603" | "C0603" | "C1206" | "C1210"
+            "R0805" | "C0402" | "C0805" | "R0603" | "C0603" | "C1206" | "C1210"
         ) {
             continue;
         }
@@ -327,8 +327,10 @@ pub fn analyze(
                 } else if returns.contains(&rail.net) || outputs.contains(rail.net.as_str()) {
                     bias.insert(other.net.clone());
                 }
-            } else if matches!(p.kind.as_str(), "C0805" | "C0603" | "C1206" | "C1210")
-                && (supplies.contains_key(&rail.net) || cap_outputs.contains(&rail.net))
+            } else if matches!(
+                p.kind.as_str(),
+                "C0402" | "C0805" | "C0603" | "C1206" | "C1210"
+            ) && (supplies.contains_key(&rail.net) || cap_outputs.contains(&rail.net))
                 && returns.contains(&other.net)
             {
                 caps.push((rail, other, &p.value));

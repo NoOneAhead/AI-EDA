@@ -41,12 +41,35 @@ pub(super) fn build(c: &Circuit, old: &Value, x: &Value, control_ma: f64, iq_ua:
             .collect::<Res<Vec<_>>>()
     };
     let ground = chip(&["VSSA", "VSS_1", "VSS_2", "VSS_3"])?;
+    let groups = &x["supply_groups"];
+    let pins = [
+        "VDDA",
+        "VDD_1",
+        "VDD_2",
+        if groups.is_object() {
+            "VDDIO2"
+        } else {
+            "VDD_3"
+        },
+    ];
+    let mut controller_return = ground.clone();
+    let basis = if groups.is_object() {
+        for row in groups["outputs"].as_array().ok_or("E_SUPPLY outputs")? {
+            let p = text(row, "return")?.to_owned();
+            if !controller_return.contains(&p) {
+                controller_return.push(p);
+            }
+        }
+        "IVDD stress or declared demand shared across VDDA, VDD and VDDIO2. Relaxed envelope includes header returns for sourced IO without double-counting current. Individual pad and IO stress limits do not authorize these extreme splits. Backup standby, leakage and sequencing separate."
+    } else {
+        "IVDD stress or declared demand shared across the main supply pads. No package shorts. Backup domain fed internally with VDD present."
+    };
     add(
         "controller",
-        chip(&["VDDA", "VDD_1", "VDD_2", "VDD_3"])?,
-        ground.clone(),
+        chip(&pins)?,
+        controller_return,
         control_ma,
-        "IVDD stress or declared demand shared across the main supply pads. No package shorts. Backup domain fed internally with VDD present.",
+        basis,
     )?;
     let mut ext = vec![];
     let mut ret = vec![];
@@ -110,7 +133,8 @@ pub(super) fn build(c: &Circuit, old: &Value, x: &Value, control_ma: f64, iq_ua:
     let boot = sink(if switched { "BOOT0_SW" } else { "BOOT0" }, &|id| {
         c.a.bom[id].starts_with("B3U")
     })?;
-    let loads = sink("VCC", &|id| is_r(id) && Some(id) != held)?
+    let top = c.interface["boot_divider"]["top"].as_str();
+    let loads = sink("VCC", &|id| is_r(id) && Some(id) != held && Some(id) != top)?
         .into_iter()
         .filter(|pin| !reset.contains(pin))
         .collect::<Vec<_>>();
@@ -142,8 +166,11 @@ pub(super) fn build(c: &Circuit, old: &Value, x: &Value, control_ma: f64, iq_ua:
         })
         .collect::<Res<Vec<_>>>()?;
     let mut feeds = [boot, reset].concat();
+    if let Some(id) = top {
+        feeds.push(format!("{id}.1"));
+    }
     if switched {
-        feeds.extend(chip(&["VDDA", "VDD_1", "VDD_2", "VDD_3"])?);
+        feeds.extend(chip(&pins)?);
     }
     add(
         "buttons",

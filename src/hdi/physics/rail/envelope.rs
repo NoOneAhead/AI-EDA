@@ -310,6 +310,93 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
     Ok(out)
 }
 
+// Solve the adjoint voltage differences once per ordered pair, independent
+// of the number of current patterns. Only same-net differences are meaningful.
+pub(in crate::hdi) fn differences(
+    b: &Board,
+    runs: &[Run],
+    net: &str,
+    pairs: &Set<PairKey>,
+    cases: &[Value],
+    pitch: i32,
+) -> V {
+    require(
+        (100..=1500).contains(&pitch)
+            && pitch % 4 == 0
+            && pitch / 4 >= 40
+            && b.d.size.0 % pitch == 0
+            && b.d.size.1 % pitch == 0
+            && (1..=16).contains(&pairs.len())
+            && (1..=32).contains(&cases.len()),
+        "difference mesh or port budget",
+    )?;
+    let mut m = Mesh {
+        nx: (b.d.size.0 / pitch) as usize,
+        ny: (b.d.size.1 / pitch) as usize,
+        pitch,
+        refine: 4,
+    };
+    let count = m.nx * m.ny * b.n();
+    require(
+        count <= 300000 && b.verify(runs)?.is_empty(),
+        "ordered port geometry",
+    )?;
+    let g = match Net::assemble(b, runs, net, &m) {
+        Ok(g) => g,
+        Err(e)
+            if e == "E_HDI unresolved refined plane contact"
+                && pitch % 5 == 0
+                && pitch / 5 >= 40 =>
+        {
+            m.refine = 5;
+            Net::assemble(b, runs, net, &m)?
+        }
+        Err(e) => return Err(e),
+    };
+    require(
+        pairs
+            .iter()
+            .all(|(a, z)| a != z && g.ports.contains_key(a) && g.ports.contains_key(z)),
+        "unrelated ports",
+    )?;
+    let response = solve(&g, pairs, &vec![75.; count], false)?;
+    let mut records = vec![];
+    let mut least = f64::INFINITY;
+    for row in cases {
+        let c: Case = parse(&row["conditions"])?;
+        require((1..=64).contains(&c.loads.len()), "ordered load count")?;
+        for ((a, z), v) in &response.table {
+            let mut voltage = 0.;
+            let mut current = 0.;
+            for load in &c.loads {
+                require((0.0..=100.).contains(&load.amps), "ordered load magnitude")?;
+                for j in 0..2 {
+                    let i = v.get(&load.source[j]);
+                    let k = v.get(&load.sink[j]);
+                    match (i, k) {
+                        (Some(&i), Some(&k)) => {
+                            current += load.amps;
+                            voltage += load.amps * (i - k) * if j == 0 { 1. } else { -1. };
+                        }
+                        (None, None) => (),
+                        _ => return Err("E_HDI unrelated load endpoints".into()),
+                    }
+                }
+            }
+            require(
+                voltage.is_finite() && current > 0.,
+                "ordered port excitation",
+            )?;
+            least = least.min(voltage);
+            records.push(json!({"case":row["id"],"higher":a,"lower":z,"margin_uv":voltage*1e6}));
+        }
+    }
+    Ok(
+        json!({"rows":records,"minimum_uv":least*1e6,"net":net,"pitch_um":pitch,
+        "refinement":m.refine,"copper_c":75.,"solver":response.evidence}),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

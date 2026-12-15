@@ -1,0 +1,380 @@
+{
+  "format": 1,
+  "mpn": "STM32F072C8T6",
+  "manufacturer": "STMicroelectronics",
+  "revision": "1.0.0",
+  "package": "LQFP48_7",
+  "geometry": "lqfp(48,0.50mm,8.50mm,1.20mm,0.30mm)",
+  "pins": [
+    {
+      "number": 1,
+      "name": "VBAT",
+      "role": "power_in"
+    },
+    {
+      "number": 2,
+      "name": "PC13",
+      "role": "gpio"
+    },
+    {
+      "number": 3,
+      "name": "PC14",
+      "role": "gpio"
+    },
+    {
+      "number": 4,
+      "name": "PC15",
+      "role": "gpio"
+    },
+    {
+      "number": 5,
+      "name": "PF0",
+      "role": "io"
+    },
+    {
+      "number": 6,
+      "name": "PF1",
+      "role": "io"
+    },
+    {
+      "number": 7,
+      "name": "NRST",
+      "role": "io"
+    },
+    {
+      "number": 8,
+      "name": "VSSA",
+      "role": "ground_in"
+    },
+    {
+      "number": 9,
+      "name": "VDDA",
+      "role": "power_in"
+    },
+    {
+      "number": 10,
+      "name": "PA0",
+      "role": "gpio"
+    },
+    {
+      "number": 11,
+      "name": "PA1",
+      "role": "gpio"
+    },
+    {
+      "number": 12,
+      "name": "PA2",
+      "role": "gpio"
+    },
+    {
+      "number": 13,
+      "name": "PA3",
+      "role": "gpio"
+    },
+    {
+      "number": 14,
+      "name": "PA4",
+      "role": "gpio"
+    },
+    {
+      "number": 15,
+      "name": "PA5",
+      "role": "gpio"
+    },
+    {
+      "number": 16,
+      "name": "PA6",
+      "role": "gpio"
+    },
+    {
+      "number": 17,
+      "name": "PA7",
+      "role": "gpio"
+    },
+    {
+      "number": 18,
+      "name": "PB0",
+      "role": "gpio"
+    },
+    {
+      "number": 19,
+      "name": "PB1",
+      "role": "gpio"
+    },
+    {
+      "number": 20,
+      "name": "PB2",
+      "role": "gpio"
+    },
+    {
+      "number": 21,
+      "name": "PB10",
+      "role": "gpio"
+    },
+    {
+      "number": 22,
+      "name": "PB11",
+      "role": "gpio"
+    },
+    {
+      "number": 23,
+      "name": "VSS_1",
+      "role": "ground_in"
+    },
+    {
+      "number": 24,
+      "name": "VDD_1",
+      "role": "power_in"
+    },
+    {
+      "number": 25,
+      "name": "PB12",
+      "role": "gpio"
+    },
+    {
+      "number": 26,
+      "name": "PB13",
+      "role": "gpio"
+    },
+    {
+      "number": 27,
+      "name": "PB14",
+      "role": "gpio"
+    },
+    {
+      "number": 28,
+      "name": "PB15",
+      "role": "gpio"
+    },
+    {
+      "number": 29,
+      "name": "PA8",
+      "role": "gpio"
+    },
+    {
+      "number": 30,
+      "name": "PA9",
+      "role": "gpio"
+    },
+    {
+      "number": 31,
+      "name": "PA10",
+      "role": "gpio"
+    },
+    {
+      "number": 32,
+      "name": "PA11",
+      "role": "gpio"
+    },
+    {
+      "number": 33,
+      "name": "PA12",
+      "role": "gpio"
+    },
+    {
+      "number": 34,
+      "name": "PA13",
+      "role": "gpio"
+    },
+    {
+      "number": 35,
+      "name": "VSS_2",
+      "role": "ground_in"
+    },
+    {
+      "number": 36,
+      "name": "VDDIO2",
+      "role": "power_in"
+    },
+    {
+      "number": 37,
+      "name": "PA14",
+      "role": "gpio"
+    },
+    {
+      "number": 38,
+      "name": "PA15",
+      "role": "gpio"
+    },
+    {
+      "number": 39,
+      "name": "PB3",
+      "role": "gpio"
+    },
+    {
+      "number": 40,
+      "name": "PB4",
+      "role": "gpio"
+    },
+    {
+      "number": 41,
+      "name": "PB5",
+      "role": "gpio"
+    },
+    {
+      "number": 42,
+      "name": "PB6",
+      "role": "gpio"
+    },
+    {
+      "number": 43,
+      "name": "PB7",
+      "role": "gpio"
+    },
+    {
+      "number": 44,
+      "name": "BOOT0",
+      "role": "input"
+    },
+    {
+      "number": 45,
+      "name": "PB8",
+      "role": "gpio"
+    },
+    {
+      "number": 46,
+      "name": "PB9",
+      "role": "gpio"
+    },
+    {
+      "number": 47,
+      "name": "VSS_3",
+      "role": "ground_in"
+    },
+    {
+      "number": 48,
+      "name": "VDD_2",
+      "role": "power_in"
+    }
+  ],
+  "supply_mv": [
+    2000,
+    3600
+  ],
+  "functions": {
+    "PF0": "OSC_IN",
+    "PF1": "OSC_OUT",
+    "PC14": "OSC32_IN",
+    "PC15": "OSC32_OUT",
+    "PA13": "SWDIO",
+    "PA14": "SWCLK",
+    "PA9": "USART1_TX",
+    "PA10": "USART1_RX",
+    "PA2": "USART2_TX",
+    "PA3": "USART2_RX",
+    "PB10": "I2C2_SCL",
+    "PB11": "I2C2_SDA",
+    "PB6": "I2C1_SCL",
+    "PB7": "I2C1_SDA"
+  },
+  "parameters": {
+    "hse_mhz": [
+      4,
+      32
+    ],
+    "flash_kib": 64,
+    "sram_kib": 16,
+    "core_max_mhz": 48
+  },
+  "recommended": [
+    "Single supply without battery. VDDA must precede or coincide with VDD and always remain at least VDD. VDDIO2 cannot precede valid VDD.",
+    "DS9826 Fig13 is generic. LQFP48 has two VDD and one VDDIO2. The third VDD 100nF is counted as an additional part at VDD_2, not a third pin. Local placement limits are engineering assumptions.",
+    "BOOT0 selects normal boot when low. For BOOT0 high, nBOOT1 selects system memory (1) or SRAM (0). PB2 has no BOOT1 role."
+  ],
+  "constraints": {
+    "bypass": [
+      {
+        "pin": "VDD_1",
+        "return": "VSS_1",
+        "value": "100nF",
+        "center_um": 3000,
+        "trace_um": 4000
+      },
+      {
+        "pin": "VDD_2",
+        "return": "VSS_3",
+        "value": "100nF",
+        "center_um": 3000,
+        "trace_um": 4000
+      },
+      {
+        "pin": "VDD_2",
+        "return": "VSS_3",
+        "value": "100nF",
+        "center_um": 3000,
+        "trace_um": 4000
+      },
+      {
+        "pin": "VDD_2",
+        "return": "VSS_3",
+        "value": "4.7uF",
+        "center_um": 3000,
+        "trace_um": 4000
+      },
+      {
+        "pin": "VDDIO2",
+        "return": "VSS_2",
+        "value": "100nF",
+        "center_um": 3000,
+        "trace_um": 4000
+      },
+      {
+        "pin": "VDDIO2",
+        "return": "VSS_2",
+        "value": "4.7uF",
+        "center_um": 3000,
+        "trace_um": 4000
+      },
+      {
+        "pin": "VDDA",
+        "return": "VSSA",
+        "value": "10nF",
+        "center_um": 3000,
+        "trace_um": 4000
+      },
+      {
+        "pin": "VDDA",
+        "return": "VSSA",
+        "value": "1uF",
+        "center_um": 3000,
+        "trace_um": 4000
+      }
+    ],
+    "tie": [
+      [
+        "VDD_2",
+        "VDD_1"
+      ],
+      [
+        "VDDIO2",
+        "VDD_1"
+      ],
+      [
+        "VDDA",
+        "VDD_1"
+      ],
+      [
+        "VBAT",
+        "VDD_1"
+      ],
+      [
+        "VSS_2",
+        "VSS_1"
+      ],
+      [
+        "VSS_3",
+        "VSS_1"
+      ],
+      [
+        "VSSA",
+        "VSS_1"
+      ]
+    ]
+  },
+  "sources": [
+    "DS9826 Rev 6, T2, §3.5.1, Fig8 p34, T14–16 pp36–45, Fig13 p49, T22–25, T29–30, T39, T45, T53–56, §6.3.22, T67, T78 Fig50 p116, §8 p124 https://www.st.com/resource/en/datasheet/stm32f072c8.pdf",
+    "RM0091 Rev 10, T3 p54, RCC pp98–114, T86 and Fig218, T89, §26.4 pp635–640 and 653–655, T93–95 pp665–666, pp685,691 https://www.st.com/resource/en/reference_manual/rm0091-stm32f0x1stm32f0x2stm32f0x8-advanced-armbased-32bit-mcus-stmicroelectronics.pdf",
+    "AN4235 Rev 2, pp8–12 https://www.st.com/resource/en/application_note/an4235-i2c-timing-configuration-tool-for-stm32f3xxxx-and-stm32f0xxxx-microcontrollers-stmicroelectronics.pdf",
+    "ES0223 Rev 6, §§2.2.1, 2.11.7–12 https://www.st.com/resource/en/errata_sheet/dm00096495-stm32f072x8xb-device-errata-stmicroelectronics.pdf"
+  ]
+}

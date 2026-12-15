@@ -4,6 +4,7 @@ use super::*;
 use assembly::{Book, Record, number, text};
 mod area;
 mod contract;
+mod feedback;
 mod model;
 
 #[derive(Deserialize, Serialize)]
@@ -235,7 +236,10 @@ fn circuit<'a>(b: &'a Board, book: &'a Book) -> Res<Circuit<'a>> {
             "clock pullup land or catalog provenance",
         )?;
     }
-    let i2c = json!({"pins":[scl,sda],"pullups":[x.id,z.id],"nets":[u.bind[scl],u.bind[sda]],"profile":profile});
+    let mut i2c = json!({"pins":[scl,sda],"pullups":[x.id,z.id],"nets":[u.bind[scl],u.bind[sda]],"profile":profile});
+    if f.get("synchronized").is_some() {
+        i2c["binding"] = feedback::bus(f, [scl, sda])?;
+    }
     Ok(Circuit {
         caps,
         nets,
@@ -299,6 +303,7 @@ pub(super) fn run(q: &Value) -> V {
     fabrication::terminals(&req.design["schematic"], &b)?;
     let mut book = Book::read("hse", "HseParts/1")?;
     let mut base = Book::read("mcu_carrier", "MCUCarrierParts/1")?;
+    let timed = feedback::prepare(&b, &mut book, &mut base)?;
     let mcu = &base.interfaces["mcu"];
     require(
         mcu["mpn"] == book.interfaces["controller"]["mpn"],
@@ -346,9 +351,9 @@ pub(super) fn run(q: &Value) -> V {
     let candidate = branch(&req, &b, &runs, &circuit, &best.mpn, &book, &lib)?;
     let mut report = json!({"op":"clock_margin","ok":true,"status":"conditional","qualified":false,"measured":false,
          "parent":b.key,"routes_sha256":hash(&req.design["routes"].to_string()),"candidate_key":candidate["key"],"changed":!best.unchanged,"current":old.summary(),"selected":best.summary(),
-         "drive":model.drive(),"startup_at_rated_load":model.startup(),"bus":model.timing(circuit.profile)?,
+         "drive":model.drive(),"startup_at_rated_load":model.startup(),"bus":if timed{Value::Null}else{model.timing(circuit.profile)?},
          "unknown":["actual_stray","mounted_frequency","motional_parameters","start_time","crystal_current","bus_edges","filter_delay","junction","manufacturing"]});
-    if req.contract {
+    if req.contract || timed {
         let screen = contract::Screen {
             req: &req,
             b: &b,
@@ -359,6 +364,23 @@ pub(super) fn run(q: &Value) -> V {
             trials: &trials,
         };
         report["contract"] = screen.assess(&candidate)?;
+        if timed {
+            report["bus"] = report["contract"]["installed_bus"].take();
+            report["contract"]
+                .as_object_mut()
+                .ok_or("E_TIMING summary")?
+                .remove("installed_bus");
+            report["unknown"] = json!([
+                "mounted_load_and_frequency",
+                "startup_and_drive",
+                "actual_fall_and_filter",
+                "physical_400khz_service",
+                "absolute_tick_error",
+                "remote_endpoint",
+                "protocol_timing",
+                "hardware"
+            ]);
+        }
     }
     if req.detail {
         report["candidate"] = candidate;

@@ -171,14 +171,7 @@ def route_binding(d, source, idx, signal, clock_input, stress):
     return digest
 
 
-def audit(root, manifest):
-    inputs = {}
-
-    def proof(k):
-        file = root / manifest[k]
-        inputs[k] = sha(file)
-        return read(file)
-
+def prepare(root, manifest, proof):
     public = read("examples/acceptance/public.json")
     cold = proof("cold")
     exe = cold["engine"]
@@ -224,6 +217,18 @@ def audit(root, manifest):
     stats = partition(d)
     draw = drawing(pkg)
     need(all(stats[k] == draw[k] for k in ("parts", "pins")), "schematic census")
+    return cold, exe, q, pkg, idx, key, revision, d, src, stats
+
+
+def audit(root, manifest):
+    inputs = {}
+
+    def proof(k):
+        file = root / manifest[k]
+        inputs[k] = sha(file)
+        return read(file)
+
+    cold, exe, q, pkg, idx, key, revision, d, src, stats = prepare(root, manifest, proof)
     fab = proof("fabrication")
     erc = proof("electrical")
     supply = proof("supply")

@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "mpn": "C2012X7R1E475K125AB",
+  "manufacturer": "TDK",
+  "revision": "1.0.0",
+  "package": "C0805",
+  "geometry": "chip(2mm,0.9mm,1.2mm,2.2mm,1.46mm)",
+  "pins": [
+    {
+      "number": 1,
+      "name": "A",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "B",
+      "role": "passive"
+    }
+  ],
+  "parameters": {
+    "value": "4.7uF"
+  },
+  "recommended": [
+    "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval."
+  ],
+  "constraints": {},
+  "sources": [
+    "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1E475K125AB Dimensions, reflow PA/PB/PC and electrical characteristics. Commercial X7R."
+  ]
+}

@@ -1,0 +1,1092 @@
+{
+  "original": {
+    "mpn": "STM32F072C8T6",
+    "controller": "U2",
+    "supply": "VCC",
+    "return_net": "GND",
+    "oscillator": [
+      "OSCIN",
+      "OSCOUT"
+    ],
+    "crystal": "Y1",
+    "caps": [
+      "C12",
+      "C13"
+    ],
+    "pulls": [
+      "R3",
+      "R4"
+    ],
+    "mux": {
+      "unit": "I2C2",
+      "config": "AF1",
+      "pins": [
+        "PB10",
+        "PB11"
+      ]
+    },
+    "kernel": "PCLK",
+    "gm_ratio": 15.831434944115282,
+    "model": "synchronized",
+    "physical_rate_confirmed": false,
+    "bound_if_settled_hz": 393195.9151282538,
+    "minimum_large_signal_gain": null
+  },
+  "external_scl": [
+    {
+      "stress": 0,
+      "external_hz": 400000,
+      "mode": "addressed_7bit",
+      "nostretch": true,
+      "period_ns": 2500.0,
+      "fall_ceiling_ns": 300,
+      "delay_fields_shared": true,
+      "scl_low_interval_ns": [
+        1300.0,
+        1379.5493135640122
+      ],
+      "scl_high_at_min_low_ns": 679.5493135640122,
+      "cycle_slack_ns": 79.54931356401221,
+      "data_ack_valid_latest_ns": 675.0206261344374,
+      "margins_ns": {
+        "kernel_low": 1112.4896869327813,
+        "kernel_high": 568.7482811554636,
+        "apb": 3302.081614488797,
+        "remote_setup_vs_tick": 68.74828115546356,
+        "tx_setup_no_stretch": 524.9793738655626,
+        "data_delay_hold": 43.731094789786596,
+        "data_delay_valid": 224.9793738655626,
+        "programmed_setup": 37.4759388233648,
+        "spike": 12.496562689052112
+      },
+      "window_in_model": true,
+      "peer_verified": false,
+      "guaranteed_hz": null
+    },
+    {
+      "stress": 0.3,
+      "external_hz": 400000,
+      "mode": "addressed_7bit",
+      "nostretch": true,
+      "period_ns": 2500.0,
+      "fall_ceiling_ns": 300,
+      "delay_fields_shared": true,
+      "scl_low_interval_ns": [
+        1300.0,
+        1379.5493135640122
+      ],
+      "scl_high_at_min_low_ns": 679.5493135640122,
+      "cycle_slack_ns": 79.54931356401221,
+      "data_ack_valid_latest_ns": 647.068907289901,
+      "margins_ns": {
+        "kernel_low": 1110.6896869327813,
+        "kernel_high": 568.4482811554635,
+        "apb": 3301.781614488797,
+        "remote_setup_vs_tick": 68.44828115546355,
+        "tx_setup_no_stretch": 552.931092710099,
+        "data_delay_hold": 9.482813445260547,
+        "data_delay_valid": 252.93109271009905,
+        "programmed_setup": 33.275938823364754,
+        "spike": 11.89656268905211
+      },
+      "window_in_model": true,
+      "peer_verified": false,
+      "guaranteed_hz": null
+    }
+  ],
+  "external_scl_record_present": true,
+  "bus": {
+    "shifted_references": {
+      "bound_per_node_v": 0.05,
+      "rise_min_ns": 150.5183516575411,
+      "rise_max_ns": 229.71093140605984,
+      "onset_min_ns": 35.61045862816768,
+      "steady_low_margin_v": 0.46011503311518687,
+      "steady_high_margin_v": 0.7351378594847267,
+      "rise_limit_receiver_shift_v": 0.32042240714099485,
+      "scope": "Sensitivity only. A grounded passive pull and independently shifted driver/receiver grounds. Quiescent low only, no crosstalk or ringing."
+    },
+    "wire_ohm": [
+      0.08678901362573861,
+      0.10802576368500223
+    ],
+    "pull_ohm": 1800,
+    "bus_pf": 120.0,
+    "total_leakage_ua": 20.0,
+    "rise_30_70_ns": [
+      154.98941440534165,
+      220.45068643598776
+    ],
+    "rise_margin_ns": 79.54931356401224,
+    "wide_threshold_ns": 226.44375597941485,
+    "max_assumed_release_v": 0.4001849668848131,
+    "release_to_input_low_threshold_min_ns": 43.398908757098596,
+    "release_to_input_high_threshold_sensitivity_ns": 305.7775292292724,
+    "dc_sink_required_ma": 1.712247879611714,
+    "total_fall_model_ns": [
+      0,
+      300
+    ],
+    "output_fall_limit_ns": 250,
+    "assumed_only": [
+      "lumped line, same physical load including fitted pins",
+      "no parallel pull-ups, edge accelerator or active pull-up",
+      "20uA total absolute leakage during charge, including release through 30%",
+      "settled low at release with static 0.4V limit plus wire rise",
+      "post-release and fall response unknown outside the model"
+    ]
+  },
+  "center_constraint": {
+    "untrimmed_nominal_rise_ns": 183.016337843636,
+    "fast_rise_ns": 154.98941440534165,
+    "loaded_center_upper_hz_optimistic": 395565.4074442885,
+    "strict_center_feasible_in_box": false,
+    "relaxed_counter_examples": [
+      {
+        "analog_min_total_ns": 0.0,
+        "min_counts_for_upper": 76,
+        "max_counts_for_center": 74,
+        "rows": [
+          {
+            "ticks": 74,
+            "center_fall_needed_ns": 4.483662156364062,
+            "upper_hz_allowing_zero_fall": 405291.1186936891,
+            "meets_model_upper": false,
+            "nonnegative_center_fall": true
+          },
+          {
+            "ticks": 75,
+            "center_fall_needed_ns": -26.766337843635938,
+            "upper_hz_allowing_zero_fall": 400222.441192291,
+            "meets_model_upper": false,
+            "nonnegative_center_fall": false
+          },
+          {
+            "ticks": 76,
+            "center_fall_needed_ns": -58.01633784363594,
+            "upper_hz_allowing_zero_fall": 395278.97815805743,
+            "meets_model_upper": true,
+            "nonnegative_center_fall": false
+          }
+        ]
+      },
+      {
+        "analog_min_total_ns": 100.0,
+        "min_counts_for_upper": 72,
+        "max_counts_for_center": 70,
+        "rows": [
+          {
+            "ticks": 70,
+            "center_fall_needed_ns": 29.483662156364062,
+            "upper_hz_allowing_zero_fall": 409438.52283043426,
+            "meets_model_upper": false,
+            "nonnegative_center_fall": true
+          },
+          {
+            "ticks": 71,
+            "center_fall_needed_ns": -1.766337843635938,
+            "upper_hz_allowing_zero_fall": 404266.2394340186,
+            "meets_model_upper": false,
+            "nonnegative_center_fall": false
+          },
+          {
+            "ticks": 72,
+            "center_fall_needed_ns": -33.01633784363594,
+            "upper_hz_allowing_zero_fall": 399223.00484738336,
+            "meets_model_upper": true,
+            "nonnegative_center_fall": false
+          }
+        ]
+      }
+    ],
+    "scope": "Conditional AN4235, same clock ratios and fall duration, ideal central pull-up with zero series R and equal rails. Independent fast corner allows the shortest rise, clock and synchronization times. Quantized example separately allows zero fall. No theorem about unrelated receivers or architectures."
+  },
+  "substitution": {
+    "part": "STM32F072C8T6",
+    "af_subset": [
+      {
+        "unit": "SWD",
+        "pins": [
+          "PA13",
+          "PA14"
+        ],
+        "config": "AF0",
+        "pads": [
+          34,
+          37
+        ],
+        "signals": [
+          "SWDIO",
+          "SWCLK"
+        ],
+        "domains": [
+          "VDDIO2",
+          "VDDIO2"
+        ]
+      },
+      {
+        "unit": "I2C2",
+        "config": "AF1",
+        "pins": [
+          "PB10",
+          "PB11"
+        ],
+        "pads": [
+          21,
+          22
+        ],
+        "signals": [
+          "SCL",
+          "SDA"
+        ],
+        "domains": [
+          "VDD",
+          "VDD"
+        ]
+      },
+      {
+        "unit": "USART2",
+        "config": "AF1",
+        "pins": [
+          "PA2",
+          "PA3"
+        ],
+        "pads": [
+          12,
+          13
+        ],
+        "signals": [
+          "TX",
+          "RX"
+        ],
+        "domains": [
+          "VDD",
+          "VDD"
+        ]
+      },
+      {
+        "unit": "USART1",
+        "config": "AF1",
+        "pins": [
+          "PA9",
+          "PA10"
+        ],
+        "pads": [
+          30,
+          31
+        ],
+        "signals": [
+          "TX",
+          "RX"
+        ],
+        "domains": [
+          "VDDIO2",
+          "VDDIO2"
+        ]
+      }
+    ],
+    "fitted": true,
+    "supply_pins": {
+      "VDD": [
+        24,
+        48
+      ],
+      "VDDIO2": [
+        36
+      ],
+      "VDDA": [
+        9
+      ],
+      "VBAT": [
+        1
+      ],
+      "VSS": [
+        23,
+        35,
+        47
+      ],
+      "VSSA": [
+        8
+      ]
+    },
+    "sequence": [
+      "VDDA >= VDD at all times, VDDA established first",
+      "VDD valid before supplying VDDIO2"
+    ],
+    "bypass_nf": {
+      "VDD": [
+        100,
+        100,
+        100,
+        4700
+      ],
+      "VDDIO2": [
+        100,
+        4700
+      ],
+      "VDDA": [
+        10,
+        1000
+      ],
+      "NRST": [
+        100
+      ]
+    },
+    "boot": [
+      "BOOT0"
+    ],
+    "boot_high_requires": "nBOOT1=1 for system memory; PB2 is not BOOT1",
+    "not_drop_in": [
+      "boot",
+      "oscillator",
+      "domain sequencing and bypass",
+      "clocking",
+      "rail current",
+      "peripheral electrical behavior",
+      "layout and assembly"
+    ]
+  },
+  "clock_options": [
+    {
+      "multiplier": 1,
+      "kernel_hz": 8000000,
+      "clock_interval_hz": [
+        7999560.0,
+        8000439.999999999
+      ],
+      "abs_tick_stress_ns": 0,
+      "tick_ns": [
+        124.99312537810422,
+        125.00687537814579
+      ],
+      "pre": 1,
+      "hpre": 1,
+      "ppre": 1,
+      "blocked": "ES0223 2.11.7 remote setup 100ns",
+      "exact_count": 0,
+      "best": null
+    },
+    {
+      "multiplier": 2,
+      "kernel_hz": 16000000,
+      "clock_interval_hz": [
+        15999120.0,
+        16000879.999999998
+      ],
+      "abs_tick_stress_ns": 0,
+      "tick_ns": [
+        62.49656268905211,
+        62.503437689072896
+      ],
+      "pre": 1,
+      "hpre": 1,
+      "ppre": 1,
+      "blocked": "PLL output outside limits at a static corner",
+      "exact_count": 0,
+      "best": null
+    },
+    {
+      "multiplier": 3,
+      "kernel_hz": 24000000,
+      "clock_interval_hz": [
+        23998680.0,
+        24001319.999999996
+      ],
+      "abs_tick_stress_ns": 0,
+      "tick_ns": [
+        41.66437512603474,
+        41.66895845938193
+      ],
+      "pre": 1,
+      "hpre": 1,
+      "ppre": 1,
+      "exact_count": 294,
+      "best": {
+        "nominal_min_sync_hz": 400000.0,
+        "dnf": 2,
+        "analog_filter": false,
+        "analog_ns": [
+          0.0,
+          0.0
+        ],
+        "digital_filter_ns": [
+          83.32875025206948,
+          83.33791691876387
+        ],
+        "presc": 0,
+        "sclh": 16,
+        "scll": 34,
+        "sdadel": 3,
+        "scldel": 10,
+        "margins_ns": {
+          "data_hold": 33.31500100827793,
+          "data_valid": 224.9793738655626,
+          "data_setup": 58.30812638638213,
+          "raw_high": 108.29437714259063,
+          "raw_low": 158.25312941121592,
+          "high": 274.9518776467296,
+          "low": 324.910629915355,
+          "early_high": 48.508121667314754,
+          "early_low": 24.910629915355003,
+          "spike": 33.32875025206948,
+          "passive_cycle": 43.2614163191829
+        },
+        "sync_excluding_slope_each_ns": [
+          166.65750050413897,
+          208.34479229690967
+        ],
+        "high_ns": [
+          874.9518776467296,
+          916.7170861064026
+        ],
+        "low_ns": [
+          1624.910629915355,
+          1666.7583383752774
+        ],
+        "sdadel_programmed_ns": [
+          124.99312537810422,
+          125.00687537814579
+        ],
+        "sdadel_effective_ns": [
+          166.65750050413897,
+          166.67583383752773
+        ],
+        "scldel_ns": [
+          458.3081263863821,
+          458.3585430532013
+        ],
+        "period_no_edge_ns": [
+          2499.8625075620844,
+          2583.47542448168
+        ],
+        "upper_hz_if_slope_zero": 400021.99999999994,
+        "upper_hz_if_passive_settled": 393195.9151282538,
+        "an4235_period_ns": [
+          2654.851921967426,
+          3103.9261109176678
+        ],
+        "an4235_hz": [
+          322172.6176027923,
+          376668.8423280994
+        ],
+        "physical_nominal_hz": null,
+        "reaches_400k_with_finite_edges_in_model": false
+      }
+    },
+    {
+      "multiplier": 4,
+      "kernel_hz": 32000000,
+      "clock_interval_hz": [
+        31998240.0,
+        32001759.999999996
+      ],
+      "abs_tick_stress_ns": 0,
+      "tick_ns": [
+        31.248281344526056,
+        31.251718844536448
+      ],
+      "pre": 1,
+      "hpre": 1,
+      "ppre": 1,
+      "exact_count": 625,
+      "best": {
+        "nominal_min_sync_hz": 400000.0,
+        "dnf": 2,
+        "analog_filter": false,
+        "analog_ns": [
+          0.0,
+          0.0
+        ],
+        "digital_filter_ns": [
+          62.49656268905211,
+          62.503437689072896
+        ],
+        "presc": 0,
+        "sclh": 23,
+        "scll": 47,
+        "sdadel": 6,
+        "scldel": 13,
+        "margins_ns": {
+          "data_hold": 43.731094789786596,
+          "data_valid": 224.9793738655626,
+          "data_setup": 37.4759388233648,
+          "raw_high": 149.9587522686254,
+          "raw_low": 199.9175045372508,
+          "high": 274.9518776467296,
+          "low": 324.910629915355,
+          "early_high": 48.508121667314754,
+          "early_low": 24.910629915355003,
+          "spike": 12.496562689052112,
+          "passive_cycle": 43.2614163191829
+        },
+        "sync_excluding_slope_each_ns": [
+          124.99312537810422,
+          156.25859422268223
+        ],
+        "high_ns": [
+          874.9518776467296,
+          906.299846491557
+        ],
+        "low_ns": [
+          1624.910629915355,
+          1656.3410987604318
+        ],
+        "sdadel_programmed_ns": [
+          187.48968806715635,
+          187.5103130672187
+        ],
+        "sdadel_effective_ns": [
+          218.7379694116824,
+          218.76203191175514
+        ],
+        "scldel_ns": [
+          437.4759388233648,
+          437.5240638235103
+        ],
+        "period_no_edge_ns": [
+          2499.8625075620844,
+          2562.640945251989
+        ],
+        "upper_hz_if_slope_zero": 400021.99999999994,
+        "upper_hz_if_passive_settled": 393195.9151282538,
+        "an4235_period_ns": [
+          2654.851921967426,
+          3083.0916316879766
+        ],
+        "an4235_hz": [
+          324349.75001132395,
+          376668.8423280994
+        ],
+        "physical_nominal_hz": null,
+        "reaches_400k_with_finite_edges_in_model": false
+      }
+    },
+    {
+      "multiplier": 5,
+      "kernel_hz": 40000000,
+      "clock_interval_hz": [
+        39997800.0,
+        40002200.0
+      ],
+      "abs_tick_stress_ns": 0,
+      "tick_ns": [
+        24.99862507562084,
+        25.00137507562916
+      ],
+      "pre": 1,
+      "hpre": 1,
+      "ppre": 1,
+      "exact_count": 354,
+      "best": {
+        "nominal_min_sync_hz": 400000.0,
+        "dnf": 3,
+        "analog_filter": false,
+        "analog_ns": [
+          0.0,
+          0.0
+        ],
+        "digital_filter_ns": [
+          74.99587522686252,
+          75.00412522688748
+        ],
+        "presc": 1,
+        "sclh": 14,
+        "scll": 29,
+        "sdadel": 4,
+        "scldel": 8,
+        "margins_ns": {
+          "data_hold": 49.98075105869174,
+          "data_valid": 224.9793738655626,
+          "data_setup": 49.97525136117514,
+          "raw_high": 149.95875226862518,
+          "raw_low": 199.91750453725035,
+          "high": 274.9518776467294,
+          "low": 324.91062991535455,
+          "early_high": 48.508121667314526,
+          "early_low": 24.910629915354548,
+          "spike": 24.995875226862523,
+          "passive_cycle": 43.261416319182445
+        },
+        "sync_excluding_slope_each_ns": [
+          124.9931253781042,
+          150.00825045377496
+        ],
+        "high_ns": [
+          874.9518776467294,
+          900.0495027226498
+        ],
+        "low_ns": [
+          1624.9106299153545,
+          1650.0907549915246
+        ],
+        "sdadel_programmed_ns": [
+          199.98900060496672,
+          200.01100060503327
+        ],
+        "sdadel_effective_ns": [
+          224.98762568058757,
+          225.01237568066244
+        ],
+        "scldel_ns": [
+          449.97525136117514,
+          450.0247513613249
+        ],
+        "period_no_edge_ns": [
+          2499.862507562084,
+          2550.1402577141744
+        ],
+        "upper_hz_if_slope_zero": 400022.0,
+        "upper_hz_if_passive_settled": 393195.91512825387,
+        "an4235_period_ns": [
+          2654.8519219674254,
+          3070.590944150162
+        ],
+        "an4235_hz": [
+          325670.2107798233,
+          376668.8423280995
+        ],
+        "physical_nominal_hz": null,
+        "reaches_400k_with_finite_edges_in_model": false
+      }
+    },
+    {
+      "multiplier": 6,
+      "kernel_hz": 48000000,
+      "clock_interval_hz": [
+        47997360.0,
+        48002639.99999999
+      ],
+      "abs_tick_stress_ns": 0,
+      "tick_ns": [
+        20.83218756301737,
+        20.834479229690967
+      ],
+      "pre": 1,
+      "hpre": 1,
+      "ppre": 1,
+      "blocked": "PLL output outside limits at a static corner",
+      "exact_count": 0,
+      "best": null
+    },
+    {
+      "multiplier": 1,
+      "kernel_hz": 8000000,
+      "clock_interval_hz": [
+        7999560.0,
+        8000439.999999999
+      ],
+      "abs_tick_stress_ns": 0.3,
+      "tick_ns": [
+        124.69312537810423,
+        125.30687537814579
+      ],
+      "pre": 1,
+      "hpre": 1,
+      "ppre": 1,
+      "blocked": "ES0223 2.11.7 remote setup 100ns",
+      "exact_count": 0,
+      "best": null
+    },
+    {
+      "multiplier": 2,
+      "kernel_hz": 16000000,
+      "clock_interval_hz": [
+        15999120.0,
+        16000879.999999998
+      ],
+      "abs_tick_stress_ns": 0.3,
+      "tick_ns": [
+        62.196562689052115,
+        62.803437689072894
+      ],
+      "pre": 1,
+      "hpre": 1,
+      "ppre": 1,
+      "blocked": "PLL output outside limits at a static corner",
+      "exact_count": 0,
+      "best": null
+    },
+    {
+      "multiplier": 3,
+      "kernel_hz": 24000000,
+      "clock_interval_hz": [
+        23998680.0,
+        24001319.999999996
+      ],
+      "abs_tick_stress_ns": 0.3,
+      "tick_ns": [
+        41.364375126034744,
+        41.96895845938193
+      ],
+      "pre": 1,
+      "hpre": 1,
+      "ppre": 1,
+      "exact_count": 294,
+      "best": {
+        "nominal_min_sync_hz": 400000.0,
+        "dnf": 2,
+        "analog_filter": false,
+        "analog_ns": [
+          0.0,
+          0.0
+        ],
+        "digital_filter_ns": [
+          82.72875025206949,
+          83.93791691876386
+        ],
+        "presc": 0,
+        "sclh": 16,
+        "scll": 34,
+        "sdadel": 3,
+        "scldel": 9,
+        "margins_ns": {
+          "data_hold": 30.915001008277954,
+          "data_valid": 222.2793738655626,
+          "data_setup": 13.643751260347472,
+          "raw_high": 103.19437714259061,
+          "raw_low": 147.75312941121615,
+          "high": 268.65187764672964,
+          "low": 313.21062991535496,
+          "early_high": 42.2081216673148,
+          "early_low": 13.210629915354957,
+          "spike": 32.72875025206949,
+          "passive_cycle": 25.261416319183354
+        },
+        "sync_excluding_slope_each_ns": [
+          165.45750050413898,
+          209.84479229690965
+        ],
+        "high_ns": [
+          868.6518776467296,
+          923.3170861064025
+        ],
+        "low_ns": [
+          1613.210629915355,
+          1678.7583383752772
+        ],
+        "sdadel_programmed_ns": [
+          124.09312537810423,
+          125.9068753781458
+        ],
+        "sdadel_effective_ns": [
+          165.45750050413898,
+          167.87583383752772
+        ],
+        "scldel_ns": [
+          413.64375126034747,
+          419.6895845938193
+        ],
+        "period_no_edge_ns": [
+          2481.862507562085,
+          2602.07542448168
+        ],
+        "upper_hz_if_slope_zero": 402923.2066454369,
+        "upper_hz_if_passive_settled": 395998.60574339994,
+        "an4235_period_ns": [
+          2636.8519219674263,
+          3122.5261109176677
+        ],
+        "an4235_hz": [
+          320253.52694524423,
+          379240.105092391
+        ],
+        "physical_nominal_hz": null,
+        "reaches_400k_with_finite_edges_in_model": false
+      }
+    },
+    {
+      "multiplier": 4,
+      "kernel_hz": 32000000,
+      "clock_interval_hz": [
+        31998240.0,
+        32001759.999999996
+      ],
+      "abs_tick_stress_ns": 0.3,
+      "tick_ns": [
+        30.948281344526055,
+        31.55171884453645
+      ],
+      "pre": 1,
+      "hpre": 1,
+      "ppre": 1,
+      "exact_count": 625,
+      "best": {
+        "nominal_min_sync_hz": 400000.0,
+        "dnf": 2,
+        "analog_filter": false,
+        "analog_ns": [
+          0.0,
+          0.0
+        ],
+        "digital_filter_ns": [
+          61.89656268905211,
+          63.1034376890729
+        ],
+        "presc": 0,
+        "sclh": 23,
+        "scll": 47,
+        "sdadel": 5,
+        "scldel": 13,
+        "margins_ns": {
+          "data_hold": 9.482813445260547,
+          "data_valid": 252.93109271009905,
+          "data_setup": 33.275938823364754,
+          "raw_high": 142.75875226862536,
+          "raw_low": 185.51750453725072,
+          "high": 266.5518776467295,
+          "low": 309.31062991535487,
+          "early_high": 40.10812166731466,
+          "early_low": 9.310629915354866,
+          "spike": 11.89656268905211,
+          "passive_cycle": 19.2614163191829
+        },
+        "sync_excluding_slope_each_ns": [
+          123.79312537810422,
+          157.75859422268223
+        ],
+        "high_ns": [
+          866.5518776467295,
+          914.999846491557
+        ],
+        "low_ns": [
+          1609.3106299153549,
+          1672.241098760432
+        ],
+        "sdadel_programmed_ns": [
+          154.74140672263027,
+          157.75859422268223
+        ],
+        "sdadel_effective_ns": [
+          185.68968806715634,
+          189.3103130672187
+        ],
+        "scldel_ns": [
+          433.27593882336475,
+          441.7240638235103
+        ],
+        "period_no_edge_ns": [
+          2475.8625075620844,
+          2587.2409452519887
+        ],
+        "upper_hz_if_slope_zero": 403899.64989803627,
+        "upper_hz_if_passive_settled": 396941.73598747444,
+        "an4235_period_ns": [
+          2630.851921967426,
+          3107.6916316879765
+        ],
+        "an4235_hz": [
+          321782.2482138741,
+          380105.01147938863
+        ],
+        "physical_nominal_hz": null,
+        "reaches_400k_with_finite_edges_in_model": false
+      }
+    },
+    {
+      "multiplier": 5,
+      "kernel_hz": 40000000,
+      "clock_interval_hz": [
+        39997800.0,
+        40002200.0
+      ],
+      "abs_tick_stress_ns": 0.3,
+      "tick_ns": [
+        24.69862507562084,
+        25.30137507562916
+      ],
+      "pre": 1,
+      "hpre": 1,
+      "ppre": 1,
+      "exact_count": 354,
+      "best": {
+        "nominal_min_sync_hz": 400000.0,
+        "dnf": 0,
+        "analog_filter": true,
+        "analog_ns": [
+          50.0,
+          260.0
+        ],
+        "digital_filter_ns": [
+          0.0,
+          0.0
+        ],
+        "presc": 1,
+        "sclh": 14,
+        "scll": 30,
+        "sdadel": 4,
+        "scldel": 8,
+        "margins_ns": {
+          "data_hold": 21.68487583182923,
+          "data_valid": 36.38349909245005,
+          "data_setup": 44.575251361175106,
+          "raw_high": 140.95875226862518,
+          "raw_low": 231.31475468849203,
+          "high": 240.35600241986685,
+          "low": 330.7120048397337,
+          "early_high": 13.912246440452009,
+          "early_low": 30.71200483973371,
+          "spike": 0.0,
+          "passive_cycle": 14.466916016699088
+        },
+        "sync_excluding_slope_each_ns": [
+          99.39725015124168,
+          335.90412522688746
+        ],
+        "high_ns": [
+          840.3560024198669,
+          1094.9453774957624
+        ],
+        "low_ns": [
+          1630.7120048397337,
+          1904.5893799158955
+        ],
+        "sdadel_programmed_ns": [
+          197.5890006049667,
+          202.41100060503328
+        ],
+        "sdadel_effective_ns": [
+          222.28762568058755,
+          227.71237568066243
+        ],
+        "scldel_ns": [
+          444.5752513611751,
+          455.42475136132487
+        ],
+        "period_no_edge_ns": [
+          2471.0680072596006,
+          2999.5347574116577
+        ],
+        "upper_hz_if_slope_zero": 404683.31792656484,
+        "upper_hz_if_passive_settled": 397698.6110376641,
+        "an4235_period_ns": [
+          2626.057421664942,
+          3519.9854438476455
+        ],
+        "an4235_hz": [
+          284092.0838885386,
+          380798.9847251671
+        ],
+        "physical_nominal_hz": null,
+        "reaches_400k_with_finite_edges_in_model": false
+      }
+    },
+    {
+      "multiplier": 6,
+      "kernel_hz": 48000000,
+      "clock_interval_hz": [
+        47997360.0,
+        48002639.99999999
+      ],
+      "abs_tick_stress_ns": 0.3,
+      "tick_ns": [
+        20.53218756301737,
+        21.134479229690967
+      ],
+      "pre": 1,
+      "hpre": 1,
+      "ppre": 1,
+      "blocked": "PLL output outside limits at a static corner",
+      "exact_count": 0,
+      "best": null
+    }
+  ],
+  "physical_service_hz": null,
+  "hardware": "UNKNOWN",
+  "scope": [
+    "F103 fixed ratio checked at rated CL; measured load and clock unavailable.",
+    "F0 timing analysis. SYSCLK=PCLK=I2CCLK from HSE or HSE PLL. Only one tree is fitted.",
+    "Ideal nominal means zero transition times, minimum hardware sync and filter latency.",
+    "AN4235 pin rate includes finite 30 to 70 percent transitions with no other stretching.",
+    "Passive bound needs settled low, input low threshold and a single lumped passive bus.",
+    "0.30 ns absolute error per tick is a stress assumption, not a bound from cycle-to-cycle jitter.",
+    "SCL early guard subtracts full threshold traversal. This is an additional design screen.",
+    "Does not validate operating current, thermal, assembly or actual clock performance.",
+    "External SCL assumes a separate 400 kHz source, valid pin waveform, no stretch, awake 7-bit operation and ready data. Neither peer nor throughput is proved.",
+    "No minimum throughput is invented; lower physical rates do not prove 400 kHz service."
+  ],
+  "measured": false,
+  "qualified": false,
+  "inputs": {
+    "board": "dc35b0e4f0e2cc690cc23ef4b27d7f418e862eda4e2be11a5d56476c4859e114",
+    "revision": "5a4a39aa4c5cbbdb3f651b68b894a503e4fdc55dd4f6484e92c5bdd4087e1d01",
+    "routes_sha256": "34ba8ccef63db7c625c3f86c58ae3c96367233b8d935a27cee0d355933e35b2b",
+    "receipt_sha256": "ee9a62d5cc7453196372d80c205999a8fd4bec7ccd1e3705089c62b940bdde4a",
+    "source_sha256": "3ad78e6af58d4c426cdf0d28450d0c2a4d6c7c06ef3a72364dabfd75ab9636ab",
+    "request_sha256": "73fab636262b15069fdcacb12826055e44c0a1ff0ffb44cb96478dc83fc7bead"
+  },
+  "vendor_local_hashes_checked": false,
+  "sources": {
+    "f0": {
+      "url": "https://www.st.com/resource/en/datasheet/stm32f072c8.pdf",
+      "locator": "DS9826 Rev 6, T2, \u00a73.5.1, Fig8 p34, T14\u201316 pp36\u201345, Fig13 p49, T22\u201325, T29\u201330, T39, T45, T53\u201356, \u00a76.3.22, T67, T78 Fig50 p116, \u00a78 p124",
+      "sha256": "b01391f094699aeb6a4d952b587c06d13a81a0d300161342efa0534f6695ef08"
+    },
+    "rmf0": {
+      "url": "https://www.st.com/resource/en/reference_manual/rm0091-stm32f0x1stm32f0x2stm32f0x8-advanced-armbased-32bit-mcus-stmicroelectronics.pdf",
+      "locator": "RM0091 Rev 10, T3 p54, RCC pp98\u2013114, T86 and Fig218, T89, \u00a726.4 pp635\u2013640 and 653\u2013655, T93\u201395 pp665\u2013666, pp685,691",
+      "sha256": "62e6ccbdcbc1be14db6a08936759021261a53282955616d95a0dfe301c081ae0"
+    },
+    "an": {
+      "url": "https://www.st.com/resource/en/application_note/an4235-i2c-timing-configuration-tool-for-stm32f3xxxx-and-stm32f0xxxx-microcontrollers-stmicroelectronics.pdf",
+      "locator": "AN4235 Rev 2, pp8\u201312",
+      "sha256": "7e25b9e5286e59875a4d59d0de7f59a3d68d2d7107c7305d3cf6b2e2d332b69a"
+    },
+    "ef": {
+      "url": "https://www.st.com/resource/en/errata_sheet/dm00096495-stm32f072x8xb-device-errata-stmicroelectronics.pdf",
+      "locator": "ES0223 Rev 6, \u00a7\u00a72.2.1, 2.11.7\u201312",
+      "sha256": "df7e40a2799373a41162b33c8b84537eadb83d3f5be988658d616c32c7958dd2"
+    }
+  },
+  "profile": "6d6f6adbde7d3ff30c022b1b43c8d3ac53f01fc7f7aca84d7d00cb25e7310b9a",
+  "source_refs": {
+    "device": {
+      "locator": "DS9826 Rev 6, T2, \u00a73.5.1, Fig8 p34, T14\u201316 pp36\u201345, Fig13 p49, T22\u201325, T29\u201330, T39, T45, T53\u201356, \u00a76.3.22, T67, T78 Fig50 p116, \u00a78 p124",
+      "sha256": "b01391f094699aeb6a4d952b587c06d13a81a0d300161342efa0534f6695ef08",
+      "url": "https://www.st.com/resource/en/datasheet/stm32f072c8.pdf"
+    },
+    "rcc": {
+      "locator": "RM0091 Rev 10, T3 p54, RCC pp98\u2013114, T86 and Fig218, T89, \u00a726.4 pp635\u2013640 and 653\u2013655, T93\u201395 pp665\u2013666, pp685,691",
+      "sha256": "62e6ccbdcbc1be14db6a08936759021261a53282955616d95a0dfe301c081ae0",
+      "url": "https://www.st.com/resource/en/reference_manual/rm0091-stm32f0x1stm32f0x2stm32f0x8-advanced-armbased-32bit-mcus-stmicroelectronics.pdf"
+    },
+    "i2c": {
+      "locator": "UM10204 Rev 7.0 section 6, pp43\u201344 T10/11 Fast-mode. \u00b110 \u00b5A per pin only over specified input range, conditional compliance. Output stage 250 ns vs bus 300 ns.",
+      "sha256": null,
+      "url": "https://www.nxp.com/docs/en/user-guide/UM10204.pdf"
+    },
+    "pullup": {
+      "locator": "CRCW0805 e3 FKEA, 1%, 100 ppm/K. CRCW08052K20FKEA and CRCW08051K80FKEA catalog hashes in bus.profiles.",
+      "url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+    }
+  },
+  "rejected": {
+    "pin_conflict": "pinout",
+    "boot": "boot source",
+    "supply": "VDDIO2",
+    "missing_domain": "affected pins",
+    "jitter": "unbounded phase",
+    "sync": "filter range",
+    "derate": "clock",
+    "cap": "load",
+    "fall": "fall",
+    "slope": "passive hypothesis",
+    "clipped": "value mismatch",
+    "counter": "value mismatch",
+    "altered_mux": "wrong alternate",
+    "external_promoted": "external port status",
+    "missing_external": "'external_scl'",
+    "nominal_vs_ideal": "ideal rate",
+    "wrong_hse": "capacitor references",
+    "wrong_pull": "not enough values to unpack (expected 1, got 0)",
+    "analog_delay": "type analog_filter",
+    "loaded_claim": "clock evidence",
+    "changed_profile": "bound profile",
+    "timing_dnf": "value mismatch",
+    "timing_scll": "value mismatch",
+    "timing_sdadel": "data window",
+    "timing_scldel": "setup",
+    "timing_presc": "field width",
+    "timing_sclh": "value mismatch",
+    "timing_an4235_hz": "value mismatch"
+  }
+}

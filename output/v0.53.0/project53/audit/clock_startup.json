@@ -1,0 +1,673 @@
+{
+  "sources": {
+    "oscillator": "https://www.st.com/resource/en/application_note/cd00221665.pdf#page=13",
+    "voltage_method": "https://www.st.com/resource/en/application_note/cd00221665.pdf#page=16",
+    "mcu": "https://www.st.com/resource/en/datasheet/stm32f072c8.pdf#page=68",
+    "fitted": "https://abracon.com/Resonators/ABM7.pdf#page=1",
+    "ABLS": "https://abracon.com/Resonators/ABLS.pdf#page=1",
+    "ABMM": "https://abracon.com/Resonators/ABMM.pdf#page=1"
+  },
+  "nominal_load": {
+    "hz": 8000000.0,
+    "load_pf": 18,
+    "shunt_bound_pf": 7,
+    "esr_ohm": 100,
+    "drive_uw": 100,
+    "gm_min_ma_v": 10,
+    "gain_ratio": 15.831434944115285,
+    "exceeds_five": true,
+    "rexclusive_upper_ohm": 216.62869888230563,
+    "initial_rext_ohm": 1326.2911924324612,
+    "gain_with_initial_rext": 1.1099721451070341,
+    "load_exclusive_upper_pf": 37.485158963573575,
+    "iq_limit_ma": 1.0,
+    "node_pf": 21.81472104762716,
+    "osc_in_vrms_limit": 0.9119698502241851,
+    "osc_in_sine_vpp_limit": 2.5794402613248057,
+    "sine_tests": [
+      {
+        "assumed_vpp": 2.0,
+        "ma_rms": 0.7753620155454951,
+        "uw": 60.11862551507727,
+        "inside": true
+      },
+      {
+        "assumed_vpp": 3.399,
+        "ma_rms": 1.317727745419569,
+        "uw": 173.64064110485407,
+        "inside": false
+      },
+      {
+        "assumed_vpp": 3.999,
+        "ma_rms": 1.5503363500832177,
+        "uw": 240.3542798389353,
+        "inside": false
+      },
+      {
+        "assumed_vpp": 5.8,
+        "ma_rms": 2.248549845081936,
+        "uw": 505.59764058179996,
+        "inside": false
+      }
+    ],
+    "node_pf_limit_at_3v399pp": 16.55480134151784
+  },
+  "profiles": [
+    {
+      "case": "fitted",
+      "assumed_ambient_c": [
+        -40,
+        85
+      ],
+      "covers_0_75": true,
+      "same_center_only_um": [
+        6200,
+        3700
+      ],
+      "clearance": [
+        {
+          "rotation_mod_180": 0,
+          "overlaps": [
+            {
+              "part": "C10",
+              "body_overlap_um": 0,
+              "expanded_overlap_um": 150.0
+            },
+            {
+              "part": "C12",
+              "body_overlap_um": 425.0,
+              "expanded_overlap_um": 925.0
+            }
+          ]
+        },
+        {
+          "rotation_mod_180": 90,
+          "overlaps": []
+        }
+      ],
+      "scenarios": {
+        "an2867_equivalent_cs": {
+          "hz": 8000439.999999999,
+          "load_pf": 18.390340994527136,
+          "shunt_bound_pf": 7.0,
+          "esr_ohm": 100,
+          "drive_uw": 100,
+          "gm_min_ma_v": 10.0,
+          "gain_ratio": 15.346716124492673,
+          "exceeds_five": true,
+          "rexclusive_upper_ohm": 206.93432248985346,
+          "initial_rext_ohm": 1326.2182504286877,
+          "gain_with_initial_rext": 1.0760426126842655,
+          "load_exclusive_upper_pf": 37.48271241439078,
+          "iq_limit_ma": 1.0,
+          "node_pf": 20.57471424726357,
+          "osc_in_vrms_limit": 0.966879710568817,
+          "osc_in_sine_vpp_limit": 2.734748799739588,
+          "sine_tests": [
+            {
+              "assumed_vpp": 2.0,
+              "ma_rms": 0.7313285959538393,
+              "uw": 53.48415152598139,
+              "inside": true
+            },
+            {
+              "assumed_vpp": 3.399,
+              "ma_rms": 1.2428929488235498,
+              "uw": 154.47828822352994,
+              "inside": false
+            },
+            {
+              "assumed_vpp": 3.999,
+              "ma_rms": 1.4622915276097017,
+              "uw": 213.8296511719115,
+              "inside": false
+            },
+            {
+              "assumed_vpp": 5.8,
+              "ma_rms": 2.120852928266134,
+              "uw": 449.8017143335035,
+              "inside": false
+            }
+          ],
+          "node_pf_limit_at_3v399pp": 16.553890877519574
+        },
+        "an2867_separate_plate": {
+          "hz": 8000439.999999999,
+          "load_pf": 18.390340994527136,
+          "shunt_bound_pf": 7.0,
+          "esr_ohm": 100,
+          "drive_uw": 100,
+          "gm_min_ma_v": 10.0,
+          "gain_ratio": 15.346716124492673,
+          "exceeds_five": true,
+          "rexclusive_upper_ohm": 206.93432248985346,
+          "initial_rext_ohm": 1326.2182504286877,
+          "gain_with_initial_rext": 1.0760426126842655,
+          "load_exclusive_upper_pf": 37.48271241439078,
+          "iq_limit_ma": 1.0,
+          "node_pf": 21.81472104762716,
+          "osc_in_vrms_limit": 0.9119196946409799,
+          "osc_in_sine_vpp_limit": 2.5792983999128105,
+          "sine_tests": [
+            {
+              "assumed_vpp": 2.0,
+              "ma_rms": 0.7754046604563501,
+              "uw": 60.12523874574277,
+              "inside": true
+            },
+            {
+              "assumed_vpp": 3.399,
+              "ma_rms": 1.317800220445567,
+              "uw": 173.6597421006385,
+              "inside": false
+            },
+            {
+              "assumed_vpp": 3.999,
+              "ma_rms": 1.5504216185824722,
+              "uw": 240.3807195367893,
+              "inside": false
+            },
+            {
+              "assumed_vpp": 5.8,
+              "ma_rms": 2.2486735153234156,
+              "uw": 505.6532578516967,
+              "inside": false
+            }
+          ],
+          "node_pf_limit_at_3v399pp": 16.553890877519574
+        },
+        "equal_shunt_realization": {
+          "hz": 8000439.999999999,
+          "load_pf": 18.390340994527136,
+          "shunt_bound_pf": 7.0,
+          "esr_ohm": 100,
+          "drive_uw": 100,
+          "gm_min_ma_v": 10.0,
+          "gain_ratio": 15.346716124492673,
+          "exceeds_five": true,
+          "rexclusive_upper_ohm": 206.93432248985346,
+          "initial_rext_ohm": 1326.2182504286877,
+          "gain_with_initial_rext": 1.0760426126842655,
+          "load_exclusive_upper_pf": 37.48271241439078,
+          "iq_limit_ma": 1.0,
+          "node_pf": 36.81472104762716,
+          "osc_in_vrms_limit": 0.5403619310518315,
+          "osc_in_sine_vpp_limit": 1.528374342967231,
+          "sine_tests": [
+            {
+              "assumed_vpp": 2.0,
+              "ma_rms": 1.3085799360627457,
+              "uw": 171.238144906598,
+              "inside": false
+            },
+            {
+              "assumed_vpp": 3.399,
+              "ma_rms": 2.223931601338636,
+              "uw": 494.58717674326306,
+              "inside": false
+            },
+            {
+              "assumed_vpp": 3.999,
+              "ma_rms": 2.61650558215746,
+              "uw": 684.6101461461149,
+              "inside": false
+            },
+            {
+              "assumed_vpp": 5.8,
+              "ma_rms": 3.794881814581962,
+              "uw": 1440.1127986644885,
+              "inside": false
+            }
+          ],
+          "node_pf_limit_at_3v399pp": 16.553890877519574
+        }
+      },
+      "fitted_at_current_revision": true,
+      "approved_substitution": false
+    },
+    {
+      "case": "ABLS",
+      "assumed_ambient_c": [
+        0,
+        70
+      ],
+      "covers_0_75": false,
+      "same_center_only_um": [
+        11400,
+        4700
+      ],
+      "clearance": [
+        {
+          "rotation_mod_180": 0,
+          "overlaps": [
+            {
+              "part": "C10",
+              "body_overlap_um": 150.0,
+              "expanded_overlap_um": 650.0
+            },
+            {
+              "part": "C12",
+              "body_overlap_um": 925.0,
+              "expanded_overlap_um": 1425.0
+            },
+            {
+              "part": "C9",
+              "body_overlap_um": 150.0,
+              "expanded_overlap_um": 650.0
+            }
+          ]
+        },
+        {
+          "rotation_mod_180": 90,
+          "overlaps": [
+            {
+              "part": "C10",
+              "body_overlap_um": 0,
+              "expanded_overlap_um": 350.0
+            },
+            {
+              "part": "C12",
+              "body_overlap_um": 0,
+              "expanded_overlap_um": 300.0
+            },
+            {
+              "part": "C13",
+              "body_overlap_um": 1900.0,
+              "expanded_overlap_um": 2400.0
+            },
+            {
+              "part": "D1",
+              "body_overlap_um": 1900.0,
+              "expanded_overlap_um": 2400.0
+            },
+            {
+              "part": "R5",
+              "body_overlap_um": 0,
+              "expanded_overlap_um": 350.0
+            },
+            {
+              "part": "U1",
+              "body_overlap_um": 300.0,
+              "expanded_overlap_um": 1000.0
+            }
+          ]
+        }
+      ],
+      "scenarios": {
+        "an2867_equivalent_cs": {
+          "hz": 8000840.0,
+          "load_pf": 18.390340994527136,
+          "shunt_bound_pf": 7.0,
+          "esr_ohm": 80,
+          "drive_uw": 1000,
+          "gm_min_ma_v": 10.0,
+          "gain_ratio": 19.18147706545319,
+          "exceeds_five": true,
+          "rexclusive_upper_ohm": 226.90363304725105,
+          "initial_rext_ohm": 1326.1519464780808,
+          "gain_with_initial_rext": 1.0912890097543775,
+          "load_exclusive_upper_pf": 42.730697992928036,
+          "iq_limit_ma": 3.5355339059327378,
+          "node_pf": 20.57471424726357,
+          "osc_in_vrms_limit": 3.418265095819405,
+          "osc_in_sine_vpp_limit": 9.668313716588742,
+          "sine_tests": [
+            {
+              "assumed_vpp": 2.0,
+              "ma_rms": 0.7313651603725941,
+              "uw": 42.79159982454642,
+              "inside": true
+            },
+            {
+              "assumed_vpp": 3.399,
+              "ma_rms": 1.2429550900532236,
+              "uw": 123.59498847113737,
+              "inside": true
+            },
+            {
+              "assumed_vpp": 3.999,
+              "ma_rms": 1.4623646381650017,
+              "uw": 171.08082679643653,
+              "inside": true
+            },
+            {
+              "assumed_vpp": 5.8,
+              "ma_rms": 2.1209589650805225,
+              "uw": 359.87735452443525,
+              "inside": true
+            }
+          ],
+          "node_pf_limit_at_3v399pp": 58.52391643769114
+        },
+        "an2867_separate_plate": {
+          "hz": 8000840.0,
+          "load_pf": 18.390340994527136,
+          "shunt_bound_pf": 7.0,
+          "esr_ohm": 80,
+          "drive_uw": 1000,
+          "gm_min_ma_v": 10.0,
+          "gain_ratio": 19.18147706545319,
+          "exceeds_five": true,
+          "rexclusive_upper_ohm": 226.90363304725105,
+          "initial_rext_ohm": 1326.1519464780808,
+          "gain_with_initial_rext": 1.0912890097543775,
+          "load_exclusive_upper_pf": 42.730697992928036,
+          "iq_limit_ma": 3.5355339059327378,
+          "node_pf": 21.81472104762716,
+          "osc_in_vrms_limit": 3.2239618106658874,
+          "osc_in_sine_vpp_limit": 9.118741034433237,
+          "sine_tests": [
+            {
+              "assumed_vpp": 2.0,
+              "ma_rms": 0.7754434285571273,
+              "uw": 48.10500087139461,
+              "inside": true
+            },
+            {
+              "assumed_vpp": 3.399,
+              "ma_rms": 1.317866106832838,
+              "uw": 138.94168604309928,
+              "inside": true
+            },
+            {
+              "assumed_vpp": 3.999,
+              "ma_rms": 1.550499135399976,
+              "uw": 192.32380551008586,
+              "inside": true
+            },
+            {
+              "assumed_vpp": 5.8,
+              "ma_rms": 2.2487859428156693,
+              "uw": 404.5630573284287,
+              "inside": true
+            }
+          ],
+          "node_pf_limit_at_3v399pp": 58.52391643769114
+        },
+        "equal_shunt_realization": {
+          "hz": 8000840.0,
+          "load_pf": 18.390340994527136,
+          "shunt_bound_pf": 7.0,
+          "esr_ohm": 80,
+          "drive_uw": 1000,
+          "gm_min_ma_v": 10.0,
+          "gain_ratio": 19.18147706545319,
+          "exceeds_five": true,
+          "rexclusive_upper_ohm": 226.90363304725105,
+          "initial_rext_ohm": 1326.1519464780808,
+          "gain_with_initial_rext": 1.0912890097543775,
+          "load_exclusive_upper_pf": 42.730697992928036,
+          "iq_limit_ma": 3.5355339059327378,
+          "node_pf": 36.81472104762716,
+          "osc_in_vrms_limit": 1.9103724153415063,
+          "osc_in_sine_vpp_limit": 5.403349157918812,
+          "sine_tests": [
+            {
+              "assumed_vpp": 2.0,
+              "ma_rms": 1.3086453614611522,
+              "uw": 137.00421456590317,
+              "inside": true
+            },
+            {
+              "assumed_vpp": 3.399,
+              "ma_rms": 2.224042791803228,
+              "uw": 395.70930718175185,
+              "inside": true
+            },
+            {
+              "assumed_vpp": 3.999,
+              "ma_rms": 2.616636400241574,
+              "uw": 547.7428840855345,
+              "inside": true
+            },
+            {
+              "assumed_vpp": 5.8,
+              "ma_rms": 3.795071548237341,
+              "uw": 1152.2054444992455,
+              "inside": false
+            }
+          ],
+          "node_pf_limit_at_3v399pp": 58.52391643769114
+        }
+      },
+      "fitted_at_current_revision": false,
+      "approved_substitution": false
+    },
+    {
+      "case": "ABMM",
+      "assumed_ambient_c": [
+        -10,
+        60
+      ],
+      "covers_0_75": false,
+      "same_center_only_um": [
+        7000,
+        5000
+      ],
+      "clearance": [
+        {
+          "rotation_mod_180": 0,
+          "overlaps": [
+            {
+              "part": "C10",
+              "body_overlap_um": 300.0,
+              "expanded_overlap_um": 800.0
+            },
+            {
+              "part": "C12",
+              "body_overlap_um": 950.0,
+              "expanded_overlap_um": 1450.0
+            }
+          ]
+        },
+        {
+          "rotation_mod_180": 90,
+          "overlaps": [
+            {
+              "part": "C10",
+              "body_overlap_um": 0,
+              "expanded_overlap_um": 500.0
+            },
+            {
+              "part": "C12",
+              "body_overlap_um": 0,
+              "expanded_overlap_um": 450.0
+            },
+            {
+              "part": "C13",
+              "body_overlap_um": 0,
+              "expanded_overlap_um": 200.0
+            },
+            {
+              "part": "D1",
+              "body_overlap_um": 0,
+              "expanded_overlap_um": 200.0
+            }
+          ]
+        }
+      ],
+      "scenarios": {
+        "an2867_equivalent_cs": {
+          "hz": 8000840.0,
+          "load_pf": 18.390340994527136,
+          "shunt_bound_pf": 7.0,
+          "esr_ohm": 70,
+          "drive_uw": 500,
+          "gm_min_ma_v": 10.0,
+          "gain_ratio": 21.921688074803647,
+          "exceeds_five": true,
+          "rexclusive_upper_ohm": 236.90363304725105,
+          "initial_rext_ohm": 1326.1519464780808,
+          "gain_with_initial_rext": 1.099105415500953,
+          "load_exclusive_upper_pf": 46.16435242704664,
+          "iq_limit_ma": 2.672612419124244,
+          "node_pf": 20.57471424726357,
+          "osc_in_vrms_limit": 2.5839655310944343,
+          "osc_in_sine_vpp_limit": 7.308558197556693,
+          "sine_tests": [
+            {
+              "assumed_vpp": 2.0,
+              "ma_rms": 0.7313651603725941,
+              "uw": 37.44264984647812,
+              "inside": true
+            },
+            {
+              "assumed_vpp": 3.399,
+              "ma_rms": 1.2429550900532236,
+              "uw": 108.14561491224521,
+              "inside": true
+            },
+            {
+              "assumed_vpp": 3.999,
+              "ma_rms": 1.4623646381650017,
+              "uw": 149.69572344688194,
+              "inside": true
+            },
+            {
+              "assumed_vpp": 5.8,
+              "ma_rms": 2.1209589650805225,
+              "uw": 314.89268520888083,
+              "inside": true
+            }
+          ],
+          "node_pf_limit_at_3v399pp": 44.23992246961597
+        },
+        "an2867_separate_plate": {
+          "hz": 8000840.0,
+          "load_pf": 18.390340994527136,
+          "shunt_bound_pf": 7.0,
+          "esr_ohm": 70,
+          "drive_uw": 500,
+          "gm_min_ma_v": 10.0,
+          "gain_ratio": 21.921688074803647,
+          "exceeds_five": true,
+          "rexclusive_upper_ohm": 236.90363304725105,
+          "initial_rext_ohm": 1326.1519464780808,
+          "gain_with_initial_rext": 1.099105415500953,
+          "load_exclusive_upper_pf": 46.16435242704664,
+          "iq_limit_ma": 2.672612419124244,
+          "node_pf": 21.81472104762716,
+          "osc_in_vrms_limit": 2.4370860535404124,
+          "osc_in_sine_vpp_limit": 6.893120299174349,
+          "sine_tests": [
+            {
+              "assumed_vpp": 2.0,
+              "ma_rms": 0.7754434285571273,
+              "uw": 42.09187576247028,
+              "inside": true
+            },
+            {
+              "assumed_vpp": 3.399,
+              "ma_rms": 1.317866106832838,
+              "uw": 121.57397528771186,
+              "inside": true
+            },
+            {
+              "assumed_vpp": 3.999,
+              "ma_rms": 1.550499135399976,
+              "uw": 168.28332982132514,
+              "inside": true
+            },
+            {
+              "assumed_vpp": 5.8,
+              "ma_rms": 2.2487859428156693,
+              "uw": 353.9926751623751,
+              "inside": true
+            }
+          ],
+          "node_pf_limit_at_3v399pp": 44.23992246961597
+        },
+        "equal_shunt_realization": {
+          "hz": 8000840.0,
+          "load_pf": 18.390340994527136,
+          "shunt_bound_pf": 7.0,
+          "esr_ohm": 70,
+          "drive_uw": 500,
+          "gm_min_ma_v": 10.0,
+          "gain_ratio": 21.921688074803647,
+          "exceeds_five": true,
+          "rexclusive_upper_ohm": 236.90363304725105,
+          "initial_rext_ohm": 1326.1519464780808,
+          "gain_with_initial_rext": 1.099105415500953,
+          "load_exclusive_upper_pf": 46.16435242704664,
+          "iq_limit_ma": 2.672612419124244,
+          "node_pf": 36.81472104762716,
+          "osc_in_vrms_limit": 1.444105806431834,
+          "osc_in_sine_vpp_limit": 4.08454803391527,
+          "sine_tests": [
+            {
+              "assumed_vpp": 2.0,
+              "ma_rms": 1.3086453614611522,
+              "uw": 119.87868774516528,
+              "inside": true
+            },
+            {
+              "assumed_vpp": 3.399,
+              "ma_rms": 2.224042791803228,
+              "uw": 346.2456437840329,
+              "inside": true
+            },
+            {
+              "assumed_vpp": 3.999,
+              "ma_rms": 2.616636400241574,
+              "uw": 479.2750235748427,
+              "inside": true
+            },
+            {
+              "assumed_vpp": 5.8,
+              "ma_rms": 3.795071548237341,
+              "uw": 1008.1797639368399,
+              "inside": false
+            }
+          ],
+          "node_pf_limit_at_3v399pp": 44.23992246961597
+        }
+      },
+      "fitted_at_current_revision": false,
+      "approved_substitution": false
+    }
+  ],
+  "condition": {
+    "anchor_pf": 10,
+    "plate_change_pf": [
+      1.5740554531598898,
+      1.6419960476271571
+    ],
+    "cap_upper_pf": 15.172725000000002,
+    "estimated_cl_max_pf": 18.390340994527136,
+    "voltage_node_pf": {
+      "an2867_equivalent_cs": 20.57471424726357,
+      "an2867_separate_plate": 21.81472104762716,
+      "equal_shunt_realization": 36.81472104762716
+    }
+  },
+  "startup_guaranteed": null,
+  "drive_guaranteed": null,
+  "qualified": false,
+  "measured": false,
+  "scope": [
+    "AN2867 Rev25 sections 3.4-3.6. Equal capacitors, fundamental sine wave, modeled Ctot, no probe.",
+    "Oscillator pin voltage and harmonics unknown. Sine amplitudes are sensitivities, not rails or measured limits.",
+    "Gain threshold is an engineering screen. Startup time, motional Q, nonlinear current and actual board stray remain unknown.",
+    "Additional resistance includes all loop series loss. No series part is added or prescribed.",
+    "ABLS and ABMM use nominal family outlines, standard ratings and unchanged hypothetical load only. Pad and material changes require fresh evidence."
+  ],
+  "inputs": {
+    "board": "dc35b0e4f0e2cc690cc23ef4b27d7f418e862eda4e2be11a5d56476c4859e114",
+    "revision": "5a4a39aa4c5cbbdb3f651b68b894a503e4fdc55dd4f6484e92c5bdd4087e1d01",
+    "routes_sha256": "34ba8ccef63db7c625c3f86c58ae3c96367233b8d935a27cee0d355933e35b2b",
+    "receipt_sha256": "ee9a62d5cc7453196372d80c205999a8fd4bec7ccd1e3705089c62b940bdde4a",
+    "source_sha256": "3ad78e6af58d4c426cdf0d28450d0c2a4d6c7c06ef3a72364dabfd75ab9636ab",
+    "request_sha256": "73fab636262b15069fdcacb12826055e44c0a1ff0ffb44cb96478dc83fc7bead"
+  },
+  "rejected": {
+    "wrong_threshold": "startup data",
+    "lower_loss": "resonator",
+    "overdrive": "resonator",
+    "fitted_claim": "unverified system",
+    "excitation_claim": "unverified system",
+    "wrong_gain": "rated gain"
+  },
+  "central_difference_samples": 4096,
+  "max_relative_error": 7.843654397099442e-07
+}

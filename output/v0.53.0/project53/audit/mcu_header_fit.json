@@ -1,0 +1,525 @@
+{
+  "revision": "5a4a39aa4c5cbbdb3f651b68b894a503e4fdc55dd4f6484e92c5bdd4087e1d01",
+  "board": "dc35b0e4f0e2cc690cc23ef4b27d7f418e862eda4e2be11a5d56476c4859e114",
+  "profiles": [
+    {
+      "id": "J1",
+      "mpn": "TSW-102-07-G-D",
+      "positions_um": {
+        "J1.1": [
+          12730,
+          6270
+        ],
+        "J1.2": [
+          12730,
+          3730
+        ],
+        "J1.3": [
+          15270,
+          6270
+        ],
+        "J1.4": [
+          15270,
+          3730
+        ]
+      },
+      "models": {
+        "standard": {
+          "nominal_shift_um": [
+            0,
+            0
+          ],
+          "common_error_fit_shift_um": [
+            76.96397507522306,
+            -50.0
+          ],
+          "adversarial_translation_um": null,
+          "rigid_fit_bound": "COUNTEREXAMPLE",
+          "minimum_bore_um": 944,
+          "position_axis_bound_um": 50,
+          "max_uncorrelated_axis_error_for_centered_fit_um": 13.754400720050398,
+          "sufficient_minimum_bore_um": 1046.5180361560904,
+          "worst_pair": {
+            "pair": [
+              "J1.1",
+              "J1.4"
+            ],
+            "stressed_hole_centers_um": [
+              [
+                12680,
+                6320
+              ],
+              [
+                15320,
+                3680
+              ]
+            ],
+            "material_point_separation_um": 2687.0057685088805,
+            "necessary_minimum_bore_um": 1046.5180361560906,
+            "diameter_shortfall_um": 102.5180361560906
+          }
+        },
+        "dedicated": {
+          "nominal_shift_um": [
+            0,
+            0
+          ],
+          "common_error_fit_shift_um": [
+            56.96397507522306,
+            -30.0
+          ],
+          "adversarial_translation_um": null,
+          "rigid_fit_bound": "COUNTEREXAMPLE",
+          "minimum_bore_um": 944,
+          "position_axis_bound_um": 30,
+          "max_uncorrelated_axis_error_for_centered_fit_um": 13.754400720050398,
+          "sufficient_minimum_bore_um": 989.9494936611666,
+          "worst_pair": {
+            "pair": [
+              "J1.1",
+              "J1.4"
+            ],
+            "stressed_hole_centers_um": [
+              [
+                12700,
+                6300
+              ],
+              [
+                15300,
+                3700
+              ]
+            ],
+            "material_point_separation_um": 2687.0057685088805,
+            "necessary_minimum_bore_um": 989.9494936611668,
+            "diameter_shortfall_um": 45.9494936611668
+          }
+        }
+      }
+    },
+    {
+      "id": "J2",
+      "mpn": "TSW-103-07-G-D",
+      "positions_um": {
+        "J2.1": [
+          33040,
+          3730
+        ],
+        "J2.2": [
+          33040,
+          6270
+        ],
+        "J2.3": [
+          30500,
+          3730
+        ],
+        "J2.4": [
+          30500,
+          6270
+        ],
+        "J2.5": [
+          27960,
+          3730
+        ],
+        "J2.6": [
+          27960,
+          6270
+        ]
+      },
+      "models": {
+        "standard": {
+          "nominal_shift_um": [
+            0,
+            0
+          ],
+          "common_error_fit_shift_um": [
+            76.96397507522306,
+            -50.0
+          ],
+          "adversarial_translation_um": null,
+          "rigid_fit_bound": "COUNTEREXAMPLE",
+          "minimum_bore_um": 944,
+          "position_axis_bound_um": 50,
+          "max_uncorrelated_axis_error_for_centered_fit_um": 13.754400720050398,
+          "sufficient_minimum_bore_um": 1046.5180361560904,
+          "worst_pair": {
+            "pair": [
+              "J2.1",
+              "J2.4"
+            ],
+            "stressed_hole_centers_um": [
+              [
+                33090,
+                3680
+              ],
+              [
+                30450,
+                6320
+              ]
+            ],
+            "material_point_separation_um": 2687.0057685088805,
+            "necessary_minimum_bore_um": 1046.5180361560906,
+            "diameter_shortfall_um": 102.5180361560906
+          }
+        },
+        "dedicated": {
+          "nominal_shift_um": [
+            0,
+            0
+          ],
+          "common_error_fit_shift_um": [
+            56.96397507522306,
+            -30.0
+          ],
+          "adversarial_translation_um": null,
+          "rigid_fit_bound": "COUNTEREXAMPLE",
+          "minimum_bore_um": 944,
+          "position_axis_bound_um": 30,
+          "max_uncorrelated_axis_error_for_centered_fit_um": 13.754400720050398,
+          "sufficient_minimum_bore_um": 989.9494936611666,
+          "worst_pair": {
+            "pair": [
+              "J2.1",
+              "J2.4"
+            ],
+            "stressed_hole_centers_um": [
+              [
+                33070,
+                3700
+              ],
+              [
+                30470,
+                6300
+              ]
+            ],
+            "material_point_separation_um": 2687.0057685088805,
+            "necessary_minimum_bore_um": 989.9494936611668,
+            "diameter_shortfall_um": 45.9494936611668
+          }
+        }
+      }
+    },
+    {
+      "id": "J3",
+      "mpn": "TSW-102-07-G-D",
+      "positions_um": {
+        "J3.1": [
+          38730,
+          3730
+        ],
+        "J3.2": [
+          41270,
+          3730
+        ],
+        "J3.3": [
+          38730,
+          6270
+        ],
+        "J3.4": [
+          41270,
+          6270
+        ]
+      },
+      "models": {
+        "standard": {
+          "nominal_shift_um": [
+            0,
+            0
+          ],
+          "common_error_fit_shift_um": [
+            76.96397507522306,
+            -50.0
+          ],
+          "adversarial_translation_um": null,
+          "rigid_fit_bound": "COUNTEREXAMPLE",
+          "minimum_bore_um": 944,
+          "position_axis_bound_um": 50,
+          "max_uncorrelated_axis_error_for_centered_fit_um": 13.754400720050398,
+          "sufficient_minimum_bore_um": 1046.5180361560904,
+          "worst_pair": {
+            "pair": [
+              "J3.1",
+              "J3.4"
+            ],
+            "stressed_hole_centers_um": [
+              [
+                38680,
+                3680
+              ],
+              [
+                41320,
+                6320
+              ]
+            ],
+            "material_point_separation_um": 2687.0057685088805,
+            "necessary_minimum_bore_um": 1046.5180361560906,
+            "diameter_shortfall_um": 102.5180361560906
+          }
+        },
+        "dedicated": {
+          "nominal_shift_um": [
+            0,
+            0
+          ],
+          "common_error_fit_shift_um": [
+            56.96397507522306,
+            -30.0
+          ],
+          "adversarial_translation_um": null,
+          "rigid_fit_bound": "COUNTEREXAMPLE",
+          "minimum_bore_um": 944,
+          "position_axis_bound_um": 30,
+          "max_uncorrelated_axis_error_for_centered_fit_um": 13.754400720050398,
+          "sufficient_minimum_bore_um": 989.9494936611666,
+          "worst_pair": {
+            "pair": [
+              "J3.1",
+              "J3.4"
+            ],
+            "stressed_hole_centers_um": [
+              [
+                38700,
+                3700
+              ],
+              [
+                41300,
+                6300
+              ]
+            ],
+            "material_point_separation_um": 2687.0057685088805,
+            "necessary_minimum_bore_um": 989.9494936611668,
+            "diameter_shortfall_um": 45.9494936611668
+          }
+        }
+      }
+    },
+    {
+      "id": "J4",
+      "mpn": "TSW-102-07-G-D",
+      "positions_um": {
+        "J4.1": [
+          24770,
+          36270
+        ],
+        "J4.2": [
+          22230,
+          36270
+        ],
+        "J4.3": [
+          24770,
+          33730
+        ],
+        "J4.4": [
+          22230,
+          33730
+        ]
+      },
+      "models": {
+        "standard": {
+          "nominal_shift_um": [
+            0,
+            0
+          ],
+          "common_error_fit_shift_um": [
+            76.96397507522306,
+            -50.0
+          ],
+          "adversarial_translation_um": null,
+          "rigid_fit_bound": "COUNTEREXAMPLE",
+          "minimum_bore_um": 944,
+          "position_axis_bound_um": 50,
+          "max_uncorrelated_axis_error_for_centered_fit_um": 13.754400720050398,
+          "sufficient_minimum_bore_um": 1046.5180361560904,
+          "worst_pair": {
+            "pair": [
+              "J4.1",
+              "J4.4"
+            ],
+            "stressed_hole_centers_um": [
+              [
+                24820,
+                36320
+              ],
+              [
+                22180,
+                33680
+              ]
+            ],
+            "material_point_separation_um": 2687.0057685088805,
+            "necessary_minimum_bore_um": 1046.5180361560906,
+            "diameter_shortfall_um": 102.5180361560906
+          }
+        },
+        "dedicated": {
+          "nominal_shift_um": [
+            0,
+            0
+          ],
+          "common_error_fit_shift_um": [
+            56.96397507522306,
+            -30.0
+          ],
+          "adversarial_translation_um": null,
+          "rigid_fit_bound": "COUNTEREXAMPLE",
+          "minimum_bore_um": 944,
+          "position_axis_bound_um": 30,
+          "max_uncorrelated_axis_error_for_centered_fit_um": 13.754400720050398,
+          "sufficient_minimum_bore_um": 989.9494936611666,
+          "worst_pair": {
+            "pair": [
+              "J4.1",
+              "J4.4"
+            ],
+            "stressed_hole_centers_um": [
+              [
+                24800,
+                36300
+              ],
+              [
+                22200,
+                33700
+              ]
+            ],
+            "material_point_separation_um": 2687.0057685088805,
+            "necessary_minimum_bore_um": 989.9494936611668,
+            "diameter_shortfall_um": 45.9494936611668
+          }
+        }
+      }
+    },
+    {
+      "id": "J5",
+      "mpn": "TSW-102-07-G-D",
+      "positions_um": {
+        "J5.1": [
+          33790,
+          31780
+        ],
+        "J5.2": [
+          33790,
+          34320
+        ],
+        "J5.3": [
+          31250,
+          31780
+        ],
+        "J5.4": [
+          31250,
+          34320
+        ]
+      },
+      "models": {
+        "standard": {
+          "nominal_shift_um": [
+            0,
+            0
+          ],
+          "common_error_fit_shift_um": [
+            76.96397507522306,
+            -50.0
+          ],
+          "adversarial_translation_um": null,
+          "rigid_fit_bound": "COUNTEREXAMPLE",
+          "minimum_bore_um": 944,
+          "position_axis_bound_um": 50,
+          "max_uncorrelated_axis_error_for_centered_fit_um": 13.754400720050398,
+          "sufficient_minimum_bore_um": 1046.5180361560904,
+          "worst_pair": {
+            "pair": [
+              "J5.1",
+              "J5.4"
+            ],
+            "stressed_hole_centers_um": [
+              [
+                33840,
+                31730
+              ],
+              [
+                31200,
+                34370
+              ]
+            ],
+            "material_point_separation_um": 2687.0057685088805,
+            "necessary_minimum_bore_um": 1046.5180361560906,
+            "diameter_shortfall_um": 102.5180361560906
+          }
+        },
+        "dedicated": {
+          "nominal_shift_um": [
+            0,
+            0
+          ],
+          "common_error_fit_shift_um": [
+            56.96397507522306,
+            -30.0
+          ],
+          "adversarial_translation_um": null,
+          "rigid_fit_bound": "COUNTEREXAMPLE",
+          "minimum_bore_um": 944,
+          "position_axis_bound_um": 30,
+          "max_uncorrelated_axis_error_for_centered_fit_um": 13.754400720050398,
+          "sufficient_minimum_bore_um": 989.9494936611666,
+          "worst_pair": {
+            "pair": [
+              "J5.1",
+              "J5.4"
+            ],
+            "stressed_hole_centers_um": [
+              [
+                33820,
+                31750
+              ],
+              [
+                31220,
+                34350
+              ]
+            ],
+            "material_point_separation_um": 2687.0057685088805,
+            "necessary_minimum_bore_um": 989.9494936611668,
+            "diameter_shortfall_um": 45.9494936611668
+          }
+        }
+      }
+    }
+  ],
+  "controller": "STM32F072C8T6",
+  "source": {
+    "position_and_copper": "https://aptpcb.com/en/capabilities/rigid-pcb",
+    "bore": "https://aptpcb.com/en/blog/dimensional-inspection-guide",
+    "ring_and_mechanical_drill": "https://aptpcb.com/en/blog/annular-ring-rules-and-drill-tolerance-for-pcb",
+    "header_reference": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+    "header_pcb": "https://suddendocs.samtec.com/prints/tsw-d.pdf"
+  },
+  "post_ref_um": 640,
+  "header_pins": 22,
+  "status": "UNKNOWN",
+  "assumptions": [
+    "640 um is a reference square, not a maximum material tolerance. Zero sway, no lead or PCB deformation, exact post pitch.",
+    "A common rigid shift is allowed. The opposing pair bound, when violated, excludes any in-plane rigid rotation as well.",
+    "Each hole has independent per-axis position error relative to the nominal lattice. A correlated datum shift alone is less restrictive.",
+    "The result is conditional on the guide inputs. No production yield, mating compatibility or physical insertion is inferred."
+  ],
+  "receipt_sha256": "ee9a62d5cc7453196372d80c205999a8fd4bec7ccd1e3705089c62b940bdde4a",
+  "method_sha256": "9318706bf8b6fff3cf034e320c9cf40182036686860434f4d839a9e5ada0ca4f",
+  "production": "UNKNOWN",
+  "measured": false,
+  "tests": {
+    "rejected": {
+      "missing_bore": "E_HEADER_INPUT",
+      "duplicate": "E_PITCH",
+      "bad_side": "E_HEADER_INPUT",
+      "negative_shift": "E_HEADER_TOLERANCE",
+      "nonfinite": "E_HEADER_TOLERANCE",
+      "collapsed_bore": "E_HEADER_TOLERANCE",
+      "invalid_bore": "E_HEADER_COORDINATES"
+    },
+    "rotation_invariance": true,
+    "analytic_threshold_um": 989.9494936611666,
+    "threshold_offsets_um": [
+      -0.001,
+      0,
+      0.001
+    ],
+    "unequal_bores": true,
+    "common_offset": true
+  }
+}

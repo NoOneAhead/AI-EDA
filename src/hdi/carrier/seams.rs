@@ -1,0 +1,422 @@
+//! Local search for narrow openings in same-net surface copper.
+//! A conservative witness directs the search. The independent CAM
+//! checker still examines actual apertures and the full polygon union.
+use super::*;
+use crate::model::Shape;
+
+#[derive(Clone, Copy, Eq, PartialEq, Ord, PartialOrd, Debug)]
+enum Kind {
+    Pin,
+    Trace(usize),
+    Hole(usize),
+}
+
+#[derive(Clone, Copy)]
+struct Feature(Shape, Kind);
+
+fn ends(s: Shape) -> [Pt; 4] {
+    let a = s.lo;
+    let b = s.hi;
+    let c = Pt(a.0, b.1);
+    let d = Pt(b.0, a.1);
+    match s.diagonal {
+        0 => [a, b, c, d],
+        1 => [a, b, a, b],
+        _ => [c, d, c, d],
+    }
+}
+
+fn closest(p: Pt, s: Shape) -> Pt {
+    if s.diagonal == 0 {
+        return Pt(p.0.clamp(s.lo.0, s.hi.0), p.1.clamp(s.lo.1, s.hi.1));
+    }
+    let [a, b, ..] = ends(s);
+    let d = p.minus(a);
+    let t = ((d.0 + s.diagonal * d.1) / 2).clamp(0, b.0 - a.0);
+    a.plus(Pt(t, t * s.diagonal))
+}
+
+fn exposed(a: Shape, b: Shape, all: &[Feature], gap: i32) -> bool {
+    if a.touches(b) || !a.too_close(b, gap) {
+        return false;
+    }
+    let candidates = ends(a)
+        .into_iter()
+        .map(|u| (u, closest(u, b)))
+        .chain(ends(b).into_iter().map(|z| (closest(z, a), z)));
+    let Some((p, q)) = candidates.min_by_key(|(u, z)| u.d2(*z)) else {
+        return false;
+    };
+    let d = (p.d2(q) as f64).sqrt();
+    let open = d - f64::from(a.radius + b.radius);
+    if open <= 0. || open >= f64::from(gap) {
+        return false;
+    }
+    // At most 32 interior samples. This is a search heuristic, not a DFM grade.
+    let steps = (open.ceil() as i32).clamp(2, 33);
+    for k in 1..steps {
+        let t = (f64::from(a.radius) + open * f64::from(k) / f64::from(steps)) / d;
+        let r = q.minus(p);
+        let v = p.plus(Pt(
+            (t * f64::from(r.0)).round() as i32,
+            (t * f64::from(r.1)).round() as i32,
+        ));
+        let dot = Shape::circle(v, 0);
+        if !all.iter().any(|f| f.0.touches(dot)) {
+            return true;
+        }
+    }
+    false
+}
+
+fn inspect(b: &Board, r: &Run) -> Vec<(Kind, Kind)> {
+    let mut issues = vec![];
+    for layer in [1, b.n()] {
+        let mut items = vec![];
+        for &i in &b.nets[&r.net] {
+            let p = &b.pins[i];
+            if p.l == layer || p.land.as_ref().is_some_and(|land| land.pth_um.is_some()) {
+                items.push(Feature(p.shape(), Kind::Pin));
+            }
+        }
+        for (i, v) in r.vias.iter().enumerate() {
+            if v.layers().contains(&layer) && !v.nfp.contains(&layer) {
+                items.push(Feature(Shape::circle(v.at, v.pad(layer)), Kind::Hole(i)));
+            }
+        }
+        for (i, &(a, z, l)) in r.lines.iter().enumerate() {
+            if l == layer {
+                items.push(Feature(
+                    Shape::stroke(a, z, b.trace_width(r, i)),
+                    Kind::Trace(i),
+                ));
+            }
+        }
+        if items.len() > 1024 {
+            continue;
+        }
+        for (i, a) in items.iter().enumerate() {
+            for v in &items[i + 1..] {
+                if exposed(a.0, v.0, &items, b.d.gap) {
+                    issues.push((a.1, v.1));
+                }
+            }
+        }
+    }
+    issues
+}
+
+type Edge = (Pt, Pt, usize);
+
+pub(super) fn replace(r: &Run, remove: &[usize], added: &[Edge]) -> Run {
+    let mut alt = r.clone();
+    alt.width_um.clear();
+    alt.lines.clear();
+    for (i, &e) in r.lines.iter().enumerate() {
+        if !remove.contains(&i) {
+            if let Some(&width) = r.width_um.get(&i) {
+                alt.width_um.insert(alt.lines.len(), width);
+            }
+            alt.lines.push(e);
+        }
+    }
+    alt.lines.extend_from_slice(added);
+    alt
+}
+
+fn opposite(edge: Edge, at: Pt) -> Option<Pt> {
+    if edge.0 == at {
+        Some(edge.1)
+    } else if edge.1 == at {
+        Some(edge.0)
+    } else {
+        None
+    }
+}
+// Slide a straight segment without detaching the neighbouring bend.
+// The endpoint moves along its incident edge and cannot cross a vertex.
+fn shift_end(b: &Board, r: &Run, i: usize, p: Pt, delta: Pt) -> Option<(usize, Pt)> {
+    let l = r.lines[i].2;
+    if b.nets[&r.net].iter().any(|&k| b.pins[k].at == p)
+        || r.vias.iter().any(|v| v.at == p)
+        || r.probe == Some((p, l))
+    {
+        return None;
+    }
+    let mut edges = r
+        .lines
+        .iter()
+        .copied()
+        .enumerate()
+        .filter(|(k, e)| *k != i && e.2 == l)
+        .filter_map(|(k, e)| opposite(e, p).map(|other| (k, other)));
+    let (j, end) = edges.next()?;
+    if edges.next().is_some() {
+        return None;
+    }
+    let h = p.minus(end);
+    let extra = if delta.0 != 0 && h.0 != 0 {
+        Pt(delta.0, delta.0 * h.1.signum() * h.0.signum())
+    } else if delta.1 != 0 && h.1 != 0 {
+        Pt(delta.1 * h.0.signum() * h.1.signum(), delta.1)
+    } else {
+        return None;
+    };
+    let v = p.plus(extra);
+    let q = v.minus(end);
+    if q.0.signum() != h.0.signum() || q.1.signum() != h.1.signum() {
+        return None;
+    }
+    Some((j, v))
+}
+
+fn set_end(edge: &mut Edge, p: Pt, v: Pt) {
+    if edge.0 == p {
+        edge.0 = v;
+    } else {
+        edge.1 = v;
+    }
+}
+fn candidates(b: &Board, r: &Run, kind: Kind) -> Vec<Run> {
+    use eco::local::paths;
+    let mut out = vec![];
+    match kind {
+        Kind::Pin => {}
+        Kind::Trace(i) => {
+            let (a, z, l) = r.lines[i];
+            let w = b.trace_width(r, i);
+            let min = b.width(&r.net);
+            if w > min {
+                for width in [
+                    w.saturating_sub(50),
+                    w.saturating_sub(100),
+                    w.saturating_sub(200),
+                    min,
+                ] {
+                    if width < min {
+                        continue;
+                    }
+                    let mut alt = r.clone();
+                    if width == min {
+                        alt.width_um.remove(&i);
+                    } else {
+                        alt.width_um.insert(i, width);
+                    }
+                    out.push(alt);
+                }
+            }
+            if a.0 == z.0 || a.1 == z.1 {
+                for dist in (25..=b.d.gap).step_by(25) {
+                    for signed in [-dist, dist] {
+                        let delta = if a.0 == z.0 {
+                            Pt(signed, 0)
+                        } else {
+                            Pt(0, signed)
+                        };
+                        if let (Some((j, from)), Some((k, to))) =
+                            (shift_end(b, r, i, a, delta), shift_end(b, r, i, z, delta))
+                            && j != k
+                            && to != from
+                        {
+                            let mut alt = r.clone();
+                            set_end(&mut alt.lines[j], a, from);
+                            set_end(&mut alt.lines[k], z, to);
+                            alt.lines[i] = (from, to, l);
+                            out.push(alt);
+                        }
+                    }
+                }
+            }
+            for (end, joint) in [(a, z), (z, a)] {
+                if b.nets[&r.net].iter().any(|&k| b.pins[k].at == joint)
+                    || r.vias.iter().any(|v| v.at == joint)
+                    || r.probe == Some((joint, l))
+                {
+                    continue;
+                }
+                let linked: Vec<_> = r
+                    .lines
+                    .iter()
+                    .copied()
+                    .enumerate()
+                    .filter(|(k, e)| *k != i && e.2 == l)
+                    .filter_map(|(k, e)| opposite(e, joint).map(|other| (k, other)))
+                    .collect();
+                if let [(j, other)] = linked[..] {
+                    if w != min || b.trace_width(r, j) != min {
+                        continue;
+                    }
+                    for bends in paths(end, other, l) {
+                        if bends.iter().any(|e| e.0 == joint || e.1 == joint) {
+                            continue;
+                        }
+                        out.push(replace(r, &[i, j], &bends));
+                    }
+                }
+            }
+        }
+        Kind::Hole(i) => {
+            let origin = r.vias[i].at;
+            let incident: Vec<_> = r
+                .lines
+                .iter()
+                .copied()
+                .enumerate()
+                .filter_map(|(j, e)| opposite(e, origin).map(|p| (j, p, e.2)))
+                .collect();
+            if let [(i1, p, l), (i2, q, m)] = incident[..] {
+                if l == m
+                    || r.probe.is_some_and(|(at, _)| at == origin)
+                    || r.width_um.contains_key(&i1)
+                    || r.width_um.contains_key(&i2)
+                {
+                    return out;
+                }
+                for step in [5, 10, 25, b.d.grid] {
+                    for (dx, dy) in [
+                        (1, 0),
+                        (-1, 0),
+                        (0, 1),
+                        (0, -1),
+                        (1, 1),
+                        (1, -1),
+                        (-1, 1),
+                        (-1, -1),
+                    ] {
+                        let at = origin.plus(Pt(dx * step, dy * step));
+                        for (main, start, other, anchor) in [(i1, p, i2, q), (i2, q, i1, p)] {
+                            let d = at.minus(anchor);
+                            if d.0 != 0 && d.1 != 0 && d.0.abs() != d.1.abs() {
+                                continue;
+                            }
+                            let old = origin.minus(start);
+                            if old.0 == 0 || old.1 == 0 {
+                                continue;
+                            }
+                            let h = at.minus(origin);
+                            let delta = Pt(h.0 - h.1 * old.0.signum() * old.1.signum(), 0);
+                            let delta2 = Pt(0, h.1 - h.0 * old.0.signum() * old.1.signum());
+                            for m in [delta, delta2] {
+                                if let Some((j, next)) = shift_end(b, r, main, start, m) {
+                                    let e = at.minus(next);
+                                    if e.0.abs() != e.1.abs() || e.0 == 0 {
+                                        continue;
+                                    }
+                                    let mut alt = r.clone();
+                                    alt.vias[i].at = at;
+                                    set_end(&mut alt.lines[main], origin, at);
+                                    set_end(&mut alt.lines[other], origin, at);
+                                    set_end(&mut alt.lines[main], start, next);
+                                    set_end(&mut alt.lines[j], start, next);
+                                    out.push(alt);
+                                }
+                            }
+                        }
+                        for mut first in paths(p, at, l) {
+                            let original = first.len();
+                            for second in paths(at, q, m) {
+                                first.truncate(original);
+                                first.extend(second);
+                                if first
+                                    .iter()
+                                    .any(|(a, z, _)| a.d2(*z) < i64::from(b.d.grid).pow(2))
+                                {
+                                    continue;
+                                }
+                                let mut alt = replace(r, &[i1, i2], &first);
+                                alt.vias[i].at = at;
+                                out.push(alt);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+pub(super) fn repair(b: &Board, runs: &mut [Run], limits: &Value) -> V {
+    let mut edits = vec![];
+    let mut held = vec![];
+    let mut tries = 0;
+    for idx in 0..runs.len() {
+        let net = runs[idx].net.clone();
+        if b.d.locked.contains(&net) {
+            continue;
+        }
+        let mut pending = inspect(b, &runs[idx]);
+        while !pending.is_empty() && tries < 1024 {
+            let mut seen = Set::new();
+            let mut improved = false;
+            'search: for &(x, y) in &pending {
+                for item in [x, y] {
+                    if !seen.insert(item) {
+                        continue;
+                    }
+                    for candidate in candidates(b, &runs[idx], item) {
+                        if tries >= 1024 {
+                            break 'search;
+                        }
+                        tries += 1;
+                        let issues = inspect(b, &candidate);
+                        if issues.len() >= pending.len() {
+                            continue;
+                        }
+                        let previous = std::mem::replace(&mut runs[idx], candidate);
+                        if b.verify(runs).is_ok_and(|open| open.is_empty())
+                            && check_links(b, runs, limits).is_ok()
+                        {
+                            edits.push(json!({"net":net,"kind":format!("{item:?}"),"before":pending.len(),"after":issues.len(),"delta_um":runs[idx].length()-previous.length()}));
+                            pending = issues;
+                            improved = true;
+                            break 'search;
+                        }
+                        runs[idx] = previous;
+                    }
+                }
+            }
+            if !improved {
+                break;
+            }
+        }
+        if !pending.is_empty() {
+            held.push(json!({"net":net,"pairs":format!("{pending:?}")}));
+        }
+    }
+    Ok(
+        json!({"edits":edits,"held":held,"tried":tries,"scope":"Search hints only, recheck actual mask and CAM union."}),
+    )
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn narrow_slot_and_covered_junction_are_distinct() {
+        let pad = Shape::rect(Pt(1000, 1000), Pt(600, 800));
+        let segment = Shape::stroke(Pt(1500, 200), Pt(1500, 1700), 200);
+        let edge = Shape::stroke(Pt(1550, 200), Pt(1550, 1700), 200);
+        assert!(exposed(pad, segment, &[], 150));
+        assert!(!exposed(pad, edge, &[], 150));
+        let fill = Feature(Shape::rect(Pt(1320, 1000), Pt(400, 1200)), Kind::Pin);
+        assert!(!exposed(pad, segment, &[fill], 150));
+        assert!(!exposed(segment, edge, &[], 150));
+    }
+
+    #[test]
+    fn projecting_onto_negative_and_positive_diagonals() {
+        let site = Pt(375, 625);
+        assert_eq!(
+            closest(site, Shape::stroke(Pt(0, 0), Pt(1000, 1000), 150)),
+            Pt(500, 500)
+        );
+        assert_eq!(
+            closest(site, Shape::stroke(Pt(0, 1000), Pt(1000, 0), 150)),
+            site
+        );
+        let h = Shape::circle(Pt(1400, 1000), 650);
+        let pad = Shape::rect(Pt(600, 900), Pt(800, 1700));
+        assert!(exposed(pad, h, &[], 150));
+    }
+}

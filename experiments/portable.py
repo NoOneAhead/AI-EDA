@@ -198,6 +198,25 @@ def smoke(folder, version):
     generated=folder/"generated"
     receipt=json.loads((generated/"receipt.json").read_bytes())
     assert receipt["revision"]==project["revision"]
+    source=json.loads((generated/"source.json").read_bytes())
+    if source.get("supply_audit",{}).get("supply_groups"):
+        from hashlib import sha256
+        key=sha256(json.dumps(source["routes"],ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
+        assert source["timing"]["routes_sha256"]==key
+        (trial,)=[row for t in receipt["earlier_attempts"] if t["stage"]=="copper" and t.get("ok")
+                  and t["revision"]==receipt["board"] for row in t["trials"] if row.get("ok") and row["route_sha256"]==key]
+        search=trial["ordered_ports"]
+        samples=search["before"]
+        if search.get("thermal_ok"):
+            chosen=search["attempts"][search["selected"]]
+            assert chosen["route_sha256"]==key
+            samples=chosen["after"]
+        else:
+            assert search["before_sha256"]==key
+        assert len(samples)==2 and all(x["minimum_uv"]>=0 and x["solver"]["residual_a"]<1e-7 for x in samples)
+    if version=="0.53.0":
+        assert source["supply_audit"]["supply_groups"]
+        assert source["signal_check"]["service"]["guaranteed_hz"] is None
     assert receipt["signal_check"]==project["signal_check"] and "rate_margin_hz" in receipt["signal_check"]
     assert receipt["access"]["status"]=="geometry_pass" and not receipt["access"]["missing"]
     assert all(sha((generated/k).read_bytes())==h for k,h in receipt["entries"].items())

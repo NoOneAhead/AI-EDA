@@ -1,0 +1,1151 @@
+{
+  "schema": "F0-IBIS-sensitivity/1",
+  "qualified": false,
+  "measured": false,
+  "ibs_url": "https://www.st.com/resource/en/ibis_model/stm32f0_ibis.zip",
+  "archive_sha256": "891293d518a8ae6063a24e353630f05f0cf50b4aa9bd7fdbd4b6524c3eb4b756",
+  "member": "stm32f0_448_lqfp48.ibs",
+  "member_sha256": "0abe9f219730edcfcc56ac454afca4f14eb2149af05b9f56802323e2e0586586",
+  "model_group": "io8p_sudq_i2cin_lv_ft",
+  "pins": [
+    {
+      "pin": "PB10",
+      "number": 21,
+      "net": "I2C1_SCL",
+      "signal": "SCL",
+      "lead_ohm": 0.0524,
+      "lead_nh": 2.5,
+      "lead_pf": 0.036,
+      "wire_ohm": 0.08678901362573861
+    },
+    {
+      "pin": "PB11",
+      "number": 22,
+      "net": "I2C1_SDA",
+      "signal": "SDA",
+      "lead_ohm": 0.0564,
+      "lead_nh": 2.9,
+      "lead_pf": 0.056,
+      "wire_ohm": 0.10802576368500223
+    }
+  ],
+  "rails_v": [
+    3.201,
+    3.399
+  ],
+  "pull_ohm": 1800,
+  "bus_pf": 120.0,
+  "assumed_leak_ua": 20.0,
+  "fitted": {
+    "cases": 288,
+    "fall_range_ns": [
+      2.3285477139967496,
+      11.46704849042915
+    ],
+    "min_fall_slack_ns": [
+      -9.92682271444897,
+      -0.8929515095708513
+    ],
+    "max_integrator_delta_ns": 8.634849228528196e-06,
+    "settling_400mv_ns": [
+      7.600942026559957,
+      52.89675159074689
+    ]
+  },
+  "series_nominal_ohm": 120,
+  "counterfactual": {
+    "cases": 288,
+    "fall_range_ns": [
+      14.80595073641491,
+      19.827472565426014
+    ],
+    "min_fall_slack_ns": [
+      2.4459507364149093,
+      8.07165628083005
+    ],
+    "max_integrator_delta_ns": 3.8869432330557174e-06,
+    "settling_400mv_ns": [
+      42.917902491009315,
+      86.24800404857463
+    ]
+  },
+  "samples": [
+    {
+      "fitted": {
+        "name": "io8p01_sudq_i2cin_lv_ft",
+        "corner": "typ",
+        "speed": "01",
+        "ref_v": 3.3,
+        "temp_c": 25.0,
+        "die_pf": 2.07,
+        "raw_kd_span": [
+          -0.013860096778506182,
+          1.0012509143206678
+        ],
+        "projection_samples": 188,
+        "clipped_intervals": 120,
+        "kcl_integrator_delta_ns": 4.56435362750085e-06,
+        "sensitivity_cases": 32,
+        "nominal_rail_case": {
+          "fall_ns": 5.617935537262756,
+          "t70_ns": 18.604174409524536,
+          "t30_ns": 24.222109946787292,
+          "t400mv_ns": 27.50575634464362
+        },
+        "corner_sensitivity": {
+          "fall_ns": [
+            5.179118900697855,
+            6.0994405351258045
+          ],
+          "t70_ns": [
+            17.539891981166342,
+            19.609014462481234
+          ],
+          "t30_ns": [
+            23.6373064186088,
+            24.792101579307808
+          ],
+          "t400mv_ns": [
+            27.086942158793434,
+            27.920393099246596
+          ],
+          "min_fall_slack_ns": [
+            -6.744938247695329,
+            -6.0214273482280785
+          ]
+        }
+      },
+      "counterfactual": {
+        "name": "io8p01_sudq_i2cin_lv_ft",
+        "corner": "typ",
+        "speed": "01",
+        "ref_v": 3.3,
+        "temp_c": 25.0,
+        "die_pf": 2.07,
+        "raw_kd_span": [
+          -0.013860096778506182,
+          1.0012509143206678
+        ],
+        "projection_samples": 188,
+        "clipped_intervals": 120,
+        "kcl_integrator_delta_ns": 3.2115536967580738e-06,
+        "sensitivity_cases": 32,
+        "nominal_rail_case": {
+          "fall_ns": 16.361742664012343,
+          "t70_ns": 20.02624612599217,
+          "t30_ns": 36.38798879000451,
+          "t400mv_ns": 60.071682876280995
+        },
+        "corner_sensitivity": {
+          "fall_ns": [
+            16.32712191415457,
+            16.490407971630688
+          ],
+          "t70_ns": [
+            18.460984310634753,
+            21.515915859221973
+          ],
+          "t30_ns": [
+            34.79563169440748,
+            38.00555775367621
+          ],
+          "t400mv_ns": [
+            58.2011777478798,
+            62.03861592440128
+          ],
+          "min_fall_slack_ns": [
+            3.9671219141545695,
+            4.850407971630689
+          ]
+        }
+      }
+    },
+    {
+      "fitted": {
+        "name": "io8p01_sudq_i2cin_lv_ft",
+        "corner": "min",
+        "speed": "01",
+        "ref_v": 2.7,
+        "temp_c": 125.0,
+        "die_pf": 1.996,
+        "raw_kd_span": [
+          -0.01529614248586635,
+          1.0016007723052565
+        ],
+        "projection_samples": 188,
+        "clipped_intervals": 101,
+        "kcl_integrator_delta_ns": 3.050310667163103e-06,
+        "sensitivity_cases": 32,
+        "nominal_rail_case": {
+          "fall_ns": 10.707618852776136,
+          "t70_ns": 35.15270955112611,
+          "t30_ns": 45.860328403902244,
+          "t400mv_ns": 51.99436641064435
+        },
+        "corner_sensitivity": {
+          "fall_ns": [
+            10.016668898293148,
+            11.46704849042915
+          ],
+          "t70_ns": [
+            33.20553313342947,
+            36.95699140458746
+          ],
+          "t30_ns": [
+            44.66265599151214,
+            46.99152794740703
+          ],
+          "t400mv_ns": [
+            51.08684831625397,
+            52.89675159074689
+          ],
+          "min_fall_slack_ns": [
+            -1.6233311017068512,
+            -0.8929515095708513
+          ]
+        }
+      },
+      "counterfactual": {
+        "name": "io8p01_sudq_i2cin_lv_ft",
+        "corner": "min",
+        "speed": "01",
+        "ref_v": 2.7,
+        "temp_c": 125.0,
+        "die_pf": 1.996,
+        "raw_kd_span": [
+          -0.01529614248586635,
+          1.0016007723052565
+        ],
+        "projection_samples": 188,
+        "clipped_intervals": 101,
+        "kcl_integrator_delta_ns": 2.548742415342531e-06,
+        "sensitivity_cases": 32,
+        "nominal_rail_case": {
+          "fall_ns": 19.68085373011067,
+          "t70_ns": 35.596242601261245,
+          "t30_ns": 55.277096331371915,
+          "t400mv_ns": 83.50890330944227
+        },
+        "corner_sensitivity": {
+          "fall_ns": [
+            19.593171587636725,
+            19.827472565426014
+          ],
+          "t70_ns": [
+            33.45379226054968,
+            37.679357063581115
+          ],
+          "t30_ns": [
+            53.2148850726331,
+            57.36389042699968
+          ],
+          "t400mv_ns": [
+            80.94743729107182,
+            86.24800404857463
+          ],
+          "min_fall_slack_ns": [
+            7.290505899654567,
+            8.07165628083005
+          ]
+        }
+      }
+    },
+    {
+      "fitted": {
+        "name": "io8p01_sudq_i2cin_lv_ft",
+        "corner": "max",
+        "speed": "01",
+        "ref_v": 3.6,
+        "temp_c": -40.0,
+        "die_pf": 2.1602,
+        "raw_kd_span": [
+          -0.007574928015436832,
+          1.0007435617023497
+        ],
+        "projection_samples": 188,
+        "clipped_intervals": 117,
+        "kcl_integrator_delta_ns": 7.405295896489861e-06,
+        "sensitivity_cases": 32,
+        "nominal_rail_case": {
+          "fall_ns": 3.9562031156715403,
+          "t70_ns": 12.476475492204296,
+          "t30_ns": 16.432678607875836,
+          "t400mv_ns": 18.70585749606818
+        },
+        "corner_sensitivity": {
+          "fall_ns": [
+            3.638717464098674,
+            4.298306276845754
+          ],
+          "t70_ns": [
+            11.739700455915232,
+            13.176739342066579
+          ],
+          "t30_ns": [
+            16.037297312903107,
+            16.817125496862783
+          ],
+          "t400mv_ns": [
+            18.430735400084856,
+            18.98226096060031
+          ],
+          "min_fall_slack_ns": [
+            -8.415285570312484,
+            -7.676072174181044
+          ]
+        }
+      },
+      "counterfactual": {
+        "name": "io8p01_sudq_i2cin_lv_ft",
+        "corner": "max",
+        "speed": "01",
+        "ref_v": 3.6,
+        "temp_c": -40.0,
+        "die_pf": 2.1602,
+        "raw_kd_span": [
+          -0.007574928015436832,
+          1.0007435617023497
+        ],
+        "projection_samples": 188,
+        "clipped_intervals": 117,
+        "kcl_integrator_delta_ns": 3.305054562474652e-06,
+        "sensitivity_cases": 32,
+        "nominal_rail_case": {
+          "fall_ns": 15.300362800288616,
+          "t70_ns": 14.555654550574692,
+          "t30_ns": 29.856017350863308,
+          "t400mv_ns": 52.07241141473196
+        },
+        "corner_sensitivity": {
+          "fall_ns": [
+            15.203805233015924,
+            15.471025411327837
+          ],
+          "t70_ns": [
+            13.192450029335404,
+            15.86630976223994
+          ],
+          "t30_ns": [
+            28.39625526235133,
+            31.33619407721779
+          ],
+          "t400mv_ns": [
+            50.40245496946405,
+            53.821991064988836
+          ],
+          "min_fall_slack_ns": [
+            2.8438052330159227,
+            3.831025411327838
+          ]
+        }
+      }
+    },
+    {
+      "fitted": {
+        "name": "io8p10_sudq_i2cin_lv_ft",
+        "corner": "typ",
+        "speed": "10",
+        "ref_v": 3.3,
+        "temp_c": 25.0,
+        "die_pf": 2.07,
+        "raw_kd_span": [
+          -0.013824432237755481,
+          1.00041710683182
+        ],
+        "projection_samples": 186,
+        "clipped_intervals": 101,
+        "kcl_integrator_delta_ns": 6.023544759869992e-06,
+        "sensitivity_cases": 32,
+        "nominal_rail_case": {
+          "fall_ns": 4.232370476608464,
+          "t70_ns": 11.228590078406922,
+          "t30_ns": 15.460960555015387,
+          "t400mv_ns": 18.27097659398842
+        },
+        "corner_sensitivity": {
+          "fall_ns": [
+            4.021480196419823,
+            4.507201507040175
+          ],
+          "t70_ns": [
+            10.473422686081367,
+            11.914013371222602
+          ],
+          "t30_ns": [
+            14.978749217848959,
+            15.937601467319208
+          ],
+          "t400mv_ns": [
+            17.9042327680569,
+            18.63664647879692
+          ],
+          "min_fall_slack_ns": [
+            -8.08110200893049,
+            -7.442312483723935
+          ]
+        }
+      },
+      "counterfactual": {
+        "name": "io8p10_sudq_i2cin_lv_ft",
+        "corner": "typ",
+        "speed": "10",
+        "ref_v": 3.3,
+        "temp_c": 25.0,
+        "die_pf": 2.07,
+        "raw_kd_span": [
+          -0.013824432237755481,
+          1.00041710683182
+        ],
+        "projection_samples": 186,
+        "clipped_intervals": 101,
+        "kcl_integrator_delta_ns": 3.7081911941072576e-06,
+        "sensitivity_cases": 32,
+        "nominal_rail_case": {
+          "fall_ns": 15.848975055959327,
+          "t70_ns": 13.27527743061634,
+          "t30_ns": 29.124252486575667,
+          "t400mv_ns": 52.654991095738886
+        },
+        "corner_sensitivity": {
+          "fall_ns": [
+            15.673518885131276,
+            16.074347774331915
+          ],
+          "t70_ns": [
+            11.923146696296854,
+            14.603509316672376
+          ],
+          "t30_ns": [
+            27.59666558142813,
+            30.676645909454546
+          ],
+          "t400mv_ns": [
+            50.838321323865166,
+            54.5703236753794
+          ],
+          "min_fall_slack_ns": [
+            3.313518885131275,
+            4.434347774331917
+          ]
+        }
+      }
+    },
+    {
+      "fitted": {
+        "name": "io8p10_sudq_i2cin_lv_ft",
+        "corner": "min",
+        "speed": "10",
+        "ref_v": 2.7,
+        "temp_c": 125.0,
+        "die_pf": 1.996,
+        "raw_kd_span": [
+          -0.015511118655203934,
+          0.9889150566212594
+        ],
+        "projection_samples": 186,
+        "clipped_intervals": 99,
+        "kcl_integrator_delta_ns": 1.68605691897028e-06,
+        "sensitivity_cases": 32,
+        "nominal_rail_case": {
+          "fall_ns": 8.472488405110887,
+          "t70_ns": 21.32214527766173,
+          "t30_ns": 29.794633682772616,
+          "t400mv_ns": 35.022085366474705
+        },
+        "corner_sensitivity": {
+          "fall_ns": [
+            8.11085562095592,
+            8.939508466588357
+          ],
+          "t70_ns": [
+            19.863791636465542,
+            22.675537880134858
+          ],
+          "t30_ns": [
+            28.79418422407237,
+            30.798198676407274
+          ],
+          "t400mv_ns": [
+            34.241138115608415,
+            35.80431202311358
+          ],
+          "min_fall_slack_ns": [
+            -3.7336839133984885,
+            -3.3187569120118585
+          ]
+        }
+      },
+      "counterfactual": {
+        "name": "io8p10_sudq_i2cin_lv_ft",
+        "corner": "min",
+        "speed": "10",
+        "ref_v": 2.7,
+        "temp_c": 125.0,
+        "die_pf": 1.996,
+        "raw_kd_span": [
+          -0.015511118655203934,
+          0.9889150566212594
+        ],
+        "projection_samples": 186,
+        "clipped_intervals": 99,
+        "kcl_integrator_delta_ns": 2.6733360840580644e-06,
+        "sensitivity_cases": 32,
+        "nominal_rail_case": {
+          "fall_ns": 18.29141625310571,
+          "t70_ns": 22.143910380530656,
+          "t30_ns": 40.435326633636365,
+          "t400mv_ns": 67.99908681038163
+        },
+        "corner_sensitivity": {
+          "fall_ns": [
+            18.17751354070929,
+            18.463771263247406
+          ],
+          "t70_ns": [
+            20.38655464593133,
+            23.878305637371735
+          ],
+          "t30_ns": [
+            38.56406818664062,
+            42.34168763479749
+          ],
+          "t400mv_ns": [
+            65.57417281735702,
+            70.59850651883798
+          ],
+          "min_fall_slack_ns": [
+            5.817513540709287,
+            6.823771263247407
+          ]
+        }
+      }
+    },
+    {
+      "fitted": {
+        "name": "io8p10_sudq_i2cin_lv_ft",
+        "corner": "max",
+        "speed": "10",
+        "ref_v": 3.6,
+        "temp_c": -40.0,
+        "die_pf": 2.1602,
+        "raw_kd_span": [
+          -0.013183090561935982,
+          1.0005495298407487
+        ],
+        "projection_samples": 186,
+        "clipped_intervals": 84,
+        "kcl_integrator_delta_ns": 8.634849228528196e-06,
+        "sensitivity_cases": 32,
+        "nominal_rail_case": {
+          "fall_ns": 2.862237680228877,
+          "t70_ns": 7.560313602831838,
+          "t30_ns": 10.422551283060715,
+          "t400mv_ns": 12.385328442600642
+        },
+        "corner_sensitivity": {
+          "fall_ns": [
+            2.7193290039320033,
+            3.059682292422811
+          ],
+          "t70_ns": [
+            7.040472319488156,
+            8.02449935299272
+          ],
+          "t30_ns": [
+            10.099193736159162,
+            10.744725100022334
+          ],
+          "t400mv_ns": [
+            12.14171544277743,
+            12.62943182086878
+          ],
+          "min_fall_slack_ns": [
+            -9.473490280336947,
+            -8.7954861553869
+          ]
+        }
+      },
+      "counterfactual": {
+        "name": "io8p10_sudq_i2cin_lv_ft",
+        "corner": "max",
+        "speed": "10",
+        "ref_v": 3.6,
+        "temp_c": -40.0,
+        "die_pf": 2.1602,
+        "raw_kd_span": [
+          -0.013183090561935982,
+          1.0005495298407487
+        ],
+        "projection_samples": 186,
+        "clipped_intervals": 84,
+        "kcl_integrator_delta_ns": 3.8869432330557174e-06,
+        "sensitivity_cases": 32,
+        "nominal_rail_case": {
+          "fall_ns": 15.065171541807677,
+          "t70_ns": 10.238722411568132,
+          "t30_ns": 25.30389395337581,
+          "t400mv_ns": 47.48420798743081
+        },
+        "corner_sensitivity": {
+          "fall_ns": [
+            14.874796128664231,
+            15.291205845677627
+          ],
+          "t70_ns": [
+            9.003878163366958,
+            11.461297522535716
+          ],
+          "t30_ns": [
+            23.87867429203119,
+            26.751152811927508
+          ],
+          "t400mv_ns": [
+            45.8425785748329,
+            49.20583857221107
+          ],
+          "min_fall_slack_ns": [
+            2.51479612866423,
+            3.6512058456776284
+          ]
+        }
+      }
+    },
+    {
+      "fitted": {
+        "name": "io8p11_sudq_i2cin_lv_ft",
+        "corner": "typ",
+        "speed": "11",
+        "ref_v": 3.3,
+        "temp_c": 25.0,
+        "die_pf": 2.07,
+        "raw_kd_span": [
+          -0.014544168052035756,
+          1.0007518199077543
+        ],
+        "projection_samples": 154,
+        "clipped_intervals": 49,
+        "kcl_integrator_delta_ns": 3.464215829751538e-06,
+        "sensitivity_cases": 32,
+        "nominal_rail_case": {
+          "fall_ns": 3.4779058105241276,
+          "t70_ns": 5.284598644946245,
+          "t30_ns": 8.762504455470372,
+          "t400mv_ns": 11.319410133547313
+        },
+        "corner_sensitivity": {
+          "fall_ns": [
+            3.390622313824089,
+            3.5758921358146774
+          ],
+          "t70_ns": [
+            4.765047586913949,
+            5.79479103845352
+          ],
+          "t30_ns": [
+            8.338386191474456,
+            9.186609150398535
+          ],
+          "t400mv_ns": [
+            10.979366792252831,
+            11.660494962146332
+          ],
+          "min_fall_slack_ns": [
+            -8.808837541441557,
+            -8.232448733436053
+          ]
+        }
+      },
+      "counterfactual": {
+        "name": "io8p11_sudq_i2cin_lv_ft",
+        "corner": "typ",
+        "speed": "11",
+        "ref_v": 3.3,
+        "temp_c": 25.0,
+        "die_pf": 2.07,
+        "raw_kd_span": [
+          -0.014544168052035756,
+          1.0007518199077543
+        ],
+        "projection_samples": 154,
+        "clipped_intervals": 49,
+        "kcl_integrator_delta_ns": 3.36469812367568e-06,
+        "sensitivity_cases": 32,
+        "nominal_rail_case": {
+          "fall_ns": 15.696406180972186,
+          "t70_ns": 8.443171943719996,
+          "t30_ns": 24.139578124692182,
+          "t400mv_ns": 47.66118824263097
+        },
+        "corner_sensitivity": {
+          "fall_ns": [
+            15.468841278607059,
+            15.956220965339318
+          ],
+          "t70_ns": [
+            7.185734980572781,
+            9.69447599145754
+          ],
+          "t30_ns": [
+            22.65457625917984,
+            25.649416876413
+          ],
+          "t400mv_ns": [
+            45.88426332670779,
+            49.53693648497844
+          ],
+          "min_fall_slack_ns": [
+            3.1088412786070574,
+            4.316220965339319
+          ]
+        }
+      }
+    },
+    {
+      "fitted": {
+        "name": "io8p11_sudq_i2cin_lv_ft",
+        "corner": "min",
+        "speed": "11",
+        "ref_v": 2.7,
+        "temp_c": 125.0,
+        "die_pf": 1.996,
+        "raw_kd_span": [
+          -0.016798585034870323,
+          1.000239437841163
+        ],
+        "projection_samples": 154,
+        "clipped_intervals": 79,
+        "kcl_integrator_delta_ns": 3.5308361319152937e-06,
+        "sensitivity_cases": 32,
+        "nominal_rail_case": {
+          "fall_ns": 7.073760378196237,
+          "t70_ns": 10.041652270293543,
+          "t30_ns": 17.11541264848978,
+          "t400mv_ns": 21.977080203379106
+        },
+        "corner_sensitivity": {
+          "fall_ns": [
+            6.879097352684978,
+            7.274860201254288
+          ],
+          "t70_ns": [
+            8.995713189210813,
+            11.075355992386987
+          ],
+          "t30_ns": [
+            16.227095934214493,
+            18.00581168032122
+          ],
+          "t400mv_ns": [
+            21.235308891368472,
+            22.719705978197894
+          ],
+          "min_fall_slack_ns": [
+            -5.128617254996321,
+            -4.706723383221645
+          ]
+        }
+      },
+      "counterfactual": {
+        "name": "io8p11_sudq_i2cin_lv_ft",
+        "corner": "min",
+        "speed": "11",
+        "ref_v": 2.7,
+        "temp_c": 125.0,
+        "die_pf": 1.996,
+        "raw_kd_span": [
+          -0.016798585034870323,
+          1.000239437841163
+        ],
+        "projection_samples": 154,
+        "clipped_intervals": 79,
+        "kcl_integrator_delta_ns": 2.9711837612467207e-06,
+        "sensitivity_cases": 32,
+        "nominal_rail_case": {
+          "fall_ns": 17.73389961338429,
+          "t70_ns": 11.675719742284599,
+          "t30_ns": 29.409619355668887,
+          "t400mv_ns": 56.94134921442288
+        },
+        "corner_sensitivity": {
+          "fall_ns": [
+            17.45948110672498,
+            18.04763866419379
+          ],
+          "t70_ns": [
+            10.187669928915517,
+            13.162228971519037
+          ],
+          "t30_ns": [
+            27.647151035640498,
+            31.208775860896836
+          ],
+          "t400mv_ns": [
+            54.618720340929656,
+            59.43969570245237
+          ],
+          "min_fall_slack_ns": [
+            5.099481106724978,
+            6.407638664193792
+          ]
+        }
+      }
+    },
+    {
+      "fitted": {
+        "name": "io8p11_sudq_i2cin_lv_ft",
+        "corner": "max",
+        "speed": "11",
+        "ref_v": 3.6,
+        "temp_c": -40.0,
+        "die_pf": 2.1602,
+        "raw_kd_span": [
+          -0.014623619675683939,
+          1.0006293822963725
+        ],
+        "projection_samples": 154,
+        "clipped_intervals": 36,
+        "kcl_integrator_delta_ns": 7.098156896923058e-06,
+        "sensitivity_cases": 32,
+        "nominal_rail_case": {
+          "fall_ns": 2.385809119552197,
+          "t70_ns": 3.6376951381487888,
+          "t30_ns": 6.023504257700986,
+          "t400mv_ns": 7.829115029646525
+        },
+        "corner_sensitivity": {
+          "fall_ns": [
+            2.3285477139967496,
+            2.450416068661039
+          ],
+          "t70_ns": [
+            3.2853709017715245,
+            3.9842096928936215
+          ],
+          "t30_ns": [
+            5.734124527027921,
+            6.3136850864439245
+          ],
+          "t400mv_ns": [
+            7.600942026559957,
+            8.058807136056103
+          ],
+          "min_fall_slack_ns": [
+            -9.92682271444897,
+            -9.299187856399737
+          ]
+        }
+      },
+      "counterfactual": {
+        "name": "io8p11_sudq_i2cin_lv_ft",
+        "corner": "max",
+        "speed": "11",
+        "ref_v": 3.6,
+        "temp_c": -40.0,
+        "die_pf": 2.1602,
+        "raw_kd_span": [
+          -0.014623619675683939,
+          1.0006293822963725
+        ],
+        "projection_samples": 154,
+        "clipped_intervals": 36,
+        "kcl_integrator_delta_ns": 3.315034604156608e-06,
+        "sensitivity_cases": 32,
+        "nominal_rail_case": {
+          "fall_ns": 15.016948935440324,
+          "t70_ns": 7.343353753886882,
+          "t30_ns": 22.360302689327206,
+          "t400mv_ns": 44.54043495885968
+        },
+        "corner_sensitivity": {
+          "fall_ns": [
+            14.80595073641491,
+            15.256719539524935
+          ],
+          "t70_ns": [
+            6.148452573232755,
+            8.532792753881374
+          ],
+          "t30_ns": [
+            20.954403309647667,
+            23.788143763763728
+          ],
+          "t400mv_ns": [
+            42.917902491009315,
+            46.24277455300347
+          ],
+          "min_fall_slack_ns": [
+            2.4459507364149093,
+            3.6167195395249365
+          ]
+        }
+      }
+    }
+  ],
+  "series_window": [
+    {
+      "far_load_pf": 100.0,
+      "each_reference_offset_v": 0.0,
+      "min_for_remote_fall_ohm": 148.469,
+      "max_for_noise_and_lumped_rise_ohm": 149.902,
+      "overlaps": true,
+      "probe_nominal_ohm": 120,
+      "margins_at_probe": {
+        "remote_fall_ns": -2.3660469297411115,
+        "noise_low_v": 0.04479807705740746,
+        "noise_high_v": 0.10290052748472656,
+        "lumped_rise_ns": 64.39200574266135
+      },
+      "pull_ohm": 1800
+    },
+    {
+      "far_load_pf": 100.0,
+      "each_reference_offset_v": 0.0,
+      "min_for_remote_fall_ohm": 148.469,
+      "max_for_noise_and_lumped_rise_ohm": 182.722,
+      "overlaps": true,
+      "probe_nominal_ohm": 165,
+      "margins_at_probe": {
+        "remote_fall_ns": 1.3731554364588057,
+        "noise_low_v": 0.021611139631161347,
+        "noise_high_v": 0.09386208798472628,
+        "lumped_rise_ns": 7.658834622085635
+      },
+      "pull_ohm": 2200
+    },
+    {
+      "far_load_pf": 110.0,
+      "each_reference_offset_v": 0.0,
+      "min_for_remote_fall_ohm": 134.946,
+      "max_for_noise_and_lumped_rise_ohm": 149.902,
+      "overlaps": true,
+      "probe_nominal_ohm": 120,
+      "margins_at_probe": {
+        "remote_fall_ns": -1.3666516227152243,
+        "noise_low_v": 0.04479807705740746,
+        "noise_high_v": 0.10290052748472656,
+        "lumped_rise_ns": 64.39200574266135
+      },
+      "pull_ohm": 1800
+    },
+    {
+      "far_load_pf": 110.0,
+      "each_reference_offset_v": 0.0,
+      "min_for_remote_fall_ohm": 134.946,
+      "max_for_noise_and_lumped_rise_ohm": 182.722,
+      "overlaps": true,
+      "probe_nominal_ohm": 165,
+      "margins_at_probe": {
+        "remote_fall_ns": 2.7464709801046876,
+        "noise_low_v": 0.021611139631161347,
+        "noise_high_v": 0.09386208798472628,
+        "lumped_rise_ns": 7.658834622085635
+      },
+      "pull_ohm": 2200
+    },
+    {
+      "far_load_pf": 100.0,
+      "each_reference_offset_v": 0.01,
+      "min_for_remote_fall_ohm": 150.552,
+      "max_for_noise_and_lumped_rise_ohm": 136.922,
+      "overlaps": false,
+      "probe_nominal_ohm": 120,
+      "margins_at_probe": {
+        "remote_fall_ns": -2.504112681412412,
+        "noise_low_v": 0.025442023441754953,
+        "noise_high_v": 0.09290052748472677,
+        "lumped_rise_ns": 62.477960908243375
+      },
+      "pull_ohm": 1800
+    },
+    {
+      "far_load_pf": 100.0,
+      "each_reference_offset_v": 0.01,
+      "min_for_remote_fall_ohm": 150.552,
+      "max_for_noise_and_lumped_rise_ohm": 166.903,
+      "overlaps": true,
+      "probe_nominal_ohm": 165,
+      "margins_at_probe": {
+        "remote_fall_ns": 1.1835623971129063,
+        "noise_low_v": 0.0023296335114635445,
+        "noise_high_v": 0.0838620879847265,
+        "lumped_rise_ns": 5.263340577788085
+      },
+      "pull_ohm": 2200
+    },
+    {
+      "far_load_pf": 110.0,
+      "each_reference_offset_v": 0.01,
+      "min_for_remote_fall_ohm": 136.84,
+      "max_for_noise_and_lumped_rise_ohm": 136.922,
+      "overlaps": true,
+      "probe_nominal_ohm": 120,
+      "margins_at_probe": {
+        "remote_fall_ns": -1.5185239495536536,
+        "noise_low_v": 0.025442023441754953,
+        "noise_high_v": 0.09290052748472677,
+        "lumped_rise_ns": 62.477960908243375
+      },
+      "pull_ohm": 1800
+    },
+    {
+      "far_load_pf": 110.0,
+      "each_reference_offset_v": 0.01,
+      "min_for_remote_fall_ohm": 136.84,
+      "max_for_noise_and_lumped_rise_ohm": 166.903,
+      "overlaps": true,
+      "probe_nominal_ohm": 165,
+      "margins_at_probe": {
+        "remote_fall_ns": 2.537918636824198,
+        "noise_low_v": 0.0023296335114635445,
+        "noise_high_v": 0.0838620879847265,
+        "lumped_rise_ns": 5.263340577788085
+      },
+      "pull_ohm": 2200
+    },
+    {
+      "far_load_pf": 100.0,
+      "each_reference_offset_v": 0.025,
+      "min_for_remote_fall_ohm": 153.67,
+      "max_for_noise_and_lumped_rise_ohm": 117.623,
+      "overlaps": false,
+      "probe_nominal_ohm": 120,
+      "margins_at_probe": {
+        "remote_fall_ns": -2.703819057977677,
+        "noise_low_v": -0.0035920569817239137,
+        "noise_high_v": 0.07790052748472664,
+        "lumped_rise_ns": 59.542747437249886
+      },
+      "pull_ohm": 1800
+    },
+    {
+      "far_load_pf": 100.0,
+      "each_reference_offset_v": 0.025,
+      "min_for_remote_fall_ohm": 153.67,
+      "max_for_noise_and_lumped_rise_ohm": 143.384,
+      "overlaps": false,
+      "probe_nominal_ohm": 165,
+      "margins_at_probe": {
+        "remote_fall_ns": 0.9093165274099686,
+        "noise_low_v": -0.02659262566808316,
+        "noise_high_v": 0.06886208798472637,
+        "lumped_rise_ns": 1.589018613080782
+      },
+      "pull_ohm": 2200
+    },
+    {
+      "far_load_pf": 110.0,
+      "each_reference_offset_v": 0.025,
+      "min_for_remote_fall_ohm": 139.674,
+      "max_for_noise_and_lumped_rise_ohm": 117.623,
+      "overlaps": false,
+      "probe_nominal_ohm": 120,
+      "margins_at_probe": {
+        "remote_fall_ns": -1.7382009637754443,
+        "noise_low_v": -0.0035920569817239137,
+        "noise_high_v": 0.07790052748472664,
+        "lumped_rise_ns": 59.542747437249886
+      },
+      "pull_ohm": 1800
+    },
+    {
+      "far_load_pf": 110.0,
+      "each_reference_offset_v": 0.025,
+      "min_for_remote_fall_ohm": 139.674,
+      "max_for_noise_and_lumped_rise_ohm": 143.384,
+      "overlaps": true,
+      "probe_nominal_ohm": 165,
+      "margins_at_probe": {
+        "remote_fall_ns": 2.236248180150966,
+        "noise_low_v": -0.02659262566808316,
+        "noise_high_v": 0.06886208798472637,
+        "lumped_rise_ns": 1.589018613080782
+      },
+      "pull_ohm": 2200
+    },
+    {
+      "far_load_pf": 100.0,
+      "each_reference_offset_v": 0.05,
+      "min_for_remote_fall_ohm": 158.853,
+      "max_for_noise_and_lumped_rise_ohm": 85.911,
+      "overlaps": false,
+      "probe_nominal_ohm": 120,
+      "margins_at_probe": {
+        "remote_fall_ns": -3.018372096766038,
+        "noise_low_v": -0.05198219102085529,
+        "noise_high_v": 0.052900527484726734,
+        "lumped_rise_ns": 54.47123709055293
+      },
+      "pull_ohm": 1800
+    },
+    {
+      "far_load_pf": 100.0,
+      "each_reference_offset_v": 0.05,
+      "min_for_remote_fall_ohm": 158.853,
+      "max_for_noise_and_lumped_rise_ohm": 104.736,
+      "overlaps": false,
+      "probe_nominal_ohm": 165,
+      "margins_at_probe": {
+        "remote_fall_ns": 0.47734044922623653,
+        "noise_low_v": -0.07479639096732778,
+        "noise_high_v": 0.04386208798472646,
+        "lumped_rise_ns": -4.761843242641817
+      },
+      "pull_ohm": 2200
+    },
+    {
+      "far_load_pf": 110.0,
+      "each_reference_offset_v": 0.05,
+      "min_for_remote_fall_ohm": 144.385,
+      "max_for_noise_and_lumped_rise_ohm": 85.911,
+      "overlaps": false,
+      "probe_nominal_ohm": 120,
+      "margins_at_probe": {
+        "remote_fall_ns": -2.0842093064426432,
+        "noise_low_v": -0.05198219102085529,
+        "noise_high_v": 0.052900527484726734,
+        "lumped_rise_ns": 54.47123709055293
+      },
+      "pull_ohm": 1800
+    },
+    {
+      "far_load_pf": 110.0,
+      "each_reference_offset_v": 0.05,
+      "min_for_remote_fall_ohm": 144.385,
+      "max_for_noise_and_lumped_rise_ohm": 104.736,
+      "overlaps": false,
+      "probe_nominal_ohm": 165,
+      "margins_at_probe": {
+        "remote_fall_ns": 1.7610744941488612,
+        "noise_low_v": -0.07479639096732778,
+        "noise_high_v": 0.04386208798472646,
+        "lumped_rise_ns": -4.761843242641817
+      },
+      "pull_ohm": 2200
+    }
+  ],
+  "rejected": [
+    "pin",
+    "speed",
+    "nonphysical_load",
+    "singular",
+    "source",
+    "wide_reference"
+  ],
+  "limitations": [
+    "ST ELDO I/O model. No dedicated open-drain V-T, guaranteed receiver thresholds, OSPEED bit mapping or silicon accuracy.",
+    "Two-fixture PWL reconstruction. Clamp terms near rail neglected. Pulldown weight clipped to [0,1] and pullup removed.",
+    "Sensitivity only. Process columns projected unchanged onto independent board rail and load corners, not production bounds.",
+    "All 120 pF lumped once. The fixture C_comp is used only in coefficient extraction. Lead inductance and near/far split omitted in dynamics.",
+    "No board or BOM change. Hypothetical series part assumes pull-up on remote side. Remote falling only, no pin-side qualification.",
+    "No proof of target ACK, actual data service, mounted oscillator or full I2C compliance."
+  ],
+  "inputs": {
+    "board": "dc35b0e4f0e2cc690cc23ef4b27d7f418e862eda4e2be11a5d56476c4859e114",
+    "revision": "5a4a39aa4c5cbbdb3f651b68b894a503e4fdc55dd4f6484e92c5bdd4087e1d01",
+    "routes_sha256": "34ba8ccef63db7c625c3f86c58ae3c96367233b8d935a27cee0d355933e35b2b",
+    "receipt_sha256": "ee9a62d5cc7453196372d80c205999a8fd4bec7ccd1e3705089c62b940bdde4a",
+    "source_sha256": "3ad78e6af58d4c426cdf0d28450d0c2a4d6c7c06ef3a72364dabfd75ab9636ab",
+    "request_sha256": "73fab636262b15069fdcacb12826055e44c0a1ff0ffb44cb96478dc83fc7bead"
+  },
+  "script_sha256": "ae6621d9ee6e3e072973865fd40cf28661097ada5c8f739094fa4745d6430ceb"
+}

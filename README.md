@@ -1,8 +1,16 @@
-# AI-EDA 0.52.0
+# AI-EDA 0.53.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.52.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.53.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.53 · 按供电脚和实际布线检查四层控制器
+
+`dist/aieda.exe hdi examples/acceptance/hardware-project.json --out build/controller53` 从原始中文需求重新搜索控制器、外围和叠层。可选器件独立加载，默认器件库保留旧版回放。控制器搜索会检查多个电源域、引脚间的电位次序、按键偏置、局部近距铜缝、热路径和实际装配标记。MCP 沿用 `inspect`。
+
+公开第 2 题的候选为 37 件、20/20 网。端子分流、晶振起振、400 kHz 实际服务率和制造公差还缺证据。弱对流温升有超限反例。公开原题完整通过数仍为 0/10。`ok` 仅表明成功生成审查包。
+
+[入口与搜索](docs/project-053.md) · [验收与失败](docs/validation-053.md) · [供电](docs/mcu-supply-f0-053.md) · [电流分配](docs/mcu-load-053.md) · [时钟](docs/clock-feedback-053.md) · [接口边界](docs/clock-domain-053.md) · [工艺](docs/mcu-process-053.md) · [装配](docs/mcu-fab-053.md)
 
 ## 0.52 · 从原文生成四层控制器并复验
 

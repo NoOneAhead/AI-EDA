@@ -78,7 +78,8 @@ pub(super) fn check(s: &Screen<'_>, k: &Limits) -> Res<Line> {
     let mut value = json!({"total_pf":cap,"pins":pins,"assumed_ua":leak*1e6,"max_ua":leak_limit_ua,
          "rise_ns":rise,"margin_ns":rise.map(|n|300.-n),"rise_ok":rise_screen,
          "status":if rise_screen{"PASS_IN_MODEL"}else{"FAIL_IN_MODEL"}});
-    if s.req.detail {
+    let timed = s.book.interfaces.get("synchronized").is_some();
+    if s.req.detail || timed {
         let model = |ma: f64| discharge(max, rmin, ma * 1e-3 - leak, cap);
         let cap_limit = rise.map(|t| cap * 300. / t);
         value["limits"] = json!({"net":names,"series_ohm":net_r,"pull_min_ohm":rmin,
@@ -95,17 +96,37 @@ pub(super) fn check(s: &Screen<'_>, k: &Limits) -> Res<Line> {
             "output_limit_ns":k.output_fall_max_ns,"assumed_bus_fall_ns":fall,
             "dynamic_fall_bounded":false,
             "scope":"Worst rail combinations, no ground shift. Constant sinks through the entire falling edge are conditional only. DC at VOL is not a transient guarantee."});
-        // Existence test in the zero-leak, common-rail subset of the
-        // assumed endpoints. ST gives a production high threshold 0.65
-        // VDD, not a guaranteed minimum feedback or synchronization delay.
-        let example_tau = (value_for_pull + net_r[0]) * cap * 1e-3;
-        value["feedback"] = json!({
+        if timed {
+            let fastest = max + rmin * leak;
+            let slowest = min - rmax * leak;
+            require(
+                low < 0.3 * min && slowest > 0.7 * max,
+                "F0 input threshold unreachable",
+            )?;
+            let onset = rmin * cap * 1e-3 * ((fastest - low) / (fastest - 0.3 * min)).ln();
+            let wide = tau * ((slowest - 0.3 * min) / (slowest - 0.7 * max)).ln();
+            value["feedback"] = json!({
+                "model":"RM0091 counters begin after internal detection",
+                "sync_cycles_per_edge":[2,3],"input_threshold_vdd":[0.3,0.7],
+                "max_assumed_release_v":low,"release_to_input_low_threshold_min_ns":onset,
+                "wide_threshold_ns":wide,"settled_low_verified":false,
+                "scope":"Conditional on a passive lumped load, a settled low before release and bounded endpoint leakage. No minimum credited for falling slope."});
+            value["limits"]["input_current_scope"] = json!(
+                "UM10204 T10 compliance assumption for both endpoints. No adjacent current injection, DS9826 T53. Remote leakage unverified."
+            );
+        } else {
+            // Existence test in the zero-leak, common-rail subset of the
+            // assumed endpoints. ST gives a production high threshold 0.65
+            // VDD, not a guaranteed minimum feedback or synchronization delay.
+            let example_tau = (value_for_pull + net_r[0]) * cap * 1e-3;
+            value["feedback"] = json!({
             "model_example_v0":0.,"min_extra_delay_proved":false,
             "zero_leak_to_vih_ns":-(0.35_f64).ln()*example_tau,
             "zero_leak_to_vil_ns":-(0.65_f64).ln()*example_tau,
             "trise_included_in_high":true,"tfall_included_in_low":true,
             "feedback_delay_ns":null,"synchronizer_delay_ns":null,
             "input_threshold_vdd":[0.35,0.65]});
+        }
         value["scope"] = json!(
             "One total bus capacitance including board and both endpoints, no extra pullups. Independent rail limits with shared ground, lumped wire, no distributed AC, lead contact or connector leakage proof."
         );
