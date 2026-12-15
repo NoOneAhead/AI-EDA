@@ -1,8 +1,16 @@
-# AI-EDA 0.46.0
+# AI-EDA 0.47.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.46.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.47.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.47 · 扰动复算与电路改版
+
+`dist/aieda.exe hdi examples/acceptance/precision-review.json` 从公开精密采集需求生成设计，提取参考、地和两处去耦的三端口电阻，联合计算误差及周期脉冲响应。使用 `sweep` 批量改变漏电、参考偏差或脉冲。一项超限即返回失败。
+
+在精密 ADC 或 CAN 与 RS-485 的中文 review 请求中加入 `"recover":true` 可比较实际改版。原设计、未布通分支和工程证据缺口保留。采集板修订必须重新通过电气、铜层、接触和误差筛查才能导出审查资料。接口不会把候选自动写回原案。
+
+[误差模型](docs/precision-review-047.md) · [前端修复](docs/precision-recovery-047.md) · [独立证据](docs/precision-evidence-047.md) · [通信板修复](docs/carrier-recovery-047.md) · [工艺复核](docs/can-evidence-047.md) · [复验](docs/validation-047.md)
 
 ## 0.46 · 一次生成可编辑设计与审查包
 

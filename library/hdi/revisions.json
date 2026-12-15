@@ -15,6 +15,21 @@
         "rendered_corner_um": 0,
         "scope": "Rectangular approximation. Stencil thickness is a process proposal. Vendor drawing is an example. Assembly and fabrication unqualified."
       }
+    },
+    "TCAN332DR": {
+      "D0008A-01": {
+        "base_sha256": "f7fc2daba75ba68c406528cfc89fc8ca2e003a059359ce58a86ddcf54a588a2b",
+        "package_sha256": "c6b02c86308855be12a7bbfa0d3aa4a345d885cc621d844cb7b83f95417fc179",
+        "source_sha256": "4a5d57a1f312c389e029f83272f4ad293eda1e3325e089c5d33a1138d368cf87",
+        "source": "https://www.ti.com/lit/ds/symlink/tcan332.pdf",
+        "locator": "SLLSEQ7F pin table p.4, D0008A 4214825/C 02/2019 pp.44-46.",
+        "court_um": 400,
+        "mask_max_um": 70,
+        "stencil_example_um": 125,
+        "pad_corner_nominal_um": 50,
+        "rendered_corner_um": 0,
+        "scope": "Nominal metric lands and stencil. Conservative body envelope rounded out from controlling inch dimensions excluding flash. No assembly or mask tolerance qualification."
+      }
     }
   }
 }

@@ -1,0 +1,30 @@
+{
+  "op": "precision_review",
+  "source": {
+    "op": "hardware_brief",
+    "text": "5 V ±5% 输入。四路 0 至 2.5 V，源阻抗 ≤200 Ω，每路 ≥100 S/s，16 位以上，输出 SPI 3.3 V。全温输入折算总误差 ≤2.5 mV，参考纹波峰峰值 ≤0.5 mV。",
+    "size_mm": [
+      78,
+      52
+    ],
+    "layers": 4,
+    "stage": "review"
+  },
+  "conditions": {
+    "pulse": {
+      "source_mohm": 200,
+      "effective_nf": [
+        1000,
+        100
+      ],
+      "esr_mohm": [
+        35,
+        50
+      ],
+      "delta_ma": 0.2,
+      "on_us": 1,
+      "period_us": 10,
+      "other_pp_mv": 0.1
+    }
+  }
+}

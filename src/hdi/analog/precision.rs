@@ -4,6 +4,8 @@ use super::*;
 mod electrical;
 mod layout;
 mod power;
+mod recover;
+pub(in crate::hdi) use recover::recover;
 #[path = "sensor.rs"]
 pub(super) mod sensor;
 #[cfg(test)]
@@ -25,6 +27,7 @@ struct Request {
     logic_v: f64,
     max_input_error_mv: f64,
     max_reference_pp_mv: f64,
+    front_end: Option<recover::FrontEnd>,
     ambient_c: [f64; 2],
     sclk_hz: Option<f64>,
     solver: Option<String>,
@@ -241,9 +244,15 @@ fn verify(b: &Board, a: &Assembly) -> Res<()> {
 const REF_LOAD_MA: f64 = 0.1;
 
 pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
+    if q.get("preview_conditions").is_some() {
+        return recover::preview(q, out);
+    }
     let r: Request = parse(q)?;
     validate(&r, out)?;
-    let book = records()?;
+    let mut book = records()?;
+    if let Some(f) = &r.front_end {
+        f.apply(&mut book)?;
+    }
     let e = electrical::screen(&r, &book)?;
     synthesize(r, book, e, None)
 }
@@ -290,6 +299,14 @@ fn synthesize(r: Request, book: Book, e: Value, sensor: Option<sensor::Selection
     if let Some(ref selected) = sensor {
         selected.report(&mut ans, r.detail)?;
     }
+    if let Some(f) = &r.front_end {
+        ans["front_end"] = json!(f);
+        if e["filter"]["within_nominal_odr_to_10x"] != true {
+            ans["status"] = json!("filter_band");
+            ans["ok"] = json!(false);
+            return Ok(ans);
+        }
+    }
     let plan_for = |vertical, reverse| {
         let mut plan = layout::plan(&a, &r, &book, vertical, reverse)?;
         if sensor.is_some() {
@@ -328,7 +345,10 @@ fn synthesize(r: Request, book: Book, e: Value, sensor: Option<sensor::Selection
     let mut logs = vec![];
     'orientations: for (vertical, reverse) in poses {
         let base = plan_for(vertical, reverse)?;
-        let mut priority = json!({});
+        let mut priority = base["board"]["rules"]
+            .get("priority")
+            .cloned()
+            .unwrap_or_else(|| json!({}));
         // Permit one cold retry when a nearly complete candidate leaves a
         // small set of blocked nets. The failed candidate determines the set.
         for attempt in 0..2 {

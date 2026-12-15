@@ -52,6 +52,7 @@ impl Spec {
             logic_v: self.logic_v,
             max_input_error_mv: 0.,
             max_reference_pp_mv: self.max_reference_pp_mv,
+            front_end: None,
             ambient_c: self.ambient_c,
             sclk_hz: self.sclk_hz,
             solver: self.solver.clone(),

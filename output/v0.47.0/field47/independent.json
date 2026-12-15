@@ -1,0 +1,2162 @@
+{
+  "baseline": {
+    "assembly": {
+      "branches": [
+        {
+          "bus": "can",
+          "header": "JBC",
+          "jumper": "JTC",
+          "nets": [
+            "CAN_H",
+            "CTERM",
+            "CAN_L"
+          ],
+          "resistor": "RTC"
+        },
+        {
+          "bus": "rs485",
+          "header": "JBR",
+          "jumper": "JTR",
+          "nets": [
+            "RS_A",
+            "RTERM",
+            "RS_B"
+          ],
+          "resistor": "RTR"
+        }
+      ],
+      "legacy_envelope_review": [
+        {
+          "court_um": 400,
+          "legacy_um": [
+            6000,
+            5000,
+            1750
+          ],
+          "ref": "UC",
+          "review_um": [
+            6200,
+            5010,
+            1760
+          ],
+          "z_verified": false
+        }
+      ],
+      "nc": 3,
+      "nets": 14,
+      "pair_constraints": 0,
+      "parts": 20,
+      "pins": 60,
+      "qualified": false
+    },
+    "key": "96291b00f623edb00f5610f13f7462489ee27580568384c6e723e961fc88a643",
+    "pre_probe_rise_k": 61.01515484696826,
+    "search": [
+      {
+        "outer_um": 180,
+        "reason": "E_CONVERSION failed original load after conversion or probes",
+        "reported": [
+          {
+            "eta": 0.9,
+            "ok": true,
+            "rise_k": 29.530348196229006
+          },
+          {
+            "eta": 0.85,
+            "ok": true,
+            "rise_k": 29.999852000156515
+          },
+          {
+            "eta": 0.8,
+            "ok": false,
+            "rise_k": 30.528080436672756
+          }
+        ]
+      },
+      {
+        "outer_um": 70,
+        "reason": null,
+        "reported": [
+          {
+            "eta": 0.9,
+            "ok": true,
+            "rise_k": 19.748022224473353
+          },
+          {
+            "eta": 0.85,
+            "ok": true,
+            "rise_k": 20.219480912556953
+          },
+          {
+            "eta": 0.8,
+            "ok": true,
+            "rise_k": 20.74990761383497
+          }
+        ]
+      }
+    ],
+    "status": "screen_failed",
+    "upstream_power": {
+      "max_rise_k": 61.02759210723768,
+      "status": "limit_exceeded"
+    }
+  },
+  "book": {
+    "accessory": {
+      "contact_resistance_max_ohm": null,
+      "locator": "2-pin gold shunt, catalog SNT/MNT mates, insertion depth and post size.",
+      "maker": "Samtec",
+      "mates": "TSM-102-01-L-SV",
+      "mating_source": "https://suddendocs.samtec.com/catalog_english/snt.pdf",
+      "min_insertion_um": 4320,
+      "pitch_um": 2540,
+      "post_square_um": 640,
+      "qualified_current_a": null,
+      "scope": "Removable accessory. No board land. SNT/TSW current rating not extended to SNT/TSM.",
+      "source": "https://www.samtec.com/products/snt-100-bk-g"
+    },
+    "devices": {
+      "CC": {
+        "actual_rating_proven": false,
+        "height_um": 880,
+        "mpn": "C0805C104K5RACTU",
+        "pins": 2,
+        "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C104K5RACTU"
+      },
+      "CIN": {
+        "actual_rating_proven": false,
+        "height_um": 1450,
+        "mpn": "CGA4J1X5R1C106K125AC",
+        "pins": 2,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=CGA4J1X5R1C106K125AC"
+      },
+      "COUT": {
+        "actual_rating_proven": false,
+        "height_um": 1450,
+        "mpn": "C2012X5R1A226M125AB",
+        "pins": 2,
+        "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X5R1A226M125AB"
+      },
+      "CR": {
+        "actual_rating_proven": false,
+        "height_um": 880,
+        "mpn": "C0805C104K5RACTU",
+        "pins": 2,
+        "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C104K5RACTU"
+      },
+      "JBC": {
+        "actual_rating_proven": false,
+        "height_um": 8380,
+        "mpn": "TSM-103-01-L-SV",
+        "pins": 3,
+        "source": "https://www.samtec.com/products/tsm-103-01-l-sv"
+      },
+      "JBR": {
+        "actual_rating_proven": false,
+        "height_um": 8380,
+        "mpn": "TSM-103-01-L-SV",
+        "pins": 3,
+        "source": "https://www.samtec.com/products/tsm-103-01-l-sv"
+      },
+      "JLC": {
+        "actual_rating_proven": false,
+        "height_um": 8380,
+        "mpn": "TSM-103-01-L-SV",
+        "pins": 3,
+        "source": "https://www.samtec.com/products/tsm-103-01-l-sv"
+      },
+      "JLR": {
+        "actual_rating_proven": false,
+        "height_um": 8380,
+        "mpn": "TSM-104-01-L-SV",
+        "pins": 4,
+        "source": "https://www.samtec.com/products/tsm-104-01-l-sv"
+      },
+      "JPWR": {
+        "actual_rating_proven": false,
+        "height_um": 8380,
+        "mpn": "TSM-102-01-L-SV",
+        "pins": 2,
+        "source": "https://www.samtec.com/products/tsm-102-01-l-sv"
+      },
+      "JTC": {
+        "actual_rating_proven": false,
+        "height_um": 8380,
+        "mpn": "TSM-102-01-L-SV",
+        "pins": 2,
+        "source": "https://www.samtec.com/products/tsm-102-01-l-sv"
+      },
+      "JTEST": {
+        "actual_rating_proven": false,
+        "height_um": 8380,
+        "mpn": "TSM-102-01-L-SV",
+        "pins": 2,
+        "source": "https://www.samtec.com/products/tsm-102-01-l-sv"
+      },
+      "JTR": {
+        "actual_rating_proven": false,
+        "height_um": 8380,
+        "mpn": "TSM-102-01-L-SV",
+        "pins": 2,
+        "source": "https://www.samtec.com/products/tsm-102-01-l-sv"
+      },
+      "LP": {
+        "actual_rating_proven": false,
+        "height_um": 2000,
+        "mpn": "74437324022",
+        "pins": 2,
+        "source": "https://www.we-online.com/components/products/datasheet/74437324022.pdf"
+      },
+      "RDIR": {
+        "actual_rating_proven": false,
+        "height_um": 600,
+        "mpn": "CRCW08054K70FKEA",
+        "pins": 2,
+        "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+      },
+      "RPC": {
+        "actual_rating_proven": false,
+        "height_um": 600,
+        "mpn": "CRCW08054K70FKEA",
+        "pins": 2,
+        "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+      },
+      "RPR": {
+        "actual_rating_proven": false,
+        "height_um": 600,
+        "mpn": "CRCW08054K70FKEA",
+        "pins": 2,
+        "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+      },
+      "RTC": {
+        "actual_rating_proven": false,
+        "height_um": 650,
+        "mpn": "TNPW1206120RBEEA",
+        "pins": 2,
+        "source": "https://www.vishay.com/docs/28758/tnpw_e3.pdf"
+      },
+      "RTR": {
+        "actual_rating_proven": false,
+        "height_um": 650,
+        "mpn": "TNPW1206120RBEEA",
+        "pins": 2,
+        "source": "https://www.vishay.com/docs/28758/tnpw_e3.pdf"
+      },
+      "UC": {
+        "actual_rating_proven": false,
+        "height_um": 1760,
+        "mpn": "TCAN332DR",
+        "pins": 8,
+        "source": "https://www.ti.com/lit/ds/symlink/tcan332.pdf"
+      },
+      "UP": {
+        "actual_rating_proven": false,
+        "height_um": 800,
+        "mpn": "TPS62172DSGR",
+        "pins": 9,
+        "source": "https://www.ti.com/lit/ds/symlink/tps62172.pdf"
+      },
+      "UR": {
+        "actual_rating_proven": false,
+        "height_um": 1760,
+        "mpn": "SN65HVD75DR",
+        "pins": 8,
+        "source": "https://www.ti.com/lit/ds/symlink/sn65hvd72.pdf"
+      }
+    },
+    "mechanical": {
+      "height_margin_um": 0,
+      "max_expansion_sensitivity_um": 71.0,
+      "nominal_expansion_um": [
+        50.0
+      ],
+      "nominal_stencil_match": true,
+      "nominal_um": [
+        6200,
+        5010,
+        1760
+      ],
+      "nsmd_margin_sensitivity_um": -1.0,
+      "r50_exact": false,
+      "required_envelope_um": [
+        6200,
+        5010,
+        1760
+      ],
+      "stencil_built_um": null,
+      "stencil_example_um": 125
+    },
+    "revision": "D0008A-01"
+  },
+  "cam": {
+    "balls": 0,
+    "files": 13,
+    "holes": 31,
+    "islands": 111,
+    "measured": false,
+    "nets": 15,
+    "pads_and_probes": 69,
+    "qualified": false,
+    "status": "consistent"
+  },
+  "components": {
+    "design_status": "converter_review_required",
+    "evidence": "BOM, port map, new land geometry and explicit power connections only",
+    "mpn": "TPS62172DSGR",
+    "nc": 3,
+    "nets": 15,
+    "parts": 21,
+    "supply_mw_checked": [
+      471.90000000000003
+    ],
+    "top_centerline_um": {
+      "LP.2-COUT.1": null,
+      "UP.1-CIN.2": null,
+      "UP.1-UP.9": 1260.6601717798212,
+      "UP.2-CIN.1": 6590.0,
+      "UP.4-UP.9": 1260.6601717798212,
+      "UP.5-UP.9": 1260.6601717798212,
+      "UP.6-COUT.1": 4723.6962440920015,
+      "UP.7-LP.1": 1800.0
+    }
+  },
+  "digests": {
+    "book": "0d86deca613129766fbb96f5e13972e4d564def28b0602c74d87a56a26883139",
+    "common": "898d5f394d7c925cfe7da511302dcdb755f035b73524ac82209fc3f60d0abacb",
+    "ddr": "ed91af30b7c0ec16d384a3fa044d2dfadaf7c0df0ee7cfc3335942a4e3538b5d",
+    "design": "b50ddfd82ace3460702b0f0211e639dde33fe8649da571c16ec39b0824e96262",
+    "index": "1d304d228122d325b015eee286aac3894790ba588108f28b8b07954ad7a45a70",
+    "request": "8722c4910d88bd64cc1444fb4bf06b98633fbfea5d4d9a3bb6de654af7f04a54",
+    "thermal": "377d12a02f501dd4f25ef1d52ce2ad7e1b637fb038ad4adc378546430b3fae2e"
+  },
+  "electrical": {
+    "cases": {
+      "buck_min_loaded_v": null,
+      "can_50ohm_dominant_max_ma": 60,
+      "can_50ohm_recessive_max_ma": 3.5,
+      "can_60ohm_dominant_max_ma": 55,
+      "dynamic_current_bound": null,
+      "rs_guard_proven": false,
+      "rs_switching_max_ma": null,
+      "rs_unloaded_rx_max_ma": 0.8,
+      "rs_unloaded_tx_max_ma": 0.5,
+      "wire_latency_budget": null
+    },
+    "inputs": {
+      "ambient_c": [
+        0,
+        45
+      ],
+      "board_limit_c": 75,
+      "buck_capacity_ma": 500,
+      "buck_limit_junction_c": [
+        -40,
+        125
+      ],
+      "buck_min_guard_v": 4.6075,
+      "can_rs_ambient_c": [
+        -40,
+        125
+      ],
+      "conditional_input_ma": {
+        "0.8": 103.80387045834487,
+        "0.85": 97.69776043138343,
+        "0.9": 92.27010707408434
+      },
+      "delta_k": 75,
+      "driver_ma": [
+        60,
+        50
+      ],
+      "efficiency_guarantee": null,
+      "input_v": [
+        4.75,
+        5.25
+      ],
+      "pulldown_ma_at_rail_max": 0.7431623702592136,
+      "pwm_start_headroom_v": 0.1755,
+      "rail_initial_v": [
+        3.1845,
+        3.432
+      ],
+      "receiver_guard_v": [
+        3.088965,
+        3.432
+      ],
+      "remaining_initial_voltage_margin_v": [
+        0.08896499999999996,
+        0.16800000000000015
+      ],
+      "worst_trial_ma": 111.48632474051843
+    },
+    "logic": {
+      "bias_ohm": [
+        4618.1025,
+        4782.6025
+      ],
+      "can_recessive_high_sensitivity_v": 3.0746171925,
+      "can_rx_high_v": 2.471172,
+      "dir_excess_at_200ua_v": 0.17565091,
+      "dir_high_drive_min_ma": 0.43707830434686107,
+      "dir_nominal_uA_budget": 163.2729439672229,
+      "dir_undriven_worst_v": 0.01913041,
+      "external_3v3_overdrive_at_lowest_vcc_v": 0.21103499999999986,
+      "high_v": 2,
+      "logic_tx_low_ma_required_with_pullup": 0.7471623702592136,
+      "logic_vmax_allowed_at_rs_input_v": 3.088965,
+      "low_v": 0.8,
+      "rs_rx_high_v": 2.4,
+      "rx_max_low_v": 0.4,
+      "scope": "After valid supply with controller high-Z. Input bias extracted from equivalent circuit not added twice. TXD leakage test at 3.6V only. External controller, timing and overdrive unknown."
+    }
+  },
+  "faults": {
+    "CAN_SHDN": "NC assignment",
+    "RS_Icc_invented": "unsupported guarantee",
+    "bias_leak": "default receive",
+    "changed_board": "board",
+    "changed_stack": "stack thickness",
+    "contact_assumed_ideal": "unverified shunt rating",
+    "crossed_shunt": "pin owner JTR",
+    "dir_power": "direction power",
+    "eased_rule": "geometry rules",
+    "eta": "efficiency",
+    "false_evidence": "offline boundary",
+    "grounded_receiver": "pin owner UR",
+    "guarantee_invented": "unsupported guarantee",
+    "incorrect_rate": "rate",
+    "input_polarity": "pin owner JPWR",
+    "invalid_source": "stale base package",
+    "jumper_mpn": "jumper accessory count",
+    "jumper_unmatched": "jumper mismatch",
+    "legacy_stencil": "changed revision",
+    "load_current": "pressure current",
+    "lower_ambient": "load basis changed",
+    "misrouted_feedback": "pin owner UP",
+    "missing_jumper": "jumper accessory count",
+    "missing_pitch": "missing grid",
+    "old_package_digest": "stale base package",
+    "open_DIR": "pin owner UR",
+    "overstated_termination": "public specification",
+    "probe_parent": "wrong probe parent",
+    "reduced_load": "load basis changed",
+    "reversed_CAN": "pin owner UC",
+    "shunt_bypass": "('DUPLICATE', 'JTC.1')",
+    "stack_claim": "source stack",
+    "termination_out_of_range": "resistor corner",
+    "thermal_board": "unbound pressure",
+    "thermal_budget": "source changed public request",
+    "thermal_margin": "temperature margin",
+    "thermal_nc": "allocation changed or heat double counted",
+    "thermal_voltage": "reported voltage",
+    "unauthorized_height": "changed revision",
+    "unbound_revision": "revision selection does not match installed package",
+    "unreported_copper": "source energy",
+    "withdrawn_revision": "changed revision",
+    "wrong_controller": "different component selection"
+  },
+  "key": "afae35f1a25eb57f479b83ccfe8e51629b287275ae3bbca98529f6f590bb212d",
+  "measured": false,
+  "portfolio": {
+    "bias_ohm": [
+      4627.4085000000005,
+      4773.1085
+    ],
+    "component_delta_k": 55,
+    "scope": "Rebuilt loads and balance from supplied terminal observations. Numerical recomputation uses independent 75 K TCR trials when --exe is provided.",
+    "validated_dc_energy": [
+      {
+        "model": "point",
+        "pitch_um": 500,
+        "refinement": 1,
+        "reported_convergence": true,
+        "reported_rise_k": 23.392672480501396,
+        "source_error_w": -7.085380220907267e-11
+      },
+      {
+        "model": "slices",
+        "pitch_um": 500,
+        "refinement": 1,
+        "reported_convergence": true,
+        "reported_rise_k": 17.62011134418035,
+        "source_error_w": -7.060014996663339e-11
+      },
+      {
+        "model": "point",
+        "pitch_um": 250,
+        "refinement": 1,
+        "reported_convergence": true,
+        "reported_rise_k": 24.60471274712122,
+        "source_error_w": -7.128430994356866e-11
+      }
+    ]
+  },
+  "pressure": {
+    "cases": [
+      {
+        "conditions": {
+          "ambient_c": 45,
+          "basis": "CAN and RS currents fixed. Include both externally low TXD pulls plus external DIR high heat. No measured efficiency or package model.",
+          "h_w_m2k": 10,
+          "heat_model": "point",
+          "loads": [
+            {
+              "amps": 0.10073551557096783,
+              "sink": [
+                "UP.2",
+                "UP.1"
+              ],
+              "source": [
+                "JPWR.1",
+                "JPWR.2"
+              ],
+              "voltage_v": 4.75
+            },
+            {
+              "amps": 0.06,
+              "sink": [
+                "UC.3",
+                "UC.2"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            },
+            {
+              "amps": 0.05,
+              "sink": [
+                "UR.8",
+                "UR.5"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            },
+            {
+              "amps": 0.0007431623702592136,
+              "sink": [
+                "RPC.1",
+                "JLC.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            },
+            {
+              "amps": 0.0007431623702592136,
+              "sink": [
+                "RPR.1",
+                "JLR.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            }
+          ],
+          "max_drop_fraction": 0.03,
+          "max_rise_c": 30,
+          "pitch_um": 500,
+          "plane_refinement": 1,
+          "watts": {
+            "RDIR.1": 0.0012752666273648104,
+            "RDIR.2": 0.0012752666273648104,
+            "RPC.1": 0.0012749053947846262,
+            "RPC.2": 0.0012749053947846262,
+            "RPR.1": 0.001274902689715714,
+            "RPR.2": 0.001274902689715714,
+            "UC.1": 0.034302244979186526,
+            "UC.2": 0.034302244979186526,
+            "UC.3": 0.034302244979186526,
+            "UC.4": 0.034302244979186526,
+            "UC.6": 0.034302244979186526,
+            "UC.7": 0.034302244979186526,
+            "UP.9": 0.09565526662736479,
+            "UR.1": 0.021440793951829053,
+            "UR.2": 0.021440793951829053,
+            "UR.3": 0.021440793951829053,
+            "UR.4": 0.021440793951829053,
+            "UR.5": 0.021440793951829053,
+            "UR.6": 0.021440793951829053,
+            "UR.7": 0.021440793951829053,
+            "UR.8": 0.021440793951829053
+          }
+        },
+        "converter_input_w": 0.478276333136824,
+        "converter_loss_w": 0.09565526662736479,
+        "differential_v": [
+          0.0,
+          0.0
+        ],
+        "efficiency_trial": 0.8,
+        "external_dir_heat_w": 0.002550533254729621,
+        "external_load_w": 0.0,
+        "feedback": [
+          {
+            "converter_error_w": -0.00021711490208098372,
+            "rise_k": 23.403791525651542,
+            "source_error_w": -0.0003988024936213419,
+            "status": "screened",
+            "thermal_balance_w": 4.1578601672753734e-09
+          },
+          {
+            "converter_error_w": -1.5224930899337963e-07,
+            "rise_k": 23.393027430297284,
+            "source_error_w": -9.350847557376696e-08,
+            "status": "screened",
+            "thermal_balance_w": 3.980559659666483e-09
+          },
+          {
+            "converter_error_w": -1.091855494905758e-10,
+            "rise_k": 23.39303076790419,
+            "source_error_w": -7.086059516936416e-11,
+            "status": "screened",
+            "thermal_balance_w": 2.1770171776402947e-09
+          }
+        ],
+        "local_load_w": [
+          0.0,
+          0.0
+        ],
+        "mode": "all_die",
+        "output_a": 0.11148632474051842,
+        "output_w": 0.3826210665094592,
+        "result": {
+          "balance_w": 2.1770171776402947e-09,
+          "board": "afae35f1a25eb57f479b83ccfe8e51629b287275ae3bbca98529f6f590bb212d",
+          "converged": true,
+          "copper_w": 0.000398994746840736,
+          "hotspot": [
+            [
+              29250,
+              26750
+            ],
+            1,
+            68.3930307679042
+          ],
+          "iterations": 6,
+          "max_rise_k": 23.39303076790419,
+          "ok": true,
+          "status": "screened",
+          "terminals": [
+            {
+              "actual_v": 4.74784221152563,
+              "drop_margin_mv": 140.3422115256299,
+              "feed_mv": 1.3229092415224823,
+              "return_mv": 0.8348792328476163,
+              "sink": [
+                "UP.2",
+                "UP.1"
+              ],
+              "source": [
+                "JPWR.1",
+                "JPWR.2"
+              ]
+            },
+            {
+              "actual_v": 3.430224498261546,
+              "drop_margin_mv": 101.18449826154628,
+              "feed_mv": 1.2589759477036755,
+              "return_mv": 0.5165257907500398,
+              "sink": [
+                "UC.3",
+                "UC.2"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            },
+            {
+              "actual_v": 3.430527032637321,
+              "drop_margin_mv": 101.48703263732105,
+              "feed_mv": 1.0985046303047339,
+              "return_mv": 0.37446273237421684,
+              "sink": [
+                "UR.8",
+                "UR.5"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            },
+            {
+              "actual_v": 3.431027850534017,
+              "drop_margin_mv": 101.98785053401706,
+              "feed_mv": 0.8195418049777903,
+              "return_mv": 0.1526076610051493,
+              "sink": [
+                "RPC.1",
+                "JLC.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            },
+            {
+              "actual_v": 3.4310205706470827,
+              "drop_margin_mv": 101.9805706470827,
+              "feed_mv": 0.8200841791613581,
+              "return_mv": 0.1593451737559329,
+              "sink": [
+                "RPR.1",
+                "JLR.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            }
+          ],
+          "thermal_margin_k": 6.60696923209581
+        },
+        "trial_scope": "All_die keeps branch dissipation at the dies. Line_load transfers power to ideal local and remote 120 ohm resistors. Bias trial uses equivalent fixed currents. DIR heat is a thermal ceiling only, actual high drive must stay within local receiver VCC. Signal and contact losses omitted."
+      },
+      {
+        "conditions": {
+          "ambient_c": 45,
+          "basis": "CAN and RS currents fixed. Include both externally low TXD pulls plus external DIR high heat. No measured efficiency or package model.",
+          "h_w_m2k": 10,
+          "heat_model": "point",
+          "loads": [
+            {
+              "amps": 0.10073541201961239,
+              "sink": [
+                "UP.2",
+                "UP.1"
+              ],
+              "source": [
+                "JPWR.1",
+                "JPWR.2"
+              ],
+              "voltage_v": 4.75
+            },
+            {
+              "amps": 0.06,
+              "sink": [
+                "UC.3",
+                "UC.2"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            },
+            {
+              "amps": 0.05,
+              "sink": [
+                "UR.8",
+                "UR.5"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            },
+            {
+              "amps": 0.0007431623702592136,
+              "sink": [
+                "RPC.1",
+                "JLC.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            },
+            {
+              "amps": 0.0007431623702592136,
+              "sink": [
+                "RPR.1",
+                "JLR.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            }
+          ],
+          "max_drop_fraction": 0.03,
+          "max_rise_c": 30,
+          "pitch_um": 500,
+          "plane_refinement": 1,
+          "watts": {
+            "RDIR.1": 0.0012752666273648104,
+            "RDIR.2": 0.0012752666273648104,
+            "RPC.1": 0.0012749063214046211,
+            "RPC.2": 0.0012749063214046211,
+            "RPR.1": 0.0012749036239974602,
+            "RPR.2": 0.0012749036239974602,
+            "RTC.1": 0.010666666666666668,
+            "RTC.2": 0.010666666666666668,
+            "RTR.1": 0.009375,
+            "RTR.2": 0.009375,
+            "UC.1": 0.027191206053770567,
+            "UC.2": 0.027191206053770567,
+            "UC.3": 0.027191206053770567,
+            "UC.4": 0.027191206053770567,
+            "UC.6": 0.027191206053770567,
+            "UC.7": 0.027191206053770567,
+            "UP.9": 0.09565526662736479,
+            "UR.1": 0.01675332805225657,
+            "UR.2": 0.01675332805225657,
+            "UR.3": 0.01675332805225657,
+            "UR.4": 0.01675332805225657,
+            "UR.5": 0.01675332805225657,
+            "UR.6": 0.01675332805225657,
+            "UR.7": 0.01675332805225657,
+            "UR.8": 0.01675332805225657
+          }
+        },
+        "converter_input_w": 0.478276333136824,
+        "converter_loss_w": 0.09565526662736479,
+        "differential_v": [
+          1.6,
+          1.5
+        ],
+        "efficiency_trial": 0.8,
+        "external_dir_heat_w": 0.002550533254729621,
+        "external_load_w": 0.04008333333333333,
+        "feedback": [
+          {
+            "converter_error_w": -0.00021662416817164187,
+            "rise_k": 19.8535583214876,
+            "source_error_w": -0.0003976018566417827,
+            "status": "screened",
+            "thermal_balance_w": 3.0367403591746722e-09
+          },
+          {
+            "converter_error_w": -1.5156008853489666e-07,
+            "rise_k": 19.842837358186276,
+            "source_error_w": -9.308293080767527e-08,
+            "status": "screened",
+            "thermal_balance_w": 1.8411991931088778e-09
+          },
+          {
+            "converter_error_w": -1.0844880549143454e-10,
+            "rise_k": 19.842840628159173,
+            "source_error_w": -7.038569727058075e-11,
+            "status": "screened",
+            "thermal_balance_w": 4.230135408622715e-09
+          }
+        ],
+        "local_load_w": [
+          0.021333333333333336,
+          0.01875
+        ],
+        "mode": "line_load",
+        "output_a": 0.11148632474051842,
+        "output_w": 0.3826210665094592,
+        "result": {
+          "balance_w": 4.230135408622715e-09,
+          "board": "afae35f1a25eb57f479b83ccfe8e51629b287275ae3bbca98529f6f590bb212d",
+          "converged": true,
+          "copper_w": 0.00039779323803301676,
+          "hotspot": [
+            [
+              29250,
+              26750
+            ],
+            1,
+            64.84284062815917
+          ],
+          "iterations": 6,
+          "max_rise_k": 19.842840628159173,
+          "ok": true,
+          "status": "screened",
+          "terminals": [
+            {
+              "actual_v": 4.747847092095663,
+              "drop_margin_mv": 140.34709209566256,
+              "feed_mv": 1.319917995152964,
+              "return_mv": 0.8329899091844546,
+              "sink": [
+                "UP.2",
+                "UP.1"
+              ],
+              "source": [
+                "JPWR.1",
+                "JPWR.2"
+              ]
+            },
+            {
+              "actual_v": 3.4302317168286884,
+              "drop_margin_mv": 101.19171682868868,
+              "feed_mv": 1.2542651772293112,
+              "return_mv": 0.5140179940820034,
+              "sink": [
+                "UC.3",
+                "UC.2"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            },
+            {
+              "actual_v": 3.430532488703404,
+              "drop_margin_mv": 101.4924887034038,
+              "feed_mv": 1.0946997152290134,
+              "return_mv": 0.37281158136718195,
+              "sink": [
+                "UR.8",
+                "UR.5"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            },
+            {
+              "actual_v": 3.431030344253177,
+              "drop_margin_mv": 101.99034425317697,
+              "feed_mv": 0.817405878279897,
+              "return_mv": 0.15224986854311853,
+              "sink": [
+                "RPC.1",
+                "JLC.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            },
+            {
+              "actual_v": 3.431023084985559,
+              "drop_margin_mv": 101.98308498555944,
+              "feed_mv": 0.8179488592833684,
+              "return_mv": 0.1589661551571925,
+              "sink": [
+                "RPR.1",
+                "JLR.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            }
+          ],
+          "thermal_margin_k": 10.157159371840827
+        },
+        "trial_scope": "All_die keeps branch dissipation at the dies. Line_load transfers power to ideal local and remote 120 ohm resistors. Bias trial uses equivalent fixed currents. DIR heat is a thermal ceiling only, actual high drive must stay within local receiver VCC. Signal and contact losses omitted."
+      },
+      {
+        "conditions": {
+          "ambient_c": 45,
+          "basis": "CAN and RS currents fixed. Include both externally low TXD pulls plus external DIR high heat. No measured efficiency or package model.",
+          "h_w_m2k": 10,
+          "heat_model": "slices",
+          "loads": [
+            {
+              "amps": 0.10073528676112646,
+              "sink": [
+                "UP.2",
+                "UP.1"
+              ],
+              "source": [
+                "JPWR.1",
+                "JPWR.2"
+              ],
+              "voltage_v": 4.75
+            },
+            {
+              "amps": 0.06,
+              "sink": [
+                "UC.3",
+                "UC.2"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            },
+            {
+              "amps": 0.05,
+              "sink": [
+                "UR.8",
+                "UR.5"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            },
+            {
+              "amps": 0.0007431623702592136,
+              "sink": [
+                "RPC.1",
+                "JLC.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            },
+            {
+              "amps": 0.0007431623702592136,
+              "sink": [
+                "RPR.1",
+                "JLR.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            }
+          ],
+          "max_drop_fraction": 0.03,
+          "max_rise_c": 30,
+          "pitch_um": 500,
+          "plane_refinement": 4,
+          "watts": {
+            "RDIR.1": 0.0012752666273648104,
+            "RDIR.2": 0.0012752666273648104,
+            "RPC.1": 0.0012749098514766915,
+            "RPC.2": 0.0012749098514766915,
+            "RPR.1": 0.0012749072459152346,
+            "RPR.2": 0.0012749072459152346,
+            "UC.1": 0.03430248546106919,
+            "UC.2": 0.03430248546106919,
+            "UC.3": 0.03430248546106919,
+            "UC.4": 0.03430248546106919,
+            "UC.6": 0.03430248546106919,
+            "UC.7": 0.03430248546106919,
+            "UP.9": 0.09565526662736479,
+            "UR.1": 0.021440941454041323,
+            "UR.2": 0.021440941454041323,
+            "UR.3": 0.021440941454041323,
+            "UR.4": 0.021440941454041323,
+            "UR.5": 0.021440941454041323,
+            "UR.6": 0.021440941454041323,
+            "UR.7": 0.021440941454041323,
+            "UR.8": 0.021440941454041323
+          }
+        },
+        "converter_input_w": 0.478276333136824,
+        "converter_loss_w": 0.09565526662736479,
+        "differential_v": [
+          0.0,
+          0.0
+        ],
+        "efficiency_trial": 0.8,
+        "external_dir_heat_w": 0.002550533254729621,
+        "external_load_w": 0.0,
+        "feedback": [
+          {
+            "converter_error_w": -0.00021603066399905613,
+            "rise_k": 17.623814125495773,
+            "source_error_w": -0.00039507647388503653,
+            "status": "screened",
+            "thermal_balance_w": 1.0322800503281826e-08
+          },
+          {
+            "converter_error_w": -1.5062432062729059e-07,
+            "rise_k": 17.620622124709733,
+            "source_error_w": -9.273036422063896e-08,
+            "status": "screened",
+            "thermal_balance_w": 5.149522086522751e-09
+          },
+          {
+            "converter_error_w": -1.0737816191763727e-10,
+            "rise_k": 17.620623048492806,
+            "source_error_w": -6.972022958962043e-11,
+            "status": "screened",
+            "thermal_balance_w": 1.0389307136815518e-08
+          }
+        ],
+        "local_load_w": [
+          0.0,
+          0.0
+        ],
+        "mode": "all_die",
+        "output_a": 0.11148632474051842,
+        "output_w": 0.3826210665094592,
+        "result": {
+          "balance_w": 1.0389307136815518e-08,
+          "board": "afae35f1a25eb57f479b83ccfe8e51629b287275ae3bbca98529f6f590bb212d",
+          "converged": true,
+          "copper_w": 0.0003952669641765729,
+          "hotspot": [
+            [
+              10250,
+              21250
+            ],
+            1,
+            62.6206230484928
+          ],
+          "iterations": 6,
+          "max_rise_k": 17.620623048492806,
+          "ok": true,
+          "status": "screened",
+          "terminals": [
+            {
+              "actual_v": 4.747852995778751,
+              "drop_margin_mv": 140.35299577875094,
+              "feed_mv": 1.3201338248550527,
+              "return_mv": 0.8268703963940085,
+              "sink": [
+                "UP.2",
+                "UP.1"
+              ],
+              "source": [
+                "JPWR.1",
+                "JPWR.2"
+              ]
+            },
+            {
+              "actual_v": 3.4302485464436745,
+              "drop_margin_mv": 101.2085464436747,
+              "feed_mv": 1.2422248002015053,
+              "return_mv": 0.509228756123781,
+              "sink": [
+                "UC.3",
+                "UC.2"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            },
+            {
+              "actual_v": 3.4305506329854936,
+              "drop_margin_mv": 101.51063298549376,
+              "feed_mv": 1.082193513996494,
+              "return_mv": 0.3671735005097383,
+              "sink": [
+                "UR.8",
+                "UR.5"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            },
+            {
+              "actual_v": 3.4310398443860812,
+              "drop_margin_mv": 101.99984438608112,
+              "feed_mv": 0.8093492290814192,
+              "return_mv": 0.1508063848374633,
+              "sink": [
+                "RPC.1",
+                "JLC.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            },
+            {
+              "actual_v": 3.431032832293752,
+              "drop_margin_mv": 101.99283229375219,
+              "feed_mv": 0.8098034299032214,
+              "return_mv": 0.15736427634459868,
+              "sink": [
+                "RPR.1",
+                "JLR.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            }
+          ],
+          "thermal_margin_k": 12.379376951507194
+        },
+        "trial_scope": "All_die keeps branch dissipation at the dies. Line_load transfers power to ideal local and remote 120 ohm resistors. Bias trial uses equivalent fixed currents. DIR heat is a thermal ceiling only, actual high drive must stay within local receiver VCC. Signal and contact losses omitted."
+      },
+      {
+        "conditions": {
+          "ambient_c": 45,
+          "basis": "CAN and RS currents fixed. Include both externally low TXD pulls plus external DIR high heat. No measured efficiency or package model.",
+          "h_w_m2k": 10,
+          "heat_model": "slices",
+          "loads": [
+            {
+              "amps": 0.10073518466748205,
+              "sink": [
+                "UP.2",
+                "UP.1"
+              ],
+              "source": [
+                "JPWR.1",
+                "JPWR.2"
+              ],
+              "voltage_v": 4.75
+            },
+            {
+              "amps": 0.06,
+              "sink": [
+                "UC.3",
+                "UC.2"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            },
+            {
+              "amps": 0.05,
+              "sink": [
+                "UR.8",
+                "UR.5"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            },
+            {
+              "amps": 0.0007431623702592136,
+              "sink": [
+                "RPC.1",
+                "JLC.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            },
+            {
+              "amps": 0.0007431623702592136,
+              "sink": [
+                "RPR.1",
+                "JLR.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            }
+          ],
+          "max_drop_fraction": 0.03,
+          "max_rise_c": 30,
+          "pitch_um": 500,
+          "plane_refinement": 4,
+          "watts": {
+            "RDIR.1": 0.0012752666273648104,
+            "RDIR.2": 0.0012752666273648104,
+            "RPC.1": 0.0012749107532139996,
+            "RPC.2": 0.0012749107532139996,
+            "RPR.1": 0.0012749081550314629,
+            "RPR.2": 0.0012749081550314629,
+            "RTC.1": 0.010666666666666668,
+            "RTC.2": 0.010666666666666668,
+            "RTR.1": 0.009375,
+            "RTR.2": 0.009375,
+            "UC.1": 0.027191445176362527,
+            "UC.2": 0.027191445176362527,
+            "UC.3": 0.027191445176362527,
+            "UC.4": 0.027191445176362527,
+            "UC.6": 0.027191445176362527,
+            "UC.7": 0.027191445176362527,
+            "UP.9": 0.09565526662736479,
+            "UR.1": 0.016753471476087044,
+            "UR.2": 0.016753471476087044,
+            "UR.3": 0.016753471476087044,
+            "UR.4": 0.016753471476087044,
+            "UR.5": 0.016753471476087044,
+            "UR.6": 0.016753471476087044,
+            "UR.7": 0.016753471476087044,
+            "UR.8": 0.016753471476087044
+          }
+        },
+        "converter_input_w": 0.478276333136824,
+        "converter_loss_w": 0.09565526662736479,
+        "differential_v": [
+          1.6,
+          1.5
+        ],
+        "efficiency_trial": 0.8,
+        "external_dir_heat_w": 0.002550533254729621,
+        "external_load_w": 0.04008333333333333,
+        "feedback": [
+          {
+            "converter_error_w": -0.00021554683205804448,
+            "rise_k": 16.96210886056533,
+            "source_error_w": -0.00039392362855039664,
+            "status": "screened",
+            "thermal_balance_w": 9.599614603228446e-09
+          },
+          {
+            "converter_error_w": -1.4994879443674947e-07,
+            "rise_k": 16.958928768229033,
+            "source_error_w": -9.231173220269895e-08,
+            "status": "screened",
+            "thermal_balance_w": 1.0047936094270682e-08
+          },
+          {
+            "converter_error_w": -1.0665890393113386e-10,
+            "rise_k": 16.95892991551618,
+            "source_error_w": -6.925282569625324e-11,
+            "status": "screened",
+            "thermal_balance_w": 4.044260759616947e-09
+          }
+        ],
+        "local_load_w": [
+          0.021333333333333336,
+          0.01875
+        ],
+        "mode": "line_load",
+        "output_a": 0.11148632474051842,
+        "output_w": 0.3826210665094592,
+        "result": {
+          "balance_w": 4.044260759616947e-09,
+          "board": "afae35f1a25eb57f479b83ccfe8e51629b287275ae3bbca98529f6f590bb212d",
+          "converged": true,
+          "copper_w": 0.00039411326239876637,
+          "hotspot": [
+            [
+              10250,
+              21250
+            ],
+            1,
+            61.95892991551618
+          ],
+          "iterations": 6,
+          "max_rise_k": 16.95892991551618,
+          "ok": true,
+          "status": "screened",
+          "terminals": [
+            {
+              "actual_v": 4.747857807665842,
+              "drop_margin_mv": 140.35780766584267,
+              "feed_mv": 1.3171762490955203,
+              "return_mv": 0.8250160850618029,
+              "sink": [
+                "UP.2",
+                "UP.1"
+              ],
+              "source": [
+                "JPWR.1",
+                "JPWR.2"
+              ]
+            },
+            {
+              "actual_v": 3.430255629081831,
+              "drop_margin_mv": 101.21562908183118,
+              "feed_mv": 1.2376557640013022,
+              "return_mv": 0.5067151541675123,
+              "sink": [
+                "UC.3",
+                "UC.2"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            },
+            {
+              "actual_v": 3.430555436510584,
+              "drop_margin_mv": 101.51543651058424,
+              "feed_mv": 1.0787722001465812,
+              "return_mv": 0.36579128926917237,
+              "sink": [
+                "UR.8",
+                "UR.5"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            },
+            {
+              "actual_v": 3.4310422711409143,
+              "drop_margin_mv": 102.00227114091456,
+              "feed_mv": 0.8072719365666083,
+              "return_mv": 0.1504569225188187,
+              "sink": [
+                "RPC.1",
+                "JLC.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            },
+            {
+              "actual_v": 3.431035278906797,
+              "drop_margin_mv": 101.99527890679688,
+              "feed_mv": 0.8077268705417975,
+              "return_mv": 0.1569942226613093,
+              "sink": [
+                "RPR.1",
+                "JLR.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            }
+          ],
+          "thermal_margin_k": 13.04107008448382
+        },
+        "trial_scope": "All_die keeps branch dissipation at the dies. Line_load transfers power to ideal local and remote 120 ohm resistors. Bias trial uses equivalent fixed currents. DIR heat is a thermal ceiling only, actual high drive must stay within local receiver VCC. Signal and contact losses omitted."
+      },
+      {
+        "conditions": {
+          "ambient_c": 45,
+          "basis": "CAN and RS currents fixed. Include both externally low TXD pulls plus external DIR high heat. No measured efficiency or package model.",
+          "h_w_m2k": 10,
+          "heat_model": "point",
+          "loads": [
+            {
+              "amps": 0.10073551385735388,
+              "sink": [
+                "UP.2",
+                "UP.1"
+              ],
+              "source": [
+                "JPWR.1",
+                "JPWR.2"
+              ],
+              "voltage_v": 4.75
+            },
+            {
+              "amps": 0.06,
+              "sink": [
+                "UC.3",
+                "UC.2"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            },
+            {
+              "amps": 0.05,
+              "sink": [
+                "UR.8",
+                "UR.5"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            },
+            {
+              "amps": 0.0007431623702592136,
+              "sink": [
+                "RPC.1",
+                "JLC.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            },
+            {
+              "amps": 0.0007431623702592136,
+              "sink": [
+                "RPR.1",
+                "JLR.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            }
+          ],
+          "max_drop_fraction": 0.03,
+          "max_rise_c": 30,
+          "pitch_um": 250,
+          "plane_refinement": 1,
+          "watts": {
+            "RDIR.1": 0.0012752666273648104,
+            "RDIR.2": 0.0012752666273648104,
+            "RPC.1": 0.0012749025566756245,
+            "RPC.2": 0.0012749025566756245,
+            "RPR.1": 0.0012748999504009941,
+            "RPR.2": 0.0012748999504009941,
+            "UC.1": 0.034302089719872406,
+            "UC.2": 0.034302089719872406,
+            "UC.3": 0.034302089719872406,
+            "UC.4": 0.034302089719872406,
+            "UC.6": 0.034302089719872406,
+            "UC.7": 0.034302089719872406,
+            "UP.9": 0.09565526662736479,
+            "UR.1": 0.021440727701765975,
+            "UR.2": 0.021440727701765975,
+            "UR.3": 0.021440727701765975,
+            "UR.4": 0.021440727701765975,
+            "UR.5": 0.021440727701765975,
+            "UR.6": 0.021440727701765975,
+            "UR.7": 0.021440727701765975,
+            "UR.8": 0.021440727701765975
+          }
+        },
+        "converter_input_w": 0.478276333136824,
+        "converter_loss_w": 0.09565526662736479,
+        "differential_v": [
+          0.0,
+          0.0
+        ],
+        "efficiency_trial": 0.8,
+        "external_dir_heat_w": 0.002550533254729621,
+        "external_load_w": 0.0,
+        "feedback": [
+          {
+            "converter_error_w": -0.0002171058696356365,
+            "rise_k": 24.608720780890113,
+            "source_error_w": -0.00040026711305918283,
+            "status": "screened",
+            "thermal_balance_w": 8.922536209876597e-09
+          },
+          {
+            "converter_error_w": -1.531498873830195e-07,
+            "rise_k": 24.60544748869294,
+            "source_error_w": -9.346840756929709e-08,
+            "status": "screened",
+            "thermal_balance_w": 4.592265456793143e-09
+          },
+          {
+            "converter_error_w": -1.1047335268798975e-10,
+            "rise_k": 24.605448557304666,
+            "source_error_w": -7.129635770652953e-11,
+            "status": "screened",
+            "thermal_balance_w": 4.01510180658704e-09
+          }
+        ],
+        "local_load_w": [
+          0.0,
+          0.0
+        ],
+        "mode": "all_die",
+        "output_a": 0.11148632474051842,
+        "output_w": 0.3826210665094592,
+        "result": {
+          "balance_w": 4.01510180658704e-09,
+          "board": "afae35f1a25eb57f479b83ccfe8e51629b287275ae3bbca98529f6f590bb212d",
+          "converged": true,
+          "copper_w": 0.00040045931884707584,
+          "hotspot": [
+            [
+              10375,
+              21625
+            ],
+            1,
+            69.60544855730467
+          ],
+          "iterations": 6,
+          "max_rise_k": 24.605448557304666,
+          "ok": true,
+          "status": "screened",
+          "terminals": [
+            {
+              "actual_v": 4.74784229227849,
+              "drop_margin_mv": 140.34229227848996,
+              "feed_mv": 1.3189119754783933,
+              "return_mv": 0.8387957460316358,
+              "sink": [
+                "UP.2",
+                "UP.1"
+              ],
+              "source": [
+                "JPWR.1",
+                "JPWR.2"
+              ]
+            },
+            {
+              "actual_v": 3.4302089723372777,
+              "drop_margin_mv": 101.16897233727782,
+              "feed_mv": 1.2694751746667434,
+              "return_mv": 0.5215524880554246,
+              "sink": [
+                "UC.3",
+                "UC.2"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            },
+            {
+              "actual_v": 3.430516432635462,
+              "drop_margin_mv": 101.47643263546196,
+              "feed_mv": 1.106338646366695,
+              "return_mv": 0.3772287181713394,
+              "sink": [
+                "UR.8",
+                "UR.5"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            },
+            {
+              "actual_v": 3.431020212617451,
+              "drop_margin_mv": 101.98021261745119,
+              "feed_mv": 0.8259732467437019,
+              "return_mv": 0.15381413580509928,
+              "sink": [
+                "RPC.1",
+                "JLC.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            },
+            {
+              "actual_v": 3.4310131986059385,
+              "drop_margin_mv": 101.97319860593831,
+              "feed_mv": 0.826340333676877,
+              "return_mv": 0.16046106038482194,
+              "sink": [
+                "RPR.1",
+                "JLR.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            }
+          ],
+          "thermal_margin_k": 5.3945514426953345
+        },
+        "trial_scope": "All_die keeps branch dissipation at the dies. Line_load transfers power to ideal local and remote 120 ohm resistors. Bias trial uses equivalent fixed currents. DIR heat is a thermal ceiling only, actual high drive must stay within local receiver VCC. Signal and contact losses omitted."
+      },
+      {
+        "conditions": {
+          "ambient_c": 45,
+          "basis": "CAN and RS currents fixed. Include both externally low TXD pulls plus external DIR high heat. No measured efficiency or package model.",
+          "h_w_m2k": 10,
+          "heat_model": "point",
+          "loads": [
+            {
+              "amps": 0.10073541148594163,
+              "sink": [
+                "UP.2",
+                "UP.1"
+              ],
+              "source": [
+                "JPWR.1",
+                "JPWR.2"
+              ],
+              "voltage_v": 4.75
+            },
+            {
+              "amps": 0.06,
+              "sink": [
+                "UC.3",
+                "UC.2"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            },
+            {
+              "amps": 0.05,
+              "sink": [
+                "UR.8",
+                "UR.5"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            },
+            {
+              "amps": 0.0007431623702592136,
+              "sink": [
+                "RPC.1",
+                "JLC.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            },
+            {
+              "amps": 0.0007431623702592136,
+              "sink": [
+                "RPR.1",
+                "JLR.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ],
+              "voltage_v": 3.432
+            }
+          ],
+          "max_drop_fraction": 0.03,
+          "max_rise_c": 30,
+          "pitch_um": 250,
+          "plane_refinement": 1,
+          "watts": {
+            "RDIR.1": 0.0012752666273648104,
+            "RDIR.2": 0.0012752666273648104,
+            "RPC.1": 0.0012749034700969765,
+            "RPC.2": 0.0012749034700969765,
+            "RPR.1": 0.0012749008712210086,
+            "RPR.2": 0.0012749008712210086,
+            "RTC.1": 0.010666666666666668,
+            "RTC.2": 0.010666666666666668,
+            "RTR.1": 0.009375,
+            "RTR.2": 0.009375,
+            "UC.1": 0.02719105505315564,
+            "UC.2": 0.02719105505315564,
+            "UC.3": 0.02719105505315564,
+            "UC.4": 0.02719105505315564,
+            "UC.6": 0.02719105505315564,
+            "UC.7": 0.02719105505315564,
+            "UP.9": 0.09565526662736479,
+            "UR.1": 0.01675325811754275,
+            "UR.2": 0.01675325811754275,
+            "UR.3": 0.01675325811754275,
+            "UR.4": 0.01675325811754275,
+            "UR.5": 0.01675325811754275,
+            "UR.6": 0.01675325811754275,
+            "UR.7": 0.01675325811754275,
+            "UR.8": 0.01675325811754275
+          }
+        },
+        "converter_input_w": 0.478276333136824,
+        "converter_loss_w": 0.09565526662736479,
+        "differential_v": [
+          1.6,
+          1.5
+        ],
+        "efficiency_trial": 0.8,
+        "external_dir_heat_w": 0.002550533254729621,
+        "external_load_w": 0.04008333333333333,
+        "feedback": [
+          {
+            "converter_error_w": -0.00021662072963840595,
+            "rise_k": 23.949983545132035,
+            "source_error_w": -0.0003990760489181455,
+            "status": "screened",
+            "thermal_balance_w": 1.025679008392899e-08
+          },
+          {
+            "converter_error_w": -1.5246639240018567e-07,
+            "rise_k": 23.946722926371077,
+            "source_error_w": -9.304799342135794e-08,
+            "status": "screened",
+            "thermal_balance_w": 1.0762184088353166e-08
+          },
+          {
+            "converter_error_w": -1.0974859909751444e-10,
+            "rise_k": 23.94672398864116,
+            "source_error_w": -7.082445740991261e-11,
+            "status": "screened",
+            "thermal_balance_w": 1.0551318374574237e-08
+          }
+        ],
+        "local_load_w": [
+          0.021333333333333336,
+          0.01875
+        ],
+        "mode": "line_load",
+        "output_a": 0.11148632474051842,
+        "output_w": 0.3826210665094592,
+        "result": {
+          "balance_w": 1.0551318374574237e-08,
+          "board": "afae35f1a25eb57f479b83ccfe8e51629b287275ae3bbca98529f6f590bb212d",
+          "converged": true,
+          "copper_w": 0.0003992673931039881,
+          "hotspot": [
+            [
+              10375,
+              21625
+            ],
+            1,
+            68.94672398864117
+          ],
+          "iterations": 6,
+          "max_rise_k": 23.94672398864116,
+          "ok": true,
+          "status": "screened",
+          "terminals": [
+            {
+              "actual_v": 4.747847117235654,
+              "drop_margin_mv": 140.3471172356545,
+              "feed_mv": 1.3159658893904995,
+              "return_mv": 0.8369168749549644,
+              "sink": [
+                "UP.2",
+                "UP.1"
+              ],
+              "source": [
+                "JPWR.1",
+                "JPWR.2"
+              ]
+            },
+            {
+              "actual_v": 3.4302166167745334,
+              "drop_margin_mv": 101.17661677453339,
+              "feed_mv": 1.2644980760577866,
+              "return_mv": 0.518885149408828,
+              "sink": [
+                "UC.3",
+                "UC.2"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            },
+            {
+              "actual_v": 3.430521299157374,
+              "drop_margin_mv": 101.48129915737411,
+              "feed_mv": 1.102822220671464,
+              "return_mv": 0.37587862195441474,
+              "sink": [
+                "UR.8",
+                "UR.5"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            },
+            {
+              "actual_v": 3.4310226708163865,
+              "drop_margin_mv": 101.98267081638632,
+              "feed_mv": 0.8238674566886027,
+              "return_mv": 0.1534617269250774,
+              "sink": [
+                "RPC.1",
+                "JLC.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            },
+            {
+              "actual_v": 3.4310156767161226,
+              "drop_margin_mv": 101.97567671612269,
+              "feed_mv": 0.8242355854878375,
+              "return_mv": 0.16008769838946638,
+              "sink": [
+                "RPR.1",
+                "JLR.1"
+              ],
+              "source": [
+                "LP.2",
+                "UP.1"
+              ]
+            }
+          ],
+          "thermal_margin_k": 6.0532760113588395
+        },
+        "trial_scope": "All_die keeps branch dissipation at the dies. Line_load transfers power to ideal local and remote 120 ohm resistors. Bias trial uses equivalent fixed currents. DIR heat is a thermal ceiling only, actual high drive must stay within local receiver VCC. Signal and contact losses omitted."
+      }
+    ],
+    "executable": "b5f64272dd43e67d8e0126e4880d20dd5421b11e94ef4cbb7e07e4a371906004"
+  },
+  "qualification": false,
+  "references": {
+    "buck": {
+      "page": [
+        3,
+        4,
+        5,
+        8,
+        9,
+        13,
+        25,
+        34,
+        35,
+        36
+      ],
+      "rds_max_ohm_above_6v": [
+        0.6,
+        0.2
+      ],
+      "rds_max_ohm_at_5v": null,
+      "scope": "SLVSAT8E. PG may float. Fixed FB grounded. EP soldered to AGND. Load regulation not guaranteed. Use actual terminations."
+    },
+    "can": {
+      "avg_dissipation_mw_27c_60r_500khz": 65,
+      "dominant_ohm": [
+        50,
+        65
+      ],
+      "dominant_pf": "open",
+      "dominant_v": [
+        1.6,
+        3
+      ],
+      "page": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "scope": "TCAN332DR. 3.3 V and 15 pF RXD for average PD only. No continuous dominant state.",
+      "shdn_pin": null,
+      "t_prop_ns_at_120r_200pf_15pf": 180,
+      "t_prop_ns_at_60r_100pf_15pf": 135,
+      "txd_timeout_ms": [
+        1.2,
+        3.8
+      ]
+    },
+    "rs": {
+      "d_and_re_pullup_equiv_ohm": 3000000.0,
+      "de_pulldown_equiv_ohm": 1000000.0,
+      "dissipation_mw_3v6_150c_20mbps_54r_50pf_both_enabled": 230,
+      "driver_delay_ns_54r_50pf": 17,
+      "driver_limit_ma": 60,
+      "driver_min_v_at_54r": 1.5,
+      "driver_off_ns": 50,
+      "driver_on_ns_receiver_enabled": 20,
+      "driver_on_us_receiver_disabled": 7,
+      "min_load_ohm": 54,
+      "nominal_cl_pf": 50,
+      "nominal_load_ohm": 60,
+      "page": [
+        5,
+        6,
+        7,
+        8,
+        15,
+        16
+      ],
+      "receiver_delay_ns_15pf": 70,
+      "receiver_off_ns": 30,
+      "receiver_on_ns_driver_enabled": 50,
+      "receiver_on_us_driver_disabled": 8,
+      "scope": "SLLSE11H. Fig 18 resistor values are equivalent, no tolerance. Tables 7.6, 7.8 cannot guarantee dynamic ICC or direction turnaround on a cable.",
+      "series_equiv_ohm": 1500
+    }
+  },
+  "schema": "DualBusEvidence/1",
+  "status": "HOLD",
+  "termination": {
+    "copper_at_c": 75,
+    "copper_rho_ohm_m": 2.0966426e-08,
+    "limits": "Nominal-width orthogonal centre lines. Solder and contact, thickness tolerance, cable, other nodes, branch pad spreading and AC excluded. CAN 3 V is conditioned on RL and CL, RS 3.6 V an external envelope only.",
+    "local_only_ohm": [
+      119.655225,
+      120.345225
+    ],
+    "paths": {
+      "can": {
+        "active_resistance_guarantee": null,
+        "assumed_max_differential_v": 3.0,
+        "branches": [
+          {
+            "dangling_vias": 0,
+            "end": "RTC.1",
+            "net": "CAN_H",
+            "nominal_path_ohm": 0.05101830326666667,
+            "start": "JBC.1",
+            "unique_trace_um": 14615.0
+          },
+          {
+            "dangling_vias": 0,
+            "end": "JTC.1",
+            "net": "CTERM",
+            "nominal_path_ohm": 0.02527951934857143,
+            "start": "RTC.2",
+            "unique_trace_um": 6330.0
+          },
+          {
+            "dangling_vias": 0,
+            "end": "JBC.2",
+            "net": "CAN_L",
+            "nominal_path_ohm": 0.026218016512380954,
+            "start": "JTC.2",
+            "unique_trace_um": 16760.0
+          }
+        ],
+        "dc_125k_sensitivity_ohm": [
+          119.6078908391276,
+          120.59789083912761
+        ],
+        "dc_ohm_no_contact": [
+          119.75774083912762,
+          120.44774083912762
+        ],
+        "derated_w_at_75c": 0.24545454545454545,
+        "derating": {
+          "advanced": {
+            "film_limit_c": 175,
+            "p70_w": 0.52,
+            "trial_w": 0.49523809523809526
+          },
+          "general": {
+            "film_limit_c": 125,
+            "p70_w": 0.27,
+            "trial_w": 0.24545454545454545
+          },
+          "power": {
+            "film_limit_c": 155,
+            "p70_w": 0.42,
+            "trial_w": 0.3952941176470588
+          }
+        },
+        "drop_copper_ohm": 0.10251583912761905,
+        "max_branch_ma": 25.072035090820314,
+        "remaining_125k_sensitivity_ohm": 0.6021091608723881,
+        "remaining_for_contacts_and_other_ohm": 0.7522591608723845,
+        "resistor_max_w": 0.07521610527246093,
+        "shunt_break_opens_only_local": true
+      },
+      "rs": {
+        "active_resistance_guarantee": null,
+        "assumed_max_differential_v": 3.6,
+        "branches": [
+          {
+            "dangling_vias": 0,
+            "end": "RTR.1",
+            "net": "RS_A",
+            "nominal_path_ohm": 0.0507587189447619,
+            "start": "JBR.1",
+            "unique_trace_um": 13850.0
+          },
+          {
+            "dangling_vias": 0,
+            "end": "JTR.1",
+            "net": "RTERM",
+            "nominal_path_ohm": 0.02875395565714286,
+            "start": "RTR.2",
+            "unique_trace_um": 7200.0
+          },
+          {
+            "dangling_vias": 0,
+            "end": "JBR.2",
+            "net": "RS_B",
+            "nominal_path_ohm": 0.028753955657142855,
+            "start": "JTR.2",
+            "unique_trace_um": 17395.0
+          }
+        ],
+        "dc_125k_sensitivity_ohm": [
+          119.61364163025904,
+          120.60364163025905
+        ],
+        "dc_ohm_no_contact": [
+          119.76349163025905,
+          120.45349163025905
+        ],
+        "derated_w_at_75c": 0.24545454545454545,
+        "derating": {
+          "advanced": {
+            "film_limit_c": 175,
+            "p70_w": 0.52,
+            "trial_w": 0.49523809523809526
+          },
+          "general": {
+            "film_limit_c": 125,
+            "p70_w": 0.27,
+            "trial_w": 0.24545454545454545
+          },
+          "power": {
+            "film_limit_c": 155,
+            "p70_w": 0.42,
+            "trial_w": 0.3952941176470588
+          }
+        },
+        "drop_copper_ohm": 0.10826663025904762,
+        "max_branch_ma": 30.086442108984375,
+        "remaining_125k_sensitivity_ohm": 0.5963583697409596,
+        "remaining_for_contacts_and_other_ohm": 0.746508369740956,
+        "resistor_max_w": 0.10831119159234376,
+        "shunt_break_opens_only_local": true
+      }
+    },
+    "states": [
+      {
+        "can_dominant_rl_in_50_to_65_ohm": false,
+        "can_local": false,
+        "can_with_far_ohm_illustration": [
+          118.8,
+          121.2
+        ],
+        "rs_at_least_54_ohm": true,
+        "rs_local": false,
+        "rs_with_far_ohm_illustration": [
+          118.8,
+          121.2
+        ]
+      },
+      {
+        "can_dominant_rl_in_50_to_65_ohm": false,
+        "can_local": false,
+        "can_with_far_ohm_illustration": [
+          118.8,
+          121.2
+        ],
+        "rs_at_least_54_ohm": true,
+        "rs_local": true,
+        "rs_with_far_ohm_illustration": [
+          59.63990008884549,
+          60.41279638501761
+        ]
+      },
+      {
+        "can_dominant_rl_in_50_to_65_ohm": true,
+        "can_local": true,
+        "can_with_far_ohm_illustration": [
+          59.6384739461569,
+          60.411349756506866
+        ],
+        "rs_at_least_54_ohm": true,
+        "rs_local": false,
+        "rs_with_far_ohm_illustration": [
+          118.8,
+          121.2
+        ]
+      },
+      {
+        "can_dominant_rl_in_50_to_65_ohm": true,
+        "can_local": true,
+        "can_with_far_ohm_illustration": [
+          59.6384739461569,
+          60.411349756506866
+        ],
+        "rs_at_least_54_ohm": true,
+        "rs_local": true,
+        "rs_with_far_ohm_illustration": [
+          59.63990008884549,
+          60.41279638501761
+        ]
+      }
+    ]
+  },
+  "unknown": [
+    "loaded regulator accuracy and output ripple",
+    "5V conversion efficiency lower bound",
+    "dynamic RS current and cable",
+    "shunt contact resistance and current rating",
+    "controller leakage, timing and power order",
+    "factory mask, stencil, tolerances and assembly",
+    "thermal resistance distribution, PCB material, junction, validation and measurement"
+  ]
+}

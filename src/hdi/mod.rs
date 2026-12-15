@@ -1,4 +1,5 @@
 //! Layered HDI domain. All lengths in integer micrometres. A barrel never means ALL.
+mod accuracy;
 mod analog;
 mod arrange;
 mod assembly;
@@ -152,6 +153,10 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
     }
     if op == "schematic_review" {
         return sheet::run(q, out);
+    }
+    if op == "precision_review" {
+        require(out.is_none(), "precision audit only")?;
+        return accuracy::run(q);
     }
     if op == "usb_repair" {
         require(out.is_none(), "USB repair candidate only")?;

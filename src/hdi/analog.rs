@@ -8,6 +8,7 @@ mod converters;
 mod electrical;
 mod physical;
 mod precision;
+pub(super) use precision::recover;
 #[cfg(test)]
 mod tests;
 

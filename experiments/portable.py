@@ -177,6 +177,14 @@ def smoke(folder, version):
         assert sha((directory/name).read_bytes())==h
     recovered=json.loads(run("hdi","examples/acceptance/usb-repair.json"))
     assert recovered["link_ok"] and recovered["status"]=="stress_failed" and not recovered["ok"]
+    precision=json.loads(run("hdi","examples/acceptance/precision-review.json"))
+    assert precision["status"]=="conditional" and not precision["ripple_verified"]
+    assert 0 < precision["margin_uv"] < 30 and len(precision["channels"])==4
+    public=json.loads((folder / "examples/acceptance/public.json").read_bytes())
+    dual=next(v for v in public["projects"] if v["id"]==6)
+    repaired=json.loads(run("hdi",json.dumps(dict(op="hardware_brief",stage="review",
+        size_mm=dual["size_mm"],layers=dual["layers"],text=dual["requirement"],recover=True))))
+    assert repaired["recovery"]["conditional_screen"] and not repaired["recovery"]["accepted"] and not repaired["qualified"]
     print("isolated runtime", version, result["selected"], v["status"], flush=True)
 
 

@@ -5,6 +5,7 @@ use super::*;
 mod adaptive;
 pub(in crate::hdi) mod envelope;
 mod flight;
+pub(in crate::hdi) mod ports;
 type Point = (Pt, usize);
 
 #[derive(Deserialize, Serialize)]
@@ -366,6 +367,21 @@ impl Step {
         Ok(())
     }
 }
+pub(in crate::hdi) fn series_ohm(b: &Board, run: &Run, temp: f64) -> f64 {
+    let mut squares = 0.;
+    for (i, &(a, z, l)) in run.lines.iter().enumerate() {
+        squares +=
+            (a.d2(z) as f64).sqrt() / (b.trace_width(run, i) as f64 * b.d.copper[l - 1] as f64);
+    }
+    for via in &run.vias {
+        let wall = std::f64::consts::PI
+            * 0.25
+            * ((via.tool as f64).powi(2) - (via.finished as f64).powi(2));
+        squares += b.depth(via) as f64 / wall;
+    }
+    0.01724 * (1. + 0.00393 * (temp - 20.)) * squares
+}
+
 pub(in crate::hdi) fn run(q: &Value) -> V {
     require(
         q.as_object().is_some_and(|o| {
@@ -386,6 +402,14 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
     audit(&b, &runs, q)
 }
 pub(in crate::hdi) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
+    audit_with_ports(b, runs, q, None)
+}
+pub(in crate::hdi) fn audit_with_ports(
+    b: &Board,
+    runs: &[Run],
+    q: &Value,
+    ports: Option<&ports::Profile<'_>>,
+) -> V {
     let c: Case = parse(&q["conditions"])?;
     let h = c.pitch_um;
     let max = c.max_iterations.unwrap_or(15);
@@ -466,13 +490,15 @@ pub(in crate::hdi) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
     let mut steps = vec![];
     let detail = q["detail"] == true;
     let matrices = q["matrices"] == true;
+    let electrical = matrices || (ports.is_some() && q["electric_matrices"] == true);
+    require(!electrical || detail, "conductor export needs detail")?;
     require(
         !matrices || detail && size <= 60000,
         "matrix export needs detail, max 60000 cells",
     )?;
     let mut cache = None;
     require(
-        !matrices || nets.values().map(|g| g.branches.len()).sum::<usize>() <= 150000,
+        !electrical || nets.values().map(|g| g.branches.len()).sum::<usize>() <= 150000,
         "matrix edge budget",
     )?;
     super::thermal_step(b, runs, &thermal, Some(&mut cache))?;
@@ -496,7 +522,7 @@ pub(in crate::hdi) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
             .ok_or("E_RAIL empty")?;
         let (pt, l) = m.center(hot);
         let thermal_node = json!([pt, l, c.ambient_c + peak]);
-        let last = matrices.then(|| temperature.clone());
+        let last = (matrices || ports.is_some()).then(|| temperature.clone());
         let mut dt: f64 = 0.;
         for (t, &u) in temperature.iter_mut().zip(rise) {
             let delta = c.ambient_c + u - *t;
@@ -552,15 +578,24 @@ pub(in crate::hdi) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
                     "Independent zero at node 0 of each net. Subtract ports only on the same net."
                 );
                 out["iteration_log"] = json!(steps);
-                if let Some(last) = last {
+                if let Some(profile) = ports
+                    && converged
+                    && !divergent
+                {
+                    out["port_matrix"] =
+                        profile.reduce(&nets, last.as_ref().ok_or("E_RAIL no temperature")?)?;
+                }
+                if let Some(last) = last.filter(|_| electrical) {
                     for (name, row) in nets.keys().zip(&mut step.reports) {
                         let g = &nets[name];
                         row["conductance_s"] = json!(g.edges(&last)?);
                         row["nodes"] = json!(g.ports);
                         row["injection_a"] = json!(g.rhs);
                     }
-                    out["rise_k"] = json!(rise);
-                    out["heat_system"] = cache.export();
+                    if matrices {
+                        out["rise_k"] = json!(rise);
+                        out["heat_system"] = cache.export();
+                    }
                 }
                 out["conductors"] = json!(step.reports);
                 out["thermal"] = stats;

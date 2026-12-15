@@ -3,9 +3,9 @@
 use super::*;
 mod converter;
 mod pickup;
-use assembly::{
-    Assembly, Assignment, Book, mapped_parts, number, pins, port, simplify, text, verify_ports,
-};
+mod recovery;
+use assembly::{Assembly, Assignment, Book, number, pins, port, simplify, text, verify_ports};
+pub(super) use recovery::recover;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -27,6 +27,9 @@ struct Request {
     buck_efficiency: Option<f64>,
     #[serde(default)]
     local_pickup: bool,
+    converter_outer_um: Option<i32>,
+    #[serde(default)]
+    package_revisions: Map<String, String>,
 }
 
 #[derive(Deserialize)]
@@ -47,6 +50,12 @@ struct Screen {
 
 fn validate(r: &Request, book: &Book) -> Res<Value> {
     let Pt(w, h) = r.size_um;
+    require(
+        r.converter_outer_um.is_none_or(|h| {
+            r.buck_efficiency.is_some() && r.local_pickup && (40..=710).contains(&h)
+        }),
+        "outer dielectric requires a local pickup converter and a valid symmetric stack",
+    )?;
     require(
         r.op == "can485_design"
             && (20000..=150000).contains(&w)
@@ -426,6 +435,10 @@ fn placement(a: &Assembly, r: &Request, columns: bool, spacing: i32) -> Value {
         "rules":{"window":window,"rotation":rotation,"distance":distance,
         "attract":[["UP","JPWR",8],["RTC","JTC",12],["RTR","JTR",12],["UR","RDIR",6]]}}});
     if r.buck_efficiency.is_some() {
+        if let Some(h) = r.converter_outer_um {
+            // Same 1.6 mm laminate thickness and four 35 um foils.
+            req["board"]["dielectric"] = json!([h, 1460 - 2 * h, h]);
+        }
         req["groups"] = json!([{"owner":"UP","kind":"switching","members":["LP","CIN","COUT"]}]);
     }
     req
@@ -433,6 +446,15 @@ fn placement(a: &Assembly, r: &Request, columns: bool, spacing: i32) -> Value {
 
 fn verify(b: &Board, a: &Assembly) -> Res<()> {
     verify_ports(b, a)?;
+    let can_txd = if a
+        .parts
+        .iter()
+        .any(|x| x["id"] == "UC" && x["package"]["source"]["footprint_revision"].is_string())
+    {
+        "input"
+    } else {
+        "signal"
+    };
     for (net, required) in [
         ("CAN_H", ["UC.7", "JBC.1", "RTC.1"]),
         ("CAN_L", ["UC.6", "JBC.2", "JTC.2"]),
@@ -456,7 +478,7 @@ fn verify(b: &Board, a: &Assembly) -> Res<()> {
             "V33",
             "source",
         ),
-        ("UC.1", "CAN_TX", "signal"),
+        ("UC.1", "CAN_TX", can_txd),
         ("UC.4", "CAN_RX", "output"),
         ("UR.1", "RS_RX", "output"),
         ("UR.4", "RS_TX", "input"),
@@ -589,7 +611,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
     let review = validate(&r, &book)?;
     let mut a = topology(&book)?;
     let lib = library()?;
-    a.parts = mapped_parts(&a, &lib)?;
+    a.parts = revision::apply(&a, &lib, &r.package_revisions)?;
     let mut logs = vec![];
     let mut best = None;
     let mut count = 0;
@@ -654,6 +676,15 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
         "TCAN SOIC legacy HDI nominal height 1750um below 1760um upper package bound. Mechanical review required."],
         "rate_bps":review["rate_bps"],"supply":review["logic_supply_v"],"default":review["default"],
         "local_termination_ohm":review["termination"]["resistor_ohm"]});
+    if !r.package_revisions.is_empty() {
+        answer["package_revisions"] = json!(r.package_revisions);
+        let transceiver = text(&book.interfaces["can"], "mpn")?;
+        if r.package_revisions.contains_key(transceiver) {
+            answer["assumptions"][2] = json!(
+                "Revised transceiver envelope. Lead corner, stencil, assembly and mechanical fit still require review."
+            );
+        }
+    }
     if let Some(eta) = r.buck_efficiency {
         answer["conversion"] =
             json!({"efficiency_assumed":eta,"evidence":"sensitivity_only","loaded_accuracy":null});
@@ -748,6 +779,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use assembly::mapped_parts;
     fn sample() -> Value {
         json!({"op":"can485_design","size_um":[66000,40000],"layers":4,
             "supply_v":5.0,"input_tolerance":0.05,"logic_v":3.3,"can_bps":1000000,

@@ -183,7 +183,7 @@ pub(super) fn screen(r: &Request, b: &Book) -> V {
         "open_terms"
     };
     Ok(
-        json!({"status":scope,"guaranteed":false,"supply_v":vin,"avdd_if_budget_met_v":[avdd_min,vin[1]],
+        json!({"status":scope,"guaranteed":false,"input_v":r.input_v,"supply_v":vin,"avdd_if_budget_met_v":[avdd_min,vin[1]],
         "dvdd_if_budget_met_v":dvdd,"temperature_c":[cold,hot+30.],"schedule":schedule,
         "filter":{"resistor":series,"capacitor":mpn("filter")?,"tau_max_us":tau*1e6,"total_r_max_ohm":rmax,
             "corner_hz":corner,"within_nominal_odr_to_10x":in_guide,

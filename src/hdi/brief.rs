@@ -31,6 +31,10 @@ struct Brief {
     package_revisions: Map<String, String>,
     #[serde(default)]
     link_optimize: bool,
+    #[serde(default)]
+    recover: bool,
+    #[serde(default)]
+    precision_conditions: Map<String, Value>,
     signal_policy: Option<String>,
 }
 
@@ -306,6 +310,30 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         "stage, --out requires review",
     )?;
     let (mut spec, terms, policy) = compile(&req)?;
+    if !req.precision_conditions.is_empty() {
+        require(
+            req.recover
+                && spec["op"] == "analog_capture"
+                && spec["max_input_error_mv"].is_number()
+                && req
+                    .precision_conditions
+                    .keys()
+                    .all(|k| matches!(k.as_str(), "extra_leak_na" | "extra_ref_ppm" | "pulse")),
+            "precision_conditions require a precision recovery with explicit perturbations",
+        )?;
+        accuracy::validate(&json!(req.precision_conditions))?;
+    }
+    if req.recover {
+        require(
+            stage == "review"
+                && (spec["op"] == "can485_design"
+                    || (spec["op"] == "analog_capture" && spec["max_input_error_mv"].is_number()))
+                && req.portfolio.is_none()
+                && req.package_revisions.is_empty()
+                && out.is_none(),
+            "recover requires a dual-bus or precision ADC review without other branch options or --out",
+        )?;
+    }
     if let Some(policy) = &req.signal_policy {
         require(
             spec["op"] == "fpga_carrier" && matches!(policy.as_str(), "guided" | "bridge"),
@@ -536,6 +564,28 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
                     .unwrap()
                     .push(json!("link_margin_or_missing_path"));
                 ans["artifact"] = json!({"status":"blocked"});
+            }
+        }
+        if req.recover {
+            ans["recovery"] = if spec["op"] == "analog_capture" {
+                analog::recover(&spec, &d, req.detail, &json!(req.precision_conditions))
+            } else {
+                can485::recover(&spec, &d, req.detail)
+            }
+            .unwrap_or_else(|e| json!({"status":"incomplete","accepted":false,"error":e}));
+            if spec["op"] == "analog_capture" {
+                ans["baseline_review_ok"] = ans["ok"].clone();
+                if ans["recovery"]["baseline_conditional"] != true {
+                    ans["ok"] = json!(false);
+                    if !ans["holds"].is_array() {
+                        ans["holds"] = json!([]);
+                    }
+                    ans["holds"]
+                        .as_array_mut()
+                        .unwrap()
+                        .push(json!("precision_condition"));
+                    ans["artifact"] = json!({"status":"blocked"});
+                }
             }
         }
         if req.detail {

@@ -2,20 +2,7 @@
 //! within one copper net before combining terms from independent networks.
 use super::*;
 
-fn series_ohm(b: &Board, run: &Run, temp: f64) -> f64 {
-    let mut squares = 0.;
-    for (i, &(a, z, l)) in run.lines.iter().enumerate() {
-        squares +=
-            (a.d2(z) as f64).sqrt() / (b.trace_width(run, i) as f64 * b.d.copper[l - 1] as f64);
-    }
-    for via in &run.vias {
-        let wall = std::f64::consts::PI
-            * 0.25
-            * ((via.tool as f64).powi(2) - (via.finished as f64).powi(2));
-        squares += b.depth(via) as f64 / wall;
-    }
-    0.01724 * (1. + 0.00393 * (temp - 20.)) * squares
-}
+use crate::hdi::physics::rail::series_ohm;
 
 impl Selection {
     pub(in crate::hdi::analog::precision) fn audit(

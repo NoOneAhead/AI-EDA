@@ -55,11 +55,13 @@ pub(super) fn plan(a: &Assembly, r: &Request, b: &Book, vertical: bool, reverse:
             attract.push(json!([bottom, resistor, 8]));
         }
     }
-    Ok(
-        json!({"op":"arrange","board":{"size":r.size_um,"grid":100,"line":150,"gap":150,"process":"ML23",
+    let mut plan = json!({"op":"arrange","board":{"size":r.size_um,"grid":100,"line":150,"gap":150,"process":"ML23",
         "through_um":[340,300,600],"min_finished_um":250,"copper":[35,35,35,35],"dielectric":[180,1100,180],
         "planes":{"2":"GND"},"ground":"GND","parts":a.parts,"budget":32000,"strategy":"center",
         "rules":{"window":area,"attract":attract}},
-        "placement":{"step":300,"beam":4,"budget":1200000,"edge":edge,"near":near}}),
-    )
+        "placement":{"step":300,"beam":4,"budget":1200000,"edge":edge,"near":near}});
+    if let Some(f) = &r.front_end {
+        f.constrain(&mut plan)?;
+    }
+    Ok(plan)
 }

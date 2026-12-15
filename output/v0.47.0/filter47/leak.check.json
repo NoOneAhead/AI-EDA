@@ -1,0 +1,1361 @@
+{
+  "design": {
+    "branches": {
+      "additive_uv_without_bias": {
+        "avdd": 20.554804791094476,
+        "common": 8.300978857941995,
+        "dvdd": 1.9800000000000002,
+        "inl_midrail": 81.9792437504,
+        "offset": 123.75,
+        "quantization": 0.24431718513488768,
+        "settling": 0.18746547923675744
+      },
+      "converter_gain_ppm": 169.99999999999997,
+      "corner_hz": [
+        2650.256273650974,
+        3624.0345038075106
+      ],
+      "drift_scope": "One perturbation at a time. DGK hysteresis 25 to 0 to 70 to 25 C and stability at 35 C are separate typical examples. They are not maximum errors.",
+      "endpoint_trials": [
+        {
+          "bias_max_na": null,
+          "guaranteed_error_uv": null,
+          "input_v": 0.0,
+          "negative_bias_typical_domain": false,
+          "positive_bias_typical_domain": false,
+          "total_input_leakage_budget_na": 1860.6399684756211,
+          "trial": {
+            "margin_uv": 2262.1832854551217,
+            "max_uv": 237.8167145448784,
+            "min_uv": -237.8167145448784
+          }
+        },
+        {
+          "bias_max_na": null,
+          "guaranteed_error_uv": null,
+          "input_v": 0.1,
+          "negative_bias_typical_domain": false,
+          "positive_bias_typical_domain": true,
+          "total_input_leakage_budget_na": 1787.1418823099743,
+          "trial": {
+            "margin_uv": 2172.799612798961,
+            "max_uv": 327.2003872010391,
+            "min_uv": -326.64674581466534
+          }
+        },
+        {
+          "bias_max_na": null,
+          "guaranteed_error_uv": null,
+          "input_v": 2.5,
+          "negative_bias_typical_domain": false,
+          "positive_bias_typical_domain": true,
+          "total_input_leakage_budget_na": 23.187814334631163,
+          "trial": {
+            "margin_uv": 27.59146905131638,
+            "max_uv": 2472.4085309486836,
+            "min_uv": -2468.754344351124
+          }
+        }
+      ],
+      "estimated_ir_error_uv": 0.14276834644633069,
+      "filter": "C0805C473J3GACTU",
+      "independent_sensitivity": {
+        "absolute_10na_trial": {
+          "margin_uv": 16.038176516070962,
+          "max_uv": 2483.961823483929,
+          "min_uv": -2480.2870167279616
+        },
+        "absolute_50na_trial": {
+          "margin_uv": -32.60726573644206,
+          "max_uv": 2532.607265736442,
+          "min_uv": -2528.845637264196
+        },
+        "conv_10ma": {
+          "margin_uv": -344.362115401309,
+          "max_uv": 2844.362115401309,
+          "min_uv": -2839.3269091164693
+        },
+        "conv_1ma": {
+          "margin_uv": -6.217924921307713,
+          "max_uv": 2506.2179249213077,
+          "min_uv": -2502.447303917259
+        },
+        "dgk_0_70c_cycle_typ": {
+          "margin_uv": -85.11006357334554,
+          "max_uv": 2585.1100635733455,
+          "min_uv": -2581.0606745285913
+        },
+        "dgk_35c_1000h_typ": {
+          "margin_uv": -160.2500582342036,
+          "max_uv": 2660.2500582342036,
+          "min_uv": -2655.9259504755028
+        }
+      },
+      "input_ir_sensitivity_na": 0.11749997650000471,
+      "leakage_scope": "Absolute current at AINP against fixed AINCOM only. No guaranteed AINCOM leakage. Capacitor IR extrapolated from 25 C at rated voltage only.",
+      "limiting_resistance_ohm": 1215.0499999999997,
+      "max_rate_per_channel_hz": 110.51744604841225,
+      "offset_guide": "PGA bypass, .5 nA typical sensitivity at both pins projected beyond the stated voltage limits. Differential return error, conversion noise, unbounded leakage and thermal offsets not included.",
+      "reference_assumed_load_ma": 0.1,
+      "reference_dc_ppm": 601.12,
+      "reference_dropout_headroom_mv": 101.03781247999987,
+      "reference_ripple_assumed_mv_pp": 0.5,
+      "reference_ripple_max_mv_pp": null,
+      "series": "CRCW08051K00FKEA",
+      "tau_max_us": 60.052661576249996,
+      "wait_us": 985.2216748768475
+    },
+    "claimed_complete": true,
+    "copper": {
+      "ground_planes": [
+        2,
+        3
+      ],
+      "level": 2,
+      "scope": "Rail centre lines, uniform copper, ideal pads, via annuli. Reference data relative to OUTS only. Return diagnostics short all GND sheets, 1 mA test current only. No allowance for actual plane voltage, pin currents, contact, AC or thermal feedback.",
+      "trial": [
+        {
+          "channels": [
+            {
+              "branches_ohm": [
+                0.09232430476190444,
+                0.014859238095238089
+              ],
+              "channel": 1,
+              "ideal_sheet_input_ground_uv": 0.0,
+              "series_ohm": 0.10718354285714253,
+              "total_length_bound_ohm": 0.10718354285714286
+            },
+            {
+              "branches_ohm": [
+                0.08028022895861586,
+                0.03307271868928061
+              ],
+              "channel": 2,
+              "ideal_sheet_input_ground_uv": 0.0,
+              "series_ohm": 0.11335294764789647,
+              "total_length_bound_ohm": 0.12663156567470127
+            },
+            {
+              "branches_ohm": [
+                0.07939360038718575,
+                0.025871254024880014
+              ],
+              "channel": 3,
+              "ideal_sheet_input_ground_uv": 0.0,
+              "series_ohm": 0.10526485441206576,
+              "total_length_bound_ohm": 0.10532487571997559
+            },
+            {
+              "branches_ohm": [
+                0.16053653372055213,
+                0.025974933333333332
+              ],
+              "channel": 4,
+              "ideal_sheet_input_ground_uv": 0.0,
+              "series_ohm": 0.18651146705388547,
+              "total_length_bound_ohm": 0.18788501217128525
+            }
+          ],
+          "ground_access": [
+            {
+              "access_uv_per_ma": 7.445311843849788,
+              "inject": "J1.2",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.1"
+            },
+            {
+              "access_uv_per_ma": 7.445311843849788,
+              "inject": "J2.2",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.1"
+            },
+            {
+              "access_uv_per_ma": 7.445311843849788,
+              "inject": "J3.2",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.1"
+            },
+            {
+              "access_uv_per_ma": 7.445311843849788,
+              "inject": "J4.2",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.1"
+            },
+            {
+              "access_uv_per_ma": 9.464854700992644,
+              "inject": "UR.3",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.29"
+            },
+            {
+              "access_uv_per_ma": 9.464854700992644,
+              "inject": "UR.4",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.29"
+            },
+            {
+              "access_uv_per_ma": 9.464854700992644,
+              "inject": "UR.5",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.29"
+            },
+            {
+              "access_uv_per_ma": 9.464854700992644,
+              "inject": "UR.8",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.29"
+            }
+          ],
+          "ground_kcl_a": 4.336808689942018e-19,
+          "ground_unknowns": 100,
+          "ideal_sheet_reference_ground_uv": 7.251210624647399,
+          "positive_unknowns": 9,
+          "reference": [
+            {
+              "adc_ma": -0.1,
+              "force_minus_sense_uv": -0.2134476190476183,
+              "kcl_a": 3.2242770976544924e-19,
+              "positive_adc_minus_sense_uv": 1.1493333333333335,
+              "sense_ma": 0.0
+            },
+            {
+              "adc_ma": 0.0,
+              "force_minus_sense_uv": 0.0,
+              "kcl_a": 0.0,
+              "positive_adc_minus_sense_uv": 0.0,
+              "sense_ma": 0.0
+            },
+            {
+              "adc_ma": 0.1,
+              "force_minus_sense_uv": 0.2134476190476183,
+              "kcl_a": 3.2242770976544924e-19,
+              "positive_adc_minus_sense_uv": -1.1493333333333335,
+              "sense_ma": 0.0
+            },
+            {
+              "adc_ma": -0.1,
+              "force_minus_sense_uv": 8.324457142857113,
+              "kcl_a": 1.3223467561020635e-17,
+              "positive_adc_minus_sense_uv": 1.1493333333333335,
+              "sense_ma": 4.0
+            },
+            {
+              "adc_ma": 0.0,
+              "force_minus_sense_uv": 8.53790476190473,
+              "kcl_a": 1.4135430841091022e-17,
+              "positive_adc_minus_sense_uv": 0.0,
+              "sense_ma": 4.0
+            },
+            {
+              "adc_ma": 0.1,
+              "force_minus_sense_uv": 8.751352380952351,
+              "kcl_a": 1.4135430841091022e-17,
+              "positive_adc_minus_sense_uv": -1.1493333333333335,
+              "sense_ma": 4.0
+            }
+          ],
+          "rho": 1.724e-08,
+          "temperature_c": 20
+        },
+        {
+          "channels": [
+            {
+              "branches_ohm": [
+                0.11228020323619037,
+                0.018071062409523806
+              ],
+              "channel": 1,
+              "ideal_sheet_input_ground_uv": 0.0,
+              "series_ohm": 0.13035126564571417,
+              "total_length_bound_ohm": 0.13035126564571425
+            },
+            {
+              "branches_ohm": [
+                0.0976328004480106,
+                0.040221386833971313
+              ],
+              "channel": 2,
+              "ideal_sheet_input_ground_uv": 0.0,
+              "series_ohm": 0.13785418728198193,
+              "total_length_bound_ohm": 0.15400297859528797
+            },
+            {
+              "branches_ohm": [
+                0.09655452711086442,
+                0.031463325582359
+              ],
+              "channel": 3,
+              "ideal_sheet_input_ground_uv": 0.0,
+              "series_ohm": 0.1280178526932234,
+              "total_length_bound_ohm": 0.12809084760684827
+            },
+            {
+              "branches_ohm": [
+                0.19523650548418775,
+                0.03158941517333332
+              ],
+              "channel": 4,
+              "ideal_sheet_input_ground_uv": 0.0,
+              "series_ohm": 0.22682592065752108,
+              "total_length_bound_ohm": 0.2284963575521085
+            }
+          ],
+          "ground_access": [
+            {
+              "access_uv_per_ma": 9.05461599889792,
+              "inject": "J1.2",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.1"
+            },
+            {
+              "access_uv_per_ma": 9.05461599889792,
+              "inject": "J2.2",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.1"
+            },
+            {
+              "access_uv_per_ma": 9.05461599889792,
+              "inject": "J3.2",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.1"
+            },
+            {
+              "access_uv_per_ma": 9.05461599889792,
+              "inject": "J4.2",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.1"
+            },
+            {
+              "access_uv_per_ma": 11.510683044612204,
+              "inject": "UR.3",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.29"
+            },
+            {
+              "access_uv_per_ma": 11.510683044612204,
+              "inject": "UR.4",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.29"
+            },
+            {
+              "access_uv_per_ma": 11.510683044612202,
+              "inject": "UR.5",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.29"
+            },
+            {
+              "access_uv_per_ma": 11.510683044612202,
+              "inject": "UR.8",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.29"
+            }
+          ],
+          "ground_kcl_a": 1.734723475976807e-18,
+          "ground_unknowns": 100,
+          "ideal_sheet_reference_ground_uv": 8.818559801164929,
+          "positive_unknowns": 9,
+          "reference": [
+            {
+              "adc_ma": -0.1,
+              "force_minus_sense_uv": -0.2595843219047604,
+              "kcl_a": 5.506911431991875e-19,
+              "positive_adc_minus_sense_uv": 1.3977617333333336,
+              "sense_ma": 0.0
+            },
+            {
+              "adc_ma": 0.0,
+              "force_minus_sense_uv": 0.0,
+              "kcl_a": 0.0,
+              "positive_adc_minus_sense_uv": 0.0,
+              "sense_ma": 0.0
+            },
+            {
+              "adc_ma": 0.1,
+              "force_minus_sense_uv": 0.2595843219047604,
+              "kcl_a": 5.506911431991875e-19,
+              "positive_adc_minus_sense_uv": -1.3977617333333336,
+              "sense_ma": 0.0
+            },
+            {
+              "adc_ma": -0.1,
+              "force_minus_sense_uv": 10.123788554285653,
+              "kcl_a": 2.1371503089262083e-17,
+              "positive_adc_minus_sense_uv": 1.3977617333333336,
+              "sense_ma": 4.0
+            },
+            {
+              "adc_ma": 0.0,
+              "force_minus_sense_uv": 10.383372876190412,
+              "kcl_a": 2.1746441739950894e-17,
+              "positive_adc_minus_sense_uv": 0.0,
+              "sense_ma": 4.0
+            },
+            {
+              "adc_ma": 0.1,
+              "force_minus_sense_uv": 10.642957198095173,
+              "kcl_a": 2.249631904132851e-17,
+              "positive_adc_minus_sense_uv": -1.3977617333333336,
+              "sense_ma": 4.0
+            }
+          ],
+          "rho": 2.0966426e-08,
+          "temperature_c": 75
+        }
+      ]
+    },
+    "installed_mpn": [
+      "CRCW08051K00FKEA",
+      "C0805C473J3GACTU"
+    ],
+    "key": "0980af0e51e9ecb0a72415e44925b94180404d1ae68cb830d8e8c7a6da0a73b6",
+    "land_offset_delta_um": 0,
+    "ldo_embedded_package": false,
+    "open": [],
+    "role_scope": "Actual RC and peripheral identity, schematic and binding checked. Copper calculations require complete routes. CAM and fabrication qualification are separate.",
+    "source_profile": "dual_ground"
+  },
+  "faults": {
+    "assumed_ideal_ir": "C0G conditions",
+    "bypass_sense": "pin binding UR",
+    "claimed_endpoint_limit": "fabricated guarantee input_current_max_na",
+    "concealed_geometry": "geometry closure",
+    "current_doubled": "sense included in IQ",
+    "different_capacitor": "BOM identity",
+    "excess_power": "source energy",
+    "force_open": "pin binding UR",
+    "glossed_ripple": "fabricated guarantee ripple_max_uv_pp",
+    "legacy_density": "C0G density B",
+    "missing_load": "enable trial",
+    "missing_return": "pin binding U1",
+    "optimistic": "remaining",
+    "other_ref_pair": "fabricated guarantee refp0_current_max_ua",
+    "overclaimed": "unsupported board claim",
+    "pga_on": "wrong ADC mode",
+    "reduced_dynamic_error": "baseline changed",
+    "reduced_source_impedance": "baseline changed",
+    "reference_dc": "static reference",
+    "reference_shift": "installed land UR",
+    "refn_on": "wrong ADC mode",
+    "scheduling": "mux settling",
+    "sense_ignored": "negative port",
+    "silenced_tcr": "CRCW0805",
+    "source_ref": "C0G evidence",
+    "stale_probe": "unattached conductor",
+    "unbound_rc": "charge time",
+    "unmodeled_neck": "unsupported wire or via",
+    "unsupported_pulse": "unsubstantiated precision",
+    "wire_omitted": "route disclosure",
+    "wrong_reference": "pin binding U1",
+    "wrong_return": "pin binding U1",
+    "zero_gnd_copper": "unattached conductor",
+    "zero_reference_copper": "unattached conductor"
+  },
+  "filters": [
+    {
+      "additive_uv_without_bias": {
+        "avdd": 20.554804791094476,
+        "common": 8.300978857941995,
+        "dvdd": 1.9800000000000002,
+        "inl_midrail": 81.9792437504,
+        "offset": 123.75,
+        "quantization": 0.24431718513488768,
+        "settling": 0.01630084794664109
+      },
+      "converter_gain_ppm": 169.99999999999997,
+      "corner_hz": [
+        3044.8034869909966,
+        3624.0345038075106
+      ],
+      "drift_scope": "One perturbation at a time. DGK hysteresis 25 to 0 to 70 to 25 C and stability at 35 C are separate typical examples. They are not maximum errors.",
+      "endpoint_trials": [
+        {
+          "bias_max_na": null,
+          "guaranteed_error_uv": null,
+          "input_v": 0,
+          "negative_bias_typical_domain": false,
+          "positive_bias_typical_domain": false,
+          "total_input_leakage_budget_na": 454.8505921815572,
+          "trial": {
+            "margin_uv": 2260.475082095052,
+            "max_uv": 239.52491790494773,
+            "min_uv": -239.52491790494773
+          }
+        },
+        {
+          "bias_max_na": null,
+          "guaranteed_error_uv": null,
+          "input_v": 0.1,
+          "negative_bias_typical_domain": false,
+          "positive_bias_typical_domain": true,
+          "total_input_leakage_budget_na": 436.8846677064898,
+          "trial": {
+            "margin_uv": 2171.0914094388863,
+            "max_uv": 328.90859056111367,
+            "min_uv": -328.35190039685403
+          }
+        },
+        {
+          "bias_max_na": null,
+          "guaranteed_error_uv": null,
+          "input_v": 2.5,
+          "negative_bias_typical_domain": false,
+          "positive_bias_typical_domain": true,
+          "total_input_leakage_budget_na": 5.702480304867395,
+          "trial": {
+            "margin_uv": 25.883265690878034,
+            "max_uv": 2474.116734309122,
+            "min_uv": -2470.459498933051
+          }
+        }
+      ],
+      "estimated_ir_error_uv": null,
+      "filter": "C0805C103J5GACTU",
+      "independent_sensitivity": {
+        "absolute_10na_trial": {
+          "margin_uv": -21.380925551522523,
+          "max_uv": 2521.3809255515225,
+          "min_uv": -2517.639333697036
+        },
+        "absolute_50na_trial": {
+          "margin_uv": -220.38804657105356,
+          "max_uv": 2720.3880465710536,
+          "min_uv": -2716.291269543115
+        },
+        "conv_10ma": {
+          "margin_uv": -346.0705726505257,
+          "max_uv": 2846.0705726505257,
+          "min_uv": -2841.031810704153
+        },
+        "conv_1ma": {
+          "margin_uv": -7.926151359453797,
+          "max_uv": 2507.926151359454,
+          "min_uv": -2504.152435496915
+        },
+        "dgk_0_70c_cycle_typ": {
+          "margin_uv": -86.81834386195987,
+          "max_uv": 2586.81834386196,
+          "min_uv": -2582.76575243799
+        },
+        "dgk_35c_1000h_typ": {
+          "margin_uv": -161.9583898121491,
+          "max_uv": 2661.958389812149,
+          "min_uv": -2657.630977273453
+        }
+      },
+      "input_ir_sensitivity_na": null,
+      "leakage_scope": "Absolute current at AINP against fixed AINCOM only. No guaranteed AINCOM leakage. Capacitor IR extrapolated from 25 C at rated voltage only.",
+      "limiting_resistance_ohm": 4970.735,
+      "max_rate_per_channel_hz": 110.51744604841225,
+      "offset_guide": "PGA bypass, .5 nA typical sensitivity at both pins projected beyond the stated voltage limits. Differential return error, conversion noise, unbounded leakage and thermal offsets not included.",
+      "reference_assumed_load_ma": 0.1,
+      "reference_dc_ppm": 601.12,
+      "reference_dropout_headroom_mv": 101.03781247999987,
+      "reference_ripple_assumed_mv_pp": 0.5,
+      "reference_ripple_max_mv_pp": null,
+      "series": "CRCW08054K70FKEA",
+      "tau_max_us": 52.27100657625001,
+      "wait_us": 985.2216748768475
+    },
+    {
+      "additive_uv_without_bias": {
+        "avdd": 20.554804791094476,
+        "common": 8.300978857941995,
+        "dvdd": 1.9800000000000002,
+        "inl_midrail": 81.9792437504,
+        "offset": 123.75,
+        "quantization": 0.24431718513488768,
+        "settling": 0.18746547923675744
+      },
+      "converter_gain_ppm": 169.99999999999997,
+      "corner_hz": [
+        2650.256273650974,
+        3624.0345038075106
+      ],
+      "drift_scope": "One perturbation at a time. DGK hysteresis 25 to 0 to 70 to 25 C and stability at 35 C are separate typical examples. They are not maximum errors.",
+      "endpoint_trials": [
+        {
+          "bias_max_na": null,
+          "guaranteed_error_uv": null,
+          "input_v": 0,
+          "negative_bias_typical_domain": false,
+          "positive_bias_typical_domain": false,
+          "total_input_leakage_budget_na": 1860.6399684756211,
+          "trial": {
+            "margin_uv": 2262.1832854551217,
+            "max_uv": 237.8167145448784,
+            "min_uv": -237.8167145448784
+          }
+        },
+        {
+          "bias_max_na": null,
+          "guaranteed_error_uv": null,
+          "input_v": 0.1,
+          "negative_bias_typical_domain": false,
+          "positive_bias_typical_domain": true,
+          "total_input_leakage_budget_na": 1787.1418823099743,
+          "trial": {
+            "margin_uv": 2172.799612798961,
+            "max_uv": 327.2003872010391,
+            "min_uv": -326.64674581466534
+          }
+        },
+        {
+          "bias_max_na": null,
+          "guaranteed_error_uv": null,
+          "input_v": 2.5,
+          "negative_bias_typical_domain": false,
+          "positive_bias_typical_domain": true,
+          "total_input_leakage_budget_na": 23.187814334631163,
+          "trial": {
+            "margin_uv": 27.59146905131638,
+            "max_uv": 2472.4085309486836,
+            "min_uv": -2468.754344351124
+          }
+        }
+      ],
+      "estimated_ir_error_uv": 0.14276834644633069,
+      "filter": "C0805C473J3GACTU",
+      "independent_sensitivity": {
+        "absolute_10na_trial": {
+          "margin_uv": 16.038176516070962,
+          "max_uv": 2483.961823483929,
+          "min_uv": -2480.2870167279616
+        },
+        "absolute_50na_trial": {
+          "margin_uv": -32.60726573644206,
+          "max_uv": 2532.607265736442,
+          "min_uv": -2528.845637264196
+        },
+        "conv_10ma": {
+          "margin_uv": -344.362115401309,
+          "max_uv": 2844.362115401309,
+          "min_uv": -2839.3269091164693
+        },
+        "conv_1ma": {
+          "margin_uv": -6.217924921307713,
+          "max_uv": 2506.2179249213077,
+          "min_uv": -2502.447303917259
+        },
+        "dgk_0_70c_cycle_typ": {
+          "margin_uv": -85.11006357334554,
+          "max_uv": 2585.1100635733455,
+          "min_uv": -2581.0606745285913
+        },
+        "dgk_35c_1000h_typ": {
+          "margin_uv": -160.2500582342036,
+          "max_uv": 2660.2500582342036,
+          "min_uv": -2655.9259504755028
+        }
+      },
+      "input_ir_sensitivity_na": 0.11749997650000471,
+      "leakage_scope": "Absolute current at AINP against fixed AINCOM only. No guaranteed AINCOM leakage. Capacitor IR extrapolated from 25 C at rated voltage only.",
+      "limiting_resistance_ohm": 1215.0499999999997,
+      "max_rate_per_channel_hz": 110.51744604841225,
+      "offset_guide": "PGA bypass, .5 nA typical sensitivity at both pins projected beyond the stated voltage limits. Differential return error, conversion noise, unbounded leakage and thermal offsets not included.",
+      "reference_assumed_load_ma": 0.1,
+      "reference_dc_ppm": 601.12,
+      "reference_dropout_headroom_mv": 101.03781247999987,
+      "reference_ripple_assumed_mv_pp": 0.5,
+      "reference_ripple_max_mv_pp": null,
+      "series": "CRCW08051K00FKEA",
+      "tau_max_us": 60.052661576249996,
+      "wait_us": 985.2216748768475
+    },
+    {
+      "additive_uv_without_bias": {
+        "avdd": 20.554804791094476,
+        "common": 8.300978857941995,
+        "dvdd": 1.9800000000000002,
+        "inl_midrail": 81.9792437504,
+        "offset": 123.75,
+        "quantization": 0.24431718513488768,
+        "settling": 2.4456065459990985
+      },
+      "converter_gain_ppm": 169.99999999999997,
+      "corner_hz": [
+        2235.3424348919566,
+        3624.0345038075106
+      ],
+      "drift_scope": "One perturbation at a time. DGK hysteresis 25 to 0 to 70 to 25 C and stability at 35 C are separate typical examples. They are not maximum errors.",
+      "endpoint_trials": [
+        {
+          "bias_max_na": null,
+          "guaranteed_error_uv": null,
+          "input_v": 0,
+          "negative_bias_typical_domain": false,
+          "positive_bias_typical_domain": false,
+          "total_input_leakage_budget_na": 3335.6976053996204,
+          "trial": {
+            "margin_uv": 2260.1923546605167,
+            "max_uv": 239.80764533948312,
+            "min_uv": -239.80764533948312
+          }
+        },
+        {
+          "bias_max_na": null,
+          "guaranteed_error_uv": null,
+          "input_v": 0.1,
+          "negative_bias_typical_domain": false,
+          "positive_bias_typical_domain": true,
+          "total_input_leakage_budget_na": 3203.800773526019,
+          "trial": {
+            "margin_uv": 2170.8086820043536,
+            "max_uv": 329.1913179956464,
+            "min_uv": -328.6341232233535
+          }
+        },
+        {
+          "bias_max_na": null,
+          "guaranteed_error_uv": null,
+          "input_v": 2.5,
+          "negative_bias_typical_domain": false,
+          "positive_bias_typical_domain": true,
+          "total_input_leakage_budget_na": 38.27680855908937,
+          "trial": {
+            "margin_uv": 25.600538256112486,
+            "max_uv": 2474.3994617438875,
+            "min_uv": -2470.7417217595503
+          }
+        }
+      ],
+      "estimated_ir_error_uv": 0.169268375,
+      "filter": "C1206C104J3GACTU",
+      "independent_sensitivity": {
+        "absolute_10na_trial": {
+          "margin_uv": 19.16259067179635,
+          "max_uv": 2480.8374093282036,
+          "min_uv": -2477.1681789844297
+        },
+        "absolute_50na_trial": {
+          "margin_uv": -7.944557055365294,
+          "max_uv": 2507.9445570553653,
+          "min_uv": -2504.2269462463446
+        },
+        "conv_10ma": {
+          "margin_uv": -346.3533421070315,
+          "max_uv": 2846.3533421070315,
+          "min_uv": -2841.3139916569926
+        },
+        "conv_1ma": {
+          "margin_uv": -8.208882614038885,
+          "max_uv": 2508.208882614039,
+          "min_uv": -2504.4346545166336
+        },
+        "dgk_0_70c_cycle_typ": {
+          "margin_uv": -87.10108402790502,
+          "max_uv": 2587.101084027905,
+          "min_uv": -2583.0479625738226
+        },
+        "dgk_35c_1000h_typ": {
+          "margin_uv": -162.24113846756518,
+          "max_uv": 2662.241138467565,
+          "min_uv": -2657.9131789500825
+        }
+      },
+      "input_ir_sensitivity_na": 0.25,
+      "leakage_scope": "Absolute current at AINP against fixed AINCOM only. No guaranteed AINCOM leakage. Capacitor IR extrapolated from 25 C at rated voltage only.",
+      "limiting_resistance_ohm": 677.0735,
+      "max_rate_per_channel_hz": 110.51744604841225,
+      "offset_guide": "PGA bypass, .5 nA typical sensitivity at both pins projected beyond the stated voltage limits. Differential return error, conversion noise, unbounded leakage and thermal offsets not included.",
+      "reference_assumed_load_ma": 0.1,
+      "reference_dc_ppm": 601.12,
+      "reference_dropout_headroom_mv": 101.03781247999987,
+      "reference_ripple_assumed_mv_pp": 0.5,
+      "reference_ripple_max_mv_pp": null,
+      "series": "CRCW0805470RFKEA",
+      "tau_max_us": 71.19935657625001,
+      "wait_us": 985.2216748768475
+    }
+  ],
+  "limits": {
+    "adc_bias": {
+      "absolute_na_typ": 0.5,
+      "from_rails_min_v": 0.1,
+      "ground_endpoint_max_na": null,
+      "max_na": null,
+      "pga_bypassed": true,
+      "pga_enabled_max_na_other_mode": 2
+    },
+    "adc_other": {
+      "analog_max_ua_5v": null,
+      "analog_typ_ua_3v3": 85,
+      "digital_max_ua_spi_off_3v3": 300,
+      "inl_at_mid_rail_ppm_fsr": 10,
+      "inl_used_common_mode_max_ppm": null
+    },
+    "adc_source": "SBAS660C pp.8-13, 35-36, 94, 98-99. ADC default conditions include internal reference and digital supplies of 3.3 V.",
+    "capacitor_source": "KEMET C1003_C0G pp.2,4,12. Density B C is package centre to pad centre. IR at 25 C and rated DC for 120 +/-5 s. Nominal values at 1 kHz and 1 Vrms. Not a board leakage maximum.",
+    "reference": {
+      "esr_mohm": [
+        1,
+        400
+      ],
+      "iq_max_ma": 6.5,
+      "output_ma": [
+        -10,
+        10
+      ],
+      "pp_noise_typ_uv_0p1_to_10hz": 0.94208,
+      "pp_ripple_max_mv": null,
+      "rms_noise_typ_uv_10_to_1khz": 1.4336,
+      "sense_ma_max": null,
+      "sense_ma_trial": 4,
+      "stable_cout_uf": [
+        1,
+        100
+      ],
+      "startup_typ_ms_1uf_to_point1pct": 0.5
+    },
+    "reference_current": {
+      "actual_pair": 0,
+      "other_conditions": "REFP1/REFN1 at 2.5 V only: both buffers on +/-15 nA, both off +/-6 uA/V. Positive reference buffer AVDD draw up to 60 uA at 3.3 V is not the reference load.",
+      "qualified_load_max_ua": null
+    },
+    "reference_source": "SNAS781G pp.11-12,28-29,32. DGK. Tested at 25 C, VIN 4.596 V, no load, OUTF tied to OUTS, 0.1 uF input and 10 uF output unless stated."
+  },
+  "measured": false,
+  "original": {
+    "branches": {
+      "additive_uv_without_bias": {
+        "avdd": 20.554804791094476,
+        "common": 8.300978857941995,
+        "dvdd": 1.9800000000000002,
+        "inl_midrail": 81.9792437504,
+        "offset": 123.75,
+        "quantization": 0.24431718513488768,
+        "settling": 0.01630084794664109
+      },
+      "converter_gain_ppm": 169.99999999999997,
+      "corner_hz": [
+        3044.8034869909966,
+        3624.0345038075106
+      ],
+      "drift_scope": "One perturbation at a time. DGK hysteresis 25 to 0 to 70 to 25 C and stability at 35 C are separate typical examples. They are not maximum errors.",
+      "endpoint_trials": [
+        {
+          "bias_max_na": null,
+          "guaranteed_error_uv": null,
+          "input_v": 0,
+          "negative_bias_typical_domain": false,
+          "positive_bias_typical_domain": false,
+          "total_input_leakage_budget_na": 454.8505921815572,
+          "trial": {
+            "margin_uv": 2260.475082095052,
+            "max_uv": 239.52491790494773,
+            "min_uv": -239.52491790494773
+          }
+        },
+        {
+          "bias_max_na": null,
+          "guaranteed_error_uv": null,
+          "input_v": 0.1,
+          "negative_bias_typical_domain": false,
+          "positive_bias_typical_domain": true,
+          "total_input_leakage_budget_na": 436.8846677064898,
+          "trial": {
+            "margin_uv": 2171.0914094388863,
+            "max_uv": 328.90859056111367,
+            "min_uv": -328.35190039685403
+          }
+        },
+        {
+          "bias_max_na": null,
+          "guaranteed_error_uv": null,
+          "input_v": 2.5,
+          "negative_bias_typical_domain": false,
+          "positive_bias_typical_domain": true,
+          "total_input_leakage_budget_na": 5.702480304867395,
+          "trial": {
+            "margin_uv": 25.883265690878034,
+            "max_uv": 2474.116734309122,
+            "min_uv": -2470.459498933051
+          }
+        }
+      ],
+      "estimated_ir_error_uv": null,
+      "filter": "C0805C103J5GACTU",
+      "independent_sensitivity": {
+        "absolute_10na_trial": {
+          "margin_uv": -21.380925551522523,
+          "max_uv": 2521.3809255515225,
+          "min_uv": -2517.639333697036
+        },
+        "absolute_50na_trial": {
+          "margin_uv": -220.38804657105356,
+          "max_uv": 2720.3880465710536,
+          "min_uv": -2716.291269543115
+        },
+        "conv_10ma": {
+          "margin_uv": -346.0705726505257,
+          "max_uv": 2846.0705726505257,
+          "min_uv": -2841.031810704153
+        },
+        "conv_1ma": {
+          "margin_uv": -7.926151359453797,
+          "max_uv": 2507.926151359454,
+          "min_uv": -2504.152435496915
+        },
+        "dgk_0_70c_cycle_typ": {
+          "margin_uv": -86.81834386195987,
+          "max_uv": 2586.81834386196,
+          "min_uv": -2582.76575243799
+        },
+        "dgk_35c_1000h_typ": {
+          "margin_uv": -161.9583898121491,
+          "max_uv": 2661.958389812149,
+          "min_uv": -2657.630977273453
+        }
+      },
+      "input_ir_sensitivity_na": null,
+      "leakage_scope": "Absolute current at AINP against fixed AINCOM only. No guaranteed AINCOM leakage. Capacitor IR extrapolated from 25 C at rated voltage only.",
+      "limiting_resistance_ohm": 4970.735,
+      "max_rate_per_channel_hz": 110.51744604841225,
+      "offset_guide": "PGA bypass, .5 nA typical sensitivity at both pins projected beyond the stated voltage limits. Differential return error, conversion noise, unbounded leakage and thermal offsets not included.",
+      "reference_assumed_load_ma": 0.1,
+      "reference_dc_ppm": 601.12,
+      "reference_dropout_headroom_mv": 101.03781247999987,
+      "reference_ripple_assumed_mv_pp": 0.5,
+      "reference_ripple_max_mv_pp": null,
+      "series": "CRCW08054K70FKEA",
+      "tau_max_us": 52.27100657625001,
+      "wait_us": 985.2216748768475
+    },
+    "claimed_complete": true,
+    "copper": {
+      "ground_planes": [
+        2
+      ],
+      "level": 2,
+      "scope": "Rail centre lines, uniform copper, ideal pads, via annuli. Reference data relative to OUTS only. Return diagnostics short all GND sheets, 1 mA test current only. No allowance for actual plane voltage, pin currents, contact, AC or thermal feedback.",
+      "trial": [
+        {
+          "channels": [
+            {
+              "branches_ohm": [
+                0.09232430476190444,
+                0.0148592380952381
+              ],
+              "channel": 1,
+              "ideal_sheet_input_ground_uv": 0.0,
+              "series_ohm": 0.10718354285714254,
+              "total_length_bound_ohm": 0.10718354285714286
+            },
+            {
+              "branches_ohm": [
+                0.08253857425763245,
+                0.0315731870353078
+              ],
+              "channel": 2,
+              "ideal_sheet_input_ground_uv": 0.0,
+              "series_ohm": 0.11411176129294025,
+              "total_length_bound_ohm": 0.11496920854883219
+            },
+            {
+              "branches_ohm": [
+                0.06341786705385177,
+                0.03059802064058135
+              ],
+              "channel": 3,
+              "ideal_sheet_input_ground_uv": 0.0,
+              "series_ohm": 0.09401588769443311,
+              "total_length_bound_ohm": 0.09407590900234473
+            },
+            {
+              "branches_ohm": [
+                0.15975735521003648,
+                0.026849146907505353
+              ],
+              "channel": 4,
+              "ideal_sheet_input_ground_uv": 0.0,
+              "series_ohm": 0.18660650211754182,
+              "total_length_bound_ohm": 0.18703522574545764
+            }
+          ],
+          "ground_access": [
+            {
+              "access_uv_per_ma": 9.21856898670693,
+              "inject": "J1.2",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.1"
+            },
+            {
+              "access_uv_per_ma": 9.21856898670693,
+              "inject": "J2.2",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.1"
+            },
+            {
+              "access_uv_per_ma": 9.21856898670693,
+              "inject": "J3.2",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.1"
+            },
+            {
+              "access_uv_per_ma": 9.21856898670693,
+              "inject": "J4.2",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.1"
+            },
+            {
+              "access_uv_per_ma": 9.464854700992644,
+              "inject": "UR.3",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.29"
+            },
+            {
+              "access_uv_per_ma": 9.464854700992644,
+              "inject": "UR.4",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.29"
+            },
+            {
+              "access_uv_per_ma": 9.464854700992644,
+              "inject": "UR.5",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.29"
+            },
+            {
+              "access_uv_per_ma": 9.464854700992644,
+              "inject": "UR.8",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.29"
+            }
+          ],
+          "ground_kcl_a": 4.336808689942018e-19,
+          "ground_unknowns": 133,
+          "ideal_sheet_reference_ground_uv": 7.251210624647399,
+          "positive_unknowns": 9,
+          "reference": [
+            {
+              "adc_ma": -0.1,
+              "force_minus_sense_uv": -0.2134476190476183,
+              "kcl_a": 3.2242770976544924e-19,
+              "positive_adc_minus_sense_uv": 1.1493333333333335,
+              "sense_ma": 0.0
+            },
+            {
+              "adc_ma": 0.0,
+              "force_minus_sense_uv": 0.0,
+              "kcl_a": 0.0,
+              "positive_adc_minus_sense_uv": 0.0,
+              "sense_ma": 0.0
+            },
+            {
+              "adc_ma": 0.1,
+              "force_minus_sense_uv": 0.2134476190476183,
+              "kcl_a": 3.2242770976544924e-19,
+              "positive_adc_minus_sense_uv": -1.1493333333333335,
+              "sense_ma": 0.0
+            },
+            {
+              "adc_ma": -0.1,
+              "force_minus_sense_uv": 8.324457142857113,
+              "kcl_a": 1.3223467561020635e-17,
+              "positive_adc_minus_sense_uv": 1.1493333333333335,
+              "sense_ma": 4.0
+            },
+            {
+              "adc_ma": 0.0,
+              "force_minus_sense_uv": 8.53790476190473,
+              "kcl_a": 1.4135430841091022e-17,
+              "positive_adc_minus_sense_uv": 0.0,
+              "sense_ma": 4.0
+            },
+            {
+              "adc_ma": 0.1,
+              "force_minus_sense_uv": 8.751352380952351,
+              "kcl_a": 1.4135430841091022e-17,
+              "positive_adc_minus_sense_uv": -1.1493333333333335,
+              "sense_ma": 4.0
+            }
+          ],
+          "rho": 1.724e-08,
+          "temperature_c": 20
+        },
+        {
+          "channels": [
+            {
+              "branches_ohm": [
+                0.11228020323619037,
+                0.0180710624095238
+              ],
+              "channel": 1,
+              "ideal_sheet_input_ground_uv": 0.0,
+              "series_ohm": 0.13035126564571417,
+              "total_length_bound_ohm": 0.13035126564571425
+            },
+            {
+              "branches_ohm": [
+                0.10037928708339856,
+                0.038397731412989376
+              ],
+              "channel": 2,
+              "ideal_sheet_input_ground_uv": 0.0,
+              "series_ohm": 0.13877701849638793,
+              "total_length_bound_ohm": 0.1398198029766623
+            },
+            {
+              "branches_ohm": [
+                0.077125639017535,
+                0.03721178280204181
+              ],
+              "channel": 3,
+              "ideal_sheet_input_ground_uv": 0.0,
+              "series_ohm": 0.1143374218195768,
+              "total_length_bound_ohm": 0.11441041673320158
+            },
+            {
+              "branches_ohm": [
+                0.19428890753864397,
+                0.03265259001156194
+              ],
+              "channel": 4,
+              "ideal_sheet_input_ground_uv": 0.0,
+              "series_ohm": 0.22694149755020593,
+              "total_length_bound_ohm": 0.22746288979033832
+            }
+          ],
+          "ground_access": [
+            {
+              "access_uv_per_ma": 11.211162673183631,
+              "inject": "J1.2",
+              "kcl_a": 0.0,
+              "withdraw": "U1.1"
+            },
+            {
+              "access_uv_per_ma": 11.211162673183631,
+              "inject": "J2.2",
+              "kcl_a": 0.0,
+              "withdraw": "U1.1"
+            },
+            {
+              "access_uv_per_ma": 11.211162673183631,
+              "inject": "J3.2",
+              "kcl_a": 0.0,
+              "withdraw": "U1.1"
+            },
+            {
+              "access_uv_per_ma": 11.211162673183631,
+              "inject": "J4.2",
+              "kcl_a": 0.0,
+              "withdraw": "U1.1"
+            },
+            {
+              "access_uv_per_ma": 11.510683044612204,
+              "inject": "UR.3",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.29"
+            },
+            {
+              "access_uv_per_ma": 11.510683044612204,
+              "inject": "UR.4",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.29"
+            },
+            {
+              "access_uv_per_ma": 11.510683044612202,
+              "inject": "UR.5",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.29"
+            },
+            {
+              "access_uv_per_ma": 11.510683044612202,
+              "inject": "UR.8",
+              "kcl_a": 2.168404344971009e-19,
+              "withdraw": "U1.29"
+            }
+          ],
+          "ground_kcl_a": 1.734723475976807e-18,
+          "ground_unknowns": 133,
+          "ideal_sheet_reference_ground_uv": 8.818559801164929,
+          "positive_unknowns": 9,
+          "reference": [
+            {
+              "adc_ma": -0.1,
+              "force_minus_sense_uv": -0.2595843219047604,
+              "kcl_a": 5.506911431991875e-19,
+              "positive_adc_minus_sense_uv": 1.3977617333333336,
+              "sense_ma": 0.0
+            },
+            {
+              "adc_ma": 0.0,
+              "force_minus_sense_uv": 0.0,
+              "kcl_a": 0.0,
+              "positive_adc_minus_sense_uv": 0.0,
+              "sense_ma": 0.0
+            },
+            {
+              "adc_ma": 0.1,
+              "force_minus_sense_uv": 0.2595843219047604,
+              "kcl_a": 5.506911431991875e-19,
+              "positive_adc_minus_sense_uv": -1.3977617333333336,
+              "sense_ma": 0.0
+            },
+            {
+              "adc_ma": -0.1,
+              "force_minus_sense_uv": 10.123788554285653,
+              "kcl_a": 2.1371503089262083e-17,
+              "positive_adc_minus_sense_uv": 1.3977617333333336,
+              "sense_ma": 4.0
+            },
+            {
+              "adc_ma": 0.0,
+              "force_minus_sense_uv": 10.383372876190412,
+              "kcl_a": 2.1746441739950894e-17,
+              "positive_adc_minus_sense_uv": 0.0,
+              "sense_ma": 4.0
+            },
+            {
+              "adc_ma": 0.1,
+              "force_minus_sense_uv": 10.642957198095173,
+              "kcl_a": 2.249631904132851e-17,
+              "positive_adc_minus_sense_uv": -1.3977617333333336,
+              "sense_ma": 4.0
+            }
+          ],
+          "rho": 2.0966426e-08,
+          "temperature_c": 75
+        }
+      ]
+    },
+    "installed_mpn": [
+      "CRCW08054K70FKEA",
+      "C0805C103J5GACTU"
+    ],
+    "key": "1159ff9f03129181d080ffbc3a898b57e760e891bcba073a7d2cf78042dc0cc4",
+    "land_offset_delta_um": 125,
+    "ldo_embedded_package": false,
+    "open": [],
+    "role_scope": "Actual RC and peripheral identity, schematic and binding checked. Copper calculations require complete routes. CAM and fabrication qualification are separate.",
+    "source_profile": "standard"
+  },
+  "portfolio": {
+    "conditions": {
+      "extra_leak_na": 8,
+      "pulse": {
+        "delta_ma": 0.4,
+        "effective_nf": [
+          3300,
+          80
+        ],
+        "esr_mohm": [
+          20,
+          80
+        ],
+        "on_us": 2,
+        "other_pp_mv": 0.1,
+        "period_us": 1000,
+        "source_mohm": 50
+      }
+    },
+    "rows": [
+      {
+        "index": 0,
+        "key": "1159ff9f03129181d080ffbc3a898b57e760e891bcba073a7d2cf78042dc0cc4",
+        "open": [],
+        "status": "fail",
+        "upstream_margin_uv": -19.439502731270597
+      },
+      {
+        "index": 1,
+        "key": "8ee8e9b72eab837504e7e7055a862ec6130c522a0a4d1d23465aa9fa57cb6b24",
+        "open": [
+          "AIN2"
+        ],
+        "status": "partial",
+        "upstream_margin_uv": null
+      },
+      {
+        "index": 2,
+        "key": "577855c93d27c97189f541cbb640413e6be0f10bd2084e0ed79e067832be2127",
+        "open": [
+          "AIN3",
+          "DIN",
+          "DRDY"
+        ],
+        "status": "partial",
+        "upstream_margin_uv": null
+      },
+      {
+        "index": 3,
+        "key": "441d38e24aa3d66424fa070d0e9dedf425710638c286cb257424cb527cd4767e",
+        "open": [],
+        "status": "fail",
+        "upstream_margin_uv": -18.95473276002546
+      },
+      {
+        "index": 4,
+        "key": "0980af0e51e9ecb0a72415e44925b94180404d1ae68cb830d8e8c7a6da0a73b6",
+        "open": [],
+        "status": "conditional",
+        "upstream_margin_uv": 12.854134629392444
+      },
+      {
+        "index": 5,
+        "key": "692e8cf4126bfdc87a93cb11ddc00dcc19c8c8e929b2743106b6f82530788685",
+        "open": [
+          "AIN3",
+          "DRDY"
+        ],
+        "status": "partial",
+        "upstream_margin_uv": null
+      },
+      {
+        "index": 6,
+        "key": "77972342ea86869ed0177d6896ef0da78424158aca8a865625df7ddfa2ab178f",
+        "open": [
+          "AIN4",
+          "CS_N",
+          "DIN",
+          "DOUT",
+          "VIN"
+        ],
+        "status": "partial",
+        "upstream_margin_uv": null
+      },
+      {
+        "index": 7,
+        "key": "b64c6f9dbde12cdc524f2c1742f675844fe4a47135b475864a9139fc0b621801",
+        "open": [
+          "CS_N",
+          "DIN",
+          "DOUT",
+          "IN1"
+        ],
+        "status": "partial",
+        "upstream_margin_uv": null
+      },
+      {
+        "index": 8,
+        "key": "4db7884d45b2a0a06242b57f00fcfdc695f0fb72320a5304fefa556a0be132c1",
+        "open": [
+          "DIN",
+          "V33"
+        ],
+        "status": "partial",
+        "upstream_margin_uv": null
+      }
+    ],
+    "scope": "Each declared filter budget verified. Only baseline and any selected design have full geometry here. Upstream ground and pulse results are not an independent field validation.",
+    "selected": 4,
+    "status": "conditional_candidate"
+  },
+  "qualified": false,
+  "schema": "PrecisionInputEvidence/1",
+  "sources": {
+    "base": "ff0c747c1a533c23fd7f86b315da9e5efa5e44d00bada1ec6c9e9c622c9f6905",
+    "design": "947093c6ffb7a942d7099507ec2b075c49dcf3402c8a78f5ef0f03e2cb85c233",
+    "precision": "07c9dbeaf2e248007b51028fa73567860900ca4007e61c65cc3dd1a62270c5bf",
+    "rc": "2f065601e855ea50581e546e108c460e91adcd9d48ed6e689f00063aa808dcbd",
+    "request": "3d4fabf59dc4de9dd35e846aba704c26847aebfbc0521b600381d0418723305f"
+  },
+  "status": "HOLD",
+  "unresolved": [
+    "ground endpoint and switching charge",
+    "external reference current and ripple",
+    "actual conversion common mode and bias",
+    "capacitor leakage, ESR, DC and onset",
+    "ground field, other nets, sensor, assembly and long term drift"
+  ]
+}

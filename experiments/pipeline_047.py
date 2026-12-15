@@ -1,0 +1,63 @@
+"""Replay the release from a clean result root with bounded concurrency.
+
+The historical scheduler has its own internal worker cap. All other jobs
+below are sequential within a lane except for the explicit DDR shards.
+"""
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import os
+import time
+import sys
+import subprocess
+
+from common_024 import sha, EXE, save
+import verify_047 as current
+
+
+def run(root, version, actions, gate):
+    if not __debug__ or (root / "results").exists():
+        raise SystemExit("requires enabled assertions and fresh results")
+    workers = int(os.environ.get("AIEDA_TOTAL_WORKERS", 6))
+    matrix = int(os.environ.get("AIEDA_MATRIX_WORKERS", 3))
+    if not 3 <= workers <= 6 or not 1 <= matrix <= 4:
+        raise ValueError("history workers 3..6 and matrix workers 1..4")
+    os.environ["AIEDA_TOTAL_WORKERS"] = str(workers)
+    os.environ["AIEDA_MATRIX_WORKERS"] = str(matrix)
+    root.mkdir(exist_ok=True, parents=True)
+    start = time.perf_counter()
+    digest = sha(EXE)
+
+    def launch(name):
+        begin = time.perf_counter() - start
+        log = root / (name + ".log")
+        print("start", name, round(begin, 3), flush=True)
+        with log.open("xb") as data:
+            subprocess.run([sys.executable, "-B", "experiments/" + actions, name],
+                           stdout=data, stderr=subprocess.STDOUT, check=True)
+        finish = time.perf_counter() - start
+        print("end", name, round(finish, 3), flush=True)
+        return dict(task=name, begin=begin, finish=finish)
+
+    def lane(*jobs):
+        return [launch(k) for k in jobs]
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        history = pool.submit(launch, "history")
+        features = pool.submit(launch, "features")
+        delivery = pool.submit(launch, "delivery")
+        rows = [history.result()]
+        # The archived placement and rescue results are complete and immutable.
+        matrices = pool.submit(launch, "matrices")
+        adc = pool.submit(launch, "precision")
+        can = pool.submit(lane, "ports", "field")
+        rows.extend([features.result(), delivery.result(), matrices.result(), adc.result()])
+        rows.extend(can.result())
+    assert digest == sha(EXE)
+    save(root / "results" / "release_schedule.json",
+         dict(engine=digest, history_cap=workers, matrix_cap=matrix,
+              version=version, rows=rows, seconds=time.perf_counter()-start))
+    gate(version)
+
+
+if __name__ == "__main__":
+    run(Path("build/s47"), "0.47.0", "verify_047.py", current.gate)
