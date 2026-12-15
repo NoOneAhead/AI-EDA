@@ -40,10 +40,17 @@ def field():
 
 def verify_release(version, folder, generation):
     def verify_final(folder, inputs):
-        return contract_053.verify_report(
+        live = contract_053.verify_report(
             contract_053.audit(folder, inputs, generation=generation),
             read(folder / "contract.json"),
         )
+        if generation >= 57:
+            from public_guard_057 import mutations
+
+            controls = mutations(folder, live)
+            assert len(controls["rejected"]) == 19
+            save(folder / "score_controls.json", controls)
+        return live
 
     from evidence_controls_053 import verify
 

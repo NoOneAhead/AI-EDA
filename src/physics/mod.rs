@@ -108,6 +108,16 @@ impl FixedHeat {
                 .sum::<f64>();
         Ok((self.warm.insert(field.x), stats, balance))
     }
+    /// Signed transport on each link of the last solve. This is the
+    /// undamped field corresponding to the reported hotspot and residual.
+    pub(crate) fn link_power(&self) -> Res<impl Iterator<Item = (usize, usize, f64)> + '_> {
+        let t = self.warm.as_ref().ok_or("E_THERMAL flux before solve")?;
+        Ok(self
+            .grid
+            .edges
+            .iter()
+            .map(move |edge| (edge.a, edge.b, edge.g * (t[edge.a] - t[edge.b]))))
+    }
     pub(crate) fn export(&self) -> Value {
         self.grid.export()
     }

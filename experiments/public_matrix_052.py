@@ -5,7 +5,8 @@ from copy import deepcopy
 from pathlib import Path
 
 from cold_052 import request
-from common_024 import read, sha
+from hashlib import sha256
+from common_024 import enc, read, sha
 from contract_051 import GROUPS, STATES, combine, need, PASS, UNKNOWN, FAIL
 
 PUBLIC = Path("examples/acceptance/public.json")
@@ -115,7 +116,62 @@ def replace_one(base, proof, cold, receipt, engine):
     return current
 
 
-def report(root, project, engine):
+def report(root, project, engine, *, generation=None):
+    """Standalone scoring always replays the selected version from its inputs."""
+    need(generation is not None, "specify the independent contract generation")
+    if generation == 52:
+        from contract_052 import audit
+    else:
+        import contract_053
+
+        def audit(folder, inputs):
+            return contract_053.audit(folder, inputs, generation=generation)
+
+    _, public = _replay(root, project, engine, audit, legacy=generation == 52)
+    return public
+
+
+def bind(project, live, proof, receipt, *, legacy=False):
+    """Bind the independently recalculated grade and the actual delivered copper."""
+    from contract_053 import verify_report
+
+    if legacy:
+        # Reconstruct both additional diagnostic fields in the 0.52 schema.
+        path = project / "modes.json"
+        modes = read(path)["scenarios"]
+        need(
+            len(modes) == 3
+            and {r["mode"] for r in modes} == {
+                "source_test_current", "source_cmos_split", "capacitive"
+            }
+            and all(
+                r["runs"] and all(
+                    t["solved"]["board"] == live["board"]
+                    and t["solved"]["converged"] is True for t in r["runs"]
+                )
+                for r in modes
+            ),
+            "legacy modes",
+        )
+        live = dict(live, modes_sha256=sha(path), mode_sensitivity={
+            r["mode"]: [t["solved"]["max_rise_k"] for t in r["runs"]]
+            for r in modes
+        })
+    verify_report(live, proof, legacy=legacy)
+    for name in ("source.json", "design.json"):
+        f = project / "cold/initial/package" / name
+        need(sha(f) == receipt["entries"][name], "altered " + name)
+        data = read(f)
+        need(
+            data["key"] == proof["board"]
+            and sha256(enc(data["routes"])).hexdigest() == proof["routes_sha256"],
+            "unbound copper",
+        )
+
+
+def _replay(root, project, engine, checker, *, legacy):
+    """Compute once with the release checker. Never take a caller-supplied grade."""
+    live = checker(project, read(project / "inputs.json"))
     base = original(root, engine)
     cold = read(project / "cold/cold.json")
     receipt = read(project / "cold/initial/package/receipt.json")
@@ -126,6 +182,7 @@ def report(root, project, engine):
         == sha(project / "cold/initial/package/receipt.json"),
         "wrong artifacts",
     )
+    bind(project, live, proof, receipt, legacy=legacy)
     current = replace_one(base, proof, cold, receipt, engine)
     rejects = {}
     for issue, change in {
@@ -142,7 +199,7 @@ def report(root, project, engine):
             rejects[issue] = str(err)
         need(issue in rejects, "accepted incomplete grade")
     counts = Counter(v["status"] for v in current.values())
-    return dict(
+    return live, dict(
         engine=engine,
         public=sha(PUBLIC),
         contract=sha(TERMS),

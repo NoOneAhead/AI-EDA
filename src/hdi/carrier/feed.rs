@@ -47,7 +47,14 @@ fn split(rows: &[Value], source: &str, targets: &Set<String>) -> V {
     Ok(json!({"rows":details,"cuts":cuts,"minimum_uv":margin,"other_fraction":fraction}))
 }
 
-fn wire(b: &Board, runs: &[Run], start: &Pin, end: &Pin, remaining: &mut usize) -> Res<Run> {
+fn wire(
+    b: &Board,
+    runs: &[Run],
+    start: &Pin,
+    end: &Pin,
+    remaining: &mut usize,
+    common_land: bool,
+) -> Res<Run> {
     let mut world = World::new(b)?;
     for r in runs {
         world.insert(r)?;
@@ -57,9 +64,17 @@ fn wire(b: &Board, runs: &[Run], start: &Pin, end: &Pin, remaining: &mut usize) 
     for m in &mut world.marks {
         if m.l == 1
             && m.k == start.net
-            && ![start, end]
-                .iter()
-                .any(|p| m.s.touches(Shape::circle(p.at, 2)))
+            && ![start, end].iter().any(|p| {
+                // Two launch traces may overlap a shared land without
+                // covering its centre. Treat them as one endpoint
+                // only on that land, never on a via or another pad.
+                m.s.touches(Shape::circle(p.at, 2))
+                    || (common_land
+                        && m.via.is_none()
+                        && m.pin.is_none()
+                        && p.land.is_some()
+                        && m.s.touches(p.shape()))
+            })
         {
             m.k.clear();
         }
@@ -168,13 +183,38 @@ impl Domain {
         bypass: &Value,
         cases: &[Value],
     ) -> Res<(Vec<Run>, Value)> {
+        self.explore(
+            b,
+            paths,
+            bypass,
+            |r| {
+                split(
+                    &grid(b, r, &self.net, &self.pairs, cases)?,
+                    &self.source,
+                    &self.targets,
+                )
+            },
+            |v, _| {
+                let margin = number(v, "minimum_uv")?;
+                Ok((proved(v) && margin >= 0.).then_some(margin))
+            },
+        )
+    }
+
+    fn explore(
+        &self,
+        b: &Board,
+        paths: &[Run],
+        bypass: &Value,
+        evaluate: impl Fn(&[Run]) -> V,
+        rank: impl Fn(&Value, &Run) -> Res<Option<f64>>,
+    ) -> Res<(Vec<Run>, Value)> {
         let pairs = &self.pairs;
         let (a, _) = pairs.first().ok_or("missing ordering")?;
         let pin = |id: &str| b.pins.iter().find(|p| p.id == id).ok_or("missing pin");
         let higher = pin(a)?;
         let key = &self.net;
         let src = &self.source;
-        let targets = &self.targets;
         let rules: Vec<(String, String, i32, i32)> = parse(bypass)?;
         let caps = |id: &str| {
             rules
@@ -190,7 +230,7 @@ impl Domain {
         let original = &paths[i];
         let mut budget = b.d.budget;
         let mut log = vec![];
-        let before = split(&grid(b, paths, key, pairs, cases)?, src, targets)?;
+        let before = evaluate(paths)?;
         let mut best = f64::NEG_INFINITY;
         if proved(&before) {
             return Ok((
@@ -233,7 +273,8 @@ impl Domain {
                 let evaluation = (|| -> V {
                     let quota = budget / (entries.len() - j);
                     let mut left = quota;
-                    let trial = wire(b, &paths, start, end, &mut left);
+                    let common_land = rules.iter().filter(|r| r.0 == leader).count() > 1;
+                    let trial = wire(b, &paths, start, end, &mut left, common_land);
                     budget -= quota - left;
                     let added = trial?;
                     row["path"] = json!(added.lines);
@@ -248,11 +289,11 @@ impl Domain {
                             check_links(b, &paths, bypass)?;
                         }
                     }
-                    let reports = grid(b, &paths, key, pairs, cases)?;
-                    let score = split(&reports, src, targets)?;
+                    let score = evaluate(&paths)?;
                     row["route_sha256"] = json!(hash(&json!(paths).to_string()));
-                    let margin = number(&score, "minimum_uv")?;
-                    if proved(&score) && margin >= 0.0 && margin > best {
+                    if let Some(margin) = rank(&score, &paths[i])?
+                        && margin > best
+                    {
                         best = margin;
                         selected = Some(log.len());
                         result = paths;
@@ -272,6 +313,73 @@ impl Domain {
             json!({"before":before,"log":log,"selected":selected,"expanded":b.d.budget-budget,"qualified":false}),
         ))
     }
+}
+
+pub(super) fn bank_grid(b: &Board, runs: &[Run], audit: &Value, banks: &Value) -> V {
+    let (domain, sources) = bank_domain(b, audit, banks)?;
+    let cuts = [500, 400]
+        .into_iter()
+        .map(|pitch| {
+            physics::rail::envelope::bank_cut(b, runs, &domain.net, &domain.pairs, &sources, pitch)
+        })
+        .collect::<Res<Vec<_>>>()?;
+    Ok(json!({"cuts":cuts,"route_sha256":hash(&json!(runs).to_string())}))
+}
+
+fn bank_domain(b: &Board, audit: &Value, banks: &Value) -> Res<(Domain, Set<String>)> {
+    let pairs = balance::orders(&audit["source"]["controller"], &audit["supply_groups"])?;
+    let (a, _) = pairs.first().ok_or("bank ordering absent")?;
+    let net = &b
+        .pins
+        .iter()
+        .find(|p| p.id == *a)
+        .ok_or("bank missing port")?
+        .net;
+    let sources: Set<String> = parse(&banks[net]["ports"]["output"])?;
+    let anchor = sources.first().ok_or("bank source absent")?.clone();
+    require(
+        pairs.iter().all(|(x, _)| x == a) && !b.d.locked.contains(net) && b.plane(net).is_some(),
+        "need one adjustable ordered bank",
+    )?;
+    let domain = Domain {
+        net: net.clone(),
+        source: anchor,
+        targets: pairs.iter().map(|x| x.1.clone()).collect(),
+        no_taps: sources.iter().chain([a]).cloned().collect(),
+        pairs,
+    };
+    Ok((domain, sources))
+}
+
+pub(super) fn bank_search(
+    b: &Board,
+    paths: &[Run],
+    bypass: &Value,
+    audit: &Value,
+    banks: &Value,
+) -> Res<(Vec<Run>, Value)> {
+    let (domain, sources) = bank_domain(b, audit, banks)?;
+    // The representative port identifies a common physical bypass only.
+    // All contacts participate independently in the structural check.
+    let links: Vec<(String, String, i32, i32)> = parse(bypass)?;
+    let mut capacitors = Set::new();
+    for pin in &sources {
+        let mut ids = links.iter().filter(|r| &r.1 == pin);
+        let cap = ids.next().ok_or("unbypassed bank contact")?;
+        require(ids.next().is_none(), "ambiguous bank bypass")?;
+        capacitors.insert(&cap.0);
+    }
+    require(
+        capacitors.len() == 1,
+        "separate bypasses require multiple cuts",
+    )?;
+    domain.explore(
+        b,
+        paths,
+        bypass,
+        |r| bank_grid(b, r, audit, banks),
+        |r, path| Ok(proved(r).then(|| -(path.length() as f64))),
+    )
 }
 
 #[cfg(test)]

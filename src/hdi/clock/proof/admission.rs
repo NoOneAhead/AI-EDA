@@ -32,10 +32,25 @@ pub(super) struct Outcome {
     pub bus: &'static str,
 }
 
+// TwoSum recovers the rounding residue of a binary64 addition. A
+// nonzero error smaller than half an ulp must still expand the bound.
+fn outward(a: f64, b: f64, upper: bool) -> f64 {
+    let sum = a + b;
+    let z = sum - a;
+    let tail = (a - (sum - z)) + (b - z);
+    if upper && tail > 0. {
+        sum.next_up()
+    } else if !upper && tail < 0. {
+        sum.next_down()
+    } else {
+        sum
+    }
+}
+
 fn band(e: &Evidence, k: &str) -> Option<[f64; 2]> {
     let [lo, hi, err] = *e.get(k)?;
-    let x = lo - err;
-    let y = hi + err;
+    let x = outward(lo, -err, false);
+    let y = outward(hi, err, true);
     (err >= 0. && lo <= hi && x.is_finite() && y.is_finite()).then_some([x, y])
 }
 fn fits(v: [f64; 2], domain: [f64; 2]) -> bool {
@@ -142,6 +157,23 @@ pub(super) fn evaluate(s: &Scope, e: &Evidence) -> Outcome {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn inward_rounding_cannot_certify_a_singleton_period() {
+        let (s, mut e) = sample();
+        let period = 2500.0_f64;
+        for err in [f64::from_bits(1), 1e-14, 1e-13] {
+            e.insert("period_ns".into(), [period, period, err]);
+            assert_eq!(
+                band(&e, "period_ns"),
+                Some([period.next_down(), period.next_up()])
+            );
+            let row = evaluate(&s, &e);
+            assert!(row.service_hz.is_none());
+            assert_eq!(row.bus, "FAIL");
+        }
+        assert_eq!(outward(1., 0.5, true), 1.5);
+        assert_eq!(outward(-1., -1e-20, false), (-1.0_f64).next_down());
+    }
     fn sample() -> (Scope, Evidence) {
         let s = Scope {
             rated_hz: [990., 1010.],

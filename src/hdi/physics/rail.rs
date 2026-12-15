@@ -23,6 +23,8 @@ struct Load {
 struct Case {
     plane_refinement: Option<usize>,
     #[serde(default)]
+    flux_parents: usize,
+    #[serde(default)]
     heat_model: HeatModel,
     basis: String,
     pitch_um: i32,
@@ -413,7 +415,16 @@ pub(in crate::hdi) fn audit_with_ports(
     q: &Value,
     ports: Option<&ports::Profile<'_>>,
 ) -> V {
+    use super::sheet::refined::{Plan, build};
     let c: Case = parse(&q["conditions"])?;
+    require(
+        c.flux_parents == 0
+            || (c.flux_parents <= 300_000
+                && c.heat_model == HeatModel::Refined
+                && ports.is_none()
+                && q["op"] == "rail_audit"),
+        "flux_parents requires refined rail_audit, max 300000",
+    )?;
     let h = c.pitch_um;
     let max = c.max_iterations.unwrap_or(15);
     let damping = c.damping.unwrap_or(0.8);
@@ -508,16 +519,29 @@ pub(in crate::hdi) fn audit_with_ports(
         !electrical || nets.values().map(|g| g.branches.len()).sum::<usize>() <= 150000,
         "matrix edge budget",
     )?;
+    let assemble = |extra: &[usize]| -> Res<_> {
+        let (op, map) = build(
+            b,
+            runs,
+            h,
+            &c.watts,
+            c.h_w_m2k,
+            c.ambient_c,
+            Plan { matrices, extra },
+        )?;
+        Ok((op, Some(map)))
+    };
     let (mut cache, mut contact) = if c.heat_model == HeatModel::Refined {
-        let (op, map) =
-            super::sheet::refined::build(b, runs, h, &c.watts, c.h_w_m2k, c.ambient_c, matrices)?;
-        (op, Some(map))
+        assemble(&[])?
     } else {
         let mut cache = None;
         super::thermal_step(b, runs, &thermal, Some(&mut cache))?;
         (cache.ok_or("E_RAIL missing heat matrix")?, None)
     };
-    for it in 1..=max {
+    let mut before = None::<Value>;
+    let mut it = 0;
+    loop {
+        it += 1;
         let mut step = Step {
             volts: Map::new(),
             heat: vec![0.; size],
@@ -628,10 +652,52 @@ pub(in crate::hdi) fn audit_with_ports(
                 out["conductors"] = json!(step.reports);
                 out["thermal"] = stats;
             }
-            return Ok(out);
+            if c.flux_parents == 0 {
+                return Ok(out);
+            }
+            if let Some(mut info) = before.take() {
+                let initial = info["baseline"]["max_rise_k"]
+                    .as_f64()
+                    .ok_or("E_REFINED pilot peak")?;
+                info["delta_k"] = json!(max_rise - initial);
+                out["flux_refinement"] = info;
+                return Ok(out);
+            }
+            if !converged || divergent {
+                out["flux_refinement"] = json!({"applied":false,"requested":c.flux_parents,"reason":"pilot did not converge within thermal domain"});
+                return Ok(out);
+            }
+            let refined = contact.as_ref().ok_or("E_REFINED no pilot grid")?;
+            let (ids, mut info) = refined.select(&cache, c.flux_parents, detail)?;
+            // Keep baseline evidence independently, never borrow its
+            // pass state for the new grid or vice versa.
+            info["baseline"] = json!({
+                "cells":out["refined"]["cells"],"active":out["refined"]["refined_xy_parents"],
+                "ok":out["ok"],"status":out["status"],"iterations":it,
+                "max_rise_k":max_rise,"thermal_margin_k":out["thermal_margin_k"],
+                "hotspot":out["hotspot"],"terminals":out["terminals"],
+                "copper_w":step.loss,"balance_w":err,
+                "converged":true,"mesh_qualified":false
+            });
+            info["applied"] = json!(!ids.is_empty());
+            if ids.is_empty() {
+                info["reason"] = json!("no eligible heat flux or insufficient node budget");
+                out["flux_refinement"] = info;
+                out["status"] = json!("refinement_unavailable");
+                out["ok"] = json!(false);
+                return Ok(out);
+            }
+            // Retain the electrical topology only. Both matrix and
+            // damped temperatures must be rebuilt for the new mesh.
+            drop((out, cache, contact));
+            before = Some(info);
+            (cache, contact) = assemble(&ids)?;
+            temperature.fill(c.ambient_c);
+            previous.clear();
+            steps.clear();
+            it = 0;
         }
     }
-    Err("E_RAIL no iteration".into())
 }
 
 #[cfg(test)]

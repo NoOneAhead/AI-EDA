@@ -224,7 +224,7 @@ def smoke(folder, version):
         else:
             assert search["before_sha256"]==key
         assert len(samples)==2 and all(x["minimum_uv"]>=0 and x["solver"]["residual_a"]<1e-7 for x in samples)
-    if version in ("0.55.0","0.56.0"):
+    if version in ("0.55.0","0.56.0","0.57.0"):
         supply=source["supply_audit"]
         assert supply["accuracy"]["schema"]=="RailRating/1"
         assert source["timing"]["contract"]["fitted_proof"]["binding"]["conditions"]["design_key"]==receipt["board"]
@@ -250,7 +250,7 @@ def smoke(folder, version):
         assert (source["supply_audit"]["supply_groups"] and trial["reinforcement"]["accepted"]
                 and source["supply_audit"]["demand"]["schema"]=="RailDemand/1")
         assert source["physical"]["all_screens_met"]==receipt["power"]["ok"]
-    if version=="0.56.0":
+    if version in ("0.56.0","0.57.0"):
         def invoke(**request):
             payload=json.dumps(request,ensure_ascii=False,separators=(",",":")).encode("utf8")
             answer=subprocess.check_output([exe,"hdi","-"],cwd=folder,env=env,input=payload,timeout=240)
@@ -259,6 +259,10 @@ def smoke(folder, version):
         assert fitted["source_sha256"]==receipt["entries"]["source.json"]
         assert fitted["eligible_count"]==0 and len(fitted["layout"])==len(fitted["alternatives"])>0
         assert all(x["status"]!="REJECTED" for x in fitted["layout"])
+        if version == "0.57.0":
+            assert all(x["status"] == "ROUTED_GEOMETRY_ONLY" and x["repair"]["cut_grids"] == 2
+                       and x["repair"]["ground_bonds"] == 2 and not x["repair"]["rejected"]
+                       for x in fitted["layout"])
         cfg=source["timing"]["conditions"]
         clock=invoke(op="clock_margin",design={k:source[k] for k in ("key","board","schematic","routes")},
                      contract=True,shunt_pair=dict(skew_pf=1.,mutual_max_pf=3.,assumed_gm_max_ms=10.,assumed_rf_min_ohm=200000.),

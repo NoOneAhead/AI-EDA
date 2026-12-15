@@ -11,6 +11,23 @@ fn esc(s: &str) -> String {
         .replace('\'', "&apos;")
 }
 
+// Preserve the ordinal and net on every terminal. Name aliases affect
+// only the two-contact polarity legend, never electrical connectivity.
+fn polarity(name: &str) -> Option<&'static str> {
+    match name {
+        "A" | "ANODE" => Some("A"),
+        "K" | "CATHODE" => Some("K"),
+        _ => None,
+    }
+}
+
+fn polar_pair(a: &str, b: &str) -> bool {
+    matches!(
+        (polarity(a), polarity(b)),
+        (Some("A"), Some("K")) | (Some("K"), Some("A"))
+    )
+}
+
 pub(super) fn legend(b: &Board, files: &mut Files, mating: &Value) -> Res<()> {
     require(
         b.d.parts.iter().all(|p| !p.bottom),
@@ -34,7 +51,13 @@ pub(super) fn legend(b: &Board, files: &mut Files, mating: &Value) -> Res<()> {
             .collect::<Vec<_>>();
         require(!pins.is_empty(), "assembly without pins")?;
         pins.sort_by_key(|pin| pin.id[key.len()..].parse::<u32>().unwrap_or(u32::MAX));
-        let ka = pins.iter().any(|v| v.name == "K") && pins.iter().any(|v| v.name == "A");
+        let ka = pins.len() == 2 && polar_pair(&pins[0].name, &pins[1].name);
+        require(
+            ka || !pins
+                .iter()
+                .any(|p| matches!(p.name.as_str(), "ANODE" | "CATHODE")),
+            "ambiguous polar assembly pins",
+        )?;
         let posts = mating.get(&p.id).and_then(Value::as_array);
         let header = posts.is_some()
             || pins
@@ -56,7 +79,7 @@ pub(super) fn legend(b: &Board, files: &mut Files, mating: &Value) -> Res<()> {
             let Pt(px, py) = pin.at;
             let idx = &pin.id[key.len()..];
             let mark = if ka {
-                pin.name.as_str()
+                polarity(&pin.name).ok_or("invalid assembly polarity")?
             } else if idx == "1" {
                 "1"
             } else {
@@ -139,4 +162,19 @@ pub(super) fn legend(b: &Board, files: &mut Files, mating: &Value) -> Res<()> {
     files.insert("assembly.json".into(), record.to_string());
     files.insert("assembly.svg".into(), svg);
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{polar_pair, polarity};
+
+    #[test]
+    fn cathode_order_and_passive_pair() {
+        assert_eq!(polarity("ANODE"), Some("A"));
+        assert_eq!(polarity("CATHODE"), Some("K"));
+        assert!(polar_pair("ANODE", "CATHODE"));
+        assert!(polar_pair("K", "A"));
+        assert!(!polar_pair("A", "B"));
+        assert!(!polar_pair("CATHODE", "K"));
+    }
 }

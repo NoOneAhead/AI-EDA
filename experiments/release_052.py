@@ -138,7 +138,9 @@ def gate(version="0.52.0", *, project=None, checker=contract_052.audit):
     v = read(OUT / "validation.json")
     assert v["engine"] == sha(EXE)
     report = read(project / "contract.json")
-    live = checker(project, read(project / "inputs.json"))
+    live, public = public_matrix_052._replay(
+        OUT, project, v["engine"], checker, legacy=checker is contract_052.audit
+    )
     assert all(
         live[k] == report[k]
         for k in (
@@ -174,7 +176,6 @@ def gate(version="0.52.0", *, project=None, checker=contract_052.audit):
             "regressions",
         ]
     }
-    public = public_matrix_052.report(OUT, project, v["engine"])
     assert public["original"] == v["engineering"]
     save(OUT / "current_public.json", public)
     v["files"]["results/current_public.json"] = sha(OUT / "current_public.json")

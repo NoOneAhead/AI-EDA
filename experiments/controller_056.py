@@ -16,7 +16,7 @@ import supply_copper_056
 HERE = Path(__file__).resolve().parent
 
 
-def generate(pkg, root, engine, execute=None):
+def generate(pkg, root, engine, execute=None, *, generation=56):
     doc = read(pkg / "source.json")
     receipt = read(pkg / "receipt.json")
     need(
@@ -98,10 +98,140 @@ def generate(pkg, root, engine, execute=None):
                 )
             }
         )
-    change = supply_copper_056.review(pkg, folder / "supply", engine, execute)
+    extra = {}
+    if generation == 56:
+        review = supply_copper_056.review
+    elif generation == 57:
+        from supply_review_057 import review
+        from clock_replay_057 import run as replay
+        from mcu_probe_057 import assess as reference
+
+        signed = read(root / "cold/cold.json")["runs"][0]["receipt"]
+        live = replay(pkg, signed)
+        boundary = live["result"]["summary"]
+        need(
+            boundary["mode"] == "explicit_package"
+            and boundary["receipt_pinned"]
+            and boundary["project"] is None
+            and boundary["revision"] == receipt["revision"]
+            and boundary["routes_sha256"] == doc["timing"]["routes_sha256"]
+            and boundary["board"] == doc["key"],
+            "clock subject",
+        )
+        bind("clock_replay", live)
+        from clock_target_057 import run as target
+
+        endpoint = target(pkg, signed)
+        need(
+            endpoint["identity"]["revision"] == receipt["revision"]
+            and not endpoint["board_credit"]
+            and len(endpoint["resource_rejections"])
+            + len(endpoint["challenges"]["rejected"])
+            == 35,
+            "target-mode scope or checks",
+        )
+        bind("target_mode", endpoint)
+        extra["external_clock"] = dict(
+            window=endpoint["conditional_window"],
+            scope=endpoint["exclusions"],
+            board_credit=endpoint["board_credit"],
+        )
+        probes = reference(doc)
+        need(
+            probes["board_key"] == doc["key"] and not probes["qualified"],
+            "probe witness",
+        )
+        bind("probe", probes)
+        extra.update(clock_subject=boundary, probe=probes)
+    else:
+        raise ValueError("unknown diagnostics generation")
+    change = review(pkg, folder / "supply", engine, execute)
+    if generation == 57:
+        from mcu_limiter_057 import study
+
+        upstream = study(
+            pkg / "source.json",
+            folder / "supply/network/trials.json",
+            Path("library/mcu_fit56/parts.json"),
+        )
+        need(
+            upstream["trials_sha256"] == change["response_sha256"]
+            and upstream["accessory_source_configuration"]
+            == extra["probe"]["configuration_sha256"]
+            and not upstream["eligible_for_board"],
+            "unbound upstream pressure",
+        )
+        bind("upstream", upstream)
+        from bank_heat_057 import review as branch_heat
+
+        banks = branch_heat(
+            pkg,
+            folder / "supply/network/trials.json",
+            folder / "bank-heat",
+            engine,
+            execute,
+            compact=True,
+        )
+        for profile, row in zip(banks["layouts"], change["trials"], strict=True):
+            need(
+                profile["routes_sha256"] == row["repair"]["after"]
+                and profile["board"] == row["repair"]["board"]
+                and profile["trial"] == row["trial"]
+                and profile["summary"]["corners"] == 16,
+                "wrong alternative heat profile",
+            )
+        from bank_heat_controls_057 import controls as heat_controls
+
+        guards = heat_controls(
+            pkg, folder / "supply/network/trials.json", folder / "bank-heat"
+        )
+        need(
+            len(guards["controls"]) == 23 and len(guards["thermal_controls"]) == 18,
+            "thermal pressure coverage",
+        )
+        bind("branch_thermal", banks)
+        bind("branch_controls", guards)
+        extra["alternative_heat"] = [r["summary"] for r in banks["layouts"]]
+        extra["repair"] = dict(
+            network=change["numerical"],
+            projections=[
+                {k: row[k]["projection"] for k in ("initial", "repair")}
+                for row in change["fabrication"]["results"]
+            ],
+            adopted=change["adopted"],
+        )
     bind("alternate", change)
     detail = refined_056.review(pkg, folder / "fine", engine, execute)
     bind("mesh", detail)
+    if generation == 57:
+        from flux_057 import review as review_flux
+
+        flux = review_flux(pkg, folder / "flux", engine, execute)
+        need(
+            flux["revision"] == receipt["revision"]
+            and flux["board"] == doc["key"]
+            and flux["routes_sha256"] == doc["timing"]["routes_sha256"],
+            "stale flux",
+        )
+        bind("transport", flux)
+        extra["transport"] = dict(
+            qualified=flux["mesh_qualified"],
+            span_k=flux["span_k"],
+            data=[
+                {
+                    k: v[k]
+                    for k in (
+                        "pitch_um",
+                        "h_w_m2k",
+                        "selected",
+                        "rise_k",
+                        "delta_k",
+                        "status",
+                    )
+                }
+                for v in flux["data"]
+            ],
+        )
     parts = surface_056.review(pkg, folder / "sample", engine, execute)
     bind("temperature", parts)
     need(
@@ -115,13 +245,14 @@ def generate(pkg, root, engine, execute=None):
         "cross-revision field results",
     )
     return dict(
-        schema="ControllerEvidence/1",
+        schema="ControllerEvidence/2" if generation == 57 else "ControllerEvidence/1",
         revision=receipt["revision"],
         source_sha256=sha(pkg / "source.json"),
         routes_sha256=doc["timing"]["routes_sha256"],
         engine=engine,
         evidence=data,
         conditional=dict(
+            **extra,
             interface={
                 k: mate[k]
                 for k in (

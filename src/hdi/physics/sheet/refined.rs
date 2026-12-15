@@ -8,6 +8,7 @@ use grid::{Hole, Layout};
 pub(in crate::hdi::physics) struct Transfer {
     grid: Layout,
     damped: Vec<f64>,
+    max_nodes: usize,
 }
 
 fn hole(v: &Via, layers: usize) -> Res<Hole> {
@@ -78,6 +79,11 @@ fn sheet_halves(w: &World<'_>, level: usize, grid: &Layout) -> Res<Vec<[f64; 4]>
     Ok(halves_grid)
 }
 
+pub(in crate::hdi::physics) struct Plan<'a> {
+    pub matrices: bool,
+    pub extra: &'a [usize],
+}
+
 pub(in crate::hdi::physics) fn build(
     b: &Board,
     runs: &[Run],
@@ -85,8 +91,9 @@ pub(in crate::hdi::physics) fn build(
     targets: &Map<String, f64>,
     film: f64,
     ambient: f64,
-    matrices: bool,
+    plan: Plan<'_>,
 ) -> Res<(crate::physics::FixedHeat, Transfer)> {
+    let Plan { matrices, extra } = plan;
     require(
         b.holes.is_empty() && !b.d.planes.contains_key(&1) && !b.d.planes.contains_key(&b.n()),
         "refined needs full rectangle with unpoured faces",
@@ -112,7 +119,12 @@ pub(in crate::hdi::physics) fn build(
         let s = p.shape();
         sources.push(([s.lo.0, s.lo.1, s.hi.0, s.hi.1], watts));
     }
-    let grid = Layout::new([b.d.size.0, b.d.size.1], pitch, b.n(), &sources, &barrels)?;
+    let size = [b.d.size.0, b.d.size.1];
+    let grid = if extra.is_empty() {
+        Layout::new(size, pitch, b.n(), &sources, &barrels)?
+    } else {
+        Layout::with_flux(size, pitch, b.n(), &sources, &barrels, extra)?
+    };
     require(!matrices || grid.nodes() <= 60_000, "refined export budget")?;
     require(
         barrels.len() * grid.nodes() <= 32_000_000,
@@ -145,10 +157,39 @@ pub(in crate::hdi::physics) fn build(
     }
     let cache = crate::physics::FixedHeat::new(power, sink, &edges)?;
     let damped = vec![ambient; grid.nodes()];
-    Ok((cache, Transfer { grid, damped }))
+    let max_nodes =
+        (if matrices { 60_000 } else { 300_000 }).min(32_000_000 / barrels.len().max(1));
+    Ok((
+        cache,
+        Transfer {
+            grid,
+            damped,
+            max_nodes,
+        },
+    ))
 }
 
 impl Transfer {
+    pub fn select(
+        &self,
+        cache: &crate::physics::FixedHeat,
+        limit: usize,
+        detail: bool,
+    ) -> Res<(Vec<usize>, Value)> {
+        let chosen = self
+            .grid
+            .select_flux(cache.link_power()?, limit, self.max_nodes)?;
+        let ids = chosen.iter().map(|p| p.0).collect::<Vec<_>>();
+        let mut info = json!({
+            "requested":limit,"selected":ids.len(),"node_cap":self.max_nodes,
+            "top_xy_index_and_w":&chosen[..chosen.len().min(8)],
+            "score":"Half sum of absolute incident link heat flows across all layers. Coarse XY row-major. Ignore below 1 ppm of summed eligible flux. Per-pass iteration budget. Independent screens, no mesh qualification."
+        });
+        if detail {
+            info["xy_indices"] = json!(ids);
+        }
+        Ok((ids, info))
+    }
     pub fn push(&self, coarse: &[f64]) -> Res<Vec<f64>> {
         self.grid.push(coarse)
     }

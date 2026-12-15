@@ -239,29 +239,46 @@ def thermal(folder, heat, idx, src, trial, exe, routes):
     return margins
 
 
-def verify_report(live, stored):
-    # JSON turns group numbers into strings. Compare the full record after
-    # serialization, including revision, counts, failures, paths and scopes.
-    expected = {
-        "manual",
-        "shape",
-        "coordinates",
-        "unbudgeted",
-        "wrong_rule",
-        "signoff",
-        "foreign_copper",
-        "duplicate_match",
-        "different_board",
-        "false_success",
-    }
-    failures = stored.get("rejections", {})
-    need(
-        set(failures) == expected
-        and all(isinstance(x, str) and x.strip() for x in failures.values()),
-        "missing negative control",
+def verify_report(live, stored, *, legacy=False):
+    # The native parser returns the rejected field and lists the allowed keys.
+    # Match the reason for each mutation, not just the presence of ten labels.
+    original = "E_HDI project accepts only original intent"
+    bounds = "E_HDI unsupported physical requirements or resource bounds"
+    absent = "not enough values to unpack (expected 1, got 0)"
+    reasons = dict(
+        manual=original,
+        shape=original,
+        coordinates="E_HDI_INPUT unknown field `board`, expected one of "
+        "`op`, `brief`, `common`, `books`, `detail`",
+        unbudgeted=bounds,
+        wrong_rule=bounds,
+        signoff="E_HDI_INPUT unknown field `certified`, expected one of "
+        "`ambient_c`, `outline`, `solder_mask`, `finish`, `max_temperature_rise_c`, "
+        "`minimum_trace_gap_mm`, `min_finished_via_mm`, `dc_path_drop_fraction_max`, "
+        "`interface`, `manufacture`, `budget`",
+        foreign_copper=absent,
+        duplicate_match="too many values to unpack (expected 1)",
+        different_board=absent,
+        false_success=absent,
     )
+    if legacy:
+        for kind in ("foreign_copper", "duplicate_match", "different_board", "false_success"):
+            del reasons[kind]
+        reasons.update(
+            same_board_foreign_routes="clock route mismatch",
+            program="wrong program, query or reply",
+            revision="different receipt revision",
+            candidate="foreign revision or copper",
+            coverage="evidence register",
+        )
+    need(stored.get("rejections") == reasons, "missing or wrong negative control")
+
+    def canonical(row):
+        # Normalize group keys across JSON without accepting true == 1.
+        return json.dumps(json.loads(enc(row)), sort_keys=True, allow_nan=False)
+
     need(
-        json.loads(enc(dict(live, rejections=failures))) == stored,
+        canonical(dict(live, rejections=reasons)) == canonical(stored),
         "altered contract report",
     )
     return live
@@ -331,7 +348,7 @@ def audit(root, manifest, *, generation=53):
     cold, exe, q, pkg, idx, key, revision, d, src, stats = prepare(
         root, manifest, proof
     )
-    need(generation in (53, 54, 55, 56), "unsupported hardware generation")
+    need(generation in (53, 54, 55, 56, 57), "unsupported hardware generation")
     prior = generation - 1
     previous = read(f"output/v0.{prior}.0/project{prior}/contract.json")
     baseline = read("output/v0.52.0/project52/cold/cold.json")
@@ -519,7 +536,7 @@ def audit(root, manifest, *, generation=53):
         evidence = proof("diagnostics")
         need(
             manifest["diagnostics"] == "physical/summary.json"
-            and evidence == json.loads(enc(generate(pkg, root, exe)))
+            and evidence == json.loads(enc(generate(pkg, root, exe, generation=generation)))
             and evidence["revision"] == revision
             and evidence["routes_sha256"] == routes,
             "physical review drift",
@@ -527,6 +544,8 @@ def audit(root, manifest, *, generation=53):
         extra["diagnostics"] = evidence
         conditions = evidence["conditional"]
         thermal_proof["local_refinement"] = conditions["mesh"]
+        if generation == 57:
+            thermal_proof["heat_transport"] = conditions["transport"]
         need(
             conditions["leakage"]["unknown"] == loads["load_unknown"],
             "direct rail mismatch",
@@ -627,6 +646,7 @@ def audit(root, manifest, *, generation=53):
         "A bounded demand needs the application load and peripheral currents",
         upper_ma=upper,
         unknown=load_gaps,
+        **({"probe_profile": conditions["probe"]} if generation == 57 else {}),
         **({"leakage": conditions["leakage"]} if conditions else {}),
     )
     from mcu_declared_053 import declared, mutations, classify_controls
@@ -796,6 +816,7 @@ def audit(root, manifest, *, generation=53):
         or tree["nominal_hz"] != target,
         "Counter rate, passive upper rate and externally driven finite-edge witness have different scopes. No guaranteed service from a conditional witness.",
         **({"service_audit": conditions["service"]} if conditions else {}),
+        **({"clock_subject": conditions["clock_subject"]} if generation == 57 else {}),
         frequency_margin_hz=speed,
         rise_margin_ns=rise,
         external=port["status"],

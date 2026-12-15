@@ -167,6 +167,40 @@ impl Router<'_> {
         Ok(Some(total))
     }
 
+    // The ordinary target heuristic may overshoot the corner of the
+    // shortest off-grid route. Enumerate both octilinear orderings here.
+    fn bond(&mut self, a: &Pin, z: &Pin) -> Res<()> {
+        let k = &a.net;
+        let b = self.w.b;
+        let entry = self.counts.entry(k.clone()).or_default();
+        for mid in tails(a.at, z.at).into_iter().take(2) {
+            require(*entry < b.d.budget && self.remain > 0, "ground bond budget")?;
+            *entry += 1;
+            self.remain -= 1;
+            let mut r = Run {
+                net: k.clone(),
+                ..Run::default()
+            };
+            for (p, q) in [(a.at, mid), (mid, z.at)] {
+                if p != q {
+                    r.lines.push((p, q, 1));
+                }
+            }
+            if r.lines
+                .iter()
+                .all(|&(p, q, l)| self.w.clear(k, Shape::stroke(p, q, b.width(k)), l))
+            {
+                self.w.insert(&r)?;
+                self.copper
+                    .get_mut(k)
+                    .ok_or("E_CARRIER bond net")?
+                    .lines
+                    .extend(r.lines);
+                return Ok(());
+            }
+        }
+        Err("E_CARRIER no direct bond".into())
+    }
     fn tree(&mut self, net: &str, top: bool) -> Res<()> {
         let b = self.w.b;
         let mut pins = b.nets[net].clone();
@@ -204,6 +238,18 @@ pub(super) fn ordered(
     bypass: &[(String, String, i32, i32)],
     rear: bool,
     priority: &Set<String>,
+) -> V {
+    tied(b, bypass, rear, priority, &[])
+}
+
+// Ties are local plane-net bonds. They consume the ordinary net and
+// board budgets but do not replace either pin's independent plane exit.
+pub(super) fn tied(
+    b: &Board,
+    bypass: &[(String, String, i32, i32)],
+    rear: bool,
+    priority: &Set<String>,
+    ties: &[(String, String, i32, i32)],
 ) -> V {
     let mut router = Router {
         w: World::new(b)?,
@@ -250,6 +296,22 @@ pub(super) fn ordered(
             json!({"from":cap,"to":lead,"net":start.net,"center_um":distance,"trace_um":n,
             "radius_um":radius,"trace_limit_um":limit,"ok":n.is_some_and(|t|t<=i64::from(*limit))}),
         );
+    }
+    for (a, z, _, _) in ties {
+        let (i, j) = (find(a)?, find(z)?);
+        let (p, q) = (&b.pins[i], &b.pins[j]);
+        require(
+            i != j
+                && p.at != q.at
+                && p.l == 1
+                && q.l == 1
+                && p.net == q.net
+                && b.plane(&p.net).is_some()
+                && !linked.contains(&i)
+                && !linked.contains(&j),
+            "local ground bond",
+        )?;
+        router.bond(p, q)?;
     }
     let mut clocks = vec![];
     let mut order: Vec<_> = b.nets.keys().filter(|n| b.plane(n).is_none()).collect();

@@ -638,12 +638,15 @@ pub(in crate::hdi) fn request(q: &Value) -> V {
     report["source_sha256"] = json!(hash(&job.source_json));
     report["parsed_sha256"] = json!(hash(&src.to_string()));
     if job.place_and_route {
-        let rows=report["alternatives"].as_array().ok_or("E_FIT alternatives")?.iter().map(|trial|{
-            let row=layout::review(src,trial);
-            if job.detail {row} else {
-                json!({"status":row["status"],"connected":row["fanout"]["connected"],"error":row["error"]})
-            }
-        }).collect::<Vec<_>>();
+        let rows = report["alternatives"]
+            .as_array()
+            .ok_or("E_FIT alternatives")?
+            .iter()
+            .map(|trial| {
+                let row = layout::review(src, trial);
+                if job.detail { row } else { layout::brief(&row) }
+            })
+            .collect::<Vec<_>>();
         report["layout"] = json!(rows);
     }
     report["routes_sha256"] = src["timing"]["routes_sha256"].clone();

@@ -192,6 +192,17 @@ impl Layout {
         lands: &[(Rect, f64)],
         holes: &[Hole],
     ) -> ResultOf<Self> {
+        Self::with_flux(size, h, layers, lands, holes, &[])
+    }
+
+    pub fn with_flux(
+        size: Point,
+        h: i32,
+        layers: usize,
+        lands: &[(Rect, f64)],
+        holes: &[Hole],
+        extra: &[usize],
+    ) -> ResultOf<Self> {
         require(
             (100..=1500).contains(&h)
                 && (2..=32).contains(&layers)
@@ -203,7 +214,13 @@ impl Layout {
         let [nx, ny] = size.map(|v| (v / h) as usize);
         let m = nx * ny;
         require(m * layers <= CAP, "parent budget")?;
-        let map = supports(size, h, lands, holes)?;
+        let mut map = supports(size, h, lands, holes)?;
+        for &i in extra {
+            require(
+                i < m && map.refined.insert(i),
+                "invalid or duplicate flux parent",
+            )?;
+        }
         let mut out = Self {
             cells: vec![],
             tiles: Vec::with_capacity(m),
@@ -374,6 +391,50 @@ impl Layout {
         require(self.faces.len() <= 4 * self.cells.len(), "face budget")
     }
 
+    /// Aggregate once per endpoint over all layers. Already subdivided
+    /// parents and erased cells cannot consume a second refinement budget.
+    pub fn select_flux(
+        &self,
+        links: impl Iterator<Item = Edge>,
+        requested: usize,
+        maximum: usize,
+    ) -> ResultOf<Vec<(usize, f64)>> {
+        let n = self.cells.len();
+        let mut incident = vec![0.; n];
+        for (a, b, watts) in links {
+            require(
+                a < self.nodes() && b < self.nodes() && a != b && watts.is_finite(),
+                "invalid heat flow",
+            )?;
+            let half = 0.5 * watts.abs();
+            incident[a % n] += half;
+            incident[b % n] += half;
+        }
+        let mut candidates = Vec::new();
+        for (i, tile) in self.tiles.iter().enumerate() {
+            if tile.len() != 1 {
+                continue;
+            }
+            let j = tile.start;
+            let r = self.cells[j].rect;
+            if r[2] - r[0] == self.pitch && r[3] - r[1] == self.pitch && incident[j] > 0. {
+                candidates.push((i, incident[j]));
+            }
+        }
+        let sum = candidates.iter().map(|p| p.1).sum::<f64>();
+        require(sum.is_finite(), "nonfinite heat flux")?;
+        // A relative floor excludes numerical background, independent of
+        // total load. The score ranks transport, not heat generation.
+        candidates.retain(|p| p.1 >= sum * 1e-6);
+        candidates.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
+        // No land boundary can occur outside the source halo. New cells
+        // are at most ceil(h/50)^2, even if a parent abuts a through hole.
+        let cost = (self.pitch as usize).div_ceil(50).pow(2) * self.layers;
+        let available = maximum.min(CAP).saturating_sub(self.nodes()) / cost;
+        candidates.truncate(requested.min(available));
+        Ok(candidates)
+    }
+
     pub fn nodes(&self) -> usize {
         self.cells.len() * self.layers
     }
@@ -537,6 +598,65 @@ mod tests {
             * ((area - circle(390.)) * 0.3 / 100. + (circle(390.) - circle(350.)) * 390. / 135.);
         assert!((vertical - exact).abs() < 1e-9);
     }
+    #[test]
+    fn flux_limits_duplicate_owners_and_symmetry() {
+        let t = fixed();
+        let n = t.cells.len();
+        let coarse: Vec<_> = t
+            .tiles
+            .iter()
+            .enumerate()
+            .filter(|(_, r)| r.len() == 1)
+            .collect();
+        let (a, ta) = coarse[0];
+        let (b, tb) = coarse[1];
+        let (c, tc) = coarse[2];
+        let flow = [(ta.start, tb.start, -2.), (tb.start + n, tc.start + n, 2.)];
+        let rank = |request, cap| t.select_flux(flow.into_iter(), request, cap).unwrap();
+        assert_eq!(rank(3, CAP), vec![(b, 2.), (a, 1.), (c, 1.)]);
+        let reversed = flow.into_iter().map(|(x, y, f)| (y, x, -f));
+        assert_eq!(rank(2, CAP), t.select_flux(reversed, 2, CAP).unwrap());
+        assert_eq!(rank(3, t.nodes() + 64), vec![(b, 2.)]);
+        assert!(rank(3, t.nodes() + 63).is_empty());
+        assert!(rank(0, CAP).is_empty());
+        assert!(
+            t.select_flux([(0, 1, f64::NAN)].into_iter(), 3, CAP)
+                .is_err()
+        );
+        assert!(
+            t.select_flux([(1, t.nodes(), 0.)].into_iter(), 3, CAP)
+                .is_err()
+        );
+        let make = |items: &[usize]| {
+            Layout::with_flux(
+                [4000, 4000],
+                200,
+                4,
+                &[([1080, 1140, 1950, 1570], 0.08)],
+                &[Hole {
+                    at: [2700, 1300],
+                    tool: 390,
+                    bore: 350,
+                }],
+                items,
+            )
+        };
+        let extra = make(&[b]).unwrap();
+        assert_eq!(extra.active, t.active + 1);
+        assert_eq!(extra.nodes(), t.nodes() + 60);
+        assert_eq!(extra.power.iter().sum::<f64>(), t.power.iter().sum::<f64>());
+        assert!(make(&[b, b]).is_err());
+        assert!(make(&[t.coarse]).is_err());
+        let core = t.tiles.iter().position(|r| r.len() > 1).unwrap();
+        assert!(make(&[core]).is_err());
+        let p = t.tiles[core].start;
+        assert!(
+            t.select_flux([(p, p + n, 1.)].into_iter(), 1, CAP)
+                .unwrap()
+                .is_empty()
+        );
+    }
+
     #[test]
     fn bounded_rejection() {
         let f = |s, h: &[Hole]| Layout::new([4000, 4000], 200, 4, &[(s, 0.08)], h).is_err();

@@ -296,7 +296,7 @@ def project(project, exe, root, *, generation=53):
 
         save(
             root / "physical/summary.json",
-            generate(root / "cold/initial/package", root, sha(exe), exe),
+            generate(root / "cold/initial/package", root, sha(exe), exe, generation=generation),
         )
     return integrity(root, exe, generation=generation)
 

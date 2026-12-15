@@ -3,6 +3,7 @@
 //! search; an unresolved opening cannot be treated as a closed pocket.
 //! Independent final artwork review remains necessary.
 use super::*;
+pub(super) mod diagonal;
 
 const MAX_PAIRS: usize = 150_000;
 const MAX_VISITS: usize = 200_000;

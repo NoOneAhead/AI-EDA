@@ -1,8 +1,16 @@
-# AI-EDA 0.56.0
+# AI-EDA 0.57.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.56.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.57.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.57 · 多触点稳压器重布、热流细化与独立复验
+
+运行 `dist/aieda.exe hdi examples/acceptance/hardware-project.json --out build/controller57` 从冻结的中文需求重建四层 MCU 工程。对生成的源可调用 `mcu_supply_trials` 自动重排多触点供电器件，或通过 `rail_audit` 按首轮热流选择局部网格。
+
+主板在两次 Windows 冷启动中重现，37 件、20 网全通。四张替代供电板由上轮的 16、16、17、17 网连通提升到各 20/20 网，已分别复算电流分配。在偏流和使能电流假设为零的压力下，未扩铜的替代板 64 个热工况全部超限。未切换主板。首板六组验收通过四组，M02–M08 仍缺证据，公开组 0/10，独立题继续封存。
+
+[操作与模型](docs/project-057.md) · [数值与复验](docs/validation-057.md) · [替代板散热对比](docs/branch-thermal-057.md) · [时钟与器件边界](docs/clock-replay-057.md)
 
 ## 0.56 · 分段扩铜、局部热网格与替代电源
 

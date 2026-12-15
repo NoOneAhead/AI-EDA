@@ -1,0 +1,92 @@
+{
+  "schema": "din-signal/1",
+  "maker": "HARTING",
+  "family": "DIN 41612 Type 3B",
+  "male": "09241206922",
+  "female": "09242206824",
+  "sources": {
+    "male.html": {
+      "url": "https://www.harting.com/en-SG/p/DIN-Signal-3B020MS-30C1-2-09241206922",
+      "sha256": "e2dedaade2b69a10488b5eb586ad3e14834973e4e56e07882c4c6ff35d52f5d8"
+    },
+    "female.html": {
+      "url": "https://www.harting.com/en-KR/p/DIN-Signal-3B020FS-29C1-2-09242206824",
+      "sha256": "3a825ad1ad0fa88d804fefb9a214070ba3cb27e926c75f22aec809512a031d3a"
+    },
+    "stack.pdf": {
+      "url": "https://b2b.harting.com/files/livebooks/en/PRD0200000100124/downloads/livebook.pdf",
+      "sha256": "d10d98da5413ceefffe7db10b831cf3d49511122bfd821da0ad3b47607800cc0"
+    },
+    "signal.pdf": {
+      "url": "https://b2b.harting.com/files/livebooks/en/PRD0200000100182/downloads/livebook.pdf",
+      "sha256": "bbf3168639b54baebd7a79a701d4d147b5a9deac7c6a1b7dceb4140d04450025"
+    }
+  },
+  "catalog_pages": {
+    "continuous_all_contacts": 2,
+    "male": 10,
+    "female": 11
+  },
+  "pair_table_page": 15,
+  "pair_board_spacing_mm": [
+    18.3,
+    20.0
+  ],
+  "contact_rows": [
+    "a",
+    "b"
+  ],
+  "positions_per_row": 10,
+  "pitch_um": 2540,
+  "placement_rectangle_um": [
+    38700,
+    8500
+  ],
+  "contact_hole_nominal_um": 1000,
+  "flange_hole_nominal_um": 2800,
+  "rated_at_20c_a": 2,
+  "contact_max_mohm": 20,
+  "conditioned_mohm": null,
+  "temperature_limits_c": [
+    -55,
+    125
+  ],
+  "hot_plug": false,
+  "curve_reading": {
+    "method": "conservative floor read from signal.pdf p.2 graph, simultaneous continuous loading, no extension at low temperature",
+    "ambient_c": [
+      20,
+      75
+    ],
+    "min_allowable_a": 1.0
+  },
+  "html_chart_temperature_current": [
+    [
+      5,
+      0.63
+    ],
+    [
+      35,
+      1.49
+    ],
+    [
+      55,
+      1.85
+    ],
+    [
+      75,
+      2.15
+    ],
+    [
+      105,
+      2.5
+    ]
+  ],
+  "catalog_male_mount": "THT",
+  "web_male_mount": "Reflow soldering termination (THR)",
+  "web_male_max_reflow": [
+    240,
+    15
+  ],
+  "web_female_mount": "Wave soldering termination"
+}

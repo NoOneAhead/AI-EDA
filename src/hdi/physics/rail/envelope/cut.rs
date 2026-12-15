@@ -36,6 +36,17 @@ impl Components {
     }
 }
 
+pub(super) fn one_contact(g: &Net, leader: &str, pairs: &Set<PairKey>) -> Value {
+    let mut report = partition(g, leader, pairs)
+        .unwrap_or_else(|e| json!({"proved":false,"source":leader,"reason":e}));
+    if report["proved"] == true {
+        report["scope"] = json!(
+            "One contact separation only. Requires the intersection of proofs over all source contacts."
+        );
+    }
+    report
+}
+
 fn partition(g: &Net, source: &str, pairs: &Set<PairKey>) -> V {
     let n = g.rhs.len();
     require(

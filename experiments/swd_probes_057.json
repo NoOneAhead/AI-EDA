@@ -1,0 +1,101 @@
+{
+  "schema": "AI-EDA.swd-vtref.review/1",
+  "profiles": [
+    {
+      "model": "SEGGER J-Link Pro V8",
+      "interface": "JTAG/SWD 20-pin",
+      "ambient_c": [
+        5,
+        60
+      ],
+      "sense_v": [
+        1.2,
+        5
+      ],
+      "draw_strict_lt_ua": 25,
+      "wires": {
+        "VTref": [
+          1
+        ],
+        "GND": [
+          4,
+          6,
+          8,
+          10,
+          12
+        ],
+        "SWDIO": [
+          7
+        ],
+        "SWCLK": [
+          9
+        ]
+      },
+      "must_open": {
+        "nReset": [
+          15
+        ],
+        "supply": [
+          19
+        ]
+      },
+      "sources": [
+        {
+          "url": "https://kb.segger.com/J-Link_Pro_V8",
+          "locator": "oldid=30987, General and JTAG/SWD Interface Electrical, target voltage sense current"
+        },
+        {
+          "url": "https://kb.segger.com/20-pin_J-Link_Connector",
+          "locator": "oldid=32280, Pinout for SWD. Direct sense only, series resistor forbidden"
+        }
+      ]
+    },
+    {
+      "model": "IAR I-jet Trace CM",
+      "interface": "MIPI-20",
+      "ambient_c": [
+        0,
+        30
+      ],
+      "sense_v": [
+        1.2,
+        5
+      ],
+      "draw_strict_lt_ua": 50,
+      "wires": {
+        "VTref": [
+          1
+        ],
+        "GND": [
+          3,
+          5,
+          9,
+          15,
+          17,
+          19
+        ],
+        "SWDIO": [
+          2
+        ],
+        "SWCLK": [
+          4
+        ]
+      },
+      "must_open": {
+        "nReset": [
+          10
+        ],
+        "supply": [
+          11,
+          13
+        ]
+      },
+      "sources": [
+        {
+          "url": "https://updates.iar.com/filestore/standard/001/001/123/arm/doc/IARDebugProbes.ENU.pdf",
+          "locator": "IAR Debug Probes User Guide, pp. 42–44 I-jet Trace model specifications. MIPI-20 p. 46 same as I-jet, Table 3 pp. 17–18"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 //! Local ECO placement for pin-bank trials. All copper must be routed afresh.
 //! Input is a validated source and an in-process fit::propose result.
 use super::*;
+mod repair;
 
 #[derive(Clone)]
 struct Pose {
@@ -316,6 +317,7 @@ impl Walk<'_> {
             }
             stages.push(self.stage(&mut scene, ids, work, rail)?)
         }
+        repair::screen(self, src, t, &mut scene, &mut stages, work)?;
         let q = self.limits;
         let lookup = |k: &str| scene.get(k).ok_or("E_FIT missing part");
         for (k, (lo, hi)) in &q.windows {

@@ -254,7 +254,7 @@ def check(deck, src, trial, lib):
     }
 
 
-def batch(srcfile, trials, library, out):
+def batch(srcfile, trials, library, out, *, escape=False):
     raw = srcfile.read_bytes()
     src = json.loads(raw)
     t = json.loads(trials.read_bytes())
@@ -271,6 +271,9 @@ def batch(srcfile, trials, library, out):
         if plan["status"] != "LOCAL_GEOMETRY_ONLY":
             continue
         deck = make(src, trial, plan)
+        if escape:
+            from supply_escape_057 import promote
+            r["escape_poses"] = promote(deck, trial, plan)
         r["screen"] = check(deck, src, trial, lib)
         payload = enc(deck)
         key = v.sha(payload)

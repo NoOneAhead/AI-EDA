@@ -1,0 +1,122 @@
+{
+  "crystals": {
+    "ABM7-8.000MHZ-D2Y-T": {
+      "aging_scope": "First year only at 25 +/-3 C",
+      "cl": 18.0,
+      "co": 7.0,
+      "dl": 100.0,
+      "esr": 100.0,
+      "hz": 8000000,
+      "ppm": [
+        20,
+        30,
+        5
+      ],
+      "temperature_c": [
+        -40,
+        85
+      ]
+    },
+    "AS-8.000-18-EXT-SMD-TR": {
+      "aging_scope": "First year maximum, no separate test temperature stated",
+      "cl": 18.0,
+      "co": 7.0,
+      "dl": 1000.0,
+      "esr": 60.0,
+      "hz": 8000000,
+      "ppm": [
+        30.0,
+        50.0,
+        5.0
+      ],
+      "temperature_c": [
+        -40,
+        85
+      ]
+    },
+    "H130B-8.000-12-2030-EXT-TR": {
+      "aging_scope": "First year maximum, no separate test temperature stated",
+      "cl": 12.0,
+      "co": 5.0,
+      "dl": 300.0,
+      "esr": 100.0,
+      "hz": 8000000,
+      "ppm": [
+        20.0,
+        30.0,
+        2.0
+      ],
+      "temperature_c": [
+        -40,
+        85
+      ]
+    }
+  },
+  "devices": {
+    "S32K311": {
+      "domain_mhz": [
+        8,
+        40
+      ],
+      "gmax_ms": 18.5,
+      "gmin_ms": 9.7,
+      "input_vpp_max": 1.4,
+      "scope": "Table 45 and Figure 46. ALC enabled, only maximum specified gain condition, EXTAL input only, no firmware or pin assignment."
+    },
+    "STM32F072C8T6": {
+      "domain_mhz": [
+        4,
+        32
+      ],
+      "gmax_ms": null,
+      "gmin_ms": 10.0,
+      "input_vpp_max": null,
+      "rf_typ_kohm": 200.0,
+      "scope": "Table 39 startup, not large signal"
+    }
+  },
+  "evidence": {
+    "ABM7-8.000MHZ-D2Y-T": {
+      "pages": [
+        1,
+        2
+      ],
+      "sha256": "315f0b06ceae950f16f99ab592bcb3e478438db5ed367571fbcb0be836f4fcd3",
+      "url": "https://abracon.com/Resonators/ABM7.pdf"
+    },
+    "AS-8.000-18-EXT-SMD-TR": {
+      "pages": [
+        1
+      ],
+      "sha256": "bddf8a7cf2798f6e7d5bba5cb3efbb9a865220ad3c9eb8dc7fa4ba5611a753a6",
+      "url": "https://www.raltron.com/webproducts/specs/CRYSTAL/AS-8.000-18-EXT-SMD-TR.pdf"
+    },
+    "H130B-8.000-12-2030-EXT-TR": {
+      "pages": [
+        1
+      ],
+      "sha256": "e9eee8b8044463933ccb9b930310ee51b7aec7902f99a6f2cf28a5365e067d55",
+      "url": "https://www.raltron.com/webproducts/specs/CRYSTAL/H130B-8.000-12-2030-EXT-TR.pdf"
+    },
+    "S32K311": {
+      "pages": [
+        1,
+        4,
+        32,
+        99,
+        100,
+        101
+      ],
+      "sha256": "671598c1f699b14ac1b707d245bd209e913a7a1a6b4c78129abb9acff848ca8d",
+      "url": "https://www.nxp.com/docs/en/data-sheet/S32K3xx.pdf"
+    },
+    "STM32F072C8T6": {
+      "pages": [
+        1,
+        68
+      ],
+      "sha256": "b01391f094699aeb6a4d952b587c06d13a81a0d300161342efa0534f6695ef08",
+      "url": "https://www.st.com/resource/en/datasheet/stm32f072c8.pdf"
+    }
+  }
+}

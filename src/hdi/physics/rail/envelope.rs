@@ -322,38 +322,11 @@ pub(in crate::hdi) fn differences(
     pitch: i32,
 ) -> V {
     require(
-        (100..=1500).contains(&pitch)
-            && pitch % 4 == 0
-            && pitch / 4 >= 40
-            && b.d.size.0 % pitch == 0
-            && b.d.size.1 % pitch == 0
-            && (1..=16).contains(&pairs.len())
-            && (1..=32).contains(&cases.len()),
-        "difference mesh or port budget",
+        (1..=16).contains(&pairs.len()) && (1..=32).contains(&cases.len()),
+        "difference case count",
     )?;
-    let mut m = Mesh {
-        nx: (b.d.size.0 / pitch) as usize,
-        ny: (b.d.size.1 / pitch) as usize,
-        pitch,
-        refine: 4,
-    };
+    let (m, g) = ordered_mesh(b, runs, net, pitch)?;
     let count = m.nx * m.ny * b.n();
-    require(
-        count <= 300000 && b.verify(runs)?.is_empty(),
-        "ordered port geometry",
-    )?;
-    let g = match Net::assemble(b, runs, net, &m) {
-        Ok(g) => g,
-        Err(e)
-            if e == "E_HDI unresolved refined plane contact"
-                && pitch % 5 == 0
-                && pitch / 5 >= 40 =>
-        {
-            m.refine = 5;
-            Net::assemble(b, runs, net, &m)?
-        }
-        Err(e) => return Err(e),
-    };
     require(
         pairs
             .iter()
@@ -400,6 +373,74 @@ pub(in crate::hdi) fn differences(
     Ok(
         json!({"rows":records,"cut":cut::certificate(b,&g,net,pairs,cases)?,"transfer":transfer,"minimum_uv":least*1e6,"net":net,"pitch_um":pitch,
         "refinement":m.refine,"copper_c":75.,"solver":response.evidence}),
+    )
+}
+
+fn ordered_mesh(b: &Board, runs: &[Run], net: &str, pitch: i32) -> Res<(Mesh, Net)> {
+    require(
+        (100..=1500).contains(&pitch)
+            && pitch % 4 == 0
+            && pitch / 4 >= 40
+            && b.d.size.0 % pitch == 0
+            && b.d.size.1 % pitch == 0,
+        "difference mesh or port budget",
+    )?;
+    let mut m = Mesh {
+        nx: (b.d.size.0 / pitch) as usize,
+        ny: (b.d.size.1 / pitch) as usize,
+        pitch,
+        refine: 4,
+    };
+    let count = m.nx * m.ny * b.n();
+    require(
+        count <= 300000 && b.verify(runs)?.is_empty(),
+        "ordered port geometry",
+    )?;
+    let g = match Net::assemble(b, runs, net, &m) {
+        Ok(g) => g,
+        Err(e)
+            if e == "E_HDI unresolved refined plane contact"
+                && pitch % 5 == 0
+                && pitch / 5 >= 40 =>
+        {
+            m.refine = 5;
+            Net::assemble(b, runs, net, &m)?
+        }
+        Err(e) => return Err(e),
+    };
+    Ok((m, g))
+}
+
+// Structural test only. Remove the controlled pad and require every
+// generator contact to be separated from every constrained lower port.
+// Extra passive links between generator contacts cannot spoil this cut.
+// This grants no load or voltage claim on the replacement assembly.
+pub(in crate::hdi) fn bank_cut(
+    b: &Board,
+    runs: &[Run],
+    net: &str,
+    pairs: &Set<PairKey>,
+    sources: &Set<String>,
+    pitch: i32,
+) -> V {
+    let all: Set<_> = b
+        .pins
+        .iter()
+        .filter(|p| p.net == net && p.role == "source")
+        .map(|p| p.id.clone())
+        .collect();
+    require(
+        &all == sources && (2..=8).contains(&all.len()) && (1..=16).contains(&pairs.len()),
+        "bank cut source coverage",
+    )?;
+    let (_, g) = ordered_mesh(b, runs, net, pitch)?;
+    let mut rows = vec![];
+    for leader in sources {
+        rows.push(cut::one_contact(&g, leader, pairs));
+    }
+    Ok(
+        json!({"pitch_um":pitch,"net":net,"contacts":rows,"proved":rows.iter().all(|r|r["proved"]==true),
+        "scope":"Structural DC separation for all listed source contacts, positive copper and passive sinks. No load, package, transient or numerical rail guarantee."}),
     )
 }
 

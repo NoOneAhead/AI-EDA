@@ -1,0 +1,462 @@
+//! Optional width-only repair of small cavities between an oblique stroke and
+//! an axial side. The search is bounded and incomplete. An independent copper
+//! union, process, probe and electrical review is still required on every result.
+use super::*;
+use std::f64::consts::{FRAC_1_SQRT_2, FRAC_PI_4, SQRT_2};
+
+// A boundary line is clipped to the straight part of each capsule. Never
+// interpret a round endpoint or a via as a rectangular copper corner.
+fn seeds_at(diag: Shape, ax: Shape) -> Vec<Pt> {
+    if diag.diagonal == 0 || ax.diagonal != 0 || ax.lo == ax.hi || !diag.touches(ax) {
+        return Vec::new();
+    }
+    let (start, end) = diag.ends();
+    let (x, y) = (f64::from(start.0), f64::from(start.1));
+    let d = f64::from(diag.diagonal);
+    let mut seeds = vec![];
+    let grid = |v: f64| (v / f64::from(STEP)).round() as i32 * STEP;
+    for side in [-1., 1.] {
+        let h = y - d * x + side * f64::from(diag.radius) * SQRT_2;
+        for (axis, lo, hi, a, z) in [
+            (true, ax.lo.0, ax.hi.0, ax.lo.1, ax.hi.1),
+            (false, ax.lo.1, ax.hi.1, ax.lo.0, ax.hi.0),
+        ] {
+            if a >= z {
+                continue;
+            }
+            for normal in [-1., 1.] {
+                let fixed =
+                    f64::from(if normal < 0. { lo } else { hi }) + normal * f64::from(ax.radius);
+                let (u, v, nx, ny, along) = if axis {
+                    let t = d * fixed + h;
+                    (fixed, t, normal, 0., t)
+                } else {
+                    let t = (fixed - h) * d;
+                    (t, fixed, 0., normal, t)
+                };
+                let proj = u - x + d * (v - y);
+                if !(f64::from(a)..=f64::from(z)).contains(&along)
+                    || !(0.0..=2. * f64::from(end.0 - start.0)).contains(&proj)
+                {
+                    continue;
+                }
+                // Try both an acute corner and a less acute corner. A missed
+                // seed cannot certify a region free of defects.
+                for delta in [8., 16.] {
+                    seeds.push(Pt(
+                        grid(u + delta * (nx - side * d * FRAC_1_SQRT_2)),
+                        grid(v + delta * (ny + side * FRAC_1_SQRT_2)),
+                    ));
+                }
+            }
+        }
+    }
+    seeds
+}
+
+struct Region {
+    seed: Pt,
+    cells: Vec<Pt>,
+}
+
+// Eight-way flood on a 4 um lattice. A cell may be excluded only if one
+// primitive covers the entire cell. All other cells are retained, including
+// boundary cells with their centres in copper. A 3 um radius bounds a cell.
+fn region(s: &[Shape], seed: Pt, cost: &mut Cost, excluded: &mut Set<Pt>) -> Res<Option<Region>> {
+    if excluded.contains(&seed) || covered(s, seed) {
+        return Ok(None);
+    }
+    let mut seen = Set::from([seed]);
+    let mut todo = vec![seed];
+    let mut cells = Vec::new();
+    while let Some(p) = todo.pop() {
+        cost.visits += 1;
+        require(cost.visits <= MAX_VISITS, "diagonal flood budget")?;
+        if s.iter().any(|&g| full(g, p)) {
+            continue;
+        }
+        let pt = Shape::circle(p, 0);
+        if excluded.contains(&p)
+            || seen.len() > MAX_CELLS
+            || s.iter()
+                .all(|g| 2. * (g.clearance(pt) + f64::from(GUARD)) >= LIMIT)
+        {
+            // All previously popped, passable cells share a path to this
+            // rejected component in the conservative eight-neighbour graph.
+            // Do not cache unvisited frontier cells or cells behind copper.
+            // The cache is local to this exact net, layer and copper revision.
+            excluded.insert(p);
+            excluded.extend(cells);
+            cost.open_or_large += 1;
+            return Ok(None);
+        }
+        cells.push(p);
+        for i in [-STEP, 0, STEP] {
+            for j in [-STEP, 0, STEP] {
+                let q = p.plus(Pt(i, j));
+                if seen.insert(q) {
+                    todo.push(q);
+                }
+            }
+        }
+    }
+    Ok(Some(Region { seed, cells }))
+}
+
+// A parallel diagonal pair may have infinitely many shortest joins. A single
+// endpoint can be covered while the opposite endpoint remains open. Probe
+// the whole shared projection on a bounded grid in (x+d*y, y-d*x). One
+// unit here is 1/sqrt(2) um. This supplies candidates, never release proof.
+fn stripe(a: Shape, b: Shape, items: &[Shape], gap: i32, cost: &mut Cost) -> Res<Option<Region>> {
+    if a.diagonal == 0 || a.diagonal != b.diagonal || a.touches(b) || !a.too_close(b, gap) {
+        return Ok(None);
+    }
+    let d = a.diagonal;
+    let u = |p: Pt| p.0 + d * p.1;
+    let h = |p: Pt| p.1 - d * p.0;
+    let (x, y) = a.ends();
+    let (v, w) = b.ends();
+    let lo = u(x).max(u(v));
+    let hi = u(y).min(u(w));
+    if lo >= hi {
+        return Ok(None);
+    }
+    let sign = (h(v) - h(x)).signum();
+    let left = h(x) + sign * (f64::from(a.radius) * SQRT_2).ceil() as i32;
+    let right = h(v) - sign * (f64::from(b.radius) * SQRT_2).ceil() as i32;
+    let span = sign * (right - left);
+    if span <= 0 {
+        return Ok(None);
+    }
+    let mut cells = Set::new();
+    let mut count = 0;
+    for s in (lo..hi).step_by(STEP as usize).chain([hi]) {
+        for t in (0..span).step_by(STEP as usize).chain([span]) {
+            count += 1;
+            if count > MAX_CELLS {
+                cost.open_or_large += 1;
+                return Ok(None);
+            }
+            cost.visits += 1;
+            require(cost.visits <= MAX_VISITS, "diagonal sampling budget")?;
+            let k = left + sign * t;
+            let p = Pt((s - d * k) / 2, (d * s + k) / 2);
+            if !covered(items, p) {
+                cells.insert(p);
+            }
+        }
+    }
+    Ok(cells.first().copied().map(|seed| Region {
+        seed,
+        cells: cells.into_iter().collect(),
+    }))
+}
+
+fn locate(items: &[Shape], cost: &mut Cost, gap: i32) -> Res<Vec<Region>> {
+    let mut found = vec![];
+    let mut scanned = Set::new();
+    let mut excluded = Set::new();
+    for &diag in items.iter().filter(|s| s.diagonal != 0) {
+        for &ax in items.iter().filter(|s| s.diagonal == 0) {
+            cost.pairs += 1;
+            require(cost.pairs <= MAX_PAIRS, "diagonal pair budget")?;
+            for seed in seeds_at(diag, ax) {
+                if scanned.insert(seed)
+                    && let Some(r) = region(items, seed, cost, &mut excluded)?
+                {
+                    scanned.extend(r.cells.iter().copied());
+                    found.push(r);
+                }
+            }
+        }
+    }
+    let closed = found
+        .iter()
+        .flat_map(|r| r.cells.iter().copied())
+        .collect::<Set<_>>();
+    for (i, &a) in items.iter().enumerate().filter(|(_, s)| s.diagonal != 0) {
+        for &b in items[..i].iter().filter(|s| s.diagonal != 0) {
+            cost.pairs += 1;
+            require(cost.pairs <= MAX_PAIRS, "diagonal pair budget")?;
+            if let Some(spot) = stripe(a, b, items, gap, cost)?
+                && !spot.cells.iter().any(|p| closed.contains(p))
+            {
+                found.push(spot);
+            }
+        }
+    }
+    found.sort_by_key(|r| (std::cmp::Reverse(r.cells.len()), r.seed));
+    Ok(found)
+}
+
+fn needed(axis: Shape, cells: &[Pt]) -> i32 {
+    let range = cells
+        .iter()
+        .map(|&p| axis.clearance(Shape::circle(p, 0)))
+        .fold(0., f64::max);
+    ((range + f64::from(GUARD + ETCH)) / 5.).ceil() as i32 * 10
+}
+
+fn shapes(w: &World<'_>, net: &str, layer: usize) -> Vec<Shape> {
+    w.marks
+        .iter()
+        .filter(|m| m.k == net && m.l == layer)
+        .map(|m| m.s)
+        .collect()
+}
+
+fn options(
+    w: &World<'_>,
+    run: &Run,
+    layer: usize,
+    target: &Region,
+    ceiling: i32,
+) -> Vec<(i64, usize, i32)> {
+    let mut out = vec![];
+    for (i, &(x, y, l)) in run.lines.iter().enumerate() {
+        if l != layer {
+            continue;
+        }
+        let old = w.b.trace_width(run, i);
+        let stroke = Shape::stroke(x, y, old);
+        if !stroke.too_close(Shape::circle(target.seed, 0), LIMIT as i32)
+            || !target
+                .cells
+                .iter()
+                .any(|&p| stroke.too_close(Shape::circle(p, 0), STEP + GUARD))
+        {
+            continue;
+        }
+        let width = needed(Shape::stroke(x, y, 0), &target.cells);
+        if width <= old || width > (2 * old).min(ceiling) {
+            continue;
+        }
+        let next = Shape::stroke(x, y, width);
+        if !w.clear(&run.net, next, layer)
+            || w.marks.iter().any(|m| {
+                m.l == layer && m.k != run.net && m.mask.is_some_and(|g| next.too_close(g, 75))
+            })
+            || w.near(next, layer, 0).any(|(_, m)| {
+                m.via
+                    .is_some_and(|v| w.holes[v].1.nfp.contains(&layer) && next.touches(m.s))
+            })
+        {
+            continue;
+        }
+        // Upper bound on added copper, ignoring overlap with existing lands.
+        let added =
+            f64::from(width - old) * ((x.d2(y) as f64).sqrt() + FRAC_PI_4 * f64::from(width + old));
+        out.push((added.ceil() as i64, i, width));
+    }
+    out.sort_unstable();
+    out
+}
+
+fn eligible(b: &Board, r: &Run) -> bool {
+    b.d.rules.width_um.contains_key(&r.net)
+        && !b.d.locked.contains(&r.net)
+        && !b.d.pairs.iter().any(|(x, y, _)| *x == r.net || *y == r.net)
+        && !b.d.coupled.iter().any(|pair| pair.nets.contains(&r.net))
+        && b.d
+            .rules
+            .power
+            .as_ref()
+            .and_then(|p| p["paths"].as_array())
+            .is_some_and(|paths| paths.iter().any(|path| path["net"] == r.net))
+}
+
+fn edit_group(
+    b: &Board,
+    work: &mut [Run],
+    index: usize,
+    layer: usize,
+    bypass: &Value,
+    cost: &mut Cost,
+    actions: &mut Vec<Value>,
+) -> Res<()> {
+    let ceiling =
+        b.d.rules
+            .power
+            .as_ref()
+            .and_then(|p| p["spread_max_um"].as_i64())
+            .filter(|v| (2..=1600).contains(v))
+            .unwrap_or(0) as i32;
+    let world = route::replay(b, work)?;
+    let items = shapes(&world, &work[index].net, layer);
+    require(items.len() <= 512, "diagonal feature budget")?;
+    let targets = locate(&items, cost, b.d.gap)?;
+    if targets.is_empty() {
+        return Ok(());
+    }
+    for defect in &targets {
+        let world = route::replay(b, work)?;
+        let surface = shapes(&world, &work[index].net, layer);
+        if surface
+            .iter()
+            .any(|s| defect.cells.iter().all(|p| full(*s, *p)))
+        {
+            continue;
+        }
+        let mut applied = false;
+        for (area, i, width) in options(&world, &work[index], layer, defect, ceiling) {
+            require(
+                actions.len() < MAX_EDITS && cost.trials < MAX_MOVES,
+                "diagonal edit budget",
+            )?;
+            cost.trials += 1;
+            let old = b.trace_width(&work[index], i);
+            let before = work[index].width_um.insert(i, width);
+            if let Err(e) = safe(b, work, bypass) {
+                if let Some(v) = before {
+                    work[index].width_um.insert(i, v);
+                } else {
+                    work[index].width_um.remove(&i);
+                }
+                cost.reject("native_check");
+                cost.last_error = Some(e);
+                continue;
+            }
+            actions.push(json!({"net":work[index].net,"layer":layer,"edge":i,
+                "seed_um":defect.seed,"witness_cells":defect.cells.len(),
+                "before_um":old,"after_um":width,"added_area_upper_um2":area}));
+            applied = true;
+            break;
+        }
+        require(applied, "no legal guarded widening")?;
+    }
+    let after = route::replay(b, work)?;
+    require(
+        locate(&shapes(&after, &work[index].net, layer), cost, b.d.gap)?.is_empty(),
+        "remaining or new diagonal pocket",
+    )
+}
+
+pub(in crate::hdi::carrier) fn repair(b: &Board, runs: &mut [Run], bypass: &Value) -> V {
+    safe(b, runs, bypass)?;
+    let mut work = runs.to_vec();
+    let mut actions = vec![];
+    let mut cost = Cost::default();
+    let outcome = (|| -> Res<()> {
+        for i in 0..work.len() {
+            if !eligible(b, &work[i]) {
+                continue;
+            }
+            for layer in [1, b.n()] {
+                if work[i]
+                    .lines
+                    .iter()
+                    .any(|(p, q, l)| *l == layer && p.0 != q.0 && p.1 != q.1)
+                {
+                    edit_group(b, &mut work, i, layer, bypass, &mut cost, &mut actions)?;
+                }
+            }
+        }
+        safe(b, &work, bypass)
+    })();
+    let changed = outcome.is_ok() && !actions.is_empty();
+    if changed {
+        runs.clone_from_slice(&work);
+    }
+    Ok(
+        json!({"changed":changed,"reason":outcome.err(),"attempts":actions,"cost":cost,
+        "status":if changed {"candidate_requires_cold_review"} else {"baseline_retained"},
+        "guard_um":ETCH,"scope":"Width-only repair of detected surface witnesses. Incomplete search. Recheck copper union, mask, DFT, PI and thermal against final routing."}),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Diagonal + vertical stroke and an offset rectangular pad. All three
+    // primitives touch, so a search for parallel, separated runs cannot see it.
+    fn junction(sign: i32) -> [Shape; 3] {
+        [
+            Shape::stroke(Pt(0, 0), Pt(sign * 600, 600), 200),
+            Shape::stroke(Pt(0, 0), Pt(0, 600), 200),
+            Shape::rect(Pt(0, 480), Pt(750, 300)),
+        ]
+    }
+
+    #[test]
+    fn mirrored_pockets_and_open_ends() {
+        for sign in [-1, 1] {
+            let mut shapes = junction(sign);
+            let mut cost = Cost::default();
+            let regions = locate(&shapes, &mut cost, 150).unwrap();
+            assert_eq!(regions.len(), 1);
+            let width = needed(Shape::stroke(Pt(0, 0), Pt(0, 600), 0), &regions[0].cells);
+            assert!(width > 200 && width % 10 == 0);
+            shapes[1] = Shape::stroke(Pt(0, 0), Pt(0, 600), width - 2 * ETCH);
+            assert!(regions[0].cells.iter().all(|&p| full(shapes[1], p)));
+            assert!(locate(&shapes, &mut cost, 150).unwrap().is_empty());
+            assert!(
+                locate(&junction(sign)[..2], &mut cost, 150)
+                    .unwrap()
+                    .is_empty()
+            );
+        }
+    }
+
+    #[test]
+    fn rejected_seed_cache_does_not_hide_isolated_hole() {
+        let shapes = junction(1);
+        let mut cost = Cost::default();
+        let mut excluded = Set::new();
+        let start = Pt(400, -120);
+        assert!(
+            region(&shapes, start, &mut cost, &mut excluded)
+                .unwrap()
+                .is_none()
+        );
+        let visits = cost.visits;
+        assert!(visits > 0 && excluded.contains(&start));
+        assert!(
+            region(&shapes, start, &mut cost, &mut excluded)
+                .unwrap()
+                .is_none()
+        );
+        assert_eq!(cost.visits, visits);
+        assert!(
+            region(&shapes, Pt(120, 300), &mut cost, &mut excluded)
+                .unwrap()
+                .is_some()
+        );
+    }
+
+    #[test]
+    fn parallel_distance_ties_need_both_ends() {
+        let a = Shape::stroke(Pt(0, 0), Pt(480, 480), 200);
+        let b = Shape::stroke(Pt(0, 350), Pt(480, 830), 200);
+        let pad = Shape::rect(Pt(100, 250), Pt(500, 350));
+        let mut cost = Cost::default();
+        let items = [a, b, pad];
+        let spot = stripe(a, b, &items, 150, &mut cost).unwrap().unwrap();
+        assert!(!spot.cells.is_empty() && spot.cells.iter().all(|&p| !covered(&items, p)));
+        let full_pad = Shape::rect(Pt(250, 400), Pt(1100, 1150));
+        assert!(
+            stripe(a, b, &[a, b, full_pad], 150, &mut cost)
+                .unwrap()
+                .is_none()
+        );
+        assert!(stripe(a, b, &items, 40, &mut cost).unwrap().is_none());
+        let end = Shape::stroke(Pt(580, 930), Pt(720, 1070), 200);
+        assert!(stripe(a, end, &[a, end], 150, &mut cost).unwrap().is_none());
+    }
+
+    #[test]
+    fn exhausted_flood_and_wide_hole_are_not_evidence() {
+        let mut shapes = junction(1);
+        let mut cost = Cost {
+            visits: MAX_VISITS,
+            ..Cost::default()
+        };
+        assert!(locate(&shapes, &mut cost, 150).is_err());
+        shapes[2] = Shape::rect(Pt(0, 630), Pt(1200, 300));
+        assert!(
+            locate(&shapes, &mut Cost::default(), 150)
+                .unwrap()
+                .is_empty()
+        );
+    }
+}
