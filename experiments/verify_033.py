@@ -41,8 +41,8 @@ def suite():
     script("rails")
 
 
-def gate():
-    previous.gate("0.33.0")
+def gate(version="0.33.0"):
+    previous.gate(version)
     audit = read(CAN / "audit.json")
     start = read(CAN / "before-audit.json")
     v = read(OUT / "validation.json")

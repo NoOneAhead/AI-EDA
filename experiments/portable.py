@@ -82,6 +82,20 @@ def smoke(folder, version):
     del design["screening"]
     carrier = json.loads(run("hdi", json.dumps(design), "--out", "bus"))
     assert carrier["ok"] and not carrier["qualified"] and (folder/"bus/manifest.json").exists()
+    # Large designs travel via stdin, including a literal copy of the dry export.
+    detailed = json.loads(run("hdi", json.dumps(dict(design, detail=True))))
+    review = dict(op="fabrication_review", design=detailed, repair=True)
+    def check_artwork(request, *args):
+        return json.loads(subprocess.check_output(
+            [exe, "hdi", "-", *args], cwd=folder, env=env, timeout=180,
+            input=json.dumps(request).encode()))
+    repaired = check_artwork(review, "--out", "repaired")
+    assert repaired["ok"] and not repaired["production"] and repaired["access"]["added"] == 3
+    files = {p.name:p.read_bytes().decode() for p in (folder/"repaired").iterdir()}
+    exact = check_artwork(dict(review,files=files))
+    assert exact["ok"] and exact["artifact"]["status"]=="exact"
+    files["placement.csv"] += "bad"
+    assert check_artwork(dict(review,files=files))["holds"] == ["artifact_mismatch"]
     print("isolated runtime", version, result["selected"], v["status"], flush=True)
 
 
@@ -115,7 +129,7 @@ def package():
     for name in filter(None, tracked):
         p = ROOT / name
         if name.startswith("docs/") and not (
-            name.endswith(("-033.md", "-032.md", "-031.md", "-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
+            name.endswith(("-034.md", "-033.md", "-032.md", "-031.md", "-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
         ):
             continue
         if name.startswith("examples/") and not (

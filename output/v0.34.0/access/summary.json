@@ -1,0 +1,462 @@
+{
+  "can485": {
+    "status": "geometry_pass",
+    "source_status": "screen_failed",
+    "geometry_review_only": true,
+    "rails": [
+      "GND",
+      "V33",
+      "VIN"
+    ],
+    "checks": 4801,
+    "before": [
+      "GND",
+      "V33",
+      "VIN"
+    ],
+    "missing": [],
+    "open": [],
+    "additions": [
+      {
+        "added_um": 1250,
+        "at": [
+          26915,
+          23340
+        ],
+        "from": [
+          28165,
+          23340
+        ],
+        "layer": 4,
+        "net": "GND"
+      },
+      {
+        "added_um": 1250,
+        "at": [
+          28185,
+          21470
+        ],
+        "from": [
+          29435,
+          21470
+        ],
+        "layer": 4,
+        "net": "V33"
+      },
+      {
+        "added_um": 1500,
+        "at": [
+          6460,
+          24670
+        ],
+        "from": [
+          6460,
+          23170
+        ],
+        "layer": 1,
+        "net": "VIN"
+      }
+    ],
+    "calls": {
+      "source": {
+        "elapsed_ms": 1184.775,
+        "bytes": 93102,
+        "code": 0
+      },
+      "screened-dry-access": {
+        "elapsed_ms": 12.362,
+        "bytes": 687,
+        "code": 0
+      },
+      "geometry-only-source": {
+        "elapsed_ms": 44.259,
+        "bytes": 84428,
+        "code": 0
+      },
+      "base": {
+        "elapsed_ms": 15.409,
+        "bytes": 23105,
+        "code": 0
+      },
+      "result": {
+        "elapsed_ms": 22.744,
+        "bytes": 23799,
+        "code": 0
+      },
+      "cold": {
+        "elapsed_ms": 11.993,
+        "bytes": 73,
+        "code": 0
+      },
+      "again": {
+        "elapsed_ms": 12.703,
+        "bytes": 976,
+        "code": 0
+      },
+      "reserve-zero": {
+        "elapsed_ms": 21.058,
+        "bytes": 23799,
+        "code": 0
+      },
+      "blocked": {
+        "elapsed_ms": 12.299,
+        "bytes": 23508,
+        "code": 0
+      },
+      "tip": {
+        "elapsed_ms": 11.752,
+        "bytes": 23254,
+        "code": 0
+      },
+      "repaired-thermal": {
+        "elapsed_ms": 1032.117,
+        "bytes": 1259,
+        "code": 0
+      },
+      "bottom-only": {
+        "elapsed_ms": 16.321,
+        "bytes": 23591,
+        "code": 0
+      }
+    },
+    "measured": false,
+    "qualified": false,
+    "cam": {
+      "status": "consistent",
+      "balls": 0,
+      "pads_and_probes": 63,
+      "nets": 14,
+      "islands": 104,
+      "holes": 29,
+      "files": 13,
+      "measured": false,
+      "qualified": false
+    },
+    "branch_um": 4000,
+    "margin_um": 64,
+    "zero_reserve_branch_um": 3500,
+    "thermal": {
+      "baseline_rise_k": 61.02759636109378,
+      "repaired_rise_k": 61.027592109534766,
+      "repaired_ok": false,
+      "status": "limit_exceeded"
+    },
+    "bottom_missing": [
+      "VIN"
+    ]
+  },
+  "usb4000": {
+    "status": "input_open",
+    "source_status": "route",
+    "geometry_review_only": true,
+    "rails": [
+      "GND",
+      "VBUS",
+      "VDD"
+    ],
+    "checks": 0,
+    "before": [
+      "GND",
+      "VBUS",
+      "VDD"
+    ],
+    "missing": [
+      "GND",
+      "VBUS",
+      "VDD"
+    ],
+    "open": [
+      "DM",
+      "DP"
+    ],
+    "additions": [],
+    "calls": {
+      "source": {
+        "elapsed_ms": 916.211,
+        "bytes": 68851,
+        "code": 0
+      },
+      "base": {
+        "elapsed_ms": 14.127,
+        "bytes": 29181,
+        "code": 0
+      },
+      "result": {
+        "elapsed_ms": 20.69,
+        "bytes": 29181,
+        "code": 0
+      }
+    },
+    "measured": false,
+    "qualified": false
+  },
+  "usb8000": {
+    "status": "geometry_pass",
+    "source_status": "route",
+    "geometry_review_only": true,
+    "rails": [
+      "GND",
+      "VBUS",
+      "VDD"
+    ],
+    "checks": 6841,
+    "before": [
+      "GND",
+      "VBUS",
+      "VDD"
+    ],
+    "missing": [],
+    "open": [],
+    "additions": [
+      {
+        "added_um": 1250,
+        "at": [
+          14400,
+          11925
+        ],
+        "from": [
+          15650,
+          11925
+        ],
+        "layer": 1,
+        "net": "GND"
+      },
+      {
+        "added_um": 1750,
+        "at": [
+          22900,
+          7620
+        ],
+        "from": [
+          24650,
+          7620
+        ],
+        "layer": 4,
+        "net": "VBUS"
+      },
+      {
+        "added_um": 0,
+        "at": [
+          14550,
+          21550
+        ],
+        "from": [
+          14550,
+          21550
+        ],
+        "layer": 1,
+        "net": "VDD"
+      }
+    ],
+    "calls": {
+      "source": {
+        "elapsed_ms": 1093.657,
+        "bytes": 76270,
+        "code": 0
+      },
+      "base": {
+        "elapsed_ms": 47.814,
+        "bytes": 35182,
+        "code": 0
+      },
+      "result": {
+        "elapsed_ms": 207.326,
+        "bytes": 35843,
+        "code": 0
+      },
+      "cold": {
+        "elapsed_ms": 50.428,
+        "bytes": 4427,
+        "code": 0
+      },
+      "again": {
+        "elapsed_ms": 59.943,
+        "bytes": 978,
+        "code": 0
+      },
+      "reserve-zero": {
+        "elapsed_ms": 196.116,
+        "bytes": 35848,
+        "code": 0
+      },
+      "blocked": {
+        "elapsed_ms": 47.459,
+        "bytes": 35553,
+        "code": 0
+      },
+      "tip": {
+        "elapsed_ms": 49.511,
+        "bytes": 35300,
+        "code": 0
+      }
+    },
+    "measured": false,
+    "qualified": false,
+    "cam": {
+      "status": "consistent",
+      "balls": 0,
+      "pads_and_probes": 82,
+      "nets": 15,
+      "islands": 148,
+      "holes": 39,
+      "files": 13,
+      "measured": false,
+      "qualified": false
+    },
+    "branch_um": 3000,
+    "margin_um": 64,
+    "zero_reserve_branch_um": 1500
+  },
+  "usblaunch": {
+    "status": "geometry_pass",
+    "source_status": "route",
+    "geometry_review_only": true,
+    "rails": [
+      "GND",
+      "VBUS",
+      "VDD"
+    ],
+    "checks": 5999,
+    "before": [
+      "GND",
+      "VBUS",
+      "VDD"
+    ],
+    "missing": [],
+    "open": [],
+    "additions": [
+      {
+        "added_um": 1250,
+        "at": [
+          14400,
+          11925
+        ],
+        "from": [
+          15650,
+          11925
+        ],
+        "layer": 1,
+        "net": "GND"
+      },
+      {
+        "added_um": 1000,
+        "at": [
+          20788,
+          12580
+        ],
+        "from": [
+          19788,
+          12580
+        ],
+        "layer": 4,
+        "net": "VBUS"
+      },
+      {
+        "added_um": 0,
+        "at": [
+          14550,
+          21550
+        ],
+        "from": [
+          14550,
+          21550
+        ],
+        "layer": 1,
+        "net": "VDD"
+      }
+    ],
+    "calls": {
+      "source": {
+        "elapsed_ms": 1391.865,
+        "bytes": 87691,
+        "code": 0
+      },
+      "base": {
+        "elapsed_ms": 226.338,
+        "bytes": 45430,
+        "code": 0
+      },
+      "result": {
+        "elapsed_ms": 1041.196,
+        "bytes": 46097,
+        "code": 0
+      },
+      "cold": {
+        "elapsed_ms": 210.52,
+        "bytes": 13037,
+        "code": 0
+      },
+      "again": {
+        "elapsed_ms": 220.587,
+        "bytes": 979,
+        "code": 0
+      },
+      "reserve-zero": {
+        "elapsed_ms": 1076.748,
+        "bytes": 46096,
+        "code": 0
+      },
+      "blocked": {
+        "elapsed_ms": 220.654,
+        "bytes": 45805,
+        "code": 0
+      },
+      "tip": {
+        "elapsed_ms": 211.615,
+        "bytes": 45551,
+        "code": 0
+      },
+      "missing-link": {
+        "elapsed_ms": 14.11,
+        "bytes": 173,
+        "code": 1
+      },
+      "disabled-trunk": {
+        "elapsed_ms": 14.41,
+        "bytes": 155,
+        "code": 1
+      },
+      "no-return": {
+        "elapsed_ms": 211.132,
+        "bytes": 44731,
+        "code": 0
+      }
+    },
+    "measured": false,
+    "qualified": false,
+    "cam": {
+      "status": "consistent",
+      "balls": 0,
+      "pads_and_probes": 82,
+      "nets": 15,
+      "islands": 156,
+      "holes": 42,
+      "files": 13,
+      "measured": false,
+      "qualified": false
+    },
+    "branch_um": 2250,
+    "margin_um": 64,
+    "zero_reserve_branch_um": 1500,
+    "full_trunk": {
+      "diff_range_ohm": [
+        82.21739977496034,
+        97.92375020095139
+      ],
+      "failed_pair_corners": 0,
+      "max_delay_ps": 78.67027490207506,
+      "max_skew_ps": 0.0,
+      "section_count": 18
+    },
+    "missing_return_trunk": {
+      "diff_range_ohm": [
+        82.21739977496034,
+        207.65875475322835
+      ],
+      "failed_pair_corners": 3,
+      "max_delay_ps": 77.49550759949592,
+      "max_skew_ps": 0.0,
+      "section_count": 18
+    }
+  }
+}

@@ -1,8 +1,14 @@
-# AI-EDA 0.33.0
+# AI-EDA 0.34.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.33.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.34.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.34 · 从原理图核对制造文件
+
+将详细设计交给 `hdi` 的 `fabrication_review`，一次核对原理图、BOM、供电测试点和制造文件。指定 `repair=true` 生成保留原走线的分支，按原差分要求与电热工况复核。用 `files` 比较实交字节。示例和可执行步骤见[复核接口](docs/validation-034.md)、[测试点约束](docs/dft-034.md)和[独立读回](docs/readback-034.md)。
+
+双总线与两个 USB 候选各补入 3 个测试点。双总线过热工况和原 USB 开路仍被拒绝。所有制造输出仅供离线审查。
 
 ## 0.33 · 回流路径与电热联合复算
 
