@@ -136,6 +136,9 @@ def smoke(folder, version):
     integrated=json.loads(run("hdi","examples/acceptance/integrated.json"))
     assert integrated["routed"] and not integrated["ok"] and not integrated["qualified"]
     assert integrated["holds"] and integrated["solution"]["ok"] and integrated["placement"]["ok"]
+    bridge=json.loads(run("hdi","examples/acceptance/drive.json"))
+    assert bridge["offline_only"] and not bridge["ok"] and not bridge["qualified"]
+    assert bridge["holds"] and bridge["routed"] and bridge["audit"]["power_paths"]["ok"]
     print("isolated runtime", version, result["selected"], v["status"], flush=True)
 
 
@@ -169,7 +172,7 @@ def package():
     for name in filter(None, tracked):
         p = ROOT / name
         if name.startswith("docs/") and not (
-            name.endswith(("-040.md", "-039.md", "-038.md", "-037.md", "-036.md", "-035.md", "-034.md", "-033.md", "-032.md", "-031.md", "-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
+            name.endswith(("-041.md", "-040.md", "-039.md", "-038.md", "-037.md", "-036.md", "-035.md", "-034.md", "-033.md", "-032.md", "-031.md", "-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
         ):
             continue
         if name.startswith("examples/") and not (

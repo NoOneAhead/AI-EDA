@@ -1,8 +1,16 @@
-# AI-EDA 0.40.0
+# AI-EDA 0.41.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.40.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.41.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.41 · 三相桥的信号与功率布线
+
+`dist/aieda.exe hdi examples/acceptance/phase.json` 生成连接、器件和保护条件分析。运行 `dist/aieda.exe hdi examples/acceptance/drive.json` 可继续布局、布线和冷复核。普通 HDI 板也可按[功率布线约定](docs/power-041.md)声明重载端子、宽度、缩颈与过孔冗余。
+
+96 件板布通 58/58 网，延时复位变体布通 59/59 网。两者均有 12 项动态失败和 6 项未知，且欠压恢复没有足够裕量。自动流程阻止工程放行。详见[电路与模型](docs/phase-041.md)、[器件证据](docs/phase-parts-041.md)和[验证报告](docs/validation-041.md)。仅限离线设计。
+
+**旧 USB 方案复核警告**。独立细网格重算得到 99.148 Ω，超过 99 Ω。公开第 5 类工程重新判为 FAIL。历史原生检查和逐截面证据均保留。
 
 ## 0.40 · 以太网、USB 和模拟采集的协同布局
 
