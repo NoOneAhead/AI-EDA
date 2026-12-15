@@ -71,8 +71,15 @@ def gate(version="0.31.0"):
     assert all(r["history"]["current"]==r["history"]["baseline"] for r in placements["cases"])
     earlier=read('output/v0.30.0/endpoints.json')
     for a,b in zip(earlier['cases'],fixed['cases'],strict=True):
-        for k in ('key','connected','length_um','via','open','expanded'):
-            assert a['endpoints'][k]==b['endpoints'][k]
+        assert (a["id"],a["sha256"]) == (b["id"],b["sha256"])
+        if a["endpoints"]["open"] and tuple(map(int,version.split("."))) >= (0,35,0):
+            # Same bound ports. The new router must close every remaining open.
+            assert a["endpoints"]["key"] == b["endpoints"]["key"]
+            assert b["endpoints"]["connected"] == a["endpoints"]["nets"]
+            assert not b["endpoints"]["open"]
+        else:
+            for k in ('key','connected','length_um','via','open','expanded'):
+                assert a['endpoints'][k]==b['endpoints'][k]
     assert len(get('replay/brief.json')['cases'])==3
     history=get('replay/history.json')
     assert history['replay']==read('output/v0.29.0/history.json')['replay'] and not history['cases']['failures']

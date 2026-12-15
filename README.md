@@ -1,8 +1,14 @@
-# AI-EDA 0.34.0
+# AI-EDA 0.35.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.34.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.35.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.35 · 多层固定端点与双层采集
+
+在便携包根目录运行 `dist/aieda.exe hdi examples/acceptance/analog.json`。引擎从双通道采集要求选择元件、生成原理图与 48 × 32 mm 双层 PCB。13 网已布通，集中热源筛查仍超过 30 K，不导出该工况的整板制造文件。可用 `detail=true` 取得完整候选、原始失败及电热输入。
+
+[固定端子路由](docs/perimeter-035.md) · [采集原理和接口](docs/analog-035.md) · [热源与导热](docs/sheets-035.md) · [验证报告](docs/validation-035.md)
 
 ## 0.34 · 从原理图核对制造文件
 

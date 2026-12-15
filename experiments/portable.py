@@ -96,6 +96,10 @@ def smoke(folder, version):
     assert exact["ok"] and exact["artifact"]["status"]=="exact"
     files["placement.csv"] += "bad"
     assert check_artwork(dict(review,files=files))["holds"] == ["artifact_mismatch"]
+    analog = json.loads(run("hdi", "examples/acceptance/analog.json","--out","analog"))
+    assert analog["geometry_ok"] and not analog["ok"] and not (folder/"analog").exists()
+    assert analog["physical"]["single_pin_rise_k"] > 30
+    assert not analog["dc"]["guaranteed"] and analog["acceptance"] == "unknown"
     print("isolated runtime", version, result["selected"], v["status"], flush=True)
 
 
@@ -129,7 +133,7 @@ def package():
     for name in filter(None, tracked):
         p = ROOT / name
         if name.startswith("docs/") and not (
-            name.endswith(("-034.md", "-033.md", "-032.md", "-031.md", "-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
+            name.endswith(("-035.md", "-034.md", "-033.md", "-032.md", "-031.md", "-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
         ):
             continue
         if name.startswith("examples/") and not (

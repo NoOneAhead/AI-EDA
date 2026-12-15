@@ -1,0 +1,417 @@
+{
+  "status": "geometry_only_screen_failed",
+  "geometry": true,
+  "baseline": "partial",
+  "trial_log": [
+    {
+      "connected": 12,
+      "expanded": 350000,
+      "failure": "budget RP2.1",
+      "missing": null,
+      "ok": false,
+      "open": [
+        "VREF"
+      ],
+      "separate": true,
+      "vertical": false
+    },
+    {
+      "connected": 11,
+      "expanded": 316316,
+      "failure": "budget C2.2",
+      "missing": null,
+      "ok": false,
+      "open": [
+        "GND",
+        "SDATA"
+      ],
+      "separate": false,
+      "vertical": false
+    },
+    {
+      "connected": 13,
+      "expanded": 85532,
+      "failure": null,
+      "missing": [],
+      "ok": true,
+      "open": [],
+      "separate": true,
+      "vertical": true
+    }
+  ],
+  "guided_trials": [
+    {
+      "connected": 11,
+      "expanded": 136298,
+      "failure": "budget U1.7",
+      "missing": null,
+      "ok": false,
+      "open": [
+        "GND",
+        "SDATA"
+      ],
+      "separate": true,
+      "vertical": false
+    },
+    {
+      "connected": 11,
+      "expanded": 125735,
+      "failure": "budget U1.7",
+      "missing": null,
+      "ok": false,
+      "open": [
+        "GND",
+        "SDATA"
+      ],
+      "separate": false,
+      "vertical": false
+    },
+    {
+      "connected": 11,
+      "expanded": 125655,
+      "failure": "budget U2.3",
+      "missing": null,
+      "ok": false,
+      "open": [
+        "CS2",
+        "VREF"
+      ],
+      "separate": true,
+      "vertical": true
+    },
+    {
+      "connected": 12,
+      "expanded": 122523,
+      "failure": "budget JSPI.6",
+      "missing": null,
+      "ok": false,
+      "open": [
+        "VREF"
+      ],
+      "separate": false,
+      "vertical": true
+    }
+  ],
+  "filter": [
+    {
+      "channel": 1,
+      "corners": 32,
+      "loss_db": 0.5749593539737209,
+      "stop_db": 30.357689999082314
+    },
+    {
+      "channel": 2,
+      "corners": 32,
+      "loss_db": 0.5749593539737209,
+      "stop_db": 30.357689999082314
+    }
+  ],
+  "power": [
+    {
+      "case": "spread1",
+      "pitch": 1000,
+      "ok": true,
+      "rise_k": 18.881461016538626,
+      "balance_w": 8.471117418640262e-10,
+      "max_abs_drop_mv": 0.7639408650005458
+    },
+    {
+      "case": "spread1",
+      "pitch": 500,
+      "ok": true,
+      "rise_k": 16.336199898104596,
+      "balance_w": 2.447275337241761e-09,
+      "max_abs_drop_mv": 0.7622528604802111
+    },
+    {
+      "case": "spread1",
+      "pitch": 250,
+      "ok": true,
+      "rise_k": 10.938898843120844,
+      "balance_w": 3.5461836696282223e-09,
+      "max_abs_drop_mv": 0.7614337054849711
+    },
+    {
+      "case": "spread2",
+      "pitch": 1000,
+      "ok": true,
+      "rise_k": 18.87916149923607,
+      "balance_w": 1.169918221327615e-09,
+      "max_abs_drop_mv": 0.8083516018425995
+    },
+    {
+      "case": "spread2",
+      "pitch": 500,
+      "ok": true,
+      "rise_k": 16.332296337054107,
+      "balance_w": 1.4460444577868437e-09,
+      "max_abs_drop_mv": 0.807010113517098
+    },
+    {
+      "case": "spread2",
+      "pitch": 250,
+      "ok": true,
+      "rise_k": 10.917556350185063,
+      "balance_w": 2.6659918474225552e-09,
+      "max_abs_drop_mv": 0.8063778034694133
+    },
+    {
+      "case": "point1",
+      "pitch": 1000,
+      "ok": false,
+      "rise_k": 60.48797225420951,
+      "balance_w": 7.696880632845904e-10,
+      "max_abs_drop_mv": 0.7658272025343708
+    },
+    {
+      "case": "point1",
+      "pitch": 500,
+      "ok": false,
+      "rise_k": 34.13032324078125,
+      "balance_w": 1.5859198398970875e-09,
+      "max_abs_drop_mv": 0.7617385453319838
+    },
+    {
+      "case": "point1",
+      "pitch": 250,
+      "ok": true,
+      "rise_k": 16.664144772076792,
+      "balance_w": 4.780245168450881e-09,
+      "max_abs_drop_mv": 0.7608599967999506
+    },
+    {
+      "case": "point2",
+      "pitch": 1000,
+      "ok": false,
+      "rise_k": 60.480763355375714,
+      "balance_w": 1.5960648670765298e-09,
+      "max_abs_drop_mv": 0.8096915895571819
+    },
+    {
+      "case": "point2",
+      "pitch": 500,
+      "ok": false,
+      "rise_k": 38.15159881356376,
+      "balance_w": 1.2836442256358715e-09,
+      "max_abs_drop_mv": 0.8062706565611806
+    },
+    {
+      "case": "point2",
+      "pitch": 250,
+      "ok": true,
+      "rise_k": 16.65345308647265,
+      "balance_w": 3.4941721772929757e-09,
+      "max_abs_drop_mv": 0.8054654679709335
+    }
+  ],
+  "cam": {
+    "status": "consistent",
+    "balls": 0,
+    "pads_and_probes": 67,
+    "nets": 13,
+    "islands": 42,
+    "holes": 28,
+    "files": 11,
+    "measured": false,
+    "qualified": false
+  },
+  "open": [],
+  "probes": [
+    {
+      "at": [
+        11470,
+        20045
+      ],
+      "contact": "probe",
+      "copper_um": 500,
+      "layer": 1,
+      "margin_um": 64,
+      "net": "GND",
+      "opening_um": 560
+    },
+    {
+      "at": [
+        7670,
+        11920
+      ],
+      "contact": "probe",
+      "copper_um": 500,
+      "layer": 1,
+      "margin_um": 64,
+      "net": "VIN",
+      "opening_um": 560
+    },
+    {
+      "at": [
+        27490,
+        18345
+      ],
+      "contact": "probe",
+      "copper_um": 500,
+      "layer": 2,
+      "margin_um": 64,
+      "net": "VREF",
+      "opening_um": 560
+    }
+  ],
+  "qualified": false,
+  "acceptance": "unknown",
+  "measured": false,
+  "calls": {
+    "guided": {
+      "elapsed_ms": 1417.727,
+      "bytes": 59127,
+      "code": 0
+    },
+    "result": {
+      "elapsed_ms": 1679.607,
+      "bytes": 77621,
+      "code": 0
+    },
+    "fab": {
+      "elapsed_ms": 242.818,
+      "bytes": 939,
+      "code": 0
+    },
+    "cold": {
+      "elapsed_ms": 15.542,
+      "bytes": 73,
+      "code": 0
+    },
+    "access": {
+      "elapsed_ms": 20.752,
+      "bytes": 977,
+      "code": 0
+    },
+    "spread1-1000": {
+      "elapsed_ms": 22.453,
+      "bytes": 1818,
+      "code": 0
+    },
+    "spread1-500": {
+      "elapsed_ms": 68.474,
+      "bytes": 1808,
+      "code": 0
+    },
+    "spread1-250": {
+      "elapsed_ms": 630.399,
+      "bytes": 1817,
+      "code": 0
+    },
+    "spread2-1000": {
+      "elapsed_ms": 23.103,
+      "bytes": 1817,
+      "code": 0
+    },
+    "spread2-500": {
+      "elapsed_ms": 72.217,
+      "bytes": 1817,
+      "code": 0
+    },
+    "spread2-250": {
+      "elapsed_ms": 691.445,
+      "bytes": 1818,
+      "code": 0
+    },
+    "point1-1000": {
+      "elapsed_ms": 28.217,
+      "bytes": 1826,
+      "code": 0
+    },
+    "point1-500": {
+      "elapsed_ms": 84.069,
+      "bytes": 1825,
+      "code": 0
+    },
+    "point1-250": {
+      "elapsed_ms": 615.206,
+      "bytes": 1810,
+      "code": 0
+    },
+    "point2-1000": {
+      "elapsed_ms": 30.196,
+      "bytes": 1827,
+      "code": 0
+    },
+    "point2-500": {
+      "elapsed_ms": 86.381,
+      "bytes": 1820,
+      "code": 0
+    },
+    "point2-250": {
+      "elapsed_ms": 571.647,
+      "bytes": 1811,
+      "code": 0
+    },
+    "bad-source_ohm": {
+      "elapsed_ms": 18.612,
+      "bytes": 170,
+      "code": 1
+    },
+    "bad-logic_v": {
+      "elapsed_ms": 20.87,
+      "bytes": 170,
+      "code": 1
+    },
+    "bad-supply_v": {
+      "elapsed_ms": 23.031,
+      "bytes": 150,
+      "code": 1
+    },
+    "bad-sclk_hz": {
+      "elapsed_ms": 19.067,
+      "bytes": 165,
+      "code": 1
+    },
+    "bad-rate_hz": {
+      "elapsed_ms": 18.728,
+      "bytes": 165,
+      "code": 1
+    },
+    "bad-min_bits": {
+      "elapsed_ms": 14.149,
+      "bytes": 170,
+      "code": 1
+    },
+    "bad-min_stop_db": {
+      "elapsed_ms": 15.121,
+      "bytes": 158,
+      "code": 1
+    },
+    "bad-max_dc_fraction": {
+      "elapsed_ms": 14.909,
+      "bytes": 165,
+      "code": 1
+    },
+    "bad-layers": {
+      "elapsed_ms": 15.119,
+      "bytes": 160,
+      "code": 1
+    },
+    "other-source": {
+      "elapsed_ms": 19.305,
+      "bytes": 19715,
+      "code": 0
+    },
+    "fake-plane": {
+      "elapsed_ms": 16.802,
+      "bytes": 137,
+      "code": 1
+    },
+    "invalid-span": {
+      "elapsed_ms": 16.809,
+      "bytes": 136,
+      "code": 1
+    },
+    "odd-angle": {
+      "elapsed_ms": 17.809,
+      "bytes": 136,
+      "code": 1
+    },
+    "missing-ground": {
+      "elapsed_ms": 21.007,
+      "bytes": 79,
+      "code": 0
+    }
+  }
+}
