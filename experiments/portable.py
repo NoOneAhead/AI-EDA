@@ -161,6 +161,12 @@ def smoke(folder, version):
     assert sensing["connected"]==sensing["nets"] and (folder/"sensor/manifest.json").is_file()
     linked=json.loads(run("hdi","examples/acceptance/interconnect.json"))
     assert linked["wiring_ok"] and not linked["ok"] and linked["status"]=="electrical_hold"
+    joint=json.loads(run("hdi","examples/acceptance/system-brief.json"))
+    assert joint["wiring_ok"] and not joint["ok"] and not joint["qualified"]
+    assert joint["status"]=="electrical_hold" and joint["source_sha256"]
+    variant=json.loads(run("hdi","examples/acceptance/bga-package.json","--out","revision"))
+    assert variant["ok"] and not variant["qualified"] and variant["connected"]==38
+    assert (folder/"revision/Mask1.gbr").is_file()
     print("isolated runtime", version, result["selected"], v["status"], flush=True)
 
 

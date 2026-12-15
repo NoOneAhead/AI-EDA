@@ -23,6 +23,7 @@ struct Request {
     budget: Option<usize>,
     attempts: Option<usize>,
     clock_pin: Option<usize>,
+    signal_policy: Option<String>,
 }
 fn validate(r: &Request, l: &Value) -> V {
     require(
@@ -35,6 +36,12 @@ fn validate(r: &Request, l: &Value) -> V {
             && r.clock_hz > 0
             && r.jtag_hz > 0,
         "FPGA carrier size, stage, frequency or attempts",
+    )?;
+    require(
+        r.signal_policy
+            .as_ref()
+            .is_none_or(|k| r.stage == "design" && matches!(k.as_str(), "guided" | "bridge")),
+        "FPGA signal policy",
     )?;
     let lo = r.supply_v * (1. - r.input_tolerance);
     let hi = r.supply_v * (1. + r.input_tolerance);
@@ -186,6 +193,10 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         "mpn":chip.mpn,"eligible":pins.len(),"trials":search.trials,"budget_limited":search.bounded,"margins":margins,
         "holds":["dynamic_load_and_rail_noise","clock_and_io_timing","power_sequence_and_ramp",
         "thermal_and_emc","effective_capacitance","land_pattern_review","no_external_backfeed"]});
+    let policy = r.signal_policy.as_deref().unwrap_or("guided");
+    if r.signal_policy.is_some() {
+        answer["signal_policy"] = json!(policy);
+    }
     let mut logs = vec![];
     let mut best = None;
     let attempts = if r.stage == "design" {
@@ -205,12 +216,15 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
                 let b = Board::compile(parse(&pos["board"])?, &lib)?;
                 verify_ports(&b, &c.a)?;
                 let mut sol = route::execute(
-                    &json!({"op":"solve","solver":"guided","detail":true,"board_limit":550000}),
+                    &json!({"op":"solve","solver":policy,"detail":true,"board_limit":550000}),
                     b,
                     &lib,
                     None,
                 )?;
-                if i > 0 && sol["ok"] != true {
+                if policy == "bridge" {
+                    row["bridge"] = sol["diagnostic"].clone();
+                }
+                if i > 0 && policy == "guided" && sol["ok"] != true {
                     route::stitch::finish(
                         &mut sol,
                         &lib,

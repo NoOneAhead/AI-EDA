@@ -17,8 +17,10 @@ mod interconnect;
 mod pair;
 mod phase;
 mod portfolio;
+mod revision;
 mod rules;
 mod session;
+mod sheet;
 mod spread;
 mod usb;
 pub use session::Session;
@@ -88,6 +90,7 @@ fn library() -> V {
             v["entries"][k] = data
         }
     }
+    revision::load(&p, &mut v)?;
     Ok(v)
 }
 pub fn cli(arg: &str, out: Option<&Path>) -> V {
@@ -142,8 +145,11 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
     if op == "buck_layout" {
         return buck::run(q, out);
     }
-    if op == "interconnect" {
+    if op == "interconnect" || op == "system_brief" {
         return interconnect::run(q, out);
+    }
+    if op == "schematic_review" {
+        return sheet::run(q, out);
     }
     if op == "hardware_brief" {
         return brief::run(q, out);

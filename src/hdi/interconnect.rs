@@ -3,12 +3,13 @@
 use super::*;
 use assembly::{Book, number, text};
 mod evidence;
+mod infer;
 mod levels;
 mod search;
 #[cfg(test)]
 mod tests;
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Input {
     op: String,
@@ -20,7 +21,7 @@ struct Input {
     detail: bool,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Card {
     id: String,
@@ -29,20 +30,20 @@ struct Card {
     logic: Domain,
     ports: Vec<Port>,
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Domain {
     pin: String,
     range_v: [f64; 2],
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Supply {
     pins: [String; 2],
     source_v: [f64; 2],
     accepted_v: [f64; 2],
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Port {
     id: String,
@@ -53,13 +54,13 @@ struct Port {
     #[serde(default)]
     allow_prescaler: bool,
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct End {
     board: String,
     ports: Vec<String>,
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Link {
     id: String,
@@ -141,7 +142,14 @@ struct Terminal {
 type Choices = Map<String, Vec<Terminal>>;
 
 pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
-    let mut req: Input = parse(q)?;
+    if q["op"] == "system_brief" {
+        require(
+            out.is_none(),
+            "system review cannot emit manufacturing data",
+        )?;
+        return infer::compile(q);
+    }
+    let req: Input = parse(q)?;
     let limit = req.budget.unwrap_or(12000);
     require(
         req.op == "interconnect"
@@ -151,12 +159,12 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             && (1..=100000).contains(&limit),
         "interconnect scope or budget",
     )?;
+    prepare(req, limit, None)
+}
+
+fn prepare(mut req: Input, limit: usize, auto: Option<&infer::Inputs>) -> V {
     let lib = library()?;
     let inv = Inventory::load()?;
-    let mut boards = Map::new();
-    let mut keyset = Set::new();
-    let mut upstream = vec![];
-    let mut sources = vec![];
     let mut generated = Map::new();
     let mut board_ids = Set::new();
     let mut required_trials = 0;
@@ -223,6 +231,14 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             }
         }
     }
+    let mut inferred = Value::Null;
+    if let Some(x) = auto {
+        inferred = infer::discover(x, &mut req, &lib, &inv)?;
+    }
+    let mut boards = Map::new();
+    let mut keyset = Set::new();
+    let mut upstream = vec![];
+    let mut sources = vec![];
     for card in &req.boards {
         let v = View::new(card, &lib).map_err(|err| format!("E_CABLE {} {err}", card.id))?;
         v.power_contact(&inv)?;
@@ -276,6 +292,12 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     require(touched.len() == boards.len(), "unreferenced board")?;
     let mut answer = search::solve(&req, &boards, &inv, limit, upstream)?;
     answer["generation_trial_bound"] = json!(required_trials);
+    if auto.is_some() {
+        answer["discovery"] = inferred;
+        if req.detail {
+            answer["materialized"] = json!(req);
+        }
+    }
     if req.detail {
         answer["generation"] = json!(generated);
         answer["boards"] = json!(sources);

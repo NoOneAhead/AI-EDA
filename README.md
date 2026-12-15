@@ -1,8 +1,16 @@
-# AI-EDA 0.44.0
+# AI-EDA 0.45.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.44.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.45.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.45 · 原理图、跨面引出与多板需求
+
+`dist/aieda.exe hdi examples/acceptance/fpga-wide.json --out build/wide` 根据时钟、端口与 Bank 需求生成四层载板。可选的 bridge 策略在相同布局和选脚上把 29/31 提高到 31/31，代价是增加过孔。新增 `schematic_review` 可投影已绑定的端子和网络，按需输出 SVG。图中保留开路及上游阻断状态。
+
+`dist/aieda.exe hdi examples/acceptance/system-brief.json` 生成分板设计，自行识别 MCU 复用、插座及供电端，生成 UART 和 SPI 接线候选。样例保留电平和上游热阻断。BGA 示例 [bga-package.json](examples/acceptance/bga-package.json) 显式指定稳压器封装修订。
+
+[多板输入](docs/system-045.md) · [原理图](docs/schematic-045.md) · [跨面布线](docs/fpga-bridge-045.md) · [DDR 预留层](docs/ddr-lanes-045.md) · [封装与供电](docs/bga-audit-045.md) · [复验](docs/validation-045.md)
 
 ## 0.44 · 共地传感器接口和板间连接
 

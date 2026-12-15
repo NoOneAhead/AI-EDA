@@ -320,6 +320,13 @@ pub(super) fn search_layer(
     let mut best = HashMap::new();
     let mut pred = HashMap::new();
     let mut holes = HashMap::new();
+    let direct = m.flight && faces.is_some();
+    let pitch =
+        b.d.coupled
+            .iter()
+            .find_map(|c| c.via_pitch_um)
+            .unwrap_or(4 * b.d.grid);
+    let h = (pitch / 2).max(b.d.line + b.d.gap);
     let width = b.d.line;
     for &l in layers {
         if faces.is_some_and(|v| v.0 != l) {
@@ -359,7 +366,18 @@ pub(super) fn search_layer(
         }
         let i = x.binary_search(&p.0).ok()?;
         let j = y.binary_search(&p.1).ok()?;
+        let diagonal = |dx, dy| {
+            if !direct {
+                return None;
+            }
+            let q = p.plus(Pt(dx * h, dy * h));
+            (x.binary_search(&q.0).is_ok() && y.binary_search(&q.1).is_ok()).then_some(q)
+        };
         for q in [
+            diagonal(-1, -1),
+            diagonal(-1, 1),
+            diagonal(1, -1),
+            diagonal(1, 1),
             x.get(i + 1).map(|&v| Pt(v, p.1)),
             x.get(i.wrapping_sub(1)).map(|&v| Pt(v, p.1)),
             y.get(j + 1).map(|&v| Pt(p.0, v)),
@@ -373,7 +391,12 @@ pub(super) fn search_layer(
             } else {
                 0
             };
-            let g = cost + i64::from(p.taxicab(q) + bend);
+            let length = if direct {
+                distance(p, q) / 10
+            } else {
+                p.taxicab(q)
+            };
+            let g = cost + i64::from(length + bend);
             if pred.contains_key(&(q, l))
                 || best.get(&(q, l)).is_some_and(|&v| v <= g)
                 || !w.clear(k, Shape::stroke(p, q, width), l)
@@ -390,7 +413,11 @@ pub(super) fn search_layer(
                 count,
             )));
         }
-        if count >= 2 || p == prev.0 || layers.iter().all(|&n| pred.contains_key(&(p, n))) {
+        let layers_allowed = if direct { 4 } else { 2 };
+        if count >= layers_allowed
+            || p == prev.0
+            || layers.iter().all(|&n| pred.contains_key(&(p, n)))
+        {
             continue;
         }
         let v = b.via(p, None);
@@ -400,7 +427,25 @@ pub(super) fn search_layer(
         }) {
             continue;
         }
-        let g = cost + i64::from(v.anti * 3);
+        if count > 1 {
+            let mut cursor = node;
+            let mut clear = true;
+            while pred[&cursor] != cursor {
+                let previous = pred[&cursor];
+                if cursor.1 != previous.1
+                    && (cursor.0.d2(p) < i64::from(v.anti + b.proc.min_line + width).pow(2)
+                        || !b.compatible(&v, &b.via(cursor.0, None)))
+                {
+                    clear = false;
+                    break;
+                }
+                cursor = previous;
+            }
+            if !clear {
+                continue;
+            }
+        }
+        let g = cost + i64::from(if direct { v.anti } else { v.anti * 3 });
         if layers
             .iter()
             .all(|&n| pred.contains_key(&(p, n)) || best.get(&(p, n)).is_some_and(|&v| v <= g))

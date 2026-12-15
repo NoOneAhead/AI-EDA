@@ -1,0 +1,20 @@
+{
+  "schema": "PackageRevisions/1",
+  "entries": {
+    "TLV75533PDBVR": {
+      "DBV0005A-01": {
+        "base_sha256": "6852c99b3f36cdbbd4279645402aa17ba97b4e2659a4bb0eb24beb7caa8e02dd",
+        "package_sha256": "cd924270e5af8bb9b57e6bfe7e83cd7db2f2f0e524377e71ad714de4bd75d0f5",
+        "source_sha256": "45404def9a9117803716726ee36e84a4d53d93bc1e430b5c26859c97bc323438",
+        "source": "https://www.ti.com/lit/ds/symlink/tlv755p.pdf",
+        "locator": "DBV0005A 4214839/K 08/2024, package pp.44-46. SBVS320D pin table p.3.",
+        "court_um": 400,
+        "mask_max_um": 70,
+        "stencil_example_um": 125,
+        "pad_corner_nominal_um": 50,
+        "rendered_corner_um": 0,
+        "scope": "Rectangular approximation. Stencil thickness is a process proposal. Vendor drawing is an example. Assembly and fabrication unqualified."
+      }
+    }
+  }
+}

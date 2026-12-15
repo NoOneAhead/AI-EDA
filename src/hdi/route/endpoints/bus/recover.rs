@@ -166,3 +166,68 @@ pub(super) fn after(
     history.push(json!({"direct_access":attempts,"expanded":m.work,"cost":m.work-before}));
     Ok(proposal)
 }
+
+// Before adding meanders, free the most excessive strobe-relative routes.
+// A new path may use the previously held lane. Other timing routes stay
+// fixed during this local repair.
+pub(super) fn shorten(
+    b: &Board,
+    m: &mut Meter,
+    fans: &Map<usize, Run>,
+    timed: &mut [Run],
+    rounds: &mut Vec<Value>,
+    held: &Option<Set<usize>>,
+) -> Res<()> {
+    let limited = m.layers.clone();
+    let mut order = Vec::new();
+    for c in &b.d.coupled {
+        let mut overflow = Vec::new();
+        for (i, r) in timed.iter().enumerate() {
+            if b.nets[&r.net].len() != 2 || b.d.coupled.iter().any(|c| c.nets.contains(&r.net)) {
+                continue;
+            }
+            for (x, z, t) in &b.d.pairs {
+                let reference = if r.net == *x && c.nets.contains(z) {
+                    Some(z)
+                } else if r.net == *z && c.nets.contains(x) {
+                    Some(x)
+                } else {
+                    None
+                };
+                let Some(strobe) = reference.and_then(|v| timed.iter().find(|t| &t.net == v))
+                else {
+                    continue;
+                };
+                let delay = length(b, r)? - length(b, strobe)? - i64::from(*t);
+                if delay > 0 {
+                    overflow.push((Reverse(delay), i))
+                }
+            }
+        }
+        overflow.sort();
+        order.extend(overflow.into_iter().take(1));
+    }
+    m.layers.clone_from(held);
+    order.sort();
+    for (_, i) in order {
+        let old = &timed[i];
+        let previous = length(b, old)?;
+        let fixed = timed
+            .iter()
+            .enumerate()
+            .filter(|&(j, _)| i != j)
+            .map(|(_, r)| r.clone())
+            .collect();
+        let (trial, _) = trunks(b, m, fans, fixed, std::slice::from_ref(&old.net), 0, true)?;
+        if let Some(path) = trial.iter().find(|t| t.net == old.net) {
+            let after = length(b, path)?;
+            let accept = after < previous && b.verify(&trial).is_ok();
+            rounds.push(json!({"shorten":old.net,"before":previous,"after":after,"accept":accept,"expanded":m.work}));
+            if accept {
+                timed[i] = path.clone();
+            }
+        }
+    }
+    m.layers = limited;
+    Ok(())
+}

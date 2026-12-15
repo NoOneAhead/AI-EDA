@@ -84,7 +84,7 @@ pub(super) fn conditions(r: &Request, b: &Book, review: &Value, usb: bool) -> V 
             if usb {
                 "Absolute USB limit sensitivity only"
             } else {
-                "Inactive USB current unknown, excluded from this case"
+                "VDDUSB also supplies PA11 and PA12 even when USB is unused. High impedance assumed. Quiescent and switching current unknown and omitted."
             },
         ),
     ] {
@@ -182,7 +182,7 @@ pub(super) fn conditions(r: &Request, b: &Book, review: &Value, usb: bool) -> V 
         "allocated power",
     )?;
     let basis = if usb {
-        "USB 25 mA absolute ceiling sensitivity. Not an operating point."
+        "VDDUSB includes PA11/PA12. The 25 mA absolute ceiling is a sensitivity, not an operating point."
     } else {
         "Heterogeneous table scenarios, equal marginal currents on each group. Inactive USB current unknown. Not a worst case."
     };

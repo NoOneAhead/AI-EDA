@@ -2,6 +2,7 @@
 //! the actual pad-origin lattice, recording every expanded site. Reuse through
 //! holes and pads already tied to this plane before drilling new holes.
 use super::*;
+pub(super) mod bridge;
 use std::collections::VecDeque;
 
 // Rail extraction identifies nodes by centreline intersections. A copper

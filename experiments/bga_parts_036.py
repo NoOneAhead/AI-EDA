@@ -1,6 +1,8 @@
 """Independent BGA, AF, power and bypass audit. No network, fabrication or hardware access."""
 
 import argparse
+import hashlib
+import json
 import heapq
 from collections import Counter, defaultdict
 from copy import deepcopy
@@ -662,6 +664,27 @@ def inspect(record, book, oracle, physical=None):
     header_nets = Counter()
     passive = Counter()
     old = checked(HDI)
+    revision = record.get("package_revisions", {}).get(LDO)
+    if revision is not None:
+        index = checked(HDI.with_name("revisions.json"))
+        require(
+            index.get("schema") == "PackageRevisions/1"
+            and revision in index["entries"].get(LDO, {}),
+            "unregistered LDO package",
+        )
+        spec = index["entries"][LDO][revision]
+
+        def stamp(value):
+            raw = json.dumps(
+                value, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+            )
+            return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+        require(
+            stamp(old[LDO]) == spec["base_sha256"]
+            and spec["source_sha256"] == old[LDO]["source"]["sha256"],
+            "LDO library revision",
+        )
     for ident, item in deck.items():
         if ident == u:
             continue
@@ -674,9 +697,21 @@ def inspect(record, book, oracle, physical=None):
             "assembly or netlist pin",
         )
         pkg = item.get("package")
-        if not pkg:
-            require(pn == LDO, "unknown legacy device")
-            pkg = old[pn]
+        if pn == LDO:
+            if revision is None:
+                require(pkg is None, "legacy LDO shadowed")
+                pkg = old[pn]
+            else:
+                require(
+                    pkg is not None
+                    and pkg["source"].get("footprint_revision") == revision
+                    and stamp(pkg) == spec["package_sha256"]
+                    and pkg["kind"] == part["package"]
+                    and pkg["body"] == part["body_um"]
+                    and pkg["height"] == part["height_um"],
+                    "LDO registered geometry",
+                )
+        require(bool(pkg), "unknown legacy device")
         require(
             len(pkg["sites"]) == len(labels)
             and {s[0] for s in pkg["sites"]} == set(labels),
@@ -691,8 +726,18 @@ def inspect(record, book, oracle, physical=None):
                 "peripheral geometry",
             )
             if pn == LDO:
+                if revision is not None:
+                    w, h = land["size"]
+                    opening = 2 * part["mask_clearance_um"]
+                    require(
+                        func == part["functions"][n]
+                        and land["mask"] == [w + opening, h + opening]
+                        and land["paste"] == [w, h],
+                        "registered LDO pin or stencil",
+                    )
+                enable = "input" if revision is not None else "signal"
                 require(
-                    role == ["power", "ground", "signal", "nc", "source"][n],
+                    role == ["power", "ground", enable, "nc", "source"][n],
                     "LDO pin role",
                 )
             else:

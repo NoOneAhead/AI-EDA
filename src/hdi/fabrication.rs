@@ -16,7 +16,7 @@ struct Request {
     files: Option<Map<String, String>>,
 }
 
-fn terminals(s: &Value, b: &Board) -> V {
+pub(super) fn terminals(s: &Value, b: &Board) -> V {
     let bom: Map<String, String> = parse(&s["bom"])?;
     require(
         b.d.parts.len() == bom.len() && b.d.parts.iter().all(|p| bom.get(&p.id) == Some(&p.mpn)),

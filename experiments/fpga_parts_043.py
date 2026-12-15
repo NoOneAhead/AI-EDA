@@ -518,7 +518,9 @@ def proposed(query, d, api):
     for req, alloc in zip(names.values(), d["allocation"], strict=True):
         bank = str(alloc["bank"])
         require(bank in api["banks"], "BANK", bank)
-        if "bank" in req:
+        # Rust Option<String> uses null for an unconstrained bank.
+        # All selected banks and pins still need an explicit pool match.
+        if req.get("bank") is not None:
             match(bank, req["bank"], "PORT_BANK", req["name"])
         if "name" in alloc:
             match(alloc["name"], req["name"], "PORT_NAME", req["name"])

@@ -28,7 +28,10 @@ struct Brief {
     rs485_ma: Option<f64>,
     portfolio: Option<Value>,
     #[serde(default)]
+    package_revisions: Map<String, String>,
+    #[serde(default)]
     link_optimize: bool,
+    signal_policy: Option<String>,
 }
 
 fn fields(v: &Value, required: &str, flags: &str) -> Res<()> {
@@ -303,6 +306,24 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         "stage, --out requires review",
     )?;
     let (mut spec, terms, policy) = compile(&req)?;
+    if let Some(policy) = &req.signal_policy {
+        require(
+            spec["op"] == "fpga_carrier" && matches!(policy.as_str(), "guided" | "bridge"),
+            "signal_policy requires FPGA carrier and guided or bridge",
+        )?;
+        spec["signal_policy"] = json!(policy);
+    }
+    if !req.package_revisions.is_empty() {
+        require(
+            spec["op"] == "bga_controller" && req.package_revisions.len() <= 16,
+            "package revisions require a BGA controller",
+        )?;
+        let lib = library()?;
+        for (mpn, name) in &req.package_revisions {
+            revision::info(&lib, mpn, name)?;
+        }
+        spec["package_revisions"] = json!(req.package_revisions);
+    }
     if stage == "design"
         && matches!(
             spec["op"].as_str(),
@@ -350,6 +371,9 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             _ => Err("E_UNSUPPORTED target".into()),
         }?;
         ans["ok"] = json!(d["ok"] == true);
+        if let Some(revisions) = d.get("package_revisions") {
+            ans["package_revisions"] = revisions.clone();
+        }
         if req.link_optimize && spec["op"] == "usb_uart" && d["routed"] == true {
             d["optimization"] =
                 pair::link::tune::run(&json!({"op":"link_optimize","detail":req.detail,
@@ -395,6 +419,9 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             }
         }
         if spec["op"] == "fpga_carrier" {
+            if let Some(policy) = d.get("signal_policy") {
+                ans["signal_policy"] = policy.clone();
+            }
             ans["evidence_gaps"] = d["holds"].clone();
             ans["limits"] = d["margins"].clone();
             ans["nets"] = d["net_count"].clone();

@@ -166,7 +166,7 @@ impl Part {
         )?;
         let known = &lib["entries"][&self.mpn];
         let pkg: Package = if let Some(a) = &self.package {
-            require(known.is_null(), "shadowed library part")?;
+            super::revision::validate(lib, &self.mpn, a)?;
             a.clone()
         } else {
             parse(known)?

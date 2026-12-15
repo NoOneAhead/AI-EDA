@@ -7,6 +7,73 @@ fn case() -> Value {
     v["stage"] = json!("netlist");
     v
 }
+#[test]
+fn registered_package_revision_keeps_legacy_binding_and_validates_replay() {
+    let mpn = "TLV75533PDBVR";
+    let rev = "DBV0005A-01";
+    let mut q = case();
+    let previous = run(&q, None).unwrap();
+    q["package_revisions"] = json!({mpn:rev});
+    let updated = run(&q, None).unwrap();
+    assert_eq!(updated["schematic"], previous["schematic"]);
+    assert_eq!(updated["mux"], previous["mux"]);
+    let find = |v: &Value| {
+        v["request"]["board"]["parts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|part| part["mpn"] == mpn)
+            .unwrap()
+            .clone()
+    };
+    let old = find(&previous);
+    let new = find(&updated);
+    assert!(old.get("package").is_none());
+    assert_eq!(old["bind"], new["bind"]);
+    let package: Package = parse(&new["package"]).unwrap();
+    assert_eq!(package.source["footprint_revision"], rev);
+    let mut lib = library().unwrap();
+    let original: Package = parse(&lib["entries"][mpn]).unwrap();
+    revision::validate(&lib, mpn, &package).unwrap();
+    assert!(revision::validate(&lib, mpn, &original).is_err());
+    for (old, new) in original.sites.iter().zip(&package.sites) {
+        assert_eq!((&old.0, old.3), (&new.0, new.3));
+        let land = &package.lands[&new.4];
+        assert_eq!(land.size, original.lands[&old.4].size);
+        assert_eq!(land.mask, Pt(1200, 700));
+        assert_eq!(land.paste, Pt(1100, 600));
+    }
+    for (path, value) in [
+        ("/lands/1/paste/0", json!(1080)),
+        ("/lands/2/mask/1", json!(660)),
+        ("/sites/0/3/1", json!(940)),
+        ("/sites/1/2", json!("source")),
+        ("/court", json!(200)),
+        ("/source/footprint_revision", json!("unknown")),
+    ] {
+        let mut bad = json!(package);
+        *bad.pointer_mut(path).unwrap() = value;
+        assert!(revision::validate(&lib, mpn, &parse(&bad).unwrap()).is_err());
+    }
+    assert!(revision::validate(&lib, "OTHER", &package).is_err());
+    lib["entries"][mpn]["court"] = json!(401);
+    assert!(revision::validate(&lib, mpn, &package).is_err());
+    let mut placed = q.clone();
+    placed["stage"] = json!("place");
+    let new_placement = run(&placed, None).unwrap();
+    placed.as_object_mut().unwrap().remove("package_revisions");
+    let old_placement = run(&placed, None).unwrap();
+    assert_ne!(new_placement["key"], old_placement["key"]);
+    for value in [
+        json!({mpn:"unknown"}),
+        json!({"UNKNOWN":rev}),
+        json!({mpn:rev,"UNKNOWN":rev}),
+    ] {
+        q["package_revisions"] = value;
+        assert!(run(&q, None).is_err());
+    }
+}
+
 fn catalog() -> Book {
     Book::read("bga", "BgaParts/1").unwrap()
 }

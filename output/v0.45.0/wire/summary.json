@@ -1,0 +1,307 @@
+{
+  "key": "a6b4e7d689f45572c27a5ebf6bdc584c53cb8758d7f7b3591b9e84e03d51ca8f",
+  "holds": [
+    {
+      "board": "can485",
+      "issue": "upstream",
+      "status": "screen_failed"
+    },
+    {
+      "issues": [
+        "DIR.input_range",
+        "RX.input_range",
+        "TX.input_range"
+      ],
+      "link": "bus"
+    },
+    {
+      "issues": [
+        "CS_N.input_range",
+        "DRDY.input_range",
+        "MISO.input_range",
+        "MOSI.input_range",
+        "SCLK.input_range"
+      ],
+      "link": "adc"
+    }
+  ],
+  "contacts": 20,
+  "housings": 6,
+  "generation": {
+    "bga": {
+      "attempts": null,
+      "board_key": "ad205f7ba5d972b8d0b17b0fb0c3a50e9b5236eece0c55bc3fda54c4d0d7d64e",
+      "op": "bga_controller",
+      "request_sha256": "444f89da5f2fdbb51b30ac976ac48bece6f3a8edafedf39e557986d02c8cec95",
+      "status": "geometry_review_only",
+      "trial_upper_bound": 1
+    },
+    "can485": {
+      "attempts": 1,
+      "board_key": "96291b00f623edb00f5610f13f7462489ee27580568384c6e723e961fc88a643",
+      "op": "can485_design",
+      "request_sha256": "502c584a5573f2ff5a2176ef22d801a4f63fd32cef29eab047d4ac86e9440944",
+      "status": "screen_failed",
+      "trial_upper_bound": 4
+    },
+    "sensor": {
+      "attempts": 1,
+      "board_key": "d506578d757641f22a50f13f531e977ec91dea3c23538b90d65b8c33c8d3dda0",
+      "op": "sensor_interface",
+      "request_sha256": "7126416a9c8f26df674f388bb7a9a91a8e7d2b85b8ffbad122bbd96b4f72deef",
+      "status": "conditional_board_screen",
+      "trial_upper_bound": 8
+    }
+  },
+  "minimums": {
+    "high_margin_v": 0.05533812568641709,
+    "low_margin_v": 0.28537886339383095,
+    "input_domain_margin_v": -0.19799999999999995,
+    "drive_margin_ma": 0.9990000000000001
+  },
+  "tests": [
+    "same-pin",
+    "split-housing",
+    "wrong-direction",
+    "serial-rate",
+    "original-clock",
+    "clock-plan",
+    "power-at-logic",
+    "crossover",
+    "wrong-gnd",
+    "missing-return",
+    "missing-control",
+    "polarity",
+    "narrow",
+    "overvoltage",
+    "pseudo-source",
+    "power-transfer",
+    "wrong-schematic",
+    "open",
+    "wrong-key",
+    "budget",
+    "nested-budget",
+    "recursive",
+    "bad-board"
+  ],
+  "costs": {
+    "nested": {
+      "ms": 3847.9,
+      "input_bytes": 2995,
+      "output_bytes": 16929,
+      "exit": 0
+    },
+    "board-bga": {
+      "ms": 284.66,
+      "input_bytes": 244,
+      "output_bytes": 299310,
+      "exit": 0
+    },
+    "board-can485": {
+      "ms": 1622.36,
+      "input_bytes": 355,
+      "output_bytes": 94004,
+      "exit": 0
+    },
+    "board-sensor": {
+      "ms": 2400.92,
+      "input_bytes": 473,
+      "output_bytes": 142009,
+      "exit": 0
+    },
+    "active": {
+      "ms": 61.09,
+      "input_bytes": 537303,
+      "output_bytes": 16286,
+      "exit": 0
+    },
+    "brief": {
+      "ms": 66.89,
+      "input_bytes": 537304,
+      "output_bytes": 872,
+      "exit": 0
+    },
+    "two-0": {
+      "ms": 55.41,
+      "input_bytes": 394752,
+      "output_bytes": 7793,
+      "exit": 0
+    },
+    "reversed-0": {
+      "ms": 50.74,
+      "input_bytes": 394752,
+      "output_bytes": 7793,
+      "exit": 0
+    },
+    "two-1": {
+      "ms": 52.53,
+      "input_bytes": 442838,
+      "output_bytes": 10724,
+      "exit": 0
+    },
+    "reversed-1": {
+      "ms": 48.88,
+      "input_bytes": 442838,
+      "output_bytes": 10724,
+      "exit": 0
+    },
+    "pinned": {
+      "ms": 58.18,
+      "input_bytes": 537351,
+      "output_bytes": 16355,
+      "exit": 0
+    },
+    "reject-same-pin": {
+      "ms": 58.97,
+      "input_bytes": 537271,
+      "output_bytes": 3496,
+      "exit": 0
+    },
+    "reject-split-housing": {
+      "ms": 67.89,
+      "input_bytes": 537344,
+      "output_bytes": 3496,
+      "exit": 0
+    },
+    "reject-wrong-direction": {
+      "ms": 64.74,
+      "input_bytes": 537307,
+      "output_bytes": 3602,
+      "exit": 0
+    },
+    "reject-serial-rate": {
+      "ms": 60.37,
+      "input_bytes": 537304,
+      "output_bytes": 3578,
+      "exit": 0
+    },
+    "reject-original-clock": {
+      "ms": 62.81,
+      "input_bytes": 537304,
+      "output_bytes": 3578,
+      "exit": 0
+    },
+    "reject-clock-plan": {
+      "ms": 64.33,
+      "input_bytes": 537303,
+      "output_bytes": 3590,
+      "exit": 0
+    },
+    "reject-power-at-logic": {
+      "ms": 52.4,
+      "input_bytes": 537305,
+      "output_bytes": 3652,
+      "exit": 0
+    },
+    "reject-crossover": {
+      "ms": 63.08,
+      "input_bytes": 537332,
+      "output_bytes": 3600,
+      "exit": 0
+    },
+    "reject-wrong-gnd": {
+      "ms": 65.25,
+      "input_bytes": 537303,
+      "output_bytes": 3618,
+      "exit": 0
+    },
+    "reject-missing-return": {
+      "ms": 54.3,
+      "input_bytes": 537287,
+      "output_bytes": 3602,
+      "exit": 0
+    },
+    "reject-missing-control": {
+      "ms": 66.26,
+      "input_bytes": 537287,
+      "output_bytes": 3600,
+      "exit": 0
+    },
+    "reject-polarity": {
+      "ms": 48.99,
+      "input_bytes": 537303,
+      "output_bytes": 215,
+      "exit": 1
+    },
+    "reject-narrow": {
+      "ms": 54.22,
+      "input_bytes": 537297,
+      "output_bytes": 170,
+      "exit": 1
+    },
+    "reject-overvoltage": {
+      "ms": 57.3,
+      "input_bytes": 537301,
+      "output_bytes": 212,
+      "exit": 1
+    },
+    "reject-pseudo-source": {
+      "ms": 59.3,
+      "input_bytes": 537306,
+      "output_bytes": 215,
+      "exit": 1
+    },
+    "reject-power-transfer": {
+      "ms": 43.66,
+      "input_bytes": 537325,
+      "output_bytes": 251,
+      "exit": 1
+    },
+    "reject-wrong-schematic": {
+      "ms": 239.12,
+      "input_bytes": 537295,
+      "output_bytes": 167,
+      "exit": 1
+    },
+    "reject-open": {
+      "ms": 60.85,
+      "input_bytes": 528873,
+      "output_bytes": 170,
+      "exit": 1
+    },
+    "reject-wrong-key": {
+      "ms": 53.59,
+      "input_bytes": 537246,
+      "output_bytes": 170,
+      "exit": 1
+    },
+    "reject-budget": {
+      "ms": 65.83,
+      "input_bytes": 537314,
+      "output_bytes": 3515,
+      "exit": 0
+    },
+    "reject-nested-budget": {
+      "ms": 20.81,
+      "input_bytes": 3018,
+      "output_bytes": 166,
+      "exit": 1
+    },
+    "reject-recursive": {
+      "ms": 23.67,
+      "input_bytes": 2993,
+      "output_bytes": 169,
+      "exit": 1
+    },
+    "reject-bad-board": {
+      "ms": 22.48,
+      "input_bytes": 2995,
+      "output_bytes": 605,
+      "exit": 0
+    },
+    "converter": {
+      "ms": 1803.96,
+      "input_bytes": 397,
+      "output_bytes": 105631,
+      "exit": 0
+    },
+    "switched": {
+      "ms": 64.06,
+      "input_bytes": 548932,
+      "output_bytes": 16295,
+      "exit": 0
+    }
+  },
+  "qualified": false,
+  "measured": false
+}

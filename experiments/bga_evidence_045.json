@@ -1,0 +1,140 @@
+{
+  "schema": "BgaEvidence/1",
+  "documents": {
+    "mcu": {
+      "url": "https://www.st.com/resource/en/datasheet/stm32f413mh.pdf",
+      "locator": "DS11581 Rev 8, 203 pages. Tables 15, 17, 19, 27, 45, 60, 67, 111-113. Figure 17 top view and Figure 21 supply. Section 8 ordering: Z/H/J/6.",
+      "sha256": null
+    },
+    "mcu_xml": {
+      "url": "https://github.com/STMicroelectronics/STM32_open_pin_data/blob/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu/STM32F413Z(G-H)Jx.xml",
+      "sha256": "e2239411848f1db8799e28a0d5999149cb61c528a267cdabf7cb7e80535abbad",
+      "file": "mcu.xml",
+      "locator": "ST package map, UFBGA144"
+    },
+    "gpio_xml": {
+      "url": "https://github.com/STMicroelectronics/STM32_open_pin_data/blob/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu/IP/GPIO-STM32F413_gpio_v1_0_Modes.xml",
+      "sha256": "2de0145d11fec3f269144e7d1c88f006fa3155926a395b2a3f2be7627373128a",
+      "file": "gpio.xml",
+      "locator": "ST GPIO AF records"
+    },
+    "regulator": {
+      "url": "https://www.ti.com/lit/ds/symlink/tlv755p.pdf",
+      "locator": "SBVS320D pp.3-6 and DBV0005A 4214839/K pp.44-46, typical R50 corners and a 125 um stencil example. NSMD opening per-side 70 um maximum.",
+      "sha256": "45404def9a9117803716726ee36e84a4d53d93bc1e430b5c26859c97bc323438",
+      "file": "tlv755p.pdf"
+    },
+    "tsm_land": {
+      "url": "https://suddendocs.samtec.com/prints/tsm-1xx-xx-xx-sv-xx-xxx-xx-footprint.pdf",
+      "locator": "TSM-SV land pattern Rev D Figure 1. Single row option, no alignment post.",
+      "sha256": "08f330e63e1b1010d066e73572ca7f312a60d78dc7090b6120270c6480227b24",
+      "file": "tsm.pdf"
+    },
+    "tsm_catalog": {
+      "url": "https://suddendocs.samtec.com/catalog_english/tsm.pdf",
+      "locator": "F-226 TSM. Gold mating surface, -01 post 5.84 mm. Current row applies only to SSW pairing.",
+      "sha256": "ec75fbd6cf5e66615ff46a01bd08ae26d760b4fddbc710e7533ecd5e70aef0cc",
+      "file": "tsmc.pdf"
+    },
+    "resistor": {
+      "url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 14-Apr-2026 D/CRCW e3. Electrical data and part-code matrix. 4K70 F K EA.",
+      "sha256": "ef9bb1e10a526cc550b6629d0a8b0f5485a61fd56ec75d71b3dc337c42d6fb47",
+      "file": "vishay.pdf"
+    },
+    "kemet": {
+      "url": "https://search.kemet.com/component-documentation/download/specsheet/C0805C104K5RACTU",
+      "locator": "KEMET YAGEO C0805C104K5RACTU p.1 electrical and dimensions. 1 kHz 1 Vrms.",
+      "sha256": null
+    },
+    "tdk_ecm": {
+      "url": "https://product.tdk.com/system/files/dam/technicalsupport/tvcl/pdf/capacitor_mlcc_com_general_c2012_ecm.pdf",
+      "locator": "TDK Equivalent Circuit Model Library, Feb. 27 2026, Commercial Grade General, C2012 simple model pp.8–9. C1[pF], L1[nH], R1[ohm], R2[Gohm]. Model values only.",
+      "sha256": null
+    }
+  },
+  "mcu": {
+    "mpn": "STM32F413ZHJ6",
+    "ambient_c": [
+      -40,
+      85
+    ],
+    "junction_c": [
+      -40,
+      105
+    ],
+    "max_pd_at_85c_mw": 417,
+    "reference_theta_ja_k_w": 48,
+    "usb_domain_ports": [
+      "PA11",
+      "PA12"
+    ],
+    "usb_domain_abs_ma": 25,
+    "usb_domain_idle_max_ma": null,
+    "spi_master_mhz": [
+      50,
+      25
+    ],
+    "spi_cl_pf": 30,
+    "spi_tsu_ns": 2.5,
+    "spi_hold_ns": 5,
+    "spi_data_out_max_ns": 3,
+    "vcap_abs_esr_lt_ohm": 2,
+    "vcap_nom_uf": 2.2,
+    "stencil_um": [
+      100,
+      125
+    ]
+  },
+  "regulator": {
+    "mpn": "TLV75533PDBVR",
+    "mask_edge_max_um": 70,
+    "stencil_example_um": 125,
+    "aperture_example_um": [
+      1100,
+      600
+    ],
+    "corner_typ_um": 50,
+    "dbv_thermal_test_only_k_w": {
+      "evm": 100.8,
+      "jedec": 231.1
+    },
+    "loaded_gnd_max_ua": null,
+    "load_reg_v_a_typ": 0.06,
+    "line_reg_mv_typ": 2,
+    "full_input_load_error_max_pct": null
+  },
+  "tdk_models": {
+    "C2012X7R1C225K125AB": {
+      "url": "https://product.tdk.com/system/files/dam/doc/product/capacitor/ceramic/mlcc/charasheet/c2012x7r1c225k125ab.pdf",
+      "c1_pf": 2200000,
+      "l1_nh": 0.48,
+      "r1_ohm": 0.0049,
+      "r2_gohm": 0.045,
+      "rated_v": 16,
+      "esr_max_ohm": null,
+      "biased_min_uf": null
+    },
+    "C2012X7R1E475K125AB": {
+      "url": "https://product.tdk.com/system/files/dam/doc/product/capacitor/ceramic/mlcc/charasheet/c2012x7r1e475k125ab.pdf",
+      "c1_pf": 4700000,
+      "l1_nh": 0.48,
+      "r1_ohm": 0.0028,
+      "r2_gohm": 0.106,
+      "rated_v": 25,
+      "esr_max_ohm": null,
+      "biased_min_uf": null
+    },
+    "C2012X7R1E105K125AB": {
+      "url": "https://product.tdk.com/system/files/dam/doc/product/capacitor/ceramic/mlcc/charasheet/c2012x7r1e105k125ab.pdf",
+      "c1_pf": 1000000,
+      "l1_nh": 0.48,
+      "r1_ohm": 0.0073,
+      "r2_gohm": 0.5,
+      "rated_v": 25,
+      "esr_max_ohm": null,
+      "biased_min_uf": null
+    }
+  },
+  "scope": "Reviewed 2026-12-15. Direct device documents, family code interpretation, unbounded conditions and cold geometry replay are separate. No purchase, manufacturer review, field or production evidence."
+}

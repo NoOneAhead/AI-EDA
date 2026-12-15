@@ -101,10 +101,25 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         bin_um.is_none_or(|n| mixed && (100..=500000).contains(&n)),
         "mixed span bins",
     )?;
+    let control = q.get("bus_control_layer").map(parse::<usize>).transpose()?;
+    if let Some(l) = control {
+        require(
+            cluster && recover && !b.d.pairs.is_empty(),
+            "E_BUS control layer needs matched groups and cluster recovery",
+        )?;
+        require(
+            l > 0
+                && l <= b.n()
+                && !b.d.planes.contains_key(&l)
+                && layers.as_ref().is_none_or(|active| active.contains(&l)),
+            "E_BUS control layer unavailable",
+        )?;
+    }
     let mut m = Meter {
         bin_um,
         mixed: mixed || cluster,
         cluster,
+        flight: control.is_some(),
         shared: Map::new(),
         layers,
         perimeter: perimeter::Counters::default(),
@@ -180,7 +195,20 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
             .flat_map(|(a, z, _)| [a.clone(), z.clone()])
             .collect::<Vec<_>>();
     if !critical.is_empty() {
+        let original = m.layers.clone();
+        // Keep one routing sheet clear of ordinary data trunks on the first pass.
+        // Coupled captures, taps and previously reserved returns remain real copper.
+        if let Some(free) = control {
+            rounds.push(json!({"control_layer":free,"expanded":m.work}));
+            let mut allowed = original.clone().unwrap_or_else(|| (1..=b.n()).collect());
+            allowed.remove(&free);
+            m.layers = Some(allowed);
+        }
+
         let (mut timed, _) = trunks(b, &mut m, &fans, fixed, &critical, 0, true)?;
+        if m.flight {
+            recover::shorten(b, &mut m, &fans, &mut timed, &mut rounds, &original)?;
+        }
         tune::adjust(b, &mut timed, &fans, &mut m, &mut rounds)?;
         if cluster {
             cluster::retime(
@@ -194,12 +222,32 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
             )?;
         }
         fixed = timed;
+        m.layers = original;
     }
     // A congested corridor may be blocked by several nets, even if no
     // single blocker dominates the rejected edges. Keep all paired and
     // timed geometry. Restart only the signal trunks with remaining fuel.
     let saved = (mixed || cluster).then(|| fixed.clone());
-    let (mut runs, mut denied) = trunks(b, &mut m, &fans, fixed, &[], 0, false)?;
+    let mut corridor = vec![];
+    if m.flight {
+        for (k, ids) in &b.nets {
+            let modules = ids
+                .iter()
+                .filter_map(|&i| {
+                    let p = &b.pins[i];
+                    if p.array {
+                        p.id.rsplit_once('.').map(|entry| entry.0)
+                    } else {
+                        None
+                    }
+                })
+                .collect::<Set<_>>();
+            if modules.len() >= 2 {
+                corridor.push(k.clone())
+            }
+        }
+    }
+    let (mut runs, mut denied) = trunks(b, &mut m, &fans, fixed, &corridor, 0, false)?;
     let mut open = b.verify(&runs)?;
     let rescue = if recover && !open.is_empty() && m.work < m.cap {
         Some(recover::after(
@@ -294,7 +342,9 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
 
     if let Some(candidate) = rescue {
         let residual = b.verify(&candidate)?;
-        let win = residual.len() < open.len();
+        let rails = |left: &[String]| left.iter().filter(|k| b.plane(k).is_some()).count();
+        let win = residual.len() < open.len()
+            || m.flight && residual.len() == open.len() && rails(&residual) < rails(&open);
         rounds.push(json!({"direct_branch":true,"adopted":win,"before":open,"remaining":residual,"expanded":m.work}));
         if win {
             runs = candidate;
@@ -478,6 +528,21 @@ pub(in crate::hdi::route) fn reconnect(
     runs: &mut Vec<Run>,
     budget: &mut usize,
 ) -> Res<()> {
+    reconnect_scope(b, runs, budget, false)
+}
+pub(in crate::hdi::route) fn reconnect_signals(
+    b: &Board,
+    runs: &mut Vec<Run>,
+    budget: &mut usize,
+) -> Res<()> {
+    reconnect_scope(b, runs, budget, true)
+}
+fn reconnect_scope(
+    b: &Board,
+    runs: &mut Vec<Run>,
+    budget: &mut usize,
+    signals_only: bool,
+) -> Res<()> {
     require(
         b.d.pairs.is_empty()
             && b.d.coupled.is_empty()
@@ -499,6 +564,7 @@ pub(in crate::hdi::route) fn reconnect(
         channel: true,
         mixed: true,
         cluster: true,
+        flight: false,
         bin_um: None,
         shared: Map::new(),
         cap: *budget,
@@ -506,15 +572,12 @@ pub(in crate::hdi::route) fn reconnect(
         per_net: b.d.budget.max(1),
         spent: Map::new(),
     };
-    let trial = recover::after(
-        b,
-        &mut meter,
-        runs,
-        &open,
-        &Set::new(),
-        &[],
-        &mut Vec::new(),
-    )?;
+    let omit = open
+        .iter()
+        .filter(|k| signals_only && b.plane(k).is_some())
+        .cloned()
+        .collect();
+    let trial = recover::after(b, &mut meter, runs, &open, &omit, &[], &mut Vec::new())?;
     *budget = budget
         .checked_sub(meter.work)
         .ok_or("E_BUDGET terminal stitching")?;

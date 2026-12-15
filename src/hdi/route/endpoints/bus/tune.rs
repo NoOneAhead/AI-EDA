@@ -277,6 +277,16 @@ pub(super) fn adjust(
                 proposal[iy] = y;
             }
             let mut order = data.clone();
+            let upper_group = max
+                .max(length(b, &proposal[ix])?)
+                .max(length(b, &proposal[iy])?);
+            let lower_group = upper_group - data.iter().map(|v| v.2).min().unwrap() + 4;
+            if m.flight
+                && (lower_group > length(b, &proposal[ix])?
+                    || lower_group > length(b, &proposal[iy])?)
+            {
+                continue;
+            }
             order.sort_by_key(|&(i, _, _)| base[&i]);
             for (i, k, t) in order {
                 // Intersect the strobe limit with peer limits. Aim at the
@@ -299,7 +309,15 @@ pub(super) fn adjust(
                     }
                 }
                 let start = length(b, &proposal[i])?;
-                let aim = max.max(ref_um).min(upper - 2).max(lower + 2);
+                // Every data member receives the same strobe-relative
+                // interval. Preserve the exact checks for nonuniform rules.
+                let (upper, aim) = if m.flight {
+                    let upper = upper.min(upper_group);
+                    lower = lower.max(lower_group);
+                    (upper, (lower + upper) / 2)
+                } else {
+                    (upper, max.max(ref_um).min(upper - 2).max(lower + 2))
+                };
                 let delta = aim - start;
                 let tol = (upper - aim).min(aim - lower).saturating_sub(2).max(0);
                 if start < lower + 1

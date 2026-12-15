@@ -1,0 +1,719 @@
+{
+  "assembly": {
+    "bga_aperture_area_ratio": 0.8,
+    "bga_mask_web_margin_um": 170,
+    "bga_nominal_mask_web_um": 250,
+    "candidate_thickness_um": 125,
+    "process_qualified": false,
+    "registration_scope": "Independent per-edge shift of 20 um and additional 1 um per-edge etch sensitivity. Not a fabrication tolerance guarantee.",
+    "stencil_intersection_um": [
+      125,
+      125
+    ],
+    "variants": [
+      {
+        "area_release_ratio_at_125um": 1.5093975903614458,
+        "combined_sensitivity": "IN_RANGE",
+        "expansion_um": 35,
+        "exposure_min_um": 14,
+        "mask_to_70um_margin_registration_only": 15,
+        "mask_to_70um_margin_with_etch": 14,
+        "mask_web_margin_um": 200,
+        "mask_web_um": 280,
+        "package": "DBV5",
+        "paste_to_copper_fraction": 0.9490909090909091,
+        "paste_volume_per_pad_mm3_at_125um": 0.07830000000000001,
+        "vs_r50_aperture_fraction": -0.0478130140002333
+      },
+      {
+        "area_release_ratio_at_125um": 1.5529411764705883,
+        "combined_sensitivity": "FAIL",
+        "expansion_um": 50,
+        "exposure_min_um": 29,
+        "mask_to_70um_margin_registration_only": 0,
+        "mask_to_70um_margin_with_etch": -1,
+        "mask_web_margin_um": 170,
+        "mask_web_um": 250,
+        "package": "DBV0005A",
+        "paste_to_copper_fraction": 1.0,
+        "paste_volume_per_pad_mm3_at_125um": 0.0825,
+        "vs_r50_aperture_fraction": 0.0032621499997540493
+      }
+    ],
+    "vendor_scope": "Examples. TI R50 typ versus rectangular artwork, ST 100..125 um. No stencil thickness or registration process approval."
+  },
+  "cam": {
+    "942703f714b86d2bd58a18806346e424d1d091a68493ce4949d6b8cda879fb6e": {
+      "balls": 144,
+      "files": 17,
+      "holes": 162,
+      "islands": 1254,
+      "measured": false,
+      "nets": 38,
+      "pads_and_probes": 251,
+      "qualified": false,
+      "status": "consistent"
+    },
+    "ad205f7ba5d972b8d0b17b0fb0c3a50e9b5236eece0c55bc3fda54c4d0d7d64e": {
+      "balls": 144,
+      "files": 17,
+      "holes": 162,
+      "islands": 1254,
+      "measured": false,
+      "nets": 38,
+      "pads_and_probes": 251,
+      "qualified": false,
+      "status": "consistent"
+    }
+  },
+  "changed_cam": [
+    "Mask1.gbr",
+    "Paste1.gbr",
+    "process.json"
+  ],
+  "engineering": "UNKNOWN",
+  "evidence_sha256": "492d992f4abe8d6e0efc033f5a8c290ada8554a4f520112b4cea0b45658b1432",
+  "key": "942703f714b86d2bd58a18806346e424d1d091a68493ce4949d6b8cda879fb6e",
+  "ledger_sha256": "5afe450f6eb95cb5004b338edaf18b70898496a2747896a8397a9dc4aa728ce5",
+  "legacy_sha256": "133156e651f26e192bf8213a488dbf53d6f42cea65e36ae90948fe9f1fc5aa91",
+  "limits": {
+    "bulk_additional_retention_needed_for_1uf": 0.2781254345709915,
+    "bulk_no_bias_min_uf": 3.5955000000000004,
+    "decouplers": 20,
+    "effective_minimum_uf": null,
+    "input_load_qualified": false,
+    "input_min_at_2pct_drop_v": 4.65,
+    "input_to_recommended_max_margin_v": 0.25,
+    "ldo_headroom_after_allowances_v": 1.0625000000000009,
+    "margin_to_spi_supply_v": [
+      0.1844999999999999,
+      0.2505000000000006
+    ],
+    "nominal_domain_v_sensitivity": [
+      3.1845,
+      3.3494999999999995
+    ],
+    "nominal_v33_uf": 13.899999999999999,
+    "power_per_pull_up_mw": 2.4257192088702415,
+    "two_nss_load_ma": 1.4484067525721704,
+    "upper_no_bias_sensitivity_uf": 17.583499999999997,
+    "vcap_esr_lt_ohm": 2,
+    "vcap_geometry_um": {
+      "VCAP1": {
+        "ball_cap_um": 6902.685424949238,
+        "probe_added_length_um": 6000.0,
+        "tap_to_probe_including_barrel_um": 7130.0,
+        "via_count": 2
+      },
+      "VCAP2": {
+        "ball_cap_um": 9368.634918610405,
+        "probe_added_length_um": 2500.0,
+        "tap_to_probe_including_barrel_um": 3372.0,
+        "via_count": 2
+      }
+    },
+    "vcap_max_esr_guaranteed": false
+  },
+  "measured": false,
+  "mutations": {
+    "bad_mux": "unexpected pin",
+    "bogus_revision": "unregistered LDO package",
+    "court": "LDO registered geometry",
+    "drop_stress": "CASES",
+    "ignore_ground": "EXTERNAL_LOAD",
+    "loss_balance": "HEAT",
+    "mask": "LDO registered geometry",
+    "nonconverged": "HEAT",
+    "omit_io_load": "PI_CONDITIONS",
+    "remove_revision": "legacy LDO shadowed",
+    "reversed": "LDO registered geometry",
+    "role": "LDO registered geometry",
+    "small_supply_drop": "DC_LIMIT",
+    "source": "LDO registered geometry",
+    "stencil": "LDO registered geometry",
+    "supply_nominal": "unexpected input_v",
+    "temperature_mask": "HEAT_MARGIN",
+    "thermometer_claim": "geometry is not measured evidence",
+    "version_mismatch": "unregistered LDO package"
+  },
+  "part_counts": {
+    "C0805C104K5RACTU": 16,
+    "C2012X7R1C225K125AB": 2,
+    "C2012X7R1E105K125AB": 3,
+    "C2012X7R1E475K125AB": 3,
+    "CRCW08054K70FKEA": 4,
+    "STM32F413ZHJ6": 1,
+    "TLV75533PDBVR": 1,
+    "TSM-102-01-L-SV": 1,
+    "TSM-103-01-L-SV": 2,
+    "TSM-105-01-L-SV": 3,
+    "TSM-109-01-L-SV": 2
+  },
+  "physics": {
+    "board": "942703f714b86d2bd58a18806346e424d1d091a68493ce4949d6b8cda879fb6e",
+    "cases": [
+      {
+        "balance_w": 5.6357606359469514e-09,
+        "dc": [
+          {
+            "drops_mv": {
+              "NSS": 1.0669234962891283,
+              "VBAT": 1.0610344277329955,
+              "VDD": 1.4225623875358628,
+              "VDDA": 0.8121252645221985,
+              "VDDUSB": 1.0659206389226845,
+              "VIN": 5.75386534754597,
+              "VREF+": 0.7658546566814631
+            },
+            "factor": 4,
+            "minimum_margin_mv": 64.57743761246414,
+            "worst": "VDD"
+          }
+        ],
+        "hotspot": [
+          [
+            43250,
+            26750
+          ],
+          1,
+          67.50193606027219
+        ],
+        "iterations": 6,
+        "junction_unknown": true,
+        "kind": "high_z_exclusion",
+        "per_output_ma": 0,
+        "reference_only_dbv_rise_k": {
+          "evm": 9.649637162098221,
+          "jedec": 22.1233248825486
+        },
+        "regulator_w": 0.09573052740176807,
+        "removed_w": 0.0,
+        "rise_k": 22.501936060272186,
+        "thermal_margin_k": 7.498063939727814,
+        "thermal_screen": "screened"
+      },
+      {
+        "balance_w": 1.3280929134218411e-08,
+        "dc": [
+          {
+            "drops_mv": {
+              "NSS": 1.19143713239515,
+              "VBAT": 1.1850788381656732,
+              "VDD": 1.54861728257036,
+              "VDDA": 0.9350790194765205,
+              "VDDUSB": 1.042122052432042,
+              "VIN": 6.71653231452559,
+              "VREF+": 0.8887963186523352
+            },
+            "factor": 4,
+            "minimum_margin_mv": 64.45138271742964,
+            "worst": "VDD"
+          }
+        ],
+        "hotspot": [
+          [
+            43250,
+            26750
+          ],
+          1,
+          67.72586749175599
+        ],
+        "iterations": 6,
+        "junction_unknown": true,
+        "kind": "external_gpio_current",
+        "per_output_ma": 4,
+        "reference_only_dbv_rise_k": {
+          "evm": 11.262033962098222,
+          "jedec": 25.820000482548604
+        },
+        "regulator_w": 0.11172652740176808,
+        "removed_w": 0.022803999999999998,
+        "rise_k": 22.725867491755984,
+        "thermal_margin_k": 7.274132508244016,
+        "thermal_screen": "screened"
+      },
+      {
+        "balance_w": 1.7767356752518282e-08,
+        "dc": [
+          {
+            "drops_mv": {
+              "NSS": 1.3159507685011722,
+              "VBAT": 1.3091232485983513,
+              "VDD": 1.674672177604857,
+              "VDDA": 1.0580327744308424,
+              "VDDUSB": 1.3286318554741003,
+              "VIN": 7.679199281505211,
+              "VREF+": 1.0117379806232074
+            },
+            "factor": 4,
+            "minimum_margin_mv": 64.32532782239514,
+            "worst": "VDD"
+          },
+          {
+            "drops_mv": {
+              "NSS": 1.3088042142713796,
+              "VBAT": 1.3017211761004717,
+              "VDD": 1.6655838711154571,
+              "VDDA": 1.0570005666061935,
+              "VDDUSB": 1.3271404991973446,
+              "VIN": 7.6797740489149335,
+              "VREF+": 1.0108009494303851
+            },
+            "factor": 5,
+            "minimum_margin_mv": 64.33441612888454,
+            "worst": "VDD"
+          }
+        ],
+        "hotspot": [
+          [
+            43250,
+            26750
+          ],
+          1,
+          67.94998787394013
+        ],
+        "iterations": 6,
+        "junction_unknown": true,
+        "kind": "external_gpio_current",
+        "per_output_ma": 8,
+        "reference_only_dbv_rise_k": {
+          "evm": 12.874430762098223,
+          "jedec": 29.516676082548607
+        },
+        "regulator_w": 0.1277225274017681,
+        "removed_w": 0.045607999999999996,
+        "rise_k": 22.949987873940135,
+        "thermal_margin_k": 7.050012126059865,
+        "thermal_screen": "screened"
+      },
+      {
+        "balance_w": 1.005379390850436e-08,
+        "dc": [
+          {
+            "drops_mv": {
+              "NSS": 1.630540028247578,
+              "VBAT": 1.623184629462245,
+              "VDD": 1.9909953536457974,
+              "VDDA": 1.2026073661234684,
+              "VDDUSB": 1.8386187089383073,
+              "VIN": 8.762267209134924,
+              "VREF+": 1.1558451542347934
+            },
+            "factor": 4,
+            "minimum_margin_mv": 64.0090046463542,
+            "worst": "VDD"
+          }
+        ],
+        "hotspot": [
+          [
+            47250,
+            29250
+          ],
+          1,
+          99.15083909724149
+        ],
+        "iterations": 7,
+        "junction_unknown": true,
+        "kind": "absolute_limit_only",
+        "per_output_ma": null,
+        "reference_only_dbv_rise_k": {
+          "evm": 14.688377162098224,
+          "jedec": 33.675436132548604
+        },
+        "regulator_w": 0.1457180274017681,
+        "removed_w": 0,
+        "rise_k": 54.15083909724148,
+        "thermal_margin_k": -24.15083909724148,
+        "thermal_screen": "limit_exceeded"
+      }
+    ],
+    "engine_sha256": "0a2083dc1587de5c9d55ec32fcd049affc8b696dca6720d3722e1c9e66f2d277",
+    "loads": [
+      {
+        "ball": "U1.C12",
+        "pin": "JG2.7",
+        "port": "PA11",
+        "return_pin": "JG2.9",
+        "signal": "GPIO15",
+        "vdd": "U1.C11"
+      },
+      {
+        "ball": "U1.B12",
+        "pin": "JG2.8",
+        "port": "PA12",
+        "return_pin": "JG2.9",
+        "signal": "GPIO16",
+        "vdd": "U1.C11"
+      }
+    ],
+    "no_qualification": true,
+    "results_for_this_copper_only": true
+  },
+  "pins": [
+    {
+      "ball": "U1.C12",
+      "pin": "JG2.7",
+      "port": "PA11",
+      "return_pin": "JG2.9",
+      "signal": "GPIO15",
+      "vdd": "U1.C11"
+    },
+    {
+      "ball": "U1.B12",
+      "pin": "JG2.8",
+      "port": "PA12",
+      "return_pin": "JG2.9",
+      "signal": "GPIO16",
+      "vdd": "U1.C11"
+    }
+  ],
+  "power": {
+    "power_domains": {
+      "branches": 35,
+      "feed_pins": 18,
+      "source_a": 0.04781220675257217,
+      "usb_assumed_a": 0,
+      "verified_conditions_only": true
+    },
+    "sensitivity_domains": {
+      "branches": 42,
+      "feed_pins": 18,
+      "source_a": 0.07281220675257218,
+      "usb_assumed_a": 0.025,
+      "verified_conditions_only": true
+    }
+  },
+  "production": false,
+  "qualified": false,
+  "remaining": [
+    "Static DC under declared excitation and return bounds only. No operating guarantee across loads.",
+    "Absolute USB sensitivity is separate from the assumed GPIO load. Actual idle and dynamic currents unknown.",
+    "No guaranteed VCAP ESR over operating range or effective bypass C under bias.",
+    "Power-up ordering, regulator dynamics, return paths, clocks at pins and thermal contact remain open.",
+    "Fixture geometry only. VCAP ports are for open passive review. Actual probing is not validated.",
+    "The mask + etch sensitivity exceeds the drawing example by 1 um. Rounded stencil corners, placement tolerance and real process capability unresolved.",
+    "No purchase, manufacturing, testing, physical articles or production authorization."
+  ],
+  "review": "MATCH",
+  "revised_sha256": "f7c18228d5ad82625fe79e44b1ebb57519a61f4dd0be5281b59580eea3a703a1",
+  "revision": {
+    "additional_courtyard_span_um": [
+      0,
+      50
+    ],
+    "board_keys": [
+      "ad205f7ba5d972b8d0b17b0fb0c3a50e9b5236eece0c55bc3fda54c4d0d7d64e",
+      "942703f714b86d2bd58a18806346e424d1d091a68493ce4949d6b8cda879fb6e"
+    ],
+    "cold_routes_equal": true,
+    "history": {
+      "1": [
+        [
+          "VIN",
+          {
+            "mask": [
+              1170,
+              670
+            ],
+            "paste": [
+              1080,
+              580
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              1100,
+              600
+            ],
+            "smd": false
+          }
+        ],
+        [
+          "IN",
+          {
+            "mask": [
+              1200,
+              700
+            ],
+            "paste": [
+              1100,
+              600
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              1100,
+              600
+            ],
+            "smd": false
+          }
+        ]
+      ],
+      "2": [
+        [
+          "GND",
+          {
+            "mask": [
+              1170,
+              670
+            ],
+            "paste": [
+              1080,
+              580
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              1100,
+              600
+            ],
+            "smd": false
+          }
+        ],
+        [
+          "GND",
+          {
+            "mask": [
+              1200,
+              700
+            ],
+            "paste": [
+              1100,
+              600
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              1100,
+              600
+            ],
+            "smd": false
+          }
+        ]
+      ],
+      "3": [
+        [
+          "EN",
+          {
+            "mask": [
+              1170,
+              670
+            ],
+            "paste": [
+              1080,
+              580
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              1100,
+              600
+            ],
+            "smd": false
+          }
+        ],
+        [
+          "EN",
+          {
+            "mask": [
+              1200,
+              700
+            ],
+            "paste": [
+              1100,
+              600
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              1100,
+              600
+            ],
+            "smd": false
+          }
+        ]
+      ],
+      "4": [
+        [
+          "NC",
+          {
+            "mask": [
+              1170,
+              670
+            ],
+            "paste": [
+              1080,
+              580
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              1100,
+              600
+            ],
+            "smd": false
+          }
+        ],
+        [
+          "NC",
+          {
+            "mask": [
+              1200,
+              700
+            ],
+            "paste": [
+              1100,
+              600
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              1100,
+              600
+            ],
+            "smd": false
+          }
+        ]
+      ],
+      "5": [
+        [
+          "V33",
+          {
+            "mask": [
+              1170,
+              670
+            ],
+            "paste": [
+              1080,
+              580
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              1100,
+              600
+            ],
+            "smd": false
+          }
+        ],
+        [
+          "OUT",
+          {
+            "mask": [
+              1200,
+              700
+            ],
+            "paste": [
+              1100,
+              600
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              1100,
+              600
+            ],
+            "smd": false
+          }
+        ]
+      ],
+      "package": [
+        [
+          "DBV5",
+          [
+            3100,
+            3100
+          ]
+        ],
+        [
+          "DBV0005A",
+          [
+            3000,
+            3050
+          ]
+        ]
+      ]
+    },
+    "mpn": "TLV75533PDBVR",
+    "package_sha256": "cd924270e5af8bb9b57e6bfe7e83cd7db2f2f0e524377e71ad714de4bd75d0f5",
+    "part": "UR",
+    "previous": "DBV5",
+    "revision": "DBV0005A-01",
+    "route_changes": false
+  },
+  "signals": {
+    "headroom_to_spi_master_limits_hz": [
+      29200000.0,
+      4200000.0
+    ],
+    "hsi_sensitivity_hz": [
+      19200000.0,
+      20800000.0
+    ],
+    "ideal_half_ns": 24.03846153846154,
+    "margin_to_20mhz_at_low_hz": -800000.0,
+    "master_input_hold_min_ns": 5,
+    "master_valid_max_ns": 3,
+    "missing": [
+      "HSI with active PLL and actual voltage range",
+      "Peripherals, load, clock accuracy and baud rate",
+      "Clock duty, cable and header delay, reflections, hold and setup at both endpoints."
+    ],
+    "nominal_hz": [
+      20000000.0,
+      20000000.0
+    ],
+    "proof": "Nominal divider only. Low-side sensitivity misses 20 MHz if interpreted as a minimum.",
+    "reference_load_pf": 30,
+    "roundtrip_window_ns_if_50pct": 21.53846153846154,
+    "source": "HSI",
+    "spi_geometry": {
+      "intervening_plane_segments": 17,
+      "nonadjacent_segments": 35,
+      "projection_interruptions": 63,
+      "returns_beyond_1500_um": 14
+    },
+    "swd_and_uart": "pin coverage only"
+  },
+  "source_review": {
+    "pin_count": 144,
+    "scope": "Documented nominal geometry and order code only. No lot traceability, rating extension or stock claim.",
+    "sources": {
+      "gpio_xml": "declared_public_source",
+      "kemet": "declared_public_source",
+      "mcu": "declared_public_source",
+      "mcu_xml": "declared_public_source",
+      "regulator": "declared_public_source",
+      "resistor": "declared_public_source",
+      "tdk_ecm": "declared_public_source",
+      "tsm_catalog": "declared_public_source",
+      "tsm_land": "declared_public_source"
+    },
+    "tdk": {
+      "C2012X7R1C225K125AB": {
+        "dc_bias_min_uf": null,
+        "guaranteed_esr_max_ohm": null,
+        "model_r1_ohm": 0.0049,
+        "no_bias_temperature_tolerance_sensitivity_uf": 1.683,
+        "nominal_uf": 2.2,
+        "simple_series_resonance_hz": 4897654.810478062
+      },
+      "C2012X7R1E105K125AB": {
+        "dc_bias_min_uf": null,
+        "guaranteed_esr_max_ohm": null,
+        "model_r1_ohm": 0.0073,
+        "no_bias_temperature_tolerance_sensitivity_uf": 0.765,
+        "nominal_uf": 1.0,
+        "simple_series_resonance_hz": 7264396.039156841
+      },
+      "C2012X7R1E475K125AB": {
+        "dc_bias_min_uf": null,
+        "guaranteed_esr_max_ohm": null,
+        "model_r1_ohm": 0.0028,
+        "no_bias_temperature_tolerance_sensitivity_uf": 3.5955000000000004,
+        "nominal_uf": 4.7,
+        "simple_series_resonance_hz": 3350816.026801804
+      }
+    }
+  }
+}

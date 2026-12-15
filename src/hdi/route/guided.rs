@@ -600,6 +600,8 @@ pub(super) fn solve(
     let mut wins = 0;
     for round in 1..=if mode == "single" {
         0
+    } else if mode == "lead" {
+        1
     } else if a.quality {
         7
     } else {

@@ -4,6 +4,9 @@ use super::*;
 
 impl<'a> View<'a> {
     pub(super) fn new(card: &'a Card, lib: &Value) -> Res<Self> {
+        Self::bind(card, lib, false)
+    }
+    pub(super) fn bind(card: &'a Card, lib: &Value, discover: bool) -> Res<Self> {
         let src = &card.design;
         let sol = &src["solution"];
         let board = Board::compile(parse(&sol["board"])?, lib)?;
@@ -52,19 +55,20 @@ impl<'a> View<'a> {
         )?;
         let mut ports = Map::new();
         require(
-            (1..=12).contains(&card.ports.len())
-                && card.ports.iter().enumerate().all(|(i, p)| {
-                    id(&p.id)
-                        && matches!(p.role.as_str(), "controller" | "device")
-                        && p.rate_hz[0] > 0
-                        && p.rate_hz[0] <= p.rate_hz[1]
-                        && p.rate_hz[1] <= 50000000
-                        && (1..=8).contains(&p.signals.len())
-                        && p.signals
-                            .values()
-                            .all(|opts| (1..=12).contains(&opts.len()))
-                        && ports.insert(p.id.clone(), i).is_none()
-                }),
+            (discover && card.ports.is_empty())
+                || (1..=12).contains(&card.ports.len())
+                    && card.ports.iter().enumerate().all(|(i, p)| {
+                        id(&p.id)
+                            && matches!(p.role.as_str(), "controller" | "device")
+                            && p.rate_hz[0] > 0
+                            && p.rate_hz[0] <= p.rate_hz[1]
+                            && p.rate_hz[1] <= 50000000
+                            && (1..=8).contains(&p.signals.len())
+                            && p.signals
+                                .values()
+                                .all(|opts| (1..=12).contains(&opts.len()))
+                            && ports.insert(p.id.clone(), i).is_none()
+                    }),
             "invalid board ports",
         )?;
         let mut v = Self {
@@ -273,7 +277,13 @@ impl<'a> View<'a> {
 
     // Walk a direct connection or one known series resistor. Account for
     // bias resistors on either side. Unknown loads and branches are rejected.
-    fn endpoint(&self, inv: &Inventory, port: &Port, signal: &str, pin: &str) -> Res<Terminal> {
+    pub(super) fn endpoint(
+        &self,
+        inv: &Inventory,
+        port: &Port,
+        signal: &str,
+        pin: &str,
+    ) -> Res<Terminal> {
         let mut summary = self.jack(inv, pin)?;
         let pad = self.pin(pin)?;
         let jack = self.part(pin)?.id.clone();

@@ -1,6 +1,6 @@
 //! AF assignment, decoupling and unconstrained origin placement for BGA boards.
 use super::*;
-use assembly::{Assembly, Assignment, Book, mapped_parts, number, port, text, verify_ports};
+use assembly::{Assembly, Assignment, Book, number, port, text, verify_ports};
 mod io;
 mod power;
 mod spi;
@@ -29,6 +29,8 @@ struct Request {
     detail: bool,
     #[serde(default)]
     bottom_bypass: bool,
+    #[serde(default)]
+    package_revisions: Map<String, String>,
 }
 fn requirements(r: &Request, b: &Book) -> V {
     let m = &b.interfaces["mcu"];
@@ -280,9 +282,12 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     let high = power::conditions(&r, &b, &review, true)?;
     let w = io::compile(&b)?;
     let (mut a, near, caps) = build(&b, &w)?;
-    a.parts = mapped_parts(&a, &lib)?;
+    a.parts = revision::apply(&a, &lib, &r.package_revisions)?;
     let mut ans = json!({"ok":stage=="netlist","stage":stage,"parts":a.parts.len(),"nets":a.nets.len(),"selected":review,
  "qualified":false,"measured":false,"acceptance":"unknown"});
+    if !r.package_revisions.is_empty() {
+        ans["package_revisions"] = json!(r.package_revisions);
+    }
     if r.detail {
         ans["schematic"] = json!({"nets":a.nets,"bom":a.bom,"nc":a.nc});
         ans["mux"] = json!(w.evidence);

@@ -626,6 +626,7 @@ pub(super) fn execute(q: &Value, b: Board, lib: &Value, out: Option<&Path>) -> V
         matches!(
             mode,
             "power"
+                | "bridge"
                 | "mixed"
                 | "bus"
                 | "frame"
@@ -641,6 +642,10 @@ pub(super) fn execute(q: &Value, b: Board, lib: &Value, out: Option<&Path>) -> V
         "use solver=power for declared power widths",
     )?;
     let engine = |b: &Board, r: &[Run], d: &Set<String>| {
+        if mode == "bridge" {
+            require(r.is_empty() && d.is_empty(), "bridge needs clean copper")?;
+            return stitch::bridge::solve(b, q);
+        }
         if mode == "power" {
             require(q["op"] == "solve", "power requires solve")?;
             return endpoints::power::solve(b, q);

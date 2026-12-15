@@ -1,0 +1,13 @@
+{
+  "op": "hardware_brief",
+  "size_mm": [
+    80,
+    60
+  ],
+  "layers": 8,
+  "text": "5 V ±5% 输入，至少 144 球、球距 ≤0.8 mm 的 MCU，片上存储 ≥256 KiB，SWD、16 路 GPIO、两路 SPI 各 20 MHz、两路 UART 同时使用。每个电源域独立去耦，最坏各域静态压降不超过标称 2%。",
+  "stage": "review",
+  "package_revisions": {
+    "TLV75533PDBVR": "DBV0005A-01"
+  }
+}
