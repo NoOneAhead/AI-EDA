@@ -1,0 +1,45 @@
+{
+  "op": "passive_design",
+  "width": "28mm",
+  "height": "19mm",
+  "layers": 2,
+  "source_peak_v": 3.3,
+  "source_ohm": 50,
+  "load_ohm": 1000000,
+  "pool": [
+    {
+      "package": "R0805",
+      "value": "1k"
+    },
+    {
+      "package": "R0805",
+      "value": "10k"
+    },
+    {
+      "package": "C0805",
+      "value": "100n"
+    },
+    {
+      "package": "C0805",
+      "value": "1n"
+    }
+  ],
+  "targets": [
+    {
+      "hz": 100,
+      "min_gain": 0.9,
+      "max_gain": 1.03
+    },
+    {
+      "hz": 100000,
+      "min_gain": 0,
+      "max_gain": 0.05
+    }
+  ],
+  "max_parts": 3,
+  "keep": 6,
+  "pcb": {
+    "max_vias": 2,
+    "max_length_um": 80000
+  }
+}

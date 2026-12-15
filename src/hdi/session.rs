@@ -47,29 +47,37 @@ pub struct Session {
     pulse: crate::physics::copper::pulse::Live,
 }
 pub(super) fn digest(v: &Value) -> String {
-    hash(&json!([v["key"], v["routes"]]).to_string())
+    // Serialize borrowed values with exactly the historical revision encoding.
+    hash(&serde_json::to_string(&[&v["key"], &v["routes"]]).unwrap())
 }
-pub(super) fn compact(mut v: Value, detail: bool) -> Value {
-    if !detail {
-        for k in [
-            "board",
-            "diagnostic",
-            "pins",
-            "reports",
-            "routes",
-            "physics",
-            "errors",
-        ] {
-            v.as_object_mut().unwrap().remove(k);
-        }
-        if let Some(a) = v["open"].as_array_mut() {
-            a.truncate(8)
-        }
-        if let Some(a) = v["change"]["nets"].as_array_mut() {
-            a.truncate(8)
+// Summaries borrow the stored candidate. Never duplicate spatial data just to
+// discard it immediately, and never truncate a retained session or undo state.
+pub(super) fn compact(v: &Value, detail: bool) -> Value {
+    if detail {
+        return v.clone();
+    }
+    let mut summary = serde_json::Map::new();
+    for (key, field) in v.as_object().unwrap() {
+        match key.as_str() {
+            "board" | "diagnostic" | "pins" | "reports" | "routes" | "physics" | "errors" => {
+                continue;
+            }
+            "open" if field.is_array() => {
+                summary.insert(
+                    key.clone(),
+                    Value::Array(field.as_array().unwrap().iter().take(8).cloned().collect()),
+                );
+            }
+            _ => {
+                summary.insert(key.clone(), field.clone());
+            }
         }
     }
-    v
+    let mut answer = Value::Object(summary);
+    if let Some(a) = answer["change"]["nets"].as_array_mut() {
+        a.truncate(8)
+    }
+    answer
 }
 fn hit(r: &Run, l: usize, s: Shape, w: i32) -> bool {
     r.lines
@@ -174,7 +182,7 @@ pub(super) fn patch(q: &Value, old: &Value, out: Option<&Path>) -> V {
     }
     let next = Board::compile(d, &lib)?;
     let mut w = World::new(&next)?;
-    let mut keep = vec![];
+    let mut keep = Vec::with_capacity(seed.len());
     for r in &seed {
         if dirty.contains(&r.net) {
             continue;
@@ -205,10 +213,22 @@ pub(super) fn patch(q: &Value, old: &Value, out: Option<&Path>) -> V {
     }
     let mut v = route::execute(&cmd, next, &lib, out)?;
     let runs: Vec<Run> = parse(&v["routes"])?;
+    // One verified run per net. Exact equality still covers all copper and probes.
+    let index = |runs: &[Run]| {
+        runs.iter()
+            .enumerate()
+            .map(|(i, r)| (r.net.clone(), i))
+            .collect::<Map<_, _>>()
+    };
+    let before = index(&seed);
+    let after = index(&runs);
     let changed: Vec<_> = seed
         .iter()
-        .filter(|r| !runs.contains(r))
-        .chain(runs.iter().filter(|r| !seed.contains(r)))
+        .filter(|r| after.get(&r.net).is_none_or(|&i| runs[i] != **r))
+        .chain(
+            runs.iter()
+                .filter(|r| before.get(&r.net).is_none_or(|&i| seed[i] != **r)),
+        )
         .collect();
     let nets = changed.iter().map(|r| &r.net).collect::<Set<_>>();
     let layers = changed
@@ -241,7 +261,7 @@ impl Session {
                 let v = self.head.as_ref().ok_or("no board")?;
                 require(q["revision"] == v["revision"], "revision")?;
                 self.head = Some(self.undo.take().ok_or("no undo")?);
-                return Ok(compact(self.head.clone().unwrap(), detail));
+                return Ok(compact(self.head.as_ref().unwrap(), detail));
             }
             Some("peek") => {
                 let v = self.head.as_ref().ok_or("no board")?;
@@ -250,17 +270,42 @@ impl Session {
                         json!({"revision":v["revision"],"net":k,"evidence":v["diagnostic"]["net"][k],"route":if detail{v["routes"].as_array().and_then(|r|r.iter().find(|m|m["net"]==k))}else{None}}),
                     );
                 }
-                return Ok(compact(v.clone(), detail));
+                return Ok(compact(v, detail));
             }
             _ => return query(q, None),
         };
-        candidate["revision"] = json!(digest(&candidate));
         let commit = q["preview"] != true && (candidate["ok"] == true || q["op"] == "begin");
         candidate["committed"] = json!(commit);
-        let result = compact(candidate.clone(), detail);
+        if !commit && detail {
+            return Ok(candidate);
+        }
+        let result = compact(&candidate, detail);
         if commit {
             self.undo = self.head.replace(candidate)
         }
         Ok(result)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn compact_does_not_touch_retained_copper() {
+        let m = (0..17).collect::<Vec<_>>();
+        let state = json!({"key":"test","open":m,"routes":[{"net":"x"}],
+            "change":{"nets":m,"count":17},"physics":[1],"pins":[2],"board":{"grid":100}});
+        let key = hash(&json!([state["key"], state["routes"]]).to_string());
+        let short = compact(&state, false);
+        assert_eq!(
+            short,
+            json!({"key":"test","open":m[..8].to_vec(),
+                                 "change":{"nets":m[..8].to_vec(),"count":17}})
+        );
+        assert_eq!(digest(&state), key);
+        assert_eq!(state["change"]["nets"], json!(m));
+        assert_eq!(state["open"], json!(m));
+        assert_eq!(compact(&state, true), state);
     }
 }
