@@ -1,0 +1,421 @@
+{
+  "schema": "ThermalParts/1",
+  "review": "Offline parts for conditional power and thermal comparisons. No release or hardware qualification.",
+  "axes": "top_view_x_right_y_up",
+  "units": "um",
+  "parts": {
+    "ADS7866IDBVR": {
+      "maker": "Texas Instruments",
+      "origin": "center",
+      "package": "DBV0006A",
+      "body_um": [
+        3000,
+        3050
+      ],
+      "body_max_um": [
+        3000,
+        3050
+      ],
+      "height_um": 1450,
+      "body_basis": "maximum",
+      "height_basis": "maximum",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "functions": [
+        "REF/VDD",
+        "GND",
+        "VIN",
+        "SCLK",
+        "SDO",
+        "CS_N"
+      ],
+      "roles": [
+        "power_in",
+        "ground_in",
+        "input",
+        "input",
+        "io",
+        "input"
+      ],
+      "pads_um": [
+        [
+          -1300,
+          950,
+          1100,
+          600
+        ],
+        [
+          -1300,
+          0,
+          1100,
+          600
+        ],
+        [
+          -1300,
+          -950,
+          1100,
+          600
+        ],
+        [
+          1300,
+          -950,
+          1100,
+          600
+        ],
+        [
+          1300,
+          0,
+          1100,
+          600
+        ],
+        [
+          1300,
+          950,
+          1100,
+          600
+        ]
+      ],
+      "npth_um": [],
+      "geometry": "lands(-1300 950 1100 600,-1300 0 1100 600,-1300 -950 1100 600,1300 -950 1100 600,1300 0 1100 600,1300 950 1100 600)",
+      "pad_corner_nominal_um": 50,
+      "mask_clearance_um": 50,
+      "mask_clearance_max_um": 70,
+      "source": "https://www.ti.com/lit/ds/symlink/ads7866.pdf",
+      "source_sha256": "e08fd243b67ff6fc95b17e4e141e186c18b47c23ebdfdbf79a707960a5a6b89f",
+      "locator": "SLAS465 pp.2-4,9-10,17-21, orderable addendum p22, DBV0006A 4214840/G pp26-28.",
+      "geometry_scope": "TI example DBV land and stencil, 125 um stencil. R50 corners represented as rectangles. Body includes leads, excludes mold flash up to 250 um per side.",
+      "parameters": {
+        "bits": 12,
+        "serial": "tristate_output",
+        "reference": "VDD",
+        "track_cap_pf_typ": 12,
+        "hold_cap_pf_typ": 4,
+        "bypass_nf": 100,
+        "leading_zeros": 4,
+        "autopowerdown": true,
+        "input_parasitic_pf_typ": 4
+      },
+      "limits": {
+        "voltage_v": [
+          1.2,
+          3.6
+        ],
+        "model_voltage_v": [
+          2.5,
+          3.6
+        ],
+        "ambient_c": [
+          -40,
+          85
+        ],
+        "tue_lsb": 3.5,
+        "inl_lsb": 1.5,
+        "offset_lsb": 3,
+        "gain_lsb": 2,
+        "input_leak_ua": 1,
+        "cs_leak_na_typ": 1000,
+        "cs_leak_ua_max": null,
+        "sclk_leak_ua": 1,
+        "sdata_off_leak_ua": 1,
+        "sdata_off_cap_pf": 10,
+        "digital_input_cap_pf": 10,
+        "vil_max_v_at_3v": 0.8,
+        "vih_min_v_at_3v": 2,
+        "voh_below_vdd_at_200ua": 0.2,
+        "vol_max_v_at_200ua": 0.2,
+        "duty_pct": [
+          40,
+          60
+        ],
+        "v_digital_max_v": 3.6
+      },
+      "current": [
+        {
+          "vdd_v": 3.6,
+          "sclk_hz": 3400000,
+          "sps": 200000,
+          "typ_ua": 385,
+          "max_ua": 500
+        },
+        {
+          "vdd_v": 3.6,
+          "sclk_hz": 3400000,
+          "sps": 20000,
+          "typ_ua": 39,
+          "max_ua": null
+        },
+        {
+          "vdd_v": 3.0,
+          "sclk_hz": 3400000,
+          "sps": 20000,
+          "typ_ua": 35,
+          "max_ua": null
+        }
+      ],
+      "scope": "Reference and supply are tied. ADC VIN 0..VDD, 12 pF typical. Figure 28 impedance is typical at 1.6 V, 27 C. Drive and kickback at 3.3 V unverified. Input RC ahead of buffer does not replace recommended ADC-pin RC. TUE includes gain and offset at 200 kSPS and 3.4 MHz. CS leakage only typical. Undriven SDO, inactive device and host must share the 200 uA load and 50 pF timing budget. IQ test at rail inputs only. No guaranteed maximum for 20 kSPS at 3.3 V."
+    },
+    "TPS62172DSGR": {
+      "maker": "Texas Instruments",
+      "origin": "center",
+      "package": "DSG0008A",
+      "body_um": [
+        2100,
+        2100
+      ],
+      "body_max_um": [
+        2100,
+        2100
+      ],
+      "height_um": 800,
+      "body_basis": "maximum",
+      "height_basis": "maximum",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "functions": [
+        "PGND",
+        "VIN",
+        "EN",
+        "AGND",
+        "FB",
+        "VOS",
+        "SW",
+        "PG",
+        "EP"
+      ],
+      "roles": [
+        "ground_in",
+        "power_in",
+        "input",
+        "ground_in",
+        "input",
+        "input",
+        "output",
+        "output",
+        "ground_in"
+      ],
+      "pads_um": [
+        [
+          -950,
+          750,
+          500,
+          250
+        ],
+        [
+          -950,
+          250,
+          500,
+          250
+        ],
+        [
+          -950,
+          -250,
+          500,
+          250
+        ],
+        [
+          -950,
+          -750,
+          500,
+          250
+        ],
+        [
+          950,
+          -750,
+          500,
+          250
+        ],
+        [
+          950,
+          -250,
+          500,
+          250
+        ],
+        [
+          950,
+          250,
+          500,
+          250
+        ],
+        [
+          950,
+          750,
+          500,
+          250
+        ],
+        [
+          0,
+          0,
+          900,
+          1600
+        ]
+      ],
+      "npth_um": [],
+      "geometry": "lands(-950 750 500 250,-950 250 500 250,-950 -250 500 250,-950 -750 500 250,950 -750 500 250,950 -250 500 250,950 250 500 250,950 750 500 250,0 0 900 1600)",
+      "pad_corner_nominal_um": 50,
+      "mask_clearance_um": 50,
+      "mask_clearance_max_um": 70,
+      "source": "https://www.ti.com/lit/ds/symlink/tps62172.pdf",
+      "source_sha256": "8cb209c1347d758a96b072e260e6005607f12743be7735a1d1d8b58733fac6c6",
+      "locator": "SLVSAT8E pp.1,3-5,9-10,12-16,25-26, orderable addendum p29. DSG0008A 4218900/E pp34-36.",
+      "geometry_scope": "TI example land and 125 um stencil. R50 corners represented as rectangles. EP requires solder and AGND. Optional vias omitted.",
+      "composite": {
+        "9": {
+          "extra_copper_um": [],
+          "paste_windows_um": [
+            [
+              0,
+              -450,
+              900,
+              700
+            ],
+            [
+              0,
+              450,
+              900,
+              700
+            ]
+          ]
+        }
+      },
+      "parameters": {
+        "output_v": 3.3,
+        "frequency_hz_typ": 2250000,
+        "fixed": true,
+        "fb_ground": true,
+        "pg_open_drain": true,
+        "ep_solder": true
+      },
+      "limits": {
+        "voltage_v": [
+          3,
+          17
+        ],
+        "junction_c": [
+          -40,
+          125
+        ],
+        "rated_ma": 500,
+        "en_vih_min_v": 0.9,
+        "en_vil_max_v": 0.3,
+        "iq_no_switch_max_ua": 30,
+        "pwm_initial_pct": [
+          -3,
+          3
+        ],
+        "psm_initial_pct": [
+          -3.5,
+          4
+        ],
+        "pwm_headroom_v": 1,
+        "psm_output_uf": 22,
+        "pwm_line_typ_pct_per_v": 0.02,
+        "pwm_load_typ_pct_per_a": 0.05,
+        "efficiency_min": null,
+        "switching_min_hz": null,
+        "loaded_output_accuracy_pct": null
+      },
+      "scope": "Fixed 3.3 V. FB grounded, PG unused may float, VOS to output capacitor. Join PGND AGND EP at the pad. Keep SW away from VOS. Initial accuracy excludes line/load variation. IQ limit excludes switching. For low VIN and full load 3.3 uH recommended. No guaranteed minimum efficiency or 5 V switching resistance maxima."
+    }
+  },
+  "interfaces": {
+    "imports": {
+      "analog": [
+        "C0805C104K5RACTU"
+      ],
+      "ddr": [
+        "74437324022",
+        "CGA4J1X5R1C106K125AC",
+        "C2012X5R1A226M125AB"
+      ]
+    },
+    "adc": {
+      "mpn": "ADS7866IDBVR",
+      "bypass_mpn": "C0805C104K5RACTU",
+      "pin_map": {
+        "vdd": 1,
+        "sdata": 5,
+        "cs_n": 6,
+        "mandatory_nc": [],
+        "sclk": 4,
+        "gnd": 2,
+        "vin": 3
+      },
+      "bits": 12,
+      "min_sclk_hz": 150000,
+      "max_sclk_hz": 3400000,
+      "max_sps": 200000,
+      "frame_clocks": 16,
+      "release_max_ns": 60,
+      "quiet_min_ns": 10,
+      "setup_min_ns": 55,
+      "enable_max_ns": 55,
+      "access_max_ns": 140,
+      "hold_min_ns": 10,
+      "iq_test_ma": 0.5,
+      "t_cycle_max_ns": 6700,
+      "acquisition_min_ns": 643,
+      "conversion_min_ns": 3824,
+      "hold_eoc_min_ns": 7,
+      "cs_high_min_ns": 10,
+      "sdata_load_pf_test": 50,
+      "edge_ns_test": 5,
+      "iq_test_v": 3.6,
+      "iq_test_sps": 200000,
+      "iq_test_sclk_hz": 3400000,
+      "iq_target_max_ma": null,
+      "scope": "2.5..3.6 V. Clock lower limit rounded up from T<=6.7 us. CS fall to third clock fall is the sampling interval. Hold through 16 falling clocks. Release specified from EOC, no shortened CS frames. Only one CS active. After VDD settles toggle each CS low then high and discard first conversions. Shared bus startup and host timing unverified. 0.5 mA is a stress case outside the published current test point."
+    },
+    "buck": {
+      "mpn": "TPS62172DSGR",
+      "inductor": "74437324022",
+      "input_bypass_mpn": "CGA4J1X5R1C106K125AC",
+      "output_bypass_mpn": "C2012X5R1A226M125AB",
+      "pin_map": {
+        "pgnd": 1,
+        "input": 2,
+        "enable": 3,
+        "agnd": 4,
+        "fb": 5,
+        "vos": 6,
+        "sw": 7,
+        "pg": 8,
+        "ep": 9
+      },
+      "output_v": 3.3,
+      "rated_ma": 500,
+      "input_v": [
+        3,
+        17
+      ],
+      "pwm_initial_pct": [
+        -3,
+        3
+      ],
+      "psm_initial_pct": [
+        -3.5,
+        4
+      ],
+      "inductor_uh": 2.2,
+      "input_uf": 10,
+      "output_uf": 22,
+      "frequency_hz_typ": 2250000,
+      "efficiency_min": null,
+      "scope": "Table 2 standard 2.2 uH and 22 uF nominal pair assumes typical +/-20 percent including bias and saturation. Effective L/C, peak current, actual PSM ripple, hot DCR, star-ground geometry and step response need separate review. Count total conversion loss once including L and C. No guaranteed 5 V efficiency."
+    }
+  }
+}

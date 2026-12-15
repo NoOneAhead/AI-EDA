@@ -5,6 +5,7 @@ mod clauses;
 mod power;
 #[cfg(test)]
 mod tests;
+mod thermal;
 mod units;
 
 const POLICY: &str = include_str!("../../library/brief/screen.json");
@@ -23,6 +24,8 @@ struct Brief {
     can_ma: Option<f64>,
     rs485_ma: Option<f64>,
     portfolio: Option<Value>,
+    #[serde(default)]
+    link_optimize: bool,
 }
 
 fn fields(v: &Value, required: &str, flags: &str) -> Res<()> {
@@ -201,7 +204,8 @@ fn compile(r: &Brief) -> Res<(Value, Value, Value)> {
     if r.core_ma.is_some()
         || (op != "usb_uart" && r.baud.is_some())
         || (op != "can485_design" && (r.can_ma.is_some() || r.rs485_ma.is_some()))
-        || (op != "bga_controller" && r.portfolio.is_some())
+        || (!matches!(op, "bga_controller" | "can485_design" | "analog_capture")
+            && r.portfolio.is_some())
     {
         return Err("E_CONFLICT inapplicable options".into());
     }
@@ -265,6 +269,12 @@ fn compile(r: &Brief) -> Res<(Value, Value, Value)> {
             }
         }
     }
+    if let Some(x) = &r.portfolio
+        && op != "bga_controller"
+    {
+        thermal::compile(op, x, &mut v)?;
+        params["portfolio"] = x.clone();
+    }
     v["op"] = json!(op);
     Ok((v, json!({"facts":facts,"clauses":source}), params))
 }
@@ -278,6 +288,28 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         "stage, --out requires review",
     )?;
     let (mut spec, terms, policy) = compile(&req)?;
+    if stage == "design"
+        && matches!(
+            spec["op"].as_str(),
+            Some("can485_design" | "analog_capture")
+        )
+    {
+        require(
+            !req.portfolio
+                .as_ref()
+                .is_some_and(|p| p["spread"].is_object()),
+            "copper exploration needs review stage",
+        )?;
+    }
+    if req.link_optimize {
+        require(
+            out.is_none() && matches!(spec["op"].as_str(), Some("usb_uart" | "ether_controller")),
+            "link_optimize requires a differential review without --out",
+        )?;
+        if spec["op"] == "ether_controller" {
+            spec["link_optimize"] = json!(true);
+        }
+    }
     let mut ans = json!({"ok":true,"stage":stage,"engine":spec["op"],"source_sha256":hash(&q.to_string()),
         "policy_sha256":hash(POLICY),"spec_sha256":hash(&spec.to_string()),"acceptance":"unknown",
         "qualified":false,"measured":false,"production":false,
@@ -289,7 +321,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     }
     if stage != "compile" {
         spec["detail"] = json!(true);
-        let d = match spec["op"].as_str() {
+        let mut d = match spec["op"].as_str() {
             Some("mcu_brief") => crate::design::mcu_brief::run(&spec, out),
             Some("buck_layout") => buck::run(&spec, out),
             Some("phase_bridge") => phase::run(&spec),
@@ -302,6 +334,11 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             _ => Err("E_UNSUPPORTED target".into()),
         }?;
         ans["ok"] = json!(d["ok"] == true);
+        if req.link_optimize && spec["op"] == "usb_uart" && d["routed"] == true {
+            d["optimization"] =
+                pair::link::tune::run(&json!({"op":"link_optimize","detail":req.detail,
+                "board":d["board"],"routes":d["result"]["routes"],"link":d["link"]}))?;
+        }
         for k in [
             "status",
             "geometry_ok",
@@ -321,6 +358,15 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             {
                 ans[k] = v.clone()
             }
+        }
+        if let Some(mpn) = d.get("adc_mpn") {
+            ans["adc_mpn"] = mpn.clone();
+            ans["thermal_k"] = d["physical"]["single_pin_rise_k"].clone();
+        }
+        if let Some(converter) = d.get("conversion") {
+            ans["conversion"] = converter.clone();
+            ans["local_pickup"] = json!(d["local_sense"]["branches"].is_array());
+            ans["conditional_screen"] = d["conditional_screen"].clone();
         }
         if spec["op"] == "phase_bridge" {
             ans["ok"] = json!(false);
@@ -364,7 +410,9 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
                 };
                 ans["access"] = json!({"status":"connector_only"});
             }
-        } else if stage == "review" && d["status"] == "no_candidate" {
+        } else if stage == "review"
+            && (d["status"] == "no_candidate" || d["status"] == "no_eligible_converter")
+        {
             ans["holds"] = json!(["no_candidate"]);
             ans["artifact"] = json!({"status":"blocked"});
         } else if stage == "review" && spec["op"] == "mcu_brief" {
@@ -375,8 +423,18 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             ans["electrical"] = d["review"].clone();
             ans["missing"] = d["missing"].clone();
         } else if stage == "review" {
+            let spread = req
+                .portfolio
+                .as_ref()
+                .filter(|_| {
+                    matches!(
+                        spec["op"].as_str(),
+                        Some("can485_design" | "analog_capture")
+                    )
+                })
+                .and_then(|p| p.get("spread").filter(|x| !x.is_null()));
             let review = fabrication::run(
-                &json!({"op":"fabrication_review","repair":true,"design":d,"detail":req.detail}),
+                &json!({"op":"fabrication_review","repair":true,"design":d,"detail":req.detail||spread.is_some()}),
                 out,
             )?;
             ans["ok"] = json!(review["ok"] == true);
@@ -384,8 +442,36 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
                 ans[k] = review[k].clone()
             }
             ans["power"] = json!({"status":review["power"]["status"],"max_rise_k":review["power"]["max_rise_k"]});
+            if let Some(rows) = review["power"]["cases"].as_array() {
+                let peak = rows
+                    .iter()
+                    .filter_map(|r| r["rise_k"].as_f64())
+                    .reduce(f64::max);
+                ans["power"] =
+                    json!({"ok":review["power"]["ok"],"max_rise_k":peak,"cases":rows.len()});
+            }
+            if let Some(search) = spread {
+                ans["exploration"] = thermal::explore(search, &d, &review, req.detail)
+                    .unwrap_or_else(|e| json!({"ok":false,"adopted":false,"error":e}));
+            }
             if req.detail {
                 ans["review"] = review
+            }
+        }
+        if req.link_optimize {
+            let opt = &d["optimization"];
+            ans["branch"] = json!({"ok":opt["ok"]==true,"source_ok":opt["source_ok"],
+                "checked":opt["evaluated"],"plan":opt["selected"]["plan"],"adopted":false});
+            if opt["source_ok"] != true {
+                ans["ok"] = json!(false);
+                if !ans["holds"].is_array() {
+                    ans["holds"] = json!([]);
+                }
+                ans["holds"]
+                    .as_array_mut()
+                    .unwrap()
+                    .push(json!("link_margin_or_missing_path"));
+                ans["artifact"] = json!({"status":"blocked"});
             }
         }
         if req.detail {

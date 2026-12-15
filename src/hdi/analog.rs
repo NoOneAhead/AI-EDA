@@ -4,6 +4,7 @@ use super::*;
 use assembly::{
     Assembly, Assignment, Book, mapped_parts, number, pins, port, simplify, text, verify_ports,
 };
+mod converters;
 mod electrical;
 mod physical;
 mod precision;
@@ -32,6 +33,7 @@ struct Request {
     ambient_c: Option<[f64; 2]>,
     sclk_hz: Option<f64>,
     solver: Option<String>,
+    adc_choice: Option<String>,
     stage: Option<String>,
     #[serde(default)]
     detail: bool,
@@ -146,10 +148,12 @@ fn topology(book: &Book, review: &Value) -> Res<Assembly> {
     Ok(a)
 }
 
-fn verify(b: &Board, a: &Assembly) -> Res<()> {
+fn verify(b: &Board, a: &Assembly, adc: &Value) -> Res<()> {
     verify_ports(b, a)?;
     require(
-        b.n() == 2 && b.d.planes.is_empty() && a.nc.len() == 4,
+        b.n() == 2
+            && b.d.planes.is_empty()
+            && a.nc.len() == 2 * parse::<Vec<usize>>(&adc["pin_map"]["mandatory_nc"])?.len(),
         "dual ADC assembly",
     )?;
     for (id, net, role) in [
@@ -160,12 +164,6 @@ fn verify(b: &Board, a: &Assembly) -> Res<()> {
         ("JSPI.3", "SDATA", "input"),
         ("JSPI.2", "SCLK", "output"),
         ("JSPI.6", "VREF", "passive"),
-        ("U1.2", "SDATA", "signal"),
-        ("U2.2", "SDATA", "signal"),
-        ("U1.3", "CS1", "input"),
-        ("U2.3", "CS2", "input"),
-        ("U1.8", "ADC1", "input"),
-        ("U2.8", "ADC2", "input"),
         ("UB.1", "ADC1", "output"),
         ("UB.7", "ADC2", "output"),
     ] {
@@ -175,6 +173,24 @@ fn verify(b: &Board, a: &Assembly) -> Res<()> {
                 .any(|p| p.id == id && p.net == net && p.role == role),
             &format!("ADC port {id}"),
         )?;
+    }
+    for n in 1..=2 {
+        for (function, net, role) in [
+            ("vdd", "VREF".to_owned(), "power"),
+            ("gnd", "GND".to_owned(), "ground"),
+            ("vin", format!("ADC{n}"), "input"),
+            ("sclk", "SCLK".to_owned(), "input"),
+            ("cs_n", format!("CS{n}"), "input"),
+            ("sdata", "SDATA".to_owned(), "signal"),
+        ] {
+            let id = format!("U{n}.{}", parse::<usize>(&adc["pin_map"][function])?);
+            require(
+                b.pins
+                    .iter()
+                    .any(|p| p.id == id && p.net == net && p.role == role),
+                &format!("ADC signal {id}"),
+            )?;
+        }
     }
     Ok(())
 }
@@ -204,7 +220,7 @@ fn strip(Pt(w, h): Pt, vertical: bool, i: i32, n: i32) -> Value {
 
 // Restrict only functional regions and relative distances. No seed placement,
 // hand-routed path, pin nudging or prescribed component centre is supplied.
-fn placement(a: &Assembly, r: &Request, vertical: bool, separate: bool) -> Value {
+fn placement(a: &Assembly, r: &Request, vdd: usize, vertical: bool, separate: bool) -> Value {
     let (input, output, power) = sides(vertical);
     let opts = |edge: &str| edge_options(r.size_um, edge);
     let mut area = json!({});
@@ -223,7 +239,7 @@ fn placement(a: &Assembly, r: &Request, vertical: bool, separate: bool) -> Value
                 area[format!("{prefix}{n}")] = region.clone();
             }
         }
-        near.push(json!([format!("CD{n}.1"), format!("U{n}.1"), 5000]));
+        near.push(json!([format!("CD{n}.1"), format!("U{n}.{vdd}"), 5000]));
         near.push(json!([
             format!("C{n}.1"),
             if n == 1 { "UB.3" } else { "UB.5" },
@@ -241,13 +257,15 @@ fn placement(a: &Assembly, r: &Request, vertical: bool, separate: bool) -> Value
             "edge":{"JPWR":opts(power),"J1":opts(input),"J2":opts(input),"JSPI":opts(output)},"near":near}})
 }
 
+const ROUTE_LIMIT: usize = 350000;
+
 fn solve(
     plan: &Value,
     stage: &str,
     solver: &str,
     lib: &Value,
     a: &Assembly,
-    validate: fn(&Board, &Assembly) -> Res<()>,
+    validate: impl Fn(&Board, &Assembly) -> Res<()>,
 ) -> V {
     let placed = arrange::arrange(plan)?;
     let b = Board::compile(parse(&placed["board"])?, lib)?;
@@ -256,7 +274,7 @@ fn solve(
         return Ok(json!({"ok":true,"placement":placed,"board":placed["board"]}));
     }
     let candidate = route::execute(
-        &json!({"op":"solve","solver":solver,"detail":true,"board_limit":350000}),
+        &json!({"op":"solve","solver":solver,"detail":true,"board_limit":ROUTE_LIMIT}),
         b,
         lib,
         None,
@@ -297,11 +315,15 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             && (out.is_none() || stage == "route"),
         "analog stage, size or layers",
     )?;
-    let book = Book::read("analog", "AnalogParts/1")?;
-    let lib = library()?;
-    let review = electrical::screen(&r, &book)?;
-    let mut a = topology(&book, &review)?;
-    a.parts = mapped_parts(&a, &lib)?;
+    converters::select(&r, stage, solver, out)
+}
+
+fn candidate(r: &Request, stage: &str, solver: &str, lib: &Value, book: &Book, keep: bool) -> V {
+    let review = electrical::screen(r, book)?;
+    let adc = &book.interfaces["adc"];
+    let vdd = parse::<usize>(&adc["pin_map"]["vdd"])?;
+    let mut a = topology(book, &review)?;
+    a.parts = mapped_parts(&a, lib)?;
     let mut answer = json!({"ok":stage=="netlist","status":if stage=="netlist"{"netlist"}else{"no_candidate"},
          "parts":a.parts.len(),"nets":a.nets.len(),"filter":review["filter"]["selected"],"dc":review["dc"],
          "rate_hz":r.rate_hz,"stage":stage,"qualified":false,"measured":false,"acceptance":"unknown",
@@ -312,40 +334,60 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     }
     if stage == "netlist" {
         if r.detail {
-            answer["request"] = placement(&a, &r, false, true);
+            answer["request"] = placement(&a, r, vdd, false, true);
         }
         return Ok(answer);
     }
     let mut logs = vec![];
     let mut best = None;
     let mut count = 0;
-    for (vertical, separate) in [(false, true), (false, false), (true, true), (true, false)] {
-        let plan = placement(&a, &r, vertical, separate);
-        let mut row = json!({"vertical":vertical,"separate":separate});
-        match solve(&plan, stage, solver, &lib, &a, verify) {
-            Err(e) => row["error"] = json!(e),
-            Ok(candidate) => {
-                for k in ["ok", "open", "connected", "failure", "expanded"] {
-                    row[k] = candidate[k].clone();
-                }
-                row["missing"] = candidate["dft"]["missing"].clone();
-                let score = candidate["connected"].as_u64().unwrap_or(0);
-                let done = candidate["ok"] == true;
-                if best.is_none() || score > count || done {
-                    best = Some((plan, candidate));
-                    count = score;
-                }
-                if done {
-                    logs.push(row);
-                    break;
+    // The v0.35 request retains its four original attempts. With explicit
+    // selection, only a spent search may retry on one manufacturing pitch.
+    let mut spent = false;
+    'grid: for coarse in [false, true] {
+        if coarse && (r.adc_choice.is_none() || !spent) {
+            break;
+        }
+        for (vertical, separate) in [(false, true), (false, false), (true, true), (true, false)] {
+            let mut plan = placement(&a, r, vdd, vertical, separate);
+            if coarse {
+                let b = &mut plan["board"];
+                b["grid"] = json!(parse::<i32>(&b["line"])? + parse::<i32>(&b["gap"])?);
+            }
+            let mut row = json!({"vertical":vertical,"separate":separate});
+            if r.adc_choice.is_some() {
+                row["grid_um"] = plan["board"]["grid"].clone();
+            }
+            match solve(&plan, stage, solver, lib, &a, |board, a| {
+                verify(board, a, adc)
+            }) {
+                Err(e) => row["error"] = json!(e),
+                Ok(candidate) => {
+                    for k in ["ok", "open", "connected", "failure", "expanded"] {
+                        row[k] = candidate[k].clone();
+                    }
+                    row["missing"] = candidate["dft"]["missing"].clone();
+                    let score = candidate["connected"].as_u64().unwrap_or(0);
+                    let done = candidate["ok"] == true;
+                    spent |= candidate["expanded"]
+                        .as_u64()
+                        .is_some_and(|n| n >= ROUTE_LIMIT as u64);
+                    if best.is_none() || score > count || done {
+                        best = Some((plan, candidate));
+                        count = score;
+                    }
+                    if done {
+                        logs.push(row);
+                        break 'grid;
+                    }
                 }
             }
+            logs.push(row);
         }
-        logs.push(row);
     }
     if let Some((plan, solution)) = best {
-        let b = Board::compile(parse(&solution["board"])?, &lib)?;
-        verify(&b, &a)?;
+        let b = Board::compile(parse(&solution["board"])?, lib)?;
+        verify(&b, &a, adc)?;
         answer["ok"] = solution["ok"].clone();
         answer["key"] = json!(b.key);
         answer["status"] = json!(if solution["ok"] != true {
@@ -362,7 +404,8 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             answer["vias"] = json!(runs.iter().map(|x| x.vias.len()).sum::<usize>());
             if answer["ok"] == true {
                 require(open.is_empty(), "analog cold opens")?;
-                answer["physical"] = physical::audit(&b, &runs, &review, r.detail)?;
+                answer["physical"] =
+                    physical::audit(&b, &runs, &review, r.detail, &adc["pin_map"])?;
                 answer["geometry_ok"] = json!(true);
                 answer["status"] = json!(if answer["physical"]["all_screens_met"] == true {
                     "review_required"
@@ -370,18 +413,12 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
                     "geometry_only_screen_failed"
                 });
                 answer["ok"] = answer["physical"]["all_screens_met"].clone();
-                if let Some(path) = out
-                    && answer["ok"] == true
-                {
-                    cam::emit(path, &b, &runs)?;
-                    answer["cam"] = json!("geometry_review_only");
-                } else if out.is_some() {
-                    answer["cam"] = json!("blocked");
-                }
             }
         }
         if r.detail {
             answer["request"] = plan;
+        }
+        if r.detail || keep {
             answer["solution"] = solution;
         }
     }

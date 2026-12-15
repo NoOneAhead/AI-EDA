@@ -1,6 +1,8 @@
 //! Dual-bus transceiver carrier with separate logic interfaces and removable
 //! terminators. No implicit external controllers, cable model or isolation.
 use super::*;
+mod converter;
+mod pickup;
 use assembly::{
     Assembly, Assignment, Book, mapped_parts, number, pins, port, simplify, text, verify_ports,
 };
@@ -22,6 +24,9 @@ struct Request {
     detail: bool,
     #[serde(default)]
     screening: Option<Screen>,
+    buck_efficiency: Option<f64>,
+    #[serde(default)]
+    local_pickup: bool,
 }
 
 #[derive(Deserialize)]
@@ -63,21 +68,41 @@ fn validate(r: &Request, book: &Book) -> Res<Value> {
         r.supply_v * (1. - r.input_tolerance),
         r.supply_v * (1. + r.input_tolerance),
     ];
-    let rated: [f64; 2] = parse(&power["input_v"])?;
     let design: [f64; 2] = parse(&power["design_input_v"])?;
-    let rail = number(power, "output_v")?;
-    let e = number(power, "output_tolerance")?;
-    let out = [rail * (1. - e), rail * (1. + e)];
     require(
-        (0.0..1.0).contains(&e)
-            && rail == r.logic_v
-            && vin[0] >= rated[0]
-            && vin[1] <= rated[1]
-            && vin[0] >= design[0]
-            && vin[1] <= design[1]
-            && vin[0] >= out[1] + number(power, "dropout_max_v")?,
-        "LDO rated input, output or headroom",
+        vin[0] >= design[0] && vin[1] <= design[1],
+        "carrier input voltage envelope",
     )?;
+    let mut conversion = Value::Null;
+    let out: [f64; 2] = if let Some(eta) = r.buck_efficiency {
+        require(
+            (0.5..=0.99).contains(&eta) && r.screening.as_ref().is_some_and(|s| s.coupled),
+            "declare converter efficiency and coupled screening conditions",
+        )?;
+        conversion = converter::validate(book, vin, r.logic_v)?;
+        parse(&conversion["initial_v"])?
+    } else {
+        let rated: [f64; 2] = parse(&power["input_v"])?;
+        let rail = number(power, "output_v")?;
+        let e = number(power, "output_tolerance")?;
+        let band = [rail * (1. - e), rail * (1. + e)];
+        require(
+            (0.0..1.0).contains(&e)
+                && rail == r.logic_v
+                && vin[0] >= rated[0]
+                && vin[1] <= rated[1]
+                && vin[0] >= band[1] + number(power, "dropout_max_v")?,
+            "LDO rated input, output or headroom",
+        )?;
+        let capacitor = book.get(text(power, "bypass_mpn")?)?;
+        require(
+            (number(&capacitor.parameters, "c_f")? * 1e6 - number(power, "bypass_uf")?).abs()
+                < 1e-6
+                && number(&capacitor.limits, "rated_v")? >= vin[1],
+            "regulator bypass",
+        )?;
+        band
+    };
     for (name, bps) in [("can", r.can_bps), ("rs485", r.rs485_bps)] {
         let c = &o[name];
         let range: [f64; 2] = parse(&c["voltage_v"])?;
@@ -107,12 +132,6 @@ fn validate(r: &Request, book: &Book) -> Res<Value> {
         )?;
     }
     let term = &o["termination"];
-    let capacitor = book.get(text(power, "bypass_mpn")?)?;
-    require(
-        (number(&capacitor.parameters, "c_f")? * 1e6 - number(power, "bypass_uf")?).abs() < 1e-6
-            && number(&capacitor.limits, "rated_v")? >= vin[1],
-        "regulator bypass",
-    )?;
     let part = book.get(text(term, "resistor")?)?;
     for key in ["r_ohm", "tolerance_pct", "tcr_ppm_per_k"] {
         require(
@@ -160,15 +179,22 @@ fn validate(r: &Request, book: &Book) -> Res<Value> {
         * (1. + number(&pull.parameters, "tolerance_pct")? / 100.);
     let low = 2. * number(rx, "input_leakage_abs_ua")? * 1e-6 * max_pull;
     require(low >= 0.0 && low < vin_low, "direction pull-down")?;
-    Ok(
-        json!({"vin_v":vin,"logic_supply_v":out,"ldo_rated_ma":number(power,"rated_ma")?,
+    let mut review = json!({"vin_v":vin,"logic_supply_v":out,
         "rate_bps":{"can":r.can_bps,"rs485":r.rs485_bps},
         "termination":{"resistor_ohm":range,"states":states,"rated_w_70c":rated_w,"tcr_ppm_per_k":tcr,
             "power_at_supply_bound_w":stress,"scope":"Initial component tolerance only. Header, shunt and copper resistance excluded."},
         "default":{"dir_high":"transmit","dir_low":"receive","power_up":"receive after supply is valid, external control high impedance",
             "dir_leakage_bound_v":low,"vil_max_v":vin_low,"can_tx":"pulled high, recessive when undriven"},
-        "scope":"Nominal ratings and DC bias screen. Shared supply and reference. No isolation, protocol, startup waveform or cable validation."}),
-    )
+        "scope":"Nominal ratings and DC bias screen. Shared supply and reference. No isolation, protocol, startup waveform or cable validation."});
+    if !conversion.is_null() {
+        review["conversion"] = conversion;
+        review["scope"] = json!(
+            "Initial no-load band only. Unverified PSM, line, load, transient and power-stage behaviour."
+        );
+    } else {
+        review["ldo_rated_ma"] = json!(number(power, "rated_ma")?);
+    }
+    Ok(review)
 }
 
 fn topology(book: &Book) -> Res<Assembly> {
@@ -271,26 +297,33 @@ fn topology(book: &Book) -> Res<Assembly> {
             ],
         )?,
     )?;
-    a.add(
-        book,
-        "UP",
-        text(power, "ldo")?,
-        pins(
-            power,
-            &[
-                ("input", "VIN"),
-                ("ground", "GND"),
-                ("enable", "VIN"),
-                ("output", "V33"),
-            ],
-        )?,
-    )?;
+    let switching = cfg.get("buck").is_some();
+    if switching {
+        converter::add(&mut a, book)?;
+    } else {
+        a.add(
+            book,
+            "UP",
+            text(power, "ldo")?,
+            pins(
+                power,
+                &[
+                    ("input", "VIN"),
+                    ("ground", "GND"),
+                    ("enable", "VIN"),
+                    ("output", "V33"),
+                ],
+            )?,
+        )?;
+    }
     let mut add =
         |id: &str, mpn: &str, pins: &[&str]| a.add(book, id, mpn, Assignment::ordered(pins));
     add("CC", text(can, "bypass_mpn")?, &["V33", "GND"])?;
     add("CR", text(bus, "bypass_mpn")?, &["V33", "GND"])?;
-    add("CIN", text(power, "bypass_mpn")?, &["VIN", "GND"])?;
-    add("COUT", text(power, "bypass_mpn")?, &["V33", "GND"])?;
+    if !switching {
+        add("CIN", text(power, "bypass_mpn")?, &["VIN", "GND"])?;
+        add("COUT", text(power, "bypass_mpn")?, &["V33", "GND"])?;
+    }
     add("RPC", text(can, "bias_mpn")?, &["V33", "CAN_TX"])?;
     add("RPR", text(bus, "bias_mpn")?, &["V33", "RS_TX"])?;
     add("RDIR", text(bus, "bias_mpn")?, &["RS_DIR", "GND"])?;
@@ -318,6 +351,14 @@ fn placement(a: &Assembly, r: &Request, columns: bool, spacing: i32) -> Value {
         json!(["CIN.1", "UP.1", 5200]),
         json!(["COUT.1", "UP.5", 5200]),
     ];
+    if r.buck_efficiency.is_some() {
+        near = vec![
+            json!(["CIN.1", "UP.2", 3600]),
+            json!(["COUT.1", "UP.6", 4800]),
+            json!(["LP.1", "UP.7", 4000]),
+            json!(["COUT.1", "LP.2", 4000]),
+        ];
+    }
     let mut distance = vec![];
     let side = if columns {
         ["top", "bottom", "left", "right"]
@@ -377,13 +418,17 @@ fn placement(a: &Assembly, r: &Request, columns: bool, spacing: i32) -> Value {
             }
         }
     }
-    json!({"op":"arrange","placement":{"edge":edge,"near":near,"step":300,"beam":4,"budget":1200000},
+    let mut req = json!({"op":"arrange","placement":{"edge":edge,"near":near,"step":300,"beam":4,"budget":1200000},
         "board":{"size":r.size_um,"grid":100,"line":150,"gap":150,"process":"ML23",
         "through_um":[340,300,600],"min_finished_um":250,"copper":[35,35,35,35],
         "dielectric":[180,1100,180],"planes":{"2":"GND","3":"V33"},"ground":"GND",
         "parts":a.parts,"mounts":a.mounts,"budget":32000,"strategy":"center",
         "rules":{"window":window,"rotation":rotation,"distance":distance,
-        "attract":[["UP","JPWR",8],["RTC","JTC",12],["RTR","JTR",12],["UR","RDIR",6]]}}})
+        "attract":[["UP","JPWR",8],["RTC","JTC",12],["RTR","JTR",12],["UR","RDIR",6]]}}});
+    if r.buck_efficiency.is_some() {
+        req["groups"] = json!([{"owner":"UP","kind":"switching","members":["LP","CIN","COUT"]}]);
+    }
+    req
 }
 
 fn verify(b: &Board, a: &Assembly) -> Res<()> {
@@ -402,7 +447,15 @@ fn verify(b: &Board, a: &Assembly) -> Res<()> {
     for (id, net, role) in [
         ("JPWR.1", "VIN", "source"),
         ("JPWR.2", "GND", "source"),
-        ("UP.5", "V33", "source"),
+        (
+            if a.bom.contains_key("LP") {
+                "LP.2"
+            } else {
+                "UP.5"
+            },
+            "V33",
+            "source",
+        ),
         ("UC.1", "CAN_TX", "signal"),
         ("UC.4", "CAN_RX", "output"),
         ("UR.1", "RS_RX", "output"),
@@ -438,19 +491,39 @@ fn screening(b: &Board, routes: &[Run], r: &Request, s: &Screen, review: &Value)
         "screening conditions",
     )?;
     let current = (s.can_ma + s.rs485_ma) / 1000.;
+    let switching = r.buck_efficiency.is_some();
+    let rated = if switching {
+        number(&review["conversion"]["limits"], "rated_ma")?
+    } else {
+        number(review, "ldo_rated_ma")?
+    };
     require(
-        current <= number(review, "ldo_rated_ma")? / 1000.,
+        current <= rated / 1000.,
         "scenario current exceeds regulator",
     )?;
+    let (supply, return_pin, feed, regloss, input_a) = if let Some(eta) = r.buck_efficiency {
+        let power = current * vhi;
+        (
+            "LP.2",
+            "UP.1",
+            "UP.2",
+            power * (1. / eta - 1.),
+            power / (eta * vin),
+        )
+    } else {
+        (
+            "UP.5",
+            "UP.2",
+            "UP.1",
+            (vin - vlo) * current + vin * s.ldo_iq_ma / 1000.,
+            current + s.ldo_iq_ma / 1000.,
+        )
+    };
     let mut watts = json!({});
     for (name, pin, power) in [
         ("UC", "UC.3", s.can_ma * vhi / 1000.),
         ("UR", "UR.8", s.rs485_ma * vhi / 1000.),
-        (
-            "UP",
-            "UP.5",
-            (vin - vlo) * current + vin * s.ldo_iq_ma / 1000.,
-        ),
+        ("UP", if switching { "UP.9" } else { "UP.5" }, regloss),
     ] {
         let pins: Vec<_> = b
             .pins
@@ -469,14 +542,25 @@ fn screening(b: &Board, routes: &[Run], r: &Request, s: &Screen, review: &Value)
         "watts":watts,
         "loads":[["UC.3","UC.2",s.can_ma/1000.],["UR.8","UR.5",s.rs485_ma/1000.]],
         "basis":"User-declared aggregate loads at transceiver ports. Upper input corner, static LDO loss, prescribed die power. No cable, termination heat, 5 V trace or junction validation."});
+    let mut q = q;
+    if switching {
+        q["basis"] = json!(
+            "Prescribed upper die power and aggregate converter loss assigned to regulator. No efficiency, cable, copper switching loop or junction guarantee."
+        );
+    }
     let a = physics::field(b, routes, &q)?;
-    let recommended = json!({"basis":"Explicit screening case. Shared return, upper input voltage, lower LDO output voltage and prescribed die dissipation. No cable model.",
+    let mut recommended = json!({"basis":"Explicit screening case. Shared return, upper input voltage, lower LDO output voltage and prescribed die dissipation. No cable model.",
         "pitch_um":q["pitch"],"ambient_c":s.ambient_c,"h_w_m2k":s.h_w_m2k,
         "loads":[
-            {"source":["JPWR.1","JPWR.2"],"sink":["UP.1","UP.2"],"voltage_v":vin,"amps":current+s.ldo_iq_ma/1000.},
-            {"source":["UP.5","UP.2"],"sink":["UC.3","UC.2"],"voltage_v":vlo,"amps":s.can_ma/1000.},
-            {"source":["UP.5","UP.2"],"sink":["UR.8","UR.5"],"voltage_v":vlo,"amps":s.rs485_ma/1000.}],
+            {"source":["JPWR.1","JPWR.2"],"sink":[feed,return_pin],"voltage_v":vin,"amps":input_a},
+            {"source":[supply,return_pin],"sink":["UC.3","UC.2"],"voltage_v":vlo,"amps":s.can_ma/1000.},
+            {"source":[supply,return_pin],"sink":["UR.8","UR.5"],"voltage_v":vlo,"amps":s.rs485_ma/1000.}],
         "watts":q["watts"],"max_rise_c":30,"max_drop_fraction":0.03});
+    if switching {
+        recommended["basis"] = json!(
+            "Separate stress bounds. DC ports at regulator input and filter output. Worst die and total conversion heat once. PSM ripple, frequency, hot loop, termination and SOA unverified."
+        );
+    }
     let rise = a["hotspot"][2].as_f64().ok_or("E_FIELD hotspot")? - s.ambient_c;
     let mut drops = Map::<String, f64>::new();
     for row in a["rails"].as_array().ok_or("E_FIELD rails")? {
@@ -494,7 +578,14 @@ fn screening(b: &Board, routes: &[Run], r: &Request, s: &Screen, review: &Value)
 
 pub(super) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
     let r: Request = parse(q)?;
-    let book = Book::read("can485", "Can485Parts/1")?;
+    require(
+        !r.local_pickup || r.buck_efficiency.is_some(),
+        "local pickup requires converter",
+    )?;
+    let mut book = Book::read("can485", "Can485Parts/1")?;
+    if r.buck_efficiency.is_some() {
+        converter::book(&mut book)?;
+    }
     let review = validate(&r, &book)?;
     let mut a = topology(&book)?;
     let lib = library()?;
@@ -504,7 +595,12 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
     let mut count = 0;
     for (columns, space) in [(true, 0), (false, 0), (true, 5000), (false, 5000)] {
         let start = Instant::now();
-        let plan = placement(&a, &r, columns, space);
+        let mut plan = placement(&a, &r, columns, space);
+        if r.buck_efficiency.is_some() {
+            let choke = book.get(text(&book.interfaces["buck"], "inductor")?)?;
+            let keepout: Pt = parse(&choke.parameters["route_keepout_um"])?;
+            plan["board"]["rules"]["routing_keepout"] = json!({"LP":keepout});
+        }
         let mut row = json!({"columns":columns,"reserve_um":space});
         let trial = (|| -> Res<(Value, Value)> {
             let pos = arrange::arrange(&plan)?;
@@ -558,8 +654,26 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
         "TCAN SOIC legacy HDI nominal height 1750um below 1760um upper package bound. Mechanical review required."],
         "rate_bps":review["rate_bps"],"supply":review["logic_supply_v"],"default":review["default"],
         "local_termination_ohm":review["termination"]["resistor_ohm"]});
+    if let Some(eta) = r.buck_efficiency {
+        answer["conversion"] =
+            json!({"efficiency_assumed":eta,"evidence":"sensitivity_only","loaded_accuracy":null});
+    }
     if let Some((plan, pos, sol)) = best {
         let (sol, cleanup) = simplify(sol, &lib)?;
+        let sol = if r.local_pickup && sol["ok"] == true {
+            match pickup::local(&sol, &lib) {
+                Ok(x) => {
+                    answer["local_sense"] = x["local_sense"].clone();
+                    x
+                }
+                Err(e) => {
+                    answer["local_sense"] = json!({"rejected":e});
+                    sol
+                }
+            }
+        } else {
+            sol
+        };
         answer["cleanup"] = cleanup;
         let b = Board::compile(parse(&sol["board"])?, &lib)?;
         let runs: Vec<Run> = parse(&sol["routes"])?;
@@ -601,6 +715,14 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
                     answer["recommended_conditions"] = result["recommended_conditions"].clone();
                     answer["field"] = result;
                 }
+            }
+            if r.buck_efficiency.is_some() {
+                answer["conditional_screen"] = json!(
+                    answer["ok"] == true
+                        && (!r.local_pickup || answer["local_sense"]["branches"].is_array())
+                );
+                answer["ok"] = json!(false);
+                answer["status"] = json!("converter_review_required");
             }
             if answer["ok"] == true
                 && let Some(path) = out
@@ -658,6 +780,24 @@ mod tests {
         assert!(topology(&book).is_err());
     }
 
+    #[test]
+    fn switching_limits_are_independent_of_the_absent_ldo() {
+        let mut b = Book::read("can485", "Can485Parts/1").unwrap();
+        converter::book(&mut b).unwrap();
+        let mut v = sample();
+        v["buck_efficiency"] = json!(0.8);
+        v["screening"] = json!({"can_ma":60,"rs485_ma":50,"ambient_c":45.,"h_w_m2k":10.,"ldo_iq_ma":0.025,"coupled":true});
+        b.interfaces["power"]["dropout_max_v"] = json!(20);
+        let result = validate(&parse(&v).unwrap(), &b).unwrap();
+        assert!(
+            result.get("ldo_rated_ma").is_none()
+                && result["conversion"]["loaded_accuracy"].is_null()
+        );
+        v["screening"]["coupled"] = json!(false);
+        assert!(validate(&parse(&v).unwrap(), &b).is_err());
+        v.as_object_mut().unwrap().remove("buck_efficiency");
+        assert!(validate(&parse(&v).unwrap(), &b).is_err());
+    }
     #[test]
     fn terminal_switches_are_independent() {
         let b = Book::read("can485", "Can485Parts/1").unwrap();

@@ -9,6 +9,7 @@ mod buck;
 mod can485;
 mod ddr;
 mod dft;
+mod eco;
 mod ether;
 mod fabrication;
 mod pair;
@@ -16,6 +17,7 @@ mod phase;
 mod portfolio;
 mod rules;
 mod session;
+mod spread;
 mod usb;
 pub use session::Session;
 pub(crate) mod cam;
@@ -108,6 +110,14 @@ pub fn cli(arg: &str, out: Option<&Path>) -> V {
 }
 pub fn query(q: &Value, out: Option<&Path>) -> V {
     let op = q["op"].as_str().unwrap_or("solve");
+    if op == "route_eco" {
+        require(out.is_none(), "ECO preview cannot write CAM")?;
+        return eco::run(q);
+    }
+    if op == "link_optimize" {
+        require(out.is_none(), "optimization cannot write CAM")?;
+        return pair::link::tune::run(q);
+    }
     if op == "phase_bridge" {
         require(out.is_none(), "offline circuit review only")?;
         return phase::run(q);
@@ -160,6 +170,10 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
             "DDR controller requires cold route review before export",
         )?;
         return ddr::run(q);
+    }
+    if op == "heat_spread" {
+        require(out.is_none(), "thermal exploration cannot write CAM")?;
+        return spread::run(q);
     }
     if op == "analog_capture" {
         return analog::run(q, out);
@@ -315,8 +329,8 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
                 + b.d.copper[a..z - 1].iter().sum::<i32>()
         );
         section["copper_um"] = json!(b.d.copper[l - 1]);
-        section["width_um"] = json!(b.d.line);
-        section["gap_um"] = json!(c.pitch - b.d.line);
+        section["width_um"] = json!(b.width(net));
+        section["gap_um"] = json!(c.pitch - b.width(net));
         section["min_width_um"] = json!(b.d.line);
         section["min_gap_um"] = json!(b.d.gap);
         let mut r = crate::bridge::section(section)?;

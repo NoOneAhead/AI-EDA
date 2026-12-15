@@ -90,6 +90,13 @@ fn compare(d: &mut Value, q: &Request, request: Value, v: Value) -> Res<()> {
     d["stacks"] = json!(history);
     d["routed"] = json!(true);
     d["link_ok"] = check["ok"].clone();
+    if q.link_optimize {
+        d["optimization"] = query(
+            &json!({"op":"link_optimize","board":request["board"],"routes":v["routes"],
+                "link":link,"detail":q.detail}),
+            None,
+        )?;
+    }
     if q.detail {
         d["route_request"] = request;
         d["solution"] = v;
@@ -102,6 +109,7 @@ fn compare(d: &mut Value, q: &Request, request: Value, v: Value) -> Res<()> {
 pub(super) fn search(input: &Value, q: &Request) -> V {
     let mut request = input.clone();
     request["stage"] = json!("place");
+    request["link_optimize"] = json!(false);
     request["detail"] = json!(true);
     if q.placement_policy.is_none() {
         request["placement_policy"] = json!("edge");
@@ -129,6 +137,9 @@ pub(super) fn search(input: &Value, q: &Request) -> V {
     d["trials"] = json!(history);
     let mut holds = vec![];
     if d["routed"] != true {
+        if q.link_optimize {
+            d["optimization"] = json!({"ok":false,"status":"incomplete_routes","qualified":false});
+        }
         holds.push("routing")
     } else if d["link_ok"] != true {
         holds.push("differential_impedance_or_timing")

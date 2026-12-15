@@ -139,6 +139,16 @@ def smoke(folder, version):
     bridge=json.loads(run("hdi","examples/acceptance/drive.json"))
     assert bridge["offline_only"] and not bridge["ok"] and not bridge["qualified"]
     assert bridge["holds"] and bridge["routed"] and bridge["audit"]["power_paths"]["ok"]
+    adc=json.loads(run("hdi","examples/acceptance/acquisition.json","--out","sar"))
+    assert adc["ok"] and adc["adc_mpn"] and not adc["qualified"] and (folder/"sar/manifest.json").is_file()
+    assert adc["power"]["ok"] and adc["power"]["max_rise_k"]<=30
+    regulator=json.loads(run("hdi","examples/acceptance/bus-converter.json","--out","no-release"))
+    assert regulator["conditional_screen"] and regulator["local_pickup"] and not regulator["ok"]
+    assert not (folder/"no-release").exists()
+    for name in ("usb-margin","mixed-margin"):
+        link=json.loads(run("hdi","examples/acceptance/"+name+".json"))
+        assert link["branch"]["ok"] and not link["branch"]["source_ok"]
+        assert not link["ok"] and not link["branch"]["adopted"]
     print("isolated runtime", version, result["selected"], v["status"], flush=True)
 
 
@@ -169,10 +179,13 @@ def package():
         .decode()
         .split("\0")
     )
+    major, minor, _ = map(int, version.split("."))
+    last = minor if major == 0 else 999
+    suffixes = tuple(f"-{v:03}.md" for v in range(28, last + 1))
     for name in filter(None, tracked):
         p = ROOT / name
         if name.startswith("docs/") and not (
-            name.endswith(("-041.md", "-040.md", "-039.md", "-038.md", "-037.md", "-036.md", "-035.md", "-034.md", "-033.md", "-032.md", "-031.md", "-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
+            name.endswith(suffixes) or name in ("docs/acceptance-v1.md", "docs/development.md")
         ):
             continue
         if name.startswith("examples/") and not (
@@ -193,6 +206,8 @@ def package():
             ".board",
         ), name
         data[name] = p.read_bytes()
+    if major == 0:
+        assert f"docs/validation-{minor:03}.md" in data
     dest = ROOT / "dist" / f"AI-EDA-v{version}-windows-x64.zip"
     dest.parent.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent) as td:

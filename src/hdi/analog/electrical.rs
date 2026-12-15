@@ -100,6 +100,9 @@ fn timing(r: &Request, book: &Book) -> V {
             && adc.parameters["serial"] == "tristate_output",
         "ADC rate or tri-state",
     )?;
+    if spec.get("conversion_min_ns").is_some() {
+        return converters::timing(r, spec, adc, clock);
+    }
     let period = 1e9 / clock;
     let frames = number(spec, "frame_clocks")?;
     let window = 1e9 / (r.channels as f64 * r.rate_hz);
@@ -200,6 +203,10 @@ pub(super) fn screen(r: &Request, b: &Book) -> V {
         let [lo, hi] = bounds(&chip.limits, "voltage_v")?;
         require(lo <= v_min && hi >= v_max, "regulated voltage")?;
     }
+    if let Some(bounds) = a.limits.get("model_voltage_v") {
+        let [lo, hi] = parse::<[f64; 2]>(bounds)?;
+        require(lo <= v_min && v_max <= hi, "ADC model voltage")?;
+    }
     let pull_ohm = number(&p.parameters, "r_ohm")? * factors(&p.parameters, dt)?[0];
     let pull_ma = 1000. * v_max / pull_ohm;
     let adc_ma = number(adc, "iq_test_ma")?;
@@ -240,7 +247,12 @@ pub(super) fn screen(r: &Request, b: &Book) -> V {
     let error_bias = number(&u.parameters, "input_bias_typ_pa")? * 1e-12 * (r.source_ohm + rf);
     let vos = 0.001 * number(&u.limits, "vos_max_mv_at_5v_midrail")?;
     let lsb = v / (1 << bits) as f64;
-    let tue = lsb * number(&a.limits, "adc_b_grade_tue_lsb")?;
+    let metric = if adc.get("conversion_min_ns").is_some() {
+        "tue_lsb"
+    } else {
+        "adc_b_grade_tue_lsb"
+    };
+    let tue = lsb * number(&a.limits, metric)?;
     let fs = r.input_v[1] - r.input_v[0];
     let model_error =
         (vos + error_bias + r.input_v[1] * tolerance) / (1. - tolerance) + tue + 0.5 * lsb;

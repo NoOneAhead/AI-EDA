@@ -5,6 +5,9 @@ use super::*;
 pub struct Rules {
     #[serde(skip_serializing_if = "Map::is_empty")]
     pub width_um: Map<String, i32>,
+    /// Uniform finished artwork on both rails, indexed by the positive net.
+    #[serde(skip_serializing_if = "Map::is_empty")]
+    pub pair_width_um: Map<String, i32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub power: Option<Value>,
     pub fixed: Set<String>,
@@ -29,6 +32,7 @@ pub struct Rules {
 impl Rules {
     pub fn empty(&self) -> bool {
         self.width_um.is_empty()
+            && self.pair_width_um.is_empty()
             && self.power.is_none()
             && self.fixed.is_empty()
             && self.near.is_empty()
@@ -50,7 +54,18 @@ fn block(o: Pt, size: Pt) -> Shape {
 }
 impl Board {
     pub fn width(&self, k: &str) -> i32 {
-        self.d.rules.width_um.get(k).copied().unwrap_or(self.d.line)
+        let rules = &self.d.rules;
+        if !rules.pair_width_um.is_empty()
+            && let Some(pair) = self
+                .d
+                .coupled
+                .iter()
+                .find(|p| p.nets.iter().any(|n| n == k))
+            && let Some(&width) = rules.pair_width_um.get(&pair.nets[0])
+        {
+            return width;
+        }
+        rules.width_um.get(k).copied().unwrap_or(self.d.line)
     }
     pub fn trace_width(&self, r: &Run, i: usize) -> i32 {
         r.width_um
@@ -93,6 +108,21 @@ impl Board {
                         && !d.coupled.iter().any(|pair| pair.nets.contains(k))
                 }),
             "power declaration, width or pair conflict",
+        )?;
+        require(
+            c.pair_width_um.iter().all(|(net, &width)| {
+                between(width)
+                    && (d.line..=5000).contains(&width)
+                    && d.coupled.iter().any(|pair| {
+                        &pair.nets[0] == net
+                            && pair.nets.iter().all(|rail| {
+                                width
+                                    .checked_add(self.spacing(rail))
+                                    .is_some_and(|n| pair.pitch >= n)
+                            })
+                    })
+            }),
+            "unknown pair, pitch or width",
         )?;
         let valid = |p: Pt, size: Pt| {
             between(size.0)

@@ -1,0 +1,309 @@
+{
+  "power": {
+    "legacy": {
+      "adc": "AD7476ABRMZ",
+      "volts_in": [
+        4.75,
+        5.25
+      ],
+      "input_mw": 24.045801560996466,
+      "rail_load_ma": 4.485152678285042,
+      "board_dc_v": 0.010597885952235278,
+      "spread_k": 16.336199898104596,
+      "single_k": 38.15159881356376
+    },
+    "selected": {
+      "adc": "ADS7866IDBVR",
+      "volts_in": [
+        4.75,
+        5.25
+      ],
+      "input_mw": 11.451051560996472,
+      "rail_load_ma": 2.086152678285042,
+      "board_dc_v": 0.01130708300095633,
+      "spread_k": 8.076441908693363,
+      "single_k": 12.083338623619522
+    }
+  },
+  "candidates": [
+    {
+      "attempts": 3,
+      "board_dc_v": 0.010597885952235278,
+      "dc_v": 0.00979087583871818,
+      "iq_test": {
+        "hz": null,
+        "sps": null,
+        "v": null
+      },
+      "key": "e724b918ceadf18e977a950da25149db0d0e88bef7788cb1e44a47a42168d79a",
+      "mpn": "AD7476ABRMZ",
+      "ok": false,
+      "single_pin_rise_k": 38.15159881356376,
+      "spread_rise_k": 16.336199898104596,
+      "status": "geometry_only_screen_failed",
+      "stress_ma_per_adc": 1.7,
+      "trials": [
+        {
+          "connected": 12,
+          "expanded": 350000,
+          "failure": "budget RP2.1",
+          "grid_um": 100,
+          "missing": null,
+          "ok": false,
+          "open": [
+            "VREF"
+          ],
+          "separate": true,
+          "vertical": false
+        },
+        {
+          "connected": 11,
+          "expanded": 316316,
+          "failure": "budget C2.2",
+          "grid_um": 100,
+          "missing": null,
+          "ok": false,
+          "open": [
+            "GND",
+            "SDATA"
+          ],
+          "separate": false,
+          "vertical": false
+        },
+        {
+          "connected": 13,
+          "expanded": 85532,
+          "failure": null,
+          "grid_um": 100,
+          "missing": [],
+          "ok": true,
+          "open": [],
+          "separate": true,
+          "vertical": true
+        }
+      ]
+    },
+    {
+      "attempts": 7,
+      "board_dc_v": 0.01130708300095633,
+      "dc_v": 0.010999371932468178,
+      "iq_test": {
+        "hz": 3400000,
+        "sps": 200000,
+        "v": 3.6
+      },
+      "key": "547fe26ec56e14832a37347662e28d8dfc91622bc88a9f4e9ec7089e2118cf37",
+      "mpn": "ADS7866IDBVR",
+      "ok": true,
+      "scope": "2.5..3.6 V. Clock lower limit rounded up from T<=6.7 us. CS fall to third clock fall is the sampling interval. Hold through 16 falling clocks. Release specified from EOC, no shortened CS frames. Only one CS active. After VDD settles toggle each CS low then high and discard first conversions. Shared bus startup and host timing unverified. 0.5 mA is a stress case outside the published current test point.",
+      "single_pin_rise_k": 12.083338623619522,
+      "spread_rise_k": 8.076441908693363,
+      "status": "review_required",
+      "stress_ma_per_adc": 0.5,
+      "trials": [
+        {
+          "connected": 12,
+          "expanded": 350000,
+          "failure": "budget U1.1",
+          "grid_um": 100,
+          "missing": null,
+          "ok": false,
+          "open": [
+            "VREF"
+          ],
+          "separate": true,
+          "vertical": false
+        },
+        {
+          "connected": 12,
+          "expanded": 350000,
+          "failure": "budget JSPI.3",
+          "grid_um": 100,
+          "missing": null,
+          "ok": false,
+          "open": [
+            "SDATA"
+          ],
+          "separate": false,
+          "vertical": false
+        },
+        {
+          "connected": 12,
+          "expanded": 350000,
+          "failure": "budget RP1.1",
+          "grid_um": 100,
+          "missing": null,
+          "ok": false,
+          "open": [
+            "VREF"
+          ],
+          "separate": true,
+          "vertical": true
+        },
+        {
+          "connected": 12,
+          "expanded": 350000,
+          "failure": "budget RP1.1",
+          "grid_um": 100,
+          "missing": null,
+          "ok": false,
+          "open": [
+            "VREF"
+          ],
+          "separate": false,
+          "vertical": true
+        },
+        {
+          "connected": 12,
+          "expanded": 350000,
+          "failure": "search_exhausted CD1.1",
+          "grid_um": 300,
+          "missing": null,
+          "ok": false,
+          "open": [
+            "VREF"
+          ],
+          "separate": true,
+          "vertical": false
+        },
+        {
+          "connected": 12,
+          "expanded": 350000,
+          "failure": "budget RP1.1",
+          "grid_um": 300,
+          "missing": null,
+          "ok": false,
+          "open": [
+            "VREF"
+          ],
+          "separate": false,
+          "vertical": false
+        },
+        {
+          "connected": 13,
+          "expanded": 186163,
+          "failure": null,
+          "grid_um": 300,
+          "missing": [],
+          "ok": true,
+          "open": [],
+          "separate": true,
+          "vertical": true
+        }
+      ]
+    }
+  ],
+  "cam": {
+    "status": "consistent",
+    "balls": 0,
+    "pads_and_probes": 63,
+    "nets": 13,
+    "islands": 44,
+    "holes": 32,
+    "files": 11,
+    "measured": false,
+    "qualified": false
+  },
+  "filters": [
+    {
+      "channel": 1,
+      "corners": 32,
+      "loss_db": 0.5749593539737209,
+      "stop_db": 30.357689999082314
+    },
+    {
+      "channel": 2,
+      "corners": 32,
+      "loss_db": 0.5749593539737209,
+      "stop_db": 30.357689999082314
+    }
+  ],
+  "sweep": [
+    {
+      "case": 0,
+      "pitch_um": 1000,
+      "ok": true,
+      "rise_k": 9.324973465114194,
+      "balance_w": 1.4116046890416678e-09
+    },
+    {
+      "case": 0,
+      "pitch_um": 500,
+      "ok": true,
+      "rise_k": 8.076441908693363,
+      "balance_w": 2.135996294769238e-09
+    },
+    {
+      "case": 0,
+      "pitch_um": 250,
+      "ok": true,
+      "rise_k": 6.44050677405548,
+      "balance_w": 4.673341899227856e-09
+    },
+    {
+      "case": 1,
+      "pitch_um": 1000,
+      "ok": true,
+      "rise_k": 9.995327924919094,
+      "balance_w": 1.2496762461650102e-09
+    },
+    {
+      "case": 1,
+      "pitch_um": 500,
+      "ok": true,
+      "rise_k": 8.068439319838799,
+      "balance_w": 1.6681886236963317e-09
+    },
+    {
+      "case": 1,
+      "pitch_um": 250,
+      "ok": true,
+      "rise_k": 5.757146638521739,
+      "balance_w": 4.34964646418845e-09
+    },
+    {
+      "case": 2,
+      "pitch_um": 1000,
+      "ok": true,
+      "rise_k": 29.914573729634203,
+      "balance_w": 4.3125153274814476e-10
+    },
+    {
+      "case": 2,
+      "pitch_um": 500,
+      "ok": true,
+      "rise_k": 12.083338623619522,
+      "balance_w": 1.8675718818639275e-09
+    },
+    {
+      "case": 2,
+      "pitch_um": 250,
+      "ok": true,
+      "rise_k": 10.087177985095048,
+      "balance_w": 2.8043885113432365e-09
+    },
+    {
+      "case": 3,
+      "pitch_um": 1000,
+      "ok": true,
+      "rise_k": 29.898566030123003,
+      "balance_w": 4.3930229592925585e-10
+    },
+    {
+      "case": 3,
+      "pitch_um": 500,
+      "ok": true,
+      "rise_k": 12.06600804055253,
+      "balance_w": 2.1151117697570943e-09
+    },
+    {
+      "case": 3,
+      "pitch_um": 250,
+      "ok": true,
+      "rise_k": 12.238262716563135,
+      "balance_w": 2.717467995419498e-09
+    }
+  ],
+  "qualified": false,
+  "measured": false
+}

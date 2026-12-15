@@ -1,0 +1,3592 @@
+{
+  "binding": "PASS",
+  "board": {
+    "copper_um": [
+      18,
+      18,
+      18,
+      18
+    ],
+    "declared_fixture": {
+      "GND": [
+        [
+          14400,
+          11925
+        ],
+        1
+      ],
+      "VBUS": [
+        [
+          20788,
+          12580
+        ],
+        4
+      ],
+      "VDD": [
+        [
+          14550,
+          21550
+        ],
+        1
+      ]
+    },
+    "depth_um": 800,
+    "dielectric_um": [
+      75,
+      578,
+      75
+    ],
+    "layers": 4,
+    "planes": {
+      "2": "GND"
+    },
+    "rules_um": {
+      "drill": 340,
+      "finished": 300,
+      "gap": 150,
+      "line": 152
+    },
+    "size_um": [
+      44000,
+      30000
+    ]
+  },
+  "cam": "PASS",
+  "certification": "UNKNOWN",
+  "compile_sha256": "eb118c00370714627c2f6726e5f804473bad789f7f43715934df5acfdd285771",
+  "counts": {
+    "mpns": 11,
+    "nc": 17,
+    "nets": 15,
+    "parts": 18,
+    "terminals": 79
+  },
+  "engine": "usb_uart",
+  "evidence": {
+    "126-221-160018-H8G": {
+      "file": "library/usb_parts/parts.json",
+      "limits": {
+        "ambient_c": [
+          -40,
+          85
+        ],
+        "connector_rated_a": 5,
+        "connector_voltage_v": 20
+      },
+      "locator": "0482-1 Rev A0 p.1. Top-view land drawing, 0.80 mm board, 7.25 mm pad outer edge. Shell center rows 2.10 and 6.10 mm.",
+      "manufacturer": "BBJconn",
+      "parameters": {
+        "contacts": 16,
+        "layout_tolerance_um": 50,
+        "pcb_thickness_um": 800,
+        "shell_lands": 4,
+        "signal_lands": 12
+      },
+      "quantity": 1,
+      "refs": [
+        "J1"
+      ],
+      "scope": "Four outer shared lands include two receptacle contacts each. Shell bond is a board decision. Body envelope includes shell width and excludes projecting solder tails. No PD or source mode.",
+      "sha256": "700662124a9e980f72567950d1794c030a1752cb8bbab9ca44cc0e1a82805bad",
+      "source": "https://www.bbjconn.com/upfile/20260326/202603261856544566.pdf"
+    },
+    "C0805C104K5RACTU": {
+      "file": "library/usb_parts/parts.json",
+      "limits": {
+        "rated_v": 50
+      },
+      "locator": "C1002_X7R commercial 6.3-250 V, Dimensions and Table 3, 0805 density B, columns C/Y/X.",
+      "manufacturer": "KEMET",
+      "parameters": {
+        "c_f": 1e-07,
+        "tolerance_pct": 10
+      },
+      "quantity": 2,
+      "refs": [
+        "C2",
+        "C4"
+      ],
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "sha256": "700662124a9e980f72567950d1794c030a1752cb8bbab9ca44cc0e1a82805bad",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C104K5RACTU"
+    },
+    "C2012X7R1E475K125AB": {
+      "file": "library/usb_parts/parts.json",
+      "limits": {
+        "rated_v": 25
+      },
+      "locator": "Dimensions, reflow PA/PB/PC and electrical characteristics. Commercial X7R.",
+      "manufacturer": "TDK",
+      "parameters": {
+        "c_f": 4.7e-06,
+        "tolerance_pct": 10
+      },
+      "quantity": 2,
+      "refs": [
+        "C1",
+        "C3"
+      ],
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "sha256": "700662124a9e980f72567950d1794c030a1752cb8bbab9ca44cc0e1a82805bad",
+      "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1E475K125AB"
+    },
+    "CP2102N-A02-GQFN28": {
+      "file": "library/usb_parts/parts.json",
+      "limits": {
+        "ambient_c": [
+          -40,
+          85
+        ],
+        "ldo_total_a": 0.1,
+        "leak_above_vio_max_a": 0.00015,
+        "leak_below_vio_max_a": 1.1e-06,
+        "regulated_test_a": [
+          0.001,
+          0.1
+        ],
+        "usb_pullup_max_a": 0.00023,
+        "vbus_abs_above_vio_v": 2.5,
+        "vdd_regulated_v": [
+          3.1,
+          3.6
+        ],
+        "vih_below_vio_v": 0.6,
+        "vil_max_v": 0.6,
+        "vio_max": "VDD",
+        "vio_min_v": 1.71,
+        "voh_below_vio_v": 0.7,
+        "voh_low_drive_test_a": 0.00475,
+        "vol_low_drive_test_a": 0.0065,
+        "vol_max_v": 0.6,
+        "vregin_regulated_min_v": 4.1,
+        "vregin_v": [
+          3,
+          5.25
+        ]
+      },
+      "locator": "Rev 1.5 Table 1.1, Figs 2.1 and 2.5, Tables 3.1/2/6/7/10, 5.1, 6.1 and 6.2, sections 4.3.1 and 4.3.11.",
+      "manufacturer": "Silicon Labs",
+      "parameters": {
+        "active_max_a": null,
+        "baud_typ_a": {
+          "115200": 0.0095,
+          "3000000": 0.0137
+        },
+        "regulated_typ_v": 3.3,
+        "suspend_typ_a": 0.000195,
+        "usb_full_speed_mbps": 12,
+        "usb_pullup_typ_a": 0.0002
+      },
+      "quantity": 1,
+      "refs": [
+        "U1"
+      ],
+      "scope": "USB bus powered. No external VIO terminal. VIO equals VDD per 3.1 n.3. No battery charging. Typical active and suspend currents exclude external circuits and USB pull-up. EP envelope omits C0.35.",
+      "sha256": "700662124a9e980f72567950d1794c030a1752cb8bbab9ca44cc0e1a82805bad",
+      "source": "https://www.silabs.com/documents/public/data-sheets/cp2102n-datasheet.pdf"
+    },
+    "CRCW08051K00FKEA": {
+      "file": "library/usb_parts/parts.json",
+      "limits": {
+        "rated_v": 150,
+        "rated_w_70c": 0.125
+      },
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "manufacturer": "Vishay",
+      "parameters": {
+        "r_ohm": 1000,
+        "tolerance_pct": 1
+      },
+      "quantity": 1,
+      "refs": [
+        "R5"
+      ],
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "sha256": "700662124a9e980f72567950d1794c030a1752cb8bbab9ca44cc0e1a82805bad",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+    },
+    "CRCW080522K1FKEA": {
+      "file": "library/usb_parts/parts.json",
+      "limits": {
+        "rated_v": 150,
+        "rated_w_70c": 0.125
+      },
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "manufacturer": "Vishay",
+      "parameters": {
+        "r_ohm": 22100,
+        "tolerance_pct": 1
+      },
+      "quantity": 1,
+      "refs": [
+        "R3"
+      ],
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "sha256": "700662124a9e980f72567950d1794c030a1752cb8bbab9ca44cc0e1a82805bad",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+    },
+    "CRCW080547K5FKEA": {
+      "file": "library/usb_parts/parts.json",
+      "limits": {
+        "rated_v": 150,
+        "rated_w_70c": 0.125
+      },
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "manufacturer": "Vishay",
+      "parameters": {
+        "r_ohm": 47500,
+        "tolerance_pct": 1
+      },
+      "quantity": 5,
+      "refs": [
+        "R4",
+        "R6",
+        "R7",
+        "R8",
+        "R9"
+      ],
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "sha256": "700662124a9e980f72567950d1794c030a1752cb8bbab9ca44cc0e1a82805bad",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+    },
+    "CRCW08055K10FKEA": {
+      "file": "library/usb_parts/parts.json",
+      "limits": {
+        "rated_v": 150,
+        "rated_w_70c": 0.125
+      },
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "manufacturer": "Vishay",
+      "parameters": {
+        "r_ohm": 5100,
+        "tolerance_pct": 1
+      },
+      "quantity": 2,
+      "refs": [
+        "R1",
+        "R2"
+      ],
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "sha256": "700662124a9e980f72567950d1794c030a1752cb8bbab9ca44cc0e1a82805bad",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+    },
+    "TPD1E10B06DYAR": {
+      "file": "library/usb_parts/parts.json",
+      "limits": {
+        "clamp_max_v_at_1a_8_20us": 10,
+        "input_v": [
+          -5.5,
+          5.5
+        ]
+      },
+      "locator": "SLLSEB1G sections 4-5, DYA order code, DYA0002A layout. Ground either terminal.",
+      "manufacturer": "Texas Instruments",
+      "parameters": {
+        "line_typ_pf": 12
+      },
+      "quantity": 1,
+      "refs": [
+        "D2"
+      ],
+      "scope": "Bidirectional shunt. R50 um corners represented by rectangular envelopes. Mold flash excluded. The 8/20 us clamp value is not a guaranteed protection margin.",
+      "sha256": "700662124a9e980f72567950d1794c030a1752cb8bbab9ca44cc0e1a82805bad",
+      "source": "https://www.ti.com/lit/ds/symlink/tpd1e10b06.pdf"
+    },
+    "TPD2E2U06DCKR": {
+      "file": "library/usb_parts/parts.json",
+      "limits": {
+        "air_kv": 30,
+        "contact_kv": 25,
+        "input_v": [
+          0,
+          5.5
+        ],
+        "line_max_pf": 1.9
+      },
+      "locator": "SLLSEG9C pp.3-4, orderable DCK variant, DCK0003A package and board layout.",
+      "manufacturer": "Texas Instruments",
+      "parameters": {
+        "capacitance_test_hz": 1000000,
+        "capacitance_test_v": 2.5,
+        "line_typ_pf": 1.5
+      },
+      "quantity": 1,
+      "refs": [
+        "D1"
+      ],
+      "scope": "No integrated VBUS clamp or VCC pin. R50 um corners represented by rectangular envelopes. Body excludes mold flash. Device pulse ratings do not certify a port.",
+      "sha256": "700662124a9e980f72567950d1794c030a1752cb8bbab9ca44cc0e1a82805bad",
+      "source": "https://www.ti.com/lit/ds/symlink/tpd2e2u06.pdf"
+    },
+    "TSM-103-01-L-SV": {
+      "file": "library/usb_parts/parts.json",
+      "limits": {
+        "ssw_two_powered_a_per_pin": 4.7
+      },
+      "locator": "Single-row vertical pin header, no alignment post. TSM -SV footprint Rev D Fig 1. TSM catalog p.1.",
+      "manufacturer": "Samtec",
+      "parameters": {
+        "pitch_um": 2540,
+        "post_height_um": 5840
+      },
+      "quantity": 1,
+      "refs": [
+        "J2"
+      ],
+      "scope": "Pin 1 is the lower right pad. Current applies only to TSM mated with SSW and two contacts powered. No mating or orientation qualification.",
+      "sha256": "700662124a9e980f72567950d1794c030a1752cb8bbab9ca44cc0e1a82805bad",
+      "source": "https://www.samtec.com/products/tsm-103-01-l-sv"
+    }
+  },
+  "files": {
+    "BOM.csv": "2e05d90cb1bc682a560069c21d505e48c2d87867fd4a13606faaa3572c002c65",
+    "L1.gbr": "3ae631a91f2f8a1b10259883963f5648308b287a9585fa8a3de010f4d745e6c1",
+    "L2.gbr": "8025b5d6cc4def68c99773177ec97c0728d6487e391ce65da5e5ed8f3a6373d1",
+    "L3.gbr": "9f7f8f7968c06e91f3cb9c125951b6b3c0b271a5994feb5f461ec3c7b169932b",
+    "L4.gbr": "c3a48e7cc8f8f3dc1a1d0515e53d1dab0e8e1247ece552c1c65ab2c1ad268239",
+    "Mask1.gbr": "4aa130f1da4a77a07e8d8a9ea64cd1337fc45d8811ef2035a11a3cd7eff1a99a",
+    "Mask4.gbr": "d952d2506e49fbb31270736cc45a4eeb2730a3cfaf09e72f62cbe67829e729ec",
+    "Outline.gbr": "3bc4ee134099efd71c39b3d06f0e4ec66abe9b1b76a9cfb0f3b5d2da1c77cfa3",
+    "PTH_L1-L4.drl": "f0f6744374dc68a0b32081e60f88b6499102e056e4ba42ad90aa54626f53f58e",
+    "Paste1.gbr": "08d08863820cbab072e4374be0191041620e4df4c94e5e47632b210b64812898",
+    "Paste4.gbr": "85d6a8e6a568aeff1f32789bcbd17fac17914e5f2fa4a0586a46d31a39294113",
+    "placement.csv": "eeec61b5577747c150626feaeedd27b5d0f8635f708c1a705d1cf280e3d627ee",
+    "process.json": "2f4c666e56d062d5569d513051038d25c55935816b65f493b8e2112f40e53152"
+  },
+  "footprint": "PASS",
+  "hardware": "UNKNOWN",
+  "identity": "PASS",
+  "interfaces": {
+    "bridge": "U1",
+    "connector": "J1",
+    "data_esd": "D1",
+    "dm": "DM",
+    "dp": "DP",
+    "ground": "GND",
+    "interface": "usb_uart_28",
+    "uart": "J2",
+    "vbus": "VBUS",
+    "vbus_esd": "D2",
+    "vdd": "VDD"
+  },
+  "issues": [],
+  "manifest_sha256": "672a9b5d55e115e657e43cebe7a58bf1e0b9ffa1f340c6e57d10852176ffcef4",
+  "parts": {
+    "C1": {
+      "mpn": "C2012X7R1E475K125AB",
+      "package": "0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            28000,
+            14600
+          ],
+          "card_role": "passive",
+          "function": "A",
+          "label": "1",
+          "land": {
+            "mask": [
+              960,
+              1260
+            ],
+            "paste": [
+              900,
+              1200
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              900,
+              1200
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -1000,
+            0
+          ],
+          "net": "VDD",
+          "role": "passive",
+          "size_um": [
+            900,
+            1200
+          ]
+        },
+        "2": {
+          "at_um": [
+            30000,
+            14600
+          ],
+          "card_role": "passive",
+          "function": "B",
+          "label": "2",
+          "land": {
+            "mask": [
+              960,
+              1260
+            ],
+            "paste": [
+              900,
+              1200
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              900,
+              1200
+            ],
+            "smd": false
+          },
+          "local_um": [
+            1000,
+            0
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            900,
+            1200
+          ]
+        }
+      },
+      "placement": {
+        "angle": 0,
+        "at_um": [
+          29000,
+          14600
+        ],
+        "face": "T"
+      }
+    },
+    "C2": {
+      "mpn": "C0805C104K5RACTU",
+      "package": "0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            28475,
+            17000
+          ],
+          "card_role": "passive",
+          "function": "A",
+          "label": "1",
+          "land": {
+            "mask": [
+              1210,
+              1510
+            ],
+            "paste": [
+              1150,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              1150,
+              1450
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -1025,
+            0
+          ],
+          "net": "VDD",
+          "role": "passive",
+          "size_um": [
+            1150,
+            1450
+          ]
+        },
+        "2": {
+          "at_um": [
+            30525,
+            17000
+          ],
+          "card_role": "passive",
+          "function": "B",
+          "label": "2",
+          "land": {
+            "mask": [
+              1210,
+              1510
+            ],
+            "paste": [
+              1150,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              1150,
+              1450
+            ],
+            "smd": false
+          },
+          "local_um": [
+            1025,
+            0
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            1150,
+            1450
+          ]
+        }
+      },
+      "placement": {
+        "angle": 0,
+        "at_um": [
+          29500,
+          17000
+        ],
+        "face": "T"
+      }
+    },
+    "C3": {
+      "mpn": "C2012X7R1E475K125AB",
+      "package": "0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            24650,
+            11675
+          ],
+          "card_role": "passive",
+          "function": "A",
+          "label": "1",
+          "land": {
+            "mask": [
+              960,
+              1260
+            ],
+            "paste": [
+              900,
+              1200
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              900,
+              1200
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -1000,
+            0
+          ],
+          "net": "VBUS",
+          "role": "passive",
+          "size_um": [
+            1200,
+            900
+          ]
+        },
+        "2": {
+          "at_um": [
+            24650,
+            9675
+          ],
+          "card_role": "passive",
+          "function": "B",
+          "label": "2",
+          "land": {
+            "mask": [
+              960,
+              1260
+            ],
+            "paste": [
+              900,
+              1200
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              900,
+              1200
+            ],
+            "smd": false
+          },
+          "local_um": [
+            1000,
+            0
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            1200,
+            900
+          ]
+        }
+      },
+      "placement": {
+        "angle": 270,
+        "at_um": [
+          24650,
+          10675
+        ],
+        "face": "T"
+      }
+    },
+    "C4": {
+      "mpn": "C0805C104K5RACTU",
+      "package": "0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            25975,
+            12000
+          ],
+          "card_role": "passive",
+          "function": "A",
+          "label": "1",
+          "land": {
+            "mask": [
+              1210,
+              1510
+            ],
+            "paste": [
+              1150,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              1150,
+              1450
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -1025,
+            0
+          ],
+          "net": "VBUS",
+          "role": "passive",
+          "size_um": [
+            1150,
+            1450
+          ]
+        },
+        "2": {
+          "at_um": [
+            28025,
+            12000
+          ],
+          "card_role": "passive",
+          "function": "B",
+          "label": "2",
+          "land": {
+            "mask": [
+              1210,
+              1510
+            ],
+            "paste": [
+              1150,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              1150,
+              1450
+            ],
+            "smd": false
+          },
+          "local_um": [
+            1025,
+            0
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            1150,
+            1450
+          ]
+        }
+      },
+      "placement": {
+        "angle": 0,
+        "at_um": [
+          27000,
+          12000
+        ],
+        "face": "T"
+      }
+    },
+    "D1": {
+      "mpn": "TPD2E2U06DCKR",
+      "package": "DCK0003A",
+      "pins": {
+        "1": {
+          "at_um": [
+            21600,
+            9118
+          ],
+          "card_role": "passive",
+          "function": "IO1",
+          "label": "1",
+          "land": {
+            "mask": [
+              1090,
+              540
+            ],
+            "paste": [
+              950,
+              400
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              400
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -1100,
+            650
+          ],
+          "net": "DP",
+          "role": "passive",
+          "size_um": [
+            400,
+            950
+          ]
+        },
+        "2": {
+          "at_um": [
+            22900,
+            9118
+          ],
+          "card_role": "passive",
+          "function": "IO2",
+          "label": "2",
+          "land": {
+            "mask": [
+              1090,
+              540
+            ],
+            "paste": [
+              950,
+              400
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              400
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -1100,
+            -650
+          ],
+          "net": "DM",
+          "role": "passive",
+          "size_um": [
+            400,
+            950
+          ]
+        },
+        "3": {
+          "at_um": [
+            22250,
+            11318
+          ],
+          "card_role": "ground_in",
+          "function": "GND",
+          "label": "3",
+          "land": {
+            "mask": [
+              1090,
+              540
+            ],
+            "paste": [
+              950,
+              400
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              400
+            ],
+            "smd": false
+          },
+          "local_um": [
+            1100,
+            0
+          ],
+          "net": "GND",
+          "role": "ground",
+          "size_um": [
+            400,
+            950
+          ]
+        }
+      },
+      "placement": {
+        "angle": 90,
+        "at_um": [
+          22250,
+          10218
+        ],
+        "face": "T"
+      }
+    },
+    "D2": {
+      "mpn": "TPD1E10B06DYAR",
+      "package": "DYA0002A",
+      "pins": {
+        "1": {
+          "at_um": [
+            18165,
+            11925
+          ],
+          "card_role": "passive",
+          "function": "IO1",
+          "label": "1",
+          "land": {
+            "mask": [
+              770,
+              500
+            ],
+            "paste": [
+              670,
+              400
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              670,
+              400
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -740,
+            0
+          ],
+          "net": "VBUS",
+          "role": "passive",
+          "size_um": [
+            670,
+            400
+          ]
+        },
+        "2": {
+          "at_um": [
+            16685,
+            11925
+          ],
+          "card_role": "passive",
+          "function": "IO2",
+          "label": "2",
+          "land": {
+            "mask": [
+              770,
+              500
+            ],
+            "paste": [
+              670,
+              400
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              670,
+              400
+            ],
+            "smd": false
+          },
+          "local_um": [
+            740,
+            0
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            670,
+            400
+          ]
+        }
+      },
+      "placement": {
+        "angle": 180,
+        "at_um": [
+          17425,
+          11925
+        ],
+        "face": "T"
+      }
+    },
+    "J1": {
+      "mpn": "126-221-160018-H8G",
+      "package": "TYPE-C-16P-SMT",
+      "pins": {
+        "1": {
+          "at_um": [
+            19050,
+            6675
+          ],
+          "card_role": "ground",
+          "function": "GND",
+          "label": "A1+B12",
+          "land": {
+            "mask": [
+              710,
+              1210
+            ],
+            "paste": [
+              650,
+              1150
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              650,
+              1150
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -3200,
+            6675
+          ],
+          "net": "GND",
+          "role": "source",
+          "size_um": [
+            650,
+            1150
+          ]
+        },
+        "10": {
+          "at_um": [
+            24000,
+            6675
+          ],
+          "card_role": "passive",
+          "function": "CC2",
+          "label": "B5",
+          "land": {
+            "mask": [
+              410,
+              1210
+            ],
+            "paste": [
+              350,
+              1150
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              350,
+              1150
+            ],
+            "smd": false
+          },
+          "local_um": [
+            1750,
+            6675
+          ],
+          "net": "CC2",
+          "role": "passive",
+          "size_um": [
+            350,
+            1150
+          ]
+        },
+        "11": {
+          "at_um": [
+            24650,
+            6675
+          ],
+          "card_role": "passive",
+          "function": "VBUS",
+          "label": "B4+A9",
+          "land": {
+            "mask": [
+              710,
+              1210
+            ],
+            "paste": [
+              650,
+              1150
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              650,
+              1150
+            ],
+            "smd": false
+          },
+          "local_um": [
+            2400,
+            6675
+          ],
+          "net": "VBUS",
+          "role": "passive",
+          "size_um": [
+            650,
+            1150
+          ]
+        },
+        "12": {
+          "at_um": [
+            25450,
+            6675
+          ],
+          "card_role": "passive",
+          "function": "GND",
+          "label": "B1+A12",
+          "land": {
+            "mask": [
+              710,
+              1210
+            ],
+            "paste": [
+              650,
+              1150
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              650,
+              1150
+            ],
+            "smd": false
+          },
+          "local_um": [
+            3200,
+            6675
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            650,
+            1150
+          ]
+        },
+        "13": {
+          "at_um": [
+            17325,
+            2100
+          ],
+          "card_role": "ground_in",
+          "function": "SHELL",
+          "label": "SH1",
+          "land": {
+            "mask": [
+              1810,
+              1760
+            ],
+            "paste": [
+              1750,
+              1700
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              1750,
+              1700
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -4925,
+            2100
+          ],
+          "net": "GND",
+          "role": "ground",
+          "size_um": [
+            1750,
+            1700
+          ]
+        },
+        "14": {
+          "at_um": [
+            27175,
+            2100
+          ],
+          "card_role": "ground_in",
+          "function": "SHELL",
+          "label": "SH2",
+          "land": {
+            "mask": [
+              1810,
+              1760
+            ],
+            "paste": [
+              1750,
+              1700
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              1750,
+              1700
+            ],
+            "smd": false
+          },
+          "local_um": [
+            4925,
+            2100
+          ],
+          "net": "GND",
+          "role": "ground",
+          "size_um": [
+            1750,
+            1700
+          ]
+        },
+        "15": {
+          "at_um": [
+            17325,
+            6100
+          ],
+          "card_role": "ground_in",
+          "function": "SHELL",
+          "label": "SH3",
+          "land": {
+            "mask": [
+              1810,
+              1360
+            ],
+            "paste": [
+              1750,
+              1300
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              1750,
+              1300
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -4925,
+            6100
+          ],
+          "net": "GND",
+          "role": "ground",
+          "size_um": [
+            1750,
+            1300
+          ]
+        },
+        "16": {
+          "at_um": [
+            27175,
+            6100
+          ],
+          "card_role": "ground_in",
+          "function": "SHELL",
+          "label": "SH4",
+          "land": {
+            "mask": [
+              1810,
+              1360
+            ],
+            "paste": [
+              1750,
+              1300
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              1750,
+              1300
+            ],
+            "smd": false
+          },
+          "local_um": [
+            4925,
+            6100
+          ],
+          "net": "GND",
+          "role": "ground",
+          "size_um": [
+            1750,
+            1300
+          ]
+        },
+        "2": {
+          "at_um": [
+            19850,
+            6675
+          ],
+          "card_role": "source(5V)",
+          "function": "VBUS",
+          "label": "A4+B9",
+          "land": {
+            "mask": [
+              710,
+              1210
+            ],
+            "paste": [
+              650,
+              1150
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              650,
+              1150
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -2400,
+            6675
+          ],
+          "net": "VBUS",
+          "role": "source",
+          "size_um": [
+            650,
+            1150
+          ]
+        },
+        "3": {
+          "at_um": [
+            20500,
+            6675
+          ],
+          "card_role": "nc",
+          "function": "SBU2",
+          "label": "B8",
+          "land": {
+            "mask": [
+              410,
+              1210
+            ],
+            "paste": [
+              350,
+              1150
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              350,
+              1150
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -1750,
+            6675
+          ],
+          "net": null,
+          "role": "nc",
+          "size_um": [
+            350,
+            1150
+          ]
+        },
+        "4": {
+          "at_um": [
+            21000,
+            6675
+          ],
+          "card_role": "passive",
+          "function": "CC1",
+          "label": "A5",
+          "land": {
+            "mask": [
+              410,
+              1210
+            ],
+            "paste": [
+              350,
+              1150
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              350,
+              1150
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -1250,
+            6675
+          ],
+          "net": "CC1",
+          "role": "passive",
+          "size_um": [
+            350,
+            1150
+          ]
+        },
+        "5": {
+          "at_um": [
+            21500,
+            6675
+          ],
+          "card_role": "io",
+          "function": "DM",
+          "label": "B7",
+          "land": {
+            "mask": [
+              410,
+              1210
+            ],
+            "paste": [
+              350,
+              1150
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              350,
+              1150
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -750,
+            6675
+          ],
+          "net": "DM",
+          "role": "signal",
+          "size_um": [
+            350,
+            1150
+          ]
+        },
+        "6": {
+          "at_um": [
+            22000,
+            6675
+          ],
+          "card_role": "io",
+          "function": "DP",
+          "label": "A6",
+          "land": {
+            "mask": [
+              410,
+              1210
+            ],
+            "paste": [
+              350,
+              1150
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              350,
+              1150
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -250,
+            6675
+          ],
+          "net": "DP",
+          "role": "signal",
+          "size_um": [
+            350,
+            1150
+          ]
+        },
+        "7": {
+          "at_um": [
+            22500,
+            6675
+          ],
+          "card_role": "io",
+          "function": "DM",
+          "label": "A7",
+          "land": {
+            "mask": [
+              410,
+              1210
+            ],
+            "paste": [
+              350,
+              1150
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              350,
+              1150
+            ],
+            "smd": false
+          },
+          "local_um": [
+            250,
+            6675
+          ],
+          "net": "DM",
+          "role": "signal",
+          "size_um": [
+            350,
+            1150
+          ]
+        },
+        "8": {
+          "at_um": [
+            23000,
+            6675
+          ],
+          "card_role": "io",
+          "function": "DP",
+          "label": "B6",
+          "land": {
+            "mask": [
+              410,
+              1210
+            ],
+            "paste": [
+              350,
+              1150
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              350,
+              1150
+            ],
+            "smd": false
+          },
+          "local_um": [
+            750,
+            6675
+          ],
+          "net": "DP",
+          "role": "signal",
+          "size_um": [
+            350,
+            1150
+          ]
+        },
+        "9": {
+          "at_um": [
+            23500,
+            6675
+          ],
+          "card_role": "nc",
+          "function": "SBU1",
+          "label": "A8",
+          "land": {
+            "mask": [
+              410,
+              1210
+            ],
+            "paste": [
+              350,
+              1150
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              350,
+              1150
+            ],
+            "smd": false
+          },
+          "local_um": [
+            1250,
+            6675
+          ],
+          "net": null,
+          "role": "nc",
+          "size_um": [
+            350,
+            1150
+          ]
+        }
+      },
+      "placement": {
+        "angle": 0,
+        "at_um": [
+          22250,
+          0
+        ],
+        "face": "T"
+      }
+    },
+    "J2": {
+      "mpn": "TSM-103-01-L-SV",
+      "package": "TSM-SV",
+      "pins": {
+        "1": {
+          "at_um": [
+            16960,
+            27460
+          ],
+          "card_role": "passive",
+          "function": "CONTACT1",
+          "label": "1",
+          "land": {
+            "mask": [
+              1330,
+              3490
+            ],
+            "paste": [
+              1270,
+              3430
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              1270,
+              3430
+            ],
+            "smd": false
+          },
+          "local_um": [
+            2540,
+            -1460
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            1270,
+            3430
+          ]
+        },
+        "2": {
+          "at_um": [
+            19500,
+            24540
+          ],
+          "card_role": "passive",
+          "function": "CONTACT2",
+          "label": "2",
+          "land": {
+            "mask": [
+              1330,
+              3490
+            ],
+            "paste": [
+              1270,
+              3430
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              1270,
+              3430
+            ],
+            "smd": false
+          },
+          "local_um": [
+            0,
+            1460
+          ],
+          "net": "TXD",
+          "role": "passive",
+          "size_um": [
+            1270,
+            3430
+          ]
+        },
+        "3": {
+          "at_um": [
+            22040,
+            27460
+          ],
+          "card_role": "passive",
+          "function": "CONTACT3",
+          "label": "3",
+          "land": {
+            "mask": [
+              1330,
+              3490
+            ],
+            "paste": [
+              1270,
+              3430
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              1270,
+              3430
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -2540,
+            -1460
+          ],
+          "net": "RXD",
+          "role": "passive",
+          "size_um": [
+            1270,
+            3430
+          ]
+        }
+      },
+      "placement": {
+        "angle": 180,
+        "at_um": [
+          19500,
+          26000
+        ],
+        "face": "T"
+      }
+    },
+    "R1": {
+      "mpn": "CRCW08055K10FKEA",
+      "package": "0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            20300,
+            8125
+          ],
+          "card_role": "passive",
+          "function": "A",
+          "label": "1",
+          "land": {
+            "mask": [
+              1010,
+              1510
+            ],
+            "paste": [
+              950,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              1450
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -975,
+            0
+          ],
+          "net": "CC1",
+          "role": "passive",
+          "size_um": [
+            950,
+            1450
+          ]
+        },
+        "2": {
+          "at_um": [
+            18350,
+            8125
+          ],
+          "card_role": "passive",
+          "function": "B",
+          "label": "2",
+          "land": {
+            "mask": [
+              1010,
+              1510
+            ],
+            "paste": [
+              950,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              1450
+            ],
+            "smd": false
+          },
+          "local_um": [
+            975,
+            0
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            950,
+            1450
+          ]
+        }
+      },
+      "placement": {
+        "angle": 180,
+        "at_um": [
+          19325,
+          8125
+        ],
+        "face": "T"
+      }
+    },
+    "R2": {
+      "mpn": "CRCW08055K10FKEA",
+      "package": "0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            24000,
+            8125
+          ],
+          "card_role": "passive",
+          "function": "A",
+          "label": "1",
+          "land": {
+            "mask": [
+              1010,
+              1510
+            ],
+            "paste": [
+              950,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              1450
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -975,
+            0
+          ],
+          "net": "CC2",
+          "role": "passive",
+          "size_um": [
+            950,
+            1450
+          ]
+        },
+        "2": {
+          "at_um": [
+            25950,
+            8125
+          ],
+          "card_role": "passive",
+          "function": "B",
+          "label": "2",
+          "land": {
+            "mask": [
+              1010,
+              1510
+            ],
+            "paste": [
+              950,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              1450
+            ],
+            "smd": false
+          },
+          "local_um": [
+            975,
+            0
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            950,
+            1450
+          ]
+        }
+      },
+      "placement": {
+        "angle": 0,
+        "at_um": [
+          24975,
+          8125
+        ],
+        "face": "T"
+      }
+    },
+    "R3": {
+      "mpn": "CRCW080522K1FKEA",
+      "package": "0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            19725,
+            11425
+          ],
+          "card_role": "passive",
+          "function": "A",
+          "label": "1",
+          "land": {
+            "mask": [
+              1010,
+              1510
+            ],
+            "paste": [
+              950,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              1450
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -975,
+            0
+          ],
+          "net": "VBUS",
+          "role": "passive",
+          "size_um": [
+            1450,
+            950
+          ]
+        },
+        "2": {
+          "at_um": [
+            19725,
+            9475
+          ],
+          "card_role": "passive",
+          "function": "B",
+          "label": "2",
+          "land": {
+            "mask": [
+              1010,
+              1510
+            ],
+            "paste": [
+              950,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              1450
+            ],
+            "smd": false
+          },
+          "local_um": [
+            975,
+            0
+          ],
+          "net": "SENSE",
+          "role": "passive",
+          "size_um": [
+            1450,
+            950
+          ]
+        }
+      },
+      "placement": {
+        "angle": 270,
+        "at_um": [
+          19725,
+          10450
+        ],
+        "face": "T"
+      }
+    },
+    "R4": {
+      "mpn": "CRCW080547K5FKEA",
+      "package": "0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            15125,
+            16025
+          ],
+          "card_role": "passive",
+          "function": "A",
+          "label": "1",
+          "land": {
+            "mask": [
+              1010,
+              1510
+            ],
+            "paste": [
+              950,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              1450
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -975,
+            0
+          ],
+          "net": "SENSE",
+          "role": "passive",
+          "size_um": [
+            1450,
+            950
+          ]
+        },
+        "2": {
+          "at_um": [
+            15125,
+            17975
+          ],
+          "card_role": "passive",
+          "function": "B",
+          "label": "2",
+          "land": {
+            "mask": [
+              1010,
+              1510
+            ],
+            "paste": [
+              950,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              1450
+            ],
+            "smd": false
+          },
+          "local_um": [
+            975,
+            0
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            1450,
+            950
+          ]
+        }
+      },
+      "placement": {
+        "angle": 90,
+        "at_um": [
+          15125,
+          17000
+        ],
+        "face": "T"
+      }
+    },
+    "R5": {
+      "mpn": "CRCW08051K00FKEA",
+      "package": "0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            27900,
+            21450
+          ],
+          "card_role": "passive",
+          "function": "A",
+          "label": "1",
+          "land": {
+            "mask": [
+              1010,
+              1510
+            ],
+            "paste": [
+              950,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              1450
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -975,
+            0
+          ],
+          "net": "VDD",
+          "role": "passive",
+          "size_um": [
+            1450,
+            950
+          ]
+        },
+        "2": {
+          "at_um": [
+            27900,
+            19500
+          ],
+          "card_role": "passive",
+          "function": "B",
+          "label": "2",
+          "land": {
+            "mask": [
+              1010,
+              1510
+            ],
+            "paste": [
+              950,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              1450
+            ],
+            "smd": false
+          },
+          "local_um": [
+            975,
+            0
+          ],
+          "net": "RESET",
+          "role": "passive",
+          "size_um": [
+            1450,
+            950
+          ]
+        }
+      },
+      "placement": {
+        "angle": 270,
+        "at_um": [
+          27900,
+          20475
+        ],
+        "face": "T"
+      }
+    },
+    "R6": {
+      "mpn": "CRCW080547K5FKEA",
+      "package": "0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            14050,
+            14600
+          ],
+          "card_role": "passive",
+          "function": "A",
+          "label": "1",
+          "land": {
+            "mask": [
+              1010,
+              1510
+            ],
+            "paste": [
+              950,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              1450
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -975,
+            0
+          ],
+          "net": "VDD",
+          "role": "passive",
+          "size_um": [
+            950,
+            1450
+          ]
+        },
+        "2": {
+          "at_um": [
+            16000,
+            14600
+          ],
+          "card_role": "passive",
+          "function": "B",
+          "label": "2",
+          "land": {
+            "mask": [
+              1010,
+              1510
+            ],
+            "paste": [
+              950,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              1450
+            ],
+            "smd": false
+          },
+          "local_um": [
+            975,
+            0
+          ],
+          "net": "RI",
+          "role": "passive",
+          "size_um": [
+            950,
+            1450
+          ]
+        }
+      },
+      "placement": {
+        "angle": 0,
+        "at_um": [
+          15025,
+          14600
+        ],
+        "face": "T"
+      }
+    },
+    "R7": {
+      "mpn": "CRCW080547K5FKEA",
+      "package": "0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            12975,
+            16050
+          ],
+          "card_role": "passive",
+          "function": "A",
+          "label": "1",
+          "land": {
+            "mask": [
+              1010,
+              1510
+            ],
+            "paste": [
+              950,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              1450
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -975,
+            0
+          ],
+          "net": "VDD",
+          "role": "passive",
+          "size_um": [
+            1450,
+            950
+          ]
+        },
+        "2": {
+          "at_um": [
+            12975,
+            18000
+          ],
+          "card_role": "passive",
+          "function": "B",
+          "label": "2",
+          "land": {
+            "mask": [
+              1010,
+              1510
+            ],
+            "paste": [
+              950,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              1450
+            ],
+            "smd": false
+          },
+          "local_um": [
+            975,
+            0
+          ],
+          "net": "CTS",
+          "role": "passive",
+          "size_um": [
+            1450,
+            950
+          ]
+        }
+      },
+      "placement": {
+        "angle": 90,
+        "at_um": [
+          12975,
+          17025
+        ],
+        "face": "T"
+      }
+    },
+    "R8": {
+      "mpn": "CRCW080547K5FKEA",
+      "package": "0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            14550,
+            19550
+          ],
+          "card_role": "passive",
+          "function": "A",
+          "label": "1",
+          "land": {
+            "mask": [
+              1010,
+              1510
+            ],
+            "paste": [
+              950,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              1450
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -975,
+            0
+          ],
+          "net": "VDD",
+          "role": "passive",
+          "size_um": [
+            950,
+            1450
+          ]
+        },
+        "2": {
+          "at_um": [
+            16500,
+            19550
+          ],
+          "card_role": "passive",
+          "function": "B",
+          "label": "2",
+          "land": {
+            "mask": [
+              1010,
+              1510
+            ],
+            "paste": [
+              950,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              1450
+            ],
+            "smd": false
+          },
+          "local_um": [
+            975,
+            0
+          ],
+          "net": "DSR",
+          "role": "passive",
+          "size_um": [
+            950,
+            1450
+          ]
+        }
+      },
+      "placement": {
+        "angle": 0,
+        "at_um": [
+          15525,
+          19550
+        ],
+        "face": "T"
+      }
+    },
+    "R9": {
+      "mpn": "CRCW080547K5FKEA",
+      "package": "0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            17275,
+            23075
+          ],
+          "card_role": "passive",
+          "function": "A",
+          "label": "1",
+          "land": {
+            "mask": [
+              1010,
+              1510
+            ],
+            "paste": [
+              950,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              1450
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -975,
+            0
+          ],
+          "net": "VDD",
+          "role": "passive",
+          "size_um": [
+            1450,
+            950
+          ]
+        },
+        "2": {
+          "at_um": [
+            17275,
+            21125
+          ],
+          "card_role": "passive",
+          "function": "B",
+          "label": "2",
+          "land": {
+            "mask": [
+              1010,
+              1510
+            ],
+            "paste": [
+              950,
+              1450
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              1450
+            ],
+            "smd": false
+          },
+          "local_um": [
+            975,
+            0
+          ],
+          "net": "DCD",
+          "role": "passive",
+          "size_um": [
+            1450,
+            950
+          ]
+        }
+      },
+      "placement": {
+        "angle": 270,
+        "at_um": [
+          17275,
+          22100
+        ],
+        "face": "T"
+      }
+    },
+    "U1": {
+      "mpn": "CP2102N-A02-GQFN28",
+      "package": "QFN28",
+      "pins": {
+        "1": {
+          "at_um": [
+            20500,
+            14600
+          ],
+          "card_role": "input",
+          "function": "DCD_N",
+          "label": "1",
+          "land": {
+            "mask": [
+              1070,
+              420
+            ],
+            "paste": [
+              950,
+              300
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              300
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -2400,
+            1500
+          ],
+          "net": "DCD",
+          "role": "input",
+          "size_um": [
+            300,
+            950
+          ]
+        },
+        "10": {
+          "at_um": [
+            24400,
+            16500
+          ],
+          "card_role": "nc",
+          "function": "NC",
+          "label": "10",
+          "land": {
+            "mask": [
+              420,
+              1070
+            ],
+            "paste": [
+              300,
+              950
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              300,
+              950
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -500,
+            -2400
+          ],
+          "net": null,
+          "role": "nc",
+          "size_um": [
+            950,
+            300
+          ]
+        },
+        "11": {
+          "at_um": [
+            24400,
+            17000
+          ],
+          "card_role": "output",
+          "function": "SUSPEND_N",
+          "label": "11",
+          "land": {
+            "mask": [
+              420,
+              1070
+            ],
+            "paste": [
+              300,
+              950
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              300,
+              950
+            ],
+            "smd": false
+          },
+          "local_um": [
+            0,
+            -2400
+          ],
+          "net": null,
+          "role": "unused",
+          "size_um": [
+            950,
+            300
+          ]
+        },
+        "12": {
+          "at_um": [
+            24400,
+            17500
+          ],
+          "card_role": "output",
+          "function": "SUSPEND",
+          "label": "12",
+          "land": {
+            "mask": [
+              420,
+              1070
+            ],
+            "paste": [
+              300,
+              950
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              300,
+              950
+            ],
+            "smd": false
+          },
+          "local_um": [
+            500,
+            -2400
+          ],
+          "net": null,
+          "role": "unused",
+          "size_um": [
+            950,
+            300
+          ]
+        },
+        "13": {
+          "at_um": [
+            24400,
+            18000
+          ],
+          "card_role": "output",
+          "function": "CHREN",
+          "label": "13",
+          "land": {
+            "mask": [
+              420,
+              1070
+            ],
+            "paste": [
+              300,
+              950
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              300,
+              950
+            ],
+            "smd": false
+          },
+          "local_um": [
+            1000,
+            -2400
+          ],
+          "net": null,
+          "role": "unused",
+          "size_um": [
+            950,
+            300
+          ]
+        },
+        "14": {
+          "at_um": [
+            24400,
+            18500
+          ],
+          "card_role": "output",
+          "function": "CHR1",
+          "label": "14",
+          "land": {
+            "mask": [
+              420,
+              1070
+            ],
+            "paste": [
+              300,
+              950
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              300,
+              950
+            ],
+            "smd": false
+          },
+          "local_um": [
+            1500,
+            -2400
+          ],
+          "net": null,
+          "role": "unused",
+          "size_um": [
+            950,
+            300
+          ]
+        },
+        "15": {
+          "at_um": [
+            23500,
+            19400
+          ],
+          "card_role": "output",
+          "function": "CHR0",
+          "label": "15",
+          "land": {
+            "mask": [
+              1070,
+              420
+            ],
+            "paste": [
+              950,
+              300
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              300
+            ],
+            "smd": false
+          },
+          "local_um": [
+            2400,
+            -1500
+          ],
+          "net": null,
+          "role": "unused",
+          "size_um": [
+            300,
+            950
+          ]
+        },
+        "16": {
+          "at_um": [
+            23000,
+            19400
+          ],
+          "card_role": "gpio",
+          "function": "GPIO3_WAKEUP",
+          "label": "16",
+          "land": {
+            "mask": [
+              1070,
+              420
+            ],
+            "paste": [
+              950,
+              300
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              300
+            ],
+            "smd": false
+          },
+          "local_um": [
+            2400,
+            -1000
+          ],
+          "net": null,
+          "role": "unused",
+          "size_um": [
+            300,
+            950
+          ]
+        },
+        "17": {
+          "at_um": [
+            22500,
+            19400
+          ],
+          "card_role": "gpio",
+          "function": "GPIO2_RS485",
+          "label": "17",
+          "land": {
+            "mask": [
+              1070,
+              420
+            ],
+            "paste": [
+              950,
+              300
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              300
+            ],
+            "smd": false
+          },
+          "local_um": [
+            2400,
+            -500
+          ],
+          "net": null,
+          "role": "unused",
+          "size_um": [
+            300,
+            950
+          ]
+        },
+        "18": {
+          "at_um": [
+            22000,
+            19400
+          ],
+          "card_role": "gpio",
+          "function": "GPIO1_RXT",
+          "label": "18",
+          "land": {
+            "mask": [
+              1070,
+              420
+            ],
+            "paste": [
+              950,
+              300
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              300
+            ],
+            "smd": false
+          },
+          "local_um": [
+            2400,
+            0
+          ],
+          "net": null,
+          "role": "unused",
+          "size_um": [
+            300,
+            950
+          ]
+        },
+        "19": {
+          "at_um": [
+            21500,
+            19400
+          ],
+          "card_role": "gpio",
+          "function": "GPIO0_TXT",
+          "label": "19",
+          "land": {
+            "mask": [
+              1070,
+              420
+            ],
+            "paste": [
+              950,
+              300
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              300
+            ],
+            "smd": false
+          },
+          "local_um": [
+            2400,
+            500
+          ],
+          "net": null,
+          "role": "unused",
+          "size_um": [
+            300,
+            950
+          ]
+        },
+        "2": {
+          "at_um": [
+            21000,
+            14600
+          ],
+          "card_role": "input",
+          "function": "RI_CLK",
+          "label": "2",
+          "land": {
+            "mask": [
+              1070,
+              420
+            ],
+            "paste": [
+              950,
+              300
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              300
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -2400,
+            1000
+          ],
+          "net": "RI",
+          "role": "input",
+          "size_um": [
+            300,
+            950
+          ]
+        },
+        "20": {
+          "at_um": [
+            21000,
+            19400
+          ],
+          "card_role": "gpio",
+          "function": "GPIO6",
+          "label": "20",
+          "land": {
+            "mask": [
+              1070,
+              420
+            ],
+            "paste": [
+              950,
+              300
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              300
+            ],
+            "smd": false
+          },
+          "local_um": [
+            2400,
+            1000
+          ],
+          "net": null,
+          "role": "unused",
+          "size_um": [
+            300,
+            950
+          ]
+        },
+        "21": {
+          "at_um": [
+            20500,
+            19400
+          ],
+          "card_role": "gpio",
+          "function": "GPIO5",
+          "label": "21",
+          "land": {
+            "mask": [
+              1070,
+              420
+            ],
+            "paste": [
+              950,
+              300
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              300
+            ],
+            "smd": false
+          },
+          "local_um": [
+            2400,
+            1500
+          ],
+          "net": null,
+          "role": "unused",
+          "size_um": [
+            300,
+            950
+          ]
+        },
+        "22": {
+          "at_um": [
+            19600,
+            18500
+          ],
+          "card_role": "gpio",
+          "function": "GPIO4",
+          "label": "22",
+          "land": {
+            "mask": [
+              420,
+              1070
+            ],
+            "paste": [
+              300,
+              950
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              300,
+              950
+            ],
+            "smd": false
+          },
+          "local_um": [
+            1500,
+            2400
+          ],
+          "net": null,
+          "role": "unused",
+          "size_um": [
+            950,
+            300
+          ]
+        },
+        "23": {
+          "at_um": [
+            19600,
+            18000
+          ],
+          "card_role": "input",
+          "function": "CTS_N",
+          "label": "23",
+          "land": {
+            "mask": [
+              420,
+              1070
+            ],
+            "paste": [
+              300,
+              950
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              300,
+              950
+            ],
+            "smd": false
+          },
+          "local_um": [
+            1000,
+            2400
+          ],
+          "net": "CTS",
+          "role": "input",
+          "size_um": [
+            950,
+            300
+          ]
+        },
+        "24": {
+          "at_um": [
+            19600,
+            17500
+          ],
+          "card_role": "output",
+          "function": "RTS_N",
+          "label": "24",
+          "land": {
+            "mask": [
+              420,
+              1070
+            ],
+            "paste": [
+              300,
+              950
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              300,
+              950
+            ],
+            "smd": false
+          },
+          "local_um": [
+            500,
+            2400
+          ],
+          "net": null,
+          "role": "unused",
+          "size_um": [
+            950,
+            300
+          ]
+        },
+        "25": {
+          "at_um": [
+            19600,
+            17000
+          ],
+          "card_role": "input",
+          "function": "RXD",
+          "label": "25",
+          "land": {
+            "mask": [
+              420,
+              1070
+            ],
+            "paste": [
+              300,
+              950
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              300,
+              950
+            ],
+            "smd": false
+          },
+          "local_um": [
+            0,
+            2400
+          ],
+          "net": "RXD",
+          "role": "input",
+          "size_um": [
+            950,
+            300
+          ]
+        },
+        "26": {
+          "at_um": [
+            19600,
+            16500
+          ],
+          "card_role": "output",
+          "function": "TXD",
+          "label": "26",
+          "land": {
+            "mask": [
+              420,
+              1070
+            ],
+            "paste": [
+              300,
+              950
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              300,
+              950
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -500,
+            2400
+          ],
+          "net": "TXD",
+          "role": "output",
+          "size_um": [
+            950,
+            300
+          ]
+        },
+        "27": {
+          "at_um": [
+            19600,
+            16000
+          ],
+          "card_role": "input",
+          "function": "DSR_N",
+          "label": "27",
+          "land": {
+            "mask": [
+              420,
+              1070
+            ],
+            "paste": [
+              300,
+              950
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              300,
+              950
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -1000,
+            2400
+          ],
+          "net": "DSR",
+          "role": "input",
+          "size_um": [
+            950,
+            300
+          ]
+        },
+        "28": {
+          "at_um": [
+            19600,
+            15500
+          ],
+          "card_role": "output",
+          "function": "DTR_N",
+          "label": "28",
+          "land": {
+            "mask": [
+              420,
+              1070
+            ],
+            "paste": [
+              300,
+              950
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              300,
+              950
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -1500,
+            2400
+          ],
+          "net": null,
+          "role": "unused",
+          "size_um": [
+            950,
+            300
+          ]
+        },
+        "29": {
+          "at_um": [
+            22000,
+            17000
+          ],
+          "card_role": "ground_in",
+          "function": "GND",
+          "label": "EP",
+          "land": {
+            "mask": [
+              3470,
+              3470
+            ],
+            "paste": [
+              1200,
+              1200
+            ],
+            "paste_offsets": [
+              [
+                -750,
+                -750
+              ],
+              [
+                -750,
+                750
+              ],
+              [
+                750,
+                -750
+              ],
+              [
+                750,
+                750
+              ]
+            ],
+            "rect": true,
+            "size": [
+              3350,
+              3350
+            ],
+            "smd": false
+          },
+          "local_um": [
+            0,
+            0
+          ],
+          "net": "GND",
+          "role": "ground",
+          "size_um": [
+            3350,
+            3350
+          ]
+        },
+        "3": {
+          "at_um": [
+            21500,
+            14600
+          ],
+          "card_role": "ground_in",
+          "function": "GND",
+          "label": "3",
+          "land": {
+            "mask": [
+              1070,
+              420
+            ],
+            "paste": [
+              950,
+              300
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              300
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -2400,
+            500
+          ],
+          "net": "GND",
+          "role": "ground",
+          "size_um": [
+            300,
+            950
+          ]
+        },
+        "4": {
+          "at_um": [
+            22000,
+            14600
+          ],
+          "card_role": "io",
+          "function": "DP",
+          "label": "4",
+          "land": {
+            "mask": [
+              1070,
+              420
+            ],
+            "paste": [
+              950,
+              300
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              300
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -2400,
+            0
+          ],
+          "net": "DP",
+          "role": "signal",
+          "size_um": [
+            300,
+            950
+          ]
+        },
+        "5": {
+          "at_um": [
+            22500,
+            14600
+          ],
+          "card_role": "io",
+          "function": "DM",
+          "label": "5",
+          "land": {
+            "mask": [
+              1070,
+              420
+            ],
+            "paste": [
+              950,
+              300
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              300
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -2400,
+            -500
+          ],
+          "net": "DM",
+          "role": "signal",
+          "size_um": [
+            300,
+            950
+          ]
+        },
+        "6": {
+          "at_um": [
+            23000,
+            14600
+          ],
+          "card_role": "source(3.3V)",
+          "function": "VDD",
+          "label": "6",
+          "land": {
+            "mask": [
+              1070,
+              420
+            ],
+            "paste": [
+              950,
+              300
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              300
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -2400,
+            -1000
+          ],
+          "net": "VDD",
+          "role": "source",
+          "size_um": [
+            300,
+            950
+          ]
+        },
+        "7": {
+          "at_um": [
+            23500,
+            14600
+          ],
+          "card_role": "power_in",
+          "function": "VREGIN",
+          "label": "7",
+          "land": {
+            "mask": [
+              1070,
+              420
+            ],
+            "paste": [
+              950,
+              300
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              950,
+              300
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -2400,
+            -1500
+          ],
+          "net": "VBUS",
+          "role": "power",
+          "size_um": [
+            300,
+            950
+          ]
+        },
+        "8": {
+          "at_um": [
+            24400,
+            15500
+          ],
+          "card_role": "input",
+          "function": "VBUS_SENSE",
+          "label": "8",
+          "land": {
+            "mask": [
+              420,
+              1070
+            ],
+            "paste": [
+              300,
+              950
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              300,
+              950
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -1500,
+            -2400
+          ],
+          "net": "SENSE",
+          "role": "input",
+          "size_um": [
+            950,
+            300
+          ]
+        },
+        "9": {
+          "at_um": [
+            24400,
+            16000
+          ],
+          "card_role": "io",
+          "function": "RESET_N",
+          "label": "9",
+          "land": {
+            "mask": [
+              420,
+              1070
+            ],
+            "paste": [
+              300,
+              950
+            ],
+            "paste_offsets": null,
+            "rect": true,
+            "size": [
+              300,
+              950
+            ],
+            "smd": false
+          },
+          "local_um": [
+            -1000,
+            -2400
+          ],
+          "net": "RESET",
+          "role": "signal",
+          "size_um": [
+            950,
+            300
+          ]
+        }
+      },
+      "placement": {
+        "angle": 90,
+        "at_um": [
+          22000,
+          17000
+        ],
+        "face": "T"
+      }
+    }
+  },
+  "physical": {
+    "conditions": {
+      "ambient_c": [
+        0,
+        45
+      ],
+      "budget": {
+        "logical_cpus": 8,
+        "manual_edits": 0,
+        "rss_mib": 8192,
+        "time_s": 1800
+      },
+      "dc_path_drop_fraction_max": 0.03,
+      "finish": "ENIG",
+      "interface": "除指定插座或板间互连外，低速信号与低电流电源由 2.54 mm 排针引出，标明极性与参考地。",
+      "manufacture": "每条电源可测，核对装配极性、边距与焊盘。使用已声明可追溯的工艺叠层。",
+      "max_temperature_rise_c": 30,
+      "min_finished_via_mm": 0.25,
+      "minimum_trace_gap_mm": [
+        0.15,
+        0.15
+      ],
+      "outline": "rect",
+      "solder_mask": "both"
+    },
+    "declared_margins_um": {
+      "finished": 50,
+      "gap": 0,
+      "line": 2
+    },
+    "reported_only": {
+      "access": {
+        "added": 3,
+        "before": [
+          "GND",
+          "VBUS",
+          "VDD"
+        ],
+        "missing": [],
+        "status": "geometry_pass"
+      },
+      "holds": [],
+      "power": {
+        "max_rise_k": null,
+        "status": "not_supplied"
+      },
+      "scope": "Controlled clauses. Load, process and ambient screens are assumptions. Requires independent review."
+    },
+    "scope": "Declared minima only. No independent process, thermal, signal or test access qualification.",
+    "status": "UNKNOWN"
+  },
+  "production": "UNKNOWN",
+  "public": {
+    "id": 5,
+    "sha256": "898d5f394d7c925cfe7da511302dcdb755f035b73524ac82209fc3f60d0abacb"
+  },
+  "readback": {
+    "balls": 0,
+    "files": 13,
+    "holes": 42,
+    "islands": 156,
+    "measured": false,
+    "nets": 15,
+    "pads_and_probes": 82,
+    "qualified": false,
+    "status": "consistent"
+  },
+  "reported_cost": {
+    "cli": {
+      "cpu_s_sampled": 3.171875,
+      "equivalent_cores_sampled": 0.9837201239301486,
+      "input_bytes": 291,
+      "output_bytes": 137174,
+      "peak_rss_sampled": 20537344,
+      "seconds": 3.2243673000484705
+    },
+    "mcp": {
+      "cold_ms": 3134.2497000005096,
+      "input_bytes": 389,
+      "input_tokens": 133,
+      "reply_bytes": 1041,
+      "reply_tokens": 355
+    }
+  },
+  "reported_executable_sha256": "28cc02af0dd2b2ca2e2681051e8705e2b6494680fc0a845dc2d26fb2dcf996c7",
+  "request": {
+    "layers": 4,
+    "op": "hardware_brief",
+    "size_mm": [
+      44,
+      30
+    ],
+    "stage": "review",
+    "text": "USB-C USB 2.0 全速设备转 3.3 V UART，VBUS 4.75 至 5.25 V 总电流 ≤90 mA，支持两种插入方向，D+/D− 目标差分 90 Ω ±10%，对内偏斜 ≤50 ps。接口侧有静电保护。"
+  },
+  "review_sha256": "4ba164bcf45c03381bab3aceecef7bd1cd322df5ef79a47d418f520345e0f759",
+  "schema": "delivery/1",
+  "status": "UNKNOWN",
+  "unknown": [
+    "No manufacturing, measured hardware, acquisition, or fitted component evidence.",
+    "Local library digest and provenance only. No fresh vendor document audit or rating guarantee.",
+    "Native schematic terminals checked. HDI review exports do not include an independent schematic drawing."
+  ]
+}

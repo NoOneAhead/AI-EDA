@@ -2,7 +2,7 @@
 //! outputs return through the external SPI ground terminal in these scenarios.
 use super::*;
 
-fn condition(b: &Board, e: &Value, n: usize, spread: bool, pitch: i32) -> V {
+fn condition(b: &Board, e: &Value, n: usize, spread: bool, pitch: i32, pins: &Value) -> V {
     let supply = e["supply_v"][1].as_f64().ok_or("E_RAIL supply")?;
     let v = e["reference_v"][0].as_f64().ok_or("E_RAIL reference")?;
     let adc = number(e, "adc_ma")? * 1e-3;
@@ -14,10 +14,14 @@ fn condition(b: &Board, e: &Value, n: usize, spread: bool, pitch: i32) -> V {
     let mut loads = vec![json!({"source":["JPWR.1","JPWR.2"],"sink":["UR.4","UR.1"],
         "voltage_v":supply,"amps":input})];
     let pull = format!("RP{n}.1");
-    let drive = format!("U{n}.1");
+    let vdd = parse::<usize>(&pins["vdd"])?;
+    let gnd = parse::<usize>(&pins["gnd"])?;
+    let drive = format!("U{n}.{vdd}");
+    let pos = [format!("U1.{vdd}"), format!("U2.{vdd}")];
+    let neg = [format!("U1.{gnd}"), format!("U2.{gnd}")];
     for (p, g, i) in [
-        ("U1.1", "U1.7", adc),
-        ("U2.1", "U2.7", adc),
+        (pos[0].as_str(), neg[0].as_str(), adc),
+        (pos[1].as_str(), neg[1].as_str(), adc),
         ("UB.8", "UB.4", buf),
         (pull.as_str(), "JSPI.1", cs),
         (drive.as_str(), "JSPI.1", data),
@@ -28,8 +32,8 @@ fn condition(b: &Board, e: &Value, n: usize, spread: bool, pitch: i32) -> V {
     for (id, pin, power) in [
         ("UR", 4, input * supply - load * v),
         ("UB", 8, buf * v),
-        ("U1", 1, (adc + if n == 1 { data } else { 0. }) * v),
-        ("U2", 1, (adc + if n == 2 { data } else { 0. }) * v),
+        ("U1", vdd, (adc + if n == 1 { data } else { 0. }) * v),
+        ("U2", vdd, (adc + if n == 2 { data } else { 0. }) * v),
         (if n == 1 { "RP1" } else { "RP2" }, 1, cs * v),
     ] {
         if spread {
@@ -54,7 +58,7 @@ fn condition(b: &Board, e: &Value, n: usize, spread: bool, pitch: i32) -> V {
     )
 }
 
-pub(super) fn audit(b: &Board, runs: &[Run], e: &Value, detail: bool) -> V {
+pub(super) fn audit(b: &Board, runs: &[Run], e: &Value, detail: bool, pins: &Value) -> V {
     let Pt(w, h) = b.d.size;
     let pitch = [500, 400, 250, 200, 125, 100, 1000]
         .into_iter()
@@ -66,7 +70,7 @@ pub(super) fn audit(b: &Board, runs: &[Run], e: &Value, detail: bool) -> V {
     let mut passes = true;
     for (index, spread) in [true, false].into_iter().enumerate() {
         for n in 1..=2 {
-            let conditions = condition(b, e, n, spread, pitch)?;
+            let conditions = condition(b, e, n, spread, pitch, pins)?;
             let result = physics::rail::audit(b, runs, &json!({"conditions":conditions}))?;
             let high = number(&result, "max_rise_k")?;
             rises[index] = rises[index].max(high);

@@ -1,0 +1,616 @@
+{
+  "buck": {
+    "original": {
+      "binding": "PASS",
+      "cam": "UNKNOWN",
+      "conditions": "UNKNOWN",
+      "declared_process": "PASS",
+      "engine": "can485_design",
+      "footprint": "UNKNOWN",
+      "geometry": "PASS",
+      "identity": "PASS",
+      "issues": [],
+      "models": "UNKNOWN",
+      "status": "UNKNOWN",
+      "topology": "PASS"
+    },
+    "rejected": [
+      {
+        "expected": "CLAIM",
+        "fault": "measured",
+        "observed": [
+          {
+            "code": "CLAIM",
+            "phase": "binding",
+            "where": "summary"
+          }
+        ]
+      },
+      {
+        "expected": "BOARD_INPUT",
+        "fault": "changed_rule",
+        "observed": [
+          {
+            "code": "BOARD_INPUT",
+            "phase": "binding",
+            "where": "gap"
+          }
+        ]
+      },
+      {
+        "expected": "BOM",
+        "fault": "unmatched_mpn",
+        "observed": [
+          {
+            "code": "BOM",
+            "phase": "binding",
+            "where": "schematic ['CC']"
+          }
+        ]
+      },
+      {
+        "expected": "PIN_OWNER",
+        "fault": "swapped_wire",
+        "observed": [
+          {
+            "code": "PIN_OWNER",
+            "phase": "binding",
+            "where": "board vs schematic ['JBC.1', 'JBC.2']"
+          }
+        ]
+      },
+      {
+        "expected": "REQUEST_BIND",
+        "fault": "divergent_footprint",
+        "observed": [
+          {
+            "code": "REQUEST_BIND",
+            "phase": "binding",
+            "where": "JPWR"
+          }
+        ]
+      },
+      {
+        "expected": "VIA_TOOL",
+        "fault": "via_finished",
+        "observed": [
+          {
+            "code": "VIA_TOOL",
+            "phase": "geometry",
+            "where": "GND"
+          }
+        ]
+      },
+      {
+        "expected": "OPEN",
+        "fault": "open_trace",
+        "observed": [
+          {
+            "code": "OPEN",
+            "phase": "geometry",
+            "where": "JTC.1"
+          }
+        ]
+      },
+      {
+        "expected": "SHORT",
+        "fault": "alien_copper",
+        "observed": [
+          {
+            "code": "SHORT",
+            "phase": "geometry",
+            "where": "1/GND/V33 0.00000um"
+          }
+        ]
+      },
+      {
+        "expected": "FLOATING",
+        "fault": "floating_copper",
+        "observed": [
+          {
+            "code": "FLOATING",
+            "phase": "geometry",
+            "where": "copper ['1']"
+          }
+        ]
+      },
+      {
+        "expected": "PIN_OWNER",
+        "fault": "missing_nc",
+        "observed": [
+          {
+            "code": "PIN_OWNER",
+            "phase": "binding",
+            "where": "board vs schematic ['UP.8']"
+          }
+        ]
+      },
+      {
+        "expected": "SHUNT",
+        "fault": "shunt_qty",
+        "observed": [
+          {
+            "code": "SHUNT",
+            "phase": "binding",
+            "where": "accessory"
+          }
+        ]
+      },
+      {
+        "expected": "THERMAL_MARGIN",
+        "fault": "thermal_margin",
+        "observed": [
+          {
+            "code": "THERMAL_MARGIN",
+            "phase": "conditions",
+            "where": "coupled"
+          }
+        ]
+      },
+      {
+        "expected": "EFFICIENCY",
+        "fault": "efficiency_assumption",
+        "observed": [
+          {
+            "code": "EFFICIENCY",
+            "phase": "conditions",
+            "where": "model"
+          }
+        ]
+      }
+    ]
+  },
+  "dual": {
+    "original": {
+      "binding": "PASS",
+      "cam": "PASS",
+      "conditions": "UNKNOWN",
+      "declared_process": "PASS",
+      "engine": "analog_capture",
+      "footprint": "UNKNOWN",
+      "geometry": "PASS",
+      "identity": "PASS",
+      "issues": [],
+      "models": "UNKNOWN",
+      "status": "UNKNOWN",
+      "topology": "PASS"
+    },
+    "rejected": [
+      {
+        "expected": "CLAIM",
+        "fault": "measured",
+        "observed": [
+          {
+            "code": "CLAIM",
+            "phase": "binding",
+            "where": "summary"
+          }
+        ]
+      },
+      {
+        "expected": "BOARD_INPUT",
+        "fault": "changed_rule",
+        "observed": [
+          {
+            "code": "BOARD_INPUT",
+            "phase": "binding",
+            "where": "gap"
+          }
+        ]
+      },
+      {
+        "expected": "BOM",
+        "fault": "unmatched_mpn",
+        "observed": [
+          {
+            "code": "BOM",
+            "phase": "binding",
+            "where": "schematic ['C1']"
+          }
+        ]
+      },
+      {
+        "expected": "PIN_OWNER",
+        "fault": "swapped_wire",
+        "observed": [
+          {
+            "code": "PIN_OWNER",
+            "phase": "binding",
+            "where": "board vs schematic ['UB.1', 'UB.6']"
+          }
+        ]
+      },
+      {
+        "expected": "REQUEST_BIND",
+        "fault": "divergent_footprint",
+        "observed": [
+          {
+            "code": "REQUEST_BIND",
+            "phase": "binding",
+            "where": "JPWR"
+          }
+        ]
+      },
+      {
+        "expected": "VIA_TOOL",
+        "fault": "via_finished",
+        "observed": [
+          {
+            "code": "VIA_TOOL",
+            "phase": "geometry",
+            "where": "ADC1"
+          }
+        ]
+      },
+      {
+        "expected": "OPEN",
+        "fault": "open_trace",
+        "observed": [
+          {
+            "code": "OPEN",
+            "phase": "geometry",
+            "where": "R1.2"
+          }
+        ]
+      },
+      {
+        "expected": "SHORT",
+        "fault": "alien_copper",
+        "observed": [
+          {
+            "code": "SHORT",
+            "phase": "geometry",
+            "where": "1/ADC1/ADC2 0.00000um"
+          }
+        ]
+      },
+      {
+        "expected": "FLOATING",
+        "fault": "floating_copper",
+        "observed": [
+          {
+            "code": "FLOATING",
+            "phase": "geometry",
+            "where": "copper ['20']"
+          }
+        ]
+      },
+      {
+        "expected": "PAIR_DROP",
+        "fault": "removed_pair_drop",
+        "observed": [
+          {
+            "code": "PAIR_DROP",
+            "phase": "conditions",
+            "where": "analog"
+          }
+        ]
+      },
+      {
+        "expected": "THERMAL_CROSSCHECK",
+        "fault": "lowered_temperature",
+        "observed": [
+          {
+            "code": "THERMAL_CROSSCHECK",
+            "phase": "conditions",
+            "where": "0"
+          }
+        ]
+      }
+    ]
+  },
+  "ldo": {
+    "original": {
+      "binding": "PASS",
+      "cam": "UNKNOWN",
+      "conditions": "FAIL",
+      "declared_process": "PASS",
+      "engine": "can485_design",
+      "footprint": "UNKNOWN",
+      "geometry": "PASS",
+      "identity": "PASS",
+      "issues": [
+        {
+          "code": "LIMIT",
+          "phase": "conditions",
+          "where": "temperature_k"
+        },
+        {
+          "code": "BLOCKED",
+          "phase": "original",
+          "where": [
+            "upstream",
+            "power_or_thermal"
+          ]
+        }
+      ],
+      "models": "UNKNOWN",
+      "status": "FAIL",
+      "topology": "PASS"
+    },
+    "rejected": [
+      {
+        "expected": "CLAIM",
+        "fault": "measured",
+        "observed": [
+          {
+            "code": "CLAIM",
+            "phase": "binding",
+            "where": "summary"
+          }
+        ]
+      },
+      {
+        "expected": "BOARD_INPUT",
+        "fault": "changed_rule",
+        "observed": [
+          {
+            "code": "BOARD_INPUT",
+            "phase": "binding",
+            "where": "gap"
+          }
+        ]
+      },
+      {
+        "expected": "BOM",
+        "fault": "unmatched_mpn",
+        "observed": [
+          {
+            "code": "BOM",
+            "phase": "binding",
+            "where": "schematic ['CC']"
+          }
+        ]
+      },
+      {
+        "expected": "PIN_OWNER",
+        "fault": "swapped_wire",
+        "observed": [
+          {
+            "code": "PIN_OWNER",
+            "phase": "binding",
+            "where": "board vs schematic ['JBC.1', 'JBC.2']"
+          }
+        ]
+      },
+      {
+        "expected": "REVISION",
+        "fault": "divergent_footprint",
+        "observed": [
+          {
+            "code": "REVISION",
+            "phase": "binding",
+            "where": "candidate ['parts']"
+          }
+        ]
+      },
+      {
+        "expected": "VIA_TOOL",
+        "fault": "via_finished",
+        "observed": [
+          {
+            "code": "VIA_TOOL",
+            "phase": "geometry",
+            "where": "GND"
+          }
+        ]
+      },
+      {
+        "expected": "OPEN",
+        "fault": "open_trace",
+        "observed": [
+          {
+            "code": "OPEN",
+            "phase": "geometry",
+            "where": "JTC.1"
+          }
+        ]
+      },
+      {
+        "expected": "SHORT",
+        "fault": "alien_copper",
+        "observed": [
+          {
+            "code": "SHORT",
+            "phase": "geometry",
+            "where": "1/GND/V33 0.00000um"
+          }
+        ]
+      },
+      {
+        "expected": "FLOATING",
+        "fault": "floating_copper",
+        "observed": [
+          {
+            "code": "FLOATING",
+            "phase": "geometry",
+            "where": "copper ['1']"
+          }
+        ]
+      },
+      {
+        "expected": "PIN_OWNER",
+        "fault": "missing_nc",
+        "observed": [
+          {
+            "code": "PIN_OWNER",
+            "phase": "binding",
+            "where": "board vs schematic ['UP.4']"
+          }
+        ]
+      },
+      {
+        "expected": "SHUNT",
+        "fault": "shunt_qty",
+        "observed": [
+          {
+            "code": "SHUNT",
+            "phase": "binding",
+            "where": "accessory"
+          }
+        ]
+      },
+      {
+        "expected": "THERMAL_MARGIN",
+        "fault": "thermal_margin",
+        "observed": [
+          {
+            "code": "THERMAL_MARGIN",
+            "phase": "conditions",
+            "where": "coupled"
+          }
+        ]
+      }
+    ]
+  },
+  "precision": {
+    "original": {
+      "binding": "PASS",
+      "cam": "PASS",
+      "conditions": "UNKNOWN",
+      "declared_process": "PASS",
+      "engine": "precision_adc",
+      "footprint": "UNKNOWN",
+      "geometry": "PASS",
+      "identity": "PASS",
+      "issues": [],
+      "models": "UNKNOWN",
+      "status": "UNKNOWN",
+      "topology": "PASS"
+    },
+    "rejected": [
+      {
+        "expected": "CLAIM",
+        "fault": "measured",
+        "observed": [
+          {
+            "code": "CLAIM",
+            "phase": "binding",
+            "where": "summary"
+          }
+        ]
+      },
+      {
+        "expected": "BOARD_INPUT",
+        "fault": "changed_rule",
+        "observed": [
+          {
+            "code": "BOARD_INPUT",
+            "phase": "binding",
+            "where": "gap"
+          }
+        ]
+      },
+      {
+        "expected": "BOM",
+        "fault": "unmatched_mpn",
+        "observed": [
+          {
+            "code": "BOM",
+            "phase": "binding",
+            "where": "schematic ['C1']"
+          }
+        ]
+      },
+      {
+        "expected": "PIN_OWNER",
+        "fault": "swapped_wire",
+        "observed": [
+          {
+            "code": "PIN_OWNER",
+            "phase": "binding",
+            "where": "board vs schematic ['R1.2', 'R2.2']"
+          }
+        ]
+      },
+      {
+        "expected": "REQUEST_BIND",
+        "fault": "divergent_footprint",
+        "observed": [
+          {
+            "code": "REQUEST_BIND",
+            "phase": "binding",
+            "where": "JPWR"
+          }
+        ]
+      },
+      {
+        "expected": "VIA_TOOL",
+        "fault": "via_finished",
+        "observed": [
+          {
+            "code": "VIA_TOOL",
+            "phase": "geometry",
+            "where": "GND"
+          }
+        ]
+      },
+      {
+        "expected": "OPEN",
+        "fault": "open_trace",
+        "observed": [
+          {
+            "code": "OPEN",
+            "phase": "geometry",
+            "where": "C1.1"
+          }
+        ]
+      },
+      {
+        "expected": "SHORT",
+        "fault": "alien_copper",
+        "observed": [
+          {
+            "code": "SHORT",
+            "phase": "geometry",
+            "where": "1/GND/DRDY 0.00000um"
+          }
+        ]
+      },
+      {
+        "expected": "FLOATING",
+        "fault": "floating_copper",
+        "observed": [
+          {
+            "code": "FLOATING",
+            "phase": "geometry",
+            "where": "copper ['1']"
+          }
+        ]
+      },
+      {
+        "expected": "PIN_OWNER",
+        "fault": "missing_nc",
+        "observed": [
+          {
+            "code": "PIN_OWNER",
+            "phase": "binding",
+            "where": "board vs schematic ['U1.32']"
+          }
+        ]
+      },
+      {
+        "expected": "RIPPLE",
+        "fault": "unsupported_ripple",
+        "observed": [
+          {
+            "code": "RIPPLE",
+            "phase": "conditions",
+            "where": "no reference evidence"
+          }
+        ]
+      },
+      {
+        "expected": "ERROR_MARGIN",
+        "fault": "changed_budget",
+        "observed": [
+          {
+            "code": "ERROR_MARGIN",
+            "phase": "conditions",
+            "where": "ADC"
+          }
+        ]
+      }
+    ]
+  }
+}

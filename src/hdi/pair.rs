@@ -54,7 +54,7 @@ pub fn validate(b: &Board) -> Res<()> {
             }) && c.pins[0][0] != c.pins[1][0]
                 && c.pins[0][1] != c.pins[1][1]
                 && between(c.pitch)
-                && c.pitch >= b.d.line + b.d.gap
+                && c.pitch >= b.width(&c.nets[0]) + b.d.gap
                 && c.pitch <= 5000
                 && c.via_pitch_um
                     .is_none_or(|v| v >= c.pitch && v <= 5000 && (v - c.pitch) % 2 == 0)
@@ -168,7 +168,7 @@ fn check(b: &Board, c: &Pair, r: [&Run; 2], all: &[Run]) -> V {
                 },
                 "pair layer",
             )?;
-            let line = Shape::stroke(a, z, b.d.line);
+            let line = Shape::stroke(a, z, b.width(&v.net));
             require(
                 !b.holes
                     .iter()
@@ -186,7 +186,7 @@ fn check(b: &Board, c: &Pair, r: [&Run; 2], all: &[Run]) -> V {
         }
     }
     Ok(
-        json!({"nets":c.nets,"length_um":[x,y],"skew_um":x.abs_diff(y),"coupled_um":len,"uncoupled_max_um":detached,"pitch_um":c.pitch,"line_um":b.d.line,"paired_transitions":change,"reference":c.reference,"protocol":false}),
+        json!({"nets":c.nets,"length_um":[x,y],"skew_um":x.abs_diff(y),"coupled_um":len,"uncoupled_max_um":detached,"pitch_um":c.pitch,"line_um":b.width(&c.nets[0]),"paired_transitions":change,"reference":c.reference,"protocol":false}),
     )
 }
 pub fn review(b: &Board, runs: &[Run]) -> Res<Vec<Value>> {

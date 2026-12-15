@@ -300,8 +300,16 @@ def verify(path, d, routes, lib=None, *, synthetic_array=None):
                           filled=not lead,capped=not lead,vip=not lead,nfp=[],backdrill=None)
                 fixed.append((part["id"]+"."+label,hole))
     contacts = {}
+    rules=d.get("rules",{})
+    pairs={pair["nets"][0]:pair["nets"] for pair in d.get("coupled",[])}
+    widths=dict(rules.get("width_um",{}))
+    for name,width in rules.get("pair_width_um",{}).items():
+        check(name in pairs and width >= d["line"] and width % 2 == 0, "pair width")
+        for net in pairs[name]:
+            check(net not in widths, "conflicting width")
+            widths[net]=width
     for r in routes:
-        width=d.get("rules",{}).get("width_um",{}).get(r["net"],d["line"])
+        width=widths.get(r["net"],d["line"])
         for i,(a,z,layer) in enumerate(r["lines"]):
             mark(layer,a,disc(r.get("width_um",{}).get(str(i),width)),z)
         if r["probe"]:

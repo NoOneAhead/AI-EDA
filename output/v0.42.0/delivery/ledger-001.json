@@ -1,0 +1,3357 @@
+{
+  "binding": "PASS",
+  "board": {
+    "layers": 4,
+    "rules_um": {
+      "drill": 300,
+      "finished": null,
+      "gap": 150,
+      "line": 150
+    },
+    "size_um": [
+      54000,
+      40000
+    ],
+    "stackup": {
+      "height": 1600,
+      "layers": [
+        {
+          "below": {
+            "er": 4.2,
+            "thickness": 180
+          },
+          "copper": 35,
+          "cost": 0,
+          "dir": "any",
+          "gap_min": 0,
+          "id": 1,
+          "net": null,
+          "ref": 2,
+          "role": "signal",
+          "width_min": 0,
+          "z": 0
+        },
+        {
+          "below": {
+            "er": 4.2,
+            "thickness": 1100
+          },
+          "copper": 35,
+          "cost": 0,
+          "dir": "any",
+          "gap_min": 0,
+          "id": 2,
+          "net": "GND",
+          "ref": null,
+          "role": "ground",
+          "width_min": 0,
+          "z": 215
+        },
+        {
+          "below": {
+            "er": 4.2,
+            "thickness": 180
+          },
+          "copper": 35,
+          "cost": 0,
+          "dir": "any",
+          "gap_min": 0,
+          "id": 3,
+          "net": "VCC",
+          "ref": null,
+          "role": "power",
+          "width_min": 0,
+          "z": 1350
+        },
+        {
+          "below": null,
+          "copper": 35,
+          "cost": 0,
+          "dir": "any",
+          "gap_min": 0,
+          "id": 4,
+          "net": null,
+          "ref": 3,
+          "role": "signal",
+          "width_min": 0,
+          "z": 1565
+        }
+      ],
+      "unit": "um",
+      "via": {
+        "barrel": 1600,
+        "diameter": 600,
+        "drill": 300,
+        "first": 1,
+        "kind": "through",
+        "last": 4
+      }
+    }
+  },
+  "cam": "PASS",
+  "certification": "UNKNOWN",
+  "compile_sha256": "194af16c9afac6eabb5f87e8b41db6b1f891487b0db883059db4926e9cc912bc",
+  "counts": {
+    "mpns": 15,
+    "nc": 27,
+    "nets": 18,
+    "parts": 29,
+    "terminals": 119
+  },
+  "engine": "mcu_brief",
+  "evidence": {
+    "ABM7-8.000MHZ-18": {
+      "file": "library/ABM7-8.000MHZ-18.json",
+      "manufacturer": "Abracon",
+      "model": null,
+      "parameters": {
+        "esr_max_ohm": 100,
+        "frequency_hz": 8000000,
+        "load_pf": 18
+      },
+      "quantity": 1,
+      "refs": [
+        "Y1"
+      ],
+      "revision": "1.0.0",
+      "scope": null,
+      "sha256": "86ac05e13b9e042731a5ba7bdac3ccb1a512323821f314cd4fac7fc32822f3a5",
+      "source": [
+        "https://abracon.com/Resonators/ABM7.pdf Rev T pp.1-3"
+      ]
+    },
+    "APT2012SRCPRV": {
+      "file": "library/APT2012SRCPRV.json",
+      "manufacturer": "Kingbright",
+      "model": "ce43f060b317d355b2df941a4028ead2db1edc7ff0074c20e79190ec20863837",
+      "parameters": {
+        "color": "red"
+      },
+      "quantity": 1,
+      "refs": [
+        "D1"
+      ],
+      "revision": "1.0.0",
+      "scope": null,
+      "sha256": "2ecd4f61761345a1ef2802bf1a6b2e1290d684ce9185ecab27edd5d3ff78a4bb",
+      "source": [
+        "https://www.kingbrightusa.com/images/catalog/SPEC/APT2012SRCPRV.pdf p.1"
+      ]
+    },
+    "B3U-1000P": {
+      "file": "library/B3U-1000P.json",
+      "manufacturer": "Omron",
+      "model": null,
+      "parameters": {
+        "contact": "normally open"
+      },
+      "quantity": 2,
+      "refs": [
+        "S1",
+        "S2"
+      ],
+      "revision": "1.0.0",
+      "scope": null,
+      "sha256": "4871f5c594525b8201b5704540dc60be45bd766e7f8710b8d5db5459306731c0",
+      "source": [
+        "https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3u.pdf p.2 no ground or boss"
+      ]
+    },
+    "C0805C270K5GACTU": {
+      "file": "library/C0805C270K5GACTU.json",
+      "manufacturer": "KEMET",
+      "model": "5f7d4a79d24e30069fbb895d9bd3701acf3d52e8dc6ec8c824835565cf0949db",
+      "parameters": {
+        "value": "27pF"
+      },
+      "quantity": 2,
+      "refs": [
+        "C11",
+        "C12"
+      ],
+      "revision": "1.0.0",
+      "scope": null,
+      "sha256": "8bca41c1bc2e34e5bbf8f3cf36164248cc43d317049738b4becac8d876c52d63",
+      "source": [
+        "https://search.kemet.com/download/specsheet/C0805C270K5GACTU",
+        "https://product.tdk.com/en/system/files/dam/doc/product/capacitor/ceramic/mlcc/specification/mlccspec_commercial_general_midvoltage_en.pdf C2012 reflow profile"
+      ]
+    },
+    "C2012X5R1A106K085AB": {
+      "file": "library/C2012X5R1A106K085AB.json",
+      "manufacturer": "TDK",
+      "model": "dd533f29d69d42fdcea97cb444f10f5748221964889821d9e860dce20a62feb9",
+      "parameters": {
+        "value": "10uF"
+      },
+      "quantity": 1,
+      "refs": [
+        "C9"
+      ],
+      "revision": "1.0.0",
+      "scope": null,
+      "sha256": "e9624736595b6778b678b570bc188bd26c5b5134b666737ab8acdb555d78f55a",
+      "source": [
+        "https://product.tdk.com/system/files/dam/tvcl/partslist_mlcc_en.pdf",
+        "https://product.tdk.com/en/system/files/dam/doc/product/capacitor/ceramic/mlcc/specification/mlccspec_commercial_general_midvoltage_en.pdf C2012 reflow profile"
+      ]
+    },
+    "C2012X7R1C105K125AA": {
+      "file": "library/C2012X7R1C105K125AA.json",
+      "manufacturer": "TDK",
+      "model": "ff127123cd2d3536f9cfb61f97cf711e59496bb382d331ee552848211827cbf8",
+      "parameters": {
+        "value": "1uF"
+      },
+      "quantity": 1,
+      "refs": [
+        "C8"
+      ],
+      "revision": "1.0.0",
+      "scope": null,
+      "sha256": "433e841f17fadec17b18d9691b85f0fc9da0c4f427ff8ea02980c085b359c4f5",
+      "source": [
+        "https://product.tdk.com/system/files/dam/tvcl/partslist_mlcc_en.pdf",
+        "https://product.tdk.com/en/system/files/dam/doc/product/capacitor/ceramic/mlcc/specification/mlccspec_commercial_general_midvoltage_en.pdf C2012 reflow profile"
+      ]
+    },
+    "C2012X7R1C225K085AB": {
+      "file": "library/C2012X7R1C225K085AB.json",
+      "manufacturer": "TDK",
+      "model": "89a0fe5028987f93f5ca5341e07ca7e8f3680db78266c665d634a11715ae41f7",
+      "parameters": {
+        "value": "2.2uF"
+      },
+      "quantity": 2,
+      "refs": [
+        "C1",
+        "C2"
+      ],
+      "revision": "1.0.0",
+      "scope": null,
+      "sha256": "55e93ab77b11c5007bbd0b947f82a9f1a5edce2ae97983e8e34573743464c5df",
+      "source": [
+        "https://product.tdk.com/system/files/dam/tvcl/partslist_mlcc_en.pdf",
+        "https://product.tdk.com/en/system/files/dam/doc/product/capacitor/ceramic/mlcc/specification/mlccspec_commercial_general_midvoltage_en.pdf C2012 reflow profile"
+      ]
+    },
+    "C2012X7R2A104K125AA": {
+      "file": "library/C2012X7R2A104K125AA.json",
+      "manufacturer": "TDK",
+      "model": "fa9a419b9d8d99b3fb76d5c43ec5ee0bfd529802ca769a55540c9dccdff4c1e7",
+      "parameters": {
+        "value": "100nF"
+      },
+      "quantity": 6,
+      "refs": [
+        "C10",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7"
+      ],
+      "revision": "1.0.0",
+      "scope": null,
+      "sha256": "fe4569658092a78b0de2687e0423b3262e97f757e62dff1a195de8e662b2e166",
+      "source": [
+        "https://product.tdk.com/system/files/dam/tvcl/partslist_mlcc_en.pdf",
+        "https://product.tdk.com/en/system/files/dam/doc/product/capacitor/ceramic/mlcc/specification/mlccspec_commercial_general_midvoltage_en.pdf C2012 reflow profile"
+      ]
+    },
+    "CRCW080510K0FKEA": {
+      "file": "library/CRCW080510K0FKEA.json",
+      "manufacturer": "Vishay",
+      "model": "1b92c30a68446baf509e6c4c0219c2142836c1b1dce0b8471864fc06236bfdc0",
+      "parameters": {
+        "value": "10k"
+      },
+      "quantity": 3,
+      "refs": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "revision": "1.0.0",
+      "scope": null,
+      "sha256": "9738aeb46aea45603a95737652121eeba4c5a0b1ef9331e618ae2b29a3eaea40",
+      "source": [
+        "https://www.vishay.com/docs/20035/dcrcwe3.pdf pp.3 and 11 CRCW0805 e3"
+      ]
+    },
+    "CRCW08051K80FKEA": {
+      "file": "library/CRCW08051K80FKEA.json",
+      "manufacturer": "Vishay",
+      "model": "8ceae7bdad827628c9c385df8ec33031de50f5bb8ad9ada144cf4c505ad71d6e",
+      "parameters": {
+        "value": "1.8k"
+      },
+      "quantity": 1,
+      "refs": [
+        "R6"
+      ],
+      "revision": "1.0.0",
+      "scope": null,
+      "sha256": "c0802eeb4a7bf6d88bdc258f24cb44e930259b0bf9b09d7ea0eba9ca49bc5efc",
+      "source": [
+        "https://www.vishay.com/docs/20035/dcrcwe3.pdf pp.3 and 11 CRCW0805 e3"
+      ]
+    },
+    "CRCW08052K20FKEA": {
+      "file": "library/CRCW08052K20FKEA.json",
+      "manufacturer": "Vishay",
+      "model": "fe063b11b4182449d0ab8aad87b8596c1210ca598a61e695167b124ffd474024",
+      "parameters": {
+        "value": "2.2k"
+      },
+      "quantity": 2,
+      "refs": [
+        "R4",
+        "R5"
+      ],
+      "revision": "1.0.0",
+      "scope": null,
+      "sha256": "f47b4bc407221040b29e2528bc6b8d871e7d4470ca85108f259ea14c598e9985",
+      "source": [
+        "https://www.vishay.com/docs/20035/dcrcwe3.pdf pp.2-3 CRCW0805 e3 E24 1% 100ppm/K FKEA ordering, recommended land pattern"
+      ]
+    },
+    "STM32F103C8T6": {
+      "file": "library/STM32F103C8T6.json",
+      "manufacturer": "STMicroelectronics",
+      "model": null,
+      "parameters": {
+        "core_max_mhz": 72,
+        "flash_kib": 64,
+        "hse_mhz": [
+          4,
+          16
+        ]
+      },
+      "quantity": 1,
+      "refs": [
+        "U2"
+      ],
+      "revision": "1.0.0",
+      "scope": null,
+      "sha256": "357348162056e20443acbdb54ef93fcc37068e1cf75c57e61836e585d747e4f9",
+      "source": [
+        "DS5319 Rev 20 Fig 8, Table 5, Fig 56 https://www.st.com/resource/en/datasheet/stm32f103c8.pdf",
+        "AN2586 https://www.st.com/resource/en/application_note/an2586-getting-started-with-stm32f10xxx-hardware-development-stmicroelectronics.pdf"
+      ]
+    },
+    "TLV75533PDBVR": {
+      "file": "library/TLV75533PDBVR.json",
+      "manufacturer": "Texas Instruments",
+      "model": "29eb3e0be77c65167cd4efadbc78df88080e0bfa162f3690649ab80dae36c708",
+      "parameters": {
+        "vin_device_mv": [
+          1450,
+          5500
+        ],
+        "vout_mv": 3300
+      },
+      "quantity": 1,
+      "refs": [
+        "U1"
+      ],
+      "revision": "1.0.0",
+      "scope": null,
+      "sha256": "ff0ce47fca8ab37c609fd89529892d42c464975b240ed219a7588bcc689b504c",
+      "source": [
+        "https://www.ti.com/lit/ds/symlink/tlv755p.pdf Table 4-1, 5.3, 7.1.1, DBV0005A board layout"
+      ]
+    },
+    "TSW-102-07-G-D": {
+      "file": "library/TSW-102-07-G-D.json",
+      "manufacturer": "Samtec",
+      "model": null,
+      "parameters": {
+        "hole_um": 1020,
+        "pitch_um": 2540,
+        "type": "connector"
+      },
+      "quantity": 4,
+      "refs": [
+        "J1",
+        "J3",
+        "J4",
+        "J5"
+      ],
+      "revision": "1.0.0",
+      "scope": null,
+      "sha256": "5138deb2ef4ddfca37e1526c4c701113dcae2e6c59755d6cf514823726203aee",
+      "source": [
+        "https://suddendocs.samtec.com/prints/tsw-d.pdf"
+      ]
+    },
+    "TSW-103-07-G-D": {
+      "file": "library/TSW-103-07-G-D.json",
+      "manufacturer": "Samtec",
+      "model": null,
+      "parameters": {
+        "hole_um": 1020,
+        "pitch_um": 2540,
+        "type": "connector"
+      },
+      "quantity": 1,
+      "refs": [
+        "J2"
+      ],
+      "revision": "1.0.0",
+      "scope": null,
+      "sha256": "7ef858ea86beb79ff9fe9dd36f509dcb24853bf50fa76ea2d76c9b1a54baf5b0",
+      "source": [
+        "https://suddendocs.samtec.com/prints/tsw-d.pdf"
+      ]
+    }
+  },
+  "files": {
+    "B_Cu.gbr": "218d17e9b93fab65bf0c0cf8225fc6ef8c1166573f7f84ec83df1d355112674b",
+    "B_Mask.gbr": "b89f214757a7f3ba32139a207fec3f98517395f8ef37d1f39e38d3b96c292d27",
+    "Edge_Cuts.gbr": "cccf78aa434fd77debc3def520c2d1c44fc60415254483b8b03981b3621e0b6d",
+    "F_Cu.gbr": "dedb15b052f66fff0b26b61b2324448b5b56c3524aefb0bf4688748dadc99918",
+    "F_Mask.gbr": "c3dd9cf2060291f30c005a40f5cacc02d1e94ba8cbbf107162848e3c7a95d301",
+    "F_Paste.gbr": "55e7d3eebb851c71e21827e81ee69aa109c5608ec044f78509a67d1168bbd6e0",
+    "F_Silk.gbr": "efa3ddc0d5fb3b0b4e05b4432e3c75cb748db3a5744652bdbce597990a3b1982",
+    "In1_Cu.gbr": "91ab7fb4f19090539f4b42bce565cf7baf5dd922f3e0c7fb5ce3aff25824c8e5",
+    "In2_Cu.gbr": "b680fc9921ba35e2d000699e5e8f24ad7c13386220fd03a96738535bd4bc4492",
+    "L1.svg": "55961e0daee21744057b575c08bc4bcf8585d61dc1146a075177e0a172ced8e8",
+    "L2.svg": "39b60cbea202315d387fe2ca267b41bb955513e90ee357a37a1c8ba3c26b72c3",
+    "L3.svg": "95e30fabfbd57485b15049cdf64b041f0693009156c49e55a74acacee62e7d8c",
+    "L4.svg": "722b4d474dc93dc2d27182fe63cf789f1c0774f0def2f01a1ea54a37127b33d1",
+    "PTH.drl": "11e3285ce92e3690de8fded72838018a8ef1a356e85f20f41cf4f5a9d1e8af4f",
+    "board.svg": "212c58ff783866399b35d8e10068fd99e4650a17d35b197ac96da7b778e66b1a",
+    "bom.csv": "a00c553112fdfcea87323db99efb0d41cb2a00e53389db1e0b0bd5f2f20520f8",
+    "cam-check.json": "6c9baa092564f985c91f022f4bdf2080e966ab25dc526aeb93d9acd62c226d0a",
+    "drc.json": "ccc4a9304031e330a2238c74a23e39395fc54ff9a21178614ebfe5317ce8ff8f",
+    "erc.json": "52110876bb0eabc838e509e633260a269fd9762e12ef7479af7d3091142b741c",
+    "placement.csv": "49b8831c1559ac0638c7cbc79e3533323893e88062fa2bfa5b1ea2d84b1c6564",
+    "quality.json": "2576f139ab5a5d9d240be27542394f83d5109281f8d9195b10a955cfe91063d1",
+    "routes.json": "179955fe1a5f114f147f85bf77876204314e3c0f3c9a878d8257a85a72a0513d",
+    "schematic.svg": "8bc22aff7a18bdea949a87f7ef84f90104ac7bb77fb70de9451b144055f657f4",
+    "source.board": "4624492ebad2266dd4d025d3cf474d15622140828ee964d5cd944f37a06f0845",
+    "stackup.json": "4fcbb7971f669e723d0dfe9c2c07ec21f5fe79d8719610a9fa7ac5db7faa632e"
+  },
+  "footprint": "PASS",
+  "hardware": "UNKNOWN",
+  "identity": "PASS",
+  "interfaces": {
+    "assignments": [
+      {
+        "SWCLK": {
+          "header_pin": 4,
+          "net": "DEBUG_SWCLK",
+          "pad": 37,
+          "pin": "PA14",
+          "role": "input"
+        },
+        "SWDIO": {
+          "header_pin": 3,
+          "net": "DEBUG_SWDIO",
+          "pad": 34,
+          "pin": "PA13",
+          "role": "io"
+        }
+      },
+      {
+        "SCL": {
+          "header_pin": 3,
+          "net": "I2C1_SCL",
+          "pad": 45,
+          "pin": "PB8",
+          "role": "open_drain"
+        },
+        "SDA": {
+          "header_pin": 4,
+          "net": "I2C1_SDA",
+          "pad": 46,
+          "pin": "PB9",
+          "role": "open_drain"
+        }
+      },
+      {
+        "RX": {
+          "header_pin": 4,
+          "net": "UART1_RX",
+          "pad": 13,
+          "pin": "PA3",
+          "role": "input"
+        },
+        "TX": {
+          "header_pin": 3,
+          "net": "UART1_TX",
+          "pad": 12,
+          "pin": "PA2",
+          "role": "output"
+        }
+      },
+      {
+        "RX": {
+          "header_pin": 4,
+          "net": "UART2_RX",
+          "pad": 43,
+          "pin": "PB7",
+          "role": "input"
+        },
+        "TX": {
+          "header_pin": 3,
+          "net": "UART2_TX",
+          "pad": 42,
+          "pin": "PB6",
+          "role": "output"
+        }
+      }
+    ],
+    "headers": {
+      "debug": {
+        "id": "J2",
+        "pins": [
+          "VCC",
+          "GND",
+          "DEBUG_SWDIO",
+          "DEBUG_SWCLK",
+          "NRST"
+        ]
+      },
+      "i2c1": {
+        "id": "J3",
+        "pins": [
+          "VCC",
+          "GND",
+          "I2C1_SCL",
+          "I2C1_SDA"
+        ]
+      },
+      "supply": {
+        "id": "J1",
+        "pins": [
+          "VIN",
+          "GND",
+          "VCC",
+          "GND"
+        ]
+      },
+      "uart1": {
+        "id": "J4",
+        "pins": [
+          "VCC",
+          "GND",
+          "UART1_TX",
+          "UART1_RX"
+        ]
+      },
+      "uart2": {
+        "id": "J5",
+        "pins": [
+          "VCC",
+          "GND",
+          "UART2_TX",
+          "UART2_RX"
+        ]
+      }
+    }
+  },
+  "issues": [],
+  "manifest_sha256": "f4f0461de630876e8aa7a82e05738bca8d9118654def23ef879892f4b4b51f44",
+  "parts": {
+    "C1": {
+      "mpn": "C2012X7R1C225K085AB",
+      "package": "C0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            9000,
+            8000
+          ],
+          "drill_um": 0,
+          "function": "A",
+          "label": "1",
+          "local_um": [
+            -1000,
+            0
+          ],
+          "net": "VIN",
+          "role": "passive",
+          "size_um": [
+            1200,
+            900
+          ]
+        },
+        "2": {
+          "at_um": [
+            9000,
+            10000
+          ],
+          "drill_um": 0,
+          "function": "B",
+          "label": "2",
+          "local_um": [
+            1000,
+            0
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            1200,
+            900
+          ]
+        }
+      },
+      "placement": {
+        "angle": 90,
+        "at_um": [
+          9000,
+          9000
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    },
+    "C10": {
+      "mpn": "C2012X7R2A104K125AA",
+      "package": "C0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            31875,
+            1500
+          ],
+          "drill_um": 0,
+          "function": "A",
+          "label": "1",
+          "local_um": [
+            -1000,
+            0
+          ],
+          "net": "NRST",
+          "role": "passive",
+          "size_um": [
+            900,
+            1200
+          ]
+        },
+        "2": {
+          "at_um": [
+            29875,
+            1500
+          ],
+          "drill_um": 0,
+          "function": "B",
+          "label": "2",
+          "local_um": [
+            1000,
+            0
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            900,
+            1200
+          ]
+        }
+      },
+      "placement": {
+        "angle": 180,
+        "at_um": [
+          30875,
+          1500
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    },
+    "C11": {
+      "mpn": "C0805C270K5GACTU",
+      "package": "C0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            32625,
+            31375
+          ],
+          "drill_um": 0,
+          "function": "A",
+          "label": "1",
+          "local_um": [
+            -1000,
+            0
+          ],
+          "net": "OSCIN",
+          "role": "passive",
+          "size_um": [
+            900,
+            1200
+          ]
+        },
+        "2": {
+          "at_um": [
+            34625,
+            31375
+          ],
+          "drill_um": 0,
+          "function": "B",
+          "label": "2",
+          "local_um": [
+            1000,
+            0
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            900,
+            1200
+          ]
+        }
+      },
+      "placement": {
+        "angle": 0,
+        "at_um": [
+          33625,
+          31375
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    },
+    "C12": {
+      "mpn": "C0805C270K5GACTU",
+      "package": "C0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            22875,
+            31375
+          ],
+          "drill_um": 0,
+          "function": "A",
+          "label": "1",
+          "local_um": [
+            -1000,
+            0
+          ],
+          "net": "OSCOUT",
+          "role": "passive",
+          "size_um": [
+            900,
+            1200
+          ]
+        },
+        "2": {
+          "at_um": [
+            20875,
+            31375
+          ],
+          "drill_um": 0,
+          "function": "B",
+          "label": "2",
+          "local_um": [
+            1000,
+            0
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            900,
+            1200
+          ]
+        }
+      },
+      "placement": {
+        "angle": 180,
+        "at_um": [
+          21875,
+          31375
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    },
+    "C2": {
+      "mpn": "C2012X7R1C225K085AB",
+      "package": "C0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            12625,
+            8000
+          ],
+          "drill_um": 0,
+          "function": "A",
+          "label": "1",
+          "local_um": [
+            -1000,
+            0
+          ],
+          "net": "VCC",
+          "role": "passive",
+          "size_um": [
+            1200,
+            900
+          ]
+        },
+        "2": {
+          "at_um": [
+            12625,
+            10000
+          ],
+          "drill_um": 0,
+          "function": "B",
+          "label": "2",
+          "local_um": [
+            1000,
+            0
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            1200,
+            900
+          ]
+        }
+      },
+      "placement": {
+        "angle": 90,
+        "at_um": [
+          12625,
+          9000
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    },
+    "C3": {
+      "mpn": "C2012X7R2A104K125AA",
+      "package": "C0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            20625,
+            16375
+          ],
+          "drill_um": 0,
+          "function": "A",
+          "label": "1",
+          "local_um": [
+            -1000,
+            0
+          ],
+          "net": "VCC",
+          "role": "passive",
+          "size_um": [
+            900,
+            1200
+          ]
+        },
+        "2": {
+          "at_um": [
+            18625,
+            16375
+          ],
+          "drill_um": 0,
+          "function": "B",
+          "label": "2",
+          "local_um": [
+            1000,
+            0
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            900,
+            1200
+          ]
+        }
+      },
+      "placement": {
+        "angle": 180,
+        "at_um": [
+          19625,
+          16375
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    },
+    "C4": {
+      "mpn": "C2012X7R2A104K125AA",
+      "package": "C0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            30000,
+            12500
+          ],
+          "drill_um": 0,
+          "function": "A",
+          "label": "1",
+          "local_um": [
+            -1000,
+            0
+          ],
+          "net": "VCC",
+          "role": "passive",
+          "size_um": [
+            1200,
+            900
+          ]
+        },
+        "2": {
+          "at_um": [
+            30000,
+            10500
+          ],
+          "drill_um": 0,
+          "function": "B",
+          "label": "2",
+          "local_um": [
+            1000,
+            0
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            1200,
+            900
+          ]
+        }
+      },
+      "placement": {
+        "angle": 270,
+        "at_um": [
+          30000,
+          11500
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    },
+    "C5": {
+      "mpn": "C2012X7R2A104K125AA",
+      "package": "C0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            33875,
+            21875
+          ],
+          "drill_um": 0,
+          "function": "A",
+          "label": "1",
+          "local_um": [
+            -1000,
+            0
+          ],
+          "net": "VCC",
+          "role": "passive",
+          "size_um": [
+            900,
+            1200
+          ]
+        },
+        "2": {
+          "at_um": [
+            35875,
+            21875
+          ],
+          "drill_um": 0,
+          "function": "B",
+          "label": "2",
+          "local_um": [
+            1000,
+            0
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            900,
+            1200
+          ]
+        }
+      },
+      "placement": {
+        "angle": 0,
+        "at_um": [
+          34875,
+          21875
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    },
+    "C6": {
+      "mpn": "C2012X7R2A104K125AA",
+      "package": "C0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            26000,
+            25750
+          ],
+          "drill_um": 0,
+          "function": "A",
+          "label": "1",
+          "local_um": [
+            -1000,
+            0
+          ],
+          "net": "VCC",
+          "role": "passive",
+          "size_um": [
+            1200,
+            900
+          ]
+        },
+        "2": {
+          "at_um": [
+            26000,
+            27750
+          ],
+          "drill_um": 0,
+          "function": "B",
+          "label": "2",
+          "local_um": [
+            1000,
+            0
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            1200,
+            900
+          ]
+        }
+      },
+      "placement": {
+        "angle": 90,
+        "at_um": [
+          26000,
+          26750
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    },
+    "C7": {
+      "mpn": "C2012X7R2A104K125AA",
+      "package": "C0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            30000,
+            25750
+          ],
+          "drill_um": 0,
+          "function": "A",
+          "label": "1",
+          "local_um": [
+            -1000,
+            0
+          ],
+          "net": "VCC",
+          "role": "passive",
+          "size_um": [
+            1200,
+            900
+          ]
+        },
+        "2": {
+          "at_um": [
+            30000,
+            27750
+          ],
+          "drill_um": 0,
+          "function": "B",
+          "label": "2",
+          "local_um": [
+            1000,
+            0
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            1200,
+            900
+          ]
+        }
+      },
+      "placement": {
+        "angle": 90,
+        "at_um": [
+          30000,
+          26750
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    },
+    "C8": {
+      "mpn": "C2012X7R1C105K125AA",
+      "package": "C0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            23500,
+            26125
+          ],
+          "drill_um": 0,
+          "function": "A",
+          "label": "1",
+          "local_um": [
+            -1000,
+            0
+          ],
+          "net": "VCC",
+          "role": "passive",
+          "size_um": [
+            900,
+            1200
+          ]
+        },
+        "2": {
+          "at_um": [
+            21500,
+            26125
+          ],
+          "drill_um": 0,
+          "function": "B",
+          "label": "2",
+          "local_um": [
+            1000,
+            0
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            900,
+            1200
+          ]
+        }
+      },
+      "placement": {
+        "angle": 180,
+        "at_um": [
+          22500,
+          26125
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    },
+    "C9": {
+      "mpn": "C2012X5R1A106K085AB",
+      "package": "C0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            23000,
+            12500
+          ],
+          "drill_um": 0,
+          "function": "A",
+          "label": "1",
+          "local_um": [
+            -1000,
+            0
+          ],
+          "net": "VCC",
+          "role": "passive",
+          "size_um": [
+            1200,
+            900
+          ]
+        },
+        "2": {
+          "at_um": [
+            23000,
+            10500
+          ],
+          "drill_um": 0,
+          "function": "B",
+          "label": "2",
+          "local_um": [
+            1000,
+            0
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            1200,
+            900
+          ]
+        }
+      },
+      "placement": {
+        "angle": 270,
+        "at_um": [
+          23000,
+          11500
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    },
+    "D1": {
+      "mpn": "APT2012SRCPRV",
+      "package": "APT2012",
+      "pins": {
+        "1": {
+          "at_um": [
+            20375,
+            22675
+          ],
+          "drill_um": 0,
+          "function": "K",
+          "label": "1",
+          "local_um": [
+            -1175,
+            0
+          ],
+          "net": "STATUS_N",
+          "role": "passive",
+          "size_um": [
+            1100,
+            1250
+          ]
+        },
+        "2": {
+          "at_um": [
+            20375,
+            20325
+          ],
+          "drill_um": 0,
+          "function": "A",
+          "label": "2",
+          "local_um": [
+            1175,
+            0
+          ],
+          "net": "LIGHT",
+          "role": "passive",
+          "size_um": [
+            1100,
+            1250
+          ]
+        }
+      },
+      "placement": {
+        "angle": 270,
+        "at_um": [
+          20375,
+          21500
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    },
+    "J1": {
+      "mpn": "TSW-102-07-G-D",
+      "package": "TSW2x2",
+      "pins": {
+        "1": {
+          "at_um": [
+            5770,
+            4020
+          ],
+          "drill_um": 1020,
+          "function": "P1",
+          "label": "1",
+          "local_um": [
+            -1270,
+            1270
+          ],
+          "net": "VIN",
+          "role": "source",
+          "size_um": [
+            1800,
+            1800
+          ]
+        },
+        "2": {
+          "at_um": [
+            3230,
+            4020
+          ],
+          "drill_um": 1020,
+          "function": "P2",
+          "label": "2",
+          "local_um": [
+            -1270,
+            -1270
+          ],
+          "net": "GND",
+          "role": "ground",
+          "size_um": [
+            1800,
+            1800
+          ]
+        },
+        "3": {
+          "at_um": [
+            5770,
+            1480
+          ],
+          "drill_um": 1020,
+          "function": "P3",
+          "label": "3",
+          "local_um": [
+            1270,
+            1270
+          ],
+          "net": "VCC",
+          "role": "power_in",
+          "size_um": [
+            1800,
+            1800
+          ]
+        },
+        "4": {
+          "at_um": [
+            3230,
+            1480
+          ],
+          "drill_um": 1020,
+          "function": "P4",
+          "label": "4",
+          "local_um": [
+            1270,
+            -1270
+          ],
+          "net": "GND",
+          "role": "ground_in",
+          "size_um": [
+            1800,
+            1800
+          ]
+        }
+      },
+      "placement": {
+        "angle": 270,
+        "at_um": [
+          4500,
+          2750
+        ],
+        "face": "T",
+        "mount": "THT"
+      }
+    },
+    "J2": {
+      "mpn": "TSW-103-07-G-D",
+      "package": "TSW2x3",
+      "pins": {
+        "1": {
+          "at_um": [
+            26835,
+            7395
+          ],
+          "drill_um": 1020,
+          "function": "P1",
+          "label": "1",
+          "local_um": [
+            -2540,
+            1270
+          ],
+          "net": "VCC",
+          "role": "passive",
+          "size_um": [
+            1800,
+            1800
+          ]
+        },
+        "2": {
+          "at_um": [
+            26835,
+            4855
+          ],
+          "drill_um": 1020,
+          "function": "P2",
+          "label": "2",
+          "local_um": [
+            -2540,
+            -1270
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            1800,
+            1800
+          ]
+        },
+        "3": {
+          "at_um": [
+            29375,
+            7395
+          ],
+          "drill_um": 1020,
+          "function": "P3",
+          "label": "3",
+          "local_um": [
+            0,
+            1270
+          ],
+          "net": "DEBUG_SWDIO",
+          "role": "passive",
+          "size_um": [
+            1800,
+            1800
+          ]
+        },
+        "4": {
+          "at_um": [
+            29375,
+            4855
+          ],
+          "drill_um": 1020,
+          "function": "P4",
+          "label": "4",
+          "local_um": [
+            0,
+            -1270
+          ],
+          "net": "DEBUG_SWCLK",
+          "role": "output",
+          "size_um": [
+            1800,
+            1800
+          ]
+        },
+        "5": {
+          "at_um": [
+            31915,
+            7395
+          ],
+          "drill_um": 1020,
+          "function": "P5",
+          "label": "5",
+          "local_um": [
+            2540,
+            1270
+          ],
+          "net": "NRST",
+          "role": "passive",
+          "size_um": [
+            1800,
+            1800
+          ]
+        },
+        "6": {
+          "at_um": [
+            31915,
+            4855
+          ],
+          "drill_um": 1020,
+          "function": "P6",
+          "label": "6",
+          "local_um": [
+            2540,
+            -1270
+          ],
+          "net": null,
+          "role": "passive",
+          "size_um": [
+            1800,
+            1800
+          ]
+        }
+      },
+      "placement": {
+        "angle": 0,
+        "at_um": [
+          29375,
+          6125
+        ],
+        "face": "T",
+        "mount": "THT"
+      }
+    },
+    "J3": {
+      "mpn": "TSW-102-07-G-D",
+      "package": "TSW2x2",
+      "pins": {
+        "1": {
+          "at_um": [
+            37480,
+            5980
+          ],
+          "drill_um": 1020,
+          "function": "P1",
+          "label": "1",
+          "local_um": [
+            -1270,
+            1270
+          ],
+          "net": "VCC",
+          "role": "passive",
+          "size_um": [
+            1800,
+            1800
+          ]
+        },
+        "2": {
+          "at_um": [
+            40020,
+            5980
+          ],
+          "drill_um": 1020,
+          "function": "P2",
+          "label": "2",
+          "local_um": [
+            -1270,
+            -1270
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            1800,
+            1800
+          ]
+        },
+        "3": {
+          "at_um": [
+            37480,
+            8520
+          ],
+          "drill_um": 1020,
+          "function": "P3",
+          "label": "3",
+          "local_um": [
+            1270,
+            1270
+          ],
+          "net": "I2C1_SCL",
+          "role": "passive",
+          "size_um": [
+            1800,
+            1800
+          ]
+        },
+        "4": {
+          "at_um": [
+            40020,
+            8520
+          ],
+          "drill_um": 1020,
+          "function": "P4",
+          "label": "4",
+          "local_um": [
+            1270,
+            -1270
+          ],
+          "net": "I2C1_SDA",
+          "role": "passive",
+          "size_um": [
+            1800,
+            1800
+          ]
+        }
+      },
+      "placement": {
+        "angle": 90,
+        "at_um": [
+          38750,
+          7250
+        ],
+        "face": "T",
+        "mount": "THT"
+      }
+    },
+    "J4": {
+      "mpn": "TSW-102-07-G-D",
+      "package": "TSW2x2",
+      "pins": {
+        "1": {
+          "at_um": [
+            17770,
+            34020
+          ],
+          "drill_um": 1020,
+          "function": "P1",
+          "label": "1",
+          "local_um": [
+            -1270,
+            1270
+          ],
+          "net": "VCC",
+          "role": "passive",
+          "size_um": [
+            1800,
+            1800
+          ]
+        },
+        "2": {
+          "at_um": [
+            15230,
+            34020
+          ],
+          "drill_um": 1020,
+          "function": "P2",
+          "label": "2",
+          "local_um": [
+            -1270,
+            -1270
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            1800,
+            1800
+          ]
+        },
+        "3": {
+          "at_um": [
+            17770,
+            31480
+          ],
+          "drill_um": 1020,
+          "function": "P3",
+          "label": "3",
+          "local_um": [
+            1270,
+            1270
+          ],
+          "net": "UART1_TX",
+          "role": "passive",
+          "size_um": [
+            1800,
+            1800
+          ]
+        },
+        "4": {
+          "at_um": [
+            15230,
+            31480
+          ],
+          "drill_um": 1020,
+          "function": "P4",
+          "label": "4",
+          "local_um": [
+            1270,
+            -1270
+          ],
+          "net": "UART1_RX",
+          "role": "output",
+          "size_um": [
+            1800,
+            1800
+          ]
+        }
+      },
+      "placement": {
+        "angle": 270,
+        "at_um": [
+          16500,
+          32750
+        ],
+        "face": "T",
+        "mount": "THT"
+      }
+    },
+    "J5": {
+      "mpn": "TSW-102-07-G-D",
+      "package": "TSW2x2",
+      "pins": {
+        "1": {
+          "at_um": [
+            40270,
+            34020
+          ],
+          "drill_um": 1020,
+          "function": "P1",
+          "label": "1",
+          "local_um": [
+            -1270,
+            1270
+          ],
+          "net": "VCC",
+          "role": "passive",
+          "size_um": [
+            1800,
+            1800
+          ]
+        },
+        "2": {
+          "at_um": [
+            37730,
+            34020
+          ],
+          "drill_um": 1020,
+          "function": "P2",
+          "label": "2",
+          "local_um": [
+            -1270,
+            -1270
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            1800,
+            1800
+          ]
+        },
+        "3": {
+          "at_um": [
+            40270,
+            31480
+          ],
+          "drill_um": 1020,
+          "function": "P3",
+          "label": "3",
+          "local_um": [
+            1270,
+            1270
+          ],
+          "net": "UART2_TX",
+          "role": "passive",
+          "size_um": [
+            1800,
+            1800
+          ]
+        },
+        "4": {
+          "at_um": [
+            37730,
+            31480
+          ],
+          "drill_um": 1020,
+          "function": "P4",
+          "label": "4",
+          "local_um": [
+            1270,
+            -1270
+          ],
+          "net": "UART2_RX",
+          "role": "output",
+          "size_um": [
+            1800,
+            1800
+          ]
+        }
+      },
+      "placement": {
+        "angle": 270,
+        "at_um": [
+          39000,
+          32750
+        ],
+        "face": "T",
+        "mount": "THT"
+      }
+    },
+    "R1": {
+      "mpn": "CRCW080510K0FKEA",
+      "package": "R0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            33900,
+            18250
+          ],
+          "drill_um": 0,
+          "function": "A",
+          "label": "1",
+          "local_um": [
+            -975,
+            0
+          ],
+          "net": "BOOT0",
+          "role": "passive",
+          "size_um": [
+            950,
+            1450
+          ]
+        },
+        "2": {
+          "at_um": [
+            35850,
+            18250
+          ],
+          "drill_um": 0,
+          "function": "B",
+          "label": "2",
+          "local_um": [
+            975,
+            0
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            950,
+            1450
+          ]
+        }
+      },
+      "placement": {
+        "angle": 0,
+        "at_um": [
+          34875,
+          18250
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    },
+    "R2": {
+      "mpn": "CRCW080510K0FKEA",
+      "package": "R0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            17975,
+            20000
+          ],
+          "drill_um": 0,
+          "function": "A",
+          "label": "1",
+          "local_um": [
+            -975,
+            0
+          ],
+          "net": "BOOT1",
+          "role": "passive",
+          "size_um": [
+            950,
+            1450
+          ]
+        },
+        "2": {
+          "at_um": [
+            16025,
+            20000
+          ],
+          "drill_um": 0,
+          "function": "B",
+          "label": "2",
+          "local_um": [
+            975,
+            0
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            950,
+            1450
+          ]
+        }
+      },
+      "placement": {
+        "angle": 180,
+        "at_um": [
+          17000,
+          20000
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    },
+    "R3": {
+      "mpn": "CRCW080510K0FKEA",
+      "package": "R0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            35225,
+            26000
+          ],
+          "drill_um": 0,
+          "function": "A",
+          "label": "1",
+          "local_um": [
+            -975,
+            0
+          ],
+          "net": "VCC",
+          "role": "passive",
+          "size_um": [
+            950,
+            1450
+          ]
+        },
+        "2": {
+          "at_um": [
+            33275,
+            26000
+          ],
+          "drill_um": 0,
+          "function": "B",
+          "label": "2",
+          "local_um": [
+            975,
+            0
+          ],
+          "net": "NRST",
+          "role": "passive",
+          "size_um": [
+            950,
+            1450
+          ]
+        }
+      },
+      "placement": {
+        "angle": 180,
+        "at_um": [
+          34250,
+          26000
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    },
+    "R4": {
+      "mpn": "CRCW08052K20FKEA",
+      "package": "R0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            37500,
+            13600
+          ],
+          "drill_um": 0,
+          "function": "A",
+          "label": "1",
+          "local_um": [
+            -975,
+            0
+          ],
+          "net": "VCC",
+          "role": "passive",
+          "size_um": [
+            1450,
+            950
+          ]
+        },
+        "2": {
+          "at_um": [
+            37500,
+            11650
+          ],
+          "drill_um": 0,
+          "function": "B",
+          "label": "2",
+          "local_um": [
+            975,
+            0
+          ],
+          "net": "I2C1_SCL",
+          "role": "passive",
+          "size_um": [
+            1450,
+            950
+          ]
+        }
+      },
+      "placement": {
+        "angle": 270,
+        "at_um": [
+          37500,
+          12625
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    },
+    "R5": {
+      "mpn": "CRCW08052K20FKEA",
+      "package": "R0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            43375,
+            10475
+          ],
+          "drill_um": 0,
+          "function": "A",
+          "label": "1",
+          "local_um": [
+            -975,
+            0
+          ],
+          "net": "VCC",
+          "role": "passive",
+          "size_um": [
+            1450,
+            950
+          ]
+        },
+        "2": {
+          "at_um": [
+            43375,
+            8525
+          ],
+          "drill_um": 0,
+          "function": "B",
+          "label": "2",
+          "local_um": [
+            975,
+            0
+          ],
+          "net": "I2C1_SDA",
+          "role": "passive",
+          "size_um": [
+            1450,
+            950
+          ]
+        }
+      },
+      "placement": {
+        "angle": 270,
+        "at_um": [
+          43375,
+          9500
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    },
+    "R6": {
+      "mpn": "CRCW08051K80FKEA",
+      "package": "R0805",
+      "pins": {
+        "1": {
+          "at_um": [
+            15275,
+            22750
+          ],
+          "drill_um": 0,
+          "function": "A",
+          "label": "1",
+          "local_um": [
+            -975,
+            0
+          ],
+          "net": "VCC",
+          "role": "passive",
+          "size_um": [
+            950,
+            1450
+          ]
+        },
+        "2": {
+          "at_um": [
+            17225,
+            22750
+          ],
+          "drill_um": 0,
+          "function": "B",
+          "label": "2",
+          "local_um": [
+            975,
+            0
+          ],
+          "net": "LIGHT",
+          "role": "passive",
+          "size_um": [
+            950,
+            1450
+          ]
+        }
+      },
+      "placement": {
+        "angle": 0,
+        "at_um": [
+          16250,
+          22750
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    },
+    "S1": {
+      "mpn": "B3U-1000P",
+      "package": "B3U1000",
+      "pins": {
+        "1": {
+          "at_um": [
+            35675,
+            1500
+          ],
+          "drill_um": 0,
+          "function": "A",
+          "label": "1",
+          "local_um": [
+            1700,
+            0
+          ],
+          "net": "NRST",
+          "role": "passive",
+          "size_um": [
+            800,
+            1700
+          ]
+        },
+        "2": {
+          "at_um": [
+            39075,
+            1500
+          ],
+          "drill_um": 0,
+          "function": "B",
+          "label": "2",
+          "local_um": [
+            -1700,
+            0
+          ],
+          "net": "GND",
+          "role": "passive",
+          "size_um": [
+            800,
+            1700
+          ]
+        }
+      },
+      "placement": {
+        "angle": 180,
+        "at_um": [
+          37375,
+          1500
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    },
+    "S2": {
+      "mpn": "B3U-1000P",
+      "package": "B3U1000",
+      "pins": {
+        "1": {
+          "at_um": [
+            41450,
+            18125
+          ],
+          "drill_um": 0,
+          "function": "A",
+          "label": "1",
+          "local_um": [
+            1700,
+            0
+          ],
+          "net": "VCC",
+          "role": "passive",
+          "size_um": [
+            800,
+            1700
+          ]
+        },
+        "2": {
+          "at_um": [
+            38050,
+            18125
+          ],
+          "drill_um": 0,
+          "function": "B",
+          "label": "2",
+          "local_um": [
+            -1700,
+            0
+          ],
+          "net": "BOOT0",
+          "role": "passive",
+          "size_um": [
+            800,
+            1700
+          ]
+        }
+      },
+      "placement": {
+        "angle": 0,
+        "at_um": [
+          39750,
+          18125
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    },
+    "U1": {
+      "mpn": "TLV75533PDBVR",
+      "package": "DBV0005A",
+      "pins": {
+        "1": {
+          "at_um": [
+            8950,
+            5950
+          ],
+          "drill_um": 0,
+          "function": "IN",
+          "label": "1",
+          "local_um": [
+            -1300,
+            950
+          ],
+          "net": "VIN",
+          "role": "power_in",
+          "size_um": [
+            1100,
+            600
+          ]
+        },
+        "2": {
+          "at_um": [
+            8950,
+            5000
+          ],
+          "drill_um": 0,
+          "function": "GND",
+          "label": "2",
+          "local_um": [
+            -1300,
+            0
+          ],
+          "net": "GND",
+          "role": "ground_in",
+          "size_um": [
+            1100,
+            600
+          ]
+        },
+        "3": {
+          "at_um": [
+            8950,
+            4050
+          ],
+          "drill_um": 0,
+          "function": "EN",
+          "label": "3",
+          "local_um": [
+            -1300,
+            -950
+          ],
+          "net": "VIN",
+          "role": "input",
+          "size_um": [
+            1100,
+            600
+          ]
+        },
+        "4": {
+          "at_um": [
+            11550,
+            4050
+          ],
+          "drill_um": 0,
+          "function": "NC",
+          "label": "4",
+          "local_um": [
+            1300,
+            -950
+          ],
+          "net": null,
+          "role": "nc",
+          "size_um": [
+            1100,
+            600
+          ]
+        },
+        "5": {
+          "at_um": [
+            11550,
+            5950
+          ],
+          "drill_um": 0,
+          "function": "OUT",
+          "label": "5",
+          "local_um": [
+            1300,
+            950
+          ],
+          "net": "VCC",
+          "role": "source",
+          "size_um": [
+            1100,
+            600
+          ]
+        }
+      },
+      "placement": {
+        "angle": 0,
+        "at_um": [
+          10250,
+          5000
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    },
+    "U2": {
+      "mpn": "STM32F103C8T6",
+      "package": "LQFP48_7",
+      "pins": {
+        "1": {
+          "at_um": [
+            30000,
+            23375
+          ],
+          "drill_um": 0,
+          "function": "VBAT",
+          "label": "1",
+          "local_um": [
+            -4250,
+            2750
+          ],
+          "net": "VCC",
+          "role": "power_in",
+          "size_um": [
+            300,
+            1200
+          ]
+        },
+        "10": {
+          "at_um": [
+            25500,
+            23375
+          ],
+          "drill_um": 0,
+          "function": "PA0",
+          "label": "10",
+          "local_um": [
+            -4250,
+            -1750
+          ],
+          "net": "STATUS_N",
+          "role": "output",
+          "size_um": [
+            300,
+            1200
+          ]
+        },
+        "11": {
+          "at_um": [
+            25000,
+            23375
+          ],
+          "drill_um": 0,
+          "function": "PA1",
+          "label": "11",
+          "local_um": [
+            -4250,
+            -2250
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            300,
+            1200
+          ]
+        },
+        "12": {
+          "at_um": [
+            24500,
+            23375
+          ],
+          "drill_um": 0,
+          "function": "PA2",
+          "label": "12",
+          "local_um": [
+            -4250,
+            -2750
+          ],
+          "net": "UART1_TX",
+          "role": "output",
+          "size_um": [
+            300,
+            1200
+          ]
+        },
+        "13": {
+          "at_um": [
+            23000,
+            21875
+          ],
+          "drill_um": 0,
+          "function": "PA3",
+          "label": "13",
+          "local_um": [
+            -2750,
+            -4250
+          ],
+          "net": "UART1_RX",
+          "role": "input",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "14": {
+          "at_um": [
+            23000,
+            21375
+          ],
+          "drill_um": 0,
+          "function": "PA4",
+          "label": "14",
+          "local_um": [
+            -2250,
+            -4250
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "15": {
+          "at_um": [
+            23000,
+            20875
+          ],
+          "drill_um": 0,
+          "function": "PA5",
+          "label": "15",
+          "local_um": [
+            -1750,
+            -4250
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "16": {
+          "at_um": [
+            23000,
+            20375
+          ],
+          "drill_um": 0,
+          "function": "PA6",
+          "label": "16",
+          "local_um": [
+            -1250,
+            -4250
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "17": {
+          "at_um": [
+            23000,
+            19875
+          ],
+          "drill_um": 0,
+          "function": "PA7",
+          "label": "17",
+          "local_um": [
+            -750,
+            -4250
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "18": {
+          "at_um": [
+            23000,
+            19375
+          ],
+          "drill_um": 0,
+          "function": "PB0",
+          "label": "18",
+          "local_um": [
+            -250,
+            -4250
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "19": {
+          "at_um": [
+            23000,
+            18875
+          ],
+          "drill_um": 0,
+          "function": "PB1",
+          "label": "19",
+          "local_um": [
+            250,
+            -4250
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "2": {
+          "at_um": [
+            29500,
+            23375
+          ],
+          "drill_um": 0,
+          "function": "PC13",
+          "label": "2",
+          "local_um": [
+            -4250,
+            2250
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            300,
+            1200
+          ]
+        },
+        "20": {
+          "at_um": [
+            23000,
+            18375
+          ],
+          "drill_um": 0,
+          "function": "PB2",
+          "label": "20",
+          "local_um": [
+            750,
+            -4250
+          ],
+          "net": "BOOT1",
+          "role": "input",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "21": {
+          "at_um": [
+            23000,
+            17875
+          ],
+          "drill_um": 0,
+          "function": "PB10",
+          "label": "21",
+          "local_um": [
+            1250,
+            -4250
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "22": {
+          "at_um": [
+            23000,
+            17375
+          ],
+          "drill_um": 0,
+          "function": "PB11",
+          "label": "22",
+          "local_um": [
+            1750,
+            -4250
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "23": {
+          "at_um": [
+            23000,
+            16875
+          ],
+          "drill_um": 0,
+          "function": "VSS_1",
+          "label": "23",
+          "local_um": [
+            2250,
+            -4250
+          ],
+          "net": "GND",
+          "role": "ground_in",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "24": {
+          "at_um": [
+            23000,
+            16375
+          ],
+          "drill_um": 0,
+          "function": "VDD_1",
+          "label": "24",
+          "local_um": [
+            2750,
+            -4250
+          ],
+          "net": "VCC",
+          "role": "power_in",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "25": {
+          "at_um": [
+            24500,
+            14875
+          ],
+          "drill_um": 0,
+          "function": "PB12",
+          "label": "25",
+          "local_um": [
+            4250,
+            -2750
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            300,
+            1200
+          ]
+        },
+        "26": {
+          "at_um": [
+            25000,
+            14875
+          ],
+          "drill_um": 0,
+          "function": "PB13",
+          "label": "26",
+          "local_um": [
+            4250,
+            -2250
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            300,
+            1200
+          ]
+        },
+        "27": {
+          "at_um": [
+            25500,
+            14875
+          ],
+          "drill_um": 0,
+          "function": "PB14",
+          "label": "27",
+          "local_um": [
+            4250,
+            -1750
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            300,
+            1200
+          ]
+        },
+        "28": {
+          "at_um": [
+            26000,
+            14875
+          ],
+          "drill_um": 0,
+          "function": "PB15",
+          "label": "28",
+          "local_um": [
+            4250,
+            -1250
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            300,
+            1200
+          ]
+        },
+        "29": {
+          "at_um": [
+            26500,
+            14875
+          ],
+          "drill_um": 0,
+          "function": "PA8",
+          "label": "29",
+          "local_um": [
+            4250,
+            -750
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            300,
+            1200
+          ]
+        },
+        "3": {
+          "at_um": [
+            29000,
+            23375
+          ],
+          "drill_um": 0,
+          "function": "PC14",
+          "label": "3",
+          "local_um": [
+            -4250,
+            1750
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            300,
+            1200
+          ]
+        },
+        "30": {
+          "at_um": [
+            27000,
+            14875
+          ],
+          "drill_um": 0,
+          "function": "PA9",
+          "label": "30",
+          "local_um": [
+            4250,
+            -250
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            300,
+            1200
+          ]
+        },
+        "31": {
+          "at_um": [
+            27500,
+            14875
+          ],
+          "drill_um": 0,
+          "function": "PA10",
+          "label": "31",
+          "local_um": [
+            4250,
+            250
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            300,
+            1200
+          ]
+        },
+        "32": {
+          "at_um": [
+            28000,
+            14875
+          ],
+          "drill_um": 0,
+          "function": "PA11",
+          "label": "32",
+          "local_um": [
+            4250,
+            750
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            300,
+            1200
+          ]
+        },
+        "33": {
+          "at_um": [
+            28500,
+            14875
+          ],
+          "drill_um": 0,
+          "function": "PA12",
+          "label": "33",
+          "local_um": [
+            4250,
+            1250
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            300,
+            1200
+          ]
+        },
+        "34": {
+          "at_um": [
+            29000,
+            14875
+          ],
+          "drill_um": 0,
+          "function": "PA13",
+          "label": "34",
+          "local_um": [
+            4250,
+            1750
+          ],
+          "net": "DEBUG_SWDIO",
+          "role": "io",
+          "size_um": [
+            300,
+            1200
+          ]
+        },
+        "35": {
+          "at_um": [
+            29500,
+            14875
+          ],
+          "drill_um": 0,
+          "function": "VSS_2",
+          "label": "35",
+          "local_um": [
+            4250,
+            2250
+          ],
+          "net": "GND",
+          "role": "ground_in",
+          "size_um": [
+            300,
+            1200
+          ]
+        },
+        "36": {
+          "at_um": [
+            30000,
+            14875
+          ],
+          "drill_um": 0,
+          "function": "VDD_2",
+          "label": "36",
+          "local_um": [
+            4250,
+            2750
+          ],
+          "net": "VCC",
+          "role": "power_in",
+          "size_um": [
+            300,
+            1200
+          ]
+        },
+        "37": {
+          "at_um": [
+            31500,
+            16375
+          ],
+          "drill_um": 0,
+          "function": "PA14",
+          "label": "37",
+          "local_um": [
+            2750,
+            4250
+          ],
+          "net": "DEBUG_SWCLK",
+          "role": "input",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "38": {
+          "at_um": [
+            31500,
+            16875
+          ],
+          "drill_um": 0,
+          "function": "PA15",
+          "label": "38",
+          "local_um": [
+            2250,
+            4250
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "39": {
+          "at_um": [
+            31500,
+            17375
+          ],
+          "drill_um": 0,
+          "function": "PB3",
+          "label": "39",
+          "local_um": [
+            1750,
+            4250
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "4": {
+          "at_um": [
+            28500,
+            23375
+          ],
+          "drill_um": 0,
+          "function": "PC15",
+          "label": "4",
+          "local_um": [
+            -4250,
+            1250
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            300,
+            1200
+          ]
+        },
+        "40": {
+          "at_um": [
+            31500,
+            17875
+          ],
+          "drill_um": 0,
+          "function": "PB4",
+          "label": "40",
+          "local_um": [
+            1250,
+            4250
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "41": {
+          "at_um": [
+            31500,
+            18375
+          ],
+          "drill_um": 0,
+          "function": "PB5",
+          "label": "41",
+          "local_um": [
+            750,
+            4250
+          ],
+          "net": null,
+          "role": "gpio",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "42": {
+          "at_um": [
+            31500,
+            18875
+          ],
+          "drill_um": 0,
+          "function": "PB6",
+          "label": "42",
+          "local_um": [
+            250,
+            4250
+          ],
+          "net": "UART2_TX",
+          "role": "output",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "43": {
+          "at_um": [
+            31500,
+            19375
+          ],
+          "drill_um": 0,
+          "function": "PB7",
+          "label": "43",
+          "local_um": [
+            -250,
+            4250
+          ],
+          "net": "UART2_RX",
+          "role": "input",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "44": {
+          "at_um": [
+            31500,
+            19875
+          ],
+          "drill_um": 0,
+          "function": "BOOT0",
+          "label": "44",
+          "local_um": [
+            -750,
+            4250
+          ],
+          "net": "BOOT0",
+          "role": "input",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "45": {
+          "at_um": [
+            31500,
+            20375
+          ],
+          "drill_um": 0,
+          "function": "PB8",
+          "label": "45",
+          "local_um": [
+            -1250,
+            4250
+          ],
+          "net": "I2C1_SCL",
+          "role": "open_drain",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "46": {
+          "at_um": [
+            31500,
+            20875
+          ],
+          "drill_um": 0,
+          "function": "PB9",
+          "label": "46",
+          "local_um": [
+            -1750,
+            4250
+          ],
+          "net": "I2C1_SDA",
+          "role": "open_drain",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "47": {
+          "at_um": [
+            31500,
+            21375
+          ],
+          "drill_um": 0,
+          "function": "VSS_3",
+          "label": "47",
+          "local_um": [
+            -2250,
+            4250
+          ],
+          "net": "GND",
+          "role": "ground_in",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "48": {
+          "at_um": [
+            31500,
+            21875
+          ],
+          "drill_um": 0,
+          "function": "VDD_3",
+          "label": "48",
+          "local_um": [
+            -2750,
+            4250
+          ],
+          "net": "VCC",
+          "role": "power_in",
+          "size_um": [
+            1200,
+            300
+          ]
+        },
+        "5": {
+          "at_um": [
+            28000,
+            23375
+          ],
+          "drill_um": 0,
+          "function": "PD0",
+          "label": "5",
+          "local_um": [
+            -4250,
+            750
+          ],
+          "net": "OSCIN",
+          "role": "io",
+          "size_um": [
+            300,
+            1200
+          ]
+        },
+        "6": {
+          "at_um": [
+            27500,
+            23375
+          ],
+          "drill_um": 0,
+          "function": "PD1",
+          "label": "6",
+          "local_um": [
+            -4250,
+            250
+          ],
+          "net": "OSCOUT",
+          "role": "io",
+          "size_um": [
+            300,
+            1200
+          ]
+        },
+        "7": {
+          "at_um": [
+            27000,
+            23375
+          ],
+          "drill_um": 0,
+          "function": "NRST",
+          "label": "7",
+          "local_um": [
+            -4250,
+            -250
+          ],
+          "net": "NRST",
+          "role": "io",
+          "size_um": [
+            300,
+            1200
+          ]
+        },
+        "8": {
+          "at_um": [
+            26500,
+            23375
+          ],
+          "drill_um": 0,
+          "function": "VSSA",
+          "label": "8",
+          "local_um": [
+            -4250,
+            -750
+          ],
+          "net": "GND",
+          "role": "ground_in",
+          "size_um": [
+            300,
+            1200
+          ]
+        },
+        "9": {
+          "at_um": [
+            26000,
+            23375
+          ],
+          "drill_um": 0,
+          "function": "VDDA",
+          "label": "9",
+          "local_um": [
+            -4250,
+            -1250
+          ],
+          "net": "VCC",
+          "role": "power_in",
+          "size_um": [
+            300,
+            1200
+          ]
+        }
+      },
+      "placement": {
+        "angle": 270,
+        "at_um": [
+          27250,
+          19125
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    },
+    "Y1": {
+      "mpn": "ABM7-8.000MHZ-18",
+      "package": "ABM7",
+      "pins": {
+        "1": {
+          "at_um": [
+            29900,
+            31375
+          ],
+          "drill_um": 0,
+          "function": "X1",
+          "label": "1",
+          "local_um": [
+            -2150,
+            0
+          ],
+          "net": "OSCIN",
+          "role": "passive",
+          "size_um": [
+            1900,
+            2600
+          ]
+        },
+        "2": {
+          "at_um": [
+            25600,
+            31375
+          ],
+          "drill_um": 0,
+          "function": "X2",
+          "label": "2",
+          "local_um": [
+            2150,
+            0
+          ],
+          "net": "OSCOUT",
+          "role": "passive",
+          "size_um": [
+            1900,
+            2600
+          ]
+        }
+      },
+      "placement": {
+        "angle": 180,
+        "at_um": [
+          27750,
+          31375
+        ],
+        "face": "T",
+        "mount": "SMT"
+      }
+    }
+  },
+  "physical": {
+    "conditions": {
+      "ambient_c": [
+        0,
+        45
+      ],
+      "budget": {
+        "logical_cpus": 8,
+        "manual_edits": 0,
+        "rss_mib": 8192,
+        "time_s": 1800
+      },
+      "dc_path_drop_fraction_max": 0.03,
+      "finish": "ENIG",
+      "interface": "除指定插座或板间互连外，低速信号与低电流电源由 2.54 mm 排针引出，标明极性与参考地。",
+      "manufacture": "每条电源可测，核对装配极性、边距与焊盘。使用已声明可追溯的工艺叠层。",
+      "max_temperature_rise_c": 30,
+      "min_finished_via_mm": 0.25,
+      "minimum_trace_gap_mm": [
+        0.15,
+        0.15
+      ],
+      "outline": "rect",
+      "solder_mask": "both"
+    },
+    "declared_margins_um": {
+      "finished": null,
+      "gap": 0,
+      "line": 0
+    },
+    "reported_only": {
+      "access": {
+        "status": "unsupported"
+      },
+      "electrical": "unknown",
+      "scope": "Controlled clauses. Load, process and ambient screens are assumptions. Requires independent review."
+    },
+    "scope": "Declared minima only. No independent process, thermal, signal or test access qualification.",
+    "status": "UNKNOWN"
+  },
+  "production": "UNKNOWN",
+  "public": {
+    "id": 2,
+    "sha256": "898d5f394d7c925cfe7da511302dcdb755f035b73524ac82209fc3f60d0abacb"
+  },
+  "readback": {
+    "connectivity": "pass",
+    "copper_objects": 1023,
+    "copper_strokes": 135,
+    "geometry": "pass",
+    "holes": 60,
+    "layers": 4,
+    "mask_paste": "pass",
+    "nets": 18,
+    "outline": "pass",
+    "silk": 77,
+    "silk_vs_mask": "pass",
+    "terminals": 119,
+    "vias": 38
+  },
+  "reported_cost": {
+    "cli": {
+      "cpu_s_sampled": 8.734375,
+      "equivalent_cores_sampled": 0.9699917386609146,
+      "input_bytes": 365,
+      "output_bytes": 45929,
+      "peak_rss_sampled": 46817280,
+      "seconds": 9.004586999944877
+    },
+    "mcp": {
+      "cold_ms": 9206.137700006366,
+      "input_bytes": 463,
+      "input_tokens": 152,
+      "reply_bytes": 1071,
+      "reply_tokens": 325
+    }
+  },
+  "reported_executable_sha256": "28cc02af0dd2b2ca2e2681051e8705e2b6494680fc0a845dc2d26fb2dcf996c7",
+  "request": {
+    "layers": 4,
+    "op": "hardware_brief",
+    "size_mm": [
+      54,
+      40
+    ],
+    "stage": "review",
+    "text": "5 V ±5% 输入，3.3 V ±3% 输出并可外供 80 mA。32 位 MCU，至少 64 KiB Flash、16 KiB SRAM，外置 8 MHz 晶体，SWD、复位、启动选择、状态灯、两路 UART 和一条 I²C 总线同时可用，400 kHz 下总负载 120 pF，上升时间 ≤300 ns。"
+  },
+  "review_sha256": "322cc6cd8ef2e31d9f6ccb577f65a6eeb7e86a937180578ed6f74a3bffc1a7a5",
+  "schema": "delivery/1",
+  "status": "UNKNOWN",
+  "unknown": [
+    "No manufacturing, measured hardware, acquisition, or fitted component evidence.",
+    "Local library digest and provenance only. No fresh vendor document audit or rating guarantee.",
+    "Legacy export: electrical_function",
+    "Legacy export: bom_and_footprints",
+    "Legacy export: thermal",
+    "Legacy export: signal_integrity",
+    "Legacy export: factory_dfm",
+    "Legacy export: physical_tests",
+    "Finished via diameter not derived from drill tool."
+  ]
+}

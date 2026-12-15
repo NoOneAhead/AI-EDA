@@ -101,7 +101,7 @@ fn section(
     let z = l.max(reference);
     let h = b.d.dielectric[a - 1..z - 1].iter().sum::<i32>() as f64 * x.dielectric_scale
         + b.d.copper[a..z - 1].iter().sum::<i32>() as f64;
-    let width = b.d.line - 2 * x.etch_um;
+    let width = b.width(&c.nets[0]) - 2 * x.etch_um;
     let gap = c.pitch - width;
     require(
         width >= b.proc.min_line && gap >= b.proc.min_gap,

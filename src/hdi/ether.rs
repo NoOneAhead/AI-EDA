@@ -36,12 +36,15 @@ struct Request {
     placement_policy: Option<String>,
     usb_port: Option<String>,
     #[serde(default)]
+    link_optimize: bool,
+    #[serde(default)]
     detail: bool,
 }
 impl Request {
     fn check(&self) -> Res<()> {
         require(
             self.op == "ether_controller"
+                && (!self.link_optimize || self.stage == "route")
                 && matches!(self.stage.as_str(), "netlist" | "place" | "route")
                 && matches!(
                     self.usb_port.as_deref(),

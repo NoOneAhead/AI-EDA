@@ -1,8 +1,14 @@
-# AI-EDA 0.41.0
+# AI-EDA 0.42.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.41.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.42.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.42 · 从审查失败生成候选
+
+用 `dist/aieda.exe hdi examples/acceptance/acquisition.json` 比较两种 ADC。将文件换成 `bus-converter.json` 或 `bus-thermal.json`，可分别检查降压取样和原稳压方案扩铜。用 `usb-margin.json` 和 `mixed-margin.json` 搜索差分宽度、间距和叠层。默认返回精简结果，添加 `"detail":true` 读取详细证据。
+
+[模拟采集](docs/sar-042.md)在 0.5 mm 网格的最大温升从 38.15 K 降至 12.08 K，条件误差增加约 0.71 mV。[双总线](docs/spread-042.md)保留超温原案和未证实的候选。[差分调参](docs/link-optimize-042.md)后需重新核验实际工艺。[局部修改](docs/eco-042.md)允许预览、独立检查和回滚。候选、审查文件和工程放行分开记录。见[验证报告](docs/validation-042.md)。
 
 ## 0.41 · 三相桥的信号与功率布线
 

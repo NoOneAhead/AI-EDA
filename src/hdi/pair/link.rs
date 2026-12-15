@@ -2,6 +2,7 @@
 //! identify the trunk. Any extra pin must have its own bounded copper witness.
 use super::*;
 mod audit;
+pub(crate) mod tune;
 pub(crate) fn validate(q: &Value, etch: i32, count: usize) -> Res<()> {
     audit::validate(q, etch, count)
 }
@@ -150,7 +151,7 @@ pub(super) fn check_stubs(b: &Board, c: &Pair, r: [&Run; 2], all: &[Run]) -> V {
     let mut row = check(b, c, [&p.trunk, &n.trunk], all)?;
     for run in r {
         for &(a, z, l) in &run.lines {
-            let shape = Shape::stroke(a, z, b.d.line);
+            let shape = Shape::stroke(a, z, b.width(&run.net));
             require(
                 (l == 1 || l == b.n())
                     && !b

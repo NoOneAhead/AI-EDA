@@ -5,6 +5,7 @@ use super::*;
 type Sections = Map<(usize, i32), [f64; 2]>;
 pub(super) struct Trunk {
     spans: Sections,
+    width: i32,
     references: Map<usize, usize>,
     evidence: Vec<Value>,
     unsupported: Set<&'static str>,
@@ -55,7 +56,14 @@ fn plane(
         let d = p.minus(*a);
         (proj(d, w), proj(d, t))
     };
-    let keep = b.d.line - 2 * b.proc.etch;
+    let keep = g
+        .lines
+        .iter()
+        .enumerate()
+        .filter(|(_, line)| line.2 == adjacent)
+        .map(|(i, _)| b.trace_width(g, i))
+        .min()?
+        - 2 * b.proc.etch;
     if keep <= 0 {
         return None;
     }
@@ -159,6 +167,7 @@ impl Trunk {
     pub(super) fn extract(b: &Board, c: &Pair, rails: [&Run; 2], runs: &[Run]) -> Res<Self> {
         let mut v = Self {
             spans: Map::new(),
+            width: b.width(&c.nets[0]),
             references: Map::new(),
             evidence: vec![],
             unsupported: Set::new(),
@@ -212,7 +221,7 @@ impl Trunk {
             let z = layer.max(reference);
             let h = b.d.dielectric[a - 1..z - 1].iter().sum::<i32>() as f64 * x.dielectric_scale
                 + b.d.copper[a..z - 1].iter().sum::<i32>() as f64;
-            let width = b.d.line - 2 * x.etch_um;
+            let width = self.width - 2 * x.etch_um;
             require(
                 width >= b.proc.min_line && (pitch == 0 || pitch - width >= b.proc.min_gap),
                 "full trunk etched geometry",

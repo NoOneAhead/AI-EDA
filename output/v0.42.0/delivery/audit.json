@@ -1,0 +1,232 @@
+{
+  "reports": [
+    {
+      "binding": "PASS",
+      "cam": "PASS",
+      "counts": {
+        "mpns": 15,
+        "nc": 27,
+        "nets": 18,
+        "parts": 29,
+        "terminals": 119
+      },
+      "engine": "mcu_brief",
+      "footprint": "PASS",
+      "identity": "PASS",
+      "issues": [],
+      "ledger": "ledger-001.json",
+      "physical": {
+        "conditions": {
+          "ambient_c": [
+            0,
+            45
+          ],
+          "budget": {
+            "logical_cpus": 8,
+            "manual_edits": 0,
+            "rss_mib": 8192,
+            "time_s": 1800
+          },
+          "dc_path_drop_fraction_max": 0.03,
+          "finish": "ENIG",
+          "interface": "除指定插座或板间互连外，低速信号与低电流电源由 2.54 mm 排针引出，标明极性与参考地。",
+          "manufacture": "每条电源可测，核对装配极性、边距与焊盘。使用已声明可追溯的工艺叠层。",
+          "max_temperature_rise_c": 30,
+          "min_finished_via_mm": 0.25,
+          "minimum_trace_gap_mm": [
+            0.15,
+            0.15
+          ],
+          "outline": "rect",
+          "solder_mask": "both"
+        },
+        "declared_margins_um": {
+          "finished": null,
+          "gap": 0,
+          "line": 0
+        },
+        "reported_only": {
+          "access": {
+            "status": "unsupported"
+          },
+          "electrical": "unknown",
+          "scope": "Controlled clauses. Load, process and ambient screens are assumptions. Requires independent review."
+        },
+        "scope": "Declared minima only. No independent process, thermal, signal or test access qualification.",
+        "status": "UNKNOWN"
+      },
+      "public": {
+        "id": 2,
+        "sha256": "898d5f394d7c925cfe7da511302dcdb755f035b73524ac82209fc3f60d0abacb"
+      },
+      "sha256": "fa74d38c3e1441504e7964e6ea11eb0f02941b50ee16079495b98e0b63e7da6b",
+      "status": "UNKNOWN",
+      "unknown": [
+        "No manufacturing, measured hardware, acquisition, or fitted component evidence.",
+        "Local library digest and provenance only. No fresh vendor document audit or rating guarantee.",
+        "Legacy export: electrical_function",
+        "Legacy export: bom_and_footprints",
+        "Legacy export: thermal",
+        "Legacy export: signal_integrity",
+        "Legacy export: factory_dfm",
+        "Legacy export: physical_tests",
+        "Finished via diameter not derived from drill tool."
+      ]
+    },
+    {
+      "binding": "PASS",
+      "cam": "PASS",
+      "counts": {
+        "mpns": 11,
+        "nc": 17,
+        "nets": 15,
+        "parts": 18,
+        "terminals": 79
+      },
+      "engine": "usb_uart",
+      "footprint": "PASS",
+      "identity": "PASS",
+      "issues": [],
+      "ledger": "ledger-002.json",
+      "physical": {
+        "conditions": {
+          "ambient_c": [
+            0,
+            45
+          ],
+          "budget": {
+            "logical_cpus": 8,
+            "manual_edits": 0,
+            "rss_mib": 8192,
+            "time_s": 1800
+          },
+          "dc_path_drop_fraction_max": 0.03,
+          "finish": "ENIG",
+          "interface": "除指定插座或板间互连外，低速信号与低电流电源由 2.54 mm 排针引出，标明极性与参考地。",
+          "manufacture": "每条电源可测，核对装配极性、边距与焊盘。使用已声明可追溯的工艺叠层。",
+          "max_temperature_rise_c": 30,
+          "min_finished_via_mm": 0.25,
+          "minimum_trace_gap_mm": [
+            0.15,
+            0.15
+          ],
+          "outline": "rect",
+          "solder_mask": "both"
+        },
+        "declared_margins_um": {
+          "finished": 50,
+          "gap": 0,
+          "line": 2
+        },
+        "reported_only": {
+          "access": {
+            "added": 3,
+            "before": [
+              "GND",
+              "VBUS",
+              "VDD"
+            ],
+            "missing": [],
+            "status": "geometry_pass"
+          },
+          "holds": [],
+          "power": {
+            "max_rise_k": null,
+            "status": "not_supplied"
+          },
+          "scope": "Controlled clauses. Load, process and ambient screens are assumptions. Requires independent review."
+        },
+        "scope": "Declared minima only. No independent process, thermal, signal or test access qualification.",
+        "status": "UNKNOWN"
+      },
+      "public": {
+        "id": 5,
+        "sha256": "898d5f394d7c925cfe7da511302dcdb755f035b73524ac82209fc3f60d0abacb"
+      },
+      "sha256": "f3f376991f7e17078b605a462ef4301c1957d140c3691625564cf6712504d45e",
+      "status": "UNKNOWN",
+      "unknown": [
+        "No manufacturing, measured hardware, acquisition, or fitted component evidence.",
+        "Local library digest and provenance only. No fresh vendor document audit or rating guarantee.",
+        "Native schematic terminals checked. HDI review exports do not include an independent schematic drawing."
+      ]
+    },
+    {
+      "binding": "PASS",
+      "cam": "PASS",
+      "counts": {
+        "mpns": 11,
+        "nc": 84,
+        "nets": 38,
+        "parts": 38,
+        "terminals": 246
+      },
+      "engine": "bga_controller",
+      "footprint": "UNKNOWN",
+      "identity": "PASS",
+      "issues": [],
+      "ledger": "ledger-003.json",
+      "physical": {
+        "conditions": {
+          "ambient_c": [
+            0,
+            45
+          ],
+          "budget": {
+            "logical_cpus": 8,
+            "manual_edits": 0,
+            "rss_mib": 8192,
+            "time_s": 1800
+          },
+          "dc_path_drop_fraction_max": 0.03,
+          "finish": "ENIG",
+          "interface": "除指定插座或板间互连外，低速信号与低电流电源由 2.54 mm 排针引出，标明极性与参考地。",
+          "manufacture": "每条电源可测，核对装配极性、边距与焊盘。使用已声明可追溯的工艺叠层。",
+          "max_temperature_rise_c": 30,
+          "min_finished_via_mm": 0.2,
+          "minimum_trace_gap_mm": [
+            0.1,
+            0.1
+          ],
+          "outline": "rect",
+          "solder_mask": "both"
+        },
+        "declared_margins_um": {
+          "finished": 0,
+          "gap": 20,
+          "line": 20
+        },
+        "reported_only": {
+          "access": {
+            "added": 0,
+            "before": [],
+            "missing": [],
+            "status": "geometry_pass"
+          },
+          "holds": [],
+          "power": {
+            "max_rise_k": 22.501936028843357,
+            "status": "screened"
+          },
+          "power_status": "external_audit_required",
+          "scope": "Controlled clauses. Load, process and ambient screens are assumptions. Requires independent review."
+        },
+        "scope": "Declared minima only. No independent process, thermal, signal or test access qualification.",
+        "status": "UNKNOWN"
+      },
+      "public": {
+        "id": 9,
+        "sha256": "898d5f394d7c925cfe7da511302dcdb755f035b73524ac82209fc3f60d0abacb"
+      },
+      "sha256": "5afe450f6eb95cb5004b338edaf18b70898496a2747896a8397a9dc4aa728ce5",
+      "status": "UNKNOWN",
+      "unknown": [
+        "No manufacturing, measured hardware, acquisition, or fitted component evidence.",
+        "Local library digest and provenance only. No fresh vendor document audit or rating guarantee.",
+        "Native schematic terminals checked. HDI review exports do not include an independent schematic drawing.",
+        "UR: external HDI footprint and part card agree on copper coordinates only. See library_discrepancies."
+      ]
+    }
+  ],
+  "schema": "delivery-batch/1"
+}
