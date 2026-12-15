@@ -1,5 +1,6 @@
 //! Synchronous orthogonal ribbon search. Coordinates are line centres, in um.
 use super::*;
+pub(crate) mod link;
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Pair {
@@ -16,6 +17,10 @@ pub struct Pair {
     pub min_length: i32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub transitions: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_stub_um: Option<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub via_pitch_um: Option<i32>,
 }
 impl Pair {
     fn ends<'a>(&self, b: &'a Board) -> Res<[[&'a Pin; 2]; 2]> {
@@ -34,7 +39,10 @@ pub fn validate(b: &Board) -> Res<()> {
         require(
             c.nets.iter().all(|k| {
                 used.insert(k)
-                    && b.nets.get(k).is_some_and(|v| v.len() == 2)
+                    && b.nets.get(k).is_some_and(|v| match c.max_stub_um {
+                        Some(max) => (0..=50000).contains(&max) && (2..=10).contains(&v.len()),
+                        None => v.len() == 2,
+                    })
                     && !b.d.probes.contains(k)
                     && b.plane(k).is_none()
             }) && c.pins[0][0] != c.pins[1][0]
@@ -42,6 +50,8 @@ pub fn validate(b: &Board) -> Res<()> {
                 && between(c.pitch)
                 && c.pitch >= b.d.line + b.d.gap
                 && c.pitch <= 5000
+                && c.via_pitch_um
+                    .is_none_or(|v| v >= c.pitch && v <= 5000 && (v - c.pitch) % 2 == 0)
                 && b.d.planes.get(&c.reference) == Some(&b.d.ground)
                 && c.free >= 0
                 && c.skew >= 0
@@ -127,7 +137,7 @@ fn check(b: &Board, c: &Pair, r: [&Run; 2], all: &[Run]) -> V {
                 && a.last == z.last
                 && a.tool == z.tool
                 && a.land == z.land
-                && a.at.d2(z.at) == i64::from(c.pitch).pow(2),
+                && a.at.d2(z.at) == i64::from(c.via_pitch_um.unwrap_or(c.pitch)).pow(2),
             "pair via symmetry",
         )?;
         require(
@@ -154,7 +164,7 @@ fn check(b: &Board, c: &Pair, r: [&Run; 2], all: &[Run]) -> V {
             )?;
             let line = Shape::stroke(a, z, b.d.line);
             require(
-                !b.d.npth
+                !b.holes
                     .iter()
                     .any(|&(pt, d)| line.touches(Shape::circle(pt, d + 500)))
                     && all
@@ -179,9 +189,14 @@ pub fn review(b: &Board, runs: &[Run]) -> Res<Vec<Value>> {
     for c in &b.d.coupled {
         let [p, n] = c.nets.each_ref().map(|k| runs.iter().find(|r| r.net == *k));
         if let (Some(x), Some(y)) = (p, n) {
-            let row = check(b, c, [x, y], runs)?;
+            let row = if c.max_stub_um.is_some() || c.via_pitch_um.is_some() {
+                link::check_stubs(b, c, [x, y], runs)?
+            } else {
+                check(b, c, [x, y], runs)?
+            };
             if let Some((name, limit)) = &c.group {
-                let l = (eval_length(b, x) + eval_length(b, y)) / 2;
+                let [left, right]: [i64; 2] = parse(&row["length_um"])?;
+                let l = (left + right) / 2;
                 let entry = groups.entry(name.clone()).or_insert((l, l, *limit));
                 entry.0 = entry.0.min(l);
                 entry.1 = entry.1.max(l);

@@ -781,12 +781,23 @@ pub(super) fn execute(q: &Value, b: Board, lib: &Value, out: Option<&Path>) -> V
                 .collect::<Vec<_>>()
         )
     }
+    if q.get("link").is_some() {
+        r["link"] = pair::link::audit(board, &a.runs, q, &a.open)?;
+        r["ok"] = r["link"]["ok"].clone();
+        if r["ok"] != true && a.open.is_empty() {
+            r["failure"] = json!("link constraint");
+            r["minimum_feasible_in_set"] = Value::Null;
+        }
+    }
     if !q["conditions"].is_null() {
         require(a.open.is_empty(), "field requires connected nets")?;
         r["field"] = physics::field(board, &a.runs, &q["conditions"])?
     }
     if let Some(path) = out {
-        require(a.open.is_empty(), "open or pair violation")?;
+        require(
+            a.open.is_empty() && r["ok"] == true,
+            "open or pair violation",
+        )?;
         cam::emit(path, board, &a.runs)?;
         r["cam"] = json!("independent_check_required")
     }

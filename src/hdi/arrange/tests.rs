@@ -1,0 +1,115 @@
+use super::*;
+
+fn sample() -> Value {
+    let make = |id: &str| {
+        json!({"id":id,"mpn":"test","bind":{"1":"A","2":"B"},
+        "package":{"source":{"scope":"test coupon"},"kind":"coupon","height":1000,
+        "tolerance":0,"court":100,"body":[5400,4000],"body_offset":[0,2000],
+        "lands":{"p":{"size":[500,600],"mask":[560,660],"paste":[500,600],"rect":true}},
+        "sites":[["1","A","passive",[-500,1800],"p"],["2","B","passive",[500,1800],"p"]] }})
+    };
+    json!({"op":"arrange","placement":{"edge":{"J1":[["top",0,0]],"J2":[["bottom",0,180]]},
+        "npth":[["J1",[2000,2000],600]],"near":[["J1.1","J2.2",19000]]},
+        "board":{"size":[22000,20000],"grid":100,"line":150,"gap":150,"process":"ML23",
+        "copper":[18,18,18,18],"dielectric":[80,1000,80],"ground":"GND","planes":{},
+        "parts":[make("J1"),make("J2")],"overhang":{"J1":["top",100],"J2":["bottom",100]}}})
+}
+
+#[test]
+fn owned_holes_survive_roundtrip_and_respect_mirror() {
+    let mut q = sample();
+    q["board"]["parts"][0]["bottom"] = json!(true);
+    let p = arrange(&q).unwrap();
+    let deck: Deck = parse(&p["board"]).unwrap();
+    let a = deck.parts[0].at;
+    assert_eq!(a.1, 0);
+    assert_eq!(deck.parts[1].at.1, 20000);
+    assert_eq!(p["mounts"], json!([[[a.0 - 2000, 2000], 600]]));
+    let lib = library().unwrap();
+    let b = Board::compile(deck.clone(), &lib).unwrap();
+    assert_eq!(b.holes.len(), 1);
+    assert_eq!(b.key, p["key"]);
+    let mut clash = deck.clone();
+    clash.npth = b.holes;
+    assert!(Board::compile(clash, &lib).is_err());
+    let mut bad = deck.clone();
+    bad.parts[0].at.1 += 100;
+    assert!(Board::compile(bad, &lib).is_err());
+    let mut bad = deck.clone();
+    bad.rules.near[0].2 = 1000;
+    assert!(Board::compile(bad, &lib).is_err());
+    let mut bad = deck.clone();
+    bad.overhang.clear();
+    assert!(Board::compile(bad, &lib).is_err());
+    let mut bad = deck;
+    bad.mounts[0].1 = Pt(500, 1800);
+    assert!(Board::compile(bad, &lib).is_err());
+}
+
+#[test]
+fn locked_anchors_and_invalid_constraints_fail_closed() {
+    let mut q = sample();
+    q["placement"]["fixed"] = json!(["J1"]);
+    assert!(arrange(&q).unwrap_err().contains("missing at"));
+    q["board"]["parts"][0]["at"] = json!([7800, 0]);
+    let r = arrange(&q).unwrap();
+    assert_eq!(r["board"]["parts"][0]["at"], json!([7800, 0]));
+    q["board"]["locked"] = json!(["A"]);
+    assert!(arrange(&q).unwrap_err().contains("missing at"));
+    let mut q = sample();
+    q["placement"]["npth"] = json!([["J1", [-500, 1800], 650]]);
+    assert!(arrange(&q).unwrap_err().contains("mount-to-pad"));
+    let mut q = sample();
+    q["board"]["parts"][0]["package"]["lands"]["p"]["mask"] = json!([940, 660]);
+    assert!(arrange(&q).unwrap_err().contains("mask bridge"));
+    let mut q = sample();
+    q["placement"]["budget"] = json!(1);
+    assert!(arrange(&q).unwrap_err().contains("E_BUDGET"));
+}
+
+#[test]
+fn alternate_edges_preserve_keepout_and_window() {
+    let mut q = sample();
+    q["placement"]["edge"]["J2"] = json!([["bottom", 0, 180], ["bottom", 1500, 180]]);
+    q["board"]["rules"] = json!({"window":{"J2":[[1000,13000],[21000,19900]]},
+        "no_body":[[1,[11000,17500],[1200,3200],0]]});
+    let r = arrange(&q).unwrap();
+    assert_eq!(r["board"]["parts"][1]["at"][1], 18500);
+    let x = r["board"]["parts"][1]["at"][0].as_i64().unwrap();
+    assert!(x.abs_diff(11000) > 3400);
+}
+
+#[test]
+fn bore_contract_survives_placement_and_readback() {
+    let mut input = sample();
+    input["board"]["through_um"] = json!([340, 300, 600]);
+    input["board"]["min_finished_um"] = json!(250);
+    let d = arrange(&input).unwrap()["board"].take();
+    let pcb = Board::compile(parse(&d).unwrap(), &library().unwrap()).unwrap();
+    let via = pcb.via(Pt(5000, 5000), None);
+    assert_eq!(
+        (via.tool, via.finished, via.land, via.plate),
+        (340, 300, 600, 20)
+    );
+    pcb.validate(&via).unwrap();
+    let mut small = via.clone();
+    small.tool = 240;
+    small.finished = 200;
+    small.land = 400;
+    assert!(
+        pcb.validate(&small)
+            .unwrap_err()
+            .contains("minimum finished bore")
+    );
+    let mut foreign = via.clone();
+    foreign.tool = 320;
+    foreign.finished = 280;
+    let bad = json!({"op":"check","board":d,"routes":[{"net":"A","vias":[foreign]}]});
+    assert!(
+        query(&bad, None)
+            .unwrap_err()
+            .contains("through via contract")
+    );
+    input["board"]["through_um"] = json!([240, 200, 400]);
+    assert!(arrange(&input).is_err());
+}

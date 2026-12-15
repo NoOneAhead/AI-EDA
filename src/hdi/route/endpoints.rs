@@ -237,7 +237,7 @@ fn axes(w: &World, k: &str, x: Pt, y: Pt, l: usize) -> (Vec<i32>, Vec<i32>) {
     for m in w.marks.iter().filter(|m| m.l == l && m.k != k) {
         add(m.s, b.spacing(k).max(b.spacing(&m.k)));
     }
-    for &(at, size) in &b.d.npth {
+    for &(at, size) in &b.holes {
         add(Shape::circle(at, size), 250);
     }
     for &(i, at, size) in &b.d.rules.exclusion {

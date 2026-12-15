@@ -6,7 +6,7 @@ struct Access {
     stub: Run,
     layers: Vec<usize>,
 }
-fn access(w: &World, k: &str, p: &Pin, tap: Option<&Via>) -> Vec<Access> {
+fn access(w: &World, k: &str, p: &Pin, tap: Option<&Via>, long: bool) -> Vec<Access> {
     let b = w.b;
     let empty = || Run {
         net: k.into(),
@@ -69,7 +69,9 @@ fn access(w: &World, k: &str, p: &Pin, tap: Option<&Via>) -> Vec<Access> {
     let sz = p.land.as_ref().unwrap().mask;
     for d in [Pt(1, 0), Pt(-1, 0), Pt(0, -1), Pt(0, 1)] {
         let r = if d.0 == 0 { sz.1 } else { sz.0 };
-        for pad in [350, 650] {
+        let anti = b.via(p.at, None).anti;
+        let steps = [350, 650, 650 + anti / 2, 650 + anti, 650 + 2 * anti];
+        for &pad in &steps[..if long { steps.len() } else { 2 }] {
             let x = p.at.plus(scale(d, r / 2 + pad));
             let v = b.via(x, None);
             if b.validate(&v).is_ok()
@@ -98,8 +100,8 @@ pub(super) fn search(
     a: &mut Atlas,
 ) -> Option<Run> {
     let b = w.b;
-    let start = access(w, k, s.0, s.1);
-    let end = access(w, k, t.0, t.1);
+    let start = access(w, k, s.0, s.1, a.link);
+    let end = access(w, k, t.0, t.1, a.link);
     let mut options = vec![];
     for (i, x) in start.iter().enumerate() {
         for (j, y) in end.iter().enumerate() {
@@ -132,8 +134,11 @@ pub(super) fn search(
             let perm = |v: Pt| if mirror { Pt(v.1, v.0) } else { v };
             let u = perm(x);
             let v = perm(y);
-            for bias in [0, lane, -lane] {
-                for exit in [0, lane, -lane] {
+            let detour = (b.via(x, None).anti + b.proc.min_line).max(2 * lane);
+            let choices = [0, lane, -lane, detour, -detour, detour * 2, -detour * 2];
+            let offsets = &choices[..if a.link { choices.len() } else { 3 }];
+            for &bias in offsets {
+                for &exit in offsets {
                     let p = perm(Pt(u.0 + bias, u.1));
                     let q = perm(Pt(u.0 + bias, v.1 + exit));
                     let z = perm(Pt(v.0, v.1 + exit));
@@ -176,7 +181,7 @@ pub(super) fn plane(
     l: usize,
     a: &mut Atlas,
 ) -> Option<Run> {
-    for x in access(w, k, p, tap) {
+    for x in access(w, k, p, tap, false) {
         if !a.step(k, l, x.pt) {
             return None;
         }

@@ -83,8 +83,8 @@ pub fn emit(path: &Path, b: &Board, runs: &[Run]) -> Res<()> {
             table.push(json!({"file":file,"hole":v,"operation":v.step(),"depth_um":b.depth(v),"annulus_um":(v.land-v.tool)/2}));
         }
     }
-    if !d.npth.is_empty() {
-        groups.insert(format!("NPTH_L1-L{}.drl", b.n()), d.npth.clone());
+    if !b.holes.is_empty() {
+        groups.insert(format!("NPTH_L1-L{}.drl", b.n()), b.holes.clone());
     }
     for (f, h) in groups {
         files.insert(f, drill(h));
@@ -134,7 +134,7 @@ pub fn emit(path: &Path, b: &Board, runs: &[Run]) -> Res<()> {
                     }
                 }
             }
-            for &(at, dia) in &d.npth {
+            for &(at, dia) in &b.holes {
                 copper.disc(at, dia + 500)
             }
             copper.commands.push_str("%LPD*%\n");

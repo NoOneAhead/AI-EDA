@@ -322,7 +322,14 @@ pub(super) fn one(w: &mut World, k: &str, a: &mut Atlas, fans: &Map<usize, Run>)
         }
         cost = a.allow;
         let fast = match goal {
-            End::Rail(l) => link::plane(w, k, p, tap(&i), l, a),
+            End::Rail(l) => link::plane(w, k, p, tap(&i), l, a).or_else(|| {
+                if a.link && tap(&i).is_none() {
+                    let prior = &ids[..ids.len() - remaining.len() - 1];
+                    pair::link::share_plane(w, p, prior, |pt| a.step(k, p.l, pt))
+                } else {
+                    None
+                }
+            }),
             End::Land(t, u) if !a.flat => link::search(w, k, (p, tap(&i)), (t, u), a),
             End::Free if !a.flat => corridor(w, k, p, tap(&i), a),
             _ => None,

@@ -1,0 +1,218 @@
+//! Bounded constraint-driven placement of HDI parts, in integer micrometres.
+//! These checks also run on a cold board load and on incremental edits.
+use super::*;
+mod search;
+#[cfg(test)]
+mod tests;
+
+fn project(p: &Part, offset: Pt) -> Pt {
+    let Pt(x, y) = offset;
+    p.at.plus(Pt(if p.bottom { -x } else { x }, y).rotate(p.rot))
+}
+
+fn by_edge(side: &str, p: Pt, size: Pt) -> Option<i32> {
+    match side {
+        "top" => Some(p.1),
+        "bottom" => Some(size.1 - p.1),
+        "left" => Some(p.0),
+        "right" => Some(size.0 - p.0),
+        _ => None,
+    }
+}
+
+pub(super) fn body_inside(d: &Deck, id: &str, body: Shape) -> bool {
+    let Some((side, extra)) = d.overhang.get(id) else {
+        return body.inside(d.size, 300);
+    };
+    if !(0..=5000).contains(extra) || by_edge(side, Pt(0, 0), d.size).is_none() {
+        return false;
+    }
+    // Permit a single specified side only. The other three margins, lands,
+    // mask, drill and trace rules keep their original meaning.
+    let margin = |dir: &str| if dir == side { -extra } else { 300 };
+    body.lo.0 >= margin("left")
+        && body.lo.1 >= margin("top")
+        && d.size.0 - body.hi.0 >= margin("right")
+        && d.size.1 - body.hi.1 >= margin("bottom")
+        && body.hi.0 > 0
+        && body.hi.1 > 0
+        && body.lo.0 < d.size.0
+        && body.lo.1 < d.size.1
+}
+
+fn bounded(p: Pt) -> bool {
+    p.0.abs_diff(0) <= 500000 && p.1.abs_diff(0) <= 500000
+}
+fn hole_ok(at: Pt, diameter: i32, size: Pt) -> bool {
+    bounded(at) && between(diameter) && Shape::circle(at, diameter).inside(size, 300)
+}
+
+pub(super) fn drills(d: &Deck, bodies: &[(Shape, usize)]) -> Res<Vec<(Pt, i32)>> {
+    require(d.npth.len() + d.mounts.len() <= 500, "geometry limit")?;
+    let owners: Map<_, _> = d
+        .parts
+        .iter()
+        .enumerate()
+        .map(|(i, p)| (&p.id, i))
+        .collect();
+    require(
+        d.overhang.keys().all(|k| owners.contains_key(k)),
+        "overhang owner",
+    )?;
+    let mut holes = d.npth.clone();
+    let mut owner = vec![None; holes.len()];
+    for (id, local, dia) in &d.mounts {
+        let &i = owners.get(id).ok_or("E_HDI mount owner")?;
+        require(bounded(*local), "mount position")?;
+        let p = project(&d.parts[i], *local);
+        let body = bodies[i].0;
+        require(
+            body.lo.0 <= p.0 && p.0 <= body.hi.0 && body.lo.1 <= p.1 && p.1 <= body.hi.1,
+            "mount outside owner",
+        )?;
+        holes.push((p, *dia));
+        owner.push(Some(i));
+    }
+    for (i, &(p, dia)) in holes.iter().enumerate() {
+        require(hole_ok(p, dia, d.size), "geometry limit")?;
+        let drill = Shape::circle(p, dia);
+        require(
+            holes[..i]
+                .iter()
+                .all(|&(q, t)| !drill.too_close(Shape::circle(q, t), 300))
+                && bodies
+                    .iter()
+                    .enumerate()
+                    .all(|(index, (body, _))| owner[i] == Some(index) || !body.touches(drill)),
+            "NPTH keepout",
+        )?;
+    }
+    Ok(holes)
+}
+
+fn edge_allowed(d: &Deck, p: &Part) -> bool {
+    d.rules.edge.get(&p.id).is_none_or(|options| {
+        options.iter().any(|(side, dist, rot)| {
+            p.rot == *rot
+                && by_edge(side, p.at, d.size) == Some(*dist)
+                && d.overhang.get(&p.id).is_none_or(|(name, _)| name == side)
+        })
+    })
+}
+
+fn valid_constraints(d: &Deck) -> Res<()> {
+    for (k, options) in &d.rules.edge {
+        require(
+            d.parts.iter().any(|p| p.id == *k)
+                && !options.is_empty()
+                && options.len() <= 16
+                && options.iter().all(|(side, dist, rot)| {
+                    by_edge(side, Pt(0, 0), d.size).is_some()
+                        && matches!(rot, 0 | 90 | 180 | 270)
+                        && (0..=500000).contains(dist)
+                }),
+            "edge options",
+        )?;
+    }
+    require(
+        d.rules.near.len() <= 2048
+            && d.rules
+                .near
+                .iter()
+                .all(|(a, b, n)| a != b && (0..=1000000).contains(n)),
+        "proximity limits",
+    )
+}
+
+pub(super) fn verify(b: &Board) -> Res<()> {
+    let d = &b.d;
+    valid_constraints(d)?;
+    for p in &d.parts {
+        require(edge_allowed(d, p), &format!("edge {}", p.id))?;
+    }
+    if d.rules.near.is_empty() {
+        return Ok(());
+    }
+    let mut names = Map::new();
+    for (key, at) in d
+        .parts
+        .iter()
+        .map(|p| (&p.id, p.at))
+        .chain(b.pins.iter().map(|p| (&p.id, p.at)))
+    {
+        require(names.insert(key, at).is_none(), "ambiguous proximity key")?;
+    }
+    for (x, y, n) in &d.rules.near {
+        let a = names.get(x).ok_or("E_HDI unknown proximity target")?;
+        let z = names.get(y).ok_or("E_HDI unknown proximity target")?;
+        require(
+            a.d2(*z) <= i64::from(*n).pow(2),
+            &format!("proximity {x} {y}"),
+        )?;
+    }
+    Ok(())
+}
+
+#[derive(Default, serde::Deserialize)]
+#[serde(default, deny_unknown_fields)]
+struct Settings {
+    step: Option<i32>,
+    beam: Option<usize>,
+    budget: Option<usize>,
+    edge: Map<String, Vec<(String, i32, i32)>>,
+    near: Vec<(String, String, i32)>,
+    fixed: Set<String>,
+    npth: Vec<(String, Pt, i32)>,
+    corridor: Option<i32>,
+}
+
+pub(super) fn arrange(q: &Value) -> Res<Value> {
+    let lib = library()?;
+    let mut board = q["board"].clone();
+    let parts = board["parts"].as_array_mut().ok_or("E_HDI_INPUT parts")?;
+    require((1..=128).contains(&parts.len()), "placement part count")?;
+    let mut unstated = Set::new();
+    for p in parts {
+        if p.get("at").is_none() {
+            unstated.insert(p["id"].as_str().ok_or("E_HDI_INPUT id")?.to_owned());
+            p["at"] = json!([0, 0]);
+        }
+    }
+    let mut d: Deck = parse(&board)?;
+    let opt: Settings = q
+        .get("placement")
+        .map(parse)
+        .transpose()?
+        .unwrap_or_default();
+    for (id, sides) in opt.edge {
+        require(
+            d.rules.edge.insert(id, sides).is_none(),
+            "duplicate edge constraint",
+        )?;
+    }
+    d.rules.near.extend(opt.near);
+    d.rules.fixed.extend(opt.fixed);
+    d.mounts.extend(opt.npth);
+    for p in &d.parts {
+        if p.bind.values().any(|net| d.locked.contains(net)) {
+            d.rules.fixed.insert(p.id.clone());
+        }
+    }
+    require(
+        d.rules.fixed.is_disjoint(&unstated),
+        "fixed part missing at",
+    )?;
+    let step = opt.step.unwrap_or(250);
+    let beam = opt.beam.unwrap_or(4);
+    let budget = opt.budget.unwrap_or(600000);
+    let corridor = opt.corridor.unwrap_or(4000);
+    require(
+        (50..=3000).contains(&step)
+            && (1..=24).contains(&beam)
+            && (1..=2_000_000).contains(&budget)
+            && (0..=50000).contains(&corridor),
+        "placement limits",
+    )?;
+    valid_constraints(&d)?;
+    search::solve(d, &lib, step, beam, budget, corridor)
+}

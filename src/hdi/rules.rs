@@ -4,6 +4,10 @@ use super::*;
 #[serde(default, deny_unknown_fields)]
 pub struct Rules {
     pub fixed: Set<String>,
+    #[serde(skip_serializing_if = "Map::is_empty")]
+    pub edge: Map<String, Vec<(String, i32, i32)>>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub near: Vec<(String, String, i32)>,
     pub rotation: Map<String, Vec<i32>>,
     pub window: Map<String, (Pt, Pt)>,
     pub exclusion: Vec<(usize, Pt, Pt)>,
@@ -17,6 +21,8 @@ pub struct Rules {
 impl Rules {
     pub fn empty(&self) -> bool {
         self.fixed.is_empty()
+            && self.near.is_empty()
+            && self.edge.is_empty()
             && self.rotation.is_empty()
             && self.window.is_empty()
             && self.exclusion.is_empty()
@@ -111,6 +117,7 @@ impl Board {
                 && c.heat.values().all(|&v| v <= 100000),
             "placement weight",
         )?;
+        arrange::verify(self)?;
         pair::validate(self)
     }
 }

@@ -1,0 +1,759 @@
+use super::*;
+
+type Ref = (usize, Option<usize>);
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+struct Seat {
+    at: Pt,
+    r: usize,
+}
+type State = Vec<Option<Seat>>;
+
+struct Pose {
+    rot: i32,
+    face: usize,
+    height: i32,
+    body: Shape,
+    pins: Vec<Pin>,
+    mounts: Vec<(Pt, i32)>,
+    envelope: Shape,
+}
+
+struct Scene<'a> {
+    d: &'a Deck,
+    poses: Vec<Vec<Pose>>,
+    near: Vec<(Ref, Ref, i32, i32)>,
+    wires: Vec<Vec<(usize, Ref, i64)>>,
+    pairs: Vec<[[Ref; 2]; 2]>,
+    stubs: Vec<Vec<(usize, usize, usize)>>,
+    step: i32,
+    corridor: i32,
+    bridge: i32,
+}
+
+fn pose(d: &Deck, p: &Part, r: i32, lib: &Value) -> Res<Pose> {
+    let mut part = p.clone();
+    part.at = Pt(0, 0);
+    part.rot = r;
+    let n = d.copper.len();
+    let (body, mut pins) = part.map(lib, n, true)?;
+    pins.retain(|x| x.land.is_some());
+    let mut mounts = vec![];
+    for (id, local, dia) in &d.mounts {
+        if *id != p.id {
+            continue;
+        }
+        require(bounded(*local) && between(*dia), "mount")?;
+        let pt = project(&part, *local);
+        for pin in &pins {
+            require(
+                !pin.shape().too_close(Shape::circle(pt, *dia), 250),
+                &format!("mount-to-pad {} needs 250um", pin.id),
+            )?;
+        }
+        mounts.push((pt, *dia));
+    }
+    let mut envelope = body;
+    for pin in &pins {
+        let a = pin.land.as_ref().unwrap();
+        let Pt(x, y) = a.size;
+        let dx = x.max(a.mask.0) / 2;
+        let dy = y.max(a.mask.1) / 2;
+        envelope.lo.0 = envelope.lo.0.min(pin.at.0 - dx);
+        envelope.lo.1 = envelope.lo.1.min(pin.at.1 - dy);
+        envelope.hi.0 = envelope.hi.0.max(pin.at.0 + dx);
+        envelope.hi.1 = envelope.hi.1.max(pin.at.1 + dy);
+    }
+    let height = p.package.as_ref().map_or_else(
+        || lib["entries"][&p.mpn]["height"].as_i64().unwrap_or(0) as i32,
+        |v| v.height,
+    );
+    Ok(Pose {
+        rot: r,
+        face: if p.bottom { n } else { 1 },
+        height,
+        body,
+        pins,
+        mounts,
+        envelope,
+    })
+}
+
+fn spacing(d: &Deck, k: &str) -> i32 {
+    d.rules.clearance.get(k).copied().unwrap_or(d.gap)
+}
+fn holes_clear(p: Pt, t: i32, other: &Pose, at: Pt) -> bool {
+    let s = Shape::circle(p, t);
+    !other.body.shifted(at).touches(s)
+        && other
+            .pins
+            .iter()
+            .all(|x| !x.shape().shifted(at).too_close(s, 250))
+        && other
+            .mounts
+            .iter()
+            .all(|&(pt, d)| !Shape::circle(pt.plus(at), d).too_close(s, 300))
+}
+fn center(p: Pt, z: Pt) -> Pt {
+    Pt((p.0 + z.0) / 2, (p.1 + z.1) / 2)
+}
+fn endpoints(a: Ref, b: Ref, i: usize) -> Option<(Ref, Ref)> {
+    if a.0 == i {
+        Some((a, b))
+    } else if b.0 == i {
+        Some((b, a))
+    } else {
+        None
+    }
+}
+
+impl<'a> Scene<'a> {
+    fn new(d: &'a Deck, lib: &Value, step: i32, corridor: i32) -> Res<Self> {
+        let process: Process = parse(&lib["entries"][&d.process])?;
+        require(
+            bounded(d.size)
+                && d.size.0 >= 2000
+                && d.size.1 >= 2000
+                && (4..=12).contains(&d.copper.len())
+                && between(d.line)
+                && d.line <= 1000
+                && (0..=1000).contains(&d.gap)
+                && d.rules.heat.values().all(|v| *v <= 100000)
+                && d.rules.attract.len() <= 2048
+                && d.rules.attract.iter().all(|v| v.2 <= 10000)
+                && d.coupled.len() <= 128
+                && d.rules
+                    .clearance
+                    .values()
+                    .all(|v| (d.gap..=2000).contains(v))
+                && d.npth.len() + d.mounts.len() <= 500
+                && d.npth.iter().all(|&(p, t)| hole_ok(p, t, d.size))
+                && d.rules
+                    .no_body
+                    .iter()
+                    .map(|a| (a.1, a.2))
+                    .chain(d.rules.exclusion.iter().map(|a| (a.1, a.2)))
+                    .all(|(p, size)| bounded(p) && between(size.0) && between(size.1)),
+            "placement geometry",
+        )?;
+        let mut poses = vec![];
+        let mut names = Map::new();
+        let mut nets = Map::<String, Vec<Ref>>::new();
+        let mut count = 0;
+        for (i, p) in d.parts.iter().enumerate() {
+            require(
+                ident(&p.id)
+                    && bounded(p.at)
+                    && matches!(p.rot, 0 | 90 | 180 | 270)
+                    && names.insert(p.id.clone(), (i, None)).is_none(),
+                "part id or orientation",
+            )?;
+            let mut choices = vec![];
+            for rot in [0, 90, 180, 270] {
+                if d.rules.fixed.contains(&p.id) && p.rot != rot
+                    || d.rules
+                        .rotation
+                        .get(&p.id)
+                        .is_some_and(|r| !r.contains(&rot))
+                    || d.rules
+                        .edge
+                        .get(&p.id)
+                        .is_some_and(|list| list.iter().all(|x| x.2 != rot))
+                {
+                    continue;
+                }
+                choices.push(pose(d, p, rot, lib)?);
+            }
+            let u = choices
+                .first()
+                .ok_or_else(|| format!("E_HDI rotation {}", p.id))?;
+            count += u.pins.len();
+            require(count <= 2048, "arrange pin budget")?;
+            for (k, pin) in u.pins.iter().enumerate() {
+                // A failed in-package gap cannot be repaired by rotating or
+                // moving the whole part. Report both contacts before search.
+                let a = pin.land.as_ref().unwrap();
+                for other in &u.pins[..k] {
+                    let b = other.land.as_ref().unwrap();
+                    if a.shape(pin.at, a.mask)
+                        .too_close(b.shape(other.at, b.mask), process.mask_bridge)
+                    {
+                        return Err(format!(
+                            "E_HDI mask bridge {} {} minimum={}um",
+                            other.id, pin.id, process.mask_bridge
+                        ));
+                    }
+                    if pin
+                        .shape()
+                        .too_close(other.shape(), d.gap.max(spacing(d, &other.net)))
+                    {
+                        return Err(format!("E_HDI pad gap {} {}", other.id, pin.id));
+                    }
+                }
+                require(
+                    names.insert(pin.id.clone(), (i, Some(k))).is_none(),
+                    "duplicate pad id",
+                )?;
+                if !pin.net.is_empty() {
+                    nets.entry(pin.net.clone()).or_default().push((i, Some(k)))
+                }
+            }
+            poses.push(choices);
+        }
+        let lookup = |s: &str| {
+            names
+                .get(s)
+                .copied()
+                .ok_or_else(|| format!("E_HDI missing endpoint {s}"))
+        };
+        let mut near = vec![];
+        for (u, v, m) in &d.rules.near {
+            near.push((lookup(u)?, lookup(v)?, 0, *m))
+        }
+        for (u, v, m, n) in &d.rules.distance {
+            require(m <= n && *m >= 0, "distance")?;
+            near.push((lookup(u)?, lookup(v)?, *m, *n))
+        }
+        let mut wires = vec![vec![]; poses.len()];
+        for (net, refs) in &nets {
+            if d.planes.values().any(|n| n == net) || refs.len() > 24 {
+                continue;
+            }
+            for &(i, k) in refs {
+                for &other in refs {
+                    if i != other.0 {
+                        wires[i].push((k.unwrap(), other, 24 / refs.len() as i64))
+                    }
+                }
+            }
+        }
+        let mut pairs = vec![];
+        let mut stubs = vec![vec![]; poses.len()];
+        for (k, c) in d.coupled.iter().enumerate() {
+            let mut ends = [[(0, None); 2]; 2];
+            for (j, side) in c.pins.iter().enumerate() {
+                for (leg, id) in side.iter().enumerate() {
+                    let pt = lookup(id)?;
+                    require(
+                        pt.1.is_some()
+                            && nets
+                                .get(&c.nets[leg])
+                                .is_some_and(|pins| pins.contains(&pt)),
+                        "pair endpoint polarity",
+                    )?;
+                    ends[j][leg] = pt;
+                }
+                require(
+                    ends[j][0].0 == ends[j][1].0,
+                    "split pair endpoint unsupported in arrange",
+                )?;
+            }
+            for leg in 0..2 {
+                for &(i, pad) in &nets[&c.nets[leg]] {
+                    if i != ends[0][0].0 && i != ends[1][0].0 {
+                        stubs[i].push((k, leg, pad.unwrap()));
+                    }
+                }
+            }
+            pairs.push(ends)
+        }
+        Ok(Self {
+            d,
+            poses,
+            near,
+            wires,
+            pairs,
+            stubs,
+            step,
+            corridor,
+            bridge: process.mask_bridge,
+        })
+    }
+
+    fn at(&self, s: &State, key: Ref) -> Option<Pt> {
+        let seat = s[key.0]?;
+        Some(
+            seat.at.plus(
+                key.1
+                    .map_or(Pt(0, 0), |k| self.poses[key.0][seat.r].pins[k].at),
+            ),
+        )
+    }
+
+    fn rank(&self, s: &State, i: usize) -> (bool, bool, bool, bool, usize, usize, i64) {
+        let p = &self.d.parts[i];
+        let n = self
+            .near
+            .iter()
+            .filter_map(|&(x, y, _, _)| endpoints(x, y, i))
+            .filter(|(_, z)| s[z.0].is_some())
+            .count();
+        let b = self.poses[i][0].body;
+        let area = i64::from(b.hi.0 - b.lo.0) * i64::from(b.hi.1 - b.lo.1);
+        (
+            self.d.rules.fixed.contains(&p.id),
+            self.d.rules.edge.contains_key(&p.id),
+            self.pairs
+                .iter()
+                .any(|pair| pair.iter().any(|end| end[0].0 == i)),
+            !self.stubs[i].is_empty(),
+            n,
+            self.wires[i].len(),
+            area,
+        )
+    }
+
+    fn legal(&self, s: &State, i: usize, seat: Seat) -> bool {
+        let d = self.d;
+        let p = &d.parts[i];
+        let u = &self.poses[i][seat.r];
+        let body = u.body.shifted(seat.at);
+        if !body_inside(d, &p.id, body)
+            || d.rules.window.get(&p.id).is_some_and(|&(lo, hi)| {
+                body.lo.0 < lo.0 || body.lo.1 < lo.1 || body.hi.0 > hi.0 || body.hi.1 > hi.1
+            })
+            || d.rules.no_body.iter().any(|&(l, pos, sz, h)| {
+                l == u.face && u.height > h && body.touches(Shape::rect(pos, sz))
+            })
+            || d.npth
+                .iter()
+                .any(|&(a, dia)| !holes_clear(a, dia, u, seat.at))
+        {
+            return false;
+        }
+        for &(p, t) in &u.mounts {
+            if !hole_ok(seat.at.plus(p), t, d.size) {
+                return false;
+            }
+        }
+        for x in &u.pins {
+            let shape = x.shape().shifted(seat.at);
+            if !shape.inside(d.size, 300)
+                || d.rules
+                    .exclusion
+                    .iter()
+                    .any(|&(l, a, sz)| l == x.l && shape.touches(Shape::rect(a, sz)))
+            {
+                return false;
+            }
+        }
+        for (j, v) in s.iter().enumerate() {
+            let Some(z) = v else { continue };
+            if i == j {
+                continue;
+            }
+            let other = &self.poses[j][z.r];
+            if u.face == other.face && body.touches(other.body.shifted(z.at)) {
+                return false;
+            }
+            if !u
+                .mounts
+                .iter()
+                .all(|&(a, t)| holes_clear(a.plus(seat.at), t, other, z.at))
+                || !other
+                    .mounts
+                    .iter()
+                    .all(|&(a, t)| holes_clear(a.plus(z.at), t, u, seat.at))
+            {
+                return false;
+            }
+            if u.face != other.face
+                || !u
+                    .envelope
+                    .shifted(seat.at)
+                    .too_close(other.envelope.shifted(z.at), 2000.max(self.bridge))
+            {
+                continue;
+            }
+            for a in &u.pins {
+                let aa = a.land.as_ref().unwrap();
+                for b in &other.pins {
+                    let bb = b.land.as_ref().unwrap();
+                    if a.shape().shifted(seat.at).too_close(
+                        b.shape().shifted(z.at),
+                        spacing(d, &a.net).max(spacing(d, &b.net)),
+                    ) || aa
+                        .shape(a.at.plus(seat.at), aa.mask)
+                        .too_close(bb.shape(b.at.plus(z.at), bb.mask), self.bridge)
+                    {
+                        return false;
+                    }
+                }
+            }
+        }
+        true
+    }
+}
+
+impl Scene<'_> {
+    fn pair_points(&self, s: &State, end: [Ref; 2]) -> Option<(Pt, Pt)> {
+        Some((self.at(s, end[0])?, self.at(s, end[1])?))
+    }
+    fn seats(&self, s: &State, i: usize, r: usize) -> Set<Pt> {
+        let d = self.d;
+        let p = &d.parts[i];
+        let u = &self.poses[i][r];
+        if d.rules.fixed.contains(&p.id) {
+            return Set::from([p.at]);
+        }
+        let mid = center(Pt(0, 0), d.size);
+        let mut anchors = Set::new();
+        let mut exact = Set::new();
+        anchors.insert(mid);
+        if let Some(&(lo, hi)) = d.rules.window.get(&p.id)
+            && bounded(lo)
+            && bounded(hi)
+        {
+            anchors.insert(center(lo, hi).minus(center(u.body.lo, u.body.hi)));
+        }
+        let local = |k: Option<usize>| k.map_or(Pt(0, 0), |j| u.pins[j].at);
+        for &(a, b, _, _) in &self.near {
+            if let Some((key, other)) = endpoints(a, b, i)
+                && let Some(pt) = self.at(s, other)
+            {
+                anchors.insert(pt.minus(local(key.1)));
+            }
+        }
+        for &(pad, target, _) in &self.wires[i] {
+            if let Some(pt) = self.at(s, target) {
+                anchors.insert(pt.minus(u.pins[pad].at));
+                if anchors.len() > 10 {
+                    break;
+                }
+            }
+        }
+        for pair in &self.pairs {
+            for k in 0..2 {
+                let end = pair[k];
+                if end[0].0 != i {
+                    continue;
+                }
+                let Some((a, b)) = self.pair_points(s, pair[1 - k]) else {
+                    continue;
+                };
+                let offset = center(local(end[0].1), local(end[1].1));
+                let origin = center(a, b).minus(offset);
+                let dir = if a.0 == b.0 { Pt(1, 0) } else { Pt(0, 1) };
+                for n in [
+                    self.corridor,
+                    self.corridor + 1000,
+                    self.corridor + 2500,
+                    self.corridor + 5000,
+                ] {
+                    let v = Pt(dir.0 * n, dir.1 * n);
+                    exact.insert(origin.plus(v));
+                    exact.insert(origin.minus(v));
+                }
+                anchors.insert(origin);
+            }
+        }
+        for &(k, _, pad) in &self.stubs[i] {
+            let pair = &self.pairs[k];
+            if let (Some((a, b)), Some((c, z))) =
+                (self.pair_points(s, pair[0]), self.pair_points(s, pair[1]))
+            {
+                let x = center(a, b);
+                let y = center(c, z);
+                let other = self.stubs[i]
+                    .iter()
+                    .find(|&&(key, _, j)| key == k && j != pad)
+                    .map(|v| v.2)
+                    .unwrap_or(pad);
+                let offset = center(u.pins[pad].at, u.pins[other].at);
+                for t in [
+                    center(x, y),
+                    center(x, center(x, y)),
+                    center(y, center(x, y)),
+                ] {
+                    anchors.insert(t.minus(offset));
+                }
+            }
+        }
+        let mut out = exact;
+        let step = self.step;
+        for pt in anchors {
+            let mut xs = Set::from([pt.0]);
+            let mut ys = Set::from([pt.1]);
+            for (j, v) in s.iter().enumerate() {
+                if let Some(z) = v {
+                    let b = self.poses[j][z.r].body.shifted(z.at);
+                    if b.too_close(u.body.shifted(pt), 3 * step + 3500) {
+                        let dist = step.max(200);
+                        xs.extend([b.lo.0 - u.body.hi.0 - dist, b.hi.0 - u.body.lo.0 + dist]);
+                        ys.extend([b.lo.1 - u.body.hi.1 - dist, b.hi.1 - u.body.lo.1 + dist]);
+                    }
+                }
+            }
+            for n in [-4, -1, 1, 4] {
+                xs.insert(pt.0 + n * step);
+                ys.insert(pt.1 + n * step);
+            }
+            for &x in &xs {
+                for &y in &ys {
+                    out.insert(Pt(x, y));
+                }
+            }
+            for delta in [2000, 3500, 5000, 7500, 10000] {
+                for x in [-delta, 0, delta] {
+                    for y in [-delta, 0, delta] {
+                        out.insert(pt.plus(Pt(x, y)));
+                    }
+                }
+            }
+        }
+        if let Some(edges) = d.rules.edge.get(&p.id) {
+            let mut set = Set::new();
+            for (side, dist, rot) in edges {
+                if *rot != u.rot || d.overhang.get(&p.id).is_some_and(|x| &x.0 != side) {
+                    continue;
+                }
+                let xside = matches!(side.as_str(), "left" | "right");
+                let dim = if xside { d.size.1 } else { d.size.0 };
+                let project = |v| match side.as_str() {
+                    "left" => Pt(*dist, v),
+                    "right" => Pt(d.size.0 - dist, v),
+                    "top" => Pt(v, *dist),
+                    _ => Pt(v, d.size.1 - dist),
+                };
+                for v in (0..=dim).step_by(step as usize) {
+                    set.insert(project(v));
+                }
+                for p in &out {
+                    set.insert(project(if xside { p.1 } else { p.0 }));
+                }
+            }
+            return set;
+        }
+        out
+    }
+
+    fn score(&self, s: &State, i: usize) -> Option<i64> {
+        let seat = s[i]?;
+        let u = &self.poses[i][seat.r];
+        let d = self.d;
+        let name = &d.parts[i].id;
+        let mut score = i64::from(seat.at.taxicab(center(Pt(0, 0), d.size)));
+        for &(x, y, lo, hi) in &self.near {
+            if (x.0 == i || y.0 == i)
+                && let (Some(a), Some(b)) = (self.at(s, x), self.at(s, y))
+            {
+                if !(i64::from(lo).pow(2)..=i64::from(hi).pow(2)).contains(&a.d2(b)) {
+                    return None;
+                }
+                score += i64::from(a.taxicab(b)) * 30;
+            }
+        }
+        for &(pad, key, w) in &self.wires[i] {
+            if let Some(anchor) = self.at(s, key) {
+                score += w * i64::from(u.pins[pad].at.plus(seat.at).taxicab(anchor));
+            }
+        }
+        for (j, opt) in s.iter().enumerate() {
+            let Some(other) = opt else { continue };
+            if i == j {
+                continue;
+            }
+            let k = &d.parts[j].id;
+            let dist = i64::from(seat.at.taxicab(other.at));
+            if let (Some(&a), Some(&b)) = (d.rules.heat.get(name), d.rules.heat.get(k)) {
+                score += i64::from(a) * i64::from(b) * 1000 / (1000 + dist);
+            }
+            for (a, b, w) in &d.rules.attract {
+                if (a == name && b == k) || (b == name && a == k) {
+                    score += i64::from(*w) * dist;
+                }
+            }
+        }
+        for (k, pair) in self.pairs.iter().enumerate() {
+            let (Some((a, b)), Some((c, z))) =
+                (self.pair_points(s, pair[0]), self.pair_points(s, pair[1]))
+            else {
+                continue;
+            };
+            let x = center(a, b);
+            let y = center(c, z);
+            let horizontal = a.0 == b.0;
+            let transverse = |pt: Pt| if horizontal { pt.1 } else { pt.0 };
+            let along = |pt: Pt| if horizontal { pt.0 } else { pt.1 };
+            if [pair[0][0].0, pair[1][0].0].contains(&i) {
+                let same = along(a) == along(b)
+                    && along(c) == along(z)
+                    && (transverse(b) - transverse(a)).signum()
+                        == (transverse(z) - transverse(c)).signum();
+                let len = (along(x) - along(y)).abs();
+                let off = (transverse(x) - transverse(y)).abs();
+                if !same {
+                    score += 1_000_000_000;
+                }
+                score += i64::from(off) * 4000
+                    + i64::from((self.corridor - len).max(0)) * 2000
+                    + i64::from(len) * 10;
+                let other = if pair[0][0].0 == i { x } else { y };
+                let behind = if pair[0][0].0 == i { y } else { x };
+                let body_mid = center(u.body.lo, u.body.hi).plus(seat.at);
+                if (along(other) - along(behind)).signum()
+                    != (along(body_mid) - along(behind)).signum()
+                    || (along(other) - along(body_mid)).signum()
+                        == (along(other) - along(behind)).signum()
+                {
+                    score += 100_000_000;
+                }
+                continue;
+            }
+            let mut taps = [None, None];
+            for &(key, leg, pad) in &self.stubs[i] {
+                if key != k {
+                    continue;
+                }
+                let v = u.pins[pad].at.plus(seat.at);
+                taps[leg] = Some(v);
+                let mid = transverse(x);
+                let sign = if leg == 0 { -1 } else { 1 };
+                let direction = (transverse(b) - transverse(a)).signum();
+                let lateral = sign * direction * (transverse(v) - mid);
+                let longitudinal =
+                    along(v) - along(v).clamp(along(x).min(along(y)), along(x).max(along(y)));
+                score += i64::from(lateral.abs()) * 60 + i64::from(longitudinal.abs()) * 2000;
+                let size = u.pins[pad].land.as_ref().unwrap().size;
+                let needed = transverse(size) / 2 + d.line / 2 + d.gap - d.coupled[k].pitch / 2;
+                if lateral < needed.max(1) {
+                    score += 20_000_000
+                }
+                let axial = along(v).abs_diff(along(x)).min(along(v).abs_diff(along(y))) as i32;
+                score += i64::from((1800 + along(size) / 2 - axial).max(0)) * 125;
+            }
+            if taps.iter().any(Option::is_some) {
+                // A tap pair straddling the centreline leaves symmetric
+                // escapes. Let the router test a centred obstacle for a
+                // symmetric bypass, rather than swapping the tap polarity.
+                if let [Some(left), Some(right)] = taps {
+                    let offset = transverse(center(left, right)) - transverse(x);
+                    score += i64::from(offset.abs()) * 8000
+                        + i64::from((along(left) - along(right)).abs()) * 8000;
+                }
+                let pitch = d.coupled[k].pitch;
+                if !between(pitch) || pitch > 5000 {
+                    return None;
+                }
+                for delta in [-pitch / 2, pitch / 2] {
+                    let shift = if horizontal {
+                        Pt(0, delta)
+                    } else {
+                        Pt(delta, 0)
+                    };
+                    let end = if horizontal {
+                        Pt(y.0, x.1)
+                    } else {
+                        Pt(x.0, y.1)
+                    };
+                    let track = Shape::stroke(x.plus(shift), end.plus(shift), d.line);
+                    if u.pins.iter().any(|pin| {
+                        !d.coupled[k].nets.contains(&pin.net)
+                            && pin.shape().shifted(seat.at).too_close(track, d.gap)
+                    }) {
+                        score += 100_000
+                    }
+                }
+            } else {
+                let cross = Shape::stroke(
+                    x,
+                    if horizontal {
+                        Pt(y.0, x.1)
+                    } else {
+                        Pt(x.0, y.1)
+                    },
+                    2000,
+                );
+                if u.envelope.shifted(seat.at).touches(cross) {
+                    score += 5_000_000
+                }
+            }
+        }
+        Some(score)
+    }
+}
+
+pub(super) fn solve(
+    d: Deck,
+    lib: &Value,
+    step: i32,
+    beam: usize,
+    budget: usize,
+    corridor: i32,
+) -> Res<Value> {
+    let scene = Scene::new(&d, lib, step, corridor)?;
+    let n = d.parts.len();
+    let mut order = vec![];
+    let mut states = vec![(0i64, vec![None; n])];
+    let mut tested = 0usize;
+    for _ in 0..n {
+        let first = &states[0].1;
+        let i = (0..n)
+            .filter(|&i| first[i].is_none())
+            .max_by_key(|&i| (scene.rank(first, i), std::cmp::Reverse(i)))
+            .unwrap();
+        let id = &d.parts[i].id;
+        order.push(id.clone());
+        let mut next = vec![];
+        for (cost, mut state) in states {
+            for r in 0..scene.poses[i].len() {
+                for at in scene.seats(&state, i, r) {
+                    tested += 1;
+                    if tested > budget {
+                        return Err(format!("E_BUDGET arrange {id} tested={tested}"));
+                    }
+                    let seat = Seat { r, at };
+                    if !scene.legal(&state, i, seat) {
+                        continue;
+                    }
+                    state[i] = Some(seat);
+                    if let Some(score) = scene.score(&state, i) {
+                        let value = score + cost;
+                        if next.len() < beam
+                            || value
+                                < next
+                                    .last()
+                                    .map(|row: &(i64, State)| row.0)
+                                    .unwrap_or(i64::MAX)
+                        {
+                            next.push((value, state.clone()));
+                            next.sort();
+                            next.truncate(beam);
+                        }
+                    }
+                    state[i] = None;
+                }
+            }
+        }
+        if next.is_empty() {
+            return Err(format!(
+                "E_AUTO {id} exhausted geometric candidates after {tested} trials"
+            ));
+        }
+        states = next;
+    }
+    let mut chosen = None;
+    let mut rejected = vec![];
+    for (cost, state) in states {
+        let mut copy = d.clone();
+        for (i, seat) in state.into_iter().enumerate() {
+            let s = seat.unwrap();
+            copy.parts[i].at = s.at;
+            copy.parts[i].rot = scene.poses[i][s.r].rot;
+        }
+        match Board::compile(copy, lib) {
+            Ok(b) => {
+                chosen = Some((cost, b));
+                break;
+            }
+            Err(e) => rejected.push(e),
+        }
+    }
+    let Some((cost, b)) = chosen else {
+        return Err(format!("E_AUTO board check {}", rejected.join(" | ")));
+    };
+    Ok(
+        json!({"status":"placed","ok":true,"qualified":false,"routed":false,
+        "board":b.d,"order":order,"tried":tested,"beam":beam,"step_um":step,
+        "mounts":b.holes,"cost":cost,"rejected":rejected,"key":b.key}),
+    )
+}

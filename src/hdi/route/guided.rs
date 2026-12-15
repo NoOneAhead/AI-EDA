@@ -2,7 +2,7 @@
 use super::*;
 mod link;
 mod walk;
-pub(super) const MODE: &[&str] = &["guided", "quality", "single", "flat", "matched"];
+pub(super) const MODE: &[&str] = &["guided", "quality", "single", "flat", "matched", "link"];
 #[derive(Default, Clone, Serialize)]
 struct Tile {
     demand: u32,
@@ -33,6 +33,7 @@ struct Atlas {
     allow: usize,
     local: usize,
     quality: bool,
+    link: bool,
     flat: bool,
     cut: bool,
     blocked: Map<usize, usize>,
@@ -112,6 +113,7 @@ impl Atlas {
             allow: 0,
             local,
             quality,
+            link: mode == "link",
             flat: mode == "flat",
             cut: false,
             blocked: Map::new(),
@@ -466,7 +468,17 @@ fn pass(
             if k == &c.nets[1] && a.net[&c.nets[0]].attempts > 0 {
                 continue;
             }
-            match pair::route(b, c, &runs, a.allow) {
+            let attempt = if a.link {
+                let (result, cost) = pair::link::route(b, c, &runs, a.allow);
+                require(cost <= a.allow && cost <= a.remaining, "link budget")?;
+                a.allow -= cost;
+                a.remaining -= cost;
+                a.net.get_mut(k).unwrap().expanded += cost;
+                result.map(|r| (r, 0))
+            } else {
+                pair::route(b, c, &runs, a.allow)
+            };
+            match attempt {
                 Ok((next, cost)) => {
                     for _ in 0..cost {
                         a.step(k, 1, b.pins[b.nets[k][0]].at);

@@ -1,8 +1,11 @@
 //! Layered HDI domain. All lengths in integer micrometres. A barrel never means ALL.
+mod arrange;
+mod assembly;
 pub(crate) mod board;
 mod pair;
 mod rules;
 mod session;
+mod usb;
 pub use session::Session;
 pub(crate) mod cam;
 mod physics;
@@ -94,6 +97,12 @@ pub fn cli(arg: &str, out: Option<&Path>) -> V {
 }
 pub fn query(q: &Value, out: Option<&Path>) -> V {
     let op = q["op"].as_str().unwrap_or("solve");
+    if op == "usb_uart" {
+        return usb::run(q, out);
+    }
+    if q.get("link").is_some() || q["solver"] == "link" {
+        require(matches!(op, "solve" | "check"), "link needs solve/check")?;
+    }
     if op == "mcu_brief" {
         return crate::design::mcu_brief::run(q, out);
     }
@@ -130,6 +139,9 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
         out.is_none() || matches!(op, "solve" | "compare" | "repair" | "optimize"),
         "output only for routed boards",
     )?;
+    if op == "arrange" {
+        return arrange::arrange(q);
+    }
     if op == "project" {
         return crate::bridge::project(q);
     }
@@ -159,12 +171,35 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
     }
     let d: Deck = parse(&q["board"])?;
     let b = Board::compile(d, &lib)?;
+    if q.get("link").is_some() || q["solver"] == "link" {
+        require(
+            matches!(op, "solve" | "check") && !b.d.coupled.is_empty(),
+            "link needs solve/check and declared pairs",
+        )?;
+    }
+    if matches!(op, "solve" | "compare" | "optimize" | "repair")
+        && b.d
+            .coupled
+            .iter()
+            .any(|c| c.max_stub_um.is_some() || c.via_pitch_um.is_some())
+    {
+        require(
+            q["solver"] == "link",
+            "stub or via spread routing needs solver=link",
+        )?;
+    }
+    if let Some(link) = q.get("link") {
+        pair::link::validate(link, b.proc.etch, b.d.coupled.len())?;
+    }
     if op == "check" {
         let r: Vec<Run> = parse(&q["routes"])?;
         let open = b.verify(&r)?;
-        return Ok(
-            json!({"ok":open.is_empty(),"open":open,"coupled":pair::review(&b,&r)?,"geometry_drc":true,"qualified":false}),
-        );
+        let mut result = json!({"ok":open.is_empty(),"open":open,"coupled":pair::review(&b,&r)?,"geometry_drc":true,"qualified":false});
+        if q.get("link").is_some() {
+            result["link"] = pair::link::audit(&b, &r, q, &open)?;
+            result["ok"] = result["link"]["ok"].clone();
+        }
+        return Ok(result);
     }
     if op == "section" {
         let mut section = q["section"].clone();

@@ -186,7 +186,7 @@ pub fn field(b: &Board, runs: &[Run], q: &Value) -> V {
             .iter()
             .filter(|(k, v)| v.layers().contains(&l) && plane != Some(k))
             .map(|(_, v)| Shape::circle(v.at, v.anti))
-            .chain(b.d.npth.iter().map(|&(p, t)| Shape::circle(p, t + 500)))
+            .chain(b.holes.iter().map(|&(p, t)| Shape::circle(p, t + 500)))
             .collect();
         let mut sheet = vec![false; m];
         let mut metal = vec![false; m];

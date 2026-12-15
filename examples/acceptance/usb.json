@@ -1,0 +1,44 @@
+{
+  "op": "usb_uart",
+  "size_um": [
+    44000,
+    30000
+  ],
+  "vbus_v": [
+    4.75,
+    5.25
+  ],
+  "max_ma": 90,
+  "baud": 115200,
+  "logic_v": 3.3,
+  "line_um": 152,
+  "pitch_um": 304,
+  "max_stub_um": 4000,
+  "link": {
+    "basis": "ML23 nominal outer layer with assumed dielectric and etch scenarios. No material certificate.",
+    "corners": [
+      {
+        "er": 4.1,
+        "etch_um": 0,
+        "dielectric_scale": 1
+      },
+      {
+        "er": 4.25,
+        "etch_um": -1,
+        "dielectric_scale": 0.96
+      },
+      {
+        "er": 3.95,
+        "etch_um": 1,
+        "dielectric_scale": 1.04
+      }
+    ],
+    "min_ohm": 81,
+    "max_ohm": 99,
+    "max_delay_ps": 250,
+    "max_skew_ps": 50
+  },
+  "stage": "route",
+  "reserve_um": 6800,
+  "budget": 30000
+}

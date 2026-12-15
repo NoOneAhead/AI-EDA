@@ -87,7 +87,8 @@ impl Board {
                 (n - 1, n, 100, 70, 250)
             }
         } else {
-            (1, n, 240, 200, 400)
+            let [tool, finished, land] = self.d.through_um.unwrap_or([240, 200, 400]);
+            (1, n, tool, finished, land)
         };
         Via {
             at: p,
@@ -115,6 +116,18 @@ impl Board {
     pub fn validate(&self, v: &Via) -> Res<()> {
         let p = &self.proc;
         let n = self.n();
+        require(
+            self.d.min_finished_um.is_none_or(|min| v.finished >= min),
+            "minimum finished bore",
+        )?;
+        if v.drill == Drill::Through {
+            require(
+                self.d
+                    .through_um
+                    .is_none_or(|spec| spec == [v.tool, v.finished, v.land]),
+                "through via contract",
+            )?;
+        }
         require(v.first > 0 && v.first < v.last && v.last <= n, "span")?;
         require(
             [v.tool, v.finished, v.land, v.anti]

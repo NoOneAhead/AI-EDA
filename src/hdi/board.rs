@@ -60,6 +60,8 @@ impl Land {
 #[serde(deny_unknown_fields)]
 pub struct Package {
     pub body: Pt,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub body_offset: Option<Pt>,
     pub height: i32,
     pub tolerance: i32,
     pub court: i32,
@@ -127,6 +129,7 @@ impl Part {
                 && pkg.sites.len() <= 4096
                 && between(pkg.body.0)
                 && between(pkg.body.1)
+                && pkg.body_offset.is_none_or(bounds)
                 && (1..=30000).contains(&pkg.height)
                 && (0..=3000).contains(&pkg.tolerance)
                 && (0..=5000).contains(&pkg.court),
@@ -207,7 +210,13 @@ impl Part {
             "unknown site or missing A1",
         )?;
         let e = 2 * (pkg.court + pkg.tolerance);
-        Ok((Shape::rect(self.at, sz(pkg.body.plus(Pt(e, e)))), pins))
+        Ok((
+            Shape::rect(
+                tr(pkg.body_offset.unwrap_or_default()),
+                sz(pkg.body.plus(Pt(e, e))),
+            ),
+            pins,
+        ))
     }
 }
 #[derive(Clone, Serialize, Deserialize)]
@@ -218,6 +227,10 @@ pub struct Deck {
     pub line: i32,
     pub gap: i32,
     pub process: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub through_um: Option<[i32; 3]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min_finished_um: Option<i32>,
     pub copper: Vec<i32>,
     pub dielectric: Vec<i32>,
     pub planes: Map<usize, String>,
@@ -229,6 +242,10 @@ pub struct Deck {
     pub pairs: Vec<(String, String, i32)>,
     #[serde(default)]
     pub npth: Vec<(Pt, i32)>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub mounts: Vec<(String, Pt, i32)>,
+    #[serde(default, skip_serializing_if = "Map::is_empty")]
+    pub overhang: Map<String, (String, i32)>,
     #[serde(default)]
     pub strategy: String,
     #[serde(default)]
@@ -248,6 +265,7 @@ pub struct Board {
     pub pins: Vec<Pin>,
     pub nets: Map<String, Vec<usize>>,
     pub bodies: Vec<(Shape, usize)>,
+    pub holes: Vec<(Pt, i32)>,
     pub key: String,
 }
 impl Board {
@@ -303,7 +321,7 @@ impl Board {
             let face = if part.bottom { n } else { 1 };
             require(
                 ids.insert(&part.id)
-                    && body.inside(d.size, 300)
+                    && arrange::body_inside(&d, &part.id, body)
                     && d.max_height.is_none_or(|m| h <= m)
                     && !bodies.iter().any(|&(s, l)| l == face && body.touches(s)),
                 "courtyard, height or duplicate",
@@ -316,23 +334,8 @@ impl Board {
                 pins.push(p)
             }
         }
-        require(
-            pins.len() <= 12000
-                && d.npth.len() <= 500
-                && d.npth.iter().all(|(p, r)| {
-                    bounds(*p) && between(*r) && Shape::circle(*p, *r).inside(d.size, 300)
-                }),
-            "geometry limit",
-        )?;
-        for (i, (p, r)) in d.npth.iter().enumerate() {
-            require(
-                !d.npth[..i]
-                    .iter()
-                    .any(|(q, s)| Shape::circle(*p, *r).too_close(Shape::circle(*q, *s), 300))
-                    && !bodies.iter().any(|(b, _)| b.touches(Shape::circle(*p, *r))),
-                "NPTH keepout",
-            )?
-        }
+        require(pins.len() <= 12000, "geometry limit")?;
+        let holes = arrange::drills(&d, &bodies)?;
         for (name, ix) in &nets {
             let count = |role: &str| ix.iter().filter(|&&i| pins[i].role == role).count();
             require(
@@ -365,8 +368,19 @@ impl Board {
             pins,
             nets,
             bodies,
+            holes,
             key,
         };
+        if let Some(minimum) = b.d.min_finished_um {
+            require((1..=30_000).contains(&minimum), "minimum finished bore")?;
+        }
+        if let Some(dimensions) = b.d.through_um {
+            require(
+                dimensions.into_iter().all(between),
+                "through via dimensions",
+            )?;
+            b.validate(&b.via(Pt(0, 0), None))?;
+        }
         b.constraints(lib)?;
         World::new(&b)?;
         Ok(b)
@@ -464,7 +478,9 @@ impl<'a> World<'a> {
         let d = &self.b.d;
         s.inside(d.size, 300)
             && !self.b.no_trace(s, l)
-            && d.npth
+            && self
+                .b
+                .holes
                 .iter()
                 .all(|&(p, t)| !s.too_close(Shape::circle(p, t), 250))
             && self
