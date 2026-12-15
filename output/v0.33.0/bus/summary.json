@@ -1,0 +1,192 @@
+{
+  "scope": "dual-bus structured engineering sample",
+  "qualified": false,
+  "measured": false,
+  "board": "96291b00f623edb00f5610f13f7462489ee27580568384c6e723e961fc88a643",
+  "attempts": [
+    {
+      "columns": true,
+      "connected": 14,
+      "elapsed_ms": 29,
+      "expanded": 495,
+      "failure": null,
+      "key": "96291b00f623edb00f5610f13f7462489ee27580568384c6e723e961fc88a643",
+      "length_um": 220955,
+      "ok": true,
+      "open": [],
+      "reserve_um": 0,
+      "tried": 105688,
+      "via": 32
+    }
+  ],
+  "nets": 14,
+  "parts": 20,
+  "summary_bytes": 1155,
+  "cleanup": {
+    "accepted": true,
+    "after_um": 217435,
+    "after_vias": 29,
+    "before_um": 220955,
+    "before_vias": 32,
+    "removed_overlap_um": 3520,
+    "removed_vias": [
+      {
+        "at": [
+          6235,
+          20070
+        ],
+        "net": "VIN"
+      },
+      {
+        "at": [
+          42685,
+          31155
+        ],
+        "net": "RS_A"
+      },
+      {
+        "at": [
+          40105,
+          24800
+        ],
+        "net": "RS_TX"
+      }
+    ]
+  },
+  "before_vias": 32,
+  "after_vias": 29,
+  "before_um": 220955,
+  "after_um": 217435,
+  "cold": true,
+  "cam": {
+    "status": "consistent",
+    "balls": 0,
+    "pads_and_probes": 60,
+    "nets": 14,
+    "islands": 104,
+    "holes": 29,
+    "files": 13,
+    "measured": false,
+    "qualified": false
+  },
+  "screening": [
+    {
+      "name": "screen-1000-point",
+      "status": "screen_failed",
+      "temperature_rise_c": 143.5147184882704,
+      "plane_loop_mv": 0.39598355396279106,
+      "hotspot": [
+        [
+          10500,
+          20500
+        ],
+        1,
+        188.5147184882704
+      ],
+      "residual": 9.950301650338278e-11,
+      "balance_w": 1.734279386766957e-12
+    },
+    {
+      "name": "screen-1000-leads",
+      "status": "screen_failed",
+      "temperature_rise_c": 42.287787239850815,
+      "plane_loop_mv": 0.39598355396279106,
+      "hotspot": [
+        [
+          7500,
+          19500
+        ],
+        1,
+        87.28778723985081
+      ],
+      "residual": 8.845252386980619e-11,
+      "balance_w": -6.766809335090329e-13
+    },
+    {
+      "name": "screen-500-leads",
+      "status": "screen_failed",
+      "temperature_rise_c": 61.01515484696826,
+      "plane_loop_mv": 0.4081477515213588,
+      "hotspot": [
+        [
+          7250,
+          19250
+        ],
+        1,
+        106.01515484696826
+      ],
+      "residual": 8.874327630441301e-11,
+      "balance_w": -2.3805402094012607e-12
+    }
+  ],
+  "times": {
+    "carrier": {
+      "ms": 55.511,
+      "bytes": 84465,
+      "code": 0
+    },
+    "cold": {
+      "ms": 12.665,
+      "bytes": 73,
+      "code": 0
+    },
+    "raw-routes": {
+      "ms": 16.472,
+      "bytes": 56851,
+      "code": 0
+    },
+    "summary-query": {
+      "ms": 50.508,
+      "bytes": 1155,
+      "code": 0
+    },
+    "overspeed": {
+      "ms": 10.905,
+      "bytes": 142,
+      "code": 1
+    },
+    "wrong-logic": {
+      "ms": 11.226,
+      "bytes": 167,
+      "code": 1
+    },
+    "too-tight": {
+      "ms": 19.408,
+      "bytes": 152,
+      "code": 1
+    },
+    "overload": {
+      "ms": 51.956,
+      "bytes": 166,
+      "code": 1
+    },
+    "screen-1000-point": {
+      "ms": 82.278,
+      "bytes": 87755,
+      "code": 0
+    },
+    "screen-1000-leads": {
+      "ms": 86.93,
+      "bytes": 89278,
+      "code": 0
+    },
+    "screen-500-leads": {
+      "ms": 356.231,
+      "bytes": 89273,
+      "code": 0
+    },
+    "variant": {
+      "ms": 51.912,
+      "bytes": 84815,
+      "code": 0
+    }
+  },
+  "variant": "cf1c2a14f6d40f659bd64414914e3ad930252c76c4262dbbb316e3e6bdc62832",
+  "assumptions": [
+    "Common 3.3 V rail and reference. Independent logic pin groups, no isolation.",
+    "External controllers, driver logic levels, cable terminations, shunt contact resistance and system timing require review.",
+    "TCAN SOIC legacy HDI nominal height 1750um below 1760um upper package bound. Mechanical review required."
+  ],
+  "catalog_sha256": "0d86deca613129766fbb96f5e13972e4d564def28b0602c74d87a56a26883139",
+  "executable_sha256": "8ca9fa2c9fe2361c99f3ed13293be928f12de2f098cad895e1627e1a12830768"
+}

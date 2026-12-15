@@ -120,8 +120,8 @@ def suite():
     usb()
 
 
-def gate():
-    history.gate("0.32.0")
+def gate(version="0.32.0"):
+    history.gate(version)
     v = read(OUT/'validation.json')
     link = read(OUT/'link.json')
     usb = read(OUT/'usb.json')

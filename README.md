@@ -1,8 +1,19 @@
-# AI-EDA 0.32.0
+# AI-EDA 0.33.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.32.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.33.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.33 · 回流路径与电热联合复算
+
+[USB 换层候选](examples/acceptance/usb-return.json) 的引脚和 4 mm 支路上限与原输入一致。该路径按过孔间距和外介质厚度约束生成。背面局部接地铜必须覆盖内段并接到两端回流孔。[双总线输入](examples/acceptance/can485.json) 给定显式负载，超过温升限值时禁止输出该工况的制造文件。
+
+~~~powershell
+.\dist\aieda.exe hdi examples/acceptance/usb-return.json --out usb-return
+.\dist\aieda.exe hdi examples/acceptance/can485.json
+~~~
+
+第一条生成 15 网、42 个孔的研究候选，截面阻抗筛查覆盖不同轴向节距。第二条 14 网连通，60/50 mA 工况热筛查失败。两者均未取得量产或协议资格。详见[回流铜](docs/fold-033.md)、[双总线装配](docs/can485-033.md)、[电热模型和验证](docs/validation-033.md)。
 
 ## 0.32 · 从 USB 电气条件到差分走线
 

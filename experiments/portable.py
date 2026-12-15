@@ -73,6 +73,15 @@ def smoke(folder, version):
     trial = json.loads(run("hdi", json.dumps(request), "--out", "explore"))
     assert trial["ok"] and not trial["qualified"] and trial["electrical"]["current_limit"]=="unknown"
     assert (folder/"explore/manifest.json").is_file()
+    link = json.loads(run("hdi", "examples/acceptance/usb-return.json", "--out", "strict"))
+    assert link["ok"] and not link["qualified"] and link["link_metrics"]["full_trunk"]["failed_pair_corners"] == 0
+    bus = json.loads(run("hdi", "examples/acceptance/can485.json", "--out", "overload"))
+    assert bus["status"] == "screen_failed" and not bus["ok"] and not (folder/"overload").exists()
+    assert bus["coupled"]["status"] == "limit_exceeded"
+    design = json.loads((folder/"examples/acceptance/can485.json").read_bytes())
+    del design["screening"]
+    carrier = json.loads(run("hdi", json.dumps(design), "--out", "bus"))
+    assert carrier["ok"] and not carrier["qualified"] and (folder/"bus/manifest.json").exists()
     print("isolated runtime", version, result["selected"], v["status"], flush=True)
 
 
@@ -106,7 +115,7 @@ def package():
     for name in filter(None, tracked):
         p = ROOT / name
         if name.startswith("docs/") and not (
-            name.endswith(("-032.md", "-031.md", "-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
+            name.endswith(("-033.md", "-032.md", "-031.md", "-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
         ):
             continue
         if name.startswith("examples/") and not (
