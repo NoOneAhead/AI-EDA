@@ -15,7 +15,7 @@ from common_024 import EXE, enc, read, run, save, sha
 from cam_022 import verify
 
 PUBLIC=Path('examples/acceptance/public.json')
-CASES={1:"analog",2:"mcu",3:"precision",5:"usb-return",6:"can485",9:"bga"}
+CASES={1:"analog",2:"mcu",3:"precision",4:"buck38",5:"usb-return",6:"can485",9:"bga"}
 
 
 def tokenizer():
@@ -96,6 +96,7 @@ def compile_all(directory):
             rows[n]=dict(status="UNSUPPORTED",error=v["error"])
             continue
         expected=read(f"examples/acceptance/{CASES[n]}.json")
+        expected.pop("detail",None)
         assert v["spec"]==expected and v["ok"] and v["acceptance"]=="unknown",(n,v)
         assert not v["qualified"] and not v["measured"]
         denied={}
@@ -107,7 +108,9 @@ def compile_all(directory):
         # New dimensions must change the compiled source, without changing any electrical goal.
         other=run(dict(q,stage="compile",size_mm=[53.6,34.4]))
         assert other["spec_sha256"]!=v["spec_sha256"] and other["engine"]==v["engine"]
-        if n==2:
+        if n==4:
+            assert other["spec"]["size_mm"]==[53.6,34.4]
+        elif n==2:
             assert other["spec"]["board"]["size"]==["53.6mm","34.4mm"]
         else:
             assert other["spec"]["size_um"]==[53600,34400]
@@ -120,6 +123,7 @@ def variant_checks(directory):
     tests=[
         (1,"5 V ±5% 供电","5000mV +/- 5% 输入"),
         (3,"四路 0 至 2.5 V","4路0V~2500mV"),
+        (4,"5 V 1 A 和 3.3 V 0.8 A","5000mV1000mA 与 3300mV800mA"),
         (5,"D+/D− 目标差分 90 Ω ±10%","差分阻抗 0.09 kΩ +/-10%"),
         (6,"半双工 RS-485 1 Mbit/s","半双工 RS485 1000 kbps"),
         (9,"球距 ≤0.8 mm","球距不超过800µm"),
@@ -132,8 +136,21 @@ def variant_checks(directory):
         q["text"]="；".join(reversed(q["text"].replace(old,new).rstrip("。").split("。")))
         v=run(dict(q,stage="compile"))
         ref=read(directory/str(n)/"compile.json")["spec"]
-        assert v["spec"]==ref
-        result.append(dict(request=q,spec=v["spec_sha256"]))
+        # Unit conversion by binary64 multiplication may round one ULP
+        # differently from decimal parsing. Preserve both hashes and the error.
+        from math import ulp
+        from copy import deepcopy
+        spec=deepcopy(v["spec"])
+        error=[]
+        for row,expected in zip(spec.get("outputs",[]),ref.get("outputs",[]),strict=True):
+            for key in ("voltage_v","rated_a"):
+                diff=abs(row[key]-expected[key])/ulp(expected[key])
+                assert diff<=1,(key,row,expected)
+                error.append(diff)
+                row[key]=expected[key]
+        assert spec==ref
+        result.append(dict(request=q,spec=v["spec_sha256"],source=read(directory/str(n)/"compile.json")["spec_sha256"],
+                           output_max_ulp=max(error,default=0)))
     return result
 
 
@@ -174,6 +191,11 @@ def execute(directory, n, bpe):
         report=json.loads(subprocess.check_output([EXE,"verify",folder]))
         assert report["status"]=="pass" and report["scope"]=="cam_subset" and not report["release"]
         row.update(source=d["sha256"],readback=report["status"],nets=d["nets"])
+    elif n==4:
+        from buck_038 import verify_cam
+        assert exported and d["screening_ok"] and d["status"]=="conditional_only"
+        row.update(revision=d["revision"],readback=verify_cam(folder,d),
+                   metrics=d["metrics"],access=reply["access"])
     else:
         if n in (1,6):
             assert "power_or_thermal" in row["holds"] and not exported

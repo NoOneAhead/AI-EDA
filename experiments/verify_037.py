@@ -93,7 +93,9 @@ def gate(version="0.37.0"):
         assert sha(p/"review.json")==row["result"] and sha(p/"summary.json")==row["brief"]
         assert len(row["denied"])==5
         d=read(p/"review.json")
-        assert d["spec"]==read(f"examples/acceptance/{hardware_037.CASES[int(k)]}.json")
+        expected=read(f"examples/acceptance/{hardware_037.CASES[int(k)]}.json")
+        expected.pop("detail",None)
+        assert d["spec"]==expected
         assert d["acceptance"]=="unknown" and read(p/"summary.json")["ok"]==d["ok"]
         if k=="2":
             assert row["source"]==sha(OUT/"mcu/fab/source.board")

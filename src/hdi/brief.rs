@@ -2,6 +2,7 @@
 //! preserve unknowns and route all optional artwork through the common gate.
 use super::*;
 mod clauses;
+mod power;
 #[cfg(test)]
 mod tests;
 mod units;
@@ -70,6 +71,9 @@ fn compile(r: &Brief) -> Res<(Value, Value, Value)> {
         return Err("E_RANGE board size".into());
     }
     let p: Value = serde_json::from_str(POLICY).map_err(|e| e.to_string())?;
+    if r.text.contains("降压") {
+        return power::compile(r, &p);
+    }
     if r.text.contains("MCU") && !r.text.contains('球') {
         if r.baud.is_some() || r.can_ma.is_some() || r.rs485_ma.is_some() || r.portfolio.is_some() {
             return Err("E_CONFLICT MCU options".into());
@@ -206,6 +210,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         spec["detail"] = json!(true);
         let d = match spec["op"].as_str() {
             Some("mcu_brief") => crate::design::mcu_brief::run(&spec, out),
+            Some("buck_layout") => buck::run(&spec, out),
             Some("usb_uart") => usb::run(&spec, None),
             Some("can485_design") => can485::run(&spec, None),
             Some("bga_controller") => bga::run(&spec, None),
@@ -233,7 +238,22 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
                 ans[k] = v.clone()
             }
         }
-        if stage == "review" && d["status"] == "no_candidate" {
+        if spec["op"] == "buck_layout" {
+            let pass = d["ok"] == true && d["screening_ok"] == true;
+            ans["ok"] = json!(pass);
+            ans["metrics"] = d["metrics"].clone();
+            ans["power"] = d["audit"]["summary"].clone();
+            ans["revision"] = d["revision"].clone();
+            if stage == "review" {
+                ans["artifact"] = json!({"status":if !pass {"blocked"}else if d["review_cam"]==true {"review_export"}else{"ready"},"format":"copper","revision":d["revision"]});
+                ans["holds"] = if pass {
+                    json!([])
+                } else {
+                    json!(["conditional_power_screen"])
+                };
+                ans["access"] = json!({"status":"connector_only"});
+            }
+        } else if stage == "review" && d["status"] == "no_candidate" {
             ans["holds"] = json!(["no_candidate"]);
             ans["artifact"] = json!({"status":"blocked"});
         } else if stage == "review" && spec["op"] == "mcu_brief" {

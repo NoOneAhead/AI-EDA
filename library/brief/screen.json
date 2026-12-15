@@ -57,5 +57,9 @@
     "pitch_um": 500,
     "spread_over_leads": true,
     "coupled": true
+  },
+  "buck": {
+    "variants": 8,
+    "max_rise_k": 30
   }
 }
