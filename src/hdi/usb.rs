@@ -20,6 +20,13 @@ struct Request {
     detail: bool,
     #[serde(default)]
     vdd_plane: bool,
+    launch: Option<Launch>,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Launch {
+    via_pitch_um: i32,
+    outer_um: i32,
 }
 #[derive(Deserialize)]
 struct Sink {
@@ -270,6 +277,15 @@ fn build(q: &Request, book: &Book) -> Res<(Assembly, Value, Value)> {
         "copper":[18,18,18,18],"dielectric":[80,568,80],"planes":{"2":"GND"},"ground":"GND",
         "strategy":"center","budget":q.budget,"overhang":{"J1":["top",250]},"rules":{"distance":limits},
         "through_um":[340,300,600],"min_finished_um":250,"coupled":[pair]});
+    if let Some(launch) = &q.launch {
+        // The connector contract fixes total thickness. Keep all four copper
+        // foils and the original bill of materials when comparing stack options.
+        let h = launch.outer_um;
+        let core = 800 - 4 * 18 - 2 * h;
+        deck["dielectric"] = json!([h, core, h]);
+        deck["coupled"][0]["transitions"] = json!(2);
+        deck["coupled"][0]["via_pitch_um"] = json!(launch.via_pitch_um);
+    }
     if q.vdd_plane {
         deck["planes"]["3"] = json!("VDD");
     }
@@ -360,6 +376,15 @@ pub(super) fn run(input: &Value, out: Option<&Path>) -> V {
             && q.size_um.iter().all(|x| (2000..=250000).contains(x)),
         "USB inputs",
     )?;
+    if let Some(launch) = &q.launch {
+        require(
+            input["link"]["full_trunk"] == true
+                && (q.pitch_um..=5000).contains(&launch.via_pitch_um)
+                && between(launch.via_pitch_um)
+                && (40..=344).contains(&launch.outer_um),
+            "USB launch requires full trunk screening and valid geometry",
+        )?;
+    }
     let book = Book::read("usb_parts", "UsbParts/1")?;
     let (a, mut job, electrical) = build(&q, &book)?;
     let lib = library()?;
@@ -472,6 +497,32 @@ mod tests {
         q["stage"] = json!("netlist");
         q["detail"] = json!(true);
         q
+    }
+    #[test]
+    fn optional_launch_keeps_contacts_and_board_thickness() {
+        let mut q = sample();
+        let baseline = run(&q, None).unwrap();
+        q["launch"] = json!({"outer_um":75,"via_pitch_um":1000});
+        assert!(run(&q, None).is_err());
+        q["link"]["full_trunk"] = json!(true);
+        let v = run(&q, None).unwrap();
+        assert_eq!(baseline["nets"], v["nets"]);
+        assert_eq!(baseline["board"]["parts"], v["board"]["parts"]);
+        assert_eq!(
+            baseline["board"]["coupled"][0]["pins"],
+            v["board"]["coupled"][0]["pins"]
+        );
+        assert_eq!(v["board"]["dielectric"], json!([75, 578, 75]));
+        for (k, n) in [
+            ("outer_um", 345),
+            ("outer_um", 39),
+            ("via_pitch_um", 1001),
+            ("via_pitch_um", 150),
+        ] {
+            let mut bad = q.clone();
+            bad["launch"][k] = json!(n);
+            assert!(run(&bad, None).is_err());
+        }
     }
     #[test]
     fn pin_completeness_and_limits() {

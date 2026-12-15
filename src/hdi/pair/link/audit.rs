@@ -1,4 +1,5 @@
 use super::*;
+mod trunk;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -17,6 +18,8 @@ struct Spec {
     max_ohm: f64,
     max_delay_ps: f64,
     max_skew_ps: f64,
+    #[serde(default)]
+    full_trunk: bool,
 }
 
 struct LayerSpan {
@@ -160,6 +163,12 @@ pub(crate) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
     let mut max_delay = 0.0_f64;
     let mut max_skew = 0.0_f64;
     let mut failed_corners = 0;
+    let mut trunk_count = 0;
+    let mut trunk_min = f64::INFINITY;
+    let mut trunk_max = 0.0_f64;
+    let mut trunk_delay = 0.0_f64;
+    let mut trunk_skew = 0.0_f64;
+    let mut trunk_failed = 0;
     for c in &b.d.coupled {
         let run = |j: usize| {
             runs.iter()
@@ -182,6 +191,14 @@ pub(crate) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
         let geometry = check(b, c, rails, runs)?;
         let transitions = return_vias(b, c, rails, runs)?;
         let spans = spans(b, c, rails)?;
+        let full = if spec.full_trunk {
+            let v = trunk::Trunk::extract(b, c, rails, runs)?;
+            trunk_count += v.cost() * spec.corners.len();
+            require(trunk_count <= 256, "trunk section budget")?;
+            Some(v)
+        } else {
+            None
+        };
         let mut corners = vec![];
         for (i, x) in spec.corners.iter().enumerate() {
             let mut delay = rails.map(|r| {
@@ -199,6 +216,7 @@ pub(crate) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
             });
             let mut sections = vec![];
             let mut failures = Set::new();
+            let via_delay = delay;
             if !blocked.is_empty() {
                 failures.insert("stub_reference");
             }
@@ -226,19 +244,42 @@ pub(crate) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
             if delay[0].max(delay[1]) > spec.max_delay_ps {
                 failures.insert("delay_ps");
             }
+            let mut full_row = Value::Null;
+            if let Some(v) = &full {
+                full_row = v.assess(b, x, &mut cache, via_delay, &spec)?;
+                let [lo, hi] = parse::<[f64; 2]>(&full_row["diff_range_ohm"])?;
+                trunk_min = trunk_min.min(lo);
+                trunk_max = trunk_max.max(hi);
+                let [a, z] = parse::<[f64; 2]>(&full_row["delay_ps"])?;
+                trunk_delay = trunk_delay.max(a.max(z));
+                trunk_skew = trunk_skew.max((a - z).abs());
+                if full_row["ok"] != true {
+                    trunk_failed += 1;
+                    failures.insert("full_trunk");
+                }
+            }
             pass &= failures.is_empty();
             max_skew = max_skew.max(skew);
             max_delay = max_delay.max(delay[0].max(delay[1]));
             failed_corners += usize::from(!failures.is_empty());
             corners.push(json!({"index":i,"ok":failures.is_empty(),"failures":failures,"delay_ps":delay,"skew_ps":skew,"sections":sections}));
+            if spec.full_trunk {
+                corners.last_mut().unwrap()["full_trunk"] = full_row;
+            }
         }
         pairs.push(json!({"nets":c.nets,"endpoints":c.pins,"geometry":geometry,"reference_net":b.d.ground,
             "intervening_planes":blocked,"transitions":transitions,"stub_returns":tap::returns(b,c,runs,[&p,&n])?,"stub_um":[p.stub_um,n.stub_um],"stubs":[p.stubs,n.stubs],"corners":corners}));
     }
-    Ok(
-        json!({"ok":pass,"status":if pass {"pass"}else{"fail"},"levels":{"geometry":0,"impedance":3,"delay":1},"model_error_bound":null,"conditions":q,"pairs":pairs,
+    let mut result = json!({"ok":pass,"status":if pass {"pass"}else{"fail"},"levels":{"geometry":0,"impedance":3,"delay":1},"model_error_bound":null,"conditions":q,"pairs":pairs,
         "metrics":{"diff_range_ohm":[min_ohm,max_ohm],"max_delay_ps":max_delay,"max_skew_ps":max_skew,"failed_pair_corners":failed_corners},"board_key":b.key,"routes_sha256":hash(&json!(runs).to_string()),
         "protocol":false,"measured":false,"qualified":false,
-        "scope":"2D quasi-TEM impedance on parallel spans. Trunk delay estimate uses odd, isolated and homogeneous barrel flight times. No launch, stub loading, discontinuity, intervening signal copper, connector model, compliance or eye simulation."}),
-    )
+        "scope":"2D quasi-TEM impedance on parallel spans. Trunk delay estimate uses odd, isolated and homogeneous barrel flight times. No launch, stub loading, discontinuity, intervening signal copper, connector model, compliance or eye simulation."});
+    if spec.full_trunk {
+        result["metrics"]["full_trunk"] = json!({"diff_range_ohm":[trunk_min,trunk_max],"max_delay_ps":trunk_delay,"max_skew_ps":trunk_skew,
+ "failed_pair_corners":trunk_failed,"section_count":trunk_count});
+        result["scope"] = json!(
+            "Legacy pitch plus full trunk screening. Actual axial overlaps use nearest parallel pitch. Other pieces use twice isolated Z0. Local ground requires overlapping copper and two returns. Excluded via launches, turns, finite edges, branch loading, adjacent copper and pad capacitance are uncalibrated. No compliance claim."
+        );
+    }
+    Ok(result)
 }

@@ -1,4 +1,5 @@
 use super::*;
+mod fold;
 
 // Project each extra terminal onto an existing trunk vertex or orthogonal
 // stroke. Split the stroke at the tap so readback can recover the exact tree.
@@ -265,6 +266,13 @@ impl Frame<'_> {
 
 fn solve(b: &Board, c: &Pair, base: &[Run], budget: usize, spent: &mut usize) -> Res<Vec<Run>> {
     let path = Ribbon::from(c, b)?;
+    if c.transitions == Some(2)
+        && c.max_stub_um.is_some()
+        && c.via_pitch_um.is_some()
+        && let Ok(routes) = fold::solve(b, c, Ribbon::from(c, b)?, base, budget, spent)
+    {
+        return Ok(routes);
+    }
     let ends = c.ends(b)?;
     let change = c
         .transitions
