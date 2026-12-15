@@ -3,6 +3,7 @@ use std::{
     cmp::Reverse,
     collections::{BinaryHeap, HashMap},
 };
+mod flow;
 mod guided;
 mod place;
 type Node = (Pt, usize);
@@ -439,7 +440,14 @@ struct Solution {
     open: Vec<String>,
     us: u128,
 }
-fn solve(b: &Board, seed: &[Run], dirty: &Set<String>) -> Res<Solution> {
+// Explicit v22 replay and controlled comparisons of its local repair gate.
+fn legacy(
+    b: &Board,
+    seed: &[Run],
+    dirty: &Set<String>,
+    max_open: usize,
+    repair_ceiling: usize,
+) -> Res<Solution> {
     let clock = Instant::now();
     let mut stats = Stats::default();
     let mut order: Vec<_> = b.nets.keys().cloned().collect();
@@ -509,8 +517,8 @@ fn solve(b: &Board, seed: &[Run], dirty: &Set<String>) -> Res<Solution> {
     }
     // Transactional local rip-up. Recheck the entire candidate, including retained copper.
     let mut open = b.verify(&runs)?;
-    if !open.is_empty() && open.len() <= 12 {
-        for k in open.clone() {
+    if !open.is_empty() && open.len() <= max_open {
+        'repair: for k in open.clone() {
             if !open.contains(&k) || b.d.locked.contains(&k) {
                 continue;
             }
@@ -531,6 +539,11 @@ fn solve(b: &Board, seed: &[Run], dirty: &Set<String>) -> Res<Solution> {
                     .collect();
                 let mut alt = build(b, &other, &fans)?;
                 for net in removed {
+                    // A bounded comparison reserves one full probe search.
+                    // Interrupting here discards only this unverified trial.
+                    if repair_ceiling.saturating_sub(stats.expanded) <= b.d.budget {
+                        break 'repair;
+                    }
                     if let Ok(r) = one(&mut alt, &net, &mut stats, &fans) {
                         other.push(r)
                     } else {
@@ -599,25 +612,15 @@ pub(super) fn execute(q: &Value, b: Board, lib: &Value, out: Option<&Path>) -> V
         "solver",
     )?;
     let engine = |b: &Board, r: &[Run], d: &Set<String>| {
-        // When vertical resources are scarce a contiguous rectilinear pin field
-        // favours the fine lattice. Dispatch before searching, never solve both.
-        let dense = || {
-            if b.n() > 4
-                || b.d.probes.len() != b.nets.len()
-                || b.d.parts.len() != 1
-                || (b.d.budget != 0 && b.d.budget < 16000)
-                || q.get("board_limit").is_some()
-                || !b.d.coupled.is_empty()
-                || !b.pins.iter().all(|p| p.array && !p.net.is_empty())
-            {
-                return false;
-            }
-            let x = b.pins.iter().map(|p| p.at.0).collect::<Set<_>>();
-            let y = b.pins.iter().map(|p| p.at.1).collect::<Set<_>>();
-            x.len() * y.len() == b.pins.len() && x.len().min(y.len()) > 2 * b.n()
-        };
-        if mode == "v22" || (mode == "adaptive" && dense()) {
-            solve(b, r, d)
+        if mode == "adaptive"
+            && r.is_empty()
+            && let Some(v) = flow::solve(b, q["board_limit"].as_u64().map(|v| v as usize))
+        {
+            return v;
+        }
+        // Preserve the original single-net engine only for explicit replay.
+        if mode == "v22" {
+            legacy(b, r, d, 12, usize::MAX)
         } else {
             guided::solve(
                 b,

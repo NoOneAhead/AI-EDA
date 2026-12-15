@@ -105,14 +105,14 @@ def inspect(board, runs):
     for r in runs:
         k = r["net"]
         assert k in terminals and k not in arcs
-        pos, l = r["probe"]
-        assert l in (1, len(board["copper"]))
+        pos, layer = r["probe"]
+        assert layer in (1, len(board["copper"]))
         assert all(Point(pos).distance(package) >= 500 for package in packages)
         probes.append(pos)
-        arcs[k] = add(k, Point(pos), 250, [l])
-        for a, b, l in r["lines"]:
+        arcs[k] = add(k, Point(pos), 250, [layer])
+        for a, b, layer in r["lines"]:
             assert a != b
-            add(k, LineString([a, b]), board["line"] / 2, [l])
+            add(k, LineString([a, b]), board["line"] / 2, [layer])
         for v in r["vias"]:
             assert v["first"] < v["last"] and not v["nfp"]
             add(k, Point(v["at"]), v["land"] / 2, range(v["first"], v["last"] + 1))
