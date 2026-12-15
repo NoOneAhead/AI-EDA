@@ -53,6 +53,19 @@ def smoke(folder, version):
     })))
     assert audit["rows"][0]["parameters"] == "PASS"
     assert audit["rows"][0]["ratings"] == "UNKNOWN"
+    carrier = json.loads(run("hdi","examples/acceptance/mcu.json","--out","carrier"))
+    assert carrier["ok"] and carrier["erc"] == "pass" and not carrier["qualified"]
+    assert json.loads(run("verify","carrier"))["status"] == "pass"
+    extra = json.loads(run("hdi", json.dumps({
+        "op":"qualify_parts", "coverage":True, "detail":True,
+        "items":[{"id":"D","mpn":"SMBJ26A","geometry":"chip(4.4mm,2.3mm,2.4mm,5.8mm,4mm)"}]
+    })))
+    assert extra["rows"][0]["geometry"] == "PASS"
+    assert extra["rows"][0]["ratings"] == "UNKNOWN"
+    request = json.loads((folder/"examples/acceptance/brief.json").read_bytes())
+    request["feedback"] = {"temp_c":30, "plating_um":20}
+    rc=json.loads(run("hdi",json.dumps(request)))
+    assert rc["ok"] and rc["selected"]["feedback"]["ok"] and not rc["measured"]
     print("isolated runtime", version, result["selected"], v["status"], flush=True)
 
 
@@ -86,7 +99,7 @@ def package():
     for name in filter(None, tracked):
         p = ROOT / name
         if name.startswith("docs/") and not (
-            name.endswith(("-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
+            name.endswith(("-031.md", "-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
         ):
             continue
         if name.startswith("examples/") and not (

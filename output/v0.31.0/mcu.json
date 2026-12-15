@@ -1,0 +1,142 @@
+{
+  "scope": "public MCU engineering probe",
+  "qualified": false,
+  "measured": false,
+  "input_sha256": "10a10d12c538379c30bb09446857904620dfff661ffba63d8d85569d5186c1b7",
+  "exe_sha256": "8f98ee955c2da1f39055332f4e1ed7410d6838678a2e197d501e8a6ec49e14ab",
+  "legacy_layout": "E_AUTO C5 no legal placement in area with current constraints ",
+  "legacy_failed": {
+    "rise_s:I2C1_SCL": 4.778772e-07,
+    "rise_s:I2C1_SDA": 4.778772e-07
+  },
+  "units": [
+    "I2C1",
+    "SWD",
+    "USART1",
+    "USART2"
+  ],
+  "pull_ohm": 2200.0,
+  "worst_rise_ns": 225.92350149364398,
+  "board_sha256": "4624492ebad2266dd4d025d3cf474d15622140828ee964d5cd944f37a06f0845",
+  "selected": {
+    "assignment": 1,
+    "corners": 2,
+    "length_um": 265641,
+    "strategy": "placement=graph",
+    "vias": 38
+  },
+  "trials": [
+    {
+      "assignment": 0,
+      "length_um": 288652,
+      "strategy": "placement=graph",
+      "vias": 40
+    },
+    {
+      "assignment": 0,
+      "length_um": 293190,
+      "strategy": "cluster=bypass placement=graph",
+      "vias": 40
+    },
+    {
+      "assignment": 0,
+      "length_um": 298630,
+      "strategy": "cluster=bypass",
+      "vias": 40
+    },
+    {
+      "assignment": 1,
+      "corners": 2,
+      "length_um": 265641,
+      "strategy": "placement=graph",
+      "vias": 38
+    },
+    {
+      "assignment": 1,
+      "error": "E_CONFLICT corner=1 drop_v=0.0019050603305291753 rise_k=30.201213050751853",
+      "length_um": 277640,
+      "strategy": "cluster=bypass placement=graph",
+      "vias": 37
+    },
+    {
+      "assignment": 1,
+      "length_um": 327791,
+      "strategy": "cluster=bypass",
+      "vias": 49
+    }
+  ],
+  "erc": "pass",
+  "routed": "pass",
+  "cam": "pass",
+  "process": {
+    "status": "review_required",
+    "dft": {
+      "accessible": 3,
+      "coverage_ppm": 1000000,
+      "electrical_coverage": null,
+      "functional": null,
+      "network_count": 18,
+      "new_pad_bbox_um2": 0,
+      "point_count": 3,
+      "required": 3,
+      "structural": null
+    },
+    "dfm": {
+      "checks": 18704,
+      "counts": {
+        "unknown": 2
+      },
+      "worst_um": [
+        "gap",
+        0
+      ]
+    },
+    "dfa": {
+      "checks": 464,
+      "counts": {
+        "unknown": 7,
+        "warning": 1
+      },
+      "worst_um": [
+        "body_edge",
+        10
+      ]
+    },
+    "error": null
+  },
+  "electrical": "unknown",
+  "unknown": [
+    "LED R6 forward voltage",
+    "external logic levels",
+    "U2 STM32F103C8T6 behavior",
+    "S1 B3U-1000P behavior",
+    "Y1 ABM7-8.000MHZ-18 behavior",
+    "S2 B3U-1000P behavior",
+    "D1 LED operating curve",
+    "effective capacitance, thermal and external loads beyond declared scenario"
+  ],
+  "assumed_core_ma": 10,
+  "corners": [
+    {
+      "ambient_c": 0.0,
+      "vin_v": 4.75,
+      "drop_v": 0.000941698850278658,
+      "rise_k": 17.26396916377724,
+      "vcc_lower_v": 3.249558301149721
+    },
+    {
+      "ambient_c": 45.0,
+      "vin_v": 5.25,
+      "drop_v": 0.0011274451196842787,
+      "rise_k": 22.65815907163777,
+      "vcc_lower_v": 3.2493725548803156
+    }
+  ],
+  "missing": [
+    "crystal startup/drive",
+    "effective biased capacitance",
+    "silicon current and timing",
+    "process stackup and assembly approval"
+  ],
+  "total_s": 11.716
+}

@@ -1,0 +1,105 @@
+"""One integration owner. Validate the output of the same locked Windows build."""
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+from acceptance_029 import frozen
+from common_024 import EXE, read, save, sha
+
+WORK=Path('build/s31')
+OUT=WORK/'results'
+REPLAY=WORK/'replay'
+ROOT=Path(__file__).resolve().parents[1]
+
+
+def suite():
+    env=dict(os.environ,CHECK29=str(REPLAY),CHECK31=str(OUT),ENDPOINTS30_OUT=str(OUT),
+             COPPER31_OUT=str(OUT/'rc.json'),AIEDA_EXE=str(EXE))
+    OUT.mkdir(parents=True,exist_ok=True)
+    REPLAY.mkdir(parents=True,exist_ok=True)
+    def script(name,*args):
+        print(name,flush=True)
+        subprocess.run([sys.executable,'-B','experiments/'+name+'.py',*args],check=True,env=env)
+    script("copper_031")
+    script("mcu_031","--exe",EXE,"--out",OUT/"mcu")
+    script("evidence_031","--system","--out",OUT/"evidence")
+    script("integrate_031")
+    script("brief_030")
+    script("endpoints_030")
+    script("feedback_030","--exe",EXE,"--baseline",env.get("AIEDA_029","build/s29/ship.exe"),"--out",OUT/"feedback.json")
+    script("acceptance_029","inject","new")
+    script("session_029","new")
+    script("transfer_029")
+    script("history_029")
+    script("holdout_v1","check")
+    script("holdout_v1","self-test")
+    for_test=[Path("output/v0.5.0")/name for name in ("stm32","stm32-4","f405","coupon6","coupon8")]
+    with (WORK/'cam-legacy.log').open('wb') as stream:
+        subprocess.run([sys.executable,'experiments/verify_050.py',*for_test],stdout=stream,check=True,env=env)
+
+
+def gate():
+    frozen()
+    assert subprocess.check_output([EXE,"-V"]).strip()==b"aieda 0.31.0"
+    engine=sha(EXE)
+    checks={}
+    for name in ('test','release'):
+        log=(WORK/(name+'.log')).read_text("utf8")
+        totals=re.findall(r"test result: ok\. (\d+) passed; 0 failed; (\d+) ignored;",log)
+        assert len(totals)==1+len(list(Path("tests").glob("*.rs"))) and "FAILED" not in log
+        checks[name]={'passed':sum(int(a) for a,b in totals),'ignored':sum(int(b) for a,b in totals)}
+    assert checks['test']==checks['release']
+    raw={}
+    def get(name):
+        p=WORK/name
+        raw[name]=sha(p)
+        v=read(p)
+        assert all(s["engine"]==engine for s in (v if isinstance(v,list) else [v]))
+        return v
+    report=get("results/integration.json")
+    assert report['carrier']['summary']['sha256']==sha(OUT/'mcu/fab/source.board')
+    assert report['carrier']['cam']['connectivity']=='pass'
+    assert sha(EXE)==read(OUT/'mcu/summary.json')['exe_sha256']==read(OUT/'rc.json')['executable_sha256']
+    assert report['request']==sha('examples/acceptance/public.json')
+    art=read(WORK/'cam-legacy.log')['results']
+    assert len(art)==5 and all(s['connectivity']=='pass' for s in art.values())
+    fixed=get("results/endpoints.json")
+    placements=get("results/feedback.json")
+    assert len(fixed['cases'])==11 and len(placements['cases'])==10
+    assert all(r["history"]["current"]==r["history"]["baseline"] for r in placements["cases"])
+    earlier=read('output/v0.30.0/endpoints.json')
+    for a,b in zip(earlier['cases'],fixed['cases'],strict=True):
+        for k in ('key','connected','length_um','via','open','expanded'):
+            assert a['endpoints'][k]==b['endpoints'][k]
+    assert len(get('replay/brief.json')['cases'])==3
+    history=get('replay/history.json')
+    assert history['replay']==read('output/v0.29.0/history.json')['replay'] and not history['cases']['failures']
+    stress=get('replay/new.json')
+    assert len(stress['cases'])==70
+    for a,b in zip(stress['cases'],read('output/v0.29.0/new.json')['cases'],strict=True):
+        assert a['ok'] and a['input']==b['input'] and a['routes']==b['routes']
+    extra=get('replay/transfer.json')['cases']
+    assert len(extra)==8 and all(x["candidate"]["ok"] for x in extra)
+    mcp=get("replay/mcp-new.json")
+    assert len(mcp)==2 and all(x["retained"]+1==x["nets"] for x in mcp)
+    for name in ('mcu/summary.json','mcu/fab/manifest.json','rc.json','evidence/summary.json'):
+        raw["results/"+name]=sha(OUT/name)
+    for branch in ('original','alternative'):
+        for key in ('candidate','readback'):
+            assert report[branch][key]==sha(OUT/'evidence'/branch/(key+'.json'))
+        assert read(OUT/'evidence/summary.json')[branch]['cam']['status']=='PASS'
+    summary=dict(engine=engine,checks=checks,cases=history['cases'],samples=history['replay']['samples'],
+        stress={k:stress[k] for k in ('1200','20000')},mcp=mcp,legacy_cam=sorted(art),
+        files=raw,blind=None,manufactured=None,physical_measurements=None)
+    save(OUT/'validation.json',summary)
+    print(checks,summary['stress'],engine)
+
+
+if __name__=="__main__":
+    if not __debug__ or ROOT!=Path.cwd() or sys.argv[1:] not in (['all'],['gate']):
+        raise SystemExit("python experiments/verify_031.py all|gate")
+    if sys.argv[1]=='all':
+        suite()
+    gate()

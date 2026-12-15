@@ -1,8 +1,21 @@
-# AI-EDA 0.30.0
+# AI-EDA 0.31.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.30.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.31.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.31 · 按中文需求生成 MCU 接口板
+
+编辑 [mcu.json](examples/acceptance/mcu.json) 中的需求文字和工作假设。以下命令从本地能力库选型，枚举外设引脚组合，选择 I²C 上拉，执行真实布局布线、带载电热复核并导出候选。当前仅覆盖限定语法和已有能力档案。
+
+```powershell
+.\dist\aieda.exe hdi examples/acceptance/mcu.json --out mcu-candidate
+.\dist\aieda.exe verify mcu-candidate
+```
+
+[公开四层 MCU 验证](docs/mcu-031.md) · [铜阻反馈](docs/copper-031.md) · [补充器件证据](docs/evidence-031.md) · [输入规则与集成回归](docs/validation-031.md)
+
+示例的 MCU 电流为假设值 10 mA，改成 50 mA 后 6 个方案均超过温升限制。程序保留失败信息，不导出违规候选。制造、电子行为及完整工程均需进一步审查。
 
 ## 0.30 · 从中文约束搜索无源电路
 

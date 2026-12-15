@@ -149,11 +149,21 @@ def check(root, key=None, *, supplied=None):
     assert len(labels) == (len(pads_to_check) if supplied else 22 if distribution else 56 if analog else 8 if coupon else 362 if high else 165)
     vias = 0
     art = json.loads((root / "routes.json").read_bytes())
+    # Optional explicit rules from a separately validated input contract.
+    # Historical fixed decks and defaults keep their original dimensions.
+    rules = supplied.get("signal_and_gap_um") if supplied else None
+    if rules is not None:
+        assert not coupon and not distribution and len(rules) == 2
+        assert all(type(v) is int and v > 0 for v in rules)
     for net, route in art["routes"].items():
+        if rules is not None:
+            assert route["gap_um"] == rules[1]
         for item, width in zip(route["segments"], route["widths_um"], strict=True):
             min_width = 250 if net in ("VIN", "V33", "GND", "VEXT", "VBUS", "VC1", "VC2") and not coupon else 200
             if supplied and net in supplied["rail_nets"]:
                 min_width = supplied["power_width_um"]
+            elif rules is not None:
+                min_width = rules[0]
             if distribution:
                 min_width = 200 if net=="GND" else 250
                 if net=="BUS" and key=="distribution-best":
@@ -247,7 +257,7 @@ def check(root, key=None, *, supplied=None):
                 d = shapes[i].distance(shapes[j]) - radii[i] - radii[j]
                 if d <= 1e-7:
                     join(i, j)
-                elif d < (250 if coupon and layer == n-2 else 200) - 1e-7:
+                elif d < (rules[1] if rules else 250 if coupon and layer == n-2 else 200) - 1e-7:
                     nearby.append((i, j))
     for x, y, _ in holes:
         for layer in range(2, n+1):
