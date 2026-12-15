@@ -1,0 +1,135 @@
+"""Reproducible headless Windows kit. Package tracked runtime data only."""
+
+from pathlib import Path
+from zipfile import ZipFile
+import json
+import os
+import struct
+import subprocess
+import tempfile
+import tomllib
+
+from pack_021 import ROOT, archive, sha
+
+
+def smoke(folder, version):
+    exe = folder / "dist/aieda.exe"
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if not k.startswith(("PYTHON", "AIEDA", "CARGO"))
+    }
+    env["PATH"] = str(Path(env["SYSTEMROOT"]) / "System32")
+
+    def run(*args):
+        return subprocess.check_output([exe, *args], cwd=folder, env=env, timeout=180)
+
+    assert run("-V").decode().strip() == "aieda " + version
+    assert json.loads(run("component", '{"op":"audit"}'))["sha256"] == sha(
+        (folder / "library/components/index.sqlite").read_bytes()
+    )
+    baseline = json.loads(run("hdi", "examples/repair28/qualify.json"))
+    assert baseline["ok"] and baseline["summary"]["status"] != "PASS"
+    for example in ("filter", "stm32", "stm32-4", "f405"):
+        r = json.loads(run("eval", f"examples/{example}.board"))
+        assert r["checks"] == "connectivity+geometry", r
+    result = json.loads(
+        run("hdi", "examples/acceptance/passive.json", "--out", "verified")
+    )
+    assert result["ok"] and result["erc"] == "pass" and not result["qualified"]
+    cam = folder / "verified"
+    assert all(
+        (cam / f).is_file()
+        for f in ("board.svg", "source.board", "schematic.svg", "manifest.json")
+    )
+    v = json.loads(run("verify", "verified"))
+    assert v["status"] == result["export"]["readback"]
+    print("isolated runtime", version, result["selected"], v["status"], flush=True)
+
+
+def package():
+    version = tomllib.loads((ROOT / "Cargo.toml").read_text("utf8"))["package"][
+        "version"
+    ]
+    pe = Path(os.environ.get("AIEDA_PACKAGE_EXE", ROOT / "target/release/aieda.exe"))
+    binary = pe.read_bytes()
+    (offset,) = struct.unpack_from("<I", binary, 60)
+    assert binary[:2] == b"MZ" and binary[offset : offset + 6] == b"PE\0\0\x64\x86"
+    data = {"dist/aieda.exe": binary}
+    tracked = (
+        subprocess.check_output(
+            [
+                "git",
+                "ls-files",
+                "-z",
+                "--",
+                "library",
+                "docs",
+                "examples",
+                "README.md",
+                "CHANGELOG.md",
+            ],
+            cwd=ROOT,
+        )
+        .decode()
+        .split("\0")
+    )
+    for name in filter(None, tracked):
+        p = ROOT / name
+        if name.startswith("docs/") and not (
+            name.endswith(("-029.md", "-028.md")) or name == "docs/acceptance-v1.md"
+        ):
+            continue
+        if name.startswith("examples/") and not (
+            name.startswith(("examples/acceptance/", "examples/repair28/"))
+            or (p.parent == ROOT / "examples" and p.suffix in (".board", ".circuit"))
+        ):
+            continue
+        assert not p.is_symlink() and p.resolve().is_relative_to(ROOT)
+        assert p.suffix in (
+            ".md",
+            ".json",
+            ".txt",
+            ".circuit",
+            ".sqlite",
+            ".sha256",
+            ".a3lib",
+            ".svg",
+            ".board",
+        ), name
+        data[name] = p.read_bytes()
+    dest = ROOT / "dist" / f"AI-EDA-v{version}-windows-x64.zip"
+    dest.parent.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest.parent) as td:
+        tmp = Path(td)
+        z = tmp / dest.name
+        archive(z, data)
+        archive(tmp / "again.zip", data)
+        assert z.read_bytes() == (tmp / "again.zip").read_bytes()
+        with ZipFile(z) as bundle:
+            assert bundle.testzip() is None and sorted(data) == sorted(
+                bundle.namelist()
+            )
+            assert all(bundle.read(n) == b for n, b in data.items())
+            bundle.extractall(tmp / "iso")
+        smoke(tmp / "iso", version)
+        if dest.exists():
+            assert dest.read_bytes() == z.read_bytes(), (
+                "refuse to overwrite another build"
+            )
+        else:
+            z.replace(dest)
+        print(
+            dest.name,
+            sha(dest.read_bytes()),
+            dest.stat().st_size,
+            "PE",
+            sha(binary),
+            len(data),
+        )
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("requires assertions")
+    package()

@@ -1,8 +1,24 @@
-# AI-EDA 0.28.0
+# AI-EDA 0.29.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 完整包、精简包、器件库与波形包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0) · [变更记录](CHANGELOG.md) · [装配架构](docs/architecture-014.md) · [器件与资格](docs/component-090.md) · [手册解析](docs/document-090.md) · [CLI 与 MCP](docs/protocol-013.md)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.29.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.29 · 联合逃逸、布局恢复与无源电路自动交付
+
+[自动布线](docs/routing-029.md) · [自动布局](docs/placement-029.md) · [器件与拓扑](docs/catalog-029.md) · [工程验证与复现](docs/validation-029.md)
+
+在解压根目录运行以下命令。输出目录必须尚不存在。
+
+```powershell
+.\dist\aieda.exe hdi examples/acceptance/passive.json --out rc-board
+.\dist\aieda.exe verify rc-board
+.\dist\aieda.exe eval rc-board/source.board
+```
+
+示例给定源、负载、两处频响范围、阻容池与板框。引擎枚举无源连接图，计算器件容差角点，再对候选进行两种自动布局、走线及制造文件回读。目录中保留可编辑板源、原理图与 PCB 视图、BOM、坐标、Gerber、钻孔及验证清单。MCP 复用 `inspect` 的 `topic=hdi`，同一请求加 `detail=true` 可读出板源、电路模型、失败原因与择优依据。MCP 不写盘。
+
+现有板可在 `rules` 指定 `placement=graph`。HDI 的联合逃逸适用于每网一个阵列端子、测试点可自由分配的子问题。对指定远端的布线能力需另行评估。选型与软件验证均不能据此推断可投产。历史工程中的 OREG 孔距与原厂器件不符，详见工程验证。
 
 ## 0.28 · 从失败证据重新设计硬件
 

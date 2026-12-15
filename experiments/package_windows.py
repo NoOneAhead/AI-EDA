@@ -801,6 +801,11 @@ def smoke(archive, work):
 
 
 def main():
+    if tuple(map(int, VERSION.split('.')[:2])) >= (0,29):
+        if not __debug__:
+            raise RuntimeError("assertions required")
+        from portable import package as portable_kit
+        return portable_kit()
     if not __debug__ or os.name != 'nt':
         raise SystemExit('Run on Windows with assertions enabled')
     dist = ROOT / 'dist'
