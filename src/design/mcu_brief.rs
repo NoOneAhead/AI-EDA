@@ -103,7 +103,7 @@ fn parse(s: &str, x: &mut Value, features: &mut BTreeSet<String>) -> Res<()> {
     Err(format!("E_UNSUPPORTED clause {s}"))
 }
 
-fn compile(q: &Value) -> Res<Value> {
+pub(crate) fn compile(q: &Value) -> Res<Value> {
     keys(
         q,
         "op text board core_ma ambient_c max_rise_c max_drop_fraction detail",

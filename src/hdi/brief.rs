@@ -1,0 +1,266 @@
+//! Controlled Chinese engineering briefs. Compile into existing domain requests,
+//! preserve unknowns and route all optional artwork through the common gate.
+use super::*;
+mod clauses;
+#[cfg(test)]
+mod tests;
+mod units;
+
+const POLICY: &str = include_str!("../../library/brief/screen.json");
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Brief {
+    op: String,
+    text: String,
+    size_mm: [f64; 2],
+    layers: usize,
+    #[serde(default)]
+    detail: bool,
+    stage: Option<String>,
+    core_ma: Option<f64>,
+    baud: Option<u32>,
+    can_ma: Option<f64>,
+    rs485_ma: Option<f64>,
+    portfolio: Option<Value>,
+}
+
+fn fields(v: &Value, required: &str, flags: &str) -> Res<()> {
+    let expected = required
+        .split_ascii_whitespace()
+        .chain(flags.split_ascii_whitespace())
+        .collect::<Set<_>>();
+    for k in v.as_object().unwrap().keys() {
+        if !expected.contains(k.as_str()) {
+            return Err(format!("E_UNSUPPORTED combined requirement {k}"));
+        }
+    }
+    let missing = expected
+        .into_iter()
+        .filter(|k| v.get(k).is_none())
+        .collect::<Vec<_>>();
+    if !missing.is_empty() {
+        return Err(format!("E_MISSING {}", missing.join(" ")));
+    }
+    Ok(())
+}
+
+fn compile(r: &Brief) -> Res<(Value, Value, Value)> {
+    if r.op != "hardware_brief"
+        || r.text.trim().is_empty()
+        || r.text.len() > 8192
+        || !(2..=32).contains(&r.layers)
+    {
+        return Err("E_RANGE op, text (1..8192 bytes) or layers (2..32)".into());
+    }
+    if [r.core_ma, r.can_ma, r.rs485_ma]
+        .into_iter()
+        .flatten()
+        .any(|ma| ma <= 0. || ma > 100_000.)
+        || r.baud == Some(0)
+        || r.portfolio.as_ref().is_some_and(|v| !v.is_object())
+    {
+        return Err("E_RANGE operating assumptions or portfolio".into());
+    }
+    let [w, h] = r.size_mm;
+    let size = [
+        units::exact(w * 1e3, "board width um")?,
+        units::exact(h * 1e3, "board height um")?,
+    ];
+    if *size.iter().max().unwrap() > 1_000_000 {
+        return Err("E_RANGE board size".into());
+    }
+    let p: Value = serde_json::from_str(POLICY).map_err(|e| e.to_string())?;
+    if r.text.contains("MCU") && !r.text.contains('球') {
+        if r.baud.is_some() || r.can_ma.is_some() || r.rs485_ma.is_some() || r.portfolio.is_some() {
+            return Err("E_CONFLICT MCU options".into());
+        }
+        // Reuse the carrier grammar. Also reject accidental concatenation of two numbers.
+        units::normalize(&r.text)?;
+        let mut params = p["mcu"].clone();
+        params["ambient_c"] = p["ambient_c"].clone();
+        if let Some(ma) = r.core_ma {
+            params["core_ma"] = json!(ma)
+        }
+        let mut v = params.clone();
+        v["op"] = json!("mcu_brief");
+        v["text"] = json!(r.text);
+        v["board"]["size"] = json!([format!("{w}mm"), format!("{h}mm")]);
+        v["board"]["layers"] = json!(r.layers);
+        let terms = crate::design::mcu_brief::compile(&v)?;
+        return Ok((v, json!({"carrier":terms}), params));
+    }
+    let (facts, source) = clauses::parse_all(&r.text)?;
+    let mut v = json!({"size_um":size,"layers":r.layers});
+    let mut params = json!({});
+    let (op, keys, flags) = if facts.get("usb_fs_c").is_some() || facts.get("vbus_v").is_some() {
+        (
+            "usb_uart",
+            "vbus_v max_ma logic_v ohm ohm_tol max_skew_ps",
+            "usb_fs_c reversible esd",
+        )
+    } else if facts.get("can_bps").is_some() || facts.get("rs485_bps").is_some() {
+        (
+            "can485_design",
+            "supply_v input_tolerance logic_v can_bps rs485_bps termination_ohm termination_tolerance",
+            "separate direction rx_default independent",
+        )
+    } else if facts.get("min_balls").is_some() || facts.get("gpio").is_some() {
+        (
+            "bga_controller",
+            "supply_v input_tolerance min_balls max_pitch_um min_flash_kib gpio spi spi_hz uart swd max_drop_fraction",
+            "decoupling mcu",
+        )
+    } else if facts.get("max_input_error_mv").is_some()
+        || facts.get("max_reference_pp_mv").is_some()
+    {
+        (
+            "analog_capture",
+            "supply_v input_tolerance channels input_v source_ohm min_bits rate_hz logic_v max_input_error_mv max_reference_pp_mv",
+            "source_limit spi_out",
+        )
+    } else {
+        (
+            "analog_capture",
+            "supply_v input_tolerance channels input_v source_ohm min_bits rate_hz logic_v pass_hz max_loss_db stop_hz min_stop_db max_dc_fraction",
+            "single_ended anti_alias spi_out",
+        )
+    };
+    fields(&facts, keys, flags)?;
+    if r.core_ma.is_some()
+        || (op != "usb_uart" && r.baud.is_some())
+        || (op != "can485_design" && (r.can_ma.is_some() || r.rs485_ma.is_some()))
+        || (op != "bga_controller" && r.portfolio.is_some())
+    {
+        return Err("E_CONFLICT inapplicable options".into());
+    }
+    for k in keys.split_ascii_whitespace() {
+        v[k] = facts[k].clone()
+    }
+    match op {
+        "usb_uart" => {
+            if r.layers != 4 {
+                return Err("E_UNSUPPORTED USB needs four layers".into());
+            }
+            params = p["usb"].clone();
+            if let Some(baud) = r.baud {
+                params["baud"] = json!(baud)
+            }
+            v = params.clone();
+            for k in ["size_um", "logic_v", "vbus_v", "max_ma"] {
+                v[k] = if k == "size_um" {
+                    json!(size)
+                } else {
+                    facts[k].clone()
+                }
+            }
+            let z = facts["ohm"].as_f64().unwrap();
+            let delta = z * facts["ohm_tol"].as_f64().unwrap();
+            v["link"]["min_ohm"] = json!(z - delta);
+            v["link"]["max_ohm"] = json!(z + delta);
+            v["link"]["max_skew_ps"] = facts["max_skew_ps"].clone();
+            v["stage"] = json!("route");
+        }
+        "can485_design" => {
+            params = p["bus"].clone();
+            if let Some(ma) = r.can_ma {
+                params["can_ma"] = json!(ma)
+            }
+            if let Some(ma) = r.rs485_ma {
+                params["rs485_ma"] = json!(ma)
+            }
+            v["screening"] = params.clone();
+        }
+        "analog_capture" => {
+            params["ambient_c"] = p["ambient_c"].clone();
+            v["ambient_c"] = params["ambient_c"].clone();
+        }
+        _ => {
+            if let Some(policy) = &r.portfolio {
+                v["portfolio"] = policy.clone()
+            }
+        }
+    }
+    v["op"] = json!(op);
+    Ok((v, json!({"facts":facts,"clauses":source}), params))
+}
+
+pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
+    let start = Instant::now();
+    let req: Brief = parse(q)?;
+    let stage = req.stage.as_deref().unwrap_or("design");
+    require(
+        matches!(stage, "compile" | "design" | "review") && (out.is_none() || stage == "review"),
+        "stage, --out requires review",
+    )?;
+    let (mut spec, terms, policy) = compile(&req)?;
+    let mut ans = json!({"ok":true,"stage":stage,"engine":spec["op"],"source_sha256":hash(&q.to_string()),
+        "policy_sha256":hash(POLICY),"spec_sha256":hash(&spec.to_string()),"acceptance":"unknown",
+        "qualified":false,"measured":false,"production":false,
+        "scope":"Controlled clauses. Load, process and ambient screens are assumptions. Requires independent review."});
+    if req.detail || stage == "compile" {
+        ans["spec"] = spec.clone();
+        ans["interpretation"] = terms;
+        ans["screen"] = policy;
+    }
+    if stage != "compile" {
+        spec["detail"] = json!(true);
+        let d = match spec["op"].as_str() {
+            Some("mcu_brief") => crate::design::mcu_brief::run(&spec, out),
+            Some("usb_uart") => usb::run(&spec, None),
+            Some("can485_design") => can485::run(&spec, None),
+            Some("bga_controller") => bga::run(&spec, None),
+            Some("analog_capture") => analog::run(&spec, None),
+            _ => Err("E_UNSUPPORTED target".into()),
+        }?;
+        ans["ok"] = json!(d["ok"] == true);
+        for k in [
+            "status",
+            "geometry_ok",
+            "nets",
+            "connected",
+            "vias",
+            "length_um",
+            "parts",
+            "power_status",
+            "error_status",
+            "open",
+            "key",
+        ] {
+            if let Some(v) = d.get(k)
+                && !v.is_object()
+                && (k == "open" || !v.is_array())
+            {
+                ans[k] = v.clone()
+            }
+        }
+        if stage == "review" && d["status"] == "no_candidate" {
+            ans["holds"] = json!(["no_candidate"]);
+            ans["artifact"] = json!({"status":"blocked"});
+        } else if stage == "review" && spec["op"] == "mcu_brief" {
+            // This carrier uses the original board DSL. Its exporter has its
+            // own ERC/DRC gate and does not implement HDI fixture access.
+            ans["artifact"] = json!({"status":if d["ok"]!=true {"blocked"}else if out.is_some(){"review_export"}else{"not_requested"},"format":"board","source":d["sha256"]});
+            ans["access"] = json!({"status":"unsupported"});
+            ans["electrical"] = d["review"].clone();
+            ans["missing"] = d["missing"].clone();
+        } else if stage == "review" {
+            let review = fabrication::run(
+                &json!({"op":"fabrication_review","repair":true,"design":d,"detail":req.detail}),
+                out,
+            )?;
+            ans["ok"] = json!(review["ok"] == true);
+            for k in ["holds", "artifact", "access"] {
+                ans[k] = review[k].clone()
+            }
+            ans["power"] = json!({"status":review["power"]["status"],"max_rise_k":review["power"]["max_rise_k"]});
+            if req.detail {
+                ans["review"] = review
+            }
+        }
+        if req.detail {
+            ans["design"] = d
+        }
+    }
+    ans["elapsed_us"] = json!(start.elapsed().as_micros());
+    Ok(ans)
+}

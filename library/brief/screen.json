@@ -1,0 +1,61 @@
+{
+  "ambient_c": [
+    0,
+    45
+  ],
+  "mcu": {
+    "board": {
+      "grid": "0.125mm",
+      "width": "0.15mm",
+      "gap": "0.15mm",
+      "drill": "0.30mm"
+    },
+    "core_ma": 10,
+    "max_rise_c": 30,
+    "max_drop_fraction": 0.03
+  },
+  "usb": {
+    "baud": 115200,
+    "line_um": 152,
+    "pitch_um": 304,
+    "max_stub_um": 4000,
+    "link": {
+      "basis": "ML23 nominal outer layer with assumed dielectric and etch scenarios. No material certificate.",
+      "corners": [
+        {
+          "er": 4.1,
+          "etch_um": 0,
+          "dielectric_scale": 1
+        },
+        {
+          "er": 4.25,
+          "etch_um": -1,
+          "dielectric_scale": 0.96
+        },
+        {
+          "er": 3.95,
+          "etch_um": 1,
+          "dielectric_scale": 1.04
+        }
+      ],
+      "max_delay_ps": 250,
+      "full_trunk": true
+    },
+    "reserve_um": 6800,
+    "budget": 30000,
+    "launch": {
+      "outer_um": 75,
+      "via_pitch_um": 1000
+    }
+  },
+  "bus": {
+    "can_ma": 60,
+    "rs485_ma": 50,
+    "ambient_c": 45,
+    "h_w_m2k": 10,
+    "ldo_iq_ma": 0.025,
+    "pitch_um": 500,
+    "spread_over_leads": true,
+    "coupled": true
+  }
+}
