@@ -1,0 +1,79 @@
+{
+  "schema": "BuckParts/1",
+  "regulator": "LMR51420XFDDCR",
+  "input_bulk": "GRM32ER71H475KA88L",
+  "input_hf": "GRM188R71H104KA93D",
+  "boot": "GRM188R71E104KA01D",
+  "output_bulk": "GRM32ER71E226KE15L",
+  "input_qty": 2,
+  "output_qty": 2,
+  "headers": {
+    "power": "TSW-102-07-G-D"
+  },
+  "resistors": [
+    "TNPW0603100KBYEA",
+    "TNPW060313K7BYEA",
+    "TNPW060395K3BYEA",
+    "TNPW060313K0BYEA",
+    "TNPW060397K6BYEA",
+    "TNPW060313K3BYEA",
+    "TNPW060322K1BYEA",
+    "TNPW060396K5BYEA",
+    "TNPW060321K5BYEA",
+    "TNPW060322K3BYEA"
+  ],
+  "upper_ohm_range": [
+    90000,
+    100000
+  ],
+  "recommendations": [
+    {
+      "v": 5.0,
+      "l_h": 1e-05,
+      "inductor": "74437349100",
+      "upper_ohm": 100000,
+      "lower_ohm": 13700,
+      "allowed_pairs_ohm": [
+        [
+          100000,
+          13700
+        ],
+        [
+          95300,
+          13000
+        ],
+        [
+          97600,
+          13300
+        ]
+      ]
+    },
+    {
+      "v": 3.3,
+      "l_h": 8.2e-06,
+      "inductor": "74437349082",
+      "upper_ohm": 100000,
+      "lower_ohm": 22100,
+      "allowed_pairs_ohm": [
+        [
+          100000,
+          22100
+        ],
+        [
+          96500,
+          21500
+        ],
+        [
+          100000,
+          22300
+        ]
+      ]
+    }
+  ],
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/lmr51420.pdf §§7.5, 7.6, 9.2.2 and eq.9. Table 9-1 lists typical L, 16 V minimum design choice and nominal R pairs. §9.2.2.5 uses 25 V X7R.",
+    "https://suddendocs.samtec.com/prints/tsw-d.pdf",
+    "https://suddendocs.samtec.com/catalog_english/tsw_th.pdf TSW mated current ratings state two positions powered. Both terminals in parallel per rail and the actual mate are untested."
+  ],
+  "bounds_scope": "Input design assumptions. 90..100 kohm upper range and alternate E192 pairs are engineering candidates around the TI examples, not manufacturer limits. No guarantee for bias, transient response, ripple, efficiency, temperature or connector current sharing."
+}

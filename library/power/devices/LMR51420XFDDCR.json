@@ -1,0 +1,137 @@
+{
+  "format": 1,
+  "mpn": "LMR51420XFDDCR",
+  "manufacturer": "Texas Instruments",
+  "revision": "1.0.0",
+  "package": "DDC0006A",
+  "geometry": "sot(6,0.95mm,2.70mm,1.10mm,0.60mm)",
+  "pins": [
+    {
+      "number": 1,
+      "name": "GND",
+      "role": "ground_in"
+    },
+    {
+      "number": 2,
+      "name": "SW",
+      "role": "output"
+    },
+    {
+      "number": 3,
+      "name": "VIN",
+      "role": "power_in"
+    },
+    {
+      "number": 4,
+      "name": "FB",
+      "role": "input"
+    },
+    {
+      "number": 5,
+      "name": "EN",
+      "role": "input"
+    },
+    {
+      "number": 6,
+      "name": "CB",
+      "role": "passive"
+    }
+  ],
+  "parameters": {
+    "value": "LMR51420XFDDCR",
+    "hz": 500000,
+    "hz_min": 450000,
+    "hz_max": 560000,
+    "rated_a": 2,
+    "vfb_v": 0.6,
+    "feedback_v": [
+      0.591,
+      0.609
+    ],
+    "abs_max_v": 38,
+    "high_ohm": 0.12,
+    "low_ohm": 0.07,
+    "rdson_condition": "typical Tj=25 degC only",
+    "theta_ja_k_w": 107.8,
+    "theta_jb_k_w": 23.3,
+    "psi_jt_k_w": 9.3,
+    "psi_jb_k_w": 23,
+    "thermal_scope": "JEDEC comparison only, not a junction path",
+    "height_max_mm": 1.1,
+    "mode": "FPWM",
+    "iq_a": null,
+    "fb_bias_max_na": 50,
+    "fb_bias_test_v": 1.2,
+    "dead_time_typ_ns": 6.5,
+    "gate_nc": null,
+    "rise_ns": null,
+    "fall_ns": null,
+    "min_on_ns_typ": 70,
+    "min_off_ns_typ": 150,
+    "peak_limit_a": [
+      2.7,
+      3.5,
+      5.1
+    ],
+    "valley_limit_a": [
+      1.7,
+      2.5,
+      3.4
+    ],
+    "negative_limit_typ_a": -1,
+    "soft_start_ms": [
+      3.2,
+      4,
+      5.4
+    ],
+    "regulation_typical_circuit_pct": [
+      -1.5,
+      1.5
+    ],
+    "regulation_input_v": 24,
+    "bootstrap_f": 1e-07,
+    "bootstrap_min_rated_v": 16,
+    "bootstrap_diff_abs_max_v": 5.5,
+    "output_cap_example_uf": 44,
+    "operating_junction_c": [
+      -40,
+      150
+    ],
+    "body_max_um": [
+      3050,
+      3050
+    ],
+    "mask_max_um": 70
+  },
+  "recommended": [
+    "500 kHz forced PWM. Use the ±1.5% typical-application regulation row only at VIN=24 V. Do not stack that row on top of VFB or assert the same bound over 12 to 18 V.",
+    "The leakage test is at VFB=1.2 V. No verified 0.6 V maximum. Do not reuse PFM-only IQ. Open-loop limits, timing and 25 C RDS(on) typical values do not certify the loaded design.",
+    "Close high-frequency bypass and CB-to-SW capacitor, minimize high di/dt loop, keep FB away from SW. EN tied to VIN. Confirm loaded effective capacitance and ESR.",
+    "Rectangle approximation to R0.05 mm pads. NSMD max 70 um. Mounting, power derating, switch losses and thermal rise remain unverified."
+  ],
+  "constraints": {
+    "tie": [
+      [
+        "VIN",
+        "EN"
+      ]
+    ],
+    "bypass": [
+      {
+        "pin": "VIN",
+        "return": "GND",
+        "value": "100nF",
+        "center_um": 5000,
+        "trace_um": 7000
+      }
+    ]
+  },
+  "sources": [
+    "https://www.ti.com/lit/ds/symlink/lmr51420.pdf SLUSEF6C pp.3-6,16-19,26, DDC0006A 4214841/E pp.30-32."
+  ],
+  "supply_mv": [
+    4500,
+    36000
+  ],
+  "source_sha256": "8cc7e8bc4ef9adbaaebf47d6059a847796b004ad3cd82ce99102a0fa590693ea"
+}

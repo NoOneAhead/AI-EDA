@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "mpn": "GRM32ER71E226KE15L",
+  "manufacturer": "Murata",
+  "revision": "1.0.0",
+  "package": "C1210",
+  "geometry": "chip(3.1mm,1.3mm,2.8mm,3.5mm,2.8mm)",
+  "pins": [
+    {
+      "number": 1,
+      "name": "A",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "B",
+      "role": "passive"
+    }
+  ],
+  "parameters": {
+    "value": "22uF",
+    "rated_v": 25,
+    "cap_f": 2.2e-05,
+    "effective_f": null,
+    "dielectric": "X7R",
+    "tolerance": 0.1,
+    "esr_max_ohm": null,
+    "esl_nh": null,
+    "body_nominal_um": [
+      3200,
+      2500
+    ]
+  },
+  "recommended": [
+    "Engineering 1210 land from the shared board library. No manufacturer pad approval, effective capacitance floor, ripple current, ESL or ESR limit. Verify placement clearance, suffix and availability before release."
+  ],
+  "constraints": {},
+  "sources": [
+    "https://www.murata.com/-/media/webrenewal/tool/library/common-pdf/dynamic-model/component-list-d-mlcc-2506.ashx?cvid=20250805040419000000&la=en#page=38 GRM32ER71E226KE15, 1210, 22 uF, 25 V, X7R, ±10%.",
+    "https://ds.murata.com/simsurfing/mlcc.html?oripartnumbers=%5B%22GRM32ER71E226KE15L%22%5D&partnumbers=%5B%22GRM32ER71E226KE15%22%5D Murata indexed ordering reference, L suffix.",
+    "https://www.murata.com/products/productdata/8821423734814/MYMGKXXX04.pdf#page=22 Identifies same 22 uF 25 V base part, not this regulator.",
+    "https://www.ti.com/lit/ds/symlink/lmr51420.pdf SLUSEF6C p.19 application example uses 2 x 22 uF 25 V X7R. Its 5 mohm ESR is not a guaranteed property of this component."
+  ],
+  "identity_basis": "manufacturer_base_part_and_packaging_reference"
+}

@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "mpn": "TNPW060396K5BYEA",
+  "manufacturer": "Vishay",
+  "revision": "1.0.0",
+  "package": "R0603",
+  "geometry": "chip(1.6mm,0.90mm,1.0mm,1.60mm,0.95mm)",
+  "pins": [
+    {
+      "number": 1,
+      "name": "A",
+      "role": "passive"
+    },
+    {
+      "number": 2,
+      "name": "B",
+      "role": "passive"
+    }
+  ],
+  "parameters": {
+    "value": "96.5k",
+    "r_ohm": 96500,
+    "rated_w": 0.21,
+    "tolerance": 0.001,
+    "rated_v": 100,
+    "tcr_ppm_per_k": 10,
+    "reference_c": 20,
+    "body_max_um": [
+      1600,
+      950
+    ],
+    "height_max_mm": 0.55
+  },
+  "recommended": [
+    "E192 nominal from B/Y/EA ordering code. No inventory check. Rated dissipation at 70 C depends on mounting and film temperature. Reference 20 C is the engineering tolerance origin."
+  ],
+  "constraints": {},
+  "sources": [
+    "https://www.vishay.com/docs/28758/tnpw_e3.pdf 28758 Rev 10-Apr-2026 pp.1,3,4,15. TNPW0603 ±0.1%, 10 ppm/K, EA tape.",
+    "https://www.vishay.com/docs/28950/recsoldpaddims-drabeyresfus.pdf 28950 p.1. IPC-7351 0603 reflow G=0.70 Y=0.90 X=1.00 Z=2.50 mm."
+  ],
+  "identity_basis": "manufacturer_order_code",
+  "source_sha256": [
+    "6f0508c568cb355aaf2accdd33fe3a780d3ea5ef207c4c9a71839a8acadc33a5",
+    "9e2b145c937da3be1e926b8afc2856959754eeb4d1103241d838038f7308144e"
+  ]
+}
