@@ -3,6 +3,7 @@ use std::{
     cmp::Reverse,
     collections::{BinaryHeap, HashMap},
 };
+mod endpoints;
 mod flow;
 mod guided;
 mod place;
@@ -608,10 +609,13 @@ struct Variant {
 pub(super) fn execute(q: &Value, b: Board, lib: &Value, out: Option<&Path>) -> V {
     let mode = q["solver"].as_str().unwrap_or("adaptive");
     require(
-        matches!(mode, "adaptive" | "v22") || guided::MODE.contains(&mode),
+        matches!(mode, "adaptive" | "v22" | "endpoints") || guided::MODE.contains(&mode),
         "solver",
     )?;
     let engine = |b: &Board, r: &[Run], d: &Set<String>| {
+        if mode == "endpoints" {
+            return endpoints::solve(b, r, d, q["board_limit"].as_u64().map(|v| v as usize));
+        }
         if mode == "adaptive"
             && r.is_empty()
             && let Some(v) = flow::solve(b, q["board_limit"].as_u64().map(|v| v as usize))

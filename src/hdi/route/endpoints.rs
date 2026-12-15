@@ -1,0 +1,663 @@
+//! Fixed-endpoint escape. Reserve access for every terminal before laying
+//! trunks. All destinations come from the actual pin assignment.
+use super::*;
+
+struct Meter {
+    cap: usize,
+    work: usize,
+    per_net: usize,
+    spent: Map<String, usize>,
+}
+impl Meter {
+    fn left(&self, k: &str) -> usize {
+        (self.cap - self.work).min(self.per_net - self.spent.get(k).copied().unwrap_or(0))
+    }
+    fn spend(&mut self, k: &str, cost: usize) {
+        self.work += cost;
+        *self.spent.entry(k.into()).or_default() += cost;
+    }
+}
+
+fn append(path: &mut Run, a: Pt, z: Pt, l: usize) {
+    if a == z {
+        return;
+    }
+    if let Some((start, end, layer)) = path.lines.last_mut()
+        && *layer == l
+        && *end == a
+        && direction(start.minus(a)) == direction(a.minus(z))
+    {
+        *end = z;
+    } else {
+        path.lines.push((a, z, l))
+    }
+}
+fn direction(a: Pt) -> Pt {
+    Pt(a.0.signum(), a.1.signum())
+}
+fn depth(b: &Board, p: &Pin, q: Pt) -> i32 {
+    b.bodies
+        .iter()
+        .filter(|(s, l)| *l == p.l && s.touches(p.shape()))
+        .map(|(s, _)| {
+            (q.0 - s.lo.0)
+                .min(s.hi.0 - q.0)
+                .min(q.1 - s.lo.1)
+                .min(s.hi.1 - q.1)
+        })
+        .max()
+        .unwrap_or(0)
+}
+fn backtrack(parent: &HashMap<Pt, Pt>, mut at: Pt, l: usize, r: &mut Run) {
+    while parent[&at] != at {
+        let z = parent[&at];
+        append(r, at, z, l);
+        at = z;
+    }
+}
+fn breakout(w: &World, p: &Pin, capture: Option<&Via>, remaining: &mut usize) -> Option<Run> {
+    let b = w.b;
+    let l = if let Some(v) = capture {
+        if v.drill == Drill::Through {
+            return Some(Run {
+                net: p.net.clone(),
+                ..Default::default()
+            });
+        }
+        if p.l == 1 { 2 } else { b.n() - 1 }
+    } else {
+        p.l
+    };
+    if b.d.planes.contains_key(&l) {
+        return None;
+    }
+    let mut heap = BinaryHeap::new();
+    let root = p.at;
+    heap.push(Reverse((0, 0, root, root)));
+    let mut parent = HashMap::new();
+    let mut best = HashMap::new();
+    let g = b.d.grid;
+    // Project outer leads toward the package boundary before allocating
+    // captured inner leads a second ring beyond the outline.
+    let radius = if capture.is_some() { 550 } else { 0 };
+    let desired = if capture.is_none() && p.array {
+        b.bodies
+            .iter()
+            .find(|(s, f)| p.l == *f && s.touches(p.shape()))
+            .map(|&(s, _)| {
+                let mid = Pt((s.lo.0 + s.hi.0) / 2, (s.lo.1 + s.hi.1) / 2);
+                let delta = p.at.minus(mid);
+                let rad = delta.0.abs().max(delta.1.abs()).max(1);
+                let side = s.hi.minus(mid);
+                let r = side.0.min(side.1);
+                mid.plus(Pt(
+                    (i64::from(delta.0) * i64::from(r) / i64::from(rad)) as i32,
+                    (i64::from(delta.1) * i64::from(r) / i64::from(rad)) as i32,
+                ))
+            })
+    } else {
+        None
+    };
+    while let Some(Reverse((_, cost, q, prev))) = heap.pop() {
+        if parent.contains_key(&q) {
+            continue;
+        }
+        *remaining = remaining.checked_sub(1)?;
+        parent.insert(q, prev);
+        let via = b.via(q, None);
+        if depth(b, p, q) + radius <= 0 && b.validate(&via).is_ok() && w.drill(&p.net, &via) {
+            let mut r = Run {
+                net: p.net.clone(),
+                vias: vec![via],
+                ..Default::default()
+            };
+            backtrack(&parent, q, l, &mut r);
+            return Some(r);
+        }
+        for (dx, dy) in [
+            (1, 0),
+            (-1, 0),
+            (0, 1),
+            (0, -1),
+            (1, 1),
+            (1, -1),
+            (-1, 1),
+            (-1, -1),
+        ] {
+            let z = q.plus(Pt(dx * g, dy * g));
+            let c = cost
+                + g * (if dx * dy == 0 { 10 } else { 14 })
+                + if prev != q && z.minus(q) != q.minus(prev) {
+                    g * 3
+                } else {
+                    0
+                };
+            if parent.contains_key(&z)
+                || best.get(&z).is_some_and(|&v| v <= c)
+                || !w.clear(&p.net, Shape::stroke(q, z, b.d.line), l)
+            {
+                continue;
+            }
+            best.insert(z, c);
+            let h = desired.map_or_else(
+                || 14 * (depth(b, p, z) + radius).max(0),
+                |v| distance(z, v) * 2,
+            );
+            heap.push(Reverse((c + h, c, z, q)));
+        }
+    }
+    None
+}
+
+fn reserve(b: &Board, m: &mut Meter, failed: &mut Map<String, String>) -> Res<Map<usize, Run>> {
+    let mut fans = fanout(b, true)?;
+    let mut ids = (0..b.pins.len())
+        .filter(|&i| !b.pins[i].net.is_empty())
+        .collect::<Vec<_>>();
+    ids.sort_by_key(|&i| {
+        let p = &b.pins[i];
+        (
+            !p.array,
+            fans.contains_key(&i),
+            Reverse(depth(b, p, p.at)),
+            p.at,
+        )
+    });
+    let mut w = build(b, &[], &fans)?;
+    for i in ids {
+        let p = &b.pins[i];
+        let k = &p.net;
+        if failed.contains_key(k) {
+            continue;
+        }
+        if m.left(k) == 0 {
+            failed.insert(k.clone(), "budget".into());
+            continue;
+        }
+        m.spend(k, 1);
+        let quota = m.left(k).min((m.per_net / (b.nets[k].len() * 2)).min(6000));
+        let mut remaining = quota;
+        let mut result = breakout(
+            &w,
+            p,
+            fans.get(&i).and_then(|r| r.vias.last()),
+            &mut remaining,
+        );
+        if result.is_none()
+            && p.array
+            && !fans.contains_key(&i)
+            && b.proc.buildup > 0
+            && remaining > 0
+        {
+            let v = b.via(p.at, Some(p.l));
+            if b.validate(&v).is_ok() && w.drill(k, &v) {
+                let tip = Run {
+                    net: k.clone(),
+                    vias: vec![v],
+                    ..Default::default()
+                };
+                w.insert(&tip)?;
+                result = breakout(&w, p, tip.vias.first(), &mut remaining);
+                fans.insert(i, tip);
+            }
+        }
+        m.spend(k, quota - remaining);
+        let Some(r) = result else {
+            let phase = if remaining == 0 {
+                "access_budget"
+            } else {
+                "access_exhausted"
+            };
+            failed.insert(k.clone(), format!("{phase} {}", p.id));
+            continue;
+        };
+        w.insert(&r)?;
+        let path = fans.entry(i).or_insert_with(|| Run {
+            net: k.clone(),
+            ..Default::default()
+        });
+        path.lines.extend(r.lines);
+        path.vias.extend(r.vias);
+    }
+    fans.retain(|_, r| !failed.contains_key(&r.net));
+    Ok(fans)
+}
+
+// Hanan-style coordinates at the clearance envelopes of pads, vias,
+// previously committed segments, no-route rectangles and unplated holes.
+fn axes(w: &World, k: &str, x: Pt, y: Pt, l: usize) -> (Vec<i32>, Vec<i32>) {
+    let b = w.b;
+    let mut xs = vec![x.0, y.0];
+    let mut ys = vec![x.1, y.1];
+    let mut add = |s: Shape, g: i32| {
+        let d = s.radius + g + b.d.line / 2;
+        xs.extend([s.lo.0 - d, s.hi.0 + d]);
+        ys.extend([s.lo.1 - d, s.hi.1 + d]);
+    };
+    for m in w.marks.iter().filter(|m| m.l == l && m.k != k) {
+        add(m.s, b.spacing(k).max(b.spacing(&m.k)));
+    }
+    for &(at, size) in &b.d.npth {
+        add(Shape::circle(at, size), 250);
+    }
+    for &(i, at, size) in &b.d.rules.exclusion {
+        if i == l {
+            add(Shape::rect(at, size), 1);
+        }
+    }
+    xs.sort_unstable();
+    xs.dedup();
+    ys.sort_unstable();
+    ys.dedup();
+    (xs, ys)
+}
+
+fn connect(
+    w: &World,
+    k: &str,
+    a: Pt,
+    z: Pt,
+    l: usize,
+    remaining: &mut usize,
+    denied: &mut Map<String, usize>,
+) -> Option<Run> {
+    let b = w.b;
+    let (xs, ys) = axes(w, k, a, z, l);
+    let mut heap = BinaryHeap::new();
+    heap.push(Reverse((0, 0, a, a)));
+    let mut parent = HashMap::new();
+    let mut best = HashMap::new();
+    while let Some(Reverse((_, cost, p, prev))) = heap.pop() {
+        if parent.contains_key(&p) {
+            continue;
+        }
+        *remaining = remaining.checked_sub(1)?;
+        parent.insert(p, prev);
+        if p == z {
+            let mut r = Run {
+                net: k.into(),
+                ..Default::default()
+            };
+            backtrack(&parent, p, l, &mut r);
+            return Some(r);
+        }
+        let i = xs.binary_search(&p.0).unwrap();
+        let j = ys.binary_search(&p.1).unwrap();
+        for q in [
+            xs.get(i + 1).map(|&v| Pt(v, p.1)),
+            xs.get(i.wrapping_sub(1)).map(|&v| Pt(v, p.1)),
+            ys.get(j + 1).map(|&v| Pt(p.0, v)),
+            ys.get(j.wrapping_sub(1)).map(|&v| Pt(p.0, v)),
+        ]
+        .into_iter()
+        .flatten()
+        {
+            let c = cost
+                + i64::from(p.taxicab(q))
+                + if p != prev && direction(q.minus(p)) != direction(p.minus(prev)) {
+                    i64::from(b.d.line)
+                } else {
+                    0
+                };
+            if parent.contains_key(&q) || best.get(&q).is_some_and(|&v| v <= c) {
+                continue;
+            }
+            let segment = Shape::stroke(p, q, b.d.line);
+            if !w.clear(k, segment, l) {
+                let gap = if b.d.rules.clearance.is_empty() {
+                    b.d.gap
+                } else {
+                    2000
+                };
+                if let Some((_, mark)) = w.near(segment, l, gap).find(|(_, m)| {
+                    m.k != k
+                        && m.via.is_none()
+                        && m.pin.is_none()
+                        && segment.too_close(m.s, b.spacing(k).max(b.spacing(&m.k)))
+                }) {
+                    *denied.entry(mark.k.clone()).or_default() += 1;
+                }
+                continue;
+            }
+            best.insert(q, c);
+            heap.push(Reverse((c + i64::from(q.taxicab(z)) * 3 / 2, c, q, p)));
+        }
+    }
+    None
+}
+
+// When a single trunk layer does not suffice, allow a shared middle
+// drill. Each half must independently reach that exact drill.
+fn bridge(
+    w: &World,
+    k: &str,
+    a: Pt,
+    z: Pt,
+    remaining: &mut usize,
+    denied: &mut Map<String, usize>,
+) -> Option<Run> {
+    let b = w.b;
+    let mid = Pt((a.0 + z.0) / 2, (a.1 + z.1) / 2).snap(b.d.grid);
+    let step = (b.via(mid, None).anti + b.proc.min_line).max(4 * (b.d.line + b.d.gap));
+    let mut pos = None;
+    for n in 0_i32..=16 {
+        for side in [-1, 1] {
+            let offset = n * step * side;
+            for along in [0, -step, step] {
+                let q = mid.plus(if a.0.abs_diff(z.0) > a.1.abs_diff(z.1) {
+                    Pt(along, offset)
+                } else {
+                    Pt(offset, along)
+                });
+                *remaining = remaining.checked_sub(1)?;
+                let v = b.via(q, None);
+                if b.validate(&v).is_ok() && w.drill(k, &v) {
+                    pos = Some(v);
+                    break;
+                }
+            }
+            if pos.is_some() {
+                break;
+            }
+        }
+        if pos.is_some() {
+            break;
+        }
+    }
+    let v = pos?;
+    let mut r = Run {
+        net: k.to_owned(),
+        vias: vec![v.clone()],
+        ..Default::default()
+    };
+    for (i, t) in [a, z].into_iter().enumerate() {
+        let mut layers = (1..=b.n())
+            .filter(|l| !b.d.planes.contains_key(l))
+            .collect::<Vec<_>>();
+        layers.sort_by_key(|&l| (l == 1 || l == b.n(), Reverse(l)));
+        let mut ok = false;
+        for l in layers {
+            let quota = (*remaining / (2 - i)).min(1500);
+            if quota == 0 {
+                break;
+            }
+            let mut rem = quota;
+            let path = connect(w, k, t, v.at, l, &mut rem, denied);
+            *remaining -= quota - rem;
+            if let Some(part) = path {
+                r.lines.extend(part.lines);
+                ok = true;
+                break;
+            }
+        }
+        if !ok {
+            return None;
+        }
+    }
+    Some(r)
+}
+type Obstacles = Map<String, Map<String, usize>>;
+fn trunks(
+    b: &Board,
+    m: &mut Meter,
+    fans: &Map<usize, Run>,
+    mut runs: Vec<Run>,
+    priority: &[String],
+    round: usize,
+) -> Res<(Vec<Run>, Obstacles)> {
+    let mut w = build(b, &runs, fans)?;
+    let mut obstacles = Obstacles::new();
+    // Only terminals with complete, verified mechanical taps are routable.
+    let mut order = b
+        .nets
+        .keys()
+        .filter(|k| {
+            b.nets[*k].iter().all(|i| {
+                fans.get(i)
+                    .and_then(|f| f.vias.last())
+                    .is_some_and(|v| v.drill == Drill::Through)
+            })
+        })
+        .collect::<Vec<_>>();
+    let tap = |i: usize| fans[&i].vias.last().unwrap().at;
+    order.sort_by_key(|&k| {
+        let v = &b.nets[k];
+        let span = v.iter().map(|&i| tap(i).taxicab(tap(v[0]))).max().unwrap();
+        (
+            b.plane(k).is_none(),
+            !priority.contains(k),
+            Reverse(b.d.rules.priority.get(k).copied().unwrap_or(0)),
+            span,
+        )
+    });
+    let mut used = vec![0_i64; b.n() + 1];
+    for r in &runs {
+        for &(p, q, l) in &r.lines {
+            used[l] += i64::from(p.taxicab(q));
+        }
+    }
+    for k in order {
+        if runs.iter().any(|r| &r.net == k) {
+            continue;
+        }
+        let mut denied = Map::new();
+        let v = &b.nets[k];
+        let mut route = Run {
+            net: k.clone(),
+            ..Default::default()
+        };
+        for i in v {
+            let r = &fans[i];
+            route.vias.extend(r.vias.clone());
+            route.lines.extend(&r.lines);
+        }
+        if b.plane(k).is_none() {
+            let mut tree = vec![v[0]];
+            let mut unvisited = v[1..].to_vec();
+            let mut ok = true;
+            while !unvisited.is_empty() {
+                let mut pair = (i32::MAX, 0, 0);
+                for &i in &tree {
+                    for (j, &q) in unvisited.iter().enumerate() {
+                        pair = pair.min((tap(i).taxicab(tap(q)), i, j));
+                    }
+                }
+                let src = tap(pair.1);
+                let dst = unvisited.remove(pair.2);
+                let mut layers = (1..=b.n())
+                    .filter(|i| !b.d.planes.contains_key(i))
+                    .collect::<Vec<_>>();
+                layers.sort_by_key(|&i| (used[i], i == 1 || i == b.n()));
+                let mut step = None;
+                let reserve = if round == 0 { m.left(k) / 4 } else { 0 };
+                let local = m.left(k) - reserve;
+                for l in layers {
+                    let quota = (m.left(k) - reserve).min(local / 2 + 1);
+                    if quota == 0 {
+                        break;
+                    }
+                    let mut remaining = quota;
+                    let (a, z) = if depth(b, &b.pins[dst], tap(dst))
+                        > depth(b, &b.pins[pair.1], src).max(0)
+                    {
+                        (tap(dst), src)
+                    } else {
+                        (src, tap(dst))
+                    };
+                    let result = connect(&w, k, a, z, l, &mut remaining, &mut denied);
+                    m.spend(k, quota - remaining);
+                    if let Some(r) = result {
+                        used[l] += r.length();
+                        step = Some(r);
+                        break;
+                    }
+                }
+                let Some(r) = step else {
+                    ok = false;
+                    break;
+                };
+                w.insert(&r)?;
+                route.lines.extend(r.lines);
+                tree.push(dst);
+            }
+            if !ok {
+                w = build(b, &runs, fans)?;
+                obstacles.insert(k.clone(), denied);
+                continue;
+            }
+        }
+        runs.push(route);
+    }
+    Ok((runs, obstacles))
+}
+
+pub(super) fn solve(
+    b: &Board,
+    seed: &[Run],
+    dirty: &Set<String>,
+    limit: Option<usize>,
+) -> Res<Solution> {
+    let start = Instant::now();
+    if !seed.is_empty()
+        || !b.d.locked.is_empty()
+        || !b.d.probes.is_empty()
+        || !b.d.pairs.is_empty()
+        || !b.d.coupled.is_empty()
+        || !b.pins.iter().any(|p| p.array)
+    {
+        return guided::solve(b, seed, dirty, "guided", limit).map(|mut s| {
+            s.diagnostic["method"] = json!("guided_fallback");
+            s
+        });
+    }
+    let per_net = if b.d.budget == 0 { 20000 } else { b.d.budget };
+    let mut m = Meter {
+        cap: (b.nets.len() * per_net).min(limit.unwrap_or(usize::MAX)),
+        work: 0,
+        per_net,
+        spent: Map::new(),
+    };
+    let mut failed = Map::new();
+    let fans = reserve(b, &mut m, &mut failed)?;
+    let access = m.work;
+    let (mut runs, mut denied) = trunks(b, &mut m, &fans, vec![], &[], 0)?;
+    let mut open = b.verify(&runs)?;
+    let mut rounds = vec![json!({"open":open,"expanded":m.work})];
+    let mut wins = 0;
+    let bridge_open = |runs: &mut Vec<Run>, denied: &mut Obstacles, m: &mut Meter| -> Res<()> {
+        let open = b.verify(runs)?;
+        if open.is_empty() {
+            return Ok(());
+        }
+        let mut w = build(b, runs, &fans)?;
+        for k in &open {
+            let pins = &b.nets[k];
+            if pins.len() != 2 {
+                continue;
+            }
+            if failed.contains_key(k) || runs.iter().any(|r| r.net == *k) {
+                continue;
+            }
+            let quota = m.left(k);
+            let mut remaining = quota;
+            let p = &fans[&pins[0]];
+            let z = &fans[&pins[1]];
+            let path = bridge(
+                &w,
+                k,
+                p.vias.last().unwrap().at,
+                z.vias.last().unwrap().at,
+                &mut remaining,
+                denied.entry(k.clone()).or_default(),
+            );
+            m.spend(k, quota - remaining);
+            if let Some(mut run) = path {
+                w.insert(&run)?;
+                for f in [p, z] {
+                    run.lines.extend(&f.lines);
+                    run.vias.extend(f.vias.clone());
+                }
+                runs.push(run);
+            }
+        }
+
+        Ok(())
+    };
+    if !open.is_empty() {
+        bridge_open(&mut runs, &mut denied, &mut m)?;
+        open = b.verify(&runs)?;
+        rounds.push(json!({"bridge":true,"open":open,"expanded":m.work}));
+    }
+    for round in 1..=3 {
+        if open.is_empty() || m.work == m.cap {
+            break;
+        }
+        let mut selected = Set::new();
+        for k in &open {
+            if m.left(k) == 0 {
+                continue;
+            }
+            let Some(conflicts) = denied.get(k) else {
+                continue;
+            };
+            let mut blocked = conflicts
+                .iter()
+                .filter(|(q, _)| {
+                    b.plane(q).is_none() && m.left(q) > 0 && runs.iter().any(|r| r.net == **q)
+                })
+                .collect::<Vec<_>>();
+            blocked.sort_by_key(|&(q, n)| (Reverse(n), q));
+            selected.extend(blocked.into_iter().take(1 << round).map(|(q, _)| q.clone()));
+        }
+        if selected.is_empty() {
+            break;
+        }
+        let keep = runs
+            .iter()
+            .filter(|r| !selected.contains(&r.net))
+            .cloned()
+            .collect();
+        let (mut cand, mut reason) = trunks(b, &mut m, &fans, keep, &open, round)?;
+        bridge_open(&mut cand, &mut reason, &mut m)?;
+        let missing = b.verify(&cand)?;
+        let improved = missing.len() < open.len();
+        rounds.push(
+            json!({"rerouted":selected,"open":missing,"expanded":m.work,"improved":improved}),
+        );
+        if improved {
+            denied = reason;
+            open = missing;
+            runs = cand;
+            wins += 1;
+        }
+    }
+    denied.retain(|k, _| open.contains(k));
+    let errors = open
+        .iter()
+        .map(|k| {
+            (
+                k.clone(),
+                failed.remove(k).unwrap_or_else(|| {
+                    if m.left(k) == 0 {
+                        "budget"
+                    } else {
+                        "search_exhausted"
+                    }
+                    .into()
+                }),
+            )
+        })
+        .collect();
+    Ok(Solution {
+        runs,
+        open,
+        errors,
+        us: start.elapsed().as_micros(),
+        stats: Stats {
+            expanded: m.work,
+            ripped: wins,
+            ..Default::default()
+        },
+        diagnostic: json!({"method":"fixed","access":access,"remaining":m.cap-m.work,"work":m.spent,"rounds":rounds,"denied":denied}),
+    })
+}
