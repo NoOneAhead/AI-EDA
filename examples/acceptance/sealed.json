@@ -1,0 +1,56 @@
+{
+  "schema": "engineering-holdout/1",
+  "public_sha256": "898d5f394d7c925cfe7da511302dcdb755f035b73524ac82209fc3f60d0abacb",
+  "budget": {
+    "time_s": 1800,
+    "rss_mib": 8192,
+    "logical_cpus": 8,
+    "manual_edits": 0
+  },
+  "thresholds": {
+    "contract_sha256": "54bca8e0ed1118d8b193f393b6d950df30480242d335075405b46fa6312ecc9c",
+    "minimum_pass_fraction": [
+      9,
+      10
+    ],
+    "gates": [
+      "headless_offline",
+      "editable_design",
+      "schematic_pcb",
+      "parts_provenance",
+      "electrical",
+      "dfm_dfa_dft",
+      "fabrication_readback",
+      "edit_cold_rollback",
+      "failure_repair",
+      "run_telemetry"
+    ]
+  },
+  "projects": [
+    {
+      "id": 7,
+      "complete": true,
+      "sha256": "50f30edef50d6dae33c1356e243d545ed04a2eac68c8696ab5be50f7ef68b7b6"
+    },
+    {
+      "id": 8,
+      "complete": true,
+      "sha256": "2bd9a4177caaa749f20d071a2ce155a46d1a4447272dc7660a469a98335697b4"
+    },
+    {
+      "id": 10,
+      "complete": true,
+      "sha256": "bac44b5d25c3a4aaaa978703ddf62f8d86877cd7c8a81310d61db3fa0d0296bc"
+    },
+    {
+      "id": 13,
+      "complete": true,
+      "sha256": "368ef443939faedf10b14fca692a5f0191f6e376d0c9060eb6408e6ff16f005e"
+    },
+    {
+      "id": 14,
+      "complete": true,
+      "sha256": "c757c59988faa62561e6512037a333c77926698f90efb0ecbaf3c10d5427f41d"
+    }
+  ]
+}
