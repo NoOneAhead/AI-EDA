@@ -5,7 +5,7 @@ mod converter;
 mod pickup;
 mod recovery;
 use assembly::{Assembly, Assignment, Book, number, pins, port, simplify, text, verify_ports};
-pub(super) use recovery::recover;
+pub(super) use recovery::{receiver_stress, recover};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

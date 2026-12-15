@@ -88,6 +88,12 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         )?;
     }
     let d = &req.design;
+    if d["source"]["op"] == "mixed_capture"
+        || d.get("mixed_cases").is_some()
+        || d.get("spi_screen").is_some()
+    {
+        carrier::mixed::verify(d)?;
+    }
     let nested = d.get("solution");
     let board = nested.unwrap_or(d);
     let routing = nested.or_else(|| d.get("result")).unwrap_or(d);
@@ -160,14 +166,27 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             power = json!({"status":"input_open"});
         }
     }
-    if let Some(screens) = d.get("physical") {
+    if let Some(screens) = d.get("physical").or_else(|| d.get("mixed_cases")) {
+        let mixed = d.get("mixed_cases");
+        if mixed.is_some() {
+            require(
+                d.get("physical").is_none()
+                    && d.get("regulation").is_none()
+                    && d.get("recommended_conditions").is_none(),
+                "mixed case conflict",
+            )?;
+        }
         let cases = screens["cases"]
             .as_array()
             .ok_or("E_HDI missing power cases")?;
         require(
             conditions.is_none()
                 && (1..=8).contains(&cases.len())
-                && screens["all_screens_met"].is_boolean(),
+                && if mixed.is_some() {
+                    cases.len() == 4
+                } else {
+                    screens["all_screens_met"].is_boolean()
+                },
             "power cases",
         )?;
         if access["open"].as_array().is_some_and(Vec::is_empty) {
@@ -178,7 +197,15 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
                     physics::rail::audit(&board, &runs, &json!({"conditions":case["conditions"]}))?;
                 pass &= v["ok"] == true;
                 let mut row = json!({"index":i,"status":v["status"],"rise_k":v["max_rise_k"]});
-                if let Some(target) = d.get("regulation") {
+                if let Some(scope) = mixed {
+                    let check =
+                        carrier::mixed::power::check(&scope["limits"], &case["conditions"], &v)?;
+                    pass &= check["ok"] == true;
+                    row["combined"] = check;
+                    if req.detail {
+                        row["solved"] = v;
+                    }
+                } else if let Some(target) = d.get("regulation") {
                     let mut check = carrier::check_rail(
                         target,
                         &target["limits"],
@@ -194,6 +221,9 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
                     row["regulation"] = check;
                 }
                 rows.push(row);
+            }
+            if mixed.is_some() && d["ok"] == true {
+                carrier::check_links(&board, &runs, &d["bypass"])?;
             }
             if !pass {
                 holds.push("power_or_thermal");

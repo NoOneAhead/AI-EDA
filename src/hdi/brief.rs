@@ -4,6 +4,7 @@ use super::*;
 mod clauses;
 mod logic;
 mod memory;
+mod mixed;
 mod power;
 mod rmii;
 mod sensor;
@@ -85,6 +86,9 @@ fn compile(r: &Brief) -> Res<(Value, Value, Value)> {
         return Err("E_RANGE board size".into());
     }
     let p: Value = serde_json::from_str(POLICY).map_err(|e| e.to_string())?;
+    if r.text.trim_start().starts_with("同板采集") {
+        return mixed::compile_pair(r, size);
+    }
     if r.text.contains("传感器") {
         return sensor::compile(r, size);
     }
@@ -396,6 +400,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             Some("phase_bridge") => phase::run(&spec),
             Some("ether_controller") => ether::run(&spec),
             Some("rmii_port") => ether::phy::run(&spec),
+            Some("mixed_capture") => carrier::mixed::run(&spec),
             Some("ddr_controller") => ddr::run(&spec),
             Some("fpga_carrier") => fpga::run(&spec, None),
             Some("usb_uart") => usb::run(&spec, None),
@@ -441,6 +446,18 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             ans["conversion"] = converter.clone();
             ans["local_pickup"] = json!(d["local_sense"]["branches"].is_array());
             ans["conditional_screen"] = d["conditional_screen"].clone();
+        }
+        if spec["op"] == "mixed_capture" {
+            let p = &d["port"];
+            ans["port"] = json!({"unit":p["unit"],"divider":p["divider"],"hz":p["hz"],"adc":d["adc"],"timing":d["spi_screen"]["status"],"setup_before_pcb_ns":d["spi_screen"]["min_setup_before_pcb_ns"]});
+            ans["evidence_gaps"] = d["holds"].clone();
+            if !d["solution"]["board"].is_object() {
+                if req.detail {
+                    ans["design"] = d;
+                }
+                ans["elapsed_us"] = json!(start.elapsed().as_micros());
+                return Ok(ans);
+            }
         }
         if spec["op"] == "rmii_port" {
             ans["electrical"] = d["electrical"].clone();

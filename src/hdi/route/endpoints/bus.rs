@@ -424,6 +424,13 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
             pruned.clear();
         }
     }
+    if let Some(goals) = &domains
+        && goals.augment
+        && !open.is_empty()
+        && m.work < m.cap
+    {
+        domains::augment::run(b, &mut m, &mut runs, &mut open, goals, &mut rounds)?;
+    }
     let mut constraints = vec![];
     for (a, z, maximum) in &b.d.pairs {
         let lengths = [a, z].map(|k| {

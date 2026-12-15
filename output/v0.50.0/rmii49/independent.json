@@ -1,0 +1,3861 @@
+{
+  "book_sha256": "096c7325aeea47d393d90e59d7b5ec75522b92db1bd085971a68999e52d4f3eb",
+  "components": {
+    "checked_mpns": 18,
+    "clock_guaranteed_jitter_ps": null,
+    "ep_paste_fraction": 0.591715976331361,
+    "phy_peak_ma": null,
+    "recommended_finish_assumption_um": 300
+  },
+  "exclusions": [
+    "Physical, radiated, isolation, field and manufacturing qualification unavailable.",
+    "Carrier speed selects a nominal current scenario. MODE111 allows negotiation, not a forced speed.",
+    "PHY strapping requires MAC high impedance and active reset control. Internal pull, leakage and bead assumptions are not guarantees.",
+    "Clock loading and jitter at 50 MHz unresolved. Do not reuse 75 MHz jitter or 20 MHz no-load current.",
+    "Capacitor tolerance only. Core bulk after bias, aging and ESR, ground spreading and decoupling loop unknown.",
+    "Path sums use nominal centre lines, ideal plane joins and nearest RJ45 barrel contact. They cannot certify differential impedance or actual end-to-end delay.",
+    "Native link calculations are evidence under their own model. Independent CAM comparison requires --cam."
+  ],
+  "matrix": {
+    "4-external": {
+      "board": {
+        "access": {
+          "evidence": {
+            "RX_absolute_delta_um": 112.85750543877111,
+            "TX_absolute_delta_um": 431.974387893084,
+            "centerline_missing": [],
+            "clock_copper": {
+              "external_to_phy_um": 28476.0
+            },
+            "collinear_overlap_um": {
+              "CORE12": 100.0,
+              "E33": 3847.0,
+              "RXD1": 345.0,
+              "V33": 250.0
+            },
+            "direct_no_via": true,
+            "distinct_centerline_um": 727197.0797078208,
+            "drawn_centerline_um": 731739.0797078208,
+            "ground_to_plane_entry": {
+              "470pF": {
+                "to_first_barrel_um": 625.0,
+                "via_at_um": [
+                  33695,
+                  27720
+                ],
+                "via_to_ep_centre_projection_um": 4964.929506045378
+              },
+              "bulk": {
+                "to_first_barrel_um": 875.0,
+                "via_at_um": [
+                  35870,
+                  30595
+                ],
+                "via_to_ep_centre_projection_um": 8107.775588902297
+              }
+            },
+            "path_by_net": {
+              "RX_N": {
+                "branches": 12,
+                "components": 1,
+                "distinct_centerline_um": 13076.675682618968,
+                "sum_length_um": 13076.67568261897,
+                "to_pth_um": 15015.543648263007,
+                "to_pull_um": 2762.4368670764584,
+                "vias": 2
+              },
+              "RX_P": {
+                "branches": 12,
+                "components": 1,
+                "distinct_centerline_um": 13129.503602129436,
+                "sum_length_um": 13129.503602129438,
+                "to_pth_um": 14902.686142824236,
+                "to_pull_um": 3802.817459305202,
+                "vias": 2
+              },
+              "TX_N": {
+                "branches": 13,
+                "components": 1,
+                "distinct_centerline_um": 13231.726188957804,
+                "sum_length_um": 13231.726188957804,
+                "to_pth_um": 15160.238815542512,
+                "to_pull_um": 4372.487373415292,
+                "vias": 2
+              },
+              "TX_P": {
+                "branches": 11,
+                "components": 1,
+                "distinct_centerline_um": 12727.264427649427,
+                "sum_length_um": 12727.264427649427,
+                "to_pth_um": 14728.264427649428,
+                "to_pull_um": 2975.0,
+                "vias": 2
+              }
+            },
+            "top_only": true,
+            "vddcr_to_470pf_clear_um": 1430.0,
+            "vddcr_to_470pf_direct_um": 1430.0,
+            "vddcr_to_470pf_straight_um": 1430.0,
+            "vddcr_to_470pf_um": 1430.0,
+            "vddcr_to_bulk_straight_um": 5030.0,
+            "vddcr_to_bulk_um": 29237.106781186547,
+            "via_count": 77
+          },
+          "geometric_result_only": true,
+          "holds": [],
+          "ok": true,
+          "power_status": "not_supplied",
+          "review_ok": true,
+          "status": "geometry_pass"
+        },
+        "bom_counts": {
+          "C1005C0G1H471G050BA": 1,
+          "C1005X7R1H103K050BB": 3,
+          "C1005X7R1H223K050BB": 2,
+          "C2012X7R1E105K125AB": 1,
+          "CGA4J1X5R1C106K125AC": 2,
+          "HFJ11-E2450HRL": 1,
+          "LAN8742AI-CZ-TR": 1,
+          "MPZ1608S601ATA00": 1,
+          "TNPW040210K0BEED": 5,
+          "TNPW040212K1BEED": 1,
+          "TNPW04021K50BEED": 1,
+          "TNPW040249R9BEED": 4,
+          "TSM-102-01-L-SV": 1,
+          "TSM-105-01-L-SV": 3
+        },
+        "bypass": {
+          "definitive_effective_capacitance_nf": null,
+          "overlapped_axis_um": 0,
+          "reported_direct": true,
+          "state": "direct_top"
+        },
+        "cam": {
+          "balls": 0,
+          "files": 14,
+          "holes": 98,
+          "islands": 281,
+          "measured": false,
+          "nets": 21,
+          "pads_and_probes": 98,
+          "qualified": false,
+          "status": "consistent"
+        },
+        "critical_contacts": {
+          "FE.1": {
+            "at_um": [
+              31765,
+              35520
+            ],
+            "function": "A",
+            "layer": 1,
+            "net": "V33"
+          },
+          "FE.2": {
+            "at_um": [
+              30365,
+              35520
+            ],
+            "function": "B",
+            "layer": 1,
+            "net": "E33"
+          },
+          "JCTL.1": {
+            "at_um": [
+              55540,
+              19920
+            ],
+            "function": "CONTACT1",
+            "layer": 1,
+            "net": "GND"
+          },
+          "JCTL.2": {
+            "at_um": [
+              58460,
+              22460
+            ],
+            "function": "CONTACT2",
+            "layer": 1,
+            "net": "PHY_RST"
+          },
+          "JCTL.3": {
+            "at_um": [
+              55540,
+              25000
+            ],
+            "function": "CONTACT3",
+            "layer": 1,
+            "net": "PHY_INT"
+          },
+          "JCTL.4": {
+            "at_um": [
+              58460,
+              27540
+            ],
+            "function": "CONTACT4",
+            "layer": 1,
+            "net": "MDC"
+          },
+          "JCTL.5": {
+            "at_um": [
+              55540,
+              30080
+            ],
+            "function": "CONTACT5",
+            "layer": 1,
+            "net": "MDIO"
+          },
+          "JETH.1": {
+            "at_um": [
+              26555,
+              14750
+            ],
+            "function": "TD+",
+            "layer": 1,
+            "net": "TX_P"
+          },
+          "JETH.10": {
+            "at_um": [
+              38745,
+              11450
+            ],
+            "function": "SHIELD_R",
+            "layer": 1,
+            "net": "SHIELD"
+          },
+          "JETH.2": {
+            "at_um": [
+              27825,
+              17290
+            ],
+            "function": "TD-",
+            "layer": 1,
+            "net": "TX_N"
+          },
+          "JETH.3": {
+            "at_um": [
+              29095,
+              14750
+            ],
+            "function": "RD+",
+            "layer": 1,
+            "net": "RX_P"
+          },
+          "JETH.4": {
+            "at_um": [
+              30365,
+              17290
+            ],
+            "function": "TXCT",
+            "layer": 1,
+            "net": "E33"
+          },
+          "JETH.5": {
+            "at_um": [
+              31635,
+              14750
+            ],
+            "function": "RXCT",
+            "layer": 1,
+            "net": "E33"
+          },
+          "JETH.6": {
+            "at_um": [
+              32905,
+              17290
+            ],
+            "function": "RD-",
+            "layer": 1,
+            "net": "RX_N"
+          },
+          "JETH.7": {
+            "at_um": [
+              34175,
+              14750
+            ],
+            "function": "NC",
+            "layer": 1,
+            "net": null
+          },
+          "JETH.8": {
+            "at_um": [
+              35445,
+              17290
+            ],
+            "function": "SHIELD",
+            "layer": 1,
+            "net": "SHIELD"
+          },
+          "JETH.9": {
+            "at_um": [
+              23255,
+              11450
+            ],
+            "function": "SHIELD_L",
+            "layer": 1,
+            "net": "SHIELD"
+          },
+          "JPWR.1": {
+            "at_um": [
+              22270,
+              43540
+            ],
+            "function": "CONTACT1",
+            "layer": 1,
+            "net": "V33"
+          },
+          "JPWR.2": {
+            "at_um": [
+              19730,
+              46460
+            ],
+            "function": "CONTACT2",
+            "layer": 1,
+            "net": "GND"
+          },
+          "JRX.1": {
+            "at_um": [
+              36080,
+              43540
+            ],
+            "function": "CONTACT1",
+            "layer": 1,
+            "net": "GND"
+          },
+          "JRX.2": {
+            "at_um": [
+              33540,
+              46460
+            ],
+            "function": "CONTACT2",
+            "layer": 1,
+            "net": "RXD0"
+          },
+          "JRX.3": {
+            "at_um": [
+              31000,
+              43540
+            ],
+            "function": "CONTACT3",
+            "layer": 1,
+            "net": "RXD1"
+          },
+          "JRX.4": {
+            "at_um": [
+              28460,
+              46460
+            ],
+            "function": "CONTACT4",
+            "layer": 1,
+            "net": "CRS_DV"
+          },
+          "JRX.5": {
+            "at_um": [
+              25920,
+              43540
+            ],
+            "function": "CONTACT5",
+            "layer": 1,
+            "net": "REF50_PHY"
+          },
+          "JTX.1": {
+            "at_um": [
+              6460,
+              30080
+            ],
+            "function": "CONTACT1",
+            "layer": 1,
+            "net": "GND"
+          },
+          "JTX.2": {
+            "at_um": [
+              3540,
+              27540
+            ],
+            "function": "CONTACT2",
+            "layer": 1,
+            "net": "TXD0"
+          },
+          "JTX.3": {
+            "at_um": [
+              6460,
+              25000
+            ],
+            "function": "CONTACT3",
+            "layer": 1,
+            "net": "TXD1"
+          },
+          "JTX.4": {
+            "at_um": [
+              3540,
+              22460
+            ],
+            "function": "CONTACT4",
+            "layer": 1,
+            "net": "TXEN"
+          },
+          "JTX.5": {
+            "at_um": [
+              6460,
+              19920
+            ],
+            "function": "CONTACT5",
+            "layer": 1,
+            "net": "GND"
+          },
+          "UPHY.1": {
+            "at_um": [
+              30840,
+              25220
+            ],
+            "function": "VDD2A",
+            "layer": 1,
+            "net": "E33"
+          },
+          "UPHY.10": {
+            "at_um": [
+              28640,
+              28420
+            ],
+            "function": "RXER/PHYAD0",
+            "layer": 1,
+            "net": null
+          },
+          "UPHY.11": {
+            "at_um": [
+              28140,
+              28420
+            ],
+            "function": "CRS_DV/MODE2",
+            "layer": 1,
+            "net": "CRS_DV"
+          },
+          "UPHY.12": {
+            "at_um": [
+              27640,
+              28420
+            ],
+            "function": "MDIO",
+            "layer": 1,
+            "net": "MDIO"
+          },
+          "UPHY.13": {
+            "at_um": [
+              26940,
+              27720
+            ],
+            "function": "MDC",
+            "layer": 1,
+            "net": "MDC"
+          },
+          "UPHY.14": {
+            "at_um": [
+              26940,
+              27220
+            ],
+            "function": "nINT/REFCLKO",
+            "layer": 1,
+            "net": "PHY_INT"
+          },
+          "UPHY.15": {
+            "at_um": [
+              26940,
+              26720
+            ],
+            "function": "nRST",
+            "layer": 1,
+            "net": "PHY_RST"
+          },
+          "UPHY.16": {
+            "at_um": [
+              26940,
+              26220
+            ],
+            "function": "TXEN",
+            "layer": 1,
+            "net": "TXEN"
+          },
+          "UPHY.17": {
+            "at_um": [
+              26940,
+              25720
+            ],
+            "function": "TXD0",
+            "layer": 1,
+            "net": "TXD0"
+          },
+          "UPHY.18": {
+            "at_um": [
+              26940,
+              25220
+            ],
+            "function": "TXD1",
+            "layer": 1,
+            "net": "TXD1"
+          },
+          "UPHY.19": {
+            "at_um": [
+              27640,
+              24520
+            ],
+            "function": "VDD1A",
+            "layer": 1,
+            "net": "E33"
+          },
+          "UPHY.2": {
+            "at_um": [
+              30840,
+              25720
+            ],
+            "function": "LED2/nINT/nPME/nINTSEL",
+            "layer": 1,
+            "net": null
+          },
+          "UPHY.20": {
+            "at_um": [
+              28140,
+              24520
+            ],
+            "function": "TXN",
+            "layer": 1,
+            "net": "TX_N"
+          },
+          "UPHY.21": {
+            "at_um": [
+              28640,
+              24520
+            ],
+            "function": "TXP",
+            "layer": 1,
+            "net": "TX_P"
+          },
+          "UPHY.22": {
+            "at_um": [
+              29140,
+              24520
+            ],
+            "function": "RXN",
+            "layer": 1,
+            "net": "RX_N"
+          },
+          "UPHY.23": {
+            "at_um": [
+              29640,
+              24520
+            ],
+            "function": "RXP",
+            "layer": 1,
+            "net": "RX_P"
+          },
+          "UPHY.24": {
+            "at_um": [
+              30140,
+              24520
+            ],
+            "function": "RBIAS",
+            "layer": 1,
+            "net": "RBIAS"
+          },
+          "UPHY.25": {
+            "at_um": [
+              28890,
+              26470
+            ],
+            "function": "VSS",
+            "layer": 1,
+            "net": "GND"
+          },
+          "UPHY.3": {
+            "at_um": [
+              30840,
+              26220
+            ],
+            "function": "LED1/nINT/nPME/REGOFF",
+            "layer": 1,
+            "net": null
+          },
+          "UPHY.4": {
+            "at_um": [
+              30840,
+              26720
+            ],
+            "function": "XTAL2",
+            "layer": 1,
+            "net": null
+          },
+          "UPHY.5": {
+            "at_um": [
+              30840,
+              27220
+            ],
+            "function": "XTAL1/CLKIN",
+            "layer": 1,
+            "net": "REF50_PHY"
+          },
+          "UPHY.6": {
+            "at_um": [
+              30840,
+              27720
+            ],
+            "function": "VDDCR",
+            "layer": 1,
+            "net": "CORE12"
+          },
+          "UPHY.7": {
+            "at_um": [
+              30140,
+              28420
+            ],
+            "function": "RXD1/MODE1",
+            "layer": 1,
+            "net": "RXD1"
+          },
+          "UPHY.8": {
+            "at_um": [
+              29640,
+              28420
+            ],
+            "function": "RXD0/MODE0",
+            "layer": 1,
+            "net": "RXD0"
+          },
+          "UPHY.9": {
+            "at_um": [
+              29140,
+              28420
+            ],
+            "function": "VDDIO",
+            "layer": 1,
+            "net": "V33"
+          }
+        },
+        "edge_overhang_um": 2500,
+        "electrical": {
+          "absolute_peak_ma": null,
+          "clock_qualified": false,
+          "full_supply_swing_would_exceed_10pct": true,
+          "hold_strap_ns": 1,
+          "input_window_ok": true,
+          "management_clock_max_hz": 2500000.0,
+          "management_read_earliest_latest_ns": [
+            0,
+            300
+          ],
+          "management_write_setup_hold_ns": [
+            10,
+            10
+          ],
+          "max_jitter_ps_pp": 150,
+          "mdio_drive_test_ma": 8,
+          "mdio_estimated_pull_ma": 2.3160759357078375,
+          "oscillator": null,
+          "power_qualified": false,
+          "power_turn_off_max_ms": 500,
+          "power_turn_on_max_ms": 50,
+          "powered_off_drive_permitted": false,
+          "rbias_corner_ohm": [
+            12068.2571625,
+            12131.782162499998
+          ],
+          "release_after_power_min_ms": 25,
+          "required_clock_duty": [
+            0.4,
+            0.6
+          ],
+          "required_clock_ppm": 50,
+          "reset_assert_min_us": 100,
+          "reset_guaranteed": false,
+          "reset_low_sensitivity_margin_v": 0.038424025000000084,
+          "reset_low_sensitivity_v": 0.6015759749999999,
+          "rmii_input_setup_hold_ns": [
+            4,
+            1.5
+          ],
+          "rmii_output_earliest_latest_ns": [
+            3,
+            15
+          ],
+          "rmii_timing_load_pf": [
+            10,
+            25
+          ],
+          "selected_typical_phy_ma": 50,
+          "setup_strap_ns": 200,
+          "source_clock": "external",
+          "speed_scenario_mbps": 100,
+          "split_power_release_min_ms": 50,
+          "startup_to_upper_relative_if_swung": 0.10526315789473695,
+          "strap_high_sensitivity_margin_v": 1.1347373374999998,
+          "termination_corner_ohm": [
+            49.769093587499995,
+            50.031068587499995
+          ],
+          "traffic_sensitivity": {
+            "10": {
+              "analog_below_min_in_sensitivity": false,
+              "analog_remaining_v": 0.11564999999999959,
+              "bead_assume_full_typ_drop_v": 0.01935,
+              "bead_loss_mw": 2.49615,
+              "device_only_typ_ma": 24,
+              "phy_plus_magnetics_typ_ma": 129
+            },
+            "100": {
+              "analog_below_min_in_sensitivity": false,
+              "analog_remaining_v": 0.12119999999999997,
+              "bead_assume_full_typ_drop_v": 0.0138,
+              "bead_loss_mw": 1.2695999999999998,
+              "device_only_typ_ma": 50,
+              "phy_plus_magnetics_typ_ma": 92
+            }
+          },
+          "vddcr_effective_nf": null,
+          "vddcr_esr_max_ohm": null,
+          "vddcr_minus_10pct_nf": 900.0,
+          "vddcr_nominal_nf": 1000.0,
+          "vddcr_nominal_tolerance_shortfall": true
+        },
+        "holds": [
+          "external_host_load_and_timing",
+          "reset_and_boot_straps",
+          "input_current_and_temperature",
+          "core_esr_and_bias",
+          "isolation_and_emc",
+          "no_hardware_evidence",
+          "core_bulk_minus_tolerance"
+        ],
+        "measured": false,
+        "native_link": {
+          "logical_review": "conditional",
+          "native_link_ok": true,
+          "selected": {
+            "error_fraction": 0.0,
+            "ok": true,
+            "outer_um": 89,
+            "pairs": [
+              {
+                "limit": [
+                  90.0,
+                  110.0
+                ],
+                "nets": [
+                  "TX_P",
+                  "TX_N"
+                ],
+                "ohm": [
+                  90.48043904021443,
+                  109.7001632823847
+                ]
+              },
+              {
+                "limit": [
+                  90.0,
+                  110.0
+                ],
+                "nets": [
+                  "RX_P",
+                  "RX_N"
+                ],
+                "ohm": [
+                  90.48043904021443,
+                  109.7001632823847
+                ]
+              }
+            ]
+          }
+        },
+        "native_ok": true,
+        "nc": 5,
+        "nets": 21,
+        "parts": 27,
+        "pins": 94,
+        "probe_screen": {
+          "fixture_verified": false,
+          "previous_copper_retained": "PASS",
+          "rails": [
+            "CORE12",
+            "E33",
+            "GND",
+            "V33"
+          ],
+          "tip_margin_um": 64.0
+        },
+        "production": false,
+        "qualified": false,
+        "routing": {
+          "RX_absolute_delta_um": 112.85750543877111,
+          "TX_absolute_delta_um": 431.974387893084,
+          "centerline_missing": [],
+          "clock_copper": {
+            "external_to_phy_um": 28476.0
+          },
+          "collinear_overlap_um": {
+            "CORE12": 100.0,
+            "E33": 3847.0,
+            "RXD1": 345.0,
+            "V33": 250.0
+          },
+          "direct_no_via": true,
+          "distinct_centerline_um": 726197.0797078208,
+          "drawn_centerline_um": 730739.0797078208,
+          "ground_to_plane_entry": {
+            "470pF": {
+              "to_first_barrel_um": 625.0,
+              "via_at_um": [
+                33695,
+                27720
+              ],
+              "via_to_ep_centre_projection_um": 4964.929506045378
+            },
+            "bulk": {
+              "to_first_barrel_um": 875.0,
+              "via_at_um": [
+                35870,
+                30595
+              ],
+              "via_to_ep_centre_projection_um": 8107.775588902297
+            }
+          },
+          "path_by_net": {
+            "RX_N": {
+              "branches": 12,
+              "components": 1,
+              "distinct_centerline_um": 13076.675682618968,
+              "sum_length_um": 13076.67568261897,
+              "to_pth_um": 15015.543648263007,
+              "to_pull_um": 2762.4368670764584,
+              "vias": 2
+            },
+            "RX_P": {
+              "branches": 12,
+              "components": 1,
+              "distinct_centerline_um": 13129.503602129436,
+              "sum_length_um": 13129.503602129438,
+              "to_pth_um": 14902.686142824236,
+              "to_pull_um": 3802.817459305202,
+              "vias": 2
+            },
+            "TX_N": {
+              "branches": 13,
+              "components": 1,
+              "distinct_centerline_um": 13231.726188957804,
+              "sum_length_um": 13231.726188957804,
+              "to_pth_um": 15160.238815542512,
+              "to_pull_um": 4372.487373415292,
+              "vias": 2
+            },
+            "TX_P": {
+              "branches": 11,
+              "components": 1,
+              "distinct_centerline_um": 12727.264427649427,
+              "sum_length_um": 12727.264427649427,
+              "to_pth_um": 14728.264427649428,
+              "to_pull_um": 2975.0,
+              "vias": 2
+            }
+          },
+          "top_only": true,
+          "vddcr_to_470pf_clear_um": 1430.0,
+          "vddcr_to_470pf_direct_um": 1430.0,
+          "vddcr_to_470pf_straight_um": 1430.0,
+          "vddcr_to_470pf_um": 1430.0,
+          "vddcr_to_bulk_straight_um": 5030.0,
+          "vddcr_to_bulk_um": 29237.106781186547,
+          "via_count": 77
+        },
+        "source_stage": "review",
+        "status": "conditional"
+      },
+      "inputs": {
+        "design": "f23a88c49150d2d765d17a347f684fdd0e1626202510e483b316e4d62ec4c676",
+        "request": "240d5e76292d9cca9421f9e6769b12ffe5e314e7894d12569829aa65f681eae6",
+        "review": "7f518b94827343cc2ca5c1cafd40113f78e2868288d1bd9c5b933941e39abfe4"
+      },
+      "rejections": {
+        "assembly.access_copper": "TRACE_EDIT",
+        "assembly.assignments": "ASSEMBLY",
+        "assembly.base": "REVIEW",
+        "assembly.claim": "CLAIM",
+        "assembly.contact": "CONTACT",
+        "assembly.foil": "REVIEW",
+        "assembly.terminals": "ASSEMBLY",
+        "assembly.tip": "CONTACT",
+        "library.bead": "BEAD",
+        "library.bias": "RESISTOR",
+        "library.bypass": "CAP_VALUE",
+        "library.copper_mirror": "QFN",
+        "library.core_source": "MODE",
+        "library.drill": "PTH",
+        "library.fake_limit": "CURRENT",
+        "library.hidden_shunt": "INTERNAL",
+        "library.jitter": "OSC",
+        "library.overhang": "JACK_BODY",
+        "library.phy_address": "MODE",
+        "library.pin_polarity": "PHY_PIN",
+        "library.retention": "POST",
+        "library.row": "STAGGER",
+        "library.source": "VENDOR",
+        "library.stencil": "STENCIL",
+        "library.thermal_hole": "VIA_ARRAY",
+        "library.tolerance": "RESISTOR",
+        "library.tx_ct": "JACK_PIN",
+        "library.voltage": "OSC",
+        "result.board_polarity": "BIND",
+        "result.bypass_claim": "DECOUPLER",
+        "result.bypass_target": "DECOUPLER",
+        "result.clock_direction": "CLOCK_SELECT",
+        "result.land_via": "EP_PLATING",
+        "result.lead": "JACK_PLATING",
+        "result.link_substitution": "LINK_COPPER",
+        "result.mask": "MASK",
+        "result.mdio_pull": "PERIPHERALS",
+        "result.measured": "CLAIM",
+        "result.open": "OPEN",
+        "result.orientation": "LAND",
+        "result.paired": "POLARITY",
+        "result.phy_ref": "IDENTITY",
+        "result.position": "EDGE",
+        "result.power": "POWER",
+        "result.power_input": "NUMBER",
+        "result.promote": "CLAIM",
+        "result.protocol_claim": "CLAIM",
+        "result.reference": "REFERENCE",
+        "result.repeated_stroke": "LINK_COPPER",
+        "result.reset_pull": "PERIPHERALS",
+        "result.skew": "IMPEDANCE",
+        "result.slot": "NPTH",
+        "result.stencil": "STENCIL",
+        "result.terminal": "PERIPHERALS",
+        "result.variant": "REQUEST",
+        "swap.JCTL.4.JCTL.5": "NET",
+        "swap.JETH.1.JETH.2": "NET",
+        "swap.JETH.4.JETH.8": "NET",
+        "swap.JETH.7.JETH.10": "NET",
+        "swap.JPWR.1.JPWR.2": "NET",
+        "swap.JRX.5.JTX.2": "NET",
+        "swap.UPHY.10.UPHY.11": "NET",
+        "swap.UPHY.14.UPHY.15": "NET",
+        "swap.UPHY.25.UPHY.6": "NET",
+        "swap.UPHY.5.UPHY.4": "NET"
+      }
+    },
+    "4-on_board": {
+      "board": {
+        "access": {
+          "evidence": {
+            "RX_absolute_delta_um": 381.55808228965907,
+            "TX_absolute_delta_um": 347.1215741506985,
+            "centerline_missing": [],
+            "clock_copper": {
+              "REF50": {
+                "copper_excluding_resistor_um": 45635.949493661166,
+                "series_to_sink_um": 41661.0,
+                "xr_to_series_um": 3974.9494936611663
+              },
+              "REF50_PHY": {
+                "copper_excluding_resistor_um": 25819.949493661166,
+                "series_to_sink_um": 20575.0,
+                "xr_to_series_um": 5244.949493661166
+              }
+            },
+            "collinear_overlap_um": {
+              "CRS_DV": 650.0,
+              "E33": 3285.9999999999854,
+              "PHY_RST": 725.0,
+              "REF50_DRV": 960.0,
+              "RXD1": 1065.0,
+              "V33": 1895.0
+            },
+            "direct_no_via": true,
+            "distinct_centerline_um": 662074.4195360409,
+            "drawn_centerline_um": 670655.4195360409,
+            "ground_to_plane_entry": {
+              "470pF": {
+                "to_first_barrel_um": 625.0,
+                "via_at_um": [
+                  33505,
+                  27720
+                ],
+                "via_to_ep_centre_projection_um": 4964.929506045378
+              },
+              "bulk": {
+                "to_first_barrel_um": 875.0,
+                "via_at_um": [
+                  35680,
+                  30595
+                ],
+                "via_to_ep_centre_projection_um": 8107.775588902297
+              }
+            },
+            "path_by_net": {
+              "RX_N": {
+                "branches": 12,
+                "components": 1,
+                "distinct_centerline_um": 13266.675682618968,
+                "sum_length_um": 13266.67568261897,
+                "to_pth_um": 15205.543648263007,
+                "to_pull_um": 2762.4368670764584,
+                "vias": 2
+              },
+              "RX_P": {
+                "branches": 12,
+                "components": 1,
+                "distinct_centerline_um": 13050.803025278548,
+                "sum_length_um": 13050.80302527855,
+                "to_pth_um": 14823.985565973348,
+                "to_pull_um": 3802.817459305202,
+                "vias": 2
+              },
+              "TX_N": {
+                "branches": 13,
+                "components": 1,
+                "distinct_centerline_um": 12880.304832720494,
+                "sum_length_um": 12880.304832720494,
+                "to_pth_um": 14850.238815542512,
+                "to_pull_um": 4081.0660171779823,
+                "vias": 2
+              },
+              "TX_P": {
+                "branches": 11,
+                "components": 1,
+                "distinct_centerline_um": 12502.117241391812,
+                "sum_length_um": 12502.117241391812,
+                "to_pth_um": 14503.117241391814,
+                "to_pull_um": 2975.0,
+                "vias": 2
+              }
+            },
+            "top_only": true,
+            "vddcr_to_470pf_clear_um": 1430.0,
+            "vddcr_to_470pf_direct_um": 1430.0,
+            "vddcr_to_470pf_straight_um": 1430.0,
+            "vddcr_to_470pf_um": 1430.0,
+            "vddcr_to_bulk_straight_um": 5030.0,
+            "vddcr_to_bulk_um": 10463.106781186547,
+            "via_count": 84
+          },
+          "geometric_result_only": true,
+          "holds": [],
+          "ok": true,
+          "power_status": "not_supplied",
+          "review_ok": true,
+          "status": "geometry_pass"
+        },
+        "bom_counts": {
+          "C1005C0G1H471G050BA": 1,
+          "C1005X7R1H103K050BB": 3,
+          "C1005X7R1H104K050BB": 1,
+          "C1005X7R1H223K050BB": 2,
+          "C2012X7R1E105K125AB": 1,
+          "CGA4J1X5R1C106K125AC": 2,
+          "HFJ11-E2450HRL": 1,
+          "LAN8742AI-CZ-TR": 1,
+          "MPZ1608S601ATA00": 1,
+          "SiT8008BI-21-33E-50.000000D": 1,
+          "TNPW040210K0BEED": 5,
+          "TNPW040212K1BEED": 1,
+          "TNPW04021K50BEED": 1,
+          "TNPW040233R0DEED": 2,
+          "TNPW040249R9BEED": 4,
+          "TSM-102-01-L-SV": 1,
+          "TSM-105-01-L-SV": 3
+        },
+        "bypass": {
+          "definitive_effective_capacitance_nf": null,
+          "overlapped_axis_um": 0,
+          "reported_direct": true,
+          "state": "direct_top"
+        },
+        "cam": {
+          "balls": 0,
+          "files": 14,
+          "holes": 105,
+          "islands": 301,
+          "measured": false,
+          "nets": 23,
+          "pads_and_probes": 108,
+          "qualified": false,
+          "status": "consistent"
+        },
+        "critical_contacts": {
+          "FE.1": {
+            "at_um": [
+              15965,
+              22520
+            ],
+            "function": "A",
+            "layer": 1,
+            "net": "V33"
+          },
+          "FE.2": {
+            "at_um": [
+              15965,
+              21120
+            ],
+            "function": "B",
+            "layer": 1,
+            "net": "E33"
+          },
+          "JCTL.1": {
+            "at_um": [
+              55540,
+              19920
+            ],
+            "function": "CONTACT1",
+            "layer": 1,
+            "net": "GND"
+          },
+          "JCTL.2": {
+            "at_um": [
+              58460,
+              22460
+            ],
+            "function": "CONTACT2",
+            "layer": 1,
+            "net": "PHY_RST"
+          },
+          "JCTL.3": {
+            "at_um": [
+              55540,
+              25000
+            ],
+            "function": "CONTACT3",
+            "layer": 1,
+            "net": "PHY_INT"
+          },
+          "JCTL.4": {
+            "at_um": [
+              58460,
+              27540
+            ],
+            "function": "CONTACT4",
+            "layer": 1,
+            "net": "MDC"
+          },
+          "JCTL.5": {
+            "at_um": [
+              55540,
+              30080
+            ],
+            "function": "CONTACT5",
+            "layer": 1,
+            "net": "MDIO"
+          },
+          "JETH.1": {
+            "at_um": [
+              26555,
+              14750
+            ],
+            "function": "TD+",
+            "layer": 1,
+            "net": "TX_P"
+          },
+          "JETH.10": {
+            "at_um": [
+              38745,
+              11450
+            ],
+            "function": "SHIELD_R",
+            "layer": 1,
+            "net": "SHIELD"
+          },
+          "JETH.2": {
+            "at_um": [
+              27825,
+              17290
+            ],
+            "function": "TD-",
+            "layer": 1,
+            "net": "TX_N"
+          },
+          "JETH.3": {
+            "at_um": [
+              29095,
+              14750
+            ],
+            "function": "RD+",
+            "layer": 1,
+            "net": "RX_P"
+          },
+          "JETH.4": {
+            "at_um": [
+              30365,
+              17290
+            ],
+            "function": "TXCT",
+            "layer": 1,
+            "net": "E33"
+          },
+          "JETH.5": {
+            "at_um": [
+              31635,
+              14750
+            ],
+            "function": "RXCT",
+            "layer": 1,
+            "net": "E33"
+          },
+          "JETH.6": {
+            "at_um": [
+              32905,
+              17290
+            ],
+            "function": "RD-",
+            "layer": 1,
+            "net": "RX_N"
+          },
+          "JETH.7": {
+            "at_um": [
+              34175,
+              14750
+            ],
+            "function": "NC",
+            "layer": 1,
+            "net": null
+          },
+          "JETH.8": {
+            "at_um": [
+              35445,
+              17290
+            ],
+            "function": "SHIELD",
+            "layer": 1,
+            "net": "SHIELD"
+          },
+          "JETH.9": {
+            "at_um": [
+              23255,
+              11450
+            ],
+            "function": "SHIELD_L",
+            "layer": 1,
+            "net": "SHIELD"
+          },
+          "JPWR.1": {
+            "at_um": [
+              22270,
+              43540
+            ],
+            "function": "CONTACT1",
+            "layer": 1,
+            "net": "V33"
+          },
+          "JPWR.2": {
+            "at_um": [
+              19730,
+              46460
+            ],
+            "function": "CONTACT2",
+            "layer": 1,
+            "net": "GND"
+          },
+          "JRX.1": {
+            "at_um": [
+              36080,
+              43540
+            ],
+            "function": "CONTACT1",
+            "layer": 1,
+            "net": "GND"
+          },
+          "JRX.2": {
+            "at_um": [
+              33540,
+              46460
+            ],
+            "function": "CONTACT2",
+            "layer": 1,
+            "net": "RXD0"
+          },
+          "JRX.3": {
+            "at_um": [
+              31000,
+              43540
+            ],
+            "function": "CONTACT3",
+            "layer": 1,
+            "net": "RXD1"
+          },
+          "JRX.4": {
+            "at_um": [
+              28460,
+              46460
+            ],
+            "function": "CONTACT4",
+            "layer": 1,
+            "net": "CRS_DV"
+          },
+          "JRX.5": {
+            "at_um": [
+              25920,
+              43540
+            ],
+            "function": "CONTACT5",
+            "layer": 1,
+            "net": "REF50"
+          },
+          "JTX.1": {
+            "at_um": [
+              6460,
+              30080
+            ],
+            "function": "CONTACT1",
+            "layer": 1,
+            "net": "GND"
+          },
+          "JTX.2": {
+            "at_um": [
+              3540,
+              27540
+            ],
+            "function": "CONTACT2",
+            "layer": 1,
+            "net": "TXD0"
+          },
+          "JTX.3": {
+            "at_um": [
+              6460,
+              25000
+            ],
+            "function": "CONTACT3",
+            "layer": 1,
+            "net": "TXD1"
+          },
+          "JTX.4": {
+            "at_um": [
+              3540,
+              22460
+            ],
+            "function": "CONTACT4",
+            "layer": 1,
+            "net": "TXEN"
+          },
+          "JTX.5": {
+            "at_um": [
+              6460,
+              19920
+            ],
+            "function": "CONTACT5",
+            "layer": 1,
+            "net": "GND"
+          },
+          "UPHY.1": {
+            "at_um": [
+              30650,
+              25220
+            ],
+            "function": "VDD2A",
+            "layer": 1,
+            "net": "E33"
+          },
+          "UPHY.10": {
+            "at_um": [
+              28450,
+              28420
+            ],
+            "function": "RXER/PHYAD0",
+            "layer": 1,
+            "net": null
+          },
+          "UPHY.11": {
+            "at_um": [
+              27950,
+              28420
+            ],
+            "function": "CRS_DV/MODE2",
+            "layer": 1,
+            "net": "CRS_DV"
+          },
+          "UPHY.12": {
+            "at_um": [
+              27450,
+              28420
+            ],
+            "function": "MDIO",
+            "layer": 1,
+            "net": "MDIO"
+          },
+          "UPHY.13": {
+            "at_um": [
+              26750,
+              27720
+            ],
+            "function": "MDC",
+            "layer": 1,
+            "net": "MDC"
+          },
+          "UPHY.14": {
+            "at_um": [
+              26750,
+              27220
+            ],
+            "function": "nINT/REFCLKO",
+            "layer": 1,
+            "net": "PHY_INT"
+          },
+          "UPHY.15": {
+            "at_um": [
+              26750,
+              26720
+            ],
+            "function": "nRST",
+            "layer": 1,
+            "net": "PHY_RST"
+          },
+          "UPHY.16": {
+            "at_um": [
+              26750,
+              26220
+            ],
+            "function": "TXEN",
+            "layer": 1,
+            "net": "TXEN"
+          },
+          "UPHY.17": {
+            "at_um": [
+              26750,
+              25720
+            ],
+            "function": "TXD0",
+            "layer": 1,
+            "net": "TXD0"
+          },
+          "UPHY.18": {
+            "at_um": [
+              26750,
+              25220
+            ],
+            "function": "TXD1",
+            "layer": 1,
+            "net": "TXD1"
+          },
+          "UPHY.19": {
+            "at_um": [
+              27450,
+              24520
+            ],
+            "function": "VDD1A",
+            "layer": 1,
+            "net": "E33"
+          },
+          "UPHY.2": {
+            "at_um": [
+              30650,
+              25720
+            ],
+            "function": "LED2/nINT/nPME/nINTSEL",
+            "layer": 1,
+            "net": null
+          },
+          "UPHY.20": {
+            "at_um": [
+              27950,
+              24520
+            ],
+            "function": "TXN",
+            "layer": 1,
+            "net": "TX_N"
+          },
+          "UPHY.21": {
+            "at_um": [
+              28450,
+              24520
+            ],
+            "function": "TXP",
+            "layer": 1,
+            "net": "TX_P"
+          },
+          "UPHY.22": {
+            "at_um": [
+              28950,
+              24520
+            ],
+            "function": "RXN",
+            "layer": 1,
+            "net": "RX_N"
+          },
+          "UPHY.23": {
+            "at_um": [
+              29450,
+              24520
+            ],
+            "function": "RXP",
+            "layer": 1,
+            "net": "RX_P"
+          },
+          "UPHY.24": {
+            "at_um": [
+              29950,
+              24520
+            ],
+            "function": "RBIAS",
+            "layer": 1,
+            "net": "RBIAS"
+          },
+          "UPHY.25": {
+            "at_um": [
+              28700,
+              26470
+            ],
+            "function": "VSS",
+            "layer": 1,
+            "net": "GND"
+          },
+          "UPHY.3": {
+            "at_um": [
+              30650,
+              26220
+            ],
+            "function": "LED1/nINT/nPME/REGOFF",
+            "layer": 1,
+            "net": null
+          },
+          "UPHY.4": {
+            "at_um": [
+              30650,
+              26720
+            ],
+            "function": "XTAL2",
+            "layer": 1,
+            "net": null
+          },
+          "UPHY.5": {
+            "at_um": [
+              30650,
+              27220
+            ],
+            "function": "XTAL1/CLKIN",
+            "layer": 1,
+            "net": "REF50_PHY"
+          },
+          "UPHY.6": {
+            "at_um": [
+              30650,
+              27720
+            ],
+            "function": "VDDCR",
+            "layer": 1,
+            "net": "CORE12"
+          },
+          "UPHY.7": {
+            "at_um": [
+              29950,
+              28420
+            ],
+            "function": "RXD1/MODE1",
+            "layer": 1,
+            "net": "RXD1"
+          },
+          "UPHY.8": {
+            "at_um": [
+              29450,
+              28420
+            ],
+            "function": "RXD0/MODE0",
+            "layer": 1,
+            "net": "RXD0"
+          },
+          "UPHY.9": {
+            "at_um": [
+              28950,
+              28420
+            ],
+            "function": "VDDIO",
+            "layer": 1,
+            "net": "V33"
+          },
+          "XR.1": {
+            "at_um": [
+              39500,
+              24050
+            ],
+            "function": "OE",
+            "layer": 1,
+            "net": "V33"
+          },
+          "XR.2": {
+            "at_um": [
+              41700,
+              24050
+            ],
+            "function": "GND",
+            "layer": 1,
+            "net": "GND"
+          },
+          "XR.3": {
+            "at_um": [
+              41700,
+              25950
+            ],
+            "function": "OUT",
+            "layer": 1,
+            "net": "REF50_DRV"
+          },
+          "XR.4": {
+            "at_um": [
+              39500,
+              25950
+            ],
+            "function": "VDD",
+            "layer": 1,
+            "net": "V33"
+          }
+        },
+        "edge_overhang_um": 2500,
+        "electrical": {
+          "absolute_peak_ma": null,
+          "clock_qualified": false,
+          "full_supply_swing_would_exceed_10pct": true,
+          "hold_strap_ns": 1,
+          "input_window_ok": true,
+          "management_clock_max_hz": 2500000.0,
+          "management_read_earliest_latest_ns": [
+            0,
+            300
+          ],
+          "management_write_setup_hold_ns": [
+            10,
+            10
+          ],
+          "max_jitter_ps_pp": 150,
+          "mdio_drive_test_ma": 8,
+          "mdio_estimated_pull_ma": 2.3160759357078375,
+          "oscillator": {
+            "clk_ppm_reserve": 30,
+            "duty_fraction": [
+              0.45,
+              0.55
+            ],
+            "frequency_hz": [
+              49999000.0,
+              50000999.99999999
+            ],
+            "high_v_over_phy_threshold": 1.9114999999999998,
+            "load_test_pf": 15,
+            "low_margin_before_series_v": 0.0034999999999999476,
+            "low_voltage_series_budget_ua": 105.36172854494976,
+            "peak_to_peak_jitter_ps": null,
+            "startup_max_ms": 5,
+            "valid_dc_sensitivity": true
+          },
+          "power_qualified": false,
+          "power_turn_off_max_ms": 500,
+          "power_turn_on_max_ms": 50,
+          "powered_off_drive_permitted": false,
+          "rbias_corner_ohm": [
+            12068.2571625,
+            12131.782162499998
+          ],
+          "release_after_power_min_ms": 25,
+          "required_clock_duty": [
+            0.4,
+            0.6
+          ],
+          "required_clock_ppm": 50,
+          "reset_assert_min_us": 100,
+          "reset_guaranteed": false,
+          "reset_low_sensitivity_margin_v": 0.038424025000000084,
+          "reset_low_sensitivity_v": 0.6015759749999999,
+          "rmii_input_setup_hold_ns": [
+            4,
+            1.5
+          ],
+          "rmii_output_earliest_latest_ns": [
+            3,
+            15
+          ],
+          "rmii_timing_load_pf": [
+            10,
+            25
+          ],
+          "selected_typical_phy_ma": 50,
+          "setup_strap_ns": 200,
+          "source_clock": "on_board",
+          "speed_scenario_mbps": 100,
+          "split_power_release_min_ms": 50,
+          "startup_to_upper_relative_if_swung": 0.10526315789473695,
+          "strap_high_sensitivity_margin_v": 1.1347373374999998,
+          "termination_corner_ohm": [
+            49.769093587499995,
+            50.031068587499995
+          ],
+          "traffic_sensitivity": {
+            "10": {
+              "analog_below_min_in_sensitivity": false,
+              "analog_remaining_v": 0.11564999999999959,
+              "bead_assume_full_typ_drop_v": 0.01935,
+              "bead_loss_mw": 2.49615,
+              "device_only_typ_ma": 24,
+              "phy_plus_magnetics_typ_ma": 129
+            },
+            "100": {
+              "analog_below_min_in_sensitivity": false,
+              "analog_remaining_v": 0.12119999999999997,
+              "bead_assume_full_typ_drop_v": 0.0138,
+              "bead_loss_mw": 1.2695999999999998,
+              "device_only_typ_ma": 50,
+              "phy_plus_magnetics_typ_ma": 92
+            }
+          },
+          "vddcr_effective_nf": null,
+          "vddcr_esr_max_ohm": null,
+          "vddcr_minus_10pct_nf": 900.0,
+          "vddcr_nominal_nf": 1000.0,
+          "vddcr_nominal_tolerance_shortfall": true
+        },
+        "holds": [
+          "external_host_load_and_timing",
+          "reset_and_boot_straps",
+          "input_current_and_temperature",
+          "core_esr_and_bias",
+          "isolation_and_emc",
+          "no_hardware_evidence",
+          "core_bulk_minus_tolerance"
+        ],
+        "measured": false,
+        "native_link": {
+          "logical_review": "conditional",
+          "native_link_ok": true,
+          "selected": {
+            "error_fraction": 0.0,
+            "ok": true,
+            "outer_um": 89,
+            "pairs": [
+              {
+                "limit": [
+                  90.0,
+                  110.0
+                ],
+                "nets": [
+                  "TX_P",
+                  "TX_N"
+                ],
+                "ohm": [
+                  90.48043904021443,
+                  109.7001632823847
+                ]
+              },
+              {
+                "limit": [
+                  90.0,
+                  110.0
+                ],
+                "nets": [
+                  "RX_P",
+                  "RX_N"
+                ],
+                "ohm": [
+                  90.48043904021443,
+                  109.7001632823847
+                ]
+              }
+            ]
+          }
+        },
+        "native_ok": true,
+        "nc": 5,
+        "nets": 23,
+        "parts": 31,
+        "pins": 104,
+        "probe_screen": {
+          "fixture_verified": false,
+          "previous_copper_retained": "PASS",
+          "rails": [
+            "CORE12",
+            "E33",
+            "GND",
+            "V33"
+          ],
+          "tip_margin_um": 64.0
+        },
+        "production": false,
+        "qualified": false,
+        "routing": {
+          "RX_absolute_delta_um": 381.55808228965907,
+          "TX_absolute_delta_um": 347.1215741506985,
+          "centerline_missing": [],
+          "clock_copper": {
+            "REF50": {
+              "copper_excluding_resistor_um": 45635.949493661166,
+              "series_to_sink_um": 41661.0,
+              "xr_to_series_um": 3974.9494936611663
+            },
+            "REF50_PHY": {
+              "copper_excluding_resistor_um": 25819.949493661166,
+              "series_to_sink_um": 20575.0,
+              "xr_to_series_um": 5244.949493661166
+            }
+          },
+          "collinear_overlap_um": {
+            "CRS_DV": 650.0,
+            "E33": 3285.9999999999854,
+            "PHY_RST": 725.0,
+            "REF50_DRV": 960.0,
+            "RXD1": 1065.0,
+            "V33": 1895.0
+          },
+          "direct_no_via": true,
+          "distinct_centerline_um": 661574.4195360409,
+          "drawn_centerline_um": 670155.4195360409,
+          "ground_to_plane_entry": {
+            "470pF": {
+              "to_first_barrel_um": 625.0,
+              "via_at_um": [
+                33505,
+                27720
+              ],
+              "via_to_ep_centre_projection_um": 4964.929506045378
+            },
+            "bulk": {
+              "to_first_barrel_um": 875.0,
+              "via_at_um": [
+                35680,
+                30595
+              ],
+              "via_to_ep_centre_projection_um": 8107.775588902297
+            }
+          },
+          "path_by_net": {
+            "RX_N": {
+              "branches": 12,
+              "components": 1,
+              "distinct_centerline_um": 13266.675682618968,
+              "sum_length_um": 13266.67568261897,
+              "to_pth_um": 15205.543648263007,
+              "to_pull_um": 2762.4368670764584,
+              "vias": 2
+            },
+            "RX_P": {
+              "branches": 12,
+              "components": 1,
+              "distinct_centerline_um": 13050.803025278548,
+              "sum_length_um": 13050.80302527855,
+              "to_pth_um": 14823.985565973348,
+              "to_pull_um": 3802.817459305202,
+              "vias": 2
+            },
+            "TX_N": {
+              "branches": 13,
+              "components": 1,
+              "distinct_centerline_um": 12880.304832720494,
+              "sum_length_um": 12880.304832720494,
+              "to_pth_um": 14850.238815542512,
+              "to_pull_um": 4081.0660171779823,
+              "vias": 2
+            },
+            "TX_P": {
+              "branches": 11,
+              "components": 1,
+              "distinct_centerline_um": 12502.117241391812,
+              "sum_length_um": 12502.117241391812,
+              "to_pth_um": 14503.117241391814,
+              "to_pull_um": 2975.0,
+              "vias": 2
+            }
+          },
+          "top_only": true,
+          "vddcr_to_470pf_clear_um": 1430.0,
+          "vddcr_to_470pf_direct_um": 1430.0,
+          "vddcr_to_470pf_straight_um": 1430.0,
+          "vddcr_to_470pf_um": 1430.0,
+          "vddcr_to_bulk_straight_um": 5030.0,
+          "vddcr_to_bulk_um": 10463.106781186547,
+          "via_count": 84
+        },
+        "source_stage": "review",
+        "status": "conditional"
+      },
+      "inputs": {
+        "design": "e7c5bf7cdbf82b9ab9ad20f9c53340dcde4a5282981675a4659fbe450d409678",
+        "request": "4c823967be0269ae728a558fe7d6764a866ab13f6ab4267c5fd5d14b91036714",
+        "review": "5e504f4b28a7befb4c5c2e37df0bc1ea881e9a4a19dae8362e97e8db2cd91539"
+      },
+      "rejections": {
+        "assembly.access_copper": "TRACE_EDIT",
+        "assembly.assignments": "ASSEMBLY",
+        "assembly.base": "REVIEW",
+        "assembly.claim": "CLAIM",
+        "assembly.contact": "CONTACT",
+        "assembly.foil": "REVIEW",
+        "assembly.terminals": "ASSEMBLY",
+        "assembly.tip": "CONTACT",
+        "library.bead": "BEAD",
+        "library.bias": "RESISTOR",
+        "library.bypass": "CAP_VALUE",
+        "library.copper_mirror": "QFN",
+        "library.core_source": "MODE",
+        "library.drill": "PTH",
+        "library.fake_limit": "CURRENT",
+        "library.hidden_shunt": "INTERNAL",
+        "library.jitter": "OSC",
+        "library.overhang": "JACK_BODY",
+        "library.phy_address": "MODE",
+        "library.pin_polarity": "PHY_PIN",
+        "library.retention": "POST",
+        "library.row": "STAGGER",
+        "library.source": "VENDOR",
+        "library.stencil": "STENCIL",
+        "library.thermal_hole": "VIA_ARRAY",
+        "library.tolerance": "RESISTOR",
+        "library.tx_ct": "JACK_PIN",
+        "library.voltage": "OSC",
+        "result.board_polarity": "BIND",
+        "result.bypass_claim": "DECOUPLER",
+        "result.bypass_target": "DECOUPLER",
+        "result.clock_direction": "CLOCK_SELECT",
+        "result.clock_resistor": "PERIPHERALS",
+        "result.land_via": "EP_PLATING",
+        "result.lead": "JACK_PLATING",
+        "result.link_substitution": "LINK_COPPER",
+        "result.mask": "MASK",
+        "result.mdio_pull": "PERIPHERALS",
+        "result.measured": "CLAIM",
+        "result.open": "OPEN",
+        "result.orientation": "LAND",
+        "result.paired": "POLARITY",
+        "result.phy_ref": "IDENTITY",
+        "result.position": "EDGE",
+        "result.power": "POWER",
+        "result.power_input": "NUMBER",
+        "result.promote": "CLAIM",
+        "result.protocol_claim": "CLAIM",
+        "result.reference": "REFERENCE",
+        "result.repeated_stroke": "LINK_COPPER",
+        "result.reset_pull": "PERIPHERALS",
+        "result.skew": "IMPEDANCE",
+        "result.slot": "NPTH",
+        "result.stencil": "STENCIL",
+        "result.terminal": "PERIPHERALS",
+        "result.variant": "REQUEST",
+        "swap.JCTL.4.JCTL.5": "NET",
+        "swap.JETH.1.JETH.2": "NET",
+        "swap.JETH.4.JETH.8": "NET",
+        "swap.JETH.7.JETH.10": "NET",
+        "swap.JPWR.1.JPWR.2": "NET",
+        "swap.JRX.5.JTX.2": "NET",
+        "swap.UPHY.10.UPHY.11": "NET",
+        "swap.UPHY.14.UPHY.15": "NET",
+        "swap.UPHY.25.UPHY.6": "NET",
+        "swap.UPHY.5.UPHY.4": "NET"
+      }
+    },
+    "6-external": {
+      "board": {
+        "access": {
+          "evidence": {
+            "RX_absolute_delta_um": 112.85750543877111,
+            "TX_absolute_delta_um": 431.974387893084,
+            "centerline_missing": [],
+            "clock_copper": {
+              "external_to_phy_um": 30120.0
+            },
+            "collinear_overlap_um": {
+              "E33": 886.0,
+              "TXD0": 1060.0
+            },
+            "direct_no_via": true,
+            "distinct_centerline_um": 544045.3596463093,
+            "drawn_centerline_um": 545991.3596463093,
+            "ground_to_plane_entry": {
+              "470pF": {
+                "to_first_barrel_um": 625.0,
+                "via_at_um": [
+                  33695,
+                  27720
+                ],
+                "via_to_ep_centre_projection_um": 4964.929506045378
+              },
+              "bulk": {
+                "to_first_barrel_um": 875.0,
+                "via_at_um": [
+                  35870,
+                  30595
+                ],
+                "via_to_ep_centre_projection_um": 8107.775588902297
+              }
+            },
+            "path_by_net": {
+              "RX_N": {
+                "branches": 12,
+                "components": 1,
+                "distinct_centerline_um": 13076.675682618968,
+                "sum_length_um": 13076.67568261897,
+                "to_pth_um": 14939.543648263007,
+                "to_pull_um": 2762.4368670764584,
+                "vias": 2
+              },
+              "RX_P": {
+                "branches": 12,
+                "components": 1,
+                "distinct_centerline_um": 13129.503602129436,
+                "sum_length_um": 13129.503602129438,
+                "to_pth_um": 14826.686142824236,
+                "to_pull_um": 3802.817459305202,
+                "vias": 2
+              },
+              "TX_N": {
+                "branches": 13,
+                "components": 1,
+                "distinct_centerline_um": 13231.726188957804,
+                "sum_length_um": 13231.726188957804,
+                "to_pth_um": 15084.238815542512,
+                "to_pull_um": 4372.487373415292,
+                "vias": 2
+              },
+              "TX_P": {
+                "branches": 11,
+                "components": 1,
+                "distinct_centerline_um": 12727.264427649427,
+                "sum_length_um": 12727.264427649427,
+                "to_pth_um": 14652.264427649428,
+                "to_pull_um": 2975.0,
+                "vias": 2
+              }
+            },
+            "top_only": true,
+            "vddcr_to_470pf_clear_um": 1430.0,
+            "vddcr_to_470pf_direct_um": 1430.0,
+            "vddcr_to_470pf_straight_um": 1430.0,
+            "vddcr_to_470pf_um": 1430.0,
+            "vddcr_to_bulk_straight_um": 5030.0,
+            "vddcr_to_bulk_um": 8057.106781186548,
+            "via_count": 74
+          },
+          "geometric_result_only": true,
+          "holds": [],
+          "ok": true,
+          "power_status": "not_supplied",
+          "review_ok": true,
+          "status": "geometry_pass"
+        },
+        "bom_counts": {
+          "C1005C0G1H471G050BA": 1,
+          "C1005X7R1H103K050BB": 3,
+          "C1005X7R1H223K050BB": 2,
+          "C2012X7R1E105K125AB": 1,
+          "CGA4J1X5R1C106K125AC": 2,
+          "HFJ11-E2450HRL": 1,
+          "LAN8742AI-CZ-TR": 1,
+          "MPZ1608S601ATA00": 1,
+          "TNPW040210K0BEED": 5,
+          "TNPW040212K1BEED": 1,
+          "TNPW04021K50BEED": 1,
+          "TNPW040249R9BEED": 4,
+          "TSM-102-01-L-SV": 1,
+          "TSM-105-01-L-SV": 3
+        },
+        "bypass": {
+          "definitive_effective_capacitance_nf": null,
+          "overlapped_axis_um": 0,
+          "reported_direct": true,
+          "state": "direct_top"
+        },
+        "cam": {
+          "balls": 0,
+          "files": 16,
+          "holes": 95,
+          "islands": 458,
+          "measured": false,
+          "nets": 21,
+          "pads_and_probes": 98,
+          "qualified": false,
+          "status": "consistent"
+        },
+        "critical_contacts": {
+          "FE.1": {
+            "at_um": [
+              31765,
+              35520
+            ],
+            "function": "A",
+            "layer": 1,
+            "net": "V33"
+          },
+          "FE.2": {
+            "at_um": [
+              30365,
+              35520
+            ],
+            "function": "B",
+            "layer": 1,
+            "net": "E33"
+          },
+          "JCTL.1": {
+            "at_um": [
+              55540,
+              19920
+            ],
+            "function": "CONTACT1",
+            "layer": 1,
+            "net": "GND"
+          },
+          "JCTL.2": {
+            "at_um": [
+              58460,
+              22460
+            ],
+            "function": "CONTACT2",
+            "layer": 1,
+            "net": "PHY_RST"
+          },
+          "JCTL.3": {
+            "at_um": [
+              55540,
+              25000
+            ],
+            "function": "CONTACT3",
+            "layer": 1,
+            "net": "PHY_INT"
+          },
+          "JCTL.4": {
+            "at_um": [
+              58460,
+              27540
+            ],
+            "function": "CONTACT4",
+            "layer": 1,
+            "net": "MDC"
+          },
+          "JCTL.5": {
+            "at_um": [
+              55540,
+              30080
+            ],
+            "function": "CONTACT5",
+            "layer": 1,
+            "net": "MDIO"
+          },
+          "JETH.1": {
+            "at_um": [
+              26555,
+              14750
+            ],
+            "function": "TD+",
+            "layer": 1,
+            "net": "TX_P"
+          },
+          "JETH.10": {
+            "at_um": [
+              38745,
+              11450
+            ],
+            "function": "SHIELD_R",
+            "layer": 1,
+            "net": "SHIELD"
+          },
+          "JETH.2": {
+            "at_um": [
+              27825,
+              17290
+            ],
+            "function": "TD-",
+            "layer": 1,
+            "net": "TX_N"
+          },
+          "JETH.3": {
+            "at_um": [
+              29095,
+              14750
+            ],
+            "function": "RD+",
+            "layer": 1,
+            "net": "RX_P"
+          },
+          "JETH.4": {
+            "at_um": [
+              30365,
+              17290
+            ],
+            "function": "TXCT",
+            "layer": 1,
+            "net": "E33"
+          },
+          "JETH.5": {
+            "at_um": [
+              31635,
+              14750
+            ],
+            "function": "RXCT",
+            "layer": 1,
+            "net": "E33"
+          },
+          "JETH.6": {
+            "at_um": [
+              32905,
+              17290
+            ],
+            "function": "RD-",
+            "layer": 1,
+            "net": "RX_N"
+          },
+          "JETH.7": {
+            "at_um": [
+              34175,
+              14750
+            ],
+            "function": "NC",
+            "layer": 1,
+            "net": null
+          },
+          "JETH.8": {
+            "at_um": [
+              35445,
+              17290
+            ],
+            "function": "SHIELD",
+            "layer": 1,
+            "net": "SHIELD"
+          },
+          "JETH.9": {
+            "at_um": [
+              23255,
+              11450
+            ],
+            "function": "SHIELD_L",
+            "layer": 1,
+            "net": "SHIELD"
+          },
+          "JPWR.1": {
+            "at_um": [
+              22270,
+              43540
+            ],
+            "function": "CONTACT1",
+            "layer": 1,
+            "net": "V33"
+          },
+          "JPWR.2": {
+            "at_um": [
+              19730,
+              46460
+            ],
+            "function": "CONTACT2",
+            "layer": 1,
+            "net": "GND"
+          },
+          "JRX.1": {
+            "at_um": [
+              36080,
+              43540
+            ],
+            "function": "CONTACT1",
+            "layer": 1,
+            "net": "GND"
+          },
+          "JRX.2": {
+            "at_um": [
+              33540,
+              46460
+            ],
+            "function": "CONTACT2",
+            "layer": 1,
+            "net": "RXD0"
+          },
+          "JRX.3": {
+            "at_um": [
+              31000,
+              43540
+            ],
+            "function": "CONTACT3",
+            "layer": 1,
+            "net": "RXD1"
+          },
+          "JRX.4": {
+            "at_um": [
+              28460,
+              46460
+            ],
+            "function": "CONTACT4",
+            "layer": 1,
+            "net": "CRS_DV"
+          },
+          "JRX.5": {
+            "at_um": [
+              25920,
+              43540
+            ],
+            "function": "CONTACT5",
+            "layer": 1,
+            "net": "REF50_PHY"
+          },
+          "JTX.1": {
+            "at_um": [
+              6460,
+              30080
+            ],
+            "function": "CONTACT1",
+            "layer": 1,
+            "net": "GND"
+          },
+          "JTX.2": {
+            "at_um": [
+              3540,
+              27540
+            ],
+            "function": "CONTACT2",
+            "layer": 1,
+            "net": "TXD0"
+          },
+          "JTX.3": {
+            "at_um": [
+              6460,
+              25000
+            ],
+            "function": "CONTACT3",
+            "layer": 1,
+            "net": "TXD1"
+          },
+          "JTX.4": {
+            "at_um": [
+              3540,
+              22460
+            ],
+            "function": "CONTACT4",
+            "layer": 1,
+            "net": "TXEN"
+          },
+          "JTX.5": {
+            "at_um": [
+              6460,
+              19920
+            ],
+            "function": "CONTACT5",
+            "layer": 1,
+            "net": "GND"
+          },
+          "UPHY.1": {
+            "at_um": [
+              30840,
+              25220
+            ],
+            "function": "VDD2A",
+            "layer": 1,
+            "net": "E33"
+          },
+          "UPHY.10": {
+            "at_um": [
+              28640,
+              28420
+            ],
+            "function": "RXER/PHYAD0",
+            "layer": 1,
+            "net": null
+          },
+          "UPHY.11": {
+            "at_um": [
+              28140,
+              28420
+            ],
+            "function": "CRS_DV/MODE2",
+            "layer": 1,
+            "net": "CRS_DV"
+          },
+          "UPHY.12": {
+            "at_um": [
+              27640,
+              28420
+            ],
+            "function": "MDIO",
+            "layer": 1,
+            "net": "MDIO"
+          },
+          "UPHY.13": {
+            "at_um": [
+              26940,
+              27720
+            ],
+            "function": "MDC",
+            "layer": 1,
+            "net": "MDC"
+          },
+          "UPHY.14": {
+            "at_um": [
+              26940,
+              27220
+            ],
+            "function": "nINT/REFCLKO",
+            "layer": 1,
+            "net": "PHY_INT"
+          },
+          "UPHY.15": {
+            "at_um": [
+              26940,
+              26720
+            ],
+            "function": "nRST",
+            "layer": 1,
+            "net": "PHY_RST"
+          },
+          "UPHY.16": {
+            "at_um": [
+              26940,
+              26220
+            ],
+            "function": "TXEN",
+            "layer": 1,
+            "net": "TXEN"
+          },
+          "UPHY.17": {
+            "at_um": [
+              26940,
+              25720
+            ],
+            "function": "TXD0",
+            "layer": 1,
+            "net": "TXD0"
+          },
+          "UPHY.18": {
+            "at_um": [
+              26940,
+              25220
+            ],
+            "function": "TXD1",
+            "layer": 1,
+            "net": "TXD1"
+          },
+          "UPHY.19": {
+            "at_um": [
+              27640,
+              24520
+            ],
+            "function": "VDD1A",
+            "layer": 1,
+            "net": "E33"
+          },
+          "UPHY.2": {
+            "at_um": [
+              30840,
+              25720
+            ],
+            "function": "LED2/nINT/nPME/nINTSEL",
+            "layer": 1,
+            "net": null
+          },
+          "UPHY.20": {
+            "at_um": [
+              28140,
+              24520
+            ],
+            "function": "TXN",
+            "layer": 1,
+            "net": "TX_N"
+          },
+          "UPHY.21": {
+            "at_um": [
+              28640,
+              24520
+            ],
+            "function": "TXP",
+            "layer": 1,
+            "net": "TX_P"
+          },
+          "UPHY.22": {
+            "at_um": [
+              29140,
+              24520
+            ],
+            "function": "RXN",
+            "layer": 1,
+            "net": "RX_N"
+          },
+          "UPHY.23": {
+            "at_um": [
+              29640,
+              24520
+            ],
+            "function": "RXP",
+            "layer": 1,
+            "net": "RX_P"
+          },
+          "UPHY.24": {
+            "at_um": [
+              30140,
+              24520
+            ],
+            "function": "RBIAS",
+            "layer": 1,
+            "net": "RBIAS"
+          },
+          "UPHY.25": {
+            "at_um": [
+              28890,
+              26470
+            ],
+            "function": "VSS",
+            "layer": 1,
+            "net": "GND"
+          },
+          "UPHY.3": {
+            "at_um": [
+              30840,
+              26220
+            ],
+            "function": "LED1/nINT/nPME/REGOFF",
+            "layer": 1,
+            "net": null
+          },
+          "UPHY.4": {
+            "at_um": [
+              30840,
+              26720
+            ],
+            "function": "XTAL2",
+            "layer": 1,
+            "net": null
+          },
+          "UPHY.5": {
+            "at_um": [
+              30840,
+              27220
+            ],
+            "function": "XTAL1/CLKIN",
+            "layer": 1,
+            "net": "REF50_PHY"
+          },
+          "UPHY.6": {
+            "at_um": [
+              30840,
+              27720
+            ],
+            "function": "VDDCR",
+            "layer": 1,
+            "net": "CORE12"
+          },
+          "UPHY.7": {
+            "at_um": [
+              30140,
+              28420
+            ],
+            "function": "RXD1/MODE1",
+            "layer": 1,
+            "net": "RXD1"
+          },
+          "UPHY.8": {
+            "at_um": [
+              29640,
+              28420
+            ],
+            "function": "RXD0/MODE0",
+            "layer": 1,
+            "net": "RXD0"
+          },
+          "UPHY.9": {
+            "at_um": [
+              29140,
+              28420
+            ],
+            "function": "VDDIO",
+            "layer": 1,
+            "net": "V33"
+          }
+        },
+        "edge_overhang_um": 2500,
+        "electrical": {
+          "absolute_peak_ma": null,
+          "clock_qualified": false,
+          "full_supply_swing_would_exceed_10pct": true,
+          "hold_strap_ns": 1,
+          "input_window_ok": true,
+          "management_clock_max_hz": 2500000.0,
+          "management_read_earliest_latest_ns": [
+            0,
+            300
+          ],
+          "management_write_setup_hold_ns": [
+            10,
+            10
+          ],
+          "max_jitter_ps_pp": 150,
+          "mdio_drive_test_ma": 8,
+          "mdio_estimated_pull_ma": 2.3160759357078375,
+          "oscillator": null,
+          "power_qualified": false,
+          "power_turn_off_max_ms": 500,
+          "power_turn_on_max_ms": 50,
+          "powered_off_drive_permitted": false,
+          "rbias_corner_ohm": [
+            12068.2571625,
+            12131.782162499998
+          ],
+          "release_after_power_min_ms": 25,
+          "required_clock_duty": [
+            0.4,
+            0.6
+          ],
+          "required_clock_ppm": 50,
+          "reset_assert_min_us": 100,
+          "reset_guaranteed": false,
+          "reset_low_sensitivity_margin_v": 0.038424025000000084,
+          "reset_low_sensitivity_v": 0.6015759749999999,
+          "rmii_input_setup_hold_ns": [
+            4,
+            1.5
+          ],
+          "rmii_output_earliest_latest_ns": [
+            3,
+            15
+          ],
+          "rmii_timing_load_pf": [
+            10,
+            25
+          ],
+          "selected_typical_phy_ma": 50,
+          "setup_strap_ns": 200,
+          "source_clock": "external",
+          "speed_scenario_mbps": 100,
+          "split_power_release_min_ms": 50,
+          "startup_to_upper_relative_if_swung": 0.10526315789473695,
+          "strap_high_sensitivity_margin_v": 1.1347373374999998,
+          "termination_corner_ohm": [
+            49.769093587499995,
+            50.031068587499995
+          ],
+          "traffic_sensitivity": {
+            "10": {
+              "analog_below_min_in_sensitivity": false,
+              "analog_remaining_v": 0.11564999999999959,
+              "bead_assume_full_typ_drop_v": 0.01935,
+              "bead_loss_mw": 2.49615,
+              "device_only_typ_ma": 24,
+              "phy_plus_magnetics_typ_ma": 129
+            },
+            "100": {
+              "analog_below_min_in_sensitivity": false,
+              "analog_remaining_v": 0.12119999999999997,
+              "bead_assume_full_typ_drop_v": 0.0138,
+              "bead_loss_mw": 1.2695999999999998,
+              "device_only_typ_ma": 50,
+              "phy_plus_magnetics_typ_ma": 92
+            }
+          },
+          "vddcr_effective_nf": null,
+          "vddcr_esr_max_ohm": null,
+          "vddcr_minus_10pct_nf": 900.0,
+          "vddcr_nominal_nf": 1000.0,
+          "vddcr_nominal_tolerance_shortfall": true
+        },
+        "holds": [
+          "external_host_load_and_timing",
+          "reset_and_boot_straps",
+          "input_current_and_temperature",
+          "core_esr_and_bias",
+          "isolation_and_emc",
+          "no_hardware_evidence",
+          "core_bulk_minus_tolerance"
+        ],
+        "measured": false,
+        "native_link": {
+          "logical_review": "conditional",
+          "native_link_ok": true,
+          "selected": {
+            "error_fraction": 0.0,
+            "ok": true,
+            "outer_um": 89,
+            "pairs": [
+              {
+                "limit": [
+                  90.0,
+                  110.0
+                ],
+                "nets": [
+                  "TX_P",
+                  "TX_N"
+                ],
+                "ohm": [
+                  90.48043904021443,
+                  109.7001632823847
+                ]
+              },
+              {
+                "limit": [
+                  90.0,
+                  110.0
+                ],
+                "nets": [
+                  "RX_P",
+                  "RX_N"
+                ],
+                "ohm": [
+                  90.48043904021443,
+                  109.7001632823847
+                ]
+              }
+            ]
+          }
+        },
+        "native_ok": true,
+        "nc": 5,
+        "nets": 21,
+        "parts": 27,
+        "pins": 94,
+        "probe_screen": {
+          "fixture_verified": false,
+          "previous_copper_retained": "PASS",
+          "rails": [
+            "CORE12",
+            "E33",
+            "GND",
+            "V33"
+          ],
+          "tip_margin_um": 64.0
+        },
+        "production": false,
+        "qualified": false,
+        "routing": {
+          "RX_absolute_delta_um": 112.85750543877111,
+          "TX_absolute_delta_um": 431.974387893084,
+          "centerline_missing": [],
+          "clock_copper": {
+            "external_to_phy_um": 30120.0
+          },
+          "collinear_overlap_um": {
+            "E33": 886.0,
+            "TXD0": 1060.0
+          },
+          "direct_no_via": true,
+          "distinct_centerline_um": 541045.3596463093,
+          "drawn_centerline_um": 542991.3596463093,
+          "ground_to_plane_entry": {
+            "470pF": {
+              "to_first_barrel_um": 625.0,
+              "via_at_um": [
+                33695,
+                27720
+              ],
+              "via_to_ep_centre_projection_um": 4964.929506045378
+            },
+            "bulk": {
+              "to_first_barrel_um": 875.0,
+              "via_at_um": [
+                35870,
+                30595
+              ],
+              "via_to_ep_centre_projection_um": 8107.775588902297
+            }
+          },
+          "path_by_net": {
+            "RX_N": {
+              "branches": 12,
+              "components": 1,
+              "distinct_centerline_um": 13076.675682618968,
+              "sum_length_um": 13076.67568261897,
+              "to_pth_um": 14939.543648263007,
+              "to_pull_um": 2762.4368670764584,
+              "vias": 2
+            },
+            "RX_P": {
+              "branches": 12,
+              "components": 1,
+              "distinct_centerline_um": 13129.503602129436,
+              "sum_length_um": 13129.503602129438,
+              "to_pth_um": 14826.686142824236,
+              "to_pull_um": 3802.817459305202,
+              "vias": 2
+            },
+            "TX_N": {
+              "branches": 13,
+              "components": 1,
+              "distinct_centerline_um": 13231.726188957804,
+              "sum_length_um": 13231.726188957804,
+              "to_pth_um": 15084.238815542512,
+              "to_pull_um": 4372.487373415292,
+              "vias": 2
+            },
+            "TX_P": {
+              "branches": 11,
+              "components": 1,
+              "distinct_centerline_um": 12727.264427649427,
+              "sum_length_um": 12727.264427649427,
+              "to_pth_um": 14652.264427649428,
+              "to_pull_um": 2975.0,
+              "vias": 2
+            }
+          },
+          "top_only": true,
+          "vddcr_to_470pf_clear_um": 1430.0,
+          "vddcr_to_470pf_direct_um": 1430.0,
+          "vddcr_to_470pf_straight_um": 1430.0,
+          "vddcr_to_470pf_um": 1430.0,
+          "vddcr_to_bulk_straight_um": 5030.0,
+          "vddcr_to_bulk_um": 8057.106781186548,
+          "via_count": 74
+        },
+        "source_stage": "review",
+        "status": "conditional"
+      },
+      "inputs": {
+        "design": "892ecbae34c43e3bf4c285464202167a2d408c32b3440e22b8a3e3dbe12a5319",
+        "request": "409bdfea2453e7eb41df80cdec7c4699be19a1385047f3fcee4c6f7c7e5e3172",
+        "review": "ed7febb61bfcd15df154a8315abbe64e373554f4dce89e11d67fa056d7157c3e"
+      },
+      "rejections": {
+        "assembly.access_copper": "TRACE_EDIT",
+        "assembly.assignments": "ASSEMBLY",
+        "assembly.base": "REVIEW",
+        "assembly.claim": "CLAIM",
+        "assembly.contact": "CONTACT",
+        "assembly.foil": "REVIEW",
+        "assembly.terminals": "ASSEMBLY",
+        "assembly.tip": "CONTACT",
+        "library.bead": "BEAD",
+        "library.bias": "RESISTOR",
+        "library.bypass": "CAP_VALUE",
+        "library.copper_mirror": "QFN",
+        "library.core_source": "MODE",
+        "library.drill": "PTH",
+        "library.fake_limit": "CURRENT",
+        "library.hidden_shunt": "INTERNAL",
+        "library.jitter": "OSC",
+        "library.overhang": "JACK_BODY",
+        "library.phy_address": "MODE",
+        "library.pin_polarity": "PHY_PIN",
+        "library.retention": "POST",
+        "library.row": "STAGGER",
+        "library.source": "VENDOR",
+        "library.stencil": "STENCIL",
+        "library.thermal_hole": "VIA_ARRAY",
+        "library.tolerance": "RESISTOR",
+        "library.tx_ct": "JACK_PIN",
+        "library.voltage": "OSC",
+        "result.board_polarity": "BIND",
+        "result.bypass_claim": "DECOUPLER",
+        "result.bypass_target": "DECOUPLER",
+        "result.clock_direction": "CLOCK_SELECT",
+        "result.land_via": "EP_PLATING",
+        "result.lead": "JACK_PLATING",
+        "result.link_substitution": "LINK_COPPER",
+        "result.mask": "MASK",
+        "result.mdio_pull": "PERIPHERALS",
+        "result.measured": "CLAIM",
+        "result.open": "OPEN",
+        "result.orientation": "LAND",
+        "result.paired": "POLARITY",
+        "result.phy_ref": "IDENTITY",
+        "result.position": "EDGE",
+        "result.power": "POWER",
+        "result.power_input": "NUMBER",
+        "result.promote": "CLAIM",
+        "result.protocol_claim": "CLAIM",
+        "result.reference": "REFERENCE",
+        "result.repeated_stroke": "LINK_COPPER",
+        "result.reset_pull": "PERIPHERALS",
+        "result.skew": "IMPEDANCE",
+        "result.slot": "NPTH",
+        "result.stencil": "STENCIL",
+        "result.terminal": "PERIPHERALS",
+        "result.variant": "REQUEST",
+        "swap.JCTL.4.JCTL.5": "NET",
+        "swap.JETH.1.JETH.2": "NET",
+        "swap.JETH.4.JETH.8": "NET",
+        "swap.JETH.7.JETH.10": "NET",
+        "swap.JPWR.1.JPWR.2": "NET",
+        "swap.JRX.5.JTX.2": "NET",
+        "swap.UPHY.10.UPHY.11": "NET",
+        "swap.UPHY.14.UPHY.15": "NET",
+        "swap.UPHY.25.UPHY.6": "NET",
+        "swap.UPHY.5.UPHY.4": "NET"
+      }
+    },
+    "6-on_board": {
+      "board": {
+        "access": {
+          "evidence": {
+            "RX_absolute_delta_um": 381.55808228965907,
+            "TX_absolute_delta_um": 347.1215741506985,
+            "centerline_missing": [],
+            "clock_copper": {
+              "REF50": {
+                "copper_excluding_resistor_um": 41259.949493661166,
+                "series_to_sink_um": 37285.0,
+                "xr_to_series_um": 3974.9494936611663
+              },
+              "REF50_PHY": {
+                "copper_excluding_resistor_um": 23299.949493661166,
+                "series_to_sink_um": 17945.0,
+                "xr_to_series_um": 5354.949493661166
+              }
+            },
+            "collinear_overlap_um": {
+              "E33": 1459.9999999999854,
+              "PHY_RST": 2125.0,
+              "REF50_DRV": 905.0,
+              "RXD1": 1100.0
+            },
+            "direct_no_via": true,
+            "distinct_centerline_um": 562621.1359826685,
+            "drawn_centerline_um": 568211.1359826685,
+            "ground_to_plane_entry": {
+              "470pF": {
+                "to_first_barrel_um": 625.0,
+                "via_at_um": [
+                  33505,
+                  27720
+                ],
+                "via_to_ep_centre_projection_um": 4964.929506045378
+              },
+              "bulk": {
+                "to_first_barrel_um": 875.0,
+                "via_at_um": [
+                  35680,
+                  30595
+                ],
+                "via_to_ep_centre_projection_um": 8107.775588902297
+              }
+            },
+            "path_by_net": {
+              "RX_N": {
+                "branches": 12,
+                "components": 1,
+                "distinct_centerline_um": 13266.675682618968,
+                "sum_length_um": 13266.67568261897,
+                "to_pth_um": 15129.543648263007,
+                "to_pull_um": 2762.4368670764584,
+                "vias": 2
+              },
+              "RX_P": {
+                "branches": 12,
+                "components": 1,
+                "distinct_centerline_um": 13050.803025278548,
+                "sum_length_um": 13050.80302527855,
+                "to_pth_um": 14747.985565973348,
+                "to_pull_um": 3802.817459305202,
+                "vias": 2
+              },
+              "TX_N": {
+                "branches": 13,
+                "components": 1,
+                "distinct_centerline_um": 12880.304832720494,
+                "sum_length_um": 12880.304832720494,
+                "to_pth_um": 14774.238815542512,
+                "to_pull_um": 4081.0660171779823,
+                "vias": 2
+              },
+              "TX_P": {
+                "branches": 11,
+                "components": 1,
+                "distinct_centerline_um": 12502.117241391812,
+                "sum_length_um": 12502.117241391812,
+                "to_pth_um": 14427.117241391814,
+                "to_pull_um": 2975.0,
+                "vias": 2
+              }
+            },
+            "top_only": true,
+            "vddcr_to_470pf_clear_um": 1430.0,
+            "vddcr_to_470pf_direct_um": 1430.0,
+            "vddcr_to_470pf_straight_um": 1430.0,
+            "vddcr_to_470pf_um": 1430.0,
+            "vddcr_to_bulk_straight_um": 5030.0,
+            "vddcr_to_bulk_um": 10387.106781186547,
+            "via_count": 88
+          },
+          "geometric_result_only": true,
+          "holds": [],
+          "ok": true,
+          "power_status": "not_supplied",
+          "review_ok": true,
+          "status": "geometry_pass"
+        },
+        "bom_counts": {
+          "C1005C0G1H471G050BA": 1,
+          "C1005X7R1H103K050BB": 3,
+          "C1005X7R1H104K050BB": 1,
+          "C1005X7R1H223K050BB": 2,
+          "C2012X7R1E105K125AB": 1,
+          "CGA4J1X5R1C106K125AC": 2,
+          "HFJ11-E2450HRL": 1,
+          "LAN8742AI-CZ-TR": 1,
+          "MPZ1608S601ATA00": 1,
+          "SiT8008BI-21-33E-50.000000D": 1,
+          "TNPW040210K0BEED": 5,
+          "TNPW040212K1BEED": 1,
+          "TNPW04021K50BEED": 1,
+          "TNPW040233R0DEED": 2,
+          "TNPW040249R9BEED": 4,
+          "TSM-102-01-L-SV": 1,
+          "TSM-105-01-L-SV": 3
+        },
+        "bypass": {
+          "definitive_effective_capacitance_nf": null,
+          "overlapped_axis_um": 0,
+          "reported_direct": true,
+          "state": "direct_top"
+        },
+        "cam": {
+          "balls": 0,
+          "files": 16,
+          "holes": 109,
+          "islands": 527,
+          "measured": false,
+          "nets": 23,
+          "pads_and_probes": 108,
+          "qualified": false,
+          "status": "consistent"
+        },
+        "critical_contacts": {
+          "FE.1": {
+            "at_um": [
+              15965,
+              22520
+            ],
+            "function": "A",
+            "layer": 1,
+            "net": "V33"
+          },
+          "FE.2": {
+            "at_um": [
+              15965,
+              21120
+            ],
+            "function": "B",
+            "layer": 1,
+            "net": "E33"
+          },
+          "JCTL.1": {
+            "at_um": [
+              55540,
+              19920
+            ],
+            "function": "CONTACT1",
+            "layer": 1,
+            "net": "GND"
+          },
+          "JCTL.2": {
+            "at_um": [
+              58460,
+              22460
+            ],
+            "function": "CONTACT2",
+            "layer": 1,
+            "net": "PHY_RST"
+          },
+          "JCTL.3": {
+            "at_um": [
+              55540,
+              25000
+            ],
+            "function": "CONTACT3",
+            "layer": 1,
+            "net": "PHY_INT"
+          },
+          "JCTL.4": {
+            "at_um": [
+              58460,
+              27540
+            ],
+            "function": "CONTACT4",
+            "layer": 1,
+            "net": "MDC"
+          },
+          "JCTL.5": {
+            "at_um": [
+              55540,
+              30080
+            ],
+            "function": "CONTACT5",
+            "layer": 1,
+            "net": "MDIO"
+          },
+          "JETH.1": {
+            "at_um": [
+              26555,
+              14750
+            ],
+            "function": "TD+",
+            "layer": 1,
+            "net": "TX_P"
+          },
+          "JETH.10": {
+            "at_um": [
+              38745,
+              11450
+            ],
+            "function": "SHIELD_R",
+            "layer": 1,
+            "net": "SHIELD"
+          },
+          "JETH.2": {
+            "at_um": [
+              27825,
+              17290
+            ],
+            "function": "TD-",
+            "layer": 1,
+            "net": "TX_N"
+          },
+          "JETH.3": {
+            "at_um": [
+              29095,
+              14750
+            ],
+            "function": "RD+",
+            "layer": 1,
+            "net": "RX_P"
+          },
+          "JETH.4": {
+            "at_um": [
+              30365,
+              17290
+            ],
+            "function": "TXCT",
+            "layer": 1,
+            "net": "E33"
+          },
+          "JETH.5": {
+            "at_um": [
+              31635,
+              14750
+            ],
+            "function": "RXCT",
+            "layer": 1,
+            "net": "E33"
+          },
+          "JETH.6": {
+            "at_um": [
+              32905,
+              17290
+            ],
+            "function": "RD-",
+            "layer": 1,
+            "net": "RX_N"
+          },
+          "JETH.7": {
+            "at_um": [
+              34175,
+              14750
+            ],
+            "function": "NC",
+            "layer": 1,
+            "net": null
+          },
+          "JETH.8": {
+            "at_um": [
+              35445,
+              17290
+            ],
+            "function": "SHIELD",
+            "layer": 1,
+            "net": "SHIELD"
+          },
+          "JETH.9": {
+            "at_um": [
+              23255,
+              11450
+            ],
+            "function": "SHIELD_L",
+            "layer": 1,
+            "net": "SHIELD"
+          },
+          "JPWR.1": {
+            "at_um": [
+              22270,
+              43540
+            ],
+            "function": "CONTACT1",
+            "layer": 1,
+            "net": "V33"
+          },
+          "JPWR.2": {
+            "at_um": [
+              19730,
+              46460
+            ],
+            "function": "CONTACT2",
+            "layer": 1,
+            "net": "GND"
+          },
+          "JRX.1": {
+            "at_um": [
+              36080,
+              43540
+            ],
+            "function": "CONTACT1",
+            "layer": 1,
+            "net": "GND"
+          },
+          "JRX.2": {
+            "at_um": [
+              33540,
+              46460
+            ],
+            "function": "CONTACT2",
+            "layer": 1,
+            "net": "RXD0"
+          },
+          "JRX.3": {
+            "at_um": [
+              31000,
+              43540
+            ],
+            "function": "CONTACT3",
+            "layer": 1,
+            "net": "RXD1"
+          },
+          "JRX.4": {
+            "at_um": [
+              28460,
+              46460
+            ],
+            "function": "CONTACT4",
+            "layer": 1,
+            "net": "CRS_DV"
+          },
+          "JRX.5": {
+            "at_um": [
+              25920,
+              43540
+            ],
+            "function": "CONTACT5",
+            "layer": 1,
+            "net": "REF50"
+          },
+          "JTX.1": {
+            "at_um": [
+              6460,
+              30080
+            ],
+            "function": "CONTACT1",
+            "layer": 1,
+            "net": "GND"
+          },
+          "JTX.2": {
+            "at_um": [
+              3540,
+              27540
+            ],
+            "function": "CONTACT2",
+            "layer": 1,
+            "net": "TXD0"
+          },
+          "JTX.3": {
+            "at_um": [
+              6460,
+              25000
+            ],
+            "function": "CONTACT3",
+            "layer": 1,
+            "net": "TXD1"
+          },
+          "JTX.4": {
+            "at_um": [
+              3540,
+              22460
+            ],
+            "function": "CONTACT4",
+            "layer": 1,
+            "net": "TXEN"
+          },
+          "JTX.5": {
+            "at_um": [
+              6460,
+              19920
+            ],
+            "function": "CONTACT5",
+            "layer": 1,
+            "net": "GND"
+          },
+          "UPHY.1": {
+            "at_um": [
+              30650,
+              25220
+            ],
+            "function": "VDD2A",
+            "layer": 1,
+            "net": "E33"
+          },
+          "UPHY.10": {
+            "at_um": [
+              28450,
+              28420
+            ],
+            "function": "RXER/PHYAD0",
+            "layer": 1,
+            "net": null
+          },
+          "UPHY.11": {
+            "at_um": [
+              27950,
+              28420
+            ],
+            "function": "CRS_DV/MODE2",
+            "layer": 1,
+            "net": "CRS_DV"
+          },
+          "UPHY.12": {
+            "at_um": [
+              27450,
+              28420
+            ],
+            "function": "MDIO",
+            "layer": 1,
+            "net": "MDIO"
+          },
+          "UPHY.13": {
+            "at_um": [
+              26750,
+              27720
+            ],
+            "function": "MDC",
+            "layer": 1,
+            "net": "MDC"
+          },
+          "UPHY.14": {
+            "at_um": [
+              26750,
+              27220
+            ],
+            "function": "nINT/REFCLKO",
+            "layer": 1,
+            "net": "PHY_INT"
+          },
+          "UPHY.15": {
+            "at_um": [
+              26750,
+              26720
+            ],
+            "function": "nRST",
+            "layer": 1,
+            "net": "PHY_RST"
+          },
+          "UPHY.16": {
+            "at_um": [
+              26750,
+              26220
+            ],
+            "function": "TXEN",
+            "layer": 1,
+            "net": "TXEN"
+          },
+          "UPHY.17": {
+            "at_um": [
+              26750,
+              25720
+            ],
+            "function": "TXD0",
+            "layer": 1,
+            "net": "TXD0"
+          },
+          "UPHY.18": {
+            "at_um": [
+              26750,
+              25220
+            ],
+            "function": "TXD1",
+            "layer": 1,
+            "net": "TXD1"
+          },
+          "UPHY.19": {
+            "at_um": [
+              27450,
+              24520
+            ],
+            "function": "VDD1A",
+            "layer": 1,
+            "net": "E33"
+          },
+          "UPHY.2": {
+            "at_um": [
+              30650,
+              25720
+            ],
+            "function": "LED2/nINT/nPME/nINTSEL",
+            "layer": 1,
+            "net": null
+          },
+          "UPHY.20": {
+            "at_um": [
+              27950,
+              24520
+            ],
+            "function": "TXN",
+            "layer": 1,
+            "net": "TX_N"
+          },
+          "UPHY.21": {
+            "at_um": [
+              28450,
+              24520
+            ],
+            "function": "TXP",
+            "layer": 1,
+            "net": "TX_P"
+          },
+          "UPHY.22": {
+            "at_um": [
+              28950,
+              24520
+            ],
+            "function": "RXN",
+            "layer": 1,
+            "net": "RX_N"
+          },
+          "UPHY.23": {
+            "at_um": [
+              29450,
+              24520
+            ],
+            "function": "RXP",
+            "layer": 1,
+            "net": "RX_P"
+          },
+          "UPHY.24": {
+            "at_um": [
+              29950,
+              24520
+            ],
+            "function": "RBIAS",
+            "layer": 1,
+            "net": "RBIAS"
+          },
+          "UPHY.25": {
+            "at_um": [
+              28700,
+              26470
+            ],
+            "function": "VSS",
+            "layer": 1,
+            "net": "GND"
+          },
+          "UPHY.3": {
+            "at_um": [
+              30650,
+              26220
+            ],
+            "function": "LED1/nINT/nPME/REGOFF",
+            "layer": 1,
+            "net": null
+          },
+          "UPHY.4": {
+            "at_um": [
+              30650,
+              26720
+            ],
+            "function": "XTAL2",
+            "layer": 1,
+            "net": null
+          },
+          "UPHY.5": {
+            "at_um": [
+              30650,
+              27220
+            ],
+            "function": "XTAL1/CLKIN",
+            "layer": 1,
+            "net": "REF50_PHY"
+          },
+          "UPHY.6": {
+            "at_um": [
+              30650,
+              27720
+            ],
+            "function": "VDDCR",
+            "layer": 1,
+            "net": "CORE12"
+          },
+          "UPHY.7": {
+            "at_um": [
+              29950,
+              28420
+            ],
+            "function": "RXD1/MODE1",
+            "layer": 1,
+            "net": "RXD1"
+          },
+          "UPHY.8": {
+            "at_um": [
+              29450,
+              28420
+            ],
+            "function": "RXD0/MODE0",
+            "layer": 1,
+            "net": "RXD0"
+          },
+          "UPHY.9": {
+            "at_um": [
+              28950,
+              28420
+            ],
+            "function": "VDDIO",
+            "layer": 1,
+            "net": "V33"
+          },
+          "XR.1": {
+            "at_um": [
+              39500,
+              24050
+            ],
+            "function": "OE",
+            "layer": 1,
+            "net": "V33"
+          },
+          "XR.2": {
+            "at_um": [
+              41700,
+              24050
+            ],
+            "function": "GND",
+            "layer": 1,
+            "net": "GND"
+          },
+          "XR.3": {
+            "at_um": [
+              41700,
+              25950
+            ],
+            "function": "OUT",
+            "layer": 1,
+            "net": "REF50_DRV"
+          },
+          "XR.4": {
+            "at_um": [
+              39500,
+              25950
+            ],
+            "function": "VDD",
+            "layer": 1,
+            "net": "V33"
+          }
+        },
+        "edge_overhang_um": 2500,
+        "electrical": {
+          "absolute_peak_ma": null,
+          "clock_qualified": false,
+          "full_supply_swing_would_exceed_10pct": true,
+          "hold_strap_ns": 1,
+          "input_window_ok": true,
+          "management_clock_max_hz": 2500000.0,
+          "management_read_earliest_latest_ns": [
+            0,
+            300
+          ],
+          "management_write_setup_hold_ns": [
+            10,
+            10
+          ],
+          "max_jitter_ps_pp": 150,
+          "mdio_drive_test_ma": 8,
+          "mdio_estimated_pull_ma": 2.3160759357078375,
+          "oscillator": {
+            "clk_ppm_reserve": 30,
+            "duty_fraction": [
+              0.45,
+              0.55
+            ],
+            "frequency_hz": [
+              49999000.0,
+              50000999.99999999
+            ],
+            "high_v_over_phy_threshold": 1.9114999999999998,
+            "load_test_pf": 15,
+            "low_margin_before_series_v": 0.0034999999999999476,
+            "low_voltage_series_budget_ua": 105.36172854494976,
+            "peak_to_peak_jitter_ps": null,
+            "startup_max_ms": 5,
+            "valid_dc_sensitivity": true
+          },
+          "power_qualified": false,
+          "power_turn_off_max_ms": 500,
+          "power_turn_on_max_ms": 50,
+          "powered_off_drive_permitted": false,
+          "rbias_corner_ohm": [
+            12068.2571625,
+            12131.782162499998
+          ],
+          "release_after_power_min_ms": 25,
+          "required_clock_duty": [
+            0.4,
+            0.6
+          ],
+          "required_clock_ppm": 50,
+          "reset_assert_min_us": 100,
+          "reset_guaranteed": false,
+          "reset_low_sensitivity_margin_v": 0.038424025000000084,
+          "reset_low_sensitivity_v": 0.6015759749999999,
+          "rmii_input_setup_hold_ns": [
+            4,
+            1.5
+          ],
+          "rmii_output_earliest_latest_ns": [
+            3,
+            15
+          ],
+          "rmii_timing_load_pf": [
+            10,
+            25
+          ],
+          "selected_typical_phy_ma": 50,
+          "setup_strap_ns": 200,
+          "source_clock": "on_board",
+          "speed_scenario_mbps": 100,
+          "split_power_release_min_ms": 50,
+          "startup_to_upper_relative_if_swung": 0.10526315789473695,
+          "strap_high_sensitivity_margin_v": 1.1347373374999998,
+          "termination_corner_ohm": [
+            49.769093587499995,
+            50.031068587499995
+          ],
+          "traffic_sensitivity": {
+            "10": {
+              "analog_below_min_in_sensitivity": false,
+              "analog_remaining_v": 0.11564999999999959,
+              "bead_assume_full_typ_drop_v": 0.01935,
+              "bead_loss_mw": 2.49615,
+              "device_only_typ_ma": 24,
+              "phy_plus_magnetics_typ_ma": 129
+            },
+            "100": {
+              "analog_below_min_in_sensitivity": false,
+              "analog_remaining_v": 0.12119999999999997,
+              "bead_assume_full_typ_drop_v": 0.0138,
+              "bead_loss_mw": 1.2695999999999998,
+              "device_only_typ_ma": 50,
+              "phy_plus_magnetics_typ_ma": 92
+            }
+          },
+          "vddcr_effective_nf": null,
+          "vddcr_esr_max_ohm": null,
+          "vddcr_minus_10pct_nf": 900.0,
+          "vddcr_nominal_nf": 1000.0,
+          "vddcr_nominal_tolerance_shortfall": true
+        },
+        "holds": [
+          "external_host_load_and_timing",
+          "reset_and_boot_straps",
+          "input_current_and_temperature",
+          "core_esr_and_bias",
+          "isolation_and_emc",
+          "no_hardware_evidence",
+          "core_bulk_minus_tolerance"
+        ],
+        "measured": false,
+        "native_link": {
+          "logical_review": "conditional",
+          "native_link_ok": true,
+          "selected": {
+            "error_fraction": 0.0,
+            "ok": true,
+            "outer_um": 89,
+            "pairs": [
+              {
+                "limit": [
+                  90.0,
+                  110.0
+                ],
+                "nets": [
+                  "TX_P",
+                  "TX_N"
+                ],
+                "ohm": [
+                  90.48043904021443,
+                  109.7001632823847
+                ]
+              },
+              {
+                "limit": [
+                  90.0,
+                  110.0
+                ],
+                "nets": [
+                  "RX_P",
+                  "RX_N"
+                ],
+                "ohm": [
+                  90.48043904021443,
+                  109.7001632823847
+                ]
+              }
+            ]
+          }
+        },
+        "native_ok": true,
+        "nc": 5,
+        "nets": 23,
+        "parts": 31,
+        "pins": 104,
+        "probe_screen": {
+          "fixture_verified": false,
+          "previous_copper_retained": "PASS",
+          "rails": [
+            "CORE12",
+            "E33",
+            "GND",
+            "V33"
+          ],
+          "tip_margin_um": 64.0
+        },
+        "production": false,
+        "qualified": false,
+        "routing": {
+          "RX_absolute_delta_um": 381.55808228965907,
+          "TX_absolute_delta_um": 347.1215741506985,
+          "centerline_missing": [],
+          "clock_copper": {
+            "REF50": {
+              "copper_excluding_resistor_um": 41259.949493661166,
+              "series_to_sink_um": 37285.0,
+              "xr_to_series_um": 3974.9494936611663
+            },
+            "REF50_PHY": {
+              "copper_excluding_resistor_um": 23299.949493661166,
+              "series_to_sink_um": 17945.0,
+              "xr_to_series_um": 5354.949493661166
+            }
+          },
+          "collinear_overlap_um": {
+            "E33": 1459.9999999999854,
+            "PHY_RST": 2125.0,
+            "REF50_DRV": 905.0,
+            "RXD1": 1100.0
+          },
+          "direct_no_via": true,
+          "distinct_centerline_um": 560871.1359826685,
+          "drawn_centerline_um": 566461.1359826685,
+          "ground_to_plane_entry": {
+            "470pF": {
+              "to_first_barrel_um": 625.0,
+              "via_at_um": [
+                33505,
+                27720
+              ],
+              "via_to_ep_centre_projection_um": 4964.929506045378
+            },
+            "bulk": {
+              "to_first_barrel_um": 875.0,
+              "via_at_um": [
+                35680,
+                30595
+              ],
+              "via_to_ep_centre_projection_um": 8107.775588902297
+            }
+          },
+          "path_by_net": {
+            "RX_N": {
+              "branches": 12,
+              "components": 1,
+              "distinct_centerline_um": 13266.675682618968,
+              "sum_length_um": 13266.67568261897,
+              "to_pth_um": 15129.543648263007,
+              "to_pull_um": 2762.4368670764584,
+              "vias": 2
+            },
+            "RX_P": {
+              "branches": 12,
+              "components": 1,
+              "distinct_centerline_um": 13050.803025278548,
+              "sum_length_um": 13050.80302527855,
+              "to_pth_um": 14747.985565973348,
+              "to_pull_um": 3802.817459305202,
+              "vias": 2
+            },
+            "TX_N": {
+              "branches": 13,
+              "components": 1,
+              "distinct_centerline_um": 12880.304832720494,
+              "sum_length_um": 12880.304832720494,
+              "to_pth_um": 14774.238815542512,
+              "to_pull_um": 4081.0660171779823,
+              "vias": 2
+            },
+            "TX_P": {
+              "branches": 11,
+              "components": 1,
+              "distinct_centerline_um": 12502.117241391812,
+              "sum_length_um": 12502.117241391812,
+              "to_pth_um": 14427.117241391814,
+              "to_pull_um": 2975.0,
+              "vias": 2
+            }
+          },
+          "top_only": true,
+          "vddcr_to_470pf_clear_um": 1430.0,
+          "vddcr_to_470pf_direct_um": 1430.0,
+          "vddcr_to_470pf_straight_um": 1430.0,
+          "vddcr_to_470pf_um": 1430.0,
+          "vddcr_to_bulk_straight_um": 5030.0,
+          "vddcr_to_bulk_um": 10387.106781186547,
+          "via_count": 88
+        },
+        "source_stage": "review",
+        "status": "conditional"
+      },
+      "inputs": {
+        "design": "f7cddcd45ae05ecbc52d4dbfee09bdbc03e510892415bebc6dc3e66b35bc9b52",
+        "request": "d33e61b617a4a71a8ea2228651de3a0453942521b00592c58df643beec2bcd71",
+        "review": "b2d551a43da9d6981022bbdb846bc7dc1b6a4b4184b0853a27087972603c2d36"
+      },
+      "rejections": {
+        "assembly.access_copper": "TRACE_EDIT",
+        "assembly.assignments": "ASSEMBLY",
+        "assembly.base": "REVIEW",
+        "assembly.claim": "CLAIM",
+        "assembly.contact": "CONTACT",
+        "assembly.foil": "REVIEW",
+        "assembly.terminals": "ASSEMBLY",
+        "assembly.tip": "CONTACT",
+        "library.bead": "BEAD",
+        "library.bias": "RESISTOR",
+        "library.bypass": "CAP_VALUE",
+        "library.copper_mirror": "QFN",
+        "library.core_source": "MODE",
+        "library.drill": "PTH",
+        "library.fake_limit": "CURRENT",
+        "library.hidden_shunt": "INTERNAL",
+        "library.jitter": "OSC",
+        "library.overhang": "JACK_BODY",
+        "library.phy_address": "MODE",
+        "library.pin_polarity": "PHY_PIN",
+        "library.retention": "POST",
+        "library.row": "STAGGER",
+        "library.source": "VENDOR",
+        "library.stencil": "STENCIL",
+        "library.thermal_hole": "VIA_ARRAY",
+        "library.tolerance": "RESISTOR",
+        "library.tx_ct": "JACK_PIN",
+        "library.voltage": "OSC",
+        "result.board_polarity": "BIND",
+        "result.bypass_claim": "DECOUPLER",
+        "result.bypass_target": "DECOUPLER",
+        "result.clock_direction": "CLOCK_SELECT",
+        "result.clock_resistor": "PERIPHERALS",
+        "result.land_via": "EP_PLATING",
+        "result.lead": "JACK_PLATING",
+        "result.link_substitution": "LINK_COPPER",
+        "result.mask": "MASK",
+        "result.mdio_pull": "PERIPHERALS",
+        "result.measured": "CLAIM",
+        "result.open": "OPEN",
+        "result.orientation": "LAND",
+        "result.paired": "POLARITY",
+        "result.phy_ref": "IDENTITY",
+        "result.position": "EDGE",
+        "result.power": "POWER",
+        "result.power_input": "NUMBER",
+        "result.promote": "CLAIM",
+        "result.protocol_claim": "CLAIM",
+        "result.reference": "REFERENCE",
+        "result.repeated_stroke": "LINK_COPPER",
+        "result.reset_pull": "PERIPHERALS",
+        "result.skew": "IMPEDANCE",
+        "result.slot": "NPTH",
+        "result.stencil": "STENCIL",
+        "result.terminal": "PERIPHERALS",
+        "result.variant": "REQUEST",
+        "swap.JCTL.4.JCTL.5": "NET",
+        "swap.JETH.1.JETH.2": "NET",
+        "swap.JETH.4.JETH.8": "NET",
+        "swap.JETH.7.JETH.10": "NET",
+        "swap.JPWR.1.JPWR.2": "NET",
+        "swap.JRX.5.JTX.2": "NET",
+        "swap.UPHY.10.UPHY.11": "NET",
+        "swap.UPHY.14.UPHY.15": "NET",
+        "swap.UPHY.25.UPHY.6": "NET",
+        "swap.UPHY.5.UPHY.4": "NET"
+      }
+    }
+  },
+  "measured": false,
+  "production": false,
+  "qualified": false,
+  "review": "MATCH",
+  "scope": "component and PCB evidence only",
+  "vendor_files_verified": false
+}

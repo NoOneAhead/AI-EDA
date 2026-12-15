@@ -1,0 +1,186 @@
+{
+  "schema": "MixedSPI/1",
+  "units": "um",
+  "parts": {},
+  "interfaces": {
+    "controller": {
+      "mpn": "STM32F103C8T6",
+      "source": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf",
+      "source_sha256": "1e54ce18e6c34c5b4a78986f26e245e143748c721009fc9af5953795c30686bc",
+      "locator": "DS5319 Rev 20 (July 2025) Tables 5 (pp.29-30), 9 (p.38), 36 (p.61), 37 (p.64), 43 (p.70)",
+      "spi_hz_max": 18000000,
+      "setup_ns": 5,
+      "hold_ns": 5,
+      "edge_ns_max": 8,
+      "edge_load_pf": 30,
+      "clock_test_hz": 36000000,
+      "clock_test_divider": 4,
+      "clock_test_high_low_ns": [
+        50,
+        60
+      ],
+      "selected_divider_duty_bound": null,
+      "vi_ttl_fraction": [
+        0.35,
+        0.65
+      ],
+      "vo_drop_v": 0.4,
+      "vo_test_ma": 8,
+      "vo_test_outputs": 8,
+      "vo_supply_exclusive_v": [
+        2.7,
+        3.6
+      ],
+      "standard_floor_v": -0.3,
+      "ft_floor_v": -0.3,
+      "standard_ceiling_above_vdd_v": 0.3,
+      "ft_ceiling_v": 5.5,
+      "ft_vdd_gt_v": 2,
+      "standard_leak_max_ua": 1,
+      "ft_leak_at_5v_ua": 3,
+      "ft_leak_other_ua": null,
+      "input_pf_typ": 5,
+      "spi_dividers": [
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256
+      ],
+      "banks": {
+        "SPI1": {
+          "pclk": "PCLK2",
+          "pins": [
+            "PA5",
+            "PA6",
+            "PA4",
+            "PA7"
+          ],
+          "ft": false,
+          "pad_ordinals": [
+            15,
+            16,
+            14,
+            17
+          ]
+        },
+        "SPI2": {
+          "pclk": "PCLK1",
+          "pins": [
+            "PB13",
+            "PB14",
+            "PB12",
+            "PB15"
+          ],
+          "ft": true,
+          "pad_ordinals": [
+            26,
+            27,
+            25,
+            28
+          ]
+        }
+      },
+      "order": [
+        "SCK",
+        "MISO",
+        "NSS_available_as_GPIO",
+        "MOSI_unused"
+      ],
+      "duty_fraction": [
+        0.4,
+        0.6
+      ],
+      "duty_source": "ADS7866 SLAS465 p.9 tWH/tWL fractions only, used as sensitivity corners. No duty guarantee for the MCU at an arbitrary SPI divider.",
+      "conditions": [
+        "DS5319 table 43 master data input setup and hold are characterization values. Pulse widths apply only at fPCLK=36 MHz and divider=4. Rise/fall results apply at the stated load.",
+        "Table 36 production input thresholds for GPIO excluding BOOT0. Table 37 CMOS output limits at indicated test current, 8 simultaneous outputs and 2.7 < VDD < 3.6 V.",
+        "Table 9 operating limits for powered standard and 5 V tolerant (FT) I/O. Disable internal pulls for FT above VDD+0.3 V. Do not use absolute ratings as operating limits.",
+        "Table 36 leakage bound for ordinary I/O requires 0 <= VIN <= VDD. No adjacent negative injection assumed. FT test point is VIN=5 V only. Typical pin capacitance has no assigned maximum.",
+        "PCLK1 is limited to 36 MHz. SPI2 PB14 is FT. SPI1 PA6 is a standard pad. Both banks require alternative peripheral and CS occupancy checks."
+      ]
+    },
+    "receiver": {
+      "mpn": "ADS7866IDBVR",
+      "book": "thermal_parts",
+      "source": "https://www.ti.com/lit/ds/symlink/ads7866.pdf",
+      "source_sha256": "e08fd243b67ff6fc95b17e4e141e186c18b47c23ebdfdbf79a707960a5a6b89f",
+      "locator": "ADS7866 rows only pp.3-4. Figure 1 p.9, pin table p.10, Table 1 p.18 and shifting order p.20.",
+      "clock_idle": "high",
+      "cpol": 1,
+      "cpha": 1,
+      "valid_rising_edges": [
+        4,
+        15
+      ],
+      "ignored_rising_edges": [
+        1,
+        2,
+        3,
+        16
+      ],
+      "valid_word_bit_range": [
+        12,
+        1
+      ],
+      "first_fall_fraction": 0.5,
+      "duty_fraction": [
+        0.4,
+        0.6
+      ],
+      "conditions": [
+        "Mode 3 and half-cycle initial phase are chosen timing assumptions. A second independent GPIO select is required, with no overlap.",
+        "SCLK falls launch bits. The first zero precedes fall 1, falls 1..3 launch the remaining zeros, 4..15 launch D11..D0, and 16 releases SDO. Only rises 4..15 contain conversion data.",
+        "Use the ADC-specific 2.5..3.6 V timing and digital input rows from thermal_parts. TI timing test uses 50 pF at SDO and 5 ns edges. All other loading and edge conditions remain open.",
+        "Keep both chips deselected when inactive. Initialize each following stable power, discard initial conversions and allow release and quiet times. Initial bus ownership is not demonstrated.",
+        "No substitute timing for a different ADC or serial mode. Keep inactive SDO leakage and capacitance in the shared load budget."
+      ]
+    },
+    "sources": {
+      "DS5319": {
+        "title": "STM32F103x8 STM32F103xB",
+        "revision": "DS5319 Rev 20 (July 2025)",
+        "url": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf",
+        "sha256": "1e54ce18e6c34c5b4a78986f26e245e143748c721009fc9af5953795c30686bc",
+        "locator": "Tables 5 (pp.29-30), 9 (p.38), 36 (p.61), 37 (p.64), 43 (p.70)"
+      },
+      "RM0008": {
+        "title": "STM32F1 reference manual",
+        "revision": "RM0008 Rev 21 (February 2021)",
+        "url": "https://www.st.com/resource/en/reference_manual/rm0008-stm32f103xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf",
+        "sha256": "4c1b8ac2729cc1f45a4685eea9e91e6139e24e58804fba21e27201dfcc2ad149",
+        "locator": "Ch. 7 clock tree, sections 25.3, 25.5.1 SPI CR1, pp.704-707 and 742-744"
+      },
+      "SLAS465": {
+        "title": "ADS7866 ADS7867 ADS7868",
+        "revision": "SLAS465 (June 2005)",
+        "url": "https://www.ti.com/lit/ds/symlink/ads7866.pdf",
+        "sha256": "e08fd243b67ff6fc95b17e4e141e186c18b47c23ebdfdbf79a707960a5a6b89f",
+        "locator": "ADS7866 rows only pp.3-4. Figure 1 p.9, pin table p.10, Table 1 p.18 and shifting order p.20."
+      }
+    },
+    "reuse": {
+      "thermal_parts": "ADS7866IDBVR pin and electrical record plus interfaces.adc",
+      "analog": "REF3433IDBVR, TLV9002IDR, RC, bypass and bias parts",
+      "mcu_carrier": "STM32F103C8T6 assembly with 8 MHz crystal from carrier record",
+      "logic_ports": "Cross-check only. Its limited GPIO list does not establish SPI pin qualification."
+    },
+    "power_sequence": {
+      "power_off_drive_allowed": null,
+      "power_on_order_proved": false,
+      "cold_start_bus_ownership_proved": false,
+      "condition": "No powered-off drive or injection assumed. VREF supplies the ADC and select pull-ups. VCC supplies the controller. Rail sequencing and discharge must be verified independently. Quiescent CS and MISO behavior remain open."
+    },
+    "unknown": [
+      "Per-bank timing margins with route delay, duty and jitter",
+      "Pin thresholds, rail drops and leakage outside the tabulated conditions",
+      "MISO off-state bias and last high-impedance bit",
+      "Powered-off leakage, injection, rail backfeed and startup contention",
+      "ADC conversion current at target sample rate and VREF dynamic impedance",
+      "Clocking and interface behavior on manufactured hardware"
+    ]
+  }
+}

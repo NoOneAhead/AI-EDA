@@ -9,15 +9,16 @@ from common_024 import EXE, read, save, sha
 from verify_041 import python
 
 
-def run_set(output: Path, lane: bool, domains: bool = False, remap: bool = False):
+def run_set(output: Path, lane: bool, domains: bool = False, remap: bool = False, augment: bool = False):
+    assert not augment or remap
     assert not remap or domains
     assert not (domains and lane)
     workers = int(os.environ.get("AIEDA_MATRIX_WORKERS", 3))
     if not 1 <= workers <= 4 or not __debug__:
         raise ValueError("1..4 workers and enabled assertions required")
     placements = output / "matrix43" / "layout"
-    baseline = output / ("matrix43/rescue" if lane else "domains" if remap else "mesh" if domains else "lanes")
-    root = output / ("lanes" if lane else "remap" if remap else "domains" if domains else "mesh")
+    baseline = output / ("matrix43/rescue" if lane else "remap" if augment else "domains" if remap else "mesh" if domains else "lanes")
+    root = output / ("lanes" if lane else "augment" if augment else "remap" if remap else "domains" if domains else "mesh")
     root.mkdir(exist_ok=False)
     reference = baseline / "summary.json"
     ref_hash = sha(reference)
@@ -38,7 +39,7 @@ def run_set(output: Path, lane: bool, domains: bool = False, remap: bool = False
         if domains:
             script, args = "ddr_domains_048", ["--reference", "REF_DDR"]
         if remap:
-            script, args = "ddr_remap_049", []
+            script, args = "ddr_augment_050" if augment else "ddr_remap_049", []
         python(script, "--exe", EXE, "--placements", placements, "--baseline",
                baseline, *args, "--out", folder, "--names", *names)
         data = read(folder / "summary.json")
@@ -54,6 +55,11 @@ def run_set(output: Path, lane: bool, domains: bool = False, remap: bool = False
             name = r["case"]
             assert r["source_sha256"] == sha(placements/name/"request.json")
             assert len(r["counterexamples"]) == 3
+            if augment:
+                assert r["delta"] >= 0 and not r["lost"]
+                assert r["old_sha256"] == sha(baseline/name/"solution.json")
+                for k in ["solution","request"]:
+                    assert r[k+"_sha256"]==sha(folder/name/(k+".json"))
             src = folder/name
             dst = root/name
             assert (src.resolve().parent == folder.resolve()
@@ -77,5 +83,9 @@ def run_set(output: Path, lane: bool, domains: bool = False, remap: bool = False
     assert counts["after_full" if domains else "full"] == sum(r["full"] for r in rows)
     report = dict(groups[0][0], cases=rows, counts=dict(counts),
                   shards=[r for _,r in groups], elapsed_s=time.perf_counter()-mark)
+    if augment:
+        from ddr_augment_050 import totals
+        assert counts == Counter(totals(rows, {r["case"]: r for r in prior["cases"]}, False))
+        report["complete_matrix"] = True
     save(root/"summary.json",report)
     print(root, report["counts"], report["elapsed_s"], flush=True)

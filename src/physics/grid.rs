@@ -42,7 +42,98 @@ fn norm(x: &[f64]) -> f64 {
 fn dot(x: &[f64], y: &[f64]) -> f64 {
     x.iter().zip(y).map(|(a, b)| a * b).sum()
 }
+// A regular section of the sorted lower triangle. Consecutive plane
+// or volume cells usually have two or three predecessors, the last
+// being i-1. A strip carries that one value in a register. Row order,
+// summation order and all coefficients (including FEM signs) stay intact.
+// Irregular rows use the original CSR path (degree 0).
+#[derive(Clone, Copy)]
+struct Strip {
+    start: usize,
+    end: usize,
+    degree: usize,
+}
+impl Strip {
+    fn find(ptr: &[usize], a: &[Entry]) -> Vec<Self> {
+        let n = ptr.len() - 1;
+        let mut groups = vec![];
+        let mut generic = 0;
+        let mut i = 0;
+        while i < n {
+            let d = ptr[i + 1] - ptr[i];
+            if matches!(d, 2 | 3) && a[ptr[i + 1] - 1].j + 1 == i {
+                let start = i;
+                i += 1;
+                while i < n && ptr[i + 1] - ptr[i] == d && a[ptr[i + 1] - 1].j + 1 == i {
+                    i += 1;
+                }
+                // Avoid spending a dispatch per tiny island at cutouts.
+                if i - start >= 8 {
+                    if generic != start {
+                        groups.push(Self {
+                            start: generic,
+                            end: start,
+                            degree: 0,
+                        });
+                    }
+                    groups.push(Self {
+                        start,
+                        end: i,
+                        degree: d,
+                    });
+                    generic = i;
+                }
+            } else {
+                i += 1;
+            }
+        }
+        if generic < n {
+            groups.push(Self {
+                start: generic,
+                end: n,
+                degree: 0,
+            });
+        }
+        groups
+    }
+    fn forward<const D: usize>(self, l: &[Entry], r: &[f64], z: &mut [f64], inv: &[f64]) {
+        let mut last = z[self.start - 1];
+        for (i, row) in (self.start..self.end).zip(l.as_chunks::<D>().0) {
+            let mut x = r[i];
+            for e in &row[..D - 1] {
+                x -= e.v * z[e.j];
+            }
+            last = (x - row[D - 1].v * last) * inv[i];
+            z[i] = last;
+        }
+    }
+    fn back<const D: usize>(self, l: &[Entry], z: &mut [f64], inv: &[f64]) {
+        // The pending update for row i-1 must be flushed when a run ends.
+        // Its column is unique (parallel edges already coalesced).
+        let mut last = z[self.end - 1];
+        for (i, row) in (self.start..self.end).zip(l.as_chunks::<D>().0).rev() {
+            let x = last * inv[i];
+            z[i] = x;
+            for e in &row[..D - 1] {
+                z[e.j] -= e.v * x;
+            }
+            last = z[i - 1] - row[D - 1].v * x;
+        }
+        z[self.start - 1] = last;
+    }
+    fn apply<const D: usize>(self, a: &[Entry], d: &[f64], x: &[f64], y: &mut [f64]) {
+        for (i, row) in (self.start..self.end).zip(a.as_chunks::<D>().0) {
+            let mut v = d[i] * x[i];
+            for e in row {
+                v += e.v * x[e.j];
+                y[e.j] += e.v * x[i];
+            }
+            y[i] = v;
+        }
+    }
+}
 pub(super) struct Factor {
+    strips: Vec<Strip>,
     d: Vec<f64>,
     ptr: Vec<usize>,
     lower: Vec<Entry>,
@@ -92,7 +183,9 @@ impl Grid {
             return Err("E_LIMIT field order".into());
         }
         let mut d = self.shunt.clone();
-        let mut rows = vec![Vec::new(); n];
+        // Count before filling. Keeping each row in original edge order
+        // preserves the rounding of parallel conductances during coalescing.
+        let mut ptr = vec![0usize; n + 1];
         let mut canonical = (0..n).collect::<Vec<_>>();
         fn root(t: &mut [usize], mut i: usize) -> usize {
             while t[i] != i {
@@ -102,6 +195,9 @@ impl Grid {
             i
         }
         for &Link { a, b, g } in &self.edges {
+            if a >= n || b >= n {
+                return Err("E_RANGE conductor endpoint".into());
+            }
             if (!fem && g <= 0.) || !g.is_finite() {
                 return Err("E_RANGE conductance".into());
             }
@@ -111,7 +207,7 @@ impl Grid {
             d[a] += g;
             d[b] += g;
             if self.fixed[a].is_none() && self.fixed[b].is_none() {
-                rows[a.max(b)].push(Entry { j: a.min(b), v: -g })
+                ptr[a.max(b) + 1] += 1
             }
         }
         let mut grounded = vec![false; n];
@@ -120,25 +216,44 @@ impl Grid {
                 grounded[root(&mut canonical, i)] = true
             }
         }
-        let mut lower = Vec::<Entry>::with_capacity(self.edges.len());
-        let mut ptr = vec![0];
-        for (i, mut row) in rows.into_iter().enumerate() {
+        for i in 0..n {
+            ptr[i + 1] += ptr[i];
+        }
+        let mut lower = vec![Entry { j: 0, v: 0. }; ptr[n]];
+        for &Link { a, b, g } in &self.edges {
+            if self.fixed[a].is_none() && self.fixed[b].is_none() {
+                let next = &mut ptr[a.max(b)];
+                lower[*next] = Entry { j: a.min(b), v: -g };
+                *next += 1;
+            }
+        }
+        // The write heads now mark row ends. Compact duplicates in place
+        // and replace each spent head with its final row start.
+        let mut start = 0;
+        let mut write = 0;
+        for i in 0..n {
             if !grounded[root(&mut canonical, i)] {
                 return Err(format!("E_SINGULAR unreferenced component at cell {i}"));
             }
             if self.fixed[i].is_some() {
                 d[i] = 1.
             }
-            row.sort_unstable_by_key(|z| z.j);
-            for e in row {
-                if lower.len() > ptr[i] && lower.last().unwrap().j == e.j {
-                    lower.last_mut().unwrap().v += e.v
+            let end = ptr[i];
+            ptr[i] = write;
+            lower[start..end].sort_unstable_by_key(|z| z.j);
+            for read in start..end {
+                let e = lower[read];
+                if write > ptr[i] && lower[write - 1].j == e.j {
+                    lower[write - 1].v += e.v;
                 } else {
-                    lower.push(e)
+                    lower[write] = e;
+                    write += 1;
                 }
             }
-            ptr.push(lower.len());
+            start = end;
         }
+        ptr[n] = write;
+        lower.truncate(write);
         // P1 stiffness matrices may have positive off-diagonals near constrained
         // boundaries. Build IC on the graph of positive links, preserving the
         // full symmetric Galerkin operator in d/lower for residuals and PCG.
@@ -183,6 +298,7 @@ impl Grid {
             inv[i] = 1. / v.sqrt();
         }
         Ok(Factor {
+            strips: Strip::find(&ptr, &lower),
             d,
             ptr,
             lower,
@@ -227,6 +343,7 @@ impl Grid {
         limit: usize,
     ) -> Res<Solution> {
         let Factor {
+            strips,
             d,
             ptr,
             lower,
@@ -235,28 +352,55 @@ impl Grid {
         } = factor;
         let n = self.rhs.len();
         let apply = |x: &[f64], y: &mut [f64]| {
-            for i in 0..n {
-                let mut a = d[i] * x[i];
-                for e in &lower[ptr[i]..ptr[i + 1]] {
-                    a += e.v * x[e.j];
-                    y[e.j] += e.v * x[i]
+            for &group in strips {
+                let block = &lower[ptr[group.start]..ptr[group.end]];
+                match group.degree {
+                    2 => group.apply::<2>(block, d, x, y),
+                    3 => group.apply::<3>(block, d, x, y),
+                    _ => {
+                        for i in group.start..group.end {
+                            let mut a = d[i] * x[i];
+                            for e in &lower[ptr[i]..ptr[i + 1]] {
+                                a += e.v * x[e.j];
+                                y[e.j] += e.v * x[i]
+                            }
+                            y[i] = a
+                        }
+                    }
                 }
-                y[i] = a
             }
         };
         let pc = |r: &[f64], z: &mut [f64]| {
-            for i in 0..n {
-                let mut a = r[i];
-                for e in &l[ptr[i]..ptr[i + 1]] {
-                    a -= e.v * z[e.j]
+            for &group in strips {
+                let block = &l[ptr[group.start]..ptr[group.end]];
+                match group.degree {
+                    2 => group.forward::<2>(block, r, z, inv),
+                    3 => group.forward::<3>(block, r, z, inv),
+                    _ => {
+                        for i in group.start..group.end {
+                            let mut a = r[i];
+                            for e in &l[ptr[i]..ptr[i + 1]] {
+                                a -= e.v * z[e.j]
+                            }
+                            z[i] = a * inv[i]
+                        }
+                    }
                 }
-                z[i] = a * inv[i]
             }
-            for i in (0..n).rev() {
-                z[i] *= inv[i];
-                let v = z[i];
-                for e in &l[ptr[i]..ptr[i + 1]] {
-                    z[e.j] -= e.v * v
+            for &group in strips.iter().rev() {
+                let block = &l[ptr[group.start]..ptr[group.end]];
+                match group.degree {
+                    2 => group.back::<2>(block, z, inv),
+                    3 => group.back::<3>(block, z, inv),
+                    _ => {
+                        for i in (group.start..group.end).rev() {
+                            z[i] *= inv[i];
+                            let v = z[i];
+                            for e in &l[ptr[i]..ptr[i + 1]] {
+                                z[e.j] -= e.v * v
+                            }
+                        }
+                    }
                 }
             }
         };
@@ -321,11 +465,15 @@ impl Grid {
                 return Err(format!("E_CONVERGE field breakdown residual={err}"));
             }
             let a = rz / denom;
+            // Positive IEEE-754 encodings sort in magnitude order. Clamp
+            // all nonfinite values (including either sign of NaN) to +inf.
+            let mut largest = 0u64;
             for i in 0..n {
                 x[i] += a * p[i];
-                r[i] -= a * tmp[i]
+                r[i] -= a * tmp[i];
+                largest = largest.max(r[i].abs().to_bits());
             }
-            err = norm(&r);
+            err = f64::from_bits(largest.min(f64::INFINITY.to_bits()));
             prev = rz;
         }
         Err(format!(
@@ -333,3 +481,6 @@ impl Grid {
         ))
     }
 }
+
+#[cfg(test)]
+mod tests;

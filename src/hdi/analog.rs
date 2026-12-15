@@ -315,6 +315,19 @@ fn solve(
 pub(super) fn recheck_sensor(q: &Value, board: &Board, routes: &[Run]) -> V {
     precision::sensor::replay(q, board, routes)
 }
+pub(super) fn module(q: &Value) -> V {
+    let r: Request = parse(q)?;
+    require(
+        r.op == "analog_capture"
+            && r.layers == 4
+            && r.detail
+            && r.stage.as_deref() == Some("netlist")
+            && r.solver.is_none(),
+        "acquisition module",
+    )?;
+    converters::select(&r, "netlist", "quality", None)
+}
+
 pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     if q["op"] == "sensor_interface" {
         return precision::sensor::run(q, out);
@@ -355,7 +368,13 @@ fn candidate(r: &Request, stage: &str, solver: &str, lib: &Value, book: &Book, k
     }
     if stage == "netlist" {
         if r.detail {
-            answer["request"] = placement(&a, r, vdd, false, true);
+            if r.layers == 4 {
+                answer["members"] = json!(a.parts);
+                answer["near"] = placement(&a, r, vdd, false, true)["placement"]["near"].take();
+                answer["pin_map"] = adc["pin_map"].clone();
+            } else {
+                answer["request"] = placement(&a, r, vdd, false, true);
+            }
         }
         return Ok(answer);
     }

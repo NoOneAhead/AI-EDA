@@ -3,7 +3,7 @@
 use super::*;
 
 // Rebuild only the cut pieces of a former supply tree around a new fan.
-fn reconnect(w: &mut World, old: &Run, m: &mut Meter) -> Res<Run> {
+pub(super) fn reconnect(w: &mut World, old: &Run, m: &mut Meter) -> Res<Run> {
     let b = w.b;
     let k = &old.net;
     let mut keep = Run {

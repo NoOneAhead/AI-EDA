@@ -1,6 +1,7 @@
 //! Explicit supply and reference requirements for an already matched bus.
 //! The power role is a sink. A source alone can also be an enable signal.
 use super::*;
+pub(super) mod augment;
 mod remap;
 
 #[derive(Deserialize)]
@@ -10,8 +11,11 @@ struct Input {
     references: Vec<String>,
     #[serde(default)]
     remap: bool,
+    #[serde(default)]
+    augment: bool,
 }
 pub(super) struct Goals {
+    pub(super) augment: bool,
     remap: bool,
     planes: Set<String>,
     power: Set<String>,
@@ -88,6 +92,7 @@ impl Goals {
             .map(|p| p.net.clone())
             .collect();
         Ok(Some(Self {
+            augment: input.augment,
             remap: input.remap,
             planes,
             power,
@@ -814,6 +819,7 @@ mod tests {
     #[test]
     fn lower_open_count_cannot_replace_a_closed_domain() {
         let goals = Goals {
+            augment: false,
             remap: false,
             planes: Set::from(["g".into()]),
             power: Set::from(["g".into(), "v".into()]),

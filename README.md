@@ -1,8 +1,16 @@
-# AI-EDA 0.49.0
+# AI-EDA 0.50.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.49.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.50.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.50 · 同板混合采集与电热复核
+
+`dist/aieda.exe hdi examples/acceptance/mixed-brief.json` 将同板 MCU 与双通道采集需求编译为共用电源入口和地的四层设计。控制器分配时钟、数据和两路片选，转换器从分频与角点约束中选择。使用 `review_package` 输出编辑包。电平和时序仍为条件筛查。
+
+多板需求在 `recover=true` 时可增加 `power_repair=true`，同时复查缓冲负载与电源转换损耗。稀疏迭代复用规则行，仍执行全局残差检查。存储板的 `bus_domains.augment=true` 允许对拥堵网络执行有预算的局部拆线重连，失败保留前案。
+
+[同板设计](docs/mixed-050.md) · [器件](docs/mixed-parts-050.md) · [布局](docs/compose-050.md) · [供电修订](docs/buffer-power-050.md) · [稀疏迭代](docs/rail-perf-050.md) · [DDR](docs/ddr-augment-050.md) · [复验](docs/validation-050.md)
 
 ## 0.49 · RMII 子板与跨板电平复核
 

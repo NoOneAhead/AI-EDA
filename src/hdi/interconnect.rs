@@ -5,6 +5,7 @@ use assembly::{Book, number, text};
 mod evidence;
 mod infer;
 mod levels;
+mod power;
 mod recovery;
 mod search;
 #[cfg(test)]
@@ -22,6 +23,8 @@ struct Input {
     detail: bool,
     #[serde(default, skip_serializing_if = "not_requested")]
     recover: bool,
+    #[serde(default, skip_serializing_if = "not_requested")]
+    power_repair: bool,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -169,6 +172,10 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
 }
 
 fn prepare(mut req: Input, limit: usize, auto: Option<&infer::Inputs>) -> V {
+    require(
+        !req.power_repair || req.recover,
+        "power_repair requires receiver recovery",
+    )?;
     let lib = library()?;
     let inv = Inventory::load()?;
     let mut generated = Map::new();
@@ -212,9 +219,7 @@ fn prepare(mut req: Input, limit: usize, auto: Option<&infer::Inputs>) -> V {
     )?;
     for card in &mut req.boards {
         if card.design.get("op").is_some() {
-            if req.detail
-                && req.recover
-                && auto.is_some()
+            if (req.power_repair || req.detail && req.recover && auto.is_some())
                 && let Some(m) = generated.get_mut(&card.id)
             {
                 m["request"] = card.design.clone();
@@ -313,6 +318,10 @@ fn prepare(mut req: Input, limit: usize, auto: Option<&infer::Inputs>) -> V {
                     .unwrap_or_else(|e|json!({"ok":false,"status":"candidate_rejected","error":e,"qualified":false}));
         } else {
             answer["recovery"] = json!({"status":"no_wiring","ok":false});
+        }
+        if req.power_repair {
+            answer["power_recovery"]=power::run(&req,&generated,&answer,auto.is_some(),&inv)
+                .unwrap_or_else(|e|json!({"ok":false,"qualified":false,"status":"candidate_rejected","reason":e}));
         }
         if !verbose {
             if let Some(a) = answer.as_object_mut() {

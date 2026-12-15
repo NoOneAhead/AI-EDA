@@ -1,0 +1,1533 @@
+{
+  "acceptance": "unknown",
+  "baseline": {
+    "all_centreline_paths": true,
+    "all_centres": true,
+    "all_hse_traces": true,
+    "all_top_bypass": true,
+    "buttons": {
+      "ambient_max_c": 70,
+      "boot0_ma": 0.34523210993799225,
+      "internal_pull_ohm": [
+        30000,
+        50000
+      ],
+      "minimum_reference_ua_at_1v": 10,
+      "nrst_ma": 0.45853210993799226,
+      "nrst_static_low_v": 4.585321099379923e-05,
+      "rated_resistive_ma": [
+        1,
+        50
+      ],
+      "reset_nominal_cap_energy_uj": 0.57766005,
+      "scope": "Low-level switching reliability, contact bounce, local heating and capacitor discharge spike unverified.",
+      "within_rated_band": false
+    },
+    "bypass": [
+      {
+        "cap": "C1.1",
+        "limit_um": 3000,
+        "path_limit_um": 4000,
+        "path_within": true,
+        "pin": "U1.1",
+        "separation_um": 2050.609665440988,
+        "top_path_um": 2070.710678118655,
+        "within": true
+      },
+      {
+        "cap": "C2.1",
+        "limit_um": 3000,
+        "path_limit_um": 4000,
+        "path_within": true,
+        "pin": "U1.5",
+        "separation_um": 2314.762406814142,
+        "top_path_um": 2536.7009357883867,
+        "within": true
+      },
+      {
+        "cap": "C3.1",
+        "limit_um": 3000,
+        "path_limit_um": 4000,
+        "path_within": true,
+        "pin": "U2.24",
+        "separation_um": 2375.0,
+        "top_path_um": 2375.0,
+        "within": true
+      },
+      {
+        "cap": "C4.1",
+        "limit_um": 3000,
+        "path_limit_um": 4000,
+        "path_within": true,
+        "pin": "U2.36",
+        "separation_um": 2375.0,
+        "top_path_um": 2375.0,
+        "within": true
+      },
+      {
+        "cap": "C5.1",
+        "limit_um": 3000,
+        "path_limit_um": 4000,
+        "path_within": true,
+        "pin": "U2.48",
+        "separation_um": 2375.0,
+        "top_path_um": 2375.0,
+        "within": true
+      },
+      {
+        "cap": "C6.1",
+        "limit_um": 3000,
+        "path_limit_um": 4000,
+        "path_within": true,
+        "pin": "U2.9",
+        "separation_um": 2375.0,
+        "top_path_um": 2375.0,
+        "within": true
+      },
+      {
+        "cap": "C7.1",
+        "limit_um": 3000,
+        "path_limit_um": 4000,
+        "path_within": true,
+        "pin": "U2.1",
+        "separation_um": 2375.0,
+        "top_path_um": 2375.0,
+        "within": true
+      },
+      {
+        "cap": "C8.1",
+        "limit_um": 5500,
+        "path_limit_um": 7000,
+        "path_within": true,
+        "pin": "U2.9",
+        "separation_um": 3716.5171868296266,
+        "top_path_um": 4078.42712474619,
+        "within": true
+      },
+      {
+        "cap": "C9.1",
+        "limit_um": 6500,
+        "path_limit_um": 8500,
+        "path_within": true,
+        "pin": "U2.24",
+        "separation_um": 3875.0,
+        "top_path_um": 3875.0,
+        "within": true
+      }
+    ],
+    "centreline_networks": {
+      "BOOT0": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 3,
+        "trace_um": 7949.747468305833,
+        "vias": 0
+      },
+      "BOOT1": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 2,
+        "trace_um": 5673.09703885628,
+        "vias": 0
+      },
+      "DEBUG_SWCLK": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 2,
+        "trace_um": 12380.203820042827,
+        "vias": 0
+      },
+      "DEBUG_SWDIO": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 2,
+        "trace_um": 7655.330085889911,
+        "vias": 0
+      },
+      "GND": {
+        "disconnected": [],
+        "ideal_plane": true,
+        "terminals": 26,
+        "trace_um": 20676.776695296638,
+        "vias": 20
+      },
+      "I2C1_SCL": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 3,
+        "trace_um": 16079.95128834866,
+        "vias": 2
+      },
+      "I2C1_SDA": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 3,
+        "trace_um": 22419.417382415922,
+        "vias": 0
+      },
+      "LIGHT": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 2,
+        "trace_um": 4108.7572106361,
+        "vias": 0
+      },
+      "NRST": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 5,
+        "trace_um": 35645.81528017131,
+        "vias": 1
+      },
+      "OSCIN": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 3,
+        "trace_um": 11526.650429449553,
+        "vias": 0
+      },
+      "OSCOUT": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 3,
+        "trace_um": 11526.650429449553,
+        "vias": 0
+      },
+      "STATUS_N": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 2,
+        "trace_um": 6526.6504294495535,
+        "vias": 0
+      },
+      "UART1_RX": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 2,
+        "trace_um": 12835.155108391486,
+        "vias": 1
+      },
+      "UART1_TX": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 2,
+        "trace_um": 11872.844507162112,
+        "vias": 0
+      },
+      "UART2_RX": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 2,
+        "trace_um": 17196.067811865476,
+        "vias": 0
+      },
+      "UART2_TX": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 2,
+        "trace_um": 18004.572490807408,
+        "vias": 1
+      },
+      "VCC": {
+        "disconnected": [],
+        "ideal_plane": true,
+        "terminals": 24,
+        "trace_um": 35294.41738241592,
+        "vias": 13
+      },
+      "VIN": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 4,
+        "trace_um": 8267.766952966369,
+        "vias": 0
+      }
+    },
+    "changed_refs": [],
+    "clock": {
+      "above_5": true,
+      "actual_drive_uw": null,
+      "c_pf": 27,
+      "capacitors_in_recommended_range": false,
+      "cl_nominal_match": true,
+      "cl_nominal_pf": 18.0,
+      "cl_range_pf": [
+        16.631775,
+        19.372275000000002
+      ],
+      "cl_target_pf": 18,
+      "crystal": "ABM7-8.000MHZ-18",
+      "electrical_upper_temp_c": 60,
+      "f_hz_characterization_stress": [
+        7999160.0,
+        8000840.0
+      ],
+      "gain_ratio": 35.55935854110302,
+      "gmcrit_at_rated_cl_ma_v": 0.6316546816697187,
+      "gmcrit_sensitivity_ma_v": 0.7030498025183026,
+      "max_external_drive_uw": 100,
+      "mounted_frequency_hz": null,
+      "scope": "Estimated stray only. +/-105 ppm sensitivity adds tolerance, stability and one year aging. Pulling, gm variation, series losses, startup and drive unverified.",
+      "startup_ms": null,
+      "stray_pf_hypothesis": 4.5,
+      "stray_required_pf": [
+        3.127724999999998,
+        5.868224999999999
+      ],
+      "upper_temp_margin_at_75_c": -15
+    },
+    "clock_comparison": {
+      "above_5": true,
+      "actual_drive_uw": null,
+      "c_pf": 27,
+      "capacitors_in_recommended_range": false,
+      "cl_nominal_match": false,
+      "cl_nominal_pf": 23.5,
+      "cl_range_pf": [
+        22.131775,
+        24.872275000000002
+      ],
+      "cl_target_pf": 18,
+      "crystal": "ABM7-8.000MHZ-18",
+      "electrical_upper_temp_c": 60,
+      "f_hz_characterization_stress": [
+        7999160.0,
+        8000840.0
+      ],
+      "gain_ratio": 24.345740115361405,
+      "gmcrit_at_rated_cl_ma_v": 0.6316546816697187,
+      "gmcrit_sensitivity_ma_v": 1.0268736904911664,
+      "max_external_drive_uw": 100,
+      "mounted_frequency_hz": null,
+      "scope": "Estimated stray only. +/-105 ppm sensitivity adds tolerance, stability and one year aging. Pulling, gm variation, series losses, startup and drive unverified.",
+      "startup_ms": null,
+      "stray_pf_hypothesis": 10,
+      "stray_required_pf": [
+        3.127724999999998,
+        5.868224999999999
+      ],
+      "upper_temp_margin_at_75_c": -15
+    },
+    "clock_copper": {
+      "OSCIN": {
+        "end_offset_um": {
+          "C11.1": 0.0,
+          "U2.5": 0.0,
+          "Y1.1": 25.0
+        },
+        "length_sum_um": 11526.650429449553,
+        "present": true,
+        "top": true,
+        "top_connected": true,
+        "within": true
+      },
+      "OSCOUT": {
+        "end_offset_um": {
+          "C12.1": 0.0,
+          "U2.6": 0.0,
+          "Y1.2": 25.0
+        },
+        "length_sum_um": 11526.650429449553,
+        "present": true,
+        "top": true,
+        "top_connected": true,
+        "within": true
+      }
+    },
+    "clock_tree": {
+      "ccr": 2,
+      "duty_low_high": [
+        16,
+        9
+      ],
+      "hclk_mhz": 40,
+      "high_us": 0.9,
+      "low_us": 1.6,
+      "margin_to_400khz_at_positive_drift": -42.0,
+      "pclk1_mhz": 20,
+      "pll_multiplier": 5,
+      "scl_nominal_hz": 400000.0,
+      "scope": "Ideal timing arithmetic. Crystal stress alone can cross rated maximum. No firmware or waveform evidence.",
+      "stressed_scl_hz": [
+        399958.0,
+        400042.0
+      ]
+    },
+    "distinct_mpns": 15,
+    "geometry_scope": "Centrelines, interior crossings, through barrels, ideal power planes. Copper outlines, return-plane continuity and process corners require independent CAM checks.",
+    "i2c": {
+      "c_total_pf": 120,
+      "max_pf": 158.47436325374642,
+      "passed": true,
+      "r_ohm": [
+        2166.021,
+        2234.221
+      ],
+      "rise_margin_ns": 72.83391924814097,
+      "rise_ns": 227.16608075185903,
+      "scope": "30..70% linear lumped RC, declared total C, no other pull, leakage, rise accelerator, ground shift or driver fall-time limit",
+      "sink_at_0v4_ma": 1.3845664469550387,
+      "sink_margin_ma": 1.6154335530449613
+    },
+    "mux": {
+      "DEBUG": {
+        "pads": [
+          "PA13",
+          "PA14"
+        ],
+        "peripheral": "SWD"
+      },
+      "I2C1": {
+        "pads": [
+          "PB8",
+          "PB9"
+        ],
+        "peripheral": "I2C1"
+      },
+      "UART1": {
+        "pads": [
+          "PA2",
+          "PA3"
+        ],
+        "peripheral": "USART2"
+      },
+      "UART2": {
+        "pads": [
+          "PB6",
+          "PB7"
+        ],
+        "peripheral": "USART1"
+      }
+    },
+    "nc": 27,
+    "nets": 18,
+    "parts": 29,
+    "power": {
+      "actual_40mhz_run_max_ma": null,
+      "bias_retention_actual": null,
+      "both_i2c_low_ma": 3.1384737267090204,
+      "cases": [
+        {
+          "case": "declared",
+          "core_ma": 10,
+          "external_ma": 80,
+          "ldo_mw_at_5v25_ignoring_ignd": 190.06533157111593,
+          "ldo_rating_headroom_ma": 404.94357010696876,
+          "simultaneous_button_ma": 95.8601941129072,
+          "theta_k_w_for_30k_if_sole_source": 157.8404633397071,
+          "total_ma": 95.05642989303121
+        },
+        {
+          "case": "36MHz characterization sensitivity",
+          "core_ma": 28.6,
+          "external_ma": 80,
+          "ldo_mw_at_5v25_ignoring_ignd": 227.25603157111593,
+          "ldo_rating_headroom_ma": 386.3435701069688,
+          "simultaneous_button_ma": 114.46019411290719,
+          "theta_k_w_for_30k_if_sole_source": 132.00969757589033,
+          "total_ma": 113.6564298930312
+        },
+        {
+          "case": "48MHz characterization sensitivity",
+          "core_ma": 36.1,
+          "external_ma": 80,
+          "ldo_mw_at_5v25_ignoring_ignd": 242.25228157111593,
+          "ldo_rating_headroom_ma": 378.8435701069688,
+          "simultaneous_button_ma": 121.96019411290719,
+          "theta_k_w_for_30k_if_sole_source": 123.837842952134,
+          "total_ma": 121.1564298930312
+        },
+        {
+          "case": "72MHz characterization sensitivity",
+          "core_ma": 50,
+          "external_ma": 80,
+          "ldo_mw_at_5v25_ignoring_ignd": 270.04533157111587,
+          "ldo_rating_headroom_ma": 364.9435701069688,
+          "simultaneous_button_ma": 135.86019411290718,
+          "theta_k_w_for_30k_if_sole_source": 111.09245927511827,
+          "total_ma": 135.05642989303118
+        }
+      ],
+      "external_pin_pair": [
+        "J1.3",
+        "J1.4"
+      ],
+      "input_v": [
+        4.75,
+        5.25
+      ],
+      "ldo_nominal_tolerance_screen_v": [
+        3.2504999999999997,
+        3.3494999999999995
+      ],
+      "led_series_upper_ma": 1.9179561663221794,
+      "local_input_output_nominal_uf": 2.2,
+      "min_retention_after_tolerance_and_temp": 0.5941770647653001,
+      "rated_output_ma": 500,
+      "remaining_negative_budget_mv": 49.5000000000001,
+      "remaining_positive_budget_mv": 49.50000000000054,
+      "required_effective_uf": 1,
+      "scope": "Upper current sensitivity at 3.399 V, VF=0, VOL=0. TLV755 nominal accuracy at 1 mA only. No guarantee of operating point, loaded ground current, derated capacitors or board temperature.",
+      "source_pair": [
+        "J1.1",
+        "J1.2"
+      ],
+      "static_dropout_screen_v": 1.1625000000000005,
+      "target_v": [
+        3.2009999999999996,
+        3.399
+      ]
+    },
+    "prototype": false,
+    "qualification": false,
+    "source_sha256": "4624492ebad2266dd4d025d3cf474d15622140828ee964d5cd944f37a06f0845",
+    "st_mcu": {
+      "bits": 32,
+      "flash_kib": 64,
+      "sram_kib": 20
+    },
+    "terminals": 119
+  },
+  "cam": {
+    "balls": 0,
+    "files": 13,
+    "holes": 75,
+    "islands": 268,
+    "measured": false,
+    "nets": 18,
+    "pads_and_probes": 122,
+    "qualified": false,
+    "status": "consistent"
+  },
+  "carrier": {
+    "access": {
+      "all_centreline_paths": true,
+      "all_hse_traces": true,
+      "all_top_bypass": true,
+      "bypass": [
+        {
+          "cap": "C1.1",
+          "limit_um": 3000,
+          "path_limit_um": 4000,
+          "path_within": true,
+          "pin": "U1.1",
+          "separation_um": 1209.3386622447824,
+          "top_path_um": 1262.1320343559644,
+          "within": true
+        },
+        {
+          "cap": "C2.1",
+          "limit_um": 3000,
+          "path_limit_um": 4000,
+          "path_within": true,
+          "pin": "U1.5",
+          "separation_um": 1200.0,
+          "top_path_um": 1200.0,
+          "within": true
+        },
+        {
+          "cap": "C3.1",
+          "limit_um": 3000,
+          "path_limit_um": 4000,
+          "path_within": true,
+          "pin": "U2.24",
+          "separation_um": 1675.0,
+          "top_path_um": 1675.0,
+          "within": true
+        },
+        {
+          "cap": "C4.1",
+          "limit_um": 3000,
+          "path_limit_um": 4000,
+          "path_within": true,
+          "pin": "U2.36",
+          "separation_um": 1675.0,
+          "top_path_um": 1675.0,
+          "within": true
+        },
+        {
+          "cap": "C5.1",
+          "limit_um": 3000,
+          "path_limit_um": 4000,
+          "path_within": true,
+          "pin": "U2.48",
+          "separation_um": 1675.0,
+          "top_path_um": 1675.0,
+          "within": true
+        },
+        {
+          "cap": "C6.1",
+          "limit_um": 3000,
+          "path_limit_um": 4000,
+          "path_within": true,
+          "pin": "U2.9",
+          "separation_um": 2031.7787773278862,
+          "top_path_um": 2283.147545195113,
+          "within": true
+        },
+        {
+          "cap": "C7.1",
+          "limit_um": 3000,
+          "path_limit_um": 4000,
+          "path_within": true,
+          "pin": "U2.1",
+          "separation_um": 2554.4079548889604,
+          "top_path_um": 2612.132034355964,
+          "within": true
+        },
+        {
+          "cap": "C8.1",
+          "limit_um": 5500,
+          "path_limit_um": 7000,
+          "path_within": true,
+          "pin": "U2.9",
+          "separation_um": 4050.0,
+          "top_path_um": 5214.213562373095,
+          "within": true
+        },
+        {
+          "cap": "C9.1",
+          "limit_um": 6500,
+          "path_limit_um": 8500,
+          "path_within": true,
+          "pin": "U2.24",
+          "separation_um": 2550.0,
+          "top_path_um": 2550.0,
+          "within": true
+        }
+      ],
+      "centreline_networks": {
+        "BOOT0": {
+          "disconnected": [],
+          "ideal_plane": false,
+          "terminals": 3,
+          "trace_um": 15631.727983645296,
+          "vias": 2
+        },
+        "BOOT1": {
+          "disconnected": [],
+          "ideal_plane": false,
+          "terminals": 2,
+          "trace_um": 11962.310601229374,
+          "vias": 0
+        },
+        "DEBUG_SWCLK": {
+          "disconnected": [],
+          "ideal_plane": false,
+          "terminals": 2,
+          "trace_um": 11785.533905932738,
+          "vias": 1
+        },
+        "DEBUG_SWDIO": {
+          "disconnected": [],
+          "ideal_plane": false,
+          "terminals": 2,
+          "trace_um": 13793.630944789016,
+          "vias": 3
+        },
+        "GND": {
+          "disconnected": [],
+          "ideal_plane": true,
+          "terminals": 26,
+          "trace_um": 21862.43686707646,
+          "vias": 20
+        },
+        "I2C1_SCL": {
+          "disconnected": [],
+          "ideal_plane": false,
+          "terminals": 3,
+          "trace_um": 25582.322856122133,
+          "vias": 2
+        },
+        "I2C1_SDA": {
+          "disconnected": [],
+          "ideal_plane": false,
+          "terminals": 3,
+          "trace_um": 24845.064555919085,
+          "vias": 3
+        },
+        "LIGHT": {
+          "disconnected": [],
+          "ideal_plane": false,
+          "terminals": 2,
+          "trace_um": 1962.1320343559642,
+          "vias": 0
+        },
+        "NRST": {
+          "disconnected": [],
+          "ideal_plane": false,
+          "terminals": 5,
+          "trace_um": 19308.046532517445,
+          "vias": 2
+        },
+        "OSCIN": {
+          "disconnected": [],
+          "ideal_plane": false,
+          "terminals": 3,
+          "trace_um": 7738.477631085024,
+          "vias": 0
+        },
+        "OSCOUT": {
+          "disconnected": [],
+          "ideal_plane": false,
+          "terminals": 3,
+          "trace_um": 8235.533905932738,
+          "vias": 0
+        },
+        "STATUS_N": {
+          "disconnected": [],
+          "ideal_plane": false,
+          "terminals": 2,
+          "trace_um": 14276.219330881975,
+          "vias": 0
+        },
+        "UART1_RX": {
+          "disconnected": [],
+          "ideal_plane": false,
+          "terminals": 2,
+          "trace_um": 12618.31744655075,
+          "vias": 2
+        },
+        "UART1_TX": {
+          "disconnected": [],
+          "ideal_plane": false,
+          "terminals": 2,
+          "trace_um": 13680.67242667258,
+          "vias": 1
+        },
+        "UART2_RX": {
+          "disconnected": [],
+          "ideal_plane": false,
+          "terminals": 2,
+          "trace_um": 18816.71139599365,
+          "vias": 2
+        },
+        "UART2_TX": {
+          "disconnected": [],
+          "ideal_plane": false,
+          "terminals": 2,
+          "trace_um": 20162.90547370621,
+          "vias": 2
+        },
+        "VCC": {
+          "disconnected": [],
+          "ideal_plane": true,
+          "terminals": 24,
+          "trace_um": 32759.493141924173,
+          "vias": 13
+        },
+        "VIN": {
+          "disconnected": [],
+          "ideal_plane": false,
+          "terminals": 4,
+          "trace_um": 19297.25142937277,
+          "vias": 0
+        }
+      },
+      "clock_copper": {
+        "OSCIN": {
+          "end_offset_um": {
+            "C11.1": 0.0,
+            "U2.5": 0.0,
+            "Y1.1": 0.0
+          },
+          "length_sum_um": 7738.477631085024,
+          "present": true,
+          "top": true,
+          "top_connected": true,
+          "within": true
+        },
+        "OSCOUT": {
+          "end_offset_um": {
+            "C12.1": 0.0,
+            "U2.6": 0.0,
+            "Y1.2": 0.0
+          },
+          "length_sum_um": 8235.533905932738,
+          "present": true,
+          "top": true,
+          "top_connected": true,
+          "within": true
+        }
+      },
+      "contacts": {
+        "GND": {
+          "at": [
+            18625,
+            12125
+          ],
+          "contact": "probe",
+          "copper_um": 500,
+          "layer": 1,
+          "margin_um": 64,
+          "net": "GND",
+          "opening_um": 560
+        },
+        "VCC": {
+          "at": [
+            13725,
+            14750
+          ],
+          "contact": "probe",
+          "copper_um": 500,
+          "layer": 1,
+          "margin_um": 64,
+          "net": "VCC",
+          "opening_um": 560
+        },
+        "VIN": {
+          "at": [
+            17800,
+            8750
+          ],
+          "contact": "probe",
+          "copper_um": 500,
+          "layer": 1,
+          "margin_um": 64,
+          "net": "VIN",
+          "opening_um": 560
+        }
+      },
+      "missing": []
+    },
+    "all_centreline_paths": true,
+    "all_centres": true,
+    "all_hse_traces": true,
+    "all_top_bypass": true,
+    "board_stage": "checked_centrelines",
+    "buttons": {
+      "ambient_max_c": 70,
+      "boot0_ma": 0.34523210993799225,
+      "internal_pull_ohm": [
+        30000,
+        50000
+      ],
+      "minimum_reference_ua_at_1v": 10,
+      "nrst_ma": 0.45853210993799226,
+      "nrst_static_low_v": 4.585321099379923e-05,
+      "rated_resistive_ma": [
+        1,
+        50
+      ],
+      "reset_nominal_cap_energy_uj": 0.57766005,
+      "scope": "Low-level switching reliability, contact bounce, local heating and capacitor discharge spike unverified.",
+      "within_rated_band": false
+    },
+    "bypass": [
+      {
+        "cap": "C1.1",
+        "limit_um": 3000,
+        "path_limit_um": 4000,
+        "path_within": true,
+        "pin": "U1.1",
+        "separation_um": 1209.3386622447824,
+        "top_path_um": 1262.1320343559644,
+        "within": true
+      },
+      {
+        "cap": "C2.1",
+        "limit_um": 3000,
+        "path_limit_um": 4000,
+        "path_within": true,
+        "pin": "U1.5",
+        "separation_um": 1200.0,
+        "top_path_um": 1200.0,
+        "within": true
+      },
+      {
+        "cap": "C3.1",
+        "limit_um": 3000,
+        "path_limit_um": 4000,
+        "path_within": true,
+        "pin": "U2.24",
+        "separation_um": 1675.0,
+        "top_path_um": 1675.0,
+        "within": true
+      },
+      {
+        "cap": "C4.1",
+        "limit_um": 3000,
+        "path_limit_um": 4000,
+        "path_within": true,
+        "pin": "U2.36",
+        "separation_um": 1675.0,
+        "top_path_um": 1675.0,
+        "within": true
+      },
+      {
+        "cap": "C5.1",
+        "limit_um": 3000,
+        "path_limit_um": 4000,
+        "path_within": true,
+        "pin": "U2.48",
+        "separation_um": 1675.0,
+        "top_path_um": 1675.0,
+        "within": true
+      },
+      {
+        "cap": "C6.1",
+        "limit_um": 3000,
+        "path_limit_um": 4000,
+        "path_within": true,
+        "pin": "U2.9",
+        "separation_um": 2031.7787773278862,
+        "top_path_um": 2283.147545195113,
+        "within": true
+      },
+      {
+        "cap": "C7.1",
+        "limit_um": 3000,
+        "path_limit_um": 4000,
+        "path_within": true,
+        "pin": "U2.1",
+        "separation_um": 2554.4079548889604,
+        "top_path_um": 2612.132034355964,
+        "within": true
+      },
+      {
+        "cap": "C8.1",
+        "limit_um": 5500,
+        "path_limit_um": 7000,
+        "path_within": true,
+        "pin": "U2.9",
+        "separation_um": 4050.0,
+        "top_path_um": 5214.213562373095,
+        "within": true
+      },
+      {
+        "cap": "C9.1",
+        "limit_um": 6500,
+        "path_limit_um": 8500,
+        "path_within": true,
+        "pin": "U2.24",
+        "separation_um": 2550.0,
+        "top_path_um": 2550.0,
+        "within": true
+      }
+    ],
+    "centreline_networks": {
+      "BOOT0": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 3,
+        "trace_um": 15631.727983645296,
+        "vias": 2
+      },
+      "BOOT1": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 2,
+        "trace_um": 11962.310601229374,
+        "vias": 0
+      },
+      "DEBUG_SWCLK": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 2,
+        "trace_um": 11785.533905932738,
+        "vias": 1
+      },
+      "DEBUG_SWDIO": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 2,
+        "trace_um": 13793.630944789016,
+        "vias": 3
+      },
+      "GND": {
+        "disconnected": [],
+        "ideal_plane": true,
+        "terminals": 26,
+        "trace_um": 20612.43686707646,
+        "vias": 20
+      },
+      "I2C1_SCL": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 3,
+        "trace_um": 25582.322856122133,
+        "vias": 2
+      },
+      "I2C1_SDA": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 3,
+        "trace_um": 24845.064555919085,
+        "vias": 3
+      },
+      "LIGHT": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 2,
+        "trace_um": 1962.1320343559642,
+        "vias": 0
+      },
+      "NRST": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 5,
+        "trace_um": 19308.046532517445,
+        "vias": 2
+      },
+      "OSCIN": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 3,
+        "trace_um": 7738.477631085024,
+        "vias": 0
+      },
+      "OSCOUT": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 3,
+        "trace_um": 8235.533905932738,
+        "vias": 0
+      },
+      "STATUS_N": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 2,
+        "trace_um": 14276.219330881975,
+        "vias": 0
+      },
+      "UART1_RX": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 2,
+        "trace_um": 12618.31744655075,
+        "vias": 2
+      },
+      "UART1_TX": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 2,
+        "trace_um": 13680.67242667258,
+        "vias": 1
+      },
+      "UART2_RX": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 2,
+        "trace_um": 18816.71139599365,
+        "vias": 2
+      },
+      "UART2_TX": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 2,
+        "trace_um": 20162.90547370621,
+        "vias": 2
+      },
+      "VCC": {
+        "disconnected": [],
+        "ideal_plane": true,
+        "terminals": 24,
+        "trace_um": 31509.493141924173,
+        "vias": 13
+      },
+      "VIN": {
+        "disconnected": [],
+        "ideal_plane": false,
+        "terminals": 4,
+        "trace_um": 19297.25142937277,
+        "vias": 0
+      }
+    },
+    "changed_refs": [
+      "C1",
+      "C11",
+      "C12",
+      "C2",
+      "C8",
+      "Y1"
+    ],
+    "changes": {
+      "C1": [
+        "C2012X7R1C225K085AB",
+        "C2012X7R1E475K125AB"
+      ],
+      "C11": [
+        "C0805C270K5GACTU",
+        "C0805C160J5GACTU"
+      ],
+      "C12": [
+        "C0805C270K5GACTU",
+        "C0805C160J5GACTU"
+      ],
+      "C2": [
+        "C2012X7R1C225K085AB",
+        "C2012X7R1E475K125AB"
+      ],
+      "C8": [
+        "C2012X7R1C105K125AA",
+        "C2012X7R1E105K125AB"
+      ],
+      "Y1": [
+        "ABM7-8.000MHZ-18",
+        "ABM7-8.000MHZ-18-D"
+      ]
+    },
+    "clock": {
+      "above_5": true,
+      "actual_drive_uw": null,
+      "c_pf": 16,
+      "capacitors_in_recommended_range": true,
+      "cl_nominal_match": true,
+      "cl_nominal_pf": 18.0,
+      "cl_range_pf": [
+        17.5886,
+        18.4126
+      ],
+      "cl_target_pf": 18,
+      "crystal": "ABM7-8.000MHZ-18-D",
+      "electrical_upper_temp_c": 85,
+      "f_hz_characterization_stress": [
+        7999160.0,
+        8000840.0
+      ],
+      "gain_ratio": 38.29577901074322,
+      "gmcrit_at_rated_cl_ma_v": 0.6316546816697187,
+      "gmcrit_sensitivity_ma_v": 0.6528134600157026,
+      "max_external_drive_uw": 100,
+      "mounted_frequency_hz": null,
+      "scope": "Estimated stray only. +/-105 ppm sensitivity adds tolerance, stability and one year aging. Pulling, gm variation, series losses, startup and drive unverified.",
+      "startup_ms": null,
+      "stray_pf_hypothesis": 10,
+      "stray_required_pf": [
+        9.587399999999999,
+        10.4114
+      ],
+      "upper_temp_margin_at_75_c": 10
+    },
+    "clock_comparison": {
+      "above_5": true,
+      "actual_drive_uw": null,
+      "c_pf": 16,
+      "capacitors_in_recommended_range": true,
+      "cl_nominal_match": false,
+      "cl_nominal_pf": 12.5,
+      "cl_range_pf": [
+        12.0886,
+        12.912600000000001
+      ],
+      "cl_target_pf": 18,
+      "crystal": "ABM7-8.000MHZ-18-D",
+      "electrical_upper_temp_c": 85,
+      "f_hz_characterization_stress": [
+        7999160.0,
+        8000840.0
+      ],
+      "gain_ratio": 39.57027716582108,
+      "gmcrit_at_rated_cl_ma_v": 0.6316546816697187,
+      "gmcrit_sensitivity_ma_v": 0.6317873361168622,
+      "max_external_drive_uw": 100,
+      "mounted_frequency_hz": null,
+      "scope": "Estimated stray only. +/-105 ppm sensitivity adds tolerance, stability and one year aging. Pulling, gm variation, series losses, startup and drive unverified.",
+      "startup_ms": null,
+      "stray_pf_hypothesis": 4.5,
+      "stray_required_pf": [
+        9.587399999999999,
+        10.4114
+      ],
+      "upper_temp_margin_at_75_c": 10
+    },
+    "clock_copper": {
+      "OSCIN": {
+        "end_offset_um": {
+          "C11.1": 0.0,
+          "U2.5": 0.0,
+          "Y1.1": 0.0
+        },
+        "length_sum_um": 7738.477631085024,
+        "present": true,
+        "top": true,
+        "top_connected": true,
+        "within": true
+      },
+      "OSCOUT": {
+        "end_offset_um": {
+          "C12.1": 0.0,
+          "U2.6": 0.0,
+          "Y1.2": 0.0
+        },
+        "length_sum_um": 8235.533905932738,
+        "present": true,
+        "top": true,
+        "top_connected": true,
+        "within": true
+      }
+    },
+    "clock_tree": {
+      "ccr": 2,
+      "duty_low_high": [
+        16,
+        9
+      ],
+      "hclk_mhz": 40,
+      "high_us": 0.9,
+      "low_us": 1.6,
+      "margin_to_400khz_at_positive_drift": -42.0,
+      "pclk1_mhz": 20,
+      "pll_multiplier": 5,
+      "scl_nominal_hz": 400000.0,
+      "scope": "Ideal timing arithmetic. Crystal stress alone can cross rated maximum. No firmware or waveform evidence.",
+      "stressed_scl_hz": [
+        399958.0,
+        400042.0
+      ]
+    },
+    "distinct_mpns": 15,
+    "geometry_scope": "Centrelines, interior crossings, through barrels, ideal power planes. Copper outlines, return-plane continuity and process corners require independent CAM checks.",
+    "i2c": {
+      "c_total_pf": 120,
+      "max_pf": 158.47436325374642,
+      "passed": true,
+      "r_ohm": [
+        2166.021,
+        2234.221
+      ],
+      "rise_margin_ns": 72.83391924814097,
+      "rise_ns": 227.16608075185903,
+      "scope": "30..70% linear lumped RC, declared total C, no other pull, leakage, rise accelerator, ground shift or driver fall-time limit",
+      "sink_at_0v4_ma": 1.3845664469550387,
+      "sink_margin_ma": 1.6154335530449613
+    },
+    "missing": [],
+    "mux": {
+      "DEBUG": {
+        "pads": [
+          "PA13",
+          "PA14"
+        ],
+        "peripheral": "SWD"
+      },
+      "I2C1": {
+        "pads": [
+          "PB8",
+          "PB9"
+        ],
+        "peripheral": "I2C1"
+      },
+      "UART1": {
+        "pads": [
+          "PA2",
+          "PA3"
+        ],
+        "peripheral": "USART2"
+      },
+      "UART2": {
+        "pads": [
+          "PB6",
+          "PB7"
+        ],
+        "peripheral": "USART1"
+      }
+    },
+    "nc": 27,
+    "nets": 18,
+    "parts": 29,
+    "power": {
+      "actual_40mhz_run_max_ma": null,
+      "bias_retention_actual": null,
+      "both_i2c_low_ma": 3.1384737267090204,
+      "cases": [
+        {
+          "case": "declared",
+          "core_ma": 10,
+          "external_ma": 80,
+          "ldo_mw_at_5v25_ignoring_ignd": 190.06533157111593,
+          "ldo_rating_headroom_ma": 404.94357010696876,
+          "simultaneous_button_ma": 95.8601941129072,
+          "theta_k_w_for_30k_if_sole_source": 157.8404633397071,
+          "total_ma": 95.05642989303121
+        },
+        {
+          "case": "36MHz characterization sensitivity",
+          "core_ma": 28.6,
+          "external_ma": 80,
+          "ldo_mw_at_5v25_ignoring_ignd": 227.25603157111593,
+          "ldo_rating_headroom_ma": 386.3435701069688,
+          "simultaneous_button_ma": 114.46019411290719,
+          "theta_k_w_for_30k_if_sole_source": 132.00969757589033,
+          "total_ma": 113.6564298930312
+        },
+        {
+          "case": "48MHz characterization sensitivity",
+          "core_ma": 36.1,
+          "external_ma": 80,
+          "ldo_mw_at_5v25_ignoring_ignd": 242.25228157111593,
+          "ldo_rating_headroom_ma": 378.8435701069688,
+          "simultaneous_button_ma": 121.96019411290719,
+          "theta_k_w_for_30k_if_sole_source": 123.837842952134,
+          "total_ma": 121.1564298930312
+        },
+        {
+          "case": "72MHz characterization sensitivity",
+          "core_ma": 50,
+          "external_ma": 80,
+          "ldo_mw_at_5v25_ignoring_ignd": 270.04533157111587,
+          "ldo_rating_headroom_ma": 364.9435701069688,
+          "simultaneous_button_ma": 135.86019411290718,
+          "theta_k_w_for_30k_if_sole_source": 111.09245927511827,
+          "total_ma": 135.05642989303118
+        }
+      ],
+      "external_pin_pair": [
+        "J1.3",
+        "J1.4"
+      ],
+      "input_v": [
+        4.75,
+        5.25
+      ],
+      "ldo_nominal_tolerance_screen_v": [
+        3.2504999999999997,
+        3.3494999999999995
+      ],
+      "led_series_upper_ma": 1.9179561663221794,
+      "local_input_output_nominal_uf": 4.7,
+      "min_retention_after_tolerance_and_temp": 0.2781254345709915,
+      "rated_output_ma": 500,
+      "remaining_negative_budget_mv": 49.5000000000001,
+      "remaining_positive_budget_mv": 49.50000000000054,
+      "required_effective_uf": 1,
+      "scope": "Upper current sensitivity at 3.399 V, VF=0, VOL=0. TLV755 nominal accuracy at 1 mA only. No guarantee of operating point, loaded ground current, derated capacitors or board temperature.",
+      "source_pair": [
+        "J1.1",
+        "J1.2"
+      ],
+      "static_dropout_screen_v": 1.1625000000000005,
+      "target_v": [
+        3.2009999999999996,
+        3.399
+      ]
+    },
+    "power_matrix": {
+      "cases": [
+        {
+          "ambient_c": 0,
+          "case": 0,
+          "conditional_budget": true,
+          "headroom_v": 1.1600518015492693,
+          "heat_input_excess_mw": 1.4805833333332852,
+          "load_ma": 94.95538720538721,
+          "minimum_margin_v": 0.04893768181500846,
+          "regulator_mw": 142.5043531144781,
+          "rise_k": 17.72826795302653,
+          "thermal_balance_w": 1.0331558303322552e-08,
+          "v_external_low": 3.2499376818150085,
+          "vin_v": 4.75
+        },
+        {
+          "ambient_c": 45,
+          "case": 1,
+          "conditional_budget": true,
+          "headroom_v": 1.6595761528661295,
+          "heat_input_excess_mw": 1.4805833333333407,
+          "load_ma": 94.95538720538721,
+          "minimum_margin_v": 0.04882785430600656,
+          "regulator_mw": 189.9945467171717,
+          "rise_k": 23.21751434275759,
+          "thermal_balance_w": 1.052763859421546e-08,
+          "v_external_low": 3.2498278543060066,
+          "vin_v": 5.25
+        },
+        {
+          "ambient_c": 45,
+          "case": 2,
+          "conditional_budget": true,
+          "headroom_v": 1.6595722514885378,
+          "heat_input_excess_mw": 1.7408798391151947,
+          "load_ma": 95.05642989303121,
+          "minimum_margin_v": 0.04882724919178294,
+          "regulator_mw": 190.27533157111586,
+          "rise_k": 23.26324760065948,
+          "thermal_balance_w": 1.1347066841693731e-08,
+          "v_external_low": 3.249827249191783,
+          "vin_v": 5.25
+        }
+      ],
+      "scope": "Recomputed limits and terminal algebra using reported feed/return and temperatures. Simultaneous upper heat and lower DC voltage are different envelopes. No independent field solve."
+    },
+    "prototype": false,
+    "qualification": false,
+    "st_mcu": {
+      "bits": 32,
+      "flash_kib": 64,
+      "sram_kib": 20
+    },
+    "terminals": 119
+  },
+  "documents": "not_supplied",
+  "faults": {
+    "2200ohm_160pF": "RC_FAULT",
+    "4700ohm_120pF": "RC_FAULT",
+    "470ohm_120pF": "RC_FAULT",
+    "HSE swapped": "SCHEMATIC",
+    "LED polarity": "SCHEMATIC",
+    "SCL SDA": "AF_PAIR",
+    "SWD crossed": "SCHEMATIC",
+    "USART crossed": "AF_PAIR",
+    "USART direction": "SCHEMATIC",
+    "absent edge rule": "artwork 2",
+    "access rebind": "ACCESS_BASE",
+    "access tiny copper": "PROBE_PAD",
+    "ambient narrowed": "SOURCE",
+    "assumed run current": "IDD_ASSUMPTION",
+    "bridge ground": "BIND",
+    "clock package": "COPPER",
+    "cold board heat": "HEAT",
+    "controller reflected": "PAD_LOCATION",
+    "derating lost": "HSE_LIMITS",
+    "displaced pad": "LAND",
+    "dropped bypass": "BYPASS_MAP",
+    "fake thermal margin": "THERMAL",
+    "false material": "BOARD_BOM",
+    "false rail margin": "RAIL_MARGIN",
+    "false rail voltage": "POWER_DROP",
+    "false temperature": "POWER_HOTSPOT",
+    "ground path deleted": "POWER_PINS",
+    "header paste": "STENCIL",
+    "hidden NC": "SCHEMATIC",
+    "hidden current": "LOAD",
+    "hot load reduced": "LOAD_CURRENT",
+    "imaginary drive": "HSE_LIMITS",
+    "incorrect envelope": "ENVELOPE",
+    "load reversed": "SCHEMATIC",
+    "lost cold point": "CORNERS",
+    "mirror": "FRAME",
+    "missing SDA": "OPEN_COPPER",
+    "missing bypass": "DECOUPLING",
+    "missing load": "HEADER_PIN",
+    "missing oscillator": "OSCILLATOR",
+    "no plating": "PTH",
+    "no solder mask": "MASK",
+    "old regulator": "REVISION",
+    "omitted supply": "POWER_PINS",
+    "overstated gain": "GAIN",
+    "overwritten source": "SOURCE",
+    "probe offset": "PROBE_POINT",
+    "push pull": "OPEN_DRAIN",
+    "regulator EN": "LDO_PIN",
+    "relabel clock": "BOM",
+    "relaxed clearance": "FAB",
+    "release asserted": "EVIDENCE",
+    "reported 300 um": "artwork 2",
+    "return plane": "PLANES",
+    "reversed reset": "BIND",
+    "silicon NC routed": "BIND",
+    "smaller bus": "INTERPRETATION",
+    "stale model": "POWER_BOARD",
+    "strap crossed": "SCHEMATIC",
+    "swap bypass": "ALTERNATIVES",
+    "swapped contacts": "PAD_LOCATION",
+    "thin VCC": "POWER_WIDTH",
+    "unchanged 4.5pF assumption": "CL_FAULT",
+    "undefined startup pin": "STRAP",
+    "underestimated rise": "RISE",
+    "unknown IDD invented": "MODEL",
+    "unreported overclock": "I2C_LIMITS",
+    "withdrawn edge rule": "EDGE",
+    "wrong AF": "AFIO",
+    "wrong clock order": "HSE",
+    "wrong drill": "DRILL",
+    "wrong power return": "LOAD",
+    "wrong tolerance": "MLCC"
+  },
+  "inputs": {
+    "legacy_review": "7105d2724734304b47bcedd826de7957f1bc4816ff69d09ab317af330a972b74",
+    "logic": "04ba9e53eb50560dde01fb0cfa765d7693050e2fac15d9f299ca24819e2fd2e6"
+  },
+  "legacy_report": {
+    "corners": [
+      {
+        "ambient_c": 0.0,
+        "drop_v": 0.000941698850278658,
+        "external_a": 0.08,
+        "rise_k": 17.26396916377724,
+        "vcc_lower_v": 3.249558301149721,
+        "vin_v": 4.75
+      },
+      {
+        "ambient_c": 45.0,
+        "drop_v": 0.0011274451196842787,
+        "external_a": 0.08,
+        "rise_k": 22.65815907163777,
+        "vcc_lower_v": 3.2493725548803156,
+        "vin_v": 5.25
+      }
+    ],
+    "reported_initial_tolerance_ns": 225.92350149364395,
+    "reported_load_ma": 94.9553872053872,
+    "scope": "Original two reported operating points checked for consistency only. Current distributed equally across five MCU supply pins is an assumption."
+  },
+  "library_sha256": "30e04d4b9f27dd31888d2693651683109d75f94e1c56b6d06188af13a3de60aa",
+  "measured": false,
+  "prototype": false,
+  "qualified": false,
+  "schema": "McuEvidence/1",
+  "scope": "Offline F103 interface checks. No fabrication or full board release.",
+  "sensitivity": [
+    {
+      "core_ma": 10,
+      "model": "slices",
+      "pitch_um": 500,
+      "plane_refinement": 1,
+      "reported_ok": true,
+      "rise_k": 23.26341887234068,
+      "sha256": "4be6e2a6f16212c7945eb083e75ed549ad39b7b068e24966b3a4d9749444ace7",
+      "thermal_margin_k": 6.736581127659321
+    },
+    {
+      "core_ma": 10,
+      "model": "slices",
+      "pitch_um": 250,
+      "plane_refinement": 2,
+      "reported_ok": true,
+      "rise_k": 26.100255948862866,
+      "sha256": "7e679a38c2587297679ad3e8a99cd9aaaed120a2c1570996eb2ed88ea28a9f6e",
+      "thermal_margin_k": 3.8997440511371337
+    },
+    {
+      "core_ma": 10,
+      "model": "point",
+      "pitch_um": 500,
+      "plane_refinement": 4,
+      "reported_ok": false,
+      "rise_k": 55.15791617089886,
+      "sha256": "dbc85412f63ce41a9e06d9fc968ad3d8d5f10817caf87f275150a25a50c82828",
+      "thermal_margin_k": -25.157916170898858
+    },
+    {
+      "core_ma": 36.1,
+      "model": "slices",
+      "pitch_um": 500,
+      "plane_refinement": 4,
+      "reported_ok": false,
+      "rise_k": 31.593618535206872,
+      "sha256": "bdb622e6b69cb05db2a91c89699f494270e35f15b86fae2c46ccdb41762cc0bd",
+      "thermal_margin_k": -1.593618535206872
+    },
+    {
+      "core_ma": 50,
+      "model": "slices",
+      "pitch_um": 500,
+      "plane_refinement": 4,
+      "reported_ok": false,
+      "rise_k": 36.03110945011032,
+      "sha256": "5dc7c819d0af399471e77dbd5988ad10cd9f3a5ef19445953dc554b852f9bce8",
+      "thermal_margin_k": -6.031109450110321
+    }
+  ],
+  "unknown": [
+    "clock startup, pulling, loaded oscillation and drive",
+    "capacitance at bias and after ageing",
+    "TLV755 operating line and load accuracy, operating ground current",
+    "local component temperatures and actual 40 MHz dynamic current",
+    "NRST capacitor discharge and low-current contact reliability",
+    "LED brightness at operating current",
+    "firmware pin settings, clocks and interface edges",
+    "connector fit and THT process",
+    "R50 stencil approximation, production readiness and procurement"
+  ]
+}

@@ -1,0 +1,579 @@
+//! Placement of a carrier and a second module in one geometry solve.
+//! Temporary spatial and routing heuristics never replace the input constraints.
+use super::*;
+type Link = (String, String, i32, i32);
+type Near = (String, String, i32);
+fn owner(pin: &str) -> &str {
+    pin.rsplit_once('.').map_or(pin, |x| x.0)
+}
+
+fn source(plan: &Value) -> Res<Deck> {
+    let mut raw = plan["board"].clone();
+    let parts = raw["parts"].as_array_mut().ok_or("E_COMPOSE parts")?;
+    require(
+        !parts.is_empty() && parts.len() <= 128 && plan.get("routes").is_none(),
+        "compose needs an unplaced board",
+    )?;
+    for p in parts {
+        require(
+            p.is_object() && p.get("at").is_none(),
+            "compose expects no coordinates",
+        )?;
+        p["at"] = json!([0, 0]);
+    }
+    let mut d: Deck = parse(&raw)?;
+    let settings = &plan["placement"];
+    if let Some(v) = settings.get("near") {
+        d.rules.near.extend(parse::<Vec<Near>>(v)?);
+    }
+    if let Some(v) = settings.get("edge") {
+        for (id, opts) in parse::<Map<String, Vec<(String, i32, i32)>>>(v)? {
+            require(
+                d.rules.edge.insert(id, opts).is_none(),
+                "compose duplicate edge",
+            )?;
+        }
+    }
+    require(
+        d.rules.fixed.is_empty()
+            && d.locked.is_empty()
+            && d.rules.near.len() <= 2048
+            && d.rules.near.iter().all(|x| (0..=1_000_000).contains(&x.2)),
+        "compose original constraints",
+    )?;
+    Ok(d)
+}
+
+fn pair(d: &Deck) -> Res<(&Part, &Part)> {
+    let mut a: Vec<_> = d
+        .parts
+        .iter()
+        .filter(|p| {
+            ["OSCIN", "OSCOUT"]
+                .iter()
+                .all(|&n| p.bind.values().any(|k| k == n))
+        })
+        .collect();
+    a.sort_by_key(|p| p.bind.len());
+    require(
+        a.len() == 2 && a[0].bind.len() == 2 && a[1].bind.len() > 2,
+        "compose clock owners",
+    )?;
+    Ok((a[1], a[0]))
+}
+fn side(d: &Deck, main: &str) -> Res<(Pt, Pt)> {
+    let (start, end) = *d
+        .rules
+        .window
+        .get(main)
+        .ok_or("E_COMPOSE controller window")?;
+    let mut count = Map::new();
+    for &(lo, hi) in d.rules.window.values() {
+        if lo.1 == 0
+            && hi.1 == d.size.1
+            && ((lo.0 == 0 && hi.0 <= start.0) || (hi.0 == d.size.0 && lo.0 >= end.0))
+        {
+            *count.entry((lo, hi)).or_insert(0) += 1;
+        }
+    }
+    count
+        .into_iter()
+        .max_by_key(|x| x.1)
+        .map(|x| x.0)
+        .ok_or_else(|| "E_COMPOSE missing adjacent region".into())
+}
+fn inside(d: &Deck, k: &str, zone: (Pt, Pt)) -> bool {
+    d.rules
+        .window
+        .get(k)
+        .is_some_and(|&(a, z)| a.0 >= zone.0.0 && z.0 <= zone.1.0)
+}
+fn limits(d: &Deck, zone: (Pt, Pt), bypass: &[Link]) -> Vec<Link> {
+    d.rules
+        .near
+        .iter()
+        .filter_map(|(a, z, r)| {
+            let cap = d.parts.iter().find(|p| p.id == owner(a))?;
+            let rail = cap.bind.get(a.rsplit_once('.')?.1)?;
+            let power = d.rules.power.as_ref()?["paths"]
+                .as_array()?
+                .iter()
+                .any(|x| x["net"] == *rail);
+            (inside(d, &cap.id, zone)
+                && power
+                && cap.bind.len() == 2
+                && cap.bind.values().any(|n| *n == d.ground)
+                && !bypass.iter().any(|v| v.0 == *a && v.1 == *z))
+            .then(|| (a.clone(), z.clone(), *r, *r * 3 / 2))
+        })
+        .collect()
+}
+fn edge_hint(p: &Part, d: &Deck) -> Option<i32> {
+    let pkg = p.package.as_ref()?;
+    if pkg.sites.is_empty() || !pkg.sites.iter().all(|s| s.1.starts_with("CONTACT")) {
+        return None;
+    }
+    let extent = pkg
+        .sites
+        .iter()
+        .map(|s| {
+            i64::from(s.3.1).abs() + i64::from(pkg.lands.get(&s.4).map_or(0, |pad| pad.size.1)) / 2
+        })
+        .max()?
+        .max(i64::from(pkg.body.1) / 2);
+    let setback =
+        extent + i64::from(d.rules.copper_edge()) + 2 * (i64::from(d.line) + i64::from(d.gap));
+    i32::try_from((setback + 99) / 100 * 100).ok()
+}
+
+fn anchors(plan: &Value, d: &Deck, zone: (Pt, Pt), xtal: &str, hints: &Guidance) -> V {
+    let spread = hints.spread;
+    let mut q = plan.clone();
+    let (lo, hi) = zone;
+    let primary = if lo.0 == 0 {
+        (Pt(hi.0, 0), d.size)
+    } else {
+        (Pt(0, 0), Pt(lo.0, d.size.1))
+    };
+    let mut trial = d.rules.clone();
+    trial.rotation.extend(hints.face.clone());
+    trial
+        .near
+        .retain(|(a, b, _)| owner(a) != xtal && owner(b) != xtal);
+    let mut blocks: Vec<String> = vec![];
+    for p in &d.parts {
+        trial.window.entry(p.id.clone()).or_insert(primary);
+        if !inside(d, &p.id, zone) {
+            continue;
+        }
+        if spread && p.bind.len() > 3 {
+            for other in &blocks {
+                trial
+                    .distance
+                    .push((other.clone(), p.id.clone(), 8500, 150000));
+            }
+            blocks.push(p.id.clone());
+        }
+        if let Some(dist) = edge_hint(p, d)
+            && !trial.edge.contains_key(&p.id)
+        {
+            let side = if lo.0 == 0 { "left" } else { "right" };
+            trial.edge.insert(
+                p.id.clone(),
+                vec![(side.into(), dist, 90), (side.into(), dist, 270)],
+            );
+        }
+    }
+    q["board"]["rules"] = json!(trial);
+    let beam = q["placement"]["beam"].as_u64().unwrap_or(4);
+    require((1..=24).contains(&beam), "compose beam")?;
+    q["placement"]["beam"] = json!(beam.min(4));
+    let opt = q["placement"]
+        .as_object_mut()
+        .ok_or("E_COMPOSE placement")?;
+    opt.remove("near");
+    opt.remove("edge");
+    arrange::arrange(&q)
+}
+
+fn narrow(d: &mut Deck, id: &str, lo: Pt, hi: Pt) -> Res<()> {
+    let (x, y) = d
+        .rules
+        .window
+        .entry(id.to_owned())
+        .or_insert((Pt(0, 0), d.size));
+    *x = Pt(x.0.max(lo.0), x.1.max(lo.1));
+    *y = Pt(y.0.min(hi.0), y.1.min(hi.1));
+    require(x.0 < y.0 && x.1 < y.1, "compose trial window")
+}
+/// Use the unrotated local axes and a failed anchor pass to free the pin row.
+/// Nothing in this map may override a requested set of orientations.
+#[derive(Default)]
+struct Guidance {
+    face: Map<String, Vec<i32>>,
+    spread: bool,
+}
+fn inward(cap: Pt, normal: Pt) -> Option<i32> {
+    [0, 90, 180, 270].into_iter().find(|&r| {
+        let q = cap.rotate(r);
+        Pt(q.0.signum(), q.1.signum()) == Pt(-normal.0, -normal.1)
+    })
+}
+fn learn(b: &Board, chip: &Part, normal: Pt, links: &[Link], zone: (Pt, Pt)) -> Guidance {
+    let mut hints = Guidance::default();
+    let pin = |name: &str| b.pins.iter().find(|p| p.id == name);
+    // Where parallel reservoir and bypass pads converge on one supply lead,
+    // orient the nearer part radially rather than covering adjacent GPIOs.
+    for (start, end, r, _) in links {
+        if owner(end) == chip.id
+            && links.iter().any(|x| x.1 == *end && x.2 > *r)
+            && let Some(lead) = pin(end)
+            && let Some(plate) = pin(start)
+            && let Some(c) = b.d.parts.iter().find(|p| p.id == owner(start))
+            && !b.d.rules.rotation.contains_key(&c.id)
+        {
+            let x = lead.at.minus(chip.at);
+            let outward = if x.0.abs() > x.1.abs() {
+                Pt(x.0.signum(), 0)
+            } else {
+                Pt(0, x.1.signum())
+            };
+            if outward == normal
+                && let Some(angle) =
+                    inward(plate.at.minus(c.at).rotate((360 - c.rot) % 360), normal)
+            {
+                hints.face.insert(c.id.clone(), vec![angle]);
+            }
+        }
+    }
+    // Keep two-terminal series parts facing their local controller lead
+    // while the second pass relaxes the placement of surrounding parts.
+    for p in &b.d.parts {
+        if p.bind.len() != 2
+            || inside(&b.d, &p.id, zone)
+            || b.d.rules.rotation.contains_key(&p.id)
+            || p.bind
+                .values()
+                .any(|n| b.d.rules.width_um.contains_key(n) || b.plane(n).is_some())
+        {
+            continue;
+        }
+        let mut matches = p
+            .bind
+            .iter()
+            .filter(|(_, net)| chip.bind.values().any(|v| v == *net));
+        if let Some((label, net)) = matches.next()
+            && matches.next().is_none()
+            && let Some(target) = b
+                .pins
+                .iter()
+                .find(|v| owner(&v.id) == chip.id && v.net == *net)
+            && let Some(start) = pin(&format!("{}.{}", p.id, label))
+            && start.at.d2(target.at) < p.at.d2(target.at)
+        {
+            hints.face.insert(p.id.clone(), vec![p.rot]);
+        }
+    }
+    hints
+}
+
+struct Job<'a> {
+    plan: &'a Value,
+    d: Deck,
+    links: Vec<Link>,
+    zone: (Pt, Pt),
+    lib: &'a Value,
+}
+impl Job<'_> {
+    fn place(&self, hints: &Guidance, next: &mut Guidance) -> V {
+        let spread = hints.spread;
+        let (_, xtal) = pair(&self.d)?;
+        let p = anchors(self.plan, &self.d, self.zone, &xtal.id, hints)?;
+        let mut b = Board::compile(parse(&p["board"])?, self.lib)?;
+        let (chip, crystal) = pair(&b.d)?;
+        let chip_name = chip.id.as_str();
+        let clearance = 6600;
+        let ids = |k: &str| b.nets[k].iter().map(|&i| &b.pins[i]).collect::<Vec<_>>();
+        let mut xy = vec![];
+        let mut terminals = vec![];
+        for net in ["OSCIN", "OSCOUT"] {
+            let pins = ids(net);
+            let get = |s: &str| {
+                pins.iter()
+                    .find(|p| p.id.split('.').next() == Some(s))
+                    .map(|p| p.at)
+                    .ok_or("E_CARRIER clock pin")
+            };
+            xy.push(get(chip_name)?);
+            terminals.push(get(&crystal.id)?);
+        }
+        let tangent = xy[1].minus(xy[0]);
+        let direction = |d: Pt| Pt(d.0.signum(), d.1.signum());
+        require(
+            (tangent.0 == 0) != (tangent.1 == 0),
+            "HSE alignment requires a row of pins",
+        )?;
+        let delta = terminals[1]
+            .minus(terminals[0])
+            .rotate((360 - crystal.rot) % 360);
+        let rot = [0, 90, 180, 270]
+            .into_iter()
+            .find(|&a| direction(delta.rotate(a)) == direction(tangent))
+            .ok_or("E_CARRIER HSE axis")?;
+        let mid = xy[0].plus(Pt(tangent.0 / 2, tangent.1 / 2));
+        let d = direction(mid.minus(chip.at));
+        let normal = if tangent.0 == 0 {
+            Pt(d.0, 0)
+        } else {
+            Pt(0, d.1)
+        };
+        *next = learn(&b, chip, normal, &self.links, self.zone);
+        let center = mid.plus(Pt(normal.0 * clearance, normal.1 * clearance));
+        let pkg = crystal
+            .package
+            .as_ref()
+            .ok_or("E_CARRIER no oscillator package")?;
+        let sz = pkg.body.rotate(rot);
+        let margin = Pt(
+            sz.0.abs() / 2 + if normal.0 == 0 { 900 } else { 750 },
+            sz.1.abs() / 2 + if normal.1 == 0 { 900 } else { 750 },
+        );
+
+        let size = chip
+            .package
+            .as_ref()
+            .ok_or("E_COMPOSE controller body")?
+            .body;
+        let ring = size.0.max(size.1) * 6 / 5;
+        let id = chip.id.clone();
+        let xtal = crystal.id.clone();
+        let at = chip.at;
+        let tight = self.links.iter().map(|x| x.2).min().unwrap_or_default();
+        if let Some(allowed) = b.d.rules.rotation.get(&xtal) {
+            require(allowed.contains(&rot), "compose clock rotation")?;
+        }
+        b.d.rules.rotation.insert(xtal.clone(), vec![rot]);
+        narrow(&mut b.d, &xtal, center.minus(margin), center.plus(margin))?;
+        let mut fixed = Set::new();
+        fixed.insert(id.clone());
+        for (a, z, r, _) in &self.links {
+            if *r <= tight {
+                fixed.extend([owner(a).to_owned(), owner(z).to_owned()]);
+            } else if owner(z) == id {
+                let lead = b
+                    .pins
+                    .iter()
+                    .find(|p| p.id == *z)
+                    .ok_or("E_COMPOSE missing lead")?
+                    .at;
+                let mut lo = Pt(0, 0);
+                let mut hi = b.d.size;
+                let delta = lead.minus(at);
+                if delta.0.abs() > delta.1.abs() {
+                    if delta.1 > 0 {
+                        lo.1 = lead.1
+                    } else if delta.1 < 0 {
+                        hi.1 = lead.1
+                    }
+                } else if delta.0 > 0 {
+                    lo.0 = lead.0
+                } else if delta.0 < 0 {
+                    hi.0 = lead.0
+                }
+                narrow(&mut b.d, owner(a), lo, hi)?;
+            }
+        }
+        for part in &b.d.parts {
+            let header = part
+                .package
+                .as_ref()
+                .is_some_and(|p| p.lands.values().any(|l| l.pth_um.is_some()));
+            if inside(&self.d, &part.id, self.zone) || (header && !spread) {
+                fixed.insert(part.id.clone());
+            }
+            let cap = self
+                .links
+                .iter()
+                .any(|v| owner(&v.0) == part.id || owner(&v.1) == part.id)
+                || part
+                    .package
+                    .as_ref()
+                    .is_some_and(|p| p.kind.starts_with('C'));
+            if !fixed.contains(&part.id) && !header && !cap && part.id != xtal {
+                b.d.rules
+                    .distance
+                    .push((id.clone(), part.id.clone(), ring, 150000));
+            }
+        }
+        b.d.rules.fixed = fixed;
+        b.d.rules.near = self.d.rules.near.clone();
+        let opts = &self.plan["placement"];
+        let mut out = arrange::arrange(&json!({"op":"arrange","board":b.d,
+        "placement":{"beam":opts["beam"].as_u64().unwrap_or(4).min(4),"step":opts["step"],"budget":opts["budget"]}}))?;
+        out["board"]["rules"] = json!(self.d.rules);
+        out["alignment"] = json!({"pair":xy,"crystal":xtal,"rotation":rot,"outward_um":clearance,
+        "window":b.d.rules.window[&xtal],"released_after_placement":true,"outside_ring_um":ring,
+        "anchors_tried":p["tried"],"alignment_tried":out["tried"],"spread":spread,"edge_seats":b.d.rules.edge,"trial_rotations":hints.face});
+        Board::compile(parse(&out["board"])?, self.lib)?;
+        Ok(out)
+    }
+}
+
+pub(super) fn analog_links(plan: &Value, bypass: &[Link]) -> Res<Vec<Link>> {
+    let d = source(plan)?;
+    let (chip, _) = pair(&d)?;
+    Ok(limits(&d, side(&d, &chip.id)?, bypass))
+}
+pub(in crate::hdi) fn layout(
+    plan: &Value,
+    bypass: &[(String, String, i32, i32)],
+    lib: &Value,
+    review: bool,
+) -> V {
+    let d = source(plan)?;
+    let (chip, _) = pair(&d)?;
+    let zone = side(&d, &chip.id)?;
+    let analog = limits(&d, zone, bypass);
+    let mut links = bypass.to_vec();
+    links.extend(analog.iter().cloned());
+    require(
+        !bypass.is_empty() && links.len() <= 256,
+        "compose link count",
+    )?;
+    let job = Job {
+        plan,
+        d,
+        zone,
+        lib,
+        links,
+    };
+    let mut history = vec![];
+    let mut best = None;
+    let mut score = usize::MAX;
+    let mut hints = Guidance::default();
+    for pass in 0..2 {
+        let mut next = Guidance::default();
+        let spread = hints.spread;
+        let p = match job.place(&hints, &mut next) {
+            Ok(v) => v,
+            Err(e) => {
+                history.push(json!({"stage":"placement","pass":pass,"spread":spread,"error":e}));
+                if next.face.is_empty() {
+                    next.spread = true;
+                }
+                hints = next;
+                continue;
+            }
+        };
+        if !review {
+            return Ok(
+                json!({"ok":true,"board":p["board"],"alignment":p["alignment"],
+            "analog_limits":analog,"history":history}),
+            );
+        }
+        let board = Board::compile(parse(&p["board"])?, lib)?;
+        let mut temp = board.d.clone();
+        let mut last = vec![];
+        for attempt in 0..4 {
+            let b = Board::compile(temp.clone(), lib)?;
+            let mut v = match fanout::solve(&b, &job.links, false) {
+                Ok(v) => v,
+                Err(e) => {
+                    history
+                        .push(json!({"stage":"route","spread":spread,"attempt":attempt,"error":e}));
+                    break;
+                }
+            };
+            let missed: Vec<String> = parse(&v["open"])?;
+            next.spread = missed.iter().any(|key| {
+                b.nets.get(key).is_some_and(|g| {
+                    g.iter()
+                        .any(|&i| inside(&job.d, owner(&b.pins[i].id), job.zone))
+                })
+            });
+            if v["ok"] == true {
+                let runs: Vec<Run> = parse(&v["routes"])?;
+                require(board.verify(&runs)?.is_empty(), "compose recheck")?;
+                match fanout::check_links(&board, &runs, &json!(job.links)) {
+                    Ok(check) => v["link_check"] = check,
+                    Err(e) => {
+                        v["ok"] = json!(false);
+                        v["link_error"] = json!(e);
+                    }
+                }
+            }
+            history.push(
+                json!({"stage":"route","pass":pass,"alignment":p["alignment"],"attempt":attempt,
+                "board":board.key,"connected":v["connected"],"failed":v["missed"],
+                "priority":b.d.rules.priority,"open":missed,"expanded":v["expanded"],"ok":v["ok"],
+                "link_error":v["link_error"],"clock":v["clock"]}),
+            );
+            if missed.len() < score || v["ok"] == true {
+                score = missed.len();
+                v["board"] = json!(board.d);
+                v["key"] = json!(board.key);
+                v["alignment"] = p["alignment"].clone();
+                v["analog_limits"] = json!(analog);
+                if v["ok"] == true {
+                    v["history"] = json!(history);
+                    return Ok(v);
+                }
+                best = Some(v);
+            }
+            if missed.is_empty() || missed == last {
+                break;
+            }
+            for key in &missed {
+                temp.rules.priority.insert(key.clone(), 5 + attempt);
+            }
+            last = missed;
+        }
+        hints = next;
+    }
+    let mut answer =
+        best.unwrap_or_else(|| json!({"ok":false,"status":"unplaced","analog_limits":analog}));
+    answer["history"] = json!(history);
+    Ok(answer)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn plan() -> Value {
+        json!({
+            "board":{"size":[60000,42000],"grid":150,"line":150,"gap":150,
+             "process":"ML23","strategy":"center","copper":[35,35,35,35],
+             "dielectric":[180,1100,180],"planes":{"2":"RET"},"ground":"RET",
+             "parts":[
+                 {"id":"cpu","mpn":"L","bind":{"5":"OSCIN","6":"OSCOUT","7":"G"}},
+                 {"id":"time","mpn":"Q","bind":{"a":"OSCOUT","b":"OSCIN"}},
+                 {"id":"box","mpn":"A","bind":{"p":"P"}},
+                 {"id":"local","mpn":"C","bind":{"1":"P","2":"RET"}}
+             ],
+             "rules":{"window":{"cpu":[[11000,2000],[30000,40000]],
+                                "box":[[40000,0],[60000,42000]],
+                                "local":[[40000,0],[60000,42000]]},
+                      "power":{"paths":[{"net":"P"}]}}
+            },
+            "placement":{"near":[["local.1","box.p",3000]]}
+        })
+    }
+
+    #[test]
+    fn right_hand_zone_and_arbitrary_reference_labels() {
+        let mut d = source(&plan()).unwrap();
+        let (chip, x) = pair(&d).unwrap();
+        assert_eq!((chip.id.as_str(), x.id.as_str()), ("cpu", "time"));
+        let zone = side(&d, &chip.id).unwrap();
+        let links = limits(&d, zone, &[]);
+        assert_eq!(links, vec![("local.1".into(), "box.p".into(), 3000, 4500)]);
+        assert!(limits(&d, zone, &links).is_empty());
+        narrow(&mut d, "box", Pt(32000, 15000), Pt(51000, 56000)).unwrap();
+        assert_eq!(d.rules.window["box"], (Pt(40000, 15000), Pt(51000, 42000)));
+        assert!(narrow(&mut d, "box", Pt(1000, 1000), Pt(2000, 2000)).is_err());
+    }
+
+    #[test]
+    fn no_supplied_placement_or_copper() {
+        let mut q = plan();
+        q["routes"] = json!([]);
+        assert!(source(&q).is_err());
+        let mut q = plan();
+        q["board"]["parts"][1]["at"] = json!([30000, 18000]);
+        assert!(source(&q).is_err());
+        let mut q = plan();
+        q["board"]["rules"]["fixed"] = json!(["time"]);
+        assert!(source(&q).is_err());
+    }
+
+    #[test]
+    fn radial_orientation_uses_site_coordinates() {
+        for r in [0, 90, 180, 270] {
+            let lead = Pt(0, 900).rotate(r);
+            let solved = inward(lead, Pt(1, 0)).unwrap();
+            assert_eq!(lead.rotate(solved), Pt(-900, 0));
+        }
+        assert!(inward(Pt(900, 900), Pt(1, 0)).is_none());
+    }
+}

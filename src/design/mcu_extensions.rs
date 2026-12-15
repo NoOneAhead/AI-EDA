@@ -224,8 +224,7 @@ pub(super) fn extend(h: &mut Hardware, x: &Intent, s: &Stock, p: &Part, id: &str
     Ok(())
 }
 
-fn verify_ports(s: &Snapshot, notes: &Value, r: &Request, pull: &Part) -> Res<()> {
-    let b = &s.d.board;
+fn verify_ports(b: &crate::model::Board, notes: &Value, r: &Request, pull: &Part) -> Res<()> {
     if b.electrical.status() != "pass" {
         return Err("E_ERC MCU".into());
     }
@@ -303,7 +302,7 @@ fn verify_ports(s: &Snapshot, notes: &Value, r: &Request, pull: &Part) -> Res<()
     Ok(())
 }
 
-fn field(s: &Snapshot, stock: &Stock, p: &mut Proposal, r: &Request) -> Res<Value> {
+fn field(physical: Option<&Snapshot>, stock: &Stock, p: &mut Proposal, r: &Request) -> Res<Value> {
     let z = &mut p.notes;
     let ld = z["source"][0]
         .as_str()
@@ -376,6 +375,10 @@ fn field(s: &Snapshot, stock: &Stock, p: &mut Proposal, r: &Request) -> Res<Valu
                 {"source":format!("{supply}.1"),"return":format!("{supply}.2"),"volts":vin[i],
                  "loads":[{"pin":format!("{ld}.IN"),"return":z["source"][1],"amps":amps+iq}]},
                 {"source":z["source"][0],"return":z["source"][1],"volts":rail[0],"loads":loads}]});
+        let Some(s) = physical else {
+            rows.push(json!({"request":q,"vin_v":vin[i],"ambient_c":r.ambient_c[i]}));
+            continue;
+        };
         let a = physics::Cache::default().request(Some(s), &q)?;
         if !matches!(a["status"].as_str(), Some("computed" | "pass"))
             || a["feedback"]["coupled"] != true
@@ -413,6 +416,12 @@ fn field(s: &Snapshot, stock: &Stock, p: &mut Proposal, r: &Request) -> Res<Valu
 }
 
 pub(crate) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
+    synthesize(q, out, false)
+}
+pub(super) fn module(q: &Value) -> Res<Value> {
+    synthesize(q, None, true)
+}
+fn synthesize(q: &Value, out: Option<&Path>, logic_only: bool) -> Res<Value> {
     let r: Request =
         serde_json::from_value(q.clone()).map_err(|e| format!("E_QUERY mcu_design {e}"))?;
     let pool = Stock::load(&Value::Null)?;
@@ -424,6 +433,25 @@ pub(crate) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
     let mut candidates =
         mux::generate_with_options(&intent, &pool, &mut budget, &mut log, Some(pull.value))?;
     let mut trials = vec![];
+    if logic_only {
+        for (i, p) in candidates.iter_mut().enumerate() {
+            let check = crate::lang::compile(&p.code, true)
+                .and_then(|board| verify_ports(&board, &p.notes, &r, pull))
+                .and_then(|_| field(None, &pool, p, &r));
+            match check {
+                Ok(power) => {
+                    return Ok(
+                        json!({"ok":true,"status":"logic_only","qualified":false,"measured":false,
+                    "mcu":r.mcu,"caps":caps["sha256"],"pull":bus,"power":power,"assignment":i,
+                    "trials":trials,"mux":log,"sha256":hash(&p.code),
+                    "design":{"trace":p.notes,"caps":caps,"text":p.code}}),
+                    );
+                }
+                Err(error) => trials.push(json!({"assignment":i,"error":error})),
+            }
+        }
+        return Ok(json!({"ok":false,"status":"logic_failed","trials":trials,"mux":log}));
+    }
     let mut routed = vec![];
     for (i, p) in candidates.iter().enumerate() {
         for strategy in [
@@ -433,7 +461,7 @@ pub(crate) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
         ] {
             let code = p.code.replacen("rules ", &format!("rules {strategy} "), 1);
             let attempt = Snapshot::build(code, None).and_then(|s| {
-                verify_ports(&s, &p.notes, &r, pull)?;
+                verify_ports(&s.d.board, &p.notes, &r, pull)?;
                 fab::audit(&s.d)?;
                 Ok(s)
             });
@@ -458,7 +486,7 @@ pub(crate) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
     let mut best = None;
     for (_, i, k, s) in routed {
         let p = &mut candidates[i];
-        let pi = match field(&s, &pool, p, &r) {
+        let pi = match field(Some(&s), &pool, p, &r) {
             Ok(v) => v,
             Err(reason) => {
                 trials[k]["error"] = json!(reason);

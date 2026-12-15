@@ -171,6 +171,19 @@ pub(crate) fn compile(q: &Value) -> Res<Value> {
 }
 
 pub(crate) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
+    select(q, out, false)
+}
+pub(crate) fn module(q: &Value) -> Res<Value> {
+    let mut v = select(q, None, true)?;
+    if v["ok"] == true {
+        let id = v["mcu"].as_str().ok_or("E_MCU missing controller")?;
+        let mux = read("mux", id)?;
+        v["gpio"] = mux["groups"]["gpio"].clone();
+        v["options"] = mux["groups"]["spi"].clone();
+    }
+    Ok(v)
+}
+fn select(q: &Value, out: Option<&Path>, logic_only: bool) -> Res<Value> {
     let mut x = compile(q)?;
     let mut ids = Vec::new();
     for e in fs::read_dir(crate::catalog::root()?.join("mux_caps")).map_err(io)? {
@@ -206,7 +219,11 @@ pub(crate) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
             continue;
         }
         x["mcu"] = json!(id);
-        let mut ans = mcu_extensions::run(&x, out)?;
+        let mut ans = if logic_only {
+            mcu_extensions::module(&x)?
+        } else {
+            mcu_extensions::run(&x, out)?
+        };
         if ans["ok"] == true {
             if q["detail"] == true {
                 ans["intent"] = x;

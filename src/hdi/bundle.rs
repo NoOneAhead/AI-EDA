@@ -43,10 +43,25 @@ fn bind(d: &Value, review: &Value) -> Res<(Value, Board, Vec<Run>)> {
         "package_revisions",
         "regulation",
         "bypass",
+        "mixed_cases",
     ] {
         if let Some(item) = d.get(field) {
             project[field] = item.clone();
         }
+    }
+    if d.get("mixed_cases").is_some() {
+        for k in [
+            "source",
+            "port",
+            "spi_screen",
+            "adc",
+            "pin_map",
+            "analog",
+            "electrical",
+        ] {
+            project[k] = d[k].clone();
+        }
+        carrier::mixed::verify(&project)?;
     }
     if let Some(rows) = d["physical"]["cases"].as_array() {
         project["physical"] = json!({"all_screens_met":review["power"]["ok"],
@@ -86,7 +101,10 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files)> {
     let review = &full["review"];
     let (live, b, copper) = bind(&full["design"], review)?;
     let artwork = cam::render(&b, &copper)?;
-    let links = if full["engine"] == "mcu_carrier" {
+    let links = if matches!(
+        full["engine"].as_str(),
+        Some("mcu_carrier" | "mixed_capture")
+    ) {
         Some(carrier::check_links(&b, &copper, &live["bypass"])?)
     } else {
         None
@@ -146,6 +164,13 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files)> {
         "power":full["power"],"access":full["access"],"holds":full["holds"],
         "evidence_gaps":full["evidence_gaps"],"scope":"Design review only. No independent verification within this operation.",
         "qualified":false,"measured":false,"production":false});
+    if full["engine"] == "mixed_capture" {
+        require(
+            live["spi_screen"]["ok"] == true && review["power"]["ok"] == true,
+            "mixed electrical screen",
+        )?;
+        receipt["spi_screen"] = live["spi_screen"].clone();
+    }
     if let Some(check) = links {
         receipt["links"] = check;
     }
@@ -188,6 +213,7 @@ fn prepare(req: &Request) -> V {
                     | "can485_design"
                     | "fpga_carrier"
                     | "rmii_port"
+                    | "mixed_capture"
                     | "usb_uart"
             )
         ),

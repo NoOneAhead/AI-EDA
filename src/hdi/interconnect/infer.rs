@@ -34,6 +34,8 @@ pub(super) struct Inputs {
     detail: bool,
     #[serde(default)]
     recover: bool,
+    #[serde(default)]
+    power_repair: bool,
 }
 
 pub(super) fn compile(q: &Value) -> V {
@@ -158,6 +160,7 @@ pub(super) fn compile(q: &Value) -> V {
             generation_budget: input.generation_budget,
             detail: input.detail,
             recover: input.recover,
+            power_repair: input.power_repair,
         },
         cap,
         Some(&input),

@@ -92,6 +92,25 @@ pub(super) fn simulate(
     kind: &str,
     limits: &Value,
 ) -> V {
+    joined(d, b, runs, pitch, kind, limits, None)
+}
+
+pub(super) struct Receiver<'a> {
+    pub gate: &'a str,
+    pub regulator_a: f64,
+    pub driver_a: f64,
+    pub eta: f64,
+}
+
+pub(super) fn joined(
+    d: &Value,
+    b: &Board,
+    runs: &[Run],
+    pitch: i32,
+    kind: &str,
+    limits: &Value,
+    rx: Option<&Receiver>,
+) -> V {
     let mut c = d["recommended_conditions"].clone();
     let ratings = &d["schematic"]["ratings"];
     let [vlo, vhi]: [f64; 2] = parse(&ratings["logic_supply_v"])?;
@@ -107,28 +126,45 @@ pub(super) fn simulate(
     for bus in ["C", "R"] {
         loads.push(json!({"source":loads[1]["source"],"sink":[format!("RP{bus}.1"),format!("JL{bus}.1")],"amps":bias}));
     }
+    let eta = rx.map_or(ETA, |x| x.eta);
+    let mut dissipators = vec!["UC", "UR", "RPC", "RPR"];
+    if let Some(g) = rx {
+        let driver = number(&loads[2], "amps")? + g.driver_a;
+        loads[2]["amps"] = json!(driver);
+        loads.push(json!({"source":loads[1]["source"],"sink":[format!("{}.14",g.gate),format!("{}.7",g.gate)],"amps":g.regulator_a}));
+        dissipators.push(g.gate);
+    }
     let mut currents = vec![];
     for z in loads.iter_mut().skip(1) {
         z["voltage_v"] = json!(vhi);
         currents.push(number(z, "amps")?);
     }
     let output = currents.iter().sum::<f64>() * vhi;
-    let input = output / ETA;
+    let input = output / eta;
+    require(
+        (0.5..1.).contains(&eta) && output.is_finite(),
+        "conversion model",
+    )?;
     c["basis"] = json!(
         "Low input and upper initial output. Two fixed TX sink currents, DIR heat powered externally, no cable export. All UC/UR terminal power on connected leads, converter+L/C loss once on EP. DC rails omit TX signal wire, switching and ripple."
     );
+    if rx.is_some() {
+        c["basis"] = json!(
+            "Low VIN, high VCC. Both TX pull-ups charged once. Remote source drives DIR pull-down. Extra RS output and AND receiver static stress. Converter+LC lumped once at EP. No ripple, IOZ or measured efficiency."
+        );
+    }
     c["pitch_um"] = json!(pitch);
     c["heat_model"] = json!(kind);
     loads[0]["voltage_v"] = json!(vin);
     let mut feed = vin;
-    let mut drops = [0.; 4];
+    let mut drops = vec![0.; dissipators.len()];
     let mut log = vec![];
     for _ in 0..5 {
         require(feed > 0., "converter input collapse")?;
         loads[0]["amps"] = json!(input / feed);
         c["loads"] = json!(loads);
         let mut heat = json!({"UP.9":input-output});
-        for (j, id) in ["UC", "UR", "RPC", "RPR"].into_iter().enumerate() {
+        for (j, &id) in dissipators.iter().enumerate() {
             dissipate(b, id, currents[j] * (vhi - drops[j]), &mut heat)?;
         }
         dissipate(b, "RDIR", ext, &mut heat)?;
@@ -142,7 +178,7 @@ pub(super) fn simulate(
         let residual = supplied - dissipated;
         let rows = a["terminals"]
             .as_array()
-            .filter(|x| x.len() == 5)
+            .filter(|x| x.len() == loads.len())
             .ok_or("E_CONVERSION terminal order")?;
         let fed = number(&rows[0], "actual_v")?;
         let error = (input - fed * input / feed).abs();
@@ -162,7 +198,7 @@ pub(super) fn simulate(
             let headroom = fed - number(limits, "min_input_v")?;
             return Ok(
                 json!({"ok":a["ok"]==true && margin>=0. && headroom>=0.,"conditions":c,"audit":a,
-                "efficiency_assumed":ETA,"headroom_margin_v":headroom,"device_margin_v":margin,
+                "efficiency_assumed":eta,"headroom_margin_v":headroom,"device_margin_v":margin,
                 "output_w":output,"converter_input_w":input,"external_dir_w":ext,
                 "source_total_w":supplied,"residual_w":residual,"power_iterations":log,
                 "scope":"Subtract upper-load copper drops from each initial rail endpoint. This is static voltage headroom, not loaded tracking. TX sink power conservatively assigned to the local resistors."}),

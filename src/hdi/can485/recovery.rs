@@ -1,7 +1,9 @@
 //! Bounded offline alternatives for a dual transceiver card.
 //! A point of load efficiency is a scenario, never a lower bound.
 use super::*;
+mod receiver;
 mod stress;
+pub(in crate::hdi) use receiver::receiver_stress;
 
 const ETA: f64 = 0.8;
 const THIN_OUTER: i32 = 70;

@@ -1,0 +1,1395 @@
+{
+  "book_sha256": "820a13162c9b329f2033a4decacad145db65c69b36e9091212cca7051c7b0239",
+  "input_hashes": {
+    "design": "d33493af179ea6547bd5bf25dadac9ee697e3e79de4e37789d8a628925ddfc8b",
+    "request": "1f89cd87e310fbf9ced7733741224c17da1f0d778d757b93cb16aac56757f1a5",
+    "review": "9d2c3be1ecf863a2c692d46d5fdbe8227244d703de7163ac54b392ac478cc264"
+  },
+  "measured": false,
+  "package": {
+    "entries": 22,
+    "revision": "8eb6b86e8f1099f06f6507c53518bba79dfd54620cb9f0eeb9f782dd2d378418",
+    "sha256": "c5c01ab36c9505a1e68f154fd054483b9ad86b66ae0bd7442fb806687f1800b6"
+  },
+  "production": false,
+  "qualified": false,
+  "rejections": {
+    "SPI1.non_binary_divider": "TIMING",
+    "SPI1.overspeed": "TIMING",
+    "SPI1.rate": "TIMING",
+    "SPI2.non_binary_divider": "TIMING",
+    "SPI2.overspeed": "TIMING",
+    "SPI2.rate": "TIMING",
+    "adc_claim": "CLAIM",
+    "adc_lead": "SITE",
+    "adc_model": "ADC_MODE",
+    "analog_plane": "STACK",
+    "bypass_deception": "BYPASS",
+    "clock_path": "CRYSTAL",
+    "clock_stale": "NUMBER",
+    "cs_collision": "FRAME",
+    "floating_lsb": "ADC_MODE",
+    "foreign_ambient": "CASE_INPUT",
+    "foreign_clock": "MCU_ROW",
+    "foreign_ground": "SOURCE",
+    "ft_swap": "MUX",
+    "hold": "MCU_ROW",
+    "host_datasheet": "PDF",
+    "incompatible_bank": "MUX",
+    "invalid_isink": "CLOCK",
+    "kelvin_drive": "SOURCE",
+    "last_rise": "FRAME",
+    "lost_convergence": "DIVERGED",
+    "manual": "PDF",
+    "measured": "CLAIM",
+    "missing_ground_pin": "SCHEMATIC",
+    "missing_margin": "NUMBER",
+    "missing_return": "TERMINAL",
+    "mode0": "ADC_MODE",
+    "old_mapping": "PINOUT",
+    "old_mode": "FRAME",
+    "pad_swap": "MUX",
+    "plate_clearance": "LAND",
+    "power_case": "SLOT",
+    "rated_without_drift": "NUMBER",
+    "reference_iq": "NUMBER",
+    "returns_to_adc": "RETURN",
+    "reversed_drop": "NUMBER",
+    "sclk_limit": "NUMBER",
+    "sdo_open": "WIRE",
+    "sense_force": "SITE",
+    "setup": "MCU_ROW",
+    "short_select": "TERMINAL",
+    "short_signal": "TERMINAL",
+    "signal_width": "RULE",
+    "stale_bom": "BOM",
+    "startup_inferred": "STARTUP",
+    "stencil": "STENCIL",
+    "swapped_polarity": "TERMINAL",
+    "test_load_proof": "CLAIM",
+    "tolerances": "NUMBER",
+    "typ_as_bound": "MCU_ROW",
+    "unprobed": "CASE_KEY",
+    "unverified_duty": "MCU_ROW",
+    "vcc_vref": "TERMINAL",
+    "wrong_adc": "ADC",
+    "wrong_capture": "ADC_MODE",
+    "wrong_ceiling": "NUMBER",
+    "wrong_heat_channel": "NUMBER",
+    "wrong_insert": "HOLE",
+    "wrong_passive": "BOM",
+    "wrong_pull": "BOM",
+    "wrong_receiver": "TERMINAL"
+  },
+  "scope": "ADC-specific offline electrical and assembly checks",
+  "sources": {
+    "DS5319": {
+      "locator": "Tables 5 (pp.29-30), 9 (p.38), 36 (p.61), 37 (p.64), 43 (p.70)",
+      "revision": "DS5319 Rev 20 (July 2025)",
+      "sha256": "1e54ce18e6c34c5b4a78986f26e245e143748c721009fc9af5953795c30686bc",
+      "title": "STM32F103x8 STM32F103xB",
+      "url": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf"
+    },
+    "RM0008": {
+      "locator": "Ch. 7 clock tree, sections 25.3, 25.5.1 SPI CR1, pp.704-707 and 742-744",
+      "revision": "RM0008 Rev 21 (February 2021)",
+      "sha256": "4c1b8ac2729cc1f45a4685eea9e91e6139e24e58804fba21e27201dfcc2ad149",
+      "title": "STM32F1 reference manual",
+      "url": "https://www.st.com/resource/en/reference_manual/rm0008-stm32f103xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf"
+    },
+    "SLAS465": {
+      "locator": "ADS7866 rows only pp.3-4. Figure 1 p.9, pin table p.10, Table 1 p.18 and shifting order p.20.",
+      "revision": "SLAS465 (June 2005)",
+      "sha256": "e08fd243b67ff6fc95b17e4e141e186c18b47c23ebdfdbf79a707960a5a6b89f",
+      "title": "ADS7866 ADS7867 ADS7868",
+      "url": "https://www.ti.com/lit/ds/symlink/ads7866.pdf"
+    }
+  },
+  "vendor_files_verified": false,
+  "verification": {
+    "active_rail_ports": {
+      "GND": [
+        "AC1.2",
+        "AC2.2",
+        "ACB.2",
+        "ACD1.2",
+        "ACD2.2",
+        "ACI.2",
+        "ACO.2",
+        "AJ1.2",
+        "AJ2.2",
+        "AU1.2",
+        "AU2.2",
+        "AUB.4",
+        "AUR.1",
+        "AUR.2",
+        "C1.2",
+        "C10.2",
+        "C11.2",
+        "C12.2",
+        "C2.2",
+        "C3.2",
+        "C4.2",
+        "C5.2",
+        "C6.2",
+        "C7.2",
+        "C8.2",
+        "C9.2",
+        "J1.2",
+        "J1.4",
+        "J2.2",
+        "J3.2",
+        "J4.2",
+        "J5.2",
+        "R1.2",
+        "R2.2",
+        "S1.2",
+        "U1.2",
+        "U2.23",
+        "U2.35",
+        "U2.47",
+        "U2.8"
+      ],
+      "VCC": [
+        "C2.1",
+        "C3.1",
+        "C4.1",
+        "C5.1",
+        "C6.1",
+        "C7.1",
+        "C8.1",
+        "C9.1",
+        "J1.3",
+        "J2.1",
+        "J3.1",
+        "J4.1",
+        "J5.1",
+        "R3.1",
+        "R4.1",
+        "R5.1",
+        "R6.1",
+        "S2.1",
+        "U1.5",
+        "U2.1",
+        "U2.24",
+        "U2.36",
+        "U2.48",
+        "U2.9"
+      ],
+      "VIN": [
+        "ACI.1",
+        "AUR.3",
+        "AUR.4",
+        "C1.1",
+        "J1.1",
+        "U1.1",
+        "U1.3"
+      ],
+      "VREF": [
+        "ACB.1",
+        "ACD1.1",
+        "ACD2.1",
+        "ACO.1",
+        "ARP1.1",
+        "ARP2.1",
+        "AU1.1",
+        "AU2.1",
+        "AUB.8",
+        "AUR.5",
+        "AUR.6"
+      ]
+    },
+    "assembly": {
+      "nc": 23,
+      "nets": 29,
+      "parts": 46,
+      "pins": 171,
+      "placed_pins": 171
+    },
+    "buses": {
+      "DEBUG": {
+        "pads": [
+          "PA13",
+          "PA14"
+        ],
+        "peripheral": "SWD"
+      },
+      "I2C1": {
+        "pads": [
+          "PB10",
+          "PB11"
+        ],
+        "peripheral": "I2C2"
+      },
+      "UART1": {
+        "pads": [
+          "PA2",
+          "PA3"
+        ],
+        "peripheral": "USART2"
+      },
+      "UART2": {
+        "pads": [
+          "PA9",
+          "PA10"
+        ],
+        "peripheral": "USART1"
+      }
+    },
+    "cam": {
+      "balls": 0,
+      "files": 13,
+      "holes": 109,
+      "islands": 377,
+      "measured": false,
+      "nets": 29,
+      "pads_and_probes": 175,
+      "qualified": false,
+      "status": "consistent"
+    },
+    "checked_spi_envelope": {
+      "host_edge_ns_at_test_load": 8,
+      "inter_frame_spare_ns": 18526.703205028654,
+      "min_hold_before_pcb_ns": 161.9832017638148,
+      "min_setup_before_pcb_ns": 14.983201763814805,
+      "nominal_ticks_per_slot": 1000.0,
+      "receiver_test_edge_ns": 5
+    },
+    "controller": "SPI1",
+    "copper": {
+      "collinear_duplicate_um": {
+        "VIN": 999.9999999999927
+      },
+      "delay_model": null,
+      "reference_ground_pair_um": null,
+      "reference_sense_to_force_um": 950.0,
+      "spi_centerline_um": {
+        "CS1_1": 19254.646455628164,
+        "CS2_2": 23198.961030678925,
+        "SCLK_1": 37438.17638773952,
+        "SCLK_2": 21692.895013500947,
+        "SDATA_1": 33991.830791010456,
+        "SDATA_2": 24749.19010389117
+      }
+    },
+    "engineering_status": "conditional",
+    "frontend": {
+      "adc_pair_ma_at_other_condition": 1.0,
+      "cap_range_uf": [
+        1.17,
+        1.43
+      ],
+      "choices": [
+        {
+          "margin": -2.7736982025468,
+          "pass_db": 0.288801841921019,
+          "series": "CRCW080539K0FKEA",
+          "shunt": "C0805C103J5GACTU",
+          "stop_db": 27.2263017974532,
+          "tau_s": [
+            0.0003653621584625,
+            0.00041733804446250004
+          ]
+        },
+        {
+          "margin": -1.9291753307316704,
+          "pass_db": 0.34848445614391355,
+          "series": "CRCW080543K0FKEA",
+          "shunt": "C0805C103J5GACTU",
+          "stop_db": 28.07082466926833,
+          "tau_s": [
+            0.0004027379106125,
+            0.00046003409261250014
+          ]
+        },
+        {
+          "margin": -1.1594300245017877,
+          "pass_db": 0.41304559434946087,
+          "series": "CRCW080547K0FKEA",
+          "shunt": "C0805C103J5GACTU",
+          "stop_db": 28.840569975498212,
+          "tau_s": [
+            0.00044011366276250005,
+            0.0005027301407625
+          ]
+        },
+        {
+          "margin": -0.4523053439296767,
+          "pass_db": 0.4822586439818178,
+          "series": "CRCW080551K0FKEA",
+          "shunt": "C0805C103J5GACTU",
+          "stop_db": 29.547694656070323,
+          "tau_s": [
+            0.0004774894149125,
+            0.0005454261889125001
+          ]
+        },
+        {
+          "margin": 0.35768999908231436,
+          "pass_db": 0.574959353973722,
+          "series": "CRCW080556K0FKEA",
+          "shunt": "C0805C103J5GACTU",
+          "stop_db": 30.357689999082314,
+          "tau_s": [
+            0.0005242091051,
+            0.0005987962491000001
+          ]
+        },
+        {
+          "margin": 0.3053492287741336,
+          "pass_db": 0.6946507712258664,
+          "series": "CRCW080562K0FKEA",
+          "shunt": "C0805C103J5GACTU",
+          "stop_db": 31.239506498528815,
+          "tau_s": [
+            0.0005802727333250001,
+            0.0006628403213250002
+          ]
+        },
+        {
+          "margin": 0.1772152696864524,
+          "pass_db": 0.8227847303135476,
+          "series": "CRCW080568K0FKEA",
+          "shunt": "C0805C103J5GACTU",
+          "stop_db": 32.04004808489548,
+          "tau_s": [
+            0.0006363363615499999,
+            0.0007268843935500001
+          ]
+        },
+        {
+          "margin": 0.01814995819116927,
+          "pass_db": 0.9818500418088307,
+          "series": "CRCW080575K0FKEA",
+          "shunt": "C0805C103J5GACTU",
+          "stop_db": 32.8894039784091,
+          "tau_s": [
+            0.0007017439278125001,
+            0.0008016024778125001
+          ]
+        },
+        {
+          "margin": -0.15000965652048737,
+          "pass_db": 1.1500096565204874,
+          "series": "CRCW080582K0FKEA",
+          "shunt": "C0805C103J5GACTU",
+          "stop_db": 33.66308889698634,
+          "tau_s": [
+            0.000767151494075,
+            0.0008763205620750001
+          ]
+        },
+        {
+          "margin": -0.3775991741430105,
+          "pass_db": 1.3775991741430105,
+          "series": "CRCW080591K0FKEA",
+          "shunt": "C0805C103J5GACTU",
+          "stop_db": 34.566226486036065,
+          "tau_s": [
+            0.0008512469364125,
+            0.0009723866704125003
+          ]
+        }
+      ],
+      "cs_pull_ma": 0.7141526782850421,
+      "error_fraction": 0.003928347118738636,
+      "error_v": 0.01099937193246818,
+      "filter": {
+        "margin": 0.35768999908231436,
+        "pass_db": 0.574959353973722,
+        "series": "CRCW080556K0FKEA",
+        "shunt": "C0805C103J5GACTU",
+        "stop_db": 30.357689999082314,
+        "tau_s": [
+          0.0005242091051,
+          0.0005987962491000001
+        ]
+      },
+      "guarantee": false,
+      "iq_max_ua": 95,
+      "load_input_ma": 2.1811526782850423,
+      "load_margin_to_rating_ma": 7.913847321714957,
+      "lsb_v": 0.0008056640625,
+      "margin_v": 0.017000628067531817,
+      "max_load_sensitivity_ma": 2.086152678285042,
+      "notes": [
+        "Vref nominal output cap range before bias and aging. ADC demand uses a different clock and sample condition.",
+        "Buffer 2 mV at 5 V midrail and 5 pA typical. No guaranteed loaded swing, bias or switched charge recovery."
+      ],
+      "reference_v": [
+        3.29366235,
+        3.3063376499999997
+      ],
+      "switched_12pf_typ_ma_per_channel": 0.0007199999999999999
+    },
+    "geometry_status": {
+      "connected": 29,
+      "key": "b5076077ff7f2a59275072d7e1983ecdc33bfefc98782087a5a6a25ce142e583",
+      "ok": true,
+      "open": []
+    },
+    "holds": [
+      "Only declared rail envelopes, no full 40 MHz host or ADC current limits",
+      "No powered-off GPIO or SDO contention evidence, no simultaneous CS permitted",
+      "SCLK edge, total load, clock startup, timer and trace SI not proven",
+      "Buffer bias and offset test-point extrapolations, no switched-load response",
+      "Reference and ground coupling, installed capacitance, drift and noise not bounded",
+      "Embedded TLV9002 land geometry reused. Legacy HDI body envelope, mask and stencil need review.",
+      "Fixture, unpowered leakage, backfeed, assembly and measured performance unresolved"
+    ],
+    "legacy_digital": {
+      "buttons": {
+        "ambient_max_c": 70,
+        "boot0_ma": 0.34523210993799225,
+        "internal_pull_ohm": [
+          30000,
+          50000
+        ],
+        "minimum_reference_ua_at_1v": 10,
+        "nrst_ma": 0.45853210993799226,
+        "nrst_static_low_v": 4.585321099379923e-05,
+        "rated_resistive_ma": [
+          1,
+          50
+        ],
+        "reset_nominal_cap_energy_uj": 0.57766005,
+        "scope": "Low-level switching reliability, contact bounce, local heating and capacitor discharge spike unverified.",
+        "within_rated_band": false
+      },
+      "clock": {
+        "above_5": true,
+        "actual_drive_uw": null,
+        "c_pf": 16,
+        "capacitors_in_recommended_range": true,
+        "cl_nominal_match": true,
+        "cl_nominal_pf": 18.0,
+        "cl_range_pf": [
+          17.5886,
+          18.4126
+        ],
+        "cl_target_pf": 18,
+        "crystal": "ABM7-8.000MHZ-18-D",
+        "electrical_upper_temp_c": 85,
+        "f_hz_characterization_stress": [
+          7999160.0,
+          8000840.0
+        ],
+        "gain_ratio": 38.29577901074322,
+        "gmcrit_at_rated_cl_ma_v": 0.6316546816697187,
+        "gmcrit_sensitivity_ma_v": 0.6528134600157026,
+        "max_external_drive_uw": 100,
+        "mounted_frequency_hz": null,
+        "scope": "Estimated stray only. +/-105 ppm sensitivity adds tolerance, stability and one year aging. Pulling, gm variation, series losses, startup and drive unverified.",
+        "startup_ms": null,
+        "stray_pf_hypothesis": 10,
+        "stray_required_pf": [
+          9.587399999999999,
+          10.4114
+        ],
+        "upper_temp_margin_at_75_c": 10
+      },
+      "clock_comparison": {
+        "above_5": true,
+        "actual_drive_uw": null,
+        "c_pf": 16,
+        "capacitors_in_recommended_range": true,
+        "cl_nominal_match": false,
+        "cl_nominal_pf": 12.5,
+        "cl_range_pf": [
+          12.0886,
+          12.912600000000001
+        ],
+        "cl_target_pf": 18,
+        "crystal": "ABM7-8.000MHZ-18-D",
+        "electrical_upper_temp_c": 85,
+        "f_hz_characterization_stress": [
+          7999160.0,
+          8000840.0
+        ],
+        "gain_ratio": 39.57027716582108,
+        "gmcrit_at_rated_cl_ma_v": 0.6316546816697187,
+        "gmcrit_sensitivity_ma_v": 0.6317873361168622,
+        "max_external_drive_uw": 100,
+        "mounted_frequency_hz": null,
+        "scope": "Estimated stray only. +/-105 ppm sensitivity adds tolerance, stability and one year aging. Pulling, gm variation, series losses, startup and drive unverified.",
+        "startup_ms": null,
+        "stray_pf_hypothesis": 4.5,
+        "stray_required_pf": [
+          9.587399999999999,
+          10.4114
+        ],
+        "upper_temp_margin_at_75_c": 10
+      },
+      "clock_tree": {
+        "ccr": 2,
+        "duty_low_high": [
+          16,
+          9
+        ],
+        "hclk_mhz": 40,
+        "high_us": 0.9,
+        "low_us": 1.6,
+        "margin_to_400khz_at_positive_drift": -42.0,
+        "pclk1_mhz": 20,
+        "pll_multiplier": 5,
+        "scl_nominal_hz": 400000.0,
+        "scope": "Ideal timing arithmetic. Crystal stress alone can cross rated maximum. No firmware or waveform evidence.",
+        "stressed_scl_hz": [
+          399958.0,
+          400042.0
+        ]
+      },
+      "i2c": {
+        "c_total_pf": 120,
+        "max_pf": 158.47436325374642,
+        "passed": true,
+        "r_ohm": [
+          2166.021,
+          2234.221
+        ],
+        "rise_margin_ns": 72.83391924814097,
+        "rise_ns": 227.16608075185903,
+        "scope": "30..70% linear lumped RC, declared total C, no other pull, leakage, rise accelerator, ground shift or driver fall-time limit",
+        "sink_at_0v4_ma": 1.3845664469550387,
+        "sink_margin_ma": 1.6154335530449613
+      },
+      "power": {
+        "actual_40mhz_run_max_ma": null,
+        "bias_retention_actual": null,
+        "both_i2c_low_ma": 3.1384737267090204,
+        "cases": [
+          {
+            "case": "declared",
+            "core_ma": 10,
+            "external_ma": 80,
+            "ldo_mw_at_5v25_ignoring_ignd": 190.06533157111593,
+            "ldo_rating_headroom_ma": 404.94357010696876,
+            "simultaneous_button_ma": 95.8601941129072,
+            "theta_k_w_for_30k_if_sole_source": 157.8404633397071,
+            "total_ma": 95.05642989303121
+          },
+          {
+            "case": "36MHz characterization sensitivity",
+            "core_ma": 28.6,
+            "external_ma": 80,
+            "ldo_mw_at_5v25_ignoring_ignd": 227.25603157111593,
+            "ldo_rating_headroom_ma": 386.3435701069688,
+            "simultaneous_button_ma": 114.46019411290719,
+            "theta_k_w_for_30k_if_sole_source": 132.00969757589033,
+            "total_ma": 113.6564298930312
+          },
+          {
+            "case": "48MHz characterization sensitivity",
+            "core_ma": 36.1,
+            "external_ma": 80,
+            "ldo_mw_at_5v25_ignoring_ignd": 242.25228157111593,
+            "ldo_rating_headroom_ma": 378.8435701069688,
+            "simultaneous_button_ma": 121.96019411290719,
+            "theta_k_w_for_30k_if_sole_source": 123.837842952134,
+            "total_ma": 121.1564298930312
+          },
+          {
+            "case": "72MHz characterization sensitivity",
+            "core_ma": 50,
+            "external_ma": 80,
+            "ldo_mw_at_5v25_ignoring_ignd": 270.04533157111587,
+            "ldo_rating_headroom_ma": 364.9435701069688,
+            "simultaneous_button_ma": 135.86019411290718,
+            "theta_k_w_for_30k_if_sole_source": 111.09245927511827,
+            "total_ma": 135.05642989303118
+          }
+        ],
+        "external_pin_pair": [
+          "J1.3",
+          "J1.4"
+        ],
+        "input_v": [
+          4.75,
+          5.25
+        ],
+        "ldo_nominal_tolerance_screen_v": [
+          3.2504999999999997,
+          3.3494999999999995
+        ],
+        "led_series_upper_ma": 1.9179561663221794,
+        "local_input_output_nominal_uf": 4.7,
+        "min_retention_after_tolerance_and_temp": 0.2781254345709915,
+        "rated_output_ma": 500,
+        "remaining_negative_budget_mv": 49.5000000000001,
+        "remaining_positive_budget_mv": 49.50000000000054,
+        "required_effective_uf": 1,
+        "scope": "Upper current sensitivity at 3.399 V, VF=0, VOL=0. TLV755 nominal accuracy at 1 mA only. No guarantee of operating point, loaded ground current, derated capacitors or board temperature.",
+        "source_pair": [
+          "J1.1",
+          "J1.2"
+        ],
+        "static_dropout_screen_v": 1.1625000000000005,
+        "target_v": [
+          3.2009999999999996,
+          3.399
+        ]
+      }
+    },
+    "levels": {
+      "adc_driver_test_ua": 200,
+      "all_inputs_leakage_bounded": false,
+      "declared_ground_shift_v": 0.0,
+      "mode": "static powered sensitivity",
+      "points": [
+        {
+          "adc_ceiling_v": 0.20733764999999993,
+          "adc_high_v": 1.0130123499999995,
+          "adc_low_v": 0.92035,
+          "cs_if_both_ideal_ua": 20.0246747180414,
+          "host_ceiling_v": 0.399,
+          "host_high_v": 0.8010000000000002,
+          "host_low_v": 0.4,
+          "sdata_in_standard_leakage_row": false,
+          "vcc": 3.201,
+          "vref": 3.29366235
+        },
+        {
+          "adc_ceiling_v": 0.1946623500000002,
+          "adc_high_v": 1.0256876499999992,
+          "adc_low_v": 0.92035,
+          "cs_if_both_ideal_ua": 22.763853677495646,
+          "host_ceiling_v": 0.399,
+          "host_high_v": 0.8010000000000002,
+          "host_low_v": 0.4,
+          "sdata_in_standard_leakage_row": false,
+          "vcc": 3.201,
+          "vref": 3.3063376499999997
+        },
+        {
+          "adc_ceiling_v": 0.4053376499999999,
+          "adc_high_v": 0.8843123499999996,
+          "adc_low_v": 0.9896499999999999,
+          "cs_if_both_ideal_ua": -22.763853677495742,
+          "host_ceiling_v": 0.20100000000000007,
+          "host_high_v": 0.9990000000000001,
+          "host_low_v": 0.4,
+          "sdata_in_standard_leakage_row": true,
+          "vcc": 3.399,
+          "vref": 3.29366235
+        },
+        {
+          "adc_ceiling_v": 0.39266235000000016,
+          "adc_high_v": 0.8969876499999994,
+          "adc_low_v": 0.9896499999999999,
+          "cs_if_both_ideal_ua": -20.0246747180415,
+          "host_ceiling_v": 0.20100000000000007,
+          "host_high_v": 0.9990000000000001,
+          "host_low_v": 0.4,
+          "sdata_in_standard_leakage_row": true,
+          "vcc": 3.399,
+          "vref": 3.3063376499999997
+        }
+      ],
+      "screen_nonnegative": true,
+      "standard_pin": true,
+      "startup_and_backfeed_proved": false,
+      "total_budget_remaining_ua": 199,
+      "tx_cs_low_ma_at_ground": 0.7145117294053462,
+      "unselected_max_ua": 1,
+      "worst_margin_v": {
+        "adc_ceiling_v": 0.1946623500000002,
+        "adc_high_v": 0.8843123499999996,
+        "adc_low_v": 0.92035,
+        "host_ceiling_v": 0.20100000000000007,
+        "host_high_v": 0.8010000000000002,
+        "host_low_v": 0.4
+      }
+    },
+    "loads": [
+      {
+        "active_channel": 1,
+        "dc_core_ma": 10.0,
+        "host_envelope_not_energy_balanced": true,
+        "logic_ldo_a": 0.09505642989303119,
+        "reference_w": 0.010360475221853951,
+        "return_pin": "U2.23",
+        "vin_v": 4.75
+      },
+      {
+        "active_channel": 2,
+        "dc_core_ma": 10.0,
+        "host_envelope_not_energy_balanced": true,
+        "logic_ldo_a": 0.09505642989303119,
+        "reference_w": 0.010360475221853951,
+        "return_pin": "U2.23",
+        "vin_v": 4.75
+      },
+      {
+        "active_channel": 1,
+        "dc_core_ma": 10.0,
+        "host_envelope_not_energy_balanced": true,
+        "logic_ldo_a": 0.09505642989303119,
+        "reference_w": 0.011451051560996472,
+        "return_pin": "U2.23",
+        "vin_v": 5.25
+      },
+      {
+        "active_channel": 2,
+        "dc_core_ma": 10.0,
+        "host_envelope_not_energy_balanced": true,
+        "logic_ldo_a": 0.09505642989303119,
+        "reference_w": 0.011451051560996472,
+        "return_pin": "U2.23",
+        "vin_v": 5.25
+      }
+    ],
+    "local_paths": {
+      "bypass": [
+        {
+          "centre_um": 1575.0,
+          "from_pin": "C1.1",
+          "to_pin": "U1.1",
+          "top_path_um": 1575.0
+        },
+        {
+          "centre_um": 1200.0,
+          "from_pin": "C2.1",
+          "to_pin": "U1.5",
+          "top_path_um": 1200.0
+        },
+        {
+          "centre_um": 1675.0,
+          "from_pin": "C3.1",
+          "to_pin": "U2.24",
+          "top_path_um": 1675.0
+        },
+        {
+          "centre_um": 1675.0,
+          "from_pin": "C4.1",
+          "to_pin": "U2.36",
+          "top_path_um": 1675.0
+        },
+        {
+          "centre_um": 1675.0,
+          "from_pin": "C5.1",
+          "to_pin": "U2.48",
+          "top_path_um": 1675.0
+        },
+        {
+          "centre_um": 1675.0,
+          "from_pin": "C6.1",
+          "to_pin": "U2.9",
+          "top_path_um": 1675.0
+        },
+        {
+          "centre_um": 1400.0,
+          "from_pin": "C7.1",
+          "to_pin": "U2.1",
+          "top_path_um": 1400.0
+        },
+        {
+          "centre_um": 4050.0,
+          "from_pin": "C8.1",
+          "to_pin": "U2.9",
+          "top_path_um": 5214.213562373095
+        },
+        {
+          "centre_um": 1730.0650276795957,
+          "from_pin": "C9.1",
+          "to_pin": "U2.24",
+          "top_path_um": 1809.9242404917497
+        },
+        {
+          "centre_um": 1350.0,
+          "from_pin": "ACI.1",
+          "to_pin": "AUR.4",
+          "top_path_um": 1350.0
+        },
+        {
+          "centre_um": 1375.0,
+          "from_pin": "ACO.1",
+          "to_pin": "AUR.6",
+          "top_path_um": 1375.0
+        },
+        {
+          "centre_um": 1527.3833834371776,
+          "from_pin": "ACB.1",
+          "to_pin": "AUB.8",
+          "top_path_um": 1582.1320343559642
+        },
+        {
+          "centre_um": 1525.0,
+          "from_pin": "ACD1.1",
+          "to_pin": "AU1.1",
+          "top_path_um": 1525.0
+        },
+        {
+          "centre_um": 1372.0513838774407,
+          "from_pin": "ACD2.1",
+          "to_pin": "AU2.1",
+          "top_path_um": 1401.066017177982
+        }
+      ],
+      "crystal_pin_to_pin_um": {
+        "OSCIN": 7237.0057685088805,
+        "OSCOUT": 7237.0057685088805
+      }
+    },
+    "measured": false,
+    "native_review_ok": true,
+    "probe_copper": {
+      "collinear_duplicate_um": {
+        "VIN": 999.9999999999927
+      },
+      "delay_model": null,
+      "reference_ground_pair_um": null,
+      "reference_sense_to_force_um": 950.0,
+      "spi_centerline_um": {
+        "CS1_1": 19254.646455628164,
+        "CS2_2": 23198.961030678925,
+        "SCLK_1": 37438.17638773952,
+        "SCLK_2": 21692.895013500947,
+        "SDATA_1": 33991.830791010456,
+        "SDATA_2": 24749.19010389117
+      }
+    },
+    "probe_power": [
+      {
+        "active_channel": 1,
+        "active_select": "1",
+        "adc_min_v": 3.2936269889343186,
+        "conditional_remaining_mv": 16.959704419571597,
+        "dc_core_ma": 10.0,
+        "external_a": 0.08,
+        "force_and_return_mv": {
+          "ARP1.1/U2.23": [
+            0.030701787097737434,
+            0.01022186086248129
+          ],
+          "AU1.1/AU1.2": [
+            0.025334259152248063,
+            0.0011735112951870971
+          ],
+          "AU1.1/U2.23": [
+            0.025334259152248063,
+            0.01022186086248129
+          ],
+          "AU2.1/AU2.2": [
+            0.033803627736084106,
+            0.0015574379454652333
+          ],
+          "AUB.8/AUB.4": [
+            0.0006781693761856538,
+            -0.0011412617846249206
+          ]
+        },
+        "has_absolute_power_guarantee": false,
+        "host_envelope_not_energy_balanced": true,
+        "logic_ldo_a": 0.09505642989303119,
+        "low_rail_sensitivity_v": 0.011031580557610485,
+        "mesh_qualified": false,
+        "output_v": 3.249940727254346,
+        "reference_dropout_margin_v": 0.9409918379966298,
+        "reference_input_v": 4.7473294879966295,
+        "reference_ma": 2.086152678285042,
+        "reference_w": 0.010360475221853951,
+        "reported_rise_k": 14.9153222927848,
+        "reported_solver_ok": true,
+        "return_pin": "U2.23",
+        "scope": "Source pin and arithmetic consistency at one supplied solve. Combined high-current and low-voltage screens are not one energy-balanced operating point.",
+        "vcc_margin_to_target_v": 0.04894072725434606,
+        "vcc_min_v": 3.2499571582287494,
+        "vin_v": 4.75,
+        "vref_feed_shortfall_v": 3.536106568136077e-05,
+        "worst_pair_mv": 0.040923647960218724
+      },
+      {
+        "active_channel": 2,
+        "active_select": "2",
+        "adc_min_v": 3.293617172819012,
+        "conditional_remaining_mv": 16.9441658152795,
+        "dc_core_ma": 10.0,
+        "external_a": 0.08,
+        "force_and_return_mv": {
+          "ARP2.1/U2.23": [
+            0.04624028237857687,
+            0.010221969873738085
+          ],
+          "AU1.1/AU1.2": [
+            0.025331742476865288,
+            0.0011734246095616572
+          ],
+          "AU2.1/AU2.2": [
+            0.0436196386042312,
+            0.0015575423839387433
+          ],
+          "AU2.1/U2.23": [
+            0.0436196386042312,
+            0.010221969873738085
+          ],
+          "AUB.8/AUB.4": [
+            0.0006781315201312322,
+            -0.0011412045689984374
+          ]
+        },
+        "has_absolute_power_guarantee": false,
+        "host_envelope_not_energy_balanced": true,
+        "logic_ldo_a": 0.09505642989303119,
+        "low_rail_sensitivity_v": 0.01104052168845153,
+        "mesh_qualified": false,
+        "output_v": 3.2499407232413926,
+        "reference_dropout_margin_v": 0.9409918613158421,
+        "reference_input_v": 4.747329511315842,
+        "reference_ma": 2.086152678285042,
+        "reference_w": 0.010360475221853951,
+        "reported_rise_k": 14.917006824641517,
+        "reported_solver_ok": true,
+        "return_pin": "U2.23",
+        "scope": "Source pin and arithmetic consistency at one supplied solve. Combined high-current and low-voltage screens are not one energy-balanced operating point.",
+        "vcc_margin_to_target_v": 0.048940723241392536,
+        "vcc_min_v": 3.249957153458976,
+        "vin_v": 4.75,
+        "vref_feed_shortfall_v": 4.5177180988176247e-05,
+        "worst_pair_mv": 0.05646225225231496
+      },
+      {
+        "active_channel": 1,
+        "active_select": "1",
+        "adc_min_v": 3.2936201703206014,
+        "conditional_remaining_mv": 16.951817680986736,
+        "dc_core_ma": 10.0,
+        "external_a": 0.08,
+        "force_and_return_mv": {
+          "ARP1.1/U2.23": [
+            0.036622277017666634,
+            0.012188109527415182
+          ],
+          "AU1.1/AU1.2": [
+            0.030220563570690133,
+            0.0013998114851241097
+          ],
+          "AU1.1/U2.23": [
+            0.030220563570690133,
+            0.012188109527415182
+          ],
+          "AU2.1/AU2.2": [
+            0.04032198809014781,
+            0.0018576913082745368
+          ],
+          "AUB.8/AUB.4": [
+            0.0008089442088333388,
+            -0.0013611922816990911
+          ]
+        },
+        "has_absolute_power_guarantee": false,
+        "host_envelope_not_energy_balanced": true,
+        "logic_ldo_a": 0.09505642989303119,
+        "low_rail_sensitivity_v": 0.01103779137115661,
+        "mesh_qualified": false,
+        "output_v": 3.249831624958144,
+        "reference_dropout_margin_v": 1.4404760638776528,
+        "reference_input_v": 5.2468137138776525,
+        "reference_ma": 2.086152678285042,
+        "reference_w": 0.011451051560996472,
+        "reported_rise_k": 19.631406636466597,
+        "reported_solver_ok": true,
+        "return_pin": "U2.23",
+        "scope": "Source pin and arithmetic consistency at one supplied solve. Combined high-current and low-voltage screens are not one energy-balanced operating point.",
+        "vcc_margin_to_target_v": 0.04883162495814375,
+        "vcc_min_v": 3.2498512440125618,
+        "vin_v": 5.25,
+        "vref_feed_shortfall_v": 4.217967939856848e-05,
+        "worst_pair_mv": 0.04881038654508182
+      },
+      {
+        "active_channel": 2,
+        "active_select": "2",
+        "adc_min_v": 3.293608461841735,
+        "conditional_remaining_mv": 16.93328415779391,
+        "dc_core_ma": 10.0,
+        "external_a": 0.08,
+        "force_and_return_mv": {
+          "ARP2.1/U2.23": [
+            0.05515569126958298,
+            0.012188218468323256
+          ],
+          "AU1.1/AU1.2": [
+            0.030218046905124054,
+            0.0013997248024643365
+          ],
+          "AU2.1/AU2.2": [
+            0.052030362460304305,
+            0.0018577958048487937
+          ],
+          "AU2.1/U2.23": [
+            0.052030362460304305,
+            0.012188218468323256
+          ],
+          "AUB.8/AUB.4": [
+            0.0008089063529609217,
+            -0.0013611351441570585
+          ]
+        },
+        "has_absolute_power_guarantee": false,
+        "host_envelope_not_energy_balanced": true,
+        "logic_ldo_a": 0.09505642989303119,
+        "low_rail_sensitivity_v": 0.011048456235191836,
+        "mesh_qualified": false,
+        "output_v": 3.2498316209450624,
+        "reference_dropout_margin_v": 1.4404760871963704,
+        "reference_input_v": 5.24681373719637,
+        "reference_ma": 2.086152678285042,
+        "reference_w": 0.011451051560996472,
+        "reported_rise_k": 19.633091199566273,
+        "reported_solver_ok": true,
+        "return_pin": "U2.23",
+        "scope": "Source pin and arithmetic consistency at one supplied solve. Combined high-current and low-voltage screens are not one energy-balanced operating point.",
+        "vcc_margin_to_target_v": 0.048831620945062326,
+        "vcc_min_v": 3.2498512392427714,
+        "vin_v": 5.25,
+        "vref_feed_shortfall_v": 5.388815826501414e-05,
+        "worst_pair_mv": 0.06734390973790624
+      }
+    ],
+    "production": false,
+    "qualified": false,
+    "retention": "PASS",
+    "spi_pins": {
+      "CS1": {
+        "pin": "PA4",
+        "role": "output",
+        "terminal": "U2.14"
+      },
+      "CS2": {
+        "pin": "PB0",
+        "role": "output",
+        "terminal": "U2.18"
+      },
+      "SCLK": {
+        "pin": "PA5",
+        "role": "output",
+        "terminal": "U2.15"
+      },
+      "SDATA": {
+        "pin": "PA6",
+        "role": "input",
+        "terminal": "U2.16"
+      }
+    },
+    "timing": {
+      "alternative_period_rate_hz": [
+        20017.91791791792,
+        20022.12212212212
+      ],
+      "choices": [
+        {
+          "divider": 2,
+          "min_hold_ns": 21.99790022047685,
+          "min_setup_ns": -125.00209977952315,
+          "ok": false,
+          "sclk_hz": 20000000.0
+        },
+        {
+          "divider": 4,
+          "min_hold_ns": 41.9958004409537,
+          "min_setup_ns": -105.0041995590463,
+          "ok": false,
+          "sclk_hz": 10000000.0
+        },
+        {
+          "divider": 8,
+          "min_hold_ns": 81.9916008819074,
+          "min_setup_ns": -65.0083991180926,
+          "ok": false,
+          "sclk_hz": 5000000.0
+        },
+        {
+          "divider": 16,
+          "min_hold_ns": 161.9832017638148,
+          "min_setup_ns": 14.983201763814805,
+          "ok": true,
+          "sclk_hz": 2500000.0
+        },
+        {
+          "divider": 32,
+          "min_hold_ns": 321.9664035276296,
+          "min_setup_ns": 174.9664035276296,
+          "ok": true,
+          "sclk_hz": 1250000.0
+        },
+        {
+          "divider": 64,
+          "min_hold_ns": 641.9328070552592,
+          "min_setup_ns": 494.9328070552592,
+          "ok": false,
+          "sclk_hz": 625000.0
+        },
+        {
+          "divider": 128,
+          "min_hold_ns": 1281.8656141105184,
+          "min_setup_ns": 1134.8656141105184,
+          "ok": false,
+          "sclk_hz": 312500.0
+        },
+        {
+          "divider": 256,
+          "min_hold_ns": 2561.731228221037,
+          "min_setup_ns": 2414.731228221037,
+          "ok": false,
+          "sclk_hz": 156250.0
+        }
+      ],
+      "config": {
+        "clock_idle": "high",
+        "cpha": 1,
+        "cpol": 1,
+        "data_positions": [
+          12,
+          1
+        ],
+        "discard": [
+          1,
+          2,
+          3,
+          16
+        ],
+        "first_fall_fraction": 0.5,
+        "gpio_selects": true,
+        "isolated_selects": true,
+        "ordering": "MSB first",
+        "sample_edge": "rising",
+        "valid_rises": [
+          4,
+          15
+        ]
+      },
+      "controller": "SPI1",
+      "corners": [
+        {
+          "first_fall_ns": 200.02100220523155,
+          "last_fall_ns": 6200.651068362178,
+          "low_fraction": 0.4,
+          "margins_ns": {
+            "acquire": 357.10501102615774,
+            "convert": 1376.5460573360206,
+            "cs_gap": 18589.32792943259,
+            "cs_to_fall": 145.02100220523155,
+            "cycle_at_most": 6299.957995589537,
+            "guard_from_cs_high": 18529.32792943259,
+            "master_hold": 242.02520264627785,
+            "master_setup": 15.01680176418526,
+            "next_cs_from_end": 18729.34893163782
+          },
+          "nominal_margin_ok": true,
+          "observed_startup": false,
+          "sample_ns": 1000.1050110261577,
+          "sclk_hz": 2499737.5,
+          "slot_ns": 25000.0,
+          "unused_last_rise_ns": 6360.667870126364,
+          "valid_sample_last_ns": 5960.6258657159005
+        },
+        {
+          "first_fall_ns": 200.02100220523155,
+          "last_fall_ns": 6200.651068362178,
+          "low_fraction": 0.5,
+          "margins_ns": {
+            "acquire": 357.10501102615774,
+            "convert": 1376.5460573360206,
+            "cs_gap": 18589.32792943259,
+            "cs_to_fall": 145.02100220523155,
+            "cycle_at_most": 6299.957995589537,
+            "guard_from_cs_high": 18529.32792943259,
+            "master_hold": 202.02100220523155,
+            "master_setup": 55.021002205231554,
+            "next_cs_from_end": 18729.34893163782
+          },
+          "nominal_margin_ok": true,
+          "observed_startup": false,
+          "sample_ns": 1000.1050110261577,
+          "sclk_hz": 2499737.5,
+          "slot_ns": 25000.0,
+          "unused_last_rise_ns": 6400.67207056741,
+          "valid_sample_last_ns": 6000.630066156947
+        },
+        {
+          "first_fall_ns": 200.02100220523155,
+          "last_fall_ns": 6200.651068362178,
+          "low_fraction": 0.6,
+          "margins_ns": {
+            "acquire": 357.10501102615774,
+            "convert": 1376.5460573360206,
+            "cs_gap": 18589.32792943259,
+            "cs_to_fall": 145.02100220523155,
+            "cycle_at_most": 6299.957995589537,
+            "guard_from_cs_high": 18529.32792943259,
+            "master_hold": 162.01680176418526,
+            "master_setup": 95.02520264627785,
+            "next_cs_from_end": 18729.34893163782
+          },
+          "nominal_margin_ok": true,
+          "observed_startup": false,
+          "sample_ns": 1000.1050110261577,
+          "sclk_hz": 2499737.5,
+          "slot_ns": 25000.0,
+          "unused_last_rise_ns": 6440.676271008456,
+          "valid_sample_last_ns": 6040.634266597993
+        },
+        {
+          "first_fall_ns": 200.0,
+          "last_fall_ns": 6200.0,
+          "low_fraction": 0.4,
+          "margins_ns": {
+            "acquire": 357.0,
+            "convert": 1376.0,
+            "cs_gap": 18590.0,
+            "cs_to_fall": 145.0,
+            "cycle_at_most": 6300.0,
+            "guard_from_cs_high": 18530.0,
+            "master_hold": 242.0,
+            "master_setup": 15.0,
+            "next_cs_from_end": 18730.0
+          },
+          "nominal_margin_ok": true,
+          "observed_startup": false,
+          "sample_ns": 1000.0,
+          "sclk_hz": 2500000.0,
+          "slot_ns": 25000.0,
+          "unused_last_rise_ns": 6360.0,
+          "valid_sample_last_ns": 5960.0
+        },
+        {
+          "first_fall_ns": 200.0,
+          "last_fall_ns": 6200.0,
+          "low_fraction": 0.5,
+          "margins_ns": {
+            "acquire": 357.0,
+            "convert": 1376.0,
+            "cs_gap": 18590.0,
+            "cs_to_fall": 145.0,
+            "cycle_at_most": 6300.0,
+            "guard_from_cs_high": 18530.0,
+            "master_hold": 202.0,
+            "master_setup": 55.0,
+            "next_cs_from_end": 18730.0
+          },
+          "nominal_margin_ok": true,
+          "observed_startup": false,
+          "sample_ns": 1000.0,
+          "sclk_hz": 2500000.0,
+          "slot_ns": 25000.0,
+          "unused_last_rise_ns": 6400.0,
+          "valid_sample_last_ns": 6000.0
+        },
+        {
+          "first_fall_ns": 200.0,
+          "last_fall_ns": 6200.0,
+          "low_fraction": 0.6,
+          "margins_ns": {
+            "acquire": 357.0,
+            "convert": 1376.0,
+            "cs_gap": 18590.0,
+            "cs_to_fall": 145.0,
+            "cycle_at_most": 6300.0,
+            "guard_from_cs_high": 18530.0,
+            "master_hold": 162.0,
+            "master_setup": 95.0,
+            "next_cs_from_end": 18730.0
+          },
+          "nominal_margin_ok": true,
+          "observed_startup": false,
+          "sample_ns": 1000.0,
+          "sclk_hz": 2500000.0,
+          "slot_ns": 25000.0,
+          "unused_last_rise_ns": 6440.0,
+          "valid_sample_last_ns": 6040.0
+        },
+        {
+          "first_fall_ns": 199.9790022047685,
+          "last_fall_ns": 6199.349068347823,
+          "low_fraction": 0.4,
+          "margins_ns": {
+            "acquire": 356.89501102384247,
+            "convert": 1375.454057323981,
+            "cs_gap": 18590.67192944741,
+            "cs_to_fall": 144.9790022047685,
+            "cycle_at_most": 6300.041995590463,
+            "guard_from_cs_high": 18530.67192944741,
+            "master_hold": 241.9748026457222,
+            "master_setup": 14.983201763814805,
+            "next_cs_from_end": 18730.650931652177
+          },
+          "nominal_margin_ok": true,
+          "observed_startup": false,
+          "sample_ns": 999.8950110238425,
+          "sclk_hz": 2500262.5,
+          "slot_ns": 25000.0,
+          "unused_last_rise_ns": 6359.332270111638,
+          "valid_sample_last_ns": 5959.374265702101
+        },
+        {
+          "first_fall_ns": 199.9790022047685,
+          "last_fall_ns": 6199.349068347823,
+          "low_fraction": 0.5,
+          "margins_ns": {
+            "acquire": 356.89501102384247,
+            "convert": 1375.454057323981,
+            "cs_gap": 18590.67192944741,
+            "cs_to_fall": 144.9790022047685,
+            "cycle_at_most": 6300.041995590463,
+            "guard_from_cs_high": 18530.67192944741,
+            "master_hold": 201.9790022047685,
+            "master_setup": 54.979002204768506,
+            "next_cs_from_end": 18730.650931652177
+          },
+          "nominal_margin_ok": true,
+          "observed_startup": false,
+          "sample_ns": 999.8950110238425,
+          "sclk_hz": 2500262.5,
+          "slot_ns": 25000.0,
+          "unused_last_rise_ns": 6399.328070552591,
+          "valid_sample_last_ns": 5999.370066143055
+        },
+        {
+          "first_fall_ns": 199.9790022047685,
+          "last_fall_ns": 6199.349068347823,
+          "low_fraction": 0.6,
+          "margins_ns": {
+            "acquire": 356.89501102384247,
+            "convert": 1375.454057323981,
+            "cs_gap": 18590.67192944741,
+            "cs_to_fall": 144.9790022047685,
+            "cycle_at_most": 6300.041995590463,
+            "guard_from_cs_high": 18530.67192944741,
+            "master_hold": 161.9832017638148,
+            "master_setup": 94.9748026457222,
+            "next_cs_from_end": 18730.650931652177
+          },
+          "nominal_margin_ok": true,
+          "observed_startup": false,
+          "sample_ns": 999.8950110238425,
+          "sclk_hz": 2500262.5,
+          "slot_ns": 25000.0,
+          "unused_last_rise_ns": 6439.323870993545,
+          "valid_sample_last_ns": 6039.3658665840085
+        }
+      ],
+      "divider": 16,
+      "edge_test_ns": 5,
+      "host_30pf_max_ns": 8,
+      "host_leakage_guaranteed": false,
+      "limitations": [
+        "clock duty at selected divider unverified",
+        "No PLL jitter, trace delay or receiver shift",
+        "Final rise samples a released line. Conversion result excludes it.",
+        "Rate range assumes a clocked trigger. Initialization, timing, startup bus ownership and unpowered pins unresolved."
+      ],
+      "master_pin_timing_verified": false,
+      "nearest_at_least_count": 999,
+      "nominal_count": 1000.0,
+      "nominal_period_rate_hz": [
+        19997.9,
+        20002.1
+      ],
+      "pclk_hz": 40000000.0,
+      "sclk_headroom_to_30pf_assuming_10pf_each": 10,
+      "sclk_hz": 2500000.0,
+      "sdo_headroom_to_50pf_assuming_5pf_host_10pf_inactive": 35,
+      "tolerance_ppm": 105
+    }
+  }
+}
