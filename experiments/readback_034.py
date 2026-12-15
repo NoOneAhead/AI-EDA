@@ -17,14 +17,26 @@ from gerbonara.apertures import CircleAperture, RectangleAperture, ExcellonTool
 from gerbonara.graphic_objects import Line, Flash
 import shapely as sh
 
-DRILL = "PTH_L1-L4.drl"
-COPPER = range(1, 5)
-OUTER = (1, 4)
-EXPECTED = (
-    {"BOM.csv", "placement.csv", "Outline.gbr", "process.json", DRILL}
-    | {f"L{i}.gbr" for i in COPPER}
-    | {f"{k}{i}.gbr" for k in ("Mask", "Paste") for i in OUTER}
-)
+
+def stack_info(copper):
+    n = len(copper)
+    check(n in (2, 4), "E_STACK")
+    drill = f"PTH_L1-L{n}.drl"
+    required = (
+        {
+            "BOM.csv",
+            "placement.csv",
+            "Outline.gbr",
+            "process.json",
+            "manifest.json",
+            drill,
+        }
+        | {f"L{i}.gbr" for i in range(1, n + 1)}
+        | {f"{k}{i}.gbr" for k in ("Mask", "Paste") for i in (1, n)}
+    )
+    return n, drill, required
+
+
 POLICY = dict(
     tip_um=250, position_um=60, keepout_radius_um=750, min_pitch_um=1500, edge_um=1500
 )
@@ -93,7 +105,8 @@ def parameters(design):
 
 
 def inventory(files, b, q):
-    check(set(files) == EXPECTED | {"manifest.json"}, "E_FILES", set(files) ^ EXPECTED)
+    n, _, required = stack_info(b["copper"])
+    check(set(files) == required, "E_FILES", set(files) ^ required)
     check(digests(files) == read(files["manifest.json"]), "E_HASH")
     bom = csv_map(files["BOM.csv"], ["ref", "part"])
     pos = csv_map(
@@ -119,11 +132,12 @@ def inventory(files, b, q):
             "E_PNP",
             ref,
         )
-        order[ref] = (int(x), int(y), 1 if face == "T" else 4, int(rot))
+        order[ref] = (int(x), int(y), 1 if face == "T" else n, int(rot))
     return order
 
 
 def stack(files, board, lib):
+    n, _, _ = stack_info(board["copper"])
     spec = read(files["process.json"])
     check(
         spec["process"] == board["process"] == "ML23" and spec["policy"] == lib["ML23"],
@@ -136,22 +150,26 @@ def stack(files, board, lib):
     )
     check(
         spec["sequence"]
-        == "inner layers / lamination / mechanical / plating / tent / ENIG"
+        == (
+            "inner layers / lamination / mechanical / plating / tent / ENIG"
+            if n == 4
+            else "double-sided core / mechanical / plating / etch / tent / ENIG"
+        )
         and spec["mechanical"] == "tented both sides",
         "E_TENT",
     )
     check(
         spec["copper_um"] == board["copper"]
         and spec["dielectric_um"] == board["dielectric"]
-        and len(board["copper"]) == 4
-        and len(board["dielectric"]) == 3
+        and len(board["copper"]) == n
+        and len(board["dielectric"]) == n - 1
         and min(board["copper"] + board["dielectric"]) > 0,
         "E_STACK",
     )
     check(
         spec["planes"] == board["planes"]
         and not board.get("npth")
-        and set(board["planes"]) <= {"2", "3"},
+        and set(board["planes"]) <= {str(j) for j in range(2, n)},
         "E_PLANES",
     )
     check(set(spec["fixture"]) == set(board["probes"]), "E_PROBES")
@@ -173,7 +191,7 @@ def um(x):
 
 def signals(files, name):
     """Read the supported positive-image, metric Gerber and Excellon subset."""
-    parser = gb.ExcellonFile if name == DRILL else gb.GerberFile
+    parser = gb.ExcellonFile if name.endswith(".drl") else gb.GerberFile
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         records = parser.from_string(files[name].decode("ascii"), filename=name).objects
@@ -192,7 +210,9 @@ def signals(files, name):
             mode, w, h = "rect", um(tool.w), um(tool.h)
         else:
             check(
-                isinstance(tool, ExcellonTool if name == DRILL else CircleAperture),
+                isinstance(
+                    tool, ExcellonTool if name.endswith(".drl") else CircleAperture
+                ),
                 "E_TOOL",
                 name,
             )
@@ -246,7 +266,8 @@ def holes(files, spec, b):
     p = spec["policy"]
     depth = sum(spec["copper_um"] + spec["dielectric_um"])
     actual = {}
-    for dark, mode, w, h, pt, z in signals(files, DRILL):
+    n, drill, _ = stack_info(b["copper"])
+    for dark, mode, w, h, pt, z in signals(files, drill):
         check(
             dark and mode == "round" and w == h and z is None and pt not in actual,
             "E_DRILL_DUP",
@@ -259,10 +280,10 @@ def holes(files, spec, b):
         at = tuple(v["at"])
         check(at not in by_at and actual.get(at) == v["tool"], "E_DRILL_BIND", at)
         check(
-            entry["file"] == DRILL
+            entry["file"] == drill
             and entry["operation"] == "finished_core_mechanical"
             and v["drill"] == "through"
-            and [v["first"], v["last"]] == [1, 4]
+            and [v["first"], v["last"]] == [1, n]
             and not v["backdrill"]
             and not v["nfp"],
             "E_SPAN",
@@ -319,7 +340,7 @@ def holes(files, spec, b):
 
 def pose(site, x=0, y=0, w=0, h=0):
     cx, cy, layer, rot = site
-    if layer == 4:
+    if layer != 1:
         x = -x
     for _ in range(rot // 90):
         x, y, w, h = -y, x, h, w
@@ -421,6 +442,7 @@ def fixture(spec):
 
 
 def copper(files, b, spec, pads, vias, edge):
+    copper_layers = range(1, len(b["copper"]) + 1)
     plane = b["planes"]
     w, h = b["size"]
     all_holes = sh.union_all([disc(pt, v["tool"] / 2) for pt, v in vias.items()])
@@ -430,7 +452,7 @@ def copper(files, b, spec, pads, vias, edge):
     ns = 0
     primitive_count = 0
     trace_length = 0
-    for layer in COPPER:
+    for layer in copper_layers:
         cmds = list(signals(files, f"L{layer}.gbr"))
         primitive_count += len(cmds)
         expected = Counter(
@@ -507,14 +529,14 @@ def copper(files, b, spec, pads, vias, edge):
     for at, v in vias.items():
         x, y = at
         radius = (v["land"] + v["tool"]) / 4
-        for layer in COPPER:
+        for layer in copper_layers:
             ids = {
                 hit(layer, (x + dx, y + dy))
                 for dx, dy in [(radius, 0), (-radius, 0), (0, radius), (0, -radius)]
             }
             check(len(ids) == 1, "E_BROKEN_RING", at)
             lands[at, layer] = ids.pop()
-        chain = [lands[at, lvl] for lvl in COPPER]
+        chain = [lands[at, lvl] for lvl in copper_layers]
         for a, z in itertools.pairwise(chain):
             graph[a].add(z)
             graph[z].add(a)
@@ -568,7 +590,7 @@ def copper(files, b, spec, pads, vias, edge):
         return root_to_net[roots[node]]
 
     gap = math.inf
-    for layer in COPPER:
+    for layer in copper_layers:
         plane_net = plane.get(str(layer))
         if plane_net:
             check(label(layer, (301, 301)) == plane_net, "E_PLANE_NET", layer)
@@ -613,7 +635,7 @@ def assembly(files, spec, pads, bodies, vias, index, labels, roots):
     paste_gap = []
     count = 0
     registration = policy["registration"]
-    for layer in OUTER:
+    for layer in (1, len(spec["copper_um"])):
         expected = Counter()
         stencil = Counter()
         for terminal, (lvl, at, w, h, m, windows, net) in pads.items():
@@ -711,7 +733,7 @@ def test_access(spec, pads, bodies, vias, edge, b, rails, headers, jig):
     for net, (at, layer) in f.items():
         p = sh.Point(at)
         check(
-            layer in OUTER
+            layer in (1, len(spec["copper_um"]))
             and cfg["face"] in ("both", "top" if layer == 1 else "bottom"),
             "E_PROBE_FACE",
             net,
@@ -811,7 +833,7 @@ def inspect(files, design, lib, books):
 def resources():
     lib = reference("library/hdi/parts23.json")
     books = {}
-    for name in ("usb_parts", "can485"):
+    for name in ("usb_parts", "can485", "analog"):
         for pn, d in reference(f"library/{name}/parts.json")["parts"].items():
             check(pn not in books or books[pn] == d, "E_RECORD_CONFLICT", pn)
             books[pn] = d
@@ -850,6 +872,63 @@ def inject(files, req):
             obj = obj[key]
         obj[field[-1]] = val
         yield name, rule, mutant("process.json", encode(spec)), req
+    layers, drill, _ = stack_info(parameters(req)[0]["copper"])
+    if layers == 2:
+        for label, rule, key, changed in [
+            (
+                "four_layer_method",
+                "E_TENT",
+                "sequence",
+                "inner layers / lamination / mechanical / plating / tent / ENIG",
+            ),
+            ("phantom_plane", "E_PLANES", "planes", {"2": "plane"}),
+            ("phantom_dielectric", "E_STACK", "dielectric_um", [100, 1330, 100]),
+        ]:
+            tech = read(files["process.json"])
+            tech[key] = changed
+            yield label, rule, mutant("process.json", encode(tech)), req
+        tech = read(files["process.json"])
+        tech["drill_table"][0]["hole"]["last"] = 4
+        yield "through_wrong_end", "E_SPAN", mutant("process.json", encode(tech)), req
+        if b"D01*" in files["L2.gbr"]:
+            yield (
+                "bottom_open",
+                "E_OPEN",
+                mutant("L2.gbr", files["L2.gbr"].replace(b"D01*", b"D02*")),
+                req,
+            )
+        tech = read(files["process.json"])
+        if tech["fixture"]:
+            selected, (pt, face) = max(
+                tech["fixture"].items(), key=lambda item: item[1][1]
+            )
+            tech["fixture"][selected][1] = 3 - face
+            yield (
+                "probe_wrong_face",
+                "E_COPPER_FLASH",
+                mutant("process.json", encode(tech)),
+                req,
+            )
+            mask = f"Mask{face}.gbr"
+            yield (
+                "probe_mask_aperture",
+                "E_MASK",
+                mutant(mask, files[mask].replace(b"C,0.560*", b"C,0.490*")),
+                req,
+            )
+            paste = f"Paste{face}.gbr"
+            # Select a fresh aperture so the injected window is a real flash,
+            # even when the back of the board has no assembled components.
+            ap = next(
+                i for i in range(10, 1000) if f"%ADD{i}".encode() not in files[paste]
+            )
+            flash = f"%ADD{ap}C,0.500*%\nD{ap}*\nX{pt[0] * 1000}Y{pt[1] * 1000}D03*\nM02*".encode()
+            yield (
+                "probe_pasted",
+                "E_PASTE",
+                mutant(paste, files[paste].replace(b"M02*", flash)),
+                req,
+            )
     for name, rule, path, a, z in [
         ("bom_header", "E_CSV_HEADER", "BOM.csv", b"ref,part", b"ref,house_code"),
         ("placement_unit", "E_CSV_HEADER", "placement.csv", b"x_um", b"x_mm"),
@@ -857,7 +936,7 @@ def inject(files, req):
         ("mask_removed", "E_MASK", "Mask1.gbr", b"D03*", b"D02*"),
         ("paste_removed", "E_PASTE", "Paste1.gbr", b"D03*", b"D02*"),
         ("inch_artwork", "E_UNIT", "L1.gbr", b"%MOMM*%", b"%MOIN*%"),
-        ("drill_diameter", "E_DRILL_BIND", DRILL, b"C0.340", b"C0.350"),
+        ("drill_diameter", "E_DRILL_BIND", drill, b"C0.340", b"C0.350"),
     ]:
         yield name, rule, mutant(path, files[path].replace(a, z, 1)), req
     b, q = parameters(req)
@@ -957,7 +1036,9 @@ def old_reader_comparison(files, req, raw, lib, folder):
         with tempfile.TemporaryDirectory(dir=folder) as tmp:
             target = Path(tmp)
             # Only previously validated flat file names may be written here.
-            check(set(bundle) == EXPECTED | {"manifest.json"}, "E_FILES")
+            check(
+                set(bundle) == stack_info(parameters(model)[0]["copper"])[2], "E_FILES"
+            )
             for key, body in bundle.items():
                 (target / key).write_bytes(body)
             try:
@@ -1003,7 +1084,7 @@ def audit(cam, design, faults=False, schematic=None, compare_old=None):
         reader=gb.__version__,
         geometry=sh.__version__,
         limits=[
-            "ML23 four-layer rectangular outline, through-plated drills, no backdrill or NPTH",
+            "ML23 two or four layer rectangular outline, through-plated drills, no backdrill or NPTH",
             "Plating and finish declared; Excellon lacks plated status. No stencil thickness, legend, fixture or mechanical signoff.",
             "Post-drill topology uses inscribed circular arcs at 96 segments per quadrant. Centerline radii used for clearances.",
         ],

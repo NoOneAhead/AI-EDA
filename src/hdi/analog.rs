@@ -1,0 +1,381 @@
+//! Two-channel, time-interleaved acquisition using explicit RC selection,
+//! external SPI scheduling and source-bound assembly geometry.
+use super::*;
+use assembly::{
+    Assembly, Assignment, Book, mapped_parts, number, pins, port, simplify, text, verify_ports,
+};
+mod electrical;
+mod physical;
+#[cfg(test)]
+mod tests;
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Request {
+    op: String,
+    size_um: Pt,
+    layers: usize,
+    supply_v: f64,
+    input_tolerance: f64,
+    channels: usize,
+    input_v: [f64; 2],
+    source_ohm: f64,
+    min_bits: usize,
+    rate_hz: f64,
+    logic_v: f64,
+    pass_hz: f64,
+    max_loss_db: f64,
+    stop_hz: f64,
+    min_stop_db: f64,
+    max_dc_fraction: f64,
+    ambient_c: Option<[f64; 2]>,
+    sclk_hz: Option<f64>,
+    solver: Option<String>,
+    stage: Option<String>,
+    #[serde(default)]
+    detail: bool,
+}
+
+fn topology(book: &Book, review: &Value) -> Res<Assembly> {
+    let mut a = Assembly::default();
+    let cfg = &book.interfaces;
+    let header = text(&cfg["headers"], "two")?;
+    let ref_cfg = &cfg["reference"];
+    let buf = &cfg["buffer"];
+    let adc = &cfg["adc"];
+    let aa = &review["filter"]["selected"];
+    port(
+        &mut a,
+        book,
+        "JPWR",
+        header,
+        &[("VIN", "source"), ("GND", "source")],
+    )?;
+    port(
+        &mut a,
+        book,
+        "JSPI",
+        text(&cfg["headers"], "six")?,
+        &[
+            ("GND", "passive"),
+            ("SCLK", "output"),
+            ("SDATA", "input"),
+            ("CS1", "output"),
+            ("CS2", "output"),
+            ("VREF", "passive"),
+        ],
+    )?;
+    a.add(
+        book,
+        "UR",
+        text(ref_cfg, "mpn")?,
+        Assignment::ordered(&["GND", "GND", "VIN", "VIN", "VREF", "VREF"]),
+    )?;
+    a.add(
+        book,
+        "UB",
+        text(buf, "mpn")?,
+        Assignment::ordered(&["ADC1", "ADC1", "F1", "GND", "F2", "ADC2", "ADC2", "VREF"]),
+    )?;
+    for (id, mpn, power) in [
+        ("CI", text(ref_cfg, "input_bypass_mpn")?, "VIN"),
+        ("CO", text(ref_cfg, "output_bypass_mpn")?, "VREF"),
+        ("CB", text(buf, "bypass_mpn")?, "VREF"),
+    ] {
+        a.add(book, id, mpn, Assignment::ordered(&[power, "GND"]))?;
+    }
+    for n in 1..=2 {
+        let raw = format!("IN{n}");
+        let filter = format!("F{n}");
+        let out = format!("ADC{n}");
+        let cs = format!("CS{n}");
+        port(
+            &mut a,
+            book,
+            &format!("J{n}"),
+            header,
+            &[(&raw, "output"), ("GND", "passive")],
+        )?;
+        for (prefix, mpn, pair) in [
+            ("R", text(aa, "resistor")?, [raw.as_str(), filter.as_str()]),
+            ("C", text(aa, "capacitor")?, [filter.as_str(), "GND"]),
+            (
+                "RP",
+                text(&cfg["spi"], "pullup_mpn")?,
+                ["VREF", cs.as_str()],
+            ),
+            ("CD", text(adc, "bypass_mpn")?, ["VREF", "GND"]),
+        ] {
+            a.add(
+                book,
+                &format!("{prefix}{n}"),
+                mpn,
+                Assignment::ordered(&pair),
+            )?;
+        }
+        a.add(
+            book,
+            &format!("U{n}"),
+            text(adc, "mpn")?,
+            pins(
+                adc,
+                &[
+                    ("vdd", "VREF"),
+                    ("sdata", "SDATA"),
+                    ("cs_n", &cs),
+                    ("sclk", "SCLK"),
+                    ("gnd", "GND"),
+                    ("vin", &out),
+                ],
+            )?,
+        )?;
+    }
+    for k in a.bom.values().collect::<Set<_>>() {
+        let record = book.get(k)?;
+        record
+            .screen(150, 80, 250)
+            .map_err(|e| format!("{e} {k}"))?;
+        if let Some(rated) = record.limits["rated_v"].as_f64() {
+            require(
+                review["supply_v"][1].as_f64().is_some_and(|v| v <= rated),
+                "part voltage",
+            )?;
+        }
+    }
+    Ok(a)
+}
+
+fn verify(b: &Board, a: &Assembly) -> Res<()> {
+    verify_ports(b, a)?;
+    require(
+        b.n() == 2 && b.d.planes.is_empty() && a.nc.len() == 4,
+        "dual ADC assembly",
+    )?;
+    for (id, net, role) in [
+        ("JPWR.1", "VIN", "source"),
+        ("JPWR.2", "GND", "source"),
+        ("UR.6", "VREF", "source"),
+        ("UR.5", "VREF", "input"),
+        ("JSPI.3", "SDATA", "input"),
+        ("JSPI.2", "SCLK", "output"),
+        ("JSPI.6", "VREF", "passive"),
+        ("U1.2", "SDATA", "signal"),
+        ("U2.2", "SDATA", "signal"),
+        ("U1.3", "CS1", "input"),
+        ("U2.3", "CS2", "input"),
+        ("U1.8", "ADC1", "input"),
+        ("U2.8", "ADC2", "input"),
+        ("UB.1", "ADC1", "output"),
+        ("UB.7", "ADC2", "output"),
+    ] {
+        require(
+            b.pins
+                .iter()
+                .any(|p| p.id == id && p.net == net && p.role == role),
+            &format!("ADC port {id}"),
+        )?;
+    }
+    Ok(())
+}
+
+// Restrict only functional regions and relative distances. No seed placement,
+// hand-routed path, pin nudging or prescribed component centre is supplied.
+fn placement(a: &Assembly, r: &Request, vertical: bool, separate: bool) -> Value {
+    let Pt(w, h) = r.size_um;
+    let (input, output, power) = if vertical {
+        ("top", "bottom", "left")
+    } else {
+        ("left", "right", "top")
+    };
+    let opts = |edge: &str| {
+        let inset = ((if edge == "top" || edge == "bottom" {
+            h
+        } else {
+            w
+        }) / 8)
+            .clamp(4200, 5400);
+        let rot = if edge == "top" || edge == "bottom" {
+            0
+        } else {
+            90
+        };
+        json!([[edge, inset, rot], [edge, inset, rot + 180]])
+    };
+    let mut area = json!({});
+    let mut near = vec![
+        json!(["CI.1", "UR.4", 5000]),
+        json!(["CO.1", "UR.6", 5000]),
+        json!(["CB.1", "UB.8", 5000]),
+    ];
+    let mut attract = vec![json!(["UR", "JPWR", 12]), json!(["UR", "UB", 5])];
+    for i in 0..2 {
+        let n = i + 1;
+        let region = if vertical {
+            json!([[w * i / 2, 0], [w * n / 2, h]])
+        } else {
+            json!([[0, h * i / 2], [w, h * n / 2]])
+        };
+        area[format!("J{n}")] = region.clone();
+        if separate {
+            for prefix in ["R", "C", "U", "CD", "RP"] {
+                area[format!("{prefix}{n}")] = region.clone();
+            }
+        }
+        near.push(json!([format!("CD{n}.1"), format!("U{n}.1"), 5000]));
+        near.push(json!([
+            format!("C{n}.1"),
+            if n == 1 { "UB.3" } else { "UB.5" },
+            7800
+        ]));
+        attract.push(json!([format!("R{n}"), format!("C{n}"), 15]));
+        attract.push(json!([format!("RP{n}"), format!("U{n}"), 5]));
+        attract.push(json!([format!("U{n}"), "UB", 8]));
+    }
+    json!({"op":"arrange","board":{"size":r.size_um,"process":"ML23","grid":100,"line":150,"gap":150,
+        "through_um":[340,300,600],"min_finished_um":250,"copper":[35,35],"dielectric":[1530],
+        "planes":{},"ground":"GND","strategy":"center","budget":30000,"parts":a.parts,
+        "rules":{"window":area,"attract":attract}},
+        "placement":{"step":300,"beam":4,"budget":1200000,
+            "edge":{"JPWR":opts(power),"J1":opts(input),"J2":opts(input),"JSPI":opts(output)},"near":near}})
+}
+
+fn solve(plan: &Value, stage: &str, solver: &str, lib: &Value, a: &Assembly) -> V {
+    let placed = arrange::arrange(plan)?;
+    let b = Board::compile(parse(&placed["board"])?, lib)?;
+    verify(&b, a)?;
+    if stage == "place" {
+        return Ok(json!({"ok":true,"placement":placed,"board":placed["board"]}));
+    }
+    let candidate = route::execute(
+        &json!({"op":"solve","solver":solver,"detail":true,"board_limit":350000}),
+        b,
+        lib,
+        None,
+    )?;
+    let expanded = candidate["expanded"].clone();
+    let (s, cleanup) = simplify(candidate, lib)?;
+    let mut result = json!({"ok":false,"open":s["open"],"connected":s["connected"],"placement":placed,"cleanup":cleanup,
+        "board":s["board"],"routes":s["routes"],"failure":s["failure"],"expanded":expanded});
+    if s["ok"] == true {
+        let mut access = dft::run(
+            &json!({"op":"power_access","board":s["board"],"routes":s["routes"],
+            "repair":true,"detail":true}),
+            None,
+        )?;
+        result["board"] = access["board"].take();
+        result["routes"] = access["routes"].take();
+        result["ok"] = access["ok"].clone();
+        result["dft"] = access;
+    }
+    Ok(result)
+}
+
+pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
+    let r: Request = parse(q)?;
+    let stage = r.stage.as_deref().unwrap_or("route");
+    let solver = r.solver.as_deref().unwrap_or("quality");
+    let Pt(w, h) = r.size_um;
+    require(
+        r.op == "analog_capture"
+            && r.layers == 2
+            && (12000..=200000).contains(&w)
+            && (12000..=200000).contains(&h)
+            && matches!(stage, "route" | "place" | "netlist")
+            && matches!(solver, "quality" | "guided")
+            && (out.is_none() || stage == "route"),
+        "analog stage, size or layers",
+    )?;
+    let book = Book::read("analog", "AnalogParts/1")?;
+    let lib = library()?;
+    let review = electrical::screen(&r, &book)?;
+    let mut a = topology(&book, &review)?;
+    a.parts = mapped_parts(&a, &lib)?;
+    let mut answer = json!({"ok":stage=="netlist","status":if stage=="netlist"{"netlist"}else{"no_candidate"},
+         "parts":a.parts.len(),"nets":a.nets.len(),"filter":review["filter"]["selected"],"dc":review["dc"],
+         "rate_hz":r.rate_hz,"stage":stage,"qualified":false,"measured":false,"acceptance":"unknown",
+         "limits":"Conditional model. Shared tri-state SDATA requires external scheduling. No guarantee for loading, kickback or 3.3 V offset."});
+    if r.detail {
+        answer["schematic"] = json!({"nets":a.nets,"nc":a.nc,"bom":a.bom});
+        answer["electrical"] = review.clone();
+    }
+    if stage == "netlist" {
+        if r.detail {
+            answer["request"] = placement(&a, &r, false, true);
+        }
+        return Ok(answer);
+    }
+    let mut logs = vec![];
+    let mut best = None;
+    let mut count = 0;
+    for (vertical, separate) in [(false, true), (false, false), (true, true), (true, false)] {
+        let plan = placement(&a, &r, vertical, separate);
+        let mut row = json!({"vertical":vertical,"separate":separate});
+        match solve(&plan, stage, solver, &lib, &a) {
+            Err(e) => row["error"] = json!(e),
+            Ok(candidate) => {
+                for k in ["ok", "open", "connected", "failure", "expanded"] {
+                    row[k] = candidate[k].clone();
+                }
+                row["missing"] = candidate["dft"]["missing"].clone();
+                let score = candidate["connected"].as_u64().unwrap_or(0);
+                let done = candidate["ok"] == true;
+                if best.is_none() || score > count || done {
+                    best = Some((plan, candidate));
+                    count = score;
+                }
+                if done {
+                    logs.push(row);
+                    break;
+                }
+            }
+        }
+        logs.push(row);
+    }
+    if let Some((plan, solution)) = best {
+        let b = Board::compile(parse(&solution["board"])?, &lib)?;
+        verify(&b, &a)?;
+        answer["ok"] = solution["ok"].clone();
+        answer["key"] = json!(b.key);
+        answer["status"] = json!(if solution["ok"] != true {
+            "partial"
+        } else {
+            "review_required"
+        });
+        if stage == "route" {
+            let runs: Vec<Run> = parse(&solution["routes"])?;
+            let open = b.verify(&runs)?;
+            answer["open"] = json!(open);
+            answer["dft_missing"] = solution["dft"]["missing"].clone();
+            answer["length_um"] = json!(runs.iter().map(Run::length).sum::<i64>());
+            answer["vias"] = json!(runs.iter().map(|x| x.vias.len()).sum::<usize>());
+            if answer["ok"] == true {
+                require(open.is_empty(), "analog cold opens")?;
+                answer["physical"] = physical::audit(&b, &runs, &review, r.detail)?;
+                answer["geometry_ok"] = json!(true);
+                answer["status"] = json!(if answer["physical"]["all_screens_met"] == true {
+                    "review_required"
+                } else {
+                    "geometry_only_screen_failed"
+                });
+                answer["ok"] = answer["physical"]["all_screens_met"].clone();
+                if let Some(path) = out
+                    && answer["ok"] == true
+                {
+                    cam::emit(path, &b, &runs)?;
+                    answer["cam"] = json!("geometry_review_only");
+                } else if out.is_some() {
+                    answer["cam"] = json!("blocked");
+                }
+            }
+        }
+        if r.detail {
+            answer["request"] = plan;
+            answer["solution"] = solution;
+        }
+    }
+    answer["attempts"] = json!(logs.len());
+    if r.detail {
+        answer["trials"] = json!(logs);
+    }
+    Ok(answer)
+}

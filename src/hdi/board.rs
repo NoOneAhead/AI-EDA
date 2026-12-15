@@ -259,6 +259,29 @@ pub struct Deck {
     #[serde(default, skip_serializing_if = "rules::Rules::empty")]
     pub rules: rules::Rules,
 }
+impl Deck {
+    // Two outer copper faces on the reviewed mechanical-only ML23 coupon.
+    // No implicit inner reference or default 200 um finished bore.
+    pub(super) fn stack_allowed(&self) -> bool {
+        match self.copper.len() {
+            2 => {
+                self.process == "ML23"
+                    && self.copper == [35, 35]
+                    && self.dielectric == [1530]
+                    && self.through_um == Some([340, 300, 600])
+                    && self
+                        .min_finished_um
+                        .is_some_and(|d| (250..=300).contains(&d))
+                    && self.line >= 150
+                    && self.gap >= 150
+                    && self.planes.is_empty()
+                    && self.coupled.is_empty()
+            }
+            4 | 6 | 8 | 10 | 12 => true,
+            _ => false,
+        }
+    }
+}
 pub struct Board {
     pub d: Deck,
     pub proc: Process,
@@ -276,7 +299,7 @@ impl Board {
         let proc: Process = parse(&lib["entries"][&d.process])?;
         let n = d.copper.len();
         require(
-            matches!(n, 4 | 6 | 8 | 10 | 12)
+            d.stack_allowed()
                 && 2 * proc.buildup < n
                 && d.dielectric.len() == n - 1
                 && d.copper.iter().all(|&x| (9..=105).contains(&x))

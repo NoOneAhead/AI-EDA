@@ -1,0 +1,1467 @@
+{
+  "schema": "AnalogParts/1",
+  "review": "2026-12-15",
+  "axes": "top_view_x_right_y_up",
+  "units": "um",
+  "parts": {
+    "AD7476ABRMZ": {
+      "package": "RM-8",
+      "origin": "center",
+      "npth_um": [],
+      "body_um": [
+        5150,
+        3200
+      ],
+      "body_max_um": [
+        5150,
+        3200
+      ],
+      "body_basis": "maximum",
+      "height_um": 1100,
+      "height_basis": "maximum",
+      "pads_um": [
+        [
+          -2125,
+          975,
+          900,
+          420
+        ],
+        [
+          -2125,
+          325,
+          900,
+          420
+        ],
+        [
+          -2125,
+          -325,
+          900,
+          420
+        ],
+        [
+          -2125,
+          -975,
+          900,
+          420
+        ],
+        [
+          2125,
+          -975,
+          900,
+          420
+        ],
+        [
+          2125,
+          -325,
+          900,
+          420
+        ],
+        [
+          2125,
+          325,
+          900,
+          420
+        ],
+        [
+          2125,
+          975,
+          900,
+          420
+        ]
+      ],
+      "maker": "Analog Devices",
+      "source": "https://www.analog.com/media/en/technical-documentation/data-sheets/AD7476A_7477A_7478A.pdf",
+      "source_sha256": "f7084789e08c0a5a8dd439319087211e679a6240e518fe57225c1a44edb498c9",
+      "locator": "AD7476A Rev G Tables 1 and 4, Fig. 6, pp. 16-21 and 25, RM-8 outline and ordering guide.",
+      "land_source": "https://www.analog.com/media/en/technical-documentation/data-sheets/ada4523-1.pdf#page=26",
+      "land_sha256": "5d6ce46e17233ee7d6c3b17c1d3dfd16bb3a6ec8bd84845a3eeedc7a8a467453",
+      "geometry_scope": "RM-8 engineering selection using ADI ADA4523-1 Fig. 77 land example. Gap 3350, span 5150, pitch 650. Not ADC-specific assembly approval. Body includes leads.",
+      "functions": [
+        "VDD",
+        "SDATA",
+        "CS_N",
+        "NC",
+        "NC",
+        "SCLK",
+        "GND",
+        "VIN"
+      ],
+      "roles": [
+        "power_in",
+        "io",
+        "input",
+        "nc",
+        "nc",
+        "input",
+        "ground_in",
+        "input"
+      ],
+      "parameters": {
+        "bits": 12,
+        "serial": "tristate_output",
+        "reference": "VDD",
+        "track_cap_pf_typ": 20,
+        "hold_cap_pf_typ": 6
+      },
+      "limits": {
+        "voltage_v": [
+          2.35,
+          5.25
+        ],
+        "ambient_c": [
+          -40,
+          85
+        ],
+        "adc_b_grade_tue_lsb": 2,
+        "inl_lsb": 1.5,
+        "offset_lsb": 1.5,
+        "gain_lsb": 1.5,
+        "input_leak_ua": 0.5,
+        "cs_leak_na_typ": 10,
+        "sclk_leak_ua": 0.5,
+        "sdata_off_leak_ua": 1.0,
+        "sdata_off_cap_pf": 5,
+        "vil_max_v_at_3v": 0.4,
+        "vih_min_v_at_3v": 2.4,
+        "voh_below_vdd_at_200ua": 0.2,
+        "vol_max_v_at_200ua": 0.4,
+        "acquisition_max_ns": 250,
+        "duty_pct": [
+          40,
+          60
+        ]
+      },
+      "scope": "B grade. TUE includes component errors. Table 1 conditions include 20 MHz and 1 MSPS. 1.7 mA limit at 2.35-3.6 V active. io maps a tri-state SDATA output, never drive externally. At VDD near 3.3 V t7 floor 9.5 ns. t8 starts at 16th falling edge. tQUIET begins after bus release.",
+      "geometry": "lands(-2125 975 900 420,-2125 325 900 420,-2125 -325 900 420,-2125 -975 900 420,2125 -975 900 420,2125 -325 900 420,2125 325 900 420,2125 975 900 420)",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ]
+    },
+    "REF3433IDBVR": {
+      "package": "DBV0006A",
+      "origin": "center",
+      "npth_um": [],
+      "body_um": [
+        3000,
+        3050
+      ],
+      "body_max_um": [
+        3000,
+        3050
+      ],
+      "body_basis": "maximum",
+      "height_um": 1450,
+      "height_basis": "maximum",
+      "pads_um": [
+        [
+          -1300,
+          950,
+          1100,
+          600
+        ],
+        [
+          -1300,
+          0,
+          1100,
+          600
+        ],
+        [
+          -1300,
+          -950,
+          1100,
+          600
+        ],
+        [
+          1300,
+          -950,
+          1100,
+          600
+        ],
+        [
+          1300,
+          0,
+          1100,
+          600
+        ],
+        [
+          1300,
+          950,
+          1100,
+          600
+        ]
+      ],
+      "maker": "Texas Instruments",
+      "functions": [
+        "GND_F",
+        "GND_S",
+        "EN",
+        "IN",
+        "OUT_S",
+        "OUT_F"
+      ],
+      "roles": [
+        "ground_in",
+        "ground_in",
+        "input",
+        "power_in",
+        "input",
+        "source(3.3V)"
+      ],
+      "mask_clearance_um": 50,
+      "mask_clearance_max_um": 70,
+      "pad_corner_nominal_um": 50,
+      "geometry_scope": "Includes leads. NSMD. R50 nominal corner approximated by rectangular pad.",
+      "source": "https://www.ti.com/lit/ds/symlink/ref34.pdf",
+      "source_sha256": "dae4f764918995a93cba6cf43b8cbd55852d28e9961fd38cdb532fd6f1f619a6",
+      "locator": "SBAS804G pp.4,6-7,19,26-27, DBV0006A and orderable addendum.",
+      "parameters": {
+        "output_v": 3.3,
+        "tie_pins": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            5,
+            6
+          ]
+        ]
+      },
+      "limits": {
+        "voltage_v": [
+          3.8,
+          12
+        ],
+        "ambient_c": [
+          -40,
+          125
+        ],
+        "rated_ma": 10,
+        "initial_pct_25c": 0.05,
+        "drift_box_ppm_per_k": 6,
+        "line_ppm_per_v": 15,
+        "source_ppm_per_ma": 30,
+        "iq_max_ua": 95,
+        "output_cap_uf": [
+          0.1,
+          10
+        ]
+      },
+      "scope": "Full -40 to 125 C box drift, not a local slope. Accuracy and regulation are conditional on test setup. Source 10 mA with 500 mV headroom. Sense nodes must be connected. Startup, load step, effective capacitance and PSRR not qualified.",
+      "geometry": "lands(-1300 950 1100 600,-1300 0 1100 600,-1300 -950 1100 600,1300 -950 1100 600,1300 0 1100 600,1300 950 1100 600)",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ]
+    },
+    "TLV9002IDR": {
+      "maker": "Texas Instruments",
+      "origin": "center",
+      "npth_um": [],
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "body_basis": "maximum",
+      "height_basis": "maximum",
+      "geometry": "lands(-2700 1905 1550 600,-2700 635 1550 600,-2700 -635 1550 600,-2700 -1905 1550 600,2700 -1905 1550 600,2700 -635 1550 600,2700 635 1550 600,2700 1905 1550 600)",
+      "package": "D0008A",
+      "pads_um": [
+        [
+          -2700,
+          1905,
+          1550,
+          600
+        ],
+        [
+          -2700,
+          635,
+          1550,
+          600
+        ],
+        [
+          -2700,
+          -635,
+          1550,
+          600
+        ],
+        [
+          -2700,
+          -1905,
+          1550,
+          600
+        ],
+        [
+          2700,
+          -1905,
+          1550,
+          600
+        ],
+        [
+          2700,
+          -635,
+          1550,
+          600
+        ],
+        [
+          2700,
+          635,
+          1550,
+          600
+        ],
+        [
+          2700,
+          1905,
+          1550,
+          600
+        ]
+      ],
+      "body_um": [
+        6200,
+        5010
+      ],
+      "body_max_um": [
+        6200,
+        5010
+      ],
+      "height_um": 1760,
+      "mask_clearance_um": 50,
+      "mask_clearance_max_um": 70,
+      "pad_corner_nominal_um": 50,
+      "geometry_scope": "Includes leads. Rounded out from .244/.197/.069 in. Excludes mold flash. Land drawing metric nominals, NSMD max .0028 in rounded to 70 um. R50 pad corners approximated by rectangles.",
+      "functions": [
+        "OUTA",
+        "INA_N",
+        "INA_P",
+        "VSS",
+        "INB_P",
+        "INB_N",
+        "OUTB",
+        "VDD"
+      ],
+      "roles": [
+        "output",
+        "input",
+        "input",
+        "ground_in",
+        "input",
+        "input",
+        "output",
+        "power_in"
+      ],
+      "source": "https://www.ti.com/lit/ds/symlink/tlv9002.pdf",
+      "locator": "Rev R, pin diagram, Table 7.10 and pp.17-18. D0008A land example.",
+      "parameters": {
+        "gbw_typ_hz": 1000000,
+        "input_bias_typ_pa": 5
+      },
+      "limits": {
+        "voltage_v": [
+          1.8,
+          5.5
+        ],
+        "ambient_c": [
+          -40,
+          125
+        ],
+        "vos_max_mv_at_5v_midrail": 2,
+        "iq_max_ua_per_channel_at_5v5": 85
+      },
+      "scope": "5 V midrail offset and typical input bias are not limits at 3.3 V over the full input range. IQ at 5.5 V zero output current. Closed-loop stability driving sampled load requires validation."
+    },
+    "TSM-102-01-L-SV": {
+      "maker": "Samtec",
+      "package": "TSM-SV",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "CONTACT1",
+        "CONTACT2"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          1270,
+          -1460,
+          1270,
+          3430
+        ],
+        [
+          -1270,
+          1460,
+          1270,
+          3430
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        5080,
+        2540
+      ],
+      "body_basis": "nominal",
+      "geometry": "lands(1270 -1460 1270 3430,-1270 1460 1270 3430)",
+      "source": "https://www.samtec.com/products/tsm-102-01-l-sv",
+      "locator": "Single-row vertical pin header, no alignment post. TSM -SV footprint Rev D Fig 1. TSM catalog p.1.",
+      "scope": "Pin 1 is the lower right pad. Current applies only to TSM mated with SSW and two contacts powered. No mating or orientation qualification.",
+      "parameters": {
+        "pitch_um": 2540,
+        "post_height_um": 5840
+      },
+      "limits": {
+        "ssw_two_powered_a_per_pin": 4.7
+      },
+      "land_source": "https://suddendocs.samtec.com/prints/tsm-1xx-xx-xx-sv-xx-xxx-xx-footprint.pdf",
+      "land_sha256": "08f330e63e1b1010d066e73572ca7f312a60d78dc7090b6120270c6480227b24",
+      "rating_source": "https://suddendocs.samtec.com/catalog_english/tsm.pdf",
+      "rating_sha256": "ec75fbd6cf5e66615ff46a01bd08ae26d760b4fddbc710e7533ecd5e70aef0cc",
+      "height_um": 8380,
+      "height_basis": "nominal_excludes_standoff"
+    },
+    "TSM-106-01-L-SV": {
+      "maker": "Samtec",
+      "package": "TSM-SV",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "functions": [
+        "CONTACT1",
+        "CONTACT2",
+        "CONTACT3",
+        "CONTACT4",
+        "CONTACT5",
+        "CONTACT6"
+      ],
+      "roles": [
+        "passive",
+        "passive",
+        "passive",
+        "passive",
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          6350,
+          -1460,
+          1270,
+          3430
+        ],
+        [
+          3810,
+          1460,
+          1270,
+          3430
+        ],
+        [
+          1270,
+          -1460,
+          1270,
+          3430
+        ],
+        [
+          -1270,
+          1460,
+          1270,
+          3430
+        ],
+        [
+          -3810,
+          -1460,
+          1270,
+          3430
+        ],
+        [
+          -6350,
+          1460,
+          1270,
+          3430
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        15240,
+        2540
+      ],
+      "body_basis": "nominal",
+      "geometry": "lands(6350 -1460 1270 3430,3810 1460 1270 3430,1270 -1460 1270 3430,-1270 1460 1270 3430,-3810 -1460 1270 3430,-6350 1460 1270 3430)",
+      "source": "https://www.samtec.com/products/tsm-106-01-l-sv",
+      "locator": "Single-row vertical pin header, no alignment post. TSM -SV footprint Rev D Fig 1. TSM catalog p.1.",
+      "scope": "Pin 1 is the lower right pad. Current applies only to TSM mated with SSW and two contacts powered. No mating or orientation qualification.",
+      "parameters": {
+        "pitch_um": 2540,
+        "post_height_um": 5840
+      },
+      "limits": {
+        "ssw_two_powered_a_per_pin": 4.7
+      },
+      "land_source": "https://suddendocs.samtec.com/prints/tsm-1xx-xx-xx-sv-xx-xxx-xx-footprint.pdf",
+      "land_sha256": "08f330e63e1b1010d066e73572ca7f312a60d78dc7090b6120270c6480227b24",
+      "rating_source": "https://suddendocs.samtec.com/catalog_english/tsm.pdf",
+      "rating_sha256": "ec75fbd6cf5e66615ff46a01bd08ae26d760b4fddbc710e7533ecd5e70aef0cc",
+      "height_um": 8380,
+      "height_basis": "nominal_excludes_standoff"
+    },
+    "C0805C104K5RACTU": {
+      "maker": "KEMET",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -1025,
+          0,
+          1150,
+          1450
+        ],
+        [
+          1025,
+          0,
+          1150,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1450
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-1025 0 1150 1450,1025 0 1150 1450)",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C104K5RACTU",
+      "locator": "C1002_X7R commercial 6.3-250 V, Dimensions and Table 3, 0805 density B, columns C/Y/X.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "c_f": 1e-07,
+        "tolerance_pct": 10
+      },
+      "limits": {
+        "rated_v": 50
+      },
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_source": "https://content.kemet.com/datasheets/KEM_C1002_X7R_SMD.pdf#page=12",
+      "height_um": 880,
+      "height_basis": "maximum"
+    },
+    "C2012X7R1E105K125AB": {
+      "maker": "TDK",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -1000,
+          0,
+          900,
+          1200
+        ],
+        [
+          1000,
+          0,
+          900,
+          1200
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1450
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-1000 0 900 1200,1000 0 900 1200)",
+      "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1E105K125AB",
+      "locator": "Dimensions, reflow PA/PB/PC and electrical characteristics. Commercial X7R.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "c_f": 1e-06,
+        "tolerance_pct": 10
+      },
+      "limits": {
+        "rated_v": 25
+      },
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_um": [
+        [
+          900,
+          1200
+        ],
+        [
+          700,
+          900
+        ],
+        [
+          900,
+          1200
+        ]
+      ],
+      "height_um": 1450,
+      "height_basis": "maximum"
+    },
+    "C0805C103J5GACTU": {
+      "maker": "KEMET",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -1025,
+          0,
+          1150,
+          1450
+        ],
+        [
+          1025,
+          0,
+          1150,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1450
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-1025 0 1150 1450,1025 0 1150 1450)",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C103J5GACTU",
+      "locator": "KEMET exact MPN specification, dimensions and electrical characteristics. TCC at 0 VDC, 1 kHz, 1 Vrms. C1003_C0G Table 3 0805 density B lands C/Y/X.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "c_f": 1e-08,
+        "tolerance_pct": 5,
+        "tcr_ppm_per_k": 30,
+        "dielectric": "C0G"
+      },
+      "limits": {
+        "rated_v": 50
+      },
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_source": "https://content.kemet.com/datasheets/kem_c1003_c0g_smd.pdf#page=12",
+      "height_um": 880,
+      "height_basis": "maximum"
+    },
+    "CRCW08054K70FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -975,
+          0,
+          950,
+          1450
+        ],
+        [
+          975,
+          0,
+          950,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1400
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-975 0 950 1450,975 0 950 1450)",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "r_ohm": 4700,
+        "tolerance_pct": 1,
+        "tcr_ppm_per_k": 100
+      },
+      "limits": {
+        "rated_w_70c": 0.125,
+        "rated_v": 150
+      },
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "identity_basis": "manufacturer_order_code",
+      "height_um": 600,
+      "height_basis": "maximum"
+    },
+    "CRCW080539K0FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -975,
+          0,
+          950,
+          1450
+        ],
+        [
+          975,
+          0,
+          950,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1400
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-975 0 950 1450,975 0 950 1450)",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "r_ohm": 39000,
+        "tolerance_pct": 1,
+        "tcr_ppm_per_k": 100
+      },
+      "limits": {
+        "rated_w_70c": 0.125,
+        "rated_v": 150
+      },
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "identity_basis": "manufacturer_order_code",
+      "height_um": 600,
+      "height_basis": "maximum"
+    },
+    "CRCW080543K0FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -975,
+          0,
+          950,
+          1450
+        ],
+        [
+          975,
+          0,
+          950,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1400
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-975 0 950 1450,975 0 950 1450)",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "r_ohm": 43000,
+        "tolerance_pct": 1,
+        "tcr_ppm_per_k": 100
+      },
+      "limits": {
+        "rated_w_70c": 0.125,
+        "rated_v": 150
+      },
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "identity_basis": "manufacturer_order_code",
+      "height_um": 600,
+      "height_basis": "maximum"
+    },
+    "CRCW080547K0FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -975,
+          0,
+          950,
+          1450
+        ],
+        [
+          975,
+          0,
+          950,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1400
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-975 0 950 1450,975 0 950 1450)",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "r_ohm": 47000,
+        "tolerance_pct": 1,
+        "tcr_ppm_per_k": 100
+      },
+      "limits": {
+        "rated_w_70c": 0.125,
+        "rated_v": 150
+      },
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "identity_basis": "manufacturer_order_code",
+      "height_um": 600,
+      "height_basis": "maximum"
+    },
+    "CRCW080551K0FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -975,
+          0,
+          950,
+          1450
+        ],
+        [
+          975,
+          0,
+          950,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1400
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-975 0 950 1450,975 0 950 1450)",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "r_ohm": 51000,
+        "tolerance_pct": 1,
+        "tcr_ppm_per_k": 100
+      },
+      "limits": {
+        "rated_w_70c": 0.125,
+        "rated_v": 150
+      },
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "identity_basis": "manufacturer_order_code",
+      "height_um": 600,
+      "height_basis": "maximum"
+    },
+    "CRCW080556K0FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -975,
+          0,
+          950,
+          1450
+        ],
+        [
+          975,
+          0,
+          950,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1400
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-975 0 950 1450,975 0 950 1450)",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "r_ohm": 56000,
+        "tolerance_pct": 1,
+        "tcr_ppm_per_k": 100
+      },
+      "limits": {
+        "rated_w_70c": 0.125,
+        "rated_v": 150
+      },
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "identity_basis": "manufacturer_order_code",
+      "height_um": 600,
+      "height_basis": "maximum"
+    },
+    "CRCW080562K0FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -975,
+          0,
+          950,
+          1450
+        ],
+        [
+          975,
+          0,
+          950,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1400
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-975 0 950 1450,975 0 950 1450)",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "r_ohm": 62000,
+        "tolerance_pct": 1,
+        "tcr_ppm_per_k": 100
+      },
+      "limits": {
+        "rated_w_70c": 0.125,
+        "rated_v": 150
+      },
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "identity_basis": "manufacturer_order_code",
+      "height_um": 600,
+      "height_basis": "maximum"
+    },
+    "CRCW080568K0FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -975,
+          0,
+          950,
+          1450
+        ],
+        [
+          975,
+          0,
+          950,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1400
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-975 0 950 1450,975 0 950 1450)",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "r_ohm": 68000,
+        "tolerance_pct": 1,
+        "tcr_ppm_per_k": 100
+      },
+      "limits": {
+        "rated_w_70c": 0.125,
+        "rated_v": 150
+      },
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "identity_basis": "manufacturer_order_code",
+      "height_um": 600,
+      "height_basis": "maximum"
+    },
+    "CRCW080575K0FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -975,
+          0,
+          950,
+          1450
+        ],
+        [
+          975,
+          0,
+          950,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1400
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-975 0 950 1450,975 0 950 1450)",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "r_ohm": 75000,
+        "tolerance_pct": 1,
+        "tcr_ppm_per_k": 100
+      },
+      "limits": {
+        "rated_w_70c": 0.125,
+        "rated_v": 150
+      },
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "identity_basis": "manufacturer_order_code",
+      "height_um": 600,
+      "height_basis": "maximum"
+    },
+    "CRCW080582K0FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -975,
+          0,
+          950,
+          1450
+        ],
+        [
+          975,
+          0,
+          950,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1400
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-975 0 950 1450,975 0 950 1450)",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "r_ohm": 82000,
+        "tolerance_pct": 1,
+        "tcr_ppm_per_k": 100
+      },
+      "limits": {
+        "rated_w_70c": 0.125,
+        "rated_v": 150
+      },
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "identity_basis": "manufacturer_order_code",
+      "height_um": 600,
+      "height_basis": "maximum"
+    },
+    "CRCW080591K0FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -975,
+          0,
+          950,
+          1450
+        ],
+        [
+          975,
+          0,
+          950,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1400
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-975 0 950 1450,975 0 950 1450)",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "r_ohm": 91000,
+        "tolerance_pct": 1,
+        "tcr_ppm_per_k": 100
+      },
+      "limits": {
+        "rated_w_70c": 0.125,
+        "rated_v": 150
+      },
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "identity_basis": "manufacturer_order_code",
+      "height_um": 600,
+      "height_basis": "maximum"
+    }
+  },
+  "interfaces": {
+    "adc": {
+      "mpn": "AD7476ABRMZ",
+      "bypass_mpn": "C2012X7R1E105K125AB",
+      "pin_map": {
+        "vdd": 1,
+        "sdata": 2,
+        "cs_n": 3,
+        "mandatory_nc": [
+          4,
+          5
+        ],
+        "sclk": 6,
+        "gnd": 7,
+        "vin": 8
+      },
+      "bits": 12,
+      "min_sclk_hz": 10000,
+      "max_sclk_hz": 20000000,
+      "max_sps": 1000000,
+      "frame_clocks": 16,
+      "release_max_ns": 36,
+      "quiet_min_ns": 50,
+      "setup_min_ns": 10,
+      "enable_max_ns": 22,
+      "access_max_ns": 40,
+      "hold_min_ns": 9.5,
+      "iq_test_ma": 1.7
+    },
+    "reference": {
+      "mpn": "REF3433IDBVR",
+      "input_bypass_mpn": "C0805C104K5RACTU",
+      "output_bypass_mpn": "C2012X7R1E105K125AB",
+      "output_v": 3.3,
+      "rated_ma": 10,
+      "dropout_max_v": 0.5
+    },
+    "buffer": {
+      "mpn": "TLV9002IDR",
+      "bypass_mpn": "C0805C104K5RACTU"
+    },
+    "headers": {
+      "two": "TSM-102-01-L-SV",
+      "six": "TSM-106-01-L-SV"
+    },
+    "spi": {
+      "pullup_mpn": "CRCW08054K70FKEA",
+      "sclk_hz": 2000000
+    },
+    "filter": {
+      "resistors": [
+        {
+          "mpn": "CRCW080539K0FKEA",
+          "ohm": 39000,
+          "tolerance_pct": 1,
+          "tcr_ppm_per_k": 100
+        },
+        {
+          "mpn": "CRCW080543K0FKEA",
+          "ohm": 43000,
+          "tolerance_pct": 1,
+          "tcr_ppm_per_k": 100
+        },
+        {
+          "mpn": "CRCW080547K0FKEA",
+          "ohm": 47000,
+          "tolerance_pct": 1,
+          "tcr_ppm_per_k": 100
+        },
+        {
+          "mpn": "CRCW080551K0FKEA",
+          "ohm": 51000,
+          "tolerance_pct": 1,
+          "tcr_ppm_per_k": 100
+        },
+        {
+          "mpn": "CRCW080556K0FKEA",
+          "ohm": 56000,
+          "tolerance_pct": 1,
+          "tcr_ppm_per_k": 100
+        },
+        {
+          "mpn": "CRCW080562K0FKEA",
+          "ohm": 62000,
+          "tolerance_pct": 1,
+          "tcr_ppm_per_k": 100
+        },
+        {
+          "mpn": "CRCW080568K0FKEA",
+          "ohm": 68000,
+          "tolerance_pct": 1,
+          "tcr_ppm_per_k": 100
+        },
+        {
+          "mpn": "CRCW080575K0FKEA",
+          "ohm": 75000,
+          "tolerance_pct": 1,
+          "tcr_ppm_per_k": 100
+        },
+        {
+          "mpn": "CRCW080582K0FKEA",
+          "ohm": 82000,
+          "tolerance_pct": 1,
+          "tcr_ppm_per_k": 100
+        },
+        {
+          "mpn": "CRCW080591K0FKEA",
+          "ohm": 91000,
+          "tolerance_pct": 1,
+          "tcr_ppm_per_k": 100
+        }
+      ],
+      "capacitors": [
+        {
+          "mpn": "C0805C103J5GACTU",
+          "farad": 1e-08,
+          "tolerance_pct": 5,
+          "tcr_ppm_per_k": 30
+        }
+      ]
+    }
+  }
+}

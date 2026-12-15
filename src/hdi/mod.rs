@@ -1,4 +1,5 @@
 //! Layered HDI domain. All lengths in integer micrometres. A barrel never means ALL.
+mod analog;
 mod arrange;
 mod assembly;
 pub(crate) mod board;
@@ -100,6 +101,9 @@ pub fn cli(arg: &str, out: Option<&Path>) -> V {
 }
 pub fn query(q: &Value, out: Option<&Path>) -> V {
     let op = q["op"].as_str().unwrap_or("solve");
+    if op == "analog_capture" {
+        return analog::run(q, out);
+    }
     if op == "fabrication_review" {
         return fabrication::run(q, out);
     }
@@ -183,7 +187,9 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
     }
     if op == "map" {
         let part: Part = parse(&q["part"])?;
-        return Ok(json!(part.map(&lib, 4, false)?.1));
+        let layers: usize = q.get("layers").map(parse).transpose()?.unwrap_or(4);
+        require(matches!(layers, 2 | 4 | 6 | 8 | 10 | 12), "map layers")?;
+        return Ok(json!(part.map(&lib, layers, false)?.1));
     }
     let d: Deck = parse(&q["board"])?;
     let b = Board::compile(d, &lib)?;

@@ -121,6 +121,8 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     let mut holds = vec![];
     if d["ok"] != true
         || d["status"] == "screen_failed"
+        || d["status"] == "geometry_only_screen_failed"
+        || d["physical"]["all_screens_met"] == false
         || d["electrical"]["nominal_screen"] == false
         || d["coupled"]["ok"] == false
     {
@@ -136,6 +138,33 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             if power["ok"] != true {
                 holds.push("power_or_thermal");
             }
+        } else {
+            power = json!({"status":"input_open"});
+        }
+    }
+    if let Some(screens) = d.get("physical") {
+        let cases = screens["cases"]
+            .as_array()
+            .ok_or("E_HDI missing power cases")?;
+        require(
+            conditions.is_none()
+                && (1..=8).contains(&cases.len())
+                && screens["all_screens_met"].is_boolean(),
+            "power cases",
+        )?;
+        if access["open"].as_array().is_some_and(Vec::is_empty) {
+            let mut rows = vec![];
+            let mut pass = true;
+            for (i, case) in cases.iter().enumerate() {
+                let v =
+                    physics::rail::audit(&board, &runs, &json!({"conditions":case["conditions"]}))?;
+                pass &= v["ok"] == true;
+                rows.push(json!({"index":i,"status":v["status"],"rise_k":v["max_rise_k"]}));
+            }
+            if !pass {
+                holds.push("power_or_thermal");
+            }
+            power = json!({"ok":pass,"cases":rows,"scope":"declared rail screens only"});
         } else {
             power = json!({"status":"input_open"});
         }

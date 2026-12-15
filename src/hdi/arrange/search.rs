@@ -113,7 +113,7 @@ impl<'a> Scene<'a> {
             bounded(d.size)
                 && d.size.0 >= 2000
                 && d.size.1 >= 2000
-                && (4..=12).contains(&d.copper.len())
+                && d.stack_allowed()
                 && between(d.line)
                 && d.line <= 1000
                 && (0..=1000).contains(&d.gap)

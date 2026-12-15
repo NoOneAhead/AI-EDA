@@ -1,0 +1,28 @@
+{
+  "op": "analog_capture",
+  "size_um": [
+    48000,
+    32000
+  ],
+  "layers": 2,
+  "supply_v": 5,
+  "input_tolerance": 0.05,
+  "channels": 2,
+  "input_v": [
+    0.2,
+    3
+  ],
+  "source_ohm": 100,
+  "min_bits": 12,
+  "rate_hz": 20000,
+  "logic_v": 3.3,
+  "pass_hz": 100,
+  "max_loss_db": 1,
+  "stop_hz": 10000,
+  "min_stop_db": 30,
+  "max_dc_fraction": 0.01,
+  "ambient_c": [
+    0,
+    45
+  ]
+}

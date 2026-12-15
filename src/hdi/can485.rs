@@ -1,7 +1,9 @@
 //! Dual-bus transceiver carrier with separate logic interfaces and removable
 //! terminators. No implicit external controllers, cable model or isolation.
 use super::*;
-use assembly::{Assembly, Assignment, Book};
+use assembly::{
+    Assembly, Assignment, Book, mapped_parts, number, pins, port, simplify, text, verify_ports,
+};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -38,17 +40,6 @@ struct Screen {
     coupled: bool,
 }
 
-fn number(v: &Value, key: &str) -> Res<f64> {
-    v[key]
-        .as_f64()
-        .ok_or_else(|| format!("E_MODEL missing {key}"))
-}
-fn text<'a>(v: &'a Value, key: &str) -> Res<&'a str> {
-    v[key]
-        .as_str()
-        .filter(|s| !s.is_empty())
-        .ok_or_else(|| format!("E_MODEL missing {key}"))
-}
 fn validate(r: &Request, book: &Book) -> Res<Value> {
     let Pt(w, h) = r.size_um;
     require(
@@ -180,29 +171,6 @@ fn validate(r: &Request, book: &Book) -> Res<Value> {
     )
 }
 
-fn port(a: &mut Assembly, b: &Book, id: &str, mpn: &str, signals: &[(&str, &str)]) -> Res<()> {
-    let nets: Vec<_> = signals.iter().map(|x| x.0).collect();
-    a.add(b, id, mpn, Assignment::ordered(&nets))?;
-    let package = &mut a.parts.last_mut().ok_or("E_BOOK empty port")?["package"];
-    for (i, &(_, role)) in signals.iter().enumerate() {
-        let kind = &mut package["sites"][i][2];
-        require(*kind == "passive", "connector must be passive")?;
-        *kind = json!(role);
-    }
-    Ok(())
-}
-
-fn pins(cfg: &Value, signals: &[(&str, &str)]) -> Res<Assignment> {
-    let map = &cfg["pin_map"];
-    let mut assign = Assignment::default();
-    for &(function, net) in signals {
-        assign.pin(parse(&map[function])?, net)?;
-    }
-    if let Some(unused) = map.get("mandatory_nc") {
-        assign.group(&parse::<Vec<usize>>(unused)?, "")?;
-    }
-    Ok(assign)
-}
 fn topology(book: &Book) -> Res<Assembly> {
     let cfg = &book.interfaces;
     let h = &cfg["headers"];
@@ -341,40 +309,6 @@ fn topology(book: &Book) -> Res<Assembly> {
     Ok(a)
 }
 
-fn mapped_parts(a: &Assembly, lib: &Value) -> Res<Vec<Value>> {
-    let mut parts = a.parts.clone();
-    for p in &mut parts {
-        let key = text(p, "mpn")?;
-        let known = &lib["entries"][key];
-        if known.is_null() {
-            continue;
-        }
-        let canonical: Package = parse(known)?;
-        let assigned: Package = parse(&p["package"])?;
-        require(
-            canonical.sites.len() == assigned.sites.len()
-                && canonical.body.0 + 2 * canonical.court
-                    >= assigned.body.0 + 2 * (assigned.court + assigned.tolerance)
-                && canonical.body.1 + 2 * canonical.court
-                    >= assigned.body.1 + 2 * (assigned.court + assigned.tolerance),
-            &format!("package envelope {key}"),
-        )?;
-        for (old, new) in canonical.sites.iter().zip(&assigned.sites) {
-            let pad = canonical.lands.get(&old.4).ok_or("E_BOOK missing pad")?;
-            let land = assigned.lands.get(&new.4).ok_or("E_BOOK unknown pad")?;
-            require(
-                old.0 == new.0
-                    && old.3 == new.3
-                    && pad.size == land.size
-                    && pad.rect == land.rect
-                    && (old.2 == new.2 || old.2 == "signal" && new.2 == "input"),
-                "canonical pad and role",
-            )?;
-        }
-        p.as_object_mut().ok_or("E_BOOK part")?.remove("package");
-    }
-    Ok(parts)
-}
 fn placement(a: &Assembly, r: &Request, columns: bool, spacing: i32) -> Value {
     let Pt(w, h) = r.size_um;
     let mut edge = json!({});
@@ -453,23 +387,7 @@ fn placement(a: &Assembly, r: &Request, columns: bool, spacing: i32) -> Value {
 }
 
 fn verify(b: &Board, a: &Assembly) -> Res<()> {
-    require(
-        b.nets.len() == a.nets.len() && b.d.parts.len() == a.parts.len(),
-        "assembly count",
-    )?;
-    for (net, pins) in &a.nets {
-        let actual = b
-            .nets
-            .get(net)
-            .ok_or("E_NET missing")?
-            .iter()
-            .map(|&p| &b.pins[p].id)
-            .collect::<Set<_>>();
-        require(
-            actual == pins.iter().collect(),
-            &format!("schematic mismatch {net}"),
-        )?;
-    }
+    verify_ports(b, a)?;
     for (net, required) in [
         ("CAN_H", ["UC.7", "JBC.1", "RTC.1"]),
         ("CAN_L", ["UC.6", "JBC.2", "JTC.2"]),
@@ -572,105 +490,6 @@ fn screening(b: &Board, routes: &[Run], r: &Request, s: &Screen, review: &Value)
         "spread_over_leads":s.spread_over_leads,"worst_plane_loop_mv":worst,"within_limits":rise<=30.0&&worst<=r.logic_v*30.,
         "temperature_screen":if rise<=30.0 {"within_scenario"} else {"over_30c"},"qualified":false}),
     )
-}
-
-/// Split at shared endpoints before removing duplicate copper. Leave planes,
-/// differential links and locked routes untouched. Every accepted change goes
-/// back through the complete geometric connectivity check.
-fn compact_lines(r: &mut Run) {
-    let mut seen = Set::new();
-    let mut unique = vec![];
-    for &(a, z, l) in &r.lines {
-        if a.0 != z.0 && a.1 != z.1 {
-            unique.push((a, z, l));
-            continue;
-        }
-        let mut pts = Set::from([a, z]);
-        for &(x, y, k) in &r.lines {
-            if k != l {
-                continue;
-            }
-            for p in [x, y] {
-                if (a.0.min(z.0)..=a.0.max(z.0)).contains(&p.0)
-                    && (a.1.min(z.1)..=a.1.max(z.1)).contains(&p.1)
-                {
-                    pts.insert(p);
-                }
-            }
-        }
-        let pts: Vec<_> = pts.into_iter().collect();
-        for pair in pts.windows(2) {
-            let edge = (pair[0], pair[1], l);
-            if seen.insert(edge) {
-                unique.push(edge);
-            }
-        }
-    }
-    r.lines = unique;
-}
-fn simplify(s: Value, lib: &Value) -> Res<(Value, Value)> {
-    if s["ok"] != true {
-        return Ok((s, Value::Null));
-    }
-    let b = Board::compile(parse(&s["board"])?, lib)?;
-    let mut routes: Vec<Run> = parse(&s["routes"])?;
-    let mut removed = vec![];
-    let mut saved = 0;
-    for i in 0..routes.len() {
-        let net = &routes[i].net;
-        if b.plane(net).is_some()
-            || b.d.locked.contains(net)
-            || b.d.pairs.iter().any(|(x, y, _)| x == net || y == net)
-            || b.d.coupled.iter().any(|pair| pair.nets.contains(net))
-        {
-            continue;
-        }
-        let before = routes[i].length();
-        compact_lines(&mut routes[i]);
-        saved += before - routes[i].length();
-        for j in (0..routes[i].vias.len()).rev() {
-            let pt = routes[i].vias[j].at;
-            let layers = routes[i]
-                .lines
-                .iter()
-                .filter(|(a, z, _)| *a == pt || *z == pt)
-                .map(|v| v.2)
-                .collect::<Set<_>>();
-            if layers.len() != 1 {
-                continue;
-            }
-            let via = routes[i].vias.remove(j);
-            if b.verify(&routes).is_ok_and(|open| open.is_empty()) {
-                removed.push(json!({"net":routes[i].net,"at":pt}));
-            } else {
-                routes[i].vias.insert(j, via)
-            }
-        }
-    }
-    if saved == 0 && removed.is_empty() {
-        return Ok((s, Value::Null));
-    }
-    require(b.verify(&routes)?.is_empty(), "cleanup connectivity")?;
-    let mut replay = route::execute(
-        &json!({"op":"repair","solver":"guided","detail":true,
-        "previous":{"routes":routes},"dirty":[],"board_limit":350000}),
-        b,
-        lib,
-        None,
-    )?;
-    if replay["ok"] != true
-        || replay["length_um"].as_i64() != s["length_um"].as_i64().map(|v| v - saved)
-        || replay["via"].as_u64() != s["via"].as_u64().map(|v| v - removed.len() as u64)
-    {
-        return Ok((
-            s,
-            json!({"accepted":false,"reason":"repair changed candidate"}),
-        ));
-    }
-    let stats = json!({"accepted":true,"before_um":s["length_um"],"before_vias":s["via"],
-         "removed_overlap_um":saved,"removed_vias":removed,"after_um":replay["length_um"],"after_vias":replay["via"]});
-    replay["cleanup"] = stats.clone();
-    Ok((replay, stats))
 }
 
 pub(super) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
@@ -866,10 +685,10 @@ mod tests {
             ],
             ..Run::default()
         };
-        compact_lines(&mut r);
+        assembly::compact_lines(&mut r);
         assert_eq!(r.length(), 1400);
         let first = r.lines.clone();
-        compact_lines(&mut r);
+        assembly::compact_lines(&mut r);
         assert_eq!(r.lines, first);
     }
 
