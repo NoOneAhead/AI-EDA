@@ -5,7 +5,7 @@ from collections import defaultdict
 from delivery_042 import require, match, unique
 
 
-def copper_graph(board, routes, parts):
+def copper_graph(board, routes, parts, *, incomplete=False):
     """Conservative rounded cutouts. No use of engine open/connected flags."""
     from shapely import Point, box, LineString, STRtree, union_all, get_parts
 
@@ -120,7 +120,13 @@ def copper_graph(board, routes, parts):
                 if net != plane
             ]
         )
-        layers[layer][plane].append(box(300, 300, w - 300, h - 300).difference(anti))
+        edge = board["rules"].get("edge_um")
+        if edge is None:
+            edge = 300
+        require(type(edge) is int and 0 <= edge < min(w, h) / 2, "EDGE", "plane inset")
+        layers[layer][plane].append(
+            box(edge, edge, w - edge, h - edge).difference(anti)
+        )
     indices = {}
     ids = []
     minimum = None
@@ -174,6 +180,28 @@ def copper_graph(board, routes, parts):
         for layer in range(2, n + 1):
             other = hit(net, layer, witness, v["at"])
             parent[root(other)] = root(first)
+    if incomplete:
+        groups = defaultdict(lambda: defaultdict(list))
+        for net, pin, layer, point in terminals:
+            groups[net][root(hit(net, layer, point, pin))].append(pin)
+        parts = {
+            net: sorted(sorted(group) for group in sets.values())
+            for net, sets in groups.items()
+            if len(sets) > 1
+        }
+        dangling = sorted(
+            ids[i]
+            for i in range(len(parent))
+            if root(i) == i and i not in groups[ids[i]]
+        )
+        return dict(
+            status="INCOMPLETE" if parts or dangling else "CONNECTED",
+            open=sorted(parts),
+            partitions=parts,
+            floating=dangling,
+            islands=len(ids),
+            closest=minimum,
+        )
     nets = {}
     for net, pin, layer, point in terminals:
         group = root(hit(net, layer, point, pin))

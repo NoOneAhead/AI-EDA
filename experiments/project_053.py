@@ -213,6 +213,8 @@ def integrity(root, exe, *, generation=53):
         cold="cold/cold.json",
         receipt="cold/initial/package/receipt.json",
     )
+    if generation >= 56:
+        paths["diagnostics"] = "physical/summary.json"
     save(root / "inputs.json", paths)
     v = contract.audit(root, paths, generation=generation)
     need(v["engine"] == sha(exe), "execution identity")
@@ -289,6 +291,13 @@ def project(project, exe, root, *, generation=53):
             execute_with=exe,
         )
         save(root / "projections/survey.json", diagnosis)
+    if generation >= 56:
+        from controller_056 import generate
+
+        save(
+            root / "physical/summary.json",
+            generate(root / "cold/initial/package", root, sha(exe), exe),
+        )
     return integrity(root, exe, generation=generation)
 
 

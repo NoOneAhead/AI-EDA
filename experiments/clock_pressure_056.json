@@ -1,0 +1,6 @@
+{
+  "extra_pf": 0.25,
+  "assumed_gm_max_ms": 20.0,
+  "assumed_rf_min_ohm": 200000.0,
+  "skew_pf": 1.0
+}

@@ -224,7 +224,7 @@ def smoke(folder, version):
         else:
             assert search["before_sha256"]==key
         assert len(samples)==2 and all(x["minimum_uv"]>=0 and x["solver"]["residual_a"]<1e-7 for x in samples)
-    if version=="0.55.0":
+    if version in ("0.55.0","0.56.0"):
         supply=source["supply_audit"]
         assert supply["accuracy"]["schema"]=="RailRating/1"
         assert source["timing"]["contract"]["fitted_proof"]["binding"]["conditions"]["design_key"]==receipt["board"]
@@ -250,6 +250,25 @@ def smoke(folder, version):
         assert (source["supply_audit"]["supply_groups"] and trial["reinforcement"]["accepted"]
                 and source["supply_audit"]["demand"]["schema"]=="RailDemand/1")
         assert source["physical"]["all_screens_met"]==receipt["power"]["ok"]
+    if version=="0.56.0":
+        def invoke(**request):
+            payload=json.dumps(request,ensure_ascii=False,separators=(",",":")).encode("utf8")
+            answer=subprocess.check_output([exe,"hdi","-"],cwd=folder,env=env,input=payload,timeout=240)
+            return json.loads(answer)
+        fitted=invoke(op="mcu_supply_trials",source_json=(generated/"source.json").read_bytes().decode(),place_and_route=True)
+        assert fitted["source_sha256"]==receipt["entries"]["source.json"]
+        assert fitted["eligible_count"]==0 and len(fitted["layout"])==len(fitted["alternatives"])>0
+        assert all(x["status"]!="REJECTED" for x in fitted["layout"])
+        cfg=source["timing"]["conditions"]
+        clock=invoke(op="clock_margin",design={k:source[k] for k in ("key","board","schematic","routes")},
+                     contract=True,shunt_pair=dict(skew_pf=1.,mutual_max_pf=3.,assumed_gm_max_ms=10.,assumed_rf_min_ohm=200000.),
+                     **{k:cfg[k] for k in ("anchor","er","ambient_c","test","bus_pf")})
+        assert clock["parent"]==receipt["board"] and not clock["applied"] and clock["compared"]>1
+        case=max(source["physical"]["cases"],key=lambda x:sum(x["conditions"]["watts"].values()))
+        plate=invoke(op="rail_audit",board=source["board"],routes=source["routes"],
+                     conditions=dict(case["conditions"],heat_model="refined",pitch_um=500,h_w_m2k=7,plane_refinement=1))
+        assert plate["board"]==receipt["board"] and plate["converged"] and not plate["qualified"]
+        assert plate["refined"]["cells"]>0 and abs(plate["balance_w"])<1e-7
     if version=="0.53.0":
         assert source["supply_audit"]["supply_groups"]
         assert source["signal_check"]["service"]["guaranteed_hz"] is None

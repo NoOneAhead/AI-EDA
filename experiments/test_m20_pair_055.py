@@ -74,9 +74,14 @@ class Mating(unittest.TestCase):
         self.assertEqual(d["flush_tip_beyond_point_min_um"], 5600 - 3760)
         self.assertEqual(
             d["simultaneous_axial_budget_um"],
-            (3460 + 5600 + 7250 - 3760) - (4160 + 7750),
+            (3460 + 245 + 5600 + 7250 - 3760) - (4160 + 395 + 7750),
         )
         self.assertEqual(d["flush_tip_to_remote_pcb_min_um"], 1250)
+        self.assertEqual(d["nominal_total_um"], 9930)
+        self.assertEqual(d["fixed_spacing_no_interference_min_um"], 12305)
+        self.assertEqual(d["fixed_spacing_reach_exclusive_max_um"], 12795)
+        self.assertFalse(d["guaranteed"])
+        self.assertEqual(stack(legacy=True)["simultaneous_axial_budget_um"], 640)
 
     def test_pin_registration(self):
         plug = dict(

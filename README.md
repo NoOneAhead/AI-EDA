@@ -1,8 +1,16 @@
-# AI-EDA 0.55.0
+# AI-EDA 0.56.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.55.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.56.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.56 · 分段扩铜、局部热网格与替代电源
+
+`dist/aieda.exe hdi examples/acceptance/hardware-project.json --out build/controller56` 从原始中文需求生成可编辑的四层 MCU 工程。内核沿真实过孔支路分段扩铜，复验去耦、供电端序与热响应。可在同一修订上搜索多输出脚供电拓扑、比较晶体两侧电容和局部热网格。
+
+Windows 两次冷启动得到相同的 24 项文件及交付回执，37 件、20 网、297 段、71 个布线孔。四组替代供电仍有未通网络。较弱换热时分片铜模型温升 31.06 K，超过 30 K 上限，局部细化模型给出不同结论。首板 M02–M08 仍缺证据，公开题端到端 0/10。未送厂、上电或实物验证。
+
+[新增接口与算法](docs/project-056.md) · [本轮测量与限制](docs/validation-056.md) · [首板追踪](docs/first-board-050.md)
 
 ## 0.55 · 按接口选配电源、贴片排针与制造检查
 

@@ -20,7 +20,7 @@ mod pocket;
 pub(super) mod project;
 mod seams;
 mod smt_headers;
-mod supply;
+pub(super) mod supply;
 use bind::Circuit;
 
 #[derive(Deserialize)]

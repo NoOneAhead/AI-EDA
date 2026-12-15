@@ -2,6 +2,7 @@
 //! This module never accepts a candidate based on geometry alone. The caller
 //! must retain the incumbent and rerun every electrical and thermal case.
 use super::*;
+pub(super) mod flare;
 mod leaf;
 mod path;
 

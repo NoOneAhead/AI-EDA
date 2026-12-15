@@ -7,6 +7,7 @@ mod contract;
 mod feedback;
 mod model;
 mod proof;
+mod shunts;
 
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -41,6 +42,8 @@ struct Request {
     detail: bool,
     #[serde(default)]
     contract: bool,
+    #[serde(default)]
+    shunt_pair: Option<shunts::Stress>,
 }
 impl Request {
     fn validate(&self) -> Res<()> {
@@ -121,6 +124,10 @@ struct Circuit<'a> {
     i2c: Value,
 }
 fn circuit<'a>(b: &'a Board, book: &'a Book) -> Res<Circuit<'a>> {
+    terminals(b, book, false)
+}
+
+fn terminals<'a>(b: &'a Board, book: &'a Book, pairs: bool) -> Res<Circuit<'a>> {
     let f = &book.interfaces;
     let chip = &f["controller"];
     let u = part(b, text(chip, "mpn")?)?;
@@ -191,7 +198,10 @@ fn circuit<'a>(b: &'a Board, book: &'a Book) -> Res<Circuit<'a>> {
         Ok(c)
     };
     let caps = [lookup(nets[0])?, lookup(nets[1])?];
-    require(caps[0].mpn == caps[1].mpn, "HSE equal shunt parts required")?;
+    require(
+        pairs || caps[0].mpn == caps[1].mpn,
+        "HSE equal shunt parts required",
+    )?;
     let supply = net(u, text(chip, "supply")?)?;
     let options: Vec<[String; 2]> = parse(&chip["i2c_pair_options"])?;
     let bus = &f["bus"];
@@ -314,6 +324,18 @@ pub(super) fn run(q: &Value) -> V {
     for k in imports {
         let card = base.parts.remove(&k).ok_or("E_HSE missing import")?;
         require(book.parts.insert(k, card).is_none(), "HSE duplicate import")?;
+    }
+    if let Some(profile) = &req.shunt_pair {
+        require(
+            req.contract
+                && timed
+                && req.test.crystal_ma_rms.is_none()
+                && req.test.motional_ff.is_none()
+                && req.test.fall_ns.is_none()
+                && req.test.peer_count.is_none(),
+            "ordered shunt scope",
+        )?;
+        return shunts::search(&req, &b, &runs, profile, book, mcu, &lib);
     }
     let circuit = circuit(&b, &book)?;
     let projections = [

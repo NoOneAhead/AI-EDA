@@ -1,4 +1,5 @@
 use super::*;
+mod banks;
 mod composite;
 #[derive(Clone, Serialize, Deserialize, Debug)]
 #[serde(deny_unknown_fields)]
@@ -148,6 +149,11 @@ fn part_number(name: &str) -> bool {
     }
     if name.len() > 80 {
         return false;
+    }
+    if let Some((base, suffix)) = name.split_once('#') {
+        return ident(base)
+            && !suffix.is_empty()
+            && suffix.bytes().all(|b| b.is_ascii_alphanumeric());
     }
     let Some((base, suffix)) = name.strip_suffix(')').and_then(|v| v.split_once('(')) else {
         return false;
@@ -417,7 +423,9 @@ impl Board {
         let mut routing_keepout = Vec::new();
         let mut face_blocks = vec![];
         let mut ids = Set::new();
+        let mut banks = banks::Banks::default();
         for part in &d.parts {
+            banks.add(part)?;
             let (body, pp) = part.map(lib, n, true)?;
             let h = part.package.as_ref().map(|a| a.height).unwrap_or_else(|| {
                 lib["entries"][&part.mpn]["height"]
@@ -515,13 +523,14 @@ impl Board {
             "routing keepout owner or hole",
         )?;
         for (name, ix) in &nets {
+            let sources = banks.count(name, &pins, ix)?;
             let count = |role: &str| ix.iter().filter(|&&i| pins[i].role == role).count();
             require(
                 ix.len() + usize::from(d.probes.contains(name)) >= 2
                     && count("output") <= 1
-                    && count("source") <= 1
-                    && (count("power") == 0 || (count("source") == 1 && *name != d.ground))
-                    && (count("ground") == 0 || (count("source") == 1 && *name == d.ground)),
+                    && sources <= 1
+                    && (count("power") == 0 || (sources == 1 && *name != d.ground))
+                    && (count("ground") == 0 || (sources == 1 && *name == d.ground)),
                 &format!("ERC {name}"),
             )?
         }

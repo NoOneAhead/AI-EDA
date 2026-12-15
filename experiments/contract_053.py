@@ -331,7 +331,7 @@ def audit(root, manifest, *, generation=53):
     cold, exe, q, pkg, idx, key, revision, d, src, stats = prepare(
         root, manifest, proof
     )
-    need(generation in (53, 54, 55), "unsupported hardware generation")
+    need(generation in (53, 54, 55, 56), "unsupported hardware generation")
     prior = generation - 1
     previous = read(f"output/v0.{prior}.0/project{prior}/contract.json")
     baseline = read("output/v0.52.0/project52/cold/cold.json")
@@ -512,6 +512,25 @@ def audit(root, manifest, *, generation=53):
         and src["laminate"] in read(LIB / "laminate/choices.json")["choices"],
         "laminate or lot",
     )
+    conditions = {}
+    if generation >= 56:
+        from controller_056 import generate
+
+        evidence = proof("diagnostics")
+        need(
+            manifest["diagnostics"] == "physical/summary.json"
+            and evidence == json.loads(enc(generate(pkg, root, exe)))
+            and evidence["revision"] == revision
+            and evidence["routes_sha256"] == routes,
+            "physical review drift",
+        )
+        extra["diagnostics"] = evidence
+        conditions = evidence["conditional"]
+        thermal_proof["local_refinement"] = conditions["mesh"]
+        need(
+            conditions["leakage"]["unknown"] == loads["load_unknown"],
+            "direct rail mismatch",
+        )
     action = {}
 
     def gate(k, passed, failed, scope, **extra):
@@ -568,7 +587,7 @@ def audit(root, manifest, *, generation=53):
         from m20_pair_055 import study
         from test_m20_pair_055 import challenges
 
-        fit = study(src)
+        fit = study(src, legacy=generation == 55)
         need(fit["board"] == key and fit["qualified"] is False, "mating identity")
         mating.update(mating=fit, mating_controls=challenges(src))
     gate(
@@ -580,6 +599,7 @@ def audit(root, manifest, *, generation=53):
         "Independent ERC, PCB and package mapping with separate application ratings",
         cam=cam,
         **mating,
+        **({"interface": conditions["interface"]} if conditions else {}),
         unresolved=pending,
         bom=origin["bom_sha256"],
         pins=stats["pins"],
@@ -607,6 +627,7 @@ def audit(root, manifest, *, generation=53):
         "A bounded demand needs the application load and peripheral currents",
         upper_ma=upper,
         unknown=load_gaps,
+        **({"leakage": conditions["leakage"]} if conditions else {}),
     )
     from mcu_declared_053 import declared, mutations, classify_controls
 
@@ -663,6 +684,7 @@ def audit(root, manifest, *, generation=53):
         declared=operating,
         declared_rejections=negative,
         classification_controls=positive,
+        **({"supply_trials": conditions["alternate"]} if conditions else {}),
         current_distribution_known=splits["actual_distribution_known"],
         operating_bound=splits["operating_bound"],
         **({"accuracy": loads["accuracy_evidence"]} if generation >= 55 else {}),
@@ -672,6 +694,13 @@ def audit(root, manifest, *, generation=53):
         upper is not None
         and min(margins) >= 0
         and exposure["minimum_margin_k"] >= 0
+        and (
+            not conditions
+            or (
+                not conditions["mesh"]["surface_exceeded"]
+                and all(t["passed"] for t in conditions["mesh"]["samples"])
+            )
+        )
         and (
             thermal_proof["spatial"]["status"] == PASS
             if generation >= 55
@@ -711,6 +740,7 @@ def audit(root, manifest, *, generation=53):
         and gain > 5,
         drive is False or (gain is not None and gain <= 5),
         "Physical startup and drive require a valid fitted amplitude and gain bound",
+        **({"shunts": conditions["shunts"]} if conditions else {}),
         capacitance_pf=osc["estimated_pf"],
         frequency=osc["actual_hz"],
         drive=drive,
@@ -765,6 +795,7 @@ def audit(root, manifest, *, generation=53):
         or min(rise, speed, tree["high_margin_ns"], tree["low_margin_ns"]) < 0
         or tree["nominal_hz"] != target,
         "Counter rate, passive upper rate and externally driven finite-edge witness have different scopes. No guaranteed service from a conditional witness.",
+        **({"service_audit": conditions["service"]} if conditions else {}),
         frequency_margin_hz=speed,
         rise_margin_ns=rise,
         external=port["status"],
@@ -793,6 +824,7 @@ def audit(root, manifest, *, generation=53):
     gate(
         "M08",
         io["qualification"] == PASS
+        and (not conditions or conditions["reference_contact"]["pass_static"])
         and not contacts["unresolved"]
         and not io["ports"]["unresolved"]
         and all(
@@ -811,6 +843,7 @@ def audit(root, manifest, *, generation=53):
         ),
         "Static switch limits and port conditions are separate from external endpoint behavior",
         **reference,
+        **({"contact_audit": conditions["reference_contact"]} if conditions else {}),
         bias=io["search"],
         remaining=contacts["unresolved"] + io["ports"]["unresolved"],
     )

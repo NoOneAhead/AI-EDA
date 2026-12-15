@@ -1,0 +1,10 @@
+{
+  "LT3062IDCB-3.3#PBF": {
+    "package_sha256": "cb4f23bd646753f787228cf3a4dfdbcb3ae55eca71d747e2acbd2bb926dfb208",
+    "output": [
+      "3",
+      "4"
+    ],
+    "source": "https://www.analog.com/media/en/technical-documentation/data-sheets/3062fa.pdf"
+  }
+}

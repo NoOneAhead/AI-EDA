@@ -1,0 +1,195 @@
+//! Optional HDI contact refinement. Only the rail path consumes this model.
+//! Keep the electrical partition. Push cell heat and pull cell temperature
+//! with the same weights. Every reported peak is taken from the fine field.
+use super::*;
+mod grid;
+use grid::{Hole, Layout};
+
+pub(in crate::hdi::physics) struct Transfer {
+    grid: Layout,
+    damped: Vec<f64>,
+}
+
+fn hole(v: &Via, layers: usize) -> Res<Hole> {
+    require(
+        v.first == 1
+            && v.last == layers
+            && v.drill == Drill::Through
+            && v.nfp.is_empty()
+            && !v.filled
+            && !v.capped
+            && v.backdrill.is_none(),
+        "refined needs continuous empty through barrels",
+    )?;
+    Ok(Hole {
+        at: [v.at.0, v.at.1],
+        tool: v.tool,
+        bore: v.finished,
+    })
+}
+
+fn sheet_halves(w: &World<'_>, level: usize, grid: &Layout) -> Res<Vec<[f64; 4]>> {
+    let b = w.b;
+    let plane = b.d.planes.get(&level);
+    let t = f64::from(b.d.copper[level - 1]);
+    let bores: Vec<_> = w
+        .holes
+        .iter()
+        .map(|(_, v)| Shape::circle(v.at, v.finished))
+        .collect();
+    let voids: Vec<_> = w
+        .holes
+        .iter()
+        .filter(|(k, _)| plane.is_some() && plane != Some(k))
+        .map(|(_, v)| Shape::circle(v.at, v.anti))
+        .collect();
+    let mut cuts = Vec::new();
+    let mut drills = Vec::new();
+    let mut metal = Vec::new();
+    let mut halves_grid = Vec::with_capacity(grid.cells.len());
+    let mut budget = 0;
+    for cell in &grid.cells {
+        let [x, y, u, v] = cell.rect;
+        let ext = Shape::rect(Pt((x + u) / 2, (y + v) / 2), Pt(u - x + 4, v - y + 4));
+        cuts.clear();
+        drills.clear();
+        metal.clear();
+        cuts.extend(voids.iter().copied().filter(|s| s.touches(ext)));
+        drills.extend(bores.iter().copied().filter(|s| s.touches(ext)));
+        metal.extend(
+            w.near(ext, level, 0)
+                .filter_map(|(_, m)| m.s.touches(ext).then_some(m.s)),
+        );
+        budget += cuts.len() + drills.len() + metal.len();
+        require(budget <= 2_000_000, "refined copper work budget")?;
+        let offset = |n: usize, len: i32| {
+            (((2 * n + 1) as i32 * len + N as i32) / (2 * N as i32)).min(len - 1)
+        };
+        let copper = |i, j| {
+            let p = Shape::circle(Pt(x + offset(i, u - x), y + offset(j, v - y)), 0);
+            (plane.is_some()
+                && p.inside(b.d.size, b.d.rules.copper_edge())
+                && !cuts.iter().any(|s| s.touches(p))
+                || metal.iter().any(|s| s.touches(p)))
+                && !drills.iter().any(|s| s.touches(p))
+        };
+        halves_grid.push(halves(t, copper));
+    }
+    Ok(halves_grid)
+}
+
+pub(in crate::hdi::physics) fn build(
+    b: &Board,
+    runs: &[Run],
+    pitch: i32,
+    targets: &Map<String, f64>,
+    film: f64,
+    ambient: f64,
+    matrices: bool,
+) -> Res<(crate::physics::FixedHeat, Transfer)> {
+    require(
+        b.holes.is_empty() && !b.d.planes.contains_key(&1) && !b.d.planes.contains_key(&b.n()),
+        "refined needs full rectangle with unpoured faces",
+    )?;
+    let world = route::replay(b, runs)?;
+    let barrels = world
+        .holes
+        .iter()
+        .map(|(_, v)| hole(v, b.n()))
+        .collect::<Res<Vec<_>>>()?;
+    let mut sources = vec![];
+    for (k, &watts) in targets {
+        let p = b
+            .pins
+            .iter()
+            .find(|p| p.id == *k)
+            .ok_or("E_REFINED missing heat pin")?;
+        let land = p.land.as_ref().ok_or("E_REFINED no land")?;
+        require(
+            p.l == 1 && land.rect && land.extra_copper_um.is_empty() && land.pth_um.is_none(),
+            "refined heat requires simple top rectangular lands",
+        )?;
+        let s = p.shape();
+        sources.push(([s.lo.0, s.lo.1, s.hi.0, s.hi.1], watts));
+    }
+    let grid = Layout::new([b.d.size.0, b.d.size.1], pitch, b.n(), &sources, &barrels)?;
+    require(!matrices || grid.nodes() <= 60_000, "refined export budget")?;
+    require(
+        barrels.len() * grid.nodes() <= 32_000_000,
+        "refined aperture work budget",
+    )?;
+    let mut edges = Vec::with_capacity(grid.nodes() * 3);
+    let mut sink = vec![0.; grid.nodes()];
+    let mut power = vec![0.; grid.nodes()];
+    power[..grid.cells.len()].copy_from_slice(&grid.power);
+    for l in 1..=b.n() {
+        let bridge = if l > 1 {
+            f64::from(b.d.dielectric[l - 2])
+        } else {
+            0.
+        };
+        let height = if l > 1 {
+            bridge + 0.5 * f64::from(b.d.copper[l - 2] + b.d.copper[l - 1])
+        } else {
+            0.
+        };
+        let halves = sheet_halves(&world, l, &grid)?;
+        grid.link(
+            l - 1,
+            &halves,
+            film,
+            [bridge, height],
+            &mut sink,
+            &mut edges,
+        )?;
+    }
+    let cache = crate::physics::FixedHeat::new(power, sink, &edges)?;
+    let damped = vec![ambient; grid.nodes()];
+    Ok((cache, Transfer { grid, damped }))
+}
+
+impl Transfer {
+    pub fn push(&self, coarse: &[f64]) -> Res<Vec<f64>> {
+        self.grid.push(coarse)
+    }
+    pub fn point(&self, index: usize) -> (Pt, usize) {
+        let ([x, y], layer) = self.grid.centre(index);
+        (Pt(x, y), layer)
+    }
+    pub fn update(
+        &mut self,
+        rise: &[f64],
+        ambient: f64,
+        damping: f64,
+        coarse: &mut [f64],
+    ) -> Res<f64> {
+        require(self.damped.len() == rise.len(), "refined update size")?;
+        let mut dt = 0_f64;
+        for (t, &r) in self.damped.iter_mut().zip(rise) {
+            let diff = ambient + r - *t;
+            require(diff.is_finite(), "refined nonfinite field")?;
+            dt = dt.max(diff.abs());
+            *t += damping * diff;
+        }
+        self.grid.pull(&self.damped, coarse)?;
+        Ok(dt)
+    }
+    pub fn describe(&self, index: usize, export: bool) -> Value {
+        let grid = &self.grid;
+        let m = grid.cells.len();
+        let [x, y, z, t] = grid.cells[index % m].rect;
+        let mut report = json!({"coarse_shape":grid.shape,"coarse_pitch_um":grid.pitch,"cells":grid.nodes(),
+            "refined_xy_parents":grid.active,"void_xy_parents":grid.empty,"hotspot_fine_index":index,
+            "hotspot_region_um":[x,y,z,t],"hotspot_xy_um":[f64::from(x+z)*0.5,f64::from(y+t)*0.5],
+            "heat_mapping_error_w":grid.gap,"max_wall_relative_error":grid.max_wall_error,
+            "scope":"Rectangular heat lands clipped on all layers, effective lateral slices, active cells and one-cell halo. Wall and dielectric areas disjoint. Joule bins interpolate over solid area; erased bins use the same barrel. No package, measured accuracy or mesh certification."});
+        if export {
+            report["xy_rectangles_um"] =
+                json!(grid.cells.iter().map(|c| c.rect).collect::<Vec<_>>());
+            report["parent_to_fine_xy"] =
+                json!((0..grid.coarse).map(|i| grid.span(i)).collect::<Vec<_>>());
+            report["stride_per_layer"] = json!(m);
+        }
+        report
+    }
+}

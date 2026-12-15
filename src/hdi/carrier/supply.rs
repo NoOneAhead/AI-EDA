@@ -8,6 +8,7 @@ mod demand;
 mod divider;
 mod domains;
 mod dual;
+pub(in crate::hdi) mod fit;
 mod header_load;
 mod profile;
 #[cfg(test)]

@@ -7,6 +7,7 @@ mod adaptive;
 pub(in crate::hdi) mod envelope;
 mod flight;
 pub(in crate::hdi) mod ports;
+mod surface;
 type Point = (Pt, usize);
 
 #[derive(Deserialize, Serialize)]
@@ -390,7 +391,7 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
             o.keys().all(|k| {
                 matches!(
                     k.as_str(),
-                    "op" | "board" | "routes" | "conditions" | "matrices" | "detail"
+                    "op" | "board" | "routes" | "conditions" | "matrices" | "detail" | "surface"
                 )
             })
         }) && ["detail", "matrices"]
@@ -444,6 +445,11 @@ pub(in crate::hdi) fn audit_with_ports(
     };
     let size = m.nx * m.ny * b.n();
     require(size <= 300000 && m.nx > 1 && m.ny > 1, "PI mesh budget")?;
+    require(
+        c.heat_model != HeatModel::Refined || q.get("surface").is_none(),
+        "refined surface statistics require a fine grid observer",
+    )?;
+    let surface = surface::prepare(b, &m, q)?;
     let mut nets = Map::new();
     let mut drivers = Map::new();
     let pins: Map<_, _> = b.pins.iter().map(|p| (p.id.as_str(), p)).collect();
@@ -498,13 +504,19 @@ pub(in crate::hdi) fn audit_with_ports(
         !matrices || detail && size <= 60000,
         "matrix export needs detail, max 60000 cells",
     )?;
-    let mut cache = None;
     require(
         !electrical || nets.values().map(|g| g.branches.len()).sum::<usize>() <= 150000,
         "matrix edge budget",
     )?;
-    super::thermal_step(b, runs, &thermal, Some(&mut cache))?;
-    let mut cache = cache.ok_or("E_RAIL missing heat matrix")?;
+    let (mut cache, mut contact) = if c.heat_model == HeatModel::Refined {
+        let (op, map) =
+            super::sheet::refined::build(b, runs, h, &c.watts, c.h_w_m2k, c.ambient_c, matrices)?;
+        (op, Some(map))
+    } else {
+        let mut cache = None;
+        super::thermal_step(b, runs, &thermal, Some(&mut cache))?;
+        (cache.ok_or("E_RAIL missing heat matrix")?, None)
+    };
     for it in 1..=max {
         let mut step = Step {
             volts: Map::new(),
@@ -516,21 +528,29 @@ pub(in crate::hdi) fn audit_with_ports(
         for (k, g) in &nets {
             step.solve(k, g, &temperature)?;
         }
-        let (rise, stats, err) = cache.solve(&step.heat)?;
+        let mapped = contact.as_ref().map(|g| g.push(&step.heat)).transpose()?;
+        let (rise, stats, err) = cache.solve(mapped.as_deref().unwrap_or(&step.heat))?;
         let (hot, peak) = rise
             .iter()
             .enumerate()
             .max_by(|a, b| a.1.total_cmp(b.1))
             .ok_or("E_RAIL empty")?;
-        let (pt, l) = m.center(hot);
+        let (pt, l) = contact
+            .as_ref()
+            .map_or_else(|| m.center(hot), |g| g.point(hot));
         let thermal_node = json!([pt, l, c.ambient_c + peak]);
         let last = (matrices || ports.is_some()).then(|| temperature.clone());
-        let mut dt: f64 = 0.;
-        for (t, &u) in temperature.iter_mut().zip(rise) {
-            let delta = c.ambient_c + u - *t;
-            dt = dt.max(delta.abs());
-            *t += damping * delta;
-        }
+        let dt = if let Some(grid) = &mut contact {
+            grid.update(rise, c.ambient_c, damping, &mut temperature)?
+        } else {
+            let mut change: f64 = 0.;
+            for (t, &u) in temperature.iter_mut().zip(rise) {
+                let delta = c.ambient_c + u - *t;
+                change = change.max(delta.abs());
+                *t += damping * delta;
+            }
+            change
+        };
         let di = if it == 1 {
             None
         } else {
@@ -566,6 +586,12 @@ pub(in crate::hdi) fn audit_with_ports(
                 "level":3,"basis":c.basis,"max_rise_k":max_rise,"thermal_margin_k":c.max_rise_c-max_rise,
                 "hotspot":thermal_node,"copper_w":step.loss,"balance_w":err,"pitch_um":h,"board":b.key,
                 "scope":"DC centre lines and ideal pad nodes, via walls and cell-centred sheets. Fixed loads and device heat, effective substrate, no contact, junction, dynamic or measurement model."});
+            if let Some(grid) = &contact {
+                out["refined"] = grid.describe(hot, matrices);
+            }
+            if let Some(probe) = &surface {
+                out["surface"] = probe.report(&m, rise, c.ambient_c, converged && !divergent)?;
+            }
             if refine > 1 {
                 out["plane_refinement"] = json!(refine);
                 out["mesh_qualified"] = json!(false);

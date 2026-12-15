@@ -2,6 +2,7 @@
 //! Isothermal slices across the heat-flow direction, in series between
 //! neighbouring cell centres. This is still a thin-sheet approximation.
 use super::*;
+pub(super) mod refined;
 
 #[derive(Default, Deserialize, Serialize, Clone, Copy, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -10,6 +11,7 @@ pub(super) enum HeatModel {
     Point,
     Land,
     Slices,
+    Refined,
 }
 
 // Signed integral from (0,0) to (x,y) inside a disk. Inclusion-exclusion

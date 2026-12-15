@@ -58,6 +58,21 @@ def review(deck, binding):
     return rows[0] if rows else {}
 
 
+def enclosure(a, b, error):
+    """Smallest binary64 enclosure of the exact sum of the stored values."""
+    from fractions import Fraction
+
+    def bound(x, delta, direction):
+        exact = Fraction(x) + Fraction(delta)
+        value = float(exact)
+        if (direction > 0 and value < exact) or (direction < 0 and value > exact):
+            value = math.nextafter(value, direction)
+        need(math.isfinite(value), "unbounded error expansion")
+        return value
+
+    return [bound(a, -error, -math.inf), bound(b, error, math.inf)]
+
+
 def score(t, e, rated):
     c = t["contract"]
     z = c["clock_tree"]["selected"]
@@ -65,7 +80,7 @@ def score(t, e, rated):
     sink = rc["sink"]
     lo, hi = z["an4235_hz"]
     target = k["bus_hz"]
-    band = {name: [a - err, b + err] for name, (a, b, err) in e.items()}
+    band = {name: enclosure(a, b, err) for name, (a, b, err) in e.items()}
 
     def within(name, lower, upper=math.inf):
         return name in band and lower <= band[name][0] <= band[name][1] <= upper

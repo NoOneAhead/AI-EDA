@@ -1,0 +1,75 @@
+{
+  "schema": "ShuntExtension/1",
+  "rated": {
+    "timing_sha256": "6d6f6adbde7d3ff30c022b1b43c8d3ac53f01fc7f7aca84d7d00cb25e7310b9a",
+    "hse_sha256": "ae7d951ce97b7c900f7bf7574acf255402f4b03b0b2da5e24cc8e35cd127f85f",
+    "parent_sha256": "30e04d4b9f27dd31888d2693651683109d75f94e1c56b6d06188af13a3de60aa"
+  },
+  "parts": {
+    "C0805C130F5GACTU": {
+      "maker": "KEMET",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -900,
+          0,
+          1150,
+          1450
+        ],
+        [
+          900,
+          0,
+          1150,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1450
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-900 0 1150 1450,900 0 1150 1450)",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C130F5GACTU",
+      "locator": "C0805C130F5GACTU p1 dimensional and electrical tables. C1003_C0G (20 Feb 2025) p12 Table 3 0805 density B C/Y/X=0.90/1.15/1.45 mm. C is an offset from centre.",
+      "scope": "Supplier nominal. Mounted C at 8 MHz, voltage swing, availability and assembly not verified.",
+      "parameters": {
+        "c_f": 1.3e-11,
+        "tolerance_pct": 1,
+        "tcr_ppm_per_k": 30,
+        "dielectric": "C0G",
+        "tcr_ref_c": 25,
+        "tcr_condition": "0 V DC, 1 MHz 1.0 Vrms"
+      },
+      "limits": {
+        "rated_v": 50,
+        "ta_c": [
+          -55,
+          125
+        ],
+        "ir_min_gohm": 100
+      },
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_source": "https://content.kemet.com/datasheets/kem_c1003_c0g_smd.pdf#page=12",
+      "height_um": 880,
+      "height_basis": "maximum",
+      "source_sha256": "913665ad8142f4802cd4c8a3a4572757dea9e01f46df4f06acfd41a873e37b29"
+    }
+  }
+}

@@ -52,7 +52,7 @@ def compare(a, b):
     return isclose(number(a), number(b), abs_tol=1e-6, rel_tol=1e-10)
 
 
-def sample(board, key, c, reply):
+def sample(board, key, c, reply, *, subcell=None):
     pitch = c["pitch_um"]
     h = number(c["h_w_m2k"])
     size = board["size"]
@@ -73,7 +73,11 @@ def sample(board, key, c, reply):
             0 < number(t["amps"]) <= 10 and 0.01 <= number(t["voltage_v"]) <= 100
             for t in c["loads"]
         )
-        and c.get("heat_model", "point") in ("point", "land", "slices")
+        and (
+            c.get("heat_model", "point") in ("point", "land", "slices")
+            if subcell is None
+            else c["heat_model"] == "refined"
+        )
         and c.get("plane_refinement", 1) in (1, 2, 4, 5, 8)
         and pitch % c.get("plane_refinement", 1) == 0
         and pitch // c.get("plane_refinement", 1) >= 40
@@ -103,8 +107,15 @@ def sample(board, key, c, reply):
         and 1 <= layer <= n
         and len(pt) == 2
         and all(
-            type(x) is int and 0 <= x < edge and x % pitch == pitch // 2
-            for x, edge in zip(pt, size, strict=True)
+            type(x) is int
+            and 0 <= x < edge
+            and (
+                x % pitch == pitch // 2
+                if subcell is None
+                else 0 <= subcell[i] < subcell[i + 2] <= edge
+                and x == (subcell[i] + subcell[i + 2]) // 2
+            )
+            for i, (x, edge) in enumerate(zip(pt, size, strict=True))
         )
         and number(temp) <= 200,
         "hotspot not a cell centre",

@@ -13,7 +13,7 @@ history.configure(ROOT)
 PROJECT = history.OUT / "project55"
 
 
-def controller():
+def cases():
     controller_cases()
     for suite in (
         "mcu_accuracy",
@@ -24,6 +24,10 @@ def controller():
         "thermal_gate",
     ):
         python("test_" + suite + "_055")
+
+
+def controller():
+    cases()
     from project_053 import project
 
     project(2, EXE.resolve(), PROJECT, generation=55)
@@ -35,6 +39,10 @@ def field():
 
 
 def gate(version="0.55.0"):
+    check(version, PROJECT, 55)
+
+
+def check(version, folder, generation):
     from mcu_smt_test_055 import verify
 
     projection = verify(
@@ -42,22 +50,22 @@ def gate(version="0.55.0"):
         Path("library/harwin_m20"),
     )
     assert projection["rotations"] == 4 and len(projection["rejected"]) == 16
-    save(PROJECT / "mounting_controls.json", projection)
+    save(folder / "mounting_controls.json", projection)
     from assembly_guard_055 import verify as verify_drawing
     from cam_roles_055 import controls, read_roles
     from readback_034 import sha
 
-    package = PROJECT / "cold/initial/package"
+    package = folder / "cold/initial/package"
     artwork = verify_drawing(package)
     assert len(artwork["rejected"]) == 16
-    save(PROJECT / "assembly_controls.json", artwork)
+    save(folder / "assembly_controls.json", artwork)
     checks = {n: controls(n) for n in (2, 4)}
     assert sum(len(r["accepted"]) for r in checks.values()) == 22
     assert sum(len(r["rejected"]) for r in checks.values()) == 36
-    drawing = read(PROJECT / "audit/origin.json")
+    drawing = read(folder / "audit/origin.json")
     assert sum(code == "E_PROJECTION" for code in drawing["rejected"].values()) >= 23
     save(
-        PROJECT / "cam_roles.json",
+        folder / "cam_roles.json",
         dict(
             controls=checks,
             files=read_roles(package / "cam"),
@@ -66,8 +74,8 @@ def gate(version="0.55.0"):
             scope="ML23 roles from the file set and any explicit declarations.",
         ),
     )
-    verify_release(version, PROJECT, 55)
-    report = read(PROJECT / "contract.json")
+    verify_release(version, folder, generation)
+    report = read(folder / "contract.json")
     records = report["records"]
     assert all(records[k]["status"] == "PASS" for k in ("M09", "M10", "M11"))
     assert not records["M09"]["evidence"]["unverified"]

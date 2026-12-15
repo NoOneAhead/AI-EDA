@@ -17,16 +17,32 @@ RECEPTACLE = "https://content.harwin.com/asset/d14aedc8-1eda-49e7-9bcb-88b15c633
 RECEPTACLE_HASH = "f0356cb72ac5dc25f6c59e058efb31b740ac9c4b716b92c1c9209dea26a0574e"
 
 
-def stack():
+def stack(*, legacy=False):
     # Values in micrometres from M20-876 issue 22 and M20-787 issue 10.
     # 876 note 3 defaults to ±0.15. 787 X.XX defaults to ±0.10.
     tip = (5800 - 200, 5800 + 200)
     base = (1270 - 200 + 2540 - 150, 1270 + 200 + 2540 + 150)
+    # The lower witness of the 1.27 dimension ends on the SMT tail
+    # centreline. Nominal product height is 5800+2540+1270+640/2.
+    # TYP is not an explicit tolerance. Apply note 3 as a sensitivity.
+    if not legacy:
+        base = base[0] + (640 - 150) // 2, base[1] + (640 + 150) // 2
     depth = (3660 - 100, 3660 + 100)
     socket = (7500 - 250, 7500 + 250)
     low = base[1] + socket[1]
     high = base[0] + tip[0] + socket[0] - depth[1]
     return dict(
+        **(
+            {}
+            if legacy
+            else dict(
+                nominal_total_um=5800 + 2540 + 1270 + 640 // 2,
+                heel_half_um=[245, 395],
+                condition="M20-876 issue 22 centreline datum. 0.64 TYP screened at +/-0.15 mm. Actual solder gap, wipe and tolerance unspecified.",
+                height_source="https://www.harwin.com/products/M20-8760242",
+                guaranteed=False,
+            )
+        ),
         face_height_um=list(base),
         plug_free_um=list(tip),
         contact_depth_um=list(depth),
@@ -54,7 +70,7 @@ def aligned(p):
     ]
 
 
-def geometry(p, parts, assembly, ports, board):
+def geometry(p, parts, assembly, ports, board, *, legacy=False):
     ref = p["id"]
     n = PARTS[p["mpn"]]
     a = assembly["ratings"][ref]
@@ -130,7 +146,7 @@ def geometry(p, parts, assembly, ports, board):
         if (
             name == ref
             or part["bottom"]
-            or part["package"]["height"] < stack()["face_height_um"][0]
+            or part["package"]["height"] < stack(legacy=legacy)["face_height_um"][0]
         ):
             continue
         size = part["package"]["body"]
@@ -318,7 +334,7 @@ def passive_bus(d, ports):
     )
 
 
-def study(d):
+def study(d, *, legacy=False):
     q = d["schematic"]
     ports = {pad: n for n, g in q["nets"].items() for pad in g}
     ports.update(dict.fromkeys(q["nc"]))
@@ -335,7 +351,9 @@ def study(d):
         "CONNECTORS",
     )
     fit = {
-        ref: geometry(p, parts, d["header_design"], ports, d["board"]["size"])
+        ref: geometry(
+            p, parts, d["header_design"], ports, d["board"]["size"], legacy=legacy
+        )
         for ref, p in heads.items()
     }
     power = heads[d["headers"]["supply"]["id"]]
@@ -347,7 +365,7 @@ def study(d):
     ]
     return dict(
         board=d["key"],
-        stack=stack(),
+        stack=stack(legacy=legacy),
         fit=fit,
         wrong_vin_alignments=risks,
         optional_rigid_alignment=rigid_option(power, heads),

@@ -73,6 +73,50 @@ pub(super) fn try_repair(
     for transfer in [false, true] {
         let solved = thermal(d, b, &runs, &c, log["thermal"].as_array_mut().unwrap())?;
         if solved["ok"] == true {
+            // Search reserve, not an acceptance tolerance. Reuse the existing
+            // cold pre-balance solve, including its original route digest.
+            let prior = number(&solved["result"], "thermal_margin_k")?;
+            if prior < 0.10 * number(&c, "max_rise_c")? {
+                let mut active = solved["result"].clone();
+                active["route_sha256"] =
+                    log["thermal"].as_array().unwrap().last().unwrap()["route_sha256"].clone();
+                let mut phase = json!({"accepted":false,"thermal":[]});
+                let branch = (|| -> Res<Vec<Run>> {
+                    let (trial, trace) = thermal_repair::flare::propose(
+                        b,
+                        &runs,
+                        bypass,
+                        &c,
+                        &active,
+                        &domain.no_taps,
+                    )?;
+                    phase["proposal"] = trace;
+                    require(trial != runs, "no supported improvement")?;
+                    let joint = domain.verify(b, &trial, cases)?;
+                    phase["bound"] = joint["bound"].clone();
+                    let next = thermal(d, b, &trial, &c, phase["thermal"].as_array_mut().unwrap())?;
+                    require(
+                        next["ok"] == true
+                            && number(&next["result"], "thermal_margin_k")? > prior + 1e-6,
+                        "no thermal gain or rail failure",
+                    )?;
+                    phase["restore"] = json!(
+                        runs.iter()
+                            .zip(&trial)
+                            .filter_map(|(x, y)| (x != y).then_some(x))
+                            .collect::<Vec<_>>()
+                    );
+                    Ok(trial)
+                })();
+                match branch {
+                    Ok(trial) => {
+                        runs = trial;
+                        phase["accepted"] = json!(true);
+                    }
+                    Err(why) => phase["rejected"] = json!(why),
+                }
+                log["flare"] = phase;
+            }
             break;
         }
         require(
@@ -103,6 +147,14 @@ pub(super) fn try_repair(
     }
     let (bridged, trace) = copper_bridge::explore(b, &runs, bypass, true)?;
     log["balance"] = trace;
+    if log["flare"]["accepted"] == true {
+        log["flare"]["before_balance"] = json!(
+            runs.iter()
+                .zip(&bridged)
+                .filter_map(|(x, y)| (x != y).then_some(x))
+                .collect::<Vec<_>>()
+        );
+    }
     if let Some(before) = before_move {
         require(
             before
