@@ -1,6 +1,7 @@
 //! Intent compiler. Staged, bounded search over isolated candidates.
 mod board;
 pub(crate) mod bridge;
+pub(crate) mod brief;
 pub(crate) mod passive;
 pub(crate) use session::frozen;
 mod session;

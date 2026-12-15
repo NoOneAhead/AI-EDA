@@ -1,0 +1,10 @@
+[
+  {"package":"R0805","value":"120"},
+  {"package":"R0805","value":"1k"},
+  {"package":"R0805","value":"10k"},
+  {"package":"R0805","value":"100k"},
+  {"package":"C0805","value":"100p"},
+  {"package":"C0805","value":"1n"},
+  {"package":"C0805","value":"100n"},
+  {"package":"C0805","value":"1u"}
+]

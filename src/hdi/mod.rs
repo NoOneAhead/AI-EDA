@@ -94,6 +94,9 @@ pub fn cli(arg: &str, out: Option<&Path>) -> V {
 }
 pub fn query(q: &Value, out: Option<&Path>) -> V {
     let op = q["op"].as_str().unwrap_or("solve");
+    if op == "passive_brief" {
+        return crate::design::brief::run(q, out);
+    }
     if op == "passive_design" {
         return crate::design::passive::run(q, out);
     }
