@@ -1,8 +1,16 @@
-# AI-EDA 0.37.0
+# AI-EDA 0.38.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.37.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.38.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.38 · 从各路额定值到降压电源板
+
+在便携包根目录运行 `dist/aieda.exe hdi examples/acceptance/buck38.json --out build/buck-review`，指定尚未使用的审查目录。也可用 `hardware_brief` 提交中文的输入电压范围、各路电压电流、负载区间、稳态偏差、带宽、纹波和满载效率。支持一至两路独立同步降压。输出含可编辑板源、实际铜回路、物料和有条件的电气筛查。纹波等指标超限时拦截导出。
+
+局部回流把示例的最坏稳态偏差从 2.96% 降到 2.68%，同时增加了续流投影面积。负载动态、器件极限与板厂工艺还缺证据。七类公开需求可编译，完整工程验收仍无通过项。
+
+[综合方法](docs/buck-038.md) · [物料证据](docs/buck-parts-038.md) · [反馈和纹波模型](docs/ripple-038.md) · [复验记录](docs/validation-038.md)
 
 ## 0.37 · 从中文需求生成 PCB 审查候选
 

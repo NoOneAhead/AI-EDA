@@ -118,6 +118,13 @@ def smoke(folder, version):
     assert candidate["ok"] and not candidate["qualified"] and candidate["acceptance"]=="unknown"
     assert candidate["artifact"]["status"]=="review_export" and (folder/"precision/manifest.json").is_file()
     assert candidate["access"]["missing"]==[] and candidate["power"]["status"]=="screened"
+    public = json.loads((folder/"examples/acceptance/public.json").read_bytes())
+    row = next(r for r in public["projects"] if r["id"]==4)
+    query = dict(op="hardware_brief",text=row["requirement"],size_mm=row["size_mm"],layers=row["layers"],stage="review")
+    buck = json.loads(run("hdi",json.dumps(query),"--out","buck"))
+    assert buck["ok"] and buck["power"]["cases"]==8 and not buck["qualified"]
+    assert (folder/"buck/physical.json").is_file() and (folder/"buck/manifest.json").is_file()
+    assert buck["artifact"]["status"]=="review_export" and buck["status"]=="conditional_only"
     print("isolated runtime", version, result["selected"], v["status"], flush=True)
 
 
@@ -151,7 +158,7 @@ def package():
     for name in filter(None, tracked):
         p = ROOT / name
         if name.startswith("docs/") and not (
-            name.endswith(("-037.md", "-036.md", "-035.md", "-034.md", "-033.md", "-032.md", "-031.md", "-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
+            name.endswith(("-038.md", "-037.md", "-036.md", "-035.md", "-034.md", "-033.md", "-032.md", "-031.md", "-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
         ):
             continue
         if name.startswith("examples/") and not (

@@ -1,0 +1,54 @@
+board panel = rect(70.000mm,48.000mm) | layers(4)
+layer L1 signal copper=0.035mm ref=L2
+layer L2 ground net=GND copper=0.035mm
+layer L3 power net=VIN copper=0.035mm
+layer L4 signal copper=0.035mm ref=L3
+dielectric L1 thickness=0.18mm er=4.2
+dielectric L2 thickness=1.10mm er=4.2
+dielectric L3 thickness=0.18mm er=4.2
+rules cluster=bypass grid=0.125mm width=0.2mm gap=0.2mm edge=0.4mm via=0.6mm drill=0.3mm angles=45 strategy=balanced
+variant = 6
+class rail power width=0.5mm gap=0.2mm = VIN,GND,SWA,OUTA,SWB,OUTB
+path SWA priority=180 max_vias=2
+path FBA priority=150 max_vias=2
+path BOOTA priority=170 max_vias=2
+path SWB priority=180 max_vias=2
+path FBB priority=150 max_vias=2
+path BOOTB priority=170 max_vias=2
+J0 = device("TSW-102-07-G-D") | auto(0.800mm,12.000mm,8.000mm,36.000mm)
+UA = device("LMR51420XFDDCR") | auto(19.880mm,6.030mm,35.000mm,17.970mm)
+CA = device("GRM188R71H104KA93D") | auto()
+I0A = device("GRM32ER71H475KA88L") | near(UA.VIN, max=9mm)
+I1A = device("GRM32ER71H475KA88L") | near(UA.VIN, max=9mm)
+BA = device("GRM188R71E104KA01D") | near(UA.CB, max=6mm)
+LA = device("74437349100") | near(UA.SW, max=8mm)
+O0A = device("GRM32ER71E226KE15L") | near(LA.2, max=8mm)
+O1A = device("GRM32ER71E226KE15L") | near(LA.2, max=8mm)
+TA = device("TNPW060395K3BYEA") | rotate(180) | near(UA.FB, max=6mm)
+RA = device("TNPW060313K0BYEA") | rotate(180) | near(UA.FB, max=6mm)
+JA = device("TSW-102-07-G-D") | auto(62.000mm,1.000mm,69.200mm,23.000mm)
+bypass CA.1 = UA.VIN
+net SWA = [UA.SW,BA.2,LA.1]
+net BOOTA = [BA.1,UA.CB]
+net FBA = [UA.FB,TA.2,RA.1]
+net OUTA = [LA.2,TA.1,O0A.1,O1A.1,JA.1,JA.3]
+UB = device("LMR51420XFDDCR") | auto(19.880mm,30.030mm,35.000mm,41.970mm)
+CB = device("GRM188R71H104KA93D") | auto()
+I0B = device("GRM32ER71H475KA88L") | near(UB.VIN, max=9mm)
+I1B = device("GRM32ER71H475KA88L") | near(UB.VIN, max=9mm)
+BB = device("GRM188R71E104KA01D") | near(UB.CB, max=6mm)
+LB = device("74437349082") | near(UB.SW, max=8mm)
+O0B = device("GRM32ER71E226KE15L") | near(LB.2, max=8mm)
+O1B = device("GRM32ER71E226KE15L") | near(LB.2, max=8mm)
+TB = device("TNPW060396K5BYEA") | rotate(180) | near(UB.FB, max=6mm)
+RB = device("TNPW060321K5BYEA") | rotate(180) | near(UB.FB, max=6mm)
+JB = device("TSW-102-07-G-D") | auto(62.000mm,25.000mm,69.200mm,47.000mm)
+bypass CB.1 = UB.VIN
+net SWB = [UB.SW,BB.2,LB.1]
+net BOOTB = [BB.1,UB.CB]
+net FBB = [UB.FB,TB.2,RB.1]
+net OUTB = [LB.2,TB.1,O0B.1,O1B.1,JB.1,JB.3]
+pin J0.1 = source(15.000V)
+pin J0.2 = ground
+net VIN = [J0.1,J0.3,UA.VIN,UA.EN,CA.1,I0A.1,I1A.1,UB.VIN,UB.EN,CB.1,I0B.1,I1B.1]
+net GND = [J0.2,J0.4,UA.GND,CA.2,I0A.2,I1A.2,RA.2,O0A.2,O1A.2,JA.2,JA.4,UB.GND,CB.2,I0B.2,I1B.2,RB.2,O0B.2,O1B.2,JB.2,JB.4]

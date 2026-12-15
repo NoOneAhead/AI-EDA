@@ -1,0 +1,17 @@
+{
+  "status": "numeric_review_only",
+  "release": false,
+  "cases": 8,
+  "waveforms": 192,
+  "max_fft_pp_v": 0.018696982334293413,
+  "max_grid_diff_v": 8.705716065520591e-07,
+  "worst_conditional_accuracy": 0.029637127576663813,
+  "min_conditional_efficiency": 0.8994863058717327,
+  "rejected": [
+    "scope",
+    "path",
+    "divider",
+    "current",
+    "energy"
+  ]
+}
