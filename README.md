@@ -1,8 +1,14 @@
-# AI-EDA 0.39.0
+# AI-EDA 0.40.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.39.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.40.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.40 · 以太网、USB 和模拟采集的协同布局
+
+运行 `dist/aieda.exe hdi examples/acceptance/ether.json` 合成多接口原理连接和 BOM，或用 `dist/aieda.exe hdi examples/acceptance/integrated.json` 进行布局、分组布线和叠层筛查。中文 `hardware_brief` 支持按通道数、采样速率、差分目标等条件提交。原理、引脚和工艺边界见[综合板](docs/ether-040.md)、[器件](docs/ether-parts-040.md)、[布线](docs/groups-040.md)与[验证报告](docs/validation-040.md)。
+
+公开第 15 类的 131 件板达到 67/67 网，制造图独立回读一致。USB 与以太网的阻抗仍有越界，模拟满量程需比例换算，电热与 EMC 待审。审查级文件不能直接用作生产依据。
 
 ## 0.39 · 存储总线和逐段时延
 

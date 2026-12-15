@@ -131,6 +131,11 @@ def smoke(folder, version):
     generated=json.loads(run("hdi",json.dumps(lane)))
     routes=json.loads(run("hdi",json.dumps(generated["request"])))
     assert routes["ok"] and routes["connected"]==routes["nets"] and not routes["qualified"]
+    ether=json.loads(run("hdi","examples/acceptance/ether.json"))
+    assert ether["ok"] and not ether["placed"] and not ether["qualified"]
+    integrated=json.loads(run("hdi","examples/acceptance/integrated.json"))
+    assert integrated["routed"] and not integrated["ok"] and not integrated["qualified"]
+    assert integrated["holds"] and integrated["solution"]["ok"] and integrated["placement"]["ok"]
     print("isolated runtime", version, result["selected"], v["status"], flush=True)
 
 
@@ -164,7 +169,7 @@ def package():
     for name in filter(None, tracked):
         p = ROOT / name
         if name.startswith("docs/") and not (
-            name.endswith(("-039.md", "-038.md", "-037.md", "-036.md", "-035.md", "-034.md", "-033.md", "-032.md", "-031.md", "-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
+            name.endswith(("-040.md", "-039.md", "-038.md", "-037.md", "-036.md", "-035.md", "-034.md", "-033.md", "-032.md", "-031.md", "-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
         ):
             continue
         if name.startswith("examples/") and not (
