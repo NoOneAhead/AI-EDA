@@ -1,0 +1,1878 @@
+{
+  "schema": "UsbParts/1",
+  "review": "2026-12-15",
+  "axes": "top_view_x_right_y_up",
+  "units": "um",
+  "parts": {
+    "USB4110-GF-A": {
+      "maker": "GCT",
+      "package": "USB4110",
+      "origin": "pcb_edge_center",
+      "pins": [
+        "A1+B12",
+        "A4+B9",
+        "B8",
+        "A5",
+        "B7",
+        "A6",
+        "A7",
+        "B6",
+        "A8",
+        "B5",
+        "B4+A9",
+        "B1+A12",
+        "SH1",
+        "SH2",
+        "SH3",
+        "SH4"
+      ],
+      "functions": [
+        "GND",
+        "VBUS",
+        "SBU2",
+        "CC1",
+        "DM",
+        "DP",
+        "DM",
+        "DP",
+        "SBU1",
+        "CC2",
+        "VBUS",
+        "GND",
+        "SHELL",
+        "SHELL",
+        "SHELL",
+        "SHELL"
+      ],
+      "roles": [
+        "ground",
+        "source(5V)",
+        "nc",
+        "passive",
+        "io",
+        "io",
+        "io",
+        "io",
+        "nc",
+        "passive",
+        "passive",
+        "passive",
+        "ground_in",
+        "ground_in",
+        "ground_in",
+        "ground_in"
+      ],
+      "pads_um": [
+        [
+          -3200,
+          7355,
+          600,
+          1150
+        ],
+        [
+          -2400,
+          7355,
+          600,
+          1150
+        ],
+        [
+          -1750,
+          7355,
+          300,
+          1150
+        ],
+        [
+          -1250,
+          7355,
+          300,
+          1150
+        ],
+        [
+          -750,
+          7355,
+          300,
+          1150
+        ],
+        [
+          -250,
+          7355,
+          300,
+          1150
+        ],
+        [
+          250,
+          7355,
+          300,
+          1150
+        ],
+        [
+          750,
+          7355,
+          300,
+          1150
+        ],
+        [
+          1250,
+          7355,
+          300,
+          1150
+        ],
+        [
+          1750,
+          7355,
+          300,
+          1150
+        ],
+        [
+          2400,
+          7355,
+          600,
+          1150
+        ],
+        [
+          3200,
+          7355,
+          600,
+          1150
+        ],
+        [
+          -5110,
+          2850,
+          2180,
+          2000
+        ],
+        [
+          5110,
+          2850,
+          2180,
+          2000
+        ],
+        [
+          -5110,
+          6780,
+          2180,
+          2000
+        ],
+        [
+          5110,
+          6780,
+          2180,
+          2000
+        ]
+      ],
+      "npth_um": [
+        [
+          -2890,
+          6280,
+          650
+        ],
+        [
+          2890,
+          6280,
+          650
+        ]
+      ],
+      "body_um": [
+        11600,
+        8000
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-3200 7355 600 1150,-2400 7355 600 1150,-1750 7355 300 1150,-1250 7355 300 1150,-750 7355 300 1150,-250 7355 300 1150,250 7355 300 1150,750 7355 300 1150,1250 7355 300 1150,1750 7355 300 1150,2400 7355 600 1150,3200 7355 600 1150,-5110 2850 2180 2000,5110 2850 2180 2000,-5110 6780 2180 2000,5110 6780 2180 2000)",
+      "source": "https://gct.co/files/drawings/usb4110.pdf",
+      "locator": "USB4110 Rev B4 sheet 1. Ordering, pins, electrical limits, right-angle PCB top view.",
+      "scope": "Four shared lands include two receptacle contacts each. VBUS pad 2 represents the external supply, pad 11 is the same node. No PD or source mode.",
+      "parameters": {
+        "contacts": 16,
+        "signal_lands": 12,
+        "shell_lands": 4,
+        "layout_tolerance_um": 50
+      },
+      "limits": {
+        "vbus_collective_a": 5,
+        "gnd_collective_a": 6.25,
+        "cc_per_pin_a": 1.25,
+        "other_per_pin_a": 0.25,
+        "connector_voltage_v": 48
+      },
+      "body_max_um": [
+        11600,
+        8000
+      ],
+      "edge": {
+        "edge_y_um": 0,
+        "inward": "+Y",
+        "insertion_axis": "+Y",
+        "mating_side": "-Y",
+        "plug_clearance_min_um": 1850
+      },
+      "source_sha256": "b083cd7825c1d58d590e9b0ec6e8533ec43711b385d448d7b7a0fd25bd7f4d71",
+      "screen": "sink_only",
+      "height_um": 3260,
+      "height_basis": "drawing_nominal"
+    },
+    "126-221-160018-H8G": {
+      "maker": "BBJconn",
+      "package": "TYPE-C-16P-SMT",
+      "origin": "pcb_edge_center",
+      "pins": [
+        "A1+B12",
+        "A4+B9",
+        "B8",
+        "A5",
+        "B7",
+        "A6",
+        "A7",
+        "B6",
+        "A8",
+        "B5",
+        "B4+A9",
+        "B1+A12",
+        "SH1",
+        "SH2",
+        "SH3",
+        "SH4"
+      ],
+      "functions": [
+        "GND",
+        "VBUS",
+        "SBU2",
+        "CC1",
+        "DM",
+        "DP",
+        "DM",
+        "DP",
+        "SBU1",
+        "CC2",
+        "VBUS",
+        "GND",
+        "SHELL",
+        "SHELL",
+        "SHELL",
+        "SHELL"
+      ],
+      "roles": [
+        "ground",
+        "source(5V)",
+        "nc",
+        "passive",
+        "io",
+        "io",
+        "io",
+        "io",
+        "nc",
+        "passive",
+        "passive",
+        "passive",
+        "ground_in",
+        "ground_in",
+        "ground_in",
+        "ground_in"
+      ],
+      "pads_um": [
+        [
+          -3200,
+          6675,
+          650,
+          1150
+        ],
+        [
+          -2400,
+          6675,
+          650,
+          1150
+        ],
+        [
+          -1750,
+          6675,
+          350,
+          1150
+        ],
+        [
+          -1250,
+          6675,
+          350,
+          1150
+        ],
+        [
+          -750,
+          6675,
+          350,
+          1150
+        ],
+        [
+          -250,
+          6675,
+          350,
+          1150
+        ],
+        [
+          250,
+          6675,
+          350,
+          1150
+        ],
+        [
+          750,
+          6675,
+          350,
+          1150
+        ],
+        [
+          1250,
+          6675,
+          350,
+          1150
+        ],
+        [
+          1750,
+          6675,
+          350,
+          1150
+        ],
+        [
+          2400,
+          6675,
+          650,
+          1150
+        ],
+        [
+          3200,
+          6675,
+          650,
+          1150
+        ],
+        [
+          -4925,
+          2100,
+          1750,
+          1700
+        ],
+        [
+          4925,
+          2100,
+          1750,
+          1700
+        ],
+        [
+          -4925,
+          6100,
+          1750,
+          1300
+        ],
+        [
+          4925,
+          6100,
+          1750,
+          1300
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        11250,
+        6650
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-3200 6675 650 1150,-2400 6675 650 1150,-1750 6675 350 1150,-1250 6675 350 1150,-750 6675 350 1150,-250 6675 350 1150,250 6675 350 1150,750 6675 350 1150,1250 6675 350 1150,1750 6675 350 1150,2400 6675 650 1150,3200 6675 650 1150,-4925 2100 1750 1700,4925 2100 1750 1700,-4925 6100 1750 1300,4925 6100 1750 1300)",
+      "source": "https://www.bbjconn.com/upfile/20260326/202603261856544566.pdf",
+      "locator": "0482-1 Rev A0 p.1. Top-view land drawing, 0.80 mm board, 7.25 mm pad outer edge. Shell center rows 2.10 and 6.10 mm.",
+      "scope": "Four outer shared lands include two receptacle contacts each. Shell bond is a board decision. Body envelope includes shell width and excludes projecting solder tails. No PD or source mode.",
+      "parameters": {
+        "contacts": 16,
+        "signal_lands": 12,
+        "shell_lands": 4,
+        "layout_tolerance_um": 50,
+        "pcb_thickness_um": 800
+      },
+      "limits": {
+        "connector_rated_a": 5,
+        "connector_voltage_v": 20,
+        "ambient_c": [
+          -40,
+          85
+        ]
+      },
+      "body_max_um": [
+        11250,
+        6650
+      ],
+      "edge": {
+        "edge_y_um": 0,
+        "inward": "+Y",
+        "insertion_axis": "+Y",
+        "mating_side": "-Y"
+      },
+      "source_sha256": "5c2d5848a5c4cf3394bac535f32b25130c715821991d748f024c9437b963b4a3",
+      "screen": "sink_only",
+      "rating_source": "https://www.bbjconn.com/page/cn/p_view?id=10508",
+      "height_um": 3260,
+      "height_basis": "drawing_nominal"
+    },
+    "CP2102N-A02-GQFN24": {
+      "maker": "Silicon Labs",
+      "package": "QFN24",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "EP"
+      ],
+      "functions": [
+        "RI_CLK",
+        "GND",
+        "DP",
+        "DM",
+        "VIO",
+        "VDD",
+        "VREGIN",
+        "VBUS_SENSE",
+        "RESET_N",
+        "NC",
+        "GPIO3_WAKEUP",
+        "GPIO2_RS485",
+        "GPIO1_RXT",
+        "GPIO0_TXT",
+        "SUSPEND_N",
+        "NC",
+        "SUSPEND",
+        "CTS_N",
+        "RTS_N",
+        "RXD",
+        "TXD",
+        "DSR_N",
+        "DTR_N",
+        "DCD_N",
+        "GND"
+      ],
+      "roles": [
+        "input",
+        "ground_in",
+        "io",
+        "io",
+        "power_in",
+        "source(3.3V)",
+        "power_in",
+        "input",
+        "io",
+        "nc",
+        "gpio",
+        "gpio",
+        "gpio",
+        "gpio",
+        "output",
+        "nc",
+        "output",
+        "input",
+        "output",
+        "input",
+        "output",
+        "input",
+        "output",
+        "input",
+        "ground_in"
+      ],
+      "pads_um": [
+        [
+          -1950,
+          1250,
+          850,
+          300
+        ],
+        [
+          -1950,
+          750,
+          850,
+          300
+        ],
+        [
+          -1950,
+          250,
+          850,
+          300
+        ],
+        [
+          -1950,
+          -250,
+          850,
+          300
+        ],
+        [
+          -1950,
+          -750,
+          850,
+          300
+        ],
+        [
+          -1950,
+          -1250,
+          850,
+          300
+        ],
+        [
+          -1250,
+          -1950,
+          300,
+          850
+        ],
+        [
+          -750,
+          -1950,
+          300,
+          850
+        ],
+        [
+          -250,
+          -1950,
+          300,
+          850
+        ],
+        [
+          250,
+          -1950,
+          300,
+          850
+        ],
+        [
+          750,
+          -1950,
+          300,
+          850
+        ],
+        [
+          1250,
+          -1950,
+          300,
+          850
+        ],
+        [
+          1950,
+          -1250,
+          850,
+          300
+        ],
+        [
+          1950,
+          -750,
+          850,
+          300
+        ],
+        [
+          1950,
+          -250,
+          850,
+          300
+        ],
+        [
+          1950,
+          250,
+          850,
+          300
+        ],
+        [
+          1950,
+          750,
+          850,
+          300
+        ],
+        [
+          1950,
+          1250,
+          850,
+          300
+        ],
+        [
+          1250,
+          1950,
+          300,
+          850
+        ],
+        [
+          750,
+          1950,
+          300,
+          850
+        ],
+        [
+          250,
+          1950,
+          300,
+          850
+        ],
+        [
+          -250,
+          1950,
+          300,
+          850
+        ],
+        [
+          -750,
+          1950,
+          300,
+          850
+        ],
+        [
+          -1250,
+          1950,
+          300,
+          850
+        ],
+        [
+          0,
+          0,
+          2550,
+          2550
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        4000,
+        4000
+      ],
+      "body_basis": "basic",
+      "geometry": "lands(-1950 1250 850 300,-1950 750 850 300,-1950 250 850 300,-1950 -250 850 300,-1950 -750 850 300,-1950 -1250 850 300,-1250 -1950 300 850,-750 -1950 300 850,-250 -1950 300 850,250 -1950 300 850,750 -1950 300 850,1250 -1950 300 850,1950 -1250 850 300,1950 -750 850 300,1950 -250 850 300,1950 250 850 300,1950 750 850 300,1950 1250 850 300,1250 1950 300 850,750 1950 300 850,250 1950 300 850,-250 1950 300 850,-750 1950 300 850,-1250 1950 300 850,0 0 2550 2550)",
+      "source": "https://www.silabs.com/documents/public/data-sheets/cp2102n-datasheet.pdf",
+      "locator": "Rev 1.5 Table 1.1, Figs 2.1 and 2.5, Tables 3.1/2/6/7/10, 5.2, 7.1 and 7.2, sections 4.3.1 and 4.3.11.",
+      "scope": "USB bus powered. VIO tied to VDD. Typical active and suspend currents exclude external circuits and USB pull-up. Regulator rating includes internal load. EP rectangular envelope omits pin-1 chamfer.",
+      "parameters": {
+        "baud_typ_a": {
+          "115200": 0.0095,
+          "3000000": 0.0137
+        },
+        "suspend_typ_a": 0.000195,
+        "usb_pullup_typ_a": 0.0002,
+        "regulated_typ_v": 3.3,
+        "active_max_a": null,
+        "usb_full_speed_mbps": 12
+      },
+      "limits": {
+        "vregin_v": [
+          3,
+          5.25
+        ],
+        "vregin_regulated_min_v": 4.1,
+        "vdd_regulated_v": [
+          3.1,
+          3.6
+        ],
+        "regulated_test_a": [
+          0.001,
+          0.1
+        ],
+        "ldo_total_a": 0.1,
+        "usb_pullup_max_a": 0.00023,
+        "vio_min_v": 1.71,
+        "vio_max": "VDD",
+        "vih_below_vio_v": 0.6,
+        "vil_max_v": 0.6,
+        "voh_below_vio_v": 0.7,
+        "voh_low_drive_test_a": 0.00475,
+        "vol_max_v": 0.6,
+        "vol_low_drive_test_a": 0.0065,
+        "leak_below_vio_max_a": 1.1e-06,
+        "leak_above_vio_max_a": 0.00015,
+        "vbus_abs_above_vio_v": 2.5,
+        "ambient_c": [
+          -40,
+          85
+        ]
+      },
+      "ep": {
+        "pin": 25,
+        "chamfer": "upper_left",
+        "chamfer_um": 250,
+        "model": "rectangle_envelope",
+        "mask_clearance_min_um": 60,
+        "stencil_thickness_um": 125,
+        "paste_array": [
+          2,
+          2
+        ],
+        "paste_square_um": 900,
+        "paste_pitch_um": 1200,
+        "source": "https://www.silabs.com/documents/public/data-sheets/cp2102n-datasheet.pdf#page=39",
+        "locator": "Rev 1.5 land pattern and following page notes 3-7. NSMD minimum clearance on all sides, 1:1 perimeter apertures, center window array."
+      },
+      "height_um": 800,
+      "height_basis": "maximum"
+    },
+    "CP2102N-A02-GQFN28": {
+      "maker": "Silicon Labs",
+      "package": "QFN28",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "EP"
+      ],
+      "functions": [
+        "DCD_N",
+        "RI_CLK",
+        "GND",
+        "DP",
+        "DM",
+        "VDD",
+        "VREGIN",
+        "VBUS_SENSE",
+        "RESET_N",
+        "NC",
+        "SUSPEND_N",
+        "SUSPEND",
+        "CHREN",
+        "CHR1",
+        "CHR0",
+        "GPIO3_WAKEUP",
+        "GPIO2_RS485",
+        "GPIO1_RXT",
+        "GPIO0_TXT",
+        "GPIO6",
+        "GPIO5",
+        "GPIO4",
+        "CTS_N",
+        "RTS_N",
+        "RXD",
+        "TXD",
+        "DSR_N",
+        "DTR_N",
+        "GND"
+      ],
+      "roles": [
+        "input",
+        "input",
+        "ground_in",
+        "io",
+        "io",
+        "source(3.3V)",
+        "power_in",
+        "input",
+        "io",
+        "nc",
+        "output",
+        "output",
+        "output",
+        "output",
+        "output",
+        "gpio",
+        "gpio",
+        "gpio",
+        "gpio",
+        "gpio",
+        "gpio",
+        "gpio",
+        "input",
+        "output",
+        "input",
+        "output",
+        "input",
+        "output",
+        "ground_in"
+      ],
+      "pads_um": [
+        [
+          -2400,
+          1500,
+          950,
+          300
+        ],
+        [
+          -2400,
+          1000,
+          950,
+          300
+        ],
+        [
+          -2400,
+          500,
+          950,
+          300
+        ],
+        [
+          -2400,
+          0,
+          950,
+          300
+        ],
+        [
+          -2400,
+          -500,
+          950,
+          300
+        ],
+        [
+          -2400,
+          -1000,
+          950,
+          300
+        ],
+        [
+          -2400,
+          -1500,
+          950,
+          300
+        ],
+        [
+          -1500,
+          -2400,
+          300,
+          950
+        ],
+        [
+          -1000,
+          -2400,
+          300,
+          950
+        ],
+        [
+          -500,
+          -2400,
+          300,
+          950
+        ],
+        [
+          0,
+          -2400,
+          300,
+          950
+        ],
+        [
+          500,
+          -2400,
+          300,
+          950
+        ],
+        [
+          1000,
+          -2400,
+          300,
+          950
+        ],
+        [
+          1500,
+          -2400,
+          300,
+          950
+        ],
+        [
+          2400,
+          -1500,
+          950,
+          300
+        ],
+        [
+          2400,
+          -1000,
+          950,
+          300
+        ],
+        [
+          2400,
+          -500,
+          950,
+          300
+        ],
+        [
+          2400,
+          0,
+          950,
+          300
+        ],
+        [
+          2400,
+          500,
+          950,
+          300
+        ],
+        [
+          2400,
+          1000,
+          950,
+          300
+        ],
+        [
+          2400,
+          1500,
+          950,
+          300
+        ],
+        [
+          1500,
+          2400,
+          300,
+          950
+        ],
+        [
+          1000,
+          2400,
+          300,
+          950
+        ],
+        [
+          500,
+          2400,
+          300,
+          950
+        ],
+        [
+          0,
+          2400,
+          300,
+          950
+        ],
+        [
+          -500,
+          2400,
+          300,
+          950
+        ],
+        [
+          -1000,
+          2400,
+          300,
+          950
+        ],
+        [
+          -1500,
+          2400,
+          300,
+          950
+        ],
+        [
+          0,
+          0,
+          3350,
+          3350
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        5000,
+        5000
+      ],
+      "body_basis": "basic",
+      "geometry": "lands(-2400 1500 950 300,-2400 1000 950 300,-2400 500 950 300,-2400 0 950 300,-2400 -500 950 300,-2400 -1000 950 300,-2400 -1500 950 300,-1500 -2400 300 950,-1000 -2400 300 950,-500 -2400 300 950,0 -2400 300 950,500 -2400 300 950,1000 -2400 300 950,1500 -2400 300 950,2400 -1500 950 300,2400 -1000 950 300,2400 -500 950 300,2400 0 950 300,2400 500 950 300,2400 1000 950 300,2400 1500 950 300,1500 2400 300 950,1000 2400 300 950,500 2400 300 950,0 2400 300 950,-500 2400 300 950,-1000 2400 300 950,-1500 2400 300 950,0 0 3350 3350)",
+      "source": "https://www.silabs.com/documents/public/data-sheets/cp2102n-datasheet.pdf",
+      "locator": "Rev 1.5 Table 1.1, Figs 2.1 and 2.5, Tables 3.1/2/6/7/10, 5.1, 6.1 and 6.2, sections 4.3.1 and 4.3.11.",
+      "scope": "USB bus powered. No external VIO terminal. VIO equals VDD per 3.1 n.3. No battery charging. Typical active and suspend currents exclude external circuits and USB pull-up. EP envelope omits C0.35.",
+      "parameters": {
+        "baud_typ_a": {
+          "115200": 0.0095,
+          "3000000": 0.0137
+        },
+        "suspend_typ_a": 0.000195,
+        "usb_pullup_typ_a": 0.0002,
+        "regulated_typ_v": 3.3,
+        "active_max_a": null,
+        "usb_full_speed_mbps": 12
+      },
+      "limits": {
+        "vregin_v": [
+          3,
+          5.25
+        ],
+        "vregin_regulated_min_v": 4.1,
+        "vdd_regulated_v": [
+          3.1,
+          3.6
+        ],
+        "regulated_test_a": [
+          0.001,
+          0.1
+        ],
+        "ldo_total_a": 0.1,
+        "usb_pullup_max_a": 0.00023,
+        "vio_min_v": 1.71,
+        "vio_max": "VDD",
+        "vih_below_vio_v": 0.6,
+        "vil_max_v": 0.6,
+        "voh_below_vio_v": 0.7,
+        "voh_low_drive_test_a": 0.00475,
+        "vol_max_v": 0.6,
+        "vol_low_drive_test_a": 0.0065,
+        "leak_below_vio_max_a": 1.1e-06,
+        "leak_above_vio_max_a": 0.00015,
+        "vbus_abs_above_vio_v": 2.5,
+        "ambient_c": [
+          -40,
+          85
+        ]
+      },
+      "ep": {
+        "pin": 29,
+        "chamfer": "upper_left",
+        "chamfer_um": 350,
+        "model": "rectangle_envelope",
+        "mask_clearance_min_um": 60,
+        "stencil_thickness_um": 125,
+        "paste_array": [
+          2,
+          2
+        ],
+        "paste_square_um": 1200,
+        "paste_pitch_um": 1500,
+        "source": "https://www.silabs.com/documents/public/data-sheets/cp2102n-datasheet.pdf#page=35",
+        "locator": "Rev 1.5 land pattern and following page notes 3-7. NSMD minimum clearance on all sides, 1:1 perimeter apertures, center window array."
+      },
+      "height_um": 800,
+      "height_basis": "maximum"
+    },
+    "TPD2E2U06DCKR": {
+      "maker": "Texas Instruments",
+      "package": "DCK0003A",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2",
+        "3"
+      ],
+      "functions": [
+        "IO1",
+        "IO2",
+        "GND"
+      ],
+      "roles": [
+        "passive",
+        "passive",
+        "ground_in"
+      ],
+      "pads_um": [
+        [
+          -1100,
+          650,
+          950,
+          400
+        ],
+        [
+          -1100,
+          -650,
+          950,
+          400
+        ],
+        [
+          1100,
+          0,
+          950,
+          400
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2400,
+        2150
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-1100 650 950 400,-1100 -650 950 400,1100 0 950 400)",
+      "source": "https://www.ti.com/lit/ds/symlink/tpd2e2u06.pdf",
+      "locator": "SLLSEG9C pp.3-4, orderable DCK variant, DCK0003A package and board layout.",
+      "scope": "No integrated VBUS clamp or VCC pin. R50 um corners represented by rectangular envelopes. Body excludes mold flash. Device pulse ratings do not certify a port.",
+      "parameters": {
+        "line_typ_pf": 1.5,
+        "capacitance_test_v": 2.5,
+        "capacitance_test_hz": 1000000
+      },
+      "limits": {
+        "input_v": [
+          0,
+          5.5
+        ],
+        "line_max_pf": 1.9,
+        "contact_kv": 25,
+        "air_kv": 30
+      },
+      "body_max_um": [
+        2400,
+        2150
+      ],
+      "mask_clearance_um": 70,
+      "mask_clearance_max_um": 70,
+      "pad_corner_nominal_um": 50,
+      "source_sha256": "a133b86ea3d3c3d34667339b92d3b5e98d541d10e9775d63e7cdfa153794f4ed",
+      "height_um": 1100,
+      "height_basis": "maximum"
+    },
+    "TPD1E10B06DYAR": {
+      "maker": "Texas Instruments",
+      "package": "DYA0002A",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "IO1",
+        "IO2"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -740,
+          0,
+          670,
+          400
+        ],
+        [
+          740,
+          0,
+          670,
+          400
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        1700,
+        850
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-740 0 670 400,740 0 670 400)",
+      "source": "https://www.ti.com/lit/ds/symlink/tpd1e10b06.pdf",
+      "locator": "SLLSEB1G sections 4-5, DYA order code, DYA0002A layout. Ground either terminal.",
+      "scope": "Bidirectional shunt. R50 um corners represented by rectangular envelopes. Mold flash excluded. The 8/20 us clamp value is not a guaranteed protection margin.",
+      "parameters": {
+        "line_typ_pf": 12
+      },
+      "limits": {
+        "input_v": [
+          -5.5,
+          5.5
+        ],
+        "clamp_max_v_at_1a_8_20us": 10
+      },
+      "body_max_um": [
+        1700,
+        850
+      ],
+      "mask_clearance_um": 50,
+      "mask_clearance_max_um": 50,
+      "pad_corner_nominal_um": 50,
+      "height_um": 770,
+      "height_basis": "maximum"
+    },
+    "TSM-103-01-L-SV": {
+      "maker": "Samtec",
+      "package": "TSM-SV",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2",
+        "3"
+      ],
+      "functions": [
+        "CONTACT1",
+        "CONTACT2",
+        "CONTACT3"
+      ],
+      "roles": [
+        "passive",
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          2540,
+          -1460,
+          1270,
+          3430
+        ],
+        [
+          0,
+          1460,
+          1270,
+          3430
+        ],
+        [
+          -2540,
+          -1460,
+          1270,
+          3430
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        7620,
+        2540
+      ],
+      "body_basis": "nominal",
+      "geometry": "lands(2540 -1460 1270 3430,0 1460 1270 3430,-2540 -1460 1270 3430)",
+      "source": "https://www.samtec.com/products/tsm-103-01-l-sv",
+      "locator": "Single-row vertical pin header, no alignment post. TSM -SV footprint Rev D Fig 1. TSM catalog p.1.",
+      "scope": "Pin 1 is the lower right pad. Current applies only to TSM mated with SSW and two contacts powered. No mating or orientation qualification.",
+      "parameters": {
+        "pitch_um": 2540,
+        "post_height_um": 5840
+      },
+      "limits": {
+        "ssw_two_powered_a_per_pin": 4.7
+      },
+      "land_source": "https://suddendocs.samtec.com/prints/tsm-1xx-xx-xx-sv-xx-xxx-xx-footprint.pdf",
+      "land_sha256": "08f330e63e1b1010d066e73572ca7f312a60d78dc7090b6120270c6480227b24",
+      "rating_source": "https://suddendocs.samtec.com/catalog_english/tsm.pdf",
+      "rating_sha256": "ec75fbd6cf5e66615ff46a01bd08ae26d760b4fddbc710e7533ecd5e70aef0cc",
+      "height_um": 8380,
+      "height_basis": "nominal_excludes_standoff"
+    },
+    "CRCW08055K10FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -975,
+          0,
+          950,
+          1450
+        ],
+        [
+          975,
+          0,
+          950,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1400
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-975 0 950 1450,975 0 950 1450)",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "r_ohm": 5100,
+        "tolerance_pct": 1
+      },
+      "limits": {
+        "rated_w_70c": 0.125,
+        "rated_v": 150
+      },
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "identity_basis": "manufacturer_order_code",
+      "height_um": 600,
+      "height_basis": "maximum"
+    },
+    "CRCW080522K1FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -975,
+          0,
+          950,
+          1450
+        ],
+        [
+          975,
+          0,
+          950,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1400
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-975 0 950 1450,975 0 950 1450)",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "r_ohm": 22100,
+        "tolerance_pct": 1
+      },
+      "limits": {
+        "rated_w_70c": 0.125,
+        "rated_v": 150
+      },
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "identity_basis": "manufacturer_order_code",
+      "height_um": 600,
+      "height_basis": "maximum"
+    },
+    "CRCW080547K5FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -975,
+          0,
+          950,
+          1450
+        ],
+        [
+          975,
+          0,
+          950,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1400
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-975 0 950 1450,975 0 950 1450)",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "r_ohm": 47500,
+        "tolerance_pct": 1
+      },
+      "limits": {
+        "rated_w_70c": 0.125,
+        "rated_v": 150
+      },
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "identity_basis": "manufacturer_order_code",
+      "height_um": 600,
+      "height_basis": "maximum"
+    },
+    "CRCW08051K00FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -975,
+          0,
+          950,
+          1450
+        ],
+        [
+          975,
+          0,
+          950,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1400
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-975 0 950 1450,975 0 950 1450)",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "r_ohm": 1000,
+        "tolerance_pct": 1
+      },
+      "limits": {
+        "rated_w_70c": 0.125,
+        "rated_v": 150
+      },
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "identity_basis": "manufacturer_order_code",
+      "height_um": 600,
+      "height_basis": "maximum"
+    },
+    "C0805C104K5RACTU": {
+      "maker": "KEMET",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -1025,
+          0,
+          1150,
+          1450
+        ],
+        [
+          1025,
+          0,
+          1150,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1450
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-1025 0 1150 1450,1025 0 1150 1450)",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C104K5RACTU",
+      "locator": "C1002_X7R commercial 6.3-250 V, Dimensions and Table 3, 0805 density B, columns C/Y/X.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "c_f": 1e-07,
+        "tolerance_pct": 10
+      },
+      "limits": {
+        "rated_v": 50
+      },
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_source": "https://content.kemet.com/datasheets/KEM_C1002_X7R_SMD.pdf#page=12",
+      "height_um": 880,
+      "height_basis": "maximum"
+    },
+    "GRM32ER71H475KA88L": {
+      "maker": "Murata",
+      "package": "1210",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -1600,
+          0,
+          1200,
+          2300
+        ],
+        [
+          1600,
+          0,
+          1200,
+          2300
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        3500,
+        2700
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-1600 0 1200 2300,1600 0 1200 2300)",
+      "source": "https://www.murata.com/en-eu/api/pdfdownloadapi?cate=luCeramicCapacitorsSMD&partno=GRM32ER71H475KA88L",
+      "locator": "Land dimensions, Table 2 reflow, GRM size 32, 3.2 by 2.5 mm, a/b/c. Body maxima per the individual GRM32ER71H475KA88L sheet in the base qualification book.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "c_f": 4.7e-06,
+        "tolerance_pct": 10
+      },
+      "limits": {
+        "rated_v": 50
+      },
+      "body_max_um": [
+        3500,
+        2700
+      ],
+      "land_source": "https://www.murata.com/-/media/webrenewal/support/faqs/products/capacitor/ceramiccapacitor/cncap.ashx?la=en-us#page=21",
+      "height_um": 2700,
+      "height_basis": "maximum"
+    },
+    "C2012X7R1E475K125AB": {
+      "maker": "TDK",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -1000,
+          0,
+          900,
+          1200
+        ],
+        [
+          1000,
+          0,
+          900,
+          1200
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1450
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-1000 0 900 1200,1000 0 900 1200)",
+      "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1E475K125AB",
+      "locator": "Dimensions, reflow PA/PB/PC and electrical characteristics. Commercial X7R.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "c_f": 4.7e-06,
+        "tolerance_pct": 10
+      },
+      "limits": {
+        "rated_v": 25
+      },
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_um": [
+        [
+          900,
+          1200
+        ],
+        [
+          700,
+          900
+        ],
+        [
+          900,
+          1200
+        ]
+      ],
+      "height_um": 1450,
+      "height_basis": "maximum"
+    }
+  },
+  "interfaces": {
+    "usbc_sink": {
+      "mpn": "USB4110-GF-A",
+      "alternatives": [
+        "126-221-160018-H8G"
+      ],
+      "cc_rd_ohm": 5100,
+      "cc_tolerance_pct": 20,
+      "cc_pins": [
+        4,
+        10
+      ],
+      "separate": true,
+      "ground_pins": [
+        1,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "vbus_pins": [
+        2,
+        11
+      ],
+      "dp_pins": [
+        6,
+        8
+      ],
+      "dm_pins": [
+        5,
+        7
+      ],
+      "open_pins": [
+        3,
+        9
+      ],
+      "source": "https://www.st.com/resource/en/application_note/an5225-introduction-to-usb-typec-power-delivery-for-stm32-mcus-and-mpus-stmicroelectronics.pdf#page=10",
+      "locator": "ST AN5225, sink UFP Rd on both CC pins. Passive sink only. No PD or role swap."
+    },
+    "usb_uart": {
+      "mpn": "CP2102N-A02-GQFN24",
+      "vbus_pin": 7,
+      "sense_pin": 8,
+      "vdd_pin": 6,
+      "vio_pin": 5,
+      "ground_pins": [
+        2,
+        25
+      ],
+      "reset_pin": 9,
+      "divider_upper_ohm": 22100,
+      "divider_lower_ohm": 47500,
+      "reset_pullup_ohm": 1000,
+      "dc_rail": "VDD",
+      "dp_pin": 3,
+      "dm_pin": 4,
+      "rxd_pin": 20,
+      "txd_pin": 21,
+      "mandatory_nc": [
+        10,
+        16
+      ],
+      "unused_outputs": [
+        15,
+        17,
+        19,
+        23
+      ],
+      "default_gpio": [
+        11,
+        12,
+        13,
+        14
+      ],
+      "active_low_inputs": [
+        1,
+        18,
+        22,
+        24
+      ],
+      "bypass_per_supply": {
+        "pins": [
+          5,
+          6,
+          7
+        ],
+        "c_f": [
+          4.7e-06,
+          1e-07
+        ]
+      },
+      "source": "https://www.silabs.com/documents/public/data-sheets/cp2102n-datasheet.pdf",
+      "locator": "Bus-powered Fig. 2.1 and USB Fig. 2.5. QFN24 Table 5.2. Divider orientation cross-check R24/R25 on EB p.1.",
+      "divider_source": "https://www.silabs.com/documents/public/schematic-files/CP2102N-EB-SCH.pdf#page=1",
+      "engineering": {
+        "optional_input_bias_ohm": 47500,
+        "vbus_screen_v": [
+          4.75,
+          5.25
+        ],
+        "nominal_baud": 115200,
+        "uart_power_export": false,
+        "assumptions": "Default push and GPIO modes. No modem or hardware flow control, RI/CLK in RI mode. Input pull-ups are a design choice. UART peer and overshoot unknown."
+      }
+    },
+    "uart_header": {
+      "mpn": "TSM-103-01-L-SV",
+      "engineering_order": [
+        "GND",
+        "TXD",
+        "RXD"
+      ],
+      "powered": false
+    },
+    "data_esd": {
+      "mpn": "TPD2E2U06DCKR",
+      "io_pins": [
+        1,
+        2
+      ],
+      "ground_pin": 3
+    },
+    "vbus_esd": {
+      "mpn": "TPD1E10B06DYAR",
+      "io_pin": 1,
+      "ground_pin": 2
+    },
+    "usb_uart_28": {
+      "mpn": "CP2102N-A02-GQFN28",
+      "vbus_pin": 7,
+      "sense_pin": 8,
+      "vdd_pin": 6,
+      "vio_pin": null,
+      "ground_pins": [
+        3,
+        29
+      ],
+      "reset_pin": 9,
+      "divider_upper_ohm": 22100,
+      "divider_lower_ohm": 47500,
+      "reset_pullup_ohm": 1000,
+      "dc_rail": "VDD",
+      "dp_pin": 4,
+      "dm_pin": 5,
+      "rxd_pin": 25,
+      "txd_pin": 26,
+      "mandatory_nc": [
+        10
+      ],
+      "unused_outputs": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        24,
+        28
+      ],
+      "default_gpio": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "active_low_inputs": [
+        2,
+        23,
+        27,
+        1
+      ],
+      "bypass_per_supply": {
+        "pins": [
+          6,
+          7
+        ],
+        "c_f": [
+          4.7e-06,
+          1e-07
+        ]
+      },
+      "source": "https://www.silabs.com/documents/public/data-sheets/cp2102n-datasheet.pdf",
+      "locator": "Rev 1.5 bus-powered Fig. 2.1, USB Fig. 2.5 and QFN28 Table 5.1. VIO internally VDD, Table 3.1 note 3. Divider R24/R25 on EB p.1.",
+      "divider_source": "https://www.silabs.com/documents/public/schematic-files/CP2102N-EB-SCH.pdf#page=1",
+      "engineering": {
+        "optional_input_bias_ohm": 47500,
+        "vbus_screen_v": [
+          4.75,
+          5.25
+        ],
+        "nominal_baud": 115200,
+        "uart_power_export": false,
+        "assumptions": "Default push and GPIO modes. No modem or hardware flow control, RI/CLK in RI mode. Input pull-ups are a design choice. UART peer and overshoot unknown."
+      }
+    }
+  },
+  "npth_screen": {
+    "source": "https://www.pcbway.com/pcb_prototype/PCB_Manufacturing_tolerances.html",
+    "locator": "Analysis of outer layer, 1-4 oz copper. Normal and minimum width between NP holes and copper.",
+    "outer_only": true,
+    "copper_oz": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "normal_npth_gap_um": 200,
+    "minimum_npth_gap_um": 150,
+    "standard_screen_um": 250,
+    "exclusions": "150 um is a separate nominal capability study. No drill offset, inner layer, plating, board thickness, assembly or fabricator approval."
+  }
+}
