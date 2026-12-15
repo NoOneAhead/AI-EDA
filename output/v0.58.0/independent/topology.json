@@ -1,0 +1,1412 @@
+{
+  "adopted": false,
+  "approved": false,
+  "board": "b325c28c3ffb0cd7675b970284478b1358520cd01114370086d07cb72adb7b4d",
+  "continuum": "f72a0041dea00aaf58cfc13d6ed3b71fe5d42a27702ba846da84542a6612edd9",
+  "directions": 12,
+  "ground_high": "U2.8",
+  "ground_low": {
+    "VDD_1": "U2.23",
+    "VDD_2": "U2.47"
+  },
+  "ground_reversal": 12,
+  "high": "U2.9",
+  "low": {
+    "VDD_1": "U2.24",
+    "VDD_2": "U2.48"
+  },
+  "measured": false,
+  "one_boundary": 12,
+  "preload": {
+    "conditional_ma": [
+      1.432714131681691,
+      1.5692368633545106
+    ],
+    "film_c": [
+      0.0,
+      75.0
+    ],
+    "limitations": "Requires target voltage at preload pads, initial tolerance, 20 C reference, no service drift. Does not prove regulation.",
+    "pad": "R6.1",
+    "r_ohm": [
+      2166.0209999999997,
+      2234.221
+    ],
+    "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+    "target_pad_v": [
+      3.2009999999999996,
+      3.399
+    ]
+  },
+  "return_connector": "J1.2",
+  "return_pins": {
+    "analog": "U2.8",
+    "external_load": "J1.4",
+    "external_preload": "R7.2",
+    "external_quiescent": "U3.2",
+    "preload": "R6.2",
+    "quiescent": "U1.2"
+  },
+  "rows": [
+    {
+      "cuts": {
+        "VDD_1": {
+          "proof": {
+            "count": 111,
+            "downstream": [
+              "C3.1",
+              "C4.1",
+              "C5.1",
+              "C6.1",
+              "C7.1",
+              "C8.1",
+              "J2.1",
+              "R10.1",
+              "R2.1",
+              "R3.1",
+              "R4.1",
+              "R5.1",
+              "R6.1",
+              "S2.1",
+              "U2.1",
+              "U2.24",
+              "U2.36",
+              "U2.48"
+            ],
+            "isolated": [
+              "C10.1",
+              "C2.1",
+              "C9.1",
+              "U2.9"
+            ],
+            "preload_inside": true,
+            "preload_only_floor_uv": 3.310832079971098,
+            "series": [
+              {
+                "end": [
+                  1,
+                  23875,
+                  18750
+                ],
+                "min_ohm": 0.0020423489142857142,
+                "start": [
+                  1,
+                  22750,
+                  18750
+                ]
+              },
+              {
+                "end": [
+                  2,
+                  23875,
+                  18750
+                ],
+                "min_ohm": 8.746088078178246e-05,
+                "start": [
+                  1,
+                  23875,
+                  18750
+                ]
+              },
+              {
+                "end": [
+                  3,
+                  23875,
+                  18750
+                ],
+                "min_ohm": 0.00018107135474353402,
+                "start": [
+                  2,
+                  23875,
+                  18750
+                ]
+              }
+            ],
+            "trunk_min_uv_per_ma": 2.3108811498110304
+          },
+          "status": "ONE_BOUNDARY"
+        },
+        "VDD_2": {
+          "proof": {
+            "count": 111,
+            "downstream": [
+              "C3.1",
+              "C4.1",
+              "C5.1",
+              "C6.1",
+              "C7.1",
+              "C8.1",
+              "J2.1",
+              "R10.1",
+              "R2.1",
+              "R3.1",
+              "R4.1",
+              "R5.1",
+              "R6.1",
+              "S2.1",
+              "U2.1",
+              "U2.24",
+              "U2.36",
+              "U2.48"
+            ],
+            "isolated": [
+              "C10.1",
+              "C2.1",
+              "C9.1",
+              "U2.9"
+            ],
+            "preload_inside": true,
+            "preload_only_floor_uv": 3.310832079971098,
+            "series": [
+              {
+                "end": [
+                  1,
+                  23875,
+                  18750
+                ],
+                "min_ohm": 0.0020423489142857142,
+                "start": [
+                  1,
+                  22750,
+                  18750
+                ]
+              },
+              {
+                "end": [
+                  2,
+                  23875,
+                  18750
+                ],
+                "min_ohm": 8.746088078178246e-05,
+                "start": [
+                  1,
+                  23875,
+                  18750
+                ]
+              },
+              {
+                "end": [
+                  3,
+                  23875,
+                  18750
+                ],
+                "min_ohm": 0.00018107135474353402,
+                "start": [
+                  2,
+                  23875,
+                  18750
+                ]
+              }
+            ],
+            "trunk_min_uv_per_ma": 2.3108811498110304
+          },
+          "status": "ONE_BOUNDARY"
+        }
+      },
+      "ground": {
+        "VDD_1": {
+          "counterexample": {
+            "analog_ma": 2,
+            "assumption": "Both preload currents within their conditional intervals, equal added VDDA to VSSA current, all other incremental currents zero. No simultaneous MCU or regulator operating claim.",
+            "local_uv": [
+              -1.3253693085441174,
+              -0.8055442090589839
+            ],
+            "positive_uv": [
+              5.002850127550934,
+              5.479974897028367
+            ]
+          },
+          "ground_difference_uv_per_ma": {
+            "analog": [
+              3.382475905112036,
+              3.3826669251886647
+            ],
+            "external_load": [
+              -0.007390159678711575,
+              -0.007220784114580178
+            ],
+            "external_preload": [
+              -0.15956915596005583,
+              -0.15935487802168732
+            ],
+            "external_quiescent": [
+              -0.07073850558849634,
+              -0.07053916481468626
+            ],
+            "preload": [
+              -0.14595049842268243,
+              -0.14574046836761756
+            ],
+            "quiescent": [
+              0.02425025343137519,
+              0.024401511586673103
+            ]
+          },
+          "local_preloads_only_uv": [
+            5.439964541833212,
+            5.959407601165089
+          ]
+        },
+        "VDD_2": {
+          "counterexample": {
+            "analog_ma": 2,
+            "assumption": "Both preload currents within their conditional intervals, equal added VDDA to VSSA current, all other incremental currents zero. No simultaneous MCU or regulator operating claim.",
+            "local_uv": [
+              -1.711557612256929,
+              -1.23911112165811
+            ],
+            "positive_uv": [
+              4.798085182583244,
+              5.2556847092555765
+            ]
+          },
+          "ground_difference_uv_per_ma": {
+            "analog": [
+              3.327260356612221,
+              3.327443858250451
+            ],
+            "external_load": [
+              -0.0009742626786364098,
+              -0.0008115536375620629
+            ],
+            "external_preload": [
+              -0.045212461746834944,
+              -0.04500661766268904
+            ],
+            "external_quiescent": [
+              -0.0078219587987075,
+              -0.007630463961066738
+            ],
+            "preload": [
+              -0.056572607187447214,
+              -0.056370843792404667
+            ],
+            "quiescent": [
+              0.009190582711081512,
+              0.009335887433928696
+            ]
+          },
+          "local_preloads_only_uv": [
+            4.943330104243972,
+            5.415409591566332
+          ]
+        }
+      },
+      "model": "sheet",
+      "n": 96,
+      "series_condition": "0..75 C metallic prefix, nominal dimensions and copper law",
+      "sha256": "ed8991180d0ae11899e57a5064035544ef2dfa425c66b4fae331ac65c16f49b1"
+    },
+    {
+      "cuts": {
+        "VDD_1": {
+          "proof": {
+            "count": 111,
+            "downstream": [
+              "C3.1",
+              "C4.1",
+              "C5.1",
+              "C6.1",
+              "C7.1",
+              "C8.1",
+              "J2.1",
+              "R10.1",
+              "R2.1",
+              "R3.1",
+              "R4.1",
+              "R5.1",
+              "R6.1",
+              "S2.1",
+              "U2.1",
+              "U2.24",
+              "U2.36",
+              "U2.48"
+            ],
+            "isolated": [
+              "C10.1",
+              "C2.1",
+              "C9.1",
+              "U2.9"
+            ],
+            "preload_inside": true,
+            "preload_only_floor_uv": 3.310832079971098,
+            "series": [
+              {
+                "end": [
+                  1,
+                  23875,
+                  18750
+                ],
+                "min_ohm": 0.0020423489142857142,
+                "start": [
+                  1,
+                  22750,
+                  18750
+                ]
+              },
+              {
+                "end": [
+                  2,
+                  23875,
+                  18750
+                ],
+                "min_ohm": 8.746088078178246e-05,
+                "start": [
+                  1,
+                  23875,
+                  18750
+                ]
+              },
+              {
+                "end": [
+                  3,
+                  23875,
+                  18750
+                ],
+                "min_ohm": 0.00018107135474353402,
+                "start": [
+                  2,
+                  23875,
+                  18750
+                ]
+              }
+            ],
+            "trunk_min_uv_per_ma": 2.3108811498110304
+          },
+          "status": "ONE_BOUNDARY"
+        },
+        "VDD_2": {
+          "proof": {
+            "count": 111,
+            "downstream": [
+              "C3.1",
+              "C4.1",
+              "C5.1",
+              "C6.1",
+              "C7.1",
+              "C8.1",
+              "J2.1",
+              "R10.1",
+              "R2.1",
+              "R3.1",
+              "R4.1",
+              "R5.1",
+              "R6.1",
+              "S2.1",
+              "U2.1",
+              "U2.24",
+              "U2.36",
+              "U2.48"
+            ],
+            "isolated": [
+              "C10.1",
+              "C2.1",
+              "C9.1",
+              "U2.9"
+            ],
+            "preload_inside": true,
+            "preload_only_floor_uv": 3.310832079971098,
+            "series": [
+              {
+                "end": [
+                  1,
+                  23875,
+                  18750
+                ],
+                "min_ohm": 0.0020423489142857142,
+                "start": [
+                  1,
+                  22750,
+                  18750
+                ]
+              },
+              {
+                "end": [
+                  2,
+                  23875,
+                  18750
+                ],
+                "min_ohm": 8.746088078178246e-05,
+                "start": [
+                  1,
+                  23875,
+                  18750
+                ]
+              },
+              {
+                "end": [
+                  3,
+                  23875,
+                  18750
+                ],
+                "min_ohm": 0.00018107135474353402,
+                "start": [
+                  2,
+                  23875,
+                  18750
+                ]
+              }
+            ],
+            "trunk_min_uv_per_ma": 2.3108811498110304
+          },
+          "status": "ONE_BOUNDARY"
+        }
+      },
+      "ground": {
+        "VDD_1": {
+          "counterexample": {
+            "analog_ma": 2,
+            "assumption": "Both preload currents within their conditional intervals, equal added VDDA to VSSA current, all other incremental currents zero. No simultaneous MCU or regulator operating claim.",
+            "local_uv": [
+              -1.3250600438083457,
+              -0.8058457963220562
+            ],
+            "positive_uv": [
+              5.002935885774708,
+              5.479892447854082
+            ]
+          },
+          "ground_difference_uv_per_ma": {
+            "analog": [
+              3.3825154409707756,
+              3.3826234936726625
+            ],
+            "external_load": [
+              -0.007353360830140585,
+              -0.0072576033456884055
+            ],
+            "external_preload": [
+              -0.15952402278686487,
+              -0.15940297677292228
+            ],
+            "external_quiescent": [
+              -0.07069560366340107,
+              -0.0705829086242755
+            ],
+            "preload": [
+              -0.14590637396078998,
+              -0.14578774347846138
+            ],
+            "quiescent": [
+              0.02428327910740666,
+              0.024368828151860502
+            ]
+          },
+          "local_preloads_only_uv": [
+            5.440186943536978,
+            5.959185085619496
+          ]
+        },
+        "VDD_2": {
+          "counterexample": {
+            "analog_ma": 2,
+            "assumption": "Both preload currents within their conditional intervals, equal added VDDA to VSSA current, all other incremental currents zero. No simultaneous MCU or regulator operating claim.",
+            "local_uv": [
+              -1.711262330719338,
+              -1.2394037053483842
+            ],
+            "positive_uv": [
+              4.79816625970744,
+              5.255603180052291
+            ]
+          },
+          "ground_difference_uv_per_ma": {
+            "analog": [
+              3.32729767400341,
+              3.3274014981156173
+            ],
+            "external_load": [
+              -0.0009389389989531618,
+              -0.0008469289368553731
+            ],
+            "external_preload": [
+              -0.045168480466778724,
+              -0.04505217152943287
+            ],
+            "external_quiescent": [
+              -0.0077805440729278,
+              -0.0076722592990808745
+            ],
+            "preload": [
+              -0.05652965467962476,
+              -0.05641566674324374
+            ],
+            "quiescent": [
+              0.009222257189185365,
+              0.00930445831359497
+            ]
+          },
+          "local_preloads_only_uv": [
+            4.943540665511896,
+            5.415191642658437
+          ]
+        }
+      },
+      "model": "sheet",
+      "n": 128,
+      "series_condition": "0..75 C metallic prefix, nominal dimensions and copper law",
+      "sha256": "760170c15df956eede46197940e9533ba71bdc9975234118bad554cd777fa56e"
+    },
+    {
+      "cuts": {
+        "VDD_1": {
+          "proof": {
+            "count": 33241,
+            "downstream": [
+              "C3.1",
+              "C4.1",
+              "C5.1",
+              "C6.1",
+              "C7.1",
+              "C8.1",
+              "J2.1",
+              "R10.1",
+              "R2.1",
+              "R3.1",
+              "R4.1",
+              "R5.1",
+              "R6.1",
+              "S2.1",
+              "U2.1",
+              "U2.24",
+              "U2.36",
+              "U2.48"
+            ],
+            "isolated": [
+              "C10.1",
+              "C2.1",
+              "C9.1",
+              "U2.9"
+            ],
+            "preload_inside": true,
+            "preload_only_floor_uv": 4.369946205835523,
+            "series": [
+              {
+                "end": 6,
+                "min_ohm": 0.0026956833428571423,
+                "start": 5
+              },
+              {
+                "end": 7,
+                "min_ohm": 0.00011543906030254478,
+                "start": 6
+              },
+              {
+                "end": 8,
+                "min_ohm": 0.00023899492953261225,
+                "start": 7
+              }
+            ],
+            "trunk_min_uv_per_ma": 3.0501173326922997
+          },
+          "status": "ONE_BOUNDARY"
+        },
+        "VDD_2": {
+          "proof": {
+            "count": 33241,
+            "downstream": [
+              "C3.1",
+              "C4.1",
+              "C5.1",
+              "C6.1",
+              "C7.1",
+              "C8.1",
+              "J2.1",
+              "R10.1",
+              "R2.1",
+              "R3.1",
+              "R4.1",
+              "R5.1",
+              "R6.1",
+              "S2.1",
+              "U2.1",
+              "U2.24",
+              "U2.36",
+              "U2.48"
+            ],
+            "isolated": [
+              "C10.1",
+              "C2.1",
+              "C9.1",
+              "U2.9"
+            ],
+            "preload_inside": true,
+            "preload_only_floor_uv": 4.369946205835523,
+            "series": [
+              {
+                "end": 6,
+                "min_ohm": 0.0026956833428571423,
+                "start": 5
+              },
+              {
+                "end": 7,
+                "min_ohm": 0.00011543906030254478,
+                "start": 6
+              },
+              {
+                "end": 8,
+                "min_ohm": 0.00023899492953261225,
+                "start": 7
+              }
+            ],
+            "trunk_min_uv_per_ma": 3.0501173326922997
+          },
+          "status": "ONE_BOUNDARY"
+        }
+      },
+      "ground": {
+        "VDD_1": {
+          "counterexample": {
+            "analog_ma": 2,
+            "assumption": "Both preload currents within their conditional intervals, equal added VDDA to VSSA current, all other incremental currents zero. No simultaneous MCU or regulator operating claim.",
+            "local_uv": [
+              -1.3211913553720511,
+              -0.8011424397678952
+            ],
+            "positive_uv": [
+              5.019063425511472,
+              5.497327918866089
+            ]
+          },
+          "ground_difference_uv_per_ma": {
+            "analog": [
+              3.3893770690653198,
+              3.389377069307535
+            ],
+            "external_load": [
+              -0.007288564254488075,
+              -0.0072885641747912145
+            ],
+            "external_preload": [
+              -0.15985551880313267,
+              -0.15985551849169363
+            ],
+            "external_quiescent": [
+              -0.07023390135752662,
+              -0.07023390105612025
+            ],
+            "preload": [
+              -0.14620648541844053,
+              -0.14620648511040943
+            ],
+            "quiescent": [
+              0.024552128173200384,
+              0.02455212835231353
+            ]
+          },
+          "local_preloads_only_uv": [
+            5.457562783243018,
+            5.977611698362745
+          ]
+        },
+        "VDD_2": {
+          "counterexample": {
+            "analog_ma": 2,
+            "assumption": "Both preload currents within their conditional intervals, equal added VDDA to VSSA current, all other incremental currents zero. No simultaneous MCU or regulator operating claim.",
+            "local_uv": [
+              -1.705902433786949,
+              -1.2330427490651228
+            ],
+            "positive_uv": [
+              4.815577486032141,
+              5.2744518886392555
+            ]
+          },
+          "ground_difference_uv_per_ma": {
+            "analog": [
+              3.334123012437531,
+              3.334123012633525
+            ],
+            "external_load": [
+              -0.0009013279313038543,
+              -0.0009013278668153518
+            ],
+            "external_preload": [
+              -0.04559939534799211,
+              -0.045599395095984215
+            ],
+            "external_quiescent": [
+              -0.0074456970802834945,
+              -0.007445696836393771
+            ],
+            "preload": [
+              -0.056839816299796356,
+              -0.0568398160505461
+            ],
+            "quiescent": [
+              0.009326981345884864,
+              0.009326981490818283
+            ]
+          },
+          "local_preloads_only_uv": [
+            4.962343591480099,
+            5.43520327580994
+          ]
+        }
+      },
+      "ground_residual": {
+        "VDD_1": {
+          "cut": false,
+          "forced_zeros": [],
+          "kcl_l1_a": 2.8445253363380895e-12
+        },
+        "VDD_2": {
+          "cut": false,
+          "forced_zeros": [],
+          "kcl_l1_a": 2.301711510764123e-12
+        }
+      },
+      "model": "base",
+      "pitch_um": 500,
+      "series_condition": "Encoded 75 C conductances only",
+      "sha256": "1a2a8f8d887a6a7465b98837d700888656edbdbbf552f5fe80585bca666489e4"
+    },
+    {
+      "cuts": {
+        "VDD_1": {
+          "proof": {
+            "count": 33241,
+            "downstream": [
+              "C3.1",
+              "C4.1",
+              "C5.1",
+              "C6.1",
+              "C7.1",
+              "C8.1",
+              "J2.1",
+              "R10.1",
+              "R2.1",
+              "R3.1",
+              "R4.1",
+              "R5.1",
+              "R6.1",
+              "S2.1",
+              "U2.1",
+              "U2.24",
+              "U2.36",
+              "U2.48"
+            ],
+            "isolated": [
+              "C10.1",
+              "C2.1",
+              "C9.1",
+              "U2.9"
+            ],
+            "preload_inside": true,
+            "preload_only_floor_uv": 4.369946205835523,
+            "series": [
+              {
+                "end": 6,
+                "min_ohm": 0.0026956833428571423,
+                "start": 5
+              },
+              {
+                "end": 7,
+                "min_ohm": 0.00011543906030254478,
+                "start": 6
+              },
+              {
+                "end": 8,
+                "min_ohm": 0.00023899492953261225,
+                "start": 7
+              }
+            ],
+            "trunk_min_uv_per_ma": 3.0501173326922997
+          },
+          "status": "ONE_BOUNDARY"
+        },
+        "VDD_2": {
+          "proof": {
+            "count": 33241,
+            "downstream": [
+              "C3.1",
+              "C4.1",
+              "C5.1",
+              "C6.1",
+              "C7.1",
+              "C8.1",
+              "J2.1",
+              "R10.1",
+              "R2.1",
+              "R3.1",
+              "R4.1",
+              "R5.1",
+              "R6.1",
+              "S2.1",
+              "U2.1",
+              "U2.24",
+              "U2.36",
+              "U2.48"
+            ],
+            "isolated": [
+              "C10.1",
+              "C2.1",
+              "C9.1",
+              "U2.9"
+            ],
+            "preload_inside": true,
+            "preload_only_floor_uv": 4.369946205835523,
+            "series": [
+              {
+                "end": 6,
+                "min_ohm": 0.0026956833428571423,
+                "start": 5
+              },
+              {
+                "end": 7,
+                "min_ohm": 0.00011543906030254478,
+                "start": 6
+              },
+              {
+                "end": 8,
+                "min_ohm": 0.00023899492953261225,
+                "start": 7
+              }
+            ],
+            "trunk_min_uv_per_ma": 3.0501173326922997
+          },
+          "status": "ONE_BOUNDARY"
+        }
+      },
+      "ground": {
+        "VDD_1": {
+          "counterexample": {
+            "analog_ma": 2,
+            "assumption": "Both preload currents within their conditional intervals, equal added VDDA to VSSA current, all other incremental currents zero. No simultaneous MCU or regulator operating claim.",
+            "local_uv": [
+              -1.3203689130629024,
+              -0.8013905411756992
+            ],
+            "positive_uv": [
+              5.010642844442106,
+              5.488104943781243
+            ]
+          },
+          "ground_difference_uv_per_ma": {
+            "analog": [
+              3.3833485303051924,
+              3.3833485306031204
+            ],
+            "external_load": [
+              -0.007142895403822837,
+              -0.0071428953078522504
+            ],
+            "external_preload": [
+              -0.15873435156832,
+              -0.1587343511859955
+            ],
+            "external_quiescent": [
+              -0.06960724223121083,
+              -0.06960724186337788
+            ],
+            "preload": [
+              -0.14536351077308798,
+              -0.1453635103949698
+            ],
+            "quiescent": [
+              0.024383713025543877,
+              0.024383713245204615
+            ]
+          },
+          "local_preloads_only_uv": [
+            5.446328148143338,
+            5.965306519434686
+          ]
+        },
+        "VDD_2": {
+          "counterexample": {
+            "analog_ma": 2,
+            "assumption": "Both preload currents within their conditional intervals, equal added VDDA to VSSA current, all other incremental currents zero. No simultaneous MCU or regulator operating claim.",
+            "local_uv": [
+              -1.7028065184126349,
+              -1.2307961180248495
+            ],
+            "positive_uv": [
+              4.807710914041981,
+              5.265835714814812
+            ]
+          },
+          "ground_difference_uv_per_ma": {
+            "analog": [
+              3.328118716877013,
+              3.328118717120164
+            ],
+            "external_load": [
+              -0.0008762007955031581,
+              -0.0008762007171777733
+            ],
+            "external_preload": [
+              -0.04521741333214347,
+              -0.04521741302011337
+            ],
+            "external_quiescent": [
+              -0.007407934161092235,
+              -0.007407933860889246
+            ],
+            "preload": [
+              -0.0564916432427713,
+              -0.05649164293417412
+            ],
+            "quiescent": [
+              0.00930184875034125,
+              0.009301848929615055
+            ]
+          },
+          "local_preloads_only_uv": [
+            4.953430915827693,
+            5.425441315729177
+          ]
+        }
+      },
+      "ground_residual": {
+        "VDD_1": {
+          "cut": false,
+          "forced_zeros": [],
+          "kcl_l1_a": 3.5108658803894105e-12
+        },
+        "VDD_2": {
+          "cut": false,
+          "forced_zeros": [],
+          "kcl_l1_a": 2.8653562993462403e-12
+        }
+      },
+      "model": "circle",
+      "pitch_um": 500,
+      "series_condition": "Encoded 75 C conductances only",
+      "sha256": "8a02d38b6800e99c67702d21295948ef451c88ea3c4c69b2e52f35c56a4f270c"
+    },
+    {
+      "cuts": {
+        "VDD_1": {
+          "proof": {
+            "count": 48854,
+            "downstream": [
+              "C3.1",
+              "C4.1",
+              "C5.1",
+              "C6.1",
+              "C7.1",
+              "C8.1",
+              "J2.1",
+              "R10.1",
+              "R2.1",
+              "R3.1",
+              "R4.1",
+              "R5.1",
+              "R6.1",
+              "S2.1",
+              "U2.1",
+              "U2.24",
+              "U2.36",
+              "U2.48"
+            ],
+            "isolated": [
+              "C10.1",
+              "C2.1",
+              "C9.1",
+              "U2.9"
+            ],
+            "preload_inside": true,
+            "preload_only_floor_uv": 4.369946205835523,
+            "series": [
+              {
+                "end": 6,
+                "min_ohm": 0.0026956833428571423,
+                "start": 5
+              },
+              {
+                "end": 7,
+                "min_ohm": 0.00011543906030254478,
+                "start": 6
+              },
+              {
+                "end": 8,
+                "min_ohm": 0.00023899492953261225,
+                "start": 7
+              }
+            ],
+            "trunk_min_uv_per_ma": 3.0501173326922997
+          },
+          "status": "ONE_BOUNDARY"
+        },
+        "VDD_2": {
+          "proof": {
+            "count": 48854,
+            "downstream": [
+              "C3.1",
+              "C4.1",
+              "C5.1",
+              "C6.1",
+              "C7.1",
+              "C8.1",
+              "J2.1",
+              "R10.1",
+              "R2.1",
+              "R3.1",
+              "R4.1",
+              "R5.1",
+              "R6.1",
+              "S2.1",
+              "U2.1",
+              "U2.24",
+              "U2.36",
+              "U2.48"
+            ],
+            "isolated": [
+              "C10.1",
+              "C2.1",
+              "C9.1",
+              "U2.9"
+            ],
+            "preload_inside": true,
+            "preload_only_floor_uv": 4.369946205835523,
+            "series": [
+              {
+                "end": 6,
+                "min_ohm": 0.0026956833428571423,
+                "start": 5
+              },
+              {
+                "end": 7,
+                "min_ohm": 0.00011543906030254478,
+                "start": 6
+              },
+              {
+                "end": 8,
+                "min_ohm": 0.00023899492953261225,
+                "start": 7
+              }
+            ],
+            "trunk_min_uv_per_ma": 3.0501173326922997
+          },
+          "status": "ONE_BOUNDARY"
+        }
+      },
+      "ground": {
+        "VDD_1": {
+          "counterexample": {
+            "analog_ma": 2,
+            "assumption": "Both preload currents within their conditional intervals, equal added VDDA to VSSA current, all other incremental currents zero. No simultaneous MCU or regulator operating claim.",
+            "local_uv": [
+              -1.318253695966559,
+              -0.7971340639074244
+            ],
+            "positive_uv": [
+              5.028158709248347,
+              5.507289912934156
+            ]
+          },
+          "ground_difference_uv_per_ma": {
+            "analog": [
+              3.393526328646169,
+              3.39352632905639
+            ],
+            "external_load": [
+              -0.007284478723982379,
+              -0.0072844785854149635
+            ],
+            "external_preload": [
+              -0.16062603180735385,
+              -0.16062603125893463
+            ],
+            "external_quiescent": [
+              -0.07014685271260991,
+              -0.07014685219932602
+            ],
+            "preload": [
+              -0.14693026623872807,
+              -0.14693026567006925
+            ],
+            "quiescent": [
+              0.024524800499530153,
+              0.02452480077558349
+            ]
+          },
+          "local_preloads_only_uv": [
+            5.468798962146221,
+            5.989918593384915
+          ]
+        },
+        "VDD_2": {
+          "counterexample": {
+            "analog_ma": 2,
+            "assumption": "Both preload currents within their conditional intervals, equal added VDDA to VSSA current, all other incremental currents zero. No simultaneous MCU or regulator operating claim.",
+            "local_uv": [
+              -1.7035531252071519,
+              -1.2297266264549636
+            ],
+            "positive_uv": [
+              4.824875009364923,
+              5.284635393826777
+            ]
+          },
+          "ground_difference_uv_per_ma": {
+            "analog": [
+              3.3380212543810486,
+              3.3380212547182797
+            ],
+            "external_load": [
+              -0.0009138656884393473,
+              -0.0009138655745269381
+            ],
+            "external_preload": [
+              -0.04580798939737399,
+              -0.04580798894653384
+            ],
+            "external_quiescent": [
+              -0.007588417891614316,
+              -0.007588417469657954
+            ],
+            "preload": [
+              -0.057223294315103784,
+              -0.05722329384762523
+            ],
+            "quiescent": [
+              0.009374795495070087,
+              0.009374795722005839
+            ]
+          },
+          "local_preloads_only_uv": [
+            4.972489384229407,
+            5.446315882307134
+          ]
+        }
+      },
+      "ground_residual": {
+        "VDD_1": {
+          "cut": false,
+          "forced_zeros": [],
+          "kcl_l1_a": 4.22333431304735e-12
+        },
+        "VDD_2": {
+          "cut": false,
+          "forced_zeros": [],
+          "kcl_l1_a": 3.471885423101575e-12
+        }
+      },
+      "model": "base",
+      "pitch_um": 400,
+      "series_condition": "Encoded 75 C conductances only",
+      "sha256": "3fea6fe691dd99589bc901da971166d4bb309012e15b38841c796190fbf0c64f"
+    },
+    {
+      "cuts": {
+        "VDD_1": {
+          "proof": {
+            "count": 48854,
+            "downstream": [
+              "C3.1",
+              "C4.1",
+              "C5.1",
+              "C6.1",
+              "C7.1",
+              "C8.1",
+              "J2.1",
+              "R10.1",
+              "R2.1",
+              "R3.1",
+              "R4.1",
+              "R5.1",
+              "R6.1",
+              "S2.1",
+              "U2.1",
+              "U2.24",
+              "U2.36",
+              "U2.48"
+            ],
+            "isolated": [
+              "C10.1",
+              "C2.1",
+              "C9.1",
+              "U2.9"
+            ],
+            "preload_inside": true,
+            "preload_only_floor_uv": 4.369946205835523,
+            "series": [
+              {
+                "end": 6,
+                "min_ohm": 0.0026956833428571423,
+                "start": 5
+              },
+              {
+                "end": 7,
+                "min_ohm": 0.00011543906030254478,
+                "start": 6
+              },
+              {
+                "end": 8,
+                "min_ohm": 0.00023899492953261225,
+                "start": 7
+              }
+            ],
+            "trunk_min_uv_per_ma": 3.0501173326922997
+          },
+          "status": "ONE_BOUNDARY"
+        },
+        "VDD_2": {
+          "proof": {
+            "count": 48854,
+            "downstream": [
+              "C3.1",
+              "C4.1",
+              "C5.1",
+              "C6.1",
+              "C7.1",
+              "C8.1",
+              "J2.1",
+              "R10.1",
+              "R2.1",
+              "R3.1",
+              "R4.1",
+              "R5.1",
+              "R6.1",
+              "S2.1",
+              "U2.1",
+              "U2.24",
+              "U2.36",
+              "U2.48"
+            ],
+            "isolated": [
+              "C10.1",
+              "C2.1",
+              "C9.1",
+              "U2.9"
+            ],
+            "preload_inside": true,
+            "preload_only_floor_uv": 4.369946205835523,
+            "series": [
+              {
+                "end": 6,
+                "min_ohm": 0.0026956833428571423,
+                "start": 5
+              },
+              {
+                "end": 7,
+                "min_ohm": 0.00011543906030254478,
+                "start": 6
+              },
+              {
+                "end": 8,
+                "min_ohm": 0.00023899492953261225,
+                "start": 7
+              }
+            ],
+            "trunk_min_uv_per_ma": 3.0501173326922997
+          },
+          "status": "ONE_BOUNDARY"
+        }
+      },
+      "ground": {
+        "VDD_1": {
+          "counterexample": {
+            "analog_ma": 2,
+            "assumption": "Both preload currents within their conditional intervals, equal added VDDA to VSSA current, all other incremental currents zero. No simultaneous MCU or regulator operating claim.",
+            "local_uv": [
+              -1.3211935893096478,
+              -0.8022088685731578
+            ],
+            "positive_uv": [
+              5.008663705032759,
+              5.485937238880478
+            ]
+          },
+          "ground_difference_uv_per_ma": {
+            "analog": [
+              3.3837940414507472,
+              3.3837940418715973
+            ],
+            "external_load": [
+              -0.007215371010455473,
+              -0.007215370869406177
+            ],
+            "external_preload": [
+              -0.15943855733961615,
+              -0.1594385567735684
+            ],
+            "external_quiescent": [
+              -0.07005140886855508,
+              -0.07005140833979831
+            ],
+            "preload": [
+              -0.14608700520864748,
+              -0.14608700462156368
+            ],
+            "quiescent": [
+              0.024370185529454736,
+              0.024370185814820894
+            ]
+          },
+          "local_preloads_only_uv": [
+            5.446394494433546,
+            5.965379214328337
+          ]
+        },
+        "VDD_2": {
+          "counterexample": {
+            "analog_ma": 2,
+            "assumption": "Both preload currents within their conditional intervals, equal added VDDA to VSSA current, all other incremental currents zero. No simultaneous MCU or regulator operating claim.",
+            "local_uv": [
+              -1.7042752522994116,
+              -1.232359704592495
+            ],
+            "positive_uv": [
+              4.805765139719861,
+              5.263704553370023
+            ]
+          },
+          "ground_difference_uv_per_ma": {
+            "analog": [
+              3.3283552417674436,
+              3.3283552421138327
+            ],
+            "external_load": [
+              -0.0009045485520814768,
+              -0.0009045484359882178
+            ],
+            "external_preload": [
+              -0.04548707008790204,
+              -0.045487069622005875
+            ],
+            "external_quiescent": [
+              -0.007751618969348637,
+              -0.007751618534145496
+            ],
+            "preload": [
+              -0.05688512707611406,
+              -0.05688512659290379
+            ],
+            "quiescent": [
+              0.009338573915639543,
+              0.009338574150515491
+            ]
+          },
+          "local_preloads_only_uv": [
+            4.952435231928253,
+            5.424350778942393
+          ]
+        }
+      },
+      "ground_residual": {
+        "VDD_1": {
+          "cut": false,
+          "forced_zeros": [],
+          "kcl_l1_a": 4.389526523137467e-12
+        },
+        "VDD_2": {
+          "cut": false,
+          "forced_zeros": [],
+          "kcl_l1_a": 3.612881855954037e-12
+        }
+      },
+      "model": "circle",
+      "pitch_um": 400,
+      "series_condition": "Encoded 75 C conductances only",
+      "sha256": "67f8626f3f414f99a55e2402890f246198a60cf20e6fd4dfc1864c54c4eafccd"
+    }
+  ],
+  "schema": "RailTopology/1",
+  "scope": "Only unchanged topology with local positive conductances and no independent source or backdrive inside the isolated component. A connected passive sheet here means local ohmic conduction obeying the maximum principle, not an arbitrary SPD multiport. No proof of actual operating voltage, return-current split, ground shift, temperature, or qualification.",
+  "source": "bc86dd5fe6f52e3e028499ebb99ab6ad6ec84e680dab6d36f95ddc9c5bc7d4d3",
+  "supply": "U1.5"
+}

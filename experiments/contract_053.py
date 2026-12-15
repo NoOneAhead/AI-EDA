@@ -348,7 +348,7 @@ def audit(root, manifest, *, generation=53):
     cold, exe, q, pkg, idx, key, revision, d, src, stats = prepare(
         root, manifest, proof
     )
-    need(generation in (53, 54, 55, 56, 57), "unsupported hardware generation")
+    need(generation in (53, 54, 55, 56, 57, 58), "unsupported hardware generation")
     prior = generation - 1
     previous = read(f"output/v0.{prior}.0/project{prior}/contract.json")
     baseline = read("output/v0.52.0/project52/cold/cold.json")
@@ -544,7 +544,7 @@ def audit(root, manifest, *, generation=53):
         extra["diagnostics"] = evidence
         conditions = evidence["conditional"]
         thermal_proof["local_refinement"] = conditions["mesh"]
-        if generation == 57:
+        if generation >= 57:
             thermal_proof["heat_transport"] = conditions["transport"]
         need(
             conditions["leakage"]["unknown"] == loads["load_unknown"],
@@ -609,10 +609,19 @@ def audit(root, manifest, *, generation=53):
         fit = study(src, legacy=generation == 55)
         need(fit["board"] == key and fit["qualified"] is False, "mating identity")
         mating.update(mating=fit, mating_controls=challenges(src))
+    rating_failed = False
+    if generation >= 58:
+        from application_058 import audit as application
+        resolved = application(pkg, el, rules)
+        need(resolved["binding"]["receipt"] == inputs["receipt"], "application revision")
+        mating["application"] = resolved
+        pending = [row for row in pending if row["reference"] in resolved["missing"]]
+        rating_failed = bool(resolved["failed"])
     gate(
         "M02",
         not pending,
-        not el["erc"]
+        rating_failed
+        or not el["erc"]
         or not fab["nominal_geometry_ok"]
         or cam["status"] != "consistent",
         "Independent ERC, PCB and package mapping with separate application ratings",
@@ -646,7 +655,7 @@ def audit(root, manifest, *, generation=53):
         "A bounded demand needs the application load and peripheral currents",
         upper_ma=upper,
         unknown=load_gaps,
-        **({"probe_profile": conditions["probe"]} if generation == 57 else {}),
+        **({"probe_profile": conditions["probe"]} if generation >= 57 else {}),
         **({"leakage": conditions["leakage"]} if conditions else {}),
     )
     from mcu_declared_053 import declared, mutations, classify_controls
@@ -816,7 +825,7 @@ def audit(root, manifest, *, generation=53):
         or tree["nominal_hz"] != target,
         "Counter rate, passive upper rate and externally driven finite-edge witness have different scopes. No guaranteed service from a conditional witness.",
         **({"service_audit": conditions["service"]} if conditions else {}),
-        **({"clock_subject": conditions["clock_subject"]} if generation == 57 else {}),
+        **({"clock_subject": conditions["clock_subject"]} if generation >= 57 else {}),
         frequency_margin_hz=speed,
         rise_margin_ns=rise,
         external=port["status"],
@@ -842,16 +851,29 @@ def audit(root, manifest, *, generation=53):
         and io["search"]["best"] == io["search"]["installed"],
         "bias not independently reproduced",
     )
+    remaining = contacts["unresolved"] + io["ports"]["unresolved"]
+    io_pass = io["qualification"] == PASS and not remaining
+    io_fail = io["qualification"] == FAIL
+    if generation >= 58:
+        import mcu_io_058 as endpoints
+
+        active = endpoints.audit(pkg, inputs["receipt"])
+        endpoint = endpoints.summary(active)
+        identity = endpoint["identity"]
+        need(identity["revision"] == revision and identity["routes_sha256"] == routes, "peer binding")
+        reference["endpoints"] = endpoint
+        reference["earlier_conditions"] = remaining
+        remaining = active["review"]["pending"]
+        io_pass = endpoint["status"] == PASS and not remaining and endpoint["review_sha256"] is not None
+        io_fail = io_fail or endpoint["status"] == FAIL
     gate(
         "M08",
-        io["qualification"] == PASS
+        io_pass
         and (not conditions or conditions["reference_contact"]["pass_static"])
-        and not contacts["unresolved"]
-        and not io["ports"]["unresolved"]
         and all(
             x["coverage_margin_mv"] >= 0 for x in reference.get("signed_ground", [])
         ),
-        io["qualification"] == FAIL
+        io_fail
         or any(
             row[k] is False
             for row in static
@@ -866,7 +888,7 @@ def audit(root, manifest, *, generation=53):
         **reference,
         **({"contact_audit": conditions["reference_contact"]} if conditions else {}),
         bias=io["search"],
-        remaining=contacts["unresolved"] + io["ports"]["unresolved"],
+        remaining=remaining,
     )
     build = fab["fab"]
     cp = fab["copper"]

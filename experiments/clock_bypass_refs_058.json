@@ -1,0 +1,38 @@
+{
+  "F072": {
+    "sha256": "b01391f094699aeb6a4d952b587c06d13a81a0d300161342efa0534f6695ef08",
+    "url": "https://www.st.com/resource/en/datasheet/stm32f072c8.pdf",
+    "locator": "DS9826 Rev 6 pp. 35,37,66-67,74,79. HSE input and PLL"
+  },
+  "RCC": {
+    "sha256": "62e6ccbdcbc1be14db6a08936759021261a53282955616d95a0dfe301c081ae0",
+    "url": "https://www.st.com/resource/en/reference_manual/rm0091-stm32f0x1stm32f0x2stm32f0x8-advanced-armbased-32bit-mcus-stmicroelectronics.pdf",
+    "locator": "RM0091 p.102. HSE external bypass"
+  },
+  "CDCS502PWR": {
+    "sha256": "dacae64398e4655ebc70ce6c799cc9d0e3d999bbb5bf74bf1b43233e61299388",
+    "url": "https://www.ti.com/lit/ds/symlink/cdcs502.pdf",
+    "locator": "SCAS868 pp. 2-4,6-7"
+  },
+  "ECS-80-10-30B-CWN-TR": {
+    "sha256": "b1dcf7b7845adcc282e5b9eff71f249137aa20df8ab94a474e81ce8cb82cb74d",
+    "url": "https://ecsxtal.com/store/pdf/ECX-53B.pdf",
+    "locator": "ECX-53B pp.1-2, CWN bin",
+    "ordering_url": "https://ecsxtal.com/products/crystals/surface-mount-crystals/ecs-80-10-30b-cwn-tr/"
+  },
+  "542MILFT": {
+    "sha256": "ca429544d91b5084ff41a426b53dde6fb6547c1696c40b1dc0facf39579bd2f8",
+    "url": "https://www.renesas.com/en/document/dst/542-datasheet",
+    "locator": "ICS542 Rev J pp.2-5. Mode 11, pin 7"
+  },
+  "5P35021B-000NDGI8": {
+    "sha256": "f83154a8a040464f0e2a4967dd90f95a5c674fcc036625d56baefef8cf08ae6c",
+    "url": "https://www.renesas.com/en/document/dst/5p35021-datasheet",
+    "locator": "5P35021 pp.11-12,18-19,23,27,45. No DCO, industrial, blank"
+  },
+  "H130SA-8.000-8-50150-EXT2-TR": {
+    "sha256": "8d1cc843c565c787843b7b0192a781a7b2344f7093f790b3cd435595ef95a431",
+    "url": "https://www.raltron.com/webproducts/specs/CRYSTAL/H130SA-8.000-8-50150-EXT2-TR.pdf",
+    "locator": "H130SA p.1"
+  }
+}

@@ -1,8 +1,16 @@
-# AI-EDA 0.57.0
+# AI-EDA 0.58.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.57.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.58.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.58 · 电源误差和侧向散热支路
+
+在便携包根目录执行 `dist/aieda.exe hdi examples/acceptance/hardware-project.json --out build/controller58`，从原始中文需求生成四层 MCU 工程。对同一份板源调用 `rail_envelope`，可用 `circular_land` 计算走线到理想圆盘等势边界的距离。通过 `heat_branch` 可自动搜索中段扩铜及侧向导热孔，保留冻结区、失败记录和未采纳的候选。
+
+在这块板的 75 ℃ 等温铜模型上，对照独立片阻解的 267 项观测，400 µm 网格的最大偏差上界从 5.3212 降至 0.9386 µV。500 µm 档仍为 1.1352 µV。实际运行负载、启动、热边界和时钟条件尚不完整。第 2 题六组门槛通过四组，M02–M08 继续阻断，公开题 0/10。五道独立题保留封存。
+
+[接口及模型](docs/project-058.md) · [复验与限制](docs/validation-058.md) · [热分支](docs/heat-branch-058.md) · [供电反例](docs/rail-topology-058.md)
 
 ## 0.57 · 多触点稳压器重布、热流细化与独立复验
 

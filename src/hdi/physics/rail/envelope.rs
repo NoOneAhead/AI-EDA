@@ -32,6 +32,8 @@ struct Request {
     plane_refinement: Option<usize>,
     contact_refine_max: Option<usize>,
     #[serde(default)]
+    circular_land: bool,
+    #[serde(default)]
     detail: bool,
     #[serde(default)]
     matrices: bool,
@@ -121,6 +123,10 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
     let h = r.pitch_um;
     let mut refine = r.plane_refinement.unwrap_or(1);
     let limit = r.contact_refine_max.unwrap_or(refine);
+    require(
+        !r.circular_land || refine > 1,
+        "circular land needs adaptive mesh",
+    )?;
     require(
         r.contact_refine_max.is_none()
             || (refine > 1 && limit >= refine && matches!(limit, 2 | 4 | 5 | 8)),
@@ -223,7 +229,7 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
         responses.clear();
         info.clear();
         for (net, pairs) in &targets {
-            let g = match Net::assemble(&b, &r.routes, net, &m) {
+            let g = match Net::assemble_sheet(&b, &r.routes, net, &m, r.circular_land) {
                 Ok(g) => g,
                 Err(e) if e == "E_HDI unresolved refined plane contact" => {
                     let next = [2, 4, 5, 8]
@@ -302,6 +308,9 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
     let mut out = json!({"ok":worst>=0.,"board":b.key,"domains":rows,"worst":limited,"min_margin_mv":worst*1000.,
         "pitch_um":h,"plane_refinement":refine,"copper_c":r.copper_c,"qualified":false,"measured":false,
         "scope":"Fixed-temperature linear DC envelope. Independent terminal banks, no package ties, dynamic loading, current-rating certification or mesh qualification."});
+    if r.circular_land {
+        out["circular_land"] = json!(true);
+    }
     if r.contact_refine_max.is_some() {
         out["contact_retries"] = json!(retries);
     }

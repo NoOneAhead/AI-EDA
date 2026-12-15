@@ -117,6 +117,9 @@ impl Net {
         })
     }
     fn assemble(b: &Board, runs: &[Run], net: &str, m: &Mesh) -> Res<Self> {
+        Self::assemble_sheet(b, runs, net, m, false)
+    }
+    fn assemble_sheet(b: &Board, runs: &[Run], net: &str, m: &Mesh, circular: bool) -> Res<Self> {
         let r = runs
             .iter()
             .find(|r| r.net == net)
@@ -174,7 +177,7 @@ impl Net {
         let mut sheets = vec![];
         for l in b.planes_for(net) {
             if m.refine > 1 {
-                adaptive::assemble(&mut g, b, runs, r, m, l)?;
+                adaptive::assemble(&mut g, b, runs, r, m, l, circular)?;
                 sheets.push(g.plane.take().ok_or("E_RAIL missing sheet summary")?);
                 require(g.mesh_nodes <= 360000, "rail adaptive node budget")?;
                 continue;

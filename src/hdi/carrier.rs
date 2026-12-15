@@ -14,6 +14,8 @@ pub(super) mod mixed;
 mod thermal_repair;
 pub(super) use electrical::check_rail;
 pub(super) mod fanout;
+pub(super) mod heat_branch;
+mod slot_guard;
 pub(super) use fanout::check_links;
 mod physical;
 mod pocket;

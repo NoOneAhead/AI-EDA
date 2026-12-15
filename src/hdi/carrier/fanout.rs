@@ -400,7 +400,7 @@ pub(super) fn tied(
 // Verify the released copper, without reusing the router's path lengths.
 // Only explicit segment ends on the top layer can transfer a path. This
 // conservative bound excludes shortcuts through pours, vias and pad areas.
-pub(in crate::hdi) fn check_links(b: &Board, paths: &[Run], rules: &Value) -> V {
+pub(super) fn check_bypass(b: &Board, paths: &[Run], rules: &Value) -> V {
     let bypass: Vec<(String, String, i32, i32)> = parse(rules)?;
     require(!bypass.is_empty(), "missing bypass constraints")?;
     let pin = |key: &str| {
@@ -452,6 +452,17 @@ pub(in crate::hdi) fn check_links(b: &Board, paths: &[Run], rules: &Value) -> V 
                "upper_um":bound,"limit_um":limit}),
         );
     }
+    Ok(Value::Array(rows))
+}
+
+pub(in crate::hdi) fn check_links(b: &Board, paths: &[Run], rules: &Value) -> V {
+    let rows = check_bypass(b, paths, rules)?;
+    let copper = |key: &str| {
+        paths
+            .iter()
+            .find(|p| p.net == key)
+            .ok_or_else(|| format!("E_CARRIER missing copper {key}"))
+    };
     let mut clock = vec![];
     for net in ["OSCIN", "OSCOUT"] {
         let r = copper(net)?;

@@ -134,6 +134,10 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
     if op == "stack_search" {
         return bundle::lamination::run(q, out);
     }
+    if op == "heat_branch" {
+        require(out.is_none(), "thermal candidate only")?;
+        return carrier::heat_branch::run(q);
+    }
     if op == "mcu_supply_trials" {
         require(out.is_none(), "supply trials cannot write CAM")?;
         return carrier::supply::fit::request(q);

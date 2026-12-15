@@ -1,0 +1,51 @@
+{
+  "schema": "ldo-condition-source/1",
+  "regulators": {
+    "TPS7A2033PDBVR": {
+      "source": "https://www.ti.com/lit/ds/symlink/tps7a20.pdf",
+      "revision": "SBVS338H",
+      "pages": [5,6,7],
+      "pins": {"input":["1"],"ground":["2"],"enable":["3"],"open":["4"],"output":["5"]},
+      "vin_v": [3.6,6.0], "load_ma": [1,300], "open": false,
+      "output_v": [3.2505,3.3495], "tj_c":[-40,125], "enable_high_v":0.9,
+      "header_en_v":1.0, "header_local_uf":[1,1],
+      "cin_recommended_effective_uf":0.47,"cin_suggested_nominal_uf":1,
+      "cout_effective_uf":[0.47,200],"cout_esr_max_mohm":100,
+      "ground_current":[
+        {"vin_v":6,"en_v":6,"load_ma":0,"max_ua":15},
+        {"vin_v":6,"en_v":6,"load_ma":300,"typ_ua":2000}
+      ],
+      "enable_current":{"vin_v":6,"en_v":6,"max_ua":0.25},
+      "startup":{"vin_v":3.6,"en_v":1,"load_ma":1,"nominal_uf":[1,1],"to_pct":95,"max_us":1150}
+    },
+    "LT3062IDCB-3.3#PBF": {
+      "source":"https://www.analog.com/media/en/technical-documentation/data-sheets/3062fa.pdf",
+      "revision":"3062fa",
+      "pages":[2,3,4,10,11,12,13,15,16],
+      "pins":{"input":["5","6"],"ground":["8","9"],"enable":["7"],"open":["1","2"],"output":["3","4"]},
+      "vin_v":[3.9,45], "load_ma":[1,200], "open":true,
+      "output_v":[3.234,3.366],"tj_c":[-40,125],"enable_high_v":1.5,
+      "header_en_v":null,"header_local_uf":null,
+      "cin_recommended_effective_uf":null,"cin_suggested_nominal_uf":1,
+      "cout_effective_uf":[3.3,null],"cout_esr_max_mohm":3000,
+      "ground_current":[
+        {"vin_v":3.9,"load_ma":0,"max_ua":90},
+        {"vin_v":3.9,"load_ma":1,"max_ua":120},
+        {"vin_v":3.9,"load_ma":10,"max_ua":500},
+        {"vin_v":3.9,"load_ma":100,"max_ua":4000},
+        {"vin_v":3.9,"load_ma":200,"max_ua":10000}
+      ],
+      "internal_divider_note_ua":5,
+      "enable_current":{"en_v":45,"max_ua":3},
+      "foldback":{"vin_v":4.3,"min_ma_at_five_percent_droop":220},
+      "startup":null
+    }
+  },
+  "preloads": {
+    "CRCW08052K20FKEA": {"ohm":2200,"tol":0.01,"tcr_per_k":0.0001,"source":"https://www.vishay.com/docs/20035/dcrcwe3.pdf"}
+  },
+  "local_caps": {
+    "C2012X7R1E475K125AB":{"uf":4.7,"tolerance":0.10,"temperature_change":0.15,"rated_v":25,"source":"https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1E475K125AB"},
+    "TPSA226K010R0900":{"uf":22,"tolerance":0.10,"temperature_change":null,"rated_v":10,"esr_25c_100khz_mohm":900,"source":"https://datasheets.kyocera-avx.com/TPS.pdf#page=11"}
+  }
+}

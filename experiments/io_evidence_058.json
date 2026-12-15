@@ -1,0 +1,27 @@
+{
+  "schema": "ControllerEndpointEvidence/1",
+  "sources": {
+    "f0": {
+      "url": "https://www.st.com/resource/en/datasheet/stm32f072c8.pdf",
+      "locator": "DS9826 Rev 6 Tables 14, 22–25, 53–56 and Fig.25. Digital levels, pins, BOOT0 and NRST.",
+      "sha256": "b01391f094699aeb6a4d952b587c06d13a81a0d300161342efa0534f6695ef08"
+    },
+    "rmf0": {
+      "url": "https://www.st.com/resource/en/reference_manual/rm0091-stm32f0x1stm32f0x2stm32f0x8-advanced-armbased-32bit-mcus-stmicroelectronics.pdf",
+      "locator": "RM0091 Rev 10 p.54 Table 3 and pp. 716–719. Boot selection and USART receiver tolerance.",
+      "sha256": "62e6ccbdcbc1be14db6a08936759021261a53282955616d95a0dfe301c081ae0"
+    },
+    "ef": {
+      "url": "https://www.st.com/resource/en/errata_sheet/dm00096495-stm32f072x8xb-device-errata-stmicroelectronics.pdf",
+      "locator": "ES0223 Rev 6, §2.12.2 and §2.12.8. USART disable and stop-bit glitch.",
+      "sha256": "df7e40a2799373a41162b33c8b84537eadb83d3f5be988658d616c32c7958dd2"
+    },
+    "B3U-1000P": {
+      "url": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3u.pdf",
+      "locator": "B3U pp. 1–2. Top actuation, no boss, no ground, resistive load.",
+      "sha256": "271b3d35eb58fac7449cb36bbe6a78b36439baa29281e74da83bede2b7ba8b01",
+      "catalog_sha256": "4871f5c594525b8201b5704540dc60be45bd766e7f8710b8d5db5459306731c0"
+    }
+  },
+  "reviewed": []
+}

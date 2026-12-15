@@ -1,0 +1,30 @@
+[
+  {
+    "cells": 728,
+    "dual": false,
+    "contacts": 0,
+    "exact_psd_difference": true,
+    "largest_guard": 1.8025738459776956e-08
+  },
+  {
+    "cells": 738,
+    "dual": true,
+    "contacts": 3,
+    "exact_psd_difference": true,
+    "largest_guard": 1.8881546356553736e-08
+  },
+  {
+    "cells": 1162,
+    "dual": false,
+    "contacts": 0,
+    "exact_psd_difference": true,
+    "largest_guard": 1.8319414626460707e-08
+  },
+  {
+    "cells": 1178,
+    "dual": true,
+    "contacts": 3,
+    "exact_psd_difference": true,
+    "largest_guard": 1.875787636844136e-08
+  }
+]
