@@ -7,9 +7,9 @@ mod ripple;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Output {
-    voltage_v: f64,
-    rated_a: f64,
+pub(super) struct Output {
+    pub voltage_v: f64,
+    pub rated_a: f64,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -124,7 +124,7 @@ fn pair(p: &Value, k: &str) -> Res<[f64; 2]> {
     Ok(a)
 }
 type Parts = Map<String, Value>;
-fn divider(q: &Request, b: &Book, r: &Reference, parts: &Parts) -> V {
+fn divider(ambient_c: [f64; 2], max_rise_k: f64, b: &Book, r: &Reference, parts: &Parts) -> V {
     let reg = &parts[&b.regulator]["parameters"];
     let [lo, hi] = pair(reg, "feedback_v")?;
     let nominal = scalar(reg, "vfb_v")?;
@@ -140,9 +140,9 @@ fn divider(q: &Request, b: &Book, r: &Reference, parts: &Parts) -> V {
             .ok_or("E_BUCK_MODEL divider pair")?;
         let p = &parts[mpn]["parameters"];
         let tr = scalar(p, "reference_c")?;
-        let dt = (q.ambient_c[0] - tr)
+        let dt = (ambient_c[0] - tr)
             .abs()
-            .max((q.ambient_c[1] + q.max_rise_k - tr).abs());
+            .max((ambient_c[1] + max_rise_k - tr).abs());
         let t =
             (1. + scalar(p, "tolerance")?) * (1. + scalar(p, "tcr_ppm_per_k")? * dt * 1e-6) - 1.;
         require(t < 1.0, "buck resistor spread")?;
@@ -171,6 +171,31 @@ fn divider(q: &Request, b: &Book, r: &Reference, parts: &Parts) -> V {
     )
 }
 fn design(q: &Request) -> V {
+    electrical(q.vin_v, q.ambient_c, q.max_rise_k, q.accuracy, &q.outputs)
+}
+
+/// Topology synthesis without the independent power-board floorplan.
+pub(super) fn electrical(
+    vin_v: [f64; 2],
+    ambient_c: [f64; 2],
+    max_rise_k: f64,
+    accuracy: f64,
+    outputs: &[Output],
+) -> V {
+    require(
+        (1..=2).contains(&outputs.len())
+            && vin_v[0] > 0.
+            && vin_v[0] <= vin_v[1]
+            && ambient_c[0] <= ambient_c[1]
+            && max_rise_k > 0.
+            && accuracy > 0.
+            && accuracy < 1.
+            && outputs.iter().all(|o| {
+                o.rated_a > 0. && o.voltage_v > 0. && o.voltage_v * (1. + accuracy) < vin_v[0]
+            }),
+        "buck electrical envelope",
+    )?;
+
     let root = crate::catalog::root()?.join("buck");
     let raw =
         fs::read_to_string(root.join("parts.json")).map_err(|e| format!("E_BUCK_BOOK {e}"))?;
@@ -193,8 +218,7 @@ fn design(q: &Request) -> V {
     )?;
     let mut parts = Parts::new();
     let mut hashes = Map::new();
-    let refs = q
-        .outputs
+    let refs = outputs
         .iter()
         .map(|z| {
             b.recommendations
@@ -225,19 +249,19 @@ fn design(q: &Request) -> V {
     let reg = &parts[&b.regulator];
     let [lo, hi] = pair(reg, "supply_mv")?;
     require(
-        q.vin_v[0] * 1000. >= lo && q.vin_v[1] * 1000. <= hi,
+        vin_v[0] * 1000. >= lo && vin_v[1] * 1000. <= hi,
         "buck VIN rating",
     )?;
     let reg = &reg["parameters"];
     for name in [&b.input_bulk, &b.input_hf, &b.boot] {
         let c = &parts[name]["parameters"];
         require(
-            scalar(c, "rated_v")? >= q.vin_v[1] && scalar(c, "cap_f")? > 0.,
+            scalar(c, "rated_v")? >= vin_v[1] && scalar(c, "cap_f")? > 0.,
             "buck input or bootstrap capacitor",
         )?;
     }
     let mut branches = vec![];
-    for (i, (z, r)) in q.outputs.iter().zip(refs).enumerate() {
+    for (i, (z, r)) in outputs.iter().zip(refs).enumerate() {
         let ind = &parts[&r.inductor];
         let l = &ind["parameters"];
         let nominal = scalar(l, "l_h")?;
@@ -248,15 +272,15 @@ fn design(q: &Request) -> V {
         )?;
         let rated_v = scalar(&parts[&b.output_bulk]["parameters"], "rated_v")?;
         require(
-            rated_v >= r.v * (1. + q.accuracy) && z.rated_a <= scalar(reg, "rated_a")?,
+            rated_v >= r.v * (1. + accuracy) && z.rated_a <= scalar(reg, "rated_a")?,
             "buck output rating",
         )?;
-        let peak = z.rated_a + r.v * (1. - r.v / q.vin_v[1]) / (2. * lmin * scalar(reg, "hz_min")?);
+        let peak = z.rated_a + r.v * (1. - r.v / vin_v[1]) / (2. * lmin * scalar(reg, "hz_min")?);
         require(
             peak < scalar(l, "isat_typ_a")? && z.rated_a <= scalar(l, "irp_40k_a")?,
             "buck inductor screen",
         )?;
-        let fb = divider(q, &b, r, &parts)?;
+        let fb = divider(ambient_c, max_rise_k, &b, r, &parts)?;
         branches.push(json!({"id":(["A","B"][i]),"voltage_v":z.voltage_v,"rated_a":z.rated_a,
             "regulator":b.regulator,"inductor":r.inductor,"top":fb["selected"]["top"],"bottom":fb["selected"]["bottom"],
             "input_caps":[b.input_bulk,b.input_bulk],"input_hf":b.input_hf,"boot":b.boot,

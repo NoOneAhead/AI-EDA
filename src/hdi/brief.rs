@@ -94,6 +94,40 @@ fn compile(r: &Brief) -> Res<(Value, Value, Value)> {
         return Ok((v, json!({"carrier":terms}), params));
     }
     let (facts, source) = clauses::parse_all(&r.text)?;
+    if facts.get("magnetics").is_some() {
+        let keys = "min_balls ethernet_mbps can_bps channels input_v adc_bits sps adc_error swd ether_ohm usb_ohm";
+        fields(
+            &facts,
+            keys,
+            "supply_v input_tolerance bga_mcu magnetics usb_device_fs common_tolerance",
+        )?;
+        if r.layers != 8
+            || r.core_ma.is_some()
+            || r.can_ma.is_some()
+            || r.rs485_ma.is_some()
+            || r.baud.is_some()
+            || r.portfolio.is_some()
+        {
+            return Err("E_UNSUPPORTED Ethernet carrier options or layers".into());
+        }
+        let supply = parse::<f64>(&facts["supply_v"])?;
+        let tolerance = parse::<f64>(&facts["input_tolerance"])?;
+        let delta = supply * tolerance;
+        let mut v = p["ether"].clone();
+        v["ambient_c"] = p["ambient_c"].clone();
+        let policy = v.clone();
+        for key in keys.split_ascii_whitespace() {
+            v[key] = facts[key].clone();
+        }
+        v["op"] = json!("ether_controller");
+        v["stage"] = json!("route");
+        v["usb_mbps"] = json!(12);
+        v["size_mm"] = json!(r.size_mm);
+        v["layers"] = json!(r.layers);
+        v["tolerance"] = facts["common_tolerance"].clone();
+        v["vin_v"] = json!([supply - delta, supply + delta]);
+        return Ok((v, json!({"facts":facts,"clauses":source}), policy));
+    }
     let mut v = json!({"size_um":size,"layers":r.layers});
     let mut params = json!({});
     let (op, keys, flags) = if facts.get("ddr3l").is_some() || facts.get("mpu_emif").is_some() {
@@ -230,6 +264,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         let d = match spec["op"].as_str() {
             Some("mcu_brief") => crate::design::mcu_brief::run(&spec, out),
             Some("buck_layout") => buck::run(&spec, out),
+            Some("ether_controller") => ether::run(&spec),
             Some("ddr_controller") => ddr::run(&spec),
             Some("usb_uart") => usb::run(&spec, None),
             Some("can485_design") => can485::run(&spec, None),
@@ -258,7 +293,15 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
                 ans[k] = v.clone()
             }
         }
-        if spec["op"] == "ddr_controller" {
+        if spec["op"] == "ether_controller" {
+            ans["ok"] = json!(false);
+            ans["artifact"] = json!({"status":"blocked"});
+            ans["holds"] = d["holds"].clone();
+            ans["copper"] = d["selected"].clone();
+            ans["access"] = json!({"status":"unverified"});
+            ans["placed"] = d["placed"].clone();
+            ans["adc"] = d["adc"].clone();
+        } else if spec["op"] == "ddr_controller" {
             ans["generated"] = d["generated"].clone();
             ans["hard_failures"] = d["hard_failures"].clone();
             ans["ok"] = json!(false);

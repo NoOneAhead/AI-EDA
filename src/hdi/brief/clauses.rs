@@ -14,10 +14,52 @@ fn parse_clause(s: &str) -> Res<Vec<Fact>> {
         .strip_suffix("同时使用")
         .or_else(|| s.strip_suffix("同时可用"))
         .unwrap_or(s);
+    if let Some(n) = s.strip_prefix('≥').and_then(|v| v.strip_suffix("球BGAMCU")) {
+        return Ok(vec![flag("bga_mcu"), ("min_balls", count(n)?)]);
+    }
+    if let Some(n) = s
+        .strip_prefix("带磁性器件的")
+        .and_then(|v| v.strip_suffix("BASE-TXRJ45"))
+    {
+        return Ok(vec![flag("magnetics"), ("ethernet_mbps", count(n)?)]);
+    }
+    if let Some(speed) = s.strip_suffix("CAN") {
+        return Ok(vec![(
+            "can_bps",
+            json!(exact(measure(speed, "bps", 1.)?, "CAN bitrate")?),
+        )]);
+    }
+    if let Some((spec, rate)) = s.split_once("位模拟输入各") {
+        let (n, span) = spec.split_once('路').ok_or("E_MISSING number of inputs")?;
+        let (volts, bits) = span.rsplit_once('V').ok_or("E_UNIT ADC range")?;
+        return Ok(vec![
+            ("channels", count(n)?),
+            ("input_v", json!(range(&format!("{volts}V"), "V")?)),
+            ("adc_bits", count(bits)?),
+            (
+                "sps",
+                json!(exact(measure(rate, "S/s", 1.)?, "sample rate")?),
+            ),
+        ]);
+    }
+    if let Some(v) = s.strip_prefix("模拟输入满量程误差≤") {
+        return Ok(vec![("adc_error", json!(pct(v)?))]);
+    }
+    if let Some(v) = s.strip_prefix("均±") {
+        return Ok(vec![("common_tolerance", json!(pct(v)?))]);
+    }
+    for (tag, key) in [("差分阻抗以太网", "ether_ohm"), ("USB", "usb_ohm")] {
+        if let Some(v) = s.strip_prefix(tag)
+            && (v.ends_with('Ω') || v.ends_with("Ohm"))
+        {
+            return Ok(vec![(key, json!(measure(v, "Ohm", 1.)?))]);
+        }
+    }
     let fixed = match s {
         "提供调试端口" | "调试端口" => Some("debug_interface"),
         "启动选择" | "启动配置" => Some("boot_select"),
         "全套时钟复位与供电" | "完整时钟复位与供电" => Some("clock_reset_power"),
+        "USB2.0全速设备" | "USB2.0FS设备" => Some("usb_device_fs"),
         "SWD" => Some("swd"),
         "MCU" => Some("mcu"),
         "每个电源域独立去耦" | "各电源域独立去耦" => Some("decoupling"),

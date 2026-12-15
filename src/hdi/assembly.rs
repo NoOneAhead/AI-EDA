@@ -8,6 +8,12 @@ pub(super) struct Record {
     pub source: String,
     pub functions: Vec<String>,
     roles: Vec<String>,
+    #[serde(default)]
+    pub pth_um: Vec<[i32; 3]>,
+    #[serde(default)]
+    pub overhang_um: Option<i32>,
+    #[serde(default)]
+    pub route_exclusion_um: Vec<[i32; 4]>,
     pub pads_um: Vec<[i32; 4]>,
     pub npth_um: Vec<[i32; 3]>,
     pub body_um: [i32; 2],
@@ -21,6 +27,8 @@ pub(super) struct Record {
 }
 #[derive(Deserialize)]
 struct Exposed {
+    #[serde(default)]
+    vip_um: Vec<[i32; 5]>,
     pin: usize,
     mask_clearance_min_um: i32,
     paste_square_um: i32,
@@ -215,7 +223,16 @@ impl Assembly {
             };
             let m = 2 * a.mask();
             let mut land = json!({"rect":true,"size":[w,h],"paste":[w,h],"mask":[w+m,h+m]});
+            if let Some(&spec) = a.pth_um.get(i)
+                && spec != [0, 0, 0]
+            {
+                require(a.ep.is_none() && w == h, "circular through land")?;
+                land = json!({"rect":false,"size":[w,h],"paste":[0,0],"paste_offsets":[],"mask":[w+m,h+m],"pth_um":spec});
+            }
             if let Some(ep) = a.ep.as_ref().filter(|e| e.pin == i + 1) {
+                if !ep.vip_um.is_empty() {
+                    land["vip_um"] = json!(ep.vip_um);
+                }
                 land["paste"] = json!([ep.paste_square_um, ep.paste_square_um]);
                 land["paste_offsets"] = json!(ep.windows(w, h)?);
             }
@@ -224,6 +241,10 @@ impl Assembly {
         }
         let mut p = json!({"kind":a.package,"body":a.body_um,"height":a.height_um,"tolerance":50,"court":200,
             "source":{"ref":a.source},"sites":sites,"lands":lands});
+        require(
+            a.pth_um.is_empty() || a.pth_um.len() == a.pads_um.len(),
+            "PTH spec count",
+        )?;
         match a.origin.as_str() {
             "pcb_edge_center" => p["body_offset"] = json!([0, a.body_um[1] / 2]),
             "center" => (),
@@ -233,6 +254,17 @@ impl Assembly {
             self.mounts.push(json!([id, [x, y], d]));
         }
         self.bom.insert(id.into(), mpn.into());
+        if !a.route_exclusion_um.is_empty() {
+            p["route_exclusion_um"] = json!(a.route_exclusion_um);
+        }
+        if let Some(u) = a.overhang_um {
+            require(
+                a.origin == "pcb_edge_center" && (0..=5000).contains(&u),
+                "body projection",
+            )?;
+            p["overhang_um"] = json!(u);
+            p["body_offset"] = json!([0, a.body_um[1] / 2 - u]);
+        }
         self.parts
             .push(json!({"id":id,"mpn":mpn,"bind":bind,"package":p}));
         Ok(())
@@ -442,6 +474,7 @@ mod stencil_tests {
 
     fn exposed(n: [usize; 2], side: i32, pitch: i32) -> Exposed {
         Exposed {
+            vip_um: vec![],
             pin: 1,
             mask_clearance_min_um: 50,
             paste_square_um: side,

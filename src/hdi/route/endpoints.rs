@@ -11,6 +11,8 @@ struct Meter {
     layers: Option<Set<usize>>,
     profile: Profile,
     channel: bool,
+    mixed: bool,
+    bin_um: Option<i32>,
     cap: usize,
     work: usize,
     per_net: usize,
@@ -189,10 +191,19 @@ fn reserve(
     let mut ids = (0..b.pins.len())
         .filter(|&i| !b.pins[i].net.is_empty() && !reserved.contains(&b.pins[i].net))
         .collect::<Vec<_>>();
+    let mut dense = Map::new();
+    if m.mixed {
+        for pin in &b.pins {
+            *dense
+                .entry(pin.id.rsplit_once('.').map_or("", |v| v.0))
+                .or_insert(0usize) += 1;
+        }
+    }
     ids.sort_by_key(|&i| {
         let p = &b.pins[i];
         (
             !p.array,
+            m.mixed && dense[p.id.rsplit_once('.').map_or("", |v| v.0)] < 8,
             fans.contains_key(&i),
             Reverse(depth(b, p, p.at)),
             p.at,
@@ -213,16 +224,55 @@ fn reserve(
             continue;
         }
         m.spend(k, 1);
-        let quota = m.left(k).min((m.per_net / (b.nets[k].len() * 2)).min(6000));
+        if m.mixed && bus::fixed(p) {
+            fans.insert(
+                i,
+                Run {
+                    net: k.clone(),
+                    ..Run::default()
+                },
+            );
+            continue;
+        }
+        let reserve = if m.mixed && b.plane(k).is_some() {
+            1200
+        } else {
+            0
+        };
+        let quota = m
+            .left(k)
+            .min((m.per_net / (b.nets[k].len() * 2)).clamp(reserve, 6000));
         let mut remaining = quota;
-        let mut result = breakout(
-            &w,
-            p,
-            fans.get(&i).and_then(|r| r.vias.last()),
-            &mut remaining,
-            channel,
-            internal,
-        );
+        let mut share = remaining.min(36);
+        if m.mixed && !fans.contains_key(&i) && b.plane(k).is_some() {
+            let before = share;
+            let saved = bus::share(&w, p, &mut share);
+            let debt = before - share;
+            remaining -= debt;
+            if let Some(near) = saved
+                && near.length() <= 2500
+            {
+                m.spend(k, debt);
+                w.insert(&near)?;
+                fans.insert(i, near);
+                continue;
+            }
+        }
+        let direct = if m.mixed && !p.array && !fans.contains_key(&i) {
+            bus::mixed::short_tap(&w, p, &mut remaining)
+        } else {
+            None
+        };
+        let mut result = direct.or_else(|| {
+            breakout(
+                &w,
+                p,
+                fans.get(&i).and_then(|r| r.vias.last()),
+                &mut remaining,
+                channel,
+                internal,
+            )
+        });
         if result.is_none()
             && p.array
             && !fans.contains_key(&i)
@@ -306,6 +356,17 @@ fn connect(
     remaining: &mut usize,
     denied: &mut Map<String, usize>,
 ) -> Option<Run> {
+    linked(w, k, a, z, (l, false), remaining, denied)
+}
+fn linked(
+    w: &World,
+    k: &str,
+    a: Pt,
+    z: Pt,
+    (l, fast): (usize, bool),
+    remaining: &mut usize,
+    denied: &mut Map<String, usize>,
+) -> Option<Run> {
     let b = w.b;
     let (xs, ys) = axes(w, k, a, z, l);
     let mut heap = BinaryHeap::new();
@@ -328,7 +389,26 @@ fn connect(
         }
         let i = xs.binary_search(&p.0).unwrap();
         let j = ys.binary_search(&p.1).unwrap();
+        let leap = |list: &[i32], i: usize, goal: i32| -> Option<i32> {
+            let k = list.binary_search(&goal).ok()?;
+            let count = i.abs_diff(k);
+            if count < 2 {
+                return None;
+            }
+            let jump = count.min(24);
+            Some(list[if i < k { i + jump } else { i - jump }])
+        };
         for q in [
+            if fast {
+                leap(&xs, i, z.0).map(|v| Pt(v, p.1))
+            } else {
+                None
+            },
+            if fast {
+                leap(&ys, j, z.1).map(|v| Pt(p.0, v))
+            } else {
+                None
+            },
             xs.get(i + 1).map(|&v| Pt(v, p.1)),
             xs.get(i.wrapping_sub(1)).map(|&v| Pt(v, p.1)),
             ys.get(j + 1).map(|&v| Pt(p.0, v)),
@@ -509,13 +589,43 @@ fn trunks(
             (!focus || priority.contains(k) || b.plane(k).is_some())
                 && b.nets[*k].iter().all(|i| {
                     fans.get(i).is_some_and(|f| {
-                        f.vias.last().is_some_and(|v| v.drill == Drill::Through)
+                        (m.mixed && bus::fixed(&b.pins[*i]))
+                            || f.vias.last().is_some_and(|v| v.drill == Drill::Through)
                             || (b.plane(k).is_some() && !f.lines.is_empty())
                     })
                 })
         })
         .collect::<Vec<_>>();
     let tap = |i: usize| fans[&i].vias.last().map_or(b.pins[i].at, |v| v.at);
+    // Optional bins prefer long inter-module nets before a dense local mesh.
+    let mut bins = Map::new();
+    if let Some(width) = m.bin_um {
+        for p in &b.d.parts {
+            for net in p.bind.values() {
+                let xy = bins.entry(net).or_insert([
+                    p.at.0 + p.at.1,
+                    p.at.0 - p.at.1,
+                    p.at.0 + p.at.1,
+                    p.at.0 - p.at.1,
+                ]);
+                xy[0] = xy[0].min(p.at.0 + p.at.1);
+                xy[1] = xy[1].min(p.at.0 - p.at.1);
+                xy[2] = xy[2].max(p.at.0 + p.at.1);
+                xy[3] = xy[3].max(p.at.0 - p.at.1);
+            }
+        }
+        for item in bins.values_mut() {
+            item[0] = (item[2] - item[0]).max(item[3] - item[1]) / width;
+        }
+    }
+    let mut incidence = Map::new();
+    if m.mixed {
+        for part in b.d.parts.iter().filter(|p| p.bind.len() >= 10) {
+            for net in part.bind.values().collect::<Set<_>>() {
+                *incidence.entry(net).or_insert(0usize) += 1;
+            }
+        }
+    }
     order.sort_by_key(|&k| {
         let v = &b.nets[k];
         let span = v.iter().map(|&i| tap(i).taxicab(tap(v[0]))).max().unwrap();
@@ -523,6 +633,8 @@ fn trunks(
             b.plane(k).is_none(),
             !priority.contains(k),
             Reverse(b.d.rules.priority.get(k).copied().unwrap_or(0)),
+            Reverse(bins.get(k).map_or(0, |v| v[0])),
+            Reverse(incidence.get(k).copied().unwrap_or(0) * (v.len() - 1)),
             Reverse(if m.profile == Profile::Inward {
                 v.iter()
                     .map(|&i| depth(b, &b.pins[i], b.pins[i].at))
@@ -632,7 +744,7 @@ fn trunks(
                     } else {
                         (src, tap(dst))
                     };
-                    let result = connect(&w, k, a, z, l, &mut remaining, &mut denied);
+                    let result = linked(&w, k, a, z, (l, m.mixed), &mut remaining, &mut denied);
                     m.spend(k, quota - remaining);
                     if let Some(r) = result {
                         if !b.d.coupled.is_empty() && !b.d.pairs.is_empty() && v.len() == 2 {
@@ -657,6 +769,18 @@ fn trunks(
                 if let Some(((_, _, l), r)) = shortest {
                     used[l] += r.length();
                     step = Some(r);
+                }
+                if step.is_none() && m.mixed && !focus && m.layers.is_none() && m.left(k) > 1 {
+                    let quota = (m.left(k) / 2).min(8000);
+                    let mut fuel = quota;
+                    step = bridge(&w, k, src, tap(dst), &mut fuel, &mut denied);
+                    m.spend(k, quota - fuel);
+                    if let Some(run) = &step {
+                        route.vias.extend(run.vias.clone());
+                        for &(a, z, l) in &run.lines {
+                            used[l] += i64::from(a.taxicab(z));
+                        }
+                    }
                 }
                 let Some(r) = step else {
                     ok = false;
@@ -718,6 +842,8 @@ fn engine(
         layers: None,
         profile,
         channel: false,
+        mixed: false,
+        bin_um: None,
         cap: (b.nets.len() * per_net).min(limit.unwrap_or(usize::MAX)),
         work: 0,
         per_net,

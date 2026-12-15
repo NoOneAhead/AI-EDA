@@ -170,7 +170,11 @@ pub(super) fn arrange(q: &Value) -> Res<Value> {
     let lib = library()?;
     let mut board = q["board"].clone();
     let parts = board["parts"].as_array_mut().ok_or("E_HDI_INPUT parts")?;
-    require((1..=128).contains(&parts.len()), "placement part count")?;
+    let grouped = q.get("groups").is_some();
+    require(
+        (1..=if grouped { 384 } else { 128 }).contains(&parts.len()),
+        "placement part count",
+    )?;
     let mut unstated = Set::new();
     for p in parts {
         if p.get("at").is_none() {
@@ -214,5 +218,8 @@ pub(super) fn arrange(q: &Value) -> Res<Value> {
         "placement limits",
     )?;
     valid_constraints(&d)?;
+    if grouped {
+        return search::groups::solve(d, &lib, step, beam, budget, corridor, &q["groups"]);
+    }
     search::solve(d, &lib, step, beam, budget, corridor)
 }

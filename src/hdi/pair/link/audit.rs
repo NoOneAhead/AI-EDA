@@ -21,6 +21,8 @@ struct Spec {
     max_skew_ps: f64,
     #[serde(default)]
     full_trunk: bool,
+    #[serde(default)]
+    pair_ohm: Map<String, [f64; 2]>,
 }
 
 struct LayerSpan {
@@ -143,6 +145,14 @@ pub(super) fn validate(q: &Value, etch: i32, count: usize) -> Res<()> {
             && spec.max_skew_ps >= 0.,
         "link limits or basis",
     )?;
+    require(
+        spec.pair_ohm.is_empty()
+            || (spec.pair_ohm.len() == count
+                && spec.pair_ohm.iter().all(|(name, [lo, hi])| {
+                    ident(name) && *lo >= spec.min_ohm && lo < hi && *hi <= spec.max_ohm
+                })),
+        "explicit pair limits must cover all positive rails inside global bounds",
+    )?;
     for x in &spec.corners {
         require(
             (1.0..=40.).contains(&x.er)
@@ -161,7 +171,7 @@ pub(super) fn validate(q: &Value, etch: i32, count: usize) -> Res<()> {
 pub(crate) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
     // The caller performs Board::verify before auditing a connected board.
     validate(q, b.proc.etch, b.d.coupled.len())?;
-    let spec: Spec = parse(q)?;
+    let mut spec: Spec = parse(q)?;
     let mut cache = crate::physics::Cache::default();
     let mut pairs = vec![];
     let mut pass = true;
@@ -177,6 +187,14 @@ pub(crate) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
     let mut trunk_skew = 0.0_f64;
     let mut trunk_failed = 0;
     for c in &b.d.coupled {
+        if !spec.pair_ohm.is_empty() {
+            let [lo, hi] = *spec
+                .pair_ohm
+                .get(&c.nets[0])
+                .ok_or("E_PAIR missing limit on positive rail")?;
+            spec.min_ohm = lo;
+            spec.max_ohm = hi;
+        }
         let run = |j: usize| {
             runs.iter()
                 .find(|r| r.net == c.nets[j])
@@ -277,6 +295,9 @@ pub(crate) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
         }
         pairs.push(json!({"nets":c.nets,"endpoints":c.pins,"geometry":geometry,"reference_net":b.d.ground,
             "intervening_planes":blocked,"transitions":transitions,"stub_returns":tap::returns(b,c,runs,[&p,&n])?,"stub_um":[p.stub_um,n.stub_um],"stubs":[p.stubs,n.stubs],"corners":corners}));
+        if !spec.pair_ohm.is_empty() {
+            pairs.last_mut().unwrap()["range_ohm"] = json!([spec.min_ohm, spec.max_ohm]);
+        }
     }
     let mut result = json!({"ok":pass,"status":if pass {"pass"}else{"fail"},"levels":{"geometry":0,"impedance":3,"delay":1},"model_error_bound":null,"conditions":q,"pairs":pairs,
         "metrics":{"diff_range_ohm":[min_ohm,max_ohm],"max_delay_ps":max_delay,"max_skew_ps":max_skew,"failed_pair_corners":failed_corners},"board_key":b.key,"routes_sha256":hash(&json!(runs).to_string()),

@@ -1,0 +1,172 @@
+use super::*;
+#[test]
+fn io_conflicts() {
+    let input: Value =
+        serde_json::from_str(include_str!("../../../examples/acceptance/ether.json")).unwrap();
+    let q = parse(&input).unwrap();
+    let b = load().unwrap();
+    let m = &b.interfaces["mcu"];
+    let io = mux::assign(m, &q).unwrap();
+    assert_eq!(io.mux["assigned"].as_object().unwrap().len(), 26);
+    assert_ne!(io.pin("CR"), io.pin("DM"));
+    assert_ne!(io.pin("CT"), io.pin("DP"));
+}
+
+fn request() -> Value {
+    serde_json::from_str(include_str!("../../../examples/acceptance/ether.json")).unwrap()
+}
+
+#[test]
+fn unavailable_af_and_silent_conflicts_stop() {
+    let q = parse(&request()).unwrap();
+    let b = load().unwrap();
+    let mut m = b.interfaces["mcu"].clone();
+    for (_, p) in m["balls"].as_object_mut().unwrap().iter_mut() {
+        if !p["functions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|x| x == "USB_OTG_FS_DM")
+        {
+            p["functions"]
+                .as_array_mut()
+                .unwrap()
+                .retain(|v| v != "CAN1_RX");
+        }
+    }
+    assert!(mux::assign(&m, &q).is_err());
+    let mut m = b.interfaces["mcu"].clone();
+    for (_, p) in m["balls"].as_object_mut().unwrap().iter_mut() {
+        p["af"] = json!({});
+    }
+    assert!(mux::assign(&m, &q).is_err());
+}
+
+#[test]
+fn strict_interface_envelope() {
+    for (k, bad) in [
+        ("layers", json!(4)),
+        ("channels", json!(9)),
+        ("sps", json!(0)),
+        ("can_bps", json!(0)),
+        ("can_bps", json!(1_000_001)),
+        ("usb_mbps", json!(480)),
+        ("ethernet_mbps", json!(1000)),
+        ("swd", json!(false)),
+        ("placement_policy", json!("unvalidated")),
+        ("usb_port", json!("host")),
+        ("min_balls", json!(217)),
+        ("ambient_c", json!([-40, 45])),
+        ("source_max_ohm", json!(-1.)),
+        ("unrecognized", json!(1)),
+    ] {
+        let mut req = request();
+        req[k] = bad;
+        assert!(run(&req).is_err(), "{k}");
+    }
+}
+
+#[test]
+fn ordinary_and_high_source_sensitivity_preserve_evidence() {
+    let mut req = request();
+    let a = run(&req).unwrap();
+    assert_eq!(a["adc"]["raw_nominal_ok"], false);
+    assert_eq!(a["adc"]["conditional_ok"], true);
+    assert_eq!(
+        a["review"]["clocks"]["rmii"]["zero_skew_screen"]["rxd"]["hold_ns"],
+        1.
+    );
+    for field in ["measured", "placed", "release", "qualified", "routed"] {
+        assert_eq!(a[field], false);
+    }
+    req["source_max_ohm"] = json!(1000.);
+    let b = run(&req).unwrap();
+    assert_eq!(b["adc"]["conditional_ok"], false);
+    assert_eq!(a["request"], b["request"]);
+    req["source_max_ohm"] = json!(0.);
+    req["sps"] = json!(5000);
+    assert_eq!(run(&req).unwrap()["adc"]["conditional_ok"], false);
+    req["sps"] = json!(1000);
+    req["channels"] = json!(4);
+    req["can_bps"] = json!(500000);
+    let r = run(&req).unwrap();
+    assert!(r["schematic"]["nets"].get("ADC5").is_none());
+    assert_eq!(r["review"]["clocks"]["can"]["prescaler"], 4);
+}
+
+#[test]
+fn inspect_plating_and_terminal_injection() {
+    let req = request();
+    let q: Request = parse(&req).unwrap();
+    let mut b = load().unwrap();
+    let d = power::load(&mut b, &q).unwrap();
+    let mut s = System {
+        book: &b,
+        a: Assembly::default(),
+        i: &b.interfaces,
+        near: vec![],
+        groups: vec![],
+        keepout: json!({}),
+    };
+    let m = &b.interfaces["mcu"];
+    let io = mux::assign(m, &q).unwrap();
+    mux::add(&mut s.a, m, &io).unwrap();
+    power::build(&mut s, &d).unwrap();
+    modules::build(&mut s, &q, &io).unwrap();
+    let lib = library().unwrap();
+    let req = s.payload(&q, &io, &lib).unwrap();
+    review::validate(&s, &req, &lib).unwrap();
+    for (owner, path, value) in [
+        ("UPHY", "/package/lands/25/vip_um", json!([])),
+        ("JETH", "/package/lands/1/pth_um", Value::Null),
+        ("LA", "/bind/2", json!("V33")),
+        ("JPWR", "/package/sites/0/2", json!("passive")),
+        ("JUSB", "/bind/2", json!("DP")),
+        ("U1", "/mpn", json!("unrelated")),
+    ] {
+        let mut modified = req.clone();
+        let part = modified["board"]["parts"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|p| p["id"] == owner)
+            .unwrap();
+        *part.pointer_mut(path).unwrap() = value;
+        assert!(
+            review::validate(&s, &modified, &lib).is_err(),
+            "{owner} {path}"
+        );
+    }
+}
+
+#[test]
+fn micro_b_keeps_mechanical_lands_and_exclusion() {
+    let mut req = request();
+    req["usb_port"] = json!("micro_b");
+    req["placement_policy"] = json!("edge");
+    let r = run(&req).unwrap();
+    let p = r["request"]["board"]["parts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|p| p["id"] == "JUSB")
+        .unwrap();
+    assert_eq!(p["package"]["sites"].as_array().unwrap().len(), 11);
+    assert_eq!(
+        p["package"]["route_exclusion_um"].as_array().unwrap().len(),
+        1
+    );
+    for ph in ["4", "8", "9"] {
+        assert!(p["bind"].get(ph).is_none())
+    }
+    for ph in ["5", "6", "7", "10", "11"] {
+        assert_eq!(p["bind"][ph], "GND")
+    }
+    assert!(
+        r["request"]["board"]["parts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|p| p.get("at").is_none())
+    );
+}

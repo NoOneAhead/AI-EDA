@@ -15,7 +15,7 @@ from common_024 import EXE, enc, read, run, save, sha
 from cam_022 import verify
 
 PUBLIC=Path('examples/acceptance/public.json')
-CASES={1:"analog",2:"mcu",3:"precision",4:"buck38",5:"usb-return",6:"can485",9:"bga",11:"memory"}
+CASES={1:"analog",2:"mcu",3:"precision",4:"buck38",5:"usb-return",6:"can485",9:"bga",11:"memory",15:"integrated"}
 
 
 def tokenizer():
@@ -108,7 +108,7 @@ def compile_all(directory):
         # New dimensions must change the compiled source, without changing any electrical goal.
         other=run(dict(q,stage="compile",size_mm=[53.6,34.4]))
         assert other["spec_sha256"]!=v["spec_sha256"] and other["engine"]==v["engine"]
-        if n==4:
+        if n in (4,15):
             assert other["spec"]["size_mm"]==[53.6,34.4]
         elif n==2:
             assert other["spec"]["board"]["size"]==["53.6mm","34.4mm"]
@@ -127,6 +127,7 @@ def variant_checks(directory):
         (5,"D+/D− 目标差分 90 Ω ±10%","差分阻抗 0.09 kΩ +/-10%"),
         (6,"半双工 RS-485 1 Mbit/s","半双工 RS485 1000 kbps"),
         (11,"字节内 DQ 与 DQS 飞行时间差 ≤25 ps","字节内DQ与DQS时延差<=0.025ns"),
+        (15,"1 Mbit/s CAN","1000 kbps CAN"),
         (9,"球距 ≤0.8 mm","球距不超过800µm"),
     ]
     result=[]
@@ -193,6 +194,11 @@ def execute(directory, n, bpe):
         report=json.loads(subprocess.check_output([EXE,"verify",folder]))
         assert report["status"]=="pass" and report["scope"]=="cam_subset" and not report["release"]
         row.update(source=d["sha256"],readback=report["status"],nets=d["nets"])
+    elif n==15:
+        assert not exported and d["placed"] and d["routed"] and not d["qualified"]
+        assert brief_result["copper"]==d["selected"] and brief_result["adc"]==d["adc"]
+        assert not d["adc"]["raw_nominal_ok"] and d["adc"]["conditional_ok"]
+        row.update(copper=d["selected"],nets=d["nets"],parts=d["parts"],trials=d["trials"],adc=d["adc"])
     elif n==11:
         assert not exported and not d["routed"] and d["generated"]
         assert brief_result["hard_failures"]==d["hard_failures"] and d["hard_failures"]

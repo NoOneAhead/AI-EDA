@@ -230,7 +230,9 @@ def verify(path, d, routes, lib=None, *, synthetic_array=None):
         "edge",
     )
     holes = Counter(h for f in path.glob("*.drl") for h in parse_drill(f))
-    expect = Counter(("NPTH", 1, n, *at, t) for at, t in d["npth"])
+    parts_by_id = {p["id"]:p for p in d["parts"]}
+    holes_np = d["npth"] + [(trans(parts_by_id[owner], *at),t) for owner,at,t in d.get("mounts", [])]
+    expect = Counter(("NPTH", 1, n, *at, t) for at, t in holes_np)
     flashes = defaultdict(Counter)
     endpoints = []
     balls = 0
@@ -243,7 +245,7 @@ def verify(path, d, routes, lib=None, *, synthetic_array=None):
 
     for layer, k in d["planes"].items():
         mark(int(layer), (x / 2, y / 2), ("R", x - 600, y - 600))
-        for at, t in d["npth"]:
+        for at, t in holes_np:
             mark(int(layer), at, disc(t + 500), neg=True)
     for net, layer, p, cu, mask, paste, ball in padmap(
         d, lib, synthetic_array=synthetic_array
@@ -254,6 +256,39 @@ def verify(path, d, routes, lib=None, *, synthetic_array=None):
         mark("Mask" + str(layer), p, mask)
         for at, ap in paste:
             mark("Paste" + str(layer), at, ap)
+    # Plated leads and copper-filled thermal holes are owned by components.
+    # Reconstruct them from local pad data, independently of the CAM table.
+    fixed = []
+    for part in d["parts"]:
+        pkg=part.get("package") or lib[part["mpn"]]
+        face=n if part.get("bottom") else 1
+        for label,_,role,(u,v),group in pkg["sites"]:
+            if role=="missing":
+                continue
+            a=pkg["lands"][group]
+            lead=a.get("pth_um")
+            holes_in_land=a.get("vip_um",[])
+            if lead:
+                check(not holes_in_land and a["paste_offsets"]==[] and not a["rect"],"PTH lead type")
+                check(lead[0]==lead[1]+2*lead[2],"PTH plating")
+                holes_in_land=[[0,0,lead[0],lead[1],a["size"][0]]]
+            net=part["bind"].get(label,"")
+            for dx,dy,tool,finished,diameter in holes_in_land:
+                pt=trans(part,u+dx,v+dy)
+                gap=max(d["gap"],d.get("rules",{}).get("clearance",{}).get(net,0))
+                anti=max(diameter+2*gap,tool+2*tech["policy"]["hole_gap"])
+                expect[("PTH",1,n,*pt,tool)]+=1
+                if lead:
+                    mark("Mask"+str(n+1-face),pt,disc(a["mask"][0]))
+                for l in range(1,n+1):
+                    if l!=face:
+                        mark(l,pt,disc(diameter))
+                    if d["planes"].get(str(l),net)!=net:
+                        mark(l,pt,disc(anti),neg=True)
+                hole=dict(at=list(pt),first=1,last=n,tool=tool,finished=finished,
+                          plate=(tool-finished)//2,land=diameter,anti=anti,drill="through",
+                          filled=not lead,capped=not lead,vip=not lead,nfp=[],backdrill=None)
+                fixed.append((part["id"]+"."+label,hole))
     contacts = {}
     for r in routes:
         for a, z, layer in r["lines"]:
@@ -275,9 +310,14 @@ def verify(path, d, routes, lib=None, *, synthetic_array=None):
     check(holes == expect, "drill/span mismatch")
     check(
         [v for r in routes for v in r["vias"]]
-        == [z["hole"] for z in tech["drill_table"]],
+        == [z["hole"] for z in tech["drill_table"] if "component_terminal" not in z],
         "process drill",
     )
+    actual=[(row["component_terminal"],row["hole"]) for row in tech["drill_table"] if "component_terminal" in row]
+    check(actual==fixed,"component drill declaration")
+    for row in tech["drill_table"]:
+        if "component_terminal" in row:
+            check(row["assembly"]==("filled_capped" if row["hole"]["vip"] else "lead"),"hole finish")
     idx = {}
     count = 0
     for layer in list(range(1, n + 1)) + [

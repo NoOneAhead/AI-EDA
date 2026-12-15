@@ -2,6 +2,10 @@ use super::*;
 #[derive(Clone, Serialize, Deserialize, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Land {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pth_um: Option<[i32; 3]>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub vip_um: Vec<[i32; 5]>,
     pub size: Pt,
     pub mask: Pt,
     pub paste: Pt,
@@ -21,6 +25,26 @@ impl Land {
         }
     }
     fn check(&self) -> Res<()> {
+        if self.pth_um.is_some() {
+            require(
+                !self.rect
+                    && !self.smd
+                    && self.vip_um.is_empty()
+                    && self.paste == Pt(0, 0)
+                    && self.paste_offsets.as_deref() == Some(&[])
+                    && self.size.0 == self.size.1
+                    && between(self.size.0)
+                    && self.mask.0 == self.mask.1
+                    && between(self.mask.0)
+                    && self.mask.0 >= self.size.0,
+                "through land, mask or paste",
+            )?;
+            return Ok(());
+        }
+        require(
+            self.vip_um.len() <= 64 && (self.rect || self.vip_um.is_empty()),
+            "exposed pad via array",
+        )?;
         for Pt(x, y) in [self.size, self.mask, self.paste] {
             require(
                 between(x) && between(y) && (self.rect || x == y),
@@ -59,6 +83,10 @@ impl Land {
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Package {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub overhang_um: Option<i32>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub route_exclusion_um: Vec<[i32; 4]>,
     pub body: Pt,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub body_offset: Option<Pt>,
@@ -106,11 +134,24 @@ impl Pin {
 fn bounds(p: Pt) -> bool {
     p.0.abs_diff(0) <= 500000 && p.1.abs_diff(0) <= 500000
 }
+fn part_number(name: &str) -> bool {
+    if ident(name) {
+        return true;
+    }
+    if name.len() > 80 {
+        return false;
+    }
+    let Some((base, suffix)) = name.strip_suffix(')').and_then(|v| v.split_once('(')) else {
+        return false;
+    };
+    ident(base) && ident(suffix)
+}
+
 impl Part {
     pub fn map(&self, lib: &Value, n: usize, bind: bool) -> Res<(Shape, Vec<Pin>)> {
         require(
             ident(&self.id)
-                && ident(&self.mpn)
+                && part_number(&self.mpn)
                 && bounds(self.at)
                 && matches!(self.rot, 0 | 90 | 180 | 270),
             "placement",
@@ -180,6 +221,17 @@ impl Part {
             } else {
                 let mut a = pkg.lands.get(group).ok_or("E_LAND")?.clone();
                 a.check()?;
+                for [x, y, _, _, diameter] in &mut a.vip_um {
+                    require(
+                        between(*diameter)
+                            && bounds(Pt(*x, *y))
+                            && x.abs() * 2 + *diameter <= a.size.0
+                            && y.abs() * 2 + *diameter <= a.size.1,
+                        "VIP outside pad",
+                    )?;
+                    let offset = tr(Pt(*x, *y)).minus(self.at);
+                    (*x, *y) = (offset.0, offset.1);
+                }
                 a.size = sz(a.size);
                 a.mask = sz(a.mask);
                 a.paste = sz(a.paste);
@@ -288,11 +340,25 @@ pub struct Board {
     pub pins: Vec<Pin>,
     pub nets: Map<String, Vec<usize>>,
     pub bodies: Vec<(Shape, usize)>,
+    barrels: Vec<(usize, Via)>,
+    face_blocks: Vec<(usize, std::ops::Range<usize>, Shape)>,
     pub routing_keepout: Vec<(std::ops::Range<usize>, Shape)>,
     pub holes: Vec<(Pt, i32)>,
     pub key: String,
 }
 impl Board {
+    pub fn barrels<'a>(&'a self, runs: &'a [Run]) -> impl Iterator<Item = (&'a str, &'a Via)> {
+        runs.iter()
+            .flat_map(|r| r.vias.iter().map(move |v| (r.net.as_str(), v)))
+            .chain(
+                self.barrels
+                    .iter()
+                    .map(|(i, v)| (self.pins[*i].net.as_str(), v)),
+            )
+    }
+    pub fn fixed_barrels(&self) -> &[(usize, Via)] {
+        &self.barrels
+    }
     pub fn n(&self) -> usize {
         self.d.copper.len()
     }
@@ -334,6 +400,7 @@ impl Board {
         let mut pins = Vec::new();
         let mut bodies = Vec::new();
         let mut routing_keepout = Vec::new();
+        let mut face_blocks = vec![];
         let mut ids = Set::new();
         for part in &d.parts {
             let (body, pp) = part.map(lib, n, true)?;
@@ -358,6 +425,48 @@ impl Board {
                 }
                 pins.push(p)
             }
+            let exclusions = if let Some(pkg) = part.package.as_ref() {
+                pkg.route_exclusion_um.clone()
+            } else {
+                lib["entries"][&part.mpn]
+                    .get("route_exclusion_um")
+                    .map(parse)
+                    .transpose()?
+                    .unwrap_or_default()
+            };
+            require(exclusions.len() <= 32, "package exclusion count")?;
+            for [x, y, z, t] in exclusions {
+                let lo = Pt(x, y);
+                let hi = Pt(z, t);
+                require(
+                    bounds(lo)
+                        && bounds(hi)
+                        && x < z
+                        && y < t
+                        && (z - x) % 2 == 0
+                        && (t - y) % 2 == 0,
+                    "package exclusion rectangle",
+                )?;
+                let center = Pt(
+                    if part.bottom {
+                        -(x + z) / 2
+                    } else {
+                        (x + z) / 2
+                    },
+                    (y + t) / 2,
+                )
+                .rotate(part.rot);
+                let size = if part.rot % 180 == 0 {
+                    Pt(z - x, t - y)
+                } else {
+                    Pt(t - y, z - x)
+                };
+                face_blocks.push((
+                    face,
+                    first..pins.len(),
+                    Shape::rect(part.at.plus(center), size),
+                ));
+            }
             if let Some(&size) = d.rules.routing_keepout.get(&part.id) {
                 require(
                     between(size.0) && between(size.1),
@@ -375,6 +484,12 @@ impl Board {
         }
         require(pins.len() <= 12000, "geometry limit")?;
         let holes = arrange::drills(&d, &bodies)?;
+        require(
+            face_blocks
+                .iter()
+                .all(|(_, _, w)| holes.iter().all(|&(p, d)| !w.touches(Shape::circle(p, d)))),
+            "package exclusion hole",
+        )?;
         require(
             routing_keepout.len() == d.rules.routing_keepout.len()
                 && routing_keepout.iter().all(|(_, w)| {
@@ -410,7 +525,55 @@ impl Board {
             "unknown net or pair",
         )?;
         let key = hash(&json!([&d, &proc, &pins]).to_string());
+        let mut barrels = vec![];
+        for (i, p) in pins.iter().enumerate() {
+            let land = p.land.as_ref().unwrap();
+            let mut add = |at: Pt, tool: i32, finished: i32, diameter: i32, vip: bool| -> Res<()> {
+                require(
+                    between(tool)
+                        && between(finished)
+                        && between(diameter)
+                        && tool > finished
+                        && diameter > tool
+                        && (tool - finished) % 2 == 0,
+                    "component barrel sizing",
+                )?;
+                barrels.push((
+                    i,
+                    Via {
+                        at,
+                        tool,
+                        finished,
+                        land: diameter,
+                        first: 1,
+                        last: n,
+                        plate: (tool - finished) / 2,
+                        anti: (diameter
+                            + 2 * d
+                                .gap
+                                .max(d.rules.clearance.get(&p.net).copied().unwrap_or(0)))
+                        .max(tool + 2 * proc.hole_gap),
+                        drill: Drill::Through,
+                        filled: vip,
+                        capped: vip,
+                        vip,
+                        nfp: Set::new(),
+                        backdrill: None,
+                    },
+                ));
+                Ok(())
+            };
+            if let Some([tool, finished, plate]) = land.pth_um {
+                add(p.at, tool, finished, land.size.0, false)?;
+                require((tool - finished) / 2 == plate, "component hole plating")?;
+            }
+            for &[x, y, tool, finished, diameter] in &land.vip_um {
+                add(p.at.plus(Pt(x, y)), tool, finished, diameter, true)?;
+            }
+        }
         let b = Self {
+            barrels,
+            face_blocks,
             d,
             proc,
             pins,
@@ -534,6 +697,41 @@ impl<'a> World<'a> {
                 mask: Some(m),
             })
         }
+        // Fixed barrels live in the same spatial and connectivity index as
+        // routed holes. They belong to the component and cannot be ripped up.
+        for (i, v) in b.fixed_barrels() {
+            let p = &b.pins[*i];
+            b.check_barrel(v, true)?;
+            require(
+                w.can_drill(&p.net, v, Some(*i)),
+                &format!("component hole conflict {} {:?}", p.id, v.at),
+            )?;
+            let h = w.holes.len();
+            let land = p.land.as_ref().ok_or("E_PTH missing land")?;
+            for l in v.layers() {
+                let opposite = land.pth_um.is_some() && l != p.l && (l == 1 || l == b.n());
+                let mask = opposite.then(|| land.shape(p.at, land.mask));
+                if let Some(m) = mask {
+                    require(
+                        w.near(m, l, b.proc.mask_bridge).all(|(_, other)| {
+                            other
+                                .mask
+                                .is_none_or(|window| !m.too_close(window, b.proc.mask_bridge))
+                        }),
+                        "component reverse mask bridge",
+                    )?;
+                }
+                w.add(Mark {
+                    k: p.net.clone(),
+                    s: Shape::circle(v.at, v.pad(l)),
+                    l,
+                    pin: Some(*i),
+                    via: Some(h),
+                    mask,
+                });
+            }
+            w.holes.push((p.net.clone(), v.clone()));
+        }
         Ok(w)
     }
     fn add(&mut self, m: Mark) {
@@ -558,6 +756,9 @@ impl<'a> World<'a> {
         let d = &self.b.d;
         s.inside(d.size, 300)
             && !self.b.no_trace(s, l, pad)
+            && self.b.face_blocks.iter().all(|(layer, owner, window)| {
+                *layer != l || pad.is_some_and(|i| owner.contains(&i)) || !window.touches(s)
+            })
             && self
                 .b
                 .holes
@@ -574,11 +775,15 @@ impl<'a> World<'a> {
                     },
                 )
                 .all(|(_, m)| {
-                    (!k.is_empty() && k == m.k)
+                    (pad.is_some() && pad == m.pin && m.via.is_none())
+                        || (!k.is_empty() && k == m.k)
                         || !s.too_close(m.s, self.b.spacing(k).max(self.b.spacing(&m.k)))
                 })
     }
     pub fn drill(&self, k: &str, v: &Via) -> bool {
+        self.can_drill(k, v, None)
+    }
+    fn can_drill(&self, k: &str, v: &Via, owner: Option<usize>) -> bool {
         let b = self.b;
         let s = Shape::circle(v.at, v.anti);
         if k != b.d.ground
@@ -601,10 +806,29 @@ impl<'a> World<'a> {
         }
         for l in v.layers() {
             let t = Shape::circle(v.at, v.pad(l));
-            if !self.clear(k, t, l) {
+            if !self.clear_site(k, t, l, owner)
+                || b.face_blocks
+                    .iter()
+                    .any(|(layer, _, w)| *layer == l && w.touches(t))
+            {
                 return false;
             }
-            for (_, m) in self.near(t, l, 400) {
+            let extra = if b.d.rules.clearance.is_empty() {
+                400.max(2 * b.d.gap + b.proc.min_line)
+            } else {
+                4200
+            };
+            for (_, m) in self.near(t, l, extra) {
+                if owner.is_some() && m.pin == owner && m.via.is_none() {
+                    continue;
+                }
+                if owner.is_some()
+                    && m.pin != owner
+                    && m.pin.is_some()
+                    && t.too_close(m.s, b.spacing(k).max(b.spacing(&m.k)))
+                {
+                    return false;
+                }
                 if let Some(h) = m.via {
                     let (net, z) = &self.holes[h];
                     if !b.compatible(v, z) {
@@ -622,7 +846,16 @@ impl<'a> World<'a> {
                 }
                 if let Some(mask) = m.mask
                     && t.too_close(mask, b.proc.mask_bridge)
-                    && !(v.vip && k == m.k && m.pin.is_some_and(|i| b.pins[i].at == v.at))
+                    && !(owner.is_none()
+                        && v.vip
+                        && k == m.k
+                        && m.pin.is_some_and(|i| {
+                            b.pins[i].at == v.at
+                                && b.pins[i]
+                                    .land
+                                    .as_ref()
+                                    .is_some_and(|a| a.pth_um.is_none() && a.vip_um.is_empty())
+                        }))
                 {
                     return false;
                 }
@@ -813,5 +1046,26 @@ impl Board {
         open.extend(mismatched);
         pair::review(self, runs)?;
         Ok(open.into_iter().collect())
+    }
+}
+
+#[cfg(test)]
+mod component_barrels {
+    use super::*;
+    #[test]
+    fn through_pad_is_neither_smd_nor_stencilled() {
+        let declaration = json!({"size":[1390,1390],"mask":[1490,1490],"paste":[0,0],"paste_offsets":[],"pth_um":[930,890,20]});
+        let parsed: Land = parse(&declaration).unwrap();
+        parsed.check().unwrap();
+        for (field, value) in [
+            ("paste_offsets", json!([[0, 0]])),
+            ("vip_um", json!([[0, 0, 340, 300, 500]])),
+            ("smd", json!(true)),
+            ("mask", json!([1200, 1200])),
+        ] {
+            let mut changed = declaration.clone();
+            changed[field] = value;
+            assert!(parse::<Land>(&changed).unwrap().check().is_err());
+        }
     }
 }

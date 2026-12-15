@@ -157,10 +157,9 @@ pub(super) fn check_stubs(b: &Board, c: &Pair, r: [&Run; 2], all: &[Run]) -> V {
                         .holes
                         .iter()
                         .any(|&(p, d)| shape.touches(Shape::circle(p, d + 500)))
-                    && all
-                        .iter()
-                        .filter(|v| v.net != run.net && v.net != b.d.ground)
-                        .flat_map(|v| &v.vias)
+                    && b.barrels(all)
+                        .filter(|(k, _)| *k != run.net && *k != b.d.ground)
+                        .map(|(_, v)| v)
                         .all(|v| {
                             !v.layers()
                                 .contains(&b.reference(&b.d.ground, l).unwrap_or(c.reference))

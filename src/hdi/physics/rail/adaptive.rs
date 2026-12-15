@@ -61,15 +61,13 @@ pub(super) fn assemble(
     let mut obstacles = vec![];
     let mut taps = vec![];
     let mut bonded = Set::new();
-    for run in runs {
-        for v in run.vias.iter().filter(|v| v.layers().contains(&l)) {
-            if run.net == r.net {
-                require(v.pad(l) > v.tool, "missing plane annulus")?;
-                let id = g.id((v.at, l));
-                taps.push((Shape::circle(v.at, v.pad(l)), id));
-            } else {
-                obstacles.push(Shape::circle(v.at, v.anti));
-            }
+    for (net, v) in b.barrels(runs).filter(|(_, v)| v.layers().contains(&l)) {
+        if net == r.net {
+            require(v.pad(l) > v.tool, "missing plane annulus")?;
+            let id = g.id((v.at, l));
+            taps.push((Shape::circle(v.at, v.pad(l)), id));
+        } else {
+            obstacles.push(Shape::circle(v.at, v.anti));
         }
     }
     obstacles.extend(b.holes.iter().map(|&(at, t)| Shape::circle(at, t + 500)));

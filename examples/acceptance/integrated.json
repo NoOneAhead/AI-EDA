@@ -1,0 +1,36 @@
+{
+  "op": "ether_controller",
+  "stage": "route",
+  "size_mm": [
+    112,
+    84
+  ],
+  "layers": 8,
+  "vin_v": [
+    11.4,
+    12.6
+  ],
+  "min_balls": 144,
+  "ethernet_mbps": 100,
+  "usb_mbps": 12,
+  "can_bps": 1000000,
+  "channels": 8,
+  "input_v": [
+    0,
+    3
+  ],
+  "adc_bits": 12,
+  "sps": 1000,
+  "adc_error": 0.01,
+  "swd": true,
+  "ether_ohm": 100,
+  "usb_ohm": 90,
+  "tolerance": 0.1,
+  "ambient_c": [
+    0,
+    45
+  ],
+  "max_rise_k": 30,
+  "detail": true,
+  "usb_port": "micro_b"
+}

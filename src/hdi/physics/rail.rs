@@ -126,7 +126,20 @@ impl Net {
             let id = g.id((p.at, p.l));
             g.ports.insert(p.id.clone(), id);
         }
-        for v in &r.vias {
+        // An exposed pad is a single equipotential contact at the component
+        // face only. Explicit barrels then split the currents to all layers.
+        for (i, v) in b.fixed_barrels() {
+            let pad = &b.pins[*i];
+            if pad.net == net && v.vip {
+                let key = double((v.at, pad.l));
+                let contact = g.ports[&pad.id];
+                require(
+                    g.node.insert(key, contact).is_none_or(|id| id == contact),
+                    "VIP coincident terminal",
+                )?;
+            }
+        }
+        for (_, v) in b.barrels(runs).filter(|(k, _)| *k == net) {
             for l in v.first..v.last {
                 let x = (v.at, l);
                 let y = (v.at, l + 1);
@@ -161,10 +174,10 @@ impl Net {
                 require(g.mesh_nodes <= 360000, "rail adaptive node budget")?;
                 continue;
             }
-            let cuts: Vec<_> = runs
-                .iter()
-                .filter(|v| v.net != net)
-                .flat_map(|v| &v.vias)
+            let cuts: Vec<_> = b
+                .barrels(runs)
+                .filter(|(k, _)| *k != net)
+                .map(|(_, v)| v)
                 .filter(|v| v.layers().contains(&l))
                 .map(|v| Shape::circle(v.at, v.anti))
                 .chain(b.holes.iter().map(|&(at, t)| Shape::circle(at, t + 500)))
@@ -180,7 +193,10 @@ impl Net {
                 .collect();
             let sheet = 0.01724 / f64::from(b.d.copper[l - 1]);
             // Ideal bond at via centre to the containing cell, no nearest-tap assignment.
-            for v in r.vias.iter().filter(|v| v.layers().contains(&l)) {
+            for (_, v) in b
+                .barrels(runs)
+                .filter(|(k, v)| *k == net && v.layers().contains(&l))
+            {
                 let i = m.cell((v.at, l));
                 require(active[i - base], "unresolved plane contact, reduce pitch")?;
                 let pt = double(m.center(i));

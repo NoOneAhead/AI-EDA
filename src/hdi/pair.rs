@@ -173,10 +173,9 @@ fn check(b: &Board, c: &Pair, r: [&Run; 2], all: &[Run]) -> V {
                 !b.holes
                     .iter()
                     .any(|&(pt, d)| line.touches(Shape::circle(pt, d + 500)))
-                    && all
-                        .iter()
-                        .filter(|s| s.net != v.net && s.net != b.d.ground)
-                        .flat_map(|s| &s.vias)
+                    && b.barrels(all)
+                        .filter(|(k, _)| *k != v.net && *k != b.d.ground)
+                        .map(|(_, v)| v)
                         .all(|u| {
                             !u.layers()
                                 .contains(&b.reference(&b.d.ground, l).unwrap_or(c.reference))

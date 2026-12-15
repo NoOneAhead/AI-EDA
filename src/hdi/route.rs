@@ -622,12 +622,44 @@ pub(super) fn execute(q: &Value, b: Board, lib: &Value, out: Option<&Path>) -> V
     require(
         matches!(
             mode,
-            "bus" | "frame" | "adaptive" | "v22" | "endpoints" | "endpoints_v34"
+            "mixed" | "bus" | "frame" | "adaptive" | "v22" | "endpoints" | "endpoints_v34"
         ) || guided::MODE.contains(&mode),
         "solver",
     )?;
     let engine = |b: &Board, r: &[Run], d: &Set<String>| {
-        if mode == "bus" {
+        // Start with the pads and component-owned holes. An all-plane
+        // connection can be complete before any routing is necessary.
+        if mode == "adaptive"
+            && q["op"] == "solve"
+            && r.is_empty()
+            && b.d.locked.is_empty()
+            && b.d.probes.is_empty()
+            && b.d.coupled.is_empty()
+            && !b.fixed_barrels().is_empty()
+            && b.nets.keys().all(|net| b.plane(net).is_some())
+        {
+            let clock = Instant::now();
+            let runs = b
+                .nets
+                .keys()
+                .map(|k| Run {
+                    net: k.clone(),
+                    ..Run::default()
+                })
+                .collect::<Vec<_>>();
+            let open = b.verify(&runs)?;
+            if open.is_empty() {
+                return Ok(Solution {
+                    runs,
+                    open,
+                    stats: Stats::default(),
+                    errors: Map::new(),
+                    diagnostic: json!({"method":"component_contacts","holes":b.fixed_barrels().len()}),
+                    us: clock.elapsed().as_micros(),
+                });
+            }
+        }
+        if matches!(mode, "bus" | "mixed") {
             require(q["op"] == "solve", "bus requires solve")?;
             return endpoints::bus::solve(b, q);
         }

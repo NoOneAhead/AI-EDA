@@ -114,13 +114,16 @@ impl Board {
             + self.d.copper[v.first - 1..v.last].iter().sum::<i32>()
     }
     pub fn validate(&self, v: &Via) -> Res<()> {
+        self.check_barrel(v, false)
+    }
+    pub(super) fn check_barrel(&self, v: &Via, component: bool) -> Res<()> {
         let p = &self.proc;
         let n = self.n();
         require(
             self.d.min_finished_um.is_none_or(|min| v.finished >= min),
             "minimum finished bore",
         )?;
-        if v.drill == Drill::Through {
+        if v.drill == Drill::Through && !component {
             require(
                 self.d
                     .through_um

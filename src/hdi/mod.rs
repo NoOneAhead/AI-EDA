@@ -9,6 +9,7 @@ mod buck;
 mod can485;
 mod ddr;
 mod dft;
+mod ether;
 mod fabrication;
 mod pair;
 mod portfolio;
@@ -106,6 +107,13 @@ pub fn cli(arg: &str, out: Option<&Path>) -> V {
 }
 pub fn query(q: &Value, out: Option<&Path>) -> V {
     let op = q["op"].as_str().unwrap_or("solve");
+    if op == "ether_controller" {
+        require(
+            out.is_none(),
+            "requires independent route and electrical review",
+        )?;
+        return ether::run(q);
+    }
     if op == "ddr_explore" {
         require(out.is_none(), "exploration cannot write CAM")?;
         return ddr::explore::run(q);
@@ -253,7 +261,8 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
             .any(|c| c.max_stub_um.is_some() || c.via_pitch_um.is_some())
     {
         require(
-            q["solver"] == "link" || (q["solver"] == "bus" && op == "solve"),
+            q["solver"] == "link"
+                || (matches!(q["solver"].as_str(), Some("bus" | "mixed")) && op == "solve"),
             "stub or via spread routing needs solver=link or bus",
         )?;
     }

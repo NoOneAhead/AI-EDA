@@ -86,6 +86,12 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
             table.push(json!({"file":file,"hole":v,"operation":v.step(),"depth_um":b.depth(v),"annulus_um":(v.land-v.tool)/2}));
         }
     }
+    for (pin, v) in b.fixed_barrels() {
+        let file = format!("PTH_L1-L{}.drl", b.n());
+        groups.entry(file.clone()).or_default().push((v.at, v.tool));
+        table.push(json!({"file":file,"hole":v,"operation":v.step(),"depth_um":b.depth(v),"annulus_um":(v.land-v.tool)/2,
+            "component_terminal":b.pins[*pin].id,"assembly":if v.vip{"filled_capped"}else{"lead"}}));
+    }
     if !b.holes.is_empty() {
         groups.insert(format!("NPTH_L1-L{}.drl", b.n()), b.holes.clone());
     }
@@ -137,6 +143,11 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
                     }
                 }
             }
+            for (i, v) in b.fixed_barrels() {
+                if &b.pins[*i].net != net {
+                    copper.disc(v.at, v.anti)
+                }
+            }
             for &(at, dia) in &b.holes {
                 copper.disc(at, dia + 500)
             }
@@ -146,6 +157,16 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
             for v in &r.vias {
                 if v.layers().contains(&l) {
                     copper.disc(v.at, v.pad(l))
+                }
+            }
+        }
+        for (i, v) in b.fixed_barrels() {
+            let p = &b.pins[*i];
+            if l != p.l {
+                copper.disc(v.at, v.land);
+                if !v.vip && (l == 1 || l == b.n()) {
+                    let a = p.land.as_ref().ok_or("E_PTH missing land")?;
+                    mask.disc(p.at, a.mask.0)
                 }
             }
         }

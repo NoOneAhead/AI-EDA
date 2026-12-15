@@ -1,0 +1,183 @@
+//! Probe stack variants on the same XY copper, with all spacing and
+//! connectivity checks repeated. No title, IDs or coordinates are inputs.
+use super::*;
+
+fn envelope(q: &Request) -> Value {
+    let limits = |z: f64| {
+        let margin = z * q.tolerance;
+        [z - margin, z + margin]
+    };
+    let u = limits(q.usb_ohm);
+    let e = limits(q.ether_ohm);
+    json!({"full_trunk":true,"basis":"Uncalibrated correlated material and etch sensitivity. Timing guardrails only.",
+        "corners":[{"er":4.1,"dielectric_scale":1.0,"etch_um":0,"mesh_um":3.25},
+            {"er":4.25,"dielectric_scale":0.96,"etch_um":-1,"mesh_um":3.25},
+            {"er":3.95,"dielectric_scale":1.04,"etch_um":1,"mesh_um":3.25}],
+        "min_ohm":e[0].min(u[0]),"max_ohm":e[1].max(u[1]),"max_delay_ps":1000,"max_skew_ps":50,
+        "pair_ohm":{"DP":u,"TX_P":e,"RX_P":e}})
+}
+
+fn bounds(v: &Value) -> Res<([f64; 2], Value)> {
+    let mut violation = [0_f64; 2];
+    let mut rows = vec![];
+    for p in v["pairs"].as_array().ok_or("E_LINK missing pairs")? {
+        let [lo, hi] = parse::<[f64; 2]>(&p["range_ohm"])?;
+        let mut a = f64::INFINITY;
+        let mut b = 0_f64;
+        for c in p["corners"].as_array().ok_or("E_LINK no corners")? {
+            let [x, y] = parse::<[f64; 2]>(&c["full_trunk"]["diff_range_ohm"])?;
+            a = a.min(x);
+            b = b.max(y);
+        }
+        violation[0] = violation[0].max(1. - a / lo);
+        violation[1] = violation[1].max(b / hi - 1.);
+        rows.push(json!({"nets":p["nets"],"limit":p["range_ohm"],"ohm":[a,b]}));
+    }
+    require(!rows.is_empty(), "no stacks")?;
+    Ok((violation, json!(rows)))
+}
+
+fn compare(d: &mut Value, q: &Request, request: Value, v: Value) -> Res<()> {
+    let link = envelope(q);
+    let mut best = None;
+    let mut history = vec![];
+    let base = parse::<[i32; 7]>(&request["board"]["dielectric"])?;
+    let (mut low, mut high) = (base[0] * 4 / 5, base[0] * 6 / 5);
+    let mut height = base[0];
+    for _ in 0..5 {
+        // Preserve board thickness, changing two outer prepregs and the core.
+        let mut dielectric = base;
+        dielectric[0] = height;
+        dielectric[6] = height;
+        dielectric[4] += base[0] + base[6] - 2 * height;
+        let mut board = request["board"].clone();
+        board["dielectric"] = json!(dielectric);
+        let check = query(
+            &json!({"op":"check","board":board,"routes":v["routes"],"link":link,"detail":true}),
+            None,
+        )?;
+        require(
+            check["geometry_drc"] == true && check["open"] == json!([]),
+            "changed stack opens",
+        )?;
+        let ok = check["ok"] == true;
+        let ([under, over], pairs) = bounds(&check["link"])?;
+        let error = under.max(over);
+        let row = json!({"height_um":height,"ok":ok,"max_violation_fraction":error,"ranges":pairs,
+           "board_key":check["link"]["board_key"],"routes_sha256":check["link"]["routes_sha256"]});
+        history.push(row.clone());
+        let score = (!ok, error);
+        if best.as_ref().is_none_or(|(old, _, _, _)| score < *old) {
+            best = Some((score, row, board, check));
+        }
+        if ok || error == 0. {
+            break;
+        }
+        if under > over {
+            low = height + 1;
+        } else {
+            high = height - 1;
+        }
+        if low > high {
+            break;
+        }
+        height = (low + high) / 2;
+    }
+    let (_, mut selected, board, check) = best.ok_or("E_LINK no candidate")?;
+    selected["connected"] = v["connected"].clone();
+    selected["expanded"] = v["expanded"].clone();
+    d["selected"] = selected;
+    d["stacks"] = json!(history);
+    d["routed"] = json!(true);
+    d["link_ok"] = check["ok"].clone();
+    if q.detail {
+        d["route_request"] = request;
+        d["solution"] = v;
+        d["audit"] = check;
+        d["candidate"] = json!({"op":"check","board":board,"routes":d["solution"]["routes"],"detail":true,"link":link});
+    }
+    Ok(())
+}
+
+pub(super) fn search(input: &Value, q: &Request) -> V {
+    let mut request = input.clone();
+    request["stage"] = json!("place");
+    request["detail"] = json!(true);
+    if q.placement_policy.is_none() {
+        request["placement_policy"] = json!("edge");
+    }
+    let mut d = run(&request)?;
+    let mut history = vec![];
+    if d["placed"] == true {
+        for (mode, bin) in [
+            ("reserve", None),
+            ("channel", None),
+            ("channel", Some(10000)),
+        ] {
+            let mut r = json!({"op":"solve","solver":"mixed","board":d["placement"]["board"],"bus_prune":true,"bus_access":mode,"detail":true});
+            if let Some(step) = bin {
+                r["mixed_bin_um"] = json!(step)
+            }
+            let v = query(&r, None)?;
+            history.push(json!({"mode":mode,"bin":bin,"ok":v["ok"],"expanded":v["expanded"],"connected":v["connected"],"open":v["open"]}));
+            if v["ok"] == true {
+                compare(&mut d, q, r, v)?;
+                break;
+            }
+        }
+    }
+    d["trials"] = json!(history);
+    let mut holds = vec![];
+    if d["routed"] != true {
+        holds.push("routing")
+    } else if d["link_ok"] != true {
+        holds.push("differential_impedance_or_timing")
+    }
+    if d["adc"]["raw_nominal_ok"] != true {
+        holds.push("adc_requires_scale_factor")
+    }
+    if d["adc"]["conditional_ok"] != true {
+        holds.push("adc_error_or_sampling")
+    }
+    holds.extend(["power_thermal_and_emc", "independent_review_required"]);
+    d["holds"] = json!(holds);
+    d["ok"] = json!(false);
+    d["status"] = json!("review_blocked");
+    if !q.detail {
+        for k in ["request", "schematic", "placement", "review"] {
+            d.as_object_mut().unwrap().remove(k);
+        }
+    }
+    Ok(d)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn whole_ohm_boundaries_survive_replay() {
+        let q: Request =
+            serde_json::from_str(include_str!("../../../examples/acceptance/integrated.json"))
+                .unwrap();
+        let result = envelope(&q);
+        let replay: Value = serde_json::from_str(&result.to_string()).unwrap();
+        assert_eq!(replay, result);
+        for key in ["TX_P", "RX_P", "DP"] {
+            let target = if key == "DP" { q.usb_ohm } else { q.ether_ohm };
+            let [low, high] = parse::<[f64; 2]>(&result["pair_ohm"][key]).unwrap();
+            assert_eq!(target - low, high - target);
+            assert_eq!(high - target, target * q.tolerance);
+        }
+    }
+    #[test]
+    fn separate_limits_apply_to_every_segment_and_corner() {
+        let p = |lo, hi, z| {
+            json!({"range_ohm":[lo,hi],"corners":[
+        {"full_trunk":{"diff_range_ohm":[92.,95.]}},{"full_trunk":{"diff_range_ohm":[z,z]}}]})
+        };
+        let (err, _) = bounds(&json!({"pairs":[p(81.,99.,105.),p(90.,110.,88.)]})).unwrap();
+        assert!((err[0] - 2. / 90.).abs() < 1e-12);
+        assert!((err[1] - 6. / 99.).abs() < 1e-12);
+        assert!(bounds(&json!({"pairs":[]})).is_err());
+    }
+}

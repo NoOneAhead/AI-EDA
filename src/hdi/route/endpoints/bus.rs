@@ -3,7 +3,14 @@
 use super::*;
 use pair::Pair;
 mod capture;
+pub(super) mod mixed;
 mod tune;
+
+pub(super) fn fixed(p: &Pin) -> bool {
+    p.land
+        .as_ref()
+        .is_some_and(|a| a.pth_um.is_some() || !a.vip_um.is_empty())
+}
 pub(super) fn share(w: &World, p: &Pin, fuel: &mut usize) -> Option<Run> {
     let mut tips = w
         .holes
@@ -77,7 +84,15 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
             "bus layers must include both faces and exclude planes",
         )?;
     }
+    let mixed = q["solver"] == "mixed";
+    let bin_um = q.get("mixed_bin_um").map(parse::<i32>).transpose()?;
+    require(
+        bin_um.is_none_or(|n| mixed && (100..=500000).contains(&n)),
+        "mixed span bins",
+    )?;
     let mut m = Meter {
+        bin_um,
+        mixed,
         layers,
         perimeter: perimeter::Counters::default(),
         allow_exterior: true,
@@ -102,7 +117,11 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
     for c in &b.d.coupled {
         let before = m.work;
         let mode = if m.channel { "reserve" } else { access_policy };
-        let (result, reason) = capture::search(b, &fixed, c, &mut m, mode)?;
+        let (result, reason) = if mixed {
+            mixed::search(b, &fixed, c, &mut m)?
+        } else {
+            capture::search(b, &fixed, c, &mut m, mode)?
+        };
         if let Some(r) = result {
             fixed = r;
         } else {
@@ -140,9 +159,46 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         tune::adjust(b, &mut timed, &fans, &mut m, &mut rounds)?;
         fixed = timed;
     }
+    // A congested corridor may be blocked by several nets, even if no
+    // single blocker dominates the rejected edges. Keep all paired and
+    // timed geometry. Restart only the signal trunks with remaining fuel.
+    let saved = mixed.then(|| fixed.clone());
     let (mut runs, mut denied) = trunks(b, &mut m, &fans, fixed, &[], 0, false)?;
     let mut open = b.verify(&runs)?;
     let mut wins = 0;
+    if let Some(mut preserved) = saved
+        && m.cap > m.work
+    {
+        let priority = open
+            .iter()
+            .filter(|k| {
+                !reserved.contains(*k)
+                    && !critical.contains(*k)
+                    && b.plane(k).is_none()
+                    && m.left(k) > 0
+                    && b.nets[*k].iter().all(|i| fans.contains_key(i))
+            })
+            .cloned()
+            .collect::<Vec<_>>();
+        if !priority.is_empty() {
+            for r in runs.iter().filter(|r| b.plane(&r.net).is_some()) {
+                if !preserved.iter().any(|t| t.net == r.net) {
+                    preserved.push(r.clone());
+                }
+            }
+            let initial = m.work;
+            let (proposal, why) = trunks(b, &mut m, &fans, preserved, &priority, 0, false)?;
+            let missing = b.verify(&proposal)?;
+            let win = missing.len() < open.len();
+            rounds.push(json!({"restart":"signal_trunks","promoted":priority,"before":open,"previous_work":initial,"expanded":m.work,"remaining":missing,"adopted":win}));
+            if win {
+                runs = proposal;
+                denied = why;
+                open = missing;
+                wins += 1;
+            }
+        }
+    }
     for round in 1..=4 {
         if open.is_empty() || m.work >= m.cap {
             break;
@@ -280,7 +336,7 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
             ripped: wins,
             ..Stats::default()
         },
-        diagnostic: json!({"method":"bus","pruned":pruned,"access_policy":access_policy,"layers":m.layers,"captured":captured,"capture":history,"access":access,"remaining":m.cap-m.work,"work":m.spent,
+        diagnostic: json!({"mixed_bin_um":bin_um,"method":if mixed{"mixed"}else{"bus"},"pruned":pruned,"access_policy":access_policy,"layers":m.layers,"captured":captured,"capture":history,"access":access,"remaining":m.cap-m.work,"work":m.spent,
         "rounds":rounds,"topology":topology,"length_pairs":constraints,"scope":"geometric routed lengths, no substrate delay or protocol proof"}),
     })
 }

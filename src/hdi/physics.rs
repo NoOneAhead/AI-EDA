@@ -66,10 +66,9 @@ pub fn risk(b: &Board, runs: &[Run]) -> (usize, usize, i64) {
         for &(a, z, layer) in &r.lines {
             if let Some(l) = g[layer - 1] {
                 let s = Shape::stroke(a, z, b.d.line);
-                if runs
-                    .iter()
-                    .filter(|k| k.net != b.d.ground)
-                    .flat_map(|v| &v.vias)
+                if b.barrels(runs)
+                    .filter(|(k, _)| *k != b.d.ground)
+                    .map(|(_, v)| v)
                     .any(|v| v.layers().contains(&l) && s.touches(Shape::circle(v.at, v.anti)))
                 {
                     interruptions += 1
@@ -86,6 +85,11 @@ pub fn report(b: &Board, runs: &[Run]) -> Value {
             let (a, z) = used(b, r, v);
             data.push(json!({"net":r.net,"at":v.at,"span":[v.first,v.last],"used":[a,z],"stub_um":span(b,v.first,a)+span(b,z,v.last),"model":barrel(b,v)}))
         }
+    }
+    for (i, v) in b.fixed_barrels() {
+        let p = &b.pins[*i];
+        data.push(json!({"net":p.net,"at":v.at,"component_terminal":p.id,"span":[v.first,v.last],
+          "model":barrel(b,v),"scope":"Plated wall only. Package pad equipotential. Lead, fill conductivity and contact resistance excluded."}));
     }
     let mut loops = vec![];
     for ix in &b.d.parts {
@@ -133,6 +137,10 @@ struct Conditions {
 }
 // Cell-centred thin sheets. Remove copper at alien antipads and all tooling holes.
 pub fn field(b: &Board, runs: &[Run], q: &Value) -> V {
+    require(
+        b.fixed_barrels().is_empty(),
+        "use rail_audit for component barrels",
+    )?;
     thermal_step(b, runs, q, None)
 }
 fn thermal_step(

@@ -68,5 +68,9 @@
     "power_tree": "buffered",
     "zq": "precision",
     "stack": "symmetric"
+  },
+  "ether": {
+    "usb_port": "micro_b",
+    "max_rise_k": 30
   }
 }

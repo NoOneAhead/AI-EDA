@@ -1,4 +1,5 @@
 use super::*;
+pub(super) mod groups;
 
 type Ref = (usize, Option<usize>);
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -107,7 +108,7 @@ fn endpoints(a: Ref, b: Ref, i: usize) -> Option<(Ref, Ref)> {
 }
 
 impl<'a> Scene<'a> {
-    fn new(d: &'a Deck, lib: &Value, step: i32, corridor: i32) -> Res<Self> {
+    fn new(d: &'a Deck, lib: &Value, step: i32, corridor: i32, capacity: usize) -> Res<Self> {
         let process: Process = parse(&lib["entries"][&d.process])?;
         require(
             bounded(d.size)
@@ -167,7 +168,7 @@ impl<'a> Scene<'a> {
                 .first()
                 .ok_or_else(|| format!("E_HDI rotation {}", p.id))?;
             count += u.pins.len();
-            require(count <= 2048, "arrange pin budget")?;
+            require(count <= capacity, "arrange pin budget")?;
             for (k, pin) in u.pins.iter().enumerate() {
                 // A failed in-package gap cannot be repaired by rotating or
                 // moving the whole part. Report both contacts before search.
@@ -680,7 +681,7 @@ pub(super) fn solve(
     budget: usize,
     corridor: i32,
 ) -> Res<Value> {
-    let scene = Scene::new(&d, lib, step, corridor)?;
+    let scene = Scene::new(&d, lib, step, corridor, 2048)?;
     let n = d.parts.len();
     let mut order = vec![];
     let mut states = vec![(0i64, vec![None; n])];
