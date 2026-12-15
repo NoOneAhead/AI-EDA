@@ -1,0 +1,207 @@
+{
+  "status": "geometry_review_only",
+  "guaranteed": false,
+  "acceptance": "unknown",
+  "key": "1159ff9f03129181d080ffbc3a898b57e760e891bcba073a7d2cf78042dc0cc4",
+  "trial_history": [
+    {
+      "connected": 21,
+      "expanded": 350000,
+      "failure": "budget RD6.2",
+      "missing": null,
+      "ok": false,
+      "open": [
+        "DRDY"
+      ],
+      "priority": {},
+      "reverse": false,
+      "vertical": true
+    },
+    {
+      "connected": 22,
+      "expanded": 127281,
+      "failure": null,
+      "missing": [],
+      "ok": true,
+      "open": [],
+      "priority": {
+        "DRDY": 1
+      },
+      "reverse": false,
+      "vertical": true
+    }
+  ],
+  "vias": 53,
+  "length_um": 417551,
+  "budget": {
+    "base_mv": 2.1684551975930937,
+    "conditional_mv": 2.474116734308963,
+    "limit_mv": 2.5,
+    "remaining_if_all_leakage_na": 5.202480304899357,
+    "remaining_mv": 0.02588326569103705,
+    "sensitivity_mv_per_mv_reference": 0.6113977518370499
+  },
+  "power": {
+    "current_a": 0.009813475533696854,
+    "reference_ground_each_a": 0.0016262499999999999,
+    "branches": 18
+  },
+  "dc": {
+    "1": {
+      "ref_uv": 7.358156892259621,
+      "input_return_uv": [
+        -1.0203253919694018,
+        -0.21208164188679096,
+        -0.024141957043729356,
+        0.20430870087679392
+      ],
+      "force_sense_uv": 9.713034973664822,
+      "charged_mv": 2.4796367422102894,
+      "conditional_remaining_mv": 0.020363257789710598,
+      "rise_k": 2.9899123901113014,
+      "converged": true,
+      "mesh_qualified": null,
+      "qualified": false
+    },
+    "4": {
+      "ref_uv": 7.176824271285628,
+      "input_return_uv": [
+        -0.9963851055165425,
+        -0.2009790373668467,
+        -0.02302799961341775,
+        0.20186527420575232
+      ],
+      "force_sense_uv": 9.713034969659633,
+      "charged_mv": 2.4795019136873684,
+      "conditional_remaining_mv": 0.020498086312631614,
+      "rise_k": 2.989912202395218,
+      "converged": true,
+      "mesh_qualified": false,
+      "qualified": false
+    }
+  },
+  "cam": {
+    "status": "consistent",
+    "balls": 0,
+    "pads_and_probes": 113,
+    "nets": 22,
+    "islands": 186,
+    "holes": 53,
+    "files": 13,
+    "measured": false,
+    "qualified": false
+  },
+  "rejected": 14,
+  "costs": {
+    "result": {
+      "ms": 1211.387,
+      "bytes": 104230,
+      "code": 0
+    },
+    "bits17": {
+      "ms": 22.457,
+      "bytes": 31315,
+      "code": 0
+    },
+    "two": {
+      "ms": 20.971,
+      "bytes": 27975,
+      "code": 0
+    },
+    "dual-legacy": {
+      "ms": 18.695,
+      "bytes": 996,
+      "code": 0
+    },
+    "cold": {
+      "ms": 21.731,
+      "bytes": 73,
+      "code": 0
+    },
+    "export": {
+      "ms": 29.767,
+      "bytes": 44801,
+      "code": 0
+    },
+    "dc1": {
+      "ms": 761.801,
+      "bytes": 8220,
+      "code": 0
+    },
+    "dc4": {
+      "ms": 2422.987,
+      "bytes": 8502,
+      "code": 0
+    },
+    "bad-min_bits": {
+      "ms": 15.404,
+      "bytes": 148,
+      "code": 1
+    },
+    "bad-channels": {
+      "ms": 12.496,
+      "bytes": 148,
+      "code": 1
+    },
+    "bad-rate_hz": {
+      "ms": 12.96,
+      "bytes": 162,
+      "code": 1
+    },
+    "bad-logic_v": {
+      "ms": 12.377,
+      "bytes": 148,
+      "code": 1
+    },
+    "bad-supply_v": {
+      "ms": 12.249,
+      "bytes": 148,
+      "code": 1
+    },
+    "bad-ambient_c": {
+      "ms": 13.395,
+      "bytes": 148,
+      "code": 1
+    },
+    "bad-sclk_hz": {
+      "ms": 13.076,
+      "bytes": 162,
+      "code": 1
+    },
+    "bad-input_v": {
+      "ms": 14.719,
+      "bytes": 148,
+      "code": 1
+    },
+    "bad-layers": {
+      "ms": 11.148,
+      "bytes": 172,
+      "code": 1
+    },
+    "bad-source_ohm": {
+      "ms": 13.338,
+      "bytes": 148,
+      "code": 1
+    },
+    "bad-pass_hz": {
+      "ms": 12.417,
+      "bytes": 410,
+      "code": 1
+    },
+    "bad-direct": {
+      "ms": 10.754,
+      "bytes": 172,
+      "code": 1
+    },
+    "fail-max_input_error_mv": {
+      "ms": 14.6,
+      "bytes": 31340,
+      "code": 0
+    },
+    "fail-source_ohm": {
+      "ms": 15.687,
+      "bytes": 31332,
+      "code": 0
+    }
+  }
+}

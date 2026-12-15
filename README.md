@@ -1,8 +1,16 @@
-# AI-EDA 0.36.0
+# AI-EDA 0.37.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.36.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.37.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.37 · 从中文需求生成 PCB 审查候选
+
+在便携包根目录执行 `dist/aieda.exe hdi examples/acceptance/hardware.json --out build/adc-review`。示例只给出中文需求、尺寸与层数，输出四通道精密采集板审查资料。切换到 `stage=compile` 可检查结构化需求和假设，`detail=true` 可取回可编辑设计、候选记录和未闭合条件。
+
+目前支持受控中文的六类工程。十个公开开发题中四个得到审查资料，两个被热约束拦截，四个尚不支持。六类都未达到完整工程验收。
+
+[中文接口与边界](docs/brief-037.md) · [精密采集](docs/precision-037.md) · [器件资料核验](docs/precision-parts-037.md) · [单预算路由](docs/frame-037.md) · [验证结果](docs/validation-037.md)
 
 ## 0.36 · 多候选布线与多端电源
 

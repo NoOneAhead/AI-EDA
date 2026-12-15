@@ -111,6 +111,13 @@ def smoke(folder, version):
         routes=assembly["solution"]["routes"], domains=assembly["power_domains"],
         copper_c=75,pitch_um=1000,plane_refinement=4,max_drop_fraction=0.02))
     assert power["board"]==assembly["key"] and not power["qualified"] and len(power["domains"])==7
+    project=json.loads((folder/"examples/acceptance/hardware.json").read_bytes())
+    interpreted=json.loads(run("hdi",json.dumps(dict(project,stage="compile"))))
+    assert interpreted["spec"]==json.loads((folder/"examples/acceptance/precision.json").read_bytes())
+    candidate=json.loads(run("hdi","examples/acceptance/hardware.json","--out","precision"))
+    assert candidate["ok"] and not candidate["qualified"] and candidate["acceptance"]=="unknown"
+    assert candidate["artifact"]["status"]=="review_export" and (folder/"precision/manifest.json").is_file()
+    assert candidate["access"]["missing"]==[] and candidate["power"]["status"]=="screened"
     print("isolated runtime", version, result["selected"], v["status"], flush=True)
 
 
@@ -144,7 +151,7 @@ def package():
     for name in filter(None, tracked):
         p = ROOT / name
         if name.startswith("docs/") and not (
-            name.endswith(("-036.md", "-035.md", "-034.md", "-033.md", "-032.md", "-031.md", "-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
+            name.endswith(("-037.md", "-036.md", "-035.md", "-034.md", "-033.md", "-032.md", "-031.md", "-030.md", "-029.md", "-028.md")) or name in ("docs/acceptance-v1.md", "docs/development.md")
         ):
             continue
         if name.startswith("examples/") and not (
