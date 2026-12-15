@@ -1,0 +1,513 @@
+//! Simultaneous two-terminal loads on a cold, verified HDI board.
+//! Piecewise 1D trace and barrel resistors plus 2D finite volume planes.
+//! The temperatures in the feedback pass are conductor cell estimates.
+use super::*;
+type Point = (Pt, usize);
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Load {
+    source: [String; 2],
+    sink: [String; 2],
+    voltage_v: f64,
+    amps: f64,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Case {
+    basis: String,
+    pitch_um: i32,
+    ambient_c: f64,
+    h_w_m2k: f64,
+    loads: Vec<Load>,
+    watts: Map<String, f64>,
+    max_rise_c: f64,
+    max_drop_fraction: f64,
+    max_iterations: Option<usize>,
+    damping: Option<f64>,
+}
+struct Mesh {
+    pitch: i32,
+    nx: usize,
+    ny: usize,
+}
+impl Mesh {
+    fn cell(&self, (Pt(x, y), l): Point) -> usize {
+        let (x, y) = ((x / self.pitch) as usize, (y / self.pitch) as usize);
+        (l - 1) * self.nx * self.ny + y.min(self.ny - 1) * self.nx + x.min(self.nx - 1)
+    }
+    fn center(&self, i: usize) -> Point {
+        let (x, y) = (i % self.nx, i / self.nx % self.ny);
+        (
+            Pt(
+                x as i32 * self.pitch + self.pitch / 2,
+                y as i32 * self.pitch + self.pitch / 2,
+            ),
+            1 + i / (self.nx * self.ny),
+        )
+    }
+}
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Kind {
+    Trace,
+    Barrel,
+    Sheet,
+}
+struct Branch {
+    a: usize,
+    z: usize,
+    r20: f64,
+    kind: Kind,
+    cells: Vec<usize>,
+}
+#[derive(Default)]
+struct Net {
+    node: Map<Point, usize>,
+    ports: Map<String, usize>,
+    branches: Vec<Branch>,
+    rhs: Vec<f64>,
+}
+impl Net {
+    fn edges(&self, temp: &[f64]) -> Res<Vec<(usize, usize, f64)>> {
+        let mut edges = Vec::with_capacity(self.branches.len());
+        for e in &self.branches {
+            let t = e.cells.iter().map(|&k| temp[k]).sum::<f64>() / e.cells.len() as f64;
+            let r = e.r20 * (1. + 0.00393 * (t - 20.));
+            require(r > 0. && r.is_finite(), "resistance domain")?;
+            edges.push((e.a, e.z, 1. / r));
+        }
+        Ok(edges)
+    }
+
+    fn id(&mut self, at: Point) -> usize {
+        let len = self.node.len();
+        *self.node.entry(at).or_insert(len)
+    }
+    fn link(&mut self, a: Point, z: Point, r20: f64, kind: Kind, cells: Vec<usize>) {
+        let a = self.id(a);
+        let z = self.id(z);
+        self.branches.push(Branch {
+            a,
+            z,
+            r20,
+            kind,
+            cells,
+        })
+    }
+    fn assemble(b: &Board, runs: &[Run], net: &str, m: &Mesh) -> Res<Self> {
+        let r = runs
+            .iter()
+            .find(|r| r.net == net)
+            .ok_or("E_RAIL absent copper")?;
+        require(
+            r.lines.len() <= 900 && r.vias.len() <= 900,
+            "rail geometry budget",
+        )?;
+        let mut g = Self::default();
+        for &pin in &b.nets[net] {
+            let p = &b.pins[pin];
+            let id = g.id((p.at, p.l));
+            g.ports.insert(p.id.clone(), id);
+        }
+        for v in &r.vias {
+            for l in v.first..v.last {
+                let x = (v.at, l);
+                let y = (v.at, l + 1);
+                g.link(
+                    x,
+                    y,
+                    resistance(v, span(b, l, l + 1)),
+                    Kind::Barrel,
+                    vec![m.cell(x), m.cell(y)],
+                );
+            }
+        }
+        // Split at all collinear ends and right-angle crossings. A single
+        // undirected key prevents backtracking over the same copper twice.
+        for &(x, y, l) in &r.lines {
+            require(x.0 == y.0 || x.1 == y.1, "DC rail must be Manhattan")?;
+            g.id((x, l));
+            g.id((y, l));
+            if x.1 == y.1 {
+                for &(a, z, k) in &r.lines {
+                    if l == k && a.0 == z.0 && inside(a.0, x.0, y.0) && inside(x.1, a.1, z.1) {
+                        g.id((Pt(a.0, x.1), l));
+                    }
+                }
+            }
+        }
+        require(g.node.len() <= 12000, "rail intersection budget")?;
+        let mut segments = Set::new();
+        for &(x, y, l) in &r.lines {
+            let line: Vec<_> = g
+                .node
+                .keys()
+                .filter(|&&(p, k)| l == k && inside(p.0, x.0, y.0) && inside(p.1, x.1, y.1))
+                .copied()
+                .collect();
+            for pair in line.windows(2) {
+                segments.insert((pair[0], pair[1]));
+            }
+        }
+        for (a, z) in segments {
+            let len = (a.0.d2(z.0) as f64).sqrt();
+            let r20 = 0.01724 * len / (f64::from(b.d.line) * f64::from(b.d.copper[a.1 - 1]));
+            let n = (len / f64::from(m.pitch)).ceil().max(1.) as usize;
+            let cells = (0..n)
+                .map(|j| {
+                    let t = (j as f64 + 0.5) / n as f64;
+                    let along = |x, y| (f64::from(x) * (1. - t) + f64::from(y) * t).round() as i32;
+                    m.cell((Pt(along(a.0.0, z.0.0), along(a.0.1, z.0.1)), a.1))
+                })
+                .collect();
+            g.link(a, z, r20, Kind::Trace, cells)
+        }
+        if let Some(l) = b.plane(net) {
+            let cuts: Vec<_> = runs
+                .iter()
+                .filter(|v| v.net != net)
+                .flat_map(|v| &v.vias)
+                .filter(|v| v.layers().contains(&l))
+                .map(|v| Shape::circle(v.at, v.anti))
+                .chain(b.holes.iter().map(|&(at, t)| Shape::circle(at, t + 500)))
+                .collect();
+            let count = m.nx * m.ny;
+            require(count * cuts.len() <= 50_000_000, "plane obstacle budget")?;
+            let base = (l - 1) * count;
+            let active: Vec<_> = (base..base + count)
+                .map(|i| {
+                    let t = Shape::circle(m.center(i).0, 0);
+                    t.inside(b.d.size, 300) && !cuts.iter().any(|h| t.touches(*h))
+                })
+                .collect();
+            let sheet = 0.01724 / f64::from(b.d.copper[l - 1]);
+            // Ideal bond at via centre to the containing cell, no nearest-tap assignment.
+            for v in r.vias.iter().filter(|v| v.layers().contains(&l)) {
+                let i = m.cell((v.at, l));
+                require(active[i - base], "unresolved plane contact, reduce pitch")?;
+                let pt = m.center(i);
+                let a = g.id((v.at, l));
+                if let Some(&other) = g.node.get(&pt) {
+                    require(a == other, "two plane contacts share a cell, reduce pitch")?;
+                } else {
+                    g.node.insert(pt, a);
+                }
+            }
+            for i in 0..count {
+                if !active[i] {
+                    continue;
+                }
+                for j in [i + 1, i + m.nx] {
+                    if j >= count || (j == i + 1 && j % m.nx == 0) || !active[j] {
+                        continue;
+                    }
+                    let (x, y) = (i + base, j + base);
+                    g.link(m.center(x), m.center(y), sheet, Kind::Sheet, vec![x, y]);
+                }
+            }
+        }
+        // Constrain only a single continuous resistor component. Do not fake
+        // a bond between physical ports if grid cuts disconnect their taps.
+        let size = g.node.len();
+        let mut adjacent = vec![vec![]; size];
+        for e in &g.branches {
+            adjacent[e.a].push(e.z);
+            adjacent[e.z].push(e.a);
+        }
+        let mut remap = vec![usize::MAX; size];
+        let mut pending = vec![*g.ports.values().next().ok_or("E_RAIL empty")?];
+        while let Some(i) = pending.pop() {
+            if remap[i] == usize::MAX {
+                remap[i] = g.rhs.len();
+                g.rhs.push(0.);
+                pending.extend_from_slice(&adjacent[i]);
+            }
+        }
+        for id in g.ports.values_mut() {
+            *id = remap[*id];
+            require(*id != usize::MAX, "unresolved pad or power island")?;
+        }
+        g.branches.retain_mut(|e| {
+            e.a = remap[e.a];
+            e.z = remap[e.z];
+            e.a != usize::MAX
+        });
+        require(!g.branches.is_empty(), "empty rail graph")?;
+        g.node.clear();
+        Ok(g)
+    }
+}
+fn inside(v: i32, a: i32, b: i32) -> bool {
+    (a.min(b)..=a.max(b)).contains(&v)
+}
+
+struct Step {
+    volts: Map<String, f64>,
+    heat: Vec<f64>,
+    currents: Vec<f64>,
+    reports: Vec<Value>,
+    loss: f64,
+}
+impl Step {
+    fn solve(&mut self, key: &str, g: &Net, temp: &[f64]) -> Res<()> {
+        let edges = g.edges(temp)?;
+        let (v, stats) =
+            crate::physics::layered_solve(g.rhs.clone(), vec![0.; g.rhs.len()], &edges, Some(0))?;
+        let mut residual = g.rhs.clone();
+        let mut diss = [0.; 3];
+        let mut peak: f64 = 0.;
+        for (e, &(a, z, y)) in g.branches.iter().zip(&edges) {
+            let amps = (v[a] - v[z]) * y;
+            self.currents.push(amps);
+            peak = peak.max(amps.abs());
+            residual[a] -= amps;
+            residual[z] += amps;
+            let watts = amps * amps / y;
+            diss[e.kind as usize] += watts;
+            for &k in &e.cells {
+                self.heat[k] += watts / e.cells.len() as f64;
+            }
+        }
+        let power = g.rhs.iter().zip(&v).map(|(i, u)| i * u).sum::<f64>();
+        let err = (power - diss.iter().sum::<f64>()).abs();
+        self.loss += power;
+        let kcl = residual.into_iter().map(f64::abs).fold(0., f64::max);
+        require(kcl < 1e-7 && err < 1e-8, "rail balance")?;
+        for (pin, &i) in &g.ports {
+            self.volts.insert(pin.clone(), v[i]);
+        }
+        let row = json!({"net":key,"solver":stats,"joule_w":{"trace":diss[0],"via":diss[1],"sheet":diss[2]},
+        "peak_branch_a":peak,"kcl_a":kcl,"energy_error_w":err,"branches":g.branches.len()});
+        self.reports.push(row);
+        Ok(())
+    }
+}
+pub(in crate::hdi) fn run(q: &Value) -> V {
+    require(
+        q.as_object().is_some_and(|o| {
+            o.keys().all(|k| {
+                matches!(
+                    k.as_str(),
+                    "op" | "board" | "routes" | "conditions" | "matrices" | "detail"
+                )
+            })
+        }) && ["detail", "matrices"]
+            .iter()
+            .all(|&k| q.get(k).is_none_or(Value::is_boolean)),
+        "rail audit fields",
+    )?;
+    let b = Board::compile(parse(&q["board"])?, &library()?)?;
+    let runs: Vec<Run> = parse(&q["routes"])?;
+    require(b.verify(&runs)?.is_empty(), "PI needs complete board")?;
+    audit(&b, &runs, q)
+}
+pub(in crate::hdi) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
+    let c: Case = parse(&q["conditions"])?;
+    let h = c.pitch_um;
+    let max = c.max_iterations.unwrap_or(15);
+    let damping = c.damping.unwrap_or(0.8);
+    require(
+        (100..=1500).contains(&h)
+            && b.d.size.0 % h == 0
+            && b.d.size.1 % h == 0
+            && (1..=40).contains(&max)
+            && (0.1..=1.).contains(&damping)
+            && (1..=64).contains(&c.loads.len())
+            && !c.basis.trim().is_empty()
+            && (-50.0..=120.).contains(&c.ambient_c)
+            && (0.1..=500.).contains(&c.h_w_m2k)
+            && c.max_rise_c > 0.
+            && c.max_drop_fraction > 0.
+            && c.max_drop_fraction < 1.,
+        "PI grid, loads or limits",
+    )?;
+    let m = Mesh {
+        pitch: h,
+        nx: (b.d.size.0 / h) as usize,
+        ny: (b.d.size.1 / h) as usize,
+    };
+    let size = m.nx * m.ny * b.n();
+    require(size <= 300000 && m.nx > 1 && m.ny > 1, "PI mesh budget")?;
+    let mut nets = Map::new();
+    let mut drivers = Map::new();
+    let pins: Map<_, _> = b.pins.iter().map(|p| (p.id.as_str(), p)).collect();
+    for load in &c.loads {
+        require(
+            (0.0..=10.).contains(&load.amps)
+                && load.amps > 0.
+                && (0.01..=100.).contains(&load.voltage_v),
+            "PI range",
+        )?;
+        for j in 0..2 {
+            let a = &load.source[j];
+            let z = &load.sink[j];
+            let first = pins.get(a.as_str()).ok_or("E_RAIL source port")?;
+            let last = pins.get(z.as_str()).ok_or("E_RAIL sink port")?;
+            let key = &first.net;
+            require(
+                !key.is_empty()
+                    && *key == last.net
+                    && (*key == b.d.ground) == (j == 1)
+                    && first.id != last.id
+                    && (j == 1 || first.role == "source"),
+                "PI port net or polarity",
+            )?;
+            if j == 0 {
+                require(
+                    drivers
+                        .insert(key, (&load.source, load.voltage_v))
+                        .is_none_or(|v| v == (&load.source, load.voltage_v)),
+                    "multiple source references on rail",
+                )?;
+            }
+            if !nets.contains_key(key) {
+                require(nets.len() < 16, "PI rail budget")?;
+                nets.insert(key.clone(), Net::assemble(b, runs, key, &m)?);
+            }
+            let g = nets.get_mut(key).ok_or("E_RAIL graph")?;
+            let i = if j == 0 { load.amps } else { -load.amps };
+            g.rhs[g.ports[a]] += i;
+            g.rhs[g.ports[z]] -= i;
+        }
+    }
+    let thermal = json!({"pitch":h,"ambient_c":c.ambient_c,"basis":c.basis,"watts":c.watts,"loads":[],"h_w_m2k":c.h_w_m2k});
+    let mut temperature = vec![c.ambient_c; size];
+    let mut previous = vec![];
+    let mut steps = vec![];
+    let detail = q["detail"] == true;
+    let matrices = q["matrices"] == true;
+    require(
+        !matrices || detail && size <= 60000,
+        "matrix export needs detail, max 60000 cells",
+    )?;
+    let mut cache = None;
+    require(
+        !matrices || nets.values().map(|g| g.branches.len()).sum::<usize>() <= 150000,
+        "matrix edge budget",
+    )?;
+    super::thermal_step(b, runs, &thermal, Some(&mut cache))?;
+    let mut cache = cache.ok_or("E_RAIL missing heat matrix")?;
+    for it in 1..=max {
+        let mut step = Step {
+            volts: Map::new(),
+            heat: vec![0.; size],
+            currents: vec![],
+            reports: vec![],
+            loss: 0.,
+        };
+        for (k, g) in &nets {
+            step.solve(k, g, &temperature)?;
+        }
+        let (rise, stats, err) = cache.solve(&step.heat)?;
+        let (hot, peak) = rise
+            .iter()
+            .enumerate()
+            .max_by(|a, b| a.1.total_cmp(b.1))
+            .ok_or("E_RAIL empty")?;
+        let (pt, l) = m.center(hot);
+        let thermal_node = json!([pt, l, c.ambient_c + peak]);
+        let last = matrices.then(|| temperature.clone());
+        let mut dt: f64 = 0.;
+        for (t, &u) in temperature.iter_mut().zip(rise) {
+            let delta = c.ambient_c + u - *t;
+            dt = dt.max(delta.abs());
+            *t += damping * delta;
+        }
+        let di = if it == 1 {
+            None
+        } else {
+            Some(
+                step.currents
+                    .iter()
+                    .zip(&previous)
+                    .map(|(x, y): (&f64, &f64)| (x - y).abs())
+                    .fold(0., f64::max),
+            )
+        };
+        previous = step.currents;
+        let max_rise = rise.iter().copied().fold(0., f64::max);
+
+        require(err.abs() < 1e-6 && dt.is_finite(), "rail heat balance")?;
+        steps.push(json!({"i":it,"change_k":dt,"change_a":di,"copper_w":step.loss,"rise_k":max_rise,"heat_error_w":err,"iterations":stats["iterations"],"warm":stats["warm"]}));
+        let converged = dt < 0.01 && di.is_some_and(|x| x < 1e-6);
+        let divergent = max_rise + c.ambient_c > 200. || dt > 1000.;
+        if it == max || divergent || converged {
+            let mut ok = converged && !divergent && max_rise <= c.max_rise_c;
+            let mut loads = vec![];
+            for d in &c.loads {
+                let feed = step.volts[&d.source[0]] - step.volts[&d.sink[0]];
+                let ret = step.volts[&d.sink[1]] - step.volts[&d.source[1]];
+                let total = feed + ret;
+                let margin = d.voltage_v * c.max_drop_fraction - total.abs();
+                ok &= margin >= 0.;
+                loads.push(json!({"source":d.source,"sink":d.sink,"feed_mv":1000.*feed,"return_mv":1000.*ret,
+                    "actual_v":d.voltage_v-total,"drop_margin_mv":margin*1000.}));
+            }
+            let mut out = json!({"ok":ok,"status":if divergent{"outside_thermal_domain"}else if !converged{"not_converged"}else if ok{"screened"}else{"limit_exceeded"},
+                "converged":converged&&!divergent,"qualified":false,"measured":false,"iterations":it,"terminals":loads,
+                "level":3,"basis":c.basis,"max_rise_k":max_rise,"thermal_margin_k":c.max_rise_c-max_rise,
+                "hotspot":thermal_node,"copper_w":step.loss,"balance_w":err,"pitch_um":h,"board":b.key,
+                "scope":"DC centre lines and ideal pad nodes, via walls and cell-centred sheets. Fixed loads and device heat, effective substrate, no contact, junction, dynamic or measurement model."});
+            if detail {
+                out["iteration_log"] = json!(steps);
+                if let Some(last) = last {
+                    for (name, row) in nets.keys().zip(&mut step.reports) {
+                        let g = &nets[name];
+                        row["conductance_s"] = json!(g.edges(&last)?);
+                        row["nodes"] = json!(g.ports);
+                        row["injection_a"] = json!(g.rhs);
+                    }
+                    out["rise_k"] = json!(rise);
+                    out["heat_system"] = cache.export();
+                }
+                out["conductors"] = json!(step.reports);
+                out["thermal"] = stats;
+            }
+            return Ok(out);
+        }
+    }
+    Err("E_RAIL no iteration".into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn parallel_strips_and_temperature() {
+        let mut g = Net::default();
+        for r in [0.1, 0.3] {
+            g.link((Pt(0, 0), 1), (Pt(1000, 0), 1), r, Kind::Trace, vec![0]);
+        }
+        g.rhs = vec![1., -1.];
+        for t in [20., 80.] {
+            let mut s = Step {
+                volts: Map::new(),
+                heat: vec![0.],
+                currents: vec![],
+                reports: vec![],
+                loss: 0.,
+            };
+            s.solve("linear", &g, &[t]).unwrap();
+            assert!((s.currents[0] - 0.75).abs() < 1e-9);
+            assert!((s.heat[0] - 0.075 * (1. + 0.00393 * (t - 20.))).abs() < 1e-9);
+            assert!((s.loss - s.heat[0]).abs() < 1e-10);
+        }
+    }
+    #[test]
+    fn warm_mesh_matches_cold_and_analytic() {
+        let sink = vec![0., 0.5];
+        let edges = [(0, 1, 2.)];
+        let mut network =
+            crate::physics::FixedHeat::new(vec![1., 0.], sink.clone(), &edges).unwrap();
+        for watts in [0.25, 0., 1.] {
+            let (v, stats, err) = network.solve(&[watts, 0.]).unwrap();
+            let (cold, _) =
+                crate::physics::layered_solve(vec![1. + watts, 0.], sink.clone(), &edges, None)
+                    .unwrap();
+            assert!((v[0] - cold[0]).abs() < 1e-9 && (v[0] - 2.5 * (1. + watts)).abs() < 1e-9);
+            assert!(err.abs() < 1e-10);
+            assert_eq!(stats["warm"], watts != 0.25);
+        }
+        assert!(network.solve(&[0.]).is_err());
+    }
+}

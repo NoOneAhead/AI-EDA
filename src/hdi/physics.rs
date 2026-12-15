@@ -1,5 +1,6 @@
 //! Reduced DC and thermal networks. Sheet potentials are relative to the source tap.
 use super::*;
+pub(super) mod rail;
 use std::f64::consts::PI;
 fn area(v: &Via) -> f64 {
     PI * 0.25 * ((v.tool as f64).powi(2) - (v.finished as f64).powi(2))
@@ -125,6 +126,14 @@ struct Conditions {
 }
 // Cell-centred thin sheets. Remove copper at alien antipads and all tooling holes.
 pub fn field(b: &Board, runs: &[Run], q: &Value) -> V {
+    thermal_step(b, runs, q, None)
+}
+fn thermal_step(
+    b: &Board,
+    runs: &[Run],
+    q: &Value,
+    cache: Option<&mut Option<crate::physics::FixedHeat>>,
+) -> V {
     let c: Conditions = parse(q)?;
     require(
         (100..=1500).contains(&c.pitch)
@@ -225,6 +234,9 @@ pub fn field(b: &Board, runs: &[Run], q: &Value) -> V {
                 ))
             }
         }
+        if cache.is_some() {
+            continue;
+        }
         let Some(net) = plane else { continue };
         let r = runs.iter().find(|r| &r.net == net).ok_or("E_PLANE")?;
         let via = |p: &Pin| {
@@ -311,6 +323,10 @@ pub fn field(b: &Board, runs: &[Run], q: &Value) -> V {
             let i = (l - 1) * m + index(v.at);
             edges.push((i, i + m, 390e-6 * area(v) / span(b, l, l + 1) as f64))
         }
+    }
+    if let Some(target) = cache {
+        *target = Some(crate::physics::FixedHeat::new(watts, sink, &edges)?);
+        return Ok(Value::Null);
     }
     let total = watts.iter().sum::<f64>();
     let (temp, stats) = crate::physics::layered_solve(watts, sink.clone(), &edges, None)?;

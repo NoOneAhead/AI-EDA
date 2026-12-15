@@ -1,0 +1,896 @@
+//! Dual-bus transceiver carrier with separate logic interfaces and removable
+//! terminators. No implicit external controllers, cable model or isolation.
+use super::*;
+use assembly::{Assembly, Assignment, Book};
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Request {
+    op: String,
+    size_um: Pt,
+    layers: usize,
+    supply_v: f64,
+    input_tolerance: f64,
+    logic_v: f64,
+    can_bps: u64,
+    rs485_bps: u64,
+    termination_ohm: f64,
+    termination_tolerance: f64,
+    #[serde(default)]
+    detail: bool,
+    #[serde(default)]
+    screening: Option<Screen>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Screen {
+    can_ma: f64,
+    rs485_ma: f64,
+    ambient_c: f64,
+    h_w_m2k: f64,
+    ldo_iq_ma: f64,
+    #[serde(default)]
+    pitch_um: Option<i32>,
+    #[serde(default)]
+    spread_over_leads: bool,
+    #[serde(default)]
+    coupled: bool,
+}
+
+fn number(v: &Value, key: &str) -> Res<f64> {
+    v[key]
+        .as_f64()
+        .ok_or_else(|| format!("E_MODEL missing {key}"))
+}
+fn text<'a>(v: &'a Value, key: &str) -> Res<&'a str> {
+    v[key]
+        .as_str()
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| format!("E_MODEL missing {key}"))
+}
+fn validate(r: &Request, book: &Book) -> Res<Value> {
+    let Pt(w, h) = r.size_um;
+    require(
+        r.op == "can485_design"
+            && (20000..=150000).contains(&w)
+            && (20000..=150000).contains(&h)
+            && r.layers == 4
+            && (0.0..1.0).contains(&r.input_tolerance)
+            && r.supply_v > 0.0
+            && r.logic_v > 0.0
+            && r.termination_ohm > 0.0
+            && r.termination_tolerance > 0.0
+            && r.termination_tolerance < 1.0
+            && r.can_bps > 0
+            && r.rs485_bps > 0,
+        "carrier dimensions, voltage, line rate or tolerance",
+    )?;
+    let o = &book.interfaces;
+    let power = &o["power"];
+    let vin = [
+        r.supply_v * (1. - r.input_tolerance),
+        r.supply_v * (1. + r.input_tolerance),
+    ];
+    let rated: [f64; 2] = parse(&power["input_v"])?;
+    let design: [f64; 2] = parse(&power["design_input_v"])?;
+    let rail = number(power, "output_v")?;
+    let e = number(power, "output_tolerance")?;
+    let out = [rail * (1. - e), rail * (1. + e)];
+    require(
+        (0.0..1.0).contains(&e)
+            && rail == r.logic_v
+            && vin[0] >= rated[0]
+            && vin[1] <= rated[1]
+            && vin[0] >= design[0]
+            && vin[1] <= design[1]
+            && vin[0] >= out[1] + number(power, "dropout_max_v")?,
+        "LDO rated input, output or headroom",
+    )?;
+    for (name, bps) in [("can", r.can_bps), ("rs485", r.rs485_bps)] {
+        let c = &o[name];
+        let range: [f64; 2] = parse(&c["voltage_v"])?;
+        let part = book.get(text(c, "mpn")?)?;
+        let pull = book.get(text(c, "bias_mpn")?)?;
+        let cap = book.get(text(c, "bypass_mpn")?)?;
+        let nominal = number(&pull.parameters, "r_ohm")?;
+        let tolerance = number(&pull.parameters, "tolerance_pct")? / 100.;
+        require(
+            nominal == number(c, "bias_ohm")?
+                && (0.0..1.0).contains(&tolerance)
+                && nominal * (1. - tolerance) >= 1000.
+                && nominal * (1. + tolerance) <= 10000.
+                && number(&pull.limits, "rated_v")? >= out[1]
+                && number(&pull.limits, "rated_w_70c")?
+                    >= out[1] * out[1] / (nominal * (1. - tolerance))
+                && (number(&cap.parameters, "c_f")? * 1e9 - number(c, "bypass_nf")?).abs() < 1e-6
+                && number(&cap.limits, "rated_v")? >= out[1],
+            "bias or bypass rating",
+        )?;
+        require(
+            c["max_bps"].as_u64().is_some_and(|top| bps <= top)
+                && part.limits["max_bps"].as_u64().is_some_and(|n| n >= bps)
+                && out[0] >= range[0]
+                && out[1] <= range[1],
+            &format!("{name} rating"),
+        )?;
+    }
+    let term = &o["termination"];
+    let capacitor = book.get(text(power, "bypass_mpn")?)?;
+    require(
+        (number(&capacitor.parameters, "c_f")? * 1e6 - number(power, "bypass_uf")?).abs() < 1e-6
+            && number(&capacitor.limits, "rated_v")? >= vin[1],
+        "regulator bypass",
+    )?;
+    let part = book.get(text(term, "resistor")?)?;
+    for key in ["r_ohm", "tolerance_pct", "tcr_ppm_per_k"] {
+        require(
+            number(term, key)? == number(&part.parameters, key)?,
+            "termination data mismatch",
+        )?;
+    }
+    require(
+        number(term, "rated_w_70c")? == number(&part.limits, "rated_w_70c")?,
+        "termination power data mismatch",
+    )?;
+    let ohm = number(term, "r_ohm")?;
+    let tol = number(term, "tolerance_pct")? / 100.;
+    let tcr = number(term, "tcr_ppm_per_k")?;
+    require(ohm > 0. && tol >= 0. && tcr >= 0., "terminator model")?;
+    let range = [ohm * (1. - tol), ohm * (1. + tol)];
+    require(
+        range[0] >= r.termination_ohm * (1. - r.termination_tolerance)
+            && range[1] <= r.termination_ohm * (1. + r.termination_tolerance),
+        "terminator tolerance",
+    )?;
+    let stress = out[1] * out[1] / range[0];
+    let rated_w = number(term, "rated_w_70c")?;
+    require(
+        stress <= rated_w,
+        "terminator power under rail-limited differential voltage",
+    )?;
+    let mut states = vec![];
+    for n in 0..4 {
+        let connect = |bit| {
+            if n & bit != 0 {
+                json!(range)
+            } else {
+                Value::Null
+            }
+        };
+        states.push(json!({"can_shunt":n&1!=0,"rs485_shunt":n&2!=0,
+            "can_local_ohm":connect(1),"rs485_local_ohm":connect(2)}));
+    }
+    // At 25 C, per-pin leakage bound, undriven external logic port.
+    let rx = &o["rs485"];
+    let vin_low = number(rx, "v_il_max_v")?;
+    let pull = book.get(text(rx, "bias_mpn")?)?;
+    let max_pull = number(&pull.parameters, "r_ohm")?
+        * (1. + number(&pull.parameters, "tolerance_pct")? / 100.);
+    let low = 2. * number(rx, "input_leakage_abs_ua")? * 1e-6 * max_pull;
+    require(low >= 0.0 && low < vin_low, "direction pull-down")?;
+    Ok(
+        json!({"vin_v":vin,"logic_supply_v":out,"ldo_rated_ma":number(power,"rated_ma")?,
+        "rate_bps":{"can":r.can_bps,"rs485":r.rs485_bps},
+        "termination":{"resistor_ohm":range,"states":states,"rated_w_70c":rated_w,"tcr_ppm_per_k":tcr,
+            "power_at_supply_bound_w":stress,"scope":"Initial component tolerance only. Header, shunt and copper resistance excluded."},
+        "default":{"dir_high":"transmit","dir_low":"receive","power_up":"receive after supply is valid, external control high impedance",
+            "dir_leakage_bound_v":low,"vil_max_v":vin_low,"can_tx":"pulled high, recessive when undriven"},
+        "scope":"Nominal ratings and DC bias screen. Shared supply and reference. No isolation, protocol, startup waveform or cable validation."}),
+    )
+}
+
+fn port(a: &mut Assembly, b: &Book, id: &str, mpn: &str, signals: &[(&str, &str)]) -> Res<()> {
+    let nets: Vec<_> = signals.iter().map(|x| x.0).collect();
+    a.add(b, id, mpn, Assignment::ordered(&nets))?;
+    let package = &mut a.parts.last_mut().ok_or("E_BOOK empty port")?["package"];
+    for (i, &(_, role)) in signals.iter().enumerate() {
+        let kind = &mut package["sites"][i][2];
+        require(*kind == "passive", "connector must be passive")?;
+        *kind = json!(role);
+    }
+    Ok(())
+}
+
+fn pins(cfg: &Value, signals: &[(&str, &str)]) -> Res<Assignment> {
+    let map = &cfg["pin_map"];
+    let mut assign = Assignment::default();
+    for &(function, net) in signals {
+        assign.pin(parse(&map[function])?, net)?;
+    }
+    if let Some(unused) = map.get("mandatory_nc") {
+        assign.group(&parse::<Vec<usize>>(unused)?, "")?;
+    }
+    Ok(assign)
+}
+fn topology(book: &Book) -> Res<Assembly> {
+    let cfg = &book.interfaces;
+    let h = &cfg["headers"];
+    let two = text(h, "two")?;
+    let three = text(h, "three")?;
+    let four = text(h, "four")?;
+    let power = &cfg["power"];
+    let can = &cfg["can"];
+    let bus = &cfg["rs485"];
+    let t = &cfg["termination"];
+    let mut a = Assembly::default();
+    port(
+        &mut a,
+        book,
+        "JPWR",
+        two,
+        &[("VIN", "source"), ("GND", "source")],
+    )?;
+    port(
+        &mut a,
+        book,
+        "JTEST",
+        two,
+        &[("V33", "passive"), ("GND", "passive")],
+    )?;
+    port(
+        &mut a,
+        book,
+        "JLC",
+        three,
+        &[
+            ("GND", "passive"),
+            ("CAN_TX", "output"),
+            ("CAN_RX", "input"),
+        ],
+    )?;
+    port(
+        &mut a,
+        book,
+        "JLR",
+        four,
+        &[
+            ("GND", "passive"),
+            ("RS_TX", "output"),
+            ("RS_RX", "input"),
+            ("RS_DIR", "output"),
+        ],
+    )?;
+    port(
+        &mut a,
+        book,
+        "JBC",
+        three,
+        &[
+            ("CAN_H", "passive"),
+            ("CAN_L", "passive"),
+            ("GND", "passive"),
+        ],
+    )?;
+    port(
+        &mut a,
+        book,
+        "JBR",
+        three,
+        &[("RS_A", "passive"), ("RS_B", "passive"), ("GND", "passive")],
+    )?;
+    a.add(
+        book,
+        "UC",
+        text(can, "mpn")?,
+        pins(
+            can,
+            &[
+                ("txd", "CAN_TX"),
+                ("gnd", "GND"),
+                ("vcc", "V33"),
+                ("rxd", "CAN_RX"),
+                ("negative", "CAN_L"),
+                ("positive", "CAN_H"),
+            ],
+        )?,
+    )?;
+    a.add(
+        book,
+        "UR",
+        text(bus, "mpn")?,
+        pins(
+            bus,
+            &[
+                ("rxd", "RS_RX"),
+                ("re_n", "RS_DIR"),
+                ("de", "RS_DIR"),
+                ("txd", "RS_TX"),
+                ("gnd", "GND"),
+                ("positive", "RS_A"),
+                ("negative", "RS_B"),
+                ("vcc", "V33"),
+            ],
+        )?,
+    )?;
+    a.add(
+        book,
+        "UP",
+        text(power, "ldo")?,
+        pins(
+            power,
+            &[
+                ("input", "VIN"),
+                ("ground", "GND"),
+                ("enable", "VIN"),
+                ("output", "V33"),
+            ],
+        )?,
+    )?;
+    let mut add =
+        |id: &str, mpn: &str, pins: &[&str]| a.add(book, id, mpn, Assignment::ordered(pins));
+    add("CC", text(can, "bypass_mpn")?, &["V33", "GND"])?;
+    add("CR", text(bus, "bypass_mpn")?, &["V33", "GND"])?;
+    add("CIN", text(power, "bypass_mpn")?, &["VIN", "GND"])?;
+    add("COUT", text(power, "bypass_mpn")?, &["V33", "GND"])?;
+    add("RPC", text(can, "bias_mpn")?, &["V33", "CAN_TX"])?;
+    add("RPR", text(bus, "bias_mpn")?, &["V33", "RS_TX"])?;
+    add("RDIR", text(bus, "bias_mpn")?, &["RS_DIR", "GND"])?;
+    for (r, j, pos, neg, mid) in [
+        ("RTC", "JTC", "CAN_H", "CAN_L", "CTERM"),
+        ("RTR", "JTR", "RS_A", "RS_B", "RTERM"),
+    ] {
+        add(r, text(t, "resistor")?, &[pos, mid])?;
+        add(j, text(t, "jumper")?, &[mid, neg])?;
+    }
+    for part in a.bom.values().collect::<Set<_>>() {
+        book.get(part)?
+            .screen(150, 80, 250)
+            .map_err(|e| format!("{e} {part}"))?;
+    }
+    Ok(a)
+}
+
+fn mapped_parts(a: &Assembly, lib: &Value) -> Res<Vec<Value>> {
+    let mut parts = a.parts.clone();
+    for p in &mut parts {
+        let key = text(p, "mpn")?;
+        let known = &lib["entries"][key];
+        if known.is_null() {
+            continue;
+        }
+        let canonical: Package = parse(known)?;
+        let assigned: Package = parse(&p["package"])?;
+        require(
+            canonical.sites.len() == assigned.sites.len()
+                && canonical.body.0 + 2 * canonical.court
+                    >= assigned.body.0 + 2 * (assigned.court + assigned.tolerance)
+                && canonical.body.1 + 2 * canonical.court
+                    >= assigned.body.1 + 2 * (assigned.court + assigned.tolerance),
+            &format!("package envelope {key}"),
+        )?;
+        for (old, new) in canonical.sites.iter().zip(&assigned.sites) {
+            let pad = canonical.lands.get(&old.4).ok_or("E_BOOK missing pad")?;
+            let land = assigned.lands.get(&new.4).ok_or("E_BOOK unknown pad")?;
+            require(
+                old.0 == new.0
+                    && old.3 == new.3
+                    && pad.size == land.size
+                    && pad.rect == land.rect
+                    && (old.2 == new.2 || old.2 == "signal" && new.2 == "input"),
+                "canonical pad and role",
+            )?;
+        }
+        p.as_object_mut().ok_or("E_BOOK part")?.remove("package");
+    }
+    Ok(parts)
+}
+fn placement(a: &Assembly, r: &Request, columns: bool, spacing: i32) -> Value {
+    let Pt(w, h) = r.size_um;
+    let mut edge = json!({});
+    let mut window = json!({});
+    let mut rotation = json!({});
+    let mut near = vec![
+        json!(["CIN.1", "UP.1", 5200]),
+        json!(["COUT.1", "UP.5", 5200]),
+    ];
+    let mut distance = vec![];
+    let side = if columns {
+        ["top", "bottom", "left", "right"]
+    } else {
+        ["left", "right", "top", "bottom"]
+    };
+    let board_span = if columns { h } else { w };
+    let inset = (board_span / 8).clamp(4300, 5500);
+    let edge_options = |s: &str| {
+        if s == "top" || s == "bottom" {
+            json!([[s, inset, 0], [s, inset, 180]])
+        } else {
+            json!([[s, inset, 90], [s, inset, 270]])
+        }
+    };
+    edge["JPWR"] = edge_options(side[2]);
+    edge["JTEST"] = edge_options(side[3]);
+    for (lane, bus) in ["C", "R"].into_iter().enumerate() {
+        let control = format!("U{bus}");
+        let logic = format!("JL{bus}");
+        let port = format!("JB{bus}");
+        let decoupling = format!("C{bus}");
+        let resistor = format!("RT{bus}");
+        let jumper = format!("JT{bus}");
+        edge[&logic] = edge_options(side[0]);
+        edge[&port] = edge_options(side[1]);
+        let extent = if columns { w } else { h };
+        let lo = extent * lane as i32 / 2;
+        let hi = extent * (lane + 1) as i32 / 2;
+        let region = if columns {
+            json!([[lo, 0], [hi, h]])
+        } else {
+            json!([[0, lo], [w, hi]])
+        };
+        // Keep the interface and corresponding termination in the same lane.
+        // Origin positions remain entirely under arrange() control.
+        for id in [&logic, &port, &control, &jumper, &resistor] {
+            window[id] = region.clone();
+        }
+        rotation[&control] = if columns { json!([90]) } else { json!([0]) };
+        let vcc = if bus == "C" { 3 } else { 8 };
+        near.push(json!([
+            format!("{decoupling}.1"),
+            format!("{control}.{vcc}"),
+            5200
+        ]));
+        distance.push(json!([&control, &port, 0, (board_span / 2).max(14500)]));
+        distance.push(json!([&resistor, &port, 0, 15000]));
+        distance.push(json!([&jumper, &port, 0, 15500]));
+        if spacing > 0 {
+            for id in a
+                .bom
+                .keys()
+                .filter(|id| id.starts_with('R') || id.starts_with('C'))
+            {
+                distance.push(json!([&control, id, spacing, w + h]));
+            }
+        }
+    }
+    json!({"op":"arrange","placement":{"edge":edge,"near":near,"step":300,"beam":4,"budget":1200000},
+        "board":{"size":r.size_um,"grid":100,"line":150,"gap":150,"process":"ML23",
+        "through_um":[340,300,600],"min_finished_um":250,"copper":[35,35,35,35],
+        "dielectric":[180,1100,180],"planes":{"2":"GND","3":"V33"},"ground":"GND",
+        "parts":a.parts,"mounts":a.mounts,"budget":32000,"strategy":"center",
+        "rules":{"window":window,"rotation":rotation,"distance":distance,
+        "attract":[["UP","JPWR",8],["RTC","JTC",12],["RTR","JTR",12],["UR","RDIR",6]]}}})
+}
+
+fn verify(b: &Board, a: &Assembly) -> Res<()> {
+    require(
+        b.nets.len() == a.nets.len() && b.d.parts.len() == a.parts.len(),
+        "assembly count",
+    )?;
+    for (net, pins) in &a.nets {
+        let actual = b
+            .nets
+            .get(net)
+            .ok_or("E_NET missing")?
+            .iter()
+            .map(|&p| &b.pins[p].id)
+            .collect::<Set<_>>();
+        require(
+            actual == pins.iter().collect(),
+            &format!("schematic mismatch {net}"),
+        )?;
+    }
+    for (net, required) in [
+        ("CAN_H", ["UC.7", "JBC.1", "RTC.1"]),
+        ("CAN_L", ["UC.6", "JBC.2", "JTC.2"]),
+        ("RS_A", ["UR.6", "JBR.1", "RTR.1"]),
+        ("RS_B", ["UR.7", "JBR.2", "JTR.2"]),
+    ] {
+        require(
+            a.nets[net].iter().map(String::as_str).collect::<Set<_>>() == Set::from(required),
+            "field port",
+        )?;
+    }
+    for (id, net, role) in [
+        ("JPWR.1", "VIN", "source"),
+        ("JPWR.2", "GND", "source"),
+        ("UP.5", "V33", "source"),
+        ("UC.1", "CAN_TX", "signal"),
+        ("UC.4", "CAN_RX", "output"),
+        ("UR.1", "RS_RX", "output"),
+        ("UR.4", "RS_TX", "input"),
+        ("UR.2", "RS_DIR", "input"),
+        ("UR.3", "RS_DIR", "input"),
+        ("JLR.4", "RS_DIR", "output"),
+        ("RDIR.1", "RS_DIR", "passive"),
+        ("RDIR.2", "GND", "passive"),
+        ("JTEST.1", "V33", "passive"),
+        ("JTEST.2", "GND", "passive"),
+    ] {
+        require(
+            b.pins
+                .iter()
+                .any(|p| p.id == id && p.role == role && p.net == net),
+            &format!("port {id}"),
+        )?;
+    }
+    Ok(())
+}
+
+fn screening(b: &Board, routes: &[Run], r: &Request, s: &Screen, review: &Value) -> Res<Value> {
+    let [vlo, vhi]: [f64; 2] = parse(&review["logic_supply_v"])?;
+    let vin = review["vin_v"][1].as_f64().ok_or("E_MODEL vin")?;
+    require(
+        s.can_ma > 0.
+            && s.rs485_ma > 0.
+            && s.ldo_iq_ma >= 0.
+            && s.ldo_iq_ma <= 10.0
+            && (0.0..=45.0).contains(&s.ambient_c)
+            && (0.1..=500.).contains(&s.h_w_m2k),
+        "screening conditions",
+    )?;
+    let current = (s.can_ma + s.rs485_ma) / 1000.;
+    require(
+        current <= number(review, "ldo_rated_ma")? / 1000.,
+        "scenario current exceeds regulator",
+    )?;
+    let mut watts = json!({});
+    for (name, pin, power) in [
+        ("UC", "UC.3", s.can_ma * vhi / 1000.),
+        ("UR", "UR.8", s.rs485_ma * vhi / 1000.),
+        (
+            "UP",
+            "UP.5",
+            (vin - vlo) * current + vin * s.ldo_iq_ma / 1000.,
+        ),
+    ] {
+        let pins: Vec<_> = b
+            .pins
+            .iter()
+            .filter(|p| p.id.split_once('.').is_some_and(|(owner, _)| owner == name))
+            .collect();
+        if s.spread_over_leads {
+            for p in &pins {
+                watts[&p.id] = json!(power / pins.len() as f64);
+            }
+        } else {
+            watts[pin] = json!(power)
+        }
+    }
+    let q = json!({"pitch":s.pitch_um.unwrap_or(1000),"ambient_c":s.ambient_c,"h_w_m2k":s.h_w_m2k,
+        "watts":watts,
+        "loads":[["UC.3","UC.2",s.can_ma/1000.],["UR.8","UR.5",s.rs485_ma/1000.]],
+        "basis":"User-declared aggregate loads at transceiver ports. Upper input corner, static LDO loss, prescribed die power. No cable, termination heat, 5 V trace or junction validation."});
+    let a = physics::field(b, routes, &q)?;
+    let recommended = json!({"basis":"Explicit screening case. Shared return, upper input voltage, lower LDO output voltage and prescribed die dissipation. No cable model.",
+        "pitch_um":q["pitch"],"ambient_c":s.ambient_c,"h_w_m2k":s.h_w_m2k,
+        "loads":[
+            {"source":["JPWR.1","JPWR.2"],"sink":["UP.1","UP.2"],"voltage_v":vin,"amps":current+s.ldo_iq_ma/1000.},
+            {"source":["UP.5","UP.2"],"sink":["UC.3","UC.2"],"voltage_v":vlo,"amps":s.can_ma/1000.},
+            {"source":["UP.5","UP.2"],"sink":["UR.8","UR.5"],"voltage_v":vlo,"amps":s.rs485_ma/1000.}],
+        "watts":q["watts"],"max_rise_c":30,"max_drop_fraction":0.03});
+    let rise = a["hotspot"][2].as_f64().ok_or("E_FIELD hotspot")? - s.ambient_c;
+    let mut drops = Map::<String, f64>::new();
+    for row in a["rails"].as_array().ok_or("E_FIELD rails")? {
+        let ports: Vec<(String, f64)> = parse(&row["drop_mv"])?;
+        drops.extend(ports);
+    }
+    let via_drop = |k: &str| drops.get(k).copied().ok_or("E_FIELD port");
+    let worst = (via_drop("UC.3")? + via_drop("UC.2")?).max(via_drop("UR.8")? + via_drop("UR.5")?);
+    Ok(
+        json!({"request":q,"result":a,"recommended_conditions":recommended,"rise_c":rise,"nominal_logic_v":r.logic_v,
+        "spread_over_leads":s.spread_over_leads,"worst_plane_loop_mv":worst,"within_limits":rise<=30.0&&worst<=r.logic_v*30.,
+        "temperature_screen":if rise<=30.0 {"within_scenario"} else {"over_30c"},"qualified":false}),
+    )
+}
+
+/// Split at shared endpoints before removing duplicate copper. Leave planes,
+/// differential links and locked routes untouched. Every accepted change goes
+/// back through the complete geometric connectivity check.
+fn compact_lines(r: &mut Run) {
+    let mut seen = Set::new();
+    let mut unique = vec![];
+    for &(a, z, l) in &r.lines {
+        if a.0 != z.0 && a.1 != z.1 {
+            unique.push((a, z, l));
+            continue;
+        }
+        let mut pts = Set::from([a, z]);
+        for &(x, y, k) in &r.lines {
+            if k != l {
+                continue;
+            }
+            for p in [x, y] {
+                if (a.0.min(z.0)..=a.0.max(z.0)).contains(&p.0)
+                    && (a.1.min(z.1)..=a.1.max(z.1)).contains(&p.1)
+                {
+                    pts.insert(p);
+                }
+            }
+        }
+        let pts: Vec<_> = pts.into_iter().collect();
+        for pair in pts.windows(2) {
+            let edge = (pair[0], pair[1], l);
+            if seen.insert(edge) {
+                unique.push(edge);
+            }
+        }
+    }
+    r.lines = unique;
+}
+fn simplify(s: Value, lib: &Value) -> Res<(Value, Value)> {
+    if s["ok"] != true {
+        return Ok((s, Value::Null));
+    }
+    let b = Board::compile(parse(&s["board"])?, lib)?;
+    let mut routes: Vec<Run> = parse(&s["routes"])?;
+    let mut removed = vec![];
+    let mut saved = 0;
+    for i in 0..routes.len() {
+        let net = &routes[i].net;
+        if b.plane(net).is_some()
+            || b.d.locked.contains(net)
+            || b.d.pairs.iter().any(|(x, y, _)| x == net || y == net)
+            || b.d.coupled.iter().any(|pair| pair.nets.contains(net))
+        {
+            continue;
+        }
+        let before = routes[i].length();
+        compact_lines(&mut routes[i]);
+        saved += before - routes[i].length();
+        for j in (0..routes[i].vias.len()).rev() {
+            let pt = routes[i].vias[j].at;
+            let layers = routes[i]
+                .lines
+                .iter()
+                .filter(|(a, z, _)| *a == pt || *z == pt)
+                .map(|v| v.2)
+                .collect::<Set<_>>();
+            if layers.len() != 1 {
+                continue;
+            }
+            let via = routes[i].vias.remove(j);
+            if b.verify(&routes).is_ok_and(|open| open.is_empty()) {
+                removed.push(json!({"net":routes[i].net,"at":pt}));
+            } else {
+                routes[i].vias.insert(j, via)
+            }
+        }
+    }
+    if saved == 0 && removed.is_empty() {
+        return Ok((s, Value::Null));
+    }
+    require(b.verify(&routes)?.is_empty(), "cleanup connectivity")?;
+    let mut replay = route::execute(
+        &json!({"op":"repair","solver":"guided","detail":true,
+        "previous":{"routes":routes},"dirty":[],"board_limit":350000}),
+        b,
+        lib,
+        None,
+    )?;
+    if replay["ok"] != true
+        || replay["length_um"].as_i64() != s["length_um"].as_i64().map(|v| v - saved)
+        || replay["via"].as_u64() != s["via"].as_u64().map(|v| v - removed.len() as u64)
+    {
+        return Ok((
+            s,
+            json!({"accepted":false,"reason":"repair changed candidate"}),
+        ));
+    }
+    let stats = json!({"accepted":true,"before_um":s["length_um"],"before_vias":s["via"],
+         "removed_overlap_um":saved,"removed_vias":removed,"after_um":replay["length_um"],"after_vias":replay["via"]});
+    replay["cleanup"] = stats.clone();
+    Ok((replay, stats))
+}
+
+pub(super) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
+    let r: Request = parse(q)?;
+    let book = Book::read("can485", "Can485Parts/1")?;
+    let review = validate(&r, &book)?;
+    let mut a = topology(&book)?;
+    let lib = library()?;
+    a.parts = mapped_parts(&a, &lib)?;
+    let mut logs = vec![];
+    let mut best = None;
+    let mut count = 0;
+    for (columns, space) in [(true, 0), (false, 0), (true, 5000), (false, 5000)] {
+        let start = Instant::now();
+        let plan = placement(&a, &r, columns, space);
+        let mut row = json!({"columns":columns,"reserve_um":space});
+        let trial = (|| -> Res<(Value, Value)> {
+            let pos = arrange::arrange(&plan)?;
+            let b = Board::compile(parse(&pos["board"])?, &lib)?;
+            verify(&b, &a)?;
+            let sol = route::execute(
+                &json!({"op":"solve","solver":"guided","detail":true,"board_limit":350000}),
+                b,
+                &lib,
+                None,
+            )?;
+            Ok((pos, sol))
+        })();
+        row["elapsed_ms"] = json!(start.elapsed().as_millis());
+        match trial {
+            Ok((pos, sol)) => {
+                for k in [
+                    "connected",
+                    "open",
+                    "failure",
+                    "expanded",
+                    "length_um",
+                    "via",
+                    "ok",
+                    "key",
+                ] {
+                    row[k] = sol[k].clone()
+                }
+                row["tried"] = pos["tried"].clone();
+                let ok = sol["ok"] == true;
+                let connected = sol["connected"].as_u64().ok_or("E_ROUTE report")?;
+                if best.is_none() || connected > count || ok {
+                    count = connected;
+                    best = Some((plan, pos, sol));
+                }
+                logs.push(row);
+                if ok {
+                    break;
+                }
+            }
+            Err(e) => {
+                row["error"] = json!(e);
+                logs.push(row)
+            }
+        }
+    }
+    let mut answer = json!({"ok":false,"qualified":false,"measured":false,"status":"no_candidate",
+        "nets":a.nets.len(),"parts":a.bom.len(),"attempts":logs.len(),
+        "assumptions":["Common 3.3 V rail and reference. Independent logic pin groups, no isolation.",
+        "External controllers, driver logic levels, cable terminations, shunt contact resistance and system timing require review.",
+        "TCAN SOIC legacy HDI nominal height 1750um below 1760um upper package bound. Mechanical review required."],
+        "rate_bps":review["rate_bps"],"supply":review["logic_supply_v"],"default":review["default"],
+        "local_termination_ohm":review["termination"]["resistor_ohm"]});
+    if let Some((plan, pos, sol)) = best {
+        let (sol, cleanup) = simplify(sol, &lib)?;
+        answer["cleanup"] = cleanup;
+        let b = Board::compile(parse(&sol["board"])?, &lib)?;
+        let runs: Vec<Run> = parse(&sol["routes"])?;
+        let open = b.verify(&runs)?;
+        require(sol["ok"] == open.is_empty(), "replay mismatch")?;
+        answer["connected"] = json!(count);
+        answer["open"] = json!(open);
+        answer["key"] = json!(b.key);
+        answer["status"] = json!("partial");
+        if open.is_empty() {
+            answer["status"] = json!("review_required");
+            answer["ok"] = json!(true);
+            if let Some(s) = &r.screening {
+                let result = screening(&b, &runs, &r, s, &review)?;
+                answer["rise_c"] = result["rise_c"].clone();
+                answer["temperature_screen"] = result["temperature_screen"].clone();
+                answer["worst_plane_loop_mv"] = result["worst_plane_loop_mv"].clone();
+                if result["within_limits"] != true {
+                    answer["status"] = json!("screen_failed");
+                    answer["ok"] = json!(false);
+                }
+                if s.coupled {
+                    let coupled = physics::rail::audit(
+                        &b,
+                        &runs,
+                        &json!({"conditions":result["recommended_conditions"],"detail":r.detail}),
+                    )?;
+                    if coupled["ok"] != true {
+                        answer["ok"] = json!(false);
+                        answer["status"] = json!("screen_failed");
+                    }
+                    if r.detail {
+                        answer["coupled"] = coupled;
+                    } else {
+                        answer["coupled"] = json!({"ok":coupled["ok"],"status":coupled["status"],"rise_k":coupled["max_rise_k"],"iterations":coupled["iterations"]});
+                    }
+                }
+                if r.detail {
+                    answer["recommended_conditions"] = result["recommended_conditions"].clone();
+                    answer["field"] = result;
+                }
+            }
+            if answer["ok"] == true
+                && let Some(path) = out
+            {
+                cam::emit(path, &b, &runs)?;
+                answer["cam"] = json!("independent_check_required")
+            }
+        }
+        if r.detail {
+            answer["request"] = plan;
+            answer["placement"] = pos;
+            answer["solution"] = sol;
+        }
+    }
+    if r.detail {
+        answer["trials"] = json!(logs);
+        answer["schematic"] = json!({"nets":a.nets,"bom":a.bom,"nc":a.nc,"ratings":review,
+            "accessory":book.interfaces["termination"]["accessory"],"accessory_count":2});
+    }
+    Ok(answer)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn sample() -> Value {
+        json!({"op":"can485_design","size_um":[66000,40000],"layers":4,
+            "supply_v":5.0,"input_tolerance":0.05,"logic_v":3.3,"can_bps":1000000,
+            "rs485_bps":1000000,"termination_ohm":120.0,"termination_tolerance":0.01,
+            "detail":true})
+    }
+    #[test]
+    fn limits_and_pin_map_are_checked() {
+        let mut book = Book::read("can485", "Can485Parts/1").unwrap();
+        for (key, value) in [
+            ("can_bps", json!(1000001)),
+            ("rs485_bps", json!(20000001)),
+            ("logic_v", json!(1.8)),
+            ("supply_v", json!(5.2)),
+            ("termination_tolerance", json!(0.0005)),
+        ] {
+            let mut q = sample();
+            q[key] = value;
+            let r: Request = parse(&q).unwrap();
+            assert!(validate(&r, &book).is_err(), "{key}");
+        }
+        let q = sample();
+        let analysis = validate(&parse(&q).unwrap(), &book).unwrap();
+        assert_eq!(
+            analysis["termination"]["states"].as_array().unwrap().len(),
+            4
+        );
+        assert!(analysis["default"]["dir_leakage_bound_v"].as_f64().unwrap() < 0.8);
+        book.interfaces["rs485"]["pin_map"]["de"] = json!(2);
+        assert!(topology(&book).is_err());
+    }
+
+    #[test]
+    fn terminal_switches_are_independent() {
+        let b = Book::read("can485", "Can485Parts/1").unwrap();
+        let mut a = topology(&b).unwrap();
+        assert_eq!(a.nets["CTERM"], ["RTC.2", "JTC.1"]);
+        assert_eq!(a.nets["RTERM"], ["RTR.2", "JTR.1"]);
+        assert_eq!(a.nets["RS_DIR"], ["JLR.4", "UR.2", "UR.3", "RDIR.1"]);
+        assert!(a.nc.contains(&"UC.5".to_string()) && a.nc.contains(&"UC.8".to_string()));
+        let lib = library().unwrap();
+        mapped_parts(&a, &lib).unwrap();
+        let u = a.parts.iter_mut().find(|p| p["id"] == "UC").unwrap();
+        u["package"]["sites"][0][3][0] = json!(0);
+        assert!(mapped_parts(&a, &lib).is_err());
+    }
+
+    #[test]
+    fn duplicate_segments_are_removed_per_layer_only() {
+        let mut r = Run {
+            net: "TEST".into(),
+            lines: vec![
+                (Pt(0, 0), Pt(500, 0), 1),
+                (Pt(700, 0), Pt(200, 0), 1),
+                (Pt(0, 0), Pt(500, 0), 4),
+                (Pt(200, 0), Pt(200, 200), 1),
+            ],
+            ..Run::default()
+        };
+        compact_lines(&mut r);
+        assert_eq!(r.length(), 1400);
+        let first = r.lines.clone();
+        compact_lines(&mut r);
+        assert_eq!(r.lines, first);
+    }
+
+    #[test]
+    fn no_anchor_layout_and_cold_route_check() {
+        let a = run(&sample(), None).unwrap();
+        assert_eq!(a["status"], "review_required", "{}", a["trials"]);
+        assert_eq!(a["qualified"], false);
+        assert!(
+            a["request"]["board"]["parts"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|p| p.get("at").is_none())
+        );
+        let z = &a["solution"];
+        let check = super::super::query(
+            &json!({"op":"check","board":z["board"],"routes":z["routes"]}),
+            None,
+        )
+        .unwrap();
+        assert_eq!(check["ok"], true);
+    }
+}

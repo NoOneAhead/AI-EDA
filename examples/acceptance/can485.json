@@ -1,0 +1,25 @@
+{
+  "op": "can485_design",
+  "size_um": [
+    66000,
+    40000
+  ],
+  "layers": 4,
+  "supply_v": 5.0,
+  "input_tolerance": 0.05,
+  "logic_v": 3.3,
+  "can_bps": 1000000,
+  "rs485_bps": 1000000,
+  "termination_ohm": 120.0,
+  "termination_tolerance": 0.01,
+  "screening": {
+    "can_ma": 60,
+    "rs485_ma": 50,
+    "ambient_c": 45,
+    "h_w_m2k": 10,
+    "ldo_iq_ma": 0.025,
+    "pitch_um": 500,
+    "spread_over_leads": true,
+    "coupled": true
+  }
+}

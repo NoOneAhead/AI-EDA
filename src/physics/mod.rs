@@ -31,6 +31,60 @@ pub(crate) fn layered_solve(
     let stats = s.stats();
     Ok((s.x, stats))
 }
+
+/// Immutable conductances and boundary conditions for one board and mesh.
+/// Only the RHS changes during fixed-power electrothermal iterations.
+pub(crate) struct FixedHeat {
+    grid: Grid,
+    operator: grid::Cached,
+    device: Vec<f64>,
+    warm: Option<Vec<f64>>,
+}
+impl FixedHeat {
+    pub(crate) fn new(
+        device: Vec<f64>,
+        sink: Vec<f64>,
+        edges: &[(usize, usize, f64)],
+    ) -> Res<Self> {
+        let mut grid = Grid::new(sink.len());
+        grid.shunt = sink;
+        for &(a, z, g) in edges {
+            grid.edge(a, z, g);
+        }
+        let operator = grid.cache()?;
+        Ok(Self {
+            grid,
+            operator,
+            device,
+            warm: None,
+        })
+    }
+    pub(crate) fn solve(&mut self, heat: &[f64]) -> Res<(&[f64], Value, f64)> {
+        if heat.len() != self.device.len() {
+            return Err("E_THERMAL dimension".into());
+        }
+        for ((p, &u), &v) in self.grid.rhs.iter_mut().zip(&self.device).zip(heat) {
+            *p = u + v
+        }
+        let field = self
+            .grid
+            .cached(&self.operator, self.warm.as_deref(), 1e-10, 4000)?;
+        let mut stats = field.stats();
+        stats["warm"] = json!(self.warm.is_some());
+        let balance = self.grid.rhs.iter().sum::<f64>()
+            - self
+                .grid
+                .shunt
+                .iter()
+                .zip(&field.x)
+                .map(|(s, t)| s * t)
+                .sum::<f64>();
+        Ok((self.warm.insert(field.x), stats, balance))
+    }
+    pub(crate) fn export(&self) -> Value {
+        self.grid.export()
+    }
+}
 mod heat;
 mod ibis;
 mod interconnect;

@@ -2,6 +2,7 @@
 mod arrange;
 mod assembly;
 pub(crate) mod board;
+mod can485;
 mod pair;
 mod rules;
 mod session;
@@ -97,6 +98,13 @@ pub fn cli(arg: &str, out: Option<&Path>) -> V {
 }
 pub fn query(q: &Value, out: Option<&Path>) -> V {
     let op = q["op"].as_str().unwrap_or("solve");
+    if op == "can485_design" {
+        return can485::run(q, out);
+    }
+    if op == "rail_audit" {
+        require(out.is_none(), "audit cannot write CAM")?;
+        return physics::rail::run(q);
+    }
     if op == "usb_uart" {
         return usb::run(q, out);
     }
