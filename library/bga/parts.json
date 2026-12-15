@@ -1,0 +1,3420 @@
+{
+  "schema": "BgaParts/1",
+  "review": "2026-12-15",
+  "units": "um",
+  "axes": "top_view_x_right_y_up",
+  "parts": {
+    "TLV75533PDBVR": {
+      "maker": "Texas Instruments",
+      "origin": "center",
+      "npth_um": [],
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "body_basis": "maximum",
+      "height_basis": "maximum",
+      "geometry": "lands(-1300 950 1100 600,-1300 0 1100 600,-1300 -950 1100 600,1300 -950 1100 600,1300 950 1100 600)",
+      "package": "DBV0005A",
+      "pads_um": [
+        [
+          -1300,
+          950,
+          1100,
+          600
+        ],
+        [
+          -1300,
+          0,
+          1100,
+          600
+        ],
+        [
+          -1300,
+          -950,
+          1100,
+          600
+        ],
+        [
+          1300,
+          -950,
+          1100,
+          600
+        ],
+        [
+          1300,
+          950,
+          1100,
+          600
+        ]
+      ],
+      "body_um": [
+        3000,
+        3050
+      ],
+      "body_max_um": [
+        3000,
+        3050
+      ],
+      "height_um": 1450,
+      "mask_clearance_um": 50,
+      "mask_clearance_max_um": 70,
+      "pad_corner_nominal_um": 50,
+      "functions": [
+        "IN",
+        "GND",
+        "EN",
+        "NC",
+        "OUT"
+      ],
+      "roles": [
+        "power_in",
+        "ground_in",
+        "input",
+        "nc",
+        "source(3.3V)"
+      ],
+      "parameters": {
+        "output_v": 3.3
+      },
+      "limits": {
+        "input_v": [
+          1.45,
+          5.5
+        ],
+        "rated_ma": 500,
+        "dropout_max_v": 0.238,
+        "output_tolerance": 0.015,
+        "c_in_min_uf": 1,
+        "c_out_uf": [
+          1,
+          200
+        ],
+        "junction_c": [
+          -40,
+          125
+        ],
+        "idle_ground_max_ua": 40
+      },
+      "source": "https://www.ti.com/lit/ds/symlink/tlv755p.pdf",
+      "source_sha256": "45404def9a9117803716726ee36e84a4d53d93bc1e430b5c26859c97bc323438",
+      "locator": "SBVS320D pp.3-6, section 7.1.1, orderable addendum, DBV0005A pp.44-46.",
+      "scope": "Includes leads, excludes mold flash. R50 corners approximated. Accuracy at nominal output + 0.5 V, 1 mA, EN=IN and 1 uF caps; line/load regulation typical only. Dropout at 500 mA, DBV, 3.3 V, full junction range. Loaded ground current unspecified."
+    },
+    "C2012X7R1E475K125AB": {
+      "maker": "TDK",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -1000,
+          0,
+          900,
+          1200
+        ],
+        [
+          1000,
+          0,
+          900,
+          1200
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1450
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-1000 0 900 1200,1000 0 900 1200)",
+      "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1E475K125AB",
+      "locator": "Dimensions, reflow PA/PB/PC and electrical characteristics. Commercial X7R.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "c_f": 4.7e-06,
+        "tolerance_pct": 10
+      },
+      "limits": {
+        "rated_v": 25
+      },
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_um": [
+        [
+          900,
+          1200
+        ],
+        [
+          700,
+          900
+        ],
+        [
+          900,
+          1200
+        ]
+      ],
+      "height_um": 1450,
+      "height_basis": "maximum"
+    },
+    "C0805C104K5RACTU": {
+      "maker": "KEMET",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -1025,
+          0,
+          1150,
+          1450
+        ],
+        [
+          1025,
+          0,
+          1150,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1450
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-1025 0 1150 1450,1025 0 1150 1450)",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C104K5RACTU",
+      "locator": "C1002_X7R commercial 6.3-250 V, Dimensions and Table 3, 0805 density B, columns C/Y/X.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "c_f": 1e-07,
+        "tolerance_pct": 10
+      },
+      "limits": {
+        "rated_v": 50
+      },
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_source": "https://content.kemet.com/datasheets/KEM_C1002_X7R_SMD.pdf#page=12",
+      "height_um": 880,
+      "height_basis": "maximum"
+    },
+    "CRCW08054K70FKEA": {
+      "maker": "Vishay",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -975,
+          0,
+          950,
+          1450
+        ],
+        [
+          975,
+          0,
+          950,
+          1450
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1400
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-975 0 950 1450,975 0 950 1450)",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "locator": "20035 pp.1-3,11. F K EA ordering table, standard P70 and reflow land recommendation.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "r_ohm": 4700,
+        "tolerance_pct": 1,
+        "tcr_ppm_per_k": 100
+      },
+      "limits": {
+        "rated_w_70c": 0.125,
+        "rated_v": 150
+      },
+      "body_max_um": [
+        2200,
+        1400
+      ],
+      "identity_basis": "manufacturer_order_code",
+      "height_um": 600,
+      "height_basis": "maximum"
+    },
+    "C2012X7R1E105K125AB": {
+      "maker": "TDK",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -1000,
+          0,
+          900,
+          1200
+        ],
+        [
+          1000,
+          0,
+          900,
+          1200
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1450
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-1000 0 900 1200,1000 0 900 1200)",
+      "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1E105K125AB",
+      "locator": "Dimensions, reflow PA/PB/PC and electrical characteristics. Commercial X7R.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "c_f": 1e-06,
+        "tolerance_pct": 10
+      },
+      "limits": {
+        "rated_v": 25
+      },
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_um": [
+        [
+          900,
+          1200
+        ],
+        [
+          700,
+          900
+        ],
+        [
+          900,
+          1200
+        ]
+      ],
+      "height_um": 1450,
+      "height_basis": "maximum"
+    },
+    "C2012X7R1C225K125AB": {
+      "maker": "TDK",
+      "package": "0805",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "A",
+        "B"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          -1000,
+          0,
+          900,
+          1200
+        ],
+        [
+          1000,
+          0,
+          900,
+          1200
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        2200,
+        1450
+      ],
+      "body_basis": "maximum",
+      "geometry": "lands(-1000 0 900 1200,1000 0 900 1200)",
+      "source": "https://product.tdk.com/en/search/capacitor/ceramic/mlcc/info?part_no=C2012X7R1C225K125AB",
+      "locator": "Dimensions, reflow PA/PB/PC and electrical characteristics. Commercial X7R.",
+      "scope": "Reflow geometry and nominal parameters. No process, effective capacitance, pulse or thermal approval.",
+      "parameters": {
+        "c_f": 2.2e-06,
+        "tolerance_pct": 10
+      },
+      "limits": {
+        "rated_v": 16,
+        "esr_max_ohm": null
+      },
+      "body_max_um": [
+        2200,
+        1450
+      ],
+      "land_um": [
+        [
+          900,
+          1200
+        ],
+        [
+          700,
+          900
+        ],
+        [
+          900,
+          1200
+        ]
+      ],
+      "height_um": 1450,
+      "height_basis": "maximum"
+    },
+    "TSM-102-01-L-SV": {
+      "maker": "Samtec",
+      "package": "TSM-SV",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "functions": [
+        "CONTACT1",
+        "CONTACT2"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          1270,
+          -1460,
+          1270,
+          3430
+        ],
+        [
+          -1270,
+          1460,
+          1270,
+          3430
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        5080,
+        2540
+      ],
+      "body_basis": "nominal",
+      "geometry": "lands(1270 -1460 1270 3430,-1270 1460 1270 3430)",
+      "source": "https://www.samtec.com/products/tsm-102-01-l-sv",
+      "locator": "Single-row vertical pin header, no alignment post. TSM -SV footprint Rev D Fig 1. TSM catalog p.1.",
+      "scope": "Pin 1 is the lower right pad. Current applies only to TSM mated with SSW and two contacts powered. No mating or orientation qualification.",
+      "parameters": {
+        "pitch_um": 2540,
+        "post_height_um": 5840
+      },
+      "limits": {
+        "ssw_two_powered_a_per_pin": 4.7
+      },
+      "land_source": "https://suddendocs.samtec.com/prints/tsm-1xx-xx-xx-sv-xx-xxx-xx-footprint.pdf",
+      "land_sha256": "08f330e63e1b1010d066e73572ca7f312a60d78dc7090b6120270c6480227b24",
+      "rating_source": "https://suddendocs.samtec.com/catalog_english/tsm.pdf",
+      "rating_sha256": "ec75fbd6cf5e66615ff46a01bd08ae26d760b4fddbc710e7533ecd5e70aef0cc",
+      "height_um": 8380,
+      "height_basis": "nominal_excludes_standoff"
+    },
+    "TSM-103-01-L-SV": {
+      "maker": "Samtec",
+      "package": "TSM-SV",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2",
+        "3"
+      ],
+      "functions": [
+        "CONTACT1",
+        "CONTACT2",
+        "CONTACT3"
+      ],
+      "roles": [
+        "passive",
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          2540,
+          -1460,
+          1270,
+          3430
+        ],
+        [
+          0,
+          1460,
+          1270,
+          3430
+        ],
+        [
+          -2540,
+          -1460,
+          1270,
+          3430
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        7620,
+        2540
+      ],
+      "body_basis": "nominal",
+      "geometry": "lands(2540 -1460 1270 3430,0 1460 1270 3430,-2540 -1460 1270 3430)",
+      "source": "https://www.samtec.com/products/tsm-103-01-l-sv",
+      "locator": "Single-row vertical pin header, no alignment post. TSM -SV footprint Rev D Fig 1. TSM catalog p.1.",
+      "scope": "Pin 1 is the lower right pad. Current applies only to TSM mated with SSW and two contacts powered. No mating or orientation qualification.",
+      "parameters": {
+        "pitch_um": 2540,
+        "post_height_um": 5840
+      },
+      "limits": {
+        "ssw_two_powered_a_per_pin": 4.7
+      },
+      "land_source": "https://suddendocs.samtec.com/prints/tsm-1xx-xx-xx-sv-xx-xxx-xx-footprint.pdf",
+      "land_sha256": "08f330e63e1b1010d066e73572ca7f312a60d78dc7090b6120270c6480227b24",
+      "rating_source": "https://suddendocs.samtec.com/catalog_english/tsm.pdf",
+      "rating_sha256": "ec75fbd6cf5e66615ff46a01bd08ae26d760b4fddbc710e7533ecd5e70aef0cc",
+      "height_um": 8380,
+      "height_basis": "nominal_excludes_standoff"
+    },
+    "TSM-105-01-L-SV": {
+      "maker": "Samtec",
+      "package": "TSM-SV",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "functions": [
+        "CONTACT1",
+        "CONTACT2",
+        "CONTACT3",
+        "CONTACT4",
+        "CONTACT5"
+      ],
+      "roles": [
+        "passive",
+        "passive",
+        "passive",
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          5080,
+          -1460,
+          1270,
+          3430
+        ],
+        [
+          2540,
+          1460,
+          1270,
+          3430
+        ],
+        [
+          0,
+          -1460,
+          1270,
+          3430
+        ],
+        [
+          -2540,
+          1460,
+          1270,
+          3430
+        ],
+        [
+          -5080,
+          -1460,
+          1270,
+          3430
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        12700,
+        2540
+      ],
+      "body_basis": "nominal",
+      "geometry": "lands(5080 -1460 1270 3430,2540 1460 1270 3430,0 -1460 1270 3430,-2540 1460 1270 3430,-5080 -1460 1270 3430)",
+      "source": "https://www.samtec.com/products/tsm-105-01-l-sv",
+      "locator": "Single-row vertical pin header, no alignment post. TSM -SV footprint Rev D Fig 1. TSM catalog p.1.",
+      "scope": "Pin 1 is the lower right pad. Current applies only to TSM mated with SSW and two contacts powered. No mating or orientation qualification.",
+      "parameters": {
+        "pitch_um": 2540,
+        "post_height_um": 5840
+      },
+      "limits": {
+        "ssw_two_powered_a_per_pin": 4.7
+      },
+      "land_source": "https://suddendocs.samtec.com/prints/tsm-1xx-xx-xx-sv-xx-xxx-xx-footprint.pdf",
+      "land_sha256": "08f330e63e1b1010d066e73572ca7f312a60d78dc7090b6120270c6480227b24",
+      "rating_source": "https://suddendocs.samtec.com/catalog_english/tsm.pdf",
+      "rating_sha256": "ec75fbd6cf5e66615ff46a01bd08ae26d760b4fddbc710e7533ecd5e70aef0cc",
+      "height_um": 8380,
+      "height_basis": "nominal_excludes_standoff"
+    },
+    "TSM-109-01-L-SV": {
+      "maker": "Samtec",
+      "package": "TSM-SV",
+      "origin": "center",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "functions": [
+        "CONTACT1",
+        "CONTACT2",
+        "CONTACT3",
+        "CONTACT4",
+        "CONTACT5",
+        "CONTACT6",
+        "CONTACT7",
+        "CONTACT8",
+        "CONTACT9"
+      ],
+      "roles": [
+        "passive",
+        "passive",
+        "passive",
+        "passive",
+        "passive",
+        "passive",
+        "passive",
+        "passive",
+        "passive"
+      ],
+      "pads_um": [
+        [
+          10160,
+          -1460,
+          1270,
+          3430
+        ],
+        [
+          7620,
+          1460,
+          1270,
+          3430
+        ],
+        [
+          5080,
+          -1460,
+          1270,
+          3430
+        ],
+        [
+          2540,
+          1460,
+          1270,
+          3430
+        ],
+        [
+          0,
+          -1460,
+          1270,
+          3430
+        ],
+        [
+          -2540,
+          1460,
+          1270,
+          3430
+        ],
+        [
+          -5080,
+          -1460,
+          1270,
+          3430
+        ],
+        [
+          -7620,
+          1460,
+          1270,
+          3430
+        ],
+        [
+          -10160,
+          -1460,
+          1270,
+          3430
+        ]
+      ],
+      "npth_um": [],
+      "body_um": [
+        22860,
+        2540
+      ],
+      "body_basis": "nominal",
+      "geometry": "lands(10160 -1460 1270 3430,7620 1460 1270 3430,5080 -1460 1270 3430,2540 1460 1270 3430,0 -1460 1270 3430,-2540 1460 1270 3430,-5080 -1460 1270 3430,-7620 1460 1270 3430,-10160 -1460 1270 3430)",
+      "source": "https://www.samtec.com/products/tsm-109-01-l-sv",
+      "locator": "Single-row vertical pin header, no alignment post. TSM -SV footprint Rev D Fig 1. TSM catalog p.1.",
+      "scope": "Pin 1 is the lower right pad. Current applies only to TSM mated with SSW and two contacts powered. No mating or orientation qualification.",
+      "parameters": {
+        "pitch_um": 2540,
+        "post_height_um": 5840
+      },
+      "limits": {
+        "ssw_two_powered_a_per_pin": 4.7
+      },
+      "land_source": "https://suddendocs.samtec.com/prints/tsm-1xx-xx-xx-sv-xx-xxx-xx-footprint.pdf",
+      "land_sha256": "08f330e63e1b1010d066e73572ca7f312a60d78dc7090b6120270c6480227b24",
+      "rating_source": "https://suddendocs.samtec.com/catalog_english/tsm.pdf",
+      "rating_sha256": "ec75fbd6cf5e66615ff46a01bd08ae26d760b4fddbc710e7533ecd5e70aef0cc",
+      "height_um": 8380,
+      "height_basis": "nominal_excludes_standoff"
+    }
+  },
+  "interfaces": {
+    "mcu": {
+      "mpn": "STM32F413ZHJ6",
+      "package": {
+        "kind": "BGA",
+        "body": [
+          10050,
+          10050
+        ],
+        "court": 200,
+        "height": 600,
+        "tolerance": 50,
+        "sites": [
+          [
+            "A1",
+            "PC13",
+            "signal",
+            [
+              -4400,
+              4400
+            ],
+            "ball"
+          ],
+          [
+            "A2",
+            "PE3",
+            "signal",
+            [
+              -3600,
+              4400
+            ],
+            "ball"
+          ],
+          [
+            "A3",
+            "PE2",
+            "signal",
+            [
+              -2800,
+              4400
+            ],
+            "ball"
+          ],
+          [
+            "A4",
+            "PE1",
+            "signal",
+            [
+              -2000,
+              4400
+            ],
+            "ball"
+          ],
+          [
+            "A5",
+            "PE0",
+            "signal",
+            [
+              -1200,
+              4400
+            ],
+            "ball"
+          ],
+          [
+            "A6",
+            "PB4",
+            "signal",
+            [
+              -400,
+              4400
+            ],
+            "ball"
+          ],
+          [
+            "A7",
+            "PB3",
+            "signal",
+            [
+              400,
+              4400
+            ],
+            "ball"
+          ],
+          [
+            "A8",
+            "PD6",
+            "signal",
+            [
+              1200,
+              4400
+            ],
+            "ball"
+          ],
+          [
+            "A9",
+            "PD7",
+            "signal",
+            [
+              2000,
+              4400
+            ],
+            "ball"
+          ],
+          [
+            "A10",
+            "PA15",
+            "signal",
+            [
+              2800,
+              4400
+            ],
+            "ball"
+          ],
+          [
+            "A11",
+            "PA14",
+            "signal",
+            [
+              3600,
+              4400
+            ],
+            "ball"
+          ],
+          [
+            "A12",
+            "PA13",
+            "signal",
+            [
+              4400,
+              4400
+            ],
+            "ball"
+          ],
+          [
+            "B1",
+            "PC14-OSC32_IN",
+            "signal",
+            [
+              -4400,
+              3600
+            ],
+            "ball"
+          ],
+          [
+            "B2",
+            "PE4",
+            "signal",
+            [
+              -3600,
+              3600
+            ],
+            "ball"
+          ],
+          [
+            "B3",
+            "PE5",
+            "signal",
+            [
+              -2800,
+              3600
+            ],
+            "ball"
+          ],
+          [
+            "B4",
+            "PE6",
+            "signal",
+            [
+              -2000,
+              3600
+            ],
+            "ball"
+          ],
+          [
+            "B5",
+            "PB9",
+            "signal",
+            [
+              -1200,
+              3600
+            ],
+            "ball"
+          ],
+          [
+            "B6",
+            "PB5",
+            "signal",
+            [
+              -400,
+              3600
+            ],
+            "ball"
+          ],
+          [
+            "B7",
+            "PG15",
+            "signal",
+            [
+              400,
+              3600
+            ],
+            "ball"
+          ],
+          [
+            "B8",
+            "PG12",
+            "signal",
+            [
+              1200,
+              3600
+            ],
+            "ball"
+          ],
+          [
+            "B9",
+            "PD5",
+            "signal",
+            [
+              2000,
+              3600
+            ],
+            "ball"
+          ],
+          [
+            "B10",
+            "PC11",
+            "signal",
+            [
+              2800,
+              3600
+            ],
+            "ball"
+          ],
+          [
+            "B11",
+            "PC10",
+            "signal",
+            [
+              3600,
+              3600
+            ],
+            "ball"
+          ],
+          [
+            "B12",
+            "PA12",
+            "signal",
+            [
+              4400,
+              3600
+            ],
+            "ball"
+          ],
+          [
+            "C1",
+            "PC15-OSC32_OUT",
+            "signal",
+            [
+              -4400,
+              2800
+            ],
+            "ball"
+          ],
+          [
+            "C2",
+            "VBAT",
+            "power",
+            [
+              -3600,
+              2800
+            ],
+            "ball"
+          ],
+          [
+            "C3",
+            "PF0",
+            "signal",
+            [
+              -2800,
+              2800
+            ],
+            "ball"
+          ],
+          [
+            "C4",
+            "PF1",
+            "signal",
+            [
+              -2000,
+              2800
+            ],
+            "ball"
+          ],
+          [
+            "C5",
+            "PB8",
+            "signal",
+            [
+              -1200,
+              2800
+            ],
+            "ball"
+          ],
+          [
+            "C6",
+            "PB6",
+            "signal",
+            [
+              -400,
+              2800
+            ],
+            "ball"
+          ],
+          [
+            "C7",
+            "PG14",
+            "signal",
+            [
+              400,
+              2800
+            ],
+            "ball"
+          ],
+          [
+            "C8",
+            "PG11",
+            "signal",
+            [
+              1200,
+              2800
+            ],
+            "ball"
+          ],
+          [
+            "C9",
+            "PD4",
+            "signal",
+            [
+              2000,
+              2800
+            ],
+            "ball"
+          ],
+          [
+            "C10",
+            "PC12",
+            "signal",
+            [
+              2800,
+              2800
+            ],
+            "ball"
+          ],
+          [
+            "C11",
+            "VDDUSB",
+            "power",
+            [
+              3600,
+              2800
+            ],
+            "ball"
+          ],
+          [
+            "C12",
+            "PA11",
+            "signal",
+            [
+              4400,
+              2800
+            ],
+            "ball"
+          ],
+          [
+            "D1",
+            "PH0 - OSC_IN",
+            "signal",
+            [
+              -4400,
+              2000
+            ],
+            "ball"
+          ],
+          [
+            "D2",
+            "VSS",
+            "ground",
+            [
+              -3600,
+              2000
+            ],
+            "ball"
+          ],
+          [
+            "D3",
+            "VDD",
+            "power",
+            [
+              -2800,
+              2000
+            ],
+            "ball"
+          ],
+          [
+            "D4",
+            "PF2",
+            "signal",
+            [
+              -2000,
+              2000
+            ],
+            "ball"
+          ],
+          [
+            "D5",
+            "BOOT0",
+            "input",
+            [
+              -1200,
+              2000
+            ],
+            "ball"
+          ],
+          [
+            "D6",
+            "PB7",
+            "signal",
+            [
+              -400,
+              2000
+            ],
+            "ball"
+          ],
+          [
+            "D7",
+            "PG13",
+            "signal",
+            [
+              400,
+              2000
+            ],
+            "ball"
+          ],
+          [
+            "D8",
+            "PG10",
+            "signal",
+            [
+              1200,
+              2000
+            ],
+            "ball"
+          ],
+          [
+            "D9",
+            "PD3",
+            "signal",
+            [
+              2000,
+              2000
+            ],
+            "ball"
+          ],
+          [
+            "D10",
+            "PD1",
+            "signal",
+            [
+              2800,
+              2000
+            ],
+            "ball"
+          ],
+          [
+            "D11",
+            "PA10",
+            "signal",
+            [
+              3600,
+              2000
+            ],
+            "ball"
+          ],
+          [
+            "D12",
+            "PA9",
+            "signal",
+            [
+              4400,
+              2000
+            ],
+            "ball"
+          ],
+          [
+            "E1",
+            "PH1 - OSC_OUT",
+            "signal",
+            [
+              -4400,
+              1200
+            ],
+            "ball"
+          ],
+          [
+            "E2",
+            "PF3",
+            "signal",
+            [
+              -3600,
+              1200
+            ],
+            "ball"
+          ],
+          [
+            "E3",
+            "PF4",
+            "signal",
+            [
+              -2800,
+              1200
+            ],
+            "ball"
+          ],
+          [
+            "E4",
+            "PF5",
+            "signal",
+            [
+              -2000,
+              1200
+            ],
+            "ball"
+          ],
+          [
+            "E5",
+            "PDR_ON",
+            "input",
+            [
+              -1200,
+              1200
+            ],
+            "ball"
+          ],
+          [
+            "E6",
+            "VSS",
+            "ground",
+            [
+              -400,
+              1200
+            ],
+            "ball"
+          ],
+          [
+            "E7",
+            "VSS",
+            "ground",
+            [
+              400,
+              1200
+            ],
+            "ball"
+          ],
+          [
+            "E8",
+            "PG9",
+            "signal",
+            [
+              1200,
+              1200
+            ],
+            "ball"
+          ],
+          [
+            "E9",
+            "PD2",
+            "signal",
+            [
+              2000,
+              1200
+            ],
+            "ball"
+          ],
+          [
+            "E10",
+            "PD0",
+            "signal",
+            [
+              2800,
+              1200
+            ],
+            "ball"
+          ],
+          [
+            "E11",
+            "PC9",
+            "signal",
+            [
+              3600,
+              1200
+            ],
+            "ball"
+          ],
+          [
+            "E12",
+            "PA8",
+            "signal",
+            [
+              4400,
+              1200
+            ],
+            "ball"
+          ],
+          [
+            "F1",
+            "NRST",
+            "signal",
+            [
+              -4400,
+              400
+            ],
+            "ball"
+          ],
+          [
+            "F2",
+            "PF7",
+            "signal",
+            [
+              -3600,
+              400
+            ],
+            "ball"
+          ],
+          [
+            "F3",
+            "PF6",
+            "signal",
+            [
+              -2800,
+              400
+            ],
+            "ball"
+          ],
+          [
+            "F4",
+            "VDD",
+            "power",
+            [
+              -2000,
+              400
+            ],
+            "ball"
+          ],
+          [
+            "F5",
+            "VDD",
+            "power",
+            [
+              -1200,
+              400
+            ],
+            "ball"
+          ],
+          [
+            "F6",
+            "VDD",
+            "power",
+            [
+              -400,
+              400
+            ],
+            "ball"
+          ],
+          [
+            "F7",
+            "VDD",
+            "power",
+            [
+              400,
+              400
+            ],
+            "ball"
+          ],
+          [
+            "F8",
+            "VDD",
+            "power",
+            [
+              1200,
+              400
+            ],
+            "ball"
+          ],
+          [
+            "F9",
+            "VDD",
+            "power",
+            [
+              2000,
+              400
+            ],
+            "ball"
+          ],
+          [
+            "F10",
+            "VDD",
+            "power",
+            [
+              2800,
+              400
+            ],
+            "ball"
+          ],
+          [
+            "F11",
+            "PC8",
+            "signal",
+            [
+              3600,
+              400
+            ],
+            "ball"
+          ],
+          [
+            "F12",
+            "PC7",
+            "signal",
+            [
+              4400,
+              400
+            ],
+            "ball"
+          ],
+          [
+            "G1",
+            "PF10",
+            "signal",
+            [
+              -4400,
+              -400
+            ],
+            "ball"
+          ],
+          [
+            "G2",
+            "PF9",
+            "signal",
+            [
+              -3600,
+              -400
+            ],
+            "ball"
+          ],
+          [
+            "G3",
+            "PF8",
+            "signal",
+            [
+              -2800,
+              -400
+            ],
+            "ball"
+          ],
+          [
+            "G4",
+            "VSS",
+            "ground",
+            [
+              -2000,
+              -400
+            ],
+            "ball"
+          ],
+          [
+            "G5",
+            "VDD",
+            "power",
+            [
+              -1200,
+              -400
+            ],
+            "ball"
+          ],
+          [
+            "G6",
+            "VDD",
+            "power",
+            [
+              -400,
+              -400
+            ],
+            "ball"
+          ],
+          [
+            "G7",
+            "VDD",
+            "power",
+            [
+              400,
+              -400
+            ],
+            "ball"
+          ],
+          [
+            "G8",
+            "VSS",
+            "ground",
+            [
+              1200,
+              -400
+            ],
+            "ball"
+          ],
+          [
+            "G9",
+            "VCAP_2",
+            "source",
+            [
+              2000,
+              -400
+            ],
+            "ball"
+          ],
+          [
+            "G10",
+            "VSS",
+            "ground",
+            [
+              2800,
+              -400
+            ],
+            "ball"
+          ],
+          [
+            "G11",
+            "PG8",
+            "signal",
+            [
+              3600,
+              -400
+            ],
+            "ball"
+          ],
+          [
+            "G12",
+            "PC6",
+            "signal",
+            [
+              4400,
+              -400
+            ],
+            "ball"
+          ],
+          [
+            "H1",
+            "PC0",
+            "signal",
+            [
+              -4400,
+              -1200
+            ],
+            "ball"
+          ],
+          [
+            "H2",
+            "PC1",
+            "signal",
+            [
+              -3600,
+              -1200
+            ],
+            "ball"
+          ],
+          [
+            "H3",
+            "PC2",
+            "signal",
+            [
+              -2800,
+              -1200
+            ],
+            "ball"
+          ],
+          [
+            "H4",
+            "PC3",
+            "signal",
+            [
+              -2000,
+              -1200
+            ],
+            "ball"
+          ],
+          [
+            "H5",
+            "BYPASS_REG",
+            "input",
+            [
+              -1200,
+              -1200
+            ],
+            "ball"
+          ],
+          [
+            "H6",
+            "VSS",
+            "ground",
+            [
+              -400,
+              -1200
+            ],
+            "ball"
+          ],
+          [
+            "H7",
+            "VCAP_1",
+            "source",
+            [
+              400,
+              -1200
+            ],
+            "ball"
+          ],
+          [
+            "H8",
+            "PE11",
+            "signal",
+            [
+              1200,
+              -1200
+            ],
+            "ball"
+          ],
+          [
+            "H9",
+            "PD11",
+            "signal",
+            [
+              2000,
+              -1200
+            ],
+            "ball"
+          ],
+          [
+            "H10",
+            "PG7",
+            "signal",
+            [
+              2800,
+              -1200
+            ],
+            "ball"
+          ],
+          [
+            "H11",
+            "PG6",
+            "signal",
+            [
+              3600,
+              -1200
+            ],
+            "ball"
+          ],
+          [
+            "H12",
+            "PG5",
+            "signal",
+            [
+              4400,
+              -1200
+            ],
+            "ball"
+          ],
+          [
+            "J1",
+            "VSSA",
+            "ground",
+            [
+              -4400,
+              -2000
+            ],
+            "ball"
+          ],
+          [
+            "J2",
+            "PA0",
+            "signal",
+            [
+              -3600,
+              -2000
+            ],
+            "ball"
+          ],
+          [
+            "J3",
+            "PA4",
+            "signal",
+            [
+              -2800,
+              -2000
+            ],
+            "ball"
+          ],
+          [
+            "J4",
+            "PC4",
+            "signal",
+            [
+              -2000,
+              -2000
+            ],
+            "ball"
+          ],
+          [
+            "J5",
+            "PB2",
+            "signal",
+            [
+              -1200,
+              -2000
+            ],
+            "ball"
+          ],
+          [
+            "J6",
+            "PG1",
+            "signal",
+            [
+              -400,
+              -2000
+            ],
+            "ball"
+          ],
+          [
+            "J7",
+            "PE10",
+            "signal",
+            [
+              400,
+              -2000
+            ],
+            "ball"
+          ],
+          [
+            "J8",
+            "PE12",
+            "signal",
+            [
+              1200,
+              -2000
+            ],
+            "ball"
+          ],
+          [
+            "J9",
+            "PD10",
+            "signal",
+            [
+              2000,
+              -2000
+            ],
+            "ball"
+          ],
+          [
+            "J10",
+            "PG4",
+            "signal",
+            [
+              2800,
+              -2000
+            ],
+            "ball"
+          ],
+          [
+            "J11",
+            "PG3",
+            "signal",
+            [
+              3600,
+              -2000
+            ],
+            "ball"
+          ],
+          [
+            "J12",
+            "PG2",
+            "signal",
+            [
+              4400,
+              -2000
+            ],
+            "ball"
+          ],
+          [
+            "K1",
+            "VREF-",
+            "ground",
+            [
+              -4400,
+              -2800
+            ],
+            "ball"
+          ],
+          [
+            "K2",
+            "PA1",
+            "signal",
+            [
+              -3600,
+              -2800
+            ],
+            "ball"
+          ],
+          [
+            "K3",
+            "PA5",
+            "signal",
+            [
+              -2800,
+              -2800
+            ],
+            "ball"
+          ],
+          [
+            "K4",
+            "PC5",
+            "signal",
+            [
+              -2000,
+              -2800
+            ],
+            "ball"
+          ],
+          [
+            "K5",
+            "PF13",
+            "signal",
+            [
+              -1200,
+              -2800
+            ],
+            "ball"
+          ],
+          [
+            "K6",
+            "PG0",
+            "signal",
+            [
+              -400,
+              -2800
+            ],
+            "ball"
+          ],
+          [
+            "K7",
+            "PE9",
+            "signal",
+            [
+              400,
+              -2800
+            ],
+            "ball"
+          ],
+          [
+            "K8",
+            "PE13",
+            "signal",
+            [
+              1200,
+              -2800
+            ],
+            "ball"
+          ],
+          [
+            "K9",
+            "PD9",
+            "signal",
+            [
+              2000,
+              -2800
+            ],
+            "ball"
+          ],
+          [
+            "K10",
+            "PD13",
+            "signal",
+            [
+              2800,
+              -2800
+            ],
+            "ball"
+          ],
+          [
+            "K11",
+            "PD14",
+            "signal",
+            [
+              3600,
+              -2800
+            ],
+            "ball"
+          ],
+          [
+            "K12",
+            "PD15",
+            "signal",
+            [
+              4400,
+              -2800
+            ],
+            "ball"
+          ],
+          [
+            "L1",
+            "VREF+",
+            "power",
+            [
+              -4400,
+              -3600
+            ],
+            "ball"
+          ],
+          [
+            "L2",
+            "PA2",
+            "signal",
+            [
+              -3600,
+              -3600
+            ],
+            "ball"
+          ],
+          [
+            "L3",
+            "PA6",
+            "signal",
+            [
+              -2800,
+              -3600
+            ],
+            "ball"
+          ],
+          [
+            "L4",
+            "PB0",
+            "signal",
+            [
+              -2000,
+              -3600
+            ],
+            "ball"
+          ],
+          [
+            "L5",
+            "PF12",
+            "signal",
+            [
+              -1200,
+              -3600
+            ],
+            "ball"
+          ],
+          [
+            "L6",
+            "PF15",
+            "signal",
+            [
+              -400,
+              -3600
+            ],
+            "ball"
+          ],
+          [
+            "L7",
+            "PE8",
+            "signal",
+            [
+              400,
+              -3600
+            ],
+            "ball"
+          ],
+          [
+            "L8",
+            "PE14",
+            "signal",
+            [
+              1200,
+              -3600
+            ],
+            "ball"
+          ],
+          [
+            "L9",
+            "PD8",
+            "signal",
+            [
+              2000,
+              -3600
+            ],
+            "ball"
+          ],
+          [
+            "L10",
+            "PD12",
+            "signal",
+            [
+              2800,
+              -3600
+            ],
+            "ball"
+          ],
+          [
+            "L11",
+            "PB14",
+            "signal",
+            [
+              3600,
+              -3600
+            ],
+            "ball"
+          ],
+          [
+            "L12",
+            "PB15",
+            "signal",
+            [
+              4400,
+              -3600
+            ],
+            "ball"
+          ],
+          [
+            "M1",
+            "VDDA",
+            "power",
+            [
+              -4400,
+              -4400
+            ],
+            "ball"
+          ],
+          [
+            "M2",
+            "PA3",
+            "signal",
+            [
+              -3600,
+              -4400
+            ],
+            "ball"
+          ],
+          [
+            "M3",
+            "PA7",
+            "signal",
+            [
+              -2800,
+              -4400
+            ],
+            "ball"
+          ],
+          [
+            "M4",
+            "PB1",
+            "signal",
+            [
+              -2000,
+              -4400
+            ],
+            "ball"
+          ],
+          [
+            "M5",
+            "PF11",
+            "signal",
+            [
+              -1200,
+              -4400
+            ],
+            "ball"
+          ],
+          [
+            "M6",
+            "PF14",
+            "signal",
+            [
+              -400,
+              -4400
+            ],
+            "ball"
+          ],
+          [
+            "M7",
+            "PE7",
+            "signal",
+            [
+              400,
+              -4400
+            ],
+            "ball"
+          ],
+          [
+            "M8",
+            "PE15",
+            "signal",
+            [
+              1200,
+              -4400
+            ],
+            "ball"
+          ],
+          [
+            "M9",
+            "PB10",
+            "signal",
+            [
+              2000,
+              -4400
+            ],
+            "ball"
+          ],
+          [
+            "M10",
+            "PB11",
+            "signal",
+            [
+              2800,
+              -4400
+            ],
+            "ball"
+          ],
+          [
+            "M11",
+            "PB12",
+            "signal",
+            [
+              3600,
+              -4400
+            ],
+            "ball"
+          ],
+          [
+            "M12",
+            "PB13",
+            "signal",
+            [
+              4400,
+              -4400
+            ],
+            "ball"
+          ]
+        ],
+        "source": {
+          "ref": "https://www.st.com/resource/en/datasheet/stm32f413mh.pdf",
+          "product": "https://estore.st.com/en/stm32f413zhj6-cpn.html",
+          "revision": "DS11581 Rev 7",
+          "locator": "Pin definitions and AF tables, Figure 21, Table 19, Figure 76-77 and Tables 111-112 (pp.191-192).",
+          "pin_xml": "https://github.com/STMicroelectronics/STM32_open_pin_data/blob/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu/STM32F413Z(G-H)Jx.xml",
+          "pin_sha256": "e2239411848f1db8799e28a0d5999149cb61c528a267cdabf7cb7e80535abbad",
+          "af_xml": "https://github.com/STMicroelectronics/STM32_open_pin_data/blob/45c04599e2e0a788c5ed9b6218dc5a28a36041f7/mcu/IP/GPIO-STM32F413_gpio_v1_0_Modes.xml",
+          "af_sha256": "2de0145d11fec3f269144e7d1c88f006fa3155926a395b2a3f2be7627373128a",
+          "scope": "ST metric dimensions. Top view A1 at upper left. 400 um NSMD, mask diameter 550 um typ. Pitch 800 um nominal. Height and body at metric maxima. Courtyard and placement tolerance are engineering assumptions. No assembly qualification."
+        },
+        "lands": {
+          "ball": {
+            "size": [
+              400,
+              400
+            ],
+            "rect": false,
+            "smd": false,
+            "mask": [
+              550,
+              550
+            ],
+            "paste": [
+              400,
+              400
+            ]
+          }
+        }
+      },
+      "balls": {
+        "A1": {
+          "name": "PC13",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "A2": {
+          "name": "PE3",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "A3": {
+          "name": "PE2",
+          "role": "signal",
+          "af": {
+            "SPI4_SCK": 5,
+            "SPI5_SCK": 6
+          },
+          "gpio": true
+        },
+        "A4": {
+          "name": "PE1",
+          "role": "signal",
+          "af": {
+            "UART8_TX": 8
+          },
+          "gpio": true
+        },
+        "A5": {
+          "name": "PE0",
+          "role": "signal",
+          "af": {
+            "UART8_RX": 8
+          },
+          "gpio": true
+        },
+        "A6": {
+          "name": "PB4",
+          "role": "signal",
+          "af": {
+            "SPI1_MISO": 5,
+            "SPI3_MISO": 6,
+            "UART7_TX": 8
+          },
+          "gpio": true
+        },
+        "A7": {
+          "name": "PB3",
+          "role": "signal",
+          "af": {
+            "SPI1_SCK": 5,
+            "SPI3_SCK": 6,
+            "UART7_RX": 8,
+            "USART1_RX": 7
+          },
+          "gpio": true
+        },
+        "A8": {
+          "name": "PD6",
+          "role": "signal",
+          "af": {
+            "SPI3_MOSI": 5,
+            "USART2_RX": 7
+          },
+          "gpio": true
+        },
+        "A9": {
+          "name": "PD7",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "A10": {
+          "name": "PA15",
+          "role": "signal",
+          "af": {
+            "SPI1_NSS": 5,
+            "SPI3_NSS": 6,
+            "UART7_TX": 8,
+            "USART1_TX": 7
+          },
+          "gpio": true
+        },
+        "A11": {
+          "name": "PA14",
+          "role": "signal",
+          "af": {
+            "SYS_JTCK-SWCLK": 0
+          },
+          "gpio": true
+        },
+        "A12": {
+          "name": "PA13",
+          "role": "signal",
+          "af": {
+            "SYS_JTMS-SWDIO": 0
+          },
+          "gpio": true
+        },
+        "B1": {
+          "name": "PC14-OSC32_IN",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "B2": {
+          "name": "PE4",
+          "role": "signal",
+          "af": {
+            "SPI4_NSS": 5,
+            "SPI5_NSS": 6
+          },
+          "gpio": true
+        },
+        "B3": {
+          "name": "PE5",
+          "role": "signal",
+          "af": {
+            "SPI4_MISO": 5,
+            "SPI5_MISO": 6
+          },
+          "gpio": true
+        },
+        "B4": {
+          "name": "PE6",
+          "role": "signal",
+          "af": {
+            "SPI4_MOSI": 5,
+            "SPI5_MOSI": 6
+          },
+          "gpio": true
+        },
+        "B5": {
+          "name": "PB9",
+          "role": "signal",
+          "af": {
+            "SPI2_NSS": 5,
+            "UART5_TX": 11
+          },
+          "gpio": true
+        },
+        "B6": {
+          "name": "PB5",
+          "role": "signal",
+          "af": {
+            "SPI1_MOSI": 5,
+            "SPI3_MOSI": 6,
+            "UART5_RX": 11
+          },
+          "gpio": true
+        },
+        "B7": {
+          "name": "PG15",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "B8": {
+          "name": "PG12",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "B9": {
+          "name": "PD5",
+          "role": "signal",
+          "af": {
+            "USART2_TX": 7
+          },
+          "gpio": true
+        },
+        "B10": {
+          "name": "PC11",
+          "role": "signal",
+          "af": {
+            "SPI3_MISO": 6,
+            "UART4_RX": 8,
+            "USART3_RX": 7
+          },
+          "gpio": true
+        },
+        "B11": {
+          "name": "PC10",
+          "role": "signal",
+          "af": {
+            "SPI3_SCK": 6,
+            "USART3_TX": 7
+          },
+          "gpio": true
+        },
+        "B12": {
+          "name": "PA12",
+          "role": "signal",
+          "af": {
+            "SPI2_MISO": 5,
+            "SPI5_MISO": 6,
+            "UART4_TX": 11,
+            "USART6_RX": 8
+          },
+          "gpio": true
+        },
+        "C1": {
+          "name": "PC15-OSC32_OUT",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "C2": {
+          "name": "VBAT",
+          "role": "power",
+          "af": {},
+          "gpio": false
+        },
+        "C3": {
+          "name": "PF0",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "C4": {
+          "name": "PF1",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "C5": {
+          "name": "PB8",
+          "role": "signal",
+          "af": {
+            "SPI5_MOSI": 6,
+            "UART5_RX": 11
+          },
+          "gpio": true
+        },
+        "C6": {
+          "name": "PB6",
+          "role": "signal",
+          "af": {
+            "UART5_TX": 11,
+            "USART1_TX": 7
+          },
+          "gpio": true
+        },
+        "C7": {
+          "name": "PG14",
+          "role": "signal",
+          "af": {
+            "USART6_TX": 8
+          },
+          "gpio": true
+        },
+        "C8": {
+          "name": "PG11",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "C9": {
+          "name": "PD4",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "C10": {
+          "name": "PC12",
+          "role": "signal",
+          "af": {
+            "SPI3_MOSI": 6,
+            "UART5_TX": 8
+          },
+          "gpio": true
+        },
+        "C11": {
+          "name": "VDDUSB",
+          "role": "power",
+          "af": {},
+          "gpio": false
+        },
+        "C12": {
+          "name": "PA11",
+          "role": "signal",
+          "af": {
+            "SPI2_NSS": 5,
+            "SPI4_MISO": 6,
+            "UART4_RX": 11,
+            "USART6_TX": 8
+          },
+          "gpio": true
+        },
+        "D1": {
+          "name": "PH0 - OSC_IN",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "D2": {
+          "name": "VSS",
+          "role": "ground",
+          "af": {},
+          "gpio": false
+        },
+        "D3": {
+          "name": "VDD",
+          "role": "power",
+          "af": {},
+          "gpio": false
+        },
+        "D4": {
+          "name": "PF2",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "D5": {
+          "name": "BOOT0",
+          "role": "input",
+          "af": {},
+          "gpio": false
+        },
+        "D6": {
+          "name": "PB7",
+          "role": "signal",
+          "af": {
+            "USART1_RX": 7
+          },
+          "gpio": true
+        },
+        "D7": {
+          "name": "PG13",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "D8": {
+          "name": "PG10",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "D9": {
+          "name": "PD3",
+          "role": "signal",
+          "af": {
+            "SPI2_SCK": 5
+          },
+          "gpio": true
+        },
+        "D10": {
+          "name": "PD1",
+          "role": "signal",
+          "af": {
+            "UART4_TX": 11
+          },
+          "gpio": true
+        },
+        "D11": {
+          "name": "PA10",
+          "role": "signal",
+          "af": {
+            "SPI2_MOSI": 5,
+            "SPI5_MOSI": 6,
+            "USART1_RX": 7
+          },
+          "gpio": true
+        },
+        "D12": {
+          "name": "PA9",
+          "role": "signal",
+          "af": {
+            "SPI2_SCK": 5,
+            "USART1_TX": 7
+          },
+          "gpio": true
+        },
+        "E1": {
+          "name": "PH1 - OSC_OUT",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "E2": {
+          "name": "PF3",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "E3": {
+          "name": "PF4",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "E4": {
+          "name": "PF5",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "E5": {
+          "name": "PDR_ON",
+          "role": "input",
+          "af": {},
+          "gpio": false
+        },
+        "E6": {
+          "name": "VSS",
+          "role": "ground",
+          "af": {},
+          "gpio": false
+        },
+        "E7": {
+          "name": "VSS",
+          "role": "ground",
+          "af": {},
+          "gpio": false
+        },
+        "E8": {
+          "name": "PG9",
+          "role": "signal",
+          "af": {
+            "USART6_RX": 8
+          },
+          "gpio": true
+        },
+        "E9": {
+          "name": "PD2",
+          "role": "signal",
+          "af": {
+            "UART5_RX": 8
+          },
+          "gpio": true
+        },
+        "E10": {
+          "name": "PD0",
+          "role": "signal",
+          "af": {
+            "UART4_RX": 11
+          },
+          "gpio": true
+        },
+        "E11": {
+          "name": "PC9",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "E12": {
+          "name": "PA8",
+          "role": "signal",
+          "af": {
+            "UART7_RX": 8
+          },
+          "gpio": true
+        },
+        "F1": {
+          "name": "NRST",
+          "role": "signal",
+          "af": {},
+          "gpio": false
+        },
+        "F2": {
+          "name": "PF7",
+          "role": "signal",
+          "af": {
+            "UART7_TX": 8
+          },
+          "gpio": true
+        },
+        "F3": {
+          "name": "PF6",
+          "role": "signal",
+          "af": {
+            "UART7_RX": 8
+          },
+          "gpio": true
+        },
+        "F4": {
+          "name": "VDD",
+          "role": "power",
+          "af": {},
+          "gpio": false
+        },
+        "F5": {
+          "name": "VDD",
+          "role": "power",
+          "af": {},
+          "gpio": false
+        },
+        "F6": {
+          "name": "VDD",
+          "role": "power",
+          "af": {},
+          "gpio": false
+        },
+        "F7": {
+          "name": "VDD",
+          "role": "power",
+          "af": {},
+          "gpio": false
+        },
+        "F8": {
+          "name": "VDD",
+          "role": "power",
+          "af": {},
+          "gpio": false
+        },
+        "F9": {
+          "name": "VDD",
+          "role": "power",
+          "af": {},
+          "gpio": false
+        },
+        "F10": {
+          "name": "VDD",
+          "role": "power",
+          "af": {},
+          "gpio": false
+        },
+        "F11": {
+          "name": "PC8",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "F12": {
+          "name": "PC7",
+          "role": "signal",
+          "af": {
+            "SPI2_SCK": 5,
+            "USART6_RX": 8
+          },
+          "gpio": true
+        },
+        "G1": {
+          "name": "PF10",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "G2": {
+          "name": "PF9",
+          "role": "signal",
+          "af": {
+            "UART8_TX": 8
+          },
+          "gpio": true
+        },
+        "G3": {
+          "name": "PF8",
+          "role": "signal",
+          "af": {
+            "UART8_RX": 8
+          },
+          "gpio": true
+        },
+        "G4": {
+          "name": "VSS",
+          "role": "ground",
+          "af": {},
+          "gpio": false
+        },
+        "G5": {
+          "name": "VDD",
+          "role": "power",
+          "af": {},
+          "gpio": false
+        },
+        "G6": {
+          "name": "VDD",
+          "role": "power",
+          "af": {},
+          "gpio": false
+        },
+        "G7": {
+          "name": "VDD",
+          "role": "power",
+          "af": {},
+          "gpio": false
+        },
+        "G8": {
+          "name": "VSS",
+          "role": "ground",
+          "af": {},
+          "gpio": false
+        },
+        "G9": {
+          "name": "VCAP_2",
+          "role": "source",
+          "af": {},
+          "gpio": false
+        },
+        "G10": {
+          "name": "VSS",
+          "role": "ground",
+          "af": {},
+          "gpio": false
+        },
+        "G11": {
+          "name": "PG8",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "G12": {
+          "name": "PC6",
+          "role": "signal",
+          "af": {
+            "USART6_TX": 8
+          },
+          "gpio": true
+        },
+        "H1": {
+          "name": "PC0",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "H2": {
+          "name": "PC1",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "H3": {
+          "name": "PC2",
+          "role": "signal",
+          "af": {
+            "SPI2_MISO": 5
+          },
+          "gpio": true
+        },
+        "H4": {
+          "name": "PC3",
+          "role": "signal",
+          "af": {
+            "SPI2_MOSI": 5
+          },
+          "gpio": true
+        },
+        "H5": {
+          "name": "BYPASS_REG",
+          "role": "input",
+          "af": {},
+          "gpio": false
+        },
+        "H6": {
+          "name": "VSS",
+          "role": "ground",
+          "af": {},
+          "gpio": false
+        },
+        "H7": {
+          "name": "VCAP_1",
+          "role": "source",
+          "af": {},
+          "gpio": false
+        },
+        "H8": {
+          "name": "PE11",
+          "role": "signal",
+          "af": {
+            "SPI4_NSS": 5,
+            "SPI5_NSS": 6
+          },
+          "gpio": true
+        },
+        "H9": {
+          "name": "PD11",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "H10": {
+          "name": "PG7",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "H11": {
+          "name": "PG6",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "H12": {
+          "name": "PG5",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "J1": {
+          "name": "VSSA",
+          "role": "ground",
+          "af": {},
+          "gpio": false
+        },
+        "J2": {
+          "name": "PA0",
+          "role": "signal",
+          "af": {
+            "UART4_TX": 8
+          },
+          "gpio": true
+        },
+        "J3": {
+          "name": "PA4",
+          "role": "signal",
+          "af": {
+            "SPI1_NSS": 5,
+            "SPI3_NSS": 6
+          },
+          "gpio": true
+        },
+        "J4": {
+          "name": "PC4",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "J5": {
+          "name": "PB2",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "J6": {
+          "name": "PG1",
+          "role": "signal",
+          "af": {
+            "UART9_TX": 11
+          },
+          "gpio": true
+        },
+        "J7": {
+          "name": "PE10",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "J8": {
+          "name": "PE12",
+          "role": "signal",
+          "af": {
+            "SPI4_SCK": 5,
+            "SPI5_SCK": 6
+          },
+          "gpio": true
+        },
+        "J9": {
+          "name": "PD10",
+          "role": "signal",
+          "af": {
+            "UART4_TX": 8
+          },
+          "gpio": true
+        },
+        "J10": {
+          "name": "PG4",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "J11": {
+          "name": "PG3",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "J12": {
+          "name": "PG2",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "K1": {
+          "name": "VREF-",
+          "role": "ground",
+          "af": {},
+          "gpio": false
+        },
+        "K2": {
+          "name": "PA1",
+          "role": "signal",
+          "af": {
+            "SPI4_MOSI": 5,
+            "UART4_RX": 8
+          },
+          "gpio": true
+        },
+        "K3": {
+          "name": "PA5",
+          "role": "signal",
+          "af": {
+            "SPI1_SCK": 5
+          },
+          "gpio": true
+        },
+        "K4": {
+          "name": "PC5",
+          "role": "signal",
+          "af": {
+            "USART3_RX": 7
+          },
+          "gpio": true
+        },
+        "K5": {
+          "name": "PF13",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "K6": {
+          "name": "PG0",
+          "role": "signal",
+          "af": {
+            "UART9_RX": 11
+          },
+          "gpio": true
+        },
+        "K7": {
+          "name": "PE9",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "K8": {
+          "name": "PE13",
+          "role": "signal",
+          "af": {
+            "SPI4_MISO": 5,
+            "SPI5_MISO": 6
+          },
+          "gpio": true
+        },
+        "K9": {
+          "name": "PD9",
+          "role": "signal",
+          "af": {
+            "USART3_RX": 7
+          },
+          "gpio": true
+        },
+        "K10": {
+          "name": "PD13",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "K11": {
+          "name": "PD14",
+          "role": "signal",
+          "af": {
+            "UART9_RX": 11
+          },
+          "gpio": true
+        },
+        "K12": {
+          "name": "PD15",
+          "role": "signal",
+          "af": {
+            "UART9_TX": 11
+          },
+          "gpio": true
+        },
+        "L1": {
+          "name": "VREF+",
+          "role": "power",
+          "af": {},
+          "gpio": false
+        },
+        "L2": {
+          "name": "PA2",
+          "role": "signal",
+          "af": {
+            "USART2_TX": 7
+          },
+          "gpio": true
+        },
+        "L3": {
+          "name": "PA6",
+          "role": "signal",
+          "af": {
+            "SPI1_MISO": 5
+          },
+          "gpio": true
+        },
+        "L4": {
+          "name": "PB0",
+          "role": "signal",
+          "af": {
+            "SPI5_SCK": 6
+          },
+          "gpio": true
+        },
+        "L5": {
+          "name": "PF12",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "L6": {
+          "name": "PF15",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "L7": {
+          "name": "PE8",
+          "role": "signal",
+          "af": {
+            "UART7_TX": 8
+          },
+          "gpio": true
+        },
+        "L8": {
+          "name": "PE14",
+          "role": "signal",
+          "af": {
+            "SPI4_MOSI": 5,
+            "SPI5_MOSI": 6
+          },
+          "gpio": true
+        },
+        "L9": {
+          "name": "PD8",
+          "role": "signal",
+          "af": {
+            "USART3_TX": 7
+          },
+          "gpio": true
+        },
+        "L10": {
+          "name": "PD12",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "L11": {
+          "name": "PB14",
+          "role": "signal",
+          "af": {
+            "SPI2_MISO": 5
+          },
+          "gpio": true
+        },
+        "L12": {
+          "name": "PB15",
+          "role": "signal",
+          "af": {
+            "SPI2_MOSI": 5
+          },
+          "gpio": true
+        },
+        "M1": {
+          "name": "VDDA",
+          "role": "power",
+          "af": {},
+          "gpio": false
+        },
+        "M2": {
+          "name": "PA3",
+          "role": "signal",
+          "af": {
+            "USART2_RX": 7
+          },
+          "gpio": true
+        },
+        "M3": {
+          "name": "PA7",
+          "role": "signal",
+          "af": {
+            "SPI1_MOSI": 5
+          },
+          "gpio": true
+        },
+        "M4": {
+          "name": "PB1",
+          "role": "signal",
+          "af": {
+            "SPI5_NSS": 6
+          },
+          "gpio": true
+        },
+        "M5": {
+          "name": "PF11",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "M6": {
+          "name": "PF14",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "M7": {
+          "name": "PE7",
+          "role": "signal",
+          "af": {
+            "UART7_RX": 8
+          },
+          "gpio": true
+        },
+        "M8": {
+          "name": "PE15",
+          "role": "signal",
+          "af": {},
+          "gpio": true
+        },
+        "M9": {
+          "name": "PB10",
+          "role": "signal",
+          "af": {
+            "SPI2_SCK": 5,
+            "USART3_TX": 7
+          },
+          "gpio": true
+        },
+        "M10": {
+          "name": "PB11",
+          "role": "signal",
+          "af": {
+            "USART3_RX": 7
+          },
+          "gpio": true
+        },
+        "M11": {
+          "name": "PB12",
+          "role": "signal",
+          "af": {
+            "SPI2_NSS": 5,
+            "SPI3_SCK": 7,
+            "SPI4_NSS": 6,
+            "UART5_RX": 11
+          },
+          "gpio": true
+        },
+        "M12": {
+          "name": "PB13",
+          "role": "signal",
+          "af": {
+            "SPI2_SCK": 5,
+            "SPI4_SCK": 6,
+            "UART5_TX": 11
+          },
+          "gpio": true
+        }
+      },
+      "required": {
+        "C2": "V33",
+        "C11": "V33",
+        "D2": "GND",
+        "D3": "V33",
+        "D5": "BOOT0",
+        "E5": "V33",
+        "E6": "GND",
+        "E7": "GND",
+        "F1": "NRST",
+        "F4": "V33",
+        "F5": "V33",
+        "F6": "V33",
+        "F7": "V33",
+        "F8": "V33",
+        "F9": "V33",
+        "F10": "V33",
+        "G4": "GND",
+        "G5": "V33",
+        "G6": "V33",
+        "G7": "V33",
+        "G8": "GND",
+        "G9": "VCAP2",
+        "G10": "GND",
+        "H5": "GND",
+        "H6": "GND",
+        "H7": "VCAP1",
+        "J1": "GND",
+        "K1": "GND",
+        "L1": "V33",
+        "M1": "V33"
+      },
+      "flash_kib": 1536,
+      "sram_kib": 320,
+      "ball_count": 144,
+      "pitch_um": 800,
+      "pad_trace_recommended_um": 120,
+      "stencil_um": [
+        100,
+        125
+      ],
+      "limits": {
+        "temperature_c": [
+          -40,
+          85
+        ],
+        "operating_v_for_screen": [
+          3.0,
+          3.6
+        ],
+        "max_cpu_hz": 100000000,
+        "external_pll_100mhz_3v6_art_off_85c_idd_ma": 43.17,
+        "vdda_adc_ma": 1.8,
+        "vdda_pll_ma": 0.85,
+        "vref_adc_ma": 0.5,
+        "vbat_backup_ua": 3.8,
+        "absolute_max_ma": {
+          "vdd_total": 180,
+          "vdd_pin": 100,
+          "vss_total": 180,
+          "vss_pin": 100,
+          "vddusb": 25,
+          "io_pin": 25,
+          "io_total": 120
+        }
+      },
+      "conditions": {
+        "vdda_adc_ma": "DS11581 Table 75, VDDA conversion current, characterized maximum. Not measured in this application.",
+        "vdda_pll_ma": "DS11581 Table 47, VDDA PLL load maximum at a 432 MHz VCO. Sensitivity point, not a bound at 320 MHz.",
+        "vref_adc_ma": "DS11581 Table 75, ADC reference current during conversion, characterized maximum.",
+        "vbat_backup_ua": "DS11581 Table 37, VBAT backup mode at 3.6 V and 85 C, RTC and high-drive LSE enabled. Not a run-mode current.",
+        "vddusb": "DS11581 Table 15 absolute maximum only. No independent operating maximum for unused VDDUSB.",
+        "boot": "DS11581 pin definition table D5 BOOT0, J5 PB2 BOOT1. Figure 37 NRST 100 nF. PDR_ON high and BYPASS_REG low select the internal supervisor and regulator."
+      },
+      "current_scope": "DS11581 broad Run scenario Table 27. Characterized external clock PLL, VDD 3.6 V, flash with data processing, ART off, peripherals enabled as footnoted. Not measured workload. Table 15 absolute maxima are stress ceilings, not operating currents."
+    },
+    "headers": {
+      "two": "TSM-102-01-L-SV",
+      "three": "TSM-103-01-L-SV",
+      "five": "TSM-105-01-L-SV",
+      "nine": "TSM-109-01-L-SV"
+    },
+    "power": {
+      "ldo": "TLV75533PDBVR",
+      "bulk_mpn": "C2012X7R1E475K125AB",
+      "bypass_mpn": "C0805C104K5RACTU",
+      "local_mpn": "C2012X7R1E105K125AB",
+      "vcap_mpn": "C2012X7R1C225K125AB",
+      "vcap_max_esr_ohm_exclusive": 2,
+      "need_per_ball": {
+        "VDD": [
+          "C0805C104K5RACTU"
+        ],
+        "VDDUSB": [
+          "C0805C104K5RACTU",
+          "C2012X7R1E105K125AB"
+        ],
+        "VREF+": [
+          "C0805C104K5RACTU",
+          "C2012X7R1E105K125AB"
+        ],
+        "VDDA": [
+          "C0805C104K5RACTU",
+          "C2012X7R1E105K125AB"
+        ],
+        "VBAT": [
+          "C0805C104K5RACTU"
+        ],
+        "VCAP_1": [
+          "C2012X7R1C225K125AB"
+        ],
+        "VCAP_2": [
+          "C2012X7R1C225K125AB"
+        ]
+      },
+      "vdd_extra_mpn": "C2012X7R1E475K125AB",
+      "scope": "DS11581 Figure 21 and Table 19. Shared 3.3 V board source, independently decoupled pins. VBAT bypass is an additional design choice. Effective capacitance, ESR, loaded regulation and sequencing unverified."
+    },
+    "boot": {
+      "pulldown_mpn": "CRCW08054K70FKEA",
+      "boot1_ball": "J5",
+      "reset_cap_mpn": "C0805C104K5RACTU"
+    },
+    "spi": {
+      "max_hz_by_controller": {
+        "SPI1": 50000000,
+        "SPI2": 25000000
+      },
+      "pullup_mpn": "CRCW08054K70FKEA",
+      "source": "DS11581 Table 67, master, 3.0 < VDD < 3.6 V, OSPEEDRy 10, C 30 pF at 0.5 VDD threshold."
+    },
+    "clock": {
+      "source": "HSI",
+      "source_hz": 16000000,
+      "m": 10,
+      "n": 200,
+      "p": 4,
+      "ahb": 1,
+      "apb1": 2,
+      "apb2": 1,
+      "spi1_div": 4,
+      "spi2_div": 2,
+      "hsi_characterized_pct": 4,
+      "scope": "DS11581 Tables 45 and 47. HSI characterization at 3.3 V PLL off, -10 to 85 C. Nominal internal reference only. End-to-end clock tolerance, host loads and physical signal quality unverified."
+    }
+  }
+}
