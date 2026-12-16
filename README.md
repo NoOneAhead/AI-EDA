@@ -1,8 +1,16 @@
-# AI-EDA 0.58.0
+# AI-EDA 0.59.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.58.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.59.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.59 · 电源误差复核与热网格修正
+
+在便携包根目录执行 `dist/aieda.exe hdi examples/acceptance/hardware-project.json --out build/controller59`，可从中文需求生成四层 MCU 工程。`rail_envelope` 增加 `polar_sheet`，按实际圆盘和孔壁剖分铜平面。`rail_audit` 可以定位同一条走线在热网格中被分断的位置，按预算细化并重新求解。
+
+在第 2 题的 75 ℃ 等温铜模型中，500 和 400 µm 两档的 267 项观测与独立参考相比，最大偏差上界分别为 0.748 和 0.609 µV。原始浮点负值保留，供电顺序由铜连接和传递系数独立复核。实际负载、散热及 400 kHz 服务仍缺证据。公开端到端 0/10，独立题继续封存。
+
+[请求与模型边界](docs/project-059.md) · [同板复验](docs/validation-059.md) · [时钟与上升沿](docs/clock-release-059.md) · [电容筛查](docs/mlcc-screen-059.md)
 
 ## 0.58 · 电源误差和侧向散热支路
 

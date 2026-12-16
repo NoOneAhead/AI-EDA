@@ -34,6 +34,8 @@ struct Request {
     #[serde(default)]
     circular_land: bool,
     #[serde(default)]
+    polar_sheet: bool,
+    #[serde(default)]
     detail: bool,
     #[serde(default)]
     matrices: bool,
@@ -92,29 +94,43 @@ fn solve(g: &Net, requests: &Set<PairKey>, temp: &[f64], matrices: bool) -> Res<
     Ok(Response { table, evidence })
 }
 
+// Compare the represented currents with one rounding. A rounded product
+// can hide a deficit, even when the total equals the rounded product.
+fn covers(total: f64, cap: f64, count: usize) -> bool {
+    (1..=32).contains(&count)
+        && (0.0..=10.).contains(&total)
+        && (0.0..=100.).contains(&cap)
+        && cap.mul_add(count as f64, -total) >= 0.
+}
+
 fn extreme(
     coefficients: &mut [(f64, &str)],
     total: f64,
     cap: f64,
     max: bool,
-) -> (f64, Map<String, f64>) {
+) -> Res<(f64, Map<String, f64>)> {
+    require(
+        covers(total, cap, coefficients.len()),
+        "insufficient bank rating",
+    )?;
     coefficients.sort_by(|a, b| {
         let order = a.0.total_cmp(&b.0);
         (if max { order.reverse() } else { order }).then(a.1.cmp(b.1))
     });
-    let mut left = total;
     let mut drop = 0.;
     let mut allocation = Map::new();
-    for &(gain, id) in coefficients.iter() {
+    for (i, &(gain, id)) in coefficients.iter().enumerate() {
+        // All preceding terminals are filled to cap. Computing total-i*cap
+        // directly avoids an accumulated residual or lost current tail.
+        let left = cap.mul_add(-(i as f64), total);
         if left <= 0. {
             break;
         }
         let a = left.min(cap);
-        left -= a;
         drop += a * gain;
         allocation.insert(id.to_owned(), a);
     }
-    (drop, allocation)
+    Ok((drop, allocation))
 }
 
 pub(in crate::hdi) fn run(q: &Value) -> V {
@@ -122,6 +138,10 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
     let b = Board::compile(r.board, &library()?)?;
     let h = r.pitch_um;
     let mut refine = r.plane_refinement.unwrap_or(1);
+    require(
+        !r.polar_sheet || (refine > 1 && !r.circular_land && r.contact_refine_max.is_none()),
+        "incompatible sheet mode",
+    )?;
     let limit = r.contact_refine_max.unwrap_or(refine);
     require(
         !r.circular_land || refine > 1,
@@ -196,9 +216,7 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
             require(
                 &p.net == net
                     && (i == 1 || p.role == "source")
-                    && !terminals.is_empty()
-                    && (0.0..=100.).contains(&d.cap(i))
-                    && d.cap(i) * terminals.len() as f64 + 1e-14 >= d.current_a,
+                    && covers(d.current_a, d.cap(i), terminals.len()),
                 "insufficient bank rating or polarity",
             )?;
             let mut seen = Set::new();
@@ -229,22 +247,23 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
         responses.clear();
         info.clear();
         for (net, pairs) in &targets {
-            let g = match Net::assemble_sheet(&b, &r.routes, net, &m, r.circular_land) {
-                Ok(g) => g,
-                Err(e) if e == "E_HDI unresolved refined plane contact" => {
-                    let next = [2, 4, 5, 8]
-                        .into_iter()
-                        .find(|&v| {
-                            v > refine && v <= limit && h % v as i32 == 0 && h / v as i32 >= 40
-                        })
-                        .ok_or_else(|| e.clone())?;
-                    retries.push(json!({"net":net,"error":e,"from":refine,"to":next}));
-                    refine = next;
-                    m.refine = refine;
-                    continue 'mesh;
-                }
-                Err(e) => return Err(e),
-            };
+            let g =
+                match Net::assemble_sheet(&b, &r.routes, net, &m, r.circular_land, r.polar_sheet) {
+                    Ok(g) => g,
+                    Err(e) if e == "E_HDI unresolved refined plane contact" => {
+                        let next = [2, 4, 5, 8]
+                            .into_iter()
+                            .find(|&v| {
+                                v > refine && v <= limit && h % v as i32 == 0 && h / v as i32 >= 40
+                            })
+                            .ok_or_else(|| e.clone())?;
+                        retries.push(json!({"net":net,"error":e,"from":refine,"to":next}));
+                        refine = next;
+                        m.refine = refine;
+                        continue 'mesh;
+                    }
+                    Err(e) => return Err(e),
+                };
             let s = solve(&g, pairs, &temp, r.matrices)?;
             responses.insert(net.clone(), s.table);
             info.insert(net.clone(), s.evidence);
@@ -280,7 +299,7 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
                             .collect::<Vec<_>>();
                         for k in 0..=1 {
                             let (drop, amps) =
-                                extreme(&mut coefficients, e.current_a, e.cap(j), k == 1);
+                                extreme(&mut coefficients, e.current_a, e.cap(j), k == 1)?;
                             bounds[k] += drop;
                             if r.detail {
                                 witnesses[k].push(json!({"domain":e.name,"bank":j,"source":e.source[j],"amps":amps,"drop_mv":drop*1000.}));
@@ -308,6 +327,9 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
     let mut out = json!({"ok":worst>=0.,"board":b.key,"domains":rows,"worst":limited,"min_margin_mv":worst*1000.,
         "pitch_um":h,"plane_refinement":refine,"copper_c":r.copper_c,"qualified":false,"measured":false,
         "scope":"Fixed-temperature linear DC envelope. Independent terminal banks, no package ties, dynamic loading, current-rating certification or mesh qualification."});
+    if r.polar_sheet {
+        out["polar_sheet"] = json!(true);
+    }
     if r.circular_land {
         out["circular_land"] = json!(true);
     }
@@ -459,9 +481,46 @@ mod tests {
     #[test]
     fn caps_and_signed_transfer() {
         let mut x = [(-0.2, "a"), (0.3, "b"), (0.7, "c")];
-        let (v, a) = extreme(&mut x, 0.15, 0.1, true);
+        let (v, a) = extreme(&mut x, 0.15, 0.1, true).unwrap();
         assert!((v - 0.085).abs() < 1e-12 && a["c"] == 0.1 && !a.contains_key("a"));
-        let (v, a) = extreme(&mut x, 0.15, 0.1, false);
+        let (v, a) = extreme(&mut x, 0.15, 0.1, false).unwrap();
         assert!((v + 0.005).abs() < 1e-12 && a["a"] == 0.1 && !a.contains_key("c"));
+    }
+    #[test]
+    fn strict_bank_capacity() {
+        let mut coeffs = [(1., "a"), (2., "b"), (3., "c")];
+        let tiny = f64::from_bits(1);
+        let cap = 0.1f64;
+        let rounded_up = 3. * cap;
+        assert!(rounded_up > 0.3);
+        for total in [tiny, 9e-15] {
+            assert!(extreme(&mut coeffs, total, 0., true).is_err());
+        }
+        assert!(!covers(0., 0., 0));
+        assert!(extreme(&mut coeffs, rounded_up, cap, false).is_err());
+        assert!(extreme(&mut coeffs, 0., 0., true).unwrap().1.is_empty());
+        let (_, a) = extreme(&mut coeffs, 0.3, cap, true).unwrap();
+        assert_eq!(a["c"], cap);
+        assert_eq!(a["b"], cap);
+        assert_eq!(a["a"], 0.3 - 2. * cap);
+        assert!(covers(3. * tiny, tiny, 3));
+        assert!(!covers(4. * tiny, tiny, 3));
+    }
+    #[test]
+    fn bank_witness_does_not_lose_the_last_bit() {
+        let mut coeffs = [
+            (0., "a"),
+            (0., "b"),
+            (0., "c"),
+            (0., "d"),
+            (0., "e"),
+            (1., "f"),
+        ];
+        // The f64 value of 0.3 is slightly below 3/10. Five payments of it
+        // cannot fill the represented 1.5 A demand, even though 5*0.3 == 1.5.
+        assert!(!covers(1.5, 0.3, 5));
+        let (drop, a) = extreme(&mut coeffs, 1.5, 0.3, false).unwrap();
+        assert_eq!(a["f"], 2f64.powi(-54));
+        assert_eq!(drop, a["f"]);
     }
 }

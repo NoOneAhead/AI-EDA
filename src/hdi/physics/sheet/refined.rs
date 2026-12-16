@@ -2,11 +2,14 @@
 //! Keep the electrical partition. Push cell heat and pull cell temperature
 //! with the same weights. Every reported peak is taken from the fine field.
 use super::*;
+mod face;
 mod grid;
 use grid::{Hole, Layout};
 
 pub(in crate::hdi::physics) struct Transfer {
     grid: Layout,
+    face_report: Option<Value>,
+    pub(in crate::hdi::physics) channels: Option<(Vec<usize>, Value)>,
     damped: Vec<f64>,
     max_nodes: usize,
 }
@@ -82,6 +85,10 @@ fn sheet_halves(w: &World<'_>, level: usize, grid: &Layout) -> Res<Vec<[f64; 4]>
 pub(in crate::hdi::physics) struct Plan<'a> {
     pub matrices: bool,
     pub extra: &'a [usize],
+    pub face_copper: bool,
+    pub wall_anchor: bool,
+    pub channel_parents: usize,
+    pub channel_detail: bool,
 }
 
 pub(in crate::hdi::physics) fn build(
@@ -93,7 +100,14 @@ pub(in crate::hdi::physics) fn build(
     ambient: f64,
     plan: Plan<'_>,
 ) -> Res<(crate::physics::FixedHeat, Transfer)> {
-    let Plan { matrices, extra } = plan;
+    let Plan {
+        matrices,
+        extra,
+        face_copper,
+        wall_anchor,
+        channel_parents,
+        channel_detail,
+    } = plan;
     require(
         b.holes.is_empty() && !b.d.planes.contains_key(&1) && !b.d.planes.contains_key(&b.n()),
         "refined needs full rectangle with unpoured faces",
@@ -134,6 +148,19 @@ pub(in crate::hdi::physics) fn build(
     let mut sink = vec![0.; grid.nodes()];
     let mut power = vec![0.; grid.nodes()];
     power[..grid.cells.len()].copy_from_slice(&grid.power);
+    let mut faces = face_copper.then(face::Review::default);
+    if channel_parents > 0 {
+        let active = faces
+            .as_mut()
+            .ok_or("E_REFINED channels need face geometry")?;
+        active.search = Some(face::channel::Search::new(
+            b,
+            runs,
+            targets,
+            channel_parents,
+            !extra.is_empty(),
+        )?);
+    }
     for l in 1..=b.n() {
         let bridge = if l > 1 {
             f64::from(b.d.dielectric[l - 2])
@@ -145,7 +172,12 @@ pub(in crate::hdi::physics) fn build(
         } else {
             0.
         };
-        let halves = sheet_halves(&world, l, &grid)?;
+        let halves = if face_copper {
+            vec![[0.5 / BASE; 4]; grid.cells.len()]
+        } else {
+            sheet_halves(&world, l, &grid)?
+        };
+        let first = edges.len();
         grid.link(
             l - 1,
             &halves,
@@ -154,15 +186,24 @@ pub(in crate::hdi::physics) fn build(
             &mut sink,
             &mut edges,
         )?;
+        if let Some(review) = &mut faces {
+            review.apply(&world, l, &grid, &mut edges[first..], wall_anchor)?;
+        }
     }
     let cache = crate::physics::FixedHeat::new(power, sink, &edges)?;
     let damped = vec![ambient; grid.nodes()];
     let max_nodes =
         (if matrices { 60_000 } else { 300_000 }).min(32_000_000 / barrels.len().max(1));
+    let channels = faces
+        .as_mut()
+        .and_then(|r| r.search.take())
+        .map(|s| s.report(&grid, max_nodes, channel_detail));
     Ok((
         cache,
         Transfer {
             grid,
+            face_report: faces.as_ref().map(|r| r.report(wall_anchor)),
+            channels,
             damped,
             max_nodes,
         },
@@ -224,6 +265,12 @@ impl Transfer {
             "hotspot_region_um":[x,y,z,t],"hotspot_xy_um":[f64::from(x+z)*0.5,f64::from(y+t)*0.5],
             "heat_mapping_error_w":grid.gap,"max_wall_relative_error":grid.max_wall_error,
             "scope":"Rectangular heat lands clipped on all layers, effective lateral slices, active cells and one-cell halo. Wall and dielectric areas disjoint. Joule bins interpolate over solid area; erased bins use the same barrel. No package, measured accuracy or mesh certification."});
+        if let Some(face) = &self.face_report {
+            report["scope"] = json!(
+                "Rectangular heat lands and effective substrate. Lateral copper only on supported face strips. No package, measured accuracy or mesh certification."
+            );
+            report["face_copper"] = face.clone();
+        }
         if export {
             report["xy_rectangles_um"] =
                 json!(grid.cells.iter().map(|c| c.rect).collect::<Vec<_>>());

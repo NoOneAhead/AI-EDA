@@ -90,7 +90,7 @@ fn indices(q: Rect, h: i32, nx: usize) -> impl Iterator<Item = usize> {
     (q[1] / h..=(q[3] - 1) / h)
         .flat_map(move |j| (q[0] / h..=(q[2] - 1) / h).map(move |i| j as usize * nx + i as usize))
 }
-fn axis(
+pub(super) fn axis(
     lo: i32,
     h: i32,
     dimension: usize,

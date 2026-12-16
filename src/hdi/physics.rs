@@ -8,8 +8,8 @@ use std::f64::consts::PI;
 fn area(v: &Via) -> f64 {
     PI * 0.25 * ((v.tool as f64).powi(2) - (v.finished as f64).powi(2))
 }
-fn resistance(v: &Via, um: i32) -> f64 {
-    0.01724 * (um as f64) / area(v)
+fn resistance(v: &Via, um: impl Into<f64>) -> f64 {
+    0.01724 * um.into() / area(v)
 }
 pub fn barrel(b: &Board, v: &Via) -> Value {
     let depth = b.depth(v);
@@ -38,10 +38,22 @@ fn used(b: &Board, r: &Run, v: &Via) -> (usize, usize) {
         *ends.last().unwrap_or(&v.last),
     )
 }
+// Legacy whole-micrometre stub totals are part of the route report and score.
 fn span(b: &Board, x: usize, y: usize) -> i32 {
     b.d.dielectric[x - 1..y - 1].iter().sum::<i32>()
         + b.d.copper[x - 1..y - 1].iter().sum::<i32>()
         + (b.d.copper[y - 1] - b.d.copper[x - 1]) / 2
+}
+// Electrical and thermal branches connect copper centrelines. For mixed
+// stacks an odd thickness difference contributes half a micrometre.
+fn center_distance(copper: &[i32], gaps: &[i32], x: usize, y: usize) -> f64 {
+    let twice = (x - 1..y - 1)
+        .map(|i| copper[i] + 2 * gaps[i] + copper[i + 1])
+        .sum::<i32>();
+    f64::from(twice) * 0.5
+}
+fn center_span(b: &Board, x: usize, y: usize) -> f64 {
+    center_distance(&b.d.copper, &b.d.dielectric, x, y)
 }
 pub fn risk(b: &Board, runs: &[Run]) -> (usize, usize, i64) {
     let mut interruptions = 0;
@@ -335,7 +347,7 @@ fn thermal_step(
             &dc,
             Some(index(sv.at)),
         )?;
-        let feed = currents[si].abs() * resistance(sv, span(b, l.min(src.l), l.max(src.l)));
+        let feed = currents[si].abs() * resistance(sv, center_span(b, l.min(src.l), l.max(src.l)));
         let losses = currents
             .iter()
             .zip(&r.vias)
@@ -354,7 +366,10 @@ fn thermal_step(
                         * (drops[*a]
                             + feed
                             + currents[*j]
-                                * resistance(&r.vias[*j], span(b, l.min(*face), l.max(*face))))
+                                * resistance(
+                                    &r.vias[*j],
+                                    center_span(b, l.min(*face), l.max(*face))
+                                ))
                 ])
             })
             .collect();
@@ -363,7 +378,7 @@ fn thermal_step(
     for (_, v) in &world.holes {
         for l in v.first..v.last {
             let i = (l - 1) * m + index(v.at);
-            edges.push((i, i + m, 390e-6 * area(v) / span(b, l, l + 1) as f64))
+            edges.push((i, i + m, 390e-6 * area(v) / center_span(b, l, l + 1)))
         }
     }
     if let Some(target) = cache {
@@ -381,4 +396,28 @@ fn thermal_step(
     Ok(
         json!({"level":3,"basis":c.basis,"pitch_um":h,"rails":rails,"hotspot":[center(i),i/m+1,c.ambient_c+t],"thermal":stats,"heat_balance_w":total-out,"limitations":"Screening only. Nearest same-net plane taps, prescribed currents, no trace drop or plane Joule heat. Centre samples, 100 um lateral substrate, clipped edge cells. FR4 0.3, Cu 390 W/mK, 20 C resistance. No junction, contact, mesh qualification or measurement."}),
     )
+}
+
+#[cfg(test)]
+mod distance_tests {
+    use super::center_distance;
+    #[test]
+    fn half_micrometre_span_is_mirror_invariant() {
+        assert_eq!(center_distance(&[35, 18], &[93], 1, 2), 119.5);
+        assert_eq!(center_distance(&[18, 35], &[93], 1, 2), 119.5);
+        assert_eq!(center_distance(&[35, 35], &[93], 1, 2), 128.);
+    }
+    #[test]
+    fn mixed_stack_taps_are_additive() {
+        let copper = [35, 18, 18, 35];
+        let gaps = [93, 230, 93];
+        let distance = |x, y| center_distance(&copper, &gaps, x, y);
+        assert_eq!(distance(1, 1), 0.);
+        assert_eq!(distance(2, 4), 367.5);
+        assert_eq!(distance(1, 4), 487.);
+        assert_eq!(
+            distance(1, 4),
+            distance(1, 2) + distance(2, 3) + distance(3, 4)
+        );
+    }
 }

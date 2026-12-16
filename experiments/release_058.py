@@ -13,6 +13,7 @@ from release_055 import cases, check, history
 ROOT = Path("build/s58")
 history.configure(ROOT)
 PROJECT = history.OUT / "project58"
+GENERATION = 58
 
 
 def controller():
@@ -35,7 +36,7 @@ def controller():
         ],
         check=True,
     )
-    project(2, EXE.resolve(), PROJECT, generation=58)
+    project(2, EXE.resolve(), PROJECT, generation=GENERATION)
     controls()
 
 
@@ -69,6 +70,10 @@ def controls():
     assert len(guards["rejected"]) == 17
     save(PROJECT / "fit_controls.json", guards)
     save(PROJECT / "application_controls.json", review_inputs(write=True))
+    if GENERATION >= 59:
+        from controller_059 import controls as physics_controls
+
+        save(PROJECT / "physics_controls.json", physics_controls(PROJECT, EXE))
 
 
 def review_inputs(write=False):
@@ -111,8 +116,14 @@ def field():
     controller()
 
 
-def gate(version="0.58.0"):
-    check(version, PROJECT, 58)
+def gate(version=None):
+    if version is None:
+        version = f"0.{GENERATION}.0"
+    check(version, PROJECT, GENERATION)
+    if GENERATION >= 59:
+        from controller_059 import gate as check_physics
+
+        check_physics(PROJECT, EXE)
     report = read(PROJECT / "contract.json")
     records = report["records"]
     controls = read(PROJECT / "coupon.json")
@@ -177,7 +188,16 @@ def gate(version="0.58.0"):
         assert not t["connectivity"]["open"]
 
 
-if __name__ == "__main__":
+def main(generation):
+    global ROOT, PROJECT, GENERATION
+    GENERATION = generation
+    suffix = os.environ.get("AIEDA_RELEASE_RUN", "")
+    if suffix and (not suffix.isascii() or not suffix.isalnum() or len(suffix) > 12):
+        raise SystemExit("invalid AIEDA_RELEASE_RUN")
+    ROOT = Path(f"build/s{generation}{suffix}")
+    history.configure(ROOT)
+    PROJECT = history.OUT / f"project{generation}"
+    script = f"release_{generation:03}.py"
     actions = {
         f.__name__: f
         for f in (
@@ -195,13 +215,17 @@ if __name__ == "__main__":
     }
     if not __debug__ or len(sys.argv) != 2 or sys.argv[1] not in (*actions, "all"):
         raise SystemExit(
-            "python -B experiments/release_058.py all|" + "|".join(actions)
+            f"python -B experiments/{script} all|" + "|".join(actions)
         )
     if sys.argv[1] == "all":
         from verify_050 import check as verify
         from verify_080 import decode
 
         assert callable(verify) and callable(decode)
-        pipeline(ROOT, "0.58.0", "release_058.py", gate)
+        pipeline(ROOT, f"0.{generation}.0", script, gate)
     else:
         actions[sys.argv[1]]()
+
+
+if __name__ == "__main__":
+    main(58)

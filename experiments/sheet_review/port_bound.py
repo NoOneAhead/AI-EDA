@@ -75,7 +75,11 @@ def strip(ds, width, t):
 
 def barrel(tool, hole, depth):
     need(
-        all(type(k) is int and k > 0 for k in [tool, hole, depth]) and tool > hole,
+        all(type(k) is int and k > 0 for k in [tool, hole])
+        and tool > hole
+        and type(depth) in (int, F)
+        and depth > 0
+        and depth.denominator in (1, 2),
         "barrel dimensions",
     )
     scale = F((tool * tool - hole * hole) * UNIT, 4 * depth)
@@ -124,8 +128,7 @@ def edges(src, net, arcs):
                 "unsupported span",
             )
             thickness = copper[layer - 1] + copper[layer]
-            need(thickness % 2 == 0, "fractional midplane not supported")
-            depth = board["dielectric"][layer - 1] + thickness // 2
+            depth = board["dielectric"][layer - 1] + F(thickness, 2)
             pair = barrel(via["tool"], via["finished"], depth)
         yield a, b, pair
 

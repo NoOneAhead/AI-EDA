@@ -224,7 +224,7 @@ def smoke(folder, version):
         else:
             assert search["before_sha256"]==key
         assert len(samples)==2 and all(x["minimum_uv"]>=0 and x["solver"]["residual_a"]<1e-7 for x in samples)
-    if version in ("0.55.0","0.56.0","0.57.0","0.58.0"):
+    if version in ("0.55.0","0.56.0","0.57.0","0.58.0","0.59.0"):
         supply=source["supply_audit"]
         assert supply["accuracy"]["schema"]=="RailRating/1"
         assert source["timing"]["contract"]["fitted_proof"]["binding"]["conditions"]["design_key"]==receipt["board"]
@@ -250,7 +250,7 @@ def smoke(folder, version):
         assert (source["supply_audit"]["supply_groups"] and trial["reinforcement"]["accepted"]
                 and source["supply_audit"]["demand"]["schema"]=="RailDemand/1")
         assert source["physical"]["all_screens_met"]==receipt["power"]["ok"]
-    if version in ("0.56.0","0.57.0","0.58.0"):
+    if version in ("0.56.0","0.57.0","0.58.0","0.59.0"):
         def invoke(**request):
             payload=json.dumps(request,ensure_ascii=False,separators=(",",":")).encode("utf8")
             answer=subprocess.check_output([exe,"hdi","-"],cwd=folder,env=env,input=payload,timeout=240)
@@ -259,11 +259,11 @@ def smoke(folder, version):
         assert fitted["source_sha256"]==receipt["entries"]["source.json"]
         assert fitted["eligible_count"]==0 and len(fitted["layout"])==len(fitted["alternatives"])>0
         assert all(x["status"]!="REJECTED" for x in fitted["layout"])
-        if version in ("0.57.0","0.58.0"):
+        if version in ("0.57.0","0.58.0","0.59.0"):
             assert all(x["status"] == "ROUTED_GEOMETRY_ONLY" and x["repair"]["cut_grids"] == 2
                        and x["repair"]["ground_bonds"] == 2 and not x["repair"]["rejected"]
                        for x in fitted["layout"])
-        if version=="0.58.0":
+        if version in ("0.58.0","0.59.0"):
             trial=invoke(op="rail_envelope",board=source["board"],routes=source["routes"],
                          domains=source["supply_audit"]["domains"],copper_c=75.,
                          max_drop_fraction=0.015,pitch_um=400,plane_refinement=4,
@@ -285,6 +285,27 @@ def smoke(folder, version):
                      conditions=dict(case["conditions"],heat_model="refined",pitch_um=500,h_w_m2k=7,plane_refinement=1))
         assert plate["board"]==receipt["board"] and plate["converged"] and not plate["qualified"]
         assert plate["refined"]["cells"]>0 and abs(plate["balance_w"])<1e-7
+        if version=="0.59.0":
+            fine=invoke(op="rail_envelope",board=source["board"],routes=source["routes"],
+                        domains=source["supply_audit"]["domains"],copper_c=75.,
+                        max_drop_fraction=0.015,pitch_um=400,plane_refinement=4,
+                        polar_sheet=True,detail=True)
+            assert fine["board"]==receipt["board"] and fine["polar_sheet"]
+            assert not fine["qualified"] and not fine["measured"]
+            for net in source["board"]["planes"].values():
+                data=fine["conductors"][net]
+                assert data["plane"]["tap_model"]=="polygonal_p1" and data["plane"]["triangles"]>0
+                assert 0<=data["residual_a"]<1e-7
+            query=dict(op="rail_audit",board=source["board"],routes=source["routes"],detail=True,
+                       conditions=dict(case["conditions"],heat_model="refined",pitch_um=500,
+                                       h_w_m2k=7,plane_refinement=1,face_copper=True,wall_anchor=True,
+                                       channel_parents=1,rebuild_channels=True))
+            key=sha256(json.dumps(query,sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest()
+            query["conditions"]["basis"]+=" | request-sha256="+key
+            hot=invoke(**query)
+            assert hot["board"]==receipt["board"] and hot["converged"] and not hot["qualified"]
+            assert abs(hot["balance_w"])<1e-7 and hot["channel_refinement"]["applied"]
+            assert not hot["channel_refinement"]["stroke_indices"]["truncated"]
     if version=="0.53.0":
         assert source["supply_audit"]["supply_groups"]
         assert source["signal_check"]["service"]["guaranteed_hz"] is None

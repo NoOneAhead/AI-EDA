@@ -6,6 +6,7 @@ use super::*;
 mod adaptive;
 pub(in crate::hdi) mod envelope;
 mod flight;
+mod polar;
 pub(in crate::hdi) mod ports;
 mod surface;
 type Point = (Pt, usize);
@@ -23,7 +24,15 @@ struct Load {
 struct Case {
     plane_refinement: Option<usize>,
     #[serde(default)]
+    face_copper: bool,
+    #[serde(default)]
+    wall_anchor: bool,
+    #[serde(default)]
     flux_parents: usize,
+    #[serde(default)]
+    channel_parents: usize,
+    #[serde(default)]
+    rebuild_channels: bool,
     #[serde(default)]
     heat_model: HeatModel,
     basis: String,
@@ -117,9 +126,16 @@ impl Net {
         })
     }
     fn assemble(b: &Board, runs: &[Run], net: &str, m: &Mesh) -> Res<Self> {
-        Self::assemble_sheet(b, runs, net, m, false)
+        Self::assemble_sheet(b, runs, net, m, false, false)
     }
-    fn assemble_sheet(b: &Board, runs: &[Run], net: &str, m: &Mesh, circular: bool) -> Res<Self> {
+    fn assemble_sheet(
+        b: &Board,
+        runs: &[Run],
+        net: &str,
+        m: &Mesh,
+        circular: bool,
+        polar: bool,
+    ) -> Res<Self> {
         let r = runs
             .iter()
             .find(|r| r.net == net)
@@ -154,7 +170,7 @@ impl Net {
                 g.link(
                     x,
                     y,
-                    resistance(v, span(b, l, l + 1)),
+                    resistance(v, center_span(b, l, l + 1)),
                     Kind::Barrel,
                     vec![m.cell(x), m.cell(y)],
                 );
@@ -177,7 +193,11 @@ impl Net {
         let mut sheets = vec![];
         for l in b.planes_for(net) {
             if m.refine > 1 {
-                adaptive::assemble(&mut g, b, runs, r, m, l, circular)?;
+                if polar {
+                    polar::assemble(&mut g, b, runs, r, m, l)?;
+                } else {
+                    adaptive::assemble(&mut g, b, runs, r, m, l, circular)?;
+                }
                 sheets.push(g.plane.take().ok_or("E_RAIL missing sheet summary")?);
                 require(g.mesh_nodes <= 360000, "rail adaptive node budget")?;
                 continue;
@@ -421,12 +441,29 @@ pub(in crate::hdi) fn audit_with_ports(
     use super::sheet::refined::{Plan, build};
     let c: Case = parse(&q["conditions"])?;
     require(
+        !c.wall_anchor || c.face_copper,
+        "wall_anchor requires face_copper",
+    )?;
+    require(
+        !c.face_copper
+            || (q["op"] == "rail_audit" && c.heat_model == HeatModel::Refined && ports.is_none()),
+        "face_copper requires refined rail_audit",
+    )?;
+    require(
         c.flux_parents == 0
             || (c.flux_parents <= 300_000
                 && c.heat_model == HeatModel::Refined
                 && ports.is_none()
                 && q["op"] == "rail_audit"),
         "flux_parents requires refined rail_audit, max 300000",
+    )?;
+    require(
+        if c.channel_parents > 0 {
+            c.channel_parents <= 300_000 && c.wall_anchor && c.flux_parents == 0
+        } else {
+            !c.rebuild_channels
+        },
+        "channel_parents 1..300000 requires wall_anchor, excludes flux_parents; rebuild requires a channel budget",
     )?;
     let h = c.pitch_um;
     let max = c.max_iterations.unwrap_or(15);
@@ -530,7 +567,14 @@ pub(in crate::hdi) fn audit_with_ports(
             &c.watts,
             c.h_w_m2k,
             c.ambient_c,
-            Plan { matrices, extra },
+            Plan {
+                matrices,
+                extra,
+                face_copper: c.face_copper,
+                wall_anchor: c.wall_anchor,
+                channel_parents: c.channel_parents,
+                channel_detail: detail,
+            },
         )?;
         Ok((op, Some(map)))
     };
@@ -655,7 +699,24 @@ pub(in crate::hdi) fn audit_with_ports(
                 out["conductors"] = json!(step.reports);
                 out["thermal"] = stats;
             }
-            if c.flux_parents == 0 {
+            let channel = c.channel_parents > 0;
+            if !channel && c.flux_parents == 0 {
+                return Ok(out);
+            }
+            let key = if channel {
+                "channel_refinement"
+            } else {
+                "flux_refinement"
+            };
+            let refined = contact.as_ref().ok_or("E_REFINED no pilot grid")?;
+            if channel && !c.rebuild_channels {
+                let (_, mut info) = refined
+                    .channels
+                    .clone()
+                    .ok_or("E_REFINED missing channel report")?;
+                info["applied"] = json!(false);
+                info["mode"] = json!("diagnostic");
+                out[key] = info;
                 return Ok(out);
             }
             if let Some(mut info) = before.take() {
@@ -663,15 +724,36 @@ pub(in crate::hdi) fn audit_with_ports(
                     .as_f64()
                     .ok_or("E_REFINED pilot peak")?;
                 info["delta_k"] = json!(max_rise - initial);
-                out["flux_refinement"] = info;
+                if channel {
+                    let (_, post) = refined
+                        .channels
+                        .clone()
+                        .ok_or("E_REFINED missing channel post check")?;
+                    info["after"] = post;
+                }
+                out[key] = info;
                 return Ok(out);
             }
             if !converged || divergent {
-                out["flux_refinement"] = json!({"applied":false,"requested":c.flux_parents,"reason":"pilot did not converge within thermal domain"});
+                out[key] = json!({"applied":false,"requested":c.flux_parents+c.channel_parents,"reason":"pilot did not converge within thermal domain"});
+                if channel {
+                    out[key]["pilot"] = refined
+                        .channels
+                        .as_ref()
+                        .ok_or("E_REFINED missing diagnostics")?
+                        .1
+                        .clone();
+                }
                 return Ok(out);
             }
-            let refined = contact.as_ref().ok_or("E_REFINED no pilot grid")?;
-            let (ids, mut info) = refined.select(&cache, c.flux_parents, detail)?;
+            let (ids, mut info) = if channel {
+                refined
+                    .channels
+                    .clone()
+                    .ok_or("E_REFINED missing channel pilot")?
+            } else {
+                refined.select(&cache, c.flux_parents, detail)?
+            };
             // Keep baseline evidence independently, never borrow its
             // pass state for the new grid or vice versa.
             info["baseline"] = json!({
@@ -684,8 +766,12 @@ pub(in crate::hdi) fn audit_with_ports(
             });
             info["applied"] = json!(!ids.is_empty());
             if ids.is_empty() {
-                info["reason"] = json!("no eligible heat flux or insufficient node budget");
-                out["flux_refinement"] = info;
+                info["reason"] = if channel {
+                    json!("no eligible single-tile channel or insufficient node budget")
+                } else {
+                    json!("no eligible heat flux or insufficient node budget")
+                };
+                out[key] = info;
                 out["status"] = json!("refinement_unavailable");
                 out["ok"] = json!(false);
                 return Ok(out);

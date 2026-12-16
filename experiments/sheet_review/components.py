@@ -33,7 +33,7 @@ def model(src, net):
             if layer == len(b["copper"]):
                 break
             first, second = b["copper"][layer - 1 : layer + 1]
-            depth = b["dielectric"][layer - 1] + first + int((second - first) / 2)
+            depth = b["dielectric"][layer - 1] + (first + second) / 2
             area = pi * (v["tool"] ** 2 - v["finished"] ** 2) / 4
             arcs.append(((layer, x, y), (layer + 1, x, y), depth / area))
     default = b["rules"]["width_um"].get(net, b["line"])

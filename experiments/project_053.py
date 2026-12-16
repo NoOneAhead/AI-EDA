@@ -306,5 +306,6 @@ if __name__ == "__main__":
     p.add_argument("--exe", type=Path, default=EXE)
     p.add_argument("--project", type=int, required=True)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--generation", type=int, choices=range(53, 60), default=53)
     args = p.parse_args()
-    project(args.project, args.exe.resolve(), args.out)
+    project(args.project, args.exe.resolve(), args.out, generation=args.generation)

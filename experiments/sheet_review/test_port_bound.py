@@ -52,6 +52,19 @@ class Copper(unittest.TestCase):
         self.assertLess((42 * p.UNIT) ** 2, b * b * 2)
         self.assertEqual(b - a, 1)
 
+    def test_mixed_copper_centers(self):
+        from fractions import Fraction
+
+        # 93 um dielectric between 35 and 18 um copper. Reversing the stack
+        # cannot change resistance. Doubling all dimensions doubles G.
+        a, b = p.barrel(390, 350, 93 + Fraction(35 + 18, 2))
+        c, d = p.barrel(780, 700, 239)
+        self.assertTrue(2 * a <= c <= d <= 2 * b)
+        self.assertLess(p.barrel(390, 350, 120)[1], a)
+        self.assertLess(b, p.barrel(390, 350, 119)[0])
+        with self.assertRaises(ValueError):
+            p.barrel(390, 350, Fraction(479, 4))
+
     def test_barrel(self):
         # Independent decimal truncation of pi only in this test.
         low = F("3.14159265358979323846264338327950288419716939937510")

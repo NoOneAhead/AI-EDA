@@ -348,7 +348,7 @@ def audit(root, manifest, *, generation=53):
     cold, exe, q, pkg, idx, key, revision, d, src, stats = prepare(
         root, manifest, proof
     )
-    need(generation in (53, 54, 55, 56, 57, 58), "unsupported hardware generation")
+    need(generation in (53, 54, 55, 56, 57, 58, 59), "unsupported hardware generation")
     prior = generation - 1
     previous = read(f"output/v0.{prior}.0/project{prior}/contract.json")
     baseline = read("output/v0.52.0/project52/cold/cold.json")
@@ -544,6 +544,8 @@ def audit(root, manifest, *, generation=53):
         extra["diagnostics"] = evidence
         conditions = evidence["conditional"]
         thermal_proof["local_refinement"] = conditions["mesh"]
+        if generation >= 59:
+            thermal_proof["channels"] = conditions["channels"]
         if generation >= 57:
             thermal_proof["heat_transport"] = conditions["transport"]
         need(
@@ -655,6 +657,7 @@ def audit(root, manifest, *, generation=53):
         "A bounded demand needs the application load and peripheral currents",
         upper_ma=upper,
         unknown=load_gaps,
+        **({"ground_budget": conditions["ground_budget"]} if generation >= 59 else {}),
         **({"probe_profile": conditions["probe"]} if generation >= 57 else {}),
         **({"leakage": conditions["leakage"]} if conditions else {}),
     )
@@ -690,12 +693,25 @@ def audit(root, manifest, *, generation=53):
         and (generation < 55 or not x["conflicts"])
         for x in samples
     )
+    resolved = {}
+    matrix_ok = loads["mesh_convergence_established"]
+    if generation >= 59:
+        resolved = conditions["resolution"]
+        matrix_ok = resolved["covered"] and resolved["chosen"] is not None
+        # A numerical refinement cannot erase an operating conflict or a
+        # failure of the original model. Retain every independent sample.
+        corner = corner and all(
+            row.get("graph_minimum_signed_uv", row["minimum_signed_uv"]) >= 0
+            and not row["conflicts"]
+            and not (set(row["pending"]) - cleared)
+            for row in resolved["screens"]
+        )
     gate(
         "M04",
         corner
         and checks["full_rating_accuracy"] is True
         and loads["regulator_output_accuracy_verified"]
-        and loads["mesh_convergence_established"],
+        and matrix_ok,
         bad_dc
         or operating["m04_negative"]
         or not all(
@@ -710,6 +726,7 @@ def audit(root, manifest, *, generation=53):
         ),
         "VDDA ordering and total rail delivery. Independent current partitions are bounds, not measured die demand.",
         grids=samples,
+        **({"resolution": resolved} if resolved else {}),
         declared=operating,
         declared_rejections=negative,
         classification_controls=positive,
@@ -829,6 +846,7 @@ def audit(root, manifest, *, generation=53):
         frequency_margin_hz=speed,
         rise_margin_ns=rise,
         external=port["status"],
+        **({"release": conditions["release"]} if generation >= 59 else {}),
         service=service,
         model_interval_hz=tree["an4235_hz"],
         missing=signal["unverified"],
