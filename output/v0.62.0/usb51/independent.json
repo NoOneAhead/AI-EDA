@@ -1,0 +1,700 @@
+{
+  "assembly": {
+    "ep_perimeter_stencil": "1:1",
+    "nominal_aperture_area_mm2": 5.76,
+    "real_paste_transfer": null,
+    "required_stencil_um": 125,
+    "unmodeled_chamfer_um": 350,
+    "verified_stencil_um": null,
+    "windows": 4
+  },
+  "base_key": "db25329ccdf4a35a41b16cd1a4e06266bf5b9642e58a328d9817ea11db199ae8",
+  "board": "8902613e5e532bba7f3638523a8ce3bcbead2f5bc4d26c39c657ecea6c25a60b",
+  "boundaries": [
+    "Legacy static and package checks cover planar artwork only. EP barrels, process metadata and original files separately checked.",
+    "No manufacturer-specified VIP array, process offer or detailed stack certificate.",
+    "No thermal solve, physical prototype, host-current guarantee or dynamic USB compliance in this check.",
+    "Original mask, chamfer and power conditions remain unresolved."
+  ],
+  "census": {
+    "fixed_leads": 0,
+    "fixed_thermal_vias": 9,
+    "key": "8902613e5e532bba7f3638523a8ce3bcbead2f5bc4d26c39c657ecea6c25a60b",
+    "manifest_sha256": "2f8baac42b9a0bee7ec0e56b29619984d55cec289d450a48ef8dc455a3d546d5",
+    "mechanical_and_laser": {
+      "filled_capped": 9,
+      "tented_both_sides": 42
+    },
+    "per_row": true,
+    "process_sha256": "f3adc98e50c9bbe8cd10f121d9f14dd89969576bb20eba1d587389e77a4886ba",
+    "rejections": {
+      "lost_sequence": "SEQUENCE",
+      "mask_tented_both_sides": "TENT_BREACH",
+      "missing_hole": "EXCELLON",
+      "tent_everything": "FINISH_CONFLICT",
+      "wrong_component": "TERMINAL",
+      "wrong_filled_capped": "HOLE_FINISH",
+      "wrong_tented_both_sides": "HOLE_FINISH"
+    },
+    "release": false,
+    "scope": "Agreement among land metadata, Excellon drill identities and process declarations. Excellon itself cannot establish fill or plating quality.",
+    "surface": {
+      "lead_open_both_faces": 0,
+      "min_bore_to_mask_opening_um": 230.0,
+      "ordinary_tents": 42
+    },
+    "unplated": 0,
+    "verified_factory_finish": false
+  },
+  "finish": {
+    "actual_cap_planarity": null,
+    "apertures_touching_tool": 8,
+    "covered_centres": 4,
+    "fixed_vips": 9,
+    "global_finish": "consistent",
+    "hole_locations": [
+      {
+        "at": [
+          23000,
+          16000
+        ],
+        "bore_edge_to_stencil_um": -150.0,
+        "centre_inside_paste": true,
+        "diameter_um": 600,
+        "finished_um": 300,
+        "land_clearance_to_edge_um": 375.0,
+        "tool_edge_to_stencil_um": -170.0,
+        "tool_um": 340
+      },
+      {
+        "at": [
+          22000,
+          16000
+        ],
+        "bore_edge_to_stencil_um": 0.0,
+        "centre_inside_paste": false,
+        "diameter_um": 600,
+        "finished_um": 300,
+        "land_clearance_to_edge_um": 375.0,
+        "tool_edge_to_stencil_um": -20.0,
+        "tool_um": 340
+      },
+      {
+        "at": [
+          21000,
+          16000
+        ],
+        "bore_edge_to_stencil_um": -150.0,
+        "centre_inside_paste": true,
+        "diameter_um": 600,
+        "finished_um": 300,
+        "land_clearance_to_edge_um": 375.0,
+        "tool_edge_to_stencil_um": -170.0,
+        "tool_um": 340
+      },
+      {
+        "at": [
+          23000,
+          17000
+        ],
+        "bore_edge_to_stencil_um": 0.0,
+        "centre_inside_paste": false,
+        "diameter_um": 600,
+        "finished_um": 300,
+        "land_clearance_to_edge_um": 375.0,
+        "tool_edge_to_stencil_um": -20.0,
+        "tool_um": 340
+      },
+      {
+        "at": [
+          22000,
+          17000
+        ],
+        "bore_edge_to_stencil_um": 62.132034355964265,
+        "centre_inside_paste": false,
+        "diameter_um": 600,
+        "finished_um": 300,
+        "land_clearance_to_edge_um": 1375.0,
+        "tool_edge_to_stencil_um": 42.132034355964265,
+        "tool_um": 340
+      },
+      {
+        "at": [
+          21000,
+          17000
+        ],
+        "bore_edge_to_stencil_um": 0.0,
+        "centre_inside_paste": false,
+        "diameter_um": 600,
+        "finished_um": 300,
+        "land_clearance_to_edge_um": 375.0,
+        "tool_edge_to_stencil_um": -20.0,
+        "tool_um": 340
+      },
+      {
+        "at": [
+          23000,
+          18000
+        ],
+        "bore_edge_to_stencil_um": -150.0,
+        "centre_inside_paste": true,
+        "diameter_um": 600,
+        "finished_um": 300,
+        "land_clearance_to_edge_um": 375.0,
+        "tool_edge_to_stencil_um": -170.0,
+        "tool_um": 340
+      },
+      {
+        "at": [
+          22000,
+          18000
+        ],
+        "bore_edge_to_stencil_um": 0.0,
+        "centre_inside_paste": false,
+        "diameter_um": 600,
+        "finished_um": 300,
+        "land_clearance_to_edge_um": 375.0,
+        "tool_edge_to_stencil_um": -20.0,
+        "tool_um": 340
+      },
+      {
+        "at": [
+          21000,
+          18000
+        ],
+        "bore_edge_to_stencil_um": -150.0,
+        "centre_inside_paste": true,
+        "diameter_um": 600,
+        "finished_um": 300,
+        "land_clearance_to_edge_um": 375.0,
+        "tool_edge_to_stencil_um": -170.0,
+        "tool_um": 340
+      }
+    ],
+    "material_filled": null,
+    "min_edge_to_ep_um": 375.0,
+    "min_hole_gap_um": 518.7927573052767,
+    "ordinary_mechanical": 42,
+    "supplier_authorized": false
+  },
+  "geometry": {
+    "balls": 0,
+    "files": 13,
+    "holes": 51,
+    "islands": 174,
+    "measured": false,
+    "nets": 15,
+    "pads_and_probes": 82,
+    "qualified": false,
+    "status": "consistent"
+  },
+  "inner": {
+    "closest_l3": [
+      "GND",
+      "line",
+      "DM",
+      "land"
+    ],
+    "copper_um": [
+      35,
+      70,
+      70,
+      35
+    ],
+    "dielectric_um": [
+      77,
+      436,
+      77
+    ],
+    "finished_outer_weight_listed": true,
+    "inner_trace_um": 152,
+    "inner_weight_listed": true,
+    "min_hole_to_foreign_inner_copper_um": 282.0,
+    "nominal_hole_to_inner_menu_ok": true,
+    "nominal_min_l2_um": 152.0,
+    "nominal_min_l3_um": 164.5071692401499,
+    "nominal_multilayer_2oz_menu_min_um": 150,
+    "nominal_trace_space_for_35_or_70_inner": true,
+    "qualified_stack": false,
+    "reference_inner_etch_pair_margin_um": 0.0,
+    "reference_inner_gap_min_um": 150,
+    "scope": "Selected vendor menu, not a stack offer. Etch applies on both edges as an independent sensitivity. No same-net sliver, laminate, cavity, registration or impedance certification."
+  },
+  "input_hashes": {
+    "access": "867a4c2dc2bfbc2dac91e34005444c19a8177f27a7b45f665c4fd3c96aa415bc",
+    "book": "700662124a9e980f72567950d1794c030a1752cb8bbab9ca44cc0e1a82805bad",
+    "design": "5387242a5c326b264be07e2a98f4d355a35b901d88e4f6d898666f669bc50887",
+    "manifest": "2f8baac42b9a0bee7ec0e56b29619984d55cec289d450a48ef8dc455a3d546d5",
+    "policy": "3748d7a67b796769045e3862941c1db8ec484c67ef8849fdd6654831f46d24ca",
+    "process": "f3adc98e50c9bbe8cd10f121d9f14dd89969576bb20eba1d587389e77a4886ba"
+  },
+  "measured": false,
+  "production": false,
+  "qualified": false,
+  "rejections": {
+    "changed_thickness": "BARREL",
+    "eccentric_lattice": "GRID",
+    "edge_break": "CONTAINMENT",
+    "lost_cap": "VIP_FINISH",
+    "lost_fill": "VIP_FINISH",
+    "mask_open": "OPEN_MASK",
+    "missing_drill": "DRILL",
+    "missing_ep": "FLASH",
+    "missing_fixed_hole": "VIP",
+    "missing_ring": "RING",
+    "missing_window": "STENCIL",
+    "signal_via": "VIP_FINISH",
+    "tent_over_thermal_vip": "FINISH_CONFLICT",
+    "tight_antipad": "CLEARANCE",
+    "underplated": "BARREL",
+    "undersize_hole": "BARREL",
+    "undersized_land": "BARREL",
+    "unreported_foil": "GRID"
+  },
+  "retention": "PASS",
+  "schema": "USBVipReview/1",
+  "signal_and_static": {
+    "assembly": {
+      "aperture_fraction_chamfer": 0.5160712285810282,
+      "aperture_fraction_rect": 0.5132546224103364,
+      "chamfer_exact": false,
+      "chamfer_um": 350,
+      "conservative_min_margin_um": -21.0,
+      "conservative_remaining_web_um": 38.0,
+      "conservative_web_margin_um": -42.0,
+      "etch_um": 1,
+      "mask_min_after_shift_um": 39.0,
+      "mask_nominal_clearance_um": 60.0,
+      "mask_registration_um": 20,
+      "nominal_margin_um": 0.0,
+      "nominal_web_margin_um": 0.0,
+      "nominal_web_um": 80.0,
+      "omitted_triangle_um2": 61250.0,
+      "process": "ML23",
+      "scope": "Nominal CAD checked separately from conservative as-built NSMD sensitivity. A common registration shift does not reduce web width. Factory tolerances, finish and paste transfer unknown.",
+      "stack_um": 800,
+      "stencil_actual_um": null,
+      "stencil_corner_nominal_clearance_um": 212.13203435596424,
+      "stencil_required_um": 125,
+      "tvs_examples": {
+        "D1": {
+          "as_built_sensitivity_um": [
+            49.0,
+            91.0
+          ],
+          "example_stencil_um": 125,
+          "ideal_volume_ratio_if_uniform_125um": 1.0,
+          "mask_max_um": 70,
+          "nominal_range_strict_positive_after_shift_um": [
+            22,
+            49
+          ],
+          "nominal_um": [
+            70.0,
+            70.0
+          ],
+          "package": "DCK0003A",
+          "r50_exact": false
+        },
+        "D2": {
+          "as_built_sensitivity_um": [
+            29.0,
+            71.0
+          ],
+          "example_stencil_um": 100,
+          "ideal_volume_ratio_if_uniform_125um": 1.25,
+          "mask_max_um": 50,
+          "nominal_range_strict_positive_after_shift_um": [
+            22,
+            29
+          ],
+          "nominal_um": [
+            50.0,
+            50.0
+          ],
+          "package": "DYA0002A",
+          "r50_exact": false
+        }
+      }
+    },
+    "copper": {
+      "data_plane_projection": {
+        "DM": {
+          "antipad_um": 1420.638946508609,
+          "no_adjacent_ground_um": 2703.5281374238566,
+          "segments_at_edge_um": 0,
+          "total_segment_um": 15419.938018227342
+        },
+        "DP": {
+          "antipad_um": 968.638946508609,
+          "no_adjacent_ground_um": 2703.5281374238566,
+          "segments_at_edge_um": 0,
+          "total_segment_um": 14483.236215887178
+        }
+      },
+      "fold_reference": {
+        "excluded_each_end_um": 540.0,
+        "kind": "local_ground",
+        "layer": 3,
+        "scope": "Union of etched ground traces only. Excludes via lands. Interior between launch exclusions only. No impedance or EMC bound.",
+        "through_stitches_um": [
+          [
+            [
+              22250,
+              4193
+            ]
+          ],
+          [
+            [
+              22250,
+              8862
+            ]
+          ]
+        ],
+        "uncovered_centerline_um": {
+          "DM": 1182.4595795628034,
+          "DP": 1181.7988688081136
+        },
+        "uncovered_interior_um2": 0.0,
+        "uncovered_max_height_um2": 0.0,
+        "verified_interior": true,
+        "verified_length_candidate_um": 1375.0,
+        "width_margin_um": 616
+      },
+      "ground_to_first_plane_um": {
+        "D1.3": 1049.5,
+        "D2.2": 1164.5
+      },
+      "limits": "Level 1 delay sensitivity, independent effective er in [1,max bulk er]. No pad, via, TVS, package, mode conversion, stub load or true return delay. No mesh impedance or protocol proof.",
+      "method": "Level 0 centreline, split at land, line and via centres. Vertical length uses copper midplanes. Inactive stub tree metric assumes a tree.",
+      "orientations": [
+        {
+          "independent_er_skew_ps": 48.193586791082595,
+          "longest_delay_ps": 93.59272869864733,
+          "orientation": "A",
+          "pair": {
+            "dm": {
+              "destination": "U1.5",
+              "inactive": "J1.5",
+              "inactive_branch_tree_um": 3339.617674667702,
+              "source": "J1.7",
+              "spans_to_tvs": 6,
+              "to_tvs_um": 6599.213562373096,
+              "total_um": 13610.320343559642,
+              "tvs": "D1.2",
+              "tvs_on_shortest": true,
+              "tvs_to_destination_um": 7011.106781186548,
+              "vertical_spans": 6,
+              "via_tvs_excess_um": 1.8189894035458565e-12
+            },
+            "dp": {
+              "destination": "U1.4",
+              "inactive": "J1.8",
+              "inactive_branch_tree_um": 2402.915872327537,
+              "source": "J1.6",
+              "spans_to_tvs": 6,
+              "to_tvs_um": 6599.213562373096,
+              "total_um": 13610.320343559642,
+              "tvs": "D1.1",
+              "tvs_on_shortest": true,
+              "tvs_to_destination_um": 7011.106781186548,
+              "vertical_spans": 6,
+              "via_tvs_excess_um": 1.8189894035458565e-12
+            }
+          },
+          "rd_pin": "J1.4",
+          "same_er_skew_ps": 0.0
+        },
+        {
+          "independent_er_skew_ps": 57.61234839136739,
+          "longest_delay_ps": 110.11661995524399,
+          "orientation": "B",
+          "pair": {
+            "dm": {
+              "destination": "U1.5",
+              "inactive": "J1.7",
+              "inactive_branch_tree_um": 1209.5533905932753,
+              "source": "J1.5",
+              "spans_to_tvs": 6,
+              "to_tvs_um": 8729.277846447523,
+              "total_um": 15740.38462763407,
+              "tvs": "D1.2",
+              "tvs_on_shortest": true,
+              "tvs_to_destination_um": 7011.106781186548,
+              "vertical_spans": 6,
+              "via_tvs_excess_um": 0
+            },
+            "dp": {
+              "destination": "U1.4",
+              "inactive": "J1.6",
+              "inactive_branch_tree_um": 0.0,
+              "source": "J1.8",
+              "spans_to_tvs": 6,
+              "to_tvs_um": 9002.129434700633,
+              "total_um": 16013.23621588718,
+              "tvs": "D1.1",
+              "tvs_on_shortest": true,
+              "tvs_to_destination_um": 7011.106781186548,
+              "vertical_spans": 6,
+              "via_tvs_excess_um": 0
+            }
+          },
+          "rd_pin": "J1.10",
+          "same_er_skew_ps": 1.8762912282555018
+        }
+      ],
+      "vbus_tvs_paths": [
+        {
+          "destination": "U1.7",
+          "source": "J1.2",
+          "spans_to_tvs": 6,
+          "to_tvs_um": 13185.0,
+          "total_um": 22759.0,
+          "tvs": "D2.1",
+          "tvs_on_shortest": false,
+          "tvs_to_destination_um": 32534.0,
+          "vertical_spans": 6,
+          "via_tvs_excess_um": 22960.0
+        },
+        {
+          "destination": "U1.7",
+          "source": "J1.11",
+          "spans_to_tvs": 6,
+          "to_tvs_um": 21929.0,
+          "total_um": 14015.0,
+          "tvs": "D2.1",
+          "tvs_on_shortest": false,
+          "tvs_to_destination_um": 32534.0,
+          "vertical_spans": 6,
+          "via_tvs_excess_um": 40448.0
+        }
+      ]
+    },
+    "deck": {
+      "board_um": 800,
+      "components": 18,
+      "contract": {
+        "bridge": "U1",
+        "connector": "J1",
+        "data_esd": "D1",
+        "dm": "DM",
+        "dp": "DP",
+        "ground": "GND",
+        "interface": "usb_uart_28",
+        "uart": "J2",
+        "vbus": "VBUS",
+        "vbus_esd": "D2",
+        "vdd": "VDD"
+      },
+      "edge_um": [
+        22250,
+        0
+      ],
+      "envelopes": [
+        {
+          "corner_um": 350,
+          "model": "rectangle_envelope",
+          "ref": "U1"
+        }
+      ],
+      "issues": [],
+      "mask_web_min_um": 80.0,
+      "mask_web_worst": "U1",
+      "nc": 17,
+      "nets": 15,
+      "pins": 79,
+      "qualified": false
+    },
+    "electrical": {
+      "ambient_c": [
+        0,
+        45
+      ],
+      "body_screen_c": [
+        0,
+        75
+      ],
+      "current": {
+        "active_typ_with_usb_pullup_ma": 9.700000000000001,
+        "baud": 115200,
+        "bound_ma": null,
+        "budget_ma": 90,
+        "conditional": {
+          "divider_upper_arm_ma": 0.2412831797979522,
+          "forced_external_pullups_ma": 3.964387865316658,
+          "note": "Stress allocation. Forced pull-ups and driven TX are not a simultaneous operating point. Rd sinks host CC current, not VBUS.",
+          "remainder_for_chip_and_unbounded_loads_ma": 80.81432895488538,
+          "uart_source_trial_ma": 4.75,
+          "usb_pullup_max_ma": 0.23,
+          "vbus_input_power_ceiling_if_compliant_w": 0.4725
+        },
+        "passes": null,
+        "suspended_regulation_unverified": true,
+        "suspended_typ_with_usb_pullup_ma": 0.395,
+        "unknown": [
+          "chip maximum",
+          "TVS leakage at VBUS maximum",
+          "capacitor leakage and inrush",
+          "UART peer and GPIO state"
+        ]
+      },
+      "esd": {
+        "data_abs_range_v": [
+          3.4,
+          3.9
+        ],
+        "data_clamp_1a_tlp_v": 9.7,
+        "data_headroom_v": 1.9,
+        "data_pf_at_2v5_1mhz_max": 1.9,
+        "direct_tvs": [
+          "DP",
+          "DM",
+          "VBUS"
+        ],
+        "leak_vbus_5v25_max_na": null,
+        "leak_vbus_5v_max_na": 100,
+        "note": "Device clamps under different waveforms do not bound the stress at IC pins. Absolute DC maxima are not transient damage limits.",
+        "system_immunity": null,
+        "vbus_clamp_1a_8_20us_max_v": 10,
+        "vbus_headroom_v": 0.25,
+        "vregin_abs_v": 5.8,
+        "without_discrete_tvs": [
+          "CC1",
+          "CC2",
+          "TXD",
+          "RXD"
+        ]
+      },
+      "max_delta_k": 55,
+      "rails": {
+        "drop_budget_v": 0.1575,
+        "regulator_headroom_v": [
+          0.4925000000000006,
+          0.0
+        ],
+        "source_v": [
+          4.75,
+          5.25
+        ],
+        "total_regulator_test_ma": [
+          1.0,
+          100.0
+        ],
+        "vdd_v": [
+          3.1,
+          3.6
+        ],
+        "vregin_guarded_v": [
+          4.5925,
+          5.25
+        ]
+      },
+      "resistor_reference_bracket_c": [
+        20,
+        25
+      ],
+      "resistors": {
+        "1000": {
+          "derated_w": 0.11764705882352941,
+          "high_ohm": 1015.5550000000001,
+          "low_ohm": 984.5550000000001,
+          "max_at_vbus_w": 0.027994880936057405
+        },
+        "22100": {
+          "derated_w": 0.11764705882352941,
+          "high_ohm": 22443.7655,
+          "low_ohm": 21758.665500000003,
+          "max_at_vbus_w": 0.001266736693939249
+        },
+        "47500": {
+          "derated_w": 0.11764705882352941,
+          "high_ohm": 48238.8625,
+          "low_ohm": 46766.3625,
+          "max_at_vbus_w": 0.0005893659144433138
+        },
+        "5100": {
+          "derated_w": 0.11764705882352941,
+          "high_ohm": 5179.3305,
+          "low_ohm": 5021.230500000001,
+          "max_at_vbus_w": 0.005489192340403412
+        }
+      },
+      "scope": "steady-state load-line and conditional current allocation only. Temp coefficient excludes aging, film self-heating and surge.",
+      "sense": {
+        "below_vio_margin_v": 0.08654168622095611,
+        "excess_at_vih_ua": 5.706445729493085,
+        "min_bus_detect_v": 4.464425870208781,
+        "off_note": "Fig 2.5 acknowledges unloaded VIO+2.5 excess at startup with divider current limiting. No transient clamp guarantee.",
+        "off_unloaded_excess_v": 1.1180424560850204,
+        "powered_abs_min_v": 5.6,
+        "unloaded_max_v": 3.6180424560850204,
+        "upper_arm_short_ua": 241.2831797979522,
+        "vih_max_v": 3.0
+      },
+      "tcr_ppm_per_k": 100,
+      "uart": {
+        "live_peer_3v3_while_off_excess_v": 0.7999999999999998,
+        "peer": null,
+        "rx_vih_max_v": 3.0,
+        "rx_vil_max_v": 0.6,
+        "scope": "3.3 V label alone cannot guarantee external peer thresholds, common ground, startup or hot-plug.",
+        "tx_test_sink_ma": 6.5,
+        "tx_test_source_ma": 4.75,
+        "tx_voh_min_v": 2.4000000000000004,
+        "tx_vol_max_v": 0.6,
+        "unpowered_rx_abs_v": 2.5,
+        "vio_v": [
+          3.1,
+          3.6
+        ]
+      }
+    },
+    "evidence": {
+      "bridge": "Silicon Labs CP2102N Rev 1.5, Fig 2.5, Tables 3.1/2/6/7/8/10, 5.1, 6.2 and notes",
+      "cc": "ST AN5225 p.10, independent Rd, power sink without PD",
+      "connector": "BBJconn 0482-1 A0, PCB layout and 0.8 mm stack, paired contacts",
+      "data_tvs": "TI TPD2E2U06 Table 6.5. TLP 10 ns rise and 100 ns width. C at 2.5 V / 1 MHz.",
+      "resistor": "Vishay D/CRCW e3 Doc 20035 pp.2-3. F +/-1%, K +/-100 ppm/K.",
+      "vbus_tvs": "TI TPD1E10B06 electrical characteristics, +1 A 8/20 us. Leakage tested at 5 V only."
+    },
+    "hardware": false,
+    "qualified": false,
+    "schema": "USBScreen/1",
+    "scope": "Offline, single full-speed bus-powered bridge, no PD",
+    "sources": {
+      "bridge": "https://www.silabs.com/documents/public/data-sheets/cp2102n-datasheet.pdf",
+      "cc": "https://www.st.com/resource/en/application_note/an5225-introduction-to-usb-typec-power-delivery-for-stm32-mcus-and-mpus-stmicroelectronics.pdf#page=10",
+      "connector": "https://www.bbjconn.com/upfile/20260326/202603261856544566.pdf",
+      "data_esd": "https://www.ti.com/lit/ds/symlink/tpd2e2u06.pdf",
+      "divider": "https://www.silabs.com/documents/public/schematic-files/CP2102N-EB-SCH.pdf#page=1",
+      "resistor": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "uart": "https://www.samtec.com/products/tsm-103-01-l-sv",
+      "vbus_esd": "https://www.ti.com/lit/ds/symlink/tpd1e10b06.pdf"
+    }
+  },
+  "sources": {
+    "land": "https://www.silabs.com/documents/public/data-sheets/cp2102n-datasheet.pdf#page=35",
+    "policy": {
+      "as_of": "2026-12-14",
+      "qualified": false,
+      "revision": "internal 23.1",
+      "scope": "Fixed endpoint review. Reuses conservative ML limits, no vendor signoff.",
+      "sources": [
+        [
+          "https://www.raypcb.com/hdi-pcb-capability/",
+          "HDI, 3 mil, laser 100/250, mechanical 10:1 reference"
+        ],
+        [
+          "https://www.chinahdipcb.com/capabilities/hdi-pcb-capabilities/",
+          "filled capped VIP reference"
+        ],
+        [
+          "https://jlcpcb.com/capabilities/Capabilities",
+          "ordinary BGA reference only, not HDI eligibility"
+        ]
+      ]
+    },
+    "reference_menu": "https://jlcpcb.com/capabilities/Capabilities"
+  },
+  "status": "HOLD"
+}

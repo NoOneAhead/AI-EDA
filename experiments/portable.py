@@ -12,19 +12,21 @@ import tomllib
 from pack_021 import ROOT, archive, sha
 
 
-def smoke_peers(folder, run, project):
+def smoke_peers(folder, run, project, generation):
     """Cold default CLI replay in the unpacked kit, checked against the audited archives."""
     from cold_052 import request
     from peer_origin_061 import inventory, semantic_signature
+    from peer_061 import verify_schedule
+    from wire_guard_060 import integer, parse, same
 
     def read(file):
-        return json.loads(file.read_bytes())
+        return parse(file.read_bytes())
 
     public=read(folder/"examples/acceptance/public.json")
     batch = read(project.parent / "current_public.json")
     peers = batch["peer_sha256"]
     assert peers and batch["engine"] == sha((folder / "dist/aieda.exe").read_bytes())
-    assert set(peers) == {p.name for p in (project / "peers").iterdir() if p.is_dir()}
+    verify_schedule(project, generation, peers)
     for key, digest in peers.items():
         n = int(key)
         q=request(n,public)
@@ -34,20 +36,30 @@ def smoke_peers(folder, run, project):
         base=project/"peers"/str(n)
         assert sha((base/"contract.json").read_bytes())==digest
         expected=read(base/"contract.json")
+        assert expected["project"] == n
         assert sha((folder/"dist/aieda.exe").read_bytes())==expected["engine"]
         if expected.get("failure"):
             assert not expected.get("revision")
             continue
         dest=folder/f"ordinary-{n}"
-        reply=json.loads(run("hdi",json.dumps(q),"--out",dest.name,timeout=q["common"]["budget"]["time_s"]))
+        timeout=q["common"]["budget"]["time_s"]
+        reply=parse(run("hdi",json.dumps(q),"--out",dest.name,timeout=timeout))
         index=read(dest/"receipt.json")
         archived=read(base/"compact/stdout.json")
-        assert reply["written"] and "receipt" not in reply and reply["evidence"]["index"]=="receipt.json"
-        assert all(reply.get(k)==archived.get(k) for k in ("risk","status","ok","revision","board","holds"))
-        assert not any(reply[k] for k in ("qualified","measured","production"))
+        # Compare the entire ordinary reply, including absent fields and JSON
+        # types. Each run owns its clock and its own verified receipt bytes.
+        assert integer(reply["elapsed_us"]) and reply["elapsed_us"] <= timeout * 1_000_000
+        assert integer(archived["elapsed_us"])
+        assert sha((dest/"receipt.json").read_bytes())==reply["receipt_sha256"]
+        assert sha((base/"compact/package/receipt.json").read_bytes())==archived["receipt_sha256"]
+        assert same(reply, dict(archived, elapsed_us=reply["elapsed_us"], receipt_sha256=reply["receipt_sha256"]))
+        assert reply["written"] is True and "receipt" not in reply and reply["evidence"]["index"]=="receipt.json"
+        assert all(reply[k] is False for k in ("qualified","measured","production"))
+        hold=index.get("engineering_hold")
+        assert reply["sheet_held"] is index["projection"]["held"] is (hold is not None)
+        assert reply["ok"] is (hold is None) and same(reply.get("engineering_hold"), hold)
         assert index["revision"]==reply["revision"]==expected["revision"]
         assert index["board"]==reply["board"]==expected["board"]
-        assert sha((dest/"receipt.json").read_bytes())==reply["receipt_sha256"]
         assert semantic_signature(read(dest/"source.json"),index)==read(base/"origin.json")["semantic"]
         assert inventory(dest)==index["entries"]
 
@@ -235,7 +247,7 @@ def smoke(folder, version):
     assert capture["engine"]=="mixed_capture" and capture["connected"]==capture["nets"]==29
     assert capture["ok"] and capture["port"]["timing"]=="conditional" and not capture["qualified"]
     if release >= (0,61,0):
-        smoke_peers(folder,run,ROOT/"output"/("v"+version)/f"project{release[1]}")
+        smoke_peers(folder,run,ROOT/"output"/("v"+version)/f"project{release[1]}",release[1])
     example = "examples/acceptance/hardware-project.json"
     budget = json.loads((folder / example).read_bytes())["common"]["budget"]
     assert 0 < budget["time_s"] <= 1800 and budget["manual_edits"] == 0

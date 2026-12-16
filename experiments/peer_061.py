@@ -12,7 +12,30 @@ from public_matrix_052 import replace_one, PUBLIC, TERMS
 from contract_051 import UNSUPPORTED
 
 # Only scheduling knows the public IDs. The solver only sees the original brief.
-REGISTERED = (1,)
+REGISTERED = {61: (1,), 62: (1, 6)}
+
+
+def registered(generation):
+    """Select a frozen schedule before inspecting any artifacts."""
+    need(type(generation) is int and generation > 0, "missing release generation")
+    since = max((n for n in REGISTERED if n <= generation), default=None)
+    return REGISTERED.get(since, ())
+
+
+def verify_schedule(project, generation, hashes):
+    """A missing folder and a missing digest must not remove the same run."""
+    expected = {str(n) for n in registered(generation)}
+    folder = project / "peers"
+    present = {p.name for p in folder.iterdir() if p.is_dir()} if folder.exists() else set()
+    valid = hashes is None
+    if expected:
+        valid = (
+            isinstance(hashes, dict)
+            and set(hashes) == expected
+            and all(isinstance(v, str) and len(v) == 64 for v in hashes.values())
+        )
+    need(present == expected and valid, "missing or unregistered peer runs")
+    return expected
 
 
 def operating_row(missing, pressure, margins=None):
@@ -300,6 +323,8 @@ def assess(directory, project, engine, *, exe=None, root=Path(".")):
     family = report["family"]
     if family == "analog_capture":
         from capture_erc_061 import audit
+    elif family == "can485_design":
+        from interface_erc_062 import audit, transfer, record_transfer
     else:
         raise ValueError("missing family auditor")
     files = {}
@@ -318,17 +343,31 @@ def assess(directory, project, engine, *, exe=None, root=Path(".")):
         all(binding[k] == report[k] for k in ("board", "revision", "receipt")),
         "mixed ERC",
     )
-    from capture_heat import review as heat_review
+    if family == "can485_design":
+        data = transfer(
+            d,
+            read(pkg / "source.json"),
+            elec,
+            receipt,
+            engine,
+            directory / "transfer.json",
+            exe,
+        )
+        bind("transfer", data)
+        elec = record_transfer(elec, data)
+        need(elec["transfer_sha256"] == files["transfer"], "stale pressure binding")
+    else:
+        from capture_heat import review as heat_review
 
-    heat = heat_review(
-        pkg,
-        exe,
-        electrical=elec,
-        folder=directory / "capture_heat",
-        engine=engine,
-        root=root,
-    )
-    bind("thermal", heat)
+        heat = heat_review(
+            pkg,
+            exe,
+            electrical=elec,
+            folder=directory / "capture_heat",
+            engine=engine,
+            root=root,
+        )
+        bind("thermal", heat)
     bind("electrical", elec)
     fab = factory.audit(pkg, mutate=True, root=root)
     identity = fab["identity"]
@@ -594,41 +633,51 @@ def capture_project(exe, folder, q):
     )
 
 
-def generate(folder, exe):
-    for n in REGISTERED:
+def generate_peer(p, n, exe):
+    """Run the same cold pair, audits and controls in isolation or in a release."""
+    cold_052.run(n, exe, p / "cold")
+    proof = assess(p, n, sha(exe), exe=exe)
+    if (
+        not proof.get("failure")
+        and proof["connected"] == PASS
+        and proof["structural"] == PASS
+    ):
+        from peer_controls_061 import controls, reopen_controls
+        from test_general_fab_061 import run as challenge
+
+        tests = controls(p)
+        tests["reopen"] = reopen_controls(p / "cold/initial/package", exe)
+        audit = challenge(
+            p / "cold/initial/package", Path("."), read(p / "manufacturing.json")
+        )
+        save(p / "negative.json", dict(tests, factory=audit["additional_controls"]))
+
+
+def measure_project(p, exe):
+    req = read(p / "cold/initial/input.json")
+    req.pop("detail")
+    cold_052.cold(exe, req, p / "compact")
+    if all(r["written"] for r in read(p / "cold/cold.json")["runs"]):
+        from peer_controls_061 import project_control
+
+        compact = p / "compact"
+        capture_project(exe, compact, req)
+        save(compact / "controls.json", project_control(compact, req, sha(exe)))
+
+
+def generate(folder, exe, *, generation):
+    schedule = registered(generation)
+    for n in schedule:
         p = folder / "peers" / str(n)
-        cold_052.run(n, exe, p / "cold")
-        proof = assess(p, n, sha(exe), exe=exe)
-        if (
-            not proof.get("failure")
-            and proof["connected"] == PASS
-            and proof["structural"] == PASS
-        ):
-            from peer_controls_061 import controls, reopen_controls
-            from test_general_fab_061 import run as challenge
-
-            tests = controls(p)
-            tests["reopen"] = reopen_controls(p / "cold/initial/package", exe)
-            audit = challenge(
-                p / "cold/initial/package", Path("."), read(p / "manufacturing.json")
-            )
-            save(p / "negative.json", dict(tests, factory=audit["additional_controls"]))
-    for p in [folder, *(folder / "peers" / str(n) for n in REGISTERED)]:
-        req = read(p / "cold/initial/input.json")
-        req.pop("detail")
-        cold_052.cold(exe, req, p / "compact")
-        if all(r["written"] for r in read(p / "cold/cold.json")["runs"]):
-            from peer_controls_061 import project_control
-
-            folder = p / "compact"
-            capture_project(exe, folder, req)
-            save(folder / "controls.json", project_control(folder, req, sha(exe)))
+        generate_peer(p, n, exe)
+    for p in [folder, *(folder / "peers" / str(n) for n in schedule)]:
+        measure_project(p, exe)
 
 
-def replay(folder, public):
+def replay(folder, public, *, generation):
     base = public["results"]
     peers = {}
-    for n in REGISTERED:
+    for n in registered(generation):
         p = folder / "peers" / str(n)
         proof = assess(p, n, public["engine"])
         peers[str(n)] = sha(p / "contract.json")
@@ -642,6 +691,7 @@ def replay(folder, public):
             read(p / "cold/initial/package/receipt.json"),
             public["engine"],
         )
+    verify_schedule(folder, generation, peers)
     counts = Counter(v["status"] for v in base.values())
     return dict(
         public,

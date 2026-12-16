@@ -153,7 +153,7 @@ def report(root, project, engine, *, generation=None):
         def audit(folder, inputs):
             return contract_053.audit(folder, inputs, generation=generation)
 
-    _, public = _replay(root, project, engine, audit, legacy=generation == 52, peers=generation>=61)
+    _, public = _replay(root, project, engine, audit, legacy=generation == 52, generation=generation)
     return public
 
 
@@ -195,7 +195,7 @@ def bind(project, live, proof, receipt, *, legacy=False):
         )
 
 
-def _replay(root, project, engine, checker, *, legacy, peers=False):
+def _replay(root, project, engine, checker, *, legacy, generation):
     """Compute once with the release checker. Never take a caller-supplied grade."""
     live = checker(project, read(project / "inputs.json"))
     base = original(root, engine)
@@ -247,7 +247,7 @@ def _replay(root, project, engine, checker, *, legacy, peers=False):
         hardware=None,
         certification=None,
     )
-    if peers:
+    if generation >= 61:
         import peer_061
-        public=peer_061.replay(project,public)
+        public = peer_061.replay(project, public, generation=generation)
     return live,public

@@ -214,6 +214,7 @@ def project_costs(paths, checked):
         job = request(int(key), read(PUBLIC))
         job.pop("detail")
         cold = checked(directory / "cold/cold.json")
+        need(str(cold["project"]) == key and len(cold["runs"]) == 2, "mixed project cost")
         folder = directory / "compact"
         use = checked(folder / "cost.json")
         from wire_guard_060 import project_cost
@@ -435,7 +436,7 @@ def peer_detail(directory, key, checked, current, verify_file):
     )
 
 
-def assess(project, index):
+def assess(project, index, *, generation=None):
     """Consume the same sealed public row and package that the release gate audited."""
     root = project.parent
 
@@ -449,6 +450,11 @@ def assess(project, index):
         return read(path)
 
     manifest()  # Public commitments only. No access to the private inputs.
+    # Offline archives have no global version field. Select their own indexed
+    # project, never today's schedule or a subset of surviving peer folders.
+    if generation is None:
+        generation = int(project.name.removeprefix("project"))
+    need(project.name == f"project{generation}", "release project mismatch")
     public = checked(root / "current_public.json")
     matrix = checked(root / "briefs/matrix.json", public["legacy_sha256"])
     rows = public["results"]
@@ -539,16 +545,14 @@ def assess(project, index):
     )
     usage = {}
     assessed = {key: detail}
-    if "peer_sha256" in public or (project / "peers").exists():
-        from peer_061 import REGISTERED
+    from peer_061 import verify_schedule
 
-        keys = {str(n) for n in REGISTERED}
+    keys = verify_schedule(project, generation, public.get("peer_sha256"))
+    if keys:
+        need(key not in keys and keys <= set(rows), "overlapping or foreign runs")
+
         usage = project_costs(
             {key: project} | {i: project / "peers" / i for i in sorted(keys)}, checked
-        )
-        need(
-            set(public["peer_sha256"]) == keys and key not in keys,
-            "missing registered runs",
         )
         for peer in sorted(keys):
             assessed[peer] = peer_detail(

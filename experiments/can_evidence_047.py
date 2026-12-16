@@ -592,7 +592,15 @@ def thermal_case(e, mode, eta, request, common):
 
 
 def thermal(
-    q, report, request, common, exe, efficiencies, models=((500, "slices", 4),)
+    q,
+    report,
+    request,
+    common,
+    exe,
+    efficiencies,
+    models=((500, "slices", 4),),
+    *,
+    provenance=None,
 ):
     from common_024 import run
 
@@ -613,6 +621,10 @@ def thermal(
             )
             history = []
             for _ in range(7):
+                if provenance is not None:
+                    # Feedback mutates packet.conditions. Capture this request
+                    # before dispatch, not the last state of that shared dict.
+                    request_digest = canonical(packet)
                 obs = run(packet, exe=exe)
                 need(
                     obs["board"] == pack["key"]
@@ -653,6 +665,8 @@ def thermal(
                         status=obs["status"],
                     )
                 )
+                if provenance is not None:
+                    history[-1].update(request_sha256=request_digest, response=obs)
                 if not obs["converged"] or max(abs(residue), abs(conv)) < 1e-8:
                     break
                 update(actual)
@@ -680,6 +694,12 @@ def thermal(
                     )
                 },
             )
+            if provenance is not None:
+                entry["binding"] = dict(
+                    provenance,
+                    routes_sha256=canonical(packet["routes"]),
+                    case_sha256=canonical([provenance, entry]),
+                )
             data.append(entry)
     return dict(executable=dt.digest(exe), cases=data)
 

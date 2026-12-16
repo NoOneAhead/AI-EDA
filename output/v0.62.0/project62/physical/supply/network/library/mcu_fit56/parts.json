@@ -1,0 +1,340 @@
+{
+  "schema": "MCUSupplyFit/1",
+  "units": "um",
+  "axes": "top_view_x_right_y_up",
+  "parts": {
+    "LT3062IDCB-3.3#PBF": {
+      "maker": "Analog Devices",
+      "package": "DCB8_05-08-1718_A",
+      "source": "https://www.analog.com/media/en/technical-documentation/data-sheets/3062fa.pdf",
+      "origin": "center",
+      "npth_um": [],
+      "body_um": [
+        3100,
+        2100
+      ],
+      "body_max_um": [
+        3100,
+        2100
+      ],
+      "body_basis": "maximum",
+      "height_um": 800,
+      "height_basis": "maximum",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "pads_um": [
+        [
+          -1400,
+          675,
+          700,
+          250
+        ],
+        [
+          -1400,
+          225,
+          700,
+          250
+        ],
+        [
+          -1400,
+          -225,
+          700,
+          250
+        ],
+        [
+          -1400,
+          -675,
+          700,
+          250
+        ],
+        [
+          1400,
+          -675,
+          700,
+          250
+        ],
+        [
+          1400,
+          -225,
+          700,
+          250
+        ],
+        [
+          1400,
+          225,
+          700,
+          250
+        ],
+        [
+          1400,
+          675,
+          700,
+          250
+        ],
+        [
+          0,
+          0,
+          1650,
+          1350
+        ]
+      ],
+      "mask_clearance_min_um": 50,
+      "mask_clearance_max_um": 50,
+      "functions": [
+        "REF_BYP",
+        "ADJ",
+        "OUT_A",
+        "OUT_B",
+        "IN_A",
+        "IN_B",
+        "SHDN",
+        "GND",
+        "EP"
+      ],
+      "roles": [
+        "passive",
+        "input",
+        "source(3.3V)",
+        "source(3.3V)",
+        "power_in",
+        "power_in",
+        "input",
+        "ground_in",
+        "ground_in"
+      ],
+      "parameters": {
+        "output_v": 3.3,
+        "principle": "fixed_internal_divider",
+        "orderable": "LT3062IDCB-3.3#PBF"
+      },
+      "limits": {
+        "rated_ma": 200,
+        "tolerance_input_v": [
+          3.9,
+          45
+        ],
+        "tolerance_load_ma": [
+          1,
+          200
+        ],
+        "open_input": true,
+        "open_load": true,
+        "junction_c": [
+          -40,
+          125
+        ],
+        "output_v": [
+          3.234,
+          3.366
+        ],
+        "rated_dropout_max_v_at_200ma": 0.53,
+        "shdn_rise_max_v": 1.5,
+        "enable_tied_input": true,
+        "ground_samples_at_3v9_ua": [
+          [
+            0,
+            90
+          ],
+          [
+            1,
+            120
+          ],
+          [
+            10,
+            500
+          ],
+          [
+            100,
+            4000
+          ],
+          [
+            200,
+            10000
+          ]
+        ],
+        "divider_note_ua": 5,
+        "loaded_ground_max_ua": null,
+        "shdn_sample_45v_ua": 3,
+        "shdn_work_upper_ua": null,
+        "foldback_verified": false,
+        "continuous_junction_verified": false,
+        "c_in_recommended_uf": [
+          1,
+          10
+        ],
+        "c_out_effective_min_uf": 3.3,
+        "c_out_esr_max_mohm": 3000,
+        "terminal_groups": {
+          "input": [
+            5,
+            6
+          ],
+          "enable": [
+            7
+          ],
+          "ground": [
+            8,
+            9
+          ],
+          "output": [
+            3,
+            4
+          ],
+          "open": [
+            1,
+            2
+          ]
+        }
+      },
+      "sources": [
+        {
+          "ref": "https://www.analog.com/media/en/technical-documentation/data-sheets/3062fa.pdf",
+          "sha256": "9184ae23a682105414d5371cdf1bfba3c070357dd43ad6d8de28c3ad594f4615",
+          "revision": "3062fa",
+          "locator": "pp.2–4 notes 3/5/8/10/11, pp.10–13, 15–16, 19. Rotate land drawing clockwise to p.2 top view."
+        }
+      ],
+      "ep": {
+        "pin": 9,
+        "mask_clearance_min_um": 50,
+        "paste_square_um": 550,
+        "paste_pitch_um": 700,
+        "paste_array": [
+          2,
+          2
+        ],
+        "vip_um": []
+      },
+      "contact_note": "No feedforward, no soft start capacitor. Exposed pad connects directly to pin 8 and ground. Thermal and current sharing unresolved.",
+      "stencil_note": "2x2 aperture, 54.32% area, no via-in-pad. Proposed engineering screen only, no supplier approval."
+    },
+    "TPSA226K010R0900": {
+      "maker": "KYOCERA AVX",
+      "package": "TPS_A_3216_18",
+      "source": "https://datasheets.kyocera-avx.com/TPS.pdf",
+      "origin": "center",
+      "npth_um": [],
+      "body_um": [
+        3400,
+        1800
+      ],
+      "body_max_um": [
+        3400,
+        1800
+      ],
+      "body_basis": "maximum",
+      "height_um": 1800,
+      "height_basis": "maximum",
+      "pins": [
+        "1",
+        "2"
+      ],
+      "pads_um": [
+        [
+          -1300,
+          0,
+          1400,
+          1800
+        ],
+        [
+          1300,
+          0,
+          1400,
+          1800
+        ]
+      ],
+      "mask_clearance_min_um": 50,
+      "mask_clearance_max_um": 50,
+      "functions": [
+        "ANODE",
+        "CATHODE"
+      ],
+      "roles": [
+        "passive",
+        "passive"
+      ],
+      "parameters": {
+        "capacitance_uf": 22,
+        "orderable": "TPSA226K010R0900",
+        "construction": "MnO2 tantalum J-lead",
+        "polarity_positive": 1
+      },
+      "limits": {
+        "rated_v": 10,
+        "rated_through_c": 85,
+        "category_125c_v": 7,
+        "temperature_c": [
+          -55,
+          125
+        ],
+        "tolerance_pct": 10,
+        "esr_max_mohm_100khz_25c": 900,
+        "dcl_max_ua_25c": 2.2,
+        "dcl_multiplier_85c_15min": 10,
+        "esr_multiplier_85c_15min": 1.25,
+        "esr_multiplier_minus55c_15min": 2.5,
+        "c_change_min_pct_minus55c_15min": -10,
+        "effective_min_uf": null,
+        "esr_operating_max_mohm": null,
+        "leakage_operating_max_ua": null,
+        "surge_verified": false
+      },
+      "sources": [
+        {
+          "ref": "https://datasheets.kyocera-avx.com/TPS.pdf",
+          "locator": "pp.1,5,11 TPSA226*010#0900. All technical data at +25 C except specified conditions."
+        },
+        {
+          "ref": "https://www.kyocera-avx.com/docs/techinfo/Tantalum-NiobiumCapacitors/TechSumAppGuide.pdf",
+          "locator": "p.15 §6.9.1 non-F J lead case A reflow PSL/PL/PS/PW=4.0/1.4/1.2/1.8 mm"
+        },
+        {
+          "ref": "https://search.kyocera-avx.com/product/TPSA226K010R0900",
+          "locator": "TPSA226K010R0900"
+        }
+      ],
+      "stencil_note": "Copper copied to nominal paste. Check actual stencil, polarity, derating and surge current before use."
+    }
+  },
+  "interfaces": {
+    "from": {
+      "mpn": "TPS7A2033PDBVR",
+      "pins": {
+        "input": 1,
+        "ground": 2,
+        "enable": 3,
+        "unused": 4,
+        "output": 5
+      },
+      "local_bulk": "C2012X7R1E475K125AB"
+    },
+    "candidates": [
+      {
+        "regulator": "LT3062IDCB-3.3#PBF",
+        "output_options": [
+          null,
+          "TPSA226K010R0900"
+        ]
+      }
+    ],
+    "process": {
+      "mask_web_um": 80,
+      "drill_gap_um": 250
+    },
+    "assumptions": [
+      "nominal stencil and mask",
+      "top side only",
+      "no proven clamp on output loading",
+      "no carryover of solves or qualifications"
+    ]
+  }
+}

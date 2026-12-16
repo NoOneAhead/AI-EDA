@@ -37,8 +37,19 @@ def rejection_plan(files, usage):
         "bad_drc_type": "invalid geometry replay",
         "reply_bytes": "wire: cold byte count",
         "request_bytes": "wire: cold byte count",
-        "different_rise": "stale thermal",
     }
+    need(("thermal" in files) != ("transfer" in files), "ambiguous thermal evidence")
+    if "transfer" in files:
+        plan.update(
+            hidden_transfer_case="stale electrical",
+            double_count="thermal sources",
+            false_screen="hidden thermal limit",
+            different_copper="transfer copper or case digest",
+            foreign_iteration="transfer request copper",
+            mixed_response="transfer feedback response",
+        )
+    else:
+        plan["different_rise"] = "stale thermal"
     for k in ("input_tokens", "output_tokens"):
         if usage[k] is not None:
             plan[k] = "wire: token count"
@@ -179,6 +190,10 @@ def verify_controls(directory, actual, facts, maker, usage):
 
     pkg = directory / "cold/initial/package"
     idx = read(pkg / "receipt.json")
+    if "transfer" in facts["files"]:
+        from interface_erc_062 import check_pressure
+
+        check_pressure(pkg, read(directory / "electrical.json"))
     expected = dict(
         revision=facts["revision"],
         contract_sha256=sha(directory / "contract.json"),
@@ -232,6 +247,7 @@ def controls(directory, *, scratch=None):
                     "manufacturing",
                     "edit",
                     "thermal",
+                    "transfer",
                     "recheck",
                 },
                 "unknown peer evidence",
@@ -331,9 +347,60 @@ def controls(directory, *, scratch=None):
             cleared = read(work / "recheck.json")
             cleared.update(ok=True, holds=[], artifact=dict(status="ready"))
             changed("hold_cleared", "recheck", cleared)
-        thermal = read(work / "thermal.json")
-        thermal["cases"][0]["rise_k"] += 1
-        changed("different_rise", "thermal", thermal)
+        if "transfer" in contract["files"]:
+            from interface_erc_062 import check_pressure
+            from can_evidence_047 import canonical
+
+            item = read(work / "transfer.json")
+            electrical = read(work / "electrical.json")
+            check_pressure(pkg, electrical)
+            # Removing a failing pressure observation must not be hidden by
+            # re-signing the summary. Re-injecting bus heat must fail at source.
+            heat = electrical["operating"]["M05"]
+            key = min(
+                (k for k in heat["pressure"] if "_eta_" in k),
+                key=heat["pressure"].get,
+            )
+            del heat["pressure"][key]
+            heat["pressure_exceeded"] = [
+                k for k in heat["pressure_exceeded"] if k != key
+            ]
+            changed("hidden_transfer_case", "electrical", electrical)
+            row = next(c for c in item["cases"] if c["mode"] == "line_load")
+            pad = next(iter(row["conditions"]["watts"]))
+            row["conditions"]["watts"][pad] += sum(row["local_load_w"])
+            changed("double_count", "transfer", item)
+            item = read(work / "transfer.json")
+            worst = min(item["cases"], key=lambda c: c["result"]["thermal_margin_k"])
+            worst["result"]["ok"] = not worst["result"]["ok"]
+            changed("false_screen", "transfer", item)
+            # Keep the nominal board key. Substitute one pre-probe route
+            # identity, then replace single iterations even after rehashing.
+            item = read(work / "transfer.json")
+            row = item["cases"][-1]
+            original = read(pkg / "source.json")["solution"]["routes"]
+            need(
+                canonical(original) != row["binding"]["routes_sha256"],
+                "inactive copper test",
+            )
+            row["binding"]["routes_sha256"] = canonical(original)
+            changed("different_copper", "transfer", item)
+            for label, field in (
+                ("foreign_iteration", "request_sha256"),
+                ("mixed_response", "response"),
+            ):
+                item = read(work / "transfer.json")
+                donor, row = item["cases"][-2:]
+                row["feedback"][-1][field] = donor["feedback"][-1][field]
+                binding = row.pop("binding")
+                identity = {k: binding[k] for k in ("revision", "engine_sha256")}
+                binding["case_sha256"] = canonical([identity, row])
+                row["binding"] = binding
+                changed(label, "transfer", item)
+        else:
+            thermal = read(work / "thermal.json")
+            thermal["cases"][0]["rise_k"] += 1
+            changed("different_rise", "thermal", thermal)
         if "edit" in contract["files"]:
             edit = read(work / "edit.json")
             edit["transport"]["restored"] = edit["child"]

@@ -86,6 +86,9 @@ fn sensitivity(d: &Value, b: &Board, runs: &[Run], eta: f64) -> V {
 
 fn branch(spec: &Value, base: &Value, row: &mut Value, book: &Book) -> V {
     let design = run(spec, None)?;
+    if let Some(surface) = design["solution"].get("surface") {
+        row["surface"] = surface.clone();
+    }
     row["trials"] = design["trials"].clone();
     row["screened_before_probes"] = design["conditional_screen"].clone();
     row["point_before_probes_k"] = design["coupled"]["max_rise_k"].clone();
@@ -160,7 +163,26 @@ fn branch(spec: &Value, base: &Value, row: &mut Value, book: &Book) -> V {
     )
 }
 
+pub(super) fn approved(book: &Book) -> V {
+    let mpn = text(&book.interfaces["can"], "mpn")?;
+    let lib = library()?;
+    let choices = lib["package_revisions"][mpn]
+        .as_object()
+        .ok_or("E_CONVERSION missing approved package revision")?;
+    require(choices.len() == 1, "ambiguous package revision")?;
+    let rev = choices
+        .keys()
+        .next()
+        .ok_or("E_CONVERSION unknown package")?;
+    revision::info(&lib, mpn, rev)?;
+    Ok(json!({mpn:rev}))
+}
+
 pub(in crate::hdi) fn recover(spec: &Value, base: &Value, detail: bool) -> V {
+    search(spec, base, detail, None)
+}
+
+pub(super) fn search(spec: &Value, base: &Value, detail: bool, stocks: Option<&[(i32, u64)]>) -> V {
     require(
         spec["op"] == "can485_design"
             && spec["screening"]["coupled"] == true
@@ -178,25 +200,26 @@ pub(in crate::hdi) fn recover(spec: &Value, base: &Value, detail: bool) -> V {
     let mut book = Book::read("can485", "Can485Parts/1")?;
     converter::book(&mut book)?;
     let mut q = spec.clone();
-    let mpn = text(&book.interfaces["can"], "mpn")?;
-    let lib = library()?;
-    let choices = lib["package_revisions"][mpn]
-        .as_object()
-        .ok_or("E_CONVERSION missing approved package revision")?;
-    require(choices.len() == 1, "ambiguous package revision")?;
-    let rev = choices
-        .keys()
-        .next()
-        .ok_or("E_CONVERSION unknown package")?;
-    revision::info(&lib, mpn, rev)?;
-    q["package_revisions"] = json!({mpn:rev});
+    q["package_revisions"] = approved(&book)?;
     q["detail"] = json!(true);
     q["buck_efficiency"] = json!(ETA);
     q["local_pickup"] = json!(true);
     let mut history = vec![];
     let mut result = None;
-    for h in [180, THIN_OUTER] {
-        q["converter_outer_um"] = json!(h);
+    let variants = match stocks {
+        Some(items) => items
+            .iter()
+            .flat_map(|&(h, id)| [(h, Some(id), true), (h, Some(id), false)])
+            .collect(),
+        None => vec![(180, None, false), (THIN_OUTER, None, false)],
+    };
+    for (h, entry, balance) in variants {
+        if let Some(id) = entry {
+            q["stock_entry"] = json!(id);
+            q["balance_ground"] = json!(balance);
+        } else {
+            q["converter_outer_um"] = json!(h);
+        }
         let now = Instant::now();
         let mut r = json!({"outer_um":h,"source":q});
         match branch(&q, base, &mut r, &book) {
@@ -209,7 +232,9 @@ pub(in crate::hdi) fn recover(spec: &Value, base: &Value, detail: bool) -> V {
                 r["reason"] = json!(e);
             }
         }
-        r["elapsed_us"] = json!(now.elapsed().as_micros());
+        if stocks.is_none() {
+            r["elapsed_us"] = json!(now.elapsed().as_micros());
+        }
         history.push(r);
         if result.is_some() {
             break;
@@ -217,9 +242,12 @@ pub(in crate::hdi) fn recover(spec: &Value, base: &Value, detail: bool) -> V {
     }
     let mut summary = json!({"status":if result.is_some(){"candidate"}else{"no_candidate"},
         "accepted":false,"conditional_screen":result.is_some(),"adopted":false,
-        "attempts":history.len(),"acceptance":"unknown","elapsed_us":started.elapsed().as_micros(),
+        "attempts":history.len(),"acceptance":"unknown",
         "measured":false,"qualified":false,
         "holds":["efficiency_unbounded","dynamic_load_and_regulation","cable_and_shunt","laminate_and_heat_model"]});
+    if stocks.is_none() {
+        summary["elapsed_us"] = json!(started.elapsed().as_micros());
+    }
     if result.is_some() {
         let last = history.last().ok_or("E_CONVERSION no trial")?;
         summary["key"] = last["key"].clone();

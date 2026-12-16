@@ -46,7 +46,7 @@ fn parallel_slot(a: Shape, b: Shape, all: &[Shape], gap: i32) -> Option<(Pt, Pt)
     None
 }
 
-fn detect(b: &Board, r: &Run, l: usize) -> Res<Vec<(Pt, Pt)>> {
+fn detect(b: &Board, r: &Run, l: usize, parallel_only: bool) -> Res<Vec<(Pt, Pt)>> {
     let mut items: Vec<_> = b.nets[&r.net]
         .iter()
         .map(|&i| &b.pins[i])
@@ -72,13 +72,16 @@ fn detect(b: &Board, r: &Run, l: usize) -> Res<Vec<(Pt, Pt)>> {
         for &z in &items[..i] {
             if let Some(bounds) = parallel_slot(a, z, &items, b.d.gap) {
                 spots.push(bounds);
-            } else if let Some((p, q)) = witness(a, z, &features, b.d.gap) {
+            } else if !parallel_only && let Some((p, q)) = witness(a, z, &features, b.d.gap) {
                 spots.push((
                     Pt(p.0.min(q.0), p.1.min(q.1)),
                     Pt(p.0.max(q.0), p.1.max(q.1)),
                 ));
             }
         }
+    }
+    if parallel_only {
+        return Ok(spots);
     }
     for cells in pocket::diagonal::sealed(&items)? {
         let mut lo = cells[0];
@@ -155,17 +158,86 @@ pub(in crate::hdi) fn repair(b: &Board, runs: &mut [Run]) -> V {
             && b.verify(runs)?.is_empty(),
         "surface scope",
     )?;
+    repair_faces(b, runs, &b.d.locked, false)
+}
+
+/// Four-layer, uniform artwork before any probe or local-widening pass.
+/// The caller supplies the full sensitive net set, including feedback paths.
+pub(in crate::hdi) fn repair_outer(b: &Board, runs: &mut [Run], protected: &Set<String>) -> V {
+    let d = &b.d;
+    require(
+        b.n() == 4
+            && d.process == "ML23"
+            && d.probes.is_empty()
+            && d.pairs.is_empty()
+            && d.coupled.is_empty()
+            && d.rules.pair_width_um.is_empty()
+            && d.rules.width_um.is_empty()
+            && d.rules.power.is_none()
+            && b.fixed_barrels().is_empty()
+            && b.pins
+                .iter()
+                .all(|p| p.land.as_ref().is_none_or(|a| a.extra_copper_um.is_empty()))
+            && runs.iter().all(|r| {
+                r.width_um.is_empty()
+                    && r.vias.iter().all(|v| {
+                        v.drill == Drill::Through
+                            && (v.first, v.last) == (1, b.n())
+                            && v.nfp.is_empty()
+                            && v.backdrill.is_none()
+                            && !v.vip
+                            && !v.filled
+                            && !v.capped
+                    })
+            }),
+        "outer fill scope",
+    )?;
+    let mut excluded = protected.clone();
+    excluded.extend(d.locked.iter().cloned());
+    excluded.extend(d.planes.values().cloned());
+    if b.nets.contains_key(&d.ground) {
+        excluded.insert(d.ground.clone());
+    }
+    require(
+        excluded.iter().all(|n| b.nets.contains_key(n)),
+        "unknown protected net",
+    )?;
+    require(b.verify(runs)?.is_empty(), "outer fill input")?;
+
+    // The search is append-only. Restore all prefixes if the final audit fails.
+    let lengths: Vec<_> = runs.iter().map(|r| r.lines.len()).collect();
+    let result = repair_faces(b, runs, &excluded, true);
+    if result.is_err() {
+        for (r, n) in runs.iter_mut().zip(lengths) {
+            r.lines.truncate(n);
+        }
+    }
+    result
+}
+
+// A stroke is convex. Covering the four corners certifies the entire
+// projection, even when its midpoint alone would have hidden an opening.
+fn covers(bounds: (Pt, Pt), (a, z, _): Edge, width: i32) -> bool {
+    let (lo, hi) = bounds;
+    // A tangency alone is not an overlap on the integer lattice.
+    let copper = Shape::stroke(a, z, width - 2);
+    [lo, hi, Pt(lo.0, hi.1), Pt(hi.0, lo.1)]
+        .into_iter()
+        .all(|p| copper.touches(Shape::circle(p, 0)))
+}
+
+fn repair_faces(b: &Board, runs: &mut [Run], excluded: &Set<String>, parallel_only: bool) -> V {
     let before = hash(&json!(runs).to_string());
     let mut actions = vec![];
     let mut held = vec![];
     let mut checks = 0;
     for i in 0..runs.len() {
-        if b.d.locked.contains(&runs[i].net) {
+        if excluded.contains(&runs[i].net) {
             continue;
         }
         let width = b.width(&runs[i].net);
-        for l in [1, 2] {
-            let mut spots = match detect(b, &runs[i], l) {
+        for l in [1, b.n()] {
+            let mut spots = match detect(b, &runs[i], l, parallel_only) {
                 Ok(v) => v,
                 Err(e) => {
                     held.push(json!({"net":runs[i].net,"layer":l,"error":e}));
@@ -178,6 +250,9 @@ pub(in crate::hdi) fn repair(b: &Board, runs: &mut [Run]) -> V {
                         if checks >= 128 {
                             break 'next;
                         }
+                        if parallel_only && !covers(bounds, edge, width) {
+                            continue;
+                        }
                         let Some(added) = anchor(&runs[i], edge, width) else {
                             continue;
                         };
@@ -185,8 +260,11 @@ pub(in crate::hdi) fn repair(b: &Board, runs: &mut [Run]) -> V {
                         let n = runs[i].lines.len();
                         runs[i].lines.extend(&added);
                         if b.verify(runs).is_ok_and(|v| v.is_empty())
-                            && let Ok(rem) = detect(b, &runs[i], l)
+                            && let Ok(rem) = detect(b, &runs[i], l, parallel_only)
                             && rem.len() < spots.len()
+                            && (!parallel_only
+                                || (!rem.contains(&bounds)
+                                    && rem.iter().all(|spot| spots.contains(spot))))
                         {
                             actions.push(json!({"net":runs[i].net,"bounds":bounds,"before":spots.len(),"after":rem.len(),"added":added}));
                             spots = rem;
@@ -203,16 +281,121 @@ pub(in crate::hdi) fn repair(b: &Board, runs: &mut [Run]) -> V {
         }
     }
     require(b.verify(runs)?.is_empty(), "surface recheck")?;
-    Ok(
-        json!({"before_sha256":before,"after_sha256":hash(&json!(runs).to_string()),
+    let mut report = json!({"before_sha256":before,"after_sha256":hash(&json!(runs).to_string()),
         "actions":actions,"held":held,"checks":checks,
-        "scope":"Local same-net geometry. Independent final DRC, CAM, mask, probe, power and thermal checks required."}),
-    )
+        "scope":"Local same-net geometry. Independent final DRC, CAM, mask, probe, power and thermal checks required."});
+    if parallel_only {
+        report["layers"] = json!([1, b.n()]);
+        report["protected"] = json!(excluded);
+        report["scope"] = json!(
+            "Parallel pad/trace openings only. Bounded search. Independent final DRC, CAM, mask, probe, power and thermal checks required."
+        );
+    }
+    Ok(report)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // Two parallel elbow routes on a test coupon. No board-specific library
+    // record, pin number, electrical function or nominated target position.
+    fn coupon(bottom: bool) -> (Board, Vec<Run>) {
+        let mut lib = library().unwrap();
+        lib["entries"]["PADPAIR"] = json!({
+            "kind":"TEST","body":[3900,1200],"height":500,"court":100,"tolerance":0,
+            "source":{"fixture":"two lands"},
+            "sites":[["1","P","passive",[-1500,0],"p"],["2","Q","passive",[1500,0],"p"]],
+            "lands":{"p":{"rect":true,"size":[800,1200],"mask":[900,1300],"paste":[800,1200]}}
+        });
+        let part = |id: &str, x, y| {
+            json!({"mpn":"PADPAIR","id":id,"bottom":bottom,"at":[x,y],
+            "bind":{"1":"N","2":"REF"}})
+        };
+        let deck = json!({"size":[10000,10000],"grid":100,"line":150,"gap":150,
+            "process":"ML23","copper":[35,35,35,35],"dielectric":[100,1200,100],
+            "parts":[part("A",4500,3000),part("B",5000,7500)],"ground":"REF","planes":{}});
+        let b = Board::compile(parse(&deck).unwrap(), &lib).unwrap();
+        let mut runs = vec![];
+        for (net, pins) in &b.nets {
+            let p = &b.pins[pins[0]];
+            let z = b.pins[pins[1]].at;
+            let bend = Pt(z.0, p.at.1);
+            runs.push(Run {
+                net: net.clone(),
+                lines: vec![(p.at, bend, p.l), (bend, z, p.l)],
+                ..Run::default()
+            });
+        }
+        assert!(b.verify(&runs).unwrap().is_empty());
+        (b, runs)
+    }
+
+    #[test]
+    fn outer_fill_preserves_prefix_and_reference_on_both_faces() {
+        for bottom in [false, true] {
+            let (b, mut runs) = coupon(bottom);
+            let before = runs.clone();
+            let result = repair_outer(&b, &mut runs, &Set::new()).unwrap();
+            let actions = result["actions"].as_array().unwrap();
+            assert_eq!(actions.len(), 1);
+            assert_eq!(actions[0]["net"], "N");
+            assert_eq!(actions[0]["added"][0][2], if bottom { 4 } else { 1 });
+            assert_eq!(result["protected"], json!(["REF"]));
+            assert_eq!(result["before_sha256"], hash(&json!(before).to_string()));
+            assert_eq!(result["after_sha256"], hash(&json!(runs).to_string()));
+            let mut replay = before;
+            let changes: Vec<Edge> = parse(&actions[0]["added"]).unwrap();
+            replay
+                .iter_mut()
+                .find(|r| r.net == "N")
+                .unwrap()
+                .lines
+                .extend(changes);
+            assert!(replay == runs && b.verify(&runs).unwrap().is_empty());
+            let repeat = repair_outer(&b, &mut runs, &Set::new()).unwrap();
+            assert_eq!(repeat["actions"], json!([]));
+            assert!(replay == runs);
+        }
+    }
+
+    #[test]
+    fn outer_fill_respects_protected_locked_and_controlled_nets() {
+        let (mut b, mut runs) = coupon(false);
+        let before = runs.clone();
+        let protected = Set::from(["N".to_string()]);
+        assert_eq!(
+            repair_outer(&b, &mut runs, &protected).unwrap()["actions"],
+            json!([])
+        );
+        assert!(repair_outer(&b, &mut runs, &Set::from(["absent".into()])).is_err());
+        b.d.locked = protected;
+        assert_eq!(
+            repair_outer(&b, &mut runs, &Set::new()).unwrap()["actions"],
+            json!([])
+        );
+        b.d.locked.clear();
+        b.d.pairs.push(("N".into(), "REF".into(), 0));
+        assert!(repair_outer(&b, &mut runs, &Set::new()).is_err());
+        assert!(runs == before);
+    }
+
+    #[test]
+    fn outer_fill_rolls_back_rejected_strokes() {
+        let (mut b, mut runs) = coupon(false);
+        let before = runs.clone();
+        // A keepout entirely inside the original slit. Every complete fill
+        // must hit it and must fail the whole-board geometry replay.
+        b.d.rules.exclusion.push((1, Pt(3412, 3300), Pt(10, 100)));
+        assert!(b.verify(&runs).unwrap().is_empty());
+        let report = repair_outer(&b, &mut runs, &Set::new()).unwrap();
+        assert!(report["checks"].as_u64().unwrap() > 0);
+        assert_eq!(report["actions"], json!([]));
+        assert_eq!(report["held"][0]["net"], "N");
+        assert_eq!(report["before_sha256"], report["after_sha256"]);
+        assert!(runs == before);
+    }
+
     #[test]
     fn inside_of_parallel_slot_cannot_hide_behind_an_elbow() {
         for vertical in [false, true] {

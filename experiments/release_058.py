@@ -90,7 +90,9 @@ def controls():
     if GENERATION>=61:
         import peer_061
         python("test_acceptance_stages")
-        peer_061.generate(PROJECT,EXE)
+        if GENERATION >= 62:
+            python("test_interface_erc_062")
+        peer_061.generate(PROJECT, EXE, generation=GENERATION)
 
 
 def review_inputs(write=False):

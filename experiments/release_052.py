@@ -138,9 +138,10 @@ def gate(version="0.52.0", *, project=None, checker=contract_052.audit):
     v = read(OUT / "validation.json")
     assert v["engine"] == sha(EXE)
     report = read(project / "contract.json")
+    generation = int(version.split(".")[1])
     live, public = public_matrix_052._replay(
         OUT, project, v["engine"], checker, legacy=checker is contract_052.audit,
-        peers=tuple(map(int,version.split("."))) >= (0,61,0)
+        generation=generation,
     )
     assert all(
         live[k] == report[k]
@@ -191,7 +192,7 @@ def gate(version="0.52.0", *, project=None, checker=contract_052.audit):
     if tuple(map(int, version.split("."))) >= (0, 61, 0):
         from acceptance_stages import assess
 
-        v["development_acceptance"] = assess(project, v)
+        v["development_acceptance"] = assess(project, v, generation=generation)
     save(OUT / "validation.json", v)
 
 

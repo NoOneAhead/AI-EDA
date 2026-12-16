@@ -7,7 +7,7 @@ mod claims;
 mod clearance;
 pub(in crate::hdi) mod compose;
 pub(super) mod control_route;
-mod copper_bridge;
+pub(super) mod copper_bridge;
 mod dominator;
 mod electrical;
 mod feed;

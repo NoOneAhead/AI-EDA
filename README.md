@@ -1,8 +1,16 @@
-# AI-EDA 0.61.0
+# AI-EDA 0.62.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.61.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.62.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.62 · 从 CAN 与 RS-485 需求生成审查工程
+
+同一 `hardware_project` 入口现覆盖双层采集、四层 MCU 和 CAN 与 RS-485 接口板。公开组 10 题里有 3 题经独立复核达到 L3，完成无实物阶段的单板设计和制造数据验收。L1、L2 也各 3 题，7 题尚未分级。L4 与原合同均为 0/10。独立盲题继续封存。
+
+[接口板示例](docs/project-062.md) · [同批验证和调用成本](docs/validation-062.md) · [分级范围](docs/acceptance-stages-060.md) · [完整原理图、BOM、PCB 与 CAM](output/v0.62.0/project62/peers/6/cold/initial/package)
+
+接口板从原题冷启动生成 21 件、66 个端子、15 个网络。独立检查覆盖引脚、供电连接、去耦、装配及三个探点。输出保留 `structure_only` 和工程阻断。60% 效率假设下两种负载分配都超出 30 K 温升限制。未知的应用额定、外部条件和未完成的修改回滚单列。所有图纸与制造文件仅供审查，未投产、未实测、未认证。
 
 ## 0.61 · 从双通道采集需求到制造数据
 

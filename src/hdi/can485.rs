@@ -3,7 +3,10 @@
 use super::*;
 mod converter;
 mod pickup;
+mod project;
+pub(super) use project::project;
 mod recovery;
+mod surface;
 use assembly::{Assembly, Assignment, Book, number, pins, port, simplify, text, verify_ports};
 pub(super) use recovery::{receiver_stress, recover};
 
@@ -28,6 +31,9 @@ struct Request {
     #[serde(default)]
     local_pickup: bool,
     converter_outer_um: Option<i32>,
+    stock_entry: Option<u64>,
+    #[serde(default)]
+    balance_ground: bool,
     #[serde(default)]
     package_revisions: Map<String, String>,
 }
@@ -612,12 +618,24 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
     let mut a = topology(&book)?;
     let lib = library()?;
     a.parts = revision::apply(&a, &lib, &r.package_revisions)?;
+    require(
+        r.stock_entry.is_none() || r.converter_outer_um.is_none(),
+        "conflicting stack inputs",
+    )?;
+    require(
+        !r.balance_ground || (r.stock_entry.is_some() && r.local_pickup),
+        "surface balance requires stocked converter",
+    )?;
+    let material = r.stock_entry.map(project::stock).transpose()?;
     let mut logs = vec![];
     let mut best = None;
     let mut count = 0;
     for (columns, space) in [(true, 0), (false, 0), (true, 5000), (false, 5000)] {
         let start = Instant::now();
         let mut plan = placement(&a, &r, columns, space);
+        if let Some(card) = &material {
+            project::apply(&mut plan["board"], card)?;
+        }
         if r.buck_efficiency.is_some() {
             let choke = book.get(text(&book.interfaces["buck"], "inductor")?)?;
             let keepout: Pt = parse(&choke.parameters["route_keepout_um"])?;
@@ -636,7 +654,9 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
             )?;
             Ok((pos, sol))
         })();
-        row["elapsed_ms"] = json!(start.elapsed().as_millis());
+        if material.is_none() {
+            row["elapsed_ms"] = json!(start.elapsed().as_millis());
+        }
         match trial {
             Ok((pos, sol)) => {
                 for k in [
@@ -691,7 +711,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
     }
     if let Some((plan, pos, sol)) = best {
         let (sol, cleanup) = simplify(sol, &lib)?;
-        let sol = if r.local_pickup && sol["ok"] == true {
+        let mut sol = if r.local_pickup && sol["ok"] == true {
             match pickup::local(&sol, &lib) {
                 Ok(x) => {
                     answer["local_sense"] = x["local_sense"].clone();
@@ -705,6 +725,30 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
         } else {
             sol
         };
+        // Pickup issues its own repair. Profile the call separately and only
+        // store deterministic solver evidence for the actual returned routes.
+        if material.is_some() {
+            project::remove_solver_times(&mut sol);
+        }
+        let sol =
+            if r.balance_ground && sol["ok"] == true && sol["local_sense"]["branches"].is_array() {
+                let regulator = text(&book.interfaces["buck"], "mpn")?;
+                let sensitive = a
+                    .nets
+                    .iter()
+                    .filter(|(_, terminals)| {
+                        terminals.iter().any(|pin| {
+                            pin.split_once('.').is_some_and(|(id, _)| {
+                                a.bom.get(id).is_some_and(|mpn| mpn == regulator)
+                            })
+                        })
+                    })
+                    .map(|(name, _)| name.clone())
+                    .collect();
+                surface::extend(sol, &lib, &sensitive)?
+            } else {
+                sol
+            };
         answer["cleanup"] = cleanup;
         let b = Board::compile(parse(&sol["board"])?, &lib)?;
         let runs: Vec<Run> = parse(&sol["routes"])?;
@@ -769,6 +813,11 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
         }
     }
     if r.detail {
+        if let Some(card) = material {
+            for k in ["laminate", "drill_design", "stock_provenance"] {
+                answer[k] = card[k].clone();
+            }
+        }
         answer["trials"] = json!(logs);
         answer["schematic"] = json!({"nets":a.nets,"bom":a.bom,"nc":a.nc,"ratings":review,
             "accessory":book.interfaces["termination"]["accessory"],"accessory_count":2});

@@ -101,7 +101,10 @@ fn bind(d: &Value, review: &Value) -> Res<(Value, Board, Vec<Run>)> {
 fn structural(req: &Request, full: &Value) -> bool {
     let report = &full["review"];
     req.op == "hardware_project"
-        && full["engine"] == "analog_capture"
+        && matches!(
+            full["engine"].as_str(),
+            Some("analog_capture" | "can485_design")
+        )
         && full["status"] != "time_budget"
         && full["ok"] == false
         && report["ok"] == false
@@ -148,12 +151,12 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
         live["status"] = json!("structure_only");
         live["holds"] = review["holds"].clone();
     }
-    let books = if req.op == "hardware_project"
-        && req.books.is_empty()
-        && full["engine"] == "analog_capture"
-    {
-        // All passives (including ADC bypasses) are bound by the base book.
-        json!(["analog"])
+    let books = if req.op == "hardware_project" && req.books.is_empty() {
+        match full["engine"].as_str() {
+            Some("analog_capture") => json!(["analog"]),
+            Some("can485_design") => json!(["can485", "thermal_parts"]),
+            _ => json!([]),
+        }
     } else {
         json!(req.books)
     };
@@ -180,7 +183,12 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
     files.insert("review.json".into(), review.to_string());
     if full["engine"] == "mcu_carrier" {
         legend::legend(&b, &mut files, &full["design"]["header_design"]["mating"])?;
-    } else if req.op == "hardware_project" && full["engine"] == "analog_capture" {
+    } else if req.op == "hardware_project"
+        && matches!(
+            full["engine"].as_str(),
+            Some("analog_capture" | "can485_design")
+        )
+    {
         legend::legend(&b, &mut files, &legend::posts(&b)?)?;
     }
     let mut entries = Map::new();
@@ -272,15 +280,20 @@ fn prepare(req: &Request) -> V {
         let plan = brief::run(&spec, None)?;
         let mut full = match plan["engine"].as_str() {
             Some("mcu_brief") => carrier::project::search(&plan, common)?,
-            Some("analog_capture") => {
+            Some("analog_capture" | "can485_design") => {
                 carrier::project::check_conditions(common, &plan["spec"])?;
-                let mut input = req.brief.clone();
-                input["detail"] = json!(true);
-                if plan["spec"]["max_dc_fraction"].is_number() {
-                    input["portfolio"] = json!({"adc_choice":"auto"});
-                }
-                let mut result = brief::project(&input, common)?;
-                result["earlier_attempts"] = json!([]);
+                let mut result = if plan["engine"] == "analog_capture" {
+                    let mut input = req.brief.clone();
+                    input["detail"] = json!(true);
+                    if plan["spec"]["max_dc_fraction"].is_number() {
+                        input["portfolio"] = json!({"adc_choice":"auto"});
+                    }
+                    let mut review = brief::project(&input, common)?;
+                    review["earlier_attempts"] = json!([]);
+                    review
+                } else {
+                    super::can485::project(&plan, common)?
+                };
                 require(
                     result["engine"] == plan["engine"],
                     "controller family changed",

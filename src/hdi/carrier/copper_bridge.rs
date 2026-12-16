@@ -192,9 +192,9 @@ impl Search<'_> {
     }
 }
 
-fn check(b: &Board, runs: &[Run], bypass: &Value) -> Res<()> {
+fn check(b: &Board, runs: &[Run], domain: &impl Fn(&[Run]) -> Res<()>) -> Res<()> {
     require(b.verify(runs)?.is_empty(), "copper bridge open net")?;
-    fanout::check_links(b, runs, bypass)?;
+    domain(runs)?;
     require(
         route::power_audit(b, runs)?["ok"] == true,
         "copper bridge power paths",
@@ -216,6 +216,19 @@ pub(in crate::hdi) fn explore(
     runs: &[Run],
     bypass: &Value,
     lookahead: bool,
+) -> Res<(Vec<Run>, Value)> {
+    search(b, runs, lookahead, |paths| {
+        fanout::check_links(b, paths, bypass).map(|_| ())
+    })
+}
+
+/// Same geometric and current-path validation for other classes of PCB.
+/// The caller owns the additional electrical checks of its own topology.
+pub(in crate::hdi) fn search(
+    b: &Board,
+    runs: &[Run],
+    lookahead: bool,
+    domain: impl Fn(&[Run]) -> Res<()>,
 ) -> Res<(Vec<Run>, Value)> {
     let k = &b.d.ground;
     let Some(limit) =
@@ -240,7 +253,7 @@ pub(in crate::hdi) fn explore(
     {
         return decline(runs, "unsupported or locked routing policy");
     }
-    check(b, runs, bypass)?;
+    check(b, runs, &domain)?;
     let idx = runs
         .iter()
         .position(|r| r.net == *k)
@@ -311,7 +324,7 @@ pub(in crate::hdi) fn explore(
         }
         if details.is_empty() || r.lines.len() > 880 {
             note["reason"] = json!("empty or oversized patch");
-        } else if let Err(e) = check(b, &trial, bypass) {
+        } else if let Err(e) = check(b, &trial, &domain) {
             note["reason"] = json!(e);
         } else {
             let now = area::fills(&route::replay(b, &trial)?, 5, 0)?;

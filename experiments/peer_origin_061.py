@@ -192,6 +192,15 @@ def inspect(pkg, query, *, mutate):
         "unrelated copper or CAM",
     )
     held = index.get("engineering_hold")
+    if source.get("status") == "converter_review_required":
+        need(
+            source["ok"] is False
+            and held is not None
+            and "upstream" in held["holds"]
+            and index["power"]["board"] == design["key"]
+            and type(reply.get("conditional_rise_k")) in (int, float),
+            "lost converter hold or final power",
+        )
     if held is not None:
         need(
             reply["ok"] is design["ok"] is review["ok"] is False
