@@ -350,9 +350,103 @@ pub(in crate::hdi) fn search(
     Ok((chosen, report))
 }
 
+fn protected(ground: &str, old: &[Run], runs: &[Run]) -> Res<()> {
+    require(old.len() == runs.len(), "surface route count")?;
+    for (a, z) in old.iter().zip(runs) {
+        if a.net != ground {
+            require(a == z, "changed non-ground path")?;
+            continue;
+        }
+        require(
+            a.net == z.net
+                && a.vias == z.vias
+                && a.probe == z.probe
+                && z.lines.starts_with(&a.lines)
+                && (0..a.lines.len()).all(|i| z.width_um.get(&i) == a.width_um.get(&i))
+                && z.lines[a.lines.len()..].iter().all(|t| t.2 == 4),
+            "altered existing copper",
+        )?;
+    }
+    Ok(())
+}
+
+/// Append bridges between through barrels before probe insertion. Never
+/// retain the auxiliary width rule if no ground copper was changed.
+pub(in crate::hdi) fn balance(
+    old: &Board,
+    initial: &[Run],
+    lib: &Value,
+) -> Res<(Board, Vec<Run>, Value)> {
+    require(
+        old.n() == 4
+            && old.d.locked.is_empty()
+            && old.d.pairs.is_empty()
+            && old.d.coupled.is_empty()
+            && old.d.rules.power.is_none()
+            && old.d.rules.width_um.is_empty()
+            && old.d.probes.is_empty()
+            && initial.iter().all(|r| r.probe.is_none())
+            && old.verify(initial)?.is_empty(),
+        "ground bridges require unlocked, single-ended pre-probe copper",
+    )?;
+    let mut deck = old.d.clone();
+    let gnd = &old.d.ground;
+    let names: Vec<_> = old
+        .nets
+        .get(gnd)
+        .ok_or("E_BRIDGE ground net")?
+        .iter()
+        .map(|&i| old.pins[i].id.clone())
+        .collect();
+    deck.rules.width_um.insert(gnd.clone(), deck.line);
+    deck.rules.power = Some(
+        json!({"paths":[{"net":gnd,"terminals":names,"vias":1}],"neck_max_um":0,"spread_max_um":1600}),
+    );
+    let b = Board::compile(deck, lib)?;
+    let (runs, trace) = search(&b, initial, true, |proposed| {
+        protected(gnd, initial, proposed)
+    })?;
+    if trace["changed"] != true {
+        require(runs == initial, "unreported copper change")?;
+        return Ok((Board::compile(old.d.clone(), lib)?, runs, trace));
+    }
+    protected(gnd, initial, &runs)?;
+    require(
+        b.verify(&runs)?.is_empty() && route::power_audit(&b, &runs)?["ok"] == true,
+        "surface validation",
+    )?;
+    Ok((b, runs, trace))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn only_append_return_copper_on_back() {
+        let mut gnd = Run {
+            net: "return".into(),
+            ..Run::default()
+        };
+        gnd.lines.push((Pt(100, 200), Pt(100, 300), 1));
+        let old = vec![
+            gnd.clone(),
+            Run {
+                net: "logic".into(),
+                ..Run::default()
+            },
+        ];
+        let mut updated = old.clone();
+        updated[0].lines.push((Pt(100, 300), Pt(200, 300), 4));
+        updated[0].width_um.insert(1, 1600);
+        protected("return", &old, &updated).unwrap();
+        updated[0].lines[1].2 = 1;
+        assert!(protected("return", &old, &updated).is_err());
+        updated[0].lines[1].2 = 4;
+        updated[1].lines.push((Pt(500, 500), Pt(600, 600), 1));
+        assert!(protected("return", &old, &updated).is_err());
+        assert!(protected("return", &old, &[]).is_err());
+    }
+
     #[test]
     fn back_to_back_bridges_obey_margin() {
         let a = [Pt(100, 50), Pt(300, 50)];

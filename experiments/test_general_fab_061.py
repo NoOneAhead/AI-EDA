@@ -56,6 +56,30 @@ def projection_controls():
     return evidence
 
 
+def odd_width_control(d, files, root, drc):
+    """A real widened stroke narrowed by 1 um, including its Gerber aperture."""
+    changed = deepcopy(d)
+    for r in changed["routes"]:
+        for index, w in r.get("width_um", {}).items():
+            if w <= d["board"]["line"]:
+                continue
+            r["width_um"][index] = w - 1
+            a, z, layer = r["lines"][int(index)]
+            name = f"L{layer}.gbr"
+            film = files[name].decode("ascii")
+            ops = f"X{a[0]*1000}Y{a[1]*1000}D02*\nX{z[0]*1000}Y{z[1]*1000}D01*"
+            ap = max(map(int, re.findall(r"%ADD(\d+)", film))) + 1
+            definition = f"%ADD{ap}C,{(w-1)/1000:.3f}*%\n"
+            film = film.replace("G01*", definition + "G01*", 1)
+            film, count = re.subn(r"D\d+\*\n" + re.escape(ops), f"D{ap}*\n{ops}", film, count=1)
+            check(count == 1, "E_CONTROL_STROKE")
+            trial = {**files, name: film.encode("ascii")}
+            trial["manifest.json"] = rb.encode(rb.digests(trial))
+            _, copper = topology(changed, trial, root)
+            g.mutation("odd_width", "E_LOCAL_WIDTH", lambda: drc(changed, copper), {})
+            return
+
+
 def cam_subset_controls(d, files, root):
     """Re-index each CAM edit. A stale manifest must not satisfy the control."""
     rejected = {}
@@ -141,6 +165,53 @@ def run(pkg, root, data=None):
     actual["aggregate_on_open"] = rejected["l2"]["failures"][0]
     stats, objects = topology(d, files, root)
     model = g.window.package_data(d, objects, root, src)
+    if "book_lands" in src:
+        mpn = next(iter(src["book_lands"]["versions"]))
+        for label, code in [
+            ("digest", "E_LAND_INDEX"),
+            ("version", "E_LAND_VERSION"),
+            ("missing", "E_LAND_BIND"),
+            ("foreign", "E_LAND_SELECTION"),
+        ]:
+            bad = deepcopy(src)
+            if label == "digest":
+                bad["book_lands"]["sha256"] = "0" * 64
+            elif label == "version":
+                bad["book_lands"]["versions"][mpn] += "-OTHER"
+            elif label == "foreign":
+                bad["book_lands"]["versions"]["ABSENT"] = "1"
+            else:
+                del bad["book_lands"]
+            g.mutation(
+                "land_" + label,
+                code,
+                lambda: g.window.package_data(d, objects, root, bad),
+                actual,
+            )
+        for label, code in [
+            ("ref", "E_LAND_BIND"),
+            ("paste", "E_LAND_WINDOW"),
+            ("location", "E_LAND_SITE"),
+            ("revision", "E_LAND_BIND"),
+        ]:
+            bad = deepcopy(d)
+            pkgrow = next(p for p in bad["board"]["parts"] if p["mpn"] == mpn)[
+                "package"
+            ]
+            if label == "ref":
+                pkgrow["source"]["ref"] += "-foreign"
+            if label == "paste":
+                pkgrow["lands"][pkgrow["sites"][0][-1]]["paste"][0] -= 2
+            if label == "location":
+                pkgrow["sites"][0][3][0] += 2
+            if label == "revision":
+                del pkgrow["source"]["land_revision"]
+            g.mutation(
+                "land_" + label,
+                code,
+                lambda: g.window.package_data(bad, objects, root, src),
+                actual,
+            )
     if "knowledge" in src.get("selection", {}):
         required = set(d["schematic"]["bom"].values())
         selected = src["adc_mpn"]
@@ -166,6 +237,28 @@ def run(pkg, root, data=None):
     masks, prints, limits = g.window.mask_data(d, files, model)
     geometry = g.window.measure(d, model, objects, masks)
     spec = rb.read(files["process.json"])
+    if "drill_pressure" in d["fixture"]:
+        candidate = rb.read((pkg / "review.json").read_bytes())["candidate"]
+        for key, code in [
+            ("downgrade", "E_DFT_PRESSURE_POLICY"),
+            ("count", "E_DFT_COUNT"),
+            ("witness", "E_DFT_MARGIN"),
+        ]:
+            c, deck = deepcopy(candidate), deepcopy(d)
+            if key == "downgrade":
+                for record in (deck, c):
+                    del record["fixture"]["drill_pressure"]
+                del c["drill_pressure_audit"], c["drill_rejections"]
+            if key == "count":
+                c["drill_rejections"] = c["checks"] + 1
+            if key == "witness":
+                c["drill_pressure_audit"]["worst"]["pressure_margin_um"] += 1
+            g.mutation(
+                "pressure_" + key,
+                code,
+                lambda: g.window.drilling(deck, c, objects, spec, True),
+                actual,
+            )
     for label, field in [
         ("wrong_function", "E_SITE_FUNCTION"),
         ("unknown_pin", "E_UNUSED_BIND"),
@@ -200,6 +293,7 @@ def run(pkg, root, data=None):
     def drc(changed, layout):
         return g.window.geometry_drc(changed, layout, model, geometry, limits, spec)
 
+    odd_width_control(d, files, root, drc)
     loc, (hole, net) = next(iter(objects["holes"].items()))
 
     def shift(at):

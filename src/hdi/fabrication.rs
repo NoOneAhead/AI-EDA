@@ -250,6 +250,19 @@ fn review(q: &Value, out: Option<&Path>, pending: bool) -> V {
         "missing power conditions",
     )?;
     let mut request = json!({"op":"power_access","board":board["board"],"routes":routing["routes"],"repair":req.repair,"detail":true});
+    // A saved fixture can include a drill-position envelope. Reopening
+    // must never silently replace it with the default process.
+    if let Some(required) = d["fixture"].get("drill_pressure") {
+        require(
+            required.is_object()
+                && req
+                    .fixture
+                    .as_ref()
+                    .is_none_or(|v| v["drill_pressure"] == *required),
+            "probe drill envelope changed",
+        )?;
+        request["fixture"] = d["fixture"].clone();
+    }
     if let Some(v) = req.fixture {
         request["fixture"] = v;
     }

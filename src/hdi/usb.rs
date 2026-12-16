@@ -26,6 +26,8 @@ struct Request {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Launch {
+    #[serde(default)]
+    ep_corners: bool,
     via_pitch_um: i32,
     outer_um: i32,
     fold_reserve_um: Option<i32>,
@@ -287,6 +289,14 @@ fn build(q: &Request, book: &Book) -> Res<(Assembly, Value, Value)> {
         deck["dielectric"] = json!([h, core, h]);
         if let Some(c) = launch.thermal {
             c.apply(h, &mut deck, &mut a.parts, &u.mpn)?;
+        }
+        if launch.ep_corners {
+            let bridge = a
+                .parts
+                .iter_mut()
+                .find(|p| p["mpn"] == u.mpn)
+                .ok_or("E_USB missing bridge")?;
+            chip.trim_ep(bridge)?;
         }
         deck["coupled"][0]["transitions"] = json!(2);
         deck["coupled"][0]["via_pitch_um"] = json!(launch.via_pitch_um);

@@ -246,8 +246,12 @@ def copper_input(d, files, root="."):
 
 def topology(d, files, root="."):
     """Compare flash/stroke inventories and rederive connectivity from actual Gerbers."""
+    return copper_graph(d, files, *copper_input(d, files, root))
+
+
+def copper_graph(d, files, positive, holes, pins, edge, *, fixed=None):
+    """Use a prechecked inventory. Fixed maps tool centres to actual owning pin IDs."""
     b = d["board"]
-    positive, holes, pins, edge = copper_input(d, files, root)
     drill = sh.union_all([rb.disc(pt, h["tool"] / 2) for pt, (h, _) in holes.items()])
     trees = {}
     count = {}
@@ -257,7 +261,8 @@ def topology(d, files, root="."):
     before = {}
     for i, records in positive.items():
         net = b["planes"].get(str(i))
-        obs = list(rb.signals(files, f"L{i}.gbr"))
+        regions = any(isinstance(c[1], tuple) for c, _ in records)
+        obs = list(rb.signals(files, f"L{i}.gbr", regions=regions))
         required = [c for c, _ in records]
         if net:
             w, h = b["size"]
@@ -318,8 +323,16 @@ def topology(d, files, root="."):
         for node in row:
             links[node].update(row)
     anchors = defaultdict(set)
-    for i, pt, _, _, net in pins.values():
-        anchors[hit(i, pt)].add(net)
+    for name, (i, pt, w, h, net) in pins.items():
+        # A validated component barrel may remove the pad centre. The annulus
+        # on that face is real copper. A routed hole is never a substitute.
+        if fixed and fixed.get(pt) == name:
+            via, owner = holes[pt]
+            check(via["vip"] and via["filled"] and via["capped"] and owner == net
+                  and via["land"] <= min(w, h), "E_FIXED_ANCHOR", name)
+            anchors[rings[i, pt]].add(net)
+        else:
+            anchors[hit(i, pt)].add(net)
     owners = {}
     seen = set()
     for node in links:

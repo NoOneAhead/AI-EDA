@@ -6,6 +6,7 @@ from copy import deepcopy
 from math import hypot
 from pathlib import Path
 from cam_022 import trans, parse_drill, parse_gerber
+from shapely import Polygon, Point
 from delivery_042 import (
     AuditError,
     match,
@@ -215,7 +216,7 @@ def mask_clearance(tech, masks):
             seen = False
             for negative, (kind, sx, sy), (px, py), end in flashes:
                 require(
-                    not negative and end is None and kind in ("C", "R"),
+                    not negative and end is None and (kind in ("C", "R") or isinstance(kind, tuple)),
                     "MASK_PROFILE",
                     layer,
                 )
@@ -228,6 +229,8 @@ def mask_clearance(tech, masks):
                     if kind == "C"
                     else hypot(max(dx - sx / 2, 0), max(dy - sy / 2, 0))
                 )
+                if isinstance(kind, tuple):
+                    delta = Polygon(kind).distance(Point(x-px, y-py))
                 clearance = delta - radius
                 require(clearance > 0, "TENT_BREACH", (x, y, layer))
                 min_clear = (

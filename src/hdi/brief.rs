@@ -425,7 +425,9 @@ fn execute(q: &Value, out: Option<&Path>, limits: Option<[f64; 2]>) -> V {
             Some("bga_controller") => bga::run(&spec, None),
             Some("analog_capture") if limits.is_some() => {
                 require(
-                    spec["max_dc_fraction"].is_number(),
+                    spec["max_dc_fraction"].is_number()
+                        || (spec["max_input_error_mv"].is_number()
+                            && spec["max_reference_pp_mv"].is_number()),
                     "unsupported acquisition model",
                 )?;
                 analog::project(&spec, limits.ok_or("E_PROJECT thermal envelope")?)
@@ -611,6 +613,16 @@ fn execute(q: &Value, out: Option<&Path>, limits: Option<[f64; 2]>) -> V {
                     .reduce(f64::max);
                 ans["power"] =
                     json!({"ok":review["power"]["ok"],"max_rise_k":peak,"cases":rows.len()});
+            }
+            if limits.is_some() && spec["max_input_error_mv"].is_number() {
+                ans["adc_mpn"] = d["electrical"]["converter"]["mpn"].clone();
+                ans["thermal_k"] = ans["power"]["max_rise_k"].clone();
+                ans["evidence_gaps"] = json!([
+                    "full_temperature_input_error",
+                    "reference_ripple",
+                    "host_loading",
+                    "thermal_contact"
+                ]);
             }
             if let Some(search) = spread {
                 ans["exploration"] = thermal::explore(search, &d, &review, req.detail)

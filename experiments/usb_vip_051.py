@@ -9,10 +9,10 @@ from pathlib import Path
 
 from shapely import Point, LineString
 import cam_022 as cam
+import finish_051
 import delivery_042 as dt
 from delivery_042 import require, match
 import usb_review_046 as base
-import finish_051
 from probe_revision_043 import trace_extra
 
 SILABS = (
@@ -74,6 +74,9 @@ def record(q, book):
         "WINDOW",
         "EP",
     )
+    if "chamfer_um" in land:
+        cut = artwork["chamfer_um"]
+        match(land["chamfer_um"], [-cut, cut], "CHAMFER", "pin 1")
     return u, land
 
 
@@ -211,8 +214,8 @@ def mechanical(tech, profile, ref, legacy):
 
 def artwork(u, land, profile, tech, files):
     centre = cam.trans(u, 0, 0)
-    match(files["L1"][(False, ("R", 3350, 3350), centre, None)], 1, "FLASH", "EP")
-    match(files["Mask1"][(False, ("R", 3470, 3470), centre, None)], 1, "FLASH", "NSMD")
+    match(files["L1"][(False, cam.pad_tool(u, land, "size"), centre, None)], 1, "FLASH", "EP")
+    match(files["Mask1"][(False, cam.pad_tool(u, land, "mask"), centre, None)], 1, "FLASH", "NSMD")
     for x, y in land["paste_offsets"]:
         match(
             files["Paste1"][(False, ("R", 1200, 1200), cam.trans(u, x, y), None)],
@@ -247,7 +250,7 @@ def artwork(u, land, profile, tech, files):
         windows=4,
         nominal_aperture_area_mm2=5.76,
         ep_perimeter_stencil="1:1",
-        unmodeled_chamfer_um=350,
+        unmodeled_chamfer_um=0 if land.get("chamfer_um") else 350,
         required_stencil_um=125,
         verified_stencil_um=None,
         real_paste_transfer=None,
@@ -441,6 +444,8 @@ def validate(doc, access, book, folder, legacy):
     )
     readback = cam.verify(folder, q["board"], q["routes"])
     match(readback["status"], "consistent", "GERBER", "independent connectivity")
+    if land.get("chamfer_um"):
+        old["assembly"].update(chamfer_exact=True, omitted_triangle_um2=0)
     report = dict(
         schema="USBVipReview/1",
         status="HOLD",
@@ -464,7 +469,8 @@ def validate(doc, access, book, folder, legacy):
             "Legacy static and package checks cover planar artwork only. EP barrels, process metadata and original files separately checked.",
             "No manufacturer-specified VIP array, process offer or detailed stack certificate.",
             "No thermal solve, physical prototype, host-current guarantee or dynamic USB compliance in this check.",
-            "Original mask, chamfer and power conditions remain unresolved.",
+            ("Original mask and power conditions remain unresolved." if land.get("chamfer_um")
+             else "Original mask, chamfer and power conditions remain unresolved."),
         ],
     )
     return report, (u, land, profile, tech, files, q)
@@ -554,7 +560,7 @@ def attacks(payload):
         (
             "missing_ep",
             "L1",
-            (False, ("R", 3350, 3350), cam.trans(u, 0, 0), None),
+            (False, cam.pad_tool(u, land, "size"), cam.trans(u, 0, 0), None),
             "FLASH",
         ),
         ("mask_open", "Mask4", (False, ("C", 340, 340), p["at"], None), "OPEN_MASK"),

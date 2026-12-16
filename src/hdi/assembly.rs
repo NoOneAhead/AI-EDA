@@ -1,7 +1,9 @@
 //! Generate a package, schematic terminals and a PCB binding from the same
 //! ordinal pin assignment. Missing pins are errors, not implicit NCs.
 use super::*;
+pub(super) mod lands;
 pub(super) mod power;
+pub(super) mod stock;
 #[derive(Deserialize)]
 pub(super) struct Record {
     pub package: String,
@@ -51,6 +53,8 @@ impl Composite {
 }
 #[derive(Deserialize)]
 struct Exposed {
+    chamfer: Option<String>,
+    chamfer_um: Option<i32>,
     #[serde(default)]
     vip_um: Vec<[i32; 5]>,
     pin: usize,
@@ -65,6 +69,28 @@ pub(super) struct Book {
     units: String,
     pub parts: Map<String, Record>,
     pub interfaces: Value,
+}
+impl Record {
+    /// Upgrade a declared rectangular envelope to the drawing's local land.
+    pub(super) fn trim_ep(&self, part: &mut Value) -> Res<()> {
+        let ep = self.ep.as_ref().ok_or("E_BOOK missing exposed pad")?;
+        let c = ep.chamfer_um.ok_or("E_BOOK missing chamfer dimension")?;
+        require(between(c), "chamfer size")?;
+        let signed = match ep.chamfer.as_deref() {
+            Some("upper_left") => Pt(-c, c),
+            Some("upper_right") => Pt(c, c),
+            Some("lower_right") => Pt(c, -c),
+            Some("lower_left") => Pt(-c, -c),
+            _ => return Err("E_BOOK unsupported chamfer corner".into()),
+        };
+        let land = &mut part["package"]["lands"][ep.pin.to_string()];
+        require(
+            land["rect"] == true && land["paste_offsets"].is_array(),
+            "EP missing land",
+        )?;
+        land["chamfer_um"] = json!(signed);
+        Ok(())
+    }
 }
 impl Exposed {
     // X columns, Y rows; coordinates are local to the pad, not the package.
@@ -400,6 +426,7 @@ pub(super) fn mapped_parts(a: &Assembly, lib: &Value) -> Res<Vec<Value>> {
                     && old.3 == new.3
                     && pad.size == land.size
                     && pad.rect == land.rect
+                    && pad.chamfer_um == land.chamfer_um
                     && pad.extra_copper_um == land.extra_copper_um
                     && pad.paste_windows_um == land.paste_windows_um
                     && (old.2 == new.2 || old.2 == "signal" && new.2 == "input"),
@@ -588,6 +615,8 @@ mod stencil_tests {
 
     fn exposed(n: [usize; 2], side: i32, pitch: i32) -> Exposed {
         Exposed {
+            chamfer: None,
+            chamfer_um: None,
             vip_um: vec![],
             pin: 1,
             mask_clearance_min_um: 50,

@@ -26,6 +26,20 @@ impl Film {
             writeln!(self.commands, "{}D03*", xy(at)).unwrap()
         }
     }
+    fn pad(&mut self, a: &Land, size: Pt, at: Pt) {
+        let Some(Pt(x, y)) = a.chamfer_um else {
+            self.plot(a.rect, size, at, None);
+            return;
+        };
+        let (u, v) = (x.signum() * size.0 / 2, y.signum() * size.1 / 2);
+        let first = Pt(u - x, v);
+        self.commands.push_str("G36*\n");
+        writeln!(self.commands, "{}D02*", xy(at.plus(first))).unwrap();
+        for p in [Pt(-u, v), Pt(-u, -v), Pt(u, -v), Pt(u, v - y), first] {
+            writeln!(self.commands, "{}D01*", xy(at.plus(p))).unwrap();
+        }
+        self.commands.push_str("G37*\n");
+    }
     fn disc(&mut self, p: Pt, d: i32) {
         self.plot(false, Pt(d, d), p, None)
     }
@@ -117,8 +131,8 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
         }
         for p in b.pins.iter().filter(|p| p.l == l) {
             let a = p.land.as_ref().unwrap();
-            copper.plot(a.rect, a.size, p.at, None);
-            mask.plot(a.rect, a.mask, p.at, None);
+            copper.pad(a, a.size, p.at);
+            mask.pad(a, a.mask, p.at);
             for &[dx, dy, w, h] in &a.extra_copper_um {
                 let center = p.at.plus(Pt(dx, dy));
                 copper.plot(true, Pt(w, h), center, None);
@@ -229,4 +243,74 @@ pub(super) fn write(path: &Path, files: Map<String, String>) -> Res<()> {
         fs::write(path.join(name), data).map_err(|e| format!("E_CAM {e}"))?
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod chamfer {
+    use super::*;
+    fn sample() -> Value {
+        json!({"size":[2000,1600],"mask":[2120,1720],"paste":[400,400],"rect":true,
+             "chamfer_um":[-350,350],"paste_offsets":[[-400,300],[400,300]]})
+    }
+    #[test]
+    fn pad_regions_keep_nominal_corner_and_registration_margin() {
+        let mut pad: Land = parse(&sample()).unwrap();
+        let at = Pt(2000, 2000);
+        for (x, y) in [(-350, 350), (350, 350), (-350, -350), (350, -350)] {
+            pad.chamfer_um = Some(Pt(x, y));
+            for size in [pad.size, pad.mask] {
+                let mut film = Film::new();
+                film.pad(&pad, size, at);
+                let text = film.done();
+                let poly = text
+                    .split_once("G36*\n")
+                    .unwrap()
+                    .1
+                    .split_once("G37*\n")
+                    .unwrap()
+                    .0;
+                let pts: Vec<_> = poly
+                    .lines()
+                    .map(|line| {
+                        let (x, y) = line.strip_prefix('X').unwrap().split_once('Y').unwrap();
+                        let point = |s: &str| s.parse::<i64>().unwrap() / 1000;
+                        (point(x), point(y.split_once('D').unwrap().0))
+                    })
+                    .collect();
+                assert_eq!(pts.len(), 6);
+                assert_eq!(pts.first(), pts.last());
+                let area2: i64 = pts
+                    .windows(2)
+                    .map(|s| s[0].0 * s[1].1 - s[1].0 * s[0].1)
+                    .sum();
+                assert_eq!(area2.abs(), 2 * i64::from(size.0 * size.1) - 350 * 350);
+                let corner = (
+                    i64::from(at.0 + x.signum() * size.0 / 2),
+                    i64::from(at.1 + y.signum() * size.1 / 2),
+                );
+                assert!(!pts.contains(&corner));
+                assert!(pts.contains(&(corner.0 - i64::from(x), corner.1)));
+                assert!(pts.contains(&(corner.0, corner.1 - i64::from(y))));
+            }
+        }
+    }
+
+    #[test]
+    fn corner_transform_is_mirror_then_rotate() {
+        let mut p: Part =
+            parse(&json!({"id":"U1","mpn":"PART","at":[5000,4000],"bind":{"1":"GND"}})).unwrap();
+        let lib = json!({"entries":{"PART":{"kind":"QFN","body":[3000,3000],"height":800,"court":200,
+              "tolerance":30,"source":{"ref":"test"},"lands":{"EP":sample()},"sites":[["1","EP","ground",[0,0],"EP"]]}}});
+        for (back, angle, want) in [
+            (false, 0, Pt(-350, 350)),
+            (false, 90, Pt(-350, -350)),
+            (true, 90, Pt(-350, 350)),
+            (true, 180, Pt(-350, -350)),
+        ] {
+            p.rot = angle;
+            p.bottom = back;
+            let pins = p.map(&lib, 4, true).unwrap().1;
+            assert_eq!(pins[0].land.as_ref().unwrap().chamfer_um, Some(want));
+        }
+    }
 }

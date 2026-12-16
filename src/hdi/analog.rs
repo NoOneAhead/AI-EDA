@@ -264,18 +264,40 @@ fn placement(a: &Assembly, r: &Request, vdd: usize, vertical: bool, separate: bo
 
 const ROUTE_LIMIT: usize = 350000;
 
+#[derive(Default)]
+struct Surface<'a> {
+    retry_plane: bool,
+    drill: Option<&'a Value>,
+}
 fn solve(
     plan: &Value,
     stage: &str,
     solver: &str,
     lib: &Value,
     a: &Assembly,
-    retry_plane: bool,
+    mode: Surface<'_>,
     validate: impl Fn(&Board, &Assembly) -> Res<()>,
 ) -> V {
     let placed = arrange::arrange(plan)?;
-    let b = Board::compile(parse(&placed["board"])?, lib)?;
+    let mut b = Board::compile(parse(&placed["board"])?, lib)?;
     validate(&b, a)?;
+    if mode.drill.is_some() {
+        // Anchor the grid at the finer lead, so the last, off-grid hop
+        // terminates on the wider receiving land. No physical edits.
+        let widths: Vec<_> = b
+            .pins
+            .iter()
+            .map(|p| {
+                let shape = p.shape();
+                (shape.hi.0 - shape.lo.0).min(shape.hi.1 - shape.lo.1)
+            })
+            .collect();
+        for (key, ids) in &mut b.nets {
+            if !b.d.planes.values().any(|v| v == key) {
+                ids.sort_by_key(|&i| widths[i]);
+            }
+        }
+    }
     if stage == "place" {
         return Ok(json!({"ok":true,"placement":placed,"board":placed["board"]}));
     }
@@ -286,7 +308,7 @@ fn solve(
         None,
     )?;
     let mut repair = json!({});
-    if retry_plane && candidate["ok"] != true {
+    if mode.retry_plane && candidate["ok"] != true {
         route::stitch::finish(
             &mut candidate,
             lib,
@@ -313,11 +335,32 @@ fn solve(
             result["surface"] = carrier::fill::repair(&board, &mut runs)?;
             s["routes"] = json!(runs);
         }
-        let mut access = dft::run(
-            &json!({"op":"power_access","board":s["board"],"routes":s["routes"],
-            "repair":true,"detail":true}),
-            None,
-        )?;
+        let mut req = json!({"op":"power_access","repair":true,"detail":true});
+        if let Some(drill) = mode.drill {
+            let board = Board::compile(parse(&s["board"])?, lib)?;
+            let mut routes: Vec<Run> = parse(&s["routes"])?;
+            result["seams"] = carrier::seams::uncommitted(&board, &mut routes)?;
+            let protected = board
+                .pins
+                .iter()
+                .filter(|p| matches!(p.role.as_str(), "source" | "power"))
+                .map(|p| p.net.clone())
+                .collect();
+            result["surface"] = carrier::fill::repair_outer(&board, &mut routes, &protected)?;
+            let (balanced, proposed, trace) =
+                carrier::copper_bridge::balance(&board, &routes, lib)?;
+            if trace["changed"] == true {
+                validate(&balanced, a)?;
+                s["board"] = json!(balanced.d);
+                routes = proposed;
+            }
+            result["ground_bridge"] = trace;
+            s["routes"] = json!(routes);
+            req["fixture"] = json!({"drill_pressure":{"xy_each_um":drill["position_axis_um"],"tool_plus_um":drill["tool_plus_um"]}});
+        }
+        req["board"] = s["board"].take();
+        req["routes"] = s["routes"].take();
+        let mut access = dft::run(&req, None)?;
         result["board"] = access["board"].take();
         result["routes"] = access["routes"].take();
         result["ok"] = access["ok"].clone();
@@ -355,6 +398,9 @@ fn execute(q: &Value, out: Option<&Path>, project: Option<[f64; 2]>) -> V {
         return precision::sensor::run(q, out);
     }
     if q.get("max_input_error_mv").is_some() || q.get("max_reference_pp_mv").is_some() {
+        if let Some(limits) = project {
+            return precision::project(q, limits);
+        }
         return precision::run(q, out);
     }
     let mut r: Request = parse(q)?;
@@ -460,9 +506,15 @@ fn candidate(r: &Request, stage: &str, solver: &str, lib: &Value, book: &Book, k
             if r.adc_choice.is_some() {
                 row["grid_um"] = plan["board"]["grid"].clone();
             }
-            match solve(&plan, stage, solver, lib, &a, false, |board, a| {
-                verify(board, a, adc)
-            }) {
+            match solve(
+                &plan,
+                stage,
+                solver,
+                lib,
+                &a,
+                Surface::default(),
+                |board, a| verify(board, a, adc),
+            ) {
                 Err(e) => row["error"] = json!(e),
                 Ok(candidate) => {
                     for k in ["ok", "open", "connected", "failure", "expanded"] {

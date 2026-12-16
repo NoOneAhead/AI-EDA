@@ -164,6 +164,7 @@ struct Settings {
     fixed: Set<String>,
     npth: Vec<(String, Pt, i32)>,
     corridor: Option<i32>,
+    escape_um: Map<String, i32>,
 }
 
 pub(super) fn arrange(q: &Value) -> Res<Value> {
@@ -218,8 +219,14 @@ pub(super) fn arrange(q: &Value) -> Res<Value> {
         "placement limits",
     )?;
     valid_constraints(&d)?;
+    require(
+        opt.escape_um
+            .iter()
+            .all(|(k, v)| !grouped && (0..=5000).contains(v) && d.parts.iter().any(|p| p.id == *k)),
+        "escape reserve",
+    )?;
     if grouped {
         return search::groups::solve(d, &lib, step, beam, budget, corridor, &q["groups"]);
     }
-    search::solve(d, &lib, step, beam, budget, corridor)
+    search::solve(d, &lib, step, beam, budget, corridor, &opt.escape_um)
 }

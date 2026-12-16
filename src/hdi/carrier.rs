@@ -22,7 +22,7 @@ pub(super) use fanout::check_links;
 mod physical;
 mod pocket;
 pub(super) mod project;
-mod seams;
+pub(super) mod seams;
 pub(super) use seams::fill;
 mod smt_headers;
 pub(super) mod supply;

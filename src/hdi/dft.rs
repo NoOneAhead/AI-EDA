@@ -1,6 +1,7 @@
 //! Dry geometry review of exposed HDI contacts. No probe or fixture control.
 //! A successful result is conditional on the declared 2D fixture assumptions.
 use super::*;
+mod drill;
 
 #[derive(Clone, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
@@ -12,6 +13,12 @@ struct Fixture {
     min_pitch_um: i32,
     face: String,
     no_access: Vec<(usize, Pt, Pt)>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "drill::explicit"
+    )]
+    drill_pressure: Option<drill::Pressure>,
 }
 
 impl Default for Fixture {
@@ -24,6 +31,7 @@ impl Default for Fixture {
             min_pitch_um: 1500,
             face: "both".into(),
             no_access: vec![],
+            drill_pressure: None,
         }
     }
 }
@@ -196,6 +204,7 @@ fn audit(b: &Board, runs: &[Run], f: &Fixture, wanted: &Set<String>) -> Vec<Poin
             && f.margin(b, 500, b.d.rules.probe_opening()) >= 0
             && f.fits(b, at, l, &points, None)
             && via_clear(f, b, runs, at, l)
+            && f.drill_clear(b, runs, at, l)
         {
             points.push(point(f, b, k, at, l));
             continue;
@@ -212,6 +221,7 @@ fn audit(b: &Board, runs: &[Run], f: &Fixture, wanted: &Set<String>) -> Vec<Poin
             if margin >= 0
                 && f.fits(b, pin.at, pin.l, &points, Some(&owner))
                 && via_clear(f, b, runs, pin.at, pin.l)
+                && f.drill_clear(b, runs, pin.at, pin.l)
             {
                 points.push(Point {
                     net: k.clone(),
@@ -282,6 +292,8 @@ struct Search<'a> {
     library: &'a Value,
     query: &'a Value,
     f: &'a Fixture,
+    nominal: &'a Fixture,
+    drill_rejections: usize,
     budget: usize,
     checks: usize,
     rejected: usize,
@@ -340,6 +352,12 @@ impl Search<'_> {
                     || !world.terminal(k, p, l)
                     || (p != a && !world.clear(k, Shape::stroke(a, p, b.d.line), l))
                 {
+                    continue;
+                }
+                // This candidate has already spent one check. The legacy search
+                // reserve and the drill pressure are independent bounds.
+                if !self.nominal.drill_clear(b, runs, p, l) {
+                    self.drill_rejections += 1;
                     continue;
                 }
                 let mut deck = b.d.clone();
@@ -428,6 +446,8 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         library: &lib,
         query: q,
         f: &approach,
+        nominal: &fixture,
+        drill_rejections: 0,
         budget,
         checks: 0,
         rejected: 0,
@@ -474,6 +494,10 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         "base_key":original,"key":b.key,"nets":wanted,"before_missing":before,"missing":left,"open":end["open"],
         "fixture":fixture,"search_reserve_um":reserve,"contacts":points,"added":search.additions,"blocked":search.blocked,
         "checks":search.checks,"cold_rejections":search.rejected,"budget":budget,"cam":ok&&out.is_some()});
+    if let Some(pressure) = fixture.drill_pressure {
+        result["drill_rejections"] = json!(search.drill_rejections);
+        result["drill_pressure_audit"] = pressure.report(&fixture, &b, &r, &points, &wanted);
+    }
     if detail {
         result["board"] = json!(b.d);
         result["routes"] = json!(r);
@@ -538,6 +562,92 @@ mod tests {
         let floating = run(&q, None).unwrap();
         assert_eq!(floating["status"], "input_open");
         assert_eq!(floating["checks"], 0);
+    }
+
+    #[test]
+    fn drill_pressure_reselects_without_moving_retained_copper() {
+        let mut q = coupon();
+        q["repair"] = json!(true);
+        let baseline = run(&q, None).unwrap();
+        assert!(baseline["fixture"].get("drill_pressure").is_none());
+        assert!(baseline.get("drill_pressure_audit").is_none());
+        let at: Pt = parse(&baseline["routes"][0]["probe"][0]).unwrap();
+        let b = Board::compile(parse(&q["board"]).unwrap(), &library().unwrap()).unwrap();
+        // Bring the nominal contact within the uncertainty envelope of a
+        // real routed hole. The unchanged nominal search must still accept it.
+        let via = b.via(at.plus(Pt(1000, 0)), None);
+        q["routes"][0]["vias"] = json!([via]);
+        let nominal = run(&q, None).unwrap();
+        assert_eq!(nominal["routes"][0]["probe"][0], json!(at));
+        q["fixture"] = json!({"drill_pressure":{"xy_each_um":50,"tool_plus_um":75}});
+        let revised = run(&q, None).unwrap();
+        assert_eq!(revised["ok"], true);
+        assert!(revised["drill_rejections"].as_u64().unwrap() > 0);
+        assert_ne!(revised["routes"][0]["probe"][0], json!(at));
+        assert_eq!(revised["routes"][0]["vias"], json!([via]));
+        assert_eq!(revised["drill_pressure_audit"]["worst"]["clear"], true);
+        let mut limited = q.clone();
+        limited["budget"] = json!(1);
+        let exhausted = run(&limited, None).unwrap();
+        assert_eq!(exhausted["checks"], 1);
+        assert_eq!(exhausted["ok"], false);
+        assert_eq!(exhausted["blocked"]["ALPHA"], "budget");
+        q["fixture"] = revised["fixture"].clone();
+        for candidate in [&nominal, &revised] {
+            q["board"] = candidate["board"].clone();
+            q["routes"] = candidate["routes"].clone();
+            let replay = run(&q, None).unwrap();
+            assert_eq!(replay["routes"], candidate["routes"]);
+            assert_eq!(replay["added"], json!([]));
+            if candidate == &nominal {
+                assert_eq!(replay["status"], "missing_access");
+                assert_eq!(replay["blocked"]["ALPHA"], "retain_inaccessible_probe");
+                assert_eq!(replay["drill_pressure_audit"]["worst"]["clear"], false);
+            } else {
+                assert_eq!(replay["ok"], true);
+                assert_eq!(
+                    replay["drill_pressure_audit"],
+                    revised["drill_pressure_audit"]
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn drill_pressure_covers_fixed_and_bare_holes_and_respects_span() {
+        let mut q = coupon();
+        let land = &mut q["board"]["parts"][0]["package"]["lands"]["m"];
+        land["rect"] = json!(true);
+        land["vip_um"] = json!([[0, 0, 340, 300, 600]]);
+        q["board"]["npth"] = json!([[[10000, 8000], 500]]);
+        let b = Board::compile(parse(&q["board"]).unwrap(), &library().unwrap()).unwrap();
+        let f: Fixture =
+            parse(&json!({"drill_pressure":{"xy_each_um":50,"tool_plus_um":75}})).unwrap();
+        let p = b.fixed_barrels()[0].1.at.plus(Pt(1088, 0));
+        assert!(!f.drill_clear(&b, &[], p, 4));
+        assert!(f.drill_clear(&b, &[], p.plus(Pt(1, 0)), 4));
+        assert!(!f.drill_clear(&b, &[], Pt(11100, 8000), 1));
+        let at = Pt(7000, 7000);
+        let runs = [Run {
+            vias: vec![b.via(at, Some(1))],
+            ..Run::default()
+        }];
+        assert!(!f.drill_clear(&b, &runs, at, 1));
+        assert!(f.drill_clear(&b, &runs, at, 4));
+    }
+
+    #[test]
+    fn drill_pressure_rejects_ambiguous_or_negative_inputs() {
+        for invalid in [
+            Value::Null,
+            json!([50, 75]),
+            json!({"xy_each_um":50}),
+            json!({"xy_each_um":-1,"tool_plus_um":75}),
+            json!({"xy_each_um":50,"tool_plus_um":-1}),
+            json!({"xy_each_um":50,"tool_plus_um":75,"extra":1}),
+        ] {
+            assert!(parse::<Fixture>(&json!({"drill_pressure":invalid})).is_err());
+        }
     }
 
     #[test]

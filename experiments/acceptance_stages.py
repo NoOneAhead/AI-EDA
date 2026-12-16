@@ -365,7 +365,8 @@ def project_costs(paths, checked):
 
 
 def peer_detail(directory, key, checked, current, verify_file):
-    from peer_061 import assess as audit_peer
+    from peer_061 import assess as audit_peer, edit_gap
+    from peer_origin_061 import electrical_model
 
     contract = checked(directory / "contract.json", current["peer_sha256"][key])
     # Re-read raw evidence, not grades. This also detects re-signed reports.
@@ -385,11 +386,18 @@ def peer_detail(directory, key, checked, current, verify_file):
         for name, digest in facts["files"].items()
     }
     report = docs["origin"]
+    edit = facts["records"]["M12"]
+    need(
+        edit["status"] == (edit_gap(report) or PASS)
+        and ("edit" in docs) == (edit["status"] == PASS),
+        "inconsistent transaction evidence",
+    )
     maker = docs["manufacturing"]
     cold = checked(directory / "cold/cold.json", report["cold"])
     receipt = checked(
         directory / "cold/initial/package/receipt.json", report["receipt"]
     )
+    need(report["family"] == electrical_model(receipt), "transaction model changed")
     checked(
         directory / "cold/initial/package/design.json",
         receipt["entries"]["design.json"],
@@ -420,6 +428,7 @@ def peer_detail(directory, key, checked, current, verify_file):
         routes_sha256=report["routes"],
         levels=grades,
         structural_m02=facts["structural"],
+        **({"edit_scope": edit} if edit["status"] == UNSUPPORTED else {}),
         regressions=[]
         if current["original"][key] != PASS or facts["status"] == PASS
         else ["L4"],

@@ -7,7 +7,7 @@ import math
 import re
 from pathlib import Path
 from collections import Counter, defaultdict
-from shapely import Point, LineString, box, union_all, get_parts, STRtree
+from shapely import Polygon, Point, LineString, box, union_all, get_parts, STRtree
 from library_022 import ST, TI, load
 
 
@@ -31,11 +31,27 @@ def parse_gerber(path):
     clear = False
     pos = None
     tool = None
-    for s in lines[2:-1]:
+    commands = iter(lines[2:-1])
+    linear = False
+    for s in commands:
         if s in ["%LPD*%", "%LPC*%"]:
             clear = s == "%LPC*%"
         elif s == "G01*":
-            pass
+            linear = True
+        elif s == "G36*":
+            check(linear and not clear, "region mode")
+            ring = []
+            for op in "211111":
+                xy = re.fullmatch(r"X(-?[0-9]+)Y(-?[0-9]+)D0" + op + r"\*", next(commands, ""))
+                check(xy and all(int(v) % 1000 == 0 for v in xy.groups()), "region xy")
+                ring.append(tuple(int(v)//1000 for v in xy.groups()))
+            check(next(commands, "") == "G37*" and ring[0] == ring[-1]
+                  and len(set(ring)) == 5 and Polygon(ring).is_valid, "region contour")
+            ax, ay, bx, by = Polygon(ring).bounds
+            # Retain the ordered path for the area operation and counter equality.
+            path = contour([(x-(ax+bx)/2, y-(ay+by)/2) for x, y in ring[:-1]])
+            pos = ring[-1]
+            yield False, (path, bx-ax, by-ay), ((ax+bx)/2, (ay+by)/2), None
         elif m := re.fullmatch(r"%ADD(\d+)([RC]),([0-9.]+)(?:X([0-9.]+))?\*%", s):
             i, ty, x, y = m.groups()
             check(i not in apertures and bool(y) == (ty == "R"), "aperture")
@@ -122,6 +138,22 @@ def normalize(n):
     return n.split("-")[0] if n.startswith("P") else n
 
 
+def contour(pts):
+    return min(tuple(v[i:] + v[:i]) for v in (pts, pts[::-1]) for i in range(len(v)))
+
+
+def pad_tool(part, land, key):
+    w, h = land[key]
+    cut = land.get("chamfer_um") if key != "paste" else None
+    k = "R" if land["rect"] else "C"
+    if cut is not None:
+        check(k == "R" and all(type(v) is int and 0 < abs(v) < min(w, h) for v in cut), "cut")
+        x, y = (dim//2 if sign > 0 else -dim//2 for dim, sign in zip([w, h], cut, strict=True))
+        points = [(x-cut[0], y), (-x, y), (-x, -y), (x, -y), (x, y-cut[1])]
+        k = contour([trans(dict(part, at=(0, 0)), u, v) for u, v in points])
+    return (k, h, w) if part.get("rot", 0) % 180 else (k, w, h)
+
+
 def padmap(d, lib, *, synthetic_array=None):
     n = len(d["copper"])
     for p in d["parts"]:
@@ -154,10 +186,7 @@ def padmap(d, lib, *, synthetic_array=None):
             a = pkg["lands"][group]
 
             def tool(k, a=a, p=p):
-                x, y = a[k]
-                if p.get("rot", 0) % 180:
-                    x, y = y, x
-                return ("R" if a["rect"] else "C", x, y)
+                return pad_tool(p, a, k)
 
             net = p["bind"].get(key, "!" + p["id"] + "." + key)
             yield (
@@ -182,6 +211,8 @@ def geometry(mark):
     _, (k, x, y), p, z = mark
     if z:
         return LineString([p, z]).buffer(x / 2, quad_segs=24)
+    if isinstance(k, tuple):
+        return Polygon([(p[0]+u, p[1]+v) for u, v in k])
     if k == "C":
         return Point(p).buffer(x / 2, quad_segs=24)
     return box(p[0] - x / 2, p[1] - y / 2, p[0] + x / 2, p[1] + y / 2)

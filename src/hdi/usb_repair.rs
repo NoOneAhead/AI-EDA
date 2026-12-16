@@ -1,5 +1,7 @@
 //! Offline, bounded generation of independent USB-C routing candidates.
 use super::*;
+mod hardware;
+pub(super) use hardware::project;
 mod planning;
 mod ports;
 mod thermal;
@@ -15,6 +17,9 @@ struct Options {
     min_numeric_margin_ohm: Option<f64>,
     #[serde(default)]
     thermal_repair: bool,
+    // Internal project policy. Never let a request claim a verified fill.
+    #[serde(skip)]
+    review_outer: bool,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -72,7 +77,40 @@ fn verify(q: &Value, p: &ports::Ports, row: &mut Value) -> V {
     Ok(json!(screens))
 }
 
-fn explore(d: &Value, p: &ports::Ports, original: &Value, row: &mut Value, opt: &Options) -> V {
+// Apply before adding DFT access. Both orientations, the plane clearance
+// audit, mesh checks, and all operating points must see the revised copper.
+fn fill_for_review(d: &mut Value) -> Res<()> {
+    let board = Board::compile(parse(&d["board"])?, &library()?)?;
+    let mut runs: Vec<Run> = parse(&d["result"]["routes"])?;
+    let fill = carrier::fill::repair_unconstrained_outer(&board, &mut runs, &Set::new())?;
+    require(
+        fill["before_sha256"] == hash(&d["result"]["routes"].to_string()),
+        "USB input routing mismatch",
+    )?;
+    if fill["before_sha256"] != fill["after_sha256"] {
+        let link = pair::link::audit(&board, &runs, d, &[])?;
+        require(link["ok"] == true, "USB link after copper repair")?;
+        let mut lengths = vec![0_i64; board.n()];
+        for &(a, z, l) in runs.iter().flat_map(|r| &r.lines) {
+            lengths[l - 1] += (a.d2(z) as f64).sqrt().round() as i64;
+        }
+        d["link_metrics"] = link["metrics"].clone();
+        let r = &mut d["result"];
+        r["link"] = link;
+        r["coupled"] = json!(pair::review(&board, &runs)?);
+        r["return_risk"] = json!(physics::risk(&board, &runs));
+        r["physics"] = physics::report(&board, &runs);
+        r["before_fill"] = r["routes"].take();
+        r["routes"] = json!(runs);
+        r["revision"] = json!(session::digest(r));
+        r["length_um"] = json!(lengths.iter().sum::<i64>());
+        r["layer_um"] = json!(lengths);
+    }
+    d["outer_fill"] = fill;
+    Ok(())
+}
+
+fn explore(d: &mut Value, p: &ports::Ports, original: &Value, row: &mut Value, opt: &Options) -> V {
     for key in ["nets", "nc", "bom", "electrical", "link"] {
         require(d[key] == original[key], "electrical intent changed")?;
     }
@@ -80,9 +118,20 @@ fn explore(d: &Value, p: &ports::Ports, original: &Value, row: &mut Value, opt: 
         d["routed"] == true && d["ok"] == true,
         "route or nominal limit failed",
     )?;
+    if opt.review_outer {
+        fill_for_review(d)?;
+        row["outer_fill"] = d["outer_fill"].clone();
+    }
     let mut req = request(d);
     req["op"] = json!("power_access");
     req["repair"] = json!(true);
+    if opt.review_outer {
+        let drill = carrier::project::drill::plan(&d["board"], 15)?;
+        req["fixture"] = json!({"drill_pressure":{
+            "xy_each_um":drill["position_axis_um"],
+            "tool_plus_um":drill["tool_plus_um"]
+        }});
+    }
     let access = dft::run(&req, None)?;
     row["probe_status"] = access["status"].clone();
     require(access["ok"] == true, "power access failed")?;
@@ -168,7 +217,12 @@ fn assess(
 }
 
 pub(super) fn run(input: &Value) -> V {
-    let req: Request = parse(input)?;
+    search(input, false)
+}
+
+fn search(input: &Value, review_outer: bool) -> V {
+    let mut req: Request = parse(input)?;
+    req.options.review_outer = review_outer;
     let opt = &req.options;
     let expanded;
     let base = if req.design["op"] == "hardware_brief" {
@@ -245,18 +299,21 @@ pub(super) fn run(input: &Value) -> V {
     let mut history = vec![];
     let mut winner = None;
     for plan in plans.iter().take(trials) {
-        let source = plan.request(base, reserve);
+        let mut source = plan.request(base, reserve);
+        if review_outer {
+            source["launch"]["ep_corners"] = json!(true);
+        }
         let start = Instant::now();
         let routed = usb::run(&source, None);
         let mut row = json!({"line_um":plan.width,"pitch_um":plan.pitch,"outer_um":plan.outer,"fold_reserve_um":reserve,
         "screen_estimate_ohm":plan.estimate,"estimated_margin_ohm":plan.score,"route_us":start.elapsed().as_micros()});
         let t = Instant::now();
-        let result = routed.and_then(|d| {
+        let result = routed.and_then(|mut d| {
             row["trials"] = d["trials"].clone();
             row["open"] = d["result"]["open"].clone();
             row["failures"] = d["failures"].clone();
             row["key"] = d["result"]["key"].clone();
-            let mut candidate = explore(&d, &ports, &initial, &mut row, opt)?;
+            let mut candidate = explore(&mut d, &ports, &initial, &mut row, opt)?;
             candidate["source"] = source;
             candidate["design"] = d;
             Ok(candidate)

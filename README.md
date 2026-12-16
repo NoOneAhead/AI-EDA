@@ -1,8 +1,16 @@
-# AI-EDA 0.62.0
+# AI-EDA 0.63.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.62.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.63.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.63 · 精密采集与 USB 差分接口
+
+从原始中文需求开始，`hardware_project` 现能生成四层精密采集板和 USB-C 转 UART 板。两者沿用原理图、PCB、物料与坐标输出，按实铜检查装配和探点。默认只返回修订、风险与证据入口。
+
+公开组正式 L3 从 3/10 增至 4/10，新增精密采集板。L1、L2 各 5/10，5 题尚未分级。USB 接口板达到 L2，仍缺符合插座厚度与混合孔工艺的叠层证据。精密采集仍缺全温误差及主机边界。L4 和原合同均为 0/10。L3 不含电气放行、实物或认证。
+
+[运行两种工程](docs/project-063.md) · [独立复核和调用成本](docs/validation-063.md) · [精密采集图纸与制造文件](output/v0.63.0/project63/peers/3/cold/initial/package) · [USB 工程](output/v0.63.0/project63/peers/5/cold/initial/package)
 
 ## 0.62 · 从 CAN 与 RS-485 需求生成审查工程
 

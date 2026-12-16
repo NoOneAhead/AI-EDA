@@ -291,7 +291,7 @@ def _unverified(error):
     return grade([reason])
 
 
-def inspect(d, files, src, identity, folder, mutate, root):
+def inspect(d, files, src, identity, folder, mutate, root, require_pressure=False):
     checks = {}
     answer = dict(
         identity=identity,
@@ -365,10 +365,22 @@ def inspect(d, files, src, identity, folder, mutate, root):
         report = window.margins(
             d, src, dict(**metrics, **limits), facts, masks, paste, root
         )
+        if p.get("drawings") and src.get("laminate", {}).get("vendor") == "APTPCB":
+            report["book_lands"] = dict(
+                binding=src["book_lands"],
+                geometry=window.land_report(p, spec, 50, 100),
+                scope="Nominal per-side opening and web. Registration+etch and 127 um stencil are separate sensitivity checks.",
+            )
         checks["M09"] = grade(geometry=metrics, **report)
     except BAD_DATA as error:
         checks["M09"] = _unverified(error)
     try:
+        if require_pressure or "drill_pressure" in d["fixture"]:
+            check(folder is not None, "E_DFT_REVIEW")
+            candidate = document(folder / "review.json")["candidate"]
+            _, answer["drill_pressure"] = window.drilling(
+                d, candidate, ge, spec, require_pressure
+            )
         fixtures = window.fixtures(d, ge, p, masks, paste, spec)
         failures, supplemental = [], []
         for net, v in fixtures.items():
@@ -408,7 +420,7 @@ def inspect(d, files, src, identity, folder, mutate, root):
     return answer
 
 
-def audit(pkg, mutate=True, root="."):
+def audit(pkg, mutate=True, root=".", require_pressure=False):
     folder = Path(pkg)
     d, src, receipt, identity = geo.package(folder)
     files = rb.contents(folder / "cam")
@@ -424,7 +436,7 @@ def audit(pkg, mutate=True, root="."):
             and [i * 1000 for i in brief["size_mm"]] == d["board"]["size"],
             "E_OUTLINE",
         )
-    answer = inspect(d, files, src, identity, folder, mutate, root)
+    answer = inspect(d, files, src, identity, folder, mutate, root, require_pressure)
     check(geo.package(folder)[3] == identity, "E_BOARD_CHANGED")
     return answer
 

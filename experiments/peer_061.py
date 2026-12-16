@@ -7,12 +7,36 @@ from pathlib import Path
 import cold_052
 from common_024 import read, run, enc, save, sha
 from contract_051 import FAIL, UNKNOWN, PASS, STATES, GROUPS, combine, need
-from peer_origin_061 import audit as origin
+from peer_origin_061 import audit as origin, digest
 from public_matrix_052 import replace_one, PUBLIC, TERMS
 from contract_051 import UNSUPPORTED
 
 # Only scheduling knows the public IDs. The solver only sees the original brief.
-REGISTERED = {61: (1,), 62: (1, 6)}
+REGISTERED = {61: (1,), 62: (1, 6), 63: (1, 6, 5, 3)}
+
+# Mandatory transactions stay mandatory even if a run fails or files vanish.
+REQUIRE_EDIT = {"analog_capture": True, "can485_design": True, "usb_uart": False, "precision": False}
+
+
+def edit_gap(report):
+    family = report["family"]
+    need(family in REQUIRE_EDIT, "undeclared edit capability")
+    if report["engineering_hold"] and family != "precision":
+        return UNKNOWN
+    return None if REQUIRE_EDIT[family] else UNSUPPORTED
+
+
+def needs_edit(directory, report):
+    from os.path import lexists
+
+    gap = edit_gap(report)
+    if not gap:
+        return True
+    need(
+        not any(lexists(directory / name) for name in ("branch", "edit.json")),
+        "unexpected edit under hold" if gap == UNKNOWN else "unreported edit attempt",
+    )
+    return False
 
 
 def registered(generation):
@@ -200,7 +224,11 @@ def score(items, origin_report, electrical, manufacturing, geometry, edit=None):
             "factory grade",
         )
         record(k, check["status"], "manufacturing", check["failures"] + check["gaps"])
-    if edit is None:
+    gap = edit_gap(origin_report)
+    need((edit is None) == bool(gap), "edit does not match declared capability")
+    if gap == UNSUPPORTED:
+        record("M12", gap, "origin", "review_open does not support this electrical model")
+    elif gap == UNKNOWN:
         record("M12", UNKNOWN, None, "No verified incremental and rollback pair")
     else:
         need(
@@ -316,15 +344,20 @@ def assess(directory, project, engine, *, exe=None, root=Path(".")):
             save(directory / "contract.json", refusal)
         need(read(directory / "contract.json") == refusal, "changed solver failure")
         return refusal
-    report = origin(directory / "cold", project, engine)
+    report = origin(directory / "cold", project, engine, root=root)
     pkg = directory / "cold/initial/package"
     receipt = read(pkg / "receipt.json")
     d = read(pkg / "design.json")
     family = report["family"]
     if family == "analog_capture":
         from capture_erc_061 import audit
+    elif family == "precision":
+        from precision_erc import audit
     elif family == "can485_design":
         from interface_erc_062 import audit, transfer, record_transfer
+    elif family == "usb_uart":
+        from usb_erc import audit
+        import usb_mixed as factory
     else:
         raise ValueError("missing family auditor")
     files = {}
@@ -356,6 +389,25 @@ def assess(directory, project, engine, *, exe=None, root=Path(".")):
         bind("transfer", data)
         elec = record_transfer(elec, data)
         need(elec["transfer_sha256"] == files["transfer"], "stale pressure binding")
+    elif family in ("usb_uart", "precision"):
+        need(binding["routes_sha256"] == report["routes"], "mixed ERC copper")
+        if family == "usb_uart":
+            signal = elec["signal"]
+            ids = signal["evidence"]
+            need(
+                signal["geometry_checked"] is True
+                and ids["board_sha256"] == digest(d["board"])
+                and ids["routes_sha256"] == report["routes"]
+                and ids["revision"] == report["revision"]
+                and ids["receipt_sha256"] == report["receipt"]
+                and ids["design_sha256"] == receipt["entries"]["design.json"]
+                and ids["source_sha256"] == receipt["entries"]["source.json"]
+                and ids["book_sha256"] == report["usb"]["book"],
+                "mixed signal evidence",
+            )
+        # Origin verifies the native heat cases. These are still conditional.
+        need(elec.get("operating", {}).get("M05", {}).get("status", UNKNOWN) in (UNKNOWN, FAIL),
+             "conditional rail screens cannot qualify thermal limits")
     else:
         from capture_heat import review as heat_review
 
@@ -369,7 +421,11 @@ def assess(directory, project, engine, *, exe=None, root=Path(".")):
         )
         bind("thermal", heat)
     bind("electrical", elec)
-    fab = factory.audit(pkg, mutate=True, root=root)
+    options = {
+        "usb_uart": dict(require_pressure=True, require_chamfer=True),
+        "precision": dict(require_pressure=True),
+    }.get(family, {})
+    fab = factory.audit(pkg, mutate=True, root=root, **options)
     identity = fab["identity"]
     need(
         identity["board"] == report["board"]
@@ -457,15 +513,9 @@ def assess(directory, project, engine, *, exe=None, root=Path(".")):
         else FAIL
     )
     edit = None
-    if not report["engineering_hold"]:
+    if needs_edit(directory, report):
         edit = edit_evidence(directory, pkg, receipt, d, engine, exe, root)
         bind("edit", edit)
-    else:
-        need(
-            not (directory / "branch").exists()
-            and not (directory / "edit.json").exists(),
-            "unexpected edit under hold",
-        )
     result = score(d["schematic"]["bom"], report, elec, fab, drc, edit)
     proof = dict(
         project=project,
@@ -642,15 +692,12 @@ def generate_peer(p, n, exe):
         and proof["connected"] == PASS
         and proof["structural"] == PASS
     ):
-        from peer_controls_061 import controls, reopen_controls
-        from test_general_fab_061 import run as challenge
+        from peer_controls_061 import controls, reopen_controls, factory_controls
 
         tests = controls(p)
         tests["reopen"] = reopen_controls(p / "cold/initial/package", exe)
-        audit = challenge(
-            p / "cold/initial/package", Path("."), read(p / "manufacturing.json")
-        )
-        save(p / "negative.json", dict(tests, factory=audit["additional_controls"]))
+        tested = factory_controls(p / "cold/initial/package", read(p / "manufacturing.json"))
+        save(p / "negative.json", dict(tests, factory=tested))
 
 
 def measure_project(p, exe):

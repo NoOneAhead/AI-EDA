@@ -77,3 +77,26 @@ fn no_net_overcount_of_internal_current() {
     }
     assert!(sum.values().sum::<f64>().abs() < 1e-12);
 }
+
+#[test]
+fn escape_reserve_validates_geometry_before_placement() {
+    let q = case();
+    let r: Request = parse(&q).unwrap();
+    let book = records().unwrap();
+    let mut a = topology(&book, &r).unwrap();
+    a.parts = mapped_parts(&a, &library().unwrap()).unwrap();
+    let mut p = layout::plan(&a, &r, &book, true, false).unwrap();
+    for invalid in [json!({"UNKNOWN":1}), json!({"U1":-1}), json!({"U1":5001})] {
+        p["placement"]["escape_um"] = invalid;
+        assert!(arrange::arrange(&p).unwrap_err().contains("escape reserve"));
+    }
+    p["placement"]["escape_um"] = json!({"U1":1040});
+    let placed = arrange::arrange(&p).unwrap();
+    let board = Board::compile(parse(&placed["board"]).unwrap(), &library().unwrap()).unwrap();
+    verify(&board, &a).unwrap();
+    for p in board.pins.iter().filter(|p| p.id.starts_with("U1.")) {
+        for other in board.pins.iter().filter(|p| !p.id.starts_with("U1.")) {
+            assert!(!p.shape().too_close(other.shape(), 1040));
+        }
+    }
+}

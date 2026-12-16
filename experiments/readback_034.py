@@ -15,7 +15,7 @@ from copy import deepcopy
 from pathlib import Path
 import gerbonara as gb
 from gerbonara.apertures import CircleAperture, RectangleAperture, ExcellonTool
-from gerbonara.graphic_objects import Line, Flash
+from gerbonara.graphic_objects import Line, Flash, Region
 import shapely as sh
 
 
@@ -270,7 +270,33 @@ _DRILL = re.compile(
 )
 
 
-def _plot_subset(text, name):
+_REGION = re.compile(
+    r"G36\*\s*(X-?[0-9]+Y-?[0-9]+)D02\*\s*"
+    r"(?:X-?[0-9]+Y-?[0-9]+D01\*\s*){4}\1D01\*\s*G37\*\s*"
+)
+
+
+def _pentagon(vertices):
+    """A single convex closed contour with an orthogonal envelope cut once."""
+    check(len(vertices) == 6 and vertices[-1] == vertices[0]
+          and len(set(vertices)) == 5 and sh.Polygon(vertices).is_valid, "E_CONTOUR")
+    points = vertices[:-1]
+    entries = [points, points[::-1]]
+    return min(tuple(v[i:] + v[:i]) for v in entries for i in range(5))
+
+
+def bevel(at, w, h, cut):
+    dx, dy = cut
+    check(type(dx) is int and type(dy) is int and 0 < abs(dx) == abs(dy) < min(w, h)
+          and not w % 2 and not h % 2, "E_BEVEL")
+    x, y = (a + (dim // 2 if c > 0 else -dim // 2)
+            for a, dim, c in zip(at, (w, h), cut, strict=True))
+    triangle = sh.Polygon([(x, y), (x-dx, y), (x, y-dy)])
+    region = rect(at, w, h).difference(triangle)
+    return (True, _pentagon(list(region.exterior.coords)), w, h, tuple(at), None)
+
+
+def _plot_subset(text, name, regions=False):
     if name.endswith(".drl"):
         for line in text.splitlines():
             if line.strip():
@@ -279,22 +305,37 @@ def _plot_subset(text, name):
     check("%MOIN*%" not in text, "E_UNIT", name)
     text = text.strip()
     i = 0
+    active = False
     while i < len(text):
+        if regions and active and text.startswith("G36*", i):
+            token = _REGION.match(text, i)
+            check(token, "E_REGION_COMMAND", (name, i))
+            i = token.end()
+            continue
         token = _FILM.match(text, i)
         check(token, "E_FILM_COMMAND", (name, i))
+        active |= token[0].strip() == "G01*"
         i = token.end()
 
 
-def signals(files, name):
+def signals(files, name, *, regions=False):
     """Read the supported positive-image, metric Gerber and Excellon subset."""
     parser = gb.ExcellonFile if name.endswith(".drl") else gb.GerberFile
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         text = files[name].decode("ascii")
-        _plot_subset(text, name)
+        _plot_subset(text, name, regions)
         parsed = parser.from_string(text, filename=name)
     _file_role(files, name, text, parsed)
     for obj in parsed.objects:
+        if regions and isinstance(obj, Region):
+            check(obj.unit == gb.MM and obj.polarity_dark and not any(obj.arc_centers), "E_REGION")
+            points = _pentagon([(um(x), um(y)) for x, y in obj.outline])
+            xs, ys = zip(*points)
+            w, h = max(xs) - min(xs), max(ys) - min(ys)
+            at = (min(xs)+w/2, min(ys)+h/2)
+            yield True, points, w, h, at, None
+            continue
         check(
             isinstance(obj, (Flash, Line))
             and obj.unit == gb.MM
@@ -343,6 +384,8 @@ def rect(at, w, h):
 
 def geometry(command):
     _, mode, w, h, at, to = command
+    if isinstance(mode, tuple):
+        return sh.Polygon(mode)
     if to is not None:
         return sh.LineString([at, to]).buffer(w / 2, quad_segs=96)
     return rect(at, w, h) if mode == "rect" else disc(at, w / 2)
@@ -543,6 +586,8 @@ def model(logic, b, positions, books, legacy):
 
 def core(cmd):
     _, mode, w, h, at, end = cmd
+    if isinstance(mode, tuple):
+        return sh.Polygon(mode), 0
     if mode == "rect":
         return rect(at, w, h), 0
     return (sh.LineString([at, end]) if end else sh.Point(at)), w / 2

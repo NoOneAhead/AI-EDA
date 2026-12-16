@@ -1,0 +1,657 @@
+{
+  "cases": [
+    {
+      "analog": {
+        "case": "declared_low",
+        "energy_w": 8.230655740293358e-14,
+        "iterations": 352,
+        "residual_a": 1.474333806081307e-11,
+        "sweep": [
+          {
+            "analog_half_uv": {
+              "U2.24": 53.86445307835439,
+              "U2.48": 46.873743752078816
+            },
+            "analog_threshold_ma": {
+              "U2.24": null,
+              "U2.48": null
+            },
+            "declared_uv": {
+              "U2.24": 68.29346488080614,
+              "U2.48": 57.954409886449575
+            },
+            "direct_drive_first": 0.0,
+            "shunt_ohm": "open"
+          },
+          {
+            "analog_half_uv": {
+              "U2.24": 53.864453078323706,
+              "U2.48": 46.873743752048675
+            },
+            "analog_threshold_ma": {
+              "U2.24": null,
+              "U2.48": null
+            },
+            "declared_uv": {
+              "U2.24": 68.29346488077577,
+              "U2.48": 57.95440988641998
+            },
+            "direct_drive_first": 1.0,
+            "shunt_ohm": "open"
+          },
+          {
+            "analog_half_uv": {
+              "U2.24": 53.86445307841282,
+              "U2.48": 46.87374375213693
+            },
+            "analog_threshold_ma": {
+              "U2.24": null,
+              "U2.48": null
+            },
+            "declared_uv": {
+              "U2.24": 68.29346488086414,
+              "U2.48": 57.95440988650726
+            },
+            "direct_drive_first": 0.5,
+            "shunt_ohm": "short"
+          },
+          {
+            "analog_half_uv": {
+              "U2.24": 53.86445307837683,
+              "U2.48": 46.87374375209898
+            },
+            "analog_threshold_ma": {
+              "U2.24": null,
+              "U2.48": null
+            },
+            "declared_uv": {
+              "U2.24": 68.29346488082902,
+              "U2.48": 57.95440988646942
+            },
+            "direct_drive_first": 0.5,
+            "shunt_ohm": 0.001
+          }
+        ],
+        "total_ma": 10.0
+      },
+      "bounds": {
+        "boundaries": 512,
+        "conductors": {
+          "GND": {
+            "energy_w": 2.6291902682773483e-18,
+            "iterations": 64,
+            "residual_a": 5.0604147430068246e-14
+          },
+          "VCC": {
+            "energy_w": 6.933223526545129e-14,
+            "iterations": 60,
+            "residual_a": 1.3531607258310263e-11
+          },
+          "VEXT": {
+            "energy_w": 2.5560066216345767e-17,
+            "iterations": 8,
+            "residual_a": 1.4210854715202004e-14
+          },
+          "VIN": {
+            "energy_w": 2.2768245622195593e-17,
+            "iterations": 16,
+            "residual_a": 9.06219543850284e-15
+          }
+        },
+        "max_delta_v": 7.733975135662541e-13
+      },
+      "key": "63b18b0d95ec02e56e91ffde0a677965a3c9d16c746e2253a2476a74111cc5eb",
+      "loss": {
+        "GND": {
+          "kcl_a": 1.2846696514149711e-14,
+          "power_residual_w": 7.589415207398531e-19,
+          "watts": 0.00020067559501644338
+        },
+        "VCC": {
+          "kcl_a": 1.4600896880434533e-11,
+          "power_residual_w": 8.16692633659466e-14,
+          "watts": 0.000882376210761008
+        },
+        "VEXT": {
+          "kcl_a": 1.4210854715202004e-14,
+          "power_residual_w": 2.5668486433594317e-17,
+          "watts": 0.00023613382664708458
+        },
+        "VIN": {
+          "kcl_a": 7.105427357601002e-15,
+          "power_residual_w": 7.589415207398531e-18,
+          "watts": 0.0007783918093466945
+        }
+      },
+      "vin": {
+        "energy_w": 1.4051260155412137e-16,
+        "iterations": 100,
+        "pins": {
+          "U1.5": {
+            "extrema_ma": [
+              -163.31521134675182,
+              7.494005416219807e-13
+            ],
+            "finite_100uohm_example_ma": -153.88974145465318,
+            "finite_1mohm_example_ma": -112.80501512625705
+          },
+          "U1.6": {
+            "extrema_ma": [
+              -130.73193310170393,
+              32.58327824504013
+            ],
+            "finite_100uohm_example_ma": 23.15780835295171,
+            "finite_1mohm_example_ma": -17.92691797544688
+          },
+          "U3.5": {
+            "extrema_ma": [
+              -81.56923686335521,
+              4.28129753871076e-12
+            ],
+            "finite_100uohm_example_ma": -45.859647647599594,
+            "finite_1mohm_example_ma": -43.42480983042525
+          },
+          "U3.6": {
+            "extrema_ma": [
+              -81.56923686335679,
+              6.626643678231403e-13
+            ],
+            "finite_100uohm_example_ma": -35.70958921577392,
+            "finite_1mohm_example_ma": -38.14442703293116
+          }
+        },
+        "residual_a": 3.269606807521086e-14
+      }
+    },
+    {
+      "analog": {
+        "case": "declared_low",
+        "energy_w": 8.903435714385788e-14,
+        "iterations": 352,
+        "residual_a": 1.5496992578079016e-11,
+        "sweep": [
+          {
+            "analog_half_uv": {
+              "U2.24": 53.86448337419878,
+              "U2.48": 46.87371756995886
+            },
+            "analog_threshold_ma": {
+              "U2.24": null,
+              "U2.48": null
+            },
+            "declared_uv": {
+              "U2.24": 68.29349915315781,
+              "U2.48": 57.95437934704058
+            },
+            "direct_drive_first": 0.0,
+            "shunt_ohm": "open"
+          },
+          {
+            "analog_half_uv": {
+              "U2.24": 53.86448337419878,
+              "U2.48": 46.87371756995886
+            },
+            "analog_threshold_ma": {
+              "U2.24": null,
+              "U2.48": null
+            },
+            "declared_uv": {
+              "U2.24": 68.29349915315781,
+              "U2.48": 57.95437934704058
+            },
+            "direct_drive_first": 1.0,
+            "shunt_ohm": "open"
+          },
+          {
+            "analog_half_uv": {
+              "U2.24": 53.864483374198564,
+              "U2.48": 46.87371756995865
+            },
+            "analog_threshold_ma": {
+              "U2.24": null,
+              "U2.48": null
+            },
+            "declared_uv": {
+              "U2.24": 68.29349915315758,
+              "U2.48": 57.95437934704036
+            },
+            "direct_drive_first": 0.5,
+            "shunt_ohm": "short"
+          },
+          {
+            "analog_half_uv": {
+              "U2.24": 53.86448337419878,
+              "U2.48": 46.87371756995886
+            },
+            "analog_threshold_ma": {
+              "U2.24": null,
+              "U2.48": null
+            },
+            "declared_uv": {
+              "U2.24": 68.29349915315781,
+              "U2.48": 57.95437934704058
+            },
+            "direct_drive_first": 0.5,
+            "shunt_ohm": 0.001
+          }
+        ],
+        "total_ma": 10.0
+      },
+      "bounds": {
+        "boundaries": 512,
+        "conductors": {
+          "GND": {
+            "energy_w": 3.604972223514302e-18,
+            "iterations": 64,
+            "residual_a": 6.742540231788894e-14
+          },
+          "VCC": {
+            "energy_w": 7.500001054233651e-14,
+            "iterations": 60,
+            "residual_a": 1.4223316968653421e-11
+          },
+          "VEXT": {
+            "energy_w": 2.5560066216345767e-17,
+            "iterations": 8,
+            "residual_a": 1.4210854715202004e-14
+          },
+          "VIN": {
+            "energy_w": 2.2768245622195593e-17,
+            "iterations": 16,
+            "residual_a": 9.06219543850284e-15
+          }
+        },
+        "max_delta_v": 8.301074874684199e-13
+      },
+      "key": "6fee7d55edea19bf5b83a4fc4419f8698138ac66c0db698a7714319328b1864f",
+      "loss": {
+        "GND": {
+          "kcl_a": 2.5299411837981635e-14,
+          "power_residual_w": 1.0570971181733668e-18,
+          "watts": 0.0002015306724461154
+        },
+        "VCC": {
+          "kcl_a": 1.5488874072211445e-11,
+          "power_residual_w": 8.89466451881038e-14,
+          "watts": 0.000910575017774692
+        },
+        "VEXT": {
+          "kcl_a": 1.4210854715202004e-14,
+          "power_residual_w": 2.5668486433594317e-17,
+          "watts": 0.00023613382664708458
+        },
+        "VIN": {
+          "kcl_a": 7.105427357601002e-15,
+          "power_residual_w": 7.589415207398531e-18,
+          "watts": 0.0007783918093466945
+        }
+      },
+      "vin": {
+        "energy_w": 1.4051260155412137e-16,
+        "iterations": 100,
+        "pins": {
+          "U1.5": {
+            "extrema_ma": [
+              -163.31521134675182,
+              7.494005416219807e-13
+            ],
+            "finite_100uohm_example_ma": -153.88974145465318,
+            "finite_1mohm_example_ma": -112.80501512625705
+          },
+          "U1.6": {
+            "extrema_ma": [
+              -130.73193310170393,
+              32.58327824504013
+            ],
+            "finite_100uohm_example_ma": 23.15780835295171,
+            "finite_1mohm_example_ma": -17.92691797544688
+          },
+          "U3.5": {
+            "extrema_ma": [
+              -81.56923686335521,
+              4.28129753871076e-12
+            ],
+            "finite_100uohm_example_ma": -45.859647647599594,
+            "finite_1mohm_example_ma": -43.42480983042525
+          },
+          "U3.6": {
+            "extrema_ma": [
+              -81.56923686335679,
+              6.626643678231403e-13
+            ],
+            "finite_100uohm_example_ma": -35.70958921577392,
+            "finite_1mohm_example_ma": -38.14442703293116
+          }
+        },
+        "residual_a": 3.269606807521086e-14
+      }
+    },
+    {
+      "analog": {
+        "case": "declared_low",
+        "energy_w": 8.941393632444505e-14,
+        "iterations": 352,
+        "residual_a": 1.6018632600922622e-11,
+        "sweep": [
+          {
+            "analog_half_uv": {
+              "U2.24": 53.952746376800874,
+              "U2.48": 46.86226055907968
+            },
+            "analog_threshold_ma": {
+              "U2.24": null,
+              "U2.48": null
+            },
+            "declared_uv": {
+              "U2.24": 68.3878870291391,
+              "U2.48": 57.942970173300914
+            },
+            "direct_drive_first": 0.0,
+            "shunt_ohm": "open"
+          },
+          {
+            "analog_half_uv": {
+              "U2.24": 53.952746376767806,
+              "U2.48": 46.862260559046724
+            },
+            "analog_threshold_ma": {
+              "U2.24": null,
+              "U2.48": null
+            },
+            "declared_uv": {
+              "U2.24": 68.38788702910625,
+              "U2.48": 57.94297017326839
+            },
+            "direct_drive_first": 1.0,
+            "shunt_ohm": "open"
+          },
+          {
+            "analog_half_uv": {
+              "U2.24": 53.9527463767664,
+              "U2.48": 46.8622605590438
+            },
+            "analog_threshold_ma": {
+              "U2.24": null,
+              "U2.48": null
+            },
+            "declared_uv": {
+              "U2.24": 68.38788702910408,
+              "U2.48": 57.942970173264925
+            },
+            "direct_drive_first": 0.5,
+            "shunt_ohm": "short"
+          },
+          {
+            "analog_half_uv": {
+              "U2.24": 53.95274637686235,
+              "U2.48": 46.8622605591417
+            },
+            "analog_threshold_ma": {
+              "U2.24": null,
+              "U2.48": null
+            },
+            "declared_uv": {
+              "U2.24": 68.38788702920155,
+              "U2.48": 57.942970173364124
+            },
+            "direct_drive_first": 0.5,
+            "shunt_ohm": 0.001
+          }
+        ],
+        "total_ma": 10.0
+      },
+      "bounds": {
+        "boundaries": 512,
+        "conductors": {
+          "GND": {
+            "energy_w": 2.7511630126819675e-18,
+            "iterations": 64,
+            "residual_a": 5.088003295072246e-14
+          },
+          "VCC": {
+            "energy_w": 7.482111718387641e-14,
+            "iterations": 60,
+            "residual_a": 1.4569026540733887e-11
+          },
+          "VEXT": {
+            "energy_w": 2.225324959026498e-17,
+            "iterations": 8,
+            "residual_a": 8.229528170033973e-15
+          },
+          "VIN": {
+            "energy_w": 1.599198204416119e-17,
+            "iterations": 16,
+            "residual_a": 7.105427357601002e-15
+          }
+        },
+        "max_delta_v": 8.231898642558841e-13
+      },
+      "key": "58b462f707da5d6cb1352ebe8b81d54591e7ef9303c34383b77916920a3cf6f4",
+      "loss": {
+        "GND": {
+          "kcl_a": 1.3845845927663191e-14,
+          "power_residual_w": 7.589415207398531e-19,
+          "watts": 0.00020095786616094256
+        },
+        "VCC": {
+          "kcl_a": 1.5866325614455334e-11,
+          "power_residual_w": 8.873771942946584e-14,
+          "watts": 0.00088250778643674
+        },
+        "VEXT": {
+          "kcl_a": 6.661338147750939e-15,
+          "power_residual_w": 1.6642503347652493e-17,
+          "watts": 0.00024655606722772495
+        },
+        "VIN": {
+          "kcl_a": 5.218048215738236e-15,
+          "power_residual_w": 1.474514954580286e-17,
+          "watts": 0.0007830160241195094
+        }
+      },
+      "vin": {
+        "energy_w": 1.9081958235744878e-16,
+        "iterations": 100,
+        "pins": {
+          "U1.5": {
+            "extrema_ma": [
+              -163.31521134675359,
+              -2.498001805406602e-13
+            ],
+            "finite_100uohm_example_ma": -153.8897414546663,
+            "finite_1mohm_example_ma": -112.8050151262556
+          },
+          "U1.6": {
+            "extrema_ma": [
+              -130.73193310170308,
+              32.58327824504351
+            ],
+            "finite_100uohm_example_ma": 23.1578083529538,
+            "finite_1mohm_example_ma": -17.9269179754476
+          },
+          "U3.5": {
+            "extrema_ma": [
+              -81.56923686339272,
+              5.662137425588298e-12
+            ],
+            "finite_100uohm_example_ma": -78.10784830896141,
+            "finite_1mohm_example_ma": -61.94495660012076
+          },
+          "U3.6": {
+            "extrema_ma": [
+              -81.56923686335476,
+              8.043987624572873e-13
+            ],
+            "finite_100uohm_example_ma": -3.4613885544233804,
+            "finite_1mohm_example_ma": -19.62428026322415
+          }
+        },
+        "residual_a": 4.496403249731884e-14
+      }
+    },
+    {
+      "analog": {
+        "case": "declared_low",
+        "energy_w": 9.391023115395969e-14,
+        "iterations": 352,
+        "residual_a": 1.634721524812477e-11,
+        "sweep": [
+          {
+            "analog_half_uv": {
+              "U2.24": 53.952779073665944,
+              "U2.48": 46.862234555645685
+            },
+            "analog_threshold_ma": {
+              "U2.24": null,
+              "U2.48": null
+            },
+            "declared_uv": {
+              "U2.24": 68.38792403749989,
+              "U2.48": 57.94293979846936
+            },
+            "direct_drive_first": 0.0,
+            "shunt_ohm": "open"
+          },
+          {
+            "analog_half_uv": {
+              "U2.24": 53.952779073665944,
+              "U2.48": 46.862234555645685
+            },
+            "analog_threshold_ma": {
+              "U2.24": null,
+              "U2.48": null
+            },
+            "declared_uv": {
+              "U2.24": 68.38792403749989,
+              "U2.48": 57.94293979846936
+            },
+            "direct_drive_first": 1.0,
+            "shunt_ohm": "open"
+          },
+          {
+            "analog_half_uv": {
+              "U2.24": 53.95277907366584,
+              "U2.48": 46.86223455564558
+            },
+            "analog_threshold_ma": {
+              "U2.24": null,
+              "U2.48": null
+            },
+            "declared_uv": {
+              "U2.24": 68.38792403749977,
+              "U2.48": 57.942939798469254
+            },
+            "direct_drive_first": 0.5,
+            "shunt_ohm": "short"
+          },
+          {
+            "analog_half_uv": {
+              "U2.24": 53.952779073665944,
+              "U2.48": 46.862234555645685
+            },
+            "analog_threshold_ma": {
+              "U2.24": null,
+              "U2.48": null
+            },
+            "declared_uv": {
+              "U2.24": 68.38792403749989,
+              "U2.48": 57.94293979846936
+            },
+            "direct_drive_first": 0.5,
+            "shunt_ohm": 0.001
+          }
+        ],
+        "total_ma": 10.0
+      },
+      "bounds": {
+        "boundaries": 512,
+        "conductors": {
+          "GND": {
+            "energy_w": 4.065758146820642e-18,
+            "iterations": 64,
+            "residual_a": 7.505109001718774e-14
+          },
+          "VCC": {
+            "energy_w": 7.910826941431859e-14,
+            "iterations": 60,
+            "residual_a": 1.5003796816071002e-11
+          },
+          "VEXT": {
+            "energy_w": 2.225324959026498e-17,
+            "iterations": 8,
+            "residual_a": 8.229528170033973e-15
+          },
+          "VIN": {
+            "energy_w": 1.599198204416119e-17,
+            "iterations": 16,
+            "residual_a": 7.105427357601002e-15
+          }
+        },
+        "max_delta_v": 8.637654868161142e-13
+      },
+      "key": "d65b46dbcb2b163a256be5e50e68272ad933e1b16073c2f197c3dc82118bc905",
+      "loss": {
+        "GND": {
+          "kcl_a": 2.941576162161544e-14,
+          "power_residual_w": 1.1926223897340549e-18,
+          "watts": 0.00020164937146181926
+        },
+        "VCC": {
+          "kcl_a": 1.6339110620045005e-11,
+          "power_residual_w": 9.382197709711937e-14,
+          "watts": 0.0009107065991445977
+        },
+        "VEXT": {
+          "kcl_a": 6.661338147750939e-15,
+          "power_residual_w": 1.6642503347652493e-17,
+          "watts": 0.00024655606722772495
+        },
+        "VIN": {
+          "kcl_a": 5.218048215738236e-15,
+          "power_residual_w": 1.474514954580286e-17,
+          "watts": 0.0007830160241195094
+        }
+      },
+      "vin": {
+        "energy_w": 1.9081958235744878e-16,
+        "iterations": 100,
+        "pins": {
+          "U1.5": {
+            "extrema_ma": [
+              -163.31521134675359,
+              -2.498001805406602e-13
+            ],
+            "finite_100uohm_example_ma": -153.8897414546663,
+            "finite_1mohm_example_ma": -112.8050151262556
+          },
+          "U1.6": {
+            "extrema_ma": [
+              -130.73193310170308,
+              32.58327824504351
+            ],
+            "finite_100uohm_example_ma": 23.1578083529538,
+            "finite_1mohm_example_ma": -17.9269179754476
+          },
+          "U3.5": {
+            "extrema_ma": [
+              -81.56923686339272,
+              5.662137425588298e-12
+            ],
+            "finite_100uohm_example_ma": -78.10784830896141,
+            "finite_1mohm_example_ma": -61.94495660012076
+          },
+          "U3.6": {
+            "extrema_ma": [
+              -81.56923686335476,
+              8.043987624572873e-13
+            ],
+            "finite_100uohm_example_ma": -3.4613885544233804,
+            "finite_1mohm_example_ma": -19.62428026322415
+          }
+        },
+        "residual_a": 4.496403249731884e-14
+      }
+    }
+  ],
+  "summary_sha256": "b797bec8b726e27e0989fee98ff832b7d49b12a00affef54ac2332ca61a4d7bd"
+}

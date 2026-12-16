@@ -51,13 +51,13 @@ fn proposal(
     let t = Instant::now();
     let result = usb::run(&q, None);
     row["route_us"] = json!(t.elapsed().as_micros());
-    let d = result?;
+    let mut d = result?;
     row["trials"] = d["trials"].clone();
     row["key"] = d["result"]["key"].clone();
     row["failures"] = d["failures"].clone();
     row["open"] = d["result"]["open"].clone();
     row["revision"] = d["result"]["revision"].clone();
-    let mut next = explore(&d, p, &v["design"], row, opt)?;
+    let mut next = explore(&mut d, p, &v["design"], row, opt)?;
     next["source"] = q;
     next["design"] = d;
     row["access_key"] = next["access"]["key"].clone();

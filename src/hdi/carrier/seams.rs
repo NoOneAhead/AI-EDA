@@ -346,6 +346,39 @@ fn candidates(b: &Board, r: &Run, kind: Kind) -> Vec<Run> {
 }
 
 pub(super) fn repair(b: &Board, runs: &mut [Run], limits: &Value) -> V {
+    repair_with(b, runs, |paths| check_links(b, paths, limits).is_ok())
+}
+
+/// Change geometry only on a private, unlocked, unprobed trial. The caller
+/// subsequently rebuilds test access and analyses from the accepted copper.
+pub(in crate::hdi) fn uncommitted(b: &Board, runs: &mut [Run]) -> V {
+    require(
+        b.d.locked.is_empty()
+            && b.d.probes.is_empty()
+            && b.d.coupled.is_empty()
+            && b.d.pairs.is_empty()
+            && b.d.rules.power.is_none()
+            && b.d.rules.width_um.is_empty()
+            && runs
+                .iter()
+                .all(|r| r.probe.is_none() && r.width_um.is_empty())
+            && b.verify(runs)?.is_empty(),
+        "unconstrained seam trial",
+    )?;
+    let before = hash(&json!(runs).to_string());
+    let old: Vec<_> = runs.iter().map(|r| (r.net.clone(), r.vias.len())).collect();
+    let mut report = repair_with(b, runs, |paths| {
+        old.iter()
+            .zip(paths)
+            .all(|((k, n), r)| &r.net == k && r.vias.len() == *n)
+    })?;
+    require(b.verify(runs)?.is_empty(), "surface recheck")?;
+    report["before_sha256"] = json!(before);
+    report["after_sha256"] = json!(hash(&json!(runs).to_string()));
+    Ok(report)
+}
+
+fn repair_with(b: &Board, runs: &mut [Run], guard: impl Fn(&[Run]) -> bool) -> V {
     let mut edits = vec![];
     let mut held = vec![];
     let mut tries = 0;
@@ -373,9 +406,7 @@ pub(super) fn repair(b: &Board, runs: &mut [Run], limits: &Value) -> V {
                             continue;
                         }
                         let previous = std::mem::replace(&mut runs[idx], candidate);
-                        if b.verify(runs).is_ok_and(|open| open.is_empty())
-                            && check_links(b, runs, limits).is_ok()
-                        {
+                        if b.verify(runs).is_ok_and(|open| open.is_empty()) && guard(runs) {
                             edits.push(json!({"net":net,"kind":format!("{item:?}"),"before":pending.len(),"after":issues.len(),"delta_um":runs[idx].length()-previous.length()}));
                             pending = issues;
                             improved = true;

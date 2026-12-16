@@ -598,13 +598,17 @@ def topology(q, book):
     )
 
 
-def board_check(q, book, legacy):
+def board_check(q, book, legacy, *, dual_ground=False, paste_um=None):
     n = topology(q, book)
     b = q["board"]
     fields(b, size=[78000, 52000], ground=n["ground"], process="ML23")
     require(
         len(b["copper"]) == 4
-        and b["planes"] in ({"2": n["ground"]}, {"2": n["ground"], "3": n["vio"]})
+        and (
+            b["planes"] == {"2": n["ground"], "3": n["ground"]}
+            if dual_ground
+            else b["planes"] in ({"2": n["ground"]}, {"2": n["ground"], "3": n["vio"]})
+        )
         and min(b["line"], b["gap"]) >= 150
         and b["min_finished_um"] >= 250,
         "process or planes",
@@ -671,7 +675,12 @@ def board_check(q, book, legacy):
                 land["mask"] == [v + 2 * m for v in land["size"]], key + " solder mask"
             )
             require(
-                land["paste"] == [v - (20 if old else 0) for v in land["size"]]
+                land["paste"]
+                == (
+                    paste_um[name][i]
+                    if paste_um and name in paste_um
+                    else [v - (20 if old else 0) for v in land["size"]]
+                )
                 and not land.get("paste_offsets"),
                 key + " paste",
             )
@@ -804,7 +813,7 @@ def test_faults(raw, old, book, rc):
     return failures
 
 
-def deck_faults(q, book, legacy, n):
+def deck_faults(q, book, legacy, n, **options):
     failures = {}
     a, u, j = n["adc"], n["reference"], n["spi"]
     for tag, x, y in [
@@ -850,7 +859,7 @@ def deck_faults(q, book, legacy, n):
             w["bom"][n["branches"][0]["series"]] = SERIES
         elif tag == "adc_rating":
             p["mpn"] = "ADS124S06IPBSR"
-        failures[tag] = rejects(lambda: board_check(w, book, legacy))
+        failures[tag] = rejects(lambda: board_check(w, book, legacy, **options))
     return failures
 
 

@@ -1,21 +1,100 @@
 """Physical screens for sealed, top-only ML23 SMD carriers (all distances um)."""
 
 from collections import Counter
+from copy import deepcopy
+from decimal import Decimal
 from itertools import combinations
-from math import dist, hypot, ulp
+from math import dist, hypot, ulp, isclose
 from pathlib import Path
 
 import shapely as sh
 import readback_034 as rb
-from carrier_physical_061 import check, flash, document
+from carrier_physical_061 import check, flash, document, canonical
 
 
 def public_common():
     # The caller can supply a component root, never a replacement contract.
-    contract = (
-        Path(rb.__file__).resolve().parents[1] / "examples/acceptance/public.json"
-    )
+    from common_024 import __file__ as base
+
+    contract = Path(base).resolve().parents[1] / "examples/acceptance/public.json"
     return document(contract)["common"]
+
+
+def selected_lands(path, cards, selection):
+    """Bind the selected, pin-preserving land and stencil revision to its base book."""
+    doc = rb.reference(path)
+    check(
+        doc["schema"] == "BookLands/1"
+        and doc["units"] == "um"
+        and doc["base_sha256"] == rb.sha(path.with_name("parts.json").read_bytes())
+        and selection["sha256"] == rb.sha(path.read_bytes())
+        and set(selection) == {"sha256", "versions"},
+        "E_LAND_INDEX",
+    )
+    check(
+        set(doc) == {"schema", "units", "base_sha256", "parts"}
+        and doc["parts"].keys() & cards.keys() == selection["versions"].keys(),
+        "E_LAND_APPLY",
+    )
+    for mpn, version in selection["versions"].items():
+        row = doc["parts"].get(mpn, {})
+        check(
+            version and row.get("version") == version and mpn in cards, "E_LAND_VERSION"
+        )
+        card = cards[mpn]
+        n = len(card["pins"])
+        check(
+            set(row)
+            == {
+                "version",
+                "source",
+                "locator",
+                "source_sha256",
+                "pads_um",
+                "paste_um",
+                "mask_clearance_um",
+                "scope",
+            }
+            and n == len(card["pads_um"]) == len(row["pads_um"]) == len(row["paste_um"])
+            and all(
+                len(p) == 4
+                and len(w) == 2
+                and all(type(x) is int for x in p + w)
+                and all(
+                    0 < u <= v and not u % 2 and not v % 2
+                    for u, v in zip(w, p[2:], strict=True)
+                )
+                for p, w in zip(row["pads_um"], row["paste_um"], strict=True)
+            )
+            and type(row["mask_clearance_um"]) is int
+            and card.get("mask_clearance_um", 0)
+            <= row["mask_clearance_um"]
+            <= card.get("mask_clearance_max_um", 500)
+            and row["source"].startswith("https://")
+            and row["locator"]
+            and row["scope"]
+            and len(bytes.fromhex(row["source_sha256"])) == 32
+            and not any(card.get(k) for k in ("ep", "composite", "npth_um", "pth_um")),
+            "E_LAND_CARD",
+            mpn,
+        )
+        for old, new in zip(card["pads_um"], row["pads_um"], strict=True):
+            axis = int(old[2] < old[3])
+            check(
+                (old[2] - old[3]) * (new[2] - new[3]) > 0
+                and old[1 - axis] == new[1 - axis]
+                and old[axis] * new[axis] > 0
+                and 2 * abs(old[axis] - new[axis]) < old[axis + 2],
+                "E_LAND_PIN",
+                mpn,
+            )
+        cards[mpn] = dict(
+            card,
+            pads_um=row["pads_um"],
+            mask_clearance_um=row["mask_clearance_um"],
+            land_revision=version,
+            paste_um=row["paste_um"],
+        )
 
 
 def records_for(required, root, source):
@@ -23,7 +102,7 @@ def records_for(required, root, source):
     library = Path(root) / "library"
     knowledge = source.get("selection", {}).get("knowledge")
     selected = source.get("adc_mpn")
-    books = {"usb_parts", "can485", "analog", "thermal_parts", "ddr"}
+    books = {"usb_parts", "can485", "analog", "thermal_parts", "ddr", "precision"}
     expected, slug, evidence = {}, None, None
     if knowledge is not None:
         index = library / "analog/converters.json"
@@ -59,7 +138,7 @@ def records_for(required, root, source):
             expected[slug] = evidence["parts_sha256"]
         else:
             slug = "analog"
-    records = {}
+    records, origins = {}, {}
     for name in sorted(books | expected.keys()):
         path = library / name / "parts.json"
         if name not in expected and not path.is_file():
@@ -88,6 +167,17 @@ def records_for(required, root, source):
         for k in allowed & book["parts"].keys():
             record = book["parts"][k]
             check(records.setdefault(k, record) == record, "E_RECORD_CONFLICT", k)
+            origins.setdefault(k, set()).add(path.parent)
+    if "book_lands" in source:
+        selection = source["book_lands"]
+        versions = selection["versions"]
+        check(
+            isinstance(versions, dict) and versions and versions.keys() <= required,
+            "E_LAND_SELECTION",
+        )
+        owners = set().union(*(origins.get(k, set()) for k in versions))
+        check(len(owners) == 1 and versions.keys() <= records.keys(), "E_LAND_OWNER")
+        selected_lands(owners.pop() / "lands.json", records, selection)
     return records
 
 
@@ -108,6 +198,7 @@ def package_data(d, geometry, root=".", source=None):
         d["schematic"], d["board"], positions, records, previous
     )
     gaps = []
+    drawings = {}
     masks = {}
     stencil = {}
     tsm = {}
@@ -128,6 +219,24 @@ def package_data(d, geometry, root=".", source=None):
                     actual=[pkg["kind"], pkg["body"], pkg["height"]],
                     card=[card["package"], card["body_um"], card["height_um"]],
                 )
+            )
+        selected = card.get("land_revision")
+        check(
+            selected == pkg.get("source", {}).get("land_revision")
+            and (
+                not selected
+                or (
+                    mpn not in legacy
+                    and pkg["source"]["ref"] == card["source"]
+                    and not pkg["source"].get("footprint_revision")
+                )
+            ),
+            "E_LAND_BIND",
+            ref,
+        )
+        if selected:
+            drawings[ref] = dict(
+                mpn=mpn, revision=selected, pin_count=len(card["pins"])
             )
         need_header = card["package"] == "TSM-SV"
         if need_header:
@@ -175,6 +284,22 @@ def package_data(d, geometry, root=".", source=None):
             check(delta in (2 * m, 100) and delta >= 2 * m, "E_MASK_EXPANSION", key)
             if card.get("mask_clearance_max_um") is not None:
                 check(delta <= 2 * card["mask_clearance_max_um"], "E_MASK_MAX", key)
+            if selected:
+                check(
+                    land_id == pin
+                    and xy == card["pads_um"][int(pin) - 1][:2]
+                    and not any(
+                        land.get(f)
+                        for f in ("chamfer_um", "extra_copper_um", "vip_um", "pth_um")
+                    ),
+                    "E_LAND_SITE",
+                    key,
+                )
+                expected = card["paste_um"][int(pin) - 1]
+                check(
+                    delta == 2 * m and land["paste"] == expected, "E_LAND_WINDOW", key
+                )
+                windows = [rb.pose(positions[ref], *xy, *expected)]
             m = delta // 2
             special = card.get("composite", {}).get(pin, {})
             if special:
@@ -220,8 +345,41 @@ def package_data(d, geometry, root=".", source=None):
         nominal=nominal,
         spans=spans,
         conflicts=gaps,
+        drawings=drawings,
         legacy=previous,
     )
+
+
+def land_report(p, spec, expansion_limit, web_limit):
+    """Margins on the same pad set already matched to mask and stencil films."""
+    report = {}
+    policy = spec["policy"]
+    pressure = policy["registration"] + policy["etch"]
+    for ref, proof in p["drawings"].items():
+        names = [k for k in p["pads"] if k.split(".")[0] == ref]
+        check(len(names) == proof["pin_count"] > 1, "E_WINDOW_COUNT", ref)
+        web = min(
+            rb.geometry(p["masks"][i]).distance(rb.geometry(p["masks"][j]))
+            for i, j in combinations(names, 2)
+        )
+        apertures = [p["stencil"][k][0] for k in names]
+        expansion = min(p["pads"][k][4] for k in names)
+        report[ref] = dict(
+            **proof,
+            mask_min_um=expansion,
+            web_um=web,
+            opening_margin_um=expansion - expansion_limit,
+            bridge_margin_um=web - web_limit,
+            mask_low_stress_um=expansion - pressure,
+            min_area_ratio_at_127um=min(
+                w * h / (2 * (w + h) * 127) for _, _, w, h, *_ in apertures
+            ),
+            min_area_ratio_at_127um_10um_edge_loss=min(
+                (w - 20) * (h - 20) / (2 * (w + h - 40) * 127)
+                for _, _, w, h, *_ in apertures
+            ),
+        )
+    return report
 
 
 def mask_data(d, files, p):
@@ -253,8 +411,10 @@ def mask_data(d, files, p):
             ("Mask", [c for c, _ in openings.values()]),
             ("Paste", prints),
         ):
+            regions = any(isinstance(c[1], tuple) for c in data)
             check(
-                Counter(rb.signals(files, f"{kind}{i}.gbr")) == Counter(data),
+                Counter(rb.signals(files, f"{kind}{i}.gbr", regions=regions))
+                == Counter(data),
                 "E_" + kind.upper(),
                 i,
             )
@@ -264,7 +424,7 @@ def mask_data(d, files, p):
             if p["pads"][k][0] != i:
                 continue
             _, at, w, h, *_ = p["pads"][k]
-            pad = rb.rect(at, w, h)
+            pad = rb.geometry(p.get("shaped", {}).get(k, flash(at, w, h)))
             for win in v:
                 check(pad.covers(rb.geometry(win)), "E_STENCIL_COVERAGE", k)
                 marks.append(win[2] * win[3] / (2 * (win[2] + win[3]) * 125))
@@ -471,12 +631,113 @@ def measure(d, p, geo, masks):
     )
 
 
+PRESSURE = dict(
+    xy_each_um=50, tool_plus_um=75
+)  # carrier/project/drill.rs, not a vendor limit
+
+
+def drilling(d, candidate, geo, spec, required):
+    """Bind the explicit declaration and closest witness. Never infer a policy from a pass."""
+    raw = dict(d["fixture"])
+    check(canonical(raw) == canonical(candidate["fixture"]), "E_DFT_FIXTURE_BIND")
+    declared = "drill_pressure" in raw
+    policy = raw.pop("drill_pressure", None)
+    fields = {"drill_pressure_audit", "drill_rejections"} & candidate.keys()
+    check(
+        canonical(raw) == canonical(dict(rb.POLICY, face="both", no_access=[]))
+        and (declared or not required)
+        and (
+            (declared and canonical(policy) == canonical(PRESSURE) and len(fields) == 2)
+            or (not declared and not fields)
+        ),
+        "E_DFT_PRESSURE_POLICY",
+    )
+    radius = raw["keepout_radius_um"] + raw["position_um"]
+    shift = Decimal(2).sqrt() * PRESSURE["xy_each_um"]
+    worst, rows, minimum = None, {}, Decimal("Infinity")
+    for contact in d["contacts"]:
+        net, at, face = contact["net"], contact["at"], contact["layer"]
+        for xy, (v, owner) in geo["holes"].items():
+            if not v["first"] <= face <= v["last"]:
+                continue
+            d2 = sum((x - y) ** 2 for x, y in zip(at, xy, strict=True))
+            free = Decimal(d2).sqrt() - radius - Decimal(v["tool"]) / 2
+            nominal = free - spec["policy"]["registration"]
+            pressure = free - shift - Decimal(PRESSURE["tool_plus_um"]) / 2
+            margin = min(nominal, pressure)
+            if net not in rows or rows[net]["minimum_um"] > float(margin):
+                rows[net] = dict(minimum_um=float(margin), hole_at=xy, net=owner)
+            if margin < minimum:
+                minimum = margin
+                worst = dict(
+                    net=net,
+                    at=at,
+                    layer=face,
+                    selected=True,
+                    hole_at=xy,
+                    hole_net=owner,
+                    tool_um=v["tool"],
+                    distance_squared_um2=d2,
+                    nominal_margin_um=float(nominal),
+                    pressure_margin_um=float(pressure),
+                    clear=margin >= 0,
+                )
+    check(worst and len(rows) == len(d["contacts"]), "E_DFT_PRESSURE_CONTACTS")
+    if declared:
+        witness = deepcopy(candidate["drill_pressure_audit"])
+        check(
+            isinstance(witness, dict) and isinstance(witness.get("worst"), dict),
+            "E_DFT_WITNESS",
+        )
+        expected = dict(
+            policy=PRESSURE,
+            worst=deepcopy(worst),
+            targets=len(candidate["nets"]),
+            selected=len(rows),
+        )
+        for k in ("nominal_margin_um", "pressure_margin_um"):
+            value = witness["worst"].pop(k, None)
+            check(
+                type(value) in (int, float)
+                and isclose(expected["worst"].pop(k), value, rel_tol=0, abs_tol=1e-9),
+                "E_DFT_MARGIN",
+                k,
+            )
+        check(canonical(witness) == canonical(expected), "E_DFT_WITNESS")
+        rejected = candidate["drill_rejections"]
+        check(
+            type(rejected) is int
+            and 0
+            <= rejected
+            <= candidate["checks"]
+            - len(candidate["added"])
+            - candidate["cold_rejections"],
+            "E_DFT_COUNT",
+        )
+        check(minimum >= 0, "E_DFT_DRILL_CLEARANCE")
+    return dict(d, fixture=raw), dict(
+        declared=declared,
+        evaluated=PRESSURE,
+        worst=worst,
+        by_net=rows,
+        source="declared" if declared else "sensitivity",
+    )
+
+
 def fixtures(d, geo, p, masks, paste, spec):
     """ML23 tip/standoff model, alongside separate tolerance stress."""
     b = d["board"]
     n = len(b["copper"])
-    q = d["fixture"]
-    check(q == dict(rb.POLICY, face="both", no_access=[]), "E_PROBE_POLICY")
+    q = dict(d["fixture"])
+    if "drill_pressure" in q:
+        check(
+            canonical(q.pop("drill_pressure")) == canonical(PRESSURE),
+            "E_DFT_PRESSURE_POLICY",
+        )
+    check(
+        canonical(q) == canonical(dict(rb.POLICY, face="both", no_access=[])),
+        "E_PROBE_POLICY",
+    )
     f = rb.unique([(r["net"], r) for r in d["contacts"]])
     moving = {v["net"]: v["probe"] for v in d["routes"] if v["probe"]}
     targets = set(p["rails"]) | set(b["planes"].values())
@@ -791,15 +1052,21 @@ def margins(d, source, details, info, mask, prints, root="."):
 
 def geometry_drc(d, geo, p, metrics, limits, spec):
     b = d["board"]
+    check(
+        not any(b.get(k) for k in ("pairs", "coupled", "mounts", "overhang"))
+        and not b["rules"].get("pair_width_um"),
+        "E_SCOPE_PAIR_OR_MOUNT",
+    )
+    return clearances(d, geo, p, metrics, limits, spec, {}, {})
+
+
+def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
+    """Placement and copper checks shared with qualified connector/VIP projections."""
+    b = d["board"]
     policy = spec["policy"]
     rule = b["rules"]
     w, h = b["size"]
     tol = 8 * ulp(float(max(w, h)))
-    check(
-        not any(b.get(k) for k in ("pairs", "coupled", "mounts", "overhang"))
-        and not rule.get("pair_width_um"),
-        "E_SCOPE_PAIR_OR_MOUNT",
-    )
     center = {x["id"]: x["at"] for x in b["parts"]}
     center.update({k: v[1] for k, v in p["pads"].items()})
     check(
@@ -817,6 +1084,9 @@ def geometry_drc(d, geo, p, metrics, limits, spec):
             check(
                 power
                 and r["net"] in widths
+                and type(width) is int
+                and 2 <= width <= 30000
+                and width % 2 == 0
                 and b["line"]
                 <= width
                 <= max(
@@ -849,7 +1119,7 @@ def geometry_drc(d, geo, p, metrics, limits, spec):
         )
         shape = body.buffer(p["spans"][name], join_style="mitre")
         check(
-            sh.box(300, 300, w - 300, h - 300).covers(shape)
+            edge_regions.get(name, sh.box(300, 300, w - 300, h - 300)).covers(shape)
             and (b["max_height"] is None or pkg["height"] <= b["max_height"]),
             "E_BODY_EDGE",
             name,
@@ -871,6 +1141,17 @@ def geometry_drc(d, geo, p, metrics, limits, spec):
         pt = sh.Point(at)
         for key, cmd in p["masks"].items():
             axis, r = rb.core(cmd)
+            if fixed.get(at) == key:
+                check(
+                    v["vip"]
+                    and v["filled"]
+                    and v["capped"]
+                    and p["pads"][key][-1] == net
+                    and axis.covers(rb.disc(at, v["land"] / 2)),
+                    "E_VIP_MASK",
+                    key,
+                )
+                continue
             check(
                 axis.distance(pt) + tol >= v["land"] / 2 + r + policy["mask_bridge"],
                 "E_VIA_MASK",
@@ -914,7 +1195,7 @@ def geometry_drc(d, geo, p, metrics, limits, spec):
                     continue
                 if (
                     ref
-                    and cmd[1] == "rect"
+                    and (cmd[1] == "rect" or isinstance(cmd[1], tuple))
                     and owners.get(cmd[4]) == ref
                     and axis.touches(region)
                 ):
@@ -923,8 +1204,19 @@ def geometry_drc(d, geo, p, metrics, limits, spec):
             if cmd[5]:
                 dx, dy = (abs(x - y) for x, y in zip(cmd[4], cmd[5]))
                 check(dx == 0 or dy == 0 or dx == dy, "E_ROUTE_ANGLE")
-            if cmd[5] is None and cmd[1] == "rect":
+            if cmd[5] is None and (cmd[1] == "rect" or isinstance(cmd[1], tuple)):
                 for at, (v, _net) in geo["holes"].items():
+                    if at in fixed and p["pads"][fixed[at]][:2] == (i, cmd[4]):
+                        check(
+                            v["vip"]
+                            and v["filled"]
+                            and v["capped"]
+                            and k == _net
+                            and axis.covers(rb.disc(at, v["land"] / 2)),
+                            "E_VIP_PAD",
+                            at,
+                        )
+                        continue
                     check(
                         axis.distance(sh.Point(at))
                         > v["tool"] / 2 + policy["registration"],

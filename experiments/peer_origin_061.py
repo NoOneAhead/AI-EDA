@@ -4,6 +4,7 @@ import csv
 from copy import deepcopy
 from hashlib import sha256
 import json
+from pathlib import Path
 
 from cold_052 import request
 from common_024 import enc, read, sha
@@ -109,7 +110,406 @@ def inventory(pkg):
     return entries
 
 
-def inspect(pkg, query, *, mutate):
+def usb_search(index, source, d, review, query):
+    """Bind the immutable compiler output to the search and both copper revisions.
+
+    peer_061 also replays the original brief against the exact release engine.
+    Geometry and operating-point evidence cannot amend its service limits.
+    """
+    base, q = index["base_spec"], index["design_spec"]
+    u, sol = source["usb_repair"], source["result"]
+    selected, t = u["selected"], u["thermal"]
+    attempts, signal, heat = index["earlier_attempts"], u["history"], t.get("history", [])
+    first, b = attempts[0], d["board"]
+    (pair,) = b["coupled"]
+    cases = source["physical"]["cases"]
+    changed = t["status"] == "conditional"
+    need(
+        u["source_sha256"] == digest(base)
+        and u["ok"] is u["link_ok"] is True
+        and u["status"] == "conditional_screen"
+        and u["acceptance"] == source["acceptance"] == "unknown"
+        and u["qualified"] is u["measured"] is u["protocol"] is False
+        and source["electrical"]["current_limit"] == "unknown"
+        and index["evidence_gaps"] == source["electrical"]["unknown"] + t.get("unknown", []) + [u["scope"]]
+        and 0 < u["trials"] == len(signal) <= 4 and t["trials"] == len(heat) <= 3
+        and first["trials"] and first["key"] and type(first["routed"]) is bool
+        and all(row["link_ok"] is False and row["reason"] for row in signal[:-1])
+        and signal[-1]["link_ok"] is True
+        and all(row["ok"] is False and row["reason"] for row in heat[:-1])
+        and attempts[1:] == [dict(key=r.get("key"), reason=r["reason"]) for r in signal+heat if "reason" in r],
+        "USB search history or scope",
+    )
+    if first["routed"]:
+        reverse, result = first["reverse"], first["previous_optimization"]
+        need(type(reverse["ok"]) is bool
+             and (reverse["ok"] is False if reverse.get("reason") else "coupled" in reverse)
+             and (result["ok"] is False and result.get("reason") or
+                  result["history"][0]["source"] is True and result["history"][0]["key"] == first["key"]),
+             "USB original orientation")
+    jobs = [first, *signal, *heat]
+    tries = [trial for job in jobs for trial in job.get("trials", [])]
+    cost = u["search_cost"]
+    need(cost["budget_per_route"] == base["budget"] and cost["layout_attempts"] == len(tries)
+         and cost["route_jobs"] == len(jobs)-sum("source" not in row for row in heat)
+         and cost["estimator_calls"] == u["planning_field_calls"] + sum(row.get("field_calls",0) for row in heat)
+         and all(cost[k] == sum(trial.get(k,0) for trial in tries) for k in ("expanded","placement_trials")),
+         "USB lost route jobs")
+    # Build an allow-list by starting from the *original* spec. In particular,
+    # launch.via_pitch_um, skew, impedance, tolerances and budget cannot change.
+    link = signal[-1]
+    initial = base | dict(detail=True, line_um=link["line_um"], pitch_um=link["pitch_um"],
+        launch=base["launch"] | dict(outer_um=link["outer_um"], fold_reserve_um=link["fold_reserve_um"]))
+    if "ep_corners" in q["launch"]:
+        need(q["launch"]["ep_corners"] is True, "USB invalid corner policy")
+        initial["launch"]["ep_corners"] = True
+    for trial in heat:
+        if "source" in trial:
+            proposed = initial["launch"] | dict(outer_um=trial["outer_um"], thermal=trial["profile"])
+            need(trial["source"] == initial | dict(launch=proposed), "USB thermal trial changed intent")
+    winner, expected = link, initial
+    prior_routes = sol.get("before_fill", sol["routes"])
+    if changed:
+        old, winner = t["prior"], heat[-1]
+        profile = selected["thermal"]
+        o, i = profile["outer_copper_um"], profile["inner_copper_um"]
+        expected = initial | dict(launch=initial["launch"] | dict(outer_um=winner["outer_um"], thermal=profile))
+        need(
+            old["source"] == initial and old["status"] in ("stress_failed", "power_unverified")
+            and (old["reason"] if old["status"] == "power_unverified" else
+                 len(old["power"]) == 2 and not all(row["screened"] for row in old["power"])
+                 and old["power"][1]["audit"]["board"] == old["key"]
+                 and old["rise_k"] == old["power"][1]["audit"]["max_rise_k"])
+            and winner["ok"] is True and winner["source"] == q
+            and winner["access_key"] == d["key"]
+            and winner["profile"] == source["cooling"]["profile"] == profile
+            and winner["revision"] == digest([sol["key"], prior_routes])
+            and winner["operating_points"] + [winner["fine_stress"]] == cases
+            and b["copper"] == [o, i, i, o],
+            "USB lost thermal branch",
+        )
+    else:
+        need(t["status"] == "not_needed" and not heat and "thermal" not in selected
+             and not source.get("cooling",{}).get("profile"), "USB unexpected thermal branch")
+    fill = source["outer_fill"]
+    need(
+        q == expected and q["budget"] == b["budget"] and q["max_ma"] == source["electrical"]["max_ma"]
+        and q["link"] == d["link"] == source["link"] == review["candidate"]["link"]
+        and q["line_um"] == b["line"] == selected["line_um"]
+        and q["pitch_um"] == pair["pitch"] == selected["pitch_um"]
+        and q["launch"]["fold_reserve_um"] == pair["fold_reserve_um"] == selected["fold_reserve_um"]
+        and q["launch"]["outer_um"] == b["dielectric"][0] == b["dielectric"][-1] == selected["outer_um"]
+        and q["launch"]["via_pitch_um"] == pair["via_pitch_um"]
+        and q["max_stub_um"] == pair["max_stub_um"] and not source["board"]["probes"]
+        and source["board"] | dict(probes=b["probes"]) == b
+        and source["key"] == sol["key"] == winner["key"] == sol["link"]["board_key"]
+        and sol["revision"] == digest([sol["key"], sol["routes"]])
+        and winner["outer_fill"] == fill and fill["before_sha256"] == digest(prior_routes)
+        and ("before_fill" in sol) == (fill["before_sha256"] != fill["after_sha256"])
+        and fill["after_sha256"] == digest(sol["routes"]) == sol["link"]["routes_sha256"],
+        "USB unreviewed spec or route change",
+    )
+    copper = digest(d["routes"])
+    for side, check in zip(("primary", "reverse"), u["screens"], strict=True):
+        s = check["selected"]
+        fine = deepcopy(check["refined_audit"]["link"]["conditions"])
+        for corner in fine["corners"]:
+            need(corner.pop("mesh_um") > 0, "USB refinement")
+        need(
+            check["orientation"] == side and s["source"] is s["ok"] is True
+            and (s["key"] == d["key"]) == (side == "primary")
+            and s["mesh"] == winner[side]["mesh"] and s["mesh"]["refined_link_ok"] is True
+            and check["audit"]["link"]["conditions"] == base["link"] == fine
+            and all(r["ok"] is r["geometry_drc"] is r["link"]["ok"] is True
+                    and r["open"] == [] and r["link"]["board_key"] == s["key"]
+                    and r["link"]["routes_sha256"] == s["routes"] == copper
+                    for r in (check["audit"], check["refined_audit"])),
+            "USB stale orientation",
+        )
+    # pair::link::audit strips conditions and pairs together when called
+    # by fill_for_review with a compact input. The post-probe primary audit
+    # supplies both. Only probe nets may change between the two reports.
+    primary = u["screens"][0]["audit"]["link"]
+    rebound = primary | dict(board_key=sol["key"], routes_sha256=digest(sol["routes"]))
+    summary = {k:v for k,v in rebound.items() if k not in ("conditions", "pairs")}
+    need(
+        all(x["net"] == y["net"] and (x == y or x["net"] in b["probes"] and x["net"] not in pair["nets"])
+            for x,y in zip(sol["routes"], d["routes"], strict=True))
+        and source["link_metrics"] == primary["metrics"]
+        and (sol["link"] == rebound or "before_fill" in sol and sol["link"] == summary),
+        "USB post-fill link mismatch",
+    )
+    common, power = query["common"], review["power"]
+    need(len(cases) == 2 + changed and source["physical"]["all_screens_met"] is True
+         and power["ok"] is True and d["physical"]["cases"] == [dict(conditions=r["conditions"]) for r in cases]
+         and index["power"] == power | dict(max_rise_k=max(r["audit"]["max_rise_k"] for r in cases)),
+         "USB stale rail summary")
+    for n, (case, repeat) in enumerate(zip(cases, power["cases"], strict=True)):
+        c, audit = case["conditions"], case["audit"]
+        (load,) = c["loads"]
+        ma = q["max_ma"] if n else source["electrical"]["bridge_and_pullup_typ_ma"]
+        need(case["screened"] is audit["ok"] is audit["converged"] is True
+             and audit["board"] == d["key"] and audit["status"] == "screened"
+             and case["name"] == ("budget_stress" if n else "bridge_typical_only")
+             and load["amps"] == ma * 0.001 and load["voltage_v"] == (q["vbus_v"][1] if n else sum(q["vbus_v"])/2)
+             and (c["pitch_um"], c["plane_refinement"]) == ((250, 2) if n==2 else (500, 4))
+             and c["heat_model"] == "slices" and c["h_w_m2k"] == 10 and c["ambient_c"] == common["ambient_c"][1]
+             and c["max_rise_c"] == common["max_temperature_rise_c"] >= audit["max_rise_k"]
+             and c["max_drop_fraction"] == common["dc_path_drop_fraction_max"]
+             and repeat == dict(index=n, status=audit["status"], rise_k=audit["max_rise_k"]),
+             "USB stale operating point")
+
+
+def usb_corners(index, design, book, bridge):
+    """A proposal can materialize the book corner. It cannot supply a dimension."""
+    parts = design["board"]["parts"]
+    actual = {(p["id"], k):v["chamfer_um"] for p in parts
+              for k,v in p["package"]["lands"].items() if "chamfer_um" in v}
+    expected = {}
+    if index["design_spec"]["launch"].get("ep_corners") is True:
+        (chip,) = [p for p in parts if p["mpn"] == bridge]
+        ep = book["parts"][bridge]["ep"]
+        tag, c = str(ep["pin"]), ep["chamfer_um"]
+        (land,) = [s[-1] for s in chip["package"]["sites"] if s[0] == tag]
+        corners = {"upper_left":[-c,c], "upper_right":[c,c], "lower_left":[-c,-c], "lower_right":[c,-c]}
+        need(type(c) is int and c > 0 and ep["chamfer"] in corners, "USB corner source")
+        expected[chip["id"], land] = corners[ep["chamfer"]]
+    need(actual == expected, "USB corner not bound to registered pad")
+
+
+def usb_origin(root, index, source, design, review, mapping, query):
+    from schematic_045 import flatten
+    from usb_parts_032 import wiring
+
+    spec = index["base_spec"]
+    policy, parts = root / "library/brief/screen.json", root / "library/usb_parts/parts.json"
+    book, baseline = read(parts), read(policy)["usb"]
+    schematic = design["schematic"]
+    need(
+        index["policy_digest"] == sha(policy)
+        and spec == baseline | {k:spec[k] for k in ("size_um","op","stage","vbus_v","logic_v","max_ma")}
+            | dict(link=baseline["link"] | {k:spec["link"][k] for k in ("min_ohm","max_ohm","max_skew_ps")})
+        and spec["stage"] == "route" and query["brief"]["layers"] == 4
+        and index["books"] == ["usb_parts"] and book["schema"] == "UsbParts/1"
+        and sha(parts) == parts.with_suffix(".sha256").read_text(encoding="utf8").strip()
+        and mapping["board"] == design["key"] and mapping["binding"] == review["assembly"]
+        and mapping["review"]["routes_sha256"] == digest(design["routes"])
+        and mapping["schematic"]["bom"] == schematic["bom"]
+        and flatten(mapping["schematic"]) == flatten(schematic),
+        "USB policy, book or terminal binding",
+    )
+    wiring(schematic, book)
+    usb_corners(index, design, book, source["electrical"]["bridge"])
+    for ref, mpn in schematic["bom"].items():
+        card = book["parts"][mpn]["parameters"]
+        shown = mapping["parts"][ref]
+        nominal = shown.get("nominal", {})
+        field = next((k for k in ("r_ohm", "c_f") if k in card), None)
+        need(shown["mpn"] == mpn and (not nominal if field is None else
+            nominal["field"] == field and nominal["book"] == "usb_parts" and nominal["value"] == card[field]),
+            "USB schematic value")
+    usb_search(index, source, design, review, query)
+    return dict(book=sha(parts), policy=sha(policy), spec=digest(spec), selected=digest(index["design_spec"]),
+                history=digest(index["earlier_attempts"]), source_revision=source["result"]["revision"])
+
+
+def electrical_model(index):
+    """Use the compiled interface, never a caller's capability or the public ID."""
+    engine = index.get("engine")
+    need(engine != "precision", "precision must use acquisition engine")
+    if engine != "analog_capture":
+        return engine
+    base, selected = index["base_spec"], index["design_spec"]
+    precision = {"max_input_error_mv", "max_reference_pp_mv"}
+    if precision.isdisjoint(base) and precision.isdisjoint(selected):
+        need("max_dc_fraction" in base, "undeclared acquisition model")
+        return engine
+    fields = set("op layers size_um ambient_c channels input_tolerance input_v logic_v "
+                 "min_bits rate_hz source_ohm supply_v".split())
+    need(
+        base.get("op") == engine and set(base) == fields | precision
+        and all(type(base[k]) in (int, float) and 0 < base[k] < float("inf") for k in precision)
+        and digest(base) == digest(selected),
+        "mixed precision intent",
+    )
+    return "precision"
+
+
+def precision_trace(index, source, design):
+    """The last solver attempt has already put its probes on these exact routes."""
+    s, rows = source["solution"], source["trials"]
+    probe = s["dft"]
+    need(
+        0 < len(rows) == source["attempts"]
+        and all(r.get("ok") is False or r.get("error") for r in rows[:-1])
+        and index["earlier_attempts"] == rows[:-1]
+        and rows[-1]["ok"] is s["ok"] is probe["ok"] is source["geometry_ok"] is True
+        and rows[-1]["connected"] == s["connected"] == source["connected"] == len(design["routes"])
+        and rows[-1]["expanded"] == s["expanded"]
+        and source["open"] == s["open"] == probe["open"] == []
+        and rows[-1]["missing"] == source["dft_missing"] == probe["missing"] == []
+        and source["key"] == probe["key"] == design["key"]
+        and source["fixture"] == probe["fixture"] == design["fixture"]
+        and probe["contacts"] == design["contacts"]
+        and s["board"] == design["board"] and s["routes"] == design["routes"]
+        and source["package_revisions"] == design["package_revisions"]
+        and {"full_temperature_input_error", "reference_ripple", "host_loading", "thermal_contact"}
+            <= set(index["evidence_gaps"]),
+        "precision candidate, probes or history",
+    )
+
+
+def precision_bridge(s, design):
+    """Recover the two route prefixes, then replay bridges and probes forward."""
+    from interface_erc_062 import dft_edits, spread_check
+
+    access, placed = s["dft"], s["placement"]["board"]
+    board = dict(s["board"], probes=[])
+    after = deepcopy(s["routes"])
+    by_net = {r["net"]: r for r in after}
+    need(
+        len(after) == len(by_net)
+        and not placed["probes"]
+        and sorted(a["net"] for a in access["added"]) == sorted(s["board"]["probes"]),
+        "probe inventory",
+    )
+    for add in access["added"]:
+        row = by_net[add["net"]]
+        row["probe"] = None
+        if add["from"] != add["at"]:
+            need(row["lines"], "missing probe tail")
+            row["lines"].pop()
+    solution = dict(board=board, routes=after, key=access["base_key"])
+    dft_edits(dict(solution=solution), dict(added=access["added"], routes=s["routes"]))
+    fill = s["surface"]
+    if "seams" in s:
+        need(s["seams"]["after_sha256"] == fill["before_sha256"], "broken copper history")
+    log = s.get("ground_bridge")
+    if log is None or log["changed"] is False:
+        need(board == placed and digest(after) == fill["after_sha256"]
+             and all(not row.get("width_um") for row in after), "unreported ground edits")
+        if log is None:
+            return None
+    else:
+        need(log["before_sha256"] == fill["after_sha256"], "unrelated ground prefix")
+        before = deepcopy(after)
+        gnd = next(r for r in before if r["net"] == placed["ground"])
+        n = sum(len(link["points"]) - 1 for link in log["bridges"])
+        need(0 < n <= len(gnd["lines"]), "invalid ground prefix")
+        del gnd["lines"][-n:]
+        gnd.pop("width_um", None)
+        need(all(not r.get("width_um") for r in before), "pre-existing width policy")
+        solution["before_surface"] = dict(board=placed, routes=before)
+    solution.update(surface=log, outer_fill=fill)
+    return spread_check(design, dict(solution=solution), dict(balance_ground=True))
+
+
+def precision_origin(root, index, source, design, review, mapping, query):
+    from precision_parts_037 import checked, merge
+    from schematic_045 import flatten
+
+    common, brief = query["common"], query["brief"]
+    spec = index["base_spec"]
+    folder = root / "library"
+    policy = folder / "brief/screen.json"
+    need(
+        electrical_model(index) == "precision"
+        and set(query) <= {"op", "common", "brief", "detail"} and query["op"] == "hardware_project"
+        and set(brief) == {"op", "stage", "layers", "size_mm", "text"}
+        and brief["op"] == "hardware_brief" and brief["stage"] == "review"
+        and index["policy_digest"] == sha(policy)
+        and common["ambient_c"] == spec["ambient_c"] == read(policy)["ambient_c"]
+        and index["books"] == ["precision", "analog", "can485"]
+        and "front_end" not in source
+        and source["channels"] == spec["channels"] and source["rate_hz"] == spec["rate_hz"]
+        and source["bits"] >= spec["min_bits"] and source["guaranteed"] is False
+        and source["acceptance"] == "unknown",
+        "precision input or capability",
+    )
+    paths = {name: folder / name / "parts.json" for name in index["books"]}
+    books = {name: checked(path) for name, path in paths.items()}
+    merged = merge(books["precision"], books)
+    adc = merged["interfaces"]["adc"]
+    converter = source["electrical"]["converter"]
+    land_path = folder / "precision/lands.json"
+    lands = checked(land_path)
+    s = design["schematic"]
+    versions = {m: row["version"] for m, row in lands["parts"].items() if m in s["bom"].values()}
+    need(
+        lands["schema"] == "BookLands/1" and lands["units"] == "um"
+        and converter["mpn"] == adc["mpn"] == source.get("adc_mpn", adc["mpn"])
+        and converter["bits"] == adc["bits"] == source["bits"]
+        and adc["mpn"] in s["bom"].values()
+        and lands["base_sha256"] == sha(paths["precision"])
+        and versions and source["book_lands"] == dict(sha256=sha(land_path), versions=versions)
+        and all(p["package"]["source"].get("land_revision") == versions.get(p["mpn"])
+                for p in design["board"]["parts"]),
+        "precision land revision",
+    )
+    need(
+        mapping["board"] == design["key"] and mapping["binding"] == review["assembly"]
+        and mapping["review"]["routes_sha256"] == digest(design["routes"])
+        and mapping["schematic"]["bom"] == s["bom"]
+        and flatten(mapping["schematic"]) == flatten(s),
+        "precision terminal mapping",
+    )
+    for ref, mpn in s["bom"].items():
+        parameters = merged["parts"][mpn]["parameters"]
+        field = next((k for k in ("r_ohm", "c_f") if k in parameters), None)
+        shown = mapping["parts"][ref]
+        value = shown.get("nominal")
+        need(shown["mpn"] == mpn and (not value if not field else
+             value and value["field"] == field and value["value"] == parameters[field]
+             and value["book"] == next(name for name in books if mpn in books[name]["parts"])),
+             "precision schematic value")
+    supply, power = source["recommended_conditions"], review["power"]
+    need(
+        design["recommended_conditions"] == supply
+        and supply["max_rise_c"] == common["max_temperature_rise_c"]
+        and supply["max_drop_fraction"] == common["dc_path_drop_fraction_max"]
+        and supply["ambient_c"] == common["ambient_c"][1] and power["board"] == design["key"]
+        and index["power"]["max_rise_k"] == power["max_rise_k"]
+        and index["power"]["status"] == power["status"]
+        and (power["ok"] is True and power["converged"] is True
+             or "power_or_thermal" in review["holds"]),
+        "precision rail screen",
+    )
+    precision_trace(index, source, design)
+    chosen, planned = source["trials"][-1], source["request"]["board"]
+    need(
+        chosen["grid_um"] == planned["grid"] == design["board"]["grid"]
+        and chosen["priority"] == planned["rules"]["priority"] == design["board"]["rules"]["priority"],
+        "precision route request",
+    )
+    proof = dict(spec=digest(spec), books={k: sha(v) for k,v in paths.items()}, lands=sha(land_path),
+                 policy=sha(policy), conditions=digest(supply))
+    replay = precision_bridge(source["solution"], design)
+    if replay is not None:
+        proof["ground_bridge"] = replay
+    return proof
+
+
+def reply_register(reply, index, query):
+    # Cold acceptance always asks for detail. A compact project may be
+    # inspected independently but cannot substitute for that response.
+    gaps = index["evidence_gaps"]
+    if electrical_model(index) not in ("usb_uart", "precision") or query.get("detail", False) is not False:
+        return reply["evidence_gaps"] == gaps and reply.get("receipt") == index
+    import re
+
+    evidence = dict(index="receipt.json", review="review.json")
+    if len(enc(gaps)) > 384:
+        evidence["register"] = "receipt.evidence_gaps"
+        if type(reply.get("evidence_gap_count")) is not int or reply["evidence_gap_count"] != len(gaps):
+            return False
+        gaps = [s for s in gaps if isinstance(s,str) and re.fullmatch(r"[A-Za-z0-9_]{1,80}", s)]
+    return (
+        "receipt" not in reply and reply.get("evidence") == evidence and reply.get("evidence_gaps") == gaps
+        and reply.get("risk") == ("engineering_hold" if index.get("engineering_hold") else "application_unverified")
+    )
+
+
+def inspect(pkg, query, *, mutate, root=Path(".")):
     from package_046 import revision
     from schematic_045 import altered_svg, check_pages
 
@@ -127,14 +527,16 @@ def inspect(pkg, query, *, mutate):
     brief = query["brief"]
     board = design["board"]
     common = query["common"]
+    model = electrical_model(index)
+    adc = source["electrical"]["converter"]["mpn"] if model == "precision" else source.get("adc_mpn")
     need(
         reply["written"] is True
         and reply["board"] == design["key"]
         and reply["source_key"] == design["base_key"]
-        and reply.get("adc_mpn") == source.get("adc_mpn")
+        and reply.get("adc_mpn") == adc
         and reply.get("conditional_rise_k") == index["power"].get("max_rise_k")
         and reply["previous"] == len(index["earlier_attempts"])
-        and reply["evidence_gaps"] == index["evidence_gaps"]
+        and reply_register(reply, index, query)
         and reply["nets"] == len(design["schematic"]["nets"])
         and reply["cam_files"] == sum(k.startswith("cam/") for k in entries)
         and reply["status"]
@@ -149,7 +551,6 @@ def inspect(pkg, query, *, mutate):
         and read(pkg / "request.json") == brief
         and revision(entries) == index["revision"] == reply["revision"]
         and reply["receipt_sha256"] == sha(pkg / "receipt.json")
-        and reply["receipt"] == index
         and all(
             v[k] is False
             for v in (reply, design, index, review, source)
@@ -157,8 +558,8 @@ def inspect(pkg, query, *, mutate):
             if k in v
         )
         and index["engine"] == spec["op"] == reply["engine"]
-        and all(index["design_spec"][k] == v for k, v in spec.items())
-        and spec["layers"] == brief["layers"] == len(board["copper"])
+        and (spec["op"] == "usb_uart" or all(index["design_spec"][k] == v for k, v in spec.items()))
+        and (brief["layers"] if spec["op"] == "usb_uart" else spec["layers"]) == brief["layers"] == len(board["copper"])
         and spec["size_um"] == board["size"] == [n * 1000 for n in brief["size_mm"]]
         and board["min_finished_um"] >= common["min_finished_via_mm"] * 1000
         and all(
@@ -229,6 +630,11 @@ def inspect(pkg, query, *, mutate):
     pins, bom = partition(design, pkg)
     pages = {p.name: p.read_bytes() for p in pkg.glob("page-*.svg")}
     mapping = read(pkg / "schematic.json")
+    extra = {}
+    if spec["op"] == "usb_uart":
+        extra["usb"] = usb_origin(root, index, source, design, review, mapping, query)
+    elif model == "precision":
+        extra["precision"] = precision_origin(root, index, source, design, review, mapping, query)
     need(
         len(pages) == len(mapping["pages"]) == reply["pages"]
         and len(pins) == reply["terminals"],
@@ -246,6 +652,71 @@ def inspect(pkg, query, *, mutate):
     rejected = []
     if mutate:
         rejected = altered_svg(pages, mapping, pins, bom, set(pins))
+        if model == "precision":
+            for tag, doc, state, plan in (
+                ("precision_input", index, source, query | {"recover": True}),
+                ("precision_land", index, source | {"book_lands": {}}, query),
+                ("precision_source", index, source | {"guaranteed": True}, query),
+                ("precision_trials", index, source | {"trials": []}, query),
+                ("precision_history", index, source | {"solution": source["solution"] | {"routes": []}}, query),
+                ("precision_gap", index | {"evidence_gaps": []}, source, query),
+                ("precision_rise", index | {"power": index["power"] | {"max_rise_k": -1}}, source, query),
+                ("precision_intent", index | {"design_spec": spec | {"front_end": {}}}, source, query),
+            ):
+                try:
+                    precision_origin(root, doc, state, design, review, mapping, plan)
+                except ValueError:
+                    rejected.append(tag)
+                else:
+                    raise ValueError("accepted " + tag)
+            if source["solution"].get("ground_bridge", {}).get("changed"):
+                for tag, path, value in (
+                    ("bridge_anchor", ("ground_bridge", "bridges", 0, "points", 0), [-1, -1]),
+                    ("bridge_width", ("ground_bridge", "width_um"), 0),
+                    ("bridge_prefix", ("surface", "after_sha256"), "0" * 64),
+                    ("bridge_rule", ("board", "rules", "power", "neck_max_um"), 1),
+                    ("bridge_probe", ("dft", "added", 0, "added_um"), -1),
+                ):
+                    bad = deepcopy(source["solution"])
+                    target = bad
+                    for key in path[:-1]:
+                        target = target[key]
+                    target[path[-1]] = value
+                    try:
+                        precision_bridge(bad, design)
+                    except ValueError:
+                        rejected.append(tag)
+                    else:
+                        raise ValueError("accepted " + tag)
+        if "usb" in extra:
+            for tag, target, path, value in (
+                ("usb_budget", index, ("design_spec", "budget"), 0),
+                ("usb_replan", index, ("design_spec", "launch", "via_pitch_um"), 0),
+                ("usb_history", index, ("earlier_attempts", 0, "trials"), []),
+                ("usb_temperature", index, ("power", "max_rise_k"), -1),
+                ("usb_fill_link", source, ("result","link","conditions"), {}),
+                ("usb_fill_metrics",source,("result","link","metrics","max_delay_ps"),0),
+                ("usb_reverse",source,("usb_repair","screens",1,"refined_audit","link","conditions","max_ohm"),0),
+                ("usb_probe_link",review,("candidate","link","max_skew_ps"),0),
+            ):
+                bad = deepcopy(target)
+                row = bad
+                for key in path[:-1]:
+                    row = row[key]
+                row[path[-1]] = value
+                try:
+                    usb_search(bad if target is index else index, bad if target is source else source,
+                               design, bad if target is review else review, query)
+                except ValueError:
+                    rejected.append(tag)
+                else:
+                    raise ValueError("accepted " + tag)
+            if query.get("detail", False) is False:
+                need(not reply_register(reply, index, query | dict(detail=True))
+                     and not reply_register(reply | dict(evidence={}), index, query)
+                     and not reply_register(reply | dict(risk="verified"), index, query),
+                     "USB compact lost register or impersonated cold evidence")
+                rejected.extend(("usb_compact_as_detail", "usb_compact_register", "usb_compact_risk"))
         for kind in ("omit", "rebind", "substitute"):
             bad = deepcopy(design)
             part = next(p for p in bad["board"]["parts"] if p["bind"])
@@ -266,7 +737,7 @@ def inspect(pkg, query, *, mutate):
         revision=index["revision"],
         receipt=sha(pkg / "receipt.json"),
         semantic=semantic_signature(source, index),
-        family=index["engine"],
+        family=model,
         schematic=entries["schematic.json"],
         pages=len(pages),
         bom=digest(bom),
@@ -280,10 +751,11 @@ def inspect(pkg, query, *, mutate):
         ),
         engineering_hold=held,
         rejected=rejected,
+        **extra,
     )
 
 
-def audit(folder, project, engine):
+def audit(folder, project, engine, *, root=Path(".")):
     from contract_052 import budget
     from public_matrix_052 import PUBLIC, TERMS
 
@@ -299,7 +771,7 @@ def audit(folder, project, engine):
     )
     within = budget(cold, folder, req, idx, engine)
     first, second = (
-        inspect(folder / k / "package", req, mutate=k == "initial")
+        inspect(folder / k / "package", req, mutate=k == "initial", root=root)
         for k in ("initial", "repeat")
     )
     need(

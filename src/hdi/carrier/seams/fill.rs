@@ -46,7 +46,7 @@ fn parallel_slot(a: Shape, b: Shape, all: &[Shape], gap: i32) -> Option<(Pt, Pt)
     None
 }
 
-fn detect(b: &Board, r: &Run, l: usize, parallel_only: bool) -> Res<Vec<(Pt, Pt)>> {
+fn primitives(b: &Board, r: &Run, l: usize) -> Res<Vec<Shape>> {
     let mut items: Vec<_> = b.nets[&r.net]
         .iter()
         .map(|&i| &b.pins[i])
@@ -66,6 +66,40 @@ fn detect(b: &Board, r: &Run, l: usize, parallel_only: bool) -> Res<Vec<(Pt, Pt)
         items.push(Shape::circle(p, 500));
     }
     require(items.len() <= 256, "surface net budget")?;
+    Ok(items)
+}
+
+// An extension can clear the parallel projection while introducing an axial
+// opening next to a third pad. Re-assess each added primitive against the
+// complete same-layer set, including rounded caps. This guides search only.
+fn new_opening(b: &Board, run: &Run, layer: usize, start: usize) -> Res<bool> {
+    let items = primitives(b, run, layer)?;
+    let all: Vec<_> = items.iter().map(|&s| Feature(s, Kind::Pin)).collect();
+    Ok(run.lines[start..].iter().any(|&(a, z, _)| {
+        let line = Shape::stroke(a, z, b.width(&run.net));
+        items.iter().any(|&s| exposed(line, s, &all, b.d.gap))
+    }))
+}
+
+// Try a lateral overlap, extending one cap by one width. Both new
+// centrelines must meet the initial routed graph independently.
+fn shoulders((a, z, l): Edge, w: i32) -> Vec<Edge> {
+    let mut strokes = vec![];
+    for sign in [-1, 1] {
+        let offset = sign * (w / 2 - 1);
+        let (step, along) = if a.0 == z.0 {
+            (Pt(offset, 0), Pt(0, w))
+        } else {
+            (Pt(0, offset), Pt(w, 0))
+        };
+        strokes.push((a.plus(step).minus(along), z.plus(step), l));
+        strokes.push((a.plus(step), z.plus(step).plus(along), l));
+    }
+    strokes
+}
+
+fn detect(b: &Board, r: &Run, l: usize, parallel_only: bool) -> Res<Vec<(Pt, Pt)>> {
+    let items = primitives(b, r, l)?;
     let features: Vec<_> = items.iter().map(|&s| Feature(s, Kind::Pin)).collect();
     let mut spots = Vec::new();
     for (i, &a) in items.iter().enumerate() {
@@ -161,6 +195,19 @@ pub(in crate::hdi) fn repair(b: &Board, runs: &mut [Run]) -> V {
     repair_faces(b, runs, &b.d.locked, false)
 }
 
+fn plain_route(r: &Run, layers: usize) -> bool {
+    r.width_um.is_empty()
+        && r.vias.iter().all(|v| {
+            v.drill == Drill::Through
+                && (v.first, v.last) == (1, layers)
+                && v.nfp.is_empty()
+                && v.backdrill.is_none()
+                && !v.vip
+                && !v.filled
+                && !v.capped
+        })
+}
+
 /// Four-layer, uniform artwork before any probe or local-widening pass.
 /// The caller supplies the full sensitive net set, including feedback paths.
 pub(in crate::hdi) fn repair_outer(b: &Board, runs: &mut [Run], protected: &Set<String>) -> V {
@@ -178,21 +225,84 @@ pub(in crate::hdi) fn repair_outer(b: &Board, runs: &mut [Run], protected: &Set<
             && b.pins
                 .iter()
                 .all(|p| p.land.as_ref().is_none_or(|a| a.extra_copper_um.is_empty()))
-            && runs.iter().all(|r| {
-                r.width_um.is_empty()
-                    && r.vias.iter().all(|v| {
-                        v.drill == Drill::Through
-                            && (v.first, v.last) == (1, b.n())
-                            && v.nfp.is_empty()
-                            && v.backdrill.is_none()
-                            && !v.vip
-                            && !v.filled
-                            && !v.capped
-                    })
-            }),
+            && runs.iter().all(|r| plain_route(r, b.n())),
+        "outer fill scope",
+    )?;
+    selected_outer(b, runs, protected.clone())
+}
+
+/// Opt in before inserting probes. Keep the complete board in every DRC.
+/// Additional application constraints absent from the deck belong in protected.
+pub(in crate::hdi) fn repair_unconstrained_outer(
+    b: &Board,
+    runs: &mut [Run],
+    protected: &Set<String>,
+) -> V {
+    let d = &b.d;
+    require(
+        b.n() == 4 && d.process == "ML23" && d.probes.is_empty(),
         "outer fill scope",
     )?;
     let mut excluded = protected.clone();
+    for (p, n, _) in &d.pairs {
+        excluded.extend([p.clone(), n.clone()]);
+    }
+    for pair in &d.coupled {
+        excluded.extend(pair.nets.iter().cloned());
+    }
+    // The power audit binds every declared trunk to a width rule.
+    excluded.extend(d.rules.width_um.keys().cloned());
+    excluded.extend(d.rules.pair_width_um.keys().cloned());
+    excluded.extend(d.rules.clearance.keys().cloned());
+    for r in runs.iter().filter(|r| !plain_route(r, b.n())) {
+        excluded.insert(r.net.clone());
+    }
+    for &(i, _) in b.fixed_barrels() {
+        if !b.pins[i].net.is_empty() {
+            excluded.insert(b.pins[i].net.clone());
+        }
+    }
+    // Use manufacturer pin functions, never net labels. Protect converter
+    // terminals as a group when a feedback / adjustment pin identifies one.
+    let mut controls = Set::new();
+    for pin in b.pins.iter().filter(|p| !p.net.is_empty()) {
+        let function = pin.name.to_ascii_uppercase();
+        let key = function.trim_end_matches(|c: char| c.is_ascii_digit());
+        if matches!(key, "FB" | "VFB" | "FEEDBACK" | "ADJ") {
+            controls.insert(pin.id.as_str());
+        }
+        if matches!(key, "SW" | "BST" | "COMP" | "VSENSE" | "SENSE")
+            || key.ends_with("_SENSE")
+            || pin.array
+            || pin.land.as_ref().is_none_or(|land| {
+                !land.rect
+                    || land.smd
+                    || land.pth_um.is_some()
+                    || !land.vip_um.is_empty()
+                    || !land.extra_copper_um.is_empty()
+                    || !land.paste_windows_um.is_empty()
+                    || land.paste_offsets.is_some()
+            })
+        {
+            excluded.insert(pin.net.clone());
+        }
+    }
+    if !controls.is_empty() {
+        for part in &d.parts {
+            if part
+                .bind
+                .keys()
+                .any(|id| controls.contains(format!("{}.{id}", part.id).as_str()))
+            {
+                excluded.extend(part.bind.values().cloned());
+            }
+        }
+    }
+    selected_outer(b, runs, excluded)
+}
+
+fn selected_outer(b: &Board, runs: &mut [Run], mut excluded: Set<String>) -> V {
+    let d = &b.d;
     excluded.extend(d.locked.iter().cloned());
     excluded.extend(d.planes.values().cloned());
     if b.nets.contains_key(&d.ground) {
@@ -253,7 +363,7 @@ fn repair_faces(b: &Board, runs: &mut [Run], excluded: &Set<String>, parallel_on
                         if parallel_only && !covers(bounds, edge, width) {
                             continue;
                         }
-                        let Some(added) = anchor(&runs[i], edge, width) else {
+                        let Some(mut added) = anchor(&runs[i], edge, width) else {
                             continue;
                         };
                         checks += 1;
@@ -266,7 +376,42 @@ fn repair_faces(b: &Board, runs: &mut [Run], excluded: &Set<String>, parallel_on
                                 || (!rem.contains(&bounds)
                                     && rem.iter().all(|spot| spots.contains(spot))))
                         {
-                            actions.push(json!({"net":runs[i].net,"bounds":bounds,"before":spots.len(),"after":rem.len(),"added":added}));
+                            let mut shoulder = false;
+                            if parallel_only && new_opening(b, &runs[i], l, n).unwrap_or(true) {
+                                runs[i].lines.truncate(n);
+                                if added.len() != 1 {
+                                    continue;
+                                }
+                                for second in shoulders(edge, width) {
+                                    if checks >= 128 {
+                                        break 'next;
+                                    }
+                                    if !anchor(&runs[i], second, width)
+                                        .is_some_and(|v| v.len() == 1)
+                                    {
+                                        continue;
+                                    }
+                                    checks += 1;
+                                    runs[i].lines.extend([edge, second]);
+                                    if b.verify(runs).is_ok_and(|v| v.is_empty())
+                                        && new_opening(b, &runs[i], l, n).is_ok_and(|v| !v)
+                                        && detect(b, &runs[i], l, true).is_ok_and(|v| v == rem)
+                                    {
+                                        added.push(second);
+                                        shoulder = true;
+                                        break;
+                                    }
+                                    runs[i].lines.truncate(n);
+                                }
+                                if !shoulder {
+                                    continue;
+                                }
+                            }
+                            let mut action = json!({"net":runs[i].net,"bounds":bounds,"before":spots.len(),"after":rem.len(),"added":added});
+                            if shoulder {
+                                action["shoulder"] = json!(true);
+                            }
+                            actions.push(action);
                             spots = rem;
                             continue 'next;
                         }
@@ -301,6 +446,10 @@ mod tests {
     // Two parallel elbow routes on a test coupon. No board-specific library
     // record, pin number, electrical function or nominated target position.
     fn coupon(bottom: bool) -> (Board, Vec<Run>) {
+        configured(bottom, |_, _| {})
+    }
+
+    fn configured(bottom: bool, edit: impl FnOnce(&mut Value, &mut Value)) -> (Board, Vec<Run>) {
         let mut lib = library().unwrap();
         lib["entries"]["PADPAIR"] = json!({
             "kind":"TEST","body":[3900,1200],"height":500,"court":100,"tolerance":0,
@@ -312,9 +461,10 @@ mod tests {
             json!({"mpn":"PADPAIR","id":id,"bottom":bottom,"at":[x,y],
             "bind":{"1":"N","2":"REF"}})
         };
-        let deck = json!({"size":[10000,10000],"grid":100,"line":150,"gap":150,
+        let mut deck = json!({"size":[10000,10000],"grid":100,"line":150,"gap":150,
             "process":"ML23","copper":[35,35,35,35],"dielectric":[100,1200,100],
             "parts":[part("A",4500,3000),part("B",5000,7500)],"ground":"REF","planes":{}});
+        edit(&mut deck, &mut lib);
         let b = Board::compile(parse(&deck).unwrap(), &lib).unwrap();
         let mut runs = vec![];
         for (net, pins) in &b.nets {
@@ -329,6 +479,113 @@ mod tests {
         }
         assert!(b.verify(&runs).unwrap().is_empty());
         (b, runs)
+    }
+
+    #[test]
+    fn mixed_outer_only_appends_to_plain_unconstrained_copper() {
+        let (b, mut runs) = configured(false, |d, lib| {
+            lib["entries"]["MIXED"] = json!({
+                "kind":"TEST","body":[10400,1400],"height":500,"court":100,"tolerance":0,
+                "source":{"fixture":"pair and special lands"},
+                "sites":[["1","P","passive",[-4500,0],"p"],["2","M","passive",[-1500,0],"p"],
+                    ["3","V","passive",[1500,0],"v"],["4","F","passive",[4500,0],"f"]],
+                "lands":{
+                    "p":{"rect":true,"size":[800,1200],"mask":[900,1300],"paste":[800,1200]},
+                    "v":{"rect":true,"size":[1200,1200],"mask":[1300,1300],"paste":[800,800],
+                        "vip_um":[[0,0,340,300,600]]},
+                    "f":{"rect":true,"size":[800,1200],"mask":[900,1300],"paste":[0,0],
+                        "paste_offsets":[],"extra_copper_um":[[-500,0,400,200]],
+                        "paste_windows_um":[[0,0,600,1000]]}
+                }
+            });
+            d["size"] = json!([27000, 10000]);
+            for (id, x, y) in [("C", 18500, 3000), ("D", 19000, 7500)] {
+                d["parts"].as_array_mut().unwrap().push(json!({
+                    "mpn":"MIXED","id":id,"at":[x,y],"bind":{"1":"P","2":"M","3":"V","4":"F"}
+                }));
+            }
+            d["locked"] = json!(["REF"]);
+            d["ground"] = json!("V");
+            d["planes"] = json!({"2":"V"});
+            d["coupled"] = json!([{"nets":["P","M"],"pins":[["C.1","C.2"],["D.1","D.2"]],
+                "pitch":3000,"reference":2,"skew":0,"free":500,"stitch":1000}]);
+        });
+        assert_eq!(b.fixed_barrels().len(), 2);
+        let before = runs.clone();
+        assert!(repair_outer(&b, &mut runs, &Set::new()).is_err());
+        let report = repair_unconstrained_outer(&b, &mut runs, &Set::new()).unwrap();
+        let protected: Set<String> = parse(&report["protected"]).unwrap();
+        assert_eq!(protected.len(), 5);
+        assert_eq!(report["actions"].as_array().unwrap().len(), 1);
+        assert_eq!(report["actions"][0]["net"], "N");
+        for (old, new) in before.iter().zip(&runs) {
+            if old.net == "N" {
+                assert!(new.lines.starts_with(&old.lines) && new.lines.len() > old.lines.len());
+            } else {
+                assert!(protected.contains(&old.net) && old == new);
+            }
+        }
+        assert!(b.verify(&runs).unwrap().is_empty());
+    }
+
+    #[test]
+    fn mixed_outer_excludes_feedback_matched_and_filled_routes() {
+        for (b, mut runs) in [
+            configured(false, |_, lib| {
+                lib["entries"]["PADPAIR"]["sites"][1][1] = json!("FB");
+            }),
+            configured(false, |d, _| d["pairs"] = json!([["N", "REF", 0]])),
+            {
+                let (b, mut runs) = coupon(false);
+                let mut via = b.via(Pt(3500, 5000), None);
+                via.filled = true;
+                via.capped = true;
+                runs.iter_mut()
+                    .find(|r| r.net == "N")
+                    .unwrap()
+                    .vias
+                    .push(via);
+                (b, runs)
+            },
+        ] {
+            let before = runs.clone();
+            let report = repair_unconstrained_outer(&b, &mut runs, &Set::new()).unwrap();
+            assert_eq!(report["actions"], json!([]));
+            assert!(before == runs);
+        }
+    }
+
+    #[test]
+    fn mixed_outer_retains_rejected_geometry_and_invalid_input() {
+        let (mut b, mut runs) = coupon(false);
+        b.d.rules.exclusion.push((1, Pt(3412, 3300), Pt(10, 100)));
+        let before = runs.clone();
+        let report = repair_unconstrained_outer(&b, &mut runs, &Set::new()).unwrap();
+        assert!(before == runs && report["held"][0]["net"] == "N");
+        let unknown = Set::from(["missing".to_string()]);
+        assert!(repair_unconstrained_outer(&b, &mut runs, &unknown).is_err());
+        assert!(before == runs);
+        runs[0].lines.clear();
+        let broken = runs.clone();
+        assert!(repair_unconstrained_outer(&b, &mut runs, &Set::new()).is_err());
+        assert!(broken == runs);
+    }
+
+    #[test]
+    fn unfrozen_seam_trial_checks_copper_and_rejects_locked_designs() {
+        for bottom in [false, true] {
+            let (mut b, mut runs) = coupon(bottom);
+            let original = runs.clone();
+            b.d.locked.insert("N".into());
+            assert!(super::super::uncommitted(&b, &mut runs).is_err());
+            assert!(original == runs);
+            b.d.locked.clear();
+            let summary = super::super::uncommitted(&b, &mut runs).unwrap();
+            assert!(b.verify(&runs).unwrap().is_empty());
+            assert_eq!(summary["before_sha256"], hash(&json!(original).to_string()));
+            assert_eq!(summary["after_sha256"], hash(&json!(runs).to_string()));
+            assert_eq!(runs.iter().map(|r| r.vias.len()).sum::<usize>(), 0);
+        }
     }
 
     #[test]

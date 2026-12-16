@@ -5,6 +5,9 @@ pub(super) mod two_layer;
 #[derive(Clone, Serialize, Deserialize, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Land {
+    /// Signed equal setbacks from a single corner in the local pad frame.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chamfer_um: Option<Pt>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub extra_copper_um: Vec<[i32; 4]>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -32,6 +35,46 @@ impl Land {
         }
     }
     fn check(&self) -> Res<()> {
+        if let Some(Pt(cx, cy)) = self.chamfer_um {
+            let c = cx.unsigned_abs();
+            let (sx, sy) = (cx.signum(), cy.signum());
+            require(
+                self.rect
+                    && !self.smd
+                    && self.pth_um.is_none()
+                    && self.extra_copper_um.is_empty()
+                    && self.paste_windows_um.is_empty()
+                    && c == cy.unsigned_abs()
+                    && (2..=30000).contains(&c)
+                    && between(c as i32)
+                    && (c as i32) * 2 < self.size.0.min(self.size.1)
+                    && between(self.size.0)
+                    && between(self.size.1)
+                    && between(self.paste.0)
+                    && between(self.paste.1),
+                "unsupported pad chamfer",
+            )?;
+            // Contain each window and VIP land (including its entire bounding box)
+            // in the kept half-plane. Do this in pad-local coordinates.
+            let contained = |Pt(x, y): Pt, w: i32, h: i32| {
+                bounds(Pt(x, y))
+                    && between(w)
+                    && between(h)
+                    && 2 * (sx * x + sy * y + c as i32) + w + h <= self.size.0 + self.size.1
+            };
+            require(
+                self.paste_offsets
+                    .as_deref()
+                    .unwrap_or(&[Pt(0, 0)])
+                    .iter()
+                    .all(|&p| contained(p, self.paste.0, self.paste.1))
+                    && self
+                        .vip_um
+                        .iter()
+                        .all(|&[x, y, _, _, d]| contained(Pt(x, y), d, d)),
+                "chamfer cuts paste or via",
+            )?;
+        }
         if !self.extra_copper_um.is_empty() || !self.paste_windows_um.is_empty() {
             return self.compound();
         }
@@ -252,6 +295,7 @@ impl Part {
                     let Pt(w, h) = sz(Pt(r[2], r[3]));
                     *r = [x, y, w, h];
                 }
+                a.chamfer_um = a.chamfer_um.map(|v| tr(v).minus(self.at));
                 a.size = sz(a.size);
                 a.mask = sz(a.mask);
                 a.paste = sz(a.paste);
@@ -1056,6 +1100,27 @@ impl Board {
         let mut u = Union((0..w.marks.len()).collect());
         let mut barrels = Map::new();
         let mut planes = Map::new();
+        // Clearance uses the larger envelope. A contact in the removed corner
+        // cannot establish connectivity. Keep other copper out of the whole
+        // corner square, including traces of this same net.
+        for pin in &self.pins {
+            let Some(a) = pin.land.as_ref() else { continue };
+            if let Some(Pt(cx, cy)) = a.chamfer_um {
+                let c = cx.abs();
+                let edge = |span: i32, cut: i32| cut.signum() * ((span - c) / 2);
+                let square = Shape::rect(
+                    pin.at.plus(Pt(edge(a.size.0, cx), edge(a.size.1, cy))),
+                    Pt(c, c),
+                );
+                require(
+                    w.near(square, pin.l, 0).all(|(_, mark)| {
+                        (mark.pin.is_some() && mark.via.is_none() && mark.s == pin.shape())
+                            || !square.touches(mark.s)
+                    }),
+                    "copper touches chamfer reserve",
+                )?;
+            }
+        }
         for (i, m) in w.marks.iter().enumerate() {
             for (j, a) in w.near(m.s, m.l, 0) {
                 if j < i && m.s.touches(a.s) {
@@ -1133,6 +1198,26 @@ impl Board {
 #[cfg(test)]
 mod component_barrels {
     use super::*;
+    #[test]
+    fn chamfer_rejects_paste_via_and_malformed_corners() {
+        let d = json!({"size":[2000,1600],"mask":[2120,1720],"paste":[400,400],"rect":true,
+             "chamfer_um":[-350,350],"paste_offsets":[[-400,300],[400,300]]});
+        parse::<Land>(&d).unwrap().check().unwrap();
+        for (k, x) in [
+            ("chamfer_um", json!([0, 0])),
+            ("chamfer_um", json!([-350, 300])),
+            ("chamfer_um", json!([-2147483648, 350])),
+            ("chamfer_um", json!([-800, 800])),
+            ("paste_offsets", json!([[-800, 600]])),
+            ("vip_um", json!([[-700, 500, 340, 300, 600]])),
+            ("smd", json!(true)),
+            ("rect", json!(false)),
+        ] {
+            let mut m = d.clone();
+            m[k] = x;
+            assert!(parse::<Land>(&m).unwrap().check().is_err());
+        }
+    }
     #[test]
     fn through_pad_is_neither_smd_nor_stencilled() {
         let declaration = json!({"size":[1390,1390],"mask":[1490,1490],"paste":[0,0],"paste_offsets":[],"pth_um":[930,890,20]});

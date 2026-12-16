@@ -103,7 +103,7 @@ fn structural(req: &Request, full: &Value) -> bool {
     req.op == "hardware_project"
         && matches!(
             full["engine"].as_str(),
-            Some("analog_capture" | "can485_design")
+            Some("analog_capture" | "can485_design" | "usb_uart")
         )
         && full["status"] != "time_budget"
         && full["ok"] == false
@@ -153,8 +153,12 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
     }
     let books = if req.op == "hardware_project" && req.books.is_empty() {
         match full["engine"].as_str() {
+            Some("analog_capture") if full["spec"]["max_input_error_mv"].is_number() => {
+                json!(["precision", "analog", "can485"])
+            }
             Some("analog_capture") => json!(["analog"]),
             Some("can485_design") => json!(["can485", "thermal_parts"]),
+            Some("usb_uart") => json!(["usb_parts"]),
             _ => json!([]),
         }
     } else {
@@ -186,7 +190,7 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
     } else if req.op == "hardware_project"
         && matches!(
             full["engine"].as_str(),
-            Some("analog_capture" | "can485_design")
+            Some("analog_capture" | "can485_design" | "usb_uart")
         )
     {
         legend::legend(&b, &mut files, &legend::posts(&b)?)?;
@@ -280,7 +284,7 @@ fn prepare(req: &Request) -> V {
         let plan = brief::run(&spec, None)?;
         let mut full = match plan["engine"].as_str() {
             Some("mcu_brief") => carrier::project::search(&plan, common)?,
-            Some("analog_capture" | "can485_design") => {
+            Some("analog_capture" | "can485_design" | "usb_uart") => {
                 carrier::project::check_conditions(common, &plan["spec"])?;
                 let mut result = if plan["engine"] == "analog_capture" {
                     let mut input = req.brief.clone();
@@ -289,10 +293,19 @@ fn prepare(req: &Request) -> V {
                         input["portfolio"] = json!({"adc_choice":"auto"});
                     }
                     let mut review = brief::project(&input, common)?;
-                    review["earlier_attempts"] = json!([]);
+                    review["earlier_attempts"] = if plan["spec"]["max_input_error_mv"].is_number() {
+                        let rows = review["design"]["trials"]
+                            .as_array()
+                            .ok_or("E_PROJECT missing search history")?;
+                        Value::Array(rows.iter().filter(|r| r["ok"] != true).cloned().collect())
+                    } else {
+                        json!([])
+                    };
                     review
-                } else {
+                } else if plan["engine"] == "can485_design" {
                     super::can485::project(&plan, common)?
+                } else {
+                    super::usb_repair::project(&plan, common)?
                 };
                 require(
                     result["engine"] == plan["engine"],
@@ -301,9 +314,15 @@ fn prepare(req: &Request) -> V {
                 result["base_spec"] = plan["spec"].clone();
                 result["policy_sha256"] = plan["policy_sha256"].clone();
                 if result["review"]["candidate"]["ok"] == true {
+                    // The USB compiler checks the requested layer count but its
+                    // route spec has no layers field. Keep the compiled spec intact.
+                    let mut rules = plan["spec"].clone();
+                    if plan["engine"] == "usb_uart" {
+                        rules["layers"] = req.brief["layers"].clone();
+                    }
                     carrier::project::check_rules(
                         common,
-                        &plan["spec"],
+                        &rules,
                         &result["review"]["candidate"]["board"],
                     )?;
                 }

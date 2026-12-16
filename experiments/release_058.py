@@ -92,6 +92,8 @@ def controls():
         python("test_acceptance_stages")
         if GENERATION >= 62:
             python("test_interface_erc_062")
+        if GENERATION >= 63:
+            python("test_usb_signal")
         peer_061.generate(PROJECT, EXE, generation=GENERATION)
 
 

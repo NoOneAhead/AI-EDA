@@ -1,0 +1,60 @@
+{
+  "sha256": "abb5bb8154d33b6df1b81136ba5bf31591c91d25149369c536ee0006afbfc511",
+  "pdf_hashes_checked": true,
+  "same_TI_4087735_B_sha256_144dpi": "9ba3cf0a9517b391a27fa7a618d28b88b81f7599f009ff3903c786df9e787a29",
+  "pressure": [
+    {
+      "mpn": "ADS124S08IPBSR",
+      "pitch_um": 500,
+      "land_width_um": 300,
+      "opening_per_side_um": 50,
+      "bridge_um": 100,
+      "bridge_margin_um": 0,
+      "nsmd_max_um": null,
+      "shifted_nsmd_um": [
+        29,
+        71
+      ],
+      "nsmd_upper_stress_margin_um": null
+    },
+    {
+      "mpn": "REF7040QDGKR",
+      "pitch_um": 650,
+      "land_width_um": 450,
+      "opening_per_side_um": 50,
+      "bridge_um": 100,
+      "bridge_margin_um": 0,
+      "nsmd_max_um": 50,
+      "shifted_nsmd_um": [
+        29,
+        71
+      ],
+      "nsmd_upper_stress_margin_um": -21
+    }
+  ],
+  "mask_scope": "APTPCB 50 per side and web 100 nominal, ML23 +/-21 sensitivity only.",
+  "rejected": {
+    "paste": "E_STENCIL",
+    "order": "E_PAD",
+    "mask": "E_MASK",
+    "drawing": "E_SOURCE"
+  },
+  "pbs": {
+    "pins": 32,
+    "radial_extent_um": [
+      2300,
+      3900
+    ],
+    "radial_lead_envelope_um": [
+      2750,
+      3550
+    ],
+    "centered_flank_um": 35.0,
+    "projected_flank_at_max_position_um": -5.0,
+    "assembly_tolerance_qualified": false,
+    "nominal_area_ratio": 0.8475503062117236,
+    "area_ratio_with_10um_edge_loss": 0.7871778811739442
+  },
+  "measured": false,
+  "production": false
+}

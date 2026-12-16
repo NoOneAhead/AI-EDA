@@ -272,6 +272,27 @@ fn validate(r: &Request, out: Option<&Path>) -> Res<()> {
     )
 }
 fn synthesize(r: Request, book: Book, e: Value, sensor: Option<sensor::Selection>) -> V {
+    build(r, book, e, sensor, None)
+}
+
+pub(super) fn project(q: &Value, limits: [f64; 2]) -> V {
+    let r: Request = parse(q)?;
+    validate(&r, None)?;
+    require(
+        r.detail && r.front_end.is_none() && r.stage.as_deref().unwrap_or("route") == "route",
+        "automatic precision assembly scope",
+    )?;
+    let book = records()?;
+    let e = electrical::screen(&r, &book)?;
+    build(r, book, e, None, Some(limits))
+}
+fn build(
+    r: Request,
+    book: Book,
+    e: Value,
+    sensor: Option<sensor::Selection>,
+    limits: Option<[f64; 2]>,
+) -> V {
     let Pt(w, h) = r.size_um;
     let stage = r.stage.as_deref().unwrap_or("route");
     let solver = r.solver.as_deref().unwrap_or("quality");
@@ -283,7 +304,27 @@ fn synthesize(r: Request, book: Book, e: Value, sensor: Option<sensor::Selection
     } else {
         topology(&book, &r)?
     };
-    a.parts = mapped_parts(&a, &lib)?;
+    let mut profile = None;
+    let mut data = json!({});
+    if let Some([rise, drop]) = limits {
+        rail["max_rise_c"] = json!(rise);
+        rail["max_drop_fraction"] = json!(drop);
+        data["book_lands"] = assembly::lands::apply("precision", &book, &mut a, &lib)?;
+        let revisions = automatic_revisions(&a, &lib)?;
+        a.parts = revision::apply(&a, &lib, &revisions)?;
+        data["package_revisions"] = json!(revisions);
+        let (_, entry) = assembly::stock::stocks()?
+            .into_iter()
+            .next()
+            .ok_or("E_PROJECT empty material list")?;
+        let stock = assembly::stock::stock(entry)?;
+        for k in ["laminate", "stock_provenance", "drill_design"] {
+            data[k] = stock[k].clone();
+        }
+        profile = Some(stock);
+    } else {
+        a.parts = mapped_parts(&a, &lib)?;
+    }
     let mut ans = json!({"stage":stage,"status":"netlist","ok":stage=="netlist","parts":a.parts.len(),
       "nets":a.nets.len(),"rate_hz":r.rate_hz,"bits":e["converter"]["bits"],"channels":r.channels,
       "error_status":e["status"],"budget":e["budget"],"reference":e["reference"],"guaranteed":false,
@@ -295,6 +336,9 @@ fn synthesize(r: Request, book: Book, e: Value, sensor: Option<sensor::Selection
         ans["conditions"] = book.interfaces["conditions"].clone();
         ans["mode"] = book.interfaces["mode"].clone();
         ans["recommended_conditions"] = rail.clone();
+        for (name, value) in data.as_object().unwrap() {
+            ans[name] = value.clone();
+        }
     }
     if let Some(ref selected) = sensor {
         selected.report(&mut ans, r.detail)?;
@@ -309,6 +353,37 @@ fn synthesize(r: Request, book: Book, e: Value, sensor: Option<sensor::Selection
     }
     let plan_for = |vertical, reverse| {
         let mut plan = layout::plan(&a, &r, &book, vertical, reverse)?;
+        if let Some(card) = &profile {
+            assembly::stock::apply(&mut plan["board"], card)?;
+            // This converter exposes analog and serial I/O on adjacent
+            // sides. Let both banks escape straight towards their ports.
+            let (serial, supply) = if vertical {
+                ("right", "left")
+            } else {
+                ("top", "bottom")
+            };
+            plan["placement"]["edge"]["JSPI"] = edge_options(r.size_um, serial);
+            plan["placement"]["edge"]["JPWR"] = edge_options(r.size_um, supply);
+            // Free the largest number of power terminal escapes on the two
+            // remaining routing layers. Require a physical source in the loads.
+            let loads = rail["loads"].as_array().ok_or("E_RAIL no loads")?;
+            let supply = a
+                .nets
+                .iter()
+                .filter(|(_, pins)| {
+                    pins.len() > 2
+                        && loads.iter().any(|row| {
+                            row["voltage_v"].as_f64() == Some(r.logic_v)
+                                && row["source"][0]
+                                    .as_str()
+                                    .is_some_and(|id| pins.iter().any(|p| p == id))
+                        })
+                })
+                .max_by_key(|(_, pins)| pins.len());
+            let reference =
+                supply.map_or_else(|| plan["board"]["ground"].clone(), |(k, _)| json!(k));
+            plan["board"]["planes"]["3"] = reference;
+        }
         if sensor.is_some() {
             sensor::orient(&mut plan, &r, &book, vertical)?;
         }
@@ -362,8 +437,60 @@ fn synthesize(r: Request, book: Book, e: Value, sensor: Option<sensor::Selection
                 }
                 row["grid_um"] = plan["board"]["grid"].clone();
             }
+            if profile.is_some() {
+                // Leave a plated-via escape between component bodies.
+                let outer: i32 = parse(&plan["board"]["through_um"][2])?;
+                let room: i32 = parse(&plan["board"]["gap"])?;
+                plan["placement"]["step"] = json!(if attempt == 0 {
+                    outer + 2 * room
+                } else {
+                    room + parse::<i32>(&plan["board"]["line"])?
+                });
+                for part in &a.parts {
+                    // Reserve a via lane if neighbouring lead centres
+                    // have less than two full routing pitches.
+                    let mut points = Vec::<Pt>::new();
+                    if let Some(sites) = part["package"]["sites"].as_array() {
+                        for site in sites {
+                            points.push(parse(&site[3])?);
+                        }
+                    }
+                    let pitch = 2 * i64::from(room + parse::<i32>(&plan["board"]["line"])?);
+                    if points
+                        .iter()
+                        .enumerate()
+                        .any(|(i, p)| points[..i].iter().any(|q| p.d2(*q) < pitch * pitch))
+                    {
+                        let name = part["id"].as_str().ok_or("E_PROJECT id")?;
+                        plan["placement"]["escape_um"][name] = json!(outer + 2 * room);
+                    }
+                }
+                // Route between two reference planes on a full routing pitch.
+                // Keep the same grid to prioritize blocked nets on the retry.
+                let trace: i32 = parse(&plan["board"]["line"])?;
+                let gap: i32 = parse(&plan["board"]["gap"])?;
+                let step = if reverse {
+                    (trace + gap) * 4 / 5
+                } else {
+                    trace + gap
+                };
+                plan["board"]["grid"] = json!(step);
+                row["grid_um"] = json!(step);
+            }
             let mut retry = false;
-            match solve(&plan, stage, solver, &lib, &a, sensor.is_some(), verify) {
+            let mode = Surface {
+                retry_plane: sensor.is_some() || profile.is_some(),
+                drill: profile.as_ref().map(|x| &x["drill_design"]),
+            };
+            let method = if profile.is_some() && r.solver.is_none() {
+                "guided"
+            } else {
+                solver
+            };
+            if profile.is_some() {
+                row["solver"] = json!(method);
+            }
+            match solve(&plan, stage, method, &lib, &a, mode, verify) {
                 Err(error) => row["error"] = json!(error),
                 Ok(s) => {
                     for k in ["ok", "open", "connected", "failure", "expanded"] {
@@ -379,7 +506,8 @@ fn synthesize(r: Request, book: Book, e: Value, sensor: Option<sensor::Selection
                         && stage == "route"
                         && !complete
                         && let Some(open) = s["open"].as_array()
-                        && (sensor.is_some() && !open.is_empty() || (1..=2).contains(&open.len()))
+                        && ((sensor.is_some() || profile.is_some()) && !open.is_empty()
+                            || (1..=2).contains(&open.len()))
                     {
                         for name in open {
                             priority[name.as_str().ok_or("E_NET open")?] = json!(1);
@@ -407,7 +535,17 @@ fn synthesize(r: Request, book: Book, e: Value, sensor: Option<sensor::Selection
     if r.detail {
         ans["trials"] = json!(logs);
     }
-    if let Some((plan, s)) = best {
+    if let Some((plan, mut s)) = best {
+        if profile.is_some() {
+            assembly::stock::remove_solver_times(&mut s);
+            if s["ok"] == true {
+                ans["fixture"] = s["dft"]["fixture"].clone();
+                require(
+                    ans["fixture"]["drill_pressure"].is_object(),
+                    "new fixture missing",
+                )?;
+            }
+        }
         let board = Board::compile(parse(&s["board"])?, &lib)?;
         verify(&board, &a)?;
         ans["key"] = json!(board.key);

@@ -6,8 +6,8 @@ from shutil import copytree, copy2
 
 from common_024 import read, save, sha
 from contract_051 import need, FAIL
-from peer_origin_061 import inspect
-from peer_061 import assess, score
+from peer_origin_061 import inspect, electrical_model
+from peer_061 import assess, score, needs_edit
 from wire_guard_060 import same
 
 
@@ -24,7 +24,7 @@ REPLY_CHANGES = {
 }
 
 
-def rejection_plan(files, usage):
+def rejection_plan(files, usage, *, family=None):
     """One diagnostic per required fault, including optional measured counters."""
     plan = {
         "sheet_status": "incorrect visible review status",
@@ -38,8 +38,15 @@ def rejection_plan(files, usage):
         "reply_bytes": "wire: cold byte count",
         "request_bytes": "wire: cold byte count",
     }
-    need(("thermal" in files) != ("transfer" in files), "ambiguous thermal evidence")
-    if "transfer" in files:
+    thermal = {"thermal", "transfer"}.intersection(files)
+    if family in ("usb_uart", "precision"):
+        need(not thermal and "edit" not in files, "unexpected external thermal or edit")
+        plan["stale_signal" if family == "usb_uart" else "stale_precision_copper"] = "stale electrical"
+        if "recheck" not in files:
+            plan["unreported_edit"] = "unreported edit attempt"
+    elif len(thermal) != 1:
+        raise ValueError("ambiguous thermal evidence")
+    elif "transfer" in files:
         plan.update(
             hidden_transfer_case="stale electrical",
             double_count="thermal sources",
@@ -184,9 +191,19 @@ def reopen_controls(pkg, exe):
     return dict(engine=sha(exe), receipt=sha(pkg / "receipt.json"), cases=results)
 
 
+def factory_controls(pkg, maker):
+    # The mixed-hole audit already replayed these artwork and probe mutations.
+    if read(pkg / "receipt.json").get("engine") == "usb_uart":
+        controls = {k: maker[k] for k in ("vip_controls", "film_controls", "dft_controls", "assembly_controls")}
+        controls["finish"] = maker["finish"]["rejections"]
+        need(all(controls.values()), "missing mixed artwork challenges")
+        return controls
+    from test_general_fab_061 import run as challenge
+    return challenge(pkg, Path("."), maker)["additional_controls"]
+
+
 def verify_controls(directory, actual, facts, maker, usage):
     """Replay manufacturing faults and validate every recorded diagnosis offline."""
-    from test_general_fab_061 import run as challenge
 
     pkg = directory / "cold/initial/package"
     idx = read(pkg / "receipt.json")
@@ -198,13 +215,13 @@ def verify_controls(directory, actual, facts, maker, usage):
         revision=facts["revision"],
         contract_sha256=sha(directory / "contract.json"),
         explicit_conflict=FAIL,
-        rejected=rejection_plan(facts["files"], usage),
+        rejected=rejection_plan(facts["files"], usage, family=electrical_model(idx)),
         reopen=dict(
             engine=facts["engine"],
             receipt=sha(pkg / "receipt.json"),
             cases={tag: row for tag, _, row in reopen_plan(pkg, idx)},
         ),
-        factory=challenge(pkg, Path("."), maker)["additional_controls"],
+        factory=factory_controls(pkg, maker),
     )
     need(same(actual, expected), "incomplete peer controls")
 
@@ -216,7 +233,8 @@ def controls(directory, *, scratch=None):
     index = sha(directory / "contract.json")
     need(not contract.get("failure"), "missing peer package")
     usage = read(directory / "cold/initial/cost.json")
-    plan = rejection_plan(contract["files"], usage)
+    family = electrical_model(read(directory / "cold/initial/package/receipt.json"))
+    plan = rejection_plan(contract["files"], usage, family=family)
     rejected = {}
 
     def reject(tag, fn):
@@ -319,6 +337,7 @@ def controls(directory, *, scratch=None):
             erc,
             read(work / "manufacturing.json"),
             dict(status="PASS"),
+            read(work / "edit.json") if "edit" in contract["files"] else None,
         )
         need(
             explicit["structural"] == FAIL
@@ -347,7 +366,18 @@ def controls(directory, *, scratch=None):
             cleared = read(work / "recheck.json")
             cleared.update(ok=True, holds=[], artifact=dict(status="ready"))
             changed("hold_cleared", "recheck", cleared)
-        if "transfer" in contract["files"]:
+        if family in ("usb_uart", "precision"):
+            item = read(work / "electrical.json")
+            if family == "usb_uart":
+                item["signal"]["evidence"]["routes_sha256"] = "0" * 64
+                changed("stale_signal", "electrical", item)
+            else:
+                item["application"]["binding"]["routes_sha256"] = "0" * 64
+                changed("stale_precision_copper", "electrical", item)
+            if "unreported_edit" in plan:
+                save(work / "edit.json", {"status": FAIL})
+                reject("unreported_edit", lambda: needs_edit(work, read(work / "origin.json")))
+        elif "transfer" in contract["files"]:
             from interface_erc_062 import check_pressure
             from can_evidence_047 import canonical
 

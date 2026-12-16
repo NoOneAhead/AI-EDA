@@ -276,6 +276,32 @@ class Milestones(unittest.TestCase):
 class PeerEvidence(unittest.TestCase):
     """Synthetic evidence boundaries only. No design or manufacturing verdict."""
 
+    def test_corner_requires_the_registered_ep_and_proposal(self):
+        from peer_origin_061 import usb_corners
+
+        ep = {"pin": 7, "chamfer": "upper_left", "chamfer_um": 200}
+        book = {"parts": {"bridge": {"ep": ep}}}
+        lands = {"thermal": {}, "edge": {}}
+        part = dict(id="A", mpn="bridge", package=dict(sites=[["7", "thermal"]], lands=lands))
+        design = {"board": {"parts": [part]}}
+        launch = {}
+
+        def audit():
+            usb_corners({"design_spec": {"launch": launch}}, design, book, "bridge")
+
+        audit()
+        launch["ep_corners"] = True
+        with self.assertRaisesRegex(ValueError, "USB corner"):
+            audit()
+        lands["thermal"]["chamfer_um"] = [-200, 200]
+        audit()
+        for target, value in (("thermal", [200, 200]), ("thermal", [-201, 200]), ("edge", [-200, 200])):
+            with patch.dict(lands[target], chamfer_um=value), self.assertRaisesRegex(ValueError, "USB corner"):
+                audit()
+        launch.clear()
+        with self.assertRaisesRegex(ValueError, "USB corner"):
+            audit()
+
     def test_archived_schedules_do_not_follow_newer_runs(self):
         from peer_061 import registered, verify_schedule
 
@@ -293,18 +319,31 @@ class PeerEvidence(unittest.TestCase):
                     verify_schedule(root, 62, missing)
             (root / "peers/6").mkdir()
             self.assertEqual(verify_schedule(root, 62, new), set(new))
+            with self.assertRaisesRegex(ValueError, "peer runs"):
+                verify_schedule(root, 63, new)
             for gen, batch in (
                 (61, old), (61, new), (62, old), (62, {**new, "2": ""}),
                 (62, {**new, "6": None}),
             ):
                 with self.assertRaisesRegex(ValueError, "peer runs"):
                     verify_schedule(root, gen, batch)
+            (root / "peers/5").mkdir()
+            usb = {**new, "5": "c" * 64}
+            full = {**usb, "3": "d" * 64}
+            for missing in (usb, full):
+                with self.assertRaisesRegex(ValueError, "peer runs"):
+                    verify_schedule(root, 63, missing)
+            (root / "peers/3").mkdir()
+            self.assertEqual(verify_schedule(root, 63, full), set(full))
+            for generation, batch in ((63, usb), (62, usb), (62, full)):
+                with self.assertRaisesRegex(ValueError, "peer runs"):
+                    verify_schedule(root, generation, batch)
 
     def test_cold_peer_and_default_scopes_do_not_double_count(self):
         import peer_061 as peer
         from cold_052 import request
 
-        for gen, peers in ((61, (1,)), (62, (1, 6))):
+        for gen, peers in ((61, (1,)), (62, (1, 6)), (63, (1, 6, 5, 3))):
             root = Path("project" + str(gen))
             paths = {n: root / "peers" / str(n) for n in peers}
             expected = {root: request(2, read(peer.PUBLIC))}
@@ -339,6 +378,162 @@ class PeerEvidence(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "mixed project cost"):
             project_costs({"6": Path(".")}, lambda _: dict(project=1, runs=[{}, {}]))
+
+    def test_predeclared_edit_scope_never_swallows_an_attempt(self):
+        from peer_061 import edit_gap, needs_edit
+        from peer_controls_061 import rejection_plan
+
+        origin = dict(family="usb_uart", engineering_hold=None)
+        self.assertEqual(edit_gap(origin), UNSUPPORTED)
+        with self.assertRaisesRegex(ValueError, "undeclared edit"):
+            edit_gap(dict(origin, family="future"))
+        with TemporaryDirectory() as scratch:
+            path = Path(scratch)
+            self.assertFalse(needs_edit(path, origin))
+            for family in ("analog_capture", "can485_design"):
+                self.assertTrue(needs_edit(path, dict(origin, family=family)))
+            held = dict(origin, family="can485_design", engineering_hold={"holds": ["upstream"]})
+            self.assertEqual(edit_gap(held), UNKNOWN)
+            for name in ("edit.json", "branch"):
+                item = path / name
+                item.touch()
+                with self.assertRaisesRegex(ValueError, "unreported edit"):
+                    needs_edit(path, origin)
+                with self.assertRaisesRegex(ValueError, "under hold"):
+                    needs_edit(path, held)
+                item.unlink()
+        usage = dict(input_tokens=None, output_tokens=None)
+        self.assertIn("unreported_edit", rejection_plan({}, usage, family="usb_uart"))
+        for name in ("edit", "thermal", "transfer"):
+            with self.assertRaisesRegex(ValueError, "unexpected external"):
+                rejection_plan({name:"sha"}, usage, family="usb_uart")
+
+    def test_precision_capability_requires_unambiguous_compiled_input(self):
+        from peer_origin_061 import electrical_model
+        from peer_controls_061 import rejection_plan
+        from peer_061 import needs_edit
+
+        common = dict(op="analog_capture", layers=4, size_um=[70000, 50000],
+                      ambient_c=[0, 45], channels=3, input_tolerance=0.05, input_v=[0, 2],
+                      logic_v=3.3, min_bits=18, rate_hz=50, source_ohm=100, supply_v=5)
+        spec = dict(common, max_input_error_mv=3, max_reference_pp_mv=1)
+
+        def classify(base, chosen=None):
+            return electrical_model(dict(engine=base["op"], base_spec=base,
+                                         design_spec=base if chosen is None else chosen))
+
+        self.assertEqual(classify(dict(common, max_dc_fraction=0.01)), "analog_capture")
+        self.assertEqual(classify(spec), "precision")
+        for change in (
+            dict(max_dc_fraction=0.01), dict(max_input_error_mv=True),
+            dict(max_reference_pp_mv=None), dict(max_input_error_mv=-1),
+            dict(portfolio={}), dict(op="precision"),
+        ):
+            with self.assertRaisesRegex(ValueError, "precision"):
+                classify(spec | change)
+        for changed in (dict(front_end={}), dict(rate_hz=1), dict(source_ohm=10)):
+            with self.assertRaisesRegex(ValueError, "precision"):
+                classify(spec, spec | changed)
+        usage = dict(input_tokens=None, output_tokens=None)
+        self.assertIn("stale_precision_copper", rejection_plan({}, usage, family=classify(spec)))
+        for name in ("edit", "thermal", "transfer"):
+            with self.assertRaisesRegex(ValueError, "unexpected external"):
+                rejection_plan({name: "sha"}, usage, family=classify(spec))
+        with TemporaryDirectory() as tmp:
+            item = dict(family=classify(spec), engineering_hold=None)
+            self.assertFalse(needs_edit(Path(tmp), item))
+            (Path(tmp) / "branch").mkdir()
+            with self.assertRaisesRegex(ValueError, "unreported edit"):
+                needs_edit(Path(tmp), item)
+
+    def test_precision_formal_dispatch_never_exposes_the_internal_proposal(self):
+        import peer_061 as peer
+        from cold_052 import request
+
+        generation = 63
+        planned = (1, 6, 5, 3)
+        q = request(3, read(peer.PUBLIC))
+        self.assertEqual(set(q), {"op", "common", "brief", "detail"})
+        self.assertEqual(set(q["brief"]), {"op", "text", "size_mm", "layers", "stage"})
+        with (
+            patch.object(peer, "generate_peer") as cold,
+            patch.object(peer, "measure_project") as compact,
+        ):
+            root = Path("project")
+            peer.generate(root, "exe", generation=generation)
+            self.assertEqual([c.args[1] for c in cold.call_args_list], list(planned))
+            self.assertEqual([c.args[0] for c in compact.call_args_list],
+                             [root] + [root / "peers" / str(n) for n in planned])
+        self.assertEqual(peer.registered(generation), planned)
+
+    def test_precision_trace_keeps_failed_orientations_and_probe_copper(self):
+        from peer_origin_061 import precision_trace
+        previous = [{"error": "placement"}, {"ok": False, "open": ["s"]}]
+        trial = dict(ok=True, connected=1, expanded=8, missing=[])
+        access = dict(ok=True, key="k", fixture={"pin":1}, contacts=["a"], open=[], missing=[])
+        routes = [{"net": "s"}]
+        sol = dict(ok=True, dft=access, open=[], connected=1, expanded=8, routes=routes, board="b")
+        state = dict(solution=sol, key="k", fixture=access["fixture"], connected=1, open=[],
+                     attempts=3, geometry_ok=True, dft_missing=[], trials=[*previous, trial], package_revisions={})
+        index = dict(earlier_attempts=previous, evidence_gaps=[
+            "full_temperature_input_error", "reference_ripple", "host_loading", "thermal_contact"])
+        final = dict(key="k", fixture=access["fixture"], contacts=["a"],
+                     board="b", routes=routes, package_revisions={})
+        precision_trace(index, state, final)
+        for changed in ([], previous[1:], previous[::-1], [*previous, trial]):
+            with self.assertRaisesRegex(ValueError, "history"):
+                precision_trace(dict(index, earlier_attempts=changed), state, final)
+        for change in ({"contacts": []}, {"routes": [{"net": "other"}]}, {"key": "earlier"}):
+            with self.assertRaisesRegex(ValueError, "candidate"):
+                precision_trace(index, state, final | change)
+
+    def test_unsupported_transaction_only_blocks_full_offline_contract(self):
+        from contract_051 import GROUPS
+        rows = {k: dict(status=PASS) for group in GROUPS.values() for k in group}
+        rows["M12"]["status"] = UNSUPPORTED
+        self.assertEqual(levels(rows, PASS, PASS), dict(L1=PASS,L2=PASS,L3=PASS,L4=UNSUPPORTED))
+        for key in ("M09","M10","M11","M14"):
+            for state in (UNKNOWN,FAIL):
+                trial = rows | {key:dict(status=state)}
+                self.assertEqual(levels(trial,PASS,PASS)["L3"], state)
+                if state == FAIL:
+                    self.assertEqual(levels(trial,PASS,PASS)["L4"], FAIL)
+        self.assertEqual(levels(rows,PASS,FAIL)["L3"], FAIL)
+
+    def test_missing_or_failed_supported_edit_cannot_be_downgraded(self):
+        from peer_061 import score
+
+        def m12(family, edit=None, held=None):
+            part = dict(status=PASS, mpn="test", violations=[], requires=[])
+            app = dict(components={"X":part}, failed=[], missing=[], status=PASS)
+            clear = dict(status=PASS, failures=[], gaps=[])
+            proof = score(
+                dict(X="test"),
+                dict(family=family, engineering_hold=held, revision="r", consistent=True, within=True),
+                dict(application=app, status=PASS, erc=True, m14=clear),
+                dict(l2=clear, connected=True, geometry_drc=clear, cam=clear,
+                     checks=dict.fromkeys(("M09","M10","M11"),clear)),
+                clear,
+                edit,
+            )
+            return proof["records"]["M12"]["status"]
+
+        transaction = dict(parent="r", child="c", transport=dict(restored="r", edited="c"),
+                           changed=True, unchanged=1)
+        self.assertEqual(m12("analog_capture", transaction), PASS)
+        self.assertEqual(m12("can485_design", held={"holds":["upstream"]}), UNKNOWN)
+        self.assertEqual(m12("usb_uart"), UNSUPPORTED)
+        self.assertEqual(m12("precision"), UNSUPPORTED)
+        self.assertEqual(m12("precision", held={"holds":["upstream"]}), UNSUPPORTED)
+        for family in ("analog_capture","can485_design"):
+            with self.assertRaisesRegex(ValueError,"capability"):
+                m12(family)
+            with self.assertRaisesRegex(ValueError,"edit does not match"):
+                m12(family, dict(transaction, transport=dict(restored="c", edited="c")))
+        with self.assertRaisesRegex(ValueError,"capability"):
+            m12("usb_uart", transaction)
+        with self.assertRaisesRegex(ValueError,"capability"):
+            m12("precision", transaction)
 
     def test_heat_controls_follow_the_verified_evidence(self):
         from peer_controls_061 import rejection_plan

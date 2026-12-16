@@ -1,0 +1,86 @@
+//! Shared board stock and manufacturing allowances for four-layer projects.
+use super::*;
+const DECKS: &str = include_str!("../../../library/laminate/choices.json");
+
+fn catalog() -> V {
+    serde_json::from_str(DECKS).map_err(|e| e.to_string())
+}
+
+pub(in crate::hdi) fn stock(entry: u64) -> V {
+    let book = catalog()?;
+    let mut matches = book["choices"]
+        .as_array()
+        .ok_or("E_PROJECT materials")?
+        .iter()
+        .filter(|d| d["entry"] == entry);
+    let d = matches.next().ok_or("E_PROJECT unknown laminate")?;
+    let [left, core, right]: [i32; 3] = parse(&d["dielectric_um"])?;
+    let layers: [i32; 4] = parse(&d["copper_um"])?;
+    require(
+        matches.next().is_none()
+            && left == right
+            && left > 0
+            && core > 0
+            && layers.iter().all(|v| *v > 0),
+        "ambiguous or unsupported material",
+    )?;
+    let drill = carrier::project::drill::plan(d, 15)?;
+    Ok(
+        json!({"laminate":d,"drill_design":drill,"stock_provenance":{"source":book["source"],"scope":book["scope"],"sha256":hash(DECKS)}}),
+    )
+}
+
+pub(in crate::hdi) fn apply(board: &mut Value, material: &Value) -> Res<()> {
+    let d = &material["laminate"];
+    board["copper"] = d["copper_um"].clone();
+    board["dielectric"] = d["dielectric_um"].clone();
+    board["through_um"] = material["drill_design"]["through_um"].clone();
+    board["rules"]["edge_um"] = json!(400);
+    board["rules"]["probe_opening_um"] = json!(600);
+    for part in board["parts"].as_array_mut().ok_or("E_PROJECT parts")? {
+        // mapped_parts deliberately omits canonical packages (e.g. the
+        // original LDO). Board::compile validates these in the HDI library.
+        if part.get("package").is_none() && part["mpn"].is_string() {
+            continue;
+        }
+        for land in part["package"]["lands"]
+            .as_object_mut()
+            .ok_or("E_PROJECT package lands")?
+            .values_mut()
+        {
+            let size: Pt = parse(&land["size"])?;
+            let mask: Pt = parse(&land["mask"])?;
+            land["mask"] = json!(Pt(
+                mask.0.max(size.0.checked_add(100).ok_or("E_PROJECT land")?),
+                mask.1.max(size.1.checked_add(100).ok_or("E_PROJECT land")?)
+            ));
+        }
+    }
+    Ok(())
+}
+
+pub(in crate::hdi) fn remove_solver_times(sol: &mut Value) {
+    if let Some(m) = sol.as_object_mut() {
+        m.remove("search_us");
+        if let Some(rows) = m.get_mut("reports").and_then(Value::as_array_mut) {
+            for item in rows {
+                if let Some(report) = item.as_object_mut() {
+                    report.remove("search_us");
+                }
+            }
+        }
+    }
+}
+
+pub(in crate::hdi) fn stocks() -> Res<Vec<(i32, u64)>> {
+    let catalog = catalog()?;
+    let mut options = vec![];
+    for d in catalog["choices"].as_array().ok_or("E_PROJECT materials")? {
+        let entry: u64 = parse(&d["entry"])?;
+        let m = stock(entry)?;
+        options.push((parse(&m["laminate"]["dielectric_um"][0])?, entry));
+    }
+    // Shortest conduction path to the adjacent plane, then stable catalog index.
+    options.sort();
+    Ok(options)
+}

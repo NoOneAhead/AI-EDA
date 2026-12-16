@@ -17,6 +17,7 @@ struct Pose {
     pins: Vec<Pin>,
     mounts: Vec<(Pt, i32)>,
     envelope: Shape,
+    reserve: i32,
 }
 
 struct Scene<'a> {
@@ -76,6 +77,7 @@ fn pose(d: &Deck, p: &Part, r: i32, lib: &Value) -> Res<Pose> {
         pins,
         mounts,
         envelope,
+        reserve: 0,
     })
 }
 
@@ -355,6 +357,17 @@ impl<'a> Scene<'a> {
                     .mounts
                     .iter()
                     .all(|&(a, t)| holes_clear(a.plus(z.at), t, u, seat.at))
+            {
+                return false;
+            }
+            // Temporary placement-only allowance around pad envelopes.
+            // The router still verifies every clearance on final copper.
+            let reserve = u.reserve.max(other.reserve);
+            if reserve > 0
+                && u.face == other.face
+                && u.envelope
+                    .shifted(seat.at)
+                    .too_close(other.envelope.shifted(z.at), reserve)
             {
                 return false;
             }
@@ -681,8 +694,16 @@ pub(super) fn solve(
     beam: usize,
     budget: usize,
     corridor: i32,
+    escapes: &Map<String, i32>,
 ) -> Res<Value> {
-    let scene = Scene::new(&d, lib, step, corridor, 2048)?;
+    let mut scene = Scene::new(&d, lib, step, corridor, 2048)?;
+    for (poses, p) in scene.poses.iter_mut().zip(&d.parts) {
+        if let Some(&reserve) = escapes.get(&p.id) {
+            for pose in poses {
+                pose.reserve = reserve;
+            }
+        }
+    }
     let n = d.parts.len();
     let mut order = vec![];
     let mut states = vec![(0i64, vec![None; n])];
