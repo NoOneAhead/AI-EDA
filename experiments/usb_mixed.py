@@ -5,13 +5,13 @@ from collections import Counter
 from copy import deepcopy
 import general_fab_061 as fab
 import json
+from math import dist
 from pathlib import Path
+import re
 
 import shapely as sh
 import carrier_physical_061 as dp
 import carrier_window_061 as window
-import usb_vip_051 as vip
-import finish_051
 from general_fab_061 import mutation
 import readback_034 as rb
 
@@ -19,16 +19,57 @@ check, flash = rb.check, dp.flash
 PRESSURE, drilling = window.PRESSURE, window.drilling
 
 
-def layout(d, files, spec):
-    """Translate the independently checked pad, placement and drill records once."""
-    b, logic = d["board"], d["schematic"]
+def mount_inventory(d, files):
+    """Check the CAM roles before interpreting component-relative mechanical holes."""
+    b = d["board"]
+    active = bool(b.get("mounts"))
+    check(not b["npth"], "E_SCOPE_ANONYMOUS")
+    order = rb.inventory(files, b, d["schematic"], mounts=active)
+    if not active:
+        return order, {}
+    for ref, xy, dia in b["mounts"]:
+        check(ref in order and len(xy) == 2 and all(type(t) is int for t in (*xy, dia))
+              and 2 <= dia <= 30000 and dia % 2 == 0, "E_MOUNT", ref)
+    # Only the emitted absolute, explicit metric drill grammar is in scope.
+    # Reject reused codes (including T1/T01 aliases), unused or duplicate tools
+    # and sub-micrometre rounding before the object parser can collapse them.
     n, drill, _ = rb.stack_info(b["copper"])
-    check(n == 4 and not b["npth"] and not b.get("mounts") and not d["open"]
-          and not b["rules"].get("pair_width_um") and not b["rules"].get("width_um"),
-          "E_SCOPE_UNIFORM_MIXED")
+    for key in (drill, f"NPTH_L1-L{n}.drl"):
+        rows = files[key].decode("ascii").splitlines()
+        tools, used = {}, set()
+        active = None
+        for line in rows:
+            check(line == line.strip(), "E_TOOL_FORMAT", key)
+            if line.startswith("T"):
+                m = re.fullmatch(r"T([0-9]+)(?:C([0-9]+\.[0-9]{3}))?", line)
+                check(m, "E_TOOL_FORMAT", key)
+                code = int(m[1])
+                if m[2]:
+                    size = int(m[2].replace(".", ""))
+                    check(code > 0 and size > 0 and code not in tools
+                          and size not in tools.values(), "E_TOOL_ALIAS", key)
+                    tools[code] = size
+                else:
+                    check(code in tools, "E_TOOL_UNDEFINED", key)
+                    active = code
+            if line.startswith("X"):
+                check(re.fullmatch(r"X-?[0-9]+\.[0-9]{3}Y-?[0-9]+\.[0-9]{3}", line),
+                      "E_DRILL_FORMAT", key)
+                check(active in tools, "E_TOOL_UNDEFINED", key)
+                used.add(active)
+        check(tools and tools.keys() == used, "E_TOOL_SET", key)
+    return order, dp.mounting(files, b, order)
+
+
+def placed(d, files, spec):
+    """Project actual sites for both mixed and all-surface USB access ledgers."""
+    b, logic = d["board"], d["schematic"]
+    n, _, _ = rb.stack_info(b["copper"])
+    check(n == 4 and not b["npth"] and not d["open"], "E_SCOPE_UNIFORM_MIXED")
     check(spec["review_only"] is True and spec["key"] == d["key"]
           and rb.digests(files) == rb.read(files["manifest.json"]), "E_CAM_BIND")
-    order, nets = rb.inventory(files, b, logic), rb.assign(logic)
+    order, mounts = mount_inventory(d, files)
+    nets = rb.assign(logic)
     items = {i: [] for i in range(1, n + 1)}
     pads, masks, stencil, bodies, spans, pins = {}, {}, {}, {}, {}, []
     shaped = {}
@@ -76,6 +117,17 @@ def layout(d, files, spec):
             stencil[k] = [flash(*win) for win in windows]
             pads[k] = face, at, w, h, dx / 2, windows, net
     check(set(pads) == set(nets), "E_PINS")
+    p = dict(pads=pads, shaped=shaped, masks=masks, stencil=stencil, bodies=bodies, spans=spans, pins=pins)
+    return p, items, nets, mounts
+
+
+def layout(d, files, spec):
+    b, logic = d["board"], d["schematic"]
+    n, drill, _ = rb.stack_info(b["copper"])
+    check(not b["rules"].get("pair_width_um") and not b["rules"].get("width_um"),
+          "E_SCOPE_UNIFORM_MIXED")
+    p, items, nets, mounts = placed(d, files, spec)
+    pads = p["pads"]
     routes = rb.unique([(r["net"], r) for r in d["routes"]])
     check(set(routes) == set(logic["nets"]), "E_NETS")
     owners = rb.unique([(tuple(v["at"]), k) for k, r in routes.items() for v in r["vias"]])
@@ -106,25 +158,58 @@ def layout(d, files, spec):
                 items[i].append((flash(at, z["land"]), net))
     check(Counter(rb.signals(files, drill)) == Counter(
         flash(at, h["tool"]) for at, (h, _) in holes.items()), "E_DRILL_CAM")
-    p = dict(pads=pads, shaped=shaped, masks=masks, stencil=stencil, bodies=bodies, spans=spans, pins=pins)
     fixed = {tuple(row["hole"]["at"]): row["component_terminal"] for row in spec["drill_table"]
              if "component_terminal" in row}
     anchors = {k: (i, at, w, h, net) for k, (i, at, w, h, m, windows, net) in pads.items()}
-    return p, dict(items=items, holes=holes, outline=rb.outline(files, b), fixed=fixed, pins=anchors)
+    geo = dict(items=items, holes=holes, outline=rb.outline(files, b), fixed=fixed, pins=anchors)
+    if mounts:
+        check(holes.keys().isdisjoint(mounts), "E_MOUNT_DUPLICATE")
+        check(all(dist(at, xy) >= (dia + h["tool"])/2 + spec["policy"]["hole_gap"]
+                  for at, dia in mounts.items() for xy, (h, _) in holes.items()), "E_HOLE_WEB")
+        geo["mounts"] = mounts
+    return p, geo
 
 
 def films(d, files, geo):
     facts, graph = dp.copper_graph(d, files, geo["items"], geo["holes"], geo["pins"],
-                                   geo["outline"], fixed=geo["fixed"])
+                                   geo["outline"], fixed=geo["fixed"], mounts=geo.get("mounts"))
+    if geo.get("mounts"):
+        facts["mount_count"] = len(geo["mounts"])
     geo["metal"] = graph["metal"]
     return facts
 
 
-def projection(d, files, p, book):
+def mount_cards(b, order, cards, geo):
+    """Verify every post against the book, preserving USB's flush datum."""
+    if not geo.get("mounts"):
+        check(not any(cards[p["mpn"]].get("npth_um") for p in b["parts"]), "E_MOUNT_TABLE")
+        return cards, {}
+    records, parts = {}, []
+    for part in b["parts"]:
+        mpn, pkg = part["mpn"], part["package"]
+        card = cards[mpn]
+        if card["origin"] == "pcb_edge_center":
+            # Legacy USB edge footprints are flush by definition, represented
+            # by a half-body offset rather than an explicit overhang field.
+            check(not card.get("overhang_um") and not pkg.get("overhang_um")
+                  and pkg["body_offset"] == [0, card["body_um"][1]//2], "E_EDGE_DATUM")
+            card = dict(card, overhang_um=0)
+            part = dict(part, package=dict(pkg, overhang_um=0))
+        parts.append(part)
+        records[mpn] = card
+    basic, edge, _ = window.placed_controller(dict(b, parts=parts), geo, records, order)
+    return basic, edge
+
+
+def projection(d, files, p, book, geo=None):
     """Assembly and board-edge coordinates from the independently verified land cards."""
     b = d["board"]
-    order = rb.inventory(files, b, d["schematic"])
-    pads, bodies, rails, _, nominal = rb.model(d["schematic"], b, order, book["parts"], {})
+    order = rb.inventory(files, b, d["schematic"], mounts=bool(b.get("mounts")))
+    if geo is None:
+        geo = dict(mounts=mount_inventory(d, files)[1])
+    basic, edge = mount_cards(b, order, book["parts"], geo)
+    pads, bodies, rails, _, nominal = rb.model(d["schematic"], b, order, basic, {})
+    bodies.update(edge)
     check(pads == p["pads"] and bodies == p["bodies"], "E_CARD_LAND")
     regions, headers, conflicts = {}, {}, []
     w, h = b["size"]
@@ -161,6 +246,8 @@ def projection(d, files, p, book):
                 headers[ref][f"{ref}.{i}"] = rb.pose(pose, axis, 0)[0]
     check(set(b["overhang"]) == set(regions), "E_OVERHANG")
     p.update(headers=headers, conflicts=conflicts, nominal=nominal, rails=rails)
+    if geo.get("mounts"):
+        p["mounts"] = geo["mounts"]
     return regions
 
 
@@ -176,9 +263,54 @@ def assembly_tests(d, p, folder):
     return rejected
 
 
+def mount_controls(d, files, geo):
+    """Re-sign only local variants. Each negative must fail for the intended reason."""
+    bad = {}
+    name = f'NPTH_L1-L{len(d["board"]["copper"])}.drl'
+    raw = files[name]
+    hit = next(x for x in raw.splitlines(keepends=True) if x.startswith(b"X"))
+    tool = next(x for x in raw.splitlines(keepends=True) if x.startswith(b"T") and b"C" in x)
+    # If the removed hit was the last using that diameter, the dangling
+    # tool is caught earlier than the geometry comparison.
+    count = list(geo["mounts"].values()).count(min(geo["mounts"].values()))
+    variants = [
+        ("missing_npth_file", None, "E_FILES"),
+        ("missing_mount", raw.replace(hit, b"", 1), "E_NPTH_CAM" if count > 1 else "E_TOOL_SET"),
+        ("duplicate_mount", raw.replace(hit, hit + hit, 1), "E_NPTH_CAM"),
+        ("mount_plated", raw.replace(b"M48", b"M48\n;TYPE=PLATED", 1), "E_NPTH_PLATING"),
+        ("mount_code", raw.replace(tool, tool + tool, 1), "E_TOOL_ALIAS"),
+        ("mount_ambiguous", raw.replace(tool, tool.rstrip() + b"0001\n", 1), "E_TOOL_FORMAT"),
+    ]
+    for label, value, error in variants:
+        trial = dict(files)
+        if value is None:
+            del trial[name]
+        else:
+            trial[name] = value
+        trial["manifest.json"] = rb.encode(rb.digests(trial))
+        mutation(label, error, lambda: mount_inventory(d, trial), bad)
+    altered = deepcopy(d)
+    diameter = altered["board"]["mounts"][0][2]
+    altered["board"]["mounts"][0][2] += 2 if diameter < 30000 else -2
+    mutation("mount_diameter", "E_NPTH_CAM", lambda: mount_inventory(altered, files), bad)
+    x, y = next(iter(geo["mounts"]))
+    mark = f"X{x*1000}Y{y*1000}D03*".encode()
+    for layer in d["board"]["planes"]:
+        key = f"L{layer}.gbr"
+        check(files[key].count(mark) == 1, "E_MOUNT_ANTIPAD", layer)
+        trial = dict(files)
+        trial[key] = trial[key].replace(mark, b"", 1)
+        trial["manifest.json"] = rb.encode(rb.digests(trial))
+        mutation(key+"/missing_mount_relief", "E_PLANE",
+                 lambda: films(d, trial, geo), bad)
+    return bad
+
+
 def controls(d, files, geo, spec):
     """Resign in memory. The regressions must hit the geometric checks."""
     rejected = {}
+    if geo.get("mounts"):
+        rejected.update(mount_controls(d, files, geo))
     b = d["board"]
     wrong = deepcopy(spec)
     wrong["drill_table"][0]["operation"] = "unplated"
@@ -198,12 +330,16 @@ def controls(d, files, geo, spec):
     if set(geo["fixed"]) & {v[1] for v in geo["pins"].values()}:
         mutation("lost_center_owner", "E_COPPER_HIT",
                  lambda: films(d, files, dict(geo, fixed={})), rejected)
+    terminal_control(d, files, geo, rejected)
+    return rejected
+
+
+def terminal_control(d, files, geo, rejected):
     pins = dict(geo["pins"])
     a = next(k for k, v in pins.items() if not v[-1].startswith("!"))
     z = next(v[-1] for v in pins.values() if v[-1] != pins[a][-1] and not v[-1].startswith("!"))
     pins[a] = (*pins[a][:-1], z)
     mutation("terminal_short", "E_SHORT", lambda: films(d, files, dict(geo, pins=pins)), rejected)
-    return rejected
 
 
 def shape_controls(d, files, geo, p):
@@ -272,8 +408,58 @@ def ordinal(p, route, action):
     return rays.index(delta)*len(seeds) + sorted(seeds).index((layer, point)) + 1
 
 
+def body_offsets(d, review):
+    # Use the actual placement convention, not the unrotated package midpoint.
+    offsets = [{"part": x["id"], "body_offset_um": x["package"]["body_offset"],
+                "pickup_verified": False} for x in d["board"]["parts"]
+               if any(x["package"].get("body_offset") or [])]
+    check(dp.canonical(review["assembly"]["body_offsets"]) == dp.canonical(offsets), "E_BODY_OFFSET")
+    return offsets
+
+
+def stock_deck(d, src, identity):
+    # The primary board predates the fixture operation. Reject a conflicting
+    # nested copy, including a purported terminal solution with extra fields.
+    check(dp.canonical(d["routes"]) == identity["routes_sha256"]
+          and ("solution" not in src or dp.canonical(src["solution"]) ==
+               dp.canonical(dict(board=d["board"], routes=d["routes"]))), "E_SOURCE_DECK")
+    return src["board"]
+
+
+def stock_verification(d, src, c, policy):
+    """USB review invokes straight power_access with the native default limits."""
+    reserve = c["fixture"]["position_um"] + policy["registration"]
+    check(type(c.get("budget")) is type(c.get("search_reserve_um")) is int
+          and c["budget"] == 120_000 and c["search_reserve_um"] == reserve
+          and "bend_search" not in c, "E_DFT_MODE")
+    primary = src["usb_repair"]["screens"][0]
+    link = primary["audit"]["link"]
+    check(primary["orientation"] == "primary"
+          and link["board_key"] == d["key"] == c["key"]
+          and link["routes_sha256"] == dp.canonical(d["routes"])
+          and link["conditions"] == d["link"] == c["link"]
+          and link["ok"] is True
+          and dp.canonical(c.get("verification")) ==
+              dp.canonical(dict(ok=True, open=[], link=link)), "E_DFT_VERIFICATION")
+
+
+def stock_actions(d, src, receipt, review, p, spec):
+    """Check DFT edits against the untouched source before measuring their search cost."""
+    from probe_revision_043 import AuditError, trace_extra
+
+    c = review["candidate"]
+    check(c["ok"] is True and c["qualified"] is False and c["measured"] is False
+          and c["status"] == "geometry_pass" and c["missing"] == c["open"] == [], "E_DFT_MODE")
+    stock_verification(d, src, c, spec["policy"])
+    try:
+        trace_extra(dict(board=src["board"], key=src["key"], routes=src["result"]["routes"]), c)
+    except AuditError as error:
+        raise ValueError("E_DFT_EDIT " + error.code) from error
+    return actions(d, src, receipt, review, p, spec)
+
+
 def actions(d, src, receipt, review, p, spec):
-    # vip.validate already proved the exact probe set and appended line sequence
+    # vip.validate or stock_actions already proved the exact probe set and appended line sequence
     # against source.result.routes through probe_revision_043.trace_extra.
     c = review["candidate"]
     for state in (src, d):
@@ -386,6 +572,9 @@ def audit(pkg, *, baseline=None, mutate=True, require_pressure=False, root=".", 
     review = dp.document(pkg / "review.json")
     files = rb.contents(folder)
     spec = rb.read(files["process.json"])
+    import usb_vip_051 as vip
+    import finish_051
+
     finish = finish_051.check(folder, d["board"], d["routes"], mutate)
     # The EP source and static screen below have a narrower scope than layout().
     book = vip.dt.verified(Path(root) / vip.base.BOOK)
@@ -394,7 +583,7 @@ def audit(pkg, *, baseline=None, mutate=True, require_pressure=False, root=".", 
     check(not require_chamfer or p["shaped"], "E_BEVEL_REQUIRED")
     ledger = actions(d, src, receipt, review, p, spec)
     static = history["signal_and_static"]
-    regions = projection(d, files, p, book)
+    regions = projection(d, files, p, book, geo)
     facts = films(d, files, geo)
     masks, prints, dims = window.mask_data(d, files, p)
     details = measures(d, p, geo, masks)
@@ -406,13 +595,12 @@ def audit(pkg, *, baseline=None, mutate=True, require_pressure=False, root=".", 
     pressure = [k for k, x in fixtures.items() if x["sensitivity"]["minimum_um"] < 0]
     if src.get("laminate", {}).get("vendor") == "APTPCB":
         failures.extend("probe_pressure/" + k for k in pressure)
-    # Use the actual placement convention, not the unrotated package midpoint.
-    offsets = [{"part": x["id"], "body_offset_um": x["package"]["body_offset"],
-                "pickup_verified": False} for x in d["board"]["parts"]
-               if any(x["package"].get("body_offset") or [])]
-    check(review["assembly"]["body_offsets"] == offsets, "E_BODY_OFFSET")
+    offsets = body_offsets(d, review)
     check(not d["board"]["pairs"] and len(d["board"]["coupled"]) == 1, "E_SCOPE_COUPLED")
     drc = window.clearances(d, geo, p, details, dims, spec, regions, geo["fixed"])
+    if geo.get("mounts"):
+        mount_proof = window.mixed_drc(d, geo, p)
+        drc["mounts"] = mount_proof["mounts"]
     assembly = fab.assembly(d, p, pkg)
     tests = assembly_tests(d, p, pkg) if mutate and assembly["status"] == "PASS" else {}
     checks = dict(M09=fab.grade(geometry=details, **limits), M10=assembly,
@@ -438,6 +626,12 @@ def audit(pkg, *, baseline=None, mutate=True, require_pressure=False, root=".", 
                                 components=len(p["bodies"]), **dims),
                   connected=True, measured=False, production=False, qualified=False,
                   assembly_controls=tests)
+    if geo.get("mounts"):
+        name = f'NPTH_L1-L{len(d["board"]["copper"])}.drl'
+        result["cam"]["unplated"] = dict(
+            file=name, sha256=rb.sha(files[name]), physical_fit_verified=False,
+            holes=[dict(owner=ref, local_um=offset, at_um=at, diameter_um=dia)
+                   for (ref, offset, dia), at in zip(d["board"]["mounts"], geo["mounts"], strict=True)])
     if p["shaped"]:
         result["contours"] = profile(p, geo)
         if mutate:

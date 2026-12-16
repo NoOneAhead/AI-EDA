@@ -374,6 +374,20 @@ class PeerEvidence(unittest.TestCase):
                 [("exe", q, p / "compact") for p, q in expected.items()],
             )
 
+    def test_compact_route_binds_even_omitted_failures(self):
+        from peer_061 import route_summary
+        c=dict(nets=4,physical_open=["A"],physical_connected=3,open=["A","B","C"],connected=1,
+               length_failed=2,length_checked=3,length_not_checked=1,length_rules=4,
+               failed_pair_index_delta_um=[[1,10.0],[2,15.0]])
+        summary=route_summary(c)
+        self.assertEqual(summary["issues"]["worst_pair_index_delta_um"],[2,15.0])
+        for patch in (dict(open=["A","B","D"]),dict(failed_pair_index_delta_um=[[1,9.0],[2,15.0]])):
+            self.assertNotEqual(summary["issues"]["sha256"],route_summary(c|patch)["issues"]["sha256"])
+        for patch in (dict(connected=True),dict(open=["A","B"]),dict(physical_open=["D"]),
+                      dict(length_rules=3), dict(failed_pair_index_delta_um=[[1,10.0],[1,15.0]])):
+            with self.assertRaises(ValueError):
+                route_summary(c|patch)
+
     def test_blocked_route_is_not_a_receipt(self):
         from peer_061 import blocked_record, check_blocked_compact
 

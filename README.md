@@ -1,8 +1,16 @@
-# AI-EDA 0.66.0
+# AI-EDA 0.67.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.66.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.67.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.67 · 四层 USB 双向布线与功耗复算
+
+`hardware_project` 为全速 USB-C 转 UART 生成双向布线、板边与定位孔、接地铜桥及探测点。打开已有工程时重算热工况。高速存储工程的默认简报返回开路数量、最差配长偏差和完整问题列表摘要，详情保留原始失败。
+
+公开十题正式 L3 仍为 6/10，L1 和 L2 各 9/10，未分级 0。USB 制造工艺 M09 通过，定位柱配合与依赖装配的测试接入仍未证实，输入预算压力温升 79.226 K 超出 30 K 限值。L4 与原合同均为 0/10。没有投产、实物或认证结论。
+
+[原题重建与已知限制](docs/project-067.md) · [逐板分级与接口成本](docs/validation-067.md) · [同版工程证据](output/v0.67.0/project67)
 
 ## 0.66 · 六层重铜、双面综合与高速存储诊断
 

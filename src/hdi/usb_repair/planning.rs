@@ -64,6 +64,76 @@ fn list(input: &Option<Vec<i32>>, defaults: Vec<i32>, test: impl Fn(i32) -> bool
     v.dedup();
     Ok(v)
 }
+/// Preserve the compiler's nominal pitch as the lower bound for a new stack.
+/// Anti-pad diameter includes etch on both boundaries. The copper neck
+/// between the pair's two voids must survive on both inner references.
+pub(super) fn drill_pitch(b: &Board) -> Res<i32> {
+    let p =
+        b.d.coupled
+            .first()
+            .and_then(|c| c.via_pitch_um)
+            .ok_or("E_USB missing transition")?;
+    let via = b.via(Pt(0, 0), None);
+    let anti = via.anti.max(via.land + 2 * (b.d.gap + 2 * b.proc.etch));
+    let need = anti + 4 * b.proc.etch + b.proc.min_line.max(b.d.gap);
+    let pitch = (p.max(need) + 1) & !1;
+    require(pitch <= 5000, "USB via spacing outside supported range")?;
+    Ok(pitch)
+}
+
+/// A catalog buildup is immutable. Instead of varying the press thickness,
+/// bracket the trace width at each permitted spacing. Always include the
+/// contact pitch to avoid adding lateral offsets at a dense launch.
+pub(super) fn fixed(b: &Board, ports: &ports::Ports, spec: &Value) -> Res<(Vec<Plan>, usize)> {
+    let pair = &b.d.coupled[0];
+    let max = ports.span.min(pair.via_pitch_um.unwrap_or(0) - 2) & !1;
+    let min = (b.d.line + b.d.gap + 1) & !1;
+    require(max >= min, "no legal controlled pair on fixed laminate")?;
+    let outer = b.d.dielectric[0];
+    let mut search = Estimate {
+        board: b,
+        outer_copper: b.d.copper[0],
+        spec,
+        cache: Default::default(),
+        calls: 0,
+    };
+    let (low, high) = (
+        parse::<f64>(&spec["min_ohm"])?,
+        parse::<f64>(&spec["max_ohm"])?,
+    );
+    let mut out = vec![];
+    for pitch in Set::from([
+        max,
+        (max - (max - min) / 8) & !1,
+        (max - (max - min) / 4) & !1,
+    ]) {
+        let mut left = (b.d.line + 1) / 2;
+        let mut right = (pitch - b.d.gap).min(1000) / 2;
+        while left <= right {
+            let mid = (left + right) / 2;
+            let width = mid * 2;
+            let estimate = search.range(width, pitch, outer)?;
+            let a = estimate[0] - low;
+            let z = high - estimate[1];
+            out.push(Plan {
+                width,
+                pitch,
+                outer,
+                estimate,
+                score: a.min(z),
+            });
+            if a > z {
+                left = mid + 1;
+            } else {
+                right = mid - 1;
+            }
+        }
+    }
+    out.sort_by(|a, b| b.score.total_cmp(&a.score).then(b.pitch.cmp(&a.pitch)));
+    require(!out.is_empty(), "no process compatible section")?;
+    Ok((out, search.calls))
+}
+
 pub(super) fn proposals(
     b: &Board,
     ports: &ports::Ports,

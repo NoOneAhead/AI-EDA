@@ -99,6 +99,9 @@ def controls(*, split=False):
             python("test_transfer_factors")
         if GENERATION >= 66:
             python("test_port_fit")
+        if GENERATION >= 67:
+            python("test_usb_bus")
+            python("test_reference_bridge")
         if split:
             peer_061.measure_project(PROJECT, EXE)
         else:

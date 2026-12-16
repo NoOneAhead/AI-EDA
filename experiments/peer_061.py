@@ -205,6 +205,10 @@ def score(items, origin_report, electrical, manufacturing, geometry, edit=None):
         ("M08", "Operating modes, startup and transient behavior"),
     ]:
         detail = electrical.get("operating", {}).get(k)
+        if k == "M05" and "heat_margins_k" in origin_report.get("usb", {}):
+            need(detail and detail["requires"]
+                 and detail["margins"] == origin_report["usb"]["heat_margins_k"],
+                 "missing or changed USB heat cases")
         # A screening pass alone cannot become operating qualification.
         if not detail:
             state = UNKNOWN
@@ -267,7 +271,33 @@ def score(items, origin_report, electrical, manufacturing, geometry, edit=None):
     )
 
 
-def blocked_record(reply, *, detail, max_us):
+def route_summary(c):
+    """Project the complete failure lists independently for a compact reply."""
+    from hashlib import sha256
+    from struct import pack
+    from wire_guard_060 import integer
+    rest = c.copy()
+    opened, physical, failed = (rest.pop(k) for k in ("open", "physical_open", "failed_pair_index_delta_um"))
+    need(all(type(v) is list for v in [opened,physical,failed]) and
+         all(type(s) is str and s for s in [*opened,*physical]) and
+         len(set(opened)) == len(opened) and len(set(physical)) == len(physical)
+         and set(physical) <= set(opened), "invalid disconnected set")
+    need(all(integer(c[k]) for k in ("connected","physical_connected","nets","length_rules",
+         "length_failed","length_checked","length_not_checked"))
+         and c["connected"] + len(opened) == c["physical_connected"] + len(physical) == c["nets"]
+         and len(failed) == c["length_failed"] <= c["length_checked"]
+         and c["length_checked"] + c["length_not_checked"] == c["length_rules"]
+         and all(integer(i) and i < c["length_rules"] and type(d) in (int,float) for i,d in failed)
+         and len({i for i,d in failed}) == len(failed), "invalid route counts")
+    delta = [[i,int.from_bytes(pack(">d",d),"big")] for i,d in failed]
+    raw = json.dumps([opened,physical,delta], separators=(",",":"),ensure_ascii=False,allow_nan=False).encode()
+    return dict(rest,issues=dict(open=len(opened),physical_open=len(physical),
+        first_open=next(iter(physical or opened),None),
+        worst_pair_index_delta_um=min(failed,key=lambda p:(-abs(p[1]),p[0]),default=None),
+        sha256=sha256(raw).hexdigest()))
+
+
+def blocked_record(reply, *, detail, max_us, project_lists=False):
     """Bind a diagnostic refusal, never a package or a passing revision."""
     from hashlib import sha256
     from wire_guard_060 import integer, same
@@ -296,6 +326,8 @@ def blocked_record(reply, *, detail, max_us):
     else:
         need(reply["attempts"] is None, "unexpected compact attempts")
     projected = dict(reply, attempts=None)
+    if detail and project_lists and "copper" in reply["route_screen"]:
+        projected["route_screen"] = dict(r,copper=route_summary(c))
     projected.pop("elapsed_us")
     projected.pop("design",None)
     raw = json.dumps(projected,sort_keys=True,separators=(",",":"),allow_nan=False).encode()
@@ -362,7 +394,8 @@ def outcome(directory, project, engine, *, generation=None):
             from wire_guard_060 import parse
             need(use["code"] == 0 and not (p / "package").exists(), "invalid blocked output")
             reasons[-1]["diagnostic"] = blocked_record(
-                parse((p / "stdout.json").read_bytes()), detail=True, max_us=use["seconds"]*1e6)
+                parse((p / "stdout.json").read_bytes()), detail=True, max_us=use["seconds"]*1e6,
+                project_lists=generation>=67)
     if not reasons:
         return None
     status = (
@@ -390,6 +423,7 @@ def check_reopen(directory, pkg, d, report, engine, exe, generation):
     path = directory / "recheck.json"
     query = dict(op="fabrication_review", design=d, repair=False, detail=True)
     controller = report.get("family") == "ether_controller"
+    failed_usb = report.get("family") == "usb_uart" and d["physical"]["all_screens_met"] is False
     strict = controller or (generation is not None and generation >= 64)
     stored = read(pkg / "review.json")["candidate"] if controller else d
 
@@ -422,6 +456,8 @@ def check_reopen(directory, pkg, d, report, engine, exe, generation):
         row = {k: answer[k] for k in (
             "board", "ok", "holds", "artifact", "measured", "production", "qualified"
         )}
+        if failed_usb:
+            row["power"] = answer["power"]
         if strict or generation is None:
             row["binding"] = binding(answer["candidate"])
             need(row["binding"] == binding(stored), "stale recheck copper")
@@ -438,6 +474,11 @@ def check_reopen(directory, pkg, d, report, engine, exe, generation):
         and all(review[k] is False for k in ("measured", "production", "qualified")),
         "lost upstream hold",
     )
+    if failed_usb:
+        from wire_guard_060 import same
+        need(review["holds"] == ["upstream", "power_or_thermal"]
+             and same(review.get("power"), read(pkg / "review.json")["power"]),
+             "lost USB rail replay")
     return review
 
 
@@ -510,7 +551,9 @@ def assess(directory, project, engine, *, exe=None, root=Path("."), generation=N
         from interface_erc_062 import audit, transfer, record_transfer
     elif family == "usb_uart":
         from usb_erc import audit
-        import usb_mixed as factory
+        stock_usb = read(pkg / "source.json")["electrical"].get("topology") == "bus_ldo_io"
+        if not stock_usb:
+            import usb_mixed as factory
     else:
         raise ValueError("missing family auditor")
     files = {}
@@ -589,6 +632,8 @@ def assess(directory, project, engine, *, exe=None, root=Path("."), generation=N
             "phase_bridge": dict(require_pressure=True),
             "ether_controller": dict(require_pressure=True),
         }.get(family, {})
+        if family == "usb_uart" and stock_usb:
+            options = dict(require_pressure=True)
         fab = factory.audit(pkg, mutate=True, root=root, **options)
         identity = fab["identity"]
         need(

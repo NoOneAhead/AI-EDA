@@ -403,6 +403,55 @@ impl Scene<'_> {
     fn pair_points(&self, s: &State, end: [Ref; 2]) -> Option<(Pt, Pt)> {
         Some((self.at(s, end[0])?, self.at(s, end[1])?))
     }
+    // Separate two-terminal shunts can straddle a differential axis.
+    // Anchor their signal contacts at the same longitudinal station
+    // with both return pads facing outwards. No absolute board coordinates.
+    fn opposed_shunt(&self, s: &State, i: usize, u: &Pose) -> Option<Pt> {
+        let &[(k, leg, pad)] = self.stubs[i].as_slice() else {
+            return None;
+        };
+        let pair = &self.d.coupled[k];
+        pair.fold_reserve_um?;
+        if u.pins.len() != 2 || u.pins[1 - pad].net != self.d.ground {
+            return None;
+        }
+        let (a, b) = self.pair_points(s, self.pairs[k][0])?;
+        let (c, z) = self.pair_points(s, self.pairs[k][1])?;
+        let x = center(a, b);
+        let y = center(c, z);
+        let primary = self.pairs[k][0][leg];
+        let distance = self
+            .near
+            .iter()
+            .filter_map(|&(p, q, lo, _)| {
+                let (here, there) = endpoints(p, q, i)?;
+                (here.1 == Some(pad) && there == primary).then_some(lo)
+            })
+            .max()?;
+        let side = if leg == 0 { a } else { b }.minus(x);
+        let sign = |p: Pt| Pt(p.0.signum(), p.1.signum());
+        let side = sign(side);
+        let axis = sign(y.minus(x));
+        if side != sign(u.pins[1 - pad].at.minus(u.pins[pad].at))
+            || side.0.abs() + side.1.abs() != 1
+            || axis.0.abs() + axis.1.abs() != 1
+            || axis.0 * side.0 + axis.1 * side.1 != 0
+            || distance <= 0
+            || distance > self.corridor
+        {
+            return None;
+        }
+        let grid = (self.d.grid / 4).max(1);
+        let r = (pair.via_pitch_um? + self.bridge) / 2;
+        let offset = ((r + grid - 1) / grid) * grid;
+        Some(
+            x.plus(Pt(
+                side.0 * offset + axis.0 * distance,
+                side.1 * offset + axis.1 * distance,
+            ))
+            .minus(u.pins[pad].at),
+        )
+    }
     fn seats(&self, s: &State, i: usize, r: usize) -> Set<Pt> {
         let d = self.d;
         let p = &d.parts[i];
@@ -413,6 +462,7 @@ impl Scene<'_> {
         let mid = center(Pt(0, 0), d.size);
         let mut anchors = Set::new();
         let mut exact = Set::new();
+        exact.extend(self.opposed_shunt(s, i, u));
         anchors.insert(mid);
         if let Some(&(lo, hi)) = d.rules.window.get(&p.id)
             && bounded(lo)
@@ -596,6 +646,12 @@ impl Scene<'_> {
                         == (transverse(z) - transverse(c)).signum();
                 let len = (along(x) - along(y)).abs();
                 let off = (transverse(x) - transverse(y)).abs();
+                // A constrained two-row fold cannot translate the trunk.
+                // Discard poses that the link solver must reject before
+                // they consume the placement beam.
+                if d.coupled[k].fold_reserve_um.is_some() && (!same || off != 0) {
+                    return None;
+                }
                 if !same {
                     score += 1_000_000_000;
                 }
@@ -706,7 +762,9 @@ pub(super) fn solve(
     }
     let n = d.parts.len();
     let mut order = vec![];
-    let mut states = vec![(0i64, vec![None; n])];
+    // Prefer aligned shunt stations before comparing placement cost.
+    // Keep fallback seats if an ideal landing is mechanically blocked.
+    let mut states = vec![((0usize, 0i64), vec![None; n])];
     let mut tested = 0usize;
     for _ in 0..n {
         let first = &states[0].1;
@@ -730,13 +788,15 @@ pub(super) fn solve(
                     }
                     state[i] = Some(seat);
                     if let Some(score) = scene.score(&state, i) {
-                        let value = score + cost;
+                        let aligned =
+                            scene.opposed_shunt(&state, i, &scene.poses[i][r]) == Some(at);
+                        let value = (cost.0 + usize::from(!aligned), cost.1 + score);
                         if next.len() < beam
                             || value
                                 < next
                                     .last()
-                                    .map(|row: &(i64, State)| row.0)
-                                    .unwrap_or(i64::MAX)
+                                    .map(|row: &((usize, i64), State)| row.0)
+                                    .unwrap_or((usize::MAX, i64::MAX))
                         {
                             next.push((value, state.clone()));
                             next.sort();
@@ -765,7 +825,7 @@ pub(super) fn solve(
         }
         match Board::compile(copy, lib) {
             Ok(b) => {
-                chosen = Some((cost, b));
+                chosen = Some((cost.1, b));
                 break;
             }
             Err(e) => rejected.push(e),

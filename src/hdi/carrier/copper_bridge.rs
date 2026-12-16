@@ -60,6 +60,7 @@ struct Search<'a> {
     width: i32,
     margin: i32,
     inset: i32,
+    pair_keepout: i32,
 }
 
 impl Search<'_> {
@@ -83,6 +84,11 @@ impl Search<'_> {
             let s = Shape::stroke(e[0], e[1], self.width);
             s.inside(self.w.b.d.size, self.inset)
                 && self.w.clear(&self.ground.net, s, self.layer)
+                && (self.pair_keepout == 0
+                    || self.w.near(s, self.layer, self.pair_keepout).all(|(_, m)| {
+                        !self.w.b.d.coupled.iter().any(|c| c.nets.contains(&m.k))
+                            || !s.too_close(m.s, self.pair_keepout)
+                    }))
                 && self.w.near(s, self.layer, self.margin).all(|(_, m)| {
                     if let Some(i) = m.via {
                         let (net, hole) = &self.w.holes[i];
@@ -218,17 +224,18 @@ pub(in crate::hdi) fn explore(
     bypass: &Value,
     lookahead: bool,
 ) -> Res<(Vec<Run>, Value)> {
-    search(b, runs, lookahead, |paths| {
+    search(b, runs, lookahead, 0, |paths| {
         fanout::check_links(b, paths, bypass).map(|_| ())
     })
 }
 
 /// Same geometric and current-path validation for other classes of PCB.
 /// The caller owns the additional electrical checks of its own topology.
-pub(in crate::hdi) fn search(
+fn search(
     b: &Board,
     runs: &[Run],
     lookahead: bool,
+    pair_keepout: i32,
     domain: impl Fn(&[Run]) -> Res<()>,
 ) -> Res<(Vec<Run>, Value)> {
     let k = &b.d.ground;
@@ -244,7 +251,7 @@ pub(in crate::hdi) fn search(
         || b.proc.buildup != 0
         || !b.d.rules.width_um.contains_key(k)
         || b.d.locked.contains(k)
-        || !b.d.coupled.is_empty()
+        || (pair_keepout == 0 && !b.d.coupled.is_empty())
         || !b.d.pairs.is_empty()
         || !b.d.rules.clearance.is_empty()
         || !(i64::from(b.width(k))..=1600).contains(&limit)
@@ -272,6 +279,9 @@ pub(in crate::hdi) fn search(
     }
     let i = usize::from(fill[1] < fill[0]);
     let layer = [1, b.n()][i];
+    if pair_keepout != 0 && layer != 4 {
+        return decline(runs, "only back-side ground additions permitted");
+    }
     let board_area = f64::from(b.d.size.0) * f64::from(b.d.size.1);
     let search = Search {
         w: &w,
@@ -280,6 +290,7 @@ pub(in crate::hdi) fn search(
         width: limit as i32,
         margin: (b.d.gap + 50).max(200),
         inset: b.d.rules.copper_edge() + 100,
+        pair_keepout,
     };
     let mut chosen = runs.to_vec();
     let mut best = fill;
@@ -378,11 +389,56 @@ pub(in crate::hdi) fn balance(
     initial: &[Run],
     lib: &Value,
 ) -> Res<(Board, Vec<Run>, Value)> {
+    balance_impl(old, initial, lib, 0)
+}
+
+/// GND on both internal layers. The additional 8h exclusion is a search guard only.
+pub(in crate::hdi) fn balance_reference(
+    old: &Board,
+    initial: &[Run],
+    lib: &Value,
+    scale: f64,
+) -> Res<(Board, Vec<Run>, Value)> {
+    let d = &old.d;
+    require(
+        old.n() == 4
+            && d.coupled.len() == 1
+            && d.coupled[0].reference == 2
+            && d.coupled[0].transitions == Some(2)
+            && !d.coupled[0].nets.contains(&d.ground)
+            && d.rules.pair_width_um.is_empty()
+            && d.rules.clearance.is_empty()
+            && d.planes.len() == 2
+            && [2, 3].iter().all(|l| d.planes.get(l) == Some(&d.ground))
+            && initial.iter().all(|r| {
+                r.width_um.is_empty()
+                    && r.vias.iter().all(|v| {
+                        v.first == 1
+                            && v.last == 4
+                            && !v.vip
+                            && v.nfp.is_empty()
+                            && v.backdrill.is_none()
+                    })
+            })
+            && scale.is_finite()
+            && (1.0..=2.).contains(&scale),
+        "unsupported shared reference",
+    )?;
+    let gap = (8. * f64::from(d.dielectric[2]) * scale).ceil() as i32 + 2 * old.proc.etch;
+    balance_impl(old, initial, lib, gap.max(d.gap + 50))
+}
+
+fn balance_impl(
+    old: &Board,
+    initial: &[Run],
+    lib: &Value,
+    pair_keepout: i32,
+) -> Res<(Board, Vec<Run>, Value)> {
     require(
         old.n() == 4
             && old.d.locked.is_empty()
             && old.d.pairs.is_empty()
-            && old.d.coupled.is_empty()
+            && (old.d.coupled.is_empty() || pair_keepout > 0)
             && old.d.rules.power.is_none()
             && old.d.rules.width_um.is_empty()
             && old.d.probes.is_empty()
@@ -404,8 +460,18 @@ pub(in crate::hdi) fn balance(
         json!({"paths":[{"net":gnd,"terminals":names,"vias":1}],"neck_max_um":0,"spread_max_um":1600}),
     );
     let b = Board::compile(deck, lib)?;
-    let (runs, trace) = search(&b, initial, true, |proposed| {
-        protected(gnd, initial, proposed)
+    let (runs, trace) = search(&b, initial, true, pair_keepout, |proposed| {
+        protected(gnd, initial, proposed)?;
+        if pair_keepout > 0 {
+            pair::review(&b, proposed)?;
+            if proposed != initial {
+                require(
+                    slot_guard::screen(&b, initial, proposed)?["admissible"] == true,
+                    "new opening after coupled bridge",
+                )?;
+            }
+        }
+        Ok(())
     })?;
     if trace["changed"] != true {
         require(runs == initial, "unreported copper change")?;
@@ -445,7 +511,7 @@ pub(in crate::hdi) fn balance_power(b: &Board, runs: &mut Vec<Run>, bypass: &Val
         }
         Ok(())
     };
-    let (next, mut evidence) = search(b, prior, true, guard)?;
+    let (next, mut evidence) = search(b, prior, true, 0, guard)?;
     require(
         evidence["changed"] == (next.as_slice() != prior),
         "bridge edit not reported",

@@ -27,6 +27,10 @@ pub struct Pair {
     /// DRC and the caller's complete spacing checks still apply.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fold_reserve_um: Option<i32>,
+    /// Keep a straight segment through each shunt until its far land edge.
+    /// The ordinary reserved escape turns on the pad centre.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fold_exit_at_edge: Option<bool>,
 }
 impl Pair {
     fn ends<'a>(&self, b: &'a Board) -> Res<[[&'a Pin; 2]; 2]> {
@@ -58,6 +62,7 @@ pub fn validate(b: &Board) -> Res<()> {
             }) && c.pins[0][0] != c.pins[1][0]
                 && c.pins[0][1] != c.pins[1][1]
                 && between(c.pitch)
+                && (c.fold_exit_at_edge.is_none() || c.fold_reserve_um.is_some())
                 && c.fold_reserve_um.is_none_or(|v| {
                     (0..=40).contains(&v)
                         && c.transitions == Some(2)

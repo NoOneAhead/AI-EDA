@@ -16,6 +16,31 @@ fn sample() -> Value {
 }
 
 #[test]
+fn distance_replays_pad_and_origin_bounds() {
+    let mut q = sample();
+    q["board"]["parts"][0]["bottom"] = json!(true);
+    q["board"]["rules"]["distance"] =
+        json!([["J1.1", "J2", 18000, 19500], ["J1.1", "J2.2", 16400, 18000]]);
+    let p = arrange(&q).unwrap();
+    let d: Deck = parse(&p["board"]).unwrap();
+    let lib = library().unwrap();
+    let b = Board::compile(d.clone(), &lib).unwrap();
+    let a = b.pins.iter().find(|p| p.id == "J1.1").unwrap();
+    let dist = (a.at.d2(d.parts[1].at) as f64).sqrt();
+    for (x, y, lo, hi) in [
+        ("J1.1", "J2", dist as i32 + 1, 19500),
+        ("J1.1", "J2", 0, dist.ceil() as i32 - 1),
+        ("J1.1", "J2.9", 0, 19500),
+        ("J1.1", "J1.1", 0, 19500),
+        ("J1", "J2", -1, 21000),
+        ("J1", "J2", 21000, 20000),
+    ] {
+        let mut bad = d.clone();
+        bad.rules.distance[0] = (x.into(), y.into(), lo, hi);
+        assert!(Board::compile(bad, &lib).is_err());
+    }
+}
+#[test]
 fn owned_holes_survive_roundtrip_and_respect_mirror() {
     let mut q = sample();
     q["board"]["parts"][0]["bottom"] = json!(true);

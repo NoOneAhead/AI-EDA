@@ -328,10 +328,71 @@ fn digest(r: &Run) -> String {
     hash(&json!(r).to_string())
 }
 
-pub(in crate::hdi) fn outer(
+pub(in crate::hdi) fn outer(b: &Board, runs: &mut [Run], charge: impl FnMut(&str) -> bool) -> V {
+    search(b, runs, charge, None)
+}
+
+// Opt-in sibling of the append-only fill. Do not touch the protected
+// routes, holes, widths or branches. Keep the original bus search intact.
+pub(in crate::hdi) fn trim_outer(b: &Board, runs: &mut [Run], extra: &Set<String>) -> V {
+    let blocked = fill::outer_guard(b, runs, extra)?;
+    let mut report = search(b, runs, |_| true, Some(&blocked))?;
+    report["protected"] = json!(blocked);
+    Ok(report)
+}
+
+// A narrow pad-to-barrel opening has no trace witness. Only nominate
+// arms actually incident on that barrel, on the same face.
+fn seed_arms(start: &mut Survey, v: &[Feature], r: &Run, l: usize) {
+    for &Feature(h, k) in v {
+        let Kind::Hole(i) = k else { continue };
+        if v.iter()
+            .any(|&Feature(p, k)| k == Kind::Pin && start.slits.contains(&(h.min(p), h.max(p))))
+        {
+            for (j, &(a, z, side)) in r.lines.iter().enumerate() {
+                if side == l && (a == r.vias[i].at || z == r.vias[i].at) {
+                    start.traces.insert(j);
+                }
+            }
+        }
+    }
+}
+
+fn minor(r: &Run, p: &Plan) -> bool {
+    let [(x, y, _), (_, z, _)] = p.added[..] else {
+        return false;
+    };
+    // Exactly one axis and one diagonal, with no backtracking.
+    let a = y.minus(x);
+    let b = z.minus(y);
+    let diagonal = |p: Pt| p.0.abs() == p.1.abs() && p.0 != 0;
+    if !(diagonal(a) && (b.0 == 0 || b.1 == 0) || diagonal(b) && (a.0 == 0 || a.1 == 0))
+        || x.taxicab(y) + y.taxicab(z) != x.taxicab(z)
+    {
+        return false;
+    }
+    if p.foot {
+        // propose() can only transfer onto the other end of a retained
+        // local segment. Restrict that new attachment to a via centre.
+        let added = |t| p.removed.iter().all(|&i| opposite(r.lines[i], t).is_none());
+        return p.delta < 0
+            && r.vias
+                .iter()
+                .any(|v| (v.at == x || v.at == z) && added(v.at));
+    }
+    let [i, j] = p.removed[..] else { return false };
+    let corner = x.plus(b);
+    p.delta == 0
+        && [(i, j), (j, i)].iter().any(|&(m, n)| {
+            opposite(r.lines[m], x) == Some(corner) && opposite(r.lines[n], z) == Some(corner)
+        })
+}
+
+fn search(
     b: &Board,
     runs: &mut [Run],
     mut charge: impl FnMut(&str) -> bool,
+    trim: Option<&Set<String>>,
 ) -> V {
     require(
         b.d.probes.is_empty()
@@ -351,7 +412,7 @@ pub(in crate::hdi) fn outer(
     }
     for idx in 0..runs.len() {
         let net = runs[idx].net.clone();
-        if protected(b, &runs[idx]) {
+        if protected(b, &runs[idx]) || trim.is_some_and(|s| s.contains(&net)) {
             continue;
         }
         'faces: for l in [1, b.n()] {
@@ -361,7 +422,7 @@ pub(in crate::hdi) fn outer(
             }
             loop {
                 let v = face(b, &runs[idx], l);
-                let start = match Survey::measure(&v, b.d.gap) {
+                let mut start = match Survey::measure(&v, b.d.gap) {
                     Ok(s) => s,
                     Err(e) => {
                         held.push(json!({"net":net,"layer":l,"reason":e}));
@@ -370,6 +431,9 @@ pub(in crate::hdi) fn outer(
                 };
                 if start.count() == 0 {
                     break;
+                }
+                if trim.is_some() {
+                    seed_arms(&mut start, &v, &runs[idx], l);
                 }
                 let Some(groups) = islands(&v) else {
                     held.push(json!({"net":net,"layer":l,"reason":"unanchored face"}));
@@ -384,7 +448,9 @@ pub(in crate::hdi) fn outer(
                     }
                     tried += 1;
                     *by_net.entry(net.clone()).or_default() += 1;
-                    if !compatible(&runs[idx], &plan, &w) {
+                    if (trim.is_some() && !minor(&runs[idx], &plan))
+                        || !compatible(&runs[idx], &plan, &w)
+                    {
                         *rejected.entry("geometry").or_default() += 1;
                         continue;
                     }
@@ -441,6 +507,63 @@ pub(in crate::hdi) fn outer(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn arm_seed_exchanges_same_two_steps_and_preserves_the_barrel() {
+        let (p, q, t) = (Pt(0, 0), Pt(600, 0), Pt(1000, 400));
+        let mut r = Run {
+            lines: vec![(p, q, 1), (q, t, 1), (t, Pt(1000, 800), 4)],
+            ..Run::default()
+        };
+        r.vias.push(
+            parse(&json!({"drill":"through","at":t,"first":1,"last":4,
+            "tool":260,"finished":220,"plate":20,"land":500,"anti":800}))
+            .unwrap(),
+        );
+        let pad = Shape::rect(p, Pt(1300, 1000));
+        let barrel = Shape::circle(t, 500);
+        let mut s = Survey::default();
+        s.slits.insert((pad.min(barrel), pad.max(barrel)));
+        seed_arms(
+            &mut s,
+            &[Feature(pad, Kind::Pin), Feature(barrel, Kind::Hole(0))],
+            &r,
+            1,
+        );
+        assert_eq!(s.traces, Set::from([1]));
+        let plans = propose(&r, &s, &Set::from([p, t]), 150, 180);
+        assert!(plans.iter().any(|m| !m.foot && minor(&r, m)));
+        assert!(!plans.iter().any(|m| m.foot && minor(&r, m)));
+    }
+
+    #[test]
+    fn shorter_foot_requires_a_retained_edge_to_a_real_via() {
+        let (a, b, c, p, v) = (
+            Pt(0, 800),
+            Pt(1100, -300),
+            Pt(1100, -1000),
+            Pt(900, -1200),
+            Pt(900, 0),
+        );
+        let mut r = Run {
+            lines: vec![(a, b, 1), (b, c, 1), (c, p, 1), (p, v, 1)],
+            ..Run::default()
+        };
+        let mut s = Survey::default();
+        s.traces.insert(1);
+        let plans = propose(&r, &s, &Set::from([a, p, v]), 150, 180);
+        assert!(!plans.iter().any(|m| m.foot && minor(&r, m)));
+        r.vias.push(
+            parse(&json!({"drill":"through","at":v,"first":1,"last":4,
+            "tool":260,"finished":220,"plate":20,"land":500,"anti":800}))
+            .unwrap(),
+        );
+        assert!(
+            plans
+                .iter()
+                .any(|m| m.foot && minor(&r, m) && m.removed.len() == 3)
+        );
+    }
 
     #[test]
     fn split_diagonal_conserves_manhattan_projection() {

@@ -130,8 +130,13 @@ fn protect(d: &Deck, ports: &Set<String>, bypass: &Value) -> Res<Set<String>> {
         protected.insert(owner(&z)?.to_owned());
     }
     for (a, z, _, _) in &d.rules.distance {
-        protected.insert(a.clone());
-        protected.insert(z.clone());
+        for term in [a, z] {
+            protected.insert(
+                term.split_once('.')
+                    .map_or(term.as_str(), |x| x.0)
+                    .to_owned(),
+            );
+        }
     }
     for (a, z, _) in &d.rules.near {
         let (a, z) = (owner(a)?, owner(z)?);

@@ -31,7 +31,7 @@ fn covered(row: &Value, common: &Value, key: &Value) -> bool {
     let c = &row["conditions"];
     let target =
         |name: &str, expected: &Value| c[name].is_number() && c[name].as_f64() == expected.as_f64();
-    row["screened"] == true
+    row["screened"].is_boolean()
         && key.is_string()
         && row["audit"]["board"] == *key
         && target("ambient_c", &common["ambient_c"][1])
@@ -106,6 +106,30 @@ fn same_copper(screens: &mut Value, a: &Value, link: &Value, ports: &Value) -> R
     Ok(())
 }
 
+// A converged thermal limit failure is evidence for a structural
+// review only. Missing cases, DC violations and unconverged rows cannot
+// use this path. The independent fabrication replay must agree as well.
+fn screen(row: &Value) -> Res<bool> {
+    let audit = &row["audit"];
+    let rise: f64 = parse(&audit["max_rise_k"])?;
+    let limit: f64 = parse(&row["conditions"]["max_rise_c"])?;
+    let pass = rise <= limit;
+    require(
+        rise.is_finite()
+            && rise >= 0.
+            && limit > 0.
+            && audit["converged"] == true
+            && audit["ok"] == pass
+            && row["screened"] == pass
+            && audit["status"] == if pass { "screened" } else { "limit_exceeded" }
+            && audit["terminals"].as_array().is_some_and(|v| {
+                v.len() == 1 && v[0]["drop_margin_mv"].as_f64().is_some_and(|x| x >= 0.)
+            }),
+        "inconsistent or incomplete USB rail screen",
+    )?;
+    Ok(pass)
+}
+
 fn operating_points(
     rows: &[Value],
     common: &Value,
@@ -113,9 +137,14 @@ fn operating_points(
     ports: &ports::Ports,
     q: &Value,
     e: &Value,
+    stock_limit: bool,
 ) -> Res<f64> {
     let [lo, hi]: [f64; 2] = parse(&q["vbus_v"])?;
-    let typical: f64 = parse(&e["bridge_and_pullup_typ_ma"])?;
+    let typical: f64 = parse(if e["topology"] == "bus_ldo_io" {
+        &e["normal_typ_ma"]
+    } else {
+        &e["bridge_and_pullup_typ_ma"]
+    })?;
     let stress: f64 = parse(&q["max_ma"])?;
     let mut worst = 0.0_f64;
     for (i, row) in rows.iter().enumerate() {
@@ -138,10 +167,7 @@ fn operating_points(
                         && x["pitch_um"] == pitch
                         && x["plane_refinement"] == refinement
                 })
-                && audit["ok"] == true
-                && audit["converged"] == true
-                && audit["status"] == "screened"
-                && rise <= parse::<f64>(&c["max_rise_c"])?,
+                && screen(row)? == !(stock_limit && i == 1),
             "USB thermal screen does not cover project conditions",
         )?;
         worst = worst.max(rise);
@@ -178,7 +204,12 @@ pub(in crate::hdi) fn project(plan: &Value, common: &Value) -> V {
         full["status"] = json!("time_budget");
         full["holds"] = json!(["time_budget"]);
     }
-    if search["ok"] != true || full["status"] == "time_budget" {
+    let stock_limit = search["ok"] == false
+        && search["status"] == "stress_failed"
+        && search["thermal"]["status"] == "stock_limit"
+        && search["candidate"]["design"]["stock"].is_object()
+        && search["candidate"]["design"]["electrical"]["topology"] == "bus_ldo_io";
+    if (!stock_limit && search["ok"] != true) || full["status"] == "time_budget" {
         full["earlier_attempts"]
             .as_array_mut()
             .unwrap()
@@ -189,18 +220,45 @@ pub(in crate::hdi) fn project(plan: &Value, common: &Value) -> V {
     let a = v["access"].take();
     let mut d = v["design"].take();
     let q = v["source"].take();
+    let mut working = base.clone();
+    if d["stock"].is_object() {
+        let mut layout = d["board"].clone();
+        layout["coupled"][0]["via_pitch_um"] = base["launch"]["via_pitch_um"].clone();
+        let original = Board::compile(parse(&layout)?, &library()?)?;
+        working["launch"]["via_pitch_um"] = json!(planning::drill_pitch(&original)?);
+        require(
+            working["launch"]["via_pitch_um"] == d["board"]["coupled"][0]["via_pitch_um"],
+            "stock transition drift",
+        )?;
+    }
     require(
-        preserves(base, &q)
-            && q["launch"]["ep_corners"] == true
+        preserves(&working, &q)
+            && (if d["stock"].is_object() {
+                q["launch"].get("ep_corners").is_none()
+                    && q["launch"]["outer_um"] == d["stock"]["laminate"]["dielectric_um"][0]
+            } else {
+                q["launch"]["ep_corners"] == true
+            })
             && search["source_sha256"] == hash(&base.to_string())
-            && search["status"] == "conditional_screen"
+            && (stock_limit || search["status"] == "conditional_screen")
             && search["acceptance"] == "unknown"
             && search["link_ok"] == true
             && d["routed"] == true
             && d["ok"] == true
             && d["link"] == base["link"]
             && d["result"]["routes"].is_array()
-            && d["outer_fill"]["after_sha256"] == hash(&d["result"]["routes"].to_string())
+            && (if d["ground_bridge"]["changed"] == true {
+                d["stock"].is_object()
+                    && d["ground_bridge"]["before_sha256"] == d["outer_fill"]["after_sha256"]
+                    && d["ground_bridge"]["before_sha256"]
+                        == hash(&d["before_surface"]["routes"].to_string())
+                    && d["ground_bridge"]["after_sha256"]
+                        == hash(&d["result"]["routes"].to_string())
+                    && d["ground_bridge"]["board"] == d["result"]["key"]
+            } else {
+                d.get("before_surface").is_none()
+                    && d["outer_fill"]["after_sha256"] == hash(&d["result"]["routes"].to_string())
+            })
             && a["ok"] == true
             && a["open"].as_array().is_some_and(Vec::is_empty)
             && a["base_key"].is_string()
@@ -224,12 +282,27 @@ pub(in crate::hdi) fn project(plan: &Value, common: &Value) -> V {
         Some("conditional") if q["launch"]["thermal"].is_object() => {
             rows.push(v["fine_stress"].take())
         }
-        Some("not_needed")
-            if q["launch"].get("thermal").is_none() && v.get("fine_stress").is_none() => {}
+        Some("not_needed" | "stock_limit")
+            if (search["thermal"]["status"] == "stock_limit") == stock_limit
+                && q["launch"].get("thermal").is_none()
+                && v.get("fine_stress").is_none() => {}
         _ => return Err("E_USB inconsistent thermal recovery".into()),
     }
-    let worst = operating_points(rows, common, &a["key"], &ports, &q, &d["electrical"])?;
-    d["physical"] = json!({"all_screens_met":true});
+    let worst = operating_points(
+        rows,
+        common,
+        &a["key"],
+        &ports,
+        &q,
+        &d["electrical"],
+        stock_limit,
+    )?;
+    let met = rows.iter().all(|row| row["screened"] == true);
+    require(
+        met != stock_limit && (!stock_limit || search["rise_k"] == rows[1]["audit"]["max_rise_k"]),
+        "USB stress mismatch",
+    )?;
+    d["physical"] = json!({"all_screens_met":met});
     d["physical"]["cases"] = cases;
     d["key"] = a["base_key"].clone();
     // fabrication_review replays the original probe repair, terminal binding
@@ -256,6 +329,14 @@ pub(in crate::hdi) fn project(plan: &Value, common: &Value) -> V {
                 .is_some_and(|v| review["candidate"].get(*k) == Some(v))
         }),
         "USB post-probe review no longer matches the two-orientation check",
+    )?;
+    require(
+        review["power"]["ok"] == met
+            && (met
+                || (review["ok"] == false
+                    && review["artifact"]["status"] == "blocked"
+                    && review["holds"] == json!(["upstream", "power_or_thermal"]))),
+        "USB power verdict mismatch",
     )?;
     let repeated = review["power"]["cases"]
         .as_array()
@@ -292,6 +373,8 @@ pub(in crate::hdi) fn project(plan: &Value, common: &Value) -> V {
             .as_array_mut()
             .ok_or("E_USB review holds")?
             .push(json!("time_budget"));
+    } else if stock_limit {
+        full["status"] = json!("stress_failed");
     } else if review["ok"] == true && review["power"]["ok"] == true {
         full["ok"] = review["ok"].clone();
     } else {
@@ -356,6 +439,26 @@ fn service_limits_cannot_be_replanned() {
         let mut changed = candidate.clone();
         *changed.pointer_mut(path).unwrap() = json!(1);
         assert!(!preserves(&q, &changed));
+    }
+}
+
+#[test]
+fn structural_failure_requires_a_converged_thermal_overrun() {
+    let row = json!({"conditions":{"max_rise_c":20.},"screened":false,"audit":{
+        "max_rise_k":21.,"converged":true,"ok":false,"status":"limit_exceeded",
+        "terminals":[{"drop_margin_mv":1.}]}});
+    assert!(!screen(&row).unwrap());
+    for (path, value) in [
+        ("/screened", json!(true)),
+        ("/audit/ok", json!(true)),
+        ("/audit/converged", json!(false)),
+        ("/audit/terminals/0/drop_margin_mv", json!(-0.1)),
+        ("/audit/max_rise_k", json!(20.)),
+        ("/audit/status", json!("screened")),
+    ] {
+        let mut bad = row.clone();
+        *bad.pointer_mut(path).unwrap() = value;
+        assert!(screen(&bad).is_err());
     }
 }
 

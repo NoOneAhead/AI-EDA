@@ -490,6 +490,55 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     dispatch(q, out, None)
 }
 
+// Bind the three potentially unbounded failure lists to the full
+// diagnostic. Encode f64 bits as unsigned integers so hashes are
+// independent of cross-language decimal formatting.
+fn route_summary(report: &Value) -> V {
+    let Some(c) = report.get("copper") else {
+        return Ok(report.clone());
+    };
+    let mut summary = c.as_object().ok_or("E_PACKAGE route screen")?.clone();
+    let mut take = |key| {
+        summary
+            .remove(key)
+            .ok_or_else(|| format!("E_PACKAGE missing {key}"))
+    };
+    let open: Vec<String> = parse(&take("open")?)?;
+    let physical: Vec<String> = parse(&take("physical_open")?)?;
+    let failures: Vec<(usize, f64)> = parse(&take("failed_pair_index_delta_um")?)?;
+    require(
+        c["length_failed"] == failures.len()
+            && c["nets"]
+                == parse::<usize>(&c["connected"])?
+                    .checked_add(open.len())
+                    .ok_or("E_PACKAGE totals")?
+            && c["nets"]
+                == parse::<usize>(&c["physical_connected"])?
+                    .checked_add(physical.len())
+                    .ok_or("E_PACKAGE totals")?,
+        "failure counters",
+    )?;
+    let deltas = failures
+        .iter()
+        .map(|(k, x)| (*k, x.to_bits()))
+        .collect::<Vec<_>>();
+    let worst = failures
+        .iter()
+        .max_by(|a, b| a.1.abs().total_cmp(&b.1.abs()).then_with(|| b.0.cmp(&a.0)));
+    summary.insert(
+        "issues".into(),
+        json!({
+            "open":open.len(),"physical_open":physical.len(),
+            "first_open":physical.first().or_else(||open.first()),
+            "worst_pair_index_delta_um":worst,
+            "sha256":hash(&json!([open,physical,deltas]).to_string())
+        }),
+    );
+    let mut result = report.clone();
+    result["copper"] = Value::Object(summary);
+    Ok(result)
+}
+
 pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly::Slot>) -> V {
     let start = Instant::now();
     require(
@@ -512,7 +561,11 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
         if req.op == "hardware_project"
             && let Some(report) = full.get("route_screen")
         {
-            blocked["route_screen"] = report.clone();
+            blocked["route_screen"] = if req.detail {
+                report.clone()
+            } else {
+                route_summary(report)?
+            };
             if req.detail {
                 blocked["design"] = full["design"].clone();
             }

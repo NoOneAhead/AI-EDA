@@ -199,6 +199,10 @@ impl Record {
                 && spec.valid()
         })
     }
+    pub(super) fn has_exposed_pad(&self) -> bool {
+        self.ep.is_some()
+    }
+
     fn mask(&self) -> i32 {
         self.ep
             .as_ref()

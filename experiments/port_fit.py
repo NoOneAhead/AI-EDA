@@ -150,6 +150,40 @@ def insertion(sites, thickness, device, works):
     return dict(status=status, requires=gaps, failures=failures, sources=sources, sites=detail)
 
 
+def locating_posts(d, part, card, source, root):
+    """After CAM, mounting transforms and post ownership were independently checked."""
+    from carrier_physical_061 import canonical
+    from carrier_window_061 import declaration
+    b, e = d["board"], source["electrical"]
+    ref, mpn = part["id"], part["mpn"]
+    fingerprint = canonical([ref,mpn,part["bind"],part["package"],b["mounts"]])
+    expected = dict(window="top-smt/1", book_sha256=e["book_sha256"],
+                    assembly_sha256=fingerprint, mask_min_um=50, web_min_um=100,
+                    npth_gap_um=250, stock_verified=False, qualified=False)
+    rb.check(canonical(e["receptacle"]) == canonical(expected), "E_PORT_BIND")
+    # USB4216 A2 sheet 1. 0.49 is a transverse dimension, not a certified
+    # inscribed post diameter. A failing span is a stress witness only.
+    rb.check(mpn == "USB4216-03-A" and card["parameters"]["layout_tolerance_um"] == 50
+             and card["edge"]["plug_clearance_min_um"] == 2050, "E_SCOPE_PORT_DRAWING")
+    a, z = card["npth_um"]
+    separation = dist(a[:2], z[:2])
+    pitch_error = abs(separation - 6000)
+    margin = (a[2] + z[2])/2 - 490 - pitch_error
+    rb.check(margin >= 0, "E_LOCATOR_PITCH", ref)
+    sites = {f"NPTH:{j}": (f"NPTH:{dia}",dia)
+             for j, (_,_,dia) in enumerate((a,z),1)}
+    thickness = sum(b["copper"] + b["dielectric"])
+    profile = declaration(d,source,root) if card.get("contact_fit") else None
+    fit = insertion(sites, thickness, card.get("contact_fit"),
+                    profile and profile["stock"].get("contact_fit"))
+    return dict(ref=ref, mpn=mpn, source=card["source"], source_sha256=card["source_sha256"],
+                thickness_um=thickness, pitch_um=separation, insertion=fit,
+                transverse_nominal_um=margin, post_only_stress_um=margin-50-100,
+                independent_drawing_stress_um=margin-50-100-2*card["parameters"]["layout_tolerance_um"],
+                external_plug_clearance_verified=False,
+                scope="Translated transverse span only. No post depth, sag, panel or plug fit inferred.")
+
+
 def port_holes(d, p, library, *, profile=None):
     """Compute admissible envelopes, never infer contact size from its board hole."""
     b = d["board"]

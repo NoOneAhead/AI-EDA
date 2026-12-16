@@ -145,10 +145,12 @@ impl<'a> Launch<'a> {
     fn shield(&self, g: &mut Run, head: i32, tail: i32, front: i32, phase: i32) -> Res<()> {
         let Frame { b, path: f, .. } = &self.frame;
         let layer = if f.face[0] == 1 { b.n() - 1 } else { 2 };
-        require(
-            b.n() >= 4 && !b.d.planes.contains_key(&layer),
-            "fold reference layer",
-        )?;
+        require(b.n() >= 4, "fold reference layer")?;
+        if let Some(net) = b.d.planes.get(&layer) {
+            // Both stitching vias have already been added. Preserve the
+            // subsequent full geometry and return path checks.
+            return require(*net == b.d.ground, "fold reference layer");
+        }
         let outer = if f.face[0] == 1 { b.n() - 2 } else { 0 };
         let width = (8 * b.d.dielectric[outer]).max(self.clear + 2 * b.d.line);
         let radius = self.spread + width;
@@ -206,10 +208,15 @@ impl<'a> Launch<'a> {
         };
         require(tap > a + (x - s).abs() + phase.abs(), "fold landing depth")?;
         let stitch_y = tap.min(a + self.stitch);
-        // Paired escape from a second aligned pair of pads. The traces stay
-        // on the pad centrelines up to the actual land centres.
+        // A reserved escape normally turns at the terminal. With edge exit
+        // enabled the extra straight segment avoids a narrow wedge at the
+        // land corner. Both policies keep an explicit vertex on the pin.
         let release = if c.fold_reserve_um.is_some() {
-            tap
+            if c.fold_exit_at_edge == Some(true) {
+                tap + extent
+            } else {
+                tap
+            }
         } else {
             match mode {
                 Landing::Through | Landing::Offset => (stitch_y + h).max(tap + extent),

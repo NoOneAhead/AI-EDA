@@ -130,7 +130,7 @@ pub(super) fn verify(b: &Board) -> Res<()> {
     for p in &d.parts {
         require(edge_allowed(d, p), &format!("edge {}", p.id))?;
     }
-    if d.rules.near.is_empty() {
+    if d.rules.near.is_empty() && d.rules.distance.is_empty() {
         return Ok(());
     }
     let mut names = Map::new();
@@ -141,6 +141,19 @@ pub(super) fn verify(b: &Board) -> Res<()> {
         .chain(b.pins.iter().map(|p| (&p.id, p.at)))
     {
         require(names.insert(key, at).is_none(), "ambiguous proximity key")?;
+    }
+    // Search and final replay must measure the same part origins or
+    // transformed pad centres, including mirrored packages.
+    for (x, y, lo, hi) in &d.rules.distance {
+        let a = names.get(x).ok_or("E_HDI unknown distance target")?;
+        let z = names.get(y).ok_or("E_HDI unknown distance target")?;
+        require(
+            x != y
+                && *lo >= 0
+                && lo <= hi
+                && (i64::from(*lo).pow(2)..=i64::from(*hi).pow(2)).contains(&a.d2(*z)),
+            &format!("part distance {x} {y}"),
+        )?;
     }
     for (x, y, n) in &d.rules.near {
         let a = names.get(x).ok_or("E_HDI unknown proximity target")?;

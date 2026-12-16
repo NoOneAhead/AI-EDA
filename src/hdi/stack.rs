@@ -198,6 +198,12 @@ impl Board {
                 return false;
             }
         }
+        let reserve = self.d.rules.drill_reserve_um.unwrap_or(0);
+        if reserve > 0 {
+            let twice =
+                i64::from(a.tool) + i64::from(b.tool) + 2 * i64::from(self.proc.hole_gap + reserve);
+            return sep * 4 >= twice.pow(2);
+        }
         sep >= i64::from((a.tool + b.tool) / 2 + self.proc.hole_gap).pow(2)
     }
 }

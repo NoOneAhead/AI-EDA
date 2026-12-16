@@ -9,6 +9,10 @@ pub struct Rules {
     pub edge_um: Option<i32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub probe_opening_um: Option<i32>,
+    /// Extra edge-to-edge reserve between independently drilled barrels.
+    /// Does not change the annulus or the antipad for either barrel.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub drill_reserve_um: Option<i32>,
     #[serde(skip_serializing_if = "Map::is_empty")]
     pub width_um: Map<String, i32>,
     /// Uniform finished artwork on both rails, indexed by the positive net.
@@ -49,6 +53,7 @@ impl Rules {
     pub fn empty(&self) -> bool {
         self.edge_um.is_none()
             && self.probe_opening_um.is_none()
+            && self.drill_reserve_um.is_none()
             && self.width_um.is_empty()
             && self.pair_width_um.is_empty()
             && self.power.is_none()
@@ -188,17 +193,6 @@ impl Board {
                     .iter()
                     .all(|&(face, p, size, z)| l != face || h <= z || !s.touches(block(p, size))),
                 &format!("assembly {}", u.id),
-            )?
-        }
-        for (x, y, lo, hi) in &c.distance {
-            require(
-                parts.contains_key(x)
-                    && parts.contains_key(y)
-                    && *lo >= 0
-                    && lo <= hi
-                    && (i64::from(*lo).pow(2)..=i64::from(*hi).pow(2))
-                        .contains(&parts[x].at.d2(parts[y].at)),
-                "part distance",
             )?
         }
         require(

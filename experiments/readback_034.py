@@ -157,11 +157,13 @@ def stack(files, board, lib, *, leads=None, fixed=None, minimums=(150, 150), pro
     if fixed:
         check(n > 2 and leads, "E_SCOPE_MIXED_FINISH")
         start += " / fill and cap component VIP"
-    mask = "mask per drill_table" if leads else "tent"
+    # Separate mechanical NPTH require per-row finishes, even on SMT-only boards.
+    by_row = bool(leads or board.get("mounts"))
+    mask = "mask per drill_table" if by_row else "tent"
     check(spec["sequence"] == f"{start} / {mask} / ENIG"
           and spec["mechanical"] == ("see mechanical_finish and drill_table"
-                                     if leads else "tented both sides"), "E_TENT")
-    if leads:
+                                     if by_row else "tented both sides"), "E_TENT")
+    if by_row:
         check(spec.get("mechanical_finish") == dict(routed_through="tented_both_sides",
               component_lead="plated_open", component_vip="filled_capped",
               npth="unplated", qualified=False), "E_FINISH")
@@ -472,7 +474,7 @@ def holes(files, spec, b, *, leads=None, fixed=None, minimum_finished_um=250):
                   and entry.get("finish") == "plated_open", "E_LEAD_FINISH", at)
         else:
             check([tool, v["finished"], land] == b["through_um"], "E_DIAMETER", at)
-            if leads:
+            if leads or b.get("mounts"):
                 check(entry.get("finish") == "tented_both_sides"
                       and not {"component_terminal", "assembly"}.intersection(entry),
                       "E_VIA_FINISH", at)

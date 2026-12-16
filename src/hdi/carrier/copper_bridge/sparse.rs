@@ -65,6 +65,7 @@ fn propose(
     let board_area = f64::from(b.d.size.0) * f64::from(b.d.size.1);
     let target = (fill[0] - fill[1]) * board_area;
     let search = Search {
+        pair_keepout: 0, // This variant rejects all coupled decks above.
         w: &world,
         layer,
         ground: &original[idx],

@@ -33,20 +33,49 @@ pub(super) fn read(b: &Board, d: &Value) -> Res<Ports> {
         "one four-layer differential interface",
     )?;
     let c = &b.d.coupled[0];
-    let api = assembly::Book::read("usb_parts", "UsbParts/1")?.interfaces;
+    let (book, raw) = assembly::Book::document("usb_parts", "UsbParts/1")?;
+    let api = book.interfaces;
     let sink = &api["usbc_sink"];
     let device = &d["electrical"];
-    let chip = api
+    if device.get("topology").is_some() || device.get("receptacle").is_some() {
+        let digest = hash(&raw);
+        require(
+            device["book_sha256"] == digest && device["receptacle"]["book_sha256"] == digest,
+            "USB book changed",
+        )?;
+    }
+    let mut chips = api
         .as_object()
         .ok_or("E_USB_REPAIR interfaces")?
-        .values()
-        .find(|x| x["mpn"] == device["bridge"] && x["dp_pin"].is_number())
-        .ok_or("E_USB_REPAIR missing controller")?;
+        .iter()
+        .filter(|(k, x)| k.starts_with("usb_uart") && x["mpn"] == device["bridge"]);
+    let (_, chip) = chips.next().ok_or("E_USB_REPAIR missing controller")?;
+    require(chips.next().is_none(), "ambiguous bridge profile")?;
     let port = pick(b, &device["connector"])?;
     let bridge = pick(b, &chip["mpn"])?;
-    let tvs = pick(b, &api["data_esd"]["mpn"])?;
+    require(
+        device["data_protection"] == chip["data_protection"],
+        "controller and data clamp mismatch",
+    )?;
+    let single = device["data_protection"] == "data_esd_single";
+    let data = if single {
+        &api["data_esd_single"]
+    } else {
+        &api["data_esd"]
+    };
+    let clamp = |card: &Value, io: usize, net: &str| -> Res<&str> {
+        let tag = io.to_string();
+        let gnd = parse::<usize>(&card["ground_pin"])?.to_string();
+        let mut parts = b.d.parts.iter().filter(|p| {
+            card["mpn"] == p.mpn.as_str()
+                && p.bind.get(&tag).is_some_and(|k| k == net)
+                && p.bind.get(&gnd) == Some(&b.d.ground)
+        });
+        let p = parts.next().ok_or("E_USB missing signal or return")?;
+        require(parts.next().is_none(), "ambiguous clamp")?;
+        Ok(p.id.as_str())
+    };
     let header = pick(b, &api["uart_header"]["mpn"])?;
-    let supply_tvs = pick(b, &api["vbus_esd"]["mpn"])?;
     let pin = |s: &str| {
         b.pins
             .iter()
@@ -63,7 +92,12 @@ pub(super) fn read(b: &Board, d: &Value) -> Res<Ports> {
     };
     let mut alternate = [String::new(), String::new()];
     let mut protection = alternate.clone();
-    let tvs_io = parse::<[usize; 2]>(&api["data_esd"]["io_pins"])?;
+    let tvs_io: [usize; 2] = if single {
+        [parse(&data["io_pin"])?; 2]
+    } else {
+        parse(&data["io_pins"])?
+    };
+    let mut owners = Set::new();
     for (j, key) in ["dp", "dm"].into_iter().enumerate() {
         let net = c.nets[j].as_str();
         let tag = format!("{key}_pin");
@@ -77,6 +111,9 @@ pub(super) fn read(b: &Board, d: &Value) -> Res<Ports> {
                 alternate[j] = id;
             }
         }
+        let tvs = clamp(data, tvs_io[j], net)?;
+        owners.insert(tvs);
+        expected(tvs, parse(&data["ground_pin"])?, &b.d.ground)?;
         protection[j] = expected(tvs, tvs_io[j], net)?;
         let remote = expected(bridge, parse(&chip[&tag])?, net)?;
         require(
@@ -112,7 +149,12 @@ pub(super) fn read(b: &Board, d: &Value) -> Res<Ports> {
     }
     ground.sort();
     let via = ground.last().ok_or("E_USB_REPAIR bridge return")?.1.clone();
-    expected(tvs, parse(&api["data_esd"]["ground_pin"])?, gnd)?;
+    require(
+        owners.len() == 1 + usize::from(single),
+        "inconsistent data clamp count",
+    )?;
+    let supply_tvs = clamp(&api["vbus_esd"], parse(&api["vbus_esd"]["io_pin"])?, rail)?;
+    require(!owners.contains(supply_tvs), "shared VBUS clamp")?;
     expected(supply_tvs, parse(&api["vbus_esd"]["io_pin"])?, rail)?;
     expected(supply_tvs, parse(&api["vbus_esd"]["ground_pin"])?, gnd)?;
     let cc = parse::<[usize; 2]>(&sink["cc_pins"])?.map(|i| format!("{port}.{i}"));

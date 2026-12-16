@@ -238,6 +238,11 @@ pub(in crate::hdi) fn repair_unconstrained_outer(
     runs: &mut [Run],
     protected: &Set<String>,
 ) -> V {
+    let excluded = outer_guard(b, runs, protected)?;
+    selected_outer(b, runs, excluded)
+}
+
+pub(super) fn outer_guard(b: &Board, runs: &[Run], protected: &Set<String>) -> Res<Set<String>> {
     let d = &b.d;
     require(
         b.n() == 4 && d.process == "ML23" && d.probes.is_empty(),
@@ -298,7 +303,12 @@ pub(in crate::hdi) fn repair_unconstrained_outer(
             }
         }
     }
-    selected_outer(b, runs, excluded)
+    excluded.extend(d.locked.iter().cloned());
+    excluded.extend(d.planes.values().cloned());
+    if b.nets.contains_key(&d.ground) {
+        excluded.insert(d.ground.clone());
+    }
+    Ok(excluded)
 }
 
 fn selected_outer(b: &Board, runs: &mut [Run], mut excluded: Set<String>) -> V {

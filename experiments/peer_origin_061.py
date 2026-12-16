@@ -116,7 +116,7 @@ def inventory(pkg):
     return entries
 
 
-def usb_search(index, source, d, review, query):
+def usb_search(index, source, d, review, query, root=Path(".")):
     """Bind the immutable compiler output to the search and both copper revisions.
 
     peer_061 also replays the original brief against the exact release engine.
@@ -128,17 +128,19 @@ def usb_search(index, source, d, review, query):
     attempts, signal, heat = index["earlier_attempts"], u["history"], t.get("history", [])
     first, b = attempts[0], d["board"]
     (pair,) = b["coupled"]
-    cases = source["physical"]["cases"]
     changed = t["status"] == "conditional"
+    stock = source["electrical"].get("topology") == "bus_ldo_io"
+    cases = source["physical"]["cases"]
+    margins = usb_heat(index, source, d, review, query["common"])
+    limited = any(x < 0 for x in margins.values())
     need(
         u["source_sha256"] == digest(base)
-        and u["ok"] is u["link_ok"] is True
-        and u["status"] == "conditional_screen"
+        and u["link_ok"] is True
         and u["acceptance"] == source["acceptance"] == "unknown"
         and u["qualified"] is u["measured"] is u["protocol"] is False
         and source["electrical"]["current_limit"] == "unknown"
         and index["evidence_gaps"] == source["electrical"]["unknown"] + t.get("unknown", []) + [u["scope"]]
-        and 0 < u["trials"] == len(signal) <= 4 and t["trials"] == len(heat) <= 3
+        and 0 < u["trials"] == len(signal) <= 4 and (not heat if stock else t["trials"] == len(heat) <= 3)
         and first["trials"] and first["key"] and type(first["routed"]) is bool
         and all(row["link_ok"] is False and row["reason"] for row in signal[:-1])
         and signal[-1]["link_ok"] is True
@@ -162,10 +164,20 @@ def usb_search(index, source, d, review, query):
          and all(cost[k] == sum(trial.get(k,0) for trial in tries) for k in ("expanded","placement_trials")),
          "USB lost route jobs")
     # Build an allow-list by starting from the *original* spec. In particular,
-    # launch.via_pitch_um, skew, impedance, tolerances and budget cannot change.
+    # For a stock drill, derive a new minimum transition pitch from the
+    # immutable fabrication window. Skew, impedance, tolerance and work
+    # limits stay attached to the compiler output.
     link = signal[-1]
     initial = base | dict(detail=True, line_um=link["line_um"], pitch_um=link["pitch_um"],
         launch=base["launch"] | dict(outer_um=link["outer_um"], fold_reserve_um=link["fold_reserve_um"]))
+    if stock:
+        from usb_stock_signal import transition_pitch
+        from usb_review_046 import PROCESS
+        via_pitch = transition_pitch(b, read(root / PROCESS)[b["process"]], base["launch"]["via_pitch_um"])
+        need("ep_corners" not in q["launch"] and "cooling" not in source
+             and all(type(r.get("via_pitch_um")) is int and r["via_pitch_um"] == via_pitch for r in signal)
+             and "stock" in source and selected["fold_reserve_um"] >= 6, "USB stock transition")
+        initial["launch"]["via_pitch_um"] = via_pitch
     if "ep_corners" in q["launch"]:
         need(q["launch"]["ep_corners"] is True, "USB invalid corner policy")
         initial["launch"]["ep_corners"] = True
@@ -174,7 +186,18 @@ def usb_search(index, source, d, review, query):
             proposed = initial["launch"] | dict(outer_um=trial["outer_um"], thermal=trial["profile"])
             need(trial["source"] == initial | dict(launch=proposed), "USB thermal trial changed intent")
     winner, expected = link, initial
-    prior_routes = sol.get("before_fill", sol["routes"])
+    bridges = source.get("ground_bridge")
+    prefix = source["before_surface"] if bridges and bridges["changed"] else sol
+    if bridges or "before_surface" in source or b["rules"].get("width_um"):
+        # The USB signal replay supplies the actual ML23 policy and geometry.
+        # This origin layer binds both route digests without reloading a different library.
+        need(bridges and ((prefix is sol) == (not bridges["changed"]))
+             and ("before_surface" in source) == bridges["changed"]
+             and (not bridges["changed"] or
+                  (bridges["board"] == sol["key"] and winner["before_surface_key"] == prefix["key"]
+                  and bridges["before_sha256"] == digest(prefix["routes"])
+                  and bridges["after_sha256"] == digest(sol["routes"]))), "USB bridge lineage")
+    prior_routes = sol.get("before_fill", prefix["routes"])
     if changed:
         old, winner = t["prior"], heat[-1]
         profile = selected["thermal"]
@@ -195,9 +218,16 @@ def usb_search(index, source, d, review, query):
             "USB lost thermal branch",
         )
     else:
-        need(t["status"] == "not_needed" and not heat and "thermal" not in selected
+        need(t["status"] == ("stock_limit" if limited else "not_needed") and not heat and "thermal" not in selected
              and not source.get("cooling",{}).get("profile"), "USB unexpected thermal branch")
     fill = source["outer_fill"]
+    if "local_cleanup" in source or "before_local" in sol or "local_cleanup" in winner:
+        local = source.get("local_cleanup")
+        need(stock and isinstance(local, dict) and winner.get("local_cleanup") == local
+             and digest(sol.get("before_local", prior_routes)) == local["before_sha256"]
+             and local["after_sha256"] == fill["before_sha256"]
+             and ("before_local" in sol) == (local["before_sha256"] != local["after_sha256"]),
+             "USB local repair history")
     need(
         q == expected and q["budget"] == b["budget"] and q["max_ma"] == source["electrical"]["max_ma"]
         and q["link"] == d["link"] == source["link"] == review["candidate"]["link"]
@@ -205,6 +235,7 @@ def usb_search(index, source, d, review, query):
         and q["pitch_um"] == pair["pitch"] == selected["pitch_um"]
         and q["launch"]["fold_reserve_um"] == pair["fold_reserve_um"] == selected["fold_reserve_um"]
         and q["launch"]["outer_um"] == b["dielectric"][0] == b["dielectric"][-1] == selected["outer_um"]
+        and (pair.get("fold_exit_at_edge") is True if stock else "fold_exit_at_edge" not in pair)
         and q["launch"]["via_pitch_um"] == pair["via_pitch_um"]
         and q["max_stub_um"] == pair["max_stub_um"] and not source["board"]["probes"]
         and source["board"] | dict(probes=b["probes"]) == b
@@ -212,7 +243,8 @@ def usb_search(index, source, d, review, query):
         and sol["revision"] == digest([sol["key"], sol["routes"]])
         and winner["outer_fill"] == fill and fill["before_sha256"] == digest(prior_routes)
         and ("before_fill" in sol) == (fill["before_sha256"] != fill["after_sha256"])
-        and fill["after_sha256"] == digest(sol["routes"]) == sol["link"]["routes_sha256"],
+        and fill["after_sha256"] == digest(prefix["routes"])
+        and digest(sol["routes"]) == sol["link"]["routes_sha256"],
         "USB unreviewed spec or route change",
     )
     copper = digest(d["routes"])
@@ -242,28 +274,140 @@ def usb_search(index, source, d, review, query):
         all(x["net"] == y["net"] and (x == y or x["net"] in b["probes"] and x["net"] not in pair["nets"])
             for x,y in zip(sol["routes"], d["routes"], strict=True))
         and source["link_metrics"] == primary["metrics"]
-        and (sol["link"] == rebound or "before_fill" in sol and sol["link"] == summary),
+        and (sol["link"] == rebound or ("before_fill" in sol or "before_local" in sol or prefix is not sol) and sol["link"] == summary),
         "USB post-fill link mismatch",
     )
-    common, power = query["common"], review["power"]
-    need(len(cases) == 2 + changed and source["physical"]["all_screens_met"] is True
-         and power["ok"] is True and d["physical"]["cases"] == [dict(conditions=r["conditions"]) for r in cases]
+    return margins
+
+
+def usb_heat(index, source, d, review, common):
+    """The declared stress screen can fail even while signal geometry is valid."""
+    q, u, power = index["design_spec"], source["usb_repair"], review["power"]
+    stock = source["electrical"].get("topology") == "bus_ldo_io"
+    cases = source["physical"]["cases"]
+    changed = u["thermal"]["status"] == "conditional"
+    need(len(cases) == 2 + changed and not (stock and changed)
+         and d["physical"]["cases"] == [dict(conditions=r["conditions"]) for r in cases]
          and index["power"] == power | dict(max_rise_k=max(r["audit"]["max_rise_k"] for r in cases)),
          "USB stale rail summary")
+    margins = {}
     for n, (case, repeat) in enumerate(zip(cases, power["cases"], strict=True)):
         c, audit = case["conditions"], case["audit"]
         (load,) = c["loads"]
-        ma = q["max_ma"] if n else source["electrical"]["bridge_and_pullup_typ_ma"]
-        need(case["screened"] is audit["ok"] is audit["converged"] is True
-             and audit["board"] == d["key"] and audit["status"] == "screened"
+        e = source["electrical"]
+        ma = q["max_ma"] if n else e["normal_typ_ma" if e.get("topology") == "bus_ldo_io" else "bridge_and_pullup_typ_ma"]
+        rise = audit["max_rise_k"]
+        need(type(rise) in (int, float) and 0 <= rise < float("inf"), "USB nonfinite temperature")
+        margin = common["max_temperature_rise_c"] - rise
+        passed = margin >= 0
+        need((passed or stock and n == 1)
+             and audit["converged"] is True and type(audit["iterations"]) is int
+             and 2 <= audit["iterations"] <= c.get("max_iterations", 15) <= 40
+             and c["ambient_c"] + rise <= 200
+             and case["screened"] is audit["ok"] is passed
+             and audit["board"] == d["key"] and audit["status"] == ("screened" if passed else "limit_exceeded")
+             and audit["thermal_margin_k"] == margin
              and case["name"] == ("budget_stress" if n else "bridge_typical_only")
              and load["amps"] == ma * 0.001 and load["voltage_v"] == (q["vbus_v"][1] if n else sum(q["vbus_v"])/2)
              and (c["pitch_um"], c["plane_refinement"]) == ((250, 2) if n==2 else (500, 4))
              and c["heat_model"] == "slices" and c["h_w_m2k"] == 10 and c["ambient_c"] == common["ambient_c"][1]
-             and c["max_rise_c"] == common["max_temperature_rise_c"] >= audit["max_rise_k"]
+             and c["max_rise_c"] == common["max_temperature_rise_c"]
              and c["max_drop_fraction"] == common["dc_path_drop_fraction_max"]
+             and type(repeat["index"]) is int
              and repeat == dict(index=n, status=audit["status"], rise_k=audit["max_rise_k"]),
              "USB stale operating point")
+        margins[case["name"] + ("_fine" if n == 2 else "") + "_k"] = margin
+    passed = min(margins.values()) >= 0
+    need(source["physical"]["all_screens_met"] is d["physical"]["all_screens_met"]
+         is power["ok"] is u["ok"] is passed
+         and u["status"] == ("conditional_screen" if passed else "stress_failed"), "USB heat verdict")
+    if stock:
+        need(u["thermal"] == {"status": "not_needed" if passed else "stock_limit"}
+             and u["rise_k"] == cases[1]["audit"]["max_rise_k"]
+             and source["ok"] is u["link_ok"] is review["candidate"]["ok"] is True
+             and d["ok"] is review["ok"] is passed and all(
+                 set(row["conditions"]) == {"ambient_c", "basis", "h_w_m2k", "heat_model", "loads",
+                                             "max_drop_fraction", "max_rise_c", "pitch_um", "plane_refinement", "watts"}
+                 for row in cases), "USB stock screening state")
+        if not passed:
+            held = index.get("engineering_hold")
+            need(held and held["status"] == d["status"] == "structure_only"
+                 and held["holds"] == index["holds"] == d["holds"] == review["holds"]
+                 == ["upstream", "power_or_thermal"]
+                 and d["geometry_ok"] is True and review["artifact"] == {"status": "blocked"},
+                 "USB lost thermal hold")
+    return margins
+
+
+def usb_energy(board, book, spec, source):
+    """Check one source/return pair and the declared heat budget, never a device rating."""
+    e, api = source["electrical"], book["interfaces"]
+    (ic,) = [p for p in board["parts"] if p["mpn"] == e["bridge"]]
+    (jack,) = [p for p in board["parts"] if p["mpn"] == e["connector"]]
+    (profile,) = [x for x in api.values() if x.get("mpn") == e["bridge"] and "vbus_pin" in x]
+    card = book["parts"][e["bridge"]]
+    p, topology = card["parameters"], profile.get("topology")
+    ldo = topology == "bus_ldo_io"
+    typ = p["normal_typ_a"] if ldo else p["baud_typ_a"][str(spec["baud"])] + p["usb_pullup_typ_a"]
+    need(e.get("topology") == topology and topology in (None, "bus_ldo_io")
+         and e["baud"] == spec["baud"] and e["max_ma"] == spec["max_ma"]
+         and e["normal_typ_ma" if ldo else "bridge_and_pullup_typ_ma"] == typ * 1000
+         and ("bridge_and_pullup_typ_ma" if ldo else "normal_typ_ma") not in e,
+         "USB typical current provenance")
+
+    ground, feed = board["ground"], str(profile["vbus_pin"])
+    rail = ic["bind"][feed]
+    need(rail and rail != ground, "USB missing feed")
+    port = []
+    for key, net in (("vbus_pins", rail), ("ground_pins", ground)):
+        names = {str(k) for k in api["usbc_sink"][key]}
+        need(all(jack["bind"][k] == net for k in names), "USB source roles")
+        (pin,) = [k for k, _, role, *_ in jack["package"]["sites"] if k in names and role == "source"]
+        port.append(jack["id"]+"."+pin)
+    candidates = []
+    for n in profile["ground_pins"]:
+        pin = str(n)
+        (land,) = [s[-1] for s in ic["package"]["sites"] if s[0] == pin]
+        w, h = ic["package"]["lands"][land]["size"]
+        need(ic["bind"][pin] == ground and [w,h] == card["pads_um"][n-1][2:], "USB return pad")
+        candidates.append((w*h, ic["id"]+"."+pin))
+    # Native ports::read uses area first, then the complete string, not numeric pin order.
+    sink = [ic["id"]+"."+feed, max(candidates)[1]]
+    cases = source["physical"]["cases"]
+    need(len(cases) in (2, 3) and (not ldo or len(cases) == 2), "USB unsupported heat cases")
+    for i, row in enumerate(cases):
+        c, a, steps = row["conditions"], row["audit"], row["power_balance"]
+        (load,), (term,) = c["loads"], a["terminals"]
+        amps, volts = load["amps"], load["voltage_v"]
+        total = amps * volts
+        drop = (term["feed_mv"] + term["return_mv"]) * .001
+        need(load == dict(source=port, sink=sink, amps=amps, voltage_v=volts)
+             and term["source"] == port and term["sink"] == sink
+             and amps == (spec["max_ma"]*.001 if i else typ*1000*.001)
+             and volts == (spec["vbus_v"][1] if i else sum(spec["vbus_v"])/2)
+             and 0 < amps and 0 <= drop < volts and term["drop_margin_mv"] >= 0
+             and abs(term["drop_margin_mv"] - (volts*c["max_drop_fraction"] - drop)*1000) < 1e-8
+             and abs(term["actual_v"] - (volts-drop)) < 1e-10
+             and a["copper_w"] >= 0 and abs(a["copper_w"] - amps*drop) < 1e-8,
+             "USB electrical balance")
+        need(1 <= len(steps) <= 5 and abs(steps[0]["watts"] - total) < 1e-12
+             and all(0 < x["watts"] <= total + 1e-12 and 0 <= x["rise_k"] < float("inf") for x in steps)
+             and all(abs(x["residual_w"]) > 1e-7
+                     and abs(x["watts"] + x["residual_w"] - y["watts"]) < 1e-12
+                     for x,y in zip(steps,steps[1:])), "USB heat iteration")
+        last = steps[-1]
+        residual = total - a["copper_w"] - last["watts"]
+        need(c["watts"] == {sink[1]:last["watts"]} and last["rise_k"] == a["max_rise_k"]
+             and abs(residual) <= 1e-7 and abs(last["residual_w"] - residual) < 1e-12
+             and abs(a["balance_w"]) < 1e-6
+             and (a["thermal_margin_k"] >= 0 or ldo and i == 1 and a["ok"] is False
+                  and a["converged"] is True and a["status"] == "limit_exceeded"
+                  and source["physical"]["all_screens_met"] is False)
+             and abs(a["thermal_margin_k"] + last["rise_k"] - c["max_rise_c"]) < 1e-9
+             and abs(a["hotspot"][2] - c["ambient_c"] - last["rise_k"]) < 1e-9
+             and a["qualified"] is a["measured"] is a["mesh_qualified"] is False
+             and all(a[k] == c[k] for k in ("basis","heat_model","pitch_um","plane_refinement")),
+             "USB heat budget or scope")
 
 
 def usb_corners(index, design, book, bridge):
@@ -314,9 +458,11 @@ def usb_origin(root, index, source, design, review, mapping, query):
         need(shown["mpn"] == mpn and (not nominal if field is None else
             nominal["field"] == field and nominal["book"] == "usb_parts" and nominal["value"] == card[field]),
             "USB schematic value")
-    usb_search(index, source, design, review, query)
+    margins = usb_search(index, source, design, review, query, root)
+    usb_energy(design["board"], book, index["design_spec"], source)
+    extra = {"heat_margins_k": margins} if source["electrical"].get("topology") == "bus_ldo_io" else {}
     return dict(book=sha(parts), policy=sha(policy), spec=digest(spec), selected=digest(index["design_spec"]),
-                history=digest(index["earlier_attempts"]), source_revision=source["result"]["revision"])
+                history=digest(index["earlier_attempts"]), source_revision=source["result"]["revision"], **extra)
 
 
 def electrical_model(index):
@@ -853,7 +999,7 @@ def inspect(pkg, query, *, mutate, root=Path(".")):
                 row[path[-1]] = value
                 try:
                     usb_search(bad if target is index else index, bad if target is source else source,
-                               design, bad if target is review else review, query)
+                               design, bad if target is review else review, query, root)
                 except ValueError:
                     rejected.append(tag)
                 else:

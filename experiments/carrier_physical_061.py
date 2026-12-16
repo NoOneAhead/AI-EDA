@@ -94,6 +94,19 @@ def package(pkg):
           "E_CONVERTER_BIND")
     phase = receipt.get("engine") == "phase_bridge"
     check(phase == (src.get("mode") == "phase_bridge"), "E_PHASE_BIND")
+    # Earlier USB deliveries have no stock or mode, and no structural holds.
+    stock_usb = isinstance(src.get("electrical"), dict) and src["electrical"].get("topology") == "bus_ldo_io"
+    if stock_usb or src.get("mode") == "usb_uart" or (
+        receipt.get("engine") == "usb_uart" and (held is not None or "stock" in src)
+    ):
+        check(receipt.get("engine") == src.get("mode") == "usb_uart" and stock_usb
+              and canonical(src.get("stock")) == canonical(
+                  {k:src[k] for k in ("drill_design", "laminate", "stock_provenance")}),
+              "E_USB_STOCK_BIND")
+        check(src["physical"]["all_screens_met"] is d["physical"]["all_screens_met"]
+              is receipt["power"]["ok"] is review["power"]["ok"] is (held is None)
+              and (held is None or held["holds"] == ["upstream", "power_or_thermal"]),
+              "E_USB_STOCK_HOLD")
     integrated = receipt.get("engine") == "ether_controller"
     check(integrated == (src.get("mode") == "ether_controller"), "E_INTEGRATED_BIND")
     if integrated:
@@ -124,7 +137,7 @@ def package(pkg):
     if held is not None:
         check(
             receipt["execution"]["op"] == "hardware_project"
-            and receipt["engine"] in {"analog_capture", "can485_design", "buck_layout", "bga_controller", "phase_bridge", "ether_controller"}
+            and receipt["engine"] in {"analog_capture", "can485_design", "buck_layout", "bga_controller", "phase_bridge", "ether_controller", "usb_uart"}
             and held["status"] == d["status"] == "structure_only"
             and d["holds"] == held["holds"]
             and (phase or integrated or receipt["holds"] == held["holds"])

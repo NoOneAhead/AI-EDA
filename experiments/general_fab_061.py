@@ -6,7 +6,7 @@ external service, procurement, physical measurement or certification.
 
 from copy import deepcopy
 from pathlib import Path
-from math import ceil
+from math import ceil, hypot
 import argparse
 from xml.etree.ElementTree import ParseError
 
@@ -21,6 +21,22 @@ import readback_034 as rb
 def grade(failures=(), gaps=(), **data):
     status = "FAIL" if failures else "UNKNOWN" if gaps else "PASS"
     return dict(status=status, failures=list(failures), gaps=list(gaps), **data)
+
+
+def drill_reserve(d, src, spec, metrics):
+    """A declared routing margin must be present on the actual tool paths."""
+    rules = d["board"]["rules"]
+    reserve = rules.get("drill_reserve_um")
+    if src.get("mode") == "usb_uart":
+        plan = src["drill_design"]
+        tool, axis = plan["tool_plus_um"], plan["position_axis_um"]
+        check(type(axis) is type(tool) is int and axis == window.PRESSURE["xy_each_um"]
+              and tool == window.PRESSURE["tool_plus_um"]
+              and reserve == tool + ceil(2 * hypot(axis, axis)), "E_DRILL_RESERVE")
+    if "drill_reserve_um" in rules:
+        check(type(reserve) is int and 1 <= reserve <= 5000, "E_DRILL_RESERVE")
+        check(metrics["hole_gap_um"] >= spec["policy"]["hole_gap"] + reserve,
+              "E_DRILL_RESERVE_GAP")
 
 
 def decode_legend(d, p, raw, record, *, bottom=False):
@@ -161,6 +177,12 @@ def assembly(d, p, folder, root=".", *, source=None):
                 "lead tolerances, fit and separate solder process remain unqualified."
             )
     unresolved, conflicts = [], list(p["conflicts"])
+    if "locators" in p:
+        test["locators"] = p["locators"]
+        fit = p["locators"]["insertion"]
+        if fit["requires"]:
+            unresolved.append("LOCATOR_CONTACT_FIT")
+        conflicts.extend(f"{p['locators']['ref']}.{what}" for what in fit["failures"])
     if p.get("mixed_leads"):
         test["mixed_leads"]=p["mixed_leads"]
         from port_fit import review as inspect_ports
@@ -210,9 +232,10 @@ def cam(d, files, src, root, geom=None, *, package=None):
         minimum_finished_um=ceil(common["min_finished_via_mm"] * 1000),
     )
     fields = {"file", "hole", "operation", "annulus_um", "depth_um"}
-    if leads:
+    if leads or b.get("mounts"):
         fields.add("finish")
-        drill["open_component_holes"] = len(leads)
+        if leads:
+            drill["open_component_holes"] = len(leads)
         if fixed:
             drill["component_vip"]=len(fixed)
     else:
@@ -266,6 +289,14 @@ def controls(
 
     if g.get("mounts"):
         import re
+
+        if not g.get("leads"):
+            cfg = deepcopy(spec)
+            cfg["mechanical_finish"]["npth"] = "plated_open"
+            file_case("mount_finish", "process.json", rb.encode(cfg), "E_FINISH", fabrication)
+            cfg = deepcopy(spec)
+            cfg["drill_table"][0]["finish"] = "plated_open"
+            file_case("bare_via", "process.json", rb.encode(cfg), "E_VIA_FINISH", fabrication)
 
         key = f"NPTH_L1-L{len(d['board']['copper'])}.drl"
         value = re.sub(rb"(?m)^X[0-9.]+Y[0-9.]+\r?\n", b"", files[key], count=1)
@@ -495,6 +526,16 @@ def inspect(d, files, src, identity, folder, mutate, root, require_pressure=Fals
     try:
         spec, drill = cam(d, files, src, root, ge, package=folder)
         p = window.package_data(d, ge, root, src)
+        usb = src.get("mode") == "usb_uart"
+        if usb:
+            import usb_mixed
+
+            check(folder is not None and src["electrical"]["topology"] == "bus_ldo_io"
+                  and not ge.get("fixed") and not ge.get("leads"), "E_USB_STOCK")
+            receipt, review = document(folder / "receipt.json"), document(folder / "review.json")
+            check(receipt["engine"] == "usb_uart", "E_USB_ENGINE")
+            placed, _, _, mounts = usb_mixed.placed(d, files, spec)
+            check(mounts == ge.get("mounts", {}), "E_MOUNT_TABLE")
         masks, paste, limits = window.mask_data(d, files, p)
         metrics = window.measure(d, p, ge, masks)
     except BAD_DATA as error:
@@ -523,12 +564,14 @@ def inspect(d, files, src, identity, folder, mutate, root, require_pressure=Fals
             from ether_origin import resolved
 
             deck = resolved(d, root)
+        if usb:
+            usb_mixed.body_offsets(d, review)
         checks["M10"] = assembly(deck, p, folder, root, source=src)
     except BAD_DATA as error:
         checks["M10"] = _unverified(error)
     try:
         if folder is not None:
-            declared = src["solution"]["board"]
+            declared = usb_mixed.stock_deck(d, src, identity) if usb else src["solution"]["board"]
             # Fixture insertion can add probes, never alter the declared deck.
             check(
                 set(declared["probes"]) <= set(d["board"]["probes"])
@@ -536,6 +579,7 @@ def inspect(d, files, src, identity, folder, mutate, root, require_pressure=Fals
                 == geo.canonical(d["board"]),
                 "E_SOURCE_DECK",
             )
+        drill_reserve(d, src, spec, metrics)
         answer["geometry_drc"] = grade(
             **window.geometry_drc(d, ge, p, metrics, limits, spec)
         )
@@ -545,6 +589,15 @@ def inspect(d, files, src, identity, folder, mutate, root, require_pressure=Fals
         report = window.margins(
             d, src, dict(**metrics, **limits), facts, masks, paste, root, package=folder
         )
+        if usb:
+            from reference_bridge import manufacturing
+
+            rules = (Path(root) / "library/brief/screen.json").read_bytes()
+            check(rb.sha(rules) == receipt["policy_digest"], "E_BRIDGE_POLICY")
+            bridge = manufacturing(src, d, review["candidate"], spec["policy"],
+                                   placed["pins"], rb.read(rules)["usb"]["link"]["corners"])
+            if bridge is not None:
+                report["ground_bridge"] = bridge
         if p.get("lead_specs") or p.get("mixed_leads"):
             report["lead_annulus"] = dict(count=len(ge["leads"]), fit_verified=False,
                 scope="Nominal tool ring minus policy. Tool +75 um, axis shifts 50 um and edge loss 15 um are pressure only.",
@@ -565,6 +618,9 @@ def inspect(d, files, src, identity, folder, mutate, root, require_pressure=Fals
     except BAD_DATA as error:
         checks["M09"] = _unverified(error)
     try:
+        if usb:
+            answer["probe_ledger"] = usb_mixed.stock_actions(d, src, receipt, review, placed, spec)
+            require_pressure = True
         if require_pressure or "drill_pressure" in d["fixture"]:
             check(folder is not None, "E_DFT_REVIEW")
             candidate = document(folder / "review.json")["candidate"]

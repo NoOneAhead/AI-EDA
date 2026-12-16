@@ -85,6 +85,73 @@ def preview(part):
         )
 
 
+def bus_io(app, part):
+    """SSOP-28, FT_001521 v1.8 Tables 3.1-4, 5.2, 8.1. Test and AGND are not load returns."""
+    pins = ("TXD DTR_N RTS_N VCCIO RXD RI_N GND NC DSR_N DCD_N CTS_N "
+            "CBUS4_SLEEP_N CBUS2_TXDEN CBUS3_PWREN_N DP DM 3V3OUT GND "
+            "RESET_N VCC GND CBUS1_RXLED_N CBUS0_TXLED_N NC AGND TEST OSCI OSCO").split()
+    roles = ("output output output power_in input input ground_in nc input input input "
+             "output output output io io source(3.3V) ground_in input power_in ground_in "
+             "output output nc ground_in input input output").split()
+    require(app["mpn"] == "FT232RNL-REEL" and app["topology"] == "bus_ldo_io"
+            and part["package"] == "SSOP28" and part["origin"] == "center"
+            and part["pins"] == list(map(str, range(1, 29)))
+            and part["functions"] == pins and part["roles"] == roles
+            and not any(k in part for k in ("ep", "composite", "pth_um")) and not part["npth_um"]
+            and part["source"] == app["source"] == "https://ftdichip.com/wp-content/uploads/2026/11/DS_FT232RN.pdf"
+            and part["errata_source"] == "https://ftdichip.com/wp-content/uploads/2026/12/TN_183_FT232RN_FT245RN-Errata-Technical-Note.pdf",
+            "SSOP controller variant")
+    # Component-side coordinates. Lands are engineered from both package envelopes.
+    pads = [[sign * 3500, sign * (2*i-13) * 325, 1700, 420]
+            for sign in (-1, 1) for i in range(14)]
+    require(part["pads_um"] == pads and part["mask_clearance_um"] == 50
+            and part["height_um"] == 2000 and part["body_um"] == [8000, 10900]
+            and part["land_basis"]["manufacturer_land"] is False
+            and part["geometry"] == "lands(" + ",".join(" ".join(map(str, p)) for p in pads) + ")",
+            "SSOP lands")
+    for key, signal in dict(vbus="VCC", vdd="3V3OUT", vio="VCCIO", reset="RESET_N",
+                            txd="TXD", rxd="RXD", dp="DP", dm="DM").items():
+        i = app[key + "_pin"]
+        require(type(i) is int and pins.index(signal)+1 == i, key + " pin function")
+    require(app["reset_mode"] == "open" and app["sense_pin"] is None and app["dc_rail"] == "VDD"
+            and not any(k in app for k in ("divider_upper_ohm", "divider_lower_ohm",
+                                          "reset_pullup_ohm", "bypass_per_supply")), "SSOP power mode")
+    for k, group in dict(ground_pins=[7, 18, 21], analog_ground_pins=[25], tie_ground_pins=[26],
+                         internal_pullup_inputs=[6, 9, 10, 11], internal_clock_open=[27, 28],
+                         mandatory_nc=[8, 24], default_gpio=[], active_low_inputs=[],
+                         unused_outputs=[2, 3, 12, 13, 22, 23]).items():
+        require(all(type(i) is int for i in app[k]) and sorted(app[k]) == group, "SSOP " + k)
+    require(app["bias"] == [dict(pin=14, net="PWREN", rail="VDD", r_ohm=10000)]
+            and len(app["bypass"]) == 3 and
+            sorted(bypass_pairs(app)) == [(4, 1e-7), (17, 1e-7), (20, 1e-7), (20, 4.7e-6)],
+            "PWREN or local bypass")
+    e, p, lim = app["engineering"], part["parameters"], part["limits"]
+    require(set(e) == set("clock nominal_baud required_silicon factory_eeprom uart_power_export "
+                          "hardware_flow_control external_series_ohm vbus_screen_v emi_guide "
+                          "emi_locator assumptions".split())
+            and e["vbus_screen_v"] == [4.75, 5.25] and type(e["nominal_baud"]) is int,
+            "unregistered bridge operating conditions")
+    require(e["clock"] == "internal" and e["required_silicon"] == "C" and e["factory_eeprom"] is True
+            and e["hardware_flow_control"] is e["uart_power_export"] is False
+            and e["external_series_ohm"] == 0 and p["active_max_a"] is None
+            and p["normal_typ_a"] == .007 and p["suspend_typ_a"] == .000070
+            and p["descriptor_bus_ma"] == 90 and p["usb_full_speed_mbps"] == 12
+            and "baud_typ_a" not in p and "usb_pullup_typ_a" not in p
+            and lim["vregin_v"] == [3.3, 5.25] and lim["vio_v"] == [1.8, 5.25]
+            and lim["vdd_regulated_v"] == [3, 3.6] and lim["ambient_c"] == [-40, 85]
+            and lim["usb_suspend_a"] == [.00005, .0001] and lim["baud"] == [183, 3000000]
+            and lim["standard_io"] == dict(vio_test_v=3.3, voh_min_v=2.2, source_a=.001,
+                                            vol_max_v=.5, sink_a=.002, trip_v=[1, 1.5], hysteresis_v=[.02, .03]),
+            "unsupported mode or current bound")
+
+
+def bypass_pairs(profile):
+    if profile.get("topology") == "bus_ldo_io":
+        return [(x["pin"], c) for x in profile["bypass"] for c in x["c_f"]]
+    p = profile["bypass_per_supply"]
+    return list(itertools.product(p["pins"], p["c_f"]))
+
+
 def inspect_book(book, native=True):
     parts, interfaces = book["parts"], book["interfaces"]
     require(book["schema"] == "UsbParts/1" and book["units"] == "um", "schema")
@@ -111,9 +178,21 @@ def inspect_book(book, native=True):
         if native:
             preview(d)
         checks[name] = distances(d, distances_um)
-    sink = interfaces["usbc_sink"]
+    inspect_receptacles(parts, interfaces["usbc_sink"])
+    dual, vbus = interfaces["data_esd"], interfaces["vbus_esd"]
+    require(dual["io_pins"] == [1, 2] and dual["ground_pin"] == 3
+            and vbus["io_pin"] == 1 and vbus["ground_pin"] == 2,
+            "TVS pin declarations")
+    adapters = [d["mpn"] for k, d in interfaces.items() if k.startswith("usb_uart")]
+    require(len(adapters) == len(set(adapters)), "duplicate bridge profile")
+    return _check_bridge_and_passives(parts, interfaces, checks)
+
+
+def inspect_receptacles(parts, sink):
     require(
-        sink["cc_pins"] == [4, 10] and sink["cc_rd_ohm"] == 5100 and sink["separate"],
+        sink["cc_pins"] == [4, 10] and sink["cc_rd_ohm"] == 5100 and sink["separate"]
+        and sink["vbus_pins"] == [2, 11] and sink["ground_pins"] == [1, 12, 13, 14, 15, 16]
+        and sink["dp_pins"] == [6, 8] and sink["dm_pins"] == [5, 7] and sink["open_pins"] == [3, 9],
         "sink role",
     )
     for pn in [sink["mpn"], *sink["alternatives"]]:
@@ -140,6 +219,31 @@ def inspect_book(book, native=True):
             )
             w, offset, x, anchors = 350, 6100, 4925, [(2100, 1700), (6100, 1300)]
             shell_w = 1750
+        elif pn == "USB4216-03-A":
+            # USB4216 A2, sheet 1 (component side). Reconstruct dimension chains.
+            lim = d["limits"]
+            require(
+                sink.get("project_window") == "top-smt/1"
+                and d["npth_um"] == [[-3000, 5400, 650], [3000, 5400, 650]]
+                and d["parameters"]["locating_posts"] == 2
+                and "pcb_thickness_um" not in d["parameters"]
+                and d["body_um"] == [11140 + 200, 6500 + 250]
+                and d["height_um"] == 3160 + 250
+                and d["origin"] == "pcb_edge_center" and not d.get("pth_um")
+                and d["pins"][12:] == ["SH1", "SH2", "SH3", "SH4"]
+                and d["roles"] == parts[sink["mpn"]]["roles"]
+                and d["mask_clearance_um"] == 50
+                and d["source"] == "https://gct.co/files/drawings/usb4216.pdf"
+                and d["source_sha256"] == "af4ebb92b1027c31a55977f4a2b5fa0bdecbb633a31e294a52691f1c7fcff96f"
+                and d["rating_source"] == "https://gct.co/files/specs/usb4216-spec.pdf"
+                and d["rating_sha256"] == "245ebe1a8697528f5ec9e27d5c78af9af10d6fe40140c5d0a294528784c35526"
+                and lim["vbus_collective_a"] == lim["connector_rated_a"] == 5
+                and lim["connector_voltage_v"] == 48 and lim["ambient_c"] == [-25, 85],
+                "USB4216 drawing and group ratings",
+            )
+            w, offset, x = 300, 2100 + 4000, 10190 // 2
+            anchors = [(2100, 1500), (2100 + 3925, 1250)]
+            shell_w = 1550
         else:
             raise ValueError("unreviewed connector")
         require(len(d["pads_um"]) == 16, "connector site count")
@@ -154,6 +258,9 @@ def inspect_book(book, native=True):
             == [[dx, y, shell_w, h] for y, h in anchors for dx in (-x, x)],
             "shell",
         )
+
+
+def _check_bridge_and_passives(parts, interfaces, checks):
     profiles = [
         (
             "usb_uart",
@@ -244,6 +351,12 @@ def inspect_book(book, native=True):
         masks = [[x, y, w + 120, h + 120] for x, y, w, h in cp["pads_um"]]
         web = min(contact_gap(a, b) for a, b in itertools.combinations(masks, 2))
         checks[name].update(mask_web_um=web, ML23_80um="PASS" if web >= 80 else "FAIL")
+    for key, app in interfaces.items():
+        if key.startswith("usb_uart") and "topology" in app:
+            require(key not in ("usb_uart", "usb_uart_28"), "legacy profile changed")
+            bus_io(app, parts[app["mpn"]])
+            if "data_protection" in app:
+                shunt_profile(parts, interfaces, app)
     hdr = parts[interfaces["uart_header"]["mpn"]]
     require(
         hdr["pads_um"]
@@ -391,6 +504,52 @@ def connected(q, book):
     return pins
 
 
+def shunt_profile(parts, apps, profile):
+    """Bind FT full-speed operation, the per-line clamp and the 12 Mbit/s guide."""
+    key = profile.get("data_protection")
+    require(profile.get("topology") == "bus_ldo_io" and key == "data_esd_single"
+            and key in apps, "unsupported USB data protection")
+    single, vbus = apps[key], apps["vbus_esd"]
+    pins = dict(mpn="TPD1E10B06DYAR", io_pin=1, ground_pin=2)
+    require(all(type(d.get(k)) is type(v) and d[k] == v for d in (single,vbus) for k,v in pins.items()),
+            "single-channel shunt terminals")
+    card = parts[single["mpn"]]
+    params = card["parameters"]
+    rate = parts[profile["mpn"]]["parameters"]["usb_full_speed_mbps"]
+    require(card["package"] == "DYA0002A" and card["roles"] == ["passive","passive"]
+            and card["limits"]["input_v"] == [-5.5,5.5] and card["limits"].get("line_max_pf") is None
+            and card["source"] == single.get("source") == "https://www.ti.com/lit/ds/symlink/tpd1e10b06.pdf"
+            and "SLLSEB1G" in single.get("locator","")
+            and single.get("engineering_basis") ==
+            "https://www.ftdichip.com/Documents/AppNotes/AN_146_USB_Hardware_Design_Guidelines_for_FTDI_ICs.pdf#page=6"
+            and profile["engineering"].get("emi_guide") ==
+            "https://ftdichip.com/Support/Documents/AppNotes/AN_146_USB_Hardware_Design_Guidelines_for_FTDI_ICs.pdf",
+            "unverified split TVS")
+    require(single.get("guide_source") == "https://www.ti.com/lit/an/slvaf82b/slvaf82b.pdf#page=3"
+            and "SLVAF82B section 2" in single.get("guide_locator","")
+            and rate == single.get("guide_mbps") == 12 and single.get("full_speed_guide_pf") == 20
+            and params.get("capacitance_test_v") == 2.5 and params.get("capacitance_test_hz") == 1000000
+            and params.get("line_typ_pf") == 12 and params["line_typ_pf"] < single["full_speed_guide_pf"]
+            and params.get("line_max_pf") is None,
+            "USB full-speed TVS guide or typical capacitance")
+    return dict(profile=key, data_channels=2, rate_mbps=rate, line_typ_pf=params["line_typ_pf"],
+                test_v=params["capacitance_test_v"], test_hz=params["capacitance_test_hz"],
+                full_speed_guide_pf_exclusive=single["full_speed_guide_pf"], guide_source=single["guide_source"],
+                engineering_basis=single["engineering_basis"], line_max_pf=None, status="UNKNOWN",
+                system_immunity=None, loaded_signal_verified=False,
+                scope="Typical TVS capacitance per line. No loaded signal or system ESD guarantee.")
+
+
+def tvs_pins(names):
+    """Signal shunts in DP, DM order, then every distinct clamp return including VBUS."""
+    data, supply = names["data_esd"], names["vbus_esd"]
+    if "data_esd_dm" in names:
+        dm = names["data_esd_dm"]
+        require(len({data,dm,supply}) == 3, "reused single-channel shunt")
+        return (data+".1", dm+".1"), (data+".2", dm+".2", supply+".2")
+    return (data+".1", data+".2"), (data+".3", supply+".2")
+
+
 def wiring(q, book):
     pins = connected(q, book)
     bom, parts, apps = q["bom"], book["parts"], book["interfaces"]
@@ -408,21 +567,33 @@ def wiring(q, book):
     def tie(r, nums, net):
         require(all(wire(r, i) == net for i in nums), f"{r} terminals {nums}")
 
-    selected = [
-        k for k in ("usb_uart", "usb_uart_28") if apps[k]["mpn"] in bom.values()
-    ]
+    selected = [k for k, app in apps.items() if k.startswith("usb_uart")
+                and app["mpn"] in bom.values()]
     require(len(selected) == 1, "unique package contract")
     profile = apps[selected[0]]
-    u, j, h, e, v = map(
-        ref, (selected[0], "usbc_sink", "uart_header", "data_esd", "vbus_esd")
-    )
+    regulated = profile.get("topology") == "bus_ldo_io"
+    if regulated:
+        bus_io(profile, parts[profile["mpn"]])
+    else:
+        require(selected[0] in ("usb_uart", "usb_uart_28") and "topology" not in profile,
+                "unknown bridge profile")
+    u, j, h = map(ref, (selected[0], "usbc_sink", "uart_header"))
     gnd, bus, cc1, cc2, dm, dp = (wire(j, n) for n in (1, 2, 4, 10, 5, 6))
-    vdd, sense, rst, rx, tx = (
+    vdd, rst, rx, tx = (
         wire(u, profile[k])
-        for k in ("vdd_pin", "sense_pin", "reset_pin", "rxd_pin", "txd_pin")
+        for k in ("vdd_pin", "reset_pin", "rxd_pin", "txd_pin")
     )
     controls = [wire(u, n) for n in profile["active_low_inputs"]]
-    roles = [gnd, bus, cc1, cc2, dm, dp, vdd, sense, rst, rx, tx, *controls]
+    roles = [gnd, bus, cc1, cc2, dm, dp, vdd, rx, tx, *controls]
+    if regulated:
+        tie(u, profile["analog_ground_pins"] + profile["tie_ground_pins"], gnd)
+        tie(u, [profile["reset_pin"]] + profile["internal_pullup_inputs"] + profile["internal_clock_open"], None)
+        for bias in profile["bias"]:
+            require(wire(u, bias["pin"]) == bias["net"], "auxiliary output")
+            roles.append(bias["net"])
+    else:
+        sense = wire(u, profile["sense_pin"])
+        roles.extend([sense, rst])
     require(
         None not in roles and len(set(roles)) == len(roles),
         "short or open functional net",
@@ -449,9 +620,21 @@ def wiring(q, book):
         ),
     ]:
         tie(u, indices, target)
-    tie(e, [1], dp)
-    tie(e, [2], dm)
-    tie(e, [3], gnd)
+    extra = {}
+    if "data_protection" in profile:
+        single = apps[shunt_profile(parts, apps, profile)["profile"]]
+        # A unique MPN lookup would lose or duplicate two of the three shunts.
+        matches = [(wire(r,1), wire(r,2), r) for r,m in bom.items() if m == single["mpn"]]
+        require(len(matches) == 3 and {(net,ret) for net,ret,_ in matches} ==
+                {(dp,gnd),(dm,gnd),(bus,gnd)}, "single-channel shunt coverage")
+        by_net = {net:r for net,_,r in matches}
+        e, v = by_net[dp], by_net[bus]
+        extra["data_esd_dm"] = by_net[dm]
+    else:
+        e, v = map(ref, ("data_esd", "vbus_esd"))
+        tie(e, [1], dp)
+        tie(e, [2], dm)
+        tie(e, [3], gnd)
     tie(v, [1], bus)
     tie(v, [2], gnd)
     require([wire(h, n) for n in (1, 2, 3)] == [gnd, tx, rx], "UART pin order")
@@ -461,7 +644,7 @@ def wiring(q, book):
 
     actual = Counter()
     for r, name in bom.items():
-        if r in [u, j, h, e, v]:
+        if r in [u, j, h, e, v, *extra.values()]:
             continue
         p = parts[name]
         key = next((k for k in ("c_f", "r_ohm") if k in p["parameters"]), None)
@@ -477,20 +660,16 @@ def wiring(q, book):
                 "dc rating",
             )
         actual[passive(key, value, a, b)] += 1
-    resistors = [
-        (5100, cc1, gnd),
-        (5100, cc2, gnd),
-        (22100, bus, sense),
-        (47500, sense, gnd),
-        (1000, vdd, rst),
-    ]
+    resistors = [(5100, cc1, gnd), (5100, cc2, gnd)]
+    if regulated:
+        resistors.extend((x["r_ohm"], vdd, wire(u, x["pin"])) for x in profile["bias"])
+    else:
+        resistors.extend([(22100, bus, sense), (47500, sense, gnd), (1000, vdd, rst)])
     expected = Counter(passive("r_ohm", *t) for t in resistors)
     for control in controls:
         expected[passive("r_ohm", 47500, control, vdd)] += 1
-    for supply in profile["bypass_per_supply"]["pins"]:
-        power = wire(u, supply)
-        for value in (4.7e-6, 1e-7):
-            expected[passive("c_f", value, power, gnd)] += 1
+    for supply, value in bypass_pairs(profile):
+        expected[passive("c_f", value, wire(u, supply), gnd)] += 1
     require(
         actual == expected,
         f"passive contract missing={expected - actual} extra={actual - expected}",
@@ -507,6 +686,7 @@ def wiring(q, book):
         dm=dm,
         dp=dp,
         vdd=vdd,
+        **extra,
     )
 
 
@@ -653,15 +833,40 @@ def deck_check(q, book):
                 axis = 1 if angle in (0, 180) else 0
                 target = 0 if angle in (0, 270) else b["size"][axis]
                 require(edge[axis] == target, ref + " edge datum")
-                for x, y, diameter in d["npth_um"]:
+                if p["mpn"] == "USB4216-03-A":
                     require(
-                        [world(x, y), diameter] in b.get("npth", []),
-                        ref + " missing alignment hole",
+                        p["bottom"] is False and shift == (0, 0) and b["npth"] == []
+                        and b.get("mounts") == [[ref, [x, y], dia] for x, y, dia in d["npth_um"]]
+                        and pkg["body_offset"] == [0, d["body_um"][1] // 2]
+                        and pkg["kind"] == d["package"] and pkg["source"]["ref"] == d["source"]
+                        and mask_gaps[ref] >= 100 and peg_gap >= 250
+                        and all(l["mask"] == [k + 100 for k in l["size"]]
+                                and l["paste"] == l["size"] and not l.get("paste_offsets")
+                                and not any(l.get(k) for k in ("pth_um", "vip_um", "smd", "chamfer_um",
+                                                               "extra_copper_um", "paste_windows_um"))
+                                for l in pkg["lands"].values()),
+                        ref + " owner-relative alignment, land or mask",
                     )
-        if ref == contract["bridge"]:
+                else:
+                    for x, y, diameter in d["npth_um"]:
+                        require(
+                            [world(x, y), diameter] in b.get("npth", []),
+                            ref + " missing alignment hole",
+                        )
+        if ref == contract["bridge"] and "ep" in d:
             envelopes.append(
                 dict(ref=ref, model=d["ep"]["model"], corner_um=d["ep"]["chamfer_um"])
             )
+        elif ref == contract["bridge"]:
+            require(book["interfaces"][contract["interface"]].get("topology") == "bus_ldo_io"
+                    and not p["bottom"] and shift == (0, 0) and len(pkg["lands"]) == len(ids)
+                    and all(tag == group and (role == "nc") == (d["roles"][int(tag)-1] == "nc")
+                            for tag, _, role, _, group in pkg["sites"])
+                    and all(land["rect"] is True and land["paste"] == land["size"]
+                            and land["mask"] == [n + 2*d["mask_clearance_um"] for n in land["size"]]
+                            and not any(land.get(k) for k in ("vip_um", "pth_um", "chamfer_um", "smd",
+                                                            "extra_copper_um", "paste_windows_um", "paste_offsets"))
+                            for land in pkg["lands"].values()), "unexpected bridge land or terminal")
     pairs = [
         p
         for p in b.get("coupled", [])
@@ -724,7 +929,7 @@ def wiring_negatives(q, book):
     swapped("nc_grounded", b, 10, profile["ground_pins"][-1])
     swapped("uart_direction", h, 2, 3)
     swapped("connector_polarity", r, 1, 2)
-    swapped("esd_ground", c["data_esd"], 1, 3)
+    swapped("esd_ground", c["data_esd"], 1, 2 if "data_esd_dm" in c else 3)
     v = deepcopy(q)
     v["nc"].pop()
     failures["missing_terminal"] = rejects(lambda: wiring(v, book))
@@ -736,15 +941,17 @@ def wiring_negatives(q, book):
     v["nets"][cc[0]].extend(v["nets"].pop(cc[1]))
     failures["short_cc"] = rejects(lambda: wiring(v, book))
     v = deepcopy(q)
+    regulated = profile.get("topology") == "bus_ldo_io"
+    value = profile["bias"][0]["r_ohm"] if regulated else profile["divider_upper_ohm"]
     selected = next(
         k
         for k, mpn in v["bom"].items()
-        if book["parts"][mpn]["parameters"].get("r_ohm") == 22100
+        if book["parts"][mpn]["parameters"].get("r_ohm") == value
     )
     v["bom"][selected] = next(
         mpn for mpn, d in book["parts"].items() if d["parameters"].get("r_ohm") == 47500
     )
-    failures["wrong_divider"] = rejects(lambda: wiring(v, book))
+    failures["wrong_bias" if regulated else "wrong_divider"] = rejects(lambda: wiring(v, book))
     v = deepcopy(q)
     part = next(p for p in v["board"]["parts"] if p["id"] == b)
     part["package"]["sites"][0][3][0] += 1
@@ -755,7 +962,7 @@ def wiring_negatives(q, book):
     failures["binding"] = rejects(lambda: deck_check(v, book))
     v = deepcopy(q)
     part = next(p for p in v["board"]["parts"] if p["id"] == b)
-    part["package"]["sites"][5][2] = "input"
+    part["package"]["sites"][profile["vdd_pin"] - 1][2] = "input"
     failures["regulator_role"] = rejects(lambda: deck_check(v, book))
     v = deepcopy(q)
     v["bom"][b] = book["interfaces"][
@@ -767,10 +974,13 @@ def wiring_negatives(q, book):
     failures["absent_pair"] = rejects(lambda: deck_check(v, book))
     v = deepcopy(q)
     part = next(p for p in v["board"]["parts"] if p["id"] == b)
-    ep = next(
-        s for s in part["package"]["sites"] if s[0] == str(profile["ground_pins"][-1])
-    )
-    part["package"]["lands"][ep[-1]]["paste_offsets"] = []
+    card = book["parts"][part["mpn"]]
+    pin = profile["vdd_pin"] if regulated else card["ep"]["pin"]
+    land = next(site[-1] for site in part["package"]["sites"] if site[0] == str(pin))
+    if regulated:
+        part["package"]["lands"][land]["paste"] = [0, 0]
+    else:
+        part["package"]["lands"][land]["paste_offsets"] = []
     failures["removed_stencil"] = rejects(lambda: deck_check(v, book))
     return failures
 

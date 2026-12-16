@@ -69,6 +69,8 @@ def rejection_plan(files, usage, *, family=None, generation=None):
         if family == "ether_controller":
             plan["stale_recheck_link"] = "stale recheck copper"
             plan["reply_link"] = "stale controller link summary"
+        if family == "usb_uart":
+            plan["lost_usb_power"] = "lost USB rail replay"
     return plan
 
 
@@ -155,12 +157,14 @@ def reopen_plan(pkg, idx):
             result=(dict(ok=True, board=d["board"], result=d, schematic=s), True),
             status=(dict(d, ok=True, holds=[]), True),
         )
-        if idx.get("engine") == "ether_controller":
+        if idx.get("engine") in ("ether_controller", "usb_uart"):
             # Nested reopen requests must supply the original differential
             # contract, fixture and explicitly declared access obligations.
             for wrapper in ("solution", "result"):
                 obj, _ = cases[wrapper]
-                obj.update({k: d[k] for k in ("link", "fixture", "required_access")})
+                obj.update(link=d["link"], fixture=d["fixture"])
+                if idx.get("engine") == "ether_controller" or "required_access" in d:
+                    obj["required_access"] = d["required_access"]
     elif "physical" in d:
         cases["failed_screen"] = (
             dict(d, physical=dict(d["physical"], all_screens_met=False)),
@@ -220,13 +224,22 @@ def reopen_controls(pkg, exe):
 
 def factory_controls(pkg, maker):
     # The mixed-hole audit already replayed these artwork and probe mutations.
-    if read(pkg / "receipt.json").get("engine") == "usb_uart":
+    if (read(pkg / "receipt.json").get("engine") == "usb_uart"
+        and read(pkg / "source.json")["electrical"].get("topology") != "bus_ldo_io"):
         controls = {k: maker[k] for k in ("vip_controls", "film_controls", "dft_controls", "assembly_controls")}
         controls["finish"] = maker["finish"]["rejections"]
         need(all(controls.values()), "missing mixed artwork challenges")
         return controls
     from test_general_fab_061 import run as challenge
     return challenge(pkg, Path("."), maker)["additional_controls"]
+
+
+def heat_controls(pkg, idx):
+    """Keep heat-only failures reproducible even when structural review succeeds."""
+    if idx.get("engine") == "usb_uart" and idx["power"]["ok"] is False:
+        from test_usb_heat import exercise
+        return dict(usb_heat=exercise(pkg, Path(".")))
+    return {}
 
 
 def verify_controls(directory, actual, facts, maker, usage, *, generation=None):
@@ -249,6 +262,7 @@ def verify_controls(directory, actual, facts, maker, usage, *, generation=None):
             cases={tag: row for tag, _, row in reopen_plan(pkg, idx)},
         ),
         factory=factory_controls(pkg, maker),
+        **heat_controls(pkg, idx),
     )
     if electrical_model(idx) == "buck_layout":
         import reopen_power
@@ -265,7 +279,9 @@ def controls(directory, *, scratch=None, generation=None):
     index = sha(directory / "contract.json")
     need(not contract.get("failure"), "missing peer package")
     usage = read(directory / "cold/initial/cost.json")
-    family = electrical_model(read(directory / "cold/initial/package/receipt.json"))
+    stage_pkg = directory / "cold/initial/package"
+    receipt = read(stage_pkg / "receipt.json")
+    family = electrical_model(receipt)
     plan = rejection_plan(contract["files"], usage, family=family, generation=generation)
     rejected = {}
 
@@ -412,6 +428,10 @@ def controls(directory, *, scratch=None, generation=None):
                 stale = read(work / "recheck.json")
                 stale["binding"]["link_sha256"] = "0" * 64
                 changed("stale_recheck_link", "recheck", stale)
+            if "lost_usb_power" in plan:
+                stale = read(work / "recheck.json")
+                stale.pop("power")
+                changed("lost_usb_power", "recheck", stale)
         if family in ("usb_uart", "precision", "buck_layout", "bga_controller", "phase_bridge", "ether_controller"):
             item = read(work / "electrical.json")
             if family == "usb_uart":
@@ -488,4 +508,5 @@ def controls(directory, *, scratch=None, generation=None):
         contract_sha256=index,
         rejected=rejected,
         explicit_conflict=FAIL,
+        **heat_controls(stage_pkg, receipt),
     )

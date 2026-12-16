@@ -106,8 +106,9 @@ def inventory(board, routes, lib):
         for i, v in enumerate(r.get("vias", [])):
             for layer in set((1, n)).intersection(range(v["first"], v["last"] + 1)):
                 yield net, layer, Point(v["at"]), v["land"] / 2, f"via{i}"
+        default = ws.get(net, board.get("rules", {}).get("width_um", {}).get(net, board["line"]))
         for i, (a, z, layer) in enumerate(r["lines"]):
-            w = ws.get(net, board["line"])
+            w = r.get("width_um", {}).get(str(i), default)
             yield net, layer, LineString((a, z)), w / 2, f"trace{i}"
 
 

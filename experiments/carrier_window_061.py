@@ -394,7 +394,41 @@ def phase_records(required, root, source):
     return cards
 
 
-def placed_controller(b, geometry, records, positions):
+def usb_records(d, root, source):
+    """Assembly::add uses numeric board sites even for shared contact groups."""
+    from usb_parts_032 import inspect_receptacles
+
+    path = Path(root) / "library/usb_parts/parts.json"
+    e = source["electrical"]
+    raw = path.read_bytes()
+    sha, book = rb.sha(raw), rb.read(raw)
+    b, bom = d["board"], d["schematic"]["bom"]
+    check(book["schema"] == "UsbParts/1" and book["units"] == "um"
+          and book["axes"] == "top_view_x_right_y_up"
+          and e["book_sha256"] == sha == path.with_suffix(".sha256").read_text().strip()
+          and e["topology"] == "bus_ldo_io"
+          and len(bom) == len(b["parts"]) and bom == {p["id"]:p["mpn"] for p in b["parts"]}
+          and not source.get("book_lands"), "E_USB_BOOK")
+    cards, sink = book["parts"], book["interfaces"]["usbc_sink"]
+    inspect_receptacles(cards, sink)
+    records, ports = {}, []
+    for mpn in set(bom.values()):
+        card = cards[mpn]
+        n = len(card["pads_um"])
+        check(n == len(set(card["pins"])) == len(card["pins"]) == len(card["roles"])
+              == len(card["functions"]) and n > 0 and not any(card.get(k) for k in
+              ("ep","composite","pth_um","overhang_um")), "E_SCOPE_USB_SMT", mpn)
+        if card["origin"] == "pcb_edge_center":
+            ports.extend(p for p in b["parts"] if p["mpn"] == mpn)
+        else:
+            check(not card.get("npth_um"), "E_SCOPE_USB_MOUNT", mpn)
+        records[mpn] = dict(card, pins=[str(i+1) for i in range(n)])
+    check(len(ports)==1 and ports[0]["mpn"] == e["connector"]
+          and e["connector"] in [sink["mpn"], *sink["alternatives"]], "E_USB_PORT")
+    return records, ports[0]
+
+
+def placed_controller(b, geometry, records, positions, *, flush=False):
     """Derive the local exclusions and independent mount file from placed part cards."""
     w, h = b["size"]
     edges, bodies, exclusions, mounts, drills = {}, {}, [], [], {}
@@ -419,12 +453,12 @@ def placed_controller(b, geometry, records, positions):
             mounts.append([ref, [x, y], diameter])
             drills[at] = diameter
         if card["origin"] == "pcb_edge_center":
-            over = card["overhang_um"]
+            over = 0 if flush else card["overhang_um"]
             side = {0:"top", 90:"right", 180:"bottom", 270:"left"}[p["rot"]]
             offset = [0, card["body_um"][1] // 2 - over]
             extra = over + pkg["court"] + pkg["tolerance"]
             params = card["parameters"]
-            check(pkg["body_offset"] == offset and pkg["overhang_um"] == over
+            check(pkg["body_offset"] == offset and pkg.get("overhang_um", 0 if flush else None) == over
                   and 0 <= over <= params.get("overhang_max_um", over) and extra <= 5000
                   and b["overhang"].get(ref) == [side, extra]
                   and [side, 0, p["rot"]] in b["rules"]["edge"][ref]
@@ -456,8 +490,11 @@ def package_data(d, geometry, root=".", source=None):
     required = set(d["schematic"]["bom"].values())
     power = None
     phase = (source or {}).get("mode") == "phase_bridge"
+    usb = (source or {}).get("mode") == "usb_uart"
     if phase:
         records = phase_records(required, root, source)
+    elif usb:
+        records, port = usb_records(d, root, source)
     elif (source or {}).get("mode") == "standalone_buck":
         records, power = power_records(required, root, source)
     else:
@@ -473,11 +510,15 @@ def package_data(d, geometry, root=".", source=None):
     check(all(type(p["bottom"]) is bool and (controller or not p["bottom"]) for p in partlist),
           "E_SCOPE_BOTTOM")
     extra, body_offsets, basic = {}, {}, records
+    if controller or usb:
+        logical = source if usb else source["schematic"]
+        check(all(d["schematic"][k] == logical[k] for k in ("bom","nets","nc"))
+              and (not usb or "schematic" not in source or source["schematic"] == d["schematic"]),
+              "E_MATERIAL_BIND")
+        basic, body_offsets, extra = placed_controller(d["board"], geometry, records, positions,
+                                                       flush=usb)
     if controller:
         from ether_origin import resolved
-        check(all(d["schematic"][k] == source["schematic"][k] for k in ("bom","nets","nc")),
-              "E_MATERIAL_BIND")
-        basic, body_offsets, extra = placed_controller(d["board"], geometry, records, positions)
         projected = resolved(d, root)["board"]["parts"]
         check({x["id"]:x["mpn"] for x in projected} == d["schematic"]["bom"]
               and len(positions) == len(projected), "E_PART_BIND")
@@ -562,6 +603,12 @@ def package_data(d, geometry, root=".", source=None):
         check(
             0 <= pkg["court"] <= 5000 and 0 <= pkg["tolerance"] <= 3000, "E_COURT", ref
         )
+        if usb:
+            # Assembly::add supplies these two reserves for every native stock
+            # part. Neither is a manufacturer tolerance or a post-fit guarantee.
+            check(type(pkg["court"]) is int and type(pkg["tolerance"]) is int
+                  and pkg["court"] >= 200 and pkg["tolerance"] >= 50,
+                  "E_USB_ENVELOPE", ref)
         spans[ref] = pkg["court"] + pkg["tolerance"]
         check(ref in body_offsets or not any(pkg.get("body_offset") or []), "E_SCOPE_BODY_OFFSET", ref)
         check(set(p["bind"]) <= {row[0] for row in pkg["sites"]}, "E_UNUSED_BIND", ref)
@@ -589,6 +636,15 @@ def package_data(d, geometry, root=".", source=None):
                 key,
             )
             land = pkg["lands"][land_id]
+            if usb:
+                j = int(pin) - 1
+                mode = card["roles"][j]
+                expected = ("nc" if mode == "nc" else "unused") if pin not in p["bind"] else (
+                    "source" if mode.startswith("source(") else
+                    {"ground":"source", "ground_in":"ground", "io":"signal", "power_in":"power"}.get(mode,mode))
+                check(role == expected and land_id == pin and xy + land["size"] == card["pads_um"][j]
+                      and land["rect"] is True and not any(land.get(k) for k in
+                      ("pth_um","vip_um","chamfer_um","extra_copper_um")), "E_USB_SITE", key)
             if controller:
                 lead = extra["mixed_leads"][ref]["holes_um"][key] if ref in extra["mixed_leads"] else None
                 check(land.get("pth_um") == lead and not land.get("chamfer_um")
@@ -718,7 +774,10 @@ def package_data(d, geometry, root=".", source=None):
         check(extra["fixed"] == geometry.get("fixed", {}) and
               {k for card in extra["mixed_leads"].values() for k in card["holes_um"]}
               == set(geometry.get("leads", {}).values()), "E_TERMINAL_DRILLS")
-    if power or phase or controller:
+    if usb:
+        from port_fit import locating_posts
+        extra["locators"] = locating_posts(d, port, records[port["mpn"]], source, root)
+    if power or phase or controller or usb:
         for item in partlist:
             space = records[item["mpn"]].get("route_keepout_um")
             if space:

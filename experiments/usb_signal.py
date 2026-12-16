@@ -8,6 +8,7 @@ from math import dist, floor, isclose, sqrt
 from pathlib import Path
 
 import usb_parts_032 as usb
+import usb_stock_signal as fixed
 import usb_review_046 as rv
 import usb_repair_046 as rr
 from peer_origin_061 import inventory, partition
@@ -91,6 +92,13 @@ def binding(pkg, root):
         for land in p["package"]["lands"].values()
     ):
         expected["launch"]["ep_corners"] = True
+    path = root / rv.BOOK
+    book = read(path)
+    sha = sha256(path.read_bytes()).hexdigest()
+    lib = read(root / rv.PROCESS)
+    stock = fixed.binding(d, src, book, root, sha, lib[b["process"]], base)
+    if stock:
+        expected["launch"]["via_pitch_um"] = stock["via_pitch_um"]
     pub = read(root / rv.PUBLIC)
     brief = read(pkg / "request.json")
     check(
@@ -137,9 +145,6 @@ def binding(pkg, root):
             ],
             "foil mismatch",
         )
-    path = root / rv.BOOK
-    sha = sha256(path.read_bytes()).hexdigest()
-    book = read(path)
     check(
         path.with_suffix(".sha256").read_text().strip() == sha
         and book["schema"] == "UsbParts/1",
@@ -166,7 +171,9 @@ def binding(pkg, root):
         book_sha256=sha,
     )
     x["process_sha256"] = sha256((root / rv.PROCESS).read_bytes()).hexdigest()
-    return d, src, spec, book, read(root / rv.PROCESS), x, c
+    if stock:
+        x["fixed_stock"] = stock
+    return d, src, spec, book, lib, x, c
 
 
 def ep_cut(b, ref, book, launch):
@@ -437,6 +444,7 @@ def integrate(raw, view, b, link, pair, table, measure, jobs):
 
 
 def trace(d, src, spec, book, lib):
+    from reference_bridge import width_policy
     b = d["board"]
     q = rv.project(d | d["schematic"])
     deck = usb.deck_check(q, book)
@@ -460,7 +468,10 @@ def trace(d, src, spec, book, lib):
         and pair["via_pitch_um"] == spec["launch"]["via_pitch_um"]
         and pair["fold_reserve_um"] == spec["launch"]["fold_reserve_um"]
         and not b["rules"].get("pair_width_um")
-        and not any(x.get("width_um") for x in routes.values())
+        and (not any(x.get("width_um") for x in routes.values())
+             or (src["electrical"].get("topology") == fixed.TOPOLOGY
+                 and src.get("ground_bridge",{}).get("changed") is True
+                 and width_policy(b,q["routes"])))
         and src["board"]["parts"] == b["parts"]
         and src["board"]["coupled"] == b["coupled"]
         and all(source[k] == routes[k] for k in nets),
@@ -477,6 +488,9 @@ def trace(d, src, spec, book, lib):
     connectors = book["interfaces"]["usbc_sink"]
     contacts = book["parts"][q["bom"][names["connector"]]]["pins"]
     c = rv.copper(q, book, deck)
+    fixed_stock = src["electrical"].get("topology") == fixed.TOPOLOGY
+    if fixed_stock:
+        c["reference_apertures"] = fixed.planes(q, policy, c["data_plane_projection"])
     c["fold_reference"] = rv.local_ground(q, deck, policy)
     ref = c["fold_reference"]
     check(
@@ -542,10 +556,26 @@ def trace(d, src, spec, book, lib):
             ),
             "mixed timing copper",
         )
+        if fixed_stock:
+            side = fixed.side(b, routes, pair, pins, view, policy)
+            for row in rows:
+                fixed.audit_side(row["link"]["pairs"][0], side, b["ground"])
+            view["mesh_check"] = fixed.mesh(link, selected, rows)
         view["native_timing"] = [
             integrate(row, view, b, link, pair, table, measure, list(jobs.values()))
             for row in rows
         ]
+    if fixed_stock:
+        check(
+            isclose(
+                src["usb_repair"]["selected"]["min_margin_ohm"],
+                min(
+                    v["mesh_check"]["margin_after_delta_ohm"] for v in c["orientations"]
+                ),
+                abs_tol=1e-10,
+            ),
+            "USB selected impedance margin",
+        )
     return dict(
         copper=c,
         **({"ep_cut": cut} if cut else {}),
@@ -665,7 +695,11 @@ def lineage(src, d, access, policy):
     b = src["board"]
     r = src["result"]
     log = src.get("outer_fill")
-    pre = r.get("before_fill", r["routes"])
+    from reference_bridge import replay as bridge_replay
+    bridge = bridge_replay(src,d,access,policy)
+    changed = bridge and bridge["changed"]
+    stage = src["before_surface"] if changed else r
+    pre = r.get("before_fill", stage["routes"])
     source_sha = digest(r["routes"])
     check(
         src["key"] == r["key"]
@@ -690,11 +724,16 @@ def lineage(src, d, access, policy):
             after_sha256=source_sha,
         )
     )
-    gaps = surface_history(dict(d, surface=expected, dft=access))
+    if changed:
+        b = stage["board"]
+        gaps = surface_history(dict(stage, surface=expected, dft={"added":[]}))
+    else:
+        gaps = surface_history(dict(d, surface=expected, dft=access))
+    after = digest(stage["routes"])
     check(
-        gaps["after"] == source_sha
+        gaps["after"] == after
         and gaps["before"] == digest(pre)
-        and ("before_fill" in r) == (gaps["before"] != source_sha),
+        and ("before_fill" in r) == (gaps["before"] != after),
         "fill lineage",
     )
     if log is not None:
@@ -742,7 +781,7 @@ def lineage(src, d, access, policy):
                 fill_slot(b, pins, replay[name], action)
             replay[name]["lines"].extend(extra)
             last[key] = action["after"]
-        check(list(replay.values()) == r["routes"], "fill changed original")
+        check(list(replay.values()) == stage["routes"], "fill changed original")
     proof = dict(
         source_revision=r["revision"],
         source_routes_sha256=source_sha,
@@ -751,13 +790,25 @@ def lineage(src, d, access, policy):
         ),
         probes=len(access["added"]),
     )
-    if src.get("cooling", {}).get("profile", {}).get("antipad_reserve"):
-        plane = src["cooling"]["plane"]
+    if bridge:
+        proof["ground_bridge"] = bridge
+    stock = src["electrical"].get("topology") == fixed.TOPOLOGY
+    if "local_cleanup" in src or "before_local" in r:
+        import outer_local
+
+        check(stock and log is not None and "local_cleanup" in src, "unexpected local cleanup")
+        initial = r.get("before_local", pre)
+        proof["local_cleanup"] = outer_local.audit(b, src["local_cleanup"], initial, pre, locked)
+        check(("before_local" in r) == (initial != pre), "local cleanup prefix")
+        pre = initial
+    if stock or src.get("cooling", {}).get("profile", {}).get("antipad_reserve"):
+        plane = src.get("plane") if stock else src["cooling"]["plane"]
+        check(plane and (not stock or "cooling" not in src), "plane evidence missing")
         original = deepcopy(pre)
         before = foreign(original, b)
         after = foreign(d["routes"], b)
         check(
-            plane["revision"] == digest([r["key"], pre])
+            plane["revision"] == digest([stage["key"], pre])
             and plane["etch_um"] == policy["etch"]
             and plane["gap_um"] == b["gap"]
             and before == after
@@ -768,6 +819,13 @@ def lineage(src, d, access, policy):
             h = before[(e["net"], *e["at"])]
             check(
                 h["anti"] == e["to"] > e["from"]
+                and (
+                    not stock
+                    or (
+                        e["from"] == fixed.anti(b, policy, foreign=False)
+                        and e["to"] == fixed.anti(b, policy, foreign=True)
+                    )
+                )
                 and e["before_um"] < 0 <= e["after_um"]
                 and all(
                     (e[k] - h["land"]) / 2 - 2 * plane["etch_um"] - plane["gap_um"]
@@ -778,7 +836,7 @@ def lineage(src, d, access, policy):
             )
             h["anti"] = e["from"]
         check(
-            digest([r["key"], original]) == plane["before_revision"], "nominal revision"
+            digest([stage["key"], original]) == plane["before_revision"], "nominal revision"
         )
         proof["antipads"] = dict(
             n=len(before), before=plane["before_revision"], after=plane["revision"]
@@ -851,13 +909,21 @@ def controls(d, src, spec, book, lib, review):
         changed = deepcopy(src)
         changed["outer_fill"]["protected"].remove(d["board"]["coupled"][0]["nets"][0])
         bad("unprotect_data", lambda: lineage(changed, d, review, policy))
+    if "local_cleanup" in src:
+        changed = deepcopy(src)
+        changed["local_cleanup"]["tried"] += 1
+        bad("local_work", lambda: lineage(changed, d, review, policy))
+        if changed["local_cleanup"]["edits"]:
+            changed = deepcopy(src)
+            changed["local_cleanup"]["edits"][0]["delta_um"] += 1
+            bad("local_geometry", lambda: lineage(changed, d, review, policy))
     t = deepcopy(d)
     pair = t["board"]["coupled"][0]
     dp, dm = pair["nets"]
     n = t["schematic"]["nets"]
-    u = usb.wiring(d["schematic"], book)["data_esd"]
-    x = n[dp].index(u + ".1")
-    y = n[dm].index(u + ".2")
+    shunts, _ = usb.tvs_pins(usb.wiring(d["schematic"], book))
+    x = n[dp].index(shunts[0])
+    y = n[dm].index(shunts[1])
     n[dp][x], n[dm][y] = n[dm][y], n[dp][x]
     bad("swapped_tvs", lambda: trace(t, src, spec, book, lib))
     t = deepcopy(d)
@@ -888,6 +954,37 @@ def controls(d, src, spec, book, lib, review):
         else:
             full[k][0] += 1
         bad(label, lambda: trace(d, changed, spec, book, lib))
+    if src["electrical"].get("topology") == fixed.TOPOLOGY:
+        for label in ("missing_plane", "stale_plane_edits"):
+            changed = deepcopy(src)
+            if label == "missing_plane":
+                del changed["plane"]
+            else:
+                changed["plane"]["edits"].pop()
+            bad(label, lambda: lineage(changed, d, review, policy))
+        t, c = deepcopy((d, src))
+        for field in (t, c["result"]):
+            next(r for r in field["routes"] if r["net"] == dp)["vias"][0]["anti"] -= 2
+        bad("short_antipad", lambda: trace(t, c, spec, book, lib))
+        for name, key in [
+            ("stale_return", "transitions"),
+            ("stale_tap", "stubs"),
+            ("stale_plane", "corners"),
+        ]:
+            changed = deepcopy(src)
+            item = changed["usb_repair"]["screens"][1]["audit"]["link"]["pairs"][0]
+            if key == "transitions":
+                item[key][0]["return_um"][0] += 1
+            elif key == "stubs":
+                item[key][0][0]["tap_um"][1] += 1
+            else:
+                item[key][0]["full_trunk"]["references"].pop()
+            bad(name, lambda: trace(d, changed, spec, book, lib))
+        changed = deepcopy(src)
+        changed["usb_repair"]["screens"][0]["selected"]["mesh"][
+            "margin_after_delta_ohm"
+        ] += 1
+        bad("forged_margin", lambda: trace(d, changed, spec, book, lib))
     return rejected
 
 

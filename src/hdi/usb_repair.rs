@@ -80,14 +80,55 @@ fn verify(q: &Value, p: &ports::Ports, row: &mut Value) -> V {
 // Apply before adding DFT access. Both orientations, the plane clearance
 // audit, mesh checks, and all operating points must see the revised copper.
 fn fill_for_review(d: &mut Value) -> Res<()> {
-    let board = Board::compile(parse(&d["board"])?, &library()?)?;
+    let lib = library()?;
+    let mut board = Board::compile(parse(&d["board"])?, &lib)?;
     let mut runs: Vec<Run> = parse(&d["result"]["routes"])?;
+    if d["stock"].is_object() {
+        let local = carrier::seams::repair::trim_outer(&board, &mut runs, &Set::new())?;
+        require(
+            local["before_sha256"] == hash(&d["result"]["routes"].to_string()),
+            "local repair input mismatch",
+        )?;
+        if local["before_sha256"] != local["after_sha256"] {
+            let r = &mut d["result"];
+            r["before_local"] = r["routes"].take();
+            r["routes"] = json!(runs);
+        }
+        d["local_cleanup"] = local;
+    }
     let fill = carrier::fill::repair_unconstrained_outer(&board, &mut runs, &Set::new())?;
     require(
         fill["before_sha256"] == hash(&d["result"]["routes"].to_string()),
         "USB input routing mismatch",
     )?;
-    if fill["before_sha256"] != fill["after_sha256"] {
+    let appended = fill["before_sha256"] != fill["after_sha256"];
+    let mut spread = false;
+    if d["stock"].is_object() {
+        let corners = d["link"]["corners"]
+            .as_array()
+            .ok_or("E_USB missing corners")?;
+        let mut scale = 1.0f64;
+        for c in corners {
+            scale = scale.max(parse::<f64>(&c["dielectric_scale"])?);
+        }
+        let (after, trial, log) =
+            carrier::copper_bridge::balance_reference(&board, &runs, &lib, scale)?;
+        spread = log["changed"] == true;
+        if spread {
+            require(
+                log["before_sha256"] == fill["after_sha256"]
+                    && log["after_sha256"] == hash(&json!(trial).to_string()),
+                "bridge prefix",
+            )?;
+            d["before_surface"] = json!({"board":d["board"],"routes":runs,"key":board.key});
+            d["board"] = json!(after.d);
+            d["result"]["key"] = json!(after.key);
+            board = after;
+            runs = trial;
+        }
+        d["ground_bridge"] = log;
+    }
+    if spread || appended || d["result"].get("before_local").is_some() {
         let link = pair::link::audit(&board, &runs, d, &[])?;
         require(link["ok"] == true, "USB link after copper repair")?;
         let mut lengths = vec![0_i64; board.n()];
@@ -100,7 +141,9 @@ fn fill_for_review(d: &mut Value) -> Res<()> {
         r["coupled"] = json!(pair::review(&board, &runs)?);
         r["return_risk"] = json!(physics::risk(&board, &runs));
         r["physics"] = physics::report(&board, &runs);
-        r["before_fill"] = r["routes"].take();
+        if appended {
+            r["before_fill"] = r["routes"].take();
+        }
         r["routes"] = json!(runs);
         r["revision"] = json!(session::digest(r));
         r["length_um"] = json!(lengths.iter().sum::<i64>());
@@ -121,6 +164,13 @@ fn explore(d: &mut Value, p: &ports::Ports, original: &Value, row: &mut Value, o
     if opt.review_outer {
         fill_for_review(d)?;
         row["outer_fill"] = d["outer_fill"].clone();
+        if d["ground_bridge"]["changed"] == true {
+            row["before_surface_key"] = row["key"].clone();
+            row["key"] = d["result"]["key"].clone();
+        }
+        if let Some(log) = d.get("local_cleanup") {
+            row["local_cleanup"] = log.clone();
+        }
     }
     let mut req = request(d);
     req["op"] = json!("power_access");
@@ -135,10 +185,13 @@ fn explore(d: &mut Value, p: &ports::Ports, original: &Value, row: &mut Value, o
     let access = dft::run(&req, None)?;
     row["probe_status"] = access["status"].clone();
     require(access["ok"] == true, "power access failed")?;
+    if d["electrical"].get("receptacle").is_some() {
+        usb::check_assembly(&access["board"], &d["electrical"])?;
+    }
     let deck = Board::compile(parse(&access["board"])?, &library()?)?;
     let runs = parse::<Vec<Run>>(&access["routes"])?;
     require(deck.verify(&runs)?.is_empty(), "geometry after access")?;
-    if d["cooling"]["profile"]["antipad_reserve"] == true {
+    if d["stock"].is_object() || d["cooling"]["profile"]["antipad_reserve"] == true {
         usb::cooling::check_plane(&deck, &runs)?;
     }
     let reserve = ports::margin(&deck, &runs)?;
@@ -155,6 +208,53 @@ fn explore(d: &mut Value, p: &ports::Ports, original: &Value, row: &mut Value, o
     )?;
     Ok(json!({"access":access,"screens":screens}))
 }
+// Resolve the computed heat source to a stable wire representation before
+// solving. The compatibility parser may shift a decimal by one ULP. Keep
+// measured inputs, operating points, limits and all residual tests intact.
+fn persisted_watts(watts: f64) -> Res<f64> {
+    require(watts.is_finite() && watts > 0., "invalid feedback power")?;
+    let bits = watts.to_bits();
+    for delta in 0..=4 {
+        for b in [bits.saturating_add(delta), bits.saturating_sub(delta)] {
+            let w = f64::from_bits(b);
+            if w.is_finite()
+                && w > 0.
+                && serde_json::from_str::<f64>(&json!(w).to_string())
+                    .is_ok_and(|saved| saved.to_bits() == b)
+            {
+                return Ok(w);
+            }
+        }
+    }
+    Err("E_HDI unstable feedback power".into())
+}
+
+#[test]
+fn heat_feedback_survives_json_reopen() {
+    let power = 5.25_f64 * 90.0 * 0.001 - 0.0006338196266715834;
+    for center in [power, 1e-6, 0.01, 30.0, 1e3] {
+        for bits in (center.to_bits() - 64)..=(center.to_bits() + 64) {
+            let w = persisted_watts(f64::from_bits(bits)).unwrap();
+            let request = json!({"conditions":{"watts":{"U.1":w}}});
+            let wire = serde_json::to_vec(&request).unwrap();
+            let saved: Value = serde_json::from_slice(&wire).unwrap();
+            assert_eq!(
+                saved["conditions"]["watts"]["U.1"]
+                    .as_f64()
+                    .unwrap()
+                    .to_bits(),
+                w.to_bits()
+            );
+            assert_eq!(serde_json::to_vec(&saved).unwrap(), wire);
+            assert!(w.to_bits().abs_diff(bits) <= 4);
+            assert_eq!(persisted_watts(w).unwrap().to_bits(), w.to_bits());
+        }
+    }
+    for w in [0., -1., f64::NAN, f64::INFINITY] {
+        assert!(persisted_watts(w).is_err());
+    }
+}
+
 fn heat(p: &ports::Ports, request: &Value, chosen: &Value) -> V {
     assess(p, request, chosen, 500, 4, false)
 }
@@ -169,7 +269,11 @@ fn assess(
     let q = &chosen["source"];
     let e = &chosen["design"]["electrical"];
     let [lo, hi] = parse::<[f64; 2]>(&q["vbus_v"])?;
-    let nominal = parse::<f64>(&e["bridge_and_pullup_typ_ma"])?;
+    let nominal = parse::<f64>(if e["topology"] == "bus_ldo_io" {
+        &e["normal_typ_ma"]
+    } else {
+        &e["bridge_and_pullup_typ_ma"]
+    })?;
     let rated = parse::<f64>(&q["max_ma"])?;
     let mut cases = vec![];
     for (kind, v, i) in [
@@ -210,7 +314,7 @@ fn assess(
                         "conditions":c,"power_balance":feedback,"audit":audit}));
                 break;
             }
-            injected = power - loss;
+            injected = persisted_watts(power - loss)?;
         }
     }
     Ok(json!(cases))
@@ -275,7 +379,7 @@ fn search(input: &Value, review_outer: bool) -> V {
     let mut original = base.clone();
     original["detail"] = json!(true);
     let start = Instant::now();
-    let initial = usb::run(&original, None)?;
+    let initial = usb::generate(&original, None, review_outer)?;
     let base_us = start.elapsed().as_micros();
     let b = Board::compile(parse(&initial["board"])?, &library()?)?;
     let ports = ports::read(&b, &initial)?;
@@ -295,23 +399,41 @@ fn search(input: &Value, review_outer: bool) -> V {
             Err(e) => json!({"ok":false,"reason":e}),
         };
     }
-    let (plans, field_calls) = planning::proposals(&b, &ports, &base["link"], opt)?;
+    let fixed = review_outer && initial["stock"].is_object();
+    let reserve = if fixed && opt.fold_reserve_um.is_none() {
+        opt.min_trace_reserve_um.unwrap_or(6)
+    } else {
+        reserve
+    };
+    let (plans, field_calls) = if fixed {
+        planning::fixed(&b, &ports, &base["link"])?
+    } else {
+        planning::proposals(&b, &ports, &base["link"], opt)?
+    };
     let mut history = vec![];
     let mut winner = None;
     for plan in plans.iter().take(trials) {
         let mut source = plan.request(base, reserve);
-        if review_outer {
+        if fixed {
+            source["launch"]["via_pitch_um"] = json!(planning::drill_pitch(&b)?);
+        } else if review_outer {
             source["launch"]["ep_corners"] = json!(true);
         }
         let start = Instant::now();
-        let routed = usb::run(&source, None);
+        let routed = usb::generate(&source, None, review_outer);
         let mut row = json!({"line_um":plan.width,"pitch_um":plan.pitch,"outer_um":plan.outer,"fold_reserve_um":reserve,
         "screen_estimate_ohm":plan.estimate,"estimated_margin_ohm":plan.score,"route_us":start.elapsed().as_micros()});
+        if fixed {
+            row["via_pitch_um"] = source["launch"]["via_pitch_um"].clone();
+        }
         let t = Instant::now();
         let result = routed.and_then(|mut d| {
             row["trials"] = d["trials"].clone();
             row["open"] = d["result"]["open"].clone();
             row["failures"] = d["failures"].clone();
+            if fixed {
+                row["link_metrics"] = d["link_metrics"].clone();
+            }
             row["key"] = d["result"]["key"].clone();
             let mut candidate = explore(&mut d, &ports, &initial, &mut row, opt)?;
             candidate["source"] = source;
@@ -360,7 +482,9 @@ fn search(input: &Value, review_outer: bool) -> V {
         let last = history.last().unwrap();
         out["selected"] = json!({"line_um":last["line_um"],"pitch_um":last["pitch_um"],"outer_um":last["outer_um"],
        "fold_reserve_um":reserve,"min_margin_ohm":last["min_margin_ohm"],"trace_reserve_um":last["trace_reserve_um"]});
-        if opt.thermal_repair {
+        if fixed {
+            out["thermal"] = json!({"status":if out["ok"]==true{"not_needed"}else{"stock_limit"}});
+        } else if opt.thermal_repair {
             thermal::recover(&b, &ports, opt, &mut v, &mut out)?;
         }
         if req.detail {

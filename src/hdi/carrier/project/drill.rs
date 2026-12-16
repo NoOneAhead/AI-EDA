@@ -31,6 +31,18 @@ pub(in crate::hdi) fn plan(profile: &Value, edge_loss: i32) -> V {
     )
 }
 
+/// Nominal hole spacing plus this reserve covers two independent
+/// position errors and both oversize radii, including same-net vias.
+pub(in crate::hdi) fn pair_reserve(plan: &Value) -> Res<i32> {
+    let shift: i32 = parse(&plan["position_axis_um"])?;
+    let tool: i32 = parse(&plan["tool_plus_um"])?;
+    require(
+        (0..=500).contains(&shift) && (0..=500).contains(&tool),
+        "drill allowances",
+    )?;
+    Ok(tool + (2. * f64::from(shift) * 2f64.sqrt()).ceil() as i32)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -40,6 +52,7 @@ mod tests {
         for loss in [0, 15, 25] {
             let v = plan(&spec, loss).unwrap();
             let margin = v["margin_um"].as_f64().unwrap();
+            assert_eq!(pair_reserve(&v).unwrap(), 217);
             assert!((0.0..5.0).contains(&margin));
             assert!(v["before_margin_um"].as_f64().unwrap() < 0.);
         }

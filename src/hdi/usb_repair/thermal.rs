@@ -49,7 +49,7 @@ fn proposal(
     row["outer_um"] = json!(plan.outer);
     row["source"] = q.clone();
     let t = Instant::now();
-    let result = usb::run(&q, None);
+    let result = usb::generate(&q, None, opt.review_outer);
     row["route_us"] = json!(t.elapsed().as_micros());
     let mut d = result?;
     row["trials"] = d["trials"].clone();

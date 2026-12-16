@@ -442,6 +442,9 @@ impl Board {
         require(
             d.stack_allowed()
                 && matches!(d.rules.probe_opening(), 560 | 600)
+                && d.rules
+                    .drill_reserve_um
+                    .is_none_or(|v| (1..=5000).contains(&v))
                 && 2 * proc.buildup < n
                 && d.dielectric.len() == n - 1
                 && d.copper.iter().all(|&x| (9..=105).contains(&x))

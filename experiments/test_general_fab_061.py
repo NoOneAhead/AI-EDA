@@ -2,6 +2,7 @@
 
 from pathlib import Path
 from copy import deepcopy
+from math import ceil, sqrt
 import json
 import argparse
 import re
@@ -219,6 +220,24 @@ def run(pkg, root, data=None):
     actual["aggregate_on_open"] = rejected["l2"]["failures"][0]
     stats, objects = topology(d, files, root)
     model = g.window.package_data(d, objects, root, src)
+    if model.get("locators"):
+        for label, reason in (("unowned_post","E_MOUNT_TABLE"), ("unreported_post","E_MOUNT_TABLE"),
+                              ("post_overhang","E_EDGE_DATUM"), ("stale_post_hash","E_PORT_BIND"),
+                              ("receptacle_approval","E_PORT_BIND")):
+            suspect, geo, source = deepcopy(d), objects, deepcopy(src)
+            if label == "unowned_post":
+                suspect["board"]["mounts"][0][0] += "-other"
+            elif label == "unreported_post":
+                geo = dict(geo, mounts={})
+            elif label == "post_overhang":
+                owner = model["locators"]["ref"]
+                part = next(t for t in suspect["board"]["parts"] if t["id"] == owner)
+                part["package"]["overhang_um"] = 100
+            elif label == "stale_post_hash":
+                source["electrical"]["receptacle"]["assembly_sha256"] = "0" * 64
+            else:
+                source["electrical"]["receptacle"]["qualified"] = True
+            g.mutation(label, reason, lambda: g.window.package_data(suspect,geo,root,source), actual)
     if model.get("mixed_leads") and model.get("headers"):
         from test_port_fit import controls as port_controls
 
@@ -332,6 +351,81 @@ def run(pkg, root, data=None):
         g.mutation("stale_local_width", "E_COPPER_ART", lambda: topology(widened, files, root), actual)
     geometry = g.window.measure(d, model, objects, masks)
     spec = rb.read(files["process.json"])
+    if src.get("mode") == "usb_uart":
+        import usb_mixed as usb
+
+        pressure = g.window.PRESSURE
+        reserve = pressure["tool_plus_um"] + ceil(sqrt(8) * pressure["xy_each_um"])
+        altered = deepcopy(d)
+        rules = altered["board"]["rules"]
+        for label, value in (("missing",None), ("weaker",reserve-1), ("noninteger",float(reserve))):
+            if value is None:
+                rules.pop("drill_reserve_um",None)
+            else:
+                rules["drill_reserve_um"] = value
+            g.mutation(label+"_reserve", "E_DRILL_RESERVE",
+                       lambda: g.drill_reserve(altered,src,spec,geometry), actual)
+        rules["drill_reserve_um"] = reserve
+        gap = spec["policy"]["hole_gap"] + reserve
+        g.drill_reserve(altered,src,spec,dict(geometry,hole_gap_um=gap))
+        g.mutation("lost_reserve_gap", "E_DRILL_RESERVE_GAP",
+                   lambda: g.drill_reserve(altered,src,spec,dict(geometry,hole_gap_um=gap-1)), actual)
+        review = rb.read((pkg / "review.json").read_bytes())
+        p, _, _, mounts = usb.placed(d, files, spec)
+        verified = usb.stock_actions(d, src, receipt, review, p, spec)
+        check(canonical(verified) == canonical(data["probe_ledger"]), "E_DFT_REPLAY")
+        geo = dict(objects, fixed={})
+        if mounts:
+            actual.update(usb.mount_controls(d, files, geo))
+        usb.terminal_control(d, files, geo, actual)
+        actual.update(usb.contact_controls(d, src, receipt, review, p, spec, geo, data["drill_pressure"]))
+        forged = deepcopy(spec)
+        forged["drill_table"][0]["operation"] = "unplated"
+        trial = {**files, "process.json": rb.encode(forged)}
+        trial["manifest.json"] = rb.encode(rb.digests(trial))
+        g.mutation("operation", "E_SPAN",
+                   lambda: g.cam(d, trial, src, root, objects, package=pkg), actual)
+        bad = deepcopy(review)
+        offsets = bad["assembly"]["body_offsets"]
+        if offsets:
+            offsets[0]["pickup_verified"] = True
+        else:
+            offsets.append({"pickup_verified": True})
+        g.mutation("fake_pickup", "E_BODY_OFFSET", lambda: usb.body_offsets(d, bad), actual)
+        c = review["candidate"]
+        forged = dict(review, candidate=dict(c, checks=c["checks"] + 1))
+        g.mutation("probe_cost", "E_DFT_LEDGER",
+                   lambda: usb.stock_actions(d, src, receipt, forged, p, spec), actual)
+        old = deepcopy(src)
+        next(r for r in old["result"]["routes"] if r["lines"])["lines"].pop()
+        g.mutation("probe_rewrite", "E_DFT_EDIT TRACE_EDIT",
+                   lambda: usb.stock_actions(d, old, receipt, review, p, spec), actual)
+        bad = dict(src, schematic=dict(d["schematic"], bom={}))
+        g.mutation("dual_netlist", "E_MATERIAL_BIND",
+                   lambda: g.window.package_data(d, objects, root, bad), actual)
+        if src["electrical"].get("data_protection"):
+            from usb_parts_032 import tvs_pins, wiring
+
+            book = rb.reference(Path(root) / "library/usb_parts/parts.json")
+            clamps, _ = tvs_pins(wiring(d["schematic"], book))
+            for pin, field in zip(clamps, ("court", "tolerance"), strict=True):
+                ref = pin.rsplit(".", 1)[0]
+                trial = deepcopy(d)
+                part = next(v for v in trial["board"]["parts"] if v["id"] == ref)
+                part["package"][field] = 0
+                g.mutation("shunt_" + field, "E_USB_ENVELOPE",
+                           lambda: g.window.package_data(trial, objects, root, src), actual)
+            if "drawing" in data["checks"]["M10"]:
+                svg = (pkg / "assembly.svg").read_bytes()
+                for pin, fault, code in zip(clamps, ("polar", "rotation"),
+                                            ("E_LEGEND_ROLE", "E_LEGEND_MPN"), strict=True):
+                    idx = rb.read((pkg / "assembly.json").read_bytes())
+                    row = next(v for v in idx["parts"] if v["id"] == pin.rsplit(".", 1)[0])
+                    row[fault] = True if fault == "polar" else (row[fault] + 180) % 360
+                    g.mutation("shunt_" + fault, code, lambda: g.decode_legend(d, model, svg, idx), actual)
+        bad = dict(src, solution=dict(board=d["board"], routes=[]))
+        g.mutation("dual_copper", "E_SOURCE_DECK",
+                   lambda: usb.stock_deck(d, bad, identity), actual)
     if src.get("mode") == "standalone_buck":
         # Erase all self-reported targets for passive output rails together.
         # Physical terminal bindings must still require access to each output.
@@ -392,6 +486,7 @@ def run(pkg, root, data=None):
             x
             for x in attack["board"]["parts"]
             if x.get("package") and x["package"]["kind"] != "TSM-SV"
+            and (src.get("mode") != "usb_uart" or not any(x["package"].get("body_offset") or []))
         )
         land = part["package"]
         if label == "wrong_function":
@@ -498,7 +593,11 @@ def run(pkg, root, data=None):
         actual,
     )
     changed = deepcopy(src)
-    changed["solution"]["board"]["rules"]["near"][0][2] += 1
+    rules = (changed if src.get("mode") == "usb_uart" else changed["solution"])["board"]["rules"]
+    if rules.get("near"):
+        rules["near"][0][2] += 1
+    else:
+        rules["edge_um"] = rules.get("edge_um", 300) + 1
     structural = g.inspect(d, files, changed, identity, pkg, False, root)
     check(
         structural["geometry_drc"]["status"] == "FAIL"

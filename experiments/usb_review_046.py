@@ -70,13 +70,24 @@ def pin_xy(board):
 
 
 def profile(q, b, c):
-    check(b["interface"] == "usb_uart_28", "electrical profile requires QFN28")
-    check(q["bom"][b["connector"]] == "126-221-160018-H8G", "unsupported receptacle")
+    profile = c["interfaces"][b["interface"]]
+    bus_io = profile.get("topology") == "bus_ldo_io"
+    check(b["interface"] == "usb_uart_28" or bus_io, "unsupported bridge electrical profile")
+    jack = q["bom"][b["connector"]]
+    if jack == "USB4216-03-A":
+        check(c["interfaces"]["usbc_sink"].get("project_window") == "top-smt/1"
+              and jack in c["interfaces"]["usbc_sink"]["alternatives"], "unsupported receptacle")
+    else:
+        check(jack == "126-221-160018-H8G", "unsupported receptacle")
     app = c["interfaces"]
     ports = {
         name: q["bom"][b[name]]
         for name in ("connector", "bridge", "data_esd", "vbus_esd", "uart")
     }
+    if "data_esd_dm" in b:
+        check(bus_io and q["bom"][b["data_esd_dm"]] == ports["data_esd"] == ports["vbus_esd"],
+              "split TVS component identity")
+        ports["data_esd_dm"] = q["bom"][b["data_esd_dm"]]
     names = c["parts"][ports["connector"]]["pins"]
     check(
         len(names) == 16
@@ -98,9 +109,13 @@ def profile(q, b, c):
         "physical A/B contact map",
     )
     sources = {k: c["parts"][v]["source"] for k, v in ports.items()}
-    sources.update(
-        cc=app["usbc_sink"]["source"], divider=app[b["interface"]]["divider_source"]
-    )
+    sources["cc"] = app["usbc_sink"]["source"]
+    if bus_io:
+        check(ports["bridge"] == profile["mpn"], "bridge identity")
+        usb.bus_io(profile, c["parts"][ports["bridge"]])
+        sources["errata"] = c["parts"][ports["bridge"]]["errata_source"]
+    else:
+        sources["divider"] = profile["divider_source"]
     inputs = {}
     for ref, mpn in q["bom"].items():
         item = c["parts"][mpn]
@@ -111,7 +126,12 @@ def profile(q, b, c):
             )
             sources["resistor"] = item["source"]
             inputs[item["parameters"]["r_ohm"]] = item
-    return dict(inputs=inputs, ports=ports, sources=sources)
+    result = dict(inputs=inputs, ports=ports, sources=sources)
+    if bus_io:
+        result["interface"] = b["interface"]
+        if "data_esd_dm" in b:
+            result["data_protection"] = profile["data_protection"]
+    return result
 
 
 def electrical(book, components, request, common):
@@ -156,6 +176,46 @@ def electrical(book, components, request, common):
         )
         return a, b
 
+    if "interface" in components:
+        app = book["interfaces"][components["interface"]]
+        usb.bus_io(app, cp)
+        params, mode = cp["parameters"], app["engineering"]
+        check(app["mpn"] == classes["bridge"] and params["regulated_typ_v"] == request["logic_v"]
+              and mode["nominal_baud"] == request["baud"]
+              and limits["baud"][0] <= request["baud"] <= limits["baud"][1]
+              and mode["vbus_screen_v"][0] <= lo <= hi <= mode["vbus_screen_v"][1], "bus IO mode")
+        sink = book["interfaces"]["usbc_sink"]
+        rd = span(sink["cc_rd_ohm"])
+        check(max(abs(x / 5100 - 1) for x in rd) <= sink["cc_tolerance_pct"] / 100, "Rd tolerance")
+        bias = [span(x["r_ohm"])[0] for x in app["bias"]]
+        drop = common["dc_path_drop_fraction_max"]
+        rail = limits["vregin_v"]
+        vio = limits["vio_v"]
+        extra = {}
+        if "data_protection" in components or "data_protection" in app:
+            esd = usb.shunt_profile(chips, book["interfaces"], app)
+            check(esd["profile"] == components.get("data_protection")
+                  and classes.get("data_esd_dm") == classes["data_esd"] == classes["vbus_esd"]
+                  == book["interfaces"][esd["profile"]]["mpn"], "split TVS electrical model")
+            extra["esd"] = esd
+        # Bound each crossing independently. A drop budget is not a measured drop.
+        return dict(
+            scope="Factory modes, unfiltered VBUS and conditional DC drop only. No joint load/thermal, start-up, EMC or USB compliance proof.",
+            ambient_c=[ta, tb], body_screen_c=[ta, tmax], resistor_reference_bracket_c=[20, 25],
+            max_delta_k=dt_max, tcr_ppm_per_k=100, resistors=passives,
+            rails=dict(source_v=[lo, hi], vdd_v=[vmin, vmax], assumed_dc_fraction=drop,
+                       regulator_headroom_v=[lo*(1-drop)-rail[0], rail[1]-hi],
+                       vio_headroom_v=[vmin*(1-drop)-vio[0], vio[1]-vmax]),
+            current=dict(budget_ma=request["max_ma"], descriptor_ma=params["descriptor_bus_ma"],
+                         normal_typ_ma=1000*params["normal_typ_a"], active_max_ma=None,
+                         suspended_ic_ma=[1000*x for x in limits["usb_suspend_a"]],
+                         forced_bias_ma=1000*sum(vmax/a for a in bias),
+                         whole_board_max_ma=None, status="UNKNOWN"),
+            uart=dict(standard_io=limits["standard_io"], peer_verified=False),
+            sources=components["sources"], required_silicon=mode["required_silicon"],
+            production_lot_verified=False,
+            **extra,
+        )
     p = book["interfaces"]["usb_uart_28"]
     r_hi_min, r_hi_max = span(p["divider_upper_ohm"])
     r_lo_min, r_lo_max = span(p["divider_lower_ohm"])
@@ -298,8 +358,15 @@ def plane_projection(board, routes, route):
         for via in r["vias"]:
             for layer in range(via["first"], via["last"] + 1):
                 cuts[layer].append((*via["at"], via["anti"] / 2))
+    holes = list(board["npth"])
+    if board.get("mounts"):
+        owners = {p["id"]: p for p in board["parts"]}
+        for ref, local, dia in board["mounts"]:
+            p = owners[ref]
+            pose = dict(at_um=p["at"], angle=p["rot"], face="B" if p["bottom"] else "T")
+            holes.append((dt.absolute(pose, local, (dia, dia))[0], dia))
     for layer in range(1, n + 1):
-        cuts[layer].extend((*at, d / 2 + 250) for at, d in board["npth"])
+        cuts[layer].extend((*at, d / 2 + 250) for at, d in holes)
     unreferenced = antipad = outside = total = 0
     w, h = board["size"]
     for a, z, layer in route["lines"]:
@@ -442,11 +509,11 @@ def copper(q, book, deck):
             return_projection[net] = plane_projection(b, rows, r)
     j = names["connector"] + "."
     u = names["bridge"] + "."
-    t = names["data_esd"] + "."
+    shunts, returns = usb.tvs_pins(names)
     v = names["vbus_esd"] + "."
     app = book["interfaces"][names["interface"]]
     ground = paths[names["ground"]]
-    ret = {k: ground.exit(k) for k in [t + "3", v + "2"]}
+    ret = {k: ground.exit(k) for k in returns}
     supply = paths[names["vbus"]]
     vb = [supply.path(j + str(k), u + str(app["vbus_pin"]), v + "1") for k in (2, 11)]
     views = []
@@ -458,7 +525,7 @@ def copper(q, book, deck):
         ):
             topo = paths[names[name]]
             dest = u + str(app[name + "_pin"])
-            main = topo.path(j + str(pin), dest, t + str(e))
+            main = topo.path(j + str(pin), dest, shunts[e-1])
             # Distance from unused contact to the chosen path in a tree.
             spare = j + str(other)
             branch = topo.path(j + str(pin), dest, spare)["via_tvs_excess_um"] / 2
@@ -769,7 +836,8 @@ def screened(q, request, common, book, process):
         scope="Offline, single full-speed bus-powered bridge, no PD",
         deck=d,
         sources=cp["sources"],
-        evidence=SOURCES,
+        evidence=(SOURCES | dict(connector=book["parts"][cp["ports"]["connector"]]["locator"])
+                  if cp["ports"]["connector"] == "USB4216-03-A" else SOURCES),
         electrical=e,
         assembly=m,
         copper=physical,
