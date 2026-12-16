@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 
 from clock_feedback_053 import need, packet, read, sha, one
-from clock_service_056 import audit, digest
+from clock_service_056 import audit, digest, current_projection, review_files
 
 PUBLIC = Path("examples/acceptance/public.json")
 CONTRACT = Path("docs/acceptance-v1.md")
@@ -623,16 +623,14 @@ def controls(cases):
     return rejected
 
 
-def current(package):
-    check = audit(package)
+def current(package, *, published_056=False):
+    check = audit(package, published_056=published_056)
     brief = parse(read(Path(package) / "request.json"))
     model = check["model"]
     assembled = check["m07"]
-    need(
-        assembled["guaranteed_hz"] is None and assembled["status"] == "UNKNOWN",
-        "profile needs reassessment",
-    )
-    data = read(Path(package) / "source.json")
+    # The historical assertion of empty evidence belongs to replay() only.
+    # audit() reconstructs the installed conditions and registered intervals.
+    data = current_projection(package, check)
     c = data["timing"]["contract"]
     s = data["signal_check"]
     projection(
@@ -670,7 +668,7 @@ def current(package):
     )
 
 
-def run(package=None, mutate=False):
+def run(package=None, mutate=False, *, published_056=False):
     history = {v: inputs(v) for v in HISTORY}
     result = [replay(a) for a in history.values()]
     return dict(
@@ -679,23 +677,18 @@ def run(package=None, mutate=False):
         contract_sha256=C0,
         original=parse(history[max(history)]["request"]),
         published=result,
-        current=None if package is None else current(package),
+        current=None
+        if package is None
+        else current(package, published_056=published_056),
         rejected=controls(history) if mutate else {},
         method=sha(Path(__file__)),
-        review_files={
-            name: sha(Path(name))
-            for name in (
-                "src/design/mcu_brief.rs",
-                "src/hdi/carrier/project.rs",
-                "src/hdi/clock/proof.rs",
-                "src/hdi/clock/proof/admission.rs",
-                "experiments/clock_service_056.py",
-                "experiments/clock_feedback_053.py",
-                "experiments/clock_fitted_055.py",
-                "experiments/contract_053.py",
-                "library/timing/fitted_clock.json",
-            )
-        },
+        review_files=review_files(
+            "src/design/mcu_brief.rs",
+            "src/hdi/carrier/project.rs",
+            "experiments/clock_feedback_053.py",
+            "experiments/contract_053.py",
+            "library/timing/fitted_clock.json",
+        ),
         definitions=dict(
             ideal_fast_margin_hz="limit minus rated fastest counter rate, no slew",
             settled_margin_hz="limit minus conditional rate ceiling, crediting settled low",

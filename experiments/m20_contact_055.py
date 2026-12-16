@@ -49,6 +49,12 @@ def limits(mpn):
 
 def per_case(vin_a, ext_a, resistance_mohm):
     need(
+        type(resistance_mohm) in (int, float)
+        and isfinite(resistance_mohm)
+        and resistance_mohm > 0,
+        "NONPOSITIVE_OR_INVALID_RESISTANCE",
+    )
+    need(
         all(type(x) in (float, int) and isfinite(x) and x >= 0 for x in (vin_a, ext_a))
         and max(vin_a, ext_a) <= RATINGS["per_contact_a_max"],
         "SINGLE_CONTACT",
@@ -80,15 +86,18 @@ def power_contact(cases, ref):
         source = []
         sink = []
         for load in row["conditions"]["loads"]:
-            if load["source"] == [vin, ret]:
+            feeds = load["source"] == [vin, ret]
+            draws = load["sink"] == [out, back]
+            need(
+                not (feeds and draws)
+                and (feeds or not contacts.intersection(load["source"]))
+                and (draws or not contacts.intersection(load["sink"])),
+                "CONTACT_REMAP",
+            )
+            if feeds:
                 source.append(load["amps"])
-            elif load["sink"] == [out, back]:
+            elif draws:
                 sink.append(load["amps"])
-            else:
-                need(
-                    not contacts.intersection(load["source"] + load["sink"]),
-                    "CONTACT_REMAP",
-                )
         need(
             isinstance(case, str)
             and case

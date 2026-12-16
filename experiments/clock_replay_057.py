@@ -20,14 +20,13 @@ import clock_semantics_057 as semantics  # noqa:E402
 import clock_topology_057 as topology  # noqa:E402
 import xtal_envelope_057 as crystal  # noqa:E402
 from clock_feedback_053 import read, sha, need  # noqa:E402
+from clock_fitted_055 import audit as fitted_audit  # noqa:E402
 
 LAST = 56
 PUBLIC_PACKAGE = Path("output/v0.56.0/project56/cold/initial/package")
 LEGACY_MODULES = (
     "cam_022",
     "clock_feedback_053",
-    "clock_fitted_055",
-    "clock_service_056",
     "copper_graph_042",
     "delivery_042",
     "ether_parts_040",
@@ -44,6 +43,10 @@ MODULES = (
     "clock_topology_057",
     "xtal_envelope_057",
     "xtal_slot_057",
+    "clock_fitted_055",
+    "clock_service_056",
+    "clock_applicability_060",
+    "clock_spatial_060",
 )
 
 
@@ -76,7 +79,7 @@ def methods():
     return files
 
 
-def current_inputs(package, expected_receipt=None):
+def current_inputs(package, expected_receipt=None, *, published_056=False):
     from clock_feedback_053 import packet
 
     need(not package.is_symlink() and package.is_dir(), "current package")
@@ -152,7 +155,11 @@ def current_inputs(package, expected_receipt=None):
         "current packet is incomplete",
     )
     t = src["timing"]
-    proof = t["contract"]["fitted_proof"]
+    proof = fitted_audit(src, required=True, published_056=published_056)
+    need(
+        proof["hardware"] == dict(status="UNKNOWN", measured=False),
+        "clock hardware scope",
+    )
     signal = src["signal_check"]
     need(
         t["parent"]
@@ -170,7 +177,16 @@ def current_inputs(package, expected_receipt=None):
         and proof["m07"]["guaranteed_hz"] == signal["service"]["guaranteed_hz"],
         "current service",
     )
+    extra = {}
+    if proof["source"] is not None:
+        extra["reviewed"] = dict(
+            source=proof["source"],
+            binding_sha256=checksum(proof["binding"]),
+            bounds_sha256=checksum(proof["bounds"]),
+            registry_sha256=proof["registry_sha256"],
+        )
     return dict(
+        **extra,
         identity=identity,
         controller=src["mux"]["mpn"],
         crystal=t["contract"]["crystal"],
@@ -203,7 +219,9 @@ def reference(package=None, expected_receipt=None):
         public_package=historical["pkg"],
     )
     current = current_inputs(
-        package if package is not None else PUBLIC_PACKAGE, expected_receipt
+        package if package is not None else PUBLIC_PACKAGE,
+        expected_receipt,
+        published_056=package is None,
     )
     if package is None:
         same(current["identity"], frozen["identity"], "archive identity")
@@ -297,7 +315,23 @@ def crosscheck(b, anchor):
     same(t["m07"], r["installed"], "service")
     need(t["m06"] == p["status"]["status"], "M06 projection")
     signal = subject["signal"]
-    same(signal["unverified"], t["remaining"], "missing evidence")
+    same(
+        signal["unverified"],
+        t["remaining"] + t["violations"],
+        "missing or negative evidence",
+    )
+    if anchor["mode"] == "explicit_package":
+        same(
+            h["review_files"]["library/timing/fitted_clock.json"],
+            t["prior"]["registry_sha256"],
+            "current registry drift",
+        )
+    if "reviewed" in subject:
+        same(
+            subject["reviewed"]["registry_sha256"],
+            t["prior"]["registry_sha256"],
+            "registry drift",
+        )
     same(signal["failures"], t["failures"], "hard failures")
     same(t["remaining"], r["unverified"], "residual")
     same(t["violations"], r["violations"], "violation")
@@ -423,7 +457,12 @@ def summary(b):
         project=archive["project_status"] if anchor["mode"] == "published" else None,
         M06=t["m06"],
         M07=t["m07"]["status"],
-        remaining=t["remaining"],
+        remaining=t["remaining"] + t["violations"],
+        **(
+            dict(reviewed=subject["reviewed"], violations=t["violations"])
+            if "reviewed" in subject
+            else {}
+        ),
         mounted_service_hz=t["m07"]["guaranteed_hz"],
         conditional_overspeed_margin_hz=h["current"]["settled_margin_hz"],
         finite_edge_shortfall_hz=t["m07"]["finite_edge_shortfall_hz"],
@@ -482,9 +521,14 @@ def injections(b):
             v["crystal"]["profile"]["crystal"]
         ].update(dl=10000),
         "startup_claim": lambda v: v["crystal"]["profile"]["status"].update(
-            minimum_large_signal_gain=10
+            minimum_large_signal_gain=None
+            if v["crystal"]["profile"]["status"]["minimum_large_signal_gain"]
+            is not None
+            else 10
         ),
-        "hide_missing": lambda v: v["history"]["current"]["unverified"].pop(),
+        "hide_missing": lambda v: v["history"]["current"].update(
+            unverified=[] if v["history"]["current"]["unverified"] else ["invented"]
+        ),
         "switch_oscillator": lambda v: v["crystal"]["rows"][-1].update(installed=True),
         "pressure_claim": lambda v: v["crystal"]["rows"][0].update(
             guaranteed_drive_uw=0
@@ -496,7 +540,9 @@ def injections(b):
         "replace_period": lambda v: v["history"]["current"]["period_budget"].update(
             allowed_extra_at_fastest_ns=20
         ),
-        "promote_service": lambda v: v["topology"]["m07"].update(status="PASS"),
+        "promote_service": lambda v: v["topology"]["m07"].update(
+            status="UNKNOWN" if v["topology"]["m07"]["status"] == "PASS" else "PASS"
+        ),
         "claim_buffer": lambda v: v["topology"]["accelerator"].update(fitted=True),
         "remove_motion": lambda v: v["crystal"]["motion"].pop("witness_release_shunts"),
         "omit_control": lambda v: v["crystal"]["adversarial"].pop("changed_esr"),
@@ -523,9 +569,9 @@ def run(package=None, expected_receipt=None):
     result = dict(
         schema="ClockArchive/2",
         basis=basis,
-        history=semantics.run(path, mutate=True),
-        topology=topology.check(path, mutate=True),
-        crystal=crystal.run(path, mutate=True),
+        history=semantics.run(path, mutate=True, published_056=package is None),
+        topology=topology.check(path, mutate=True, published_056=package is None),
+        crystal=crystal.run(path, mutate=True, published_056=package is None),
     )
     result["summary"] = summary(result)
     crosscheck(result, basis)

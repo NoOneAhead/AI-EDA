@@ -15,10 +15,16 @@ fn enclosed_slot_and_open_channel_differ() {
     let mut c = Cost::default();
     let mut shapes = slot(28);
     let origin = seeds(shapes[0], shapes[1])[0];
-    let (cells, diam) = enclosed(&shapes, origin, &mut c).unwrap().unwrap();
+    let (cells, diam) = enclosed(&shapes, origin, [shapes[0], shapes[1]], &mut c)
+        .unwrap()
+        .unwrap();
     assert!(cells > 0 && (28.0..=40.0).contains(&diam));
     shapes.pop();
-    assert!(enclosed(&shapes, origin, &mut c).unwrap().is_none());
+    assert!(
+        enclosed(&shapes, origin, [shapes[0], shapes[1]], &mut c)
+            .unwrap()
+            .is_none()
+    );
 }
 
 #[test]
@@ -27,10 +33,18 @@ fn already_covered_and_wide_are_rejected() {
     let mut shapes = slot(32);
     let origin = seeds(shapes[0], shapes[1])[0];
     shapes.push(Shape::rect(origin, Pt(500, 60)));
-    assert!(enclosed(&shapes, origin, &mut c).unwrap().is_none());
+    assert!(
+        enclosed(&shapes, origin, [shapes[0], shapes[1]], &mut c)
+            .unwrap()
+            .is_none()
+    );
     let wide = slot(180);
     let origin = seeds(wide[0], wide[1])[0];
-    assert!(enclosed(&wide, origin, &mut c).unwrap().is_none());
+    assert!(
+        enclosed(&wide, origin, [wide[0], wide[1]], &mut c)
+            .unwrap()
+            .is_none()
+    );
     assert!(seeds(wide[0], wide[2]).is_empty());
     assert!(seeds(wide[0], Shape::stroke(Pt(650, 100), Pt(700, 100), 40)).is_empty());
 }
@@ -56,7 +70,7 @@ fn budget_exhaustion_is_not_a_witness() {
     };
     let items = slot(24);
     let seed = seeds(items[0], items[1])[0];
-    assert!(enclosed(&items, seed, &mut c).is_err());
+    assert!(enclosed(&items, seed, [items[0], items[1]], &mut c).is_err());
 }
 
 #[test]
@@ -86,4 +100,40 @@ fn both_ends_and_width_ownership_survive() {
         assert!(offset(a, z, 0, 0).is_none());
         assert!(offset(a, z, 20, 2).is_none());
     }
+}
+
+#[test]
+fn strict_slot_limit_and_open_end() {
+    for gap in [125, 126, 127, 128] {
+        let mut shapes = slot(gap);
+        let strokes = [shapes[0], shapes[1]];
+        let origin = seeds(strokes[0], strokes[1])[0];
+        for dx in 0..STEP {
+            let seed = origin.plus(Pt(dx, 0));
+            let mut c = Cost::default();
+            let witness = enclosed(&shapes, seed, strokes, &mut c).unwrap();
+            assert_eq!(witness.is_some(), gap < 127, "gap={gap}, dx={dx}");
+            if let Some((_, diameter)) = witness {
+                assert!(diameter >= f64::from(gap) && diameter < LIMIT);
+            }
+        }
+        shapes.pop();
+        let mut c = Cost::default();
+        assert!(
+            enclosed(&shapes, origin, strokes, &mut c)
+                .unwrap()
+                .is_none()
+        );
+    }
+}
+
+#[test]
+fn corner_bound_is_conservative_inside_copper_and_beyond_caps() {
+    let shapes = slot(125);
+    let pair = [shapes[0], shapes[1]];
+    // Across the lower edge, one corner is 2 um inside the first stroke.
+    // Clamping gives (0+127)/2 instead of the unsound (-2+127)/2.
+    assert!(corner_bound(pair, Pt(300, 100)) >= 63.5);
+    assert!(corner_bound(pair, Pt(300, 162)) < LIMIT * 0.5);
+    assert!(corner_bound(pair, Pt(700, 162)) > LIMIT * 0.5);
 }

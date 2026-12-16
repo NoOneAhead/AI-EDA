@@ -1,0 +1,363 @@
+{
+  "revision": "85b73d59b5f38810dd1fb457f2031eec32ae605b04da1114a3d20771b1a89772",
+  "board": "b325c28c3ffb0cd7675b970284478b1358520cd01114370086d07cb72adb7b4d",
+  "profiles": [
+    {
+      "id": "J1",
+      "mpn": "M20-8760242",
+      "mount": "SMT",
+      "positions_um": {
+        "J1.1": [
+          12730,
+          7525
+        ],
+        "J1.2": [
+          12730,
+          2475
+        ],
+        "J1.3": [
+          15270,
+          7525
+        ],
+        "J1.4": [
+          15270,
+          2475
+        ]
+      },
+      "mating_posts_um": {
+        "J1.1": [
+          12730,
+          6270
+        ],
+        "J1.2": [
+          12730,
+          3730
+        ],
+        "J1.3": [
+          15270,
+          6270
+        ],
+        "J1.4": [
+          15270,
+          3730
+        ]
+      },
+      "mate_candidate": "M20-7870242",
+      "assembly_map": "explicit_board_pin1",
+      "hole_fit": "NOT_APPLICABLE",
+      "nominal_position_check": "matched",
+      "models": {
+        "symmetric_tail": {
+          "toe_min_um": 250.0,
+          "transverse_overlap_min_um": 490,
+          "full_width_clearance_um": -120.0,
+          "coplanarity_um": 100,
+          "excludes": [
+            "tail sweep, wetting and stencil transfer",
+            "mated envelope and retention",
+            "joint-process qualification"
+          ]
+        }
+      }
+    },
+    {
+      "id": "J2",
+      "mpn": "M20-8760342",
+      "mount": "SMT",
+      "positions_um": {
+        "J2.1": [
+          33040,
+          2475
+        ],
+        "J2.2": [
+          33040,
+          7525
+        ],
+        "J2.3": [
+          30500,
+          2475
+        ],
+        "J2.4": [
+          30500,
+          7525
+        ],
+        "J2.5": [
+          27960,
+          2475
+        ],
+        "J2.6": [
+          27960,
+          7525
+        ]
+      },
+      "mating_posts_um": {
+        "J2.1": [
+          33040,
+          3730
+        ],
+        "J2.2": [
+          33040,
+          6270
+        ],
+        "J2.3": [
+          30500,
+          3730
+        ],
+        "J2.4": [
+          30500,
+          6270
+        ],
+        "J2.5": [
+          27960,
+          3730
+        ],
+        "J2.6": [
+          27960,
+          6270
+        ]
+      },
+      "mate_candidate": "M20-7870342",
+      "assembly_map": "explicit_board_pin1",
+      "hole_fit": "NOT_APPLICABLE",
+      "nominal_position_check": "matched",
+      "models": {
+        "symmetric_tail": {
+          "toe_min_um": 250.0,
+          "transverse_overlap_min_um": 490,
+          "full_width_clearance_um": -120.0,
+          "coplanarity_um": 100,
+          "excludes": [
+            "tail sweep, wetting and stencil transfer",
+            "mated envelope and retention",
+            "joint-process qualification"
+          ]
+        }
+      }
+    },
+    {
+      "id": "J3",
+      "mpn": "M20-8760242",
+      "mount": "SMT",
+      "positions_um": {
+        "J3.1": [
+          37975,
+          3730
+        ],
+        "J3.2": [
+          43025,
+          3730
+        ],
+        "J3.3": [
+          37975,
+          6270
+        ],
+        "J3.4": [
+          43025,
+          6270
+        ]
+      },
+      "mating_posts_um": {
+        "J3.1": [
+          39230,
+          3730
+        ],
+        "J3.2": [
+          41770,
+          3730
+        ],
+        "J3.3": [
+          39230,
+          6270
+        ],
+        "J3.4": [
+          41770,
+          6270
+        ]
+      },
+      "mate_candidate": "M20-7870242",
+      "assembly_map": "explicit_board_pin1",
+      "hole_fit": "NOT_APPLICABLE",
+      "nominal_position_check": "matched",
+      "models": {
+        "symmetric_tail": {
+          "toe_min_um": 250.0,
+          "transverse_overlap_min_um": 490,
+          "full_width_clearance_um": -120.0,
+          "coplanarity_um": 100,
+          "excludes": [
+            "tail sweep, wetting and stencil transfer",
+            "mated envelope and retention",
+            "joint-process qualification"
+          ]
+        }
+      }
+    },
+    {
+      "id": "J4",
+      "mpn": "M20-8760242",
+      "mount": "SMT",
+      "positions_um": {
+        "J4.1": [
+          25025,
+          36270
+        ],
+        "J4.2": [
+          19975,
+          36270
+        ],
+        "J4.3": [
+          25025,
+          33730
+        ],
+        "J4.4": [
+          19975,
+          33730
+        ]
+      },
+      "mating_posts_um": {
+        "J4.1": [
+          23770,
+          36270
+        ],
+        "J4.2": [
+          21230,
+          36270
+        ],
+        "J4.3": [
+          23770,
+          33730
+        ],
+        "J4.4": [
+          21230,
+          33730
+        ]
+      },
+      "mate_candidate": "M20-7870242",
+      "assembly_map": "explicit_board_pin1",
+      "hole_fit": "NOT_APPLICABLE",
+      "nominal_position_check": "matched",
+      "models": {
+        "symmetric_tail": {
+          "toe_min_um": 250.0,
+          "transverse_overlap_min_um": 490,
+          "full_width_clearance_um": -120.0,
+          "coplanarity_um": 100,
+          "excludes": [
+            "tail sweep, wetting and stencil transfer",
+            "mated envelope and retention",
+            "joint-process qualification"
+          ]
+        }
+      }
+    },
+    {
+      "id": "J5",
+      "mpn": "M20-8760242",
+      "mount": "SMT",
+      "positions_um": {
+        "J5.1": [
+          33770,
+          31975
+        ],
+        "J5.2": [
+          33770,
+          37025
+        ],
+        "J5.3": [
+          31230,
+          31975
+        ],
+        "J5.4": [
+          31230,
+          37025
+        ]
+      },
+      "mating_posts_um": {
+        "J5.1": [
+          33770,
+          33230
+        ],
+        "J5.2": [
+          33770,
+          35770
+        ],
+        "J5.3": [
+          31230,
+          33230
+        ],
+        "J5.4": [
+          31230,
+          35770
+        ]
+      },
+      "mate_candidate": "M20-7870242",
+      "assembly_map": "explicit_board_pin1",
+      "hole_fit": "NOT_APPLICABLE",
+      "nominal_position_check": "matched",
+      "models": {
+        "symmetric_tail": {
+          "toe_min_um": 250.0,
+          "transverse_overlap_min_um": 490,
+          "full_width_clearance_um": -120.0,
+          "coplanarity_um": 100,
+          "excludes": [
+            "tail sweep, wetting and stencil transfer",
+            "mated envelope and retention",
+            "joint-process qualification"
+          ]
+        }
+      }
+    }
+  ],
+  "controller": "STM32F072C8T6",
+  "source": {
+    "position_and_copper": "https://aptpcb.com/en/capabilities/rigid-pcb",
+    "bore": "https://aptpcb.com/en/blog/dimensional-inspection-guide",
+    "ring_and_mechanical_drill": "https://aptpcb.com/en/blog/annular-ring-rules-and-drill-tolerance-for-pcb",
+    "header_reference": "https://suddendocs.samtec.com/prints/tsw-xxx-xx-xxx-x-xx-xxx-mkt.pdf",
+    "header_pcb": "https://suddendocs.samtec.com/prints/tsw-d.pdf"
+  },
+  "post_ref_um": null,
+  "plated_header_pins": 0,
+  "smt_header_pins": 22,
+  "smt_sources": {
+    "drawing": {
+      "url": "https://content.harwin.com/asset/58514218-c0a5-4d91-b39d-5a41b3e99943/DRG-00406-Technical-Drawing-Datasheet-M20-876-pdf.pdf",
+      "sha256": "aa2517cc5200de31f864be6a10f34f0ee20f24d19581c6a4157a6b964b2390ae",
+      "locator": "M20-876XXXX sheet 2, issue 22, note 3"
+    },
+    "specification": {
+      "url": "https://content.harwin.com/asset/92486137-0a45-4017-9b78-1edaa8709008/C001-C001XX-Component-Specification-M20-Series-2-54mm-pitch-PCB-connectors.pdf",
+      "sha256": "886a13d7e7e8d0b1546a685b321fdaeeca5a596eafe4769e2911d8af88fab403",
+      "locator": "C00120 issue 20 pp 2-3"
+    }
+  },
+  "header_pins": 22,
+  "status": "NOT_APPLICABLE",
+  "scope": "PTH rigid pin insertion. SMT contacts are checked in profiles at their solder and mating positions.",
+  "assumptions": [],
+  "receipt_sha256": "eadc427243572b709357873d0afee3127aaa7b24e1399ba2212e51424b4aab39",
+  "method_sha256": "6ced7b5cf76c31ffd1526f1b4cee1938405c3d442d4e5e2d1d87c107fb661244",
+  "production": "UNKNOWN",
+  "measured": false,
+  "tests": {
+    "rejected": {
+      "missing_bore": "E_HEADER_INPUT",
+      "duplicate": "E_PITCH",
+      "bad_side": "E_HEADER_INPUT",
+      "negative_shift": "E_HEADER_TOLERANCE",
+      "nonfinite": "E_HEADER_TOLERANCE",
+      "collapsed_bore": "E_HEADER_TOLERANCE",
+      "invalid_bore": "E_HEADER_COORDINATES"
+    },
+    "rotation_invariance": true,
+    "analytic_threshold_um": 989.9494936611666,
+    "threshold_offsets_um": [
+      -0.001,
+      0,
+      0.001
+    ],
+    "unequal_bores": true,
+    "common_offset": true
+  }
+}

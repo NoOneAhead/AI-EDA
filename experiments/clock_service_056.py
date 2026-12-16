@@ -24,6 +24,26 @@ VENDOR_SHA = "ef9bb1e10a526cc550b6629d0a8b0f5485a61fd56ec75d71b3dc337c42d6fb47"
 one, need, read, sha = feedback.one, feedback.need, feedback.read, feedback.sha
 
 
+# Keep runtime and independent proof inputs in the same method manifest.
+CLOCK_FILES = (
+    "src/hdi/clock/proof.rs",
+    "src/hdi/clock/proof/admission.rs",
+    "src/hdi/clock/proof/applicability.rs",
+    "src/hdi/clock/proof/spatial.rs",
+    "experiments/clock_service_056.py",
+    "experiments/clock_fitted_055.py",
+    "experiments/clock_applicability_060.py",
+    "experiments/clock_spatial_060.py",
+)
+
+
+def review_files(*extra):
+    root = Path(__file__).resolve().parents[1]
+    return {name: sha(root / name) for name in CLOCK_FILES} | {
+        name: sha(Path(name)) for name in extra
+    }
+
+
 def digest(v):
     return sha256(fitted.canonical(v)).hexdigest()
 
@@ -540,7 +560,7 @@ def load(package):
     return q
 
 
-def inspect(q, books):
+def inspect(q, books, *, published_056=False):
     assigned = bind(q, books)
     s = q["source"]
     t = s["timing"]
@@ -556,7 +576,7 @@ def inspect(q, books):
         near(line["rail_load_ma"], row["pull_current_ma_each"])
         line["wire_ohm"] = r
     f = verify_native(s, row)
-    verified = fitted.audit(s, required=True)
+    verified = fitted.audit(s, required=True, published_056=published_056)
     same(f["m07"], verified["m07"], "M07 verified")
     m = s["signal_check"]
     need(
@@ -620,7 +640,13 @@ def recorded(t, binding, installed, wires):
     )
 
 
-def mutations(q, books, binding):
+def mutations(q, books, binding, *, published_056=False):
+    original = q["source"]
+    service = original["signal_check"]["service"]
+    residual = original["timing"]["contract"]["fitted_proof"]["m07"][
+        "finite_edge_shortfall_hz"
+    ]
+    already_pass = service["status"] == "PASS"
     ch = binding["lines"][0]
     edits = (
         (
@@ -680,7 +706,7 @@ def mutations(q, books, binding):
         (
             "lost_residual",
             lambda p: p["source"]["timing"]["contract"]["fitted_proof"]["m07"].update(
-                finite_edge_shortfall_hz=0
+                finite_edge_shortfall_hz=0 if residual else 1
             ),
         ),
         (
@@ -706,13 +732,21 @@ def mutations(q, books, binding):
         (
             "claim_service",
             lambda p: p["source"]["signal_check"]["service"].update(
-                guaranteed_hz=400000, status="PASS"
+                guaranteed_hz=None if already_pass else service["target_hz"],
+                status="UNKNOWN" if already_pass else "PASS",
             ),
         ),
-        ("missing_errors", lambda p: p["source"]["signal_check"].update(unverified=[])),
+        (
+            "missing_errors",
+            lambda p: p["source"]["signal_check"].update(
+                unverified=[] if original["signal_check"]["unverified"] else ["missing"]
+            ),
+        ),
         (
             "false_margin",
-            lambda p: p["source"]["signal_check"].update(rate_margin_hz=0),
+            lambda p: p["source"]["signal_check"].update(
+                rate_margin_hz=0 if original["signal_check"]["rate_margin_hz"] else 1
+            ),
         ),
         (
             "claim_hardware",
@@ -727,7 +761,7 @@ def mutations(q, books, binding):
         edit(trial)
         trial["receipt"]["signal_check"] = deepcopy(trial["source"]["signal_check"])
         try:
-            inspect(trial, books)
+            inspect(trial, books, published_056=published_056)
         except (KeyError, ValueError) as exc:
             rejected[label] = str(exc)
         else:
@@ -735,12 +769,30 @@ def mutations(q, books, binding):
     return rejected
 
 
-def audit(package, mutate=False, *, vendor=None, st=None):
+def current_projection(package, review):
+    """Bind a service audit to the same report, allowing genuine failures."""
+    d, identity = feedback.packet(Path(package))
+    same(identity, review["identity"], "changed package after service audit")
+    proof = d["timing"]["contract"]["fitted_proof"]
+    same(review["m07"], proof["m07"], "installed M07")
+    same(review["m06_status"], proof["m06"]["status"], "installed M06")
+    same(review["unverified"], proof["missing"], "installed gaps")
+    same(review["violations"], proof["violations"], "installed violations")
+    same(review["failures"], d["signal_check"]["failures"], "installed failures")
+    same(
+        review["provenance"]["registry_sha256"],
+        proof["registry_sha256"],
+        "installed registry",
+    )
+    return d
+
+
+def audit(package, mutate=False, *, vendor=None, st=None, published_056=False):
     q = load(package)
     if vendor is not None:
         need(sha(Path(vendor)) == VENDOR_SHA, "M07 supplier")
     books = feedback.catalogs(LIB, Path(st) if st is not None else None)
-    b, row, edge = inspect(q, books)
+    b, row, edge = inspect(q, books, published_056=published_056)
     s = q["source"]
     t = s["timing"]
     f = t["contract"]["fitted_proof"]
@@ -754,7 +806,7 @@ def audit(package, mutate=False, *, vendor=None, st=None):
         feedback.forward(h, edge)
     feedback.counter_results(s, scans, edge)
     material = recorded(t, b, row, edge["wire_ohm"])
-    rejected = mutations(q, books, b) if mutate else {}
+    rejected = mutations(q, books, b, published_056=published_056) if mutate else {}
     need(q["identity"] == feedback.packet(Path(package))[1], "M07 changed during audit")
     need(
         len(scans) == 2 and z["feasible_exact"] == scans[0]["exact_count"],

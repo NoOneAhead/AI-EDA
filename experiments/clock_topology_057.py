@@ -7,8 +7,8 @@ from fractions import Fraction
 from pathlib import Path
 from math import isfinite, ulp, isclose
 
-from clock_service_056 import audit as assembled
-from clock_feedback_053 import read, sha, need, packet
+from clock_service_056 import audit as assembled, current_projection, review_files
+from clock_feedback_053 import sha, need, packet
 
 Q = Fraction
 SOURCES = {
@@ -132,7 +132,7 @@ def digital(x):
         m["an4235_hz"][1],
     )
     near(
-        -proofs["fitted_rc_zero_fall"]["signed_upper_minus_target_hz"],
+        max(0.0, -proofs["fitted_rc_zero_fall"]["signed_upper_minus_target_hz"]),
         x["m07"]["finite_edge_shortfall_hz"],
     )
     p = float(period)
@@ -377,7 +377,14 @@ def tests(x, proof):
             "extra counter",
             lambda z: z["counters"].update(sclh=z["counters"]["sclh"] + 1),
         ),
-        ("quashed residual", lambda z: z["m07"].update(finite_edge_shortfall_hz=0)),
+        (
+            "quashed residual",
+            lambda z: z["m07"].update(
+                finite_edge_shortfall_hz=0
+                if z["m07"]["finite_edge_shortfall_hz"]
+                else 1
+            ),
+        ),
         ("borrowed ppm", lambda z: z["binding"]["crystal"].update(ppm_pressure=1)),
         ("claimed tick", lambda z: z["counters"].update(hclk_hz=1)),
     ):
@@ -411,21 +418,15 @@ def tests(x, proof):
     )
 
 
-def check(package, raw=None, mutate=False):
-    x = assembled(package)
-    d = read(Path(package) / "source.json")
+def check(package, raw=None, mutate=False, *, published_056=False):
+    x = assembled(package, published_056=published_056)
+    d = current_projection(package, x)
     f = d["timing"]["contract"]
     binding = f["fitted_proof"]["binding"]
     need(
         x["identity"]["board"] == d["key"]
         and x["identity"]["routes_sha256"] == binding["routes_sha256"],
         "same revision",
-    )
-    need(
-        x["m07"]["status"] == "UNKNOWN"
-        and x["m07"]["guaranteed_hz"] is None
-        and not f["fitted_proof"]["bounds"],
-        "unknown branch only",
     )
     x["drivers"] = dict(mcu=f["limits"]["mc_iol_ma"], remote=f["limits"]["peer_iol_ma"])
     if raw is not None:
@@ -466,15 +467,7 @@ def check(package, raw=None, mutate=False):
         },
         public_bytes_checked=raw is not None,
         prior=x["provenance"],
-        files={
-            s: sha(Path(s))
-            for s in [
-                "experiments/contract_053.py",
-                "src/hdi/clock/proof.rs",
-                "src/hdi/clock/proof/admission.rs",
-                "experiments/clock_fitted_055.py",
-            ]
-        },
+        files=review_files("experiments/contract_053.py"),
         method=sha(Path(__file__)),
         installed_changes=0,
         measured=False,

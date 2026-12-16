@@ -53,7 +53,14 @@ def review(deck, binding):
                 "interval",
             )
         if canonical(item["binding"]) == canonical(binding):
-            rows.append(item)
+            # Rust's Evidence is a map of [f64;3]. Integer literals inside a
+            # valid row are emitted as floats by serde, even for zero error.
+            # Keep the canonical identity sealed and normalize bounds only.
+            numeric = {
+                name: list(map(float, triple))
+                for name, triple in item["bounds"].items()
+            }
+            rows.append(item | {"bounds": numeric})
     need(len(rows) <= 1, "ambiguous sources")
     return rows[0] if rows else {}
 
@@ -73,7 +80,7 @@ def enclosure(a, b, error):
     return [bound(a, -error, -math.inf), bound(b, error, math.inf)]
 
 
-def score(t, e, rated):
+def score(t, e, rated, fitted_domain=None):
     c = t["contract"]
     z = c["clock_tree"]["selected"]
     k, rc = c["limits"], c["electrical"]
@@ -105,6 +112,12 @@ def score(t, e, rated):
         bad.append("drive_uw")
     if gain is not None and gain <= rated["gain_above"]:
         bad.append("startup_gain")
+    from clock_applicability_060 import applicability
+
+    unresolved, drive_domain = applicability(e, band, fitted_domain)
+    gaps.extend(unresolved)
+    if drive is True and not drive_domain:
+        drive = None
     m06 = dict(
         status="FAIL" if bad else "UNKNOWN" if gaps else "PASS",
         load_pf=load,
@@ -120,8 +133,18 @@ def score(t, e, rated):
         and k["output_fall_max_ns"] == sink["output_limit_ns"] == 250,
         "Fast-mode fall limits",
     )
+    from clock_spatial_060 import extension, requalify, violations
+
+    spatial = extension(band)
+    replay = requalify(t, band) if spatial else None
+    admissible_rise = (
+        replay[0]
+        if replay
+        else (max(20, rc["limits"]["fast_cross_ns"]), min(300, rc["rise_ns"]))
+    )
     if not (
-        lo <= target <= hi
+        (not spatial or (replay is not None and replay[1]))
+        and lo <= target <= hi
         and within("period_ns", period, period)
         and rc["status"] == "PASS_IN_MODEL"
         and min(sink["dc_margin_ua"], sink["low_margin_v"]) >= 0
@@ -136,9 +159,7 @@ def score(t, e, rated):
     if not within("all_pin_leak_ua", -k["per_pin_ua"], k["per_pin_ua"]):
         gaps.append("external_endpoint_leakage")
     if not (
-        within(
-            "rise_ns", max(20, rc["limits"]["fast_cross_ns"]), min(300, rc["rise_ns"])
-        )
+        within("rise_ns", *admissible_rise)
         and within("fall_ns", earliest, min(300, sink["assumed_bus_fall_ns"]))
         and within("output_fall_ns", earliest, k["output_fall_max_ns"])
         and within("filter_ns", *z["digital_filter_ns"])
@@ -157,6 +178,10 @@ def score(t, e, rated):
     bad.extend(
         name for name, v in required.items() if name in band and not within(name, *v)
     )
+    if spatial:
+        if replay is None:
+            gaps.append("distributed_edge_context")
+        bad.extend(violations(band, earliest, k["output_fall_max_ns"]))
     status = "FAIL" if len(bad) > n else "UNKNOWN" if bad or gaps else "PASS"
     return dict(
         m06=m06,
@@ -170,7 +195,43 @@ def score(t, e, rated):
     )
 
 
-def recompute(d):
+# Published .56 used an empty registry. Its immutable input and registry
+# addresses can only authorize replay of the original unmodified source.
+ARCHIVE_SOURCE = "715cbc92657884e66669008caeed156df605a8398d919622e9c64d5f1f7aed44"
+ARCHIVE_REGISTRY = "56284ac9b5f3b70792015046a88c56272048475069433f99b8d922b1708306db"
+
+
+def registry(d, published_056):
+    if published_056:
+        need(
+            sha256(canonical(d)).hexdigest() == ARCHIVE_SOURCE, "wrong archival source"
+        )
+        proof = d["timing"]["contract"]["fitted_proof"]
+        need(
+            proof["source"] is None
+            and proof["bounds"] == {}
+            and proof["registry_sha256"] == ARCHIVE_REGISTRY,
+            "published clock evidence",
+        )
+        identities = proof["binding"]["rated"]
+        rated = {
+            k: identities[k] for k in ("timing_sha256", "hse_sha256", "parent_sha256")
+        }
+        raw = (
+            json.dumps(
+                dict(schema="ClockSources/1", rated=rated, reviewed=[]), indent=2
+            )
+            + "\n"
+        ).encode()
+        expected = ARCHIVE_REGISTRY
+    else:
+        raw = REGISTRY.read_bytes()
+        expected = APPROVED
+    need(sha256(raw).hexdigest() == expected, "registry digest")
+    return json.loads(raw), expected
+
+
+def recompute(d, *, published_056=False):
     t = d["timing"]
     c = t["contract"]
     q = t["conditions"]
@@ -218,10 +279,9 @@ def recompute(d):
         parent_sha256=digest(carrier),
         timing_sha256=digest(device),
     )
-    deck = json.loads(REGISTRY.read_bytes())
+    deck, checked_digest = registry(d, published_056)
     need(
-        digest(REGISTRY) == APPROVED
-        and set(deck) == {"schema", "rated", "reviewed"}
+        set(deck) == {"schema", "rated", "reviewed"}
         and deck["schema"] == "ClockSources/1",
         "registry",
     )
@@ -319,20 +379,28 @@ def recompute(d):
     counter_results(d, rows, line)
     row = review(deck, binding)
     bounds = row.get("bounds", {})
+    from clock_applicability_060 import fitted_domain
+
+    domain = None
+    if bounds:
+        imported = shunt in book["interfaces"]["imports"]["mcu_carrier"]
+        need(imported != (shunt in book["parts"]), "ambiguous or absent shunt source")
+        stock = json.loads(carrier.read_bytes()) if imported else book
+        domain = fitted_domain(t, card, stock["parts"][shunt])
     return dict(
         schema="InstalledClock/1",
-        registry_sha256=APPROVED,
+        registry_sha256=checked_digest,
         binding=binding,
         eligible=True,
         source=row.get("source"),
         bounds=bounds,
         rated_only=rated,
         hardware=dict(measured=False, status="UNKNOWN"),
-        **score(t, bounds, rated),
+        **score(t, bounds, rated, domain),
     )
 
 
-def audit(d, required=False):
+def audit(d, required=False, *, published_056=False):
     s = d["signal_check"]
     t = d["timing"]
     c = t["contract"]
@@ -345,7 +413,7 @@ def audit(d, required=False):
             "legacy promotion",
         )
         return None
-    v = recompute(d)
+    v = recompute(d, published_056=published_056)
     need(canonical(c["fitted_proof"]) == canonical(v), "evidence replay")
     need(
         v["hardware"] == s["hardware"]
@@ -354,13 +422,39 @@ def audit(d, required=False):
         and t["unknown"] == v["missing"],
         "gap or hardware drift",
     )
+    _service_projection(v, s)
+    return v
+
+
+def _service_projection(v, s):
+    """Consistency check after independent recompute and exact report equality."""
     need(
         s["service"]["status"] == v["m07"]["status"]
         and s["service"]["guaranteed_hz"] == v["m07"]["guaranteed_hz"]
         and ("physical_service" in s["failures"]) == (v["m07"]["status"] == "FAIL"),
         "service promotion",
     )
-    return v
+    state = v["m07"]
+    delivered = state["guaranteed_hz"]
+    service = state["status"]
+    target = v["binding"]["bus_hz"]
+    need(
+        s["service"]["target_hz"] == target
+        and (v["source"] is not None) == bool(v["bounds"])
+        and (
+            (
+                service == "PASS"
+                and v["source"] is not None
+                and v["m06"]["status"] == "PASS"
+                and delivered == target
+                and not v["missing"]
+                and not v["violations"]
+                and state["finite_edge_shortfall_hz"] == 0
+            )
+            or (service in ("FAIL", "UNKNOWN") and delivered is None)
+        ),
+        "installed service scope",
+    )
 
 
 def mutations(d):

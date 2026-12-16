@@ -215,6 +215,28 @@ def bypass(d, chip, bom, links, supplies):
     return seen
 
 
+def external_strap(q, links):
+    """Only the characterized six-contact, power-off strap is supported."""
+    found = []
+    for ref, mpn in q["bom"].items():
+        if mpn != "M20-8760342":
+            continue
+        pins = tuple(links.get(f"{ref}.{i}") for i in range(1, 7))
+        if "BOOT0_SW" not in pins:
+            continue
+        check(
+            pins[:4] == ("VCC", "GND", "DEBUG_SWDIO", "DEBUG_SWCLK")
+            and pins[4] in ("NRST", "NRST_SW")
+            and pins[5] == "BOOT0_SW"
+            and (pins[4] == "NRST_SW") == ("NRST_SW" in q["nets"])
+            and oracle.BUTTON not in q["bom"].values(),
+            "E_F072_STRAP",
+        )
+        found.append((ref, pins))
+    check(len(found) <= 1, "E_F072_STRAP")
+    return found[0] if found else None
+
+
 def boot_reference(d):
     """Return actual references only after checking every BOOT0 branch."""
     q = d["schematic"]
@@ -232,11 +254,15 @@ def boot_reference(d):
     top, bottom = ("VCC", "BOOT0"), ("BOOT0", "GND")
     has_divider = guarded and top in branches
     if guarded:
+        port = external_strap(q, links)
         want = {
-            ("VCC", "BOOT0_SW"): oracle.BUTTON,
             ("BOOT0_SW", "BOOT0"): fab.SWITCH_SERIES,
             bottom: oracle.SERIES if has_divider else oracle.PULL,
         }
+        if port:
+            check(has_divider, "E_F072_BOOT_LEGS")
+        else:
+            want[("VCC", "BOOT0_SW")] = oracle.BUTTON
         if has_divider:
             check(branches[top][0] in BOOT_OHM, "E_F072_BOOT_LEGS", branches[top])
             want[top] = branches[top][0]
@@ -262,7 +288,18 @@ def family_contract(d):
     mux = controller(part, links)
     split = "VEXT" in q["nets"]
     guarded = "NRST_SW" in q["nets"]
-    check(guarded == ("BOOT0_SW" in q["nets"]), "E_F072_SWITCH_SET")
+    port = external_strap(q, links)
+    check(port or guarded == ("BOOT0_SW" in q["nets"]), "E_F072_SWITCH_SET")
+    if port:
+        head = single(
+            (p for p in d["board"]["parts"] if p["id"] == port[0]), "E_F072_STRAP"
+        )
+        check(
+            all(site[2] == "passive" for site in head["package"]["sites"][4:6])
+            and head["bind"].get("5") == port[1][4]
+            and head["bind"].get("6") == port[1][5],
+            "E_STRAP_ROLE",
+        )
     boot = boot_reference(d)
     check(split == ("U3" in bom), "E_F072_DOMAIN")
     supplies = {k for k, m in bom.items() if m in ("TPS7A2033PDBVR", oracle.LDO)}
@@ -326,7 +363,12 @@ def family_contract(d):
     spec = [
         (ldo, ("VIN", "GND", "VIN", None, "VCC")),
         (oracle.TSW, ("VIN", "GND", rails, "GND")),
-        (oracle.TSW6, ("VCC", "GND", "DEBUG_SWDIO", "DEBUG_SWCLK", "NRST", None)),
+        (
+            oracle.TSW6,
+            port[1]
+            if port
+            else ("VCC", "GND", "DEBUG_SWDIO", "DEBUG_SWCLK", "NRST", None),
+        ),
         (oracle.TSW, (reference("i2c1", "I2C1_SCL"), "GND", "I2C1_SCL", "I2C1_SDA")),
         (oracle.TSW, (reference("uart1", "UART1_TX"), "GND", "UART1_TX", "UART1_RX")),
         (oracle.TSW, (reference("uart2", "UART2_TX"), "GND", "UART2_TX", "UART2_RX")),
@@ -351,16 +393,20 @@ def family_contract(d):
     if boot["top"]:
         spec.append((boot["top_mpn"], ("VCC", "BOOT0")))
     for k, net in (("BOOT0", "GND"), ("NRST", "VCC")):
-        wire = k + "_SW" if guarded else k
-        if guarded:
+        limited = guarded or (port and k == "BOOT0")
+        wire = k + "_SW" if limited else k
+        if limited:
             spec.append((fab.SWITCH_SERIES, (wire, k)))
-        spec.append((oracle.BUTTON, (wire, "GND") if k == "NRST" else ("VCC", wire)))
+        if not port:
+            spec.append(
+                (oracle.BUTTON, (wire, "GND") if k == "NRST" else ("VCC", wire))
+            )
         spec.append(
             (
                 boot["bottom_mpn"]
                 if k == "BOOT0"
                 else oracle.PULL
-                if guarded
+                if guarded or port
                 else oracle.TEN,
                 (k, net) if k == "BOOT0" else (net, k),
             )
@@ -501,6 +547,23 @@ def extra_negatives(d, change, mutate, part):
     edit("f072_i2c_swap", pin_swap, "E_F072_AF")
     edit("f072_pull_change", wrong_pull, "E_F072_NETWORK")
     boot = boot_reference(d)
+
+    port = external_strap(d["schematic"], nlist(d["schematic"]))
+    if port:
+        ref, pins = port
+
+        def swap_controls(x):
+            q = x["schematic"]["nets"]
+            for i, j in ((5, 6), (6, 5)):
+                pads = q[pins[i - 1]]
+                pads[pads.index(f"{ref}.{i}")] = f"{ref}.{j}"
+
+        edit("f072_strap_control_swap", swap_controls, "E_F072_STRAP")
+        edit(
+            "f072_strap_unused",
+            lambda x: part(x, ref)["package"]["sites"][5].__setitem__(2, "unused"),
+            "E_STRAP_ROLE",
+        )
 
     def substitute(ref, mpn):
         return lambda x: x["schematic"]["bom"].__setitem__(ref, mpn)

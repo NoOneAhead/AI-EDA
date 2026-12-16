@@ -8,7 +8,7 @@ fn owner(id: &str) -> Option<&str> {
     id.rsplit_once('.').map(|(s, _)| s)
 }
 
-fn eligible(b: &Board, hot: &Pin, leaf: &Pin, protected: &Set<String>) -> bool {
+pub(super) fn eligible(b: &Board, hot: &Pin, leaf: &Pin, protected: &Set<String>) -> bool {
     leaf.l == 1
         && leaf.net != hot.net
         && !protected.contains(&leaf.id)
@@ -51,7 +51,7 @@ fn chain(edges: &Neighbours, ends: &Set<Pt>, start: Pt) -> Option<Vec<usize>> {
     (at != start && !cut.is_empty() && edges.get(&at)?.len() >= 2).then_some(cut)
 }
 
-fn removable(b: &Board, r: &Run, leaf: &Pin) -> Option<Vec<usize>> {
+pub(super) fn removable(b: &Board, r: &Run, leaf: &Pin) -> Option<Vec<usize>> {
     let mut ends: Set<_> = b
         .pins
         .iter()

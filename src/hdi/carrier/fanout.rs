@@ -481,3 +481,67 @@ pub(in crate::hdi) fn check_links(b: &Board, paths: &[Run], rules: &Value) -> V 
         json!({"bypass":rows,"clock":clock,"scope":"Explicit top segment endpoints, rounded up per segment"}),
     )
 }
+
+pub(super) fn subset(b: &Board, keep: &[Run], order: &[String], reverse: &Set<String>) -> V {
+    let all: Set<String> = b.nets.keys().cloned().collect();
+    let frozen: Set<String> = keep.iter().map(|r| r.net.clone()).collect();
+    let dirty: Set<String> = order.iter().cloned().collect();
+    require(
+        !dirty.is_empty()
+            && keep.len() == frozen.len()
+            && order.len() == dirty.len()
+            && dirty.is_disjoint(&frozen)
+            && frozen.union(&dirty).cloned().collect::<Set<_>>() == all,
+        "incomplete net partition",
+    )?;
+    require(
+        dirty.iter().all(|n| {
+            b.plane(n).is_none()
+                && !b.d.locked.contains(n)
+                && !b.d.probes.contains(n)
+                && !b.d.rules.width_um.contains_key(n)
+        }) && b.d.coupled.is_empty()
+            && b.d.pairs.is_empty(),
+        "dirty signal scope",
+    )?;
+    require(
+        reverse
+            .iter()
+            .all(|k| dirty.contains(k) && b.nets[k].len() == 2),
+        "invalid direction override",
+    )?;
+    let mut router = Router {
+        w: route::replay(b, keep)?,
+        counts: Map::new(),
+        remain: 350000,
+        missed: vec![],
+        prelinked: Set::new(),
+        copper: order
+            .iter()
+            .map(|k| {
+                (
+                    k.clone(),
+                    Run {
+                        net: k.clone(),
+                        ..Default::default()
+                    },
+                )
+            })
+            .collect(),
+    };
+    for net in order {
+        if reverse.contains(net) && b.nets[net].len() == 2 {
+            router.join(b.nets[net][1], Some(b.nets[net][0]), false)?;
+        } else {
+            router.tree(net, false)?;
+        }
+    }
+    let mut routes = keep.to_vec();
+    routes.extend(router.copper.into_values());
+    routes.sort_by(|a, z| a.net.cmp(&z.net));
+    let missed = b.verify(&routes)?;
+    Ok(
+        json!({"ok":missed.is_empty() && router.missed.is_empty(),"open":missed,
+        "missed":router.missed,"counts":router.counts,"expanded":350000-router.remain,"routes":routes}),
+    )
+}

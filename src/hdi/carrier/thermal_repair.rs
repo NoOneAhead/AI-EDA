@@ -2,9 +2,12 @@
 //! This module never accepts a candidate based on geometry alone. The caller
 //! must retain the incumbent and rerun every electrical and thermal case.
 use super::*;
+mod elbow;
 pub(super) mod flare;
+mod foot;
 mod leaf;
 mod path;
+pub(in crate::hdi) mod spread;
 
 #[derive(Default, Serialize)]
 struct Stats {

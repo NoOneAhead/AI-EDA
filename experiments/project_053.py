@@ -137,7 +137,7 @@ def si_interval(folder, out, ceiling=None):
     )
 
 
-def resolve(root, exe):
+def resolve(root, exe, *, generation=53):
     pkg = root / "cold/initial/package"
     review_board(pkg, root / "audit")
     subprocess.run(
@@ -173,7 +173,13 @@ def resolve(root, exe):
     save(root / "partition.json", partition.assess(source, root / "loads.json", matrix))
     heat.audit(pkg, exe, root / "heat", bind=corner.bind)
     corner.execute(pkg, root / "exposure", exe)
-    edit_check(read(root / "cold/initial/input.json"), root, exe)
+    q = read(root / "cold/initial/input.json")
+    if generation >= 60:
+        from transport_060 import exercise
+
+        exercise(q, root / "branch", exe)
+    else:
+        edit_check(q, root, exe)
 
 
 def integrity(root, exe, *, generation=53):
@@ -280,7 +286,7 @@ def project(project, exe, root, *, generation=53):
     root.mkdir(parents=True)
     c = cold.run(project, exe, root / "cold")
     need(c["within_budget"] and c["repeated"], "budget or cold determinism")
-    resolve(root, exe)
+    resolve(root, exe, generation=generation)
     if generation >= 55:
         from thermal_projection_055 import survey
 
@@ -306,6 +312,6 @@ if __name__ == "__main__":
     p.add_argument("--exe", type=Path, default=EXE)
     p.add_argument("--project", type=int, required=True)
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--generation", type=int, choices=range(53, 60), default=53)
+    p.add_argument("--generation", type=int, choices=range(53, 61), default=53)
     args = p.parse_args()
     project(args.project, args.exe.resolve(), args.out, generation=args.generation)

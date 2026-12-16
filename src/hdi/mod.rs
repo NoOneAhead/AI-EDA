@@ -134,6 +134,10 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
     if op == "stack_search" {
         return bundle::lamination::run(q, out);
     }
+    if op == "thermal_spread" {
+        require(out.is_none(), "thermal candidate only")?;
+        return carrier::thermal_repair::spread::run(q);
+    }
     if op == "heat_branch" {
         require(out.is_none(), "thermal candidate only")?;
         return carrier::heat_branch::run(q);
@@ -247,6 +251,10 @@ pub fn query(q: &Value, out: Option<&Path>) -> V {
     }
     if op == "fabrication_review" {
         return fabrication::run(q, out);
+    }
+    if op == "control_header" {
+        require(out.is_none(), "control header is a candidate search")?;
+        return carrier::control_route::run(q);
     }
     if op == "power_access" {
         return dft::run(q, out);

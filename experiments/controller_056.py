@@ -101,7 +101,7 @@ def generate(pkg, root, engine, execute=None, *, generation=56):
     extra = {}
     if generation == 56:
         review = supply_copper_056.review
-    elif generation in (57, 58, 59):
+    elif generation in (57, 58, 59, 60):
         from supply_review_057 import review
         from clock_replay_057 import run as replay
         from mcu_probe_057 import assess as reference
@@ -146,7 +146,7 @@ def generate(pkg, root, engine, execute=None, *, generation=56):
     else:
         raise ValueError("unknown diagnostics generation")
     change = review(pkg, folder / "supply", engine, execute)
-    if generation in (57, 58, 59):
+    if generation in (57, 58, 59, 60):
         from mcu_limiter_057 import study
 
         upstream = study(
@@ -203,7 +203,7 @@ def generate(pkg, root, engine, execute=None, *, generation=56):
     bind("alternate", change)
     detail = refined_056.review(pkg, folder / "fine", engine, execute)
     bind("mesh", detail)
-    if generation in (57, 58, 59):
+    if generation in (57, 58, 59, 60):
         from flux_057 import review as review_flux
 
         flux = review_flux(pkg, folder / "flux", engine, execute)
@@ -234,10 +234,14 @@ def generate(pkg, root, engine, execute=None, *, generation=56):
         )
     parts = surface_056.review(pkg, folder / "sample", engine, execute)
     bind("temperature", parts)
-    if generation == 59:
+    if generation >= 59:
         from controller_059 import extend
 
         extra.update(extend(root, engine, execute, bind))
+    if generation >= 60:
+        from controller_060 import review_control
+
+        extra.update(review_control(root, engine, execute, bind))
     need(
         all(
             v["revision"] == receipt["revision"]
@@ -249,7 +253,7 @@ def generate(pkg, root, engine, execute=None, *, generation=56):
         "cross-revision field results",
     )
     return dict(
-        schema="ControllerEvidence/3" if generation == 59 else (
+        schema="ControllerEvidence/4" if generation >= 60 else "ControllerEvidence/3" if generation == 59 else (
             "ControllerEvidence/2" if generation in (57, 58) else "ControllerEvidence/1"
         ),
         revision=receipt["revision"],

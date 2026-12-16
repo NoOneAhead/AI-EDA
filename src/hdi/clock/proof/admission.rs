@@ -1,9 +1,11 @@
 //! Bounds apply to one complete fitted assembly. Each [min,max,error]
-//! expands outward in the named unit. No typed bands means no promotion.
+//! for an output expands outward. Source applicability shrinks inward.
+use super::applicability;
 use std::collections::BTreeMap;
 pub(super) type Evidence = BTreeMap<String, [f64; 3]>;
 
 pub(super) struct Scope {
+    pub pvt: Option<applicability::Domain>,
     pub rated_hz: [f64; 2],
     pub max_drive: f64,
     pub min_gain: f64,
@@ -34,7 +36,7 @@ pub(super) struct Outcome {
 
 // TwoSum recovers the rounding residue of a binary64 addition. A
 // nonzero error smaller than half an ulp must still expand the bound.
-fn outward(a: f64, b: f64, upper: bool) -> f64 {
+pub(super) fn outward(a: f64, b: f64, upper: bool) -> f64 {
     let sum = a + b;
     let z = sum - a;
     let tail = (a - (sum - z)) + (b - z);
@@ -47,7 +49,7 @@ fn outward(a: f64, b: f64, upper: bool) -> f64 {
     }
 }
 
-fn band(e: &Evidence, k: &str) -> Option<[f64; 2]> {
+pub(super) fn band(e: &Evidence, k: &str) -> Option<[f64; 2]> {
     let [lo, hi, err] = *e.get(k)?;
     let x = outward(lo, -err, false);
     let y = outward(hi, err, true);
@@ -79,6 +81,8 @@ pub(super) fn evaluate(s: &Scope, e: &Evidence) -> Outcome {
     if gain.is_some_and(|g| g <= s.min_gain) {
         violations.push("startup_gain");
     }
+    let valid_drive = applicability::check(e, s.pvt, &mut missing);
+    let drive = drive.filter(|&v| !v || valid_drive);
     let oscillator = if !violations.is_empty() {
         "FAIL"
     } else if !missing.is_empty() {
@@ -176,6 +180,15 @@ mod tests {
     }
     fn sample() -> (Scope, Evidence) {
         let s = Scope {
+            pvt: Some(applicability::Domain {
+                ambient: [0., 75.],
+                rail: [3.2, 3.4],
+                ta: [-40., 85.],
+                reference_load: 18.,
+                max_esr: 100.,
+                max_c0: 7.,
+                shunt: [14., 16.],
+            }),
             rated_hz: [990., 1010.],
             max_drive: 10.,
             min_gain: 5.,
@@ -209,9 +222,71 @@ mod tests {
         ]
         .into_iter()
         .map(|(k, n)| (k.into(), [n, n, 0.]))
+        .chain(
+            [
+                ("rated_load_pf", 18., 18.),
+                ("pvt_ambient_c", 0., 75.),
+                ("pvt_rail_v", 3.2, 3.4),
+                ("pvt_esr_ohm", 0., 100.),
+                ("pvt_c0_pf", 0., 7.),
+                ("pvt_input_shunt_pf", 14., 16.),
+                ("pvt_output_shunt_pf", 14., 16.),
+                ("frequency_load_pf", 16., 17.),
+                ("startup_load_pf", 16., 17.),
+                ("drive_load_pf", 16., 17.),
+                ("startup_hz", 995., 1005.),
+                ("drive_hz", 995., 1005.),
+            ]
+            .map(|(k, a, b)| (k.into(), [a, b, 0.])),
+        )
         .collect();
         (s, e)
     }
+    #[test]
+    fn positive_load_is_not_a_qualified_application_domain() {
+        let (mut s, e) = sample();
+        for (k, b) in [
+            ("load_pf", [1., 1., 0.]),
+            ("load_pf", [17., 17., 1e-30]),
+            ("rated_load_pf", [17., 19., 0.]),
+            ("pvt_ambient_c", [0., 74., 0.]),
+            ("pvt_rail_v", [3.2, 3.4, 1e-30]),
+            ("pvt_input_shunt_pf", [15., 16., 0.]),
+            ("pvt_output_shunt_pf", [14., 15., 0.]),
+            ("pvt_esr_ohm", [1., 100., 0.]),
+            ("pvt_c0_pf", [0., 6., 0.]),
+            ("startup_hz", [-1., 1005., 0.]),
+            ("frequency_load_pf", [18., 18., 0.]),
+            ("startup_load_pf", [16., 17., 1e-30]),
+            ("drive_load_pf", [16., 16.9, 0.]),
+            ("drive_uw", [0., 0., 0.]),
+            ("startup_hz", [1001., 1002., 0.]),
+            ("drive_hz", [998., 999., 0.]),
+        ] {
+            let mut other = e.clone();
+            other.insert(k.into(), b);
+            let out = evaluate(&s, &other);
+            assert_eq!(
+                (out.oscillator, out.bus, out.service_hz),
+                ("UNKNOWN", "UNKNOWN", None),
+                "{k}"
+            );
+        }
+        let mut limited = e.clone();
+        limited.remove("drive_hz");
+        assert_eq!(evaluate(&s, &limited).drive, None);
+        s.pvt.as_mut().unwrap().ta = [10., 80.];
+        assert_eq!(evaluate(&s, &e).oscillator, "UNKNOWN");
+        s.pvt = None;
+        assert_eq!(evaluate(&s, &e).oscillator, "UNKNOWN");
+        limited.insert("drive_uw".into(), [11., 11., 0.]);
+        let out = evaluate(&s, &limited);
+        assert_eq!(
+            (out.oscillator, out.bus, out.drive),
+            ("FAIL", "UNKNOWN", Some(false))
+        );
+    }
+
     #[test]
     fn covered_reference_then_remove_any_input() {
         let (s, e) = sample();

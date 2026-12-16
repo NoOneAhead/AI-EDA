@@ -388,6 +388,25 @@ pub(super) fn repair(b: &Board, runs: &mut [Run], limits: &Value) -> V {
         json!({"edits":edits,"held":held,"tried":tries,"scope":"Search hints only, recheck actual mask and CAM union."}),
     )
 }
+// Moving or widening one trace can close a pocket while opening a gap
+// to a third feature. Recheck only the edited net, with the same limit
+// as count(). An over-budget net is not evidence of a clean surface.
+pub(super) fn clear(b: &Board, r: &Run) -> bool {
+    r.lines.len() + r.vias.len() + b.nets[&r.net].len() <= 1024 && inspect(b, r).is_empty()
+}
+
+pub(super) fn count(b: &Board, runs: &[Run]) -> Res<usize> {
+    let mut total = 0;
+    for r in runs {
+        require(
+            r.lines.len() + r.vias.len() + b.nets[&r.net].len() <= 1024,
+            "surface feature budget",
+        )?;
+        total += inspect(b, r).len();
+    }
+    Ok(total)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -402,6 +421,21 @@ mod tests {
         let fill = Feature(Shape::rect(Pt(1320, 1000), Pt(400, 1200)), Kind::Pin);
         assert!(!exposed(pad, segment, &[fill], 150));
         assert!(!exposed(segment, edge, &[], 150));
+    }
+
+    #[test]
+    fn widening_can_expose_a_gap_beyond_a_covered_corner() {
+        let side = Shape::stroke(Pt(0, 500), Pt(0, 0), 250);
+        let cover = Feature(Shape::stroke(Pt(0, 0), Pt(575, 0), 250), Kind::Trace(0));
+        let edge = |width| Shape::stroke(Pt(350, -225), Pt(975, -850), width);
+        assert!(!exposed(edge(250), side, &[cover], 150));
+        assert!(exposed(edge(350), side, &[cover], 150));
+        assert!(!exposed(
+            edge(350),
+            side,
+            &[cover, Feature(Shape::circle(Pt(150, -100), 320), Kind::Pin)],
+            150
+        ));
     }
 
     #[test]

@@ -94,7 +94,11 @@ def cover(probes, ambient, voltage):
 
 def identify(src):
     a = src["supply_audit"]
-    ledger = a["demand"]
+    from mcu_demand_054 import verify as demand
+
+    # Reconstruct the application's actual cap, if any, from the pinned
+    # supply book. A probe-side profile never upgrades that authority.
+    ledger = demand(src)
     [mux] = [x for x in src["mux"]["selected"] if x["unit"] == "SWD"]
     header = mux["header"]
     mcu = src["mux"]["controller"]
@@ -145,15 +149,19 @@ def identify(src):
     ]
     rail, feed, load = branch
     need(load["mpn"] == connector["mpn"] and contact[feed] == rail, "reference scope")
+    unknown = load["max_ma"] is None
     need(
-        load["max_ma"] is None
-        and load["evidence"] is None
-        and rail + "/" + feed in ledger["output_missing"],
-        "need fresh reference ledger",
+        unknown
+        == (load["evidence"] is None)
+        == (rail + "/" + feed in ledger["output_missing"]),
+        "reference evidence drift",
     )
     details = ledger["rails"][rail]
     missing = sorted(k for k, v in details["branches"].items() if v["max_ma"] is None)
-    need(missing == sorted(details["missing"]) and feed in missing, "rail missing")
+    need(
+        missing == sorted(details["missing"]) and (feed in missing) == unknown,
+        "rail missing",
+    )
     subtotal = math.fsum(
         b["max_ma"] for b in details["branches"].values() if b["max_ma"] is not None
     )
@@ -204,6 +212,19 @@ def identify(src):
         target=target,
         open_target=sorted(pins - set(target.values())),
         known_subtotal_ma=subtotal,
+        **(
+            {}
+            if unknown
+            else dict(
+                approved_application_upper_ma=load["max_ma"],
+                reviewed_source_sha256=load["evidence"]["source_sha256"],
+                other_subtotal_ma=math.fsum(
+                    x["max_ma"]
+                    for k, x in details["branches"].items()
+                    if k != feed and x["max_ma"] is not None
+                ),
+            )
+        ),
     )
 
 
@@ -254,7 +275,8 @@ def assess(src):
         conditional_probe_reference_upper_ma=None if ua is None else ua / 1000,
         conditional_rail_subtotal_ma=None
         if ua is None
-        else port["known_subtotal_ma"] + ua / 1000,
+        # Replace the optional fitted reference by this profile once.
+        else port.get("other_subtotal_ma", port["known_subtotal_ma"]) + ua / 1000,
         conditional_reference_load_uw=None if ua is None else volts[1] * ua,
         original_missing=ledger["output_missing"],
         conditional_remaining=[
@@ -271,6 +293,12 @@ def assess(src):
         status="CONDITIONAL_PROFILE" if selected else "NO_COVER",
         qualified=False,
     )
+    if "approved_application_upper_ma" in port:
+        # This profile is a different accessory scenario. Even an adequate
+        # numerical current cap cannot prove cable and startup compatibility.
+        data["application_current_cap_covers_profile"] = (
+            None if ua is None else ua / 1000 <= port["approved_application_upper_ma"]
+        )
     data["configuration_sha256"] = digest(data)
     return data
 

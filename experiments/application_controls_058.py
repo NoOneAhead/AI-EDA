@@ -55,12 +55,21 @@ def fixtures(ctx):
                     v=window,
                     a=[0, 0] if v is None else [-0.2, 0.2],
                     hot_limit_a=0.3,
+                    limit_c=[0, 85],
                     hot_c=51,
                     rise_k=6,
                     pair_mohm_max=60,
                 )
+                if k in ctx["active"][ref]:
+                    contacts[k].update(low_v=[0.0, 0.3], high_v=[2.9, 3.35])
             row.update(
                 mate=p["conditions"]["mate_candidate"],
+                coverage=dict(
+                    ambient_c=list(ctx["ambient"]),
+                    input_v=list(ctx["vin"]),
+                    available_external_ma=ctx["external_ma"],
+                ),
+                mated_working_vdc=6,
                 orientation="verified_pin_map",
                 alignment="worst_case_clear",
                 joint_rating="installed_array_all_returns",

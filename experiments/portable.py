@@ -224,7 +224,7 @@ def smoke(folder, version):
         else:
             assert search["before_sha256"]==key
         assert len(samples)==2 and all(x["minimum_uv"]>=0 and x["solver"]["residual_a"]<1e-7 for x in samples)
-    if version in ("0.55.0","0.56.0","0.57.0","0.58.0","0.59.0"):
+    if version in ("0.55.0","0.56.0","0.57.0","0.58.0","0.59.0","0.60.0"):
         supply=source["supply_audit"]
         assert supply["accuracy"]["schema"]=="RailRating/1"
         assert source["timing"]["contract"]["fitted_proof"]["binding"]["conditions"]["design_key"]==receipt["board"]
@@ -250,20 +250,43 @@ def smoke(folder, version):
         assert (source["supply_audit"]["supply_groups"] and trial["reinforcement"]["accepted"]
                 and source["supply_audit"]["demand"]["schema"]=="RailDemand/1")
         assert source["physical"]["all_screens_met"]==receipt["power"]["ok"]
-    if version in ("0.56.0","0.57.0","0.58.0","0.59.0"):
+    if version in ("0.56.0","0.57.0","0.58.0","0.59.0","0.60.0"):
         def invoke(**request):
             payload=json.dumps(request,ensure_ascii=False,separators=(",",":")).encode("utf8")
             answer=subprocess.check_output([exe,"hdi","-"],cwd=folder,env=env,input=payload,timeout=240)
             return json.loads(answer)
+        if version=="0.60.0":
+            auto=project["control_alternatives"]
+            assert auto==invoke(op="control_header",source=source)
+            assert auto["ok"] and auto["source_key"]==receipt["board"]
+            assert not any(auto[k] for k in ("adopted","qualified","measured","production"))
+            connected=[r for r in auto["candidates"] if r["connected"]]
+            assert len(connected)==auto["search"]["connected_candidates"]>0
+            assert all(r["selected"]["connected"] and not r["selected"]["duplicate"] for r in connected)
+            cases=source["supply_audit"]["cases"]
+            hot=max((r["conditions"] for r in cases),key=lambda c:sum(c["watts"].values()))
+            first=dict(hot,pitch_um=200,plane_refinement=1,h_w_m2k=6,heat_model="slices")
+            spread=invoke(op="thermal_spread",board=source["board"],routes=source["routes"],
+                          bypass=source["bypass"],conditions=first,pitches_um=[200,250,500],
+                          evaluations=8,detail=True)
+            assert spread["board"]==receipt["board"] and spread["ok"] and spread["final_checked"]==3
+            assert spread["evaluations"]==len(spread["trace"])<=spread["budget"]==8
+            assert not any(spread[k] for k in ("adopted","qualified","measured","production"))
+            for pitch,step in zip((200,250,500),spread["trace"][-3:],strict=True):
+                assert step["ok"] and step["copper"]==spread["final"] and step["pitch_um"]==pitch
+                direct=invoke(op="rail_audit",board=source["board"],routes=spread["routes"],
+                              conditions=dict(first,pitch_um=pitch))
+                assert direct["ok"] and abs(direct["max_rise_k"]-step["rise_k"])<1e-6
+            assert sha((generated/"source.json").read_bytes())==receipt["entries"]["source.json"]
         fitted=invoke(op="mcu_supply_trials",source_json=(generated/"source.json").read_bytes().decode(),place_and_route=True)
         assert fitted["source_sha256"]==receipt["entries"]["source.json"]
         assert fitted["eligible_count"]==0 and len(fitted["layout"])==len(fitted["alternatives"])>0
         assert all(x["status"]!="REJECTED" for x in fitted["layout"])
-        if version in ("0.57.0","0.58.0","0.59.0"):
+        if version in ("0.57.0","0.58.0","0.59.0","0.60.0"):
             assert all(x["status"] == "ROUTED_GEOMETRY_ONLY" and x["repair"]["cut_grids"] == 2
                        and x["repair"]["ground_bonds"] == 2 and not x["repair"]["rejected"]
                        for x in fitted["layout"])
-        if version in ("0.58.0","0.59.0"):
+        if version in ("0.58.0","0.59.0","0.60.0"):
             trial=invoke(op="rail_envelope",board=source["board"],routes=source["routes"],
                          domains=source["supply_audit"]["domains"],copper_c=75.,
                          max_drop_fraction=0.015,pitch_um=400,plane_refinement=4,
@@ -285,7 +308,7 @@ def smoke(folder, version):
                      conditions=dict(case["conditions"],heat_model="refined",pitch_um=500,h_w_m2k=7,plane_refinement=1))
         assert plate["board"]==receipt["board"] and plate["converged"] and not plate["qualified"]
         assert plate["refined"]["cells"]>0 and abs(plate["balance_w"])<1e-7
-        if version=="0.59.0":
+        if version in ("0.59.0","0.60.0"):
             fine=invoke(op="rail_envelope",board=source["board"],routes=source["routes"],
                         domains=source["supply_audit"]["domains"],copper_c=75.,
                         max_drop_fraction=0.015,pitch_um=400,plane_refinement=4,

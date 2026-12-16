@@ -196,8 +196,20 @@ def gate(project, exe):
         and evidence["mesh"] == sha(folder / "accuracy" / f"mesh-{resolve.SIDES}.json"),
         "fresh controller evidence",
     )
+    expected = summary(study)
+    if report["diagnostics"]["schema"] == "ControllerEvidence/4":
+        from controller_060 import margins
+        from order_review_060 import bind
+
+        signed = bind(project, study)
+        need(
+            signed == read(folder / "rail_order.json")
+            and signed == report["diagnostics"]["conditional"]["rail_order"],
+            "unbound pressure ordering",
+        )
+        expected = margins(expected, signed)
     need(
-        summary(study) == live["M04"]["evidence"]["resolution"] and study["covered"],
+        expected == live["M04"]["evidence"]["resolution"] and study["covered"],
         "unresolved numerical accuracy",
     )
     need(

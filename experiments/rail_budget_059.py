@@ -11,7 +11,9 @@ import argparse
 import json
 import re
 
+import mcu_demand_054 as authority
 from mcu_demand_054 import verify as demand
+from mcu_accuracy_055 import verify as verify_rating
 from mcu_supply_f0 import check as supply_check
 from rail_sign_058 import read, subject, certified, unique, TDK
 from rail_topology_058 import strip
@@ -101,9 +103,10 @@ def load_ledger(ledger, net, voltage_mv, rating, esr):
     rail = ledger["rails"][net]
     upper = {}
     caps = []
+    approved = authority.trusted()
     for label, item in rail["branches"].items():
         if item["max_ma"] is None:
-            if item["scope"] == "dielectric_dc_leakage":
+            if item["scope"] == authority.CAP:
                 caps.append(label)
             continue
         if item["scope"] == "series_resistance":
@@ -111,19 +114,36 @@ def load_ledger(ledger, net, voltage_mv, rating, esr):
             x = voltage_mv / r
         elif item["scope"] == "external_request":
             x = decimal(item["max_ma"])
+            need(x == decimal(authority.EXTERNAL), "external demand")
         else:
-            raise ValueError("new load type needs source review")
+            # Only after demand(src) has matched physical pads and exact SWD wiring.
+            kind, mpn = item["scope"], item["mpn"]
+            proof = approved.get(kind, {}).get(mpn)
+            temp = (-40, 105) if kind == authority.MCU else authority.TEMP
+            need(
+                kind in (authority.CAP, authority.TAP, authority.MCU)
+                and authority.applicable(proof, kind, mpn, authority.VOUT, temp)
+                and item["evidence"] == proof,
+                "not an operating limit",
+            )
+            x = decimal(proof["max_ma"])
         need(
             isclose(float(x), item["max_ma"], rel_tol=1e-12, abs_tol=1e-12),
             "changed ledger",
         )
         upper[label] = x
     total = sum(upper.values(), F())
+    missing = sorted(set(rail["branches"]) - set(upper))
     need(
         rating == rail["rated_ma"]
+        and missing == rail["missing"]
         and isclose(float(total), rail["bounded_subtotal_ma"], rel_tol=1e-12)
-        and rail["upper_ma"] is None
-        and total < rating,
+        and (
+            rail["upper_ma"] is None
+            if missing
+            else authority.finite(rail["upper_ma"])
+            and isclose(float(total), rail["upper_ma"], rel_tol=1e-12)
+        ),
         "rating or bounded subtotal",
     )
     return dict(
@@ -132,11 +152,13 @@ def load_ledger(ledger, net, voltage_mv, rating, esr):
         unresolved=rail["missing"],
         direct_unknown_capacitors=sorted(caps),
         sufficient_combined_unknown_ceiling_ma=lo(rating - total),
-        operating_upper_ma=None,
+        operating_upper_ma=None if missing else hi(total),
         isolation_if_entire_regulator_free=series_only(voltage_mv, rating, esr),
         isolation_if_all_remaining_budget_free=series_only(
             voltage_mv, rating - total, esr
-        ),
+        )
+        if total < rating
+        else None,
         scope="Same nonnegative signal and local voltage assumptions as RailDemand/1. Remaining budget is not a load or a measured upper bound.",
     )
 
@@ -404,6 +426,86 @@ def envelope(src, spec, ports, all_r, t):
     )
 
 
+def review_loads(src, spec, args):
+    """Rebuild before consuming. A pressure case never fills a missing upper bound."""
+    ledger = demand(src)
+    accuracy = True if verify_rating(src) else None
+    need(
+        ledger["output_missing"] == args["unknown"]
+        and ledger["output_upper_ma"] == args["working_ma"]
+        and src["supply_audit"]["checks"]["full_rating_accuracy"] is accuracy,
+        "unverified operating evidence",
+    )
+    ports = binding(src, ledger)
+    rows = {
+        n: load_ledger(ledger, n, spec["target"][1], spec["rating"], spec["esr"])
+        for n in ports["regulators"]
+    }
+    # Only carriers that have an approved operating/application record gain
+    # the extra fields. Historical no-proof packets keep their format.
+    accepted = {
+        net + "/" + pin: branch["evidence"]["source_sha256"]
+        for net, rail in ledger["rails"].items()
+        for pin, branch in rail["branches"].items()
+        if branch["scope"]
+        in {authority.CAP, authority.TAP, authority.MCU, authority.LDO}
+        and branch["max_ma"] is not None
+    }
+    vin = ledger["rails"]["VIN"]
+    extras = {
+        name: decimal(row["max_ma"])
+        for name, row in vin["branches"].items()
+        if name not in rows and row["max_ma"] is not None
+    }
+    for n, row in rows.items():
+        transferred = vin["branches"][n]
+        need(
+            transferred["scope"] == "output_transfer"
+            and transferred["max_ma"] == ledger["rails"][n]["upper_ma"]
+            and (row["operating_upper_ma"] is None) == (n in vin["missing"]),
+            "output transfer",
+        )
+    output_complete = all(not x["unresolved"] for x in rows.values())
+    need(
+        (ledger["output_upper_ma"] is not None) == output_complete
+        and (ledger["input_upper_ma"] is None) == bool(vin["missing"]),
+        "ledger coverage",
+    )
+    if not accepted:
+        return ledger, ports, rows, {}
+    # Use the already outward-rounded per-rail values, never the stress sum.
+    output = sum((F(r["known_total_ma"]) for r in rows.values()), F())
+    extra = sum(extras.values(), F())
+    within = all(F(row["known_total_ma"]) <= spec["rating"] for row in rows.values())
+    need(
+        ledger["rated_for_operation"] is (within if output_complete else None),
+        "rating boundary",
+    )
+    if accuracy:
+        need(
+            output_complete and within and not vin["missing"],
+            "joint rating needs both tiers",
+        )
+    return (
+        ledger,
+        ports,
+        rows,
+        dict(
+            operating=dict(
+                approved=accepted,
+                output_upper_ma=hi(output) if output_complete else None,
+                input_upper_ma=None if vin["missing"] else hi(output + extra),
+                vin_extra_unknown=sorted(set(vin["missing"]) - set(rows)),
+                vin_extra_subtotal_ma=hi(extra),
+                rated_for_operation=ledger["rated_for_operation"],
+                regulator_accuracy=accuracy,
+                pressure_ma={n: r["pressure_ma"] for n, r in ledger["rails"].items()},
+                scope="Each rail assessed separately. VIN includes each complete output once. No ground-current injection, ramp, matrix or thermal proof inferred.",
+            )
+        ),
+    )
+
+
 def verify(pkg, mesh, expected_sha256):
     """The digest is supplied out of band, not taken from either input."""
     data = (pkg / "source.json").read_bytes()
@@ -420,19 +522,7 @@ def verify(pkg, mesh, expected_sha256):
     item = certified(mesh, expected_sha256, sha, 128)
     spec = inputs(src)
     args = subject(src)
-    ledger = demand(src)
-    need(
-        ledger["output_missing"] == args["unknown"]
-        and ledger["output_upper_ma"] is None
-        and ledger["input_upper_ma"] is None
-        and src["supply_audit"]["checks"]["full_rating_accuracy"] is None,
-        "new operating evidence needs review",
-    )
-    ports = binding(src, ledger)
-    rows = {
-        net: load_ledger(ledger, net, spec["target"][1], spec["rating"], spec["esr"])
-        for net in ports["regulators"]
-    }
+    ledger, ports, rows, operating = review_loads(src, spec, args)
     cut = strip(src, args)
     need(
         all(record["status"] == "ONE_BOUNDARY" for record in cut.values()),
@@ -454,6 +544,7 @@ def verify(pkg, mesh, expected_sha256):
     sweep = [envelope(src, spec, ports, resistances, t) for t in ceilings]
     return dict(
         schema="RailBudget/1",
+        **operating,
         board=src["key"],
         source=sha,
         mesh=expected_sha256,

@@ -348,7 +348,7 @@ def audit(root, manifest, *, generation=53):
     cold, exe, q, pkg, idx, key, revision, d, src, stats = prepare(
         root, manifest, proof
     )
-    need(generation in (53, 54, 55, 56, 57, 58, 59), "unsupported hardware generation")
+    need(generation in (53, 54, 55, 56, 57, 58, 59, 60), "unsupported hardware generation")
     prior = generation - 1
     previous = read(f"output/v0.{prior}.0/project{prior}/contract.json")
     baseline = read("output/v0.52.0/project52/cold/cold.json")
@@ -440,6 +440,10 @@ def audit(root, manifest, *, generation=53):
         q,
         edit,
     )
+    if generation >= 60:
+        import transport_060 as wire
+
+        edit["transport"] = wire.audit(branch_dir, pkg, q)
     margins = thermal(
         (root / manifest["heat"]).parent, proof("heat"), idx, src, trial, exe, routes
     )
@@ -697,13 +701,19 @@ def audit(root, manifest, *, generation=53):
     matrix_ok = loads["mesh_convergence_established"]
     if generation >= 59:
         resolved = conditions["resolution"]
+        if generation >= 60:
+            from controller_060 import margins as signed_margins
+
+            resolved = signed_margins(resolved,conditions["rail_order"])
+            thermal_proof["conditional_heat"] = conditions["conditional_heat"]
+            thermal_proof["separate_trials"] = conditions["spread_candidates"]
         matrix_ok = resolved["covered"] and resolved["chosen"] is not None
         # A numerical refinement cannot erase an operating conflict or a
         # failure of the original model. Retain every independent sample.
         corner = corner and all(
             row.get("graph_minimum_signed_uv", row["minimum_signed_uv"]) >= 0
             and not row["conflicts"]
-            and not (set(row["pending"]) - cleared)
+            and not (set(row["remaining"] if generation >= 60 and "remaining" in row else row["pending"]) - cleared)
             for row in resolved["screens"]
         )
     gate(
@@ -873,7 +883,10 @@ def audit(root, manifest, *, generation=53):
     io_pass = io["qualification"] == PASS and not remaining
     io_fail = io["qualification"] == FAIL
     if generation >= 58:
-        import mcu_io_058 as endpoints
+        if generation >= 60:
+            import mcu_io_060 as endpoints
+        else:
+            import mcu_io_058 as endpoints
 
         active = endpoints.audit(pkg, inputs["receipt"])
         endpoint = endpoints.summary(active)
@@ -884,6 +897,24 @@ def audit(root, manifest, *, generation=53):
         remaining = active["review"]["pending"]
         io_pass = endpoint["status"] == PASS and not remaining and endpoint["review_sha256"] is not None
         io_fail = io_fail or endpoint["status"] == FAIL
+        if generation >= 60:
+            from contact_path_060 import audit as contact_path
+            from shared_pclk_060 import audit as clock_pair
+
+            shared = clock_pair(pkg, inputs["receipt"])
+            need(shared["identity"] == identity
+                 and shared["review_sha256"] == endpoint["review_sha256"],
+                 "USART evidence belongs to different terminals")
+            reference["shared_clock"] = shared
+            io_pass = io_pass and shared["status"] == PASS
+            io_fail = io_fail or shared["status"] == FAIL
+            path_check = contact_path(pkg, inputs["receipt"])
+            need(path_check["identity"] == identity
+                 and path_check["review_sha256"] == endpoint["review_sha256"],
+                 "contact series evidence belongs to different terminals")
+            reference["contact_path"] = path_check
+            io_pass = io_pass and path_check["status"] == PASS
+            io_fail = io_fail or path_check["status"] == FAIL
     gate(
         "M08",
         io_pass
@@ -956,7 +987,8 @@ def audit(root, manifest, *, generation=53):
         "M09",
         build["checked_nominal"]
         and window["nominal_design"] == PASS
-        and not window["unresolved"],
+        and not window["unresolved"]
+        and (generation < 60 or not build["missing_evidence"]),
         bool(build["blockers"]) or not physical or insufficient_ring,
         "Process and remaining fabrication tolerances",
         **artwork,
@@ -1021,6 +1053,8 @@ def audit(root, manifest, *, generation=53):
     )
     parent = (root / manifest["cold"]).parent
     stable = budget(cold, parent, q, idx, exe)
+    if generation >= 60:
+        stable = wire.strict_cost(cold, parent, q, exe) and stable
     for run, name in zip(cold["runs"], ("initial", "repeat"), strict=True):
         folder = parent / name
         cold_reply(read(folder / "stdout.json"), run, idx)

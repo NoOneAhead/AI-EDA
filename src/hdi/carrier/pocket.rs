@@ -63,11 +63,35 @@ fn covered(items: &[Shape], p: Pt) -> bool {
     items.iter().any(|s| s.touches(point))
 }
 
+// Distance to each filled convex primitive is convex. The nearest copper
+// is no farther than the mean distance to the two seed strokes. The mean
+// over the whole square is bounded by its maximum at the four corners.
+// Clamp signed clearance where a corner lies *inside* the swept copper.
+fn corner_bound(strokes: [Shape; 2], p: Pt) -> f64 {
+    let half = STEP / 2;
+    let mut diameter = 0_f64;
+    for dx in [-half, half] {
+        for dy in [-half, half] {
+            let vertex = Shape::circle(p.plus(Pt(dx, dy)), 0);
+            let a = strokes[0].clearance(vertex).max(0.);
+            let b = strokes[1].clearance(vertex).max(0.);
+            diameter = diameter.max(a + b);
+        }
+    }
+    // The 1 nm guard keeps equality on the unresolved side of LIMIT.
+    diameter * 0.5 + 0.001
+}
+
 // Cells traversable unless *entirely* covered by one primitive. Using eight
 // neighbours and allowing uncertain cells only enlarges reachable empty space.
 // If the empty-space component cannot contain a 127 um disk even in this
 // superset, it is a sound narrow-pocket witness. Bounds are in artwork space.
-fn enclosed(items: &[Shape], seed: Pt, cost: &mut Cost) -> Res<Option<(usize, f64)>> {
+fn enclosed(
+    items: &[Shape],
+    seed: Pt,
+    strokes: [Shape; 2],
+    cost: &mut Cost,
+) -> Res<Option<(usize, f64)>> {
     if covered(items, seed) {
         return Ok(None);
     }
@@ -85,7 +109,11 @@ fn enclosed(items: &[Shape], seed: Pt, cost: &mut Cost) -> Res<Option<(usize, f6
             .iter()
             .map(|s| s.clearance(dot))
             .fold(f64::INFINITY, f64::min);
-        max_radius = max_radius.max(distance + f64::from(GUARD));
+        let mut bound = distance.max(0.) + f64::from(GUARD);
+        if 2. * bound >= LIMIT && 2. * distance < LIMIT {
+            bound = bound.min(corner_bound(strokes, p));
+        }
+        max_radius = max_radius.max(bound);
         if 2. * max_radius >= LIMIT || seen.len() > MAX_CELLS {
             cost.open_or_large += 1;
             return Ok(None);
@@ -169,7 +197,7 @@ fn inspect(b: &Board, r: &Run, w: &World<'_>, cost: &mut Cost) -> Res<Vec<Pocket
                     if covered(&items, seed) {
                         continue;
                     }
-                    if let Some((cells, bound)) = enclosed(&items, seed, cost)? {
+                    if let Some((cells, bound)) = enclosed(&items, seed, [a, z], cost)? {
                         found.push(Pocket {
                             net: r.net.clone(),
                             layer,
@@ -285,6 +313,8 @@ fn attempt(
             cost.reject("trace_limit");
             continue;
         }
+        // Try constant-width offsets before increasing copper at nearby
+        // apertures. If endpoints constrain the path, try widening next.
         for d in (step..=500).step_by(step as usize) {
             for &i in &defect.edges {
                 if !movable(b, &runs[idx], i) {
@@ -322,6 +352,7 @@ fn attempt(
                     }
                     let next = scan(b, runs, cost)?;
                     if next.len() < pending.len()
+                        && seams::clear(b, &runs[idx])
                         && next.iter().all(|p| {
                             pending.iter().any(|q| {
                                 p.net == q.net
@@ -338,6 +369,71 @@ fn attempt(
                     cost.reject("unresolved_or_new_slot");
                     runs[idx] = old;
                 }
+            }
+        }
+        let max =
+            b.d.rules
+                .power
+                .as_ref()
+                .and_then(|p| p["spread_max_um"].as_i64())
+                .and_then(|v| i32::try_from(v).ok())
+                .unwrap_or(0);
+        if max > 0
+            && !b.d.locked.contains(&defect.net)
+            && !b
+                .d
+                .pairs
+                .iter()
+                .any(|(a, z, _)| a == &defect.net || z == &defect.net)
+            && !b
+                .d
+                .coupled
+                .iter()
+                .any(|pair| pair.nets.contains(&defect.net))
+        {
+            let [i, j] = defect.edges;
+            let widths = [b.trace_width(&runs[idx], i), b.trace_width(&runs[idx], j)];
+            let extra = defect.gap_um.ceil() as i32 + 2 * ETCH;
+            for share in [extra / 2, extra - extra / 2, 0, extra] {
+                let sizes = [widths[0] + 2 * share, widths[1] + 2 * (extra - share)];
+                if sizes.iter().any(|&v| v > max) {
+                    continue;
+                }
+                require(cost.trials < MAX_MOVES, "pocket move budget")?;
+                cost.trials += 1;
+                let old = runs[idx].width_um.clone();
+                for (k, w) in [(i, sizes[0]), (j, sizes[1])] {
+                    if w != b.trace_width(&runs[idx], k) {
+                        runs[idx].width_um.insert(k, w);
+                    }
+                }
+                match safe(b, runs, bypass) {
+                    Ok(()) => {
+                        let next = scan(b, runs, cost)?;
+                        if next.len() < pending.len()
+                            && seams::clear(b, &runs[idx])
+                            && next.iter().all(|f| {
+                                pending.iter().any(|g| {
+                                    g.net == f.net
+                                        && g.edges == f.edges
+                                        && g.layer == f.layer
+                                        && g.seed_um == f.seed_um
+                                })
+                            })
+                        {
+                            return Ok(Some(
+                                json!({"method":"widen","net":defect.net,"edges":defect.edges,
+                                "from":widths,"to":sizes,"layer":defect.layer,"added_length_um":0}),
+                            ));
+                        }
+                        cost.reject("remaining_gap");
+                    }
+                    Err(e) => {
+                        cost.reject("spread");
+                        cost.last_error = Some(e);
+                    }
+                }
+                runs[idx].width_um = old;
             }
         }
     }

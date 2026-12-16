@@ -1,8 +1,18 @@
-# AI-EDA 0.59.0
+# AI-EDA 0.60.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.59.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.60.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.60 · 端子负载、热点改线与独立回读
+
+在 Windows x64 便携包根目录执行 `dist/aieda.exe hdi examples/acceptance/hardware-project.json --out build/controller60`。工程入口从中文需求生成独立可编辑的四层 MCU 工程。发现开关应用条件缺口时，会尝试将控制支路迁移到空闲端子，搜索局部走线并保留每个候选的结果。
+
+新增 `control_header`、`thermal_spread` 和 `rail_audit.feedback`。可从实际热点反查铜线，在保持旁路端点和过孔的条件下比较换角、加宽与局部偏移。变更后重新求解，每档热网格都要使用同一份铜。对照程序分别回读电源网络、接触面、开窗及制造文件。
+
+十道公开题中，四层 MCU 已通过自主设计、布局布线和制造数据三级审查。其余 9 题未分级。整板离线验证仍为 0/10，未开启盲测。
+
+[分级说明](docs/acceptance-stages-060.md) · [调用和模型](docs/project-060.md) · [验收与成本](docs/validation-060.md) · [首板分项证据](output/v0.60.0/project60/contract.json) · [候选温升](output/v0.60.0/project60/physical/spread.json)
 
 ## 0.59 · 电源误差复核与热网格修正
 

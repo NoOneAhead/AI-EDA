@@ -207,28 +207,43 @@ def requirement(allowable_ua, anchor_ua, reserved_ua):
     return (allowable_ua - reserved_ua) / anchor_ua
 
 
-def headroom(rail):
+def headroom(rail, *, replace_caps=False):
     # Upper round each verified load to the next microamp before subtracting.
     from math import ceil
 
-    need(rail["rated_ma"] == 300 and rail["upper_ma"] is None, "unexpected ledger")
+    need(
+        rail["rated_ma"] == 300 and (rail["upper_ma"] is None) == bool(rail["missing"]),
+        "unexpected ledger",
+    )
     charged = 0
     for b in rail["branches"].values():
         if b["max_ma"] is not None:
+            scope = b["scope"]
             need(
-                b["scope"] in {"series_resistance", "external_request"}
-                and dec(b["max_ma"]) > 0,
+                scope
+                in {
+                    "series_resistance",
+                    "external_request",
+                    base.demand.TAP,
+                    base.demand.MCU,
+                    base.demand.CAP,
+                }
+                and (
+                    dec(b["max_ma"]) > 0
+                    or (scope == base.demand.TAP and b["max_ma"] == 0)
+                ),
                 "new load class",
             )
-            charged += ceil(dec(b["max_ma"]) * 1000)
+            if not replace_caps or scope != base.demand.CAP:
+                charged += ceil(dec(b["max_ma"]) * 1000)
     free = dec(rail["rated_ma"]) * 1000 - charged
-    need(free > 0, "known loads exceed budget")
     return free
 
 
 def assess(src):
     old = base.assess(src)
-    railbook = base.demand.verify(src)["rails"]
+    ledger = base.demand.verify(src)
+    railbook = ledger["rails"]
     cases = {part["id"]: part["package"]["kind"] for part in src["board"]["parts"]}
     need(
         src["supply_audit"]["contacts"]["reference_allowance_mv"] == 50
@@ -239,7 +254,7 @@ def assess(src):
         "DC domain",
     )
     high_mv = 3399
-    need(old["operating_upper_ma"] is None, "new evidence requires separate review")
+    need(old["operating_upper_ma"] == ledger["output_upper_ma"], "operating total")
     models = {}
     rails = {}
     for net in ("VCC", "VEXT"):
@@ -260,7 +275,7 @@ def assess(src):
             need(
                 cases[pad.split(".")[0]] in (case, "C" + case)
                 and nf.denominator == 1
-                and part["approved_ma"] is None
+                and part["approved_ma"] == railbook[net]["branches"][pad]["max_ma"]
                 and (case, nf) in CELLS,
                 "case, value, or prior rating changed",
             )
@@ -280,16 +295,27 @@ def assess(src):
             anchor += F(alt["hot_point_nominal_basis_ua"])
             tdk += point
             present[pad] = dict(original=name, supply=part["supply"])
-        free = headroom(railbook[net])
+            if part["approved_ma"] is not None:
+                present[pad]["original_approved_ma"] = part["approved_ma"]
+        # A substitution removes the old shunts. Do not transfer their
+        # operating evidence to the proposed parts or charge them twice.
+        remaining = headroom(railbook[net])
+        free = headroom(railbook[net], replace_caps=True)
+        factor = requirement(free, anchor, F()) if free >= 0 else None
         rails[net] = dict(
             pads=present,
             other_unbounded=sorted(set(railbook[net]["missing"]) - labels),
-            free_for_all_unproven_ua=int(free),
+            free_for_all_unproven_ua=int(remaining),
+            **(dict(replacement_free_ua=int(free)) if free != remaining else {}),
             original_sum_at_test_points_ua=q(tdk),
             candidate_sum_at_hot_points_ua=q(anchor),
-            maximum_k_if_no_other_load=q(requirement(free, anchor, F())),
+            maximum_k_if_no_other_load=q(factor) if factor is not None else None,
             room_for_other_ua_if_k_one=q(free - anchor),
-            proof_needed="K*sum_hot_point_uA + other_uA <= free_uA. K and other loads still need independent evidence.",
+            proof_needed=(
+                "K*sum_hot_point_uA + other_uA <= replacement_free_uA. No transfer of prior capacitor limits."
+                if remaining != free
+                else "K*sum_hot_point_uA + other_uA <= free_uA. K and other loads still need independent evidence."
+            ),
             warranted_k=None,
             operating_ua=None,
         )

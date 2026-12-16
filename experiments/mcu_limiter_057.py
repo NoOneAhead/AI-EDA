@@ -2,6 +2,7 @@
 
 from argparse import ArgumentParser
 from pathlib import Path
+from math import fsum
 from hashlib import sha256
 import json
 
@@ -145,9 +146,10 @@ def application(source, trial, book, sw):
         if b["scope"] == "all_active_modes_crystal_io_drive_internal_pulls_vbat"
     ]
     need(
-        branch["branches"][controller]["max_ma"] is None and sw["covers_ambient"],
+        sw == assess(source) and sw["covers_ambient"],
         "unsupported controller or accessory",
     )
+    core_max = branch["branches"][controller]["max_ma"]
     banks = trial["power_banks"]
     stage = banks[rail]
     card = book["parts"][stage["mpn"]]["limits"]
@@ -192,7 +194,6 @@ def application(source, trial, book, sw):
             owner == out_cap
             and trial["substitutions"][owner] == mpn
             and branch["branches"][pin]["scope"] == "dielectric_dc_leakage"
-            and branch["branches"][pin]["max_ma"] is None
             and book["parts"][mpn]["functions"] == ["ANODE", "CATHODE"]
             and parts[owner]["bind"] == {"1": rail, "2": source["board"]["ground"]}
             and condition["output_points_only"]["operating_leakage_max_ua"] is None,
@@ -238,13 +239,24 @@ def application(source, trial, book, sw):
         set(core["feed"]) <= set(controller.split("+")) and core["current_a"] > 0,
         "controller stress binding",
     )
-    rebuilt = core["current_a"] * 1000 + sw["conditional_rail_subtotal_ma"]
+    # Separate pressure from the active limit, substitute the actual probe
+    # profile once and remove only a capacitor that this ECO really replaces.
+    exclude = {controller, sw["port"]["target"]["VTref"]}
+    if parts[out_cap]["mpn"] != source["schematic"]["bom"][out_cap]:
+        exclude.add(out_cap + ".1")
+    fixed = fsum(
+        row["max_ma"]
+        for k, row in branch["branches"].items()
+        if k not in exclude and row["max_ma"] is not None
+    )
+    fixed += sw["conditional_probe_reference_upper_ma"]
+    rebuilt = max(core["current_a"] * 1000, core_max or 0) + fixed
     old = screen(
         stage["pressure_only_ma"],
         card["rated_ma"],
         nominal,
         lo,
-        sw["conditional_rail_subtotal_ma"],
+        fixed,
         rise,
     )
     pressure = max(rebuilt, stage["pressure_only_ma"])
@@ -253,7 +265,7 @@ def application(source, trial, book, sw):
         card["rated_ma"],
         nominal,
         lo,
-        sw["conditional_rail_subtotal_ma"],
+        fixed,
         rise,
     )
     patch = dict(
@@ -290,9 +302,11 @@ def application(source, trial, book, sw):
         original_screen_choice=old["preferred"],
         controller_stress_ma=core["current_a"] * 1000,
         pressure_screen_ma=pressure,
-        strict_inverse=inverse(pressure, card["rated_ma"]),
+        strict_inverse=inverse(pressure, card["rated_ma"])
+        if pressure < card["rated_ma"]
+        else None,
         rated_ma=card["rated_ma"],
-        conditional_fixed_subtotal_ma=sw["conditional_rail_subtotal_ma"],
+        conditional_fixed_subtotal_ma=fixed,
         **budget,
     )
 
@@ -335,7 +349,9 @@ def study(source, trials, book):
             "No geometry, copper, coupled thermal, signal, sequence, transient or fault verification",
         ],
         eligible_for_board=False,
-        controller_operating_upper_ma=None,
+        controller_operating_upper_ma=src["supply_audit"]["supply_groups"][
+            "actual_operating_upper_ma"
+        ],
         qualified=False,
     )
 

@@ -2,6 +2,8 @@
 //! Neither request.test nor a saved report can add an approved source.
 use super::*;
 mod admission;
+mod applicability;
+mod spatial;
 use admission::{Evidence, Scope, evaluate};
 
 const SOURCES: &str = include_str!("../../../library/timing/fitted_clock.json");
@@ -111,7 +113,41 @@ pub(super) fn attach(
     let e = review.map_or(&empty, |x| &x.bounds);
     let d = number(&report["bus"], "rated_load_positive_ppm")? * 1e-6;
     let hz = number(k, "hse_hz")?;
-    let scope = Scope {
+    // The rated library and the same pair used in the routed model supply
+    // the application domain. No certificate may select another trial.
+    let installed_domain = || -> Option<applicability::Domain> {
+        let mpn = report["current"]["mpn"].as_str()?;
+        let mut rows = report["trials"]
+            .as_array()?
+            .iter()
+            .filter(|t| t["mpn"] == mpn);
+        let trial = rows.next()?;
+        let crystal = circuit.crystal;
+        let limits = &crystal.limits;
+        let reference_load = number(&crystal.parameters, "load_pf").ok()?;
+        if rows.next().is_some()
+            || trial["unchanged"] != true
+            || trial["target_pf"] != reference_load
+            || report["startup_at_rated_load"]["load_pf"] != reference_load
+            || number(&crystal.parameters, "frequency_hz").ok()? != hz
+            || number(limits, "drive_max_uw").ok()? != number(&report["drive"], "max_uw").ok()?
+            || q["refs"] != json!(circuit.caps.map(|p| &p.id))
+            || !circuit.caps.iter().all(|p| p.mpn.as_str() == mpn)
+        {
+            return None;
+        }
+        Some(applicability::Domain {
+            ambient: parse(&q["ambient_c"]).ok()?,
+            rail: parse(&k["rail_v"]).ok()?,
+            ta: parse(&limits["ta_c"]).ok()?,
+            reference_load,
+            max_esr: number(limits, "esr_max_ohm").ok()?,
+            max_c0: number(limits, "c0_max_pf").ok()?,
+            shunt: parse(&trial["cap_corners_pf"]).ok()?,
+        })
+    };
+    let mut scope = Scope {
+        pvt: review.and_then(|_| installed_domain()),
         rated_hz: [hz * (1. - d), hz * (1. + d)],
         max_drive: number(&report["drive"], "max_uw")?,
         min_gain: number(&report["startup_at_rated_load"], "threshold")?,
@@ -138,7 +174,40 @@ pub(super) fn attach(
                 !v.is_empty() && v.values().all(|x| x.as_f64().is_some_and(|n| n >= 0.))
             }),
     };
-    let outcome = evaluate(&scope, e);
+    // Only compiled, reviewed evidence may invoke the distributed extension.
+    // Absence leaves all historical measurements and scores untouched.
+    let revised = e
+        .keys()
+        .any(|k| k.starts_with("scl_") || k.starts_with("sda_") || k == "bus_pf");
+    let mut incomplete = false;
+    if revised {
+        let reg = |k: &str| {
+            selected[k]
+                .as_u64()
+                .and_then(|x| u32::try_from(x).ok())
+                .unwrap_or(u32::MAX)
+        };
+        let ctx = spatial::Context {
+            rail: parse(&k["rail_v"])?,
+            total_pf: number(rc, "total_pf")?,
+            regs: ["dnf", "presc", "sclh", "scll", "sdadel", "scldel"].map(reg),
+            kernel_hz: reg("pclk_hz"),
+            analog_filter: selected["analog_filter"] != false,
+        };
+        incomplete = spatial::apply(&mut scope, e, ctx) == spatial::Check::Missing;
+    }
+    let mut outcome = evaluate(&scope, e);
+    if incomplete {
+        outcome.missing.push("distributed_edge_context");
+    }
+    if revised {
+        let negative = spatial::violations(&scope, e);
+        if !negative.is_empty() {
+            outcome.bus = "FAIL";
+            outcome.service_hz = None;
+            outcome.violations.extend(negative);
+        }
+    }
     let mut unresolved = outcome.missing.clone();
     unresolved.extend(&outcome.violations);
     let result = json!({"schema":"InstalledClock/1","registry_sha256":hash(SOURCES),

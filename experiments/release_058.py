@@ -74,10 +74,26 @@ def controls():
         from controller_059 import controls as physics_controls
 
         save(PROJECT / "physics_controls.json", physics_controls(PROJECT, EXE))
+    if GENERATION >= 60:
+        from controller_060 import controls as control_checks
+
+        package = PROJECT / "cold/initial/package"
+        python("test_operating_060")
+        subprocess.run([sys.executable, "-B", "experiments/test_choice_060.py"],
+            env=dict(os.environ,SOURCE=str(package/"source.json"),SOURCE_SHA256=sha(package/"source.json")),
+            check=True)
+        python("test_thermal_bound_060")
+        for method in ("applicability","joint","split","host","reachable","shunt","ramp"):
+            python(f"test_clock_{method}_060","--package",package,
+                   "--expect-receipt",sha(package / "receipt.json"))
+        save(PROJECT / "control_checks.json", control_checks(PROJECT))
 
 
 def review_inputs(write=False):
-    import mcu_io_058 as endpoints
+    if GENERATION >= 60:
+        import mcu_io_060 as endpoints
+    else:
+        import mcu_io_058 as endpoints
     import application_controls_058 as apps
     import clock_bypass_058 as bypass
     import clock_bypass_controls_058 as controls
@@ -108,7 +124,16 @@ def review_inputs(write=False):
         if write:
             save(path, data)
         assert read(path) == json.loads(enc(data))
-    return json.loads(enc(dict(contacts=ports, clock=clock, ratings=cases)))
+    checks = dict(contacts=ports, clock=clock, ratings=cases)
+    if GENERATION >= 60:
+        from test_contact_path_060 import controls as contact_path
+        from test_shared_pclk_060 import controls as clock_pair
+
+        checks["clock_pair"] = clock_pair(*params)
+        assert checks["clock_pair"]["actual"] == read(PROJECT/"contract.json")["records"]["M08"]["evidence"]["shared_clock"]
+        checks["series"] = contact_path(*params)
+        assert checks["series"]["real"] == read(PROJECT/"contract.json")["records"]["M08"]["evidence"]["contact_path"]
+    return json.loads(enc(checks))
 
 
 def field():
@@ -124,6 +149,11 @@ def gate(version=None):
         from controller_059 import gate as check_physics
 
         check_physics(PROJECT, EXE)
+    if GENERATION >= 60:
+        from controller_060 import controls as control_checks
+
+        assert read(PROJECT / "contract.json")["diagnostics"]["schema"] == "ControllerEvidence/4"
+        assert read(PROJECT / "control_checks.json") == control_checks(PROJECT)
     report = read(PROJECT / "contract.json")
     records = report["records"]
     controls = read(PROJECT / "coupon.json")

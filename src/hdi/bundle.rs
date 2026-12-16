@@ -355,6 +355,11 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         "adc_mpn":full["adc_mpn"],"signal_policy":full["signal_policy"],
         "cam_files":artwork.len(),"receipt_sha256":hash(&index),"evidence_gaps":full["evidence_gaps"],
         "qualified":false,"measured":false,"production":false});
+    if req.op == "hardware_project"
+        && let Some(branches) = carrier::control_route::automatic(&full["design"])
+    {
+        answer["control_alternatives"] = branches;
+    }
     if let Some(folder) = out {
         cam::write(folder, files)?;
         cam::write(&folder.join("cam"), artwork)?;

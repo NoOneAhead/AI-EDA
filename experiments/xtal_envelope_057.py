@@ -287,14 +287,12 @@ def challenge(h, gpair):
     )
 
 
-def profile(d, info):
-    a = audit(d, required=True)
+def profile(d, info, *, published_056=False):
+    a = audit(d, required=True, published_056=published_056)
     b = a["binding"]
     t = d["timing"]
-    need(
-        a["m06"]["status"] == "UNKNOWN" and a["source"] is None,
-        "reassess installed proof",
-    )
+    # Only the fitted audit above can supply installed M06. The pressure
+    # matrix remains conditional even when an independent source is accepted.
     need(
         (b["controller"], b["crystal"], b["hse_hz"]) == (F072, AB, 8000000)
         and b["fitted"],
@@ -426,18 +424,18 @@ def screen(p, info):
     return rows
 
 
-def mutations(origin, info, reference, sheet):
+def mutations(origin, info, reference, sheet, *, published_056=False):
     tests = {}
 
     def design(edit):
         d = deepcopy(origin)
         edit(d)
-        return profile(d, info)
+        return profile(d, info, published_056=published_056)
 
     def materials(k, val):
         cards = deepcopy(info)
         cards["crystals"][AB][k] = val
-        return profile(origin, cards)
+        return profile(origin, cards, published_056=published_056)
 
     def guard(edit):
         d = deepcopy(reference)
@@ -456,7 +454,9 @@ def mutations(origin, info, reference, sheet):
         "unrated_drive": lambda: materials("dl", card["dl"] * 10),
         "physical_promotion": lambda: design(
             lambda d: d["timing"]["contract"]["fitted_proof"]["m06"].update(
-                status="PASS"
+                status="UNKNOWN"
+                if reference["profile"]["status"]["status"] == "PASS"
+                else "PASS"
             )
         ),
         "temperature_shrink": lambda: design(
@@ -628,13 +628,13 @@ def checked_cards(data):
     return data
 
 
-def run(package, pdfs=None, st=None, mutate=False):
+def run(package, pdfs=None, st=None, mutate=False, *, published_056=False):
     need((pdfs is None) == (st is None), "supply both local PDF sources or neither")
     info = checked_cards(read(CARD_PATH))
     if pdfs is not None:
         checked_cards(sources(pdfs, st))
     d, identity = packet(package)
-    p = profile(d, info)
+    p = profile(d, info, published_056=published_056)
     rows = screen(p, info)
     sheet = read(package / "assembly.json")
     slot = envelope(d, sheet, p)
@@ -661,7 +661,7 @@ def run(package, pdfs=None, st=None, mutate=False):
         assumption="Single-mode BVD, high-reactance loaded branch, positive passive feedback, linear steady state. Supply swing is stress only. No mounted proof.",
     )
     if mutate:
-        out["adversarial"] = mutations(d, info, out, sheet)
+        out["adversarial"] = mutations(d, info, out, sheet, published_056=published_056)
     return out
 
 

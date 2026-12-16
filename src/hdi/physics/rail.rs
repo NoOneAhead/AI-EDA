@@ -5,6 +5,7 @@ pub(in crate::hdi) mod contact;
 use super::*;
 mod adaptive;
 pub(in crate::hdi) mod envelope;
+mod feedback;
 mod flight;
 mod polar;
 pub(in crate::hdi) mod ports;
@@ -416,7 +417,13 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
             o.keys().all(|k| {
                 matches!(
                     k.as_str(),
-                    "op" | "board" | "routes" | "conditions" | "matrices" | "detail" | "surface"
+                    "op" | "board"
+                        | "routes"
+                        | "conditions"
+                        | "matrices"
+                        | "detail"
+                        | "surface"
+                        | "feedback"
                 )
             })
         }) && ["detail", "matrices"]
@@ -439,7 +446,8 @@ pub(in crate::hdi) fn audit_with_ports(
     ports: Option<&ports::Profile<'_>>,
 ) -> V {
     use super::sheet::refined::{Plan, build};
-    let c: Case = parse(&q["conditions"])?;
+    let mut c: Case = parse(&q["conditions"])?;
+    let feedback = feedback::prepare(q, &c, ports.is_some())?;
     require(
         !c.wall_anchor || c.face_copper,
         "wall_anchor requires face_copper",
@@ -543,6 +551,7 @@ pub(in crate::hdi) fn audit_with_ports(
             g.rhs[g.ports[z]] -= i;
         }
     }
+    drop(drivers);
     let thermal = json!({"heat_model":c.heat_model,"pitch":h,"ambient_c":c.ambient_c,"basis":c.basis,"watts":c.watts,"loads":[],"h_w_m2k":c.h_w_m2k});
     let mut temperature = vec![c.ambient_c; size];
     let mut previous = vec![];
@@ -599,6 +608,10 @@ pub(in crate::hdi) fn audit_with_ports(
         for (k, g) in &nets {
             step.solve(k, g, &temperature)?;
         }
+        let flow = feedback
+            .as_ref()
+            .map(|f| f.deposit(b, &m, &mut step, &c.loads))
+            .transpose()?;
         let mapped = contact.as_ref().map(|g| g.push(&step.heat)).transpose()?;
         let (rise, stats, err) = cache.solve(mapped.as_deref().unwrap_or(&step.heat))?;
         let (hot, peak) = rise
@@ -638,7 +651,13 @@ pub(in crate::hdi) fn audit_with_ports(
 
         require(err.abs() < 1e-6 && dt.is_finite(), "rail heat balance")?;
         steps.push(json!({"i":it,"change_k":dt,"change_a":di,"copper_w":step.loss,"rise_k":max_rise,"heat_error_w":err,"iterations":stats["iterations"],"warm":stats["warm"]}));
-        let converged = dt < 0.01 && di.is_some_and(|x| x < 1e-6);
+        let mut converged = dt < 0.01 && di.is_some_and(|x| x < 1e-6);
+        if let Some(f) = &flow {
+            converged &= f.closed();
+            if detail {
+                steps.last_mut().unwrap()["feedback"] = f.summary();
+            }
+        }
         let divergent = max_rise + c.ambient_c > 200. || dt > 1000.;
         if it == max || divergent || converged {
             let mut ok = converged && !divergent && max_rise <= c.max_rise_c;
@@ -657,6 +676,12 @@ pub(in crate::hdi) fn audit_with_ports(
                 "level":3,"basis":c.basis,"max_rise_k":max_rise,"thermal_margin_k":c.max_rise_c-max_rise,
                 "hotspot":thermal_node,"copper_w":step.loss,"balance_w":err,"pitch_um":h,"board":b.key,
                 "scope":"DC centre lines and ideal pad nodes, via walls and cell-centred sheets. Fixed loads and device heat, effective substrate, no contact, junction, dynamic or measurement model."});
+            if let Some(f) = &flow {
+                out["feedback"] = f.report();
+                out["scope"] = json!(
+                    "DC static load lines on verified copper, named heat pads, linear regulators with fixed output voltage. This conditional model excludes regulator dynamics, junctions, external contact losses and measurement."
+                );
+            }
             if let Some(grid) = &contact {
                 out["refined"] = grid.describe(hot, matrices);
             }
@@ -785,6 +810,8 @@ pub(in crate::hdi) fn audit_with_ports(
             previous.clear();
             steps.clear();
             it = 0;
+        } else if let Some(f) = flow {
+            f.advance(&mut c.loads, &mut nets)?;
         }
     }
 }
