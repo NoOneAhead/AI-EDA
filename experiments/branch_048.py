@@ -129,7 +129,8 @@ def verify(c,q,exe,root):
     save(root/"replay.json",profile)
     fresh=root/"cold"
     t=perf_counter()
-    cold=run(profile,fresh,exe=exe)
+    wire = []
+    cold=run(profile,fresh,exe=exe,wire=wire)
     cold_s=perf_counter()-t
     assert cold["revision"]==revision and cold["written"]
     assert read(fresh/"design.json")==new
@@ -152,6 +153,8 @@ def verify(c,q,exe,root):
     row=dict(engine=sha(exe),opened=opened,preview=test,updated=updated,failed=failed,
              changed=sorted(changed),unaffected=len(orig)-len(changed),cam=cam,
              mcp=c.rows,cold_s=cold_s,qualified=False)
+    if q["op"] == "hardware_project":
+        row["replay_cli"] = wire
     save(root/"summary.json",row)
     print(root,changed,len(orig),round(cold_s,2),updated["elapsed_us"],updated["local_us"],flush=True)
 

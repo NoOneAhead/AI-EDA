@@ -139,7 +139,8 @@ def gate(version="0.52.0", *, project=None, checker=contract_052.audit):
     assert v["engine"] == sha(EXE)
     report = read(project / "contract.json")
     live, public = public_matrix_052._replay(
-        OUT, project, v["engine"], checker, legacy=checker is contract_052.audit
+        OUT, project, v["engine"], checker, legacy=checker is contract_052.audit,
+        peers=tuple(map(int,version.split("."))) >= (0,61,0)
     )
     assert all(
         live[k] == report[k]

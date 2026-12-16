@@ -85,3 +85,24 @@ fn replacement_does_not_ignore_bypass_or_roles() {
     c.parts.get_mut("ADS7866IDBVR").unwrap().parameters["serial"] = json!("fixed_output");
     assert!(substitute(&mut b, c).is_err());
 }
+
+#[test]
+fn declared_bus_limits_must_hold() {
+    let r: Request = parse(&request()).unwrap();
+    for (k, v) in [
+        ("v_digital_max_v", json!(3.2)),
+        ("sdata_off_leak_ua", json!(201)),
+        ("duty_pct", json!([51, 60])),
+        ("sdata_off_cap_pf", json!(50)),
+    ] {
+        let mut b = Book::read("analog", "AnalogParts/1").unwrap();
+        substitute(
+            &mut b,
+            Book::read("thermal_parts", "ThermalParts/1").unwrap(),
+        )
+        .unwrap();
+        assert!(electrical::screen(&r, &b).is_ok());
+        b.parts.get_mut("ADS7866IDBVR").unwrap().limits[k] = v;
+        assert!(electrical::screen(&r, &b).is_err());
+    }
+}

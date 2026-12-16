@@ -177,6 +177,16 @@ fn arrange(c: &Circuit, r: &Request, turn: usize, book: &Book) -> V {
     Ok(plan)
 }
 
+pub(super) const REVIEW_GAPS: &[&str] = &[
+    "dynamic_load_and_rail_noise",
+    "clock_and_io_timing",
+    "power_sequence_and_ramp",
+    "thermal_and_emc",
+    "effective_capacitance",
+    "land_pattern_review",
+    "no_external_backfeed",
+];
+
 pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     let r: Request = parse(q)?;
     require(
@@ -191,8 +201,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     let lib = library()?;
     let mut answer = json!({"qualified":false,"measured":false,"status":"no_candidate","ok":false,
         "mpn":chip.mpn,"eligible":pins.len(),"trials":search.trials,"budget_limited":search.bounded,"margins":margins,
-        "holds":["dynamic_load_and_rail_noise","clock_and_io_timing","power_sequence_and_ramp",
-        "thermal_and_emc","effective_capacitance","land_pattern_review","no_external_backfeed"]});
+        "holds":REVIEW_GAPS});
     let policy = r.signal_policy.as_deref().unwrap_or("guided");
     if r.signal_policy.is_some() {
         answer["signal_policy"] = json!(policy);

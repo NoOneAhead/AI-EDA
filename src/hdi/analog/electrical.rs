@@ -182,14 +182,15 @@ pub(super) fn screen(r: &Request, b: &Book) -> V {
     )?;
     let [low, high] = r.ambient_c.unwrap_or([0., 45.]);
     require(low <= high && high <= 70. && low >= -40., "ambient")?;
+    let rise = r.project.map_or(30., |v| v[0]);
     for part in [u, f, a] {
         let [cold, hot] = bounds(&part.limits, "ambient_c")?;
         require(
-            cold <= low && high + 30. <= hot,
-            "component temperature with 30 K rise",
+            cold <= low && high + rise <= hot,
+            "component temperature under declared rise",
         )?;
     }
-    let dt = (25. - low).abs().max((high + 30. - 25.).abs());
+    let dt = (25. - low).abs().max((high + rise - 25.).abs());
     let [cold, hot] = bounds(&f.limits, "ambient_c")?;
     let rated = number(reference, "rated_ma")?;
     let tolerance = number(&f.limits, "initial_pct_25c")? / 100.
@@ -216,6 +217,23 @@ pub(super) fn screen(r: &Request, b: &Book) -> V {
     // Explicit SDATA test-load condition. The receiver and inactive ADC
     // must share this allowance. CS and SCLK are driven off board.
     let sdata_ma = 0.2;
+    let leak = number(&a.limits, "sdata_off_leak_ua")?;
+    let [min_duty, max_duty] = bounds(&a.limits, "duty_pct")?;
+    let off = number(&a.limits, "sdata_off_cap_pf")?;
+    require(
+        min_duty <= 50.
+            && max_duty >= 50.
+            && off >= 0.
+            && leak >= 0.
+            && leak < sdata_ma * 1000.
+            && adc
+                .get("sdata_load_pf_test")
+                .is_none_or(|v| v.as_f64().is_some_and(|c| c > off))
+            && a.limits
+                .get("v_digital_max_v")
+                .is_none_or(|v| v.as_f64().is_some_and(|hi| r.logic_v.max(v_max) <= hi)),
+        "ADC duty, digital voltage or shared data-line budget",
+    )?;
     let load_ma = 2. * adc_ma + buf_ma + pull_ma + sdata_ma;
     let iq_ma = 0.001 * number(&f.limits, "iq_max_ua")?;
     require(
@@ -247,12 +265,13 @@ pub(super) fn screen(r: &Request, b: &Book) -> V {
     let error_bias = number(&u.parameters, "input_bias_typ_pa")? * 1e-12 * (r.source_ohm + rf);
     let vos = 0.001 * number(&u.limits, "vos_max_mv_at_5v_midrail")?;
     let lsb = v / (1 << bits) as f64;
-    let metric = if adc.get("conversion_min_ns").is_some() {
+    let metric = if a.limits.get("tue_lsb").is_some() || adc.get("conversion_min_ns").is_some() {
         "tue_lsb"
     } else {
         "adc_b_grade_tue_lsb"
     };
     let tue = lsb * number(&a.limits, metric)?;
+    require(tue >= 0., "ADC negative error bound")?;
     let fs = r.input_v[1] - r.input_v[0];
     let model_error =
         (vos + error_bias + r.input_v[1] * tolerance) / (1. - tolerance) + tue + 0.5 * lsb;
@@ -265,8 +284,8 @@ pub(super) fn screen(r: &Request, b: &Book) -> V {
     Ok(
         json!({"filter":filter,"spi":timing,"supply_v":supply,"reference_v":[v_min,v_max],
         "load_ma":load_ma,"input_ma":load_ma+iq_ma,"adc_ma":adc_ma,"buffer_ma":buf_ma,"pull_ma":pull_ma,
-        "sdata_ma":sdata_ma,"external_sdata_budget_ua":sdata_ma*1000.-number(&a.limits,"sdata_off_leak_ua")?,"vref_monitor":"high impedance only",
-        "capacitance_uf":cap_uf,"ambient_c":[low,high],"passive_temperature_c":[low,high+30.],"bits":bits,
+        "sdata_ma":sdata_ma,"external_sdata_budget_ua":sdata_ma*1000.-leak,"vref_monitor":"high impedance only",
+        "capacitance_uf":cap_uf,"ambient_c":[low,high],"passive_temperature_c":[low,high+rise],"bits":bits,
         "dc":{"span_v":fs,"reference_fraction":tolerance,"lsb_v":lsb,"adc_tue_v":tue,
             "bias_typ_v":error_bias,"offset_at_5v_midrail_v":vos,"conditional_v":model_error,
             "conditional_fraction":model_error/fs,"limit_v":fs*r.max_dc_fraction,

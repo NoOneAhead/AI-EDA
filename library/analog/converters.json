@@ -1,0 +1,13 @@
+{
+  "schema": "ConverterSources/1",
+  "version": 1,
+  "alternatives": [
+    {
+      "book": "thermal_parts",
+      "schema": "ThermalParts/1",
+      "mpn": "ADS7866IDBVR",
+      "package": "DBV0006A",
+      "version": 1
+    }
+  ]
+}

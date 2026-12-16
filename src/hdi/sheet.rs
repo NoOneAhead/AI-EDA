@@ -89,25 +89,8 @@ fn evidence(design: &Value, b: &Board, container: &Value) -> Res<Evidence> {
         "solution_status":container["status"],"result_ok":design["result"]["ok"],
         "temperature_screen":design["temperature_screen"],"rise_c":design["rise_c"],
         "holds":design["holds"],"geometry_ok":design["geometry_ok"],"board_screen_ok":design["board_screen"]["ok"]});
-    let held = design["ok"] != true
-        || container["ok"] == false
-        || design["result"]["ok"] == false
-        || [design, container].iter().any(|v| {
-            ["status", "power_status", "temperature_screen"]
-                .iter()
-                .any(|field| {
-                    v[field].as_str().is_some_and(|s| {
-                        s.split('_')
-                            .any(|w| matches!(w, "failed" | "blocked" | "rejected" | "over"))
-                    })
-                })
-        })
-        || design["geometry_ok"] == false
-        || design["board_screen"]["ok"] == false
-        || design["hard_failures"]
-            .as_array()
-            .is_some_and(|a| !a.is_empty())
-        || design["holds"].as_array().is_some_and(|a| !a.is_empty())
+    let held = fabrication::upstream_blocked(design)
+        || design["holds"].as_array().is_some_and(|v| !v.is_empty())
         || status != "no_cold_opens"
         || !conflicts.is_empty();
     let full = json!({"upstream":upstream,"cold_open":cold,"reported_open":reports,"route_state":status,

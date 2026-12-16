@@ -4,6 +4,14 @@
 use super::*;
 use assembly::{number, text};
 
+pub(in crate::hdi) const REVIEW_GAPS: &[&str] = &[
+    "host_levels_and_drive",
+    "reference_bias_and_capacitance",
+    "adc_kickback_and_noise",
+    "timing_and_startup",
+    "assembly_and_physical_tests",
+];
+
 fn assign(c: &mut Circuit, old: &Value, option: &Value) -> V {
     let chip = text(&old["design"]["trace"]["mux"], "controller")?;
     let pins: [String; 4] = parse(&option["pins"])?;
@@ -230,7 +238,7 @@ fn compile(q: &Value, old: &Value, option: &Value, lib: &Value) -> Res<(Circuit,
     let mut result = json!({"ok":true,"status":"netlist","qualified":false,"production":false,"measured":false,
        "request":plan,"source":q,"port":port,"analog":a["electrical"],"adc":a["adc_mpn"],"pin_map":a["pin_map"],"electrical":digital,
        "schematic":{"bom":c.a.bom,"nets":c.a.nets,"nc":c.a.nc},"mux":t["mux"],"bypass":c.bypass,
-       "parts":c.a.parts.len(),"nets":c.a.nets.len(),"holds":["host_levels_and_drive","reference_bias_and_capacitance","adc_kickback_and_noise","timing_and_startup","assembly_and_physical_tests"]});
+       "parts":c.a.parts.len(),"nets":c.a.nets.len(),"holds":REVIEW_GAPS});
     result["spi_screen"] = spi::assess(&result, old, &q["analog"])?;
     Ok((c, result))
 }

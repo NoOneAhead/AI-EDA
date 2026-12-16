@@ -1,0 +1,359 @@
+"""Read-only generator-independent regressions on real delivered package(s)."""
+
+from pathlib import Path
+from copy import deepcopy
+import json
+import argparse
+import re
+
+import general_fab_061 as g
+from carrier_physical_061 import check, canonical, package, topology
+from common_024 import save
+import readback_034 as rb
+
+
+def projection_controls():
+    """A one-micron off-centre opening, then the same copper filled in."""
+    import shapely as sh
+
+    def cover(lo, hi):
+        return True, "rect", 2400, hi - lo, (1000, (hi + lo) / 2), None
+
+    def path(x, y):
+        return True, "round", 150, 150, x, y
+
+    def swap(cmd):
+        dark, shape, w, h, a, b = cmd
+        return dark, shape, h, w, a[::-1], b[::-1] if b else None
+
+    pad = (True, "rect", 400, 1200, (1200, 1000), None)
+    line = path((900, 0), (900, 1000))
+    tests = [
+        ("pad_trace", pad, line, 25.0),
+        ("pad_pad", pad, (True, "rect", 150, 1000, (900, 500), None), 25.0),
+        ("trace_trace", line, path((1100, 0), (1100, 1000)), 50.0),
+        ("up", path((500, 0), (1500, 1000)), path((800, 0), (1800, 1000)), 2**0.5),
+        ("down", path((1500, 0), (500, 1000)), path((1800, 0), (800, 1000)), 2**0.5),
+    ]
+    evidence = {}
+    for key, a, b, expected in tests:
+        items = [a, b, cover(-100, 701), cover(702, 1700), cover(701, 702)]
+        for orient in ("xy", "yx"):
+            if orient == "yx":
+                items = [swap(c) for c in items]
+            geoms = [rb.geometry(c) for c in items]
+            opened = sh.union_all(geoms[:-1])
+            closed = opened.union(geoms[-1])
+            for u, v in (items[:2], items[1::-1]):
+                witness = g.window.slit_witness(u, v, opened)
+                check(
+                    witness is not None and abs(witness[1] - expected) < 1e-6,
+                    "E_SLIT_MISSED",
+                    key,
+                )
+                check(g.window.slit_witness(u, v, closed) is None, "E_SLIT_FALSE", key)
+            evidence[f"{key}_{orient}"] = round(witness[1], 8)
+    return evidence
+
+
+def cam_subset_controls(d, files, root):
+    """Re-index each CAM edit. A stale manifest must not satisfy the control."""
+    rejected = {}
+
+    def inject(label, code, key, raw):
+        check(raw != files[key], "E_CONTROL_INPUT", key)
+        trial = {**files, key: raw}
+        trial["manifest.json"] = rb.encode(rb.digests(trial))
+        g.mutation(label, code, lambda: topology(d, trial, root), rejected)
+
+    film = files["L1.gbr"]
+    for label, prefix, suffix in [
+        ("repeat", b"%SRX2Y1I1J0*%", b"%SR*%"),
+        ("object_net", b"%TO.N,OTHER*%", b"%TD*%"),
+        ("object_pin", b"G04 #@! TO.P,OTHER,1*", b""),
+        ("scale", b"%LS2*%", b""),
+        ("rotation", b"%LR90*%", b""),
+        ("unknown", b"%UNSUPPORTED*%", b""),
+    ]:
+        raw = re.sub(
+            rb"X-?\d+Y-?\d+D03\*",
+            lambda m: b"\n".join((prefix, m[0], suffix)),
+            film,
+            count=1,
+        )
+        inject(label, "E_FILM_COMMAND", "L1.gbr", raw)
+    drill = rb.stack_info(d["board"]["copper"])[1]
+    raw = files[drill].replace(b"M30", b"R2X1.000Y0.000\nM30")
+    inject("repeat_hole", "E_DRILL_COMMAND", drill, raw)
+    raw = re.sub(
+        rb"(?m)^([^,\n]+,)(\d)(?=\d)", rb"\1\2_", files["placement.csv"], count=1
+    )
+    inject("non_decimal", "E_PNP", "placement.csv", raw)
+    return rejected
+
+
+def run(pkg, root, data=None):
+    if data is None:
+        data = g.audit(pkg, mutate=True, root=root)
+    d, src, receipt, identity = package(pkg)
+    proof = g.l2(pkg, mutate=False, root=root)
+    check(
+        proof["status"] == "PASS"
+        and proof["connected"]
+        and proof["identity"] == data["identity"] == identity,
+        "E_ROUNDTRIP",
+    )
+    check(
+        canonical(data) == canonical(json.loads(json.dumps(data, allow_nan=False))),
+        "E_JSON",
+    )
+    files = rb.contents(pkg / "cam")
+    spoof = deepcopy(d)
+    stroke = next(r for r in spoof["routes"] if r["lines"])
+    stroke.get("width_um", {}).pop(str(len(stroke["lines"]) - 1), None)
+    stroke["lines"].pop()
+    actual = {}
+    g.mutation(
+        "different_route_inventory",
+        "E_COPPER_ART",
+        lambda: topology(spoof, files, root),
+        actual,
+    )
+    stale = deepcopy(d)
+    p = next(p for p in stale["board"]["parts"] if p["bind"])
+    name = next(iter(p["bind"]))
+    p["bind"][name] = "OTHER"
+    g.mutation(
+        "wrong_terminal", "E_PIN_BIND", lambda: topology(stale, files, root), actual
+    )
+    change = dict(files)
+    key = "L1.gbr"
+    change[key] += b"\n"
+    g.mutation("stale_manifest", "E_HASH", lambda: topology(d, change, root), actual)
+    rejected = g.inspect(spoof, files, src, identity, pkg, False, root)
+    check(
+        not rejected["connected"]
+        and all(rejected[k]["status"] == "FAIL" for k in ("l2", "cam", "geometry_drc"))
+        and {k: v["status"] for k, v in rejected["checks"].items()}
+        == {"M09": "FAIL", "M10": "UNKNOWN", "M11": "UNKNOWN"},
+        "E_INCOMPLETE_GRADE",
+    )
+    actual["aggregate_on_open"] = rejected["l2"]["failures"][0]
+    stats, objects = topology(d, files, root)
+    model = g.window.package_data(d, objects, root, src)
+    if "knowledge" in src.get("selection", {}):
+        required = set(d["schematic"]["bom"].values())
+        selected = src["adc_mpn"]
+        for field, code in (
+            ("index_sha256", "E_CATALOG"),
+            ("base_sha256", "E_BOOK_BIND"),
+            ("parts_sha256", "E_BOOK_BIND"),
+            ("source_sha256", "E_PART_EVIDENCE"),
+        ):
+            altered = deepcopy(src)
+            proof_row = altered["selection"]["knowledge"]
+            if field not in proof_row:
+                if selected not in proof_row["sources"]:
+                    continue
+                proof_row = proof_row["sources"][selected]
+            proof_row[field] = "0" * 64
+            g.mutation(
+                "foreign_" + field,
+                code,
+                lambda: g.window.records_for(required, root, altered),
+                actual,
+            )
+    masks, prints, limits = g.window.mask_data(d, files, model)
+    geometry = g.window.measure(d, model, objects, masks)
+    spec = rb.read(files["process.json"])
+    for label, field in [
+        ("wrong_function", "E_SITE_FUNCTION"),
+        ("unknown_pin", "E_UNUSED_BIND"),
+        ("unwired_role", "E_ROLE_CONNECTION"),
+        ("displaced_body", "E_SCOPE_BODY_OFFSET"),
+        ("court_cancellation", "E_COURT"),
+    ]:
+        attack = deepcopy(d)
+        part = next(
+            x
+            for x in attack["board"]["parts"]
+            if x.get("package") and x["package"]["kind"] != "TSM-SV"
+        )
+        land = part["package"]
+        if label == "wrong_function":
+            land["sites"][0][1] = "WRONG"
+        if label == "unknown_pin":
+            part["bind"]["NOT_A_PIN"] = attack["board"]["ground"]
+        if label == "unwired_role":
+            next(z for z in land["sites"] if z[0] in part["bind"])[2] = "unused"
+        if label == "displaced_body":
+            land["body_offset"] = [20000, 0]
+        if label == "court_cancellation":
+            land.update(court=-1, tolerance=1)
+        g.mutation(
+            label,
+            field,
+            lambda: g.window.package_data(attack, objects, root, src),
+            actual,
+        )
+
+    def drc(changed, layout):
+        return g.window.geometry_drc(changed, layout, model, geometry, limits, spec)
+
+    loc, (hole, net) = next(iter(objects["holes"].items()))
+
+    def shift(at):
+        holes = dict(objects["holes"])
+        del holes[loc]
+        holes[at] = (dict(hole, at=list(at)), net)
+        return dict(objects, holes=holes)
+
+    g.mutation(
+        "antipad_at_edge",
+        "E_ANTI_EDGE",
+        lambda: drc(d, shift((hole["anti"] // 2 + 449, loc[1]))),
+        actual,
+    )
+    pad = next(iter(model["masks"].values()))
+    g.mutation("via_land_in_mask", "E_VIA_MASK", lambda: drc(d, shift(pad[4])), actual)
+    fake = deepcopy(d)
+    contact = fake["contacts"][0]
+    contact.update(layer=len(d["board"]["copper"]), at=d["board"]["parts"][0]["at"])
+    g.mutation(
+        "probe_under_body", "E_PROBE_PROJECTION", lambda: drc(fake, objects), actual
+    )
+    if d["board"]["planes"]:
+        shadow = dict(objects["holes"])
+        for loc, (hole, net) in tuple(shadow.items()):
+            shadow[loc] = (
+                dict(
+                    hole,
+                    anti=min(2 * min(x, s - x) for x, s in zip(loc, d["board"]["size"]))
+                    - 900,
+                ),
+                net,
+            )
+        g.mutation(
+            "antipad_merge",
+            "E_PLANE_WEB",
+            lambda: drc(d, dict(objects, holes=shadow)),
+            actual,
+        )
+    test_rail = deepcopy(d)
+    extra = next(
+        (
+            row
+            for p in test_rail["board"]["parts"]
+            for row in p["package"]["sites"]
+            if p["bind"].get(row[0]) not in test_rail["board"]["probes"]
+            and row[0] in p["bind"]
+        ),
+        None,
+    )
+    if extra is not None:
+        extra[2] = "source"
+        g.mutation(
+            "unprobed_source",
+            "E_POWER_ACCESS",
+            lambda: g.window.fixtures(test_rail, objects, model, masks, prints, spec),
+            actual,
+        )
+    false_tip = deepcopy(d)
+    false_tip["contacts"][0]["margin_um"] += 1
+    g.mutation(
+        "inflated_margin",
+        "E_CONTACT_MARGIN",
+        lambda: g.window.fixtures(false_tip, objects, model, masks, prints, spec),
+        actual,
+    )
+    wrong_width = deepcopy(d)
+    unassigned = next(
+        r
+        for r in wrong_width["routes"]
+        if r["lines"] and r["net"] not in d["board"]["rules"].get("width_um", {})
+    )
+    unassigned["width_um"] = {"0": d["board"]["line"]}
+    g.mutation(
+        "undeclared_local_width",
+        "E_LOCAL_WIDTH",
+        lambda: g.window.geometry_drc(
+            wrong_width, objects, model, geometry, limits, spec
+        ),
+        actual,
+    )
+    changed = deepcopy(src)
+    changed["solution"]["board"]["rules"]["near"][0][2] += 1
+    structural = g.inspect(d, files, changed, identity, pkg, False, root)
+    check(
+        structural["geometry_drc"]["status"] == "FAIL"
+        and structural["geometry_drc"]["failures"][0].startswith("E_SOURCE_DECK"),
+        "E_STALE_GATE",
+    )
+    actual["stale_rules"] = structural["geometry_drc"]["failures"][0]
+    for name in ("hole_gap", "mask_bridge"):
+        cfg = deepcopy(spec)
+        cfg["policy"][name] -= 1
+        changes = dict(files)
+        changes["process.json"] = rb.encode(cfg)
+        changes["manifest.json"] = rb.encode(rb.digests(changes))
+        g.mutation(
+            "weaker_" + name, "E_POLICY", lambda: g.cam(d, changes, src, root), actual
+        )
+    if data["checks"]["M10"]["status"] == "PASS":
+        artwork = (pkg / "assembly.svg").read_bytes()
+        idx = rb.read((pkg / "assembly.json").read_bytes())
+        next(x for x in idx["parts"] if x["header"])["pins"][0].pop("post_um")
+        g.mutation(
+            "missing_header_post",
+            "E_LEGEND_POST",
+            lambda: g.decode_legend(d, model, artwork, idx),
+            actual,
+        )
+    for label, field, value in [
+        ("undersized_trace", "min_trace_um", 149),
+        ("undersized_clearance", "min_copper_um", 149),
+        ("insufficient_edge", "min_edge_um", 100),
+    ]:
+        bad = dict(geometry)
+        bad[field] = value
+        g.mutation(
+            label,
+            "E_GEOMETRY",
+            lambda: g.window.geometry_drc(
+                d, objects, model, bad, limits, rb.read(files["process.json"])
+            ),
+            actual,
+        )
+    if "laminate" in src:
+        altered = dict(geometry, hole_gap_um=100.0)
+        process = g.window.margins(
+            d, src, dict(**altered, **limits), stats, masks, prints, root
+        )
+        check("drill_pair_um" in process["failures"], "E_WINDOW_THRESHOLD")
+        actual["holes_too_close"] = "drill_pair_um"
+    return dict(
+        identity=identity,
+        geometry=data["geometry_drc"],
+        l2=proof,
+        additional_controls=actual,
+        slit_projection_um=projection_controls(),
+        cam_subset_controls=cam_subset_controls(d, files, root),
+        assembly_and_fab_controls=data["rejected"],
+        checks={k: v["status"] for k, v in data["checks"].items()},
+    )
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser()
+    cli.add_argument("packages", nargs="+", type=Path)
+    cli.add_argument("--root", type=Path, default=Path("."))
+    cli.add_argument("--out", type=Path, required=True)
+    opt = cli.parse_args()
+    check(
+        not any(opt.out.resolve().is_relative_to(p.resolve()) for p in opt.packages),
+        "E_OUTPUT",
+    )
+    tests = [run(p, opt.root) for p in opt.packages]
+    save(opt.out, tests)
+    for x in tests:
+        print(x["identity"]["revision"][:12], x["checks"])

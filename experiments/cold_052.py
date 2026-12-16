@@ -9,9 +9,7 @@ import os
 import subprocess
 import time
 
-import psutil
 from common_024 import EXE, enc, read, save, sha
-from hardware_037 import tokenizer
 
 
 def require(ok, why):
@@ -68,6 +66,9 @@ def counters(process):
 
 
 def cold(exe, query, root):
+    import psutil
+    from hardware_037 import tokenizer
+
     root.mkdir(parents=True, exist_ok=False)
     budget = query["common"]["budget"]
     data = enc(query)
@@ -141,8 +142,21 @@ def cold(exe, query, root):
             written=False,
         )
     index = read(receipt)
+    held = index.get("engineering_hold")
+    if held is not None:
+        review = read(root / "package/review.json")
+        require(
+            reply.get("ok") is False and held.get("status") == reply["status"] == "structure_only"
+            and held == reply.get("engineering_hold") and review.get("ok") is False
+            and held["holds"] == reply["holds"] == review["holds"]
+            and set(held["holds"]) and set(held["holds"]) <= {"upstream","power_or_thermal"}
+            and review["artifact"]["status"] == "blocked" and review["candidate"]["ok"] is True
+            and review["access"]["missing"] == []
+            and held["manifest"] == sha(root / "package/cam/manifest.json"),
+            "engineering hold drift",
+        )
     require(
-        code == 0 and reply["ok"] and index["revision"] == reply["revision"],
+        code == 0 and (held is not None or reply["ok"]) and index["revision"] == reply["revision"],
         "receipt mismatch",
     )
     require(read(root / "package/request.json") == query["brief"], "brief drift")

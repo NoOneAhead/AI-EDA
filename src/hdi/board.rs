@@ -1,6 +1,7 @@
 use super::*;
 mod banks;
 mod composite;
+pub(super) mod two_layer;
 #[derive(Clone, Serialize, Deserialize, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Land {
@@ -339,7 +340,8 @@ impl Deck {
                 self.process == "ML23"
                     && self.copper == [35, 35]
                     && self.dielectric == [1530]
-                    && self.through_um == Some([340, 300, 600])
+                    && (self.through_um == Some([340, 300, 600])
+                        || two_layer::accepts(self.through_um))
                     && self
                         .min_finished_um
                         .is_some_and(|d| (250..=300).contains(&d))
@@ -382,8 +384,16 @@ impl Board {
         self.d.copper.len()
     }
     pub fn compile(d: Deck, lib: &Value) -> Res<Self> {
-        let proc: Process = parse(&lib["entries"][&d.process])?;
+        let mut proc: Process = parse(&lib["entries"][&d.process])?;
         let n = d.copper.len();
+        if n == 2 && two_layer::accepts(d.through_um) {
+            // The legacy coupon is replayed under its original process only.
+            let rule = &two_layer::selection()?["laminate"]["supplier"];
+            proc.hole_gap = proc
+                .hole_gap
+                .max(parse::<i32>(&rule["drill_spacing_min_um"])?);
+            proc.mask_bridge = proc.mask_bridge.max(parse::<i32>(&rule["dam_min_um"])?);
+        }
         require(
             d.stack_allowed()
                 && matches!(d.rules.probe_opening(), 560 | 600)

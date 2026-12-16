@@ -1,0 +1,472 @@
+"""Independent receipt and drilled CAM topology for ML23 carrier boards.
+
+Does not run the native geometry solver. Does not grant DFM/DFT or ERC.
+"""
+
+from collections import Counter, defaultdict
+from itertools import groupby
+from math import dist
+from pathlib import Path
+import json
+import shapely as sh
+import readback_034 as rb
+
+check = rb.check
+
+
+def canonical(x):
+    return rb.sha(
+        json.dumps(
+            x,
+            ensure_ascii=False,
+            sort_keys=True,
+            allow_nan=False,
+            separators=(",", ":"),
+        ).encode()
+    )
+
+
+def document(path):
+    return rb.read(Path(path).read_bytes())
+
+
+def package(pkg):
+    pkg = Path(pkg)
+    receipt = document(pkg / "receipt.json")
+    indexed = receipt["entries"]
+    actual = {}
+    for file in pkg.rglob("*"):
+        check(not file.is_symlink(), "E_SYMBOLIC")
+        name = file.relative_to(pkg).as_posix()
+        if name != "receipt.json" and file.is_file():
+            actual[name] = rb.sha(file.read_bytes())
+    check(indexed == actual and receipt["schema"] == "ReviewPackage/1", "E_PACKAGE")
+    revision = rb.sha(
+        rb.encode(
+            [
+                indexed[k]
+                for k in (
+                    "request.json",
+                    "design.json",
+                    "schematic.json",
+                    "cam/manifest.json",
+                )
+            ]
+        )
+    )
+    check(
+        receipt["revision"] == revision
+        and indexed["request.json"] == receipt["brief_digest"]
+        and receipt["projection"]["mapping_sha256"] == indexed["schematic.json"],
+        "E_REVISION",
+    )
+    d, src, review, sheet = [
+        document(pkg / (k + ".json"))
+        for k in ("design", "source", "review", "schematic")
+    ]
+    q = d["schematic"]
+    for x in (receipt, review, d):
+        check(
+            all(x[k] is False for k in ("production", "measured", "qualified")),
+            "E_CLAIM",
+        )
+    selected = review["candidate"]
+    for k in ("base_key", "board", "key", "routes", "contacts", "fixture", "open"):
+        check(canonical(d[k]) == canonical(selected[k]), "E_ACCESS_BIND", k)
+    original = src.get("schematic", src)
+    check(
+        original["bom"] == q["bom"] == sheet["schematic"]["bom"]
+        and rb.assign(original) == rb.assign(q) == rb.assign(sheet["schematic"]),
+        "E_LOGIC",
+    )
+    routes = canonical(d["routes"])
+    manifest = indexed["cam/manifest.json"]
+    check(
+        receipt["board"] == sheet["board"] == review["board"] == d["key"]
+        and sheet["review"]["routes_sha256"] == routes
+        and d["base_key"] == receipt["source_key"]
+        and selected["ok"] is True,
+        "E_FINAL",
+    )
+    artifact = review["artifact"]
+    held = receipt.get("engineering_hold")
+    if held is not None:
+        check(
+            receipt["execution"]["op"] == "hardware_project"
+            and receipt["engine"] in {"analog_capture", "can485_design"}
+            and held["status"] == d["status"] == "structure_only"
+            and d["holds"] == receipt["holds"] == held["holds"]
+            and d["ok"] is False
+            and d["geometry_ok"] is True
+            and sheet["review"]["held"] is receipt["projection"]["held"] is True
+            and sheet["review"]["upstream"]["ok"] is False
+            and sheet["review"]["upstream"]["holds"] == held["holds"]
+            and held["manifest"] == manifest
+            and artifact == {"status": "blocked"}
+            and review["ok"] is False
+            and held["holds"] == review["holds"]
+            and bool(held["holds"])
+            and set(held["holds"]) <= {"upstream", "power_or_thermal"}
+            and not review["access"]["missing"],
+            "E_HELD_REVIEW",
+        )
+    else:
+        check(
+            review["ok"] is True
+            and artifact.get("manifest_sha256") == manifest
+            and artifact["status"] in {"ready", "review_export", "exact"},
+            "E_CAM_STATE",
+        )
+    if src.get("key"):
+        check(d["base_key"] == src["key"], "E_BASE_KEY")
+    identity = dict(
+        board=d["key"],
+        revision=revision,
+        engineering_hold=held,
+        receipt_sha256=rb.sha((pkg / "receipt.json").read_bytes()),
+        source_sha256=indexed["source.json"],
+        design_sha256=indexed["design.json"],
+        request_sha256=indexed["request.json"],
+        routes_sha256=routes,
+        manifest_sha256=manifest,
+    )
+    return d, src, receipt, identity
+
+
+def flash(at, w, h=None):
+    return (
+        True,
+        "round" if h is None else "rect",
+        w,
+        w if h is None else h,
+        tuple(at),
+        None,
+    )
+
+
+def copper_input(d, files, root="."):
+    b = d["board"]
+    q = d["schematic"]
+    n, drill, _ = rb.stack_info(b["copper"])
+    check(
+        not b["npth"] and set(map(int, b["planes"])) <= set(range(2, n)),
+        "E_SCOPE_STACK",
+    )
+    check(not d["open"], "E_DESIGN_OPEN")
+    spec = rb.read(files["process.json"])
+    check(rb.digests(files) == rb.read(files["manifest.json"]), "E_HASH")
+    check(
+        spec["key"] == d["key"]
+        and spec["planes"] == b["planes"]
+        and spec["copper_um"] == b["copper"]
+        and spec["dielectric_um"] == b["dielectric"],
+        "E_STACK_BIND",
+    )
+    order = rb.inventory(files, b, q)
+    edge = rb.outline(files, b)
+    routes = rb.unique([(r["net"], r) for r in d["routes"]])
+    check(set(routes) == set(q["nets"]), "E_ROUTE_NET")
+    names = rb.assign(q)
+    layers = range(1, n + 1)
+    positive = {i: [] for i in layers}
+    holes = {}
+    pins = {}
+    legacy = (
+        rb.reference(Path(root) / "library/hdi/parts23.json")
+        if any(not p.get("package") for p in b["parts"])
+        else {}
+    )
+    for p in b["parts"]:
+        ref = p["id"]
+        pkg = p.get("package") or legacy[p["mpn"]]
+        for pin, fn, role, (x, y), key in pkg["sites"]:
+            name = ref + "." + pin
+            land = pkg["lands"][key]
+            check(
+                land["rect"]
+                and not any(
+                    land.get(k) for k in ("vip_um", "pth_um", "extra_copper_um")
+                ),
+                "E_SCOPE_PAD",
+                name,
+            )
+            pt, w, h = rb.pose(order[ref], x, y, *land["size"])
+            net = names[name]
+            check(
+                name not in pins and (p["bind"].get(pin) or "!" + name) == net,
+                "E_PIN_BIND",
+                name,
+            )
+            face = order[ref][2]
+            pins[name] = (face, pt, w, h, net)
+            positive[face].append((flash(pt, w, h), net))
+    check(set(pins) == set(names), "E_TERMINALS")
+    for net, r in routes.items():
+        widths = r.get("width_um", {})
+        check(set(widths) <= {str(j) for j in range(len(r["lines"]))}, "E_WIDTH_INDEX")
+        for j, (a, z, i) in enumerate(r["lines"]):
+            w = widths.get(str(j), b["rules"].get("width_um", {}).get(net, b["line"]))
+            check(
+                type(w) is int
+                and w > 0
+                and a != z
+                and i in layers
+                and str(i) not in b["planes"],
+                "E_SEGMENT",
+            )
+            positive[i].append(((True, "round", w, w, tuple(a), tuple(z)), net))
+        if r["probe"]:
+            at, i = r["probe"]
+            check(i in (1, n), "E_PROBE_FACE")
+            positive[i].append((flash(at, 500), net))
+        for v in r["vias"]:
+            pt = tuple(v["at"])
+            check(
+                pt not in holes
+                and v["drill"] == "through"
+                and (v["first"], v["last"]) == (1, n)
+                and not v["nfp"]
+                and not v["backdrill"]
+                and 0 < v["finished"] < v["tool"] < v["land"]
+                and v["tool"] - v["finished"] == 2 * v["plate"],
+                "E_VIA_BIND",
+                pt,
+            )
+            holes[pt] = (v, net)
+            for i in layers:
+                positive[i].append((flash(pt, v["land"]), net))
+    table = rb.unique(
+        [(tuple(x["hole"]["at"]), x["hole"]) for x in spec["drill_table"]]
+    )
+    check({pt: h for pt, (h, _) in holes.items()} == table, "E_DRILL_TABLE")
+    expected = Counter(flash(pt, h["tool"]) for pt, (h, _) in holes.items())
+    check(Counter(rb.signals(files, drill)) == expected, "E_DRILL_CAM")
+    return positive, holes, pins, edge
+
+
+def topology(d, files, root="."):
+    """Compare flash/stroke inventories and rederive connectivity from actual Gerbers."""
+    b = d["board"]
+    positive, holes, pins, edge = copper_input(d, files, root)
+    drill = sh.union_all([rb.disc(pt, h["tool"] / 2) for pt, (h, _) in holes.items()])
+    trees = {}
+    count = {}
+    fill = {}
+    planes = {}
+    actual = {}
+    before = {}
+    for i, records in positive.items():
+        net = b["planes"].get(str(i))
+        obs = list(rb.signals(files, f"L{i}.gbr"))
+        required = [c for c, _ in records]
+        if net:
+            w, h = b["size"]
+            m = b["rules"].get("edge_um", 300)
+            plane = flash((w // 2, h // 2), w - 2 * m, h - 2 * m)
+            antis = [
+                (False, *flash(pt, z["anti"])[1:])
+                for pt, (z, k) in holes.items()
+                if k != net
+            ]
+            check(
+                obs[0] == plane and Counter(obs[1 : 1 + len(antis)]) == Counter(antis),
+                "E_PLANE",
+                i,
+            )
+            required.extend([plane, *antis])
+        check(Counter(obs) == Counter(required), "E_COPPER_ART", i)
+        actual[i] = len(obs)
+        art = sh.GeometryCollection()
+        for dark, group in groupby(obs, key=lambda c: c[0]):
+            region = sh.union_all([rb.geometry(c) for c in group])
+            art = art.union(region) if dark else art.difference(region)
+        before[i] = art
+        metal = art.difference(drill)
+        check(
+            metal.is_valid and not metal.is_empty and edge.covers(metal),
+            "E_BOUNDARY",
+            i,
+        )
+        fill[i] = metal.area / edge.area
+        components = sh.get_parts(metal)
+        count[i] = len(components)
+        trees[i] = sh.STRtree(components)
+        if net:
+            planes[i] = (
+                int(max(range(count[i]), key=lambda k: components[k].area)),
+                net,
+            )
+
+    def hit(i, pt):
+        rows = trees[i].query(sh.Point(pt), predicate="intersects")
+        check(len(rows) == 1, "E_COPPER_HIT", [i, pt])
+        return i, int(rows[0])
+
+    links = {(i, j): set() for i in trees for j in range(count[i])}
+    rings = {}
+    for (x, y), (via, net) in holes.items():
+        r = (via["tool"] + via["land"]) / 4
+        row = set()
+        for i in trees:
+            nodes = {
+                hit(i, (x + dx, y + dy))
+                for dx, dy in [(r, 0), (-r, 0), (0, r), (0, -r)]
+            }
+            check(len(nodes) == 1, "E_ANNULUS", (x, y))
+            rings[i, (x, y)] = nodes.pop()
+            row.add(rings[i, (x, y)])
+        for node in row:
+            links[node].update(row)
+    anchors = defaultdict(set)
+    for i, pt, _, _, net in pins.values():
+        anchors[hit(i, pt)].add(net)
+    owners = {}
+    seen = set()
+    for node in links:
+        if node in owners:
+            continue
+        todo = [node]
+        group = set()
+        nets = set()
+        while todo:
+            v = todo.pop()
+            if v in group:
+                continue
+            group.add(v)
+            todo.extend(links[v])
+            nets.update(anchors[v])
+        check(nets, "E_FLOAT", node)
+        check(len(nets) == 1, "E_SHORT", sorted(nets))
+        net = nets.pop()
+        check(net not in seen, "E_OPEN", net)
+        seen.add(net)
+        owners.update(dict.fromkeys(group, net))
+    check(seen == set(rb.assign(d["schematic"]).values()), "E_PARTITION")
+    for i, (j, net) in planes.items():
+        check(owners[i, j] == net, "E_PLANE_NET", i)
+    for (i, pt), node in rings.items():
+        check(owners[node] == holes[pt][1], "E_VIA_NET", pt)
+    for i, items in positive.items():
+        for c, net in items:
+            for pt in (c[4], c[5]):
+                if pt is None:
+                    continue
+                at = next(
+                    (p for p, (v, k) in holes.items() if dist(pt, p) <= v["tool"] / 2),
+                    None,
+                )
+                node = rings[i, at] if at is not None else hit(i, pt)
+                check(owners[node] == net, "E_TRACE_NET", [i, pt])
+    result = dict(
+        connected=True,
+        nets=len(d["schematic"]["nets"]),
+        nc=len(d["schematic"]["nc"]),
+        terminals=len(pins),
+        plated_holes=len(holes),
+        physical_islands=count,
+        connected_clusters=len(seen),
+        planes={i: k for i, (j, k) in planes.items()},
+        copper_fraction=fill,
+        objects=actual,
+    )
+    return result, dict(
+        items=positive, holes=holes, pins=pins, outline=edge, metal=before
+    )
+
+
+def negative(d, files, root="."):
+    """Only change CAM in memory, then resign manifest so the geometric controls run."""
+    import re
+
+    rejected = {}
+
+    def test(label, fn, code):
+        try:
+            fn()
+        except ValueError as err:
+            check(
+                str(err).startswith(code),
+                "E_CONTROL_DIAGNOSIS",
+                [label, str(err)[:110]],
+            )
+            rejected[label] = str(err)[:110]
+        else:
+            raise AssertionError("undetected " + label)
+
+    def change(label, key, new, code):
+        check(new != files[key], "E_CONTROL_EMPTY", label)
+        x = dict(files)
+        x[key] = new
+        x["manifest.json"] = rb.encode(rb.digests(x))
+        test(label, lambda: topology(d, x, root), code)
+
+    _, drill, _ = rb.stack_info(d["board"]["copper"])
+    change(
+        "missing_barrel",
+        drill,
+        re.sub(rb"(?m)^X[-0-9.]+Y[-0-9.]+\r?\n", b"", files[drill], count=1),
+        "E_DRILL_CAM",
+    )
+    for fn, mode in [("trace", b"01"), ("pad", b"03")]:
+        raw = files["L1.gbr"]
+        obj = re.search(rb"(?m)^X[0-9]+Y[0-9]+D" + mode + rb"\*\r?\n", raw)
+        check(obj is not None, "E_CONTROL_PRIMITIVE")
+        change(
+            "extra_" + fn,
+            "L1.gbr",
+            raw[: obj.end()] + obj.group() + raw[obj.end() :],
+            "E_COPPER_ART",
+        )
+    for layer in d["board"]["planes"]:
+        path = "L" + layer + ".gbr"
+        raw = files[path]
+        change(
+            "filled_antipads_" + layer,
+            path,
+            raw.replace(b"%LPC*%", b"%LPD*%"),
+            "E_PLANE",
+        )
+    from copy import deepcopy
+
+    cross = deepcopy(d)
+
+    # Transfer one stroke at the same physical width. A stale width index would
+    # only exercise serialization, not ownership of the plated copper.
+    def width(r, j):
+        b = d["board"]
+        return r.get("width_um", {}).get(
+            str(j), b["rules"].get("width_um", {}).get(r["net"], b["line"])
+        )
+
+    r, z = next(
+        (r, z)
+        for r in cross["routes"]
+        for z in cross["routes"]
+        if r["net"] != z["net"]
+        and r["lines"]
+        and z["lines"]
+        and width(r, len(r["lines"]) - 1) == width(z, len(z["lines"]))
+    )
+    r.get("width_um", {}).pop(str(len(r["lines"]) - 1), None)
+    z["lines"].append(r["lines"].pop())
+    test("wrong_trace_owner", lambda: topology(cross, files, root), "E_TRACE_NET")
+    return rejected
+
+
+def l2(pkg, mutate=True, root="."):
+    """Package identity is mandatory. No fabrication or operating preconditions."""
+    d, _, _, identity = package(pkg)
+    files = rb.contents(Path(pkg) / "cam")
+    check(
+        identity["manifest_sha256"] == rb.sha(files["manifest.json"]), "E_FILES_CHANGED"
+    )
+    try:
+        facts, _ = topology(d, files, root)
+    except ValueError as error:
+        status = "UNSUPPORTED" if str(error).startswith("E_SCOPE_") else "FAIL"
+        return dict(
+            identity=identity, status=status, connected=False, reason=str(error)
+        )
+    tests = negative(d, files, root) if mutate else {}
+    check(package(pkg)[3] == identity, "E_PACKAGE_CHANGED")
+    return dict(identity=identity, status="PASS", **facts, rejected=tests)

@@ -2,7 +2,7 @@
 //! allowance and the two independent axis offsets act on different radii.
 use super::*;
 
-pub(super) fn plan(profile: &Value, edge_loss: i32) -> V {
+pub(in crate::hdi) fn plan(profile: &Value, edge_loss: i32) -> V {
     let [tool, bore, land]: [i32; 3] = parse(&profile["through_um"])?;
     require(
         tool > bore && bore > 0 && tool < land && (0..=100).contains(&edge_loss),

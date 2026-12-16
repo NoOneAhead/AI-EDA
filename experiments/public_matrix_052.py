@@ -23,7 +23,16 @@ def project_summary(proof):
     return {k: proof[k] for k in fields}
 
 
-def original(root, engine):
+def original(root, engine, *, archive_files=None):
+    """Score brief-only entries. Published subsets retain hashes for the large reviews."""
+    def digest(file):
+        if archive_files is None:
+            return sha(file)
+        key = "results/" + file.relative_to(root).as_posix()
+        value = archive_files.get(key)
+        need(value and (not file.is_file() or sha(file) == value), "stale " + key)
+        return value
+
     directory = root / "briefs"
     matrix = read(directory / "matrix.json")
     prompts = read(PUBLIC)
@@ -50,23 +59,30 @@ def original(root, engine):
         need(
             row["request"] == request(int(k), prompts)["brief"]
             and row["engine"] == engine
-            and row["result"] == sha(folder / "review.json")
-            and row["brief"] == sha(folder / "summary.json"),
+            and row["result"] == digest(folder / "review.json")
+            and row["brief"] == digest(folder / "summary.json"),
             "stale review",
         )
-        result = read(folder / "review.json")
-        need(
-            result["spec_sha256"] == row["spec"]
-            and result["ok"]
-            == row["exported"]
-            == (result["artifact"]["status"] == "review_export"),
-            "inconsistent export",
-        )
+        need(type(row["exported"]) is bool, "non-boolean export")
+        if archive_files is None or (folder / "review.json").is_file():
+            result = read(folder / "review.json")
+            need(
+                result["spec_sha256"] == row["spec"]
+                and result["ok"]
+                == row["exported"]
+                == (result["artifact"]["status"] == "review_export"),
+                "inconsistent export",
+            )
         # This adapter has no complete six-group evidence. It can disprove an
         # item on an independent check, but an export alone cannot pass.
         state = UNKNOWN if row["exported"] else FAIL
         evidence = {"result": row["result"], "summary": row["brief"]}
         check = folder / "crosscheck.json"
+        if archive_files is not None:
+            need(
+                check.is_file() == (f"results/briefs/{k}/crosscheck.json" in archive_files),
+                "missing or extra independent check",
+            )
         if check.is_file():
             detail = read(check)
             need(
@@ -75,7 +91,7 @@ def original(root, engine):
                 and detail["status"] in STATES,
                 "unbound crosscheck",
             )
-            evidence["independent"] = sha(check)
+            evidence["independent"] = digest(check)
             state = combine((state, detail["status"]))
         data[k] = dict(
             status=state,
@@ -137,7 +153,7 @@ def report(root, project, engine, *, generation=None):
         def audit(folder, inputs):
             return contract_053.audit(folder, inputs, generation=generation)
 
-    _, public = _replay(root, project, engine, audit, legacy=generation == 52)
+    _, public = _replay(root, project, engine, audit, legacy=generation == 52, peers=generation>=61)
     return public
 
 
@@ -179,7 +195,7 @@ def bind(project, live, proof, receipt, *, legacy=False):
         )
 
 
-def _replay(root, project, engine, checker, *, legacy):
+def _replay(root, project, engine, checker, *, legacy, peers=False):
     """Compute once with the release checker. Never take a caller-supplied grade."""
     live = checker(project, read(project / "inputs.json"))
     base = original(root, engine)
@@ -209,7 +225,7 @@ def _replay(root, project, engine, checker, *, legacy):
             rejects[issue] = str(err)
         need(issue in rejects, "accepted incomplete grade")
     counts = Counter(v["status"] for v in current.values())
-    return live, dict(
+    public = dict(
         engine=engine,
         public=sha(PUBLIC),
         contract=sha(TERMS),
@@ -231,3 +247,7 @@ def _replay(root, project, engine, checker, *, legacy):
         hardware=None,
         certification=None,
     )
+    if peers:
+        import peer_061
+        public=peer_061.replay(project,public)
+    return live,public

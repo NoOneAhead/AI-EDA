@@ -3,6 +3,7 @@
 //! checker still examines actual apertures and the full polygon union.
 use super::*;
 use crate::model::Shape;
+pub(in crate::hdi) mod fill;
 
 #[derive(Clone, Copy, Eq, PartialEq, Ord, PartialOrd, Debug)]
 enum Kind {
@@ -37,20 +38,22 @@ fn closest(p: Pt, s: Shape) -> Pt {
 }
 
 fn exposed(a: Shape, b: Shape, all: &[Feature], gap: i32) -> bool {
+    witness(a, b, all, gap).is_some()
+}
+
+fn witness(a: Shape, b: Shape, all: &[Feature], gap: i32) -> Option<(Pt, Pt)> {
     if a.touches(b) || !a.too_close(b, gap) {
-        return false;
+        return None;
     }
     let candidates = ends(a)
         .into_iter()
         .map(|u| (u, closest(u, b)))
         .chain(ends(b).into_iter().map(|z| (closest(z, a), z)));
-    let Some((p, q)) = candidates.min_by_key(|(u, z)| u.d2(*z)) else {
-        return false;
-    };
+    let (p, q) = candidates.min_by_key(|(u, z)| u.d2(*z))?;
     let d = (p.d2(q) as f64).sqrt();
     let open = d - f64::from(a.radius + b.radius);
     if open <= 0. || open >= f64::from(gap) {
-        return false;
+        return None;
     }
     // At most 32 interior samples. This is a search heuristic, not a DFM grade.
     let steps = (open.ceil() as i32).clamp(2, 33);
@@ -63,10 +66,16 @@ fn exposed(a: Shape, b: Shape, all: &[Feature], gap: i32) -> bool {
         ));
         let dot = Shape::circle(v, 0);
         if !all.iter().any(|f| f.0.touches(dot)) {
-            return true;
+            let edge = |radius: f64| {
+                p.plus(Pt(
+                    (f64::from(r.0) * radius / d).round() as i32,
+                    (f64::from(r.1) * radius / d).round() as i32,
+                ))
+            };
+            return Some((edge(f64::from(a.radius)), edge(d - f64::from(b.radius))));
         }
     }
-    false
+    None
 }
 
 fn inspect(b: &Board, r: &Run) -> Vec<(Kind, Kind)> {

@@ -164,6 +164,10 @@ impl Branch {
             provenance["stack_search"] = stack.clone();
             provenance["load_digest"] = json!(hash(&state.design["physical"]["cases"].to_string()));
         }
+        if let Some(budget) = state.design.get("dc_budget") {
+            provenance["dc_budget"] = budget.clone();
+            provenance["knowledge"] = full["design"]["selection"]["knowledge"].clone();
+        }
         if req.op == "hardware_project" {
             provenance["load_digest"] = json!(hash(&state.design["physical"]["cases"].to_string()));
         }
@@ -188,6 +192,14 @@ impl Branch {
             self.library_hash == hash(&lib.to_string()),
             "footprints changed",
         )?;
+        if let Some(dc) = self.provenance.get("dc_budget") {
+            require(
+                d["dc_budget"] == *dc
+                    && self.provenance["load_digest"] == hash(&d["physical"]["cases"].to_string()),
+                "acquisition load or budget changed",
+            )?;
+            analog::check_knowledge(&self.provenance["knowledge"])?;
+        }
         if self.provenance["engine"] == "mcu_carrier" {
             require(
                 d["regulation"]["limits"].is_object()

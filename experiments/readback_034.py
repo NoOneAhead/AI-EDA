@@ -127,6 +127,7 @@ def inventory(files, b, q):
         p = items[ref]
         check(
             rot in ("0", "90", "180", "270")
+            and all(re.fullmatch(r"-?[0-9]+", v) for v in (x, y))
             and [int(x), int(y)] == p["at"]
             and int(rot) == p.get("rot", 0)
             and face == ("B" if p.get("bottom") else "T"),
@@ -254,12 +255,43 @@ def _file_role(files, name, text, parsed):
             )
 
 
+# The object parser can silently flatten SR to one instance or discard an
+# unsupported transform. Admit only the emitted plot vocabulary and the X2
+# file metadata whose layer/polarity are independently checked in _file_role.
+_TF = r"TF\.(?:FileFunction|FilePolarity),[^%*\r\n]+"
+_SIZE = r"[0-9]+\.[0-9]+"
+_FILM = re.compile(
+    rf"(?:%(?:FSLAX46Y46|MOMM|LP[CD]|ADD[0-9]+(?:C,{_SIZE}|R,{_SIZE}X{_SIZE})|{_TF})\*%"
+    rf"|(?:G04\s+#@!\s*{_TF}|G01|D[0-9]+|X-?[0-9]+Y-?[0-9]+D0[123]|M02)\*)\s*"
+)
+_DRILL = re.compile(
+    rf"M48|METRIC|G90|%|M71|M30|T[0-9]+(?:C{_SIZE})?|X-?{_SIZE}Y-?{_SIZE}"
+    rf"|;\s*#@!\s*{_TF}|;(?!\s*(?:#@!|TO\.)).*"
+)
+
+
+def _plot_subset(text, name):
+    if name.endswith(".drl"):
+        for line in text.splitlines():
+            if line.strip():
+                check(_DRILL.fullmatch(line.strip()), "E_DRILL_COMMAND", name)
+        return
+    check("%MOIN*%" not in text, "E_UNIT", name)
+    text = text.strip()
+    i = 0
+    while i < len(text):
+        token = _FILM.match(text, i)
+        check(token, "E_FILM_COMMAND", (name, i))
+        i = token.end()
+
+
 def signals(files, name):
     """Read the supported positive-image, metric Gerber and Excellon subset."""
     parser = gb.ExcellonFile if name.endswith(".drl") else gb.GerberFile
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         text = files[name].decode("ascii")
+        _plot_subset(text, name)
         parsed = parser.from_string(text, filename=name)
     _file_role(files, name, text, parsed)
     for obj in parsed.objects:

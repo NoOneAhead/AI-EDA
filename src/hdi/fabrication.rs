@@ -16,6 +16,126 @@ struct Request {
     files: Option<Map<String, String>>,
 }
 
+// Two legacy producers list unanswered qualification questions in holds.
+// Only an intact review register can accompany a geometry review. Unknown
+// entries, failed checks, and any hard failures always block the artwork.
+fn review_gaps(v: &Value, items: &[Value]) -> bool {
+    v["ok"] == true
+        && v["qualified"] == false
+        && v["measured"] == false
+        && [fpga::REVIEW_GAPS, carrier::mixed::REVIEW_GAPS]
+            .iter()
+            .any(|known| items == *known)
+}
+
+pub(super) fn valid_power_cases(rows: &[Value]) -> bool {
+    (1..=8).contains(&rows.len())
+        && rows.iter().all(|row| {
+            row["ok"] == true
+                && row["conditions"].is_object()
+                && row["result"]["ok"] != false
+                && row["result"]["converged"] != false
+        })
+}
+
+/// CAM and drawings must agree even when a legacy solver separates
+/// its board, routing and schematic into different containers.
+pub(super) fn upstream_blocked(d: &Value) -> bool {
+    d["ok"] != true
+        || [d, &d["solution"], &d["result"]].into_iter().any(|v| {
+            v.get("ok").is_some_and(|ok| ok != true)
+                || matches!(
+                    v["status"].as_str(),
+                    Some("structure_only" | "converter_review_required")
+                )
+                || (v["status"] == "geometry_pass" && v["cam"] == false)
+                || ["status", "power_status", "temperature_screen"]
+                    .iter()
+                    .any(|field| {
+                        v[field].as_str().is_some_and(|s| {
+                            s.split('_').any(|w| {
+                                matches!(w, "fail" | "failed" | "blocked" | "rejected" | "over")
+                            })
+                        })
+                    })
+                || v.get("power_cases")
+                    .is_some_and(|rows| rows.as_array().is_none_or(|a| !valid_power_cases(a)))
+                || v["physical"]["all_screens_met"] == false
+                || v["electrical"]["nominal_screen"] == false
+                || v["coupled"]["ok"] == false
+                || v["geometry_ok"] == false
+                || v["board_screen"]["ok"] == false
+                || v.get("engineering_hold").is_some_and(|h| !h.is_null())
+                || ["holds", "hard_failures"].iter().any(|field| {
+                    v.get(field).is_some_and(|list| {
+                        !list.is_null()
+                            && list.as_array().is_none_or(|a| {
+                                !a.is_empty() && (*field != "holds" || !review_gaps(v, a))
+                            })
+                    })
+                })
+        })
+}
+
+/// A solution wrapper must not drop or contradict the operating conditions
+/// that would be recomputed on the standalone design.
+fn hidden_inputs(d: &Value, paired: Option<&Value>) -> bool {
+    [&d["solution"], &d["result"]].into_iter().any(|v| {
+        [
+            "recommended_conditions",
+            "power_cases",
+            "physical",
+            "mixed_cases",
+            "sensor_spec",
+            "regulation",
+            "dc_budget",
+            "field",
+            "coupled",
+            "power_domains",
+            "power_status",
+            "temperature_screen",
+            "frontend_source",
+            "board_screen",
+            "spi_screen",
+            "schematic",
+            "board",
+            "routes",
+        ]
+        .iter()
+        .any(|k| {
+            v.get(k).is_some_and(|x| {
+                if *k == "coupled" && x.is_array() {
+                    // Route reports and electrothermal results share a historical key.
+                    // Only the exact array re-derived from final copper is a route report.
+                    // A separate, converged electrothermal report can coexist
+                    // with the route array. Its inputs are mandatory and the
+                    // power audit below is rerun on the final DFT copper.
+                    !paired.is_some_and(|actual| {
+                        // In-process reports keep binary floats. A reopened
+                        // report has passed through our JSON decoder once
+                        // (e.g. nonintegral Euclidean return distances).
+                        // Compare the two exact representations, no epsilon.
+                        actual == x
+                            || serde_json::from_str::<Value>(&actual.to_string())
+                                .is_ok_and(|decoded| decoded == *x)
+                    }) || d.get(k).is_some_and(|y| {
+                        y != x
+                            && !(y["ok"] == true
+                                && y["converged"] == true
+                                && y["status"] == "screened"
+                                && d["recommended_conditions"].is_object()
+                                && d.get("sensor_spec").is_none())
+                    })
+                } else if matches!(*k, "board" | "routes" | "schematic") {
+                    d.get(k).is_some_and(|y| y != x)
+                } else {
+                    !x.is_null() && d.get(k) != Some(x)
+                }
+            })
+        })
+    })
+}
+
 pub(super) fn terminals(s: &Value, b: &Board) -> V {
     let bom: Map<String, String> = parse(&s["bom"])?;
     require(
@@ -144,13 +264,18 @@ fn review(q: &Value, out: Option<&Path>, pending: bool) -> V {
     let pins = terminals(s, &board)?;
     let runs: Vec<Run> = parse(&access["routes"])?;
     let mut holds = vec![];
-    if d["ok"] != true
-        || d["status"] == "screen_failed"
-        || d["status"] == "geometry_only_screen_failed"
-        || d["physical"]["all_screens_met"] == false
-        || d["electrical"]["nominal_screen"] == false
-        || d["coupled"]["ok"] == false
-    {
+    let paired = if d["solution"]["coupled"].is_array() || d["result"]["coupled"].is_array() {
+        Some(json!(pair::review(&board, &runs)?))
+    } else {
+        None
+    };
+    // Never borrow pair metrics from another board or a second route set.
+    let mismatched_source = [&d["result"], &d["solution"]].iter().any(|v| {
+        v["coupled"].is_array()
+            && (v["routes"] != routing["routes"]
+                || v.get("key").is_some_and(|key| *key != access["base_key"]))
+    });
+    if upstream_blocked(d) || mismatched_source || hidden_inputs(d, paired.as_ref()) {
         holds.push("upstream");
     }
     if access["ok"] != true {
@@ -183,6 +308,15 @@ fn review(q: &Value, out: Option<&Path>, pending: bool) -> V {
             power = json!({"status":"input_open"});
         }
     }
+    let budget = d.get("dc_budget");
+    if budget.is_some() {
+        require(
+            d.get("regulation").is_none()
+                && d.get("mixed_cases").is_none()
+                && analog::physical::coverage(&d["physical"]["cases"]),
+            "DC budget requires complete acquisition cases",
+        )?;
+    }
     if let Some(screens) = d.get("physical").or_else(|| d.get("mixed_cases")) {
         let mixed = d.get("mixed_cases");
         if mixed.is_some() {
@@ -214,7 +348,11 @@ fn review(q: &Value, out: Option<&Path>, pending: bool) -> V {
                     physics::rail::audit(&board, &runs, &json!({"conditions":case["conditions"]}))?;
                 pass &= v["ok"] == true;
                 let mut row = json!({"index":i,"status":v["status"],"rise_k":v["max_rise_k"]});
-                if let Some(scope) = mixed {
+                if let Some(dc) = budget {
+                    let check = analog::physical::dc_check(dc, analog::physical::pair_mv(&v)?)?;
+                    pass &= check["ok"] == true;
+                    row["dc"] = check;
+                } else if let Some(scope) = mixed {
                     let check =
                         carrier::mixed::power::check(&scope["limits"], &case["conditions"], &v)?;
                     pass &= check["ok"] == true;
@@ -303,6 +441,110 @@ mod tests {
                     .unwrap_err()
                     .contains("pending power evidence")
             );
+        }
+    }
+
+    #[test]
+    fn geometry_alone_cannot_clear_an_upstream_hold() {
+        let mut board =
+            json!({"ok":false,"status":"structure_only","geometry_ok":true,"holds":["upstream"]});
+        assert!(upstream_blocked(&board));
+        board["ok"] = json!(true);
+        assert!(upstream_blocked(&board));
+        board["status"] = json!("review_only");
+        assert!(upstream_blocked(&board));
+        board["holds"] = json!([]);
+        assert!(!upstream_blocked(&board));
+    }
+
+    #[test]
+    fn review_gaps_never_override_a_hold() {
+        for gaps in [fpga::REVIEW_GAPS, carrier::mixed::REVIEW_GAPS] {
+            let d = json!({"ok":true,"measured":false,"qualified":false,"holds":gaps});
+            assert!(!upstream_blocked(&d));
+            for (field, value) in [
+                ("qualified", json!(true)),
+                ("ok", json!(false)),
+                ("hard_failures", json!(gaps)),
+                ("holds", json!(&gaps[1..])),
+                ("engineering_hold", json!({"status":"structure_only"})),
+            ] {
+                let mut altered = d.clone();
+                altered[field] = value;
+                assert!(upstream_blocked(&altered));
+            }
+            let mut mixed = d.clone();
+            mixed["holds"]
+                .as_array_mut()
+                .unwrap()
+                .push(json!("upstream"));
+            assert!(upstream_blocked(&mixed));
+        }
+    }
+
+    #[test]
+    fn route_distances_survive_json_reopen() {
+        let distance = 528_f64.hypot(1156.);
+        let actual = json!([{"distance_um":distance}]);
+        let original = json!({"ok":true,"result":{"coupled":actual}});
+        let mut reopened: Value = serde_json::from_str(&original.to_string()).unwrap();
+        assert!(!hidden_inputs(&original, Some(&actual)));
+        assert!(!hidden_inputs(&reopened, Some(&actual)));
+        reopened["result"]["coupled"][0]["distance_um"] = json!(distance + 0.000_001);
+        assert!(hidden_inputs(&reopened, Some(&actual)));
+    }
+
+    #[test]
+    fn nested_pair_report_must_match_recomputed_geometry() {
+        let actual = json!([{"nets":["P","N"],"skew_um":12}]);
+        for wrapper in ["solution", "result"] {
+            let mut d = json!({"ok":true});
+            d[wrapper] = json!({"coupled":actual});
+            assert!(!hidden_inputs(&d, Some(&actual)));
+            assert!(hidden_inputs(&d, None));
+            let mut power = d.clone();
+            power["coupled"] = json!({"ok":true,"status":"screened","converged":true});
+            assert!(hidden_inputs(&power, Some(&actual)));
+            power["recommended_conditions"] = json!({"ambient_c":45});
+            assert!(!hidden_inputs(&power, Some(&actual)));
+            power["coupled"]["converged"] = json!(false);
+            assert!(hidden_inputs(&power, Some(&actual)));
+            d[wrapper]["coupled"][0]["skew_um"] = json!(13);
+            assert!(hidden_inputs(&d, Some(&actual)));
+            d[wrapper]["coupled"] = json!({"ok":false});
+            assert!(upstream_blocked(&d) && hidden_inputs(&d, Some(&actual)));
+        }
+    }
+
+    #[test]
+    fn nested_review_retains_screen_and_power_inputs() {
+        for wrapper in ["solution", "result"] {
+            let mut d = json!({"ok":true});
+            d[wrapper] = json!({"ok":true,"status":"review_only","routes":[]});
+            assert!(!upstream_blocked(&d) && !hidden_inputs(&d, None));
+            for sample in [
+                json!({"ok":false}),
+                json!({"status":"converter_review_required"}),
+                json!({"status":"geometry_pass","cam":false}),
+                json!({"status":"structure_only"}),
+                json!({"holds":["upstream"]}),
+                json!({"physical":{"all_screens_met":false}}),
+                json!({"power_cases":[{"conditions":{},"ok":false},{"conditions":{},"ok":true}]}),
+                json!({"power_cases":[{"conditions":{},"ok":true,"result":{"ok":false}}]}),
+                json!({"power_cases":[]}),
+                json!({"electrical":{"nominal_screen":false}}),
+                json!({"hard_failures":["unsafe"]}),
+                json!({"board_screen":{"ok":false}}),
+            ] {
+                d[wrapper] = sample;
+                assert!(upstream_blocked(&d));
+            }
+            d[wrapper] = json!({"recommended_conditions":{"ambient_c":45}});
+            assert!(hidden_inputs(&d, None));
+            d["recommended_conditions"] = d[wrapper]["recommended_conditions"].clone();
+            assert!(!hidden_inputs(&d, None));
+            d["recommended_conditions"]["ambient_c"] = json!(20);
+            assert!(hidden_inputs(&d, None));
         }
     }
 

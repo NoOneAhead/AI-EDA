@@ -2,7 +2,15 @@
 //! outputs return through the external SPI ground terminal in these scenarios.
 use super::*;
 
-fn condition(b: &Board, e: &Value, n: usize, spread: bool, pitch: i32, pins: &Value) -> V {
+fn condition(
+    b: &Board,
+    e: &Value,
+    n: usize,
+    spread: bool,
+    pitch: i32,
+    pins: &Value,
+    limits: [f64; 2],
+) -> V {
     let supply = e["supply_v"][1].as_f64().ok_or("E_RAIL supply")?;
     let v = e["reference_v"][0].as_f64().ok_or("E_RAIL reference")?;
     let adc = number(e, "adc_ma")? * 1e-3;
@@ -53,12 +61,43 @@ fn condition(b: &Board, e: &Value, n: usize, spread: bool, pitch: i32, pins: &Va
     require((total - input * supply).abs() < 1e-10, "power allocation")?;
     Ok(
         json!({"basis":"Upper VIN and lower reference, continuous selected ADC, all output work dissipated locally. Test-condition currents, not measured. Effective convection assumption.",
-        "pitch_um":pitch,"ambient_c":e["ambient_c"][1],"h_w_m2k":10,"max_rise_c":30,
-        "max_drop_fraction":0.03,"loads":loads,"watts":watts}),
+        "pitch_um":pitch,"ambient_c":e["ambient_c"][1],"h_w_m2k":10,"max_rise_c":limits[0],"max_drop_fraction":limits[1],"loads":loads,"watts":watts}),
     )
 }
 
-pub(super) fn audit(b: &Board, runs: &[Run], e: &Value, detail: bool, pins: &Value) -> V {
+pub(in crate::hdi) fn pair_mv(result: &Value) -> Res<f64> {
+    let ports = result["terminals"]
+        .as_array()
+        .filter(|a| !a.is_empty())
+        .ok_or("E_RAIL missing ports")?;
+    let mut worst = 0f64;
+    for port in ports {
+        worst = worst.max(number(port, "feed_mv")?.abs() + number(port, "return_mv")?.abs());
+    }
+    Ok(worst)
+}
+
+pub(in crate::hdi) fn dc_check(dc: &Value, pair_mv: f64) -> V {
+    let base = number(dc, "conditional_v")?;
+    let limit = number(dc, "limit_v")?;
+    let total = base + pair_mv * 1e-3;
+    require(
+        base >= 0. && limit > 0. && pair_mv >= 0. && total.is_finite(),
+        "DC budget range",
+    )?;
+    Ok(
+        json!({"ok":total<=limit,"dc_with_pair_drop_v":total,"limit_v":limit,"worst_pair_mv":pair_mv}),
+    )
+}
+
+pub(super) fn audit(
+    b: &Board,
+    runs: &[Run],
+    e: &Value,
+    detail: bool,
+    pins: &Value,
+    limits: [f64; 2],
+) -> V {
     let Pt(w, h) = b.d.size;
     let pitch = [500, 400, 250, 200, 125, 100, 1000]
         .into_iter()
@@ -70,19 +109,11 @@ pub(super) fn audit(b: &Board, runs: &[Run], e: &Value, detail: bool, pins: &Val
     let mut passes = true;
     for (index, spread) in [true, false].into_iter().enumerate() {
         for n in 1..=2 {
-            let conditions = condition(b, e, n, spread, pitch, pins)?;
+            let conditions = condition(b, e, n, spread, pitch, pins, limits)?;
             let result = physics::rail::audit(b, runs, &json!({"conditions":conditions}))?;
             let high = number(&result, "max_rise_k")?;
             rises[index] = rises[index].max(high);
-            let mut worst = 0f64;
-            for port in result["terminals"]
-                .as_array()
-                .ok_or("E_RAIL missing ports")?
-            {
-                let feed = number(port, "feed_mv")?;
-                let back = number(port, "return_mv")?;
-                worst = worst.max(feed.abs() + back.abs());
-            }
+            let worst = pair_mv(&result)?;
             drop = drop.max(worst);
             passes &= result["ok"] == true;
             let mut row = json!({"active":n,"spread_over_connected_pads":spread,"max_rise_k":high,
@@ -94,8 +125,9 @@ pub(super) fn audit(b: &Board, runs: &[Run], e: &Value, detail: bool, pins: &Val
             rows.push(row);
         }
     }
-    let dc_board = number(&e["dc"], "conditional_v")? + drop * 1e-3;
-    let dc_ok = dc_board <= number(&e["dc"], "limit_v")?;
+    let check = dc_check(&e["dc"], drop)?;
+    let dc_board = &check["dc_with_pair_drop_v"];
+    let dc_ok = check["ok"] == true;
     let mut result = json!({"pitch_um":pitch,"spread_rise_k":rises[0],"single_pin_rise_k":rises[1],
         "dc_with_pair_drop_v":dc_board,"worst_pair_mv":drop,"all_screens_met":passes&&dc_ok,
         "qualified":false,"scope":"Conditional only. DC adds worst pair drop once. No host receiver, switching, contact, package heat map or grid qualification."});
@@ -103,4 +135,24 @@ pub(super) fn audit(b: &Board, runs: &[Run], e: &Value, detail: bool, pins: &Val
         result["cases"] = json!(rows);
     }
     Ok(result)
+}
+
+/// One case for each source channel, under each of two heat allocations.
+/// Exact source and wattage bounds are checked independently on delivery.
+pub(in crate::hdi) fn coverage(cases: &Value) -> bool {
+    let Some(rows) = cases.as_array().filter(|a| a.len() == 4) else {
+        return false;
+    };
+    let mut counts: Map<String, Set<String>> = Map::new();
+    for row in rows {
+        let q = &row["conditions"];
+        if !q["loads"].is_array() || !q["watts"].is_object() {
+            return false;
+        }
+        counts
+            .entry(q["loads"].to_string())
+            .or_default()
+            .insert(q["watts"].to_string());
+    }
+    counts.len() == 2 && counts.values().all(|s| s.len() == 2)
 }

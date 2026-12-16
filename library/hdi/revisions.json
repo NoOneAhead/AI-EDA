@@ -30,6 +30,20 @@
         "rendered_corner_um": 0,
         "scope": "Nominal metric lands and stencil. Conservative body envelope rounded out from controlling inch dimensions excluding flash. No assembly or mask tolerance qualification."
       }
+    },
+    "TLV9002IDR": {
+      "D0008A-01": {
+        "base_sha256": "2fc85da5f69be70446ba9affc398ef6bac85aebce9fd9d3759e5a3f81dad34c1",
+        "package_sha256": "f3ba356424c1f7b29caad4c632a475029b0f39a76088f12c69d8142560b8889f",
+        "source_sha256": "75802f2461994638da4f24ab654c40a3de8f1b3709a603bbc58115829f5ee8f9",
+        "source": "https://www.ti.com/lit/ds/symlink/tlv9002.pdf",
+        "locator": "Rev R, pin diagram, Table 7.10 and pp.17-18. D0008A land example.",
+        "court_um": 350,
+        "mask_max_um": 70,
+        "pad_corner_nominal_um": 50,
+        "rendered_corner_um": 0,
+        "scope": "Includes leads. Rounded out from .244/.197/.069 in. Excludes mold flash. Land drawing metric nominals, NSMD max .0028 in rounded to 70 um. R50 pad corners approximated by rectangles. Uses the signed AnalogParts/1 drawing. Paste follows the nominal land. Process qualification remains open."
+      }
     }
   }
 }

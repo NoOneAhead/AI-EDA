@@ -22,6 +22,17 @@ import mcu_card_053 as cards
 LIB = Path(__file__).resolve().parents[1] / "library"
 
 
+def latest_generation():
+    """Current minor bounds the available v0.x evidence readers."""
+    import tomllib
+
+    text = (LIB.parent / "Cargo.toml").read_text("utf8")
+    version = tomllib.loads(text)["package"]["version"]
+    major, minor, patch = map(int, version.split("."))
+    need(major == 0 and patch == 0, "unrecognized release series")
+    return minor
+
+
 def digest(value):
     return sha256(enc(value)).hexdigest()
 
@@ -348,7 +359,7 @@ def audit(root, manifest, *, generation=53):
     cold, exe, q, pkg, idx, key, revision, d, src, stats = prepare(
         root, manifest, proof
     )
-    need(generation in (53, 54, 55, 56, 57, 58, 59, 60), "unsupported hardware generation")
+    need(type(generation) is int and 53 <= generation <= latest_generation(), "unsupported hardware generation")
     prior = generation - 1
     previous = read(f"output/v0.{prior}.0/project{prior}/contract.json")
     baseline = read("output/v0.52.0/project52/cold/cold.json")

@@ -97,8 +97,8 @@ class Transfer:
         )
 
 
-def cost(path, usage, q):
-    """Per-run successful artifact binding. Complement, do not replace strict_cost."""
+def payload(path, usage, q):
+    """Bind transport cost to actual bytes, including held or rejected packages."""
     raw = (path / "input.json").read_bytes()
     reply = (path / "stdout.json").read_bytes()
     need(
@@ -114,6 +114,27 @@ def cost(path, usage, q):
         ),
         "cold byte count",
     )
+    return raw,reply
+
+
+def project_cost(path,usage,q,engine):
+    need(usage["engine"]==engine,"wrong process")
+    raw,reply=payload(path,usage,q)
+    # cold_052 records process exit and budget compliance separately.
+    budget(usage,q["common"]["budget"],resource_only=True)
+    if usage["expiry"]:
+        if usage["input_tokens"] is not None and offline() is not None:
+            need(len(offline().encode_ordinary(raw.decode()))==usage["input_tokens"],"timeout request tokens")
+    else:
+        Transfer(offline()).count((raw,reply),(usage["input_tokens"],usage["output_tokens"]))
+        if usage["code"] == 0 and (path / "package/receipt.json").is_file():
+            elapsed = parse(reply).get("elapsed_us")
+            need(integer(elapsed) and elapsed <= usage["seconds"]*1e6,"impossible CLI elapsed time")
+
+
+def cost(path, usage, q):
+    """Per-run successful artifact binding. Complement, do not replace strict_cost."""
+    raw,reply=payload(path,usage,q)
     result = budget(usage, q["common"]["budget"])
     if usage["expiry"] or usage["code"] != 0:
         return dict(
@@ -150,7 +171,7 @@ def cost(path, usage, q):
     return dict(within_budget=result, **spend.summary())
 
 
-def budget(usage, limit):
+def budget(usage, limit, *, resource_only=False):
     """Validate even an empty killed reply. Timeout is terminal and never qualifies."""
     need(
         set(limit) == {"time_s", "rss_mib", "manual_edits", "logical_cpus"}
@@ -204,7 +225,7 @@ def budget(usage, limit):
     )
     inside = (
         not timeout
-        and usage["code"] == 0
+        and (resource_only or usage["code"] == 0)
         and usage["seconds"] <= limit["time_s"]
         and len(cpus) <= limit["logical_cpus"]
         and usage["peak_bytes"] <= limit["rss_mib"] * 1048576

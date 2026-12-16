@@ -310,6 +310,23 @@ fn compile(r: &Brief) -> Res<(Value, Value, Value)> {
 }
 
 pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
+    execute(q, out, None)
+}
+
+/// Project builds use the approved assembly revisions. Historic brief and package
+/// requests remain reproducible with their original library views.
+pub(super) fn project(q: &Value, common: &Value) -> V {
+    execute(
+        q,
+        None,
+        Some([
+            parse(&common["max_temperature_rise_c"])?,
+            parse(&common["dc_path_drop_fraction_max"])?,
+        ]),
+    )
+}
+
+fn execute(q: &Value, out: Option<&Path>, limits: Option<[f64; 2]>) -> V {
     let start = Instant::now();
     let req: Brief = parse(q)?;
     let stage = req.stage.as_deref().unwrap_or("design");
@@ -406,6 +423,13 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
             Some("usb_uart") => usb::run(&spec, None),
             Some("can485_design") => can485::run(&spec, None),
             Some("bga_controller") => bga::run(&spec, None),
+            Some("analog_capture") if limits.is_some() => {
+                require(
+                    spec["max_dc_fraction"].is_number(),
+                    "unsupported acquisition model",
+                )?;
+                analog::project(&spec, limits.ok_or("E_PROJECT thermal envelope")?)
+            }
             Some("analog_capture" | "sensor_interface") => analog::run(&spec, None),
             _ => Err("E_UNSUPPORTED target".into()),
         }?;
@@ -440,7 +464,21 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         }
         if let Some(mpn) = d.get("adc_mpn") {
             ans["adc_mpn"] = mpn.clone();
-            ans["thermal_k"] = d["physical"]["single_pin_rise_k"].clone();
+            let ph = &d["physical"];
+            ans["thermal_k"] = json!(
+                ph["single_pin_rise_k"]
+                    .as_f64()
+                    .zip(ph["spread_rise_k"].as_f64())
+                    .map(|(x, y)| x.max(y))
+            );
+            if limits.is_some() {
+                ans["evidence_gaps"] = json!([
+                    "adc_operating_current_bound",
+                    "host_timing_and_loading",
+                    "buffer_settling",
+                    "package_thermal_contact"
+                ]);
+            }
         }
         if let Some(converter) = d.get("conversion") {
             ans["conversion"] = converter.clone();

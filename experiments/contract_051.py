@@ -136,10 +136,28 @@ def replay(root, idx, d, engine, lib):
         and switched["board"] == new["key"] != base["key"],
         "revision mismatch",
     )
-    for path, h in switched["entries"].items():
-        need(sha(cold / path) == h, "cold export hash")
+    from peer_origin_061 import inventory
+    from package_046 import revision
+    from hashlib import sha256
+    from common_024 import enc
+
+    need(inventory(cold) == switched["entries"], "cold export hash")
     changed = read(root / "replay.json")["moves"]
     need(changed == switched["moves"] and len(changed) == 1, "mutation chain")
+    physical = revision(switched["entries"])
+    fields = [
+        "ReviewBranch/1",
+        v["revision"],
+        switched["moves"][0],
+        switched["library_sha256"],
+        physical,
+    ]
+    need(
+        switched["schema"] == fields[0]
+        and switched["physical_revision"] == physical
+        and sha256(enc(fields)).hexdigest() == switched["revision"],
+        "invalid physical or edit revision",
+    )
     allowed = set()
     old = {p["id"]: p for p in base["board"]["parts"]}
     for step in changed[0]["shifts"]:

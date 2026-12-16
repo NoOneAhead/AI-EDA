@@ -122,7 +122,25 @@ def cold(folder, k, d, candidate, result, cam):
         assert d["link"]["full_trunk"]
     data = deepcopy(d)
     data.get("solution", data)["board"] = b
-    data.get("solution", data.get("result"))["routes"] = routes
+    routing = data.get("solution", data.get("result"))
+    routing["routes"] = routes
+    for current in (data, routing):
+        if "key" in current:
+            current["key"] = candidate["key"]
+    if isinstance(routing.get("coupled"), list):
+        routing["coupled"] = snap["coupled"]
+        # The parent copper must no longer be accepted as the child.
+        parent = d.get("solution", d.get("result"))
+        if "key" in parent and routing["key"] != parent["key"]:
+            wrong = deepcopy(data)
+            wrong.get("solution", wrong.get("result"))["key"] = parent["key"]
+            rejected = run(
+                dict(
+                    op="fabrication_review", design=wrong, fixture=candidate["fixture"]
+                )
+            )
+            assert not rejected["ok"] and "upstream" in rejected["holds"]
+            save(folder / "foreign-key.json", rejected)
     q = dict(
         op="fabrication_review", design=data, fixture=candidate["fixture"], detail=True
     )

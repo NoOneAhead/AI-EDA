@@ -14,6 +14,7 @@ from holdout_v1 import manifest
 from public_matrix_052 import (
     PUBLIC,
     TERMS,
+    original,
     project_summary,
     public_summary,
     replace_one,
@@ -63,7 +64,10 @@ def levels(records, connected, structural):
     need(set(records) == set().union(*GROUPS.values()), "incomplete register")
     scores = {k: r["status"] for k, r in records.items()}
     l1 = combine([scores["M01"], scores["M13"]])
-    l2 = combine([l1, PASS if connected else FAIL])
+    if type(connected) is bool:
+        connected = PASS if connected else FAIL
+    need(connected in STATES, "invalid connectivity evidence")
+    l2 = combine([l1, connected])
     l3 = combine([l2, structural, *(scores[k] for k in ("M09", "M10", "M11", "M14"))])
     l4 = combine([l3, *scores.values()])
     return dict(L1=l1, L2=l2, L3=l3, L4=l4)
@@ -106,6 +110,7 @@ def summarize(public, assessed):
             detail = assessed[key]
             need(detail["levels"]["L4"] == status, "inconsistent offline grade")
         else:
+            need(status != PASS, "unassessed pass")
             stages = dict.fromkeys(LEVELS, UNKNOWN)
             if status in (FAIL, UNSUPPORTED):
                 stages["L4"] = status
@@ -152,14 +157,295 @@ def brief(report):
     )
 
 
+def replay_cli_cost(audit, recipe, receipt):
+    """Bind the cold replay bytes to the same branch as the committed MCP edit."""
+    from wire_guard_060 import COMMON, STATE, offline, parse, same, state
+
+    request_text, response_text = audit["replay_cli"]
+    response = parse(response_text)
+    updated = audit["updated"]
+    need(
+        same(parse(request_text), recipe)
+        and recipe["expected"] == receipt["revision"]
+        and updated["status"] == "updated"
+        and updated["committed"] is True
+        and updated["ok"] is True
+        and isinstance(response, dict)
+        and set(response) == (STATE - COMMON) | {"written", "ok", "status"}
+        and response["status"] == "replayed"
+        and response["written"] is True
+        and response["ok"] is True,
+        "invalid edit replay data",
+    )
+    state(updated, receipt)
+    state(response, receipt)
+    bpe = offline()
+    return dict(
+        request_bytes=len(request_text.encode()),
+        reply_bytes=len(response_text.encode()),
+        input_tokens=len(bpe.encode_ordinary(request_text)) if bpe else None,
+        output_tokens=len(bpe.encode_ordinary(response_text)) if bpe else None,
+    )
+
+
+def project_costs(paths, checked):
+    """Same binary, same input and same operating revision, separate CLI scopes."""
+    from cold_052 import request
+    from peer_origin_061 import inventory, semantic_signature
+
+    fields = (
+        "request_bytes",
+        "reply_bytes",
+        "input_tokens",
+        "output_tokens",
+        "seconds",
+    )
+    all_calls = {"default": [], "detail": []}
+    edit_calls = []
+    replay_calls = []
+    rpc = {
+        "hardware_project_mcp_default": [],
+        "project_read_mcp": [],
+        "project_read_rejections": [],
+    }
+    edit_fields = ("query_bytes", "reply_bytes", "query_tokens", "reply_tokens", "ms")
+    result = {}
+    for key, directory in paths.items():
+        job = request(int(key), read(PUBLIC))
+        job.pop("detail")
+        cold = checked(directory / "cold/cold.json")
+        folder = directory / "compact"
+        use = checked(folder / "cost.json")
+        from wire_guard_060 import project_cost
+
+        project_cost(folder, use, job, cold["engine"])
+        samples = dict(default=[use], detail=[run["usage"] for run in cold["runs"]])
+        result[key] = {k: totals(v, *fields) for k, v in samples.items()}
+        summary = directory / "branch/summary.json"
+        audit = checked(summary) if summary.exists() else None
+        edits = audit["mcp"] if audit else []
+        if audit:
+            from wire_guard_060 import positive
+
+            need(positive(audit["cold_s"]), "invalid edit replay duration")
+            replay = dict(seconds=audit["cold_s"])
+            if "replay_cli" in audit:
+                replay.update(
+                    replay_cli_cost(
+                        audit,
+                        checked(directory / "branch/replay.json"),
+                        checked(directory / "branch/cold/receipt.json"),
+                    )
+                )
+            result[key]["edit_replay_cli"] = totals([replay], *fields)
+            replay_calls.append(replay)
+        result[key]["edit_mcp"] = totals(edits, *edit_fields) if edits else None
+        edit_calls.extend(edits)
+        for k, v in samples.items():
+            all_calls[k].extend(v)
+        if not all(run["written"] for run in cold["runs"]):
+            continue
+        entries = inventory(folder / "package")
+        idx = checked(folder / "package/receipt.json")
+        reply = checked(folder / "stdout.json")
+        first = cold["runs"][0]
+        detail = checked(directory / "cold/initial/stdout.json")
+        brief = checked(folder / "input.json")
+        need(
+            brief == job
+            and use["code"] == 0
+            and use["within_budget"]
+            and reply.get("written") is True
+            and "receipt" not in reply
+            and "control_alternatives" not in reply
+            and reply.get("sheet_held")
+            == detail.get("sheet_held")
+            == idx["projection"]["held"]
+            and reply["evidence"]["index"] == "receipt.json"
+            and reply["risk"]
+            == (
+                "engineering_hold"
+                if idx.get("engineering_hold")
+                else "application_unverified"
+            )
+            and reply["receipt_sha256"] == sha(folder / "package/receipt.json")
+            and reply["revision"] == idx["revision"] == first["revision"]
+            and reply["board"] == idx["board"] == first["board"]
+            and idx["execution"] == detail["receipt"]["execution"]
+            and all(
+                reply.get(k) == detail.get(k)
+                for k in (
+                    "status",
+                    "ok",
+                    "adc_mpn",
+                    "conditional_rise_k",
+                    "engine",
+                    "source_key",
+                    "nets",
+                    "terminals",
+                    "pages",
+                    "cam_files",
+                    "previous",
+                    "signal_policy",
+                    "holds",
+                    "measured",
+                    "production",
+                    "qualified",
+                )
+            )
+            and {
+                k: v
+                for k, v in idx["entries"].items()
+                if k not in {"source.json", "review.json"}
+            }
+            == first["stable"]
+            and entries == idx["entries"],
+            "unmatched ordinary CLI",
+        )
+        if "signal_check" in idx:
+            expected = dict(idx["signal_check"])
+            if isinstance(expected.get("scope"), str):
+                del expected["scope"]
+            need(
+                reply["signal_check"] == expected
+                and detail["signal_check"] == idx["signal_check"],
+                "missing signal limit or uncertainty",
+            )
+        gaps = idx["evidence_gaps"]
+        if isinstance(gaps, list) and len(enc(gaps)) > 384:
+            import re
+
+            codes = [
+                x
+                for x in gaps
+                if isinstance(x, str) and re.fullmatch(r"[A-Za-z0-9_]{1,80}", x)
+            ]
+            need(
+                reply["evidence_gap_count"] == len(gaps)
+                and reply["evidence_gaps"] == codes
+                and reply["evidence"]["register"] == "receipt.evidence_gaps",
+                "missing issue codes",
+            )
+        else:
+            need(reply.get("evidence_gaps") == gaps, "unreported evidence")
+        from peer_061 import project_messages
+
+        data = checked(folder / "mcp.json")
+        stream = project_messages(
+            data, job, reply, idx, folder / "package", cold["engine"]
+        )
+        from peer_controls_061 import project_control
+
+        need(
+            checked(folder / "controls.json")
+            == project_control(folder, job, cold["engine"]),
+            "MCP control evidence drift",
+        )
+        for tag, rows in zip(rpc, (stream[:1], stream[2:], stream[1:2]), strict=True):
+            result[key][tag] = totals(rows, *edit_fields)
+            rpc[tag].extend(rows)
+        if idx["engine"] != "mcu_carrier":
+            need(
+                semantic_signature(checked(folder / "package/source.json"), idx)
+                == checked(directory / "origin.json")["semantic"],
+                "origin or review changed",
+            )
+    return {
+        "hardware_project_cli_" + k: totals(v, *fields) for k, v in all_calls.items()
+    } | dict(
+        by_project=result,
+        **{
+            tag: totals(rows, *edit_fields) if rows else None
+            for tag, rows in rpc.items()
+        },
+        edit_mcp=totals(edit_calls, *edit_fields) if edit_calls else None,
+        edit_replay_cli=totals(replay_calls, *fields) if replay_calls else None,
+    )
+
+
+def peer_detail(directory, key, checked, current, verify_file):
+    from peer_061 import assess as audit_peer
+
+    contract = checked(directory / "contract.json", current["peer_sha256"][key])
+    # Re-read raw evidence, not grades. This also detects re-signed reports.
+    facts = audit_peer(directory, int(key), current["engine"])
+    need(facts == contract, "different peer contract")
+    rows = current["results"]
+    if facts.get("failure"):
+        need(contract == rows[key], "different failure")
+        return dict(
+            levels=dict.fromkeys(LEVELS, contract["status"]),
+            revision=None,
+            failure=contract["failure"],
+            regressions=["L4"] if current["original"][key] == PASS else [],
+        )
+    docs = {
+        name: checked(directory / (name + ".json"), digest)
+        for name, digest in facts["files"].items()
+    }
+    report = docs["origin"]
+    maker = docs["manufacturing"]
+    cold = checked(directory / "cold/cold.json", report["cold"])
+    receipt = checked(
+        directory / "cold/initial/package/receipt.json", report["receipt"]
+    )
+    checked(
+        directory / "cold/initial/package/design.json",
+        receipt["entries"]["design.json"],
+    )
+    for i, case in enumerate(docs.get("thermal", {}).get("cases", [])):
+        verify_file(
+            directory / "capture_heat" / f"{i}.json.gz", case["matrix"]["sha256"]
+        )
+    if facts["connected"] == facts["structural"] == PASS:
+        from peer_controls_061 import verify_controls
+
+        verify_controls(
+            directory,
+            checked(directory / "negative.json"),
+            facts,
+            maker,
+            cold["runs"][0]["usage"],
+        )
+    for name, digest in docs.get("edit", {}).get("files", {}).items():
+        verify_file(directory / "branch" / name, digest)
+    need(
+        replace_one(rows, contract, cold, receipt, current["engine"]) == rows,
+        "peer grade drift",
+    )
+    grades = levels(facts["records"], facts["connected"], facts["structural"])
+    return dict(
+        revision=contract["revision"],
+        routes_sha256=report["routes"],
+        levels=grades,
+        structural_m02=facts["structural"],
+        regressions=[]
+        if current["original"][key] != PASS or facts["status"] == PASS
+        else ["L4"],
+        open_items={
+            k: r["status"] for k, r in facts["records"].items() if r["status"] != PASS
+        },
+        clarify={},
+        engineering_hold=report["engineering_hold"],
+        factory_issues={
+            k: r["failures"] + r["gaps"]
+            for k, r in maker["checks"].items()
+            if r["status"] != PASS
+        },
+    )
+
+
 def assess(project, index):
     """Consume the same sealed public row and package that the release gate audited."""
     root = project.parent
 
-    def checked(path, expected=None):
+    def verify_file(path, expected=None):
         name = "results/" + path.relative_to(root).as_posix()
         digest = index["files"][name]
         need(sha(path) == digest and expected in (None, digest), "stale " + name)
+
+    def checked(path, expected=None):
+        verify_file(path, expected)
         return read(path)
 
     manifest()  # Public commitments only. No access to the private inputs.
@@ -251,8 +537,39 @@ def assess(project, index):
         open_items={k: r["status"] for k, r in records.items() if r["status"] != PASS},
         clarify=clarifications(records),
     )
+    usage = {}
+    assessed = {key: detail}
+    if "peer_sha256" in public or (project / "peers").exists():
+        from peer_061 import REGISTERED
+
+        keys = {str(n) for n in REGISTERED}
+        usage = project_costs(
+            {key: project} | {i: project / "peers" / i for i in sorted(keys)}, checked
+        )
+        need(
+            set(public["peer_sha256"]) == keys and key not in keys,
+            "missing registered runs",
+        )
+        for peer in sorted(keys):
+            assessed[peer] = peer_detail(
+                project / "peers" / peer, peer, checked, public, verify_file
+            )
+    # Recreate unassessed rows from the immutable export matrix and any
+    # independent failures. A re-signed summary cannot confer a new pass.
+    baseline = original(root, public["engine"], archive_files=index["files"])
+    need(
+        public["original"] == index["engineering"]
+        == {k: row["status"] for k, row in baseline.items()}
+        and all(row == baseline[k] for k, row in rows.items() if k not in assessed)
+        and public["changed"] == {
+            k: [baseline[k]["status"], rows[k]["status"]]
+            for k in assessed
+            if baseline[k]["status"] != rows[k]["status"]
+        },
+        "unverified public changes",
+    )
     return dict(
-        summarize(public, {key: detail}),
+        summarize(public, assessed),
         current_public_sha256=sha(root / "current_public.json"),
         interface_cost=dict(
             tokenizer=matrix.get("tokenizer"),
@@ -273,7 +590,8 @@ def assess(project, index):
                 "output_tokens",
                 "seconds",
             ),
-        ),
+        )
+        | usage,
     )
 
 

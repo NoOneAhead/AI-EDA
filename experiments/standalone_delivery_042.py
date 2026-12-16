@@ -16,8 +16,8 @@ PUBLIC = Path("examples/acceptance/public.json")
 ADAPTERS = ("analog_capture", "can485_design", "precision_adc")
 
 
-def libraries(engine, thermal, bom, out):
-    root = dt.LIB / dt.ENGINES[engine] / "parts.json"
+def libraries(engine, thermal, bom, out, *, library=dt.LIB):
+    root = library / dt.ENGINES[engine] / "parts.json"
     main = verified(root)
     paths = {}
     cards = {}
@@ -34,8 +34,10 @@ def libraries(engine, thermal, bom, out):
             require(
                 slug in ("analog", "ddr", "can485"), "CARD_IMPORT", slug, "UNSUPPORTED"
             )
-            dep = dt.LIB / slug / "parts.json"
-            add(dep, verified(dep), names)
+            needed = [mpn for mpn in names if mpn in bom.values()]
+            if needed:
+                dep = library / slug / "parts.json"
+                add(dep, verified(dep), needed)
 
     include(root, main)
     if engine in ("analog_capture", "can485_design") and set(bom.values()) - set(cards):
@@ -198,17 +200,17 @@ def check_package(out, part, card, pkg, external):
     return item
 
 
-def bind(data, state, out, thermal, engine):
+def bind(data, state, out, thermal, engine, *, library=dt.LIB):
     board = state["board"]
     schematic = data["schematic"]
     bom = schematic["bom"]
     pins = dt.partition(schematic["nets"], schematic["nc"])
     parts = requested(data["request"]["board"], board)
     match({ref: a["mpn"] for ref, a in parts.items()}, bom, "BOM", "schematic")
-    path = dt.LIB / "hdi/parts23.json"
+    path = library / "hdi/parts23.json"
     lib = verified(path)
     out["hdi"] = dict(file=path.as_posix(), sha256=digest(path))
-    book = libraries(engine, thermal, bom, out)
+    book = libraries(engine, thermal, bom, out, library=library)
     for ref, a in parts.items():
         pkg = a.get("package") or lib[a["mpn"]]
         out["parts"][ref] = check_package(

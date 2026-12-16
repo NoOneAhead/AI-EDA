@@ -14,7 +14,12 @@ OUT = Path(os.environ.get("RAIL33_OUT", "build/s33/results/rail"))
 SAMPLE = Path("examples/acceptance/can485.json")
 
 
-def direct(branches, rhs, shunts=None):
+def energy_dot(a, b):
+    # Avoid BLAS thread-dependent reductions when comparing archive bytes.
+    return math.fsum(a * b)
+
+
+def direct(branches, rhs, shunts=None, *, dot=np.dot):
     # Incidence matrix assembly and SuperLU use neither the Rust grid
     # representation nor the incomplete Cholesky / CG solve.
     rhs = np.asarray(rhs)
@@ -36,7 +41,7 @@ def direct(branches, rhs, shunts=None):
     assert np.all(np.isfinite(x))
     residual = float(np.max(np.abs(lap @ x - rhs)))
     assert residual < 1e-8
-    diss = float(np.dot(data[:, 2], np.square(a @ x)))
+    diss = float(dot(data[:, 2], np.square(a @ x)))
     return x, dict(
         size=n,
         nnz=int(lap.nnz),
@@ -46,11 +51,11 @@ def direct(branches, rhs, shunts=None):
     )
 
 
-def review(v, c):
+def review(v, c, *, dot=np.dot):
     rows = {}
     potentials = {}
     for f in v["conductors"]:
-        x, row = direct(f["conductance_s"], f["injection_a"])
+        x, row = direct(f["conductance_s"], f["injection_a"], dot=dot)
         nodes = f["nodes"]
         assert abs(sum(f["joule_w"].values()) - row["gradient_energy"]) < 1e-8
         assert f["kcl_a"] < 1e-7 and f["energy_error_w"] < 1e-8
@@ -73,11 +78,11 @@ def review(v, c):
     assert max(err) < 1e-7
     heat = v["heat_system"]
     assert all(k is None for k in heat["fixed"])
-    temp, thermal = direct(heat["edges"], heat["rhs"], heat["shunt"])
+    temp, thermal = direct(heat["edges"], heat["rhs"], heat["shunt"], dot=dot)
     thermal.update(
         max_delta_k=float(np.max(np.abs(temp - v["rise_k"]))),
         input_w=sum(heat["rhs"]),
-        export_w=float(np.dot(temp, heat["shunt"])),
+        export_w=float(dot(temp, heat["shunt"])),
     )
     assert thermal["max_delta_k"] < 1e-5
     assert abs(thermal["input_w"] - sum(c["watts"].values()) - v["copper_w"]) < 1e-8

@@ -1,0 +1,348 @@
+"""Read-only peer integrity controls for one already verified public archive."""
+
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from shutil import copytree, copy2
+
+from common_024 import read, save, sha
+from contract_051 import need, FAIL
+from peer_origin_061 import inspect
+from peer_061 import assess, score
+from wire_guard_060 import same
+
+
+REPLY_CHANGES = {
+    "board": "",
+    "source_key": "",
+    "written": False,
+    "nets": 0,
+    "cam_files": 0,
+    "adc_mpn": "foreign",
+    "conditional_rise_k": -1,
+    "previous": -1,
+    "evidence_gaps": ["foreign"],
+}
+
+
+def rejection_plan(files, usage):
+    """One diagnostic per required fault, including optional measured counters."""
+    plan = {
+        "sheet_status": "incorrect visible review status",
+        **{
+            "reply_" + k: "request, constraints or editable package changed"
+            for k in REPLY_CHANGES
+        },
+        "hidden_rating": "stale electrical",
+        "probe_conflict": "stale manufacturing",
+        "bad_drc_type": "invalid geometry replay",
+        "reply_bytes": "wire: cold byte count",
+        "request_bytes": "wire: cold byte count",
+        "different_rise": "stale thermal",
+    }
+    for k in ("input_tokens", "output_tokens"):
+        if usage[k] is not None:
+            plan[k] = "wire: token count"
+    if "edit" in files:
+        plan["wrong_rollback"] = "stale edit"
+    if "recheck" in files:
+        plan["hold_cleared"] = "lost upstream hold"
+    return plan
+
+
+def project_control(folder, job, engine):
+    """Adversarial replay of real bytes without running another project."""
+    from copy import deepcopy
+    from common_024 import enc
+    from peer_061 import project_messages
+    from wire_guard_060 import offline, parse
+
+    data = read(folder / "mcp.json")
+    pkg = folder / "package"
+    args = (job, read(folder / "stdout.json"), read(pkg / "receipt.json"), pkg, engine)
+    project_messages(data, *args)
+    refused = []
+
+    def expect(reason, trace):
+        try:
+            project_messages(trace, *args)
+        except ValueError as e:
+            need(str(e) == reason, "wrong MCP diagnosis " + str(e))
+            refused.append(reason)
+        else:
+            raise ValueError("unexpected MCP acceptance: " + reason)
+
+    trial = deepcopy(data)
+    trial["rows"][0]["reply_bytes"] += 1
+    expect("MCP transfer counts", trial)
+    trial = deepcopy(data)
+    trial["rows"].pop()
+    trial["frames"].pop()
+    expect("missing MCP frame", trial)
+    for frame, change, expected in (
+        (0, "elapsed_us", "MCP summary differs from CLI"),
+        (0, "written", "MCP summary differs from CLI"),
+        (0, "receipt_sha256", "MCP summary differs from CLI"),
+        (0, "adc_mpn", "MCP summary differs from CLI"),
+        (-1, "risk", "MCP content does not match the requested chunk"),
+        (-1, "content", "file checksum"),
+    ):
+        trial = deepcopy(data)
+        raw = trial["frames"][frame]
+        msg = parse(raw[1])
+        obj = msg["result"]["content"][0]
+        file = parse(obj["text"])
+        if change == "written":
+            file[change] = True
+        elif change == "elapsed_us":
+            file[change] = 10**12
+        else:
+            file[change] = "?" + (file.get(change) or "")[1:]
+        obj["text"] = enc(file).decode()
+        raw[1] = enc(msg).decode() + "\n"
+        meter = trial["rows"][frame]
+        meter["reply_bytes"] = len(raw[1].encode())
+        if meter.get("reply_tokens") is not None and offline() is not None:
+            meter["reply_tokens"] = len(offline().encode_ordinary(raw[1]))
+        expect(expected, trial)
+    return dict(rejected=refused, stream=sha(folder / "mcp.json"))
+
+
+def reopen_plan(pkg, idx):
+    """Use the actual archived design and its verified power outcome."""
+    d = read(pkg / "design.json")
+    held = "engineering_hold" in idx
+    s = d["schematic"]
+    raw = read(pkg / "review.json")["candidate"]
+    cases = {"direct": (d, held), "candidate": (dict(raw, schematic=s), True)}
+    if held:
+        cases.update(
+            solution=(dict(ok=True, solution=d, schematic=s), True),
+            result=(dict(ok=True, board=d["board"], result=d, schematic=s), True),
+            status=(dict(d, ok=True, holds=[]), True),
+        )
+    elif "physical" in d:
+        cases["failed_screen"] = (
+            dict(d, physical=dict(d["physical"], all_screens_met=False)),
+            True,
+        )
+
+    for tag, (design, blocked) in cases.items():
+        holds = ["upstream"] if blocked else []
+        if "physical" in design and idx["power"]["ok"] is False:
+            holds.append("power_or_thermal")
+        yield (
+            tag,
+            design,
+            dict(held=blocked, artifact="blocked" if blocked else "exact", holds=holds),
+        )
+
+
+def reopen_controls(pkg, exe):
+    """Verify raw, nested and geometry-only forms keep upstream scope."""
+    from common_024 import run
+
+    idx = read(pkg / "receipt.json")
+    files = {
+        k[4:]: (pkg / k).read_bytes().decode()
+        for k in idx["entries"]
+        if k.startswith("cam/")
+    }
+    results = {}
+    for tag, design, expected in reopen_plan(pkg, idx):
+        projection = run(
+            dict(op="schematic_review", design=design, books=idx["books"]), exe=exe
+        )
+        cam = run(dict(op="fabrication_review", design=design, files=files), exe=exe)
+        results[tag] = dict(
+            held=projection["held"],
+            artifact=cam["artifact"]["status"],
+            holds=cam["holds"],
+        )
+        need(
+            same(results[tag], expected)
+            and projection["board"] == cam["board"] == idx["board"]
+            and cam["ok"] is not expected["held"]
+            and (
+                cam["artifact"] == {"status": "blocked"}
+                if expected["held"]
+                else cam["artifact"]["manifest_sha256"]
+                == idx["entries"]["cam/manifest.json"]
+            ),
+            "sheet/CAM disagree on " + tag,
+        )
+    return dict(engine=sha(exe), receipt=sha(pkg / "receipt.json"), cases=results)
+
+
+def verify_controls(directory, actual, facts, maker, usage):
+    """Replay manufacturing faults and validate every recorded diagnosis offline."""
+    from test_general_fab_061 import run as challenge
+
+    pkg = directory / "cold/initial/package"
+    idx = read(pkg / "receipt.json")
+    expected = dict(
+        revision=facts["revision"],
+        contract_sha256=sha(directory / "contract.json"),
+        explicit_conflict=FAIL,
+        rejected=rejection_plan(facts["files"], usage),
+        reopen=dict(
+            engine=facts["engine"],
+            receipt=sha(pkg / "receipt.json"),
+            cases={tag: row for tag, _, row in reopen_plan(pkg, idx)},
+        ),
+        factory=challenge(pkg, Path("."), maker)["additional_controls"],
+    )
+    need(same(actual, expected), "incomplete peer controls")
+
+
+def controls(directory, *, scratch=None):
+    """Reuse a single disposable tree. Never run an executable or edit the input."""
+    directory = Path(directory)
+    contract = read(directory / "contract.json")
+    index = sha(directory / "contract.json")
+    need(not contract.get("failure"), "missing peer package")
+    usage = read(directory / "cold/initial/cost.json")
+    plan = rejection_plan(contract["files"], usage)
+    rejected = {}
+
+    def reject(tag, fn):
+        try:
+            fn()
+        except ValueError as exc:
+            need(str(exc) == plan[tag], "wrong " + tag + " diagnosis: " + str(exc))
+            rejected[tag] = str(exc)
+        else:
+            raise ValueError("accepted " + tag)
+
+    with TemporaryDirectory(dir=scratch) as temp:
+        work = Path(temp)
+        need(
+            not work.resolve().is_relative_to(directory.resolve()),
+            "scratch inside input",
+        )
+        for name in ["cold", "branch", "capture_heat"]:
+            if (directory / name).exists():
+                copytree(directory / name, work / name)
+        for key, expected in contract["files"].items():
+            need(
+                key
+                in {
+                    "origin",
+                    "electrical",
+                    "replay",
+                    "manufacturing",
+                    "edit",
+                    "thermal",
+                    "recheck",
+                },
+                "unknown peer evidence",
+            )
+            copy2(directory / (key + ".json"), work / (key + ".json"))
+            need(sha(work / (key + ".json")) == expected, "stale " + key)
+        copy2(directory / "contract.json", work / "contract.json")
+        stage = work / "cold/initial"
+        pkg = stage / "package"
+        req = read(stage / "input.json")
+        reply = stage / "stdout.json"
+        raw = reply.read_bytes()
+        from peer_origin_061 import visible_status
+
+        page = next(pkg.glob("page-*.svg"))
+        reject(
+            "sheet_status",
+            lambda: visible_status(
+                {page.name: page.read_bytes()}, not read(reply)["sheet_held"]
+            ),
+        )
+        for field, bad in REPLY_CHANGES.items():
+            save(reply, {**read(reply), field: bad})
+            reject(
+                "reply_" + field,
+                lambda: inspect(pkg, req, mutate=False),
+            )
+            reply.write_bytes(raw)
+
+        def changed(label, key, doc):
+            f = work / (key + ".json")
+            before = f.read_bytes()
+            save(f, doc)
+            proof = read(directory / "contract.json")
+            proof["files"][key] = sha(f)
+            save(work / "contract.json", proof)
+            reject(label, lambda: assess(work, contract["project"], contract["engine"]))
+            f.write_bytes(before)
+            copy2(directory / "contract.json", work / "contract.json")
+
+        erc = read(work / "electrical.json")
+        app = erc["application"]
+        devices = app["components"]
+        # Locate a real guaranteed check, without relying on a reference name.
+        for ref, row in devices.items():
+            if "checks" not in row:
+                if "rated_v" not in row["limits"]:
+                    continue
+                row["limits"]["rated_v"] = -1
+            else:
+                digital = row["checks"].get("digital_v")
+                if not digital or digital["pressure"]:
+                    continue
+                digital["allowed"][1] = digital["applied"][1] - 0.5
+                digital["margin"] = -0.5
+                row["limits"]["v_digital_max_v"] = digital["allowed"][1]
+            break
+        else:
+            raise ValueError("no applicable rated limit")
+        changed("hidden_rating", "electrical", erc)
+        row.update(status=FAIL, violations=["injected"])
+        app["failed"].append(ref)
+        if ref in app["missing"]:
+            app["missing"].remove(ref)
+        app["status"] = FAIL
+        explicit = score(
+            read(pkg / "design.json")["schematic"]["bom"],
+            read(work / "origin.json"),
+            erc,
+            read(work / "manufacturing.json"),
+            dict(status="PASS"),
+        )
+        need(
+            explicit["structural"] == FAIL
+            and explicit["records"]["M02"]["status"] == FAIL,
+            "conflict deferred to L4",
+        )
+
+        factory = read(work / "manufacturing.json")
+        first = next(iter(factory["checks"]["M11"]["contacts"].values()))
+        first["nominal"]["minimum_um"] = -1
+        changed("probe_conflict", "manufacturing", factory)
+        replay = read(work / "replay.json")
+        replay["check"]["geometry_drc"] = "false"
+        changed("bad_drc_type", "replay", replay)
+        from wire_guard_060 import project_cost
+
+        def check_cost(key):
+            inflated = dict(usage)
+            inflated[key] += 1
+            project_cost(stage, inflated, req, contract["engine"])
+
+        for key in ("reply_bytes", "request_bytes", "input_tokens", "output_tokens"):
+            if key in plan:
+                reject(key, lambda: check_cost(key))
+        if "recheck" in contract["files"]:
+            cleared = read(work / "recheck.json")
+            cleared.update(ok=True, holds=[], artifact=dict(status="ready"))
+            changed("hold_cleared", "recheck", cleared)
+        thermal = read(work / "thermal.json")
+        thermal["cases"][0]["rise_k"] += 1
+        changed("different_rise", "thermal", thermal)
+        if "edit" in contract["files"]:
+            edit = read(work / "edit.json")
+            edit["transport"]["restored"] = edit["child"]
+            changed("wrong_rollback", "edit", edit)
+    need(rejected == plan, "incomplete fault exercises")
+    need(sha(directory / "contract.json") == index, "modified original")
+    return dict(
+        revision=contract["revision"],
+        contract_sha256=index,
+        rejected=rejected,
+        explicit_conflict=FAIL,
+    )

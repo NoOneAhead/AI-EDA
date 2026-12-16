@@ -1,7 +1,7 @@
 //! Compile a controller intent, rank supply networks and repair contact
 //! geometry before a fresh DFT and rail review of the actual copper.
 use super::*;
-mod drill;
+pub(in crate::hdi) mod drill;
 mod reinforce;
 
 #[derive(Deserialize)]
@@ -51,6 +51,48 @@ fn limits(v: &Value, source: &Value) -> Res<Limits> {
         "unsupported physical requirements or resource bounds",
     )?;
     Ok(r)
+}
+
+pub(in crate::hdi) fn check_conditions(v: &Value, spec: &Value) -> Res<()> {
+    let l: Limits = parse(v)?;
+    require(
+        l.ambient_c.iter().all(|t| t.is_finite())
+            && l.ambient_c[0] <= l.ambient_c[1]
+            && spec
+                .get("ambient_c")
+                .is_none_or(|ts| parse::<[f64; 2]>(ts).ok() == Some(l.ambient_c))
+            && l.outline == "rect"
+            && l.solder_mask == "both"
+            && l.finish == "ENIG"
+            && l.max_temperature_rise_c > 0.
+            && l.dc_path_drop_fraction_max > 0.
+            && l.dc_path_drop_fraction_max < 1.
+            && l.budget.manual_edits == 0
+            && l.budget.time_s > 0
+            && l.budget.rss_mib > 0
+            && l.budget.logical_cpus > 0
+            && !l.interface.trim().is_empty()
+            && !l.manufacture.trim().is_empty(),
+        "unsupported common design conditions",
+    )
+}
+pub(in crate::hdi) fn check_rules(v: &Value, spec: &Value, d: &Value) -> Res<()> {
+    let l: Limits = parse(v)?;
+    let allows = |field: &str, minimum: f64| {
+        d[field]
+            .as_f64()
+            .is_some_and(|n| minimum > 0. && n >= minimum * 1000.)
+    };
+    require(
+        d["size"] == spec["size_um"]
+            && d["copper"]
+                .as_array()
+                .is_some_and(|rows| spec["layers"] == rows.len())
+            && allows("line", l.minimum_trace_gap_mm[0])
+            && allows("gap", l.minimum_trace_gap_mm[1])
+            && allows("min_finished_um", l.min_finished_via_mm),
+        "board outside declared outline, layers, line or hole limits",
+    )
 }
 
 fn traced(mut plan: Value, stock: &Value) -> V {

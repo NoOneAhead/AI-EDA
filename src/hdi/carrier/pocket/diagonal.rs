@@ -63,6 +63,19 @@ struct Region {
 // primitive covers the entire cell. All other cells are retained, including
 // boundary cells with their centres in copper. A 3 um radius bounds a cell.
 fn region(s: &[Shape], seed: Pt, cost: &mut Cost, excluded: &mut Set<Pt>) -> Res<Option<Region>> {
+    gridded(s, seed, cost, excluded, false)
+}
+
+fn gridded(
+    s: &[Shape],
+    seed: Pt,
+    cost: &mut Cost,
+    excluded: &mut Set<Pt>,
+    fine: bool,
+) -> Res<Option<Region>> {
+    // A 1 um square lies within radius 1. Keep separate exclusion sets at
+    // the two resolutions. The same MAX_CELLS and MAX_VISITS apply to both.
+    let (step, guard) = if fine { (1, 1) } else { (STEP, GUARD) };
     if excluded.contains(&seed) || covered(s, seed) {
         return Ok(None);
     }
@@ -72,14 +85,24 @@ fn region(s: &[Shape], seed: Pt, cost: &mut Cost, excluded: &mut Set<Pt>) -> Res
     while let Some(p) = todo.pop() {
         cost.visits += 1;
         require(cost.visits <= MAX_VISITS, "diagonal flood budget")?;
-        if s.iter().any(|&g| full(g, p)) {
+        if s.iter().any(|&g| {
+            if fine && g.radius > 0 {
+                Shape {
+                    radius: g.radius - guard,
+                    ..g
+                }
+                .touches(Shape::circle(p, 0))
+            } else {
+                full(g, p)
+            }
+        }) {
             continue;
         }
         let pt = Shape::circle(p, 0);
         if excluded.contains(&p)
             || seen.len() > MAX_CELLS
             || s.iter()
-                .all(|g| 2. * (g.clearance(pt) + f64::from(GUARD)) >= LIMIT)
+                .all(|g| 2. * (g.clearance(pt) + f64::from(guard)) >= LIMIT)
         {
             // All previously popped, passable cells share a path to this
             // rejected component in the conservative eight-neighbour graph.
@@ -91,8 +114,8 @@ fn region(s: &[Shape], seed: Pt, cost: &mut Cost, excluded: &mut Set<Pt>) -> Res
             return Ok(None);
         }
         cells.push(p);
-        for i in [-STEP, 0, STEP] {
-            for j in [-STEP, 0, STEP] {
+        for i in [-step, 0, step] {
+            for j in [-step, 0, step] {
                 let q = p.plus(Pt(i, j));
                 if seen.insert(q) {
                     todo.push(q);
@@ -364,9 +387,86 @@ pub(in crate::hdi::carrier) fn repair(b: &Board, runs: &mut [Run], bypass: &Valu
     )
 }
 
+/// Candidate-only centres for two-face copper additions. The bounded flood
+/// already used by the diagonal checker resolves the same-net void outline.
+/// A missed seed is not a pass; CAM independently checks the final union.
+pub(in crate::hdi::carrier) fn sealed(items: &[Shape]) -> Res<Vec<Vec<Pt>>> {
+    let mut cost = Cost::default();
+    let mut regions = Vec::new();
+    let mut excluded = Set::new();
+    let mut fine_excluded = Set::new();
+    for (i, &a) in items.iter().enumerate() {
+        for &b in &items[..i] {
+            if !a.too_close(b, LIMIT as i32) {
+                continue;
+            }
+            let mut seeds = if a.radius > 0 && b.radius > 0 && !a.touches(b) {
+                super::seeds(a, b)
+            } else if a.diagonal != 0 {
+                seeds_at(a, b)
+            } else {
+                seeds_at(b, a)
+            };
+            let mut fine = false;
+            // A narrow lens between touching via rings can be closed by
+            // another trace. Test both normals to the line of centres.
+            if a.lo == a.hi
+                && b.lo == b.hi
+                && a.touches(b)
+                && a.lo != b.lo
+                && a.radius == b.radius
+                && a.radius > 0
+            {
+                let d = b.lo.minus(a.lo);
+                let len = (a.lo.d2(b.lo) as f64).sqrt();
+                fine = len + 2. * f64::from(GUARD) >= 2. * f64::from(a.radius);
+                for sign in [-1., 1.] {
+                    for step in (STEP..=a.radius).step_by(STEP as usize) {
+                        let f = sign * f64::from(step) / len;
+                        let q = Pt(
+                            ((a.lo.0 + b.lo.0) / 2) - (f * f64::from(d.1)).round() as i32,
+                            ((a.lo.1 + b.lo.1) / 2) + (f * f64::from(d.0)).round() as i32,
+                        );
+                        if !covered(items, q) {
+                            seeds.push(q);
+                            break;
+                        }
+                    }
+                }
+            }
+            let cache = if fine {
+                &mut fine_excluded
+            } else {
+                &mut excluded
+            };
+            for seed in seeds {
+                if let Some(r) = gridded(items, seed, &mut cost, cache, fine)? {
+                    cache.extend(r.cells.iter().copied());
+                    regions.push(r.cells);
+                    break;
+                }
+            }
+        }
+    }
+    Ok(regions)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn small_overlap_is_not_an_open_channel() {
+        let a = Pt(0, 0);
+        let z = Pt(598, 0);
+        let pads = [Shape::circle(a, 600), Shape::circle(z, 600)];
+        assert!(sealed(&pads).unwrap().is_empty());
+        let joined = [
+            pads[0],
+            pads[1],
+            Shape::stroke(Pt(0, 150), Pt(598, 150), 150),
+        ];
+        assert_eq!(sealed(&joined).unwrap().len(), 1);
+    }
 
     // Diagonal + vertical stroke and an offset rectangular pad. All three
     // primitives touch, so a search for parallel, separated runs cannot see it.

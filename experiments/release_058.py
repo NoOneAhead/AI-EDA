@@ -87,6 +87,10 @@ def controls():
             python(f"test_clock_{method}_060","--package",package,
                    "--expect-receipt",sha(package / "receipt.json"))
         save(PROJECT / "control_checks.json", control_checks(PROJECT))
+    if GENERATION>=61:
+        import peer_061
+        python("test_acceptance_stages")
+        peer_061.generate(PROJECT,EXE)
 
 
 def review_inputs(write=False):
@@ -227,7 +231,7 @@ def main(generation):
     ROOT = Path(f"build/s{generation}{suffix}")
     history.configure(ROOT)
     PROJECT = history.OUT / f"project{generation}"
-    script = f"release_{generation:03}.py"
+    script = Path(__file__).name if generation>=61 else f"release_{generation:03}.py"
     actions = {
         f.__name__: f
         for f in (
@@ -258,4 +262,16 @@ def main(generation):
 
 
 if __name__ == "__main__":
-    main(58)
+    # Historical scripts retain their entry points. New versions use the package version.
+    if "--current" in sys.argv[1:]:
+        sys.argv.remove("--current")
+        os.environ["AIEDA_CURRENT_RELEASE"]="1"
+    if os.environ.get("AIEDA_CURRENT_RELEASE")=="1":
+        from contract_053 import latest_generation
+
+        minor = latest_generation()
+        if minor < 61:
+            raise SystemExit("unrecognized release series")
+        main(minor)
+    else:
+        main(58)

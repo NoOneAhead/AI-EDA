@@ -101,7 +101,7 @@ def generate(pkg, root, engine, execute=None, *, generation=56):
     extra = {}
     if generation == 56:
         review = supply_copper_056.review
-    elif generation in (57, 58, 59, 60):
+    elif generation >= 57:
         from supply_review_057 import review
         from clock_replay_057 import run as replay
         from mcu_probe_057 import assess as reference
@@ -146,7 +146,7 @@ def generate(pkg, root, engine, execute=None, *, generation=56):
     else:
         raise ValueError("unknown diagnostics generation")
     change = review(pkg, folder / "supply", engine, execute)
-    if generation in (57, 58, 59, 60):
+    if generation >= 57:
         from mcu_limiter_057 import study
 
         upstream = study(
@@ -203,7 +203,7 @@ def generate(pkg, root, engine, execute=None, *, generation=56):
     bind("alternate", change)
     detail = refined_056.review(pkg, folder / "fine", engine, execute)
     bind("mesh", detail)
-    if generation in (57, 58, 59, 60):
+    if generation >= 57:
         from flux_057 import review as review_flux
 
         flux = review_flux(pkg, folder / "flux", engine, execute)

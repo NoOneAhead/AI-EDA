@@ -1,0 +1,954 @@
+"""Physical screens for sealed, top-only ML23 SMD carriers (all distances um)."""
+
+from collections import Counter
+from itertools import combinations
+from math import dist, hypot, ulp
+from pathlib import Path
+
+import shapely as sh
+import readback_034 as rb
+from carrier_physical_061 import check, flash, document
+
+
+def public_common():
+    # The caller can supply a component root, never a replacement contract.
+    contract = (
+        Path(rb.__file__).resolve().parents[1] / "examples/acceptance/public.json"
+    )
+    return document(contract)["common"]
+
+
+def records_for(required, root, source):
+    """Use one library tree. Do not fall back to a process-global current directory."""
+    library = Path(root) / "library"
+    knowledge = source.get("selection", {}).get("knowledge")
+    selected = source.get("adc_mpn")
+    books = {"usb_parts", "can485", "analog", "thermal_parts", "ddr"}
+    expected, slug, evidence = {}, None, None
+    if knowledge is not None:
+        index = library / "analog/converters.json"
+        registry = rb.reference(index)
+        check(
+            registry["schema"] == "ConverterSources/1"
+            and knowledge["version"] == registry["version"]
+            and knowledge["index_sha256"] == rb.sha(index.read_bytes())
+            and selected in required,
+            "E_CATALOG",
+        )
+        expected["analog"] = knowledge["base_sha256"]
+        options = rb.unique([(x["mpn"], x) for x in registry["alternatives"]])
+        if selected in options:
+            item = options[selected]
+            slug = item["book"]
+            check(
+                isinstance(slug, str)
+                and slug not in expected
+                and slug.isascii()
+                and 0 < len(slug) <= 64
+                and all(x.isalnum() or x == "_" for x in slug),
+                "E_BOOK_NAME",
+            )
+            evidence = knowledge["sources"][selected]
+            check(
+                all(
+                    evidence[k] == item[k]
+                    for k in ("version", "book", "schema", "package")
+                ),
+                "E_CATALOG",
+            )
+            expected[slug] = evidence["parts_sha256"]
+        else:
+            slug = "analog"
+    records = {}
+    for name in sorted(books | expected.keys()):
+        path = library / name / "parts.json"
+        if name not in expected and not path.is_file():
+            continue
+        book = rb.reference(path)
+        if name in expected:
+            check(rb.sha(path.read_bytes()) == expected[name], "E_BOOK_BIND", name)
+        if name == slug:
+            check(
+                book["interfaces"]["adc"]["mpn"] == selected
+                and selected in book["parts"],
+                "E_SELECTED_PART",
+            )
+            if evidence is not None:
+                card = book["parts"][selected]
+                check(
+                    evidence["schema"] == book["schema"]
+                    and all(
+                        evidence[k] == card[k]
+                        for k in ("source", "source_sha256", "locator", "package")
+                    ),
+                    "E_PART_EVIDENCE",
+                )
+        # A converter-only import cannot supply unrelated board materials.
+        allowed = required if name in books else {selected}
+        for k in allowed & book["parts"].keys():
+            record = book["parts"][k]
+            check(records.setdefault(k, record) == record, "E_RECORD_CONFLICT", k)
+    return records
+
+
+def package_data(d, geometry, root=".", source=None):
+    partlist = d["board"]["parts"]
+    legacy = rb.reference(Path(root) / "library/hdi/parts23.json")
+    required = set(d["schematic"]["bom"].values())
+    records = records_for(required, root, source or {})
+    check(
+        required <= records.keys(),
+        "E_SCOPE_UNKNOWN_PARTS",
+        sorted(required - records.keys()),
+    )
+    positions = {p["id"]: (*p["at"], 1, p["rot"]) for p in partlist}
+    check(all(not p["bottom"] for p in partlist), "E_SCOPE_BOTTOM")
+    previous = {p["mpn"]: legacy[p["mpn"]] for p in partlist if not p.get("package")}
+    pads, bodies, rails, headers, nominal = rb.model(
+        d["schematic"], d["board"], positions, records, previous
+    )
+    gaps = []
+    masks = {}
+    stencil = {}
+    tsm = {}
+    spans = {}
+    for p in partlist:
+        ref, mpn = p["id"], p["mpn"]
+        card = records[mpn]
+        pkg = p.get("package") or legacy[mpn]
+        if (
+            pkg["body"] != card["body_um"]
+            or pkg["height"] != card["height_um"]
+            or pkg["kind"] != card["package"]
+        ):
+            gaps.append(
+                dict(
+                    ref=ref,
+                    mpn=mpn,
+                    actual=[pkg["kind"], pkg["body"], pkg["height"]],
+                    card=[card["package"], card["body_um"], card["height_um"]],
+                )
+            )
+        need_header = card["package"] == "TSM-SV"
+        if need_header:
+            pitch = card["parameters"]["pitch_um"]
+            check(
+                pitch == 2540 and card.get("land_sha256") and card.get("land_source"),
+                "E_PITCH",
+                ref,
+            )
+            tsm[ref] = {}
+        check(
+            0 <= pkg["court"] <= 5000 and 0 <= pkg["tolerance"] <= 3000, "E_COURT", ref
+        )
+        spans[ref] = pkg["court"] + pkg["tolerance"]
+        check(not any(pkg.get("body_offset") or []), "E_SCOPE_BODY_OFFSET", ref)
+        check(set(p["bind"]) <= {row[0] for row in pkg["sites"]}, "E_UNUSED_BIND", ref)
+        if p.get("package"):
+            check(
+                [(row[0], row[1]) for row in pkg["sites"]]
+                == list(zip(card["pins"], card["functions"], strict=True)),
+                "E_SITE_FUNCTION",
+                ref,
+            )
+        for pin, name, role, xy, land_id in pkg["sites"]:
+            key = ref + "." + pin
+            layer, at, w, h, net = geometry["pins"][key]
+            check(
+                net.startswith("!")
+                == (role in ("unused", "missing", "nc", "dnu", "reserved"))
+                == (pin not in p["bind"]),
+                "E_ROLE_CONNECTION",
+                key,
+            )
+            level, center, width, height, m, windows, owner = pads[key]
+            check(
+                (level, center, width, height, owner) == (layer, at, w, h, net),
+                "E_CARD_LAND",
+                key,
+            )
+            land = pkg["lands"][land_id]
+            check(not land.get("smd"), "E_SCOPE_MASK_DEFINED", key)
+            ext = {a - b for a, b in zip(land["mask"], land["size"], strict=True)}
+            check(len(ext) == 1, "E_MASK_SHAPE", key)
+            delta = ext.pop()
+            check(delta in (2 * m, 100) and delta >= 2 * m, "E_MASK_EXPANSION", key)
+            if card.get("mask_clearance_max_um") is not None:
+                check(delta <= 2 * card["mask_clearance_max_um"], "E_MASK_MAX", key)
+            m = delta // 2
+            special = card.get("composite", {}).get(pin, {})
+            if special:
+                check(not special.get("extra_copper_um"), "E_SCOPE_EXTRA")
+                x, y = card["pads_um"][int(pin) - 1][:2]
+                windows = [
+                    rb.pose(positions[ref], x + i, y + j, r, s)
+                    for i, j, r, s in special["paste_windows_um"]
+                ]
+                check(
+                    land["paste"] == [0, 0]
+                    and land["paste_windows_um"] == special["paste_windows_um"],
+                    "E_EP",
+                    key,
+                )
+            elif not card.get("ep"):
+                check(
+                    not land.get("paste_windows_um")
+                    and not land.get("paste_offsets")
+                    and windows == [rb.pose(positions[ref], *xy, *land["paste"])],
+                    "E_WINDOW",
+                    key,
+                )
+            pads[key] = (layer, at, w, h, m, windows, net)
+            masks[key] = flash(at, w + 2 * m, h + 2 * m)
+            stencil[key] = [flash(c, r, s) for c, r, s in windows]
+            if need_header:
+                index = int(pin)
+                x = (len(pkg["sites"]) + 1 - 2 * index) * pitch // 2
+                check(
+                    xy[0] == x and name == card["functions"][index - 1],
+                    "E_POST_PIN",
+                    key,
+                )
+                tsm[ref][key] = rb.pose(positions[ref], x, 0)[0]
+    return dict(
+        pads=pads,
+        masks=masks,
+        stencil=stencil,
+        bodies=bodies,
+        rails=rails,
+        headers=tsm,
+        nominal=nominal,
+        spans=spans,
+        conflicts=gaps,
+        legacy=previous,
+    )
+
+
+def mask_data(d, files, p):
+    contacts = rb.unique([(v["net"], v) for v in d["contacts"]])
+    b = d["board"]
+    n = len(b["copper"])
+    policy = rb.read(files["process.json"])["policy"]
+    masks = {}
+    paste = {}
+    marks = []
+    for i in (1, n):
+        openings = {
+            k: (m, p["pads"][k][-1])
+            for k, m in p["masks"].items()
+            if p["pads"][k][0] == i
+        }
+        prints = [
+            cmd for k, v in p["stencil"].items() for cmd in v if p["pads"][k][0] == i
+        ]
+        for net, c in contacts.items():
+            if c["layer"] == i:
+                check(
+                    c["opening_um"] == b["rules"].get("probe_opening_um", 560),
+                    "E_TP_WINDOW",
+                    net,
+                )
+                openings["TP:" + net] = (flash(c["at"], c["opening_um"]), net)
+        for kind, data in (
+            ("Mask", [c for c, _ in openings.values()]),
+            ("Paste", prints),
+        ):
+            check(
+                Counter(rb.signals(files, f"{kind}{i}.gbr")) == Counter(data),
+                "E_" + kind.upper(),
+                i,
+            )
+        masks[i] = openings
+        paste[i] = prints
+        for k, v in p["stencil"].items():
+            if p["pads"][k][0] != i:
+                continue
+            _, at, w, h, *_ = p["pads"][k]
+            pad = rb.rect(at, w, h)
+            for win in v:
+                check(pad.covers(rb.geometry(win)), "E_STENCIL_COVERAGE", k)
+                marks.append(win[2] * win[3] / (2 * (win[2] + win[3]) * 125))
+    web = min(
+        (
+            x.distance(z) - r - s
+            for items in masks.values()
+            for (x, r), (z, s) in combinations(
+                [rb.core(c) for c, _ in items.values()], 2
+            )
+        ),
+        default=None,
+    )
+    clearance = min(
+        (
+            x.distance(z)
+            for items in paste.values()
+            for x, z in combinations([rb.geometry(c) for c in items], 2)
+        ),
+        default=None,
+    )
+    check(
+        web is not None and web >= policy["mask_bridge"] and clearance > 0,
+        "E_WINDOW_GAP",
+    )
+    return (
+        masks,
+        paste,
+        dict(
+            mask_dam_um=web,
+            paste_gap_um=clearance,
+            windows=len(marks),
+            area_ratio_at_125um=min(marks),
+        ),
+    )
+
+
+def slit_witness(a, b, copper):
+    """Find an uncovered shortest join. A tie can span two whole parallel faces."""
+    old = sh.shortest_line(rb.geometry(a), rb.geometry(b))
+    length = old.difference(copper).length
+    if length > 1e-6:
+        return old, length
+    (g, r), (z, s) = rb.core(a), rb.core(b)
+    p, q = sh.shortest_line(g, z).coords
+    d = dist(p, q)
+    if d <= r + s:
+        return None
+    nx, ny = (q[0] - p[0]) / d, (q[1] - p[1]) / d
+
+    def face(core, origin):
+        # Only the straight facing portion participates. A round cap or a
+        # corner can tie at a single point, never along a projected interval.
+        return [
+            -ny * (x - p[0]) + nx * (y - p[1])
+            for x, y in sh.get_coordinates(core)
+            if abs(nx * (x - origin[0]) + ny * (y - origin[1])) < 1e-6
+        ]
+
+    left, right = face(g, p), face(z, q)
+    if len(left) < 2 or len(right) < 2:
+        return None
+    lo, hi = max(min(left), min(right)), min(max(left), max(right))
+    if hi - lo <= 1e-6:
+        return None
+
+    def ends(t):
+        x, y = p[0] - ny * t, p[1] + nx * t
+        return [(x + w * nx, y + w * ny) for w in (r, d - s)]
+
+    strip = sh.Polygon(ends(lo) + ends(hi)[::-1])
+    # Subtract the complete same-layer copper union first. No pitch or
+    # sampling budget can hide an off-centre opening in this difference.
+    for void in sh.get_parts(strip.difference(copper)):
+        if void.area <= 0:
+            continue
+        at = void.representative_point()
+        t = -ny * (at.x - p[0]) + nx * (at.y - p[1])
+        bridge = sh.LineString(ends(t))
+        length = bridge.difference(copper).length
+        if length > 1e-6:
+            return bridge, length
+    return None
+
+
+def measure(d, p, geo, masks):
+    b = d["board"]
+    n = len(b["copper"])
+    holes = geo["holes"]
+    via_spacing = min(
+        (
+            dist(a, z) - (x["tool"] + y["tool"]) / 2
+            for (a, (x, _)), (z, (y, _)) in combinations(holes.items(), 2)
+        ),
+        default=None,
+    )
+    gap = []
+    foreign = []
+    drill_clear = []
+    tent = []
+    slits = []
+    cavities = []
+    dimensions = []
+    min_edge = min(x.distance(geo["outline"].boundary) for x in geo["metal"].values())
+    for i, items in geo["items"].items():
+        if str(i) in b["planes"]:
+            for at, (v, net) in holes.items():
+                if net != b["planes"][str(i)]:
+                    gap.append(
+                        ((v["anti"] - v["land"]) / 2, i, net, b["planes"][str(i)])
+                    )
+                    drill_clear.append((v["anti"] - v["tool"]) / 2)
+        elif i in (1, n):
+            board = geo["metal"][i]
+            for island in sh.get_parts(board):
+                for ring in island.interiors:
+                    void = sh.Polygon(ring).difference(board)
+                    if not void.is_empty and void.buffer(-63.5).is_empty:
+                        cavities.append(
+                            dict(layer=i, bounds_um=void.bounds, area_um2=void.area)
+                        )
+        axes = [rb.core(c) for c, _ in items]
+        tree = sh.STRtree([g for g, r in axes])
+        bound = max(r for g, r in axes)
+        unions = {}
+        for j, (g, r) in enumerate(axes):
+            c, k = items[j]
+            if c[5] is not None:
+                dimensions.append(c[2])
+            for m in tree.query(
+                g,
+                predicate="dwithin",
+                distance=r + bound + max([2000, *b["rules"]["clearance"].values()]),
+            ):
+                if j >= m:
+                    continue
+                z, s = axes[m]
+                other, name = items[m]
+                clear = g.distance(z) - r - s
+                if k != name:
+                    gap.append((clear, i, k, name))
+                    for mark in (c, other):
+                        if mark[5] is None and mark[4] in holes:
+                            v = holes[mark[4]][0]
+                            drill_clear.append(clear + (v["land"] - v["tool"]) / 2)
+                elif i in (1, n) and 1e-6 < clear < b["gap"] - 1e-6:
+                    if k not in unions:
+                        unions[k] = sh.union_all(
+                            [rb.geometry(cmd) for cmd, net in items if net == k]
+                        )
+                    if witness := slit_witness(c, other, unions[k]):
+                        bridge, unfilled = witness
+                        slits.append(
+                            dict(
+                                layer=i,
+                                net=k,
+                                gap_um=clear,
+                                open_um=unfilled,
+                                points_um=list(bridge.coords),
+                            )
+                        )
+        for label, (opening, net) in masks.get(i, {}).items():
+            shape, r = rb.core(opening)
+            for at, (via, _) in holes.items():
+                tent.append(shape.distance(sh.Point(at)) - r - via["tool"] / 2)
+            for m in tree.query(shape, predicate="dwithin", distance=bound + r + 2000):
+                if items[m][1] != net:
+                    foreign.append(
+                        (
+                            shape.distance(axes[m][0]) - r - axes[m][1],
+                            i,
+                            label,
+                            items[m][1],
+                        )
+                    )
+    return dict(
+        min_trace_um=min(dimensions),
+        min_copper_um=min(gap)[0],
+        worst_copper=min(gap),
+        minimum_net_margin_um=min(
+            v
+            - max(
+                b["rules"]["clearance"].get(k, b["gap"]),
+                b["rules"]["clearance"].get(t, b["gap"]),
+            )
+            for v, i, k, t in gap
+        ),
+        mask_foreign_clear_um=min(foreign)[0],
+        worst_mask=min(foreign),
+        hole_gap_um=via_spacing,
+        min_tent_clear_um=min(tent),
+        drill_foreign_clear_um=min(drill_clear),
+        open_slits=slits,
+        cavities=cavities,
+        min_edge_um=min_edge,
+        mask_expansions_um=sorted(
+            {x[4] for x in p["pads"].values()}
+            | {(c["opening_um"] - c["copper_um"]) / 2 for c in d["contacts"]}
+        ),
+        min_smd_um=min(min(c[2:4]) for c in p["pads"].values()),
+        min_package_gap_um=min(
+            x.distance(z) for (_, x), (_, z) in combinations(p["bodies"].values(), 2)
+        ),
+    )
+
+
+def fixtures(d, geo, p, masks, paste, spec):
+    """ML23 tip/standoff model, alongside separate tolerance stress."""
+    b = d["board"]
+    n = len(b["copper"])
+    q = d["fixture"]
+    check(q == dict(rb.POLICY, face="both", no_access=[]), "E_PROBE_POLICY")
+    f = rb.unique([(r["net"], r) for r in d["contacts"]])
+    moving = {v["net"]: v["probe"] for v in d["routes"] if v["probe"]}
+    targets = set(p["rails"]) | set(b["planes"].values())
+    for part in b["parts"]:
+        for pin, _, role, *_ in (part.get("package") or {}).get("sites", []):
+            if role in ("source", "power", "ground"):
+                targets.add(part["bind"][pin])
+    check(
+        targets == set(f) == set(b["probes"])
+        and len(b["probes"]) == len(f)
+        and {k: [a["at"], a["layer"]] for k, a in f.items()}
+        == spec["fixture"]
+        == moving,
+        "E_POWER_ACCESS",
+    )
+    tip = q["position_um"] + q["tip_um"] / 2
+    radius = q["keepout_radius_um"] + q["position_um"]
+    results = {}
+    for net, c in f.items():
+        a, i = c["at"], c["layer"]
+        point = sh.Point(a)
+        check(
+            i in (1, n)
+            and c["contact"] == "probe"
+            and c["copper_um"] == 500
+            and c["opening_um"] == b["rules"].get("probe_opening_um", 560)
+            and masks[i]["TP:" + net] == (flash(a, c["opening_um"]), net),
+            "E_CONTACT",
+            net,
+        )
+        check(
+            any(
+                r["net"] == net
+                and any(
+                    layer == i and sh.LineString((u, v)).distance(point) <= 1e-8
+                    for u, v, layer in r["lines"]
+                )
+                for r in d["routes"]
+            ),
+            "E_PROBE_SUPPORT",
+            net,
+        )
+        room = min(
+            c["copper_um"] // 2 - spec["policy"]["etch"],
+            c["opening_um"] // 2 - spec["policy"]["registration"],
+        )
+        check(
+            c.get("margin_um") == room - q["position_um"] - q["tip_um"] // 2,
+            "E_CONTACT_MARGIN",
+            net,
+        )
+        for label, mask_shift, hole_shift, tool_plus, edge_shift, etch in (
+            (
+                "nominal",
+                spec["policy"]["registration"],
+                spec["policy"]["registration"],
+                0,
+                0,
+                spec["policy"]["etch"],
+            ),
+            ("sensitivity", hypot(15, 15), hypot(50, 50), 75, 100, 0),
+        ):
+            gaps = {
+                "copper": c["copper_um"] / 2 - tip - etch,
+                "mask": c["opening_um"] / 2 - tip - mask_shift,
+                "edge": point.distance(geo["outline"].boundary)
+                - q["edge_um"]
+                - q["position_um"]
+                - edge_shift,
+            }
+            for name, x in f.items():
+                if name != net:
+                    # The native fixture enforces 900 um across faces. The
+                    # same-face jig is checked with both position tolerances.
+                    gaps["pitch/" + name] = dist(a, x["at"]) - (
+                        2 * q["position_um"] + q["min_pitch_um"]
+                        if x["layer"] == i
+                        else 900
+                    )
+            for name, (layer, shape) in p["bodies"].items():
+                if layer == i:
+                    gaps["part/" + name] = (
+                        point.distance(
+                            shape.buffer(p["spans"][name], join_style="mitre")
+                        )
+                        - radius
+                    )
+            for name, (item, _) in masks[i].items():
+                if name != "TP:" + net:
+                    core, r = rb.core(item)
+                    gaps["aperture/" + name] = (
+                        core.distance(point) - r - radius - mask_shift
+                    )
+            for j, (at, (h, _)) in enumerate(geo["holes"].items()):
+                gaps["tool/" + str(j)] = (
+                    dist(a, at) - (h["tool"] + tool_plus) / 2 - hole_shift - radius
+                )
+            for j, item in enumerate(paste[i]):
+                gaps["paste/" + str(j)] = rb.geometry(item).distance(point) - tip - 10
+            for j, (layer, center, size, *_) in enumerate(
+                b["rules"].get("no_body", [])
+            ):
+                if layer == i:
+                    gaps["forbidden/" + str(j)] = (
+                        rb.rect(center, *size).distance(point) - radius
+                    )
+            results.setdefault(net, dict(at_um=a, layer=i))[label] = dict(
+                minimum_um=min(gaps.values()),
+                feature=min(gaps, key=gaps.get),
+                checks=len(gaps),
+            )
+    return results
+
+
+def declaration(d, source, root):
+    b = d["board"]
+    name = source.get("laminate")
+    if not name:
+        return None
+    n = len(b["copper"])
+    check(
+        name["copper_um"] == b["copper"] and name["dielectric_um"] == b["dielectric"],
+        "E_STOCK_BIND",
+    )
+    if n == 2:
+        raw = (Path(root) / "library/laminate/two_layer.json").read_bytes()
+        check(
+            name == rb.read(raw)
+            and name["vendor"] == "AISLER"
+            and name["finish"] == "ENIG"
+            and name["mask"] == "both"
+            and name["schema"] == "SurfaceLaminate/1"
+            and name["source"]
+            and name["rules_source"]
+            and source.get("stock_provenance")
+            == dict(source=name["source"], scope=name["scope"], sha256=rb.sha(raw)),
+            "E_STOCK",
+        )
+    else:
+        raw = (Path(root) / "library/laminate/choices.json").read_bytes()
+        chosen = rb.read(raw)
+        check(
+            name in chosen["choices"]
+            and name["vendor"] == "APTPCB"
+            and source.get("stock_provenance")
+            == dict(source=chosen["source"], scope=chosen["scope"], sha256=rb.sha(raw)),
+            "E_STOCK",
+        )
+    return dict(sha256=rb.sha(raw), stock=name)
+
+
+def margins(d, source, details, info, mask, prints, root="."):
+    b = d["board"]
+    n = len(b["copper"])
+    profile = declaration(d, source, root)
+    tool, bore, land = b["through_um"]
+    policy = rb.reference(Path(root) / "library/hdi/parts23.json")["ML23"]
+    tol = 8 * ulp(float(max(b["size"])))
+    public = public_common()
+    line, gap = public["minimum_trace_gap_mm"]
+    check(public["finish"] == "ENIG" and public["solder_mask"] == "both", "E_COMMON")
+    contract = dict(
+        trace_um=details["min_trace_um"] - 1000 * line,
+        clearance_um=details["min_copper_um"] - 1000 * gap,
+        finished_um=bore - 1000 * public["min_finished_via_mm"],
+    )
+    thermal = [
+        dict(
+            layers=[i, n + 1 - i],
+            absolute_pp=100 * abs(a - c),
+            relative_to_max_pct=100 * abs(a - c) / max(a, c),
+        )
+        for i in range(1, n // 2 + 1)
+        for a, c in [(info["copper_fraction"][i], info["copper_fraction"][n + 1 - i])]
+    ]
+    shift = hypot(50, 50)
+    edge_loss = 15
+    stressed = dict(
+        retained_tool_ring_um=(land - tool - 75) / 2
+        - shift
+        - policy["ring"]
+        - edge_loss,
+        retained_bore_ring_um=(land - bore - 76) / 2
+        - shift
+        - policy["ring"]
+        - edge_loss,
+        finished_um=bore - 76 - max(b["min_finished_um"], 250),
+        tent_um=details["min_tent_clear_um"] - shift - hypot(15, 15) - 75 / 2,
+        drill_pair_um=details["hole_gap_um"] - policy["hole_gap"] - 2 * shift - 75,
+        drill_foreign_um=details["drill_foreign_clear_um"] - shift - 75 / 2 - b["gap"],
+        registration_um=min(details["mask_expansions_um"]) - hypot(15, 15),
+    )
+    risks = []
+    failed = []
+    ordinary = {}
+    for k, v in contract.items():
+        if v < -(tol if k == "clearance_um" else 0):
+            failed.append(k)
+    for k, v in {
+        "trace_um": details["min_trace_um"] - b["line"],
+        "copper_um": details["min_copper_um"] - b["gap"],
+        "edge_um": details["min_edge_um"] - b["rules"].get("edge_um", 300),
+        "foreign_um": details["mask_foreign_clear_um"] - policy["registration"],
+        "mask_dam_um": details["mask_dam_um"] - policy["mask_bridge"],
+        "tent_um": details["min_tent_clear_um"] - policy["registration"],
+        "paste_gap_um": details["paste_gap_um"],
+        "body_um": details["min_package_gap_um"],
+    }.items():
+        ordinary[k] = v
+        if v < -tol or (k in ("body_um", "paste_gap_um") and v <= 0):
+            failed.append(k)
+    if details["open_slits"]:
+        risks.append("SAME_NET_VOID_REVIEW")
+    if details["cavities"]:
+        risks.append("ENCLOSED_SAME_NET_CAVITY")
+    if not profile:
+        risks.append("NO_REFERENCED_BUILDUP")
+    elif n == 2:
+        model = profile["stock"]
+        limits = model["supplier"]
+        if not source.get("drill_design"):
+            risks.append("NO_DRILL_DECLARATION")
+        else:
+            from process_window_052 import project_drill
+
+            start = [
+                tool,
+                bore,
+                10
+                * int(
+                    (tool + 2 * model["screen"]["nominal_tool_ring_min_um"] + 9) // 10
+                ),
+            ]
+            check(
+                project_drill(dict(through_um=start), source) == b["through_um"],
+                "E_DRILL_DESIGN",
+            )
+        lo, hi = limits["via_tool_um"]
+        ordinary.update(
+            tool_um=min(tool - lo, hi - tool),
+            annulus_um=(land - tool) / 2 - limits["via_annulus_min_um"],
+            drill_pair_um=details["hole_gap_um"] - limits["drill_spacing_min_um"],
+            smd_um=details["min_smd_um"] - limits["smd_min_um"],
+            edge_um=details["min_edge_um"] - limits["edge_min_um"],
+            mask_dam_um=details["mask_dam_um"] - limits["dam_min_um"],
+            trace_um=details["min_trace_um"] - max(1000 * line, limits["line_min_um"]),
+            copper_um=details["min_copper_um"] - max(1000 * gap, limits["gap_min_um"]),
+        )
+        check(
+            min(b["size"]) > limits["size_gt_um"]
+            and max(b["size"]) <= limits["size_max_um"],
+            "E_FACTORY_SIZE",
+        )
+        stressed["supplier_drill_pair_um"] = ordinary["drill_pair_um"] - 2 * shift - 75
+    else:
+        stock = profile["stock"]
+        ordinary.update(
+            annulus_um=(land - tool) / 2 - 127,
+            edge_um=details["min_edge_um"] - 400,
+            mask_dam_um=details["mask_dam_um"] - 100,
+            foreign_um=details["mask_foreign_clear_um"] - 75,
+            balance_pp=15 - max(k["absolute_pp"] for k in thermal),
+            inner_pp=100 * min(info["copper_fraction"][i] for i in range(2, n))
+            - stock["residual_inner_pct_min"],
+        )
+        if ordinary["inner_pp"] <= 0:
+            failed.append("INNER_COPPER")
+        if min(details["mask_expansions_um"]) < 50:
+            risks.append("EXPANSION_BELOW_50UM")
+        if any(z["relative_to_max_pct"] > 15 for z in thermal):
+            risks.append("COPPER_BALANCE_DENOMINATOR")
+        if source.get("drill_design") is None:
+            risks.append("NO_DRILL_DECLARATION")
+        else:
+            from process_window_052 import project_drill
+
+            check(project_drill(stock, source) == b["through_um"], "E_DRILL_DESIGN")
+            check(
+                source["drill_design"]["edge_loss_um"] == edge_loss,
+                "E_POLICY_EDGE_LOSS",
+            )
+            ordinary.update(stressed)
+            from mcu_fab_052 import KNOWN_STACKS
+
+            nominal = KNOWN_STACKS[tuple(stock["dielectric_um"])][1]
+            ordinary["aspect_margin"] = min(policy["aspect_milli"] / 1000, 10) - (
+                nominal + max(100, nominal * 0.10)
+            ) / (bore - 76)
+    for k, v in ordinary.items():
+        if v < -tol and k not in failed:
+            failed.append(k)
+    worst = min(
+        (u - 20) * (v - 20) / (2 * (u + v - 40) * 110)
+        for rows in prints.values()
+        for _, _, u, v, *_ in rows
+    )
+    if worst < 0.66:
+        failed.append("STENCIL_RELEASE")
+    return dict(
+        contract_margins=contract,
+        roundoff_um=tol,
+        profile=profile,
+        declared_margins=ordinary,
+        additional_pressure_margins=stressed,
+        sensitivity="Nominal geometry, tool +75, finished +/-76, drill shift 50 per axis and radial loss 15 um. Stress values alone are not supplier specifications.",
+        paired_copper=thermal,
+        minimum_stencil_ratio_110um_with_10um_edge_loss=worst,
+        failures=sorted(set(failed)),
+        gaps=risks,
+    )
+
+
+def geometry_drc(d, geo, p, metrics, limits, spec):
+    b = d["board"]
+    policy = spec["policy"]
+    rule = b["rules"]
+    w, h = b["size"]
+    tol = 8 * ulp(float(max(w, h)))
+    check(
+        not any(b.get(k) for k in ("pairs", "coupled", "mounts", "overhang"))
+        and not rule.get("pair_width_um"),
+        "E_SCOPE_PAIR_OR_MOUNT",
+    )
+    center = {x["id"]: x["at"] for x in b["parts"]}
+    center.update({k: v[1] for k, v in p["pads"].items()})
+    check(
+        all(
+            set(rule.get(k, {})) <= set(p["bodies"])
+            for k in ("rotation", "window", "routing_keepout", "edge")
+        ),
+        "E_FOOTPRINT_CONSTRAINT",
+    )
+    widths = rule.get("width_um", {})
+    power = rule.get("power")
+    ceiling = (power or {}).get("spread_max_um", 0)
+    for r in d["routes"]:
+        for width in r.get("width_um", {}).values():
+            check(
+                power
+                and r["net"] in widths
+                and b["line"]
+                <= width
+                <= max(
+                    widths[r["net"]],
+                    ceiling if type(ceiling) is int and 2 <= ceiling <= 1600 else 0,
+                ),
+                "E_LOCAL_WIDTH",
+                r["net"],
+            )
+    regions = []
+    for name, (face, body) in p["bodies"].items():
+        item = next(r for r in b["parts"] if r["id"] == name)
+        pkg = item["package"] or p["legacy"][item["mpn"]]
+        check(not pkg.get("route_exclusion_um"), "E_SCOPE_SPECIAL_KEEP_OUT")
+        x, y = item["at"]
+        distances = {"top": y, "left": x, "bottom": h - y, "right": w - x}
+        if name in rule["edge"]:
+            check(
+                any(
+                    item["rot"] == turn and distances[side] == v
+                    for side, v, turn in rule["edge"][name]
+                ),
+                "E_ALIGNMENT",
+                name,
+            )
+        check(
+            item["rot"] in rule["rotation"].get(name, (0, 90, 180, 270)),
+            "E_ROTATION",
+            name,
+        )
+        shape = body.buffer(p["spans"][name], join_style="mitre")
+        check(
+            sh.box(300, 300, w - 300, h - 300).covers(shape)
+            and (b["max_height"] is None or pkg["height"] <= b["max_height"]),
+            "E_BODY_EDGE",
+            name,
+        )
+        check(all(not shape.intersects(z) for z in regions), "E_COURTYARD", name)
+        regions.append(shape)
+        if name in rule["window"]:
+            lo, hi = rule["window"][name]
+            check(sh.box(*lo, *hi).covers(shape), "E_BODY_WINDOW", name)
+        for i, at, size, z in rule["no_body"]:
+            if i == face and pkg["height"] > z:
+                check(not shape.intersects(rb.rect(at, *size)), "E_BODY_KEEPOUT", name)
+    # Independent clearance of clear antipads, annular lands and both probe
+    # sides; neither an exposed opening nor a drilled barrel is a pad outline.
+    holes = geo["holes"]
+    for at, (v, net) in holes.items():
+        x, y = at
+        check(min(x, y, w - x, h - y) >= 450 + v["anti"] / 2, "E_ANTI_EDGE", at)
+        pt = sh.Point(at)
+        for key, cmd in p["masks"].items():
+            axis, r = rb.core(cmd)
+            check(
+                axis.distance(pt) + tol >= v["land"] / 2 + r + policy["mask_bridge"],
+                "E_VIA_MASK",
+                key,
+            )
+    for (a, (u, m)), (z, (v, k)) in combinations(holes.items(), 2):
+        for ref in b["planes"].values():
+            if ref != m or ref != k:
+                da = u["land"] if m == ref else u["anti"]
+                dz = v["land"] if k == ref else v["anti"]
+                check(
+                    dist(a, z) >= (da + dz) / 2 + policy["min_line"],
+                    "E_PLANE_WEB",
+                    [a, z],
+                )
+    for point in d["contacts"]:
+        probe = sh.Point(point["at"])
+        check(
+            min(g.distance(probe) for g in regions) + tol
+            >= 250 + point["copper_um"] / 2,
+            "E_PROBE_PROJECTION",
+            point["net"],
+        )
+    for a, z, lo, hi in rule["distance"]:
+        check(lo <= dist(center[a], center[z]) <= hi, "E_DISTANCE", [a, z])
+    for a, z, hi in rule["near"]:
+        check(a != z and dist(center[a], center[z]) <= hi, "E_NEAR", [a, z])
+    keepout = []
+    owners = {tuple(at): k.split(".")[0] for k, (i, at, *_) in p["pads"].items()}
+    for ref, dims in rule.get("routing_keepout", {}).items():
+        part = next(r for r in b["parts"] if r["id"] == ref)
+        span = dims[::-1] if part["rot"] % 180 else dims
+        keepout.append((None, ref, rb.rect(part["at"], *span)))
+    for layer, pt, dims in rule["exclusion"]:
+        keepout.append((layer, None, rb.rect(pt, *dims)))
+    for i, items in geo["items"].items():
+        for cmd, k in items:
+            axis, r = rb.core(cmd)
+            for layer, ref, region in keepout:
+                if layer and layer != i:
+                    continue
+                if (
+                    ref
+                    and cmd[1] == "rect"
+                    and owners.get(cmd[4]) == ref
+                    and axis.touches(region)
+                ):
+                    continue
+                check(axis.distance(region) > r, "E_ROUTING_KEEPOUT", k)
+            if cmd[5]:
+                dx, dy = (abs(x - y) for x, y in zip(cmd[4], cmd[5]))
+                check(dx == 0 or dy == 0 or dx == dy, "E_ROUTE_ANGLE")
+            if cmd[5] is None and cmd[1] == "rect":
+                for at, (v, _net) in geo["holes"].items():
+                    check(
+                        axis.distance(sh.Point(at))
+                        > v["tool"] / 2 + policy["registration"],
+                        "E_VIA_IN_PAD",
+                    )
+    check(
+        metrics["min_trace_um"] >= b["line"]
+        and metrics["min_edge_um"] + tol >= rule.get("edge_um", 300)
+        and metrics["min_copper_um"] + tol >= b["gap"]
+        and metrics["minimum_net_margin_um"] + tol >= 0
+        and metrics["mask_foreign_clear_um"] >= policy["registration"]
+        and limits["mask_dam_um"] >= policy["mask_bridge"]
+        and limits["paste_gap_um"] > 0
+        and metrics["min_tent_clear_um"] >= policy["registration"],
+        "E_GEOMETRY",
+    )
+    return dict(
+        min_trace_um=metrics["min_trace_um"],
+        min_copper_um=metrics["min_copper_um"],
+        min_edge_um=metrics["min_edge_um"],
+        min_body_gap_um=metrics["min_package_gap_um"],
+        mask_dam_um=limits["mask_dam_um"],
+        near=len(rule["near"]),
+        pair_distances=len(rule["distance"]),
+        keepout_zones=len(keepout),
+        proximity_scope="Placement, drill and disjoint copper. Same-net artwork risks are recorded in M09.",
+    )

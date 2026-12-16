@@ -43,6 +43,7 @@ fn bind(d: &Value, review: &Value) -> Res<(Value, Board, Vec<Run>)> {
         "recommended_conditions",
         "package_revisions",
         "regulation",
+        "dc_budget",
         "bypass",
         "mixed_cases",
     ] {
@@ -70,11 +71,7 @@ fn bind(d: &Value, review: &Value) -> Res<(Value, Board, Vec<Run>)> {
     }
     if let Some(cases) = d["power_cases"].as_array() {
         require(
-            !cases.is_empty()
-                && cases.len() <= 8
-                && cases
-                    .iter()
-                    .all(|r| r["ok"] == true && r["conditions"].is_object()),
+            fabrication::valid_power_cases(cases),
             "incomplete post-probe operating range",
         )?;
         require(
@@ -98,9 +95,32 @@ fn bind(d: &Value, review: &Value) -> Res<(Value, Board, Vec<Run>)> {
     Ok((project, b, runs))
 }
 
+// Review-only artifacts may be useful for independent DRC and assembly
+// inspection while power evidence is blocked. Do not turn them into a
+// successful design or make them eligible for the normal edit path.
+fn structural(req: &Request, full: &Value) -> bool {
+    let report = &full["review"];
+    req.op == "hardware_project"
+        && full["engine"] == "analog_capture"
+        && full["status"] != "time_budget"
+        && full["ok"] == false
+        && report["ok"] == false
+        && report["artifact"]["status"] == "blocked"
+        && report["candidate"]["ok"] == true
+        && report["access"]["missing"]
+            .as_array()
+            .is_some_and(Vec::is_empty)
+        && report["holds"].as_array().is_some_and(|rows| {
+            !rows.is_empty()
+                && rows
+                    .iter()
+                    .all(|v| matches!(v.as_str(), Some("upstream" | "power_or_thermal")))
+        })
+}
+
 fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
     let review = &full["review"];
-    let (live, b, copper) = bind(&full["design"], review)?;
+    let (mut live, b, copper) = bind(&full["design"], review)?;
     let artwork = cam::render(&b, &copper)?;
     let links = if matches!(
         full["engine"].as_str(),
@@ -110,19 +130,43 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
     } else {
         None
     };
-    require(
-        hash(&artwork["manifest.json"]) == review["artifact"]["manifest_sha256"],
-        "DFT manifest changed",
-    )?;
+    let hold = structural(req, full);
+    if !hold {
+        require(
+            hash(&artwork["manifest.json"]) == review["artifact"]["manifest_sha256"],
+            "DFT manifest changed",
+        )?;
+    } else {
+        require(
+            review["artifact"].get("manifest_sha256").is_none(),
+            "conflicting blocked manifest",
+        )?;
+        // DFT connectivity is independent of upstream operating approval.
+        // The standalone editable file and its drawings must carry the hold.
+        live["geometry_ok"] = json!(true);
+        live["ok"] = json!(false);
+        live["status"] = json!("structure_only");
+        live["holds"] = review["holds"].clone();
+    }
+    let books = if req.op == "hardware_project"
+        && req.books.is_empty()
+        && full["engine"] == "analog_capture"
+    {
+        // All passives (including ADC bypasses) are bound by the base book.
+        json!(["analog"])
+    } else {
+        json!(req.books)
+    };
     let mut files = Files::new();
     let mut projection = sheet::project(
         &json!({"op":"schematic_review","design":live,
-        "books":req.books}),
+        "books":books}),
         true,
         &mut files,
     )?;
     require(
         projection["ok"] == true
+            && (!hold || projection["held"] == true)
             && projection["board"] == live["key"]
             && projection["open_count"] == 0
             && projection["conflict_count"] == 0
@@ -136,6 +180,8 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
     files.insert("review.json".into(), review.to_string());
     if full["engine"] == "mcu_carrier" {
         legend::legend(&b, &mut files, &full["design"]["header_design"]["mating"])?;
+    } else if req.op == "hardware_project" && full["engine"] == "analog_capture" {
+        legend::legend(&b, &mut files, &legend::posts(&b)?)?;
     }
     let mut entries = Map::new();
     for (prefix, group) in [("", &files), ("cam/", &artwork)] {
@@ -164,10 +210,14 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
     );
     let mut receipt = json!({"schema":"ReviewPackage/1","entries":entries,"revision":revision,
         "source_key":live["base_key"],"board":b.key,"projection":projection,"engine":full["engine"],
-        "design_spec":full["spec"],"base_spec":full["base_spec"],"execution":full["execution"],"earlier_attempts":full["earlier_attempts"],"books":req.books,"brief_digest":hash(&req.brief.to_string()),"execution_digest":full["source_sha256"],"policy_digest":full["policy_sha256"],
+        "design_spec":full["spec"],"base_spec":full["base_spec"],"execution":full["execution"],"earlier_attempts":full["earlier_attempts"],"books":books,"brief_digest":hash(&req.brief.to_string()),"execution_digest":full["source_sha256"],"policy_digest":full["policy_sha256"],
         "power":full["power"],"access":full["access"],"holds":full["holds"],
         "evidence_gaps":full["evidence_gaps"],"scope":"Design review only. No independent verification within this operation.",
         "qualified":false,"measured":false,"production":false});
+    if hold {
+        receipt["engineering_hold"] = json!({"status":"structure_only","holds":review["holds"],
+          "manifest":hash(&artwork["manifest.json"]),"scope":"Independent data inspection only. Electrical qualification is blocked."});
+    }
     if full["engine"] == "mixed_capture" {
         require(
             live["spi_screen"]["ok"] == true && review["power"]["ok"] == true,
@@ -199,6 +249,7 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
 pub(super) mod branch;
 pub(super) mod lamination;
 mod legend;
+pub(super) mod readonly;
 fn prepare(req: &Request) -> V {
     if req.op == "hardware_project" {
         let common = req
@@ -221,6 +272,30 @@ fn prepare(req: &Request) -> V {
         let plan = brief::run(&spec, None)?;
         let mut full = match plan["engine"].as_str() {
             Some("mcu_brief") => carrier::project::search(&plan, common)?,
+            Some("analog_capture") => {
+                carrier::project::check_conditions(common, &plan["spec"])?;
+                let mut input = req.brief.clone();
+                input["detail"] = json!(true);
+                if plan["spec"]["max_dc_fraction"].is_number() {
+                    input["portfolio"] = json!({"adc_choice":"auto"});
+                }
+                let mut result = brief::project(&input, common)?;
+                result["earlier_attempts"] = json!([]);
+                require(
+                    result["engine"] == plan["engine"],
+                    "controller family changed",
+                )?;
+                result["base_spec"] = plan["spec"].clone();
+                result["policy_sha256"] = plan["policy_sha256"].clone();
+                if result["review"]["candidate"]["ok"] == true {
+                    carrier::project::check_rules(
+                        common,
+                        &plan["spec"],
+                        &result["review"]["candidate"]["board"],
+                    )?;
+                }
+                result
+            }
             _ => return Err("E_UNSUPPORTED autonomous physical qualification".into()),
         };
         full["execution"] =
@@ -330,7 +405,15 @@ fn prepare(req: &Request) -> V {
     Ok(full)
 }
 pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
+    dispatch(q, out, None)
+}
+
+pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly::Slot>) -> V {
     let start = Instant::now();
+    require(
+        slot.is_none() || (out.is_none() && q["op"] == "hardware_project"),
+        "in-memory project only",
+    )?;
     let req: Request = parse(q)?;
     if let Some(folder) = out {
         require(!folder.exists(), "new package directory required")?;
@@ -339,7 +422,8 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     let attempts = full["earlier_attempts"]
         .as_array()
         .ok_or("E_PACKAGE missing attempts")?;
-    if full["ok"] != true || full["review"]["artifact"]["status"] != "ready" {
+    let hold = structural(&req, &full);
+    if !hold && (full["ok"] != true || full["review"]["artifact"]["status"] != "ready") {
         return Ok(
             json!({"ok":false,"status":"blocked","engine":full["engine"],"holds":full["holds"],
             "reason":full["status"],"attempts":if req.detail{Some(attempts)}else{None},"previous":attempts.len(),"written":false,"qualified":false,"measured":false,
@@ -348,14 +432,26 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     }
     let (receipt, files, artwork, _) = compose(&req, &full)?;
     let index = receipt.to_string();
+    let digest = hash(&index);
     let mut answer = json!({"ok":true,"status":"review_only","engine":full["engine"],"written":out.is_some(),
         "board":receipt["board"],"source_key":receipt["source_key"],"revision":receipt["revision"],
         "pages":receipt["projection"]["pages"],"terminals":receipt["projection"]["terminals"],
         "nets":receipt["projection"]["nets"],"sheet_held":receipt["projection"]["held"],"previous":attempts.len(),
         "adc_mpn":full["adc_mpn"],"signal_policy":full["signal_policy"],
-        "cam_files":artwork.len(),"receipt_sha256":hash(&index),"evidence_gaps":full["evidence_gaps"],
+        "cam_files":artwork.len(),"receipt_sha256":digest,"evidence_gaps":full["evidence_gaps"],
         "qualified":false,"measured":false,"production":false});
-    if req.op == "hardware_project"
+    if req.op == "hardware_project" && full["thermal_k"].is_number() {
+        answer["conditional_rise_k"] = full["thermal_k"].clone();
+    }
+    if hold {
+        answer["ok"] = json!(false);
+        answer["status"] = json!("structure_only");
+        answer["holds"] = full["review"]["holds"].clone();
+        answer["engineering_hold"] = receipt["engineering_hold"].clone();
+    }
+    if req.detail
+        && req.op == "hardware_project"
+        && full["engine"] == "mcu_carrier"
         && let Some(branches) = carrier::control_route::automatic(&full["design"])
     {
         answer["control_alternatives"] = branches;
@@ -364,12 +460,56 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         cam::write(folder, files)?;
         cam::write(&folder.join("cam"), artwork)?;
         fs::write(folder.join("receipt.json"), index).map_err(|e| format!("E_PACKAGE {e}"))?;
+    } else if let Some(slot) = slot {
+        answer["evidence"] = slot.store(&receipt, index, digest, files, artwork)?;
     }
     if let Some(check) = receipt.get("signal_check") {
         answer["signal_check"] = check.clone();
     }
     if req.detail {
         answer["receipt"] = receipt;
+    } else if req.op == "hardware_project" {
+        // Keep the immutable identity and outstanding holds. The manifest
+        // covers full drawings, BOM and geometry regardless of verbosity.
+        if answer.get("evidence").is_none() {
+            answer["evidence"] = if out.is_some() {
+                json!({"index":"receipt.json","review":"review.json"})
+            } else {
+                json!({"stored":false,"rerun":{"detail":true,"artifacts":"--out"}})
+            };
+        }
+        // Scope prose is indexed by the receipt. Keep every numeric margin,
+        // failure, unknown and operating condition in the ordinary reply.
+        if let Some(fields) = answer
+            .get_mut("signal_check")
+            .and_then(Value::as_object_mut)
+            && fields.get("scope").is_some_and(Value::is_string)
+        {
+            fields.remove("scope");
+        }
+        if let Some(gaps) = receipt["evidence_gaps"].as_array()
+            && receipt["evidence_gaps"].to_string().len() > 384
+        {
+            // Omit prose only. Keep machine-readable issue codes and count
+            // every item in the indexed detailed register.
+            answer["evidence_gap_count"] = json!(gaps.len());
+            answer["evidence_gaps"] = json!(
+                gaps.iter()
+                    .filter(|s| s.as_str().is_some_and(|s| !s.is_empty()
+                        && s.len() <= 80
+                        && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')))
+                    .collect::<Vec<_>>()
+            );
+            answer["evidence"]["register"] = json!("receipt.evidence_gaps");
+        }
+        answer["risk"] = if hold {
+            json!("engineering_hold")
+        } else {
+            json!("application_unverified")
+        };
+        if let Some(fields) = answer.as_object_mut() {
+            fields.retain(|_, v| !v.is_null());
+        }
     }
     answer["elapsed_us"] = json!(start.elapsed().as_micros());
     Ok(answer)

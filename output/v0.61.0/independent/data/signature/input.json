@@ -1,0 +1,1 @@
+{"adc_choice":"auto","ambient_c":[0,45],"channels":2,"input_tolerance":0.05,"input_v":[0.2,3.0],"layers":2,"logic_v":3.3,"max_dc_fraction":0.01,"max_loss_db":1.0,"min_bits":12,"min_stop_db":30.0,"op":"analog_capture","pass_hz":100.0,"rate_hz":20000.0,"size_um":[48000,32000],"source_ohm":100.0,"stop_hz":10000.0,"supply_v":5.0,"stage":"netlist","detail":true}

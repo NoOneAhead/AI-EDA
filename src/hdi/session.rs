@@ -42,6 +42,7 @@ enum Edit {
 #[derive(Default)]
 pub struct Session {
     package: bundle::branch::Live,
+    project: bundle::readonly::Slot,
     head: Option<Value>,
     undo: Option<Value>,
     power: crate::physics::copper::Live,
@@ -249,6 +250,8 @@ impl Session {
     pub fn request(&mut self, q: &Value) -> V {
         let detail = q["detail"] == true;
         let mut candidate = match q["op"].as_str() {
+            Some("hardware_project") => return bundle::dispatch(q, None, Some(&mut self.project)),
+            Some("project_read") => return self.project.read(q),
             Some("pulse_read" | "pulse_open" | "study_open") => return self.pulse.request(q),
             Some("power_open" | "power_query") => return self.power.request(q),
             Some(

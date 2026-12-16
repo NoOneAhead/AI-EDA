@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "resistor": ["ether", "TNPW040212K1BEED"],
+  "capacitor": ["precision_rc", "C0805C473J3GACTU"]
+}

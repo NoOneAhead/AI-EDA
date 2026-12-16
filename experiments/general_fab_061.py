@@ -1,0 +1,463 @@
+"""Independent package CAM, assembly and power access checks.
+
+One package per call. An unbundled review is diagnostic only. No solver,
+external service, procurement, physical measurement or certification.
+"""
+
+from copy import deepcopy
+from pathlib import Path
+import argparse
+from xml.etree.ElementTree import ParseError
+
+from common_024 import save
+import assembly_guard_055 as drawing
+import carrier_physical_061 as geo
+from carrier_physical_061 import check, document, l2 as l2
+import carrier_window_061 as window
+import readback_034 as rb
+
+
+def grade(failures=(), gaps=(), **data):
+    status = "FAIL" if failures else "UNKNOWN" if gaps else "PASS"
+    return dict(status=status, failures=list(failures), gaps=list(gaps), **data)
+
+
+def decode_legend(d, p, raw, record):
+    declared = {x["id"]: x for x in d["board"]["parts"]}
+    lo = rb.assign(d["schematic"])
+    headers = {}
+    for a in record["parts"]:
+        ref = a["id"]
+        check(ref in declared, "E_LEGEND_PART", ref)
+        part = declared[ref]
+        header = ref in p["headers"]
+        check(a["header"] is header and a["polar"] is False, "E_LEGEND_ROLE", ref)
+        if header:
+            headers[ref] = {}
+        for i, pin in enumerate(a["pins"], 1):
+            name = ref + "." + str(i)
+            net = lo[name]
+            net = "" if net.startswith("!") else net
+            check(
+                pin["id"] == name
+                and pin["net"] == net
+                and pin["mark"] == ("1" if i == 1 else "")
+                and pin["at"] == list(p["pads"][name][1]),
+                "E_LEGEND_PIN",
+                name,
+            )
+            if header:
+                post = pin.get("post_um")
+                check(post == list(p["headers"][ref][name]), "E_LEGEND_POST", name)
+                headers[ref][name] = dict(pad=pin["at"], post=post, net=net)
+            else:
+                check("post_um" not in pin, "E_LEGEND_EXTRA")
+        check(part["mpn"] == a["mpn"] and part["rot"] == a["rotation"], "E_LEGEND_MPN")
+    dimensions = drawing.check_drawing(raw, d, record)
+    check(
+        dimensions["parts"] == len(declared)
+        and dimensions["pins"] == len(p["pads"])
+        and set(headers) == set(p["headers"]),
+        "E_LEGEND_COUNT",
+    )
+    ground = d["board"]["ground"]
+    jumpers = []
+    for name, row in headers.items():
+        if ground not in {k["net"] for k in row.values()}:
+            check(
+                len(row) == 2 and d["schematic"].get("accessory_count", 0) > 0,
+                "E_REFERENCE",
+                name,
+            )
+            jumpers.append(name)
+    check(len(jumpers) == d["schematic"].get("accessory_count", 0), "E_SHUNT_COUNT")
+    return dict(drawing=dimensions, headers=headers, accessory_headers=jumpers)
+
+
+def assembly(d, p, folder):
+    if folder is None or not all(
+        (folder / ("assembly." + ext)).is_file() for ext in ("json", "svg")
+    ):
+        return grade(gaps=["MISSING_ASSEMBLY_MAP"], references=sorted(p["headers"]))
+    raw = (folder / "assembly.svg").read_bytes()
+    idx = document(folder / "assembly.json")
+    test = decode_legend(d, p, raw, idx)
+    return grade(
+        failures=p["conflicts"],
+        **test,
+        geometry_only=p["nominal"],
+        assembly_svg_sha256=rb.sha(raw),
+        assembly_json_sha256=rb.sha((folder / "assembly.json").read_bytes()),
+    )
+
+
+def cam(d, files, src, root):
+    b = d["board"]
+    lib = rb.reference(Path(root) / "library/hdi/parts23.json")
+    # Recompute the two tightened shop minima from the signed stock,
+    # never from the process policy under review.
+    if len(b["copper"]) == 2 and src.get("laminate"):
+        supplier = window.declaration(d, src, root)["stock"]["supplier"]
+        policy = lib["ML23"]
+        lib = dict(
+            lib,
+            ML23=dict(
+                policy,
+                hole_gap=max(policy["hole_gap"], supplier["drill_spacing_min_um"]),
+                mask_bridge=max(policy["mask_bridge"], supplier["dam_min_um"]),
+            ),
+        )
+    spec = rb.stack(files, b, lib)
+    holes, drill = rb.holes(files, spec, b)
+    check(
+        all(
+            set(row) == {"file", "hole", "operation", "annulus_um", "depth_um"}
+            for row in spec["drill_table"]
+        )
+        and not spec.get("mechanical_finish"),
+        "E_FINISH",
+    )
+    check(len(holes) == len(spec["drill_table"]), "E_DRILL_COUNT")
+    return spec, drill
+
+
+def mutation(label, code, fn, seen):
+    try:
+        fn()
+    except ValueError as err:
+        check(str(err).startswith(code), "E_CONTROL_CODE", (label, str(err)[:130]))
+        seen[label] = str(err)[:110]
+    else:
+        raise AssertionError("undetected " + label)
+
+
+def controls(
+    d,
+    files,
+    g,
+    p,
+    masks,
+    paste,
+    spec,
+    folder,
+    legend_verified,
+    metrics,
+    limits,
+    src,
+    root,
+):
+    bad = {}
+
+    def file_case(name, key, value, why, fn):
+        check(files[key] != value, "E_NO_CHANGE", key)
+        altered = dict(files)
+        altered[key] = value
+        altered["manifest.json"] = rb.encode(rb.digests(altered))
+        mutation(name, why, lambda: fn(altered), bad)
+
+    def fabrication(item):
+        return cam(d, item, src, root)
+
+    def inventory(item):
+        return rb.inventory(item, d["board"], d["schematic"])
+
+    def mask(item):
+        return window.mask_data(d, item, p)
+
+    cfg = deepcopy(spec)
+    cfg["mechanical"] = "untented"
+    file_case("open_via", "process.json", rb.encode(cfg), "E_TENT", fabrication)
+    cfg = deepcopy(spec)
+    cfg["sequence"] = cfg["sequence"].replace("ENIG", "OSP")
+    file_case("finish", "process.json", rb.encode(cfg), "E_TENT", fabrication)
+    cfg = deepcopy(spec)
+    cfg["policy"]["ring"] -= 1
+    file_case("relaxed_ring", "process.json", rb.encode(cfg), "E_POLICY", fabrication)
+    cfg = deepcopy(spec)
+    cfg["dielectric_um"][0] += 10
+    file_case("wrong_stack", "process.json", rb.encode(cfg), "E_STACK", fabrication)
+    cfg = deepcopy(spec)
+    cfg["drill_table"][0]["hole"]["finished"] += 2
+    file_case(
+        "unsupported_bore", "process.json", rb.encode(cfg), "E_PLATE", fabrication
+    )
+    for key, idx, why in (("placement.csv", -1, "E_PNP"), ("BOM.csv", 1, "E_BOM")):
+        rows = files[key].splitlines(keepends=True)
+        fields = rows[1].strip().split(b",")
+        fields[idx] = (
+            str((int(fields[idx]) + 180) % 360).encode()
+            if key == "placement.csv"
+            else b"SUBSTITUTION"
+        )
+        rows[1] = b",".join(fields) + b"\n"
+        file_case(key, key, b"".join(rows), why, inventory)
+    for name in ("Mask", "Paste"):
+        import re
+
+        key = name + "1.gbr"
+        value = re.sub(rb"(?m)^X[0-9]+Y[0-9]+D03\*\r?\n", b"", files[key], count=1)
+        file_case(name, key, value, "E_" + name.upper(), mask)
+
+    def jig(x):
+        return window.fixtures(x, g, p, masks, paste, spec)
+
+    changed = deepcopy(d)
+    changed["contacts"].pop()
+    mutation("missing_power_access", "E_POWER_ACCESS", lambda: jig(changed), bad)
+    changed = deepcopy(d)
+    changed["contacts"][0]["at"][0] += 2
+    mutation("moved_power_access", "E_POWER_ACCESS", lambda: jig(changed), bad)
+    changed = deepcopy(d)
+    changed["fixture"]["position_um"] = 0
+    mutation("weakened_probe", "E_PROBE_POLICY", lambda: jig(changed), bad)
+    if d["board"]["rules"]["near"]:
+        conflict = deepcopy(d)
+        conflict["board"]["rules"]["near"][0][2] = 0
+        mutation(
+            "invalid_near",
+            "E_NEAR",
+            lambda: window.geometry_drc(conflict, g, p, metrics, limits, spec),
+            bad,
+        )
+    corners = deepcopy(d)
+    corners["board"]["rules"]["rotation"][d["board"]["parts"][0]["id"]] = []
+    mutation(
+        "rotation",
+        "E_ROTATION",
+        lambda: window.geometry_drc(corners, g, p, metrics, limits, spec),
+        bad,
+    )
+    if (
+        src.get("laminate")
+        and (
+            Path(root)
+            / "library/laminate"
+            / ("two_layer.json" if len(d["board"]["copper"]) == 2 else "choices.json")
+        ).is_file()
+    ):
+        stale = {k: deepcopy(src[k]) for k in ("laminate", "stock_provenance")}
+        stale["laminate"]["dielectric_um"][0] += 1
+        mutation(
+            "stale_laminate",
+            "E_STOCK_BIND",
+            lambda: window.declaration(d, stale, root),
+            bad,
+        )
+        stale["laminate"] = src["laminate"]
+        stale["stock_provenance"]["sha256"] = "0" * 64
+        mutation(
+            "stale_provenance",
+            "E_STOCK",
+            lambda: window.declaration(d, stale, root),
+            bad,
+        )
+    if legend_verified:
+        raw = (folder / "assembly.svg").read_bytes()
+        idx = document(folder / "assembly.json")
+        mutation(
+            "overprint",
+            "E_DRAW_EXTRA",
+            lambda: decode_legend(d, p, raw.replace(b"</svg>", b"<rect/></svg>"), idx),
+            bad,
+        )
+        for key, label, code in [
+            ("at", "pad", "E_LEGEND_PIN"),
+            ("post_um", "post", "E_LEGEND_POST"),
+        ]:
+            trial = deepcopy(idx)
+            (pin, *_) = next(x["pins"] for x in trial["parts"] if x["header"])
+            pin[key][0] += 10
+            mutation(label, code, lambda: decode_legend(d, p, raw, trial), bad)
+        trial = deepcopy(idx)
+        trial["parts"][0]["pins"][0]["net"] = "!FALSE"
+        mutation(
+            "wrong_reference",
+            "E_LEGEND_PIN",
+            lambda: decode_legend(d, p, raw, trial),
+            bad,
+        )
+    return bad
+
+
+# A damaged input must produce an explicit incomplete grade, not an
+# indexing error in the caller. Keep assertion failures in controls fatal.
+BAD_DATA = (ValueError, KeyError, IndexError, TypeError, ParseError, FileNotFoundError)
+
+
+def _unverified(error):
+    reason = str(error)
+    if isinstance(error, FileNotFoundError) or reason.startswith("E_SCOPE_"):
+        return grade(gaps=[reason])
+    return grade([reason])
+
+
+def inspect(d, files, src, identity, folder, mutate, root):
+    checks = {}
+    answer = dict(
+        identity=identity,
+        scope="Single immutable copper. No electrical or hardware qualification.",
+        connected=False,
+        geometry_drc=grade(gaps=["NO_COPPER_PROOF"]),
+        checks=checks,
+        measured=False,
+        production=False,
+        qualified=False,
+    )
+    try:
+        facts, ge = geo.topology(d, files, root)
+    except BAD_DATA as error:
+        answer["cam"] = answer["geometry_drc"] = checks["M09"] = answer["l2"] = (
+            _unverified(error)
+        )
+        for k in ("M10", "M11"):
+            checks[k] = grade(gaps=["NO_COPPER_PROOF"])
+        return answer
+    answer["connected"] = True
+    answer["l2"] = grade(
+        **facts, rejected=geo.negative(d, files, root) if mutate else {}
+    )
+    checks.update({k: grade(gaps=["CAM_NOT_VALIDATED"]) for k in ["M09", "M10", "M11"]})
+    try:
+        spec, drill = cam(d, files, src, root)
+        p = window.package_data(d, ge, root, src)
+        masks, paste, limits = window.mask_data(d, files, p)
+        metrics = window.measure(d, p, ge, masks)
+    except BAD_DATA as error:
+        answer["cam"] = answer["geometry_drc"] = checks["M09"] = _unverified(error)
+        return answer
+    answer["cam"] = grade(
+        file_count=len(files), drill=drill, components=len(p["bodies"]), **limits
+    )
+    try:
+        logical = src.get("schematic", src)
+        count = logical.get("accessory_count", d["schematic"].get("accessory_count", 0))
+        if count:
+            accessory = logical.get("accessory", d["schematic"].get("accessory"))
+            check(
+                type(count) is int
+                and count > 0
+                and accessory
+                in rb.reference(Path(root) / "library/can485/parts.json")[
+                    "accessories"
+                ],
+                "E_ACCESSORY",
+            )
+            d = dict(d, schematic=dict(d["schematic"], accessory_count=count))
+        checks["M10"] = assembly(d, p, folder)
+    except BAD_DATA as error:
+        checks["M10"] = _unverified(error)
+    try:
+        if folder is not None:
+            declared = src["solution"]["board"]
+            # Fixture insertion can add probes, never alter the declared deck.
+            check(
+                set(declared["probes"]) <= set(d["board"]["probes"])
+                and geo.canonical(dict(declared, probes=d["board"]["probes"]))
+                == geo.canonical(d["board"]),
+                "E_SOURCE_DECK",
+            )
+        answer["geometry_drc"] = grade(
+            **window.geometry_drc(d, ge, p, metrics, limits, spec)
+        )
+    except BAD_DATA as error:
+        answer["geometry_drc"] = _unverified(error)
+    try:
+        report = window.margins(
+            d, src, dict(**metrics, **limits), facts, masks, paste, root
+        )
+        checks["M09"] = grade(geometry=metrics, **report)
+    except BAD_DATA as error:
+        checks["M09"] = _unverified(error)
+    try:
+        fixtures = window.fixtures(d, ge, p, masks, paste, spec)
+        failures, supplemental = [], []
+        for net, v in fixtures.items():
+            if v["nominal"]["minimum_um"] < 0:
+                failures.append(net)
+            if v["sensitivity"]["minimum_um"] < 0:
+                supplemental.append(net)
+        if src.get("laminate", {}).get("vendor") == "APTPCB":
+            failures = sorted(set(failures + supplemental))
+        gaps = [] if checks["M10"]["status"] == "PASS" else ["NEEDS_ASSEMBLY_MAP"]
+        checks["M11"] = grade(
+            failures,
+            gaps,
+            contacts=fixtures,
+            stress_negative=supplemental,
+            ground=d["board"]["ground"],
+            fixture=d["fixture"],
+        )
+    except BAD_DATA as error:
+        checks["M11"] = _unverified(error)
+    if mutate:
+        answer["rejected"] = controls(
+            d,
+            files,
+            ge,
+            p,
+            masks,
+            paste,
+            spec,
+            folder,
+            checks["M10"]["status"] == "PASS",
+            metrics,
+            limits,
+            src,
+            root,
+        )
+    return answer
+
+
+def audit(pkg, mutate=True, root="."):
+    folder = Path(pkg)
+    d, src, receipt, identity = geo.package(folder)
+    files = rb.contents(folder / "cam")
+    check(rb.sha(files["manifest.json"]) == identity["manifest_sha256"], "E_MANIFEST")
+    request = document(folder / "request.json")
+    brief = request.get("brief", request)
+    common = request.get("common", receipt["execution"].get("common"))
+    if common is not None:
+        check(common == window.public_common(), "E_COMMON")
+    if "layers" in brief:
+        check(
+            brief["layers"] == len(d["board"]["copper"])
+            and [i * 1000 for i in brief["size_mm"]] == d["board"]["size"],
+            "E_OUTLINE",
+        )
+    answer = inspect(d, files, src, identity, folder, mutate, root)
+    check(geo.package(folder)[3] == identity, "E_BOARD_CHANGED")
+    return answer
+
+
+def review(design_path, cam_dir, mutate=True, root=".", source=None):
+    d = document(design_path) if isinstance(design_path, (str, Path)) else design_path
+    files = rb.contents(Path(cam_dir))
+    identity = dict(
+        board=d["key"],
+        revision=None,
+        receipt_sha256=None,
+        routes_sha256=geo.canonical(d["routes"]),
+        design_canonical_sha256=geo.canonical(d),
+        manifest_sha256=rb.sha(files["manifest.json"]),
+    )
+    answer = inspect(d, files, source or {}, identity, None, mutate, root)
+    answer["scope"] = (
+        "Isolated diagnostic without a delivered package. No acceptance grade."
+    )
+    return answer
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("pkg", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--root", type=Path, default=Path("."))
+    args = parser.parse_args()
+    check(not args.output.resolve().is_relative_to(args.pkg.resolve()), "E_OUTPUT")
+    proof = audit(args.pkg, root=args.root)
+    save(args.output, proof)
+    print(
+        proof["identity"]["revision"],
+        proof["connected"],
+        {k: v["status"] for k, v in proof["checks"].items()},
+    )

@@ -100,6 +100,9 @@ impl Exposed {
 }
 impl Book {
     pub fn read(name: &str, schema: &str) -> Res<Self> {
+        Self::document(name, schema).map(|(book, _)| book)
+    }
+    pub fn document(name: &str, schema: &str) -> Res<(Self, String)> {
         let dir = crate::catalog::root()?.join(name);
         let s = fs::read_to_string(dir.join("parts.json")).map_err(|e| format!("E_BOOK {e}"))?;
         require(
@@ -109,7 +112,10 @@ impl Book {
                 == hash(&s),
             "parts digest",
         )?;
-        let b: Self = serde_json::from_str(&s).map_err(|e| format!("E_BOOK {e}"))?;
+        Ok((Self::decode(&s, schema)?, s))
+    }
+    pub fn decode(s: &str, schema: &str) -> Res<Self> {
+        let b: Self = serde_json::from_str(s).map_err(|e| format!("E_BOOK {e}"))?;
         require(b.schema == schema && b.units == "um", "parts schema")?;
         for a in b.parts.values() {
             require(

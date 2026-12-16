@@ -34,11 +34,14 @@ def save(p, x):
     p.write_bytes(enc(x) + b"\n")
 
 
-def run(q, path=None, strict=True, exe=EXE):
+def run(q, path=None, strict=True, exe=EXE, *, wire=None):
     a = [exe, "hdi", "-"]
     if path:
         a += ["--out", str(path)]
-    p = subprocess.run(a, input=enc(q), capture_output=True, timeout=900)
+    request = enc(q)
+    p = subprocess.run(a, input=request, capture_output=True, timeout=900)
+    if wire is not None:
+        wire.extend([request.decode("utf8"), p.stdout.decode("utf8")])
     try:
         v = json.loads(p.stdout)
     except ValueError:

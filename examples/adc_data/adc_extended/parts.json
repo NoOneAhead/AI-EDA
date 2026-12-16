@@ -1,0 +1,208 @@
+{
+  "schema": "AnalogParts/1",
+  "review": "2026-12-16",
+  "axes": "top_view_x_right_y_up",
+  "units": "um",
+  "parts": {
+    "AD7476AYRMZ": {
+      "package": "RM-8",
+      "origin": "center",
+      "npth_um": [],
+      "body_um": [
+        5150,
+        3200
+      ],
+      "body_max_um": [
+        5150,
+        3200
+      ],
+      "body_basis": "maximum",
+      "height_um": 1100,
+      "height_basis": "maximum",
+      "pads_um": [
+        [
+          -2125,
+          975,
+          900,
+          420
+        ],
+        [
+          -2125,
+          325,
+          900,
+          420
+        ],
+        [
+          -2125,
+          -325,
+          900,
+          420
+        ],
+        [
+          -2125,
+          -975,
+          900,
+          420
+        ],
+        [
+          2125,
+          -975,
+          900,
+          420
+        ],
+        [
+          2125,
+          -325,
+          900,
+          420
+        ],
+        [
+          2125,
+          325,
+          900,
+          420
+        ],
+        [
+          2125,
+          975,
+          900,
+          420
+        ]
+      ],
+      "maker": "Analog Devices",
+      "source": "https://www.analog.com/media/en/technical-documentation/data-sheets/AD7476A_7477A_7478A.pdf",
+      "source_sha256": "f7084789e08c0a5a8dd439319087211e679a6240e518fe57225c1a44edb498c9",
+      "locator": "AD7476A Rev G pp. 3-4 Table 1 Y grade, pp. 8-9 Table 4 and Figures 2-4, p. 11 Fig. 6 and Table 6, pp. 16-21 and 25 Fig. 31, p. 26 Fig. 33 and Ordering Guide, p. 27 footnotes.",
+      "land_source": "https://www.analog.com/media/en/technical-documentation/data-sheets/ada4523-1.pdf#page=26",
+      "land_sha256": "5d6ce46e17233ee7d6c3b17c1d3dfd16bb3a6ec8bd84845a3eeedc7a8a467453",
+      "geometry_scope": "RM-8 engineering selection using ADI ADA4523-1 Fig. 77 land example. Gap 3350, span 5150, pitch 650. Not ADC-specific assembly approval. Body includes leads.",
+      "functions": [
+        "VDD",
+        "SDATA",
+        "CS_N",
+        "NC",
+        "NC",
+        "SCLK",
+        "GND",
+        "VIN"
+      ],
+      "roles": [
+        "power_in",
+        "io",
+        "input",
+        "nc",
+        "nc",
+        "input",
+        "ground_in",
+        "input"
+      ],
+      "parameters": {
+        "bits": 12,
+        "serial": "tristate_output",
+        "reference": "VDD",
+        "track_cap_pf_typ": 20,
+        "hold_cap_pf_typ": 6,
+        "grade": "Y",
+        "bypass_nf": 1000,
+        "leading_zeros": 4
+      },
+      "limits": {
+        "voltage_v": [
+          2.35,
+          5.25
+        ],
+        "ambient_c": [
+          -40,
+          125
+        ],
+        "inl_lsb": 1.5,
+        "offset_lsb": 1.5,
+        "gain_lsb": 1.5,
+        "input_leak_ua": 0.5,
+        "cs_leak_na_typ": 10,
+        "sclk_leak_ua": 0.5,
+        "sdata_off_leak_ua": 1.0,
+        "sdata_off_cap_pf": 5,
+        "vil_max_v_at_3v": 0.4,
+        "vih_min_v_at_3v": 2.4,
+        "voh_below_vdd_at_200ua": 0.2,
+        "vol_max_v_at_200ua": 0.4,
+        "acquisition_max_ns": 250,
+        "duty_pct": [
+          40,
+          60
+        ],
+        "model_voltage_v": [
+          2.35,
+          3.6
+        ],
+        "tue_lsb": 2,
+        "adc_y_grade_tue_lsb": 2
+      },
+      "scope": "Y grade. Same AD7476A family and RM-8 footprint as AD7476ABRMZ. Higher upper temperature limit and higher guaranteed minimum serial clock. Table 1 test conditions include 20 MHz and 1 MSPS. Y grade DC maxima are typical only at 4.75 to 5.25 V. Limit this model to 2.35 to 3.6 V. SDATA is a tri-state output. Never drive it externally. CS leakage is typical. The VIL entry at 3 V is not a 3.3 V guarantee.",
+      "geometry": "lands(-2125 975 900 420,-2125 325 900 420,-2125 -325 900 420,-2125 -975 900 420,2125 -975 900 420,2125 -325 900 420,2125 325 900 420,2125 975 900 420)",
+      "pins": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "order": {
+        "mpn": "AD7476AYRMZ",
+        "family": "AD7476A",
+        "grade": "Y",
+        "marking": "C45",
+        "manufacturer_status": "PRODUCTION",
+        "checked": "2026-12-16",
+        "source": "https://www.analog.com/en/products/ad7476a.html",
+        "stock": null,
+        "lead_time_days": null
+      }
+    }
+  },
+  "interfaces": {
+    "adc": {
+      "mpn": "AD7476AYRMZ",
+      "bypass_mpn": "C2012X7R1E105K125AB",
+      "pin_map": {
+        "vdd": 1,
+        "sdata": 2,
+        "cs_n": 3,
+        "mandatory_nc": [
+          4,
+          5
+        ],
+        "sclk": 6,
+        "gnd": 7,
+        "vin": 8
+      },
+      "bits": 12,
+      "min_sclk_hz": 20000,
+      "max_sclk_hz": 20000000,
+      "max_sps": 1000000,
+      "frame_clocks": 16,
+      "release_max_ns": 36,
+      "quiet_min_ns": 50,
+      "setup_min_ns": 10,
+      "enable_max_ns": 22,
+      "access_max_ns": 40,
+      "hold_min_ns": 9.5,
+      "iq_test_ma": 1.7,
+      "iq_test_v": null,
+      "iq_test_v_range": [
+        2.35,
+        3.6
+      ],
+      "iq_test_sps": 1000000,
+      "iq_test_sclk_hz": 20000000,
+      "iq_target_max_ma": null,
+      "sdata_load_pf_test": 50,
+      "edge_ns_test": 5,
+      "scope": "Use 1.7 mA as a stress case outside the stated 1 MSPS test. Characterized 5 ns input transitions. For 50 pF t7 minimum is 10 ns up to 3.3 V and 9.5 ns above 3.3 V through 3.6 V. Use 9.5 ns across the 3.3 V rail envelope. t8 starts at fall 16. tQUIET follows release. The 1 uF bypass is a nominal design selection. Rev G p. 25 shows 680 nF as an example. Effective capacitance, switched load, input settling, host timing, startup and physical assembly remain unverified."
+    }
+  }
+}

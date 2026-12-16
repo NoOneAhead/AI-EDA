@@ -12,7 +12,48 @@ import tomllib
 from pack_021 import ROOT, archive, sha
 
 
+def smoke_peers(folder, run, project):
+    """Cold default CLI replay in the unpacked kit, checked against the audited archives."""
+    from cold_052 import request
+    from peer_origin_061 import inventory, semantic_signature
+
+    def read(file):
+        return json.loads(file.read_bytes())
+
+    public=read(folder/"examples/acceptance/public.json")
+    batch = read(project.parent / "current_public.json")
+    peers = batch["peer_sha256"]
+    assert peers and batch["engine"] == sha((folder / "dist/aieda.exe").read_bytes())
+    assert set(peers) == {p.name for p in (project / "peers").iterdir() if p.is_dir()}
+    for key, digest in peers.items():
+        n = int(key)
+        q=request(n,public)
+        q.pop("detail")
+        if n == 1:
+            assert read(folder/"examples/adc_data/request.json")==q
+        base=project/"peers"/str(n)
+        assert sha((base/"contract.json").read_bytes())==digest
+        expected=read(base/"contract.json")
+        assert sha((folder/"dist/aieda.exe").read_bytes())==expected["engine"]
+        if expected.get("failure"):
+            assert not expected.get("revision")
+            continue
+        dest=folder/f"ordinary-{n}"
+        reply=json.loads(run("hdi",json.dumps(q),"--out",dest.name,timeout=q["common"]["budget"]["time_s"]))
+        index=read(dest/"receipt.json")
+        archived=read(base/"compact/stdout.json")
+        assert reply["written"] and "receipt" not in reply and reply["evidence"]["index"]=="receipt.json"
+        assert all(reply.get(k)==archived.get(k) for k in ("risk","status","ok","revision","board","holds"))
+        assert not any(reply[k] for k in ("qualified","measured","production"))
+        assert index["revision"]==reply["revision"]==expected["revision"]
+        assert index["board"]==reply["board"]==expected["board"]
+        assert sha((dest/"receipt.json").read_bytes())==reply["receipt_sha256"]
+        assert semantic_signature(read(dest/"source.json"),index)==read(base/"origin.json")["semantic"]
+        assert inventory(dest)==index["entries"]
+
+
 def smoke(folder, version):
+    release=tuple(map(int,version.split('.')))
     exe = folder / "dist/aieda.exe"
     env = {
         k: v
@@ -193,10 +234,15 @@ def smoke(folder, version):
     capture=json.loads(run("hdi",json.dumps(mixed)))
     assert capture["engine"]=="mixed_capture" and capture["connected"]==capture["nets"]==29
     assert capture["ok"] and capture["port"]["timing"]=="conditional" and not capture["qualified"]
+    if release >= (0,61,0):
+        smoke_peers(folder,run,ROOT/"output"/("v"+version)/f"project{release[1]}")
     example = "examples/acceptance/hardware-project.json"
     budget = json.loads((folder / example).read_bytes())["common"]["budget"]
     assert 0 < budget["time_s"] <= 1800 and budget["manual_edits"] == 0
-    project=json.loads(run("hdi",example,"--out","generated",timeout=budget["time_s"]))
+    # The thermal branch is opt-in. It is intentionally absent from a normal reply.
+    diagnostic = (json.dumps({**json.loads((folder / example).read_bytes()),"detail":True})
+                  if release >= (0,61,0) else example)
+    project=json.loads(run("hdi",diagnostic,"--out","generated",timeout=budget["time_s"]))
     assert project["ok"] and project["written"] and not project["qualified"]
     generated=folder/"generated"
     receipt=json.loads((generated/"receipt.json").read_bytes())
@@ -224,7 +270,7 @@ def smoke(folder, version):
         else:
             assert search["before_sha256"]==key
         assert len(samples)==2 and all(x["minimum_uv"]>=0 and x["solver"]["residual_a"]<1e-7 for x in samples)
-    if version in ("0.55.0","0.56.0","0.57.0","0.58.0","0.59.0","0.60.0"):
+    if release >= (0,55,0):
         supply=source["supply_audit"]
         assert supply["accuracy"]["schema"]=="RailRating/1"
         assert source["timing"]["contract"]["fitted_proof"]["binding"]["conditions"]["design_key"]==receipt["board"]
@@ -250,12 +296,12 @@ def smoke(folder, version):
         assert (source["supply_audit"]["supply_groups"] and trial["reinforcement"]["accepted"]
                 and source["supply_audit"]["demand"]["schema"]=="RailDemand/1")
         assert source["physical"]["all_screens_met"]==receipt["power"]["ok"]
-    if version in ("0.56.0","0.57.0","0.58.0","0.59.0","0.60.0"):
+    if release >= (0,56,0):
         def invoke(**request):
             payload=json.dumps(request,ensure_ascii=False,separators=(",",":")).encode("utf8")
             answer=subprocess.check_output([exe,"hdi","-"],cwd=folder,env=env,input=payload,timeout=240)
             return json.loads(answer)
-        if version=="0.60.0":
+        if release >= (0,60,0):
             auto=project["control_alternatives"]
             assert auto==invoke(op="control_header",source=source)
             assert auto["ok"] and auto["source_key"]==receipt["board"]
@@ -282,11 +328,11 @@ def smoke(folder, version):
         assert fitted["source_sha256"]==receipt["entries"]["source.json"]
         assert fitted["eligible_count"]==0 and len(fitted["layout"])==len(fitted["alternatives"])>0
         assert all(x["status"]!="REJECTED" for x in fitted["layout"])
-        if version in ("0.57.0","0.58.0","0.59.0","0.60.0"):
+        if release >= (0,57,0):
             assert all(x["status"] == "ROUTED_GEOMETRY_ONLY" and x["repair"]["cut_grids"] == 2
                        and x["repair"]["ground_bonds"] == 2 and not x["repair"]["rejected"]
                        for x in fitted["layout"])
-        if version in ("0.58.0","0.59.0","0.60.0"):
+        if release >= (0,58,0):
             trial=invoke(op="rail_envelope",board=source["board"],routes=source["routes"],
                          domains=source["supply_audit"]["domains"],copper_c=75.,
                          max_drop_fraction=0.015,pitch_um=400,plane_refinement=4,
@@ -308,7 +354,7 @@ def smoke(folder, version):
                      conditions=dict(case["conditions"],heat_model="refined",pitch_um=500,h_w_m2k=7,plane_refinement=1))
         assert plate["board"]==receipt["board"] and plate["converged"] and not plate["qualified"]
         assert plate["refined"]["cells"]>0 and abs(plate["balance_w"])<1e-7
-        if version in ("0.59.0","0.60.0"):
+        if release >= (0,59,0):
             fine=invoke(op="rail_envelope",board=source["board"],routes=source["routes"],
                         domains=source["supply_audit"]["domains"],copper_c=75.,
                         max_drop_fraction=0.015,pitch_um=400,plane_refinement=4,
@@ -384,7 +430,7 @@ def package():
         ):
             continue
         if name.startswith("examples/") and not (
-            name.startswith(("examples/acceptance/", "examples/repair28/"))
+            name.startswith(("examples/acceptance/", "examples/repair28/", "examples/adc_data/"))
             or (p.parent == ROOT / "examples" and p.suffix in (".board", ".circuit"))
         ):
             continue

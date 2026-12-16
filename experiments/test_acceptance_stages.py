@@ -2,13 +2,78 @@
 
 from copy import deepcopy
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
-from acceptance_stages import assess, brief, levels, structure, summarize, totals
-from common_024 import enc, read
+from acceptance_stages import (
+    assess,
+    brief,
+    levels,
+    replay_cli_cost,
+    structure,
+    summarize,
+    totals,
+)
+from common_024 import enc, read, save, sha
 from contract_051 import FAIL, PASS, UNKNOWN, UNSUPPORTED
 
 PROJECT = Path("output/v0.59.0/project59")
+
+
+class ReplayCLI(unittest.TestCase):
+    def setUp(self):
+        # The 0.60 archive predates CLI capture. Build a wire fixture only in
+        # memory from its committed edit, without assigning costs to that run.
+        branch = Path("output/v0.60.0/project60/branch")
+        self.receipt = read(branch / "cold/receipt.json")
+        self.recipe = read(branch / "replay.json")
+        self.edit = read(branch / "summary.json")["updated"]
+        self.reply = {
+            k: self.edit[k]
+            for k in (
+                "board",
+                "source_key",
+                "engine",
+                "revision",
+                "depth",
+                "scope",
+                "manifest_sha256",
+                "schematic_sha256",
+                "ok",
+                "production",
+                "qualified",
+                "measured",
+            )
+        }
+        self.reply.update(status="replayed", written=True)
+
+    def audit(self, reply):
+        wire = [enc(self.recipe).decode(), enc(reply).decode() + "\n"]
+        return replay_cli_cost(
+            dict(updated=self.edit, replay_cli=wire), self.recipe, self.receipt
+        )
+
+    def test_binds_replay_before_counting(self):
+        with patch("wire_guard_060.offline", return_value=None):
+            cost = self.audit(self.reply)
+        self.assertEqual(cost["request_bytes"], len(enc(self.recipe)))
+        self.assertEqual(cost["reply_bytes"], len(enc(self.reply)) + 1)
+        self.assertIsNone(cost["input_tokens"])
+        self.assertIsNone(cost["output_tokens"])
+        for k in self.reply:
+            original = self.reply[k]
+            wrong = int(original) if type(original) is bool else "foreign"
+            with self.subTest(field=k), self.assertRaises(ValueError):
+                self.audit(dict(self.reply, **{k: wrong}))
+        for k in ("production", "qualified", "measured"):
+            with self.subTest(field=k), self.assertRaises(ValueError):
+                self.audit(dict(self.reply, **{k: True}))
+
+    def test_two_matching_messages_cannot_replace_cold_manifest(self):
+        self.edit["manifest_sha256"] = self.reply["manifest_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "branch metadata"):
+            self.audit(self.reply)
 
 
 class Milestones(unittest.TestCase):
@@ -51,6 +116,22 @@ class Milestones(unittest.TestCase):
         self.assertEqual(costs["hardware_project_cli_detail"]["recorded_calls"], 2)
         self.assertEqual(costs["hardware_project_cli_detail"]["output_tokens"], 160464)
         self.assertIsNone(costs["hardware_project_cli_default"])
+
+    def test_pre_peer_060_preserves_unassessed_and_costs(self):
+        project = Path("output/v0.60.0/project60")
+        report = assess(project, read(project.parent / "validation.json"))
+        self.assertEqual(report["passed"], dict(L1=1, L2=1, L3=1, L4=0))
+        self.assertEqual(report["total"], 10)
+        self.assertEqual(len(report["unassessed"]), 9)
+        self.assertEqual(report["official_counts"][FAIL], 6)
+        self.assertIsNone(report["interface_cost"]["hardware_project_cli_default"])
+        self.assertEqual(
+            report["interface_cost"]["hardware_project_cli_detail"]["output_tokens"],
+            sum(
+                r["usage"]["output_tokens"]
+                for r in read(project / "cold/cold.json")["runs"]
+            ),
+        )
 
     def test_incomplete_cost_is_not_zero(self):
         for missing in (None, {}, {"tokens": -1}, {"tokens": True}):
@@ -122,6 +203,56 @@ class Milestones(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "offline grade"):
             summarize(self.public, {"2": {"levels": {"L4": PASS}}})
 
+    def test_unassessed_public_row_cannot_be_resigned(self):
+        from public_matrix_052 import public_summary
+        from hashlib import sha256
+
+        for case in ("6", "5"):
+            with self.subTest(case=case):
+                index = deepcopy(self.index)
+                public = deepcopy(self.public)
+                public["results"][case]["status"] = PASS
+                public["counts"][FAIL] -= 1
+                public["counts"][PASS] += 1
+                public["passed"] += 1
+                public["changed"][case] = [FAIL, PASS]
+                index["current_public"] = public_summary(public)
+                forged = sha256(enc(public)).hexdigest()
+                index["files"]["results/current_public.json"] = forged
+                path = PROJECT.parent / "current_public.json"
+                with (
+                    patch("acceptance_stages.sha", side_effect=lambda p: forged if p == path else sha(p)),
+                    patch("acceptance_stages.read", side_effect=lambda p: public if p == path else read(p)),
+                    self.assertRaisesRegex(ValueError, "unverified public changes"),
+                ):
+                    assess(PROJECT, index)
+
+    def test_edited_revision_binds_library_and_copper(self):
+        from contract_051 import replay
+        from shutil import copytree
+
+        package = PROJECT / "cold/initial/package"
+        branch = PROJECT / "branch"
+        inputs = (
+            read(package / "receipt.json"),
+            read(package / "design.json"),
+            self.public["engine"],
+            read("library/hdi/index.json")["entries"]
+            | read("library/hdi/parts23.json"),
+        )
+        replay(branch, *inputs)
+        with TemporaryDirectory() as tmp:
+            current = Path(tmp) / "branch"
+            copytree(branch, current)
+            for key in ("physical_revision", "library_sha256"):
+                child = read(branch / "cold/receipt.json")
+                child[key] = "0" * 64
+                save(current / "cold/receipt.json", child)
+                with self.assertRaisesRegex(
+                    ValueError, "invalid physical or edit revision"
+                ):
+                    replay(current, *inputs)
+
     def test_tampered_manifest_and_cross_revision(self):
         for path in (
             "current_public.json",
@@ -140,6 +271,96 @@ class Milestones(unittest.TestCase):
         index["current_public"]["total"] -= 1
         with self.assertRaisesRegex(ValueError, "inconsistent public batch"):
             assess(PROJECT, index)
+
+
+class PeerEvidence(unittest.TestCase):
+    """Synthetic evidence boundaries only. No design or manufacturing verdict."""
+
+    def test_inventory_includes_unlisted_manufacturing_files(self):
+        from peer_origin_061 import inventory
+
+        with TemporaryDirectory() as directory:
+            package = Path(directory)
+            save(package / "receipt.json", {})
+            save(package / "cam/manifest.json", {})
+            entries = {"cam/manifest.json": sha(package / "cam/manifest.json")}
+            self.assertEqual(inventory(package), entries)
+            (package / "cam/stale.gbr").write_bytes(b"extra artwork")
+            self.assertNotEqual(inventory(package), entries)
+
+    def test_reopening_held_design_cannot_clear_power_failure(self):
+        from peer_controls_061 import reopen_plan
+
+        with TemporaryDirectory() as directory:
+            package = Path(directory)
+            save(package / "design.json", dict(schematic={}, physical={}, board={}))
+            save(package / "review.json", dict(candidate={}))
+            idx = dict(
+                engineering_hold={"holds": ["power_or_thermal"]}, power=dict(ok=False)
+            )
+            cases = {tag: row for tag, _, row in reopen_plan(package, idx)}
+            self.assertEqual(
+                set(cases), {"direct", "candidate", "solution", "result", "status"}
+            )
+            for tag, row in cases.items():
+                self.assertIs(row["held"], True)
+                self.assertEqual(row["artifact"], "blocked")
+                expected = ["upstream"]
+                if tag in ("direct", "status"):
+                    expected.append("power_or_thermal")
+                self.assertEqual(row["holds"], expected)
+
+    def test_controls_require_complete_diagnostics_and_actual_hold_state(self):
+        from peer_controls_061 import rejection_plan, verify_controls
+
+        with TemporaryDirectory() as directory:
+            base = Path(directory)
+            pkg = base / "cold/initial/package"
+            usage = dict(input_tokens=None, output_tokens=None)
+            facts = dict(engine="engine", revision="rev", files={"edit": "sha"})
+            save(base / "contract.json", facts)
+            save(pkg / "design.json", dict(schematic={}, physical={}))
+            save(pkg / "review.json", dict(candidate={}))
+            save(pkg / "receipt.json", dict(power=dict(ok=True)))
+            held = dict(held=True, artifact="blocked", holds=["upstream"])
+            direct = dict(held=False, artifact="exact", holds=[])
+            example = dict(
+                revision=facts["revision"],
+                contract_sha256=sha(base / "contract.json"),
+                explicit_conflict=FAIL,
+                rejected=rejection_plan(facts["files"], usage),
+                reopen=dict(
+                    engine=facts["engine"],
+                    receipt=sha(pkg / "receipt.json"),
+                    cases=dict(direct=direct, candidate=held, failed_screen=held),
+                ),
+                factory={"test": "specific refusal"},
+            )
+            # Isolate archive binding from the separate live artwork fault tests.
+            with patch(
+                "test_general_fab_061.run",
+                return_value=dict(additional_controls=example["factory"]),
+            ):
+                verify_controls(base, example, facts, {}, usage)
+                for path, replacement in (
+                    (("revision",), "other"),
+                    (("factory",), {"test": "foreign diagnosis"}),
+                    (("rejected",), {}),
+                    (("rejected", "wrong_rollback"), "accepted"),
+                    (("reopen", "cases"), {}),
+                    (("reopen", "cases", "candidate"), direct),
+                    (("reopen", "cases", "failed_screen", "held"), 1),
+                ):
+                    bad = deepcopy(example)
+                    item = bad
+                    for key in path[:-1]:
+                        item = item[key]
+                    item[path[-1]] = replacement
+                    with (
+                        self.subTest(path=path),
+                        self.assertRaisesRegex(ValueError, "peer controls"),
+                    ):
+                        verify_controls(base, bad, facts, {}, usage)
 
 
 if __name__ == "__main__":

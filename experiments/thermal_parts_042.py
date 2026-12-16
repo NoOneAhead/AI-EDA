@@ -169,18 +169,11 @@ def geometry(part, mpn):
     return {"gap_um": gap, "mask_web_um": gap - 100, "pins": len(pads)}
 
 
-def catalog(book, analog, ddr, old):
-    expect(book, schema="ThermalParts/1", axes="top_view_x_right_y_up", units="um")
-    parts, cfg = book["parts"], book["interfaces"]
-    for mpn, (stem, digest) in HASH.items():
-        p = (parts if mpn in [BUCK, ADC] else old["parts"])[mpn]
-        expect(
-            p,
-            source_sha256=digest,
-            source="https://www.ti.com/lit/ds/symlink/" + stem + ".pdf",
-        )
-    expect(cfg["imports"], analog=[BYPASS], ddr=[L, CI, CO])
-    a, b = parts[ADC], parts[BUCK]
+def converter(book, analog):
+    """Check the standalone reviewed ADC even when its library contains no power parts."""
+    a, cfg = book["parts"][ADC], book["interfaces"]
+    stem, digest = HASH[ADC]
+    expect(a, source_sha256=digest, source="https://www.ti.com/lit/ds/symlink/" + stem + ".pdf")
     expect(
         cfg["adc"],
         mpn=ADC,
@@ -243,6 +236,22 @@ def catalog(book, analog, ddr, old):
         "ADC current evidence",
     )
     expect(analog["parts"][BYPASS]["parameters"], c_f=1e-7)
+    return geometry(a, ADC)
+
+
+def catalog(book, analog, ddr, old):
+    expect(book, schema="ThermalParts/1", axes="top_view_x_right_y_up", units="um")
+    parts, cfg = book["parts"], book["interfaces"]
+    for mpn, (stem, digest) in HASH.items():
+        p = (parts if mpn in [BUCK, ADC] else old["parts"])[mpn]
+        expect(
+            p,
+            source_sha256=digest,
+            source="https://www.ti.com/lit/ds/symlink/" + stem + ".pdf",
+        )
+    expect(cfg["imports"], analog=[BYPASS], ddr=[L, CI, CO])
+    b = parts[BUCK]
+    adc_geometry = converter(book, analog)
     expect(
         cfg["buck"],
         mpn=BUCK,
@@ -282,7 +291,7 @@ def catalog(book, analog, ddr, old):
         expect(ddr["parts"][mpn]["limits"], rated_v=rating, effective_f=None)
     expect(old["parts"][CAN]["limits"], i_cc_max_ma=60, dominant_max_ma_at_60_ohm=55)
     expect(old["parts"][RS]["limits"], i_cc_max_ma=None, transmit_no_load_max_ma=0.5)
-    return {mpn: geometry(parts[mpn], mpn) for mpn in [ADC, BUCK]}
+    return {ADC: adc_geometry, BUCK: geometry(parts[BUCK], BUCK)}
 
 
 def spi(sclk_hz=2e6, rate=20000.0, ext_pf=40.0, ext_ua=199.0, cs_phase=0.5):

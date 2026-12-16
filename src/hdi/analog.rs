@@ -5,8 +5,9 @@ use assembly::{
     Assembly, Assignment, Book, mapped_parts, number, pins, port, simplify, text, verify_ports,
 };
 mod converters;
+pub(super) use converters::check_knowledge;
 mod electrical;
-mod physical;
+pub(super) mod physical;
 mod precision;
 pub(super) use precision::recover;
 #[cfg(test)]
@@ -38,6 +39,9 @@ struct Request {
     stage: Option<String>,
     #[serde(default)]
     detail: bool,
+    // An internal policy. A request cannot approve an embedded replacement.
+    #[serde(skip)]
+    project: Option<[f64; 2]>,
 }
 
 fn topology(book: &Book, review: &Value) -> Res<Assembly> {
@@ -292,13 +296,23 @@ fn solve(
         )?;
     }
     let expanded = candidate["expanded"].clone();
-    let (s, cleanup) = simplify(candidate, lib)?;
+    let (mut s, cleanup) = simplify(candidate, lib)?;
     let mut result = json!({"ok":false,"open":s["open"],"connected":s["connected"],"placement":placed,"cleanup":cleanup,
         "board":s["board"],"routes":s["routes"],"failure":s["failure"],"expanded":expanded});
     if repair.get("prior_open").is_some() {
         result["plane_retry"] = repair;
     }
     if s["ok"] == true {
+        if s["board"]["copper"]
+            .as_array()
+            .is_some_and(|c| c.len() == 2)
+            && board::two_layer::accepts(parse(&s["board"]["through_um"])?)
+        {
+            let board = Board::compile(parse(&s["board"])?, lib)?;
+            let mut runs: Vec<Run> = parse(&s["routes"])?;
+            result["surface"] = carrier::fill::repair(&board, &mut runs)?;
+            s["routes"] = json!(runs);
+        }
         let mut access = dft::run(
             &json!({"op":"power_access","board":s["board"],"routes":s["routes"],
             "repair":true,"detail":true}),
@@ -329,13 +343,22 @@ pub(super) fn module(q: &Value) -> V {
 }
 
 pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
+    execute(q, out, None)
+}
+
+pub(super) fn project(q: &Value, limits: [f64; 2]) -> V {
+    execute(q, None, Some(limits))
+}
+
+fn execute(q: &Value, out: Option<&Path>, project: Option<[f64; 2]>) -> V {
     if q["op"] == "sensor_interface" {
         return precision::sensor::run(q, out);
     }
     if q.get("max_input_error_mv").is_some() || q.get("max_reference_pp_mv").is_some() {
         return precision::run(q, out);
     }
-    let r: Request = parse(q)?;
+    let mut r: Request = parse(q)?;
+    r.project = project;
     let stage = r.stage.as_deref().unwrap_or("route");
     let solver = r.solver.as_deref().unwrap_or("quality");
     let Pt(w, h) = r.size_um;
@@ -352,16 +375,55 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     converters::select(&r, stage, solver, out)
 }
 
+fn automatic_revisions(a: &Assembly, lib: &Value) -> Res<Map<String, String>> {
+    let mut choices = Map::new();
+    for mpn in a.bom.values() {
+        if let Some(rows) = lib["package_revisions"].get(mpn) {
+            let mut versions = rows.as_object().ok_or("E_BOOK revision index")?.keys();
+            let version = versions.next().ok_or("E_BOOK empty revision index")?;
+            require(versions.next().is_none(), "ambiguous package revision")?;
+            choices.insert(mpn.clone(), version.clone());
+        }
+    }
+    Ok(choices)
+}
+
 fn candidate(r: &Request, stage: &str, solver: &str, lib: &Value, book: &Book, keep: bool) -> V {
     let review = electrical::screen(r, book)?;
     let adc = &book.interfaces["adc"];
     let vdd = parse::<usize>(&adc["pin_map"]["vdd"])?;
     let mut a = topology(book, &review)?;
-    a.parts = mapped_parts(&a, lib)?;
+    let revisions = if r.project.is_some() {
+        automatic_revisions(&a, lib)?
+    } else {
+        Map::new()
+    };
+    a.parts = revision::apply(&a, lib, &revisions)?;
     let mut answer = json!({"ok":stage=="netlist","status":if stage=="netlist"{"netlist"}else{"no_candidate"},
          "parts":a.parts.len(),"nets":a.nets.len(),"filter":review["filter"]["selected"],"dc":review["dc"],
          "rate_hz":r.rate_hz,"stage":stage,"qualified":false,"measured":false,"acceptance":"unknown",
          "limits":"Conditional model. Shared tri-state SDATA requires external scheduling. No guarantee for loading, kickback or 3.3 V offset."});
+    let profile = r
+        .project
+        .is_some()
+        .then(board::two_layer::selection)
+        .transpose()?;
+    if let Some(policy) = profile {
+        answer["dc_budget"] = json!({"conditional_v":review["dc"]["conditional_v"],"limit_v":review["dc"]["limit_v"]});
+        for field in ["laminate", "stock_provenance", "drill_design"] {
+            answer[field] = policy[field].clone();
+        }
+    }
+    let planned = |vertical, separate| -> V {
+        let mut plan = placement(&a, r, vdd, vertical, separate);
+        if let Some(policy) = profile {
+            board::two_layer::apply(&mut plan, policy)?;
+        }
+        Ok(plan)
+    };
+    if !revisions.is_empty() {
+        answer["package_revisions"] = json!(revisions);
+    }
     if r.detail {
         answer["schematic"] = json!({"nets":a.nets,"nc":a.nc,"bom":a.bom});
         answer["electrical"] = review.clone();
@@ -373,7 +435,7 @@ fn candidate(r: &Request, stage: &str, solver: &str, lib: &Value, book: &Book, k
                 answer["near"] = placement(&a, r, vdd, false, true)["placement"]["near"].take();
                 answer["pin_map"] = adc["pin_map"].clone();
             } else {
-                answer["request"] = placement(&a, r, vdd, false, true);
+                answer["request"] = planned(false, true)?;
             }
         }
         return Ok(answer);
@@ -389,7 +451,7 @@ fn candidate(r: &Request, stage: &str, solver: &str, lib: &Value, book: &Book, k
             break;
         }
         for (vertical, separate) in [(false, true), (false, false), (true, true), (true, false)] {
-            let mut plan = placement(&a, r, vdd, vertical, separate);
+            let mut plan = planned(vertical, separate)?;
             if coarse {
                 let b = &mut plan["board"];
                 b["grid"] = json!(parse::<i32>(&b["line"])? + parse::<i32>(&b["gap"])?);
@@ -444,8 +506,14 @@ fn candidate(r: &Request, stage: &str, solver: &str, lib: &Value, book: &Book, k
             answer["vias"] = json!(runs.iter().map(|x| x.vias.len()).sum::<usize>());
             if answer["ok"] == true {
                 require(open.is_empty(), "analog cold opens")?;
-                answer["physical"] =
-                    physical::audit(&b, &runs, &review, r.detail, &adc["pin_map"])?;
+                answer["physical"] = physical::audit(
+                    &b,
+                    &runs,
+                    &review,
+                    r.detail,
+                    &adc["pin_map"],
+                    r.project.unwrap_or([30.0, 0.03]),
+                )?;
                 answer["geometry_ok"] = json!(true);
                 answer["status"] = json!(if answer["physical"]["all_screens_met"] == true {
                     "review_required"

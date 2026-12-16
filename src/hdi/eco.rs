@@ -45,16 +45,28 @@ fn review(d: &Value, fixture: Option<&Value>, repair: bool) -> V {
     }
     fabrication::run(&q, None)
 }
-fn changed_design(d: &Value, b: &Board, r: &[Run]) -> Value {
+fn changed_design(d: &Value, b: &Board, r: &[Run]) -> V {
     let mut d = d.clone();
-    if d.get("solution").is_some() {
+    if d.get("key").is_some() {
+        d["key"] = json!(b.key);
+    }
+    let routing = if d.get("solution").is_some() {
         d["solution"]["board"] = json!(b.d);
-        d["solution"]["routes"] = json!(r);
+        &mut d["solution"]
     } else {
         d["board"] = json!(b.d);
-        d["result"]["routes"] = json!(r);
+        &mut d["result"]
+    };
+    routing["routes"] = json!(r);
+    if routing.get("key").is_some() {
+        routing["key"] = json!(b.key);
     }
-    d
+    // Only the routing array is derived. An electrothermal object remains
+    // subject to its original screens and must not be overwritten.
+    if routing["coupled"].is_array() {
+        routing["coupled"] = json!(pair::review(b, r)?);
+    }
+    Ok(d)
 }
 // Timing and solver internals do not participate. Only the independently
 // recomputed review can supply the operative state, including the fixture.
@@ -96,7 +108,7 @@ fn evaluate(
     runs: &[Run],
     delta: Value,
 ) -> V {
-    let d = changed_design(&r.design, next, runs);
+    let d = changed_design(&r.design, next, runs)?;
     let mut checked = review(&d, Some(&original["fixture"]), false)?;
     let candidate = checked["candidate"].take();
     checked.as_object_mut().unwrap().remove("candidate");

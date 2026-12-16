@@ -1,8 +1,23 @@
-# AI-EDA 0.60.0
+# AI-EDA 0.61.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.60.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.61.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.61 · 从双通道采集需求到制造数据
+
+在 Windows x64 便携包根目录执行以下命令。两个工程共用 `hardware_project`、原理图、布线、装配、测试接入、制造文件和回读流程。默认返回简报，完整资料随工程保存在本地。
+
+```powershell
+dist/aieda.exe hdi examples/adc_data/request.json --out build/capture61
+dist/aieda.exe hdi examples/acceptance/hardware-project.json --out build/controller61
+```
+
+在本地数据副本中登记兼容的 ADC 或补充滤波元件后，同一个可执行程序就能重新选型并布线。新增 ADC 在原滤波设置下因单点温升 58.43 K 超过 30 K 而落选。改滤波后的方案温升较低，但去耦绕行变长，制造复核发现窄缝和空腔。两次换件试验都单独留档。
+
+两种工程通过 L1 至 L3，公开成绩各为 2/10。另 8 题未分级。L4 和原合同端到端均为 0/10，未开启盲测。没有生产、实物或认证结论。
+
+[数据和接口](docs/project-061.md) · [独立验证与调用成本](docs/validation-061.md) · [采集工程](output/v0.61.0/project61/peers/1/cold/initial/package/) · [四层 MCU](output/v0.61.0/project61/cold/initial/package/) · [原始十题](output/v0.61.0/current_public.json)
 
 ## 0.60 · 端子负载、热点改线与独立回读
 

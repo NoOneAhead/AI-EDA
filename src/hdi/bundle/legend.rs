@@ -28,6 +28,33 @@ fn polar_pair(a: &str, b: &str) -> bool {
     )
 }
 
+/// TSM single-row vertical headers have alternating SMT feet.
+/// The mating centerline follows the post row, not the solder toe.
+pub(super) fn posts(b: &Board) -> V {
+    let mut out = json!({});
+    for p in &b.d.parts {
+        let pkg = p.package.as_ref().ok_or("E_PACKAGE no header geometry")?;
+        if pkg.kind != "TSM-SV" {
+            continue;
+        }
+        let mut xs = Vec::new();
+        let mut rows = Vec::new();
+        for (key, name, _, offset, _) in &pkg.sites {
+            xs.push(offset.0);
+            let post = p.at.plus(Pt(offset.0, 0).rotate(p.rot));
+            rows.push(json!({"pin":key,"name":name,"net":p.bind.get(key),
+                "pad_um":p.at.plus(offset.rotate(p.rot)),"post_um":post}));
+        }
+        xs.sort_unstable();
+        require(
+            xs.len() >= 2 && xs.windows(2).all(|v| v[1] - v[0] == 2540),
+            "invalid TSM pitch",
+        )?;
+        out[&p.id] = json!(rows);
+    }
+    Ok(out)
+}
+
 pub(super) fn legend(b: &Board, files: &mut Files, mating: &Value) -> Res<()> {
     require(
         b.d.parts.iter().all(|p| !p.bottom),

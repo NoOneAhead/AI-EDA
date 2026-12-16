@@ -90,3 +90,93 @@ fn two_outer_faces_only() {
     let mapped = query(&json!({"op":"map","part":part,"layers":2}), None).unwrap();
     assert!(mapped.as_array().unwrap().iter().all(|p| p["l"] == 2));
 }
+
+#[test]
+fn project_revisions_are_registered_and_never_self_approved() {
+    let mut q = request();
+    let old = run(&q, None).unwrap();
+    let new = project(&q, [30., 0.03]).unwrap();
+    let shared = "TLV9002IDR";
+    assert!(old.get("package_revisions").is_none());
+    assert_eq!(old["schematic"], new["schematic"]);
+    let rev = &new["package_revisions"][shared];
+    assert_eq!(rev, "D0008A-01");
+    let part = new["request"]["board"]["parts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|v| v["mpn"] == shared)
+        .unwrap();
+    let mut pkg: board::Package = parse(&part["package"]).unwrap();
+    assert_eq!(pkg.source["footprint_revision"], *rev);
+    let mut lib = library().unwrap();
+    revision::validate(&lib, shared, &pkg).unwrap();
+    pkg.height -= 1;
+    assert!(revision::validate(&lib, shared, &pkg).is_err());
+    let mut a = Assembly::default();
+    a.bom.insert("A".into(), shared.into());
+    lib["package_revisions"][shared]["other"] = json!({});
+    assert!(automatic_revisions(&a, &lib).is_err());
+    q["project"] = json!(true);
+    assert!(run(&q, None).is_err());
+}
+
+#[test]
+fn traced_two_face_drill_is_bound_before_placement() {
+    let q = request();
+    let legacy = run(&q, None).unwrap();
+    assert_eq!(
+        legacy["request"]["board"]["through_um"],
+        json!([340, 300, 600])
+    );
+    let value = project(&q, [30., 0.03]).unwrap();
+    let deck = &value["request"]["board"];
+    assert_eq!(deck["through_um"], json!([390, 350, 740]));
+    assert_eq!(deck["through_um"], value["drill_design"]["through_um"]);
+    assert!(
+        deck["parts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|p| p["package"].is_object())
+    );
+    assert!(board::two_layer::accepts(Some([390, 350, 740])));
+    assert!(!board::two_layer::accepts(Some([390, 350, 730])));
+    assert!(!board::two_layer::accepts(None));
+    let mut place = q.clone();
+    place["stage"] = json!("place");
+    let placed = project(&place, [30., 0.03]).unwrap();
+    let b = Board::compile(
+        parse(&placed["solution"]["board"]).unwrap(),
+        &library().unwrap(),
+    )
+    .unwrap();
+    let anchor = b.via(Pt(1000, 1000), None);
+    assert!(!b.compatible(&anchor, &b.via(Pt(1689, 1000), None)));
+    assert!(b.compatible(&anchor, &b.via(Pt(1690, 1000), None)));
+    assert!(b.proc.mask_bridge >= 100);
+    let mut damaged = value["request"].clone();
+    damaged["board"]["parts"][0]["package"] = Value::Null;
+    assert!(board::two_layer::apply(&mut damaged, board::two_layer::selection().unwrap()).is_err());
+}
+
+#[test]
+fn combined_dc_rechecked_on_edited_routes() {
+    let budget = json!({"conditional_v":0.011,"limit_v":0.028});
+    let r = json!({"terminals":[{"feed_mv":1.0,"return_mv":1.0},{"feed_mv":10.,"return_mv":-10.}]});
+    let worst = physical::pair_mv(&r).unwrap();
+    assert_eq!(worst, 20.);
+    assert_eq!(physical::dc_check(&budget, worst).unwrap()["ok"], false);
+    assert_eq!(physical::dc_check(&budget, 16.).unwrap()["ok"], true);
+    assert!(physical::pair_mv(&json!({"terminals":[]})).is_err());
+}
+
+#[test]
+fn repeated_heat_allocations_cannot_cover_a_missing_case() {
+    let mut cases: Vec<_> = (0..4)
+        .map(|i| json!({"conditions":{"loads":[i%2],"watts":{"U":i/2}}}))
+        .collect();
+    assert!(physical::coverage(&json!(cases)));
+    cases[3] = cases[1].clone();
+    assert!(!physical::coverage(&json!(cases)));
+}
