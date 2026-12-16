@@ -4,6 +4,8 @@ from pathlib import Path
 import argparse
 import ctypes as C
 import hashlib
+import sys
+from copy import deepcopy
 import json
 import os
 import subprocess
@@ -23,18 +25,40 @@ def digest(blob):
 
 def request(project, public):
     (row,) = [x for x in public["projects"] if x["id"] == project]
+    common = deepcopy(public["common"])
+    if "process" in row:
+        rules = row["process"]
+        sizes = {"minimum_trace_gap_mm": 2, "min_finished_via_mm": 1}
+        require(type(rules) is dict and rules and rules.keys() <= sizes.keys(), "process keys")
+        for name, value in rules.items():
+            values = value if sizes[name] == 2 else [value]
+            require(
+                type(values) is list and len(values) == sizes[name]
+                and all(type(x) in (int, float) and 0 < x <= sys.float_info.max for x in values),
+                "process dimensions in mm",
+            )
+        common.update(deepcopy(rules))
     return dict(
         op="hardware_project",
         brief=dict(
             op="hardware_brief",
             text=row["requirement"],
             layers=row["layers"],
-            size_mm=row["size_mm"],
+            size_mm=list(row["size_mm"]),
             stage="review",
         ),
-        common=public["common"],
+        common=common,
         detail=True,
     )
+
+
+def execution_matches(index, query):
+    """Check the effective contract and the exact hardware_project payload, excluding detail."""
+    expected = dict(op=query["op"], brief=query["brief"], common=query["common"], books=query.get("books", []))
+    def canonical(x):
+        return json.dumps(x, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    body = canonical(expected)
+    return canonical(index.get("execution")) == body and index.get("execution_digest") == digest(body)
 
 
 class Memory(C.Structure):
@@ -160,6 +184,7 @@ def cold(exe, query, root):
         "receipt mismatch",
     )
     require(read(root / "package/request.json") == query["brief"], "brief drift")
+    require(execution_matches(index, query), "execution drift")
     for name, value in index["entries"].items():
         path = root / "package" / name
         require(

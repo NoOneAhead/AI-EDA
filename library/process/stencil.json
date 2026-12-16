@@ -1,0 +1,24 @@
+{
+  "schema": "CompoundApertures/1",
+  "revision": "1",
+  "unit": "um",
+  "scope": "Engineering trial for opposed symmetric copper tabs. Recalculate rectangular paste only, preserve nominal area. Excludes stencil fabrication, transfer efficiency, assembly and qualification.",
+  "thickness_um": 110,
+  "edge_loss_um": 10,
+  "web_um": 80,
+  "end_margin_um": 50,
+  "minimum_ratio_pct": 66,
+  "sources": [
+    {
+      "origin": "AI-EDA declared independent process screen",
+      "locator": "carrier_window_061.margins and board/composite",
+      "applies": "110 um foil, 10 um per edge, ratio 0.66, web 80 um after growth pressure."
+    },
+    {
+      "origin": "https://www.ti.com/lit/ds/symlink/ucc27282.pdf",
+      "sha256": "b7777b9862e213d58085a2f3bc918bba2741d54903d07815cb440f60ac1a6c56",
+      "locator": "SNVSAQ5B pp 41-43, DRC0010J, 4218878/B",
+      "applies": "Original copper and example apertures. 50 um tip margin based on typical corner radius. Manufacturer example uses 125 um, not a qualification for the derived foil."
+    }
+  ]
+}

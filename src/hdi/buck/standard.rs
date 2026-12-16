@@ -6,12 +6,51 @@ use assembly::{Assembly, Assignment, Book as Cards, power, stock, text, verify_p
 /// Follow actual pin numbers from the local device book. Editable site
 /// names and passive/driver labels cannot waive a power-port obligation.
 pub(in crate::hdi) fn external_ports(b: &Board, posts: &Set<&str>) -> Res<Set<String>> {
+    filtered_outputs(&b.d.parts, &b.d.ground, b.d.rules.power.is_some(), posts)
+}
+
+// The supported cells have exactly two passive edges at SW and at FB.
+// A third edge, a parallel substitute or an unsigned endpoint is ambiguous.
+fn neighbors<'a>(
+    parts: &'a [Part],
+    owner: &Part,
+    net: &str,
+    verified: &Set<&str>,
+) -> Res<Map<&'a str, &'a String>> {
+    let mut edges = Map::new();
+    for p in parts {
+        if p.id == owner.id || !p.bind.values().any(|v| v == net) {
+            continue;
+        }
+        let other = p
+            .bind
+            .values()
+            .find(|v| v.as_str() != net)
+            .ok_or("E_BUCK short")?;
+        require(
+            p.bind.len() == 2
+                && verified.contains(p.id.as_str())
+                && p.package.as_ref().is_some_and(|pkg| pkg.sites.len() == 2)
+                && edges.insert(other.as_str(), &p.mpn).is_none(),
+            "unverified or parallel buck edge",
+        )?;
+    }
+    require(edges.len() == 2, "incomplete or ambiguous buck cell")?;
+    Ok(edges)
+}
+
+fn filtered_outputs(
+    parts: &[Part],
+    ground: &str,
+    power: bool,
+    posts: &Set<&str>,
+) -> Res<Set<String>> {
     let mut rails = Set::new();
     // Keep ordinary through-hole boards independent of the power-device book.
     // A referenced power device must retain the identity it was imported with.
     let mut sources = Map::new();
     let mut verified = Set::new();
-    for part in &b.d.parts {
+    for part in parts {
         let Some(reference) = part
             .package
             .as_ref()
@@ -21,28 +60,29 @@ pub(in crate::hdi) fn external_ports(b: &Board, posts: &Set<&str>) -> Res<Set<St
             continue;
         };
         if !sources.contains_key(part.mpn.as_str()) {
-            let card = crate::catalog::load(&part.mpn, false)?;
-            sources.insert(
-                part.mpn.as_str(),
-                format!("power/devices/{}.json sha256={}", part.mpn, card.digest),
-            );
+            sources.insert(part.mpn.as_str(), crate::catalog::load(&part.mpn, false)?);
         }
         require(
-            reference == sources[part.mpn.as_str()],
+            reference
+                == format!(
+                    "power/devices/{}.json sha256={}",
+                    part.mpn,
+                    sources[part.mpn.as_str()].digest
+                ),
             "power device source identity",
         )?;
         verified.insert(part.id.as_str());
     }
-    if sources.is_empty() && b.d.rules.power.is_none() {
+    if sources.is_empty() && !power {
         return Ok(rails);
     }
     let (index, _, _) = manifest("buck")?;
-    if !b.d.parts.iter().any(|p| p.mpn == index.regulator) {
+    if !parts.iter().any(|p| p.mpn == index.regulator) {
         return Ok(rails);
     }
     // Connector identity is independent of editable paste and drill features.
     // Do not infer the absence of external pins from a missing hole.
-    for part in b.d.parts.iter().filter(|p| p.mpn == index.headers.power) {
+    for part in parts.iter().filter(|p| p.mpn == index.headers.power) {
         let pkg = part
             .package
             .as_ref()
@@ -57,7 +97,9 @@ pub(in crate::hdi) fn external_ports(b: &Board, posts: &Set<&str>) -> Res<Set<St
             "power header requires plated posts",
         )?;
     }
-    let card = crate::catalog::load(&index.regulator, false)?;
+    let card = sources
+        .get(index.regulator.as_str())
+        .ok_or("E_BUCK regulator source")?;
     let pin = |name: &str| -> Res<String> {
         let pins = card.raw["pins"].as_array().ok_or("E_BUCK pins")?;
         let mut matches = pins.iter().filter(|p| p["name"] == name);
@@ -68,44 +110,68 @@ pub(in crate::hdi) fn external_ports(b: &Board, posts: &Set<&str>) -> Res<Set<St
         )?;
         Ok(p["number"].to_string())
     };
-    let sw = pin("SW")?;
-    let inductors: Set<_> = index
-        .recommendations
-        .iter()
-        .map(|row| row.inductor.as_str())
-        .collect();
-    let switches: Set<_> =
-        b.d.parts
-            .iter()
-            .filter(|p| p.mpn == index.regulator)
-            .map(|p| p.bind.get(&sw).map(String::as_str).ok_or("E_BUCK switch"))
-            .collect::<Result<_, _>>()?;
-    // A device substituted on an SW-to-post path must be a verified
-    // inductor. It cannot silently turn an output into a free signal.
-    let mut covered = Set::new();
-    for part in b.d.parts.iter().filter(|p| p.bind.len() == 2) {
-        let mut ends = part.bind.values();
-        let (Some(a), Some(z)) = (ends.next(), ends.next()) else {
-            continue;
+    let mut distinct = Set::new();
+    let mut cells = Vec::new();
+    for u in parts.iter().filter(|p| p.mpn == index.regulator) {
+        let node = |name: &str| -> Res<&str> {
+            u.bind
+                .get(&pin(name)?)
+                .map(String::as_str)
+                .ok_or_else(|| format!("E_BUCK missing {name}"))
         };
-        for (start, out) in [(a, z), (z, a)] {
-            if !switches.contains(start.as_str()) {
-                continue;
-            }
-            let coil = inductors.contains(part.mpn.as_str()) && verified.contains(part.id.as_str());
-            if coil {
-                covered.insert(start.as_str());
-            }
-            if posts.contains(out.as_str()) {
-                require(coil, "unverified switch to output connection")?;
-                rails.insert(out.clone());
-            }
+        let (sw, cb, fb, vin) = (node("SW")?, node("CB")?, node("FB")?, node("VIN")?);
+        let mut taps = neighbors(parts, u, sw, &verified)?;
+        let boot = taps.remove(cb).ok_or("E_BUCK bootstrap")?;
+        let (out, coil) = taps.pop_first().ok_or("E_BUCK inductor")?;
+        let feedback = neighbors(parts, u, fb, &verified)?;
+        let upper = *feedback.get(out).ok_or("E_BUCK output feedback")?;
+        let lower = *feedback.get(ground).ok_or("E_BUCK feedback return")?;
+        require(
+            verified.contains(u.id.as_str())
+                && node("GND")? == ground
+                && node("EN")? == vin
+                && vin != ground
+                && !posts.contains(sw)
+                && !posts.contains(cb)
+                && [sw, cb, fb, out]
+                    .into_iter()
+                    .all(|k| k != ground && k != vin && distinct.insert(k)),
+            "unverified regulator or shorted buck cell",
+        )?;
+        let parameter = |mpn: &String, key: &str| {
+            let values = &sources[mpn.as_str()].raw["parameters"];
+            // The caller can submit a valid catalog record on the wrong edge.
+            // Distinguish that structural mismatch from a bad numerical value.
+            require(values.get(key).is_some(), "buck component on wrong edge")?;
+            scalar(values, key)
+        };
+        let pair = [parameter(upper, "r_ohm")?, parameter(lower, "r_ohm")?];
+        cells.push((coil, parameter(coil, "l_h")?, boot, upper, lower, pair));
+        if posts.contains(out) {
+            rails.insert(out.to_owned());
         }
     }
-    require(
-        switches == covered,
-        "switch without a verified output inductor",
-    )?;
+    // Match a complete signed book. Never pool individual recommendations.
+    let fits = |book: &Book| {
+        book.regulator == index.regulator
+            && book.headers.power == index.headers.power
+            && cells.iter().all(|&(coil, l_h, boot, upper, lower, pair)| {
+                boot == &book.boot
+                    && book.resistors.contains(upper)
+                    && book.resistors.contains(lower)
+                    && book.recommendations.iter().any(|r| {
+                        coil == &r.inductor
+                            && (l_h - r.l_h).abs() < 1e-15
+                            && r.allowed_pairs_ohm.contains(&pair)
+                    })
+            })
+    };
+    if !fits(&index) {
+        require(
+            fits(&manifest("phase_control/buck")?.0),
+            "inconsistent buck book",
+        )?;
+    }
     Ok(rails)
 }
 
@@ -167,8 +233,13 @@ fn header_design(b: &Cards, mpn: &str) -> V {
 }
 
 /// Rebuild the installed two-terminal drawings for the ordinary sheet renderer.
-pub(in crate::hdi) fn symbols(board: &Board) -> Res<Cards> {
-    let (index, _, digest) = manifest("buck")?;
+pub(in crate::hdi) fn symbols(board: &Board, directory: &str) -> Res<Cards> {
+    let embedded = match directory {
+        "buck" => false,
+        "phase_control/buck" => true,
+        _ => return Err("E_BUCK unknown symbol book".into()),
+    };
+    let (index, _, digest) = manifest(directory)?;
     let mut b = Cards::read("mcu_carrier", "MCUCarrierParts/1")?;
     b.parts.clear();
     let mut a = Assembly::default();
@@ -178,12 +249,21 @@ pub(in crate::hdi) fn symbols(board: &Board) -> Res<Cards> {
             continue;
         }
         let name = &p.mpn;
-        require(
-            index.common().any(|m| m == name)
-                || index.recommendations.iter().any(|r| r.inductor == *name),
-            "passive outside buck index",
-        )?;
+        let member = index.common().any(|m| m == name)
+            || index.recommendations.iter().any(|r| r.inductor == *name);
+        let reference = p.package.as_ref().and_then(|p| p.source["ref"].as_str());
+        if embedded && !member && !reference.is_some_and(|s| s.starts_with("power/devices/")) {
+            continue;
+        }
+        require(member, "passive outside buck index")?;
         let d = crate::catalog::load(name, false)?;
+        if embedded {
+            require(
+                reference
+                    .is_some_and(|s| s == format!("power/devices/{name}.json sha256={}", d.digest)),
+                "embedded power symbol identity",
+            )?;
+        }
         record["parts"][name] = d.raw.clone();
         record["sha256"][name] = json!(d.digest);
         power::import(&mut b, &record, name)?;
@@ -191,7 +271,11 @@ pub(in crate::hdi) fn symbols(board: &Board) -> Res<Cards> {
         require(!nets.contains(&""), "unbound buck passive")?;
         a.add(&b, &p.id, name, Assignment::ordered(&nets))?;
     }
-    assembly::lands::apply_imported("buck", &b, &mut a, &library()?, &record)?;
+    // The embedded supply uses the original catalog lands, not the
+    // independent supply's revision overlay. Sheet validation checks each pad.
+    if !embedded {
+        assembly::lands::apply_imported("buck", &b, &mut a, &library()?, &record)?;
+    }
     for p in &a.parts {
         let card = b.parts.get_mut(text(p, "mpn")?).ok_or("E_BUCK symbol")?;
         for (i, pad) in card.pads_um.iter_mut().enumerate() {
@@ -204,6 +288,28 @@ pub(in crate::hdi) fn symbols(board: &Board) -> Res<Cards> {
         }
     }
     Ok(b)
+}
+
+/// Both builders use the same synchronous cell with a high-frequency VIN bypass.
+pub(in crate::hdi) fn input_bypass(branch: &Value, cap: &Value) -> Res<(String, String, i32, i32)> {
+    let key = text(branch, "id")?;
+    let reg = crate::catalog::load(text(branch, "regulator")?, false)?;
+    let [limit] = reg.bypass.as_slice() else {
+        return Err("E_BUCK VIN bypass rule".into());
+    };
+    require(
+        limit.power == "VIN"
+            && limit.ground == "GND"
+            && limit.value == "100nF"
+            && cap["cap_f"].as_f64() == Some(1e-7),
+        "unresolved bypass value",
+    )?;
+    Ok((
+        format!("C{key}.1"),
+        format!("U{key}.3"),
+        limit.center,
+        limit.trace,
+    ))
 }
 
 struct Prepared {
@@ -266,24 +372,8 @@ fn prepare(spec: &Value, lib: &Value) -> Res<Prepared> {
         )?;
         let l = text(branch, "inductor")?;
         keepout[format!("L{key}")] = d["parts"][l]["route_keepout_um"].clone();
-        let reg = crate::catalog::load(text(branch, "regulator")?, false)?;
-        let [limit] = reg.bypass.as_slice() else {
-            return Err("E_BUCK VIN bypass rule".into());
-        };
         let cap = b.get(text(branch, "input_hf")?)?;
-        require(
-            limit.power == "VIN"
-                && limit.ground == "GND"
-                && limit.value == "100nF"
-                && cap.parameters["cap_f"].as_f64() == Some(1e-7),
-            "unresolved bypass value",
-        )?;
-        bypass.push((
-            format!("C{key}.1"),
-            format!("U{key}.3"),
-            limit.center,
-            limit.trace,
-        ));
+        bypass.push(input_bypass(branch, &cap.parameters)?);
     }
     let lands = assembly::lands::apply_imported("buck", &b, &mut a, lib, &d)?;
     let connector = header_design(&b, &connector)?;
@@ -637,6 +727,113 @@ mod tests {
     use super::*;
     fn example() -> Value {
         serde_json::from_str(include_str!("../../../examples/acceptance/buck38.json")).unwrap()
+    }
+
+    // Exercise both installed catalogs without placement, routing or board fixtures.
+    fn cells(directory: &str) -> Vec<Part> {
+        let index = manifest(directory).unwrap().0;
+        let outputs: Vec<_> = index
+            .recommendations
+            .iter()
+            .map(|r| Output {
+                voltage_v: r.v,
+                rated_a: 0.2,
+            })
+            .collect();
+        let d =
+            electrical_with_book(directory, [16., 18.], [0., 45.], 30., 0.03, &outputs).unwrap();
+        let mut b = Cards::read("mcu_carrier", "MCUCarrierParts/1").unwrap();
+        b.parts.clear();
+        for name in d["parts"].as_object().unwrap().keys() {
+            if name != &index.headers.power {
+                power::import(&mut b, &d, name).unwrap();
+            }
+        }
+        let mut a = Assembly::default();
+        for (i, row) in d["branches"].as_array().unwrap().iter().enumerate() {
+            power::branch(&mut a, &b, row, "SUPPLY", "RETURN", &format!("RAIL{i}")).unwrap();
+        }
+        a.parts
+            .into_iter()
+            .map(|mut p| {
+                p["at"] = json!(Pt(0, 0)); // Part requires a point even for a netlist-only check.
+                parse(&p).unwrap()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn signed_books_use_physical_cells_and_report_only_exposed_outputs() {
+        for directory in ["buck", "phase_control/buck"] {
+            let mut parts = cells(directory);
+            parts.reverse();
+            for (i, p) in parts.iter_mut().enumerate() {
+                p.id = format!("CELL{i}");
+            }
+            let check = |posts| filtered_outputs(&parts, "RETURN", true, &posts);
+            assert!(check(Set::from(["SUPPLY"])).unwrap().is_empty());
+            assert_eq!(
+                check(Set::from(["RAIL1"])).unwrap(),
+                Set::from(["RAIL1".to_owned()])
+            );
+            assert!(check(Set::from(["SWA"])).is_err());
+        }
+    }
+
+    #[test]
+    fn genuine_but_wrong_passive_is_a_topology_error() {
+        for directory in ["buck", "phase_control/buck"] {
+            let original = cells(directory);
+            for (to, from) in [("LA", "RA"), ("RA", "LA"), ("TA", "LA")] {
+                let mut parts = original.clone();
+                let substitute = original.iter().find(|p| p.id == from).unwrap();
+                let pos = parts.iter_mut().find(|p| p.id == to).unwrap();
+                pos.mpn.clone_from(&substitute.mpn);
+                pos.package
+                    .as_mut()
+                    .unwrap()
+                    .source
+                    .clone_from(&substitute.package.as_ref().unwrap().source);
+                assert_eq!(
+                    filtered_outputs(&parts, "RETURN", true, &Set::new()).unwrap_err(),
+                    "E_HDI buck component on wrong edge"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn signed_books_reject_mixed_cells_and_rewired_feedback() {
+        let embedded = cells("phase_control/buck");
+        let check = |parts: &[Part]| filtered_outputs(parts, "RETURN", true, &Set::new());
+        let mut mixed = cells("buck");
+        mixed.retain(|p| p.id.ends_with('A'));
+        mixed.extend(embedded.iter().filter(|p| p.id.ends_with('B')).cloned());
+        assert!(
+            check(&mixed)
+                .unwrap_err()
+                .contains("inconsistent buck book")
+        );
+        let find = |id: &str| embedded.iter().position(|p| p.id == id).unwrap();
+        for (a, b) in [("LA", "LB"), ("RA", "RB"), ("TA", "TB")] {
+            // Move an intact, hash-matching part to the other cell.
+            let mut wrong = embedded.clone();
+            wrong[find(a)].bind = embedded[find(b)].bind.clone();
+            wrong[find(b)].bind = embedded[find(a)].bind.clone();
+            assert!(check(&wrong).is_err());
+        }
+        let mut bad = embedded.clone();
+        bad[find("TA")].bind.insert("1".into(), "RAIL1".into());
+        assert!(check(&bad).unwrap_err().contains("output feedback"));
+        let mut bad = embedded.clone();
+        bad[find("LB")].bind.insert("1".into(), "SWA".into());
+        assert!(check(&bad).is_err());
+        let mut bad = embedded.clone();
+        bad[find("RB")].package.as_mut().unwrap().source["ref"] = json!("power/devices/stale");
+        assert!(check(&bad).unwrap_err().contains("source identity"));
+        let mut bad = embedded.clone();
+        bad[find("TA")].package.as_mut().unwrap().source = json!({});
+        assert!(check(&bad).is_err());
     }
     #[test]
     fn derives_two_synchronous_branches_and_independent_drawings() {

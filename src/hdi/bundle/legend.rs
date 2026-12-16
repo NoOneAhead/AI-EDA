@@ -107,7 +107,7 @@ pub(super) fn legend(b: &Board, files: &mut Files, mating: &Value) -> Res<()> {
             let idx = &pin.id[key.len()..];
             let mark = if ka {
                 polarity(&pin.name).ok_or("invalid assembly polarity")?
-            } else if idx == "1" {
+            } else if idx == "1" || (pkg.kind == "BGA" && idx == "A1") {
                 "1"
             } else {
                 ""

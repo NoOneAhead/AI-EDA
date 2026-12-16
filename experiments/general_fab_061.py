@@ -6,6 +6,7 @@ external service, procurement, physical measurement or certification.
 
 from copy import deepcopy
 from pathlib import Path
+from math import ceil
 import argparse
 from xml.etree.ElementTree import ParseError
 
@@ -35,13 +36,14 @@ def decode_legend(d, p, raw, record):
         if header:
             headers[ref] = {}
         for i, pin in enumerate(a["pins"], 1):
-            name = ref + "." + str(i)
+            label, first = drawing.pin_label(part, i)
+            name = ref + "." + label
             net = lo[name]
             net = "" if net.startswith("!") else net
             check(
                 pin["id"] == name
                 and pin["net"] == net
-                and pin["mark"] == ("1" if i == 1 else "")
+                and pin["mark"] == ("1" if label == first else "")
                 and pin["at"] == list(p["pads"][name][1]),
                 "E_LEGEND_PIN",
                 name,
@@ -66,6 +68,24 @@ def decode_legend(d, p, raw, record):
     ground = d["board"]["ground"]
     jumpers = []
     for name, row in headers.items():
+        sensor = p.get("lead_specs", {}).get(name, {}).get("output_sensor")
+        if sensor:
+            # A multiphase output is a high-current port, not a low-speed
+            # header or shunt. Each phase exits a separate installed sensor.
+            ends = {f"{r['id']}.{pin}" for r in declared.values() if r["mpn"] == sensor
+                    for pin, fn, *_ in r["package"]["sites"] if fn == "IN-"}
+            paths = d["board"]["rules"]["power"]["paths"]
+            nets = {k["net"] for k in row.values()}
+            check(ground not in nets and len(nets) == len(row) == len(ends) == 3,
+                  "E_PHASE_OUTPUT", name)
+            for pin, endpoint in row.items():
+                net = endpoint["net"]
+                peers = set(d["schematic"]["nets"][net]) - {pin}
+                check(len(peers) == 1 and peers <= ends and any(
+                    z["net"] == net and set(z["terminals"]) == peers | {pin}
+                    for z in paths), "E_PHASE_OUTPUT", pin)
+                ends -= peers
+            continue
         if ground not in {k["net"] for k in row.values()}:
             check(
                 len(row) == 2 and d["schematic"].get("accessory_count", 0) > 0,
@@ -88,22 +108,37 @@ def assembly(d, p, folder):
     if p.get("leads"):
         from mcu_header_fit_053 import screen
 
-        # Only the verified TSW family currently supplies lead-bearing records.
         groups = {}
         for ref, sites in p["headers"].items():
             if not set(sites).intersection(p["leads"].values()):
                 continue
             part = next(t for t in d["board"]["parts"] if t["id"] == ref)
-            check(part["package"]["kind"].startswith("TSW")
+            drawing_data = p.get("lead_specs", {}).get(ref)
+            check((drawing_data or part["package"]["kind"].startswith("TSW"))
                   and all(p["leads"].get(at) == name for name, at in sites.items()),
                   "E_SCOPE_HEADER_FIT", ref)
             bore, = {v["pth_um"][1] for v in part["package"]["lands"].values()}
-            groups[ref] = screen(sites, bore, 76, 50, 640)
+            side = drawing_data["pin_section_um"][0] if drawing_data else 640
+            groups[ref] = screen(sites, bore, 76, 50, side)
             check(groups[ref]["nominal_shift_um"] is not None, "E_LEAD_FIT", ref)
+            if drawing_data:
+                worst = bore - 76 - side * 2**0.5
+                groups[ref].update(side_um=side, nominal_bore_um=bore,
+                                   nominal_diametral_margin_um=bore-side*2**0.5,
+                                   single_lead_stress_diametral_margin_um=worst,
+                                   pair_only_bound=groups[ref]["rigid_fit_bound"])
+                if worst < 0:
+                    groups[ref]["rigid_fit_bound"] = "COUNTEREXAMPLE"
         test["lead_fit"] = dict(
             headers=groups, guaranteed=False,
             scope="640 um reference square at exact pitch, rigid translation. Independent axis +/-50 and finished bore -76 um are sensitivity only. SMT before separate lead assembly.",
         )
+        if p.get("lead_specs"):
+            test["lead_fit"]["scope"] = (
+                "Reference square pins, nominal holes and drawing pitches. Bore -76 um and "
+                "independent 50 um axis shifts are sensitivity only. Screw and wire clearance, "
+                "lead tolerances, fit and separate solder process remain unqualified."
+            )
     return grade(
         failures=p["conflicts"],
         **test,
@@ -113,7 +148,7 @@ def assembly(d, p, folder):
     )
 
 
-def cam(d, files, src, root, geom=None):
+def cam(d, files, src, root, geom=None, *, package=None):
     b = d["board"]
     lib = rb.reference(Path(root) / "library/hdi/parts23.json")
     # Recompute the two tightened shop minima from the signed stock,
@@ -131,8 +166,17 @@ def cam(d, files, src, root, geom=None):
         )
     leads = {pt: (name, geom["holes"][pt][0])
              for pt, name in (geom or {}).get("leads", {}).items()}
-    spec = rb.stack(files, b, lib, leads=leads)
-    holes, drill = rb.holes(files, spec, b, leads=leads)
+    common = window.public_common(package)
+    minimums = tuple(ceil(t * 1000) for t in common["minimum_trace_gap_mm"])
+    process = "ML23"
+    if len(b["copper"]) == 6 and b["process"] == "ML":
+        process = "ML"
+        lib = rb.reference(Path(root) / "library/hdi/index.json")["entries"]
+    spec = rb.stack(files, b, lib, leads=leads, minimums=minimums, process=process)
+    holes, drill = rb.holes(
+        files, spec, b, leads=leads,
+        minimum_finished_um=ceil(common["min_finished_via_mm"] * 1000),
+    )
     fields = {"file", "hole", "operation", "annulus_um", "depth_um"}
     if leads:
         fields.add("finish")
@@ -181,7 +225,7 @@ def controls(
         mutation(name, why, lambda: fn(altered), bad)
 
     def fabrication(item):
-        return cam(d, item, src, root, g)
+        return cam(d, item, src, root, g, package=folder)
 
     def inventory(item):
         return rb.inventory(item, d["board"], d["schematic"])
@@ -241,6 +285,12 @@ def controls(
         key = name + "1.gbr"
         value = re.sub(rb"(?m)^X[0-9]+Y[0-9]+D03\*\r?\n", b"", files[key], count=1)
         file_case(name, key, value, "E_" + name.upper(), mask)
+        if metrics.get("ball_geometry"):
+            terminal = next(k for k, cmd in p["shaped"].items() if cmd[1] == "round")
+            aperture = p["masks"][terminal] if name == "Mask" else p["stencil"][terminal][0]
+            dim = f"{aperture[2]/1000:.3f}".encode()
+            value = files[key].replace(b"C," + dim + b"*%", b"R," + dim + b"X" + dim + b"*%", 1)
+            file_case("rectangular_ball_" + name, key, value, "E_" + name.upper(), mask)
 
     def jig(x):
         return window.fixtures(x, g, p, masks, paste, spec)
@@ -276,7 +326,8 @@ def controls(
         and (
             Path(root)
             / "library/laminate"
-            / ("two_layer.json" if len(d["board"]["copper"]) == 2 else "choices.json")
+            / {2: "two_layer.json", 8: "eight_layer.json"}.get(
+                len(d["board"]["copper"]), "choices.json")
         ).is_file()
     ):
         stale = {k: deepcopy(src[k]) for k in ("laminate", "stock_provenance")}
@@ -295,9 +346,19 @@ def controls(
             lambda: window.declaration(d, stale, root),
             bad,
         )
+        if len(d["board"]["copper"]) == 8:
+            forged = dict(src, drill_design=dict(src["drill_design"], considered=[]))
+            mutation("omitted_drill_trials", "E_DRILL_DESIGN",
+                     lambda: window.declaration(d, forged, root), bad)
     if legend_verified:
         raw = (folder / "assembly.svg").read_bytes()
         idx = document(folder / "assembly.json")
+        if metrics.get("ball_geometry"):
+            trial = deepcopy(idx)
+            a1 = next(pin for row in trial["parts"] for pin in row["pins"]
+                      if pin["id"].endswith(".A1"))
+            a1["mark"] = ""
+            mutation("lost_A1", "E_LEGEND_PIN", lambda: decode_legend(d, p, raw, trial), bad)
         mutation(
             "overprint",
             "E_DRAW_EXTRA",
@@ -365,7 +426,7 @@ def inspect(d, files, src, identity, folder, mutate, root, require_pressure=Fals
     )
     checks.update({k: grade(gaps=["CAM_NOT_VALIDATED"]) for k in ["M09", "M10", "M11"]})
     try:
-        spec, drill = cam(d, files, src, root, ge)
+        spec, drill = cam(d, files, src, root, ge, package=folder)
         p = window.package_data(d, ge, root, src)
         masks, paste, limits = window.mask_data(d, files, p)
         metrics = window.measure(d, p, ge, masks)
@@ -410,9 +471,15 @@ def inspect(d, files, src, identity, folder, mutate, root, require_pressure=Fals
         answer["geometry_drc"] = _unverified(error)
     try:
         report = window.margins(
-            d, src, dict(**metrics, **limits), facts, masks, paste, root
+            d, src, dict(**metrics, **limits), facts, masks, paste, root, package=folder
         )
-        if ge.get("leads"):
+        if p.get("lead_specs"):
+            report["lead_annulus"] = dict(count=len(ge["leads"]), fit_verified=False,
+                scope="Nominal tool ring minus policy. Tool +75 um, axis shifts 50 um and edge loss 15 um are pressure only.",
+                by_terminal={pin: dict(nominal_margin_um=(v["land"]-v["tool"])/2-spec["policy"]["ring"],
+                    pressure_margin_um=(v["land"]-v["tool"]-75)/2-spec["policy"]["ring"]-15-50*2**0.5)
+                    for at, pin in ge["leads"].items() for v, _ in [ge["holes"][at]]})
+        elif ge.get("leads"):
             report["lead_annulus"] = dict(count=len(ge["leads"]),
                 margin_um=src["header_design"]["annulus"]["margin_um"],
                 fit_verified=False)
@@ -478,9 +545,7 @@ def audit(pkg, mutate=True, root=".", require_pressure=False):
     check(rb.sha(files["manifest.json"]) == identity["manifest_sha256"], "E_MANIFEST")
     request = document(folder / "request.json")
     brief = request.get("brief", request)
-    common = request.get("common", receipt["execution"].get("common"))
-    if common is not None:
-        check(common == window.public_common(), "E_COMMON")
+    window.public_common(folder)
     if "layers" in brief:
         check(
             brief["layers"] == len(d["board"]["copper"])

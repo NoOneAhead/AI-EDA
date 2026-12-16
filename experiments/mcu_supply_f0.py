@@ -1114,7 +1114,7 @@ def positive_transfer(d, pairs, rows, cases, pitch, refine):
     )
 
 
-def audit(d, answer, *, transfer_hook=None):
+def audit(d, answer, *, transfer_hook=None, factors=None):
     if d["mux"]["mpn"] == "STM32F103C8T6":
         return (
             legacy.audit(d, answer)
@@ -1177,7 +1177,7 @@ def audit(d, answer, *, transfer_hook=None):
         "copper temperature or board",
     )
     p = d["supply_audit"]
-    pairs, rows, residual = legacy.transfer(answer, p["domains"])
+    pairs, rows, residual = legacy.transfer(answer, p["domains"], factors=factors)
     if transfer_hook is not None:
         transfer_hook(pairs, rows, residual)
     result.update(

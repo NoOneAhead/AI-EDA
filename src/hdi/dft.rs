@@ -56,6 +56,8 @@ struct Request {
     budget: Option<usize>,
     #[serde(default)]
     search_reserve_um: Option<i32>,
+    #[serde(default)]
+    allow_bend: bool,
 }
 
 #[derive(Clone, Serialize, PartialEq)]
@@ -314,6 +316,38 @@ fn certify(b: &Board, r: &[Run], q: &Value) -> V {
     Ok(json!({"ok":open.is_empty() && (link.is_null()||link["ok"]==true),"open":open,"link":link}))
 }
 
+const ACCESS_STEP: usize = 250;
+const MAX_BEND_LENGTH: i32 = 8000;
+
+// Each pair gives relative displacement to the corner and to the contact.
+// A zero corner preserves the original straight ordering, including zero length.
+fn offsets(bent: bool) -> Vec<(Pt, Pt)> {
+    let origin = Pt(0, 0);
+    if !bent {
+        let mut rays = vec![(origin, origin)];
+        for d in (250..=6000).step_by(ACCESS_STEP) {
+            for end in [Pt(-d, 0), Pt(0, -d), Pt(0, d), Pt(d, 0)] {
+                rays.push((origin, end));
+            }
+        }
+        return rays;
+    }
+    // Both legs must be positive. Enumerate by total added length, with
+    // deterministic tie breaks and both orders of the orthogonal legs.
+    let mut paths = Vec::new();
+    for total in (500..=MAX_BEND_LENGTH).step_by(ACCESS_STEP) {
+        for first in (250..total).step_by(ACCESS_STEP) {
+            for u in [-first, first] {
+                for v in [first - total, total - first] {
+                    paths.push((Pt(u, 0), Pt(u, v)));
+                    paths.push((Pt(0, u), Pt(v, u)));
+                }
+            }
+        }
+    }
+    paths
+}
+
 struct Search<'a> {
     library: &'a Value,
     query: &'a Value,
@@ -334,6 +368,7 @@ impl Search<'_> {
         runs: &[Run],
         k: &str,
         points: &[Point],
+        paths: &[(Pt, Pt)],
     ) -> Res<Option<(Board, Vec<Run>)>> {
         let f = self.f;
         let idx = runs
@@ -361,11 +396,8 @@ impl Search<'_> {
         let seeds = anchors(b, r, f);
         // The DC rail extractor requires Manhattan conductors. Preserve this
         // invariant when adding copper so its electrothermal audit can be rerun.
-        let mut rays = vec![Pt(0, 0)];
-        for step in (250..=6000).step_by(250) {
-            rays.extend([Pt(-step, 0), Pt(0, -step), Pt(0, step), Pt(step, 0)]);
-        }
-        for d in rays {
+        let width = b.width(k);
+        for &(turn, d) in paths {
             for &(l, a) in &seeds {
                 if self.checks >= self.budget || self.rejected >= 128 {
                     self.blocked.insert(k.into(), "budget".into());
@@ -373,10 +405,14 @@ impl Search<'_> {
                 }
                 self.checks += 1;
                 let p = a.plus(d);
-                if !f.fits(b, p, l, points, None)
+                let corner = a.plus(turn);
+                let bent = corner != a;
+                let trace = if bent { width } else { b.d.line };
+                if (bent && !world.clear(k, Shape::stroke(a, corner, trace), l))
+                    || !f.fits(b, p, l, points, None)
                     || !via_clear(f, b, runs, p, l)
                     || !world.terminal(k, p, l)
-                    || (p != a && !world.clear(k, Shape::stroke(a, p, b.d.line), l))
+                    || (p != corner && !world.clear(k, Shape::stroke(corner, p, trace), l))
                 {
                     continue;
                 }
@@ -391,8 +427,11 @@ impl Search<'_> {
                 let mut candidate = runs.to_vec();
                 let run = &mut candidate[idx];
                 run.probe = Some((p, l));
-                if p != a {
-                    run.lines.push((a, p, l));
+                if bent {
+                    run.lines.push((a, corner, l));
+                }
+                if p != corner {
+                    run.lines.push((corner, p, l));
                 }
                 let added = run.length() - r.length();
                 let cold = Board::compile(deck, self.library)?;
@@ -400,8 +439,12 @@ impl Search<'_> {
                     self.rejected += 1;
                     continue;
                 }
-                self.additions
-                    .push(json!({"net":k,"from":a,"at":p,"layer":l,"added_um":added}));
+                let mut edit = json!({"net":k,"from":a,"at":p,"layer":l,"added_um":added});
+                if bent {
+                    edit["bend"] = json!(corner);
+                    self.blocked.remove(k);
+                }
+                self.additions.push(edit);
                 return Ok(Some((cold, candidate)));
             }
         }
@@ -430,6 +473,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         link,
         budget,
         search_reserve_um,
+        allow_bend,
     } = parse(q)?;
     let budget = budget.unwrap_or(120000);
     require(
@@ -480,12 +524,27 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         additions: vec![],
         blocked: Map::new(),
     };
+    let mut straight_checks = 0;
     if repair && start["ok"] == true {
-        for net in &before {
-            if let Some((new_board, new_runs)) = search.attempt(&b, &r, net, &points)? {
-                b = new_board;
-                r = new_runs;
-                points = audit(&b, &r, &fixture, &wanted);
+        // Give every net its original straight pass first. A bend can spend
+        // only the remaining global checks and cold rejection allowance.
+        for bent in [false, true] {
+            if bent && (!allow_bend || !search.blocked.values().any(|v| v == "search_exhausted")) {
+                break;
+            }
+            let paths = offsets(bent);
+            for net in &before {
+                if bent && search.blocked.get(net).map(String::as_str) != Some("search_exhausted") {
+                    continue;
+                }
+                if let Some((new_board, new_runs)) = search.attempt(&b, &r, net, &points, &paths)? {
+                    b = new_board;
+                    r = new_runs;
+                    points = audit(&b, &r, &fixture, &wanted);
+                }
+            }
+            if !bent {
+                straight_checks = search.checks;
             }
         }
     }
@@ -520,6 +579,10 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         "base_key":original,"key":b.key,"nets":wanted,"before_missing":before,"missing":left,"open":end["open"],
         "fixture":fixture,"search_reserve_um":reserve,"contacts":points,"added":search.additions,"blocked":search.blocked,
         "checks":search.checks,"cold_rejections":search.rejected,"budget":budget,"cam":ok&&out.is_some()});
+    if allow_bend {
+        result["bend_search"] = json!({"max_length_um":MAX_BEND_LENGTH,
+            "step_um":ACCESS_STEP,"checks":search.checks - straight_checks});
+    }
     if let Some(pressure) = fixture.drill_pressure {
         result["drill_rejections"] = json!(search.drill_rejections);
         result["drill_pressure_audit"] = pressure.report(&fixture, &b, &r, &points, &wanted);
@@ -558,6 +621,167 @@ mod tests {
         json!({"op":"power_access","detail":true,"board":{"parts":parts,"line":150,"gap":150,
             "grid":100,"size":[20000,16000],"copper":[35,35,35,35],"dielectric":[180,1100,180],
             "planes":{},"process":"ML23","ground":"RETURN"},"routes":wires})
+    }
+
+    // A short rail in a cross-shaped fixture shadow. Its reference rail
+    // still has a straight contact, which must be retained in the second pass.
+    fn corner_case() -> Value {
+        let mut q = coupon();
+        q["repair"] = json!(true);
+        q["board"]["parts"][1]["at"] = json!([6000, 4000]);
+        q["routes"][0]["lines"][0][1] = json!([6000, 4000]);
+        q["fixture"] = json!({"face":"top","no_access":[
+             [1,[5000,7000],[7000,12000]],[1,[10500,4000],[18000,1000]]]});
+        q
+    }
+
+    #[test]
+    fn bend_follows_straight_pass_and_replays_without_edits() {
+        let mut q = corner_case();
+        let original = run(&q, None).unwrap();
+        assert_eq!(original["blocked"]["ALPHA"], "search_exhausted");
+        assert_eq!(original["missing"], json!(["ALPHA"]));
+        q["allow_bend"] = json!(false);
+        assert_eq!(run(&q, None).unwrap(), original);
+        q["allow_bend"] = json!(true);
+        let fixed = run(&q, None).unwrap();
+        assert_eq!(fixed["ok"], true);
+        assert_eq!(fixed["blocked"], json!({}));
+        assert_eq!(fixed["routes"][1], original["routes"][1]);
+        assert_eq!(fixed["added"][0], original["added"][0]);
+        assert_eq!(
+            fixed["checks"].as_u64().unwrap(),
+            original["checks"].as_u64().unwrap() + fixed["bend_search"]["checks"].as_u64().unwrap()
+        );
+        let a = &fixed["added"][1];
+        let from: Pt = parse(&a["from"]).unwrap();
+        let turn: Pt = parse(&a["bend"]).unwrap();
+        let end: Pt = parse(&a["at"]).unwrap();
+        assert_ne!(turn, from);
+        assert_ne!(turn, end);
+        assert_ne!(from.0, end.0);
+        assert_ne!(from.1, end.1);
+        assert!(turn == Pt(from.0, end.1) || turn == Pt(end.0, from.1));
+        assert_eq!(
+            a["added_um"],
+            json!(from.0.abs_diff(end.0) + from.1.abs_diff(end.1))
+        );
+        assert_eq!(fixed["routes"][0]["lines"][1], json!([from, turn, 1]));
+        assert_eq!(fixed["routes"][0]["lines"][2], json!([turn, end, 1]));
+        q["board"] = fixed["board"].clone();
+        q["routes"] = fixed["routes"].clone();
+        let again = run(&q, None).unwrap();
+        assert_eq!(again["checks"], 0);
+        assert_eq!(again["added"], json!([]));
+        assert_eq!(again["contacts"], fixed["contacts"]);
+        assert_eq!(again["key"], fixed["key"]);
+    }
+
+    #[test]
+    fn bend_rejects_exhaustion_lock_and_blocked_access() {
+        let mut q = corner_case();
+        let direct = run(&q, None).unwrap();
+        q["budget"] = direct["checks"].clone();
+        q["allow_bend"] = json!(true);
+        let stopped = run(&q, None).unwrap();
+        assert_eq!(stopped["blocked"]["ALPHA"], "budget");
+        assert_eq!(stopped["bend_search"]["checks"], 0);
+        assert_eq!(stopped["routes"], direct["routes"]);
+        q["budget"] = json!(120000);
+        q["board"]["locked"] = json!(["ALPHA"]);
+        let locked = run(&q, None).unwrap();
+        assert_eq!(locked["blocked"]["ALPHA"], "locked_or_matched");
+        assert_eq!(locked["routes"][0], direct["routes"][0]);
+        q["board"]["locked"] = json!([]);
+        q["fixture"]["no_access"] = json!([[1, [10000, 8000], [20000, 16000]]]);
+        let closed = run(&q, None).unwrap();
+        assert_eq!(closed["ok"], false);
+        assert_eq!(closed["added"], json!([]));
+        assert!(closed["checks"].as_u64().unwrap() <= 120000);
+    }
+
+    #[test]
+    fn bend_honors_explicit_hole_pressure() {
+        let mut q = corner_case();
+        q["allow_bend"] = json!(true);
+        let initial = run(&q, None).unwrap();
+        let at: Pt = parse(&initial["routes"][0]["probe"][0]).unwrap();
+        q["board"]["npth"] = json!([[at.plus(Pt(1125, 0)), 500]]);
+        let nominal = run(&q, None).unwrap();
+        assert_eq!(nominal["routes"][0]["probe"][0], json!(at));
+        q["fixture"]["drill_pressure"] = json!({"xy_each_um":50,"tool_plus_um":75});
+        let checked = run(&q, None).unwrap();
+        assert!(checked["drill_rejections"].as_u64().unwrap() > 0);
+        assert_ne!(checked["routes"][0]["probe"][0], json!(at));
+        assert_eq!(checked["ok"], true);
+        assert_eq!(checked["drill_pressure_audit"]["worst"]["clear"], true);
+    }
+
+    #[test]
+    fn batched_rails_rebuild_loads_reject_bad_polarity_and_match_cold() {
+        let q = coupon();
+        let b = Board::compile(parse(&q["board"]).unwrap(), &library().unwrap()).unwrap();
+        let runs: Vec<Run> = parse(&q["routes"]).unwrap();
+        assert!(b.verify(&runs).unwrap().is_empty());
+        let mut batch = physics::rail::case_auditor(&b, &runs);
+        let low = json!({"basis":"DC coupon","pitch_um":1000,"ambient_c":20.,
+            "h_w_m2k":12.,"loads":[{"source":["ALPHA3000.1","RETURN3000.1"],
+            "sink":["ALPHA17000.1","RETURN17000.1"],"voltage_v":5.,"amps":0.02}],
+            "watts":{},"max_rise_c":30.,"max_drop_fraction":0.03});
+        let mut high = low.clone();
+        high["loads"][0]["amps"] = json!(0.125);
+        high["ambient_c"] = json!(40.);
+        high["h_w_m2k"] = json!(7.);
+        let mut fine = high.clone();
+        fine["pitch_um"] = json!(500);
+        fine["plane_refinement"] = json!(2);
+        let mut wrong = low.clone();
+        wrong["loads"][0]["sink"] = json!(["RETURN17000.1", "ALPHA17000.1"]);
+        let mut limit = high.clone();
+        limit["max_drop_fraction"] = json!(1e-8);
+        let mut loss = Vec::new();
+        for c in [&low, &high, &wrong, &low, &fine, &limit, &high, &low] {
+            let reference = physics::rail::audit(&b, &runs, &json!({"conditions":c}));
+            let replay = batch(c);
+            assert_eq!(reference, replay);
+            if *c == wrong {
+                assert!(replay.unwrap_err().contains("polarity"));
+            } else {
+                let v = replay.unwrap();
+                assert_eq!(v["ok"], *c != limit);
+                assert_eq!(v["converged"], true);
+                loss.push(v["copper_w"].as_f64().unwrap());
+            }
+        }
+        assert!(loss[1] > loss[0] && loss[0] == loss[2]);
+        let mut changed = high.clone();
+        changed["watts"] = json!({"ALPHA3000.1":0.002});
+        changed["ambient_c"] = json!(15.);
+        let mut slices = changed.clone();
+        slices["heat_model"] = json!("slices");
+        let mut invalid = slices.clone();
+        invalid["watts"] = json!({"NO_SUCH_PORT.1":0.01});
+        let mut no_convergence = high.clone();
+        no_convergence["max_iterations"] = json!(1);
+        for c in [
+            &high,
+            &changed,
+            &slices,
+            &slices,
+            &invalid,
+            &slices,
+            &no_convergence,
+            &high,
+        ] {
+            let rechecked = batch(c);
+            let cold = physics::rail::audit(&b, &runs, &json!({"conditions":c}));
+            assert_eq!(rechecked, cold);
+            if c == &invalid {
+                assert!(cold.unwrap_err().contains("E_PORT"));
+            } else {
+                assert_eq!(cold.unwrap()["converged"], c != &no_convergence);
+            }
+        }
     }
 
     #[test]

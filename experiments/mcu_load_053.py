@@ -241,11 +241,11 @@ def extremes(banks, gain, up):
     return lo, hi
 
 
-def envelope(d, answer):
+def envelope(d, answer, *, factors=None):
     p = d["supply_audit"]
     regs, src = wiring(d)
     extra = [dict(source=src, feed=[r + ".3"], returns=[r + ".2"]) for r in regs]
-    pairs, rows, res = legacy.transfer(answer, p["domains"] + extra)
+    pairs, rows, res = legacy.transfer(answer, p["domains"] + extra, factors=factors)
     index = {pair: i for i, pair in enumerate(pairs)}
     result = {}
     for reg in regs:

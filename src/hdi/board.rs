@@ -1,6 +1,7 @@
 use super::*;
 mod banks;
 mod composite;
+pub(in crate::hdi) mod stencil;
 pub(super) mod two_layer;
 #[derive(Clone, Serialize, Deserialize, Debug)]
 #[serde(deny_unknown_fields)]

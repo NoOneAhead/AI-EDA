@@ -21,7 +21,7 @@ import shapely as sh
 
 def stack_info(copper):
     n = len(copper)
-    check(n in (2, 4), "E_STACK")
+    check(n in (2, 4, 6, 8), "E_STACK")
     drill = f"PTH_L1-L{n}.drl"
     required = (
         {
@@ -138,11 +138,11 @@ def inventory(files, b, q):
     return order
 
 
-def stack(files, board, lib, *, leads=None):
+def stack(files, board, lib, *, leads=None, minimums=(150, 150), process="ML23"):
     n, _, _ = stack_info(board["copper"])
     spec = read(files["process.json"])
     check(
-        spec["process"] == board["process"] == "ML23" and spec["policy"] == lib["ML23"],
+        spec["process"] == board["process"] == process and spec["policy"] == lib[process],
         "E_POLICY",
     )
     check(
@@ -150,7 +150,7 @@ def stack(files, board, lib, *, leads=None):
         and spec["policy"]["evidence"]["qualified"] is False,
         "E_REVIEW",
     )
-    start = ("inner layers / lamination / mechanical / plating" if n == 4
+    start = ("inner layers / lamination / mechanical / plating" if n > 2
              else "double-sided core / mechanical / plating / etch")
     mask = "mask per drill_table" if leads else "tent"
     check(spec["sequence"] == f"{start} / {mask} / ENIG"
@@ -176,9 +176,11 @@ def stack(files, board, lib, *, leads=None):
     )
     check(set(spec["fixture"]) == set(board["probes"]), "E_PROBES")
     policy = spec["policy"]
-    for key in ("line", "gap"):
+    check(len(minimums) == 2 and all(type(x) is int and x > 0 for x in minimums),
+          "E_MINIMUMS")
+    for key, minimum in zip(("line", "gap"), minimums):
         check(
-            board[key] >= max(150, policy["min_" + key] + 2 * policy["etch"]),
+            board[key] >= max(minimum, policy["min_" + key] + 2 * policy["etch"]),
             "E_WIDTH",
             key,
         )
@@ -222,7 +224,7 @@ def _file_role(files, name, text, parsed):
     attrs.extend(getattr(parsed, "file_attrs", {}).items())
     if not attrs:
         return
-    n = 4 if "L4.gbr" in files or "PTH_L1-L4.drl" in files else 2
+    n = next((i for i in (8, 6, 4) if f"L{i}.gbr" in files or f"PTH_L1-L{i}.drl" in files), 2)
     roles = {
         f"PTH_L1-L{n}.drl": ("Plated", "1", str(n), "PTH"),
         "Outline.gbr": ("Profile", "NP"),
@@ -406,7 +408,8 @@ def outline(files, b):
     return sh.box(0, 0, w, h)
 
 
-def holes(files, spec, b, *, leads=None):
+def holes(files, spec, b, *, leads=None, minimum_finished_um=250):
+    check(type(minimum_finished_um) is int and minimum_finished_um > 0, "E_MINIMUMS")
     p = spec["policy"]
     depth = sum(spec["copper_um"] + spec["dielectric_um"])
     actual = {}
@@ -439,7 +442,7 @@ def holes(files, spec, b, *, leads=None):
             v["finished"] == tool - 2 * plate
             and 12 <= plate <= 80
             and tool >= p["min_tool"]
-            and v["finished"] >= max(250, b["min_finished_um"]),
+            and v["finished"] >= max(minimum_finished_um, b["min_finished_um"]),
             "E_PLATE",
             at,
         )
@@ -548,8 +551,14 @@ def model(logic, b, positions, books, legacy):
         bodies[ref] = (layer, rect(center, u, v))
         if part["body_basis"] != "maximum" or part["height_basis"] != "maximum":
             unknown.append(ref)
+        balls = part["package"] == "BGA"
+        if balls:
+            check(len(part["pins"]) == len(part["pads_um"]) == len(set(part["pins"]))
+                  and all(isinstance(k, str) and k for k in part["pins"]), "E_BALL_NAMES", ref)
         for number, (x, y, w, h) in enumerate(part["pads_um"], 1):
-            terminal = f"{ref}.{number}"
+            pin = part["pins"][number - 1] if balls else str(number)
+            terminal = f"{ref}.{pin}"
+            check(terminal in nets, "E_PIN_SET", terminal)
             at, width, height = pose(site, x, y, w, h)
             net = nets[terminal]
             role = part["roles"][number - 1]
@@ -563,7 +572,7 @@ def model(logic, b, positions, books, legacy):
             stencil = [(at, width, height)]
             if mpn in legacy:
                 pkg = legacy[mpn]
-                s = next(a for a in pkg["sites"] if a[0] == str(number))
+                s = next(a for a in pkg["sites"] if a[0] == pin)
                 land = pkg["lands"][s[-1]]
                 check(s[3] + land["size"] == [x, y, w, h], "E_LEGACY", terminal)
                 mask = (land["mask"][0] - w) // 2
@@ -959,6 +968,8 @@ def test_access(spec, pads, bodies, vias, edge, b, rails, headers, jig):
 
 def inspect(files, design, lib, books):
     b, q = parameters(design)
+    # Standalone inspection still uses the legacy rectangular-pad parser.
+    check(len(b["copper"]) in (2, 4), "E_STACK")
     order = inventory(files, b, q)
     spec = stack(files, b, lib)
     edge = outline(files, b)

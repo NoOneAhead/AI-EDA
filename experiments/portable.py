@@ -64,6 +64,18 @@ def smoke_peers(folder, run, project, generation):
         assert inventory(dest)==index["entries"]
 
 
+def parallel_replay():
+    if os.getenv("AIEDA_SPLIT_RELEASE") != "1":
+        return False
+    import psutil
+
+    try:
+        # Windows can report host-wide cpu_count for a restricted process.
+        return len(psutil.Process().cpu_affinity()) >= 8
+    except (psutil.Error, OSError, AttributeError, NotImplementedError):
+        return False
+
+
 def smoke(folder, version):
     release=tuple(map(int,version.split('.')))
     exe = folder / "dist/aieda.exe"
@@ -78,6 +90,30 @@ def smoke(folder, version):
         return subprocess.check_output([exe, *args], cwd=folder, env=env, timeout=timeout)
 
     assert run("-V").decode().strip() == "aieda " + version
+    if release >= (0, 61, 0) and parallel_replay():
+        from concurrent.futures import ThreadPoolExecutor
+
+        # Separate CLI processes write to generated/, ordinary-N/, and legacy example folders.
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            primary = pool.submit(_generate, folder, release, run)
+            peers = pool.submit(smoke_peers, folder, run,
+                                ROOT/"output"/("v"+version)/f"project{release[1]}", release[1])
+            _checks(folder, version, release, run, exe, env, peers, primary)
+    else:
+        _checks(folder, version, release, run, exe, env, None, None)
+
+
+def _generate(folder, release, run):
+    example = "examples/acceptance/hardware-project.json"
+    budget = json.loads((folder / example).read_bytes())["common"]["budget"]
+    assert 0 < budget["time_s"] <= 1800 and budget["manual_edits"] == 0
+    # The thermal branch is opt-in. It is intentionally absent from a normal reply.
+    diagnostic = (json.dumps({**json.loads((folder / example).read_bytes()),"detail":True})
+                  if release >= (0,61,0) else example)
+    return json.loads(run("hdi",diagnostic,"--out","generated",timeout=budget["time_s"]))
+
+
+def _checks(folder, version, release, run, exe, env, peers, primary):
     assert json.loads(run("component", '{"op":"audit"}'))["sha256"] == sha(
         (folder / "library/components/index.sqlite").read_bytes()
     )
@@ -247,14 +283,11 @@ def smoke(folder, version):
     assert capture["engine"]=="mixed_capture" and capture["connected"]==capture["nets"]==29
     assert capture["ok"] and capture["port"]["timing"]=="conditional" and not capture["qualified"]
     if release >= (0,61,0):
-        smoke_peers(folder,run,ROOT/"output"/("v"+version)/f"project{release[1]}",release[1])
-    example = "examples/acceptance/hardware-project.json"
-    budget = json.loads((folder / example).read_bytes())["common"]["budget"]
-    assert 0 < budget["time_s"] <= 1800 and budget["manual_edits"] == 0
-    # The thermal branch is opt-in. It is intentionally absent from a normal reply.
-    diagnostic = (json.dumps({**json.loads((folder / example).read_bytes()),"detail":True})
-                  if release >= (0,61,0) else example)
-    project=json.loads(run("hdi",diagnostic,"--out","generated",timeout=budget["time_s"]))
+        if peers is None:
+            smoke_peers(folder,run,ROOT/"output"/("v"+version)/f"project{release[1]}",release[1])
+        else:
+            peers.result()
+    project = primary.result() if primary is not None else _generate(folder, release, run)
     assert project["ok"] and project["written"] and not project["qualified"]
     generated=folder/"generated"
     receipt=json.loads((generated/"receipt.json").read_bytes())

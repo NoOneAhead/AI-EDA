@@ -941,7 +941,7 @@ def operating(app, e, terms, screen):
     return out
 
 
-def dft_edits(src, actual):
+def dft_edits(src, actual, *, layers=4, bends=False):
     expected = deepcopy(src["solution"]["routes"])
     plan = {row["net"]: row for row in expected}
     for addition in actual["added"]:
@@ -950,12 +950,24 @@ def dft_edits(src, actual):
         end = addition["at"]
         start = addition["from"]
         layer = addition["layer"]
+        corner = addition.get("bend", start)
+        axes = []
+        length = 0
+        for a, b in ((start, corner), (corner, end)):
+            if a == b:
+                continue
+            delta = [x - y for x, y in zip(a, b, strict=True)]
+            leg = round(math.dist(a, b))
+            need(len(delta) == 2 and delta.count(0) == 1 and leg % 250 == 0, "non-grid probe leg")
+            axes.append(delta.index(0))
+            length += leg
+            row["lines"].append([a, b, layer])
         need(
-            layer in (1, 4) and addition["added_um"] == round(math.dist(start, end)),
+            layer in (1, layers) and addition["added_um"] == length
+            and ((bends and len(set(axes)) == 2 and length <= 8000)
+                 if "bend" in addition else length <= 6000),
             "DFT extension geometry",
         )
-        if end != start:
-            row["lines"].append([start, end, layer])
         row["probe"] = [end, layer]
     need(expected == actual["routes"], "DFT changed existing copper")
 

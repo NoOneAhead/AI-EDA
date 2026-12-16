@@ -43,6 +43,10 @@ pub(in crate::hdi) fn apply(board: &mut Value, material: &Value) -> Res<()> {
         if part.get("package").is_none() && part["mpn"].is_string() {
             continue;
         }
+        // The approved land pattern must match its digest exactly.
+        if part["package"]["source"]["footprint_revision"].is_string() {
+            continue;
+        }
         for land in part["package"]["lands"]
             .as_object_mut()
             .ok_or("E_PROJECT package lands")?

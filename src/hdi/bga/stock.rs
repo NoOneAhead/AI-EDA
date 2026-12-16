@@ -1,0 +1,140 @@
+//! Compare square-grid BGA dogbone space with candidate mechanical drills.
+//! Nominal geometry only. Keep manufacturing tolerances as separate evidence.
+use super::*;
+const CARDS: &str = include_str!("../../../library/laminate/eight_layer.json");
+const DIGEST: &str = include_str!("../../../library/laminate/eight_layer.sha256");
+
+// At the centre of a square cell, the four neighbours are all pitch/sqrt(2)
+// away. A compliant solder-mask bridge does not guarantee copper clearance.
+fn diagonal_fit(pitch: i64, pad: i64, via: i64, clearance: i64) -> bool {
+    (pad + via + 2 * clearance).pow(2) <= 2 * pitch * pitch
+}
+
+pub(super) fn select(board: &Value, chosen: &Value, lib: &Value) -> V {
+    require(hash(CARDS) == DIGEST.trim(), "E_PROJECT stock digest")?;
+    let book: Value = serde_json::from_str(CARDS).map_err(|e| e.to_string())?;
+    let process = &lib["entries"]["ML23"];
+    let dam: i64 = parse(&process["mask_bridge"])?;
+    let pitch: i64 = parse(&chosen["pitch_um"])?;
+    let pkg = &board["parts"]
+        .as_array()
+        .ok_or("missing assembly")?
+        .iter()
+        .find(|p| p["mpn"] == chosen["mpn"])
+        .ok_or("missing controller")?["package"];
+    let mask: [i64; 2] = parse(&pkg["lands"]["ball"]["mask"])?;
+    require(
+        pkg["kind"] == "BGA"
+            && mask[0] == mask[1]
+            && mask[0] > 0
+            && mask[0] < pitch
+            && pitch <= 5000
+            && (1..=500).contains(&dam),
+        "unsupported ball layout",
+    )?;
+    let rules = &book["supplier"];
+    // A single trace centred between adjacent NSMD pads maximizes the
+    // worst clearance to either opening. Do not relax a stricter board rule.
+    let pad: [i64; 2] = parse(&pkg["lands"]["ball"]["size"])?;
+    let line: i64 = parse(&board["line"])?;
+    let gap: i64 = parse(&board["gap"])?;
+    require(
+        pad[0] == pad[1]
+            && (1..=mask[0]).contains(&pad[0])
+            && (1..=1000).contains(&line)
+            && (1..=1000).contains(&gap),
+        "unsupported NSMD escape",
+    )?;
+    let corridor = (pitch - pad[0] - line) / 2;
+    let edge = number(rules, "mask_registration_um")?;
+    let width = number(rules, "trace_width_tolerance_pct")?;
+    require(
+        (0.0..=500.0).contains(&edge) && (0.0..100.0).contains(&width),
+        "invalid process corner",
+    )?;
+    let target = (mask[0] - pad[0]) as f64 / 2.0 + edge + line as f64 * width / 200.0;
+    let clearance = if (gap as f64) < target {
+        gap.max(corridor.min(1000))
+    } else {
+        gap
+    };
+    let tolerance: i64 = parse(&rules["board_tolerance_pct"])?;
+    let mut choices = Vec::new();
+    for d in book["choices"].as_array().ok_or("missing stock")? {
+        let layers: [i64; 8] = parse(&d["copper_um"])?;
+        let dielectric: [i64; 7] = parse(&d["dielectric_um"])?;
+        let t: i64 = parse(&d["nominal_board_um"])?;
+        require(
+            (100..=5000).contains(&t)
+                && (0..=20).contains(&tolerance)
+                && layers
+                    .iter()
+                    .chain(&dielectric)
+                    .all(|v| (1..=3000).contains(v))
+                && dielectric.iter().eq(dielectric.iter().rev())
+                && layers.iter().eq(layers.iter().rev()),
+            "invalid stock geometry",
+        )?;
+        let total = layers.iter().chain(&dielectric).sum::<i64>();
+        let remaining = t * (100 + tolerance) / 100 - total;
+        if remaining >= 0 && total * 100 >= t * (100 - tolerance) {
+            choices.push((remaining, d));
+        }
+    }
+    let (room, d) = choices
+        .into_iter()
+        .max_by_key(|e| e.0)
+        .ok_or("E_PROJECT no stock")?;
+    let supplier_ring = number(rules, "one_oz_annulus_min_um")?.ceil() as i64;
+    let ring = supplier_ring.max(parse(&process["ring"])?);
+    let min_finished: i64 = parse(&board["min_finished_um"])?;
+    let mut checked = Vec::new();
+    let mut candidates = Vec::new();
+    for bits in book["through_screen_um"]
+        .as_array()
+        .ok_or("missing drill candidates")?
+    {
+        let [tool, bore, land]: [i64; 3] = parse(bits)?;
+        require(
+            bore > 0 && tool > bore && land > tool && land <= 5000,
+            "invalid via",
+        )?;
+        // Four diagonal ball neighbours, all nets. Twice the centre distance is sqrt(2)*pitch.
+        let ring_ok = land - tool >= 2 * ring;
+        let dam_ok = diagonal_fit(pitch, mask[0], land, dam);
+        let copper_ok = diagonal_fit(pitch, pad[0], land, clearance);
+        let bore_ok = bore >= min_finished;
+        checked
+            .push(json!({"through_um":bits,"annulus":ring_ok,"opening":dam_ok,"foreign_copper":copper_ok,"finished":bore_ok}));
+        if ring_ok && dam_ok && copper_ok && bore_ok {
+            candidates.push(((bore, land - tool), bits));
+        }
+    }
+    let (_, bits) = candidates
+        .into_iter()
+        .max_by_key(|e| e.0)
+        .ok_or("E_PROJECT no square-grid drill")?;
+    Ok(
+        json!({"laminate":d,"drill_design":{"through_um":bits,"considered":checked,
+        "pitch_um":pitch,"opening_um":mask[0],"dam_um":dam,"minimum_ring_um":ring,
+        "tolerance_status":"unverified","nominal_headroom_um":room},
+        "escape_window":{"line_um":line,"minimum_gap_um":gap,"adopted_gap_um":clearance,
+            "single_trace_max_gap_um":corridor,"profile":"cnc_single"},
+        "stock_provenance":{"sha256":hash(CARDS),"sources":book["sources"],"scope":book["scope"]}}),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn mask_fit_can_still_fail_foreign_ball_clearance() {
+        assert!(diagonal_fit(800, 500, 450, 80));
+        assert!(!diagonal_fit(800, 400, 450, 145));
+        assert!(diagonal_fit(800, 400, 420, 145));
+        // 400 + 450 + 2 * gap is limited by sqrt(2) * 800.
+        assert!(diagonal_fit(800, 400, 450, 140));
+        assert!(!diagonal_fit(800, 400, 450, 141));
+    }
+}

@@ -86,6 +86,16 @@ impl FixedHeat {
             warm: None,
         })
     }
+    /// Keep only the fixed operator. A different device load always starts cold.
+    pub(crate) fn reset_load(&mut self, device: Vec<f64>) -> Res<()> {
+        if device.len() != self.device.len() {
+            return Err("E_THERMAL dimension".into());
+        }
+        self.device = device;
+        self.warm = None;
+        self.grid.rhs.fill(0.0);
+        Ok(())
+    }
     pub(crate) fn solve(&mut self, heat: &[f64]) -> Res<(&[f64], Value, f64)> {
         if heat.len() != self.device.len() {
             return Err("E_THERMAL dimension".into());

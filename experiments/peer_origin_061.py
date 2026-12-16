@@ -59,7 +59,7 @@ def semantic_signature(source, receipt):
 
     sol = src.get("solution", {})
     before = sol.get("before_surface", {})
-    if source is not None and idx.get("engine") == "buck_layout":
+    if source is not None and idx.get("engine") in ("buck_layout","bga_controller"):
         need(isinstance(before, list), "missing original signal copper")
         before = {}  # Raw route arrays stay in the signature without profiling exclusions.
     for current in (sol, before):
@@ -499,7 +499,7 @@ def reply_register(reply, index, query):
     # Cold acceptance always asks for detail. A compact project may be
     # inspected independently but cannot substitute for that response.
     gaps = index["evidence_gaps"]
-    if electrical_model(index) not in ("usb_uart", "precision", "buck_layout") or query.get("detail", False) is not False:
+    if electrical_model(index) not in ("usb_uart", "precision", "buck_layout", "bga_controller", "phase_bridge") or query.get("detail", False) is not False:
         return reply["evidence_gaps"] == gaps and reply.get("receipt") == index
     import re
 
@@ -535,7 +535,7 @@ def inspect(pkg, query, *, mutate, root=Path(".")):
     common = query["common"]
     model = electrical_model(index)
     adc = source["electrical"]["converter"]["mpn"] if model == "precision" else source.get("adc_mpn")
-    if model == "buck_layout":
+    if model in ("buck_layout","phase_bridge"):
         size = [mm * 1000 for mm in spec["size_mm"]]
         layers = brief["layers"]
     else:
@@ -620,7 +620,8 @@ def inspect(pkg, query, *, mutate, root=Path(".")):
             and reply["sheet_held"] is index["projection"]["held"] is True
             and design["geometry_ok"] is True
             and design["status"] == "structure_only"
-            and design["holds"] == index["holds"] == held["holds"]
+            and design["holds"] == held["holds"]
+            and index["holds"] == (source["holds"] if model == "phase_bridge" else held["holds"])
             and held == reply["engineering_hold"]
             and held["status"] == reply["status"] == "structure_only"
             and held["holds"] == reply["holds"] == review["holds"]
@@ -644,10 +645,60 @@ def inspect(pkg, query, *, mutate, root=Path(".")):
     mapping = read(pkg / "schematic.json")
     extra = {}
     origin_controls = []
-    if spec["op"] == "usb_uart":
+    if model == "bga_controller":
+        from bga_origin import inspect as bga_evidence
+
+        need(index["design_spec"] == spec and index["books"] == ["bga"]
+             and source["solution"]["board"] == board and source["solution"]["routes"] == design["routes"]
+             and source["key"] == design["key"] and source["solution"]["open"] == []
+             and source["geometry_ok"] is True and source["ok"] is False
+             and source["status"] == design["status"] == "structure_only"
+             and source["holds"] == index["holds"] == ["upstream"]
+             and index["evidence_gaps"] == ["through_hole_tolerances", "pressed_stack",
+                  "return_path_and_host_loading", "power_and_temperature"]
+             and index["power"]["status"] == review["power"]["status"]
+             and index["power"]["max_rise_k"] == review["power"]["max_rise_k"],
+             "BGA copper or limitations changed")
+        from buck_copper import before_access, seams
+
+        sol = source["solution"]
+        def history(row):
+            rows = before_access(row, bends=True)
+            seams(dict(surface=row["seams"], before_surface=row["before_surface"]), rows,
+                  board["rules"].get("width_um", {}), allow_reanchor=True)
+        history(sol)
+        extra["bga"] = bga_evidence(source, review, spec, root=root, mutate=mutate)
+        # Only the initial run injects faults. Keep them in the shared
+        # rejection ledger, leaving the design evidence identical on replay.
+        origin_controls = list(extra["bga"].pop("controls"))
+        if mutate:
+            tests = [("seam_source", ("seams", "before_sha256"), "0" * 64),
+                     ("seam_target", ("seams", "after_sha256"), "0" * 64),
+                     ("probe_budget", ("dft", "checks"), -1)]
+            for j, probe in enumerate(sol["dft"]["added"]):
+                tests.append((f"probe_length_{j}", ("dft","added",j,"added_um"), -1))
+                if "bend" in probe:
+                    tests.append((f"probe_corner_{j}", ("dft","added",j,"bend"), probe["at"]))
+            for name, path, value in tests:
+                bad = deepcopy(sol)
+                step = bad
+                for k in path[:-1]:
+                    step = step[k]
+                step[path[-1]] = value
+                try:
+                    history(bad)
+                except ValueError:
+                    origin_controls.append(name)
+                else:
+                    raise ValueError("accepted " + name)
+    elif spec["op"] == "usb_uart":
         extra["usb"] = usb_origin(root, index, source, design, review, mapping, query)
     elif model == "precision":
         extra["precision"] = precision_origin(root, index, source, design, review, mapping, query)
+    elif model == "phase_bridge":
+        from phase_origin import origin
+
+        extra["phase"], origin_controls = origin(root, index, source, design, review, query, mutate)
     elif model == "buck_layout":
         from buck_origin import origin
         extra["buck"], origin_controls = origin(root, index, source, design, review, mapping, query, mutate=mutate)

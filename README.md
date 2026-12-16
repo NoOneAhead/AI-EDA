@@ -1,8 +1,16 @@
-# AI-EDA 0.64.0
+# AI-EDA 0.65.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.64.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.65.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.65 · 八层 BGA 与三相功率板
+
+`hardware_project` 可从中文需求自动生成八层球阵控制器和六层三相功率板。两者都交付可编辑原理图、PCB、BOM、装配坐标、Gerber 及钻孔数据，并独立核对同一修订的连接、装配与测试接入。
+
+公开十题 L1、L2 各 8 题，正式 L3 保持 5 题，2 题未分级。两块新板的工艺证据仍不完整，三相板的测量范围与保护动作区间重叠。L4 与原合同均为 0/10。只作离线审查。
+
+[重建工程](docs/project-065.md) · [逐题复核、性能与接口成本](docs/validation-065.md) · [八层 BGA](output/v0.65.0/project65/peers/9/cold/initial/package) · [六层三相](output/v0.65.0/project65/peers/12/cold/initial/package)
 
 ## 0.64 · 双路降压与供电端口
 

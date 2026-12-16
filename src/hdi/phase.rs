@@ -3,6 +3,8 @@
 use super::*;
 use assembly::{Assembly, Assignment, Book, number, text};
 mod controls;
+mod hardware;
+pub(super) use hardware::{geometry_spec, project};
 mod screen;
 mod supply;
 #[cfg(test)]
@@ -308,6 +310,10 @@ impl<'a> Circuit<'a> {
 }
 
 pub(super) fn run(input: &Value) -> V {
+    synthesize(input, false)
+}
+
+fn synthesize(input: &Value, project: bool) -> V {
     let q: Request = parse(input)?;
     q.check()?;
     let mut b = load()?;
@@ -316,7 +322,12 @@ pub(super) fn run(input: &Value) -> V {
     let mut c = Circuit::new(&b);
     c.build(&choice, &d)?;
     let lib = library()?;
-    let req = c.request(&q, &lib)?;
+    let mut req = c.request(&q, &lib)?;
+    let stencil = if project {
+        Some(board::stencil::adapt(&mut req["board"]["parts"])?)
+    } else {
+        None
+    };
     controls::validate(&c, &req, &lib, &choice)?;
     let mut result = json!({"ok":true,"status":"netlist_only","placed":false,"routed":false,"qualified":false,"measured":false,"release":false,"offline_only":true,"revision":hash(&req.to_string()),
         "parts":c.a.bom.len(),"nets":c.a.nets.len(),"nc":c.a.nc.len(),"selected":report["selected"],"evidence":"Circuit and sensitivity only. Unvalidated switching, sensing transients, SOA, delays, UV response, isolation, thermal and release. No controls or hardware operations."});
@@ -384,6 +395,9 @@ pub(super) fn run(input: &Value) -> V {
         }
     }
     if q.detail {
+        if let Some(log) = stencil {
+            result["stencil"] = log;
+        }
         result["request"] = req;
         result["schematic"] = json!({"bom":c.a.bom,"nets":c.a.nets,"nc":c.a.nc});
         result["review"] = report;

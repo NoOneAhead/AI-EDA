@@ -39,7 +39,7 @@ def rejection_plan(files, usage, *, family=None, generation=None):
         "request_bytes": "wire: cold byte count",
     }
     thermal = {"thermal", "transfer"}.intersection(files)
-    if family in ("usb_uart", "precision", "buck_layout"):
+    if family in ("usb_uart", "precision", "buck_layout", "bga_controller", "phase_bridge"):
         need(not thermal and "edit" not in files, "unexpected external thermal or edit")
         plan["stale_signal" if family == "usb_uart" else f"stale_{family}_copper"] = "stale electrical"
         if "recheck" not in files:
@@ -381,7 +381,7 @@ def controls(directory, *, scratch=None, generation=None):
                 stale = read(work / "recheck.json")
                 stale["binding"]["routes_sha256"] = "0" * 64
                 changed("stale_recheck_copper", "recheck", stale)
-        if family in ("usb_uart", "precision", "buck_layout"):
+        if family in ("usb_uart", "precision", "buck_layout", "bga_controller", "phase_bridge"):
             item = read(work / "electrical.json")
             if family == "usb_uart":
                 item["signal"]["evidence"]["routes_sha256"] = "0" * 64

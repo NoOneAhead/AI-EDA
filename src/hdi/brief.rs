@@ -422,6 +422,7 @@ fn execute(q: &Value, out: Option<&Path>, limits: Option<[f64; 2]>) -> V {
             Some("fpga_carrier") => fpga::run(&spec, None),
             Some("usb_uart") => usb::run(&spec, None),
             Some("can485_design") => can485::run(&spec, None),
+            Some("bga_controller") if limits.is_some() => bga::project(&spec),
             Some("bga_controller") => bga::run(&spec, None),
             Some("analog_capture") if limits.is_some() => {
                 require(
@@ -613,6 +614,15 @@ fn execute(q: &Value, out: Option<&Path>, limits: Option<[f64; 2]>) -> V {
                     .reduce(f64::max);
                 ans["power"] =
                     json!({"ok":review["power"]["ok"],"max_rise_k":peak,"cases":rows.len()});
+            }
+            if limits.is_some() && spec["op"] == "bga_controller" {
+                ans["thermal_k"] = ans["power"]["max_rise_k"].clone();
+                ans["evidence_gaps"] = json!([
+                    "through_hole_tolerances",
+                    "pressed_stack",
+                    "return_path_and_host_loading",
+                    "power_and_temperature"
+                ]);
             }
             if limits.is_some() && spec["max_input_error_mv"].is_number() {
                 ans["adc_mpn"] = d["electrical"]["converter"]["mpn"].clone();

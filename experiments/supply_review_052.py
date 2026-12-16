@@ -13,6 +13,7 @@ import math
 import os
 from pathlib import Path
 import subprocess
+from threading import current_thread
 
 for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ[var] = "1"
@@ -422,7 +423,64 @@ def check(d):
     return dict(preload_ma=[min_ma, add], input_rating_hull_ma=maximum, points=points)
 
 
-def transfer(answer, banks):
+class TransferFactors:
+    """One short-lived pair of terminal audits. Only reduced CSC factors may cross."""
+
+    def __init__(self):
+        self.owner = None
+        self.slots = {}
+
+    def __enter__(self):
+        require(self.owner is None, "nested factor scope")
+        self.owner = current_thread()
+        return self
+
+    def __exit__(self, *_):
+        self.slots.clear()
+        self.owner = None
+
+    @staticmethod
+    def key(matrix, factorize):
+        import numpy as np
+        import scipy
+        if (matrix.format != "csc" or not matrix.has_canonical_format
+                or not 128 <= matrix.shape[0] <= 65536 or matrix.nnz > 1 << 20):
+            return None
+        try:
+            from threadpoolctl import threadpool_info
+            pools = threadpool_info()
+        except (ImportError, OSError, RuntimeError):
+            return None  # No way to confirm active native pool settings.
+        if not pools or any(not p.get("num_threads") for p in pools):
+            return None
+        # Byte comparison covers node ordering, all values and all index widths.
+        raw = tuple((x.dtype.str, x.tobytes()) for x in (matrix.indptr, matrix.indices, matrix.data))
+        threads = tuple(os.environ.get(k) for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS",
+                                                   "MKL_NUM_THREADS", "BLIS_NUM_THREADS"))
+        return (factorize, scipy.__version__, np.__version__, np.geterr(), threads,
+                pools, matrix.shape, raw)
+
+    def solve(self, name, matrix, rhs):
+        from scipy.sparse.linalg import splu
+
+        require(self.owner is current_thread(), "inactive or foreign factor scope")
+        key = self.key(matrix, splu)
+        slot = self.slots.pop(name, None)
+        if key is not None and slot is not None and key == slot[0]:
+            return slot[1].solve(rhs)
+        del slot
+        # Evict before allocating a third large factor. Small auxiliary rails
+        # neither evict a plane nor leave a resident factor.
+        if matrix.shape[0] >= 128 and len(self.slots) >= 2:
+            self.slots.pop(next(iter(self.slots)))
+        lu = splu(matrix)
+        result = lu.solve(rhs)
+        if key is not None and lu.nnz <= 1 << 22:
+            self.slots[name] = key, lu
+        return result
+
+
+def transfer(answer, banks, *, factors=None):
     """A sparse primal solve with the final node fixed, one RHS per physical pair."""
     import numpy as np
     from scipy.sparse import coo_matrix
@@ -455,7 +513,9 @@ def transfer(answer, banks):
             drive[ports[start], j] += sign
             drive[ports[end], j] -= sign
         potential = np.zeros_like(drive)
-        potential[:-1] = splu(mat[:-1, :-1].tocsc()).solve(drive[:-1])
+        matrix = mat[:-1, :-1].tocsc()
+        potential[:-1] = (splu(matrix).solve(drive[:-1]) if factors is None
+                          else factors.solve(name, matrix, drive[:-1]))
         residual = max(residual, float(np.max(np.abs(mat @ potential - drive))))
         tr = drive.T @ potential
         require(np.max(np.abs(tr - tr.T)) < 1e-7, "reciprocity")

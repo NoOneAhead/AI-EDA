@@ -159,7 +159,7 @@ fn thermal_step(
     b: &Board,
     runs: &[Run],
     q: &Value,
-    cache: Option<&mut Option<crate::physics::FixedHeat>>,
+    mut cache: Option<&mut Option<crate::physics::FixedHeat>>,
 ) -> V {
     let c: Conditions = parse(q)?;
     require(
@@ -213,9 +213,6 @@ fn thermal_step(
     }
     let n = m * b.n();
     let mut watts = vec![0.; n];
-    let mut sink = vec![0.; n];
-    let mut edges = Vec::new();
-    let mut rails = vec![];
     for (k, &w) in &c.watts {
         let p = id(k)?;
         require((0.0..=100.).contains(&w), "heat")?;
@@ -226,6 +223,16 @@ fn thermal_step(
             sheet::spread(p.shape(), h, nx, &mut watts[base..base + m], w)?;
         }
     }
+    // A non-empty operator can only come from a matching case on this
+    // immutable board. Device powers are validated and distributed again.
+    if let Some(fixed) = cache.as_deref_mut().and_then(Option::as_mut) {
+        require(c.loads.is_empty(), "rail heat excludes direct plane loads")?;
+        fixed.reset_load(watts)?;
+        return Ok(Value::Null);
+    }
+    let mut sink = vec![0.; n];
+    let mut edges = Vec::new();
+    let mut rails = vec![];
     let world = route::replay(b, runs)?;
     for l in 1..=b.n() {
         let base = (l - 1) * m;

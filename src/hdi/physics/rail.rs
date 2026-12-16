@@ -439,13 +439,44 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
 pub(in crate::hdi) fn audit(b: &Board, runs: &[Run], q: &Value) -> V {
     audit_with_ports(b, runs, q, None)
 }
+// One immutable copper revision per scope. No temperatures or solves are shared.
+struct Operators {
+    mesh: (i32, usize),
+    nets: Map<String, Net>,
+    // The uniform mesh solves for rise above ambient, so only the model
+    // and boundary conductance remain variable in its left-hand side.
+    heat: Option<(HeatModel, f64, crate::physics::FixedHeat)>,
+}
+
+pub(in crate::hdi) fn case_auditor<'a>(
+    b: &'a Board,
+    runs: &'a [Run],
+) -> impl FnMut(&Value) -> V + 'a {
+    let mut graphs = None;
+    move |conditions| {
+        let q = json!({"conditions":conditions});
+        evaluate(b, runs, &q, None, &mut graphs)
+    }
+}
+
 pub(in crate::hdi) fn audit_with_ports(
     b: &Board,
     runs: &[Run],
     q: &Value,
     ports: Option<&ports::Profile<'_>>,
 ) -> V {
+    evaluate(b, runs, q, ports, &mut None)
+}
+
+fn evaluate(
+    b: &Board,
+    runs: &[Run],
+    q: &Value,
+    ports: Option<&ports::Profile<'_>>,
+    graphs: &mut Option<Operators>,
+) -> V {
     use super::sheet::refined::{Plan, build};
+    let seed = graphs.take();
     let mut c: Case = parse(&q["conditions"])?;
     let feedback = feedback::prepare(q, &c, ports.is_some())?;
     require(
@@ -509,6 +540,13 @@ pub(in crate::hdi) fn audit_with_ports(
         "refined surface statistics require a fine grid observer",
     )?;
     let surface = surface::prepare(b, &m, q)?;
+    let (mut reusable, heat) = seed
+        .filter(|s| s.mesh == (h, refine))
+        .map(|s| (s.nets, s.heat))
+        .unwrap_or_default();
+    let fixed = heat
+        .filter(|(model, htc, _)| *model == c.heat_model && *htc == c.h_w_m2k)
+        .map(|(_, _, op)| op);
     let mut nets = Map::new();
     let mut drivers = Map::new();
     let pins: Map<_, _> = b.pins.iter().map(|p| (p.id.as_str(), p)).collect();
@@ -543,7 +581,15 @@ pub(in crate::hdi) fn audit_with_ports(
             }
             if !nets.contains_key(key) {
                 require(nets.len() < 16, "PI rail budget")?;
-                nets.insert(key.clone(), Net::assemble(b, runs, key, &m)?);
+                let graph = if let Some(mut g) = reusable.remove(key) {
+                    g.rhs.fill(0.);
+                    g
+                } else {
+                    // Never hold more than the original 16 graphs across both maps.
+                    reusable.clear();
+                    Net::assemble(b, runs, key, &m)?
+                };
+                nets.insert(key.clone(), graph);
             }
             let g = nets.get_mut(key).ok_or("E_RAIL graph")?;
             let i = if j == 0 { load.amps } else { -load.amps };
@@ -552,6 +598,7 @@ pub(in crate::hdi) fn audit_with_ports(
         }
     }
     drop(drivers);
+    drop(reusable);
     let thermal = json!({"heat_model":c.heat_model,"pitch":h,"ambient_c":c.ambient_c,"basis":c.basis,"watts":c.watts,"loads":[],"h_w_m2k":c.h_w_m2k});
     let mut temperature = vec![c.ambient_c; size];
     let mut previous = vec![];
@@ -590,7 +637,7 @@ pub(in crate::hdi) fn audit_with_ports(
     let (mut cache, mut contact) = if c.heat_model == HeatModel::Refined {
         assemble(&[])?
     } else {
-        let mut cache = None;
+        let mut cache = fixed;
         super::thermal_step(b, runs, &thermal, Some(&mut cache))?;
         (cache.ok_or("E_RAIL missing heat matrix")?, None)
     };
@@ -726,6 +773,17 @@ pub(in crate::hdi) fn audit_with_ports(
             }
             let channel = c.channel_parents > 0;
             if !channel && c.flux_parents == 0 {
+                if ok && ports.is_none() && feedback.is_none() {
+                    *graphs = Some(Operators {
+                        mesh: (h, refine),
+                        nets,
+                        heat: (c.heat_model != HeatModel::Refined).then_some((
+                            c.heat_model,
+                            c.h_w_m2k,
+                            cache,
+                        )),
+                    });
+                }
                 return Ok(out);
             }
             let key = if channel {

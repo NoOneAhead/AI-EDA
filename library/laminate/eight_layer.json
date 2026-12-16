@@ -1,0 +1,230 @@
+{
+  "schema": "NextPCBLaminateCandidates/1",
+  "sources": {
+    "next": {
+      "url": "https://www.nextpcb.com/impedance-control-stackups",
+      "locator": "8-1.0-1-2313 and 8-1.2-1-2313",
+      "sha256": "7ed80a0faeb2e4aa7f09468e9f8a2c8a3017817c66ce61420a078c977ffc55d1"
+    },
+    "cap": {
+      "url": "https://www.nextpcb.com/pcb-capabilities",
+      "locator": "General, Drilling, Minimum Annular Ring, Minimum Clearance, Solder Mask, Board Outlines",
+      "sha256": "dab387017bce5387abf91e89fea96530176e21f575e4392e7b06e2fca0979f82"
+    },
+    "green": {
+      "url": "https://www.nextpcb.com/blog/pcb-color",
+      "locator": "Minimum solder bridge = copper pad edge spacing",
+      "sha256": "4b7be5042234bfd31a57cb86b7f8bc87e01560d755edeb034b6d6443d4369f02"
+    },
+    "tent": {
+      "url": "https://www.nextpcb.com/blog/gerber-file-solder-mask-rules",
+      "locator": "Via tenting and mask Gerber",
+      "sha256": "e34fedb3dbd2136724d111ef379bdae4d1d3645adcb6dc235bc3d3f72d1aa7a1"
+    },
+    "advanced": {
+      "url": "https://www.nextpcb.com/advanced-pcb-manufacturing-capabilities",
+      "locator": "Drill and Via Capabilities. HDI: Resin + Plated Over",
+      "sha256": "eb4d1d696813b5ee9e783ab4f03646a119308667e2ba12ef9355288cf61a50e9"
+    },
+    "via": {
+      "url": "https://www.nextpcb.com/blog/pcb-via",
+      "locator": "Via Design Guidelines, standard filled via diameter",
+      "sha256": "bfb6698aea97538fd9781ea7e292445b2f1cb882dbd7cd3de8dd5c07daae0fcf"
+    },
+    "four4": {
+      "url": "https://static.nextpcb.com/images/capabilities/cpbl-tab-four4.jpg",
+      "locator": "diagram only; numeric requirement from capabilities text",
+      "sha256": "fbfe26bd36f133eb77c67d299cac11d993b639a21923ef36927d872cdb8cdb76"
+    },
+    "four5": {
+      "url": "https://static.nextpcb.com/images/capabilities/cpbl-tab-four5.jpg",
+      "locator": "diagram only; numeric requirement from capabilities text",
+      "sha256": "34a4430fe87ec510d5500a10843d4a36e75fee1389ecaae70322cd56dc265f04"
+    },
+    "8-1.0-1-2313": {
+      "url": "https://static.nextpcb.com/images/stackup/8-1.0-1-2313_Stack-up_Diagram.webp",
+      "sha256": "62d49fb29cb49afb1542da970460938daafb828f9fcc0df9ab64f810c64d6adc",
+      "locator": "L1-L8. Right-hand residual copper text cropped in original diagram."
+    },
+    "8-1.2-1-2313": {
+      "url": "https://static.nextpcb.com/images/stackup/8-1.2-1-2313_Stack-up_Diagram.webp",
+      "sha256": "1f953ec8397d9ce516677013eda37fe71225c2c13790f139e516753ef699a8ca",
+      "locator": "L1-L8. Right-hand residual copper text cropped in original diagram."
+    },
+    "shipment": {
+      "url": "https://www.nextpcb.com/shipment-standards",
+      "locator": "Mechanical Drilling; Plating; Conductor Trace; Solder Mask; Outline Dimensional Accuracy; Other Specifications",
+      "scope": "Public default IPC-A-600J Class 2. Application of PTH diameter tolerance to ordinary tented vias is not explicit."
+    }
+  },
+  "supplier": {
+    "size_min_um": [
+      10000,
+      10000
+    ],
+    "fr4_general_er": 4.2,
+    "mask_er": 3.5,
+    "mask_over_copper_um": 15.24,
+    "mask_over_laminate_um": 20.32,
+    "one_oz_outer_line_gap_um": [
+      76.2,
+      76.2
+    ],
+    "one_oz_inner_line_gap_um": null,
+    "hole_xy_um": null,
+    "mechanical_drill_um": [
+      150,
+      6500
+    ],
+    "min_drill_thickness_limit_um": 1200,
+    "drill_diameter_tolerance_um": 50,
+    "plated_diameter_tolerance_um": 75,
+    "one_oz_annulus_min_um": 88.9,
+    "hole_different_net_um": 304.8,
+    "via_same_net_um": 203.2,
+    "smd_smd_different_net_um": 150,
+    "pad_with_hole_different_net_um": 400,
+    "via_hole_to_trace_um": 177.8,
+    "smd_trace_um": 101.6,
+    "green_pad_spacing_um": 88.9,
+    "actual_dam_min_um": null,
+    "mask_expansion_min_um": 38.1,
+    "residual_inner_pct_min": null,
+    "plating_um": null,
+    "edge_min_um": null,
+    "size_max_um": [
+      500000,
+      400000
+    ],
+    "bga_pad_min_um": 200,
+    "bga_gap_min_um": 150,
+    "bga_pitch_min_um": 450,
+    "board_tolerance_pct": 10,
+    "cnc_trace_edge_um": 200,
+    "outline_tolerance_um": 150,
+    "mask_registration_um": 50.8,
+    "trace_width_tolerance_pct": 20,
+    "hole_wall_mean_min_um": 20,
+    "hole_wall_local_min_um": 18,
+    "production_pad_hole_enlargement_um": 125,
+    "ordinary_via_pad_rule": null,
+    "ordinary_via_tent_guaranteed": null
+  },
+  "choices": [
+    {
+      "vendor": "NextPCB",
+      "entry": "8-1.0-1-2313",
+      "nominal_board_um": 1000,
+      "copper_um": [
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35
+      ],
+      "outer_base_um": 11.5,
+      "core_with_both_copper_um": 170,
+      "pp_materials": [
+        [
+          "2313"
+        ],
+        [
+          "1080",
+          "1080"
+        ],
+        [
+          "1080",
+          "1080"
+        ],
+        [
+          "2313"
+        ]
+      ],
+      "dielectric_um": [
+        103,
+        100,
+        154,
+        100,
+        154,
+        100,
+        103
+      ],
+      "residual_inner_pct_min": null
+    },
+    {
+      "vendor": "NextPCB",
+      "entry": "8-1.2-1-2313",
+      "nominal_board_um": 1200,
+      "copper_um": [
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35
+      ],
+      "outer_base_um": 11.5,
+      "core_with_both_copper_um": 170,
+      "pp_materials": [
+        [
+          "2313"
+        ],
+        [
+          "2116",
+          "2313"
+        ],
+        [
+          "2313",
+          "2116"
+        ],
+        [
+          "2313"
+        ]
+      ],
+      "dielectric_um": [
+        103,
+        100,
+        228,
+        100,
+        228,
+        100,
+        103
+      ],
+      "residual_inner_pct_min": null
+    }
+  ],
+  "PP_nominal_um": {
+    "2313": 103,
+    "1080": 77,
+    "2116": 125
+  },
+  "through_screen_um": [
+    [
+      240,
+      200,
+      400
+    ],
+    [
+      240,
+      200,
+      420
+    ],
+    [
+      240,
+      200,
+      450
+    ],
+    [
+      320,
+      280,
+      500
+    ]
+  ],
+  "scope": "Public layer diagrams. Original graphics truncate residual copper requirements. PP values are labels, no separate final press tolerance. Dk=4.2 generic only. Capabilities do not establish specific stack readiness, after-plating bore, actual mask dam or nominal tool choice. Via sizes are design studies only. Individual CNC profile. Trace-to-edge rule checked conservatively on all copper. Hole compensation is a sensitivity case only. Average and local shipment limits do not establish XY registration.",
+  "qualified": false
+}

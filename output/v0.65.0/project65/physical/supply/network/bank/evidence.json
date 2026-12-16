@@ -1,0 +1,12 @@
+{
+  "fanout_sha256": "364b78323340bca4118bf78c58ba8398202229d13e9fc7e50c773f01d1f3cd68",
+  "report": "c7afbce4b622bcaf76f4f4bdf63a997a89cfb0011bb3706f4d3da45eeb91eae7",
+  "solver": "af0c34a96f839bcd5ef6e20a9054a29a4ec53a265350efa79c469e3de4d63646",
+  "source": "bc86dd5fe6f52e3e028499ebb99ab6ad6ec84e680dab6d36f95ddc9c5bc7d4d3",
+  "stage": "repair",
+  "summaries": {
+    "400": "10327bafd464ea04a8e08bc3caf99afa3fa2e26a3d2e506cd88a8919713d60e1",
+    "500": "e2b5e7a64d32ed50d8e998b1eb4b2edc5e55476fecae1cd414d9b108c29738fb"
+  },
+  "trials": "5ac059edac6b4b756f8a7abed2113dcbb32dc31b5492596cda46bb3843fa1462"
+}

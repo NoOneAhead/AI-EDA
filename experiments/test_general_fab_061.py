@@ -165,7 +165,7 @@ def run(pkg, root, data=None):
     actual["aggregate_on_open"] = rejected["l2"]["failures"][0]
     stats, objects = topology(d, files, root)
     model = g.window.package_data(d, objects, root, src)
-    if objects.get("leads"):
+    if objects.get("leads") and src.get("mode") == "standalone_buck":
         for label, code in (("overstated_ring", "E_DRILL_CLAIM"),
                             ("assumed_fit", "E_HEADER_DRILL")):
             bad = deepcopy(src)
@@ -174,11 +174,11 @@ def run(pkg, root, data=None):
             else:
                 bad["header_design"]["fit_verified"] = True
             g.mutation(label, code, lambda: g.window.package_data(d, objects, root, bad), actual)
-        if src.get("mode") == "standalone_buck":
-            bare = deepcopy(d)
-            bare["board"]["rules"].pop("routing_keepout", None)
-            g.mutation("missing_inductor_zone", "E_KEEP_OUT_DECLARATION",
-                       lambda: g.window.package_data(bare, objects, root, src), actual)
+    if src.get("mode") in ("standalone_buck", "phase_bridge"):
+        bare = deepcopy(d)
+        bare["board"]["rules"].pop("routing_keepout", None)
+        g.mutation("missing_inductor_zone", "E_KEEP_OUT_DECLARATION",
+                   lambda: g.window.package_data(bare, objects, root, src), actual)
     if "book_lands" in src:
         mpn = next(iter(src["book_lands"]["versions"]))
         for label, code in [
@@ -249,6 +249,28 @@ def run(pkg, root, data=None):
                 actual,
             )
     masks, prints, limits = g.window.mask_data(d, files, model)
+    if model.get("mask_flashes"):
+        owner, flashes = next(iter(model["mask_flashes"].items()))
+        for key, code in (("L1.gbr", "E_COPPER_ART"), ("Mask1.gbr", "E_MASK"), ("Paste1.gbr", "E_PASTE")):
+            x, y = (model["stencil"][owner] if key.startswith("Paste") else flashes)[-1][4]
+            mark = f"X{x*1000}Y{y*1000}D03*".encode()
+            check(mark in files[key], "E_CONTROL_WINDOW")
+            tamper = {**files, key: files[key].replace(mark, b"", 1)}
+            tamper["manifest.json"] = rb.encode(rb.digests(tamper))
+            g.mutation("missing_extension_" + key, code, lambda: (
+                topology(d, tamper, root) if key.startswith("L") else g.window.mask_data(d, tamper, model)), actual)
+        shifted = deepcopy(d)
+        extension = next(land for p in shifted["board"]["parts"]
+                         for land in p["package"]["lands"].values() if land.get("extra_copper_um"))
+        extension["extra_copper_um"][0][0] += 1
+        g.mutation("wrong_tab", "E_EXTENSION_BIND",
+                   lambda: g.window.package_data(shifted, objects, root, src), actual)
+        extension["extra_copper_um"][0][0] += max(d["board"]["size"])
+        g.mutation("floating_tab", "E_EXTENSION_CONNECT", lambda: topology(shifted, files, root), actual)
+        widened = deepcopy(d)
+        run = next(r for r in widened["routes"] if r.get("width_um"))
+        run["width_um"][next(iter(run["width_um"]))] += 2
+        g.mutation("stale_local_width", "E_COPPER_ART", lambda: topology(widened, files, root), actual)
     geometry = g.window.measure(d, model, objects, masks)
     spec = rb.read(files["process.json"])
     if src.get("mode") == "standalone_buck":
@@ -444,8 +466,8 @@ def run(pkg, root, data=None):
             actual,
         )
     for label, field, value in [
-        ("undersized_trace", "min_trace_um", 149),
-        ("undersized_clearance", "min_copper_um", 149),
+        ("undersized_trace", "min_trace_um", d["board"]["line"] - 1),
+        ("undersized_clearance", "min_copper_um", d["board"]["gap"] - 1),
         ("insufficient_edge", "min_edge_um", 100),
     ]:
         bad = dict(geometry)
@@ -458,10 +480,22 @@ def run(pkg, root, data=None):
             ),
             actual,
         )
+    if "escape_window" in src:
+        for label, key, bad in [
+            ("wrong_profile", "profile", "scored"),
+            ("wrong_corridor", "single_trace_max_gap_um", src["escape_window"]["single_trace_max_gap_um"] + 1),
+            ("different_clearance", "adopted_gap_um", d["board"]["gap"] - 1),
+        ]:
+            changed = dict(src, escape_window={**src["escape_window"], key: bad})
+            g.mutation(label, "E_ESCAPE", lambda: g.window.declaration(d, changed, root), actual)
+        # The geometry is reviewed even when the metadata purports to be intact.
+        deck = dict(d, board=dict(d["board"], gap=d["board"]["gap"] - 1))
+        g.mutation("gap_laundering", "E_ESCAPE",
+                   lambda: g.window.declaration(deck, src, root), actual)
     if "laminate" in src:
         altered = dict(geometry, hole_gap_um=100.0)
         process = g.window.margins(
-            d, src, dict(**altered, **limits), stats, masks, prints, root
+            d, src, dict(**altered, **limits), stats, masks, prints, root, package=pkg
         )
         check("drill_pair_um" in process["failures"], "E_WINDOW_THRESHOLD")
         actual["holes_too_close"] = "drill_pair_um"

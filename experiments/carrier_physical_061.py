@@ -1,4 +1,4 @@
-"""Independent receipt and drilled CAM topology for ML23 carrier boards.
+"""Independent receipt and drilled CAM topology for through-hole carrier boards.
 
 Does not run the native geometry solver. Does not grant DFM/DFT or ERC.
 """
@@ -92,12 +92,27 @@ def package(pkg):
     held = receipt.get("engineering_hold")
     check((receipt.get("engine") == "buck_layout") == (src.get("mode") == "standalone_buck"),
           "E_CONVERTER_BIND")
+    phase = receipt.get("engine") == "phase_bridge"
+    check(phase == (src.get("mode") == "phase_bridge"), "E_PHASE_BIND")
+    if phase:
+        final = src["solution"]
+        check(held and review["holds"] == ["upstream"] and src["ok"] is False
+              and receipt["holds"] == src["holds"] and bool(src["holds"])
+              and len(d["board"]["copper"]) == 6 and src["geometry_ok"] is True
+              and final["key"] == d["key"] and final["board"] == d["board"]
+              and canonical(final["routes"]) == routes and not selected["added"]
+              and src["required_access"] == d["required_access"] == selected["nets"] == final["dft"]["nets"]
+              and final["dft"]["contacts"] == d["contacts"] and not final["dft"]["missing"]
+              and final["dft"]["key"] == d["key"] and src["fixture"] == d["fixture"]
+              and final["ok"] is True and final["trunks"]["ok"] is True
+              and final["bypass"] == receipt["links"], "E_PHASE_FINAL")
     if held is not None:
         check(
             receipt["execution"]["op"] == "hardware_project"
-            and receipt["engine"] in {"analog_capture", "can485_design", "buck_layout"}
+            and receipt["engine"] in {"analog_capture", "can485_design", "buck_layout", "bga_controller", "phase_bridge"}
             and held["status"] == d["status"] == "structure_only"
-            and d["holds"] == receipt["holds"] == held["holds"]
+            and d["holds"] == held["holds"]
+            and (phase or receipt["holds"] == held["holds"])
             and d["ok"] is False
             and d["geometry_ok"] is True
             and sheet["review"]["held"] is receipt["projection"]["held"] is True
@@ -167,6 +182,25 @@ def lead_hole(land, pt, b, n, net, policy):
                 anti=max(diameter + 2 * gap, tool + 2 * policy["hole_gap"]))
 
 
+def extensions(site, xy, land):
+    """Local orthogonal rectangles, zero overlap is allowed only at a shared edge."""
+    rects = land.get("extra_copper_um", [])
+    if not rects:
+        return []
+    check(land["rect"] and not land["smd"] and len(rects) <= 64
+          and not any(land.get(k) for k in ("pth_um", "vip_um", "chamfer_um")),
+          "E_SCOPE_COMPOSITE")
+    placed = []
+    for dx, dy, w, h in rects:
+        check(all(type(z) is int for z in (dx, dy, w, h))
+              and all(2 <= z <= 30000 and z % 2 == 0 for z in (w, h)), "E_EXTENSION")
+        placed.append(flash(*rb.pose(site, xy[0]+dx, xy[1]+dy, w, h)))
+    outline = sh.union_all([rb.geometry(c) for c in placed]
+                           + [rb.rect(*rb.pose(site, *xy, *land["size"]))])
+    check(outline.geom_type == "Polygon" and not outline.interiors, "E_EXTENSION_CONNECT")
+    return placed
+
+
 def copper_input(d, files, root=".", *, leads=None):
     b = d["board"]
     q = d["schematic"]
@@ -204,13 +238,19 @@ def copper_input(d, files, root=".", *, leads=None):
     for p in b["parts"]:
         ref = p["id"]
         pkg = p.get("package") or legacy[p["mpn"]]
+        balls = pkg.get("kind") == "BGA"
         for pin, fn, role, (x, y), key in pkg["sites"]:
             name = ref + "." + pin
             land = pkg["lands"][key]
             lead = land.get("pth_um") is not None
+            if balls:
+                w, h = land["size"]
+                check(land["rect"] is False and not lead and not land.get("chamfer_um")
+                      and type(w) is type(h) is int and w == h > 0, "E_BALL_LAND", name)
             check(
-                (lead or land["rect"])
-                and not any(land.get(k) for k in ("vip_um", "extra_copper_um")),
+                (lead or land["rect"] or balls)
+                and not land.get("vip_um")
+                and (not land.get("extra_copper_um") or (n == 6 and land["rect"] and not lead)),
                 "E_SCOPE_PAD",
                 name,
             )
@@ -231,7 +271,8 @@ def copper_input(d, files, root=".", *, leads=None):
                 for i in layers:
                     positive[i].append((flash(pt, w), net))
             else:
-                positive[face].append((flash(pt, w, h), net))
+                positive[face].append((flash(pt, w, None if balls else h), net))
+                positive[face].extend((c, net) for c in extensions(order[ref], (x, y), land))
     check(set(pins) == set(names), "E_TERMINALS")
     for net, r in routes.items():
         widths = r.get("width_um", {})
@@ -486,6 +527,26 @@ def negative(d, files, root="."):
             "E_PLANE",
         )
     from copy import deepcopy
+
+    ball = next((p for p in d["board"]["parts"]
+                 if (p.get("package") or {}).get("kind") == "BGA"), None)
+    if ball:
+        n = len(d["board"]["copper"])
+        side = n if ball["bottom"] else 1
+        image = f"L{side}.gbr"
+        raw = files[image]
+        pkg = ball["package"]
+        size = pkg["lands"][pkg["sites"][0][4]]["size"][0]
+        diameter = f"{size / 1000:.3f}".encode()
+        change("square_ball_copper", image,
+               raw.replace(b"C," + diameter + b"*%", b"R," + diameter + b"X" + diameter + b"*%", 1),
+               "E_COPPER_ART")
+        for label, changed in [
+            ("missing_layer", {k: v for k, v in files.items() if k != f"L{n - 1}.gbr"}),
+            ("extra_layer", {**files, f"L{n + 1}.gbr": raw}),
+        ]:
+            changed["manifest.json"] = rb.encode(rb.digests(changed))
+            test(label, lambda: topology(d, changed, root), "E_FILES")
 
     cross = deepcopy(d)
 

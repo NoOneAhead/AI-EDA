@@ -94,10 +94,21 @@ def controls(*, split=False):
             python("test_interface_erc_062")
         if GENERATION >= 63:
             python("test_usb_signal")
+        if GENERATION >= 65:
+            python("test_process")
+            python("test_transfer_factors")
         if split:
             peer_061.measure_project(PROJECT, EXE)
         else:
             peer_061.generate(PROJECT, EXE, generation=GENERATION)
+            verify_phase_controls()
+
+
+def verify_phase_controls():
+    if GENERATION >= 65:
+        for path in sorted((PROJECT / "peers").glob("*/cold/initial/package/receipt.json")):
+            if read(path)["engine"] == "phase_bridge":
+                python("test_phase_package", path.parent.parent)
 
 
 def peers():
@@ -105,6 +116,7 @@ def peers():
 
     assert (PROJECT / "cold").is_dir()
     peer_061.generate(PROJECT, EXE, generation=GENERATION, include_primary=False)
+    verify_phase_controls()
 
 
 def cpu_groups():

@@ -374,9 +374,9 @@ fn review(q: &Value, out: Option<&Path>, pending: bool) -> V {
         if access["open"].as_array().is_some_and(Vec::is_empty) {
             let mut rows = vec![];
             let mut pass = true;
+            let mut audit = physics::rail::case_auditor(&board, &runs);
             for (i, case) in cases.iter().enumerate() {
-                let v =
-                    physics::rail::audit(&board, &runs, &json!({"conditions":case["conditions"]}))?;
+                let v = audit(&case["conditions"])?;
                 pass &= v["ok"] == true;
                 let mut row = json!({"index":i,"status":v["status"],"rise_k":v["max_rise_k"]});
                 if let Some(dc) = budget {

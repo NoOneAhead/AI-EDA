@@ -55,7 +55,38 @@ def leaves(s, vin, pins, rules):
     require(previous == vin, "bypass changed unrelated copper")
 
 
-def seams(s, rows, widths):
+def before_access(s, *, bends=False):
+    """Undo only probe stubs, then independently rebuild their physical path."""
+    b = s["board"]
+    dft = s["dft"]
+    routes = s["routes"]
+    rows = {r["net"]: deepcopy(r) for r in routes}
+    require(
+        len(rows) == len(routes)
+        and sorted(a["net"] for a in dft["added"]) == sorted(b["probes"])
+        and dft["key"] == s["key"]
+        and dft["ok"] and not dft["missing"] and not dft["open"]
+        and 0 <= dft["checks"] <= dft["budget"] <= 120000,
+        "access revision or budget",
+    )
+    stage = dft.get("bend_search")
+    if bends:
+        require(stage and stage["step_um"] == 250 and stage["max_length_um"] == 8000
+                and 0 <= stage["checks"] <= dft["checks"], "missing bend search")
+    for a in dft["added"]:
+        row = rows[a["net"]]
+        n = 2 if "bend" in a else int(a["from"] != a["at"])
+        require(len(row["lines"]) >= n and row["probe"] == [a["at"], a["layer"]],
+                "probe length or layer")
+        row["probe"] = None
+        if n:
+            del row["lines"][-n:]
+    dft_edits(dict(solution=dict(routes=list(rows.values()))),
+              dict(added=dft["added"], routes=routes), layers=len(b["copper"]), bends=bends)
+    return rows
+
+
+def seams(s, rows, widths, *, allow_reanchor=False):
     log = s["surface"]
     original = {r["net"]: r for r in s["before_surface"]}
     touched = {x["net"] for x in log["edits"]}
@@ -86,6 +117,15 @@ def seams(s, rows, widths):
                 and not post["vias"]
                 and all(layer == 1 for _, _, layer in post["lines"]),
                 "planar replacement",
+            )
+        elif allow_reanchor and edits[-1]["kind"].startswith("Reanchor("):
+            require(
+                re.fullmatch(r"Reanchor\(Trace\(\d+\),Trace\(\d+\)\)", edits[-1]["kind"])
+                and edits[-1]["after"] == 0
+                and all(re.fullmatch(r"(?:Hole|Trace)\(\d+\)", e["kind"]) for e in edits[:-1])
+                and [dict(v, at=None) for v in r["vias"]] == [dict(v, at=None) for v in post["vias"]]
+                and (len(edits) > 1 or r["vias"] == post["vias"]),
+                "unverified signal re-anchor",
             )
         else:
             require(

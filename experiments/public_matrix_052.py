@@ -4,7 +4,7 @@ from collections import Counter
 from copy import deepcopy
 from pathlib import Path
 
-from cold_052 import request
+from cold_052 import request, execution_matches
 from hashlib import sha256
 from common_024 import enc, read, sha
 from contract_051 import GROUPS, STATES, combine, need, PASS, UNKNOWN, FAIL
@@ -115,9 +115,7 @@ def replace_one(base, proof, cold, receipt, engine):
     need(
         proof["revision"] == receipt["revision"]
         and proof["board"] == receipt["board"]
-        and receipt["execution"]["brief"]
-        == request(cold["project"], read(PUBLIC))["brief"]
-        and receipt["execution"]["common"] == read(PUBLIC)["common"],
+        and execution_matches(receipt, request(cold["project"], read(PUBLIC))),
         "mixed revision",
     )
     records = proof["records"]

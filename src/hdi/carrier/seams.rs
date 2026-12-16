@@ -4,6 +4,7 @@
 use super::*;
 use crate::model::Shape;
 pub(in crate::hdi) mod fill;
+pub(in crate::hdi) mod power_face;
 
 #[derive(Clone, Copy, Eq, PartialEq, Ord, PartialOrd, Debug)]
 enum Kind {
@@ -78,35 +79,81 @@ fn witness(a: Shape, b: Shape, all: &[Feature], gap: i32) -> Option<(Pt, Pt)> {
     None
 }
 
+// A parallel slot can be hidden at *both* ends by a pad and a via. Sample
+// equal-width traces over the projected overlap. CAM still checks the full strip.
+fn parallel_slot(a: Shape, b: Shape, all: &[Feature], gap: i32) -> bool {
+    if a.radius != b.radius
+        || a.diagonal != b.diagonal
+        || (a.lo.0 == a.hi.0) != (b.lo.0 == b.hi.0)
+        || a.touches(b)
+        || !a.too_close(b, gap)
+    {
+        return false;
+    }
+    let [p, q, ..] = ends(b);
+    let start = closest(p, a);
+    let step = closest(q, a).minus(start);
+    step != Pt(0, 0)
+        && (1..8).any(|i| {
+            let u = start.plus(Pt(i * step.0 / 8, i * step.1 / 8));
+            let z = closest(u, b);
+            let dot = Shape::circle(Pt((u.0 + z.0) / 2, (u.1 + z.1) / 2), 0);
+            !all.iter().any(|f| f.0.touches(dot))
+        })
+}
+
+fn features(b: &Board, r: &Run, layer: usize) -> Vec<Feature> {
+    let mut items = vec![];
+    for &i in &b.nets[&r.net] {
+        let p = &b.pins[i];
+        if p.l == layer || p.land.as_ref().is_some_and(|land| land.pth_um.is_some()) {
+            items.push(Feature(p.shape(), Kind::Pin));
+            if layer == p.l
+                && let Some(land) = &p.land
+            {
+                for &[x, y, w, h] in &land.extra_copper_um {
+                    items.push(Feature(
+                        Shape::rect(p.at.plus(Pt(x, y)), Pt(w, h)),
+                        Kind::Pin,
+                    ));
+                }
+            }
+        }
+    }
+    for (i, v) in r.vias.iter().enumerate() {
+        if v.layers().contains(&layer) && !v.nfp.contains(&layer) {
+            items.push(Feature(Shape::circle(v.at, v.pad(layer)), Kind::Hole(i)));
+        }
+    }
+    for (i, &(a, z, l)) in r.lines.iter().enumerate() {
+        if l == layer {
+            items.push(Feature(
+                Shape::stroke(a, z, b.trace_width(r, i)),
+                Kind::Trace(i),
+            ));
+        }
+    }
+    items
+}
+
 fn inspect(b: &Board, r: &Run) -> Vec<(Kind, Kind)> {
+    inspect_mode(b, r, false)
+}
+
+fn inspect_mode(b: &Board, r: &Run, private: bool) -> Vec<(Kind, Kind)> {
     let mut issues = vec![];
     for layer in [1, b.n()] {
-        let mut items = vec![];
-        for &i in &b.nets[&r.net] {
-            let p = &b.pins[i];
-            if p.l == layer || p.land.as_ref().is_some_and(|land| land.pth_um.is_some()) {
-                items.push(Feature(p.shape(), Kind::Pin));
-            }
-        }
-        for (i, v) in r.vias.iter().enumerate() {
-            if v.layers().contains(&layer) && !v.nfp.contains(&layer) {
-                items.push(Feature(Shape::circle(v.at, v.pad(layer)), Kind::Hole(i)));
-            }
-        }
-        for (i, &(a, z, l)) in r.lines.iter().enumerate() {
-            if l == layer {
-                items.push(Feature(
-                    Shape::stroke(a, z, b.trace_width(r, i)),
-                    Kind::Trace(i),
-                ));
-            }
-        }
+        let items = features(b, r, layer);
         if items.len() > 1024 {
             continue;
         }
         for (i, a) in items.iter().enumerate() {
             for v in &items[i + 1..] {
-                if exposed(a.0, v.0, &items, b.d.gap) {
+                if exposed(a.0, v.0, &items, b.d.gap)
+                    || private
+                        && matches!((a.1, v.1), (Kind::Trace(_), Kind::Trace(_)))
+                        && parallel_slot(a.0, v.0, &items, b.d.gap)
+                {
                     issues.push((a.1, v.1));
                 }
             }
@@ -367,11 +414,17 @@ pub(in crate::hdi) fn uncommitted(b: &Board, runs: &mut [Run]) -> V {
     )?;
     let before = hash(&json!(runs).to_string());
     let old: Vec<_> = runs.iter().map(|r| (r.net.clone(), r.vias.len())).collect();
-    let mut report = repair_with(b, runs, |paths| {
-        old.iter()
-            .zip(paths)
-            .all(|((k, n), r)| &r.net == k && r.vias.len() == *n)
-    })?;
+    let mut report = repair_selected(
+        b,
+        runs,
+        true,
+        |_| true,
+        |paths| {
+            old.iter()
+                .zip(paths)
+                .all(|((k, n), r)| &r.net == k && r.vias.len() == *n)
+        },
+    )?;
     require(b.verify(runs)?.is_empty(), "surface recheck")?;
     report["before_sha256"] = json!(before);
     report["after_sha256"] = json!(hash(&json!(runs).to_string()));
@@ -379,11 +432,10 @@ pub(in crate::hdi) fn uncommitted(b: &Board, runs: &mut [Run]) -> V {
 }
 
 fn repair_with(b: &Board, runs: &mut [Run], guard: impl Fn(&[Run]) -> bool) -> V {
-    repair_selected(b, runs, |_| true, guard)
+    repair_selected(b, runs, false, |_| true, guard)
 }
 
-/// These octilinear routes are single-layer trees of at most four edges.
-/// Reject overlap or a crossing away from a shared node before comparing length.
+/// Reject overlap or a crossing away from a shared node on one layer.
 fn simple_tree(lines: &[Edge]) -> bool {
     lines.iter().enumerate().all(|(i, &(a, z, _))| {
         a != z
@@ -502,7 +554,7 @@ pub(in crate::hdi) fn signals(b: &Board, runs: &mut [Run], bypass: &Value) -> V 
             runs[i] = old;
         }
     }
-    let mut result = repair_selected(b, runs, eligible, guard)?;
+    let mut result = repair_selected(b, runs, false, eligible, guard)?;
     shorter.extend(parse::<Vec<Value>>(&result["edits"])?);
     result["edits"] = json!(shorter);
     require(
@@ -514,9 +566,114 @@ pub(in crate::hdi) fn signals(b: &Board, runs: &mut [Run], bypass: &Value) -> V 
     Ok(result)
 }
 
+// Both retained branches must actually reach another barrel on their own
+// layer, one of them the replacement anchor. Neither a stub nor two traces
+// on one layer prove that the old via is still needed.
+fn retained_links(r: &Run, old: Pt, new: Pt, face: usize) -> bool {
+    let barrels: Set<_> = r.vias.iter().map(|v| v.at).collect();
+    if old == new || !barrels.contains(&old) || !barrels.contains(&new) {
+        return false;
+    }
+    let mut adj: Map<(usize, Pt), Vec<Pt>> = Map::new();
+    for &(a, z, l) in &r.lines {
+        if l != face {
+            adj.entry((l, a)).or_default().push(z);
+            adj.entry((l, z)).or_default().push(a);
+        }
+    }
+    let mut reached = Set::new();
+    let mut linked = false;
+    let mut other = false;
+    for &(layer, root) in adj.keys().filter(|(_, p)| *p == old) {
+        let mut todo = vec![root];
+        let mut seen = Set::new();
+        while let Some(p) = todo.pop() {
+            if !seen.insert(p) {
+                continue;
+            }
+            if p != old && barrels.contains(&p) {
+                reached.insert(layer);
+                linked |= p == new;
+                other |= p != new;
+            }
+            if let Some(next) = adj.get(&(layer, p)) {
+                todo.extend(next.iter().copied());
+            }
+        }
+    }
+    linked && other && reached.len() >= 2
+}
+
+fn reanchor(b: &Board, r: &Run, i: usize, j: usize, out: &mut Vec<Run>) {
+    let (a, z, face) = r.lines[i];
+    let (u, v, layer) = r.lines[j];
+    if face != layer
+        || b.plane(&r.net).is_some()
+        || b.d.rules.clearance.contains_key(&r.net)
+        || r.vias.iter().any(|v| {
+            v.drill != Drill::Through
+                || v.vip
+                || v.filled
+                || v.capped
+                || !v.nfp.is_empty()
+                || v.backdrill.is_some()
+                || v.first != 1
+                || v.last != b.n()
+        })
+    {
+        return;
+    }
+    for (end, joint) in [(a, z), (z, a)] {
+        if r.vias.iter().any(|v| v.at == joint)
+            || b.nets[&r.net].iter().any(|&k| b.pins[k].at == joint)
+        {
+            continue;
+        }
+        let mut links = r
+            .lines
+            .iter()
+            .copied()
+            .enumerate()
+            .filter(|(k, e)| *k != i && e.2 == face)
+            .filter_map(|(k, e)| opposite(e, joint).map(|pt| (k, pt)));
+        let (Some((h, old)), None) = (links.next(), links.next()) else {
+            continue;
+        };
+        if h == j {
+            continue;
+        }
+        for new in [u, v] {
+            if !retained_links(r, old, new, face) {
+                continue;
+            }
+            for path in eco::local::paths(new, end, face) {
+                if path
+                    .iter()
+                    .any(|(x, y, _)| x.d2(*y) < i64::from(b.d.grid).pow(2))
+                {
+                    continue;
+                }
+                let alt = replace(r, &[h, i], &path);
+                if alt.length() < r.length()
+                    && simple_tree(
+                        &alt.lines
+                            .iter()
+                            .copied()
+                            .filter(|e| e.2 == face)
+                            .collect::<Vec<_>>(),
+                    )
+                {
+                    out.push(alt);
+                }
+            }
+        }
+    }
+}
+
 fn repair_selected(
     b: &Board,
     runs: &mut [Run],
+    private: bool,
     eligible: impl Fn(&Run) -> bool,
     guard: impl Fn(&[Run]) -> bool,
 ) -> V {
@@ -528,27 +685,39 @@ fn repair_selected(
         if b.d.locked.contains(&net) || !eligible(&runs[idx]) {
             continue;
         }
-        let mut pending = inspect(b, &runs[idx]);
+        let mut pending = inspect_mode(b, &runs[idx], private);
         while !pending.is_empty() && tries < 1024 {
             let mut seen = Set::new();
             let mut improved = false;
             'search: for &(x, y) in &pending {
-                for item in [x, y] {
+                for (item, peer) in [(x, y), (y, x)] {
                     if !seen.insert(item) {
                         continue;
                     }
-                    for candidate in candidates(b, &runs[idx], item) {
+                    let mut options = candidates(b, &runs[idx], item);
+                    let regular = options.len();
+                    if private && let (Kind::Trace(i), Kind::Trace(j)) = (item, peer) {
+                        reanchor(b, &runs[idx], i, j, &mut options);
+                    }
+                    for (choice, candidate) in options.into_iter().enumerate() {
                         if tries >= 1024 {
                             break 'search;
                         }
                         tries += 1;
-                        let issues = inspect(b, &candidate);
-                        if issues.len() >= pending.len() {
+                        let issues = inspect_mode(b, &candidate, private);
+                        if issues.len() >= pending.len()
+                            || (choice >= regular && !issues.is_empty())
+                        {
                             continue;
                         }
                         let previous = std::mem::replace(&mut runs[idx], candidate);
                         if b.verify(runs).is_ok_and(|open| open.is_empty()) && guard(runs) {
-                            edits.push(json!({"net":net,"kind":format!("{item:?}"),"before":pending.len(),"after":issues.len(),"delta_um":runs[idx].length()-previous.length()}));
+                            let kind = if choice < regular {
+                                format!("{item:?}")
+                            } else {
+                                format!("Reanchor({item:?},{peer:?})")
+                            };
+                            edits.push(json!({"net":net,"kind":kind,"before":pending.len(),"after":issues.len(),"delta_um":runs[idx].length()-previous.length()}));
                             pending = issues;
                             improved = true;
                             break 'search;
@@ -639,6 +808,47 @@ mod tests {
 #[cfg(test)]
 mod signal_tests {
     use super::*;
+    #[test]
+    fn endpoints_can_hide_a_parallel_slot() {
+        let a = Shape::stroke(Pt(0, 0), Pt(2400, 0), 120);
+        let b = Shape::stroke(Pt(1800, 200), Pt(600, 200), 120);
+        let ends = [
+            Feature(Shape::circle(Pt(600, 200), 360), Kind::Hole(0)),
+            Feature(Shape::circle(Pt(1800, 200), 360), Kind::Hole(1)),
+        ];
+        assert!(!exposed(a, b, &ends, 120));
+        assert!(parallel_slot(a, b, &ends, 120));
+        assert!(!parallel_slot(a, b, &ends, 80));
+        let copper = Feature(Shape::rect(Pt(1200, 100), Pt(1400, 200)), Kind::Pin);
+        assert!(!parallel_slot(a, b, &[copper], 120));
+    }
+
+    #[test]
+    fn retained_links_need_two_other_complete_layers() {
+        let a = Pt(0, 0);
+        let b = Pt(1800, 0);
+        let c = Pt(0, 1800);
+        let join = Pt(900, 0);
+        let mut r = Run::default();
+        for at in [a, b, c] {
+            r.vias.push(
+                parse(&json!({"drill":"through","at":at,"first":1,"last":4,
+                       "tool":260,"finished":220,"plate":20,"land":500,"anti":800}))
+                .unwrap(),
+            );
+        }
+        r.lines = vec![(a, join, 2), (b, join, 2), (c, a, 4)];
+        assert!(retained_links(&r, a, b, 1));
+        assert!(!retained_links(&r, a, b, 4));
+        r.lines[2].2 = 2;
+        assert!(!retained_links(&r, a, b, 1));
+        r.lines[2] = (a, Pt(0, 900), 4);
+        assert!(!retained_links(&r, a, b, 1));
+        r.lines[2] = (c, a, 4);
+        r.lines[1].2 = 3;
+        assert!(!retained_links(&r, a, b, 1));
+    }
+
     #[test]
     fn reject_repeated_stems_and_interior_crossings() {
         let stem = (Pt(0, 0), Pt(6000, 0), 1);

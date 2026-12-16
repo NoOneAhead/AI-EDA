@@ -1,0 +1,744 @@
+{
+  "schema": "DevelopmentHistory/1",
+  "version": "0.65.0",
+  "scope": "仅限公开开发试验，保留各次实际程序摘要。版本指归档批次，开发程序可能沿用旧版号。未纳入正式评分，不代表硬件测试、认证或生产结论。",
+  "formal_grading": false,
+  "formal_results": null,
+  "hardware_tested": false,
+  "public_input_sha256": "898d5f394d7c925cfe7da511302dcdb755f035b73524ac82209fc3f60d0abacb",
+  "contract_sha256": "54bca8e0ed1118d8b193f393b6d950df30480242d335075405b46fa6312ecc9c",
+  "evidence": "各步使用本步制造报告绑定的交付包。双冷记录取初次包和复跑回执，单次试验未补算第二次。文件摘要为原始字节 SHA-256，routes_sha256 用键排序紧凑 JSON。两题定向分级均为本版开发记录，正式成绩仅采用独立发布验收。",
+  "costs": "沿用定向报告的每类调用记录。默认 CLI 和 MCP 各一次，详细 CLI 包含两次冷启动。开发机器负载不同，不作提速比较。",
+  "projects": {
+    "9": {
+      "request_sha256": "5b6294727d2de5d8ed1a34825942e562f84297909f35db4982af8140df6030a2",
+      "engine": "bga_controller",
+      "through_um": [
+        240,
+        200,
+        420
+      ],
+      "delivery_status": "structure_only",
+      "holds": [
+        "upstream"
+      ],
+      "trials": [
+        {
+          "step": 1,
+          "mode": "targeted_single",
+          "engine_sha256": "e533c5d5a4ae1cc9761c91d9c956ed50d118695692550d18e8d11f5907d176be",
+          "revision": "49567455678fa51ad992d38a043f16f71b6627213d1d95a95c8ba35626a206f1",
+          "receipt_sha256": "5503440b319132fd440248571514bc2e14578471e07afe5d9679743e068e2a7b",
+          "source_sha256": "6534528679ebe04a1f549111d90b5ae951b697e84467f678cdbead337416968a",
+          "routes_sha256": "2c8412613c49ead135ec16daa181c4eb3a3d48ae34608b57b21b283a8069882e",
+          "manufacturing_sha256": "245a414799a3e2e396e2dfaa81831bfce421cc82712ef8d5d1d4a9f9ccb2053f",
+          "nets": 38,
+          "open_nets": 0,
+          "contacts": 5,
+          "through_holes": 162,
+          "line_gap_um": [
+            120,
+            120
+          ],
+          "L2_cam": "PASS",
+          "geometry": "PASS",
+          "cam": "PASS",
+          "M09": "UNKNOWN",
+          "failures": [],
+          "gaps": [
+            "SAME_NET_VOID_REVIEW",
+            "ENCLOSED_SAME_NET_CAVITY",
+            "UNVERIFIED_INNER_LINE_GAP",
+            "UNVERIFIED_INNER_COPPER_REQUIREMENT",
+            "UNVERIFIED_MASK_DAM_AND_TENT",
+            "UNVERIFIED_PLATING_AND_POSITION",
+            "UNVERIFIED_HOLED_PAD_RULE_FOR_VIAS",
+            "UNVERIFIED_EDGE_RULE"
+          ],
+          "open_slits": 2,
+          "cavities": 1,
+          "M10": "PASS",
+          "M11": "PASS",
+          "foreign_mask_clearance_um": 45.0
+        },
+        {
+          "step": 2,
+          "mode": "targeted_single",
+          "engine_sha256": "efb4b0202a87b101543c0a8054d3ca3d7403eb6dfe1ea1fb33cf93dc83a2a2a8",
+          "revision": "ddafdd591b65c156879858a9809f4dd92add39e40e54b7f8061fb7e52bcd0f75",
+          "receipt_sha256": "0fa0deb7c4ddd3fb115e261df31add3084ed921d777303fd343d18268a8ef08e",
+          "source_sha256": "c1cc34d43fad4357d74e6a1d6c5adfc24d55bb00f9ba8dfb8cb67641b139c2a8",
+          "routes_sha256": "443e7a1068787fe3ddb0c73ed3ec1d00e2b4974048c60b2b52de7a0aac737f61",
+          "manufacturing_sha256": "e1b971971b0b5a02741b4f513135e6ca7f726d0b8a48f8209eaee7662f59ec93",
+          "nets": 38,
+          "open_nets": 0,
+          "contacts": 5,
+          "through_holes": 162,
+          "line_gap_um": [
+            120,
+            120
+          ],
+          "L2_cam": "PASS",
+          "geometry": "PASS",
+          "cam": "PASS",
+          "M09": "UNKNOWN",
+          "failures": [],
+          "gaps": [
+            "SAME_NET_VOID_REVIEW",
+            "ENCLOSED_SAME_NET_CAVITY",
+            "UNVERIFIED_INNER_LINE_GAP",
+            "UNVERIFIED_INNER_COPPER_REQUIREMENT",
+            "UNVERIFIED_MASK_DAM_AND_TENT",
+            "UNVERIFIED_PLATING_AND_POSITION",
+            "UNVERIFIED_HOLED_PAD_RULE_FOR_VIAS",
+            "UNVERIFIED_EDGE_RULE"
+          ],
+          "open_slits": 1,
+          "cavities": 1,
+          "M10": "PASS",
+          "M11": "PASS",
+          "foreign_mask_clearance_um": 45.0
+        },
+        {
+          "step": 3,
+          "mode": "targeted_double_cold",
+          "engine_sha256": "78bd99194e64ccd47b0669086fc055626bd1f8f12ae1be9c12e7b95edce50748",
+          "revision": "898d9de3c94514a65c2bc2462c8c3f9f04f47ef2661e19a003de9d0adc1df923",
+          "receipt_sha256": "5a21ed46848bcd1cacdf1a3101b802867519fac5f5d76777912ad427e787cd94",
+          "source_sha256": "179288e847826731a12e4bffbe4650c62dfda1d956a956053198ced5f18b3c7b",
+          "routes_sha256": "a844d922acdab0f4acdb30ebf2fc400e3cc1f2da2e4b65dee2da6c11a61be109",
+          "manufacturing_sha256": "c2520330c0860c073c2536d1d5151f6fe85f6c90059b3104ff6230b028b3e779",
+          "nets": 38,
+          "open_nets": 0,
+          "contacts": 5,
+          "through_holes": 162,
+          "line_gap_um": [
+            120,
+            120
+          ],
+          "L2_cam": "PASS",
+          "geometry": "PASS",
+          "cam": "PASS",
+          "M09": "UNKNOWN",
+          "failures": [],
+          "gaps": [
+            "UNVERIFIED_INNER_LINE_GAP",
+            "UNVERIFIED_INNER_COPPER_REQUIREMENT",
+            "UNVERIFIED_MASK_DAM_AND_TENT",
+            "UNVERIFIED_PLATING_AND_POSITION",
+            "UNVERIFIED_HOLED_PAD_RULE_FOR_VIAS",
+            "UNVERIFIED_EDGE_RULE"
+          ],
+          "open_slits": 0,
+          "cavities": 0,
+          "M10": "PASS",
+          "M11": "PASS",
+          "foreign_mask_clearance_um": 45.0,
+          "repeat_receipt_sha256": "5a21ed46848bcd1cacdf1a3101b802867519fac5f5d76777912ad427e787cd94",
+          "cold_sha256": "03f34321c7a33ed648a48137e7b52c3c0f3babed59ce7851247fd126dd845e74",
+          "origin_sha256": "cab26cdb79199b8a6061f75fbefbe5e64c1a4cde7260d36d22554abda83b6479",
+          "contract_report_sha256": "afbaecb1226a647caf2a8dcb3c491bf8804d47638a97ea92f6e3c5335890c5d3",
+          "M13": "PASS",
+          "contract": "UNKNOWN"
+        },
+        {
+          "step": 5,
+          "mode": "targeted_double_cold",
+          "engine_sha256": "93e658d252902bde3fa62421ab19ab063de8e63f33da7139cb01da3cb8e253a7",
+          "revision": "613bc7115d308a528bba2ed70206bddfc34b717e53ef969fced2b412e4a848e7",
+          "receipt_sha256": "7a3ad6442695e939829fb143038ab613899ecd7a4ba529d0422fcb4f5cac6e4c",
+          "source_sha256": "a3c0094c06aad5d192241c0dd5c8c3b897c8b927d2d96adca14fc0b276e87f23",
+          "routes_sha256": "8c01cc02433ffc39533e25a768e57e84ac2a84615cf00397cc00cf7c80d89648",
+          "manufacturing_sha256": "641f37035f254fafc196f01f8bdd09021668a4d52a63b28877739f69561d417d",
+          "nets": 38,
+          "open_nets": 0,
+          "contacts": 5,
+          "through_holes": 162,
+          "line_gap_um": [
+            120,
+            140
+          ],
+          "L2_cam": "PASS",
+          "geometry": "PASS",
+          "cam": "PASS",
+          "M09": "UNKNOWN",
+          "failures": [],
+          "gaps": [
+            "UNVERIFIED_INNER_LINE_GAP",
+            "UNVERIFIED_INNER_COPPER_REQUIREMENT",
+            "UNVERIFIED_MASK_DAM_AND_TENT",
+            "UNVERIFIED_PLATING_AND_POSITION",
+            "UNVERIFIED_HOLED_PAD_RULE_FOR_VIAS"
+          ],
+          "open_slits": 0,
+          "cavities": 0,
+          "M10": "PASS",
+          "M11": "PASS",
+          "foreign_mask_clearance_um": 65.0,
+          "repeat_receipt_sha256": "7a3ad6442695e939829fb143038ab613899ecd7a4ba529d0422fcb4f5cac6e4c",
+          "cold_sha256": "3362b573f4a99205974f838b38d84611c9573c04150021358fcd63417d859462",
+          "origin_sha256": "cb77905256c494707bd8c720f0f182f4bd6478393035bac559c8fef58fd68384",
+          "contract_report_sha256": "cb781a317786322d08884c30d33f9b0ac999dd92d1fabf2e00e5d867548b7cb3",
+          "M13": "PASS",
+          "contract": "UNKNOWN"
+        }
+      ],
+      "targeted": {
+        "step": 5,
+        "dev_report_sha256": "7c67c0f7e105331b66f58914dbdbeed04cc81079106874f7d0679da257f39855",
+        "indexed_files": 109,
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "UNKNOWN",
+          "L4": "UNKNOWN"
+        },
+        "open_items": {
+          "M02": "UNKNOWN",
+          "M03": "UNKNOWN",
+          "M04": "UNKNOWN",
+          "M05": "UNKNOWN",
+          "M06": "UNKNOWN",
+          "M07": "UNKNOWN",
+          "M08": "UNKNOWN",
+          "M09": "UNKNOWN",
+          "M12": "UNKNOWN"
+        },
+        "electrical_sha256": "c035b30b1abf841f49390161da3fd06c287f382a60370c0989a3a24450495a7c",
+        "structural_M02": "PASS",
+        "application": "UNKNOWN",
+        "unverified_components": 38,
+        "M14": "PASS",
+        "contract": "UNKNOWN",
+        "costs": {
+          "hardware_project_cli_default": {
+            "recorded_calls": 1,
+            "request_bytes": 879,
+            "reply_bytes": 1044,
+            "input_tokens": 290,
+            "output_tokens": 363,
+            "seconds": 149.38508740000543
+          },
+          "hardware_project_cli_detail": {
+            "recorded_calls": 2,
+            "request_bytes": 1786,
+            "reply_bytes": 13274,
+            "input_tokens": 588,
+            "output_tokens": 5474,
+            "seconds": 380.7356688
+          },
+          "hardware_project_mcp_default": {
+            "recorded_calls": 1,
+            "query_bytes": 991,
+            "reply_bytes": 1504,
+            "query_tokens": 323,
+            "reply_tokens": 510,
+            "ms": 123101.66030000255
+          }
+        }
+      },
+      "changes": [
+        {
+          "steps": [
+            1,
+            2,
+            3
+          ],
+          "result": "在原 120/120 µm 线宽线距下，开缝由 2 降至 1 再至 0，闭腔由 1 处降为 0。板厂规则缺证保留。"
+        },
+        {
+          "steps": [
+            3,
+            5
+          ],
+          "result": "增大球间单线通道净距，保持 120 µm 线宽，补入单板 CNC 边距依据。独立套准及线宽联合压力由负转正。孔盘适用范围和线宽下偏压力仍未解决。",
+          "prior_sensitivity_sha256": "cab3f24d17bc05260c89cdab52924a78a71711e4963a757c640689fe2b46d218",
+          "sensitivity_only_um": {
+            "registration": 50.8,
+            "before_mask_clearance_high_width": -17.799999999999997,
+            "after_mask_clearance_high_width": 2.200000000000003,
+            "after_low_width_margin": -4.0,
+            "after_different_net_pad_if_applicable": -120.0
+          }
+        },
+        {
+          "steps": [
+            5,
+            9
+          ],
+          "result": "第 5 步旧开发件的孔盘候选未记录 foreign_copper，使用新增此项的严格审查会触发 E_DRILL_DESIGN。后续第 9 步单次开发件补入该项，未改原题、设计修订或导出铜。两个回执不可互换。仅记录单包来源检查，不转移第 5 步的双冷分级。",
+          "field": "source.drill_design.considered[].foreign_copper",
+          "mode": "targeted_single_origin_only",
+          "engine_sha256": "34624243034eeb9bd54a3fa4445c89f4af9a78dd89ca3107b234d0e1c4920b20",
+          "revision": "613bc7115d308a528bba2ed70206bddfc34b717e53ef969fced2b412e4a848e7",
+          "receipt_sha256": "c43d3479e2c71dcc33f154947855c5ec61b31b44bda401eb4680afd77688412e",
+          "source_sha256": "00d9da45b5dc99352564f23b561f05e96458434682c92d319e7353e2db017fc1",
+          "origin_sha256": "db744205583df500ddef944eb5e848e614b14afede8ba1de1c77ee40c30b81d0",
+          "changed_manifest_entries": [
+            "source.json"
+          ],
+          "drill_cases": [
+            {
+              "through_um": [
+                240,
+                200,
+                400
+              ],
+              "foreign_copper": true
+            },
+            {
+              "through_um": [
+                240,
+                200,
+                420
+              ],
+              "foreign_copper": true
+            },
+            {
+              "through_um": [
+                240,
+                200,
+                450
+              ],
+              "foreign_copper": true
+            },
+            {
+              "through_um": [
+                320,
+                280,
+                500
+              ],
+              "foreign_copper": false
+            }
+          ]
+        }
+      ],
+      "drill_local_check": {
+        "cases": 31644,
+        "passed": 31644,
+        "report_sha256": "614fdced713b67a3d3ce514b99fd771b7a809fe55fc68dfe6dead30dd577da3b",
+        "scope": "仅验证尺寸判据，不构成制板资质。"
+      }
+    },
+    "12": {
+      "request_sha256": "da9eaecb5c79fb37725c01b11390b3973463af82cd5c0bbaa8ece49dcfcac09e",
+      "engine": "phase_bridge",
+      "through_um": [
+        340,
+        300,
+        600
+      ],
+      "delivery_status": "structure_only",
+      "holds": [
+        "upstream"
+      ],
+      "trials": [
+        {
+          "step": 8,
+          "mode": "targeted_single",
+          "engine_sha256": "6922ba223c272a706cfebb4154fd18c2eceb0cb8391103a60700d4b5c847bc11",
+          "revision": "5f8a12c13f1d336da1ef3a4a21df7abfcfa10f27c43e92088681663a130ba92e",
+          "receipt_sha256": "01fb6baa73ee8376b4aaa60fa09472129318f212ef0d62b26bf797c7b8c8a864",
+          "source_sha256": "4a2c15122adb22ff4ed8c309c3a04e4843aa3643f0826ba9528c4e6286e23fea",
+          "routes_sha256": "f84ef3351ecdf2fd24cfcb0f518f6eb310d9eb6d4c4b722c7ffa804d0cdacee3",
+          "manufacturing_sha256": "6aa046c07e56b6668d9b7a90d79ed6eeb569858c96e2baa2fff31e4e53199fc9",
+          "nets": 58,
+          "open_nets": 0,
+          "contacts": 4,
+          "through_holes": 289,
+          "line_gap_um": [
+            150,
+            150
+          ],
+          "L2_cam": "PASS",
+          "geometry": "PASS",
+          "cam": "PASS",
+          "M09": "FAIL",
+          "failures": [
+            "STENCIL_RELEASE"
+          ],
+          "gaps": [
+            "SAME_NET_VOID_REVIEW",
+            "ENCLOSED_SAME_NET_CAVITY",
+            "NO_REFERENCED_BUILDUP"
+          ],
+          "open_slits": 8,
+          "cavities": 2,
+          "M10": "PASS",
+          "M11": "PASS",
+          "minimum_stencil_area_ratio": 0.6082644628099173
+        },
+        {
+          "step": 9,
+          "mode": "targeted_single",
+          "engine_sha256": "34624243034eeb9bd54a3fa4445c89f4af9a78dd89ca3107b234d0e1c4920b20",
+          "revision": "5f8a12c13f1d336da1ef3a4a21df7abfcfa10f27c43e92088681663a130ba92e",
+          "receipt_sha256": "ac59d3167d9aabe24a4735ba06aba0417aaacb72bf6e200a45a9af891acc0a5f",
+          "source_sha256": "be444cea328c8735ccaf65de3d6f9249f414aeeecf40a1a1933962a3c0993081",
+          "routes_sha256": "f84ef3351ecdf2fd24cfcb0f518f6eb310d9eb6d4c4b722c7ffa804d0cdacee3",
+          "manufacturing_sha256": "76c025db1bbebe7453ecc21724e7de0a4fb12189cfd0ecd2352fbb7f9c1c7ad3",
+          "nets": 58,
+          "open_nets": 0,
+          "contacts": 4,
+          "through_holes": 289,
+          "line_gap_um": [
+            150,
+            150
+          ],
+          "L2_cam": "PASS",
+          "geometry": "PASS",
+          "cam": "PASS",
+          "M09": "FAIL",
+          "failures": [
+            "STENCIL_RELEASE"
+          ],
+          "gaps": [
+            "SAME_NET_VOID_REVIEW",
+            "ENCLOSED_SAME_NET_CAVITY",
+            "NO_REFERENCED_BUILDUP"
+          ],
+          "open_slits": 8,
+          "cavities": 2,
+          "M10": "PASS",
+          "M11": "PASS",
+          "minimum_stencil_area_ratio": 0.6082644628099173
+        },
+        {
+          "step": 10,
+          "mode": "targeted_double_cold",
+          "engine_sha256": "e62dd2fd49b5ed3e2427a42d3f868927f44497f3be3578aacf3b7fe98d6313fa",
+          "revision": "44fea55b91c9fb2ddbbe6ae90500d6e8dd9a824fde7c2cc71ac380ab1c64d372",
+          "receipt_sha256": "154d7e97b48de6d8e27f439d9c2c1762d1e8953e142b13d425f264408404619a",
+          "source_sha256": "d560435752b91f29c7716aae4d1f5d12ca03af204f27e560e5cf196935952523",
+          "routes_sha256": "b52fff3bce6f849e3ecc86bc1e74176968e8328d30921c949c3867c5d66b16ac",
+          "manufacturing_sha256": "ac8bd64b9230adfe772805105f546f921b8803dd8c4ea7680d62b2f91968971b",
+          "nets": 58,
+          "open_nets": 0,
+          "contacts": 4,
+          "through_holes": 289,
+          "line_gap_um": [
+            150,
+            150
+          ],
+          "L2_cam": "PASS",
+          "geometry": "PASS",
+          "cam": "PASS",
+          "M09": "UNKNOWN",
+          "failures": [],
+          "gaps": [
+            "SAME_NET_VOID_REVIEW",
+            "ENCLOSED_SAME_NET_CAVITY",
+            "NO_REFERENCED_BUILDUP"
+          ],
+          "open_slits": 8,
+          "cavities": 2,
+          "M10": "PASS",
+          "M11": "PASS",
+          "minimum_stencil_area_ratio": 0.6640316205533597,
+          "repeat_receipt_sha256": "fd4f9d978825297d8ad71cbc249d4cee10198b16cd01ac551057648963de3c83",
+          "cold_sha256": "04b0098d5829810e636978bd758f04d7ba0c1b11f497c91f22fc222cf7cef98d",
+          "origin_sha256": "3e78b04375c45d10164288c05abbe2aeb012354435449594304e69032be1c7f2",
+          "contract_report_sha256": "536816d110aecda431939b214c933152c2f05230f7ebabdf86b4b74e54b13518",
+          "M13": "FAIL",
+          "contract": "FAIL"
+        },
+        {
+          "step": 12,
+          "mode": "targeted_double_cold",
+          "engine_sha256": "85bbf2a8d77b690df32663cbb9186fdb616cf9853bf4e93f6f962fa45c166e70",
+          "revision": "44fea55b91c9fb2ddbbe6ae90500d6e8dd9a824fde7c2cc71ac380ab1c64d372",
+          "receipt_sha256": "5e8c4bedf7cf992a0aea7cc97393d9fad1cf1928dd951e0127fd8bcea48c15ce",
+          "source_sha256": "cd13e8d1871c8f21f898b280a8c94420bd55140821889b2369f552c40d83f551",
+          "routes_sha256": "b52fff3bce6f849e3ecc86bc1e74176968e8328d30921c949c3867c5d66b16ac",
+          "manufacturing_sha256": "3d27f60cfabfa72b51991a9374dd0e03e2375800fed2dff346470d8244bcbea8",
+          "nets": 58,
+          "open_nets": 0,
+          "contacts": 4,
+          "through_holes": 289,
+          "line_gap_um": [
+            150,
+            150
+          ],
+          "L2_cam": "PASS",
+          "geometry": "PASS",
+          "cam": "PASS",
+          "M09": "UNKNOWN",
+          "failures": [],
+          "gaps": [
+            "SAME_NET_VOID_REVIEW",
+            "ENCLOSED_SAME_NET_CAVITY",
+            "NO_REFERENCED_BUILDUP"
+          ],
+          "open_slits": 8,
+          "cavities": 2,
+          "M10": "PASS",
+          "M11": "PASS",
+          "minimum_stencil_area_ratio": 0.6640316205533597,
+          "repeat_receipt_sha256": "5e8c4bedf7cf992a0aea7cc97393d9fad1cf1928dd951e0127fd8bcea48c15ce",
+          "cold_sha256": "f9ac4ac01e002d7ffc0eac2de76cc34b20eb0284a4eed087b03b946a34d83979",
+          "origin_sha256": "f4a4448c0d535a06ee2d01a7db62afa67ea3a680c85cdfeb594e2d7ea318334c",
+          "contract_report_sha256": "e4e7cb10162365576f1798ab3ea943bf0efb0552f6cf9f98b4ad59361eaae2b5",
+          "M13": "PASS",
+          "contract": "UNKNOWN"
+        },
+        {
+          "step": 13,
+          "mode": "targeted_double_cold",
+          "engine_sha256": "83ac5fade9e6f1e050bb2a21159efa550bbb7e3dba6e801791a26438ca95fbaf",
+          "revision": "016aaf4a6bc3464d84f99b7ab9637a981acf2709f6d320a8d5d7d3c21f7b6187",
+          "receipt_sha256": "4c391aaf4d55b2aa5de338178179848866da13f35a147db4daa395be3ca24ab2",
+          "source_sha256": "cc697c4be7ecb15c787ef13971b40272673356a977998dce27fb5f44a9ec6acf",
+          "routes_sha256": "f5dd64f8729e896d87ffd6e957d69b2f379b396e36665dc90e90e0fb1361e122",
+          "manufacturing_sha256": "c723e3a810cabca8097a73924e98d0ed49153d46cee67c7399f961874ae7776c",
+          "nets": 58,
+          "open_nets": 0,
+          "contacts": 4,
+          "through_holes": 289,
+          "line_gap_um": [
+            150,
+            150
+          ],
+          "L2_cam": "PASS",
+          "geometry": "PASS",
+          "cam": "PASS",
+          "M09": "UNKNOWN",
+          "failures": [],
+          "gaps": [
+            "NO_REFERENCED_BUILDUP"
+          ],
+          "open_slits": 0,
+          "cavities": 0,
+          "M10": "PASS",
+          "M11": "PASS",
+          "minimum_stencil_area_ratio": 0.6640316205533597,
+          "repeat_receipt_sha256": "4c391aaf4d55b2aa5de338178179848866da13f35a147db4daa395be3ca24ab2",
+          "cold_sha256": "b4fc3e51ef948dc88e459131a6ddfba030c2c4f00dae64efbe160dffa24fb522",
+          "origin_sha256": "63ddaa982628cd39c3048bc54034418bbe2d9e991f1a59de4d16d6da0c4023d8",
+          "contract_report_sha256": "eb500a0b27ca8a3b4146b22d92162066f5166ea2359c572123f9d751708b37f7",
+          "M13": "PASS",
+          "contract": "UNKNOWN"
+        }
+      ],
+      "targeted": {
+        "step": 13,
+        "dev_report_sha256": "d57614e86e7c1e6978eacf512c70533e770d9deb9e2915c384f757b48d432342",
+        "indexed_files": 109,
+        "levels": {
+          "L1": "PASS",
+          "L2": "PASS",
+          "L3": "UNKNOWN",
+          "L4": "UNKNOWN"
+        },
+        "open_items": {
+          "M02": "UNKNOWN",
+          "M03": "UNKNOWN",
+          "M04": "UNKNOWN",
+          "M05": "UNKNOWN",
+          "M06": "UNKNOWN",
+          "M07": "UNKNOWN",
+          "M08": "UNKNOWN",
+          "M09": "UNKNOWN",
+          "M12": "UNKNOWN"
+        },
+        "electrical_sha256": "a8e589174b8e98f1ea5945dbdfab8e30c7c22d4af7e56ab894fbe6dbee6ff6a8",
+        "structural_M02": "PASS",
+        "application": "UNKNOWN",
+        "unverified_components": 96,
+        "M14": "PASS",
+        "contract": "UNKNOWN",
+        "costs": {
+          "hardware_project_cli_default": {
+            "recorded_calls": 1,
+            "request_bytes": 915,
+            "reply_bytes": 1084,
+            "input_tokens": 302,
+            "output_tokens": 369,
+            "seconds": 7.180420299991965
+          },
+          "hardware_project_cli_detail": {
+            "recorded_calls": 2,
+            "request_bytes": 1858,
+            "reply_bytes": 14830,
+            "input_tokens": 612,
+            "output_tokens": 6098,
+            "seconds": 13.179383800001233
+          },
+          "hardware_project_mcp_default": {
+            "recorded_calls": 1,
+            "query_bytes": 1027,
+            "reply_bytes": 1546,
+            "query_tokens": 335,
+            "reply_tokens": 523,
+            "ms": 7106.523199996445
+          }
+        }
+      },
+      "changes": [
+        {
+          "baseline": "v0.63.0",
+          "step": 8,
+          "result": "旧版两条旁路无可证明的顶层铜路。通过供电支路追加走线恢复，保持上游阻断。",
+          "prior_review_sha256": "a72a52e24933071e488af58915330eb9ed7f2174e14fab7a58c9773204ea2e8e",
+          "prior_replay_sha256": "f59459198a4477d2687df226bb95ecaef48cf4c614139dc413d198662786f9bd",
+          "prior_M14": "FAIL",
+          "before": [
+            {
+              "from": "CA.1",
+              "to": "UA.3",
+              "center_um": 2250.0,
+              "radius_um": 5000,
+              "upper_um": null,
+              "limit_um": 7000
+            },
+            {
+              "from": "CB.1",
+              "to": "UB.3",
+              "center_um": 2250.0,
+              "radius_um": 5000,
+              "upper_um": null,
+              "limit_um": 7000
+            }
+          ],
+          "after": [
+            {
+              "center_um": 2250.0,
+              "from": "CA.1",
+              "limit_um": 7000,
+              "radius_um": 5000,
+              "to": "UA.3",
+              "upper_um": 2250
+            },
+            {
+              "center_um": 2250.0,
+              "from": "CB.1",
+              "limit_um": 7000,
+              "radius_um": 5000,
+              "to": "UB.3",
+              "upper_um": 2250
+            }
+          ]
+        },
+        {
+          "steps": [
+            9,
+            10
+          ],
+          "result": "按相同工艺更改实装驱动器的散热盘钢网开口，M09 钢网硬失败解除。没有新增板厂证明。",
+          "strategy_sha256": "ecefe7d060de9fd1fb340d99c7d859aeb2c7ef667284b84478086ffde3db3263",
+          "changed_count": 3,
+          "stencil_um": 110,
+          "loss_per_edge_um": 10,
+          "minimum_area_ratio": 0.66,
+          "before_xywh_um": [
+            [
+              0,
+              -630,
+              1500,
+              1060
+            ],
+            [
+              0,
+              630,
+              1500,
+              1060
+            ],
+            [
+              -250,
+              -1530,
+              250,
+              340
+            ],
+            [
+              -250,
+              1530,
+              250,
+              340
+            ],
+            [
+              250,
+              -1530,
+              250,
+              340
+            ],
+            [
+              250,
+              1530,
+              250,
+              340
+            ]
+          ],
+          "after_xywh_um": [
+            [
+              0,
+              -550,
+              1530,
+              1000
+            ],
+            [
+              0,
+              550,
+              1530,
+              1000
+            ],
+            [
+              -250,
+              -1400,
+              230,
+              500
+            ],
+            [
+              -250,
+              1400,
+              230,
+              500
+            ],
+            [
+              250,
+              -1400,
+              230,
+              500
+            ],
+            [
+              250,
+              1400,
+              230,
+              500
+            ]
+          ]
+        },
+        {
+          "steps": [
+            10,
+            12
+          ],
+          "result": "第 10 步两次冷启动修订相同，但源文件含波动耗时，回执不同，M13 FAIL。第 12 步从稳定源中排除耗时后回执一致。保留两次原始源摘要和 M13 失败。",
+          "difference_sha256": "92a2570db486790ecead21c2898e68bef9e14402fd1c88cd0ff1e27d35da7881",
+          "volatile_field": "source.json.initial.solution.reports.0.search_us",
+          "search_us": [
+            4652257,
+            6064408
+          ],
+          "source_sha256": [
+            "d560435752b91f29c7716aae4d1f5d12ca03af204f27e560e5cf196935952523",
+            "6fe665918d3e0c19d3b89ea012cf5beca204bff1cdf8d7e957bd5069ea2b284f"
+          ]
+        },
+        {
+          "steps": [
+            12,
+            13
+          ],
+          "result": "功率外层铜面修复后 8 条开缝和 2 处闭腔消除，仍缺可追溯叠层。未验证运行故障、温升及电磁兼容。",
+          "edits": 7,
+          "control_sha256": "61e387842e0ad6c0c34c7800c7631f53b7b336f33da463f0a1d1d70c247600b0"
+        }
+      ],
+      "upstream": [
+        "measurement_trip_overlap",
+        "dynamic_faults_and_startup",
+        "power_thermal_and_emc",
+        "independent_review_required"
+      ]
+    }
+  }
+}

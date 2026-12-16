@@ -12,10 +12,10 @@ from public_matrix_052 import replace_one, PUBLIC, TERMS
 from contract_051 import UNSUPPORTED
 
 # Only scheduling knows the public IDs. The solver only sees the original brief.
-REGISTERED = {61: (1,), 62: (1, 6), 63: (1, 6, 5, 3), 64: (1, 6, 5, 3, 4)}
+REGISTERED = {61: (1,), 62: (1, 6), 63: (1, 6, 5, 3), 64: (1, 6, 5, 3, 4), 65: (1, 6, 5, 3, 4, 9, 12)}
 
 # Mandatory transactions stay mandatory even if a run fails or files vanish.
-REQUIRE_EDIT = {"analog_capture": True, "can485_design": True, "usb_uart": False, "precision": False, "buck_layout": False}
+REQUIRE_EDIT = {"analog_capture": True, "can485_design": True, "usb_uart": False, "precision": False, "buck_layout": False, "bga_controller": False, "phase_bridge": False}
 
 
 def edit_gap(report):
@@ -394,6 +394,10 @@ def assess(directory, project, engine, *, exe=None, root=Path("."), generation=N
         from precision_erc import audit
     elif family == "buck_layout":
         from buck_erc import audit
+    elif family == "bga_controller":
+        from bga_erc import audit
+    elif family == "phase_bridge":
+        from phase_erc import audit
     elif family == "can485_design":
         from interface_erc_062 import audit, transfer, record_transfer
     elif family == "usb_uart":
@@ -430,7 +434,7 @@ def assess(directory, project, engine, *, exe=None, root=Path("."), generation=N
         bind("transfer", data)
         elec = record_transfer(elec, data)
         need(elec["transfer_sha256"] == files["transfer"], "stale pressure binding")
-    elif family in ("usb_uart", "precision", "buck_layout"):
+    elif family in ("usb_uart", "precision", "buck_layout", "bga_controller", "phase_bridge"):
         need(binding["routes_sha256"] == report["routes"], "mixed ERC copper")
         if family == "usb_uart":
             signal = elec["signal"]
@@ -462,22 +466,33 @@ def assess(directory, project, engine, *, exe=None, root=Path("."), generation=N
         )
         bind("thermal", heat)
     bind("electrical", elec)
-    options = {
-        "usb_uart": dict(require_pressure=True, require_chamfer=True),
-        "precision": dict(require_pressure=True),
-        "buck_layout": dict(require_pressure=True),
-    }.get(family, {})
-    fab = factory.audit(pkg, mutate=True, root=root, **options)
-    identity = fab["identity"]
-    need(
-        identity["board"] == report["board"]
-        and identity["receipt_sha256"] == report["receipt"]
-        and identity["revision"] == report["revision"]
-        and identity["manifest_sha256"] == report["manifest"]
-        and identity["routes_sha256"] == report["routes"],
-        "mixed CAM",
-    )
-    bind("manufacturing", fab)
+
+    def manufacturing():
+        options = {
+            "usb_uart": dict(require_pressure=True, require_chamfer=True),
+            "precision": dict(require_pressure=True),
+            "buck_layout": dict(require_pressure=True),
+            "bga_controller": dict(require_pressure=True),
+            "phase_bridge": dict(require_pressure=True),
+        }.get(family, {})
+        fab = factory.audit(pkg, mutate=True, root=root, **options)
+        identity = fab["identity"]
+        need(
+            identity["board"] == report["board"]
+            and identity["receipt_sha256"] == report["receipt"]
+            and identity["revision"] == report["revision"]
+            and identity["manifest_sha256"] == report["manifest"]
+            and identity["routes_sha256"] == report["routes"],
+            "mixed CAM",
+        )
+        bind("manufacturing", fab)
+        return fab
+
+    # Keep the live generation order. Offline, reject inconsistent replays
+    # before parsing artwork. No score can use a stored manufacturing result.
+    files["manufacturing"] = None  # Reserve the original serialization order until bind().
+    if exe is not None:
+        fab = manufacturing()
     if report["engineering_hold"]:
         # Reopening the standalone design must preserve upstream rejection.
         review = check_reopen(directory, pkg, d, report, engine, exe, generation)
@@ -526,6 +541,8 @@ def assess(directory, project, engine, *, exe=None, root=Path("."), generation=N
     if needs_edit(directory, report):
         edit = edit_evidence(directory, pkg, receipt, d, engine, exe, root)
         bind("edit", edit)
+    if exe is None:
+        fab = manufacturing()
     result = score(d["schematic"]["bom"], report, elec, fab, drc, edit)
     proof = dict(
         project=project,

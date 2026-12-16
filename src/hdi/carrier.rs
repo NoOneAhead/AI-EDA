@@ -3,6 +3,7 @@ use super::*;
 use assembly::{Assembly, Assignment, Book, number, text};
 mod balance;
 mod bind;
+pub(super) mod bypass;
 pub(in crate::hdi) use bind::adapt as catalog_part;
 mod claims;
 mod clearance;

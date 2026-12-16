@@ -43,6 +43,13 @@ def body(p):
     return x + dx, y + dy, w, h
 
 
+def pin_label(part, idx):
+    package = part["package"]
+    if package.get("kind") == "BGA":
+        return package["sites"][idx - 1][0], "A1"
+    return str(idx), "1"
+
+
 def check_drawing(raw, design, assembly):
     """Reject extra paint, shifted glyphs, recolouring and hidden text."""
     doc = raw.decode("utf8")
@@ -141,7 +148,10 @@ def check_drawing(raw, design, assembly):
         require(len(m["pins"]) == len(p["package"]["sites"]), "PINS")
         for idx, pin in enumerate(m["pins"], 1):
             key, mark = pin["id"], pin["mark"]
-            require(key == f"{ref}.{idx}", "INDEX")
+            label, first = pin_label(p, idx)
+            require(key == f"{ref}.{label}", "INDEX")
+            if not polar:
+                require(mark == ("1" if label == first else ""), "INDEX")
             px, py = pin["at"]
             ink = {"K": "#80398a", "A": "#bd2932", "1": "#ad4600", "": "#507582"}[mark]
             r = 760 if header else 410 if polar else 190 if mark else 115

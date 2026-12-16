@@ -12,6 +12,7 @@ from common_024 import enc, read, save, sha
 from mcu_load_053 import envelope
 from mcu_matrix_055 import evaluate_matrix, identities, observations, fingerprint
 from mcu_supply_f0 import audit
+from supply_review_052 import TransferFactors
 from .board import make
 from .intervals import sweep
 from .plane import need
@@ -127,20 +128,22 @@ def resolved(d, folder, q, mode, engine, answer, model, spans):
             "contact_retries" not in answer and "circular_land" not in answer,
             "mixed operators",
         )
-    if mode == "polar":
-        from .ordered import capture
+    with TransferFactors() as factors:
+        if mode == "polar":
+            from .ordered import capture
 
-        scratch = {}
-        item = audit(
-            d,
-            answer,
-            transfer_hook=lambda pairs, rows, _: capture(d, pairs, rows, scratch),
-        )
-        need(scratch, "missing signed response")
-        item["signed_gains"] = scratch
-    else:
-        item = audit(d, answer)
-    dc = envelope(d, answer)
+            scratch = {}
+            item = audit(
+                d,
+                answer,
+                factors=factors,
+                transfer_hook=lambda pairs, rows, _: capture(d, pairs, rows, scratch),
+            )
+            need(scratch, "missing signed response")
+            item["signed_gains"] = scratch
+        else:
+            item = audit(d, answer, factors=factors)
+        dc = envelope(d, answer, factors=factors)
     need(0 <= dc["residual_a"] < 1e-7 and 0 <= item["residual_a"] < 1e-7, "residual")
     hashes = dict(
         matrix_sha256=sha(folder / "answer.json"),

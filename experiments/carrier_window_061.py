@@ -4,20 +4,41 @@ from collections import Counter
 from copy import deepcopy
 from decimal import Decimal
 from itertools import combinations
-from math import dist, hypot, ulp, isclose, radians, tan
+from math import ceil, dist, hypot, ulp, isclose, radians, tan
 from pathlib import Path
 
 import shapely as sh
 import readback_034 as rb
-from carrier_physical_061 import check, flash, document, canonical
+from carrier_physical_061 import check, flash, document, canonical, extensions
 
 
-def public_common():
+def public_common(package=None):
     # The caller can supply a component root, never a replacement contract.
     from common_024 import __file__ as base
 
     contract = Path(base).resolve().parents[1] / "examples/acceptance/public.json"
-    return document(contract)["common"]
+    public = document(contract)
+    common = public["common"]
+    if package is None:
+        return common
+    from cold_052 import request, execution_matches
+
+    raw = document(Path(package) / "request.json")
+    index = document(Path(package) / "receipt.json")
+    execution = index["execution"]
+    if execution.get("op") == "hardware_project":
+        brief = raw.get("brief", raw)
+        rows = [r for r in public["projects"] if "process" in r and r["requirement"] == brief.get("text")]
+        check(len(rows) <= 1, "E_COMMON")
+        if rows:
+            expected = request(rows[0]["id"], public)
+            check(canonical(expected["brief"]) == canonical(brief)
+                  and execution_matches(index, expected), "E_COMMON")
+            common = expected["common"]
+    # Historical hardware_brief reviews carry no proof of per-project overrides.
+    for source in (raw, execution):
+        check("common" not in source or canonical(source["common"]) == canonical(common), "E_COMMON")
+    return common
 
 
 def selected_lands(path, cards, selection):
@@ -97,9 +118,51 @@ def selected_lands(path, cards, selection):
         )
 
 
+def grid_records(library, source):
+    """Translate the signed ball map, keeping pad numbers, mask and stencil independent."""
+    book = rb.reference(library / "bga/parts.json")
+    m = book["interfaces"]["mcu"]
+    pkg = m["package"]
+    land = pkg["lands"]["ball"]
+    pins, functions, roles, pads = [], [], [], []
+    diameter = land["size"][0]
+    opening = land["mask"][0]
+    check(
+        pkg["kind"] == "BGA" and pkg["source"]["ref"]
+        and source["selected"]["mpn"] == m["mpn"]
+        and source["selected"]["pitch_um"] == m["pitch_um"]
+        and source["selected"]["balls"] == len(pkg["sites"]) == m["ball_count"]
+        and not land["rect"] and not land["smd"]
+        and land["size"] == land["paste"] == [diameter] * 2
+        and land["mask"] == [opening] * 2
+        and opening > diameter > 0 and not (opening - diameter) % 2,
+        "E_BALL_CARD",
+    )
+    for pin, name, role, xy, code in pkg["sites"]:
+        check(code == "ball" and m["balls"][pin]["name"] == name
+              and m["balls"][pin]["role"] == role, "E_BALL_NAME", pin)
+        pins.append(pin)
+        functions.append(name)
+        roles.append({"power":"power_in", "source":"source(internal)"}.get(role, role))
+        pads.append([*xy, diameter, diameter])
+    check(len(set(pins)) == len(pins) and set(pins) == m["balls"].keys()
+          and "A1" in pins, "E_BALL_COUNT")
+    records = dict(book["parts"])
+    check(m["mpn"] not in records, "E_BALL_DUPLICATE")
+    records[m["mpn"]] = dict(
+        package=pkg["kind"], source=pkg["source"], body_um=pkg["body"], height_um=pkg["height"],
+        npth_um=[], origin="center", body_basis="maximum", height_basis="maximum", pins=pins,
+        functions=functions, roles=roles, pads_um=pads, mask_clearance_um=(opening - diameter) // 2,
+        mask_clearance_max_um=(opening - diameter) // 2,
+    )
+    return records
+
+
 def records_for(required, root, source):
     """Use one library tree. Do not fall back to a process-global current directory."""
     library = Path(root) / "library"
+    if source.get("selected", {}).get("balls") is not None:
+        return grid_records(library, source)
     knowledge = source.get("selection", {}).get("knowledge")
     selected = source.get("adc_mpn")
     books = {"usb_parts", "can485", "analog", "thermal_parts", "ddr", "precision"}
@@ -259,12 +322,40 @@ def supply_terminals(bom, pins, pool, ground):
     return targets
 
 
+def phase_records(required, root, source):
+    from phase_erc import catalog, stencil_cards
+    pool = stencil_cards(root, catalog(Path(root)), source)
+    check(source["supply"]["book_sha256"] == pool["hashes"]["phase_control/buck"]
+          and source["supply"]["sources"] == pool["sources"], "E_BOOK_BIND")
+    cards = {}
+    for name in required:
+        row = dict(pool["cards"][name])
+        row.setdefault("pins", [str(i+1) for i in range(len(row["functions"]))])
+        row.setdefault("mask_clearance_um", row.get("mask_clearance_min_um", 30))
+        row.setdefault("body_basis", "unspecified")
+        row.setdefault("height_basis", "unspecified")
+        if name in pool["devices"]:
+            row["route_keepout_um"] = pool["devices"][name].get("route_keepout_um")
+        if holes := row.get("pth_um"):
+            check(len(holes) == len(row["pins"]) and all(h == holes[0] for h in holes),
+                  "E_SCOPE_MIXED_LEADS", name)
+            row["pth_um"] = holes[0]
+            interface = pool["primary"]["interfaces"]
+            if name == interface["terminals"]["three"]:
+                row["output_sensor"] = interface["sensor"]["mpn"]
+        cards[name] = row
+    return cards
+
+
 def package_data(d, geometry, root=".", source=None):
     partlist = d["board"]["parts"]
     legacy = rb.reference(Path(root) / "library/hdi/parts23.json")
     required = set(d["schematic"]["bom"].values())
     power = None
-    if (source or {}).get("mode") == "standalone_buck":
+    phase = (source or {}).get("mode") == "phase_bridge"
+    if phase:
+        records = phase_records(required, root, source)
+    elif (source or {}).get("mode") == "standalone_buck":
         records, power = power_records(required, root, source)
     else:
         records = records_for(required, root, source or {})
@@ -281,14 +372,19 @@ def package_data(d, geometry, root=".", source=None):
     )
     gaps = []
     drawings = {}
+    shaped = {}
     masks = {}
     stencil = {}
     tsm = {}
+    lead_specs, mask_flashes = {}, {}
     spans = {}
     for p in partlist:
         ref, mpn = p["id"], p["mpn"]
         card = records[mpn]
         pkg = p.get("package") or legacy[mpn]
+        if phase:
+            check(pkg["source"]["ref"] == card["source"] and not pkg["source"].get("footprint_revision")
+                  and set(pkg["lands"]) == set(card["pins"]), "E_PHASE_LAND", ref)
         if (
             pkg["body"] != card["body_um"]
             or pkg["height"] != card["height_um"]
@@ -324,6 +420,14 @@ def package_data(d, geometry, root=".", source=None):
         lead = card.get("pth_um")
         if lead:
             tsm[ref] = {}
+            if phase:
+                spec = card["parameters"]
+                check(spec["pitch_um"] > 0 and spec["pin_length_um"] > 0
+                      and spec["pin_section_um"][0] == spec["pin_section_um"][1] > 0
+                      and all(y == row == 0 and z - x == spec["pitch_um"]
+                              for (x,y,*_), (z,row,*_) in zip(card["pads_um"],card["pads_um"][1:])),
+                      "E_SCOPE_LEAD_SHAPE", ref)
+                lead_specs[ref] = dict(spec, output_sensor=card.get("output_sensor"))
         if need_header:
             pitch = card["parameters"]["pitch_um"]
             check(
@@ -362,6 +466,10 @@ def package_data(d, geometry, root=".", source=None):
                 key,
             )
             land = pkg["lands"][land_id]
+            if phase:
+                check(land_id == pin and xy == card["pads_um"][int(pin)-1][:2]
+                      and land.get("pth_um") == lead and not land.get("chamfer_um")
+                      and (land["rect"] is (not lead)), "E_PHASE_SITE", key)
             check(not land.get("smd"), "E_SCOPE_MASK_DEFINED", key)
             ext = {a - b for a, b in zip(land["mask"], land["size"], strict=True)}
             check(len(ext) == 1, "E_MASK_SHAPE", key)
@@ -396,9 +504,22 @@ def package_data(d, geometry, root=".", source=None):
                 masks[key] = flash(at, w + 2 * m)
                 stencil[key] = []
                 continue
+            if card["package"] == "BGA":
+                check(pkg["source"] == card["source"] and land_id == "ball"
+                      and w == h and not land["rect"] and land["size"] == land["paste"] == [w, w]
+                      and not any(land.get(k) for k in ("chamfer_um", "paste_windows_um",
+                              "paste_offsets", "extra_copper_um", "vip_um", "pth_um")),
+                      "E_BALL_SHAPE", key)
+                pads[key] = layer, at, w, h, m, windows, net
+                masks[key] = flash(at, w + 2*m)
+                stencil[key] = [flash(at, w)]
+                shaped[key] = flash(at, w)
+                continue
             special = card.get("composite", {}).get(pin, {})
+            check(land.get("extra_copper_um", []) == special.get("extra_copper_um", []),
+                  "E_EXTENSION_BIND", key)
             if special:
-                check(not special.get("extra_copper_um"), "E_SCOPE_EXTRA")
+                check(not special.get("extra_copper_um") or phase, "E_SCOPE_EXTRA")
                 x, y = card["pads_um"][int(pin) - 1][:2]
                 windows = [
                     rb.pose(positions[ref], x + i, y + j, r, s)
@@ -406,7 +527,8 @@ def package_data(d, geometry, root=".", source=None):
                 ]
                 check(
                     land["paste"] == [0, 0]
-                    and land["paste_windows_um"] == special["paste_windows_um"],
+                    and land["paste_windows_um"] == special["paste_windows_um"]
+                    and not land.get("paste_offsets"),
                     "E_EP",
                     key,
                 )
@@ -420,6 +542,15 @@ def package_data(d, geometry, root=".", source=None):
                 )
             pads[key] = (layer, at, w, h, m, windows, net)
             masks[key] = flash(at, w + 2 * m, h + 2 * m)
+            if extras := extensions(positions[ref], xy, land):
+                def region(cmds):
+                    poly = sh.union_all([rb.geometry(c) for c in cmds])
+                    check(poly.geom_type == "Polygon" and not poly.interiors, "E_EXTENSION_SHAPE", key)
+                    return (True, tuple(poly.exterior.coords), 0, 0, at, None)
+
+                shaped[key] = region([flash(at, w, h), *extras])
+                mask_flashes[key] = [masks[key], *[flash(c[4], c[2]+2*m, c[3]+2*m) for c in extras]]
+                masks[key] = region(mask_flashes[key])
             stencil[key] = [flash(c, r, s) for c, r, s in windows]
             if need_header:
                 index = int(pin)
@@ -434,6 +565,7 @@ def package_data(d, geometry, root=".", source=None):
         from buck_erc import circuit
         pins = circuit(d, source["electrical"], power)
         rails.update(supply_terminals(d["schematic"]["bom"], pins, power, d["board"]["ground"]))
+    if power or phase:
         for item in partlist:
             space = records[item["mpn"]].get("route_keepout_um")
             if space:
@@ -441,6 +573,8 @@ def package_data(d, geometry, root=".", source=None):
                       "E_KEEP_OUT_DECLARATION", item["id"])
     return dict(
         leads=geometry.get("leads", {}),
+        lead_specs=lead_specs,
+        mask_flashes=mask_flashes,
         pads=pads,
         masks=masks,
         stencil=stencil,
@@ -451,6 +585,7 @@ def package_data(d, geometry, root=".", source=None):
         spans=spans,
         conflicts=gaps,
         drawings=drawings,
+        shaped=shaped,
         legacy=previous,
     )
 
@@ -513,7 +648,8 @@ def mask_data(d, files, p):
                 )
                 openings["TP:" + net] = (flash(c["at"], c["opening_um"]), net)
         for kind, data in (
-            ("Mask", [c for c, _ in openings.values()]),
+            ("Mask", [cmd for k, (c, _) in openings.items()
+                      for cmd in p.get("mask_flashes", {}).get(k, [c])]),
             ("Paste", prints),
         ):
             regions = any(isinstance(c[1], tuple) for c in data)
@@ -615,6 +751,40 @@ def slit_witness(a, b, copper):
     return None
 
 
+def ball_geometry(p, geo):
+    """Use exact centreline/radius offsets for the circular pads and drilled holes."""
+    pads = p["pads"]
+    balls = {k: v for k, v in p["shaped"].items() if v[1] == "round"}
+    solids = {
+        k: rb.core(p["shaped"].get(k, flash(v[1], v[2], v[3])))
+        for k, v in pads.items()
+    }
+    holes = geo["holes"]
+    nearest = {}
+    for (a, (x, u)), (b, (y, v)) in combinations(holes.items(), 2):
+        same = u == v
+        gap = dist(a, b) - (x["tool"] + y["tool"]) / 2
+        key = "via_same_net_um" if same else "hole_different_net_um"
+        nearest[key] = min(nearest.get(key, gap), gap)
+        if not same:
+            gap = dist(a, b) - (x["land"] + y["land"]) / 2
+            key = "pad_with_hole_different_net_um"
+            nearest[key] = min(nearest.get(key, gap), gap)
+    for (a, (x, r)), (b, (y, s)) in combinations(solids.items(), 2):
+        if pads[a][0] != pads[b][0]:
+            continue
+        separation = x.distance(y)
+        gap = separation - r - s
+        nearest["green_pad_spacing_um"] = min(nearest.get("green_pad_spacing_um", gap), gap)
+        if pads[a][-1] != pads[b][-1]:
+            key = "smd_smd_different_net_um"
+            nearest[key] = min(nearest.get(key, gap), gap)
+        if a in balls and b in balls and a.split(".")[0] == b.split(".")[0]:
+            nearest["bga_gap_min_um"] = min(nearest.get("bga_gap_min_um", gap), gap)
+            nearest["bga_pitch_min_um"] = min(nearest.get("bga_pitch_min_um", separation), separation)
+    return dict(count=len(balls), bga_pad_min_um=min(c[2] for c in balls.values()), **nearest)
+
+
 def measure(d, p, geo, masks):
     b = d["board"]
     n = len(b["copper"])
@@ -628,11 +798,15 @@ def measure(d, p, geo, masks):
     )
     gap = []
     foreign = []
+    trace_masks = []
     drill_clear = []
     tent = []
     slits = []
     cavities = []
     dimensions = []
+    ball = (ball_geometry(p, geo)
+            if any(v[1] == "round" for v in p.get("shaped", {}).values()) else {})
+    smd = {(layer, at) for layer, at, *_ in p["pads"].values()} if ball else set()
     min_edge = min(x.distance(geo["outline"].boundary) for x in geo["metal"].values())
     for i, items in geo["items"].items():
         if str(i) in b["planes"]:
@@ -671,6 +845,16 @@ def measure(d, p, geo, masks):
                 clear = g.distance(z) - r - s
                 if k != name:
                     gap.append((clear, i, k, name))
+                    if ball and (c[5] is None) != (other[5] is None):
+                        at = c[4] if c[5] is None else other[4]
+                        if (i, at) in smd:
+                            key = "smd_trace_um"
+                            ball[key] = min(ball.get(key, clear), clear)
+                        if at in holes:
+                            key = "via_hole_to_trace_um"
+                            via = holes[at][0]
+                            distance = clear + (via["land"] - via["tool"]) / 2
+                            ball[key] = min(ball.get(key, distance), distance)
                     for mark in (c, other):
                         if mark[5] is None and mark[4] in holes:
                             v = holes[mark[4]][0]
@@ -699,6 +883,11 @@ def measure(d, p, geo, masks):
                 tent.append(shape.distance(sh.Point(at)) - r - via["tool"] / 2)
             for m in tree.query(shape, predicate="dwithin", distance=bound + r + 2000):
                 if items[m][1] != net:
+                    aperture = items[m][0]
+                    if ball and aperture[5] is not None:
+                        clearance = shape.distance(axes[m][0]) - r - axes[m][1]
+                        if clearance <= 2000:
+                            trace_masks.append((clearance, i, label, items[m][1], aperture[2]))
                     foreign.append(
                         (
                             shape.distance(axes[m][0]) - r - axes[m][1],
@@ -708,6 +897,10 @@ def measure(d, p, geo, masks):
                         )
                     )
     return dict(
+        **({"ball_geometry": ball} if ball else {}),
+        # A flash is not a trace. Report the nearest actual drawn line in
+        # the 2 mm search window, separately from all foreign conductors.
+        **({"mask_to_trace_um": min(trace_masks)} if trace_masks else {}),
         min_trace_um=min(dimensions),
         min_copper_um=min(gap)[0],
         worst_copper=min(gap),
@@ -967,6 +1160,66 @@ def fixtures(d, geo, p, masks, paste, spec):
     return results
 
 
+def eight_layer(d, source, root):
+    """Reconstruct stock and nominal square-grid drill ranking from the signed catalog."""
+    path = Path(root) / "library/laminate/eight_layer.json"
+    book = rb.reference(path)
+    digest = rb.sha(path.read_bytes())
+    limits = book["supplier"]
+    b = d["board"]
+    pct = limits["board_tolerance_pct"]
+    fits = []
+    for row in book["choices"]:
+        copper, core = row["copper_um"], row["dielectric_um"]
+        total, t = sum(copper + core), row["nominal_board_um"]
+        check(len(copper) == 8 and len(core) == 7 and copper == copper[::-1]
+              and core == core[::-1] and min(copper + core) > 0, "E_STOCK")
+        if (100 - pct) * t <= total * 100 <= (100 + pct) * t:
+            fits.append((t * (100 + pct) // 100 - total, row))
+    check(fits and book["schema"] == "NextPCBLaminateCandidates/1"
+          and book["qualified"] is False
+          and source.get("stock_provenance") == dict(
+              sources=book["sources"], scope=book["scope"], sha256=digest),
+          "E_STOCK")
+    room, stock = max(reversed(fits), key=lambda r: r[0])
+    check(stock == source["laminate"] and stock["vendor"] == "NextPCB"
+          and stock["entry"] in book["sources"], "E_STOCK")
+    ref = rb.reference(Path(root) / "library/hdi/parts23.json")["ML23"]
+    device = rb.reference(Path(root) / "library/bga/parts.json")["interfaces"]["mcu"]
+    opening = device["package"]["lands"]["ball"]["mask"][0]
+    pitch, dam = device["pitch_um"], ref["mask_bridge"]
+    # The controller deck starts with 120 um line/space. Recompute the
+    # single-trace corridor using the catalog, not the returned clearance.
+    line = max(device["pad_trace_recommended_um"], 120)
+    diameter = device["package"]["lands"]["ball"]["size"][0]
+    maximum = (pitch - line - diameter) // 2
+    allowance = (opening - diameter) / 2 + limits["mask_registration_um"]
+    increase = allowance + line * limits["trace_width_tolerance_pct"] / 200 > 120
+    gap = max(120, min(maximum, 1000)) if increase else 120
+    check((b["line"], b["gap"]) == (line, gap)
+          and source.get("escape_window") == dict(
+              line_um=line, minimum_gap_um=120, adopted_gap_um=gap,
+              single_trace_max_gap_um=maximum, profile="cnc_single"), "E_ESCAPE")
+    ring = max(ceil(limits["one_oz_annulus_min_um"]), ref["ring"])
+    records, allowed = [], []
+    for tool, bore, land in book["through_screen_um"]:
+        sizes = [tool, bore, land]
+        annulus = (land - tool) / 2 >= ring
+        clearance = hypot(pitch / 2, pitch / 2) - (opening + land) / 2 >= dam
+        finished = bore >= b["min_finished_um"]
+        foreign = hypot(pitch / 2, pitch / 2) - (diameter + land) / 2 >= gap
+        records.append(dict(through_um=sizes, annulus=annulus, opening=clearance,
+                            foreign_copper=foreign, finished=finished))
+        if annulus and clearance and foreign and finished:
+            allowed.append(((bore, land - tool), sizes))
+    check(allowed and max(reversed(allowed), key=lambda a: a[0])[1] == b["through_um"]
+          and canonical(source.get("drill_design")) == canonical(dict(
+              through_um=b["through_um"], considered=records, pitch_um=pitch, opening_um=opening,
+              dam_um=dam, minimum_ring_um=ring, tolerance_status="unverified",
+              nominal_headroom_um=room)), "E_DRILL_DESIGN")
+    return dict(sha256=digest, stock=stock, supplier=limits, qualified=False)
+
+
 def declaration(d, source, root):
     b = d["board"]
     name = source.get("laminate")
@@ -977,6 +1230,8 @@ def declaration(d, source, root):
         name["copper_um"] == b["copper"] and name["dielectric_um"] == b["dielectric"],
         "E_STOCK_BIND",
     )
+    if n == 8:
+        return eight_layer(d, source, root)
     if n == 2:
         raw = (Path(root) / "library/laminate/two_layer.json").read_bytes()
         check(
@@ -1004,14 +1259,17 @@ def declaration(d, source, root):
     return dict(sha256=rb.sha(raw), stock=name)
 
 
-def margins(d, source, details, info, mask, prints, root="."):
+def margins(d, source, details, info, mask, prints, root=".", *, package=None):
     b = d["board"]
     n = len(b["copper"])
     profile = declaration(d, source, root)
     tool, bore, land = b["through_um"]
-    policy = rb.reference(Path(root) / "library/hdi/parts23.json")["ML23"]
+    if n == 6 and b["process"] == "ML":
+        policy = rb.reference(Path(root) / "library/hdi/index.json")["entries"]["ML"]
+    else:
+        policy = rb.reference(Path(root) / "library/hdi/parts23.json")["ML23"]
     tol = 8 * ulp(float(max(b["size"])))
-    public = public_common()
+    public = public_common(package)
     line, gap = public["minimum_trace_gap_mm"]
     check(public["finish"] == "ENIG" and public["solder_mask"] == "both", "E_COMMON")
     contract = dict(
@@ -1039,7 +1297,7 @@ def margins(d, source, details, info, mask, prints, root="."):
         - shift
         - policy["ring"]
         - edge_loss,
-        finished_um=bore - 76 - max(b["min_finished_um"], 250),
+        finished_um=bore - 76 - max(b["min_finished_um"], 150, 1000 * public["min_finished_via_mm"]),
         tent_um=details["min_tent_clear_um"] - shift - hypot(15, 15) - 75 / 2,
         drill_pair_um=details["hole_gap_um"] - policy["hole_gap"] - 2 * shift - 75,
         drill_foreign_um=details["drill_foreign_clear_um"] - shift - 75 / 2 - b["gap"],
@@ -1070,6 +1328,79 @@ def margins(d, source, details, info, mask, prints, root="."):
         risks.append("ENCLOSED_SAME_NET_CAVITY")
     if not profile:
         risks.append("NO_REFERENCED_BUILDUP")
+    elif n == 8:
+        limits = profile["supplier"]
+        geometry = details["ball_geometry"]
+        lo, hi = limits["mechanical_drill_um"]
+        check(all(lo <= side <= hi for lo, side, hi in zip(
+            limits["size_min_um"], sorted(b["size"], reverse=True),
+            limits["size_max_um"], strict=True)), "E_FACTORY_SIZE")
+        ordinary.update(
+            tool_um=min(tool - lo, hi - tool),
+            drill_pair_um=details["hole_gap_um"] - policy["hole_gap"],
+            annulus_um=(land - tool) / 2 - limits["one_oz_annulus_min_um"],
+            mask_expansion_um=min(details["mask_expansions_um"]) - limits["mask_expansion_min_um"],
+            outer_line_um=details["min_trace_um"] - limits["one_oz_outer_line_gap_um"][0],
+            outer_gap_um=details["min_copper_um"] - limits["one_oz_outer_line_gap_um"][1],
+        )
+        for key, value in geometry.items():
+            if key == "count":
+                continue
+            if key == "pad_with_hole_different_net_um":
+                stressed[key] = value - limits[key]
+            else:
+                ordinary[key] = value - limits[key]
+        stressed["plated_bore_um"] = bore - limits["plated_diameter_tolerance_um"] - max(
+            b["min_finished_um"], 1000 * public["min_finished_via_mm"])
+        ordinary["cnc_trace_edge_um"] = details["min_edge_um"] - limits["cnc_trace_edge_um"]
+        stressed["cnc_trace_edge_um"] = ordinary["cnc_trace_edge_um"] - limits["outline_tolerance_um"]
+        high = limits["trace_width_tolerance_pct"] / 100
+        stressed["low_trace_um"] = details["min_trace_um"] * (1 - high) - 1000 * line
+        stressed["registration_foreign_um"] = details["mask_foreign_clear_um"] - limits["mask_registration_um"]
+        if details.get("mask_to_trace_um"):
+            separation, _, _, _, width = details["mask_to_trace_um"]
+            stressed["nearest_trace_high_side_um"] = (
+                separation - limits["mask_registration_um"] - width * high / 2)
+        stressed["compensated_tool_ring_um"] = (
+            (land - bore - limits["production_pad_hole_enlargement_um"]) / 2
+            - limits["one_oz_annulus_min_um"])
+        if limits.get("one_oz_inner_line_gap_um") is None:
+            risks.append("UNVERIFIED_INNER_LINE_GAP")
+        else:
+            inner_line, inner_gap = limits["one_oz_inner_line_gap_um"]
+            ordinary["inner_line_um"] = details["min_trace_um"] - inner_line
+            ordinary["inner_gap_um"] = details["min_copper_um"] - inner_gap
+        residual = profile["stock"].get("residual_inner_pct_min")
+        if residual is None:
+            risks.append("UNVERIFIED_INNER_COPPER_REQUIREMENT")
+        else:
+            ordinary["inner_pp"] = 100 * min(info["copper_fraction"][i] for i in range(2, n)) - residual
+        if limits.get("actual_dam_min_um") is not None:
+            ordinary["supplier_mask_dam_um"] = details["mask_dam_um"] - limits["actual_dam_min_um"]
+        if limits.get("actual_dam_min_um") is None or limits.get("ordinary_via_tent_guaranteed") is not True:
+            risks.append("UNVERIFIED_MASK_DAM_AND_TENT")
+        # The shipment limits on average and local wall thickness do not
+        # define the nominal drill-to-bore conversion or positional error.
+        placement, plating = limits.get("hole_xy_um"), limits.get("plating_um")
+        if placement is None or plating is None:
+            risks.append("UNVERIFIED_PLATING_AND_POSITION")
+        else:
+            # This schema requires a guaranteed per-axis offset and an
+            # explicit nominal wall. A drill-diameter tolerance is neither.
+            check(type(placement) in (int, float) and 0 <= placement < tool / 2
+                  and type(plating) in (int, float) and 0 < plating < tool / 2,
+                  "E_HOLE_WINDOW")
+            ordinary["nominal_bore_match_um"] = -abs(tool - 2 * plating - bore)
+            ordinary["average_wall_um"] = plating - limits["hole_wall_mean_min_um"]
+            ordinary["registered_annulus_um"] = (
+                (land - tool - limits["drill_diameter_tolerance_um"]) / 2
+                - hypot(placement, placement) - policy["ring"])
+            ordinary["registered_clearance_um"] = (details["drill_foreign_clear_um"]
+                - limits["drill_diameter_tolerance_um"] / 2 - hypot(placement, placement) - b["gap"])
+        if limits.get("ordinary_via_pad_rule") is True:
+            ordinary["holed_pad_um"] = stressed["pad_with_hole_different_net_um"]
+        elif limits.get("ordinary_via_pad_rule") is not False:
+            risks.append("UNVERIFIED_HOLED_PAD_RULE_FOR_VIAS")
     elif n == 2:
         model = profile["stock"]
         limits = model["supplier"]
@@ -1299,6 +1630,7 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
     for a, z, hi in rule["near"]:
         check(a != z and dist(center[a], center[z]) <= hi, "E_NEAR", [a, z])
     keepout = []
+    ball_pads = {obj for obj in p.get("shaped", {}).values() if obj[1] == "round"}
     owners = {tuple(at): k.split(".")[0] for k, (i, at, *_) in p["pads"].items()}
     for ref, dims in rule.get("routing_keepout", {}).items():
         part = next(r for r in b["parts"] if r["id"] == ref)
@@ -1323,7 +1655,8 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
             if cmd[5]:
                 dx, dy = (abs(x - y) for x, y in zip(cmd[4], cmd[5]))
                 check(dx == 0 or dy == 0 or dx == dy, "E_ROUTE_ANGLE")
-            if cmd[5] is None and (cmd[1] == "rect" or isinstance(cmd[1], tuple)):
+            if cmd[5] is None and (cmd[1] == "rect" or isinstance(cmd[1], tuple)
+                    or cmd in ball_pads):
                 for at, (v, _net) in geo["holes"].items():
                     if at in fixed and p["pads"][fixed[at]][:2] == (i, cmd[4]):
                         check(
@@ -1338,7 +1671,7 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
                         continue
                     check(
                         axis.distance(sh.Point(at))
-                        > v["tool"] / 2 + policy["registration"],
+                        > r + v["tool"] / 2 + policy["registration"],
                         "E_VIA_IN_PAD",
                     )
     check(

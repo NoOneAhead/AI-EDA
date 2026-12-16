@@ -4,6 +4,7 @@ use assembly::{Assembly, Assignment, Book, number, port, text, verify_ports};
 mod io;
 mod power;
 mod spi;
+mod stock;
 #[cfg(test)]
 mod tests;
 #[derive(Deserialize)]
@@ -269,7 +270,13 @@ fn plan(r: &Request, w: &io::Wiring, a: &Assembly, near: &[Value], back: bool) -
 }
 
 pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
-    let r: Request = parse(q)?;
+    design(q, out, false)
+}
+pub(super) fn project(q: &Value) -> V {
+    design(q, None, true)
+}
+fn design(q: &Value, out: Option<&Path>, project: bool) -> V {
+    let mut r: Request = parse(q)?;
     let stage = r.stage.as_deref().unwrap_or("route");
     require(
         matches!(stage, "netlist" | "place" | "route") && out.is_none(),
@@ -282,6 +289,20 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     let high = power::conditions(&r, &b, &review, true)?;
     let w = io::compile(&b)?;
     let (mut a, near, caps) = build(&b, &w)?;
+    if project {
+        require(
+            r.portfolio.is_none() && r.package_revisions.is_empty() && stage == "route" && r.detail,
+            "autonomous project requires unmodified intent",
+        )?;
+        for mpn in a.bom.values() {
+            if let Some(revs) = lib["package_revisions"][mpn].as_object() {
+                let mut names = revs.keys();
+                let id = names.next().ok_or("empty footprint revision index")?;
+                require(names.next().is_none(), "ambiguous footprint revisions")?;
+                r.package_revisions.insert(mpn.clone(), id.clone());
+            }
+        }
+    }
     a.parts = revision::apply(&a, &lib, &r.package_revisions)?;
     let mut ans = json!({"ok":stage=="netlist","stage":stage,"parts":a.parts.len(),"nets":a.nets.len(),"selected":review,
  "qualified":false,"measured":false,"acceptance":"unknown"});
@@ -298,7 +319,26 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         ans["sensitivity_domains"] = high["domains"].clone();
         ans["power_scope"] = normal["scope"].clone();
     }
-    let input = plan(&r, &w, &a, &near, r.bottom_bypass);
+    let mut input = plan(&r, &w, &a, &near, r.bottom_bypass);
+    if project {
+        let board = &mut input["board"];
+        board["process"] = json!("ML23");
+        let recommended: i64 = parse(&b.interfaces["mcu"]["pad_trace_recommended_um"])?;
+        let minimum: i64 = parse(&board["line"])?;
+        board["line"] = json!(recommended.max(minimum));
+        let m = stock::select(board, &review, &lib)?;
+        board["gap"] = m["escape_window"]["adopted_gap_um"].clone();
+        assembly::stock::apply(board, &m)?;
+        for key in [
+            "laminate",
+            "stock_provenance",
+            "drill_design",
+            "escape_window",
+        ] {
+            ans[key] = m[key].clone();
+        }
+        ans["fixture"] = json!({"drill_pressure":{"xy_each_um":50,"tool_plus_um":75}});
+    }
     if r.detail {
         ans["request"] = input.clone();
     }
@@ -346,13 +386,36 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     ans["open"] = result["open"].clone();
     ans["ok"] = result["ok"].clone();
     if result["ok"] == true {
+        if project {
+            // A private trial, before DFT. Validate the whole route set again and
+            // derive physics, probe positions and artwork from the resulting copper.
+            let actual = Board::compile(parse(&result["board"])?, &lib)?;
+            let mut paths: Vec<Run> = parse(&result["routes"])?;
+            result["seams"] = carrier::seams::uncommitted(&actual, &mut paths)?;
+            // Store only replaced runs. The independent replay reconstructs
+            // pre-probe copper by removing the actual access stubs.
+            let mut original = result["routes"].take();
+            let routed = json!(paths);
+            result["before_surface"] = json!(
+                original
+                    .as_array_mut()
+                    .ok_or("missing original runs")?
+                    .iter_mut()
+                    .zip(routed.as_array().ok_or("missing updated runs")?)
+                    .filter_map(|(a, b)| if *a != *b { Some(a.take()) } else { None })
+                    .collect::<Vec<_>>()
+            );
+            result["routes"] = routed;
+        }
         let access = if r.portfolio.is_some() {
             result["dft"].take()
         } else {
-            let mut access = dft::run(
-                &json!({"op":"power_access","board":result["board"],"routes":result["routes"],"repair":true,"detail":true}),
-                None,
-            )?;
+            let mut check = json!({"op":"power_access","board":result["board"],"routes":result["routes"],"repair":true,"detail":true});
+            if project {
+                check["allow_bend"] = json!(true);
+                check["fixture"] = ans["fixture"].clone();
+            }
+            let mut access = dft::run(&check, None)?;
             result["board"] = access["board"].take();
             result["routes"] = access["routes"].take();
             access
@@ -409,6 +472,17 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         "Require high impedance host pins during reset. SWD only. NRST open-drain.",
         "Unknown loading and SPI edges. Static worst case, thermal and fabrication review pending."
     ]);
+    if project {
+        assembly::stock::remove_solver_times(&mut result);
+        if let Some(before) = result.get_mut("before_dft") {
+            assembly::stock::remove_solver_times(before);
+        }
+        if ans["geometry_ok"] == true {
+            ans["status"] = json!("structure_only");
+            ans["ok"] = json!(false);
+            ans["holds"] = json!(["upstream"]);
+        }
+    }
     if r.detail {
         ans["solution"] = result;
     }
