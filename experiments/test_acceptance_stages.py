@@ -4,8 +4,8 @@ from copy import deepcopy
 from pathlib import Path
 import unittest
 
-from acceptance_stages import assess, levels, structure, summarize
-from common_024 import read
+from acceptance_stages import assess, brief, levels, structure, summarize, totals
+from common_024 import enc, read
 from contract_051 import FAIL, PASS, UNKNOWN, UNSUPPORTED
 
 PROJECT = Path("output/v0.59.0/project59")
@@ -34,6 +34,28 @@ class Milestones(unittest.TestCase):
         self.assertEqual(set(board["clarify"]), {"M02", "M03", "M07", "M08"})
         for key in ("blind", "production", "hardware", "certification"):
             self.assertIsNone(report[key])
+
+    def test_brief_keeps_failures_and_separates_costs(self):
+        report = assess(PROJECT, self.index)
+        short = brief(report)
+        states = {k: row["official"] for k, row in short["projects"].items()}
+        self.assertEqual(
+            states | short["unassessed"],
+            {k: row["status"] for k, row in self.public["results"].items()},
+        )
+        self.assertEqual(short["projects"]["2"], report["projects"]["2"])
+        self.assertLess(len(enc(short)), len(enc(report)))
+        costs = short["interface_cost"]
+        self.assertEqual(costs["hardware_brief_mcp"]["recorded_calls"], 10)
+        self.assertEqual(costs["hardware_brief_mcp"]["reply_tokens"], 4146)
+        self.assertEqual(costs["hardware_project_cli_detail"]["recorded_calls"], 2)
+        self.assertEqual(costs["hardware_project_cli_detail"]["output_tokens"], 160464)
+        self.assertIsNone(costs["hardware_project_cli_default"])
+
+    def test_incomplete_cost_is_not_zero(self):
+        for missing in (None, {}, {"tokens": -1}, {"tokens": True}):
+            self.assertIsNone(totals([{"tokens": 2}, missing], "tokens")["tokens"])
+        self.assertEqual(totals([{"tokens": 0}], "tokens")["tokens"], 0)
 
     def test_only_identifiable_rating_gaps_can_wait(self):
         record = deepcopy(self.records["M02"])

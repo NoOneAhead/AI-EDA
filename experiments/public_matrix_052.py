@@ -13,6 +13,16 @@ PUBLIC = Path("examples/acceptance/public.json")
 TERMS = Path("docs/acceptance-v1.md")
 
 
+def public_summary(public):
+    return {k: public[k] for k in ("passed", "total", "counts", "changed")}
+
+
+def project_summary(proof):
+    fields = ("revision", "board", "status", "groups", "counts",
+              "remaining", "changes", "regressions")
+    return {k: proof[k] for k in fields}
+
+
 def original(root, engine):
     directory = root / "briefs"
     matrix = read(directory / "matrix.json")

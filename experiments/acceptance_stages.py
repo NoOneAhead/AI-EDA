@@ -4,13 +4,20 @@ import argparse
 from collections import Counter
 from hashlib import sha256
 import json
+from math import isfinite
 from pathlib import Path
 
 from common_024 import enc, read, sha
 from contract_051 import FAIL, GROUPS, PASS, STATES, UNKNOWN, UNSUPPORTED, combine, need
 from contract_052 import budget, prepare
 from holdout_v1 import manifest
-from public_matrix_052 import PUBLIC, TERMS, replace_one
+from public_matrix_052 import (
+    PUBLIC,
+    TERMS,
+    project_summary,
+    public_summary,
+    replace_one,
+)
 
 LEVELS = ("L1", "L2", "L3", "L4")
 
@@ -121,6 +128,30 @@ def summarize(public, assessed):
     )
 
 
+def totals(samples, *fields):
+    """Report observed calls only. A missing counter makes that total unknown."""
+    result = dict(recorded_calls=sum(row is not None for row in samples))
+    for field in fields:
+        values = [(row or {}).get(field) for row in samples]
+        complete = values and all(
+            type(v) in (int, float) and isfinite(v) and v >= 0 for v in values
+        )
+        result[field] = sum(values) if complete else None
+    return result
+
+
+def brief(report):
+    """Group unassessed boards without losing their original failure states."""
+    projects = report["projects"]
+    pending = {k: projects[k]["official"] for k in report["unassessed"]}
+    return dict(
+        report,
+        schema="PCBDevelopmentSummary/1",
+        projects={k: v for k, v in projects.items() if k not in pending},
+        unassessed=pending,
+    )
+
+
 def assess(project, index):
     """Consume the same sealed public row and package that the release gate audited."""
     root = project.parent
@@ -146,8 +177,7 @@ def assess(project, index):
         and set(counts) <= set(STATES)
         and public["counts"] == {s: counts[s] for s in STATES}
         and public["passed"] == counts[PASS]
-        and index["current_public"]
-        == {k: public[k] for k in ("passed", "total", "counts", "changed")},
+        and index["current_public"] == public_summary(public),
         "inconsistent public batch",
     )
     proof = checked(project / "contract.json", public["project_sha256"])
@@ -165,20 +195,7 @@ def assess(project, index):
     records = proof["records"]
     need(
         replace_one(rows, proof, cold, receipt, index["engine"]) == rows
-        and index["autonomous_controller"]
-        == {
-            k: proof[k]
-            for k in (
-                "revision",
-                "board",
-                "status",
-                "groups",
-                "counts",
-                "remaining",
-                "changes",
-                "regressions",
-            )
-        },
+        and index["autonomous_controller"] == project_summary(proof),
         "different public result",
     )
     origin = evidence("origin")
@@ -237,14 +254,44 @@ def assess(project, index):
     return dict(
         summarize(public, {key: detail}),
         current_public_sha256=sha(root / "current_public.json"),
+        interface_cost=dict(
+            tokenizer=matrix.get("tokenizer"),
+            hardware_brief_mcp=totals(
+                [row.get("mcp") for row in matrix["results"].values()],
+                "input_bytes",
+                "reply_bytes",
+                "input_tokens",
+                "reply_tokens",
+                "cold_ms",
+            ),
+            hardware_project_cli_default=None,
+            hardware_project_cli_detail=totals(
+                [run["usage"] for run in cold["runs"]],
+                "request_bytes",
+                "reply_bytes",
+                "input_tokens",
+                "output_tokens",
+                "seconds",
+            ),
+        ),
     )
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
-    project = parser.parse_args().project
+    parser.add_argument(
+        "--detail",
+        action="store_true",
+        help="Print every public project's full stage record.",
+    )
+    args = parser.parse_args()
+    project = args.project
     index = read(project.parent / "validation.json")
     report = assess(project, index)
     need(index.get("development_acceptance", report) == report, "stage report drift")
-    print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
+    print(
+        json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False)
+        if args.detail
+        else enc(brief(report)).decode()
+    )

@@ -163,25 +163,11 @@ def gate(version="0.52.0", *, project=None, checker=contract_052.audit):
         report["records"][k]["status"] == "PASS"
         for k in ("M01", "M10", "M12", "M13", "M14")
     )
-    v["autonomous_controller"] = {
-        k: report[k]
-        for k in [
-            "revision",
-            "board",
-            "status",
-            "groups",
-            "counts",
-            "remaining",
-            "changes",
-            "regressions",
-        ]
-    }
+    v["autonomous_controller"] = public_matrix_052.project_summary(report)
     assert public["original"] == v["engineering"]
     save(OUT / "current_public.json", public)
     v["files"]["results/current_public.json"] = sha(OUT / "current_public.json")
-    v["current_public"] = {
-        k: public[k] for k in ("passed", "total", "counts", "changed")
-    }
+    v["current_public"] = public_matrix_052.public_summary(public)
     for k, count in (("coupon52", 16), ("transfer52", 73)):
         table = read(OUT / k / "summary.json")
         assert (
