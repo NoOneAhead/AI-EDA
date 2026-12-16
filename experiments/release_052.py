@@ -200,6 +200,11 @@ def gate(version="0.52.0", *, project=None, checker=contract_052.audit):
         for f in sorted(folder.rglob("*")):
             if f.is_file():
                 v["files"][f.relative_to(ROOT).as_posix()] = sha(f)
+    # The 0.60 run was already under way when the development policy changed.
+    if tuple(map(int, version.split("."))) >= (0, 61, 0):
+        from acceptance_stages import assess
+
+        v["development_acceptance"] = assess(project, v)
     save(OUT / "validation.json", v)
 
 
