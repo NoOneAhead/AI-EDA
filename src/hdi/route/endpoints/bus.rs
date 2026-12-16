@@ -8,6 +8,7 @@ mod domains;
 mod mesh;
 pub(super) mod mixed;
 mod recover;
+mod taps;
 mod tune;
 
 pub(super) fn fixed(p: &Pin) -> bool {
@@ -67,6 +68,16 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         .unwrap_or(usize::MAX);
     let prune = q
         .get("bus_prune")
+        .map(parse::<bool>)
+        .transpose()?
+        .unwrap_or(false);
+    let surface_repair = q
+        .get("surface_repair")
+        .map(parse::<bool>)
+        .transpose()?
+        .unwrap_or(false);
+    let surface_taps = q
+        .get("surface_taps")
         .map(parse::<bool>)
         .transpose()?
         .unwrap_or(false);
@@ -431,6 +442,28 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
     {
         domains::augment::run(b, &mut m, &mut runs, &mut open, goals, &mut rounds)?;
     }
+    let tapped = if surface_taps && open.is_empty() {
+        taps::run(b, &mut m, &mut runs)
+    } else {
+        vec![]
+    };
+    let relief = if surface_repair && open.is_empty() {
+        // Same physical network and same search budget as the initial solve.
+        // The final board, bypass paths and pressure fixtures still need verification.
+        Some(crate::hdi::carrier::seams::repair::outer(
+            b,
+            &mut runs,
+            |net| {
+                if m.left(net) == 0 {
+                    return false;
+                }
+                m.spend(net, 1);
+                true
+            },
+        )?)
+    } else {
+        None
+    };
     let mut constraints = vec![];
     for (a, z, maximum) in &b.d.pairs {
         let lengths = [a, z].map(|k| {
@@ -492,6 +525,12 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         diagnostic: json!({"mixed_bin_um":bin_um,"method":if mixed{"mixed"}else{"bus"},"pruned":pruned,"access_policy":access_policy,"layers":m.layers,"captured":captured,"capture":history,"access":access,"remaining":m.cap-m.work,"work":m.spent,
         "rounds":rounds,"topology":topology,"length_pairs":constraints,"scope":"geometric routed lengths, no substrate delay or protocol proof"}),
     };
+    if let Some(proof) = relief {
+        solution.diagnostic["surface_repair"] = proof;
+    }
+    if surface_taps {
+        solution.diagnostic["surface_taps"] = json!(tapped);
+    }
     if let Some(goals) = domains {
         solution.diagnostic["domains"] = goals.report(b, &solution.runs, &solution.open)?;
     }

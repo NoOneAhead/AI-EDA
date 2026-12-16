@@ -1,0 +1,96 @@
+{
+  "schema": "ThroughLaminateCandidates/1",
+  "source": "https://aptpcb.com/en/pcb/multi-layer-laminated-structure",
+  "scope": "APTPCB six-layer planning entries only. Numeric transcription, no signed production specification. Entry numbers are local to the six-copper-layer group. through_um is a project trial, not an order code.",
+  "sources": {
+    "stack": {
+      "url": "https://aptpcb.com/en/pcb/multi-layer-laminated-structure",
+      "locator": "Six-copper-layer tables, 1.6 mm, finished outer and inner 2 oz, entries 29, 30 and 31. L1-CU through L6-CU. Read the after-lamination PP column, core without Cu and finished-thickness footers.",
+      "reviewed": "2026-12-16",
+      "vendor_file_sha256": null
+    },
+    "capabilities": {
+      "url": "https://aptpcb.com/en/capabilities/rigid-pcb",
+      "locator": "Trace, space and etch compensation by copper weight (2 oz) and the drill, hole, lamination, outline and finish tables.",
+      "reviewed": "2026-12-16",
+      "vendor_file_sha256": null
+    },
+    "drilling": {
+      "url": "https://aptpcb.com/en/pcb/pcb-drilling",
+      "locator": "Mechanical drilling and release gate. The dedicated press-fit value does not establish general finished diameter tolerance.",
+      "reviewed": "2026-12-16",
+      "vendor_file_sha256": null
+    }
+  },
+  "supplier": {
+    "vendor": "APTPCB",
+    "finished_line_gap_um": [150,150],
+    "finished_line_gap_mil": [6,6],
+    "ring_mil": 7,
+    "ring_wording": "diametral difference of finished pad and opening",
+    "cam_etch_compensation_mil_per_side": 3,
+    "finished_hole_range_um": [150,6500],
+    "maximum_aspect": 10,
+    "pth_position_tolerance_um": 50,
+    "finished_board_tolerance_percent": 10,
+    "cnc_outline_tolerance_um": 100,
+    "enig_ni_um": [3,6],
+    "enig_au_um": [0.05,0.15],
+    "finished_via_diameter_tolerance_um": null,
+    "ordinary_hole_wall_limits_um": null,
+    "residual_inner_scope": null,
+    "individual_pressed_dielectric_tolerance_um": null,
+    "laminate_grade": null,
+    "via_tenting_coverage": null
+  },
+  "screen": {
+    "scope": "Engineering conditions to preserve both rounded unit conventions, radial tool ring and the program's additional stresses. Not supplier guarantees.",
+    "line_gap_um": [154,154],
+    "nominal_radial_tool_ring_um": 178,
+    "through_options_um": [[370,330,730],[390,350,750]],
+    "trace_to_edge_um": 400,
+    "mask_expansion_min_um": 50,
+    "relative_pair_difference_max_pct": 15,
+    "xy_each_um": 50,
+    "tool_plus_um": 75,
+    "finished_plus_minus_um": 76,
+    "radial_loss_um": 15,
+    "retained_tool_ring_um": 50
+  },
+  "plies": {
+    "2116": {"resin_pct":58,"dk":4.45,"initial_um":130},
+    "1080": {"resin_pct":68,"dk":4.21,"initial_um":81},
+    "3313": {"resin_pct":58,"dk":4.45,"initial_um":103},
+    "7628": {"resin_pct":46,"dk":4.74,"initial_um":196}
+  },
+  "choices": [
+    {
+      "vendor":"APTPCB","entry":29,"layers":6,
+      "nominal_board_um":1600,"laminated_board_um":1490,"finished_board_um":1590,"finished_tolerance_um":159,
+      "source_outer_base_um":52.5,"copper_um":[70,70,70,70,70,70],
+      "dielectric_um":[239,206,218,206,239],"er":[4.45,4.6,4.45,4.6,4.45],
+      "pp":[["2116","2116"],["2116","2116"],["2116","2116"]],
+      "residual_inner_target_pct":70,"residual_inner_pct_min_exclusive":60,"residual_inner_pct_max_inclusive":null,
+      "through_um":[390,350,750],"qualified":false
+    },
+    {
+      "vendor":"APTPCB","entry":30,"layers":6,
+      "nominal_board_um":1600,"laminated_board_um":1520,"finished_board_um":1620,"finished_tolerance_um":162,
+      "source_outer_base_um":52.5,"copper_um":[70,70,70,70,70,70],
+      "dielectric_um":[225,206,271,206,225],"er":[4.45,4.6,null,4.6,4.45],
+      "pp":[["2116","2116"],["2116","1080","2116"],["2116","2116"]],
+      "residual_inner_target_pct":50,"residual_inner_pct_min_exclusive":40,"residual_inner_pct_max_inclusive":60,
+      "through_um":[390,350,750],"qualified":false
+    },
+    {
+      "vendor":"APTPCB","entry":31,"layers":6,
+      "nominal_board_um":1600,"laminated_board_um":1500,"finished_board_um":1600,"finished_tolerance_um":160,
+      "source_outer_base_um":52.5,"copper_um":[70,70,70,70,70,70],
+      "dielectric_um":[250,206,201,206,250],"er":[null,4.6,null,4.6,null],
+      "pp":[["3313","7628"],["3313","7628"],["7628","3313"]],
+      "residual_inner_target_pct":30,"residual_inner_pct_min_exclusive":null,"residual_inner_pct_max_inclusive":40,
+      "through_um":[390,350,750],"qualified":false
+    }
+  ],
+  "qualified": false
+}

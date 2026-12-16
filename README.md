@@ -1,8 +1,16 @@
-# AI-EDA 0.65.0
+# AI-EDA 0.66.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.65.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.66.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.66 · 六层重铜、双面综合与高速存储诊断
+
+`hardware_project` 复用同一组工程与制造接口。六层三相板从登记叠层生成接地铜网，重查孤铜、窄缝、残铜差和探测接入。八层双面控制板可从需求生成 131 件、67 网的审查工程。高速存储板会返回包含未闭合条件的拒绝记录。
+
+公开题正式 L3 从 5/10 增至 6/10，L1 和 L2 均为 9/10。三相板按名义尺寸通过制造数据复核，缩孔压力条件下存在插针干涉。双面控制板有混合引脚和压合缺证，ADC 误差超限。高速存储仍有开路和长度失败。L4 与原合同仍为 0/10，未进行投产、上电或认证。
+
+[原题重建与限制](docs/project-066.md) · [十题分级、计时与接口成本](docs/validation-066.md) · [同版证据](output/v0.66.0/project66)
 
 ## 0.65 · 八层 BGA 与三相功率板
 

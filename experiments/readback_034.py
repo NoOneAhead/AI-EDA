@@ -105,8 +105,10 @@ def parameters(design):
     return board, logic
 
 
-def inventory(files, b, q):
+def inventory(files, b, q, *, mounts=False):
     n, _, required = stack_info(b["copper"])
+    if mounts:
+        required = required | {f"NPTH_L1-L{n}.drl"}
     check(set(files) == required, "E_FILES", set(files) ^ required)
     check(digests(files) == read(files["manifest.json"]), "E_HASH")
     bom = csv_map(files["BOM.csv"], ["ref", "part"])
@@ -138,7 +140,7 @@ def inventory(files, b, q):
     return order
 
 
-def stack(files, board, lib, *, leads=None, minimums=(150, 150), process="ML23"):
+def stack(files, board, lib, *, leads=None, fixed=None, minimums=(150, 150), process="ML23"):
     n, _, _ = stack_info(board["copper"])
     spec = read(files["process.json"])
     check(
@@ -152,6 +154,9 @@ def stack(files, board, lib, *, leads=None, minimums=(150, 150), process="ML23")
     )
     start = ("inner layers / lamination / mechanical / plating" if n > 2
              else "double-sided core / mechanical / plating / etch")
+    if fixed:
+        check(n > 2 and leads, "E_SCOPE_MIXED_FINISH")
+        start += " / fill and cap component VIP"
     mask = "mask per drill_table" if leads else "tent"
     check(spec["sequence"] == f"{start} / {mask} / ENIG"
           and spec["mechanical"] == ("see mechanical_finish and drill_table"
@@ -199,7 +204,12 @@ def _file_role(files, name, text, parsed):
     contradict the layer or plated span established by the ML23 file set.
     """
     drill = name.endswith(".drl")
-    if drill:
+    if drill and name.startswith("NPTH_"):
+        check(not re.search(r"(?i);\s*(?!#@!)[^\r\n]*\b(?:PTH|PLATED|OPTIONAL)\b",text)
+              and all(s.strip().upper()=="NONPLATED"
+                      for s in re.findall(r"(?im);\s*TYPE\s*=\s*([^\r\n]*)",text)),
+              "E_NPTH_PLATING",name)
+    elif drill:
         # Gerbonara captures TYPE before a tool definition, but can miss
         # plating comments at selection time or on a later overwritten tool.
         check(
@@ -226,6 +236,7 @@ def _file_role(files, name, text, parsed):
         return
     n = next((i for i in (8, 6, 4) if f"L{i}.gbr" in files or f"PTH_L1-L{i}.drl" in files), 2)
     roles = {
+        f"NPTH_L1-L{n}.drl": ("NonPlated", "1", str(n), "NPTH"),
         f"PTH_L1-L{n}.drl": ("Plated", "1", str(n), "PTH"),
         "Outline.gbr": ("Profile", "NP"),
     }
@@ -347,7 +358,10 @@ def signals(files, name, *, regions=False):
         )
         tool = obj.aperture
         if isinstance(tool, ExcellonTool):
-            check(tool.plated is not False, "E_PTH_PLATING", name)
+            if name.startswith("NPTH_"):
+                check(tool.plated is not True, "E_NPTH_PLATING", name)
+            else:
+                check(tool.plated is not False, "E_PTH_PLATING", name)
         check(not getattr(tool, "hole_dia", None), "E_APERTURE_HOLE")
         if isinstance(tool, RectangleAperture):
             check(isinstance(obj, Flash), "E_RECT", name)
@@ -408,7 +422,7 @@ def outline(files, b):
     return sh.box(0, 0, w, h)
 
 
-def holes(files, spec, b, *, leads=None, minimum_finished_um=250):
+def holes(files, spec, b, *, leads=None, fixed=None, minimum_finished_um=250):
     check(type(minimum_finished_um) is int and minimum_finished_um > 0, "E_MINIMUMS")
     p = spec["policy"]
     depth = sum(spec["copper_um"] + spec["dielectric_um"])
@@ -436,7 +450,8 @@ def holes(files, spec, b, *, leads=None, minimum_finished_um=250):
             "E_SPAN",
             at,
         )
-        check(not any(v[k] for k in ("filled", "capped", "vip")), "E_VIA_KIND", at)
+        vip = bool(fixed and at in fixed)
+        check(all(v[k] is vip for k in ("filled", "capped", "vip")), "E_VIA_KIND", at)
         tool, land, plate = v["tool"], v["land"], v["plate"]
         check(
             v["finished"] == tool - 2 * plate
@@ -446,7 +461,11 @@ def holes(files, spec, b, *, leads=None, minimum_finished_um=250):
             "E_PLATE",
             at,
         )
-        if leads and at in leads:
+        if vip:
+            name, expected = fixed[at]
+            check(at not in (leads or {}) and v == expected and entry.get("component_terminal")==name
+                  and entry.get("assembly")==entry.get("finish")=="filled_capped","E_VIP_FINISH",at)
+        elif leads and at in leads:
             name, expected = leads[at]
             check(v == expected and entry.get("component_terminal") == name
                   and entry.get("assembly") == "lead"
@@ -476,6 +495,7 @@ def holes(files, spec, b, *, leads=None, minimum_finished_um=250):
         by_at[at] = v
     check(actual.keys() == by_at.keys() and by_at, "E_MISSING_DRILL")
     check(not leads or leads.keys() <= by_at.keys(), "E_MISSING_LEAD")
+    check(not fixed or fixed.keys() <= by_at.keys(), "E_MISSING_VIP")
     spacing = min(
         (
             math.dist(a, b) - (x + y) / 2

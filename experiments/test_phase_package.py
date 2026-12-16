@@ -19,6 +19,14 @@ CHECK = Path(__file__).resolve().parent
 
 def tamper_width(s):
     rows = before_access(s)
+    if "inner_mesh" in s:
+        from inner_mesh import undo_inner_mesh
+        from sparse_balance import undo_balance
+        from power_face import undo_joints
+
+        undo_inner_mesh(s, rows, ROOT)
+        undo_balance(s, rows, ROOT)
+        undo_joints(s, rows, ROOT)
     refused = []
     for j, edit in enumerate(s["power_face"]["edits"]):
         if edit["from_um"] is None:
@@ -39,6 +47,39 @@ def tamper_width(s):
     return refused
 
 
+def verify_repairs(s):
+    """Use the final deck to check modified repair claims even after re-indexing."""
+    if "inner_mesh" not in s:
+        return {}
+    from test_inner_mesh import controls
+    from inner_mesh import undo_inner_mesh
+    from sparse_balance import undo_balance
+    from power_face import undo_joints
+
+    result = controls(s, ROOT)
+    rows = before_access(s)
+    undo_inner_mesh(s, rows, ROOT)
+    undo_balance(s, rows, ROOT)
+    edits = s["joints"]["edits"]
+    by_kind = {e["kind"]: i for i, e in enumerate(edits)}
+    for kind, i in by_kind.items():
+        test = deepcopy(s)
+        bad = test["joints"]["edits"][i]
+        if kind == "slide":
+            bad["delta_um"] = [-v for v in bad["delta_um"]]
+        elif kind == "strap":
+            bad["advance_um"] += 1
+        else:
+            bad["radial_um"] += 1
+        try:
+            undo_joints(test, deepcopy(rows), ROOT)
+        except ValueError as exc:
+            result["wrong_" + kind] = str(exc)
+        else:
+            raise AssertionError("accepted altered " + kind)
+    return result
+
+
 def variations(source, receipt):
     sol = source["solution"]
     stencil = source["stencil"]
@@ -47,8 +88,28 @@ def variations(source, receipt):
     ff = next(x for x in source["request"]["board"]["parts"] if x["id"] == "FF")
     act = sol["append"]["edits"]
     faults = source["review"]["dynamic"]
+
+    def wrong_pair():
+        # Repaired boards may already have one of the two paths. Select
+        # another declared pair independently of the number of edits.
+        if not act:
+            act.append(dict(source="", target="", index=-1))
+        other = next(pair for pair in sol["bypass"]
+                     if pair["from"] != act[0]["source"] and pair["to"] != act[0]["target"])
+        act[0].update(source=other["from"], target=other["to"])
+
     return {
         "roundtrip": lambda: None,
+        **({
+            "initial_via": lambda: source["initial"]["solution"].update(via=-1),
+            "initial_length": lambda: source["initial"]["solution"].update(length_um=-1),
+            "initial_work": lambda: source["initial"]["copper"].update(work=-1),
+            "initial_revision": lambda: source["initial"]["solution"].update(revision="0"*64),
+            "initial_history": lambda: receipt["earlier_attempts"].append({"stage": "unrecorded"}),
+            "initial_report": lambda: source["initial"]["solution"].update(selected=-1),
+            "initial_remaining": lambda: source["initial"]["solution"]["diagnostic"].update(remaining=-1),
+            "initial_layers": lambda: source["initial"]["solution"]["layer_um"].__setitem__(0, -1),
+        } if "stock" in source else {}),
         "stencil_area": lambda: row.update(total_um2=-1),
         "stencil_rule": lambda: stencil.update(rule_sha256="0" * 64),
         "stencil_old": lambda: row["before"][0].__setitem__(2, 1520),
@@ -64,7 +125,7 @@ def variations(source, receipt):
         "fault_detector": lambda: faults["request"]["chain"]["detectors"][0].update(delay_s=0),
         "v33_recovery": lambda: source["review"]["undervoltage"][2].update(startup_margin_v=1.0),
         "wrong_bypass": lambda: sol["bypass"][0].update(upper_um=1),
-        "wrong_pair": lambda: act[0].update(source=act[1]["source"], target=act[1]["target"]),
+        "wrong_pair": wrong_pair,
         "stale_trunks": lambda: sol["append"]["trunks"].update(paths=[]),
         "stale_summary": lambda: source.update(copper=source["initial"]["copper"]),
         "stale_dft": lambda: sol["dft"].update(routes=source["initial"]["solution"]["routes"]),
@@ -99,6 +160,7 @@ def check(source_dir):
         controls=electrical["rejected"],
         stage_controls=stage_controls,
         re_signed_width=tamper_width(source["solution"]),
+        repairs=verify_repairs(source["solution"]),
         tested_sha256={name: sha(CHECK / name) for name in ("phase_erc.py", "phase_origin.py", "power_face.py")},
     )
     accepted = {}

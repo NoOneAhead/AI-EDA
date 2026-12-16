@@ -1,4 +1,4 @@
-"""Top-side ML23 assembly, SMD and declared round leads (all distances um)."""
+"""Independent assembly, SMD and declared round lead geometry (all distances um)."""
 
 from collections import Counter
 from copy import deepcopy
@@ -7,6 +7,7 @@ from itertools import combinations
 from math import ceil, dist, hypot, ulp, isclose, radians, tan
 from pathlib import Path
 
+import numpy as np
 import shapely as sh
 import readback_034 as rb
 from carrier_physical_061 import check, flash, document, canonical, extensions
@@ -122,6 +123,16 @@ def grid_records(library, source):
     """Translate the signed ball map, keeping pad numbers, mask and stencil independent."""
     book = rb.reference(library / "bga/parts.json")
     m = book["interfaces"]["mcu"]
+    check(source["selected"]["mpn"] == m["mpn"]
+          and source["selected"]["pitch_um"] == m["pitch_um"]
+          and source["selected"]["balls"] == m["ball_count"], "E_BALL_CARD")
+    records = dict(book["parts"])
+    check(m["mpn"] not in records, "E_BALL_DUPLICATE")
+    records[m["mpn"]] = ball_card(m)
+    return records
+
+
+def ball_card(m):
     pkg = m["package"]
     land = pkg["lands"]["ball"]
     pins, functions, roles, pads = [], [], [], []
@@ -129,9 +140,7 @@ def grid_records(library, source):
     opening = land["mask"][0]
     check(
         pkg["kind"] == "BGA" and pkg["source"]["ref"]
-        and source["selected"]["mpn"] == m["mpn"]
-        and source["selected"]["pitch_um"] == m["pitch_um"]
-        and source["selected"]["balls"] == len(pkg["sites"]) == m["ball_count"]
+        and len(pkg["sites"]) == m["ball_count"]
         and not land["rect"] and not land["smd"]
         and land["size"] == land["paste"] == [diameter] * 2
         and land["mask"] == [opening] * 2
@@ -147,20 +156,58 @@ def grid_records(library, source):
         pads.append([*xy, diameter, diameter])
     check(len(set(pins)) == len(pins) and set(pins) == m["balls"].keys()
           and "A1" in pins, "E_BALL_COUNT")
-    records = dict(book["parts"])
-    check(m["mpn"] not in records, "E_BALL_DUPLICATE")
-    records[m["mpn"]] = dict(
+    return dict(
         package=pkg["kind"], source=pkg["source"], body_um=pkg["body"], height_um=pkg["height"],
         npth_um=[], origin="center", body_basis="maximum", height_basis="maximum", pins=pins,
         functions=functions, roles=roles, pads_um=pads, mask_clearance_um=(opening - diameter) // 2,
         mask_clearance_max_um=(opening - diameter) // 2,
     )
+
+
+def controller_records(required, root, source):
+    """Use only declared imports and the signed embedded supply, not unrelated books."""
+    import buck_parts_038 as buck
+    from delivery_042 import footprint, mm
+    from ether_erc import catalog
+
+    book, pool, _, _ = catalog(root, source)
+    m = book["interfaces"]["mcu"]
+    records = {m["mpn"]: ball_card(m)}
+    for mpn in sorted(required - records.keys()):
+        card = pool[mpn]
+        if "pads_um" in card:
+            records[mpn] = dict(card, mask_clearance_um=card.get(
+                "mask_clearance_um", card.get("mask_clearance_min_um", 30)))
+            continue
+        # Embedded supplies retain the original device lands, not a later revision.
+        p, shape = card["parameters"], card["geometry"]
+        digest = source["review"]["power"]["part_sha256"][mpn]
+        check(shape.startswith("chip(") or mpn == buck.REG, "E_EMBEDDED_LAND", mpn)
+        pads = (buck.standard_sites(mpn) if mpn == buck.REG else
+                [list(z[:4]) for z in footprint(shape)])
+        body = p["body_max_um"] if mpn == buck.REG else [mm(v) for v in shape[:-1].split(",")[-2:]]
+        body = [max(i,j) for i,j in zip(body,p.get("body_max_um",body),strict=True)]
+        high = p.get("height_max_mm")
+        check((high or "cap_f" in p) and [z["number"] for z in card["pins"]]
+              == list(range(1, len(pads)+1)), "E_EMBEDDED_BODY", mpn)
+        records[mpn] = dict(
+            source=f"power/devices/{mpn}.json sha256={digest}", package=card["package"],
+            origin="center", pads_um=pads, body_um=body, body_basis="envelope",
+            height_um=ceil(1000*high) if high else 3000,
+            height_basis="card_limit" if high else "engineering_envelope",
+            pins=[str(z["number"]) for z in card["pins"]],
+            functions=[z["name"] for z in card["pins"]], roles=[z["role"] for z in card["pins"]],
+            mask_clearance_um=50, mask_clearance_max_um=p.get("mask_max_um"),
+            route_keepout_um=card.get("route_keepout_um"),
+        )
     return records
 
 
 def records_for(required, root, source):
     """Use one library tree. Do not fall back to a process-global current directory."""
     library = Path(root) / "library"
+    if source.get("mode") == "ether_controller":
+        return controller_records(required, root, source)
     if source.get("selected", {}).get("balls") is not None:
         return grid_records(library, source)
     knowledge = source.get("selection", {}).get("knowledge")
@@ -347,6 +394,62 @@ def phase_records(required, root, source):
     return cards
 
 
+def placed_controller(b, geometry, records, positions):
+    """Derive the local exclusions and independent mount file from placed part cards."""
+    w, h = b["size"]
+    edges, bodies, exclusions, mounts, drills = {}, {}, [], [], {}
+    for p in b["parts"]:
+        ref, mpn = p["id"], p["mpn"]
+        card, pose = records[mpn], positions[ref]
+        pkg = p.get("package")
+        if not pkg:
+            check(not card.get("npth_um") and card["origin"] == "center", "E_LEGACY_SCOPE", ref)
+            continue
+        if card["package"] != "BGA":
+            check(pkg["source"]["ref"] == card["source"], "E_LAND_SOURCE", ref)
+        keep = card.get("route_exclusion_um", [])
+        check(pkg.get("route_exclusion_um", []) == keep, "E_EXCLUSION", ref)
+        for x, y, z, t in keep:
+            check(x < z and y < t, "E_EXCLUSION", ref)
+            a, c = [rb.pose(pose, *row)[0] for row in ((x, y), (z, t))]
+            exclusions.append((pose[2], ref, sh.box(*a, *c)))
+        for x, y, diameter in card.get("npth_um", []):
+            at = rb.pose(pose, x, y)[0]
+            check(at not in drills and diameter > 0, "E_MOUNT", ref)
+            mounts.append([ref, [x, y], diameter])
+            drills[at] = diameter
+        if card["origin"] == "pcb_edge_center":
+            over = card["overhang_um"]
+            side = {0:"top", 90:"right", 180:"bottom", 270:"left"}[p["rot"]]
+            offset = [0, card["body_um"][1] // 2 - over]
+            extra = over + pkg["court"] + pkg["tolerance"]
+            params = card["parameters"]
+            check(pkg["body_offset"] == offset and pkg["overhang_um"] == over
+                  and 0 <= over <= params.get("overhang_max_um", over) and extra <= 5000
+                  and b["overhang"].get(ref) == [side, extra]
+                  and [side, 0, p["rot"]] in b["rules"]["edge"][ref]
+                  and pose[0 if side in ("left","right") else 1]
+                  == {"left":0,"right":w,"top":0,"bottom":h}[side], "E_EDGE_DATUM", ref)
+            if "pcb_thickness_um" in params:
+                check(sum(b["copper"]+b["dielectric"]) == params["pcb_thickness_um"],
+                      "E_THICKNESS", ref)
+            bodies[ref] = (pose[2], rb.rect(*rb.pose(pose, *offset, *card["body_um"])))
+            edges[ref] = sh.box(-extra if side == "left" else 300,
+                                -extra if side == "top" else 300,
+                                w + (extra if side == "right" else -300),
+                                h + (extra if side == "bottom" else -300))
+        else:
+            check(card["origin"] == "center" and not pkg.get("overhang_um")
+                  and not any(pkg.get("body_offset") or []), "E_CARD_ORIGIN", ref)
+    check(edges.keys() == b["overhang"].keys() and not b["npth"]
+          and sorted(mounts) == sorted(b["mounts"]) and drills == geometry.get("mounts", {}),
+          "E_MOUNT_TABLE")
+    # Edge origins and unplated bores were checked above. rb.model handles centred packages.
+    basic = {k: dict(c, origin="center", npth_um=[]) for k,c in records.items()}
+    return basic, bodies, dict(edge_regions=edges, exclusions=exclusions, mounts=drills,
+                              mixed_leads={}, fixed={})
+
+
 def package_data(d, geometry, root=".", source=None):
     partlist = d["board"]["parts"]
     legacy = rb.reference(Path(root) / "library/hdi/parts23.json")
@@ -364,12 +467,25 @@ def package_data(d, geometry, root=".", source=None):
         "E_SCOPE_UNKNOWN_PARTS",
         sorted(required - records.keys()),
     )
-    positions = {p["id"]: (*p["at"], 1, p["rot"]) for p in partlist}
-    check(all(not p["bottom"] for p in partlist), "E_SCOPE_BOTTOM")
+    controller = (source or {}).get("mode") == "ether_controller"
+    n = len(d["board"]["copper"])
+    positions = {p["id"]: (*p["at"], n if p["bottom"] else 1, p["rot"]) for p in partlist}
+    check(all(type(p["bottom"]) is bool and (controller or not p["bottom"]) for p in partlist),
+          "E_SCOPE_BOTTOM")
+    extra, body_offsets, basic = {}, {}, records
+    if controller:
+        from ether_origin import resolved
+        check(all(d["schematic"][k] == source["schematic"][k] for k in ("bom","nets","nc")),
+              "E_MATERIAL_BIND")
+        basic, body_offsets, extra = placed_controller(d["board"], geometry, records, positions)
+        projected = resolved(d, root)["board"]["parts"]
+        check({x["id"]:x["mpn"] for x in projected} == d["schematic"]["bom"]
+              and len(positions) == len(projected), "E_PART_BIND")
     previous = {p["mpn"]: legacy[p["mpn"]] for p in partlist if not p.get("package")}
     pads, bodies, rails, headers, nominal = rb.model(
-        d["schematic"], d["board"], positions, records, previous
+        d["schematic"], d["board"], positions, basic, previous
     )
+    bodies.update(body_offsets)
     gaps = []
     drawings = {}
     shaped = {}
@@ -418,7 +534,14 @@ def package_data(d, geometry, root=".", source=None):
             )
         need_header = card["package"] == "TSM-SV"
         lead = card.get("pth_um")
-        if lead:
+        if controller and lead:
+            check(len(lead) == len(card["pins"]) and all(
+                len(r) == 3 and r[0] == r[1] + 2*r[2] and r[2] > 0 for r in lead),
+                "E_MIXED_BORE", ref)
+            extra["mixed_leads"][ref] = dict(
+                holes_um={ref+"."+k: row for k,row in zip(card["pins"], lead, strict=True)},
+                parameters=card["parameters"], source=card["source"], scope=card["scope"])
+        elif lead:
             tsm[ref] = {}
             if phase:
                 spec = card["parameters"]
@@ -440,7 +563,7 @@ def package_data(d, geometry, root=".", source=None):
             0 <= pkg["court"] <= 5000 and 0 <= pkg["tolerance"] <= 3000, "E_COURT", ref
         )
         spans[ref] = pkg["court"] + pkg["tolerance"]
-        check(not any(pkg.get("body_offset") or []), "E_SCOPE_BODY_OFFSET", ref)
+        check(ref in body_offsets or not any(pkg.get("body_offset") or []), "E_SCOPE_BODY_OFFSET", ref)
         check(set(p["bind"]) <= {row[0] for row in pkg["sites"]}, "E_UNUSED_BIND", ref)
         if p.get("package"):
             check(
@@ -466,6 +589,29 @@ def package_data(d, geometry, root=".", source=None):
                 key,
             )
             land = pkg["lands"][land_id]
+            if controller:
+                lead = extra["mixed_leads"][ref]["holes_um"][key] if ref in extra["mixed_leads"] else None
+                check(land.get("pth_um") == lead and not land.get("chamfer_um")
+                      and not land.get("paste_windows_um") and not land.get("extra_copper_um")
+                      and land["rect"] is (not lead and card["package"] != "BGA"),
+                      "E_MIXED_LAND", key)
+                ep = card.get("ep", {})
+                if pin == str(ep.get("pin")):
+                    check(land["vip_um"] == ep["vip_um"] and land["paste"] == [ep["paste_square_um"]]*2
+                          and sorted(rb.pose(positions[ref], xy[0]+x, xy[1]+y, *land["paste"])
+                                     for x,y in land["paste_offsets"]) == sorted(windows),
+                          "E_EP_DRAWING", key)
+                    for x,y,tool,bore,size in ep["vip_um"]:
+                        a = rb.pose(positions[ref], xy[0]+x, xy[1]+y)[0]
+                        via, who = geometry["holes"][a]
+                        check(a not in extra["fixed"] and who == net
+                              and (via["tool"],via["finished"],via["land"]) == (tool,bore,size)
+                              and via["vip"] and via["filled"] and via["capped"], "E_VIP_DRAWING", key)
+                        extra["fixed"][a] = key
+                else:
+                    check(not land.get("vip_um") and not land.get("paste_offsets")
+                          and (lead or windows == [rb.pose(positions[ref], *xy, *land["paste"])]),
+                          "E_MIXED_WINDOW", key)
             if phase:
                 check(land_id == pin and xy == card["pads_um"][int(pin)-1][:2]
                       and land.get("pth_um") == lead and not land.get("chamfer_um")
@@ -475,6 +621,8 @@ def package_data(d, geometry, root=".", source=None):
             check(len(ext) == 1, "E_MASK_SHAPE", key)
             delta = ext.pop()
             check(delta in (2 * m, 100) and delta >= 2 * m, "E_MASK_EXPANSION", key)
+            if controller:
+                check(delta == 2 * m, "E_MIXED_MASK", key)
             if card.get("mask_clearance_max_um") is not None:
                 check(delta <= 2 * card["mask_clearance_max_um"], "E_MASK_MAX", key)
             if selected:
@@ -500,7 +648,8 @@ def package_data(d, geometry, root=".", source=None):
                       and land["paste"] == [0, 0] and land["paste_offsets"] == [],
                       "E_LEAD_LAND", key)
                 pads[key] = layer, at, w, h, m, [], net
-                tsm[ref][key] = at
+                if not controller:
+                    tsm[ref][key] = at
                 masks[key] = flash(at, w + 2 * m)
                 stencil[key] = []
                 continue
@@ -565,7 +714,11 @@ def package_data(d, geometry, root=".", source=None):
         from buck_erc import circuit
         pins = circuit(d, source["electrical"], power)
         rails.update(supply_terminals(d["schematic"]["bom"], pins, power, d["board"]["ground"]))
-    if power or phase:
+    if controller:
+        check(extra["fixed"] == geometry.get("fixed", {}) and
+              {k for card in extra["mixed_leads"].values() for k in card["holes_um"]}
+              == set(geometry.get("leads", {}).values()), "E_TERMINAL_DRILLS")
+    if power or phase or controller:
         for item in partlist:
             space = records[item["mpn"]].get("route_keepout_um")
             if space:
@@ -586,8 +739,31 @@ def package_data(d, geometry, root=".", source=None):
         conflicts=gaps,
         drawings=drawings,
         shaped=shaped,
-        legacy=previous,
+        legacy=previous, **extra,
     )
+
+
+def minimum_web(shapes):
+    """Exact distance on the same aperture polygons as the readback.
+
+    A gap smaller than the current upper bound implies both envelope
+    separations are no larger than that bound. Query a conservative box,
+    then evaluate the actual polygons. Keep coincident pairs by index.
+    """
+    if len(shapes) < 2:
+        return None
+    tree = sh.STRtree(shapes)
+    best = shapes[0].distance(shapes[1])
+    for i, shape in enumerate(shapes[:-1]):
+        if best == 0:
+            break
+        x, y, u, v = shape.bounds
+        margin = best + 1e-6
+        box = sh.box(x - margin, y - margin, u + margin, v + margin)
+        for j in tree.query(box):
+            if j > i:
+                best = min(best, shape.distance(shapes[j]))
+    return best
 
 
 def land_report(p, spec, expansion_limit, web_limit):
@@ -598,10 +774,7 @@ def land_report(p, spec, expansion_limit, web_limit):
     for ref, proof in p["drawings"].items():
         names = [k for k in p["pads"] if k.split(".")[0] == ref]
         check(len(names) == proof["pin_count"] > 1, "E_WINDOW_COUNT", ref)
-        web = min(
-            rb.geometry(p["masks"][i]).distance(rb.geometry(p["masks"][j]))
-            for i, j in combinations(names, 2)
-        )
+        web = minimum_web([rb.geometry(p["masks"][k]) for k in names])
         apertures = [p["stencil"][k][0] for k in names]
         expansion = min(p["pads"][k][4] for k in names)
         report[ref] = dict(
@@ -620,6 +793,17 @@ def land_report(p, spec, expansion_limit, web_limit):
             ),
         )
     return report
+
+
+def pair_distances(objects):
+    """Same GEOS calculation and pair order as combinations, with O(n) scratch."""
+    if len(objects) < 2:
+        return
+    vectors = np.asarray([axis for _, axis in objects], dtype=object)
+    for i, (key, axis) in enumerate(objects[:-1]):
+        row = sh.distance(axis, vectors[i + 1:]).tolist()
+        for j, value in enumerate(row, i + 1):
+            yield key, objects[j][0], value
 
 
 def mask_data(d, files, p):
@@ -669,26 +853,19 @@ def mask_data(d, files, p):
             for win in v:
                 check(pad.covers(rb.geometry(win)), "E_STENCIL_COVERAGE", k)
                 marks.append(win[2] * win[3] / (2 * (win[2] + win[3]) * 125))
-    web = min(
-        (
-            x.distance(z) - r - s
-            for items in masks.values()
-            for (x, r), (z, s) in combinations(
-                [rb.core(c) for c, _ in items.values()], 2
-            )
-        ),
-        default=None,
-    )
-    clearance = min(
-        (
-            x.distance(z)
-            for items in paste.values()
-            for x, z in combinations([rb.geometry(c) for c in items], 2)
-        ),
-        default=None,
-    )
+    faces = {}
+    for i in masks:
+        axes = [rb.core(c) for c, _ in masks[i].values()]
+        windows = [rb.geometry(c) for c in paste[i]]
+        faces[i] = dict(
+            openings=len(axes), windows=len(windows),
+            mask_dam_um=min((v-r-s for r,s,v in pair_distances([(r,x) for x,r in axes])), default=None),
+            paste_gap_um=minimum_web(windows),
+        )
+    web = min((v["mask_dam_um"] for v in faces.values() if v["mask_dam_um"] is not None), default=None)
+    clearance = min((v["paste_gap_um"] for v in faces.values() if v["paste_gap_um"] is not None), default=None)
     check(
-        web is not None and web >= policy["mask_bridge"] and clearance > 0,
+        web is not None and web >= policy["mask_bridge"] and clearance is not None and clearance > 0,
         "E_WINDOW_GAP",
     )
     return (
@@ -699,6 +876,7 @@ def mask_data(d, files, p):
             paste_gap_um=clearance,
             windows=len(marks),
             area_ratio_at_125um=min(marks),
+            **({"faces":faces} if "mounts" in p else {}),
         ),
     )
 
@@ -755,9 +933,10 @@ def ball_geometry(p, geo):
     """Use exact centreline/radius offsets for the circular pads and drilled holes."""
     pads = p["pads"]
     balls = {k: v for k, v in p["shaped"].items() if v[1] == "round"}
+    through = set(geo.get("leads", {}).values())
     solids = {
         k: rb.core(p["shaped"].get(k, flash(v[1], v[2], v[3])))
-        for k, v in pads.items()
+        for k, v in pads.items() if k not in through
     }
     holes = geo["holes"]
     nearest = {}
@@ -770,11 +949,10 @@ def ball_geometry(p, geo):
             gap = dist(a, b) - (x["land"] + y["land"]) / 2
             key = "pad_with_hole_different_net_um"
             nearest[key] = min(nearest.get(key, gap), gap)
-    for (a, (x, r)), (b, (y, s)) in combinations(solids.items(), 2):
+    for a, b, separation in pair_distances([(k, x) for k, (x, _) in solids.items()]):
         if pads[a][0] != pads[b][0]:
             continue
-        separation = x.distance(y)
-        gap = separation - r - s
+        gap = separation - solids[a][1] - solids[b][1]
         nearest["green_pad_spacing_um"] = min(nearest.get("green_pad_spacing_um", gap), gap)
         if pads[a][-1] != pads[b][-1]:
             key = "smd_smd_different_net_um"
@@ -806,7 +984,9 @@ def measure(d, p, geo, masks):
     dimensions = []
     ball = (ball_geometry(p, geo)
             if any(v[1] == "round" for v in p.get("shaped", {}).values()) else {})
-    smd = {(layer, at) for layer, at, *_ in p["pads"].values()} if ball else set()
+    smd = {(layer, at) for layer, at, *_ in p["pads"].values()
+           if at not in geo.get("leads", {})} if ball else set()
+    drilled = np.asarray([sh.Point(at) for at in holes], dtype=object)
     min_edge = min(x.distance(geo["outline"].boundary) for x in geo["metal"].values())
     for i, items in geo["items"].items():
         if str(i) in b["planes"]:
@@ -877,10 +1057,11 @@ def measure(d, p, geo, masks):
                         )
         for label, (opening, net) in masks.get(i, {}).items():
             shape, r = rb.core(opening)
-            for at, (via, _) in holes.items():
-                if at in geo.get("leads", {}):
+            distances = sh.distance(shape, drilled).tolist()
+            for (at, (via, _)), separation in zip(holes.items(), distances, strict=True):
+                if at in geo.get("leads", {}) or p.get("fixed", {}).get(at) == label:
                     continue
-                tent.append(shape.distance(sh.Point(at)) - r - via["tool"] / 2)
+                tent.append(separation - r - via["tool"] / 2)
             for m in tree.query(shape, predicate="dwithin", distance=bound + r + 2000):
                 if items[m][1] != net:
                     aperture = items[m][0]
@@ -926,7 +1107,7 @@ def measure(d, p, geo, masks):
         ),
         min_smd_um=min(min(c[2:4]) for c in p["pads"].values()),
         min_package_gap_um=min(
-            x.distance(z) for (_, x), (_, z) in combinations(p["bodies"].values(), 2)
+            x.distance(z) for (i, x), (j, z) in combinations(p["bodies"].values(), 2) if i == j
         ),
     )
 
@@ -955,9 +1136,17 @@ def drilling(d, candidate, geo, spec, required):
     radius = raw["keepout_radius_um"] + raw["position_um"]
     shift = Decimal(2).sqrt() * PRESSURE["xy_each_um"]
     worst, rows, minimum = None, {}, Decimal("Infinity")
+    # Same order as the native DFT search. Unplated mounting holes are
+    # full-depth drill tools but must never enter electrical connectivity.
+    tools = geo["holes"]
+    if geo.get("mounts"):
+        bare = {at: (dict(tool=dia, first=1, last=len(d["board"]["copper"])), None)
+                for at, dia in geo["mounts"].items()}
+        check(tools.keys().isdisjoint(bare), "E_MOUNT_DUPLICATE")
+        tools = tools | bare
     for contact in d["contacts"]:
         net, at, face = contact["net"], contact["at"], contact["layer"]
-        for xy, (v, owner) in geo["holes"].items():
+        for xy, (v, owner) in tools.items():
             if not v["first"] <= face <= v["last"]:
                 continue
             d2 = sum((x - y) ** 2 for x, y in zip(at, xy, strict=True))
@@ -1143,6 +1332,8 @@ def fixtures(d, geo, p, masks, paste, spec):
                     gaps["tail/" + lead] = (
                         dist(a, at) - (h["finished"] + 76) / 2 - hole_shift - radius - tail
                     )
+            for j, (at, dia) in enumerate(geo.get("mounts", {}).items()):
+                gaps["unplated/" + str(j)] = dist(a, at) - (dia + tool_plus)/2 - hole_shift - radius
             for j, item in enumerate(paste[i]):
                 gaps["paste/" + str(j)] = rb.geometry(item).distance(point) - tip - 10
             for j, (layer, center, size, *_) in enumerate(
@@ -1222,6 +1413,14 @@ def eight_layer(d, source, root):
 
 def declaration(d, source, root):
     b = d["board"]
+    if len(b["copper"]) == 6 and b["process"] == "ML":
+        if "stock" in source:
+            from heavy_stock import declaration as heavy_declaration
+
+            return heavy_declaration(d, source, root)
+        check(not any(k in source for k in ("laminate", "stock_provenance", "drill_design")),
+              "E_HEAVY_SOURCE")
+        return None
     name = source.get("laminate")
     if not name:
         return None
@@ -1262,9 +1461,11 @@ def declaration(d, source, root):
 def margins(d, source, details, info, mask, prints, root=".", *, package=None):
     b = d["board"]
     n = len(b["copper"])
+    check(b.get("process") == "ML23" or (n in (6, 8) and b.get("process") == "ML"),
+          "E_WINDOW_PROCESS")
     profile = declaration(d, source, root)
     tool, bore, land = b["through_um"]
-    if n == 6 and b["process"] == "ML":
+    if n in (6, 8) and b["process"] == "ML":
         policy = rb.reference(Path(root) / "library/hdi/index.json")["entries"]["ML"]
     else:
         policy = rb.reference(Path(root) / "library/hdi/parts23.json")["ML23"]
@@ -1328,6 +1529,11 @@ def margins(d, source, details, info, mask, prints, root=".", *, package=None):
         risks.append("ENCLOSED_SAME_NET_CAVITY")
     if not profile:
         risks.append("NO_REFERENCED_BUILDUP")
+    elif n == 6 and b["process"] == "ML":
+        from heavy_stock import margins as heavy_margins
+
+        heavy_margins(b, profile, details, info, thermal, policy, ordinary, stressed,
+                      failed, risks, tol)
     elif n == 8:
         limits = profile["supplier"]
         geometry = details["ball_geometry"]
@@ -1496,8 +1702,49 @@ def margins(d, source, details, info, mask, prints, root=".", *, package=None):
     )
 
 
+def mixed_drc(d, geo, p):
+    """Check physical spacing on routed pairs. Skew and link budgets require separate evidence."""
+    b = d["board"]
+    check(not b["pairs"] and not b["npth"], "E_SCOPE_PAIR_OR_MOUNT")
+    widths, seen, nets = b["rules"].get("pair_width_um", {}), set(), set()
+    for pair in b["coupled"]:
+        a, z = pair["nets"]
+        width = widths.get(a, b["line"])
+        check(a != z and not {a,z} & nets and type(width) is int and width%2 == 0
+              and b["line"] <= width <= 5000 and pair["pitch"] >= width + max(
+                  b["rules"]["clearance"].get(k, b["gap"]) for k in (a,z))
+              and all([p["pads"][pin][-1] for pin in pair_pins] == [a,z]
+                      for pair_pins in pair["pins"]), "E_PAIR_MEMBERS", a)
+        seen.add(a)
+        nets.update((a,z))
+    check(widths.keys() <= seen and not nets.intersection(b["rules"].get("width_um", {})),
+          "E_PAIR_WIDTH")
+    w, h = b["size"]
+    for ref, offset, dia in b["mounts"]:
+        part = next(r for r in b["parts"] if r["id"] == ref)
+        xy = rb.pose((*part["at"], p["bodies"][ref][0], part["rot"]), *offset)[0]
+        x,y = xy
+        pt = sh.Point(xy)
+        check(p["mounts"][xy] == dia and min(x,y,w-x,h-y) >= 300 + dia/2
+              and p["bodies"][ref][1].covers(pt)
+              and all(dist(xy,z) >= (dia+t)/2 + 300 for z,t in p["mounts"].items() if z!=xy),
+              "E_NPTH_EDGE", ref)
+        for name, (_, shape) in p["bodies"].items():
+            if name != ref:
+                check(pt.distance(shape.buffer(p["spans"][name], join_style="mitre")) > dia/2,
+                      "E_NPTH_BODY", name)
+        for items in geo["items"].values():
+            for cmd,net in items:
+                g,r = rb.core(cmd)
+                check(pt.distance(g) >= dia/2 + r + 250, "E_NPTH_GAP", net)
+    return dict(mounts=len(p["mounts"]), coupled_geometry=len(seen), link_review_required=bool(seen))
+
+
 def geometry_drc(d, geo, p, metrics, limits, spec):
     b = d["board"]
+    if "edge_regions" in p:
+        proof = mixed_drc(d, geo, p)
+        return proof | clearances(d,geo,p,metrics,limits,spec,p["edge_regions"],p["fixed"])
     check(
         not any(b.get(k) for k in ("pairs", "coupled", "mounts", "overhang"))
         and not b["rules"].get("pair_width_um"),
@@ -1546,7 +1793,7 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
     for name, (face, body) in p["bodies"].items():
         item = next(r for r in b["parts"] if r["id"] == name)
         pkg = item["package"] or p["legacy"][item["mpn"]]
-        check(not pkg.get("route_exclusion_um"), "E_SCOPE_SPECIAL_KEEP_OUT")
+        check(not pkg.get("route_exclusion_um") or "exclusions" in p, "E_SCOPE_SPECIAL_KEEP_OUT")
         x, y = item["at"]
         distances = {"top": y, "left": x, "bottom": h - y, "right": w - x}
         if name in rule["edge"]:
@@ -1570,8 +1817,8 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
             "E_BODY_EDGE",
             name,
         )
-        check(all(not shape.intersects(z) for z in regions), "E_COURTYARD", name)
-        regions.append(shape)
+        check(all(not shape.intersects(z) for l,z in regions if l == face), "E_COURTYARD", name)
+        regions.append((face,shape))
         if name in rule["window"]:
             lo, hi = rule["window"][name]
             check(sh.box(*lo, *hi).covers(shape), "E_BODY_WINDOW", name)
@@ -1581,12 +1828,14 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
     # Independent clearance of clear antipads, annular lands and both probe
     # sides; neither an exposed opening nor a drilled barrel is a pad outline.
     holes = geo["holes"]
-    for at, (v, net) in holes.items():
+    mask_axes = [(key, cmd, *rb.core(cmd)) for key, cmd in p["masks"].items()]
+    mask_shapes = np.asarray([axis for _, _, axis, _ in mask_axes], dtype=object)
+    tool_points = np.asarray([sh.Point(at) for at in holes], dtype=object)
+    for (at, (v, net)), pt in zip(holes.items(), tool_points, strict=True):
         x, y = at
         check(min(x, y, w - x, h - y) >= 450 + v["anti"] / 2, "E_ANTI_EDGE", at)
-        pt = sh.Point(at)
-        for key, cmd in p["masks"].items():
-            axis, r = rb.core(cmd)
+        distances = sh.distance(mask_shapes, pt).tolist()
+        for (key, cmd, axis, r), separation in zip(mask_axes, distances, strict=True):
             if geo.get("leads", {}).get(at) == key:
                 check(cmd[1] == "round" and cmd[4] == at and r >= v["land"] / 2
                       and p["pads"][key][-1] == net, "E_LEAD_MASK", key)
@@ -1603,7 +1852,7 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
                 )
                 continue
             check(
-                axis.distance(pt) + tol >= v["land"] / 2 + r + policy["mask_bridge"],
+                separation + tol >= v["land"] / 2 + r + policy["mask_bridge"],
                 "E_VIA_MASK",
                 key,
             )
@@ -1620,7 +1869,7 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
     for point in d["contacts"]:
         probe = sh.Point(point["at"])
         check(
-            min(g.distance(probe) for g in regions) + tol
+            min(g.distance(probe) for _,g in regions) + tol
             >= 250 + point["copper_um"] / 2,
             "E_PROBE_PROJECTION",
             point["net"],
@@ -1631,23 +1880,29 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
         check(a != z and dist(center[a], center[z]) <= hi, "E_NEAR", [a, z])
     keepout = []
     ball_pads = {obj for obj in p.get("shaped", {}).values() if obj[1] == "round"}
-    owners = {tuple(at): k.split(".")[0] for k, (i, at, *_) in p["pads"].items()}
+    owners = {(i,tuple(at)): k.split(".")[0] for k, (i, at, *_) in p["pads"].items()}
     for ref, dims in rule.get("routing_keepout", {}).items():
         part = next(r for r in b["parts"] if r["id"] == ref)
         span = dims[::-1] if part["rot"] % 180 else dims
         keepout.append((None, ref, rb.rect(part["at"], *span)))
     for layer, pt, dims in rule["exclusion"]:
         keepout.append((layer, None, rb.rect(pt, *dims)))
+    for _, _, zone in [*p.get("exclusions", []), *[z for z in keepout if z[1]]]:
+        check(all(sh.Point(at).distance(zone)>dia/2 for at,dia in p.get("mounts",{}).items()),
+              "E_NPTH_ZONE")
     for i, items in geo["items"].items():
         for cmd, k in items:
             axis, r = rb.core(cmd)
+            for layer, ref, zone in p.get("exclusions", []):
+                if layer == i and not (cmd[1]=="rect" and owners.get((i,cmd[4])) == ref):
+                    check(axis.distance(zone) > r, "E_PACKAGE_EXCLUSION", k)
             for layer, ref, region in keepout:
                 if layer and layer != i:
                     continue
                 if (
                     ref
                     and (cmd[1] == "rect" or isinstance(cmd[1], tuple))
-                    and owners.get(cmd[4]) == ref
+                    and owners.get((i, cmd[4])) == ref
                     and axis.touches(region)
                 ):
                     continue
@@ -1657,7 +1912,8 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
                 check(dx == 0 or dy == 0 or dx == dy, "E_ROUTE_ANGLE")
             if cmd[5] is None and (cmd[1] == "rect" or isinstance(cmd[1], tuple)
                     or cmd in ball_pads):
-                for at, (v, _net) in geo["holes"].items():
+                distances = sh.distance(axis, tool_points).tolist()
+                for (at, (v, _net)), separation in zip(holes.items(), distances, strict=True):
                     if at in fixed and p["pads"][fixed[at]][:2] == (i, cmd[4]):
                         check(
                             v["vip"]
@@ -1670,7 +1926,7 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
                         )
                         continue
                     check(
-                        axis.distance(sh.Point(at))
+                        separation
                         > r + v["tool"] / 2 + policy["registration"],
                         "E_VIA_IN_PAD",
                     )

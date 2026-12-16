@@ -343,7 +343,8 @@ class PeerEvidence(unittest.TestCase):
         import peer_061 as peer
         from cold_052 import request
 
-        for gen, peers in ((61, (1,)), (62, (1, 6)), (63, (1, 6, 5, 3)), (64, (1, 6, 5, 3, 4))):
+        for gen, peers in ((61, (1,)), (62, (1, 6)), (63, (1, 6, 5, 3)), (64, (1, 6, 5, 3, 4)),
+                           (65, (1, 6, 5, 3, 4, 9, 12)), (66, (1, 6, 5, 3, 4, 9, 12, 15, 11))):
             root = Path("project" + str(gen))
             paths = {n: root / "peers" / str(n) for n in peers}
             expected = {root: request(2, read(peer.PUBLIC))}
@@ -372,6 +373,34 @@ class PeerEvidence(unittest.TestCase):
                 [c.args for c in default.call_args_list],
                 [("exe", q, p / "compact") for p, q in expected.items()],
             )
+
+    def test_blocked_route_is_not_a_receipt(self):
+        from peer_061 import blocked_record, check_blocked_compact
+
+        r = dict(clock={}, strict_length_rules=True, hard_failures=["corner"])
+        brief = dict(engine="solver", ok=False, written=False, previous=0, attempts=None,
+                     measured=False, qualified=False, production=False, elapsed_us=10,
+                     route_screen=r, status="blocked", reason="constraint", holds=["corner"])
+        detail = dict(brief, attempts=[], design=dict(
+            holds=["corner"], hard_failures=["corner"], strict_length_rules=True,
+            ok=False, qualified=False, measured=False, screen={"clock":{}}))
+        sample = blocked_record(detail,detail=True,max_us=20)
+        proof = dict(status=FAIL, revision=None, failure=[
+            dict(run=k,reason="constraint",diagnostic=sample) for k in ("initial","repeat")])
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp)/"package"
+            check_blocked_compact(proof,dict(brief,elapsed_us=15),out,20)
+            for bad in (dict(brief,ok=0), dict(brief,elapsed_us=True), dict(brief,holds=[]),
+                        dict(brief,write=False), dict(brief,attempts=[]), dict(brief,qualified=True),
+                        dict(brief,route_screen=dict(r,strict_length_rules=False)), detail):
+                with self.assertRaises(ValueError):
+                    check_blocked_compact(proof,bad,out,20)
+            for bad in (dict(proof,status=PASS),dict(proof,revision="r"),dict(proof,failure=proof["failure"][:1])):
+                with self.assertRaises(ValueError):
+                    check_blocked_compact(bad,brief,out,20)
+            out.mkdir()
+            with self.assertRaises(ValueError):
+                check_blocked_compact(proof,brief,out,20)
 
     def test_cost_from_another_public_run_is_rejected(self):
         from acceptance_stages import project_costs

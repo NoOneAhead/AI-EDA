@@ -79,7 +79,18 @@ def stages(src, d, root):
          and log["bypass"] == s["bypass"] and log["trunks"]["ok"] is True,
          "appended copper or power audit")
     rows = before_access(s)
-    pre = undo_power_face(s, rows, root)
+    if "stock" in src:
+        from inner_mesh import undo_inner_mesh
+        pre = undo_inner_mesh(s, rows, root)
+        from sparse_balance import undo_balance
+        from power_face import undo_joints
+
+        undo_balance(s, rows, root)
+        undo_joints(s, rows, root)
+        undo_power_face(s, rows, root)
+    else:
+        need(not {"inner_mesh", "balance", "joints"}.intersection(s), "mesh with no stack")
+        pre = undo_power_face(s, rows, root)
     changed = {e["net"] for e in s["surface"]["edits"]}
     need(changed <= set(first), "unknown edited net")
     seams(dict(surface=s["surface"], before_surface=[first[n] for n in sorted(changed)]), rows, widths)
@@ -87,6 +98,116 @@ def stages(src, d, root):
     return dict(initial=log["before_sha256"], bypass=log["after_sha256"],
                 before_dft=pre, return_edits=len(s["power_face"]["edits"]), final=digest(s["routes"]),
                 branches=len(log["edits"]), signals=sorted(changed), probes=len(s["dft"]["added"]))
+
+
+def verify_initial(src, idx):
+    """Compare the original solver metric to its own, never the revised, copper."""
+    from math import dist
+    from compose_review_050 import top
+
+    initial = src["initial"]
+    sol, audit = initial["solution"], initial["audit"]
+    b, routes = sol["board"], sol["routes"]
+    layer = [0] * len(b["copper"])
+    for run in routes:
+        for a, z, level in run["lines"]:
+            need(type(level) is int and 0 < level <= len(layer), "initial layer")
+            # All squared distances are integers, hence there are no .5 ties.
+            layer[level - 1] += round(dist(a, z))
+    traces = {r["net"]: r for r in routes}
+    need(
+        len(routes) == len(traces)
+        and sol["revision"] == digest([sol["key"], routes])
+        and sol["geometry_drc"] is audit["geometry_drc"] is sol["erc"] is True
+        and sol["stack"] == len(layer)
+        and sol["layer_um"] == layer
+        and sol["length_um"] == sum(layer)
+        and sol["via"] == sum(len(r["vias"]) for r in routes)
+        and sol["connected"] == sol["nets"] == len(routes),
+        "initial route statistics",
+    )
+    selected = sol["selected"]
+    fields = (
+        "key",
+        "ok",
+        "stack",
+        "process",
+        "nets",
+        "connected",
+        "layer_um",
+        "length_um",
+        "via",
+        "expanded",
+        "erc",
+        "geometry_drc",
+        "qualified",
+        "measured",
+        "open",
+    )
+    need(
+        type(selected) is int
+        and 0 <= selected < len(sol["reports"])
+        and all(sol["reports"][selected][k] == sol[k] for k in fields),
+        "initial selected report",
+    )
+    diag = sol["diagnostic"]
+    work = diag["work"]
+    limit = b["budget"] or 20000
+    cap = min(
+        limit * len(routes),
+        src["route_request"].get("board_limit", limit * len(routes)),
+    )
+    used = sum(work.values())
+    need(
+        diag["method"] == src["route_request"]["solver"] == "power"
+        and work.keys() <= traces.keys()
+        and all(type(n) is int and 0 <= n <= limit for n in work.values())
+        and used == sol["expanded"]
+        and used <= cap
+        and used + diag["remaining"] == cap
+        and diag["audit"] == audit["power_paths"]
+        and initial["copper"]
+        == dict(
+            connected=len(routes),
+            nets=len(routes),
+            length_um=sum(layer),
+            via=sol["via"],
+            work=used,
+            power_paths=True,
+        ),
+        "initial power summary",
+    )
+    # Rust finish() logs the first missing or over-length top-side path
+    # before append(). Check the original endpoints and that exact revision.
+    expected = []
+    pos = pin_xy(b)
+    nets = {pin: net for net, pins in src["schematic"]["nets"].items() for pin in pins}
+    for a, z, radius, bound in src["bypass"]:
+        u, v = pos[a], pos[z]
+        need(
+            nets[a] == nets[z] and u[2] == v[2] == 1 and dist(u[:2], v[:2]) <= radius,
+            "initial bypass endpoints",
+        )
+        try:
+            if top(traces[nets[a]], u[:2], v[:2]) <= bound:
+                continue
+        except ValueError as bad:
+            if str(bad) != "missing explicit top path":
+                raise
+        expected.append(
+            dict(
+                stage="bypass",
+                key=sol["key"],
+                routes_sha256=digest(routes),
+                error=f"E_CARRIER top bypass path {a} {z}",
+            )
+        )
+        break
+    need(
+        idx["earlier_attempts"] == expected
+        and bool(src["solution"]["append"]["edits"]) == bool(expected),
+        "initial bypass history",
+    )
 
 
 def origin(root, idx, src, d, review, query, mutate):
@@ -112,6 +233,8 @@ def origin(root, idx, src, d, review, query, mutate):
          and spec["size_mm"] == query["brief"]["size_mm"]
          and src["solution"]["board"] == d["board"] and src["key"] == d["key"],
          "phase envelope, policy or engineering hold")
+    if "stock" in src:
+        verify_initial(src, idx)
     records = stages(src, d, root)
     rejected = []
     if mutate:

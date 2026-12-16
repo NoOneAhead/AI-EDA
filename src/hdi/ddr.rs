@@ -4,6 +4,8 @@ use super::*;
 use assembly::{Assembly, Assignment, Book, mapped_parts, number, port, text, verify_ports};
 mod bus;
 pub(super) mod explore;
+mod hardware;
+pub(super) use hardware::project;
 mod place;
 mod review;
 mod support;
@@ -228,7 +230,11 @@ impl Design {
     }
 }
 pub(super) fn run(q: &Value) -> V {
-    let r: Request = parse(q)?;
+    assemble(q, false)
+}
+
+fn assemble(q: &Value, corridor: bool) -> V {
+    let mut r: Request = parse(q)?;
     let b = book()?;
     let selected = requirements(&r, &b)?;
     let lib = library()?;
@@ -302,7 +308,8 @@ pub(super) fn run(q: &Value) -> V {
     let placement = place::arrange(
         &mut board,
         &design,
-        &r,
+        &mut r,
+        corridor,
         &lib,
         &b.interfaces["mpu"]["limits"],
     )?;
@@ -331,6 +338,9 @@ pub(super) fn run(q: &Value) -> V {
         ans["electrical_constraints"] = bus::constraints(&compiled, &r)?;
         ans["request"] =
             json!({"op":"solve","solver":"bus","board":board,"detail":true,"board_limit":1500000});
+        if corridor {
+            hardware::routing(&compiled, &mut ans["request"])?;
+        }
     }
     Ok(ans)
 }

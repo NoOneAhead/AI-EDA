@@ -4,6 +4,7 @@
 use super::*;
 mod area;
 mod seed;
+pub(in crate::hdi) mod sparse;
 const MAX_GENERATED: usize = 120_000;
 const MAX_POOL: usize = 8192;
 const MAX_USED: usize = 32;

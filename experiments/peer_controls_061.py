@@ -39,7 +39,7 @@ def rejection_plan(files, usage, *, family=None, generation=None):
         "request_bytes": "wire: cold byte count",
     }
     thermal = {"thermal", "transfer"}.intersection(files)
-    if family in ("usb_uart", "precision", "buck_layout", "bga_controller", "phase_bridge"):
+    if family in ("usb_uart", "precision", "buck_layout", "bga_controller", "phase_bridge", "ether_controller"):
         need(not thermal and "edit" not in files, "unexpected external thermal or edit")
         plan["stale_signal" if family == "usb_uart" else f"stale_{family}_copper"] = "stale electrical"
         if "recheck" not in files:
@@ -66,6 +66,9 @@ def rejection_plan(files, usage, *, family=None, generation=None):
         plan["hold_cleared"] = "lost upstream hold"
         if generation is not None and generation >= 64:
             plan["stale_recheck_copper"] = "stale recheck copper"
+        if family == "ether_controller":
+            plan["stale_recheck_link"] = "stale recheck copper"
+            plan["reply_link"] = "stale controller link summary"
     return plan
 
 
@@ -98,6 +101,18 @@ def project_control(folder, job, engine):
     trial["rows"].pop()
     trial["frames"].pop()
     expect("missing MCP frame", trial)
+    if args[2].get("engine") == "ether_controller":
+        # Validate the CLI's typed summary against the receipt before trusting
+        # it as the comparator for the MCP payload.
+        forged = deepcopy(args[1])
+        forged["signal_check"]["ok"] = 1
+        try:
+            project_messages(data, job, forged, *args[2:])
+        except ValueError as exc:
+            need(str(exc) == "stale controller link summary", "wrong compact controller diagnosis")
+            refused.append(str(exc))
+        else:
+            raise ValueError("accepted untyped controller link result")
     for frame, change, expected in (
         (0, "elapsed_us", "MCP summary differs from CLI"),
         (0, "written", "MCP summary differs from CLI"),
@@ -140,6 +155,12 @@ def reopen_plan(pkg, idx):
             result=(dict(ok=True, board=d["board"], result=d, schematic=s), True),
             status=(dict(d, ok=True, holds=[]), True),
         )
+        if idx.get("engine") == "ether_controller":
+            # Nested reopen requests must supply the original differential
+            # contract, fixture and explicitly declared access obligations.
+            for wrapper in ("solution", "result"):
+                obj, _ = cases[wrapper]
+                obj.update({k: d[k] for k in ("link", "fixture", "required_access")})
     elif "physical" in d:
         cases["failed_screen"] = (
             dict(d, physical=dict(d["physical"], all_screens_met=False)),
@@ -305,6 +326,12 @@ def controls(directory, *, scratch=None, generation=None):
                 lambda: inspect(pkg, req, mutate=False),
             )
             reply.write_bytes(raw)
+        if "reply_link" in plan:
+            forged = read(reply)
+            forged["signal_check"]["mesh"]["margin_after_delta_ohm"] = 1e6
+            save(reply, forged)
+            reject("reply_link", lambda: inspect(pkg, req, mutate=False))
+            reply.write_bytes(raw)
 
         def changed(label, key, doc):
             f = work / (key + ".json")
@@ -381,7 +408,11 @@ def controls(directory, *, scratch=None, generation=None):
                 stale = read(work / "recheck.json")
                 stale["binding"]["routes_sha256"] = "0" * 64
                 changed("stale_recheck_copper", "recheck", stale)
-        if family in ("usb_uart", "precision", "buck_layout", "bga_controller", "phase_bridge"):
+            if "stale_recheck_link" in plan:
+                stale = read(work / "recheck.json")
+                stale["binding"]["link_sha256"] = "0" * 64
+                changed("stale_recheck_link", "recheck", stale)
+        if family in ("usb_uart", "precision", "buck_layout", "bga_controller", "phase_bridge", "ether_controller"):
             item = read(work / "electrical.json")
             if family == "usb_uart":
                 item["signal"]["evidence"]["routes_sha256"] = "0" * 64

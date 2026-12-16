@@ -499,7 +499,7 @@ def reply_register(reply, index, query):
     # Cold acceptance always asks for detail. A compact project may be
     # inspected independently but cannot substitute for that response.
     gaps = index["evidence_gaps"]
-    if electrical_model(index) not in ("usb_uart", "precision", "buck_layout", "bga_controller", "phase_bridge") or query.get("detail", False) is not False:
+    if electrical_model(index) not in ("usb_uart", "precision", "buck_layout", "bga_controller", "phase_bridge", "ether_controller") or query.get("detail", False) is not False:
         return reply["evidence_gaps"] == gaps and reply.get("receipt") == index
     import re
 
@@ -513,6 +513,56 @@ def reply_register(reply, index, query):
         "receipt" not in reply and reply.get("evidence") == evidence and reply.get("evidence_gaps") == gaps
         and reply.get("risk") == ("engineering_hold" if index.get("engineering_hold") else "application_unverified")
     )
+
+
+def controller_summary(reply,index,query):
+    """Compact omits one scope string, never model flags or numerical guards."""
+    from wire_guard_060 import same
+
+    signal = index["signal_check"].copy()
+    if query.get("detail", False) is False:
+        signal.pop("scope", None)
+    need(same(reply.get("signal_check"), signal), "stale controller link summary")
+
+
+def controller_ports(root,index,source):
+    """A correctly wired alternative may still violate the selected connector profile."""
+    from ether_origin import load
+    from wire_guard_060 import same
+
+    spec = index["base_spec"]
+    key = {"micro_b": "usb_b", "micro_ab": "usb"}.get(spec["usb_port"])
+    need(key and source.get("usb_port") == index["design_spec"]["usb_port"] == spec["usb_port"],
+         "controller USB profile")
+    lib = Path(root) / "library"
+    interfaces = load(lib / "ether/parts.json", True)["interfaces"]
+    port = interfaces[key]
+    bom = source["schematic"]["bom"]
+    need(port["device_only"] is True and
+         all(bom[ref] == port[part] for ref, part in (("JUSB", "mpn"), ("DU", "esd"), ("DV", "vbus_esd"))),
+         "controller USB material")
+    can = interfaces["can"]
+    bus = load(lib / "can485/parts.json", True)["interfaces"]
+    term = bus["termination"]
+    sites = {p["id"]: p for p in source["solution"]["board"]["parts"]}
+    need(bom["UC"] == can["mpn"] == bus["can"]["mpn"] and bom["DC"] == can["esd"]
+         and bom["RT"] == can["termination"] == term["resistor"]
+         and bom["JTERM"] == term["jumper"]
+         and all(sites[k]["mpn"] == bom[k] for k in ("UC", "DC", "RT", "JTERM")),
+         "controller CAN material")
+    contact = bus["can"]["pin_map"]
+    need(sites["UC"]["bind"] == {str(contact[p]): net for p, net in (
+              ("txd","CT"), ("rxd","CR"), ("gnd","GND"), ("vcc","V33"),
+              ("positive","CANH"), ("negative","CANL"))}
+         and all("UC." + str(p) in source["schematic"]["nc"] for p in contact["mandatory_nc"])
+         and sites["RT"]["bind"] == {"1":"CANH", "2":"TERM"}
+         and sites["JTERM"]["bind"] == {"1":"TERM", "2":"CANL"},
+         "controller CAN or termination contacts")
+    links = source["review"]["link_constraints"]
+    need(links["eth_ohm"] == spec["ether_ohm"] and links["usb_ohm"] == spec["usb_ohm"]
+         and links["fraction"] == spec["tolerance"]
+         and same(links["pairs"], source["request"]["board"]["coupled"]),
+         "controller source link limits")
 
 
 def inspect(pkg, query, *, mutate, root=Path(".")):
@@ -535,7 +585,7 @@ def inspect(pkg, query, *, mutate, root=Path(".")):
     common = query["common"]
     model = electrical_model(index)
     adc = source["electrical"]["converter"]["mpn"] if model == "precision" else source.get("adc_mpn")
-    if model in ("buck_layout","phase_bridge"):
+    if model in ("buck_layout","phase_bridge","ether_controller"):
         size = [mm * 1000 for mm in spec["size_mm"]]
         layers = brief["layers"]
     else:
@@ -621,7 +671,7 @@ def inspect(pkg, query, *, mutate, root=Path(".")):
             and design["geometry_ok"] is True
             and design["status"] == "structure_only"
             and design["holds"] == held["holds"]
-            and index["holds"] == (source["holds"] if model == "phase_bridge" else held["holds"])
+            and index["holds"] == (source["holds"] if model in ("phase_bridge", "ether_controller") else held["holds"])
             and held == reply["engineering_hold"]
             and held["status"] == reply["status"] == "structure_only"
             and held["holds"] == reply["holds"] == review["holds"]
@@ -640,7 +690,14 @@ def inspect(pkg, query, *, mutate, root=Path(".")):
             and review["artifact"]["manifest_sha256"] == entries["cam/manifest.json"],
             "missing engineering hold",
         )
-    pins, bom = partition(design, pkg)
+    sheet_input = design
+    if model == "ether_controller":
+        from ether_origin import resolved
+
+        sheet_input = resolved(design, root)
+        controller_summary(reply, index, query)
+        controller_ports(root, index, source)
+    pins, bom = partition(sheet_input, pkg)
     pages = {p.name: p.read_bytes() for p in pkg.glob("page-*.svg")}
     mapping = read(pkg / "schematic.json")
     extra = {}
@@ -695,6 +752,29 @@ def inspect(pkg, query, *, mutate, root=Path(".")):
         extra["usb"] = usb_origin(root, index, source, design, review, mapping, query)
     elif model == "precision":
         extra["precision"] = precision_origin(root, index, source, design, review, mapping, query)
+    elif model == "ether_controller":
+        from ether_origin import origin
+        extra["ether"], origin_controls = origin(root, index, source, design, review, query, mutate)
+        if mutate:
+            from usb_parts_032 import rejects
+            s = source["schematic"]
+            r = source["review"]
+            for label, wrong in (
+                ("wrong_usb_port", source | dict(usb_port=None)),
+                ("wrong_usb_part", source | dict(schematic=s | dict(bom=s["bom"] | {"JUSB": "?"}))),
+                ("wrong_can_part", source | dict(schematic=s | dict(bom=s["bom"] | {"UC": s["bom"]["DC"]}))),
+                ("wrong_source_link", source | dict(review=r | dict(link_constraints=r["link_constraints"] | dict(fraction=1)))),
+            ):
+                rejects(lambda: controller_ports(root, index, wrong))
+                origin_controls.append(label)
+            for ref, a, b in (("UC","6","7"), ("JTERM","1","2")):
+                wrong = deepcopy(source["solution"]["board"]["parts"])
+                pins_swapped = next(p["bind"] for p in wrong if p["id"] == ref)
+                pins_swapped[a], pins_swapped[b] = pins_swapped[b], pins_swapped[a]
+                trial = source | dict(solution={"board": {"parts": wrong}})
+                need(rejects(lambda: controller_ports(root, index, trial))
+                     == "controller CAN or termination contacts", "wrong CAN pin diagnostic")
+                origin_controls.append("swapped_contacts_" + ref)
     elif model == "phase_bridge":
         from phase_origin import origin
 
@@ -785,7 +865,7 @@ def inspect(pkg, query, *, mutate, root=Path(".")):
                      "USB compact lost register or impersonated cold evidence")
                 rejected.extend(("usb_compact_as_detail", "usb_compact_register", "usb_compact_risk"))
         for kind in ("omit", "rebind", "substitute"):
-            bad = deepcopy(design)
+            bad = deepcopy(sheet_input)
             part = next(p for p in bad["board"]["parts"] if p["bind"])
             if kind == "omit":
                 bad["board"]["parts"].remove(part)

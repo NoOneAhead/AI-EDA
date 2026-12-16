@@ -1087,8 +1087,24 @@ impl Union {
         self.0[a] = self.root(j)
     }
 }
+/// Observe the existing checks before strict length violations join the open set.
+#[derive(Default)]
+pub(super) struct RouteChecks {
+    pub disconnected: Set<String>,
+    pub tested: usize,
+    pub failed: Vec<(usize, f64)>,
+}
+
 impl Board {
     pub fn verify(&self, runs: &[Run]) -> Res<Vec<String>> {
+        self.verify_observed(runs, None)
+    }
+
+    pub(super) fn verify_observed(
+        &self,
+        runs: &[Run],
+        mut diagnostics: Option<&mut RouteChecks>,
+    ) -> Res<Vec<String>> {
         let mut w = World::new(self)?;
         let mut seen = Set::new();
         for r in runs {
@@ -1158,7 +1174,13 @@ impl Board {
         }
         let mut lengths = Map::new();
         let mut mismatched = Set::new();
-        for (a, z, max) in &self.d.pairs {
+        if let Some(record) = &mut diagnostics {
+            **record = RouteChecks {
+                disconnected: open.clone(),
+                ..RouteChecks::default()
+            };
+        }
+        for (i, (a, z, max)) in self.d.pairs.iter().enumerate() {
             let mut len = |k: &str| -> Res<Option<f64>> {
                 if let Some(&n) = lengths.get(k) {
                     return Ok(Some(n));
@@ -1180,11 +1202,18 @@ impl Board {
                 lengths.insert(k.to_owned(), n);
                 Ok(Some(n))
             };
-            if let (Some(p), Some(q)) = (len(a)?, len(z)?)
-                && (p - q).abs() > f64::from(*max) + 1e-8
-            {
-                mismatched.insert(a.clone());
-                mismatched.insert(z.clone());
+            if let (Some(p), Some(q)) = (len(a)?, len(z)?) {
+                if let Some(record) = &mut diagnostics {
+                    record.tested += 1;
+                }
+                let delta = (p - q).abs();
+                if delta > f64::from(*max) + 1e-8 {
+                    mismatched.insert(a.clone());
+                    mismatched.insert(z.clone());
+                    if let Some(record) = &mut diagnostics {
+                        record.failed.push((i, delta));
+                    }
+                }
             }
         }
         open.extend(mismatched);

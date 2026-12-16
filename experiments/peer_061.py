@@ -7,15 +7,15 @@ from pathlib import Path
 import cold_052
 from common_024 import read, run, enc, save, sha
 from contract_051 import FAIL, UNKNOWN, PASS, STATES, GROUPS, combine, need
-from peer_origin_061 import audit as origin, digest
+from peer_origin_061 import audit as origin, digest, electrical_model
 from public_matrix_052 import replace_one, PUBLIC, TERMS
 from contract_051 import UNSUPPORTED
 
 # Only scheduling knows the public IDs. The solver only sees the original brief.
-REGISTERED = {61: (1,), 62: (1, 6), 63: (1, 6, 5, 3), 64: (1, 6, 5, 3, 4), 65: (1, 6, 5, 3, 4, 9, 12)}
+REGISTERED = {61: (1,), 62: (1, 6), 63: (1, 6, 5, 3), 64: (1, 6, 5, 3, 4), 65: (1, 6, 5, 3, 4, 9, 12), 66: (1, 6, 5, 3, 4, 9, 12, 15, 11)}
 
 # Mandatory transactions stay mandatory even if a run fails or files vanish.
-REQUIRE_EDIT = {"analog_capture": True, "can485_design": True, "usb_uart": False, "precision": False, "buck_layout": False, "bga_controller": False, "phase_bridge": False}
+REQUIRE_EDIT = {"analog_capture": True, "can485_design": True, "usb_uart": False, "precision": False, "buck_layout": False, "bga_controller": False, "phase_bridge": False, "ether_controller": False}
 
 
 def edit_gap(report):
@@ -267,7 +267,51 @@ def score(items, origin_report, electrical, manufacturing, geometry, edit=None):
     )
 
 
-def outcome(directory, project, engine):
+def blocked_record(reply, *, detail, max_us):
+    """Bind a diagnostic refusal, never a package or a passing revision."""
+    from hashlib import sha256
+    from wire_guard_060 import integer, same
+
+    flags = {"ok", "written", "measured", "production", "qualified"}
+    keys = {"engine", "holds", "status", "reason", "previous", "attempts", "elapsed_us", "route_screen"}
+    need(set(reply) == flags | keys | ({"design"} if detail else set())
+         and all(reply[k] is False for k in flags) and reply["status"] == "blocked"
+         and integer(reply["elapsed_us"]) and reply["elapsed_us"] <= max_us
+         and integer(reply["previous"]) and isinstance(reply["engine"],str) and reply["engine"]
+         and isinstance(reply["reason"],str) and reply["reason"]
+         and isinstance(reply["holds"],list) and reply["holds"]
+         and all(isinstance(x,str) and x for x in reply["holds"])
+         and isinstance(reply["route_screen"],dict) and reply["route_screen"], "invalid blocked diagnostic")
+    if detail:
+        d, r = reply["design"], reply["route_screen"]
+        need(isinstance(reply["attempts"],list) and len(reply["attempts"]) == reply["previous"]
+             and d["ok"] is d["measured"] is d["qualified"] is False
+             and same(d["holds"],reply["holds"]) and same(d["hard_failures"],r["hard_failures"])
+             and same(d["screen"]["clock"],r["clock"])
+             and same(d["strict_length_rules"],r["strict_length_rules"]), "inconsistent blocked detail")
+        if "copper" in r:
+            c, solution = r["copper"], d["solution"]
+            need(c["board"] == solution["key"] and all(same(c[k],solution[k]) for k in
+                 ("revision","open","connected","nets","expanded","geometry_drc")), "different blocked copper")
+    else:
+        need(reply["attempts"] is None, "unexpected compact attempts")
+    projected = dict(reply, attempts=None)
+    projected.pop("elapsed_us")
+    projected.pop("design",None)
+    raw = json.dumps(projected,sort_keys=True,separators=(",",":"),allow_nan=False).encode()
+    return dict(family=reply["engine"], holds=reply["holds"], compact_sha256=sha256(raw).hexdigest())
+
+
+def check_blocked_compact(proof, reply, destination, max_us):
+    from os.path import lexists
+    evidence = blocked_record(reply,detail=False,max_us=max_us)
+    need(proof["status"] == FAIL and proof["revision"] is None and not lexists(destination)
+         and [r["run"] for r in proof["failure"]] == ["initial","repeat"]
+         and all(r.get("diagnostic") == evidence and r["reason"] == reply["reason"]
+                 for r in proof["failure"]), "blocked replay drift")
+
+
+def outcome(directory, project, engine, *, generation=None):
     """A verifier mismatch aborts. A reproducible solver refusal is graded instead."""
     folder = directory / "cold"
     log = read(folder / "cold.json")
@@ -312,6 +356,13 @@ def outcome(directory, project, engine):
                 within=use["within_budget"],
             )
         )
+        if generation is not None and generation >= 66 and (
+            "route_screen" in answer or answer.get("engine") == "ddr_controller"
+        ):
+            from wire_guard_060 import parse
+            need(use["code"] == 0 and not (p / "package").exists(), "invalid blocked output")
+            reasons[-1]["diagnostic"] = blocked_record(
+                parse((p / "stdout.json").read_bytes()), detail=True, max_us=use["seconds"]*1e6)
     if not reasons:
         return None
     status = (
@@ -338,15 +389,32 @@ def check_reopen(directory, pkg, d, report, engine, exe, generation):
     """The board key does not identify routed copper. Bind the actual reopened candidate."""
     path = directory / "recheck.json"
     query = dict(op="fabrication_review", design=d, repair=False, detail=True)
-    strict = generation is not None and generation >= 64
+    controller = report.get("family") == "ether_controller"
+    strict = controller or (generation is not None and generation >= 64)
+    stored = read(pkg / "review.json")["candidate"] if controller else d
 
     def binding(candidate):
-        return dict(
+        row = dict(
             engine=engine, revision=report["revision"], receipt_sha256=report["receipt"],
             manifest_sha256=report["manifest"], design_sha256=sha(pkg / "design.json"),
             request_sha256=digest(query), routes_sha256=digest(candidate["routes"]),
             access_sha256=digest([candidate[k] for k in ("key", "board", "open", "fixture", "contacts")]),
         )
+        if controller:
+            from wire_guard_060 import same
+
+            check = candidate["verification"]
+            link = check["link"]
+            need(candidate["ok"] is check["ok"] is link["ok"] is True
+                 and candidate["added"] == candidate["open"] == check["open"] == []
+                 and candidate["nets"] == d["required_access"]
+                 and candidate["key"] == d["key"] == link["board_key"]
+                 and same(candidate["link"], d["link"]) and same(link["conditions"], d["link"])
+                 and link["routes_sha256"] == report["routes"] == row["routes_sha256"]
+                 and link["measured"] is link["protocol"] is link["qualified"] is False,
+                 "invalid controller link replay")
+            row["link_sha256"] = digest(link)
+        return row
 
     if exe is not None:
         need(sha(exe) == engine, "wrong recheck program")
@@ -356,12 +424,12 @@ def check_reopen(directory, pkg, d, report, engine, exe, generation):
         )}
         if strict or generation is None:
             row["binding"] = binding(answer["candidate"])
-            need(row["binding"] == binding(d), "stale recheck copper")
+            need(row["binding"] == binding(stored), "stale recheck copper")
         save(path, row)
     review = read(path)
     # Direct legacy inspection can omit the generation. Scheduled releases never do.
     if strict or "binding" in review:
-        need(review.get("binding") == binding(d), "stale recheck copper")
+        need(review.get("binding") == binding(stored), "stale recheck copper")
     need(
         review["board"] == d["key"]
         and review["ok"] is False
@@ -373,16 +441,51 @@ def check_reopen(directory, pkg, d, report, engine, exe, generation):
     return review
 
 
+ROUTED_ERC = ("usb_uart", "precision", "buck_layout", "bga_controller", "phase_bridge", "ether_controller")
+
+
+def replay_types(check):
+    need(
+        type(check.get("ok")) is bool
+        and type(check.get("geometry_drc")) is bool
+        and isinstance(check.get("open"), list),
+        "invalid geometry replay",
+    )
+
+
+def reject_drift(directory, engine, generation):
+    """Offline, fail fast on inconsistent claims. Never supply evidence to the scorer."""
+    replay_types(read(directory / "replay.json")["check"])
+    pkg = directory / "cold/initial/package"
+    receipt = read(pkg / "receipt.json")
+    family = electrical_model(receipt)
+    if family not in ROUTED_ERC and not receipt.get("engineering_hold"):
+        return
+    design = read(pkg / "design.json")
+    routes = digest(design["routes"])
+    if receipt.get("engineering_hold"):
+        identity = dict(family=family, routes=routes, revision=receipt["revision"],
+                        receipt=sha(pkg / "receipt.json"), manifest=receipt["entries"]["cam/manifest.json"])
+        check_reopen(directory, pkg, design, identity, engine, None, generation)
+    if family in ROUTED_ERC:
+        saved = read(directory / "electrical.json")
+        need(saved.get("application", {}).get("binding", {}).get("routes_sha256") == routes, "stale electrical")
+        if family == "usb_uart":
+            need(saved.get("signal", {}).get("evidence", {}).get("routes_sha256") == routes, "stale electrical")
+
+
 def assess(directory, project, engine, *, exe=None, root=Path("."), generation=None):
     """Obtain evidence from package bytes. Only a live run produces new files."""
     import general_fab_061 as factory
 
-    refusal = outcome(directory, project, engine)
+    refusal = outcome(directory, project, engine, generation=generation)
     if refusal:
         if exe is not None:
             save(directory / "contract.json", refusal)
         need(read(directory / "contract.json") == refusal, "changed solver failure")
         return refusal
+    if exe is None:
+        reject_drift(directory, engine, generation)
     report = origin(directory / "cold", project, engine, root=root)
     pkg = directory / "cold/initial/package"
     receipt = read(pkg / "receipt.json")
@@ -396,8 +499,13 @@ def assess(directory, project, engine, *, exe=None, root=Path("."), generation=N
         from buck_erc import audit
     elif family == "bga_controller":
         from bga_erc import audit
+    elif family == "ether_controller":
+        from ether_erc import audit, bypass_status
     elif family == "phase_bridge":
         from phase_erc import audit
+        if generation is not None and generation >= 66:
+            need(isinstance(read(pkg / "source.json").get("stock"), dict),
+                 "missing heavy stack in phase project")
     elif family == "can485_design":
         from interface_erc_062 import audit, transfer, record_transfer
     elif family == "usb_uart":
@@ -434,8 +542,13 @@ def assess(directory, project, engine, *, exe=None, root=Path("."), generation=N
         bind("transfer", data)
         elec = record_transfer(elec, data)
         need(elec["transfer_sha256"] == files["transfer"], "stale pressure binding")
-    elif family in ("usb_uart", "precision", "buck_layout", "bga_controller", "phase_bridge"):
+    elif family in ROUTED_ERC:
         need(binding["routes_sha256"] == report["routes"], "mixed ERC copper")
+        if family == "ether_controller":
+            need(elec["evidence"] == report["ether"]
+                 and elec["operating"]["M06"]["status"] in (UNKNOWN, FAIL)
+                 and elec["m14"]["status"] == bypass_status(elec["m14"]),
+                 "stale controller evidence or unverified operating claim")
         if family == "usb_uart":
             signal = elec["signal"]
             ids = signal["evidence"]
@@ -474,6 +587,7 @@ def assess(directory, project, engine, *, exe=None, root=Path("."), generation=N
             "buck_layout": dict(require_pressure=True),
             "bga_controller": dict(require_pressure=True),
             "phase_bridge": dict(require_pressure=True),
+            "ether_controller": dict(require_pressure=True),
         }.get(family, {})
         fab = factory.audit(pkg, mutate=True, root=root, **options)
         identity = fab["identity"]
@@ -526,12 +640,7 @@ def assess(directory, project, engine, *, exe=None, root=Path("."), generation=N
     )
     files["replay"] = sha(replay)
     check = test["check"]
-    need(
-        type(check.get("ok")) is bool
-        and type(check.get("geometry_drc")) is bool
-        and isinstance(check.get("open"), list),
-        "invalid geometry replay",
-    )
+    replay_types(check)
     drc = dict(
         status=PASS
         if check["ok"] and check["geometry_drc"] and not check["open"]
@@ -570,6 +679,11 @@ def project_messages(raw, job, summary, idx, package, engine):
     from hashlib import sha256
 
     need(raw["engine"] == engine, "foreign MCP trace")
+    if idx.get("engine") == "ether_controller":
+        from peer_origin_061 import controller_summary, reply_register
+
+        need(job.get("detail", False) is False and reply_register(summary, idx, job), "invalid compact controller reply")
+        controller_summary(summary, idx, job)
     it = enumerate(zip(raw["frames"], raw["rows"], strict=True), 1)
     meter = Transfer(offline())
 

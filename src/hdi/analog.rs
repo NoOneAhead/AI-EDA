@@ -4,6 +4,7 @@ use super::*;
 use assembly::{
     Assembly, Assignment, Book, mapped_parts, number, pins, port, simplify, text, verify_ports,
 };
+use revision::automatic_revisions;
 mod converters;
 pub(super) use converters::check_knowledge;
 mod electrical;
@@ -419,19 +420,6 @@ fn execute(q: &Value, out: Option<&Path>, project: Option<[f64; 2]>) -> V {
         "analog stage, size or layers",
     )?;
     converters::select(&r, stage, solver, out)
-}
-
-fn automatic_revisions(a: &Assembly, lib: &Value) -> Res<Map<String, String>> {
-    let mut choices = Map::new();
-    for mpn in a.bom.values() {
-        if let Some(rows) = lib["package_revisions"].get(mpn) {
-            let mut versions = rows.as_object().ok_or("E_BOOK revision index")?.keys();
-            let version = versions.next().ok_or("E_BOOK empty revision index")?;
-            require(versions.next().is_none(), "ambiguous package revision")?;
-            choices.insert(mpn.clone(), version.clone());
-        }
-    }
-    Ok(choices)
 }
 
 fn candidate(r: &Request, stage: &str, solver: &str, lib: &Value, book: &Book, keep: bool) -> V {

@@ -234,9 +234,10 @@ fn header_design(b: &Cards, mpn: &str) -> V {
 
 /// Rebuild the installed two-terminal drawings for the ordinary sheet renderer.
 pub(in crate::hdi) fn symbols(board: &Board, directory: &str) -> Res<Cards> {
-    let embedded = match directory {
-        "buck" => false,
-        "phase_control/buck" => true,
+    let (directory, embedded) = match directory {
+        "buck" => (directory, false),
+        "phase_control/buck" => (directory, true),
+        "ether/buck" => ("buck", true),
         _ => return Err("E_BUCK unknown symbol book".into()),
     };
     let (index, _, digest) = manifest(directory)?;

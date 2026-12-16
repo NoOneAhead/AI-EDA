@@ -5,7 +5,7 @@ use super::*;
 /// Parallel edges have an interval of equally short normals. An elbow
 /// may cover either endpoint. Search inside the overlap for an open
 /// cross-section and propose a stroke along the entire common interval.
-fn parallel_slot(a: Shape, b: Shape, all: &[Shape], gap: i32) -> Option<(Pt, Pt)> {
+pub(super) fn parallel_slot(a: Shape, b: Shape, all: &[Shape], gap: i32) -> Option<(Pt, Pt)> {
     let (pad, line) = if a.radius == 0 { (a, b) } else { (b, a) };
     if pad.radius != 0
         || line.radius == 0

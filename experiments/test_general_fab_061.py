@@ -116,6 +116,60 @@ def cam_subset_controls(d, files, root):
     return rejected
 
 
+def heavy_controls(d, src, details, stats, masks, prints, root, pkg, actual):
+    """Check declared six-layer policy without altering the retained design."""
+    stock = src["stock"]
+    row, plan = stock["laminate"], stock["drill_design"]
+    for label, code, trial in [
+        ("stock_vendor", "E_HEAVY_BIND", dict(stock, laminate=dict(row, vendor="other"))),
+        ("stock_claim", "E_HEAVY_BIND", dict(stock, qualified=True)),
+        ("stock_count", "E_HEAVY_BIND", dict(stock, compatible=stock["compatible"] + 1)),
+        ("stock_digest", "E_HEAVY_BIND", dict(stock, stock_provenance=dict(
+            stock["stock_provenance"], sha256="0" * 64))),
+        ("stock_margin", "E_DRILL_CLAIM", dict(stock, drill_design=dict(
+            plan, margin_um=plan["margin_um"] + 1))),
+    ]:
+        g.mutation(label, code, lambda: g.window.declaration(d, dict(src, stock=trial), root), actual)
+    b = d["board"]
+    changed = dict(d, board=dict(b, dielectric=[v + 1 for v in b["dielectric"]]))
+    g.mutation("stock_dielectric", "E_HEAVY_DECK",
+               lambda: g.window.declaration(changed, src, root), actual)
+    changed = dict(d, board=dict(b, through_um=[v + 2 for v in b["through_um"]]))
+    g.mutation("stock_via", "E_HEAVY_DECK",
+               lambda: g.window.declaration(changed, src, root), actual)
+
+    def margins(source=src, values=stats, **updates):
+        return g.window.margins(d, source, dict(details, **updates), values,
+                                masks, prints, root, package=pkg)
+
+    absent = dict(src)
+    del absent["stock"]
+    check("NO_REFERENCED_BUILDUP" in margins(source=absent)["gaps"], "E_WINDOW_THRESHOLD")
+    actual["missing_stock"] = "NO_REFERENCED_BUILDUP"
+    pressure = margins(drill_foreign_clear_um=b["gap"] + 1)
+    check("PRESSURE_drill_foreign_um" in pressure["failures"]
+          and pressure["declared_margins"]["drill_foreign_um"] == 1
+          and pressure["additional_pressure_margins"]["drill_foreign_um"] < 0, "E_WINDOW_PRESSURE")
+    actual["pressure_separate"] = "PRESSURE_drill_foreign_um"
+    check("EXPANSION_BELOW_50UM" in margins(mask_expansions_um=[49])["gaps"], "E_WINDOW_MASK")
+    actual["stock_mask"] = "EXPANSION_BELOW_50UM"
+    low = row["residual_inner_pct_min_exclusive"]
+    if low is not None:
+        fractions = dict.fromkeys(stats["copper_fraction"], (low + 10) / 100)
+        fractions[2] = low / 100
+        check("INNER_COPPER" in margins(values=dict(stats, copper_fraction=fractions))["failures"],
+              "E_WINDOW_BOUNDARY")
+        fractions[2] += 1e-6
+        check("INNER_COPPER" not in margins(values=dict(stats, copper_fraction=fractions))["failures"],
+              "E_WINDOW_BOUNDARY")
+        actual["strict_inner_boundary"] = "INNER_COPPER"
+    fractions = dict(stats["copper_fraction"])
+    fractions[1], fractions[len(fractions)] = 0.10, 0.08
+    check("COPPER_BALANCE_DENOMINATOR" in margins(
+        values=dict(stats, copper_fraction=fractions))["gaps"], "E_WINDOW_BALANCE")
+    actual["stock_relative_balance"] = "COPPER_BALANCE_DENOMINATOR"
+
+
 def run(pkg, root, data=None):
     if data is None:
         data = g.audit(pkg, mutate=True, root=root)
@@ -165,6 +219,11 @@ def run(pkg, root, data=None):
     actual["aggregate_on_open"] = rejected["l2"]["failures"][0]
     stats, objects = topology(d, files, root)
     model = g.window.package_data(d, objects, root, src)
+    if model.get("mixed_leads") and model.get("headers"):
+        from test_port_fit import controls as port_controls
+
+        for key, evidence in port_controls(d, model, root).items():
+            actual["port_" + key] = evidence
     if objects.get("leads") and src.get("mode") == "standalone_buck":
         for label, code in (("overstated_ring", "E_DRILL_CLAIM"),
                             ("assumed_fit", "E_HEADER_DRILL")):
@@ -294,6 +353,13 @@ def run(pkg, root, data=None):
                    lambda: g.window.fixtures(absent, objects, model, masks, prints, deck), actual)
     if "drill_pressure" in d["fixture"]:
         candidate = rb.read((pkg / "review.json").read_bytes())["candidate"]
+        if objects.get("mounts"):
+            at = tuple(d["contacts"][0]["at"])
+            size = max(objects["mounts"].values())
+            g.mutation(
+                "mount_at_contact", "E_DFT_MARGIN",
+                lambda: g.window.drilling(d, candidate, dict(objects, mounts={at: size}), spec, True), actual,
+            )
         for key, code in [
             ("downgrade", "E_DFT_PRESSURE_POLICY"),
             ("count", "E_DFT_COUNT"),
@@ -318,7 +384,7 @@ def run(pkg, root, data=None):
         ("wrong_function", "E_SITE_FUNCTION"),
         ("unknown_pin", "E_UNUSED_BIND"),
         ("unwired_role", "E_ROLE_CONNECTION"),
-        ("displaced_body", "E_SCOPE_BODY_OFFSET"),
+        ("displaced_body", "E_CARD_ORIGIN" if "edge_regions" in model else "E_SCOPE_BODY_OFFSET"),
         ("court_cancellation", "E_COURT"),
     ]:
         attack = deepcopy(d)
@@ -350,7 +416,7 @@ def run(pkg, root, data=None):
 
     odd_width_control(d, files, root, drc)
     loc, (hole, net) = next((a, v) for a, v in objects["holes"].items()
-                            if a not in objects.get("leads", {}))
+                            if a not in objects.get("leads", {}) and a not in objects.get("fixed", {}))
 
     def shift(at):
         holes = dict(objects["holes"])
@@ -449,7 +515,7 @@ def run(pkg, root, data=None):
         g.mutation(
             "weaker_" + name, "E_POLICY", lambda: g.cam(d, changes, src, root, objects), actual
         )
-    if data["checks"]["M10"]["status"] == "PASS":
+    if "drawing" in data["checks"]["M10"] and not data["checks"]["M10"]["failures"]:
         artwork = (pkg / "assembly.svg").read_bytes()
         idx = rb.read((pkg / "assembly.json").read_bytes())
         header = next(x for x in idx["parts"] if x["header"])
@@ -492,7 +558,10 @@ def run(pkg, root, data=None):
         deck = dict(d, board=dict(d["board"], gap=d["board"]["gap"] - 1))
         g.mutation("gap_laundering", "E_ESCAPE",
                    lambda: g.window.declaration(deck, src, root), actual)
-    if "laminate" in src:
+    heavy = len(d["board"]["copper"]) == 6 and "stock" in src
+    if heavy:
+        heavy_controls(d, src, dict(**geometry, **limits), stats, masks, prints, root, pkg, actual)
+    if "laminate" in src or heavy:
         altered = dict(geometry, hole_gap_um=100.0)
         process = g.window.margins(
             d, src, dict(**altered, **limits), stats, masks, prints, root, package=pkg

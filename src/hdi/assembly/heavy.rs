@@ -1,0 +1,129 @@
+//! Symmetric through-hole, heavy-copper stack selection before placement.
+//! Preserve the copper class. A drawing match cannot establish lamination,
+//! plating quality or remaining copper, which require separate checks.
+use super::*;
+
+fn load() -> Res<(Value, String)> {
+    let dir = crate::catalog::root()?.join("laminate");
+    let data = std::fs::read_to_string(dir.join("heavy.json")).map_err(|e| e.to_string())?;
+    let id = hash(&data);
+    require(
+        std::fs::read_to_string(dir.join("heavy.sha256")).is_ok_and(|s| s.trim() == id),
+        "heavy stack digest",
+    )?;
+    let book: Value = serde_json::from_str(&data).map_err(|e| e.to_string())?;
+    require(
+        book["schema"] == "ThroughLaminateCandidates/1" && book["qualified"] == false,
+        "heavy process scope",
+    )?;
+    Ok((book, id))
+}
+
+fn select(board: &Value, book: &Value, digest: &str) -> V {
+    let edges = &book["screen"];
+    let layers: Vec<i32> = parse(&board["copper"])?;
+    let [line, gap]: [i32; 2] = parse(&edges["line_gap_um"])?;
+    let edge: i32 = parse(&edges["trace_to_edge_um"])?;
+    let loss: i32 = parse(&edges["radial_loss_um"])?;
+    let ring: i32 = parse(&edges["nominal_radial_tool_ring_um"])?;
+    let min: i32 = parse(&board["min_finished_um"])?;
+    let bore_tol: i32 = parse(&edges["finished_plus_minus_um"])?;
+    require(
+        layers.len() >= 4
+            && layers.len() <= 16
+            && layers.iter().all(|v| (1..=500).contains(v))
+            && (1..=2000).contains(&line)
+            && (1..=2000).contains(&gap)
+            && (1..=2000).contains(&edge)
+            && (1..=1000).contains(&ring)
+            && (1..=200).contains(&bore_tol)
+            && (1..=3000).contains(&min),
+        "invalid stack limits",
+    )?;
+    let mut choices = vec![];
+    for spec in book["choices"].as_array().ok_or("stack entries")? {
+        if spec["copper_um"] != board["copper"] || spec["vendor"] != book["supplier"]["vendor"] {
+            continue;
+        }
+        let ins: Vec<i32> = parse(&spec["dielectric_um"])?;
+        let thick: i32 = parse(&spec["laminated_board_um"])?;
+        let base = number(spec, "source_outer_base_um")?;
+        let inner = layers[1..layers.len() - 1].iter().sum::<i32>();
+        let pressed =
+            2.0 * base + f64::from(inner) + ins.iter().copied().map(f64::from).sum::<f64>();
+        // Printed thickness is rounded to 0.01 mm before outer plating.
+        require(
+            base > 0.
+                && base <= f64::from(layers[0])
+                && ins.len() + 1 == layers.len()
+                && spec["layers"] == layers.len()
+                && ins.iter().all(|v| (1..=4000).contains(v))
+                && ins.iter().eq(ins.iter().rev())
+                && layers.iter().eq(layers.iter().rev())
+                && spec["qualified"] == false
+                && (pressed / 10.0).round() * 10.0 == f64::from(thick),
+            "stock layer schedule",
+        )?;
+        // The solver retains full planes. Do not choose a low residual
+        // range and silently erase existing plane copper to meet it.
+        if !board["planes"].as_object().is_some_and(|m| m.is_empty())
+            && !spec["residual_inner_pct_max_inclusive"].is_null()
+        {
+            continue;
+        }
+        for through in edges["through_options_um"]
+            .as_array()
+            .ok_or("missing hole candidates")?
+        {
+            let [tool, bore, land]: [i32; 3] = parse(through)?;
+            require(
+                0 < bore && bore < tool && tool < land && land <= 5000,
+                "drill candidate range",
+            )?;
+            if bore < min + bore_tol || land - tool < 2 * ring {
+                continue;
+            }
+            let drill = carrier::project::drill::plan(&json!({"through_um":through}), loss)?;
+            require(
+                drill["position_axis_um"] == edges["xy_each_um"]
+                    && drill["ring_um"] == edges["retained_tool_ring_um"]
+                    && drill["tool_plus_um"] == edges["tool_plus_um"]
+                    && drill["finished_plus_um"] == bore_tol,
+                "drill stress mismatch",
+            )?;
+            if drill["through_um"] != *through {
+                continue;
+            }
+            choices.push(((bore - min - bore_tol, land - tool), spec, drill));
+        }
+    }
+    let count = choices.len();
+    let (_, row, drill) = choices
+        .into_iter()
+        .max_by_key(|v| v.0)
+        .ok_or("no compatible heavy-copper process")?;
+    Ok(
+        json!({"laminate":row,"drill_design":drill,"line_gap_um":[line,gap],
+        "edge_um":edge,"compatible":count,"qualified":false,
+        "stock_provenance":{"source":book["source"],"scope":book["scope"],"sha256":digest}}),
+    )
+}
+
+pub(in crate::hdi) fn apply(board: &mut Value) -> V {
+    let (book, digest) = load()?;
+    let choice = select(board, &book, &digest)?;
+    let [line, gap]: [i32; 2] = parse(&choice["line_gap_um"])?;
+    let edge: i32 = parse(&choice["edge_um"])?;
+    board["line"] = json!(line.max(parse(&board["line"])?));
+    board["gap"] = json!(gap.max(parse(&board["gap"])?));
+    if let Some(old) = board["rules"].get("edge_um") {
+        require(parse::<i32>(old)? <= edge, "cannot reduce edge")?;
+    }
+    require(edge >= 400, "stock edge clearance")?;
+    super::stock::apply(board, &choice)?;
+    board["rules"]["edge_um"] = json!(edge);
+    Ok(choice)
+}
+
+#[cfg(test)]
+mod tests;

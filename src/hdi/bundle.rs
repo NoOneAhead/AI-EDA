@@ -111,6 +111,7 @@ fn structural(req: &Request, full: &Value) -> bool {
                     | "buck_layout"
                     | "bga_controller"
                     | "phase_bridge"
+                    | "ether_controller"
             )
         )
         && full["status"] != "time_budget"
@@ -171,6 +172,7 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
             Some("usb_uart") => json!(["usb_parts"]),
             Some("bga_controller") => json!(["bga"]),
             Some("buck_layout") => json!(["buck"]),
+            Some("ether_controller") => json!(["ether/imports", "ether/buck"]),
             Some("phase_bridge") => json!([
                 "phase",
                 "phase_control",
@@ -217,6 +219,7 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
                     | "buck_layout"
                     | "bga_controller"
                     | "phase_bridge"
+                    | "ether_controller"
             )
         )
     {
@@ -311,9 +314,10 @@ fn prepare(req: &Request) -> V {
         let plan = brief::run(&spec, None)?;
         let mut full = match plan["engine"].as_str() {
             Some("mcu_brief") => carrier::project::search(&plan, common)?,
+            Some("ddr_controller") => super::ddr::project(&plan, common, req.detail)?,
             Some(
                 "analog_capture" | "can485_design" | "usb_uart" | "buck_layout" | "bga_controller"
-                | "phase_bridge",
+                | "phase_bridge" | "ether_controller",
             ) => {
                 carrier::project::check_conditions(common, &plan["spec"])?;
                 let mut result = if matches!(
@@ -342,6 +346,8 @@ fn prepare(req: &Request) -> V {
                     super::buck::project(&plan, common)?
                 } else if plan["engine"] == "phase_bridge" {
                     super::phase::project(&plan, common)?
+                } else if plan["engine"] == "ether_controller" {
+                    super::ether::project(&plan, common)?
                 } else {
                     super::usb_repair::project(&plan, common)?
                 };
@@ -361,6 +367,8 @@ fn prepare(req: &Request) -> V {
                         rules = super::buck::standard::geometry_spec(&rules)?;
                     } else if plan["engine"] == "phase_bridge" {
                         rules = super::phase::geometry_spec(&rules)?;
+                    } else if plan["engine"] == "ether_controller" {
+                        rules = super::ether::geometry_spec(&rules)?;
                     }
                     carrier::project::check_rules(
                         common,
@@ -498,11 +506,18 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
         .ok_or("E_PACKAGE missing attempts")?;
     let hold = structural(&req, &full);
     if !hold && (full["ok"] != true || full["review"]["artifact"]["status"] != "ready") {
-        return Ok(
-            json!({"ok":false,"status":"blocked","engine":full["engine"],"holds":full["holds"],
+        let mut blocked = json!({"ok":false,"status":"blocked","engine":full["engine"],"holds":full["holds"],
             "reason":full["status"],"attempts":if req.detail{Some(attempts)}else{None},"previous":attempts.len(),"written":false,"qualified":false,"measured":false,
-            "production":false,"elapsed_us":start.elapsed().as_micros()}),
-        );
+            "production":false,"elapsed_us":start.elapsed().as_micros()});
+        if req.op == "hardware_project"
+            && let Some(report) = full.get("route_screen")
+        {
+            blocked["route_screen"] = report.clone();
+            if req.detail {
+                blocked["design"] = full["design"].clone();
+            }
+        }
+        return Ok(blocked);
     }
     let (receipt, files, artwork, _) = compose(&req, &full)?;
     let index = receipt.to_string();

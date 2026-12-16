@@ -38,11 +38,11 @@ pub(super) fn load(b: &Board, list: &[String]) -> Res<Symbols> {
     for name in list {
         let schema = match name.as_str() {
             "analog" => "AnalogParts/1",
-            "buck" | "phase_control/buck" => "BuckParts/1",
+            "buck" | "phase_control/buck" | "ether/buck" => "BuckParts/1",
             "precision" => "PrecisionParts/1",
             "bga" => "BgaParts/1",
             "can485" => "Can485Parts/1",
-            "ether" => "EtherParts/1",
+            "ether" | "ether/imports" => "EtherParts/1",
             "usb_parts" => "UsbParts/1",
             "thermal_parts" => "ThermalParts/1",
             "ddr" => "DdrParts/1",
@@ -54,6 +54,10 @@ pub(super) fn load(b: &Board, list: &[String]) -> Res<Symbols> {
         require(seen.insert(name), "repeated component book")?;
         let book = if schema == "BuckParts/1" {
             crate::hdi::buck::standard::symbols(b, name)?
+        } else if name == "ether/imports" {
+            // Import only the declared MPNs. A whole donor book can contain
+            // another land revision of an unrelated power component.
+            crate::hdi::ether::load()?
         } else {
             Book::read(name, schema)?
         };

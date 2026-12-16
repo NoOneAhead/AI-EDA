@@ -86,6 +86,9 @@ fn finish(d: &mut Value, spec: &Value, common: &Value, history: &mut Vec<Value>)
     let append = carrier::bypass::append(&board, &mut runs, &rules)?;
     let surface = carrier::seams::signals(&board, &mut runs, &rules)?;
     let power_face = carrier::seams::power_face::repair(&board, &mut runs, &rules)?;
+    let joints = carrier::seams::joints::repair(&board, &mut runs, &rules)?;
+    let balance = carrier::copper_bridge::sparse::add(&board, &mut runs, &rules)?;
+    let mesh = carrier::inner_mesh::add(&board, &mut runs, &rules)?;
     let mut access = dft::run(
         &json!({"op":"power_access","board":s["board"],"routes":runs,
         "nets":rails,"detail":true,"repair":true,
@@ -127,7 +130,7 @@ fn finish(d: &mut Value, spec: &Value, common: &Value, history: &mut Vec<Value>)
     let copper = access["routes"].take();
     d["solution"] = json!({"board":deck,"routes":copper,"key":b.key,"open":[],"ok":true,
         "status":"geometry_only","dft":access,"trunks":trunks,"bypass":bypass,
-        "append":append,"surface":surface,"power_face":power_face});
+        "append":append,"surface":surface,"power_face":power_face,"inner_mesh":mesh,"balance":balance,"joints":joints});
     d["mode"] = json!("phase_bridge");
     d["key"] = json!(b.key);
     d["fixture"] = access["fixture"].clone();

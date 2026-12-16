@@ -24,7 +24,7 @@ fn directed_gaps_keep_explicit_junctions() {
 
 // Two independently fed loads, initially connected by a long top-side path.
 // The existing source branch has a short horizontal portion at one end.
-fn coupon() -> (Board, Vec<Run>, Value) {
+pub(in crate::hdi::carrier) fn coupon() -> (Board, Vec<Run>, Value) {
     let mut parts = vec![];
     for (id, x, y, net, role) in [
         ("P", 3000, 4000, "rail", "source"),

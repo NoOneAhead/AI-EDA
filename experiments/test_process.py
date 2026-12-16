@@ -14,7 +14,31 @@ import general_fab_061 as fab
 import public_matrix_052 as matrix
 
 
+def test_web():
+    """Compare exact distances including coincidences, ties and dissimilar radii."""
+    from itertools import combinations
+    from random import Random
+    import shapely as sh
+
+    rng = Random(79)
+    shapes = [sh.box(-10, -10, -1, 1), sh.box(1000, 50, 1010, 55)]
+    assert window.minimum_web([]) is window.minimum_web(shapes[:1]) is None
+    for i in range(18):
+        point = sh.Point(rng.randrange(-600,600), rng.randrange(-300,300))
+        shapes.append(point.buffer(rng.randrange(2,42), quad_segs=8))
+        if i == 17:
+            shapes.append(shapes[-1])
+        rng.shuffle(shapes)
+        expected = [a.distance(b) for a, b in combinations(shapes, 2)]
+        rows = list(window.pair_distances(list(enumerate(shapes))))
+        assert [(i,j) for i,j,_ in rows] == list(combinations(range(len(shapes)),2))
+        assert [v for i,j,v in rows] == expected
+        assert window.minimum_web(shapes) == min(expected)
+    assert window.minimum_web(shapes) == 0
+
+
 def test_process():
+    test_web()
     source = read(matrix.PUBLIC)
     seeds = deepcopy(source)
     changes = {}
@@ -130,6 +154,7 @@ def check_window(pkg):
     """A boundary test, not a design. Missing laminate evidence must stay visible."""
     board = dict(
         size=[10000, 10000],
+        process="ML23",
         copper=[18] * 8,
         through_um=[240, 200, 400],
         min_finished_um=200,
@@ -164,8 +189,22 @@ def check_window(pkg):
             package=package,
         )
 
-    z = review(pkg)
-    assert set(z["contract_margins"].values()) == {0.0}
+    for process in (None, "unlisted"):
+        if process is None:
+            del board["process"]
+        else:
+            board["process"] = process
+        try:
+            review(pkg)
+        except ValueError as exc:
+            assert str(exc).strip() == "E_WINDOW_PROCESS"
+        else:
+            raise AssertionError("missing or unrecognized fabrication policy")
+    for process in ("ML", "ML23"):
+        board["process"] = process
+        z = review(pkg)
+        assert set(z["contract_margins"].values()) == {0.0}
+        assert "NO_REFERENCED_BUILDUP" in z["gaps"]
     assert z["additional_pressure_margins"]["finished_um"] == -76
     assert "NO_REFERENCED_BUILDUP" in z["gaps"]
     assert "clearance_um" in review(pkg, min_copper_um=99)["failures"]

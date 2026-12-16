@@ -316,6 +316,7 @@ fn certify(b: &Board, r: &[Run], q: &Value) -> V {
     Ok(json!({"ok":open.is_empty() && (link.is_null()||link["ok"]==true),"open":open,"link":link}))
 }
 
+pub(super) const DEFAULT_BUDGET: usize = 120000;
 const ACCESS_STEP: usize = 250;
 const MAX_BEND_LENGTH: i32 = 8000;
 
@@ -475,7 +476,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         search_reserve_um,
         allow_bend,
     } = parse(q)?;
-    let budget = budget.unwrap_or(120000);
+    let budget = budget.unwrap_or(DEFAULT_BUDGET);
     require(
         op == "power_access" && (1..=1000000).contains(&budget),
         "power access budget",

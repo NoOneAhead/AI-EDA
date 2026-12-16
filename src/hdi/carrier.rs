@@ -13,6 +13,7 @@ pub(super) mod copper_bridge;
 mod dominator;
 mod electrical;
 mod feed;
+pub(super) mod inner_mesh;
 pub(super) mod mixed;
 mod strap;
 pub(super) mod thermal_repair;

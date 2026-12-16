@@ -94,7 +94,9 @@ def seams(s, rows, widths, *, allow_reanchor=False):
         len(original) == len(s["before_surface"])
         and set(original) == touched
         and touched <= set(rows) - set(widths)
-        and 0 <= log["tried"] <= 1024,
+        # Planar removals precede repair_selected and do not use its counter.
+        and type(log["tried"]) is int
+        and sum(e["kind"] != "planar" for e in log["edits"]) <= log["tried"] <= 1024,
         "protected seam edit",
     )
     for n, r in original.items():
@@ -133,6 +135,12 @@ def seams(s, rows, widths, *, allow_reanchor=False):
                 and [dict(v, at=None) for v in r["vias"]] == [dict(v, at=None) for v in post["vias"]],
                 "signal via or edit type",
             )
+        if edits[0]["kind"] != "planar":
+            # A regular seam edit can only move the via identified by Hole(i).
+            # A trace edit may change the later line numbering, never the vias.
+            holes = {int(t["kind"][5:-1]) for t in edits if t["kind"].startswith("Hole(")}
+            moved = {i for i,(a,z) in enumerate(zip(r["vias"],post["vias"])) if a["at"] != z["at"]}
+            require(moved <= holes and all(i < len(r["vias"]) for i in holes), "signal via index")
     require(log["after_sha256"] == digest(list(rows.values())), "post-seam copper")
     rows.update(original)
     require(log["before_sha256"] == digest(list(rows.values())), "pre-seam copper")

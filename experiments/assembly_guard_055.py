@@ -31,16 +31,18 @@ def element(node, tag, words=None, **attrs):
         require(node.text == words, "LABEL")
 
 
-def body(p):
+def body(p, *, bottom=False, board_width=None):
     pkg = p["package"]
     x, y = p["at"]
     dx, dy = pkg.get("body_offset") or (0, 0)
     w, h = pkg["body"]
-    require(p["rot"] in (0, 90, 180, 270) and not p["bottom"], "SIDE")
+    require(p["rot"] in (0, 90, 180, 270) and p["bottom"] is bottom, "SIDE")
+    if bottom:
+        dx = -dx
     for _ in range(p["rot"] // 90):
         dx, dy = -dy, dx
         w, h = h, w
-    return x + dx, y + dy, w, h
+    return (board_width - x - dx if bottom else x + dx), y + dy, w, h
 
 
 def pin_label(part, idx):
@@ -50,19 +52,22 @@ def pin_label(part, idx):
     return str(idx), "1"
 
 
-def check_drawing(raw, design, assembly):
+def check_drawing(raw, design, assembly, *, bottom=False):
     """Reject extra paint, shifted glyphs, recolouring and hidden text."""
     doc = raw.decode("utf8")
     require("<?" not in doc and "<!" not in doc and "\0" not in doc, "ACTIVE")
     svg = ET.fromstring(doc)
     b = design["board"]
     w, h = b["size"]
+    view = "bottom" if bottom else "top"
+    axes = ("Design copper coordinates and rotations. Drawing mirrors x = width - x, y unchanged, "
+            "displayed rotation = -rotation mod 360.") if bottom else AXES
     require(
         assembly["schema"] == "AssemblyMap/1"
         and assembly["units"] == "um"
         and assembly["board"] == design["key"]
-        and assembly["axes"] == AXES
-        and assembly["view"] == "top",
+        and assembly["axes"] == axes
+        and assembly["view"] == view,
         "FRAME",
     )
     parts = assembly["parts"]
@@ -76,12 +81,12 @@ def check_drawing(raw, design, assembly):
     element(
         svg[1],
         "text",
-        "TOP ASSEMBLY / PIN MAP",
+        view.upper()+" ASSEMBLY / PIN MAP",
         y=-2450,
         font_size=1110,
         fill="#153443",
     )
-    element(svg[2], "text", KEY, y=-920, font_size=650, fill="#3d5962")
+    element(svg[2], "text", KEY.replace("TOP",view.upper()), y=-920, font_size=650, fill="#3d5962")
     element(
         svg[3],
         "rect",
@@ -104,7 +109,9 @@ def check_drawing(raw, design, assembly):
 
     rows = []
     pins = captions = 0
-    for p, m in zip(b["parts"], parts, strict=True):
+    visible = [part for part in b["parts"] if part["bottom"] is bottom]
+    require(len(visible)==len(parts),"SIDE")
+    for p, m in zip(visible, parts, strict=True):
         ref = p["id"]
         require(
             m["id"] == ref
@@ -113,7 +120,7 @@ def check_drawing(raw, design, assembly):
             and m["mpn"] == p["mpn"],
             "PART",
         )
-        x, y, width, height = body(p)
+        x, y, width, height = body(p, bottom=bottom,board_width=w)
         element(
             take(geom),
             "rect",
@@ -144,7 +151,8 @@ def check_drawing(raw, design, assembly):
         )
         header, polar = m["header"], m["polar"]
         if header or polar:
-            rows.append((True, f"{ref}   {p['mpn']}    {p['rot']} deg CCW"))
+            angle = (-p["rot"]) % 360 if bottom else p["rot"]
+            rows.append((True, f"{ref}   {p['mpn']}    {angle} deg CCW"))
         require(len(m["pins"]) == len(p["package"]["sites"]), "PINS")
         for idx, pin in enumerate(m["pins"], 1):
             key, mark = pin["id"], pin["mark"]
@@ -153,6 +161,8 @@ def check_drawing(raw, design, assembly):
             if not polar:
                 require(mark == ("1" if label == first else ""), "INDEX")
             px, py = pin["at"]
+            if bottom:
+                px = w - px
             ink = {"K": "#80398a", "A": "#bd2932", "1": "#ad4600", "": "#507582"}[mark]
             r = 760 if header else 410 if polar else 190 if mark else 115
             element(take(geom), "circle", data_pin=key, cx=px, cy=py, r=r, fill=ink)

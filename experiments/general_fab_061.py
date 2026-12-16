@@ -23,15 +23,16 @@ def grade(failures=(), gaps=(), **data):
     return dict(status=status, failures=list(failures), gaps=list(gaps), **data)
 
 
-def decode_legend(d, p, raw, record):
-    declared = {x["id"]: x for x in d["board"]["parts"]}
+def decode_legend(d, p, raw, record, *, bottom=False):
+    declared = {x["id"]: x for x in d["board"]["parts"] if x["bottom"] is bottom}
+    leads = p.get("mixed_leads",{})
     lo = rb.assign(d["schematic"])
     headers = {}
     for a in record["parts"]:
         ref = a["id"]
         check(ref in declared, "E_LEGEND_PART", ref)
         part = declared[ref]
-        header = ref in p["headers"]
+        header = ref in p["headers"] or ref in leads
         check(a["header"] is header and a["polar"] is False, "E_LEGEND_ROLE", ref)
         if header:
             headers[ref] = {}
@@ -53,21 +54,28 @@ def decode_legend(d, p, raw, record):
                 if p.get("leads", {}).get(tuple(pin["at"])) == name:
                     check("post_um" not in pin, "E_LEGEND_EXTRA", name)
                     post = pin["at"]
-                check(post == list(p["headers"][ref][name]), "E_LEGEND_POST", name)
+                if ref in leads:
+                    check(name in leads[ref]["holes_um"] and post == pin["at"]
+                          and p["leads"][tuple(post)]==name,"E_LEGEND_POST",name)
+                else:
+                    check(post == list(p["headers"][ref][name]), "E_LEGEND_POST", name)
                 headers[ref][name] = dict(pad=pin["at"], post=post, net=net)
             else:
                 check("post_um" not in pin, "E_LEGEND_EXTRA")
         check(part["mpn"] == a["mpn"] and part["rot"] == a["rotation"], "E_LEGEND_MPN")
-    dimensions = drawing.check_drawing(raw, d, record)
+    dimensions = drawing.check_drawing(raw, d, record, bottom=bottom)
     check(
         dimensions["parts"] == len(declared)
-        and dimensions["pins"] == len(p["pads"])
-        and set(headers) == set(p["headers"]),
+        and dimensions["pins"] == sum(len(v["package"]["sites"]) for v in declared.values())
+        and set(headers) == (set(p["headers"]) | set(leads)) & declared.keys(),
         "E_LEGEND_COUNT",
     )
     ground = d["board"]["ground"]
     jumpers = []
     for name, row in headers.items():
+        if name in leads:
+            check(set(row)==set(leads[name]["holes_um"]),"E_MIXED_PINS",name)
+            continue
         sensor = p.get("lead_specs", {}).get(name, {}).get("output_sensor")
         if sensor:
             # A multiphase output is a high-current port, not a low-speed
@@ -93,11 +101,11 @@ def decode_legend(d, p, raw, record):
                 name,
             )
             jumpers.append(name)
-    check(len(jumpers) == d["schematic"].get("accessory_count", 0), "E_SHUNT_COUNT")
+    check(len(jumpers) == (0 if bottom else d["schematic"].get("accessory_count",0)),"E_SHUNT_COUNT")
     return dict(drawing=dimensions, headers=headers, accessory_headers=jumpers)
 
 
-def assembly(d, p, folder):
+def assembly(d, p, folder, root=".", *, source=None):
     if folder is None or not all(
         (folder / ("assembly." + ext)).is_file() for ext in ("json", "svg")
     ):
@@ -105,6 +113,19 @@ def assembly(d, p, folder):
     raw = (folder / "assembly.svg").read_bytes()
     idx = document(folder / "assembly.json")
     test = decode_legend(d, p, raw, idx)
+    faces=[idx]
+    other = [folder/("assembly-bottom."+x) for x in ("json","svg")]
+    if any(q["bottom"] for q in d["board"]["parts"]):
+        check(all(q.is_file() for q in other),"E_MISSING_BOTTOM")
+        rec = document(other[0])
+        reverse = decode_legend(d,p,other[1].read_bytes(),rec,bottom=True)
+        faces.append(rec)
+        test["bottom"]=dict(**reverse,json_sha256=rb.sha(other[0].read_bytes()),
+                            svg_sha256=rb.sha(other[1].read_bytes()))
+    else:
+        check(not any(q.exists() for q in other),"E_EXTRA_BOTTOM")
+    labels = [k["id"] for side in faces for component in side["parts"] for k in component["pins"]]
+    check(len(set(labels))==len(labels)==len(p["pads"]) and set(labels)==p["pads"].keys(),"E_LEGEND_COUNT")
     if p.get("leads"):
         from mcu_header_fit_053 import screen
 
@@ -139,8 +160,18 @@ def assembly(d, p, folder):
                 "independent 50 um axis shifts are sensitivity only. Screw and wire clearance, "
                 "lead tolerances, fit and separate solder process remain unqualified."
             )
+    unresolved, conflicts = [], list(p["conflicts"])
+    if p.get("mixed_leads"):
+        test["mixed_leads"]=p["mixed_leads"]
+        from port_fit import review as inspect_ports
+
+        proof = inspect_ports(d, p, root, source=source)
+        check(set(test["accessory_headers"]) == set(proof["jumpers"]), "E_SHUNT_DRAWING")
+        test["port_fit"] = proof
+        unresolved.extend(proof["gaps"])
+        conflicts.extend(proof["failures"])
     return grade(
-        failures=p["conflicts"],
+        failures=conflicts,gaps=unresolved,
         **test,
         geometry_only=p["nominal"],
         assembly_svg_sha256=rb.sha(raw),
@@ -169,22 +200,25 @@ def cam(d, files, src, root, geom=None, *, package=None):
     common = window.public_common(package)
     minimums = tuple(ceil(t * 1000) for t in common["minimum_trace_gap_mm"])
     process = "ML23"
-    if len(b["copper"]) == 6 and b["process"] == "ML":
+    if len(b["copper"]) in (6,8) and b["process"] == "ML":
         process = "ML"
         lib = rb.reference(Path(root) / "library/hdi/index.json")["entries"]
-    spec = rb.stack(files, b, lib, leads=leads, minimums=minimums, process=process)
+    fixed={pt:(name,geom["holes"][pt][0]) for pt,name in (geom or {}).get("fixed",{}).items()}
+    spec = rb.stack(files,b,lib,leads=leads,fixed=fixed,minimums=minimums,process=process)
     holes, drill = rb.holes(
-        files, spec, b, leads=leads,
+        files, spec, b, leads=leads, fixed=fixed,
         minimum_finished_um=ceil(common["min_finished_via_mm"] * 1000),
     )
     fields = {"file", "hole", "operation", "annulus_um", "depth_um"}
     if leads:
         fields.add("finish")
         drill["open_component_holes"] = len(leads)
+        if fixed:
+            drill["component_vip"]=len(fixed)
     else:
         check(not spec.get("mechanical_finish"), "E_FINISH")
     for row in spec["drill_table"]:
-        extra = {"component_terminal", "assembly"} if tuple(row["hole"]["at"]) in leads else set()
+        extra = {"component_terminal", "assembly"} if tuple(row["hole"]["at"]) in leads.keys() | fixed.keys() else set()
         check(set(row) == fields | extra, "E_FINISH")
     check(len(holes) == len(spec["drill_table"]), "E_DRILL_COUNT")
     return spec, drill
@@ -228,21 +262,47 @@ def controls(
         return cam(d, item, src, root, g, package=folder)
 
     def inventory(item):
-        return rb.inventory(item, d["board"], d["schematic"])
+        return rb.inventory(item, d["board"], d["schematic"], mounts=bool(d["board"].get("mounts")))
+
+    if g.get("mounts"):
+        import re
+
+        key = f"NPTH_L1-L{len(d['board']['copper'])}.drl"
+        value = re.sub(rb"(?m)^X[0-9.]+Y[0-9.]+\r?\n", b"", files[key], count=1)
+        file_case("missing_mount", key, value, "E_NPTH_CAM",
+                  lambda item: geo.mounting(item, d["board"], inventory(item)))
+        value = files[key].replace(b"M48", b"M48\n;TYPE=PLATED", 1)
+        file_case("plated_mount", key, value, "E_NPTH_PLATING",
+                  lambda item: geo.mounting(item, d["board"], inventory(item)))
+    if any(row.get("bottom") for row in d["board"]["parts"]):
+        key = "placement.csv"
+        value = files[key].replace(b",B,", b",T,", 1)
+        file_case("bottom_side", key, value, "E_PNP", inventory)
 
     def mask(item):
         return window.mask_data(d, item, p)
 
+    # EP filled vias and open posts both have component_terminal. Select by
+    # independently reconstructed pad locations, regardless of drill order.
+    if g.get("fixed"):
+        cfg = deepcopy(spec)
+        vip = next(row for row in cfg["drill_table"] if tuple(row["hole"]["at"]) in g["fixed"])
+        vip["finish"] = "plated_open"
+        file_case("vip_open", "process.json", rb.encode(cfg), "E_VIP_FINISH", fabrication)
+        vip["finish"] = "filled_capped"
+        vip["component_terminal"] += ".ABSENT"
+        file_case("vip_owner", "process.json", rb.encode(cfg), "E_LEAD_OWNER",
+                  lambda item: geo.topology(d, item, root))
     if g.get("leads"):
         cfg = deepcopy(spec)
-        lead = next(row for row in cfg["drill_table"] if "component_terminal" in row)
+        lead = next(row for row in cfg["drill_table"] if tuple(row["hole"]["at"]) in g["leads"])
         lead["finish"] = "tented_both_sides"
         file_case("closed_lead", "process.json", rb.encode(cfg), "E_LEAD_FINISH", fabrication)
         lead["finish"] = "plated_open"
         lead["component_terminal"] += ".ABSENT"
         file_case("lead_owner", "process.json", rb.encode(cfg), "E_LEAD_OWNER",
                   lambda item: geo.topology(d, item, root))
-        if len(g["leads"]) < len(g["holes"]):
+        if len(g["leads"]) + len(g.get("fixed", {})) < len(g["holes"]):
             cfg = deepcopy(spec)
             via = next(row for row in cfg["drill_table"] if "component_terminal" not in row)
             via["finish"] = "plated_open"
@@ -353,6 +413,13 @@ def controls(
     if legend_verified:
         raw = (folder / "assembly.svg").read_bytes()
         idx = document(folder / "assembly.json")
+        if any(q["bottom"] for q in d["board"]["parts"]):
+            rec = document(folder / "assembly-bottom.json")
+            other = (folder / "assembly-bottom.svg").read_bytes()
+            mutation("bottom_overprint","E_DRAW_EXTRA",
+                     lambda: decode_legend(d,p,other.replace(b"</svg>", b"<rect/></svg>"),rec,bottom=True),bad)
+            rec["parts"][0]["pins"][0]["at"][0] += 1
+            mutation("bottom_datum","E_LEGEND_PIN",lambda: decode_legend(d,p,other,rec,bottom=True),bad)
         if metrics.get("ball_geometry"):
             trial = deepcopy(idx)
             a1 = next(pin for row in trial["parts"] for pin in row["pins"]
@@ -450,8 +517,13 @@ def inspect(d, files, src, identity, folder, mutate, root, require_pressure=Fals
                 ],
                 "E_ACCESSORY",
             )
-            d = dict(d, schematic=dict(d["schematic"], accessory_count=count))
-        checks["M10"] = assembly(d, p, folder)
+            d = dict(d, schematic=dict(d["schematic"], accessory_count=count, accessory=accessory))
+        deck = d
+        if src.get("mode") == "ether_controller":
+            from ether_origin import resolved
+
+            deck = resolved(d, root)
+        checks["M10"] = assembly(deck, p, folder, root, source=src)
     except BAD_DATA as error:
         checks["M10"] = _unverified(error)
     try:
@@ -473,7 +545,7 @@ def inspect(d, files, src, identity, folder, mutate, root, require_pressure=Fals
         report = window.margins(
             d, src, dict(**metrics, **limits), facts, masks, paste, root, package=folder
         )
-        if p.get("lead_specs"):
+        if p.get("lead_specs") or p.get("mixed_leads"):
             report["lead_annulus"] = dict(count=len(ge["leads"]), fit_verified=False,
                 scope="Nominal tool ring minus policy. Tool +75 um, axis shifts 50 um and edge loss 15 um are pressure only.",
                 by_terminal={pin: dict(nominal_margin_um=(v["land"]-v["tool"])/2-spec["policy"]["ring"],
@@ -508,7 +580,9 @@ def inspect(d, files, src, identity, folder, mutate, root, require_pressure=Fals
                 supplemental.append(net)
         if src.get("laminate", {}).get("vendor") == "APTPCB":
             failures = sorted(set(failures + supplemental))
-        gaps = [] if checks["M10"]["status"] == "PASS" else ["NEEDS_ASSEMBLY_MAP"]
+        gaps = [] if checks["M10"]["status"] == "PASS" else [
+            "ASSEMBLY_FIT_PENDING" if "drawing" in checks["M10"] else "NEEDS_ASSEMBLY_MAP"
+        ]
         checks["M11"] = grade(
             failures,
             gaps,
@@ -529,7 +603,7 @@ def inspect(d, files, src, identity, folder, mutate, root, require_pressure=Fals
             paste,
             spec,
             folder,
-            checks["M10"]["status"] == "PASS",
+            "drawing" in checks["M10"] and not checks["M10"]["failures"],
             metrics,
             limits,
             src,

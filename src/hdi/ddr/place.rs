@@ -9,6 +9,8 @@ struct Pose {
     crossings: usize,
     max_pair_um: i32,
     total_manhattan_um: i32,
+    #[serde(skip)]
+    launch: [i32; 3],
 }
 fn orientations(r: &Request, b: &[Part], lib: &Value) -> Res<Vec<Pose>> {
     let mut candidate = Vec::new();
@@ -46,16 +48,18 @@ fn orientations(r: &Request, b: &[Part], lib: &Value) -> Res<Vec<Pose>> {
                     Some((
                         (m.get(k)?.1 + m.get(&l)?.1) / 2,
                         (n.get(k)?.1 + n.get(&l)?.1) / 2,
+                        (m.get(k)?.1 - m.get(&l)?.1).signum(),
+                        (n.get(k)?.1 - n.get(&l)?.1).signum(),
                     ))
                 })
                 .collect::<Vec<_>>();
             require(!pairs.is_empty(), "DDR differential endpoints")?;
-            let mut offsets = pairs.iter().map(|(a, z)| a - z).collect::<Vec<_>>();
+            let mut offsets = pairs.iter().map(|(a, z, ..)| a - z).collect::<Vec<_>>();
             offsets.sort();
             let ideal = offsets[offsets.len() / 2];
             let mut crossings = 0;
-            for (k, (a, z)) in pairs.iter().enumerate() {
-                for (x, y) in &pairs[..k] {
+            for (k, (a, z, ..)) in pairs.iter().enumerate() {
+                for (x, y, ..) in &pairs[..k] {
                     if (a - x) * (z - y) < 0 {
                         crossings += 1
                     }
@@ -100,6 +104,15 @@ fn orientations(r: &Request, b: &[Part], lib: &Value) -> Res<Vec<Pose>> {
                     crossings,
                     max_pair_um,
                     total_manhattan_um,
+                    // The array centres are separated along X. Opposite Y
+                    // polarity forces a dogleg. Inline source balls compete
+                    // for the same X channel. Rank the transverse mismatch
+                    // before aggregate wire length; this does not waive DRC.
+                    launch: [
+                        pairs.iter().filter(|p| p.2 * p.3 < 0).count() as i32,
+                        pairs.iter().filter(|p| p.2 == 0).count() as i32,
+                        pairs.iter().map(|p| (p.0 - p.1 - delta.1).abs()).sum(),
+                    ],
                 });
             }
         }
@@ -247,13 +260,22 @@ fn default_target(
 pub(super) fn arrange(
     board: &mut Value,
     g: &Design,
-    r: &Request,
+    r: &mut Request,
+    corridor: bool,
     lib: &Value,
     limits: &Value,
 ) -> V {
     let mut parts: Vec<Part> = parse(&board["parts"])?;
     require(parts.len() >= 2, "DDR missing sites")?;
     let choices = orientations(r, &parts, lib)?;
+    if corridor {
+        r.candidate = choices
+            .iter()
+            .enumerate()
+            .min_by_key(|(_, p)| (p.crossings, p.launch, p.total_manhattan_um, p.max_pair_um))
+            .map(|(index, _)| index)
+            .ok_or("E_DDR no array orientation")?;
+    }
     let pose = *choices.get(r.candidate).ok_or("E_DDR candidate ordinal")?;
     let mut pins = Map::new();
     let mut origins = Map::new();
@@ -355,6 +377,10 @@ pub(super) fn arrange(
         board["rules"] = json!({"routing_keepout":g.windows});
     }
     let mut summary = json!({"chosen":pose,"options":choices.len(),"bottom":parts.iter().filter(|p|p.bottom).count()});
+    if corridor {
+        let [opposite, inline, offset] = pose.launch;
+        summary["launch"] = json!({"opposed":opposite,"inline":inline,"transverse_um":offset});
+    }
     if let Some(policy) = r.placement_policy.as_deref() {
         let mut cluster = cluster::apply(
             board,

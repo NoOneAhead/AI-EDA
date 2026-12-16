@@ -1,0 +1,55 @@
+{
+  "identity": {
+    "revision": "bae3cfebae89b4df055d1eeabf30c36f2bb8b15fd7d405be797c8ede8b85f7e3",
+    "board": "6570eecd314f2617e6daf5a7758332c73736095664cc793ca831738413f75a5d",
+    "receipt": "87412c775e9f2493404d8bf04e0365a2411279caf64efbb17c6574e358af995c",
+    "routes": "617580bffa093f5a7d8ddd42c2c3c608ddcbea2e1050a3d0c0a7d0df47d4c4b8"
+  },
+  "stock": "79976d426f86c97c23fc3408a28b688407f64af9142f3e9c97fe79fc14bcc8e3",
+  "original_accepted_joint_change_before_fix": true,
+  "current_rejection": "initial route statistics",
+  "initial": {
+    "connected": 58,
+    "length_um": 2071729,
+    "nets": 58,
+    "power_paths": true,
+    "via": 284,
+    "work": 207701
+  },
+  "layer_um": [
+    755167,
+    0,
+    436759,
+    464689,
+    0,
+    415114
+  ],
+  "initial_revision": "071d176073e150841a50a391bb16617c81b7624f5043b33202fe472cd1fb3a5a",
+  "synthetic_mesh": {
+    "two_roots_valid": true,
+    "one_root_rejected_as": "mesh anchor",
+    "original_expected": "mesh leaves"
+  },
+  "bypass": [
+    {
+      "error": "E_CARRIER top bypass path CA.1 UA.3",
+      "key": "31e0a25e796231b3dadc03b57841a2f00d338d776d82004952824821c7754a67",
+      "routes_sha256": "6a1417f50e7763f2bbb3f81871ded50654a09b80d7c4a8a63f40d218aa5583db",
+      "stage": "bypass"
+    }
+  ],
+  "control_rejections": {
+    "initial/solution/revision": "initial route statistics",
+    "initial/solution/via": "initial route statistics",
+    "initial/solution/layer_um": "initial route statistics",
+    "initial/solution/length_um": "initial route statistics",
+    "initial/solution/selected": "initial selected report",
+    "initial/copper/work": "initial power summary",
+    "initial/copper/power_paths": "initial power summary",
+    "initial/solution/diagnostic/remaining": "initial power summary",
+    "earlier_attempts/0/routes_sha256": "initial bypass history",
+    "earlier_attempts/0/key": "initial bypass history",
+    "earlier_attempts/0/error": "initial bypass history"
+  },
+  "scope": "in-memory origin function, no prior archive changed"
+}

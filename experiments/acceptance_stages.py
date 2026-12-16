@@ -188,7 +188,7 @@ def replay_cli_cost(audit, recipe, receipt):
     )
 
 
-def project_costs(paths, checked):
+def project_costs(paths, checked, *, generation=None):
     """Same binary, same input and same operating revision, separate CLI scopes."""
     from cold_052 import request
     from peer_origin_061 import inventory, semantic_signature
@@ -245,6 +245,19 @@ def project_costs(paths, checked):
         for k, v in samples.items():
             all_calls[k].extend(v)
         if not all(run["written"] for run in cold["runs"]):
+            if generation is not None and generation >= 66:
+                from peer_061 import check_blocked_compact
+                from wire_guard_060 import parse
+
+                result[key].update(dict.fromkeys(rpc))
+                failure = checked(directory / "contract.json")
+                if any("diagnostic" in r for r in failure["failure"]):
+                    need(not use["expiry"] and use["code"] == 0 and not audit
+                         and not (folder / "mcp.json").exists()
+                         and not (folder / "controls.json").exists(), "unexpected blocked artifacts")
+                    checked(folder / "stdout.json")
+                    check_blocked_compact(failure, parse((folder / "stdout.json").read_bytes()),
+                                          folder / "package", use["seconds"] * 1e6)
             continue
         entries = inventory(folder / "package")
         idx = checked(folder / "package/receipt.json")
@@ -562,7 +575,8 @@ def assess(project, index, *, generation=None):
         need(key not in keys and keys <= set(rows), "overlapping or foreign runs")
 
         usage = project_costs(
-            {key: project} | {i: project / "peers" / i for i in sorted(keys)}, checked
+            {key: project} | {i: project / "peers" / i for i in sorted(keys)}, checked,
+            generation=generation,
         )
         for peer in sorted(keys):
             assessed[peer] = peer_detail(

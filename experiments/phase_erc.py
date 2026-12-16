@@ -162,6 +162,15 @@ def stencil_cards(root, pool, source):
             require(spec["paste_windows_um"] in (old,new), "repeated part inconsistency")
             spec["paste_windows_um"] = new
     require(not entries, "unbound aperture changes")
+    if "stock" in source:
+        # Reconstruct the actual expansion applied before placement.
+        from heavy_stock import declaration
+        declaration({"board": source["solution"]["board"]}, source, root)
+        mask = phase.read(Path(root) / "library/laminate/heavy.json")["screen"]["mask_expansion_min_um"]
+        require(mask == 50, "unsupported heavy mask")
+        for card in cards.values():
+            key = "mask_clearance_um" if "mask_clearance_um" in card else "mask_clearance_min_um"
+            card[key] = max(mask, card.get(key, 30))
     primary = dict(pool["primary"], parts={m: cards[m] for m in pool["primary"]["parts"]})
     return dict(pool, cards=cards, primary=primary)
 

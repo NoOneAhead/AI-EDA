@@ -347,7 +347,7 @@ fn sections(report: &Value, p: usize, c: usize) -> Res<&[Value]> {
 
 // Rediscretize the same copper independently of the design search. The
 // numerical gate bounds observed sensitivity, never manufacturing error.
-fn refine(request: &Value, coarse: &Value, row: &mut Value) -> V {
+pub(in crate::hdi) fn refine(request: &Value, coarse: &Value, row: &mut Value) -> V {
     let mut fine = request.clone();
     let n = coarse["link"]["pairs"]
         .as_array()

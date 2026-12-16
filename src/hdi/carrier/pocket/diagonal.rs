@@ -66,6 +66,22 @@ fn region(s: &[Shape], seed: Pt, cost: &mut Cost, excluded: &mut Set<Pt>) -> Res
     gridded(s, seed, cost, excluded, false)
 }
 
+// A 4 um cell can straddle two nearest copper features near a local
+// maximum of clearance. Bound the whole cell, not just four samples:
+// on each 2 um quadrant distance to a fixed conductor grows by at
+// most sqrt(2) um from the quadrant centre. The four conductors can
+// differ. A failed bound leaves the cell unresolved.
+fn small_cell(s: &[Shape], p: Pt) -> bool {
+    debug_assert_eq!(STEP, 4);
+    [-1, 1].into_iter().all(|dx| {
+        [-1, 1].into_iter().all(|dy| {
+            let centre = Shape::circle(p.plus(Pt(dx, dy)), 0);
+            s.iter()
+                .any(|g| 2. * (g.clearance(centre).max(0.) + SQRT_2) + 1e-8 < LIMIT)
+        })
+    })
+}
+
 fn gridded(
     s: &[Shape],
     seed: Pt,
@@ -101,8 +117,10 @@ fn gridded(
         let pt = Shape::circle(p, 0);
         if excluded.contains(&p)
             || seen.len() > MAX_CELLS
-            || s.iter()
+            || (s
+                .iter()
                 .all(|g| 2. * (g.clearance(pt) + f64::from(guard)) >= LIMIT)
+                && (fine || !small_cell(s, p)))
         {
             // All previously popped, passable cells share a path to this
             // rejected component in the conservative eight-neighbour graph.
@@ -387,6 +405,47 @@ pub(in crate::hdi::carrier) fn repair(b: &Board, runs: &mut [Run], bypass: &Valu
     )
 }
 
+// The tips of a diagonal short-cut are often covered by its pad
+// and via. Look inside the opposite square corner of the closed
+// triangle as well. This supplies only a seed to the same flood.
+fn elbow(a: Shape, b: Shape, items: &[Shape]) -> Option<Pt> {
+    if a.radius == 0
+        || b.radius == 0
+        || a.diagonal != 0
+        || b.diagonal != 0
+        || a.lo == a.hi
+        || b.lo == b.hi
+    {
+        return None;
+    }
+    let (h, v) = if a.lo.1 == a.hi.1 { (a, b) } else { (b, a) };
+    if h.lo.1 != h.hi.1 || v.lo.0 != v.hi.0 {
+        return None;
+    }
+    let joint = Pt(v.lo.0, h.lo.1);
+    let sign = |line: Shape| {
+        if line.lo == joint {
+            Some(1)
+        } else if line.hi == joint {
+            Some(-1)
+        } else {
+            None
+        }
+    };
+    let (dx, dy) = (sign(h)?, sign(v)?);
+    if !items
+        .iter()
+        .any(|g| g.diagonal != 0 && g.touches(h) && g.touches(v))
+    {
+        return None;
+    }
+    let grid = |q: i32| (q + STEP / 2).div_euclid(STEP) * STEP;
+    Some(Pt(
+        grid(joint.0 + dx * (v.radius + STEP)),
+        grid(joint.1 + dy * (h.radius + STEP)),
+    ))
+}
+
 /// Candidate-only centres for two-face copper additions. The bounded flood
 /// already used by the diagonal checker resolves the same-net void outline.
 /// A missed seed is not a pass; CAM independently checks the final union.
@@ -407,6 +466,9 @@ pub(in crate::hdi::carrier) fn sealed(items: &[Shape]) -> Res<Vec<Vec<Pt>>> {
             } else {
                 seeds_at(b, a)
             };
+            if let Some(seed) = elbow(a, b, items) {
+                seeds.push(seed);
+            }
             let mut fine = false;
             // A narrow lens between touching via rings can be closed by
             // another trace. Test both normals to the line of centres.
@@ -454,6 +516,28 @@ pub(in crate::hdi::carrier) fn sealed(items: &[Shape]) -> Res<Vec<Vec<Pt>>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn diagonal_contacts_hidden_by_lands_leave_a_triangle() {
+        // A right triangle has inradius L*(1-1/sqrt(2)); remove a 46 um stroke radius.
+        // L=368 gives 61.79 um clearance, L=396 gives 69.99 um.
+        for (dx, dy) in [(-1, 1), (1, 1), (1, -1), (-1, -1)] {
+            for span in [368, 396] {
+                let joint = Pt(903, 901);
+                let a = joint.plus(Pt(dx * span, 0));
+                let b = joint.plus(Pt(0, dy * span));
+                let shapes = [
+                    Shape::stroke(a, joint, 92),
+                    Shape::stroke(joint, b, 92),
+                    Shape::circle(a, 380),
+                    Shape::circle(b, 380),
+                    Shape::stroke(a, b, 92),
+                ];
+                assert!(sealed(&shapes[..4]).unwrap().is_empty());
+                assert_eq!(sealed(&shapes).unwrap().is_empty(), span == 396);
+            }
+        }
+    }
+
     #[test]
     fn small_overlap_is_not_an_open_channel() {
         let a = Pt(0, 0);

@@ -16,7 +16,7 @@ def smoke_peers(folder, run, project, generation):
     """Cold default CLI replay in the unpacked kit, checked against the audited archives."""
     from cold_052 import request
     from peer_origin_061 import inventory, semantic_signature
-    from peer_061 import verify_schedule
+    from peer_061 import verify_schedule, check_blocked_compact
     from wire_guard_060 import integer, parse, same
 
     def read(file):
@@ -40,12 +40,17 @@ def smoke_peers(folder, run, project, generation):
         assert sha((folder/"dist/aieda.exe").read_bytes())==expected["engine"]
         if expected.get("failure"):
             assert not expected.get("revision")
-            continue
+            if generation < 66 or not any("diagnostic" in r for r in expected["failure"]):
+                continue
         dest=folder/f"ordinary-{n}"
         timeout=q["common"]["budget"]["time_s"]
         reply=parse(run("hdi",json.dumps(q),"--out",dest.name,timeout=timeout))
-        index=read(dest/"receipt.json")
         archived=read(base/"compact/stdout.json")
+        if expected.get("failure"):
+            check_blocked_compact(expected, archived, base/"compact/package", timeout*1_000_000)
+            check_blocked_compact(expected, reply, dest, timeout*1_000_000)
+            continue
+        index=read(dest/"receipt.json")
         # Compare the entire ordinary reply, including absent fields and JSON
         # types. Each run owns its clock and its own verified receipt bytes.
         assert integer(reply["elapsed_us"]) and reply["elapsed_us"] <= timeout * 1_000_000

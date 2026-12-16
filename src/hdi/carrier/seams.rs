@@ -4,7 +4,9 @@
 use super::*;
 use crate::model::Shape;
 pub(in crate::hdi) mod fill;
+pub(in crate::hdi) mod joints;
 pub(in crate::hdi) mod power_face;
+pub(in crate::hdi) mod repair;
 
 #[derive(Clone, Copy, Eq, PartialEq, Ord, PartialOrd, Debug)]
 enum Kind {
@@ -233,6 +235,77 @@ fn set_end(edge: &mut Edge, p: Pt, v: Pt) {
         edge.1 = v;
     }
 }
+// Multi-branch escape. Move only a plain full-span barrel. Each original
+// neighbour remains fixed. Reconnect every branch, using a small diagonal
+// at the new centre. Keep added bends inside the original via land.
+fn junction(b: &Board, r: &Run, i: usize, incident: &[(usize, Pt, usize)], out: &mut Vec<Run>) {
+    let via = &r.vias[i];
+    if !(3..=6).contains(&incident.len())
+        || !r.width_um.is_empty()
+        || b.d.rules.power.is_none()
+        || b.d.rules.width_um.contains_key(&r.net)
+        || b.d.rules.clearance.contains_key(&r.net)
+        || !b.d.pairs.is_empty()
+        || !b.d.coupled.is_empty()
+        || r.probe.is_some()
+        || b.plane(&r.net).is_some()
+        || via.drill != Drill::Through
+        || via.first != 1
+        || via.last != b.n()
+        || via.vip
+        || via.filled
+        || via.capped
+        || via.backdrill.is_some()
+        || !via.nfp.is_empty()
+    {
+        return;
+    }
+    let remove: Vec<_> = incident.iter().map(|e| e.0).collect();
+    let radius = (via.land - b.width(&r.net)) / 2;
+    for step in [10, 25, 50] {
+        'dir: for (dx, dy) in [
+            (1, 0),
+            (-1, 0),
+            (0, 1),
+            (0, -1),
+            (1, 1),
+            (-1, 1),
+            (1, -1),
+            (-1, -1),
+        ] {
+            let pos = via.at.plus(Pt(dx * step, dy * step));
+            let mut added = vec![];
+            for &(_, end, l) in incident {
+                let d = end.minus(pos);
+                let old = end.minus(via.at);
+                if i64::from(old.0) * i64::from(d.0) + i64::from(old.1) * i64::from(d.1) <= 0 {
+                    continue 'dir;
+                }
+                let Some(path) = eco::local::paths(pos, end, l).into_iter().find(|path| {
+                    path.len() == 1
+                        || path
+                            .iter()
+                            .all(|&(x, _, _)| radius > 0 && x.d2(via.at) < i64::from(radius).pow(2))
+                }) else {
+                    continue 'dir;
+                };
+                added.extend(path);
+            }
+            for (j, e) in added.iter().enumerate() {
+                if added[..j]
+                    .iter()
+                    .any(|k| k.2 == e.2 && !simple_tree(&[*e, *k]))
+                {
+                    continue 'dir;
+                }
+            }
+            let mut alt = replace(r, &remove, &added);
+            alt.vias[i].at = pos;
+            out.push(alt);
+        }
+    }
+}
+
 fn candidates(b: &Board, r: &Run, kind: Kind) -> Vec<Run> {
     use eco::local::paths;
     let mut out = vec![];
@@ -320,6 +393,9 @@ fn candidates(b: &Board, r: &Run, kind: Kind) -> Vec<Run> {
                 .enumerate()
                 .filter_map(|(j, e)| opposite(e, origin).map(|p| (j, p, e.2)))
                 .collect();
+            if incident.len() > 2 {
+                junction(b, r, i, &incident, &mut out);
+            }
             if let [(i1, p, l), (i2, q, m)] = incident[..] {
                 if l == m
                     || r.probe.is_some_and(|(at, _)| at == origin)

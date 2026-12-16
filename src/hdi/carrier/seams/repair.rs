@@ -1,0 +1,509 @@
+//! Optional pre-probe surface cleanup. Only remove 1..=3 neighbouring
+//! strokes and reconnect through a retained endpoint on the very same face.
+//! Hints are conservative search aids. CAM must check the resulting union.
+use super::*;
+
+const CAP: usize = 1024;
+const FACE_CAP: usize = 384;
+
+fn protected(b: &Board, r: &Run) -> bool {
+    b.d.locked.contains(&r.net)
+        || b.d.coupled.iter().any(|p| p.nets.contains(&r.net))
+        || b.d.pairs.iter().any(|(x, y, _)| x == &r.net || y == &r.net)
+        || b.d.rules.power.is_some()
+        || b.d.rules.clearance.contains_key(&r.net)
+        || b.d.rules.width_um.contains_key(&r.net)
+        || b.d.rules.pair_width_um.contains_key(&r.net)
+        || !r.width_um.is_empty()
+        || r.probe.is_some()
+        || r.vias.iter().any(|v| {
+            v.drill != Drill::Through
+                || v.vip
+                || v.filled
+                || v.capped
+                || !v.nfp.is_empty()
+                || v.backdrill.is_some()
+                || v.first != 1
+                || v.last != b.n()
+        })
+        || b.nets[&r.net].iter().any(|&i| {
+            b.pins[i]
+                .land
+                .as_ref()
+                .is_none_or(|p| p.chamfer_um.is_some() || !p.extra_copper_um.is_empty())
+        })
+}
+
+fn face(b: &Board, r: &Run, l: usize) -> Vec<Feature> {
+    let mut v = features(b, r, l);
+    // The face opposite a fixed via-in-pad has copper as well. Through-
+    // component lands are already included by features().
+    for (i, h) in b.fixed_barrels() {
+        let p = &b.pins[*i];
+        if p.net == r.net
+            && p.l != l
+            && h.layers().contains(&l)
+            && !h.nfp.contains(&l)
+            && p.land.as_ref().is_some_and(|p| p.pth_um.is_none())
+        {
+            v.push(Feature(Shape::circle(h.at, h.pad(l)), Kind::Pin));
+        }
+    }
+    v
+}
+
+fn anchors(b: &Board, r: &Run, l: usize) -> Set<Pt> {
+    b.nets[&r.net]
+        .iter()
+        .map(|&i| &b.pins[i])
+        .filter(|p| p.l == l || p.land.as_ref().is_some_and(|p| p.pth_um.is_some()))
+        .map(|p| p.at)
+        .chain(
+            b.barrels(std::slice::from_ref(r))
+                .filter(|(k, v)| *k == r.net && v.layers().contains(&l) && !v.nfp.contains(&l))
+                .map(|(_, v)| v.at),
+        )
+        .collect()
+}
+
+// Pins and barrels must stay in the same physical components on this
+// face, even when a plane would conceal a cut in full-board verification.
+fn islands(v: &[Feature]) -> Option<Set<Vec<Shape>>> {
+    let mut found = Set::new();
+    let mut done = vec![false; v.len()];
+    for i in 0..v.len() {
+        if done[i] {
+            continue;
+        }
+        done[i] = true;
+        let mut todo = vec![i];
+        let mut ports = vec![];
+        while let Some(j) = todo.pop() {
+            if !matches!(v[j].1, Kind::Trace(_)) {
+                ports.push(v[j].0);
+            }
+            for (k, f) in v.iter().enumerate() {
+                if !done[k] && v[j].0.touches(f.0) {
+                    done[k] = true;
+                    todo.push(k);
+                }
+            }
+        }
+        if ports.is_empty() {
+            return None;
+        }
+        ports.sort_unstable();
+        found.insert(ports);
+    }
+    Some(found)
+}
+
+// Also retain explicit centreline connectivity for electrical extraction.
+// New unanchored leaves cannot be justified by a nearby pad or trace.
+fn topology(lines: &[Edge], l: usize, ports: &Set<Pt>) -> (Set<Vec<Pt>>, Set<Pt>) {
+    let mut graph: Map<Pt, Vec<Pt>> = Map::new();
+    for &(a, z, k) in lines {
+        if k == l {
+            graph.entry(a).or_default().push(z);
+            graph.entry(z).or_default().push(a);
+        }
+    }
+    let loose = graph
+        .iter()
+        .filter_map(|(p, q)| (q.len() == 1 && !ports.contains(p)).then_some(*p))
+        .collect();
+    let mut groups = Set::new();
+    let mut visited = Set::new();
+    for &start in ports {
+        if !visited.insert(start) {
+            continue;
+        }
+        let mut group = vec![];
+        let mut todo = vec![start];
+        while let Some(p) = todo.pop() {
+            if ports.contains(&p) {
+                group.push(p);
+            }
+            for &q in graph.get(&p).into_iter().flatten() {
+                if visited.insert(q) {
+                    todo.push(q);
+                }
+            }
+        }
+        group.sort_unstable();
+        groups.insert(group);
+    }
+    (groups, loose)
+}
+
+#[derive(Default)]
+struct Survey {
+    slits: Set<(Shape, Shape)>,
+    cells: Vec<Set<Pt>>,
+    traces: Set<usize>,
+}
+
+impl Survey {
+    fn measure(v: &[Feature], gap: i32) -> Res<Self> {
+        require(v.len() <= FACE_CAP, "surface footprint limit")?;
+        let mut s = Self::default();
+        let shapes: Vec<_> = v.iter().map(|f| f.0).collect();
+        for (i, &Feature(a, x)) in v.iter().enumerate() {
+            for &Feature(z, y) in &v[..i] {
+                if !a.too_close(z, gap) || a.touches(z) {
+                    continue;
+                }
+                if exposed(a, z, v, gap)
+                    || fill::parallel_slot(a, z, &shapes, gap).is_some()
+                    || matches!((x, y), (Kind::Trace(_), Kind::Trace(_)))
+                        && parallel_slot(a, z, v, gap)
+                {
+                    s.slits.insert((a.min(z), a.max(z)));
+                    for item in [x, y] {
+                        if let Kind::Trace(k) = item {
+                            s.traces.insert(k);
+                        }
+                    }
+                }
+            }
+        }
+        if v.len() >= 3 {
+            for cells in pocket::diagonal::sealed(&shapes)? {
+                for &Feature(g, kind) in v {
+                    if let Kind::Trace(k) = kind
+                        && cells.iter().any(|&p| g.too_close(Shape::circle(p, 0), 8))
+                    {
+                        s.traces.insert(k);
+                    }
+                }
+                s.cells.push(cells.into_iter().collect());
+            }
+        }
+        Ok(s)
+    }
+
+    fn count(&self) -> usize {
+        self.slits.len() + self.cells.len()
+    }
+
+    fn improves(&self, old: &Self) -> bool {
+        self.count() < old.count()
+            && self.slits.is_subset(&old.slits)
+            && self.cells.len() <= old.cells.len()
+            && self.cells.iter().all(|c| old.cells.contains(c))
+    }
+}
+
+fn chains(r: &Run, seeds: &Set<usize>, ports: &Set<Pt>) -> Vec<(Vec<usize>, Pt, Pt)> {
+    let mut todo = vec![];
+    let mut found = Map::new();
+    for &k in seeds.iter().take(32) {
+        let (p, z, _) = r.lines[k];
+        todo.push((vec![k], p, z));
+    }
+    while let Some((keys, x, y)) = todo.pop() {
+        if x == y || found.insert(keys.clone(), (x, y)).is_some() || keys.len() == 3 {
+            continue;
+        }
+        let l = r.lines[keys[0]].2;
+        for (joint, end) in [(x, y), (y, x)] {
+            if ports.contains(&joint) {
+                continue;
+            }
+            let mut next = r
+                .lines
+                .iter()
+                .copied()
+                .enumerate()
+                .filter(|(i, e)| !keys.contains(i) && e.2 == l)
+                .filter_map(|(i, e)| opposite(e, joint).map(|pt| (i, pt)));
+            if let (Some((k, new)), None) = (next.next(), next.next()) {
+                let mut more = keys.clone();
+                more.push(k);
+                more.sort_unstable();
+                todo.push((more, end, new));
+            }
+        }
+    }
+    found
+        .into_iter()
+        .map(|(keys, (x, y))| (keys, x, y))
+        .collect()
+}
+
+fn legs(x: Pt, y: Pt, l: usize, gap: i32) -> Vec<Vec<Edge>> {
+    let mut all = eco::local::paths(x, y, l);
+    let d = y.minus(x);
+    let short = d.0.abs().min(d.1.abs());
+    if short >= 2 * gap && short < d.0.abs().max(d.1.abs()) {
+        // A competing barrel can block one extreme, a pad the other.
+        let step = |s| Pt(s * d.0.signum(), s * d.1.signum());
+        let p = x.plus(step(short / 2));
+        let q = y.minus(step(short - short / 2));
+        all.push(vec![(x, p, l), (p, q, l), (q, y, l)]);
+    }
+    all
+}
+
+#[derive(Clone, Eq, PartialEq, Ord, PartialOrd)]
+struct Plan {
+    delta: i64,
+    removed: Vec<usize>,
+    added: Vec<Edge>,
+    foot: bool,
+}
+
+fn length(lines: &[Edge]) -> i64 {
+    lines
+        .iter()
+        .map(|&(a, z, _)| (a.d2(z) as f64).sqrt().round() as i64)
+        .sum()
+}
+
+// Only candidate geometry generation here. No trial can be checked before
+// the enclosing per-net meter has accepted the charge.
+fn propose(r: &Run, s: &Survey, ports: &Set<Pt>, gap: i32, width: i32) -> Set<Plan> {
+    let mut out = Set::new();
+    let span = gap + width;
+    for (keys, p, q) in chains(r, &s.traces, ports) {
+        let l = r.lines[keys[0]].2;
+        let old: Vec<_> = keys.iter().map(|&i| r.lines[i]).collect();
+        let mut ends = vec![(p, q)];
+        for (a, z) in [(p, q), (q, p)] {
+            for (i, &e) in r.lines.iter().enumerate() {
+                if e.2 == l
+                    && !keys.contains(&i)
+                    && let Some(t) = opposite(e, a)
+                    && t.d2(a) <= i64::from(8 * span).pow(2)
+                {
+                    ends.push((t, z));
+                    if ends.len() >= 9 {
+                        break;
+                    }
+                }
+            }
+        }
+        for (n, (x, y)) in ends.into_iter().enumerate() {
+            for added in legs(x, y, l, gap) {
+                let delta = length(&added) - length(&old);
+                if delta > i64::from(2 * span) || added == old {
+                    continue;
+                }
+                out.insert(Plan {
+                    delta,
+                    removed: keys.clone(),
+                    added,
+                    foot: n != 0,
+                });
+                if out.len() == CAP {
+                    return out;
+                }
+            }
+        }
+    }
+    out
+}
+
+fn compatible(old: &Run, p: &Plan, w: &World<'_>) -> bool {
+    let l = p.added[0].2;
+    let width = w.b.width(&old.net);
+    let pressure = w.b.proc.registration + w.b.proc.etch;
+    simple_tree(&p.added)
+        && p.added.iter().all(|&edge| {
+            let (a, z, _) = edge;
+            let g = Shape::stroke(a, z, width);
+            w.clear(&old.net, g, l)
+                && w.marks.iter().filter(|m| m.l == l).all(|m| {
+                    m.k == old.net || m.mask.is_none_or(|mask| !g.too_close(mask, pressure))
+                })
+                && old
+                    .lines
+                    .iter()
+                    .enumerate()
+                    .all(|(i, &e)| e.2 != l || p.removed.contains(&i) || simple_tree(&[edge, e]))
+        })
+}
+
+fn digest(r: &Run) -> String {
+    hash(&json!(r).to_string())
+}
+
+pub(in crate::hdi) fn outer(
+    b: &Board,
+    runs: &mut [Run],
+    mut charge: impl FnMut(&str) -> bool,
+) -> V {
+    require(
+        b.d.probes.is_empty()
+            && runs.iter().all(|r| r.probe.is_none())
+            && b.verify(runs)?.is_empty(),
+        "surface cleanup before probes",
+    )?;
+    let before = hash(&json!(runs).to_string());
+    let mut log = vec![];
+    let mut held = vec![];
+    let mut tried = 0;
+    let mut by_net: Map<String, usize> = Map::new();
+    let mut rejected: Map<&str, usize> = Map::new();
+    let mut w = World::new(b)?;
+    for r in runs.iter() {
+        w.insert(r)?;
+    }
+    for idx in 0..runs.len() {
+        let net = runs[idx].net.clone();
+        if protected(b, &runs[idx]) {
+            continue;
+        }
+        'faces: for l in [1, b.n()] {
+            let ports = anchors(b, &runs[idx], l);
+            if !runs[idx].lines.iter().any(|e| e.2 == l) {
+                continue;
+            }
+            loop {
+                let v = face(b, &runs[idx], l);
+                let start = match Survey::measure(&v, b.d.gap) {
+                    Ok(s) => s,
+                    Err(e) => {
+                        held.push(json!({"net":net,"layer":l,"reason":e}));
+                        break;
+                    }
+                };
+                if start.count() == 0 {
+                    break;
+                }
+                let Some(groups) = islands(&v) else {
+                    held.push(json!({"net":net,"layer":l,"reason":"unanchored face"}));
+                    break;
+                };
+                let graph = topology(&runs[idx].lines, l, &ports);
+                let mut win = false;
+                for plan in propose(&runs[idx], &start, &ports, b.d.gap, b.width(&net)) {
+                    if tried >= CAP || !charge(&net) {
+                        held.push(json!({"net":net,"layer":l,"reason":"budget","remaining":start.count()}));
+                        break 'faces;
+                    }
+                    tried += 1;
+                    *by_net.entry(net.clone()).or_default() += 1;
+                    if !compatible(&runs[idx], &plan, &w) {
+                        *rejected.entry("geometry").or_default() += 1;
+                        continue;
+                    }
+                    let alt = replace(&runs[idx], &plan.removed, &plan.added);
+                    let after = topology(&alt.lines, l, &ports);
+                    if graph.0 != after.0 || !after.1.is_subset(&graph.1) {
+                        *rejected.entry("terminal_graph").or_default() += 1;
+                        continue;
+                    }
+                    let changed = face(b, &alt, l);
+                    if islands(&changed).as_ref() != Some(&groups) {
+                        *rejected.entry("physical_islands").or_default() += 1;
+                        continue;
+                    }
+                    let Ok(next) = Survey::measure(&changed, b.d.gap) else {
+                        *rejected.entry("unresolved").or_default() += 1;
+                        continue;
+                    };
+                    if !next.improves(&start) {
+                        *rejected.entry("surface").or_default() += 1;
+                        continue;
+                    }
+                    let prev = std::mem::replace(&mut runs[idx], alt);
+                    if !b.verify(runs).is_ok_and(|open| open.is_empty()) {
+                        runs[idx] = prev;
+                        *rejected.entry("verify").or_default() += 1;
+                        continue;
+                    }
+                    let removed: Vec<_> = plan.removed.iter().map(|&i| prev.lines[i]).collect();
+                    log.push(json!({"net":net,"layer":l,"before":start.count(),"after":next.count(),
+                        "kind":(if plan.foot {"foot"} else {"elbow"}),"remove":plan.removed,"removed":removed,
+                        "added":plan.added,"delta_um":plan.delta,"before_sha256":digest(&prev),"after_sha256":digest(&runs[idx])}));
+                    w = World::new(b)?;
+                    for r in runs.iter() {
+                        w.insert(r)?;
+                    }
+                    win = true;
+                    break;
+                }
+                if !win {
+                    held.push(json!({"net":net,"layer":l,"remaining":start.count(),"reason":"no local improvement"}));
+                    break;
+                }
+            }
+        }
+    }
+    Ok(
+        json!({"edits":log,"held":held,"tried":tried,"tried_by_net":by_net,"rejected":rejected,
+        "before_sha256":before,"after_sha256":hash(&json!(runs).to_string()),
+        "scope":"Local centreline and surface search only. Recheck actual CAM, probes and electrical limits."}),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn split_diagonal_conserves_manhattan_projection() {
+        let a = Pt(40, 270);
+        let z = Pt(2040, -130);
+        let paths = legs(a, z, 3, 100);
+        assert!(paths.contains(&vec![
+            (a, Pt(240, 70), 3),
+            (Pt(240, 70), Pt(1840, 70), 3),
+            (Pt(1840, 70), z, 3)
+        ]));
+        assert_eq!(
+            legs(a, Pt(40, 400), 3, 100),
+            vec![vec![(a, Pt(40, 400), 3)]]
+        );
+    }
+
+    #[test]
+    fn moving_a_foot_requires_an_unchanged_path_back_to_the_original_anchor() {
+        let (p, q, z) = (Pt(0, 0), Pt(200, 200), Pt(400, 200));
+        let ports = Set::from([p, q, z]);
+        let r = Run {
+            lines: vec![(p, q, 1), (q, z, 1)],
+            ..Run::default()
+        };
+        let start = topology(&r.lines, 1, &ports);
+        let mut survey = Survey::default();
+        survey.traces.insert(1);
+        let plans = propose(&r, &survey, &ports, 100, 100);
+        assert!(plans.iter().any(|m| {
+            let alt = replace(&r, &m.removed, &m.added);
+            m.foot && simple_tree(&alt.lines) && topology(&alt.lines, 1, &ports) == start
+        }));
+        assert_ne!(topology(&[(p, z, 1)], 1, &ports).0, start.0);
+        assert_ne!(topology(&[(p, q, 1), (q, z, 2)], 1, &ports).0, start.0);
+        let with_stub = [(p, q, 1), (q, z, 1), (z, Pt(800, 200), 1)];
+        assert_eq!(topology(&with_stub, 1, &ports).1, Set::from([Pt(800, 200)]));
+        assert!(
+            chains(&r, &survey.traces, &ports)
+                .iter()
+                .all(|v| v.0.len() == 1)
+        );
+    }
+
+    #[test]
+    fn disconnected_stroke_and_moving_slots_are_not_improvements() {
+        let p = Shape::circle(Pt(400, 400), 200);
+        let q = Shape::circle(Pt(1000, 400), 200);
+        let orphan = Feature(
+            Shape::stroke(Pt(10, 1200), Pt(1200, 1200), 100),
+            Kind::Trace(0),
+        );
+        let v = [Feature(p, Kind::Pin), Feature(q, Kind::Hole(0)), orphan];
+        assert!(islands(&v).is_none());
+        let mut s = Survey::default();
+        s.slits.insert((p, q));
+        s.slits.insert((p, orphan.0));
+        let mut alt = Survey::default();
+        alt.slits.insert((q, orphan.0));
+        assert!(!alt.improves(&s));
+        alt.slits.clear();
+        alt.cells.push(Set::from([Pt(540, 400)]));
+        assert!(!alt.improves(&s));
+        assert!(Survey::default().improves(&s));
+    }
+}

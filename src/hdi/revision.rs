@@ -57,6 +57,19 @@ pub(super) fn validate(lib: &Value, mpn: &str, pkg: &Package) -> Res<()> {
 
 /// Only selected MPNs change, with all instances sharing one approved revision.
 /// Start with the card, preserving the legacy envelope, then verify its digest.
+pub(super) fn automatic_revisions(a: &assembly::Assembly, lib: &Value) -> Res<Map<String, String>> {
+    let mut choices = Map::new();
+    for mpn in a.bom.values() {
+        if let Some(rows) = lib["package_revisions"].get(mpn) {
+            let mut versions = rows.as_object().ok_or("E_BOOK revision index")?.keys();
+            let version = versions.next().ok_or("E_BOOK empty revision index")?;
+            require(versions.next().is_none(), "ambiguous package revision")?;
+            choices.insert(mpn.clone(), version.clone());
+        }
+    }
+    Ok(choices)
+}
+
 pub(super) fn apply(
     a: &assembly::Assembly,
     lib: &Value,

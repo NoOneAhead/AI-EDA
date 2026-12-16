@@ -106,7 +106,45 @@ fn compare(d: &mut Value, q: &Request, request: Value, v: Value) -> Res<()> {
     Ok(())
 }
 
-pub(super) fn search(input: &Value, q: &Request) -> V {
+// Each routed variant gets a bounded probe trial on its own optimized
+// copper. The allowance is shared across the existing routing strategies.
+// Rolling unused work forward avoids spending it on open candidates.
+fn access_trial(d: &mut Value, row: &mut Value, remaining: &mut usize, slots: usize) -> Res<bool> {
+    let opt = &d["optimization"];
+    if opt["ok"] != true {
+        row["discarded"] = json!({"stage":"link","reason":opt["status"]});
+        return Ok(false);
+    }
+    let chosen = &opt["candidate"];
+    let limit = *remaining / slots;
+    require(limit > 0, "controller probe budget exhausted")?;
+    let access = dft::run(
+        &json!({"op":"power_access","board":chosen["board"],
+        "routes":chosen["routes"],"link":chosen["link"],"detail":true,
+        "repair":true,"allow_bend":true,"budget":limit,
+        "fixture":{"drill_pressure":{"xy_each_um":50,"tool_plus_um":75}}}),
+        None,
+    )?;
+    let used: usize = parse(&access["checks"])?;
+    require(
+        used <= limit
+            && access["base_key"] == opt["selected"]["key"]
+            && opt["selected"]["routes"] == hash(&chosen["routes"].to_string()),
+        "controller trial budget or copper mismatch",
+    )?;
+    *remaining -= used;
+    if access["ok"] != true {
+        row["discarded"] = json!({"stage":"power_access","status":access["status"],
+            "base_key":access["base_key"],"routes":opt["selected"]["routes"],
+            "missing":access["missing"],"blocked":access["blocked"],
+            "checks":used,"budget":limit});
+        return Ok(false);
+    }
+    d["access_trial"] = access;
+    Ok(true)
+}
+
+pub(super) fn search(input: &Value, q: &Request, project: bool) -> V {
     let mut request = input.clone();
     request["stage"] = json!("place");
     request["link_optimize"] = json!(false);
@@ -114,22 +152,43 @@ pub(super) fn search(input: &Value, q: &Request) -> V {
     if q.placement_policy.is_none() {
         request["placement_policy"] = json!("edge");
     }
-    let mut d = run(&request)?;
+    let mut d = run_mode(&request, project)?;
     let mut history = vec![];
     if d["placed"] == true {
-        for (mode, bin) in [
+        let strategies = [
             ("reserve", None),
             ("channel", None),
             ("channel", Some(10000)),
-        ] {
+        ];
+        let mut remaining = dft::DEFAULT_BUDGET;
+        for (index, (mode, bin)) in strategies.into_iter().enumerate() {
             let mut r = json!({"op":"solve","solver":"mixed","board":d["placement"]["board"],"bus_prune":true,"bus_access":mode,"detail":true});
+            if project {
+                r["surface_taps"] = json!(true);
+                r["surface_repair"] = json!(true);
+            }
             if let Some(step) = bin {
                 r["mixed_bin_um"] = json!(step)
             }
             let v = query(&r, None)?;
             history.push(json!({"mode":mode,"bin":bin,"ok":v["ok"],"expanded":v["expanded"],"connected":v["connected"],"open":v["open"]}));
             if v["ok"] == true {
-                compare(&mut d, q, r, v)?;
+                // Keep pre-placement evidence isolated from losing variants.
+                let mut candidate = json!({});
+                compare(&mut candidate, q, r, v)?;
+                if project
+                    && !access_trial(
+                        &mut candidate,
+                        history.last_mut().unwrap(),
+                        &mut remaining,
+                        strategies.len() - index,
+                    )?
+                {
+                    continue;
+                }
+                d.as_object_mut()
+                    .unwrap()
+                    .append(candidate.as_object_mut().unwrap());
                 break;
             }
         }
@@ -140,7 +199,18 @@ pub(super) fn search(input: &Value, q: &Request) -> V {
         if q.link_optimize {
             d["optimization"] = json!({"ok":false,"status":"incomplete_routes","qualified":false});
         }
-        holds.push("routing")
+        holds.push(
+            if d["trials"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|r| r.get("discarded").is_some())
+            {
+                "link_or_access"
+            } else {
+                "routing"
+            },
+        )
     } else if d["link_ok"] != true {
         holds.push("differential_impedance_or_timing")
     }

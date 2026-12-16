@@ -97,6 +97,8 @@ def controls(*, split=False):
         if GENERATION >= 65:
             python("test_process")
             python("test_transfer_factors")
+        if GENERATION >= 66:
+            python("test_port_fit")
         if split:
             peer_061.measure_project(PROJECT, EXE)
         else:

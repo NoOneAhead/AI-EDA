@@ -94,6 +94,21 @@ def package(pkg):
           "E_CONVERTER_BIND")
     phase = receipt.get("engine") == "phase_bridge"
     check(phase == (src.get("mode") == "phase_bridge"), "E_PHASE_BIND")
+    integrated = receipt.get("engine") == "ether_controller"
+    check(integrated == (src.get("mode") == "ether_controller"), "E_INTEGRATED_BIND")
+    if integrated:
+        final = src["solution"]
+        proof = src["signal_check"]
+        check(held and review["holds"]==["upstream"] and src["ok"] is False
+              and receipt["holds"]==src["holds"] and bool(src["holds"]) and src["geometry_ok"] is True
+              and final["key"]==d["key"] and final["board"]==d["board"] and final["ok"] is True
+              and canonical(final["routes"])==routes and not selected["added"]
+              and src["required_access"]==d["required_access"]==selected["nets"]==final["dft"]["nets"]
+              and final["dft"]["key"]==d["key"] and final["dft"]["contacts"]==d["contacts"]
+              and not final["dft"]["missing"] and src["fixture"]==d["fixture"]
+              and proof["ok"] is True and proof["board_key"]==d["key"]
+              and proof["routes_sha256"]==routes and all(proof[k] is False for k in ("protocol","qualified","measured")),
+              "E_INTEGRATED_FINAL")
     if phase:
         final = src["solution"]
         check(held and review["holds"] == ["upstream"] and src["ok"] is False
@@ -109,10 +124,10 @@ def package(pkg):
     if held is not None:
         check(
             receipt["execution"]["op"] == "hardware_project"
-            and receipt["engine"] in {"analog_capture", "can485_design", "buck_layout", "bga_controller", "phase_bridge"}
+            and receipt["engine"] in {"analog_capture", "can485_design", "buck_layout", "bga_controller", "phase_bridge", "ether_controller"}
             and held["status"] == d["status"] == "structure_only"
             and d["holds"] == held["holds"]
-            and (phase or receipt["holds"] == held["holds"])
+            and (phase or integrated or receipt["holds"] == held["holds"])
             and d["ok"] is False
             and d["geometry_ok"] is True
             and sheet["review"]["held"] is receipt["projection"]["held"] is True
@@ -201,7 +216,33 @@ def extensions(site, xy, land):
     return placed
 
 
-def copper_input(d, files, root=".", *, leads=None):
+def mounting(files, b, order):
+    """Reconstruct package-relative mechanical holes using the checked placement table."""
+    n=len(b["copper"])
+    expected = {}
+    for name, offset, diameter in b.get("mounts", []):
+        pt = rb.pose(order[name], *offset)[0]
+        check(pt not in expected and type(diameter) is int and diameter > 0, "E_MOUNT", pt)
+        expected[pt] = diameter
+    if not expected:
+        return {}
+    commands=list(rb.signals(files, f"NPTH_L1-L{n}.drl"))
+    check(Counter(commands)==Counter(flash(p,w) for p,w in expected.items()), "E_NPTH_CAM")
+    return expected
+
+
+def via_in_pad(spec, b, name, net, at, args, pad):
+    tool, bore, dia=args
+    floor=spec["policy"]
+    check(all(type(v) is int for v in args) and 0<bore<tool<dia and (tool-bore)%2==0
+          and pad.covers(rb.disc(at,dia/2)) and not net.startswith("!"),"E_VIP_LAND",name)
+    gap = max(b["gap"], b["rules"].get("clearance",{}).get(net,0))
+    return dict(at=list(at),tool=tool,finished=bore,plate=(tool-bore)//2,land=dia,
+        first=1,last=len(b["copper"]),drill="through",filled=True,capped=True,vip=True,
+        nfp=[],backdrill=None,anti=max(dia+2*gap,tool+2*floor["hole_gap"]))
+
+
+def copper_input(d, files, root=".", *, leads=None, fixed=None, mounts=None):
     b = d["board"]
     q = d["schematic"]
     n, drill, _ = rb.stack_info(b["copper"])
@@ -219,7 +260,12 @@ def copper_input(d, files, root=".", *, leads=None):
         and spec["dielectric_um"] == b["dielectric"],
         "E_STACK_BIND",
     )
-    order = rb.inventory(files, b, q)
+    order = rb.inventory(files,b,q,mounts=bool(b.get("mounts")))
+    if fixed is None:
+        fixed={}
+    if b.get("mounts"):
+        check(mounts is not None, "E_SCOPE_MOUNTS")
+        mounts.update(mounting(files,b,order))
     edge = rb.outline(files, b)
     routes = rb.unique([(r["net"], r) for r in d["routes"]])
     check(set(routes) == set(q["nets"]), "E_ROUTE_NET")
@@ -249,7 +295,9 @@ def copper_input(d, files, root=".", *, leads=None):
                       and type(w) is type(h) is int and w == h > 0, "E_BALL_LAND", name)
             check(
                 (lead or land["rect"] or balls)
-                and not land.get("vip_um")
+                and not land.get("chamfer_um")
+                and (not land.get("vip_um") or (land["rect"] and not lead and not balls
+                     and not land.get("extra_copper_um")))
                 and (not land.get("extra_copper_um") or (n == 6 and land["rect"] and not lead)),
                 "E_SCOPE_PAD",
                 name,
@@ -273,12 +321,30 @@ def copper_input(d, files, root=".", *, leads=None):
             else:
                 positive[face].append((flash(pt, w, None if balls else h), net))
                 positive[face].extend((c, net) for c in extensions(order[ref], (x, y), land))
+                for dx,dy,tool,finished,diameter in land.get("vip_um",[]):
+                    center=rb.pose(order[ref],x+dx,y+dy)[0]
+                    check(center not in holes, "E_VIP_OWNER",center)
+                    via=via_in_pad(spec,b,name,net,center,(tool,finished,diameter),rb.rect(pt,w,h))
+                    fixed[center]=name
+                    holes[center]=(via,net)
+                    for i in layers:
+                        if i!=face:
+                            positive[i].append((flash(center,diameter),net))
     check(set(pins) == set(names), "E_TERMINALS")
+    pair_width={}
+    declared=b["rules"].get("pair_width_um",{})
+    for pair in b.get("coupled",[]):
+        first,second=pair["nets"]
+        if first in declared:
+            check(first!=second and not {first,second}&pair_width.keys(),"E_PAIR_WIDTH")
+            pair_width[first]=pair_width[second]=declared[first]
+    check(set(declared)<=pair_width.keys(),"E_PAIR_WIDTH")
     for net, r in routes.items():
         widths = r.get("width_um", {})
         check(set(widths) <= {str(j) for j in range(len(r["lines"]))}, "E_WIDTH_INDEX")
         for j, (a, z, i) in enumerate(r["lines"]):
-            w = widths.get(str(j), b["rules"].get("width_um", {}).get(net, b["line"]))
+            default=pair_width.get(net,b["rules"].get("width_um", {}).get(net,b["line"]))
+            w=widths.get(str(j),default)
             check(
                 type(w) is int
                 and w > 0
@@ -314,7 +380,7 @@ def copper_input(d, files, root=".", *, leads=None):
     check({pt: h for pt, (h, _) in holes.items()} == table, "E_DRILL_TABLE")
     for row in spec["drill_table"]:
         pt = tuple(row["hole"]["at"])
-        check(row.get("component_terminal") == leads.get(pt), "E_LEAD_OWNER", pt)
+        check(row.get("component_terminal") == leads.get(pt,fixed.get(pt)), "E_LEAD_OWNER", pt)
     expected = Counter(flash(pt, h["tool"]) for pt, (h, _) in holes.items())
     check(Counter(rb.signals(files, drill)) == expected, "E_DRILL_CAM")
     return positive, holes, pins, edge
@@ -323,15 +389,22 @@ def copper_input(d, files, root=".", *, leads=None):
 def topology(d, files, root="."):
     """Compare flash/stroke inventories and rederive connectivity from actual Gerbers."""
     leads = {}
-    args = copper_input(d, files, root, leads=leads)
-    facts, geo = copper_graph(d, files, *args, leads=leads)
+    fixed, mounts={},{}
+    args=copper_input(d,files,root,leads=leads,fixed=fixed,mounts=mounts)
+    facts,geo=copper_graph(d,files,*args,leads=leads,fixed=fixed,mounts=mounts)
+    if fixed:
+        geo["fixed"]=fixed
+        facts["fixed_count"]=len(fixed)
+    if mounts:
+        geo["mounts"]=mounts
+        facts["mount_count"]=len(mounts)
     if leads:
         geo["leads"] = leads
         facts["lead_count"] = len(leads)
     return facts, geo
 
 
-def copper_graph(d, files, positive, holes, pins, edge, *, fixed=None, leads=None):
+def copper_graph(d, files, positive, holes, pins, edge, *, fixed=None, leads=None, mounts=None):
     """Use a prechecked inventory. Fixed maps tool centres to actual owning pin IDs."""
     b = d["board"]
     drill = sh.union_all([rb.disc(pt, h["tool"] / 2) for pt, (h, _) in holes.items()])
@@ -355,6 +428,7 @@ def copper_graph(d, files, positive, holes, pins, edge, *, fixed=None, leads=Non
                 for pt, (z, k) in holes.items()
                 if k != net
             ]
+            antis.extend((False,*flash(pt,dia+500)[1:]) for pt,dia in (mounts or {}).items())
             check(
                 obs[0] == plane and Counter(obs[1 : 1 + len(antis)]) == Counter(antis),
                 "E_PLANE",
@@ -367,6 +441,9 @@ def copper_graph(d, files, positive, holes, pins, edge, *, fixed=None, leads=Non
         for dark, group in groupby(obs, key=lambda c: c[0]):
             region = sh.union_all([rb.geometry(c) for c in group])
             art = art.union(region) if dark else art.difference(region)
+        for pt,dia in (mounts or {}).items():
+            check(edge.covers(rb.disc(pt,dia/2)) and not art.intersects(rb.disc(pt,dia/2)),
+                  "E_NPTH_COPPER",(i,pt))
         before[i] = art
         metal = art.difference(drill)
         check(
@@ -500,6 +577,10 @@ def negative(d, files, root="."):
         x["manifest.json"] = rb.encode(rb.digests(x))
         test(label, lambda: topology(d, x, root), code)
 
+    if d["board"].get("mounts"):
+        npth=f'NPTH_L1-L{len(d["board"]["copper"])}.drl'
+        change("missing_mount",npth,re.sub(rb"(?m)^X[-0-9.]+Y[-0-9.]+\r?\n", b"",files[npth],count=1),"E_NPTH_CAM")
+        change("plated_mount",npth,files[npth].replace(b"M48",b"M48\n;TYPE=PLATED",1),"E_NPTH_PLATING")
     _, drill, _ = rb.stack_info(d["board"]["copper"])
     change(
         "missing_barrel",

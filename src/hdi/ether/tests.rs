@@ -17,6 +17,35 @@ fn request() -> Value {
 }
 
 #[test]
+fn signed_package_and_removable_termination_are_project_bound() {
+    let mut q = request();
+    q["detail"] = json!(true);
+    let old = run(&q).unwrap();
+    let d = run_mode(&q, true).unwrap();
+    for k in ["bom", "nets", "nc", "mux"] {
+        assert_eq!(old["schematic"][k], d["schematic"][k]);
+    }
+    for k in ["accessory", "accessory_count"] {
+        assert!(old["schematic"].get(k).is_none());
+    }
+    let c = Book::read("can485", "Can485Parts/1").unwrap();
+    assert_eq!(
+        d["schematic"]["accessory"],
+        c.interfaces["termination"]["accessory"]
+    );
+    assert_eq!(d["schematic"]["accessory_count"], 1);
+    let rev = &d["package_revisions"][d["schematic"]["bom"]["UC"].as_str().unwrap()];
+    assert!(rev.is_string());
+    let p = d["request"]["board"]["parts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|p| p["id"] == "UC")
+        .unwrap();
+    assert_eq!(p["package"]["source"]["footprint_revision"], *rev);
+}
+
+#[test]
 fn unavailable_af_and_silent_conflicts_stop() {
     let q = parse(&request()).unwrap();
     let b = load().unwrap();
@@ -114,7 +143,7 @@ fn inspect_plating_and_terminal_injection() {
     power::build(&mut s, &d).unwrap();
     modules::build(&mut s, &q, &io).unwrap();
     let lib = library().unwrap();
-    let req = s.payload(&q, &io, &lib).unwrap();
+    let req = s.payload(&q, &io, &lib, &Map::new()).unwrap();
     review::validate(&s, &req, &lib).unwrap();
     for (owner, path, value) in [
         ("UPHY", "/package/lands/25/vip_um", json!([])),

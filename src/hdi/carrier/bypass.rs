@@ -3,7 +3,7 @@
 use super::*;
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;
 
 // Project straight segments onto the direction from the first pad to the
 // second. Partial overlaps and through-running segments would require

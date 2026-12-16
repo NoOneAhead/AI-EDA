@@ -2,6 +2,8 @@
 //! circuit synthesis precede any orientation, placement or wiring.
 use super::*;
 use assembly::{Assembly, Assignment, Book, number, text};
+mod hardware;
+pub(super) use hardware::{geometry_spec, project};
 mod modules;
 mod mux;
 pub(super) mod phy;
@@ -109,7 +111,7 @@ impl Request {
     }
 }
 
-fn load() -> Res<Book> {
+pub(super) fn load() -> Res<Book> {
     let mut book = Book::read("ether", "EtherParts/1")?;
     let imports = book.interfaces["imports"]
         .as_object()
@@ -230,8 +232,14 @@ impl System<'_> {
         }
         Ok(())
     }
-    fn payload(&self, q: &Request, io: &mux::Bindings, lib: &Value) -> V {
-        let parts = assembly::mapped_parts(&self.a, lib)?;
+    fn payload(
+        &self,
+        q: &Request,
+        io: &mux::Bindings,
+        lib: &Value,
+        revisions: &Map<String, String>,
+    ) -> V {
+        let parts = revision::apply(&self.a, lib, revisions)?;
         let pair = |nets: [&str; 2], pins: [[&str; 2]; 2], pitch: i32, free: i32| json!({"nets":nets,"pins":pins,"pitch":pitch,"skew":500,"free":free,"reference":2,"stitch":2400,"max_stub_um":4000,"via_pitch_um":800,"transitions":2});
         let dp = io.pin("DP")?;
         let dm = io.pin("DM")?;
@@ -282,10 +290,14 @@ impl System<'_> {
 }
 
 pub(super) fn run(input: &Value) -> V {
+    run_mode(input, false)
+}
+
+fn run_mode(input: &Value, project: bool) -> V {
     let q: Request = parse(input)?;
     q.check()?;
     if q.stage == "route" {
-        return screen::search(input, &q);
+        return screen::search(input, &q, project);
     }
     let mut book = load()?;
     let p = power::load(&mut book, &q)?;
@@ -307,7 +319,12 @@ pub(super) fn run(input: &Value) -> V {
         s.distribute(&io, placement_policy == "edge")?
     }
     let lib = library()?;
-    let req = s.payload(&q, &io, &lib)?;
+    let revisions = if project {
+        revision::automatic_revisions(&s.a, &lib)?
+    } else {
+        Map::new()
+    };
+    let req = s.payload(&q, &io, &lib, &revisions)?;
     let report = review::run(&q, &s, &req, &lib, &p)?;
     let mut result = json!({"ok":true,"status":"netlist_only","parts":s.a.parts.len(),"nets":s.a.nets.len(),"nc":s.a.nc.len(),"mcu":m["mpn"],"ball_count":m["ball_count"],"revision":hash(&req.to_string()),"adc":report["adc"]["summary"],"qualified":false,"measured":false,"release":false,"placed":false,"routed":false,"limits":"Netlist and declared sensitivity only. No board loss, SI, EMC, fabrication, regulator stability, analog accuracy or interoperability sign-off."});
     result["placement_policy"] = json!(placement_policy);
@@ -335,6 +352,18 @@ pub(super) fn run(input: &Value) -> V {
         result["request"] = req;
         result["schematic"] = json!({"bom":s.a.bom,"nets":s.a.nets,"nc":s.a.nc,"mux":io.mux});
         result["review"] = report;
+        if project {
+            let data = Book::read("can485", "Can485Parts/1")?;
+            let term = &data.interfaces["termination"];
+            require(
+                s.a.bom.get("RT").is_some_and(|r| term["resistor"] == *r)
+                    && s.a.bom.get("JTERM").is_some_and(|j| term["jumper"] == *j),
+                "incompatible termination accessory",
+            )?;
+            result["schematic"]["accessory"] = json!(text(term, "accessory")?);
+            result["schematic"]["accessory_count"] = json!(1);
+            result["package_revisions"] = json!(revisions);
+        }
     }
     Ok(result)
 }

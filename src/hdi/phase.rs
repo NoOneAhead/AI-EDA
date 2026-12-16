@@ -323,6 +323,11 @@ fn synthesize(input: &Value, project: bool) -> V {
     c.build(&choice, &d)?;
     let lib = library()?;
     let mut req = c.request(&q, &lib)?;
+    let stock = if project {
+        Some(assembly::heavy::apply(&mut req["board"])?)
+    } else {
+        None
+    };
     let stencil = if project {
         Some(board::stencil::adapt(&mut req["board"]["parts"])?)
     } else {
@@ -395,6 +400,9 @@ fn synthesize(input: &Value, project: bool) -> V {
         }
     }
     if q.detail {
+        if let Some(stock) = stock {
+            result["stock"] = stock;
+        }
         if let Some(log) = stencil {
             result["stencil"] = log;
         }
