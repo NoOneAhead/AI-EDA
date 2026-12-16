@@ -14,7 +14,7 @@ from common_024 import sha, EXE, save
 import verify_047 as current
 
 
-def run(root, version, actions, gate):
+def run(root, version, actions, gate, *, groups=None):
     if not __debug__ or (root / "results").exists():
         raise SystemExit("requires enabled assertions and fresh results")
     workers = int(os.environ.get("AIEDA_TOTAL_WORKERS", 6))
@@ -31,17 +31,27 @@ def run(root, version, actions, gate):
         begin = time.perf_counter() - start
         log = root / (name + ".log")
         print("start", name, round(begin, 3), flush=True)
+        env = os.environ.copy()
+        cpus = None
+        if groups:
+            cpus = groups[0 if name == "primary" else 1]
+            env["AIEDA_RELEASE_CPUS"] = ",".join(map(str, cpus))
         with log.open("xb") as data:
             subprocess.run([sys.executable, "-B", "experiments/" + actions, name],
-                           stdout=data, stderr=subprocess.STDOUT, check=True)
+                           stdout=data, stderr=subprocess.STDOUT, check=True, env=env)
         finish = time.perf_counter() - start
         print("end", name, round(finish, 3), flush=True)
-        return dict(task=name, begin=begin, finish=finish)
+        row = dict(task=name, begin=begin, finish=finish)
+        if groups:
+            row["cpus"] = cpus
+        return row
 
     def lane(*jobs):
         return [launch(k) for k in jobs]
 
     with ThreadPoolExecutor(max_workers=4) as pool:
+        if groups:
+            primary = pool.submit(launch, "primary")
         history = pool.submit(launch, "history")
         features = pool.submit(launch, "features")
         delivery = pool.submit(launch, "delivery")
@@ -49,9 +59,16 @@ def run(root, version, actions, gate):
         # The archived placement and rescue results are complete and immutable.
         matrices = pool.submit(launch, "matrices")
         adc = pool.submit(launch, "precision")
-        can = pool.submit(lane, "ports", "field")
+        can = pool.submit(lane, "ports", "legacy_field" if groups else "field")
         rows.extend([features.result(), delivery.result(), matrices.result(), adc.result()])
         rows.extend(can.result())
+        if groups:
+            # Only the primary job may create the fresh project root.
+            project = root / "results" / ("project" + version.split(".")[1])
+            if primary.done() or not (project / "cold").is_dir():
+                primary.result()
+            rows.append(launch("peers"))
+            rows.append(primary.result())
     assert digest == sha(EXE)
     save(root / "results" / "release_schedule.json",
          dict(engine=digest, history_cap=workers, matrix_cap=matrix,

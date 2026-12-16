@@ -459,7 +459,7 @@ def audit(package, receipt):
         | {MU: [MU_SOURCE, "pp2-3,5 July 22 2025"]}
         | {
             k: [parts[k]["source"], parts[k]["source_sha256"]]
-            for k in set([t["selected"]["mpn"], IN13, IN18, OUT12])
+            for k in dict.fromkeys((t["selected"]["mpn"], IN13, IN18, OUT12))
         },
         alternative_installed=False,
         selected=None,

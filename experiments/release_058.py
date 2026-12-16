@@ -16,7 +16,7 @@ PROJECT = history.OUT / "project58"
 GENERATION = 58
 
 
-def controller():
+def controller(*, split=False):
     from project_053 import project
 
     cases()
@@ -36,11 +36,11 @@ def controller():
         ],
         check=True,
     )
-    project(2, EXE.resolve(), PROJECT, generation=GENERATION)
-    controls()
+    project(2, EXE.resolve(), PROJECT, generation=GENERATION, parallel=split)
+    controls(split=split)
 
 
-def controls():
+def controls(*, split=False):
     from refined_coupon_056 import sweep
 
     python("test_mcu_probe_057", PROJECT / "cold/initial/package/source.json")
@@ -94,7 +94,29 @@ def controls():
             python("test_interface_erc_062")
         if GENERATION >= 63:
             python("test_usb_signal")
-        peer_061.generate(PROJECT, EXE, generation=GENERATION)
+        if split:
+            peer_061.measure_project(PROJECT, EXE)
+        else:
+            peer_061.generate(PROJECT, EXE, generation=GENERATION)
+
+
+def peers():
+    import peer_061
+
+    assert (PROJECT / "cold").is_dir()
+    peer_061.generate(PROJECT, EXE, generation=GENERATION, include_primary=False)
+
+
+def cpu_groups():
+    import psutil
+
+    budget = read("examples/acceptance/public.json")["common"]["budget"]
+    size = budget["logical_cpus"]
+    allowed = sorted(psutil.Process().cpu_affinity())
+    if len(allowed) < 2 * size:
+        print("Insufficient separate CPUs, using the original release schedule.", flush=True)
+        return None
+    return allowed[:size], allowed[size:]
 
 
 def review_inputs(write=False):
@@ -251,6 +273,10 @@ def main(generation):
             gate,
         )
     }
+    separate = generation >= 63 and os.environ.get("AIEDA_SPLIT_RELEASE") == "1"
+    if separate:
+        actions.update(primary=lambda: controller(split=True),
+                       legacy_field=history.legacy.field, peers=peers)
     if not __debug__ or len(sys.argv) != 2 or sys.argv[1] not in (*actions, "all"):
         raise SystemExit(
             f"python -B experiments/{script} all|" + "|".join(actions)
@@ -260,8 +286,17 @@ def main(generation):
         from verify_080 import decode
 
         assert callable(verify) and callable(decode)
-        pipeline(ROOT, f"0.{generation}.0", script, gate)
+        pipeline(ROOT, f"0.{generation}.0", script, gate,
+                 groups=cpu_groups() if separate else None)
     else:
+        if separate and "AIEDA_RELEASE_CPUS" in os.environ:
+            import psutil
+
+            cpus = list(map(int, os.environ.pop("AIEDA_RELEASE_CPUS").split(",")))
+            proc = psutil.Process()
+            assert cpus and set(cpus) <= set(proc.cpu_affinity())
+            proc.cpu_affinity(cpus)
+            assert sorted(proc.cpu_affinity()) == cpus
         actions[sys.argv[1]]()
 
 

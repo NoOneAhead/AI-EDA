@@ -138,7 +138,7 @@ def inventory(files, b, q):
     return order
 
 
-def stack(files, board, lib):
+def stack(files, board, lib, *, leads=None):
     n, _, _ = stack_info(board["copper"])
     spec = read(files["process.json"])
     check(
@@ -150,16 +150,16 @@ def stack(files, board, lib):
         and spec["policy"]["evidence"]["qualified"] is False,
         "E_REVIEW",
     )
-    check(
-        spec["sequence"]
-        == (
-            "inner layers / lamination / mechanical / plating / tent / ENIG"
-            if n == 4
-            else "double-sided core / mechanical / plating / etch / tent / ENIG"
-        )
-        and spec["mechanical"] == "tented both sides",
-        "E_TENT",
-    )
+    start = ("inner layers / lamination / mechanical / plating" if n == 4
+             else "double-sided core / mechanical / plating / etch")
+    mask = "mask per drill_table" if leads else "tent"
+    check(spec["sequence"] == f"{start} / {mask} / ENIG"
+          and spec["mechanical"] == ("see mechanical_finish and drill_table"
+                                     if leads else "tented both sides"), "E_TENT")
+    if leads:
+        check(spec.get("mechanical_finish") == dict(routed_through="tented_both_sides",
+              component_lead="plated_open", component_vip="filled_capped",
+              npth="unplated", qualified=False), "E_FINISH")
     check(
         spec["copper_um"] == board["copper"]
         and spec["dielectric_um"] == board["dielectric"]
@@ -406,7 +406,7 @@ def outline(files, b):
     return sh.box(0, 0, w, h)
 
 
-def holes(files, spec, b):
+def holes(files, spec, b, *, leads=None):
     p = spec["policy"]
     depth = sum(spec["copper_um"] + spec["dielectric_um"])
     actual = {}
@@ -443,7 +443,17 @@ def holes(files, spec, b):
             "E_PLATE",
             at,
         )
-        check([tool, v["finished"], land] == b["through_um"], "E_DIAMETER", at)
+        if leads and at in leads:
+            name, expected = leads[at]
+            check(v == expected and entry.get("component_terminal") == name
+                  and entry.get("assembly") == "lead"
+                  and entry.get("finish") == "plated_open", "E_LEAD_FINISH", at)
+        else:
+            check([tool, v["finished"], land] == b["through_um"], "E_DIAMETER", at)
+            if leads:
+                check(entry.get("finish") == "tented_both_sides"
+                      and not {"component_terminal", "assembly"}.intersection(entry),
+                      "E_VIA_FINISH", at)
         check(
             entry["depth_um"] == depth and depth * 1000 <= tool * p["aspect_milli"],
             "E_ASPECT",
@@ -462,6 +472,7 @@ def holes(files, spec, b):
         )
         by_at[at] = v
     check(actual.keys() == by_at.keys() and by_at, "E_MISSING_DRILL")
+    check(not leads or leads.keys() <= by_at.keys(), "E_MISSING_LEAD")
     spacing = min(
         (
             math.dist(a, b) - (x + y) / 2

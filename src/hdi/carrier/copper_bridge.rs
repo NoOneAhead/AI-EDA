@@ -418,6 +418,47 @@ pub(in crate::hdi) fn balance(
     Ok((b, runs, trace))
 }
 
+pub(in crate::hdi) fn balance_power(b: &Board, runs: &mut Vec<Run>, bypass: &Value) -> V {
+    require(
+        b.n() == 4
+            && b.d.locked.is_empty()
+            && b.d.probes.is_empty()
+            && b.d.rules.power.is_some()
+            && runs.iter().all(|r| r.probe.is_none()),
+        "power bridges require unlocked pre-probe copper",
+    )?;
+    let prior = runs.as_slice();
+    let guard = |paths: &[Run]| {
+        protected(&b.d.ground, prior, paths)?;
+        fanout::check_bypass(b, paths, bypass)?;
+        if paths != prior {
+            let back = paths
+                .iter()
+                .find(|r| r.net == b.d.ground)
+                .ok_or("E_BRIDGE missing return")?;
+            require(seams::clear(b, back), "ground seam after bridge")?;
+            require(
+                slot_guard::screen(b, prior, paths)?["admissible"] == true,
+                "ground opening after bridge",
+            )?;
+        }
+        Ok(())
+    };
+    let (next, mut evidence) = search(b, prior, true, guard)?;
+    require(
+        evidence["changed"] == (next.as_slice() != prior),
+        "bridge edit not reported",
+    )?;
+    // search() may decline before the first geometry check. Check the
+    // returned graph in all cases, including this unchanged route set.
+    check(b, &next, &guard)?;
+    evidence["board"] = json!(b.key);
+    evidence["before_sha256"] = json!(hash(&json!(prior).to_string()));
+    evidence["after_sha256"] = json!(hash(&json!(next).to_string()));
+    *runs = next;
+    Ok(evidence)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

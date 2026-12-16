@@ -1,4 +1,5 @@
 """One integration owner. Validate the output of the same locked Windows build."""
+import hashlib
 import os
 import re
 import subprocess
@@ -40,17 +41,34 @@ def suite():
         subprocess.run([sys.executable,'experiments/verify_050.py',*for_test],stdout=stream,check=True,env=env)
 
 
+def rust_checks(work, tests=Path("tests"), *, version=None):
+    """Compute totals and SHA-256 from the same bytes for replay and publication."""
+    checks, digests = {}, {}
+    expected = 1 + len(list(tests.glob("*.rs")))
+    for name in ("test", "release"):
+        data = (work / (name + ".log")).read_bytes()
+        digests[name] = hashlib.sha256(data).hexdigest()
+        log = data.decode("utf8")
+        if version is not None:
+            # An incremental cargo run can omit the compiler banner.
+            versions = re.findall(r"(?m)^\s*Compiling aieda v(\S+)", log)
+            profiles = re.findall(r"(?m)^\s*Finished `([^`]+)` profile", log)
+            if set(versions) - {version} or set(profiles) - {name}:
+                raise ValueError("wrong Rust version or profile: " + name)
+        totals = re.findall(r"test result: ok\. (\d+) passed; 0 failed; (\d+) ignored;", log)
+        if len(totals) != expected or "FAILED" in log:
+            raise ValueError("missing or failed Rust suites: " + name)
+        checks[name] = dict(passed=sum(int(a) for a,b in totals), ignored=sum(int(b) for a,b in totals))
+    if checks["test"] != checks["release"]:
+        raise ValueError("Rust test profiles disagree")
+    return checks, digests
+
+
 def gate(version="0.31.0"):
     frozen()
     assert subprocess.check_output([EXE,"-V"]).strip()==f"aieda {version}".encode()
     engine=sha(EXE)
-    checks={}
-    for name in ('test','release'):
-        log=(WORK/(name+'.log')).read_text("utf8")
-        totals=re.findall(r"test result: ok\. (\d+) passed; 0 failed; (\d+) ignored;",log)
-        assert len(totals)==1+len(list(Path("tests").glob("*.rs"))) and "FAILED" not in log
-        checks[name]={'passed':sum(int(a) for a,b in totals),'ignored':sum(int(b) for a,b in totals)}
-    assert checks['test']==checks['release']
+    checks, _ = rust_checks(WORK)
     raw={}
     def get(name):
         p=WORK/name

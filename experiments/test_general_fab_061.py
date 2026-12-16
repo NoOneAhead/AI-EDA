@@ -165,6 +165,20 @@ def run(pkg, root, data=None):
     actual["aggregate_on_open"] = rejected["l2"]["failures"][0]
     stats, objects = topology(d, files, root)
     model = g.window.package_data(d, objects, root, src)
+    if objects.get("leads"):
+        for label, code in (("overstated_ring", "E_DRILL_CLAIM"),
+                            ("assumed_fit", "E_HEADER_DRILL")):
+            bad = deepcopy(src)
+            if label == "overstated_ring":
+                bad["header_design"]["annulus"]["margin_um"] += 1
+            else:
+                bad["header_design"]["fit_verified"] = True
+            g.mutation(label, code, lambda: g.window.package_data(d, objects, root, bad), actual)
+        if src.get("mode") == "standalone_buck":
+            bare = deepcopy(d)
+            bare["board"]["rules"].pop("routing_keepout", None)
+            g.mutation("missing_inductor_zone", "E_KEEP_OUT_DECLARATION",
+                       lambda: g.window.package_data(bare, objects, root, src), actual)
     if "book_lands" in src:
         mpn = next(iter(src["book_lands"]["versions"]))
         for label, code in [
@@ -237,6 +251,25 @@ def run(pkg, root, data=None):
     masks, prints, limits = g.window.mask_data(d, files, model)
     geometry = g.window.measure(d, model, objects, masks)
     spec = rb.read(files["process.json"])
+    if src.get("mode") == "standalone_buck":
+        # Erase all self-reported targets for passive output rails together.
+        # Physical terminal bindings must still require access to each output.
+        absent, deck = deepcopy(d), deepcopy(spec)
+        implicit = set(d["board"]["planes"].values()) | {
+            part["bind"][pin] for part in d["board"]["parts"]
+            for pin, _, role, *_ in part["package"]["sites"]
+            if role in ("source", "power", "ground") and pin in part["bind"]
+        }
+        removed = set(model["rails"]) - implicit
+        check(removed, "E_CONTROL_RAIL")
+        absent["contacts"] = [c for c in absent["contacts"] if c["net"] not in removed]
+        absent["board"]["probes"] = sorted(set(absent["board"]["probes"]) - removed)
+        for route in absent["routes"]:
+            if route["net"] in removed:
+                route["probe"] = None
+                del deck["fixture"][route["net"]]
+        g.mutation("hidden_passive_outputs", "E_POWER_ACCESS",
+                   lambda: g.window.fixtures(absent, objects, model, masks, prints, deck), actual)
     if "drill_pressure" in d["fixture"]:
         candidate = rb.read((pkg / "review.json").read_bytes())["candidate"]
         for key, code in [
@@ -294,7 +327,8 @@ def run(pkg, root, data=None):
         return g.window.geometry_drc(changed, layout, model, geometry, limits, spec)
 
     odd_width_control(d, files, root, drc)
-    loc, (hole, net) = next(iter(objects["holes"].items()))
+    loc, (hole, net) = next((a, v) for a, v in objects["holes"].items()
+                            if a not in objects.get("leads", {}))
 
     def shift(at):
         holes = dict(objects["holes"])
@@ -308,7 +342,7 @@ def run(pkg, root, data=None):
         lambda: drc(d, shift((hole["anti"] // 2 + 449, loc[1]))),
         actual,
     )
-    pad = next(iter(model["masks"].values()))
+    pad = next(m for m in model["masks"].values() if m[4] not in objects["holes"])
     g.mutation("via_land_in_mask", "E_VIA_MASK", lambda: drc(d, shift(pad[4])), actual)
     fake = deepcopy(d)
     contact = fake["contacts"][0]
@@ -391,15 +425,21 @@ def run(pkg, root, data=None):
         changes["process.json"] = rb.encode(cfg)
         changes["manifest.json"] = rb.encode(rb.digests(changes))
         g.mutation(
-            "weaker_" + name, "E_POLICY", lambda: g.cam(d, changes, src, root), actual
+            "weaker_" + name, "E_POLICY", lambda: g.cam(d, changes, src, root, objects), actual
         )
     if data["checks"]["M10"]["status"] == "PASS":
         artwork = (pkg / "assembly.svg").read_bytes()
         idx = rb.read((pkg / "assembly.json").read_bytes())
-        next(x for x in idx["parts"] if x["header"])["pins"][0].pop("post_um")
+        header = next(x for x in idx["parts"] if x["header"])
+        if header["pins"][0]["id"] in model.get("leads", {}).values():
+            header["header"] = False
+            label, reason = "missing_lead_header", "E_LEGEND_ROLE"
+        else:
+            header["pins"][0].pop("post_um")
+            label, reason = "missing_header_post", "E_LEGEND_POST"
         g.mutation(
-            "missing_header_post",
-            "E_LEGEND_POST",
+            label,
+            reason,
             lambda: g.decode_legend(d, model, artwork, idx),
             actual,
         )

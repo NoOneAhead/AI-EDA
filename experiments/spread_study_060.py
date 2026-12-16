@@ -154,9 +154,11 @@ def screen(pkg, work, index, engine, execute):
     return dict(result, holds=holds)
 
 
-def study(pkg, work, decision, engine, execute):
+def studies(pkg, work, decision, engine, execute):
+    from functools import partial
+
     selected = decision["preferred"]
     return [
-        screen(pkg, work, i, engine, execute)
+        partial(screen, pkg, work, i, engine, execute)
         for i in ([None] if selected is None else [None, selected])
     ]

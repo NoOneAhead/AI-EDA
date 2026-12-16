@@ -90,10 +90,12 @@ def package(pkg):
     )
     artifact = review["artifact"]
     held = receipt.get("engineering_hold")
+    check((receipt.get("engine") == "buck_layout") == (src.get("mode") == "standalone_buck"),
+          "E_CONVERTER_BIND")
     if held is not None:
         check(
             receipt["execution"]["op"] == "hardware_project"
-            and receipt["engine"] in {"analog_capture", "can485_design"}
+            and receipt["engine"] in {"analog_capture", "can485_design", "buck_layout"}
             and held["status"] == d["status"] == "structure_only"
             and d["holds"] == receipt["holds"] == held["holds"]
             and d["ok"] is False
@@ -144,7 +146,28 @@ def flash(at, w, h=None):
     )
 
 
-def copper_input(d, files, root="."):
+def lead_hole(land, pt, b, n, net, policy):
+    """A single round component lead, independent of the routing drill family."""
+    tool, bore, plate = land["pth_um"]
+    diameter, height = land["size"]
+    check(
+        not land["rect"] and not land["smd"] and diameter == height
+        and all(type(v) is int and 2 <= v <= 30000 and v % 2 == 0
+                for v in (tool, bore, diameter))
+        and type(plate) is int and 12 <= plate <= 80
+        and diameter > tool and tool == bore + 2 * plate
+        and land["paste"] == [0, 0] and land.get("paste_offsets") == []
+        and not any(land.get(k) for k in ("paste_windows_um", "chamfer_um")),
+        "E_LEAD_LAND", pt,
+    )
+    gap = max(b["gap"], b["rules"].get("clearance", {}).get(net, 0))
+    return dict(at=list(pt), tool=tool, finished=bore, plate=plate, land=diameter,
+                first=1, last=n, drill="through", filled=False, vip=False,
+                capped=False, nfp=[], backdrill=None,
+                anti=max(diameter + 2 * gap, tool + 2 * policy["hole_gap"]))
+
+
+def copper_input(d, files, root=".", *, leads=None):
     b = d["board"]
     q = d["schematic"]
     n, drill, _ = rb.stack_info(b["copper"])
@@ -171,6 +194,8 @@ def copper_input(d, files, root="."):
     positive = {i: [] for i in layers}
     holes = {}
     pins = {}
+    if leads is None:
+        leads = {}
     legacy = (
         rb.reference(Path(root) / "library/hdi/parts23.json")
         if any(not p.get("package") for p in b["parts"])
@@ -182,11 +207,10 @@ def copper_input(d, files, root="."):
         for pin, fn, role, (x, y), key in pkg["sites"]:
             name = ref + "." + pin
             land = pkg["lands"][key]
+            lead = land.get("pth_um") is not None
             check(
-                land["rect"]
-                and not any(
-                    land.get(k) for k in ("vip_um", "pth_um", "extra_copper_um")
-                ),
+                (lead or land["rect"])
+                and not any(land.get(k) for k in ("vip_um", "extra_copper_um")),
                 "E_SCOPE_PAD",
                 name,
             )
@@ -199,7 +223,15 @@ def copper_input(d, files, root="."):
             )
             face = order[ref][2]
             pins[name] = (face, pt, w, h, net)
-            positive[face].append((flash(pt, w, h), net))
+            if lead:
+                check(pt not in holes, "E_LEAD_OWNER", name)
+                hole = lead_hole(land, pt, b, n, net, spec["policy"])
+                holes[pt] = (hole, net)
+                leads[pt] = name
+                for i in layers:
+                    positive[i].append((flash(pt, w), net))
+            else:
+                positive[face].append((flash(pt, w, h), net))
     check(set(pins) == set(names), "E_TERMINALS")
     for net, r in routes.items():
         widths = r.get("width_um", {})
@@ -239,6 +271,9 @@ def copper_input(d, files, root="."):
         [(tuple(x["hole"]["at"]), x["hole"]) for x in spec["drill_table"]]
     )
     check({pt: h for pt, (h, _) in holes.items()} == table, "E_DRILL_TABLE")
+    for row in spec["drill_table"]:
+        pt = tuple(row["hole"]["at"])
+        check(row.get("component_terminal") == leads.get(pt), "E_LEAD_OWNER", pt)
     expected = Counter(flash(pt, h["tool"]) for pt, (h, _) in holes.items())
     check(Counter(rb.signals(files, drill)) == expected, "E_DRILL_CAM")
     return positive, holes, pins, edge
@@ -246,10 +281,16 @@ def copper_input(d, files, root="."):
 
 def topology(d, files, root="."):
     """Compare flash/stroke inventories and rederive connectivity from actual Gerbers."""
-    return copper_graph(d, files, *copper_input(d, files, root))
+    leads = {}
+    args = copper_input(d, files, root, leads=leads)
+    facts, geo = copper_graph(d, files, *args, leads=leads)
+    if leads:
+        geo["leads"] = leads
+        facts["lead_count"] = len(leads)
+    return facts, geo
 
 
-def copper_graph(d, files, positive, holes, pins, edge, *, fixed=None):
+def copper_graph(d, files, positive, holes, pins, edge, *, fixed=None, leads=None):
     """Use a prechecked inventory. Fixed maps tool centres to actual owning pin IDs."""
     b = d["board"]
     drill = sh.union_all([rb.disc(pt, h["tool"] / 2) for pt, (h, _) in holes.items()])
@@ -326,7 +367,12 @@ def copper_graph(d, files, positive, holes, pins, edge, *, fixed=None):
     for name, (i, pt, w, h, net) in pins.items():
         # A validated component barrel may remove the pad centre. The annulus
         # on that face is real copper. A routed hole is never a substitute.
-        if fixed and fixed.get(pt) == name:
+        if leads and leads.get(pt) == name:
+            via, owner = holes[pt]
+            check(not (via["vip"] or via["filled"] or via["capped"])
+                  and owner == net and via["land"] == w == h, "E_LEAD_ANCHOR", name)
+            anchors[rings[i, pt]].add(net)
+        elif fixed and fixed.get(pt) == name:
             via, owner = holes[pt]
             check(via["vip"] and via["filled"] and via["capped"] and owner == net
                   and via["land"] <= min(w, h), "E_FIXED_ANCHOR", name)

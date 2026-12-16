@@ -90,6 +90,7 @@ fn evidence(design: &Value, b: &Board, container: &Value) -> Res<Evidence> {
         "temperature_screen":design["temperature_screen"],"rise_c":design["rise_c"],
         "holds":design["holds"],"geometry_ok":design["geometry_ok"],"board_screen_ok":design["board_screen"]["ok"]});
     let held = fabrication::upstream_blocked(design)
+        || !dft::switched_ports(b)?.is_empty()
         || design["holds"].as_array().is_some_and(|v| !v.is_empty())
         || status != "no_cold_opens"
         || !conflicts.is_empty();

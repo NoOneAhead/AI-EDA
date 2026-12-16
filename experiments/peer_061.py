@@ -12,10 +12,10 @@ from public_matrix_052 import replace_one, PUBLIC, TERMS
 from contract_051 import UNSUPPORTED
 
 # Only scheduling knows the public IDs. The solver only sees the original brief.
-REGISTERED = {61: (1,), 62: (1, 6), 63: (1, 6, 5, 3)}
+REGISTERED = {61: (1,), 62: (1, 6), 63: (1, 6, 5, 3), 64: (1, 6, 5, 3, 4)}
 
 # Mandatory transactions stay mandatory even if a run fails or files vanish.
-REQUIRE_EDIT = {"analog_capture": True, "can485_design": True, "usb_uart": False, "precision": False}
+REQUIRE_EDIT = {"analog_capture": True, "can485_design": True, "usb_uart": False, "precision": False, "buck_layout": False}
 
 
 def edit_gap(report):
@@ -334,7 +334,46 @@ def outcome(directory, project, engine):
     )
 
 
-def assess(directory, project, engine, *, exe=None, root=Path(".")):
+def check_reopen(directory, pkg, d, report, engine, exe, generation):
+    """The board key does not identify routed copper. Bind the actual reopened candidate."""
+    path = directory / "recheck.json"
+    query = dict(op="fabrication_review", design=d, repair=False, detail=True)
+    strict = generation is not None and generation >= 64
+
+    def binding(candidate):
+        return dict(
+            engine=engine, revision=report["revision"], receipt_sha256=report["receipt"],
+            manifest_sha256=report["manifest"], design_sha256=sha(pkg / "design.json"),
+            request_sha256=digest(query), routes_sha256=digest(candidate["routes"]),
+            access_sha256=digest([candidate[k] for k in ("key", "board", "open", "fixture", "contacts")]),
+        )
+
+    if exe is not None:
+        need(sha(exe) == engine, "wrong recheck program")
+        answer = run(query, exe=exe)
+        row = {k: answer[k] for k in (
+            "board", "ok", "holds", "artifact", "measured", "production", "qualified"
+        )}
+        if strict or generation is None:
+            row["binding"] = binding(answer["candidate"])
+            need(row["binding"] == binding(d), "stale recheck copper")
+        save(path, row)
+    review = read(path)
+    # Direct legacy inspection can omit the generation. Scheduled releases never do.
+    if strict or "binding" in review:
+        need(review.get("binding") == binding(d), "stale recheck copper")
+    need(
+        review["board"] == d["key"]
+        and review["ok"] is False
+        and "upstream" in review["holds"]
+        and review["artifact"] == {"status": "blocked"}
+        and all(review[k] is False for k in ("measured", "production", "qualified")),
+        "lost upstream hold",
+    )
+    return review
+
+
+def assess(directory, project, engine, *, exe=None, root=Path("."), generation=None):
     """Obtain evidence from package bytes. Only a live run produces new files."""
     import general_fab_061 as factory
 
@@ -353,6 +392,8 @@ def assess(directory, project, engine, *, exe=None, root=Path(".")):
         from capture_erc_061 import audit
     elif family == "precision":
         from precision_erc import audit
+    elif family == "buck_layout":
+        from buck_erc import audit
     elif family == "can485_design":
         from interface_erc_062 import audit, transfer, record_transfer
     elif family == "usb_uart":
@@ -389,7 +430,7 @@ def assess(directory, project, engine, *, exe=None, root=Path(".")):
         bind("transfer", data)
         elec = record_transfer(elec, data)
         need(elec["transfer_sha256"] == files["transfer"], "stale pressure binding")
-    elif family in ("usb_uart", "precision"):
+    elif family in ("usb_uart", "precision", "buck_layout"):
         need(binding["routes_sha256"] == report["routes"], "mixed ERC copper")
         if family == "usb_uart":
             signal = elec["signal"]
@@ -405,7 +446,7 @@ def assess(directory, project, engine, *, exe=None, root=Path(".")):
                 and ids["book_sha256"] == report["usb"]["book"],
                 "mixed signal evidence",
             )
-        # Origin verifies the native heat cases. These are still conditional.
+        # Native heat cases, where supplied, remain conditional.
         need(elec.get("operating", {}).get("M05", {}).get("status", UNKNOWN) in (UNKNOWN, FAIL),
              "conditional rail screens cannot qualify thermal limits")
     else:
@@ -424,6 +465,7 @@ def assess(directory, project, engine, *, exe=None, root=Path(".")):
     options = {
         "usb_uart": dict(require_pressure=True, require_chamfer=True),
         "precision": dict(require_pressure=True),
+        "buck_layout": dict(require_pressure=True),
     }.get(family, {})
     fab = factory.audit(pkg, mutate=True, root=root, **options)
     identity = fab["identity"]
@@ -438,39 +480,7 @@ def assess(directory, project, engine, *, exe=None, root=Path(".")):
     bind("manufacturing", fab)
     if report["engineering_hold"]:
         # Reopening the standalone design must preserve upstream rejection.
-        recheck = directory / "recheck.json"
-        if exe is not None:
-            need(sha(exe) == engine, "wrong recheck program")
-            v = run(
-                dict(op="fabrication_review", design=d, repair=False, detail=True),
-                exe=exe,
-            )
-            save(
-                recheck,
-                {
-                    k: v[k]
-                    for k in (
-                        "board",
-                        "ok",
-                        "holds",
-                        "artifact",
-                        "measured",
-                        "production",
-                        "qualified",
-                    )
-                },
-            )
-        review = read(recheck)
-        need(
-            review["board"] == d["key"]
-            and review["ok"] is False
-            and "upstream" in review["holds"]
-            and review["artifact"] == {"status": "blocked"}
-            and all(
-                review[k] is False for k in ("measured", "production", "qualified")
-            ),
-            "lost upstream hold",
-        )
+        review = check_reopen(directory, pkg, d, report, engine, exe, generation)
         bind("recheck", review)
     req = read(pkg / "request.json")
     board_query = dict(op="check", board=d["board"], routes=d["routes"])
@@ -627,7 +637,7 @@ def project_messages(raw, job, summary, idx, package, engine):
     index = parse(contents("receipt.json", digest))
     need(
         index["entries"] == idx["entries"]
-        and semantic_signature({}, index) == semantic_signature({}, idx),
+        and semantic_signature(None, index) == semantic_signature(None, idx),
         "different MCP design",
     )
     bom = "cam/BOM.csv"
@@ -683,10 +693,10 @@ def capture_project(exe, folder, q):
     )
 
 
-def generate_peer(p, n, exe):
+def generate_peer(p, n, exe, *, generation=None):
     """Run the same cold pair, audits and controls in isolation or in a release."""
     cold_052.run(n, exe, p / "cold")
-    proof = assess(p, n, sha(exe), exe=exe)
+    proof = assess(p, n, sha(exe), exe=exe, generation=generation)
     if (
         not proof.get("failure")
         and proof["connected"] == PASS
@@ -694,7 +704,7 @@ def generate_peer(p, n, exe):
     ):
         from peer_controls_061 import controls, reopen_controls, factory_controls
 
-        tests = controls(p)
+        tests = controls(p, generation=generation)
         tests["reopen"] = reopen_controls(p / "cold/initial/package", exe)
         tested = factory_controls(p / "cold/initial/package", read(p / "manufacturing.json"))
         save(p / "negative.json", dict(tests, factory=tested))
@@ -712,13 +722,15 @@ def measure_project(p, exe):
         save(compact / "controls.json", project_control(compact, req, sha(exe)))
 
 
-def generate(folder, exe, *, generation):
+def generate(folder, exe, *, generation, include_primary=True):
     schedule = registered(generation)
     for n in schedule:
         p = folder / "peers" / str(n)
-        generate_peer(p, n, exe)
-    for p in [folder, *(folder / "peers" / str(n) for n in schedule)]:
-        measure_project(p, exe)
+        generate_peer(p, n, exe, generation=generation)
+    if include_primary:
+        measure_project(folder, exe)
+    for n in schedule:
+        measure_project(folder / "peers" / str(n), exe)
 
 
 def replay(folder, public, *, generation):
@@ -726,7 +738,7 @@ def replay(folder, public, *, generation):
     peers = {}
     for n in registered(generation):
         p = folder / "peers" / str(n)
-        proof = assess(p, n, public["engine"])
+        proof = assess(p, n, public["engine"], generation=generation)
         peers[str(n)] = sha(p / "contract.json")
         if proof.get("failure"):
             base = {**base, str(n): proof}

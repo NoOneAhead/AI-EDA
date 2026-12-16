@@ -168,6 +168,31 @@ fn exposed_pad(b: &Board, pin: &Pin) -> Option<String> {
     .then(|| part.id.clone())
 }
 
+/// Mandatory external DC probes survive loss of a self-reported list.
+pub(super) fn switched_ports(b: &Board) -> Res<Set<String>> {
+    let exposed: Set<_> = b
+        .pins
+        .iter()
+        .filter(|p| {
+            !p.net.is_empty()
+                && p.net != b.d.ground
+                && p.land.as_ref().is_some_and(|v| v.pth_um.is_some())
+        })
+        .map(|p| p.net.as_str())
+        .collect();
+    if exposed.is_empty()
+        && !b.d.parts.iter().any(|part| {
+            part.package
+                .as_ref()
+                .and_then(|pkg| pkg.source["ref"].as_str())
+                .is_some_and(|s| s.starts_with("power/devices/"))
+        })
+    {
+        return Ok(Set::new());
+    }
+    buck::standard::external_ports(b, &exposed)
+}
+
 fn targets(b: &Board, extra: Set<String>) -> Res<Set<String>> {
     let mut nets = extra;
     for p in &b.pins {
@@ -176,6 +201,7 @@ fn targets(b: &Board, extra: Set<String>) -> Res<Set<String>> {
         }
     }
     nets.extend(b.d.planes.values().cloned());
+    nets.extend(switched_ports(b)?);
     require(b.nets.contains_key(&b.d.ground), "missing ground return")?;
     nets.insert(b.d.ground.clone());
     require(

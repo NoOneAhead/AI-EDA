@@ -1,0 +1,70 @@
+{
+  "book": "686f82d42681fe1cc8bdd1b12adf84c1c7285bfc75a32fedcbba9b62a56139f8",
+  "cases": [
+    {
+      "answer": "5924cc7014c1d6b46521b5623db98831a04671b675703a27b642d7332fd38c11",
+      "index": 0,
+      "key": "63b18b0d95ec02e56e91ffde0a677965a3c9d16c746e2253a2476a74111cc5eb",
+      "nodes": {
+        "GND": 32858,
+        "VCC": 33380,
+        "VEXT": 27,
+        "VIN": 26
+      },
+      "previous": "43fc99332b1a87105f1453110319cac38f18badcd3ef0b94afed97d15a76880c",
+      "request": "852651ff1c3245cc3b707231034ed8b060d2932544f0a5d712e3f5e77c9a065f",
+      "route": "b077369e0911f91d12a3268cba0d3d0e5d98c5c945022e9fe4c3d12be8d9b28c",
+      "trial": "002df4f80ea6d6957edee673da94b4448e127a85b280a39aa4a79c8c94517bfa"
+    },
+    {
+      "answer": "a31887ccdf11293a4f4c9e40657bd5ee5d18799ba891164afffaa449190dd2b1",
+      "index": 1,
+      "key": "6fee7d55edea19bf5b83a4fc4419f8698138ac66c0db698a7714319328b1864f",
+      "nodes": {
+        "GND": 32858,
+        "VCC": 33376,
+        "VEXT": 27,
+        "VIN": 26
+      },
+      "previous": "68ca602a87f13549b2227f2d84d5714a43041a5496afaa996aceeb61ca9d19e7",
+      "request": "79a846f42a0bd8824fd91d0083f7d2bec839e4846b7bd85a51ece70df5798c9d",
+      "route": "28a3e4d933db8269c8b7c8dbd52bdfeb8103adbbf92f78f486c4d87e1cdc697a",
+      "trial": "305e3b77b19491f93ce7b3903cb207810a5ac371e0306be46b0bc9110c5aa24b"
+    },
+    {
+      "answer": "74c92d40c790143b2e121aad4967534c3f444cf98a7e9fd16b9ec4c7d6e4eb90",
+      "index": 2,
+      "key": "58b462f707da5d6cb1352ebe8b81d54591e7ef9303c34383b77916920a3cf6f4",
+      "nodes": {
+        "GND": 32164,
+        "VCC": 32552,
+        "VEXT": 27,
+        "VIN": 22
+      },
+      "previous": "60753e0a9262e909dab697dee02375ba6145f167138ad22cdab7fe7af76a0c8a",
+      "request": "47869e733594a54a75faf3b26f3f8d7bd3ab8d591ae6c14db0d2243dac3086d0",
+      "route": "c17437ce22f89674cba69c5816b95371f7db1cfece1b8b2cd4b4c026b7bec5b0",
+      "trial": "b99558c6e73880d679b398f161a6d22a60e241eafa81431c61e244b8be71944c"
+    },
+    {
+      "answer": "7990d4ebebf050a1dce021ef99c1e9a64fdee331e9a5178c17d7ebcd2d597c0b",
+      "index": 3,
+      "key": "d65b46dbcb2b163a256be5e50e68272ad933e1b16073c2f197c3dc82118bc905",
+      "nodes": {
+        "GND": 32165,
+        "VCC": 32548,
+        "VEXT": 27,
+        "VIN": 22
+      },
+      "previous": "c1180dc5e31b50b8faef4d2b732edc5ce956cff34f6c23d87aa968c50f5e4a6c",
+      "request": "4370ae09d803405f5811979de6a9852a53a49462144be338a3c9b6b8de74f21e",
+      "route": "8209d8498ec3f739b6ae6693adc7192e4ee5c91153ff62f4ea7a685c5464098f",
+      "trial": "f9aeb0b31cfe5e04ef12d4b97066dddd51a5c62b021a1dc1e9954ad858fd3016"
+    }
+  ],
+  "exe": "eeaaa17ae02feb9ef49afac93cbf2d65ca7a93419a8306250c3b4d26a9d17c41",
+  "pitch_um": 500,
+  "source": "bc86dd5fe6f52e3e028499ebb99ab6ad6ec84e680dab6d36f95ddc9c5bc7d4d3",
+  "stage": "repair",
+  "trials": "5ac059edac6b4b756f8a7abed2113dcbb32dc31b5492596cda46bb3843fa1462"
+}

@@ -364,13 +364,13 @@ def project_costs(paths, checked):
     )
 
 
-def peer_detail(directory, key, checked, current, verify_file):
+def peer_detail(directory, key, checked, current, verify_file, *, generation):
     from peer_061 import assess as audit_peer, edit_gap
     from peer_origin_061 import electrical_model
 
     contract = checked(directory / "contract.json", current["peer_sha256"][key])
     # Re-read raw evidence, not grades. This also detects re-signed reports.
-    facts = audit_peer(directory, int(key), current["engine"])
+    facts = audit_peer(directory, int(key), current["engine"], generation=generation)
     need(facts == contract, "different peer contract")
     rows = current["results"]
     if facts.get("failure"):
@@ -415,6 +415,7 @@ def peer_detail(directory, key, checked, current, verify_file):
             facts,
             maker,
             cold["runs"][0]["usage"],
+            generation=generation,
         )
     for name, digest in docs.get("edit", {}).get("files", {}).items():
         verify_file(directory / "branch" / name, digest)
@@ -565,7 +566,7 @@ def assess(project, index, *, generation=None):
         )
         for peer in sorted(keys):
             assessed[peer] = peer_detail(
-                project / "peers" / peer, peer, checked, public, verify_file
+                project / "peers" / peer, peer, checked, public, verify_file, generation=generation
             )
     # Recreate unassessed rows from the immutable export matrix and any
     # independent failures. A re-signed summary cannot confer a new pass.

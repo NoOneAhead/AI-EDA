@@ -38,6 +38,7 @@ fn bind(d: &Value, review: &Value) -> Res<(Value, Board, Vec<Run>)> {
     });
     for field in [
         "holds",
+        "required_access",
         "sensor_spec",
         "link",
         "recommended_conditions",
@@ -103,7 +104,7 @@ fn structural(req: &Request, full: &Value) -> bool {
     req.op == "hardware_project"
         && matches!(
             full["engine"].as_str(),
-            Some("analog_capture" | "can485_design" | "usb_uart")
+            Some("analog_capture" | "can485_design" | "usb_uart" | "buck_layout")
         )
         && full["status"] != "time_budget"
         && full["ok"] == false
@@ -159,6 +160,7 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
             Some("analog_capture") => json!(["analog"]),
             Some("can485_design") => json!(["can485", "thermal_parts"]),
             Some("usb_uart") => json!(["usb_parts"]),
+            Some("buck_layout") => json!(["buck"]),
             _ => json!([]),
         }
     } else {
@@ -190,7 +192,7 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
     } else if req.op == "hardware_project"
         && matches!(
             full["engine"].as_str(),
-            Some("analog_capture" | "can485_design" | "usb_uart")
+            Some("analog_capture" | "can485_design" | "usb_uart" | "buck_layout")
         )
     {
         legend::legend(&b, &mut files, &legend::posts(&b)?)?;
@@ -284,7 +286,7 @@ fn prepare(req: &Request) -> V {
         let plan = brief::run(&spec, None)?;
         let mut full = match plan["engine"].as_str() {
             Some("mcu_brief") => carrier::project::search(&plan, common)?,
-            Some("analog_capture" | "can485_design" | "usb_uart") => {
+            Some("analog_capture" | "can485_design" | "usb_uart" | "buck_layout") => {
                 carrier::project::check_conditions(common, &plan["spec"])?;
                 let mut result = if plan["engine"] == "analog_capture" {
                     let mut input = req.brief.clone();
@@ -304,6 +306,9 @@ fn prepare(req: &Request) -> V {
                     review
                 } else if plan["engine"] == "can485_design" {
                     super::can485::project(&plan, common)?
+                } else if plan["engine"] == "buck_layout" {
+                    require(req.brief["layers"] == 4, "buck stack needs four layers")?;
+                    super::buck::project(&plan, common)?
                 } else {
                     super::usb_repair::project(&plan, common)?
                 };
@@ -319,6 +324,8 @@ fn prepare(req: &Request) -> V {
                     let mut rules = plan["spec"].clone();
                     if plan["engine"] == "usb_uart" {
                         rules["layers"] = req.brief["layers"].clone();
+                    } else if plan["engine"] == "buck_layout" {
+                        rules = super::buck::standard::geometry_spec(&rules)?;
                     }
                     carrier::project::check_rules(
                         common,

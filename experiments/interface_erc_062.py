@@ -1253,7 +1253,13 @@ def spread_check(d, src, spec):
         and not expected["locked"],
         "unrelated layout change",
     )
-    old = deepcopy(before["routes"])
+    return replay_bridges(before["routes"], sol["routes"], log)
+
+
+def replay_bridges(before_routes, after_routes, log):
+    """Check the exact appended strokes independently of the board's width policy."""
+    ground, width = log["net"], log["width_um"]
+    old = deepcopy(before_routes)
     (row,) = [r for r in old if r["net"] == ground]
     used = set()
     need(log["bridges"], "empty bridge log")
@@ -1287,7 +1293,7 @@ def spread_check(d, src, spec):
             row.setdefault("width_um", {})[str(len(row["lines"]))] = width
             row["lines"].append([p, q, 4])
         need(length == bridge["length_um"], "bridge length")
-    need(old == sol["routes"], "bridge replay changed other copper")
+    need(old == after_routes, "bridge replay changed other copper")
     return dict(
         changed=True,
         count=len(log["bridges"]),

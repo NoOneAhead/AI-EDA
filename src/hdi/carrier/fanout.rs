@@ -400,7 +400,7 @@ pub(super) fn tied(
 // Verify the released copper, without reusing the router's path lengths.
 // Only explicit segment ends on the top layer can transfer a path. This
 // conservative bound excludes shortcuts through pours, vias and pad areas.
-pub(super) fn check_bypass(b: &Board, paths: &[Run], rules: &Value) -> V {
+pub(in crate::hdi) fn check_bypass(b: &Board, paths: &[Run], rules: &Value) -> V {
     let bypass: Vec<(String, String, i32, i32)> = parse(rules)?;
     require(!bypass.is_empty(), "missing bypass constraints")?;
     let pin = |key: &str| {

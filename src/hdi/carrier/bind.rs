@@ -25,7 +25,7 @@ fn book() -> Res<Book> {
 
 // The original checked parameterization supplies the copper and pin order.
 // Only additional reviewed mechanical dimensions are taken from the carrier book.
-fn adapt(b: &mut Book, d: &Value) -> Res<()> {
+pub(in crate::hdi) fn adapt(b: &mut Book, d: &Value) -> Res<()> {
     let id = text(d, "mpn")?;
     if b.parts.contains_key(id) {
         return Ok(());

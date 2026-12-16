@@ -83,12 +83,26 @@ impl Drawing {
 }
 
 pub(in crate::hdi) fn apply(name: &str, book: &Book, a: &mut Assembly, lib: &Value) -> V {
+    overlay(name, book, a, lib, None)
+}
+
+/// Indexed parts keep individual geometry cards instead of embedded records.
+pub(in crate::hdi) fn apply_imported(
+    name: &str,
+    book: &Book,
+    a: &mut Assembly,
+    lib: &Value,
+    source: &Value,
+) -> V {
+    overlay(name, book, a, lib, Some(source))
+}
+
+fn overlay(name: &str, book: &Book, a: &mut Assembly, lib: &Value, index: Option<&Value>) -> V {
     let dir = crate::catalog::root()?.join(name);
     let raw = fs::read_to_string(dir.join("lands.json")).map_err(|e| format!("E_LANDS {e}"))?;
     let digest = hash(&raw);
     let b: Drawings = serde_json::from_str(&raw).map_err(|e| format!("E_LANDS {e}"))?;
     let base = fs::read_to_string(dir.join("parts.json")).map_err(|e| format!("E_LANDS {e}"))?;
-    let original: Book = serde_json::from_str(&base).map_err(|e| format!("E_LANDS {e}"))?;
     require(
         b.schema == "BookLands/1"
             && b.units == "um"
@@ -98,6 +112,26 @@ pub(in crate::hdi) fn apply(name: &str, book: &Book, a: &mut Assembly, lib: &Val
                 .is_ok_and(|s| s.trim() == b.base_sha256),
         "land or source card digest",
     )?;
+    let original: Book = if let Some(source) = index {
+        require(source["book_sha256"] == b.base_sha256, "land index changed")?;
+        let mut original = Book {
+            schema: b.schema.clone(),
+            units: b.units.clone(),
+            parts: Map::new(),
+            interfaces: Value::Null,
+        };
+        for mpn in b.parts.keys().filter(|m| a.bom.values().any(|p| p == *m)) {
+            let device = crate::catalog::load(mpn, false)?;
+            require(
+                source["sha256"][mpn] == device.digest && source["parts"][mpn] == device.raw,
+                "land catalog source changed",
+            )?;
+            power::import(&mut original, source, mpn)?;
+        }
+        original
+    } else {
+        serde_json::from_str(&base).map_err(|e| format!("E_LANDS {e}"))?
+    };
     let mut versions = Map::new();
     for part in &mut a.parts {
         let mpn = text(part, "mpn")?.to_owned();

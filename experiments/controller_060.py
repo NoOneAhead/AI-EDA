@@ -99,7 +99,7 @@ def margins(resolution, check):
     return dict(resolution, screens=screens)
 
 
-def review_control(root, engine, execute, bind):
+def review_control(root, engine, execute, bind, *, parallel=False):
     import installation_pressure_060 as mating
     import clock_host_060 as clock
     import header_axes_060 as headers
@@ -147,9 +147,25 @@ def review_control(root, engine, execute, bind):
     bind("control_search", study)
     import control_sweep_060 as sweep
 
-    if execute is not None:
-        sweep.solve(work, study, execute)
-    sensitivity = sweep.validate(work, study)
+    from functools import partial
+    from audit_batch import ordered
+    from spread_study_060 import studies
+
+    def pressure():
+        if execute is not None:
+            sweep.solve(work, study, execute)
+        return sweep.validate(work, study)
+
+    # All tasks read the verified branch choice. No branch may replace the
+    # parent. Sensitivity, feedback and each layout own separate directories.
+    sensitivity, samples, *thermal = ordered(
+        [
+            pressure,
+            partial(electrothermal, source, work, study, execute),
+            *studies(pkg, work, study["decision"], engine, execute),
+        ],
+        parallel=parallel and execute is not None,
+    )
     bind("control_sensitivity", sensitivity)
     if all(b["connected"] for b in study["branches"]):
         external = mating.review(pkg, work / "branches", receipt)
@@ -166,12 +182,9 @@ def review_control(root, engine, execute, bind):
             ],
         )
     bind("installation", external)
-    samples = electrothermal(source, work, study, execute)
     bind("load_lines", samples)
-    from spread_study_060 import study as cooling
     from crimp_candidate_060 import review as crimp
 
-    thermal = cooling(pkg, work, study["decision"], engine, execute)
     bind("spread", thermal)
     import spread_controls_060 as guard
 

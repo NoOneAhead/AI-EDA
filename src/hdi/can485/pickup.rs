@@ -26,7 +26,7 @@ fn cut_leaf(r: &mut Run, mut at: Pt, layer: usize) -> Res<Vec<Pt>> {
     }
 }
 
-fn connect(board: &Board, all: &mut [Run], src: &str, dst: &str) -> V {
+pub(in crate::hdi) fn connect(board: &Board, all: &mut [Run], src: &str, dst: &str) -> V {
     let pin = |id: &str| {
         board
             .pins

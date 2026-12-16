@@ -379,12 +379,153 @@ pub(in crate::hdi) fn uncommitted(b: &Board, runs: &mut [Run]) -> V {
 }
 
 fn repair_with(b: &Board, runs: &mut [Run], guard: impl Fn(&[Run]) -> bool) -> V {
+    repair_selected(b, runs, |_| true, guard)
+}
+
+/// These octilinear routes are single-layer trees of at most four edges.
+/// Reject overlap or a crossing away from a shared node before comparing length.
+fn simple_tree(lines: &[Edge]) -> bool {
+    lines.iter().enumerate().all(|(i, &(a, z, _))| {
+        a != z
+            && lines[..i].iter().all(|&(p, q, _)| {
+                for (joint, end) in [(a, z), (z, a)] {
+                    if joint == p || joint == q {
+                        let direction = |x: Pt| {
+                            let d = x.minus(joint);
+                            (d.0.signum(), d.1.signum())
+                        };
+                        return direction(end) != direction(if joint == p { q } else { p });
+                    }
+                }
+                !Shape::stroke(a, z, 0).touches(Shape::stroke(p, q, 0))
+            })
+    })
+}
+
+/// Try short, via-free trees on two or three cofacial terminals. Only
+/// retain a shorter legal route with no same-net opening. The original
+/// route remains available if any obstacle or domain constraint blocks it.
+fn planar(b: &Board, r: &Run) -> Vec<Run> {
+    let indices = &b.nets[&r.net];
+    if !(2..=3).contains(&indices.len()) || r.vias.is_empty() {
+        return vec![];
+    }
+    let layer = b.pins[indices[0]].l;
+    if indices.iter().any(|&i| b.pins[i].l != layer) {
+        return vec![];
+    }
+    let mut out = vec![];
+    for &root in indices {
+        let mut partial = vec![vec![]];
+        for &i in indices.iter().filter(|&&i| i != root) {
+            let legs = eco::local::paths(b.pins[root].at, b.pins[i].at, layer);
+            let mut paths = vec![];
+            for path in partial {
+                for leg in &legs {
+                    let mut v = path.clone();
+                    v.extend(leg);
+                    paths.push(v);
+                }
+            }
+            partial = paths;
+        }
+        for lines in partial {
+            let path = Run {
+                net: r.net.clone(),
+                lines,
+                ..Run::default()
+            };
+            if simple_tree(&path.lines) && path.length() < r.length() && clear(b, &path) {
+                out.push(path);
+            }
+        }
+        if indices.len() == 2 {
+            break;
+        }
+    }
+    out.sort_by_key(Run::length);
+    out
+}
+
+/// Local signal adjustment before test access on power-routed boards. The
+/// declared trunks and per-net widths remain fixed. All copper
+/// is rechecked after each accepted edit, including power and bypass rules.
+pub(in crate::hdi) fn signals(b: &Board, runs: &mut [Run], bypass: &Value) -> V {
+    require(
+        b.d.probes.is_empty()
+            && b.d.coupled.is_empty()
+            && b.d.pairs.is_empty()
+            && b.d.rules.power.is_some()
+            && runs.iter().all(|r| r.probe.is_none())
+            && b.verify(runs)?.is_empty(),
+        "power board seam trial",
+    )?;
+    let eligible = |r: &Run| {
+        !b.d.locked.contains(&r.net)
+            && b.plane(&r.net).is_none()
+            && r.vias.iter().all(|v| {
+                !v.vip
+                    && !v.capped
+                    && !v.filled
+                    && v.backdrill.is_none()
+                    && v.nfp.is_empty()
+                    && v.first == 1
+                    && v.last == b.n()
+            })
+            && !b.d.rules.width_um.contains_key(&r.net)
+            && r.width_um.is_empty()
+            && b.nets[&r.net]
+                .iter()
+                .all(|&i| b.pins[i].land.as_ref().is_none_or(|l| l.pth_um.is_none()))
+    };
+    let before = hash(&json!(runs).to_string());
+    let counts: Vec<_> = runs.iter().map(|r| (r.net.clone(), r.vias.len())).collect();
+    let guard = |paths: &[Run]| {
+        counts.iter().zip(paths).all(|((name, n), r)| {
+            &r.net == name && (r.vias.len() == *n || eligible(r) && r.vias.is_empty())
+        }) && route::power_audit(b, paths).is_ok_and(|v| v["ok"] == true)
+            && fanout::check_bypass(b, paths, bypass).is_ok()
+    };
+    require(guard(runs), "pre-repair power audit")?;
+    let mut shorter = vec![];
+    for i in 0..runs.len() {
+        if !eligible(&runs[i]) || clear(b, &runs[i]) {
+            continue;
+        }
+        for candidate in planar(b, &runs[i]) {
+            let old = std::mem::replace(&mut runs[i], candidate);
+            if b.verify(runs).is_ok_and(|o| o.is_empty()) && guard(runs) {
+                shorter.push(json!({"net":old.net,"kind":"planar","before":inspect(b,&old).len(),
+                   "after":0,"removed_vias":old.vias.len(),"delta_um":runs[i].length()-old.length()}));
+                break;
+            }
+            runs[i] = old;
+        }
+    }
+    let mut result = repair_selected(b, runs, eligible, guard)?;
+    shorter.extend(parse::<Vec<Value>>(&result["edits"])?);
+    result["edits"] = json!(shorter);
+    require(
+        guard(runs) && b.verify(runs)?.is_empty(),
+        "post-repair power audit",
+    )?;
+    result["before_sha256"] = json!(before);
+    result["after_sha256"] = json!(hash(&json!(runs).to_string()));
+    Ok(result)
+}
+
+fn repair_selected(
+    b: &Board,
+    runs: &mut [Run],
+    eligible: impl Fn(&Run) -> bool,
+    guard: impl Fn(&[Run]) -> bool,
+) -> V {
     let mut edits = vec![];
     let mut held = vec![];
     let mut tries = 0;
     for idx in 0..runs.len() {
         let net = runs[idx].net.clone();
-        if b.d.locked.contains(&net) {
+        if b.d.locked.contains(&net) || !eligible(&runs[idx]) {
             continue;
         }
         let mut pending = inspect(b, &runs[idx]);
@@ -492,5 +633,24 @@ mod tests {
         let h = Shape::circle(Pt(1400, 1000), 650);
         let pad = Shape::rect(Pt(600, 900), Pt(800, 1700));
         assert!(exposed(pad, h, &[], 150));
+    }
+}
+
+#[cfg(test)]
+mod signal_tests {
+    use super::*;
+    #[test]
+    fn reject_repeated_stems_and_interior_crossings() {
+        let stem = (Pt(0, 0), Pt(6000, 0), 1);
+        assert!(!simple_tree(&[stem, stem]));
+        assert!(!simple_tree(&[stem, (Pt(4000, 0), Pt(0, 0), 1)]));
+        assert!(!simple_tree(&[stem, (Pt(1000, 0), Pt(8000, 0), 1)]));
+        assert!(!simple_tree(&[stem, (Pt(2000, -1000), Pt(4000, 1000), 1)]));
+        assert!(!simple_tree(&[stem, (Pt(3000, 0), Pt(3000, 2000), 1)]));
+        assert!(simple_tree(&[
+            stem,
+            (Pt(6000, 0), Pt(8000, 2000), 1),
+            (Pt(6000, 0), Pt(8000, 0), 1)
+        ]));
     }
 }

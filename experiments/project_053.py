@@ -138,9 +138,7 @@ def si_interval(folder, out, ceiling=None):
     )
 
 
-def resolve(root, exe, *, generation=53):
-    pkg = root / "cold/initial/package"
-    review_board(pkg, root / "audit")
+def signal_checks(pkg, root):
     subprocess.run(
         [
             sys.executable,
@@ -162,9 +160,11 @@ def resolve(root, exe, *, generation=53):
     )
     si_interval(root / "si", root / "si/interval.json")
     si_interval(root / "si", root / "si/stress.json", 20)
+
+
+def supply_checks(pkg, root, exe):
     for pitch in (500, 400):
         rail(pkg, root / str(pitch), pitch, exe)
-    import thermal_corner_053 as corner
     import mcu_load_053 as load
     import mcu_partition_053 as partition
 
@@ -172,8 +172,30 @@ def resolve(root, exe, *, generation=53):
     matrix = [root / str(pitch) for pitch in (500, 400)]
     save(root / "loads.json", load.assess(source, matrix))
     save(root / "partition.json", partition.assess(source, root / "loads.json", matrix))
-    heat.audit(pkg, exe, root / "heat", bind=corner.bind)
-    corner.execute(pkg, root / "exposure", exe)
+
+
+def independent_checks(root, exe, *, parallel=False):
+    """Only after the timed cold pair. Each task reads the same package and
+    owns a separate output directory. Join before measuring any transactions."""
+    import thermal_corner_053 as corner
+    from functools import partial
+    from audit_batch import ordered
+
+    pkg = root / "cold/initial/package"
+    before = sha(pkg / "receipt.json")
+    tasks = [
+        partial(review_board, pkg, root / "audit"),
+        partial(signal_checks, pkg, root),
+        partial(supply_checks, pkg, root, exe),
+        partial(heat.audit, pkg, exe, root / "heat", bind=corner.bind),
+        partial(corner.execute, pkg, root / "exposure", exe),
+    ]
+    ordered(tasks, parallel=parallel)
+    need(before == sha(pkg / "receipt.json"), "package changed while reviewing")
+
+
+def resolve(root, exe, *, generation=53, parallel=False):
+    independent_checks(root, exe, parallel=parallel)
     q = read(root / "cold/initial/input.json")
     if generation >= 60:
         from transport_060 import exercise
@@ -282,12 +304,12 @@ def integrity(root, exe, *, generation=53):
     return v
 
 
-def project(project, exe, root, *, generation=53):
+def project(project, exe, root, *, generation=53, parallel=False):
     need(__debug__ and not root.exists(), "fresh output with assertions required")
     root.mkdir(parents=True)
     c = cold.run(project, exe, root / "cold")
     need(c["within_budget"] and c["repeated"], "budget or cold determinism")
-    resolve(root, exe, generation=generation)
+    resolve(root, exe, generation=generation, parallel=parallel)
     if generation >= 55:
         from thermal_projection_055 import survey
 
@@ -303,7 +325,7 @@ def project(project, exe, root, *, generation=53):
 
         save(
             root / "physical/summary.json",
-            generate(root / "cold/initial/package", root, sha(exe), exe, generation=generation),
+            generate(root / "cold/initial/package", root, sha(exe), exe, generation=generation, parallel=parallel),
         )
     return integrity(root, exe, generation=generation)
 

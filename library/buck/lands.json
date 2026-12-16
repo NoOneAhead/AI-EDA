@@ -1,0 +1,135 @@
+{
+  "schema": "BookLands/1",
+  "units": "um",
+  "base_sha256": "ed6d9c99943c6dcb5c95c53954eaddfb83d9a4e7ecc950e59fdc0ed26bbc4f1d",
+  "parts": {
+    "GRM32ER71H475KA88L": {
+      "version": "GRM32-01",
+      "source": "https://www.murata.com/-/media/webrenewal/support/faqs/products/capacitor/ceramiccapacitor/cncap.ashx?la=en-us#page=21",
+      "locator": "Murata cncap p.21 Table 2. Reflow, GRM 32, 3.2 x 2.5 mm. Nominal gap and land x/y (a,b,c) in um = [2000, 1100, 2300].",
+      "source_sha256": "0eef1a1ebb224ed3d0372430a29afc1632a084fdba1d229ab553b94e37fb7a1a",
+      "pads_um": [
+        [
+          -1550,
+          0,
+          1100,
+          2300
+        ],
+        [
+          1550,
+          0,
+          1100,
+          2300
+        ]
+      ],
+      "paste_um": [
+        [
+          1100,
+          2300
+        ],
+        [
+          1100,
+          2300
+        ]
+      ],
+      "mask_clearance_um": 50,
+      "scope": "Family guidance only. Centres retained. 50 um NSMD and 1:1 paste are design choices. Confirm individual MPN, effective C, ripple, mounting tolerances, coating and manufacturing separately."
+    },
+    "GRM188R71H104KA93D": {
+      "version": "GRM18-01",
+      "source": "https://www.murata.com/-/media/webrenewal/support/faqs/products/capacitor/ceramiccapacitor/cncap.ashx?la=en-us#page=21",
+      "locator": "Murata cncap p.21 Table 2. Reflow, GRM 18, 1.6 x 0.8 mm, intersection of both dimensional tolerance rows. Nominal gap and land x/y (a,b,c) in um = [800, 700, 800].",
+      "source_sha256": "0eef1a1ebb224ed3d0372430a29afc1632a084fdba1d229ab553b94e37fb7a1a",
+      "pads_um": [
+        [
+          -750,
+          0,
+          700,
+          800
+        ],
+        [
+          750,
+          0,
+          700,
+          800
+        ]
+      ],
+      "paste_um": [
+        [
+          700,
+          800
+        ],
+        [
+          700,
+          800
+        ]
+      ],
+      "mask_clearance_um": 50,
+      "scope": "Family guidance only. Centres retained. 50 um NSMD and 1:1 paste are design choices. Confirm individual MPN, effective C, ripple, mounting tolerances, coating and manufacturing separately."
+    },
+    "GRM188R71E104KA01D": {
+      "version": "GRM18-01",
+      "source": "https://www.murata.com/-/media/webrenewal/support/faqs/products/capacitor/ceramiccapacitor/cncap.ashx?la=en-us#page=21",
+      "locator": "Murata cncap p.21 Table 2. Reflow, GRM 18, 1.6 x 0.8 mm, intersection of both dimensional tolerance rows. Nominal gap and land x/y (a,b,c) in um = [800, 700, 800].",
+      "source_sha256": "0eef1a1ebb224ed3d0372430a29afc1632a084fdba1d229ab553b94e37fb7a1a",
+      "pads_um": [
+        [
+          -750,
+          0,
+          700,
+          800
+        ],
+        [
+          750,
+          0,
+          700,
+          800
+        ]
+      ],
+      "paste_um": [
+        [
+          700,
+          800
+        ],
+        [
+          700,
+          800
+        ]
+      ],
+      "mask_clearance_um": 50,
+      "scope": "Family guidance only. Centres retained. 50 um NSMD and 1:1 paste are design choices. Confirm individual MPN, effective C, ripple, mounting tolerances, coating and manufacturing separately."
+    },
+    "GRM32ER71E226KE15L": {
+      "version": "GRM32-01",
+      "source": "https://www.murata.com/-/media/webrenewal/support/faqs/products/capacitor/ceramiccapacitor/cncap.ashx?la=en-us#page=21",
+      "locator": "Murata cncap p.21 Table 2. Reflow, GRM 32, 3.2 x 2.5 mm. Nominal gap and land x/y (a,b,c) in um = [2000, 1100, 2300].",
+      "source_sha256": "0eef1a1ebb224ed3d0372430a29afc1632a084fdba1d229ab553b94e37fb7a1a",
+      "pads_um": [
+        [
+          -1550,
+          0,
+          1100,
+          2300
+        ],
+        [
+          1550,
+          0,
+          1100,
+          2300
+        ]
+      ],
+      "paste_um": [
+        [
+          1100,
+          2300
+        ],
+        [
+          1100,
+          2300
+        ]
+      ],
+      "mask_clearance_um": 50,
+      "scope": "Family guidance only. Centres retained. 50 um NSMD and 1:1 paste are design choices. Confirm individual MPN, effective C, ripple, mounting tolerances, coating and manufacturing separately."
+    }
+  }
+}

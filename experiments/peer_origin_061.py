@@ -43,7 +43,9 @@ def partition(design, pkg):
 
 def semantic_signature(source, receipt):
     """Ignore only runtime counters at known paths after verifying every file hash."""
-    src, idx = deepcopy(source), deepcopy(receipt)
+    # MCP reads the receipt separately. Its entries (including source.json)
+    # must already match byte-for-byte before comparing receipt metadata.
+    src, idx = deepcopy(source) if source is not None else {}, deepcopy(receipt)
     del idx["entries"]["source.json"]
 
     def strip(row, k):
@@ -56,7 +58,11 @@ def semantic_signature(source, receipt):
             strip(row, "elapsed_ms")
 
     sol = src.get("solution", {})
-    for current in (sol, sol.get("before_surface", {})):
+    before = sol.get("before_surface", {})
+    if source is not None and idx.get("engine") == "buck_layout":
+        need(isinstance(before, list), "missing original signal copper")
+        before = {}  # Raw route arrays stay in the signature without profiling exclusions.
+    for current in (sol, before):
         strip(current, "search_us")
         for row in current.get("reports", []):
             strip(row, "search_us")
@@ -493,7 +499,7 @@ def reply_register(reply, index, query):
     # Cold acceptance always asks for detail. A compact project may be
     # inspected independently but cannot substitute for that response.
     gaps = index["evidence_gaps"]
-    if electrical_model(index) not in ("usb_uart", "precision") or query.get("detail", False) is not False:
+    if electrical_model(index) not in ("usb_uart", "precision", "buck_layout") or query.get("detail", False) is not False:
         return reply["evidence_gaps"] == gaps and reply.get("receipt") == index
     import re
 
@@ -529,6 +535,12 @@ def inspect(pkg, query, *, mutate, root=Path(".")):
     common = query["common"]
     model = electrical_model(index)
     adc = source["electrical"]["converter"]["mpn"] if model == "precision" else source.get("adc_mpn")
+    if model == "buck_layout":
+        size = [mm * 1000 for mm in spec["size_mm"]]
+        layers = brief["layers"]
+    else:
+        size = spec["size_um"]
+        layers = brief["layers"] if model == "usb_uart" else spec["layers"]
     need(
         reply["written"] is True
         and reply["board"] == design["key"]
@@ -559,8 +571,8 @@ def inspect(pkg, query, *, mutate, root=Path(".")):
         )
         and index["engine"] == spec["op"] == reply["engine"]
         and (spec["op"] == "usb_uart" or all(index["design_spec"][k] == v for k, v in spec.items()))
-        and (brief["layers"] if spec["op"] == "usb_uart" else spec["layers"]) == brief["layers"] == len(board["copper"])
-        and spec["size_um"] == board["size"] == [n * 1000 for n in brief["size_mm"]]
+        and layers == brief["layers"] == len(board["copper"])
+        and size == board["size"] == [n * 1000 for n in brief["size_mm"]]
         and board["min_finished_um"] >= common["min_finished_via_mm"] * 1000
         and all(
             board[k] >= n * 1000
@@ -631,10 +643,14 @@ def inspect(pkg, query, *, mutate, root=Path(".")):
     pages = {p.name: p.read_bytes() for p in pkg.glob("page-*.svg")}
     mapping = read(pkg / "schematic.json")
     extra = {}
+    origin_controls = []
     if spec["op"] == "usb_uart":
         extra["usb"] = usb_origin(root, index, source, design, review, mapping, query)
     elif model == "precision":
         extra["precision"] = precision_origin(root, index, source, design, review, mapping, query)
+    elif model == "buck_layout":
+        from buck_origin import origin
+        extra["buck"], origin_controls = origin(root, index, source, design, review, mapping, query, mutate=mutate)
     need(
         len(pages) == len(mapping["pages"]) == reply["pages"]
         and len(pins) == reply["terminals"],
@@ -651,7 +667,7 @@ def inspect(pkg, query, *, mutate, root=Path(".")):
     )
     rejected = []
     if mutate:
-        rejected = altered_svg(pages, mapping, pins, bom, set(pins))
+        rejected = altered_svg(pages, mapping, pins, bom, set(pins)) + origin_controls
         if model == "precision":
             for tag, doc, state, plan in (
                 ("precision_input", index, source, query | {"recover": True}),

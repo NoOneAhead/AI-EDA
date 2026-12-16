@@ -343,7 +343,7 @@ class PeerEvidence(unittest.TestCase):
         import peer_061 as peer
         from cold_052 import request
 
-        for gen, peers in ((61, (1,)), (62, (1, 6)), (63, (1, 6, 5, 3))):
+        for gen, peers in ((61, (1,)), (62, (1, 6)), (63, (1, 6, 5, 3)), (64, (1, 6, 5, 3, 4))):
             root = Path("project" + str(gen))
             paths = {n: root / "peers" / str(n) for n in peers}
             expected = {root: request(2, read(peer.PUBLIC))}
@@ -562,6 +562,47 @@ class PeerEvidence(unittest.TestCase):
             self.assertEqual(inventory(package), entries)
             (package / "cam/stale.gbr").write_bytes(b"extra artwork")
             self.assertNotEqual(inventory(package), entries)
+
+    def test_reopen_binds_copper_when_board_key_does_not_change(self):
+        from peer_061 import check_reopen
+
+        with TemporaryDirectory() as directory:
+            base = Path(directory)
+            pkg = base / "package"
+            exe = base / "dummy"
+            exe.write_bytes(b"offline test")
+            design = dict(key="board", board={"parts": []}, routes=[{"net": "n"}],
+                          fixture={}, contacts=[], open=[])
+            save(pkg / "design.json", design)
+            report = dict(receipt="receipt", manifest="manifest", revision="rev")
+            reply = dict(board=design["key"], candidate=design, holds=["upstream"],
+                         ok=False, artifact={"status": "blocked"},
+                         measured=False, production=False, qualified=False)
+
+            def replay(version, program=None):
+                return check_reopen(base, pkg, design, report, sha(exe), program, version)
+
+            with patch("peer_061.run", return_value=reply):
+                evidence = replay(64, exe)
+            self.assertEqual(replay(64), evidence)
+            for key in ("routes", "contacts", "fixture"):
+                stale = deepcopy(reply)
+                stale["candidate"][key] = [{"other": "path"}]
+                with self.subTest(key), patch("peer_061.run", return_value=stale):
+                    with self.assertRaisesRegex(ValueError, "stale recheck copper"):
+                        replay(64, exe)
+                self.assertEqual(replay(64), evidence)
+            for key in evidence["binding"]:
+                changed = deepcopy(evidence)
+                changed["binding"][key] = "0" * 64
+                save(base / "recheck.json", changed)
+                with self.subTest(key), self.assertRaisesRegex(ValueError, "stale recheck copper"):
+                    replay(64)
+            del evidence["binding"]
+            save(base / "recheck.json", evidence)
+            self.assertEqual(replay(63), evidence)
+            with self.assertRaisesRegex(ValueError, "stale recheck copper"):
+                replay(64)
 
     def test_reopening_held_design_cannot_clear_power_failure(self):
         from peer_controls_061 import reopen_plan

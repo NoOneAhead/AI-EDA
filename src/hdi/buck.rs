@@ -4,6 +4,47 @@ use super::*;
 use crate::physics::copper;
 mod layout;
 mod ripple;
+pub(in crate::hdi) mod standard;
+/// Single and dual DC output portfolios share the CAM and editable-project path.
+/// The final copper can be reviewed without implying an electrical release.
+pub(in crate::hdi) fn project(plan: &Value, common: &Value) -> V {
+    let start = std::time::Instant::now();
+    let spec = &plan["spec"];
+    let secs: u64 = parse(&common["budget"]["time_s"])?;
+    let mut d = standard::solve(spec)?;
+    let trials = d["trials"].clone();
+    let mut result = json!({"engine":"buck_layout","spec":spec,"ok":false,
+        "status":d["status"],"earlier_attempts":trials,"holds":d["holds"],
+        "evidence_gaps":["post_layout_regulation","converter_losses_and_temperature","external_loads_and_assembly"]});
+    if d["geometry_ok"] == true {
+        // DFT already ran in the candidate search. A second pass may only
+        // verify the chosen copper. Never substitute an alternate path.
+        let review = fabrication::run(
+            &json!({"op":"fabrication_review","design":d,
+            "repair":false,"detail":true}),
+            None,
+        )?;
+        let candidate = &review["candidate"];
+        require(
+            candidate["key"] == d["key"]
+                && candidate["board"] == d["solution"]["board"]
+                && candidate["routes"] == d["solution"]["routes"]
+                && candidate["nets"] == d["required_access"]
+                && candidate["contacts"] == d["solution"]["dft"]["contacts"],
+            "final DC access does not match routed solution",
+        )?;
+        result["holds"] = review["holds"].clone();
+        result["access"] = review["access"].clone();
+        result["power"] = review["power"].clone();
+        result["key"] = review["board"].clone();
+        result["review"] = review;
+    }
+    if start.elapsed().as_secs() >= secs {
+        result["status"] = json!("time_budget");
+    }
+    result["design"] = d.take();
+    Ok(result)
+}
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -185,6 +226,45 @@ pub(super) fn electrical(
     electrical_with_book("buck", vin_v, ambient_c, max_rise_k, accuracy, outputs)
 }
 
+impl Book {
+    fn common(&self) -> impl Iterator<Item = &String> {
+        [
+            &self.regulator,
+            &self.input_bulk,
+            &self.input_hf,
+            &self.boot,
+            &self.output_bulk,
+            &self.headers.power,
+        ]
+        .into_iter()
+        .chain(self.resistors.iter())
+    }
+}
+
+fn manifest(directory: &str) -> Res<(Book, Value, String)> {
+    let root = crate::catalog::root()?.join(directory);
+    let raw =
+        fs::read_to_string(root.join("parts.json")).map_err(|e| format!("E_BUCK_BOOK {e}"))?;
+    let digest = hash(&raw);
+    require(
+        digest
+            == fs::read_to_string(root.join("parts.sha256"))
+                .unwrap_or_default()
+                .trim(),
+        "buck digest",
+    )?;
+    let book: Value = serde_json::from_str(&raw).map_err(|e| format!("E_BUCK_BOOK {e}"))?;
+    let b: Book = parse(&book)?;
+    require(
+        b.schema == "BuckParts/1"
+            && b.input_qty == 2
+            && b.output_qty == 2
+            && !b.resistors.is_empty(),
+        "buck book format",
+    )?;
+    Ok((b, book, digest))
+}
+
 pub(super) fn electrical_with_book(
     directory: &str,
     vin_v: [f64; 2],
@@ -207,26 +287,7 @@ pub(super) fn electrical_with_book(
         "buck electrical envelope",
     )?;
 
-    let root = crate::catalog::root()?.join(directory);
-    let raw =
-        fs::read_to_string(root.join("parts.json")).map_err(|e| format!("E_BUCK_BOOK {e}"))?;
-    let digest = hash(&raw);
-    require(
-        digest
-            == fs::read_to_string(root.join("parts.sha256"))
-                .unwrap_or_default()
-                .trim(),
-        "buck digest",
-    )?;
-    let book: Value = serde_json::from_str(&raw).map_err(|e| format!("E_BUCK_BOOK {e}"))?;
-    let b: Book = parse(&book)?;
-    require(
-        b.schema == "BuckParts/1"
-            && b.input_qty == 2
-            && b.output_qty == 2
-            && !b.resistors.is_empty(),
-        "buck book format",
-    )?;
+    let (b, book, digest) = manifest(directory)?;
     let mut parts = Parts::new();
     let mut hashes = Map::new();
     let refs = outputs
@@ -238,18 +299,7 @@ pub(super) fn electrical_with_book(
                 .ok_or("E_BUCK_MODEL unsupported output voltage")
         })
         .collect::<Result<Vec<_>, _>>()?;
-    for n in [
-        &b.regulator,
-        &b.input_bulk,
-        &b.input_hf,
-        &b.boot,
-        &b.output_bulk,
-        &b.headers.power,
-    ]
-    .into_iter()
-    .chain(b.resistors.iter())
-    .chain(refs.iter().map(|r| &r.inductor))
-    {
+    for n in b.common().chain(refs.iter().map(|r| &r.inductor)) {
         if !parts.contains_key(n) {
             let device = crate::catalog::load(n, false)?;
             require(device.raw["mpn"] == *n, "buck MPN")?;

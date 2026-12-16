@@ -48,6 +48,9 @@ def decode_legend(d, p, raw, record):
             )
             if header:
                 post = pin.get("post_um")
+                if p.get("leads", {}).get(tuple(pin["at"])) == name:
+                    check("post_um" not in pin, "E_LEGEND_EXTRA", name)
+                    post = pin["at"]
                 check(post == list(p["headers"][ref][name]), "E_LEGEND_POST", name)
                 headers[ref][name] = dict(pad=pin["at"], post=post, net=net)
             else:
@@ -82,6 +85,25 @@ def assembly(d, p, folder):
     raw = (folder / "assembly.svg").read_bytes()
     idx = document(folder / "assembly.json")
     test = decode_legend(d, p, raw, idx)
+    if p.get("leads"):
+        from mcu_header_fit_053 import screen
+
+        # Only the verified TSW family currently supplies lead-bearing records.
+        groups = {}
+        for ref, sites in p["headers"].items():
+            if not set(sites).intersection(p["leads"].values()):
+                continue
+            part = next(t for t in d["board"]["parts"] if t["id"] == ref)
+            check(part["package"]["kind"].startswith("TSW")
+                  and all(p["leads"].get(at) == name for name, at in sites.items()),
+                  "E_SCOPE_HEADER_FIT", ref)
+            bore, = {v["pth_um"][1] for v in part["package"]["lands"].values()}
+            groups[ref] = screen(sites, bore, 76, 50, 640)
+            check(groups[ref]["nominal_shift_um"] is not None, "E_LEAD_FIT", ref)
+        test["lead_fit"] = dict(
+            headers=groups, guaranteed=False,
+            scope="640 um reference square at exact pitch, rigid translation. Independent axis +/-50 and finished bore -76 um are sensitivity only. SMT before separate lead assembly.",
+        )
     return grade(
         failures=p["conflicts"],
         **test,
@@ -91,7 +113,7 @@ def assembly(d, p, folder):
     )
 
 
-def cam(d, files, src, root):
+def cam(d, files, src, root, geom=None):
     b = d["board"]
     lib = rb.reference(Path(root) / "library/hdi/parts23.json")
     # Recompute the two tightened shop minima from the signed stock,
@@ -107,16 +129,19 @@ def cam(d, files, src, root):
                 mask_bridge=max(policy["mask_bridge"], supplier["dam_min_um"]),
             ),
         )
-    spec = rb.stack(files, b, lib)
-    holes, drill = rb.holes(files, spec, b)
-    check(
-        all(
-            set(row) == {"file", "hole", "operation", "annulus_um", "depth_um"}
-            for row in spec["drill_table"]
-        )
-        and not spec.get("mechanical_finish"),
-        "E_FINISH",
-    )
+    leads = {pt: (name, geom["holes"][pt][0])
+             for pt, name in (geom or {}).get("leads", {}).items()}
+    spec = rb.stack(files, b, lib, leads=leads)
+    holes, drill = rb.holes(files, spec, b, leads=leads)
+    fields = {"file", "hole", "operation", "annulus_um", "depth_um"}
+    if leads:
+        fields.add("finish")
+        drill["open_component_holes"] = len(leads)
+    else:
+        check(not spec.get("mechanical_finish"), "E_FINISH")
+    for row in spec["drill_table"]:
+        extra = {"component_terminal", "assembly"} if tuple(row["hole"]["at"]) in leads else set()
+        check(set(row) == fields | extra, "E_FINISH")
     check(len(holes) == len(spec["drill_table"]), "E_DRILL_COUNT")
     return spec, drill
 
@@ -156,13 +181,32 @@ def controls(
         mutation(name, why, lambda: fn(altered), bad)
 
     def fabrication(item):
-        return cam(d, item, src, root)
+        return cam(d, item, src, root, g)
 
     def inventory(item):
         return rb.inventory(item, d["board"], d["schematic"])
 
     def mask(item):
         return window.mask_data(d, item, p)
+
+    if g.get("leads"):
+        cfg = deepcopy(spec)
+        lead = next(row for row in cfg["drill_table"] if "component_terminal" in row)
+        lead["finish"] = "tented_both_sides"
+        file_case("closed_lead", "process.json", rb.encode(cfg), "E_LEAD_FINISH", fabrication)
+        lead["finish"] = "plated_open"
+        lead["component_terminal"] += ".ABSENT"
+        file_case("lead_owner", "process.json", rb.encode(cfg), "E_LEAD_OWNER",
+                  lambda item: geo.topology(d, item, root))
+        if len(g["leads"]) < len(g["holes"]):
+            cfg = deepcopy(spec)
+            via = next(row for row in cfg["drill_table"] if "component_terminal" not in row)
+            via["finish"] = "plated_open"
+            file_case("bare_via", "process.json", rb.encode(cfg), "E_VIA_FINISH", fabrication)
+        x, y = next(iter(g["leads"]))
+        key = f"Mask{len(d['board']['copper'])}.gbr"
+        cmd = f"X{x*1000}Y{y*1000}D03*".encode()
+        file_case("missing_exit", key, files[key].replace(cmd, b"", 1), "E_MASK", mask)
 
     cfg = deepcopy(spec)
     cfg["mechanical"] = "untented"
@@ -266,6 +310,9 @@ def controls(
         ]:
             trial = deepcopy(idx)
             (pin, *_) = next(x["pins"] for x in trial["parts"] if x["header"])
+            if key == "post_um" and key not in pin:
+                pin[key] = list(pin["at"])
+                code = "E_LEGEND_EXTRA"
             pin[key][0] += 10
             mutation(label, code, lambda: decode_legend(d, p, raw, trial), bad)
         trial = deepcopy(idx)
@@ -318,7 +365,7 @@ def inspect(d, files, src, identity, folder, mutate, root, require_pressure=Fals
     )
     checks.update({k: grade(gaps=["CAM_NOT_VALIDATED"]) for k in ["M09", "M10", "M11"]})
     try:
-        spec, drill = cam(d, files, src, root)
+        spec, drill = cam(d, files, src, root, ge)
         p = window.package_data(d, ge, root, src)
         masks, paste, limits = window.mask_data(d, files, p)
         metrics = window.measure(d, p, ge, masks)
@@ -365,6 +412,10 @@ def inspect(d, files, src, identity, folder, mutate, root, require_pressure=Fals
         report = window.margins(
             d, src, dict(**metrics, **limits), facts, masks, paste, root
         )
+        if ge.get("leads"):
+            report["lead_annulus"] = dict(count=len(ge["leads"]),
+                margin_um=src["header_design"]["annulus"]["margin_um"],
+                fit_verified=False)
         if p.get("drawings") and src.get("laminate", {}).get("vendor") == "APTPCB":
             report["book_lands"] = dict(
                 binding=src["book_lands"],

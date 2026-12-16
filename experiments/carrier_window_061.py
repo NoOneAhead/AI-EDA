@@ -1,10 +1,10 @@
-"""Physical screens for sealed, top-only ML23 SMD carriers (all distances um)."""
+"""Top-side ML23 assembly, SMD and declared round leads (all distances um)."""
 
 from collections import Counter
 from copy import deepcopy
 from decimal import Decimal
 from itertools import combinations
-from math import dist, hypot, ulp, isclose
+from math import dist, hypot, ulp, isclose, radians, tan
 from pathlib import Path
 
 import shapely as sh
@@ -181,11 +181,93 @@ def records_for(required, root, source):
     return records
 
 
+def power_records(required, root, source):
+    """Project verified component drawings into the shared carrier representation."""
+    from buck_erc import cards, lands
+    from process_window_052 import project_drill
+
+    pool = cards(root)
+    electrical = source["electrical"]
+    check(electrical["book_sha256"] == pool["book_sha256"]
+          and required <= pool["devices"].keys(), "E_BOOK_BIND")
+    choice = source.get("book_lands")
+    check(choice, "E_LAND_BIND")
+    check(set(choice) == {"versions", "sha256"}
+          and choice["sha256"] == pool["land_sha256"], "E_LAND_INDEX")
+    versions = choice["versions"]
+    check(set(versions) == required.intersection(pool["pads"]), "E_LAND_SELECTION")
+    records = {}
+    for mpn in sorted(required):
+        part = pool["devices"][mpn]
+        rev = lands(mpn, pool)
+        check(versions.get(mpn) == rev["version"], "E_LAND_VERSION")
+        sig = pool["hashes"][mpn]
+        tag = (f"catalog:{mpn} SHA256 {sig}" if rev["pth"] else
+               f"power/devices/{mpn}.json sha256={sig}")
+        records[mpn] = dict(
+            source=tag, package=part["package"], origin="center", body_um=rev["body"],
+            height_um=rev["height"], body_basis="envelope", height_basis="envelope",
+            pins=[str(p["number"]) for p in part["pins"]],
+            functions=[p["name"] for p in part["pins"]],
+            roles=[p["role"] for p in part["pins"]],
+            pads_um=rev["sites"], paste_um=rev["paste"], pth_um=rev["pth"],
+            mask_clearance_um=rev["mask"], land_revision=rev["version"],
+            route_keepout_um=part.get("route_keepout_um"),
+        )
+    name = pool["book"]["headers"]["power"]
+    header, card = source["header_design"], records[name]
+    bore = card["pth_um"]
+    nominal = [*bore[:2], card["pads_um"][0][2]]
+    annulus = header["annulus"]
+    check(header["mpn"] == name and header["pth_um"] == bore
+          and header["positive"] == [1, 3] and header["return"] == [2, 4]
+          and header["fit_verified"] is False and annulus["edge_loss_um"] == 15
+          and project_drill({"through_um": nominal}, {"drill_design": annulus}) == nominal,
+          "E_HEADER_DRILL")
+    return records, pool
+
+
+def supply_terminals(bom, pins, pool, ground):
+    """Follow each verified SW pin through its output inductor to the feedback tap."""
+    parts, book = pool["devices"], pool["book"]
+    controls, inductors, resistors, ports = [], [], [], []
+    for ref, mpn in bom.items():
+        dev = parts[mpn]
+        nets = [pins[f"{ref}.{p['number']}"] for p in dev["pins"]]
+        if mpn == book["regulator"]:
+            controls.append(dict(zip((t["name"] for t in dev["pins"]), nets)))
+        elif mpn == book["headers"]["power"]:
+            check(nets == [nets[0], ground, nets[0], ground], "E_RAIL_POLARITY", ref)
+            ports.append(nets[0])
+        elif "l_h" in dev["parameters"]:
+            inductors.append(nets)
+        elif "r_ohm" in dev["parameters"]:
+            resistors.append(set(nets))
+    check(controls and len(controls) == len(inductors), "E_RAIL_COUNT")
+    vin, outputs = controls[0]["VIN"], []
+    for c in controls:
+        paths = [a for a in inductors if c["SW"] in a]
+        check(len(paths) == 1 and len(set(paths[0])) == 2 and c["GND"] == ground
+              and c["VIN"] == vin, "E_RAIL_INDUCTOR")
+        out, = set(paths[0]) - {c["SW"]}
+        check({out, c["FB"]} in resistors and {ground, c["FB"]} in resistors,
+              "E_RAIL_FEEDBACK")
+        outputs.append(out)
+    targets = {vin, ground, *outputs}
+    check(len(targets) == len(outputs) + 2 and Counter(ports) == Counter([vin, *outputs])
+          and not any({c["SW"], c["FB"]} & targets for c in controls), "E_RAIL_TERMINALS")
+    return targets
+
+
 def package_data(d, geometry, root=".", source=None):
     partlist = d["board"]["parts"]
     legacy = rb.reference(Path(root) / "library/hdi/parts23.json")
     required = set(d["schematic"]["bom"].values())
-    records = records_for(required, root, source or {})
+    power = None
+    if (source or {}).get("mode") == "standalone_buck":
+        records, power = power_records(required, root, source)
+    else:
+        records = records_for(required, root, source or {})
     check(
         required <= records.keys(),
         "E_SCOPE_UNKNOWN_PARTS",
@@ -239,6 +321,9 @@ def package_data(d, geometry, root=".", source=None):
                 mpn=mpn, revision=selected, pin_count=len(card["pins"])
             )
         need_header = card["package"] == "TSM-SV"
+        lead = card.get("pth_um")
+        if lead:
+            tsm[ref] = {}
         if need_header:
             pitch = card["parameters"]["pitch_um"]
             check(
@@ -301,6 +386,16 @@ def package_data(d, geometry, root=".", source=None):
                 )
                 windows = [rb.pose(positions[ref], *xy, *expected)]
             m = delta // 2
+            if lead:
+                check(geometry.get("leads", {}).get(at) == key
+                      and w == h and not land["rect"] and land["pth_um"] == lead
+                      and land["paste"] == [0, 0] and land["paste_offsets"] == [],
+                      "E_LEAD_LAND", key)
+                pads[key] = layer, at, w, h, m, [], net
+                tsm[ref][key] = at
+                masks[key] = flash(at, w + 2 * m)
+                stencil[key] = []
+                continue
             special = card.get("composite", {}).get(pin, {})
             if special:
                 check(not special.get("extra_copper_um"), "E_SCOPE_EXTRA")
@@ -335,7 +430,17 @@ def package_data(d, geometry, root=".", source=None):
                     key,
                 )
                 tsm[ref][key] = rb.pose(positions[ref], x, 0)[0]
+    if power:
+        from buck_erc import circuit
+        pins = circuit(d, source["electrical"], power)
+        rails.update(supply_terminals(d["schematic"]["bom"], pins, power, d["board"]["ground"]))
+        for item in partlist:
+            space = records[item["mpn"]].get("route_keepout_um")
+            if space:
+                check(d["board"]["rules"].get("routing_keepout", {}).get(item["id"]) == space,
+                      "E_KEEP_OUT_DECLARATION", item["id"])
     return dict(
+        leads=geometry.get("leads", {}),
         pads=pads,
         masks=masks,
         stencil=stencil,
@@ -394,7 +499,7 @@ def mask_data(d, files, p):
         openings = {
             k: (m, p["pads"][k][-1])
             for k, m in p["masks"].items()
-            if p["pads"][k][0] == i
+            if p["pads"][k][0] == i or k in p.get("leads", {}).values()
         }
         prints = [
             cmd for k, v in p["stencil"].items() for cmd in v if p["pads"][k][0] == i
@@ -589,6 +694,8 @@ def measure(d, p, geo, masks):
         for label, (opening, net) in masks.get(i, {}).items():
             shape, r = rb.core(opening)
             for at, (via, _) in holes.items():
+                if at in geo.get("leads", {}):
+                    continue
                 tent.append(shape.distance(sh.Point(at)) - r - via["tool"] / 2)
             for m in tree.query(shape, predicate="dwithin", distance=bound + r + 2000):
                 if items[m][1] != net:
@@ -755,6 +862,9 @@ def fixtures(d, geo, p, masks, paste, spec):
     )
     tip = q["position_um"] + q["tip_um"] / 2
     radius = q["keepout_radius_um"] + q["position_um"]
+    if geo.get("leads"):
+        from fixture_window_052 import WINDOW
+        tail = WINDOW["max_tail_um"] * tan(radians(WINDOW["max_sway_deg"]))
     results = {}
     for net, c in f.items():
         a, i = c["at"], c["layer"]
@@ -835,6 +945,11 @@ def fixtures(d, geo, p, masks, paste, spec):
                 gaps["tool/" + str(j)] = (
                     dist(a, at) - (h["tool"] + tool_plus) / 2 - hole_shift - radius
                 )
+                lead = geo.get("leads", {}).get(at)
+                if lead and i != p["pads"][lead][0] and label == "sensitivity":
+                    gaps["tail/" + lead] = (
+                        dist(a, at) - (h["finished"] + 76) / 2 - hole_shift - radius - tail
+                    )
             for j, item in enumerate(paste[i]):
                 gaps["paste/" + str(j)] = rb.geometry(item).distance(point) - tip - 10
             for j, (layer, center, size, *_) in enumerate(
@@ -1141,6 +1256,10 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
         pt = sh.Point(at)
         for key, cmd in p["masks"].items():
             axis, r = rb.core(cmd)
+            if geo.get("leads", {}).get(at) == key:
+                check(cmd[1] == "round" and cmd[4] == at and r >= v["land"] / 2
+                      and p["pads"][key][-1] == net, "E_LEAD_MASK", key)
+                continue
             if fixed.get(at) == key:
                 check(
                     v["vip"]

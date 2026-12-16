@@ -3,6 +3,7 @@ use super::*;
 use assembly::{Assembly, Assignment, Book, number, text};
 mod balance;
 mod bind;
+pub(in crate::hdi) use bind::adapt as catalog_part;
 mod claims;
 mod clearance;
 pub(in crate::hdi) mod compose;

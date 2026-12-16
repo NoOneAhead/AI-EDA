@@ -38,6 +38,7 @@ pub(super) fn load(b: &Board, list: &[String]) -> Res<Symbols> {
     for name in list {
         let schema = match name.as_str() {
             "analog" => "AnalogParts/1",
+            "buck" => "BuckParts/1",
             "precision" => "PrecisionParts/1",
             "bga" => "BgaParts/1",
             "can485" => "Can485Parts/1",
@@ -51,7 +52,11 @@ pub(super) fn load(b: &Board, list: &[String]) -> Res<Symbols> {
             _ => return Err("E_SHEET unknown component book".into()),
         };
         require(seen.insert(name), "repeated component book")?;
-        let book = Book::read(name, schema)?;
+        let book = if name == "buck" {
+            crate::hdi::buck::standard::symbols(b)?
+        } else {
+            Book::read(name, schema)?
+        };
         for part in &b.d.parts {
             let Some(data) = book.parts.get(&part.mpn) else {
                 continue;

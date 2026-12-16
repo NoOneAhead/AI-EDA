@@ -3,6 +3,7 @@
 use super::*;
 mod converter;
 mod pickup;
+pub(in crate::hdi) use pickup::connect as local_connection;
 mod project;
 pub(super) use project::project;
 mod recovery;

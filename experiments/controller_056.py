@@ -16,7 +16,7 @@ import supply_copper_056
 HERE = Path(__file__).resolve().parent
 
 
-def generate(pkg, root, engine, execute=None, *, generation=56):
+def generate(pkg, root, engine, execute=None, *, generation=56, parallel=False):
     doc = read(pkg / "source.json")
     receipt = read(pkg / "receipt.json")
     need(
@@ -145,7 +145,41 @@ def generate(pkg, root, engine, execute=None, *, generation=56):
         extra.update(clock_subject=boundary, probe=probes)
     else:
         raise ValueError("unknown diagnostics generation")
-    change = review(pkg, folder / "supply", engine, execute)
+    # The alternate supply, resolution study, heat meshes, flux and
+    # surface maps read the package and own disjoint output folders.
+    # Defer publishing resolution evidence to preserve the serial order.
+    from audit_batch import ordered
+    from functools import partial
+
+    pending = {}
+
+    def resolution():
+        from controller_059 import extend
+
+        return extend(root, engine, execute, pending.__setitem__)
+
+    def meshes():
+        # The flux study reads every corresponding fine-grid pilot result.
+        fine = refined_056.review(pkg, folder / "fine", engine, execute)
+        if generation < 57:
+            return fine, None
+        from flux_057 import review as review_flux
+
+        return fine, review_flux(pkg, folder / "flux", engine, execute)
+
+    jobs = {"supply": partial(review, pkg, folder / "supply", engine, execute)}
+    if generation >= 59:
+        jobs["resolution"] = resolution
+    jobs["mesh"] = meshes
+    jobs["surface"] = partial(surface_056.review, pkg, folder / "sample", engine, execute)
+    values = None
+    if parallel and execute is not None:
+        values = dict(zip(jobs, ordered(list(jobs.values()), parallel=True), strict=True))
+
+    def take(key):
+        return jobs[key]() if values is None else values.pop(key)
+
+    change = take("supply")
     if generation >= 57:
         from mcu_limiter_057 import study
 
@@ -201,12 +235,9 @@ def generate(pkg, root, engine, execute=None, *, generation=56):
             adopted=change["adopted"],
         )
     bind("alternate", change)
-    detail = refined_056.review(pkg, folder / "fine", engine, execute)
+    detail, flux = take("mesh")
     bind("mesh", detail)
     if generation >= 57:
-        from flux_057 import review as review_flux
-
-        flux = review_flux(pkg, folder / "flux", engine, execute)
         need(
             flux["revision"] == receipt["revision"]
             and flux["board"] == doc["key"]
@@ -232,16 +263,16 @@ def generate(pkg, root, engine, execute=None, *, generation=56):
                 for v in flux["data"]
             ],
         )
-    parts = surface_056.review(pkg, folder / "sample", engine, execute)
+    parts = take("surface")
     bind("temperature", parts)
     if generation >= 59:
-        from controller_059 import extend
-
-        extra.update(extend(root, engine, execute, bind))
+        extra.update(take("resolution"))
+        for label, item in pending.items():
+            bind(label, item)
     if generation >= 60:
         from controller_060 import review_control
 
-        extra.update(review_control(root, engine, execute, bind))
+        extra.update(review_control(root, engine, execute, bind, parallel=parallel))
     need(
         all(
             v["revision"] == receipt["revision"]

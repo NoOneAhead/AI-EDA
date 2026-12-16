@@ -1,8 +1,16 @@
-# AI-EDA 0.63.0
+# AI-EDA 0.64.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.63.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.64.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.64 · 双路降压与供电端口
+
+`hardware_project` 可从中文需求生成四层双路降压板。两路稳压各自校验电感后输出、反馈和自举，按同一版实际铜图复核装配与测试端口。
+
+公开题正式 L3 从 4/10 增至 5/10，L1、L2 各 6/10，4 题未分级。第 5 题 USB 仍缺混合孔薄板的叠层证据。第 4 题的纹波、热边界与全工况效率仍待验证。L4 和原合同均为 0/10。L3 只代表设计和制造数据通过离线复核。
+
+[生成双路降压板](docs/project-064.md) · [独立核对和调用成本](docs/validation-064.md) · [图纸与制造数据](output/v0.64.0/project64/peers/4/cold/initial/package)
 
 ## 0.63 · 精密采集与 USB 差分接口
 

@@ -1,0 +1,196 @@
+"""Audit the routing edits. Fields and fabrication gap checks are separate."""
+
+from copy import deepcopy
+from math import dist
+from itertools import pairwise
+import re
+
+from interface_erc_062 import dft_edits, replay_bridges
+from peer_origin_061 import digest
+from usb_parts_032 import require
+from usb_review_046 import pin_xy
+
+
+def length(lines):
+    return sum(round(dist(a, b)) for a, b, _ in lines)
+
+
+def leaves(s, vin, pins, rules):
+    edits = s.get("bypass_edits", [])
+    if not edits:
+        require(
+            not any(k in s for k in ("before_bypass_vin", "before_bypass_sha256")), "missing bypass edits"
+        )
+        return
+    previous = deepcopy(s["before_bypass_vin"])
+    allowed = {(a, b) for a, b, *_ in rules}
+    for edit in edits:
+        a, b = edit["source"], edit["target"]
+        path, old = edit["path"], edit["removed"]
+        require(
+            (a, b) in allowed
+            and len(old) >= 2
+            and len(path) >= 2
+            and edit["tried"] > 0
+            and list(pins[a]) == path[0] + [1] == old[0] + [1]
+            and list(pins[b]) == path[-1] + [1],
+            "bypass endpoint",
+        )
+        allowed.remove((a, b))
+        for x, y in pairwise(old):
+            hits = [t for t in previous["lines"] if t[2] == 1 and x in t[:2]]
+            require(len(hits) == 1 and x != y and y in hits[0][:2], "shared or foreign bypass leaf")
+            previous["lines"].remove(hits[0])
+        exits = [v for v in previous["vias"] if v["at"] == old[-1]]
+        require(
+            len(exits) == 1
+            and not any(old[-1] in t[:2] for t in previous["lines"])
+            and (exits[0]["first"], exits[0]["last"]) == (1, 4),
+            "shared or absent bypass via",
+        )
+        previous["vias"].remove(exits[0])
+        lines = [[x, y, 1] for x, y in pairwise(path)]
+        require(edit["length_um"] == length(lines), "bypass stroke length")
+        previous["lines"].extend(lines)
+    require(previous == vin, "bypass changed unrelated copper")
+
+
+def seams(s, rows, widths):
+    log = s["surface"]
+    original = {r["net"]: r for r in s["before_surface"]}
+    touched = {x["net"] for x in log["edits"]}
+    require(
+        len(original) == len(s["before_surface"])
+        and set(original) == touched
+        and touched <= set(rows) - set(widths)
+        and 0 <= log["tried"] <= 1024,
+        "protected seam edit",
+    )
+    for n, r in original.items():
+        edits = [e for e in log["edits"] if e["net"] == n]
+        post = rows[n]
+        require(
+            all(t["before"] > t["after"] >= 0 for t in edits)
+            and all(a["after"] == b["before"] for a, b in pairwise(edits))
+            and length(post["lines"]) - length(r["lines"]) == sum(t["delta_um"] for t in edits)
+            and r["probe"] is post["probe"] is None
+            and not r.get("width_um"),
+            "seam delta",
+        )
+        if edits[0]["kind"] == "planar":
+            require(
+                len(edits) == 1
+                and edits[0]["removed_vias"] == len(r["vias"]) > 0
+                and edits[0]["delta_um"] < 0
+                and not edits[0]["after"]
+                and not post["vias"]
+                and all(layer == 1 for _, _, layer in post["lines"]),
+                "planar replacement",
+            )
+        else:
+            require(
+                all(re.fullmatch(r"(?:Hole|Trace)\(\d+\)", t["kind"]) for t in edits)
+                and [dict(v, at=None) for v in r["vias"]] == [dict(v, at=None) for v in post["vias"]],
+                "signal via or edit type",
+            )
+    require(log["after_sha256"] == digest(list(rows.values())), "post-seam copper")
+    rows.update(original)
+    require(log["before_sha256"] == digest(list(rows.values())), "pre-seam copper")
+
+
+def replay(s, d):
+    b = d["board"]
+    placed = s["placement"]["board"]
+    dft = s["dft"]
+    rows = {r["net"]: deepcopy(r) for r in s["routes"]}
+    require(
+        placed == dict(b, probes=[])
+        and not placed["locked"]
+        and len(rows) == len(s["routes"])
+        and set(rows) == set(d["schematic"]["nets"])
+        and dft["key"] == d["key"]
+        and dft["nets"] == d["required_access"]
+        and sorted(a["net"] for a in dft["added"]) == sorted(b["probes"]),
+        "DFT inventory",
+    )
+    for a in dft["added"]:
+        row = rows[a["net"]]
+        row["probe"] = None
+        if a["from"] != a["at"]:
+            row["lines"].pop()
+    routes = list(rows.values())
+    dft_edits(dict(solution=dict(routes=routes)), dict(added=dft["added"], routes=s["routes"]))
+    log = s["ground_bridge"]
+    g = b["ground"]
+    require(log["after_sha256"] == digest(routes), "DFT changed bridge history")
+    bridge = None
+    if log["changed"] is True:
+        width = log["width_um"]
+        require(
+            log["board"] == dft["base_key"]
+            and log["net"] == g
+            and log["layer"] == 4
+            and b["rules"]["width_um"][g] <= width <= b["rules"]["power"]["spread_max_um"] <= 1600
+            and width % 2 == 0,
+            "bridge authority",
+        )
+        n = sum(len(v["points"]) - 1 for v in log["bridges"])
+        before = deepcopy(rows[g])
+        require(0 < n <= len(before["lines"]), "bridge count")
+        del before["lines"][-n:]
+        before.pop("width_um", None)
+        rows[g] = before
+        bridge = replay_bridges(list(rows.values()), routes, log)
+    else:
+        require(log["changed"] is False and not log.get("bridges"), "unrecorded bridge")
+    require(
+        log["before_sha256"] == digest(list(rows.values()))
+        and not any(r.get("width_um") for r in rows.values()),
+        "unrelated power width or stale bridge prefix",
+    )
+    seams(s, rows, b["rules"]["width_um"])
+    leaves(s, rows["VIN"], pin_xy(b), d["bypass"])
+    if "before_bypass_vin" in s:
+        rows["VIN"] = s["before_bypass_vin"]
+        require(s["before_bypass_sha256"] == digest(list(rows.values())), "unrelated original route")
+    return dict(
+        initial=digest(list(rows.values())),
+        bypass=s["surface"]["before_sha256"],
+        surface=log["before_sha256"],
+        bridge=bridge,
+        probes=len(dft["added"]),
+        final=digest(s["routes"]),
+    )
+
+
+def trunks(src, d):
+    b = d["board"]
+    rules = b["rules"]
+    power = rules["power"]
+    report = src["solution"]["trunks"]
+    rows = {r["net"]: r for r in d["routes"]}
+    nets = {"VIN", "GND"} | {tag + r["id"] for tag in ("OUT", "SW") for r in src["electrical"]["branches"]}
+    require(
+        report["ok"] is True
+        and report["neck_max_um"] == power["neck_max_um"] == 0
+        and len(nets) == len(report["paths"]) == len(power["paths"])
+        and {r["net"] for r in report["paths"]} == {r["net"] for r in power["paths"]} == nets
+        and set(rules["width_um"]) == nets
+        and src["length_um"] == sum(length(r["lines"]) for r in rows.values())
+        and src["vias"] == sum(len(r["vias"]) for r in rows.values()),
+        "power trunk summary",
+    )
+    for p in report["paths"]:
+        net = p["net"]
+        row = rows[net]
+        cmd = next(x for x in power["paths"] if x["net"] == net)
+        require(
+            p["width_um"] == rules["width_um"][net] >= 500
+            and not p["necks"]
+            and p["max_neck_um"] == p["subwidth_length_um"] == 0
+            and p["routed_vias"] == len(row["vias"])
+            and p["required_parallel_vias"] == cmd["vias"] == 1
+            and sorted(p["terminals"]) == sorted(cmd["terminals"]) == sorted(d["schematic"]["nets"][net])
+            and abs(sum(dist(a, c) for a, c, _ in row["lines"]) - p["full_length_um"]) < 1e-6,
+            "trunk " + net,
+        )

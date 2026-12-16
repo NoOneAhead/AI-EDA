@@ -47,3 +47,66 @@ pub(in crate::hdi) fn import(b: &mut Book, d: &Value, mpn: &str) -> Res<()> {
     b.parts.insert(mpn.into(), r);
     Ok(())
 }
+
+/// The synchronous converter cell shared by standalone and embedded supplies.
+/// Its inductor is physically passive. A host that models a powered output
+/// may declare that separately at its own system boundary.
+pub(in crate::hdi) fn branch(
+    a: &mut Assembly,
+    b: &Book,
+    row: &Value,
+    input: &str,
+    return_net: &str,
+    output: &str,
+) -> Res<Vec<String>> {
+    let id = text(row, "id")?;
+    let reg = text(row, "regulator")?;
+    let card = b.get(reg)?;
+    require(
+        card.functions == ["GND", "SW", "VIN", "FB", "EN", "CB"]
+            && card.roles
+                == [
+                    "ground_in",
+                    "output",
+                    "power_in",
+                    "input",
+                    "input",
+                    "passive",
+                ]
+            && [input, return_net, output].into_iter().all(ident)
+            && Set::from([input, return_net, output]).len() == 3,
+        "unsupported buck pin map or shorted branch",
+    )?;
+    let sw = format!("SW{id}");
+    let fb = format!("FB{id}");
+    let boot = format!("BOOT{id}");
+    let [ci, cj]: [String; 2] = parse(&row["input_caps"])?;
+    let [co, cp]: [String; 2] = parse(&row["output_caps"])?;
+    a.add(
+        b,
+        &format!("U{id}"),
+        reg,
+        Assignment::ordered(&[return_net, &sw, input, &fb, input, &boot]),
+    )?;
+    let mut members = Vec::new();
+    for (tag, mpn, pos, neg) in [
+        ("I0", ci.as_str(), input, return_net),
+        ("I1", cj.as_str(), input, return_net),
+        ("C", text(row, "input_hf")?, input, return_net),
+        ("B", text(row, "boot")?, boot.as_str(), sw.as_str()),
+        ("L", text(row, "inductor")?, sw.as_str(), output),
+        ("O0", co.as_str(), output, return_net),
+        ("O1", cp.as_str(), output, return_net),
+        ("T", text(row, "top")?, output, fb.as_str()),
+        ("R", text(row, "bottom")?, fb.as_str(), return_net),
+    ] {
+        let name = format!("{tag}{id}");
+        require(
+            b.get(mpn)?.roles == ["passive", "passive"],
+            "buck passive pin map",
+        )?;
+        a.add(b, &name, mpn, Assignment::ordered(&[pos, neg]))?;
+        members.push(name);
+    }
+    Ok(members)
+}

@@ -44,6 +44,7 @@ pub(super) fn upstream_blocked(d: &Value) -> bool {
     d["ok"] != true
         || [d, &d["solution"], &d["result"]].into_iter().any(|v| {
             v.get("ok").is_some_and(|ok| ok != true)
+                || v["mode"] == "standalone_buck"
                 || matches!(
                     v["status"].as_str(),
                     Some("structure_only" | "converter_review_required")
@@ -272,6 +273,16 @@ fn review(q: &Value, out: Option<&Path>, pending: bool) -> V {
     if let Some(v) = d.get("link") {
         request["link"] = v.clone();
     }
+    // A filtered DC output may have only passive terminals. Preserve those
+    // obligations alongside the fixture when reviewing an editable revision.
+    if let Some(v) = d.get("required_access") {
+        let targets: Set<String> = parse(v)?;
+        require(
+            !targets.is_empty() && v.as_array().is_some_and(|a| a.len() == targets.len()),
+            "invalid access obligations",
+        )?;
+        request["nets"] = v.clone();
+    }
     let mut access = dft::run(&request, None)?;
     let board = Board::compile(parse(&access["board"])?, &library()?)?;
     let pins = terminals(s, &board)?;
@@ -288,7 +299,14 @@ fn review(q: &Value, out: Option<&Path>, pending: bool) -> V {
             && (v["routes"] != routing["routes"]
                 || v.get("key").is_some_and(|key| *key != access["base_key"]))
     });
-    if upstream_blocked(d) || mismatched_source || hidden_inputs(d, paired.as_ref()) {
+    // External switched outputs require post-layout regulation evidence.
+    // This revision has no such verifier. Losing a self-reported hold or
+    // wrapping the board in a different container cannot clear it.
+    if upstream_blocked(d)
+        || mismatched_source
+        || hidden_inputs(d, paired.as_ref())
+        || !dft::switched_ports(&board)?.is_empty()
+    {
         holds.push("upstream");
     }
     if access["ok"] != true {
