@@ -21,7 +21,8 @@ pub(super) fn timing(r: &Request, spec: &Value, adc: &assembly::Record, clock: f
     let acq = sample - number(spec, "acquisition_min_ns")?;
     let conv = conversion - number(spec, "conversion_min_ns")?;
     let [lo, hi] = parse::<[f64; 2]>(&adc.limits["duty_pct"])?;
-    let budget = number(spec, "sdata_load_pf_test")? - number(&adc.limits, "sdata_off_cap_pf")?;
+    let budget = number(spec, "sdata_load_pf_test")?
+        - number(&adc.limits, "sdata_off_cap_pf")? * (r.channels as f64 - 1.);
     require(
         lo <= 50.
             && hi >= 50.
@@ -44,7 +45,7 @@ pub(super) fn timing(r: &Request, spec: &Value, adc: &assembly::Record, clock: f
         "release_margin_ns":slot-eoc-release,"quiet_margin_ns":slot-eoc-release-quiet,"first_margin_ns":first,"next_bit_setup_available_ns":data,
         "hold_available_ns":t*0.5+number(spec,"hold_min_ns")?.min(number(spec,"hold_eoc_min_ns")?),
         "acquisition_ns":sample,"conversion_ns":conversion,"acquisition_margin_ns":acq,"conversion_margin_ns":conv,
-        "schedule":["CS1","CS2"],"startup":"After VDD stabilizes initialize CS low then high on each ADC separately. Discard initial conversions. Shared data contention before both devices reach high impedance is unverified.",
+        "schedule":(1..=r.channels).map(|i|format!("CS{i}")).collect::<Vec<_>>(),"startup":"After VDD stabilizes initialize CS low then high on each ADC separately. Discard initial conversions. Shared data contention before both devices reach high impedance is unverified.",
         "test_edge_ns":spec["edge_ns_test"],"sdata_load_test_pf":spec["sdata_load_pf_test"],"nominal_sdata_pf_after_inactive_output":budget,
         "scope":spec["scope"],"assumptions":"CPOL=1 CPHA=1. 50% duty. No host, switched load, timing tolerance, startup contention or route SI closure. RC before the buffer does not isolate ADC kickback."}),
     )
@@ -358,11 +359,18 @@ pub(super) fn select(r: &Request, stage: &str, solver: &str, out: Option<&Path>)
     if r.adc_choice.is_some() {
         result["selection"] = json!({"candidates":rows});
         if r.detail {
-            // The exact file digest identifies the data revision. Only keep
-            // source locators for the BOM and the primary comparison device.
+            // Historical mixed reviews recorded the standalone SPI header in
+            // the comparison set even after internalizing the connector. Keep
+            // that source record for replay without instantiating a phantom part.
+            let interface =
+                (r.layers == 4 && r.project.is_none() && result["schematic"]["bom"].is_object())
+                    .then(|| text(&b.interfaces["headers"], "six"))
+                    .transpose()?;
+
             if let Some(materials) = knowledge["materials"].as_object_mut() {
                 materials.retain(|mpn, _| {
                     mpn == &base
+                        || interface == Some(mpn.as_str())
                         || result["schematic"]["bom"]
                             .as_object()
                             .is_some_and(|bom| bom.values().any(|v| v == mpn))

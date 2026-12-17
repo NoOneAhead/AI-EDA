@@ -20,11 +20,29 @@ fn same(a: &Value, b: &Value) -> bool {
 
 pub(in crate::hdi) fn verify(d: &Value) -> Res<()> {
     let q = &d["source"];
+    let structured = q.get("composition").is_some();
+    if structured {
+        require(
+            same(q, &brief::modules::rebuild(q)?),
+            "module lock, graph or constraints changed",
+        )?;
+    }
+    if let Some(common) = q.get("common") {
+        let board = d.get("solution").unwrap_or(d);
+        carrier::project::check_rules(common, q, &board["board"])?;
+        let m = &q["material"];
+        require(
+            same(m, &assembly::stock::stock(parse(&m["laminate"]["entry"])?)?)
+                && board["board"]["through_um"] == m["drill_design"]["through_um"]
+                && board["board"]["copper"] == m["laminate"]["copper_um"]
+                && board["board"]["dielectric"] == m["laminate"]["dielectric_um"],
+            "module process mismatch",
+        )?;
+    }
     require(
         q["op"] == "mixed_capture"
-            && q["digital"]["op"] == "mcu_brief"
+            && (structured || (q["digital"]["op"] == "mcu_brief" && q["analog"]["channels"] == 2))
             && q["analog"]["op"] == "analog_capture"
-            && q["analog"]["channels"] == 2
             && q["analog"]["stage"] == "netlist"
             && q["analog"]["adc_choice"] == "auto"
             && q["analog"]["layers"] == 4
@@ -36,7 +54,7 @@ pub(in crate::hdi) fn verify(d: &Value) -> Res<()> {
             && d["measured"] == false,
         "invalid mixed source or evidence scope",
     )?;
-    let old = crate::design::mcu_brief::module(&q["digital"])?;
+    let old = controller(q)?;
     require(old["ok"] == true, "missing mixed controller")?;
     for (x, y) in [
         ("supply_v", "supply_v"),
@@ -57,6 +75,21 @@ pub(in crate::hdi) fn verify(d: &Value) -> Res<()> {
         .ok_or("E_MUX unknown port")?;
     let (c, mut expected) = compile(q, &old, option, &library()?)?;
     screen(&mut expected, &c, &old)?;
+    if q.get("common").is_some() {
+        // Placement and DFT may set poses and probe names only. Re-derive
+        // all other geometry, pad maps, limits and material from the intent.
+        let mut deck = compose::source(&expected["request"])?;
+        let actual: Deck = parse(&d.get("solution").unwrap_or(d)["board"])?;
+        for (part, placed) in deck.parts.iter_mut().zip(&actual.parts) {
+            part.at = placed.at;
+            part.rot = placed.rot;
+        }
+        deck.probes = actual.probes.clone();
+        require(
+            same(&json!(deck), &json!(actual)),
+            "mixed deck or geometry constraints changed",
+        )?;
+    }
     for key in [
         "port",
         "schematic",
@@ -67,6 +100,13 @@ pub(in crate::hdi) fn verify(d: &Value) -> Res<()> {
         "mixed_cases",
         "electrical",
         "holds",
+        "required_access",
+        "package_revisions",
+        "selection",
+        "adc_mpn",
+        "laminate",
+        "drill_design",
+        "stock_provenance",
     ] {
         if !same(&d[key], &expected[key]) {
             return Err(format!("E_MIXED inconsistent {key}"));

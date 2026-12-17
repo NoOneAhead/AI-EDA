@@ -6,6 +6,36 @@ fn request() -> Value {
         "stop_hz":10000,"min_stop_db":30,"max_dc_fraction":0.01,"detail":true,"stage":"netlist"})
 }
 #[test]
+fn embedded_header_provenance_keeps_legacy_replay() {
+    let mut q = request();
+    q["layers"] = json!(4);
+    q["adc_choice"] = json!("auto");
+    q["sclk_hz"] = json!(2500000);
+    let book = Book::read("analog", "AnalogParts/1").unwrap();
+    let header = text(&book.interfaces["headers"], "six").unwrap();
+    for limits in [None, Some([30., 0.03])] {
+        let d = module(&q, limits).unwrap();
+        assert_eq!(d["ok"], true);
+        assert!(d["schematic"]["bom"].get("JSPI").is_none());
+        assert_eq!(
+            d["selection"]["knowledge"]["materials"]
+                .get(header)
+                .is_some(),
+            limits.is_none()
+        );
+    }
+    // An infeasible divider has no assembled BOM or comparison header.
+    q["sclk_hz"] = json!(625000);
+    let rejected = module(&q, None).unwrap();
+    assert_eq!(rejected["ok"], false);
+    assert!(
+        rejected["selection"]["knowledge"]["materials"]
+            .get(header)
+            .is_none()
+    );
+}
+
+#[test]
 fn tolerance_search_and_conditional_status() {
     let mut q = request();
     let z = run(&q, None).unwrap();

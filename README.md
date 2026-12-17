@@ -4,6 +4,8 @@ AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功
 
 [Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.71.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
 
+[开发实验 · 结构化模块组合与独立回读](docs/composition.md) 使用同一份开发程序复验双路、四路采集与排针扩展。当前便携包仍为 0.71.0。
+
 ## 0.71 · 八层混合接口板的引脚与供电路径
 
 整板布局现在会检查球阵引出压力，尝试兼容引脚，并在布通后重新核对去耦、探点和非镀孔周边铜。第 15 题从原始中文需求重建 131 件、67 网和 11 个探点。与前版相比，初始展开减少 58,356 步，少用 5 个孔，参考投影中断减少 40 段。叠层和混装配合仍缺证据，未校正 ADC 误差约 1.965%，超过 1%。

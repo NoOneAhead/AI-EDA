@@ -57,7 +57,7 @@ def top(run, start, end):
     raise ValueError("missing explicit top path")
 
 
-def poses(board, library):
+def poses(board, library, input_count=2):
     coords, nets, edge = {}, {}, {}
     windows = board["rules"]["window"]
     for p in board["parts"]:
@@ -86,11 +86,11 @@ def poses(board, library):
                 space = x if left == 0 else board["size"][0] - x
                 require(r in (90, 270) and 0 < space <= 5000, "analog connector edge")
                 edge[name] = space
-    require(len(edge) == 2, "two edge input connectors")
+    require(len(edge) == input_count, "edge input connector count")
     return coords, nets, edge
 
 
-def readback(plan, limits, sol, library, candidate=False):
+def readback(plan, limits, sol, library, candidate=False, *, input_count=2):
     require(sol["ok"] and not sol.get("open") and not sol.get("missed"), "incomplete solve")
     board = sol["board"]
     original = deepcopy(plan["board"])
@@ -109,7 +109,7 @@ def readback(plan, limits, sol, library, candidate=False):
             require(key not in rules, "ambiguous placement rule")
             rules[key] = plan["placement"][key]
     require(norm(actual) == norm(original), "changed input geometry, rules, package or netlist")
-    pos, nets, edge = poses(board, library)
+    pos, nets, edge = poses(board, library, input_count)
     widths = rules["width_um"]
     require(set(widths) == {path["net"] for path in rules["power"]["paths"]}, "power nets")
     for path in rules["power"]["paths"]:

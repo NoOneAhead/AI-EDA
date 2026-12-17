@@ -8,7 +8,7 @@ use std::{
 mod board;
 mod cluster;
 mod family;
-mod hierarchy;
+pub(crate) mod hierarchy;
 mod resources;
 mod revisions;
 fn list(v: &V) -> &[V] {

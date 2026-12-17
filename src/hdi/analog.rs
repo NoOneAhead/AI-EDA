@@ -45,7 +45,16 @@ struct Request {
     project: Option<[f64; 2]>,
 }
 
-fn topology(book: &Book, review: &Value) -> Res<Assembly> {
+pub(in crate::hdi) fn bank_id(prefix: &str, pair: usize) -> String {
+    if pair == 0 {
+        prefix.into()
+    } else {
+        format!("{prefix}{}", pair + 1)
+    }
+}
+
+fn topology(book: &Book, review: &Value, r: &Request) -> Res<Assembly> {
+    let channels = r.channels;
     let mut a = Assembly::default();
     let cfg = &book.interfaces;
     let header = text(&cfg["headers"], "two")?;
@@ -53,47 +62,67 @@ fn topology(book: &Book, review: &Value) -> Res<Assembly> {
     let buf = &cfg["buffer"];
     let adc = &cfg["adc"];
     let aa = &review["filter"]["selected"];
-    port(
-        &mut a,
-        book,
-        "JPWR",
-        header,
-        &[("VIN", "source"), ("GND", "source")],
-    )?;
-    port(
-        &mut a,
-        book,
-        "JSPI",
-        text(&cfg["headers"], "six")?,
-        &[
-            ("GND", "passive"),
-            ("SCLK", "output"),
-            ("SDATA", "input"),
-            ("CS1", "output"),
-            ("CS2", "output"),
-            ("VREF", "passive"),
-        ],
-    )?;
+    // The embedded acquisition function has no external host or power jack.
+    if r.layers == 2 {
+        port(
+            &mut a,
+            book,
+            "JPWR",
+            header,
+            &[("VIN", "source"), ("GND", "source")],
+        )?;
+        port(
+            &mut a,
+            book,
+            "JSPI",
+            text(&cfg["headers"], "six")?,
+            &[
+                ("GND", "passive"),
+                ("SCLK", "output"),
+                ("SDATA", "input"),
+                ("CS1", "output"),
+                ("CS2", "output"),
+                ("VREF", "passive"),
+            ],
+        )?;
+    }
     a.add(
         book,
         "UR",
         text(ref_cfg, "mpn")?,
         Assignment::ordered(&["GND", "GND", "VIN", "VIN", "VREF", "VREF"]),
     )?;
-    a.add(
-        book,
-        "UB",
-        text(buf, "mpn")?,
-        Assignment::ordered(&["ADC1", "ADC1", "F1", "GND", "F2", "ADC2", "ADC2", "VREF"]),
-    )?;
-    for (id, mpn, power) in [
-        ("CI", text(ref_cfg, "input_bypass_mpn")?, "VIN"),
-        ("CO", text(ref_cfg, "output_bypass_mpn")?, "VREF"),
-        ("CB", text(buf, "bypass_mpn")?, "VREF"),
-    ] {
-        a.add(book, id, mpn, Assignment::ordered(&[power, "GND"]))?;
+    for pair in 0..channels / 2 {
+        let (x, y) = (2 * pair + 1, 2 * pair + 2);
+        let (a1, a2, f1, f2) = (
+            format!("ADC{x}"),
+            format!("ADC{y}"),
+            format!("F{x}"),
+            format!("F{y}"),
+        );
+        a.add(
+            book,
+            &bank_id("UB", pair),
+            text(buf, "mpn")?,
+            Assignment::ordered(&[&a1, &a1, &f1, "GND", &f2, &a2, &a2, "VREF"]),
+        )?;
+        // Preserve the two-layer part order and its historical request hashes.
+        if pair == 0 {
+            for (id, mpn, power) in [
+                ("CI", text(ref_cfg, "input_bypass_mpn")?, "VIN"),
+                ("CO", text(ref_cfg, "output_bypass_mpn")?, "VREF"),
+            ] {
+                a.add(book, id, mpn, Assignment::ordered(&[power, "GND"]))?;
+            }
+        }
+        a.add(
+            book,
+            &bank_id("CB", pair),
+            text(buf, "bypass_mpn")?,
+            Assignment::ordered(&["VREF", "GND"]),
+        )?;
     }
-    for n in 1..=2 {
+    for n in 1..=channels {
         let raw = format!("IN{n}");
         let filter = format!("F{n}");
         let out = format!("ADC{n}");
@@ -230,15 +259,19 @@ fn placement(a: &Assembly, r: &Request, vdd: usize, vertical: bool, separate: bo
     let (input, output, power) = sides(vertical);
     let opts = |edge: &str| edge_options(r.size_um, edge);
     let mut area = json!({});
-    let mut near = vec![
-        json!(["CI.1", "UR.4", 5000]),
-        json!(["CO.1", "UR.6", 5000]),
-        json!(["CB.1", "UB.8", 5000]),
-    ];
+    let mut near = vec![json!(["CI.1", "UR.4", 5000]), json!(["CO.1", "UR.6", 5000])];
     let mut attract = vec![json!(["UR", "JPWR", 12]), json!(["UR", "UB", 5])];
-    for i in 0..2 {
+    for pair in 0..r.channels / 2 {
+        near.push(json!([
+            format!("{}.1", bank_id("CB", pair)),
+            format!("{}.8", bank_id("UB", pair)),
+            5000
+        ]));
+    }
+    for i in 0..r.channels as i32 {
         let n = i + 1;
-        let region = strip(r.size_um, vertical, i, 2);
+        let amp = bank_id("UB", i as usize / 2);
+        let region = strip(r.size_um, vertical, i, r.channels as i32);
         area[format!("J{n}")] = region.clone();
         if separate {
             for prefix in ["R", "C", "U", "CD", "RP"] {
@@ -248,12 +281,12 @@ fn placement(a: &Assembly, r: &Request, vdd: usize, vertical: bool, separate: bo
         near.push(json!([format!("CD{n}.1"), format!("U{n}.{vdd}"), 5000]));
         near.push(json!([
             format!("C{n}.1"),
-            if n == 1 { "UB.3" } else { "UB.5" },
+            format!("{amp}.{}", if n % 2 == 1 { 3 } else { 5 }),
             7800
         ]));
         attract.push(json!([format!("R{n}"), format!("C{n}"), 15]));
         attract.push(json!([format!("RP{n}"), format!("U{n}"), 5]));
-        attract.push(json!([format!("U{n}"), "UB", 8]));
+        attract.push(json!([format!("U{n}"), amp, 8]));
     }
     json!({"op":"arrange","board":{"size":r.size_um,"process":"ML23","grid":100,"line":150,"gap":150,
         "through_um":[340,300,600],"min_finished_um":250,"copper":[35,35],"dielectric":[1530],
@@ -373,8 +406,9 @@ fn solve(
 pub(super) fn recheck_sensor(q: &Value, board: &Board, routes: &[Run]) -> V {
     precision::sensor::replay(q, board, routes)
 }
-pub(super) fn module(q: &Value) -> V {
-    let r: Request = parse(q)?;
+pub(super) fn module(q: &Value, project: Option<[f64; 2]>) -> V {
+    let mut r: Request = parse(q)?;
+    r.project = project;
     require(
         r.op == "analog_capture"
             && r.layers == 4
@@ -426,7 +460,7 @@ fn candidate(r: &Request, stage: &str, solver: &str, lib: &Value, book: &Book, k
     let review = electrical::screen(r, book)?;
     let adc = &book.interfaces["adc"];
     let vdd = parse::<usize>(&adc["pin_map"]["vdd"])?;
-    let mut a = topology(book, &review)?;
+    let mut a = topology(book, &review, r)?;
     let revisions = if r.project.is_some() {
         automatic_revisions(&a, lib)?
     } else {
@@ -437,9 +471,7 @@ fn candidate(r: &Request, stage: &str, solver: &str, lib: &Value, book: &Book, k
          "parts":a.parts.len(),"nets":a.nets.len(),"filter":review["filter"]["selected"],"dc":review["dc"],
          "rate_hz":r.rate_hz,"stage":stage,"qualified":false,"measured":false,"acceptance":"unknown",
          "limits":"Conditional model. Shared tri-state SDATA requires external scheduling. No guarantee for loading, kickback or 3.3 V offset."});
-    let profile = r
-        .project
-        .is_some()
+    let profile = (r.project.is_some() && r.layers == 2)
         .then(board::two_layer::selection)
         .transpose()?;
     if let Some(policy) = profile {

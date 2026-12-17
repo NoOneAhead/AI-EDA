@@ -5,6 +5,7 @@ mod clauses;
 mod logic;
 mod memory;
 mod mixed;
+pub(in crate::hdi) mod modules;
 mod power;
 mod rmii;
 mod sensor;
@@ -18,7 +19,9 @@ const POLICY: &str = include_str!("../../library/brief/screen.json");
 #[serde(deny_unknown_fields)]
 struct Brief {
     op: String,
+    #[serde(default)]
     text: String,
+    instances: Option<Value>,
     size_mm: [f64; 2],
     layers: usize,
     #[serde(default)]
@@ -62,7 +65,7 @@ fn fields(v: &Value, required: &str, flags: &str) -> Res<()> {
 
 fn compile(r: &Brief) -> Res<(Value, Value, Value)> {
     if r.op != "hardware_brief"
-        || r.text.trim().is_empty()
+        || (r.text.trim().is_empty() && r.instances.is_none())
         || r.text.len() > 8192
         || !(2..=32).contains(&r.layers)
     {
@@ -86,6 +89,9 @@ fn compile(r: &Brief) -> Res<(Value, Value, Value)> {
         return Err("E_RANGE board size".into());
     }
     let p: Value = serde_json::from_str(POLICY).map_err(|e| e.to_string())?;
+    if let Some(instances) = &r.instances {
+        return modules::compile(instances, size, r.layers, &p);
+    }
     if r.text.trim_start().starts_with("同板采集") {
         return mixed::compile_pair(r, size);
     }
@@ -316,17 +322,32 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
 /// Project builds use the approved assembly revisions. Historic brief and package
 /// requests remain reproducible with their original library views.
 pub(super) fn project(q: &Value, common: &Value) -> V {
-    execute(
-        q,
-        None,
-        Some([
-            parse(&common["max_temperature_rise_c"])?,
-            parse(&common["dc_path_drop_fraction_max"])?,
-        ]),
-    )
+    execute(q, None, Some(common))
 }
 
-fn execute(q: &Value, out: Option<&Path>, limits: Option<[f64; 2]>) -> V {
+fn execute(q: &Value, out: Option<&Path>, common: Option<&Value>) -> V {
+    let limits = common
+        .map(|c| -> Res<[f64; 2]> {
+            Ok([
+                parse(&c["max_temperature_rise_c"])?,
+                parse(&c["dc_path_drop_fraction_max"])?,
+            ])
+        })
+        .transpose()?;
+    if q.get("instances").is_some() {
+        require(
+            q["instances"].is_array()
+                && q.as_object().is_some_and(|o| {
+                    o.keys().all(|k| {
+                        matches!(
+                            k.as_str(),
+                            "op" | "instances" | "stage" | "size_mm" | "layers" | "detail"
+                        )
+                    })
+                }),
+            "module intent only",
+        )?;
+    }
     let start = Instant::now();
     let req: Brief = parse(q)?;
     let stage = req.stage.as_deref().unwrap_or("design");
@@ -335,6 +356,11 @@ fn execute(q: &Value, out: Option<&Path>, limits: Option<[f64; 2]>) -> V {
         "stage, --out requires review",
     )?;
     let (mut spec, terms, policy) = compile(&req)?;
+    if let Some(c) = common
+        && spec["op"] == "mixed_capture"
+    {
+        modules::constrain(&mut spec, c)?;
+    }
     if !req.precision_conditions.is_empty() {
         require(
             req.recover
@@ -489,6 +515,7 @@ fn execute(q: &Value, out: Option<&Path>, limits: Option<[f64; 2]>) -> V {
             ans["conditional_screen"] = d["conditional_screen"].clone();
         }
         if spec["op"] == "mixed_capture" {
+            ans["adc_mpn"] = d["adc"].clone();
             let p = &d["port"];
             ans["port"] = json!({"unit":p["unit"],"divider":p["divider"],"hz":p["hz"],"adc":d["adc"],"timing":d["spi_screen"]["status"],"setup_before_pcb_ns":d["spi_screen"]["min_setup_before_pcb_ns"]});
             ans["evidence_gaps"] = d["holds"].clone();

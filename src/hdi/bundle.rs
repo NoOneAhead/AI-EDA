@@ -64,6 +64,17 @@ fn bind(d: &Value, review: &Value) -> Res<(Value, Board, Vec<Run>)> {
         ] {
             project[k] = d[k].clone();
         }
+        if d["source"].get("material").is_some() {
+            for k in [
+                "laminate",
+                "drill_design",
+                "stock_provenance",
+                "selection",
+                "adc_mpn",
+            ] {
+                project[k] = d[k].clone();
+            }
+        }
         carrier::mixed::verify(&project)?;
     }
     if let Some(rows) = d["physical"]["cases"].as_array() {
@@ -214,6 +225,7 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
             full["engine"].as_str(),
             Some(
                 "analog_capture"
+                    | "mixed_capture"
                     | "can485_design"
                     | "usb_uart"
                     | "buck_layout"
@@ -293,6 +305,7 @@ pub(super) mod lamination;
 mod legend;
 pub(super) mod readonly;
 fn prepare(req: &Request) -> V {
+    let start = Instant::now();
     if req.op == "hardware_project" {
         let common = req
             .common
@@ -305,7 +318,10 @@ fn prepare(req: &Request) -> V {
                 && req.books.len() <= 16
                 && spec.as_object().is_some_and(|x| {
                     x.keys().all(|k| {
-                        matches!(k.as_str(), "op" | "text" | "size_mm" | "layers" | "stage")
+                        matches!(
+                            k.as_str(),
+                            "op" | "text" | "instances" | "size_mm" | "layers" | "stage"
+                        )
                     })
                 }),
             "project accepts only original intent",
@@ -316,13 +332,13 @@ fn prepare(req: &Request) -> V {
             Some("mcu_brief") => carrier::project::search(&plan, common)?,
             Some("ddr_controller") => super::ddr::project(&plan, common, req.detail)?,
             Some(
-                "analog_capture" | "can485_design" | "usb_uart" | "buck_layout" | "bga_controller"
-                | "phase_bridge" | "ether_controller",
+                "analog_capture" | "mixed_capture" | "can485_design" | "usb_uart" | "buck_layout"
+                | "bga_controller" | "phase_bridge" | "ether_controller",
             ) => {
                 carrier::project::check_conditions(common, &plan["spec"])?;
                 let mut result = if matches!(
                     plan["engine"].as_str(),
-                    Some("analog_capture" | "bga_controller")
+                    Some("analog_capture" | "bga_controller" | "mixed_capture")
                 ) {
                     let mut input = req.brief.clone();
                     input["detail"] = json!(true);
@@ -330,7 +346,18 @@ fn prepare(req: &Request) -> V {
                         input["portfolio"] = json!({"adc_choice":"auto"});
                     }
                     let mut review = brief::project(&input, common)?;
-                    review["earlier_attempts"] = if plan["spec"]["max_input_error_mv"].is_number() {
+                    review["earlier_attempts"] = if plan["engine"] == "mixed_capture" {
+                        let variants = review["design"]["variants"]
+                            .as_array()
+                            .ok_or("E_PROJECT missing module trials")?;
+                        Value::Array(
+                            variants
+                                .iter()
+                                .filter(|r| r["ok"] != true)
+                                .cloned()
+                                .collect(),
+                        )
+                    } else if plan["spec"]["max_input_error_mv"].is_number() {
                         let rows = review["design"]["trials"]
                             .as_array()
                             .ok_or("E_PROJECT missing search history")?;
@@ -361,7 +388,9 @@ fn prepare(req: &Request) -> V {
                     // The USB compiler checks the requested layer count but its
                     // route spec has no layers field. Keep the compiled spec intact.
                     let mut rules = plan["spec"].clone();
-                    if plan["engine"] == "usb_uart" {
+                    if plan["engine"] == "mixed_capture" {
+                        rules = result["spec"].clone();
+                    } else if plan["engine"] == "usb_uart" {
                         rules["layers"] = req.brief["layers"].clone();
                     } else if plan["engine"] == "buck_layout" {
                         rules = super::buck::standard::geometry_spec(&rules)?;
@@ -380,6 +409,12 @@ fn prepare(req: &Request) -> V {
             }
             _ => return Err("E_UNSUPPORTED autonomous physical qualification".into()),
         };
+        if full["engine"] == "mixed_capture"
+            && start.elapsed().as_secs() >= parse::<u64>(&common["budget"]["time_s"])?
+        {
+            full["ok"] = json!(false);
+            full["status"] = json!("time_budget");
+        }
         full["execution"] =
             json!({"op":req.op,"common":common,"brief":req.brief,"books":req.books});
         full["source_sha256"] = json!(hash(&full["execution"].to_string()));
@@ -570,6 +605,21 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
                 blocked["design"] = full["design"].clone();
             }
         }
+        if req.op == "hardware_project" && full["engine"] == "mixed_capture" {
+            blocked["artifacts"] = json!([]);
+            blocked["independent_review"] = json!("UNKNOWN");
+            blocked["risk"] = json!("design_blocked");
+            blocked["open"] = full["open"].clone();
+            blocked["failure"] = attempts
+                .iter()
+                .find_map(|r| r.get("error"))
+                .cloned()
+                .unwrap_or_else(|| full["status"].clone());
+            blocked["next"] = json!({"retry_patch":{"detail":true}});
+            if !req.detail {
+                blocked.as_object_mut().unwrap().retain(|_, v| !v.is_null());
+            }
+        }
         return Ok(blocked);
     }
     let (receipt, files, artwork, _) = compose(&req, &full)?;
@@ -604,6 +654,43 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
         fs::write(folder.join("receipt.json"), index).map_err(|e| format!("E_PACKAGE {e}"))?;
     } else if let Some(slot) = slot {
         answer["evidence"] = slot.store(&receipt, index, digest, files, artwork)?;
+    }
+    if req.op == "hardware_project" && full["engine"] == "mixed_capture" {
+        let stored = out.is_some() || answer["evidence"]["stored"] == true;
+        answer["channels"] = full["spec"]["analog"]["channels"].clone();
+        if let Some(prior) = attempts.last() {
+            let mut failed = json!({"unit":prior["unit"],"open":prior["open"],"error":prior["error"],
+                "connected":prior["connected"],"spi":prior["spi"]});
+            failed.as_object_mut().unwrap().retain(|_, v| !v.is_null());
+            answer["previous_failure"] = failed;
+        }
+        answer["independent_review"] = json!("UNKNOWN");
+        answer["risk"] = json!("application_unverified");
+        answer["artifacts"] = if stored {
+            json!([
+                "design.json",
+                "schematic.json",
+                "assembly.svg",
+                "cam/BOM.csv",
+                "cam/placement.csv",
+                "cam/manifest.json"
+            ])
+        } else {
+            json!([])
+        };
+        answer["next"] = if let Some(folder) = out {
+            json!([
+                "python",
+                "-B",
+                "experiments/composition.py",
+                "--audit",
+                folder
+            ])
+        } else if stored {
+            answer["evidence"]["read"].clone()
+        } else {
+            json!(["aieda", "hdi", "-", "--out", "new-review"])
+        };
     }
     if let Some(check) = receipt.get("signal_check") {
         answer["signal_check"] = check.clone();

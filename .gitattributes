@@ -9,3 +9,4 @@
 
 # Export manifests hash the original bytes, including CRLF in assembly CSVs.
 output/v*/** -text !eol whitespace=cr-at-eol
+output/composition/** -text !eol whitespace=cr-at-eol

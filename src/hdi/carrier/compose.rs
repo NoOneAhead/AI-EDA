@@ -1,13 +1,14 @@
 //! Placement of a carrier and a second module in one geometry solve.
 //! Temporary spatial and routing heuristics never replace the input constraints.
 use super::*;
+mod repair;
 type Link = (String, String, i32, i32);
 type Near = (String, String, i32);
 fn owner(pin: &str) -> &str {
     pin.rsplit_once('.').map_or(pin, |x| x.0)
 }
 
-fn source(plan: &Value) -> Res<Deck> {
+pub(super) fn source(plan: &Value) -> Res<Deck> {
     let mut raw = plan["board"].clone();
     let parts = raw["parts"].as_array_mut().ok_or("E_COMPOSE parts")?;
     require(
@@ -408,8 +409,9 @@ pub(in crate::hdi) fn layout(
     plan: &Value,
     bypass: &[(String, String, i32, i32)],
     lib: &Value,
-    review: bool,
+    deadline: Option<Instant>,
 ) -> V {
+    let recover = deadline.is_some();
     let d = source(plan)?;
     let (chip, _) = pair(&d)?;
     let zone = side(&d, &chip.id)?;
@@ -420,7 +422,7 @@ pub(in crate::hdi) fn layout(
         !bypass.is_empty() && links.len() <= 256,
         "compose link count",
     )?;
-    let job = Job {
+    let mut job = Job {
         plan,
         d,
         zone,
@@ -431,7 +433,30 @@ pub(in crate::hdi) fn layout(
     let mut best = None;
     let mut score = usize::MAX;
     let mut hints = Guidance::default();
-    for pass in 0..2 {
+    let mut trials = 96;
+    let mut placed = Set::new();
+    // Retry the same legal windows with a different placement lattice.
+    // Learned rotations belong only to the placement which produced them.
+    let alternates = [job.d.grid * 2, job.d.line * 2].map(|step| {
+        let mut candidate = plan.clone();
+        candidate["placement"]["step"] = json!(step);
+        candidate
+    });
+    'place: for pass in 0..if recover {
+        2 * (1 + alternates.len())
+    } else {
+        2
+    } {
+        if deadline.is_some_and(|t| Instant::now() >= t) {
+            break;
+        }
+        if pass > 0 && pass % 2 == 0 {
+            job.plan = &alternates[pass / 2 - 1];
+            hints = Guidance {
+                spread: true,
+                ..Guidance::default()
+            };
+        }
         let mut next = Guidance::default();
         let spread = hints.spread;
         let p = match job.place(&hints, &mut next) {
@@ -445,18 +470,37 @@ pub(in crate::hdi) fn layout(
                 continue;
             }
         };
-        if !review {
-            return Ok(
-                json!({"ok":true,"board":p["board"],"alignment":p["alignment"],
-            "analog_limits":analog,"history":history}),
-            );
-        }
         let board = Board::compile(parse(&p["board"])?, lib)?;
+        if recover && !placed.insert(board.key.clone()) {
+            history.push(json!({"stage":"placement","pass":pass,"duplicate":board.key}));
+            hints = next;
+            continue;
+        }
         let mut temp = board.d.clone();
         let mut last = vec![];
-        for attempt in 0..4 {
+        let mut failures = Map::<String, i32>::new();
+        for attempt in 0..if recover { 12 } else { 4 } {
+            if deadline.is_some_and(|t| Instant::now() >= t) {
+                break 'place;
+            }
+            if attempt > 0 && attempt % 4 == 0 {
+                temp.rules.priority = board.d.rules.priority.clone();
+                last.clear();
+                temp.grid = if attempt == 4 {
+                    board.d.line
+                } else {
+                    board.d.line * 2 / 3
+                };
+                failures.clear();
+            }
             let b = Board::compile(temp.clone(), lib)?;
-            let mut v = match fanout::solve(&b, &job.links, false) {
+            let narrow = attempt % 4 == 3 && attempt >= 4;
+            let rear = recover && pass >= 2 && attempt >= 8;
+            let mut v = match if narrow {
+                fanout::route_with(&b, &job.links, rear, &Set::new(), &[], true)
+            } else {
+                fanout::solve(&b, &job.links, rear)
+            } {
                 Ok(v) => v,
                 Err(e) => {
                     history
@@ -464,16 +508,43 @@ pub(in crate::hdi) fn layout(
                     break;
                 }
             };
+            if recover
+                && v["ok"] != true
+                && trials > 0
+                && v["open"].as_array().is_some_and(|s| s.len() <= 2)
+            {
+                let mut repairs = vec![];
+                let original = json!({"failed":v["missed"],"open":v["open"]});
+                repair::try_cut(&board, &mut v, &mut repairs, &mut trials)?;
+                if !repairs.is_empty() {
+                    let mut counts: Map<String, usize> = parse(&v["counts"])?;
+                    for trial in &repairs {
+                        for (net, count) in parse::<Map<String, usize>>(&trial["counts"])? {
+                            *counts.entry(net).or_default() += count;
+                        }
+                    }
+                    v["expanded"] = json!(counts.values().sum::<usize>());
+                    v["counts"] = json!(counts);
+                    v["initial"] = original;
+                    v["repairs"] = json!(repairs);
+                }
+            }
             let missed: Vec<String> = parse(&v["open"])?;
-            next.spread = missed.iter().any(|key| {
-                b.nets.get(key).is_some_and(|g| {
-                    g.iter()
-                        .any(|&i| inside(&job.d, owner(&b.pins[i].id), job.zone))
-                })
-            });
+            next.spread = (recover && next.spread)
+                || missed.iter().any(|key| {
+                    b.nets.get(key).is_some_and(|g| {
+                        g.iter()
+                            .any(|&i| inside(&job.d, owner(&b.pins[i].id), job.zone))
+                    })
+                });
             if v["ok"] == true {
-                let runs: Vec<Run> = parse(&v["routes"])?;
+                let mut runs: Vec<Run> = parse(&v["routes"])?;
                 require(board.verify(&runs)?.is_empty(), "compose recheck")?;
+                if recover && fanout::check_links(&board, &runs, &json!(job.links)).is_ok() {
+                    v["surface"] = seams::repair(&board, &mut runs, &json!(job.links))?;
+                    require(board.verify(&runs)?.is_empty(), "compose surface recheck")?;
+                    v["routes"] = json!(runs);
+                }
                 match fanout::check_links(&board, &runs, &json!(job.links)) {
                     Ok(check) => v["link_check"] = check,
                     Err(e) => {
@@ -482,12 +553,24 @@ pub(in crate::hdi) fn layout(
                     }
                 }
             }
+            let repairs_for_pass = v
+                .get("repairs")
+                .map(|r| json!({"initial":v["initial"],"trials":r}));
             history.push(
                 json!({"stage":"route","pass":pass,"alignment":p["alignment"],"attempt":attempt,
                 "board":board.key,"connected":v["connected"],"failed":v["missed"],
                 "priority":b.d.rules.priority,"open":missed,"expanded":v["expanded"],"ok":v["ok"],
                 "link_error":v["link_error"],"clock":v["clock"]}),
             );
+            if recover && let Some(v) = history.last_mut() {
+                if let Some(repairs) = repairs_for_pass {
+                    v["repair"] = repairs;
+                }
+                v["placement_step_um"] = job.plan["placement"]["step"].clone();
+                v["search_grid_um"] = json!(b.d.grid);
+                v["narrow_start"] = json!(narrow);
+                v["planes_last"] = json!(rear);
+            }
             if missed.len() < score || v["ok"] == true {
                 score = missed.len();
                 v["board"] = json!(board.d);
@@ -500,11 +583,21 @@ pub(in crate::hdi) fn layout(
                 }
                 best = Some(v);
             }
-            if missed.is_empty() || missed == last {
+            if missed.is_empty() || (!recover && missed == last) {
                 break;
             }
             for key in &missed {
+                *failures.entry(key.clone()).or_default() += 1;
                 temp.rules.priority.insert(key.clone(), 5 + attempt);
+            }
+            if recover && attempt >= 4 {
+                // Accumulate pressure across the two directions instead of
+                // cycling priority between the last two blocked signals.
+                for (net, count) in &failures {
+                    temp.rules
+                        .priority
+                        .insert(net.clone(), 5 + count * 4 + i32::from(missed.contains(net)));
+                }
             }
             last = missed;
         }

@@ -1,0 +1,308 @@
+//! Resolve local, typed module instances with the existing hierarchy compiler.
+//! Only an intent crosses the boundary. No inline definitions, placements or copper.
+use super::*;
+use crate::system::hierarchy;
+use assembly::{number, text};
+
+fn resolve(instances: &Value) -> V {
+    let list = instances.as_array().ok_or("E_MODULE instances")?;
+    require((2..=16).contains(&list.len()), "module count")?;
+    let mut definitions = json!({});
+    let mut globals = Set::new();
+    let mut children = vec![];
+    for instance in list {
+        require(
+            instance.as_object().is_some_and(|o| {
+                o.keys()
+                    .all(|k| matches!(k.as_str(), "id" | "module" | "requires" | "bind" | "params"))
+            }) && instance.get("params").is_none_or(|v| {
+                v.as_object().is_some_and(|p| {
+                    p.values().all(|x| {
+                        x.is_number()
+                            || (x["value"].is_number()
+                                && x["unit"].is_string()
+                                && x.as_object().is_some_and(|a| a.len() == 2))
+                    })
+                })
+            }),
+            "module declaration or quantity",
+        )?;
+        let id = text(instance, "id")?;
+        let name = text(instance, "module")?;
+        let mut def = hierarchy::library(name, text(instance, "requires")?)?;
+        let mut child = instance.clone();
+        child["prefix"] = json!(format!("{id}_"));
+        let ports = child["bind"].as_object_mut().ok_or("E_MODULE ports")?;
+        if let Some(v) = def["constraints"].get("vector").cloned() {
+            let key = text(&v, "name")?;
+            let wires: Vec<String> =
+                parse(&ports.remove(key).ok_or("E_MODULE missing port vector")?)?;
+            let range = parse::<usize>(&v["min"])?..=parse::<usize>(&v["max"])?;
+            require(
+                range.contains(&wires.len()) && wires.len() <= 32,
+                "port vector width",
+            )?;
+            for (i, net) in wires.into_iter().enumerate() {
+                let pin = format!("{key}{}", i + 1);
+                require(
+                    ports.insert(pin.clone(), json!(net)).is_none()
+                        && def["ports"].get(&pin).is_none(),
+                    "duplicate vector port",
+                )?;
+                def["ports"][pin] = v["role"].clone();
+            }
+        }
+        for wire in ports.values() {
+            globals.insert(crate::lang::ident(
+                wire.as_str().ok_or("E_MODULE scalar binding")?,
+            )?);
+        }
+        require(
+            definitions.get(name).is_none_or(|d| *d == def),
+            "incompatible module definitions",
+        )?;
+        definitions[name] = def;
+        children.push(child);
+    }
+    definitions["project_root"] = json!({"id":"project_root","version":"1.0.0","parts":[],"ports":{},"globals":globals,"instances":children});
+    let ir =
+        hierarchy::Circuit::compile(&json!({"module":"project_root","definitions":definitions}))?;
+    Ok(ir.net())
+}
+
+fn parameters(v: &Value) -> V {
+    let mut params = v["parameters"].clone();
+    params
+        .as_object_mut()
+        .ok_or("E_MODULE parameters")?
+        .remove("i");
+    Ok(params)
+}
+
+pub(super) fn compile(
+    instances: &Value,
+    size: [u64; 2],
+    layers: usize,
+    policy: &Value,
+) -> Res<(Value, Value, Value)> {
+    require(
+        layers == 4 && size.iter().all(|x| (12000..=200000).contains(x)),
+        "four-layer assembly envelope",
+    )?;
+    let ir = resolve(instances)?;
+    let scope = &ir["hierarchy"]["instances"];
+    let mut controller = None;
+    let mut inputs = vec![];
+    for row in instances.as_array().ok_or("E_MODULE instances")? {
+        let path = format!("root/{}[0]", text(row, "id")?);
+        let leaf = &scope[&path];
+        match leaf["constraints"]["provider"].as_str() {
+            Some("mcu_design") => {
+                require(controller.replace(leaf).is_none(), "multiple controllers")?
+            }
+            Some("analog_capture") => inputs.push((path, leaf)),
+            None if leaf["module"] == "header" => {
+                let binding = &leaf["nets"];
+                require(
+                    binding["GND"] == "GND"
+                        && binding["P"] != binding["Q"]
+                        && binding["P"] != "GND"
+                        && binding["Q"] != "GND",
+                    "invalid header binding",
+                )?;
+            }
+            None if leaf["module"] == "probe" => {}
+            _ => {
+                return Err(format!(
+                    "E_UNSUPPORTED unbound physical provider {}",
+                    leaf["module"]
+                ));
+            }
+        }
+    }
+    let host = controller.ok_or("E_MISSING SPI controller")?;
+    let ports = &host["nets"];
+    let n = inputs.len() * 2;
+    require(
+        (2..=4).contains(&n)
+            && ports.as_object().is_some_and(|o| o.len() == 4 + n)
+            && ports["VIN"] == "VIN"
+            && ports["GND"] == "GND",
+        "shared rails or select count",
+    )?;
+    let mut used = Set::from(["VIN", "GND", "VREF", "VCC"]);
+    let mut outputs = Set::new();
+    let mut bindings = json!({});
+    for k in ["SCLK", "SDATA"] {
+        require(used.insert(text(ports, k)?), "shorted SPI bus")?;
+        bindings[k] = ports[k].clone();
+    }
+    for i in 1..=n {
+        let cs = text(ports, &format!("CS{i}"))?;
+        require(used.insert(cs) && outputs.insert(cs), "select conflict")?;
+    }
+    let mut digital = parameters(host)?;
+    let mut analog = parameters(inputs[0].1)?;
+    let mut owners = vec![];
+    for (index, (path, bank)) in inputs.iter().enumerate() {
+        let nets = &bank["nets"];
+        require(
+            parameters(bank)? == analog,
+            "shared reference and schedule require identical channel parameters",
+        )?;
+        for key in ["VIN", "GND", "SCLK", "SDATA"] {
+            if nets[key] != ports[key] {
+                return Err(format!("E_CONFLICT disconnected {key}"));
+            }
+        }
+        for j in 1..=2 {
+            let k = index * 2 + j;
+            let cs = text(nets, &format!("CS{j}"))?;
+            let raw = text(nets, &format!("IN{j}"))?;
+            require(
+                outputs.remove(cs) && used.insert(raw),
+                "undriven or duplicate channel port",
+            )?;
+            bindings[format!("CS{k}")] = json!(cs);
+            bindings[format!("IN{k}")] = json!(raw);
+            owners.push(json!({"instance":path,"channel":j,"index":k}));
+        }
+    }
+    for (x, y) in [
+        ("rail_v", "logic_v"),
+        ("supply_v", "supply_v"),
+        ("input_tolerance", "input_tolerance"),
+    ] {
+        if (number(&digital, x)? - number(&analog, y)?).abs() > 1e-9 {
+            return Err(format!("E_CONFLICT shared {x} vs {y}"));
+        }
+    }
+    for k in ["ambient_c", "max_rise_c", "max_drop_fraction", "board"] {
+        digital[k] = if k == "ambient_c" {
+            policy[k].clone()
+        } else {
+            policy["mcu"][k].clone()
+        };
+    }
+    digital["board"]["size"] = json!(size.map(|x| format!("{}.{:03}mm", x / 1000, x % 1000)));
+    digital["board"]["layers"] = json!(layers);
+    digital["op"] = json!("mcu_design");
+    digital["detail"] = json!(true);
+    let p = analog.as_object_mut().ok_or("E_MODULE ADC parameters")?;
+    let lo = p.remove("input_min_v").ok_or("E_MODULE input minimum")?;
+    let hi = p.remove("input_max_v").ok_or("E_MODULE input maximum")?;
+    analog["input_v"] = json!([lo, hi]);
+    analog["channels"] = json!(n);
+    analog["op"] = json!("analog_capture");
+    analog["layers"] = json!(layers);
+    analog["size_um"] = json!(size);
+    analog["ambient_c"] = policy["ambient_c"].clone();
+    analog["detail"] = json!(true);
+    analog["adc_choice"] = json!("auto");
+    analog["stage"] = json!("netlist");
+    let graph =
+        json!({"instances":instances,"ir":ir,"host":ports,"bind":bindings,"channels":owners});
+    Ok((
+        json!({"op":"mixed_capture","size_um":size,"layers":layers,"composition":graph,"digital":digital,"analog":analog}),
+        ir["hierarchy"].clone(),
+        json!({"ambient_c":policy["ambient_c"],"host":policy["mcu"]}),
+    ))
+}
+
+pub(in crate::hdi) fn constrain(spec: &mut Value, common: &Value) -> Res<()> {
+    carrier::project::check_conditions(common, &spec["digital"])?;
+    for (field, limit) in [
+        ("max_rise_c", "max_temperature_rise_c"),
+        ("max_drop_fraction", "dc_path_drop_fraction_max"),
+    ] {
+        require(
+            number(common, limit)? <= number(&spec["digital"], field)?,
+            "outside module screening range",
+        )?;
+        spec["digital"][field] = common[limit].clone();
+    }
+    let (_, entry) = assembly::stock::stocks()?
+        .into_iter()
+        .next()
+        .ok_or("E_PROJECT material")?;
+    let material = assembly::stock::stock(entry)?;
+    let rules = json!({"size":spec["size_um"],"line":150,"gap":150,"min_finished_um":250,"copper":material["laminate"]["copper_um"]});
+    spec["layers"] = json!(4);
+    carrier::project::check_rules(common, spec, &rules)?;
+    spec["material"] = material;
+    spec["common"] = common.clone();
+    Ok(())
+}
+
+pub(in crate::hdi) fn rebuild(q: &Value) -> V {
+    let policy: Value = serde_json::from_str(POLICY).map_err(|e| e.to_string())?;
+    let (mut spec, _, _) = compile(
+        &q["composition"]["instances"],
+        parse(&q["size_um"])?,
+        parse(&q["layers"])?,
+        &policy,
+    )?;
+    if let Some(c) = q.get("common") {
+        constrain(&mut spec, c)?
+    }
+    spec["detail"] = json!(true);
+    Ok(spec)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn input() -> Value {
+        let mut v: Value =
+            serde_json::from_str(include_str!("../../../examples/composition/request.json"))
+                .unwrap();
+        v["brief"]["stage"] = json!("compile");
+        v
+    }
+    #[test]
+    fn reusable_bank_and_swapped_bus() {
+        let mut req = input();
+        let i = &mut req["brief"]["instances"];
+        i[0]["bind"]["CS"] = json!(["south", "north", "CS3", "CS4"]);
+        i[1]["bind"]["CS"] = json!(["north", "south"]);
+        i[1]["params"]["rate_hz"] = json!({"value":20000,"unit":"Hz"});
+        let mut extra = i[1].clone();
+        extra["id"] = json!("more");
+        extra["bind"]["CS"] = json!(["CS3", "CS4"]);
+        extra["bind"]["IN1"] = json!("SENSE_A");
+        extra["bind"]["IN2"] = json!("SENSE_B");
+        i.as_array_mut().unwrap().push(extra);
+        i.as_array_mut()
+            .unwrap()
+            .push(json!({"id":"sense","module":"probe","requires":"=1.0.0","bind":{"P":"north"}}));
+        let mut q = super::super::run(&req["brief"], None).unwrap()["spec"].clone();
+        assert_eq!(q["analog"]["channels"], 4);
+        assert_eq!(q["composition"]["host"]["CS1"], "south");
+        assert_eq!(q["composition"]["bind"]["CS1"], "north");
+        assert_eq!(q["composition"]["bind"]["IN4"], "SENSE_B");
+        assert_eq!(q["composition"]["ir"]["test"], json!(["north"]));
+        constrain(&mut q, &req["common"]).unwrap();
+        q["detail"] = json!(true);
+        assert_eq!(rebuild(&q).unwrap(), q);
+        req["common"]["minimum_trace_gap_mm"] = json!([0.16, 0.15]);
+        assert!(constrain(&mut q, &req["common"]).is_err());
+    }
+    #[test]
+    fn refuse_disconnected_stale_or_ambiguous_graph() {
+        for (path, value) in [
+            ("/0/bind/CS/0", json!("CS2")),
+            ("/1/bind/IN1", json!("IN2")),
+            ("/1/bind/SDATA", json!("orphan")),
+            ("/1/requires", json!("=9.0.0")),
+            ("/1/params/rate_hz", json!({"value":20000,"unit":"V"})),
+            ("/1/id", json!("cpu")),
+        ] {
+            let mut q = input();
+            *q["brief"]["instances"].pointer_mut(path).unwrap() = value;
+            assert!(super::super::run(&q["brief"], None).is_err(), "{path}");
+        }
+        let mut q = input();
+        q["brief"]["instances"][0]["at"] = json!([0, 0]);
+        assert!(super::super::run(&q["brief"], None).is_err());
+    }
+}

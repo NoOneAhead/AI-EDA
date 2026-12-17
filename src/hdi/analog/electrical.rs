@@ -127,7 +127,8 @@ fn timing(r: &Request, book: &Book) -> V {
         "release_margin_ns":window-last-release,"quiet_margin_ns":window-last-release-quiet,
         "first_margin_ns":setup,"next_bit_setup_available_ns":data,
         "hold_available_ns":number(spec,"hold_min_ns")?,"acquisition_margin_ns":acquisition,
-        "schedule":["CS1","CS2"],"startup":"Both CS high. After supply stabilizes discard one complete frame per ADC.",
+        "schedule":(1..=r.channels).map(|i|format!("CS{i}")).collect::<Vec<_>>(),"startup":if r.channels == 2 {"Both CS high. After supply stabilizes discard one complete frame per ADC."}
+        else {"All CS high. After supply stabilizes discard one complete frame per ADC."},
         "scope":"Mutually exclusive active-low CS required. Shared tri-state SDATA. Host pad limits, timing and signal quality unverified."}),
     )
 }
@@ -163,7 +164,7 @@ pub(super) fn screen(r: &Request, b: &Book) -> V {
             && a.parameters["reference"] == "VDD"
             && f.parameters["output_v"] == v
             && (r.logic_v - v).abs() < 1e-9
-            && r.channels == 2,
+            && (r.channels == 2 || (r.layers == 4 && r.channels == 4)),
         "ADC bits, channel count or logic level",
     )?;
     require(
@@ -211,15 +212,16 @@ pub(super) fn screen(r: &Request, b: &Book) -> V {
     let pull_ohm = number(&p.parameters, "r_ohm")? * factors(&p.parameters, dt)?[0];
     let pull_ma = 1000. * v_max / pull_ohm;
     let adc_ma = number(adc, "iq_test_ma")?;
+    let channels = r.channels as f64;
     let buf_ma = (number(&u.limits, "iq_max_ua_per_channel_at_5v5")?
         + number(&a.limits, "input_leak_ua")?)
-        * 0.002;
-    // Explicit SDATA test-load condition. The receiver and inactive ADC
-    // must share this allowance. CS and SCLK are driven off board.
+        * (channels * 0.001);
+    // The receiver and all inactive converters share the SDATA test load.
+    // CS and SCLK are driven by the host.
     let sdata_ma = 0.2;
-    let leak = number(&a.limits, "sdata_off_leak_ua")?;
+    let leak = number(&a.limits, "sdata_off_leak_ua")? * (channels - 1.);
     let [min_duty, max_duty] = bounds(&a.limits, "duty_pct")?;
-    let off = number(&a.limits, "sdata_off_cap_pf")?;
+    let off = number(&a.limits, "sdata_off_cap_pf")? * (channels - 1.);
     require(
         min_duty <= 50.
             && max_duty >= 50.
@@ -234,7 +236,7 @@ pub(super) fn screen(r: &Request, b: &Book) -> V {
                 .is_none_or(|v| v.as_f64().is_some_and(|hi| r.logic_v.max(v_max) <= hi)),
         "ADC duty, digital voltage or shared data-line budget",
     )?;
-    let load_ma = 2. * adc_ma + buf_ma + pull_ma + sdata_ma;
+    let load_ma = channels * adc_ma + buf_ma + pull_ma + sdata_ma;
     let iq_ma = 0.001 * number(&f.limits, "iq_max_ua")?;
     require(
         load_ma <= rated
@@ -245,8 +247,8 @@ pub(super) fn screen(r: &Request, b: &Book) -> V {
     let mut cap_uf = [0., 0.];
     for (item, key, count) in [
         (reference, "output_bypass_mpn", 1.),
-        (adc, "bypass_mpn", 2.),
-        (buf, "bypass_mpn", 1.),
+        (adc, "bypass_mpn", channels),
+        (buf, "bypass_mpn", channels / 2.),
     ] {
         let part = b.get(text(item, key)?)?;
         let nominal = number(&part.parameters, "c_f")? * count * 1e6;

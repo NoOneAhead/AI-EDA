@@ -29,7 +29,7 @@ def tokenizer():
     return tiktoken.get_encoding("o200k_base")
 
 
-def call(exe, q, out):
+def call(exe, q, out, *, wire=None):
     data=enc(q)
     stats=dict(input_bytes=len(data))
     start=time.perf_counter()
@@ -62,6 +62,8 @@ def call(exe, q, out):
         finally:
             done.set()
             t.join()
+        if wire is not None:
+            wire.extend([data.decode(), reply.decode()])
         assert proc.returncode==0,(reply[:360],stderr[:360])
     duration=time.perf_counter()-start
     stats.update(seconds=duration,output_bytes=len(reply))

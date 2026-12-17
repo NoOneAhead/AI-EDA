@@ -69,8 +69,9 @@ pub(super) fn assess(d: &Value, old: &Value, analog: &Value) -> V {
         - number(ctrl, "hold_ns")?;
     let rate = number(analog, "rate_hz")?;
     let hclk = number(&d["electrical"]["i2c"], "hclk_hz")?;
-    let count = hclk / (rate * 2.);
-    let period = 1e9 / (rate * 2.);
+    let slots = rate * number(analog, "channels")?;
+    let count = hclk / slots;
+    let period = 1e9 / slots;
     let quiet = period / (1. + drift)
         - number(adc, "frame_clocks")? * 1e9 / slow
         - number(adc, "release_max_ns")?

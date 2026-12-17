@@ -135,6 +135,7 @@ impl Branch {
                         | "fpga_carrier"
                         | "bga_controller"
                         | "mcu_carrier"
+                        | "mixed_capture"
                 )
             ),
             "branch unsupported for this electrical model",
@@ -168,7 +169,9 @@ impl Branch {
             provenance["dc_budget"] = budget.clone();
             provenance["knowledge"] = full["design"]["selection"]["knowledge"].clone();
         }
-        if req.op == "hardware_project" {
+        if full["design"]["mixed_cases"].is_object() {
+            provenance["load_digest"] = json!(hash(&state.design["mixed_cases"].to_string()));
+        } else if req.op == "hardware_project" {
             provenance["load_digest"] = json!(hash(&state.design["physical"]["cases"].to_string()));
         }
         Ok(Self {
@@ -199,6 +202,13 @@ impl Branch {
                 "acquisition load or budget changed",
             )?;
             analog::check_knowledge(&self.provenance["knowledge"])?;
+        }
+        if self.provenance["engine"] == "mixed_capture" {
+            require(
+                self.provenance["load_digest"] == hash(&d["mixed_cases"].to_string()),
+                "module load cases changed",
+            )?;
+            carrier::mixed::verify(d)?;
         }
         if self.provenance["engine"] == "mcu_carrier" {
             require(

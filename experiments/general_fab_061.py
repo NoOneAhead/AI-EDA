@@ -49,7 +49,8 @@ def decode_legend(d, p, raw, record, *, bottom=False):
         check(ref in declared, "E_LEGEND_PART", ref)
         part = declared[ref]
         header = ref in p["headers"] or ref in leads
-        check(a["header"] is header and a["polar"] is False, "E_LEGEND_ROLE", ref)
+        marks = p.get("polarity", {}).get(ref)
+        check(a["header"] is header and a["polar"] is bool(marks), "E_LEGEND_ROLE", ref)
         if header:
             headers[ref] = {}
         for i, pin in enumerate(a["pins"], 1):
@@ -60,7 +61,7 @@ def decode_legend(d, p, raw, record, *, bottom=False):
             check(
                 pin["id"] == name
                 and pin["net"] == net
-                and pin["mark"] == ("1" if label == first else "")
+                and pin["mark"] == (marks[i-1] if marks else "1" if label == first else "")
                 and pin["at"] == list(p["pads"][name][1]),
                 "E_LEGEND_PIN",
                 name,
@@ -126,6 +127,11 @@ def assembly(d, p, folder, root=".", *, source=None):
         (folder / ("assembly." + ext)).is_file() for ext in ("json", "svg")
     ):
         return grade(gaps=["MISSING_ASSEMBLY_MAP"], references=sorted(p["headers"]))
+    if p.get("legacy"):
+        # The drawing renderer resolves omitted packages from the same locked book.
+        parts = [dict(x, package=x.get("package") or p["legacy"][x["mpn"]])
+                 for x in d["board"]["parts"]]
+        d = dict(d, board=dict(d["board"], parts=parts))
     raw = (folder / "assembly.svg").read_bytes()
     idx = document(folder / "assembly.json")
     test = decode_legend(d, p, raw, idx)
@@ -399,6 +405,13 @@ def controls(
     def jig(x):
         return window.fixtures(x, g, p, masks, paste, spec)
 
+    if d.get("mixed_cases") and d.get("required_access"):
+        changed = deepcopy(d)
+        changed.pop("required_access")
+        mutation("dropped_probe_contract", "E_PROBE_DECLARATION", lambda: jig(changed), bad)
+        changed = deepcopy(d)
+        changed["contacts"] = [v for v in changed["contacts"] if v["net"] not in d["required_access"]]
+        mutation("missing_signal_access", "E_POWER_ACCESS", lambda: jig(changed), bad)
     changed = deepcopy(d)
     changed["contacts"].pop()
     mutation("missing_power_access", "E_POWER_ACCESS", lambda: jig(changed), bad)
@@ -584,7 +597,14 @@ def inspect(d, files, src, identity, folder, mutate, root, require_pressure=Fals
         checks["M10"] = _unverified(error)
     try:
         if folder is not None:
-            declared = usb_mixed.stock_deck(d, src, identity) if usb else src["solution"]["board"]
+            if identity.get("parent") and src.get("mixed_cases"):
+                # A replayed move supplies the pre-DFT deck directly. Require
+                # exact copper, probes and contacts after the fixed-fixture review.
+                check(all(src[k] == d[k] for k in ("board", "key", "routes", "contacts", "fixture")),
+                      "E_EDIT_DECK")
+                declared = src["board"]
+            else:
+                declared = usb_mixed.stock_deck(d, src, identity) if usb else src["solution"]["board"]
             # Fixture insertion can add probes, never alter the declared deck.
             check(
                 set(declared["probes"]) <= set(d["board"]["probes"])
@@ -611,7 +631,7 @@ def inspect(d, files, src, identity, folder, mutate, root, require_pressure=Fals
                                    placed["pins"], rb.read(rules)["usb"]["link"]["corners"])
             if bridge is not None:
                 report["ground_bridge"] = bridge
-        if p.get("lead_specs") or p.get("mixed_leads"):
+        if p.get("lead_specs") or p.get("mixed_leads") or (src.get("mixed_cases") and ge.get("leads")):
             report["lead_annulus"] = dict(count=len(ge["leads"]), fit_verified=False,
                 scope="Nominal tool ring minus policy. Tool +75 um, axis shifts 50 um and edge loss 15 um are pressure only.",
                 by_terminal={pin: dict(nominal_margin_um=(v["land"]-v["tool"])/2-spec["policy"]["ring"],
@@ -689,6 +709,10 @@ def audit(pkg, mutate=True, root=".", require_pressure=False):
     request = document(folder / "request.json")
     brief = request.get("brief", request)
     window.public_common(folder)
+    if "instances" in brief:
+        check(brief == receipt["execution"]["brief"]
+              and d["source"]["composition"]["instances"] == brief["instances"]
+              and src["source"] == d["source"], "E_MODULE_SOURCE")
     if "layers" in brief:
         check(
             brief["layers"] == len(d["board"]["copper"])

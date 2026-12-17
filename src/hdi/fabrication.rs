@@ -292,6 +292,19 @@ fn review(q: &Value, out: Option<&Path>, pending: bool) -> V {
     if let Some(v) = req.fixture {
         request["fixture"] = v;
     }
+    if d["source"]["op"] == "mixed_capture" && d["source"]["material"].is_object() {
+        let drill = &d["source"]["material"]["drill_design"];
+        let pressure =
+            json!({"xy_each_um":drill["position_axis_um"],"tool_plus_um":drill["tool_plus_um"]});
+        require(
+            request["fixture"]
+                .get("drill_pressure")
+                .is_none_or(|v| *v == pressure),
+            "mixed drill envelope changed",
+        )?;
+        request["fixture"]["drill_pressure"] = pressure;
+        request["search_reserve_um"] = json!(170);
+    }
     if let Some(v) = req.budget {
         request["budget"] = json!(v);
     }
@@ -390,7 +403,7 @@ fn review(q: &Value, out: Option<&Path>, pending: bool) -> V {
             conditions.is_none()
                 && (1..=8).contains(&cases.len())
                 && if mixed.is_some() {
-                    cases.len() == 4
+                    cases.len() == 2 * parse::<usize>(&d["source"]["analog"]["channels"])?
                 } else {
                     pending || screens["all_screens_met"].is_boolean()
                 },

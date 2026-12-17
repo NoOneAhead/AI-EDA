@@ -56,17 +56,17 @@ def negative(exe, brief, d):
     return faults
 
 
-def check(d, review):
+def check(d, review, channels=2):
     power=review["power"]
     cases=d["mixed_cases"]["cases"]
-    assert len(cases)==len(power["cases"])==4 and power["ok"]
+    assert channels in (2, 4) and len(cases)==len(power["cases"])==2*channels and power["ok"]
     assert d["electrical"]["nominal_screen"] and d["spi_screen"]["ok"]
     assert not d["spi_screen"]["verified"] and d["spi_screen"]["status"]=="conditional"
-    assert d["source"]["analog"]["channels"]==2 and not d["open"]
-    assert d["adc"]==d["schematic"]["bom"]["AU1"]==d["schematic"]["bom"]["AU2"]
+    assert d["source"]["analog"]["channels"]==channels and not d["open"]
+    assert all(d["adc"]==d["schematic"]["bom"][f"AU{i+1}"] for i in range(channels))
     assert len(d["port"]["search"])==8 and len(d["port"]["sensitivity"])==2
     assert all("at" not in part for part in d["request"]["board"]["parts"])
-    assert {r["channel"] for r in cases}=={1,2}
+    assert [r["channel"] for r in cases]==list(range(1,channels+1))*2
     rows=[]
     for i,(c,r) in enumerate(zip(cases,power["cases"],strict=True)):
         raw=r["solved"]
@@ -75,7 +75,7 @@ def check(d, review):
         n=lim["host_load_count"]
         request=c["conditions"]["loads"]
         sinks=raw["terminals"]
-        assert len(sinks)==len(request)==n+6
+        assert len(sinks)==len(request)==n+3+channels+channels//2
         for port,term in zip(request,sinks,strict=True):
             assert port["source"]==term["source"] and port["sink"]==term["sink"]
         assert sinks[n]["sink"]==["AUR.4","AUR.1"]

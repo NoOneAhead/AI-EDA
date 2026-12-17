@@ -12,7 +12,7 @@ pub(in crate::hdi) const REVIEW_GAPS: &[&str] = &[
     "assembly_and_physical_tests",
 ];
 
-fn assign(c: &mut Circuit, old: &Value, option: &Value) -> V {
+fn assign(c: &mut Circuit, old: &Value, option: &Value, q: &Value) -> V {
     let chip = text(&old["design"]["trace"]["mux"], "controller")?;
     let pins: [String; 4] = parse(&option["pins"])?;
     let gpio = parse::<Vec<Value>>(&old["gpio"])?;
@@ -45,7 +45,7 @@ fn assign(c: &mut Circuit, old: &Value, option: &Value) -> V {
         );
         reserved.extend(ids);
     }
-    let extra = gp
+    let mut extra: Vec<_> = gp
         .iter()
         .filter(|n| !reserved.contains(*n))
         .filter_map(|n| {
@@ -55,17 +55,26 @@ fn assign(c: &mut Circuit, old: &Value, option: &Value) -> V {
                 .contains(pad)
                 .then_some((k.abs_diff(first), std::cmp::Reverse(k), n))
         })
-        .min()
-        .ok_or("E_MUX need a second independent GPIO select")?
-        .2
-        .clone();
+        .collect();
+    extra.sort();
+    let count = parse::<usize>(&q["analog"]["channels"])?;
+    require(
+        (2..=4).contains(&count) && extra.len() >= count - 1,
+        "insufficient independent GPIO selects",
+    )?;
     let mut roles = json!({});
-    for (name, role, pin) in [
-        ("SCLK", "output", &pins[0]),
-        ("SDATA", "input", &pins[2]),
-        ("CS1", "output", &pins[3]),
-        ("CS2", "output", &extra),
-    ] {
+    let mut pins_used = vec![
+        ("SCLK".to_string(), "output", &pins[0]),
+        ("SDATA".to_string(), "input", &pins[2]),
+        ("CS1".to_string(), "output", &pins[3]),
+    ];
+    for (i, (_, _, pin)) in extra.into_iter().take(count - 1).enumerate() {
+        pins_used.push((format!("CS{}", i + 2), "output", pin));
+    }
+    for (signal, role, pin) in pins_used {
+        let name = q["composition"]["host"][&signal]
+            .as_str()
+            .unwrap_or(&signal);
         let terminal = c.ordinal(&format!("{chip}.{pin}"))?.to_owned();
         let pad = terminal.split_once('.').ok_or("E_MUX terminal")?.1;
         let m =
@@ -83,7 +92,10 @@ fn assign(c: &mut Circuit, old: &Value, option: &Value) -> V {
         )?;
         site[2] = json!(role);
         m["bind"][pad] = json!(name);
-        roles[name] = json!({"pin":pin,"terminal":terminal,"role":role});
+        roles[&signal] = json!({"pin":pin,"terminal":terminal,"role":role});
+        if q.get("composition").is_some() {
+            roles[&signal]["net"] = json!(name);
+        }
         c.a.nc.retain(|id| id != &terminal);
         c.roles.insert(terminal.clone(), role.to_string());
         require(
@@ -96,9 +108,12 @@ fn assign(c: &mut Circuit, old: &Value, option: &Value) -> V {
     )
 }
 
-fn append(c: &mut Circuit, a: &Value, plan: &mut Value) -> Res<()> {
+fn append(c: &mut Circuit, a: &Value, plan: &mut Value, q: &Value) -> Res<()> {
     let [width, height]: [i32; 2] = parse(&plan["board"]["size"])?;
     let split = width * 2 / 5;
+    let count = parse::<i32>(&q["analog"]["channels"])?;
+    let wires = &q["composition"]["bind"];
+    let rename = |s: &str| wires[s].as_str().unwrap_or(s).to_string();
     let rules = &mut plan["board"]["rules"];
     let win = &mut rules["window"];
     for rect in win
@@ -115,17 +130,18 @@ fn append(c: &mut Circuit, a: &Value, plan: &mut Value) -> Res<()> {
     let members = a["members"].as_array().ok_or("E_MIXED ADC members")?;
     let original = &a["schematic"];
     let terminals = parse::<Map<String, Vec<String>>>(&original["nets"])?;
-    let removed = |id: &str| matches!(id, "JPWR" | "JSPI");
-    let mut stripped = 0;
     for m in members {
         let id = text(m, "id")?;
-        if removed(id) {
-            stripped += 1;
-            continue;
-        }
         let new = format!("A{id}");
         let mut item = m.clone();
         item["id"] = json!(new);
+        for net in item["bind"]
+            .as_object_mut()
+            .ok_or("E_MODULE part pins")?
+            .values_mut()
+        {
+            *net = json!(rename(net.as_str().ok_or("E_MODULE net")?));
+        }
         require(
             item["mpn"] == original["bom"][id]
                 && c.a
@@ -135,26 +151,27 @@ fn append(c: &mut Circuit, a: &Value, plan: &mut Value) -> Res<()> {
             "BOM collision",
         )?;
         c.a.parts.push(item);
-        win[&new] = match id {
-            "J1" => json!([[0, 0], [split / 3, height / 2]]),
-            "J2" => json!([[0, height / 2], [split / 3, height]]),
-            _ => json!([[0, 0], [split, height]]),
+        win[&new] = if let Some(i) = id.strip_prefix('J').and_then(|s| s.parse::<i32>().ok()) {
+            require((1..=count).contains(&i), "channel region")?;
+            json!([
+                [0, height * (i - 1) / count],
+                [split / 3, height * i / count]
+            ])
+        } else {
+            json!([[0, 0], [split, height]])
         };
     }
-    require(stripped == 2, "ADC internalization ports")?;
-    for (net, terms) in terminals {
-        if !matches!(
-            net.as_str(),
-            "SCLK" | "SDATA" | "CS1" | "CS2" | "GND" | "VIN"
-        ) {
-            require(!c.a.nets.contains_key(&net), "module net collision")?;
-        }
+    let mut unique = Set::new();
+    for (local, terms) in terminals {
+        let net = rename(&local);
+        let shared =
+            matches!(local.as_str(), "SCLK" | "SDATA" | "GND" | "VIN") || local.starts_with("CS");
+        require(
+            unique.insert(net.clone()) && c.a.nets.contains_key(&net) == shared,
+            "module net collision or open port",
+        )?;
         let list = c.a.nets.entry(net).or_default();
-        for t in terms {
-            if !removed(t.split_once('.').ok_or("E_ADC pin")?.0) {
-                list.push(format!("A{t}"));
-            }
-        }
+        list.extend(terms.into_iter().map(|t| format!("A{t}")));
         list.sort();
         require(list.len() >= 2, "one-ended internal signal")?;
     }
@@ -164,6 +181,9 @@ fn append(c: &mut Circuit, a: &Value, plan: &mut Value) -> Res<()> {
     c.a.nc.sort();
     for pin in ["VREF", "VIN", "VCC", "GND"] {
         require(c.a.nets.contains_key(pin), "missing distinct rail")?;
+    }
+    if let Some(graph) = q.get("composition") {
+        connect_passives(c, &graph["ir"])?;
     }
     rules["width_um"]["VREF"] = json!(250);
     rules["power"]["paths"] = json!(
@@ -179,7 +199,44 @@ fn append(c: &mut Circuit, a: &Value, plan: &mut Value) -> Res<()> {
     }
     Ok(())
 }
-fn converters(analog: &Value, e: &Value, port: &mut Value) -> V {
+// Local connector pins are mapped by catalog ordinal, never by drawing position.
+fn connect_passives(c: &mut Circuit, ir: &Value) -> Res<()> {
+    let mut book = bind::book()?;
+    for (id, part) in ir["bom"].as_object().ok_or("E_MODULE component list")? {
+        let mpn = text(part, "mpn")?;
+        let d = crate::catalog::query(mpn, None)?;
+        require(part["sha256"] == d["sha256"], "module device digest")?;
+        bind::adapt(&mut book, &d)?;
+        let device = book.get(mpn)?;
+        device.screen(150, 80, 250)?;
+        let mut pins = Assignment::default();
+        for pin in part["pins"].as_object().ok_or("E_MODULE pin map")?.values() {
+            let net = text(pin, "net")?;
+            require(
+                c.a.nets.contains_key(net),
+                "connector references unknown net",
+            )?;
+            pins.pin(parse(&pin["pad"])?, net)?;
+        }
+        c.a.add(&book, id, mpn, pins)?;
+    }
+    for net in parse::<Vec<String>>(&ir["test"])? {
+        require(c.a.nets.contains_key(&net), "unknown test net")?;
+    }
+    Ok(())
+}
+
+fn converters(q: &Value, e: &Value, port: &mut Value) -> V {
+    let analog = &q["analog"];
+    let limits = q
+        .get("common")
+        .map(|_| -> Res<[f64; 2]> {
+            Ok([
+                number(&q["digital"], "max_rise_c")?,
+                number(&q["digital"], "max_drop_fraction")?,
+            ])
+        })
+        .transpose()?;
     let source = match port["unit"].as_str() {
         Some("SPI1") => number(&e["i2c"], "hclk_hz")?,
         Some("SPI2") => number(&e["i2c"], "pclk1_hz")?,
@@ -193,7 +250,7 @@ fn converters(analog: &Value, e: &Value, port: &mut Value) -> V {
         let mut spec = analog.clone();
         let clock = source / f64::from(divisor);
         spec["sclk_hz"] = json!(clock);
-        let a = analog::module(&spec)?;
+        let a = analog::module(&spec, limits)?;
         search.push(json!({"divisor":divisor,"hz":clock,"selection":a["selection"]}));
         if a["ok"] != true {
             continue;
@@ -202,7 +259,7 @@ fn converters(analog: &Value, e: &Value, port: &mut Value) -> V {
         for hz in [clock * (1. - drift), clock * (1. + drift)] {
             spec["adc_choice"] = a["adc_mpn"].clone();
             spec["sclk_hz"] = json!(hz);
-            if let Ok(v) = analog::module(&spec)
+            if let Ok(v) = analog::module(&spec, limits)
                 && v["ok"] == true
             {
                 timing.push(v["electrical"]["spi"].clone());
@@ -232,13 +289,36 @@ fn compile(q: &Value, old: &Value, option: &Value, lib: &Value) -> Res<(Circuit,
         "shared board dimensions",
     )?;
     let digital = electrical::screen(&c, old)?;
-    let mut port = assign(&mut c, old, option)?;
-    let a = converters(&q["analog"], &digital, &mut port)?;
-    append(&mut c, &a, &mut plan)?;
+    let mut port = assign(&mut c, old, option, q)?;
+    let a = converters(q, &digital, &mut port)?;
+    append(&mut c, &a, &mut plan, q)?;
+    if let Some(m) = q.get("material") {
+        assembly::stock::apply(&mut plan["board"], m)?;
+        carrier::project::check_rules(&q["common"], q, &plan["board"])?;
+    }
     let mut result = json!({"ok":true,"status":"netlist","qualified":false,"production":false,"measured":false,
        "request":plan,"source":q,"port":port,"analog":a["electrical"],"adc":a["adc_mpn"],"pin_map":a["pin_map"],"electrical":digital,
        "schematic":{"bom":c.a.bom,"nets":c.a.nets,"nc":c.a.nc},"mux":t["mux"],"bypass":c.bypass,
        "parts":c.a.parts.len(),"nets":c.a.nets.len(),"holds":REVIEW_GAPS});
+    if let Some(m) = q.get("material") {
+        result["package_revisions"] = a["package_revisions"].clone();
+        result["selection"] = a["selection"].clone();
+        result["adc_mpn"] = a["adc_mpn"].clone();
+        for key in ["laminate", "drill_design", "stock_provenance"] {
+            result[key] = m[key].clone()
+        }
+    }
+    if let Some(ir) = q["composition"].get("ir") {
+        if ir["test"].as_array().is_some_and(|a| !a.is_empty()) {
+            result["required_access"] = ir["test"].clone();
+        }
+        let pins = &q["composition"]["bind"];
+        result["analog"]["spi"]["schedule"] = json!(
+            (1..=parse::<usize>(&q["analog"]["channels"])?)
+                .map(|i| &pins[format!("CS{i}")])
+                .collect::<Vec<_>>()
+        );
+    }
     result["spi_screen"] = spi::assess(&result, old, &q["analog"])?;
     Ok((c, result))
 }
@@ -249,8 +329,9 @@ pub(in crate::hdi) use binding::verify;
 pub(in crate::hdi) mod power;
 fn screen(d: &mut Value, c: &Circuit, old: &Value) -> Res<()> {
     let mut cases = vec![];
+    let count = parse::<usize>(&d["source"]["analog"]["channels"])?;
     for corner in 0..2 {
-        for channel in 1..=2 {
+        for channel in 1..=count {
             cases.push(power::condition(c, old, d, corner, channel)?)
         }
     }
@@ -264,19 +345,45 @@ fn screen(d: &mut Value, c: &Circuit, old: &Value) -> Res<()> {
   "reference_input_v":record.limits["voltage_v"],"reference_dropout_v":reference["dropout_max_v"],
   "reference_v":e["reference_v"],"reference_rated_ma":record.limits["rated_ma"],
   "limit_v":e["dc"]["limit_v"],"conditional_v":e["dc"]["conditional_v"]});
+    let mut limits = limits;
+    if count != 2 {
+        limits["channels"] = json!(count);
+    }
     d["mixed_cases"] = json!({"limits":limits,"cases":cases});
     Ok(())
 }
 
+fn controller(q: &Value) -> V {
+    if q.get("composition").is_some() {
+        crate::design::mcu_brief::hardware_module(&q["digital"])
+    } else {
+        crate::design::mcu_brief::module(&q["digital"])
+    }
+}
+
 pub(in crate::hdi) fn run(q: &Value) -> V {
-    let old = crate::design::mcu_brief::module(&q["digital"])?;
+    let deadline = if let Some(common) = q.get("common") {
+        Some(
+            Instant::now()
+                .checked_add(std::time::Duration::from_secs(parse(
+                    &common["budget"]["time_s"],
+                )?))
+                .ok_or("E_PROJECT time limit")?,
+        )
+    } else {
+        None
+    };
+    let old = controller(q)?;
     if old["ok"] != true {
-        return Ok(old);
+        return Ok(json!({"ok":false,"status":"controller_selection","variants":[old]}));
     }
     let lib = library()?;
     let mut variants = vec![];
     let mut selected = None;
     for option in old["options"].as_array().ok_or("E_MUX SPI options")? {
+        if deadline.is_some_and(|t| Instant::now() >= t) {
+            break;
+        }
         let (c, mut d) = match compile(q, &old, option, &lib) {
             Ok(v) => v,
             Err(e) => {
@@ -285,7 +392,7 @@ pub(in crate::hdi) fn run(q: &Value) -> V {
             }
         };
         screen(&mut d, &c, &old)?;
-        let result = compose::layout(&d["request"], &c.bypass, &lib, true);
+        let result = compose::layout(&d["request"], &c.bypass, &lib, deadline);
         let solution = match result {
             Ok(v) => v,
             Err(err) => {

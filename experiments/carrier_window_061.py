@@ -241,6 +241,36 @@ def controller_records(required, root, source):
     return records
 
 
+def catalog_records(required, library):
+    """Reconstruct carrier pads from the locked device DSL, not board lands."""
+    from delivery_042 import footprint
+
+    book = rb.reference(library / "mcu_carrier/parts.json")
+    check(book["schema"] == "MCUCarrierParts/1", "E_CARRIER_BOOK")
+    interface = book["interfaces"]
+    cards = {name: book["parts"][name] for name in required & book["parts"].keys()}
+    for name in required & interface["envelope_um"].keys():
+        path = library / (name + ".json")
+        part = rb.reference(path)
+        pads = footprint(part["geometry"])
+        pins = part["pins"]
+        check(part["mpn"] == name and [p["number"] for p in pins] == list(range(1,len(pads)+1)),
+              "E_CARRIER_DEVICE", name)
+        x, y, z = interface["envelope_um"][name]
+        card = dict(source=f"catalog:{name} SHA256 {rb.sha(path.read_bytes())}",
+                    pins=[str(p["number"]) for p in pins], functions=[p["name"] for p in pins],
+                    roles=[p["role"] for p in pins], package=part["package"], origin="center",
+                    pads_um=[list(row[:4]) for row in pads], mask_clearance_um=50,
+                    body_um=[x,y], height_um=z, body_basis="envelope", height_basis="envelope")
+        if any(row[4] for row in pads):
+            tool, bore, plating = interface["pth_um"]
+            check(tool == bore + 2*plating and all(row[4] == bore for row in pads),
+                  "E_CARRIER_LEAD", name)
+            card["pth_um"] = [tool, bore, plating]
+        cards[name] = card
+    return cards
+
+
 def records_for(required, root, source):
     """Use one library tree. Do not fall back to a process-global current directory."""
     library = Path(root) / "library"
@@ -316,6 +346,15 @@ def records_for(required, root, source):
             record = book["parts"][k]
             check(records.setdefault(k, record) == record, "E_RECORD_CONFLICT", k)
             origins.setdefault(k, set()).add(path.parent)
+    if source.get("mixed_cases") and source.get("source", {}).get("op") == "mixed_capture":
+        for mpn, card in catalog_records(required, library).items():
+            # Shared passives may have different sourcing notes. Never replace
+            # a conflicting pad, pin function, polarity or physical envelope.
+            if mpn in records:
+                for key in ("package", "pins", "roles", "functions", "origin", "pads_um",
+                            "mask_clearance_um", "body_um", "height_um", "pth_um"):
+                    check(records[mpn].get(key) == card.get(key), "E_RECORD_CONFLICT", (mpn, key))
+            records[mpn] = card
     if "book_lands" in source:
         selection = source["book_lands"]
         versions = selection["versions"]
@@ -836,6 +875,8 @@ def package_data(d, geometry, root=".", source=None):
         conflicts=gaps,
         drawings=drawings,
         shaped=shaped,
+        polarity={ref: names for ref, mpn in d["schematic"]["bom"].items()
+                  if len(names := records[mpn]["functions"]) == 2 and set(names) == {"A", "K"}},
         legacy=previous, **extra,
     )
 
@@ -1360,6 +1401,12 @@ def fixtures(d, geo, p, masks, paste, spec):
     f = rb.unique([(r["net"], r) for r in d["contacts"]])
     moving = {v["net"]: v["probe"] for v in d["routes"] if v["probe"]}
     targets = set(p["rails"]) | set(b["planes"].values())
+    if d.get("mixed_cases") and d["source"].get("composition"):
+        graph = d["source"]["composition"]
+        extra = {v["bind"]["P"] for v in graph["instances"] if v["module"] == "probe"}
+        check(extra == set(graph["ir"]["test"]) == set(d.get("required_access", []))
+              and extra <= d["schematic"]["nets"].keys(), "E_PROBE_DECLARATION")
+        targets.update(extra)
     for part in b["parts"]:
         for pin, _, role, *_ in (part.get("package") or {}).get("sites", []):
             if role in ("source", "power", "ground"):
@@ -2134,7 +2181,7 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
         check(not pkg.get("route_exclusion_um") or "exclusions" in p, "E_SCOPE_SPECIAL_KEEP_OUT")
         x, y = item["at"]
         distances = {"top": y, "left": x, "bottom": h - y, "right": w - x}
-        if name in rule["edge"]:
+        if name in rule.get("edge", {}):
             check(
                 any(
                     item["rot"] == turn and distances[side] == v

@@ -202,6 +202,9 @@ impl Router<'_> {
         Err("E_CARRIER no direct bond".into())
     }
     fn tree(&mut self, net: &str, top: bool) -> Res<()> {
+        self.branch(net, top, false)
+    }
+    fn branch(&mut self, net: &str, top: bool, narrow_first: bool) -> Res<()> {
         let b = self.w.b;
         let mut pins = b.nets[net].clone();
         pins.sort_by_key(|&i| {
@@ -220,7 +223,20 @@ impl Router<'_> {
             }
             let (_, u, v, i) = edges.into_iter().min().ok_or("E_CARRIER empty tree")?;
             if !self.prelinked.contains(&(u, v)) {
-                self.join(u, Some(v), top)?;
+                let width = |i: usize| {
+                    b.pins[i]
+                        .land
+                        .as_ref()
+                        .map(|r| r.size.0.min(r.size.1))
+                        .unwrap_or_default()
+                };
+                // Start in the narrow escape corridor. A wide pad is easier
+                // to approach with an off-grid tail than a crowded lead.
+                if narrow_first && !through(&b.pins[v]) && width(v) <= width(u) {
+                    self.join(v, Some(u), top)?;
+                } else {
+                    self.join(u, Some(v), top)?;
+                }
             }
             done.push(v);
             pins.remove(i);
@@ -250,6 +266,17 @@ pub(super) fn tied(
     rear: bool,
     priority: &Set<String>,
     ties: &[(String, String, i32, i32)],
+) -> V {
+    route_with(b, bypass, rear, priority, ties, false)
+}
+
+pub(super) fn route_with(
+    b: &Board,
+    bypass: &[(String, String, i32, i32)],
+    rear: bool,
+    priority: &Set<String>,
+    ties: &[(String, String, i32, i32)],
+    narrow_first: bool,
 ) -> V {
     let mut router = Router {
         w: World::new(b)?,
@@ -381,7 +408,11 @@ pub(super) fn tied(
         } else {
             for &net in &order {
                 if !matches!(net.as_str(), "OSCIN" | "OSCOUT") {
-                    router.tree(net, false)?;
+                    router.branch(
+                        net,
+                        false,
+                        narrow_first && !b.d.rules.width_um.contains_key(net),
+                    )?;
                 }
             }
         }
@@ -483,6 +514,20 @@ pub(in crate::hdi) fn check_links(b: &Board, paths: &[Run], rules: &Value) -> V 
 }
 
 pub(super) fn subset(b: &Board, keep: &[Run], order: &[String], reverse: &Set<String>) -> V {
+    subset_with(b, keep, order, reverse, false)
+}
+
+pub(super) fn cut(b: &Board, keep: &[Run], order: &[String], narrow: bool) -> V {
+    subset_with(b, keep, order, &Set::new(), narrow)
+}
+
+fn subset_with(
+    b: &Board,
+    keep: &[Run],
+    order: &[String],
+    reverse: &Set<String>,
+    narrow: bool,
+) -> V {
     let all: Set<String> = b.nets.keys().cloned().collect();
     let frozen: Set<String> = keep.iter().map(|r| r.net.clone()).collect();
     let dirty: Set<String> = order.iter().cloned().collect();
@@ -533,7 +578,7 @@ pub(super) fn subset(b: &Board, keep: &[Run], order: &[String], reverse: &Set<St
         if reverse.contains(net) && b.nets[net].len() == 2 {
             router.join(b.nets[net][1], Some(b.nets[net][0]), false)?;
         } else {
-            router.tree(net, false)?;
+            router.branch(net, false, narrow)?;
         }
     }
     let mut routes = keep.to_vec();

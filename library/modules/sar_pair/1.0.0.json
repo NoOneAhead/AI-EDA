@@ -1,0 +1,106 @@
+{
+  "id": "sar_pair",
+  "version": "1.0.0",
+  "ports": {
+    "VIN": "rail",
+    "GND": "ground",
+    "SCLK": "in",
+    "SDATA": "io",
+    "IN1": "analog",
+    "IN2": "analog"
+  },
+  "parts": [],
+  "params": {
+    "supply_v": {
+      "default": 5,
+      "min": 1,
+      "max": 12,
+      "unit": "V"
+    },
+    "input_tolerance": {
+      "default": 0.05,
+      "min": 0,
+      "max": 0.2
+    },
+    "input_min_v": {
+      "default": 0.2,
+      "min": 0,
+      "max": 5,
+      "unit": "V"
+    },
+    "input_max_v": {
+      "default": 3,
+      "min": 0,
+      "max": 5,
+      "unit": "V"
+    },
+    "source_ohm": {
+      "default": 100,
+      "min": 0.1,
+      "max": 10000000,
+      "unit": "ohm"
+    },
+    "min_bits": {
+      "default": 12,
+      "min": 1,
+      "max": 24
+    },
+    "rate_hz": {
+      "default": 20000,
+      "min": 1,
+      "max": 1000000,
+      "unit": "Hz"
+    },
+    "logic_v": {
+      "default": 3.3,
+      "min": 1,
+      "max": 5,
+      "unit": "V"
+    },
+    "pass_hz": {
+      "default": 100,
+      "min": 1,
+      "max": 1000000,
+      "unit": "Hz"
+    },
+    "max_loss_db": {
+      "default": 1,
+      "min": 0,
+      "max": 120,
+      "unit": "dB"
+    },
+    "stop_hz": {
+      "default": 10000,
+      "min": 1,
+      "max": 10000000,
+      "unit": "Hz"
+    },
+    "min_stop_db": {
+      "default": 30,
+      "min": 0,
+      "max": 120,
+      "unit": "dB"
+    },
+    "max_dc_fraction": {
+      "default": 0.01,
+      "min": 0,
+      "max": 1
+    }
+  },
+  "constraints": {
+    "provider": "analog_capture",
+    "vector": {
+      "name": "CS",
+      "role": "in",
+      "min": 2,
+      "max": 2
+    },
+    "source": "AnalogParts/1, converter registry, MixedSPI/1",
+    "features": [
+      "dual follower",
+      "shared reference",
+      "tri-state SPI",
+      "mutually exclusive selects"
+    ]
+  }
+}

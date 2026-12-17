@@ -17,7 +17,8 @@ pub(super) fn condition(
     let adc = number(e, "adc_ma")? * 1e-3;
     let load = number(e, "load_ma")? * 1e-3;
     let pull = number(e, "pull_ma")? * 1e-3;
-    let buf = number(e, "buffer_ma")? * 1e-3;
+    let count = parse::<usize>(&design["source"]["analog"]["channels"])?;
+    let buf = number(e, "buffer_ma")? * 1e-3 / (count / 2) as f64;
     let data = number(e, "sdata_ma")? * 1e-3;
     let input = number(e, "input_ma")? * 1e-3;
     let vdd = parse::<usize>(&pins["vdd"])?;
@@ -51,11 +52,16 @@ pub(super) fn condition(
     }
     let ret = returns.into_iter().min().ok_or("E_PORT host return")?.1;
     loads.push(header);
-    for n in 1..=2 {
+    for n in 1..=count {
         loads.push(json!({"source":["AUR.6","AUR.1"],"sink":[format!("AU{n}.{vdd}"),format!("AU{n}.{gnd}")],"voltage_v":reference,"amps":adc}));
     }
+    let mut heat = vec![("AUR".to_string(), vin * input - reference * load)];
+    for pair in 0..count / 2 {
+        let id = analog::bank_id("AUB", pair);
+        loads.push(json!({"source":["AUR.6","AUR.1"],"sink":[format!("{id}.8"),format!("{id}.4")],"voltage_v":reference,"amps":buf}));
+        heat.push((id, reference * buf));
+    }
     for (pos, neg, amps) in [
-        ("AUB.8".to_string(), "AUB.4", buf),
         (format!("ARP{channel}.1"), ret.as_str(), pull),
         (format!("AU{channel}.{vdd}"), ret.as_str(), data),
     ] {
@@ -64,19 +70,14 @@ pub(super) fn condition(
         );
     }
     let mut accounted = 0.;
-    for (id, power) in [
-        ("AUR".to_string(), vin * input - reference * load),
-        ("AUB".to_string(), reference * buf),
-        (format!("ARP{channel}"), reference * pull),
-        (
-            "AU1".to_string(),
-            reference * (adc + if channel == 1 { data } else { 0. }),
-        ),
-        (
-            "AU2".to_string(),
-            reference * (adc + if channel == 2 { data } else { 0. }),
-        ),
-    ] {
+    heat.push((format!("ARP{channel}"), reference * pull));
+    for i in 1..=count {
+        heat.push((
+            format!("AU{i}"),
+            reference * (adc + if channel == i { data } else { 0. }),
+        ));
+    }
+    for (id, power) in heat {
         let leads =
             c.a.parts
                 .iter()
@@ -118,8 +119,12 @@ pub(in crate::hdi) fn check(target: &Value, conditions: &Value, result: &Value) 
     let terms = result["terminals"]
         .as_array()
         .ok_or("E_MIXED missing terminal voltages")?;
+    let channels = target["channels"].as_u64().unwrap_or(2) as usize;
     require(
-        n >= 2 && n.checked_add(6) == Some(tc.len()) && tc.len() == terms.len(),
+        n >= 2
+            && matches!(channels, 2 | 4)
+            && n.checked_add(3 + channels + channels / 2) == Some(tc.len())
+            && tc.len() == terms.len(),
         "combined load count",
     )?;
     for (d, t) in tc.iter().zip(terms) {

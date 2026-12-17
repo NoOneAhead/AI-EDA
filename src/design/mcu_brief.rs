@@ -174,7 +174,9 @@ pub(crate) fn run(q: &Value, out: Option<&Path>) -> Res<Value> {
     select(q, out, false)
 }
 pub(crate) fn module(q: &Value) -> Res<Value> {
-    let mut v = select(q, None, true)?;
+    with_ports(select(q, None, true)?)
+}
+fn with_ports(mut v: Value) -> Res<Value> {
     if v["ok"] == true {
         let id = v["mcu"].as_str().ok_or("E_MCU missing controller")?;
         let mux = read("mux", id)?;
@@ -227,7 +229,12 @@ pub(crate) fn candidates(q: &Value) -> Res<Vec<Value>> {
 }
 
 fn select(q: &Value, out: Option<&Path>, logic_only: bool) -> Res<Value> {
-    let mut x = compile(q)?;
+    select_intent(q, compile(q)?, out, logic_only)
+}
+pub(crate) fn hardware_module(q: &Value) -> Res<Value> {
+    with_ports(select_intent(q, q.clone(), None, true)?)
+}
+fn select_intent(q: &Value, mut x: Value, out: Option<&Path>, logic_only: bool) -> Res<Value> {
     let mut ids = Vec::new();
     for e in fs::read_dir(crate::catalog::root()?.join("mux_caps")).map_err(io)? {
         let path = e.map_err(io)?.path();
