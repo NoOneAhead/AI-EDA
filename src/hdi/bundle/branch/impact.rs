@@ -145,6 +145,7 @@ mod tests {
             provenance: Value::Null,
             library_hash: String::new(),
             undo: None,
+            preview: None,
             current: State {
                 index: json!({"revision":"current","parent":"previous"}),
                 design: json!({"board":{"parts":parts,"rules":{"fixed":["P0"]}}}),

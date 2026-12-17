@@ -1,6 +1,8 @@
 //! Bind physical artwork to a complete editable design. Only compare literal
 //! input bytes. No user-provided file name is ever read from the filesystem.
 use super::*;
+mod edit;
+pub(super) use edit::{Batch, EditReview};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -210,7 +212,7 @@ fn differences(expected: &Map<String, String>, files: &Map<String, String>) -> V
 }
 
 pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
-    review(q, out, false)
+    review(q, out, false, &mut EditReview::default())
 }
 
 /// Initial in-process review. Only this path may lack upstream screen results.
@@ -223,7 +225,7 @@ pub(super) fn first_review(q: &Value) -> V {
             && d["physical"].get("all_screens_met").is_none(),
         "pending power evidence",
     )?;
-    review(q, None, true)
+    review(q, None, true, &mut EditReview::default())
 }
 
 // Select the operating case from the same container as the routed copper.
@@ -238,7 +240,7 @@ fn rail_conditions<'a>(d: &'a Value, routing: &'a Value) -> Res<Option<&'a Value
     Ok(active.or(outer))
 }
 
-fn review(q: &Value, out: Option<&Path>, pending: bool) -> V {
+fn review(q: &Value, out: Option<&Path>, pending: bool, trace: &mut EditReview) -> V {
     let req: Request = parse(q)?;
     require(
         req.op == "fabrication_review" && !(req.files.is_some() && out.is_some()),
@@ -321,6 +323,7 @@ fn review(q: &Value, out: Option<&Path>, pending: bool) -> V {
         )?;
         request["nets"] = v.clone();
     }
+    trace.mark("contract");
     let mut access = dft::run(&request, None)?;
     let board = Board::compile(parse(&access["board"])?, &library()?)?;
     let pins = terminals(s, &board)?;
@@ -350,6 +353,7 @@ fn review(q: &Value, out: Option<&Path>, pending: bool) -> V {
     if access["ok"] != true {
         holds.push("access_or_geometry");
     }
+    trace.mark("access");
     let mut power = json!({"status":"not_supplied"});
     if d.get("sensor_spec").is_some()
         || d.get("frontend_source").is_some()
@@ -412,9 +416,10 @@ fn review(q: &Value, out: Option<&Path>, pending: bool) -> V {
         if access["open"].as_array().is_some_and(Vec::is_empty) {
             let mut rows = vec![];
             let mut pass = true;
+            trace.bind(&board.key, &runs, q, cases.len());
             let mut audit = physics::rail::case_auditor(&board, &runs);
             for (i, case) in cases.iter().enumerate() {
-                let v = audit(&case["conditions"])?;
+                let v = trace.case(i, || audit(&case["conditions"]))?;
                 pass &= v["ok"] == true;
                 let mut row = json!({"index":i,"status":v["status"],"rise_k":v["max_rise_k"]});
                 if let Some(dc) = budget {
@@ -462,6 +467,7 @@ fn review(q: &Value, out: Option<&Path>, pending: bool) -> V {
             power = json!({"status":"input_open"});
         }
     }
+    trace.mark("power");
     let mut artifact = json!({"status":"blocked"});
     if holds.is_empty() {
         let files = cam::render(&board, &runs)?;
@@ -495,6 +501,7 @@ fn review(q: &Value, out: Option<&Path>, pending: bool) -> V {
     if req.detail {
         answer["candidate"] = access.take();
     }
+    trace.mark("cam");
     Ok(answer)
 }
 

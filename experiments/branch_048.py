@@ -74,7 +74,9 @@ def replay(exe, root, q, selected, revision):
     return fresh,cold_s,wire
 
 
-def verify(c,q,exe,root,*,on_net=None,local_parent=None):
+def verify(c,q,exe,root,*,on_net=None,local_parent=None,profile=False):
+    assert not profile or local_parent
+    options = {"profile": True} if profile else {}
     opened = c.call(dict(op="review_open",package=q))
     assert opened["ok"] and not opened["qualified"]
     base = opened["revision"]
@@ -102,7 +104,7 @@ def verify(c,q,exe,root,*,on_net=None,local_parent=None):
     for p in parts[:24]:
         for delta in ([100,0],[0,100],[-100,0],[0,-100]):
             step={"from":base,"shifts":[dict(id=p["id"],delta_um=delta)],"budget":3000}
-            test=c.call(dict(op="review_move",step=step,preview=True))
+            test=c.call(dict(op="review_move",step=step,preview=True,**options))
             assert not test["committed"] and test["head"]==base
             if test["ok"]:
                 selected = step
@@ -114,7 +116,7 @@ def verify(c,q,exe,root,*,on_net=None,local_parent=None):
     if local_parent:
         assert bound_files(c.get(base),local_parent) == (receipt,old)
         assert test["next"] == dict(op="review_move",step=selected,expected=test["revision"])
-        updated=c.call(test["next"])
+        updated=c.call(dict(test["next"],**options))
     else:
         assert c.get(base,"design.json")==old
         updated=c.call(dict(op="review_move",step=selected))
@@ -188,6 +190,12 @@ def verify(c,q,exe,root,*,on_net=None,local_parent=None):
     else:
         assert c.get(base,"design.json")==old
         assert c.get(base,"receipt.json")==receipt
+    if profile:
+        # Same guarded request on the restored parent, without a pending preview.
+        # A cold solve must reproduce the committed receipt and the entire inventory.
+        control = c.call(dict(test["next"], **options))
+        assert control["committed"] and bound_files(control,fresh) == (manifest,new)
+        assert bound_files(c.call(control["next"]),local_parent) == (receipt,old)
     c.call(dict(op="review_undo",revision=base),True)
     assert c.call(dict(op="review_close",revision=base))["status"]=="closed"
     c.call(dict(op="review_read",revision=base),True)
@@ -196,6 +204,8 @@ def verify(c,q,exe,root,*,on_net=None,local_parent=None):
     row=dict(engine=sha(exe),opened=opened,preview=test,updated=updated,failed=failed,
              changed=sorted(changed),unaffected=len(orig)-len(changed),cam=cam,
              mcp=c.rows,cold_s=cold_s,qualified=False)
+    if profile:
+        row["fresh_commit"] = control
     if q["op"] == "hardware_project":
         row["replay_cli"] = wire
     save(root/"summary.json",row)

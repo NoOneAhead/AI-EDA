@@ -529,7 +529,7 @@ def can_negatives(exe, original, live):
     return rejected
 
 
-def edit(exe, q, root, bpe, *, on_net=None, local_parent=None):
+def edit(exe, q, root, bpe, *, on_net=None, local_parent=None, profile=False):
     start = perf_counter()
     with subprocess.Popen([exe, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
         try:
@@ -540,6 +540,7 @@ def edit(exe, q, root, bpe, *, on_net=None, local_parent=None):
                 root / "edit",
                 on_net=on_net,
                 local_parent=local_parent,
+                profile=profile,
             )
         finally:
             proc.stdin.close()
@@ -584,14 +585,20 @@ def edit_proof(q, root, bpe, *, on_net=None, start=None):
     )
 
 
-def transaction(exe, q, folder, bpe, net, *, existing=False, local=False):
+def transaction(exe, q, folder, bpe, net, *, existing=False, local=False, profile=False):
     frozen = fingerprint(exe)
     assert frozen == read(folder.parent / "freeze.json")["frozen"]
     if existing:
         report = edit_proof(q, folder, bpe, on_net=net)
     else:
         report = edit(
-            exe, q, folder, bpe, on_net=net, local_parent=folder / "package" if local else None
+            exe,
+            q,
+            folder,
+            bpe,
+            on_net=net,
+            local_parent=folder / "package" if local else None,
+            profile=profile,
         )
     result = dict(frozen=frozen, on_net=net, edit=report, frozen_after=fingerprint(exe))
     assert result["frozen_after"] == frozen
@@ -1065,7 +1072,7 @@ def diagnostics(exe, root, before, pool):
     save(root / "summary.json", result)
 
 
-def edit_control(exe, root, source, net, *, local):
+def edit_control(exe, root, source, net, *, local, profile=False):
     """Reuse the original transaction, decoder, independent criteria and output format."""
     from shutil import copytree
 
@@ -1073,7 +1080,7 @@ def edit_control(exe, root, source, net, *, local):
     q = read(source / "input.json")
     save(folder / "input.json", q)
     copytree(source / "package", folder / "package")
-    transaction(exe, q, folder, hardware_037.tokenizer(), net, local=local)
+    transaction(exe, q, folder, hardware_037.tokenizer(), net, local=local, profile=profile)
     assert sha(folder / "edit/cold/receipt.json") == sha(source / "edit/cold/receipt.json")
     return read(folder / "transaction.json")["edit"]
 
@@ -1352,7 +1359,7 @@ def impact_negatives(day, folder):
     return rejected
 
 
-def checked_edits(root, packages=None):
+def checked_edits(root, packages=None, *, profile=False):
     """Compare full, locally bound and daily sessions on the same revisions."""
     bpe = hardware_037.tokenizer()
     result = dict(
@@ -1363,6 +1370,26 @@ def checked_edits(root, packages=None):
     frozen = read(root / "current/freeze.json")["frozen"]
     assert frozen == read(root / "bound/freeze.json")["frozen"]
     result["frozen"] = frozen
+    if profile:
+        guards = read(root / "guards.json")
+        prior = read("output/composition-impact/compat/sar/summary.json")
+        total = prior["preview"]["impact"]["screen"]["after"]["cases"]
+        assert (
+            guards["frozen"] == frozen
+            and guards["receipt_sha256"] == prior["updated"]["receipt_sha256"]
+        )
+        drift = guards["library_guard"]
+        assert drift["original"] == sha("library/hdi/parts23.json") != drift["changed"]
+        assert "footprints changed" in drift["rejection"] and drift["restored"] == dict(
+            solved=total, reused=0
+        )
+        assert pipe_cost(guards["transport"]) == guards["mcp"]
+        assert guards["checks"] == {
+            mode: dict(solved=total, reused=0) for mode in ("replaced", "unguarded", "rejected")
+        } | {"matched": dict(solved=0, reused=total)}
+        result["guards"] = {
+            key: value for key, value in guards.items() if key not in ("transport", "frozen")
+        }
     for name in ("dual", "assigned"):
         current = root / "current" / name
         bound = root / "bound" / name
@@ -1382,7 +1409,32 @@ def checked_edits(root, packages=None):
             local_us=day["updated"]["local_us"],
         )
         result["cases"][name] = record
-        for key in ("bound", "current", "previous") if name == "assigned" else ("bound",):
+        previous = root / "previous" / name
+        if previous.exists():
+            baseline = read(previous / "daily.json")
+            engine = read(previous.parent / "freeze.json")["frozen"]
+            assert engine["library_json"] == frozen["library_json"]
+            assert baseline["frozen"] == baseline["frozen_after"] == engine
+            assert baseline["step"] == day["step"] and baseline["updated"]["revision"] == revision
+            assert pipe_cost(baseline["transport"]) == baseline["mcp"]
+            record["previous_daily"] = baseline["mcp"]
+            result["previous"] = engine
+            if profile:
+                assert validate_impact(baseline, raw) == revision
+                assert baseline["preview"]["impact"] == day["preview"]["impact"]
+                assert len(baseline["transport"]) == len(day["transport"]) == 8
+                record["daily_ms"] = {
+                    side: {
+                        row["status"]: row["elapsed_us"] / 1000
+                        for row in (run["opened"], run["preview"], run["updated"])
+                    }
+                    for side, run in (("before", baseline), ("after", day))
+                }
+                for a, b in zip(baseline["transport"], day["transport"], strict=True):
+                    assert all(a[k] == b[k] for k in ("op", "error", "query_bytes"))
+        for key in (
+            ("bound", "current", "previous") if name == "assigned" and not profile else ("bound",)
+        ):
             folder = root / key / name
             if key == "previous" and not folder.exists():
                 continue
@@ -1398,22 +1450,21 @@ def checked_edits(root, packages=None):
             assert pipe_cost(info["mcp"]) == edit["mcp"]
             assert info["opened"]["revision"] == day["step"]["from"]
             assert info["preview"]["revision"] == info["updated"]["revision"] == revision
+            if profile:
+                compare_profile(record, day, info)
             if key != "previous":
                 assert info["preview"]["impact"] == day["preview"]["impact"]
             else:
-                baseline = read(folder / "daily.json")
-                assert baseline["frozen"] == baseline["frozen_after"] == engine
-                assert (
-                    baseline["step"] == day["step"] and baseline["updated"]["revision"] == revision
-                )
-                assert pipe_cost(baseline["transport"]) == baseline["mcp"]
-                record["previous_daily"] = baseline["mcp"]
-                result["previous"] = engine
                 new_rows = read(current / "edit/summary.json")["mcp"]
                 for a, b in zip(info["mcp"], new_rows, strict=True):
                     assert all(a[k] == b[k] for k in ("op", "error", "query_bytes"))
             # The compact archive stores identical peer reports only once per design.
             peer_path = bound / "edited-independent.json"
+            if packages and profile:
+                # Identical reports are content-checked against the earlier archive.
+                peer_path = (
+                    Path("output/composition-impact/bound") / name / "edited-independent.json"
+                )
             if not packages:
                 assert sha(folder / "edited-independent.json") == sha(peer_path)
             peer = read(peer_path)
@@ -1431,6 +1482,187 @@ def checked_edits(root, packages=None):
                 rejected=len(fab["rejected"]),
                 peer_sha256=sha(peer_path),
             )
+    return result
+
+
+def compare_profile(record, day, info):
+    """Bind timings to the same child as the separate cold CLI and peer review."""
+    count = day["preview"]["impact"]["screen"]["after"]["cases"]
+    solved = dict(solved=count, reused=0)
+    reused = dict(solved=0, reused=count)
+    assert day["preview"]["rail_cases"] == solved and day["updated"]["rail_cases"] == reused
+    assert all(
+        "phases_us" not in day[key] and "rail_us" not in day[key] for key in ("preview", "updated")
+    )
+    stages = {}
+    for key in ("preview", "updated", "fresh_commit"):
+        sample = info[key]
+        assert sample["committed"] == (key != "preview")
+        assert sample["revision"] == day["updated"]["revision"]
+        assert sample["receipt_sha256"] == day["updated"]["receipt_sha256"]
+        assert sample["delta"] == day["updated"]["delta"]
+        assert sample["rail_cases"] == (reused if key == "updated" else solved)
+        times = sample["phases_us"]
+        assert set(times) == {"source", "local", "contract", "access", "power", "cam", "package"}
+        assert len(sample["rail_us"]) == count and sum(sample["rail_us"]) <= times["power"]
+        assert sum(times.values()) <= sample["elapsed_us"]
+        stages[key] = dict(
+            elapsed_us=sample["elapsed_us"],
+            phases_us=times,
+            rail_cases=sample["rail_cases"],
+            rail_us=sample["rail_us"],
+        )
+    cold = json.loads(info["replay_cli"][1])
+    assert cold["written"] and cold["revision"] == day["updated"]["revision"]
+    assert cold["receipt_sha256"] == day["updated"]["receipt_sha256"]
+    assert cold["rail_cases"] == solved
+    record.update(stages=stages, cold_cases=cold["rail_cases"])
+
+
+def profile_edits(exe, root, before, pool):
+    """Run the same eight requests serially. Separate the slower acceptance jobs."""
+    root.mkdir(parents=True, exist_ok=False)
+    archive = Path("output/composition-process")
+    targets = {
+        "assigned": host_ports(read(archive / "assigned/input.json"))["CAN_TX"],
+        "dual": host_ports(read(archive / "dual/input.json"))["VIN"],
+    }
+    for role, engine in (("previous", before), ("current", exe)):
+        if not engine:
+            continue
+        path = root / role
+        save(path / "freeze.json", dict(frozen=fingerprint(engine)))
+        for name, net in targets.items():
+            daily_move(engine, path / name, archive / name, net, compact=True)
+    profile_controls(exe, root, pool, targets)
+
+
+def profile_controls(exe, root, pool, targets):
+    archive = Path("output/composition-process")
+    save(root / "bound/freeze.json", dict(frozen=fingerprint(exe)))
+    check_preview_guards(exe, root)
+    jobs = [
+        pool.submit(
+            edit_control,
+            exe,
+            root / "bound",
+            archive / name,
+            net if name == "assigned" else None,
+            local=True,
+            profile=True,
+        )
+        for name, net in targets.items()
+    ]
+    for job in jobs:
+        job.result()
+    assert fingerprint(exe) == read(root / "current/freeze.json")["frozen"]
+    save(root / "summary.json", checked_edits(root, profile=True))
+
+
+def check_preview_guards(exe, root):
+    """Exercise singleton preview lifetime using the earlier SAR move, with no new geometry."""
+    import os
+    from shutil import copytree
+
+    # Private test copy only. A self-consistent data update between calls must
+    # still invalidate a live branch created with the previous process.
+    library = copytree("library", root / "test-library")
+    env = dict(os.environ, AIEDA_LIBRARY=str(library.resolve()))
+    prior = read("output/composition-impact/compat/sar/summary.json")
+    move = prior["preview"]["next"]
+    count = prior["preview"]["impact"]["screen"]["after"]["cases"]
+    step = move["step"]
+    request = dict(op="review_move", step=step, preview=True)
+    replaced = dict(step, budget=step["budget"] + 1)
+    fresh = dict(solved=count, reused=0)
+    checks = {}
+    with subprocess.Popen(
+        [exe, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env
+    ) as proc:
+        c = branch_048.Client(proc)
+        try:
+            base = c.call(
+                dict(op="review_open", package=read("examples/acceptance/review-package.json"))
+            )
+            assert base["revision"] == step["from"]
+            for mode in ("replaced", "unguarded", "rejected", "matched"):
+                candidate = c.call(request)
+                assert candidate["rail_cases"] == fresh and candidate["next"] == move
+                if mode == "replaced":
+                    other = c.call(dict(request, step=replaced))
+                    assert (
+                        other["rail_cases"] == fresh and other["revision"] != candidate["revision"]
+                    )
+                    assert other["design_sha256"] == candidate["design_sha256"]
+                if mode == "rejected":
+                    c.call(dict(move, expected=base["revision"]), True)
+                    assert c.get(base["revision"])["receipt_sha256"] == base["receipt_sha256"]
+                    c.call(dict(op="review_undo", revision=base["revision"]), True)
+                actual = c.call(dict(op="review_move", step=step) if mode == "unguarded" else move)
+                assert actual["committed"] and actual["revision"] == move["expected"]
+                assert actual["receipt_sha256"] == prior["updated"]["receipt_sha256"]
+                expected = dict(solved=0, reused=count) if mode == "matched" else fresh
+                assert actual["rail_cases"] == expected
+                checks[mode] = actual["rail_cases"]
+                assert c.call(actual["next"])["receipt_sha256"] == base["receipt_sha256"]
+            process = c.get(base["revision"], "design.json")["board"]["process"]
+            data = library / "hdi/parts23.json"
+            digest = data.with_suffix(".sha256")
+            original, stamp = data.read_bytes(), digest.read_bytes()
+            altered = read(data)
+            line = altered[process]["min_line"]
+            altered[process]["min_line"] = line + 1
+            assert c.call(request)["rail_cases"] == fresh
+            try:
+                save(data, altered)
+                replacement = sha(data)
+                digest.write_bytes(replacement.encode("ascii"))
+                rejected = c.call(move)
+                assert (
+                    not rejected["ok"]
+                    and not rejected["committed"]
+                    and rejected["head"] == base["revision"]
+                )
+                assert (
+                    "footprints changed" in rejected["rejection"] and "rail_cases" not in rejected
+                )
+            finally:
+                data.write_bytes(original)
+                digest.write_bytes(stamp)
+            assert c.get(base["revision"])["receipt_sha256"] == base["receipt_sha256"]
+            recovered = c.call(move)
+            assert (
+                recovered["rail_cases"] == fresh
+                and recovered["receipt_sha256"] == actual["receipt_sha256"]
+            )
+            assert c.call(recovered["next"])["receipt_sha256"] == base["receipt_sha256"]
+            for invalid in (
+                dict(request, rail_cases=[]),
+                dict(request, profile="yes"),
+                dict(request, step=dict(step, batch={})),
+            ):
+                c.call(invalid, True)
+            c.call(dict(op="review_close", revision=base["revision"]))
+        finally:
+            proc.stdin.close()
+    result = dict(
+        frozen=fingerprint(exe),
+        revision=move["expected"],
+        checks=checks,
+        library_guard=dict(
+            process=process,
+            min_line_um=[line, line + 1],
+            original=sha(data),
+            changed=replacement,
+            rejection=rejected["rejection"],
+            restored=recovered["rail_cases"],
+        ),
+        parent=base["revision"],
+        receipt_sha256=actual["receipt_sha256"],
+        mcp=pipe_cost(c.rows),
+        transport=c.rows,
+    )
+    save(root / "guards.json", result)
     return result
 
 
@@ -1499,7 +1731,14 @@ def main():
         action="store_true",
         help="compare live edits, cold packages and independent acceptance costs",
     )
+    parser.add_argument(
+        "--profile",
+        action="store_true",
+        help="measure guarded and fresh commits with --edit-impact",
+    )
     args = parser.parse_args()
+    if args.profile and not args.edit_impact:
+        parser.error("--profile requires --edit-impact")
     if args.edit_impact and (args.with_can or args.diagnostics):
         parser.error("select one experiment")
     if not __debug__:
@@ -1511,7 +1750,9 @@ def main():
     elif args.exe and args.out:
         # Parallel sessions write disjoint files. Each MCP client has its own process.
         with ThreadPoolExecutor(max_workers=3) as pool:
-            if args.edit_impact:
+            if args.profile:
+                profile_edits(args.exe.resolve(), args.out, args.before, pool)
+            elif args.edit_impact:
                 impact_experiment(args.exe.resolve(), args.out, args.before, pool)
             elif args.diagnostics:
                 diagnostics(args.exe.resolve(), args.out, args.before, pool)

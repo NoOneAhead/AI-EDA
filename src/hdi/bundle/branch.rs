@@ -32,6 +32,8 @@ enum Command {
         step: Value,
         #[serde(default)]
         preview: bool,
+        #[serde(default)]
+        profile: bool,
         #[serde(default, deserialize_with = "supplied")]
         expected: Option<String>,
     },
@@ -57,6 +59,20 @@ struct Branch {
     library_hash: String,
     current: State,
     undo: Option<State>,
+    preview: Option<Preview>,
+}
+
+// At most one trusted preview per live branch. The step includes the parent
+// revision, ordered shifts and budget. Never retain an entire candidate board.
+struct Preview {
+    step: Value,
+    revision: String,
+    cases: fabrication::Batch,
+}
+impl Preview {
+    fn matching(self, raw: &Value, expected: Option<&str>) -> Option<fabrication::Batch> {
+        (expected == Some(self.revision.as_str()) && self.step == *raw).then_some(self.cases)
+    }
 }
 struct State {
     index: Value,
@@ -201,6 +217,7 @@ impl Branch {
             library_hash: h,
             current: state,
             undo: None,
+            preview: None,
         })
     }
     fn check(&self, rev: &str) -> Res<()> {
@@ -209,7 +226,13 @@ impl Branch {
             "stale review revision",
         )
     }
-    fn attempt(&self, step: &Step, raw: &Value, meter: &mut local::Meter) -> Res<(State, Value)> {
+    fn attempt(
+        &self,
+        step: &Step,
+        raw: &Value,
+        meter: &mut local::Meter,
+        trace: &mut fabrication::EditReview,
+    ) -> Res<(State, Value)> {
         let d = &self.current.design;
         let lib = library()?;
         require(
@@ -272,19 +295,18 @@ impl Branch {
                 })
             })
             .collect::<Res<Vec<_>>>()?;
+        trace.mark("source");
         let start = Instant::now();
         let (next, paths, mut delta) = local::apply(&board, &runs, &edits, meter, &lib)?;
         let local_us = start.elapsed().as_micros();
+        trace.mark("local");
         let mut changed = d.clone();
         changed["key"] = json!(next.key);
         changed["base_key"] = json!(next.key);
         changed["board"] = json!(next.d);
         changed["routes"] = json!(paths);
-        let review = fabrication::run(
-            &json!({"op":"fabrication_review","design":changed,
-            "fixture":d["fixture"],"detail":true,"repair":false}),
-            None,
-        )?;
+        let review = trace.run(&json!({"op":"fabrication_review","design":changed,
+            "fixture":d["fixture"],"detail":true,"repair":false}))?;
         require(
             review["ok"] == true && review["artifact"]["status"] == "ready",
             "global screening failed",
@@ -345,9 +367,10 @@ impl Branch {
         if let Some(m) = info["delta"].as_object_mut() {
             m.remove("details");
         }
+        trace.mark("package");
         Ok((state, info))
     }
-    fn advance(&mut self, raw: &Value, preview: bool, expected: Option<&str>) -> V {
+    fn advance(&mut self, raw: &Value, preview: bool, expected: Option<&str>, profile: bool) -> V {
         let step: Step = parse(raw)?;
         self.check(&step.from)?;
         require(
@@ -369,7 +392,10 @@ impl Branch {
             cap: step.budget,
             ..Default::default()
         };
-        let mut result = match self.attempt(&step, raw, &mut meter) {
+        let prior = self.preview.take().and_then(|p| p.matching(raw, expected));
+        let mut trace = fabrication::EditReview::new(preview, prior, profile);
+        let attempt = self.attempt(&step, raw, &mut meter, &mut trace);
+        let mut result = match attempt {
             Ok((candidate, mut result)) => {
                 require(
                     expected.is_none_or(|s| candidate.index["revision"] == s),
@@ -400,6 +426,15 @@ impl Branch {
                 r
             }
         };
+        trace.report(&mut result);
+        if preview && result["ok"] == true {
+            let revision = parse(&result["revision"])?;
+            self.preview = trace.finish().map(|cases| Preview {
+                step: raw.clone(),
+                revision,
+                cases,
+            });
+        }
         result["expanded"] = json!(meter.work);
         result["head"] = self.current.index["revision"].clone();
         Ok(result)
@@ -444,10 +479,12 @@ impl Live {
                         step,
                         preview,
                         expected,
-                    } => b.advance(&step, preview, expected.as_deref())?,
+                        profile,
+                    } => b.advance(&step, preview, expected.as_deref(), profile)?,
                     Command::Undo { revision } => {
                         b.check(&revision)?;
                         b.current = b.undo.take().ok_or("E_PACKAGE no rollback")?;
+                        b.preview = None;
                         b.current.report("restored")
                     }
                     Command::Close { revision } => {
@@ -481,14 +518,25 @@ pub(in crate::hdi) fn replay(q: &Value, out: Option<&Path>) -> V {
         "move count or output path",
     )?;
     let mut b = Branch::begin(&req.package)?;
+    let mut solved = 0;
     for raw in req.moves {
-        let result = b.advance(&raw, false, None)?;
+        let result = b.advance(&raw, false, None, false)?;
+        if let Some(cases) = result.get("rail_cases") {
+            require(
+                cases["reused"] == 0,
+                "cold replay must solve every rail case",
+            )?;
+            solved += parse::<usize>(&cases["solved"])?;
+        }
         if result["ok"] != true {
             return Ok(result);
         }
     }
     b.check(&req.expected)?;
     let mut result = b.current.report("replayed");
+    if solved > 0 {
+        result["rail_cases"] = json!({"solved":solved,"reused":0});
+    }
     result["written"] = json!(out.is_some());
     if let Some(folder) = out {
         b.current.write(folder)?;
@@ -499,6 +547,23 @@ pub(in crate::hdi) fn replay(q: &Value, out: Option<&Path>) -> V {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn reuse_requires_the_exact_step_and_guard() {
+        let step = json!({"from":"parent","shifts":[{"id":"J","delta_um":[50,10]}],"budget":30});
+        let preview = || Preview {
+            revision: "target".into(),
+            step: step.clone(),
+            cases: Default::default(),
+        };
+        assert!(preview().matching(&step, Some("target")).is_some());
+        assert!(preview().matching(&step, None).is_none());
+        assert!(preview().matching(&step, Some("foreign")).is_none());
+        for field in ["from", "shifts", "budget"] {
+            let mut other = step.clone();
+            other[field] = Value::Null;
+            assert!(preview().matching(&other, Some("target")).is_none());
+        }
+    }
     #[test]
     fn bad_commands_do_not_make_a_revision() {
         let mut live = Live::default();
