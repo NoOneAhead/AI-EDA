@@ -233,16 +233,46 @@ def bypass_status(report):
     return "PASS"
 
 
-def bypass(d, items, terms):
+def mounted_leads(pkg, d, root):
+    """Only component PTHs backed by the installed land, drill table and Excellon."""
+    import carrier_physical_061 as cp
+
+    leads = {}
+    _, holes, _, _ = cp.copper_input(
+        d, cp.rb.contents(pkg / "cam"), root, leads=leads, fixed={}, mounts={}
+    )
+    return {terminal: holes[at][0] for at, terminal in leads.items()}
+
+
+def input_bound(run, rule, start, end):
+    """The solver uses explicit L1 segment ends and rounds every edge upward."""
+    from compose_review_050 import top
+
+    need(start[2] == end[2] == 1 and dist(start[:2], end[:2]) <= rule["center_um"],
+         "input bypass separation")
+    upper = top(run, tuple(start[:2]), tuple(end[:2]))
+    need(upper <= rule["trace_um"], "high-frequency input bypass")
+    return upper
+
+
+def bypass(d, items, terms, power, leads):
     """Measure terminal-to-rail routes without assuming a single board face."""
     b = d["board"]
     pos = pin_xy(b)
     centers = {p["id"]: p["at"] for p in b["parts"]}
     nets = d["schematic"]["nets"]
-    graph = {r["net"]: Paths(b, r, {t: pos[t] for t in nets[r["net"]]}) for r in d["routes"]}
+    routes = {r["net"]: r for r in d["routes"]}
+    graph = {}
+    for net, run in routes.items():
+        terminals = {t: pos[t] for t in nets[net]}
+        extra = [leads[t] for t in terminals if t in leads]
+        graph[net] = Paths(b, run | dict(vias=run["vias"] + extra), terminals)
     need(graph.keys() == nets.keys() and len(graph) == len(d["routes"]), "net coverage")
     bom = d["schematic"]["bom"]
     ground = b["ground"]
+    # The branch IDs and material bindings were checked against the signed BOM in catalog().
+    required = {"U" + r["id"] + ".3": "C" + r["id"] for r in power["branches"]}
+    need(required and len(required) == len(power["branches"]), "input bypass branch census")
     paths = []
     unresolved = []
     for a, z, limit in b["rules"]["near"]:
@@ -271,13 +301,15 @@ def bypass(d, items, terms):
         if bound:
             (rule,) = bound
             need(
-                rule["pin"] == name
-                and limit <= rule["center_um"]
-                and route is not None
-                and route[1] == 0
-                and route[0] <= rule["trace_um"],
-                "high-frequency input bypass",
+                required.pop(a, None) == ref
+                and rule["pin"] == terms[a]["name"] == name == "VIN"
+                and rule["return"] == ground == "GND"
+                and rule["value"] == "100nF" and cap.get("cap_f") == 1e-7
+                and limit <= rule["center_um"],
+                "input bypass binding",
             )
+            # The shortest path over all layers remains a separate diagnostic.
+            input_bound(routes[name], rule, pos[pad], pos[a])
         if g is None or (route is None and (pc is None or pp is None)):
             unresolved.append(ref)
         paths.append(
@@ -294,6 +326,7 @@ def bypass(d, items, terms):
                 ground_exit_um=g,
             )
         )
+    need(not required, "omitted input bypass")
     need(paths, "no bypass evidence")
     # Resolve the 470 pF part from the same signed rail used by the circuit audit.
     (small,) = [
@@ -303,7 +336,6 @@ def bypass(d, items, terms):
     ]
     low = small["cap"] + ".1"
     sites = {key: {"at": v["at_um"], "layer": v["layer"], "net": v["net"]} for key, v in terms.items()}
-    routes = {r["net"]: r for r in d["routes"]}
     clear = centerline(b, routes, sites, "UPHY.6", low, top_only=True, avoid_barrels=True)
     coverage = supply_paths(d, items, terms, graph)
     need({r["cap"] for r in paths} <= coverage["capacitors"].keys(), "unaccounted local bypass")
@@ -577,7 +609,9 @@ def audit(pkg, mutate=True, root=Path(".")):
 
     logic = run(src)
     terms = pins(d, src, review, hdi)
-    m14 = bypass(resolved(d, root), items, terms)
+    leads = mounted_leads(pkg, d, root)
+    power = src["review"]["power"]
+    m14 = bypass(resolved(d, root), items, terms, power, leads)
     spec = idx["design_spec"]
     screen = parts.screens(src) | clocks(src, items, spec)
     # Compare the firmware-independent DC divider and an independent signed
@@ -673,7 +707,7 @@ def audit(pkg, mutate=True, root=Path(".")):
             attack = deepcopy(materialized)
             if prop == "omitted_probe":
                 attack["contacts"].pop()
-                need(rejects(lambda: bypass(attack, items, terms)) == "electrical supply domain",
+                need(rejects(lambda: bypass(attack, items, terms, power, leads)) == "electrical supply domain",
                      "missing power contact not detected")
             else:
                 rail = attack["board"]["ground"] if prop == "open_return" else "CORE12"
@@ -685,7 +719,7 @@ def audit(pkg, mutate=True, root=Path(".")):
                 else:
                     net["lines"] = []
                     net["vias"] = []
-                reduced = bypass(attack, items, terms)
+                reduced = bypass(attack, items, terms, power, leads)
                 need(reduced["status"] == "UNKNOWN", "unresolved rail marked as pass")
                 if prop == "barrel_on_bypass":
                     need(reduced["core_470pf_top_avoiding_vias_um"] is None, "missed bypass barrel")

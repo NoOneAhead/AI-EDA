@@ -481,7 +481,7 @@ fn axes(w: &World, k: &str, x: Pt, y: Pt, l: usize, width: i32) -> (Vec<i32>, Ve
         add(m.s, b.spacing(k).max(b.spacing(&m.k)));
     }
     for &(at, size) in &b.holes {
-        add(Shape::circle(at, size), 250);
+        add(Shape::circle(at, size), b.d.rules.npth_clearance());
     }
     for &(i, at, size) in &b.d.rules.exclusion {
         if i == l {

@@ -279,15 +279,27 @@ impl Search<'_> {
                 continue;
             }
             let mut passed = false;
-            let clearance = b.via(a, None).anti + b.proc.min_line;
+            // Promote the launch reserve before drilling. A nearby fixed
+            // hole can clip a normal return, so also try tangential shifts.
+            let v = b.via(a, None);
+            let clearance = (v.anti + b.plane_web())
+                .max(v.tool + b.proc.hole_gap + b.d.rules.drill_reserve_um.unwrap_or_default());
+            let step = clearance - (v.anti + b.proc.min_line);
             for offset in [clearance, self.pitch, 2 * clearance] {
-                for (x, y) in [
-                    (0, out * (offset + self.pitch / 2)),
+                let side = out * (offset + self.pitch / 2);
+                let slides = if step > 0 && offset == clearance {
+                    (self.pitch / 2 / step).min(4)
+                } else {
+                    0
+                };
+                let normal = std::iter::once((0, side))
+                    .chain((1..=slides).flat_map(|i| [(i * step, side), (-i * step, side)]));
+                for (x, y) in normal.chain([
                     (if end_id == 0 { offset } else { -offset }, 0),
                     (-offset, 0),
                     (offset, 0),
-                    (0, -out * (offset + self.pitch / 2)),
-                ] {
+                    (0, -side),
+                ]) {
                     if !ticket(m, &b.d.ground) {
                         return Err("E_MIXED return budget".into());
                     }

@@ -276,10 +276,15 @@ def verify(path, d, routes, lib=None, *, synthetic_array=None):
 
     edge = d.get("rules", {}).get("edge_um", 300)
     check(type(edge) is int and 300 <= edge <= 5000 and 2 * edge < min(x, y), "edge_um")
+    rule = "npth_clearance_um"
+    gap_npth = d.get("rules", {}).get(rule, 250)
+    check(type(gap_npth) is int and 250 <= gap_npth <= 5000
+          and (rule in d.get("rules", {})) == (rule in tech)
+          and type(tech.get(rule, 250)) is int and tech.get(rule, 250) == gap_npth, rule)
     for layer, k in d["planes"].items():
         mark(int(layer), (x / 2, y / 2), ("R", x - 2 * edge, y - 2 * edge))
         for at, t in holes_np:
-            mark(int(layer), at, disc(t + 500), neg=True)
+            mark(int(layer), at, disc(t + 2 * gap_npth), neg=True)
     for net, layer, p, cu, mask, paste, ball in padmap(
         d, lib, synthetic_array=synthetic_array
     ):

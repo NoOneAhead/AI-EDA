@@ -2057,6 +2057,7 @@ def mixed_drc(d, geo, p):
     check(widths.keys() <= seen and not nets.intersection(b["rules"].get("width_um", {})),
           "E_PAIR_WIDTH")
     w, h = b["size"]
+    gap = rb.npth_clearance(b)
     for ref, offset, dia in b["mounts"]:
         part = next(r for r in b["parts"] if r["id"] == ref)
         xy = rb.pose((*part["at"], p["bodies"][ref][0], part["rot"]), *offset)[0]
@@ -2073,7 +2074,7 @@ def mixed_drc(d, geo, p):
         for items in geo["items"].values():
             for cmd,net in items:
                 g,r = rb.core(cmd)
-                check(pt.distance(g) >= dia/2 + r + 250, "E_NPTH_GAP", net)
+                check(pt.distance(g) >= dia/2 + r + gap, "E_NPTH_GAP", net)
     return dict(mounts=len(p["mounts"]), coupled_geometry=len(seen), link_review_required=bool(seen))
 
 

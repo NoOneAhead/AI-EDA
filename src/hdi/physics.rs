@@ -242,7 +242,7 @@ fn thermal_step(
             .iter()
             .filter(|(k, v)| v.layers().contains(&l) && plane != Some(k))
             .map(|(_, v)| Shape::circle(v.at, v.anti))
-            .chain(b.holes.iter().map(|&(p, t)| Shape::circle(p, t + 500)))
+            .chain(b.npth_voids())
             .collect();
         let slices = if c.heat_model == HeatModel::Slices {
             Some(sheet::layer(&world, l, h, nx, ny, &voids)?)

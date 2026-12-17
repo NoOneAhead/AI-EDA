@@ -109,13 +109,48 @@ fn compare(d: &mut Value, q: &Request, request: Value, v: Value) -> Res<()> {
 // Each routed variant gets a bounded probe trial on its own optimized
 // copper. The allowance is shared across the existing routing strategies.
 // Rolling unused work forward avoids spending it on open candidates.
-fn access_trial(d: &mut Value, row: &mut Value, remaining: &mut usize, slots: usize) -> Res<bool> {
+fn access_trial(
+    d: &mut Value,
+    power: &Value,
+    row: &mut Value,
+    remaining: &mut usize,
+    slots: usize,
+) -> Res<bool> {
     let opt = &d["optimization"];
     if opt["ok"] != true {
         row["discarded"] = json!({"stage":"link","reason":opt["status"]});
         return Ok(false);
     }
     let chosen = &opt["candidate"];
+    // Probe repair adds branches. Do not spend its separate allowance
+    // trying to rescue a board whose input capacitor already lacks its
+    // required top path. Check again after probe edits in finish().
+    let b = Board::compile(parse(&chosen["board"])?, &library()?)?;
+    let routes: Vec<Run> = parse(&chosen["routes"])?;
+    if let Err(error) = hardware::input_paths(&b, &routes, power) {
+        let Some(sites) = error.strip_prefix("E_CARRIER top bypass path ") else {
+            return Err(error);
+        };
+        let (cap, lead) = sites.split_once(' ').ok_or("missing failed input pair")?;
+        let net = &b
+            .pins
+            .iter()
+            .find(|p| p.id == cap)
+            .ok_or("missing failed input terminal")?
+            .net;
+        let run = routes
+            .iter()
+            .find(|r| &r.net == net)
+            .ok_or("missing failed rail")?;
+        require(
+            opt["selected"]["key"] == b.key
+                && opt["selected"]["routes"] == hash(&chosen["routes"].to_string()),
+            "controller input path revision mismatch",
+        )?;
+        row["discarded"] = json!({"stage":"input_bypass","base_key":b.key,"routes":opt["selected"]["routes"],
+            "run":run,"cap":cap,"lead":lead,"checks":0});
+        return Ok(false);
+    }
     let limit = *remaining / slots;
     require(limit > 0, "controller probe budget exhausted")?;
     let access = dft::run(
@@ -179,6 +214,7 @@ pub(super) fn search(input: &Value, q: &Request, project: bool) -> V {
                 if project
                     && !access_trial(
                         &mut candidate,
+                        &d["review"]["power"],
                         history.last_mut().unwrap(),
                         &mut remaining,
                         strategies.len() - index,

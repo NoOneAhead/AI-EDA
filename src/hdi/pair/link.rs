@@ -154,10 +154,7 @@ pub(super) fn check_stubs(b: &Board, c: &Pair, r: [&Run; 2], all: &[Run]) -> V {
             let shape = Shape::stroke(a, z, b.width(&run.net));
             require(
                 (l == 1 || l == b.n())
-                    && !b
-                        .holes
-                        .iter()
-                        .any(|&(p, d)| shape.touches(Shape::circle(p, d + 500)))
+                    && !b.npth_voids().any(|cut| shape.touches(cut))
                     && b.barrels(all)
                         .filter(|(k, _)| *k != run.net && *k != b.d.ground)
                         .map(|(_, v)| v)

@@ -349,12 +349,64 @@ fn offsets(bent: bool) -> Vec<(Pt, Pt)> {
     paths
 }
 
+// Scoped to one immutable World, layer, net and width. A longer stroke
+// on the same ray contains the blocked prefix. Contact and fixture
+// failures are never monotone, so they cannot close a ray.
+#[derive(Default)]
+struct Rays(Map<(usize, Pt, Pt), i32>);
+impl Rays {
+    fn key(l: usize, a: Pt, z: Pt) -> ((usize, Pt, Pt), i32) {
+        let Pt(x, y) = z.minus(a);
+        debug_assert!((x == 0) != (y == 0));
+        ((l, a, Pt(x.signum(), y.signum())), x.abs() + y.abs())
+    }
+    fn closed(&self, l: usize, a: Pt, z: Pt) -> bool {
+        let (id, len) = Self::key(l, a, z);
+        self.0.get(&id).is_some_and(|&t| t <= len)
+    }
+    fn stop(&mut self, l: usize, a: Pt, z: Pt) {
+        let (id, len) = Self::key(l, a, z);
+        self.0
+            .entry(id)
+            .and_modify(|v| *v = (*v).min(len))
+            .or_insert(len);
+    }
+}
+
+// Move the departure point over existing same-net centreline only.
+// Keep whole fixture increments and a non-empty first leg. The original
+// routing stays immutable, including any intermediate branches.
+fn departure(r: &Run, l: usize, a: Pt, z: Pt) -> Pt {
+    let Pt(dx, dy) = z.minus(a);
+    let dir = Pt(dx.signum(), dy.signum());
+    let step = ACCESS_STEP as i32;
+    let max = (dx.abs() + dy.abs() - step).max(0);
+    let mut advance = 0;
+    for &(x, y, layer) in &r.lines {
+        if layer != l {
+            continue;
+        }
+        let project = |p: Pt| {
+            let Pt(i, j) = p.minus(a);
+            (i * dir.1 == j * dir.0).then_some(i * dir.0 + j * dir.1)
+        };
+        if let (Some(u), Some(v)) = (project(x), project(y))
+            && u.min(v) <= 0
+            && u.max(v) > 0
+        {
+            advance = advance.max(u.max(v).min(max) / step * step);
+        }
+    }
+    a.plus(Pt(dir.0 * advance, dir.1 * advance))
+}
+
 struct Search<'a> {
     library: &'a Value,
     query: &'a Value,
     f: &'a Fixture,
     nominal: &'a Fixture,
     drill_rejections: usize,
+    clipped: usize,
     budget: usize,
     checks: usize,
     rejected: usize,
@@ -398,22 +450,35 @@ impl Search<'_> {
         // The DC rail extractor requires Manhattan conductors. Preserve this
         // invariant when adding copper so its electrothermal audit can be rerun.
         let width = b.width(k);
+        let mut rays = Rays::default();
         for &(turn, d) in paths {
             for &(l, a) in &seeds {
                 if self.checks >= self.budget || self.rejected >= 128 {
                     self.blocked.insert(k.into(), "budget".into());
                     return Ok(None);
                 }
-                self.checks += 1;
                 let p = a.plus(d);
                 let corner = a.plus(turn);
                 let bent = corner != a;
-                let trace = if bent { width } else { b.d.line };
-                if (bent && !world.clear(k, Shape::stroke(a, corner, trace), l))
-                    || !f.fits(b, p, l, points, None)
+                if bent && (rays.closed(l, a, corner) || rays.closed(l, corner, p)) {
+                    self.clipped += 1;
+                    continue;
+                }
+                self.checks += 1;
+                if bent {
+                    if !world.clear(k, Shape::stroke(a, corner, width), l) {
+                        rays.stop(l, a, corner);
+                        continue;
+                    }
+                    if !world.clear(k, Shape::stroke(corner, p, width), l) {
+                        rays.stop(l, corner, p);
+                        continue;
+                    }
+                }
+                if !f.fits(b, p, l, points, None)
                     || !via_clear(f, b, runs, p, l)
                     || !world.terminal(k, p, l)
-                    || (p != corner && !world.clear(k, Shape::stroke(corner, p, trace), l))
+                    || (!bent && p != a && !world.clear(k, Shape::stroke(a, p, b.d.line), l))
                 {
                     continue;
                 }
@@ -428,6 +493,7 @@ impl Search<'_> {
                 let mut candidate = runs.to_vec();
                 let run = &mut candidate[idx];
                 run.probe = Some((p, l));
+                let a = if bent { departure(r, l, a, corner) } else { a };
                 if bent {
                     run.lines.push((a, corner, l));
                 }
@@ -519,6 +585,7 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
         f: &approach,
         nominal: &fixture,
         drill_rejections: 0,
+        clipped: 0,
         budget,
         checks: 0,
         rejected: 0,
@@ -583,6 +650,9 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
     if allow_bend {
         result["bend_search"] = json!({"max_length_um":MAX_BEND_LENGTH,
             "step_um":ACCESS_STEP,"checks":search.checks - straight_checks});
+        if search.clipped > 0 {
+            result["bend_search"]["pruned_by_prefix"] = json!(search.clipped);
+        }
     }
     if let Some(pressure) = fixture.drill_pressure {
         result["drill_rejections"] = json!(search.drill_rejections);
@@ -602,6 +672,42 @@ pub(super) fn run(q: &Value, out: Option<&Path>) -> V {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn blocked_ray_is_local_and_inclusive() {
+        let mut rays = Rays::default();
+        let a = Pt(1500, 1750);
+        let z = Pt(1000, 1750);
+        rays.stop(1, a, z);
+        assert!(rays.closed(1, a, z));
+        assert!(rays.closed(1, a, Pt(500, 1750)));
+        assert!(!rays.closed(1, a, Pt(1250, 1750)));
+        assert!(!rays.closed(2, a, z));
+        assert!(!rays.closed(1, z, a));
+        assert!(!rays.closed(1, a, Pt(1500, 500)));
+        rays.stop(1, a, Pt(1250, 1750));
+        rays.stop(1, a, Pt(500, 1750));
+        assert!(rays.closed(1, a, Pt(1250, 1750)));
+    }
+    #[test]
+    fn tap_trims_only_same_layer_collinear_copper() {
+        let a = Pt(5000, 6000);
+        let z = Pt(5000, 4000);
+        let r = Run {
+            lines: vec![
+                (Pt(5000, 4400), Pt(5000, 6500), 8),
+                (a, z, 1),
+                (a, Pt(3000, 4000), 8),
+            ],
+            ..Default::default()
+        };
+        assert_eq!(departure(&r, 8, a, z), Pt(5000, 4500));
+        assert_eq!(departure(&r, 1, a, z), Pt(5000, 4250));
+        assert_eq!(departure(&r, 2, a, z), a);
+        assert_eq!(departure(&r, 8, a, Pt(3000, 6000)), a);
+        assert_eq!(departure(&r, 8, a, Pt(5000, 5750)), a);
+        assert_eq!(departure(&r, 8, a, Pt(5000, 7000)), Pt(5000, 6500));
+    }
 
     // Two isolated, routed conductors. No open land on the starting board.
     fn coupon() -> Value {
@@ -958,5 +1064,163 @@ mod tests {
         assert!(!via_clear(&f, &b, &runs, at, 1));
         b.holes.push((at.plus(Pt(1000, 0)), 500));
         assert!(!f.fits(&b, at, 1, &[], None));
+    }
+
+    fn access_search<'a>(
+        query: &'a Value,
+        library: &'a Value,
+        fixture: &'a Fixture,
+        budget: usize,
+    ) -> Search<'a> {
+        Search {
+            library,
+            query,
+            f: fixture,
+            nominal: fixture,
+            budget,
+            drill_rejections: 0,
+            clipped: 0,
+            checks: 0,
+            rejected: 0,
+            additions: vec![],
+            blocked: Map::new(),
+        }
+    }
+
+    #[test]
+    fn prefix_clipping_matches_fresh_world_and_charges_both_legs_once() {
+        let q = coupon();
+        let lib = library().unwrap();
+        let b = Board::compile(parse(&q["board"]).unwrap(), &lib).unwrap();
+        let rows: Vec<Run> = parse(&q["routes"]).unwrap();
+        let f = Fixture::default();
+        let n = anchors(&b, &rows[0], &f).len();
+        assert!(n > 1);
+        // First leg then second leg beyond the board. In each case the
+        // longer blocked prefix may be pruned but a shorter one is legal.
+        // Use deliberate non-length order to exercise both sides of the bound.
+        for paths in [
+            [
+                (Pt(0, -4000), Pt(250, -4000)),
+                (Pt(0, -4250), Pt(250, -4250)),
+                (Pt(0, -1500), Pt(2500, -1500)),
+            ],
+            [
+                (Pt(250, 0), Pt(250, -4000)),
+                (Pt(250, 0), Pt(250, -4250)),
+                (Pt(250, 0), Pt(250, -2000)),
+            ],
+        ] {
+            // Same candidates with an empty ray table per call.
+            let mut exact = access_search(&q, &lib, &f, 2 * n + 1);
+            for step in &paths[..2] {
+                assert!(
+                    exact
+                        .attempt(&b, &rows, "ALPHA", &[], std::slice::from_ref(step))
+                        .unwrap()
+                        .is_none()
+                );
+            }
+            let (control, expected) = exact
+                .attempt(&b, &rows, "ALPHA", &[], &paths[2..])
+                .unwrap()
+                .unwrap();
+            assert_eq!(
+                (exact.checks, exact.clipped, exact.rejected),
+                (2 * n + 1, 0, 0)
+            );
+            let mut reuse = access_search(&q, &lib, &f, n + 1);
+            let (candidate, out) = reuse
+                .attempt(&b, &rows, "ALPHA", &[], &paths)
+                .unwrap()
+                .unwrap();
+            assert_eq!((reuse.checks, reuse.clipped, reuse.rejected), (n + 1, n, 0));
+            assert_eq!(reuse.additions, exact.additions);
+            assert_eq!(candidate.key, control.key);
+            assert!(out == expected);
+            assert!(candidate.verify(&out).unwrap().is_empty());
+
+            let mut exhausted = access_search(&q, &lib, &f, n);
+            assert!(
+                exhausted
+                    .attempt(&b, &rows, "ALPHA", &[], &paths)
+                    .unwrap()
+                    .is_none()
+            );
+            assert_eq!(exhausted.checks, n);
+            assert_eq!(exhausted.blocked["ALPHA"], "budget");
+            assert!(exhausted.additions.is_empty());
+            let mut cold = access_search(&q, &lib, &f, n + 1);
+            cold.rejected = 128;
+            assert!(
+                cold.attempt(&b, &rows, "ALPHA", &[], &paths)
+                    .unwrap()
+                    .is_none()
+            );
+            assert_eq!(cold.checks, 0);
+            assert_eq!(cold.blocked["ALPHA"], "budget");
+        }
+    }
+
+    #[test]
+    fn fixture_failure_does_not_close_a_longer_copper_ray() {
+        let q = coupon();
+        let lib = library().unwrap();
+        let b = Board::compile(parse(&q["board"]).unwrap(), &lib).unwrap();
+        let rows: Vec<Run> = parse(&q["routes"]).unwrap();
+        let f = Fixture {
+            no_access: vec![(1, Pt(10000, 3750), Pt(20000, 500))],
+            ..Default::default()
+        };
+        f.validate(b.n()).unwrap();
+        let n = anchors(&b, &rows[0], &f).len();
+        let mut s = access_search(&q, &lib, &f, n + 1);
+        let paths = [
+            (Pt(0, -250), Pt(2500, -250)),
+            (Pt(0, -2000), Pt(2500, -2000)),
+        ];
+        let (candidate, out) = s.attempt(&b, &rows, "ALPHA", &[], &paths).unwrap().unwrap();
+        assert_eq!((s.checks, s.clipped, s.rejected), (n + 1, 0, 0));
+        assert_eq!(out[0].probe, Some((Pt(5500, 2000), 1)));
+        assert!(candidate.verify(&out).unwrap().is_empty());
+    }
+
+    #[test]
+    fn departure_uses_actual_append_length_and_keeps_the_power_graph() {
+        let mut q = coupon();
+        q["board"]["rules"] = json!({"width_um":{"ALPHA":150},
+            "power":{"neck_max_um":0,"paths":[{"net":"ALPHA",
+              "terminals":["ALPHA3000.1","ALPHA17000.1"],"vias":1}]}});
+        let lib = library().unwrap();
+        let b = Board::compile(parse(&q["board"]).unwrap(), &lib).unwrap();
+        let rows: Vec<Run> = parse(&q["routes"]).unwrap();
+        assert_eq!(certify(&b, &rows, &q).unwrap()["ok"], true);
+        let f = Fixture::default();
+        let paths = [(Pt(2000, 0), Pt(2000, -2000))];
+        let mut s = access_search(&q, &lib, &f, 1);
+        let (candidate, out) = s.attempt(&b, &rows, "ALPHA", &[], &paths).unwrap().unwrap();
+        assert_eq!(s.checks, 1);
+        assert_eq!(s.additions[0]["added_um"], 2250);
+        assert_eq!(s.additions[0]["from"], json!([4750, 4000]));
+        assert_eq!(out[0].lines[0], rows[0].lines[0]);
+        assert_eq!(out[0].lines[1], (Pt(4750, 4000), Pt(5000, 4000), 1));
+        assert_eq!(out[0].lines[2], (Pt(5000, 4000), Pt(5000, 2000), 1));
+        assert!(out[1] == rows[1]);
+        assert_eq!(certify(&candidate, &out, &q).unwrap()["ok"], true);
+
+        // Keep the same valid geometry but inject an invalid terminal graph.
+        // The candidate's cold certification has to reject it, even with clear rays.
+        q["board"]["rules"]["power"]["paths"][0]["terminals"][1] = json!("ALPHA3000.1");
+        let bad = Board::compile(parse(&q["board"]).unwrap(), &lib).unwrap();
+        assert!(certify(&bad, &rows, &q).is_err());
+        let mut s = access_search(&q, &lib, &f, 1);
+        assert!(
+            s.attempt(&bad, &rows, "ALPHA", &[], &paths)
+                .unwrap()
+                .is_none()
+        );
+        assert_eq!((s.checks, s.rejected), (1, 1));
+        assert!(s.additions.is_empty());
+        assert!(run(&q, None).is_err());
     }
 }

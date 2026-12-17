@@ -349,6 +349,37 @@ def meshes(board, routes, key, link, coarse, fine, evidence, *, dft=False):
     return m
 
 
+def rejected_bypass(loss, src, board, root):
+    """No probe check has been spent on this already disconnected or overlong L1 supply."""
+    from compose_review_050 import top
+    from usb_review_046 import pin_xy
+
+    cap, lead = loss["cap"], loss["lead"]
+    parts = src["schematic"]["bom"]
+    branches = src["review"]["power"]["branches"]
+    regs = [row for row in branches if (cap, lead) == ("C" + row["id"] + ".1", "U" + row["id"] + ".3")]
+    need(len(regs) == 1 and regs[0]["regulator"] == parts[lead.split(".")[0]]
+         and regs[0]["input_hf"] == parts[cap.split(".")[0]], "rejected bypass BOM")
+    mpn = regs[0]["regulator"]
+    (rule,) = load(Path(root) / "library/power/devices" / (mpn + ".json"), True)["constraints"]["bypass"]
+    run = loss["run"]
+    nets = src["schematic"]["nets"]
+    need(
+        type(loss["checks"]) is int and loss["checks"] == 0
+        and all(len(loss[k]) == 64 and all(t in "0123456789abcdef" for t in loss[k])
+                for k in ("base_key", "routes"))
+        and run["net"] == rule["pin"] and {cap, lead} <= set(nets[run["net"]])
+        and run["lines"] and run["probe"] is None, "rejected bypass copper",
+    )
+    xy = pin_xy(board)
+    try:
+        actual = top(run, tuple(xy[cap][:2]), tuple(xy[lead][:2]))
+    except ValueError as failure:
+        need(str(failure) == "missing explicit top path", "rejected bypass path error")
+    else:
+        need(actual > rule["trace_um"], "discarded a valid top path")
+
+
 def stages(src, d, idx, review, root):
     from link_optimize_042 import integrity
     from wire_guard_060 import same
@@ -403,9 +434,12 @@ def stages(src, d, idx, review, root):
         if j + 1 == len(attempts):
             need("discarded" not in row, "selected rejected route")
         elif row["ok"]:
-            need(isinstance(loss, dict) and loss.get("stage") in ("link", "power_access"),
+            need(isinstance(loss, dict) and loss.get("stage") in ("link", "power_access", "input_bypass"),
                  "unexplained routed variant")
-            if loss["stage"] == "power_access":
+            if loss["stage"] == "input_bypass":
+                need(loss["routes"] != stamp(chosen["routes"]), "reused rejected bypass")
+                rejected_bypass(loss, src, resolved({"board": b}, root)["board"], root)
+            elif loss["stage"] == "power_access":
                 need(type(loss["budget"]) is int and loss["budget"] == budget
                      and type(loss["checks"]) is int and 0 <= loss["checks"] <= budget
                      and all(len(loss[k]) == 64 and all(t in "0123456789abcdef" for t in loss[k])
@@ -538,6 +572,9 @@ def stages(src, d, idx, review, root):
          and isinstance(raw["diagnostic"].get("surface_taps"), list)
          and isinstance(raw["diagnostic"].get("surface_repair"), dict), "missing controller surface evidence")
     surface = surface_review.audit(b, raw)
+    if "cut" in src["schematic"]["mux"]:
+        need("surface_forks" in raw["diagnostic"] and raw["diagnostic"].get("pre_tap_sha256") == surface["before_taps_sha256"],
+             "initial copper before local edits")
     initial_mesh = meshes(
         resolved(chosen, root)["board"], chosen["routes"], pre, link, opt["audit"], opt["refined_audit"], log[-1]
     )

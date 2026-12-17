@@ -55,6 +55,42 @@ def leaves(s, vin, pins, rules):
     require(previous == vin, "bypass changed unrelated copper")
 
 
+def bend_counts(dft, rows):
+    """Necessary counting bounds for a complete two-pass search, not a reroute."""
+    stage = dft.get("bend_search")
+    require(isinstance(stage, dict)
+            and all(type(x) is int for x in (dft["checks"], dft["budget"], stage["checks"],
+                                              stage["step_um"], stage["max_length_um"]))
+            and stage["step_um"] == 250 and stage["max_length_um"] == 8000
+            and 0 <= stage["checks"] <= dft["checks"] <= dft["budget"] <= 120000
+            and dft["budget"] > 0, "missing bend search or invalid budget")
+    skipped = stage.get("pruned_by_prefix", 0)
+    require(type(skipped) is int and ("pruned_by_prefix" not in stage or skipped > 0),
+            "invalid pruned prefix count")
+    charged = stage["checks"]
+    bent = [a for a in dft["added"] if "bend" in a]
+    straight_hits = len(dft["added"]) - len(bent)
+    # A bent net first exhausted 97 straight offsets at every anchor. Each
+    # anchor then has 8 sign/order choices for every split of 2..32 steps.
+    available = (dft["checks"] - charged - straight_hits) // 97
+    seeds = visits = paid = 0
+    for a in bent:
+        # The surviving first leg may have been trimmed. All strictly
+        # shorter total offsets had to be enumerated before this success.
+        k = a["added_um"] // 250
+        longest = max((max(abs(u[0] - v[0]), abs(u[1] - v[1]))
+                       for u, v, layer in rows[a["net"]]["lines"] if layer == a["layer"]),
+                      default=0)
+        n = min(8192, 1 + (longest + 249) // 250)
+        seeds += n
+        visits += n * 4 * (k - 1) * (k - 2) + 1
+        # No prefix can clip another distinct seed on the first offset.
+        paid += 1 + (n if k > 2 else 0)
+    require(bool(bent) == bool(charged + skipped) and available >= seeds
+            and charged >= paid and visits <= charged + skipped <= available * 3968,
+            "inconsistent straight and bent probe accounting")
+
+
 def before_access(s, *, bends=False):
     """Undo only probe stubs, then independently rebuild their physical path."""
     b = s["board"]
@@ -69,10 +105,6 @@ def before_access(s, *, bends=False):
         and 0 <= dft["checks"] <= dft["budget"] <= 120000,
         "access revision or budget",
     )
-    stage = dft.get("bend_search")
-    if bends:
-        require(stage and stage["step_um"] == 250 and stage["max_length_um"] == 8000
-                and 0 <= stage["checks"] <= dft["checks"], "missing bend search")
     for a in dft["added"]:
         row = rows[a["net"]]
         n = 2 if "bend" in a else int(a["from"] != a["at"])
@@ -83,6 +115,8 @@ def before_access(s, *, bends=False):
             del row["lines"][-n:]
     dft_edits(dict(solution=dict(routes=list(rows.values()))),
               dict(added=dft["added"], routes=routes), layers=len(b["copper"]), bends=bends)
+    if bends:
+        bend_counts(dft, rows)
     return rows
 
 

@@ -1,0 +1,1 @@
+{"layers":4,"op":"hardware_brief","size_mm":[54,40],"stage":"review","text":"5 V ±5% 输入，3.3 V ±3% 输出并可外供 80 mA。32 位 MCU，至少 64 KiB Flash、16 KiB SRAM，外置 8 MHz 晶体，SWD、复位、启动选择、状态灯、两路 UART 和一条 I²C 总线同时可用，400 kHz 下总负载 120 pF，上升时间 ≤300 ns。"}

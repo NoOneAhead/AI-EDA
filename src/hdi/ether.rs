@@ -276,7 +276,7 @@ impl System<'_> {
                     + parse::<i32>(&pkg["tolerance"])? as i64
             ]);
         }
-        let board = json!({"size":q.size_mm.map(|v|(1000.*v).round() as i32),"process":"ML","line":110,"gap":104,"grid":100,
+        let board = json!({"size":q.size_mm.map(|v|(1000.*v).round() as i32),"process":"ML","line":BASE_LINE,"gap":BASE_GAP,"grid":100,
             "copper":[18,18,18,18,18,18,18,18],"dielectric":[65,138,138,85,880,85,65],"planes":{"2":"GND","4":"V33","7":"GND"},"ground":"GND","through_um":[254,214,460],"min_finished_um":200,"budget":30000,"strategy":"center","overhang":overhang,"parts":parts,"pairs":[],"coupled":coupled,"rules":{"routing_keepout":self.keepout}});
         let mut placement = json!({"step":500,"beam":2,"budget":1600000,"corridor":8500,
             "npth":self.a.mounts,"edge":{"JETH":[["top",0,0]],"JUSB":[["right",0,90]]},"near":self.near});
@@ -293,6 +293,8 @@ pub(super) fn run(input: &Value) -> V {
     run_mode(input, false)
 }
 
+const BASE_LINE: i32 = 110;
+const BASE_GAP: i32 = 104;
 fn run_mode(input: &Value, project: bool) -> V {
     let q: Request = parse(input)?;
     q.check()?;
@@ -310,7 +312,13 @@ fn run_mode(input: &Value, project: bool) -> V {
         keepout: json!({}),
     };
     let m = &book.interfaces["mcu"];
-    let io = mux::assign(m, &q)?;
+    // Netlist-only calls have no placement search and keep the logical
+    // assignment. Apply escape pressure only when solving a placement.
+    let io = if project && q.stage == "place" {
+        mux::assign_with_rules(m, &q, Some((BASE_LINE, BASE_GAP)))?
+    } else {
+        mux::assign(m, &q)?
+    };
     mux::add(&mut s.a, m, &io)?;
     power::build(&mut s, &p)?;
     modules::build(&mut s, &q, &io)?;
@@ -324,7 +332,17 @@ fn run_mode(input: &Value, project: bool) -> V {
     } else {
         Map::new()
     };
-    let req = s.payload(&q, &io, &lib, &revisions)?;
+    let mut req = s.payload(&q, &io, &lib, &revisions)?;
+    if project {
+        let rules: rules::Rules = parse(&req["board"]["rules"])?;
+        req["board"]["rules"]["plane_web_um"] = json!(BASE_GAP);
+        // Treat drilled mounting holes as routed edges on this assembly.
+        // This is a design reserve; the factory stack still needs evidence.
+        if !s.a.mounts.is_empty() {
+            req["board"]["rules"]["npth_clearance_um"] =
+                json!(rules.copper_edge().max(rules.npth_clearance()));
+        }
+    }
     let report = review::run(&q, &s, &req, &lib, &p)?;
     let mut result = json!({"ok":true,"status":"netlist_only","parts":s.a.parts.len(),"nets":s.a.nets.len(),"nc":s.a.nc.len(),"mcu":m["mpn"],"ball_count":m["ball_count"],"revision":hash(&req.to_string()),"adc":report["adc"]["summary"],"qualified":false,"measured":false,"release":false,"placed":false,"routed":false,"limits":"Netlist and declared sensitivity only. No board loss, SI, EMC, fabrication, regulator stability, analog accuracy or interoperability sign-off."});
     result["placement_policy"] = json!(placement_policy);

@@ -174,7 +174,7 @@ impl Frame<'_> {
         // Derive bypass heights and bend stations from swept obstacle bounds.
         let mut obstacles = vec![];
         for &(p, d) in &self.b.holes {
-            obstacles.push((p, (d + 500) / 2))
+            obstacles.push((p, self.b.d.rules.npth_antipad(d) / 2))
         }
         for pin in &self.b.pins {
             if !self.c.nets.contains(&pin.net) {

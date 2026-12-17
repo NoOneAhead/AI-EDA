@@ -196,7 +196,7 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
                 }
             }
             for &(at, dia) in &b.holes {
-                copper.disc(at, dia + 500)
+                copper.disc(at, d.rules.npth_antipad(dia))
             }
             copper.commands.push_str("%LPD*%\n");
         }
@@ -258,6 +258,9 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
         "drill_table":table,
         "fixture":runs.iter().filter(|r|r.probe.is_some()).map(|r|(&r.net,r.probe)).collect::<Map<_,_>>()
     });
+    if let Some(gap) = d.rules.npth_clearance_um {
+        complete["npth_clearance_um"] = json!(gap);
+    }
     if !pth.tool() {
         complete["pth_file_diameter"] = json!(pth);
     }
@@ -308,6 +311,45 @@ mod through_opening {
             lines: vec![(Pt(4000, 4000), at, 1), (at, Pt(7200, 4400), b.n())],
             vias: vec![b.via(at, None)],
             ..Run::default()
+        }
+    }
+    #[test]
+    fn npth_radial_gap_is_not_a_drill_or_plating_change() {
+        let mut d = deck(json!({}));
+        d["planes"] = json!({"2":"s"});
+        d["npth"] = json!([[[8600, 8400], 1000]]);
+        let old = compile(&d).unwrap();
+        let a = render(&old, &[barrel(&old)]).unwrap();
+        assert!(!a["process.json"].contains("npth_clearance_um"));
+        assert!(a["L2.gbr"].contains("C,1.500*%"));
+        d["rules"]["npth_clearance_um"] = json!(300);
+        let b = compile(&d).unwrap();
+        assert_ne!(old.key, b.key);
+        assert_eq!(b.npth_voids().next().unwrap().radius, 800);
+        let z = render(&b, &[barrel(&b)]).unwrap();
+        assert_eq!(z["L2.gbr"], a["L2.gbr"].replace("C,1.500*%", "C,1.600*%"));
+        let process: Value = serde_json::from_str(&z["process.json"]).unwrap();
+        assert_eq!(process["npth_clearance_um"], 300);
+        for (name, original) in &a {
+            if !matches!(name.as_str(), "L2.gbr" | "manifest.json" | "process.json") {
+                assert_eq!(&z[name], original);
+            }
+        }
+        let w = World::new(&b).unwrap();
+        for l in [1, 3, b.n()] {
+            let shape = |x| Shape::circle(Pt(x, 8400), 220);
+            assert!(w.clear("s", shape(9510), l));
+            assert!(!w.clear("s", shape(9509), l));
+        }
+        for v in [
+            Value::Null,
+            json!(true),
+            json!(249),
+            json!(5001),
+            json!("300"),
+        ] {
+            d["rules"]["npth_clearance_um"] = v;
+            assert!(compile(&d).is_err());
         }
     }
     #[test]

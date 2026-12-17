@@ -210,7 +210,7 @@ impl Net {
                 .map(|(_, v)| v)
                 .filter(|v| v.layers().contains(&l))
                 .map(|v| Shape::circle(v.at, v.anti))
-                .chain(b.holes.iter().map(|&(at, t)| Shape::circle(at, t + 500)))
+                .chain(b.npth_voids())
                 .collect();
             let count = m.nx * m.ny;
             require(count * cuts.len() <= 50_000_000, "plane obstacle budget")?;

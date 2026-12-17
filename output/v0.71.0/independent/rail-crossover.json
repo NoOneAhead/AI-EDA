@@ -1,0 +1,228 @@
+{
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "host": "Windows",
+  "cores": 16,
+  "repeat": 3,
+  "serial": true,
+  "methodology": "Separate processes, alternating order, includes startup and JSON. P95 nearest rank.",
+  "binaries": {
+    "reference": {
+      "bytes": 25085952,
+      "sha256": "2d2d6e43d22cec93dbe18d1caa7d8d632dcdd72445fc0511efba97b98dcf53e4"
+    },
+    "candidate": {
+      "bytes": 25139200,
+      "sha256": "906d887e5f24afdb941b5cfd823212605547d61424afe47767b8327cfeaa2de7"
+    }
+  },
+  "cases": {
+    "slices-detail": {
+      "request_sha256": "7d0ece6a49e35509cc05e69290ece9f478c77a5727b998f98c38cfb1740e3915",
+      "response_sha256": "69e04df3fee0e3a8412b12df4cd87de80f733b40c87c7687afa4b30f38cf5112",
+      "responses_identical": true,
+      "status": "screened",
+      "board": "b325c28c3ffb0cd7675b970284478b1358520cd01114370086d07cb72adb7b4d",
+      "request_bytes": 70274,
+      "response_bytes": 8734,
+      "pitch_um": 200,
+      "plane_refinement": 1,
+      "thermal_nodes": 216000,
+      "thermal_nz": 1400240,
+      "electrical_nodes": 102626,
+      "electrical_nz": 508760,
+      "coupled_iterations": 6,
+      "thermal_iterations": 2092,
+      "max_final_residual": 9.091923429894286e-11,
+      "max_rise_k": 28.265067203655477,
+      "balance_w": 5.08117059538904e-09,
+      "timing": {
+        "reference": {
+          "samples_ms": [
+            9827.661,
+            12771.6628,
+            9400.1251
+          ],
+          "p50_ms": 9827.661,
+          "p95_ms": 12771.6628,
+          "worst_ms": 12771.6628
+        },
+        "candidate": {
+          "samples_ms": [
+            9247.4725,
+            11295.7938,
+            10673.3501
+          ],
+          "p50_ms": 10673.3501,
+          "p95_ms": 11295.7938,
+          "worst_ms": 11295.7938
+        }
+      },
+      "speedup": 0.9207662924876793,
+      "replay": {
+        "ok": true,
+        "rise_k": 28.265067203655477,
+        "delta_to_limit_k": 1.7349327963445234,
+        "hotspot": [
+          [
+            23500,
+            13100
+          ],
+          1,
+          73.26506720365548
+        ],
+        "copper_w": 0.0007239150960375557,
+        "pad_w": 0.5032892166110692,
+        "heat_total_w": 0.5040131317071067,
+        "balance_w": 5.08117059538904e-09,
+        "iterations": 6,
+        "kcl_a": 8.129148245875282e-11,
+        "energy_error_w": 5.385774291821743e-17,
+        "thermal_residual_inf": 9.091923429894286e-11,
+        "conductor_residual_inf": 8.129148245875282e-11,
+        "terminal_power_error_w": 1.0842021724855044e-19,
+        "archive_equal": true
+      }
+    },
+    "plane-detail": {
+      "request_sha256": "a7922607db058d7f8e297fdc4bc8fb869a788c13e7704582752d2396db90c497",
+      "response_sha256": "3a572880375197eedf8cda522ba7392671414ef7675f08990ce8b60d743a1c68",
+      "responses_identical": true,
+      "status": "screened",
+      "board": "b325c28c3ffb0cd7675b970284478b1358520cd01114370086d07cb72adb7b4d",
+      "request_bytes": 70274,
+      "response_bytes": 9214,
+      "pitch_um": 200,
+      "plane_refinement": 2,
+      "thermal_nodes": 216000,
+      "thermal_nz": 1400240,
+      "electrical_nodes": 128119,
+      "electrical_nz": 638761,
+      "coupled_iterations": 6,
+      "thermal_iterations": 2109,
+      "max_final_residual": 9.762659924179504e-11,
+      "max_rise_k": 28.264845922602674,
+      "balance_w": 4.633211370119739e-09,
+      "timing": {
+        "reference": {
+          "samples_ms": [
+            16372.1432,
+            13528.6315,
+            11251.4985
+          ],
+          "p50_ms": 13528.6315,
+          "p95_ms": 16372.1432,
+          "worst_ms": 16372.1432
+        },
+        "candidate": {
+          "samples_ms": [
+            12784.5913,
+            15733.0439,
+            11014.125
+          ],
+          "p50_ms": 12784.5913,
+          "p95_ms": 15733.0439,
+          "worst_ms": 15733.0439
+        }
+      },
+      "speedup": 1.0581981998908325,
+      "replay": {
+        "ok": true,
+        "rise_k": 28.264845922602674,
+        "delta_to_limit_k": 1.7351540773973255,
+        "hotspot": [
+          [
+            23500,
+            13100
+          ],
+          1,
+          73.26484592260267
+        ],
+        "copper_w": 0.0007177228494395606,
+        "pad_w": 0.5032892166110692,
+        "heat_total_w": 0.5040069394605088,
+        "balance_w": 4.633211370119739e-09,
+        "iterations": 6,
+        "kcl_a": 9.762659924179504e-11,
+        "energy_error_w": 8.437803407368438e-17,
+        "thermal_residual_inf": 9.661096056288304e-11,
+        "conductor_residual_inf": 9.762659924179504e-11,
+        "terminal_power_error_w": 0.0,
+        "archive_equal": true
+      }
+    },
+    "fine": {
+      "request_sha256": "3d0dbc0755a78b46d375a17c11edf783bc6f2bf7885e01f5ce037cc1881f3007",
+      "response_sha256": "93fffc74c485ae1801c77d4548becdf8b97ce355722120c8be0f5231e2a42d3b",
+      "responses_identical": true,
+      "status": "screened",
+      "board": "b325c28c3ffb0cd7675b970284478b1358520cd01114370086d07cb72adb7b4d",
+      "request_bytes": 70275,
+      "response_bytes": 9345,
+      "pitch_um": 200,
+      "plane_refinement": 1,
+      "thermal_nodes": 275248,
+      "thermal_nz": 1790608,
+      "electrical_nodes": 102626,
+      "electrical_nz": 508760,
+      "coupled_iterations": 6,
+      "thermal_iterations": 2372,
+      "max_final_residual": 8.344896139456993e-11,
+      "max_rise_k": 26.74786416250899,
+      "balance_w": 2.451808200909511e-09,
+      "timing": {
+        "reference": {
+          "samples_ms": [
+            14217.8161,
+            13027.0778,
+            14018.9908
+          ],
+          "p50_ms": 14018.9908,
+          "p95_ms": 14217.8161,
+          "worst_ms": 14217.8161
+        },
+        "candidate": {
+          "samples_ms": [
+            18166.9739,
+            12892.8945,
+            16323.3206
+          ],
+          "p50_ms": 16323.3206,
+          "p95_ms": 18166.9739,
+          "worst_ms": 18166.9739
+        }
+      },
+      "speedup": 0.858832044259426,
+      "replay": {
+        "ok": true,
+        "rise_k": 26.74786416250899,
+        "delta_to_limit_k": 3.2521358374910108,
+        "hotspot": [
+          [
+            24475,
+            13925
+          ],
+          1,
+          71.74786416250899
+        ],
+        "copper_w": 0.00072402677801033,
+        "pad_w": 0.5032892166110692,
+        "heat_total_w": 0.5040132433890795,
+        "balance_w": 2.451808200909511e-09,
+        "iterations": 6,
+        "kcl_a": 8.005490113047534e-11,
+        "energy_error_w": 4.4533604234842095e-17,
+        "thermal_residual_inf": 8.344896139456993e-11,
+        "conductor_residual_inf": 8.005490113047534e-11,
+        "terminal_power_error_w": 2.168404344971009e-19,
+        "archive_equal": true
+      }
+    }
+  },
+  "archive": {
+    "board": "b325c28c3ffb0cd7675b970284478b1358520cd01114370086d07cb72adb7b4d",
+    "revision": "85b73d59b5f38810dd1fb457f2031eec32ae605b04da1114a3d20771b1a89772",
+    "receipt": "eadc427243572b709357873d0afee3127aaa7b24e1399ba2212e51424b4aab39",
+    "routes_sha256": "762c7386e1e7daf479783513dbc110fec7aea36ebcb6ca7e380c404adc07c799",
+    "archived_engine": "61069b476c2dab8f549ab16b2ce9d7eab6a3b628bc51187baaf9c44cd25535b3"
+  }
+}

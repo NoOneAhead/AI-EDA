@@ -304,6 +304,67 @@ fn propose(r: &Run, s: &Survey, ports: &Set<Pt>, gap: i32, width: i32) -> Set<Pl
     out
 }
 
+// A barrel facing the middle of a straight may need far less space
+// than cutting the entire elbow. Shift towards the return leg by only
+// the measured deficit. Keep both external endpoints and every barrel.
+fn inset_elbows(r: &Run, s: &Survey, ports: &Set<Pt>, gap: i32, width: i32) -> Set<Plan> {
+    let mut out = Set::new();
+    if s.slits.is_empty() || r.vias.is_empty() {
+        return out;
+    }
+    for (removed, p, q) in chains(r, &s.traces, ports) {
+        let [i, j] = removed[..] else { continue };
+        let l = r.lines[i].2;
+        let old = [r.lines[i], r.lines[j]];
+        for (a, z) in [(p, q), (q, p)] {
+            let Some(c) = old.iter().find_map(|&e| opposite(e, a)) else {
+                continue;
+            };
+            if !(a.0 == c.0 && c.1 == z.1 || a.1 == c.1 && c.0 == z.0) {
+                continue;
+            }
+            let line = Shape::stroke(a, c, width);
+            let d = c.minus(a);
+            let t = z.minus(c);
+            for via in &r.vias {
+                let hole = Shape::circle(via.at, via.pad(l));
+                if !via.layers().contains(&l)
+                    || via.nfp.contains(&l)
+                    || !s.slits.contains(&(line.min(hole), line.max(hole)))
+                {
+                    continue;
+                }
+                let foot = closest(via.at, line);
+                let side = foot.minus(via.at);
+                let away = side.0 * t.0.signum() + side.1 * t.1.signum();
+                let shift = gap + hole.radius + line.radius - away;
+                if away <= hole.radius + line.radius
+                    || foot == c
+                    || !(1..a.taxicab(foot).min(c.taxicab(z))).contains(&shift)
+                {
+                    continue;
+                }
+                let mv = Pt(t.0.signum() * shift, t.1.signum() * shift);
+                let h = a
+                    .plus(mv)
+                    .plus(Pt(d.0.signum() * shift, d.1.signum() * shift));
+                let v = c.plus(mv);
+                let added = vec![(a, h, l), (h, v, l), (v, z, l)];
+                out.insert(Plan {
+                    delta: length(&added) - length(&old),
+                    removed: removed.clone(),
+                    added,
+                    foot: false,
+                });
+                if out.len() == CAP {
+                    return out;
+                }
+            }
+        }
+    }
+    out
+}
+
 fn compatible(old: &Run, p: &Plan, w: &World<'_>) -> bool {
     let l = p.added[0].2;
     let width = w.b.width(&old.net);
@@ -441,7 +502,13 @@ fn search(
                 };
                 let graph = topology(&runs[idx].lines, l, &ports);
                 let mut win = false;
-                for plan in propose(&runs[idx], &start, &ports, b.d.gap, b.width(&net)) {
+                let plans = propose(&runs[idx], &start, &ports, b.d.gap, b.width(&net));
+                let extra = if trim.is_none() && tried + plans.len() < CAP {
+                    inset_elbows(&runs[idx], &start, &ports, b.d.gap, b.width(&net))
+                } else {
+                    Set::new()
+                };
+                for plan in plans.into_iter().chain(extra) {
                     if tried >= CAP || !charge(&net) {
                         held.push(json!({"net":net,"layer":l,"reason":"budget","remaining":start.count()}));
                         break 'faces;
@@ -628,5 +695,73 @@ mod tests {
         alt.cells.push(Set::from([Pt(540, 400)]));
         assert!(!alt.improves(&s));
         assert!(Survey::default().improves(&s));
+    }
+
+    #[test]
+    fn barrel_inset_uses_only_required_gap_and_preserves_endpoints() {
+        for swap in [true, false] {
+            for dx in [-1, 1] {
+                for dy in [-1, 1] {
+                    let at = |x: i32, y: i32| {
+                        let p = if swap {
+                            Pt(dy * y, dx * x)
+                        } else {
+                            Pt(dx * x, dy * y)
+                        };
+                        p.plus(Pt(6000, 6000))
+                    };
+                    let (a, c, z, hole) = (at(0, 0), at(0, 2500), at(900, 2500), at(-300, 1200));
+                    let mut r = Run {
+                        lines: vec![(z, c, 1), (a, c, 1)],
+                        ..Default::default()
+                    };
+                    r.vias.push(
+                        parse(&json!({"drill":"through","at":hole,"first":1,"last":4,
+                        "tool":240,"finished":200,"plate":20,"land":400,"anti":660}))
+                        .unwrap(),
+                    );
+                    let circle = Shape::circle(hole, 400);
+                    let features = |lines: &[Edge]| {
+                        let mut all = vec![
+                            Feature(circle, Kind::Hole(0)),
+                            Feature(Shape::circle(a, 400), Kind::Pin),
+                            Feature(Shape::circle(z, 400), Kind::Pin),
+                        ];
+                        all.extend(lines.iter().enumerate().map(|(i, &(x, y, _))| {
+                            Feature(Shape::stroke(x, y, 100), Kind::Trace(i))
+                        }));
+                        all
+                    };
+                    let original = features(&r.lines);
+                    let s = Survey::measure(&original, 120).unwrap();
+                    let ports = Set::from([a, z, hole]);
+                    let plans = inset_elbows(&r, &s, &ports, 120, 100);
+                    assert_eq!(plans.len(), 1);
+                    let plan = plans.first().unwrap();
+                    assert!(!plan.foot && plan.delta == -41);
+                    assert_eq!(
+                        plan.added,
+                        [
+                            (a, at(70, 70), 1),
+                            (at(70, 70), at(70, 2500), 1),
+                            (at(70, 2500), z, 1)
+                        ]
+                    );
+                    let changed = features(&plan.added);
+                    assert!(simple_tree(&plan.added));
+                    assert_eq!(
+                        topology(&r.lines, 1, &ports),
+                        topology(&plan.added, 1, &ports)
+                    );
+                    assert_eq!(islands(&original), islands(&changed));
+                    assert!(Survey::measure(&changed, 120).unwrap().improves(&s));
+                    assert!(Shape::stroke(at(69, 69), at(69, 2500), 100).too_close(circle, 120));
+                    assert!(!Shape::stroke(at(70, 70), at(70, 2500), 100).too_close(circle, 120));
+                    assert!(inset_elbows(&r, &s, &Set::from([a, c, z, hole]), 120, 100).is_empty());
+                    r.lines.push((c, at(-1000, 2500), 1));
+                    assert!(inset_elbows(&r, &s, &ports, 120, 100).is_empty());
+                }
+            }
+        }
     }
 }

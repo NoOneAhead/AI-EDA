@@ -365,8 +365,10 @@ def plane_projection(board, routes, route):
             p = owners[ref]
             pose = dict(at_um=p["at"], angle=p["rot"], face="B" if p["bottom"] else "T")
             holes.append((dt.absolute(pose, local, (dia, dia))[0], dia))
+    gap = board.get("rules", {}).get("npth_clearance_um", 250)
+    check(type(gap) is int and 250 <= gap <= 5000, "NPTH copper clearance")
     for layer in range(1, n + 1):
-        cuts[layer].extend((*at, d / 2 + 250) for at, d in holes)
+        cuts[layer].extend((*at, d / 2 + gap) for at, d in holes)
     unreferenced = antipad = outside = total = 0
     w, h = board["size"]
     for a, z, layer in route["lines"]:

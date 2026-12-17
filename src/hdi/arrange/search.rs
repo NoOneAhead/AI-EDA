@@ -40,6 +40,7 @@ fn pose(d: &Deck, p: &Part, r: i32, lib: &Value) -> Res<Pose> {
     let (body, mut pins) = part.map(lib, n, true)?;
     pins.retain(|x| x.land.is_some());
     let mut mounts = vec![];
+    let gap = d.rules.npth_clearance();
     for (id, local, dia) in &d.mounts {
         if *id != p.id {
             continue;
@@ -48,8 +49,8 @@ fn pose(d: &Deck, p: &Part, r: i32, lib: &Value) -> Res<Pose> {
         let pt = project(&part, *local);
         for pin in &pins {
             require(
-                !pin.shape().too_close(Shape::circle(pt, *dia), 250),
-                &format!("mount-to-pad {} needs 250um", pin.id),
+                !pin.shape().too_close(Shape::circle(pt, *dia), gap),
+                &format!("mount-to-pad {} needs {gap}um", pin.id),
             )?;
         }
         mounts.push((pt, *dia));
@@ -84,13 +85,13 @@ fn pose(d: &Deck, p: &Part, r: i32, lib: &Value) -> Res<Pose> {
 fn spacing(d: &Deck, k: &str) -> i32 {
     d.rules.clearance.get(k).copied().unwrap_or(d.gap)
 }
-fn holes_clear(p: Pt, t: i32, other: &Pose, at: Pt) -> bool {
+fn holes_clear(p: Pt, t: i32, other: &Pose, at: Pt, gap: i32) -> bool {
     let s = Shape::circle(p, t);
     !other.body.shifted(at).touches(s)
         && other
             .pins
             .iter()
-            .all(|x| !x.shape().shifted(at).too_close(s, 250))
+            .all(|x| !x.shape().shifted(at).too_close(s, gap))
         && other
             .mounts
             .iter()
@@ -311,6 +312,7 @@ impl<'a> Scene<'a> {
         let p = &d.parts[i];
         let u = &self.poses[i][seat.r];
         let body = u.body.shifted(seat.at);
+        let gap = d.rules.npth_clearance();
         if !body_inside(d, &p.id, body)
             || d.rules.window.get(&p.id).is_some_and(|&(lo, hi)| {
                 body.lo.0 < lo.0 || body.lo.1 < lo.1 || body.hi.0 > hi.0 || body.hi.1 > hi.1
@@ -320,7 +322,7 @@ impl<'a> Scene<'a> {
             })
             || d.npth
                 .iter()
-                .any(|&(a, dia)| !holes_clear(a, dia, u, seat.at))
+                .any(|&(a, dia)| !holes_clear(a, dia, u, seat.at, gap))
         {
             return false;
         }
@@ -352,11 +354,11 @@ impl<'a> Scene<'a> {
             if !u
                 .mounts
                 .iter()
-                .all(|&(a, t)| holes_clear(a.plus(seat.at), t, other, z.at))
+                .all(|&(a, t)| holes_clear(a.plus(seat.at), t, other, z.at, gap))
                 || !other
                     .mounts
                     .iter()
-                    .all(|&(a, t)| holes_clear(a.plus(z.at), t, u, seat.at))
+                    .all(|&(a, t)| holes_clear(a.plus(z.at), t, u, seat.at, gap))
             {
                 return false;
             }

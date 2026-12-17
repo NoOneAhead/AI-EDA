@@ -147,7 +147,7 @@ pub(super) fn assemble(
             obstacles.push(Shape::circle(v.at, v.anti));
         }
     }
-    obstacles.extend(b.holes.iter().map(|&(at, t)| Shape::circle(at, t + 500)));
+    obstacles.extend(b.npth_voids());
     require(
         count * (obstacles.len() + taps.len()) <= 50_000_000,
         "DC obstacle budget",

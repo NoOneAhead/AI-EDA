@@ -185,9 +185,7 @@ fn check(b: &Board, c: &Pair, r: [&Run; 2], all: &[Run]) -> V {
             )?;
             let line = Shape::stroke(a, z, b.width(&v.net));
             require(
-                !b.holes
-                    .iter()
-                    .any(|&(pt, d)| line.touches(Shape::circle(pt, d + 500)))
+                !b.npth_voids().any(|cut| line.touches(cut))
                     && b.barrels(all)
                         .filter(|(k, _)| *k != v.net && *k != b.d.ground)
                         .map(|(_, v)| v)

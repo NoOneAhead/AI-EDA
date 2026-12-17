@@ -26,6 +26,14 @@ pub struct Rules {
     /// None retains legacy 300 um geometry and serialized keys.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub edge_um: Option<i32>,
+    /// Radial copper clearance from a round non-plated drill, in micrometres.
+    /// Omission keeps the original geometry, design keys and CAM schema.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "npth_rule"
+    )]
+    pub npth_clearance_um: Option<i32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub probe_opening_um: Option<i32>,
     /// Extra edge-to-edge reserve between independently drilled barrels.
@@ -71,7 +79,18 @@ pub struct Rules {
     pub attract: Vec<(String, String, u32)>,
     pub heat: Map<String, u32>,
 }
+// Explicit null is not the same contract as an omitted rule.
+fn npth_rule<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<i32>, D::Error> {
+    i32::deserialize(d).map(Some)
+}
+
 impl Rules {
+    pub fn npth_clearance(&self) -> i32 {
+        self.npth_clearance_um.unwrap_or(250)
+    }
+    pub fn npth_antipad(&self, diameter: i32) -> i32 {
+        diameter + 2 * self.npth_clearance()
+    }
     pub fn probe_opening(&self) -> i32 {
         self.probe_opening_um.unwrap_or(560)
     }
@@ -80,11 +99,14 @@ impl Rules {
     }
     pub fn edge_valid(&self, size: Pt) -> bool {
         let inset = self.copper_edge();
-        (300..=5000).contains(&inset) && size.0.min(size.1) > 2 * inset
+        (300..=5000).contains(&inset)
+            && (250..=5000).contains(&self.npth_clearance())
+            && size.0.min(size.1) > 2 * inset
     }
     pub fn empty(&self) -> bool {
         self.pth_file_diameter.tool()
             && self.edge_um.is_none()
+            && self.npth_clearance_um.is_none()
             && self.probe_opening_um.is_none()
             && self.drill_reserve_um.is_none()
             && self.through_opening_um.is_none()

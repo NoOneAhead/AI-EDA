@@ -679,6 +679,11 @@ impl Board {
         World::new(&b)?;
         Ok(b)
     }
+    pub fn npth_voids(&self) -> impl Iterator<Item = Shape> + '_ {
+        self.holes
+            .iter()
+            .map(|&(at, t)| Shape::circle(at, self.d.rules.npth_antipad(t)))
+    }
     pub fn planes_for(&self, k: &str) -> Vec<usize> {
         self.d
             .planes
@@ -902,7 +907,7 @@ impl<'a> World<'a> {
                 .b
                 .holes
                 .iter()
-                .all(|&(p, t)| !s.too_close(Shape::circle(p, t), 250))
+                .all(|&(p, t)| !s.too_close(Shape::circle(p, t), d.rules.npth_clearance()))
             && self
                 .near(
                     s,

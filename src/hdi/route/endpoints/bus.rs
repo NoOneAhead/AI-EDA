@@ -2,6 +2,7 @@
 //! The clock and strobe corridor is committed before the remaining fanout.
 use super::*;
 use pair::Pair;
+mod bypass;
 mod capture;
 pub(super) mod cluster;
 mod domains;
@@ -451,6 +452,12 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         timing::retune(b, &mut m, &mut runs, &mut open, &reserved, &mut rounds)?;
         domains::face::run(b, &mut m, &mut runs, &mut open, goals, &mut rounds)?;
     }
+    let original = surface_taps.then(|| hash(&json!(runs).to_string()));
+    let forks = if surface_taps && mixed && !cluster && open.is_empty() {
+        bypass::tighten(b, &mut m, &fans, &mut runs)
+    } else {
+        vec![]
+    };
     let tapped = if surface_taps && open.is_empty() {
         taps::run(b, &mut m, &mut runs)
     } else {
@@ -536,7 +543,9 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
     if let Some(proof) = relief {
         solution.diagnostic["surface_repair"] = proof;
     }
-    if surface_taps {
+    if let Some(digest) = original {
+        solution.diagnostic["surface_forks"] = json!(forks);
+        solution.diagnostic["pre_tap_sha256"] = json!(digest);
         solution.diagnostic["surface_taps"] = json!(tapped);
     }
     if let Some(goals) = domains {

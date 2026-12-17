@@ -1,0 +1,74 @@
+{
+  "revision": "7997de8a9210c0119589b37102383b725f3c682d468e2f14b80b833754dd3d78",
+  "source_sha256": "90eba0fd57a4156cbd0ab369f58f46133f63c2ca45af2e63c8a3a221c3c0b334",
+  "legacy": "a5eaaed4dc36d4cdff3b1030bb05ae51866324f1d1369bb7ab53d10b1ab7edc9",
+  "proposal": "8f3c34ff9ce4725e30bf7b24d846551d5afb0707f215d30e5d226e25a91b2809",
+  "pre_tap_sha256": "57d37f9d009da4df02f46f239d05308be20bb44bd39b1a7640010361f739d72b",
+  "audit_equal": true,
+  "controls": 37,
+  "net": "CORE12",
+  "removed": {
+    "anti": 668,
+    "at": [
+      60740,
+      28220
+    ],
+    "backdrill": null,
+    "capped": false,
+    "drill": "through",
+    "filled": false,
+    "finished": 214,
+    "first": 1,
+    "land": 460,
+    "last": 8,
+    "nfp": [],
+    "plate": 20,
+    "tool": 254,
+    "vip": false
+  },
+  "source_um": 1665.0,
+  "leaf_um": 540.0,
+  "stack_um": 1600,
+  "aspect": 6.299212598425197,
+  "ring_um": 103,
+  "registration_adjusted_um": 83,
+  "margin_um": 33,
+  "old_leak": {
+    "tool=256": {
+      "pre_tap_sha256": "092b057a9513c53f42b5ee43addcf7d4520fb8f6acd6f879d651d73e0ae9c5b9",
+      "old": "accepted",
+      "new": "surface fork through stack"
+    },
+    "finished=212": {
+      "pre_tap_sha256": "06637f0212732a3c408133f9ab6e2a2160245b24abff42dd9c341b1bbe9ff3ad",
+      "old": "accepted",
+      "new": "surface fork through stack"
+    },
+    "land=254": {
+      "pre_tap_sha256": "14a996efcc85c8d152e82ab57ccccc95a76a7b137538bc790a4ac7ae6cfb2955",
+      "old": "accepted",
+      "new": "surface fork through stack"
+    },
+    "plate=0": {
+      "pre_tap_sha256": "b94d73c349b7d708e926020e174468f2ac08468da08b4c533c832dd5044e9553",
+      "old": "accepted",
+      "new": "surface fork through stack"
+    },
+    "anti=460": {
+      "pre_tap_sha256": "809cb642f7c0015d0e4a0cfd97d37ee842be9812d78cce2d55ed9740b72218e8",
+      "old": "accepted",
+      "new": "surface fork through stack"
+    },
+    "layer=9": {
+      "pre_tap_sha256": "414e22f77be3593099e1476df088d2b506a47476bb9da320866835c7dd51d213",
+      "old": "accepted",
+      "new": "surface fork prior span"
+    },
+    "layer=2": {
+      "pre_tap_sha256": "61e944132d50b20c44c94ba640eb476018a096abaf10b9e76fd24c19cb0c2def",
+      "old": "accepted",
+      "new": "surface fork prior span"
+    }
+  },
+  "scope": "Local pre-tap software geometry only. Final manufacturing proof and physical validation separate."
+}

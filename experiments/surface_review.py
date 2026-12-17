@@ -69,20 +69,198 @@ def transfer(run, pins, board):
     return changes
 
 
+def fork_geometry(board, prior, stem):
+    """The deleted barrel has no final NC row. Bind it to the surviving routed stack."""
+    layers = len(board["copper"])
+    spec = board.get("through_um")
+    tool, finished, land = [240, 200, 400] if spec is None else spec
+    anti = stem["anti"]
+    need(
+        all(type(x) is int and 2 <= x <= 30000 and x % 2 == 0 for x in (tool, finished, land, anti))
+        and 24 <= tool - finished <= 160 and finished >= (board.get("min_finished_um") or 0)
+        and land > tool and anti >= land + 2 * board["gap"],
+        "surface fork through dimensions",
+    )
+    model = dict(drill="through", first=1, last=layers, tool=tool, finished=finished,
+                 land=land, plate=(tool - finished) // 2, anti=anti, filled=False, capped=False,
+                 vip=False, nfp=[], backdrill=None)
+
+    def inside(pt):
+        return len(pt) == 2 and all(type(c) is int and 0 <= c <= size for c, size in zip(pt, board["size"], strict=True))
+
+    need(
+        all(inside(h["at"]) and stamp(h) == stamp(model | dict(at=h["at"])) for h in prior["vias"])
+        and len({tuple(h["at"]) for h in prior["vias"]}) == len(prior["vias"]),
+        "surface fork through stack",
+    )
+    for x, y, l in prior["lines"]:
+        need(
+            type(l) is int and 1 <= l <= layers and str(l) not in board["planes"]
+            and inside(x) and inside(y)
+            and x != y and (x[0] == y[0] or x[1] == y[1] or abs(x[0] - y[0]) == abs(x[1] - y[1])),
+            "surface fork prior span",
+        )
+
+
+def fork_proof(board, raw, runs, blocked, taps, spent):
+    """Reconstruct sharing of a direct escape before any later surface edit."""
+    import shapely as sh
+
+    pins = {p["id"]: p for p in raw["pins"]}
+    diag = raw["diagnostic"]
+    forks = diag["surface_forks"]
+    need(isinstance(forks, list) and len(forks) <= diag["access"], "surface fork inventory")
+    keys = set()
+    for fork in forks:
+        net = fork["net"]
+        a, z = fork["start"], fork["end"]
+        src, end = pins[a], pins[z]
+        p, q, side = src["at"], end["at"], src["l"]
+        host, peer = a.partition(".")[0], z.partition(".")[0]
+        other = [v for k, v in pins.items() if k.partition(".")[0] == peer and k != z]
+        need(
+            net in runs and net and net not in keys | blocked and net not in board["planes"].values()
+            and net != board["ground"] and net == src["net"] == end["net"]
+            and src["role"] == "source" and src["array"] is False and end["role"] == "passive"
+            and all(v["role"] == "passive" for k, v in pins.items() if k != a and v["net"] == net)
+            and len(other) == 1 and other[0]["role"] == "passive" and other[0]["net"] == board["ground"]
+            and side in (1, len(board["copper"])) and side == end["l"] == other[0]["l"]
+            and all(not t["land"].get("pth_um") and not t["land"].get("vip_um") for t in (src, end, other[0]))
+            and any(u == host and v == peer and dist(p, q) <= bound for u, v, bound in board["rules"]["near"])
+            and 1 + spent.get(net, 0) + taps.get(net, 0) <= diag["work"].get(net, 0),
+            "surface fork owner or work",
+        )
+        keys.add(net)
+        r, tip = runs[net], fork["tap"]
+        holes = [v for v in r["vias"] if v["at"] == tip]
+        need(len(holes) == 1 and (p[0] == tip[0]) != (p[1] == tip[1]), "surface fork barrel")
+        radius = (holes[0]["land"] + board["line"] + 1) // 2 + board["gap"]
+        join = [v - radius * ((v > u) - (v < u)) for u, v in zip(p, tip, strict=True)]
+        corner = [j if x != y else h for j, x, y, h in zip(join, p, tip, q, strict=True)]
+        target = dict(net=net, start=a, end=z, tap=tip, join=join, corner=corner, layer=side)
+        prior = fork["prior"]
+        need(
+            prior["net"] == net and prior["probe"] is None and not prior.get("width_um")
+            and len(prior["vias"]) == len(r["vias"]) + 1,
+            "surface fork source",
+        )
+        # Strip just the capacitor leaf, its through barrel, and the
+        # unbranched single-layer continuation to the source barrel.
+        fork_geometry(board, prior, holes[0])
+        orig = deepcopy(prior)
+        (barrel,) = [v for v in orig["vias"] if v not in r["vias"]]
+        here = barrel["at"]
+        need(
+            (q[0] == here[0]) != (q[1] == here[1])
+            and [q, here, side] in orig["lines"] and [p, tip, side] in orig["lines"]
+            and here != tip,
+            "surface fork removed barrel",
+        )
+        orig["vias"].remove(barrel)
+        orig["lines"].remove([q, here, side])
+        levels = set()
+        while here != tip:
+            segments = [span for span in orig["lines"] if here in span[:2]]
+            need(len(segments) == 1 and all(v["at"] != here for v in orig["vias"]),
+                 "surface fork branch")
+            x, y, layer = segments[0]
+            levels.add(layer)
+            here = y if here == x else x
+            orig["lines"].remove(segments[0])
+        need(len(levels) == 1 and side not in levels, "surface fork internal chain")
+        orig["lines"].remove([p, tip, side])
+        orig["lines"].extend([[x, y, side] for x, y in pairwise([p, join, corner, q]) if x != y])
+        orig["lines"].append([join, tip, side])
+        height = sum(board["dielectric"])
+        added = length(r["lines"]) - length(prior["lines"])
+        need(added < height and stamp(orig) == stamp(r), "surface fork unrelated edit or length")
+        target.update(prior=prior, added_planar_um=added, removed_height_min_um=height)
+        need(
+            stamp(target) == stamp(fork) and radius < dist(p, tip) and join != corner
+            and sum(dist(s, t) for s, t in pairwise([p, join, corner, q])) == sum(abs(x-y) for x, y in zip(p, q))
+            and all(r["lines"].count([s, t, side]) == 1 for s, t in
+                    [(p, join), (join, tip), (join, corner), (corner, q)] if s != t),
+            "surface fork reconstruction",
+        )
+        path = sh.LineString([p, join, corner, q])
+        need(
+            all(path.distance(sh.Point(v["at"])) >= (v["land"] + board["line"]) / 2 + board["gap"]
+                for v in r["vias"]),
+            "surface fork crosses a barrel",
+        )
+        # rows holds the same mutable run. Restore before checking the
+        # aggregate digest so a deleted fork record cannot pass unnoticed.
+        r.clear()
+        r.update(deepcopy(prior))
+
+
+def undo_supply(board, raw, runs, spent, blocked, taps):
+    """Pop only the suffix of straight local bridges, in reverse proximity-rule order."""
+    import shapely as sh
+
+    costs = Counter()
+    pins = {p["id"]: p for p in raw["pins"]}
+    cursor = reversed(board["rules"].get("near", []))
+    while taps and any(c.get("action") == "surface_supply" for c in taps[-1]["changes"]):
+        tap = taps.pop()
+        net = tap["net"]
+        need(
+            len(tap["changes"]) == 1 and net in runs and net and net != board["ground"]
+            and net not in blocked and net not in board["planes"].values(),
+            "surface supply protection",
+        )
+        run = runs[net]
+        edit = tap["changes"][0]
+        a, z = edit["start"], edit["end"]
+        peer = z.partition(".")[0]
+        need(a in pins and z in pins, "surface supply identity")
+        src, end = pins[a], pins[z]
+        returns = [p for k, p in pins.items() if k != z and k.partition(".")[0] == peer]
+        need(len(returns) == 1, "surface supply shunt")
+        ret = returns[0]
+        p, q, layer = src["at"], end["at"], src["l"]
+        need(
+            src["role"] == "power" and src["array"] is False
+            and end["role"] == ret["role"] == "passive"
+            and src["net"] == end["net"] == net and ret["net"] == board["ground"]
+            and layer == end["l"] == ret["l"] and layer in (1, len(board["copper"]))
+            and all(not t["land"].get("pth_um") and not t["land"].get("vip_um") for t in (src, end, ret))
+            and p != q and (p[0] == q[0] or p[1] == q[1])
+            and any(u == a and v == peer and dist(p, q) <= bound for u, v, bound in cursor),
+            "surface supply proximity",
+        )
+        costs[net] += 1
+        need(costs[net] + spent.get(net, 0) <= raw["diagnostic"]["work"].get(net, 0), "supply work")
+        line = [p, q, layer]
+        need(run["lines"] and run["lines"][-1] == line, "surface supply suffix")
+        after = stamp(run)
+        run["lines"].pop()
+        axis = sh.LineString([p, q])
+        need(
+            all(axis.intersection(sh.LineString([u, v])).length == 0
+                for u, v, side in run["lines"] if side == layer),
+            "surface supply duplicate copper",
+        )
+        action = dict(action="surface_supply", start=a, end=z, line=line)
+        expected = dict(net=net, tried=1, changes=[action], before=stamp(run), after=after)
+        need(stamp(tap) == stamp(expected), "surface supply replay")
+    return dict(costs)
+
+
 def undo_taps(board, raw, runs, spent, blocked):
     """Undo successful tap groups. Unsuccessful attempts have no action log."""
-    taps = raw["diagnostic"].get("surface_taps", [])
+    taps = list(raw["diagnostic"].get("surface_taps", []))
+    costs = undo_supply(board, raw, runs, spent, blocked, taps)
     work = raw["diagnostic"]["work"]
     names = [t["net"] for t in taps]
     need(names == [k for k in runs if k in names], "surface tap order")
     live = {stamp(v | dict(at=None)) for r in runs.values() for v in r["vias"] if v["drill"] == "through"}
-    costs = {}
     for tap in taps:
         k = tap["net"]
         r = runs[k]
         pins = [p for p in raw["pins"] if p["net"] == k]
         need(
-            k not in blocked
+            k not in costs and k not in blocked
             and k not in board["planes"].values()
             and len(pins) >= 3
             and sum(p["role"] == "source" for p in pins) == 1
@@ -360,8 +538,13 @@ def audit(board, raw):
         undo(runs[name], e, ports, board)
     need(stamp(rows) == report["before_sha256"], "surface source digest")
     tap_cost = undo_taps(board, raw, runs, spent, blocked)
+    if "surface_forks" in diag:
+        fork_proof(board, raw, runs, blocked, tap_cost, spent)
+    digest = stamp(rows)
+    if "pre_tap_sha256" in diag:
+        need(digest == diag["pre_tap_sha256"], "surface initial copper")
     return dict(
-        before_taps_sha256=stamp(rows),
+        before_taps_sha256=digest,
         accepted_tap_work=tap_cost,
         tried=tried,
         tried_by_net=spent,
@@ -392,7 +575,68 @@ def controls(board, raw):
     if log["edits"]:
         locked = board | dict(locked=board["locked"] + [first["net"]])
         results["protected"] = rejects(lambda: audit(locked, raw | dict(board=locked)))
-    if taps := raw["diagnostic"].get("surface_taps"):
+    taps = raw["diagnostic"].get("surface_taps", [])
+    if "pre_tap_sha256" in raw["diagnostic"]:
+        diag = raw["diagnostic"]
+        probe = raw | dict(diagnostic=diag | dict(pre_tap_sha256="0" * 64))
+        results["tap_initial"] = rejects(lambda: audit(board, probe))
+        if taps:
+            probe = raw | dict(diagnostic=diag | dict(surface_taps=[]))
+            results["tap_absent"] = rejects(lambda: audit(board, probe))
+    if forks := raw["diagnostic"].get("surface_forks"):
+        probe = raw | dict(diagnostic=raw["diagnostic"] | dict(surface_forks=[]))
+        results["fork_missing"] = rejects(lambda: audit(board, probe))
+        for key in ("tap", "join", "corner", "added_planar_um", "removed_height_min_um", "prior"):
+            wrong = deepcopy(forks)
+            if key == "prior":
+                wrong[0][key]["lines"].append([[0, 1], [0, 2], 1])
+            elif type(wrong[0][key]) is int:
+                wrong[0][key] += 1
+            else:
+                wrong[0][key][1] += 1
+            probe = raw | dict(diagnostic=raw["diagnostic"] | dict(surface_forks=wrong))
+            results["fork_" + key] = rejects(lambda: audit(board, probe))
+        first = forks[0]
+        prior = first["prior"]
+        q = next(p["at"] for p in raw["pins"] if p["id"] == first["end"])
+        index = next(i for i, h in enumerate(prior["vias"]) if [q, h["at"], first["layer"]] in prior["lines"])
+        for key in ("tool", "finished", "plate", "land", "anti", "last"):
+            wrong = deepcopy(forks)
+            wrong[0]["prior"]["vias"][index][key] += 2
+            probe = raw | dict(diagnostic=raw["diagnostic"] | dict(surface_forks=wrong))
+            reason = rejects(lambda: audit(board, probe))
+            need(reason == "surface fork through stack", "missing fork dimension check")
+            results["fork_via_" + key] = reason
+        wrong = deepcopy(forks)
+        chain = next(e for e in wrong[0]["prior"]["lines"]
+                     if prior["vias"][index]["at"] in e[:2] and e[2] != first["layer"])
+        chain[2] = len(board["copper"]) + 1
+        probe = raw | dict(diagnostic=raw["diagnostic"] | dict(surface_forks=wrong))
+        reason = rejects(lambda: audit(board, probe))
+        need(reason == "surface fork prior span", "missing fork layer check")
+        results["fork_prior_layer"] = reason
+    if taps and taps[-1]["changes"][0]["action"] == "surface_supply":
+        last = taps[-1]
+        edit = last["changes"][0]
+        for key, patch in (
+            ("work", dict(tried=0)),
+            ("before", dict(before="0" * 64)),
+            ("after", dict(after="0" * 64)),
+            ("target", dict(changes=[edit | dict(end=edit["start"])])),
+            ("terminal", dict(changes=[edit | dict(start=edit["end"])])),
+            ("reverse", dict(changes=[edit | dict(line=[*edit["line"][1::-1], edit["line"][2]])])),
+            ("extra", dict(changes=[edit, edit])),
+        ):
+            wrong = [*taps[:-1], last | patch]
+            probe = raw | dict(diagnostic=raw["diagnostic"] | dict(surface_taps=wrong))
+            results["supply_" + key] = rejects(lambda: audit(board, probe))
+        changed = board | dict(rules=board["rules"] | dict(near=[]))
+        results["supply_range"] = rejects(lambda: audit(changed, raw | dict(board=changed)))
+        if len(taps) >= 2:
+            wrong = [*taps[:-2], last, taps[-2]]
+            probe = raw | dict(diagnostic=raw["diagnostic"] | dict(surface_taps=wrong))
+            results["supply_sequence"] = rejects(lambda: audit(board, probe))
+    if taps and taps[0]["changes"][0]["action"] != "surface_supply":
         changes = taps[0]["changes"]
 
         def altered(delta):

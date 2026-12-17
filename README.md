@@ -1,8 +1,16 @@
-# AI-EDA 0.70.0
+# AI-EDA 0.71.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.70.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.71.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.71 · 八层混合接口板的引脚与供电路径
+
+整板布局现在会检查球阵引出压力，尝试兼容引脚，并在布通后重新核对去耦、探点和非镀孔周边铜。第 15 题从原始中文需求重建 131 件、67 网和 11 个探点。与前版相比，初始展开减少 58,356 步，少用 5 个孔，参考投影中断减少 40 段。叠层和混装配合仍缺证据，未校正 ADC 误差约 1.965%，超过 1%。
+
+公开十题正式 L3 为 6/10，L1、L2 各 9/10，未分级 0。L4 和原合同均为 0/10。仅供离线设计与审查。
+
+[混合板的失败与修复](docs/project-071.md) · [复验与接口成本](docs/validation-071.md) · [工程证据](output/v0.71.0/project71)
 
 ## 0.70 · 球阵外围扇出与钻孔回读
 

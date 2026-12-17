@@ -242,7 +242,7 @@ pub(super) fn assemble(
         disks.push(Disk {
             x: p.0 as f64,
             y: p.1 as f64,
-            r: (d + 500) as f64 / 2.,
+            r: f64::from(b.d.rules.npth_antipad(d)) / 2.,
             port: None,
         });
     }

@@ -18,6 +18,22 @@ fn linked(check: &Value, key: &str, sha: &str) -> bool {
         && check["link"]["routes_sha256"] == sha
 }
 
+// Use the same signed high-frequency input constraints as the standalone
+// power cells. Verify the post-probe copper, including layer transitions.
+pub(super) fn input_paths(board: &Board, runs: &[Run], power: &Value) -> Res<()> {
+    let links = power["branches"]
+        .as_array()
+        .ok_or("E_BUCK missing branches")?
+        .iter()
+        .map(|branch| {
+            let part = crate::catalog::load(text(branch, "input_hf")?, false)?;
+            buck::standard::input_bypass(branch, &part.raw["parameters"])
+        })
+        .collect::<Res<Vec<_>>>()?;
+    carrier::fanout::check_bypass(board, runs, &json!(links))?;
+    Ok(())
+}
+
 fn finish(d: &mut Value, spec: &Value, common: &Value, history: &mut Vec<Value>) -> V {
     let mut access = d["access_trial"].take();
     d.as_object_mut().unwrap().remove("access_trial");
@@ -51,6 +67,7 @@ fn finish(d: &mut Value, spec: &Value, common: &Value, history: &mut Vec<Value>)
     require(access["ok"] == true, "incomplete controller DFT or link")?;
     let b = Board::compile(parse(&access["board"])?, &lib)?;
     let runs: Vec<Run> = parse(&access["routes"])?;
+    input_paths(&b, &runs, &d["review"]["power"])?;
     let mut expected = pre.d;
     expected.probes = b.d.probes.clone();
     let sha = hash(&access["routes"].to_string());

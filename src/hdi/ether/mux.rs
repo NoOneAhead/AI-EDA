@@ -1,6 +1,7 @@
 //! Assign simultaneous digital functions before reserving analog inputs.
 //! Search balls, not pin names in a known floorplan. Keep boot and debug pads.
 use super::*;
+mod cut;
 
 pub(super) struct Bindings {
     pub mux: Value,
@@ -66,6 +67,13 @@ fn pick(
 }
 
 pub(super) fn assign(m: &Value, q: &Request) -> Res<Bindings> {
+    assign_with_rules(m, q, None)
+}
+pub(super) fn assign_with_rules(
+    m: &Value,
+    q: &Request,
+    rules: Option<(i32, i32)>,
+) -> Res<Bindings> {
     let pkg: Package = parse(&m["package"])?;
     let ball = m["balls"].as_object().ok_or("E_MUX balls")?;
     let pos: Map<_, _> = pkg.sites.iter().map(|x| (x.0.clone(), x.3)).collect();
@@ -174,6 +182,21 @@ pub(super) fn assign(m: &Value, q: &Request) -> Res<Bindings> {
             }
         }
     }
+    let mut alternatives = Map::new();
+    if rules.is_some() {
+        // This MCU profile has no package-level analog aliases. Do not
+        // infer a second legal ball by vacating the first one in a swap.
+        let mut seen = Set::new();
+        for (_, _, ch, b, _) in &analog {
+            require(
+                ball[b]["role"] == "signal"
+                    && *ch < 16
+                    && seen.insert(*ch)
+                    && alternatives.insert(b.clone(), *ch).is_none(),
+                "E_MUX conflicting ADC role",
+            )?;
+        }
+    }
     analog.sort();
     let mut channels = Set::new();
     for (_, _, ch, b, f) in analog {
@@ -189,7 +212,7 @@ pub(super) fn assign(m: &Value, q: &Request) -> Res<Bindings> {
     }
     require(channels.len() == q.channels, "ADC channels")?;
     let mdio = text(&mux["assigned"]["MDIO"], "ball")?;
-    let reset = available
+    let outputs: Set<_> = available
         .iter()
         .filter(|b| {
             !nets.contains_key(*b)
@@ -203,11 +226,19 @@ pub(super) fn assign(m: &Value, q: &Request) -> Res<Bindings> {
                     })
                 })
         })
+        .cloned()
+        .collect();
+    let reset = outputs
+        .iter()
         .min_by_key(|b| pos[*b].d2(pos[mdio]))
         .ok_or("E_MUX reset")?;
     nets.insert(reset.clone(), "PHY_RST".into());
     mux["assigned"]["PHY_RST"] = json!({"ball":reset,"pad":ball[reset]["name"],"function":"GPIO_push_pull","startup":"hold low then release after supply and REF50 valid"});
-    Ok(Bindings { mux, nets })
+    let mut io = Bindings { mux, nets };
+    if let Some(limits) = rules {
+        cut::refine(&mut io, &pkg, &pos, ball, &outputs, &alternatives, limits)?;
+    }
+    Ok(io)
 }
 
 pub(super) fn add(a: &mut Assembly, m: &Value, io: &Bindings) -> Res<()> {

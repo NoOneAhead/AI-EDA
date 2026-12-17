@@ -140,6 +140,18 @@ def inventory(files, b, q, *, mounts=False):
     return order
 
 
+def npth_clearance(board, spec=None):
+    """Radial copper gap, not a change to the mechanical or plated drill table."""
+    rules = board.get("rules", {})
+    key = "npth_clearance_um"
+    gap = rules.get(key, 250)
+    check(type(gap) is int and 250 <= gap <= 5000, "E_NPTH_RULE")
+    if spec is not None:
+        check((key in rules) == (key in spec) and type(spec.get(key, 250)) is int
+              and spec.get(key, 250) == gap, "E_NPTH_BIND")
+    return gap
+
+
 def through_opening(board):
     """The design, never a drill table or a mask flash, selects the via finish."""
     rules = board.get("rules", {})
@@ -200,6 +212,7 @@ def stack(files, board, lib, *, leads=None, fixed=None, minimums=(150, 150), pro
         check(n > 2 and leads, "E_SCOPE_MIXED_FINISH")
         start += " / fill and cap component VIP"
     # Separate mechanical NPTH require per-row finishes, even on SMT-only boards.
+    npth_clearance(board, spec)
     opening = through_opening(board)
     dam = board.get("rules", {}).get("mask_dam_um", spec["policy"]["mask_bridge"])
     check(type(dam) is int and spec["policy"]["mask_bridge"] <= dam <= 5000, "E_MASK_RULE")

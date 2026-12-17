@@ -245,7 +245,294 @@ def load_power(root, inventory, result):
         inventory[key] = part
 
 
-def mux_audit(mux, signals, oracle, wires):
+# STM32F469NIH6, DS11189 Rev 8 Table 10 pp.57-59, verified against the ST
+# open pin data at 45c04599e2e0a788c5ed9b6218dc5a28a36041f7. Indexed by ADC3 channel.
+ADC3_ROLES = (
+    ("N3", "PA0/WKUP"),
+    ("N2", "PA1"),
+    ("P2", "PA2"),
+    ("R2", "PA3"),
+    ("K2", "PF6"),
+    ("K1", "PF7"),
+    ("L3", "PF8"),
+    ("L2", "PF9"),
+    ("L1", "PF10"),
+    ("H2", "PF3"),
+    ("M2", "PC0"),
+    ("M3", "PC1"),
+    ("M4", "PC2"),
+    ("L4", "PC3"),
+    ("J2", "PF4"),
+    ("K3", "PF5"),
+)
+
+
+def identical(left, right):
+    # JSON bool, int and float are distinct here, including costs and status fields.
+    return json.dumps(left, sort_keys=True, allow_nan=False) == json.dumps(
+        right, sort_keys=True, allow_nan=False
+    )
+
+
+def adc_roles(signals, oracle):
+    expected = {p: ch for ch, (p, _) in enumerate(ADC3_ROLES)}
+    for p, row in signals.items():
+        fs = [f for f in row["functions"] if f.startswith("ADC3_IN")]
+        if p not in expected:
+            check(not fs, "undeclared ADC3 alias")
+            continue
+        ch = expected[p]
+        check(
+            oracle[p][2] == row["name"] == ADC3_ROLES[ch][1]
+            and row["gpio"] is True
+            and row["role"] == "signal"
+            and fs == [f"ADC3_IN{ch}"]
+            and fs[0] not in row["af"],
+            "ADC3 role",
+        )
+    check(set(expected) <= signals.keys() == oracle.keys() and len(expected) == 16, "ADC3 profile")
+    return expected
+
+
+def initial_mux(fixed, signals, pool, xy):
+    """Independent enumeration of the digital AF matching and original cost only."""
+    from itertools import combinations, product
+
+    domains = dict(fixed, VBUS_S=("USB_OTG_FS_VBUS", None, {"PA9"}))
+    groups = [
+        ("REF50", "MDIO", "MDC", "CRS_DV", "RXD0", "RXD1", "TXEN", "TXD0", "TXD1"),
+        ("CT", "CR"),
+        ("DP", "DM"),
+        ("SWDIO", "SWCLK"),
+    ]
+    names = groups[0] + groups[2] + ("VBUS_S",) + groups[1] + groups[3] + ("HSE",)
+    options = {}
+    for net in names:
+        f, af, pads = domains[net]
+        pins = sorted(p for p in pool if f in signals[p]["functions"])
+        check(
+            {signals[p]["name"].split("/")[0] for p in pins} == pads
+            and len(pins) == len(pads)
+            and all(identical(signals[p]["af"].get(f), af) for p in pins),
+            "digital domain " + net,
+        )
+        options[net] = pins
+    order = sorted(names, key=lambda n: len(options[n]))
+    nodes = 1
+    for i in range(1, len(order) + 1):
+        nodes += sum(len(set(row)) == i for row in product(*(options[k] for k in order[:i])))
+    check(nodes <= 8192, "digital budget")
+
+    def d2(p, q):
+        return sum((a - b) ** 2 for a, b in zip(xy[p], xy[q]))
+
+    def candidates():
+        for pins in product(*(options[k] for k in order)):
+            if len(set(pins)) == len(pins):
+                pick = dict(zip(order, pins))
+                cost = sum(d2(pick[a], pick[b]) for g in groups for a, b in combinations(g, 2))
+                yield cost, pins
+
+    cost, pins = min(candidates())
+    mapping = {
+        k: dict(ball=p, pad=signals[p]["name"], af=domains[k][1], function=domains[k][0])
+        for k, p in zip(order, pins)
+    }
+    mapping["VBUS_S"].update(operating_mode="GPIO_input_no_pull", otg_hardware_vbus_enabled=False)
+    return mapping, cost, nodes
+
+
+def ring_masks(xy, board, bit):
+    """Count only complete single-lane boundaries enclosing all absent ball positions."""
+    from itertools import combinations, product
+
+    axes = [sorted({p[i] for p in xy.values()}) for i in (0, 1)]
+    (pitch,) = {b - a for axis in axes for a, b in zip(axis, axis[1:])}
+    line, gap = board["line"], board["gap"]
+    (pkg,) = [p["package"] for p in board["parts"] if p["mpn"] == MCU]
+    check(
+        type(line) is int
+        and type(gap) is int
+        and line > 0
+        and gap > 0
+        and pkg["kind"] == "BGA"
+        and all(3 <= len(a) <= 16 for a in axes)
+        and len(xy) == len(set(xy.values())) == len(pkg["sites"])
+        and xy == {k: tuple(pt) for k, _, _, pt, _ in pkg["sites"]}
+        and all(k == "ball" for _, _, _, _, k in pkg["sites"]),
+        "cut lattice",
+    )
+    land = pkg["lands"]["ball"]
+    diameter = land["size"][0]
+    check(
+        land["rect"] is False
+        and type(diameter) is int
+        and identical(land["size"], [diameter, diameter])
+        and 0 < diameter < pitch
+        and line + 2 * gap <= pitch - diameter < 2 * line + 3 * gap,
+        "cut one lane",
+    )
+    empty = set(product(*axes)) - set(xy.values())
+    check(empty, "no missing balls")
+    rows = []
+    for (xl, xh), (yl, yh) in product(*(combinations(a, 2) for a in axes)):
+        if all(xl < x < xh and yl < y < yh for x, y in empty):
+            mask = sum(bit[p] for p, (x, y) in xy.items() if xl < x < xh and yl < y < yh)
+            rows.append((mask, 2 * ((xh - xl) + (yh - yl)) // pitch))
+    check(0 < len(rows) <= 4096, "cut region count")
+    return rows
+
+
+def check_cut(mux, card, oracle, fixed, rails, boards):
+    """Recompute the entire trace from the original inputs, without trusting the reported moves."""
+    check(set(mux) == {"assigned", "search_nodes", "spatial_cost_um2", "cut"}, "cut fields")
+    signals = card["balls"]
+    adc = adc_roles(signals, oracle)
+    xy = {p: tuple(row[:2]) for p, row in oracle.items()}
+    pinned = {p for p, row in oracle.items() if row[2] in rails}
+    check(
+        card["required"]
+        == {p: rails[oracle[p][2]] for p in pinned if rails[oracle[p][2]] != "BOOT1"},
+        "mandatory MCU pins",
+    )
+    pool = {
+        p
+        for p, c in signals.items()
+        if c["gpio"] is True
+        and p not in pinned
+        and c["name"].split("/")[0].split("-")[0]
+        not in {"PB3", "PB4", "PA15", "PC13", "PC14", "PC15"}
+    }
+    current, cost, nodes = initial_mux(fixed, signals, pool, xy)
+    check(
+        identical(cost, mux["spatial_cost_um2"]) and identical(nodes, mux["search_nodes"]),
+        "digital search",
+    )
+    pins = {row["ball"] for row in current.values()}
+    adc = {p: ch for p, ch in adc.items() if p in pool - pins}
+
+    def d2(p, q):
+        return sum((a - b) ** 2 for a, b in zip(xy[p], xy[q]))
+
+    ranked = sorted(
+        adc,
+        key=lambda p: (
+            not signals[p]["name"].startswith("PF"),
+            d2(p, current["MDC"]["ball"]),
+            adc[p],
+            p,
+        ),
+    )
+    check(len(ranked) >= 8, "available ADC3 channels")
+    for i, p in enumerate(ranked[:8], 1):
+        current[f"ADC{i}"] = dict(
+            ball=p, pad=signals[p]["name"], function=f"ADC3_IN{adc[p]}", channel=adc[p]
+        )
+    reset = {
+        p
+        for p in pool - pins - set(ranked[:8])
+        if signals[p]["name"].startswith("P")
+        and not {"/", "-"} & set(signals[p]["name"])
+        and not any(f.startswith(("RCC_", "SYS_", "ADC")) for f in signals[p]["functions"])
+    }
+    rst = min(reset, key=lambda p: (d2(p, current["MDIO"]["ball"]), p))
+    current["PHY_RST"] = dict(
+        ball=rst,
+        pad=signals[rst]["name"],
+        function="GPIO_push_pull",
+        startup="hold low then release after supply and REF50 valid",
+    )
+    board = boards[0]
+    check(
+        all(
+            all(
+                type(board.get(k)) is int and identical(b.get(k), board[k]) for k in ("line", "gap")
+            )
+            for b in boards
+        ),
+        "cut board rules",
+    )
+    bit = {p: 1 << i for i, p in enumerate(sorted(xy))}
+    rings = ring_masks(xy, board, bit)
+
+    def pressure(mask):
+        values = [(mask & inside).bit_count() - cap for inside, cap in rings]
+        return [max(0, max(values)), sum(x for x in values if x > 0)]
+
+    moves, scores = [], []
+    initial = pinned | {v["ball"] for v in current.values()}
+    while True:
+        occupied = pinned | {v["ball"] for v in current.values()}
+        check(len(occupied) == len(pinned) + len(current), "cut collision")
+        active = sum(bit[p] for p in occupied)
+        before = pressure(active)
+        scores.append(before)
+        if not before[0] or len(moves) >= len(initial):
+            break
+        offers = []
+        for name, row in current.items():
+            p = row["ball"]
+            if p not in initial or ("channel" not in row and name != "PHY_RST"):
+                continue
+            for q in (reset if name == "PHY_RST" else set(adc)) - occupied:
+                after = pressure(active ^ bit[p] ^ bit[q])
+                if after[0] < before[0]:
+                    offers.append((after, d2(p, q), p, q, name))
+        if not offers:
+            break
+        _, shift, p, q, name = min(offers)
+        previous = current[name]
+        updated = dict(previous, ball=q, pad=signals[q]["name"])
+        if "channel" in previous:
+            updated.update(function=f"ADC3_IN{adc[q]}", channel=adc[q])
+        current[name] = updated
+        moves.append(dict(net=name, previous=previous, next=updated, shift_um2=shift))
+    expected = dict(
+        pressure=scores,
+        rectangles=len(rings),
+        moves=moves,
+        width_um=board["line"],
+        clearance_um=board["gap"],
+        assumption="independent_exits",
+        route_checked=False,
+        qualified=False,
+    )
+    check(identical(mux["cut"], expected), "cut replay")
+    check(identical(mux["assigned"], current), "cut selection")
+    # An AF name alone must not convert an input into an output in the placed package.
+    outputs = {"MDC", "TXEN", "TXD0", "TXD1", "CT", "PHY_RST"}
+    duplex = {"DM", "DP", "SWDIO", "MDIO"}
+    roles = {
+        p: ("unused" if role == "signal" else role) for p, _, role, _, _ in card["package"]["sites"]
+    }
+    for p in pinned:
+        roles[p] = "input" if rails[oracle[p][2]] == "BOOT1" else signals[p]["role"]
+    for net, row in current.items():
+        roles[row["ball"]] = "output" if net in outputs else "signal" if net in duplex else "input"
+    for b in boards:
+        (pkg,) = [p["package"] for p in b["parts"] if p["mpn"] == MCU]
+        check(
+            pkg["kind"] == "BGA"
+            and {p: role for p, _, role, _, _ in pkg["sites"]} == roles
+            and all(k == "ball" for _, _, _, _, k in pkg["sites"]),
+            "cut pin direction",
+        )
+        check(
+            identical(pkg["lands"]["ball"]["size"], [400, 400])
+            and all(identical(point, xy[p]) for p, _, _, point, _ in pkg["sites"]),
+            "cut ball units",
+        )
+    return dict(
+        rectangles=len(rings),
+        pressure=scores,
+        moves=moves,
+        adc3_roles=len(ADC3_ROLES),
+        free_after_digital=len(adc),
+        scope="Independent exits only. No routing or production claim.",
+    )
+
+
+def digital_groups():
     fixed = {
         "CR": ("CAN1_RX", 9, {"PA11", "PB8", "PD0", "PI9"}),
         "CT": ("CAN1_TX", 9, {"PA12", "PB9", "PD1", "PH13"}),
@@ -267,6 +554,16 @@ def mux_audit(mux, signals, oracle, wires):
         ("RXD1", "RXD1", "PC5"),
     ):
         fixed[net] = ("ETH_" + eth, 11, set(gpio.split()))
+    return fixed
+
+
+def mux_audit(mux, signals, oracle, wires):
+    """Archived, untraced inputs retain the original PF-only review."""
+    return _mux_audit(mux, signals, oracle, wires, extended=False)
+
+
+def _mux_audit(mux, signals, oracle, wires, *, extended):
+    fixed = digital_groups()
     adc = {
         "PF3": 9,
         "PF4": 14,
@@ -277,6 +574,13 @@ def mux_audit(mux, signals, oracle, wires):
         "PF9": 7,
         "PF10": 8,
     }
+    if extended:
+        adc = {name.split("/")[0]: ch for ch, (_, name) in enumerate(ADC3_ROLES)}
+        used = [v.get("channel") for k, v in mux.items() if k.startswith("ADC")]
+        check(
+            all(type(ch) is int for ch in used) and len(set(used)) == len(used),
+            "ADC3 channel conflict",
+        )
     uses = {x["ball"] for x in mux.values()}
     check(
         len(uses) == len(mux)
@@ -463,8 +767,9 @@ def circuit(result, book, inventory, oracle, hdi):
     def cap(ref, a, nf):
         passive(ref, a, "GND", nf * 1e-9, "c_f")
 
-    assign = mux_audit(
-        s["mux"]["assigned"], book["interfaces"]["mcu"]["balls"], oracle, wires
+    extended = "cut" in s["mux"]
+    assign = _mux_audit(
+        s["mux"]["assigned"], book["interfaces"]["mcu"]["balls"], oracle, wires, extended=extended
     )
     fixed = {
         "VSS": "GND",
@@ -601,7 +906,11 @@ def circuit(result, book, inventory, oracle, hdi):
     physical = [
         layout_audit(board, inventory, bom, wires, oracle, hdi) for board in boards
     ]
+    extra = {}
+    if extended:
+        extra["cut"] = check_cut(s["mux"], book["interfaces"]["mcu"], oracle, digital_groups(), fixed, boards)
     return {
+        **extra,
         "pins": len(wires),
         "populated": len(bom),
         "mux": len(assign),
@@ -744,6 +1053,19 @@ def net_tests(result, run):
         mutation(bad["schematic"])
         expect_rejected(lambda: run(bad), code)
         rejected.append(code)
+    if "cut" in result["schematic"]["mux"]:
+        for key, value in (
+            ("pressure", []),
+            ("clearance_um", -1),
+            ("rectangles", True),
+            ("route_checked", True),
+            ("qualified", 0),
+            ("moves", [{}]),
+        ):
+            bad = deepcopy(result)
+            bad["schematic"]["mux"]["cut"][key] = value
+            expect_rejected(lambda: run(bad), "cut replay")
+            rejected.append("cut " + key)
     return rejected
 
 

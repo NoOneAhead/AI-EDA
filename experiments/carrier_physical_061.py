@@ -234,8 +234,11 @@ def mounting(files, b, order):
     n=len(b["copper"])
     expected = {}
     for name, offset, diameter in b.get("mounts", []):
+        check(isinstance(offset, list) and len(offset) == 2 and all(type(v) is int for v in offset)
+              and type(diameter) is int and 2 <= diameter <= 30000 and diameter % 2 == 0,
+              "E_MOUNT", name)
         pt = rb.pose(order[name], *offset)[0]
-        check(pt not in expected and type(diameter) is int and diameter > 0, "E_MOUNT", pt)
+        check(pt not in expected, "E_MOUNT", pt)
         expected[pt] = diameter
     if not expected:
         return {}
@@ -273,6 +276,7 @@ def copper_input(d, files, root=".", *, leads=None, fixed=None, mounts=None):
         and spec["dielectric_um"] == b["dielectric"],
         "E_STACK_BIND",
     )
+    rb.npth_clearance(b, spec)
     order = rb.inventory(files,b,q,mounts=bool(b.get("mounts")))
     if fixed is None:
         fixed={}
@@ -446,7 +450,8 @@ def copper_graph(d, files, positive, holes, pins, edge, *, fixed=None, leads=Non
                 for pt, (z, k) in holes.items()
                 if k != net
             ]
-            antis.extend((False,*flash(pt,dia+500)[1:]) for pt,dia in (mounts or {}).items())
+            gap = rb.npth_clearance(b)
+            antis.extend((False, *flash(pt, dia + 2*gap)[1:]) for pt,dia in (mounts or {}).items())
             check(
                 obs[0] == plane and Counter(obs[1 : 1 + len(antis)]) == Counter(antis),
                 "E_PLANE",

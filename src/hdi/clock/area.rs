@@ -156,7 +156,7 @@ pub(super) fn measure(b: &Board, runs: &[Run], net: &str) -> Res<[f64; 3]> {
         }
     }
     for &(p, d) in &b.holes {
-        holes.push(Shape2::Disc(p, 0.5 * (d + 500) as f64));
+        holes.push(Shape2::Disc(p, 0.5 * f64::from(b.d.rules.npth_antipad(d))));
     }
     integral(&art, &holes, b.d.size, b.d.rules.copper_edge())
 }
