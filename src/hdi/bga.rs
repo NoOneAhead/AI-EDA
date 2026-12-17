@@ -5,6 +5,11 @@ mod io;
 mod power;
 mod spi;
 mod stock;
+
+// Existing fixture stress, in micrometres. Also reserve centre separation
+// for independent, open mechanical holes. These are not factory limits.
+const SHIFT_EACH: i64 = 50;
+const TOOL_PLUS: i64 = 75;
 #[cfg(test)]
 mod tests;
 #[derive(Deserialize)]
@@ -329,6 +334,22 @@ fn design(q: &Value, out: Option<&Path>, project: bool) -> V {
         let m = stock::select(board, &review, &lib, &base)?;
         board["gap"] = m["escape_window"]["adopted_gap_um"].clone();
         assembly::stock::apply(board, &m)?;
+        if m["drill_design"]["via_field"] == "perimeter" {
+            // Leave room for two staggered rows. At each row preserve
+            // the antipad plus the minimum web; keep an outer copper gap.
+            let gap: i64 = parse(&board["gap"])?;
+            let [_, _, land]: [i64; 3] = parse(&board["through_um"])?;
+            let web: i64 = parse(&board["rules"]["plane_web_um"])?;
+            let room = 2 * (land + 2 * gap + web) + gap;
+            let mut escape = Map::new();
+            for part in board["parts"].as_array().ok_or("missing assembly")? {
+                if part["package"]["kind"] == "BGA" && part["mpn"] == review["mpn"] {
+                    escape.insert(text(part, "id")?.to_owned(), room);
+                }
+            }
+            require(!escape.is_empty(), "E_PROJECT missing array clearance")?;
+            input["placement"]["escape_um"] = json!(escape);
+        }
         for key in [
             "laminate",
             "stock_provenance",
@@ -337,7 +358,8 @@ fn design(q: &Value, out: Option<&Path>, project: bool) -> V {
         ] {
             ans[key] = m[key].clone();
         }
-        ans["fixture"] = json!({"drill_pressure":{"xy_each_um":50,"tool_plus_um":75}});
+        ans["fixture"] =
+            json!({"drill_pressure":{"xy_each_um":SHIFT_EACH,"tool_plus_um":TOOL_PLUS}});
     }
     if r.detail {
         ans["request"] = input.clone();

@@ -366,7 +366,10 @@ def controls(
     cfg["dielectric_um"][0] += 10
     file_case("wrong_stack", "process.json", rb.encode(cfg), "E_STACK", fabrication)
     cfg = deepcopy(spec)
-    cfg["drill_table"][0]["hole"]["finished"] += 2
+    # Change the dimension not encoded in the file. This exercises the
+    # plating equation after the independent file-diameter check.
+    other = "tool" if d["board"].get("rules", {}).get("pth_file_diameter") == "finished" else "finished"
+    cfg["drill_table"][0]["hole"][other] += 2
     file_case(
         "unsupported_bore", "process.json", rb.encode(cfg), "E_PLATE", fabrication
     )

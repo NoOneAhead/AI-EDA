@@ -162,5 +162,40 @@ class ReleaseSchedule(unittest.TestCase):
                 self.probe(event, job)
 
 
+class NumericAuditSchedule(unittest.TestCase):
+    def test_dependency_and_failure_order(self):
+        from unittest.mock import patch
+        import audit_batch
+
+        def fail(label):
+            raise ValueError(label)
+
+        for cpus, ram, parallel in ((8, 8, True), (4, 8, True), (2, 8, True),
+                                    (8, 7, True), (8, 8, False)):
+            machine = Stub(Process=lambda: Stub(cpu_affinity=lambda: range(cpus)),
+                           virtual_memory=lambda: Stub(available=ram * 1024**3))
+            with self.subTest(cpus=cpus, ram=ram, parallel=parallel), patch.dict(
+                sys.modules, psutil=machine
+            ):
+                order = []
+                jobs = [lambda i=i: order.append(i) or i for i in range(5)]
+                actual = audit_batch.ordered(
+                    jobs, parallel=parallel, reverse_submit=True,
+                    follow=(1, lambda i: order.append(i + 10) or i + 10),
+                )
+                self.assertEqual(actual, [0, 1, 2, 3, 4, 11])
+                self.assertLess(order.index(1), order.index(11))
+                if not parallel or ram < 8 or cpus < 4:
+                    self.assertEqual(order, actual)
+                with self.assertRaisesRegex(ValueError, "sibling"):
+                    audit_batch.ordered([lambda: 1, lambda: fail("sibling")],
+                                        parallel=parallel, follow=(0, lambda _: fail("bank")))
+                called = []
+                with self.assertRaisesRegex(ValueError, "parent"):
+                    audit_batch.ordered([lambda: fail("parent"), lambda: 2],
+                                        parallel=parallel, follow=(0, called.append))
+                self.assertEqual(called, [])
+
+
 if __name__ == "__main__":
     unittest.main()

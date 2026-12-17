@@ -172,10 +172,46 @@ def _supply(source, review, terms, spec, book, detail):
                 vddusb_io=[k for k,v in source["mux"].items() if v["pin"] in ("PA11","PA12")],
                 vddusb_note="Zero assumes high impedance. 25 mA is absolute-limit sensitivity only.")
 
+def _perimeter_placement(source, device):
+    """Rebuild the temporary envelope guard from the final, independently mapped pins."""
+    board = source["placement"]["board"]
+    req = source["request"]
+    place = req["placement"]
+    rules = board["rules"]
+    reserve = 2 * (board["through_um"][2] + 2*board["gap"] + rules["plane_web_um"]) + board["gap"]
+    require(stamp(place.get("escape_um")) == stamp({device: reserve})
+            and set(place) == {"escape_um", "step", "beam", "budget", "edge", "near"}
+            and type(place["step"]) is type(place["beam"]) is type(place["budget"]) is int
+            and place["step"] == source["placement"]["step_um"] == 400
+            and place["beam"] == 2 and place["budget"] == 2_000_000
+            and 0 < source["placement"]["tried"] <= place["budget"]
+            and not any("at" in p or "rot" in p for p in req["board"]["parts"]),
+            "changed perimeter reserve, budget or coordinate-free request")
+    boxes = {}
+    for p in board["parts"]:
+        pkg = p["package"]
+        require(not p["bottom"] and not pkg.get("body_offset"), "unsupported perimeter body")
+        size = pkg["body"][::-1] if p["rot"] in (90,270) else pkg["body"]
+        halves = [s//2 + pkg["court"] + pkg["tolerance"] for s in size]
+        boxes[p["id"]] = [[x-r, x+r] for x,r in zip(p["at"], halves)]
+    for pin in source["solution"]["pins"]:
+        if (land := pin["land"]) is not None:
+            box = boxes[pin["id"].rsplit(".",1)[0]]
+            for i, x in enumerate(pin["at"]):
+                r = max(land["mask"][i], land["size"][i]) // 2
+                box[i] = [min(box[i][0], x-r), max(box[i][1], x+r)]
+    array = boxes.pop(device)
+    for other in boxes.values():
+        distances = (max(a-d, c-b, 0) for (a,b),(c,d) in zip(array,other))
+        require(sum(g*g for g in distances) >= reserve**2, "perimeter placement collision")
+
+
 def _assembly(source, original, root):
     """Select the manufacturing view only after verification of the original ball map."""
     board = source["solution"]["board"]
-    if (source.get("laminate") or {}).get("vendor") != "AISLER":
+    drill = source.get("drill_design") or {}
+    perimeter = drill.get("via_field") == "perimeter"
+    if not perimeter and (source.get("laminate") or {}).get("vendor") != "AISLER":
         require(not {"plane_fanout", "plane_web_um", "through_opening_um", "mask_dam_um"}.intersection(
             board["rules"]) and "design" not in (source.get("stock_provenance") or {}),
             "missing process for BGA escape rules")
@@ -183,6 +219,7 @@ def _assembly(source, original, root):
     # eight_layer invokes open_via_book and binds the design, source list, rules and drill table.
     require(board["process"] == "ML23" and len(board["copper"]) == 8, "unsupported open via process")
     stock = win.declaration(dict(board=board), source, root)
+    require(stock and stock["sha256"] == source["stock_provenance"]["sha256"], "unbound process card")
     design = source["stock_provenance"]["design"]
     mcu = deepcopy(original["interfaces"]["mcu"])
     pkg = mcu["package"]
@@ -190,14 +227,34 @@ def _assembly(source, original, root):
     pkg["source"].update(mask_revision=design["revision"], mask_card_sha256=stock["sha256"])
     policy = {k: design[k] for k in ("pitch_um", "max_shared_balls", "terminal_supply",
                                      "ball_mask_um", "via_opening_um")}
-    policy.update(rail=board["rules"]["plane_fanout"][0], mask_revision=design["revision"],
-                  mask_card_sha256=stock["sha256"])
+    policy.update(mask_revision=design["revision"], mask_card_sha256=stock["sha256"])
+    if perimeter:
+        require(design.get("via_field") == "perimeter"
+                and design.get("pth_file_diameter") == drill.get("pth_file_diameter")
+                == board["rules"].get("pth_file_diameter") == "finished"
+                and "plane_fanout" not in board["rules"]
+                and type(policy["max_shared_balls"]) is int and policy["max_shared_balls"] == 1,
+                "invalid perimeter process or unauthorized sharing")
+        policy.update(via_field="perimeter", pth_file_diameter="finished")
+    else:
+        policy["rail"] = board["rules"]["plane_fanout"][0]
     return dict(original, interfaces=dict(original["interfaces"], mcu=mcu)), policy
 
 
 def _controls(source, review, spec, book, oracle, hdilib, detail, original, root):
     tests = pins.edits(original, oracle) | pins.defects(book, oracle, source, detail)
     if book is not original:
+        if source["drill_design"].get("via_field") == "perimeter":
+            for label, changed in (("missing_perimeter", {"via_field":"cell"}),
+                                   ("tool_basis", {"pth_file_diameter":"tool"})):
+                trial = dict(source, drill_design=dict(source["drill_design"], **changed))
+                tests[label] = rejects(lambda: _assembly(trial, original, root))
+            trial = deepcopy(source)
+            trial["request"]["placement"].pop("escape_um")
+            tests["missing_reserve"] = rejects(lambda: _perimeter_placement(trial, detail["mcu_ref"]))
+            trial = deepcopy(source)
+            trial["request"]["board"]["parts"][0]["at"] = [0,0]
+            tests["manual_position"] = rejects(lambda: _perimeter_placement(trial, detail["mcu_ref"]))
         fake = dict(review, power=dict(review["power"], ok=not review["power"]["ok"]))
         tests["inverted_power_hold"] = rejects(lambda: required_holds(source, fake))
         tests["power_holds"] = rejects(lambda: _check(source, dict(review, holds=["upstream"]
@@ -253,6 +310,8 @@ def _check(source, review, spec, book, oracle, hdilib):
                     for k in ("measured","production","qualified")), "unreviewed revision, clock or claim")
     detail = pins.inspect(source, book, oracle)
     terms = _deck(source, review, hdilib)
+    if (source.get("drill_design") or {}).get("via_field") == "perimeter":
+        _perimeter_placement(source, detail["mcu_ref"])
     bypass = _bypass(source, detail, terms)
     power = _supply(source, review, terms, spec, book, detail)
     limits = requirements(book, source, detail)

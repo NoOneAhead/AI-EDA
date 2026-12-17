@@ -464,4 +464,109 @@ mod tests {
         assert!(!b.compatible(&a, &at_limit));
         assert!(b.web_clear(2, "ref", "p", &a, "p", &at_limit));
     }
+    fn tight_array() -> Board {
+        let (mut input, lib) = fixture(false);
+        input["rules"]["exclusion"] = json!([]);
+        input["rules"]["through_opening_um"] = json!(500);
+        input["rules"]["mask_dam_um"] = json!(100);
+        input["through_um"] = json!([350, 250, 600]);
+        Board::compile(parse(&input).unwrap(), &lib).unwrap()
+    }
+
+    #[test]
+    fn expansion_replay_is_physical_and_limited() {
+        use crate::hdi::route::flow::perimeter::{fan, rows};
+        let b = tight_array();
+        let count = b
+            .pins
+            .iter()
+            .filter(|p| p.array && !p.net.is_empty())
+            .count();
+        for cap in [0, 1, 2] {
+            if let Some((used, parts)) = fan(&b, cap) {
+                assert!(used <= cap && parts.len() < count);
+            }
+        }
+        let (used, ports) = fan(&b, b.d.budget).unwrap();
+        assert!(used > 0 && used <= b.d.budget);
+        assert_eq!(count, ports.len());
+        let mut accepted = None;
+        for phase in 0..16 {
+            let Some(rows) = rows(&b, &ports, phase) else {
+                continue;
+            };
+            let mut w = World::new(&b).unwrap();
+            if rows.values().all(|r| w.insert(r).is_ok()) {
+                accepted = Some(rows);
+                break;
+            }
+        }
+        let rows = accepted.expect("unobstructed lattice must have a phase");
+        assert_eq!(rows.len(), count);
+        let mut combined: Map<String, Run> = Map::new();
+        for (i, r) in rows {
+            assert_eq!(r.net, b.pins[i].net);
+            assert_eq!(r.vias.len(), 1);
+            assert_eq!(r.lines.first().unwrap().0, b.pins[i].at);
+            assert!(r.lines.windows(2).all(|a| a[0].1 == a[1].0));
+            assert_eq!(r.lines.last().unwrap().1, r.vias[0].at);
+            let wire = combined.entry(r.net.clone()).or_insert_with(|| Run {
+                net: r.net.clone(),
+                ..Run::default()
+            });
+            wire.lines.extend(r.lines);
+            wire.vias.extend(r.vias);
+        }
+        let mut runs = combined.into_values().collect::<Vec<_>>();
+        assert!(b.verify(&runs).unwrap().is_empty());
+        // A drill on a ball is not a valid alternate path. Preserve all other copper.
+        runs[0].vias[0].at = runs[0].lines[0].0;
+        assert!(b.verify(&runs).is_err());
+    }
+
+    #[test]
+    fn cheap_copper_fit_and_irregular_points_skip_the_dense_array_solver() {
+        use crate::hdi::route::flow::perimeter::fan;
+        let ordinary = board(false);
+        assert!(fan(&ordinary, ordinary.d.budget).is_none());
+        let mut b = tight_array();
+        let unused = b
+            .pins
+            .iter_mut()
+            .find(|p| p.array && p.net.is_empty())
+            .unwrap();
+        unused.at.0 += 1;
+        assert!(fan(&b, b.d.budget).is_none());
+    }
+
+    #[test]
+    fn charged_first_phase_is_not_discarded_at_budget_boundary() {
+        use crate::hdi::route::{
+            endpoints,
+            flow::perimeter::{fan, rows},
+        };
+        let b = tight_array();
+        let (spent, taps) = fan(&b, b.d.budget).unwrap();
+        let phase = (0..16)
+            .find(|&p| {
+                rows(&b, &taps, p).is_some_and(|r| {
+                    let mut w = World::new(&b).unwrap();
+                    r.values().all(|x| w.insert(x).is_ok())
+                })
+            })
+            .unwrap();
+        let cap = spent + (1 + phase) * taps.len();
+        let result = endpoints::solve(&b, &[], &Set::new(), Some(cap), true).unwrap();
+        assert!(b.verify(&result.runs).unwrap().is_empty());
+        assert_eq!(result.stats.expanded, cap);
+        assert_eq!(result.diagnostic["access"], json!(cap));
+        let by_net = result.diagnostic["work"].as_object().unwrap();
+        assert_eq!(
+            by_net
+                .values()
+                .map(|n| n.as_u64().unwrap() as usize)
+                .sum::<usize>(),
+            cap
+        );
+    }
 }

@@ -190,7 +190,8 @@ def independent_checks(root, exe, *, parallel=False):
         partial(heat.audit, pkg, exe, root / "heat", bind=corner.bind),
         partial(corner.execute, pkg, root / "exposure", exe),
     ]
-    ordered(tasks, parallel=parallel)
+    # Give the long exposure and heat sweeps the first two worker slots.
+    ordered(tasks, parallel=parallel, reverse_submit=True)
     need(before == sha(pkg / "receipt.json"), "package changed while reviewing")
 
 

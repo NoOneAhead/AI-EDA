@@ -1,8 +1,27 @@
 //! Physical constraints checked after both cold and incremental placement.
 use super::*;
+
+/// Interpretation of plated mechanical holes in the vendor drill file.
+/// Physical checks always use the actual drill and the plating independently.
+#[derive(Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PthDiameter {
+    #[default]
+    Tool,
+    Finished,
+}
+
+impl PthDiameter {
+    pub fn tool(&self) -> bool {
+        *self == Self::Tool
+    }
+}
+
 #[derive(Clone, Serialize, Deserialize, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct Rules {
+    #[serde(skip_serializing_if = "PthDiameter::tool")]
+    pub pth_file_diameter: PthDiameter,
     /// Copper to routed board edge in micrometres, for all layers.
     /// None retains legacy 300 um geometry and serialized keys.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -64,7 +83,8 @@ impl Rules {
         (300..=5000).contains(&inset) && size.0.min(size.1) > 2 * inset
     }
     pub fn empty(&self) -> bool {
-        self.edge_um.is_none()
+        self.pth_file_diameter.tool()
+            && self.edge_um.is_none()
             && self.probe_opening_um.is_none()
             && self.drill_reserve_um.is_none()
             && self.through_opening_um.is_none()
@@ -145,6 +165,10 @@ impl Board {
     pub fn constraints(&self, lib: &Value) -> Res<()> {
         let d = &self.d;
         let c = &d.rules;
+        require(
+            c.pth_file_diameter.tool() || self.proc.buildup == 0 && d.through_um.is_some(),
+            "finished hole file requires explicit mechanical stack",
+        )?;
         require(
             c.mask_dam_um
                 .is_none_or(|v| (self.proc.mask_bridge..=5000).contains(&v))

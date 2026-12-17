@@ -1,8 +1,16 @@
-# AI-EDA 0.69.0
+# AI-EDA 0.70.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.69.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.70.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.70 · 球阵外围扇出与钻孔回读
+
+当规则球阵内部放不下普通贯孔时，`hardware_project` 可以在阵列外围交错排孔。第 9 题八层板的 61 个已连接球各自到达独立的首孔，38 个网络全部连通。成孔直径上偏 100 µm、每孔每轴偏移 50 µm 的压力条件下，异网孔距最小余量约为 8.58 µm。残环、成孔下界和阻焊套准仍有限制。
+
+公开十题正式 L3 保持 6/10，L1 和 L2 各 9/10，未分级 0。L4 和原合同均为 0/10。没有实物验证、投产或认证结论。
+
+[扇出算法与工艺边界](docs/project-070.md) · [逐板验收与成本](docs/validation-070.md) · [工程证据](output/v0.70.0/project70)
 
 ## 0.69 · 异面逃线和电热求解
 

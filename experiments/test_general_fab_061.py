@@ -188,7 +188,7 @@ def opening_controls(d, files, model, objects, src, root, pkg):
         if code == "E_DRILL_TABLE":
             return g.mutation(label, code, lambda: topology(d, altered, root), rejected)
         g.mutation(label, code, lambda: (
-            g.cam(d, altered, src, root, objects, package=pkg) if key == "process.json"
+            g.cam(d, altered, src, root, objects, package=pkg) if key == "process.json" or key.endswith(".drl")
             else g.window.mask_data(d, altered, model)), rejected)
 
     for i in (1, len(d["board"]["copper"])):
@@ -221,6 +221,47 @@ def opening_controls(d, files, model, objects, src, root, pkg):
             row["hole"]["filled"] = True
         inject("via_window_" + kind, "process.json", rb.encode(spec), code)
     b = d["board"]
+    if b["rules"].get("pth_file_diameter") == "finished":
+        spec = rb.read(files["process.json"])
+        spec.pop("pth_file_diameter")
+        inject("missing_finished_basis", "process.json", rb.encode(spec), "E_DRILL_BASIS")
+        drill = spec["drill_table"][0]["file"]
+        tool, bore, _ = b["through_um"]
+        raw = files[drill].replace(f"C{bore/1000:.3f}".encode(), f"C{tool/1000:.3f}".encode())
+        inject("tool_as_finished", drill, raw, "E_DRILL_BIND")
+        wrong = rb.read(files["process.json"])
+        wrong["drill_table"][0]["hole"]["finished"] += 2
+        inject("changed_finished_bore", "process.json", rb.encode(wrong), "E_DRILL_BIND")
+        # The only diameter basis applies to the whole plated file, never to an individual hit.
+        extra = rb.read(files["process.json"])
+        extra["drill_table"][0]["pth_file_diameter"] = "tool"
+        inject("row_diameter_override", "process.json", rb.encode(extra), "E_FINISH")
+        if len(spec["drill_table"]) > 1:
+            original = files[drill]
+            tag = 1 + max(map(int, re.findall(rb"(?m)^T(\d+)C", original)))
+            change = f"T{tag:02d}".encode()
+            pos = original.rfind(b"\nX")
+            check(pos > 0 and b"\nG90\n" in original, "E_CONTROL_INPUT", drill)
+            mixed = original[:pos] + b"\n" + change + original[pos:]
+            mixed = mixed.replace(b"\nG90\n", b"\n" + change + f"C{tool/1000:.3f}\nG90\n".encode(), 1)
+            inject("single_tool_in_finished_file", drill, mixed, "E_DRILL_BIND")
+        rules = dict(b["rules"])
+        tight = dict(b["rules"], drill_reserve_um=b["rules"]["drill_reserve_um"]-1)
+        g.mutation("understated_hole_gap","E_OPEN_VIA_POLICY",
+                   lambda: g.window.declaration(dict(d, board=dict(b, rules=tight)), src, root),
+                   rejected)
+        lowered = deepcopy(src)
+        lowered["fixture"]["drill_pressure"]["xy_each_um"] -= 1
+        g.mutation("lowered_pressure","E_DRILL_PRESSURE",
+                   lambda: g.window.declaration(d, lowered, root), rejected)
+        rules.pop("pth_file_diameter")
+        g.mutation("lost_basis", "E_OPEN_VIA_POLICY",
+                   lambda: g.window.declaration(dict(d, board=dict(b, rules=rules)), src, root),
+                   rejected)
+        for key, wrong in (("via_field", "grid"), ("pth_file_diameter", "tool")):
+            altered = dict(src, drill_design={**src["drill_design"], key: wrong})
+            g.mutation("wrong_" + key, "E_DRILL_DESIGN",
+                       lambda: g.window.declaration(d, altered, root), rejected)
     for label, value in (("odd",diameter-1), ("float",float(diameter)),
                          ("undersized",b["through_um"][0]-2), ("oversized",b["through_um"][2]+2)):
         altered = dict(b, rules=dict(b["rules"], through_opening_um=value))
@@ -720,12 +761,23 @@ def run(pkg, root, data=None):
     if rb.through_opening(b) is not None:
         # A genuine source for one rule cannot certify unrelated process limits.
         profile = data["checks"]["M09"]["profile"]
-        if profile and profile["stock"]["vendor"] == "AISLER":
-            reference = rb.reference(Path(root) / "library/bga-process/untented.json")
+        if profile and profile["stock"]["vendor"] in g.window.OPEN_BOOKS:
+            vendor = profile["stock"]["vendor"]
+            reference = rb.reference(Path(root) / "library/bga-process" / g.window.OPEN_BOOKS[vendor])
             policy = rb.reference(Path(root) / "library/hdi/parts23.json")[b["process"]]
-            ref = dict(reference["sources"]["via_mask"], entry=profile["stock"]["entry"],
+            ref = dict(reference["sources"]["basic" if vendor == g.window.BASIC else "via_mask"],
+                       entry=profile["stock"]["entry"],
                        through_um=b["through_um"])
             tool, finished, _ = b["through_um"]
+            if vendor == g.window.BASIC:
+                centre = next(c[4] for c in model["shaped"].values() if c[1] == "round")
+                trial = dict(objects, holes={**objects["holes"], centre: next(iter(objects["holes"].values()))})
+                intruder = dict(geometry["ball_geometry"],
+                                barrel_outside_ball_centres_um=g.window.perimeter_margin(model, trial))
+                bad = dict(geometry, ball_geometry=intruder)
+                g.mutation("extra_barrel_inside_field", "E_PERIMETER",
+                           lambda: g.window.margins(d, src, dict(**bad, **limits), stats, masks, prints,
+                                                   root, package=pkg), actual)
             for key, value in {"residual_inner_pct_min": 0, "hole_xy_um": 10,
                                "drill_diameter_tolerance_um": 10, "plating_um": (tool - finished) / 2,
                                "guaranteed_finished_min_um": finished, "mask_registration_um": 10}.items():

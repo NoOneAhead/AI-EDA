@@ -167,20 +167,10 @@ def generate(pkg, root, engine, execute=None, *, generation=56, parallel=False):
 
         return fine, review_flux(pkg, folder / "flux", engine, execute)
 
-    jobs = {"supply": partial(review, pkg, folder / "supply", engine, execute)}
-    if generation >= 59:
-        jobs["resolution"] = resolution
-    jobs["mesh"] = meshes
-    jobs["surface"] = partial(surface_056.review, pkg, folder / "sample", engine, execute)
-    values = None
-    if parallel and execute is not None:
-        values = dict(zip(jobs, ordered(list(jobs.values()), parallel=True), strict=True))
+    concurrent = parallel and execute is not None
 
-    def take(key):
-        return jobs[key]() if values is None else values.pop(key)
-
-    change = take("supply")
-    if generation >= 57:
+    def bank(change):
+        # Only the completed trial set and the verified probe are required.
         from mcu_limiter_057 import study
 
         upstream = study(
@@ -195,7 +185,8 @@ def generate(pkg, root, engine, execute=None, *, generation=56, parallel=False):
             and not upstream["eligible_for_board"],
             "unbound upstream pressure",
         )
-        bind("upstream", upstream)
+        if not concurrent:
+            bind("upstream", upstream)
         from bank_heat_057 import review as branch_heat
 
         banks = branch_heat(
@@ -223,6 +214,31 @@ def generate(pkg, root, engine, execute=None, *, generation=56, parallel=False):
             len(guards["controls"]) == 23 and len(guards["thermal_controls"]) == 18,
             "thermal pressure coverage",
         )
+        return upstream, banks, guards
+
+    jobs = {"supply": partial(review, pkg, folder / "supply", engine, execute)}
+    if generation >= 59:
+        jobs["resolution"] = resolution
+    jobs["mesh"] = meshes
+    jobs["surface"] = partial(surface_056.review, pkg, folder / "sample", engine, execute)
+    values = completed = None
+    if concurrent:
+        follow = (list(jobs).index("supply"), bank) if generation >= 57 else None
+        results = ordered(list(jobs.values()), parallel=True, follow=follow)
+        if follow is not None:
+            completed = results.pop()
+        values = dict(zip(jobs, results, strict=True))
+
+    def take(key):
+        return jobs[key]() if values is None else values.pop(key)
+
+    change = take("supply")
+    if generation >= 57:
+        if completed is None:
+            upstream, banks, guards = bank(change)
+        else:
+            upstream, banks, guards = completed
+            bind("upstream", upstream)
         bind("branch_thermal", banks)
         bind("branch_controls", guards)
         extra["alternative_heat"] = [r["summary"] for r in banks["layouts"]]

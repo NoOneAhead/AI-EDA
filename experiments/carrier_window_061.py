@@ -119,23 +119,32 @@ def selected_lands(path, cards, selection):
         )
 
 
+BASIC = "Würth Elektronik CBT"
+OPEN_BOOKS = {"AISLER": "untented.json", BASIC: "basic8.json"}
+
+
 def open_via_book(library, source, mcu):
     """Bind a process-specific mask change to the original component and independent stack card."""
-    path = library / "bga-process/untented.json"
+    vendor = source["laminate"]["vendor"]
+    check(vendor in OPEN_BOOKS, "E_STOCK")
+    basic = vendor == BASIC
+    path = library / "bga-process" / OPEN_BOOKS[vendor]
     book = rb.reference(path)
     digest = rb.sha(path.read_bytes())
     design = book["design"]
     limits = book["supplier"]
     check(book["schema"] == "UntentedLaminateCandidates/1" and book["units"] == "um"
           and book["qualified"] is False and limits["tent"] is False
-          and limits["via_tool_adjusted"] is False
+          and limits["via_tool_adjusted"] is basic
           and design["base_sha256"] == rb.sha((library / "bga/parts.json").read_bytes())
           and design["entry_mpn"] == mcu["mpn"] and design["revision"]
           and canonical(source.get("stock_provenance")) == canonical(dict(
               sources=book["sources"], scope=book["scope"], sha256=digest, design=design)),
           "E_STOCK")
     land = mcu["package"]["lands"]["ball"]
-    check(design["pitch_um"] == mcu["pitch_um"] and design["max_shared_balls"] == 2
+    check(design["pitch_um"] == mcu["pitch_um"]
+          and type(design["max_shared_balls"]) is int
+          and design["max_shared_balls"] == (1 if basic else 2)
           and land["size"] == land["paste"] == [design["ball_copper_um"]]*2
           and design["ball_mask_um"] == land["size"][0] + 2*limits["mask_expansion_advised_um"]
           and 0 < design["ball_mask_um"] < mcu["pitch_um"], "E_MASK_REVISION")
@@ -151,7 +160,7 @@ def grid_records(library, source):
           and source["selected"]["balls"] == m["ball_count"], "E_BALL_CARD")
     records = dict(book["parts"])
     check(m["mpn"] not in records, "E_BALL_DUPLICATE")
-    if (source.get("laminate") or {}).get("vendor") == "AISLER":
+    if (source.get("laminate") or {}).get("vendor") in OPEN_BOOKS:
         process, digest = open_via_book(library, source, m)
         design = process["design"]
         m = deepcopy(m)
@@ -1056,6 +1065,21 @@ def ball_geometry(p, geo):
     return dict(count=len(balls), bga_pad_min_um=min(c[2] for c in balls.values()), **nearest)
 
 
+def perimeter_margin(p, geo):
+    """All barrel centres, regardless of net, must lie outside every installed ball field."""
+    groups = {}
+    for key, c in p["shaped"].items():
+        if c[1] == "round":
+            groups.setdefault(key.rsplit(".", 1)[0], []).append(c[4])
+    check(groups and geo["holes"], "E_PERIMETER")
+    margins = []
+    for sites in groups.values():
+        xs, ys = zip(*sites, strict=True)
+        left, right, low, high = min(xs), max(xs), min(ys), max(ys)
+        margins.append(min(max(left-x, x-right, low-y, y-high) for x, y in geo["holes"]))
+    return min(margins)
+
+
 def measure(d, p, geo, masks):
     b = d["board"]
     n = len(b["copper"])
@@ -1078,6 +1102,9 @@ def measure(d, p, geo, masks):
     dimensions = []
     ball = (ball_geometry(p, geo)
             if any(v[1] == "round" for v in p.get("shaped", {}).values()) else {})
+    if ball and b["rules"].get("pth_file_diameter") == "finished":
+        ball["barrel_outside_ball_centres_um"] = perimeter_margin(p, geo)
+        ball["component_holes"] = len(geo.get("leads", {})) + len(geo.get("fixed", {}))
     smd = {(layer, at) for layer, at, *_ in p["pads"].values()
            if at not in geo.get("leads", {})} if ball else set()
     drilled = np.asarray([sh.Point(at) for at in holes], dtype=object)
@@ -1459,7 +1486,8 @@ def eight_layer(d, source, root):
     library = Path(root) / "library"
     b = d["board"]
     device = rb.reference(library / "bga/parts.json")["interfaces"]["mcu"]
-    opened = source["laminate"]["vendor"] == "AISLER"
+    vendor = source["laminate"]["vendor"]
+    opened, basic = vendor in OPEN_BOOKS, vendor == BASIC
     if opened:
         book, digest = open_via_book(library,source,device)
         target = book["design"]
@@ -1484,7 +1512,7 @@ def eight_layer(d, source, root):
     check(fits, "E_STOCK")
     room, stock = max(reversed(fits), key=lambda r: r[0])
     check(canonical(stock) == canonical(source["laminate"])
-          and stock["vendor"] == ("AISLER" if opened else "NextPCB")
+          and stock["vendor"] == (vendor if opened else "NextPCB")
           and stock["entry"] in book["sources"], "E_STOCK")
     ref = rb.reference(library / "hdi/parts23.json")["ML23"]
     opening = device["package"]["lands"]["ball"]["mask"][0]
@@ -1518,11 +1546,37 @@ def eight_layer(d, source, root):
                     plane_web_um=target["plane_web_um"], plane_fanout=sorted(eligible),
                     drill_reserve_um=max(0, limits["drill_spacing_um"]-ref["hole_gap"]),
                     mask_dam_um=limits["actual_dam_min_um"])
+        if basic:
+            check(target["via_field"] == "perimeter" and target["pth_file_diameter"] == "finished"
+                  and "plane_fanout" not in b["rules"]
+                  and not b.get("npth") and not b.get("mounts")
+                  and stock["board_tolerance_pct"] == pct
+                  and stock["outer_starting_copper_oz"] == 0.5, "E_BASIC_SCOPE")
+            del want["plane_fanout"]
+            want["pth_file_diameter"] = "finished"
+            # Rebuild the centre-distance floor from the two delivery
+            # limits and the frozen probe stress, independently of layout.
+            tool,bore,_ = b["through_um"]
+            pressure = source["fixture"]["drill_pressure"]
+            check(canonical(pressure) == canonical(dict(tool_plus_um=75, xy_each_um=50)),
+                  "E_DRILL_PRESSURE")
+            # Both cited schedules specify the same positive bore tolerance.
+            # Do not reuse the bore tolerance for the drill tool or vice versa.
+            check(limits["finished_upper_deviation_um"] == 100, "E_BASIC_SCOPE")
+            cutter = 2*ceil(pressure["tool_plus_um"]/2)
+            largest = bore + max(cutter, limits["finished_upper_deviation_um"])
+            centre = max(limits["drill_spacing_um"] + tool + cutter,
+                         limits["finished_spacing_same_um"] + largest,
+                         limits["finished_spacing_different_um"] + largest)
+            stressed = centre + 2*hypot(pressure["xy_each_um"], pressure["xy_each_um"])
+            want["drill_reserve_um"] = max(0, ceil(stressed)-tool-ref["hole_gap"])
         check(len(eligible)==1 and eligible <= set(b["planes"].values())
               and b["ground"] not in eligible
               and target["plane_web_um"] >= max(limits["line_um"],ref["min_line"])
               and canonical({k:b["rules"].get(k) for k in want}) == canonical(want), "E_OPEN_VIA_POLICY")
         extra = dict(via_opening_um=target["via_opening_um"], mask_dam_um=limits["actual_dam_min_um"])
+        if basic:
+            extra.update(via_field="perimeter", pth_file_diameter="finished")
     else:
         allowance = (opening - diameter) / 2 + limits["mask_registration_um"]
         increase = allowance + line * limits["trace_width_tolerance_pct"] / 200 > 120
@@ -1544,13 +1598,23 @@ def eight_layer(d, source, root):
             via = extra["via_opening_um"]
             check(lo <= tool <= hi and tool >= ref["min_tool"]
                   and not tool % limits["drill_step_um"]
-                  and tool-bore == 2*target["nominal_plate_um"]
-                  and tool < via == tool+limits["via_opening_over_drill_um"] <= land
-                  and hypot(pitch/2,pitch/2)-(opening+via)/2 >= extra["mask_dam_um"],
+                  and tool-bore == 2*target["nominal_plate_um"] and tool < via <= land,
                   "E_OPEN_VIA_DESIGN")
+            if basic:
+                # The grid-centre counterfactual stays in considered. No shared
+                # dogbone is authorized. Actual clearances use the plated CAM.
+                check(via == bore + limits["via_opening_over_finished_um"]
+                      and (land-via)/2 >= limits["solder_mask_coverage_um"]
+                      and (opening-diameter)/2 >= limits["solder_mask_min_clearance_um"]
+                      and pitch-opening >= extra["mask_dam_um"] >= limits["solder_mask_min_web_um"],
+                      "E_OPEN_VIA_DESIGN")
+            else:
+                check(via == tool+limits["via_opening_over_drill_um"]
+                      and hypot(pitch/2,pitch/2)-(opening+via)/2 >= extra["mask_dam_um"],
+                      "E_OPEN_VIA_DESIGN")
         records.append(dict(through_um=sizes, annulus=annulus, opening=clearance,
                             foreign_copper=foreign, finished=finished))
-        if annulus and clearance and foreign and finished:
+        if annulus and finished and (basic or (clearance and foreign)):
             allowed.append(((bore, land - tool), sizes))
     check(allowed and max(reversed(allowed), key=lambda a: a[0])[1] == b["through_um"]
           and canonical(source.get("drill_design")) == canonical(dict(
@@ -1564,8 +1628,9 @@ def declaration(d, source, root):
     b = d["board"]
     if b["process"] == "ML23" and len(b["copper"]) == 8:
         flags = {"plane_fanout","plane_web_um","mask_dam_um","through_opening_um"}
-        check(bool(flags.intersection(b["rules"])) ==
-              ((source.get("laminate") or {}).get("vendor") == "AISLER"), "E_OPEN_VIA_POLICY")
+        vendor = (source.get("laminate") or {}).get("vendor")
+        check(bool(flags.intersection(b["rules"])) == (vendor in OPEN_BOOKS)
+              and (vendor == BASIC or "pth_file_diameter" not in b["rules"]), "E_OPEN_VIA_POLICY")
     if len(b["copper"]) == 6 and b["process"] == "ML":
         if "stock" in source:
             from heavy_stock import declaration as heavy_declaration
@@ -1624,7 +1689,6 @@ def open_via_margins(b, profile, details, info, policy, ordinary, stressed, risk
         tool_um=min(tool-lo,hi-tool),
         annulus_um=(land-tool)/2-limits["one_oz_annulus_min_um"],
         drill_pair_um=details["hole_gap_um"]-max(policy["hole_gap"],limits["drill_spacing_um"]),
-        smd_um=details["min_smd_um"]-limits["smd_min_um"],
         supplier_edge_um=details["min_edge_um"]-limits["edge_min_um"],
         supplier_mask_dam_um=details["mask_dam_um"]-limits["actual_dam_min_um"],
         supplier_line_um=details["min_trace_um"]-limits["line_um"],
@@ -1634,6 +1698,25 @@ def open_via_margins(b, profile, details, info, policy, ordinary, stressed, risk
         opening_inside_land_um=(land-opening)/2,
         aspect_margin=policy["aspect_milli"]/1000-depth/tool,
     )
+    if stock["vendor"] == BASIC:
+        # All routed drills are uniform. Convert the tool-edge distances
+        # measured by ball_geometry to finished-edge distances only here.
+        ball = details["ball_geometry"]
+        check(not ball["component_holes"], "E_BASIC_SCOPE")
+        check(ball["barrel_outside_ball_centres_um"] > 0, "E_PERIMETER")
+        for name, key in (("same", "via_same_net_um"), ("different", "hole_different_net_um")):
+            if key in ball:
+                metric = "finished_spacing_"+name+"_um"
+                ordinary[metric] = ball[key] + tool - bore - limits[metric]
+                stressed[metric] = ordinary[metric] - 76 - 2*hypot(50,50)
+                stressed["upper_bore_"+metric] = (ordinary[metric]
+                    - limits["finished_upper_deviation_um"] - 2*hypot(50,50))
+        ordinary["aspect_margin"] = min(ordinary["aspect_margin"], limits["max_tool_aspect"]-depth/tool)
+        ordinary["via_mask_coverage_um"] = (land-opening)/2-limits["solder_mask_coverage_um"]
+        ordinary["nominal_ball_clearance_um"] = (
+            (ball["bga_pitch_min_um"] - ball["bga_pad_min_um"] - b["line"])/2 - b["gap"])
+    else:
+        ordinary["smd_um"] = details["min_smd_um"]-limits["smd_min_um"]
     # Only distinct windows contribute to these values. The nominal central window is intentional.
     ordinary["other_mask_to_tool_um"] = ordinary.pop("tent_um")
     stressed["other_mask_to_tool_um"] = stressed.pop("tent_um")
@@ -1649,7 +1732,8 @@ def open_via_margins(b, profile, details, info, policy, ordinary, stressed, risk
             return None
         refs = limits.get("window_sources")
         ref = refs.get(key) if isinstance(refs, dict) else None
-        check(type(value) in (int, float) and 0 <= value <= (100 if residual else tool)
+        check(stock["vendor"] == "AISLER"
+              and type(value) in (int, float) and 0 <= value <= (100 if residual else tool)
               and isinstance(ref, dict) and ref.get("entry") == stock["entry"]
               and ref.get("through_um") == b["through_um"]
               and isinstance(ref.get("url"), str) and ref["url"].startswith("https://community.aisler.net/")
@@ -1782,7 +1866,7 @@ def margins(d, source, details, info, mask, prints, root=".", *, package=None):
 
         heavy_margins(b, profile, details, info, thermal, policy, ordinary, stressed,
                       failed, risks, tol)
-    elif n == 8 and profile["stock"]["vendor"] == "AISLER":
+    elif n == 8 and profile["stock"]["vendor"] in OPEN_BOOKS:
         open_via_margins(b, profile, details, info, policy, ordinary, stressed, risks)
         if "minimum_bore_um" in ordinary:
             ordinary["minimum_bore_um"] = min(ordinary["minimum_bore_um"],

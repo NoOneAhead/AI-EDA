@@ -470,9 +470,21 @@ def outline(files, b):
     return sh.box(0, 0, w, h)
 
 
+def drill_basis(b, spec, fixed):
+    """Only ordinary, full-stack mechanical PTH can use finished sizes."""
+    p = spec["policy"]
+    basis = b.get("rules", {}).get("pth_file_diameter", "tool")
+    check((basis == "tool" and "pth_file_diameter" not in spec)
+          or (basis == "finished" and spec.get("pth_file_diameter") == basis
+              and not p.get("buildup") and b.get("through_um") and not fixed),
+          "E_DRILL_BASIS")
+    return basis
+
+
 def holes(files, spec, b, *, leads=None, fixed=None, minimum_finished_um=250):
     check(type(minimum_finished_um) is int and minimum_finished_um > 0, "E_MINIMUMS")
     p = spec["policy"]
+    basis = drill_basis(b, spec, fixed)
     depth = sum(spec["copper_um"] + spec["dielectric_um"])
     actual = {}
     n, drill, _ = stack_info(b["copper"])
@@ -488,7 +500,8 @@ def holes(files, spec, b, *, leads=None, fixed=None, minimum_finished_um=250):
     for entry in spec["drill_table"]:
         v = entry["hole"]
         at = tuple(v["at"])
-        check(at not in by_at and actual.get(at) == v["tool"], "E_DRILL_BIND", at)
+        check(type(v["tool"]) is int and type(v["finished"]) is int
+              and at not in by_at and actual.get(at) == v[basis], "E_DRILL_BIND", at)
         check(
             entry["file"] == drill
             and entry["operation"] == "finished_core_mechanical"
@@ -551,10 +564,12 @@ def holes(files, spec, b, *, leads=None, fixed=None, minimum_finished_um=250):
     check(actual.keys() == by_at.keys() and by_at, "E_MISSING_DRILL")
     check(not leads or leads.keys() <= by_at.keys(), "E_MISSING_LEAD")
     check(not fixed or fixed.keys() <= by_at.keys(), "E_MISSING_VIP")
+    # Finished-hole artwork must not make the physical drill web look larger.
+    cutters = {at: v["tool"] for at, v in by_at.items()}
     spacing = min(
         (
             math.dist(a, b) - (x + y) / 2
-            for (a, x), (b, y) in itertools.combinations(actual.items(), 2)
+            for (a, x), (b, y) in itertools.combinations(cutters.items(), 2)
         ),
         default=None,
     )
@@ -562,7 +577,7 @@ def holes(files, spec, b, *, leads=None, fixed=None, minimum_finished_um=250):
     return by_at, dict(
         count=len(by_at),
         depth_um=depth,
-        max_aspect=max(depth / d for d in actual.values()),
+        max_aspect=max(depth / d for d in cutters.values()),
         min_tool_gap_um=spacing,
         min_registration_ring_um=min(
             (v["land"] - v["tool"]) / 2 - p["registration"] for v in by_at.values()

@@ -3,6 +3,7 @@
 use super::*;
 pub(super) mod bus;
 mod exchange;
+mod lattice;
 mod perimeter;
 pub(crate) mod power;
 
@@ -255,8 +256,7 @@ fn reserve_seeded(
     seeds: Map<usize, Run>,
 ) -> Res<Map<usize, Run>> {
     let channel = m.allow_exterior && b.d.strategy == "channel";
-    let sharing = !b.d.rules.plane_fanout.is_empty()
-        && b.proc.buildup == 0
+    let cold = b.proc.buildup == 0
         && fixed.is_empty()
         && reserved.is_empty()
         && seeds.is_empty()
@@ -269,7 +269,16 @@ fn reserve_seeded(
         && b.d.rules.width_um.is_empty()
         && b.d.rules.pair_width_um.is_empty()
         && b.barrels(&[]).next().is_none();
-    let mut fans = if m.channel {
+    let sharing = cold && !b.d.rules.plane_fanout.is_empty();
+    let outside = if cold && b.d.rules.through_opening_um.is_some() {
+        lattice::reserve(b, m)?
+    } else {
+        None
+    };
+    let staggered = outside.is_some();
+    let mut fans = if let Some(taps) = outside {
+        taps
+    } else if m.channel {
         bus::channel_taps(b, m, fixed, reserved)?
     } else {
         let mut pay = |net: &str, cost: usize| {
@@ -319,7 +328,17 @@ fn reserve_seeded(
         w.insert(f)?;
     }
     let mut outer = Set::new();
+    if staggered {
+        ids.sort_by_key(|&i| {
+            let p = &b.pins[i];
+            (!p.array, b.plane(&p.net).is_some(), depth(b, p, p.at))
+        });
+    }
     for i in ids {
+        // Each staggered phase has already paid for all its mechanical taps.
+        if staggered && fans.contains_key(&i) {
+            continue;
+        }
         let p = &b.pins[i];
         let k = &p.net;
         if failed.contains_key(k) {

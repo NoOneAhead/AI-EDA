@@ -18,7 +18,7 @@ pub(super) fn select(board: &mut Value, chosen: &Value, lib: &Value, base: &str)
     }
     require(hash(CARDS) == DIGEST.trim(), "E_PROJECT stock digest")?;
     let book: Value = serde_json::from_str(CARDS).map_err(|e| e.to_string())?;
-    screen(board, chosen, lib, &book, DIGEST.trim(), None)
+    screen(board, chosen, lib, &book, DIGEST.trim(), None, false)
 }
 
 fn screen(
@@ -28,6 +28,7 @@ fn screen(
     book: &Value,
     digest: &str,
     minimum: Option<i64>,
+    perimeter: bool,
 ) -> V {
     let process = &lib["entries"]["ML23"];
     let dam: i64 = parse(&process["mask_bridge"])?;
@@ -110,9 +111,25 @@ fn screen(
         .into_iter()
         .max_by_key(|e| e.0)
         .ok_or("E_PROJECT no stock")?;
+    // Copper-to-mask and copper-to-copper diagonal checks below are
+    // measurements of a square cell even when a caller requests an outer
+    // array escape. A perimeter candidate still needs physical routing.
     let supplier_ring = number(rules, "one_oz_annulus_min_um")?.ceil() as i64;
     let ring = supplier_ring.max(parse(&process["ring"])?);
     let min_finished: i64 = parse(&board["min_finished_um"])?;
+    let aspect = if perimeter {
+        let limit: i64 = parse(&rules["max_tool_aspect"])?;
+        require(
+            (1..=100).contains(&limit) && (1..=2500).contains(&supplier_ring),
+            "E_BOOK through process limits",
+        )?;
+        Some((
+            limit,
+            parse::<i64>(&d["nominal_board_um"])? * (100 + tolerance),
+        ))
+    } else {
+        None
+    };
     let mut checked = Vec::new();
     let mut candidates = Vec::new();
     for bits in book["through_screen_um"]
@@ -131,14 +148,22 @@ fn screen(
         let bore_ok = bore >= min_finished;
         checked
             .push(json!({"through_um":bits,"annulus":ring_ok,"opening":dam_ok,"foreign_copper":copper_ok,"finished":bore_ok}));
-        if ring_ok && dam_ok && copper_ok && bore_ok {
+        let location_ok = match aspect {
+            Some((limit, thick)) => thick <= tool * limit * 100,
+            None => dam_ok && copper_ok,
+        };
+        if ring_ok && bore_ok && location_ok {
             candidates.push(((bore, land - tool), bits));
         }
     }
     let (_, bits) = candidates
         .into_iter()
         .max_by_key(|e| e.0)
-        .ok_or("E_PROJECT no square-grid drill")?;
+        .ok_or(if perimeter {
+            "E_PROJECT no perimeter drill"
+        } else {
+            "E_PROJECT no square-grid drill"
+        })?;
     Ok(
         json!({"laminate":d,"drill_design":{"through_um":bits,"considered":checked,
         "pitch_um":pitch,"opening_um":mask[0],"dam_um":dam,"minimum_ring_um":ring,

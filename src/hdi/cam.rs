@@ -83,6 +83,22 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
     let mut files = Map::new();
     let d = &b.d;
     let mut groups: Map<String, Vec<(Pt, i32)>> = Map::new();
+    let pth = d.rules.pth_file_diameter;
+    let file_diameter = |v: &Via| -> Res<i32> {
+        if pth.tool() {
+            return Ok(v.tool);
+        }
+        require(
+            v.drill == Drill::Through
+                && v.first == 1
+                && v.last == b.n()
+                && !v.vip
+                && !v.filled
+                && !v.capped,
+            "E_CAM finished PTH requires ordinary barrels",
+        )?;
+        Ok(v.finished)
+    };
     let mut table = vec![];
     for r in runs {
         for v in &r.vias {
@@ -97,13 +113,19 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
                 "CAM unsupported barrel trim",
             )?;
             let file = format!("{kind}_L{}-L{}.drl", v.first, v.last);
-            groups.entry(file.clone()).or_default().push((v.at, v.tool));
+            groups
+                .entry(file.clone())
+                .or_default()
+                .push((v.at, file_diameter(v)?));
             table.push(json!({"file":file,"hole":v,"operation":v.step(),"depth_um":b.depth(v),"annulus_um":(v.land-v.tool)/2}));
         }
     }
     for (pin, v) in b.fixed_barrels() {
         let file = format!("PTH_L1-L{}.drl", b.n());
-        groups.entry(file.clone()).or_default().push((v.at, v.tool));
+        groups
+            .entry(file.clone())
+            .or_default()
+            .push((v.at, file_diameter(v)?));
         table.push(json!({"file":file,"hole":v,"operation":v.step(),"depth_um":b.depth(v),"annulus_um":(v.land-v.tool)/2,
             "component_terminal":b.pins[*pin].id,"assembly":if v.vip{"filled_capped"}else{"lead"}}));
     }
@@ -236,6 +258,9 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
         "drill_table":table,
         "fixture":runs.iter().filter(|r|r.probe.is_some()).map(|r|(&r.net,r.probe)).collect::<Map<_,_>>()
     });
+    if !pth.tool() {
+        complete["pth_file_diameter"] = json!(pth);
+    }
     let Value::Object(finish) = process else {
         return Err("E_CAM finish".into());
     };
@@ -284,6 +309,53 @@ mod through_opening {
             vias: vec![b.via(at, None)],
             ..Run::default()
         }
+    }
+    #[test]
+    fn finished_hole_only_changes_pth_artwork_and_evidence() {
+        let mut d = deck(json!({"through_opening_um":500,"mask_dam_um":100}));
+        d["through_um"] = json!([350, 250, 600]);
+        let original = compile(&d).unwrap();
+        // The original test launch clears a 350 um window, not a 500 um window.
+        assert!(render(&original, &[barrel(&original)]).is_err());
+        let wide = |b: &Board| {
+            let mut r = barrel(b);
+            let old = r.vias[0].at;
+            let new = old.plus(Pt(400, 0));
+            r.vias[0].at = new;
+            r.lines[1].0 = new;
+            r.lines.insert(1, (old, new, 1));
+            r
+        };
+        let a = render(&original, &[wide(&original)]).unwrap();
+        d["rules"]["pth_file_diameter"] = json!("tool");
+        assert_eq!(original.key, compile(&d).unwrap().key);
+        d["rules"]["pth_file_diameter"] = json!("finished");
+        let board = compile(&d).unwrap();
+        assert_ne!(original.key, board.key);
+        let files = render(&board, &[wide(&board)]).unwrap();
+        let name = "PTH_L1-L8.drl";
+        assert!(a[name].contains("T01C0.350"));
+        assert_eq!(files[name], a[name].replace("T01C0.350", "T01C0.250"));
+        for (k, v) in &a {
+            if !matches!(
+                k.as_str(),
+                "PTH_L1-L8.drl" | "process.json" | "manifest.json"
+            ) {
+                assert_eq!(files[k], *v);
+            }
+        }
+        let old: Value = serde_json::from_str(&a["process.json"]).unwrap();
+        let meta: Value = serde_json::from_str(&files["process.json"]).unwrap();
+        assert_eq!(meta["pth_file_diameter"], "finished");
+        assert_eq!(meta["drill_table"], old["drill_table"]);
+        assert_eq!(meta["drill_table"][0]["annulus_um"], 125);
+        for invalid in [Value::Null, json!(true), json!("unplated"), json!(350)] {
+            d["rules"]["pth_file_diameter"] = invalid;
+            assert!(compile(&d).is_err());
+        }
+        d["rules"] = json!({"pth_file_diameter":"finished"});
+        d.as_object_mut().unwrap().remove("through_um");
+        assert!(compile(&d).is_err());
     }
     #[test]
     fn flashed_both_faces_never_stencilled() {

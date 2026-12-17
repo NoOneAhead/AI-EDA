@@ -1,0 +1,1633 @@
+{
+  "card": "ceef7eef6ecf946a02b9d34849a66c51dc1ed4209aa1efac3d3440126524c527",
+  "sources": {
+    "basic": {
+      "url": "https://www.we-online.com/files/pdf1/basic-design-rules-0423-cbt-en.pdf",
+      "locator": "V2.0 04.2023, pp.3-7. IPC class 2, outer 1/2 oz base, inner 1 oz, Standard. Plated through holes 0.60 row."
+    },
+    "tds": {
+      "url": "https://www.we-online.com/files/pdf1/technical-delivery-specification-cbt-en.pdf",
+      "locator": "Version 04.2025 / 505666 EN, pp.5,7-8,10-11,16-18, sections 1.1-3, 2.1-3, 3.3, 3.5, 3.8 B/G/V/W/S/T, 4.3-4."
+    },
+    "balance": {
+      "url": "https://www.we-online.com/en/products/printed-circuit-boards/basic",
+      "locator": "FAQ on copper distribution. Recommendation for signal layers only."
+    },
+    "BASIC8_ML8_165_35_2V13": {
+      "url": "https://www.we-online.com/files/pdf1/en_basic8_ml8_165_35_2v13.pdf",
+      "locator": "BASIC8_ML8_165_35_2V13 p.1. 10/2023 template. ENIG and total PCB thickness."
+    },
+    "ball": {
+      "url": "https://www.st.com/resource/en/datasheet/stm32f413mh.pdf#page=192",
+      "locator": "DS11581 Rev 8, pp. 78 and 192, Table 112. UFBGA144. A 550 um opening is typical and depends on registration."
+    }
+  },
+  "units": "um",
+  "supplier_guarantee": false,
+  "baseline_card": "29270675675d838bfaf4c16d409612f28acca2b898865078b385c58c64748be9",
+  "pressure": {
+    "tool_plus_um": 75,
+    "xy_each_um": 50
+  },
+  "mask_xy": 15,
+  "edge_loss": 15,
+  "layout_reserve": {
+    "76": 438,
+    "100": 462
+  },
+  "fixed_margins": {
+    "retained_tool_ring_um": -48.210678118654755,
+    "retained_bore_ring_um": 1.289321881345245,
+    "finished_um": -26,
+    "exposed_hole_um": -54.42388155425118
+  },
+  "finished_lower_margin": {
+    "pth_finished_tolerance_basic_standard_um": 0,
+    "pth_tolerance_tds_V_standard_um": -50,
+    "pth_tolerance_tds_V_advanced_um": 0
+  },
+  "upper_bore_ring": -10.710678118654755,
+  "controls": {
+    "76": {
+      "reserve": 437,
+      "offset": [
+        640,
+        725
+      ],
+      "center": 967.070318022428,
+      "margin": -0.03087224763658014
+    },
+    "100": {
+      "reserve": 461,
+      "offset": [
+        657,
+        742
+      ],
+      "center": 991.0665971568208,
+      "margin": -0.051178011287561276
+    },
+    "finished": "row mismatch",
+    "plate": "row mismatch",
+    "vip": "outside scope",
+    "PTH_L1-L8.drl": "PTH unit",
+    "Mask8.gbr": "film disagreement Mask8.gbr",
+    "L2.gbr": "polarity"
+  },
+  "cases": {
+    "board5": {
+      "identity": {
+        "revision": "4d796d177cfab8d5a06395c98b3f85aad5c4ce70ca153ef10b484f8fce1c8f78",
+        "source": "5395f22cc3f1994bb51ae1cf4438d0d81be82d0242eaf09deb6f3511274ccaf8",
+        "receipt": "ce81a255ee8a3e8dc4e3a5addadeb7cdaccc7b709287152e6ba6acf691f8f50a",
+        "pre_dft_key": "64ae3b373d5652cd2f311a863c03c06566c99147a6c51886b087d03ef4587a55",
+        "card": "29270675675d838bfaf4c16d409612f28acca2b898865078b385c58c64748be9",
+        "design": "1a426ce92f449999b9bb3e9fbe2ae2b7a8b2c534ee52e270575c174e7152a249",
+        "holds": [
+          "upstream"
+        ],
+        "mask_count": {
+          "1": 412,
+          "8": 163
+        },
+        "copper_count": {
+          "1": 1109,
+          "2": 280,
+          "3": 200,
+          "4": 200,
+          "5": 197,
+          "6": 188,
+          "7": 285,
+          "8": 197
+        }
+      },
+      "board": "94b0c39a4a609343beabac9e396b618e8a0ef6c2a7e13bf15f9d1ca35e2dc0a9",
+      "drill_reserve_um": 120,
+      "holes": 162,
+      "probe_count": 5,
+      "connected": 38,
+      "nets": 38,
+      "length_um": 1396523,
+      "expanded": 61964,
+      "metrics_um": {
+        "tool_plus": {
+          "pairs": 13041,
+          "min_center": 854.4003745317531,
+          "pair": [
+            [
+              "V33",
+              40200,
+              17900
+            ],
+            [
+              "GND",
+              41000,
+              17600
+            ]
+          ],
+          "isotropic_margin": -12.020981705556437,
+          "isotropic_fail": 1,
+          "box_margin": 3.010988928051802,
+          "box_pair": [
+            [
+              "V33",
+              40200,
+              17900
+            ],
+            [
+              "GND",
+              41000,
+              17600
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "same_tool_plus": {
+          "pairs": 1817,
+          "min_center": 980.114789195633,
+          "pair": [
+            [
+              "V33",
+              43100,
+              34900
+            ],
+            [
+              "V33",
+              42125,
+              35000
+            ]
+          ],
+          "isotropic_margin": 113.69343295832346,
+          "isotropic_fail": 0,
+          "box_margin": 135.23252670426268,
+          "box_pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "V33",
+              40300,
+              31800
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "same_76": {
+          "pairs": 1817,
+          "min_center": 980.114789195633,
+          "pair": [
+            [
+              "V33",
+              43100,
+              34900
+            ],
+            [
+              "V33",
+              42125,
+              35000
+            ]
+          ],
+          "isotropic_margin": 212.69343295832346,
+          "isotropic_fail": 0,
+          "box_margin": 234.23252670426268,
+          "box_pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "V33",
+              40300,
+              31800
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "same_100": {
+          "pairs": 1817,
+          "min_center": 980.114789195633,
+          "pair": [
+            [
+              "V33",
+              43100,
+              34900
+            ],
+            [
+              "V33",
+              42125,
+              35000
+            ]
+          ],
+          "isotropic_margin": 188.69343295832346,
+          "isotropic_fail": 0,
+          "box_margin": 210.23252670426268,
+          "box_pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "V33",
+              40300,
+              31800
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "different_tool_plus": {
+          "pairs": 11224,
+          "min_center": 854.4003745317531,
+          "pair": [
+            [
+              "V33",
+              40200,
+              17900
+            ],
+            [
+              "GND",
+              41000,
+              17600
+            ]
+          ],
+          "isotropic_margin": -12.020981705556437,
+          "isotropic_fail": 1,
+          "box_margin": 3.010988928051802,
+          "box_pair": [
+            [
+              "V33",
+              40200,
+              17900
+            ],
+            [
+              "GND",
+              41000,
+              17600
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "different_76": {
+          "pairs": 11224,
+          "min_center": 854.4003745317531,
+          "pair": [
+            [
+              "V33",
+              40200,
+              17900
+            ],
+            [
+              "GND",
+              41000,
+              17600
+            ]
+          ],
+          "isotropic_margin": -113.02098170555644,
+          "isotropic_fail": 3,
+          "box_margin": -97.9890110719482,
+          "box_pair": [
+            [
+              "V33",
+              40200,
+              17900
+            ],
+            [
+              "GND",
+              41000,
+              17600
+            ]
+          ],
+          "box_fail": 3,
+          "box_zero": 0
+        },
+        "different_100": {
+          "pairs": 11224,
+          "min_center": 854.4003745317531,
+          "pair": [
+            [
+              "V33",
+              40200,
+              17900
+            ],
+            [
+              "GND",
+              41000,
+              17600
+            ]
+          ],
+          "isotropic_margin": -137.02098170555644,
+          "isotropic_fail": 4,
+          "box_margin": -121.9890110719482,
+          "box_pair": [
+            [
+              "V33",
+              40200,
+              17900
+            ],
+            [
+              "GND",
+              41000,
+              17600
+            ]
+          ],
+          "box_fail": 3,
+          "box_zero": 1
+        }
+      },
+      "unchanged_centers": [
+        {
+          "land": 600,
+          "opening": 500,
+          "anti": 880,
+          "nearest_pin_or_probe_mask_to_land": 100.0,
+          "foreign_stroke_pairs": 0,
+          "foreign_stroke_vias": 0,
+          "plane_web_pair_layers": 0,
+          "hole_land_to_other_window_violations": 0,
+          "mask_dam_violations": 0,
+          "conflicts_with_stock": false
+        },
+        {
+          "land": 698,
+          "opening": 500,
+          "anti": 978,
+          "nearest_pin_or_probe_mask_to_land": 51.0,
+          "foreign_stroke_pairs": 216,
+          "foreign_stroke_vias": 75,
+          "plane_web_pair_layers": 112,
+          "hole_land_to_other_window_violations": 72,
+          "mask_dam_violations": 0,
+          "conflicts_with_stock": true
+        },
+        {
+          "land": 710,
+          "opening": 610,
+          "anti": 990,
+          "nearest_pin_or_probe_mask_to_land": 45.0,
+          "foreign_stroke_pairs": 216,
+          "foreign_stroke_vias": 75,
+          "plane_web_pair_layers": 112,
+          "hole_land_to_other_window_violations": 72,
+          "mask_dam_violations": 17,
+          "conflicts_with_stock": true
+        }
+      ],
+      "archived_M09": {
+        "status": "UNKNOWN",
+        "unresolved": [
+          "UNVERIFIED_INNER_COPPER_REQUIREMENT",
+          "UNVERIFIED_PLATING_AND_POSITION",
+          "UNVERIFIED_MASK_REGISTRATION"
+        ],
+        "failures": [],
+        "reproduced_fields": [
+          "exposed_hole_um",
+          "finished_spacing_different_um",
+          "finished_spacing_same_um",
+          "finished_um",
+          "retained_bore_ring_um",
+          "retained_tool_ring_um",
+          "supplier_drill_pair_um"
+        ],
+        "file_sha256": "134ce8cefba206d8361c5d9773c2f004058a9b00601aeda43aed8386a468763e"
+      }
+    },
+    "extra_clearance": {
+      "identity": {
+        "engine": "7a665d88f00ae12135fdf160f8dcc7c7b60235ab41c1046d2eb7311362f40a49",
+        "input": "e209d4e315cfc18d5e626293c29cefdc27d476c763d4b7aa8fcd5260346c7d5d",
+        "source": "5395f22cc3f1994bb51ae1cf4438d0d81be82d0242eaf09deb6f3511274ccaf8",
+        "output": "9656a88a5f5a0356956a5302f25a8aee9f02dc753e835bdcc86046ab357ea57f"
+      },
+      "board": "6122272403391d4d7848e607653c8e3b51d34f67a27758435aa670ec9edcce06",
+      "drill_reserve_um": 438,
+      "holes": 162,
+      "probe_count": 0,
+      "connected": 38,
+      "nets": 38,
+      "length_um": 1390388,
+      "expanded": 63294,
+      "metrics_um": {
+        "tool_plus": {
+          "pairs": 13041,
+          "min_center": 980.114789195633,
+          "pair": [
+            [
+              "V33",
+              43100,
+              34900
+            ],
+            [
+              "V33",
+              42125,
+              35000
+            ]
+          ],
+          "isotropic_margin": 113.69343295832346,
+          "isotropic_fail": 0,
+          "box_margin": 125.0,
+          "box_pair": [
+            [
+              "GND",
+              35970,
+              49590
+            ],
+            [
+              "VIN",
+              35470,
+              50440
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "same_tool_plus": {
+          "pairs": 1817,
+          "min_center": 980.114789195633,
+          "pair": [
+            [
+              "V33",
+              43100,
+              34900
+            ],
+            [
+              "V33",
+              42125,
+              35000
+            ]
+          ],
+          "isotropic_margin": 113.69343295832346,
+          "isotropic_fail": 0,
+          "box_margin": 135.23252670426268,
+          "box_pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "V33",
+              40300,
+              31800
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "same_76": {
+          "pairs": 1817,
+          "min_center": 980.114789195633,
+          "pair": [
+            [
+              "V33",
+              43100,
+              34900
+            ],
+            [
+              "V33",
+              42125,
+              35000
+            ]
+          ],
+          "isotropic_margin": 212.69343295832346,
+          "isotropic_fail": 0,
+          "box_margin": 234.23252670426268,
+          "box_pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "V33",
+              40300,
+              31800
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "same_100": {
+          "pairs": 1817,
+          "min_center": 980.114789195633,
+          "pair": [
+            [
+              "V33",
+              43100,
+              34900
+            ],
+            [
+              "V33",
+              42125,
+              35000
+            ]
+          ],
+          "isotropic_margin": 188.69343295832346,
+          "isotropic_fail": 0,
+          "box_margin": 210.23252670426268,
+          "box_pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "V33",
+              40300,
+              31800
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "different_tool_plus": {
+          "pairs": 11224,
+          "min_center": 986.154146165801,
+          "pair": [
+            [
+              "GND",
+              35970,
+              49590
+            ],
+            [
+              "VIN",
+              35470,
+              50440
+            ]
+          ],
+          "isotropic_margin": 119.73278992849146,
+          "isotropic_fail": 0,
+          "box_margin": 125.0,
+          "box_pair": [
+            [
+              "GND",
+              35970,
+              49590
+            ],
+            [
+              "VIN",
+              35470,
+              50440
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "different_76": {
+          "pairs": 11224,
+          "min_center": 986.154146165801,
+          "pair": [
+            [
+              "GND",
+              35970,
+              49590
+            ],
+            [
+              "VIN",
+              35470,
+              50440
+            ]
+          ],
+          "isotropic_margin": 18.732789928491457,
+          "isotropic_fail": 0,
+          "box_margin": 24.0,
+          "box_pair": [
+            [
+              "GND",
+              35970,
+              49590
+            ],
+            [
+              "VIN",
+              35470,
+              50440
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "different_100": {
+          "pairs": 11224,
+          "min_center": 986.154146165801,
+          "pair": [
+            [
+              "GND",
+              35970,
+              49590
+            ],
+            [
+              "VIN",
+              35470,
+              50440
+            ]
+          ],
+          "isotropic_margin": -5.2672100715085435,
+          "isotropic_fail": 1,
+          "box_margin": 0.0,
+          "box_pair": [
+            [
+              "GND",
+              35970,
+              49590
+            ],
+            [
+              "VIN",
+              35470,
+              50440
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 1
+        }
+      },
+      "unchanged_centers": [
+        {
+          "land": 600,
+          "opening": 500,
+          "anti": 880,
+          "nearest_pin_or_probe_mask_to_land": 100.0,
+          "foreign_stroke_pairs": 0,
+          "foreign_stroke_vias": 0,
+          "plane_web_pair_layers": 0,
+          "hole_land_to_other_window_violations": 0,
+          "mask_dam_violations": 0,
+          "conflicts_with_stock": false
+        },
+        {
+          "land": 698,
+          "opening": 500,
+          "anti": 978,
+          "nearest_pin_or_probe_mask_to_land": 51.0,
+          "foreign_stroke_pairs": 214,
+          "foreign_stroke_vias": 73,
+          "plane_web_pair_layers": 107,
+          "hole_land_to_other_window_violations": 70,
+          "mask_dam_violations": 0,
+          "conflicts_with_stock": true
+        },
+        {
+          "land": 710,
+          "opening": 610,
+          "anti": 990,
+          "nearest_pin_or_probe_mask_to_land": 45.0,
+          "foreign_stroke_pairs": 214,
+          "foreign_stroke_vias": 73,
+          "plane_web_pair_layers": 107,
+          "hole_land_to_other_window_violations": 70,
+          "mask_dam_violations": 16,
+          "conflicts_with_stock": true
+        }
+      ]
+    },
+    "upper_clearance": {
+      "identity": {
+        "engine": "7a665d88f00ae12135fdf160f8dcc7c7b60235ab41c1046d2eb7311362f40a49",
+        "input": "ffbb0d862c28b733f9c5ebf15ea1d897ca316ab5a13e0da6bd8473902404598b",
+        "source": "5395f22cc3f1994bb51ae1cf4438d0d81be82d0242eaf09deb6f3511274ccaf8",
+        "output": "cc0fb1e513e1a91000934bddb9c6b81589f2e5db08e3374c1327ff9448b124cd"
+      },
+      "board": "c20d3964bc132e528f3e7cf0359f0d3c7d4e4401fd64f78e556fa6004d540033",
+      "drill_reserve_um": 462,
+      "holes": 162,
+      "probe_count": 0,
+      "connected": 38,
+      "nets": 38,
+      "length_um": 1390530,
+      "expanded": 63937,
+      "metrics_um": {
+        "tool_plus": {
+          "pairs": 13041,
+          "min_center": 995.3014618697191,
+          "pair": [
+            [
+              "V33",
+              43100,
+              34800
+            ],
+            [
+              "V33",
+              42125,
+              35000
+            ]
+          ],
+          "isotropic_margin": 128.8801056324096,
+          "isotropic_fail": 0,
+          "box_margin": 135.23252670426268,
+          "box_pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "V33",
+              40300,
+              31800
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "same_tool_plus": {
+          "pairs": 1817,
+          "min_center": 995.3014618697191,
+          "pair": [
+            [
+              "V33",
+              43100,
+              34800
+            ],
+            [
+              "V33",
+              42125,
+              35000
+            ]
+          ],
+          "isotropic_margin": 128.8801056324096,
+          "isotropic_fail": 0,
+          "box_margin": 135.23252670426268,
+          "box_pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "V33",
+              40300,
+              31800
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "same_76": {
+          "pairs": 1817,
+          "min_center": 995.3014618697191,
+          "pair": [
+            [
+              "V33",
+              43100,
+              34800
+            ],
+            [
+              "V33",
+              42125,
+              35000
+            ]
+          ],
+          "isotropic_margin": 227.8801056324096,
+          "isotropic_fail": 0,
+          "box_margin": 234.23252670426268,
+          "box_pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "V33",
+              40300,
+              31800
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "same_100": {
+          "pairs": 1817,
+          "min_center": 995.3014618697191,
+          "pair": [
+            [
+              "V33",
+              43100,
+              34800
+            ],
+            [
+              "V33",
+              42125,
+              35000
+            ]
+          ],
+          "isotropic_margin": 203.8801056324096,
+          "isotropic_fail": 0,
+          "box_margin": 210.23252670426268,
+          "box_pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "V33",
+              40300,
+              31800
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "different_tool_plus": {
+          "pairs": 11224,
+          "min_center": 1000.0,
+          "pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "BOOT0",
+              41900,
+              31800
+            ]
+          ],
+          "isotropic_margin": 133.5786437626905,
+          "isotropic_fail": 0,
+          "box_margin": 135.23252670426268,
+          "box_pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "BOOT0",
+              41900,
+              31800
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "different_76": {
+          "pairs": 11224,
+          "min_center": 1000.0,
+          "pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "BOOT0",
+              41900,
+              31800
+            ]
+          ],
+          "isotropic_margin": 32.57864376269049,
+          "isotropic_fail": 0,
+          "box_margin": 34.23252670426268,
+          "box_pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "BOOT0",
+              41900,
+              31800
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "different_100": {
+          "pairs": 11224,
+          "min_center": 1000.0,
+          "pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "BOOT0",
+              41900,
+              31800
+            ]
+          ],
+          "isotropic_margin": 8.57864376269049,
+          "isotropic_fail": 0,
+          "box_margin": 10.232526704262682,
+          "box_pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "BOOT0",
+              41900,
+              31800
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        }
+      },
+      "unchanged_centers": [
+        {
+          "land": 600,
+          "opening": 500,
+          "anti": 880,
+          "nearest_pin_or_probe_mask_to_land": 100.0,
+          "foreign_stroke_pairs": 0,
+          "foreign_stroke_vias": 0,
+          "plane_web_pair_layers": 0,
+          "hole_land_to_other_window_violations": 0,
+          "mask_dam_violations": 0,
+          "conflicts_with_stock": false
+        },
+        {
+          "land": 698,
+          "opening": 500,
+          "anti": 978,
+          "nearest_pin_or_probe_mask_to_land": 51.0,
+          "foreign_stroke_pairs": 213,
+          "foreign_stroke_vias": 73,
+          "plane_web_pair_layers": 107,
+          "hole_land_to_other_window_violations": 70,
+          "mask_dam_violations": 0,
+          "conflicts_with_stock": true
+        },
+        {
+          "land": 710,
+          "opening": 610,
+          "anti": 990,
+          "nearest_pin_or_probe_mask_to_land": 45.0,
+          "foreign_stroke_pairs": 213,
+          "foreign_stroke_vias": 73,
+          "plane_web_pair_layers": 107,
+          "hole_land_to_other_window_violations": 70,
+          "mask_dam_violations": 16,
+          "conflicts_with_stock": true
+        }
+      ]
+    },
+    "board6": {
+      "identity": {
+        "revision": "8592ae792558b1dfe1e17de3eca574a38d7940f8ef152af1b15452be877d2833",
+        "source": "e5b6335613b6d9b8dcc76e82add93a97ad94e21842bdd488bf72f919d0d2495e",
+        "receipt": "c1437e58feb00cc64f52715a0ed6f4e2726bec58124269448e72dfaba4d48f8f",
+        "pre_dft_key": "6122272403391d4d7848e607653c8e3b51d34f67a27758435aa670ec9edcce06",
+        "card": "29270675675d838bfaf4c16d409612f28acca2b898865078b385c58c64748be9",
+        "design": "d1b461ea1b2f45006bb88f6c7789e54679be957b90340f98a2b5e5775cffd477",
+        "holds": [
+          "upstream"
+        ],
+        "loop": "extra_clearance",
+        "probe_tail_um": 6000,
+        "mask_count": {
+          "1": 412,
+          "8": 163
+        },
+        "copper_count": {
+          "1": 1113,
+          "2": 280,
+          "3": 200,
+          "4": 195,
+          "5": 197,
+          "6": 189,
+          "7": 285,
+          "8": 201
+        }
+      },
+      "board": "67337d13686b1691d78401c981524d4d045df0c7cf161fb219d7a71089823ffa",
+      "drill_reserve_um": 438,
+      "holes": 162,
+      "probe_count": 5,
+      "connected": 38,
+      "nets": 38,
+      "length_um": 1396388,
+      "expanded": 63294,
+      "metrics_um": {
+        "tool_plus": {
+          "pairs": 13041,
+          "min_center": 980.114789195633,
+          "pair": [
+            [
+              "V33",
+              43100,
+              34900
+            ],
+            [
+              "V33",
+              42125,
+              35000
+            ]
+          ],
+          "isotropic_margin": 113.69343295832346,
+          "isotropic_fail": 0,
+          "box_margin": 125.0,
+          "box_pair": [
+            [
+              "GND",
+              35970,
+              49590
+            ],
+            [
+              "VIN",
+              35470,
+              50440
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "same_tool_plus": {
+          "pairs": 1817,
+          "min_center": 980.114789195633,
+          "pair": [
+            [
+              "V33",
+              43100,
+              34900
+            ],
+            [
+              "V33",
+              42125,
+              35000
+            ]
+          ],
+          "isotropic_margin": 113.69343295832346,
+          "isotropic_fail": 0,
+          "box_margin": 135.23252670426268,
+          "box_pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "V33",
+              40300,
+              31800
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "same_76": {
+          "pairs": 1817,
+          "min_center": 980.114789195633,
+          "pair": [
+            [
+              "V33",
+              43100,
+              34900
+            ],
+            [
+              "V33",
+              42125,
+              35000
+            ]
+          ],
+          "isotropic_margin": 212.69343295832346,
+          "isotropic_fail": 0,
+          "box_margin": 234.23252670426268,
+          "box_pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "V33",
+              40300,
+              31800
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "same_100": {
+          "pairs": 1817,
+          "min_center": 980.114789195633,
+          "pair": [
+            [
+              "V33",
+              43100,
+              34900
+            ],
+            [
+              "V33",
+              42125,
+              35000
+            ]
+          ],
+          "isotropic_margin": 188.69343295832346,
+          "isotropic_fail": 0,
+          "box_margin": 210.23252670426268,
+          "box_pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "V33",
+              40300,
+              31800
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "different_tool_plus": {
+          "pairs": 11224,
+          "min_center": 986.154146165801,
+          "pair": [
+            [
+              "GND",
+              35970,
+              49590
+            ],
+            [
+              "VIN",
+              35470,
+              50440
+            ]
+          ],
+          "isotropic_margin": 119.73278992849146,
+          "isotropic_fail": 0,
+          "box_margin": 125.0,
+          "box_pair": [
+            [
+              "GND",
+              35970,
+              49590
+            ],
+            [
+              "VIN",
+              35470,
+              50440
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "different_76": {
+          "pairs": 11224,
+          "min_center": 986.154146165801,
+          "pair": [
+            [
+              "GND",
+              35970,
+              49590
+            ],
+            [
+              "VIN",
+              35470,
+              50440
+            ]
+          ],
+          "isotropic_margin": 18.732789928491457,
+          "isotropic_fail": 0,
+          "box_margin": 24.0,
+          "box_pair": [
+            [
+              "GND",
+              35970,
+              49590
+            ],
+            [
+              "VIN",
+              35470,
+              50440
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "different_100": {
+          "pairs": 11224,
+          "min_center": 986.154146165801,
+          "pair": [
+            [
+              "GND",
+              35970,
+              49590
+            ],
+            [
+              "VIN",
+              35470,
+              50440
+            ]
+          ],
+          "isotropic_margin": -5.2672100715085435,
+          "isotropic_fail": 1,
+          "box_margin": 0.0,
+          "box_pair": [
+            [
+              "GND",
+              35970,
+              49590
+            ],
+            [
+              "VIN",
+              35470,
+              50440
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 1
+        }
+      },
+      "unchanged_centers": [
+        {
+          "land": 600,
+          "opening": 500,
+          "anti": 880,
+          "nearest_pin_or_probe_mask_to_land": 100.0,
+          "foreign_stroke_pairs": 0,
+          "foreign_stroke_vias": 0,
+          "plane_web_pair_layers": 0,
+          "hole_land_to_other_window_violations": 0,
+          "mask_dam_violations": 0,
+          "conflicts_with_stock": false
+        },
+        {
+          "land": 698,
+          "opening": 500,
+          "anti": 978,
+          "nearest_pin_or_probe_mask_to_land": 51.0,
+          "foreign_stroke_pairs": 214,
+          "foreign_stroke_vias": 73,
+          "plane_web_pair_layers": 107,
+          "hole_land_to_other_window_violations": 70,
+          "mask_dam_violations": 0,
+          "conflicts_with_stock": true
+        },
+        {
+          "land": 710,
+          "opening": 610,
+          "anti": 990,
+          "nearest_pin_or_probe_mask_to_land": 45.0,
+          "foreign_stroke_pairs": 214,
+          "foreign_stroke_vias": 73,
+          "plane_web_pair_layers": 107,
+          "hole_land_to_other_window_violations": 70,
+          "mask_dam_violations": 16,
+          "conflicts_with_stock": true
+        }
+      ],
+      "archived_M09": {
+        "status": "UNKNOWN",
+        "unresolved": [
+          "UNVERIFIED_INNER_COPPER_REQUIREMENT",
+          "UNVERIFIED_PLATING_AND_POSITION",
+          "UNVERIFIED_MASK_REGISTRATION"
+        ],
+        "failures": [],
+        "reproduced_fields": [
+          "exposed_hole_um",
+          "finished_spacing_different_um",
+          "finished_spacing_same_um",
+          "finished_um",
+          "retained_bore_ring_um",
+          "retained_tool_ring_um",
+          "supplier_drill_pair_um"
+        ],
+        "file_sha256": "a39a65a60f85d71c96a99f1fc7dc4f0369db2bead1122f1a845e10edcbe39a62"
+      }
+    },
+    "board7": {
+      "identity": {
+        "revision": "8e4de00d9d0da1ef29334fe04d8dd126af3a0ecbda3fa53d8349c9ef62e5f5e0",
+        "source": "382e93cfd6fe0ca9173ea3c7120a43f3f8b51bba38d9e409da54e0fa39365e8e",
+        "receipt": "ba324284180236b9f556015740ec5e3d1e10e6c7fa862132d79ad05e44cefe78",
+        "pre_dft_key": "d150c93bab186b67c87350575854a3b8cdd173525a3656c882939b0a81c86401",
+        "card": "ceef7eef6ecf946a02b9d34849a66c51dc1ed4209aa1efac3d3440126524c527",
+        "design": "f93ea6bd84f9f61064e46c9661282d86bd9cc2036cb6f55f02642c1643ab8143",
+        "holds": [
+          "upstream"
+        ],
+        "loop": "upper_clearance",
+        "probe_tail_um": 6000,
+        "mask_count": {
+          "1": 412,
+          "8": 163
+        },
+        "copper_count": {
+          "1": 1113,
+          "2": 280,
+          "3": 200,
+          "4": 195,
+          "5": 197,
+          "6": 189,
+          "7": 285,
+          "8": 201
+        }
+      },
+      "board": "a3a002ba4bda086b7e810c176307c447b82e63da73a7fe5c634946b6b679aafe",
+      "drill_reserve_um": 462,
+      "holes": 162,
+      "probe_count": 5,
+      "connected": 38,
+      "nets": 38,
+      "length_um": 1396530,
+      "expanded": 63937,
+      "metrics_um": {
+        "tool_plus": {
+          "pairs": 13041,
+          "min_center": 995.3014618697191,
+          "pair": [
+            [
+              "V33",
+              43100,
+              34800
+            ],
+            [
+              "V33",
+              42125,
+              35000
+            ]
+          ],
+          "isotropic_margin": 128.8801056324096,
+          "isotropic_fail": 0,
+          "box_margin": 135.23252670426268,
+          "box_pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "V33",
+              40300,
+              31800
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "same_tool_plus": {
+          "pairs": 1817,
+          "min_center": 995.3014618697191,
+          "pair": [
+            [
+              "V33",
+              43100,
+              34800
+            ],
+            [
+              "V33",
+              42125,
+              35000
+            ]
+          ],
+          "isotropic_margin": 128.8801056324096,
+          "isotropic_fail": 0,
+          "box_margin": 135.23252670426268,
+          "box_pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "V33",
+              40300,
+              31800
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "same_76": {
+          "pairs": 1817,
+          "min_center": 995.3014618697191,
+          "pair": [
+            [
+              "V33",
+              43100,
+              34800
+            ],
+            [
+              "V33",
+              42125,
+              35000
+            ]
+          ],
+          "isotropic_margin": 227.8801056324096,
+          "isotropic_fail": 0,
+          "box_margin": 234.23252670426268,
+          "box_pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "V33",
+              40300,
+              31800
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "same_100": {
+          "pairs": 1817,
+          "min_center": 995.3014618697191,
+          "pair": [
+            [
+              "V33",
+              43100,
+              34800
+            ],
+            [
+              "V33",
+              42125,
+              35000
+            ]
+          ],
+          "isotropic_margin": 203.8801056324096,
+          "isotropic_fail": 0,
+          "box_margin": 210.23252670426268,
+          "box_pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "V33",
+              40300,
+              31800
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "different_tool_plus": {
+          "pairs": 11224,
+          "min_center": 1000.0,
+          "pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "BOOT0",
+              41900,
+              31800
+            ]
+          ],
+          "isotropic_margin": 133.5786437626905,
+          "isotropic_fail": 0,
+          "box_margin": 135.23252670426268,
+          "box_pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "BOOT0",
+              41900,
+              31800
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "different_76": {
+          "pairs": 11224,
+          "min_center": 1000.0,
+          "pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "BOOT0",
+              41900,
+              31800
+            ]
+          ],
+          "isotropic_margin": 32.57864376269049,
+          "isotropic_fail": 0,
+          "box_margin": 34.23252670426268,
+          "box_pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "BOOT0",
+              41900,
+              31800
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        },
+        "different_100": {
+          "pairs": 11224,
+          "min_center": 1000.0,
+          "pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "BOOT0",
+              41900,
+              31800
+            ]
+          ],
+          "isotropic_margin": 8.57864376269049,
+          "isotropic_fail": 0,
+          "box_margin": 10.232526704262682,
+          "box_pair": [
+            [
+              "V33",
+              41100,
+              32400
+            ],
+            [
+              "BOOT0",
+              41900,
+              31800
+            ]
+          ],
+          "box_fail": 0,
+          "box_zero": 0
+        }
+      },
+      "unchanged_centers": [
+        {
+          "land": 600,
+          "opening": 500,
+          "anti": 880,
+          "nearest_pin_or_probe_mask_to_land": 100.0,
+          "foreign_stroke_pairs": 0,
+          "foreign_stroke_vias": 0,
+          "plane_web_pair_layers": 0,
+          "hole_land_to_other_window_violations": 0,
+          "mask_dam_violations": 0,
+          "conflicts_with_stock": false
+        },
+        {
+          "land": 698,
+          "opening": 500,
+          "anti": 978,
+          "nearest_pin_or_probe_mask_to_land": 51.0,
+          "foreign_stroke_pairs": 213,
+          "foreign_stroke_vias": 73,
+          "plane_web_pair_layers": 107,
+          "hole_land_to_other_window_violations": 70,
+          "mask_dam_violations": 0,
+          "conflicts_with_stock": true
+        },
+        {
+          "land": 710,
+          "opening": 610,
+          "anti": 990,
+          "nearest_pin_or_probe_mask_to_land": 45.0,
+          "foreign_stroke_pairs": 213,
+          "foreign_stroke_vias": 73,
+          "plane_web_pair_layers": 107,
+          "hole_land_to_other_window_violations": 70,
+          "mask_dam_violations": 16,
+          "conflicts_with_stock": true
+        }
+      ],
+      "archived_M09": {
+        "status": "UNKNOWN",
+        "unresolved": [
+          "UNVERIFIED_INNER_COPPER_REQUIREMENT",
+          "UNVERIFIED_PLATING_AND_POSITION",
+          "UNVERIFIED_MASK_REGISTRATION"
+        ],
+        "failures": [],
+        "reproduced_fields": [
+          "exposed_hole_um",
+          "finished_spacing_different_um",
+          "finished_spacing_same_um",
+          "finished_um",
+          "retained_bore_ring_um",
+          "retained_tool_ring_um",
+          "supplier_drill_pair_um",
+          "upper_bore_finished_spacing_different_um",
+          "upper_bore_finished_spacing_same_um"
+        ],
+        "file_sha256": "45bfb3427319ce72eb1152f126e16919c0cc3e6834808b851013b9ef36a6709e"
+      }
+    }
+  }
+}

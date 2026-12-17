@@ -3,6 +3,7 @@
 //! physical exit can serve just one ball. No per-pin path is prescribed.
 use super::*;
 use std::collections::VecDeque;
+pub(super) mod perimeter;
 
 #[derive(Clone)]
 struct Edge {

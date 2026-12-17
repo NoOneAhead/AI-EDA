@@ -398,7 +398,8 @@ def copper_input(d, files, root=".", *, leads=None, fixed=None, mounts=None):
     for row in spec["drill_table"]:
         pt = tuple(row["hole"]["at"])
         check(row.get("component_terminal") == leads.get(pt,fixed.get(pt)), "E_LEAD_OWNER", pt)
-    expected = Counter(flash(pt, h["tool"]) for pt, (h, _) in holes.items())
+    basis = rb.drill_basis(b, spec, fixed)
+    expected = Counter(flash(pt, h[basis]) for pt, (h, _) in holes.items())
     check(Counter(rb.signals(files, drill)) == expected, "E_DRILL_CAM")
     return positive, holes, pins, edge
 

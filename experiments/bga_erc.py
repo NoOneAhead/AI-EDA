@@ -53,6 +53,12 @@ def _first_barrels(graph, pin, barrels):
 
 def _escapes(d, src, graphs, policy):
     board = d["board"]
+    perimeter = (src.get("drill_design") or {}).get("via_field") == "perimeter"
+    if perimeter:
+        require(policy and policy.get("via_field") == "perimeter"
+                and policy["pth_file_diameter"] == board["rules"].get("pth_file_diameter") == "finished"
+                and "plane_fanout" not in board["rules"] and policy["max_shared_balls"] == 1,
+                "missing perimeter policy or unauthorized sharing")
     barrels = {}
     for route in d["routes"]:
         for via in route["vias"]:
@@ -66,6 +72,8 @@ def _escapes(d, src, graphs, policy):
                         and not any(via.get(k) for k in ("vip", "filled", "capped", "backdrill", "nfp")),
                         "incompatible BGA through barrel")
             barrels[at] = route["net"]
+    if perimeter:
+        return _perimeter(d, src["solution"]["pins"], graphs, policy, barrels)
     groups = {}
     for p in src["solution"]["pins"]:
         if not p["array"] or p["net"] not in board["planes"].values():
@@ -110,6 +118,33 @@ def _escapes(d, src, graphs, policy):
     return dict(policy=policy, barrels=len(barrels), first_plane_barrels=len(groups), shared=shared,
                 scope="Nominal ball escape and declared load sums only. Actual barrel current, "
                       "process capability and load sharing are UNKNOWN.", qualified=False)
+
+
+def _perimeter(d, pins, graphs, policy, barrels):
+    """Each active ball has exactly one independent first via. Downstream branches are allowed."""
+    board, ref = d["board"], policy["device"]
+    part, = [p for p in board["parts"] if p["id"] == ref]
+    pkg = part["package"]
+    size = pkg["body"][::-1] if part["rot"] in (90,270) else pkg["body"]
+    half = [v//2 + pkg["court"] + pkg["tolerance"] for v in size]
+    active = [p for p in pins if p["array"] and p["net"]]
+    expected = {ref+"."+k: net for k,net in part["bind"].items() if net}
+    require(not pkg.get("body_offset") and len(active) == len(expected) > 0
+            and {p["id"]:p["net"] for p in active} == expected, "perimeter ball set")
+    assigned, offsets = {}, []
+    for p in active:
+        ends = _first_barrels(graphs[p["net"]], p["id"], barrels)
+        require(len(ends) == 1, "ambiguous first via " + p["id"])
+        at, = ends
+        require(barrels[at] == p["net"] and at not in assigned, "shared or foreign first via " + p["id"])
+        assigned[at] = p["id"]
+        offsets.append(max(abs(a-b)-r for a,b,r in zip(at, part["at"], half, strict=True)))
+    require(min(offsets) >= 0, "first via centre inside component courtyard")
+    return dict(policy=policy, barrels=len(barrels), shared=[],
+                first_plane_barrels=sum(barrels[at] in board["planes"].values() for at in assigned),
+                first_by_pin={pin:list(at) for at,pin in sorted(assigned.items())},
+                min_first_center_outside_um=min(offsets), qualified=False,
+                scope="Routed centre lines to individual perimeter barrels. No plating or current guarantee.")
 
 
 def copper(d, src, origin):
@@ -395,9 +430,20 @@ def controls(d, src, index, proof, origin, review, book, m14=None):
         changed = deepcopy(src)
         changed["spi_geometry"]["reports"][0]["projection_interruptions"].append({})
         bad["forged_cut"] = rejects(lambda: spi(changed))
+        policy = origin["escape_policy"]
+        perimeter = policy.get("via_field") == "perimeter"
+        if perimeter:
+            unsigned = {key:value for key,value in origin.items() if key != "escape_policy"}
+            bad["unsigned_perimeter"] = rejects(lambda: copper(d, src, unsigned))
+            rules = dict(d["board"]["rules"], plane_fanout=[next(iter(d["board"]["planes"].values()))])
+            changed = dict(d, board=dict(d["board"], rules=rules))
+            bad["sharing_override"] = rejects(lambda: copper(changed, src, origin))
+            trial = deepcopy(src)
+            next(p for p in trial["solution"]["pins"] if p["array"] and p["net"])["array"] = False
+            bad["lost_active_ball"] = rejects(lambda: copper(d, trial, origin))
         for tag in ("duplicate_barrel", "filled_barrel"):
             routes = deepcopy(d["routes"])
-            vias = next(r["vias"] for r in routes if r["net"] == origin["escape_policy"]["rail"])
+            vias = next(r["vias"] for r in routes if r["vias"] and (perimeter or r["net"] == policy["rail"]))
             if tag == "duplicate_barrel":
                 vias.append(vias[0])
             else:
