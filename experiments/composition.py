@@ -82,21 +82,42 @@ def with_bus(base):
     return bus
 
 
-def rank_selects(detail):
+def rank_selects(detail, host=None):
     """Score only chip-select bindings. Never export placements into the request."""
     from itertools import combinations, permutations
     from math import dist
 
-    d = detail["design"]
-    assert detail["open"] and not detail["written"]
-    instances = d["source"]["composition"]["instances"]
-    (host,) = [v["bind"] for v in instances if v["module"] == "spi_host"]
+    assert not detail["written"]
+    if "diagnostic" in detail:
+        # Only the original declarations and the selected pads inform the retry.
+        view = detail["diagnostic"]
+        assert (
+            view["view"] == "ports"
+            and host
+            and (detail.get("open") or detail["project_status"] == "blocked")
+        )
+        roles = view["roles"]
+        xy, nets = {}, {}
+        assert set(view["pads_um_layer"]) >= set(host["CS"])
+        for net, pads in view["pads_um_layer"].items():
+            for pin, (point, layer) in pads.items():
+                assert pin not in xy and len(point) == 2 and layer > 0
+                xy[pin], nets[pin] = point, net
+    else:
+        d = detail["design"]
+        assert detail["open"]
+        instances = d["source"]["composition"]["instances"]
+        (declared,) = [v["bind"] for v in instances if v["module"] == "spi_host"]
+        assert host is None or host == declared
+        host = declared
+        roles = d["port"]["roles"]
+        lib = read("library/hdi/index.json")["entries"] | read("library/hdi/parts23.json")
+        xy, nets, _ = compose_review_050.poses(d["solution"]["board"], lib, len(host["CS"]))
     n = len(host["CS"])
     assert 1 < n <= 6 and n == len(set(host["CS"]))
-    lib = read("library/hdi/index.json")["entries"] | read("library/hdi/parts23.json")
-    xy, nets, _ = compose_review_050.poses(d["solution"]["board"], lib, n)
-    pins = [d["port"]["roles"][f"CS{i + 1}"]["terminal"] for i in range(n)]
-    assert [nets[p] for p in pins] == host["CS"]
+    selected = [roles[f"CS{i + 1}"] for i in range(n)]
+    pins = [r["terminal"] for r in selected]
+    assert [nets[p] for p in pins] == host["CS"] == [r["net"] for r in selected]
 
     def length(pin, net):
         pads = [xy[pin]] + [xy[p] for p, v in nets.items() if v == net and p not in pins]
@@ -108,6 +129,21 @@ def rank_selects(detail):
         (sum(length(p, v) for p, v in zip(pins, order, strict=True)), order)
         for order in permutations(host["CS"])
     )
+
+
+def host_ports(q):
+    (host,) = [v["bind"] for v in q["brief"]["instances"] if v["module"] == "spi_host"]
+    return host
+
+
+def select_retry(q, failed):
+    if "design" in failed:
+        assert failed["design"]["source"]["composition"]["instances"] == q["brief"]["instances"]
+    original = host_ports(q)["CS"]
+    ranks = rank_selects(failed, host_ports(q))
+    attempt = deepcopy(q)
+    host_ports(attempt)["CS"] = next(list(order) for _, order in ranks if list(order) != original)
+    return attempt, ranks
 
 
 def trials(root, with_can):
@@ -123,25 +159,16 @@ def trials(root, with_can):
     yield "combined", combined
     failure = root / "combined/attempts.json"
     if failure.exists() and read(failure).get("open"):
-        failed = read(failure)
-        assert (
-            failed["design"]["source"]["composition"]["instances"] == combined["brief"]["instances"]
-        )
-        ranks = rank_selects(failed)
-        attempt = deepcopy(combined)
-        (host,) = [v["bind"] for v in attempt["brief"]["instances"] if v["module"] == "spi_host"]
-        original = host["CS"]
-        alternative = next(list(order) for _, order in ranks if list(order) != original)
+        attempt, ranks = select_retry(combined, read(failure))
         save(
             root / "assigned/selection.json",
             dict(
                 source=sha(failure),
-                original=original,
+                original=host_ports(combined)["CS"],
                 ranked=ranks,
                 metric="Sum of three-terminal Euclidean minimum tree lengths (um) on failed placement. First alternative only. Not a routing proof.",
             ),
         )
-        host["CS"] = alternative
         yield "assigned", attempt
 
 
@@ -612,8 +639,8 @@ def cold_run(exe, q, folder, bpe, revision):
     return dict(detail=stats, cold=report)
 
 
-def thermal_sensitivity(exe, folder, bpe):
-    """Re-solve each corner with all auxiliary heat on its positive supply contact."""
+def thermal_sensitivity(exe, folder, bpe, *, concentrate=1.0, hottest=False):
+    """Move a fraction of each auxiliary load's heat to its positive contact."""
     from math import isclose
 
     d = read(folder / "design.json")
@@ -621,8 +648,13 @@ def thermal_sensitivity(exe, folder, bpe):
     review = read(folder / "review.json")
     key = receipt["revision"]
     assert sha(folder / "design.json") == receipt["entries"]["design.json"]
+    assert sha(folder / "review.json") == receipt["entries"]["review.json"]
     rows = []
-    for case, solved in zip(d["mixed_cases"]["cases"], review["power"]["cases"], strict=True):
+    assert 0 <= concentrate <= 1
+    pairs = list(zip(d["mixed_cases"]["cases"], review["power"]["cases"], strict=True))
+    if hottest:
+        pairs = [max(pairs, key=lambda row: row[1]["rise_k"])]
+    for case, solved in pairs:
         cond = deepcopy(case["conditions"])
         heat = cond["watts"]
         total = sum(heat.values())
@@ -631,10 +663,24 @@ def thermal_sensitivity(exe, folder, bpe):
             name = pad.split(".")[0]
             leads = [p for p in heat if p.startswith(name + ".")]
             assert len(leads) >= 2 and pad in leads
-            heat[pad] = sum(heat.pop(p) for p in leads)
+            watts = sum(heat[p] for p in leads)
+            if concentrate == 1:
+                for p in leads:
+                    del heat[p]
+                heat[pad] = watts
+            else:
+                for p in leads:
+                    heat[p] *= 1 - concentrate
+                heat[pad] += concentrate * watts
+            assert isclose(watts, sum(heat.get(p, 0) for p in leads))
         assert isclose(total, sum(heat.values()))
+        label = (
+            "Concentrated supply-pad stress"
+            if not hottest and concentrate == 1
+            else f"Supply-pad heat concentration fraction {concentrate}"
+        )
         cond["basis"] = (
-            "Concentrated supply-pad stress. Unchanged loads and total module dissipation. No hardware observation."
+            f"{label}. Unchanged loads and total module dissipation. No hardware observation."
         )
         query = dict(op="rail_audit", board=d["board"], routes=d["routes"], conditions=cond)
         t = perf_counter()
@@ -645,6 +691,7 @@ def thermal_sensitivity(exe, folder, bpe):
             dict(
                 channel=case["channel"],
                 corner=case["corner"],
+                concentrate=concentrate,
                 distributed_k=solved["rise_k"],
                 stress_k=x["max_rise_k"],
                 status=x["status"],
@@ -665,6 +712,36 @@ def thermal_sensitivity(exe, folder, bpe):
     )
 
 
+def thermal_bracket(exe, folder, bpe):
+    """Bracket one change of status. No assumption of global monotonicity."""
+    lo, hi = 0.0, 1.0
+    report = thermal_sensitivity(exe, folder, bpe, concentrate=lo, hottest=True)
+    rows = report["cases"]
+    first = rows[0]
+    assert first["ok"] and abs(first["distributed_k"] - first["stress_k"]) < 1e-6
+    for i in range(7):
+        weight = hi if i == 0 else (lo + hi) / 2
+        result = thermal_sensitivity(exe, folder, bpe, concentrate=weight, hottest=True)
+        assert result["revision"] == report["revision"] and result["engine"] == report["engine"]
+        (row,) = result["cases"]
+        assert (row["channel"], row["corner"], row["watts"]) == (
+            first["channel"],
+            first["corner"],
+            first["watts"],
+        )
+        rows.append(row)
+        exceeded = row["stress_k"] > row["limit_k"]
+        assert exceeded == (not row["ok"])
+        if i == 0:
+            assert exceeded, "endpoint does not bracket an over-limit case"
+        if exceeded:
+            hi = weight
+        else:
+            lo = weight
+    report["bracket"] = [lo, hi]
+    return report
+
+
 def compare_before(exe, q, package, bpe):
     wire = []
     start = perf_counter()
@@ -682,6 +759,118 @@ def compare_before(exe, q, package, bpe):
         assert not package.exists() and not reply.get("ok")
         result["reason"] = reply.get("error") or reply["failure"]
     return result
+
+
+def diagnosis_session(exe, root, combined, hot):
+    """Use the old detail fallback or the same-session diagnostic, then retry once."""
+    with subprocess.Popen([exe, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
+        try:
+            c = branch_048.Client(proc)
+            blocked = c.call(combined)
+            save(root / "blocked.json", blocked)
+            assert blocked["open"] and not blocked["ok"] and not blocked["artifacts"]
+            step = deepcopy(blocked["next"])
+            short = step.get("op") == "project_read"
+            if short:
+                assert step["diagnostic"] == {"view": "ports"}
+                step["diagnostic"]["nets"] = host_ports(combined)["CS"]
+                info = c.call(step)
+                assert info["diagnostic"]["diagnostic_sha256"] == step["diagnostic_sha256"]
+                assert set(info["diagnostic"]["pads_um_layer"]) == set(step["diagnostic"]["nets"])
+                assert info["project_status"] == "blocked" and not info["artifacts"]
+                save(root / "read.json", step)
+            else:
+                assert step["retry_patch"] == {"detail": True}
+                info = c.call(dict(combined, detail=True))
+            save(root / "details.json", info)
+            attempt, ranks = select_retry(combined, info)
+            save(root / "selection.json", dict(source=sha(root / "details.json"), ranked=ranks))
+            save(root / "assigned/input.json", attempt)
+            result = c.call(attempt)
+            save(root / "retry.json", result)
+            assert result["ok"] and result["status"] == "review_only"
+            assert result["independent_review"] == "UNKNOWN" and not result["written"]
+            metrics = dict(frozen=fingerprint(exe), retry=c.rows.copy())
+            save(root / "metrics.json", metrics)
+            if short:
+                # Success expires the failure. A later refusal must keep this success readable.
+                c.call(step, True)
+                receipt = result["next"]
+                before = c.call(receipt)
+                assert before["sha256"] == result["receipt_sha256"]
+                thermal = c.call(hot)
+                assert not thermal["ok"] and thermal["failure"] == "power_or_thermal"
+                save(root / "limited.json", thermal)
+                request = thermal["next"]
+                power = c.call(request)
+                save(root / "power.json", power)
+                assert power["diagnostic"]["view"] == "power"
+                assert request["diagnostic_sha256"] == power["diagnostic"]["diagnostic_sha256"]
+                assert not power["artifacts"] and not power["production"]
+                for invalid in [
+                    step,
+                    dict(request, file="receipt.json"),
+                    dict(request, revision=result["revision"]),
+                    dict(request, diagnostic={"view": "ports", "nets": ["absent"]}),
+                    dict(request, diagnostic={"view": "ports", "nets": ["VCC", "VCC"]}),
+                    dict(request, diagnostic={"view": "routes"}),
+                    dict(receipt, diagnostic_sha256=request["diagnostic_sha256"]),
+                ]:
+                    c.call(invalid, True)
+                again = c.call(request)
+                assert again["diagnostic"] == power["diagnostic"]
+                after = c.call(receipt)
+                assert (
+                    before["content"] == after["content"]
+                    and after["revision"] == result["revision"]
+                )
+                metrics.update(checks=c.rows[3:], retained=result["receipt_sha256"])
+                save(root / "metrics.json", metrics)
+            return attempt, ranks, result
+        finally:
+            proc.stdin.close()
+
+
+def check_views(combined, compact, detail):
+    """Independently reconstruct pad positions from the original component library."""
+    view = compact["diagnostic"]
+    d = detail["design"]
+    assert detail["open"] and view["board"] == detail["review"]["board"]
+    assert view["unit"] == d["port"]["unit"]
+    lib = read("library/hdi/index.json")["entries"] | read("library/hdi/parts23.json")
+    cs = host_ports(combined)["CS"]
+    board = d["solution"]["board"]
+    xy, nets, _ = compose_review_050.poses(board, lib, len(cs))
+    assert all(not part.get("bottom") for part in board["parts"])
+    assert view["pads_um_layer"] == {
+        net: {pin: [list(xy[pin]), 1] for pin, v in nets.items() if v == net} for net in cs
+    }
+    assert view["roles"] == {k: p for k, p in d["port"]["roles"].items() if p["net"] in cs}
+    assert "design" not in compact and "review" not in compact and "attempts" not in compact
+    assert select_retry(combined, compact) == select_retry(combined, detail)
+
+
+def check_hot(compact, detail):
+    power = compact["diagnostic"]
+    assert power["board"] == detail["review"]["board"]
+    rows = power["cases"]
+    assert len(rows) == 4 and sum(not row["ok"] for row in rows) == 2
+    for row, source, calculated in zip(
+        rows,
+        detail["design"]["mixed_cases"]["cases"],
+        detail["review"]["power"]["cases"],
+        strict=True,
+    ):
+        assert row == dict(
+            index=calculated["index"],
+            channel=source["channel"],
+            ambient_c=source["conditions"]["ambient_c"],
+            limit_k=source["conditions"]["max_rise_c"],
+            rise_k=calculated["rise_k"],
+            hotspot=calculated["solved"]["hotspot"],
+            status=calculated["status"],
+            ok=calculated["combined"]["ok"],
+        )
 
 
 def experiment(exe, root, before, pool, with_can=False):
@@ -718,8 +907,16 @@ def experiment(exe, root, before, pool, with_can=False):
         assert reply["independent_review"] == "UNKNOWN"
         assert not any(reply[k] for k in ("measured", "qualified", "production"))
         if not reply["ok"]:
-            detail, entry["detail"] = measure(exe, dict(q, detail=True), None, bpe)
+            patch = reply.get("next", {}).get("retry_patch", {"detail": True})
+            if (
+                "diagnostic" in patch
+                and patch["diagnostic"]["view"] == "ports"
+                and reply.get("open")
+            ):
+                patch = dict(diagnostic=dict(view="ports", nets=host_ports(q)["CS"]))
+            detail, entry["detail"] = measure(exe, dict(q, **patch), None, bpe)
             assert not detail["ok"] and not package.exists()
+            assert detail.get("open") == reply.get("open")
             save(folder / "attempts.json", detail)
             entry.update(open=reply.get("open"), failure=reply["failure"])
             save(root / "summary.json", result)
@@ -795,6 +992,71 @@ def experiment(exe, root, before, pool, with_can=False):
         raise SystemExit("Incomplete designs retained in summary.json")
 
 
+def diagnostics(exe, root, before, pool):
+    """Targeted replay. Generate the retry before consulting archived evidence."""
+    root.mkdir(parents=True, exist_ok=False)
+    bpe = hardware_037.tokenizer()
+    frozen = fingerprint(exe)
+    result = dict(frozen=frozen, tokenizer=bpe.name if bpe else None, public_grade=None)
+    save(root / "freeze.json", result)
+    cases = dict(requests(True))
+    combined = with_bus(cases["quad"])
+    hot = deepcopy(cases["can"])
+    hot["common"]["max_temperature_rise_c"] = 20
+    save(root / "input.json", combined)
+    save(root / "limit.json", hot)
+    if before:
+        old = pool.submit(diagnosis_session, before, root / "previous", combined, hot)
+    session = pool.submit(diagnosis_session, exe, root, combined, hot)
+    inline = dict(combined, diagnostic=dict(view="ports", nets=host_ports(combined)["CS"]))
+    failed, result["inline"] = measure(exe, inline, root / "refused", bpe)
+    save(root / "inline.json", failed)
+    assert failed["open"] and not failed["ok"] and not (root / "refused").exists()
+    assert not failed["artifacts"] and failed["independent_review"] == "UNKNOWN"
+    attempt, ranks = select_retry(combined, failed)
+    folder = root / "assigned"
+    package = folder / "package"
+    response, result["daily"] = measure(exe, attempt, package, bpe)
+    save(folder / "answer.json", response)
+    assert response["ok"] and response["written"]
+    assert response["receipt_sha256"] == sha(package / "receipt.json")
+    retry, scored, stored = session.result()
+    assert stored["receipt_sha256"] == response["receipt_sha256"]
+    assert retry == attempt and ranks == scored
+    assert read(root / "details.json")["diagnostic"] == failed["diagnostic"]
+    assert fingerprint(exe) == frozen
+    print("same retry via MCP and CLI", response["revision"], flush=True)
+    transaction = pool.submit(tx_transaction, exe, attempt, folder, bpe)
+    cold = pool.submit(cold_run, exe, attempt, folder, bpe, response["revision"])
+    if before:
+        previous, ordering, prior = old.result()
+        assert (previous, ordering) == (attempt, ranks)
+        assert prior["receipt_sha256"] == stored["receipt_sha256"]
+        result["baseline"] = sha(before)
+    # Full independent controls are only used after both decisions.
+    refs = Path("output/composition-process")
+    check_views(combined, read(root / "details.json"), read(refs / "combined/attempts.json"))
+    check_hot(read(root / "power.json"), read(refs / "limit20/detail.json"))
+    result["audit"] = audit(package, folder / "independent.json")
+    assert all(v["status"] == "PASS" for v in result["audit"]["checks"].values())
+    assert response["revision"] == result["audit"]["revision"]
+    assert response["receipt_sha256"] == sha(refs / "assigned/package/receipt.json")
+    save(root / "summary.json", result)
+    result.update(cold.result())
+    transaction.result()
+    edit_receipt = folder / "edit/cold/receipt.json"
+    assert sha(edit_receipt) == sha(refs / "assigned/edit/cold/receipt.json")
+    result["edited_receipt_sha256"] = sha(edit_receipt)
+    limits = combined["common"]["budget"]
+    for key in ("inline", "daily", "detail"):
+        assert result[key]["seconds"] < limits["time_s"]
+        if "peak_rss_sampled" in result[key]:
+            assert result[key]["peak_rss_sampled"] < limits["rss_mib"] * 2**20
+    result["frozen_after"] = fingerprint(exe)
+    assert result["frozen_after"] == frozen
+    save(root / "summary.json", result)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--exe", type=Path)
@@ -807,6 +1069,11 @@ def main():
         action="store_true",
         help="exercise CAN with two and four inputs and retry one binding if a net remains open",
     )
+    parser.add_argument(
+        "--diagnostics",
+        action="store_true",
+        help="compare failure projections and retry the four-channel interface",
+    )
     args = parser.parse_args()
     if not __debug__:
         parser.error("requires enabled assertions")
@@ -817,7 +1084,10 @@ def main():
     elif args.exe and args.out:
         # Only post-checks for disjoint output directories may overlap.
         with ThreadPoolExecutor(max_workers=3) as pool:
-            experiment(args.exe.resolve(), args.out, args.before, pool, args.with_can)
+            if args.diagnostics:
+                diagnostics(args.exe.resolve(), args.out, args.before, pool)
+            else:
+                experiment(args.exe.resolve(), args.out, args.before, pool, args.with_can)
     else:
         parser.error("supply --audit or --exe and --out")
 

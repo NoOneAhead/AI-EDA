@@ -1,0 +1,216 @@
+//! Bounded, immutable projections of a blocked module solve. Never retain
+//! artwork, history, raw routes or a write path in this session record.
+use super::*;
+
+const MAX_NETS: usize = 16;
+const MAX_REPLY: usize = 32_768;
+
+#[derive(Serialize, Deserialize)]
+#[serde(tag = "view", rename_all = "snake_case", deny_unknown_fields)]
+pub(super) enum View {
+    Ports {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        nets: Option<Vec<String>>,
+    },
+    Power {},
+}
+
+impl View {
+    pub(super) fn validate(&self) -> Res<()> {
+        if let Self::Ports { nets: Some(nets) } = self {
+            require(
+                (1..=MAX_NETS).contains(&nets.len())
+                    && nets.iter().all(|n| !n.is_empty() && n.len() <= 128)
+                    && nets.iter().collect::<Set<_>>().len() == nets.len(),
+                "diagnostic net selection",
+            )?;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Read {
+    op: String,
+    diagnostic_sha256: String,
+    diagnostic: View,
+}
+
+type Pads = Map<String, Map<String, (Pt, usize)>>;
+
+pub(super) struct Snapshot {
+    digest: String,
+    board: String,
+    unit: Value,
+    roles: Map<String, Value>,
+    pads: Pads,
+    cases: Vec<Value>,
+}
+
+impl Snapshot {
+    fn capture(full: &Value) -> Res<Self> {
+        let d = &full["design"];
+        let review = &full["review"];
+        let candidate = &review["candidate"];
+        let b = Board::compile(parse(&candidate["board"])?, &library()?)?;
+        require(
+            candidate["key"] == b.key
+                && review["board"] == b.key
+                && full["source_sha256"].is_string()
+                && candidate["routes"].is_array(),
+            "diagnostic board mismatch",
+        )?;
+        let mut pads = Pads::new();
+        for p in b.pins {
+            if !p.net.is_empty() {
+                pads.entry(p.net).or_default().insert(p.id, (p.at, p.l));
+            }
+        }
+        let unit = d["port"]["unit"].clone();
+        let roles: Map<String, Value> = parse(&d["port"]["roles"])?;
+        for port in roles.values() {
+            require(
+                pads.get(port["net"].as_str().unwrap_or_default())
+                    .is_some_and(|row| {
+                        row.contains_key(port["terminal"].as_str().unwrap_or_default())
+                    }),
+                "diagnostic port mismatch",
+            )?;
+        }
+        let mut cases = vec![];
+        if let Some(rows) = review["power"]["cases"].as_array() {
+            let source = d["mixed_cases"]["cases"]
+                .as_array()
+                .ok_or("E_PACKAGE missing conditions")?;
+            require(source.len() == rows.len(), "diagnostic case count")?;
+            for (index, (row, case)) in rows.iter().zip(source).enumerate() {
+                require(row["index"] == index, "diagnostic case order")?;
+                cases.push(json!({"index":index,"channel":case["channel"],
+                    "ambient_c":case["conditions"]["ambient_c"],"limit_k":case["conditions"]["max_rise_c"],
+                    "rise_k":row["rise_k"],"status":row["status"],"ok":row["combined"]["ok"],
+                    "hotspot":row["solved"]["hotspot"]}));
+            }
+        }
+        // A board key alone does not bind copper, the request, or the load cases.
+        let identity = json!([
+            full["source_sha256"],
+            b.key,
+            hash(&candidate["routes"].to_string()),
+            full["holds"],
+            full["open"],
+            unit,
+            roles,
+            pads,
+            cases
+        ])
+        .to_string();
+        require(identity.len() <= 262_144, "diagnostic snapshot limit")?;
+        Ok(Self {
+            digest: hash(&identity),
+            board: b.key,
+            unit,
+            roles,
+            pads,
+            cases,
+        })
+    }
+
+    fn project(&self, view: &View) -> V {
+        view.validate()?;
+        let mut v = json!({"diagnostic_sha256":self.digest,"board":self.board});
+        match view {
+            View::Ports { nets } => {
+                let selected: Set<&str> = match nets {
+                    Some(list) => list.iter().map(String::as_str).collect(),
+                    None => self
+                        .roles
+                        .values()
+                        .filter_map(|p| p["net"].as_str())
+                        .collect(),
+                };
+                require(
+                    (1..=MAX_NETS).contains(&selected.len()),
+                    "diagnostic net count",
+                )?;
+                let mut pads = Map::new();
+                for &net in &selected {
+                    pads.insert(
+                        net,
+                        self.pads
+                            .get(net)
+                            .ok_or("E_PACKAGE unknown diagnostic net")?,
+                    );
+                }
+                let roles: Map<_, _> = self
+                    .roles
+                    .iter()
+                    .filter(|(_, p)| p["net"].as_str().is_some_and(|n| selected.contains(n)))
+                    .collect();
+                v["view"] = json!("ports");
+                v["unit"] = self.unit.clone();
+                v["roles"] = json!(roles);
+                v["pads_um_layer"] = json!(pads);
+            }
+            View::Power {} => {
+                require(!self.cases.is_empty(), "no solved diagnostic cases")?;
+                v["view"] = json!("power");
+                v["cases"] = json!(self.cases);
+            }
+        }
+        require(v.to_string().len() <= MAX_REPLY, "diagnostic reply limit")?;
+        Ok(v)
+    }
+
+    pub(super) fn read(&self, q: &Value) -> V {
+        let r: Read = parse(q)?;
+        require(
+            r.op == "project_read" && r.diagnostic_sha256 == self.digest,
+            "stale diagnostic",
+        )?;
+        Ok(
+            json!({"ok":true,"status":"diagnostic","project_status":"blocked",
+            "written":false,"artifacts":[],"independent_review":"UNKNOWN","risk":"design_blocked",
+            "production":false,"qualified":false,"measured":false,
+            "diagnostic":self.project(&r.diagnostic)?}),
+        )
+    }
+}
+
+pub(super) fn attach(
+    full: &Value,
+    requested: Option<&View>,
+    slot: Option<&mut readonly::Slot>,
+    blocked: &mut Value,
+) -> Res<()> {
+    let snapshot = match Snapshot::capture(full) {
+        Ok(v) => v,
+        Err(reason) => {
+            // Absence of a bound candidate must never turn a refusal into a success.
+            if let Some(slot) = slot {
+                slot.failure = None;
+            }
+            blocked["diagnostic_unavailable"] = json!(reason);
+            return Ok(());
+        }
+    };
+    let default = if snapshot.cases.is_empty() {
+        View::Ports { nets: None }
+    } else {
+        View::Power {}
+    };
+    if let Some(view) = requested {
+        blocked["diagnostic"] = snapshot.project(view)?;
+    }
+    if let Some(slot) = slot {
+        blocked["next"] = json!({"op":"project_read","diagnostic_sha256":snapshot.digest,
+            "diagnostic":default});
+        slot.failure = Some(snapshot);
+    } else if requested.is_none() {
+        blocked["next"] = json!({"retry_patch":{"diagnostic":default}});
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests;

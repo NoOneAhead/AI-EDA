@@ -12,6 +12,7 @@ struct Request {
     books: Vec<String>,
     #[serde(default)]
     detail: bool,
+    diagnostic: Option<diagnostic::View>,
 }
 type Files = Map<String, String>;
 
@@ -301,10 +302,18 @@ fn compose(req: &Request, full: &Value) -> Res<(Value, Files, Files, Value)> {
 }
 
 pub(super) mod branch;
+mod diagnostic;
 pub(super) mod lamination;
 mod legend;
 pub(super) mod readonly;
 fn prepare(req: &Request) -> V {
+    if let Some(view) = &req.diagnostic {
+        require(
+            req.op == "hardware_project" && req.brief["instances"].is_array() && !req.detail,
+            "diagnostic requires a compact module project",
+        )?;
+        view.validate()?;
+    }
     let start = Instant::now();
     if req.op == "hardware_project" {
         let common = req
@@ -631,6 +640,12 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
             if !req.detail {
                 blocked.as_object_mut().unwrap().retain(|_, v| !v.is_null());
             }
+        }
+        if req.op == "hardware_project" && req.brief["instances"].is_array() && !req.detail {
+            diagnostic::attach(&full, req.diagnostic.as_ref(), slot, &mut blocked)?;
+            blocked["elapsed_us"] = json!(start.elapsed().as_micros());
+        } else if let Some(slot) = slot {
+            slot.failure = None;
         }
         return Ok(blocked);
     }

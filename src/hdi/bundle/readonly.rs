@@ -1,4 +1,4 @@
-//! One immutable MCP evidence slot. No filesystem or editing capability.
+//! One package and one blocked diagnostic per MCP session. Read-only, in memory.
 use super::*;
 
 const MAX_FILES: usize = 512;
@@ -7,7 +7,10 @@ const MAX_CHUNK: usize = 32_768;
 const INDEX: &str = "receipt.json";
 
 #[derive(Default)]
-pub(in crate::hdi) struct Slot(Option<Package>);
+pub(in crate::hdi) struct Slot {
+    package: Option<Package>,
+    pub(super) failure: Option<diagnostic::Snapshot>,
+}
 
 struct Package {
     revision: String,
@@ -63,7 +66,8 @@ impl Slot {
         require(contents.len() == count, "duplicate package name")?;
         let evidence = json!({"stored":true,"index":INDEX,"review":"review.json",
             "read":{"op":"project_read","revision":revision,"receipt_sha256":digest,"file":INDEX}});
-        self.0 = Some(Package {
+        self.failure = None;
+        self.package = Some(Package {
             revision: revision.to_owned(),
             digest,
             held: receipt.get("engineering_hold").is_some(),
@@ -73,8 +77,15 @@ impl Slot {
     }
 
     pub(in crate::hdi) fn read(&self, q: &Value) -> V {
+        if q.get("diagnostic_sha256").is_some() {
+            return self
+                .failure
+                .as_ref()
+                .ok_or("E_PACKAGE no stored diagnostic")?
+                .read(q);
+        }
         let r: Read = parse(q)?;
-        let p = self.0.as_ref().ok_or("E_PACKAGE no stored project")?;
+        let p = self.package.as_ref().ok_or("E_PACKAGE no stored project")?;
         require(
             r.op == "project_read" && r.revision == p.revision && r.receipt_sha256 == p.digest,
             "stale project or receipt",
