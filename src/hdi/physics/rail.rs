@@ -24,6 +24,7 @@ struct Load {
 #[serde(deny_unknown_fields)]
 struct Case {
     plane_refinement: Option<usize>,
+    child_pitch_um: Option<i32>,
     #[serde(default)]
     face_copper: bool,
     #[serde(default)]
@@ -478,6 +479,14 @@ fn evaluate(
     use super::sheet::refined::{Plan, build};
     let seed = graphs.take();
     let mut c: Case = parse(&q["conditions"])?;
+    require(
+        q["conditions"].get("child_pitch_um").is_none()
+            || (q["op"] == "rail_audit"
+                && c.heat_model == HeatModel::Refined
+                && ports.is_none()
+                && c.child_pitch_um.is_some()),
+        "child_pitch_um requires an integer and refined rail_audit",
+    )?;
     let feedback = feedback::prepare(q, &c, ports.is_some())?;
     require(
         !c.wall_anchor || c.face_copper,
@@ -626,6 +635,7 @@ fn evaluate(
             Plan {
                 matrices,
                 extra,
+                child_pitch_um: c.child_pitch_um,
                 face_copper: c.face_copper,
                 wall_anchor: c.wall_anchor,
                 channel_parents: c.channel_parents,

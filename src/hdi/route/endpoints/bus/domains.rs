@@ -15,8 +15,11 @@ struct Input {
     augment: bool,
     #[serde(default)]
     transfer: bool,
+    #[serde(default)]
+    retune: bool,
 }
 pub(super) struct Goals {
+    pub(super) retune: bool,
     pub(super) augment: bool,
     transfer: bool,
     remap: bool,
@@ -99,6 +102,7 @@ impl Goals {
             .map(|p| p.net.clone())
             .collect();
         Ok(Some(Self {
+            retune: input.retune,
             augment: input.augment,
             transfer: input.transfer,
             remap: input.remap,
@@ -825,8 +829,17 @@ pub(super) fn reserve(
 mod tests {
     use super::*;
     #[test]
+    fn timing_repair_is_optional_and_typed() {
+        assert!(!parse::<Input>(&json!({})).unwrap().retune);
+        assert!(parse::<Input>(&json!({"retune":true})).unwrap().retune);
+        for invalid in [json!(null), json!("true"), json!(1)] {
+            assert!(parse::<Input>(&json!({"retune":invalid})).is_err());
+        }
+    }
+    #[test]
     fn lower_open_count_cannot_replace_a_closed_domain() {
         let goals = Goals {
+            retune: false,
             augment: false,
             transfer: false,
             remap: false,

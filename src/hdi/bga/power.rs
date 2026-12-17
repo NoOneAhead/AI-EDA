@@ -16,7 +16,7 @@ struct Domain {
     basis: String,
 }
 
-pub(super) fn conditions(r: &Request, b: &Book, review: &Value, usb: bool) -> V {
+pub(super) fn conditions(r: &Request, b: &Book, review: &Value, usb: bool, persist: bool) -> V {
     let c = &b.interfaces;
     let m = &c["mcu"];
     let lim = &m["limits"];
@@ -140,6 +140,15 @@ pub(super) fn conditions(r: &Request, b: &Book, review: &Value, usb: bool) -> V 
         per_return_max_a: None,
         basis: "LDO output demand plus table idle ground current assumption".into(),
     });
+    // Only computed port allocations cross the wire here. Supply voltages,
+    // rated limits and domain totals remain the exact original inputs.
+    let alloc = |x| {
+        if persist && x != 0. {
+            persisted_excitation(x)
+        } else {
+            Ok(x)
+        }
+    };
     let mut loads = vec![];
     for d in &domains {
         if d.current_a == 0. {
@@ -157,7 +166,7 @@ pub(super) fn conditions(r: &Request, b: &Book, review: &Value, usb: bool) -> V 
                 if units == 0 {
                     continue;
                 }
-                let amps = d.current_a * units as f64 / (k * n) as f64;
+                let amps = alloc(d.current_a * units as f64 / (k * n) as f64)?;
                 loads.push(
                     json!({"source":d.source,"sink":[p,g],"voltage_v":d.nominal_v,"amps":amps}),
                 );
@@ -167,14 +176,17 @@ pub(super) fn conditions(r: &Request, b: &Book, review: &Value, usb: bool) -> V 
     let mut watts = Map::new();
     let ldo_w = (i_out + iq) * max_in - i_out * min_v;
     for pin in ["UR.1", "UR.2", "UR.3", "UR.5"] {
-        watts.insert(pin.to_string(), ldo_w / 4.);
+        watts.insert(pin.to_string(), alloc(ldo_w / 4.)?);
     }
     for d in &domains {
         if d.net == "VIN" {
             continue;
         }
         for p in &d.feed {
-            watts.insert(p.to_owned(), d.current_a * min_v / d.feed.len() as f64);
+            watts.insert(
+                p.to_owned(),
+                alloc(d.current_a * min_v / d.feed.len() as f64)?,
+            );
         }
     }
     require(

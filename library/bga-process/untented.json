@@ -1,0 +1,102 @@
+{
+  "schema": "UntentedLaminateCandidates/1",
+  "units": "um",
+  "qualified": false,
+  "scope": "AISLER 8-layer ENIG prototype design rules. Through vias on both outer masks. The drill is not adjusted. Finished bore, copper wall, XY, registration, aperture changes and residual copper applicability are not guaranteed. Common digital supply exits are a design option, not a current or impedance qualification.",
+  "sources": {
+    "8L-1.6-35-ENIG": {
+      "url": "https://community.aisler.net/t/8-layers-1-6mm-35-m-stackup/5459",
+      "image": "https://community-cdn.aisler.net/uploads/default/original/2X/b/b7149b60461276d5c5821452988e7a102bc11cba.jpeg",
+      "sha256": "c5f9de590fd656f86b9d1cc9b0e4a953d7a52b29da39716b8ec527700497f848",
+      "locator": "Stackup image, 8 layers 1.6 mm 35 um. Hash refers to the image. Layers exclude external soldermask."
+    },
+    "portfolio": {
+      "url": "https://community.aisler.net/t/pcb-portfolio/101",
+      "locator": "Prototype portfolio, nominal thickness tolerance"
+    },
+    "rules": {
+      "url": "https://community.aisler.net/t/6-layer-8-layer-and-more-35-m-enig-design-rules/5467",
+      "locator": "6L+ 35 um ENIG. Minimum copper features, surface finish, board dimensions, vias, drill spacing, soldermask and additional notes."
+    },
+    "tools": {
+      "url": "https://community.aisler.net/t/plated-and-non-plated-holes/50",
+      "locator": "Tool increments below 2 mm. For vias use the 6L+ rule that no adjustment is made."
+    },
+    "via_mask": {
+      "url": "https://community.aisler.net/t/0-8mm-pitch-fanout-bga-solder-mask-expansion/6161/3",
+      "locator": "Manufacturer reply on partial ring coverage and opening the hole plus 100 um. The ball dimensions of that other device do not apply."
+    },
+    "via_wall": {
+      "url": "https://community.aisler.net/t/via-plating-thickness/2960",
+      "locator": "Approximate plating only. No bore or tolerance assurance for this stack."
+    },
+    "mask_adjustment": {
+      "url": "https://community.aisler.net/t/soldermask-opening-adjustment/3464",
+      "locator": "Automatic artwork adjustment, no commitment that via openings remain unchanged."
+    },
+    "ball": {
+      "url": "https://www.st.com/resource/en/datasheet/stm32f413mh.pdf#page=192",
+      "locator": "DS11581 Rev 8, pp. 78 and 192, Table 112. UFBGA144. A 550 um opening is typical and depends on registration."
+    },
+    "fanout": {
+      "url": "https://www.st.com/resource/en/application_note/an4488-getting-started-with-stm32f4xxxx-mcu-hardware-development-stmicroelectronics.pdf#page=42",
+      "sha256": "7704a013f43fc4b5d85e4e91548bc7a578570d8f35dc9b5fada24655768d7655",
+      "locator": "AN4488 Rev 7, pp. 37-38 and 41-42. Table 9 and Fig. 26. 0.8 mm BGA216 land and shared power exit precedent only. Keep a dedicated capacitor per digital supply ball."
+    }
+  },
+  "choices": [
+    {
+      "vendor": "AISLER",
+      "entry": "8L-1.6-35-ENIG",
+      "nominal_board_um": 1600,
+      "copper_um": [35, 35, 35, 35, 35, 35, 35, 35],
+      "dielectric_um": [140, 200, 255, 200, 255, 200, 140],
+      "plies": ["1080x2", "FR4_A", "1080+2116+1080", "FR4_B", "1080+2116+1080", "FR4_A", "1080x2"],
+      "finish": "ENIG",
+      "mask": "both",
+      "residual_inner_pct_min": null
+    }
+  ],
+  "supplier": {
+    "board_tolerance_pct": 10,
+    "size_gt_um": 10000,
+    "size_max_um": 500000,
+    "line_um": 100,
+    "gap_um": 100,
+    "smd_min_um": 200,
+    "edge_min_um": 300,
+    "mechanical_drill_um": [200, 450],
+    "drill_step_um": 50,
+    "via_tool_adjusted": false,
+    "one_oz_annulus_min_um": 100,
+    "drill_spacing_um": 300,
+    "actual_dam_min_um": 100,
+    "mask_expansion_advised_um": 50,
+    "via_opening_over_drill_um": 100,
+    "tent": false,
+    "blind": false,
+    "buried": false,
+    "microvia": false,
+    "plating_um": null,
+    "hole_xy_um": null,
+    "guaranteed_finished_min_um": null,
+    "mask_registration_um": null,
+    "drill_diameter_tolerance_um": null
+  },
+  "through_screen_um": [[250, 210, 450]],
+  "design": {
+    "entry_mpn": "STM32F413ZHJ6",
+    "base_sha256": "04d3691fb876df5848d0b8dfc30cad40ada1e3aaec75f81690b67ca1e8d5ad45",
+    "revision": "UFBGA144-NSMD50-01",
+    "pitch_um": 800,
+    "ball_copper_um": 400,
+    "ball_mask_um": 500,
+    "via_opening_um": 350,
+    "plane_web_um": 100,
+    "minimum_gap_um": 140,
+    "nominal_plate_um": 20,
+    "terminal_supply": "VDD",
+    "max_shared_balls": 2,
+    "scope": "Design target only. Drill minus twice 20 um sets the modeled 210 um bore. Ball copper and paste unchanged, opening based on nominal 50 um expansion. Only adjacent same-device digital supply balls of the same name and net may use a common through via."
+  }
+}

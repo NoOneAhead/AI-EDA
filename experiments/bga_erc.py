@@ -5,7 +5,6 @@ from math import dist, fsum, isclose
 from pathlib import Path
 
 import carrier_physical_061 as carrier
-import shapely as sh
 import bga_origin
 from bga_audit_045 import timing
 from common_024 import read, sha
@@ -34,6 +33,83 @@ def binding(d, src, index, proof, origin):
     )
     return dict(board=proof["board"], revision=proof["revision"],
                 receipt=proof["receipt_sha256"], routes_sha256=proof["routes_sha256"])
+
+
+def _first_barrels(graph, pin, barrels):
+    """Walk only the assembly face. Stop at the first actual drill on each branch."""
+    seen, pending, found = set(), [graph.terminals[pin]], set()
+    while pending:
+        point = pending.pop()
+        if point in seen:
+            continue
+        seen.add(point)
+        if point[:2] in barrels:
+            found.add(point[:2])
+            continue
+        pending.extend(q for q in graph.edges[point] if q[2] == point[2])
+    require(found, "missing first barrel " + pin)
+    return found
+
+
+def _escapes(d, src, graphs, policy):
+    board = d["board"]
+    barrels = {}
+    for route in d["routes"]:
+        for via in route["vias"]:
+            at = tuple(via["at"])
+            require(at not in barrels, "duplicate BGA barrel")
+            if policy:
+                require(via["drill"] == "through"
+                        and via["first"] == 1 and via["last"] == len(board["copper"])
+                        and [via[k] for k in ("tool", "finished", "land")] == board["through_um"]
+                        and via["tool"] - via["finished"] == 2 * via["plate"]
+                        and not any(via.get(k) for k in ("vip", "filled", "capped", "backdrill", "nfp")),
+                        "incompatible BGA through barrel")
+            barrels[at] = route["net"]
+    groups = {}
+    for p in src["solution"]["pins"]:
+        if not p["array"] or p["net"] not in board["planes"].values():
+            continue
+        for at in _first_barrels(graphs[p["net"]], p["id"], barrels):
+            require(barrels[at] == p["net"], "wrong barrel domain")
+            groups.setdefault(at, []).append(p)
+    if not policy:
+        require(all(len(g) == 1 for g in groups.values()), "BGA barrel sharing without signed process")
+        return None
+    rail, supply = policy["rail"], policy["terminal_supply"]
+    require(board["rules"]["plane_fanout"] == [rail] and rail != board["ground"]
+            and rail in board["planes"].values(), "unauthorized supply plane")
+    shared = []
+    for at, group in sorted(groups.items()):
+        if len(group) == 1:
+            continue
+        require(len(group) == policy["max_shared_balls"] == 2
+                and all(p["id"].rsplit(".", 1)[0] == policy["device"] and p["role"] == "power"
+                        and p["net"] == rail and p["name"] == supply for p in group),
+                "unauthorized shared BGA barrel")
+        a, b = group
+        pitch = policy["pitch_um"]
+        require(a["l"] == b["l"] and sorted(abs(x-y) for x,y in zip(a["at"], b["at"])) == [0, pitch],
+                "shared balls are not edge neighbors")
+        ids = sorted(p["id"] for p in group)
+        caps = []
+        for p in group:
+            target = (*at, p["l"])
+            path = graphs[rail].shortest(p["id"]).get(target)
+            require(all(abs(x-y)*2 == pitch for x,y in zip(p["at"], at))
+                    and path and not path[1] and isclose(path[0], dist(p["at"], at), abs_tol=1e-8),
+                    "missing individual radial feed")
+            assigned = [c["part"] for c in src["decoupling"] if c["supply"] == supply
+                        and c["net"] == rail and c["ball"] == p["id"].rsplit(".", 1)[1]]
+            require(len(assigned) == 1, "missing individual supply bypass")
+            caps.extend(assigned)
+        require(len(caps) == len(set(caps)) == len(ids), "missing individual supply bypass")
+        samples = {name: fsum(row["amps"] for row in src[name]["loads"] if row["sink"][0] in ids)
+                   for name in ("recommended_conditions", "sensitivity_conditions")}
+        shared.append(dict(at_um=list(at), pins=ids, capacitors=sorted(caps), terminal_sum_a=samples))
+    return dict(policy=policy, barrels=len(barrels), first_plane_barrels=len(groups), shared=shared,
+                scope="Nominal ball escape and declared load sums only. Actual barrel current, "
+                      "process capability and load sharing are UNKNOWN.", qualified=False)
 
 
 def copper(d, src, origin):
@@ -77,7 +153,11 @@ def copper(d, src, origin):
                          pad_plane_um=exits.get(net, {}).get(pad),
                          target_plane_um=exits.get(net, {}).get(target),
                          first_ground_plane_um=exits[ground][back]))
-    return dict(status="PASS", rows=rows, **origin["bypass"],
+    extra = {}
+    escapes = _escapes(d, src, graphs, origin.get("escape_policy"))
+    if escapes:
+        extra["plane_escape"] = escapes
+    return dict(status="PASS", rows=rows, **origin["bypass"], **extra,
                 rail_sources={k: sources[k] for k in sorted(rails)},
                 plane_access={n: len(v) for n, v in exits.items()}, nets=len(graphs),
                 scope="Pad proximity and routed access to first plane. Plane continuity needs CAM. "
@@ -146,6 +226,18 @@ def application(d, src, book, origin, common):
     return app
 
 
+def _touches(a, b, point, diameter):
+    """Exact segment-to-antipad test in integer micrometres. Tangency counts."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    x, y = point[0] - a[0], point[1] - a[1]
+    length2, projection = dx*dx + dy*dy, x*dx + y*dy
+    if 0 < projection < length2:
+        return 4 * (x*dy - y*dx)**2 <= diameter**2 * length2
+    if projection >= length2:
+        x, y = x - dx, y - dy
+    return 4 * (x*x + y*y) <= diameter**2
+
+
 def spi(src):
     """Recount layer and antipad exposure on the routed SPI nets, including own launches."""
     board, routes = src["solution"]["board"], src["solution"]["routes"]
@@ -154,14 +246,18 @@ def spi(src):
     back, = [r["vias"] for r in routes if r["net"] == board["ground"]]
     holes = [v for r in routes if r["net"] != board["ground"] for v in r["vias"]
              if v["first"] <= layer <= v["last"]]
-    points = sh.points([v["at"] for v in holes]) if holes else None
-    widths = [(board["line"] + v["anti"]) / 2 for v in holes]
     routes = [r for r in routes if r["net"].startswith("SPI")]
     lines = [line for r in routes for line in r["lines"]]
-    traces = sh.linestrings([[a, b] for a, b, _ in lines])
+    cuts = {}
+    for route in routes:
+        rows = cuts[route["net"]] = []
+        for line in route["lines"]:
+            a, b, _ = line
+            hits = [v["at"] for v in holes if _touches(a, b, v["at"], board["line"] + v["anti"])]
+            if hits:
+                rows.append(dict(line=line, antipads=hits))
     summary = dict(
-        projection_interruptions=int((sh.distance(traces[:, None], points) <= widths).any(axis=1).sum())
-        if holes else 0,
+        projection_interruptions=sum(map(len, cuts.values())),
         nonadjacent_segments=sum(abs(k-layer) > 1 for _, _, k in lines),
         intervening_plane_segments=sum(any(min(k, layer) < i < max(k, layer) for i in planes)
                                        for _, _, k in lines),
@@ -171,6 +267,10 @@ def spi(src):
             for r in routes for v in r["vias"]),
     )
     raw = src["spi_geometry"]
+    if board["rules"].get("through_opening_um"):
+        require(len(raw["reports"]) == len(cuts)
+                and {r["net"]: r["projection_interruptions"] for r in raw["reports"]} == cuts,
+                "SPI cut projection or antipad position")
     require(raw["reference"] == layer and raw["qualified"] is False and raw["edge_ns"] is None
             and raw["summary"] == src["spi_risk"] == summary, "SPI geometry summary")
     return timing(src)
@@ -179,12 +279,28 @@ def spi(src):
 def screens(src, review, index, origin):
     common, spec = index["execution"]["common"], index["base_spec"]
     q, result = src["recommended_conditions"], review["power"]
+    # Independent contract of bga/power.rs::conditions. These are simulation
+    # inputs, not supplier guarantees or evidence of worst-case convection.
+    boundary = dict(ambient_c=max(common["ambient_c"]), h_w_m2k=10, pitch_um=500,
+                    plane_refinement=4, max_rise_c=common["max_temperature_rise_c"],
+                    max_drop_fraction=min(spec["max_drop_fraction"], common["dc_path_drop_fraction_max"]))
     for condition in (q, src["sensitivity_conditions"]):
-        require(condition["ambient_c"] == max(common["ambient_c"])
-                and condition["max_rise_c"] == common["max_temperature_rise_c"]
-                and condition["max_drop_fraction"] == min(
-                    spec["max_drop_fraction"], common["dc_path_drop_fraction_max"]),
+        require({k:v for k,v in condition.items() if k not in ("loads","watts","basis")} == boundary
+                and isinstance(condition.get("basis"), str) and condition["basis"].strip(),
                 "changed operating boundary")
+    # Cell-centred model. Both complete faces convect, added Joule loss is
+    # nonnegative. Even neglecting that loss the peak cannot undercut the mean.
+    board = src["solution"]["board"]
+    pt, layer, _ = result["hotspot"]
+    pitch = q["pitch_um"]
+    x, y = board["size"]
+    capacity = 2e-12 * x * y * q["h_w_m2k"] * result["max_rise_k"]
+    require(type(layer) is int and 1 <= layer <= len(board["copper"])
+            and all(type(p) is int and 0 <= p < length and length % pitch == 0 and p % pitch == pitch//2
+                    for p,length in zip(pt, board["size"], strict=True))
+            and result["level"] == 3 and result["basis"] == q["basis"] and result["copper_w"] >= 0
+            and capacity + abs(result["balance_w"]) >= fsum(q["watts"].values()),
+            "invalid BGA thermal grid or impossible rise")
     thermal = q["max_rise_c"] - result["max_rise_k"]
     require(result["measured"] is result["qualified"] is result["mesh_qualified"] is False
             and result["pitch_um"] == q["pitch_um"] and result["plane_refinement"] == q["plane_refinement"]
@@ -239,11 +355,11 @@ def audit(pkg, mutate=True, root=Path(".")):
                   m14=m14, operating=operating, samples=samples, evidence=origin["binding"],
                   limits=origin["limits"], uncovered=origin["uncovered"], qualified=False, measured=False)
     if mutate:
-        output["rejected"] = controls(d, src, index, proof, origin, review, read(book))
+        output["rejected"] = controls(d, src, index, proof, origin, review, read(book), m14)
     return output
 
 
-def controls(d, src, index, proof, origin, review, book):
+def controls(d, src, index, proof, origin, review, book, m14=None):
     bad = {}
     for name, value in (("contacts", []), ("package_revisions", {}), ("recommended_conditions", {})):
         bad[name] = rejects(lambda: binding(dict(d, **{name: value}), src, index, proof, origin))
@@ -267,6 +383,35 @@ def controls(d, src, index, proof, origin, review, book):
     summary = dict(src["spi_risk"], projection_interruptions=src["spi_risk"]["projection_interruptions"]+1)
     bad["false_spi_risk"] = rejects(lambda: spi(dict(src, spi_risk=summary,
                                                     spi_geometry=dict(src["spi_geometry"], summary=summary))))
+    if "escape_policy" in origin:
+        for key, value in (("h_w_m2k", 500), ("heat_model", "point"), ("pitch_um", 250)):
+            q = dict(src, recommended_conditions=dict(src["recommended_conditions"], **{key: value}))
+            bad["changed_" + key] = rejects(lambda: screens(q, review, index, origin))
+        q = dict(src, sensitivity_conditions=dict(src["sensitivity_conditions"], h_w_m2k=-1))
+        bad["sensitivity_film"] = rejects(lambda: screens(q, review, index, origin))
+        changed = deepcopy(review)
+        changed["power"]["hotspot"][1] = 0
+        bad["hot_layer"] = rejects(lambda: screens(src, changed, index, origin))
+        changed = deepcopy(src)
+        changed["spi_geometry"]["reports"][0]["projection_interruptions"].append({})
+        bad["forged_cut"] = rejects(lambda: spi(changed))
+        for tag in ("duplicate_barrel", "filled_barrel"):
+            routes = deepcopy(d["routes"])
+            vias = next(r["vias"] for r in routes if r["net"] == origin["escape_policy"]["rail"])
+            if tag == "duplicate_barrel":
+                vias.append(vias[0])
+            else:
+                vias[0]["filled"] = True
+            bad[tag] = rejects(lambda: copper(dict(d, routes=routes), src, origin))
+        groups = (m14 or copper(d, src, origin))["plane_escape"]["shared"]
+        if groups:
+            unsigned = {key: value for key, value in origin.items() if key != "escape_policy"}
+            bad["unsigned_sharing"] = rejects(lambda: copper(d, src, unsigned))
+            pin = groups[0]["pins"][0]
+            for key, value in (("role", "input"), ("name", "unrelated")):
+                q = deepcopy(src)
+                next(p for p in q["solution"]["pins"] if p["id"] == pin)[key] = value
+                bad["shared_" + key] = rejects(lambda: copper(d, q, origin))
     for label, plane in (("missing_return", True), ("open_bypass", False)):
         routes = deepcopy(d["routes"])
         target = d["board"]["ground"] if plane else next(

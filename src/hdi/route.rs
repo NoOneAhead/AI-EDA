@@ -9,6 +9,7 @@ mod flow;
 mod frame;
 mod guided;
 mod place;
+mod plane_fanout;
 pub(super) mod stitch;
 type Node = (Pt, usize);
 enum Goal<'a> {
@@ -246,13 +247,14 @@ fn assign(
     false
 }
 fn fanout(b: &Board, align: bool) -> Res<Map<usize, Run>> {
-    fanout_around(b, align, &[], &Set::new())
+    fanout_around(b, align, &[], &Set::new(), None)
 }
 fn fanout_around(
     b: &Board,
     align: bool,
     fixed: &[Run],
     reserved: &Set<String>,
+    mut charge: Option<&mut plane_fanout::Charge<'_>>,
 ) -> Res<Map<usize, Run>> {
     let mut w = replay(b, fixed)?;
     let mut result = Map::new();
@@ -382,6 +384,25 @@ fn fanout_around(
                 for f in result.values() {
                     w.insert(f)?
                 }
+            }
+        }
+        // Existing unique assignment gets first refusal. Revalidate the whole
+        // replacement in a fresh World before committing any of it.
+        if lattice
+            && px == py
+            && let Some(pay) = charge.as_deref_mut()
+            && choices.keys().any(|i| !result.contains_key(i))
+            && let Some(plan) = plane_fanout::recover(b, &choices, py / 2, pay)
+        {
+            let mut trial = replay(b, fixed)?;
+            if result
+                .iter()
+                .filter(|(i, _)| !choices.contains_key(*i))
+                .all(|(_, r)| trial.insert(r).is_ok())
+                && plan.values().all(|r| trial.insert(r).is_ok())
+            {
+                result.extend(plan);
+                w = trial;
             }
         }
     }

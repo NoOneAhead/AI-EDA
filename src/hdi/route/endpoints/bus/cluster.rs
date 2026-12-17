@@ -314,8 +314,20 @@ pub(super) fn search_layer(
     m: &mut Meter,
     faces: Option<(usize, usize)>,
 ) -> Option<Run> {
+    search_grid(w, k, [a, z], layers, m, faces, None)
+}
+
+pub(super) fn search_grid(
+    w: &World,
+    k: &str,
+    [a, z]: [Pt; 2],
+    layers: &[usize],
+    m: &mut Meter,
+    faces: Option<(usize, usize)>,
+    ports: Option<[&Pin; 2]>,
+) -> Option<Run> {
     let b = w.b;
-    let (x, y) = lattice(b, a, z);
+    let axes = lattice(b, a, z);
     let mut heap = BinaryHeap::new();
     let mut best = HashMap::new();
     let mut pred = HashMap::new();
@@ -327,6 +339,10 @@ pub(super) fn search_layer(
             .find_map(|c| c.via_pitch_um)
             .unwrap_or(4 * b.d.grid);
     let h = (pitch / 2).max(b.d.line + b.d.gap);
+    let (x, y) = match ports {
+        Some([p, q]) => timing::refine(w, p, q, axes, h),
+        None => axes,
+    };
     let width = b.d.line;
     for &l in layers {
         if faces.is_some_and(|v| v.0 != l) {
@@ -366,18 +382,23 @@ pub(super) fn search_layer(
         }
         let i = x.binary_search(&p.0).ok()?;
         let j = y.binary_search(&p.1).ok()?;
-        let diagonal = |dx, dy| {
-            if !direct {
+        let diagonal = |dx, dy, step| {
+            if !direct || step == 0 {
                 return None;
             }
-            let q = p.plus(Pt(dx * h, dy * h));
+            let q = p.plus(Pt(dx * step, dy * step));
             (x.binary_search(&q.0).is_ok() && y.binary_search(&q.1).is_ok()).then_some(q)
         };
+        let half = if ports.is_some() { h / 2 } else { 0 };
         for q in [
-            diagonal(-1, -1),
-            diagonal(-1, 1),
-            diagonal(1, -1),
-            diagonal(1, 1),
+            diagonal(-1, -1, h),
+            diagonal(-1, 1, h),
+            diagonal(1, -1, h),
+            diagonal(1, 1, h),
+            diagonal(-1, -1, half),
+            diagonal(-1, 1, half),
+            diagonal(1, -1, half),
+            diagonal(1, 1, half),
             x.get(i + 1).map(|&v| Pt(v, p.1)),
             x.get(i.wrapping_sub(1)).map(|&v| Pt(v, p.1)),
             y.get(j + 1).map(|&v| Pt(p.0, v)),

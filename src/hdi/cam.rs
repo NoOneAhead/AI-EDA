@@ -181,7 +181,12 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
         for r in runs {
             for v in &r.vias {
                 if v.layers().contains(&l) {
-                    copper.disc(v.at, v.pad(l))
+                    copper.disc(v.at, v.pad(l));
+                    if (l == 1 || l == b.n())
+                        && let Some(diameter) = d.rules.through_opening_um
+                    {
+                        mask.disc(v.at, diameter);
+                    }
                 }
             }
         }
@@ -218,7 +223,13 @@ pub(super) fn render(b: &Board, runs: &[Run]) -> Res<Map<String, String>> {
     }
     files.insert("BOM.csv".into(), bom);
     files.insert("placement.csv".into(), pos);
-    let process = finish::declare(&mut table, b.n(), b.proc.buildup, !b.holes.is_empty())?;
+    let process = finish::declare(
+        &mut table,
+        b.n(),
+        b.proc.buildup,
+        !b.holes.is_empty(),
+        d.rules.through_opening_um,
+    )?;
     let mut complete = json!({
         "review_only":true,"key":b.key,"policy":b.proc,"process":d.process,
         "planes":d.planes,"copper_um":d.copper,"dielectric_um":d.dielectric,
@@ -243,6 +254,174 @@ pub(super) fn write(path: &Path, files: Map<String, String>) -> Res<()> {
         fs::write(path.join(name), data).map_err(|e| format!("E_CAM {e}"))?
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod through_opening {
+    use super::*;
+
+    fn deck(rules: Value) -> Value {
+        json!({"size":[12000,12000],"grid":100,"line":120,"gap":140,
+              "through_um":[250,210,450],"min_finished_um":200,"process":"ML23",
+              "copper":vec![35;8],"dielectric":[140,200,255,200,255,200,140],
+              "ground":"g","planes":{},"rules":rules,
+              "parts":[{"id":"one","mpn":"test","at":[4000,4000],"bind":{"1":"s"}},
+                       {"id":"two","mpn":"test","at":[7200,4400],"bottom":true,"bind":{"1":"s"}}]})
+    }
+    fn compile(d: &Value) -> Res<Board> {
+        let mut parts: Value =
+            serde_json::from_str(include_str!("../../library/hdi/parts23.json")).unwrap();
+        parts["test"] = json!({"kind":"smt","body":[400,400],"height":500,"tolerance":0,"court":0,
+           "source":{"type":"synthetic"},"sites":[["1","test","passive",[0,0],"a"]],
+           "lands":{"a":{"size":[400,400],"mask":[500,500],"paste":[400,400]}}});
+        Board::compile(parse(d)?, &json!({"entries":parts}))
+    }
+    fn barrel(b: &Board) -> Run {
+        let at = Pt(4400, 4400);
+        Run {
+            net: "s".into(),
+            lines: vec![(Pt(4000, 4000), at, 1), (at, Pt(7200, 4400), b.n())],
+            vias: vec![b.via(at, None)],
+            ..Run::default()
+        }
+    }
+    #[test]
+    fn flashed_both_faces_never_stencilled() {
+        let d = deck(json!({"through_opening_um":350,"mask_dam_um":100}));
+        let b = compile(&d).unwrap();
+        let via = barrel(&b);
+        let open = render(&b, std::slice::from_ref(&via)).unwrap();
+        let old = compile(&deck(json!({}))).unwrap();
+        assert_ne!(b.key, old.key);
+        let tent = render(&old, std::slice::from_ref(&via)).unwrap();
+        let flash = format!("{}D03*", xy(via.vias[0].at));
+        for l in [1, b.n()] {
+            let mask = format!("Mask{l}.gbr");
+            let paste = format!("Paste{l}.gbr");
+            assert_eq!(open[&mask].matches(flash.as_str()).count(), 1);
+            assert!(open[&mask].contains("C,0.350*%"));
+            assert!(!tent[&mask].contains(&flash));
+            assert_eq!(open[&paste], tent[&paste]);
+            assert!(!open[&paste].contains(&flash));
+        }
+        for (k, v) in &tent {
+            if !k.starts_with("Mask") && k != "process.json" && k != "manifest.json" {
+                assert_eq!(v, &open[k]);
+            }
+        }
+        let process = |files: &Map<String, String>| {
+            serde_json::from_str::<Value>(&files["process.json"]).unwrap()
+        };
+        let bare = process(&open);
+        let covered = process(&tent);
+        assert_eq!(
+            bare["mechanical_finish"]["routed_through"],
+            "open_both_sides"
+        );
+        assert_eq!(bare["drill_table"][0]["finish"], "open_both_sides");
+        assert_eq!(bare["drill_table"][0]["mask_opening_um"], 350);
+        assert_eq!(covered["mechanical"], "tented both sides");
+        assert!(covered["drill_table"][0].get("mask_opening_um").is_none());
+    }
+    #[test]
+    fn both_copper_and_window_boundaries_hold() {
+        // With a 400-by-400 dogbone the land-to-mask gap is 90.685 um.
+        // A 430 opening leaves 100.685 um of actual dam, 432 leaves 99.685.
+        for (diameter, accepted) in [
+            (250, true),
+            (350, true),
+            (430, true),
+            (432, false),
+            (450, false),
+        ] {
+            let b = compile(&deck(
+                json!({"through_opening_um":diameter,"mask_dam_um":100}),
+            ))
+            .unwrap();
+            assert_eq!(render(&b, &[barrel(&b)]).is_ok(), accepted);
+        }
+        let mut d = deck(json!({"through_opening_um":250,"mask_dam_um":100}));
+        d["parts"][0]["at"] = json!([4010, 4010]);
+        let b = compile(&d).unwrap();
+        // The smaller opening still leaves ample exposed-web clearance,
+        // but the 450 land is within 80 of the pad mask.
+        assert!(
+            !World::new(&b)
+                .unwrap()
+                .drill("s", &b.via(Pt(4400, 4400), None))
+        );
+
+        // The first enlarged opening crosses a spatial index bin boundary.
+        d["parts"][0]["at"] = json!([3790, 4000]);
+        d["parts"][1]["bottom"] = json!(false);
+        d["parts"][1]["at"] = json!([4390, 4000]);
+        assert!(compile(&d).is_ok());
+        d["parts"][1]["at"] = json!([4389, 4000]);
+        assert!(compile(&d).is_err());
+    }
+    #[test]
+    fn ordinary_drills_and_probe_windows_are_order_independent() {
+        let mut d =
+            deck(json!({"through_opening_um":450,"mask_dam_um":100,"probe_opening_um":600}));
+        d["probes"] = json!(["s"]);
+        let b = compile(&d).unwrap();
+        let start = Pt(2000, 2000);
+        let via = b.via(start, None);
+        let mut w = World::new(&b).unwrap();
+        w.insert(&Run {
+            net: "s".into(),
+            vias: vec![via.clone()],
+            ..Run::default()
+        })
+        .unwrap();
+        assert!(w.drill("s", &b.via(start.plus(Pt(550, 0)), None)));
+        assert!(!w.drill("s", &b.via(start.plus(Pt(549, 0)), None)));
+        for l in [1, b.n()] {
+            for (pitch, accepted) in [(625, true), (624, false)] {
+                let point = start.plus(Pt(pitch, 0));
+                assert_eq!(w.terminal("s", point, l), accepted);
+                let mut reverse = World::new(&b).unwrap();
+                reverse
+                    .insert(&Run {
+                        net: "s".into(),
+                        probe: Some((point, l)),
+                        ..Run::default()
+                    })
+                    .unwrap();
+                assert_eq!(reverse.drill("s", &via), accepted);
+            }
+        }
+    }
+    #[test]
+    fn reject_unqualified_openings_and_barrels() {
+        for rules in [
+            json!({"through_opening_um":248}),
+            json!({"through_opening_um":351}),
+            json!({"through_opening_um":452}),
+            json!({"mask_dam_um":79}),
+            json!({"mask_dam_um":5001}),
+        ] {
+            assert!(compile(&deck(rules)).is_err());
+        }
+        let mut d = deck(json!({"through_opening_um":350}));
+        let b = compile(&d).unwrap();
+        d.as_object_mut().unwrap().remove("through_um");
+        assert!(compile(&d).is_err());
+        for (name, value) in [
+            ("filled", json!(true)),
+            ("capped", json!(true)),
+            ("vip", json!(true)),
+            ("drill", json!("blind")),
+            ("nfp", json!([2])),
+            ("backdrill", json!(2)),
+        ] {
+            let mut v = json!(barrel(&b).vias[0]);
+            v[name] = value;
+            let v: Via = parse(&v).unwrap();
+            assert!(b.validate(&v).is_err());
+            assert!(!World::new(&b).unwrap().drill("s", &v));
+        }
+    }
 }
 
 #[cfg(test)]

@@ -178,6 +178,65 @@ fn breakout(
     None
 }
 
+// A trapped outer terminal can have no remaining cells even when budget
+// is ample. Release only nearby peripheral escapes and try the blocked
+// terminal first. Keep every other route, including interstitial barrels.
+fn exchange_outer<'a>(
+    b: &'a Board,
+    meter: &mut Meter,
+    fans: &mut Map<usize, Run>,
+    outer: &Set<usize>,
+    index: usize,
+) -> Res<Option<World<'a>>> {
+    let p = &b.pins[index];
+    let mut local = outer
+        .iter()
+        .copied()
+        .filter(|&i| {
+            let old = &b.pins[i];
+            old.l == p.l
+                && old.net != p.net
+                && old.id.rsplit_once('.').map(|x| x.0) == p.id.rsplit_once('.').map(|x| x.0)
+        })
+        .collect::<Vec<_>>();
+    local.sort_by_key(|&i| (p.at.d2(b.pins[i].at), i));
+    local.truncate(4);
+    let mut trials = local.iter().map(|&i| vec![i]).collect::<Vec<_>>();
+    for i in 0..local.len() {
+        for j in i + 1..local.len() {
+            trials.push(vec![local[i], local[j]]);
+        }
+    }
+    'trial: for victim in trials {
+        if meter.left(&p.net) == 0 {
+            break;
+        }
+        let mut w = replay(b, &[])?;
+        for (pin, path) in fans.iter() {
+            if !victim.contains(pin) {
+                w.insert(path)?;
+            }
+        }
+        let mut new = Vec::new();
+        for i in std::iter::once(index).chain(victim) {
+            let pin = &b.pins[i];
+            let cap = meter.left(&pin.net).min(800);
+            if cap == 0 {
+                continue 'trial;
+            }
+            let mut fuel = cap;
+            let alt = breakout(&w, pin, None, &mut fuel, false, true);
+            meter.spend(&pin.net, cap - fuel);
+            let Some(path) = alt else { continue 'trial };
+            w.insert(&path)?;
+            new.push((i, path));
+        }
+        fans.extend(new);
+        return Ok(Some(w));
+    }
+    Ok(None)
+}
+
 fn reserve(
     b: &Board,
     m: &mut Meter,
@@ -196,10 +255,37 @@ fn reserve_seeded(
     seeds: Map<usize, Run>,
 ) -> Res<Map<usize, Run>> {
     let channel = m.allow_exterior && b.d.strategy == "channel";
+    let sharing = !b.d.rules.plane_fanout.is_empty()
+        && b.proc.buildup == 0
+        && fixed.is_empty()
+        && reserved.is_empty()
+        && seeds.is_empty()
+        && !m.channel
+        && !m.mixed
+        && b.d.locked.is_empty()
+        && b.d.pairs.is_empty()
+        && b.d.coupled.is_empty()
+        && b.d.rules.power.is_none()
+        && b.d.rules.width_um.is_empty()
+        && b.d.rules.pair_width_um.is_empty()
+        && b.barrels(&[]).next().is_none();
     let mut fans = if m.channel {
         bus::channel_taps(b, m, fixed, reserved)?
     } else {
-        fanout_around(b, true, fixed, reserved)?
+        let mut pay = |net: &str, cost: usize| {
+            if m.left(net) <= cost {
+                return false;
+            }
+            m.spend(net, cost);
+            true
+        };
+        fanout_around(
+            b,
+            true,
+            fixed,
+            reserved,
+            if sharing { Some(&mut pay) } else { None },
+        )?
     };
     let internal = m.profile == Profile::Balanced;
     let mut ids = (0..b.pins.len())
@@ -232,6 +318,7 @@ fn reserve_seeded(
     for f in fans.values() {
         w.insert(f)?;
     }
+    let mut outer = Set::new();
     for i in ids {
         let p = &b.pins[i];
         let k = &p.net;
@@ -243,6 +330,16 @@ fn reserve_seeded(
             continue;
         }
         m.spend(k, 1);
+        // Only this cold, unseeded search can produce a line-only array fan.
+        // Its physical barrel belongs to the other pin of the same rail.
+        if sharing
+            && b.d.rules.plane_fanout.contains(k)
+            && fans
+                .get(&i)
+                .is_some_and(|f| f.vias.is_empty() && !f.lines.is_empty())
+        {
+            continue;
+        }
         if m.mixed && bus::fixed(p) {
             fans.insert(
                 i,
@@ -316,6 +413,16 @@ fn reserve_seeded(
             result = bus::share(&w, p, &mut remaining);
         }
         m.spend(k, quota - remaining);
+        let boundary = sharing && p.array && !fans.contains_key(&i) && b.plane(k).is_none();
+        if result.is_none()
+            && boundary
+            && remaining > 0
+            && let Some(recovered) = exchange_outer(b, m, &mut fans, &outer, i)?
+        {
+            w = recovered;
+            outer.insert(i);
+            continue;
+        }
         let Some(r) = result else {
             let phase = if remaining == 0 {
                 "access_budget"
@@ -326,6 +433,9 @@ fn reserve_seeded(
             continue;
         };
         w.insert(&r)?;
+        if boundary {
+            outer.insert(i);
+        }
         let path = fans.entry(i).or_insert_with(|| Run {
             net: k.clone(),
             ..Default::default()

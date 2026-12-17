@@ -10,6 +10,7 @@ import math
 from pathlib import Path
 
 import bga_parts_036 as pins
+import carrier_window_061 as win
 from bga_audit_045 import requirements
 from common_024 import sha
 import delivery_042 as delivery
@@ -113,6 +114,19 @@ def _bypass(source, detail, terms):
                 vcap_paths=detail["regulator_output_centerlines"], effective_capacitance="UNKNOWN")
 
 
+def required_holds(source, review):
+    """Recompute downstream holds. The compiler knows only the upstream restriction."""
+    case, power = source["recommended_conditions"], review["power"]
+    slack = case["max_rise_c"] - power["max_rise_k"]
+    passed = slack >= 0 and all(
+        abs(port["feed_mv"] + port["return_mv"]) <= 1000 * load["voltage_v"] * case["max_drop_fraction"]
+        for port, load in zip(power["terminals"], case["loads"], strict=True))
+    require(power["converged"] is True and power["ok"] is passed
+            and power["status"] == ("screened" if passed else "limit_exceeded")
+            and math.isclose(power["thermal_margin_k"], slack, abs_tol=1e-8), "BGA power status or threshold")
+    return ["upstream"] if passed else ["upstream", "power_or_thermal"]
+
+
 def _supply(source, review, terms, spec, book, detail):
     require(detail["domain_cases"] is not None, "missing domain scenarios")
     card = book["parts"][pins.LDO]
@@ -146,7 +160,7 @@ def _supply(source, review, terms, spec, book, detail):
     losses, margins = [], []
     for port, line in zip(report["terminals"], case["loads"], strict=True):
         drop = port["feed_mv"] + port["return_mv"]
-        slack = 1000 * line["voltage_v"] * case["max_drop_fraction"] - drop
+        slack = 1000 * line["voltage_v"] * case["max_drop_fraction"] - abs(drop)
         require(all(port[k] == line[k] for k in ("source","sink"))
                 and math.isclose(port["actual_v"], line["voltage_v"] - drop/1000, abs_tol=1e-10)
                 and math.isclose(port["drop_margin_mv"], slack, abs_tol=1e-7), "port voltage arithmetic")
@@ -158,8 +172,47 @@ def _supply(source, review, terms, spec, book, detail):
                 vddusb_io=[k for k,v in source["mux"].items() if v["pin"] in ("PA11","PA12")],
                 vddusb_note="Zero assumes high impedance. 25 mA is absolute-limit sensitivity only.")
 
-def _controls(source, review, spec, book, oracle, hdilib, detail):
-    tests = pins.edits(book, oracle) | pins.defects(book, oracle, source, detail)
+def _assembly(source, original, root):
+    """Select the manufacturing view only after verification of the original ball map."""
+    board = source["solution"]["board"]
+    if (source.get("laminate") or {}).get("vendor") != "AISLER":
+        require(not {"plane_fanout", "plane_web_um", "through_opening_um", "mask_dam_um"}.intersection(
+            board["rules"]) and "design" not in (source.get("stock_provenance") or {}),
+            "missing process for BGA escape rules")
+        return original, None
+    # eight_layer invokes open_via_book and binds the design, source list, rules and drill table.
+    require(board["process"] == "ML23" and len(board["copper"]) == 8, "unsupported open via process")
+    stock = win.declaration(dict(board=board), source, root)
+    design = source["stock_provenance"]["design"]
+    mcu = deepcopy(original["interfaces"]["mcu"])
+    pkg = mcu["package"]
+    pkg["lands"]["ball"]["mask"] = [design["ball_mask_um"]] * 2
+    pkg["source"].update(mask_revision=design["revision"], mask_card_sha256=stock["sha256"])
+    policy = {k: design[k] for k in ("pitch_um", "max_shared_balls", "terminal_supply",
+                                     "ball_mask_um", "via_opening_um")}
+    policy.update(rail=board["rules"]["plane_fanout"][0], mask_revision=design["revision"],
+                  mask_card_sha256=stock["sha256"])
+    return dict(original, interfaces=dict(original["interfaces"], mcu=mcu)), policy
+
+
+def _controls(source, review, spec, book, oracle, hdilib, detail, original, root):
+    tests = pins.edits(original, oracle) | pins.defects(book, oracle, source, detail)
+    if book is not original:
+        fake = dict(review, power=dict(review["power"], ok=not review["power"]["ok"]))
+        tests["inverted_power_hold"] = rejects(lambda: required_holds(source, fake))
+        tests["power_holds"] = rejects(lambda: _check(source, dict(review, holds=["upstream"]
+            if len(review["holds"]) > 1 else ["upstream", "power_or_thermal"]), spec, book, oracle, hdilib))
+        changed = dict(source, stock_provenance=dict(source["stock_provenance"], sha256="0" * 64))
+        tests["unbound_stock"] = rejects(lambda: _assembly(changed, original, root))
+        for label in ("mask_revision", "mask_card_sha256", "unrevised_window"):
+            changed = deepcopy(source)
+            pkg = next(p["package"] for p in changed["solution"]["board"]["parts"]
+                       if p["id"] == detail["mcu_ref"])
+            if label == "unrevised_window":
+                pkg["lands"]["ball"]["mask"] = original["interfaces"]["mcu"]["package"]["lands"]["ball"]["mask"]
+            else:
+                del pkg["source"][label]
+            tests[label] = rejects(lambda: pins.inspect(changed, book, oracle))
     for tag, path, value in (
         ("wrong_swd", ("mux","SWDIO","role"), "output"),
         ("wrong_uart", ("mux","USART2_RX","function"), "USART2_TX"),
@@ -190,6 +243,9 @@ def _controls(source, review, spec, book, oracle, hdilib, detail):
 
 
 def _check(source, review, spec, book, oracle, hdilib):
+    if source.get("status") == "structure_only":
+        require(source.get("holds") == ["upstream"] and review.get("holds") == required_holds(source, review),
+                "BGA upstream or power hold")
     revision = source.get("package_revisions", {})
     require(set(revision) <= {pins.LDO} and all(revision.values())
             and source["selected"]["clock"] == book["interfaces"]["clock"]
@@ -218,10 +274,11 @@ def inspect(source, review, spec, *, root=Path("."), mutate=True):
         require(sha(root / name) == sha(name), "HDI audit uses a different catalogue")
     hdilib = pins.checked(root / pins.HDI)
     pins.verify(book, oracle)
-    detail, bypass, power, limits = _check(source, review, spec, book, oracle, hdilib)
-    controls = _controls(source, review, spec, book, oracle, hdilib, detail) if mutate else {}
+    assembly, policy = _assembly(source, book, root)
+    detail, bypass, power, limits = _check(source, review, spec, assembly, oracle, hdilib)
+    controls = _controls(source, review, spec, assembly, oracle, hdilib, detail, book, root) if mutate else {}
     revision = source.get("package_revisions", {}).get(pins.LDO)
-    return dict(binding=dict(board=source["key"], routes_sha256=stamp(source["solution"]["routes"]),
+    result = dict(binding=dict(board=source["key"], routes_sha256=stamp(source["solution"]["routes"]),
                              schematic_sha256=review["assembly"]["schematic_sha256"],
                              parts_sha256=sha(book_file), oracle_sha256=sha(pin_file)),
                 mcu=dict(mpn=pins.MCU, connected=detail["mcu_bound"], unused=detail["unused_balls"],
@@ -231,6 +288,10 @@ def inspect(source, review, spec, *, root=Path("."), mutate=True):
                 ldo_package_revision=revision, footprint="UNKNOWN" if not revision else "REGISTERED",
                 application="UNKNOWN", uncovered=detail["limits"], controls=controls,
                 production=False, measured=False, qualified=False)
+    if policy:
+        result["escape_policy"] = dict(policy, device=detail["mcu_ref"])
+        result["binding"]["mask_card_sha256"] = policy["mask_card_sha256"]
+    return result
 
 
 def audit(folder, mutate=True, root=Path(".")):

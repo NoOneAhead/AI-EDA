@@ -32,6 +32,18 @@ pub struct Padstack {
 }
 pub type Via = Padstack;
 impl Padstack {
+    pub(super) fn accepts_opening(&self, layers: usize, diameter: i32) -> bool {
+        self.drill == Drill::Through
+            && self.first == 1
+            && self.last == layers
+            && !self.filled
+            && !self.capped
+            && !self.vip
+            && self.nfp.is_empty()
+            && self.backdrill.is_none()
+            && between(diameter)
+            && (self.tool..=self.land).contains(&diameter)
+    }
     pub fn layers(&self) -> std::ops::RangeInclusive<usize> {
         crate::stack::ViaStack {
             first: self.first,
@@ -119,6 +131,12 @@ impl Board {
     pub(super) fn check_barrel(&self, v: &Via, component: bool) -> Res<()> {
         let p = &self.proc;
         let n = self.n();
+        if !component && let Some(diameter) = self.d.rules.through_opening_um {
+            require(
+                self.d.through_um.is_some() && v.accepts_opening(n, diameter),
+                "routed through mask opening",
+            )?;
+        }
         require(
             self.d.min_finished_um.is_none_or(|min| v.finished >= min),
             "minimum finished bore",

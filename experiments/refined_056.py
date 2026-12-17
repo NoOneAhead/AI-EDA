@@ -13,7 +13,7 @@ from thermal_gate_055 import need, number, compare, read, sample
 CASES = ((500, 7), (250, 7), (200, 7), (200, 6))
 
 
-def boxes(board, power):
+def boxes(board, power, *, round_pins=None):
     seen = set()
     for part in board["parts"]:
         pkg = part["package"]
@@ -25,13 +25,15 @@ def boxes(board, power):
             a, b = pad["size"]
             need(
                 pin not in seen
-                and pad["rect"]
+                and (pad["rect"] or (round_pins is not None and a == b and a > 0))
                 and not part["bottom"]
                 and not pad.get("pth_um")
                 and a % 2 == b % 2 == 0
                 and part["rot"] in (0, 90, 180, 270),
                 "heat land",
             )
+            if not pad["rect"]:
+                round_pins.add(pin)
             seen.add(pin)
             for _ in range(part["rot"] // 90):
                 x, y = -y, x
@@ -41,13 +43,13 @@ def boxes(board, power):
     need(seen == {k for k, v in power.items() if v > 0}, "heat sites")
 
 
-def knots(low, step, edges):
+def knots(low, step, edges, spacing=50):
     mandatory = {low, low + step} | {x for x in edges if low < x < low + step}
     cuts = sorted(
         mandatory
         | {
             x
-            for x in range(low + 50, low + step, 50)
+            for x in range(low + spacing, low + step, spacing)
             if all(abs(x - u) >= 8 for u in mandatory)
         }
     )
@@ -70,11 +72,17 @@ def mesh(source, c):
             for j in range(max(0, b // step), min(ny, (v - 1) // step + 1)):
                 yield i, j
 
-    for rect in boxes(board, c["watts"]):
+    spacing = c.get("child_pitch_um", 50)
+    if "child_pitch_um" in c:
+        need(type(spacing) is int and 8 <= spacing < step and step % spacing == 0,
+             "child pitch")
+    round_pins = set()
+    for rect in boxes(board, c["watts"], round_pins=round_pins):
         a, b, u, v = rect
         for cell in cover(*rect):
             parts[cell].append(rect)
         active.update(cover(a - step, b - step, u + step, v + step))
+    need(not round_pins or not c.get("face_copper", False), "round face heat")
     for r in source["routes"]:
         for via in r["vias"]:
             x, y = via["at"]
@@ -92,8 +100,8 @@ def mesh(source, c):
             pos = i, j
             x, y = i * step, j * step
             if pos in active:
-                xx = knots(x, step, (v for r in parts[pos] for v in r[::2]))
-                yy = knots(y, step, (v for r in parts[pos] for v in r[1::2]))
+                xx = knots(x, step, (v for r in parts[pos] for v in r[::2]), spacing)
+                yy = knots(y, step, (v for r in parts[pos] for v in r[1::2]), spacing)
             else:
                 xx, yy = [(x, x + step)], [(y, y + step)]
             before = len(ordered)
@@ -109,6 +117,7 @@ def mesh(source, c):
                         for m, n, dd in holes.get(pos, ())
                     ):
                         ordered.append((a, b, u, v))
+                        need(len(ordered) * len(board["copper"]) <= 300000, "child budget")
             empty += len(ordered) == before
     return ordered, len(active), empty
 
@@ -120,6 +129,15 @@ def validate(q, key, answer, grid):
     step = cond["pitch_um"]
     shape = [d // step for d in q["board"]["size"]]
     layers = len(q["board"]["copper"])
+    round_pins = set()
+    # Count actual powered circles from package sites, not the solver's report.
+    list(boxes(q["board"], cond["watts"], round_pins=round_pins))
+    need(type(p.get("round_sources", 0)) is int
+         and p.get("round_sources", 0) == len(round_pins)
+         and ("child_pitch_um" in cond) == ("child_pitch_um" in p)
+         and type(p.get("child_pitch_um", 50)) is int
+         and p.get("child_pitch_um") == cond.get("child_pitch_um"),
+         "source shape or child pitch")
     fields = [
         "coarse_pitch_um",
         "cells",
@@ -189,7 +207,7 @@ def validate(q, key, answer, grid):
 
 def controls(q, key, answer, grid):
     rejected = []
-    for label, path in {
+    faults = {
         "missing_cell": ("refined", "cells"),
         "missing_patch": ("refined", "refined_xy_parents"),
         "bore": ("refined", "void_xy_parents"),
@@ -202,7 +220,11 @@ def controls(q, key, answer, grid):
         "convergence": ("iteration_log", -1, "change_k"),
         "loss": ("iteration_log", -1, "copper_w"),
         "balance": ("balance_w",),
-    }.items():
+    }
+    for name in ("child_pitch_um", "round_sources"):
+        if name in answer["refined"]:
+            faults[name] = ("refined", name)
+    for label, path in faults.items():
         fake = deepcopy(answer)
         node = fake
         for k in path[:-1]:
@@ -282,3 +304,61 @@ def review(pkg, folder, engine, exe=None):
         measured=False,
         scope="Steady pressure cases. Independent source projection, bore and fine index checks. Observed span is not a guaranteed error bound.",
     )
+
+
+def sensitivity(pkg, folder, engine, pitches, *, exe=None, expected=None):
+    """Rebuild support, electrical and thermal checks for each mesh of one revision.
+
+    Supply (parent_um, child_um) pairs. None retains the solver's default
+    subdivision. Only numerical budget rejections are valid negative outcomes.
+    Offline replays also require the complete previously recorded row and file digests.
+    The screening run, pass/fail and qualification never replace the original.
+    """
+    d = read(pkg / "design.json")
+    receipt = read(pkg / "receipt.json")
+    need(receipt["entries"]["design.json"] == sha(pkg / "design.json")
+         and d["key"] == receipt["board"]
+         and (expected is not None if exe is None else sha(exe) == engine), "study source")
+    rows = []
+    seen = set()
+    for coarse, child in pitches:
+        need(type(coarse) is int and 100 <= coarse <= 1500
+             and (child is None or
+                  (type(child) is int and 8 <= child < coarse and coarse % child == 0))
+             and (coarse, child) not in seen, "distinct refinement pitches")
+        seen.add((coarse, child))
+        conditions = dict(d["recommended_conditions"], pitch_um=coarse, heat_model="refined")
+        conditions.pop("child_pitch_um", None)
+        if child is not None:
+            conditions["child_pitch_um"] = child
+        q = bind(dict(op="rail_audit", board=d["board"], routes=d["routes"],
+                      detail=True, conditions=conditions))
+        path = folder / f"{coarse}-{child or 'default'}.json"
+        if exe is not None:
+            need(not path.exists(), "study result exists")
+            save(path, run(q, exe=exe, strict=False))
+        r = read(path)
+        row = dict(parent_um=coarse, child_um=child, request_sha256=sha256(enc(q)).hexdigest(),
+                   answer_sha256=sha(path))
+        if r.get("status") == "error":
+            need(r.get("error") in ("E_REFINED child budget", "E_HDI refined aperture work budget"),
+                 "unexpected refinement failure")
+            row.update(rejected=r["error"])
+        else:
+            grid = mesh(d, conditions)
+            t = r["thermal"]
+            need(type(t["nodes"]) is int and t["nodes"] == r["refined"]["cells"]
+                 and 0 <= number(t["residual_inf"]) < 1e-8, "thermal matrix")
+            row.update(validate(q, d["key"], r, grid),
+                       controls=controls(q, d["key"], r, grid),
+                       rounds=r["refined"].get("round_sources", 0),
+                       residual=t["residual_inf"])
+        rows.append(row)
+    need(any("rise_k" in row for row in rows), "no completed refinement")
+    result = dict(schema="LandSensitivity/1", engine=engine, board=d["key"],
+                receipt=sha(pkg / "receipt.json"), revision=receipt["revision"],
+                method=sha(Path(__file__)), rows=rows, measured=False, qualified=False,
+                scope="Refined same-package sensitivity. Coarse pitch also changes the rail discretization. No bound on physical error.")
+    if expected is not None:
+        need(enc(result) == enc(expected), "study provenance or result mismatch")
+    return result

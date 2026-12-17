@@ -84,6 +84,7 @@ fn sheet_halves(w: &World<'_>, level: usize, grid: &Layout) -> Res<Vec<[f64; 4]>
 
 pub(in crate::hdi::physics) struct Plan<'a> {
     pub matrices: bool,
+    pub child_pitch_um: Option<i32>,
     pub extra: &'a [usize],
     pub face_copper: bool,
     pub wall_anchor: bool,
@@ -102,6 +103,7 @@ pub(in crate::hdi::physics) fn build(
 ) -> Res<(crate::physics::FixedHeat, Transfer)> {
     let Plan {
         matrices,
+        child_pitch_um,
         extra,
         face_copper,
         wall_anchor,
@@ -127,18 +129,40 @@ pub(in crate::hdi::physics) fn build(
             .ok_or("E_REFINED missing heat pin")?;
         let land = p.land.as_ref().ok_or("E_REFINED no land")?;
         require(
-            p.l == 1 && land.rect && land.extra_copper_um.is_empty() && land.pth_um.is_none(),
-            "refined heat requires simple top rectangular lands",
+            p.l == 1
+                && land.extra_copper_um.is_empty()
+                && land.chamfer_um.is_none()
+                && land.vip_um.is_empty()
+                && land.pth_um.is_none(),
+            "refined heat requires simple top lands",
         )?;
         let s = p.shape();
-        sources.push(([s.lo.0, s.lo.1, s.hi.0, s.hi.1], watts));
+        let r = s.radius;
+        require(
+            land.rect || (s.lo == s.hi && r > 0 && land.size == Pt(2 * r, 2 * r)),
+            "refined heat requires rectangular or circular lands",
+        )?;
+        // Face enhancement still requires every heated tile to be fully supported.
+        require(
+            !face_copper || land.rect || watts == 0.,
+            "circular heat lands require slice conduction",
+        )?;
+        sources.push(grid::Source {
+            bounds: [s.lo.0 - r, s.lo.1 - r, s.hi.0 + r, s.hi.1 + r],
+            round: !land.rect,
+            watts,
+        });
     }
     let size = [b.d.size.0, b.d.size.1];
-    let grid = if extra.is_empty() {
-        Layout::new(size, pitch, b.n(), &sources, &barrels)?
-    } else {
-        Layout::with_flux(size, pitch, b.n(), &sources, &barrels, extra)?
-    };
+    let grid = Layout::project(
+        size,
+        pitch,
+        b.n(),
+        &sources,
+        &barrels,
+        extra,
+        child_pitch_um,
+    )?;
     require(!matrices || grid.nodes() <= 60_000, "refined export budget")?;
     require(
         barrels.len() * grid.nodes() <= 32_000_000,
@@ -270,6 +294,15 @@ impl Transfer {
                 "Rectangular heat lands and effective substrate. Lateral copper only on supported face strips. No package, measured accuracy or mesh certification."
             );
             report["face_copper"] = face.clone();
+        }
+        if grid.round_sources > 0 {
+            report["round_sources"] = json!(grid.round_sources);
+            report["scope"] = json!(
+                "Top land heat by exact disk or rectangle area in each child. Effective lateral slices and a one-cell halo. No package, measured accuracy or mesh certification."
+            );
+        }
+        if grid.report_pitch {
+            report["child_pitch_um"] = json!(grid.child_pitch);
         }
         if export {
             report["xy_rectangles_um"] =

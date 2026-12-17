@@ -66,7 +66,7 @@ def stats(times):
                 p95_ms=sorted(times)[math.ceil(.95 * len(times))-1], worst_ms=max(times))
 
 
-def run(args, test, q):
+def run(args, test, q, archive=None):
     raw = json.dumps(q, sort_keys=True, allow_nan=False, ensure_ascii=False).encode()
     path = args.out / test
     path.mkdir()
@@ -104,6 +104,11 @@ def run(args, test, q):
         "timing": stats_by_exec,
         "speedup": stats_by_exec["reference"]["p50_ms"] / stats_by_exec["candidate"]["p50_ms"],
     }
+    if archive is not None:
+        import rail_archive
+        item["replay"] = rail_archive.validate(q, rail_archive.parse(reference), *archive)
+        if not item["replay"]["archive_equal"]:
+            raise ValueError(f"archive response changed {test}")
     print(test, "p50", *(round(s["p50_ms"], 3) for s in stats_by_exec.values()),
           "ratio", round(item["speedup"], 3), "SHA", digest(reference)[:12], flush=True)
     return item
@@ -119,12 +124,24 @@ def main():
     p.add_argument("--only", nargs="+")
     p.add_argument("--extra", action="append", type=Path, default=[], help="Additional rail_audit request")
     p.add_argument("--extra-only", action="store_true")
+    p.add_argument("--archive", type=Path, help="Archived MCU project with exposure and mesh records")
     args = p.parse_args()
     args.reference = args.reference.resolve(strict=True)
     args.candidate = args.candidate.resolve(strict=True)
     if args.reference == args.candidate or not 1 <= args.repeat <= 100:
         p.error("use distinct executables and 1..100 paired samples")
-    cases = {} if args.extra_only else public(args.history)
+    evidence = {}
+    source = None
+    if args.archive:
+        import rail_archive
+
+        if args.extra or args.extra_only:
+            p.error("archive cases cannot be mixed with external requests")
+        source, rows = rail_archive.inputs(args.archive, ("slices-detail", "plane-detail", "fine"))
+        cases = {k: q for k, (q, _) in rows.items()}
+        evidence = {k: (answer, source["board"]) for k, (_, answer) in rows.items()}
+    else:
+        cases = {} if args.extra_only else public(args.history)
     if args.only:
         cases = {x: cases[x] for x in args.only}
     for source in args.extra:
@@ -143,8 +160,13 @@ def main():
                   cases={})
     if report["binaries"]["reference"]["sha256"] == report["binaries"]["candidate"]["sha256"]:
         p.error("same binary")
+    if source:
+        report["archive"] = source
     for key, q in cases.items():
-        report["cases"][key] = run(args, key, q)
+        report["cases"][key] = run(args, key, q, evidence.get(key))
+        for name, exe in (("reference", args.reference), ("candidate", args.candidate)):
+            if digest(exe.read_bytes()) != report["binaries"][name]["sha256"]:
+                raise ValueError(f"executable changed during replay: {name}")
         (args.out / "summary.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
 
 

@@ -640,10 +640,12 @@ def inspect(record, book, oracle, physical=None):
         require(pkg[key] == ref[key], "package " + key)
     require(
         set(pkg["lands"]) == {"ball"}
+        and set(pkg["lands"]["ball"]) <= set(ref["lands"]["ball"]) | {"paste_offsets"}
         and pkg["lands"]["ball"].get("paste_offsets") is None
         and pkg.get("body_offset") is None,
         "package land groups",
     )
+    require(pkg.get("source") == ref["source"], "MCU land source or mask revision")
     fields(pkg["lands"]["ball"], **ref["lands"]["ball"])
     require(
         len(pkg["sites"]) == 144 and {s[0] for s in pkg["sites"]} == set(oracle),

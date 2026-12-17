@@ -9,6 +9,7 @@ mod mesh;
 pub(super) mod mixed;
 mod recover;
 mod taps;
+mod timing;
 mod tune;
 
 pub(super) fn fixed(p: &Pin) -> bool {
@@ -442,6 +443,9 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
     {
         domains::augment::run(b, &mut m, &mut runs, &mut open, goals, &mut rounds)?;
     }
+    if domains.as_ref().is_some_and(|goals| goals.retune) && !open.is_empty() && m.work < m.cap {
+        timing::retune(b, &mut m, &mut runs, &mut open, &reserved, &mut rounds)?;
+    }
     let tapped = if surface_taps && open.is_empty() {
         taps::run(b, &mut m, &mut runs)
     } else {
@@ -465,6 +469,7 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         None
     };
     let mut constraints = vec![];
+    let mut worst = Map::new();
     for (a, z, maximum) in &b.d.pairs {
         let lengths = [a, z].map(|k| {
             runs.iter()
@@ -473,17 +478,15 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
         });
         if let [Some(x), Some(y)] = lengths {
             let delta = (x - y).abs();
-            if delta > f64::from(*maximum) + 1e-8 {
-                for k in [a, z] {
-                    failed.insert(
-                        k.clone(),
-                        format!("length difference {delta} > {maximum} um"),
-                    );
-                }
+            for k in [a, z] {
+                worst_excess(&mut worst, k, delta, *maximum);
             }
             constraints
                 .push(json!({"nets":[a,z],"length_um":[x,y],"delta_um":delta,"max_um":maximum}));
         }
+    }
+    for (net, (delta, maximum)) in worst {
+        failed.insert(net, format!("length difference {delta} > {maximum} um"));
     }
     let errors = open
         .iter()
@@ -673,4 +676,31 @@ fn reconnect_scope(
         *runs = trial;
     }
     Ok(())
+}
+
+// Keep the original error format and all length_pairs. Compare violations
+// by excess over their own limits, keeping the first pair on an exact tie.
+fn worst_excess(worst: &mut Map<String, (f64, i32)>, net: &str, delta: f64, limit: i32) {
+    if delta > f64::from(limit) + 1e-8
+        && worst
+            .get(net)
+            .is_none_or(|&(d, t)| delta - f64::from(limit) > d - f64::from(t))
+    {
+        worst.insert(net.to_owned(), (delta, limit));
+    }
+}
+
+#[test]
+fn length_summary_preserves_worst_excess() {
+    let mut worst = Map::new();
+    for (delta, limit) in [(980., 500), (610., 500), (1200., 900), (500., 20)] {
+        worst_excess(&mut worst, "lane", delta, limit);
+    }
+    assert_eq!(worst["lane"], (980., 500));
+    worst_excess(&mut worst, "lane", 600., 100);
+    worst_excess(&mut worst, "peer", 200., 100);
+    worst_excess(&mut worst, "edge", 100. + 1e-9, 100);
+    assert_eq!(worst["lane"], (600., 100));
+    assert_eq!(worst["peer"], (200., 100));
+    assert!(!worst.contains_key("edge"));
 }

@@ -295,7 +295,7 @@ impl Search {
                 .then(a.parent.cmp(&b.parent))
                 .then(a.line.cmp(&b.line))
         });
-        let cost = (grid.pitch as usize).div_ceil(50).pow(2) * grid.layers;
+        let cost = grid.parent_cost();
         let available = max_nodes.saturating_sub(grid.nodes()) / cost;
         let mut picked = Vec::new();
         let mut covered = BTreeSet::new();

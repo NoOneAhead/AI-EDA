@@ -90,6 +90,37 @@ fn halves(thickness: f64, metal: impl Fn(usize, usize) -> bool) -> [f64; 4] {
     r
 }
 
+// Immutable source per layer. Only y membership survives a cell change.
+// Include tangent boxes and keep input order, then use the exact old predicate.
+pub(super) fn row_hits<T: Copy>(
+    source: &[T],
+    shape: impl Fn(T) -> Shape,
+) -> impl FnMut(Shape, &mut Vec<T>) {
+    let mut last = None;
+    let mut active = Vec::<T>::new();
+    move |cell: Shape, hits: &mut Vec<T>| {
+        debug_assert_eq!(cell.radius, 0);
+        let y = (cell.lo.1, cell.hi.1);
+        if last != Some(y) {
+            last = Some(y);
+            active.clear();
+            active.extend(source.iter().copied().filter(|&item| {
+                let s = shape(item);
+                let r = i64::from(s.radius);
+                i64::from(s.lo.1) - r <= i64::from(y.1) && i64::from(s.hi.1) + r >= i64::from(y.0)
+            }));
+        }
+        hits.clear();
+        hits.extend(active.iter().copied().filter(|&item| {
+            let s = shape(item);
+            let r = i64::from(s.radius);
+            i64::from(s.lo.0) - r <= i64::from(cell.hi.0)
+                && i64::from(s.hi.0) + r >= i64::from(cell.lo.0)
+                && s.touches(cell)
+        }));
+    }
+}
+
 pub(super) fn layer(
     w: &World,
     l: usize,
@@ -115,21 +146,21 @@ pub(super) fn layer(
         (drills.len() + voids.len()) * nx * ny <= 50_000_000,
         "thermal cut budget",
     )?;
+    let mut cut_hits = row_hits(voids, |s| s);
+    let mut bore_hits = row_hits(&drills, |s| s);
     let offset = |i: usize| ((2 * i + 1) as i32 * h + N as i32) / (2 * N as i32);
     for i in 0..nx * ny {
         let corner = Pt((i % nx) as i32 * h, (i / nx) as i32 * h);
         let cell = Shape::rect(corner.plus(Pt(h / 2, h / 2)), Pt(h + 2, h + 2));
         marks.clear();
-        cuts.clear();
-        bores.clear();
         marks.extend(
             w.near(cell, l, 0)
                 .filter_map(|(_, m)| m.s.touches(cell).then_some(m.s)),
         );
         if plane {
-            cuts.extend(voids.iter().copied().filter(|s| s.touches(cell)));
+            cut_hits(cell, &mut cuts);
         }
-        bores.extend(drills.iter().copied().filter(|s| s.touches(cell)));
+        bore_hits(cell, &mut bores);
         let copper = |x, y| {
             let p = Shape::circle(corner.plus(Pt(offset(x), offset(y))), 0);
             (plane
@@ -146,6 +177,59 @@ pub(super) fn layer(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn row_hits_match_full_scan_in_original_order() {
+        let points = [
+            (Shape::circle(Pt(125, 185), 11), 7),
+            (Shape::circle(Pt(-5, -5), 8), 3),
+            (Shape::circle(Pt(125, 185), 11), 1),
+            (Shape::circle(Pt(75, 60), 0), 2),
+            (Shape::circle(Pt(133, 47), 56), 4),
+        ];
+        let mut scan = row_hits(&points, |(s, _)| s);
+        let mut got = vec![];
+        for h in [125, 80] {
+            for k in [1, 3] {
+                for y in [0, 1, 2, 0] {
+                    for x in 0..4 {
+                        let ctr = Pt(x * h + h / 2, y * h + h / 2);
+                        let cell = Shape::rect(ctr, Pt(k * h + 2, k * h + 2));
+                        scan(cell, &mut got);
+                        let want: Vec<_> = points
+                            .iter()
+                            .copied()
+                            .filter(|(s, _)| s.touches(cell))
+                            .collect();
+                        assert_eq!(got, want);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn row_hits_keep_tangencies_and_widen_before_arithmetic() {
+        let lo = i32::MIN;
+        let hi = i32::MAX;
+        let circles = [
+            Shape::circle(Pt(hi, hi), 10),
+            Shape::circle(Pt(lo, lo), 10),
+            Shape::circle(Pt(hi - 5, hi - 5), 10),
+        ];
+        let mut scan = row_hits(&circles, |s| s);
+        let mut got = vec![];
+        for (p, expected) in [
+            (Pt(hi - 5, hi), vec![circles[0], circles[2]]),
+            (Pt(hi, hi), vec![circles[0]]),
+            (Pt(lo + 5, lo), vec![circles[1]]),
+            (Pt(lo + 6, lo), vec![]),
+            (Pt(lo, hi), vec![]),
+        ] {
+            scan(Shape::rect(p, Pt(0, 0)), &mut got);
+            assert_eq!(got, expected);
+        }
+    }
+
     #[test]
     fn disk_quarters_and_offset_rectangles() {
         let mut cells = [0.; 4];

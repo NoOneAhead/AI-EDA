@@ -282,11 +282,11 @@ fn design(q: &Value, out: Option<&Path>, project: bool) -> V {
         matches!(stage, "netlist" | "place" | "route") && out.is_none(),
         "BGA stage or direct export. Review power and geometry separately on the detailed routed design.",
     )?;
-    let b = Book::read("bga", "BgaParts/1")?;
+    let (b, base) = Book::document("bga", "BgaParts/1")?;
     let lib = library()?;
     let review = requirements(&r, &b)?;
-    let normal = power::conditions(&r, &b, &review, false)?;
-    let high = power::conditions(&r, &b, &review, true)?;
+    let normal = power::conditions(&r, &b, &review, false, project)?;
+    let high = power::conditions(&r, &b, &review, true, project)?;
     let w = io::compile(&b)?;
     let (mut a, near, caps) = build(&b, &w)?;
     if project {
@@ -326,7 +326,7 @@ fn design(q: &Value, out: Option<&Path>, project: bool) -> V {
         let recommended: i64 = parse(&b.interfaces["mcu"]["pad_trace_recommended_um"])?;
         let minimum: i64 = parse(&board["line"])?;
         board["line"] = json!(recommended.max(minimum));
-        let m = stock::select(board, &review, &lib)?;
+        let m = stock::select(board, &review, &lib, &base)?;
         board["gap"] = m["escape_window"]["adopted_gap_um"].clone();
         assembly::stock::apply(board, &m)?;
         for key in [

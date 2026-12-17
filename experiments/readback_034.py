@@ -140,6 +140,48 @@ def inventory(files, b, q, *, mounts=False):
     return order
 
 
+def through_opening(board):
+    """The design, never a drill table or a mask flash, selects the via finish."""
+    rules = board.get("rules", {})
+    if "through_opening_um" not in rules:
+        return None
+    opening, dims = rules["through_opening_um"], board.get("through_um")
+    check(type(opening) is int and opening > 0 and opening % 2 == 0
+          and isinstance(dims, list) and len(dims) == 3
+          and all(type(v) is int for v in dims)
+          and 0 < dims[1] < dims[0] <= opening <= dims[2], "E_THROUGH_OPENING")
+    return opening
+
+
+def via_label(at):
+    return f"VIA:{at[0]},{at[1]}"
+
+
+def through_openings(d):
+    """Both surface masks get the same round flashes, excluding all device holes."""
+    b = d["board"]
+    diameter = through_opening(b)
+    if diameter is None:
+        return {}
+    windows = {}
+    for route in d["routes"]:
+        for v in route["vias"]:
+            check(isinstance(v["at"], list) and len(v["at"]) == 2
+                  and all(type(x) is int for x in v["at"]), "E_THROUGH_KIND", v["at"])
+            at = tuple(v["at"])
+            key = via_label(at)
+            check(key not in windows and v["drill"] == "through"
+                  and all(type(v[k]) is int for k in ("first","last","tool","finished","land","plate","anti"))
+                  and [v["first"], v["last"]] == [1, len(b["copper"])]
+                  and v["nfp"] == [] and v["backdrill"] is None
+                  and all(v[k] is False for k in ("vip", "filled", "capped"))
+                  and [v["tool"], v["finished"], v["land"]] == b["through_um"],
+                  "E_THROUGH_KIND", at)
+            windows[key] = ((True, "round", diameter, diameter, at, None), route["net"])
+    check(windows, "E_MISSING_DRILL")
+    return windows
+
+
 def stack(files, board, lib, *, leads=None, fixed=None, minimums=(150, 150), process="ML23"):
     n, _, _ = stack_info(board["copper"])
     spec = read(files["process.json"])
@@ -158,15 +200,19 @@ def stack(files, board, lib, *, leads=None, fixed=None, minimums=(150, 150), pro
         check(n > 2 and leads, "E_SCOPE_MIXED_FINISH")
         start += " / fill and cap component VIP"
     # Separate mechanical NPTH require per-row finishes, even on SMT-only boards.
-    by_row = bool(leads or board.get("mounts"))
+    opening = through_opening(board)
+    dam = board.get("rules", {}).get("mask_dam_um", spec["policy"]["mask_bridge"])
+    check(type(dam) is int and spec["policy"]["mask_bridge"] <= dam <= 5000, "E_MASK_RULE")
+    by_row = bool(leads or board.get("mounts") or opening)
     mask = "mask per drill_table" if by_row else "tent"
     check(spec["sequence"] == f"{start} / {mask} / ENIG"
           and spec["mechanical"] == ("see mechanical_finish and drill_table"
                                      if by_row else "tented both sides"), "E_TENT")
     if by_row:
-        check(spec.get("mechanical_finish") == dict(routed_through="tented_both_sides",
+        check(spec.get("mechanical_finish") == dict(routed_through="open_both_sides" if opening else "tented_both_sides",
               component_lead="plated_open", component_vip="filled_capped",
-              npth="unplated", qualified=False), "E_FINISH")
+              npth="unplated", qualified=False)
+              and spec["mechanical_finish"]["qualified"] is False, "E_FINISH")
     check(
         spec["copper_um"] == board["copper"]
         and spec["dielectric_um"] == board["dielectric"]
@@ -438,6 +484,7 @@ def holes(files, spec, b, *, leads=None, fixed=None, minimum_finished_um=250):
         )
         actual[pt] = w
     by_at = {}
+    opening = through_opening(b)
     for entry in spec["drill_table"]:
         v = entry["hole"]
         at = tuple(v["at"])
@@ -454,6 +501,8 @@ def holes(files, spec, b, *, leads=None, fixed=None, minimum_finished_um=250):
         )
         vip = bool(fixed and at in fixed)
         check(all(v[k] is vip for k in ("filled", "capped", "vip")), "E_VIA_KIND", at)
+        if not opening or vip or (leads and at in leads):
+            check("mask_opening_um" not in entry, "E_VIA_OPENING", at)
         tool, land, plate = v["tool"], v["land"], v["plate"]
         check(
             v["finished"] == tool - 2 * plate
@@ -474,8 +523,12 @@ def holes(files, spec, b, *, leads=None, fixed=None, minimum_finished_um=250):
                   and entry.get("finish") == "plated_open", "E_LEAD_FINISH", at)
         else:
             check([tool, v["finished"], land] == b["through_um"], "E_DIAMETER", at)
-            if leads or b.get("mounts"):
-                check(entry.get("finish") == "tented_both_sides"
+            if opening:
+                check(type(entry.get("mask_opening_um")) is int
+                      and entry["mask_opening_um"] == opening, "E_VIA_OPENING", at)
+            if opening or leads or b.get("mounts"):
+                finish = "open_both_sides" if opening else "tented_both_sides"
+                check(entry.get("finish") == finish
                       and not {"component_terminal", "assembly"}.intersection(entry),
                       "E_VIA_FINISH", at)
         check(

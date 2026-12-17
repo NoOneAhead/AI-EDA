@@ -71,6 +71,9 @@ def rejection_plan(files, usage, *, family=None, generation=None):
             plan["reply_link"] = "stale controller link summary"
         if family == "usb_uart":
             plan["lost_usb_power"] = "lost USB rail replay"
+        if family == "bga_controller" and (generation is None or generation >= 68):
+            plan["lost_bga_power"] = "lost BGA rail replay"
+            plan["changed_bga_rise"] = "lost BGA rail replay"
     return plan
 
 
@@ -157,6 +160,12 @@ def reopen_plan(pkg, idx):
             result=(dict(ok=True, board=d["board"], result=d, schematic=s), True),
             status=(dict(d, ok=True, holds=[]), True),
         )
+        if idx.get("engine") == "bga_controller" and "through_opening_um" in d["board"]["rules"]:
+            # Retain the real board, mask revision and routed copper. Empty approval
+            # flags and deletion of the load case cannot authorize that revision.
+            stripped = dict(d, ok=True, status="review_only", holds=[])
+            stripped.pop("recommended_conditions")
+            cases["stripped_mask_review"] = (stripped, True)
         if idx.get("engine") in ("ether_controller", "usb_uart"):
             # Nested reopen requests must supply the original differential
             # contract, fixture and explicitly declared access obligations.
@@ -173,7 +182,11 @@ def reopen_plan(pkg, idx):
 
     for tag, (design, blocked) in cases.items():
         holds = ["upstream"] if blocked else []
-        if "physical" in design and idx["power"]["ok"] is False:
+        active = next((item for item in (design, design.get("solution", {}), design.get("result", {}))
+                       if "recommended_conditions" in item), None)
+        if (("physical" in design and idx["power"]["ok"] is False) or
+                (active is not None and idx.get("engine") == "bga_controller"
+                 and read(pkg / "review.json")["power"]["ok"] is False)):
             holds.append("power_or_thermal")
         yield (
             tag,
@@ -428,10 +441,14 @@ def controls(directory, *, scratch=None, generation=None):
                 stale = read(work / "recheck.json")
                 stale["binding"]["link_sha256"] = "0" * 64
                 changed("stale_recheck_link", "recheck", stale)
-            if "lost_usb_power" in plan:
-                stale = read(work / "recheck.json")
-                stale.pop("power")
-                changed("lost_usb_power", "recheck", stale)
+            for case in ("lost_usb_power", "lost_bga_power", "changed_bga_rise"):
+                if case in plan:
+                    stale = read(work / "recheck.json")
+                    if case == "changed_bga_rise":
+                        stale["power"]["max_rise_k"] += 1.0
+                    else:
+                        stale.pop("power")
+                    changed(case, "recheck", stale)
         if family in ("usb_uart", "precision", "buck_layout", "bga_controller", "phase_bridge", "ether_controller"):
             item = read(work / "electrical.json")
             if family == "usb_uart":

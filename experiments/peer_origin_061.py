@@ -856,7 +856,7 @@ def inspect(pkg, query, *, mutate, root=Path(".")):
              and source["key"] == design["key"] and source["solution"]["open"] == []
              and source["geometry_ok"] is True and source["ok"] is False
              and source["status"] == design["status"] == "structure_only"
-             and source["holds"] == index["holds"] == ["upstream"]
+             and source["holds"] == ["upstream"] and index["holds"] == review["holds"]
              and index["evidence_gaps"] == ["through_hole_tolerances", "pressed_stack",
                   "return_path_and_host_loading", "power_and_temperature"]
              and index["power"]["status"] == review["power"]["status"]

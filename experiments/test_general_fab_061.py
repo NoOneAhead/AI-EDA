@@ -171,6 +171,64 @@ def heavy_controls(d, src, details, stats, masks, prints, root, pkg, actual):
     actual["stock_relative_balance"] = "COPPER_BALANCE_DENOMINATOR"
 
 
+def opening_controls(d, files, model, objects, src, root, pkg):
+    """Re-sign defective per-hole claims and both films independently."""
+    rejected = {}
+    diameter = rb.through_opening(d["board"])
+    if diameter is None:
+        return rejected
+    command, _ = next(iter(rb.through_openings(d).values()))
+    x, y = command[4]
+    mark = f"X{x*1000}Y{y*1000}D03*".encode()
+
+    def inject(label, key, raw, code):
+        check(raw != files[key], "E_CONTROL_INPUT", key)
+        altered = {**files, key:raw}
+        altered["manifest.json"] = rb.encode(rb.digests(altered))
+        if code == "E_DRILL_TABLE":
+            return g.mutation(label, code, lambda: topology(d, altered, root), rejected)
+        g.mutation(label, code, lambda: (
+            g.cam(d, altered, src, root, objects, package=pkg) if key == "process.json"
+            else g.window.mask_data(d, altered, model)), rejected)
+
+    for i in (1, len(d["board"]["copper"])):
+        key = f"Mask{i}.gbr"
+        inject(f"missing_via_window_{i}", key, files[key].replace(mark, b"", 1), "E_MASK")
+        moved = f"X{(x+1)*1000}Y{y*1000}D03*".encode()
+        inject(f"shifted_via_window_{i}", key, files[key].replace(mark, moved, 1), "E_MASK")
+    # A correctly centred flash on the wrong film is still a defect.
+    paste = files["Paste1.gbr"]
+    aperture = max([9, *map(int, re.findall(rb"%ADD(\d+)", paste))]) + 1
+    head = f"%ADD{aperture}C,{diameter/1000:.3f}*%\nG01*".encode()
+    tail = f"D{aperture}*\n".encode() + mark + b"\nM02*"
+    inject("via_paste", "Paste1.gbr", paste.replace(b"G01*", head, 1).replace(b"M02*", tail, 1), "E_PASTE")
+    for kind, code in (("summary","E_FINISH"), ("finish","E_VIA_FINISH"),
+                       ("missing","E_VIA_OPENING"), ("size","E_VIA_OPENING"),
+                       ("typed_span","E_DRILL_TABLE"), ("filled","E_VIA_KIND")):
+        spec = rb.read(files["process.json"])
+        row = next(r for r in spec["drill_table"] if r["hole"]["at"] == [x, y])
+        if kind == "summary":
+            spec["mechanical_finish"]["routed_through"] = "tented_both_sides"
+        elif kind == "finish":
+            row["finish"] = "tented_both_sides"
+        elif kind == "missing":
+            row.pop("mask_opening_um")
+        elif kind == "size":
+            row["mask_opening_um"] += 2
+        elif kind == "typed_span":
+            row["hole"]["first"] = True
+        else:
+            row["hole"]["filled"] = True
+        inject("via_window_" + kind, "process.json", rb.encode(spec), code)
+    b = d["board"]
+    for label, value in (("odd",diameter-1), ("float",float(diameter)),
+                         ("undersized",b["through_um"][0]-2), ("oversized",b["through_um"][2]+2)):
+        altered = dict(b, rules=dict(b["rules"], through_opening_um=value))
+        g.mutation("via_rule_" + label, "E_THROUGH_OPENING",
+                   lambda: rb.through_opening(altered), rejected)
+    return rejected
+
+
 def run(pkg, root, data=None):
     if data is None:
         data = g.audit(pkg, mutate=True, root=root)
@@ -327,6 +385,7 @@ def run(pkg, root, data=None):
                 actual,
             )
     masks, prints, limits = g.window.mask_data(d, files, model)
+    actual.update(opening_controls(d, files, model, objects, src, root, pkg))
     if model.get("mask_flashes"):
         owner, flashes = next(iter(model["mask_flashes"].items()))
         for key, code in (("L1.gbr", "E_COPPER_ART"), ("Mask1.gbr", "E_MASK"), ("Paste1.gbr", "E_PASTE")):
@@ -657,6 +716,26 @@ def run(pkg, root, data=None):
         deck = dict(d, board=dict(d["board"], gap=d["board"]["gap"] - 1))
         g.mutation("gap_laundering", "E_ESCAPE",
                    lambda: g.window.declaration(deck, src, root), actual)
+    b = d["board"]
+    if rb.through_opening(b) is not None:
+        # A genuine source for one rule cannot certify unrelated process limits.
+        profile = data["checks"]["M09"]["profile"]
+        if profile and profile["stock"]["vendor"] == "AISLER":
+            reference = rb.reference(Path(root) / "library/bga-process/untented.json")
+            policy = rb.reference(Path(root) / "library/hdi/parts23.json")[b["process"]]
+            ref = dict(reference["sources"]["via_mask"], entry=profile["stock"]["entry"],
+                       through_um=b["through_um"])
+            tool, finished, _ = b["through_um"]
+            for key, value in {"residual_inner_pct_min": 0, "hole_xy_um": 10,
+                               "drill_diameter_tolerance_um": 10, "plating_um": (tool - finished) / 2,
+                               "guaranteed_finished_min_um": finished, "mask_registration_um": 10}.items():
+                bad = deepcopy(profile)
+                bad["stock" if key == "residual_inner_pct_min" else "supplier"][key] = value
+                bad["supplier"]["window_sources"] = {key: ref}
+                g.mutation("unrelated_source_" + key, "E_UNSUPPORTED_GUARANTEE",
+                           lambda: g.window.open_via_margins(
+                               b, bad, dict(**geometry, **limits), stats, policy,
+                               dict(tent_um=0), dict(tent_um=0), []), actual)
     heavy = len(d["board"]["copper"]) == 6 and "stock" in src
     if heavy:
         heavy_controls(d, src, dict(**geometry, **limits), stats, masks, prints, root, pkg, actual)

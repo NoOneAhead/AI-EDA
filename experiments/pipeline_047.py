@@ -28,6 +28,14 @@ def run(root, version, actions, gate, *, groups=None):
     digest = sha(EXE)
 
     def launch(name):
+        try:
+            return execute(name)
+        except BaseException as error:
+            if batch is not None:
+                batch.abort(name, error)
+            raise
+
+    def execute(name):
         begin = time.perf_counter() - start
         log = root / (name + ".log")
         print("start", name, round(begin, 3), flush=True)
@@ -37,8 +45,11 @@ def run(root, version, actions, gate, *, groups=None):
             cpus = groups[0 if name == "primary" else 1]
             env["AIEDA_RELEASE_CPUS"] = ",".join(map(str, cpus))
         with log.open("xb") as data:
-            subprocess.run([sys.executable, "-B", "experiments/" + actions, name],
-                           stdout=data, stderr=subprocess.STDOUT, check=True, env=env)
+            if batch is not None:
+                batch.worker(name, data, env)
+            else:
+                subprocess.run([sys.executable, "-B", "experiments/" + actions, name],
+                               stdout=data, stderr=subprocess.STDOUT, check=True, env=env)
         finish = time.perf_counter() - start
         print("end", name, round(finish, 3), flush=True)
         row = dict(task=name, begin=begin, finish=finish)
@@ -49,7 +60,10 @@ def run(root, version, actions, gate, *, groups=None):
     def lane(*jobs):
         return [launch(k) for k in jobs]
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    from release_workers import supervise
+
+    # On failure close this job before ThreadPoolExecutor waits for its workers.
+    with ThreadPoolExecutor(max_workers=4) as pool, supervise(root, version, actions, digest, start) as batch:
         if groups:
             primary = pool.submit(launch, "primary")
         history = pool.submit(launch, "history")

@@ -59,7 +59,7 @@ def controls(*, split=False):
     )
     save(PROJECT / "flux_limits.json", flux_limits_057.verify(EXE))
     python("test_mcu_leakage_056", PROJECT / "cold/initial/package")
-    save(PROJECT / "coupon.json", sweep(EXE, True))
+    save(PROJECT / "coupon.json", sweep(EXE, True, round_lands=GENERATION >= 68))
     from fit_controls_056 import negative
 
     guards = negative(
@@ -206,6 +206,10 @@ def gate(version=None):
     controls = read(PROJECT / "coupon.json")
     assert controls["executable_sha256"] == sha(EXE)
     assert len(controls["rejected"]) == 16
+    if GENERATION >= 68:
+        disc = controls["circular"]
+        assert "curved_face" in controls["rejected"] and disc["rejected_square"] is True
+        assert disc["field_error_k"] < 1e-5 and disc["status"] == "limit_exceeded"
     assert {c["pitch_um"] for c in controls["cases"]} == {100, 125, 200, 250, 500}
     assert all(c["field_error_k"] < 1e-5 for c in controls["cases"])
     folder = PROJECT / "physical"

@@ -424,6 +424,12 @@ def check_reopen(directory, pkg, d, report, engine, exe, generation):
     query = dict(op="fabrication_review", design=d, repair=False, detail=True)
     controller = report.get("family") == "ether_controller"
     failed_usb = report.get("family") == "usb_uart" and d["physical"]["all_screens_met"] is False
+    # The BGA source carries one explicit, re-solvable DC/thermal case.
+    # Require fresh power even on a screened board. Legacy replay remains
+    # byte-comparable to its archived pre-68 contract.
+    rail = report.get("family") == "bga_controller" and (
+        generation is None or generation >= 68
+    )
     strict = controller or (generation is not None and generation >= 64)
     stored = read(pkg / "review.json")["candidate"] if controller else d
 
@@ -456,7 +462,7 @@ def check_reopen(directory, pkg, d, report, engine, exe, generation):
         row = {k: answer[k] for k in (
             "board", "ok", "holds", "artifact", "measured", "production", "qualified"
         )}
-        if failed_usb:
+        if failed_usb or rail:
             row["power"] = answer["power"]
         if strict or generation is None:
             row["binding"] = binding(answer["candidate"])
@@ -479,6 +485,13 @@ def check_reopen(directory, pkg, d, report, engine, exe, generation):
         need(review["holds"] == ["upstream", "power_or_thermal"]
              and same(review.get("power"), read(pkg / "review.json")["power"]),
              "lost USB rail replay")
+    if rail:
+        from wire_guard_060 import same
+        archived = read(pkg / "review.json")
+        need("recommended_conditions" in d
+             and same(review.get("power"), archived["power"])
+             and review["holds"] == archived["holds"] == d["holds"],
+             "lost BGA rail replay")
     return review
 
 

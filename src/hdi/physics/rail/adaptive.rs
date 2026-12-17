@@ -1,6 +1,7 @@
 //! Locally refined face conductances for an equipotential annulus model.
 //! Nodes are not indexed by rounded physical positions. Via ports already
 //! exist in the trace/barrel graph. Each refined block owns its interior.
+use super::super::sheet::row_hits;
 use super::*;
 
 struct Block {
@@ -156,6 +157,8 @@ pub(super) fn assemble(
     let mut tests = 0;
     let mut cuts = vec![];
     let mut pads = vec![];
+    let mut cut_hits = row_hits(&obstacles, |s| s);
+    let mut pad_hits = row_hits(&taps, |(s, _)| s);
     // Previous sheets allocate unnamed cell nodes outside the coordinate
     // map. Do not alias them when allocating the next plane of this net.
     let mut next = g.node.len().max(g.mesh_nodes);
@@ -163,10 +166,8 @@ pub(super) fn assemble(
         let x = (i % m.nx) as i32 * h;
         let y = (i / m.nx) as i32 * h;
         let halo = Shape::rect(Pt(x + h / 2, y + h / 2), Pt(3 * h + 2, 3 * h + 2));
-        cuts.clear();
-        pads.clear();
-        cuts.extend(obstacles.iter().copied().filter(|s| s.touches(halo)));
-        pads.extend(taps.iter().copied().filter(|(s, _)| s.touches(halo)));
+        cut_hits(halo, &mut cuts);
+        pad_hits(halo, &mut pads);
         let n = if !cuts.is_empty()
             || !pads.is_empty()
             || !halo.inside(b.d.size, b.d.rules.copper_edge())

@@ -57,7 +57,8 @@ pub(super) fn routing(b: &Board, req: &mut Value) -> Res<()> {
     req["bus_recover"] = json!(true);
     req["bus_control_layer"] = json!(control);
     req["bus_mesh"] = json!(true);
-    req["bus_domains"] = json!({"references":refs,"remap":true,"augment":true,"transfer":true});
+    req["bus_domains"] =
+        json!({"references":refs,"remap":true,"augment":true,"transfer":true,"retune":true});
     Ok(())
 }
 

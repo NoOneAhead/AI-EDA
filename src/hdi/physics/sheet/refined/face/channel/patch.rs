@@ -57,8 +57,8 @@ impl Context<'_, '_> {
             bores: &[],
             wall: None,
         };
-        let xx = grid::axis(x, pitch, 0, &[], true)?;
-        let yy = grid::axis(y, pitch, 1, &[], true)?;
+        let xx = grid::axis(x, pitch, 0, &[], true, self.grid.child_pitch)?;
+        let yy = grid::axis(y, pitch, 1, &[], true, self.grid.child_pitch)?;
         let nx = xx.len() - 1;
         let count = nx * (yy.len() - 1);
         let cost = count.saturating_mul(1 + marks.len() + layer.sides[tile].len());

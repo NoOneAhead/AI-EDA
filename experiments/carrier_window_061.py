@@ -119,6 +119,29 @@ def selected_lands(path, cards, selection):
         )
 
 
+def open_via_book(library, source, mcu):
+    """Bind a process-specific mask change to the original component and independent stack card."""
+    path = library / "bga-process/untented.json"
+    book = rb.reference(path)
+    digest = rb.sha(path.read_bytes())
+    design = book["design"]
+    limits = book["supplier"]
+    check(book["schema"] == "UntentedLaminateCandidates/1" and book["units"] == "um"
+          and book["qualified"] is False and limits["tent"] is False
+          and limits["via_tool_adjusted"] is False
+          and design["base_sha256"] == rb.sha((library / "bga/parts.json").read_bytes())
+          and design["entry_mpn"] == mcu["mpn"] and design["revision"]
+          and canonical(source.get("stock_provenance")) == canonical(dict(
+              sources=book["sources"], scope=book["scope"], sha256=digest, design=design)),
+          "E_STOCK")
+    land = mcu["package"]["lands"]["ball"]
+    check(design["pitch_um"] == mcu["pitch_um"] and design["max_shared_balls"] == 2
+          and land["size"] == land["paste"] == [design["ball_copper_um"]]*2
+          and design["ball_mask_um"] == land["size"][0] + 2*limits["mask_expansion_advised_um"]
+          and 0 < design["ball_mask_um"] < mcu["pitch_um"], "E_MASK_REVISION")
+    return book, digest
+
+
 def grid_records(library, source):
     """Translate the signed ball map, keeping pad numbers, mask and stencil independent."""
     book = rb.reference(library / "bga/parts.json")
@@ -128,6 +151,12 @@ def grid_records(library, source):
           and source["selected"]["balls"] == m["ball_count"], "E_BALL_CARD")
     records = dict(book["parts"])
     check(m["mpn"] not in records, "E_BALL_DUPLICATE")
+    if (source.get("laminate") or {}).get("vendor") == "AISLER":
+        process, digest = open_via_book(library, source, m)
+        design = process["design"]
+        m = deepcopy(m)
+        m["package"]["lands"]["ball"]["mask"] = [design["ball_mask_um"]]*2
+        m["package"]["source"].update(mask_revision=design["revision"], mask_card_sha256=digest)
     records[m["mpn"]] = ball_card(m)
     return records
 
@@ -870,6 +899,9 @@ def mask_data(d, files, p):
     b = d["board"]
     n = len(b["copper"])
     policy = rb.read(files["process.json"])["policy"]
+    dam = b["rules"].get("mask_dam_um", policy["mask_bridge"])
+    check(type(dam) is int and policy["mask_bridge"] <= dam <= 5000, "E_MASK_DAM_RULE")
+    via_windows = rb.through_openings(d) if "through_opening_um" in b["rules"] else {}
     masks = {}
     paste = {}
     marks = []
@@ -890,6 +922,8 @@ def mask_data(d, files, p):
                     net,
                 )
                 openings["TP:" + net] = (flash(c["at"], c["opening_um"]), net)
+        check(openings.keys().isdisjoint(via_windows), "E_DUPLICATE_WINDOW")
+        openings.update(via_windows)
         for kind, data in (
             ("Mask", [cmd for k, (c, _) in openings.items()
                       for cmd in p.get("mask_flashes", {}).get(k, [c])]),
@@ -924,7 +958,7 @@ def mask_data(d, files, p):
     web = min((v["mask_dam_um"] for v in faces.values() if v["mask_dam_um"] is not None), default=None)
     clearance = min((v["paste_gap_um"] for v in faces.values() if v["paste_gap_um"] is not None), default=None)
     check(
-        web is not None and web >= policy["mask_bridge"] and clearance is not None and clearance > 0,
+        web is not None and web >= dam and clearance is not None and clearance > 0,
         "E_WINDOW_GAP",
     )
     return (
@@ -1038,6 +1072,7 @@ def measure(d, p, geo, masks):
     trace_masks = []
     drill_clear = []
     tent = []
+    via_land_to_mask = []
     slits = []
     cavities = []
     dimensions = []
@@ -1046,6 +1081,8 @@ def measure(d, p, geo, masks):
     smd = {(layer, at) for layer, at, *_ in p["pads"].values()
            if at not in geo.get("leads", {})} if ball else set()
     drilled = np.asarray([sh.Point(at) for at in holes], dtype=object)
+    exposed = ({rb.via_label(xy): xy for xy in holes}
+               if "through_opening_um" in b["rules"] else {})
     min_edge = min(x.distance(geo["outline"].boundary) for x in geo["metal"].values())
     for i, items in geo["items"].items():
         if str(i) in b["planes"]:
@@ -1117,9 +1154,15 @@ def measure(d, p, geo, masks):
         for label, (opening, net) in masks.get(i, {}).items():
             shape, r = rb.core(opening)
             distances = sh.distance(shape, drilled).tolist()
-            for (at, (via, _)), separation in zip(holes.items(), distances, strict=True):
+            for (at, (via, owner)), separation in zip(holes.items(), distances, strict=True):
                 if at in geo.get("leads", {}) or p.get("fixed", {}).get(at) == label:
                     continue
+                if exposed.get(label) == at:
+                    check(net == owner and opening == flash(at,b["rules"]["through_opening_um"]),
+                          "E_VIA_WINDOW", label)
+                    continue
+                if exposed:
+                    via_land_to_mask.append(separation - r - via["land"] / 2)
                 tent.append(separation - r - via["tool"] / 2)
             for m in tree.query(shape, predicate="dwithin", distance=bound + r + 2000):
                 if items[m][1] != net:
@@ -1155,6 +1198,7 @@ def measure(d, p, geo, masks):
         mask_foreign_clear_um=min(foreign)[0],
         worst_mask=min(foreign),
         hole_gap_um=via_spacing,
+        **({"min_via_land_to_other_mask_um":min(via_land_to_mask)} if exposed else {}),
         min_tent_clear_um=min(tent),
         drill_foreign_clear_um=min(drill_clear),
         open_slits=slits,
@@ -1412,11 +1456,22 @@ def fixtures(d, geo, p, masks, paste, spec):
 
 def eight_layer(d, source, root):
     """Reconstruct stock and nominal square-grid drill ranking from the signed catalog."""
-    path = Path(root) / "library/laminate/eight_layer.json"
-    book = rb.reference(path)
-    digest = rb.sha(path.read_bytes())
-    limits = book["supplier"]
+    library = Path(root) / "library"
     b = d["board"]
+    device = rb.reference(library / "bga/parts.json")["interfaces"]["mcu"]
+    opened = source["laminate"]["vendor"] == "AISLER"
+    if opened:
+        book, digest = open_via_book(library,source,device)
+        target = book["design"]
+    else:
+        path = library / "laminate/eight_layer.json"
+        book = rb.reference(path)
+        digest = rb.sha(path.read_bytes())
+        check(book["schema"] == "NextPCBLaminateCandidates/1"
+              and book["qualified"] is False
+              and source.get("stock_provenance") == dict(
+                  sources=book["sources"], scope=book["scope"], sha256=digest), "E_STOCK")
+    limits = book["supplier"]
     pct = limits["board_tolerance_pct"]
     fits = []
     for row in book["choices"]:
@@ -1426,16 +1481,12 @@ def eight_layer(d, source, root):
               and core == core[::-1] and min(copper + core) > 0, "E_STOCK")
         if (100 - pct) * t <= total * 100 <= (100 + pct) * t:
             fits.append((t * (100 + pct) // 100 - total, row))
-    check(fits and book["schema"] == "NextPCBLaminateCandidates/1"
-          and book["qualified"] is False
-          and source.get("stock_provenance") == dict(
-              sources=book["sources"], scope=book["scope"], sha256=digest),
-          "E_STOCK")
+    check(fits, "E_STOCK")
     room, stock = max(reversed(fits), key=lambda r: r[0])
-    check(stock == source["laminate"] and stock["vendor"] == "NextPCB"
+    check(canonical(stock) == canonical(source["laminate"])
+          and stock["vendor"] == ("AISLER" if opened else "NextPCB")
           and stock["entry"] in book["sources"], "E_STOCK")
-    ref = rb.reference(Path(root) / "library/hdi/parts23.json")["ML23"]
-    device = rb.reference(Path(root) / "library/bga/parts.json")["interfaces"]["mcu"]
+    ref = rb.reference(library / "hdi/parts23.json")["ML23"]
     opening = device["package"]["lands"]["ball"]["mask"][0]
     pitch, dam = device["pitch_um"], ref["mask_bridge"]
     # The controller deck starts with 120 um line/space. Recompute the
@@ -1443,9 +1494,39 @@ def eight_layer(d, source, root):
     line = max(device["pad_trace_recommended_um"], 120)
     diameter = device["package"]["lands"]["ball"]["size"][0]
     maximum = (pitch - line - diameter) // 2
-    allowance = (opening - diameter) / 2 + limits["mask_registration_um"]
-    increase = allowance + line * limits["trace_width_tolerance_pct"] / 200 > 120
-    gap = max(120, min(maximum, 1000)) if increase else 120
+    extra = {}
+    if opened:
+        opening = target["ball_mask_um"]
+        gap = max(120, target["minimum_gap_um"], limits["gap_um"])
+        parts = [p for p in b["parts"] if p["mpn"] == device["mpn"]]
+        check(len(parts) == 1 and b["process"] == "ML23" and stock["finish"] == "ENIG"
+              and stock["mask"] == "both" and stock["copper_um"] == [35]*8
+              and line >= limits["line_um"] and gap <= maximum, "E_STOCK")
+        part = parts[0]
+        expected = deepcopy(device["package"])
+        expected["lands"]["ball"]["mask"] = [opening]*2
+        expected["source"].update(mask_revision=target["revision"],mask_card_sha256=digest)
+        package = part["package"]
+        land = package["lands"]["ball"]
+        original = expected["lands"]["ball"]
+        check(package["source"] == expected["source"] and
+              all(land[k] == original[k] for k in ("mask","size","paste")),
+              "E_MASK_REVISION")
+        eligible = {part["bind"][key] for key,pin in device["balls"].items()
+                    if pin["role"] == "power" and pin["name"] == target["terminal_supply"]}
+        want = dict(through_opening_um=target["via_opening_um"],
+                    plane_web_um=target["plane_web_um"], plane_fanout=sorted(eligible),
+                    drill_reserve_um=max(0, limits["drill_spacing_um"]-ref["hole_gap"]),
+                    mask_dam_um=limits["actual_dam_min_um"])
+        check(len(eligible)==1 and eligible <= set(b["planes"].values())
+              and b["ground"] not in eligible
+              and target["plane_web_um"] >= max(limits["line_um"],ref["min_line"])
+              and canonical({k:b["rules"].get(k) for k in want}) == canonical(want), "E_OPEN_VIA_POLICY")
+        extra = dict(via_opening_um=target["via_opening_um"], mask_dam_um=limits["actual_dam_min_um"])
+    else:
+        allowance = (opening - diameter) / 2 + limits["mask_registration_um"]
+        increase = allowance + line * limits["trace_width_tolerance_pct"] / 200 > 120
+        gap = max(120, min(maximum, 1000)) if increase else 120
     check((b["line"], b["gap"]) == (line, gap)
           and source.get("escape_window") == dict(
               line_um=line, minimum_gap_um=120, adopted_gap_um=gap,
@@ -1458,6 +1539,15 @@ def eight_layer(d, source, root):
         clearance = hypot(pitch / 2, pitch / 2) - (opening + land) / 2 >= dam
         finished = bore >= b["min_finished_um"]
         foreign = hypot(pitch / 2, pitch / 2) - (diameter + land) / 2 >= gap
+        if opened:
+            lo,hi = limits["mechanical_drill_um"]
+            via = extra["via_opening_um"]
+            check(lo <= tool <= hi and tool >= ref["min_tool"]
+                  and not tool % limits["drill_step_um"]
+                  and tool-bore == 2*target["nominal_plate_um"]
+                  and tool < via == tool+limits["via_opening_over_drill_um"] <= land
+                  and hypot(pitch/2,pitch/2)-(opening+via)/2 >= extra["mask_dam_um"],
+                  "E_OPEN_VIA_DESIGN")
         records.append(dict(through_um=sizes, annulus=annulus, opening=clearance,
                             foreign_copper=foreign, finished=finished))
         if annulus and clearance and foreign and finished:
@@ -1466,12 +1556,16 @@ def eight_layer(d, source, root):
           and canonical(source.get("drill_design")) == canonical(dict(
               through_um=b["through_um"], considered=records, pitch_um=pitch, opening_um=opening,
               dam_um=dam, minimum_ring_um=ring, tolerance_status="unverified",
-              nominal_headroom_um=room)), "E_DRILL_DESIGN")
+              nominal_headroom_um=room, **extra)), "E_DRILL_DESIGN")
     return dict(sha256=digest, stock=stock, supplier=limits, qualified=False)
 
 
 def declaration(d, source, root):
     b = d["board"]
+    if b["process"] == "ML23" and len(b["copper"]) == 8:
+        flags = {"plane_fanout","plane_web_um","mask_dam_um","through_opening_um"}
+        check(bool(flags.intersection(b["rules"])) ==
+              ((source.get("laminate") or {}).get("vendor") == "AISLER"), "E_OPEN_VIA_POLICY")
     if len(b["copper"]) == 6 and b["process"] == "ML":
         if "stock" in source:
             from heavy_stock import declaration as heavy_declaration
@@ -1515,6 +1609,101 @@ def declaration(d, source, root):
             "E_STOCK",
         )
     return dict(sha256=rb.sha(raw), stock=name)
+
+
+def open_via_margins(b, profile, details, info, policy, ordinary, stressed, risks):
+    """The submitted tool, finished-bore model and supplier tolerances are separate quantities."""
+    stock, limits = profile["stock"], profile["supplier"]
+    tool,bore,land = b["through_um"]
+    lo,hi = limits["mechanical_drill_um"]
+    opening = b["rules"]["through_opening_um"]
+    check(min(b["size"]) > limits["size_gt_um"] and max(b["size"]) <= limits["size_max_um"],
+          "E_FACTORY_SIZE")
+    depth = stock["nominal_board_um"] * (1 + limits["board_tolerance_pct"]/100)
+    ordinary.update(
+        tool_um=min(tool-lo,hi-tool),
+        annulus_um=(land-tool)/2-limits["one_oz_annulus_min_um"],
+        drill_pair_um=details["hole_gap_um"]-max(policy["hole_gap"],limits["drill_spacing_um"]),
+        smd_um=details["min_smd_um"]-limits["smd_min_um"],
+        supplier_edge_um=details["min_edge_um"]-limits["edge_min_um"],
+        supplier_mask_dam_um=details["mask_dam_um"]-limits["actual_dam_min_um"],
+        supplier_line_um=details["min_trace_um"]-limits["line_um"],
+        supplier_gap_um=details["min_copper_um"]-limits["gap_um"],
+        via_land_other_mask_um=details["min_via_land_to_other_mask_um"]-policy["mask_bridge"],
+        opening_over_tool_um=(opening-tool)/2,
+        opening_inside_land_um=(land-opening)/2,
+        aspect_margin=policy["aspect_milli"]/1000-depth/tool,
+    )
+    # Only distinct windows contribute to these values. The nominal central window is intentional.
+    ordinary["other_mask_to_tool_um"] = ordinary.pop("tent_um")
+    stressed["other_mask_to_tool_um"] = stressed.pop("tent_um")
+    stressed["supplier_drill_pair_um"] = ordinary["drill_pair_um"] - 2*hypot(50,50) - 75
+    stressed["exposed_hole_um"] = (opening-tool-75)/2 - hypot(50,50) - hypot(15,15)
+
+    # Unattached supplier figures and a self-cited URL cannot qualify this window.
+    # Only a matching independently reviewed extract and its source can supply a limit.
+    def guaranteed(key, meaning):
+        residual = key == "residual_inner_pct_min"
+        value = (stock if residual else limits).get(key)
+        if value is None:
+            return None
+        refs = limits.get("window_sources")
+        ref = refs.get(key) if isinstance(refs, dict) else None
+        check(type(value) in (int, float) and 0 <= value <= (100 if residual else tool)
+              and isinstance(ref, dict) and ref.get("entry") == stock["entry"]
+              and ref.get("through_um") == b["through_um"]
+              and isinstance(ref.get("url"), str) and ref["url"].startswith("https://community.aisler.net/")
+              and isinstance(ref.get("locator"), str) and ref["locator"].strip(),
+              "E_UNSUPPORTED_GUARANTEE", key)
+        digest = ref.get("sha256")
+        check(isinstance(digest, str) and len(digest) == 64
+              and all(x in "0123456789abcdef" for x in digest), "E_UNSUPPORTED_GUARANTEE", key)
+        # This directory belongs to the auditor. Never resolve a caller-provided path.
+        base = Path(__file__).resolve().with_name("open_via_sources")
+        raw, review = base / (digest + ".raw"), base / (digest + ".json")
+        check(base.resolve() == base and not base.is_symlink()
+              and all(p.is_file() and not p.is_symlink() for p in (raw, review, review.with_suffix(".sha256")))
+              and rb.sha(raw.read_bytes()) == digest, "E_UNSUPPORTED_GUARANTEE", key)
+        scope = {k: v for k, v in stock.items() if k != "residual_inner_pct_min"}
+        claim = dict(source=ref, stack=scope, through_um=b["through_um"], opening_um=opening,
+                     finish="open_both_sides", quantity=key, value=value, meaning=meaning)
+        evidence = rb.reference(review)
+        check(isinstance(evidence, dict) and evidence.get("schema") == "ReviewedOpenViaLimits/1"
+              and isinstance(evidence.get("limits"), list)
+              and any(canonical(row) == canonical(claim) for row in evidence["limits"]),
+              "E_UNSUPPORTED_GUARANTEE", key)
+        return value
+
+    residual = guaranteed("residual_inner_pct_min",
+                          "explicit_no_inner_minimum" if stock.get("residual_inner_pct_min") == 0
+                          else "minimum_each_inner_layer_pct_of_board_area")
+    if residual is None:
+        risks.append("UNVERIFIED_INNER_COPPER_REQUIREMENT")
+    else:
+        ordinary["inner_pp"] = 100*min(info["copper_fraction"][i] for i in range(2,len(b["copper"]))) - residual
+    xy = guaranteed("hole_xy_um", "max_per_axis_drill_to_land_um")
+    plus = guaranteed("drill_diameter_tolerance_um", "max_positive_drill_diameter_error_um")
+    wall = guaranteed("plating_um", "nominal_radial_drill_to_bore_loss_um")
+    minimum = guaranteed("guaranteed_finished_min_um", "minimum_open_finished_bore_um")
+    shift = guaranteed("mask_registration_um", "max_radial_mask_to_copper_um_unadjusted_openings")
+    if None in (xy,plus,wall,minimum):
+        risks.append("UNVERIFIED_PLATING_AND_POSITION")
+    if wall is not None:
+        check(0 < 2*wall < tool, "E_HOLE_WINDOW")
+        ordinary["nominal_bore_match_um"] = -abs(tool-2*wall-bore)
+    if minimum is not None:
+        check(0 < minimum <= bore, "E_HOLE_WINDOW")
+        ordinary["minimum_bore_um"] = minimum-b["min_finished_um"]
+    if None not in (xy,plus):
+        ordinary["registered_annulus_um"] = (land-tool-plus)/2-hypot(xy,xy)-policy["ring"]
+        ordinary["registered_clearance_um"] = details["drill_foreign_clear_um"]-plus/2-hypot(xy,xy)-b["gap"]
+    if shift is None:
+        risks.append("UNVERIFIED_MASK_REGISTRATION")
+    else:
+        ordinary["registered_mask_um"] = min(min(details["mask_expansions_um"]),
+                                             details["mask_foreign_clear_um"])-shift
+        if None not in (xy,plus):
+            ordinary["registered_opening_um"] = (opening-tool-plus)/2-hypot(xy,xy)-shift
 
 
 def margins(d, source, details, info, mask, prints, root=".", *, package=None):
@@ -1593,6 +1782,11 @@ def margins(d, source, details, info, mask, prints, root=".", *, package=None):
 
         heavy_margins(b, profile, details, info, thermal, policy, ordinary, stressed,
                       failed, risks, tol)
+    elif n == 8 and profile["stock"]["vendor"] == "AISLER":
+        open_via_margins(b, profile, details, info, policy, ordinary, stressed, risks)
+        if "minimum_bore_um" in ordinary:
+            ordinary["minimum_bore_um"] = min(ordinary["minimum_bore_um"],
+                profile["supplier"]["guaranteed_finished_min_um"]-1000*public["min_finished_via_mm"])
     elif n == 8:
         limits = profile["supplier"]
         geometry = details["ball_geometry"]
@@ -1887,6 +2081,8 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
     # Independent clearance of clear antipads, annular lands and both probe
     # sides; neither an exposed opening nor a drilled barrel is a pad outline.
     holes = geo["holes"]
+    web = rule.get("plane_web_um", policy["min_line"])
+    check(type(web) is int and policy["min_line"] <= web <= 5000, "E_PLANE_WEB_RULE")
     mask_axes = [(key, cmd, *rb.core(cmd)) for key, cmd in p["masks"].items()]
     mask_shapes = np.asarray([axis for _, _, axis, _ in mask_axes], dtype=object)
     tool_points = np.asarray([sh.Point(at) for at in holes], dtype=object)
@@ -1921,7 +2117,7 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
                 da = u["land"] if m == ref else u["anti"]
                 dz = v["land"] if k == ref else v["anti"]
                 check(
-                    dist(a, z) >= (da + dz) / 2 + policy["min_line"],
+                    dist(a, z) >= (da + dz) / 2 + web,
                     "E_PLANE_WEB",
                     [a, z],
                 )
@@ -1995,7 +2191,9 @@ def clearances(d, geo, p, metrics, limits, spec, edge_regions, fixed):
         and metrics["min_copper_um"] + tol >= b["gap"]
         and metrics["minimum_net_margin_um"] + tol >= 0
         and metrics["mask_foreign_clear_um"] >= policy["registration"]
-        and limits["mask_dam_um"] >= policy["mask_bridge"]
+        and limits["mask_dam_um"] >= max(policy["mask_bridge"], rule.get("mask_dam_um", 0))
+        and ("through_opening_um" not in rule or
+             metrics["min_via_land_to_other_mask_um"]+tol >= policy["mask_bridge"])
         and limits["paste_gap_um"] > 0
         and metrics["min_tent_clear_um"] >= policy["registration"],
         "E_GEOMETRY",

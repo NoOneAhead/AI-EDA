@@ -272,6 +272,15 @@ def links(rects, holes):
                         yield axis, i, r, length
 
 
+def circular_pads(q):
+    return {
+        part["id"] + "." + site[0]
+        for part in q["board"]["parts"]
+        for site in part["package"]["sites"]
+        if not part["package"]["lands"][site[-1]]["rect"]
+    }
+
+
 def halves(q, rects, pads, holes, layer, exact):
     b = q["board"]
     x, y, u, v = rects.T
@@ -286,8 +295,13 @@ def halves(q, rects, pads, holes, layer, exact):
     yy = points(y, v - y)[:, :, None]
     metal = np.zeros((len(x), 8, 8), dtype=bool)
     if layer == 1:
-        for a, z, c, d in pads.values():
-            metal |= (xx >= a) & (xx <= c) & (yy >= z) & (yy <= d)
+        circles = circular_pads(q)
+        for pin, (a, z, c, d) in pads.items():
+            if pin in circles:
+                check(c - a == d - z, "coupon expects circular land")
+                metal |= (2 * xx - a - c) ** 2 + (2 * yy - z - d) ** 2 <= (c - a) ** 2
+            else:
+                metal |= (xx >= a) & (xx <= c) & (yy >= z) & (yy <= d)
     for run in q["routes"]:
         for (a, z), (c, d), k in run["lines"]:
             if k != layer:
@@ -351,7 +365,19 @@ def build(q, mode="native"):
         inside = (a <= x) & (u <= cx) & (z <= y) & (v <= cy)
         full = (cx - a) * (cy - z)
         check(abs(solid[inside].sum() - full) < 1e-7, "clipped source")
-        input_w[np.flatnonzero(inside)] += watts * solid[inside] / full
+        indices = np.flatnonzero(inside)
+        if k in circular_pads(q):
+            check(cx - a == cy - z and cx > a, "round source dimensions")
+            radius = (cx - a) / 2
+            full = math.pi * radius**2
+            # Integrate actual chords, independently of Rust's primitives.
+            fraction = np.array([
+                disc_area(rects[j], a + radius, z + radius, radius) for j in indices
+            ])
+            check(abs(fraction.sum() - full) < 1e-7, "disc area")
+        else:
+            fraction = solid[inside]
+        input_w[indices] += watts * fraction / full
     axes, i, j, open_um = map(np.asarray, zip(*links(rects, holes)))
     widths = (rects[:, 2:] - rects[:, :2]).T
     groups = []
@@ -564,23 +590,57 @@ def compare(q, v, m, z):
     )
 
 
-def reject_controls(exe, q, v, m, z):
+def use_round_land(probe):
+    probe["board"]["parts"][-1]["package"]["lands"]["pad"].update(
+        rect=False, size=[420] * 2, mask=[520] * 2, paste=[420] * 2
+    )
+
+
+def circular_case(exe):
+    # Same request as the historical curved rejection, now a supported
+    # heat source. Check the whole physical field even on a limit violation.
+    q = fixture()
+    use_round_land(q)
+    model = build(q)
+    reference = independent(q, model)
+    v = solve(exe, q)
+    check(v.get("refined", {}).get("round_sources") == 1, "missing disc projection")
+    report = compare(q, v, model, reference)
+    wrong = fixture()
+    wrong["board"]["parts"][-1]["package"]["lands"]["pad"].update(
+        size=[420] * 2, mask=[520] * 2, paste=[420] * 2
+    )
+    # The enclosing square has the same partition and total source power.
+    # Replacing just the source map must still be detected by the field audit.
+    diff = build(wrong)["input_w"] - model["input_w"]
+    v["heat_system"]["rhs"] = (np.asarray(v["heat_system"]["rhs"]) + diff).tolist()
+    try:
+        compare(q, v, model, reference)
+    except ValueError as exc:
+        check(str(exc) == "load", "wrong disc rejection")
+    else:
+        raise ValueError("accepted enclosing square as disc heat source")
+    return dict(report, rejected_square=True)
+
+
+def reject_controls(exe, q, v, m, z, *, round_lands=False):
     rejected = {}
     for name, want, place, value in [
         ("zero", "no active rectangular sources", "watts", {"U.1": 0}),
         ("negative", "invalid land or power", "watts", {"U.1": -0.01}),
         ("unresolved", "unresolved land boundary", None, None),
         ("surface", "fine grid observer", "surface", {}),
-        ("curved", "simple top rectangular lands", "pad", None),
+        (("curved_face", "circular heat lands require slice conduction", "pad", True)
+         if round_lands else ("curved", "simple top rectangular lands", "pad", None)),
         ("unconverged", "not_converged", "max_iterations", 1),
     ]:
         probe = fixture(250, phase=25 if not place else 0)
         if place == "surface":
             probe[place] = value
         elif place == "pad":
-            probe["board"]["parts"][-1]["package"]["lands"]["pad"].update(
-                rect=False, size=[420] * 2, mask=[520] * 2, paste=[420] * 2
-            )
+            use_round_land(probe)
+            if value:
+                probe["conditions"]["face_copper"] = True
         elif place:
             probe["conditions"][place] = value
         out = solve(exe, probe)
@@ -630,7 +690,7 @@ def reject_controls(exe, q, v, m, z):
     return rejected
 
 
-def sweep(exe, sensitivity=False):
+def sweep(exe, sensitivity=False, *, round_lands=False):
     cases = []
     rejects = {}
     variants = {}
@@ -641,7 +701,7 @@ def sweep(exe, sensitivity=False):
         v = solve(exe, q)
         cases.append(compare(q, v, m, z))
         if h == 250:
-            rejects = reject_controls(exe, q, v, m, z)
+            rejects = reject_controls(exe, q, v, m, z, round_lands=round_lands)
         del m, z, v
         if sensitivity:
             variants[str(h)] = {}
@@ -658,6 +718,7 @@ def sweep(exe, sensitivity=False):
         executable_sha256=hashlib.sha256(Path(exe).read_bytes()).hexdigest(),
         cases=cases,
         rejected=rejects,
+        **(dict(circular=circular_case(exe)) if round_lands else {}),
         sensitivity=variants,
         range_k=float(np.ptp([r["native_peak_k"] for r in cases])),
         scope="Synthetic four-layer series coupon, turn-by-turn TCR, no plane. Agreement with the declared model only. Mesh sensitivity is not a hardware or signoff result.",
@@ -668,5 +729,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("exe", type=Path)
     ap.add_argument("--sensitivity", action="store_true")
+    ap.add_argument("--round-lands", action="store_true")
     args = ap.parse_args()
-    print(json.dumps(sweep(args.exe, args.sensitivity), indent=2))
+    print(json.dumps(sweep(args.exe, args.sensitivity, round_lands=args.round_lands), indent=2))

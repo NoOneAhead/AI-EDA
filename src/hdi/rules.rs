@@ -13,6 +13,19 @@ pub struct Rules {
     /// Does not change the annulus or the antipad for either barrel.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub drill_reserve_um: Option<i32>,
+    /// Diameter on each outer mask for ordinary routed mechanical barrels.
+    /// Omission retains the existing tented or filled treatment.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub through_opening_um: Option<i32>,
+    /// Opening-to-opening minimum. Does not enlarge copper keep-outs.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mask_dam_um: Option<i32>,
+    /// Additional minimum copper neck between plane antipads, independent of drill spacing.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub plane_web_um: Option<i32>,
+    /// Whitelist of plane supplies eligible for a two-pin mechanical escape.
+    #[serde(skip_serializing_if = "Set::is_empty")]
+    pub plane_fanout: Set<String>,
     #[serde(skip_serializing_if = "Map::is_empty")]
     pub width_um: Map<String, i32>,
     /// Uniform finished artwork on both rails, indexed by the positive net.
@@ -54,6 +67,10 @@ impl Rules {
         self.edge_um.is_none()
             && self.probe_opening_um.is_none()
             && self.drill_reserve_um.is_none()
+            && self.through_opening_um.is_none()
+            && self.mask_dam_um.is_none()
+            && self.plane_web_um.is_none()
+            && self.plane_fanout.is_empty()
             && self.width_um.is_empty()
             && self.pair_width_um.is_empty()
             && self.power.is_none()
@@ -76,6 +93,13 @@ fn block(o: Pt, size: Pt) -> Shape {
     Shape::rect(o, size)
 }
 impl Board {
+    pub fn mask_dam(&self) -> i32 {
+        self.d
+            .rules
+            .mask_dam_um
+            .unwrap_or(self.proc.mask_bridge)
+            .max(self.proc.mask_bridge)
+    }
     pub fn width(&self, k: &str) -> i32 {
         let rules = &self.d.rules;
         if !rules.pair_width_um.is_empty()
@@ -121,6 +145,24 @@ impl Board {
     pub fn constraints(&self, lib: &Value) -> Res<()> {
         let d = &self.d;
         let c = &d.rules;
+        require(
+            c.mask_dam_um
+                .is_none_or(|v| (self.proc.mask_bridge..=5000).contains(&v))
+                && (c.through_opening_um.is_none() || d.through_um.is_some()),
+            "mask dam or missing through via dimensions",
+        )?;
+        require(
+            c.plane_web_um
+                .is_none_or(|v| !d.planes.is_empty() && (self.proc.min_line..=5000).contains(&v))
+                && c.plane_fanout.iter().all(|net| {
+                    self.proc.buildup == 0
+                        && d.through_um.is_some()
+                        && net != &d.ground
+                        && self.plane(net).is_some()
+                        && self.nets.contains_key(net)
+                }),
+            "plane web or fanout supply",
+        )?;
         require(
             c.power.is_none() == c.width_um.is_empty()
                 && c.power.as_ref().is_none_or(Value::is_object)

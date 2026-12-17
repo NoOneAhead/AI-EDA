@@ -28,6 +28,37 @@ fn intersection(a: Rect, b: Rect) -> Rect {
         a[3].min(b[3]),
     ]
 }
+// The same analytic disk primitive clips lands and bores. The box is
+// used for indexing and mandatory axis cuts only.
+fn circle_cut(at: Point, q: Rect, d: i32) -> f64 {
+    let r = f64::from(d) / 2.;
+    let f = |x, y| super::super::disk(f64::from(x - at[0]), f64::from(y - at[1]), r);
+    (f(q[2], q[3]) - f(q[2], q[1]) - f(q[0], q[3]) + f(q[0], q[1])).clamp(0., area(q))
+}
+#[derive(Clone, Copy)]
+pub(super) struct Source {
+    pub bounds: Rect,
+    pub round: bool,
+    pub watts: f64,
+}
+impl Source {
+    fn overlap(self, q: Rect) -> f64 {
+        let b = self.bounds;
+        if !self.round {
+            return area(intersection(b, q));
+        }
+        let d = b[2] - b[0];
+        let at = [b[0] + d / 2, b[1] + d / 2];
+        // Avoid a false source from cancellation at tangent or disjoint tiles.
+        let dx = i64::from(at[0] - at[0].clamp(q[0], q[2]));
+        let dy = i64::from(at[1] - at[1].clamp(q[1], q[3]));
+        if 4 * (dx * dx + dy * dy) >= i64::from(d).pow(2) {
+            return 0.;
+        }
+        circle_cut(at, q, d)
+    }
+}
+
 #[derive(Clone, Copy)]
 pub(super) struct Hole {
     pub at: Point,
@@ -39,9 +70,7 @@ impl Hole {
         std::f64::consts::PI * 0.25 * f64::from(d).powi(2)
     }
     fn cut(self, q: Rect, d: i32) -> f64 {
-        let r = f64::from(d) / 2.;
-        let f = |x, y| super::super::disk(f64::from(x - self.at[0]), f64::from(y - self.at[1]), r);
-        (f(q[2], q[3]) - f(q[2], q[1]) - f(q[0], q[3]) + f(q[0], q[1])).clamp(0., area(q))
+        circle_cut(self.at, q, d)
     }
     fn blocked(self, axis: usize, x: i32, lo: i32, hi: i32) -> f64 {
         let d = (0.25 * f64::from(self.bore).powi(2) - f64::from(x - self.at[axis]).powi(2))
@@ -76,6 +105,9 @@ pub(super) struct Layout {
     pub layers: usize,
     pub empty: usize,
     pub pitch: i32,
+    pub child_pitch: i32,
+    pub report_pitch: bool,
+    pub round_sources: usize,
     pub shape: [usize; 2],
     pub gap: f64,
     pub max_wall_error: f64,
@@ -94,23 +126,25 @@ pub(super) fn axis(
     lo: i32,
     h: i32,
     dimension: usize,
-    lands: &[(Rect, f64)],
+    lands: &[(usize, Source, f64)],
     active: bool,
+    step: i32,
 ) -> ResultOf<Vec<i32>> {
     if !active {
         return Ok(vec![lo, lo + h]);
     }
     let mut split = BTreeSet::from([lo, lo + h]);
-    for (pad, _) in lands {
+    for (_, source, _) in lands {
+        let pad = source.bounds;
         for x in [pad[dimension], pad[dimension + 2]] {
             if lo < x && x < lo + h {
                 split.insert(x);
             }
         }
     }
-    // Mandatory pad boundaries precede optional 50 um cuts. Reject a
+    // Mandatory pad boundaries precede optional mesh cuts. Reject a
     // narrow mandatory interval rather than shifting the source.
-    for x in (lo + 50..lo + h).step_by(50) {
+    for x in (lo + step..lo + h).step_by(step as usize) {
         if split.range(x - 7..=x + 7).next().is_none() {
             split.insert(x);
         }
@@ -126,31 +160,47 @@ pub(super) fn axis(
 #[derive(Default)]
 struct Sources {
     refined: BTreeSet<usize>,
-    land: BTreeMap<usize, Vec<(Rect, f64)>>,
+    land: BTreeMap<usize, Vec<(usize, Source, f64)>>,
     holes: BTreeMap<usize, Vec<usize>>,
 }
-fn supports(size: Point, h: i32, lands: &[(Rect, f64)], holes: &[Hole]) -> ResultOf<Sources> {
+fn supports(size: Point, h: i32, lands: &[Source], holes: &[Hole]) -> ResultOf<Sources> {
     let mut map = Sources::default();
     let nx = (size[0] / h) as usize;
     let mut budget = 0;
     let bounds = [0, 0, size[0], size[1]];
-    for &(q, w) in lands {
+    for (id, &source) in lands.iter().enumerate() {
+        let q = source.bounds;
+        let w = source.watts;
         require(
-            area(q) > 0. && intersection(q, bounds) == q && (0.0..=100.).contains(&w),
+            intersection(q, bounds) == q && area(q) > 0. && (0.0..=100.).contains(&w),
             "invalid land or power",
         )?;
+        let d = q[2] - q[0];
+        let whole = if source.round {
+            require(d == q[3] - q[1] && d % 2 == 0, "invalid round land")?;
+            std::f64::consts::PI * f64::from(d / 2).powi(2)
+        } else {
+            area(q)
+        };
         if w == 0. {
             continue;
         }
         for i in indices(q, h, nx) {
             budget += 1;
             require(budget <= 100_000, "land projection budget")?;
-            map.land.entry(i).or_default().push((q, w / area(q)));
+            map.land.entry(i).or_default().push((id, source, w / whole));
         }
         let ring = intersection([q[0] - h, q[1] - h, q[2] + h, q[3] + h], bounds);
         map.refined.extend(indices(ring, h, nx));
     }
-    require(!map.land.is_empty(), "no active rectangular sources")?;
+    require(
+        !map.land.is_empty(),
+        if lands.iter().any(|s| s.round) {
+            "no active heat sources"
+        } else {
+            "no active rectangular sources"
+        },
+    )?;
     for (id, &v) in holes.iter().enumerate() {
         let [x, y] = v.at;
         require(
@@ -185,6 +235,7 @@ fn supports(size: Point, h: i32, lands: &[(Rect, f64)], holes: &[Hole]) -> Resul
     Ok(map)
 }
 impl Layout {
+    #[cfg(test)]
     pub fn new(
         size: Point,
         h: i32,
@@ -195,6 +246,7 @@ impl Layout {
         Self::with_flux(size, h, layers, lands, holes, &[])
     }
 
+    #[cfg(test)]
     pub fn with_flux(
         size: Point,
         h: i32,
@@ -202,6 +254,26 @@ impl Layout {
         lands: &[(Rect, f64)],
         holes: &[Hole],
         extra: &[usize],
+    ) -> ResultOf<Self> {
+        let sources = lands
+            .iter()
+            .map(|&(bounds, watts)| Source {
+                bounds,
+                round: false,
+                watts,
+            })
+            .collect::<Vec<_>>();
+        Self::project(size, h, layers, &sources, holes, extra, None)
+    }
+
+    pub fn project(
+        size: Point,
+        h: i32,
+        layers: usize,
+        lands: &[Source],
+        holes: &[Hole],
+        extra: &[usize],
+        child_pitch_um: Option<i32>,
     ) -> ResultOf<Self> {
         require(
             (100..=1500).contains(&h)
@@ -211,6 +283,15 @@ impl Layout {
                 && holes.len() <= 4096,
             "grid or source budget",
         )?;
+        // A missing value retains the legacy lattice, including its short
+        // last interval. Only explicit values promise a dividing pitch.
+        if let Some(step) = child_pitch_um {
+            require(
+                (8..h).contains(&step) && h % step == 0,
+                "child pitch must divide parent pitch and be in [8, parent)",
+            )?;
+        }
+        let child_pitch = child_pitch_um.unwrap_or(50);
         let [nx, ny] = size.map(|v| (v / h) as usize);
         let m = nx * ny;
         require(m * layers <= CAP, "parent budget")?;
@@ -221,6 +302,8 @@ impl Layout {
                 "invalid or duplicate flux parent",
             )?;
         }
+        let mut assigned = vec![0.; lands.len()];
+        let round_sources = lands.iter().filter(|s| s.round && s.watts > 0.).count();
         let mut out = Self {
             cells: vec![],
             tiles: Vec::with_capacity(m),
@@ -235,6 +318,9 @@ impl Layout {
             gap: 0.,
             max_wall_error: 0.,
             pitch: h,
+            child_pitch,
+            report_pitch: child_pitch_um.is_some(),
+            round_sources,
             shape: [nx, ny],
         };
         let mut rings = vec![Vec::new(); holes.len()];
@@ -245,8 +331,8 @@ impl Layout {
             let pads = map.land.get(&i).map_or(&[][..], Vec::as_slice);
             let via = map.holes.get(&i).map_or(&[][..], Vec::as_slice);
             let fine = map.refined.contains(&i);
-            let xx = axis(lo[0], h, 0, pads, fine)?;
-            let yy = axis(lo[1], h, 1, pads, fine)?;
+            let xx = axis(lo[0], h, 0, pads, fine, child_pitch)?;
+            let yy = axis(lo[1], h, 1, pads, fine, child_pitch)?;
             jobs += (xx.len() - 1) * (yy.len() - 1) * (1 + via.len() + pads.len());
             require(jobs <= 2_000_000, "geometry budget")?;
             let start = out.cells.len();
@@ -277,7 +363,11 @@ impl Layout {
                     base = base.max(0.);
                     let input = pads
                         .iter()
-                        .map(|&(p, w)| w * area(intersection(p, rect)))
+                        .map(|&(id, source, density)| {
+                            let watts = density * source.overlap(rect);
+                            assigned[id] += watts;
+                            watts
+                        })
                         .sum::<f64>();
                     require(
                         input == 0. || (base - full).abs() <= EPS,
@@ -297,7 +387,13 @@ impl Layout {
                 erased.push((i, gone.ok_or("E_REFINED no barrel owner")?));
             }
         }
-        let total = lands.iter().map(|p| p.1).sum::<f64>();
+        for (s, got) in lands.iter().zip(assigned) {
+            require(
+                (s.watts == 0. || got > 0.) && (got - s.watts).abs() <= 1e-10 * s.watts,
+                "unmapped source power",
+            )?;
+        }
+        let total = lands.iter().map(|p| p.watts).sum::<f64>();
         out.gap = (out.power.iter().sum::<f64>() - total).abs();
         require(out.gap <= 1e-10 * total.max(1.), "source imbalance")?;
         let mut missing = BTreeMap::new();
@@ -428,13 +524,19 @@ impl Layout {
         candidates.retain(|p| p.1 >= sum * 1e-6);
         candidates.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
         // No land boundary can occur outside the source halo. New cells
-        // are at most ceil(h/50)^2, even if a parent abuts a through hole.
-        let cost = (self.pitch as usize).div_ceil(50).pow(2) * self.layers;
+        // are at most ceil(h/child_pitch)^2, even if a parent abuts a through hole.
+        let cost = self.parent_cost();
         let available = maximum.min(CAP).saturating_sub(self.nodes()) / cost;
         candidates.truncate(requested.min(available));
         Ok(candidates)
     }
 
+    pub fn parent_cost(&self) -> usize {
+        (self.pitch as usize)
+            .div_ceil(self.child_pitch as usize)
+            .pow(2)
+            * self.layers
+    }
     pub fn nodes(&self) -> usize {
         self.cells.len() * self.layers
     }
@@ -655,6 +757,169 @@ mod tests {
                 .unwrap()
                 .is_empty()
         );
+    }
+
+    fn disk_source() -> Source {
+        Source {
+            bounds: [800, 800, 1200, 1200],
+            round: true,
+            watts: 1.,
+        }
+    }
+
+    #[test]
+    fn round_heat_uses_exact_area_across_parent_seams() {
+        let circle = disk_source();
+        let rect = Source {
+            bounds: [1300, 850, 1500, 1250],
+            round: false,
+            watts: 0.3,
+        };
+        let run =
+            |step| Layout::project([2500; 2], 500, 2, &[circle, rect], &[], &[], step).unwrap();
+        let t = run(None);
+        assert_eq!(t.child_pitch, 50);
+        let explicit = run(Some(50));
+        assert!(!t.report_pitch && explicit.report_pitch);
+        assert_eq!(t.power, explicit.power);
+        assert_eq!(t.round_sources, 1);
+        let power = |q| t.power[t.cells.iter().position(|c| c.rect == q).unwrap()];
+        assert_eq!(power([800, 800, 850, 850]), 0.);
+        let centre = power([950, 950, 1000, 1000]);
+        assert!((centre - 1. / (16. * std::f64::consts::PI)).abs() < 1e-14);
+        assert!(power([800, 850, 850, 900]) > 0.);
+        assert!(power([800, 850, 850, 900]) < centre);
+        for step in [50, 100, 125] {
+            let grid = run(Some(step));
+            let q: f64 = grid
+                .cells
+                .iter()
+                .zip(&grid.power)
+                .filter(|(c, _)| c.rect[2] <= 1000 && c.rect[3] <= 1000)
+                .map(|(_, w)| *w)
+                .sum();
+            assert!((q - 0.25).abs() < 1e-12);
+            assert!(grid.gap < 1e-12);
+            assert!((grid.power.iter().sum::<f64>() - 1.3).abs() < 1e-12);
+        }
+    }
+
+    #[test]
+    fn child_pitch_cost_and_flux_rebuild_agree() {
+        let run = |extra: &[usize]| {
+            let pad = Source {
+                bounds: [1800, 1800, 2200, 2200],
+                ..disk_source()
+            };
+            Layout::project([4000; 2], 500, 2, &[pad], &[], extra, Some(125)).unwrap()
+        };
+        let grid = run(&[]);
+        assert_eq!(grid.parent_cost(), 32);
+        let flux = [(0, 1, 1.)];
+        assert!(
+            grid.select_flux(flux.into_iter(), 1, grid.nodes() + 31)
+                .unwrap()
+                .is_empty()
+        );
+        assert_eq!(
+            grid.select_flux(flux.into_iter(), 1, grid.nodes() + 32)
+                .unwrap(),
+            [(0, 0.5)]
+        );
+        let next = run(&[0]);
+        assert_eq!(next.nodes(), grid.nodes() + 30);
+        assert!(next.gap < 1e-12);
+    }
+
+    #[test]
+    fn omitted_pitch_retains_short_last_interval_and_legacy_report() {
+        let rect = Source {
+            bounds: [500, 500, 625, 625],
+            round: false,
+            watts: 0.125,
+        };
+        let project = |step| Layout::project([1000; 2], 125, 2, &[rect], &[], &[], step);
+        let legacy = project(None).unwrap();
+        assert!(!legacy.report_pitch);
+        assert_eq!(legacy.round_sources, 0);
+        assert_eq!(legacy.parent_cost(), 18);
+        assert_eq!(legacy.nodes(), 2 * (64 + 9 * 8));
+        let tile = legacy.tiles[4 * 8 + 4].clone();
+        let row = tile
+            .take(3)
+            .map(|i| legacy.cells[i].rect)
+            .collect::<Vec<_>>();
+        assert_eq!(
+            row,
+            [
+                [500, 500, 550, 550],
+                [550, 500, 600, 550],
+                [600, 500, 625, 550]
+            ]
+        );
+        assert!(project(Some(50)).is_err());
+        let finer = project(Some(25)).unwrap();
+        assert!(finer.report_pitch);
+        assert_eq!(finer.parent_cost(), 50);
+        assert_eq!(finer.nodes(), 2 * (64 + 9 * 24));
+        assert!(legacy.gap < 1e-12 && finer.gap < 1e-12);
+    }
+
+    #[test]
+    fn zero_watt_land_over_drill_is_inert_but_no_heat_is_rejected() {
+        let rect = Source {
+            bounds: [1500, 1500, 1700, 1700],
+            round: false,
+            watts: 0.4,
+        };
+        let zero = Source {
+            watts: 0.,
+            ..disk_source()
+        };
+        let hole = Hole {
+            at: [1000; 2],
+            tool: 250,
+            bore: 210,
+        };
+        let run = |pads: &[Source]| Layout::project([2500; 2], 500, 2, pads, &[hole], &[], None);
+        let one = run(&[rect]).unwrap();
+        let two = run(&[zero, rect]).unwrap();
+        assert_eq!(one.nodes(), two.nodes());
+        assert_eq!(one.active, two.active);
+        assert_eq!(one.power, two.power);
+        assert_eq!(two.round_sources, 0);
+        assert!(!two.report_pitch);
+        assert!(run(&[zero]).is_err());
+        assert!(run(&[disk_source(), rect]).is_err());
+    }
+
+    #[test]
+    fn reject_unsupported_pitch_disk_drill_and_unassigned_heat() {
+        let bad = |s, pitch, holes: &[Hole]| {
+            Layout::project([2500; 2], 500, 2, &[s], holes, &[], Some(pitch)).is_err()
+        };
+        let s = disk_source();
+        for pitch in [-25, 0, 5, 80, 500, 600] {
+            assert!(bad(s, pitch, &[]));
+        }
+        for bounds in [
+            [-5, 0, 395, 400],
+            [800, 800, 1100, 1200],
+            [800, 800, 1199, 1199],
+        ] {
+            assert!(bad(Source { bounds, ..s }, 125, &[]));
+        }
+        for watts in [0., -1., f64::NAN, f64::from_bits(1)] {
+            assert!(bad(Source { watts, ..s }, 125, &[]));
+        }
+        let hole = Hole {
+            at: [1000; 2],
+            tool: 250,
+            bore: 210,
+        };
+        assert!(bad(s, 125, &[hole]));
+        let large = Layout::project([4000; 2], 400, 32, &[s], &[], &[], Some(8));
+        assert_eq!(large.err().as_deref(), Some("E_REFINED child budget"));
     }
 
     #[test]

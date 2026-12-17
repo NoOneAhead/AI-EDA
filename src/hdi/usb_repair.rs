@@ -208,33 +208,12 @@ fn explore(d: &mut Value, p: &ports::Ports, original: &Value, row: &mut Value, o
     )?;
     Ok(json!({"access":access,"screens":screens}))
 }
-// Resolve the computed heat source to a stable wire representation before
-// solving. The compatibility parser may shift a decimal by one ULP. Keep
-// measured inputs, operating points, limits and all residual tests intact.
-fn persisted_watts(watts: f64) -> Res<f64> {
-    require(watts.is_finite() && watts > 0., "invalid feedback power")?;
-    let bits = watts.to_bits();
-    for delta in 0..=4 {
-        for b in [bits.saturating_add(delta), bits.saturating_sub(delta)] {
-            let w = f64::from_bits(b);
-            if w.is_finite()
-                && w > 0.
-                && serde_json::from_str::<f64>(&json!(w).to_string())
-                    .is_ok_and(|saved| saved.to_bits() == b)
-            {
-                return Ok(w);
-            }
-        }
-    }
-    Err("E_HDI unstable feedback power".into())
-}
-
 #[test]
 fn heat_feedback_survives_json_reopen() {
     let power = 5.25_f64 * 90.0 * 0.001 - 0.0006338196266715834;
     for center in [power, 1e-6, 0.01, 30.0, 1e3] {
         for bits in (center.to_bits() - 64)..=(center.to_bits() + 64) {
-            let w = persisted_watts(f64::from_bits(bits)).unwrap();
+            let w = persisted_excitation(f64::from_bits(bits)).unwrap();
             let request = json!({"conditions":{"watts":{"U.1":w}}});
             let wire = serde_json::to_vec(&request).unwrap();
             let saved: Value = serde_json::from_slice(&wire).unwrap();
@@ -247,11 +226,11 @@ fn heat_feedback_survives_json_reopen() {
             );
             assert_eq!(serde_json::to_vec(&saved).unwrap(), wire);
             assert!(w.to_bits().abs_diff(bits) <= 4);
-            assert_eq!(persisted_watts(w).unwrap().to_bits(), w.to_bits());
+            assert_eq!(persisted_excitation(w).unwrap().to_bits(), w.to_bits());
         }
     }
     for w in [0., -1., f64::NAN, f64::INFINITY] {
-        assert!(persisted_watts(w).is_err());
+        assert!(persisted_excitation(w).is_err());
     }
 }
 
@@ -314,7 +293,7 @@ fn assess(
                         "conditions":c,"power_balance":feedback,"audit":audit}));
                 break;
             }
-            injected = persisted_watts(power - loss)?;
+            injected = persisted_excitation(power - loss)?;
         }
     }
     Ok(json!(cases))

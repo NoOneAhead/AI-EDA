@@ -391,6 +391,10 @@ def copper_input(d, files, root=".", *, leads=None, fixed=None, mounts=None):
         [(tuple(x["hole"]["at"]), x["hole"]) for x in spec["drill_table"]]
     )
     check({pt: h for pt, (h, _) in holes.items()} == table, "E_DRILL_TABLE")
+    if "through_opening_um" in b.get("rules", {}):
+        # Python considers True == 1 and 1.0 == 1. A typed hole is part of the binding.
+        check(all(canonical(h) == canonical(table[pt]) for pt, (h, _) in holes.items()),
+              "E_DRILL_TABLE")
     for row in spec["drill_table"]:
         pt = tuple(row["hole"]["at"])
         check(row.get("component_terminal") == leads.get(pt,fixed.get(pt)), "E_LEAD_OWNER", pt)

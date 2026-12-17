@@ -707,6 +707,24 @@ impl Board {
             .filter_map(|(&l, net)| (net == k).then_some(l))
             .min_by_key(|&l| target.abs_diff(z(l)))
     }
+    pub fn plane_web(&self) -> i32 {
+        self.d
+            .rules
+            .plane_web_um
+            .unwrap_or(self.proc.min_line)
+            .max(self.proc.min_line)
+    }
+    pub fn web_clear(&self, l: usize, plane: &str, k: &str, v: &Via, net: &str, z: &Via) -> bool {
+        if k == plane && net == plane {
+            return true;
+        }
+        let a = if plane == k { v.pad(l) } else { v.anti };
+        let c = if plane == net { z.pad(l) } else { z.anti };
+        if self.d.rules.plane_web_um.is_some() {
+            return v.at.d2(z.at) * 4 >= i64::from(a + c + 2 * self.plane_web()).pow(2);
+        }
+        v.at.d2(z.at) >= i64::from((a + c) / 2 + self.proc.min_line).pow(2)
+    }
     pub fn plane(&self, k: &str) -> Option<usize> {
         self.d.planes.iter().find(|(_, s)| *s == k).map(|(&l, _)| l)
     }
@@ -747,6 +765,7 @@ pub struct World<'a> {
     pub marks: Vec<Mark>,
     pub holes: Vec<(String, Via)>,
     pub probes: Vec<Pt>,
+    max_antipad_excess: i32,
     bins: std::collections::HashMap<(usize, i32, i32), Vec<usize>>,
 }
 fn cells(s: Shape, g: i32) -> impl Iterator<Item = (i32, i32)> {
@@ -762,14 +781,16 @@ impl<'a> World<'a> {
             holes: vec![],
             bins: Default::default(),
             probes: vec![],
+            max_antipad_excess: 0,
         };
+        let dam = b.mask_dam();
         for (i, p) in b.pins.iter().enumerate() {
             let a = p.land.as_ref().unwrap();
             let m = a.shape(p.at, a.mask);
             require(
                 w.clear_site("", p.shape(), p.l, Some(i))
-                    && w.near(m, p.l, b.proc.mask_bridge)
-                        .all(|(_, o)| o.mask.is_none_or(|u| !m.too_close(u, b.proc.mask_bridge))),
+                    && w.near(m, p.l, dam)
+                        .all(|(_, o)| o.mask.is_none_or(|u| !m.too_close(u, dam))),
                 &format!("pad/bridge {}", p.id),
             )?;
             w.add(Mark {
@@ -786,10 +807,8 @@ impl<'a> World<'a> {
                 let opening = Shape::rect(pt, Pt(cx, cy).plus(a.mask.minus(a.size)));
                 require(
                     w.clear_site("", copper, p.l, Some(i))
-                        && w.near(opening, p.l, b.proc.mask_bridge).all(|(_, o)| {
-                            o.pin == Some(i)
-                                || o.mask
-                                    .is_none_or(|s| !opening.too_close(s, b.proc.mask_bridge))
+                        && w.near(opening, p.l, dam).all(|(_, o)| {
+                            o.pin == Some(i) || o.mask.is_none_or(|s| !opening.too_close(s, dam))
                         }),
                     &format!("compound pad/bridge {}", p.id),
                 )?;
@@ -819,10 +838,8 @@ impl<'a> World<'a> {
                 let mask = opposite.then(|| land.shape(p.at, land.mask));
                 if let Some(m) = mask {
                     require(
-                        w.near(m, l, b.proc.mask_bridge).all(|(_, other)| {
-                            other
-                                .mask
-                                .is_none_or(|window| !m.too_close(window, b.proc.mask_bridge))
+                        w.near(m, l, dam).all(|(_, other)| {
+                            other.mask.is_none_or(|window| !m.too_close(window, dam))
                         }),
                         "component reverse mask bridge",
                     )?;
@@ -836,12 +853,28 @@ impl<'a> World<'a> {
                     mask,
                 });
             }
-            w.holes.push((p.net.clone(), v.clone()));
+            w.add_barrel(&p.net, v);
         }
         Ok(w)
     }
+    fn add_barrel(&mut self, k: &str, v: &Via) {
+        let smallest = if v.nfp.is_empty() { v.land } else { v.tool };
+        self.max_antipad_excess = self.max_antipad_excess.max(v.anti - smallest);
+        self.holes.push((k.to_owned(), v.clone()));
+    }
     fn add(&mut self, m: Mark) {
-        for (x, y) in cells(m.s, 0) {
+        // An NSMD opening may cross a bin boundary even when its copper
+        // does not. Index both extents for the opt-in mask rules.
+        let rules = &self.b.d.rules;
+        let halo = if (rules.mask_dam_um.is_some() || rules.through_opening_um.is_some())
+            && let Some(window) = m.mask
+        {
+            let delta = window.hi.minus(m.s.hi);
+            (window.radius - m.s.radius + delta.0.max(delta.1)).max(0)
+        } else {
+            0
+        };
+        for (x, y) in cells(m.s, halo) {
             self.bins
                 .entry((m.l, x, y))
                 .or_default()
@@ -891,6 +924,10 @@ impl<'a> World<'a> {
     }
     fn can_drill(&self, k: &str, v: &Via, owner: Option<usize>) -> bool {
         let b = self.b;
+        let opening = b.d.rules.through_opening_um.filter(|_| owner.is_none());
+        if opening.is_some_and(|diameter| !v.accepts_opening(b.n(), diameter)) {
+            return false;
+        }
         let s = Shape::circle(v.at, v.anti);
         if k != b.d.ground
             && !b.d.coupled.is_empty()
@@ -920,11 +957,29 @@ impl<'a> World<'a> {
                 return false;
             }
             let extra = if b.d.rules.clearance.is_empty() {
-                400.max(2 * b.d.gap + b.proc.min_line)
+                400.max(2 * b.d.gap + b.plane_web())
             } else {
                 4200
             };
-            for (_, m) in self.near(t, l, extra) {
+            let extra = if b.d.rules.plane_web_um.is_some() {
+                // The index contains actual pads, not the larger antipads.
+                // Include the worst previous pad-to-antipad delta and the
+                // independent mechanical drilling allowance.
+                extra
+                    .max((v.anti - v.pad(l) + self.max_antipad_excess + 1) / 2 + b.plane_web())
+                    .max(b.proc.hole_gap + b.d.rules.drill_reserve_um.unwrap_or(0))
+            } else {
+                extra
+            };
+            let window = opening
+                .filter(|_| l == 1 || l == b.n())
+                .map(|d| Shape::circle(v.at, d));
+            let reach = if window.is_some() {
+                extra.max(b.mask_dam())
+            } else {
+                extra
+            };
+            for (_, m) in self.near(t, l, reach) {
                 if owner.is_some() && m.pin == owner && m.via.is_none() {
                     continue;
                 }
@@ -940,16 +995,20 @@ impl<'a> World<'a> {
                     if !b.compatible(v, z) {
                         return false;
                     }
-                    if let Some(plane) = b.d.planes.get(&l) {
-                        let a = if plane == k { v.pad(l) } else { v.anti };
-                        let c = if plane == net { z.pad(l) } else { z.anti };
-                        if (plane != k || plane != net)
-                            && v.at.d2(z.at) < i64::from((a + c) / 2 + b.proc.min_line).pow(2)
-                        {
-                            return false;
-                        }
+                    if let Some(plane) = b.d.planes.get(&l)
+                        && !b.web_clear(l, plane, k, v, net, z)
+                    {
+                        return false;
                     }
                 }
+                if let Some(a) = window
+                    && (m.mask.is_some_and(|mask| a.too_close(mask, b.mask_dam()))
+                        || m.via.is_some() && a.too_close(m.s, b.proc.mask_bridge))
+                {
+                    return false;
+                }
+                // Keep the original copper-to-opening rule even for a via
+                // whose opening is smaller than its annular land.
                 if let Some(mask) = m.mask
                     && t.too_close(mask, b.proc.mask_bridge)
                     && !(owner.is_none()
@@ -974,17 +1033,20 @@ impl<'a> World<'a> {
     }
     pub fn terminal(&self, k: &str, p: Pt, l: usize) -> bool {
         let t = Shape::circle(p, 500);
+        let window = Shape::circle(p, self.b.d.rules.probe_opening());
+        let dam = self.b.mask_dam();
         self.clear(k, t, l)
             && self.b.bodies.iter().all(|(b, _)| !b.too_close(t, 250))
             && self.probes.iter().all(|&u| p.d2(u) >= 900 * 900)
-            && self.near(t, l, 200).all(|(_, m)| {
-                m.mask.is_none_or(|a| {
-                    !a.too_close(
-                        Shape::circle(p, self.b.d.rules.probe_opening()),
-                        self.b.proc.mask_bridge,
-                    )
-                }) && (m.via.is_none() || !m.s.too_close(t, 100))
-            })
+            && self
+                .near(t, l, 200.max(dam + window.radius - t.radius))
+                .all(|(_, m)| {
+                    m.mask.is_none_or(|a| !a.too_close(window, dam))
+                        && (m.via.is_none()
+                            || (!m.s.too_close(t, 100)
+                                && (self.b.d.rules.through_opening_um.is_none()
+                                    || !m.s.too_close(window, self.b.proc.mask_bridge))))
+                })
     }
     pub fn insert(&mut self, r: &Run) -> Res<()> {
         let b = self.b;
@@ -1050,10 +1112,15 @@ impl<'a> World<'a> {
                     l,
                     pin: None,
                     via: Some(h),
-                    mask: None,
+                    mask: b
+                        .d
+                        .rules
+                        .through_opening_um
+                        .filter(|_| l == 1 || l == b.n())
+                        .map(|d| Shape::circle(v.at, d)),
                 })
             }
-            self.holes.push((k.clone(), v.clone()))
+            self.add_barrel(k, v)
         }
         if let Some((p, l)) = r.probe {
             require(

@@ -10,9 +10,25 @@ fn diagonal_fit(pitch: i64, pad: i64, via: i64, clearance: i64) -> bool {
     (pad + via + 2 * clearance).pow(2) <= 2 * pitch * pitch
 }
 
-pub(super) fn select(board: &Value, chosen: &Value, lib: &Value) -> V {
+mod untented;
+
+pub(super) fn select(board: &mut Value, chosen: &Value, lib: &Value, base: &str) -> V {
+    if let Some(open) = untented::prepare(board, chosen, lib, base)? {
+        return Ok(open);
+    }
     require(hash(CARDS) == DIGEST.trim(), "E_PROJECT stock digest")?;
     let book: Value = serde_json::from_str(CARDS).map_err(|e| e.to_string())?;
+    screen(board, chosen, lib, &book, DIGEST.trim(), None)
+}
+
+fn screen(
+    board: &Value,
+    chosen: &Value,
+    lib: &Value,
+    book: &Value,
+    digest: &str,
+    minimum: Option<i64>,
+) -> V {
     let process = &lib["entries"]["ML23"];
     let dam: i64 = parse(&process["mask_bridge"])?;
     let pitch: i64 = parse(&chosen["pitch_um"])?;
@@ -46,17 +62,26 @@ pub(super) fn select(board: &Value, chosen: &Value, lib: &Value) -> V {
         "unsupported NSMD escape",
     )?;
     let corridor = (pitch - pad[0] - line) / 2;
-    let edge = number(rules, "mask_registration_um")?;
-    let width = number(rules, "trace_width_tolerance_pct")?;
-    require(
-        (0.0..=500.0).contains(&edge) && (0.0..100.0).contains(&width),
-        "invalid process corner",
-    )?;
-    let target = (mask[0] - pad[0]) as f64 / 2.0 + edge + line as f64 * width / 200.0;
-    let clearance = if (gap as f64) < target {
-        gap.max(corridor.min(1000))
+    let clearance = if let Some(minimum) = minimum {
+        let requested = gap.max(minimum);
+        require(
+            requested <= corridor,
+            "E_PROJECT insufficient escape window",
+        )?;
+        requested
     } else {
-        gap
+        let edge = number(rules, "mask_registration_um")?;
+        let width = number(rules, "trace_width_tolerance_pct")?;
+        require(
+            (0.0..=500.0).contains(&edge) && (0.0..100.0).contains(&width),
+            "invalid process corner",
+        )?;
+        let target = (mask[0] - pad[0]) as f64 / 2.0 + edge + line as f64 * width / 200.0;
+        if (gap as f64) < target {
+            gap.max(corridor.min(1000))
+        } else {
+            gap
+        }
     };
     let tolerance: i64 = parse(&rules["board_tolerance_pct"])?;
     let mut choices = Vec::new();
@@ -120,7 +145,7 @@ pub(super) fn select(board: &Value, chosen: &Value, lib: &Value) -> V {
         "tolerance_status":"unverified","nominal_headroom_um":room},
         "escape_window":{"line_um":line,"minimum_gap_um":gap,"adopted_gap_um":clearance,
             "single_trace_max_gap_um":corridor,"profile":"cnc_single"},
-        "stock_provenance":{"sha256":hash(CARDS),"sources":book["sources"],"scope":book["scope"]}}),
+        "stock_provenance":{"sha256":digest,"sources":book["sources"],"scope":book["scope"]}}),
     )
 }
 

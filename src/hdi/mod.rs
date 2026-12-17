@@ -60,6 +60,30 @@ fn require(ok: bool, msg: &str) -> Res<()> {
         Err(format!("E_HDI {msg}"))
     }
 }
+// Resolve the computed excitation to a stable wire representation before
+// solving. The compatibility parser may shift a decimal by one ULP. Keep
+// measured inputs, operating points, limits and all residual tests intact.
+fn persisted_excitation(value: f64) -> Res<f64> {
+    require(
+        value.is_finite() && value > 0.,
+        "invalid computed excitation",
+    )?;
+    let bits = value.to_bits();
+    for delta in 0..=4 {
+        for b in [bits.saturating_add(delta), bits.saturating_sub(delta)] {
+            let w = f64::from_bits(b);
+            if w.is_finite()
+                && w > 0.
+                && serde_json::from_str::<f64>(&json!(w).to_string())
+                    .is_ok_and(|saved| saved.to_bits() == b)
+            {
+                return Ok(w);
+            }
+        }
+    }
+    Err("E_HDI unstable computed excitation".into())
+}
+
 fn ident(s: &str) -> bool {
     !s.is_empty()
         && s.len() <= 80

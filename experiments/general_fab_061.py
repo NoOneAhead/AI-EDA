@@ -232,7 +232,8 @@ def cam(d, files, src, root, geom=None, *, package=None):
         minimum_finished_um=ceil(common["min_finished_via_mm"] * 1000),
     )
     fields = {"file", "hole", "operation", "annulus_um", "depth_um"}
-    if leads or b.get("mounts"):
+    opening = rb.through_opening(b)
+    if opening or leads or b.get("mounts"):
         fields.add("finish")
         if leads:
             drill["open_component_holes"] = len(leads)
@@ -240,8 +241,17 @@ def cam(d, files, src, root, geom=None, *, package=None):
             drill["component_vip"]=len(fixed)
     else:
         check(not spec.get("mechanical_finish"), "E_FINISH")
+    components = leads.keys() | fixed.keys()
+    if opening:
+        expected = rb.through_openings(d)
+        routed = {rb.via_label(pt) for pt in holes.keys() - components}
+        check(expected.keys() == routed, "E_THROUGH_OWNER")
+        drill["open_through"] = dict(count=len(routed), mask_opening_um=opening,
+                                     faces=[1, len(b["copper"])])
     for row in spec["drill_table"]:
-        extra = {"component_terminal", "assembly"} if tuple(row["hole"]["at"]) in leads.keys() | fixed.keys() else set()
+        extra = {"mask_opening_um"} if opening else set()
+        if tuple(row["hole"]["at"]) in components:
+            extra = {"component_terminal", "assembly"}
         check(set(row) == fields | extra, "E_FINISH")
     check(len(holes) == len(spec["drill_table"]), "E_DRILL_COUNT")
     return spec, drill

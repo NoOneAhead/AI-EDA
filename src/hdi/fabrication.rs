@@ -38,12 +38,25 @@ pub(super) fn valid_power_cases(rows: &[Value]) -> bool {
         })
 }
 
+// The linked mask revision is a process-specific engineering candidate.
+// A generic through opening, a BGA or a plane alone carries no such hold.
+fn pending_window(board: &Value) -> bool {
+    board["rules"]["through_opening_um"].is_number()
+        && board["parts"].as_array().is_some_and(|parts| {
+            parts.iter().any(|part| {
+                let pkg = &part["package"];
+                pkg["kind"] == "BGA" && pkg["source"].get("mask_card_sha256").is_some()
+            })
+        })
+}
+
 /// CAM and drawings must agree even when a legacy solver separates
 /// its board, routing and schematic into different containers.
 pub(super) fn upstream_blocked(d: &Value) -> bool {
     d["ok"] != true
         || [d, &d["solution"], &d["result"]].into_iter().any(|v| {
             v.get("ok").is_some_and(|ok| ok != true)
+                || pending_window(&v["board"])
                 || v["mode"] == "standalone_buck"
                 || matches!(
                     v["status"].as_str(),
@@ -213,6 +226,18 @@ pub(super) fn first_review(q: &Value) -> V {
     review(q, None, true)
 }
 
+// Select the operating case from the same container as the routed copper.
+// Hidden nested inputs still block release, even if this screen succeeds.
+fn rail_conditions<'a>(d: &'a Value, routing: &'a Value) -> Res<Option<&'a Value>> {
+    let outer = d.get("recommended_conditions");
+    let active = routing.get("recommended_conditions");
+    require(
+        outer.zip(active).is_none_or(|(a, b)| a == b),
+        "conflicting routed power conditions",
+    )?;
+    Ok(active.or(outer))
+}
+
 fn review(q: &Value, out: Option<&Path>, pending: bool) -> V {
     let req: Request = parse(q)?;
     require(
@@ -236,7 +261,7 @@ fn review(q: &Value, out: Option<&Path>, pending: bool) -> V {
     let board = nested.unwrap_or(d);
     let routing = nested.or_else(|| d.get("result")).unwrap_or(d);
     let s = d.get("schematic").unwrap_or(d);
-    let conditions = d.get("recommended_conditions");
+    let conditions = rail_conditions(d, routing)?;
     require(
         d["ok"].is_boolean() && board["board"].is_object() && routing["routes"].is_array(),
         "detailed editable design required",
@@ -489,6 +514,23 @@ mod tests {
     }
 
     #[test]
+    fn linked_open_mask_is_not_a_free_geometry_approval() {
+        let mut d = json!({"ok":true,"status":"review_only","holds":[],
+            "board":{"rules":{"through_opening_um":350},"parts":[{"package":{"kind":"BGA",
+                "source":{"mask_revision":"ordinary"}}}]}});
+        assert!(!upstream_blocked(&d));
+        d["board"]["parts"][0]["package"]["source"]["mask_card_sha256"] = json!(hash("trial"));
+        assert!(upstream_blocked(&d));
+        for key in ["solution", "result"] {
+            let mut wrapper = json!({"ok":true});
+            wrapper[key] = d.clone();
+            assert!(upstream_blocked(&wrapper));
+        }
+        d["board"]["rules"] = json!({});
+        assert!(!upstream_blocked(&d));
+    }
+
+    #[test]
     fn review_gaps_never_override_a_hold() {
         for gaps in [fpga::REVIEW_GAPS, carrier::mixed::REVIEW_GAPS] {
             let d = json!({"ok":true,"measured":false,"qualified":false,"holds":gaps});
@@ -577,6 +619,30 @@ mod tests {
             d["recommended_conditions"]["ambient_c"] = json!(20);
             assert!(hidden_inputs(&d, None));
         }
+    }
+
+    #[test]
+    fn selected_copper_retains_nested_power_case() {
+        let c = json!({"max_rise_c":30,"watts":{"L.1":0.4}});
+        let raw = json!({"routes":[],"recommended_conditions":c});
+        assert_eq!(rail_conditions(&raw, &raw).unwrap(), Some(&c));
+        for wrapper in ["solution", "result"] {
+            let mut d = json!({"ok":true});
+            d[wrapper] = raw.clone();
+            assert_eq!(rail_conditions(&d, &d[wrapper]).unwrap(), Some(&c));
+            assert!(hidden_inputs(&d, None));
+            d["recommended_conditions"] = c.clone();
+            assert_eq!(rail_conditions(&d, &d[wrapper]).unwrap(), Some(&c));
+            d["recommended_conditions"]["max_rise_c"] = json!(80);
+            assert!(rail_conditions(&d, &d[wrapper]).is_err());
+            d["recommended_conditions"] = Value::Null;
+            assert!(rail_conditions(&d, &d[wrapper]).is_err());
+            d["recommended_conditions"] = c.clone();
+            d[wrapper] = json!({"routes":[]});
+            assert_eq!(rail_conditions(&d, &d[wrapper]).unwrap(), Some(&c));
+        }
+        let bare = json!({"routes":[]});
+        assert_eq!(rail_conditions(&bare, &bare).unwrap(), None);
     }
 
     #[test]
