@@ -1,8 +1,16 @@
-# AI-EDA 0.68.0
+# AI-EDA 0.69.0
 
 AI-EDA 是一套离线、无 GUI 的 Rust 电路与 PCB 设计引擎。输入功能需求后，引擎搜索电路连接结构、选择实际料号、计算参数并生成可编辑的板源。候选可以继续做电路仿真、自动布局布线、物理复算和制造文件回读。运行时无需模型密钥、GPU 或现成 EDA 后端。
 
-[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.68.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+[Windows x64 便携包](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.69.0) · [变更记录](CHANGELOG.md) · [持续研发](docs/development.md) · [v1.0 验收合同](docs/acceptance-v1.md) · [历史完整包与波形](https://github.com/NoOneAhead/AI-EDA/releases/tag/v0.28.0)
+
+## 0.69 · 异面逃线和电热求解
+
+`hardware_project` 接入固定端点的异面搜索。遇到阻挡时，求解器可以在原搜索预算内移动附近的换层孔、重接支路，再核对已有配长结果。电热求解共用稀疏矩阵列索引，三组固定回放的中位耗时下降 9.28% 至 13.91%。
+
+公开十题正式 L3 保持 6/10，L1、L2 各 9/10，未分级 0。第 11 题存储总线严格合格 80/110，物理连通 87/110，另有 6 对超差和 18 对未测。回流投影中断净增 8 段。L4 和原合同均为 0/10，无实物、投产或认证结论。
+
+[复跑与局限](docs/project-069.md) · [十题复验、退化与成本](docs/validation-069.md) · [工程证据](output/v0.69.0/project69)
 
 ## 0.68 · 八层 BGA 逃线与存储总线配长
 

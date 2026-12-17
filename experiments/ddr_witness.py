@@ -342,6 +342,7 @@ def audit(doc, root=Path(".")):
         and sol["geometry_drc"] is True
         and screen["geometry_drc"] is True
         and sol["qualified"] is False
+        and sol["ok"] is sol["measured"] is False
         and d["strict_length_rules"] is True
         and screen["flight_time"] == screen["impedance"] == "unverified",
         "scope must remain a blocked geometry screen",
@@ -362,18 +363,11 @@ def audit(doc, root=Path(".")):
     proof = lengths(sol, screen)
     (report,) = sol["reports"]
     need(
-        all(
-            report[k] == sol[k]
-            for k in (
-                "expanded",
-                "connected",
-                "key",
-                "nets",
-                "geometry_drc",
-                "via",
-                "length_um",
-            )
-        )
+        all(report[k] == sol[k] for k in (
+            "expanded", "connected", "key", "nets", "geometry_drc", "via",
+            "length_um", "layer_um", "measured", "ok", "qualified", "return_risk",
+        ))
+        and sol["return_risk"] == sol["physics"]["risk_counts"]
         and report["open"] == sol["open"][:8]
         and set(sol["errors"]) == set(sol["open"]),
         "solver summary",
@@ -515,8 +509,307 @@ def transaction(x, y, old, new, changed):
     return dict(per_net_delta=delta, steps=billed, extra=sum(billed))
 
 
+def face_targets(s, request):
+    """Recover all eligible opposite-side attempts without trusting the attempt log."""
+    b, dg = s["board"], s["diagnostic"]
+    flags = request["bus_domains"]
+    need(
+        request.get("bus_control_layer")
+        and request.get("bus_mesh") is True
+        and request["bus_access"] == "cluster_match"
+        and all(flags.get(f) is True for f in ("augment", "transfer", "retune"))
+        and not b["locked"]
+        and not b["probes"]
+        and not b["rules"].get("power")
+        and set(flags["references"]) == set(dg["domains"]["references"])
+        and dg["layers"] == request.get("bus_layers"),
+        "face solver profile",
+    )
+    pins = defaultdict(list)
+    for p in s["pins"]:
+        if p["net"]:
+            pins[p["net"]].append(p)
+    blocked = set(flags["references"]) | set(b["planes"].values())
+    blocked.update(n for a, z, _ in b["pairs"] for n in (a, z))
+    blocked.update(n for c in b["coupled"] for n in c["nets"])
+    layers = {1, len(b["copper"])} - set(map(int, b["planes"]))
+    if dg["layers"] is not None:
+        layers.intersection_update(dg["layers"])
+    targets = {}
+    for k in set(s["open"]) - blocked - {r["net"] for r in s["routes"]}:
+        row = pins[k]
+        roles = {t["role"] for t in row}
+        if (
+            len(row) != 2
+            or roles & {"power", "ground"}
+            or ("source" in roles and roles <= {"source", "passive"})
+            or dg["work"][k] >= b["budget"]
+            or {t["l"] for t in row} != layers
+            or len(layers) != 2
+            or {t["array"] for t in row} != {False, True}
+            or any(t["land"].get("pth_um") or t["land"].get("vip_um") for t in row)
+        ):
+            continue
+        targets[k] = sorted(row, key=lambda t: not t["array"])
+
+    def key(k):
+        p, q = targets[k]
+        return sum(abs(x - y) for x, y in zip(p["at"], q["at"], strict=True)), k
+
+    return {k: targets[k] for k in sorted(targets, key=key)}
+
+
+def face_step(b):
+    pitch = next((c["via_pitch_um"] for c in b["coupled"] if c.get("via_pitch_um")), 4 * b["grid"])
+    return max(pitch // 2, b["line"] + b["gap"])
+
+
+def face_shape(b, run, pins):
+    a, z = pins
+    h = face_step(b)
+    need(
+        len(run["vias"]) == 1 and not run.get("width_um") and run["probe"] is None,
+        "face needs one ordinary via",
+    )
+    v = run["vias"][0]
+    at = v["at"]
+    need(
+        v["vip"] is v["filled"] is v["capped"] is False
+        and v["plate"] == (v["tool"] - v["finished"]) // 2
+        and all(abs(x - y) == h for x, y in zip(at, a["at"], strict=True))
+        and run["lines"][-1:] == [[at, a["at"], a["l"]]],
+        "face launch",
+    )
+    face_walk(run["lines"][:-1], z["l"], z["at"], at)
+
+
+def face_walk(lines, face, cursor, stop, reach=None):
+    start = cursor
+    for p, q, layer in lines:
+        dx, dy = (abs(x - y) for x, y in zip(p, q, strict=True))
+        need(
+            layer == face
+            and p == cursor
+            and (not dx or not dy or dx == dy)
+            and (
+                reach is None
+                or all(
+                    min(a, b) - reach <= x <= max(a, b) + reach
+                    for x, a, b in zip(q, start, stop, strict=True)
+                )
+            )
+            and all(type(v) is int for v in p + q),
+            "face return path",
+        )
+        cursor = q
+    need(cursor == stop, "face return endpoint")
+
+
+def face_work(x, y, old, new, targets, additions):
+    dg = new["diagnostic"]
+    prefix = old["diagnostic"]["rounds"]
+    log = dg["rounds"]
+    need(log[: len(prefix)] == prefix, "face prefix")
+    cursor = x["spent"]
+    delta = {}
+    accepted = []
+    tail = log[len(prefix) :]
+    cut = next((i for i, r in enumerate(tail) if "face_trade" in r), len(tail))
+    prior_face = bool(prefix and "opposite_face" in prefix[-1])
+    names = iter(()) if prior_face else iter(targets)
+    for row in tail[:cut]:
+        k, cost, tests = row["opposite_face"], row["cost"], row["visibility_tests"]
+        need(cursor < x["budget"] and k == next(names, None), "face attempt order")
+        # At most 256 entries per sorted axis. Two binary searches take
+        # <=18 visibility tests, a bevel takes one and the initial hole none.
+        need(
+            type(cost) is int
+            and cost > 0
+            and row["expanded"] == cursor + cost
+            and type(tests) is int
+            and 0 <= tests <= 18 * (cost - 1)
+            and (tests or cost <= 4),
+            "face debit",
+        )
+        cursor += cost
+        delta[k] = cost
+        error = row["rejection"]
+        need(
+            (row["accepted"] is True and error is None)
+            or (row["accepted"] is False and isinstance(error, str) and error.strip()),
+            "face attempt outcome",
+        )
+        if row["accepted"]:
+            need(
+                len(accepted) < len(additions)
+                and cost >= len(additions[len(accepted)]["lines"])
+                and tests >= len(additions[len(accepted)]["lines"]) - 1,
+                "face unbilled path",
+            )
+            accepted.append(k)
+    logged = accepted + [r["face_trade"] for r in tail[cut:] if r.get("accepted") is True]
+    need(
+        (cursor == x["budget"] or next(names, None) is None) and logged == [r["net"] for r in additions],
+        "face attempt inventory",
+    )
+    trade = {}
+    if tail[cut:]:
+        from ddr_trade import review
+
+        cursor, trade = review(
+            old, new, targets, log[: len(prefix) + cut], tail[cut:], delta, cursor, x["budget"]
+        )
+    need(
+        cursor == y["spent"]
+        and old["diagnostic"]["work"].keys() == dg["work"].keys()
+        and all(dg["work"][k] == v + delta.get(k, 0) for k, v in old["diagnostic"]["work"].items()),
+        "face per-net ledger",
+    )
+    return dict(per_net_delta=delta, extra=sum(delta.values()), attempts=tail, **trade)
+
+
+def face_extension(x, y, old, new, req, root):
+    """Append opposite-face runs, allowing only audited donor transactions."""
+    need(old["pins"] == new["pins"], "face changed prior copper")
+    extra = new["routes"][len(old["routes"]) :]
+    added = {r["net"] for r in extra}
+    targets = face_targets(old, req)
+    need(added <= targets.keys(), "face protected net")
+    face_scope(new["board"], root)
+    face_inventory(new, extra, targets)
+    work = face_work(x, y, old, new, targets, extra)
+    changed = set(work.get("donors", {}))
+    for prev, now in (
+        (old["routes"], new["routes"]),
+        (old["diagnostic"]["topology"], new["diagnostic"]["topology"]),
+    ):
+        need(
+            all(
+                a["net"] == b["net"] and (a["net"] in changed or a == b)
+                for a, b in zip(prev, now[: len(prev)], strict=True)
+            ),
+            "face changed prior copper",
+        )
+    need(
+        added
+        and all(set(y[key]) == set(x[key]) - added for key in ("physical_open", "strict_open"))
+        and all(y[key] - x[key] == len(added) for key in ("physical_connected", "connected")),
+        "no strict face gain",
+    )
+    need(
+        all(x[k] == y[k] for k in ("paths", "passed", "failed", "skipped"))
+        and old["diagnostic"]["length_pairs"] == new["diagnostic"]["length_pairs"]
+        and old["physics"]["pairs"] == new["physics"]["pairs"],
+        "face timing changed",
+    )
+    prior = old["diagnostic"]["domains"]
+    rank = prior["open_counts_timing_planes_required_total"]
+    need(
+        new["diagnostic"]["domains"]
+        == dict(prior, open_counts_timing_planes_required_total=rank[:3] + [len(new["open"])]),
+        "face domain inventory",
+    )
+    channels = face_channels(new, added)
+    face_returns(old, new, added | changed)
+    return sorted(added), [], sorted(added | changed), dict(work, channels=channels)
+
+
+def face_returns(old, new, changed):
+    """L0 only. Uniform through holes cross every reference plane. Count repeated segments."""
+    from shapely import LineString, Point, STRtree
+
+    b = new["board"]
+    g, planes = b["ground"], set(b["planes"].values())
+    physical = new["physics"]
+    original, current = old["physics"]["barrels"], physical["barrels"]
+
+    def fixed(rows):
+        return [v for v in rows if v["net"] not in changed]
+
+    need(
+        original
+        and g in planes
+        and fixed(original) == fixed(current)
+        and all(v["model"] == original[0]["model"] for v in current)
+        and all(
+            physical[k] == old["physics"][k] for k in ("ground_layers", "ground_reference", "limits")
+        ),
+        "face barrel binding",
+    )
+    walls = [(r["net"], Point(v["at"])) for r in new["routes"] for v in r["vias"]]
+    tracks = [
+        LineString([a, z]) for r in new["routes"] if r["net"] not in planes for a, z, _ in r["lines"]
+    ]
+    radius = (b["through_um"][2] + 2 * b["gap"] + b["line"]) / 2
+
+    def hits(points, shapes, radius):
+        ids, _ = STRtree(points).query(shapes, predicate="dwithin", distance=radius + 1e-8)
+        return len(set(ids))
+    interrupts = hits([p for k,p in walls if k!=g], tracks, radius)
+    signal = [p for k,p in walls if k not in planes]
+    distant = len(signal)-hits([p for k,p in walls if k==g], signal, 1500)
+    stub = sum(v["stub_um"] for v in current if v["net"] not in planes)
+    need(new["return_risk"] == [interrupts,distant,stub], "face projection")
+
+
+def face_scope(b, root):
+    # Existing clearance audit reads its process index relative to cwd.
+    index = Path("library/hdi/index.json")
+    need(
+        __debug__ and index.read_bytes() == (Path(root) / index).read_bytes(),
+        "face clearance audit unavailable",
+    )
+    entries = json.loads(index.read_bytes())["entries"]
+    proc = entries[b["process"]]
+    rules = b["rules"]
+    need(
+        not b.get("mounts")
+        and not any(rules.get(k) for k in ("plane_web_um", "drill_reserve_um", "through_opening_um"))
+        and not any(
+            (p.get("package") or entries.get(p["mpn"], {})).get("route_exclusion_um") for p in b["parts"]
+        )
+        and not proc["buildup"],
+        "unsupported face clearance rules",
+    )
+    # ddr_reach_050 models uniform full lands and nominal plane-web separation.
+    tool, _, land = b["through_um"]
+    anti = land + 2 * b["gap"]
+    need(anti >= tool + 2 * proc["hole_gap"], "unsupported face antipad")
+
+
+def face_inventory(new, extra, targets):
+    b = new["board"]
+    anti = b["through_um"][2] + 2 * b["gap"]
+    topo = unique(new["diagnostic"]["topology"], lambda t: t["net"])
+    for r in extra:
+        face_shape(b, r, targets[r["net"]])
+        t = topo[r["net"]]
+        need(
+            r["vias"][0]["anti"] == anti and t["width_um"] == b["line"] and t["clearance_um"] == b["gap"],
+            "face width or antipad",
+        )
+
+
+def face_channels(new, added):
+    from ddr_aperture_052 import crosscheck
+
+    paths, _ = measure_all(new, added)
+    try:
+        checks = crosscheck(new, added)
+    except AssertionError as err:
+        raise ValueError("face clearance or path") from err
+    for k, row in checks.items():
+        need(
+            not paths[k]["unused_barrel_um"]
+            and close(row["length_um"], paths[k]["total_um"])
+            and close(row["union_centerline_um"] + paths[k]["wall_um"], row["length_um"]),
+            "face length",
+        )
+    return checks
+
+
 def compare(before, after, root=Path(".")):
-    """Verify a committed retune against the original blocked geometry on the same input."""
+    """Verify a committed retune, escape or local exchange on the same blocked design."""
 
     def omit(row, *keys):
         return {k: v for k, v in row.items() if k not in keys}
@@ -529,14 +822,12 @@ def compare(before, after, root=Path(".")):
         return dict(q, bus_domains=omit(q["bus_domains"], "retune"))
 
     need(
-        not a["request"]["bus_domains"].get("retune")
-        and b["request"]["bus_domains"]["retune"] is True
+        b["request"]["bus_domains"]["retune"] is True
         and request(a) == request(b)
         and omit(a, "request", "solution") == omit(b, "request", "solution")
         and omit(before, "design", "route_screen", "elapsed_us")
         == omit(after, "design", "route_screen", "elapsed_us")
-        and omit(before["route_screen"], "copper")
-        == omit(after["route_screen"], "copper"),
+        and omit(before["route_screen"], "copper") == omit(after["route_screen"], "copper"),
         "different upstream contract",
     )
     x, y = audit(before, root), audit(after, root)
@@ -544,17 +835,21 @@ def compare(before, after, root=Path(".")):
         x["board"] == y["board"] and new["coupled"] == old["coupled"],
         "changed board or differential report",
     )
-    recovered, matched = gains(x, y)
-    prev, now = ({r["net"]: r for r in s["routes"]} for s in (old, new))
-    changed = {k for k in now if prev[k] != now[k]}
-    locked = {n for pair in new["board"]["coupled"] for n in pair["nets"]}
-    domains = new["diagnostic"]["domains"]
-    locked.update(domains["power"] + domains["references"])
-    need(
-        changed <= set(x["paths"]) & set(x["strict_open"]) and not changed & locked,
-        "changed protected copper",
-    )
-    costs = transaction(x, y, old, new, changed)
+    if a["request"]["bus_domains"].get("retune"):
+        need(a["request"] == b["request"], "different face contract")
+        recovered, matched, changed, costs = face_extension(x, y, old, new, a["request"], root)
+    else:
+        recovered, matched = gains(x, y)
+        prev, now = ({r["net"]: r for r in s["routes"]} for s in (old, new))
+        changed = {k for k in now if prev[k] != now[k]}
+        locked = {n for pair in new["board"]["coupled"] for n in pair["nets"]}
+        domains = new["diagnostic"]["domains"]
+        locked.update(domains["power"] + domains["references"])
+        need(
+            changed <= set(x["paths"]) & set(x["strict_open"]) and not changed & locked,
+            "changed protected copper",
+        )
+        costs = transaction(x, y, old, new, changed)
     rules = new["board"]["pairs"]
 
     def compact(row):

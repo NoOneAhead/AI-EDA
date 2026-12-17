@@ -85,9 +85,9 @@ fn packed_rows_preserve_multiplicity_and_column_order() {
         }
         let actual = &f.lower[f.ptr[i]..f.ptr[i + 1]];
         assert_eq!(reduced.len(), actual.len());
-        for (a, b) in actual.iter().zip(reduced) {
-            assert_eq!(a.j, b.j);
-            assert_eq!(a.v.to_bits(), b.v.to_bits());
+        for (j, (a, b)) in actual.iter().zip(reduced).enumerate() {
+            assert_eq!(f.cols[f.ptr[i] + j] as usize, b.j);
+            assert_eq!(a.to_bits(), b.v.to_bits());
         }
     }
 }
@@ -109,4 +109,26 @@ fn malformed_or_disconnected_cannot_pass_on_fast_path() {
     let mut a = mesh(24, false);
     a.rhs[9] = f64::NAN;
     assert!(a.solve(None, 1e-10, 4000).is_err());
+}
+
+#[test]
+fn packed_columns_distinguish_indices_across_16_bit_boundary() {
+    let high = 1 << 16;
+    let mut g = Grid::new(high + 2);
+    g.shunt.fill(1.);
+    // A truncated column turns this edge into a second edge to cell zero.
+    g.edge(0, high + 1, 1.);
+    g.edge(high, high + 1, 1.25);
+    g.edge(high + 1, high, 0.75);
+    g.rhs[high] = 8.;
+    g.rhs[high + 1] = -1.;
+    let f = g.factor(false).unwrap();
+    assert_eq!(f.cols, [0, high as u32]);
+    assert_eq!(f.lower, [-1., -2.]);
+    let s = g.iterate(&f, None, 1e-12, 20).unwrap();
+    for (i, expected) in [(0, 1.), (high, 4.), (high + 1, 2.)] {
+        assert!((s.x[i] - expected).abs() < 1e-11);
+    }
+    assert!(s.x[1..high].iter().all(|x| *x == 0.));
+    assert!(s.error <= 1e-12);
 }

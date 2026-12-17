@@ -443,8 +443,13 @@ pub(in crate::hdi::route) fn solve(b: &Board, q: &Value) -> Res<Solution> {
     {
         domains::augment::run(b, &mut m, &mut runs, &mut open, goals, &mut rounds)?;
     }
-    if domains.as_ref().is_some_and(|goals| goals.retune) && !open.is_empty() && m.work < m.cap {
+    if let Some(goals) = &domains
+        && goals.retune
+        && !open.is_empty()
+        && m.work < m.cap
+    {
         timing::retune(b, &mut m, &mut runs, &mut open, &reserved, &mut rounds)?;
+        domains::face::run(b, &mut m, &mut runs, &mut open, goals, &mut rounds)?;
     }
     let tapped = if surface_taps && open.is_empty() {
         taps::run(b, &mut m, &mut runs)

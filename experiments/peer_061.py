@@ -297,7 +297,7 @@ def route_summary(c):
         sha256=sha256(raw).hexdigest()))
 
 
-def blocked_record(reply, *, detail, max_us, project_lists=False):
+def blocked_record(reply, *, detail, max_us, project_lists=False, prior=None):
     """Bind a diagnostic refusal, never a package or a passing revision."""
     from hashlib import sha256
     from wire_guard_060 import integer, same
@@ -325,6 +325,11 @@ def blocked_record(reply, *, detail, max_us, project_lists=False):
                  ("revision","open","connected","nets","expanded","geometry_drc")), "different blocked copper")
     else:
         need(reply["attempts"] is None, "unexpected compact attempts")
+    if prior is not None:
+        # Compact failures omit the copper and search debit. Bind the unprojected
+        # replies, allowing only the outer process timer to differ.
+        need(detail and same(prior, dict(reply, elapsed_us=prior["elapsed_us"])),
+             "blocked design drift")
     projected = dict(reply, attempts=None)
     if detail and project_lists and "copper" in reply["route_screen"]:
         projected["route_screen"] = dict(r,copper=route_summary(c))
@@ -359,6 +364,7 @@ def outcome(directory, project, engine, *, generation=None):
 
     query = cold_052.request(project, read(PUBLIC))
     reasons = []
+    prior = None
     for r, label in zip(log["runs"], ("initial", "repeat"), strict=True):
         p = folder / label
         use = read(p / "cost.json")
@@ -393,9 +399,12 @@ def outcome(directory, project, engine, *, generation=None):
         ):
             from wire_guard_060 import parse
             need(use["code"] == 0 and not (p / "package").exists(), "invalid blocked output")
+            reply = parse((p / "stdout.json").read_bytes())
             reasons[-1]["diagnostic"] = blocked_record(
-                parse((p / "stdout.json").read_bytes()), detail=True, max_us=use["seconds"]*1e6,
-                project_lists=generation>=67)
+                reply, detail=True, max_us=use["seconds"]*1e6,
+                project_lists=generation>=67, prior=prior)
+            if generation >= 69:
+                prior = reply
     if not reasons:
         return None
     status = (

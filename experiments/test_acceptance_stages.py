@@ -399,6 +399,13 @@ class PeerEvidence(unittest.TestCase):
             holds=["corner"], hard_failures=["corner"], strict_length_rules=True,
             ok=False, qualified=False, measured=False, screen={"clock":{}}))
         sample = blocked_record(detail,detail=True,max_us=20)
+        first = dict(detail, design=dict(detail["design"], solution={"via": [2, 3], "cost": 8}))
+        self.assertEqual(sample, blocked_record(
+            dict(first, elapsed_us=15), detail=True, max_us=20, prior=first))
+        for change in ({"via": [2, 4], "cost": 8}, {"via": [2, 3], "cost": 7}):
+            other = dict(detail, design=dict(detail["design"], solution=change))
+            with self.assertRaisesRegex(ValueError, "blocked design drift"):
+                blocked_record(other, detail=True, max_us=20, prior=first)
         proof = dict(status=FAIL, revision=None, failure=[
             dict(run=k,reason="constraint",diagnostic=sample) for k in ("initial","repeat")])
         with TemporaryDirectory() as tmp:

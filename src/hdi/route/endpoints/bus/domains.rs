@@ -2,6 +2,7 @@
 //! The power role is a sink. A source alone can also be an enable signal.
 use super::*;
 pub(super) mod augment;
+pub(super) mod face;
 mod remap;
 
 #[derive(Deserialize)]

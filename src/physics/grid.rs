@@ -96,37 +96,52 @@ impl Strip {
         }
         groups
     }
-    fn forward<const D: usize>(self, l: &[Entry], r: &[f64], z: &mut [f64], inv: &[f64]) {
+    fn forward<const D: usize>(
+        self,
+        l: &[f64],
+        cols: &[u32],
+        r: &[f64],
+        z: &mut [f64],
+        inv: &[f64],
+    ) {
         let mut last = z[self.start - 1];
-        for (i, row) in (self.start..self.end).zip(l.as_chunks::<D>().0) {
+        for (i, (row, col)) in
+            (self.start..self.end).zip(l.as_chunks::<D>().0.iter().zip(cols.as_chunks::<D>().0))
+        {
             let mut x = r[i];
-            for e in &row[..D - 1] {
-                x -= e.v * z[e.j];
+            for k in 0..D - 1 {
+                x -= row[k] * z[col[k] as usize];
             }
-            last = (x - row[D - 1].v * last) * inv[i];
+            last = (x - row[D - 1] * last) * inv[i];
             z[i] = last;
         }
     }
-    fn back<const D: usize>(self, l: &[Entry], z: &mut [f64], inv: &[f64]) {
+    fn back<const D: usize>(self, l: &[f64], cols: &[u32], z: &mut [f64], inv: &[f64]) {
         // The pending update for row i-1 must be flushed when a run ends.
         // Its column is unique (parallel edges already coalesced).
         let mut last = z[self.end - 1];
-        for (i, row) in (self.start..self.end).zip(l.as_chunks::<D>().0).rev() {
+        for (i, (row, col)) in (self.start..self.end)
+            .zip(l.as_chunks::<D>().0.iter().zip(cols.as_chunks::<D>().0))
+            .rev()
+        {
             let x = last * inv[i];
             z[i] = x;
-            for e in &row[..D - 1] {
-                z[e.j] -= e.v * x;
+            for k in 0..D - 1 {
+                z[col[k] as usize] -= row[k] * x;
             }
-            last = z[i - 1] - row[D - 1].v * x;
+            last = z[i - 1] - row[D - 1] * x;
         }
         z[self.start - 1] = last;
     }
-    fn apply<const D: usize>(self, a: &[Entry], d: &[f64], x: &[f64], y: &mut [f64]) {
-        for (i, row) in (self.start..self.end).zip(a.as_chunks::<D>().0) {
+    fn apply<const D: usize>(self, a: &[f64], cols: &[u32], d: &[f64], x: &[f64], y: &mut [f64]) {
+        for (i, (row, col)) in
+            (self.start..self.end).zip(a.as_chunks::<D>().0.iter().zip(cols.as_chunks::<D>().0))
+        {
             let mut v = d[i] * x[i];
-            for e in row {
-                v += e.v * x[e.j];
-                y[e.j] += e.v * x[i];
+            for k in 0..D {
+                let j = col[k] as usize;
+                v += row[k] * x[j];
+                y[j] += row[k] * x[i];
             }
             y[i] = v;
         }
@@ -136,8 +151,11 @@ pub(super) struct Factor {
     strips: Vec<Strip>,
     d: Vec<f64>,
     ptr: Vec<usize>,
-    lower: Vec<Entry>,
-    l: Vec<Entry>,
+    // Both triangles use the exact same sorted graph. Node IDs are
+    // bounded by the 1,200,000-cell gate before packing.
+    cols: Vec<u32>,
+    lower: Vec<f64>,
+    l: Vec<f64>,
     inv: Vec<f64>,
 }
 /// Reuse only after matching the actual operator, including the Dirichlet mask.
@@ -257,6 +275,9 @@ impl Grid {
         // P1 stiffness matrices may have positive off-diagonals near constrained
         // boundaries. Build IC on the graph of positive links, preserving the
         // full symmetric Galerkin operator in d/lower for residuals and PCG.
+        let strips = Strip::find(&ptr, &lower);
+        let cols: Vec<u32> = lower.iter().map(|e| e.j as u32).collect();
+        let lower: Vec<_> = lower.into_iter().map(|e| e.v).collect();
         let mut l = lower.clone();
         let mut pre = d.clone();
         if fem {
@@ -267,29 +288,29 @@ impl Grid {
                 }
             }
             for e in &mut l {
-                e.v = e.v.min(0.);
+                *e = e.min(0.);
             }
         }
         let mut inv = vec![0.; n];
         for i in 0..n {
             let mut v = pre[i];
             for k in ptr[i]..ptr[i + 1] {
-                let j = l[k].j;
-                let mut val = l[k].v;
+                let j = cols[k] as usize;
+                let mut val = l[k];
                 let (mut p, mut z) = (ptr[i], ptr[j]);
                 while p < k && z < ptr[j + 1] {
-                    match l[p].j.cmp(&l[z].j) {
+                    match cols[p].cmp(&cols[z]) {
                         std::cmp::Ordering::Less => p += 1,
                         std::cmp::Ordering::Greater => z += 1,
                         _ => {
-                            val -= l[p].v * l[z].v;
+                            val -= l[p] * l[z];
                             p += 1;
                             z += 1
                         }
                     }
                 }
                 val *= inv[j];
-                l[k].v = val;
+                l[k] = val;
                 v -= val * val;
             }
             if v <= 0. || !v.is_finite() {
@@ -298,7 +319,8 @@ impl Grid {
             inv[i] = 1. / v.sqrt();
         }
         Ok(Factor {
-            strips: Strip::find(&ptr, &lower),
+            strips,
+            cols,
             d,
             ptr,
             lower,
@@ -344,6 +366,7 @@ impl Grid {
     ) -> Res<Solution> {
         let Factor {
             strips,
+            cols,
             d,
             ptr,
             lower,
@@ -354,15 +377,17 @@ impl Grid {
         let apply = |x: &[f64], y: &mut [f64]| {
             for &group in strips {
                 let block = &lower[ptr[group.start]..ptr[group.end]];
+                let indices = &cols[ptr[group.start]..ptr[group.end]];
                 match group.degree {
-                    2 => group.apply::<2>(block, d, x, y),
-                    3 => group.apply::<3>(block, d, x, y),
+                    2 => group.apply::<2>(block, indices, d, x, y),
+                    3 => group.apply::<3>(block, indices, d, x, y),
                     _ => {
                         for i in group.start..group.end {
                             let mut a = d[i] * x[i];
-                            for e in &lower[ptr[i]..ptr[i + 1]] {
-                                a += e.v * x[e.j];
-                                y[e.j] += e.v * x[i]
+                            for k in ptr[i]..ptr[i + 1] {
+                                let j = cols[k] as usize;
+                                a += lower[k] * x[j];
+                                y[j] += lower[k] * x[i]
                             }
                             y[i] = a
                         }
@@ -373,14 +398,15 @@ impl Grid {
         let pc = |r: &[f64], z: &mut [f64]| {
             for &group in strips {
                 let block = &l[ptr[group.start]..ptr[group.end]];
+                let indices = &cols[ptr[group.start]..ptr[group.end]];
                 match group.degree {
-                    2 => group.forward::<2>(block, r, z, inv),
-                    3 => group.forward::<3>(block, r, z, inv),
+                    2 => group.forward::<2>(block, indices, r, z, inv),
+                    3 => group.forward::<3>(block, indices, r, z, inv),
                     _ => {
                         for i in group.start..group.end {
                             let mut a = r[i];
-                            for e in &l[ptr[i]..ptr[i + 1]] {
-                                a -= e.v * z[e.j]
+                            for k in ptr[i]..ptr[i + 1] {
+                                a -= l[k] * z[cols[k] as usize]
                             }
                             z[i] = a * inv[i]
                         }
@@ -389,15 +415,16 @@ impl Grid {
             }
             for &group in strips.iter().rev() {
                 let block = &l[ptr[group.start]..ptr[group.end]];
+                let indices = &cols[ptr[group.start]..ptr[group.end]];
                 match group.degree {
-                    2 => group.back::<2>(block, z, inv),
-                    3 => group.back::<3>(block, z, inv),
+                    2 => group.back::<2>(block, indices, z, inv),
+                    3 => group.back::<3>(block, indices, z, inv),
                     _ => {
                         for i in (group.start..group.end).rev() {
                             z[i] *= inv[i];
                             let v = z[i];
-                            for e in &l[ptr[i]..ptr[i + 1]] {
-                                z[e.j] -= e.v * v
+                            for k in ptr[i]..ptr[i + 1] {
+                                z[cols[k] as usize] -= l[k] * v
                             }
                         }
                     }
