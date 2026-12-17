@@ -1,0 +1,1 @@
+{"artifacts":[],"attempts":[],"elapsed_us":121896745,"engine":"mixed_capture","failure":"copper_ready","holds":["power_or_thermal"],"independent_review":"UNKNOWN","measured":false,"next":{"retry_patch":{"detail":true}},"ok":false,"open":[],"previous":0,"production":false,"qualified":false,"reason":"copper_ready","risk":"design_blocked","status":"blocked","written":false}

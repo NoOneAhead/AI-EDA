@@ -10,6 +10,13 @@ pub(super) fn condition(
 ) -> V {
     let r = &old["intent"];
     let mut cond = electrical::condition(c, old, corner, true, number(r, "core_ma")?)?;
+    if let Some(link) = design["port"].get("can") {
+        cond["basis"] = json!(format!(
+            "{}. {}",
+            text(&cond, "basis")?,
+            text(link, "heat")?
+        ));
+    }
     let vin = number(&cond["loads"][0], "voltage_v")?;
     let e = &design["analog"];
     let pins = &design["pin_map"];

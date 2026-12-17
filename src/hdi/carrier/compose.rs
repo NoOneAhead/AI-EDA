@@ -1,6 +1,7 @@
 //! Placement of a carrier and a second module in one geometry solve.
 //! Temporary spatial and routing heuristics never replace the input constraints.
 use super::*;
+mod process;
 mod repair;
 type Link = (String, String, i32, i32);
 type Near = (String, String, i32);
@@ -542,6 +543,24 @@ pub(in crate::hdi) fn layout(
                 require(board.verify(&runs)?.is_empty(), "compose recheck")?;
                 if recover && fanout::check_links(&board, &runs, &json!(job.links)).is_ok() {
                     v["surface"] = seams::repair(&board, &mut runs, &json!(job.links))?;
+                    if board
+                        .d
+                        .rules
+                        .power
+                        .as_ref()
+                        .is_some_and(|p| p["spread_max_um"].is_number())
+                    {
+                        let mut trial = runs.clone();
+                        match process::apply(&board, &mut trial, &json!(job.links)) {
+                            Ok(report) => {
+                                v["process_search"] = report;
+                                runs = trial;
+                            }
+                            Err(reason) => {
+                                v["process_search"] = json!({"retained":true,"reason":reason})
+                            }
+                        }
+                    }
                     require(board.verify(&runs)?.is_empty(), "compose surface recheck")?;
                     v["routes"] = json!(runs);
                 }

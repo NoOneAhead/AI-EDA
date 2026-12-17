@@ -49,7 +49,7 @@ class Client:
         return json.loads(data) if filename.endswith(".json") else data
 
 
-def verify(c,q,exe,root):
+def verify(c,q,exe,root,*,on_net=None):
     opened = c.call(dict(op="review_open",package=q))
     assert opened["ok"] and not opened["qualified"]
     base = opened["revision"]
@@ -65,7 +65,11 @@ def verify(c,q,exe,root):
     failed=[]
     selected=None
     # Derive the candidate set from actual components, never from recorded coordinates.
-    parts=[p for p in old["board"]["parts"] if p["id"].startswith(("R","C"))]
+    if on_net is None:
+        parts=[p for p in old["board"]["parts"] if p["id"].startswith(("R","C"))]
+    else:
+        parts=[p for p in old["board"]["parts"]
+               if len(p.get("bind",{}))==2 and on_net in p["bind"].values()]
     parts.sort(key=lambda p:(len(p.get("bind",{})),p["id"]))
     for p in parts[:24]:
         for delta in ([100,0],[0,100],[-100,0],[0,-100]):

@@ -610,11 +610,23 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
             blocked["independent_review"] = json!("UNKNOWN");
             blocked["risk"] = json!("design_blocked");
             blocked["open"] = full["open"].clone();
-            blocked["failure"] = attempts
-                .iter()
-                .find_map(|r| r.get("error"))
-                .cloned()
-                .unwrap_or_else(|| full["status"].clone());
+            let holds = full["holds"].as_array();
+            let reason = holds
+                .and_then(|a| a.first())
+                .filter(|h| *h != "no_candidate")
+                .or_else(|| attempts.iter().find_map(|r| r.get("error")))
+                .unwrap_or(&full["status"]);
+            blocked["failure"] = reason.clone();
+            if holds.is_some_and(|a| !a.is_empty()) {
+                blocked["reason"] = reason.clone();
+            }
+            if full["power"].is_object() {
+                blocked["power"] = full["power"].clone();
+            }
+            if req.detail {
+                blocked["design"] = full["design"].clone();
+                blocked["review"] = full["review"].clone();
+            }
             blocked["next"] = json!({"retry_patch":{"detail":true}});
             if !req.detail {
                 blocked.as_object_mut().unwrap().retain(|_, v| !v.is_null());
@@ -658,6 +670,16 @@ pub(super) fn dispatch(q: &Value, out: Option<&Path>, slot: Option<&mut readonly
     if req.op == "hardware_project" && full["engine"] == "mixed_capture" {
         let stored = out.is_some() || answer["evidence"]["stored"] == true;
         answer["channels"] = full["spec"]["analog"]["channels"].clone();
+        if let Some(bus) = full["design"]["port"].get("can") {
+            answer["can"] = json!({"mpn":bus["mpn"],"bps":bus["timing"]["nominal_bps"],"termination":bus["termination"],"verified":false});
+        }
+        if let Some(p) = full["design"]["solution"].get("process_search") {
+            answer["surface_estimate"] = if let Some(after) = p["after"].as_object() {
+                json!({"pending_nets":after.len(),"outer_balance":p["balance"]["after"]["all_within_15"]})
+            } else {
+                json!({"status":"UNKNOWN","reason":p["reason"]})
+            };
+        }
         if let Some(prior) = attempts.last() {
             let mut failed = json!({"unit":prior["unit"],"open":prior["open"],"error":prior["error"],
                 "connected":prior["connected"],"spi":prior["spi"]});

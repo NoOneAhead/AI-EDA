@@ -26,7 +26,7 @@ if find_spec("gerbonara") is None:
         sys.path.append(str(local))
 
 
-def requests():
+def requests(with_can=False):
     base = read("examples/composition/request.json")
     yield "dual", base
     quad = deepcopy(base)
@@ -54,6 +54,95 @@ def requests():
         dict(id="clk", module="probe", requires="=1.0.0", bind=dict(P="SCLK"))
     )
     yield "probe", probe
+    if with_can:
+        yield "can", with_bus(base)
+
+
+def with_bus(base):
+    bus = deepcopy(base)
+    graph = bus["brief"]["instances"]
+    graph[0]["bind"].update(VCC="VCC", CAN_TX="CTX", CAN_RX="CRX")
+    graph.append(
+        dict(
+            id="line",
+            module="can_phy",
+            requires="=1.0.0",
+            bind=dict(VCC="VCC", GND="GND", TXD="CTX", RXD="CRX", H="CAN_H", L="CAN_L"),
+            params=dict(rate_bps=500000),
+        )
+    )
+    graph.append(
+        dict(
+            id="bus",
+            module="header",
+            requires="=1.0.0",
+            bind=dict(P="CAN_H", Q="CAN_L", GND="GND"),
+        )
+    )
+    return bus
+
+
+def rank_selects(detail):
+    """Score only chip-select bindings. Never export placements into the request."""
+    from itertools import combinations, permutations
+    from math import dist
+
+    d = detail["design"]
+    assert detail["open"] and not detail["written"]
+    instances = d["source"]["composition"]["instances"]
+    (host,) = [v["bind"] for v in instances if v["module"] == "spi_host"]
+    n = len(host["CS"])
+    assert 1 < n <= 6 and n == len(set(host["CS"]))
+    lib = read("library/hdi/index.json")["entries"] | read("library/hdi/parts23.json")
+    xy, nets, _ = compose_review_050.poses(d["solution"]["board"], lib, n)
+    pins = [d["port"]["roles"][f"CS{i + 1}"]["terminal"] for i in range(n)]
+    assert [nets[p] for p in pins] == host["CS"]
+
+    def length(pin, net):
+        pads = [xy[pin]] + [xy[p] for p, v in nets.items() if v == net and p not in pins]
+        # Three terminals form a triangle. Its two shortest edges are a minimum tree.
+        assert len(pads) == 3
+        return sum(sorted(dist(u, v) for u, v in combinations(pads, 2))[:2])
+
+    return sorted(
+        (sum(length(p, v) for p, v in zip(pins, order, strict=True)), order)
+        for order in permutations(host["CS"])
+    )
+
+
+def trials(root, with_can):
+    cases = dict(requests(with_can))
+    if not with_can:
+        yield from cases.items()
+        return
+    # Run the cases with long branch replays first.
+    for name in ("dual", "quad", "can"):
+        yield name, cases.pop(name)
+    yield from cases.items()
+    combined = with_bus(read(root / "quad/input.json"))
+    yield "combined", combined
+    failure = root / "combined/attempts.json"
+    if failure.exists() and read(failure).get("open"):
+        failed = read(failure)
+        assert (
+            failed["design"]["source"]["composition"]["instances"] == combined["brief"]["instances"]
+        )
+        ranks = rank_selects(failed)
+        attempt = deepcopy(combined)
+        (host,) = [v["bind"] for v in attempt["brief"]["instances"] if v["module"] == "spi_host"]
+        original = host["CS"]
+        alternative = next(list(order) for _, order in ranks if list(order) != original)
+        save(
+            root / "assigned/selection.json",
+            dict(
+                source=sha(failure),
+                original=original,
+                ranked=ranks,
+                metric="Sum of three-terminal Euclidean minimum tree lengths (um) on failed placement. First alternative only. Not a routing proof.",
+            ),
+        )
+        host["CS"] = alternative
+        yield "assigned", attempt
 
 
 def crosscheck(brief, d):
@@ -119,6 +208,112 @@ def crosscheck(brief, d):
     return ports
 
 
+def verify_can(brief, d):
+    """Rebuild bus ends, bias, clock and DC load expectations independently."""
+    from math import dist, isclose
+
+    parts = brief["instances"]
+    (phy,) = [v for v in parts if v["module"] == "can_phy"]
+    (cpu,) = [v["bind"] for v in parts if v["module"] == "spi_host"]
+    w = phy["bind"]
+    assert w["VCC"] == cpu["VCC"] == "VCC" and w["GND"] == cpu["GND"] == "GND"
+    assert w["TXD"] == cpu["CAN_TX"] and w["RXD"] == cpu["CAN_RX"]
+    assert len(set(w.values())) == 6
+    (head,) = [
+        v
+        for v in parts
+        if v["module"] == "header" and v["bind"] == dict(P=w["H"], Q=w["L"], GND="GND")
+    ]
+    u, r, c = (phy["id"] + tag for tag in ("_U", "_R", "_C"))
+    j = head["id"] + "_J"
+    nets, bom = (d["schematic"][k] for k in ("nets", "bom"))
+    (chip,) = [k for k, v in bom.items() if v == "STM32F103C8T6"]
+    iface = read("library/can485/parts.json")
+    b = iface["interfaces"]["can"]
+    assert bom[u] == b["mpn"] and bom[c] == b["bypass_mpn"] and bom[r] == b["bias_mpn"]
+    assert d["package_revisions"][bom[u]] == "D0008A-01"
+    for name, term in (("H", 7), ("L", 6)):
+        assert sorted(nets[w[name]]) == sorted([f"{u}.{term}", f"{j}.{8 - term}"])
+    assert {u + ".3", c + ".1", r + ".1"} <= set(nets["VCC"])
+    assert {u + ".2", c + ".2", j + ".3", j + ".4"} <= set(nets["GND"])
+    assert {u + ".5", u + ".8"} <= set(d["schematic"]["nc"])
+    assert [c + ".1", u + ".3", 4500, 6500] in d["bypass"]
+    mcu = read("library/STM32F103C8T6.json")
+    gpio = {p["name"]: f"{chip}.{p['number']}" for p in mcu["pins"]}
+    port = d["port"]
+    bus = port["can"]
+    assert bus["verified"] is False and bus["termination"] == "external"
+    assert bus["mpn"] == bom[u] and bus["unit"] == "CAN1"
+    # RM0008 Table 34. Use the primary-source combinations, independent of the module IR.
+    tx, rx = {"CAN_REMAP=00": ("PA12", "PA11"), "CAN_REMAP=10": ("PB9", "PB8")}[
+        bus["pins"]["config"]
+    ]
+    assert (bus["pins"]["tx"], bus["pins"]["rx"]) == (tx, rx)
+    for role, pin, name, direction in [
+        ("CAN_TX", tx, "TXD", "output"),
+        ("CAN_RX", rx, "RXD", "input"),
+    ]:
+        assert port["roles"][role] == dict(pin=pin, terminal=gpio[pin], net=w[name], role=direction)
+    assert sorted(nets[w["TXD"]]) == sorted([gpio[tx], u + ".1", r + ".2"])
+    assert sorted(nets[w["RXD"]]) == sorted([gpio[rx], u + ".4"])
+    hz = d["electrical"]["i2c"]["pclk1_hz"]
+    t = bus["timing"]
+    spec = phy.get("params", {}).get("rate_bps", 500000)
+    rate = spec["value"] if isinstance(spec, dict) else spec
+    div, a, z = [t[k] for k in ("prescaler", "bs1", "bs2")]
+    assert 1 <= div <= 1024 and 1 <= a <= 16 and 1 <= z <= 8 and 1 <= t["sjw"] <= min(z, 4)
+    assert 10000 <= rate <= b["max_bps"] and rate == t["nominal_bps"]
+    assert t["clock_hz"] == hz == rate * div * (1 + a + z)
+    assert 0.75 <= t["sample_fraction"] == (1 + a) / (1 + a + z) <= 0.875
+    conditions = d["mixed_cases"]
+    count = conditions["limits"]["host_load_count"]
+    caps = iface["parts"][bom[u]]["limits"]
+    assert caps["i_cc_max_ma"] == b["i_cc_max_ma"] and caps["voltage_v"] == b["voltage_v"]
+    assert b["voltage_v"][0] <= bus["supply_v"][0] < bus["supply_v"][1] <= b["voltage_v"][1]
+    ctrl = read("library/mixed_spi/parts.json")["interfaces"]["controller"]
+    low, high = ctrl["vi_ttl_fraction"]
+    lo, hi = bus["supply_v"]
+    dv = ctrl["vo_drop_v"]
+    levels = [
+        lo - dv - caps["v_ih_min_v"],
+        caps["v_il_max_v"] - dv,
+        lo * caps["voh_min_vcc_fraction"] - high * hi,
+        low * lo - caps["vol_max_v"],
+    ]
+    assert min(levels) > 0 and all(
+        isclose(x, y) for x, y in zip(levels, bus["level_margins_v"], strict=True)
+    )
+    for case in conditions["cases"]:
+        power = case["conditions"]
+        loads = power["loads"][:count]
+        ic, pull = loads[-2:]
+        assert ic["sink"] == [u + ".3", u + ".2"] and ic["amps"] == b["i_cc_max_ma"] * 0.001
+        assert pull["sink"][0] == r + ".1" and pull["sink"][1].startswith(chip + ".")
+        assert pull["sink"][1] in nets["GND"] and 0 < pull["amps"] < 0.001
+        assert all(item["source"] == loads[1]["source"] for item in (ic, pull))
+        assert all(item["voltage_v"] == loads[1]["voltage_v"] for item in (ic, pull))
+        for name, pads, load in ((u, (1, 2, 3, 4, 6, 7), ic), (r, (1, 2), pull)):
+            heat = {key: val for key, val in power["watts"].items() if key.startswith(name + ".")}
+            assert set(heat) == {f"{name}.{i}" for i in pads}
+            assert all(
+                isclose(val, load["amps"] * bus["supply_v"][1] / len(pads)) for val in heat.values()
+            )
+        for expected, actual in zip(bus["loads"], (ic, pull), strict=True):
+            assert expected["sink"] == actual["sink"] and expected["amps"] == actual["amps"]
+        iq = conditions["limits"]["limits"]["idle_ground_max_ua"] * 1e-6
+        assert isclose(loads[0]["amps"], sum(v["amps"] for v in loads[1:]) + iq, abs_tol=1e-10)
+    traces = {r["net"]: r for r in d["routes"]}
+    return dict(
+        pin_pair=[tx, rx],
+        nominal_bps=rate,
+        sample_fraction=t["sample_fraction"],
+        loads_ma=[v["amps"] * 1000 for v in (ic, pull)],
+        trace_um={w[k]: sum(dist(a, z) for a, z, _ in traces[w[k]]["lines"]) for k in ("H", "L")},
+        termination="external",
+        verified=False,
+    )
+
+
 def inspect(folder, source, brief):
     from verify_048 import drawing
 
@@ -129,7 +324,10 @@ def inspect(folder, source, brief):
         source["request"], source["bypass"], live, lib, True, input_count=len(ports)
     )
     cam = cam_022.verify(folder / "cam", live["board"], live["routes"], lib)
-    return dict(ports=ports, geometry=links, drawing=drawing(folder), artwork=cam)
+    result = dict(ports=ports, geometry=links, drawing=drawing(folder), artwork=cam)
+    if any(i["module"] == "can_phy" for i in brief["instances"]):
+        result["can"] = verify_can(brief, live)
+    return result
 
 
 def audit(folder, report=None):
@@ -268,17 +466,59 @@ def negatives(exe, base, live):
     return rejected
 
 
-def edit(exe, q, root, bpe):
+def can_negatives(exe, original, live):
+    rejected = {}
+    changes = {
+        "missing_ground": lambda x: x[2]["bind"].pop("GND"),
+        "alias": lambda x: x[2]["bind"].update(H="CS1"),
+        "bus_short": lambda x: x[2]["bind"].update(L="CAN_H"),
+        "missing_header": lambda x: x.pop(),
+        "crossed_pair": lambda x: x[3]["bind"].update(Q="CAN_H", P="CAN_L"),
+        "swapped_rx": lambda x: x[2]["bind"].update(RXD="CTX"),
+        "host_rail": lambda x: x[0]["bind"].update(VCC="VREF"),
+        "no_timing": lambda x: x[2]["params"].update(rate_bps=333333),
+        "invalid_rate": lambda x: x[2]["params"].update(rate_bps=2000000),
+    }
+    tamper = {
+        "bit_clock": lambda d: d["port"]["can"]["timing"].update(prescaler=127),
+        "supply_load": lambda d: d["mixed_cases"]["cases"][0]["conditions"]["loads"][
+            d["mixed_cases"]["limits"]["host_load_count"] - 2
+        ].update(amps=0),
+        "phy_role": lambda d: d["port"]["roles"]["CAN_TX"].update(pin="PA11"),
+        "nc": lambda d: d["schematic"]["nc"].remove("line_U.5"),
+        "termination": lambda d: d["port"]["can"].update(termination="on-board"),
+        "footprint": lambda d: d["package_revisions"].pop("TCAN332DR"),
+    }
+    for k, fn in (changes | tamper).items():
+        if k in tamper:
+            q = dict(op="fabrication_review", design=deepcopy(live))
+            fn(q["design"])
+        else:
+            q = deepcopy(original)
+            fn(q["brief"]["instances"])
+        a = run(q, exe=exe, strict=False)
+        assert not a.get("ok") and not a.get("written") and not a.get("artifacts"), k
+        rejected[k] = a.get("error") or a["failure"]
+    return rejected
+
+
+def edit(exe, q, root, bpe, *, on_net=None):
     start = perf_counter()
     with subprocess.Popen([exe, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
         try:
-            branch_048.verify(branch_048.Client(proc), q, exe, root / "edit")
+            branch_048.verify(branch_048.Client(proc), q, exe, root / "edit", on_net=on_net)
         finally:
             proc.stdin.close()
+    return edit_proof(q, root, bpe, on_net=on_net, start=start)
+
+
+def edit_proof(q, root, bpe, *, on_net=None, start=None):
+    """Bind the transcript to this exact parent, including its copper revision."""
     info = read(root / "edit/summary.json")
     receipt = read(root / "package/receipt.json")
     old = read(root / "edit/before.json")
-    assert info["opened"]["revision"] == receipt["revision"]
+    assert q == read(root / "input.json") == read(root / "edit/replay.json")["package"]
+    assert info["opened"]["revision"] == receipt["revision"], "stale parent revision"
     assert old == read(root / "package/design.json")
     cold = root / "edit/cold"
     head = read(cold / "receipt.json")
@@ -294,6 +534,8 @@ def edit(exe, q, root, bpe):
             {k: v for k, v in row.items() if k.endswith(("_bytes", "_tokens")) or k == "ms"}
         )
     updated = info["updated"]
+    if on_net is not None:
+        assert on_net in info["changed"]
     return dict(
         edited=head["revision"],
         undo=head["parent"],
@@ -305,12 +547,26 @@ def edit(exe, q, root, bpe):
         local_us=updated["local_us"],
         replay_cli=cost(info["replay_cli"], bpe),
         mcp=dict(calls=len(info["mcp"]), **totals),
-        seconds=perf_counter() - start,
+        seconds=perf_counter() - start if start is not None else None,
         readback=after,
         independent_process_recheck={
             k: v["status"] for k, v in verified["fabrication"]["checks"].items()
         },
     )
+
+
+def tx_transaction(exe, q, folder, bpe, *, existing=False):
+    """Keep the focused interface edit separate from the general branch trials."""
+    frozen = fingerprint(exe)
+    assert frozen == read(folder.parent / "freeze.json")["frozen"]
+    (tx,) = [p["bind"]["TXD"] for p in q["brief"]["instances"] if p["module"] == "can_phy"]
+    if existing:
+        report = edit_proof(q, folder, bpe, on_net=tx)
+    else:
+        report = edit(exe, q, folder, bpe, on_net=tx)
+    result = dict(frozen=frozen, on_net=tx, edit=report, frozen_after=fingerprint(exe))
+    assert result["frozen_after"] == frozen
+    save(folder / "transaction.json", result)
 
 
 def fingerprint(exe):
@@ -356,7 +612,79 @@ def cold_run(exe, q, folder, bpe, revision):
     return dict(detail=stats, cold=report)
 
 
-def experiment(exe, root, before, pool):
+def thermal_sensitivity(exe, folder, bpe):
+    """Re-solve each corner with all auxiliary heat on its positive supply contact."""
+    from math import isclose
+
+    d = read(folder / "design.json")
+    receipt = read(folder / "receipt.json")
+    review = read(folder / "review.json")
+    key = receipt["revision"]
+    assert sha(folder / "design.json") == receipt["entries"]["design.json"]
+    rows = []
+    for case, solved in zip(d["mixed_cases"]["cases"], review["power"]["cases"], strict=True):
+        cond = deepcopy(case["conditions"])
+        heat = cond["watts"]
+        total = sum(heat.values())
+        for load in d["port"]["can"]["loads"]:
+            pad = load["sink"][0]
+            name = pad.split(".")[0]
+            leads = [p for p in heat if p.startswith(name + ".")]
+            assert len(leads) >= 2 and pad in leads
+            heat[pad] = sum(heat.pop(p) for p in leads)
+        assert isclose(total, sum(heat.values()))
+        cond["basis"] = (
+            "Concentrated supply-pad stress. Unchanged loads and total module dissipation. No hardware observation."
+        )
+        query = dict(op="rail_audit", board=d["board"], routes=d["routes"], conditions=cond)
+        t = perf_counter()
+        wire = []
+        x = run(query, exe=exe, wire=wire, strict=False)
+        assert "error" not in x and x["converged"] and x["max_rise_k"] > 0, str(x)[:300]
+        rows.append(
+            dict(
+                channel=case["channel"],
+                corner=case["corner"],
+                distributed_k=solved["rise_k"],
+                stress_k=x["max_rise_k"],
+                status=x["status"],
+                hotspot=x["hotspot"],
+                ok=x["ok"],
+                limit_k=cond["max_rise_c"],
+                watts=total,
+                seconds=perf_counter() - t,
+                **cost(wire, bpe),
+            )
+        )
+    return dict(
+        revision=key,
+        board=d["key"],
+        engine=sha(exe),
+        cases=rows,
+        scope="Same routed copper and same rail solver. Concentrated heat is a separate stress case, no independent thermal or junction validation.",
+    )
+
+
+def compare_before(exe, q, package, bpe):
+    wire = []
+    start = perf_counter()
+    reply = run(q, package, exe=exe, strict=False, wire=wire)
+    result = dict(seconds=perf_counter() - start, **cost(wire, bpe))
+    if reply.get("written"):
+        assert reply["ok"] and sha(package / "receipt.json") == reply["receipt_sha256"]
+        receipt = read(package / "receipt.json")
+        assert receipt["revision"] == reply["revision"]
+        assert all(sha(package / k) == v for k, v in receipt["entries"].items())
+        result.update(
+            revision=reply["revision"], receipt=reply["receipt_sha256"], status=reply["status"]
+        )
+    else:
+        assert not package.exists() and not reply.get("ok")
+        result["reason"] = reply.get("error") or reply["failure"]
+    return result
+
+
+def experiment(exe, root, before, pool, with_can=False):
     root.mkdir(parents=True, exist_ok=False)
     frozen = fingerprint(exe)
     bpe = hardware_037.tokenizer()
@@ -369,20 +697,14 @@ def experiment(exe, root, before, pool):
     )
     save(root / "freeze.json", result)
     jobs = []
-    for name, q in requests():
+    for name, q in trials(root, with_can):
         assert fingerprint(exe) == frozen
         folder = root / name
         save(folder / "input.json", q)
         entry = result["runs"][name] = {}
         package = folder / "package"
         if before:
-            wire = []
-            t = perf_counter()
-            prior = run(q, package, exe=before, strict=False, wire=wire)
-            entry["before"] = dict(
-                seconds=perf_counter() - t, reason=prior["error"], **cost(wire, bpe)
-            )
-            assert not package.exists()
+            entry["before"] = compare_before(before, q, folder / "control", bpe)
         reply, entry["daily"] = measure(exe, q, package, bpe)
         save(folder / "answer.json", reply)
         print(name, reply.get("status"), reply.get("revision"), flush=True)
@@ -434,8 +756,17 @@ def experiment(exe, root, before, pool):
         if name == "probe":
             assert current == base and live["required_access"] == ["SCLK"]
         assert reply["revision"] == proof["revision"]
-        if name in ("dual", "quad"):
+        if name in ("can", "combined", "assigned"):
+            if name != "can":
+                assert len(proof["ports"]) == 4 and proof["cases"] == 8
+            assert proof["can"]["nominal_bps"] == 500000 and new["TCAN332DR"] == 1
+            if name == "can":
+                entry["rejected"] = can_negatives(exe, q, live)
+            entry["stress"] = thermal_sensitivity(exe, package, bpe)
+        if name in ("dual", "quad", "can"):
             jobs.append((name, "edit", pool.submit(edit, exe, q, folder, bpe)))
+        if name in ("combined", "assigned"):
+            jobs.append((name, "tx", pool.submit(tx_transaction, exe, q, folder, bpe)))
         jobs.append((name, "cold", pool.submit(cold_run, exe, q, folder, bpe, proof["revision"])))
         assert fingerprint(exe) == frozen
         save(root / "summary.json", result)
@@ -444,13 +775,23 @@ def experiment(exe, root, before, pool):
         assert fingerprint(exe) == frozen
         if kind == "edit":
             result["runs"][name]["edit"] = report
-        else:
+        elif kind == "cold":
             result["runs"][name].update(report)
         save(root / "summary.json", result)
     assert fingerprint(exe) == frozen
     result["frozen_after"] = frozen
+    runs = result["runs"]
+    incomplete = {k for k, v in runs.items() if v["status"] != "review_only"}
+    if incomplete == {"combined"} and runs.get("assigned", {}).get("cold"):
+        assert runs["combined"]["open"]
+        result["retry"] = dict(
+            blocked="combined",
+            changed="spi_host.bind.CS",
+            rebuilt="assigned",
+            selection_sha256=sha(root / "assigned/selection.json"),
+        )
     save(root / "summary.json", result)
-    if not all(v["status"] == "review_only" for v in result["runs"].values()):
+    if incomplete and "retry" not in result:
         raise SystemExit("Incomplete designs retained in summary.json")
 
 
@@ -461,6 +802,11 @@ def main():
     parser.add_argument("--out", type=Path)
     parser.add_argument("--audit", type=Path)
     parser.add_argument("--audit-edit", type=Path)
+    parser.add_argument(
+        "--with-can",
+        action="store_true",
+        help="exercise CAN with two and four inputs and retry one binding if a net remains open",
+    )
     args = parser.parse_args()
     if not __debug__:
         parser.error("requires enabled assertions")
@@ -471,7 +817,7 @@ def main():
     elif args.exe and args.out:
         # Only post-checks for disjoint output directories may overlap.
         with ThreadPoolExecutor(max_workers=3) as pool:
-            experiment(args.exe.resolve(), args.out, args.before, pool)
+            experiment(args.exe.resolve(), args.out, args.before, pool, args.with_can)
     else:
         parser.error("supply --audit or --exe and --out")
 

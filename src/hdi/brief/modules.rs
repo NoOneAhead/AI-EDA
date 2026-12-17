@@ -64,6 +64,32 @@ fn resolve(instances: &Value) -> V {
         definitions[name] = def;
         children.push(child);
     }
+    // A versioned peripheral can request extra controller ports. The
+    // controller must still explicitly bind them, regardless of order.
+    let mut extensions = Map::new();
+    for def in definitions.as_object().unwrap().values() {
+        if let Some(ports) = def["constraints"]["host_ports"].as_object() {
+            for (k, v) in ports {
+                require(
+                    extensions
+                        .insert(k.clone(), v.clone())
+                        .is_none_or(|old| old == *v),
+                    "peripheral host port type",
+                )?;
+            }
+        }
+    }
+    for host in definitions
+        .as_object_mut()
+        .unwrap()
+        .values_mut()
+        .filter(|d| d["constraints"]["provider"] == "mcu_design")
+    {
+        for (k, v) in &extensions {
+            require(host["ports"].get(k).is_none(), "controller port collision")?;
+            host["ports"][k] = v.clone();
+        }
+    }
     definitions["project_root"] = json!({"id":"project_root","version":"1.0.0","parts":[],"ports":{},"globals":globals,"instances":children});
     let ir =
         hierarchy::Circuit::compile(&json!({"module":"project_root","definitions":definitions}))?;
@@ -93,6 +119,7 @@ pub(super) fn compile(
     let scope = &ir["hierarchy"]["instances"];
     let mut controller = None;
     let mut inputs = vec![];
+    let mut bus = None;
     for row in instances.as_array().ok_or("E_MODULE instances")? {
         let path = format!("root/{}[0]", text(row, "id")?);
         let leaf = &scope[&path];
@@ -101,6 +128,12 @@ pub(super) fn compile(
                 require(controller.replace(leaf).is_none(), "multiple controllers")?
             }
             Some("analog_capture") => inputs.push((path, leaf)),
+            Some("can_phy") => {
+                require(
+                    bus.replace((text(row, "id")?, path, leaf)).is_none(),
+                    "multiple CAN transceivers",
+                )?;
+            }
             None if leaf["module"] == "header" => {
                 let binding = &leaf["nets"];
                 require(
@@ -125,7 +158,9 @@ pub(super) fn compile(
     let n = inputs.len() * 2;
     require(
         (2..=4).contains(&n)
-            && ports.as_object().is_some_and(|o| o.len() == 4 + n)
+            && ports
+                .as_object()
+                .is_some_and(|o| o.len() == 4 + n + if bus.is_some() { 3 } else { 0 })
             && ports["VIN"] == "VIN"
             && ports["GND"] == "GND",
         "shared rails or select count",
@@ -200,8 +235,32 @@ pub(super) fn compile(
     analog["detail"] = json!(true);
     analog["adc_choice"] = json!("auto");
     analog["stage"] = json!("netlist");
-    let graph =
+    let mut graph =
         json!({"instances":instances,"ir":ir,"host":ports,"bind":bindings,"channels":owners});
+    if let Some((id, path, can)) = bus {
+        let n = &can["nets"];
+        require(
+            n["GND"] == ports["GND"]
+                && n["VCC"] == "VCC"
+                && ports["VCC"] == n["VCC"]
+                && n["TXD"] == ports["CAN_TX"]
+                && n["RXD"] == ports["CAN_RX"],
+            "CAN logic or rail binding",
+        )?;
+        for k in ["TXD", "RXD", "H", "L"] {
+            require(used.insert(text(n, k)?), "CAN port short or alias")?;
+        }
+        let connectors: Vec<_> = instances
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|v| {
+                v["module"] == "header" && v["bind"]["P"] == n["H"] && v["bind"]["Q"] == n["L"]
+            })
+            .collect();
+        require(connectors.len() == 1, "one CAN H/L/GND header required")?;
+        graph["can"] = json!({"id":id,"path":path,"header":connectors[0]["id"]});
+    }
     Ok((
         json!({"op":"mixed_capture","size_um":size,"layers":layers,"composition":graph,"digital":digital,"analog":analog}),
         ir["hierarchy"].clone(),
@@ -230,6 +289,7 @@ pub(in crate::hdi) fn constrain(spec: &mut Value, common: &Value) -> Res<()> {
     spec["layers"] = json!(4);
     carrier::project::check_rules(common, spec, &rules)?;
     spec["material"] = material;
+    spec["surface_policy"] = json!({"spread_max_um":1600,"version":1});
     spec["common"] = common.clone();
     Ok(())
 }
@@ -243,7 +303,11 @@ pub(in crate::hdi) fn rebuild(q: &Value) -> V {
         &policy,
     )?;
     if let Some(c) = q.get("common") {
-        constrain(&mut spec, c)?
+        constrain(&mut spec, c)?;
+        // Archived module boards predate the optional wide-copper search.
+        if q.get("surface_policy").is_none() && q["composition"].get("can").is_none() {
+            spec.as_object_mut().unwrap().remove("surface_policy");
+        }
     }
     spec["detail"] = json!(true);
     Ok(spec)

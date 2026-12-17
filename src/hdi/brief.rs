@@ -519,6 +519,13 @@ fn execute(q: &Value, out: Option<&Path>, common: Option<&Value>) -> V {
             let p = &d["port"];
             ans["port"] = json!({"unit":p["unit"],"divider":p["divider"],"hz":p["hz"],"adc":d["adc"],"timing":d["spi_screen"]["status"],"setup_before_pcb_ns":d["spi_screen"]["min_setup_before_pcb_ns"]});
             ans["evidence_gaps"] = d["holds"].clone();
+            if let Some(bus) = p.get("can") {
+                ans["evidence_gaps"]
+                    .as_array_mut()
+                    .ok_or("E_CAN safeguards")?
+                    .push(json!("can_external_termination_timing_and_emc"));
+                ans["port"]["can"] = bus["timing"].clone();
+            }
             if !d["solution"]["board"].is_object() {
                 if req.detail {
                     ans["design"] = d;

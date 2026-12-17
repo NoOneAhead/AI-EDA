@@ -1,0 +1,56 @@
+{
+  "id": "can_phy",
+  "version": "1.0.0",
+  "ports": {
+    "VCC": "rail",
+    "GND": "ground",
+    "TXD": "in",
+    "RXD": "out",
+    "H": "io",
+    "L": "io"
+  },
+  "parts": [],
+  "params": {
+    "rate_bps": {
+      "default": 500000,
+      "min": 10000,
+      "max": 1000000,
+      "unit": "bit/s"
+    }
+  },
+  "constraints": {
+    "provider": "can_phy",
+    "host_ports": {
+      "VCC": "rail",
+      "CAN_TX": "out",
+      "CAN_RX": "in"
+    },
+    "devices": {
+      "STM32F103C8T6": {
+        "unit": "CAN1",
+        "options": [
+          {
+            "config": "CAN_REMAP=00",
+            "tx": "PA12",
+            "rx": "PA11"
+          },
+          {
+            "config": "CAN_REMAP=10",
+            "tx": "PB9",
+            "rx": "PB8"
+          }
+        ],
+        "source": "https://www.st.com/resource/en/reference_manual/rm0008-stm32f103xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf",
+        "locator": "RM0008 Rev 21 Table 34, AFIO_MAPR CAN_REMAP, bxCAN bit timing Figure 234",
+        "clock": "pclk1_hz",
+        "prescaler_max": 1024,
+        "bs1_max": 16,
+        "bs2_max": 8
+      }
+    },
+    "parts_book": "Can485Parts/1",
+    "source": "https://www.ti.com/lit/ds/symlink/tcan332.pdf",
+    "locator": "SLLSEQ7F sections 4, 5.5 and 5.6, TXD dominant timeout",
+    "scope": "Non-isolated classic CAN with external termination. Static dominant current sensitivity only. No cable, protocol, protection or EMC validation."
+  }
+}

@@ -1,0 +1,140 @@
+//! Search alternatives on a complete route, before probes and the cold power
+//! review. Neither the surface survey nor the balance estimate is a CAM pass.
+use super::*;
+use crate::model::Shape;
+
+fn survey(b: &Board, runs: &[Run]) -> Res<Map<String, slot_guard::Openings>> {
+    let w = route::replay(b, runs)?;
+    let mut by_net = Map::new();
+    for r in runs {
+        let faults = slot_guard::survey(&w, &r.net)?;
+        if !faults.clear() {
+            by_net.insert(r.net.clone(), faults);
+        }
+    }
+    Ok(by_net)
+}
+
+fn near(r: &Run, b: &Board, i: usize, issues: &slot_guard::Openings) -> bool {
+    let &(x, y, layer) = &r.lines[i];
+    let width = r
+        .width_um
+        .get(&i)
+        .copied()
+        .unwrap_or_else(|| b.width(&r.net));
+    let stroke = Shape::stroke(x, y, width);
+    issues
+        .slits
+        .iter()
+        .chain(&issues.cavities)
+        .any(|&(l, p)| layer == l && stroke.too_close(Shape::circle(p, 0), 2 * b.d.gap))
+}
+
+fn proposals(b: &Board, r: &Run, i: usize) -> Vec<Run> {
+    let mut options = vec![];
+    let (x, y, _) = r.lines[i];
+    if pocket::movable(b, r, i) {
+        for delta in 1..=8 {
+            for side in 0..2 {
+                if let Some(path) = pocket::offset(x, y, delta * b.d.gap / 4, side) {
+                    options.push(pocket::edit(r, i, path));
+                }
+            }
+        }
+    }
+    if b.d.rules.width_um.contains_key(&r.net)
+        && let Some(limit) =
+            b.d.rules
+                .power
+                .as_ref()
+                .and_then(|p| p["spread_max_um"].as_i64())
+    {
+        let width = r
+            .width_um
+            .get(&i)
+            .copied()
+            .unwrap_or_else(|| b.width(&r.net));
+        for next in ((width + 50)..=(limit as i32).min(width + 4 * b.d.gap)).step_by(50) {
+            let mut trial = r.clone();
+            trial.width_um.insert(i, next);
+            options.push(trial);
+        }
+    }
+    options
+}
+
+pub(super) fn apply(b: &Board, runs: &mut Vec<Run>, links: &Value) -> V {
+    pocket::safe(b, runs, links)?;
+    require(
+        b.n() == 4
+            && b.d.probes.is_empty()
+            && b.d.coupled.is_empty()
+            && b.d.pairs.is_empty()
+            && b.d.locked.is_empty()
+            && runs.iter().all(|r| r.probe.is_none()),
+        "surface candidate scope",
+    )?;
+    let initial = survey(b, runs)?;
+    let mut edits = vec![];
+    let mut tried = 0;
+    for idx in 0..runs.len() {
+        let name = runs[idx].net.clone();
+        if !initial.contains_key(&name)
+            || ["OSCIN", "OSCOUT"].contains(&name.as_str())
+            || b.d.locked.contains(&name)
+        {
+            continue;
+        }
+        'next: loop {
+            let prior = &runs[idx];
+            let issues = slot_guard::survey(&route::replay(b, runs)?, &name)?;
+            if issues.clear() {
+                break;
+            }
+            for i in 0..prior.lines.len() {
+                if !near(prior, b, i, &issues) {
+                    continue;
+                }
+                for proposal in proposals(b, prior, i) {
+                    if tried >= 384 {
+                        break 'next;
+                    }
+                    tried += 1;
+                    let wider = (proposal.lines == prior.lines).then(|| {
+                        let (a, z, layer) = proposal.lines[i];
+                        (layer, Shape::stroke(a, z, proposal.width_um[&i]))
+                    });
+                    let mut trial = runs.clone();
+                    trial[idx] = proposal;
+                    if let Ok(w) = route::replay(b, &trial)
+                        && let Ok(after) = slot_guard::survey(&w, &name)
+                        && after.improves(&issues)
+                        && wider.is_none_or(|(layer, stroke)| {
+                            after.fills_removed(&issues, layer, stroke)
+                        })
+                        && pocket::safe(b, &trial, links).is_ok()
+                    {
+                        edits.push(json!({"net":name,"edge":i,"after":after}));
+                        *runs = trial;
+                        continue 'next;
+                    }
+                }
+            }
+            break;
+        }
+    }
+    let balance = copper_bridge::balance_power(b, runs, links)?;
+    pocket::safe(b, runs, links)?;
+    let after = survey(b, runs)?;
+    for (net, opening) in &after {
+        require(
+            initial
+                .get(net)
+                .is_some_and(|old| old == opening || opening.improves(old)),
+            "surface regression",
+        )?;
+    }
+    Ok(
+        json!({"before":initial,"after":after,"scope":"Pre-probe surface estimates. Repeat CAM, DFT and load checks on final copper.","edits":edits,"tried":tried,"balance":balance}),
+    )
+}

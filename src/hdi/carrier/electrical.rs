@@ -165,6 +165,39 @@ pub(super) fn condition(c: &Circuit, old: &Value, index: usize, tight: bool, cor
             "sink":[p,mapping(a,"return")?],"amps":amps,"voltage_v":vmin}),
         );
     }
+    // Extra module loads draw from the same regulator as the MCU.
+    // Account for both the additional VIN current and regulator loss.
+    if let Some(extra) = c.interface.get("module_loads") {
+        for item in extra.as_array().ok_or("E_CARRIER module loads")? {
+            let amps = number(item, "amps")?;
+            let sink: [String; 2] = parse(&item["sink"])?;
+            require(
+                amps > 0.
+                    && c.a.nets["VCC"].contains(&sink[0])
+                    && c.a.nets["GND"].contains(&sink[1]),
+                "module load terminals",
+            )?;
+            total += amps;
+            // Same connected-lead sensitivity as the interface and SAR
+            // modules. Keep all die power on the board, excluding NC pads.
+            let component = owner(&sink[0])?;
+            let leads =
+                c.a.parts
+                    .iter()
+                    .find(|p| p["id"] == component)
+                    .and_then(|p| p["bind"].as_object())
+                    .ok_or("E_CARRIER module contacts")?;
+            require(!leads.is_empty(), "module heat distribution")?;
+            for lead in leads.keys() {
+                *watts.entry(format!("{component}.{lead}")).or_default() +=
+                    upper * amps / leads.len() as f64;
+            }
+            loads.push(
+                json!({"source":[mapping(rail,"source")?,mapping(rail,"return")?],
+                "sink":sink,"voltage_v":vmin,"amps":amps}),
+            );
+        }
+    }
     let iq = if tight {
         number(limits, "idle_ground_max_ua")? * 1e-6
     } else {

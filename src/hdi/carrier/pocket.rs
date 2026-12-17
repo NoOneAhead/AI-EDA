@@ -43,7 +43,7 @@ struct Pocket {
     diameter_bound_um: f64,
 }
 
-fn full(s: Shape, pt: Pt) -> bool {
+pub(super) fn full(s: Shape, pt: Pt) -> bool {
     if s.radius == 0 {
         return pt.0 >= s.lo.0 + GUARD
             && pt.0 <= s.hi.0 - GUARD
@@ -225,7 +225,7 @@ fn scan(b: &Board, runs: &[Run], cost: &mut Cost) -> Res<Vec<Pocket>> {
     Ok(found)
 }
 
-fn movable(b: &Board, r: &Run, i: usize) -> bool {
+pub(super) fn movable(b: &Board, r: &Run, i: usize) -> bool {
     let (a, z, layer) = r.lines[i];
     let axis = Shape::stroke(a, z, 0);
     let interior = |p: Pt| p != a && p != z && axis.touches(Shape::circle(p, 0));
@@ -242,7 +242,7 @@ fn movable(b: &Board, r: &Run, i: usize) -> bool {
         })
 }
 
-fn offset(a: Pt, z: Pt, d: i32, side: usize) -> Option<[Pt; 4]> {
+pub(super) fn offset(a: Pt, z: Pt, d: i32, side: usize) -> Option<[Pt; 4]> {
     let t = unit(a, z);
     if d <= 0 || side > 1 {
         return None;
@@ -273,7 +273,7 @@ fn offset(a: Pt, z: Pt, d: i32, side: usize) -> Option<[Pt; 4]> {
     ])
 }
 
-fn edit(r: &Run, i: usize, path: [Pt; 4]) -> Run {
+pub(super) fn edit(r: &Run, i: usize, path: [Pt; 4]) -> Run {
     let mut trial = r.clone();
     let layer = r.lines[i].2;
     trial.lines[i] = (path[0], path[1], layer);
@@ -286,7 +286,7 @@ fn edit(r: &Run, i: usize, path: [Pt; 4]) -> Run {
     trial
 }
 
-fn safe(b: &Board, runs: &[Run], bypass: &Value) -> Res<()> {
+pub(super) fn safe(b: &Board, runs: &[Run], bypass: &Value) -> Res<()> {
     require(b.verify(runs)?.is_empty(), "pocket open net")?;
     check_links(b, runs, bypass)?;
     require(

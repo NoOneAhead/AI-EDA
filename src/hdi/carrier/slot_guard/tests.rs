@@ -146,3 +146,51 @@ fn non_dyadic_seam_is_provably_covered() {
         assert_eq!(h.iter().any(|v| v.pair == [0, 1]), visible);
     }
 }
+#[test]
+fn proposals_cannot_trade_a_slit_for_a_cavity_or_move_it_elsewhere() {
+    use super::Openings;
+    let one = (1, Pt(100, 200));
+    let two = (4, Pt(300, 400));
+    let old = Openings {
+        slits: vec![one, two],
+        ..Default::default()
+    };
+    assert!(
+        !Openings {
+            slits: vec![],
+            cavities: vec![one],
+            ..Default::default()
+        }
+        .improves(&old)
+    );
+    assert!(
+        !Openings {
+            slits: vec![(4, one.1)],
+            ..Default::default()
+        }
+        .improves(&old)
+    );
+    assert!(
+        Openings {
+            slits: vec![two],
+            ..Default::default()
+        }
+        .improves(&old)
+    );
+    assert!(Openings::default().improves(&old));
+}
+
+#[test]
+fn widening_must_cover_the_entire_void_not_just_the_seed() {
+    use super::Openings;
+    let seed = (1, Pt(20, 40));
+    let mut old = Openings::default();
+    old.cavities.push(seed);
+    old.cells.insert(seed, vec![seed.1, Pt(80, 78)]);
+    let cleared = Openings::default();
+    let stroke = |w| Shape::stroke(Pt(0, 0), Pt(100, 0), w);
+    assert!(!cleared.fills_removed(&old, 1, stroke(100)));
+    assert!(!cleared.fills_removed(&old, 1, stroke(160)));
+    assert!(!cleared.fills_removed(&old, 4, stroke(170)));
+    assert!(cleared.fills_removed(&old, 1, stroke(170)));
+}

@@ -12,6 +12,8 @@ pub(in crate::hdi) const REVIEW_GAPS: &[&str] = &[
     "assembly_and_physical_tests",
 ];
 
+mod can;
+
 fn assign(c: &mut Circuit, old: &Value, option: &Value, q: &Value) -> V {
     let chip = text(&old["design"]["trace"]["mux"], "controller")?;
     let pins: [String; 4] = parse(&option["pins"])?;
@@ -45,6 +47,15 @@ fn assign(c: &mut Circuit, old: &Value, option: &Value, q: &Value) -> V {
         );
         reserved.extend(ids);
     }
+    let peripheral = can::mux(q, old, |name| {
+        !reserved.contains(name)
+            && gp.contains(name)
+            && c.ordinal(&format!("{chip}.{name}"))
+                .is_ok_and(|id| spare.contains(id))
+    })?;
+    for (_, _, pad) in &peripheral {
+        require(reserved.insert(pad.clone()), "peripheral pad collision")?;
+    }
     let mut extra: Vec<_> = gp
         .iter()
         .filter(|n| !reserved.contains(*n))
@@ -71,6 +82,11 @@ fn assign(c: &mut Circuit, old: &Value, option: &Value, q: &Value) -> V {
     for (i, (_, _, pin)) in extra.into_iter().take(count - 1).enumerate() {
         pins_used.push((format!("CS{}", i + 2), "output", pin));
     }
+    pins_used.extend(
+        peripheral
+            .iter()
+            .map(|(label, role, pad)| (label.clone(), *role, pad)),
+    );
     for (signal, role, pin) in pins_used {
         let name = q["composition"]["host"][&signal]
             .as_str()
@@ -291,7 +307,26 @@ fn compile(q: &Value, old: &Value, option: &Value, lib: &Value) -> Res<(Circuit,
     let digital = electrical::screen(&c, old)?;
     let mut port = assign(&mut c, old, option, q)?;
     let a = converters(q, &digital, &mut port)?;
+    let mut revisions = a["package_revisions"].clone();
+    if q["composition"].get("can").is_some() {
+        let (details, chosen) = can::attach(
+            q,
+            &mut c,
+            &digital,
+            &mut plan,
+            lib,
+            &port,
+            text(old, "mcu")?,
+        )?;
+        port["can"] = details;
+        for (mpn, v) in chosen {
+            revisions[mpn] = json!(v);
+        }
+    }
     append(&mut c, &a, &mut plan, q)?;
+    if let Some(policy) = q.get("surface_policy") {
+        plan["board"]["rules"]["power"]["spread_max_um"] = policy["spread_max_um"].clone();
+    }
     if let Some(m) = q.get("material") {
         assembly::stock::apply(&mut plan["board"], m)?;
         carrier::project::check_rules(&q["common"], q, &plan["board"])?;
@@ -301,7 +336,7 @@ fn compile(q: &Value, old: &Value, option: &Value, lib: &Value) -> Res<(Circuit,
        "schematic":{"bom":c.a.bom,"nets":c.a.nets,"nc":c.a.nc},"mux":t["mux"],"bypass":c.bypass,
        "parts":c.a.parts.len(),"nets":c.a.nets.len(),"holds":REVIEW_GAPS});
     if let Some(m) = q.get("material") {
-        result["package_revisions"] = a["package_revisions"].clone();
+        result["package_revisions"] = revisions;
         result["selection"] = a["selection"].clone();
         result["adc_mpn"] = a["adc_mpn"].clone();
         for key in ["laminate", "drill_design", "stock_provenance"] {
@@ -318,6 +353,9 @@ fn compile(q: &Value, old: &Value, option: &Value, lib: &Value) -> Res<(Circuit,
                 .map(|i| &pins[format!("CS{i}")])
                 .collect::<Vec<_>>()
         );
+    }
+    if let Some(bus) = result["port"].get("can").cloned() {
+        result["electrical"]["can"] = bus;
     }
     result["spi_screen"] = spi::assess(&result, old, &q["analog"])?;
     Ok((c, result))

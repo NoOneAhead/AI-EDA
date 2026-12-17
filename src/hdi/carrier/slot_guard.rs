@@ -4,6 +4,70 @@ mod bridge;
 #[cfg(test)]
 mod tests;
 
+#[derive(Default, PartialEq, Eq, Serialize)]
+pub(super) struct Openings {
+    pub slits: Vec<(usize, Pt)>,
+    pub cavities: Vec<(usize, Pt)>,
+    #[serde(skip)]
+    cells: Map<(usize, Pt), Vec<Pt>>,
+}
+
+impl Openings {
+    pub fn clear(&self) -> bool {
+        self.slits.is_empty() && self.cavities.is_empty()
+    }
+    // A wider stroke can bury a flood seed without filling the far end
+    // of a void. Width changes only add copper. Require full coverage of
+    // each disappearing region, including its uncertain boundary cells.
+    pub fn fills_removed(&self, old: &Self, layer: usize, stroke: Shape) -> bool {
+        old.cavities.iter().all(|key| {
+            self.cavities.contains(key)
+                || (layer == key.0
+                    && old.cells.get(key).is_some_and(|cells| {
+                        !cells.is_empty() && cells.iter().all(|&p| pocket::full(stroke, p))
+                    }))
+        })
+    }
+    pub fn improves(&self, old: &Self) -> bool {
+        let count = |s: &Self| s.slits.len() + s.cavities.len();
+        count(self) < count(old)
+            && self.slits.iter().all(|x| old.slits.contains(x))
+            && self.cavities.iter().all(|x| old.cavities.contains(x))
+    }
+}
+
+/// Sample the same-net surface before access placement. Several seeds can
+/// identify the same closed void. Their count is not the CAM defect count.
+pub(super) fn survey(world: &World<'_>, name: &str) -> Res<Openings> {
+    let b = world.b;
+    let mut budget = bridge::Budget::default();
+    let mut pending = Openings::default();
+    for layer in [1, b.n()] {
+        let shapes: Vec<_> = world
+            .marks
+            .iter()
+            .filter(|m| m.k == name && m.l == layer)
+            .map(|m| m.s)
+            .collect();
+        if shapes.len() < 2 {
+            continue;
+        }
+        for h in bridge::inspect(&shapes, b.d.gap, &mut budget)? {
+            let [x, y] = h.chord[0];
+            pending
+                .slits
+                .push((layer, Pt(x.round() as i32, y.round() as i32)));
+        }
+        for cells in pocket::diagonal::sealed(&shapes)? {
+            if let Some(&pt) = cells.iter().min() {
+                pending.cavities.push((layer, pt));
+                pending.cells.entry((layer, pt)).or_default().extend(cells);
+            }
+        }
+    }
+    Ok(pending)
+}
+
 /// Derive changed nets from the two same-layout route sets. Check every pair
 /// on either affected face, including previously occluded slots after removal.
 /// The caller retains the baseline for both Err and admissible=false.
